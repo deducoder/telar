@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import Layer from './Layer.svelte';
 	import Menu from './Menu.svelte';
 	import { release } from './sheet-drag';
@@ -19,7 +20,6 @@
 		label: string;
 		trigger: Snippet;
 		triggerClass?: string;
-		desktop?: boolean;
 		open?: boolean;
 		onselect?: (value: string) => void;
 	}
@@ -31,10 +31,12 @@
 		label,
 		trigger,
 		triggerClass = '',
-		desktop = false,
 		open = $bindable(false),
 		onselect
 	}: Props = $props();
+
+	const wide = new MediaQuery('min-width: 1024px');
+	const desktop = $derived(wide.current);
 
 	const ordered = $derived([...actions.filter((a) => !a.danger), ...actions.filter((a) => a.danger)]);
 	const firstDanger = $derived(ordered.findIndex((a) => a.danger));
@@ -98,7 +100,7 @@
 			<span></span>
 		</div>
 		{#each ordered as action, i (action.value)}
-			{#if i === firstDanger}<hr style="border:0;border-top:1px solid var(--line);margin:4px 0" />{/if}
+			{#if i === firstDanger}<hr />{/if}
 			<button
 				type="button"
 				class={action.danger ? 'danger' : undefined}

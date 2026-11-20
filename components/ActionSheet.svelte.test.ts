@@ -12,6 +12,15 @@ const actions = [
 
 let mounted: Record<string, unknown> | undefined;
 
+function viewport(width: number) {
+	window.matchMedia = ((query: string) => ({
+		matches: query.includes('min-width: 1024px') && width >= 1024,
+		media: query,
+		addEventListener() {},
+		removeEventListener() {}
+	})) as unknown as typeof window.matchMedia;
+}
+
 function setup(props: Record<string, unknown> = {}) {
 	const onselect = vi.fn();
 	mounted = mount(ActionSheet, {
@@ -38,6 +47,7 @@ const pointer = (type: string, y: number, target: Element) => {
 };
 
 beforeEach(() => {
+	viewport(390);
 	vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
 		() => ({ top: 0, bottom: 300, height: 300, left: 0, right: 0, width: 0, x: 0, y: 0, toJSON() {} }) as DOMRect
 	);
@@ -75,6 +85,7 @@ describe('ActionSheet on mobile', () => {
 		expect(picks().map((b) => b.textContent)).toEqual(['Edit', 'Share', 'Delete']);
 		expect(picks()[2].classList.contains('danger')).toBe(true);
 		expect(picks()[2].previousElementSibling?.tagName).toBe('HR');
+		expect(picks()[2].previousElementSibling?.getAttribute('style')).toBeNull();
 	});
 
 	it('chooses an action and closes', async () => {
@@ -141,9 +152,10 @@ describe('ActionSheet on mobile', () => {
 	});
 });
 
-describe('ActionSheet on desktop', () => {
-	it('is a menu', async () => {
-		const { onselect } = setup({ desktop: true });
+describe('ActionSheet from 1024 up', () => {
+	it('is a menu from 1024 up', async () => {
+		viewport(1024);
+		const { onselect } = setup();
 		opener().click();
 		flushSync();
 		await tick();
@@ -154,5 +166,13 @@ describe('ActionSheet on desktop', () => {
 		options[0].click();
 		flushSync();
 		expect(onselect).toHaveBeenCalledWith('edit');
+	});
+
+	it('stays a sheet on a tablet', async () => {
+		viewport(768);
+		setup();
+		await openSheet();
+		expect(sheet()).not.toBeNull();
+		expect(document.querySelector('[role="menu"]')).toBeNull();
 	});
 });

@@ -14,6 +14,10 @@ describe('telar.css pieces from the canvas', () => {
 		expect(found).toEqual(expected);
 	});
 
+	it('draws the separator of the menu and of the action sheet with one rule, as the canvas does from v103', () => {
+		expect(css).toContain('.t-menu hr,.t-actsheet hr{margin:4px 0;border:0;border-top:1px solid var(--line)}');
+	});
+
 	it('lists the pieces the canvas added in v99: the Upload overlay and menu, and the tab bar count and wide version', () => {
 		for (const piece of ['t-upload-ov', 't-upload-wrap', 't-upload-wrap--center', 't-tabbar-badge', 't-tabbar--wide']) {
 			expect(expected, piece).toContain(piece);
