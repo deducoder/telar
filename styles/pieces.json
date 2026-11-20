@@ -128,6 +128,8 @@
 	"t-sumbar",
 	"t-sumbar--wide",
 	"t-sumbar-t",
+	"t-sumbar-wrap",
+	"t-sumbar-wrap--tabs",
 	"t-swatch",
 	"t-swatches",
 	"t-switch",
@@ -147,5 +149,6 @@
 	"t-upload-ov",
 	"t-upload-wrap",
 	"t-upload-wrap--center",
-	"t-veil"
+	"t-veil",
+	"t-vh"
 ]
