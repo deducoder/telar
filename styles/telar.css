@@ -276,6 +276,11 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-stepper button:hover{background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}
 .t-stepper button:disabled{color:var(--line);background:none;cursor:not-allowed}
 .t-stepper output{min-width:24px;text-align:center;font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums}
+/* Field stepper: labelled and alone, full width, the number can be typed */
+.t-stepper--field{display:flex;width:100%}
+.t-stepper--field input{flex:1;min-width:0;height:44px;padding:0;border:0;background:none;color:var(--text);text-align:center;font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums;outline:none}
+.t-stepper--field:focus-within,.t-stepper--field.is-focus{box-shadow:inset 0 0 0 1px var(--accent)}
+.t-stepper--field.is-error{box-shadow:inset 0 0 0 1px var(--danger)}
 .t-range{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
 .t-range>.t-affix{min-width:0}
 .t-range>span{font:400 15px/22px var(--font-text);color:var(--text-muted)}
@@ -301,8 +306,10 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-line.is-off{color:var(--text-muted)}
 /* Group: 8 of margin; each line or row adds 8, so text sits at 16. A touched row is an inset shape of 8 (16 - 8, 11 Radius), like a menu option. */
 .t-group{display:flex;flex-direction:column;border-radius:var(--radius-card);background:var(--surface-alt);padding:8px;min-width:0}
-.t-group>.t-line{padding:0 8px}
-.t-group>.t-line+.t-line{border-top:1px solid var(--line)}
+/* One row measure in a group (2026-11-20): switch line and navigating row share inset 16, 12 above and below, 16 px text */
+.t-group:has(>.t-line,>.t-dl){padding:4px 8px}
+.t-group>.t-line{padding:12px 8px;min-height:48px}
+.t-group>.t-line+.t-line{background:linear-gradient(var(--line),var(--line)) 8px 0/calc(100% - 16px) 1px no-repeat}
 .t-group>.t-field{padding:16px 0}
 .t-group>.t-field+.t-field{border-top:1px solid var(--line)}
 .t-dl{margin:0;display:flex;flex-direction:column}
@@ -310,7 +317,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-dl>:first-child{border-top:0}
 .t-dl dt{font:400 15px/22px var(--font-text);color:var(--text)}
 .t-dl dd{margin:0 0 0 auto;font:500 15px/22px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text);text-align:right;min-width:0;overflow-wrap:anywhere}
-.t-dl-row{display:flex;align-items:center;gap:16px;min-height:48px;padding:12px 8px;border-radius:var(--radius-photo);color:var(--text);font:400 15px/22px var(--font-text);text-decoration:none;outline:none;background-image:linear-gradient(var(--line),var(--line));background-size:calc(100% - 16px) 1px;background-position:8px 0;background-repeat:no-repeat;transition:background-color var(--motion-fast) var(--ease-out)}
+.t-dl-row{display:flex;align-items:center;gap:16px;min-height:48px;padding:12px 8px;border-radius:var(--radius-photo);color:var(--text);font:400 16px/24px var(--font-text);text-decoration:none;outline:none;background-image:linear-gradient(var(--line),var(--line));background-size:calc(100% - 16px) 1px;background-position:8px 0;background-repeat:no-repeat;transition:background-color var(--motion-fast) var(--ease-out)}
 .t-dl>.t-dl-row:first-child{background-image:none}
 .t-dl-row .v{margin-left:auto;font-weight:500}
 .t-dl-row>.t-ico{margin-left:auto;color:var(--text-muted);flex:none}
@@ -400,6 +407,9 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 /* Page head: back or close, then the screen title as the heading of the content (voice) */
 .t-pagehead{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 .t-pagehead h1{margin:0;font:400 28px/36px var(--font-title)}
+/* Tab screen head: title with the settings button at its right */
+.t-pagehead--tab{flex-direction:row;align-items:center;justify-content:space-between}
+.t-pagehead--tab>.t-iconbtn{flex:none}
 .t-header nav{display:flex;align-items:center;gap:4px}
 .t-header nav a{display:inline-flex;align-items:center;height:44px;padding:0 14px;border-radius:var(--radius-pill);color:var(--text);font:400 15px/22px var(--font-text);text-decoration:none}
 .t-header nav a[aria-current]{background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);font-weight:500}
