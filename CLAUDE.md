@@ -8,10 +8,11 @@
 
 ## Code layout
 
-El código se agrupa en dos dominios con dependencia en una sola dirección: `styles` usa las variables de `tokens` y `tokens` nunca usa `styles`.
+El código se agrupa en tres dominios con dependencia en una sola dirección: `components` usa las clases de `styles`, `styles` usa las variables de `tokens`, y ninguno usa al que está encima.
 
 - `tokens`, domain, `tokens/`
 - `styles`, domain, `styles/`
+- `components`, domain, `components/`
 - `package`, technical, `package.json`
 - `docs`, technical, `README.md`
 - `repo`, technical, `tests/repo/`

@@ -17,7 +17,15 @@ export function tokensUsingStyles(root: string): string[] {
 		.sort();
 }
 
-export const ENTRIES = ['./tokens.css', './telar.css'];
+/** Files of `tokens/` and `styles/` that refer to `components/`: components use styles and tokens, never the reverse. */
+export function lowerDomainsUsingComponents(root: string): string[] {
+	return [...filesUnder(join(root, 'tokens')), ...filesUnder(join(root, 'styles'))]
+		.filter((file) => /(^|[^\w-])components\/|\.\.\/components(?![\w-])/.test(readFileSync(file, 'utf8')))
+		.map((file) => relative(root, file))
+		.sort();
+}
+
+export const ENTRIES = ['./tokens.css', './telar.css', './components/*.svelte'];
 
 /** Keys of `exports` that publish anything other than the two public entries. */
 export function exportsOutsideEntries(pkg: { exports?: Record<string, unknown> }): string[] {
@@ -65,7 +73,7 @@ export function valuesWrittenByHand(root: string): string[] {
 }
 
 /** Variables that the markup of a product sets inline, so no stylesheet defines them. */
-const INLINE_VARIABLES = ['--tabs', '--shown'];
+const INLINE_VARIABLES = ['--tabs', '--segs', '--shown'];
 
 /** Variables that a stylesheet of `styles/` uses with no fallback and that neither `dist/tokens.css` nor the stylesheets define. */
 export function undefinedVariables(root: string): string[] {

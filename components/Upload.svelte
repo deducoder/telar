@@ -1,0 +1,134 @@
+<script lang="ts">
+	import Menu from './Menu.svelte';
+
+	interface Props {
+		/** The url of the chosen image. */
+		image?: string;
+		/** 0 to 100 while the product uploads; undefined when it does not. */
+		progress?: number;
+		/** What went wrong with the upload, said by the product. */
+		error?: string;
+		/** Help of the empty box: the types and size the product accepts. */
+		hint: string;
+		/** What the product accepts, as the `accept` of a file input. */
+		accept: string;
+		maxBytes?: number;
+		emptyLabel: string;
+		editLabel: string;
+		editAriaLabel: string;
+		chooseAnotherLabel: string;
+		removeLabel: string;
+		progressLabel: string;
+		/** Said when the chosen file is not of an accepted type or is too big. */
+		rejectedText: string;
+		onselect?: (file: File) => void;
+		onremove?: () => void;
+	}
+
+	let {
+		image,
+		progress,
+		error = '',
+		hint,
+		accept,
+		maxBytes = Infinity,
+		emptyLabel,
+		editLabel,
+		editAriaLabel,
+		chooseAnotherLabel,
+		removeLabel,
+		progressLabel,
+		rejectedText,
+		onselect,
+		onremove
+	}: Props = $props();
+
+	const uid = $props.id();
+	const ADD = 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z';
+	const EDIT = 'M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z';
+	const WARNING = 'm40-120 440-760 440 760H40Zm138-80h604L480-720 178-200Zm330.5-51.5Q520-263 520-280t-11.5-28.5Q497-320 480-320t-28.5 11.5Q440-297 440-280t11.5 28.5Q463-240 480-240t28.5-11.5ZM440-360h80v-200h-80v200Zm40-100Z';
+
+	let rejected = $state(false);
+
+	const message = $derived(rejected ? rejectedText : error);
+	const failed = $derived(!!message);
+	const items = $derived([
+		{ value: 'again', label: chooseAnotherLabel },
+		{ value: 'remove', label: removeLabel, danger: true, separated: true }
+	]);
+
+	function accepted(file: File) {
+		const types = accept.split(',').map((t) => t.trim().toLowerCase());
+		const name = file.name.toLowerCase();
+		const type = types.some((t) =>
+			t.startsWith('.')
+				? name.endsWith(t)
+				: t.endsWith('/*')
+					? file.type.startsWith(t.slice(0, -1))
+					: file.type === t
+		);
+		return type && file.size <= maxBytes;
+	}
+
+	function onchange(e: Event) {
+		const input = e.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		input.value = '';
+		if (!file) return;
+		rejected = !accepted(file);
+		if (!rejected) onselect?.(file);
+	}
+
+	function choose() {
+		document.getElementById(`${uid}-file`)?.click();
+	}
+
+	function onmenu(value: string) {
+		if (value === 'again') choose();
+		else onremove?.();
+	}
+</script>
+
+<input id="{uid}-file" type="file" {accept} hidden {onchange} />
+{#if progress !== undefined}
+	<div
+		class="t-upload is-busy"
+		role="progressbar"
+		aria-label={progressLabel}
+		aria-valuemin="0"
+		aria-valuemax="100"
+		aria-valuenow={progress}
+		aria-describedby="{uid}-help"
+	>
+		{#if image}<img class="img t-img" src={image} alt="" />{/if}
+		<span class="bar"><i style:width="{progress}%"></i></span>
+	</div>
+{:else if image}
+	<Menu {items} label={editAriaLabel} triggerClass="t-upload" onselect={onmenu}>
+		{#snippet trigger()}
+			<img class="img t-img" src={image} alt="" />
+			<span class="t-upload-ov" aria-hidden="true">
+				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={EDIT} /></svg>{editLabel}
+			</span>
+		{/snippet}
+	</Menu>
+{:else}
+	<button
+		type="button"
+		class="t-upload"
+		class:is-error={failed}
+		aria-describedby="{uid}-help"
+		onclick={choose}
+	>
+		<span class="in">
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"
+				><path d={failed ? WARNING : ADD} /></svg
+			>{failed ? chooseAnotherLabel : emptyLabel}
+		</span>
+	</button>
+{/if}
+<span class="t-help" class:t-help--error={failed} id="{uid}-help">
+	{#if failed}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={WARNING} /></svg>{/if}{failed
+		? message
+		: hint}
+</span>

@@ -70,8 +70,8 @@ describe('tokens.css generated from tokens.json', () => {
 });
 
 describe('light and dark values of a color token', () => {
-	const light = () => variablesOf(generated(), '.dd');
-	const dark = () => variablesOf(generated(), '.dd[data-theme="dark"]');
+	const light = () => variablesOf(generated(), '.telar');
+	const dark = () => variablesOf(generated(), '.telar[data-theme="dark"]');
 
 	it('gives a role its light value by default and its dark value under data-theme="dark"', () => {
 		expect(light().surface).toBe('var(--papel)');
@@ -108,8 +108,8 @@ describe('tokens with a single value', () => {
 
 	it('has the same value in both modes: written once, by default, and never under data-theme="dark"', () => {
 		const css = generated();
-		const light = variablesOf(css, '.dd');
-		const dark = variablesOf(css, '.dd[data-theme="dark"]');
+		const light = variablesOf(css, '.telar');
+		const dark = variablesOf(css, '.telar[data-theme="dark"]');
 		expect(Object.keys(single).length).toBeGreaterThan(30);
 		for (const [name, value] of Object.entries(single)) {
 			expect(light[name], name).toBe(value);
@@ -133,14 +133,14 @@ describe('buildTokensCss with edited tokens', () => {
 		const tokens = real();
 		tokens.color.primitives[0].value = { light: '#111111', dark: '#222222' };
 		const css = buildTokensCss(tokens);
-		expect(variablesOf(css, '.dd')[tokens.color.primitives[0].name]).toBe('#111111');
-		expect(variablesOf(css, '.dd[data-theme="dark"]')[tokens.color.primitives[0].name]).toBe('#222222');
+		expect(variablesOf(css, '.telar')[tokens.color.primitives[0].name]).toBe('#111111');
+		expect(variablesOf(css, '.telar[data-theme="dark"]')[tokens.color.primitives[0].name]).toBe('#222222');
 	});
 
 	it('turns every family in a type role into its font variable', () => {
 		const tokens = real();
 		tokens.type.roles = { 'font-title': '{serif}, {mono}' };
-		expect(variablesOf(buildTokensCss(tokens), '.dd')['font-title']).toBe('var(--font-serif), var(--font-mono)');
+		expect(variablesOf(buildTokensCss(tokens), '.telar')['font-title']).toBe('var(--font-serif), var(--font-mono)');
 	});
 });
 
@@ -148,37 +148,37 @@ describe('accents applied with data-accent', () => {
 	const tokens = JSON.parse(readFileSync(join(here, 'tokens.json'), 'utf8'));
 	const accents: { name: string; light: string; dark: string }[] = tokens.color.accents;
 
-	it('gives .dd[data-accent] the light value of each of the nine accents', () => {
+	it('gives .telar[data-accent] the light value of each of the nine accents', () => {
 		const css = generated();
 		expect(accents).toHaveLength(9);
 		for (const { name, light } of accents) {
-			expect(variablesOf(css, `.dd[data-accent="${name}"]`), name).toEqual({ accent: light });
+			expect(variablesOf(css, `.telar[data-accent="${name}"]`), name).toEqual({ accent: light });
 		}
 	});
 
-	it('gives .dd[data-theme="dark"][data-accent] the dark value of each of the nine accents', () => {
+	it('gives .telar[data-theme="dark"][data-accent] the dark value of each of the nine accents', () => {
 		const css = generated();
 		for (const { name, dark } of accents) {
-			expect(variablesOf(css, `.dd[data-theme="dark"][data-accent="${name}"]`), name).toEqual({ accent: dark });
+			expect(variablesOf(css, `.telar[data-theme="dark"][data-accent="${name}"]`), name).toEqual({ accent: dark });
 		}
 	});
 
-	it('falls back to the default accent when data-accent is absent or unknown: no rule matches it, so .dd keeps its own', () => {
+	it('falls back to the default accent when data-accent is absent or unknown: no rule matches it, so .telar keeps its own', () => {
 		const css = generated();
 		const defaultAccent = accents.find((accent: any) => accent.default)!;
 		expect(defaultAccent.name).toBe('anil');
-		expect(variablesOf(css, '.dd').accent).toBe(`var(--${defaultAccent.name})`);
-		expect(variablesOf(css, '.dd[data-theme="dark"]').accent).toBe(`var(--${defaultAccent.name}-claro)`);
-		const selectors = [...css.matchAll(/\.dd[^{]*data-accent="([^"]*)"[^{]*\{/g)].map((match) => match[1]);
+		expect(variablesOf(css, '.telar').accent).toBe(`var(--${defaultAccent.name})`);
+		expect(variablesOf(css, '.telar[data-theme="dark"]').accent).toBe(`var(--${defaultAccent.name}-claro)`);
+		const selectors = [...css.matchAll(/\.telar[^{]*data-accent="([^"]*)"[^{]*\{/g)].map((match) => match[1]);
 		expect(selectors.sort()).toEqual([...accents.map((accent) => accent.name), ...accents.map((accent) => accent.name)].sort());
 	});
 
-	it('changes only --accent: the other variables, accent-tint among them, follow it from .dd', () => {
+	it('changes only --accent: the other variables, accent-tint among them, follow it from .telar', () => {
 		const css = generated();
-		const rules = [...css.matchAll(/\.dd[^{]*data-accent="[^"]*"[^{]*\{([^}]*)\}/g)];
+		const rules = [...css.matchAll(/\.telar[^{]*data-accent="[^"]*"[^{]*\{([^}]*)\}/g)];
 		expect(rules).toHaveLength(accents.length * 2);
 		for (const [, body] of rules) expect(body.trim()).toMatch(/^--accent:[^;]+;$/);
-		expect(variablesOf(css, '.dd')['accent-tint']).toBe('color-mix(in srgb, var(--accent) 12%, var(--surface))');
+		expect(variablesOf(css, '.telar')['accent-tint']).toBe('color-mix(in srgb, var(--accent) 12%, var(--surface))');
 	});
 });
 
@@ -187,31 +187,31 @@ describe('type pairs applied with data-type', () => {
 	const pairs: { name: string; dataType: string | null; default?: boolean; title: string; text: string }[] = tokens.type.pairs;
 	const chosen = pairs.filter((pair) => pair.dataType);
 
-	it('gives .dd[data-type] the title and text families of each pair that has a data-type', () => {
+	it('gives .telar[data-type] the title and text families of each pair that has a data-type', () => {
 		const css = generated();
 		expect(pairs).toHaveLength(6);
 		expect(chosen).toHaveLength(5);
 		for (const { dataType, title, text } of chosen) {
-			expect(variablesOf(css, `.dd[data-type="${dataType}"]`), dataType!).toEqual({ 'font-title': title, 'font-text': text });
+			expect(variablesOf(css, `.telar[data-type="${dataType}"]`), dataType!).toEqual({ 'font-title': title, 'font-text': text });
 		}
 	});
 
-	it('keeps Sobria by default and applies a pair only inside its own .dd element', () => {
+	it('keeps Sobria by default and applies a pair only inside its own .telar element', () => {
 		const css = generated();
 		const sobria = pairs.find((pair) => pair.default)!;
 		expect(sobria.dataType).toBeNull();
-		expect(variablesOf(css, '.dd')['font-title']).toBe('var(--font-serif)');
-		expect(variablesOf(css, '.dd')['font-text']).toBe('var(--font-sans)');
-		expect(variablesOf(css, '.dd[data-theme="dark"]')['font-title']).toBeUndefined();
+		expect(variablesOf(css, '.telar')['font-title']).toBe('var(--font-serif)');
+		expect(variablesOf(css, '.telar')['font-text']).toBe('var(--font-sans)');
+		expect(variablesOf(css, '.telar[data-theme="dark"]')['font-title']).toBeUndefined();
 		const selectors = [...css.matchAll(/([^{}]*data-type[^{}]*)\{/g)].map((match) => match[1].trim());
-		expect(selectors.sort()).toEqual(chosen.map((pair) => `.dd[data-type="${pair.dataType}"]`).sort());
+		expect(selectors.sort()).toEqual(chosen.map((pair) => `.telar[data-type="${pair.dataType}"]`).sort());
 	});
 
 	it('adds font-synthesis from the pair that has fontSynthesis, as Moderna does, and to no other', () => {
 		const css = generated();
 		const withSynthesis = pairs.filter((pair: any) => pair.fontSynthesis);
 		expect(withSynthesis.map((pair) => pair.name)).toEqual(['moderna']);
-		const rule = (dataType: string) => css.slice(css.indexOf(`.dd[data-type="${dataType}"]{`), css.indexOf('}', css.indexOf(`.dd[data-type="${dataType}"]{`)));
+		const rule = (dataType: string) => css.slice(css.indexOf(`.telar[data-type="${dataType}"]{`), css.indexOf('}', css.indexOf(`.telar[data-type="${dataType}"]{`)));
 		expect(rule('outfit')).toContain('font-synthesis:none;');
 		for (const { dataType } of chosen.filter((pair) => pair.dataType !== 'outfit')) expect(rule(dataType!), dataType!).not.toContain('font-synthesis');
 	});

@@ -9,9 +9,81 @@ describe('telar.css pieces from the canvas', () => {
 	const css = readFileSync(join(here, 'telar.css'), 'utf8');
 	const expected: string[] = JSON.parse(readFileSync(join(here, 'pieces.json'), 'utf8'));
 
-	it('has the same .d-* pieces as the canvas', () => {
-		const found = [...new Set([...css.matchAll(/\.(d-[a-z0-9_-]*[a-z0-9])/g)].map((match) => match[1]))].sort();
+	it('has the same .t-* pieces as the canvas', () => {
+		const found = [...new Set([...css.matchAll(/\.(t-[a-z0-9_-]*[a-z0-9])/g)].map((match) => match[1]))].sort();
 		expect(found).toEqual(expected);
+	});
+
+	it('draws the separator of the menu and of the action sheet with one rule, as the canvas does from v103', () => {
+		expect(css).toContain('.t-menu hr,.t-actsheet hr{margin:4px 0;border:0;border-top:1px solid var(--line)}');
+	});
+
+	it('has what the canvas added in v108: radio state by aria-checked and the sliding segmented indicator', () => {
+		expect(expected).toContain('t-seg-ind');
+		expect(css).toContain('.t-tile:is([aria-pressed="true"],[aria-checked="true"])');
+		expect(css).toContain('.t-swatch:is([aria-pressed="true"],[aria-checked="true"])');
+		expect(css).toContain('button[aria-checked="true"]');
+		expect(css).toContain('transition:transform var(--motion-slide) var(--ease-out)');
+		expect(css).toContain('.t-tabbar-ind,.t-seg-ind{transition:none}');
+	});
+
+	it('has what the canvas added in v111: one transparent input over the code boxes', () => {
+		expect(css).toContain('.t-code-input{position:relative;');
+		expect(css).toMatch(/\.t-code-input>input\{position:absolute;inset:0;[^}]*opacity:0;font-size:16px;/);
+	});
+
+	it('has what the canvas added in v113: the upload image fills its box and is cropped by the stylesheet', () => {
+		expect(css).toContain('.t-upload .img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}');
+	});
+
+	it('has what the canvas added in v114: the float-in that shows the back when the page head scrolls away', () => {
+		expect(expected).toContain('t-float-in');
+		expect(css).toContain('.t-float-in{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:16px;z-index:2;opacity:0;visibility:hidden;');
+		expect(css).toContain('.t-float-in.is-on{opacity:1;visibility:visible;');
+		expect(css).toContain('.t-header--float.t-float-in{right:16px}');
+	});
+
+	it('has what the canvas added in v115: the summary bar placement and the screen-reader-only class', () => {
+		for (const piece of ['t-sumbar-wrap', 't-sumbar-wrap--tabs', 't-vh']) expect(expected, piece).toContain(piece);
+		expect(css).toContain('.t-sumbar-wrap{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:2}');
+		expect(css).toContain('.t-sumbar-wrap--tabs{bottom:calc(104px + env(safe-area-inset-bottom,0px))}');
+		expect(css).toContain('.t-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}');
+	});
+
+	it('has what the canvas added in v116: the floating action button placement', () => {
+		for (const piece of ['t-fab-wrap', 't-fab-wrap--tabs']) expect(expected, piece).toContain(piece);
+		expect(css).toContain('.t-fab-wrap{position:fixed;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:2}');
+		expect(css).toContain('.t-fab-wrap--tabs{bottom:calc(104px + env(safe-area-inset-bottom,0px))}');
+	});
+
+	it('has what the canvas added in v117: the failed image color and the skeleton that covers a loading image', () => {
+		expect(expected).toContain('t-img--failed');
+		expect(css).toContain('.t-img--failed{color:var(--danger)}');
+		expect(css).toContain('.t-imgwrap>.t-skel{position:absolute;inset:0}');
+	});
+
+	it('has what the canvas added in v118: the camera fills the scanner', () => {
+		expect(css).toContain('.t-scanner>.cam{position:absolute;inset:0}');
+		expect(css).toContain('.t-scanner>.cam>video{display:block;width:100%;height:100%;object-fit:cover}');
+	});
+
+	it('has what the canvas added in v104 to v106: the field stepper, the tab page head and one row measure in a group', () => {
+		for (const piece of ['t-stepper--field', 't-pagehead--tab']) {
+			expect(expected, piece).toContain(piece);
+			expect(css, piece).toContain(`.${piece}`);
+		}
+		expect(css).toContain('.t-stepper--field.is-error{box-shadow:inset 0 0 0 1px var(--danger)}');
+		expect(css).toContain('.t-group:has(>.t-line,>.t-dl){padding:4px 8px}');
+		expect(css).toContain('.t-group>.t-line{padding:12px 8px;min-height:48px}');
+		expect(css).not.toContain('.t-group>.t-line{padding:0 8px}');
+		expect(css).toMatch(/\.t-dl-row\{[^}]*font:400 16px\/24px var\(--font-text\)/);
+	});
+
+	it('lists the pieces the canvas added in v99: the Upload overlay and menu, and the tab bar count and wide version', () => {
+		for (const piece of ['t-upload-ov', 't-upload-wrap', 't-upload-wrap--center', 't-tabbar-badge', 't-tabbar--wide']) {
+			expect(expected, piece).toContain(piece);
+			expect(css, piece).toContain(`.${piece}`);
+		}
 	});
 });
 
@@ -28,11 +100,11 @@ describe('telar.css free of any product vocabulary', () => {
 	});
 
 	it('finds a product name in a class', () => {
-		expect(vocabularyIn('.d-mesa-card { color: var(--text); }')).toEqual(['mesa']);
+		expect(vocabularyIn('.t-mesa-card { color: var(--text); }')).toEqual(['mesa']);
 	});
 
 	it('finds a term of the domain in a variable', () => {
-		expect(vocabularyIn('.dd { --propina-line: var(--line); }')).toEqual(['propina']);
+		expect(vocabularyIn('.telar { --propina-line: var(--line); }')).toEqual(['propina']);
 	});
 
 	it('finds a term in a comment, whatever its case', () => {
@@ -40,6 +112,6 @@ describe('telar.css free of any product vocabulary', () => {
 	});
 
 	it('passes a stylesheet with no name or term of the list', () => {
-		expect(vocabularyIn('.d-menu { border: 1px solid var(--line); order: 2; }')).toEqual([]);
+		expect(vocabularyIn('.t-menu { border: 1px solid var(--line); order: 2; }')).toEqual([]);
 	});
 });

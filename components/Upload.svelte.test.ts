@@ -1,0 +1,160 @@
+// @vitest-environment jsdom
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { mount, unmount, flushSync } from 'svelte';
+import Upload from './Upload.svelte';
+
+let cmp: ReturnType<typeof mount> | undefined;
+afterEach(() => {
+	if (cmp) unmount(cmp);
+	cmp = undefined;
+	document.body.innerHTML = '';
+});
+
+function render(props: Record<string, unknown> = {}) {
+	const state = $state({ ...props });
+	cmp = mount(Upload, {
+		target: document.body,
+		props: {
+			hint: 'JPG or PNG, up to 2 MB',
+			emptyLabel: 'Upload image',
+			editLabel: 'Edit',
+			editAriaLabel: 'Edit image',
+			chooseAnotherLabel: 'Choose another',
+			removeLabel: 'Remove',
+			progressLabel: 'Uploading',
+			rejectedText: 'That file is not accepted',
+			accept: 'image/jpeg,image/png',
+			maxBytes: 2_000_000,
+			...props,
+			get image() {
+				return state.image as string | undefined;
+			},
+			get progress() {
+				return state.progress as number | undefined;
+			},
+			get error() {
+				return state.error as string | undefined;
+			}
+		} as never
+	});
+	return state;
+}
+
+const box = () => document.querySelector<HTMLElement>('.t-upload')!;
+const picker = () => document.querySelector<HTMLInputElement>('input[type="file"]')!;
+const help = () => document.querySelector<HTMLElement>('.t-help')!;
+function pick(file: File) {
+	Object.defineProperty(picker(), 'files', { value: [file], configurable: true });
+	picker().dispatchEvent(new Event('change', { bubbles: true }));
+	flushSync();
+}
+const file = (type: string, size = 1000) => new File([new Uint8Array(size)], 'a', { type });
+
+describe('Upload', () => {
+	it('empty: says what to do and the help says the accepted types and size', () => {
+		render();
+		expect(box().textContent).toContain('Upload image');
+		expect(help().textContent).toContain('JPG or PNG, up to 2 MB');
+		expect(box().getAttribute('aria-describedby')).toBe(help().id);
+		expect(picker().accept).toBe('image/jpeg,image/png');
+	});
+
+	it('empty: a tap opens the file picker', () => {
+		render();
+		const click = vi.spyOn(picker(), 'click');
+		box().click();
+		expect(click).toHaveBeenCalled();
+	});
+
+	it('hands the product an accepted file', () => {
+		const onselect = vi.fn();
+		render({ onselect });
+		const f = file('image/png');
+		pick(f);
+		expect(onselect).toHaveBeenCalledWith(f);
+		expect(document.querySelector('.is-error')).toBeNull();
+	});
+
+	it('rejects a file of another type: error in the help and Choose another in the box', () => {
+		const onselect = vi.fn();
+		render({ onselect });
+		pick(file('application/pdf'));
+		expect(onselect).not.toHaveBeenCalled();
+		expect(help().classList.contains('t-help--error')).toBe(true);
+		expect(help().textContent).toContain('That file is not accepted');
+		expect(box().classList.contains('is-error')).toBe(true);
+		expect(box().textContent).toContain('Choose another');
+	});
+
+	it('rejects a file that is too big', () => {
+		const onselect = vi.fn();
+		render({ onselect });
+		pick(file('image/png', 3_000_000));
+		expect(onselect).not.toHaveBeenCalled();
+		expect(box().textContent).toContain('Choose another');
+	});
+
+	it('shows the progress with the bar while it uploads', () => {
+		render({ image: 'a.jpg', progress: 40 });
+		const bar = document.querySelector<HTMLElement>('.t-upload .bar')!;
+		expect(bar.querySelector('i')!.style.width).toBe('40%');
+		expect(box().classList.contains('is-busy')).toBe(true);
+		const pb = document.querySelector('[role="progressbar"]')!;
+		expect(pb.getAttribute('aria-valuenow')).toBe('40');
+		expect(pb.getAttribute('aria-label')).toBe('Uploading');
+	});
+
+	it('goes back to how it was when the upload fails, with the error and Choose another', () => {
+		const s = render({ image: 'a.jpg', progress: 50 });
+		s.progress = undefined;
+		s.error = 'The upload failed';
+		flushSync();
+		expect(document.querySelector('.bar')).toBeNull();
+		expect(document.querySelector('img')!.getAttribute('src')).toBe('a.jpg');
+		expect(help().textContent).toContain('The upload failed');
+		expect(help().classList.contains('t-help--error')).toBe(true);
+		document.querySelector<HTMLElement>('button.t-upload')!.click();
+		flushSync();
+		expect(document.body.textContent).toContain('Choose another');
+	});
+
+	it('an empty box that failed offers Choose another', () => {
+		render({ error: 'The upload failed' });
+		expect(box().classList.contains('is-error')).toBe(true);
+		expect(box().textContent).toContain('Choose another');
+	});
+
+	it('filled: the box says Edit on hover or focus and opens a menu with Choose another and Remove', () => {
+		const onremove = vi.fn();
+		render({ image: 'a.jpg', onremove });
+		const ov = document.querySelector('.t-upload-ov')!;
+		expect(ov.textContent).toContain('Edit');
+		expect(ov.getAttribute('aria-hidden')).toBe('true');
+		const trigger = document.querySelector<HTMLElement>('button.t-upload')!;
+		expect(trigger.getAttribute('aria-label')).toBe('Edit image');
+		trigger.click();
+		flushSync();
+		const items = [...document.querySelectorAll('[role="menuitem"]')];
+		expect(items.map((i) => i.textContent)).toEqual(['Choose another', 'Remove']);
+		(items[1] as HTMLElement).click();
+		flushSync();
+		expect(onremove).toHaveBeenCalled();
+	});
+
+	it('filled: Choose another opens the file picker', () => {
+		render({ image: 'a.jpg' });
+		const click = vi.spyOn(picker(), 'click');
+		document.querySelector<HTMLElement>('button.t-upload')!.click();
+		flushSync();
+		(document.querySelector('[role="menuitem"]') as HTMLElement).click();
+		flushSync();
+		expect(click).toHaveBeenCalled();
+	});
+
+	it('crops the image with the stylesheet: no cropper, just the img classes', () => {
+		render({ image: 'a.jpg' });
+		const img = document.querySelector('img')!;
+		expect(img.className).toBe('img t-img');
+		expect(img.getAttribute('alt')).toBe('');
+	});
+});

@@ -19,7 +19,7 @@ beforeAll(() => {
 	const packed = join(consumer, 'packed');
 	mkdirSync(packed);
 	const [{ filename }] = JSON.parse(execFileSync('npm', ['pack', '--json', '--pack-destination', packed, '--ignore-scripts'], { cwd: root, encoding: 'utf8' }));
-	execFileSync('npm', ['install', join(packed, filename), '--offline', '--no-audit', '--no-fund'], { cwd: consumer, stdio: 'pipe' });
+	execFileSync('npm', ['install', join(packed, filename), '--offline', '--no-audit', '--no-fund', '--legacy-peer-deps'], { cwd: consumer, stdio: 'pipe' });
 	installed = join(consumer, 'node_modules', pkg.name);
 });
 
@@ -49,7 +49,9 @@ describe('a product that installs Telar by its tag', () => {
 			.filter((entry) => entry.isFile())
 			.map((entry) => join(entry.parentPath, entry.name).slice(installed.length + 1))
 			.sort();
-		expect(files.filter((file) => !['package.json', 'README.md'].includes(file))).toEqual(['dist/tokens.css', 'styles/telar.css']);
+		const published = files.filter((file) => !['package.json', 'README.md'].includes(file));
+		expect(published.filter((file) => !file.startsWith('dist/svelte/'))).toEqual(['dist/tokens.css', 'styles/telar.css']);
+		expect(published.some((file) => file.includes('.test.'))).toBe(false);
 		expect(existsSync(join(installed, 'tokens'))).toBe(false);
 	});
 
