@@ -1,0 +1,9 @@
+# Personal Claude Code files, one set per developer
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Claude Code worktrees, used for Spikes
+.claude/worktrees/
+
+# Session handoffs written by session-close, one per session
+.gemba/sessions/
