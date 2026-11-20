@@ -18,6 +18,18 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-menu hr,.t-actsheet hr{margin:4px 0;border:0;border-top:1px solid var(--line)}');
 	});
 
+	it('has what the canvas added in v104 to v106: the field stepper, the tab page head and one row measure in a group', () => {
+		for (const piece of ['t-stepper--field', 't-pagehead--tab']) {
+			expect(expected, piece).toContain(piece);
+			expect(css, piece).toContain(`.${piece}`);
+		}
+		expect(css).toContain('.t-stepper--field.is-error{box-shadow:inset 0 0 0 1px var(--danger)}');
+		expect(css).toContain('.t-group:has(>.t-line,>.t-dl){padding:4px 8px}');
+		expect(css).toContain('.t-group>.t-line{padding:12px 8px;min-height:48px}');
+		expect(css).not.toContain('.t-group>.t-line{padding:0 8px}');
+		expect(css).toMatch(/\.t-dl-row\{[^}]*font:400 16px\/24px var\(--font-text\)/);
+	});
+
 	it('lists the pieces the canvas added in v99: the Upload overlay and menu, and the tab bar count and wide version', () => {
 		for (const piece of ['t-upload-ov', 't-upload-wrap', 't-upload-wrap--center', 't-tabbar-badge', 't-tabbar--wide']) {
 			expect(expected, piece).toContain(piece);
