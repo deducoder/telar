@@ -1,0 +1,145 @@
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, it } from 'vitest';
+import { writeTokensCss } from './build.ts';
+import { buildTokensCss } from './css.ts';
+
+const here = fileURLToPath(new URL('.', import.meta.url));
+const temporary: string[] = [];
+
+function repositoryWithTokens(): string {
+	const dir = mkdtempSync(join(tmpdir(), 'telar-tokens-'));
+	temporary.push(dir);
+	mkdirSync(join(dir, 'tokens'));
+	cpSync(join(here, 'tokens.json'), join(dir, 'tokens', 'tokens.json'));
+	return dir;
+}
+
+/** The name of every token of tokens.json, listed here on its own so the test does not depend on the generator. */
+function tokenNames(tokens: any): string[] {
+	const named = (list: { name: string }[]) => list.map((token) => token.name);
+	return [
+		...named(tokens.color.brand),
+		...named(tokens.color.primitives),
+		...named(tokens.color.roles),
+		...named(tokens.elevation),
+		...named(tokens.spacing),
+		...named(tokens.radius),
+		...named(tokens.motion.product).filter((name) => name !== 'toast'),
+		'toast-info',
+		'toast-error',
+		...named(tokens.motion.editorial),
+		...Object.keys(tokens.size).map((key) => `size-${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`),
+		'font-serif',
+		'font-sans',
+		'font-mono',
+		'font-title',
+		'font-text',
+	];
+}
+
+function generated(): string {
+	const dir = repositoryWithTokens();
+	writeTokensCss(dir);
+	return readFileSync(join(dir, 'dist', 'tokens.css'), 'utf8');
+}
+
+/** The variables of the block that starts with `selector`, as `name -> value`. */
+function variablesOf(css: string, selector: string): Record<string, string> {
+	const start = css.indexOf(`${selector}{`);
+	if (start === -1) return {};
+	const body = css.slice(start + selector.length + 1, css.indexOf('}', start));
+	return Object.fromEntries([...body.matchAll(/--([a-z0-9-]+):([^;]+);/g)].map((match) => [match[1], match[2]]));
+}
+
+afterEach(() => {
+	for (const dir of temporary.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+describe('tokens.css generated from tokens.json', () => {
+	it('is written to dist/tokens.css with one variable per token', () => {
+		const dir = repositoryWithTokens();
+		writeTokensCss(dir);
+		const css = readFileSync(join(dir, 'dist', 'tokens.css'), 'utf8');
+		const tokens = JSON.parse(readFileSync(join(here, 'tokens.json'), 'utf8'));
+		const missing = tokenNames(tokens).filter((name) => !new RegExp(`(^|[\\s;{])--${name}:`).test(css));
+		expect(missing).toEqual([]);
+	});
+});
+
+describe('light and dark values of a color token', () => {
+	const light = () => variablesOf(generated(), '.dd');
+	const dark = () => variablesOf(generated(), '.dd[data-theme="dark"]');
+
+	it('gives a role its light value by default and its dark value under data-theme="dark"', () => {
+		expect(light().surface).toBe('var(--papel)');
+		expect(dark().surface).toBe('var(--tinta)');
+		expect(light().text).toBe('var(--tinta)');
+		expect(dark().text).toBe('var(--papel)');
+	});
+
+	it('does the same with the colors that are literal values', () => {
+		expect(light().danger).toBe('#b91c1c');
+		expect(dark().danger).toBe('#f87171');
+	});
+
+	it('does the same with elevation and shadow-float', () => {
+		expect(light().elevation).toBe('0 1px 2px #1412100d, 0 6px 16px #1412100f');
+		expect(dark().elevation).toBe('none');
+		expect(dark()['shadow-float']).toBe('0 8px 24px rgba(0,0,0,.5)');
+	});
+});
+
+describe('tokens with a single value', () => {
+	const tokens = JSON.parse(readFileSync(join(here, 'tokens.json'), 'utf8'));
+	const single: Record<string, string> = {
+		...Object.fromEntries([...tokens.spacing, ...tokens.radius].map((token: { name: string; value: string }) => [token.name, token.value])),
+		'size-touch-min': tokens.size.touchMin,
+		'size-button-primary': tokens.size.buttonPrimary,
+		'size-field': tokens.size.field,
+		...Object.fromEntries(
+			[...tokens.motion.product, ...tokens.motion.editorial]
+				.filter((token: { value: unknown }) => typeof token.value !== 'object')
+				.map((token: { name: string; value: string | number }) => [token.name, String(token.value)]),
+		),
+	};
+
+	it('has the same value in both modes: written once, by default, and never under data-theme="dark"', () => {
+		const css = generated();
+		const light = variablesOf(css, '.dd');
+		const dark = variablesOf(css, '.dd[data-theme="dark"]');
+		expect(Object.keys(single).length).toBeGreaterThan(30);
+		for (const [name, value] of Object.entries(single)) {
+			expect(light[name], name).toBe(value);
+			expect(dark[name], name).toBeUndefined();
+		}
+	});
+});
+
+describe('dist/tokens.css in the repository', () => {
+	it('is what the script generates from tokens.json', () => {
+		const tokens = JSON.parse(readFileSync(join(here, 'tokens.json'), 'utf8'));
+		const committed = readFileSync(join(here, '..', 'dist', 'tokens.css'), 'utf8');
+		expect(committed).toBe(buildTokensCss(tokens));
+	});
+});
+
+describe('buildTokensCss with edited tokens', () => {
+	const real = () => JSON.parse(readFileSync(join(here, 'tokens.json'), 'utf8'));
+
+	it('writes the dark value of a brand or primitive color that has a light and dark pair', () => {
+		const tokens = real();
+		tokens.color.primitives[0].value = { light: '#111111', dark: '#222222' };
+		const css = buildTokensCss(tokens);
+		expect(variablesOf(css, '.dd')[tokens.color.primitives[0].name]).toBe('#111111');
+		expect(variablesOf(css, '.dd[data-theme="dark"]')[tokens.color.primitives[0].name]).toBe('#222222');
+	});
+
+	it('turns every family in a type role into its font variable', () => {
+		const tokens = real();
+		tokens.type.roles = { 'font-title': '{serif}, {mono}' };
+		expect(variablesOf(buildTokensCss(tokens), '.dd')['font-title']).toBe('var(--font-serif), var(--font-mono)');
+	});
+});

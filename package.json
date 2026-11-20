@@ -8,6 +8,7 @@
 		"./telar.css": "./styles/telar.css"
 	},
 	"scripts": {
+		"build": "node tokens/build.ts",
 		"test": "vitest run"
 	},
 	"devDependencies": {
