@@ -1,0 +1,147 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, it } from 'vitest';
+import { ENTRIES, exportsOutsideEntries, tokensUsingStyles, undefinedVariables, valuesWrittenByHand } from './layout';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const temporary: string[] = [];
+
+function repository(files: Record<string, string>): string {
+	const dir = mkdtempSync(join(tmpdir(), 'telar-layout-'));
+	temporary.push(dir);
+	for (const [path, content] of Object.entries(files)) {
+		mkdirSync(dirname(join(dir, path)), { recursive: true });
+		writeFileSync(join(dir, path), content);
+	}
+	return dir;
+}
+
+afterEach(() => {
+	for (const dir of temporary.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+describe('package manifest', () => {
+	const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+
+	it('declares version 0.1.0', () => {
+		expect(pkg.version).toBe('0.1.0');
+	});
+
+	it('exports only tokens.css and telar.css', () => {
+		expect(Object.keys(pkg.exports ?? {}).sort()).toEqual([...ENTRIES].sort());
+	});
+});
+
+describe('tokens never use styles', () => {
+	it('finds nothing in this repository', () => {
+		expect(tokensUsingStyles(root)).toEqual([]);
+	});
+
+	it('names a file of tokens/ that refers to styles/', () => {
+		const dir = repository({
+			'tokens/build.ts': "import '../styles/telar.css';\n",
+			'tokens/tokens.json': '{}\n',
+			'styles/telar.css': '',
+		});
+		expect(tokensUsingStyles(dir)).toEqual(['tokens/build.ts']);
+	});
+
+	it('names a file that refers to the styles folder without a trailing slash', () => {
+		const dir = repository({
+			'tokens/build.ts': "import entry from '../styles';\n",
+			'styles/index.ts': '',
+		});
+		expect(tokensUsingStyles(dir)).toEqual(['tokens/build.ts']);
+	});
+});
+
+describe('exports publish only the two entries', () => {
+	it('finds nothing in this manifest', () => {
+		const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+		expect(exportsOutsideEntries(pkg)).toEqual([]);
+	});
+
+	it('names an export that is not tokens.css or telar.css', () => {
+		const exports = {
+			'./tokens.css': './dist/tokens.css',
+			'./telar.css': './styles/telar.css',
+			'./extra.js': './tokens/build.js',
+		};
+		expect(exportsOutsideEntries({ exports })).toEqual(['./extra.js']);
+	});
+});
+
+describe('styles never write a token value by hand', () => {
+	const tokens = JSON.stringify({
+		color: { accents: [{ name: 'anil', light: '#243E92', dark: '#a3b4f7' }] },
+		type: { pairs: [{ name: 'sobria', title: '"IBM Plex Serif", Georgia, serif', text: '"IBM Plex Sans", system-ui, sans-serif' }] },
+	});
+
+	it('finds nothing in this repository', () => {
+		expect(valuesWrittenByHand(root)).toEqual([]);
+	});
+
+	it('names a color of tokens.json written in a stylesheet', () => {
+		const dir = repository({
+			'tokens/tokens.json': tokens,
+			'styles/telar.css': '.dd { color: #243e92; }\n',
+		});
+		expect(valuesWrittenByHand(dir)).toEqual(['styles/telar.css: #243e92']);
+	});
+
+	it('names a font family of a type pair written in a stylesheet', () => {
+		const dir = repository({
+			'tokens/tokens.json': tokens,
+			'styles/telar.css': '.dd { font-family: "IBM Plex Serif", serif; }\n',
+		});
+		expect(valuesWrittenByHand(dir)).toEqual(['styles/telar.css: IBM Plex Serif']);
+	});
+
+	it('does not take a word that only contains a font family for that family', () => {
+		const dir = repository({
+			'tokens/tokens.json': JSON.stringify({ type: { pairs: [{ title: '"Inter", sans-serif', text: '"Inter", sans-serif' }] } }),
+			'styles/telar.css': '/* Interaction states */\n.d-btn { color: var(--text); }\n',
+		});
+		expect(valuesWrittenByHand(dir)).toEqual([]);
+	});
+
+	it('accepts a stylesheet that only uses variables', () => {
+		const dir = repository({
+			'tokens/tokens.json': tokens,
+			'styles/telar.css': '.dd { color: var(--accent); font-family: var(--font-title); }\n',
+		});
+		expect(valuesWrittenByHand(dir)).toEqual([]);
+	});
+});
+
+describe('every variable that styles use is defined', () => {
+	it('finds nothing in this repository', () => {
+		expect(undefinedVariables(root)).toEqual([]);
+	});
+
+	it('names a variable that nobody defines', () => {
+		const dir = repository({
+			'dist/tokens.css': '.dd {\n  --text:#000;\n}\n',
+			'styles/telar.css': '.d-btn { color: var(--text); background: var(--ghost); }\n',
+		});
+		expect(undefinedVariables(dir)).toEqual(['--ghost']);
+	});
+
+	it('accepts a variable that tokens.css or the stylesheet defines, or that has a fallback', () => {
+		const dir = repository({
+			'dist/tokens.css': '.dd {\n  --text:#000;\n}\n',
+			'styles/telar.css': '.dd { --own: 1px; }\n.d-btn { color: var(--text); width: var(--own); order: var(--n, 4); }\n',
+		});
+		expect(undefinedVariables(dir)).toEqual([]);
+	});
+
+	it('accepts the variables that the markup sets inline', () => {
+		const dir = repository({
+			'dist/tokens.css': '.dd {}\n',
+			'styles/telar.css': '.d-tabbar-ind { width: calc(100% / var(--tabs)); transform: translateX(calc(var(--shown) * 100%)); }\n',
+		});
+		expect(undefinedVariables(dir)).toEqual([]);
+	});
+});

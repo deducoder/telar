@@ -1,0 +1,24 @@
+{
+	"name": "telar",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"files": [
+		"dist/tokens.css",
+		"styles/telar.css"
+	],
+	"exports": {
+		"./tokens.css": "./dist/tokens.css",
+		"./telar.css": "./styles/telar.css"
+	},
+	"scripts": {
+		"build": "node tokens/build.ts",
+		"test": "vitest run"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.6",
+		"playwright": "^1.63.0",
+		"typescript": "^7.0.2",
+		"vitest": "^5.1.1"
+	}
+}

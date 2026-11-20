@@ -1,0 +1,81 @@
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+
+function filesUnder(dir: string): string[] {
+	if (!existsSync(dir)) return [];
+	return readdirSync(dir).flatMap((name) => {
+		const path = join(dir, name);
+		return statSync(path).isDirectory() ? filesUnder(path) : [path];
+	});
+}
+
+/** Files of `tokens/` that refer to something of `styles/`: tokens never uses styles. */
+export function tokensUsingStyles(root: string): string[] {
+	return filesUnder(join(root, 'tokens'))
+		.filter((file) => /(^|[^\w-])styles\/|\.\.\/styles(?![\w-])/.test(readFileSync(file, 'utf8')))
+		.map((file) => relative(root, file))
+		.sort();
+}
+
+export const ENTRIES = ['./tokens.css', './telar.css'];
+
+/** Keys of `exports` that publish anything other than the two public entries. */
+export function exportsOutsideEntries(pkg: { exports?: Record<string, unknown> }): string[] {
+	return Object.keys(pkg.exports ?? {})
+		.filter((key) => !ENTRIES.includes(key))
+		.sort();
+}
+
+function escapeRegExp(text: string): string {
+	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function stringsIn(value: unknown): string[] {
+	if (typeof value === 'string') return [value];
+	if (value && typeof value === 'object') return Object.values(value).flatMap(stringsIn);
+	return [];
+}
+
+/** Values that `tokens/tokens.json` owns: every hex color and every quoted family name of the type pairs. */
+function tokenValues(root: string): string[] {
+	const path = join(root, 'tokens', 'tokens.json');
+	if (!existsSync(path)) return [];
+	const tokens = JSON.parse(readFileSync(path, 'utf8'));
+	const colors = stringsIn(tokens.color)
+		.filter((value) => /^#[0-9a-f]{3,8}$/i.test(value))
+		.map((value) => value.toLowerCase());
+	const families = stringsIn([tokens.type?.families, tokens.type?.pairs]).flatMap((value) =>
+		[...value.matchAll(/"([^"]+)"/g)].map((match) => match[1]),
+	);
+	return [...new Set([...colors, ...families])];
+}
+
+/** `<css file>: <value>` for each token value that a stylesheet of `styles/` writes by hand instead of using a variable. */
+export function valuesWrittenByHand(root: string): string[] {
+	const values = tokenValues(root);
+	return filesUnder(join(root, 'styles'))
+		.filter((file) => file.endsWith('.css'))
+		.sort()
+		.flatMap((file) => {
+			const css = readFileSync(file, 'utf8');
+			return values
+				.filter((value) => (value.startsWith('#') ? new RegExp(`${value}(?![0-9a-f])`, 'i') : new RegExp(`(?<![\\w-])${escapeRegExp(value)}(?![\\w-])`)).test(css))
+				.map((value) => `${relative(root, file)}: ${value}`);
+		});
+}
+
+/** Variables that the markup of a product sets inline, so no stylesheet defines them. */
+const INLINE_VARIABLES = ['--tabs', '--shown'];
+
+/** Variables that a stylesheet of `styles/` uses with no fallback and that neither `dist/tokens.css` nor the stylesheets define. */
+export function undefinedVariables(root: string): string[] {
+	const stylesheets = filesUnder(join(root, 'styles'))
+		.filter((file) => file.endsWith('.css'))
+		.map((file) => readFileSync(file, 'utf8'))
+		.join('\n');
+	const tokensPath = join(root, 'dist', 'tokens.css');
+	const tokens = existsSync(tokensPath) ? readFileSync(tokensPath, 'utf8') : '';
+	const defined = new Set([...`${tokens}\n${stylesheets}`.matchAll(/(?:^|[;{\s])(--[a-z0-9-]+)\s*:/gi)].map((match) => match[1]));
+	const used = [...stylesheets.matchAll(/var\(\s*(--[a-z0-9-]+)\s*\)/gi)].map((match) => match[1]);
+	return [...new Set(used)].filter((name) => !defined.has(name) && !INLINE_VARIABLES.includes(name)).sort();
+}

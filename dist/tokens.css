@@ -1,0 +1,187 @@
+/* Generated from tokens/tokens.json by tokens/build.ts. Do not edit by hand. */
+.dd{
+  --papel:#f9f4ee;
+  --tinta:#141210;
+  --anil:#243e92;
+  --teja:#a84123;
+  --encino:#3d5a3a;
+  --lino:#ede9e3;
+  --hilo:#d4cfca;
+  --arcilla:#857f79;
+  --humo:#514f4d;
+  --carbon:#1f1c19;
+  --ceniza:#3b3733;
+  --adobe:#756e68;
+  --piedra:#b8b1a9;
+  --anil-claro:#a3b4f7;
+  --anil-tinte:#dfdee3;
+  --teja-tinte:#ecd7ce;
+  --encino-tinte:#dbdbd1;
+  --anil-tinte-noche:#1a213d;
+  --teja-tinte-noche:#482217;
+  --encino-tinte-noche:#222b1f;
+  --surface:var(--papel);
+  --surface-alt:var(--lino);
+  --surface-raised:var(--papel);
+  --surface-inset:var(--lino);
+  --surface-float:var(--hilo);
+  --text:var(--tinta);
+  --text-muted:var(--humo);
+  --line:var(--hilo);
+  --line-strong:var(--arcilla);
+  --accent:var(--anil);
+  --on-accent:var(--papel);
+  --accent-tint:color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --danger:#b91c1c;
+  --success:#146c45;
+  --warning:#955400;
+  --info:#1d5f8a;
+  --tint-anil:var(--anil-tinte);
+  --tint-teja:var(--teja-tinte);
+  --tint-encino:var(--encino-tinte);
+  --veil:rgba(20,18,16,.4);
+  --state-to:var(--tinta);
+  --elevation:0 1px 2px #1412100d, 0 6px 16px #1412100f;
+  --shadow-float:0 8px 24px rgba(20,18,16,.16);
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-6:24px;
+  --space-8:32px;
+  --space-10:40px;
+  --space-12:48px;
+  --space-16:64px;
+  --space-20:80px;
+  --space-24:96px;
+  --space-40:160px;
+  --radius-pill:999px;
+  --radius-block:28px;
+  --radius-inner:22px;
+  --radius-card:16px;
+  --radius-photo:8px;
+  --size-touch-min:44px;
+  --size-button-primary:56px;
+  --size-field:52px;
+  --ease-out:cubic-bezier(.32,.72,0,1);
+  --ease-fold:cubic-bezier(.4,0,.2,1);
+  --motion-fast:150ms;
+  --motion-base:200ms;
+  --motion-slide:400ms;
+  --toast-info:4s;
+  --toast-error:5s;
+  --press-scale:0.97;
+  --ease-slide:cubic-bezier(.45,0,.4,1);
+  --motion-carousel:800ms;
+  --motion-menu-in:440ms;
+  --motion-menu-out:280ms;
+  --motion-reveal:480ms;
+  --motion-stagger:80ms;
+  --move-reveal:16px;
+  --move-hero:24px;
+  --move-menu:16px;
+  --font-serif:"IBM Plex Serif", Georgia, serif;
+  --font-sans:"IBM Plex Sans", system-ui, sans-serif;
+  --font-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --font-title:var(--font-serif);
+  --font-text:var(--font-sans);
+}
+.dd[data-accent="anil"]{
+  --accent:#243e92;
+}
+.dd[data-theme="dark"][data-accent="anil"]{
+  --accent:#a3b4f7;
+}
+.dd[data-accent="encino"]{
+  --accent:#3d5a3a;
+}
+.dd[data-theme="dark"][data-accent="encino"]{
+  --accent:#9cc497;
+}
+.dd[data-accent="teja"]{
+  --accent:#a84123;
+}
+.dd[data-theme="dark"][data-accent="teja"]{
+  --accent:#ec9272;
+}
+.dd[data-accent="jade"]{
+  --accent:#0f5e63;
+}
+.dd[data-theme="dark"][data-accent="jade"]{
+  --accent:#7fcfcf;
+}
+.dd[data-accent="cacao"]{
+  --accent:#6b3e26;
+}
+.dd[data-theme="dark"][data-accent="cacao"]{
+  --accent:#dcae90;
+}
+.dd[data-accent="grana"]{
+  --accent:#8a1f3d;
+}
+.dd[data-theme="dark"][data-accent="grana"]{
+  --accent:#f0a3b8;
+}
+.dd[data-accent="ciruela"]{
+  --accent:#5b2e83;
+}
+.dd[data-theme="dark"][data-accent="ciruela"]{
+  --accent:#c9a8ef;
+}
+.dd[data-accent="ambar"]{
+  --accent:#7a5200;
+}
+.dd[data-theme="dark"][data-accent="ambar"]{
+  --accent:#e6bf62;
+}
+.dd[data-accent="lana"]{
+  --accent:#2f2d2b;
+}
+.dd[data-theme="dark"][data-accent="lana"]{
+  --accent:#d9d3cc;
+}
+.dd[data-type="fraunces"]{
+  --font-title:"Fraunces", Georgia, serif;
+  --font-text:"Inter", system-ui, sans-serif;
+}
+.dd[data-type="playfair"]{
+  --font-title:"Playfair Display", Georgia, serif;
+  --font-text:"Source Sans 3", system-ui, sans-serif;
+}
+.dd[data-type="bitter"]{
+  --font-title:"Bitter", Georgia, serif;
+  --font-text:"Work Sans", system-ui, sans-serif;
+}
+.dd[data-type="outfit"]{
+  --font-title:"Outfit", system-ui, sans-serif;
+  --font-text:"Inter", system-ui, sans-serif;
+  font-synthesis:none;
+}
+.dd[data-type="nunito"]{
+  --font-title:"Nunito", system-ui, sans-serif;
+  --font-text:"Nunito Sans", system-ui, sans-serif;
+}
+.dd[data-theme="dark"]{
+  --surface:var(--tinta);
+  --surface-alt:var(--carbon);
+  --surface-raised:var(--carbon);
+  --surface-inset:var(--tinta);
+  --surface-float:var(--ceniza);
+  --text:var(--papel);
+  --text-muted:var(--piedra);
+  --line:var(--ceniza);
+  --line-strong:var(--adobe);
+  --accent:var(--anil-claro);
+  --on-accent:var(--tinta);
+  --danger:#f87171;
+  --success:#6fd6a0;
+  --warning:#ffb74d;
+  --info:#8ec5ea;
+  --tint-anil:var(--anil-tinte-noche);
+  --tint-teja:var(--teja-tinte-noche);
+  --tint-encino:var(--encino-tinte-noche);
+  --veil:rgba(0,0,0,.6);
+  --state-to:var(--papel);
+  --elevation:none;
+  --shadow-float:0 8px 24px rgba(0,0,0,.5);
+}
