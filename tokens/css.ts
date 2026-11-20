@@ -47,10 +47,17 @@ function defaults(tokens: Tokens): Variable[] {
 	];
 }
 
+/** The tokens that have a dark value of their own: the ones whose value is a light and dark pair. */
+function darkValues(tokens: Tokens): Variable[] {
+	return [...tokens.color.roles, ...tokens.elevation]
+		.filter((token) => typeof token.value === 'object')
+		.map(({ name, value }) => ({ name, value: references((value as Paired).dark) }));
+}
+
 const block = (selector: string, variables: Variable[]) =>
 	`${selector}{\n${variables.map(({ name, value }) => `  --${name}:${value};`).join('\n')}\n}\n`;
 
-/** The text of dist/tokens.css: one variable per token of tokens.json. */
+/** The text of dist/tokens.css: one variable per token of tokens.json, the dark values of the color tokens apart. */
 export function buildTokensCss(tokens: Tokens): string {
-	return `/* Generated from tokens/tokens.json by tokens/build.ts. Do not edit by hand. */\n${block('.dd', defaults(tokens))}`;
+	return `/* Generated from tokens/tokens.json by tokens/build.ts. Do not edit by hand. */\n${block('.dd', defaults(tokens))}${block('.dd[data-theme="dark"]', darkValues(tokens))}`;
 }

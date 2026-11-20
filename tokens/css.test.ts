@@ -39,6 +39,20 @@ function tokenNames(tokens: any): string[] {
 	];
 }
 
+function generated(): string {
+	const dir = repositoryWithTokens();
+	writeTokensCss(dir);
+	return readFileSync(join(dir, 'dist', 'tokens.css'), 'utf8');
+}
+
+/** The variables of the block that starts with `selector`, as `name -> value`. */
+function variablesOf(css: string, selector: string): Record<string, string> {
+	const start = css.indexOf(`${selector}{`);
+	if (start === -1) return {};
+	const body = css.slice(start + selector.length + 1, css.indexOf('}', start));
+	return Object.fromEntries([...body.matchAll(/--([a-z0-9-]+):([^;]+);/g)].map((match) => [match[1], match[2]]));
+}
+
 afterEach(() => {
 	for (const dir of temporary.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
@@ -51,5 +65,28 @@ describe('tokens.css generated from tokens.json', () => {
 		const tokens = JSON.parse(readFileSync(join(here, 'tokens.json'), 'utf8'));
 		const missing = tokenNames(tokens).filter((name) => !new RegExp(`(^|[\\s;{])--${name}:`).test(css));
 		expect(missing).toEqual([]);
+	});
+});
+
+describe('light and dark values of a color token', () => {
+	const light = () => variablesOf(generated(), '.dd');
+	const dark = () => variablesOf(generated(), '.dd[data-theme="dark"]');
+
+	it('gives a role its light value by default and its dark value under data-theme="dark"', () => {
+		expect(light().surface).toBe('var(--papel)');
+		expect(dark().surface).toBe('var(--tinta)');
+		expect(light().text).toBe('var(--tinta)');
+		expect(dark().text).toBe('var(--papel)');
+	});
+
+	it('does the same with the colors that are literal values', () => {
+		expect(light().danger).toBe('#b91c1c');
+		expect(dark().danger).toBe('#f87171');
+	});
+
+	it('does the same with elevation and shadow-float', () => {
+		expect(light().elevation).toBe('0 1px 2px #1412100d, 0 6px 16px #1412100f');
+		expect(dark().elevation).toBe('none');
+		expect(dark()['shadow-float']).toBe('0 8px 24px rgba(0,0,0,.5)');
 	});
 });
