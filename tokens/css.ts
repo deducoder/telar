@@ -1,7 +1,7 @@
 type Paired = { light: string; dark: string };
 type Token = { name: string; value: string | number | Paired };
 type Tokens = {
-	color: { brand: Token[]; primitives: Token[]; roles: Token[] };
+	color: { brand: Token[]; primitives: Token[]; roles: Token[]; accents: { name: string; light: string; dark: string }[] };
 	elevation: Token[];
 	spacing: Token[];
 	radius: Token[];
@@ -57,7 +57,16 @@ function darkValues(tokens: Tokens): Variable[] {
 const block = (selector: string, variables: Variable[]) =>
 	`${selector}{\n${variables.map(({ name, value }) => `  --${name}:${value};`).join('\n')}\n}\n`;
 
+/** One rule per accent: `data-accent` on a `.dd` element changes `--accent` and nothing else. */
+const accentRules = (tokens: Tokens) =>
+	tokens.color.accents
+		.flatMap(({ name, light, dark }) => [
+			block(`.dd[data-accent="${name}"]`, [{ name: 'accent', value: light }]),
+			block(`.dd[data-theme="dark"][data-accent="${name}"]`, [{ name: 'accent', value: dark }]),
+		])
+		.join('');
+
 /** The text of dist/tokens.css: one variable per token of tokens.json, the dark values of the color tokens apart. */
 export function buildTokensCss(tokens: Tokens): string {
-	return `/* Generated from tokens/tokens.json by tokens/build.ts. Do not edit by hand. */\n${block('.dd', defaults(tokens))}${block('.dd[data-theme="dark"]', darkValues(tokens))}`;
+	return `/* Generated from tokens/tokens.json by tokens/build.ts. Do not edit by hand. */\n${block('.dd', defaults(tokens))}${accentRules(tokens)}${block('.dd[data-theme="dark"]', darkValues(tokens))}`;
 }
