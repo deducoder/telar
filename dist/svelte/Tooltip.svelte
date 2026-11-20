@@ -92,6 +92,7 @@
 		aria-hidden="true"
 		style:opacity={open ? '1' : '0'}
 		style:visibility={open ? 'visible' : 'hidden'}
+		style:transition={open ? 'opacity var(--motion-fast) var(--ease-out)' : undefined}
 		style:pointer-events={open ? 'auto' : 'none'}
 		style:bottom={below ? 'auto' : undefined}
 		style:top={below ? `calc(100% + ${GAP}px)` : undefined}
