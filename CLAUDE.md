@@ -1,0 +1,24 @@
+## Gemba
+
+- Jira Project: TELAR
+- Jira Site: deducoder.atlassian.net
+- Confluence Space: Telar
+- Integration: merge
+- Language: es-MX
+
+## Code layout
+
+El código se agrupa en dos dominios con dependencia en una sola dirección: `styles` usa las variables de `tokens` y `tokens` nunca usa `styles`.
+
+- `tokens`, domain, `tokens/`
+- `styles`, domain, `styles/`
+- `package`, technical, `package.json`
+- `docs`, technical, `README.md`
+- `repo`, technical, `tests/repo/`
+
+Reglas:
+
+- Lo que cambia junto vive junto: cada dominio guarda sus pruebas junto a sus archivos.
+- Un dominio depende de otro solo por su entrada pública y en una sola dirección.
+
+Validator: `npm test`
