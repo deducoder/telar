@@ -76,7 +76,8 @@
 .t-qr{display:block;width:100%;height:auto}
 .t-code-v{display:flex;align-items:center;gap:8px;margin:4px 0 0 48px}
 .t-code .val{font:500 32px/40px var(--font-mono);letter-spacing:.2em;color:var(--text)}
-.t-code-v>.t-iconbtn{width:40px;height:40px}
+.t-code-v>.t-iconbtn{position:relative;width:40px;height:40px}
+.t-code-v>.t-iconbtn::before{content:"";position:absolute;inset:-2px}
 .t-code-l{font:400 13px/18px var(--font-text);color:var(--text-muted);margin-top:-8px}
 .t-code--compact{flex-direction:row;align-items:center;gap:16px;text-align:left;padding:12px;border-radius:var(--radius-card);background:var(--surface-alt)}
 .t-code--compact>.t-qrtile{width:64px;padding:6px;border-radius:var(--radius-photo)}
