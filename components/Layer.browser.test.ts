@@ -32,7 +32,7 @@ describe('layers on a scrolled page', () => {
 	it('the action sheet opens without moving the page and sits on the bottom edge of the screen', async () => {
 		const page = await scrolledThenOpen('#open-actions');
 		try {
-			await page.raw.waitForSelector('.t-actsheet');
+			await page.raw.waitForFunction(() => document.querySelector('.t-actsheet')?.getAnimations().length === 0);
 			expect(await page.evaluate(() => window.scrollY)).toBe(1200);
 			expect((await page.rect('.t-actsheet')).bottom).toBeCloseTo(760, 0);
 		} finally {
@@ -43,6 +43,7 @@ describe('layers on a scrolled page', () => {
 	it('the dialog opens without moving the page and is centered on the screen', async () => {
 		const page = await scrolledThenOpen('#open-dialog');
 		try {
+			await page.raw.waitForFunction(() => document.querySelector('.t-dialog')?.getAnimations().length === 0);
 			expect(await page.evaluate(() => window.scrollY)).toBe(1200);
 			const dialog = await page.rect('.t-dialog');
 			expect((dialog.top + dialog.bottom) / 2).toBeCloseTo(380, 0);
