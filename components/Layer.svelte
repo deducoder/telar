@@ -119,7 +119,7 @@
 
 {#if open}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div class="t-veil" style:z-index={depth * 2} onclick={close}></div>
+	<div class="t-veil" style:position="fixed" style:z-index={depth * 2} onclick={close}></div>
 	<div
 		bind:this={panel}
 		class={className}
@@ -131,6 +131,7 @@
 		aria-labelledby={labelledby}
 		aria-describedby={describedby}
 		{style}
+		style:position="fixed"
 		style:z-index={depth * 2 + 1}
 		tabindex="-1"
 	>
