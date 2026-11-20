@@ -26,7 +26,7 @@ function startServer(): Promise<ViteDevServer> {
 }
 
 function startBrowser(): Promise<Browser> {
-	browser ??= chromium.launch();
+	browser ??= chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
 	return browser;
 }
 
@@ -61,6 +61,12 @@ export interface OpenOptions {
 	theme?: 'light' | 'dark';
 	/** A touch screen: a finger instead of a mouse. */
 	touch?: boolean;
+}
+
+export interface Finger {
+	down(at: Point): Promise<unknown>;
+	move(at: Point): Promise<unknown>;
+	up(): Promise<void>;
 }
 
 /** A fixture open in a real Chromium page, with the few things the tests do to it. */
@@ -105,18 +111,30 @@ export class FixturePage {
 		await this.raw.waitForFunction((to) => Math.abs(window.scrollY - to) < 1, y);
 	}
 
-	/** One finger down at `from`, dragged to `to` in steps and lifted. It needs `touch: true`. */
-	async swipe(from: Point, to: Point, steps = 10): Promise<void> {
-		if (!this.touch) throw new Error('swipe needs a page opened with touch: true');
+	/** One finger, to put down, move and lift step by step. It needs `touch: true`. */
+	async finger(): Promise<Finger> {
+		if (!this.touch) throw new Error('a finger needs a page opened with touch: true');
 		const session: CDPSession = await this.context.newCDPSession(this.raw);
 		const send = (type: string, point?: Point) =>
 			session.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [{ x: point.x, y: point.y }] : [] });
-		await send('touchStart', from);
+		return {
+			down: (at) => send('touchStart', at),
+			move: (at) => send('touchMove', at),
+			up: async () => {
+				await send('touchEnd');
+				await session.detach();
+			}
+		};
+	}
+
+	/** One finger down at `from`, dragged to `to` in steps and lifted. It needs `touch: true`. */
+	async swipe(from: Point, to: Point, steps = 10): Promise<void> {
+		const finger = await this.finger();
+		await finger.down(from);
 		for (let step = 1; step <= steps; step++) {
-			await send('touchMove', { x: from.x + ((to.x - from.x) * step) / steps, y: from.y + ((to.y - from.y) * step) / steps });
+			await finger.move({ x: from.x + ((to.x - from.x) * step) / steps, y: from.y + ((to.y - from.y) * step) / steps });
 		}
-		await send('touchEnd');
-		await session.detach();
+		await finger.up();
 	}
 
 	close(): Promise<void> {
@@ -132,7 +150,8 @@ export async function openFixture(name: string, options: OpenOptions = {}): Prom
 		viewport: { width, height },
 		hasTouch: touch,
 		isMobile: touch,
-		colorScheme: theme
+		colorScheme: theme,
+		permissions: ['camera']
 	});
 	const page = await context.newPage();
 	const base = vite.resolvedUrls?.local[0] ?? '';

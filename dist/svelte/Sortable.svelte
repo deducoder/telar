@@ -123,6 +123,7 @@
 				<button
 					type="button"
 					class="grip"
+					style="touch-action:none"
 					aria-label={moveLabel}
 					onpointerdown={(e) => down(e, item)}
 					onkeydown={(e) => onkeydown(e, i)}
