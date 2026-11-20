@@ -43,3 +43,44 @@ describe('README says how a piece is created or edited', () => {
 		expect(text).toMatch(/propuestas y opciones rechazadas no/i);
 	});
 });
+
+describe('README says how a product installs and uses Telar', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const install = section(readme, 'Install');
+	const usage = section(readme, 'Use');
+
+	it('installs by Git tag with the read-only deploy key and its GitHub Actions secret', () => {
+		expect(install).toMatch(/git\+ssh:\/\/git@github\.com\/deducoder\/telar\.git#v\d+\.\d+\.\d+/);
+		expect(install).toMatch(/deploy key de solo lectura/i);
+		expect(install).toMatch(/secret de GitHub Actions/i);
+		expect(install).toMatch(/TELAR_DEPLOY_KEY/);
+	});
+
+	it('says how to load tokens.css, telar.css and the fonts of the pairs in use', () => {
+		expect(usage).toMatch(/telar\/tokens\.css/);
+		expect(usage).toMatch(/telar\/telar\.css/);
+		expect(usage).toMatch(/fuentes de los pares que usa/i);
+		expect(usage).toMatch(/solo nombra las familias/i);
+	});
+
+	it('says how to set data-accent, data-type and data-theme and what happens without them', () => {
+		for (const attr of ['data-accent', 'data-type', 'data-theme']) expect(usage).toContain(attr);
+		expect(usage).toMatch(/sin `data-accent`[^.]*Añil/i);
+		expect(usage).toMatch(/sin `data-type`[^.]*Sobria/i);
+		expect(usage).toMatch(/sin `data-theme`[^.]*claro/i);
+	});
+
+	it('lists every accent and every type pair that tokens.css defines', () => {
+		const css = readFileSync(join(root, 'dist/tokens.css'), 'utf8');
+		const accents = [...css.matchAll(/^\.dd\[data-accent="([^"]+)"\]\{/gm)].map((m) => m[1]);
+		const pairs = [...css.matchAll(/^\.dd\[data-type="([^"]+)"\]\{/gm)].map((m) => m[1]);
+		expect(accents.length).toBeGreaterThan(0);
+		expect(pairs.length).toBeGreaterThan(0);
+		for (const id of [...accents, ...pairs]) expect(usage).toContain(`\`${id}\``);
+	});
+
+	it('says the accent applies to the whole product and the pair only to its content', () => {
+		expect(usage).toMatch(/acento[^.]*todo el producto/i);
+		expect(usage).toMatch(/par tipográfico[^.]*solo[^.]*contenido/i);
+	});
+});
