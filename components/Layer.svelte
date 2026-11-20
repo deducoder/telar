@@ -64,18 +64,21 @@
 
 	type Part = 'veil' | 'panel';
 
+	// Less motion is 120 ms in 12 Motion and in the stylesheet's own rule for CSS transitions; it has no token.
+	const CALM = 120;
+
 	// The Movement table of 05b Sheets, with its values read from the motion tokens of the page.
 	// On a phone a sheet rises from below (400 slide) and goes back down (200 base); a section enters from the
 	// right and leaves the same way, and its veil does not move. On desktop, and for a dialog always, the panel
-	// fades in while it rises 8 (200 base) and fades out (150 fast). Less motion is a fade of 150 fast.
+	// fades in while it rises 8 (200 base) and fades out (150 fast). Less motion is a fade of 120.
 	function play(node: Element, part: Part, entering: boolean) {
 		if (!motion && !from) return { duration: 0 };
 		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 		const wide = window.matchMedia?.('(min-width: 1024px)').matches;
 		if (part === 'veil' && from) return { duration: 0 };
 		const rises = !from && (motion === 'panel' || wide);
-		const name = calm ? 'fast' : from ? 'slide' : rises ? (entering ? 'base' : 'fast') : entering ? 'slide' : 'base';
-		const duration = milliseconds(token(node, `--motion-${name}`));
+		const name = from ? 'slide' : rises ? (entering ? 'base' : 'fast') : entering ? 'slide' : 'base';
+		const duration = calm ? CALM : milliseconds(token(node, `--motion-${name}`));
 		const curve = easing(token(node, !from && !rises && !entering ? '--ease-fold' : '--ease-out'));
 		if (calm || part === 'veil' || (rises && !entering)) {
 			return { duration, easing: curve, css: (t: number) => `opacity:${t}` };

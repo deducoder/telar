@@ -116,12 +116,13 @@ describe('Sheet movement of the canvas', () => {
 		}
 	});
 
-	it('only fades, in 150 ms, when the person asks for less motion', async () => {
+	it('only fades, in 120 ms, when the person asks for less motion', async () => {
 		const page = await openFixture('SheetMotionFixture', { ...phone, reducedMotion: true });
 		try {
 			const all = (await page.raw.evaluate(playing(`() => document.querySelector('#open').click()`))) as Playing[];
-			expect(sheetOf(all)).toMatchObject({ duration: 150 });
-			expect(sheetOf(all)!.frames.join(' ')).not.toContain('translate');
+			const fades = all.filter((one) => one.layer.includes('t-sheet') && one.frames.length > 2);
+			expect(fades.map((one) => one.duration)).toEqual([120]);
+			expect(fades.map((one) => one.frames.join(' ')).join(' ')).not.toContain('translate');
 		} finally {
 			await page.close();
 		}
