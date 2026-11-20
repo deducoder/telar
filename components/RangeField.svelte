@@ -1,0 +1,84 @@
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import type { HTMLInputAttributes } from 'svelte/elements';
+
+	interface Props {
+		start?: string;
+		end?: string;
+		startLabel: string;
+		endLabel: string;
+		/** The word between the two fields, e.g. "to". */
+		separator: string;
+		/** What is wrong, said by the product: the end does not go after the start. */
+		error: string;
+		/** The product sets it when the form is sent, so the error shows even if the second field was never left. */
+		submitted?: boolean;
+		type?: HTMLInputAttributes['type'];
+		/** Optional icon drawn inside both fields. */
+		icon?: Snippet;
+	}
+
+	let {
+		start = $bindable(''),
+		end = $bindable(''),
+		startLabel,
+		endLabel,
+		separator,
+		error,
+		submitted = false,
+		type = 'text',
+		icon
+	}: Props = $props();
+
+	const uid = $props.id();
+	const CANCEL =
+		'm336-280 144-144 144 144 56-56-144-144 144-144-56-56-144 144-144-144-56 56 144 144-144 144 56 56ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z';
+
+	let left = $state(false);
+
+	/** Numbers compare as numbers; everything else (times, ISO dates) compares as text. */
+	function after(a: string, b: string) {
+		const x = Number(a);
+		const y = Number(b);
+		return Number.isNaN(x) || Number.isNaN(y) ? a > b : x > y;
+	}
+
+	const wrong = $derived(!!start && !!end && !after(end, start));
+	const shown = $derived(wrong && (left || submitted));
+</script>
+
+<div class="t-range">
+	{#each [0, 1] as i (i)}
+		{#if i === 1}<span>{separator}</span>{/if}
+		<div class="t-affix">
+			{@render icon?.()}
+			{#if i === 0}
+				<input
+					class="t-input"
+					class:is-error={shown}
+					{type}
+					bind:value={start}
+					aria-label={startLabel}
+					aria-invalid={shown ? 'true' : undefined}
+					aria-describedby={shown ? `${uid}-error` : undefined}
+				/>
+			{:else}
+				<input
+					class="t-input"
+					class:is-error={shown}
+					{type}
+					bind:value={end}
+					aria-label={endLabel}
+					aria-invalid={shown ? 'true' : undefined}
+					aria-describedby={shown ? `${uid}-error` : undefined}
+					onblur={() => (left = true)}
+				/>
+			{/if}
+		</div>
+	{/each}
+</div>
+{#if shown}
+	<span class="t-help t-help--error" id="{uid}-error">
+		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CANCEL} /></svg>{error}
+	</span>
+{/if}
