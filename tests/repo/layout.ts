@@ -25,3 +25,37 @@ export function exportsOutsideEntries(pkg: { exports?: Record<string, unknown> }
 		.filter((key) => !ENTRIES.includes(key))
 		.sort();
 }
+
+function stringsIn(value: unknown): string[] {
+	if (typeof value === 'string') return [value];
+	if (value && typeof value === 'object') return Object.values(value).flatMap(stringsIn);
+	return [];
+}
+
+/** Values that `tokens/tokens.json` owns: every hex color and every quoted family name of the type pairs. */
+function tokenValues(root: string): string[] {
+	const path = join(root, 'tokens', 'tokens.json');
+	if (!existsSync(path)) return [];
+	const tokens = JSON.parse(readFileSync(path, 'utf8'));
+	const colors = stringsIn(tokens.color)
+		.filter((value) => /^#[0-9a-f]{3,8}$/i.test(value))
+		.map((value) => value.toLowerCase());
+	const families = stringsIn([tokens.type?.families, tokens.type?.pairs]).flatMap((value) =>
+		[...value.matchAll(/"([^"]+)"/g)].map((match) => match[1]),
+	);
+	return [...new Set([...colors, ...families])];
+}
+
+/** `<css file>: <value>` for each token value that a stylesheet of `styles/` writes by hand instead of using a variable. */
+export function valuesWrittenByHand(root: string): string[] {
+	const values = tokenValues(root);
+	return filesUnder(join(root, 'styles'))
+		.filter((file) => file.endsWith('.css'))
+		.sort()
+		.flatMap((file) => {
+			const css = readFileSync(file, 'utf8');
+			return values
+				.filter((value) => (value.startsWith('#') ? new RegExp(`${value}(?![0-9a-f])`, 'i').test(css) : css.includes(value)))
+				.map((value) => `${relative(root, file)}: ${value}`);
+		});
+}
