@@ -62,6 +62,11 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-imgwrap>.t-skel{position:absolute;inset:0}');
 	});
 
+	it('has what the canvas added in v118: the camera fills the scanner', () => {
+		expect(css).toContain('.t-scanner>.cam{position:absolute;inset:0}');
+		expect(css).toContain('.t-scanner>.cam>video{display:block;width:100%;height:100%;object-fit:cover}');
+	});
+
 	it('has what the canvas added in v104 to v106: the field stepper, the tab page head and one row measure in a group', () => {
 		for (const piece of ['t-stepper--field', 't-pagehead--tab']) {
 			expect(expected, piece).toContain(piece);

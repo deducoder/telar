@@ -100,12 +100,12 @@ describe('a product that installs a Telar package with a component packaged like
 		expect(existsSync(join(installed, exported.types.replace('*', 'Probe')))).toBe(true);
 	});
 
-	it('runs no script of Telar when it installs and carries only the QR generator, pinned to an exact version', () => {
+	it('runs no script of Telar when it installs and carries only the QR generator and the scanner library, pinned to exact versions', () => {
 		const manifest = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'));
 		const lifecycle = ['preinstall', 'install', 'postinstall', 'prepare', 'prepublish', 'preprepare', 'postprepare'];
 		expect(lifecycle.filter((name) => manifest.scripts?.[name])).toEqual([]);
-		expect(Object.keys(manifest.dependencies ?? {})).toEqual(['qrcode-generator']);
-		expect(manifest.dependencies['qrcode-generator']).toMatch(/^\d+\.\d+\.\d+$/);
+		expect(Object.keys(manifest.dependencies ?? {})).toEqual(['jsqr', 'qrcode-generator']);
+		for (const version of Object.values<string>(manifest.dependencies)) expect(version).toMatch(/^\d+\.\d+\.\d+$/);
 	});
 
 	it('finds no file of Telar outside exports', () => {

@@ -26,7 +26,7 @@ En CI se necesita la deploy key de solo lectura de `deducoder/telar`, guardada c
 
 El paquete publica solo dos archivos: `telar/tokens.css` y `telar/telar.css`. Cualquier otra ruta falla al importarla.
 
-Telar trae una dependencia de ejecución: `qrcode-generator` (MIT, versión exacta), que usa solo el componente `CodeDisplay` para dibujar el QR como SVG en el navegador, sin red. Se instala sola con Telar.
+Telar trae dos dependencias de ejecución, ambas con versión exacta y sin acción tuya: `qrcode-generator` (MIT), que usa solo `CodeDisplay` para dibujar el QR como SVG en el navegador, sin red; y `jsqr` (Apache-2.0), que usa solo `Scanner` y se carga únicamente cuando el navegador no tiene `BarcodeDetector`.
 
 ## Use
 
