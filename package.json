@@ -5,20 +5,32 @@
 	"type": "module",
 	"files": [
 		"dist/tokens.css",
+		"dist/svelte",
 		"styles/telar.css"
 	],
 	"exports": {
 		"./tokens.css": "./dist/tokens.css",
-		"./telar.css": "./styles/telar.css"
+		"./telar.css": "./styles/telar.css",
+		"./components/*.svelte": {
+			"types": "./dist/svelte/*.svelte.d.ts",
+			"svelte": "./dist/svelte/*.svelte",
+			"default": "./dist/svelte/*.svelte"
+		}
 	},
 	"scripts": {
-		"build": "node tokens/build.ts",
+		"build": "node tokens/build.ts && npm run build:svelte",
+		"build:svelte": "mkdir -p components && svelte-package -i components -o dist/svelte",
 		"test": "vitest run"
 	},
+	"peerDependencies": {
+		"svelte": "^5.0.0"
+	},
 	"devDependencies": {
+		"@sveltejs/package": "^3.0.3",
 		"@types/node": "^26.6.6",
 		"playwright": "^1.63.0",
-		"typescript": "^7.0.2",
+		"svelte": "^5.59.0",
+		"typescript": "^6.0.3",
 		"vitest": "^5.1.1"
 	}
 }

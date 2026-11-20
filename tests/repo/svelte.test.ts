@@ -1,0 +1,116 @@
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { compile } from 'svelte/compiler';
+import { afterAll, describe, expect, it } from 'vitest';
+import { buildSvelte, scratchCopy, svelteBuildDifferences } from './svelte-build';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+const temporary: string[] = [];
+afterAll(() => {
+	for (const dir of temporary) rmSync(dir, { recursive: true, force: true });
+});
+
+/** A component that exists only in these tests: Telar publishes no component yet, so the mechanism is proved with this one, never published. */
+const probe = `<script lang="ts">
+	let { label }: { label: string } = $props();
+</script>
+
+<span class="t-probe">{label}</span>
+`;
+
+function packed(components: Record<string, string>): string {
+	const copy = scratchCopy(root, Object.fromEntries(Object.entries(components).map(([name, source]) => [`components/${name}`, source])));
+	temporary.push(copy);
+	buildSvelte(copy);
+	return copy;
+}
+
+describe('package manifest of the Svelte components', () => {
+	it('declares svelte as a peer dependency and svelte-package to build', () => {
+		expect(pkg.peerDependencies?.svelte).toBeTruthy();
+		expect(pkg.devDependencies?.['@sveltejs/package']).toBeTruthy();
+		expect(pkg.scripts?.['build:svelte']).toMatch(/svelte-package -i components -o dist\/svelte/);
+	});
+
+	it('exports the components with their types and the svelte condition, and publishes dist/svelte', () => {
+		const entry = pkg.exports?.['./components/*.svelte'];
+		expect(entry).toEqual({ types: './dist/svelte/*.svelte.d.ts', svelte: './dist/svelte/*.svelte', default: './dist/svelte/*.svelte' });
+		expect(pkg.files).toContain('dist/svelte');
+	});
+});
+
+describe('dist/svelte is what svelte-package generates from components/', () => {
+	it('matches in this repository', () => {
+		expect(svelteBuildDifferences(root)).toEqual([]);
+	});
+
+	it('fails when a component has no generated copy', () => {
+		const copy = scratchCopy(root, { 'components/Probe.svelte': probe });
+		temporary.push(copy);
+		expect(svelteBuildDifferences(copy)).toEqual(['missing: Probe.svelte', 'missing: Probe.svelte.d.ts']);
+	});
+
+	it('passes once it is generated and fails again when the component changes', () => {
+		const copy = packed({ 'Probe.svelte': probe });
+		expect(svelteBuildDifferences(copy)).toEqual([]);
+		writeFileSync(join(copy, 'components/Probe.svelte'), probe.replace('t-probe', 't-other'));
+		expect(svelteBuildDifferences(copy)).toEqual(['changed: Probe.svelte']);
+	});
+
+	it('fails when dist/svelte keeps a file whose component is gone', () => {
+		const copy = packed({ 'Probe.svelte': probe });
+		rmSync(join(copy, 'components/Probe.svelte'));
+		expect(svelteBuildDifferences(copy)).toEqual(['extra: Probe.svelte', 'extra: Probe.svelte.d.ts']);
+	});
+
+	it('publishes no component of the tests', () => {
+		expect(existsSync(join(root, 'components', 'Probe.svelte'))).toBe(false);
+		expect(existsSync(join(root, 'dist', 'svelte', 'Probe.svelte'))).toBe(false);
+	});
+});
+
+describe('a product that installs a Telar package with a component packaged like the tag does', () => {
+	const copy = packed({ 'Probe.svelte': probe });
+	const consumer = mkdtempSync(join(tmpdir(), 'telar-consumer-'));
+	temporary.push(consumer);
+	writeFileSync(join(consumer, 'package.json'), JSON.stringify({ name: 'product', version: '1.0.0', private: true }));
+	const out = join(consumer, 'packed');
+	mkdirSync(out);
+	const [{ filename }] = JSON.parse(execFileSync('npm', ['pack', '--json', '--pack-destination', out, '--ignore-scripts'], { cwd: copy, encoding: 'utf8' }));
+	execFileSync('npm', ['install', join(out, filename), '--offline', '--no-audit', '--no-fund', '--legacy-peer-deps'], { cwd: consumer, stdio: 'pipe' });
+	const installed = join(consumer, 'node_modules', pkg.name);
+	const resolve = (specifier: string) => createRequire(join(consumer, 'package.json')).resolve(specifier);
+
+	it('imports the component by its public export and it loads', () => {
+		const path = resolve(`${pkg.name}/components/Probe.svelte`);
+		expect(path.endsWith('dist/svelte/Probe.svelte')).toBe(true);
+		const { js } = compile(readFileSync(path, 'utf8'), { filename: path });
+		expect(js.code).toContain('t-probe');
+	});
+
+	it('gets its types', () => {
+		const types = readFileSync(join(installed, 'dist/svelte/Probe.svelte.d.ts'), 'utf8');
+		expect(types).toMatch(/label: string/);
+		const exported = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8')).exports['./components/*.svelte'];
+		expect(existsSync(join(installed, exported.types.replace('*', 'Probe')))).toBe(true);
+	});
+
+	it('runs no script of Telar when it installs and asks only for svelte', () => {
+		const manifest = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'));
+		const lifecycle = ['preinstall', 'install', 'postinstall', 'prepare', 'prepublish', 'preprepare', 'postprepare'];
+		expect(lifecycle.filter((name) => manifest.scripts?.[name])).toEqual([]);
+		expect(Object.keys(manifest.dependencies ?? {})).toEqual([]);
+	});
+
+	it('finds no file of Telar outside exports', () => {
+		for (const specifier of ['dist/svelte/Probe.svelte', 'components/Probe.svelte.d.ts', 'components/Probe.ts', 'components/Probe.svelte.d']) {
+			expect(() => resolve(`${pkg.name}/${specifier}`), specifier).toThrow();
+		}
+		expect(existsSync(join(installed, 'components'))).toBe(false);
+	});
+});

@@ -19,7 +19,7 @@ beforeAll(() => {
 	const packed = join(consumer, 'packed');
 	mkdirSync(packed);
 	const [{ filename }] = JSON.parse(execFileSync('npm', ['pack', '--json', '--pack-destination', packed, '--ignore-scripts'], { cwd: root, encoding: 'utf8' }));
-	execFileSync('npm', ['install', join(packed, filename), '--offline', '--no-audit', '--no-fund'], { cwd: consumer, stdio: 'pipe' });
+	execFileSync('npm', ['install', join(packed, filename), '--offline', '--no-audit', '--no-fund', '--legacy-peer-deps'], { cwd: consumer, stdio: 'pipe' });
 	installed = join(consumer, 'node_modules', pkg.name);
 });
 
