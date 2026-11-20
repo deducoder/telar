@@ -8,7 +8,7 @@
 		"./telar.css": "./styles/telar.css"
 	},
 	"scripts": {
-		"test": "vitest run --passWithNoTests"
+		"test": "vitest run"
 	},
 	"devDependencies": {
 		"@types/node": "^26.6.6",
