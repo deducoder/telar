@@ -56,6 +56,25 @@ describe('README says how a product installs and uses Telar', () => {
 		expect(install).toMatch(/TELAR_DEPLOY_KEY/);
 	});
 
+	it('shows the install of the tag that is current and how a CI loads the deploy key before npm ci', () => {
+		expect(install).toContain('telar.git#v0.2.0');
+		expect(install).toMatch(/webfactory\/ssh-agent@/);
+		expect(install).toContain('ssh-private-key: ${{ secrets.TELAR_DEPLOY_KEY }}');
+		const workflow = install.slice(install.indexOf('webfactory/ssh-agent@'));
+		expect(workflow.indexOf('ssh-private-key')).toBeLessThan(workflow.indexOf('npm ci'));
+	});
+
+	it('says how to load the key by hand with ssh-agent when the action is not used', () => {
+		expect(install).toMatch(/ssh-agent -s/);
+		expect(install).toMatch(/ssh-add/);
+		expect(install).toMatch(/github\.com/);
+	});
+
+	it('says the deploy key is read-only and one key reads the repository for every product', () => {
+		expect(install).toMatch(/solo lectura/i);
+		expect(install).toMatch(/llave privada/i);
+	});
+
 	it('says how to load tokens.css, telar.css and the fonts of the pairs in use', () => {
 		expect(usage).toMatch(/telar\/tokens\.css/);
 		expect(usage).toMatch(/telar\/telar\.css/);

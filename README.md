@@ -17,12 +17,35 @@ Después entra en una versión nueva de Telar: para pasarlo a código se declara
 Telar se instala por tag de Git, no por npm. Cada versión es un tag `vX.Y.Z` del repositorio privado `deducoder/telar`.
 
 ```sh
-npm install "git+ssh://git@github.com/deducoder/telar.git#v0.1.0"
+npm install "git+ssh://git@github.com/deducoder/telar.git#v0.2.0"
 ```
 
 En tu máquina basta con tu llave SSH de GitHub con acceso a `deducoder/telar`.
 
-En CI se necesita la deploy key de solo lectura de `deducoder/telar`, guardada como secret de GitHub Actions en el repositorio del producto con el nombre `TELAR_DEPLOY_KEY`. Antes de `npm ci`, el workflow la carga en el agente SSH (por ejemplo con `webfactory/ssh-agent`, pasándole `ssh-private-key: ${{ secrets.TELAR_DEPLOY_KEY }}`).
+En CI se necesita la deploy key de solo lectura de `deducoder/telar`. Su llave privada se guarda como secret de GitHub Actions en el repositorio del producto, con el nombre `TELAR_DEPLOY_KEY`; la llave pública ya está en `deducoder/telar` y no se copia a los productos. Antes de `npm ci`, el workflow carga la llave privada en el agente SSH. Con `webfactory/ssh-agent`:
+
+```yaml
+steps:
+  - uses: actions/checkout@v4
+  - uses: webfactory/ssh-agent@v0.9.0
+    with:
+      ssh-private-key: ${{ secrets.TELAR_DEPLOY_KEY }}
+  - run: npm ci
+```
+
+Si no usas esa acción, carga la llave a mano con `ssh-agent`, también antes de `npm ci`:
+
+```yaml
+- env:
+    TELAR_DEPLOY_KEY: ${{ secrets.TELAR_DEPLOY_KEY }}
+  run: |
+    eval "$(ssh-agent -s)"
+    ssh-add - <<< "$TELAR_DEPLOY_KEY"
+    mkdir -p ~/.ssh && ssh-keyscan github.com >> ~/.ssh/known_hosts
+    npm ci
+```
+
+La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.2.0"`.
 
 El paquete publica solo tres entradas: `telar/tokens.css`, `telar/telar.css` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
 
