@@ -100,6 +100,53 @@
 		};
 	}
 
+	// A finger on the content scrolls it. Only when the content is already at the top does pulling down take
+	// the gesture, and that has to cancel the scroll, which a passive listener cannot do.
+	function content(node: HTMLElement) {
+		let touch: { startY: number; startAt: number; height: number; dragging: boolean } | undefined;
+		const start = (event: TouchEvent) => {
+			if (desktop || section || size === 'full') return;
+			const panel = node.closest('[role="dialog"]');
+			touch = {
+				startY: event.touches[0].clientY,
+				startAt: performance.now(),
+				height: panel?.getBoundingClientRect().height ?? 0,
+				dragging: false
+			};
+		};
+		const drag = (event: TouchEvent) => {
+			if (!touch) return;
+			const delta = event.touches[0].clientY - touch.startY;
+			if (!touch.dragging) {
+				if (delta > 0 && node.scrollTop <= 0) touch.dragging = true;
+				else if (delta < 0 || node.scrollTop > 0) touch = undefined;
+			}
+			if (!touch?.dragging) return;
+			event.preventDefault();
+			dy = delta;
+		};
+		const end = () => {
+			if (!touch?.dragging) {
+				touch = undefined;
+				return;
+			}
+			const verdict = release(dy, touch.height, performance.now() - touch.startAt);
+			touch = undefined;
+			dy = 0;
+			if (verdict === 'close') attempt();
+		};
+		node.addEventListener('touchstart', start, { passive: true });
+		node.addEventListener('touchmove', drag, { passive: false });
+		node.addEventListener('touchend', end);
+		node.addEventListener('touchcancel', end);
+		return () => {
+			node.removeEventListener('touchstart', start);
+			node.removeEventListener('touchmove', drag);
+			node.removeEventListener('touchend', end);
+			node.removeEventListener('touchcancel', end);
+		};
+	}
+
 	function move(event: PointerEvent) {
 		if (!drag) return;
 		const delta = event.clientY - drag.startY;
@@ -141,9 +188,9 @@
 	onclose={() => onclose?.()}
 >
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<span class="grab" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
+	<span class="grab" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<div class="t-sheet-head" onpointerdown={down} onpointermove={move} onpointerup={up}>
+	<div class="t-sheet-head" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}>
 		<button type="button" class="t-iconbtn" aria-label={closeLabel} onclick={attempt}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg>
 		</button>
@@ -153,7 +200,8 @@
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		class="body"
-		onpointerdown={(event) => down(event, true)}
+		{@attach content}
+		onpointerdown={(event) => event.pointerType !== 'touch' && down(event, true)}
 		onpointermove={move}
 		onpointerup={up}
 	>

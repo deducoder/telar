@@ -181,7 +181,7 @@
 		</div>
 	</Layer>
 {:else}
-	<Layer open label={typeLabel} {onclose} class="t-scanner{paused ? ' is-dim' : ''}" style="position:fixed;inset:0">
+	<Layer open label={typeLabel} {onclose} class="t-scanner{paused ? ' is-dim' : ''}" style="position:fixed;inset:0;touch-action:none">
 		<div class="cam"><video bind:this={video} playsinline muted></video></div>
 		<div class="t-scanner-top">
 			<button type="button" class="t-iconbtn t-iconbtn--float" aria-label={closeLabel} onclick={() => onclose?.()}>
