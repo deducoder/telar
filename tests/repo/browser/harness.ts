@@ -61,6 +61,8 @@ export interface OpenOptions {
 	theme?: 'light' | 'dark';
 	/** A touch screen: a finger instead of a mouse. */
 	touch?: boolean;
+	/** Extra props for the fixture, passed in the address. */
+	props?: Record<string, string>;
 }
 
 export interface Finger {
@@ -144,7 +146,7 @@ export class FixturePage {
 
 /** Opens a fixture of `tests/repo/browser/fixtures/` in Chromium, mounted with dist/tokens.css and styles/telar.css. */
 export async function openFixture(name: string, options: OpenOptions = {}): Promise<FixturePage> {
-	const { width = 360, height = 760, theme = 'light', touch = false } = options;
+	const { width = 360, height = 760, theme = 'light', touch = false, props = {} } = options;
 	const vite = await startServer();
 	const context = await (await startBrowser()).newContext({
 		viewport: { width, height },
@@ -155,7 +157,8 @@ export async function openFixture(name: string, options: OpenOptions = {}): Prom
 	});
 	const page = await context.newPage();
 	const base = vite.resolvedUrls?.local[0] ?? '';
-	await page.goto(`${base}?fixture=${name}&theme=${theme}`);
+	const query = new URLSearchParams({ ...props, fixture: name, theme });
+	await page.goto(`${base}?${query}`);
 	await page.waitForSelector('html[data-ready="1"]');
 	return new FixturePage(page, context, touch);
 }
