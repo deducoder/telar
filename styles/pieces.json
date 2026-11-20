@@ -46,6 +46,8 @@
 	"t-dl-row--2",
 	"t-empty",
 	"t-fab",
+	"t-fab-wrap",
+	"t-fab-wrap--tabs",
 	"t-field",
 	"t-fieldbtn",
 	"t-float-in",

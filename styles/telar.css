@@ -240,6 +240,10 @@
 .t-fab .lbl{display:inline-block;max-width:200px;overflow:hidden;white-space:nowrap;transition:max-width var(--motion-base) var(--ease-fold),opacity var(--motion-fast) var(--ease-out)}
 .t-fab.is-collapsed{padding:0 15px;gap:0}
 .t-fab.is-collapsed .lbl{max-width:0;opacity:0}
+/* Placement: right 16 and 24 from the bottom; with a tab bar, 16 above it (24 + 64 + 16 = 104); desktop right 48. Not drawn while a summary bar shows */
+.t-fab-wrap{position:fixed;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:2}
+.t-fab-wrap--tabs{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+@media (min-width:1024px){.t-fab-wrap{right:48px}}
 
 /* Segmented control and swatch */
 .t-seg{display:flex;padding:4px;border-radius:var(--radius-pill);background:var(--surface-alt);gap:0}
