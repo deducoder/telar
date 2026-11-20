@@ -63,3 +63,19 @@ export function valuesWrittenByHand(root: string): string[] {
 				.map((value) => `${relative(root, file)}: ${value}`);
 		});
 }
+
+/** Variables that the markup of a product sets inline, so no stylesheet defines them. */
+const INLINE_VARIABLES = ['--tabs', '--shown'];
+
+/** Variables that a stylesheet of `styles/` uses with no fallback and that neither `dist/tokens.css` nor the stylesheets define. */
+export function undefinedVariables(root: string): string[] {
+	const stylesheets = filesUnder(join(root, 'styles'))
+		.filter((file) => file.endsWith('.css'))
+		.map((file) => readFileSync(file, 'utf8'))
+		.join('\n');
+	const tokensPath = join(root, 'dist', 'tokens.css');
+	const tokens = existsSync(tokensPath) ? readFileSync(tokensPath, 'utf8') : '';
+	const defined = new Set([...`${tokens}\n${stylesheets}`.matchAll(/(?:^|[;{\s])(--[a-z0-9-]+)\s*:/gi)].map((match) => match[1]));
+	const used = [...stylesheets.matchAll(/var\(\s*(--[a-z0-9-]+)\s*\)/gi)].map((match) => match[1]);
+	return [...new Set(used)].filter((name) => !defined.has(name) && !INLINE_VARIABLES.includes(name)).sort();
+}

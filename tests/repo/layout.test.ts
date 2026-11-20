@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ENTRIES, exportsOutsideEntries, tokensUsingStyles, valuesWrittenByHand } from './layout';
+import { ENTRIES, exportsOutsideEntries, tokensUsingStyles, undefinedVariables, valuesWrittenByHand } from './layout';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const temporary: string[] = [];
@@ -113,5 +113,35 @@ describe('styles never write a token value by hand', () => {
 			'styles/telar.css': '.dd { color: var(--accent); font-family: var(--font-title); }\n',
 		});
 		expect(valuesWrittenByHand(dir)).toEqual([]);
+	});
+});
+
+describe('every variable that styles use is defined', () => {
+	it('finds nothing in this repository', () => {
+		expect(undefinedVariables(root)).toEqual([]);
+	});
+
+	it('names a variable that nobody defines', () => {
+		const dir = repository({
+			'dist/tokens.css': '.dd {\n  --text:#000;\n}\n',
+			'styles/telar.css': '.d-btn { color: var(--text); background: var(--ghost); }\n',
+		});
+		expect(undefinedVariables(dir)).toEqual(['--ghost']);
+	});
+
+	it('accepts a variable that tokens.css or the stylesheet defines, or that has a fallback', () => {
+		const dir = repository({
+			'dist/tokens.css': '.dd {\n  --text:#000;\n}\n',
+			'styles/telar.css': '.dd { --own: 1px; }\n.d-btn { color: var(--text); width: var(--own); order: var(--n, 4); }\n',
+		});
+		expect(undefinedVariables(dir)).toEqual([]);
+	});
+
+	it('accepts the variables that the markup sets inline', () => {
+		const dir = repository({
+			'dist/tokens.css': '.dd {}\n',
+			'styles/telar.css': '.d-tabbar-ind { width: calc(100% / var(--tabs)); transform: translateX(calc(var(--shown) * 100%)); }\n',
+		});
+		expect(undefinedVariables(dir)).toEqual([]);
 	});
 });
