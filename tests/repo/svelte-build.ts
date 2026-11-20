@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -35,10 +35,13 @@ export function scratchCopy(root: string, extra: Record<string, string> = {}): s
 	return copy;
 }
 
-/** What `svelte-package` makes of `components/` in `dir`, into `dist/svelte`. */
+/** What `svelte-package` makes of `components/` in `dir`, into `dist/svelte`, without the tests that live beside the components. */
 export function buildSvelte(dir: string, outDir = 'dist/svelte'): void {
 	mkdirSync(join(dir, 'components'), { recursive: true });
 	execFileSync(join(here, 'node_modules/.bin/svelte-package'), ['-i', 'components', '-o', outDir], { cwd: dir, stdio: 'pipe' });
+	for (const entry of readdirSync(join(dir, outDir), { recursive: true, withFileTypes: true })) {
+		if (entry.isFile() && entry.name.includes('.test.')) rmSync(join(entry.parentPath, entry.name));
+	}
 }
 
 /** Differences between the `dist/svelte` of `root` and what `svelte-package` generates now from its `components/`; none when they match. */

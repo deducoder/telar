@@ -49,7 +49,9 @@ describe('a product that installs Telar by its tag', () => {
 			.filter((entry) => entry.isFile())
 			.map((entry) => join(entry.parentPath, entry.name).slice(installed.length + 1))
 			.sort();
-		expect(files.filter((file) => !['package.json', 'README.md'].includes(file))).toEqual(['dist/tokens.css', 'styles/telar.css']);
+		const published = files.filter((file) => !['package.json', 'README.md'].includes(file));
+		expect(published.filter((file) => !file.startsWith('dist/svelte/'))).toEqual(['dist/tokens.css', 'styles/telar.css']);
+		expect(published.some((file) => file.includes('.test.'))).toBe(false);
 		expect(existsSync(join(installed, 'tokens'))).toBe(false);
 	});
 

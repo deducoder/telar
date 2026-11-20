@@ -19,7 +19,7 @@
 	},
 	"scripts": {
 		"build": "node tokens/build.ts && npm run build:svelte",
-		"build:svelte": "mkdir -p components && svelte-package -i components -o dist/svelte",
+		"build:svelte": "mkdir -p components && svelte-package -i components -o dist/svelte && find dist/svelte -name '*.test.*' -delete",
 		"test": "vitest run"
 	},
 	"peerDependencies": {
@@ -27,7 +27,9 @@
 	},
 	"devDependencies": {
 		"@sveltejs/package": "^3.0.3",
+		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@types/node": "^26.6.6",
+		"jsdom": "^31.0.1",
 		"playwright": "^1.63.0",
 		"svelte": "^5.59.0",
 		"typescript": "^6.0.3",
