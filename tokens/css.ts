@@ -1,0 +1,56 @@
+type Paired = { light: string; dark: string };
+type Token = { name: string; value: string | number | Paired };
+type Tokens = {
+	color: { brand: Token[]; primitives: Token[]; roles: Token[] };
+	elevation: Token[];
+	spacing: Token[];
+	radius: Token[];
+	size: Record<string, string>;
+	motion: { product: Token[]; editorial: Token[] };
+	type: { families: Record<string, unknown>; roles: Record<string, string> };
+};
+
+type Variable = { name: string; value: string };
+
+/** `{papel}` in a token value is a reference to another token: it becomes `var(--papel)`. */
+function references(value: string): string {
+	return value.replace(/\{([a-z0-9-]+)\}/g, 'var(--$1)');
+}
+
+const kebab = (text: string) => text.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+
+function lightValues(tokens: Token[]): Variable[] {
+	return tokens.map(({ name, value }) => ({
+		name,
+		value: references(typeof value === 'object' ? value.light : String(value)),
+	}));
+}
+
+function defaults(tokens: Tokens): Variable[] {
+	const product = tokens.motion.product.flatMap((token) =>
+		token.name === 'toast'
+			? Object.entries(token.value as Record<string, string>).map(([kind, seconds]) => ({ name: `toast-${kind}`, value: seconds }))
+			: lightValues([token]),
+	);
+	return [
+		...lightValues(tokens.color.brand),
+		...lightValues(tokens.color.primitives),
+		...lightValues(tokens.color.roles),
+		...lightValues(tokens.elevation),
+		...lightValues(tokens.spacing),
+		...lightValues(tokens.radius),
+		...Object.entries(tokens.size).map(([key, value]) => ({ name: `size-${kebab(key)}`, value })),
+		...product,
+		...lightValues(tokens.motion.editorial),
+		...['serif', 'sans', 'mono'].map((family) => ({ name: `font-${family}`, value: String(tokens.type.families[family]) })),
+		...Object.entries(tokens.type.roles).map(([name, value]) => ({ name, value: references(value).replace(/var\(--(serif|sans|mono)\)/, 'var(--font-$1)') })),
+	];
+}
+
+const block = (selector: string, variables: Variable[]) =>
+	`${selector}{\n${variables.map(({ name, value }) => `  --${name}:${value};`).join('\n')}\n}\n`;
+
+/** The text of dist/tokens.css: one variable per token of tokens.json. */
+export function buildTokensCss(tokens: Tokens): string {
+	return `/* Generated from tokens/tokens.json by tokens/build.ts. Do not edit by hand. */\n${block('.dd', defaults(tokens))}`;
+}
