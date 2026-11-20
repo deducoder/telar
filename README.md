@@ -24,7 +24,7 @@ En tu máquina basta con tu llave SSH de GitHub con acceso a `deducoder/telar`.
 
 En CI se necesita la deploy key de solo lectura de `deducoder/telar`, guardada como secret de GitHub Actions en el repositorio del producto con el nombre `TELAR_DEPLOY_KEY`. Antes de `npm ci`, el workflow la carga en el agente SSH (por ejemplo con `webfactory/ssh-agent`, pasándole `ssh-private-key: ${{ secrets.TELAR_DEPLOY_KEY }}`).
 
-El paquete publica solo dos archivos: `telar/tokens.css` y `telar/telar.css`. Cualquier otra ruta falla al importarla.
+El paquete publica solo tres entradas: `telar/tokens.css`, `telar/telar.css` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
 
 Telar trae dos dependencias de ejecución, ambas con versión exacta y sin acción tuya: `qrcode-generator` (MIT), que usa solo `CodeDisplay` para dibujar el QR como SVG en el navegador, sin red; y `jsqr` (Apache-2.0), que usa solo `Scanner` y se carga únicamente cuando el navegador no tiene `BarcodeDetector`.
 
@@ -51,3 +51,280 @@ Todo vive bajo un elemento con la clase `telar`, que lleva tres atributos:
 - `data-theme`: `light` o `dark`. Sin `data-theme` se usa el modo claro.
 
 Los tres cambian solo variables, así que se pueden alternar en caliente desde JavaScript sobre el mismo elemento.
+
+## Components
+
+Importa cada componente por su ruta pública, como se muestra en cada entrada. Ningún componente trae texto propio: todo lo que se lee llega del producto por una prop o un snippet, así que el producto lo escribe en su idioma. Cada entrada nombra los textos que hay que pasar; lo demás es opcional. Las piezas solo CSS no tienen componente: se usan con sus clases `t-*`, como dice la sección de piezas solo CSS al final.
+
+Todos los componentes se pueden usar con los tres atributos de la raíz (`data-accent`, `data-type` y `data-theme`), y son útiles dentro de `Theme`.
+
+### ActionSheet
+
+```js
+import ActionSheet from "telar/components/ActionSheet.svelte";
+```
+
+Textos del producto: `title`, `closeLabel`, `label` y el `label` de cada acción en `actions`. El elemento que lo abre llega por el snippet `trigger`.
+
+Hoja de acciones de pantalla chica. Cada acción lleva `value`, `label`, `danger` e `icon` opcionales; `onselect` recibe el `value`.
+
+### CodeDisplay
+
+```js
+import CodeDisplay from "telar/components/CodeDisplay.svelte";
+```
+
+Textos del producto: `value` (el código), `label` (el pie, como "Tu código"), `qrLabel` y `copyLabel`.
+
+Dibuja el QR como SVG en el navegador, sin red. `oncopy` corre después de copiar: ahí el producto muestra su Toast. `oncopyerror` avisa si no se pudo copiar. Con `compact`, tocar la fila llama `onopen` para ir a la pantalla completa.
+
+### CodeInput
+
+```js
+import CodeInput from "telar/components/CodeInput.svelte";
+```
+
+Texto del producto: `label`.
+
+Un solo input real sobre las cajas. `accept` filtra los caracteres, `length` fija cuántas cajas hay y `oncomplete` avisa al llenarse. Con `error`, el texto de ayuda lo escribe el producto y lo enlaza con `describedby`.
+
+### Dialog
+
+```js
+import Dialog from "telar/components/Dialog.svelte";
+```
+
+Textos del producto: `title`, `message`, `confirmLabel` y `cancelLabel`.
+
+Pregunta que bloquea. `destructive` cambia el estilo del botón de confirmar; `onconfirm` y `oncancel` resuelven la pregunta.
+
+### Disclosure
+
+```js
+import Disclosure from "telar/components/Disclosure.svelte";
+```
+
+Texto del producto: `title`. El contenido va en el snippet `children`.
+
+Con `id` recuerda abierto o cerrado mientras la persona siga en la pantalla. `count` es el conteo que siempre se ve.
+
+### Fab
+
+```js
+import Fab from "telar/components/Fab.svelte";
+```
+
+Textos del producto: `label` (nombre accesible) e `icon` (el path del icono, de la iconografía de los tokens).
+
+Acepta los atributos de un `button`. Se pliega al bajar y se extiende al subir. `withTabBar` lo sube sobre la barra de pestañas y `hidden` lo quita mientras se ve la barra de resumen.
+
+### Layer
+
+```js
+import Layer from "telar/components/Layer.svelte";
+```
+
+Contenido en el snippet `children`; no trae texto. Con `label` o `labelledby` el producto nombra el diálogo.
+
+Base de las capas: apila, atrapa el foco, cierra con Escape y regresa el foco a quien la abrió. `beforeclose` puede devolver `false` para impedir el cierre.
+
+### LazyImage
+
+```js
+import LazyImage from "telar/components/LazyImage.svelte";
+```
+
+Texto del producto: `alt`.
+
+`src` es la imagen y `ratio` la proporción (`1x1`, `4x3`, `16x9`, `3x4`). Muestra un esqueleto mientras carga y un estado vacío si falla o no hay `src`. `eager` apaga la carga diferida para lo que está arriba del pliegue.
+
+### Menu
+
+```js
+import Menu from "telar/components/Menu.svelte";
+```
+
+Textos del producto: `label` y el `label` de cada elemento en `items`. El botón que lo abre llega por el snippet `trigger`.
+
+Cada elemento lleva `value`, `danger` y `separated` opcionales; `onselect` recibe el `value`. Se abre hacia arriba si abajo no cabe.
+
+### OptionGroup
+
+```js
+import OptionGroup from "telar/components/OptionGroup.svelte";
+```
+
+Textos del producto: `label` y el `label` de cada opción en `options`. `value` es la opción elegida.
+
+`kind` es `segmented`, `swatches` o `tiles`. Es un grupo de radios: flechas, Inicio y Fin mueven la elección. `onchange` recibe el `value`.
+
+### PasswordField
+
+```js
+import PasswordField from "telar/components/PasswordField.svelte";
+```
+
+Textos del producto: `showLabel` y `hideLabel` (el botón de mostrar u ocultar).
+
+Acepta los atributos de un `input`, y `value` se liga con `bind:value`. `error` es lo que está mal, dicho por el producto; se muestra al salir del campo o cuando `submitted` es verdadero.
+
+### RangeField
+
+```js
+import RangeField from "telar/components/RangeField.svelte";
+```
+
+Textos del producto: `startLabel`, `endLabel`, `separator` (la palabra entre los dos campos, como "a") y `error`.
+
+`type` es el de los inputs. El error se muestra una sola vez, debajo de los dos campos, cuando el final no va después del inicial y la persona sale del segundo campo o `submitted` es verdadero.
+
+### Scanner
+
+```js
+import Scanner from "telar/components/Scanner.svelte";
+```
+
+Textos del producto: `closeLabel`, `torchLabel`, `hint`, `typeLabel`, `deniedTitle` y `deniedText`.
+
+Pantalla completa con la cámara trasera. Usa `BarcodeDetector` y, sin él, la librería `jsqr`. `onscan` recibe el texto del QR y no se repite el mismo código en 2 s. Mientras el producto muestra su hoja con el resultado, `paused` es verdadero: no se lee y la cámara se oscurece; la hoja y el Toast del producto van en `children`. Si el código no se encuentra, el producto muestra su Toast de error y la cámara sigue lista. Sin permiso de cámara muestra un estado vacío con `typeLabel` como acción principal. `ontype` y `onclose` los resuelve el producto.
+
+### ScrollBack
+
+```js
+import ScrollBack from "telar/components/ScrollBack.svelte";
+```
+
+Texto del producto: `backLabel`. Con `title` el flotante es un encabezado; sin él, solo el botón.
+
+`target` es el elemento cuya salida de pantalla hace aparecer el flotante. `end` es un snippet con acciones al final del encabezado y `onback` regresa.
+
+### Sheet
+
+```js
+import Sheet from "telar/components/Sheet.svelte";
+```
+
+Textos del producto: `title` y `closeLabel`. El contenido va en `children`; `headerEnd` y `action` son snippets opcionales.
+
+`size` es `half` o `full`. Con `dirty` pregunta antes de cerrar; esa pregunta usa `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`, todos del producto.
+
+### Sortable
+
+```js
+import Sortable from "telar/components/Sortable.svelte";
+```
+
+Textos del producto: `moveLabel`, `help`, `announce` (una función que arma la frase que se lee tras mover, como "Elemento uno, posición 3 de 8") y el `label` de cada elemento de `items`.
+
+Arrastre con el puntero o con las flechas en la manija. `onreorder` recibe la lista nueva. Con un solo elemento no hay manija ni ayuda.
+
+### Stepper
+
+```js
+import Stepper from "telar/components/Stepper.svelte";
+```
+
+Textos del producto: `decreaseLabel` e `increaseLabel`. `value` es el número actual.
+
+`variant` es `default`, `small` o `field`. `min` y `max` los pone el producto; en el máximo el más se apaga. En `field` el número se escribe, y `label` y `rangeText` (como "De 1 a 10.") dan el nombre y la ayuda del rango. El pequeño, en el mínimo, cambia "menos" por quitar (`removeLabel`) y solo emite `onremove`: quitar la línea es al instante, sin diálogo, y el producto muestra un Toast con Deshacer de 6 s.
+
+### SummaryBar
+
+```js
+import SummaryBar from "telar/components/SummaryBar.svelte";
+```
+
+Textos del producto: `title`, `actionLabel` y, si hay, `detail` y `disabledReason`.
+
+`visible` la muestra solo si hay una selección. `disabled` apaga la acción y `disabledReason` dice por qué. `withTabBar` la sube sobre la barra de pestañas; `onaction` resuelve la acción.
+
+### TabBar
+
+```js
+import TabBar from "telar/components/TabBar.svelte";
+```
+
+Textos del producto: `label` y el `label` de cada pestaña en `tabs`.
+
+Cada pestaña lleva `href`, `icon`, y `count` y `countLabel` opcionales (la frase completa del conteo para el lector de pantalla). `current` es el índice donde está la persona. `onselect` y `onreselect` los resuelve el producto; tocar la pestaña actual sube al inicio.
+
+### TextArea
+
+```js
+import TextArea from "telar/components/TextArea.svelte";
+```
+
+No tiene textos propios: el producto pone `aria-label` o la etiqueta del campo que la rodea.
+
+Acepta los atributos de un `textarea`; `value` se liga con `bind:value`. Crece con el texto de 104 a 240 y después se desplaza por dentro.
+
+### Theme
+
+```js
+import Theme from "telar/components/Theme.svelte";
+```
+
+Texto del producto: `storageKey` (la clave donde se guarda la elección en el dispositivo). El contenido va en `children`.
+
+Es la raíz `.telar`. Sin elección sigue a `prefers-color-scheme`; `choice` (`light` o `dark`, ligado con `bind:choice`) la guarda por dispositivo. Los demás atributos, como `data-accent` y `data-type`, pasan a la raíz.
+
+### Toast
+
+```js
+import Toast from "telar/components/Toast.svelte";
+```
+
+Texto del producto: `toast`, un objeto con `id`, `tone` (`ok`, `info` o `error`), `text` y, si ofrece deshacer, `undoLabel` y `onundo`.
+
+Se cierra solo a los 4 s, o a los 6 s si tiene Deshacer. Se pausa con el puntero o el foco encima. `ondismiss` recibe el `id`; el producto tiene un solo `toast` a la vez, o `null`.
+
+### Tooltip
+
+```js
+import Tooltip from "telar/components/Tooltip.svelte";
+```
+
+Texto del producto: `label`, que es el `aria-label` del botón y el texto del tooltip. El icono va en `children`.
+
+Acepta los atributos de un `button`. Sale arriba y centrado; se alinea sola si se sale de la pantalla.
+
+### Upload
+
+```js
+import Upload from "telar/components/Upload.svelte";
+```
+
+Textos del producto: `hint`, `accept`, `emptyLabel`, `editLabel`, `editAriaLabel`, `chooseAnotherLabel`, `removeLabel`, `progressLabel` y `rejectedText`.
+
+`image` es la imagen elegida; `progress` va de 0 a 100 mientras el producto sube, y `error` dice qué falló. `maxBytes` limita el tamaño. `onselect` recibe el archivo y `onremove` quita la imagen.
+
+## CSS-only pieces
+
+Estas piezas son elementos nativos o contenedores: no tienen componente. Se usan con sus clases `t-*` y el producto decide qué pasa al tocarlas.
+
+| Pieza | Clases |
+| --- | --- |
+| Icon | `t-ico`, `t-ico--20` |
+| Button | `t-btn`, `t-btn--primary`, `t-btn--secondary`, `t-btn--destructive`, `t-btn--text`, `t-btn--danger`, `t-btn--icon`, `t-btn--small`, `t-btn--block`, `t-btn--float` |
+| Link | `t-link`, `t-link--inline` |
+| Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--success`, `t-badge--warning`, `t-badge--muted` |
+| Skeleton | `t-skel`, `t-skel--line` |
+| Meter | `t-meter` |
+| Card | `t-card`, `t-card--anil`, `t-card--teja`, `t-card--encino`, `t-card--photo` |
+| Card with actions | `t-card--act`, `t-card-head`, `t-card-foot` |
+| Row | `t-row` |
+| Locked row | `t-row--locked`, `t-lock` |
+| Group and line | `t-group`, `t-line` |
+| Description list | `t-dl`, `t-dl-row`, `t-dl-row--2` |
+| Section and section head | `t-section`, `t-sechead` |
+| Line items | `t-li`, `t-li-t`, `t-li-b`, `t-li-p`, `t-li-r`, `t-li-total`, `t-total`, `t-item`, `t-items` |
+| Empty state | `t-empty` |
+| Notice | `t-notice`, `t-notice--info`, `t-notice--ok`, `t-notice--warning`, `t-notice--error`, `t-notice--action` |
+| Steps | `t-steps`, `t-steps--compact` |
+| Page head | `t-pagehead`, `t-pagehead--tab` |
+| Footer | `t-foot`, `t-foot--wide`, `t-minifoot` |
+| Switch, check, radio | `t-switch`, `t-check`, `t-radio` |
+| Choice row | `t-choice` |
+| Pill | `t-pill` |
+
+El marcado de cada pieza (qué elemento lleva cada clase y qué atributos de accesibilidad) está en el canvas de Telar.

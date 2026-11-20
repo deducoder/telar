@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -82,5 +82,76 @@ describe('README says how a product installs and uses Telar', () => {
 	it('says the accent applies to the whole product and the pair only to its content', () => {
 		expect(usage).toMatch(/acento[^.]*todo el producto/i);
 		expect(usage).toMatch(/par tipográfico[^.]*solo[^.]*contenido/i);
+	});
+});
+
+describe('README says how to import each component and which texts the product passes', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const components = section(readme, 'Components');
+	const names = readdirSync(join(root, 'components'))
+		.filter((file) => file.endsWith('.svelte'))
+		.map((file) => file.replace('.svelte', ''))
+		.sort();
+
+	/** The props of a component that the product has to pass: the ones with no `?`, children aside. */
+	function requiredProps(name: string): string[] {
+		const source = readFileSync(join(root, 'components', `${name}.svelte`), 'utf8');
+		const body = source.match(/interface Props[^{]*\{([\s\S]*?)\n\t\}/)?.[1] ?? '';
+		return [...body.matchAll(/^\t\t(\w+): /gm)].map((match) => match[1]).filter((prop) => prop !== 'children');
+	}
+
+	/** The text of one component: from its `### Name` to the next heading. */
+	function entry(name: string): string {
+		const start = components.indexOf(`\n### ${name}\n`);
+		if (start === -1) return '';
+		const rest = components.slice(start + name.length + 6);
+		const end = rest.search(/\n##+ /);
+		return end === -1 ? rest : rest.slice(0, end);
+	}
+
+	it('has its own section', () => {
+		expect(components).not.toBe('');
+	});
+
+	it('has an entry for every component of the package', () => {
+		expect(names.length).toBeGreaterThan(0);
+		for (const name of names) expect(entry(name), name).not.toBe('');
+	});
+
+	it('shows how to import each one by the public path of the package', () => {
+		for (const name of names) expect(entry(name), name).toContain(`import ${name} from "telar/components/${name}.svelte";`);
+	});
+
+	it('names every prop that the product has to pass to each one', () => {
+		for (const name of names) for (const prop of requiredProps(name)) expect(entry(name), `${name}.${prop}`).toContain(`\`${prop}\``);
+	});
+
+	it('says that no component brings a text of its own', () => {
+		expect(components).toMatch(/ningún componente trae texto propio/i);
+	});
+
+	it('says the CSS-only pieces are used with their t-* classes and have no component', () => {
+		expect(components).toMatch(/solo CSS/i);
+		expect(components).toMatch(/clases `t-\*`/);
+		expect(components).toMatch(/no tienen componente/i);
+	});
+
+	it('names only classes that telar.css has in the CSS-only pieces', () => {
+		const pieces: string[] = JSON.parse(readFileSync(join(root, 'styles', 'pieces.json'), 'utf8'));
+		const cssOnly = section(readme, 'CSS-only pieces');
+		const classes = [...cssOnly.matchAll(/`(t-[a-z0-9_-]*[a-z0-9])`/g)].map((match) => match[1]);
+		expect(classes.length).toBeGreaterThan(0);
+		for (const name of classes) expect(pieces, name).toContain(name);
+	});
+
+	it('explains the small Stepper removal with Undo and the Toast durations', () => {
+		expect(entry('Stepper')).toMatch(/onremove/);
+		expect(entry('Stepper')).toMatch(/Deshacer|undo/i);
+		expect(entry('Toast')).toMatch(/4 s/);
+		expect(entry('Toast')).toMatch(/6 s/);
+	});
+
+	it('says the components need Svelte 5', () => {
+		expect(readme).toMatch(/Svelte 5/);
 	});
 });
