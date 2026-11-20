@@ -351,3 +351,15 @@ Estas piezas son elementos nativos o contenedores: no tienen componente. Se usan
 | Pill | `t-pill` |
 
 El marcado de cada pieza (qué elemento lleva cada clase y qué atributos de accesibilidad) está en el canvas de Telar.
+
+## Tests
+
+`npm test` corre todas las pruebas: las de jsdom, que viven junto a cada archivo, y las de navegador, que corren en Chromium real. Las de navegador se llaman `*.browser.test.ts` y se escriben junto al componente o la hoja de estilos que prueban. Montan un componente con `dist/tokens.css` y `styles/telar.css`, y pueden desplazar la página, medir dónde queda un elemento en pantalla y mandar eventos de toque reales con un dedo.
+
+Para correr solo las pruebas de navegador:
+
+```sh
+npm run test:browser
+```
+
+El banco de pruebas está en `tests/repo/browser/`: `openFixture('Nombre')` abre un archivo de `tests/repo/browser/fixtures/` en Chromium, en claro u oscuro, a 360 o 1024 de ancho, con o sin pantalla táctil.

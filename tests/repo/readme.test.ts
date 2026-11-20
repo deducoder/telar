@@ -174,3 +174,24 @@ describe('README says how to import each component and which texts the product p
 		expect(readme).toMatch(/Svelte 5/);
 	});
 });
+
+describe('README says how to run only the browser tests', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const tests = section(readme, 'Tests');
+	const scripts = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts;
+
+	it('has its own section', () => {
+		expect(tests).not.toBe('');
+	});
+
+	it('names the script that runs only the tests in Chromium', () => {
+		expect(tests).toContain('npm run test:browser');
+		expect(scripts['test:browser']).toMatch(/vitest run .*browser/);
+	});
+
+	it('says npm test runs them too and where the browser tests live', () => {
+		expect(tests).toMatch(/npm test/);
+		expect(tests).toMatch(/\.browser\.test\.ts/);
+		expect(tests).toMatch(/Chromium/);
+	});
+});
