@@ -4,6 +4,8 @@ interface Props {
     onclose?: () => void;
     role?: 'dialog' | 'alertdialog';
     label?: string;
+    labelledby?: string;
+    describedby?: string;
     class?: string;
     children: Snippet;
 }
