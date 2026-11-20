@@ -155,4 +155,11 @@ describe('accents applied with data-accent', () => {
 			expect(variablesOf(css, `.dd[data-accent="${name}"]`), name).toEqual({ accent: light });
 		}
 	});
+
+	it('gives .dd[data-theme="dark"][data-accent] the dark value of each of the nine accents', () => {
+		const css = generated();
+		for (const { name, dark } of accents) {
+			expect(variablesOf(css, `.dd[data-theme="dark"][data-accent="${name}"]`), name).toEqual({ accent: dark });
+		}
+	});
 });

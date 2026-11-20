@@ -59,7 +59,12 @@ const block = (selector: string, variables: Variable[]) =>
 
 /** One rule per accent: `data-accent` on a `.dd` element changes `--accent` and nothing else. */
 const accentRules = (tokens: Tokens) =>
-	tokens.color.accents.map(({ name, light }) => block(`.dd[data-accent="${name}"]`, [{ name: 'accent', value: light }])).join('');
+	tokens.color.accents
+		.flatMap(({ name, light, dark }) => [
+			block(`.dd[data-accent="${name}"]`, [{ name: 'accent', value: light }]),
+			block(`.dd[data-theme="dark"][data-accent="${name}"]`, [{ name: 'accent', value: dark }]),
+		])
+		.join('');
 
 /** The text of dist/tokens.css: one variable per token of tokens.json, the dark values of the color tokens apart. */
 export function buildTokensCss(tokens: Tokens): string {
