@@ -13,7 +13,6 @@ interface Props {
     label: string;
     trigger: Snippet;
     triggerClass?: string;
-    desktop?: boolean;
     open?: boolean;
     onselect?: (value: string) => void;
 }
