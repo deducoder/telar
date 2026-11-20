@@ -71,6 +71,7 @@
 	"t-img--3x4",
 	"t-img--4x3",
 	"t-img--empty",
+	"t-img--failed",
 	"t-img--thumb",
 	"t-imgwrap",
 	"t-input",
