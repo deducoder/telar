@@ -4,6 +4,8 @@ interface Item {
     label: string;
     danger?: boolean;
     separated?: boolean;
+    /** Path data of a 960-unit icon, as in `t-ico`. */
+    icon?: string;
 }
 interface Props {
     items: Item[];

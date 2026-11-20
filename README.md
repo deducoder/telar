@@ -169,7 +169,7 @@ import Menu from "telar/components/Menu.svelte";
 
 Textos del producto: `label` y el `label` de cada elemento en `items`. El botón que lo abre llega por el snippet `trigger`.
 
-Cada elemento lleva `value`, `danger` y `separated` opcionales; `onselect` recibe el `value`. Se abre hacia arriba si abajo no cabe.
+Cada elemento lleva `value`, `danger`, `separated` e `icon` opcionales (`icon` es el trazo de un icono de 960 unidades, igual que en la hoja de acciones); `onselect` recibe el `value`. Se alinea al borde derecho de su botón, o al izquierdo si así no cabe, y se abre hacia arriba si abajo no cabe.
 
 ### OptionGroup
 
