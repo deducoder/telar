@@ -470,6 +470,9 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-img--empty .t-ico{width:32px;height:32px}
 .t-imgwrap{position:relative}
 .t-imgwrap>.t-iconbtn{position:absolute;top:12px;right:12px}
+.t-img--failed{color:var(--danger)}
+/* Lazy image: the real img stays in the flow with its ratio class; the skeleton covers it until it loads */
+.t-imgwrap>.t-skel{position:absolute;inset:0}
 
 /* Rail rule: inside a level 1 container the inner fill goes back to the background */
 :is(.t-group,.t-card,.t-row) :is(.t-seg,.t-input,.t-stepper,.t-pill:not([aria-pressed="true"],.is-on)){background:var(--surface)}

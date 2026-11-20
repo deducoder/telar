@@ -56,6 +56,12 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-fab-wrap--tabs{bottom:calc(104px + env(safe-area-inset-bottom,0px))}');
 	});
 
+	it('has what the canvas added in v117: the failed image color and the skeleton that covers a loading image', () => {
+		expect(expected).toContain('t-img--failed');
+		expect(css).toContain('.t-img--failed{color:var(--danger)}');
+		expect(css).toContain('.t-imgwrap>.t-skel{position:absolute;inset:0}');
+	});
+
 	it('has what the canvas added in v104 to v106: the field stepper, the tab page head and one row measure in a group', () => {
 		for (const piece of ['t-stepper--field', 't-pagehead--tab']) {
 			expect(expected, piece).toContain(piece);
