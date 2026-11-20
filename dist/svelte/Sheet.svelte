@@ -1,4 +1,6 @@
 <script module lang="ts">
+	import { untrack } from 'svelte';
+
 	interface Live {
 		section: boolean;
 		close: () => void;
@@ -6,6 +8,8 @@
 
 	const live: Live[] = [];
 	const MAX_SECTIONS = 2;
+	// How many sections are open: the sheet under them steps aside to the left.
+	let sections = $state(0);
 
 	function register(entry: Live) {
 		if (!entry.section) {
@@ -15,9 +19,11 @@
 			if (sections.length >= MAX_SECTIONS) sections[sections.length - 1].close();
 		}
 		live.push(entry);
+		if (entry.section) untrack(() => sections++);
 		return () => {
 			const at = live.indexOf(entry);
 			if (at >= 0) live.splice(at, 1);
+			if (entry.section) untrack(() => sections--);
 		};
 	}
 </script>
@@ -28,11 +34,13 @@
 	import Dialog from './Dialog.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { release } from './sheet-drag';
+	import { milliseconds, token } from './motion';
 
 	interface Props {
 		open?: boolean;
 		size?: 'half' | 'full';
 		title: string;
+		subtitle?: string;
 		closeLabel: string;
 		section?: boolean;
 		dirty?: boolean;
@@ -50,6 +58,7 @@
 		open = $bindable(false),
 		size = $bindable('half'),
 		title,
+		subtitle,
 		closeLabel,
 		section = false,
 		dirty = false,
@@ -100,6 +109,53 @@
 		};
 	}
 
+	// A finger on the content scrolls it. Only when the content is already at the top does pulling down take
+	// the gesture, and that has to cancel the scroll, which a passive listener cannot do.
+	function content(node: HTMLElement) {
+		let touch: { startY: number; startAt: number; height: number; dragging: boolean } | undefined;
+		const start = (event: TouchEvent) => {
+			if (desktop || section || size === 'full') return;
+			const panel = node.closest('[role="dialog"]');
+			touch = {
+				startY: event.touches[0].clientY,
+				startAt: performance.now(),
+				height: panel?.getBoundingClientRect().height ?? 0,
+				dragging: false
+			};
+		};
+		const drag = (event: TouchEvent) => {
+			if (!touch) return;
+			const delta = event.touches[0].clientY - touch.startY;
+			if (!touch.dragging) {
+				if (delta > 0 && node.scrollTop <= 0) touch.dragging = true;
+				else if (delta < 0 || node.scrollTop > 0) touch = undefined;
+			}
+			if (!touch?.dragging) return;
+			event.preventDefault();
+			dy = delta;
+		};
+		const end = () => {
+			if (!touch?.dragging) {
+				touch = undefined;
+				return;
+			}
+			const verdict = release(dy, touch.height, performance.now() - touch.startAt);
+			touch = undefined;
+			dy = 0;
+			if (verdict === 'close') attempt();
+		};
+		node.addEventListener('touchstart', start, { passive: true });
+		node.addEventListener('touchmove', drag, { passive: false });
+		node.addEventListener('touchend', end);
+		node.addEventListener('touchcancel', end);
+		return () => {
+			node.removeEventListener('touchstart', start);
+			node.removeEventListener('touchmove', drag);
+			node.removeEventListener('touchend', end);
+			node.removeEventListener('touchcancel', end);
+		};
+	}
+
 	function move(event: PointerEvent) {
 		if (!drag) return;
 		const delta = event.clientY - drag.startY;
@@ -120,17 +176,46 @@
 		else if (verdict === 'expand') size = 'full';
 	}
 
+	// A drag follows the finger with no transition; letting go, growing and stepping aside to a section
+	// use the 400 slide of 05b Sheets.
 	const layout = $derived(
 		desktop
 			? 'left:50%;right:auto;bottom:auto;top:50%;width:560px;max-width:100%;transform:translate(-50%,-50%);border-radius:var(--radius-block)'
-			: [size === 'half' ? 'max-height:66.67%' : '', dy ? `transform:translateY(${dy}px)` : ''].filter(Boolean).join(';')
+			: [
+					size === 'half' ? 'max-height:66.67%' : '',
+					dy ? `transform:translateY(${dy}px)` : !section && sections > 0 ? 'transform:translateX(-100%)' : '',
+					dy ? 'transition:none' : 'transition:transform var(--motion-slide) var(--ease-out)'
+				]
+					.filter(Boolean)
+					.join(';')
 	);
+
+	let bounds = $state<HTMLElement>();
+	let height = 0;
+
+	// Growing to full height is a height animation, upward because the sheet sits on the bottom edge.
+	$effect(() => {
+		void size;
+		const panel = bounds?.closest<HTMLElement>('[role="dialog"]');
+		if (!panel) return;
+		const before = height;
+		height = panel.getBoundingClientRect().height;
+		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		const duration = milliseconds(token(panel, '--motion-slide'));
+		if (before && before !== height && duration && !calm && panel.animate) {
+			panel.animate([{ height: `${before}px` }, { height: `${height}px` }], {
+				duration,
+				easing: token(panel, '--ease-out')
+			});
+		}
+	});
 </script>
 
 <Layer
 	bind:open
 	class={size === 'full' && !desktop ? 't-sheet t-sheet--full' : 't-sheet'}
 	label={title}
+	motion="sheet"
 	style={layout}
 	from={section ? 'right' : undefined}
 	beforeclose={() => {
@@ -141,19 +226,24 @@
 	onclose={() => onclose?.()}
 >
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<span class="grab" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
+	<span class="grab" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<div class="t-sheet-head" onpointerdown={down} onpointermove={move} onpointerup={up}>
+	<div class="t-sheet-head" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}>
 		<button type="button" class="t-iconbtn" aria-label={closeLabel} onclick={attempt}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg>
 		</button>
-		<div><h4>{title}</h4></div>
+		<div>
+			<h4>{title}</h4>
+			{#if subtitle}<span>{subtitle}</span>{/if}
+		</div>
 		{#if headerEnd}{@render headerEnd()}{:else}<span></span>{/if}
 	</div>
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		class="body"
-		onpointerdown={(event) => down(event, true)}
+		bind:this={bounds}
+		{@attach content}
+		onpointerdown={(event) => event.pointerType !== 'touch' && down(event, true)}
 		onpointermove={move}
 		onpointerup={up}
 	>

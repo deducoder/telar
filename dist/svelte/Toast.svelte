@@ -64,8 +64,8 @@
 
 	const place = $derived(
 		wide.current
-			? 'position:absolute;left:50%;transform:translateX(-50%);top:16px;width:calc(100% - 32px);max-width:432px'
-			: 'position:absolute;left:16px;right:16px;top:16px'
+			? 'position:fixed;left:50%;transform:translateX(-50%);top:16px;width:calc(100% - 32px);max-width:432px'
+			: 'position:fixed;left:16px;right:16px;top:16px'
 	);
 </script>
 

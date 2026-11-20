@@ -11,6 +11,11 @@ interface Props {
     /** Return `false` to keep the layer open when someone tries to close it. */
     beforeclose?: () => boolean;
     from?: 'right';
+    /**
+     * `sheet` rises from below on a phone and fades up on desktop, as 05b Sheets sets it; `panel` always fades up,
+     * as a dialog does. Without it the layer just appears.
+     */
+    motion?: 'sheet' | 'panel';
     children: Snippet;
 }
 declare const Layer: import("svelte").Component<Props, {}, "open">;

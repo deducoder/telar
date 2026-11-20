@@ -4,12 +4,16 @@ interface Item {
     label: string;
     danger?: boolean;
     separated?: boolean;
+    /** Path data of a 960-unit icon, as in `t-ico`. */
+    icon?: string;
 }
 interface Props {
     items: Item[];
     trigger: Snippet;
     label: string;
     triggerClass?: string;
+    /** Opens centered under its button, for a button that sits alone in the middle. */
+    center?: boolean;
     open?: boolean;
     onselect?: (value: string) => void;
 }

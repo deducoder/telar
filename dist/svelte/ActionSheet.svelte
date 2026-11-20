@@ -88,11 +88,11 @@
 	>
 		{@render trigger()}
 	</button>
-	<Layer bind:open class="t-actsheet" {label} style={dy ? `transform:translateY(${dy}px)` : undefined}>
+	<Layer bind:open class="t-actsheet" {label} motion="sheet" style={dy ? `transform:translateY(${dy}px);transition:none` : 'transition:transform var(--motion-slide) var(--ease-out)'}>
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<span class="grab" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
+		<span class="grab" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<div class="t-sheet-head" onpointerdown={down} onpointermove={move} onpointerup={up}>
+		<div class="t-sheet-head" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}>
 			<button type="button" class="t-iconbtn" aria-label={closeLabel} onclick={() => (open = false)}>
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg>
 			</button>

@@ -17,7 +17,7 @@ Después entra en una versión nueva de Telar: para pasarlo a código se declara
 Telar se instala por tag de Git, no por npm. Cada versión es un tag `vX.Y.Z` del repositorio privado `deducoder/telar`.
 
 ```sh
-npm install "git+ssh://git@github.com/deducoder/telar.git#v0.2.0"
+npm install "git+ssh://git@github.com/deducoder/telar.git#v0.2.1"
 ```
 
 En tu máquina basta con tu llave SSH de GitHub con acceso a `deducoder/telar`.
@@ -45,7 +45,7 @@ Si no usas esa acción, carga la llave a mano con `ssh-agent`, también antes de
     npm ci
 ```
 
-La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.2.0"`.
+La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.2.1"`.
 
 El paquete publica solo tres entradas: `telar/tokens.css`, `telar/telar.css` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
 
@@ -169,7 +169,7 @@ import Menu from "telar/components/Menu.svelte";
 
 Textos del producto: `label` y el `label` de cada elemento en `items`. El botón que lo abre llega por el snippet `trigger`.
 
-Cada elemento lleva `value`, `danger` y `separated` opcionales; `onselect` recibe el `value`. Se abre hacia arriba si abajo no cabe.
+Cada elemento lleva `value`, `danger`, `separated` e `icon` opcionales (`icon` es el trazo de un icono de 960 unidades, igual que en la hoja de acciones); `onselect` recibe el `value`. `center` lo abre centrado bajo su botón. Se alinea al borde derecho de su botón, o al izquierdo si así no cabe, y se abre hacia arriba si abajo no cabe.
 
 ### OptionGroup
 
@@ -227,7 +227,9 @@ Texto del producto: `backLabel`. Con `title` el flotante es un encabezado; sin �
 import Sheet from "telar/components/Sheet.svelte";
 ```
 
-Textos del producto: `title` y `closeLabel`. El contenido va en `children`; `headerEnd` y `action` son snippets opcionales.
+Textos del producto: `title`, `closeLabel` y `subtitle`, que es opcional y va bajo el título. El contenido va en `children`; `headerEnd` y `action` son snippets opcionales.
+
+Se mueve como dicta la tabla Movement de 05b Sheets, con los valores de los tokens de movimiento: sube desde abajo en 400 ms, baja en 200 ms, una sección entra por la derecha en 400 ms mientras la hoja se hace a un lado, soltar al arrastrar o crecer usa los mismos 400 ms, y con menos movimiento todo es un fundido de 120 ms. En desktop el panel centrado aparece con un fundido y sube 8 px en 200 ms, y se va con un fundido de 150 ms. El diálogo se mueve así en cualquier pantalla, y la hoja de acciones en móvil se mueve como la hoja.
 
 `size` es `half` o `full`. Con `dirty` pregunta antes de cerrar; esa pregunta usa `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`, todos del producto.
 
@@ -319,7 +321,7 @@ import Upload from "telar/components/Upload.svelte";
 
 Textos del producto: `hint`, `accept`, `emptyLabel`, `editLabel`, `editAriaLabel`, `chooseAnotherLabel`, `removeLabel`, `progressLabel` y `rejectedText`.
 
-`image` es la imagen elegida; `progress` va de 0 a 100 mientras el producto sube, y `error` dice qué falló. `maxBytes` limita el tamaño. `onselect` recibe el archivo y `onremove` quita la imagen.
+`image` es la imagen elegida; `progress` va de 0 a 100 mientras el producto sube, y `error` dice qué falló. `maxBytes` limita el tamaño. `centered` lo muestra centrado, con su menú debajo, para la foto de un perfil; sin él va a la izquierda, como en un formulario. `onselect` recibe el archivo y `onremove` quita la imagen.
 
 ## CSS-only pieces
 
@@ -351,3 +353,15 @@ Estas piezas son elementos nativos o contenedores: no tienen componente. Se usan
 | Pill | `t-pill` |
 
 El marcado de cada pieza (qué elemento lleva cada clase y qué atributos de accesibilidad) está en el canvas de Telar.
+
+## Tests
+
+`npm test` corre todas las pruebas: las de jsdom, que viven junto a cada archivo, y las de navegador, que corren en Chromium real. Las de navegador se llaman `*.browser.test.ts` y se escriben junto al componente o la hoja de estilos que prueban. Montan un componente con `dist/tokens.css` y `styles/telar.css`, y pueden desplazar la página, medir dónde queda un elemento en pantalla y mandar eventos de toque reales con un dedo.
+
+Para correr solo las pruebas de navegador:
+
+```sh
+npm run test:browser
+```
+
+El banco de pruebas está en `tests/repo/browser/`: `openFixture('Nombre')` abre un archivo de `tests/repo/browser/fixtures/` en Chromium, en claro u oscuro, a 360 o 1024 de ancho, con o sin pantalla táctil.

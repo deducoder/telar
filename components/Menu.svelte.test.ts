@@ -165,3 +165,15 @@ describe('Menu', () => {
 		expect(menu()!.style.top).toBe('');
 	});
 });
+
+describe('item icons', () => {
+	it('draws the icon of an item that has one, before its label', async () => {
+		setup({ items: [{ value: 'a', label: 'Rename', icon: 'M0 0h10v10z' }, { value: 'b', label: 'Share' }] });
+		await openMenu();
+		const [first, second] = options();
+		expect(first.querySelector('svg.t-ico path')?.getAttribute('d')).toBe('M0 0h10v10z');
+		expect(first.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+		expect(second.querySelector('svg')).toBeNull();
+		expect(first.textContent).toBe('Rename');
+	});
+});

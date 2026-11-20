@@ -8,6 +8,8 @@
 		progress?: number;
 		/** What went wrong with the upload, said by the product. */
 		error?: string;
+		/** A profile photo: centered, with its menu under it, instead of on the left as in a form. */
+		centered?: boolean;
 		/** Help of the empty box: the types and size the product accepts. */
 		hint: string;
 		/** What the product accepts, as the `accept` of a file input. */
@@ -29,6 +31,7 @@
 		image,
 		progress,
 		error = '',
+		centered = false,
 		hint,
 		accept,
 		maxBytes = Infinity,
@@ -90,6 +93,7 @@
 </script>
 
 <input id="{uid}-file" type="file" {accept} hidden {onchange} />
+<div class:t-upload-wrap--center={centered}>
 {#if progress !== undefined}
 	<div
 		class="t-upload is-busy"
@@ -104,7 +108,7 @@
 		<span class="bar"><i style:width="{progress}%"></i></span>
 	</div>
 {:else if image}
-	<Menu {items} label={editAriaLabel} triggerClass="t-upload" onselect={onmenu}>
+	<Menu {items} label={editAriaLabel} triggerClass="t-upload" center={centered} onselect={onmenu}>
 		{#snippet trigger()}
 			<img class="img t-img" src={image} alt="" />
 			<span class="t-upload-ov" aria-hidden="true">
@@ -127,7 +131,8 @@
 		</span>
 	</button>
 {/if}
-<span class="t-help" class:t-help--error={failed} id="{uid}-help">
+</div>
+<span class="t-help" class:t-help--error={failed} id="{uid}-help" style:justify-content={centered ? 'center' : undefined}>
 	{#if failed}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={WARNING} /></svg>{/if}{failed
 		? message
 		: hint}

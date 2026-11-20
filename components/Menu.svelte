@@ -7,6 +7,8 @@
 		label: string;
 		danger?: boolean;
 		separated?: boolean;
+		/** Path data of a 960-unit icon, as in `t-ico`. */
+		icon?: string;
 	}
 
 	interface Props {
@@ -14,16 +16,19 @@
 		trigger: Snippet;
 		label: string;
 		triggerClass?: string;
+		/** Opens centered under its button, for a button that sits alone in the middle. */
+		center?: boolean;
 		open?: boolean;
 		onselect?: (value: string) => void;
 	}
 
-	let { items, trigger, label, triggerClass = '', open = $bindable(false), onselect }: Props = $props();
+	let { items, trigger, label, triggerClass = '', center = false, open = $bindable(false), onselect }: Props = $props();
 
 	let wrap = $state<HTMLElement>();
 	let button = $state<HTMLButtonElement>();
 	let panel = $state<HTMLElement>();
 	let up = $state(false);
+	let start = $state(false);
 
 	const GAP = 8;
 	const options = () => (panel ? Array.from(panel.querySelectorAll<HTMLElement>('[role="menuitem"]')) : []);
@@ -84,6 +89,8 @@
 		const above = button.getBoundingClientRect().top - GAP;
 		const height = panel.getBoundingClientRect().height;
 		up = height > below && above > below;
+		// Aligned to the trigger's right edge; to its left edge when that would leave the screen.
+		start = !center && button.getBoundingClientRect().right - panel.getBoundingClientRect().width < 0;
 		options()[0]?.focus();
 	});
 
@@ -117,7 +124,9 @@
 			role="menu"
 			aria-label={label}
 			style:position="absolute"
-			style:left="0"
+			style:left={center ? '50%' : start ? '0' : undefined}
+			style:right={center || start ? undefined : '0'}
+			style:transform={center ? 'translateX(-50%)' : undefined}
 			style:z-index="3"
 			style:top={up ? undefined : `calc(100% + ${GAP}px)`}
 			style:bottom={up ? `calc(100% + ${GAP}px)` : undefined}
@@ -130,7 +139,8 @@
 					role="menuitem"
 					tabindex="-1"
 					class={item.danger ? 'danger' : undefined}
-					onclick={() => choose(item.value)}>{item.label}</button
+					onclick={() => choose(item.value)}
+					>{#if item.icon}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={item.icon} /></svg>{/if}{item.label}</button
 				>
 			{/each}
 		</div>
