@@ -8,6 +8,9 @@ interface Props {
     describedby?: string;
     class?: string;
     style?: string;
+    /** Return `false` to keep the layer open when someone tries to close it. */
+    beforeclose?: () => boolean;
+    from?: 'right';
     children: Snippet;
 }
 declare const Layer: import("svelte").Component<Props, {}, "open">;

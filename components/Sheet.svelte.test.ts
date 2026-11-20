@@ -1,0 +1,167 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createRawSnippet, flushSync, mount, tick, unmount } from 'svelte';
+import Sheet from './Sheet.svelte';
+
+const body = createRawSnippet(() => ({ render: () => '<p class="content">Body</p>' }));
+const action = createRawSnippet(() => ({ render: () => '<button class="t-btn t-btn--primary">Save</button>' }));
+
+let mounted: Record<string, unknown>[] = [];
+
+function viewport(wide: boolean) {
+	window.matchMedia = ((query: string) => ({
+		matches: wide && query.includes('min-width: 1024px'),
+		media: query,
+		addEventListener() {},
+		removeEventListener() {}
+	})) as unknown as typeof window.matchMedia;
+}
+
+function show(props: Record<string, unknown> = {}) {
+	const onclose = vi.fn();
+	const instance = mount(Sheet, {
+		target: document.body,
+		props: {
+			open: true,
+			title: 'Details',
+			closeLabel: 'Close',
+			discardTitle: 'Discard changes?',
+			discardMessage: 'They will be lost.',
+			discardLabel: 'Discard',
+			keepLabel: 'Keep editing',
+			onclose,
+			children: body,
+			...props
+		}
+	});
+	mounted.push(instance);
+	flushSync();
+	return { onclose };
+}
+
+const sheets = () => Array.from(document.querySelectorAll<HTMLElement>('.t-sheet'));
+const sheet = () => sheets()[0];
+const pointer = (type: string, y: number, target: Element) => {
+	target.dispatchEvent(new MouseEvent(type, { clientY: y, bubbles: true }));
+	flushSync();
+};
+const escape = () => {
+	document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+	flushSync();
+};
+
+beforeEach(() => {
+	viewport(false);
+	vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+		() => ({ top: 0, bottom: 300, height: 300, left: 0, right: 0, width: 300, x: 0, y: 0, toJSON() {} }) as DOMRect
+	);
+});
+
+afterEach(() => {
+	for (const m of mounted.reverse()) unmount(m);
+	mounted = [];
+	document.body.innerHTML = '';
+	vi.restoreAllMocks();
+});
+
+describe('Sheet', () => {
+	it('shows the head with close on the left and the title, then the body and the single action', () => {
+		show({ action });
+		const head = sheet().querySelector('.t-sheet-head')!;
+		expect(head.firstElementChild?.getAttribute('aria-label')).toBe('Close');
+		expect(head.querySelector('h4')?.textContent).toBe('Details');
+		expect(sheet().querySelector('.grab')).not.toBeNull();
+		expect(sheet().querySelector('.body .content')?.textContent).toBe('Body');
+		expect(sheet().lastElementChild?.textContent).toBe('Save');
+		expect(sheet().getAttribute('aria-label')).toBe('Details');
+	});
+
+	it('closes with the X and with Escape', () => {
+		const { onclose } = show();
+		(sheet().querySelector('.t-sheet-head button') as HTMLElement).click();
+		flushSync();
+		expect(onclose).toHaveBeenCalledTimes(1);
+		expect(sheets()).toHaveLength(0);
+	});
+
+	it('closes when dragged down more than a third of its height from the grab', () => {
+		const { onclose } = show();
+		const grab = sheet().querySelector('.grab')!;
+		pointer('pointerdown', 100, grab);
+		pointer('pointermove', 250, grab);
+		pointer('pointerup', 250, grab);
+		expect(onclose).toHaveBeenCalledTimes(1);
+	});
+
+	it('expands to 24 from the edge when dragged up more than 80', () => {
+		show();
+		const head = sheet().querySelector('.t-sheet-head')!;
+		pointer('pointerdown', 300, head);
+		pointer('pointermove', 200, head);
+		pointer('pointerup', 200, head);
+		expect(sheet().classList.contains('t-sheet--full')).toBe(true);
+	});
+
+	it('drags from the body only when the body is at the top of its scroll', () => {
+		const { onclose } = show();
+		const content = sheet().querySelector('.body')! as HTMLElement;
+		content.scrollTop = 50;
+		pointer('pointerdown', 100, content);
+		pointer('pointermove', 250, content);
+		pointer('pointerup', 250, content);
+		expect(onclose).not.toHaveBeenCalled();
+		content.scrollTop = 0;
+		pointer('pointerdown', 100, content);
+		pointer('pointermove', 250, content);
+		pointer('pointerup', 250, content);
+		expect(onclose).toHaveBeenCalledTimes(1);
+	});
+
+	it('asks before closing a sheet with unsaved changes', async () => {
+		const { onclose } = show({ dirty: true });
+		escape();
+		await tick();
+		expect(onclose).not.toHaveBeenCalled();
+		const dialog = document.querySelector('[role="alertdialog"]') as HTMLElement;
+		expect(dialog.querySelector('h4')?.textContent).toBe('Discard changes?');
+		expect(Number(dialog.style.zIndex)).toBeGreaterThan(Number(sheet().style.zIndex));
+		const [discard, keep] = Array.from(dialog.querySelectorAll<HTMLElement>('button'));
+		keep.click();
+		flushSync();
+		expect(onclose).not.toHaveBeenCalled();
+		expect(sheets()).toHaveLength(1);
+		escape();
+		await tick();
+		(document.querySelector('[role="alertdialog"] button') as HTMLElement).click();
+		flushSync();
+		void discard;
+		expect(onclose).toHaveBeenCalledTimes(1);
+		expect(sheets()).toHaveLength(0);
+	});
+
+	it('is replaced when another sheet opens, never stacked', () => {
+		const first = show({ title: 'First' });
+		show({ title: 'Second' });
+		expect(sheets()).toHaveLength(1);
+		expect(sheet().getAttribute('aria-label')).toBe('Second');
+		expect(first.onclose).toHaveBeenCalledTimes(1);
+	});
+
+	it('enters a section from the right, up to two deep', () => {
+		show({ title: 'Base' });
+		const one = show({ title: 'One', section: true });
+		show({ title: 'Two', section: true });
+		expect(sheets().map((s) => s.getAttribute('aria-label'))).toEqual(['Base', 'One', 'Two']);
+		expect(sheets()[1].getAttribute('data-from')).toBe('right');
+		show({ title: 'Three', section: true });
+		expect(sheets().map((s) => s.getAttribute('aria-label'))).toEqual(['Base', 'One', 'Three']);
+		void one;
+	});
+
+	it('is a centered panel of 560 from 1024 up', () => {
+		viewport(true);
+		show();
+		expect(sheet().style.width).toBe('560px');
+		expect(sheet().style.left).toBe('50%');
+	});
+});

@@ -1,0 +1,175 @@
+<script module lang="ts">
+	interface Live {
+		section: boolean;
+		close: () => void;
+	}
+
+	const live: Live[] = [];
+	const MAX_SECTIONS = 2;
+
+	function register(entry: Live) {
+		if (!entry.section) {
+			for (const other of [...live]) other.close();
+		} else {
+			const sections = live.filter((other) => other.section);
+			if (sections.length >= MAX_SECTIONS) sections[sections.length - 1].close();
+		}
+		live.push(entry);
+		return () => {
+			const at = live.indexOf(entry);
+			if (at >= 0) live.splice(at, 1);
+		};
+	}
+</script>
+
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import Layer from './Layer.svelte';
+	import Dialog from './Dialog.svelte';
+	import { MediaQuery } from 'svelte/reactivity';
+	import { release } from './sheet-drag';
+
+	interface Props {
+		open?: boolean;
+		size?: 'half' | 'full';
+		title: string;
+		closeLabel: string;
+		section?: boolean;
+		dirty?: boolean;
+		discardTitle?: string;
+		discardMessage?: string;
+		discardLabel?: string;
+		keepLabel?: string;
+		onclose?: () => void;
+		headerEnd?: Snippet;
+		action?: Snippet;
+		children: Snippet;
+	}
+
+	let {
+		open = $bindable(false),
+		size = $bindable('half'),
+		title,
+		closeLabel,
+		section = false,
+		dirty = false,
+		discardTitle = '',
+		discardMessage = '',
+		discardLabel = '',
+		keepLabel = '',
+		onclose,
+		headerEnd,
+		action,
+		children
+	}: Props = $props();
+
+	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
+
+	const wide = new MediaQuery('min-width: 1024px');
+	const desktop = $derived(wide.current);
+
+	let confirming = $state(false);
+	let dy = $state(0);
+	let drag: { startY: number; startAt: number; fromBody: boolean; height: number } | undefined;
+
+	function finish() {
+		open = false;
+		onclose?.();
+	}
+
+	function attempt() {
+		if (dirty) confirming = true;
+		else finish();
+	}
+
+	$effect(() => {
+		if (!open) return;
+		return register({ section, close: finish });
+	});
+
+	function down(event: PointerEvent, fromBody = false) {
+		if (desktop || section || size === 'full') return;
+		const body = event.currentTarget as HTMLElement;
+		if (fromBody && body.scrollTop > 0) return;
+		const panel = body.closest('[role="dialog"]');
+		drag = {
+			startY: event.clientY,
+			startAt: performance.now(),
+			fromBody,
+			height: panel?.getBoundingClientRect().height ?? 0
+		};
+	}
+
+	function move(event: PointerEvent) {
+		if (!drag) return;
+		const delta = event.clientY - drag.startY;
+		if (drag.fromBody && delta < 0) {
+			drag = undefined;
+			dy = 0;
+			return;
+		}
+		dy = delta;
+	}
+
+	function up() {
+		if (!drag) return;
+		const verdict = release(dy, drag.height, performance.now() - drag.startAt);
+		drag = undefined;
+		dy = 0;
+		if (verdict === 'close') attempt();
+		else if (verdict === 'expand') size = 'full';
+	}
+
+	const layout = $derived(
+		desktop
+			? 'left:50%;right:auto;bottom:auto;top:50%;width:560px;max-width:100%;transform:translate(-50%,-50%);border-radius:var(--radius-block)'
+			: [size === 'half' ? 'max-height:66.67%' : '', dy ? `transform:translateY(${dy}px)` : ''].filter(Boolean).join(';')
+	);
+</script>
+
+<Layer
+	bind:open
+	class={size === 'full' && !desktop ? 't-sheet t-sheet--full' : 't-sheet'}
+	label={title}
+	style={layout}
+	from={section ? 'right' : undefined}
+	beforeclose={() => {
+		if (!dirty) return true;
+		confirming = true;
+		return false;
+	}}
+	onclose={() => onclose?.()}
+>
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<span class="grab" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<div class="t-sheet-head" onpointerdown={down} onpointermove={move} onpointerup={up}>
+		<button type="button" class="t-iconbtn" aria-label={closeLabel} onclick={attempt}>
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg>
+		</button>
+		<div><h4>{title}</h4></div>
+		{#if headerEnd}{@render headerEnd()}{:else}<span></span>{/if}
+	</div>
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<div
+		class="body"
+		onpointerdown={(event) => down(event, true)}
+		onpointermove={move}
+		onpointerup={up}
+	>
+		{@render children()}
+	</div>
+	{#if action}{@render action()}{/if}
+</Layer>
+
+{#if dirty}
+	<Dialog
+		bind:open={confirming}
+		destructive
+		title={discardTitle}
+		message={discardMessage}
+		confirmLabel={discardLabel}
+		cancelLabel={keepLabel}
+		onconfirm={finish}
+	/>
+{/if}
