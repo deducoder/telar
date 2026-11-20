@@ -1,0 +1,118 @@
+// @vitest-environment jsdom
+import { describe, it, expect, afterEach } from 'vitest';
+import { mount, unmount, flushSync } from 'svelte';
+import RangeField from './RangeField.svelte';
+
+let cmp: ReturnType<typeof mount> | undefined;
+afterEach(() => {
+	if (cmp) unmount(cmp);
+	cmp = undefined;
+	document.body.innerHTML = '';
+});
+
+function render(props: Record<string, unknown> = {}) {
+	const state = $state({ start: '09:00', end: '08:00', submitted: false, ...props });
+	cmp = mount(RangeField, {
+		target: document.body,
+		props: {
+			startLabel: 'From',
+			endLabel: 'To',
+			separator: 'to',
+			error: 'The end must come after the start',
+			...props,
+			get start() {
+				return state.start as string;
+			},
+			set start(v: string) {
+				state.start = v;
+			},
+			get end() {
+				return state.end as string;
+			},
+			set end(v: string) {
+				state.end = v;
+			},
+			get submitted() {
+				return state.submitted as boolean;
+			}
+		} as never
+	});
+	return state;
+}
+
+const inputs = () => [...document.querySelectorAll<HTMLInputElement>('input')];
+const help = () => document.querySelectorAll('.t-help--error');
+const leave = (i: number) => {
+	inputs()[i].focus();
+	inputs()[i].blur();
+	flushSync();
+};
+
+describe('RangeField', () => {
+	it('draws two fields and the separator the product gives, each with its label', () => {
+		render();
+		const r = document.querySelector('.t-range')!;
+		expect(r.querySelectorAll('.t-affix')).toHaveLength(2);
+		expect(r.querySelector(':scope > span')!.textContent).toBe('to');
+		expect(inputs().map((i) => i.getAttribute('aria-label'))).toEqual(['From', 'To']);
+	});
+
+	it('shows no error before the second field is left', () => {
+		render();
+		leave(0);
+		expect(help()).toHaveLength(0);
+	});
+
+	it('shows one error under both fields when the end is before the start', () => {
+		render();
+		leave(1);
+		expect(help()).toHaveLength(1);
+		expect(help()[0].textContent).toContain('The end must come after the start');
+		expect(inputs().every((i) => i.classList.contains('is-error'))).toBe(true);
+		const id = help()[0].id;
+		expect(inputs().every((i) => i.getAttribute('aria-describedby') === id)).toBe(true);
+		expect(inputs().every((i) => i.getAttribute('aria-invalid') === 'true')).toBe(true);
+	});
+
+	it('treats an end equal to the start as an error', () => {
+		render({ start: '09:00', end: '09:00' });
+		leave(1);
+		expect(help()).toHaveLength(1);
+	});
+
+	it('shows no error for a valid range', () => {
+		render({ start: '09:00', end: '18:00' });
+		leave(1);
+		expect(help()).toHaveLength(0);
+		expect(inputs().some((i) => i.classList.contains('is-error'))).toBe(false);
+	});
+
+	it('shows the error when the product submits, even if the field was never left', () => {
+		const s = render();
+		expect(help()).toHaveLength(0);
+		s.submitted = true;
+		flushSync();
+		expect(help()).toHaveLength(1);
+	});
+
+	it('compares numbers as numbers', () => {
+		render({ start: '9', end: '10', type: 'number' });
+		leave(1);
+		expect(help()).toHaveLength(0);
+	});
+
+	it('clears the error once the range is fixed', () => {
+		const s = render();
+		leave(1);
+		expect(help()).toHaveLength(1);
+		s.end = '10:00';
+		flushSync();
+		expect(help()).toHaveLength(0);
+	});
+
+	it('does not judge a range with an empty field', () => {
+		render({ start: '09:00', end: '' });
+		leave(1);
+		expect(help()).toHaveLength(0);
+	});
+});
