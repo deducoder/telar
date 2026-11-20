@@ -7,3 +7,6 @@ CLAUDE.local.md
 
 # Session handoffs written by session-close, one per session
 .gemba/sessions/
+
+# Installed dependencies
+node_modules/
