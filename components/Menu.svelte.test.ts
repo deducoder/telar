@@ -1,0 +1,167 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createRawSnippet, flushSync, mount, tick, unmount } from 'svelte';
+import Menu from './Menu.svelte';
+
+const trigger = createRawSnippet(() => ({ render: () => '<span>Options</span>' }));
+const items = [
+	{ value: 'rename', label: 'Rename' },
+	{ value: 'share', label: 'Share' },
+	{ value: 'archive', label: 'Archive' },
+	{ value: 'delete', label: 'Delete', danger: true, separated: true }
+];
+
+let mounted: Record<string, unknown> | undefined;
+
+function setup(props: Record<string, unknown> = {}) {
+	const onselect = vi.fn();
+	mounted = mount(Menu, {
+		target: document.body,
+		props: { label: 'More', items, trigger, onselect, ...props }
+	});
+	flushSync();
+	return { onselect };
+}
+
+const button = () => document.querySelector('button[aria-haspopup="menu"]') as HTMLButtonElement;
+const menu = () => document.querySelector('[role="menu"]') as HTMLElement | null;
+const options = () => Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+
+async function openMenu() {
+	button().click();
+	flushSync();
+	await tick();
+}
+
+const press = (key: string) => {
+	const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+	(document.activeElement ?? document.body).dispatchEvent(event);
+	flushSync();
+	return event;
+};
+
+beforeEach(() => {
+	Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+});
+
+afterEach(() => {
+	if (mounted) unmount(mounted);
+	mounted = undefined;
+	document.body.innerHTML = '';
+	vi.restoreAllMocks();
+});
+
+describe('Menu', () => {
+	it('opens from its button, focuses the first option and exposes the menu roles', async () => {
+		setup();
+		expect(menu()).toBeNull();
+		expect(button().getAttribute('aria-expanded')).toBe('false');
+		expect(button().getAttribute('aria-label')).toBe('More');
+		await openMenu();
+		expect(button().getAttribute('aria-expanded')).toBe('true');
+		expect(menu()?.classList.contains('t-menu')).toBe(true);
+		expect(options().map((o) => o.textContent)).toEqual(['Rename', 'Share', 'Archive', 'Delete']);
+		expect(document.activeElement).toBe(options()[0]);
+		expect(options()[3].classList.contains('danger')).toBe(true);
+		expect(document.querySelectorAll('.t-menu hr')).toHaveLength(1);
+	});
+
+	it('moves with the arrows, wrapping at the ends', async () => {
+		setup();
+		await openMenu();
+		press('ArrowDown');
+		expect(document.activeElement).toBe(options()[1]);
+		press('ArrowUp');
+		press('ArrowUp');
+		expect(document.activeElement).toBe(options()[3]);
+		press('ArrowDown');
+		expect(document.activeElement).toBe(options()[0]);
+	});
+
+	it('goes to the ends with Home and End', async () => {
+		setup();
+		await openMenu();
+		press('End');
+		expect(document.activeElement).toBe(options()[3]);
+		press('Home');
+		expect(document.activeElement).toBe(options()[0]);
+	});
+
+	it('jumps to the option that starts with the typed letter', async () => {
+		setup();
+		await openMenu();
+		press('a');
+		expect(document.activeElement).toBe(options()[2]);
+		press('D');
+		expect(document.activeElement).toBe(options()[3]);
+	});
+
+	it('chooses with Enter or Space, closes and returns the focus to the button', async () => {
+		const { onselect } = setup();
+		await openMenu();
+		press('ArrowDown');
+		press('Enter');
+		await tick();
+		expect(onselect).toHaveBeenCalledWith('share');
+		expect(menu()).toBeNull();
+		expect(document.activeElement).toBe(button());
+		await openMenu();
+		press(' ');
+		await tick();
+		expect(onselect).toHaveBeenLastCalledWith('rename');
+	});
+
+	it('chooses with a click', async () => {
+		const { onselect } = setup();
+		await openMenu();
+		options()[2].click();
+		flushSync();
+		expect(onselect).toHaveBeenCalledWith('archive');
+		expect(menu()).toBeNull();
+	});
+
+	it.each(['Escape', 'Tab'])('closes on %s and returns the focus to the button', async (key) => {
+		const { onselect } = setup();
+		await openMenu();
+		press(key);
+		await tick();
+		expect(menu()).toBeNull();
+		expect(onselect).not.toHaveBeenCalled();
+		expect(document.activeElement).toBe(button());
+	});
+
+	it('closes when tapping outside and keeps open when tapping inside', async () => {
+		setup();
+		await openMenu();
+		menu()!.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+		flushSync();
+		expect(menu()).not.toBeNull();
+		document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+		flushSync();
+		await tick();
+		expect(menu()).toBeNull();
+		expect(document.activeElement).toBe(button());
+	});
+
+	it('opens downward when it fits below the button', async () => {
+		vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+			const box = this.getAttribute('role') === 'menu' ? { top: 0, bottom: 200, height: 200 } : { top: 100, bottom: 140, height: 40 };
+			return { ...box, left: 0, right: 0, width: 0, x: 0, y: box.top, toJSON() {} } as DOMRect;
+		});
+		setup();
+		await openMenu();
+		expect(menu()!.style.top).not.toBe('');
+		expect(menu()!.style.bottom).toBe('');
+	});
+
+	it('opens upward when it does not fit below the button', async () => {
+		vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+			const box = this.getAttribute('role') === 'menu' ? { top: 0, bottom: 200, height: 200 } : { top: 700, bottom: 740, height: 40 };
+			return { ...box, left: 0, right: 0, width: 0, x: 0, y: box.top, toJSON() {} } as DOMRect;
+		});
+		setup();
+		await openMenu();
+		expect(menu()!.style.bottom).not.toBe('');
+		expect(menu()!.style.top).toBe('');
+	});
+});

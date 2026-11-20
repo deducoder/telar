@@ -1,0 +1,138 @@
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import { tick } from 'svelte';
+
+	interface Item {
+		value: string;
+		label: string;
+		danger?: boolean;
+		separated?: boolean;
+	}
+
+	interface Props {
+		items: Item[];
+		trigger: Snippet;
+		label: string;
+		triggerClass?: string;
+		open?: boolean;
+		onselect?: (value: string) => void;
+	}
+
+	let { items, trigger, label, triggerClass = '', open = $bindable(false), onselect }: Props = $props();
+
+	let wrap = $state<HTMLElement>();
+	let button = $state<HTMLButtonElement>();
+	let panel = $state<HTMLElement>();
+	let up = $state(false);
+
+	const GAP = 8;
+	const options = () => (panel ? Array.from(panel.querySelectorAll<HTMLElement>('[role="menuitem"]')) : []);
+
+	function close(returnFocus = true) {
+		open = false;
+		if (returnFocus) tick().then(() => button?.focus());
+	}
+
+	function choose(value: string) {
+		close();
+		onselect?.(value);
+	}
+
+	function move(to: number) {
+		const all = options();
+		if (all.length) all[(to + all.length) % all.length].focus();
+	}
+
+	function onkeydown(event: KeyboardEvent) {
+		const all = options();
+		const current = all.indexOf(document.activeElement as HTMLElement);
+		switch (event.key) {
+			case 'ArrowDown':
+				event.preventDefault();
+				return move(current + 1);
+			case 'ArrowUp':
+				event.preventDefault();
+				return move(current < 0 ? -1 : current - 1);
+			case 'Home':
+				event.preventDefault();
+				return move(0);
+			case 'End':
+				event.preventDefault();
+				return move(-1);
+			case 'Escape':
+			case 'Tab':
+				event.preventDefault();
+				return close();
+			case 'Enter':
+			case ' ':
+				event.preventDefault();
+				if (current >= 0) choose(items[current].value);
+				return;
+		}
+		if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+			const letter = event.key.toLowerCase();
+			for (let step = 1; step <= items.length; step++) {
+				const index = (current + step) % items.length;
+				if (items[index].label.toLowerCase().startsWith(letter)) return move(index);
+			}
+		}
+	}
+
+	$effect(() => {
+		if (!open || !panel || !button) return;
+		const below = window.innerHeight - button.getBoundingClientRect().bottom - GAP;
+		const above = button.getBoundingClientRect().top - GAP;
+		const height = panel.getBoundingClientRect().height;
+		up = height > below && above > below;
+		options()[0]?.focus();
+	});
+
+	$effect(() => {
+		if (!open) return;
+		const outside = (event: Event) => {
+			if (!wrap?.contains(event.target as Node)) close();
+		};
+		document.addEventListener('pointerdown', outside);
+		return () => document.removeEventListener('pointerdown', outside);
+	});
+</script>
+
+<div bind:this={wrap} style="position:relative;display:inline-block">
+	<button
+		bind:this={button}
+		type="button"
+		class={triggerClass}
+		aria-haspopup="menu"
+		aria-expanded={open}
+		aria-label={label}
+		onclick={() => (open = !open)}
+	>
+		{@render trigger()}
+	</button>
+	{#if open}
+		<!-- svelte-ignore a11y_interactive_supports_focus -->
+		<div
+			bind:this={panel}
+			class="t-menu"
+			role="menu"
+			aria-label={label}
+			style:position="absolute"
+			style:left="0"
+			style:z-index="3"
+			style:top={up ? undefined : `calc(100% + ${GAP}px)`}
+			style:bottom={up ? `calc(100% + ${GAP}px)` : undefined}
+			{onkeydown}
+		>
+			{#each items as item (item.value)}
+				{#if item.separated}<hr />{/if}
+				<button
+					type="button"
+					role="menuitem"
+					tabindex="-1"
+					class={item.danger ? 'danger' : undefined}
+					onclick={() => choose(item.value)}>{item.label}</button
+				>
+			{/each}
+		</div>
+	{/if}
+</div>
