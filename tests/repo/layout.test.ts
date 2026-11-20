@@ -99,6 +99,14 @@ describe('styles never write a token value by hand', () => {
 		expect(valuesWrittenByHand(dir)).toEqual(['styles/telar.css: IBM Plex Serif']);
 	});
 
+	it('does not take a word that only contains a font family for that family', () => {
+		const dir = repository({
+			'tokens/tokens.json': JSON.stringify({ type: { pairs: [{ title: '"Inter", sans-serif', text: '"Inter", sans-serif' }] } }),
+			'styles/telar.css': '/* Interaction states */\n.d-btn { color: var(--text); }\n',
+		});
+		expect(valuesWrittenByHand(dir)).toEqual([]);
+	});
+
 	it('accepts a stylesheet that only uses variables', () => {
 		const dir = repository({
 			'tokens/tokens.json': tokens,

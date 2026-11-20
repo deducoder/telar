@@ -26,6 +26,10 @@ export function exportsOutsideEntries(pkg: { exports?: Record<string, unknown> }
 		.sort();
 }
 
+function escapeRegExp(text: string): string {
+	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function stringsIn(value: unknown): string[] {
 	if (typeof value === 'string') return [value];
 	if (value && typeof value === 'object') return Object.values(value).flatMap(stringsIn);
@@ -55,7 +59,7 @@ export function valuesWrittenByHand(root: string): string[] {
 		.flatMap((file) => {
 			const css = readFileSync(file, 'utf8');
 			return values
-				.filter((value) => (value.startsWith('#') ? new RegExp(`${value}(?![0-9a-f])`, 'i').test(css) : css.includes(value)))
+				.filter((value) => (value.startsWith('#') ? new RegExp(`${value}(?![0-9a-f])`, 'i') : new RegExp(`(?<![\\w-])${escapeRegExp(value)}(?![\\w-])`)).test(css))
 				.map((value) => `${relative(root, file)}: ${value}`);
 		});
 }

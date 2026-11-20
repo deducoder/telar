@@ -1,0 +1,45 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+
+const here = fileURLToPath(new URL('.', import.meta.url));
+
+describe('telar.css pieces from the canvas', () => {
+	const css = readFileSync(join(here, 'telar.css'), 'utf8');
+	const expected: string[] = JSON.parse(readFileSync(join(here, 'pieces.json'), 'utf8'));
+
+	it('has the same .d-* pieces as the canvas', () => {
+		const found = [...new Set([...css.matchAll(/\.(d-[a-z0-9_-]*[a-z0-9])/g)].map((match) => match[1]))].sort();
+		expect(found).toEqual(expected);
+	});
+});
+
+/** Product names and terms of the domain of a product. Telar carries none of them. It grows when a product's domain is decided. */
+const vocabulary = ['mesa', 'periplo', 'pedido', 'platillo', 'comanda', 'mesero', 'cocina', 'propina', 'carta'];
+
+function vocabularyIn(css: string): string[] {
+	return vocabulary.filter((term) => new RegExp(`(?<![\\p{L}\\p{N}])${term}(?![\\p{L}\\p{N}])`, 'iu').test(css));
+}
+
+describe('telar.css free of any product vocabulary', () => {
+	it('names no product and no term of its domain', () => {
+		expect(vocabularyIn(readFileSync(join(here, 'telar.css'), 'utf8'))).toEqual([]);
+	});
+
+	it('finds a product name in a class', () => {
+		expect(vocabularyIn('.d-mesa-card { color: var(--text); }')).toEqual(['mesa']);
+	});
+
+	it('finds a term of the domain in a variable', () => {
+		expect(vocabularyIn('.dd { --propina-line: var(--line); }')).toEqual(['propina']);
+	});
+
+	it('finds a term in a comment, whatever its case', () => {
+		expect(vocabularyIn('/* ported from Periplo, ver el Pedido */')).toEqual(['periplo', 'pedido']);
+	});
+
+	it('passes a stylesheet with no name or term of the list', () => {
+		expect(vocabularyIn('.d-menu { border: 1px solid var(--line); order: 2; }')).toEqual([]);
+	});
+});
