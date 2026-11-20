@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { tokensUsingStyles } from './layout';
+import { ENTRIES, exportsOutsideEntries, tokensUsingStyles } from './layout';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const temporary: string[] = [];
@@ -30,7 +30,7 @@ describe('package manifest', () => {
 	});
 
 	it('exports only tokens.css and telar.css', () => {
-		expect(Object.keys(pkg.exports ?? {}).sort()).toEqual(['./tokens.css', './telar.css'].sort());
+		expect(Object.keys(pkg.exports ?? {}).sort()).toEqual([...ENTRIES].sort());
 	});
 });
 
@@ -54,5 +54,21 @@ describe('tokens never use styles', () => {
 			'styles/index.ts': '',
 		});
 		expect(tokensUsingStyles(dir)).toEqual(['tokens/build.ts']);
+	});
+});
+
+describe('exports publish only the two entries', () => {
+	it('finds nothing in this manifest', () => {
+		const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+		expect(exportsOutsideEntries(pkg)).toEqual([]);
+	});
+
+	it('names an export that is not tokens.css or telar.css', () => {
+		const exports = {
+			'./tokens.css': './dist/tokens.css',
+			'./telar.css': './styles/telar.css',
+			'./extra.js': './tokens/build.js',
+		};
+		expect(exportsOutsideEntries({ exports })).toEqual(['./extra.js']);
 	});
 });
