@@ -7,10 +7,11 @@ type Tokens = {
 	radius: Token[];
 	size: Record<string, string>;
 	motion: { product: Token[]; editorial: Token[] };
-	type: { families: Record<string, unknown>; roles: Record<string, string>; pairs: { dataType: string | null; title: string; text: string }[] };
+	type: { families: Record<string, unknown>; roles: Record<string, string>; pairs: { dataType: string | null; title: string; text: string; fontSynthesis?: string }[] };
 };
 
-type Variable = { name: string; value: string };
+/** A declaration of tokens.css: a custom property by default, or a plain CSS property when `property` is set. */
+type Variable = { name: string; value: string; property?: true };
 
 /** `{papel}` in a token value is a reference to another token: it becomes `var(--papel)`. */
 function references(value: string): string {
@@ -55,7 +56,7 @@ function darkValues(tokens: Tokens): Variable[] {
 }
 
 const block = (selector: string, variables: Variable[]) =>
-	`${selector}{\n${variables.map(({ name, value }) => `  --${name}:${value};`).join('\n')}\n}\n`;
+	`${selector}{\n${variables.map(({ name, value, property }) => `  ${property ? '' : '--'}${name}:${value};`).join('\n')}\n}\n`;
 
 /** One rule per accent: `data-accent` on a `.dd` element changes `--accent` and nothing else. */
 const accentRules = (tokens: Tokens) =>
@@ -66,14 +67,15 @@ const accentRules = (tokens: Tokens) =>
 		])
 		.join('');
 
-/** One rule per pair chosen with `data-type`: it changes the title and text families and nothing else. Sobria has no attribute: it is the default of `.dd`. */
+/** One rule per pair chosen with `data-type`: it changes the title and text families, plus the font synthesis of a pair that has no italic, and nothing else. Sobria has no attribute: it is the default of `.dd`. */
 const pairRules = (tokens: Tokens) =>
 	tokens.type.pairs
 		.filter(({ dataType }) => dataType)
-		.map(({ dataType, title, text }) =>
+		.map(({ dataType, title, text, fontSynthesis }) =>
 			block(`.dd[data-type="${dataType}"]`, [
 				{ name: 'font-title', value: title },
 				{ name: 'font-text', value: text },
+				...(fontSynthesis ? [{ name: 'font-synthesis', value: fontSynthesis, property: true as const }] : []),
 			]),
 		)
 		.join('');

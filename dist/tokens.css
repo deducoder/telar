@@ -155,6 +155,7 @@
 .dd[data-type="outfit"]{
   --font-title:"Outfit", system-ui, sans-serif;
   --font-text:"Inter", system-ui, sans-serif;
+  font-synthesis:none;
 }
 .dd[data-type="nunito"]{
   --font-title:"Nunito", system-ui, sans-serif;

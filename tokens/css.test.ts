@@ -206,4 +206,13 @@ describe('type pairs applied with data-type', () => {
 		const selectors = [...css.matchAll(/([^{}]*data-type[^{}]*)\{/g)].map((match) => match[1].trim());
 		expect(selectors.sort()).toEqual(chosen.map((pair) => `.dd[data-type="${pair.dataType}"]`).sort());
 	});
+
+	it('adds font-synthesis from the pair that has fontSynthesis, as Moderna does, and to no other', () => {
+		const css = generated();
+		const withSynthesis = pairs.filter((pair: any) => pair.fontSynthesis);
+		expect(withSynthesis.map((pair) => pair.name)).toEqual(['moderna']);
+		const rule = (dataType: string) => css.slice(css.indexOf(`.dd[data-type="${dataType}"]{`), css.indexOf('}', css.indexOf(`.dd[data-type="${dataType}"]{`)));
+		expect(rule('outfit')).toContain('font-synthesis:none;');
+		for (const { dataType } of chosen.filter((pair) => pair.dataType !== 'outfit')) expect(rule(dataType!), dataType!).not.toContain('font-synthesis');
+	});
 });
