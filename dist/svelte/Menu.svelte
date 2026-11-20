@@ -16,11 +16,13 @@
 		trigger: Snippet;
 		label: string;
 		triggerClass?: string;
+		/** Opens centered under its button, for a button that sits alone in the middle. */
+		center?: boolean;
 		open?: boolean;
 		onselect?: (value: string) => void;
 	}
 
-	let { items, trigger, label, triggerClass = '', open = $bindable(false), onselect }: Props = $props();
+	let { items, trigger, label, triggerClass = '', center = false, open = $bindable(false), onselect }: Props = $props();
 
 	let wrap = $state<HTMLElement>();
 	let button = $state<HTMLButtonElement>();
@@ -88,7 +90,7 @@
 		const height = panel.getBoundingClientRect().height;
 		up = height > below && above > below;
 		// Aligned to the trigger's right edge; to its left edge when that would leave the screen.
-		start = button.getBoundingClientRect().right - panel.getBoundingClientRect().width < 0;
+		start = !center && button.getBoundingClientRect().right - panel.getBoundingClientRect().width < 0;
 		options()[0]?.focus();
 	});
 
@@ -122,8 +124,9 @@
 			role="menu"
 			aria-label={label}
 			style:position="absolute"
-			style:left={start ? '0' : undefined}
-			style:right={start ? undefined : '0'}
+			style:left={center ? '50%' : start ? '0' : undefined}
+			style:right={center || start ? undefined : '0'}
+			style:transform={center ? 'translateX(-50%)' : undefined}
 			style:z-index="3"
 			style:top={up ? undefined : `calc(100% + ${GAP}px)`}
 			style:bottom={up ? `calc(100% + ${GAP}px)` : undefined}

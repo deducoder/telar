@@ -5,6 +5,8 @@ interface Props {
     progress?: number;
     /** What went wrong with the upload, said by the product. */
     error?: string;
+    /** A profile photo: centered, with its menu under it, instead of on the left as in a form. */
+    centered?: boolean;
     /** Help of the empty box: the types and size the product accepts. */
     hint: string;
     /** What the product accepts, as the `accept` of a file input. */
