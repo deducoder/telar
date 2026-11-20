@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { writeTokensCss } from './build.ts';
+import { buildTokensCss } from './css.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const temporary: string[] = [];
@@ -114,5 +115,13 @@ describe('tokens with a single value', () => {
 			expect(light[name], name).toBe(value);
 			expect(dark[name], name).toBeUndefined();
 		}
+	});
+});
+
+describe('dist/tokens.css in the repository', () => {
+	it('is what the script generates from tokens.json', () => {
+		const tokens = JSON.parse(readFileSync(join(here, 'tokens.json'), 'utf8'));
+		const committed = readFileSync(join(here, '..', 'dist', 'tokens.css'), 'utf8');
+		expect(committed).toBe(buildTokensCss(tokens));
 	});
 });
