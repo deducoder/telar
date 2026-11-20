@@ -162,4 +162,22 @@ describe('accents applied with data-accent', () => {
 			expect(variablesOf(css, `.dd[data-theme="dark"][data-accent="${name}"]`), name).toEqual({ accent: dark });
 		}
 	});
+
+	it('falls back to the default accent when data-accent is absent or unknown: no rule matches it, so .dd keeps its own', () => {
+		const css = generated();
+		const defaultAccent = accents.find((accent: any) => accent.default)!;
+		expect(defaultAccent.name).toBe('anil');
+		expect(variablesOf(css, '.dd').accent).toBe(`var(--${defaultAccent.name})`);
+		expect(variablesOf(css, '.dd[data-theme="dark"]').accent).toBe(`var(--${defaultAccent.name}-claro)`);
+		const selectors = [...css.matchAll(/\.dd[^{]*data-accent="([^"]*)"[^{]*\{/g)].map((match) => match[1]);
+		expect(selectors.sort()).toEqual([...accents.map((accent) => accent.name), ...accents.map((accent) => accent.name)].sort());
+	});
+
+	it('changes only --accent: the other variables, accent-tint among them, follow it from .dd', () => {
+		const css = generated();
+		const rules = [...css.matchAll(/\.dd[^{]*data-accent="[^"]*"[^{]*\{([^}]*)\}/g)];
+		expect(rules).toHaveLength(accents.length * 2);
+		for (const [, body] of rules) expect(body.trim()).toMatch(/^--accent:[^;]+;$/);
+		expect(variablesOf(css, '.dd')['accent-tint']).toBe('color-mix(in srgb, var(--accent) 12%, var(--surface))');
+	});
 });
