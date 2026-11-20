@@ -1,0 +1,87 @@
+<script lang="ts">
+	import qrcode from 'qrcode-generator';
+
+	interface Props {
+		value: string;
+		/** The caption under the code, like "Your code". */
+		label: string;
+		qrLabel: string;
+		copyLabel: string;
+		compact?: boolean;
+		/** Runs after the code is copied: the product shows its toast. */
+		oncopy?: (value: string) => void;
+		oncopyerror?: (value: string) => void;
+		/** The compact code leads to the full screen. */
+		onopen?: () => void;
+	}
+
+	let { value, label, qrLabel, copyLabel, compact = false, oncopy, oncopyerror, onopen }: Props = $props();
+
+	const COPY = 'M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z';
+
+	const qr = $derived.by(() => {
+		const code = qrcode(0, 'M');
+		code.addData(value);
+		code.make();
+		const size = code.getModuleCount();
+		let d = '';
+		for (let y = 0; y < size; y++) {
+			for (let x = 0; x < size; x++) if (code.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+		}
+		return { size, d };
+	});
+
+	const spoken = $derived([...value].join(' '));
+
+	async function copy(e: Event) {
+		e.stopPropagation();
+		try {
+			await navigator.clipboard.writeText(value);
+		} catch {
+			oncopyerror?.(value);
+			return;
+		}
+		oncopy?.(value);
+	}
+
+	function openFromKey(e: KeyboardEvent) {
+		if (e.key !== 'Enter' && e.key !== ' ') return;
+		e.preventDefault();
+		onopen?.();
+	}
+</script>
+
+{#snippet tile()}
+	<div class="t-qrtile">
+		<svg class="t-qr" viewBox="0 0 {qr.size} {qr.size}" shape-rendering="crispEdges" role="img" aria-label={qrLabel}>
+			<g style="fill:var(--tinta)"><path d={qr.d} /></g>
+		</svg>
+	</div>
+{/snippet}
+
+{#snippet copyButton()}
+	<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label={copyLabel} onclick={copy}>
+		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={COPY} /></svg>
+	</button>
+{/snippet}
+
+{#if compact}
+	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+	<div class="t-code t-code--compact" onclick={() => onopen?.()}>
+		{@render tile()}
+		<div class="t-code-t" role="button" tabindex="0" onkeydown={openFromKey}>
+			<span class="val" aria-label={spoken}>{value}</span>
+			<span class="t-code-l">{label}</span>
+		</div>
+		{@render copyButton()}
+	</div>
+{:else}
+	<div class="t-code">
+		{@render tile()}
+		<div class="t-code-v">
+			<span class="val" aria-label={spoken}>{value}</span>
+			{@render copyButton()}
+		</div>
+		<span class="t-code-l">{label}</span>
+	</div>
+{/if}
