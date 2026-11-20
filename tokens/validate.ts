@@ -15,5 +15,5 @@ function complete(token: Token): boolean {
 /** Throws when a token that changes with the theme (a color role or an elevation) lacks its light or dark value. */
 export function assertLightAndDark(tokens: Tokens): void {
 	const incomplete = [...tokens.color.roles, ...tokens.elevation].filter((token) => !complete(token));
-	if (incomplete.length > 0) throw new Error('A color token lacks its light or dark value.');
+	if (incomplete.length > 0) throw new Error(`These color tokens lack a light or dark value: ${incomplete.map((token) => token.name).join(', ')}.`);
 }

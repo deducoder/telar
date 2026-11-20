@@ -50,6 +50,21 @@ describe('a color token without a light or dark value', () => {
 	});
 });
 
+describe('the error of an incomplete color token', () => {
+	it('names the token that lacks its dark value', () => {
+		const tokens = real();
+		tokens.color.roles[0].value = { light: '#ffffff' };
+		expect(() => writeTokensCss(repositoryWith(tokens))).toThrow(tokens.color.roles[0].name);
+	});
+
+	it('names every incomplete token, the elevation and the role with a literal color', () => {
+		const tokens = real();
+		tokens.color.roles[1].value = '#ffffff';
+		tokens.elevation[0].value = { dark: 'none' };
+		expect(() => writeTokensCss(repositoryWith(tokens))).toThrow(new RegExp(`${tokens.color.roles[1].name}.*${tokens.elevation[0].name}|${tokens.elevation[0].name}.*${tokens.color.roles[1].name}`));
+	});
+});
+
 describe('tokens that may have a single value', () => {
 	it('accepts the real tokens.json: palette colors and a role made only of references', () => {
 		expect(() => writeTokensCss(repositoryWith(real()))).not.toThrow();
