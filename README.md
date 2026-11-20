@@ -169,7 +169,7 @@ import Menu from "telar/components/Menu.svelte";
 
 Textos del producto: `label` y el `label` de cada elemento en `items`. El botón que lo abre llega por el snippet `trigger`.
 
-Cada elemento lleva `value`, `danger`, `separated` e `icon` opcionales (`icon` es el trazo de un icono de 960 unidades, igual que en la hoja de acciones); `onselect` recibe el `value`. Se alinea al borde derecho de su botón, o al izquierdo si así no cabe, y se abre hacia arriba si abajo no cabe.
+Cada elemento lleva `value`, `danger`, `separated` e `icon` opcionales (`icon` es el trazo de un icono de 960 unidades, igual que en la hoja de acciones); `onselect` recibe el `value`. `center` lo abre centrado bajo su botón. Se alinea al borde derecho de su botón, o al izquierdo si así no cabe, y se abre hacia arriba si abajo no cabe.
 
 ### OptionGroup
 
@@ -321,7 +321,7 @@ import Upload from "telar/components/Upload.svelte";
 
 Textos del producto: `hint`, `accept`, `emptyLabel`, `editLabel`, `editAriaLabel`, `chooseAnotherLabel`, `removeLabel`, `progressLabel` y `rejectedText`.
 
-`image` es la imagen elegida; `progress` va de 0 a 100 mientras el producto sube, y `error` dice qué falló. `maxBytes` limita el tamaño. `onselect` recibe el archivo y `onremove` quita la imagen.
+`image` es la imagen elegida; `progress` va de 0 a 100 mientras el producto sube, y `error` dice qué falló. `maxBytes` limita el tamaño. `centered` lo muestra centrado, con su menú debajo, para la foto de un perfil; sin él va a la izquierda, como en un formulario. `onselect` recibe el archivo y `onremove` quita la imagen.
 
 ## CSS-only pieces
 
