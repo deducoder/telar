@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ENTRIES, exportsOutsideEntries, tokensUsingStyles, undefinedVariables, valuesWrittenByHand } from './layout';
+import { ENTRIES, exportsOutsideEntries, lowerDomainsUsingComponents, tokensUsingStyles, undefinedVariables, valuesWrittenByHand } from './layout';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const temporary: string[] = [];
@@ -29,8 +29,19 @@ describe('package manifest', () => {
 		expect(pkg.version).toBe('0.1.0');
 	});
 
-	it('exports only tokens.css and telar.css', () => {
+	it('exports only tokens.css, telar.css and the Svelte components', () => {
 		expect(Object.keys(pkg.exports ?? {}).sort()).toEqual([...ENTRIES].sort());
+	});
+});
+
+describe('tokens and styles never use components', () => {
+	it('finds nothing in this repository', () => {
+		expect(lowerDomainsUsingComponents(root)).toEqual([]);
+	});
+
+	it('names the file of tokens or styles that refers to components', () => {
+		const dir = repository({ 'tokens/build.ts': "import './../components/Probe.svelte';\n", 'styles/telar.css': '.t-probe { color: red; }\n' });
+		expect(lowerDomainsUsingComponents(dir)).toEqual(['tokens/build.ts']);
 	});
 });
 
