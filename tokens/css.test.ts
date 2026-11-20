@@ -181,3 +181,18 @@ describe('accents applied with data-accent', () => {
 		expect(variablesOf(css, '.dd')['accent-tint']).toBe('color-mix(in srgb, var(--accent) 12%, var(--surface))');
 	});
 });
+
+describe('type pairs applied with data-type', () => {
+	const tokens = JSON.parse(readFileSync(join(here, 'tokens.json'), 'utf8'));
+	const pairs: { name: string; dataType: string | null; title: string; text: string }[] = tokens.type.pairs;
+	const chosen = pairs.filter((pair) => pair.dataType);
+
+	it('gives .dd[data-type] the title and text families of each pair that has a data-type', () => {
+		const css = generated();
+		expect(pairs).toHaveLength(6);
+		expect(chosen).toHaveLength(5);
+		for (const { dataType, title, text } of chosen) {
+			expect(variablesOf(css, `.dd[data-type="${dataType}"]`), dataType!).toEqual({ 'font-title': title, 'font-text': text });
+		}
+	});
+});

@@ -140,6 +140,26 @@
 .dd[data-theme="dark"][data-accent="lana"]{
   --accent:#d9d3cc;
 }
+.dd[data-type="fraunces"]{
+  --font-title:"Fraunces", Georgia, serif;
+  --font-text:"Inter", system-ui, sans-serif;
+}
+.dd[data-type="playfair"]{
+  --font-title:"Playfair Display", Georgia, serif;
+  --font-text:"Source Sans 3", system-ui, sans-serif;
+}
+.dd[data-type="bitter"]{
+  --font-title:"Bitter", Georgia, serif;
+  --font-text:"Work Sans", system-ui, sans-serif;
+}
+.dd[data-type="outfit"]{
+  --font-title:"Outfit", system-ui, sans-serif;
+  --font-text:"Inter", system-ui, sans-serif;
+}
+.dd[data-type="nunito"]{
+  --font-title:"Nunito", system-ui, sans-serif;
+  --font-text:"Nunito Sans", system-ui, sans-serif;
+}
 .dd[data-theme="dark"]{
   --surface:var(--tinta);
   --surface-alt:var(--carbon);
