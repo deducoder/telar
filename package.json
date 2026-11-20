@@ -1,7 +1,12 @@
 {
 	"name": "telar",
+	"version": "0.1.0",
 	"private": true,
 	"type": "module",
+	"exports": {
+		"./tokens.css": "./dist/tokens.css",
+		"./telar.css": "./styles/telar.css"
+	},
 	"scripts": {
 		"test": "vitest run --passWithNoTests"
 	},
