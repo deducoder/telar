@@ -184,7 +184,7 @@ describe('accents applied with data-accent', () => {
 
 describe('type pairs applied with data-type', () => {
 	const tokens = JSON.parse(readFileSync(join(here, 'tokens.json'), 'utf8'));
-	const pairs: { name: string; dataType: string | null; title: string; text: string }[] = tokens.type.pairs;
+	const pairs: { name: string; dataType: string | null; default?: boolean; title: string; text: string }[] = tokens.type.pairs;
 	const chosen = pairs.filter((pair) => pair.dataType);
 
 	it('gives .dd[data-type] the title and text families of each pair that has a data-type', () => {
@@ -194,5 +194,16 @@ describe('type pairs applied with data-type', () => {
 		for (const { dataType, title, text } of chosen) {
 			expect(variablesOf(css, `.dd[data-type="${dataType}"]`), dataType!).toEqual({ 'font-title': title, 'font-text': text });
 		}
+	});
+
+	it('keeps Sobria by default and applies a pair only inside its own .dd element', () => {
+		const css = generated();
+		const sobria = pairs.find((pair) => pair.default)!;
+		expect(sobria.dataType).toBeNull();
+		expect(variablesOf(css, '.dd')['font-title']).toBe('var(--font-serif)');
+		expect(variablesOf(css, '.dd')['font-text']).toBe('var(--font-sans)');
+		expect(variablesOf(css, '.dd[data-theme="dark"]')['font-title']).toBeUndefined();
+		const selectors = [...css.matchAll(/([^{}]*data-type[^{}]*)\{/g)].map((match) => match[1].trim());
+		expect(selectors.sort()).toEqual(chosen.map((pair) => `.dd[data-type="${pair.dataType}"]`).sort());
 	});
 });
