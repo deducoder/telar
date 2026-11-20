@@ -90,3 +90,29 @@ describe('light and dark values of a color token', () => {
 		expect(dark()['shadow-float']).toBe('0 8px 24px rgba(0,0,0,.5)');
 	});
 });
+
+describe('tokens with a single value', () => {
+	const tokens = JSON.parse(readFileSync(join(here, 'tokens.json'), 'utf8'));
+	const single: Record<string, string> = {
+		...Object.fromEntries([...tokens.spacing, ...tokens.radius].map((token: { name: string; value: string }) => [token.name, token.value])),
+		'size-touch-min': tokens.size.touchMin,
+		'size-button-primary': tokens.size.buttonPrimary,
+		'size-field': tokens.size.field,
+		...Object.fromEntries(
+			[...tokens.motion.product, ...tokens.motion.editorial]
+				.filter((token: { value: unknown }) => typeof token.value !== 'object')
+				.map((token: { name: string; value: string | number }) => [token.name, String(token.value)]),
+		),
+	};
+
+	it('has the same value in both modes: written once, by default, and never under data-theme="dark"', () => {
+		const css = generated();
+		const light = variablesOf(css, '.dd');
+		const dark = variablesOf(css, '.dd[data-theme="dark"]');
+		expect(Object.keys(single).length).toBeGreaterThan(30);
+		for (const [name, value] of Object.entries(single)) {
+			expect(light[name], name).toBe(value);
+			expect(dark[name], name).toBeUndefined();
+		}
+	});
+});
