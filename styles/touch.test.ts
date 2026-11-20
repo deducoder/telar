@@ -13,33 +13,33 @@ const touchMin = parseFloat(JSON.parse(read('..', 'tokens', 'tokens.json')).size
 type Piece = { name: string; html: string; touched: string };
 
 const pieces: Piece[] = [
-	...['', ' d-btn--primary', ' d-btn--secondary', ' d-btn--text', ' d-btn--danger', ' d-btn--small'].map((modifier) => ({
-		name: `d-btn${modifier}`,
-		html: `<button class="d-btn${modifier}">Label</button>`,
-		touched: '.d-btn',
+	...['', ' t-btn--primary', ' t-btn--secondary', ' t-btn--text', ' t-btn--danger', ' t-btn--small'].map((modifier) => ({
+		name: `t-btn${modifier}`,
+		html: `<button class="t-btn${modifier}">Label</button>`,
+		touched: '.t-btn',
 	})),
-	...['', ' d-iconbtn--plain', ' d-iconbtn--solid', ' d-iconbtn--danger', ' d-iconbtn--float'].map((modifier) => ({
-		name: `d-iconbtn${modifier}`,
-		html: `<button class="d-iconbtn${modifier}" aria-label="Action"></button>`,
-		touched: '.d-iconbtn',
+	...['', ' t-iconbtn--plain', ' t-iconbtn--solid', ' t-iconbtn--danger', ' t-iconbtn--float'].map((modifier) => ({
+		name: `t-iconbtn${modifier}`,
+		html: `<button class="t-iconbtn${modifier}" aria-label="Action"></button>`,
+		touched: '.t-iconbtn',
 	})),
-	{ name: 'd-pill', html: '<button class="d-pill">Label</button>', touched: '.d-pill' },
-	{ name: 'd-link', html: '<a class="d-link" href="#">Terms and conditions</a>', touched: '.d-link' },
-	{ name: 'd-choice', html: '<label class="d-choice"><input class="d-check" type="checkbox"><span>Label</span></label>', touched: '.d-choice' },
-	{ name: 'd-disc', html: '<button class="d-disc"><span class="d-disc-t">Label</span></button>', touched: '.d-disc' },
-	{ name: 'd-seg', html: '<div class="d-seg"><button>One</button><button>Two</button></div>', touched: '.d-seg > button' },
-	{ name: 'd-swatch', html: '<div class="d-swatches"><button class="d-swatch" aria-label="Color"></button></div>', touched: '.d-swatch' },
-	{ name: 'd-fieldbtn', html: '<div class="d-field" style="position:relative"><input class="d-input"><button class="d-fieldbtn" aria-label="Action"></button></div>', touched: '.d-fieldbtn' },
-	{ name: 'd-stepper', html: '<div class="d-stepper"><button aria-label="Less"></button><output>1</output><button aria-label="More"></button></div>', touched: '.d-stepper button' },
-	{ name: 'd-stepper--small', html: '<div class="d-stepper d-stepper--small"><button aria-label="Less"></button><output>1</output><button aria-label="More"></button></div>', touched: '.d-stepper button' },
-	{ name: 'd-sort grip', html: '<div class="d-sort"><button class="grip" aria-label="Move"></button></div>', touched: '.grip' },
-	{ name: 'd-menu', html: '<div class="d-menu"><button>Option</button></div>', touched: '.d-menu button' },
-	{ name: 'd-header nav', html: '<div class="d-header"><nav><a href="#">One</a><a href="#">Two</a></nav></div>', touched: '.d-header nav a' },
-	{ name: 'd-tabbar', html: '<div class="d-tabbar" style="--tabs:3"><a href="#">One</a><a href="#">Two</a><a href="#">Three</a></div>', touched: '.d-tabbar a' },
-	{ name: 'd-minifoot', html: '<div class="d-minifoot"><a href="#">Terms and conditions</a></div>', touched: '.d-minifoot a' },
-	{ name: 'd-foot social', html: '<div class="d-foot"><div class="social"><a href="#" aria-label="Network"></a></div></div>', touched: '.d-foot .social a' },
-	{ name: 'd-foot strip', html: '<div class="d-foot"><div class="strip"><a href="#">Terms and conditions</a></div></div>', touched: '.d-foot .strip a' },
-	{ name: 'd-tile', html: '<div class="d-tiles"><button class="d-tile"><b>1</b><span>Label</span></button></div>', touched: '.d-tile' },
+	{ name: 't-pill', html: '<button class="t-pill">Label</button>', touched: '.t-pill' },
+	{ name: 't-link', html: '<a class="t-link" href="#">Terms and conditions</a>', touched: '.t-link' },
+	{ name: 't-choice', html: '<label class="t-choice"><input class="t-check" type="checkbox"><span>Label</span></label>', touched: '.t-choice' },
+	{ name: 't-disc', html: '<button class="t-disc"><span class="t-disc-t">Label</span></button>', touched: '.t-disc' },
+	{ name: 't-seg', html: '<div class="t-seg"><button>One</button><button>Two</button></div>', touched: '.t-seg > button' },
+	{ name: 't-swatch', html: '<div class="t-swatches"><button class="t-swatch" aria-label="Color"></button></div>', touched: '.t-swatch' },
+	{ name: 't-fieldbtn', html: '<div class="t-field" style="position:relative"><input class="t-input"><button class="t-fieldbtn" aria-label="Action"></button></div>', touched: '.t-fieldbtn' },
+	{ name: 't-stepper', html: '<div class="t-stepper"><button aria-label="Less"></button><output>1</output><button aria-label="More"></button></div>', touched: '.t-stepper button' },
+	{ name: 't-stepper--small', html: '<div class="t-stepper t-stepper--small"><button aria-label="Less"></button><output>1</output><button aria-label="More"></button></div>', touched: '.t-stepper button' },
+	{ name: 't-sort grip', html: '<div class="t-sort"><button class="grip" aria-label="Move"></button></div>', touched: '.grip' },
+	{ name: 't-menu', html: '<div class="t-menu"><button>Option</button></div>', touched: '.t-menu button' },
+	{ name: 't-header nav', html: '<div class="t-header"><nav><a href="#">One</a><a href="#">Two</a></nav></div>', touched: '.t-header nav a' },
+	{ name: 't-tabbar', html: '<div class="t-tabbar" style="--tabs:3"><a href="#">One</a><a href="#">Two</a><a href="#">Three</a></div>', touched: '.t-tabbar a' },
+	{ name: 't-minifoot', html: '<div class="t-minifoot"><a href="#">Terms and conditions</a></div>', touched: '.t-minifoot a' },
+	{ name: 't-foot social', html: '<div class="t-foot"><div class="social"><a href="#" aria-label="Network"></a></div></div>', touched: '.t-foot .social a' },
+	{ name: 't-foot strip', html: '<div class="t-foot"><div class="strip"><a href="#">Terms and conditions</a></div></div>', touched: '.t-foot .strip a' },
+	{ name: 't-tile', html: '<div class="t-tiles"><button class="t-tile"><b>1</b><span>Label</span></button></div>', touched: '.t-tile' },
 ];
 
 /** The touchable area of the element: its box and the box of a ::before or ::after that extends it. Runs in the browser. */
@@ -74,7 +74,7 @@ async function tooSmall(extra = ''): Promise<string[]> {
 	const css = `${read('..', 'dist', 'tokens.css')}${read('telar.css')}${extra}`;
 	const small: string[] = [];
 	for (const piece of pieces) {
-		await page.setContent(`<style>${css}</style><body style="margin:0"><div class="dd" style="width:390px">${piece.html}</div></body>`);
+		await page.setContent(`<style>${css}</style><body style="margin:0"><div class="telar" style="width:390px">${piece.html}</div></body>`);
 		const { width, height } = await page.evaluate(`(${touchArea.toString()})(${JSON.stringify(piece.touched)})`) as { width: number; height: number };
 		if (width < touchMin || height < touchMin) small.push(`${piece.name}: ${width}x${height}`);
 	}
@@ -90,22 +90,22 @@ describe('touchable pieces of telar.css', () => {
 	it('pass a piece that looks smaller than 44 but whose touchable area reaches 44, the small stepper', async () => {
 		const page = await browser.newPage();
 		const css = `${read('..', 'dist', 'tokens.css')}${read('telar.css')}`;
-		const piece = pieces.find((candidate) => candidate.name === 'd-stepper--small')!;
-		await page.setContent(`<style>${css}</style><div class="dd">${piece.html}</div>`);
-		const visible = await page.evaluate(() => document.querySelector('.d-stepper button')!.getBoundingClientRect().width);
-		const area = await page.evaluate(`(${touchArea.toString()})(".d-stepper button")`) as { width: number };
+		const piece = pieces.find((candidate) => candidate.name === 't-stepper--small')!;
+		await page.setContent(`<style>${css}</style><div class="telar">${piece.html}</div>`);
+		const visible = await page.evaluate(() => document.querySelector('.t-stepper button')!.getBoundingClientRect().width);
+		const area = await page.evaluate(`(${touchArea.toString()})(".t-stepper button")`) as { width: number };
 		await page.close();
 		expect(visible).toBeLessThan(touchMin);
 		expect(area.width).toBeGreaterThanOrEqual(touchMin);
 	});
 
 	it('pass a piece of exactly 44', async () => {
-		const small = await tooSmall('.d-iconbtn{width:44px;height:44px}');
-		expect(small.filter((line) => line.startsWith('d-iconbtn:'))).toEqual([]);
+		const small = await tooSmall('.t-iconbtn{width:44px;height:44px}');
+		expect(small.filter((line) => line.startsWith('t-iconbtn:'))).toEqual([]);
 	});
 
 	it('fail a piece under 44 in height or in width, naming it', async () => {
-		expect(await tooSmall('.d-iconbtn{height:43px}')).toContain('d-iconbtn: 44x43');
-		expect(await tooSmall('.d-pill{min-width:0;width:40px;padding:0}')).toContain('d-pill: 40x44');
+		expect(await tooSmall('.t-iconbtn{height:43px}')).toContain('t-iconbtn: 44x43');
+		expect(await tooSmall('.t-pill{min-width:0;width:40px;padding:0}')).toContain('t-pill: 40x44');
 	});
 });

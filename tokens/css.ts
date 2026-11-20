@@ -58,21 +58,21 @@ function darkValues(tokens: Tokens): Variable[] {
 const block = (selector: string, variables: Variable[]) =>
 	`${selector}{\n${variables.map(({ name, value, property }) => `  ${property ? '' : '--'}${name}:${value};`).join('\n')}\n}\n`;
 
-/** One rule per accent: `data-accent` on a `.dd` element changes `--accent` and nothing else. */
+/** One rule per accent: `data-accent` on a `.telar` element changes `--accent` and nothing else. */
 const accentRules = (tokens: Tokens) =>
 	tokens.color.accents
 		.flatMap(({ name, light, dark }) => [
-			block(`.dd[data-accent="${name}"]`, [{ name: 'accent', value: light }]),
-			block(`.dd[data-theme="dark"][data-accent="${name}"]`, [{ name: 'accent', value: dark }]),
+			block(`.telar[data-accent="${name}"]`, [{ name: 'accent', value: light }]),
+			block(`.telar[data-theme="dark"][data-accent="${name}"]`, [{ name: 'accent', value: dark }]),
 		])
 		.join('');
 
-/** One rule per pair chosen with `data-type`: it changes the title and text families, plus the font synthesis of a pair that has no italic, and nothing else. Sobria has no attribute: it is the default of `.dd`. */
+/** One rule per pair chosen with `data-type`: it changes the title and text families, plus the font synthesis of a pair that has no italic, and nothing else. Sobria has no attribute: it is the default of `.telar`. */
 const pairRules = (tokens: Tokens) =>
 	tokens.type.pairs
 		.filter(({ dataType }) => dataType)
 		.map(({ dataType, title, text, fontSynthesis }) =>
-			block(`.dd[data-type="${dataType}"]`, [
+			block(`.telar[data-type="${dataType}"]`, [
 				{ name: 'font-title', value: title },
 				{ name: 'font-text', value: text },
 				...(fontSynthesis ? [{ name: 'font-synthesis', value: fontSynthesis, property: true as const }] : []),
@@ -82,5 +82,5 @@ const pairRules = (tokens: Tokens) =>
 
 /** The text of dist/tokens.css: one variable per token of tokens.json, the dark values of the color tokens apart. */
 export function buildTokensCss(tokens: Tokens): string {
-	return `/* Generated from tokens/tokens.json by tokens/build.ts. Do not edit by hand. */\n${block('.dd', defaults(tokens))}${accentRules(tokens)}${pairRules(tokens)}${block('.dd[data-theme="dark"]', darkValues(tokens))}`;
+	return `/* Generated from tokens/tokens.json by tokens/build.ts. Do not edit by hand. */\n${block('.telar', defaults(tokens))}${accentRules(tokens)}${pairRules(tokens)}${block('.telar[data-theme="dark"]', darkValues(tokens))}`;
 }

@@ -9,8 +9,8 @@ describe('telar.css pieces from the canvas', () => {
 	const css = readFileSync(join(here, 'telar.css'), 'utf8');
 	const expected: string[] = JSON.parse(readFileSync(join(here, 'pieces.json'), 'utf8'));
 
-	it('has the same .d-* pieces as the canvas', () => {
-		const found = [...new Set([...css.matchAll(/\.(d-[a-z0-9_-]*[a-z0-9])/g)].map((match) => match[1]))].sort();
+	it('has the same .t-* pieces as the canvas', () => {
+		const found = [...new Set([...css.matchAll(/\.(t-[a-z0-9_-]*[a-z0-9])/g)].map((match) => match[1]))].sort();
 		expect(found).toEqual(expected);
 	});
 });
@@ -28,11 +28,11 @@ describe('telar.css free of any product vocabulary', () => {
 	});
 
 	it('finds a product name in a class', () => {
-		expect(vocabularyIn('.d-mesa-card { color: var(--text); }')).toEqual(['mesa']);
+		expect(vocabularyIn('.t-mesa-card { color: var(--text); }')).toEqual(['mesa']);
 	});
 
 	it('finds a term of the domain in a variable', () => {
-		expect(vocabularyIn('.dd { --propina-line: var(--line); }')).toEqual(['propina']);
+		expect(vocabularyIn('.telar { --propina-line: var(--line); }')).toEqual(['propina']);
 	});
 
 	it('finds a term in a comment, whatever its case', () => {
@@ -40,6 +40,6 @@ describe('telar.css free of any product vocabulary', () => {
 	});
 
 	it('passes a stylesheet with no name or term of the list', () => {
-		expect(vocabularyIn('.d-menu { border: 1px solid var(--line); order: 2; }')).toEqual([]);
+		expect(vocabularyIn('.t-menu { border: 1px solid var(--line); order: 2; }')).toEqual([]);
 	});
 });
