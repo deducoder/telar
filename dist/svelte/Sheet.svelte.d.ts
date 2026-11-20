@@ -3,6 +3,7 @@ interface Props {
     open?: boolean;
     size?: 'half' | 'full';
     title: string;
+    subtitle?: string;
     closeLabel: string;
     section?: boolean;
     dirty?: boolean;

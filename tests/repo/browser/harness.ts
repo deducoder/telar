@@ -61,6 +61,8 @@ export interface OpenOptions {
 	theme?: 'light' | 'dark';
 	/** A touch screen: a finger instead of a mouse. */
 	touch?: boolean;
+	/** The person asked the system for less motion. */
+	reducedMotion?: boolean;
 	/** Extra props for the fixture, passed in the address. */
 	props?: Record<string, string>;
 }
@@ -146,13 +148,14 @@ export class FixturePage {
 
 /** Opens a fixture of `tests/repo/browser/fixtures/` in Chromium, mounted with dist/tokens.css and styles/telar.css. */
 export async function openFixture(name: string, options: OpenOptions = {}): Promise<FixturePage> {
-	const { width = 360, height = 760, theme = 'light', touch = false, props = {} } = options;
+	const { width = 360, height = 760, theme = 'light', touch = false, reducedMotion = false, props = {} } = options;
 	const vite = await startServer();
 	const context = await (await startBrowser()).newContext({
 		viewport: { width, height },
 		hasTouch: touch,
 		isMobile: touch,
 		colorScheme: theme,
+		reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
 		permissions: ['camera']
 	});
 	const page = await context.newPage();

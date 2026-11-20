@@ -11,6 +11,8 @@ interface Props {
     /** Return `false` to keep the layer open when someone tries to close it. */
     beforeclose?: () => boolean;
     from?: 'right';
+    /** `sheet` rises from below and goes back down, as 05b Sheets sets it; without it the layer just appears. */
+    motion?: 'sheet';
     children: Snippet;
 }
 declare const Layer: import("svelte").Component<Props, {}, "open">;
