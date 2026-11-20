@@ -27,6 +27,11 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-tabbar-ind,.t-seg-ind{transition:none}');
 	});
 
+	it('has what the canvas added in v111: one transparent input over the code boxes', () => {
+		expect(css).toContain('.t-code-input{position:relative;');
+		expect(css).toMatch(/\.t-code-input>input\{position:absolute;inset:0;[^}]*opacity:0;font-size:16px;/);
+	});
+
 	it('has what the canvas added in v104 to v106: the field stepper, the tab page head and one row measure in a group', () => {
 		for (const piece of ['t-stepper--field', 't-pagehead--tab']) {
 			expect(expected, piece).toContain(piece);
