@@ -21,7 +21,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { tick } from 'svelte';
-	import { fly } from 'svelte/transition';
+	import { easing, milliseconds, token } from './motion';
 
 	interface Props {
 		open?: boolean;
@@ -35,6 +35,8 @@
 		/** Return `false` to keep the layer open when someone tries to close it. */
 		beforeclose?: () => boolean;
 		from?: 'right';
+		/** `sheet` rises from below and goes back down, as 05b Sheets sets it; without it the layer just appears. */
+		motion?: 'sheet';
 		children: Snippet;
 	}
 
@@ -49,6 +51,7 @@
 		style,
 		beforeclose,
 		from,
+		motion,
 		children
 	}: Props = $props();
 
@@ -56,10 +59,29 @@
 	const id = Symbol('layer');
 	let depth = $state(0);
 
-	function enter(node: Element) {
+	type Part = 'veil' | 'panel';
+
+	// The Movement table of 05b Sheets, with its values read from the motion tokens of the page:
+	// open and enter a section 400 slide, close 200 base, less motion a fade of 150 fast.
+	// A section slides in from the right and leaves the same way; its veil does not move.
+	function play(node: Element, part: Part, entering: boolean) {
+		if (!motion && !from) return { duration: 0 };
 		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-		return from === 'right' && !calm ? fly(node, { x: node.getBoundingClientRect().width || 360, duration: 250 }) : { duration: 0 };
+		const desktop = window.matchMedia?.('(min-width: 1024px)').matches;
+		if (part === 'veil' && from) return { duration: 0 };
+		const fade = calm || (desktop && !from);
+		const slide = from ? 'slide' : entering ? 'slide' : 'base';
+		const duration = milliseconds(token(node, fade ? '--motion-fast' : `--motion-${slide}`));
+		const curve = easing(token(node, from || entering ? '--ease-out' : '--ease-fold'));
+		if (fade || part === 'veil') return { duration, easing: curve, css: (t: number) => `opacity:${t}` };
+		const axis = from ? 'X' : 'Y';
+		return { duration, easing: curve, css: (_: number, u: number) => `transform:translate${axis}(${u * 100}%)` };
 	}
+
+	const enter = (node: Element) => play(node, 'panel', true);
+	const leave = (node: Element) => play(node, 'panel', false);
+	const veilIn = (node: Element) => play(node, 'veil', true);
+	const veilOut = (node: Element) => play(node, 'veil', false);
 
 	function close() {
 		if (beforeclose && beforeclose() === false) return;
@@ -119,11 +141,12 @@
 
 {#if open}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div class="t-veil" style:position="fixed" style:z-index={depth * 2} onclick={close}></div>
+	<div class="t-veil" style:position="fixed" style:z-index={depth * 2} in:veilIn out:veilOut onclick={close}></div>
 	<div
 		bind:this={panel}
 		class={className}
 		in:enter
+		out:leave
 		data-from={from}
 		{role}
 		aria-modal="true"

@@ -17,6 +17,7 @@ describe('layers on a scrolled page', () => {
 	it('the sheet opens without moving the page and sits on the bottom edge of the screen', async () => {
 		const page = await scrolledThenOpen('#open-sheet');
 		try {
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
 			expect(await page.evaluate(() => window.scrollY)).toBe(1200);
 			const sheet = await page.rect('.t-sheet');
 			expect(sheet.bottom).toBeCloseTo(760, 0);
