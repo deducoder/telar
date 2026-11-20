@@ -1,0 +1,134 @@
+// @vitest-environment jsdom
+import { describe, it, expect, afterEach } from 'vitest';
+import { mount, unmount, flushSync } from 'svelte';
+import OptionGroup from './OptionGroup.svelte';
+
+const options = [
+	{ value: 'a', label: 'Alpha' },
+	{ value: 'b', label: 'Beta' },
+	{ value: 'c', label: 'Gamma' }
+];
+
+let cmp: ReturnType<typeof mount> | undefined;
+afterEach(() => {
+	if (cmp) unmount(cmp);
+	cmp = undefined;
+	document.body.innerHTML = '';
+});
+
+function render(props: Record<string, unknown> = {}) {
+	const state = $state({ value: 'b', ...props });
+	cmp = mount(OptionGroup, {
+		target: document.body,
+		props: {
+			label: 'Pick one',
+			options,
+			...props,
+			get value() {
+				return state.value as string;
+			},
+			set value(v: string) {
+				state.value = v;
+			}
+		} as never
+	});
+	return state;
+}
+
+const radios = () => [...document.querySelectorAll<HTMLElement>('[role="radio"]')];
+const key = (el: HTMLElement, k: string) => {
+	el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+	flushSync();
+};
+
+describe('OptionGroup', () => {
+	it('reads as a radiogroup with the label', () => {
+		render();
+		const g = document.querySelector('[role="radiogroup"]')!;
+		expect(g.getAttribute('aria-label')).toBe('Pick one');
+		expect(radios().map((r) => r.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false']);
+	});
+
+	it('Tab lands on the chosen option only', () => {
+		render();
+		expect(radios().map((r) => r.tabIndex)).toEqual([-1, 0, -1]);
+	});
+
+	it('Tab lands on the first option when none is chosen', () => {
+		render({ value: '' });
+		expect(radios().map((r) => r.tabIndex)).toEqual([0, -1, -1]);
+	});
+
+	it('arrows move focus and choose, wrapping around', () => {
+		const s = render();
+		key(radios()[1], 'ArrowRight');
+		expect(s.value).toBe('c');
+		expect(document.activeElement).toBe(radios()[2]);
+		key(radios()[2], 'ArrowRight');
+		expect(s.value).toBe('a');
+		key(radios()[0], 'ArrowLeft');
+		expect(s.value).toBe('c');
+		key(radios()[2], 'ArrowUp');
+		expect(s.value).toBe('b');
+		key(radios()[1], 'ArrowDown');
+		expect(s.value).toBe('c');
+	});
+
+	it('Home and End go to the ends', () => {
+		const s = render();
+		key(radios()[1], 'End');
+		expect(s.value).toBe('c');
+		key(radios()[2], 'Home');
+		expect(s.value).toBe('a');
+	});
+
+	it('a click chooses', () => {
+		const s = render();
+		radios()[2].click();
+		flushSync();
+		expect(s.value).toBe('c');
+		expect(radios()[2].getAttribute('aria-checked')).toBe('true');
+	});
+
+	it('skips disabled options', () => {
+		const s = render({
+			options: [options[0], { ...options[1], disabled: true }, options[2]],
+			value: 'a'
+		});
+		key(radios()[0], 'ArrowRight');
+		expect(s.value).toBe('c');
+	});
+
+	it('slides the segmented indicator with --segs and --shown', () => {
+		const s = render();
+		const g = document.querySelector<HTMLElement>('.t-seg')!;
+		expect(g.firstElementChild!.className).toBe('t-seg-ind');
+		expect(g.style.getPropertyValue('--segs')).toBe('3');
+		expect(g.style.getPropertyValue('--shown')).toBe('1');
+		radios()[2].click();
+		flushSync();
+		expect(g.style.getPropertyValue('--shown')).toBe('2');
+		expect(s.value).toBe('c');
+	});
+
+	it('draws no indicator when nothing is chosen', () => {
+		render({ value: '' });
+		expect(document.querySelector('.t-seg-ind')).toBeNull();
+	});
+
+	it('renders each kind with its t- class', () => {
+		render({ kind: 'segmented' });
+		expect(document.querySelector('.t-seg')).toBeTruthy();
+		unmount(cmp!);
+		document.body.innerHTML = '';
+		render({ kind: 'swatches', options: options.map((o) => ({ ...o, color: '#123456' })) });
+		expect(document.querySelector('.t-swatches .t-swatch')).toBeTruthy();
+		expect((radios()[0] as HTMLElement).style.background).toContain('rgb');
+		expect(radios()[0].getAttribute('aria-label')).toBe('Alpha');
+		unmount(cmp!);
+		document.body.innerHTML = '';
+		render({ kind: 'tiles', options: options.map((o) => ({ ...o, sample: 'Ag' })) });
+		expect(document.querySelector('.t-tiles .t-tile b')!.textContent).toBe('Ag');
+		expect(document.querySelector('.t-tile span')!.textContent).toBe('Alpha');
+	});
+});
