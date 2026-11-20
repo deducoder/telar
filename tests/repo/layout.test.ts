@@ -86,7 +86,7 @@ describe('styles never write a token value by hand', () => {
 	it('names a color of tokens.json written in a stylesheet', () => {
 		const dir = repository({
 			'tokens/tokens.json': tokens,
-			'styles/telar.css': '.dd { color: #243e92; }\n',
+			'styles/telar.css': '.telar { color: #243e92; }\n',
 		});
 		expect(valuesWrittenByHand(dir)).toEqual(['styles/telar.css: #243e92']);
 	});
@@ -94,7 +94,7 @@ describe('styles never write a token value by hand', () => {
 	it('names a font family of a type pair written in a stylesheet', () => {
 		const dir = repository({
 			'tokens/tokens.json': tokens,
-			'styles/telar.css': '.dd { font-family: "IBM Plex Serif", serif; }\n',
+			'styles/telar.css': '.telar { font-family: "IBM Plex Serif", serif; }\n',
 		});
 		expect(valuesWrittenByHand(dir)).toEqual(['styles/telar.css: IBM Plex Serif']);
 	});
@@ -102,7 +102,7 @@ describe('styles never write a token value by hand', () => {
 	it('does not take a word that only contains a font family for that family', () => {
 		const dir = repository({
 			'tokens/tokens.json': JSON.stringify({ type: { pairs: [{ title: '"Inter", sans-serif', text: '"Inter", sans-serif' }] } }),
-			'styles/telar.css': '/* Interaction states */\n.d-btn { color: var(--text); }\n',
+			'styles/telar.css': '/* Interaction states */\n.t-btn { color: var(--text); }\n',
 		});
 		expect(valuesWrittenByHand(dir)).toEqual([]);
 	});
@@ -110,7 +110,7 @@ describe('styles never write a token value by hand', () => {
 	it('accepts a stylesheet that only uses variables', () => {
 		const dir = repository({
 			'tokens/tokens.json': tokens,
-			'styles/telar.css': '.dd { color: var(--accent); font-family: var(--font-title); }\n',
+			'styles/telar.css': '.telar { color: var(--accent); font-family: var(--font-title); }\n',
 		});
 		expect(valuesWrittenByHand(dir)).toEqual([]);
 	});
@@ -123,24 +123,24 @@ describe('every variable that styles use is defined', () => {
 
 	it('names a variable that nobody defines', () => {
 		const dir = repository({
-			'dist/tokens.css': '.dd {\n  --text:#000;\n}\n',
-			'styles/telar.css': '.d-btn { color: var(--text); background: var(--ghost); }\n',
+			'dist/tokens.css': '.telar {\n  --text:#000;\n}\n',
+			'styles/telar.css': '.t-btn { color: var(--text); background: var(--ghost); }\n',
 		});
 		expect(undefinedVariables(dir)).toEqual(['--ghost']);
 	});
 
 	it('accepts a variable that tokens.css or the stylesheet defines, or that has a fallback', () => {
 		const dir = repository({
-			'dist/tokens.css': '.dd {\n  --text:#000;\n}\n',
-			'styles/telar.css': '.dd { --own: 1px; }\n.d-btn { color: var(--text); width: var(--own); order: var(--n, 4); }\n',
+			'dist/tokens.css': '.telar {\n  --text:#000;\n}\n',
+			'styles/telar.css': '.telar { --own: 1px; }\n.t-btn { color: var(--text); width: var(--own); order: var(--n, 4); }\n',
 		});
 		expect(undefinedVariables(dir)).toEqual([]);
 	});
 
 	it('accepts the variables that the markup sets inline', () => {
 		const dir = repository({
-			'dist/tokens.css': '.dd {}\n',
-			'styles/telar.css': '.d-tabbar-ind { width: calc(100% / var(--tabs)); transform: translateX(calc(var(--shown) * 100%)); }\n',
+			'dist/tokens.css': '.telar {}\n',
+			'styles/telar.css': '.t-tabbar-ind { width: calc(100% / var(--tabs)); transform: translateX(calc(var(--shown) * 100%)); }\n',
 		});
 		expect(undefinedVariables(dir)).toEqual([]);
 	});

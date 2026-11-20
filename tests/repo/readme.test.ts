@@ -72,8 +72,8 @@ describe('README says how a product installs and uses Telar', () => {
 
 	it('lists every accent and every type pair that tokens.css defines', () => {
 		const css = readFileSync(join(root, 'dist/tokens.css'), 'utf8');
-		const accents = [...css.matchAll(/^\.dd\[data-accent="([^"]+)"\]\{/gm)].map((m) => m[1]);
-		const pairs = [...css.matchAll(/^\.dd\[data-type="([^"]+)"\]\{/gm)].map((m) => m[1]);
+		const accents = [...css.matchAll(/^\.telar\[data-accent="([^"]+)"\]\{/gm)].map((m) => m[1]);
+		const pairs = [...css.matchAll(/^\.telar\[data-type="([^"]+)"\]\{/gm)].map((m) => m[1]);
 		expect(accents.length).toBeGreaterThan(0);
 		expect(pairs.length).toBeGreaterThan(0);
 		for (const id of [...accents, ...pairs]) expect(usage).toContain(`\`${id}\``);

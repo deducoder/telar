@@ -8,7 +8,7 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 type Mode = 'light' | 'dark';
 
 /** Selectors that style an inline link at rest. The ones under `[data-theme="dark"]` apply only in dark. */
-const inlineLink = /^(?:\.dd\[data-theme="dark"\]\s+)?(?:\.d-link|\.d-link--inline|\.d-link\.d-link--inline)$/;
+const inlineLink = /^(?:\.telar\[data-theme="dark"\]\s+)?(?:\.t-link|\.t-link--inline|\.t-link\.t-link--inline)$/;
 
 /** What the stylesheet says about the underline of an inline link at rest, in one mode, in source order. */
 function underlineOf(css: string, mode: Mode): { line: string; color: string } {
@@ -41,21 +41,21 @@ describe('links inside a paragraph in telar.css', () => {
 	});
 
 	it('fails when the inline link has no underline', () => {
-		expect(underlineProblems('.d-link{text-decoration:none}')).toEqual(['light: no underline', 'dark: no underline']);
+		expect(underlineProblems('.t-link{text-decoration:none}')).toEqual(['light: no underline', 'dark: no underline']);
 	});
 
 	it('fails when dark takes the underline away', () => {
-		const css = '.d-link{text-decoration:underline}.dd[data-theme="dark"] .d-link--inline{text-decoration:none}';
+		const css = '.t-link{text-decoration:underline}.telar[data-theme="dark"] .t-link--inline{text-decoration:none}';
 		expect(underlineProblems(css)).toEqual(['dark: no underline']);
 	});
 
 	it('fails when the underline is transparent in a mode', () => {
-		const css = '.d-link{text-decoration:underline;text-decoration-color:transparent}';
+		const css = '.t-link{text-decoration:underline;text-decoration-color:transparent}';
 		expect(underlineProblems(css)).toEqual(['light: invisible underline', 'dark: invisible underline']);
 	});
 
 	it('passes an inline link whose own rule gives the underline a color', () => {
-		const css = '.d-link{text-decoration:underline;text-decoration-color:transparent}.d-link--inline{text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}';
+		const css = '.t-link{text-decoration:underline;text-decoration-color:transparent}.t-link--inline{text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}';
 		expect(underlineProblems(css)).toEqual([]);
 	});
 });

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 const here = fileURLToPath(new URL('.', import.meta.url));
 
 /** The text of the toast is the one place a text may end in an ellipsis. */
-const toastText = /^\.d-toast\s*>\s*span$/;
+const toastText = /^\.t-toast\s*>\s*span$/;
 
 /** The selectors of every rule that cuts text with `text-overflow: ellipsis`, except the toast text. */
 function ellipsisOutsideToast(css: string): string[] {
@@ -22,19 +22,19 @@ describe('telar.css cuts no text with an ellipsis outside the toast', () => {
 	});
 
 	it('fails and names the selector of a rule that cuts text outside the toast', () => {
-		expect(ellipsisOutsideToast('.d-row-t{overflow:hidden;text-overflow:ellipsis}')).toEqual(['.d-row-t']);
+		expect(ellipsisOutsideToast('.t-row-t{overflow:hidden;text-overflow:ellipsis}')).toEqual(['.t-row-t']);
 	});
 
 	it('names each selector of a list, and only the ones outside the toast', () => {
-		const css = '.d-toast>span,.d-card h4{white-space:nowrap;text-overflow:ellipsis}';
-		expect(ellipsisOutsideToast(css)).toEqual(['.d-card h4']);
+		const css = '.t-toast>span,.t-card h4{white-space:nowrap;text-overflow:ellipsis}';
+		expect(ellipsisOutsideToast(css)).toEqual(['.t-card h4']);
 	});
 
 	it('passes the toast text with text-overflow: ellipsis', () => {
-		expect(ellipsisOutsideToast('.d-toast>span{flex:1;overflow:hidden;text-overflow:ellipsis}')).toEqual([]);
+		expect(ellipsisOutsideToast('.t-toast>span{flex:1;overflow:hidden;text-overflow:ellipsis}')).toEqual([]);
 	});
 
 	it('passes text-overflow: clip anywhere', () => {
-		expect(ellipsisOutsideToast('.d-row-t{text-overflow:clip}')).toEqual([]);
+		expect(ellipsisOutsideToast('.t-row-t{text-overflow:clip}')).toEqual([]);
 	});
 });

@@ -1,5 +1,5 @@
 /* Generated from tokens/tokens.json by tokens/build.ts. Do not edit by hand. */
-.dd{
+.telar{
   --papel:#f9f4ee;
   --tinta:#141210;
   --anil:#243e92;
@@ -86,82 +86,82 @@
   --font-title:var(--font-serif);
   --font-text:var(--font-sans);
 }
-.dd[data-accent="anil"]{
+.telar[data-accent="anil"]{
   --accent:#243e92;
 }
-.dd[data-theme="dark"][data-accent="anil"]{
+.telar[data-theme="dark"][data-accent="anil"]{
   --accent:#a3b4f7;
 }
-.dd[data-accent="encino"]{
+.telar[data-accent="encino"]{
   --accent:#3d5a3a;
 }
-.dd[data-theme="dark"][data-accent="encino"]{
+.telar[data-theme="dark"][data-accent="encino"]{
   --accent:#9cc497;
 }
-.dd[data-accent="teja"]{
+.telar[data-accent="teja"]{
   --accent:#a84123;
 }
-.dd[data-theme="dark"][data-accent="teja"]{
+.telar[data-theme="dark"][data-accent="teja"]{
   --accent:#ec9272;
 }
-.dd[data-accent="jade"]{
+.telar[data-accent="jade"]{
   --accent:#0f5e63;
 }
-.dd[data-theme="dark"][data-accent="jade"]{
+.telar[data-theme="dark"][data-accent="jade"]{
   --accent:#7fcfcf;
 }
-.dd[data-accent="cacao"]{
+.telar[data-accent="cacao"]{
   --accent:#6b3e26;
 }
-.dd[data-theme="dark"][data-accent="cacao"]{
+.telar[data-theme="dark"][data-accent="cacao"]{
   --accent:#dcae90;
 }
-.dd[data-accent="grana"]{
+.telar[data-accent="grana"]{
   --accent:#8a1f3d;
 }
-.dd[data-theme="dark"][data-accent="grana"]{
+.telar[data-theme="dark"][data-accent="grana"]{
   --accent:#f0a3b8;
 }
-.dd[data-accent="ciruela"]{
+.telar[data-accent="ciruela"]{
   --accent:#5b2e83;
 }
-.dd[data-theme="dark"][data-accent="ciruela"]{
+.telar[data-theme="dark"][data-accent="ciruela"]{
   --accent:#c9a8ef;
 }
-.dd[data-accent="ambar"]{
+.telar[data-accent="ambar"]{
   --accent:#7a5200;
 }
-.dd[data-theme="dark"][data-accent="ambar"]{
+.telar[data-theme="dark"][data-accent="ambar"]{
   --accent:#e6bf62;
 }
-.dd[data-accent="lana"]{
+.telar[data-accent="lana"]{
   --accent:#2f2d2b;
 }
-.dd[data-theme="dark"][data-accent="lana"]{
+.telar[data-theme="dark"][data-accent="lana"]{
   --accent:#d9d3cc;
 }
-.dd[data-type="fraunces"]{
+.telar[data-type="fraunces"]{
   --font-title:"Fraunces", Georgia, serif;
   --font-text:"Inter", system-ui, sans-serif;
 }
-.dd[data-type="playfair"]{
+.telar[data-type="playfair"]{
   --font-title:"Playfair Display", Georgia, serif;
   --font-text:"Source Sans 3", system-ui, sans-serif;
 }
-.dd[data-type="bitter"]{
+.telar[data-type="bitter"]{
   --font-title:"Bitter", Georgia, serif;
   --font-text:"Work Sans", system-ui, sans-serif;
 }
-.dd[data-type="outfit"]{
+.telar[data-type="outfit"]{
   --font-title:"Outfit", system-ui, sans-serif;
   --font-text:"Inter", system-ui, sans-serif;
   font-synthesis:none;
 }
-.dd[data-type="nunito"]{
+.telar[data-type="nunito"]{
   --font-title:"Nunito", system-ui, sans-serif;
   --font-text:"Nunito Sans", system-ui, sans-serif;
 }
-.dd[data-theme="dark"]{
+.telar[data-theme="dark"]{
   --surface:var(--tinta);
   --surface-alt:var(--carbon);
   --surface-raised:var(--carbon);
