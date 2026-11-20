@@ -7,7 +7,7 @@ type Tokens = {
 	radius: Token[];
 	size: Record<string, string>;
 	motion: { product: Token[]; editorial: Token[] };
-	type: { families: Record<string, unknown>; roles: Record<string, string> };
+	type: { families: Record<string, unknown>; roles: Record<string, string>; pairs: { dataType: string | null; title: string; text: string }[] };
 };
 
 type Variable = { name: string; value: string };
@@ -66,7 +66,19 @@ const accentRules = (tokens: Tokens) =>
 		])
 		.join('');
 
+/** One rule per pair chosen with `data-type`: it changes the title and text families and nothing else. Sobria has no attribute: it is the default of `.dd`. */
+const pairRules = (tokens: Tokens) =>
+	tokens.type.pairs
+		.filter(({ dataType }) => dataType)
+		.map(({ dataType, title, text }) =>
+			block(`.dd[data-type="${dataType}"]`, [
+				{ name: 'font-title', value: title },
+				{ name: 'font-text', value: text },
+			]),
+		)
+		.join('');
+
 /** The text of dist/tokens.css: one variable per token of tokens.json, the dark values of the color tokens apart. */
 export function buildTokensCss(tokens: Tokens): string {
-	return `/* Generated from tokens/tokens.json by tokens/build.ts. Do not edit by hand. */\n${block('.dd', defaults(tokens))}${accentRules(tokens)}${block('.dd[data-theme="dark"]', darkValues(tokens))}`;
+	return `/* Generated from tokens/tokens.json by tokens/build.ts. Do not edit by hand. */\n${block('.dd', defaults(tokens))}${accentRules(tokens)}${pairRules(tokens)}${block('.dd[data-theme="dark"]', darkValues(tokens))}`;
 }
