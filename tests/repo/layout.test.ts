@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ENTRIES, exportsOutsideEntries, tokensUsingStyles } from './layout';
+import { ENTRIES, exportsOutsideEntries, tokensUsingStyles, valuesWrittenByHand } from './layout';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const temporary: string[] = [];
@@ -70,5 +70,40 @@ describe('exports publish only the two entries', () => {
 			'./extra.js': './tokens/build.js',
 		};
 		expect(exportsOutsideEntries({ exports })).toEqual(['./extra.js']);
+	});
+});
+
+describe('styles never write a token value by hand', () => {
+	const tokens = JSON.stringify({
+		color: { accents: [{ name: 'anil', light: '#243E92', dark: '#a3b4f7' }] },
+		type: { pairs: [{ name: 'sobria', title: '"IBM Plex Serif", Georgia, serif', text: '"IBM Plex Sans", system-ui, sans-serif' }] },
+	});
+
+	it('finds nothing in this repository', () => {
+		expect(valuesWrittenByHand(root)).toEqual([]);
+	});
+
+	it('names a color of tokens.json written in a stylesheet', () => {
+		const dir = repository({
+			'tokens/tokens.json': tokens,
+			'styles/telar.css': '.dd { color: #243e92; }\n',
+		});
+		expect(valuesWrittenByHand(dir)).toEqual(['styles/telar.css: #243e92']);
+	});
+
+	it('names a font family of a type pair written in a stylesheet', () => {
+		const dir = repository({
+			'tokens/tokens.json': tokens,
+			'styles/telar.css': '.dd { font-family: "IBM Plex Serif", serif; }\n',
+		});
+		expect(valuesWrittenByHand(dir)).toEqual(['styles/telar.css: IBM Plex Serif']);
+	});
+
+	it('accepts a stylesheet that only uses variables', () => {
+		const dir = repository({
+			'tokens/tokens.json': tokens,
+			'styles/telar.css': '.dd { color: var(--accent); font-family: var(--font-title); }\n',
+		});
+		expect(valuesWrittenByHand(dir)).toEqual([]);
 	});
 });
