@@ -13,6 +13,13 @@ describe('telar.css pieces from the canvas', () => {
 		const found = [...new Set([...css.matchAll(/\.(t-[a-z0-9_-]*[a-z0-9])/g)].map((match) => match[1]))].sort();
 		expect(found).toEqual(expected);
 	});
+
+	it('lists the pieces the canvas added in v99: the Upload overlay and menu, and the tab bar count and wide version', () => {
+		for (const piece of ['t-upload-ov', 't-upload-wrap', 't-upload-wrap--center', 't-tabbar-badge', 't-tabbar--wide']) {
+			expect(expected, piece).toContain(piece);
+			expect(css, piece).toContain(`.${piece}`);
+		}
+	});
 });
 
 /** Product names and terms of the domain of a product. Telar carries none of them. It grows when a product's domain is decided. */

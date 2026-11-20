@@ -128,6 +128,8 @@
 	"t-swatches",
 	"t-switch",
 	"t-tabbar",
+	"t-tabbar--wide",
+	"t-tabbar-badge",
 	"t-tabbar-ind",
 	"t-tile",
 	"t-tiles",
@@ -138,5 +140,8 @@
 	"t-toast",
 	"t-total",
 	"t-upload",
+	"t-upload-ov",
+	"t-upload-wrap",
+	"t-upload-wrap--center",
 	"t-veil"
 ]
