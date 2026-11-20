@@ -43,6 +43,13 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-header--float.t-float-in{right:16px}');
 	});
 
+	it('has what the canvas added in v115: the summary bar placement and the screen-reader-only class', () => {
+		for (const piece of ['t-sumbar-wrap', 't-sumbar-wrap--tabs', 't-vh']) expect(expected, piece).toContain(piece);
+		expect(css).toContain('.t-sumbar-wrap{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:2}');
+		expect(css).toContain('.t-sumbar-wrap--tabs{bottom:calc(104px + env(safe-area-inset-bottom,0px))}');
+		expect(css).toContain('.t-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}');
+	});
+
 	it('has what the canvas added in v104 to v106: the field stepper, the tab page head and one row measure in a group', () => {
 		for (const piece of ['t-stepper--field', 't-pagehead--tab']) {
 			expect(expected, piece).toContain(piece);

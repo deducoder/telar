@@ -526,6 +526,12 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-sumbar-t small{font:400 13px/18px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
 .t-sumbar .t-btn{min-height:48px;padding:0 20px;flex:none;margin:0;width:auto;align-self:center}
 .t-sumbar--wide{max-width:560px;margin-inline:auto}
+/* Placement, as on 06 Navigation: 24 from the bottom like the tab bar; with a tab bar, 16 above it (24 + 64 + 16 = 104). Tablet adds .t-sumbar--wide to the bar */
+.t-sumbar-wrap{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:2}
+.t-sumbar-wrap--tabs{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+@media (min-width:1024px){.t-sumbar-wrap{left:48px;right:48px}}
+/* Visually hidden, still read by screen readers */
+.t-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .t-actsheet .t-sheet-head{margin:-4px 0 8px}
 .t-upload-ov{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:4px;background:color-mix(in srgb,var(--tinta) 56%,transparent);color:#fff;font:500 13px/18px var(--font-text);opacity:0;transition:opacity var(--motion-fast) var(--ease-out)}
 .t-upload:hover .t-upload-ov,.t-upload:focus-visible .t-upload-ov,.t-upload.is-hover .t-upload-ov{opacity:1}
