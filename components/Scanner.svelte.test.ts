@@ -1,0 +1,190 @@
+// @vitest-environment jsdom
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+import { mount, unmount, flushSync, createRawSnippet } from 'svelte';
+import Scanner from './Scanner.svelte';
+
+let cmp: ReturnType<typeof mount> | undefined;
+let track: { stop: ReturnType<typeof vi.fn>; getCapabilities?: () => unknown; applyConstraints: ReturnType<typeof vi.fn> };
+let getUserMedia: ReturnType<typeof vi.fn>;
+
+beforeEach(() => {
+	track = { stop: vi.fn(), getCapabilities: () => ({ torch: true }), applyConstraints: vi.fn(async () => {}) };
+	getUserMedia = vi.fn(async () => ({ getVideoTracks: () => [track], getTracks: () => [track] }));
+	Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia } });
+	HTMLMediaElement.prototype.play = vi.fn(async () => {});
+	vi.useFakeTimers();
+});
+afterEach(() => {
+	if (cmp) unmount(cmp);
+	cmp = undefined;
+	document.body.innerHTML = '';
+	document.body.style.overflow = '';
+	vi.useRealTimers();
+});
+
+const sheet = createRawSnippet(() => ({ render: () => '<div id="sheet">result</div>' }));
+
+function render(props: Record<string, unknown> = {}) {
+	cmp = mount(Scanner, {
+		target: document.body,
+		props: {
+			closeLabel: 'Close',
+			torchLabel: 'Flashlight',
+			hint: 'Point at the QR code',
+			typeLabel: 'Type the code',
+			deniedTitle: 'No camera access',
+			deniedText: 'Allow the camera or type the code.',
+			detector: { interval: 100, detect: async () => null },
+			...props
+		} as never
+	});
+	flushSync();
+}
+
+async function settle() {
+	await vi.advanceTimersByTimeAsync(0);
+	flushSync();
+}
+
+const q = <T extends Element>(s: string) => document.querySelector<T>(s);
+const video = () => q<HTMLVideoElement>('.t-scanner > .cam > video')!;
+
+describe('Scanner', () => {
+	it('fills the screen over a camera and closes with the X', async () => {
+		const onclose = vi.fn();
+		render({ onclose });
+		await settle();
+		expect(q('.t-scanner')).not.toBeNull();
+		expect(video().getAttribute('playsinline')).not.toBeNull();
+		q<HTMLButtonElement>('.t-scanner-top button[aria-label="Close"]')!.click();
+		expect(onclose).toHaveBeenCalledTimes(1);
+	});
+
+	it('closes with Escape', async () => {
+		const onclose = vi.fn();
+		render({ onclose });
+		await settle();
+		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		expect(onclose).toHaveBeenCalledTimes(1);
+	});
+
+	it('closes by swiping down, not by a short drag', async () => {
+		const onclose = vi.fn();
+		render({ onclose });
+		await settle();
+		const root = q<HTMLElement>('.t-scanner')!;
+		const fire = (type: string, y: number) => root.dispatchEvent(new MouseEvent(type, { clientY: y, bubbles: true }));
+		fire('pointerdown', 100);
+		fire('pointerup', 130);
+		expect(onclose).not.toHaveBeenCalled();
+		fire('pointerdown', 100);
+		fire('pointerup', 260);
+		expect(onclose).toHaveBeenCalledTimes(1);
+	});
+
+	it('asks the rear camera and stops it when it closes', async () => {
+		render();
+		await settle();
+		expect(getUserMedia).toHaveBeenCalledWith({ video: { facingMode: 'environment' }, audio: false });
+		unmount(cmp!);
+		cmp = undefined;
+		expect(track.stop).toHaveBeenCalled();
+	});
+
+	it('shows the hint and always shows Type the code', async () => {
+		const ontype = vi.fn();
+		render({ ontype });
+		await settle();
+		expect(q('.t-scanner-hint')!.textContent).toBe('Point at the QR code');
+		const b = q<HTMLButtonElement>('.t-scanner-bot button')!;
+		expect(b.textContent).toContain('Type the code');
+		b.click();
+		expect(ontype).toHaveBeenCalledTimes(1);
+	});
+
+	it('hands a read code to the product and does not read the same one again for 2 s', async () => {
+		const onscan = vi.fn();
+		let next: string | null = 'ABC';
+		render({ onscan, detector: { interval: 100, detect: async () => next } });
+		await settle();
+		Object.defineProperty(video(), 'readyState', { value: 4 });
+		await vi.advanceTimersByTimeAsync(100);
+		expect(onscan).toHaveBeenCalledTimes(1);
+		expect(onscan).toHaveBeenCalledWith('ABC');
+		await vi.advanceTimersByTimeAsync(1500);
+		expect(onscan).toHaveBeenCalledTimes(1);
+		await vi.advanceTimersByTimeAsync(600);
+		expect(onscan).toHaveBeenCalledTimes(2);
+		next = 'XYZ';
+		await vi.advanceTimersByTimeAsync(100);
+		expect(onscan).toHaveBeenLastCalledWith('XYZ');
+	});
+
+	it('reads nothing while the product has its sheet open and dims the camera', async () => {
+		const onscan = vi.fn();
+		render({ onscan, paused: true, detector: { interval: 100, detect: async () => 'ABC' }, children: sheet });
+		await settle();
+		Object.defineProperty(video(), 'readyState', { value: 4 });
+		await vi.advanceTimersByTimeAsync(1000);
+		expect(onscan).not.toHaveBeenCalled();
+		expect(q('.t-scanner')!.classList.contains('is-dim')).toBe(true);
+		expect(q('#sheet')).not.toBeNull();
+	});
+
+	it('keeps the camera ready after a read that the product did not find', async () => {
+		const onscan = vi.fn();
+		render({ onscan, detector: { interval: 100, detect: async () => 'ABC' } });
+		await settle();
+		Object.defineProperty(video(), 'readyState', { value: 4 });
+		await vi.advanceTimersByTimeAsync(100);
+		expect(getUserMedia).toHaveBeenCalledTimes(1);
+		expect(track.stop).not.toHaveBeenCalled();
+		expect(video().isConnected).toBe(true);
+	});
+
+	it('shows the flashlight on the right when the camera has one, and toggles it', async () => {
+		render();
+		await settle();
+		const top = q('.t-scanner-top')!;
+		const buttons = top.querySelectorAll('button');
+		expect(buttons).toHaveLength(2);
+		expect(buttons[1].getAttribute('aria-label')).toBe('Flashlight');
+		expect(buttons[1].getAttribute('aria-pressed')).toBe('false');
+		buttons[1].click();
+		await settle();
+		expect(track.applyConstraints).toHaveBeenCalledWith({ advanced: [{ torch: true }] });
+		expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
+	});
+
+	it('does not show the flashlight when the camera has none', async () => {
+		track.getCapabilities = () => ({});
+		render();
+		await settle();
+		expect(q('.t-scanner-top')!.querySelectorAll('button')).toHaveLength(1);
+		expect(q('[aria-label="Flashlight"]')).toBeNull();
+	});
+
+	it('without camera permission shows an empty state with Type the code as the main action', async () => {
+		getUserMedia.mockRejectedValue(new DOMException('denied', 'NotAllowedError'));
+		const ontype = vi.fn();
+		const onclose = vi.fn();
+		render({ ontype, onclose });
+		await settle();
+		expect(q('.t-scanner')).toBeNull();
+		expect(q('.t-empty h4')!.textContent).toBe('No camera access');
+		expect(q('.t-empty p')!.textContent).toBe('Allow the camera or type the code.');
+		const main = q<HTMLButtonElement>('.t-empty .t-btn--primary')!;
+		expect(main.textContent).toContain('Type the code');
+		main.click();
+		expect(ontype).toHaveBeenCalledTimes(1);
+		q<HTMLButtonElement>('button[aria-label="Close"]')!.click();
+		expect(onclose).toHaveBeenCalledTimes(1);
+	});
+
+	it('also shows the empty state when the device has no camera api', async () => {
+		Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: undefined });
+		render();
+		await settle();
+		expect(q('.t-empty')).not.toBeNull();
+	});
+});
