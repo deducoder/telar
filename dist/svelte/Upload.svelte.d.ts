@@ -1,0 +1,26 @@
+interface Props {
+    /** The url of the chosen image. */
+    image?: string;
+    /** 0 to 100 while the product uploads; undefined when it does not. */
+    progress?: number;
+    /** What went wrong with the upload, said by the product. */
+    error?: string;
+    /** Help of the empty box: the types and size the product accepts. */
+    hint: string;
+    /** What the product accepts, as the `accept` of a file input. */
+    accept: string;
+    maxBytes?: number;
+    emptyLabel: string;
+    editLabel: string;
+    editAriaLabel: string;
+    chooseAnotherLabel: string;
+    removeLabel: string;
+    progressLabel: string;
+    /** Said when the chosen file is not of an accepted type or is too big. */
+    rejectedText: string;
+    onselect?: (file: File) => void;
+    onremove?: () => void;
+}
+declare const Upload: import("svelte").Component<Props, {}, "">;
+type Upload = ReturnType<typeof Upload>;
+export default Upload;
