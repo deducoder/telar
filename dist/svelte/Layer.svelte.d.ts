@@ -7,6 +7,7 @@ interface Props {
     labelledby?: string;
     describedby?: string;
     class?: string;
+    style?: string;
     children: Snippet;
 }
 declare const Layer: import("svelte").Component<Props, {}, "open">;

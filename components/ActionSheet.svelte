@@ -1,0 +1,113 @@
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import Layer from './Layer.svelte';
+	import Menu from './Menu.svelte';
+
+	interface Action {
+		value: string;
+		label: string;
+		danger?: boolean;
+		/** Path data of a 960-unit icon, as in `t-ico`. */
+		icon?: string;
+	}
+
+	interface Props {
+		actions: Action[];
+		title: string;
+		closeLabel: string;
+		label: string;
+		trigger: Snippet;
+		triggerClass?: string;
+		desktop?: boolean;
+		open?: boolean;
+		onselect?: (value: string) => void;
+	}
+
+	let {
+		actions,
+		title,
+		closeLabel,
+		label,
+		trigger,
+		triggerClass = '',
+		desktop = false,
+		open = $bindable(false),
+		onselect
+	}: Props = $props();
+
+	const ordered = $derived([...actions.filter((a) => !a.danger), ...actions.filter((a) => a.danger)]);
+	const firstDanger = $derived(ordered.findIndex((a) => a.danger));
+	const menuItems = $derived(ordered.map((a, i) => ({ ...a, separated: i === firstDanger })));
+
+	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
+	const FAST = 0.5;
+
+	let dy = $state(0);
+	let startY = 0;
+	let startAt = 0;
+	let dragging = false;
+
+	function choose(value: string) {
+		open = false;
+		onselect?.(value);
+	}
+
+	function down(event: PointerEvent) {
+		dragging = true;
+		startY = event.clientY;
+		startAt = performance.now();
+		(event.currentTarget as Element).setPointerCapture?.(event.pointerId);
+	}
+
+	function move(event: PointerEvent) {
+		if (dragging) dy = Math.max(0, event.clientY - startY);
+	}
+
+	function up(event: PointerEvent) {
+		if (!dragging) return;
+		dragging = false;
+		const height = (event.currentTarget as Element).closest('[role="dialog"]')?.getBoundingClientRect().height ?? 0;
+		const elapsed = Math.max(performance.now() - startAt, 1);
+		const fast = dy / elapsed > FAST;
+		const far = dy > height / 3;
+		dy = 0;
+		if (far || fast) open = false;
+	}
+</script>
+
+{#if desktop}
+	<Menu bind:open {label} {trigger} {triggerClass} items={menuItems} {onselect} />
+{:else}
+	<button
+		type="button"
+		class={triggerClass}
+		aria-haspopup="dialog"
+		aria-expanded={open}
+		aria-label={label}
+		onclick={() => (open = true)}
+	>
+		{@render trigger()}
+	</button>
+	<Layer bind:open class="t-actsheet" {label} style={dy ? `transform:translateY(${dy}px)` : undefined}>
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<span class="grab" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<div class="t-sheet-head" onpointerdown={down} onpointermove={move} onpointerup={up}>
+			<button type="button" class="t-iconbtn" aria-label={closeLabel} onclick={() => (open = false)}>
+				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg>
+			</button>
+			<div><h4>{title}</h4></div>
+			<span></span>
+		</div>
+		{#each ordered as action, i (action.value)}
+			{#if i === firstDanger}<hr style="border:0;border-top:1px solid var(--line);margin:4px 0" />{/if}
+			<button
+				type="button"
+				class={action.danger ? 'danger' : undefined}
+				data-initial={i === 0 ? '' : undefined}
+				onclick={() => choose(action.value)}
+			>{#if action.icon}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={action.icon} /></svg>{/if}{action.label}</button
+			>
+		{/each}
+	</Layer>
+{/if}

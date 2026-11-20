@@ -30,6 +30,7 @@
 		labelledby?: string;
 		describedby?: string;
 		class?: string;
+		style?: string;
 		children: Snippet;
 	}
 
@@ -41,6 +42,7 @@
 		labelledby,
 		describedby,
 		class: className = '',
+		style,
 		children
 	}: Props = $props();
 
@@ -114,6 +116,7 @@
 		aria-label={label}
 		aria-labelledby={labelledby}
 		aria-describedby={describedby}
+		{style}
 		style:z-index={depth * 2 + 1}
 		tabindex="-1"
 	>
