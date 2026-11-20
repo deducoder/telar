@@ -83,12 +83,13 @@ describe('sheet movement on desktop', () => {
 });
 
 describe('less motion', () => {
-	it('is a fade of 150 ms for the dialog too', async () => {
+	it('is a fade of 120 ms for the dialog too', async () => {
 		const page = await openFixture('LayersFixture', { ...phone, reducedMotion: true });
 		try {
 			const all = (await page.raw.evaluate(playing(click('#open-dialog')))) as Playing[];
-			// The stylesheet also shortens every CSS transition to 120 ms under less motion; the fade is the 150.
-			expect(all.filter((one) => one.layer.includes('t-dialog')).map((one) => one.duration)).toContain(150);
+			// The fade is the animation of many frames; the stylesheet's own CSS transitions have two.
+			const fades = all.filter((one) => one.layer.includes('t-dialog') && one.frames.length > 2);
+			expect(fades.map((one) => one.duration)).toEqual([120]);
 			expect(transforms(panelOf(all, 't-dialog'))).not.toContain('translate');
 		} finally {
 			await page.close();
