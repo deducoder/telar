@@ -1,0 +1,102 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { flushSync, mount, tick, unmount } from 'svelte';
+import Dialog from './Dialog.svelte';
+import Layer from './Layer.svelte';
+import { createRawSnippet } from 'svelte';
+
+let mounted: Record<string, unknown>[] = [];
+
+function show(props: Record<string, unknown> = {}) {
+	const onconfirm = vi.fn();
+	const oncancel = vi.fn();
+	mounted.push(
+		mount(Dialog, {
+			target: document.body,
+			props: {
+				open: true,
+				title: 'Delete this item?',
+				message: 'This cannot be undone.',
+				confirmLabel: 'Delete',
+				cancelLabel: 'Cancel',
+				onconfirm,
+				oncancel,
+				...props
+			}
+		})
+	);
+	flushSync();
+	return { onconfirm, oncancel };
+}
+
+afterEach(() => {
+	for (const m of mounted.reverse()) unmount(m);
+	mounted = [];
+	document.body.innerHTML = '';
+});
+
+const buttons = () => Array.from(document.querySelectorAll<HTMLButtonElement>('.t-dialog button'));
+
+describe('Dialog', () => {
+	it('is an alertdialog that shows the texts the product passes', () => {
+		show();
+		const dialog = document.querySelector('[role="alertdialog"]') as HTMLElement;
+		expect(dialog.classList.contains('t-dialog')).toBe(true);
+		expect(dialog.querySelector('h4')?.textContent).toBe('Delete this item?');
+		expect(dialog.querySelector('p')?.textContent).toBe('This cannot be undone.');
+		expect(buttons().map((b) => b.textContent)).toEqual(['Delete', 'Cancel']);
+		expect(dialog.getAttribute('aria-labelledby')).toBe(dialog.querySelector('h4')?.id);
+		expect(dialog.getAttribute('aria-describedby')).toBe(dialog.querySelector('p')?.id);
+	});
+
+	it('starts the focus on Cancel when the confirmation is destructive', async () => {
+		show({ destructive: true });
+		await tick();
+		expect(document.activeElement?.textContent).toBe('Cancel');
+		expect(buttons()[0].classList.contains('t-btn--destructive')).toBe(true);
+	});
+
+	it('starts the focus on the action when it is not destructive', async () => {
+		show();
+		await tick();
+		expect(document.activeElement?.textContent).toBe('Delete');
+		expect(buttons()[0].classList.contains('t-btn--primary')).toBe(true);
+	});
+
+	it('confirms with the action and cancels with Cancel', () => {
+		const { onconfirm, oncancel } = show();
+		buttons()[0].click();
+		expect(onconfirm).toHaveBeenCalledTimes(1);
+		expect(oncancel).not.toHaveBeenCalled();
+		buttons()[1].click();
+		expect(oncancel).toHaveBeenCalledTimes(1);
+	});
+
+	it('treats the veil and Escape as Cancel', () => {
+		const { onconfirm, oncancel } = show();
+		(document.querySelector('.t-veil') as HTMLElement).click();
+		expect(oncancel).toHaveBeenCalledTimes(1);
+		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		expect(oncancel).toHaveBeenCalledTimes(2);
+		expect(onconfirm).not.toHaveBeenCalled();
+	});
+
+	it('goes above an open sheet and leaves it open when it closes', async () => {
+		const onsheet = vi.fn();
+		const body = createRawSnippet(() => ({ render: () => '<button>In sheet</button>' }));
+		mounted.push(mount(Layer, { target: document.body, props: { open: true, onclose: onsheet, label: 'Sheet', children: body } }));
+		flushSync();
+		show();
+		await tick();
+		const sheet = document.querySelector('[role="dialog"]') as HTMLElement;
+		const dialog = document.querySelector('[role="alertdialog"]') as HTMLElement;
+		expect(Number(dialog.style.zIndex)).toBeGreaterThan(Number(sheet.style.zIndex));
+		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		expect(onsheet).not.toHaveBeenCalled();
+	});
+
+	it('renders nothing while closed', () => {
+		show({ open: false });
+		expect(document.querySelector('.t-dialog')).toBeNull();
+	});
+});

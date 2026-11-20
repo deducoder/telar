@@ -1,6 +1,7 @@
 <script module lang="ts">
 	let locks = 0;
 	let saved = '';
+	const stack: symbol[] = [];
 
 	function lock() {
 		if (locks++ === 0) {
@@ -26,6 +27,8 @@
 		onclose?: () => void;
 		role?: 'dialog' | 'alertdialog';
 		label?: string;
+		labelledby?: string;
+		describedby?: string;
 		class?: string;
 		children: Snippet;
 	}
@@ -35,11 +38,15 @@
 		onclose,
 		role = 'dialog',
 		label,
+		labelledby,
+		describedby,
 		class: className = '',
 		children
 	}: Props = $props();
 
 	let panel = $state<HTMLElement>();
+	const id = Symbol('layer');
+	let depth = $state(0);
 
 	function close() {
 		open = false;
@@ -51,6 +58,7 @@
 	}
 
 	function onkeydown(event: KeyboardEvent) {
+		if (stack[stack.length - 1] !== id) return;
 		if (event.key === 'Escape') {
 			event.preventDefault();
 			close();
@@ -82,10 +90,13 @@
 		if (!open) return;
 		const opener = document.activeElement as HTMLElement | null;
 		lock();
-		tick().then(() => (focusables()[0] ?? panel)?.focus());
+		stack.push(id);
+		depth = stack.length;
+		tick().then(() => (panel?.querySelector<HTMLElement>('[data-initial]') ?? focusables()[0] ?? panel)?.focus());
 		document.addEventListener('keydown', onkeydown);
 		return () => {
 			document.removeEventListener('keydown', onkeydown);
+			stack.splice(stack.indexOf(id), 1);
 			unlock();
 			tick().then(() => opener?.focus());
 		};
@@ -94,13 +105,16 @@
 
 {#if open}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div class="t-veil" onclick={close}></div>
+	<div class="t-veil" style:z-index={depth * 2} onclick={close}></div>
 	<div
 		bind:this={panel}
 		class={className}
 		{role}
 		aria-modal="true"
 		aria-label={label}
+		aria-labelledby={labelledby}
+		aria-describedby={describedby}
+		style:z-index={depth * 2 + 1}
 		tabindex="-1"
 	>
 		{@render children()}

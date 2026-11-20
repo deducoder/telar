@@ -121,4 +121,35 @@ describe('Layer', () => {
 		expect(layer.getAttribute('aria-modal')).toBe('true');
 		expect(layer.getAttribute('aria-label')).toBe('Layer');
 	});
+
+	it('focuses the element marked as initial instead of the first one', async () => {
+		const marked = createRawSnippet(() => ({
+			render: () => '<div><button id="first">One</button><button id="last" data-initial>Two</button></div>'
+		}));
+		mounted = mount(Layer, { target: document.body, props: { open: true, label: 'Layer', children: marked } });
+		flushSync();
+		await tick();
+		expect(document.activeElement?.id).toBe('last');
+	});
+
+	it('lets only the topmost of two open layers react, and puts it above the other', async () => {
+		const lower = vi.fn();
+		const upper = vi.fn();
+		const body = createRawSnippet(() => ({ render: () => '<button>Inside</button>' }));
+		const a = mount(Layer, { target: document.body, props: { open: true, onclose: lower, label: 'Lower', children: body } });
+		flushSync();
+		const b = mount(Layer, { target: document.body, props: { open: true, onclose: upper, label: 'Upper', children: body } });
+		flushSync();
+		await tick();
+		key('Escape');
+		expect(upper).toHaveBeenCalledTimes(1);
+		expect(lower).not.toHaveBeenCalled();
+		const [lowerLayer, upperLayer] = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]'));
+		expect(Number(upperLayer.style.zIndex)).toBeGreaterThan(Number(lowerLayer.style.zIndex));
+		const [lowerVeil, upperVeil] = Array.from(document.querySelectorAll<HTMLElement>('.t-veil'));
+		expect(Number(upperVeil.style.zIndex)).toBeGreaterThan(Number(lowerLayer.style.zIndex));
+		expect(Number(lowerVeil.style.zIndex)).toBeLessThan(Number(lowerLayer.style.zIndex));
+		unmount(b);
+		unmount(a);
+	});
 });
