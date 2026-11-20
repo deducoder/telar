@@ -35,6 +35,7 @@
 	bind:open
 	role="alertdialog"
 	class="t-dialog"
+	motion="panel"
 	labelledby="{uid}-title"
 	describedby="{uid}-message"
 	onclose={oncancel}

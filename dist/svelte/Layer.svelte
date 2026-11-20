@@ -35,8 +35,11 @@
 		/** Return `false` to keep the layer open when someone tries to close it. */
 		beforeclose?: () => boolean;
 		from?: 'right';
-		/** `sheet` rises from below and goes back down, as 05b Sheets sets it; without it the layer just appears. */
-		motion?: 'sheet';
+		/**
+		 * `sheet` rises from below on a phone and fades up on desktop, as 05b Sheets sets it; `panel` always fades up,
+		 * as a dialog does. Without it the layer just appears.
+		 */
+		motion?: 'sheet' | 'panel';
 		children: Snippet;
 	}
 
@@ -61,21 +64,30 @@
 
 	type Part = 'veil' | 'panel';
 
-	// The Movement table of 05b Sheets, with its values read from the motion tokens of the page:
-	// open and enter a section 400 slide, close 200 base, less motion a fade of 150 fast.
-	// A section slides in from the right and leaves the same way; its veil does not move.
+	// The Movement table of 05b Sheets, with its values read from the motion tokens of the page.
+	// On a phone a sheet rises from below (400 slide) and goes back down (200 base); a section enters from the
+	// right and leaves the same way, and its veil does not move. On desktop, and for a dialog always, the panel
+	// fades in while it rises 8 (200 base) and fades out (150 fast). Less motion is a fade of 150 fast.
 	function play(node: Element, part: Part, entering: boolean) {
 		if (!motion && !from) return { duration: 0 };
 		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-		const desktop = window.matchMedia?.('(min-width: 1024px)').matches;
+		const wide = window.matchMedia?.('(min-width: 1024px)').matches;
 		if (part === 'veil' && from) return { duration: 0 };
-		const fade = calm || (desktop && !from);
-		const slide = from ? 'slide' : entering ? 'slide' : 'base';
-		const duration = milliseconds(token(node, fade ? '--motion-fast' : `--motion-${slide}`));
-		const curve = easing(token(node, from || entering ? '--ease-out' : '--ease-fold'));
-		if (fade || part === 'veil') return { duration, easing: curve, css: (t: number) => `opacity:${t}` };
+		const rises = !from && (motion === 'panel' || wide);
+		const name = calm ? 'fast' : from ? 'slide' : rises ? (entering ? 'base' : 'fast') : entering ? 'slide' : 'base';
+		const duration = milliseconds(token(node, `--motion-${name}`));
+		const curve = easing(token(node, !from && !rises && !entering ? '--ease-fold' : '--ease-out'));
+		if (calm || part === 'veil' || (rises && !entering)) {
+			return { duration, easing: curve, css: (t: number) => `opacity:${t}` };
+		}
+		// The panel keeps the transform it rests in (a centered one has translate(-50%, -50%)).
+		const resting = getComputedStyle(node).transform;
+		const base = resting && resting !== 'none' ? ` ${resting}` : '';
+		if (rises) {
+			return { duration, easing: curve, css: (t: number, u: number) => `opacity:${t};transform:translateY(${u * 8}px)${base}` };
+		}
 		const axis = from ? 'X' : 'Y';
-		return { duration, easing: curve, css: (_: number, u: number) => `transform:translate${axis}(${u * 100}%)` };
+		return { duration, easing: curve, css: (_: number, u: number) => `transform:translate${axis}(${u * 100}%)${base}` };
 	}
 
 	const enter = (node: Element) => play(node, 'panel', true);

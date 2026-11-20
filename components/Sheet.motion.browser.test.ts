@@ -1,26 +1,8 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { playing, type Playing } from '../tests/repo/browser/motion';
 
 afterAll(closeHarness);
-
-interface Playing {
-	layer: string;
-	duration: number;
-	frames: string[];
-}
-
-/** Runs `act` in the page, lets one frame pass and reads every animation playing on the veils and sheets. */
-const playing = (act: string) => `(async () => {
-	(${act})();
-	await new Promise((resolve) => requestAnimationFrame(resolve));
-	return [...document.querySelectorAll('.t-veil, .t-sheet')].flatMap((node) =>
-		node.getAnimations().map((animation) => ({
-			layer: node.className + (node.getAttribute('data-from') ? ' from-' + node.getAttribute('data-from') : ''),
-			duration: animation.effect.getTiming().duration,
-			frames: animation.effect.getKeyframes().map((frame) => frame.transform ?? 'none')
-		}))
-	);
-})()`;
 
 const phone = { width: 360, height: 760 } as const;
 const sheetOf = (all: Playing[]) => all.find((one) => one.layer.includes('t-sheet') && !one.layer.includes('from-'));

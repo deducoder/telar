@@ -11,7 +11,8 @@ describe('ActionSheet with a finger', () => {
 			const head = await page.rect('.t-actsheet .t-sheet-head');
 			const x = head.left + head.width / 2;
 			await page.swipe({ x, y: head.top + 4 }, { x, y: head.top + 300 });
-			expect(await page.evaluate(() => !!document.querySelector('[role="dialog"]'))).toBe(false);
+			// It goes down for 200 ms before it leaves the page.
+			await page.raw.waitForFunction(() => !document.querySelector('[role="dialog"]'));
 		} finally {
 			await page.close();
 		}
