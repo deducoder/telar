@@ -8,6 +8,7 @@
 .telar{background:var(--surface);color:var(--text);color-scheme:light}
 .telar[data-theme="dark"]{color-scheme:dark}
 .telar[data-theme="light"]{color-scheme:light}
+:where(.telar,.telar *,.telar *::before,.telar *::after){box-sizing:border-box}
 
 /* ---- Components (layer 2 tokens only) ---- */
 .t-ico{width:24px;height:24px;flex:none;fill:currentColor}
