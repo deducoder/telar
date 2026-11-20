@@ -152,4 +152,29 @@ describe('Layer', () => {
 		unmount(b);
 		unmount(a);
 	});
+
+	it('stays open when beforeclose refuses, and closes when it allows', () => {
+		const onclose = vi.fn();
+		let allow = false;
+		const body = createRawSnippet(() => ({ render: () => '<button>Inside</button>' }));
+		mounted = mount(Layer, {
+			target: document.body,
+			props: { open: true, onclose, beforeclose: () => allow, label: 'Layer', children: body }
+		});
+		flushSync();
+		key('Escape');
+		(document.querySelector('.t-veil') as HTMLElement).click();
+		expect(onclose).not.toHaveBeenCalled();
+		expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+		allow = true;
+		key('Escape');
+		expect(onclose).toHaveBeenCalledTimes(1);
+	});
+
+	it('marks the side it enters from', () => {
+		const body = createRawSnippet(() => ({ render: () => '<button>Inside</button>' }));
+		mounted = mount(Layer, { target: document.body, props: { open: true, from: 'right', label: 'Layer', children: body } });
+		flushSync();
+		expect(document.querySelector('[role="dialog"]')?.getAttribute('data-from')).toBe('right');
+	});
 });

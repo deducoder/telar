@@ -21,6 +21,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { tick } from 'svelte';
+	import { fly } from 'svelte/transition';
 
 	interface Props {
 		open?: boolean;
@@ -31,6 +32,9 @@
 		describedby?: string;
 		class?: string;
 		style?: string;
+		/** Return `false` to keep the layer open when someone tries to close it. */
+		beforeclose?: () => boolean;
+		from?: 'right';
 		children: Snippet;
 	}
 
@@ -43,6 +47,8 @@
 		describedby,
 		class: className = '',
 		style,
+		beforeclose,
+		from,
 		children
 	}: Props = $props();
 
@@ -50,7 +56,13 @@
 	const id = Symbol('layer');
 	let depth = $state(0);
 
+	function enter(node: Element) {
+		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		return from === 'right' && !calm ? fly(node, { x: node.getBoundingClientRect().width || 360, duration: 250 }) : { duration: 0 };
+	}
+
 	function close() {
+		if (beforeclose && beforeclose() === false) return;
 		open = false;
 		onclose?.();
 	}
@@ -111,6 +123,8 @@
 	<div
 		bind:this={panel}
 		class={className}
+		in:enter
+		data-from={from}
 		{role}
 		aria-modal="true"
 		aria-label={label}

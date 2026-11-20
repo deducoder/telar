@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import Layer from './Layer.svelte';
 	import Menu from './Menu.svelte';
+	import { release } from './sheet-drag';
 
 	interface Action {
 		value: string;
@@ -40,7 +41,6 @@
 	const menuItems = $derived(ordered.map((a, i) => ({ ...a, separated: i === firstDanger })));
 
 	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
-	const FAST = 0.5;
 
 	let dy = $state(0);
 	let startY = 0;
@@ -67,11 +67,9 @@
 		if (!dragging) return;
 		dragging = false;
 		const height = (event.currentTarget as Element).closest('[role="dialog"]')?.getBoundingClientRect().height ?? 0;
-		const elapsed = Math.max(performance.now() - startAt, 1);
-		const fast = dy / elapsed > FAST;
-		const far = dy > height / 3;
+		const verdict = release(dy, height, performance.now() - startAt);
 		dy = 0;
-		if (far || fast) open = false;
+		if (verdict === 'close') open = false;
 	}
 </script>
 
