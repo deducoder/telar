@@ -18,6 +18,15 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-menu hr,.t-actsheet hr{margin:4px 0;border:0;border-top:1px solid var(--line)}');
 	});
 
+	it('has what the canvas added in v108: radio state by aria-checked and the sliding segmented indicator', () => {
+		expect(expected).toContain('t-seg-ind');
+		expect(css).toContain('.t-tile:is([aria-pressed="true"],[aria-checked="true"])');
+		expect(css).toContain('.t-swatch:is([aria-pressed="true"],[aria-checked="true"])');
+		expect(css).toContain('button[aria-checked="true"]');
+		expect(css).toContain('transition:transform var(--motion-slide) var(--ease-out)');
+		expect(css).toContain('.t-tabbar-ind,.t-seg-ind{transition:none}');
+	});
+
 	it('has what the canvas added in v104 to v106: the field stepper, the tab page head and one row measure in a group', () => {
 		for (const piece of ['t-stepper--field', 't-pagehead--tab']) {
 			expect(expected, piece).toContain(piece);

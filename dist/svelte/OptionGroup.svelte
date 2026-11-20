@@ -1,0 +1,81 @@
+<script lang="ts">
+	interface Option {
+		value: string;
+		label: string;
+		disabled?: boolean;
+		/** Swatches: the color of the dot. */
+		color?: string;
+		/** Tiles: the sample shown above the label. */
+		sample?: string;
+	}
+
+	interface Props {
+		options: Option[];
+		value: string;
+		label: string;
+		kind?: 'segmented' | 'swatches' | 'tiles';
+		onchange?: (value: string) => void;
+	}
+
+	let { options, value = $bindable(), label, kind = 'segmented', onchange }: Props = $props();
+
+		const enabled = $derived(options.filter((o) => !o.disabled));
+	const stop = $derived(
+		enabled.some((o) => o.value === value) ? value : (enabled[0]?.value ?? '')
+	);
+
+	function choose(o: Option) {
+		if (o.disabled || o.value === value) return;
+		value = o.value;
+		onchange?.(o.value);
+	}
+
+	function onkeydown(e: KeyboardEvent, from: number) {
+		const idx = enabled.findIndex((o) => o === options[from]);
+		let to = -1;
+		if (e.key === 'ArrowRight' || e.key === 'ArrowDown') to = (idx + 1) % enabled.length;
+		else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp')
+			to = (idx - 1 + enabled.length) % enabled.length;
+		else if (e.key === 'Home') to = 0;
+		else if (e.key === 'End') to = enabled.length - 1;
+		else return;
+		e.preventDefault();
+		const next = enabled[to];
+		choose(next);
+		(e.currentTarget as HTMLElement).parentElement!
+			.querySelectorAll<HTMLElement>('[role="radio"]')
+			[options.indexOf(next)]?.focus();
+	}
+
+	const groupClass = $derived(
+		kind === 'swatches' ? 't-swatches' : kind === 'tiles' ? 't-tiles' : 't-seg'
+	);
+	const shown = $derived(options.findIndex((o) => o.value === value));
+	const itemClass = $derived(kind === 'swatches' ? 't-swatch' : kind === 'tiles' ? 't-tile' : '');
+</script>
+
+<div class={groupClass} role="radiogroup" aria-label={label}
+	style={kind === 'segmented' && shown >= 0 ? `--segs:${options.length};--shown:${shown}` : undefined}
+>
+	{#if kind === 'segmented' && shown >= 0}<span class="t-seg-ind" aria-hidden="true"></span>{/if}
+	{#each options as o, i (o.value)}
+		<button
+			type="button"
+			class={itemClass || undefined}
+			role="radio"
+			aria-checked={o.value === value}
+			aria-label={kind === 'swatches' ? o.label : undefined}
+			disabled={o.disabled}
+			tabindex={o.value === stop ? 0 : -1}
+			style={kind === 'swatches' && o.color ? `background:${o.color}` : undefined}
+			onclick={() => choose(o)}
+			onkeydown={(e) => onkeydown(e, i)}
+		>
+			{#if kind === 'tiles'}
+				<b>{o.sample}</b><span>{o.label}</span>
+			{:else if kind === 'segmented'}
+				{o.label}
+			{/if}
+		</button>
+	{/each}
+</div>
