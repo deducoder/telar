@@ -143,3 +143,16 @@ describe('buildTokensCss with edited tokens', () => {
 		expect(variablesOf(buildTokensCss(tokens), '.dd')['font-title']).toBe('var(--font-serif), var(--font-mono)');
 	});
 });
+
+describe('accents applied with data-accent', () => {
+	const tokens = JSON.parse(readFileSync(join(here, 'tokens.json'), 'utf8'));
+	const accents: { name: string; light: string; dark: string }[] = tokens.color.accents;
+
+	it('gives .dd[data-accent] the light value of each of the nine accents', () => {
+		const css = generated();
+		expect(accents).toHaveLength(9);
+		for (const { name, light } of accents) {
+			expect(variablesOf(css, `.dd[data-accent="${name}"]`), name).toEqual({ accent: light });
+		}
+	});
+});
