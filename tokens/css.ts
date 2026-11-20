@@ -43,13 +43,13 @@ function defaults(tokens: Tokens): Variable[] {
 		...product,
 		...lightValues(tokens.motion.editorial),
 		...['serif', 'sans', 'mono'].map((family) => ({ name: `font-${family}`, value: String(tokens.type.families[family]) })),
-		...Object.entries(tokens.type.roles).map(([name, value]) => ({ name, value: references(value).replace(/var\(--(serif|sans|mono)\)/, 'var(--font-$1)') })),
+		...Object.entries(tokens.type.roles).map(([name, value]) => ({ name, value: references(value).replace(/var\(--(serif|sans|mono)\)/g, 'var(--font-$1)') })),
 	];
 }
 
 /** The tokens that have a dark value of their own: the ones whose value is a light and dark pair. */
 function darkValues(tokens: Tokens): Variable[] {
-	return [...tokens.color.roles, ...tokens.elevation]
+	return [...tokens.color.brand, ...tokens.color.primitives, ...tokens.color.roles, ...tokens.elevation]
 		.filter((token) => typeof token.value === 'object')
 		.map(({ name, value }) => ({ name, value: references((value as Paired).dark) }));
 }

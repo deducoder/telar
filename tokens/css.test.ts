@@ -125,3 +125,21 @@ describe('dist/tokens.css in the repository', () => {
 		expect(committed).toBe(buildTokensCss(tokens));
 	});
 });
+
+describe('buildTokensCss with edited tokens', () => {
+	const real = () => JSON.parse(readFileSync(join(here, 'tokens.json'), 'utf8'));
+
+	it('writes the dark value of a brand or primitive color that has a light and dark pair', () => {
+		const tokens = real();
+		tokens.color.primitives[0].value = { light: '#111111', dark: '#222222' };
+		const css = buildTokensCss(tokens);
+		expect(variablesOf(css, '.dd')[tokens.color.primitives[0].name]).toBe('#111111');
+		expect(variablesOf(css, '.dd[data-theme="dark"]')[tokens.color.primitives[0].name]).toBe('#222222');
+	});
+
+	it('turns every family in a type role into its font variable', () => {
+		const tokens = real();
+		tokens.type.roles = { 'font-title': '{serif}, {mono}' };
+		expect(variablesOf(buildTokensCss(tokens), '.dd')['font-title']).toBe('var(--font-serif), var(--font-mono)');
+	});
+});
