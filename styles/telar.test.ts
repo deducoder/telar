@@ -36,6 +36,13 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-upload .img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}');
 	});
 
+	it('has what the canvas added in v114: the float-in that shows the back when the page head scrolls away', () => {
+		expect(expected).toContain('t-float-in');
+		expect(css).toContain('.t-float-in{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:16px;z-index:2;opacity:0;visibility:hidden;');
+		expect(css).toContain('.t-float-in.is-on{opacity:1;visibility:visible;');
+		expect(css).toContain('.t-header--float.t-float-in{right:16px}');
+	});
+
 	it('has what the canvas added in v104 to v106: the field stepper, the tab page head and one row measure in a group', () => {
 		for (const piece of ['t-stepper--field', 't-pagehead--tab']) {
 			expect(expected, piece).toContain(piece);
