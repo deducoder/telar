@@ -1,0 +1,61 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+
+afterAll(closeHarness);
+
+/** A computed color as the browser draws it, from a custom property. */
+const colorOf = (variable: string) => `(() => { const p = document.createElement('i'); p.style.color = 'var(${variable})'; p.style.backgroundColor = 'var(${variable})'; document.querySelector('.telar').append(p); const c = getComputedStyle(p).color; p.remove(); return c; })()`;
+
+describe('usage meters in a group', () => {
+	for (const theme of ['light', 'dark'] as const) {
+		it(`draws the track of 6 on the surface, the name in 15, the number muted with tabular figures and 16 between meters (${theme})`, async () => {
+			const page = await openFixture('MetersFixture', { theme });
+			try {
+				const surface = await page.evaluate<string>(colorOf('--surface'));
+				const muted = await page.evaluate<string>(colorOf('--text-muted'));
+				const track = await page.style('#a .track', ['height', 'backgroundColor']);
+				expect(track.height).toBe('6px');
+				expect(track.backgroundColor).toBe(surface);
+				expect((await page.style('#a', ['fontSize'])).fontSize).toBe('15px');
+				const number = await page.style('#a > span:first-child > span:last-child', ['color', 'fontVariantNumeric']);
+				expect(number.color).toBe(muted);
+				expect(number.fontVariantNumeric).toContain('tabular-nums');
+				const a = await page.rect('#a');
+				const full = await page.rect('#full');
+				const b = await page.rect('#b');
+				expect(Math.round(full.top - a.bottom)).toBe(16);
+				expect(Math.round(b.top - full.bottom)).toBe(16);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it(`keeps the bar of a full meter in the accent and says its number in the text color with weight 500 (${theme})`, async () => {
+			const page = await openFixture('MetersFixture', { theme });
+			try {
+				const text = await page.evaluate<string>(colorOf('--text'));
+				const accent = await page.evaluate<string>(colorOf('--accent'));
+				const number = await page.style('#full > span:first-child > span:last-child', ['color', 'fontWeight']);
+				expect(number.color).toBe(text);
+				expect(number.fontWeight).toBe('500');
+				expect((await page.style('#full .track > i', ['backgroundColor'])).backgroundColor).toBe(accent);
+				expect(await page.raw.locator('#full svg, #full .t-ico').count()).toBe(0);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it(`keeps a single meter outside a group as it was (${theme})`, async () => {
+			const page = await openFixture('MetersFixture', { theme });
+			try {
+				const line = await page.evaluate<string>(colorOf('--line'));
+				const track = await page.style('#alone .track', ['height', 'backgroundColor']);
+				expect(track.height).toBe('8px');
+				expect(track.backgroundColor).toBe(line);
+				expect((await page.style('#alone', ['fontSize'])).fontSize).toBe('14px');
+			} finally {
+				await page.close();
+			}
+		});
+	}
+});

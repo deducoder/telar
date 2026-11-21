@@ -1,7 +1,8 @@
 interface Row {
     id: string;
     name: string;
-    amount: string;
+    /** Only on a list that has an amount field. */
+    amount?: string;
     /** An error of the product on one of the fields of the row. */
     error?: {
         field: 'name' | 'amount';
@@ -10,14 +11,15 @@ interface Row {
 }
 interface Props {
     rows: Row[];
-    /** Labels of the two fields, of the handle and of the remove and add buttons. */
+    /** Labels of the name field, of the handle and of the remove and add buttons. */
     nameLabel: string;
-    amountLabel: string;
+    /** The label of the amount field. Without it the list has no amount and the name grows to the remove button. */
+    amountLabel?: string;
     moveLabel: string;
     removeLabel: string;
     addLabel: string;
     /** The text before the amount, e.g. "+$". */
-    prefix: string;
+    prefix?: string;
     /** The help under the list; the product says the max in it. */
     help: string;
     /** The sentence read after a move, e.g. "Option one, position 3 of 8". */

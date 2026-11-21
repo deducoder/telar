@@ -150,13 +150,13 @@
 				inputmode="numeric"
 				value={draft ?? String(value)}
 				aria-invalid={invalid}
-				aria-describedby={invalid || atMax ? `${uid}-help` : undefined}
+				aria-describedby={rangeText && (invalid || atMax) ? `${uid}-help` : undefined}
 				oninput={(event) => (draft = event.currentTarget.value)}
 				onblur={commit}
 			/>
 			{@render plus()}
 		</div>
-		{#if invalid || atMax}
+		{#if rangeText && (invalid || atMax)}
 			<div id="{uid}-help" class="t-help" class:t-help--error={invalid}>{rangeText}</div>
 		{/if}
 	</div>

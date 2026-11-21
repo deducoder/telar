@@ -5,6 +5,20 @@ interface Props {
     qrLabel: string;
     copyLabel: string;
     compact?: boolean;
+    /** A code that is downloaded or printed and has no short code to dictate: only the QR, and `label` says where it leads. */
+    qrOnly?: boolean;
+    /** A title makes it a reward card: one box with the title, the progress line, the stamps, the QR and the code. */
+    title?: string;
+    /** The progress line under the title, like "4 of 10 · 6 to go". */
+    progress?: string;
+    /** The card is on hold: the progress line says so in the text color. */
+    paused?: boolean;
+    /** `total` includes the last stamp, which is the gift. `label` is what screen readers hear for the whole group. */
+    stamps?: {
+        total: number;
+        earned: number;
+        label: string;
+    };
     /** Runs after the code is copied: the product shows its toast. */
     oncopy?: (value: string) => void;
     oncopyerror?: (value: string) => void;

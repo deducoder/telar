@@ -17,7 +17,7 @@ Después entra en una versión nueva de Telar: para pasarlo a código se declara
 Telar se instala por tag de Git, no por npm. Cada versión es un tag `vX.Y.Z` del repositorio privado `deducoder/telar`.
 
 ```sh
-npm install "git+ssh://git@github.com/deducoder/telar.git#v0.3.0"
+npm install "git+ssh://git@github.com/deducoder/telar.git#v0.4.0"
 ```
 
 En tu máquina basta con tu llave SSH de GitHub con acceso a `deducoder/telar`.
@@ -45,7 +45,7 @@ Si no usas esa acción, carga la llave a mano con `ssh-agent`, también antes de
     npm ci
 ```
 
-La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.3.0"`.
+La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.4.0"`.
 
 El paquete publica solo cuatro entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
 
@@ -114,6 +114,10 @@ Textos del producto: `value` (el código), `label` (el pie, como "Tu código"), 
 
 Dibuja el QR como SVG en el navegador, sin red. `oncopy` corre después de copiar: ahí el producto muestra su Toast. `oncopyerror` avisa si no se pudo copiar. Con `compact`, tocar la fila llama `onopen` para ir a la pantalla completa.
 
+Con `title` es una tarjeta de recompensa: una sola caja sobre `--surface-alt` con el título (`title`), la línea de avance (`progress`, texto del producto), los sellos (`stamps`) y después el QR de 200 y el código de 32 sin cambios. `stamps` lleva `total` (cuenta el último, que es el regalo), `earned` y `label`, la frase con la que el lector de pantalla anuncia todo el grupo ("4 de 10 sellos"): se lee como un todo, no sello por sello. Van en 5 columnas iguales con 16 entre ellas y ninguno baja de 44; el ganado lleva acento y check, el pendiente su número en tono apagado, y el de regalo se llena cuando la tarjeta está completa. Con `paused` la línea de avance va en el color de texto, peso 500; sin aviso ni acción debajo, que el producto no pone.
+
+Con `qrOnly` dibuja solo el QR de 200 y, como pie, `label` (a dónde lleva, por ejemplo la dirección de la página): sin renglón de código ni botón de copiar, para un QR que se descarga o se imprime y no tiene código corto que dictar. Para descargarlo, el producto pone debajo el formato en `t-pills--fill` (PNG, SVG) con una ayuda de para qué sirve cada uno, y Descargar como la acción principal de la hoja (`action` de Sheet); qué formato queda elegido y qué archivo se genera es del producto. En modo oscuro el QR sigue oscuro sobre su mosaico claro.
+
 ### CodeInput
 
 ```js
@@ -134,6 +138,16 @@ Textos del producto: `title`, `message`, `confirmLabel` y `cancelLabel`.
 
 Pregunta que bloquea. `destructive` cambia el estilo del botón de confirmar; `onconfirm` y `oncancel` resuelven la pregunta.
 
+### Days
+
+```js
+import Days from "telar/components/Days.svelte";
+```
+
+Textos del producto: `label` (el título del campo), `days` (los siete días de lunes a domingo, cada uno `{ short, name }`: dos letras como "Lu" y el nombre completo, que se lee como nombre accesible) y `words` (lo que dice la ayuda: `none` como "Ningún día", `all` como "Todos los días", `range(from, to)` como "de lunes a viernes" y `join(parts)`, que une las partes con comas e "y").
+
+`value` se liga con `bind:value`: son los índices de los días elegidos, y `onchange` recibe la lista nueva. Cada día cambia entre elegido y no elegido sin tocar los demás, y se puede dejar sin ninguno: si el producto exige uno, muestra el error del campo al guardar. La ayuda dice en palabras lo elegido: tres o más días seguidos son un rango ("De lunes a viernes"), dos seguidos y los sueltos van por su nombre ("Sábado y domingo"), y la semana va de lunes a domingo sin dar la vuelta ("Lunes, martes y domingo"). Cada día mide 40 y se toca en 44.
+
 ### Disclosure
 
 ```js
@@ -142,7 +156,27 @@ import Disclosure from "telar/components/Disclosure.svelte";
 
 Texto del producto: `title`. El contenido va en el snippet `children`.
 
-Con `id` recuerda abierto o cerrado mientras la persona siga en la pantalla. `count` es el conteo que siempre se ve.
+Con `id` recuerda abierto o cerrado mientras la persona siga en la pantalla. `count` es el conteo que siempre se ve. `summary` dice en palabras lo elegido ("· Todos") en lugar del conteo.
+
+### NumberPair
+
+```js
+import NumberPair from "telar/components/NumberPair.svelte";
+```
+
+Textos del producto: `firstLabel`, `secondLabel`, `decreaseLabel`, `increaseLabel` y `help` (el dato en palabras, como "Paga 2 de cada 3.": cambia con cualquiera de los dos números y lo escribe el producto).
+
+Son dos `Stepper` de campo lado a lado, del mismo ancho y con 8 entre ellos, para dos números que forman un solo dato. `first` limita a `second` (se ligan con `bind:first` y `bind:second`): el segundo queda `margin` por debajo del primero (1 por defecto; con 0 pueden ser iguales), ahí se apaga su + sin error, y al bajar el primero el segundo baja con él. El primero no baja de `min + margin`. `min` y `max` acotan los números. El par y la ayuda van dentro de un `.t-field`, con la ayuda a 8 bajo los steppers.
+
+### OptionalList
+
+```js
+import OptionalList from "telar/components/OptionalList.svelte";
+```
+
+Textos del producto: `title` (nombra lo que contiene la lista, como "Ingredientes") y `summary` (lo elegido en palabras: "Todos" si nada cambió, "Sin uno" o "Sin dos" si se quitaron; nunca una cuenta en dígitos). La lista va en el snippet `children`.
+
+Es la cabecera de `Disclosure` para una lista opcional al final de una hoja: lo que se puede quitar (todo incluido) o los extras (todo en 0). Empieza abierta; `folded` la deja plegada, y el producto decide cuándo (por ejemplo, con un interruptor del dueño, que no es de Telar). Lo obligatorio nunca se pliega. Con `id` recuerda abierto o plegado mientras la persona siga en la pantalla.
 
 ### EditableList
 
@@ -150,9 +184,9 @@ Con `id` recuerda abierto o cerrado mientras la persona siga en la pantalla. `co
 import EditableList from "telar/components/EditableList.svelte";
 ```
 
-Textos del producto: `nameLabel`, `amountLabel`, `moveLabel`, `removeLabel`, `addLabel`, `prefix` (lo que va antes del monto, como "+$"), `help` (la ayuda bajo la lista, donde el producto dice el máximo), `announce` (la frase que se lee tras mover una fila) y el `text` del error de cada fila.
+Textos del producto: `nameLabel`, `amountLabel` (opcional), `moveLabel`, `removeLabel`, `addLabel`, `prefix` (opcional; lo que va antes del monto, como "+$"), `help` (la ayuda bajo la lista, donde el producto dice el máximo), `announce` (la frase que se lee tras mover una fila) y el `text` del error de cada fila.
 
-Es una lista de filas de campos en un solo nivel: asa, nombre que crece, monto de 96 con su prefijo y quitar. `rows` se liga con `bind:rows`; cada fila es `{ id, name, amount, error? }`, y `error` es `{ field: "name" | "amount", text }` para que el campo tome el borde de peligro y el texto salga bajo su fila. El producto valida cuando recibe `onvalidate(row)` (al salir de un campo) y al guardar.
+Es una lista de filas de campos en un solo nivel: asa, nombre que crece, monto de 96 con su prefijo y quitar. Sin `amountLabel` la lista es solo de nombres: no hay campo de monto y el nombre crece hasta el botón de quitar; todo lo demás funciona igual. `rows` se liga con `bind:rows`; cada fila es `{ id, name, amount?, error? }` (`amount` solo si hay monto), y `error` es `{ field: "name" | "amount", text }` para que el campo tome el borde de peligro y el texto salga bajo su fila. El producto valida cuando recibe `onvalidate(row)` (al salir de un campo) y al guardar.
 
 Agregar mete una fila al final con el foco en su nombre (`onadd`). Quitar es al instante, sin diálogo: `onremove(row, index)` para que el producto muestre un `Toast` con Deshacer de 6 s y, si se pide, la vuelva a poner en `index`. `max` deshabilita Agregar al llegar. Con una sola fila no hay asa. Se ordena con el puntero o el teclado (ver `Grip`) y `onreorder` recibe la lista nueva.
 
@@ -175,6 +209,18 @@ import Grip from "telar/components/Grip.svelte";
 Texto del producto: `label` (lo que lee un lector de pantalla, como "Mover").
 
 Es el asa de 44 × 44 que comparten todas las listas que se ordenan (`.t-grip`). Con Espacio levanta la fila (`onlift`), con las flechas pide moverla un lugar (`onmove` recibe -1 o 1), con Espacio o Enter la suelta (`ondrop`) y con Escape pide devolverla a su lugar (`oncancel`). El producto mueve la fila y avisa su nueva posición en una región `aria-live`; con una sola fila no se pone asa. `Sortable` ya la usa.
+
+### FlowScreen
+
+```js
+import FlowScreen from "telar/components/FlowScreen.svelte";
+```
+
+La pantalla de un flujo (acceso, pasos): tres zonas fijas para que el título y la acción principal no se muevan entre variantes. Todo es del producto y entra como snippet: `children` (el contenido, anclado arriba y a la izquierda: título, aviso o subtítulo, campos), `action` (la única acción principal, primaria y a todo el ancho), y opcionales `back` (arriba a la izquierda), `help` (arriba a la derecha), `textAction` (un botón de texto bajo la principal, como salir) y `foot` (el pie mínimo).
+
+`line` es la línea donde empieza el título, desde arriba de la pantalla: `high` 112 (por omisión), `mid` 176 o `short` 240. Es de la pantalla, no de la variante: cada pantalla toma la más baja en la que su variante más alta termina al menos 80 arriba de la acción principal. Sin `textAction` su lugar de 56 se reserva, para que la principal no suba. Un aviso va en el lugar del subtítulo. Un estado usa `t-statehead` como primer elemento del contenido: su título queda en la línea y el icono 64 arriba.
+
+Con el teclado abierto, el contenido sube a la línea 112, y la zona de abajo sube con el teclado sin el pie ni el lugar reservado; se detecta con `visualViewport`. La zona de abajo toma la elevación (en oscuro, el borde) solo mientras el contenido pasa por debajo de la acción principal.
 
 ### Layer
 
@@ -278,6 +324,8 @@ Se mueve como dicta la tabla Movement de 05b Sheets, con los valores de los toke
 
 `size` es `half` o `full`. Con `dirty` pregunta antes de cerrar; esa pregunta usa `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`, todos del producto.
 
+Una hoja hecha solo de switches no lleva `action`: no hay botón Guardar, cada switch aplica al tocar, se cierra con la X y una `t-help` dice "Los cambios se aplican al tocar." (texto del producto). Si mezcla switches y campos, los switches siguen aplicando al tocar y `action` guarda solo los campos: el producto no cuenta un switch como cambio sin guardar en `dirty`.
+
 ### Sortable
 
 ```js
@@ -350,6 +398,16 @@ Texto del producto: `storageKey` (la clave donde se guarda la elección en el di
 
 Es la raíz `.telar`. Sin elección no pone `data-theme`: el modo lo deciden el ancestro más cercano que lo tenga o, si ninguno, `prefers-color-scheme`. `choice` (`light` o `dark`, ligado con `bind:choice`) la guarda por dispositivo. Los demás atributos, como `data-accent` y `data-type`, pasan a la raíz.
 
+### TimeLeft
+
+```js
+import TimeLeft from "telar/components/TimeLeft.svelte";
+```
+
+La insignia del tiempo que queda para atender algo, que va en el lugar de la derecha de la cabecera de una tarjeta. Textos y números del producto: `minutes` (los minutos que quedan, que el producto mantiene al día), `warnAt` (el umbral, en minutos), `label` (el texto junto al reloj, por ejemplo "12 min"), `expiredLabel` y `announce`, opcional, la frase que oyen los lectores de pantalla (por omisión, `label`).
+
+Mientras corre es una insignia neutral con `access_time` y `role="timer"`. Al llegar a `warnAt` pasa a advertencia y la frase se anuncia una sola vez, en una región `role="status"` propia: la insignia cambia cada minuto y no se lee cada vez. Si el tiempo vuelve a quedar sobre el umbral y lo cruza otra vez, se anuncia otra vez. Con `minutes` en 0 o menos es una insignia apagada con `expiredLabel`, sin icono ni rojo; pasar la tarjeta a las terminadas es del producto. Mientras corre, el menú de opciones vive en la hoja del elemento, no en la tarjeta.
+
 ### Toast
 
 ```js
@@ -370,6 +428,16 @@ Texto del producto: `label`, que es el `aria-label` del botón y el texto del to
 
 Acepta los atributos de un `button`. Sale arriba y centrado; se alinea sola si se sale de la pantalla.
 
+### Tracker
+
+```js
+import Tracker from "telar/components/Tracker.svelte";
+```
+
+La pastilla que deja seguir un proceso en curso desde otra pantalla. Textos del producto: `label` (el nombre accesible de toda la pastilla), `status` (el estado en palabras), `code` opcional, `steps` (las etiquetas, en orden), `step` (el índice donde va) y `stepsLabel` (lo que oye el lector, como "Paso 2 de 4: En proceso"). `href` es a donde lleva: la pantalla del proceso, o el historial si hay varios.
+
+Toda la pastilla es el toque y no lleva botones adentro. Con `ready` solo cambia el texto de `status`: mismo color, sin icono. Con `many` (`title` y `detail`, como "2 en curso" y "1 listo · 1 en proceso") dice cuántos van en curso con un conteo debajo, y `href` abre el historial. Va en su propia zona sobre el borde de abajo; con una barra de resumen se pone en su `above` con `inline`, a 8 arriba de ella. El contenido reserva las alturas de la zona más 16. Sale cuando el proceso termina, y no aparece sobre la pantalla del proceso ni bajo una hoja: eso lo decide el producto. `SummaryBar` recibe `above`, un snippet opcional dentro de su zona.
+
 ### Upload
 
 ```js
@@ -386,7 +454,7 @@ Estas piezas son elementos nativos o contenedores: no tienen componente. Se usan
 
 | Pieza | Clases |
 | --- | --- |
-| Icon | `t-ico`, `t-ico--20` |
+| Icon | `t-ico`, `t-ico--20`, `t-ico--brand` |
 | Button | `t-btn`, `t-btn--primary`, `t-btn--secondary`, `t-btn--destructive`, `t-btn--text`, `t-btn--danger`, `t-btn--icon`, `t-btn--small`, `t-btn--block`, `t-btn--float` |
 | Link | `t-link`, `t-link--inline` |
 | Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--success`, `t-badge--warning`, `t-badge--muted` |
@@ -408,8 +476,14 @@ Estas piezas son elementos nativos o contenedores: no tienen componente. Se usan
 | Switch, check, radio | `t-switch`, `t-check`, `t-radio` |
 | Choice row | `t-choice` |
 | Pill | `t-pill` |
+| Row that sells | `t-row--sell`, `t-row-b`, `t-row-n`, `t-row-tags`, `t-row-price`, `t-thumb-empty`, `t-iconbtn--primary` |
+| Photo card that sells | `t-card--sell`, `t-card-ph`, `t-card-tag`, `t-card-foot-sell`, `t-card-price` |
 
 El marcado de cada pieza (qué elemento lleva cada clase y qué atributos de accesibilidad) está en el canvas de Telar.
+
+La fila y la tarjeta con foto que venden (04 Lists y 05 Surfaces, v140) son piezas CSS: miniatura de 48 o `t-thumb-empty` si la lista tiene fotos y ese elemento no, nombre en una línea (con puntos suspensivos, la excepción de la regla de no cortar texto), insignias bajo el nombre, precio a la derecha antes de agregar (17/24, 500, cifras tabulares; el anterior tachado debajo con `s`) y agregar como `t-iconbtn t-iconbtn--primary` de 44. La tarjeta reserva dos renglones para el nombre, pone el precio a la izquierda y agregar a la derecha, y las insignias en `t-card-tag` sobre la foto a 8. No disponible: insignia `t-badge--muted`, `is-off` en el precio y un chevron en lugar de agregar. Agregar es la excepción con nombre a un solo destino por tarjeta: sin opciones obligatorias agrega uno con lo predeterminado y el producto lo confirma con un Toast; con opciones obligatorias abre la hoja del elemento, y tocar fuera de agregar la abre también. Qué elementos muestran agregar es del producto.
+
+Las marcas de WhatsApp, Instagram y Facebook están en `icons.brand` de los tokens (simple-icons, CC0). Van en una sola tinta, la del contexto, con `t-ico t-ico--brand` (glifo de 20 en una caja de 24), nunca en los colores de la marca. Como botón de icono, el `aria-label` nombra la red y el negocio ("Instagram de la tienda"); al inicio de una línea van dentro de `t-icircle`.
 
 ## Tests
 

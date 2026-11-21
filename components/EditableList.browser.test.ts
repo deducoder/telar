@@ -57,4 +57,19 @@ describe('EditableList in a real browser', () => {
 			await page.close();
 		}
 	});
+
+	it('lets the name grow up to the remove button when there is no amount', async () => {
+		for (const theme of ['light', 'dark'] as const) {
+			const page = await openFixture('EditableListFixture', { theme, props: { nameOnly: '1' } });
+			try {
+				expect(await page.raw.locator('.t-rep-row .t-affix').count()).toBe(0);
+				const name = await page.rect('.t-rep-row:nth-of-type(1) > .t-input');
+				const remove = await page.rect('.t-rep-row:nth-of-type(1) > .t-iconbtn');
+				expect(Math.round(remove.left - name.right), theme).toBe(4);
+				expect(name.width).toBeGreaterThan(200);
+			} finally {
+				await page.close();
+			}
+		}
+	});
 });

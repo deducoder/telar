@@ -1,0 +1,125 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+
+afterAll(closeHarness);
+
+const phone = { width: 360, height: 760, touch: true } as const;
+
+for (const theme of ['light', 'dark'] as const) {
+	describe(`FlowScreen (${theme})`, () => {
+		it('has the three fixed zones: back and help on top 8 from the edge, content, and the actions below', async () => {
+			const page = await openFixture('FlowFixture', { theme, ...phone });
+			try {
+				const back = await page.rect('#back');
+				const help = await page.rect('#help');
+				expect(Math.round(back.left)).toBe(8);
+				expect(Math.round(360 - help.right)).toBe(8);
+				const top = await page.rect('.t-flow-top');
+				expect(Math.round(top.height)).toBe(48);
+				const content = await page.rect('.t-flow-content');
+				expect(Math.round(content.left)).toBe(16);
+				const primary = await page.rect('#primary');
+				expect(Math.round(primary.left)).toBe(16);
+				expect(Math.round(primary.width)).toBe(328);
+				const foot = await page.rect('#foot-link');
+				expect(foot.height).toBeGreaterThanOrEqual(24);
+				const pad = await page.evaluate<number[]>(`(() => { const s = getComputedStyle(document.querySelector('#foot-link'), '::before'); return [parseFloat(s.top), parseFloat(s.bottom)]; })()`);
+				expect(pad).toEqual([-10, -10]);
+			} finally {
+				await page.close();
+			}
+		});
+
+		for (const [line, at] of [['high', 112], ['mid', 176], ['short', 240]] as const) {
+			it(`starts the title on line ${at} in every variant of a ${line} screen`, async () => {
+				const tops: number[] = [];
+				for (const variant of ['plain', 'notice']) {
+					const page = await openFixture('FlowFixture', { theme, props: { line, variant }, ...phone });
+					try {
+						tops.push(Math.round((await page.rect('#title')).top));
+						expect(Math.round((await page.rect('.t-flow-content')).top)).toBe(at);
+					} finally {
+						await page.close();
+					}
+				}
+				expect(tops).toEqual([at, at]);
+			});
+		}
+
+		it('keeps the main action in the same place with or without a text action, and reserves 56 for it', async () => {
+			const tops: number[] = [];
+			for (const secondary of ['', 'yes']) {
+				const page = await openFixture('FlowFixture', { theme, props: { secondary }, ...phone });
+				try {
+					tops.push(Math.round((await page.rect('#primary')).top));
+					const slot = await page.evaluate<number>(`document.querySelector('.t-flow-bottom > .slot, .t-flow-bottom > #text').getBoundingClientRect().height`);
+					expect(Math.round(slot)).toBe(56);
+				} finally {
+					await page.close();
+				}
+			}
+			expect(tops[0]).toBe(tops[1]);
+		});
+
+		it('takes the notice in the place of the subtitle', async () => {
+			const page = await openFixture('FlowFixture', { theme, props: { variant: 'notice' }, ...phone });
+			try {
+				const title = await page.rect('#title');
+				const notice = await page.rect('#notice');
+				expect(Math.round(notice.top - title.bottom)).toBe(8);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('shows the elevation only when content passes under the zone below', async () => {
+			const still = await openFixture('FlowFixture', { theme, ...phone });
+			try {
+				await still.raw.waitForTimeout(100);
+				expect(await still.evaluate<boolean>(`document.querySelector('.t-flowscreen').classList.contains('is-scrolled')`)).toBe(false);
+				expect((await still.style('#primary', ['boxShadow'])).boxShadow).toBe('none');
+			} finally {
+				await still.close();
+			}
+			const long = await openFixture('FlowFixture', { theme, props: { tall: 'yes' }, ...phone });
+			try {
+				await long.raw.waitForFunction(() => document.querySelector('.t-flowscreen')!.classList.contains('is-scrolled'));
+				expect((await long.style('#primary', ['boxShadow'])).boxShadow).not.toBe('none');
+			} finally {
+				await long.close();
+			}
+		});
+
+		it('lifts the content to line 112 and hides the foot and the reserved space with the keyboard open', async () => {
+			const page = await openFixture('FlowFixture', { theme, props: { line: 'short', secondary: '' }, ...phone });
+			try {
+				expect(Math.round((await page.rect('.t-flow-content')).top)).toBe(240);
+				await page.evaluate(`document.querySelector('.t-flowscreen').classList.add('is-keyboard')`);
+				expect(Math.round((await page.rect('.t-flow-content')).top)).toBe(112);
+				expect((await page.style('#foot', ['display'])).display).toBe('none');
+				expect((await page.style('.t-flow-bottom > .slot', ['display'])).display).toBe('none');
+			} finally {
+				await page.close();
+			}
+		});
+		it('does not take over the --line color of the theme with the title line', async () => {
+			const page = await openFixture('FlowFixture', { theme, props: { line: 'mid' }, ...phone });
+			try {
+				const inside = await page.evaluate<string>(`getComputedStyle(document.querySelector('.t-flowscreen')).getPropertyValue('--line').trim()`);
+				const outside = await page.evaluate<string>(`getComputedStyle(document.querySelector('.telar')).getPropertyValue('--line').trim()`);
+				expect(inside).toBe(outside);
+			} finally {
+				await page.close();
+			}
+		});
+		it('starts the title of a state on the line with its icon 64 above it', async () => {
+			const page = await openFixture('FlowFixture', { theme, props: { line: 'mid', variant: 'state' }, ...phone });
+			try {
+				expect(Math.round((await page.rect('#title')).top)).toBe(176);
+				expect(Math.round((await page.rect('.t-statehead .ico')).top)).toBe(112);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
