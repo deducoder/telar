@@ -85,6 +85,8 @@
 	"t-iconbtn--plain",
 	"t-iconbtn--primary",
 	"t-iconbtn--solid",
+	"t-ident",
+	"t-ident-img",
 	"t-img",
 	"t-img--16x9",
 	"t-img--1x1",
