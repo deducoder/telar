@@ -129,4 +129,14 @@ describe('CodeDisplay', () => {
 		render({ onopen: vi.fn() });
 		expect(q('.t-code').getAttribute('role')).toBeNull();
 	});
+	it('draws only the QR and where it leads, with no code row and no copy button, when it is QR only', () => {
+		render({ value: 'https://negocio.ejemplo/pagina', label: 'negocio.ejemplo/pagina', qrOnly: true });
+		const code = q('.t-code');
+		expect(code.classList.contains('t-code--qr')).toBe(true);
+		expect(code.querySelector('.val')).toBeNull();
+		expect(code.querySelector('button')).toBeNull();
+		expect(code.querySelector('.t-code-v')).toBeNull();
+		expect(q('.t-code > .t-code-l').textContent).toBe('negocio.ejemplo/pagina');
+		expect(q('.t-qrtile > svg.t-qr').getAttribute('aria-label')).toBe('QR code');
+	});
 });

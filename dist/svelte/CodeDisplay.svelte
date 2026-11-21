@@ -8,6 +8,8 @@
 		qrLabel: string;
 		copyLabel: string;
 		compact?: boolean;
+		/** A code that is downloaded or printed and has no short code to dictate: only the QR, and `label` says where it leads. */
+		qrOnly?: boolean;
 		/** Runs after the code is copied: the product shows its toast. */
 		oncopy?: (value: string) => void;
 		oncopyerror?: (value: string) => void;
@@ -15,7 +17,7 @@
 		onopen?: () => void;
 	}
 
-	let { value, label, qrLabel, copyLabel, compact = false, oncopy, oncopyerror, onopen }: Props = $props();
+	let { value, label, qrLabel, copyLabel, compact = false, qrOnly = false, oncopy, oncopyerror, onopen }: Props = $props();
 
 	const COPY = 'M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z';
 
@@ -65,7 +67,12 @@
 	</button>
 {/snippet}
 
-{#if compact}
+{#if qrOnly}
+	<div class="t-code t-code--qr">
+		{@render tile()}
+		<span class="t-code-l">{label}</span>
+	</div>
+{:else if compact}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div class="t-code t-code--compact" onclick={() => onopen?.()}>
 		{@render tile()}
