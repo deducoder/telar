@@ -1,0 +1,26 @@
+<script lang="ts">
+	import EditableList from '../../../../components/EditableList.svelte';
+
+	let { theme = 'light', panel = '328', count = '3' }: { theme?: string; panel?: string; count?: string } = $props();
+	const w = window as unknown as { __rows: string[] };
+	let rows = $state(Array.from({ length: Number(count) }, (_, i) => ({ id: `r${i + 1}`, name: `Option ${i + 1}`, amount: String(i * 10) })));
+	w.__rows = rows.map((row) => row.id);
+</script>
+
+<div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);padding:16px">
+	<section class="t-section" style="width:{panel}px">
+		<h4>Answers</h4>
+		<EditableList
+			bind:rows
+			nameLabel="Name"
+			amountLabel="Adds to the price"
+			moveLabel="Move"
+			removeLabel="Remove"
+			addLabel="Add answer"
+			prefix="+$"
+			help="Up to 12."
+			announce={(row, position, total) => `${row.name}, ${position} of ${total}`}
+			onreorder={(next) => (w.__rows = next.map((row) => row.id))}
+		/>
+	</section>
+</div>

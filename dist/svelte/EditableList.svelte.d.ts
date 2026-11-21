@@ -1,0 +1,36 @@
+interface Row {
+    id: string;
+    name: string;
+    amount: string;
+    /** An error of the product on one of the fields of the row. */
+    error?: {
+        field: 'name' | 'amount';
+        text: string;
+    };
+}
+interface Props {
+    rows: Row[];
+    /** Labels of the two fields, of the handle and of the remove and add buttons. */
+    nameLabel: string;
+    amountLabel: string;
+    moveLabel: string;
+    removeLabel: string;
+    addLabel: string;
+    /** The text before the amount, e.g. "+$". */
+    prefix: string;
+    /** The help under the list; the product says the max in it. */
+    help: string;
+    /** The sentence read after a move, e.g. "Option one, position 3 of 8". */
+    announce: (row: Row, position: number, total: number) => string;
+    /** The most rows there can be; the add button is disabled when they are reached. */
+    max?: number;
+    onadd?: (row: Row) => void;
+    /** A row left: the product shows its Toast with Undo and puts the row back at `index` if asked. */
+    onremove?: (row: Row, index: number) => void;
+    onreorder?: (rows: Row[]) => void;
+    /** A field of the row was left, the moment to validate it. */
+    onvalidate?: (row: Row) => void;
+}
+declare const EditableList: import("svelte").Component<Props, {}, "rows">;
+type EditableList = ReturnType<typeof EditableList>;
+export default EditableList;
