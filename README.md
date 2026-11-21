@@ -206,6 +206,16 @@ Textos del producto: `label` y el `label` de cada elemento en `items`. El botón
 
 Cada elemento lleva `value`, `danger`, `separated` e `icon` opcionales (`icon` es el trazo de un icono de 960 unidades, igual que en la hoja de acciones); `onselect` recibe el `value`. `center` lo abre centrado bajo su botón. Se alinea al borde derecho de su botón, o al izquierdo si así no cabe, y se abre hacia arriba si abajo no cabe.
 
+### MultiChoice
+
+```js
+import MultiChoice from "telar/components/MultiChoice.svelte";
+```
+
+Textos del producto: `label`, el `label` (y el `detail`, si lo hay) de cada opción en `options`, `doneLabel`, `closeLabel`, `summary` (una función que recibe las opciones elegidas y devuelve el texto de la primera línea, como "Dos, Cinco") y `count` (recibe cuántas hay elegidas y cuántas opciones son, y devuelve la segunda línea, como "2 de 9"). `value` es la lista de `value` elegidos y se liga con `bind:value`.
+
+Con seis opciones o menos son filas de elección con su check en línea. Con más de seis es una fila de enlace de dos líneas con lo elegido y la cuenta, que al tocarla abre una sección de hoja (`section`, por defecto) con las filas de elección y el botón Listo; cada cambio se aplica al marcarlo y Listo regresa a la fila con la selección nueva. `onchange` recibe la lista nueva.
+
 ### OptionGroup
 
 ```js
