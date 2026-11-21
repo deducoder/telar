@@ -11,6 +11,10 @@
 		danger?: boolean;
 		/** Path data of a 960-unit icon, as in `t-ico`. */
 		icon?: string;
+		/** Shown but not available now: muted, focusable and announced as disabled; choosing it does nothing. */
+		off?: boolean;
+		/** Why an action is off, on a second line. */
+		reason?: string;
 	}
 
 	interface Props {
@@ -35,6 +39,7 @@
 		onselect
 	}: Props = $props();
 
+	const uid = $props.id();
 	const wide = new MediaQuery('min-width: 1024px');
 	const desktop = $derived(wide.current);
 
@@ -50,6 +55,7 @@
 	let dragging = false;
 
 	function choose(value: string) {
+		if (actions.find((a) => a.value === value)?.off) return;
 		open = false;
 		onselect?.(value);
 	}
@@ -103,10 +109,12 @@
 			{#if i === firstDanger}<hr />{/if}
 			<button
 				type="button"
-				class={action.danger ? 'danger' : undefined}
+				class={[action.danger && 'danger', action.off && 'is-off']}
+				aria-disabled={action.off ? 'true' : undefined}
+				aria-describedby={action.off && action.reason ? `${uid}-${action.value}` : undefined}
 				data-initial={i === 0 ? '' : undefined}
 				onclick={() => choose(action.value)}
-			>{#if action.icon}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={action.icon} /></svg>{/if}{action.label}</button
+			>{#if action.icon}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={action.icon} /></svg>{/if}{#if action.off && action.reason}<span class="t-menu-two">{action.label}<small id="{uid}-{action.value}">{action.reason}</small></span>{:else}{action.label}{/if}</button
 			>
 		{/each}
 	</Layer>
