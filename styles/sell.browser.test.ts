@@ -1,0 +1,92 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+
+afterAll(closeHarness);
+
+const probe = (variable: string, prop: string) =>
+	`(() => { const e = document.createElement('i'); e.style.${prop} = 'var(${variable})'; document.querySelector('.telar').append(e); const c = getComputedStyle(e).${prop}; e.remove(); return c; })()`;
+
+for (const theme of ['light', 'dark'] as const) {
+	describe(`row and photo card that sell (${theme})`, () => {
+		it('puts a 48 thumb, one line of name, the price 17/24 at 500 tabular, and a 44 accent add button', async () => {
+			const page = await openFixture('SellFixture', { theme });
+			try {
+				const thumb = await page.rect('#r1 .t-img--thumb');
+				expect([Math.round(thumb.width), Math.round(thumb.height)]).toEqual([48, 48]);
+				const price = await page.style('#r1 .t-row-price b', ['fontSize', 'lineHeight', 'fontWeight', 'fontVariantNumeric']);
+				expect([price.fontSize, price.lineHeight, price.fontWeight]).toEqual(['17px', '24px', '500']);
+				expect(price.fontVariantNumeric).toContain('tabular-nums');
+				const btn = await page.rect('#r1 .t-iconbtn');
+				expect([Math.round(btn.width), Math.round(btn.height)]).toEqual([44, 44]);
+				expect((await page.style('#r1 .t-iconbtn', ['backgroundColor'])).backgroundColor).toBe(await page.evaluate<string>(probe('--accent', 'backgroundColor')));
+				const p = await page.rect('#r1 .t-row-price');
+				expect(p.right).toBeLessThanOrEqual(btn.left);
+				const long = await page.rect('#long');
+				expect(Math.round(long.height)).toBe(24);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('keeps the prices in one column and starts the text on the same line with or without a photo', async () => {
+			const page = await openFixture('SellFixture', { theme });
+			try {
+				const rights = await page.evaluate<number[]>(`['#r1','#r2','#r3'].map((r) => document.querySelector(r + ' .t-row-price').getBoundingClientRect().right)`);
+				expect(new Set(rights.map(Math.round)).size).toBe(1);
+				const lefts = await page.evaluate<number[]>(`['#r1','#r2'].map((r) => document.querySelector(r + ' .t-row-b').getBoundingClientRect().left)`);
+				expect(Math.round(lefts[0])).toBe(Math.round(lefts[1]));
+				const empty = await page.rect('#r2 .t-thumb-empty');
+				expect([Math.round(empty.width), Math.round(empty.height)]).toEqual([48, 48]);
+				expect((await page.style('#r2 .t-thumb-empty', ['backgroundColor', 'color'])).backgroundColor).toBe(await page.evaluate<string>(probe('--surface', 'backgroundColor')));
+				expect((await page.style('#r2 .t-thumb-empty', ['color'])).color).toBe(await page.evaluate<string>(probe('--text-muted', 'color')));
+				const icon = await page.rect('#r2 .t-thumb-empty .t-ico');
+				expect(Math.round(icon.width)).toBe(20);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('strikes the previous price below the current one and mutes an unavailable item', async () => {
+			const page = await openFixture('SellFixture', { theme });
+			try {
+				const now = await page.rect('#now');
+				const was = await page.rect('#was');
+				expect(was.top).toBeGreaterThanOrEqual(now.bottom - 0.5);
+				const s = await page.style('#was', ['textDecorationLine', 'fontSize']);
+				expect(s.textDecorationLine).toBe('line-through');
+				expect(s.fontSize).toBe('13px');
+				const off = await page.style('#off-price b', ['fontWeight', 'color']);
+				expect(off.fontWeight).toBe('400');
+				expect(off.color).toBe(await page.evaluate<string>(probe('--text-muted', 'color')));
+				expect(await page.evaluate<number>(`document.querySelectorAll('#r4 .t-iconbtn').length`)).toBe(0);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('reserves two lines for the card name, aligns the foot across the grid and puts tags over the photo at 8', async () => {
+			const page = await openFixture('SellFixture', { theme });
+			try {
+				const h1 = await page.rect('#c1h');
+				const h2 = await page.rect('#c2h');
+				expect(Math.round(h1.height)).toBe(56);
+				expect(Math.round(h2.height)).toBe(56);
+				const foots = await page.evaluate<number[]>(`['#c1','#c2'].map((c) => document.querySelector(c + ' .t-card-foot-sell').getBoundingClientRect().top)`);
+				expect(Math.round(foots[0])).toBe(Math.round(foots[1]));
+				const photo = await page.rect('#c2 .t-card-ph');
+				const tag = await page.rect('#c2 .t-card-tag');
+				expect([Math.round(tag.left - photo.left), Math.round(tag.top - photo.top)]).toEqual([8, 8]);
+				expect((await page.style('#promo', ['backgroundColor'])).backgroundColor).toBe(await page.evaluate<string>(probe('--accent-tint', 'backgroundColor')));
+				expect((await page.style('#c-off', ['backgroundColor'])).backgroundColor).toBe(await page.evaluate<string>(probe('--surface-raised', 'backgroundColor')));
+				const price = await page.style('#c2 .t-card-price b', ['fontSize', 'lineHeight', 'fontWeight']);
+				expect([price.fontSize, price.lineHeight, price.fontWeight]).toEqual(['15px', '20px', '500']);
+				const add = await page.rect('#c2 .t-iconbtn');
+				const foot = await page.rect('#c2 .t-card-foot-sell');
+				expect(Math.round(add.width)).toBe(44);
+				expect(add.right).toBeLessThanOrEqual(foot.right + 0.5);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
