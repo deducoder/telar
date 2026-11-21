@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { chromium, type Browser, type BrowserContext, type CDPSession, type Page } from 'playwright';
@@ -8,13 +11,18 @@ const repo = fileURLToPath(new URL('../../../', import.meta.url));
 
 let server: Promise<ViteDevServer> | undefined;
 let browser: Promise<Browser> | undefined;
+let cacheDir: string | undefined;
 
 function startServer(): Promise<ViteDevServer> {
 	server ??= (async () => {
+		// Every test file starts its own server. Servers that share node_modules/.vite re-bundle the dependencies
+		// under each other and reload the page of a test that is running, so each one keeps its own cache.
+		cacheDir = mkdtempSync(join(tmpdir(), 'telar-vite-'));
 		const vite = await createServer({
 			root: here,
 			configFile: false,
 			logLevel: 'silent',
+			cacheDir,
 			plugins: [svelte({ configFile: false })],
 			resolve: { conditions: ['browser'] },
 			server: { port: 0, host: '127.0.0.1', fs: { allow: [repo] } }
@@ -30,12 +38,18 @@ function startBrowser(): Promise<Browser> {
 	return browser;
 }
 
+/** Where the Vite server of this harness keeps its pre-bundled dependencies. */
+export async function serverCacheDir(): Promise<string> {
+	return (await startServer()).config.cacheDir;
+}
+
 /** Stops the browser and the server the harness started. Call it once, after the last test of a file. */
 export async function closeHarness(): Promise<void> {
-	const [b, s] = [browser, server];
-	browser = server = undefined;
+	const [b, s, dir] = [browser, server, cacheDir];
+	browser = server = cacheDir = undefined;
 	await (await b)?.close();
 	await (await s)?.close();
+	if (dir) rmSync(dir, { recursive: true, force: true });
 }
 
 export interface Point {
