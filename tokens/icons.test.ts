@@ -13,6 +13,10 @@ describe('icon set', () => {
 		for (const name of ['mark_email_read', 'link_off', 'block', 'cloud_off']) expect(names, name).toContain(name);
 	});
 
+	it('has the gift icon of the reward stamps (canvas v136)', () => {
+		expect(base.map((icon) => icon.name)).toContain('redeem');
+	});
+
 	it('has no icon twice and every icon has a path', () => {
 		const names = base.map((icon) => icon.name);
 		expect(new Set(names).size).toBe(names.length);

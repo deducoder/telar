@@ -139,4 +139,63 @@ describe('CodeDisplay', () => {
 		expect(q('.t-code > .t-code-l').textContent).toBe('negocio.ejemplo/pagina');
 		expect(q('.t-qrtile > svg.t-qr').getAttribute('aria-label')).toBe('QR code');
 	});
+	describe('as a reward card', () => {
+		const stamps = (earned: number) => ({ total: 10, earned, label: `${earned} de 10 sellos` });
+		const card = (props: Record<string, unknown> = {}) =>
+			render({ title: 'Café de regalo', progress: '4 de 10 · te faltan 6', stamps: stamps(4), ...props });
+		const marks = () => [...document.querySelectorAll<HTMLElement>('.t-stamps > .t-stamp')];
+
+		it('goes in a box with the title, the progress line, the stamps and then the QR and the code unchanged', () => {
+			card();
+			const box = q('.t-code');
+			expect(box.classList.contains('t-code--card')).toBe(true);
+			expect([...box.children].map((el) => el.className.split(' ')[0])).toEqual(['t-code-head', 't-stamps', 't-qrtile', 't-code-v', 't-code-l']);
+			expect(q('.t-code-head > h3').textContent).toBe('Café de regalo');
+			expect(q('.t-code-head > p').textContent).toBe('4 de 10 · te faltan 6');
+			expect(q('.t-code-v > .val').textContent).toBe('7F3K');
+		});
+
+		it('is not a card without a title', () => {
+			render({ stamps: stamps(4) });
+			expect(q('.t-code').classList.contains('t-code--card')).toBe(false);
+			expect(document.querySelector('.t-stamps')).toBeNull();
+		});
+
+		it('shows earned stamps with a check, pending ones with their number and the last one as the gift', () => {
+			card();
+			expect(marks()).toHaveLength(10);
+			marks().slice(0, 4).forEach((m) => {
+				expect(m.classList.contains('is-on')).toBe(true);
+				expect(m.querySelector('svg.t-ico')).not.toBeNull();
+			});
+			marks().slice(4, 9).forEach((m, i) => {
+				expect(m.classList.contains('is-on')).toBe(false);
+				expect(m.textContent!.trim()).toBe(String(i + 5));
+			});
+			const gift = marks()[9];
+			expect(gift.classList.contains('t-stamp--gift')).toBe(true);
+			expect(gift.classList.contains('is-on')).toBe(false);
+			expect(gift.querySelector('svg.t-ico')).not.toBeNull();
+		});
+
+		it('is read as one thing, not stamp by stamp', () => {
+			card();
+			const group = q('.t-stamps');
+			expect(group.getAttribute('role')).toBe('img');
+			expect(group.getAttribute('aria-label')).toBe('4 de 10 sellos');
+			expect(group.querySelectorAll('[aria-hidden="true"], svg[aria-hidden="true"]').length).toBeGreaterThan(0);
+		});
+
+		it('fills the gift stamp when the card is complete', () => {
+			card({ stamps: stamps(10) });
+			expect(marks().every((m) => m.classList.contains('is-on'))).toBe(true);
+			expect(marks()[9].classList.contains('t-stamp--gift')).toBe(true);
+		});
+
+		it('says it is paused with the progress line and no other change', () => {
+			card({ paused: true, progress: 'En pausa · 4 de 10' });
+			expect(q('.t-code').classList.contains('is-paused')).toBe(true);
+			expect(q('.t-code-head > p').textContent).toBe('En pausa · 4 de 10');
+		});
+	});
 });
