@@ -4,10 +4,10 @@ import { flushSync, mount, unmount } from 'svelte';
 import NumberPair from './NumberPair.svelte';
 
 let mounted: Record<string, unknown> | undefined;
-const state = { first: 3, second: 2 };
 
 function setup(props: Record<string, unknown> = {}) {
-	const live = $state({ first: 3, second: 2, ...props });
+	const { margin, ...values } = props;
+	const live = $state({ first: 3, second: 2, ...values });
 	mounted = mount(NumberPair, {
 		target: document.body,
 		props: {
@@ -16,6 +16,7 @@ function setup(props: Record<string, unknown> = {}) {
 			decreaseLabel: 'Menos',
 			increaseLabel: 'Más',
 			help: 'Paga 2 de cada 3.',
+			...(margin === undefined ? {} : { margin }),
 			get first() {
 				return live.first;
 			},
@@ -31,7 +32,6 @@ function setup(props: Record<string, unknown> = {}) {
 		} as never
 	});
 	flushSync();
-	Object.assign(state, live);
 	return live;
 }
 
@@ -46,24 +46,27 @@ afterEach(() => {
 });
 
 describe('NumberPair', () => {
-	it('puts two field steppers side by side with their labels and the help in words under them', () => {
+	it('puts two field steppers side by side with their labels and the help in words under them, inside one field', () => {
 		setup();
 		expect(steppers()).toHaveLength(2);
 		expect(steppers().map((s) => s.querySelector('.t-label')?.textContent)).toEqual(['Lleva', 'Paga']);
 		expect(steppers().every((s) => s.querySelector('.t-stepper--field'))).toBe(true);
 		expect(inputs()).toEqual(['3', '2']);
-		expect(document.querySelector('.t-pair + .t-help')?.textContent).toBe('Paga 2 de cada 3.');
+		const pair = document.querySelector('.t-pair')!;
+		expect(pair.parentElement?.classList.contains('t-field')).toBe(true);
+		expect(pair.nextElementSibling?.classList.contains('t-help')).toBe(true);
+		expect(pair.nextElementSibling?.textContent).toBe('Paga 2 de cada 3.');
 	});
 
-	it('turns off the + of the limited number at its limit, with no error', () => {
-		setup({ first: 3, second: 3 });
+	it('turns off the + of the limited number one below the other, with no error', () => {
+		setup({ first: 3, second: 2 });
 		expect(button(1, 'Más').disabled).toBe(true);
 		expect(document.querySelector('.t-help--error')).toBeNull();
 		expect(button(0, 'Más').disabled).toBe(false);
 	});
 
-	it('lets the limited number go up until it reaches the other', () => {
-		const live = setup({ first: 3, second: 2 });
+	it('lets the limited number go up until one below the other', () => {
+		const live = setup({ first: 4, second: 2 });
 		button(1, 'Más').click();
 		flushSync();
 		expect(live.second).toBe(3);
@@ -71,19 +74,32 @@ describe('NumberPair', () => {
 	});
 
 	it('lowers the other number with the limiting one down to its limit', () => {
-		const live = setup({ first: 3, second: 3 });
+		const live = setup({ first: 3, second: 2 });
 		button(0, 'Menos').click();
 		flushSync();
 		expect(live.first).toBe(2);
-		expect(live.second).toBe(2);
-		expect(inputs()).toEqual(['2', '2']);
+		expect(live.second).toBe(1);
+		expect(inputs()).toEqual(['2', '1']);
 	});
 
 	it('does not touch the other number when the limiting one still leaves it inside its limit', () => {
-		const live = setup({ first: 4, second: 2 });
+		const live = setup({ first: 5, second: 2 });
 		button(0, 'Menos').click();
 		flushSync();
-		expect(live.first).toBe(3);
+		expect(live.first).toBe(4);
 		expect(live.second).toBe(2);
+	});
+
+	it('keeps the first number from going so low that the second has no value', () => {
+		setup({ first: 2, second: 1 });
+		expect(button(0, 'Menos').disabled).toBe(true);
+	});
+
+	it('lets the product change the margin: with 0 the second can equal the first', () => {
+		const live = setup({ first: 3, second: 2, margin: 0 });
+		button(1, 'Más').click();
+		flushSync();
+		expect(live.second).toBe(3);
+		expect(button(1, 'Más').disabled).toBe(true);
 	});
 });

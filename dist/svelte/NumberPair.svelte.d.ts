@@ -1,5 +1,5 @@
 interface Props {
-    /** The number that limits the other: the second never goes above it. */
+    /** The number that limits the other: the second stays `margin` below it. */
     first: number;
     second: number;
     /** Labels of the two fields, and of the buttons of both. */
@@ -11,6 +11,8 @@ interface Props {
     help: string;
     /** The lowest either number goes. */
     min?: number;
+    /** How far below the first the second stays at most. With 0 they can be equal. */
+    margin?: number;
     /** The highest the first number goes. */
     max?: number;
 }
