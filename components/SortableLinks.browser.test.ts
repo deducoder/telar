@@ -45,4 +45,17 @@ describe('SortableLinks in a real browser', () => {
 			await page.close();
 		}
 	});
+
+	it('puts the help 8 below the group of rows, as the canvas draws it', async () => {
+		for (const theme of ['light', 'dark'] as const) {
+			const page = await openFixture('SortableLinksFixture', { theme });
+			try {
+				const group = await page.rect('.t-group');
+				const help = await page.rect('.t-group + .t-help');
+				expect(help.top - group.bottom, theme).toBe(8);
+			} finally {
+				await page.close();
+			}
+		}
+	});
 });

@@ -156,4 +156,4 @@
 		{/each}
 	</div>
 </div>
-{#if help}<span class="t-help">{help}</span>{/if}
+{#if help}<span class="t-help" style:margin-top="var(--space-2)">{help}</span>{/if}
