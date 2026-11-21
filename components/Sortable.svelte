@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Grip from './Grip.svelte';
+
 	interface Item {
 		id: string;
 		label: string;
@@ -20,7 +22,6 @@
 
 	let { items = $bindable(), moveLabel, help, announce, scroller, onreorder }: Props = $props();
 
-	const GRIP = 'M360-160q-33 0-56.5-23.5T280-240q0-33 23.5-56.5T360-320q33 0 56.5 23.5T440-240q0 33-23.5 56.5T360-160Zm240 0q-33 0-56.5-23.5T520-240q0-33 23.5-56.5T600-320q33 0 56.5 23.5T680-240q0 33-23.5 56.5T600-160ZM360-400q-33 0-56.5-23.5T280-480q0-33 23.5-56.5T360-560q33 0 56.5 23.5T440-480q0 33-23.5 56.5T360-400Zm240 0q-33 0-56.5-23.5T520-480q0-33 23.5-56.5T600-560q33 0 56.5 23.5T680-480q0 33-23.5 56.5T600-400ZM360-640q-33 0-56.5-23.5T280-720q0-33 23.5-56.5T360-800q33 0 56.5 23.5T440-720q0 33-23.5 56.5T360-640Zm240 0q-33 0-56.5-23.5T520-720q0-33 23.5-56.5T600-800q33 0 56.5 23.5T680-720q0 33-23.5 56.5T600-640Z';
 	const EDGE = 48;
 	const STEP = 8;
 
@@ -40,17 +41,32 @@
 		spoken = announce(moved, next.indexOf(moved) + 1, next.length);
 	}
 
-	function onkeydown(e: KeyboardEvent, i: number) {
-		const to = e.key === 'ArrowUp' ? i - 1 : e.key === 'ArrowDown' ? i + 1 : -1;
+	/** The row a keyboard lift started with, and where it was. */
+	let lifted = $state<{ id: string; from: number } | null>(null);
+
+	function step(i: number, by: -1 | 1) {
+		const to = i + by;
 		if (to < 0 || to >= items.length) return;
-		e.preventDefault();
-		const grip = e.currentTarget as HTMLElement;
 		const moved = items[i];
 		const next = [...items];
 		next.splice(i, 1);
 		next.splice(to, 0, moved);
 		commit(next, moved);
-		queueMicrotask(() => grip.closest('.t-sort')?.querySelectorAll<HTMLElement>('.grip')[to]?.focus());
+		refocus(to);
+	}
+
+	function cancel(item: Item) {
+		const from = lifted?.from ?? items.findIndex((i) => i.id === item.id);
+		lifted = null;
+		if (items.findIndex((i) => i.id === item.id) === from) return;
+		const next = items.filter((i) => i.id !== item.id);
+		next.splice(from, 0, item);
+		commit(next, item);
+		refocus(from);
+	}
+
+	function refocus(i: number) {
+		queueMicrotask(() => list?.querySelectorAll<HTMLElement>('.t-grip')[i]?.focus());
 	}
 
 	function nearEdge(y: number) {
@@ -116,20 +132,19 @@
 		<div
 			class="it"
 			class:no-grip={!several}
-			class:is-lifted={dragId === item.id}
+			class:is-lifted={dragId === item.id || lifted?.id === item.id}
 			style:transform={dragId === item.id ? `translate(6px, ${dy}px)` : undefined}
 		>
 			{#if several}
-				<button
-					type="button"
-					class="grip"
+				<Grip
+					label={moveLabel}
 					style="touch-action:none"
-					aria-label={moveLabel}
 					onpointerdown={(e) => down(e, item)}
-					onkeydown={(e) => onkeydown(e, i)}
-				>
-					<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={GRIP} /></svg>
-				</button>
+					onlift={() => (lifted = { id: item.id, from: items.indexOf(item) })}
+					onmove={(by) => step(items.indexOf(item), by)}
+					ondrop={() => (lifted = null)}
+					oncancel={() => cancel(item)}
+				/>
 			{/if}
 			<span>{item.label}{#if item.detail}<small>{item.detail}</small>{/if}</span>
 		</div>

@@ -8,6 +8,8 @@
 		increaseLabel: string;
 		/** Label of the button that replaces "less" at the minimum of a small stepper. */
 		removeLabel?: string;
+		/** What a small stepper says when it reaches its max, e.g. "Max 2"; it is read aloud, not shown. */
+		maxText?: string;
 		/** Label of the field and the range text its help shows, e.g. "From 1 to 10.". */
 		label?: string;
 		rangeText?: string;
@@ -22,6 +24,7 @@
 		decreaseLabel,
 		increaseLabel,
 		removeLabel = '',
+		maxText = '',
 		label = '',
 		rangeText = '',
 		onremove
@@ -44,7 +47,8 @@
 
 	const small = $derived(variant === 'small');
 	const field = $derived(variant === 'field');
-	const removing = $derived(small && value <= min);
+	// A stepper that starts at 0 never removes: its less just stops at 0
+	const removing = $derived(small && min > 0 && value <= min);
 	const atMax = $derived(value >= max);
 	const atMin = $derived(value <= min);
 
@@ -162,4 +166,5 @@
 		<output aria-live="polite">{value}</output>
 		{@render plus()}
 	</div>
+	{#if maxText}<span class="t-vh" aria-live="polite">{atMax ? maxText : ''}</span>{/if}
 {/if}

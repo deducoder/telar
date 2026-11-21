@@ -1,5 +1,11 @@
+import { existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from './harness';
+import { closeHarness, openFixture, serverCacheDir } from './harness';
+
+const repo = fileURLToPath(new URL('../../../', import.meta.url));
 
 afterAll(closeHarness);
 
@@ -84,5 +90,24 @@ describe('the real browser harness', () => {
 		} finally {
 			await page.close();
 		}
+	});
+});
+
+describe('the vite cache of the harness', () => {
+	it("keeps the dependency cache of its server out of the repo's node_modules", async () => {
+		const page = await openFixture('Probe');
+		try {
+			const cache = await serverCacheDir();
+			expect(relative(repo, cache).startsWith('node_modules')).toBe(false);
+			expect(cache.startsWith(tmpdir())).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('removes that cache when the harness closes', async () => {
+		const cache = await serverCacheDir();
+		await closeHarness();
+		expect(existsSync(cache)).toBe(false);
 	});
 });

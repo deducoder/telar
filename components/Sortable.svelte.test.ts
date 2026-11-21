@@ -50,7 +50,7 @@ function render(props: Record<string, unknown> = {}) {
 }
 
 const rows = () => [...document.querySelectorAll<HTMLElement>('.t-sort .it')];
-const grips = () => [...document.querySelectorAll<HTMLButtonElement>('.t-sort .grip')];
+const grips = () => [...document.querySelectorAll<HTMLButtonElement>('.t-sort .t-grip')];
 const labels = () => rows().map((r) => r.querySelector('span')!.firstChild!.textContent);
 const live = () => document.querySelector<HTMLElement>('[aria-live="polite"]')!;
 
@@ -129,6 +129,45 @@ describe('Sortable', () => {
 		flushSync();
 		expect(labels()).toEqual(['Item 1', 'Item 2', 'Item 3', 'Item 4']);
 		expect(onreorder).toHaveBeenCalledTimes(2);
+	});
+
+	const key = (el: Element, name: string) => {
+		el.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+		flushSync();
+	};
+
+	it('lifts the row with Space, moves it with the arrows and drops it with Space or Enter', async () => {
+		const onreorder = render();
+		grips()[0].focus();
+		key(grips()[0], ' ');
+		expect(rows()[0].classList.contains('is-lifted')).toBe(true);
+		key(grips()[0], 'ArrowDown');
+		await Promise.resolve();
+		expect(labels()).toEqual(['Item 2', 'Item 1', 'Item 3', 'Item 4']);
+		expect(rows()[1].classList.contains('is-lifted')).toBe(true);
+		expect(live().textContent).toBe('Item 1, position 2 of 4');
+		key(grips()[1], 'Enter');
+		expect(rows().some((r) => r.classList.contains('is-lifted'))).toBe(false);
+		expect(labels()).toEqual(['Item 2', 'Item 1', 'Item 3', 'Item 4']);
+		expect(onreorder.mock.calls.at(-1)![0].map((i: { id: string }) => i.id)).toEqual(['i2', 'i1', 'i3', 'i4']);
+	});
+
+	it('puts the row back where it was with Escape and says so', async () => {
+		const onreorder = render();
+		grips()[1].focus();
+		key(grips()[1], ' ');
+		key(grips()[1], 'ArrowDown');
+		await Promise.resolve();
+		key(grips()[2], 'ArrowDown');
+		await Promise.resolve();
+		expect(labels()).toEqual(['Item 1', 'Item 3', 'Item 4', 'Item 2']);
+		key(grips()[3], 'Escape');
+		await Promise.resolve();
+		expect(labels()).toEqual(['Item 1', 'Item 2', 'Item 3', 'Item 4']);
+		expect(rows().some((r) => r.classList.contains('is-lifted'))).toBe(false);
+		expect(live().textContent).toBe('Item 2, position 2 of 4');
+		expect(onreorder.mock.calls.at(-1)![0].map((i: { id: string }) => i.id)).toEqual(['i1', 'i2', 'i3', 'i4']);
+		expect(document.activeElement).toBe(grips()[1]);
 	});
 
 	it('does not move past the ends', () => {

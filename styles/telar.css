@@ -346,6 +346,24 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-dl-row--2>span{display:flex;flex-direction:column;gap:2px;min-width:0}
 .t-dl-row--2 b{font:400 16px/24px var(--font-text)}
 .t-dl-row--2 small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
+/* Grip: the same handle wherever rows are reordered; 44 x 44 target */
+.t-grip{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--text-muted);cursor:grab}
+.t-grip:focus-visible{outline:1.5px solid var(--accent);outline-offset:-2px}
+/* Rows that sort and open: grip at left, the link row takes the rest */
+.t-dl>.t-srow{display:flex;align-items:center;flex-wrap:nowrap;gap:0;min-height:0;padding:0;border-top:0}
+.t-dl>.t-srow+.t-srow{background:linear-gradient(var(--line),var(--line)) 8px 0/calc(100% - 16px) 1px no-repeat}
+.t-srow>.t-grip{margin-left:-4px}
+.t-srow>.t-dl-row{flex:1;min-width:0;padding-left:0;background-image:none}
+/* Editable list: rows of loose fields, delete in the row, add at the end */
+.t-rep{display:flex;flex-direction:column;gap:8px}
+.t-rep-row{display:flex;align-items:center;gap:4px}
+.t-rep-row>.t-grip{margin-left:-12px}
+.t-rep-row>.t-input{flex:1;min-width:0}
+.t-rep-row>.t-affix{flex:none;width:96px}
+.t-rep-row>.t-affix>.pre{left:14px}
+.t-rep-row>.t-affix .t-input{padding-left:40px;font-variant-numeric:tabular-nums}
+.t-rep>.t-help--error{margin:-4px 0 0 36px}
+.t-rep>.t-btn{width:100%;margin:0}
 .t-sechead{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:8px -8px 8px 0}
 .t-sechead h3{margin:0;font:400 28px/36px var(--font-title)}
 .t-section{display:flex;flex-direction:column;gap:16px}

@@ -17,7 +17,7 @@ Después entra en una versión nueva de Telar: para pasarlo a código se declara
 Telar se instala por tag de Git, no por npm. Cada versión es un tag `vX.Y.Z` del repositorio privado `deducoder/telar`.
 
 ```sh
-npm install "git+ssh://git@github.com/deducoder/telar.git#v0.2.2"
+npm install "git+ssh://git@github.com/deducoder/telar.git#v0.3.0"
 ```
 
 En tu máquina basta con tu llave SSH de GitHub con acceso a `deducoder/telar`.
@@ -45,7 +45,7 @@ Si no usas esa acción, carga la llave a mano con `ssh-agent`, también antes de
     npm ci
 ```
 
-La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.2.2"`.
+La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.3.0"`.
 
 El paquete publica solo cuatro entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
 
@@ -144,6 +144,18 @@ Texto del producto: `title`. El contenido va en el snippet `children`.
 
 Con `id` recuerda abierto o cerrado mientras la persona siga en la pantalla. `count` es el conteo que siempre se ve.
 
+### EditableList
+
+```js
+import EditableList from "telar/components/EditableList.svelte";
+```
+
+Textos del producto: `nameLabel`, `amountLabel`, `moveLabel`, `removeLabel`, `addLabel`, `prefix` (lo que va antes del monto, como "+$"), `help` (la ayuda bajo la lista, donde el producto dice el máximo), `announce` (la frase que se lee tras mover una fila) y el `text` del error de cada fila.
+
+Es una lista de filas de campos en un solo nivel: asa, nombre que crece, monto de 96 con su prefijo y quitar. `rows` se liga con `bind:rows`; cada fila es `{ id, name, amount, error? }`, y `error` es `{ field: "name" | "amount", text }` para que el campo tome el borde de peligro y el texto salga bajo su fila. El producto valida cuando recibe `onvalidate(row)` (al salir de un campo) y al guardar.
+
+Agregar mete una fila al final con el foco en su nombre (`onadd`). Quitar es al instante, sin diálogo: `onremove(row, index)` para que el producto muestre un `Toast` con Deshacer de 6 s y, si se pide, la vuelva a poner en `index`. `max` deshabilita Agregar al llegar. Con una sola fila no hay asa. Se ordena con el puntero o el teclado (ver `Grip`) y `onreorder` recibe la lista nueva.
+
 ### Fab
 
 ```js
@@ -153,6 +165,16 @@ import Fab from "telar/components/Fab.svelte";
 Textos del producto: `label` (nombre accesible) e `icon` (el path del icono, de la iconografía de los tokens).
 
 Acepta los atributos de un `button`. Se pliega al bajar y se extiende al subir. `withTabBar` lo sube sobre la barra de pestañas y `hidden` lo quita mientras se ve la barra de resumen.
+
+### Grip
+
+```js
+import Grip from "telar/components/Grip.svelte";
+```
+
+Texto del producto: `label` (lo que lee un lector de pantalla, como "Mover").
+
+Es el asa de 44 × 44 que comparten todas las listas que se ordenan (`.t-grip`). Con Espacio levanta la fila (`onlift`), con las flechas pide moverla un lugar (`onmove` recibe -1 o 1), con Espacio o Enter la suelta (`ondrop`) y con Escape pide devolverla a su lugar (`oncancel`). El producto mueve la fila y avisa su nueva posición en una región `aria-live`; con una sola fila no se pone asa. `Sortable` ya la usa.
 
 ### Layer
 
@@ -183,6 +205,16 @@ import Menu from "telar/components/Menu.svelte";
 Textos del producto: `label` y el `label` de cada elemento en `items`. El botón que lo abre llega por el snippet `trigger`.
 
 Cada elemento lleva `value`, `danger`, `separated` e `icon` opcionales (`icon` es el trazo de un icono de 960 unidades, igual que en la hoja de acciones); `onselect` recibe el `value`. `center` lo abre centrado bajo su botón. Se alinea al borde derecho de su botón, o al izquierdo si así no cabe, y se abre hacia arriba si abajo no cabe.
+
+### MultiChoice
+
+```js
+import MultiChoice from "telar/components/MultiChoice.svelte";
+```
+
+Textos del producto: `label`, el `label` (y el `detail`, si lo hay) de cada opción en `options`, `doneLabel`, `closeLabel`, `summary` (una función que recibe las opciones elegidas y devuelve el texto de la primera línea, como "Dos, Cinco") y `count` (recibe cuántas hay elegidas y cuántas opciones son, y devuelve la segunda línea, como "2 de 9"). `value` es la lista de `value` elegidos y se liga con `bind:value`.
+
+Con seis opciones o menos son filas de elección con su check en línea. Con más de seis es una fila de enlace de dos líneas con lo elegido y la cuenta, que al tocarla abre una sección de hoja (`section`, por defecto) con las filas de elección y el botón Listo; cada cambio se aplica al marcarlo y Listo regresa a la fila con la selección nueva. `onchange` recibe la lista nueva.
 
 ### OptionGroup
 
@@ -254,7 +286,17 @@ import Sortable from "telar/components/Sortable.svelte";
 
 Textos del producto: `moveLabel`, `help`, `announce` (una función que arma la frase que se lee tras mover, como "Elemento uno, posición 3 de 8") y el `label` de cada elemento de `items`.
 
-Arrastre con el puntero o con las flechas en la manija. `onreorder` recibe la lista nueva. Con un solo elemento no hay manija ni ayuda.
+Arrastre con el puntero en el asa (`Grip`), o con el teclado: Espacio levanta la fila, las flechas la mueven, Espacio o Enter la sueltan y Escape la devuelve a su lugar. `onreorder` recibe la lista nueva. Con un solo elemento no hay manija ni ayuda.
+
+### SortableLinks
+
+```js
+import SortableLinks from "telar/components/SortableLinks.svelte";
+```
+
+Textos del producto: `moveLabel`, `announce` (la frase que se lee tras mover, como "Elemento uno, posición 3 de 8"), `help` (opcional: dice bajo la lista en qué orden se muestra) y el `label` y el `detail` de cada elemento de `items`; cada uno lleva además su `href`.
+
+Es una lista de filas que abren su detalle y que también se ordenan: el asa (`Grip`) a la izquierda y después la fila con su chevron, de una o dos líneas según tenga `detail`. Tocar la fila fuera del asa navega; solo el asa arrastra, con el puntero o con el teclado. `onreorder` recibe el orden nuevo al soltar. Con una sola fila no hay asa. `items` se liga con `bind:items`.
 
 ### Stepper
 
@@ -262,9 +304,11 @@ Arrastre con el puntero o con las flechas en la manija. `onreorder` recibe la li
 import Stepper from "telar/components/Stepper.svelte";
 ```
 
-Textos del producto: `decreaseLabel` e `increaseLabel`. `value` es el número actual.
+Textos del producto: `decreaseLabel` e `increaseLabel`, y `maxText` (opcional, como "Máximo 2"). `value` es el número actual.
 
 `variant` es `default`, `small` o `field`. `min` y `max` los pone el producto; en el máximo el más se apaga. En `field` el número se escribe, y `label` y `rangeText` (como "De 1 a 10.") dan el nombre y la ayuda del rango. El pequeño, en el mínimo, cambia "menos" por quitar (`removeLabel`) y solo emite `onremove`: quitar la línea es al instante, sin diálogo, y el producto muestra un Toast con Deshacer de 6 s.
+
+Para extras opcionales que empiezan en 0, pon el pequeño con `min={0}` dentro de una `t-line` con el nombre y el detalle del producto (como "+$12 · hasta 2"), sin precio de línea. En 0 el menos queda visible y apagado: nunca se vuelve quitar y nunca emite `onremove`. En el máximo el más se apaga y, si el producto da `maxText`, una región `aria-live` cortés lo anuncia. Una línea de pedido sin `min` sigue empezando en 1 y quitando en el mínimo.
 
 ### SummaryBar
 
