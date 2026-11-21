@@ -142,7 +142,17 @@ import Disclosure from "telar/components/Disclosure.svelte";
 
 Texto del producto: `title`. El contenido va en el snippet `children`.
 
-Con `id` recuerda abierto o cerrado mientras la persona siga en la pantalla. `count` es el conteo que siempre se ve.
+Con `id` recuerda abierto o cerrado mientras la persona siga en la pantalla. `count` es el conteo que siempre se ve. `summary` dice en palabras lo elegido ("· Todos") en lugar del conteo.
+
+### OptionalList
+
+```js
+import OptionalList from "telar/components/OptionalList.svelte";
+```
+
+Textos del producto: `title` (nombra lo que contiene la lista, como "Ingredientes") y `summary` (lo elegido en palabras: "Todos" si nada cambió, "Sin uno" o "Sin dos" si se quitaron; nunca una cuenta en dígitos). La lista va en el snippet `children`.
+
+Es la cabecera de `Disclosure` para una lista opcional al final de una hoja: lo que se puede quitar (todo incluido) o los extras (todo en 0). Empieza abierta; `folded` la deja plegada, y el producto decide cuándo (por ejemplo, con un interruptor del dueño, que no es de Telar). Lo obligatorio nunca se pliega. Con `id` recuerda abierto o plegado mientras la persona siga en la pantalla.
 
 ### EditableList
 
