@@ -78,12 +78,13 @@ describe('Toast', () => {
 		expect(ondismiss).toHaveBeenCalledWith(1);
 	});
 
-	it('lasts 6 s when it carries Undo, and Undo is the only action, as an underlined link', () => {
+	it('lasts 6 s when it carries Undo, and Undo is the only action, as an underlined text button', () => {
 		const onundo = vi.fn();
 		const { ondismiss } = show({ ...ok, undoLabel: 'Undo', onundo });
 		const buttons = toast()!.querySelectorAll('button');
 		expect(buttons).toHaveLength(1);
-		expect(buttons[0].classList.contains('t-link')).toBe(true);
+		expect(buttons[0].classList.contains('t-btn')).toBe(true);
+		expect(buttons[0].classList.contains('t-btn--text')).toBe(true);
 		vi.advanceTimersByTime(5999);
 		expect(ondismiss).not.toHaveBeenCalled();
 		vi.advanceTimersByTime(1);
