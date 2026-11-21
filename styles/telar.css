@@ -733,3 +733,9 @@ a.t-row:hover,a.t-row.is-hover,a.t-card--photo:hover,a.t-card--photo.is-hover,.t
 .t-card--sell>.t-card-foot-sell{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin:8px 0 0 14px}
 .t-card-price{display:inline-flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
 .t-card-price b{font:500 15px/20px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text)}
+/* Busy button (canvas v147) */
+.t-spin{width:20px;height:20px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:t-spin .8s linear infinite}
+@keyframes t-spin{to{transform:rotate(360deg)}}
+/* Not as the canvas: its rule loses to the global animation:none !important of reduced motion, so the spin would stand still. */
+@media (prefers-reduced-motion:reduce){.telar .t-spin{animation:t-pulse 1.6s ease-in-out infinite !important}}
+.t-btn.is-busy{cursor:default;pointer-events:none}
