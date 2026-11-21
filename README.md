@@ -154,6 +154,16 @@ Texto del producto: `title`. El contenido va en el snippet `children`.
 
 Con `id` recuerda abierto o cerrado mientras la persona siga en la pantalla. `count` es el conteo que siempre se ve. `summary` dice en palabras lo elegido ("· Todos") en lugar del conteo.
 
+### NumberPair
+
+```js
+import NumberPair from "telar/components/NumberPair.svelte";
+```
+
+Textos del producto: `firstLabel`, `secondLabel`, `decreaseLabel`, `increaseLabel` y `help` (el dato en palabras, como "Paga 2 de cada 3.": cambia con cualquiera de los dos números y lo escribe el producto).
+
+Son dos `Stepper` de campo lado a lado, del mismo ancho y con 8 entre ellos, para dos números que forman un solo dato. `first` limita a `second` (se ligan con `bind:first` y `bind:second`): al llegar al límite se apaga el + del segundo, sin error, y al bajar el primero el segundo baja con él. `min` y `max` acotan los números; la relación concreta es del producto.
+
 ### OptionalList
 
 ```js
