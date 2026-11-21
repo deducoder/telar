@@ -162,7 +162,7 @@ import NumberPair from "telar/components/NumberPair.svelte";
 
 Textos del producto: `firstLabel`, `secondLabel`, `decreaseLabel`, `increaseLabel` y `help` (el dato en palabras, como "Paga 2 de cada 3.": cambia con cualquiera de los dos números y lo escribe el producto).
 
-Son dos `Stepper` de campo lado a lado, del mismo ancho y con 8 entre ellos, para dos números que forman un solo dato. `first` limita a `second` (se ligan con `bind:first` y `bind:second`): al llegar al límite se apaga el + del segundo, sin error, y al bajar el primero el segundo baja con él. `min` y `max` acotan los números; la relación concreta es del producto.
+Son dos `Stepper` de campo lado a lado, del mismo ancho y con 8 entre ellos, para dos números que forman un solo dato. `first` limita a `second` (se ligan con `bind:first` y `bind:second`): el segundo queda `margin` por debajo del primero (1 por defecto; con 0 pueden ser iguales), ahí se apaga su + sin error, y al bajar el primero el segundo baja con él. El primero no baja de `min + margin`. `min` y `max` acotan los números. El par y la ayuda van dentro de un `.t-field`, con la ayuda a 8 bajo los steppers.
 
 ### OptionalList
 

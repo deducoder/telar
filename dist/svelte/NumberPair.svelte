@@ -2,7 +2,7 @@
 	import Stepper from './Stepper.svelte';
 
 	interface Props {
-		/** The number that limits the other: the second never goes above it. */
+		/** The number that limits the other: the second stays `margin` below it. */
 		first: number;
 		second: number;
 		/** Labels of the two fields, and of the buttons of both. */
@@ -14,20 +14,24 @@
 		help: string;
 		/** The lowest either number goes. */
 		min?: number;
+		/** How far below the first the second stays at most. With 0 they can be equal. */
+		margin?: number;
 		/** The highest the first number goes. */
 		max?: number;
 	}
 
-	let { first = $bindable(), second = $bindable(), firstLabel, secondLabel, decreaseLabel, increaseLabel, help, min = 1, max = Infinity }: Props = $props();
+	let { first = $bindable(), second = $bindable(), firstLabel, secondLabel, decreaseLabel, increaseLabel, help, min = 1, margin = 1, max = Infinity }: Props = $props();
 
 	// Lowering the number that limits takes the other down with it, to its limit
 	$effect(() => {
-		if (second > first) second = first;
+		if (second > first - margin) second = first - margin;
 	});
 </script>
 
-<div class="t-pair">
-	<Stepper variant="field" bind:value={first} {min} {max} label={firstLabel} {decreaseLabel} {increaseLabel} />
-	<Stepper variant="field" bind:value={second} {min} max={first} label={secondLabel} {decreaseLabel} {increaseLabel} />
+<div class="t-field">
+	<div class="t-pair">
+		<Stepper variant="field" bind:value={first} min={min + margin} {max} label={firstLabel} {decreaseLabel} {increaseLabel} />
+		<Stepper variant="field" bind:value={second} {min} max={first - margin} label={secondLabel} {decreaseLabel} {increaseLabel} />
+	</div>
+	<span class="t-help">{help}</span>
 </div>
-<span class="t-help">{help}</span>
