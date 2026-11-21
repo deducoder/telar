@@ -148,6 +148,59 @@ describe('small Stepper', () => {
 	});
 });
 
+describe('small Stepper that starts at 0', () => {
+	it('keeps less visible and disabled at 0: it never becomes remove and never emits onremove', () => {
+		const onremove = vi.fn();
+		setup({ variant: 'small', value: 0, min: 0, max: 2, onremove });
+		expect(less().getAttribute('aria-label')).toBe('Less');
+		expect(less().disabled).toBe(true);
+		less().dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+		down(less());
+		up(less());
+		expect(onremove).not.toHaveBeenCalled();
+		expect(stepper().querySelector('button[aria-label="Remove"]')).toBeNull();
+	});
+
+	it('goes up from 0 and back to 0 with less, never to remove', () => {
+		const onremove = vi.fn();
+		const state = setup({ variant: 'small', value: 0, min: 0, max: 2, onremove });
+		more().dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+		flushSync();
+		expect(state.value).toBe(1);
+		expect(less().disabled).toBe(false);
+		expect(less().getAttribute('aria-label')).toBe('Less');
+		less().dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+		flushSync();
+		expect(state.value).toBe(0);
+		expect(less().disabled).toBe(true);
+		expect(onremove).not.toHaveBeenCalled();
+	});
+
+	it('turns off more at the maximum and announces the text of the product in a polite live region', () => {
+		const state = setup({ variant: 'small', value: 1, min: 0, max: 2, maxText: 'Max 2' });
+		const region = () => document.querySelector<HTMLElement>('.t-vh[aria-live="polite"]')!;
+		expect(region().textContent).toBe('');
+		more().dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+		flushSync();
+		expect(state.value).toBe(2);
+		expect(more().disabled).toBe(true);
+		expect(region().textContent).toBe('Max 2');
+		less().dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+		flushSync();
+		expect(region().textContent).toBe('');
+	});
+
+	it('says nothing at the maximum when the product gives no text', () => {
+		setup({ variant: 'small', value: 2, min: 0, max: 2 });
+		expect(document.querySelector('.t-vh[aria-live="polite"]')).toBeNull();
+	});
+
+	it('still starts at 1 and removes there when it has no min, as before', () => {
+		setup({ variant: 'small', value: 1 });
+		expect(less().getAttribute('aria-label')).toBe('Remove');
+	});
+});
+
 describe('field Stepper', () => {
 	const input = () => document.querySelector('.t-stepper--field input') as HTMLInputElement;
 	const help = () => document.querySelector('.t-help');
