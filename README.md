@@ -150,9 +150,9 @@ Con `id` recuerda abierto o cerrado mientras la persona siga en la pantalla. `co
 import EditableList from "telar/components/EditableList.svelte";
 ```
 
-Textos del producto: `nameLabel`, `amountLabel`, `moveLabel`, `removeLabel`, `addLabel`, `prefix` (lo que va antes del monto, como "+$"), `help` (la ayuda bajo la lista, donde el producto dice el máximo), `announce` (la frase que se lee tras mover una fila) y el `text` del error de cada fila.
+Textos del producto: `nameLabel`, `amountLabel` (opcional), `moveLabel`, `removeLabel`, `addLabel`, `prefix` (opcional; lo que va antes del monto, como "+$"), `help` (la ayuda bajo la lista, donde el producto dice el máximo), `announce` (la frase que se lee tras mover una fila) y el `text` del error de cada fila.
 
-Es una lista de filas de campos en un solo nivel: asa, nombre que crece, monto de 96 con su prefijo y quitar. `rows` se liga con `bind:rows`; cada fila es `{ id, name, amount, error? }`, y `error` es `{ field: "name" | "amount", text }` para que el campo tome el borde de peligro y el texto salga bajo su fila. El producto valida cuando recibe `onvalidate(row)` (al salir de un campo) y al guardar.
+Es una lista de filas de campos en un solo nivel: asa, nombre que crece, monto de 96 con su prefijo y quitar. Sin `amountLabel` la lista es solo de nombres: no hay campo de monto y el nombre crece hasta el botón de quitar; todo lo demás funciona igual. `rows` se liga con `bind:rows`; cada fila es `{ id, name, amount?, error? }` (`amount` solo si hay monto), y `error` es `{ field: "name" | "amount", text }` para que el campo tome el borde de peligro y el texto salga bajo su fila. El producto valida cuando recibe `onvalidate(row)` (al salir de un campo) y al guardar.
 
 Agregar mete una fila al final con el foco en su nombre (`onadd`). Quitar es al instante, sin diálogo: `onremove(row, index)` para que el producto muestre un `Toast` con Deshacer de 6 s y, si se pide, la vuelva a poner en `index`. `max` deshabilita Agregar al llegar. Con una sola fila no hay asa. Se ordena con el puntero o el teclado (ver `Grip`) y `onreorder` recibe la lista nueva.
 
