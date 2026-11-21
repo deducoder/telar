@@ -291,7 +291,7 @@ import Theme from "telar/components/Theme.svelte";
 
 Texto del producto: `storageKey` (la clave donde se guarda la elección en el dispositivo). El contenido va en `children`.
 
-Es la raíz `.telar`. Sin elección sigue a `prefers-color-scheme`; `choice` (`light` o `dark`, ligado con `bind:choice`) la guarda por dispositivo. Los demás atributos, como `data-accent` y `data-type`, pasan a la raíz.
+Es la raíz `.telar`. Sin elección no pone `data-theme`: el modo lo deciden el ancestro más cercano que lo tenga o, si ninguno, `prefers-color-scheme`. `choice` (`light` o `dark`, ligado con `bind:choice`) la guarda por dispositivo. Los demás atributos, como `data-accent` y `data-type`, pasan a la raíz.
 
 ### Toast
 

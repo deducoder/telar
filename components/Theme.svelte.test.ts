@@ -55,22 +55,22 @@ describe('Theme', () => {
 		expect(root().querySelector('p')!.textContent).toBe('content');
 	});
 
-	it('follows prefers-color-scheme when there is no saved choice', () => {
+	it('puts no data-theme when there is no choice, whatever the system says: inheritance and the system decide', () => {
 		render();
-		expect(root().getAttribute('data-theme')).toBe('light');
+		expect(root().hasAttribute('data-theme')).toBe(false);
 		unmount(cmp!);
 		document.body.innerHTML = '';
 		dark = true;
 		render();
-		expect(root().getAttribute('data-theme')).toBe('dark');
+		expect(root().hasAttribute('data-theme')).toBe(false);
 	});
 
-	it('follows the system when it changes while no choice was made', () => {
+	it('does not add data-theme when the system changes while no choice was made', () => {
 		render();
 		dark = true;
 		queries.forEach((q) => q.dispatchEvent(new Event('change')));
 		flushSync();
-		expect(root().getAttribute('data-theme')).toBe('dark');
+		expect(root().hasAttribute('data-theme')).toBe(false);
 	});
 
 	it('keeps the choice of the person on the device and reads it on the next open', () => {
@@ -94,21 +94,21 @@ describe('Theme', () => {
 		expect(root().getAttribute('data-theme')).toBe('light');
 	});
 
-	it('ignores a saved value that is not light or dark and follows the system', () => {
+	it('ignores a saved value that is not light or dark: it is no choice', () => {
 		localStorage.setItem('theme', 'purple');
 		dark = true;
 		const s = render();
 		expect(s.choice).toBeUndefined();
-		expect(root().getAttribute('data-theme')).toBe('dark');
+		expect(root().hasAttribute('data-theme')).toBe(false);
 	});
 
-	it('forgetting the choice goes back to the system and clears the saved value', () => {
+	it('forgetting the choice leaves the mode to inheritance and clears the saved value', () => {
 		localStorage.setItem('theme', 'dark');
 		const s = render();
 		s.choice = undefined;
 		flushSync();
 		expect(localStorage.getItem('theme')).toBeNull();
-		expect(root().getAttribute('data-theme')).toBe('light');
+		expect(root().hasAttribute('data-theme')).toBe(false);
 	});
 
 	it('works when the storage is not available', () => {
