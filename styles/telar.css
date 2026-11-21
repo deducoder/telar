@@ -644,3 +644,6 @@ a.t-row:hover,a.t-row.is-hover,a.t-card--photo:hover,a.t-card--photo.is-hover,.t
 .t-choice--2{padding-block:12px}
 .t-choice--2>span:first-of-type{display:flex;flex-direction:column}
 .t-choice--2>span:first-of-type small{font:400 13px/18px var(--font-text);color:var(--text-muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+
+/* Brand marks (canvas v139): one ink, a 20 glyph in a 24 box */
+.t-ico--brand,.t-icircle>.t-ico--brand{fill:currentColor;width:24px;height:24px;padding:2px}
