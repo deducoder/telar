@@ -11,8 +11,8 @@ interface Props {
     round?: boolean;
     /** The text of the retry action of a failed upload; without it the box says Choose another. */
     retryLabel?: string;
-    /** Help of the empty box: the types and size the product accepts. */
-    hint: string;
+    /** Help of the empty box: the types and size the product accepts. A round upload draws none without it. */
+    hint?: string;
     /** What the product accepts, as the `accept` of a file input. */
     accept: string;
     maxBytes?: number;

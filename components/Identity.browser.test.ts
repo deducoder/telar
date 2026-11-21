@@ -27,6 +27,18 @@ for (const theme of ['light', 'dark']) {
 			}
 		});
 
+		it('leaves 16 from the photo to the name for the owner too, with no help in between', async () => {
+			const page = await openFixture('IdentityFixture', { theme, width: 360, height: 600, props: { owner: '1' } });
+			try {
+				const photo = await page.rect('.t-ident .t-upload');
+				const name = await page.rect('.t-ident h2');
+				expect(Math.round(name.top - photo.bottom)).toBe(16);
+				expect(await page.raw.locator('.t-ident .t-help').count()).toBe(0);
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('gives the owner a round upload of the same size and place as the public photo', async () => {
 			const pub = await openFixture('IdentityFixture', { theme, width: 360, height: 600 });
 			const owner = await openFixture('IdentityFixture', { theme, width: 360, height: 600, props: { owner: '1' } });
