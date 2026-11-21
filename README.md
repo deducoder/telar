@@ -416,7 +416,7 @@ Estas piezas son elementos nativos o contenedores: no tienen componente. Se usan
 
 | Pieza | Clases |
 | --- | --- |
-| Icon | `t-ico`, `t-ico--20` |
+| Icon | `t-ico`, `t-ico--20`, `t-ico--brand` |
 | Button | `t-btn`, `t-btn--primary`, `t-btn--secondary`, `t-btn--destructive`, `t-btn--text`, `t-btn--danger`, `t-btn--icon`, `t-btn--small`, `t-btn--block`, `t-btn--float` |
 | Link | `t-link`, `t-link--inline` |
 | Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--success`, `t-badge--warning`, `t-badge--muted` |
@@ -440,6 +440,8 @@ Estas piezas son elementos nativos o contenedores: no tienen componente. Se usan
 | Pill | `t-pill` |
 
 El marcado de cada pieza (qué elemento lleva cada clase y qué atributos de accesibilidad) está en el canvas de Telar.
+
+Las marcas de WhatsApp, Instagram y Facebook están en `icons.brand` de los tokens (simple-icons, CC0). Van en una sola tinta, la del contexto, con `t-ico t-ico--brand` (glifo de 20 en una caja de 24), nunca en los colores de la marca. Como botón de icono, el `aria-label` nombra la red y el negocio ("Instagram de la tienda"); al inicio de una línea van dentro de `t-icircle`.
 
 ## Tests
 
