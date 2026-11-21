@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { mount, unmount, flushSync } from 'svelte';
+import { mount, unmount, flushSync, createRawSnippet } from 'svelte';
 import SummaryBar from './SummaryBar.svelte';
 
 let cmp: ReturnType<typeof mount> | undefined;
@@ -131,5 +131,11 @@ describe('SummaryBar', () => {
 		wide = true;
 		render();
 		expect(bar()!.classList.contains('t-sumbar--wide')).toBe(true);
+	});
+
+	it('holds in its own zone what goes above the bar, like the tracker', () => {
+		render({ above: createRawSnippet(() => ({ render: () => '<a class="t-tracker" href="#">estado</a>' })) });
+		const wrap = document.querySelector('.t-sumbar-wrap')!;
+		expect([...wrap.children].map((el) => el.className.split(' ')[0])).toEqual(['t-tracker', 't-sumbar']);
 	});
 });
