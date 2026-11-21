@@ -633,6 +633,10 @@ a.t-row:hover,a.t-row.is-hover,a.t-card--photo:hover,a.t-card--photo.is-hover,.t
 .t-statehead h1{margin:0;font:400 28px/36px var(--font-title);color:var(--text)}
 .t-statehead p{margin:8px 0 0;font:400 16px/24px var(--font-title);color:var(--text-muted)}
 .t-statehead + .t-steps{margin-top:24px}
+/* Wallet button (canvas v146): Google official button as it comes, 48 high, never a .t-btn. */
+.t-wallet{display:flex;justify-content:center;margin-top:16px}
+.t-wallet img{display:block;height:48px;width:auto}
+.t-wallet[hidden]{display:none}
 
 /* Legal text, check line, icon circle (canvas v135) */
 .t-icircle{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;background:var(--accent-tint);color:var(--accent);flex:none;font-style:normal}
