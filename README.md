@@ -454,9 +454,9 @@ Toda la pastilla es el toque y no lleva botones adentro. Con `ready` solo cambia
 import Upload from "telar/components/Upload.svelte";
 ```
 
-Textos del producto: `hint`, `accept`, `emptyLabel`, `editLabel`, `editAriaLabel`, `chooseAnotherLabel`, `removeLabel`, `progressLabel` y `rejectedText`.
+Textos del producto: `hint`, `accept`, `emptyLabel`, `retryLabel`, `editLabel`, `editAriaLabel`, `chooseAnotherLabel`, `removeLabel`, `progressLabel` y `rejectedText`.
 
-`image` es la imagen elegida; `progress` va de 0 a 100 mientras el producto sube, y `error` dice qué falló. `maxBytes` limita el tamaño. `centered` lo muestra centrado, con su menú debajo, para la foto de un perfil; sin él va a la izquierda, como en un formulario. `onselect` recibe el archivo y `onremove` quita la imagen.
+`image` es la imagen elegida; `progress` va de 0 a 100 mientras el producto sube, y `error` dice qué falló. `maxBytes` limita el tamaño. `centered` lo muestra centrado, con su menú debajo, para la foto de un perfil; sin él va a la izquierda, como en un formulario. `round` es la foto de perfil: la misma caja de 120 con borde redondo (`t-upload--round`) y los mismos estados, centrada con su menú debajo; vacía lleva el ícono add_a_photo y el `emptyLabel` ("Subir foto"), la barra de subida queda dentro del círculo y, si falla, `retryLabel` ("Reintentar") es el texto de reintentar; sin él dice `chooseAnotherLabel`. Solo para la foto de perfil: en cualquier otro lugar la carga sigue cuadrada y a la izquierda. `onselect` recibe el archivo y `onremove` quita la imagen.
 
 ### WalletButton
 

@@ -158,3 +158,49 @@ describe('Upload', () => {
 		expect(img.getAttribute('alt')).toBe('');
 	});
 });
+
+describe('Upload round', () => {
+	const PHOTO_ICON = 'M440-440ZM120-120q-33';
+
+	it('is the same box with t-upload--round in every state', () => {
+		const state = render({ round: true });
+		expect(box().classList.contains('t-upload--round')).toBe(true);
+		state.error = 'Failed';
+		flushSync();
+		expect(box().classList.contains('t-upload--round')).toBe(true);
+		state.error = '';
+		state.image = 'a.jpg';
+		flushSync();
+		expect(box().classList.contains('t-upload--round')).toBe(true);
+		state.progress = 40;
+		flushSync();
+		expect(box().classList.contains('t-upload--round')).toBe(true);
+		expect(box().classList.contains('is-busy')).toBe(true);
+	});
+
+	it('stays square when it is not round', () => {
+		render({});
+		expect(box().classList.contains('t-upload--round')).toBe(false);
+	});
+
+	it('empty: carries the add_a_photo icon and the product text', () => {
+		render({ round: true, emptyLabel: 'Subir foto' });
+		expect(box().querySelector('path')!.getAttribute('d')!.startsWith(PHOTO_ICON)).toBe(true);
+		expect(box().textContent).toBe('Subir foto');
+	});
+
+	it('failed: offers the retry text of the product, or Choose another without it', () => {
+		const state = render({ round: true, retryLabel: 'Reintentar', error: 'Failed' });
+		expect(box().textContent).toBe('Reintentar');
+		unmount(cmp!);
+		document.body.innerHTML = '';
+		render({ round: true, error: 'Failed' });
+		expect(box().textContent).toBe('Choose another');
+		void state;
+	});
+
+	it('filled: opens its menu centered under the photo', () => {
+		render({ round: true, image: 'a.jpg' });
+		expect(document.querySelector('.t-upload-wrap--center')).not.toBeNull();
+	});
+});
