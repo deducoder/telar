@@ -154,6 +154,16 @@ Textos del producto: `label` (nombre accesible) e `icon` (el path del icono, de 
 
 Acepta los atributos de un `button`. Se pliega al bajar y se extiende al subir. `withTabBar` lo sube sobre la barra de pestañas y `hidden` lo quita mientras se ve la barra de resumen.
 
+### Grip
+
+```js
+import Grip from "telar/components/Grip.svelte";
+```
+
+Texto del producto: `label` (lo que lee un lector de pantalla, como "Mover").
+
+Es el asa de 44 × 44 que comparten todas las listas que se ordenan (`.t-grip`). Con Espacio levanta la fila (`onlift`), con las flechas pide moverla un lugar (`onmove` recibe -1 o 1), con Espacio o Enter la suelta (`ondrop`) y con Escape pide devolverla a su lugar (`oncancel`). El producto mueve la fila y avisa su nueva posición en una región `aria-live`; con una sola fila no se pone asa. `Sortable` ya la usa.
+
 ### Layer
 
 ```js
@@ -254,7 +264,7 @@ import Sortable from "telar/components/Sortable.svelte";
 
 Textos del producto: `moveLabel`, `help`, `announce` (una función que arma la frase que se lee tras mover, como "Elemento uno, posición 3 de 8") y el `label` de cada elemento de `items`.
 
-Arrastre con el puntero o con las flechas en la manija. `onreorder` recibe la lista nueva. Con un solo elemento no hay manija ni ayuda.
+Arrastre con el puntero en el asa (`Grip`), o con el teclado: Espacio levanta la fila, las flechas la mueven, Espacio o Enter la sueltan y Escape la devuelve a su lugar. `onreorder` recibe la lista nueva. Con un solo elemento no hay manija ni ayuda.
 
 ### Stepper
 

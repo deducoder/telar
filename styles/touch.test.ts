@@ -32,7 +32,6 @@ const pieces: Piece[] = [
 	{ name: 't-fieldbtn', html: '<div class="t-field" style="position:relative"><input class="t-input"><button class="t-fieldbtn" aria-label="Action"></button></div>', touched: '.t-fieldbtn' },
 	{ name: 't-stepper', html: '<div class="t-stepper"><button aria-label="Less"></button><output>1</output><button aria-label="More"></button></div>', touched: '.t-stepper button' },
 	{ name: 't-stepper--small', html: '<div class="t-stepper t-stepper--small"><button aria-label="Less"></button><output>1</output><button aria-label="More"></button></div>', touched: '.t-stepper button' },
-	{ name: 't-sort grip', html: '<div class="t-sort"><button class="grip" aria-label="Move"></button></div>', touched: '.grip' },
 	{ name: 't-grip', html: '<button class="t-grip" aria-label="Move"></button>', touched: '.t-grip' },
 	{ name: 't-menu', html: '<div class="t-menu"><button>Option</button></div>', touched: '.t-menu button' },
 	{ name: 't-header nav', html: '<div class="t-header"><nav><a href="#">One</a><a href="#">Two</a></nav></div>', touched: '.t-header nav a' },
