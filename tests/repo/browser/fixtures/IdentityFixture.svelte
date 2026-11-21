@@ -13,7 +13,6 @@
 				<Upload
 					round
 					image={photo}
-					hint="Se ve en círculo"
 					accept="image/*"
 					emptyLabel="Subir foto"
 					editLabel="Editar"

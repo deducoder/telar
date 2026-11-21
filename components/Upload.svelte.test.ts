@@ -203,4 +203,25 @@ describe('Upload round', () => {
 		render({ round: true, image: 'a.jpg' });
 		expect(document.querySelector('.t-upload-wrap--center')).not.toBeNull();
 	});
+
+	it('draws no help when it is round and the product gives none', () => {
+		render({ round: true, hint: undefined });
+		expect(document.querySelector('.t-help')).toBeNull();
+		expect(box().hasAttribute('aria-describedby')).toBe(false);
+	});
+
+	it('draws the help when the product gives one, round or not', () => {
+		render({ round: true, hint: 'Se ve en círculo' });
+		expect(help().textContent).toBe('Se ve en círculo');
+		unmount(cmp!);
+		document.body.innerHTML = '';
+		render({});
+		expect(help().textContent).toBe('JPG or PNG, up to 2 MB');
+	});
+
+	it('still says what failed without a hint', () => {
+		render({ round: true, hint: undefined, error: 'Failed' });
+		expect(help().textContent).toBe('Failed');
+		expect(box().getAttribute('aria-describedby')).toBe(help().id);
+	});
 });

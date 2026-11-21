@@ -14,8 +14,8 @@
 		round?: boolean;
 		/** The text of the retry action of a failed upload; without it the box says Choose another. */
 		retryLabel?: string;
-		/** Help of the empty box: the types and size the product accepts. */
-		hint: string;
+		/** Help of the empty box: the types and size the product accepts. A round upload draws none without it. */
+		hint?: string;
 		/** What the product accepts, as the `accept` of a file input. */
 		accept: string;
 		maxBytes?: number;
@@ -63,6 +63,7 @@
 
 	const message = $derived(rejected ? rejectedText : error);
 	const failed = $derived(!!message);
+	const helped = $derived(failed || !!hint);
 	const items = $derived([
 		{ value: 'again', label: chooseAnotherLabel },
 		{ value: 'remove', label: removeLabel, danger: true, separated: true }
@@ -110,7 +111,7 @@
 		aria-valuemin="0"
 		aria-valuemax="100"
 		aria-valuenow={progress}
-		aria-describedby="{uid}-help"
+		aria-describedby={helped ? `${uid}-help` : undefined}
 	>
 		{#if image}<img class="img t-img" src={image} alt="" />{/if}
 		<span class="bar"><i style:width="{progress}%"></i></span>
@@ -130,7 +131,7 @@
 		class="t-upload"
 		class:t-upload--round={round}
 		class:is-error={failed}
-		aria-describedby="{uid}-help"
+		aria-describedby={helped ? `${uid}-help` : undefined}
 		onclick={choose}
 	>
 		<span class="in">
@@ -141,8 +142,10 @@
 	</button>
 {/if}
 </div>
+{#if helped}
 <span class="t-help" class:t-help--error={failed} id="{uid}-help" style:justify-content={centered ? 'center' : undefined}>
 	{#if failed}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={WARNING} /></svg>{/if}{failed
 		? message
 		: hint}
 </span>
+{/if}
