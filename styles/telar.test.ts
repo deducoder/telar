@@ -85,6 +85,19 @@ describe('telar.css pieces from the canvas', () => {
 			expect(css, piece).toContain(`.${piece}`);
 		}
 	});
+	it('has what the canvas added in v125: the shared grip, the editable list and the rows that sort and open', () => {
+		for (const piece of ['t-grip', 't-srow', 't-rep', 't-rep-row']) {
+			expect(expected, piece).toContain(piece);
+			expect(css, piece).toContain(`.${piece}`);
+		}
+		expect(css).toMatch(/\.t-grip\{[^}]*width:44px;height:44px;[^}]*color:var\(--text-muted\)/);
+		expect(css).toContain('.t-dl>.t-srow{');
+		expect(css).toContain('.t-srow>.t-dl-row{flex:1;');
+		expect(css).toMatch(/\.t-rep-row>\.t-affix\{[^}]*width:96px/);
+		expect(css).toContain('.t-rep>.t-help--error{');
+		expect(css).toContain('.t-rep>.t-btn{width:100%;');
+	});
+
 });
 
 /** Product names and terms of the domain of a product. Telar carries none of them. It grows when a product's domain is decided. */
