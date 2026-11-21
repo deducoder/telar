@@ -278,6 +278,16 @@ Textos del producto: `moveLabel`, `help`, `announce` (una función que arma la f
 
 Arrastre con el puntero en el asa (`Grip`), o con el teclado: Espacio levanta la fila, las flechas la mueven, Espacio o Enter la sueltan y Escape la devuelve a su lugar. `onreorder` recibe la lista nueva. Con un solo elemento no hay manija ni ayuda.
 
+### SortableLinks
+
+```js
+import SortableLinks from "telar/components/SortableLinks.svelte";
+```
+
+Textos del producto: `moveLabel`, `announce` (la frase que se lee tras mover, como "Elemento uno, posición 3 de 8"), `help` (opcional: dice bajo la lista en qué orden se muestra) y el `label` y el `detail` de cada elemento de `items`; cada uno lleva además su `href`.
+
+Es una lista de filas que abren su detalle y que también se ordenan: el asa (`Grip`) a la izquierda y después la fila con su chevron, de una o dos líneas según tenga `detail`. Tocar la fila fuera del asa navega; solo el asa arrastra, con el puntero o con el teclado. `onreorder` recibe el orden nuevo al soltar. Con una sola fila no hay asa. `items` se liga con `bind:items`.
+
 ### Stepper
 
 ```js
