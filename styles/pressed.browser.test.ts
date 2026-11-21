@@ -1,0 +1,104 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+
+afterAll(closeHarness);
+
+const LINKS = ['row', 'photo'];
+const NEUTRAL_FILLS = ['row', 'photo', 'choice', 'pill', 'tile', 'upload', 'iconbtn'];
+
+/** Background, text decoration and tap highlight of an element, at rest. */
+const rest = (id: string) => `(() => {
+	const style = getComputedStyle(document.getElementById('${id}'));
+	return { background: style.backgroundColor, underline: style.textDecorationLine, color: style.color,
+		tap: style.getPropertyValue('-webkit-tap-highlight-color'),
+		transform: style.transform, shadow: style.boxShadow };
+})()`;
+
+describe('pressed state of every tappable piece', () => {
+	for (const theme of ['light', 'dark'] as const) {
+		it(`shows link rows and photo cards in the text color with no underline (${theme})`, async () => {
+			const page = await openFixture('PressedFixture', { theme });
+			try {
+				const text = await page.evaluate<string>(`getComputedStyle(document.querySelector('.telar')).color`);
+				for (const id of LINKS) {
+					const style = await page.evaluate<{ underline: string; color: string }>(rest(id));
+					expect(style.underline, `${id} underline`).toBe('none');
+					expect(style.color, `${id} color`).toBe(text);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+
+		it(`paints no browser tap highlight (${theme})`, async () => {
+			const page = await openFixture('PressedFixture', { theme });
+			try {
+				const style = await page.evaluate<{ tap: string }>(rest('row'));
+				expect(style.tap.replace(/\s/g, '')).toMatch(/^(transparent|rgba\(0,0,0,0\))$/);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it(`changes the fill when a tappable piece is pressed (${theme})`, async () => {
+			const page = await openFixture('PressedFixture', { theme });
+			try {
+				for (const id of NEUTRAL_FILLS) {
+					const before = (await page.evaluate<{ background: string }>(rest(id))).background;
+					const box = await page.rect(`#${id}`);
+					await page.raw.mouse.move(box.left + box.width / 2, box.top + box.height / 2);
+					await page.raw.mouse.down();
+					await page.raw.waitForTimeout(260);
+					const pressed = (await page.evaluate<{ background: string }>(rest(id))).background;
+					await page.raw.mouse.up();
+					expect(pressed, `${id} pressed`).not.toBe(before);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+
+		it(`shrinks the swatch to .92 and marks the transparent pieces when pressed (${theme})`, async () => {
+			const page = await openFixture('PressedFixture', { theme });
+			try {
+				const box = await page.rect('#swatch');
+				await page.raw.mouse.move(box.left + box.width / 2, box.top + box.height / 2);
+				await page.raw.mouse.down();
+				await page.raw.waitForTimeout(260);
+				const swatch = await page.evaluate<{ transform: string }>(rest('swatch'));
+				await page.raw.mouse.up();
+				expect(swatch.transform).toBe('matrix(0.92, 0, 0, 0.92, 0, 0)');
+
+				const notice = await page.rect('#notice');
+				const before = (await page.evaluate<{ shadow: string }>(rest('notice'))).shadow;
+				await page.raw.mouse.move(notice.left + notice.width / 2, notice.top + notice.height / 2);
+				await page.raw.mouse.down();
+				await page.raw.waitForTimeout(260);
+				const after = (await page.evaluate<{ shadow: string }>(rest('notice'))).shadow;
+				await page.raw.mouse.up();
+				expect(after).not.toBe(before);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it(`moves neutral fills to 94% on hover and 88% when pressed (${theme})`, async () => {
+			const page = await openFixture('PressedFixture', { theme });
+			try {
+				const percents = await page.evaluate<string[]>(`(() => {
+					const found = [];
+					for (const sheet of document.styleSheets) for (const rule of sheet.cssRules) {
+						const text = rule.cssText;
+						if (/^\\.t-iconbtn:(hover|active)/.test(text)) found.push(text.match(/surface-alt\\)? (\\d+)%|(\\d+)%/)?.[0] ?? '');
+					}
+					return found;
+				})()`);
+				expect(percents.join(' ')).toContain('94%');
+				expect(percents.join(' ')).toContain('88%');
+				expect(percents.join(' ')).not.toContain('76%');
+			} finally {
+				await page.close();
+			}
+		});
+	}
+});
