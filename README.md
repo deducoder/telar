@@ -210,6 +210,18 @@ Texto del producto: `label` (lo que lee un lector de pantalla, como "Mover").
 
 Es el asa de 44 × 44 que comparten todas las listas que se ordenan (`.t-grip`). Con Espacio levanta la fila (`onlift`), con las flechas pide moverla un lugar (`onmove` recibe -1 o 1), con Espacio o Enter la suelta (`ondrop`) y con Escape pide devolverla a su lugar (`oncancel`). El producto mueve la fila y avisa su nueva posición en una región `aria-live`; con una sola fila no se pone asa. `Sortable` ya la usa.
 
+### FlowScreen
+
+```js
+import FlowScreen from "telar/components/FlowScreen.svelte";
+```
+
+La pantalla de un flujo (acceso, pasos): tres zonas fijas para que el título y la acción principal no se muevan entre variantes. Todo es del producto y entra como snippet: `children` (el contenido, anclado arriba y a la izquierda: título, aviso o subtítulo, campos), `action` (la única acción principal, primaria y a todo el ancho), y opcionales `back` (arriba a la izquierda), `help` (arriba a la derecha), `textAction` (un botón de texto bajo la principal, como salir) y `foot` (el pie mínimo).
+
+`line` es la línea donde empieza el título, desde arriba de la pantalla: `high` 112 (por omisión), `mid` 176 o `short` 240. Es de la pantalla, no de la variante: cada pantalla toma la más baja en la que su variante más alta termina al menos 80 arriba de la acción principal. Sin `textAction` su lugar de 56 se reserva, para que la principal no suba. Un aviso va en el lugar del subtítulo. Un estado usa `t-statehead` como primer elemento del contenido: su título queda en la línea y el icono 64 arriba.
+
+Con el teclado abierto, el contenido sube a la línea 112, y la zona de abajo sube con el teclado sin el pie ni el lugar reservado; se detecta con `visualViewport`. La zona de abajo toma la elevación (en oscuro, el borde) solo mientras el contenido pasa por debajo de la acción principal.
+
 ### Layer
 
 ```js
