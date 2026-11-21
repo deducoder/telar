@@ -626,3 +626,16 @@ a.t-row:hover,a.t-row.is-hover,a.t-card--photo:hover,a.t-card--photo.is-hover,.t
 .t-statehead h1{margin:0;font:400 28px/36px var(--font-title);color:var(--text)}
 .t-statehead p{margin:8px 0 0;font:400 16px/24px var(--font-title);color:var(--text-muted)}
 .t-statehead + .t-steps{margin-top:24px}
+
+/* Legal text, check line, icon circle (canvas v135) */
+.t-icircle{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;background:var(--accent-tint);color:var(--accent);flex:none;font-style:normal}
+.t-icircle>.t-ico{width:20px;height:20px}
+.t-line>.t-icircle:first-child{flex:none;display:grid}
+.t-line>.t-icircle+span{flex:1;min-width:0;display:flex;flex-direction:column}
+.t-checkline{display:flex;align-items:flex-start;gap:12px;min-height:44px;font:400 16px/24px var(--font-text);color:var(--text);cursor:pointer}
+.t-checkline>.t-check{flex:none;margin-top:12px}
+.t-checkline>span{padding:10px 0}
+.t-legal{display:flex;flex-direction:column;gap:24px}
+.t-legal h3{margin:0 0 4px;font:400 20px/28px var(--font-title);color:var(--text)}
+.t-legal p{margin:0;font:400 15px/24px var(--font-text);color:var(--text)}
+.t-legal-date{margin:-4px 0 0;font:400 13px/18px var(--font-text);color:var(--text-muted)}
