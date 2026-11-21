@@ -86,7 +86,8 @@ describe('README says how a product installs and uses Telar', () => {
 		for (const attr of ['data-accent', 'data-type', 'data-theme']) expect(usage).toContain(attr);
 		expect(usage).toMatch(/sin `data-accent`[^.]*Añil/i);
 		expect(usage).toMatch(/sin `data-type`[^.]*Sobria/i);
-		expect(usage).toMatch(/sin `data-theme`[^.]*claro/i);
+		// Without it a .telar takes the mode of the nearest ancestor and, with none, follows the system
+		expect(usage).toMatch(/sin `data-theme`[^\n]*ancestro[^\n]*prefers-color-scheme/i);
 	});
 
 	it('lists every accent and every type pair that tokens.css defines', () => {
