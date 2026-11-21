@@ -192,6 +192,7 @@
 	"t-tracker-r",
 	"t-tracker-t",
 	"t-upload",
+	"t-upload--round",
 	"t-upload-ov",
 	"t-upload-wrap",
 	"t-upload-wrap--center",

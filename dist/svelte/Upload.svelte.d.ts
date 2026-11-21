@@ -7,6 +7,10 @@ interface Props {
     error?: string;
     /** A profile photo: centered, with its menu under it, instead of on the left as in a form. */
     centered?: boolean;
+    /** The profile photo: a circle with the same states as the square box. It is centered too. */
+    round?: boolean;
+    /** The text of the retry action of a failed upload; without it the box says Choose another. */
+    retryLabel?: string;
     /** Help of the empty box: the types and size the product accepts. */
     hint: string;
     /** What the product accepts, as the `accept` of a file input. */
