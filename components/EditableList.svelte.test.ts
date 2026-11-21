@@ -167,4 +167,48 @@ describe('EditableList', () => {
 		await Promise.resolve();
 		expect(names()).toEqual(['Option 1', 'Option 2', 'Option 3']);
 	});
+
+	describe('without an amount field', () => {
+		const nameOnly = { amountLabel: undefined, prefix: undefined };
+
+		it('draws the grip, the name field and the remove button, and no amount', () => {
+			render(nameOnly);
+			for (const row of rows()) {
+				expect(row.querySelectorAll('input')).toHaveLength(1);
+				expect(row.querySelector('.t-affix')).toBeNull();
+				expect(row.querySelector('.t-grip')).not.toBeNull();
+				expect(row.querySelector('button[aria-label="Remove"]')).not.toBeNull();
+			}
+		});
+
+		it('adds at the end with the focus in the name, and the new row has no amount', async () => {
+			render({ ...nameOnly, rows: make(2) });
+			add().click();
+			flushSync();
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			expect(rows()).toHaveLength(3);
+			expect(rows()[2].querySelectorAll('input')).toHaveLength(1);
+			expect(document.activeElement).toBe(rows()[2].querySelector('input'));
+		});
+
+		it('removes with onremove, orders with the keyboard and disables add at the max', () => {
+			const handlers = render({ ...nameOnly, max: 3 });
+			expect(add().disabled).toBe(true);
+			rows()[1].querySelector<HTMLButtonElement>('button[aria-label="Remove"]')!.click();
+			flushSync();
+			expect(handlers.onremove).toHaveBeenCalledWith(expect.objectContaining({ id: 'r2' }), 1);
+			expect(add().disabled).toBe(false);
+			const grip = rows()[0].querySelector<HTMLElement>('.t-grip')!;
+			key(grip, ' ');
+			key(grip, 'ArrowDown');
+			expect(names()).toEqual(['Option 3', 'Option 1']);
+		});
+
+		it('shows the error of the name under its row', () => {
+			const withError = make(2).map((row, i) => (i === 0 ? { ...row, error: { field: 'name' as const, text: 'Name is required' } } : row));
+			render({ ...nameOnly, rows: withError });
+			expect(document.querySelector('.t-rep > .t-help--error')?.textContent).toContain('Name is required');
+			expect(rows()[0].querySelector('input')?.getAttribute('aria-invalid')).toBe('true');
+		});
+	});
 });

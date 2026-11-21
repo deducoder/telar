@@ -5,21 +5,23 @@
 	interface Row {
 		id: string;
 		name: string;
-		amount: string;
+		/** Only on a list that has an amount field. */
+		amount?: string;
 		/** An error of the product on one of the fields of the row. */
 		error?: { field: 'name' | 'amount'; text: string };
 	}
 
 	interface Props {
 		rows: Row[];
-		/** Labels of the two fields, of the handle and of the remove and add buttons. */
+		/** Labels of the name field, of the handle and of the remove and add buttons. */
 		nameLabel: string;
-		amountLabel: string;
+		/** The label of the amount field. Without it the list has no amount and the name grows to the remove button. */
+		amountLabel?: string;
 		moveLabel: string;
 		removeLabel: string;
 		addLabel: string;
 		/** The text before the amount, e.g. "+$". */
-		prefix: string;
+		prefix?: string;
 		/** The help under the list; the product says the max in it. */
 		help: string;
 		/** The sentence read after a move, e.g. "Option one, position 3 of 8". */
@@ -34,7 +36,7 @@
 		onvalidate?: (row: Row) => void;
 	}
 
-	let { rows = $bindable(), nameLabel, amountLabel, moveLabel, removeLabel, addLabel, prefix, help, announce, max = Infinity, onadd, onremove, onreorder, onvalidate }: Props = $props();
+	let { rows = $bindable(), nameLabel, amountLabel, moveLabel, removeLabel, addLabel, prefix = '', help, announce, max = Infinity, onadd, onremove, onreorder, onvalidate }: Props = $props();
 
 	const uid = $props.id();
 	const PLUS = 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z';
@@ -140,7 +142,7 @@
 
 	async function addRow() {
 		if (full) return;
-		const row: Row = { id: `${uid}-${next++}`, name: '', amount: '0' };
+		const row: Row = { id: `${uid}-${next++}`, name: '', ...(amountLabel === undefined ? {} : { amount: '0' }) };
 		rows = [...rows, row];
 		onadd?.(row);
 		await tick();
@@ -185,6 +187,7 @@
 				bind:value={row.name}
 				onblur={() => onvalidate?.(row)}
 			/>
+			{#if amountLabel !== undefined}
 			<span class="t-affix">
 				<span class="pre">{prefix}</span>
 				<input
@@ -198,6 +201,7 @@
 					onblur={() => onvalidate?.(row)}
 				/>
 			</span>
+			{/if}
 			<button type="button" class="t-iconbtn t-iconbtn--plain t-iconbtn--danger" aria-label={removeLabel} onclick={() => remove(row.id)}>
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={TRASH} /></svg>
 			</button>
