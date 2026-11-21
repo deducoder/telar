@@ -165,3 +165,38 @@ describe('Sheet', () => {
 		expect(sheet().style.left).toBe('50%');
 	});
 });
+
+describe('Sheet while its action is saving', () => {
+	it('does not close with the X or Escape while busy', () => {
+		const { onclose } = show({ busy: true });
+		(sheet().querySelector('.t-sheet-head button') as HTMLButtonElement).click();
+		flushSync();
+		escape();
+		expect(onclose).not.toHaveBeenCalled();
+		expect(sheet()).toBeTruthy();
+	});
+
+	it('marks the X as disabled for assistive technology while busy, without `disabled`', () => {
+		show({ busy: true });
+		const close = sheet().querySelector('.t-sheet-head button') as HTMLButtonElement;
+		expect(close.getAttribute('aria-disabled')).toBe('true');
+		expect(close.hasAttribute('disabled')).toBe(false);
+	});
+
+	it('does not close when dragged down while busy', () => {
+		const { onclose } = show({ busy: true });
+		const grab = sheet().querySelector('.grab')!;
+		pointer('pointerdown', 100, grab);
+		pointer('pointermove', 250, grab);
+		pointer('pointerup', 250, grab);
+		expect(onclose).not.toHaveBeenCalled();
+		expect(sheet()).toBeTruthy();
+	});
+
+	it('closes as usual when it is not busy', () => {
+		const { onclose } = show({ busy: false });
+		(sheet().querySelector('.t-sheet-head button') as HTMLButtonElement).click();
+		flushSync();
+		expect(onclose).toHaveBeenCalled();
+	});
+});

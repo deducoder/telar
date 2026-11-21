@@ -1,0 +1,114 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
+import Button from './Button.svelte';
+
+let mounted: Record<string, unknown> | undefined;
+const label = createRawSnippet(() => ({ render: () => '<span>Guardar</span>' }));
+
+function setup(props: Record<string, unknown> = {}) {
+	const state = $state<Record<string, unknown>>({ children: label, busyLabel: 'Guardando', ...props });
+	mounted = mount(Button, { target: document.body, props: state });
+	flushSync();
+	return state;
+}
+
+const button = () => document.querySelector('button') as HTMLButtonElement;
+const wait = (ms: number) => {
+	vi.advanceTimersByTime(ms);
+	flushSync();
+};
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => {
+	if (mounted) unmount(mounted);
+	mounted = undefined;
+	document.body.innerHTML = '';
+	vi.useRealTimers();
+});
+
+describe('Button', () => {
+	it('is a native button with the t-btn classes of its variant', () => {
+		setup();
+		expect(button().type).toBe('button');
+		expect(button().className).toBe('t-btn t-btn--primary');
+		unmount(mounted!);
+		document.body.innerHTML = '';
+		setup({ variant: 'secondary', block: true, small: true });
+		expect(button().classList.contains('t-btn--secondary')).toBe(true);
+		expect(button().classList.contains('t-btn--block')).toBe(true);
+		expect(button().classList.contains('t-btn--small')).toBe(true);
+	});
+
+	it('runs onclick when it is not busy', () => {
+		const onclick = vi.fn();
+		setup({ onclick });
+		button().click();
+		expect(onclick).toHaveBeenCalledOnce();
+	});
+});
+
+describe('Button busy', () => {
+	it('shows nothing before 300 ms, and the spin with the gerund after', () => {
+		setup({ busy: true });
+		wait(299);
+		expect(button().classList.contains('is-busy')).toBe(false);
+		expect(button().querySelector('.t-spin')).toBeNull();
+		wait(1);
+		expect(button().classList.contains('is-busy')).toBe(true);
+		const spin = button().querySelector('.t-spin') as HTMLElement;
+		expect(spin.getAttribute('aria-hidden')).toBe('true');
+		expect(button().firstElementChild).toBe(spin);
+		expect(button().textContent).toBe('Guardando');
+	});
+
+	it('is disabled for assistive technology from the first instant and busy after 300 ms, never `disabled`', () => {
+		setup({ busy: true });
+		expect(button().getAttribute('aria-disabled')).toBe('true');
+		expect(button().hasAttribute('aria-busy')).toBe(false);
+		wait(300);
+		expect(button().getAttribute('aria-busy')).toBe('true');
+		expect(button().getAttribute('aria-disabled')).toBe('true');
+		expect(button().hasAttribute('disabled')).toBe(false);
+		button().focus();
+		expect(document.activeElement).toBe(button());
+	});
+
+	it('ignores taps while busy, even before the 300 ms', () => {
+		const onclick = vi.fn();
+		setup({ busy: true, onclick });
+		button().click();
+		wait(300);
+		button().click();
+		expect(onclick).not.toHaveBeenCalled();
+	});
+
+	it('keeps the normal label with the spin when the product sends no gerund', () => {
+		setup({ busy: true, busyLabel: undefined });
+		wait(300);
+		expect(button().querySelector('.t-spin')).not.toBeNull();
+		expect(button().textContent).toBe('Guardar');
+	});
+
+	it('never shows the busy state when the wait ends before 300 ms', () => {
+		const state = setup({ busy: true });
+		wait(200);
+		state.busy = false;
+		flushSync();
+		wait(500);
+		expect(button().classList.contains('is-busy')).toBe(false);
+		expect(button().querySelector('.t-spin')).toBeNull();
+		expect(button().textContent).toBe('Guardar');
+	});
+
+	it('goes back to its verb when the wait ends, error included', () => {
+		const state = setup({ busy: true });
+		wait(300);
+		state.busy = false;
+		flushSync();
+		expect(button().classList.contains('is-busy')).toBe(false);
+		expect(button().hasAttribute('aria-busy')).toBe(false);
+		expect(button().hasAttribute('aria-disabled')).toBe(false);
+		expect(button().textContent).toBe('Guardar');
+	});
+});

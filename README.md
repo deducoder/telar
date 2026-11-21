@@ -104,6 +104,16 @@ Textos del producto: `title`, `closeLabel`, `label` y el `label` de cada acción
 
 Hoja de acciones de pantalla chica. Cada acción lleva `value`, `label`, `danger`, `icon`, `off` y `reason` opcionales; `onselect` recibe el `value`. Una acción con `off` es una opción que ahora no aplica: sigue la misma regla que en Menu.
 
+### Button
+
+```js
+import Button from "telar/components/Button.svelte";
+```
+
+Texto del producto: el `children` (la etiqueta) y `busyLabel`, el verbo en gerundio ("Guardando").
+
+Pinta el mismo marcado que el uso solo con clases (`t-btn` más `t-btn--primary`, `secondary`, `destructive` o `text`, según `variant`, y `block`, `small`). Con `busy` la acción espera al servidor: desde ese instante ignora los toques y lleva `aria-disabled`, sin usar `disabled` para que siga enfocable. Si la espera pasa de 300 ms, y solo entonces, lleva `is-busy` con el `t-spin` antes de la etiqueta y `aria-busy`; la etiqueta pasa a `busyLabel` (sin ella se queda la normal, nunca el spinner solo). Una espera más corta nunca lo muestra. Al volver `busy` a `false`, por éxito o por error, regresa de inmediato a su verbo. Conserva relleno, color y alto del reposo: no se atenúa. Con menos movimiento el `t-spin` no gira, pulsa en opacidad.
+
 ### CodeDisplay
 
 ```js
@@ -322,7 +332,7 @@ Textos del producto: `title`, `closeLabel` y `subtitle`, que es opcional y va ba
 
 Se mueve como dicta la tabla Movement de 05b Sheets, con los valores de los tokens de movimiento: sube desde abajo en 400 ms, baja en 200 ms, una sección entra por la derecha en 400 ms mientras la hoja se hace a un lado, soltar al arrastrar o crecer usa los mismos 400 ms, y con menos movimiento todo es un fundido de 120 ms. En desktop el panel centrado aparece con un fundido y sube 8 px en 200 ms, y se va con un fundido de 150 ms. El diálogo se mueve así en cualquier pantalla, y la hoja de acciones en móvil se mueve como la hoja.
 
-`size` es `half` o `full`. Con `dirty` pregunta antes de cerrar; esa pregunta usa `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`, todos del producto.
+`size` es `half` o `full`. Con `busy` (la acción de la hoja está guardando) no cierra: la X lleva `aria-disabled` y ni ella, ni Escape, ni el velo, ni el arrastre cierran hasta que termine. Con `dirty` pregunta antes de cerrar; esa pregunta usa `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`, todos del producto.
 
 Una hoja hecha solo de switches no lleva `action`: no hay botón Guardar, cada switch aplica al tocar, se cierra con la X y una `t-help` dice "Los cambios se aplican al tocar." (texto del producto). Si mezcla switches y campos, los switches siguen aplicando al tocar y `action` guarda solo los campos: el producto no cuenta un switch como cambio sin guardar en `dirty`.
 

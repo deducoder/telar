@@ -44,6 +44,8 @@
 		closeLabel: string;
 		section?: boolean;
 		dirty?: boolean;
+		/** The action is saving: the sheet does not close until it ends. */
+		busy?: boolean;
 		discardTitle?: string;
 		discardMessage?: string;
 		discardLabel?: string;
@@ -62,6 +64,7 @@
 		closeLabel,
 		section = false,
 		dirty = false,
+		busy = false,
 		discardTitle = '',
 		discardMessage = '',
 		discardLabel = '',
@@ -82,11 +85,13 @@
 	let drag: { startY: number; startAt: number; fromBody: boolean; height: number } | undefined;
 
 	function finish() {
+		if (busy) return;
 		open = false;
 		onclose?.();
 	}
 
 	function attempt() {
+		if (busy) return;
 		if (dirty) confirming = true;
 		else finish();
 	}
@@ -219,6 +224,7 @@
 	style={layout}
 	from={section ? 'right' : undefined}
 	beforeclose={() => {
+		if (busy) return false;
 		if (!dirty) return true;
 		confirming = true;
 		return false;
@@ -229,7 +235,7 @@
 	<span class="grab" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div class="t-sheet-head" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}>
-		<button type="button" class="t-iconbtn" aria-label={closeLabel} onclick={attempt}>
+		<button type="button" class="t-iconbtn" aria-label={closeLabel} aria-disabled={busy ? 'true' : undefined} onclick={attempt}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg>
 		</button>
 		<div>
