@@ -9,6 +9,10 @@
 		separated?: boolean;
 		/** Path data of a 960-unit icon, as in `t-ico`. */
 		icon?: string;
+		/** Shown but not available now: muted, focusable and announced as disabled; choosing it does nothing. */
+		off?: boolean;
+		/** Why an option is off, on a second line. */
+		reason?: string;
 	}
 
 	interface Props {
@@ -24,6 +28,7 @@
 
 	let { items, trigger, label, triggerClass = '', center = false, open = $bindable(false), onselect }: Props = $props();
 
+	const uid = $props.id();
 	let wrap = $state<HTMLElement>();
 	let button = $state<HTMLButtonElement>();
 	let panel = $state<HTMLElement>();
@@ -39,6 +44,7 @@
 	}
 
 	function choose(value: string) {
+		if (items.find((item) => item.value === value)?.off) return;
 		close();
 		onselect?.(value);
 	}
@@ -124,6 +130,7 @@
 			role="menu"
 			aria-label={label}
 			style:position="absolute"
+			style:width="max-content"
 			style:left={center ? '50%' : start ? '0' : undefined}
 			style:right={center || start ? undefined : '0'}
 			style:transform={center ? 'translateX(-50%)' : undefined}
@@ -138,9 +145,11 @@
 					type="button"
 					role="menuitem"
 					tabindex="-1"
-					class={item.danger ? 'danger' : undefined}
+					class={[item.danger && 'danger', item.off && 'is-off']}
+					aria-disabled={item.off ? 'true' : undefined}
+					aria-describedby={item.off && item.reason ? `${uid}-${item.value}` : undefined}
 					onclick={() => choose(item.value)}
-					>{#if item.icon}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={item.icon} /></svg>{/if}{item.label}</button
+					>{#if item.icon}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={item.icon} /></svg>{/if}{#if item.off && item.reason}<span class="t-menu-two">{item.label}<small id="{uid}-{item.value}">{item.reason}</small></span>{:else}{item.label}{/if}</button
 				>
 			{/each}
 		</div>

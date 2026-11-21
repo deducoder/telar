@@ -112,11 +112,24 @@ for (const theme of ['light', 'dark'] as const) {
 				await page.close();
 			}
 		});
-		it('starts the title of a state on the line with its icon 64 above it', async () => {
-			const page = await openFixture('FlowFixture', { theme, props: { line: 'mid', variant: 'state' }, ...phone });
+		it('drops a state head to the low line, its icon 64 above the title and clear of the back button', async () => {
+			for (const line of ['high', 'mid', 'short']) {
+				const page = await openFixture('FlowFixture', { theme, props: { line, variant: 'state' }, ...phone });
+				try {
+					expect(Math.round((await page.rect('#title')).top)).toBe(240);
+					expect(Math.round((await page.rect('.t-statehead .ico')).top)).toBe(176);
+					expect(Math.round((await page.rect('.t-statehead .ico')).bottom)).toBe(224);
+				} finally {
+					await page.close();
+				}
+			}
+		});
+		it('lets the high line win for a state head with the keyboard open', async () => {
+			const page = await openFixture('FlowFixture', { theme, props: { line: 'short', variant: 'state' }, ...phone });
 			try {
-				expect(Math.round((await page.rect('#title')).top)).toBe(176);
-				expect(Math.round((await page.rect('.t-statehead .ico')).top)).toBe(112);
+				await page.evaluate(`document.querySelector('.t-flowscreen').classList.add('is-keyboard')`);
+				expect(Math.round((await page.rect('#title')).top)).toBe(112);
+				expect(Math.round((await page.rect('.t-statehead .ico')).top)).toBe(48);
 			} finally {
 				await page.close();
 			}

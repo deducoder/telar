@@ -7,6 +7,8 @@ interface Props {
     closeLabel: string;
     section?: boolean;
     dirty?: boolean;
+    /** The action is saving: the sheet does not close until it ends. */
+    busy?: boolean;
     discardTitle?: string;
     discardMessage?: string;
     discardLabel?: string;

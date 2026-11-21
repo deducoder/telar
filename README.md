@@ -17,7 +17,7 @@ Después entra en una versión nueva de Telar: para pasarlo a código se declara
 Telar se instala por tag de Git, no por npm. Cada versión es un tag `vX.Y.Z` del repositorio privado `deducoder/telar`.
 
 ```sh
-npm install "git+ssh://git@github.com/deducoder/telar.git#v0.4.0"
+npm install "git+ssh://git@github.com/deducoder/telar.git#v0.5.0"
 ```
 
 En tu máquina basta con tu llave SSH de GitHub con acceso a `deducoder/telar`.
@@ -45,7 +45,7 @@ Si no usas esa acción, carga la llave a mano con `ssh-agent`, también antes de
     npm ci
 ```
 
-La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.4.0"`.
+La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.5.0"`.
 
 El paquete publica solo cuatro entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
 
@@ -102,7 +102,17 @@ import ActionSheet from "telar/components/ActionSheet.svelte";
 
 Textos del producto: `title`, `closeLabel`, `label` y el `label` de cada acción en `actions`. El elemento que lo abre llega por el snippet `trigger`.
 
-Hoja de acciones de pantalla chica. Cada acción lleva `value`, `label`, `danger` e `icon` opcionales; `onselect` recibe el `value`.
+Hoja de acciones de pantalla chica. Cada acción lleva `value`, `label`, `danger`, `icon`, `off` y `reason` opcionales; `onselect` recibe el `value`. Una acción con `off` es una opción que ahora no aplica: sigue la misma regla que en Menu.
+
+### Button
+
+```js
+import Button from "telar/components/Button.svelte";
+```
+
+Texto del producto: el `children` (la etiqueta) y `busyLabel`, el verbo en gerundio ("Guardando").
+
+Pinta el mismo marcado que el uso solo con clases (`t-btn` más `t-btn--primary`, `secondary`, `destructive` o `text`, según `variant`, y `block`, `small`). Con `busy` la acción espera al servidor: desde ese instante ignora los toques y lleva `aria-disabled`, sin usar `disabled` para que siga enfocable. Si la espera pasa de 300 ms, y solo entonces, lleva `is-busy` con el `t-spin` antes de la etiqueta y `aria-busy`; la etiqueta pasa a `busyLabel` (sin ella se queda la normal, nunca el spinner solo). Una espera más corta nunca lo muestra. Al volver `busy` a `false`, por éxito o por error, regresa de inmediato a su verbo. Conserva relleno, color y alto del reposo: no se atenúa. Con menos movimiento el `t-spin` no gira, pulsa en opacidad.
 
 ### CodeDisplay
 
@@ -232,6 +242,16 @@ Contenido en el snippet `children`; no trae texto. Con `label` o `labelledby` el
 
 Base de las capas: apila, atrapa el foco, cierra con Escape y regresa el foco a quien la abrió. `beforeclose` puede devolver `false` para impedir el cierre.
 
+### Identity
+
+```js
+import Identity from "telar/components/Identity.svelte";
+```
+
+Textos del producto: `name`, `line` (opcional) y `alt`, lo que muestra la foto.
+
+La identidad de un negocio, centrada: foto redonda de 120 (`t-ident-img`), el nombre 16 debajo en serif 28/36 y la línea 8 debajo en 16/24 muted. En la página pública la foto solo se ve: se pasa `image` con su `alt`, que nunca va vacío porque la foto tiene significado. Donde el dueño la cambia, se pasa la carga redonda (`Upload` con `round`) en el snippet `upload`, que va en lugar de la foto y mide lo mismo, para que el dueño vea lo que ve su cliente. Sin `line` no se dibuja nada.
+
 ### LazyImage
 
 ```js
@@ -250,7 +270,7 @@ import Menu from "telar/components/Menu.svelte";
 
 Textos del producto: `label` y el `label` de cada elemento en `items`. El botón que lo abre llega por el snippet `trigger`.
 
-Cada elemento lleva `value`, `danger`, `separated` e `icon` opcionales (`icon` es el trazo de un icono de 960 unidades, igual que en la hoja de acciones); `onselect` recibe el `value`. `center` lo abre centrado bajo su botón. Se alinea al borde derecho de su botón, o al izquierdo si así no cabe, y se abre hacia arriba si abajo no cabe.
+Cada elemento lleva `value`, `danger`, `separated` e `icon` opcionales (`icon` es el trazo de un icono de 960 unidades, igual que en la hoja de acciones); `onselect` recibe el `value`. `off` muestra una opción que ahora no aplica: ícono y texto en muted, sin rojo aunque sea `danger`, sin hover ni presionado, y tocarla no hace nada. Sigue enfocable y se anuncia como deshabilitada (`aria-disabled`, no `disabled`). `reason` es por qué no aplica: va en una segunda línea de 13/18 muted, puede ocupar dos renglones y el menú crece hasta 296 como máximo, enlazada con `aria-describedby`; una opción que nunca aplica a ese elemento no se muestra. `center` lo abre centrado bajo su botón. Se alinea al borde derecho de su botón, o al izquierdo si así no cabe, y se abre hacia arriba si abajo no cabe.
 
 ### MultiChoice
 
@@ -322,7 +342,7 @@ Textos del producto: `title`, `closeLabel` y `subtitle`, que es opcional y va ba
 
 Se mueve como dicta la tabla Movement de 05b Sheets, con los valores de los tokens de movimiento: sube desde abajo en 400 ms, baja en 200 ms, una sección entra por la derecha en 400 ms mientras la hoja se hace a un lado, soltar al arrastrar o crecer usa los mismos 400 ms, y con menos movimiento todo es un fundido de 120 ms. En desktop el panel centrado aparece con un fundido y sube 8 px en 200 ms, y se va con un fundido de 150 ms. El diálogo se mueve así en cualquier pantalla, y la hoja de acciones en móvil se mueve como la hoja.
 
-`size` es `half` o `full`. Con `dirty` pregunta antes de cerrar; esa pregunta usa `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`, todos del producto.
+`size` es `half` o `full`. Con `busy` (la acción de la hoja está guardando) no cierra: la X lleva `aria-disabled` y ni ella, ni Escape, ni el velo, ni el arrastre cierran hasta que termine. Con `dirty` pregunta antes de cerrar; esa pregunta usa `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`, todos del producto.
 
 Una hoja hecha solo de switches no lleva `action`: no hay botón Guardar, cada switch aplica al tocar, se cierra con la X y una `t-help` dice "Los cambios se aplican al tocar." (texto del producto). Si mezcla switches y campos, los switches siguen aplicando al tocar y `action` guarda solo los campos: el producto no cuenta un switch como cambio sin guardar en `dirty`.
 
@@ -444,9 +464,19 @@ Toda la pastilla es el toque y no lleva botones adentro. Con `ready` solo cambia
 import Upload from "telar/components/Upload.svelte";
 ```
 
-Textos del producto: `hint`, `accept`, `emptyLabel`, `editLabel`, `editAriaLabel`, `chooseAnotherLabel`, `removeLabel`, `progressLabel` y `rejectedText`.
+Textos del producto: `hint`, `accept`, `emptyLabel`, `retryLabel`, `editLabel`, `editAriaLabel`, `chooseAnotherLabel`, `removeLabel`, `progressLabel` y `rejectedText`.
 
-`image` es la imagen elegida; `progress` va de 0 a 100 mientras el producto sube, y `error` dice qué falló. `maxBytes` limita el tamaño. `centered` lo muestra centrado, con su menú debajo, para la foto de un perfil; sin él va a la izquierda, como en un formulario. `onselect` recibe el archivo y `onremove` quita la imagen.
+`image` es la imagen elegida; `progress` va de 0 a 100 mientras el producto sube, y `error` dice qué falló. `maxBytes` limita el tamaño. `centered` lo muestra centrado, con su menú debajo, para la foto de un perfil; sin él va a la izquierda, como en un formulario. `round` es la foto de perfil: la misma caja de 120 con borde redondo (`t-upload--round`) y los mismos estados, centrada con su menú debajo; vacía lleva el ícono add_a_photo y el `emptyLabel` ("Subir foto"), la barra de subida queda dentro del círculo y, si falla, `retryLabel` ("Reintentar") es el texto de reintentar; sin él dice `chooseAnotherLabel`. Solo para la foto de perfil: en cualquier otro lugar la carga sigue cuadrada y a la izquierda. Una carga redonda no dibuja ayuda salvo que el producto pase `hint` (por ejemplo "Se ve en círculo"), para que dentro de `Identity` la foto y el nombre queden a 16: ahí no se pasa `hint`, y si el producto quiere una ayuda la pone fuera de la identidad, nunca entre la foto y el nombre; un error de la subida sí se dice siempre. `onselect` recibe el archivo y `onremove` quita la imagen.
+
+### WalletButton
+
+```js
+import WalletButton from "telar/components/WalletButton.svelte";
+```
+
+Texto del producto: `label`, el texto del botón de Google en el idioma activo; es el nombre accesible del enlace.
+
+Ofrece "Agregar a Google Wallet" bajo la tarjeta con el botón oficial de Google, tal cual: nunca redibujado, nunca un `t-btn` y nunca en el acento. Telar no incluye archivos de Google: el producto pasa la imagen oficial en `images`, por idioma y con `light` y `dark` (`{ es: { light, dark } }`), el idioma activo en `language` (si no está en `images`, usa el primero) y el enlace en `href`. El componente elige la imagen por el `data-theme` del ancestro más cercano y la cambia si el tema cambia. Es un enlace de 48 de alto, con el ancho de la imagen, centrado 16 debajo de la caja del Code display. Con `enabled` en `false` (por ejemplo, hasta que Google verifique la función) no pinta nada y no deja hueco.
 
 ## CSS-only pieces
 

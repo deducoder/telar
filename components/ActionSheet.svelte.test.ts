@@ -176,3 +176,40 @@ describe('ActionSheet from 1024 up', () => {
 		expect(document.querySelector('[role="menu"]')).toBeNull();
 	});
 });
+
+describe('ActionSheet with an option that does not apply now', () => {
+	const off = [
+		{ value: 'edit', label: 'Edit' },
+		{ value: 'delete', label: 'Delete', danger: true, off: true, reason: 'It has 4 items.' }
+	];
+
+	it('marks it off, keeps it focusable and links its reason on mobile', async () => {
+		const { onselect } = setup({ actions: off });
+		await openSheet();
+		const del = picks()[1];
+		expect(del.classList.contains('is-off')).toBe(true);
+		expect(del.getAttribute('aria-disabled')).toBe('true');
+		expect(del.hasAttribute('disabled')).toBe(false);
+		const small = del.querySelector('.t-menu-two > small') as HTMLElement;
+		expect(small.textContent).toBe('It has 4 items.');
+		expect(del.getAttribute('aria-describedby')).toBe(small.id);
+		del.click();
+		flushSync();
+		expect(onselect).not.toHaveBeenCalled();
+		expect(sheet()).not.toBeNull();
+	});
+
+	it('hands the same rule to the menu from 1024 up', async () => {
+		viewport(1024);
+		const { onselect } = setup({ actions: off });
+		opener().click();
+		flushSync();
+		await tick();
+		const del = document.querySelectorAll<HTMLElement>('[role="menuitem"]')[1];
+		expect(del.classList.contains('is-off')).toBe(true);
+		expect(del.getAttribute('aria-disabled')).toBe('true');
+		del.click();
+		flushSync();
+		expect(onselect).not.toHaveBeenCalled();
+	});
+});

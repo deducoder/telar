@@ -12,6 +12,7 @@ const items = [
 ];
 
 let mounted: Record<string, unknown> | undefined;
+let mounted2: Record<string, unknown>;
 
 function setup(props: Record<string, unknown> = {}) {
 	const onselect = vi.fn();
@@ -175,5 +176,79 @@ describe('item icons', () => {
 		expect(first.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
 		expect(second.querySelector('svg')).toBeNull();
 		expect(first.textContent).toBe('Rename');
+	});
+});
+
+describe('disabled option with its reason', () => {
+	const off = [
+		{ value: 'rename', label: 'Rename' },
+		{ value: 'delete', label: 'Delete', danger: true, separated: true, off: true, reason: 'It has 4 items. Move or delete them first.' },
+		{ value: 'lock', label: 'Lock', off: true }
+	];
+
+	it('marks the option as off, announced as disabled but still focusable', async () => {
+		setup({ items: off });
+		await openMenu();
+		const [, del, lock] = options();
+		for (const option of [del, lock]) {
+			expect(option.classList.contains('is-off')).toBe(true);
+			expect(option.getAttribute('aria-disabled')).toBe('true');
+			expect(option.hasAttribute('disabled')).toBe(false);
+		}
+		expect(options()[0].hasAttribute('aria-disabled')).toBe(false);
+		expect(del.classList.contains('danger')).toBe(true);
+	});
+
+	it('puts the reason in a second line linked with aria-describedby', async () => {
+		setup({ items: off });
+		await openMenu();
+		const [, del, lock] = options();
+		const small = del.querySelector('.t-menu-two > small') as HTMLElement;
+		expect(small.textContent).toBe('It has 4 items. Move or delete them first.');
+		expect(del.querySelector('.t-menu-two')?.firstChild?.textContent).toBe('Delete');
+		expect(del.getAttribute('aria-describedby')).toBe(small.id);
+		expect(small.id).not.toBe('');
+		expect(lock.querySelector('.t-menu-two')).toBeNull();
+		expect(lock.hasAttribute('aria-describedby')).toBe(false);
+	});
+
+	it('does nothing on a click, Enter or Space, and the menu stays open', async () => {
+		const { onselect } = setup({ items: off });
+		await openMenu();
+		options()[1].click();
+		flushSync();
+		press('ArrowDown');
+		expect(document.activeElement).toBe(options()[1]);
+		press('Enter');
+		press(' ');
+		await tick();
+		expect(onselect).not.toHaveBeenCalled();
+		expect(menu()).not.toBeNull();
+	});
+
+	it('still reaches the option with the arrows and the typed letter', async () => {
+		setup({ items: off });
+		await openMenu();
+		press('ArrowDown');
+		expect(document.activeElement).toBe(options()[1]);
+		press('ArrowDown');
+		expect(document.activeElement).toBe(options()[2]);
+		press('d');
+		expect(document.activeElement).toBe(options()[1]);
+	});
+
+	it('keeps the ids of two menus apart', async () => {
+		setup({ items: off });
+		mounted2 = mount(Menu, { target: document.body, props: { label: 'Other', items: off, trigger } });
+		flushSync();
+		const buttons = document.querySelectorAll<HTMLElement>('button[aria-haspopup="menu"]');
+		buttons[0].click();
+		buttons[1].click();
+		flushSync();
+		await tick();
+		const ids = Array.from(document.querySelectorAll('.t-menu-two > small')).map((e) => e.id);
+		expect(ids).toHaveLength(2);
+		expect(new Set(ids).size).toBe(2);
+		unmount(mounted2);
 	});
 });
