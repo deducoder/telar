@@ -308,6 +308,8 @@ Se mueve como dicta la tabla Movement de 05b Sheets, con los valores de los toke
 
 `size` es `half` o `full`. Con `dirty` pregunta antes de cerrar; esa pregunta usa `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`, todos del producto.
 
+Una hoja hecha solo de switches no lleva `action`: no hay botón Guardar, cada switch aplica al tocar, se cierra con la X y una `t-help` dice "Los cambios se aplican al tocar." (texto del producto). Si mezcla switches y campos, los switches siguen aplicando al tocar y `action` guarda solo los campos: el producto no cuenta un switch como cambio sin guardar en `dirty`.
+
 ### Sortable
 
 ```js
