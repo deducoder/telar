@@ -652,3 +652,18 @@ a.t-row:hover,a.t-row.is-hover,a.t-card--photo:hover,a.t-card--photo.is-hover,.t
 .t-code--qr{gap:12px}
 .t-code--qr>.t-qrtile{width:200px;padding:16px;border-radius:var(--radius-card)}
 .t-code--qr>.t-code-l{margin-top:0}
+
+/* Code display in a box, stamps (canvas v136) */
+.t-code--card{padding:24px 16px;border-radius:var(--radius-card);background:var(--surface-alt);gap:12px}
+.t-code--card>.t-code-head{display:flex;flex-direction:column;align-items:center;gap:4px}
+.t-code--card>.t-code-head h3{margin:0;font:400 20px/28px var(--font-title);color:var(--text)}
+.t-code--card>.t-code-head p{margin:0;font:400 15px/22px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.t-code--card.is-paused>.t-code-head p{color:var(--text);font-weight:500}
+.t-code--card>.t-stamps{align-self:stretch;margin:12px 0}
+.t-code--card>.t-qrtile{width:200px;padding:16px}
+.t-stamps{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:16px}
+.t-stamp{display:grid;place-items:center;aspect-ratio:1;border-radius:999px;background:var(--surface);color:var(--text-muted);font:400 15px/22px var(--font-text);font-variant-numeric:tabular-nums}
+.t-stamp.is-on{background:var(--accent);color:var(--surface)}
+.t-stamp .t-ico{width:24px;height:24px}
+.t-stamp--gift{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent)}
+.t-stamp--gift.is-on{box-shadow:none;color:var(--surface)}
