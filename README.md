@@ -382,6 +382,16 @@ Texto del producto: `storageKey` (la clave donde se guarda la elección en el di
 
 Es la raíz `.telar`. Sin elección no pone `data-theme`: el modo lo deciden el ancestro más cercano que lo tenga o, si ninguno, `prefers-color-scheme`. `choice` (`light` o `dark`, ligado con `bind:choice`) la guarda por dispositivo. Los demás atributos, como `data-accent` y `data-type`, pasan a la raíz.
 
+### TimeLeft
+
+```js
+import TimeLeft from "telar/components/TimeLeft.svelte";
+```
+
+La insignia del tiempo que queda para atender algo, que va en el lugar de la derecha de la cabecera de una tarjeta. Textos y números del producto: `minutes` (los minutos que quedan, que el producto mantiene al día), `warnAt` (el umbral, en minutos), `label` (el texto junto al reloj, por ejemplo "12 min"), `expiredLabel` y `announce`, opcional, la frase que oyen los lectores de pantalla (por omisión, `label`).
+
+Mientras corre es una insignia neutral con `access_time` y `role="timer"`. Al llegar a `warnAt` pasa a advertencia y la frase se anuncia una sola vez, en una región `role="status"` propia: la insignia cambia cada minuto y no se lee cada vez. Si el tiempo vuelve a quedar sobre el umbral y lo cruza otra vez, se anuncia otra vez. Con `minutes` en 0 o menos es una insignia apagada con `expiredLabel`, sin icono ni rojo; pasar la tarjeta a las terminadas es del producto. Mientras corre, el menú de opciones vive en la hoja del elemento, no en la tarjeta.
+
 ### Toast
 
 ```js
