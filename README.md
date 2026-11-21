@@ -448,6 +448,16 @@ Textos del producto: `hint`, `accept`, `emptyLabel`, `editLabel`, `editAriaLabel
 
 `image` es la imagen elegida; `progress` va de 0 a 100 mientras el producto sube, y `error` dice qué falló. `maxBytes` limita el tamaño. `centered` lo muestra centrado, con su menú debajo, para la foto de un perfil; sin él va a la izquierda, como en un formulario. `onselect` recibe el archivo y `onremove` quita la imagen.
 
+### WalletButton
+
+```js
+import WalletButton from "telar/components/WalletButton.svelte";
+```
+
+Texto del producto: `label`, el texto del botón de Google en el idioma activo; es el nombre accesible del enlace.
+
+Ofrece "Agregar a Google Wallet" bajo la tarjeta con el botón oficial de Google, tal cual: nunca redibujado, nunca un `t-btn` y nunca en el acento. Telar no incluye archivos de Google: el producto pasa la imagen oficial en `images`, por idioma y con `light` y `dark` (`{ es: { light, dark } }`), el idioma activo en `language` (si no está en `images`, usa el primero) y el enlace en `href`. El componente elige la imagen por el `data-theme` del ancestro más cercano y la cambia si el tema cambia. Es un enlace de 48 de alto, con el ancho de la imagen, centrado 16 debajo de la caja del Code display. Con `enabled` en `false` (por ejemplo, hasta que Google verifique la función) no pinta nada y no deja hueco.
+
 ## CSS-only pieces
 
 Estas piezas son elementos nativos o contenedores: no tienen componente. Se usan con sus clases `t-*` y el producto decide qué pasa al tocarlas.
