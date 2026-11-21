@@ -1,8 +1,11 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { fly } from 'svelte/transition';
 	import { MediaQuery } from 'svelte/reactivity';
 
 	interface Props {
+		/** Goes inside the zone of the bar, 8 above it: the tracker of a process in progress. */
+		above?: Snippet;
 		/** There is a selection to summarize. The bar is not there without one. */
 		visible: boolean;
 		/** The count, e.g. "2 items". */
@@ -19,6 +22,7 @@
 	}
 
 	let {
+		above,
 		visible,
 		title,
 		detail = '',
@@ -54,6 +58,7 @@
 		in:fly={{ y: 8, duration: calm.current ? 0 : 200 }}
 		out:fly={{ y: 8, duration: calm.current ? 0 : 200 }}
 	>
+		{#if above}{@render above()}{/if}
 		<div class="t-sumbar" class:t-sumbar--wide={tablet.current}>
 			<span class="t-sumbar-t">
 				<b>{title}</b>

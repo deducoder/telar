@@ -688,3 +688,14 @@ a.t-row:hover,a.t-row.is-hover,a.t-card--photo:hover,a.t-card--photo.is-hover,.t
 .telar[data-theme="dark"] .t-flowscreen.is-scrolled .t-flow-bottom>.t-btn--primary{box-shadow:0 0 0 1px var(--line)}
 .t-flow-head h1{margin:0;font:400 28px/36px var(--font-title);color:var(--text)}
 .t-flow-head p{margin:8px 0 0;font:400 16px/24px var(--font-title);color:var(--text-muted)}
+
+/* Tracker compact (canvas v136/v137) */
+.t-sumbar-wrap{display:flex;flex-direction:column;gap:8px}
+.t-tracker{display:flex;align-items:center;gap:12px;height:64px;box-sizing:border-box;padding:0 12px 0 20px;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--surface-raised);box-shadow:var(--elevation);color:var(--text);text-decoration:none}
+.t-tracker-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.t-tracker-r{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.t-tracker-r b{font:500 15px/20px var(--font-text)}
+.t-tracker-r .code{font:500 15px/20px var(--font-mono);letter-spacing:.12em;color:var(--text-muted)}
+.t-tracker.is-many .t-tracker-t{gap:0}
+.t-tracker small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-tracker>.t-ico{color:var(--text-muted);flex:none}

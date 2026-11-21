@@ -428,6 +428,16 @@ Texto del producto: `label`, que es el `aria-label` del botón y el texto del to
 
 Acepta los atributos de un `button`. Sale arriba y centrado; se alinea sola si se sale de la pantalla.
 
+### Tracker
+
+```js
+import Tracker from "telar/components/Tracker.svelte";
+```
+
+La pastilla que deja seguir un proceso en curso desde otra pantalla. Textos del producto: `label` (el nombre accesible de toda la pastilla), `status` (el estado en palabras), `code` opcional, `steps` (las etiquetas, en orden), `step` (el índice donde va) y `stepsLabel` (lo que oye el lector, como "Paso 2 de 4: En proceso"). `href` es a donde lleva: la pantalla del proceso, o el historial si hay varios.
+
+Toda la pastilla es el toque y no lleva botones adentro. Con `ready` solo cambia el texto de `status`: mismo color, sin icono. Con `many` (`title` y `detail`, como "2 en curso" y "1 listo · 1 en proceso") dice cuántos van en curso con un conteo debajo, y `href` abre el historial. Va en su propia zona sobre el borde de abajo; con una barra de resumen se pone en su `above` con `inline`, a 8 arriba de ella. El contenido reserva las alturas de la zona más 16. Sale cuando el proceso termina, y no aparece sobre la pantalla del proceso ni bajo una hoja: eso lo decide el producto. `SummaryBar` recibe `above`, un snippet opcional dentro de su zona.
+
 ### Upload
 
 ```js
