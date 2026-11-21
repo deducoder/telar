@@ -676,6 +676,7 @@ a.t-row:hover,a.t-row.is-hover,a.t-card--photo:hover,a.t-card--photo.is-hover,.t
 .t-flow-top{position:absolute;top:calc(8px + env(safe-area-inset-top,32px));left:8px;right:8px;height:48px;display:flex;justify-content:space-between;align-items:center}
 .t-flow-content{position:absolute;left:16px;right:16px;top:var(--flow-line);display:flex;flex-direction:column;gap:20px}
 .t-flow-content:has(>.t-statehead:first-child){top:calc(var(--flow-line) - 64px)}
+.t-flowscreen:not(.is-keyboard):has(>.t-flow-content>.t-statehead:first-child){--flow-line:240px}
 .t-flow-content>.t-link{align-self:flex-start;margin:-12px 0 -8px}
 .t-flow-bottom{position:fixed;left:16px;right:16px;bottom:calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:stretch;gap:8px}
 .t-flow-bottom>.slot{display:block;height:56px}
