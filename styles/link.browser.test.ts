@@ -18,14 +18,14 @@ const measure = `(() => {
 		const f = (v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 		return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
 	};
-	const undo = document.querySelector('.t-toast .t-link');
+	const undo = document.querySelector('.t-toast button');
 	const style = getComputedStyle(undo);
 	const back = toRgba(getComputedStyle(document.querySelector('.t-toast')).backgroundColor);
 	const text = toRgba(style.color);
 	const [hi, lo] = [light(text), light(back)].sort((a, b) => b - a);
 	return {
 		background: style.backgroundColor,
-		border: style.borderTopWidth,
+		border: style.borderTopColor,
 		underline: style.textDecorationLine,
 		underlineColor: style.textDecorationColor,
 		contrast: (hi + 0.05) / (lo + 0.05)
@@ -37,7 +37,7 @@ describe('the undo action of the toast', () => {
 		it(`is underlined text with no button chrome and a readable contrast (${theme})`, async () => {
 			const page = await openFixture('ToastFixture', { theme });
 			try {
-				await page.raw.waitForSelector('.t-toast .t-link');
+				await page.raw.waitForSelector('.t-toast button');
 				const undo = (await page.raw.evaluate(measure)) as {
 					background: string;
 					border: string;
@@ -46,7 +46,7 @@ describe('the undo action of the toast', () => {
 					contrast: number;
 				};
 				expect(undo.background).toBe('rgba(0, 0, 0, 0)');
-				expect(undo.border).toBe('0px');
+				expect(undo.border).toBe('rgba(0, 0, 0, 0)');
 				expect(undo.underline).toBe('underline');
 				expect(undo.underlineColor).not.toBe('rgba(0, 0, 0, 0)');
 				expect(undo.contrast).toBeGreaterThanOrEqual(4.5);

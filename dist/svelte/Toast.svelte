@@ -86,7 +86,7 @@
 			{#if toast.undoLabel}
 				<button
 					type="button"
-					class="t-link"
+					class="t-btn t-btn--text"
 					onclick={() => {
 						toast?.onundo?.();
 						if (toast) dismiss(toast.id);
