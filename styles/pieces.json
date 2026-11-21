@@ -131,6 +131,7 @@
 	"t-skel--line",
 	"t-sort",
 	"t-srow",
+	"t-statehead",
 	"t-stepper",
 	"t-stepper--field",
 	"t-stepper--small",
