@@ -37,8 +37,8 @@
 .t-btn--secondary.is-disabled,.t-btn--secondary:disabled{border-color:var(--line);color:var(--text-muted);background:none}
 .t-btn--text.is-disabled,.t-btn--text:disabled{color:var(--text-muted);background:none}
 .t-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-pill);background:var(--surface-alt);color:var(--text);cursor:pointer;flex:none;transition:background-color var(--motion-fast) var(--ease-out)}
-.t-iconbtn:hover,.t-iconbtn.is-hover{background:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
-.t-iconbtn:active,.t-iconbtn.is-active{background:color-mix(in srgb,var(--surface-alt) 76%,var(--state-to))}
+.t-iconbtn:hover,.t-iconbtn.is-hover{background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}
+.t-iconbtn:active,.t-iconbtn.is-active{background:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
 .t-iconbtn:focus-visible,.t-iconbtn.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-iconbtn:disabled,.t-iconbtn.is-disabled{background:none;color:var(--line);cursor:not-allowed}
 
@@ -197,7 +197,7 @@
 .t-check:focus-visible,.t-check.is-focus,.t-radio:focus-visible,.t-radio.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-check:checked:is(:focus-visible,.is-focus),.t-radio:checked:is(:focus-visible,.is-focus){outline-color:var(--accent)}
 .t-choice{display:flex;align-items:center;gap:16px;min-height:52px;padding:8px 16px;border-radius:var(--radius-card);background:var(--surface-alt);font:400 16px/24px var(--font-text);color:var(--text);cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
-.t-choice:hover,.t-choice.is-hover{background:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
+.t-choice:hover,.t-choice.is-hover{background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}
 .t-choice:has(input:checked){box-shadow:inset 0 0 0 1.5px var(--accent)}
 .t-choice:has(input:focus-visible){outline:1.5px solid var(--accent);outline-offset:2px}
 .t-choice:has(input:focus-visible) input{outline:0}
@@ -237,7 +237,7 @@
 .t-iconbtn--solid:active,.t-iconbtn--solid.is-active{background:color-mix(in srgb,var(--accent) 55%,var(--state-to))}
 .t-iconbtn--solid:focus-visible,.t-iconbtn--solid.is-focus{outline-color:var(--accent)}
 .t-iconbtn--float{background:var(--surface-raised);border:1px solid var(--line);box-shadow:var(--elevation)}
-.t-iconbtn--float:hover,.t-iconbtn--float.is-hover{background:color-mix(in srgb,var(--surface-raised) 88%,var(--state-to))}
+.t-iconbtn--float:hover,.t-iconbtn--float.is-hover{background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}
 /* Floating action: a primary button at level 2. The product places it. */
 .t-fab{box-shadow:var(--elevation)}
 .t-fab{overflow:hidden;transition:background-color var(--motion-fast) var(--ease-out),padding var(--motion-base) var(--ease-fold),gap var(--motion-base) var(--ease-fold)}
@@ -258,7 +258,7 @@
 .t-seg{position:relative}
 .t-seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--segs));border-radius:var(--radius-pill);background:var(--accent-tint);transform:translateX(calc(var(--shown) * 100%));transition:transform var(--motion-slide) var(--ease-out);pointer-events:none}
 .t-seg:has(>.t-seg-ind)>:is(button,a){position:relative;background:none}
-.t-pill:not([aria-pressed="true"],.is-on):hover,.t-pill.is-hover{background:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
+.t-pill:not([aria-pressed="true"],.is-on):hover,.t-pill.is-hover{background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}
 .t-pill:disabled,.t-pill.is-disabled{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--text-muted);cursor:not-allowed}
 .t-switch:hover:not(:disabled),.t-switch.is-hover{background:color-mix(in srgb,var(--line-strong) 75%,var(--state-to))}
 .t-switch:checked:hover:not(:disabled),.t-switch:checked.is-hover{background:color-mix(in srgb,var(--accent) 75%,var(--state-to))}
@@ -299,7 +299,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-range>.t-affix{min-width:0}
 .t-range>span{font:400 15px/22px var(--font-text);color:var(--text-muted)}
 .t-upload{position:relative;display:grid;place-items:center;width:120px;aspect-ratio:1;padding:0;border:0;border-radius:var(--radius-card);background:var(--surface-alt);color:var(--text-muted);cursor:pointer;overflow:hidden;font:400 13px/18px var(--font-text)}
-.t-upload:hover{background:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
+.t-upload:hover{background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}
 .t-upload .in{display:flex;flex-direction:column;align-items:center;gap:6px}
 .t-upload .img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 /* Filled: the whole tile is the picker. The icon button is only a cue (aria-hidden), so the photo carries no extra control */
@@ -572,3 +572,19 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-tabbar-badge{position:absolute;top:6px;left:calc(50% + 2px);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--accent);color:var(--on-accent);font:500 12px/18px var(--font-text);text-align:center;font-variant-numeric:tabular-nums}
 .t-tabbar--wide{max-width:480px;margin-inline:auto}
 @media (prefers-reduced-motion:reduce){.t-fab,.t-fab .lbl,.t-upload-ov{transition-duration:120ms}}
+
+/* Pressed for every tappable piece (canvas v130): the piece shows its own shape, the browser paints nothing */
+.telar,.telar *{-webkit-tap-highlight-color:transparent}
+a.t-row,a.t-card--photo{color:var(--text);text-decoration:none;outline:none;transition:background-color var(--motion-fast) var(--ease-out)}
+a.t-row:hover,a.t-row.is-hover,a.t-card--photo:hover,a.t-card--photo.is-hover,.t-tile:hover,.t-tile.is-hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}
+:is(a.t-row,a.t-card--photo,.t-choice,.t-tile,.t-upload):is(:active,.is-active),.t-pill:not([aria-pressed="true"],.is-on):is(:active,.is-active){background-color:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
+.t-iconbtn--float:is(:active,.is-active){background:color-mix(in srgb,var(--surface-raised) 88%,var(--state-to))}
+:is(a.t-row,a.t-card--photo):is(:focus-visible,.is-focus){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.t-disc:is(:active,.is-active) .t-disc-i,.t-fieldbtn:is(:active,.is-active):not(:disabled){background:color-mix(in srgb,var(--text) 12%,transparent);color:var(--text)}
+.t-tabbar a:not([aria-current]):is(:active,.is-active),.t-header nav a:not([aria-current]):is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-notice--action:is(:active,.is-active){box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--state-to) 12%,transparent)}
+.t-upload.is-hover{background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}
+.t-disc.is-hover .t-disc-i,.t-fieldbtn.is-hover{background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}
+.t-notice--action.is-hover{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--state-to) 6%,transparent)}
+.t-swatch{transition:transform var(--motion-fast) var(--ease-out)}
+.t-swatch:is(:active,.is-active){transform:scale(.92)}
