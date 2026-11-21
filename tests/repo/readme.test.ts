@@ -57,7 +57,7 @@ describe('README says how a product installs and uses Telar', () => {
 	});
 
 	it('shows the install of the tag that is current and how a CI loads the deploy key before npm ci', () => {
-		expect(install).toContain('telar.git#v0.2.1');
+		expect(install).toContain('telar.git#v0.2.2');
 		expect(install).toMatch(/webfactory\/ssh-agent@/);
 		expect(install).toContain('ssh-private-key: ${{ secrets.TELAR_DEPLOY_KEY }}');
 		const workflow = install.slice(install.indexOf('webfactory/ssh-agent@'));
@@ -86,7 +86,8 @@ describe('README says how a product installs and uses Telar', () => {
 		for (const attr of ['data-accent', 'data-type', 'data-theme']) expect(usage).toContain(attr);
 		expect(usage).toMatch(/sin `data-accent`[^.]*Añil/i);
 		expect(usage).toMatch(/sin `data-type`[^.]*Sobria/i);
-		expect(usage).toMatch(/sin `data-theme`[^.]*claro/i);
+		// Without it a .telar takes the mode of the nearest ancestor and, with none, follows the system
+		expect(usage).toMatch(/sin `data-theme`[^\n]*ancestro[^\n]*prefers-color-scheme/i);
 	});
 
 	it('lists every accent and every type pair that tokens.css defines', () => {
@@ -101,6 +102,23 @@ describe('README says how a product installs and uses Telar', () => {
 	it('says the accent applies to the whole product and the pair only to its content', () => {
 		expect(usage).toMatch(/acento[^.]*todo el producto/i);
 		expect(usage).toMatch(/par tipográfico[^.]*solo[^.]*contenido/i);
+	});
+});
+
+describe('README says how to set the mode before the first paint', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const usage = section(readme, 'Use');
+
+	it('says how to include theme-boot.js in the head, before the style sheets', () => {
+		expect(usage).toMatch(/telar\/theme-boot\.js/);
+		expect(usage).toMatch(/<script [^>]*data-storage-key="/);
+		expect(usage).toMatch(/<head>[\s\S]*theme-boot[\s\S]*<link/);
+	});
+
+	it('says its storage key has to be the one of Theme and that it sets data-theme on html only for light or dark', () => {
+		expect(usage).toMatch(/storageKey[^\n]*Theme|Theme[^\n]*storageKey/);
+		expect(usage).toMatch(/`<html>`/);
+		expect(usage).toMatch(/claro u oscuro/i);
 	});
 });
 

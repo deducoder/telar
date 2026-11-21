@@ -1,10 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { MediaQuery } from 'svelte/reactivity';
 
 	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
-		/** The mode the person chose. Undefined follows the system. */
+		/** The mode the person chose. Undefined leaves the mode to the nearest ancestor or the system. */
 		choice?: 'light' | 'dark';
 		/** Where the choice is kept on this device. */
 		storageKey: string;
@@ -12,8 +11,6 @@
 	}
 
 	let { choice = $bindable(), storageKey, children, ...rest }: Props = $props();
-
-	const system = new MediaQuery('prefers-color-scheme: dark');
 
 	function read(): 'light' | 'dark' | undefined {
 		try {
@@ -34,10 +31,8 @@
 			// The choice still holds for this visit
 		}
 	});
-
-	const mode = $derived(choice ?? (system.current ? 'dark' : 'light'));
 </script>
 
-<div class="telar" data-theme={mode} {...rest}>
+<div class="telar" data-theme={choice} {...rest}>
 	{@render children()}
 </div>

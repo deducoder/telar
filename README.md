@@ -17,7 +17,7 @@ Después entra en una versión nueva de Telar: para pasarlo a código se declara
 Telar se instala por tag de Git, no por npm. Cada versión es un tag `vX.Y.Z` del repositorio privado `deducoder/telar`.
 
 ```sh
-npm install "git+ssh://git@github.com/deducoder/telar.git#v0.2.1"
+npm install "git+ssh://git@github.com/deducoder/telar.git#v0.2.2"
 ```
 
 En tu máquina basta con tu llave SSH de GitHub con acceso a `deducoder/telar`.
@@ -45,9 +45,9 @@ Si no usas esa acción, carga la llave a mano con `ssh-agent`, también antes de
     npm ci
 ```
 
-La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.2.1"`.
+La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.2.2"`.
 
-El paquete publica solo tres entradas: `telar/tokens.css`, `telar/telar.css` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
+El paquete publica solo cuatro entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
 
 Telar trae dos dependencias de ejecución, ambas con versión exacta y sin acción tuya: `qrcode-generator` (MIT), que usa solo `CodeDisplay` para dibujar el QR como SVG en el navegador, sin red; y `jsqr` (Apache-2.0), que usa solo `Scanner` y se carga únicamente cuando el navegador no tiene `BarcodeDetector`.
 
@@ -70,10 +70,23 @@ Todo vive bajo un elemento con la clase `telar`, que lleva tres atributos:
 ```
 
 - `data-accent`: el acento del cliente, que aplica en todo el producto, público e interno. Valores: `anil`, `encino`, `teja`, `jade`, `cacao`, `grana`, `ciruela`, `ambar`, `lana`. Sin `data-accent` se usa Añil.
-- `data-type`: el par tipográfico del cliente, solo en su contenido (página pública, documentos): ponlo en el contenedor de ese contenido, no en la raíz, para que la interfaz interna conserve el par base. Ese contenedor lleva la clase `telar` y repite `data-accent` y `data-theme`, porque cada `.telar` vuelve a los valores por defecto. Valores: `fraunces`, `playfair`, `bitter`, `outfit`, `nunito`. Sin `data-type` se usa Sobria (IBM Plex).
-- `data-theme`: `light` o `dark`. Sin `data-theme` se usa el modo claro.
+- `data-type`: el par tipográfico del cliente, solo en su contenido (página pública, documentos): ponlo en el contenedor de ese contenido, no en la raíz, para que la interfaz interna conserve el par base. Ese contenedor lleva la clase `telar` y repite `data-accent`, porque cada `.telar` vuelve a los valores por defecto; el modo no hace falta repetirlo, lo toma del ancestro. Valores: `fraunces`, `playfair`, `bitter`, `outfit`, `nunito`. Sin `data-type` se usa Sobria (IBM Plex).
+- `data-theme`: `light` o `dark`. Un `.telar` sin `data-theme` toma el modo del ancestro más cercano que lo tenga (un `.telar` o cualquier otro elemento, como `html`) y, si ninguno lo tiene, sigue al sistema con `prefers-color-scheme`. Con `data-theme` propio usa su modo. Solo se distingue un nivel de un claro dentro de un oscuro.
 
 Los tres cambian solo variables, así que se pueden alternar en caliente desde JavaScript sobre el mismo elemento.
+
+### Mode before the first paint
+
+`Theme` guarda la elección en `localStorage`, pero el producto no la conoce hasta que carga Svelte, y hasta entonces se vería el modo del sistema. `telar/theme-boot.js` es un script común, sin dependencias, que la lee antes del primer pintado: si el valor guardado es claro u oscuro, pone ese `data-theme` en `<html>`; con cualquier otro valor, sin valor o sin `localStorage`, no pone nada y no lanza error. Va en el `<head>`, antes de las hojas de estilo, y su `data-storage-key` debe ser la misma `storageKey` que se le pasa a `Theme`:
+
+```html
+<head>
+  <script src="/theme-boot.js" data-storage-key="mi-producto-tema"></script>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+```
+
+Cópialo desde `node_modules/telar/dist/svelte/theme-boot.js` al servir tu producto, o impórtalo con `telar/theme-boot.js` desde tu empaquetador, y sírvelo como archivo propio, no dentro del paquete JavaScript, para que corra sin esperar a nada.
 
 ## Components
 
@@ -291,7 +304,7 @@ import Theme from "telar/components/Theme.svelte";
 
 Texto del producto: `storageKey` (la clave donde se guarda la elección en el dispositivo). El contenido va en `children`.
 
-Es la raíz `.telar`. Sin elección sigue a `prefers-color-scheme`; `choice` (`light` o `dark`, ligado con `bind:choice`) la guarda por dispositivo. Los demás atributos, como `data-accent` y `data-type`, pasan a la raíz.
+Es la raíz `.telar`. Sin elección no pone `data-theme`: el modo lo deciden el ancestro más cercano que lo tenga o, si ninguno, `prefers-color-scheme`. `choice` (`light` o `dark`, ligado con `bind:choice`) la guarda por dispositivo. Los demás atributos, como `data-accent` y `data-type`, pasan a la raíz.
 
 ### Toast
 

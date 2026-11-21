@@ -25,11 +25,11 @@ afterEach(() => {
 describe('package manifest', () => {
 	const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
-	it('declares version 0.2.1', () => {
-		expect(pkg.version).toBe('0.2.1');
+	it('declares version 0.2.2', () => {
+		expect(pkg.version).toBe('0.2.2');
 	});
 
-	it('exports only tokens.css, telar.css and the Svelte components', () => {
+	it('exports only tokens.css, telar.css, the theme boot script and the Svelte components', () => {
 		expect(Object.keys(pkg.exports ?? {}).sort()).toEqual([...ENTRIES].sort());
 	});
 });
@@ -68,7 +68,7 @@ describe('tokens never use styles', () => {
 	});
 });
 
-describe('exports publish only the two entries', () => {
+describe('exports publish only the public entries', () => {
 	it('finds nothing in this manifest', () => {
 		const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 		expect(exportsOutsideEntries(pkg)).toEqual([]);

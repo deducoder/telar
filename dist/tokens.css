@@ -86,60 +86,6 @@
   --font-title:var(--font-serif);
   --font-text:var(--font-sans);
 }
-.telar[data-accent="anil"]{
-  --accent:#243e92;
-}
-.telar[data-theme="dark"][data-accent="anil"]{
-  --accent:#a3b4f7;
-}
-.telar[data-accent="encino"]{
-  --accent:#3d5a3a;
-}
-.telar[data-theme="dark"][data-accent="encino"]{
-  --accent:#9cc497;
-}
-.telar[data-accent="teja"]{
-  --accent:#a84123;
-}
-.telar[data-theme="dark"][data-accent="teja"]{
-  --accent:#ec9272;
-}
-.telar[data-accent="jade"]{
-  --accent:#0f5e63;
-}
-.telar[data-theme="dark"][data-accent="jade"]{
-  --accent:#7fcfcf;
-}
-.telar[data-accent="cacao"]{
-  --accent:#6b3e26;
-}
-.telar[data-theme="dark"][data-accent="cacao"]{
-  --accent:#dcae90;
-}
-.telar[data-accent="grana"]{
-  --accent:#8a1f3d;
-}
-.telar[data-theme="dark"][data-accent="grana"]{
-  --accent:#f0a3b8;
-}
-.telar[data-accent="ciruela"]{
-  --accent:#5b2e83;
-}
-.telar[data-theme="dark"][data-accent="ciruela"]{
-  --accent:#c9a8ef;
-}
-.telar[data-accent="ambar"]{
-  --accent:#7a5200;
-}
-.telar[data-theme="dark"][data-accent="ambar"]{
-  --accent:#e6bf62;
-}
-.telar[data-accent="lana"]{
-  --accent:#2f2d2b;
-}
-.telar[data-theme="dark"][data-accent="lana"]{
-  --accent:#d9d3cc;
-}
 .telar[data-type="fraunces"]{
   --font-title:"Fraunces", Georgia, serif;
   --font-text:"Inter", system-ui, sans-serif;
@@ -184,4 +130,215 @@
   --state-to:var(--papel);
   --elevation:none;
   --shadow-float:0 8px 24px rgba(0,0,0,.5);
+}
+[data-theme="dark"] .telar:not([data-theme]){
+  --surface:var(--tinta);
+  --surface-alt:var(--carbon);
+  --surface-raised:var(--carbon);
+  --surface-inset:var(--tinta);
+  --surface-float:var(--ceniza);
+  --text:var(--papel);
+  --text-muted:var(--piedra);
+  --line:var(--ceniza);
+  --line-strong:var(--adobe);
+  --accent:var(--anil-claro);
+  --on-accent:var(--tinta);
+  --danger:#f87171;
+  --success:#6fd6a0;
+  --warning:#ffb74d;
+  --info:#8ec5ea;
+  --tint-anil:var(--anil-tinte-noche);
+  --tint-teja:var(--teja-tinte-noche);
+  --tint-encino:var(--encino-tinte-noche);
+  --veil:rgba(0,0,0,.6);
+  --state-to:var(--papel);
+  --elevation:none;
+  --shadow-float:0 8px 24px rgba(0,0,0,.5);
+}
+@media (prefers-color-scheme:dark){
+.telar:not([data-theme]):not([data-theme] *){
+  --surface:var(--tinta);
+  --surface-alt:var(--carbon);
+  --surface-raised:var(--carbon);
+  --surface-inset:var(--tinta);
+  --surface-float:var(--ceniza);
+  --text:var(--papel);
+  --text-muted:var(--piedra);
+  --line:var(--ceniza);
+  --line-strong:var(--adobe);
+  --accent:var(--anil-claro);
+  --on-accent:var(--tinta);
+  --danger:#f87171;
+  --success:#6fd6a0;
+  --warning:#ffb74d;
+  --info:#8ec5ea;
+  --tint-anil:var(--anil-tinte-noche);
+  --tint-teja:var(--teja-tinte-noche);
+  --tint-encino:var(--encino-tinte-noche);
+  --veil:rgba(0,0,0,.6);
+  --state-to:var(--papel);
+  --elevation:none;
+  --shadow-float:0 8px 24px rgba(0,0,0,.5);
+}
+}
+[data-theme="dark"] [data-theme="light"] .telar:not([data-theme]){
+  --surface:var(--papel);
+  --surface-alt:var(--lino);
+  --surface-raised:var(--papel);
+  --surface-inset:var(--lino);
+  --surface-float:var(--hilo);
+  --text:var(--tinta);
+  --text-muted:var(--humo);
+  --line:var(--hilo);
+  --line-strong:var(--arcilla);
+  --accent:var(--anil);
+  --on-accent:var(--papel);
+  --danger:#b91c1c;
+  --success:#146c45;
+  --warning:#955400;
+  --info:#1d5f8a;
+  --tint-anil:var(--anil-tinte);
+  --tint-teja:var(--teja-tinte);
+  --tint-encino:var(--encino-tinte);
+  --veil:rgba(20,18,16,.4);
+  --state-to:var(--tinta);
+  --elevation:0 1px 2px #1412100d, 0 6px 16px #1412100f;
+  --shadow-float:0 8px 24px rgba(20,18,16,.16);
+}
+.telar[data-accent="anil"]{
+  --accent:#243e92;
+}
+.telar[data-accent="encino"]{
+  --accent:#3d5a3a;
+}
+.telar[data-accent="teja"]{
+  --accent:#a84123;
+}
+.telar[data-accent="jade"]{
+  --accent:#0f5e63;
+}
+.telar[data-accent="cacao"]{
+  --accent:#6b3e26;
+}
+.telar[data-accent="grana"]{
+  --accent:#8a1f3d;
+}
+.telar[data-accent="ciruela"]{
+  --accent:#5b2e83;
+}
+.telar[data-accent="ambar"]{
+  --accent:#7a5200;
+}
+.telar[data-accent="lana"]{
+  --accent:#2f2d2b;
+}
+.telar[data-theme="dark"][data-accent="anil"]{
+  --accent:#a3b4f7;
+}
+.telar[data-theme="dark"][data-accent="encino"]{
+  --accent:#9cc497;
+}
+.telar[data-theme="dark"][data-accent="teja"]{
+  --accent:#ec9272;
+}
+.telar[data-theme="dark"][data-accent="jade"]{
+  --accent:#7fcfcf;
+}
+.telar[data-theme="dark"][data-accent="cacao"]{
+  --accent:#dcae90;
+}
+.telar[data-theme="dark"][data-accent="grana"]{
+  --accent:#f0a3b8;
+}
+.telar[data-theme="dark"][data-accent="ciruela"]{
+  --accent:#c9a8ef;
+}
+.telar[data-theme="dark"][data-accent="ambar"]{
+  --accent:#e6bf62;
+}
+.telar[data-theme="dark"][data-accent="lana"]{
+  --accent:#d9d3cc;
+}
+[data-theme="dark"] .telar:not([data-theme])[data-accent="anil"]{
+  --accent:#a3b4f7;
+}
+[data-theme="dark"] .telar:not([data-theme])[data-accent="encino"]{
+  --accent:#9cc497;
+}
+[data-theme="dark"] .telar:not([data-theme])[data-accent="teja"]{
+  --accent:#ec9272;
+}
+[data-theme="dark"] .telar:not([data-theme])[data-accent="jade"]{
+  --accent:#7fcfcf;
+}
+[data-theme="dark"] .telar:not([data-theme])[data-accent="cacao"]{
+  --accent:#dcae90;
+}
+[data-theme="dark"] .telar:not([data-theme])[data-accent="grana"]{
+  --accent:#f0a3b8;
+}
+[data-theme="dark"] .telar:not([data-theme])[data-accent="ciruela"]{
+  --accent:#c9a8ef;
+}
+[data-theme="dark"] .telar:not([data-theme])[data-accent="ambar"]{
+  --accent:#e6bf62;
+}
+[data-theme="dark"] .telar:not([data-theme])[data-accent="lana"]{
+  --accent:#d9d3cc;
+}
+@media (prefers-color-scheme:dark){
+.telar:not([data-theme]):not([data-theme] *)[data-accent="anil"]{
+  --accent:#a3b4f7;
+}
+.telar:not([data-theme]):not([data-theme] *)[data-accent="encino"]{
+  --accent:#9cc497;
+}
+.telar:not([data-theme]):not([data-theme] *)[data-accent="teja"]{
+  --accent:#ec9272;
+}
+.telar:not([data-theme]):not([data-theme] *)[data-accent="jade"]{
+  --accent:#7fcfcf;
+}
+.telar:not([data-theme]):not([data-theme] *)[data-accent="cacao"]{
+  --accent:#dcae90;
+}
+.telar:not([data-theme]):not([data-theme] *)[data-accent="grana"]{
+  --accent:#f0a3b8;
+}
+.telar:not([data-theme]):not([data-theme] *)[data-accent="ciruela"]{
+  --accent:#c9a8ef;
+}
+.telar:not([data-theme]):not([data-theme] *)[data-accent="ambar"]{
+  --accent:#e6bf62;
+}
+.telar:not([data-theme]):not([data-theme] *)[data-accent="lana"]{
+  --accent:#d9d3cc;
+}
+}
+[data-theme="dark"] [data-theme="light"] .telar:not([data-theme])[data-accent="anil"]{
+  --accent:#243e92;
+}
+[data-theme="dark"] [data-theme="light"] .telar:not([data-theme])[data-accent="encino"]{
+  --accent:#3d5a3a;
+}
+[data-theme="dark"] [data-theme="light"] .telar:not([data-theme])[data-accent="teja"]{
+  --accent:#a84123;
+}
+[data-theme="dark"] [data-theme="light"] .telar:not([data-theme])[data-accent="jade"]{
+  --accent:#0f5e63;
+}
+[data-theme="dark"] [data-theme="light"] .telar:not([data-theme])[data-accent="cacao"]{
+  --accent:#6b3e26;
+}
+[data-theme="dark"] [data-theme="light"] .telar:not([data-theme])[data-accent="grana"]{
+  --accent:#8a1f3d;
+}
+[data-theme="dark"] [data-theme="light"] .telar:not([data-theme])[data-accent="ciruela"]{
+  --accent:#5b2e83;
+}
+[data-theme="dark"] [data-theme="light"] .telar:not([data-theme])[data-accent="ambar"]{
+  --accent:#7a5200;
+}
+[data-theme="dark"] [data-theme="light"] .telar:not([data-theme])[data-accent="lana"]{
+  --accent:#2f2d2b;
 }

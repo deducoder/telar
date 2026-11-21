@@ -25,9 +25,9 @@ export function lowerDomainsUsingComponents(root: string): string[] {
 		.sort();
 }
 
-export const ENTRIES = ['./tokens.css', './telar.css', './components/*.svelte'];
+export const ENTRIES = ['./tokens.css', './telar.css', './theme-boot.js', './components/*.svelte'];
 
-/** Keys of `exports` that publish anything other than the two public entries. */
+/** Keys of `exports` that publish anything other than the public entries. */
 export function exportsOutsideEntries(pkg: { exports?: Record<string, unknown> }): string[] {
 	return Object.keys(pkg.exports ?? {})
 		.filter((key) => !ENTRIES.includes(key))
