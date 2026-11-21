@@ -58,14 +58,37 @@ function darkValues(tokens: Tokens): Variable[] {
 const block = (selector: string, variables: Variable[]) =>
 	`${selector}{\n${variables.map(({ name, value, property }) => `  ${property ? '' : '--'}${name}:${value};`).join('\n')}\n}\n`;
 
-/** One rule per accent: `data-accent` on a `.telar` element changes `--accent` and nothing else. */
-const accentRules = (tokens: Tokens) =>
-	tokens.color.accents
-		.flatMap(({ name, light, dark }) => [
-			block(`.telar[data-accent="${name}"]`, [{ name: 'accent', value: light }]),
-			block(`.telar[data-theme="dark"][data-accent="${name}"]`, [{ name: 'accent', value: dark }]),
-		])
-		.join('');
+/** The tokens that have a light value of their own, for a light `.telar` inside a dark one. */
+function lightPairedValues(tokens: Tokens): Variable[] {
+	return [...tokens.color.brand, ...tokens.color.primitives, ...tokens.color.roles, ...tokens.elevation]
+		.filter((token) => typeof token.value === 'object')
+		.map(({ name, value }) => ({ name, value: references((value as Paired).light) }));
+}
+
+/**
+ * The places where a `.telar` is dark. A `.telar` with no `data-theme` of its own takes the mode of the nearest
+ * ancestor that has one and, with none, follows the system; a `data-theme` of its own always wins.
+ * Only one level of a light element inside a dark one is told apart from the dark around it.
+ */
+const OWN_DARK = '.telar[data-theme="dark"]';
+const INHERITS_DARK = '[data-theme="dark"] .telar:not([data-theme])';
+const FOLLOWS_SYSTEM_DARK = '.telar:not([data-theme]):not([data-theme] *)';
+const INHERITS_LIGHT_INSIDE_DARK = '[data-theme="dark"] [data-theme="light"] .telar:not([data-theme])';
+
+/** One rule per accent for a mode: `data-accent` on a `.telar` element changes `--accent` and nothing else. */
+const accentRulesFor = (tokens: Tokens, selector: string, mode: 'light' | 'dark') =>
+	tokens.color.accents.map((accent) => block(`${selector}[data-accent="${accent.name}"]`, [{ name: 'accent', value: accent[mode] }])).join('');
+
+const accentRules = (tokens: Tokens) => {
+	const media = (selector: string) => accentRulesFor(tokens, selector, 'dark');
+	return [
+		accentRulesFor(tokens, '.telar', 'light'),
+		accentRulesFor(tokens, OWN_DARK, 'dark'),
+		media(INHERITS_DARK),
+		`@media (prefers-color-scheme:dark){\n${media(FOLLOWS_SYSTEM_DARK)}}\n`,
+		accentRulesFor(tokens, INHERITS_LIGHT_INSIDE_DARK, 'light'),
+	].join('');
+};
 
 /** One rule per pair chosen with `data-type`: it changes the title and text families, plus the font synthesis of a pair that has no italic, and nothing else. Sobria has no attribute: it is the default of `.telar`. */
 const pairRules = (tokens: Tokens) =>
@@ -82,5 +105,6 @@ const pairRules = (tokens: Tokens) =>
 
 /** The text of dist/tokens.css: one variable per token of tokens.json, the dark values of the color tokens apart. */
 export function buildTokensCss(tokens: Tokens): string {
-	return `/* Generated from tokens/tokens.json by tokens/build.ts. Do not edit by hand. */\n${block('.telar', defaults(tokens))}${accentRules(tokens)}${pairRules(tokens)}${block('.telar[data-theme="dark"]', darkValues(tokens))}`;
+	const dark = darkValues(tokens);
+	return `/* Generated from tokens/tokens.json by tokens/build.ts. Do not edit by hand. */\n${block('.telar', defaults(tokens))}${pairRules(tokens)}${block(OWN_DARK, dark)}${block(INHERITS_DARK, dark)}@media (prefers-color-scheme:dark){\n${block(FOLLOWS_SYSTEM_DARK, dark)}}\n${block(INHERITS_LIGHT_INSIDE_DARK, lightPairedValues(tokens))}${accentRules(tokens)}`;
 }

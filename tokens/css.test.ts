@@ -170,15 +170,37 @@ describe('accents applied with data-accent', () => {
 		expect(variablesOf(css, '.telar').accent).toBe(`var(--${defaultAccent.name})`);
 		expect(variablesOf(css, '.telar[data-theme="dark"]').accent).toBe(`var(--${defaultAccent.name}-claro)`);
 		const selectors = [...css.matchAll(/\.telar[^{]*data-accent="([^"]*)"[^{]*\{/g)].map((match) => match[1]);
-		expect(selectors.sort()).toEqual([...accents.map((accent) => accent.name), ...accents.map((accent) => accent.name)].sort());
+		// Each accent is written for the five places a .telar can be: light, dark of its own, dark inherited, dark of the system and light inside dark
+		expect(selectors.sort()).toEqual(accents.flatMap((accent) => Array(5).fill(accent.name)).sort());
 	});
 
 	it('changes only --accent: the other variables, accent-tint among them, follow it from .telar', () => {
 		const css = generated();
 		const rules = [...css.matchAll(/\.telar[^{]*data-accent="[^"]*"[^{]*\{([^}]*)\}/g)];
-		expect(rules).toHaveLength(accents.length * 2);
+		expect(rules).toHaveLength(accents.length * 5);
 		for (const [, body] of rules) expect(body.trim()).toMatch(/^--accent:[^;]+;$/);
 		expect(variablesOf(css, '.telar')['accent-tint']).toBe('color-mix(in srgb, var(--accent) 12%, var(--surface))');
+	});
+});
+
+describe('the mode of a .telar with no data-theme of its own', () => {
+	const own = () => variablesOf(generated(), '.telar[data-theme="dark"]');
+
+	it('takes the dark values of the nearest ancestor that has data-theme="dark"', () => {
+		expect(variablesOf(generated(), '[data-theme="dark"] .telar:not([data-theme])')).toEqual(own());
+	});
+
+	it('takes the dark values of the system when no ancestor has a data-theme, inside prefers-color-scheme', () => {
+		const css = generated();
+		const media = css.slice(css.indexOf('@media (prefers-color-scheme:dark){'));
+		expect(variablesOf(media, '.telar:not([data-theme]):not([data-theme] *)')).toEqual(own());
+		expect(css).not.toMatch(/\.telar\{[^}]*\}\s*@media \(prefers-color-scheme:dark\)\{\s*\.telar\{/);
+	});
+
+	it('takes the light values again for a .telar with no data-theme inside a light element inside a dark one', () => {
+		const light = variablesOf(generated(), '[data-theme="dark"] [data-theme="light"] .telar:not([data-theme])');
+		const base = variablesOf(generated(), '.telar');
+		for (const [name, value] of Object.entries(light)) expect(base[name], name).toBe(value);
 	});
 });
 
