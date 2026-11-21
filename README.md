@@ -47,7 +47,7 @@ Si no usas esa acción, carga la llave a mano con `ssh-agent`, también antes de
 
 La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.2.1"`.
 
-El paquete publica solo tres entradas: `telar/tokens.css`, `telar/telar.css` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
+El paquete publica solo cuatro entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
 
 Telar trae dos dependencias de ejecución, ambas con versión exacta y sin acción tuya: `qrcode-generator` (MIT), que usa solo `CodeDisplay` para dibujar el QR como SVG en el navegador, sin red; y `jsqr` (Apache-2.0), que usa solo `Scanner` y se carga únicamente cuando el navegador no tiene `BarcodeDetector`.
 
@@ -74,6 +74,19 @@ Todo vive bajo un elemento con la clase `telar`, que lleva tres atributos:
 - `data-theme`: `light` o `dark`. Un `.telar` sin `data-theme` toma el modo del ancestro más cercano que lo tenga (un `.telar` o cualquier otro elemento, como `html`) y, si ninguno lo tiene, sigue al sistema con `prefers-color-scheme`. Con `data-theme` propio usa su modo. Solo se distingue un nivel de un claro dentro de un oscuro.
 
 Los tres cambian solo variables, así que se pueden alternar en caliente desde JavaScript sobre el mismo elemento.
+
+### Mode before the first paint
+
+`Theme` guarda la elección en `localStorage`, pero el producto no la conoce hasta que carga Svelte, y hasta entonces se vería el modo del sistema. `telar/theme-boot.js` es un script común, sin dependencias, que la lee antes del primer pintado: si el valor guardado es claro u oscuro, pone ese `data-theme` en `<html>`; con cualquier otro valor, sin valor o sin `localStorage`, no pone nada y no lanza error. Va en el `<head>`, antes de las hojas de estilo, y su `data-storage-key` debe ser la misma `storageKey` que se le pasa a `Theme`:
+
+```html
+<head>
+  <script src="/theme-boot.js" data-storage-key="mi-producto-tema"></script>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+```
+
+Cópialo desde `node_modules/telar/dist/svelte/theme-boot.js` al servir tu producto, o impórtalo con `telar/theme-boot.js` desde tu empaquetador, y sírvelo como archivo propio, no dentro del paquete JavaScript, para que corra sin esperar a nada.
 
 ## Components
 

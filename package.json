@@ -11,6 +11,7 @@
 	"exports": {
 		"./tokens.css": "./dist/tokens.css",
 		"./telar.css": "./styles/telar.css",
+		"./theme-boot.js": "./dist/svelte/theme-boot.js",
 		"./components/*.svelte": {
 			"types": "./dist/svelte/*.svelte.d.ts",
 			"svelte": "./dist/svelte/*.svelte",

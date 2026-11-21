@@ -105,6 +105,23 @@ describe('README says how a product installs and uses Telar', () => {
 	});
 });
 
+describe('README says how to set the mode before the first paint', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const usage = section(readme, 'Use');
+
+	it('says how to include theme-boot.js in the head, before the style sheets', () => {
+		expect(usage).toMatch(/telar\/theme-boot\.js/);
+		expect(usage).toMatch(/<script [^>]*data-storage-key="/);
+		expect(usage).toMatch(/<head>[\s\S]*theme-boot[\s\S]*<link/);
+	});
+
+	it('says its storage key has to be the one of Theme and that it sets data-theme on html only for light or dark', () => {
+		expect(usage).toMatch(/storageKey[^\n]*Theme|Theme[^\n]*storageKey/);
+		expect(usage).toMatch(/`<html>`/);
+		expect(usage).toMatch(/claro u oscuro/i);
+	});
+});
+
 describe('README says how to import each component and which texts the product passes', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 	const components = section(readme, 'Components');
