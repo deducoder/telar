@@ -114,6 +114,8 @@ Textos del producto: `value` (el código), `label` (el pie, como "Tu código"), 
 
 Dibuja el QR como SVG en el navegador, sin red. `oncopy` corre después de copiar: ahí el producto muestra su Toast. `oncopyerror` avisa si no se pudo copiar. Con `compact`, tocar la fila llama `onopen` para ir a la pantalla completa.
 
+Con `qrOnly` dibuja solo el QR de 200 y, como pie, `label` (a dónde lleva, por ejemplo la dirección de la página): sin renglón de código ni botón de copiar, para un QR que se descarga o se imprime y no tiene código corto que dictar. Para descargarlo, el producto pone debajo el formato en `t-pills--fill` (PNG, SVG) con una ayuda de para qué sirve cada uno, y Descargar como la acción principal de la hoja (`action` de Sheet); qué formato queda elegido y qué archivo se genera es del producto. En modo oscuro el QR sigue oscuro sobre su mosaico claro.
+
 ### CodeInput
 
 ```js

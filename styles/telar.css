@@ -647,3 +647,8 @@ a.t-row:hover,a.t-row.is-hover,a.t-card--photo:hover,a.t-card--photo.is-hover,.t
 
 /* Brand marks (canvas v139): one ink, a 20 glyph in a 24 box */
 .t-ico--brand,.t-icircle>.t-ico--brand{fill:currentColor;width:24px;height:24px;padding:2px}
+
+/* QR only (canvas v139) */
+.t-code--qr{gap:12px}
+.t-code--qr>.t-qrtile{width:200px;padding:16px;border-radius:var(--radius-card)}
+.t-code--qr>.t-code-l{margin-top:0}

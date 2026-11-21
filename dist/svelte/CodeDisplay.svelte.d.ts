@@ -5,6 +5,8 @@ interface Props {
     qrLabel: string;
     copyLabel: string;
     compact?: boolean;
+    /** A code that is downloaded or printed and has no short code to dictate: only the QR, and `label` says where it leads. */
+    qrOnly?: boolean;
     /** Runs after the code is copied: the product shows its toast. */
     oncopy?: (value: string) => void;
     oncopyerror?: (value: string) => void;
