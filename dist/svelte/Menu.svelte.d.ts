@@ -6,6 +6,10 @@ interface Item {
     separated?: boolean;
     /** Path data of a 960-unit icon, as in `t-ico`. */
     icon?: string;
+    /** Shown but not available now: muted, focusable and announced as disabled; choosing it does nothing. */
+    off?: boolean;
+    /** Why an option is off, on a second line. */
+    reason?: string;
 }
 interface Props {
     items: Item[];
