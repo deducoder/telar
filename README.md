@@ -134,6 +134,16 @@ Textos del producto: `title`, `message`, `confirmLabel` y `cancelLabel`.
 
 Pregunta que bloquea. `destructive` cambia el estilo del botón de confirmar; `onconfirm` y `oncancel` resuelven la pregunta.
 
+### Days
+
+```js
+import Days from "telar/components/Days.svelte";
+```
+
+Textos del producto: `label` (el título del campo), `days` (los siete días de lunes a domingo, cada uno `{ short, name }`: dos letras como "Lu" y el nombre completo, que se lee como nombre accesible) y `words` (lo que dice la ayuda: `none` como "Ningún día", `all` como "Todos los días", `range(from, to)` como "de lunes a viernes" y `join(parts)`, que une las partes con comas e "y").
+
+`value` se liga con `bind:value`: son los índices de los días elegidos, y `onchange` recibe la lista nueva. Cada día cambia entre elegido y no elegido sin tocar los demás, y se puede dejar sin ninguno: si el producto exige uno, muestra el error del campo al guardar. La ayuda dice en palabras lo elegido: tres o más días seguidos son un rango ("De lunes a viernes"), dos seguidos y los sueltos van por su nombre ("Sábado y domingo"), y la semana va de lunes a domingo sin dar la vuelta ("Lunes, martes y domingo"). Cada día mide 40 y se toca en 44.
+
 ### Disclosure
 
 ```js
