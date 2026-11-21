@@ -30,6 +30,7 @@
 	"t-check",
 	"t-checkline",
 	"t-choice",
+	"t-choice--2",
 	"t-code",
 	"t-code--compact",
 	"t-code-input",

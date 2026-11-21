@@ -639,3 +639,8 @@ a.t-row:hover,a.t-row.is-hover,a.t-card--photo:hover,a.t-card--photo.is-hover,.t
 .t-legal h3{margin:0 0 4px;font:400 20px/28px var(--font-title);color:var(--text)}
 .t-legal p{margin:0;font:400 15px/24px var(--font-text);color:var(--text)}
 .t-legal-date{margin:-4px 0 0;font:400 13px/18px var(--font-text);color:var(--text-muted)}
+
+/* Choice row with a second line (canvas v139) */
+.t-choice--2{padding-block:12px}
+.t-choice--2>span:first-of-type{display:flex;flex-direction:column}
+.t-choice--2>span:first-of-type small{font:400 13px/18px var(--font-text);color:var(--text-muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
