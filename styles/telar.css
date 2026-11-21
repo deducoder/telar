@@ -588,3 +588,5 @@ a.t-row:hover,a.t-row.is-hover,a.t-card--photo:hover,a.t-card--photo.is-hover,.t
 .t-notice--action.is-hover{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--state-to) 6%,transparent)}
 .t-swatch{transition:transform var(--motion-fast) var(--ease-out)}
 .t-swatch:is(:active,.is-active){transform:scale(.92)}
+/* Badge inside a filled piece (canvas v133, 07 Feedback) */
+:is(.t-row,.t-group,.t-card,.t-choice) .t-badge:not([class*="t-badge--"]),:is(.t-row,.t-group,.t-card,.t-choice) .t-badge--muted{background:var(--surface)}
