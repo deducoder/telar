@@ -23,7 +23,7 @@
 		variant = 'default',
 		decreaseLabel,
 		increaseLabel,
-		removeLabel = '',
+		removeLabel = 'Quitar',
 		maxText = '',
 		label = '',
 		rangeText = '',

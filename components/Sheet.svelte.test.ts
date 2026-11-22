@@ -244,6 +244,16 @@ describe('Sheet', () => {
 		expect(phone.listeners()).toBe(0);
 	});
 
+	it('asks in Spanish before closing with unsaved changes when the product passes no texts', async () => {
+		show({ dirty: true, discardTitle: undefined, discardMessage: undefined, discardLabel: undefined, keepLabel: undefined });
+		escape();
+		await tick();
+		const dialog = document.querySelector('[role="alertdialog"]') as HTMLElement;
+		expect(dialog.querySelector('h4')?.textContent).toBe('¿Descartar los cambios?');
+		expect(dialog.querySelector('p')?.textContent).toBe('Los cambios que no guardaste se perderán.');
+		expect(Array.from(dialog.querySelectorAll('button')).map((button) => button.textContent?.trim())).toEqual(['Descartar', 'Seguir editando']);
+	});
+
 	it('is a centered panel of 560 from 1024 up', () => {
 		viewport(true);
 		show();
