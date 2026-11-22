@@ -42,6 +42,8 @@
 		title: string;
 		subtitle?: string;
 		closeLabel: string;
+		/** The name of the back arrow of a section. */
+		backLabel?: string;
 		section?: boolean;
 		dirty?: boolean;
 		/** The action is saving: the sheet does not close until it ends. */
@@ -62,6 +64,7 @@
 		title,
 		subtitle,
 		closeLabel,
+		backLabel = 'Regresar',
 		section = false,
 		dirty = false,
 		busy = false,
@@ -75,6 +78,7 @@
 		children
 	}: Props = $props();
 
+	const BACK = 'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
 	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
 
 	const wide = new MediaQuery('min-width: 1024px');
@@ -235,8 +239,8 @@
 	<span class="grab" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div class="t-sheet-head" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}>
-		<button type="button" class="t-iconbtn" aria-label={closeLabel} aria-disabled={busy ? 'true' : undefined} onclick={attempt}>
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg>
+		<button type="button" class="t-iconbtn" aria-label={section ? backLabel : closeLabel} aria-disabled={busy ? 'true' : undefined} onclick={attempt}>
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={section ? BACK : CLOSE} /></svg>
 		</button>
 		<div>
 			<h4>{title}</h4>
