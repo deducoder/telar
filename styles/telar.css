@@ -170,8 +170,8 @@
 .t-row{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 16px;border-radius:var(--radius-card);background:var(--surface-alt);font:400 16px/24px var(--font-text)}
 
 /* Overlays (drawn in a frame) */
-.t-veil{position:absolute;inset:0;background:var(--veil)}
-.t-sheet{position:absolute;left:0;right:0;bottom:0;border-radius:var(--radius-block) var(--radius-block) 0 0;background:var(--surface);padding:16px 16px 20px;display:flex;flex-direction:column;gap:16px}
+.t-veil{position:fixed;inset:0;background:var(--veil)}
+.t-sheet{position:fixed;left:0;right:0;bottom:0;border-radius:var(--radius-block) var(--radius-block) 0 0;background:var(--surface);padding:16px 16px 20px;display:flex;flex-direction:column;gap:16px}
 .t-tabbar{position:relative;display:flex;height:64px;padding:4px;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--surface-raised);box-shadow:var(--elevation)}
 
 /* Switch */
@@ -426,7 +426,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-sheet-head>div{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
 .t-sheet-head h4{margin:0;font:400 22px/28px var(--font-title)}
 .t-sheet-head span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
-.t-actsheet{position:absolute;left:0;right:0;bottom:0;border-radius:var(--radius-block) var(--radius-block) 0 0;background:var(--surface);padding:8px 16px 16px;display:flex;flex-direction:column}
+.t-actsheet{position:fixed;left:0;right:0;bottom:0;border-radius:var(--radius-block) var(--radius-block) 0 0;background:var(--surface);padding:8px 16px 16px;display:flex;flex-direction:column}
 .t-actsheet .grab{align-self:center;width:36px;height:4px;border-radius:999px;background:var(--line);margin:4px 0 12px}
 .t-actsheet>button{display:flex;align-items:center;gap:16px;min-height:52px;padding:0 8px;border:0;border-radius:var(--radius-card);background:none;color:var(--text);font:400 16px/24px var(--font-text);text-align:left}
 .t-actsheet>button .t-ico{color:var(--text-muted)}
@@ -437,7 +437,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-menu button.is-off:hover,.t-actsheet>button.is-off:hover{background:none}
 .t-menu-two{display:flex;flex-direction:column}
 .t-menu-two small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
-.t-dialog{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);max-width:432px;margin:0 auto;padding:32px 24px 16px;border-radius:var(--radius-block);background:var(--surface);text-align:center;display:flex;flex-direction:column;gap:8px}
+.t-dialog{position:fixed;left:24px;right:24px;top:50%;transform:translateY(-50%);max-width:432px;margin:0 auto;padding:32px 24px 16px;border-radius:var(--radius-block);background:var(--surface);text-align:center;display:flex;flex-direction:column;gap:8px}
 .t-dialog h4{margin:0;font:400 22px/28px var(--font-title)}
 .t-dialog p{margin:0 0 16px;font:400 16px/24px var(--font-text);color:var(--text-muted)}
 .t-dialog .t-btn{align-self:center}
@@ -746,3 +746,5 @@ a.t-row:hover,a.t-row.is-hover,a.t-card--photo:hover,a.t-card--photo.is-hover,.t
 .t-ident-img{display:block;width:120px;height:120px;border-radius:999px;flex:none}
 .t-ident h2{margin:16px 0 0;font:400 28px/36px var(--font-title);color:var(--text)}
 .t-ident p{margin:8px 0 0;font:400 16px/24px var(--font-title);color:var(--text-muted)}
+.t-veil,.t-sheet,.t-actsheet{z-index:3}
+.t-veil:has(+.t-dialog),.t-dialog{z-index:4}

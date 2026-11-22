@@ -132,7 +132,7 @@ describe('Layer', () => {
 		expect(document.activeElement?.id).toBe('last');
 	});
 
-	it('lets only the topmost of two open layers react, and puts it above the other', async () => {
+	it('lets only the topmost of two open layers react', async () => {
 		const lower = vi.fn();
 		const upper = vi.fn();
 		const body = createRawSnippet(() => ({ render: () => '<button>Inside</button>' }));
@@ -144,11 +144,12 @@ describe('Layer', () => {
 		key('Escape');
 		expect(upper).toHaveBeenCalledTimes(1);
 		expect(lower).not.toHaveBeenCalled();
-		const [lowerLayer, upperLayer] = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]'));
-		expect(Number(upperLayer.style.zIndex)).toBeGreaterThan(Number(lowerLayer.style.zIndex));
-		const [lowerVeil, upperVeil] = Array.from(document.querySelectorAll<HTMLElement>('.t-veil'));
-		expect(Number(upperVeil.style.zIndex)).toBeGreaterThan(Number(lowerLayer.style.zIndex));
-		expect(Number(lowerVeil.style.zIndex)).toBeLessThan(Number(lowerLayer.style.zIndex));
+		const layers = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"], .t-veil'));
+		// The stylesheet anchors layers to the window and orders them (telar.css): no layer sets its own position or z-index.
+		for (const layer of layers) {
+			expect(layer.style.position).toBe('');
+			expect(layer.style.zIndex).toBe('');
+		}
 		unmount(b);
 		unmount(a);
 	});

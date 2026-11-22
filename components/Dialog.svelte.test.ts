@@ -90,7 +90,8 @@ describe('Dialog', () => {
 		await tick();
 		const sheet = document.querySelector('[role="dialog"]') as HTMLElement;
 		const dialog = document.querySelector('[role="alertdialog"]') as HTMLElement;
-		expect(Number(dialog.style.zIndex)).toBeGreaterThan(Number(sheet.style.zIndex));
+		expect(dialog.style.zIndex).toBe('');
+		expect(sheet.style.zIndex).toBe('');
 		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 		expect(onsheet).not.toHaveBeenCalled();
 	});

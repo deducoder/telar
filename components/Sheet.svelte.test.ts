@@ -124,7 +124,8 @@ describe('Sheet', () => {
 		expect(onclose).not.toHaveBeenCalled();
 		const dialog = document.querySelector('[role="alertdialog"]') as HTMLElement;
 		expect(dialog.querySelector('h4')?.textContent).toBe('Discard changes?');
-		expect(Number(dialog.style.zIndex)).toBeGreaterThan(Number(sheet().style.zIndex));
+		expect(dialog.style.zIndex).toBe('');
+		expect(sheet().style.zIndex).toBe('');
 		const [discard, keep] = Array.from(dialog.querySelectorAll<HTMLElement>('button'));
 		keep.click();
 		flushSync();

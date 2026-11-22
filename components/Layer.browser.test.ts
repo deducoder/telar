@@ -65,3 +65,31 @@ describe('layers on a scrolled page', () => {
 		}
 	});
 });
+
+describe('layers over each other', () => {
+	it('the dialog and its veil sit over an open sheet, which the stylesheet orders without inline z-index', async () => {
+		const page = await openFixture('LayersFixture', phone);
+		try {
+			await page.raw.click('#open-sheet');
+			await page.raw.waitForSelector('.t-sheet');
+			await page.raw.evaluate(() => document.querySelector<HTMLElement>('#open-dialog')!.click());
+			await page.raw.waitForSelector('.t-dialog');
+			const z = await page.evaluate(() => {
+				const read = (selector: string) => getComputedStyle(document.querySelector(selector)!);
+				const veils = Array.from(document.querySelectorAll('.t-veil')).map((veil) => Number(getComputedStyle(veil).zIndex));
+				return { sheet: Number(read('.t-sheet').zIndex), dialog: Number(read('.t-dialog').zIndex), veils, position: read('.t-dialog').position };
+			});
+			expect(z.position).toBe('fixed');
+			expect(z.dialog).toBeGreaterThan(z.sheet);
+			expect(Math.max(...z.veils)).toBe(z.dialog);
+			const top = await page.evaluate(() => {
+				const dialog = document.querySelector('.t-dialog')!.getBoundingClientRect();
+				const hit = document.elementFromPoint(dialog.left + dialog.width / 2, dialog.top + 8);
+				return !!hit?.closest('.t-dialog');
+			});
+			expect(top).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+});

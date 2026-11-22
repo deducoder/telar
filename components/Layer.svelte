@@ -60,7 +60,6 @@
 
 	let panel = $state<HTMLElement>();
 	const id = Symbol('layer');
-	let depth = $state(0);
 
 	type Part = 'veil' | 'panel';
 
@@ -142,7 +141,6 @@
 		const opener = document.activeElement as HTMLElement | null;
 		lock();
 		stack.push(id);
-		depth = stack.length;
 		tick().then(() => (panel?.querySelector<HTMLElement>('[data-initial]') ?? focusables()[0] ?? panel)?.focus());
 		document.addEventListener('keydown', onkeydown);
 		return () => {
@@ -156,7 +154,7 @@
 
 {#if open}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div class="t-veil" style:position="fixed" style:z-index={depth * 2} in:veilIn out:veilOut onclick={close}></div>
+	<div class="t-veil" in:veilIn out:veilOut onclick={close}></div>
 	<div
 		bind:this={panel}
 		class={className}
@@ -169,8 +167,6 @@
 		aria-labelledby={labelledby}
 		aria-describedby={describedby}
 		{style}
-		style:position="fixed"
-		style:z-index={depth * 2 + 1}
 		tabindex="-1"
 	>
 		{@render children()}
