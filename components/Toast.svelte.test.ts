@@ -139,6 +139,20 @@ describe('Toast', () => {
 		show(ok);
 		expect(toast()!.style.maxWidth).toBe('432px');
 		expect(toast()!.style.left).toBe('50%');
-		expect(toast()!.style.top).toBe('16px');
+		expect(toast()!.getAttribute('style')).toMatch(/top: calc\(16px \+ env\(safe-area-inset-top, ?0px\)\)/);
+	});
+
+	it('keeps its top gap clear of the iPhone safe area, on a phone too', () => {
+		show(ok);
+		expect(toast()!.getAttribute('style')).toMatch(/top: calc\(16px \+ env\(safe-area-inset-top, ?0px\)\)/);
+	});
+
+	it('draws the success icon as check_circle, like info and error, which are already in a circle', () => {
+		const view = show(ok);
+		const ok_ = toast()!.querySelector('path')!.getAttribute('d')!;
+		expect(ok_.startsWith('m424-296 282-282-56-56-226 226-114-114-56 56 170 170Z')).toBe(true);
+		expect(ok_).toContain('216q-83 0-156-31.5');
+		view.set({ id: 2, tone: 'info', text: 'Other' });
+		expect(toast()!.querySelector('path')!.getAttribute('d')).not.toBe(ok_);
 	});
 });
