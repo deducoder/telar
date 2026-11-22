@@ -84,6 +84,32 @@
 	const wide = new MediaQuery('min-width: 1024px');
 	const desktop = $derived(wide.current);
 
+	// The phone keyboard covers the bottom of the window but not of the layout, so a sheet that sits on the bottom edge goes
+	// up by what the keyboard takes: the focused field and the action stay in view (15b Screen flows, Keyboard). A change
+	// smaller than this is the browser bar growing and shrinking, not a keyboard.
+	const KEYBOARD = 100;
+	let lift = $state(0);
+
+	$effect(() => {
+		const visual = window.visualViewport;
+		if (!open || desktop || !visual) {
+			lift = 0;
+			return;
+		}
+		const follow = () => {
+			const taken = Math.round(window.innerHeight - visual.height - visual.offsetTop);
+			lift = taken >= KEYBOARD ? taken : 0;
+		};
+		follow();
+		visual.addEventListener('resize', follow);
+		visual.addEventListener('scroll', follow);
+		return () => {
+			visual.removeEventListener('resize', follow);
+			visual.removeEventListener('scroll', follow);
+			lift = 0;
+		};
+	});
+
 	let confirming = $state(false);
 	let dy = $state(0);
 	let drag: { startY: number; startAt: number; fromBody: boolean; height: number } | undefined;
@@ -191,7 +217,8 @@
 		desktop
 			? 'left:50%;right:auto;bottom:auto;top:50%;width:560px;max-width:100%;max-height:calc(100% - 48px);transform:translate(-50%,-50%);border-radius:var(--radius-block)'
 			: [
-					size === 'half' ? 'max-height:66.67%' : '',
+					lift ? `bottom:${lift}px` : '',
+					size === 'half' ? (lift ? `max-height:min(66.67%, calc(100% - ${lift}px))` : 'max-height:66.67%') : '',
 					dy ? `transform:translateY(${dy}px)` : !section && sections > 0 ? 'transform:translateX(-100%)' : '',
 					dy ? 'transition:none' : 'transition:transform var(--motion-slide) var(--ease-out)'
 				]

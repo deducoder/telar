@@ -184,6 +184,66 @@ describe('Sheet', () => {
 		expect(onclose).toHaveBeenCalledTimes(1);
 	});
 
+	/** A visual viewport that a test can shrink, as a phone keyboard does. */
+	function keyboard() {
+		const listeners = new Map<string, Set<() => void>>();
+		const viewportBox = {
+			height: 800,
+			offsetTop: 0,
+			addEventListener: (type: string, listener: () => void) => {
+				if (!listeners.has(type)) listeners.set(type, new Set());
+				listeners.get(type)!.add(listener);
+			},
+			removeEventListener: (type: string, listener: () => void) => listeners.get(type)?.delete(listener)
+		};
+		Object.defineProperty(window, 'visualViewport', { value: viewportBox, configurable: true });
+		Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+		return {
+			set(height: number, offsetTop = 0) {
+				viewportBox.height = height;
+				viewportBox.offsetTop = offsetTop;
+				for (const type of ['resize', 'scroll']) listeners.get(type)?.forEach((listener) => listener());
+				flushSync();
+			},
+			listeners: () => [...listeners.values()].reduce((sum, set) => sum + set.size, 0)
+		};
+	}
+
+	it('lifts its bottom edge above the phone keyboard while it is open, and goes back when it closes', () => {
+		const phone = keyboard();
+		show({ action });
+		expect(sheet().style.bottom).toBe('');
+		phone.set(480);
+		expect(sheet().style.bottom).toBe('320px');
+		expect(sheet().style.maxHeight).toBe('min(66.67%, 100% - 320px)');
+		phone.set(800);
+		expect(sheet().style.bottom).toBe('');
+	});
+
+	it('follows the viewport when the page scrolls under the keyboard', () => {
+		const phone = keyboard();
+		show();
+		phone.set(480, 40);
+		expect(sheet().style.bottom).toBe('280px');
+	});
+
+	it('ignores a small change of the viewport, which is the browser bar and not a keyboard', () => {
+		const phone = keyboard();
+		show();
+		phone.set(740);
+		expect(sheet().style.bottom).toBe('');
+	});
+
+	it('does not move the desktop panel, and stops listening when it closes', () => {
+		viewport(true);
+		const phone = keyboard();
+		show();
+		phone.set(480);
+		expect(sheet().style.bottom).toBe('auto');
+		for (const m of mounted.splice(0)) unmount(m);
+		expect(phone.listeners()).toBe(0);
+	});
+
 	it('is a centered panel of 560 from 1024 up', () => {
 		viewport(true);
 		show();
