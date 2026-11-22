@@ -185,7 +185,7 @@
 	// use the 400 slide of 05b Sheets.
 	const layout = $derived(
 		desktop
-			? 'left:50%;right:auto;bottom:auto;top:50%;width:560px;max-width:100%;transform:translate(-50%,-50%);border-radius:var(--radius-block)'
+			? 'left:50%;right:auto;bottom:auto;top:50%;width:560px;max-width:100%;max-height:calc(100% - 48px);transform:translate(-50%,-50%);border-radius:var(--radius-block)'
 			: [
 					size === 'half' ? 'max-height:66.67%' : '',
 					dy ? `transform:translateY(${dy}px)` : !section && sections > 0 ? 'transform:translateX(-100%)' : '',

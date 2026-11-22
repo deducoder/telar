@@ -73,3 +73,26 @@ describe('Sheet with a finger', () => {
 		}
 	});
 });
+
+describe('a tall sheet on desktop', () => {
+	it('fits inside the window, with the body scrolling and the close button in view', async () => {
+		const page = await openFixture('SheetFixture', { width: 1280, height: 720 });
+		try {
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
+			const sheet = await page.rect('.t-sheet');
+			expect(sheet.height).toBeLessThanOrEqual(720 - 48 + 0.5);
+			expect(sheet.top).toBeGreaterThanOrEqual(0);
+			expect(sheet.bottom).toBeLessThanOrEqual(720);
+			const close = await page.rect('.t-sheet-head .t-iconbtn');
+			expect(close.top).toBeGreaterThanOrEqual(0);
+			expect(close.bottom).toBeLessThanOrEqual(720);
+			const body = await page.evaluate(() => {
+				const element = document.querySelector('.t-sheet > .body') as HTMLElement;
+				return { scrolls: element.scrollHeight > element.clientHeight, overflow: getComputedStyle(element).overflowY };
+			});
+			expect(body).toEqual({ scrolls: true, overflow: 'auto' });
+		} finally {
+			await page.close();
+		}
+	});
+});
