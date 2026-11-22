@@ -159,6 +159,31 @@ describe('Sheet', () => {
 		void one;
 	});
 
+	it('goes back from a section with an arrow named "Regresar", and keeps the X for a sheet that is not a section', () => {
+		show({ title: 'Base' });
+		show({ title: 'Hours', section: true });
+		const back = sheets()[1].querySelector('.t-sheet-head')!.firstElementChild as HTMLElement;
+		expect(back.getAttribute('aria-label')).toBe('Regresar');
+		expect(back.querySelector('path')?.getAttribute('d')).toBe('m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z');
+		const base = sheets()[0].querySelector('.t-sheet-head')!.firstElementChild as HTMLElement;
+		expect(base.getAttribute('aria-label')).toBe('Close');
+		expect(base.querySelector('path')?.getAttribute('d')).not.toBe(back.querySelector('path')?.getAttribute('d'));
+	});
+
+	it('lets a product name the back arrow of a section', () => {
+		show({ title: 'Base' });
+		show({ title: 'Hours', section: true, backLabel: 'Back' });
+		expect(sheets()[1].querySelector('.t-sheet-head')!.firstElementChild?.getAttribute('aria-label')).toBe('Back');
+	});
+
+	it('closes the section when the arrow is pressed', () => {
+		show({ title: 'Base' });
+		const { onclose } = show({ title: 'Hours', section: true });
+		(sheets()[1].querySelector('.t-sheet-head')!.firstElementChild as HTMLElement).click();
+		flushSync();
+		expect(onclose).toHaveBeenCalledTimes(1);
+	});
+
 	it('is a centered panel of 560 from 1024 up', () => {
 		viewport(true);
 		show();
