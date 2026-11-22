@@ -748,3 +748,4 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-ident p{margin:8px 0 0;font:400 16px/24px var(--font-title);color:var(--text-muted)}
 .t-veil,.t-sheet,.t-actsheet{z-index:3}
 .t-veil:has(+.t-dialog),.t-dialog{z-index:4}
+.t-dl-row--2 small,.t-foot .brand,.t-foot .about{overflow-wrap:anywhere}
