@@ -87,7 +87,8 @@ describe('pressed state of every tappable piece', () => {
 			try {
 				const percents = await page.evaluate<string[]>(`(() => {
 					const found = [];
-					for (const sheet of document.styleSheets) for (const rule of sheet.cssRules) {
+					const flat = (list) => [...list].flatMap((rule) => (rule.media ? flat(rule.cssRules) : [rule]));
+					for (const sheet of document.styleSheets) for (const rule of flat(sheet.cssRules)) {
 						const text = rule.cssText;
 						if (/^\\.t-iconbtn:(hover|active)/.test(text)) found.push(text.match(/surface-alt\\)? (\\d+)%|(\\d+)%/)?.[0] ?? '');
 					}
