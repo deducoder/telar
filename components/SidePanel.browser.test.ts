@@ -30,14 +30,14 @@ for (const theme of ['light', 'dark']) {
 			}
 		});
 
-		it('draws the title at 20/28 on one line at 400 and at 360, as the canvas rule does', async () => {
+		it('draws the title at 24/32 at 400 and at 20/28 at 360, on one line', async () => {
 			const wide = await openFixture('SidePanelFixture', { theme, width: 1440, height: 900, props: { long: '1' } });
 			const narrow = await openFixture('SidePanelFixture', { theme, width: 1024, height: 800, props: { long: '1' } });
 			try {
-				// The container query of the canvas measures the content of the panel (400 less 48 of padding), so 380 is never reached.
-				expect(await wide.style('.t-sidepanel-head h2', ['fontSize', 'lineHeight'])).toEqual({ fontSize: '20px', lineHeight: '28px' });
+				// The container query measures the content of the panel (352 and 312): it breaks at 340, between the two.
+				expect(await wide.style('.t-sidepanel-head h2', ['fontSize', 'lineHeight'])).toEqual({ fontSize: '24px', lineHeight: '32px' });
 				expect(await narrow.style('.t-sidepanel-head h2', ['fontSize', 'lineHeight'])).toEqual({ fontSize: '20px', lineHeight: '28px' });
-				expect(Math.round((await wide.rect('.t-sidepanel-head h2')).height)).toBe(28);
+				expect(Math.round((await wide.rect('.t-sidepanel-head h2')).height)).toBe(32);
 				expect(Math.round((await narrow.rect('.t-sidepanel-head h2')).height)).toBe(28);
 			} finally {
 				await wide.close();
