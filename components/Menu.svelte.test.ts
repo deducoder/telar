@@ -336,3 +336,43 @@ describe('disabled option with its reason', () => {
 		});
 	});
 });
+
+describe('Menu with a link trigger', () => {
+	afterEach(() => {
+		if (mounted) unmount(mounted);
+		mounted = undefined;
+		document.body.innerHTML = '';
+	});
+	const link = () => document.querySelector('a[aria-haspopup="menu"]') as HTMLAnchorElement;
+
+	it('renders its trigger as an <a> to that address, with the trigger class and its name', () => {
+		setup({ triggerHref: '?whatsapp', triggerClass: 't-iconbtn' });
+		expect(link().getAttribute('href')).toBe('?whatsapp');
+		expect(link().classList.contains('t-iconbtn')).toBe(true);
+		expect(link().getAttribute('aria-label')).toBe('More');
+		expect(link().getAttribute('aria-expanded')).toBe('false');
+		expect(button()).toBeNull();
+	});
+
+	it('opens the menu and does not navigate when script runs', async () => {
+		setup({ triggerHref: '?whatsapp' });
+		const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+		link().dispatchEvent(click);
+		flushSync();
+		await tick();
+		expect(click.defaultPrevented).toBe(true);
+		expect(link().getAttribute('aria-expanded')).toBe('true');
+		expect(menu()).not.toBeNull();
+	});
+
+	it('closes with Escape and takes the focus back to the link', async () => {
+		setup({ triggerHref: '?whatsapp' });
+		link().click();
+		flushSync();
+		await tick();
+		press('Escape');
+		await tick();
+		expect(link().getAttribute('aria-expanded')).toBe('false');
+		expect(document.activeElement).toBe(link());
+	});
+});
