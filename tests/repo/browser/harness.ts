@@ -3,14 +3,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import { chromium, type Browser, type BrowserContext, type CDPSession, type Page } from 'playwright';
+import { chromium, devices, webkit, type Browser, type BrowserContext, type CDPSession, type Page } from 'playwright';
 import { createServer, type ViteDevServer } from 'vite';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
 
 let server: Promise<ViteDevServer> | undefined;
-let browser: Promise<Browser> | undefined;
+const browsers: Partial<Record<Engine, Promise<Browser>>> = {};
 let cacheDir: string | undefined;
 
 function startServer(): Promise<ViteDevServer> {
@@ -33,9 +33,25 @@ function startServer(): Promise<ViteDevServer> {
 	return server;
 }
 
-function startBrowser(): Promise<Browser> {
-	browser ??= chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
-	return browser;
+/** The browser engines the tests run in. WebKit is the engine of every browser on an iPhone. */
+export type Engine = 'chromium' | 'webkit';
+
+/** False in WebKit: it cannot send a finger that drags, so what the browser does under one (scroll, zoom, `touch-action`) is checked in Chromium only. */
+export const nativeTouch = (): boolean => currentEngine() === 'chromium';
+
+/** The engine of a test run: `TELAR_ENGINE=webkit` runs every test in WebKit, and Chromium is the default. */
+export function currentEngine(): Engine {
+	const engine = process.env.TELAR_ENGINE ?? 'chromium';
+	if (engine !== 'chromium' && engine !== 'webkit') throw new Error(`TELAR_ENGINE must be chromium or webkit, not ${engine}`);
+	return engine;
+}
+
+function startBrowser(engine: Engine): Promise<Browser> {
+	browsers[engine] ??=
+		engine === 'webkit'
+			? webkit.launch()
+			: chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+	return browsers[engine]!;
 }
 
 /** Where the Vite server of this harness keeps its pre-bundled dependencies. */
@@ -45,9 +61,11 @@ export async function serverCacheDir(): Promise<string> {
 
 /** Stops the browser and the server the harness started. Call it once, after the last test of a file. */
 export async function closeHarness(): Promise<void> {
-	const [b, s, dir] = [browser, server, cacheDir];
-	browser = server = cacheDir = undefined;
-	await (await b)?.close();
+	const [started, s, dir] = [Object.values(browsers), server, cacheDir];
+	server = cacheDir = undefined;
+	delete browsers.chromium;
+	delete browsers.webkit;
+	for (const one of started) await (await one).close();
 	await (await s)?.close();
 	if (dir) rmSync(dir, { recursive: true, force: true });
 }
@@ -67,6 +85,8 @@ export interface Box {
 }
 
 export interface OpenOptions {
+	/** `chromium` or `webkit`. Defaults to the engine of the run (`TELAR_ENGINE`). WebKit opens as an iPhone 13. */
+	engine?: Engine;
 	/** Defaults to 360, a phone. */
 	width?: number;
 	/** Defaults to 760. */
@@ -92,7 +112,8 @@ export class FixturePage {
 	constructor(
 		readonly raw: Page,
 		private readonly context: BrowserContext,
-		private readonly touch: boolean
+		private readonly touch: boolean,
+		readonly engine: Engine
 	) {}
 
 	evaluate<T>(fn: () => T): Promise<T> {
@@ -129,9 +150,15 @@ export class FixturePage {
 		await this.raw.waitForFunction((to) => Math.abs(window.scrollY - to) < 1, y);
 	}
 
-	/** One finger, to put down, move and lift step by step. It needs `touch: true`. */
+	/**
+	 * One finger, to put down, move and lift step by step. It needs `touch: true`.
+	 * Chromium sends real touch events. WebKit has no way to send them (only taps), so there the page receives the
+	 * pointer events and the touch events a finger makes, sent to the element where it was put down; the browser does not
+	 * scroll or zoom for them, so what `touch-action` stops is only checked in Chromium.
+	 */
 	async finger(): Promise<Finger> {
 		if (!this.touch) throw new Error('a finger needs a page opened with touch: true');
+		if (this.engine === 'webkit') return this.syntheticFinger();
 		const session: CDPSession = await this.context.newCDPSession(this.raw);
 		const send = (type: string, point?: Point) =>
 			session.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [{ x: point.x, y: point.y }] : [] });
@@ -141,6 +168,49 @@ export class FixturePage {
 			up: async () => {
 				await send('touchEnd');
 				await session.detach();
+			}
+		};
+	}
+
+	private syntheticFinger(): Finger {
+		const send = (phase: 'down' | 'move' | 'up', point?: Point) =>
+			this.raw.evaluate(
+				({ phase, point }) => {
+					const holder = window as unknown as { __finger?: { target: Element; last: { x: number; y: number } } };
+					if (phase === 'down') {
+						const target = document.elementFromPoint(point!.x, point!.y);
+						if (!target) throw new Error('nothing under the finger');
+						holder.__finger = { target, last: point! };
+					}
+					const finger = holder.__finger!;
+					const at = point ?? finger.last;
+					finger.last = at;
+					const touch = { identifier: 1, target: finger.target, clientX: at.x, clientY: at.y, pageX: at.x + scrollX, pageY: at.y + scrollY, screenX: at.x, screenY: at.y };
+					const list = phase === 'up' ? [] : [touch];
+					const pointer = { pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: at.x, clientY: at.y, bubbles: true, cancelable: true, composed: true, buttons: phase === 'up' ? 0 : 1 };
+					const touchEvent = (type: string) => {
+						const event = new Event(type, { bubbles: true, cancelable: true, composed: true });
+						for (const [name, value] of Object.entries({ touches: list, targetTouches: list, changedTouches: [touch] })) Object.defineProperty(event, name, { value });
+						return event;
+					};
+					const names = { down: ['pointerdown', 'touchstart'], move: ['pointermove', 'touchmove'], up: ['pointerup', 'touchend'] }[phase];
+					finger.target.dispatchEvent(new PointerEvent(names[0], pointer));
+					finger.target.dispatchEvent(touchEvent(names[1]));
+					if (phase === 'up') delete holder.__finger;
+				},
+				{ phase, point }
+			);
+		// A finger takes time to move: a sheet reads the speed of the drag to know a flick from a drag, so each move waits a frame.
+		const frame = () => this.raw.waitForTimeout(16);
+		return {
+			down: (at) => send('down', at),
+			move: async (at) => {
+				await frame();
+				await send('move', at);
+			},
+			up: async () => {
+				await frame();
+				await send('up');
 			}
 		};
 	}
@@ -155,23 +225,64 @@ export class FixturePage {
 		await finger.up();
 	}
 
+	/**
+	 * Cuts the visual viewport the way the keyboard of a phone does: it is `height` tall and starts `offsetTop` down the layout
+	 * viewport, which keeps its size, and the page gets the resize and scroll of the visual viewport. With no argument it puts the
+	 * viewport back. The emulation draws no keyboard, so this is what the page sees of one; that a real phone reports the same
+	 * is checked on the phone.
+	 */
+	async cutViewport(cut?: { height: number; offsetTop?: number }): Promise<void> {
+		await this.raw.evaluate((cut) => {
+			const viewport = window.visualViewport!;
+			const holder = window as unknown as { __viewport?: { real: number; height: number; offsetTop: number } };
+			const state = (holder.__viewport ??= { real: viewport.height, height: viewport.height, offsetTop: viewport.offsetTop });
+			if (!Object.getOwnPropertyDescriptor(viewport, 'height')) {
+				Object.defineProperty(viewport, 'height', { configurable: true, get: () => state.height });
+				Object.defineProperty(viewport, 'offsetTop', { configurable: true, get: () => state.offsetTop });
+			}
+			state.height = cut ? cut.height : state.real;
+			state.offsetTop = cut?.offsetTop ?? 0;
+			viewport.dispatchEvent(new Event('resize'));
+			viewport.dispatchEvent(new Event('scroll'));
+		}, cut);
+	}
+
 	close(): Promise<void> {
 		return this.context.close();
 	}
 }
 
+/** WebKit has no fake camera like Chromium's: a canvas that draws moving frames stands in for the camera stream. */
+function fakeCamera(): void {
+	const canvas = document.createElement('canvas');
+	canvas.width = 320;
+	canvas.height = 240;
+	const draw = canvas.getContext('2d')!;
+	let frame = 0;
+	setInterval(() => {
+		draw.fillStyle = `hsl(${frame++ % 360} 40% 40%)`;
+		draw.fillRect(0, 0, canvas.width, canvas.height);
+	}, 50);
+	navigator.mediaDevices.getUserMedia = async () => canvas.captureStream(20);
+}
+
 /** Opens a fixture of `tests/repo/browser/fixtures/` in Chromium, mounted with dist/tokens.css and styles/telar.css. */
 export async function openFixture(name: string, options: OpenOptions = {}): Promise<FixturePage> {
-	const { width = 360, height = 760, theme = 'light', touch = false, reducedMotion = false, props = {} } = options;
+	const { engine = currentEngine(), width = 360, height = 760, theme = 'light', touch = false, reducedMotion = false, props = {} } = options;
 	const vite = await startServer();
-	const context = await (await startBrowser()).newContext({
-		viewport: { width, height },
+	const browser = await startBrowser(engine);
+	// WebKit opens as an iPhone 13 (its user agent and pixel ratio); the touch and the size are the ones asked for, because
+	// a page opened without `touch` is a desktop, where there is a mouse and the hover works.
+	const context = await browser.newContext({
+		...(engine === 'webkit' ? devices['iPhone 13'] : {}),
 		hasTouch: touch,
 		isMobile: touch,
+		viewport: { width, height },
 		colorScheme: theme,
 		reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
-		permissions: ['camera']
+		...(engine === 'chromium' ? { permissions: ['camera' as const] } : {})
 	});
+	if (engine === 'webkit') await context.addInitScript(fakeCamera);
 	const page = await context.newPage();
 	const base = vite.resolvedUrls?.local[0] ?? '';
 	const query = new URLSearchParams({ ...props, fixture: name, theme });
@@ -181,5 +292,5 @@ export async function openFixture(name: string, options: OpenOptions = {}): Prom
 	await page.waitForFunction(() =>
 		document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== 'running')
 	);
-	return new FixturePage(page, context, touch);
+	return new FixturePage(page, context, touch, engine);
 }
