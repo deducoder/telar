@@ -13,6 +13,8 @@ interface Props {
     label?: string;
     rangeText?: string;
     onremove?: () => void;
+    /** Sends the value in a form without script, through a hidden input. */
+    name?: string;
 }
 declare const Stepper: import("svelte").Component<Props, {}, "value">;
 type Stepper = ReturnType<typeof Stepper>;

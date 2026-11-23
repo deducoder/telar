@@ -133,3 +133,17 @@ describe('CodeInput', () => {
 		expect(s.value).toBe('1234');
 	});
 });
+
+describe('CodeInput in a form without script', () => {
+	it('puts its value in a hidden input with its name, and sends it', () => {
+		const form = document.body.appendChild(document.createElement('form'));
+		const state = $state({ value: 'AB12' });
+		cmp = mount(CodeInput, {
+			target: form,
+			props: { label: 'Code', name: 'code', get value() { return state.value; }, set value(v: string) { state.value = v; } } as never
+		});
+		flushSync();
+		expect(form.querySelector<HTMLInputElement>('input[type="hidden"][name="code"]')!.value).toBe('AB12');
+		expect(new FormData(form).get('code')).toBe('AB12');
+	});
+});

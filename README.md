@@ -136,7 +136,7 @@ import CodeInput from "telar/components/CodeInput.svelte";
 
 Texto del producto: `label`.
 
-Un solo input real sobre las cajas. `accept` filtra los caracteres, `length` fija cuántas cajas hay y `oncomplete` avisa al llenarse. Con `error`, el texto de ayuda lo escribe el producto y lo enlaza con `describedby`.
+Un solo input real sobre las cajas. `accept` filtra los caracteres, `length` fija cuántas cajas hay y `oncomplete` avisa al llenarse. Con `name`, un formulario sin script lleva el valor en un campo oculto. Con `error`, el texto de ayuda lo escribe el producto y lo enlaza con `describedby`.
 
 ### Dialog
 
@@ -290,7 +290,7 @@ import OptionGroup from "telar/components/OptionGroup.svelte";
 
 Textos del producto: `label` y el `label` de cada opción en `options`. `value` es la opción elegida.
 
-`kind` es `segmented`, `swatches`, `tiles` o `rows`. Con `rows` cada opción es un renglón `t-choice` con un radio real (`t-radio`) y, a la derecha, su `trailing` (un precio, "14 días"); una opción con `disabled` lleva `is-off`. Es un grupo de radios: flechas, Inicio y Fin mueven la elección. `onchange` recibe el `value`.
+`kind` es `segmented`, `swatches`, `tiles` o `rows`. Con `rows` cada opción es un renglón `t-choice` con un radio real (`t-radio`) y, a la derecha, su `trailing` (un precio, "14 días"); una opción con `disabled` lleva `is-off`. Con `name`, un formulario sin script lleva el valor: un campo oculto, o los propios radios en `rows`. Es un grupo de radios: flechas, Inicio y Fin mueven la elección. `onchange` recibe el `value`.
 
 ### PasswordField
 
@@ -376,7 +376,7 @@ Es una lista de filas que abren su detalle y que también se ordenan: el asa (`G
 import Stepper from "telar/components/Stepper.svelte";
 ```
 
-Textos del producto: `decreaseLabel` e `increaseLabel`, y `maxText` (opcional, como "Máximo 2"). `value` es el número actual.
+Textos del producto: `decreaseLabel` e `increaseLabel`, y `maxText` (opcional, como "Máximo 2"). `value` es el número actual. Con `name`, un formulario sin script lleva el valor en un campo oculto.
 
 `variant` es `default`, `small` o `field`. `min` y `max` los pone el producto; en el máximo el más se apaga. En `field` el número se escribe, y `label` y `rangeText` (como "De 1 a 10.") dan el nombre y la ayuda del rango. El pequeño, en el mínimo, cambia "menos" por quitar (`removeLabel`, "Quitar" si no se pasa) y solo emite `onremove`: quitar la línea es al instante, sin diálogo, y el producto muestra un Toast con Deshacer de 6 s.
 

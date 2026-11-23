@@ -183,3 +183,19 @@ describe('OptionGroup kind="rows"', () => {
 	});
 });
 
+describe('OptionGroup in a form without script', () => {
+	it.each(['segmented', 'swatches', 'tiles'])('puts the current value of %s in a hidden input with its name', (kind) => {
+		const form = document.body.appendChild(document.createElement('form'));
+		cmp = mount(OptionGroup, { target: form, props: { label: 'Pick one', options, value: 'b', kind, name: 'plan' } as never });
+		flushSync();
+		expect(new FormData(form).get('plan')).toBe('b');
+		expect(form.querySelectorAll('input[type="hidden"]')).toHaveLength(1);
+	});
+
+	it('sends the chosen row of rows through its radios, named by name', () => {
+		const form = document.body.appendChild(document.createElement('form'));
+		cmp = mount(OptionGroup, { target: form, props: { label: 'Pick one', options, value: 'c', kind: 'rows', name: 'plan' } as never });
+		flushSync();
+		expect(new FormData(form).get('plan')).toBe('c');
+	});
+});

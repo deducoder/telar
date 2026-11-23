@@ -10,6 +10,8 @@
 		/** The id of the help text, which says what happened when there is an error. */
 		describedby?: string;
 		oncomplete?: (value: string) => void;
+		/** Sends the value in a form without script, through a hidden input. */
+		name?: string;
 	}
 
 	let {
@@ -20,7 +22,8 @@
 		inputmode = 'text',
 		error = false,
 		describedby,
-		oncomplete
+		oncomplete,
+		name
 	}: Props = $props();
 
 	let focused = $state(false);
@@ -55,6 +58,7 @@
 		onblur={() => (focused = false)}
 		{oninput}
 	/>
+	{#if name}<input type="hidden" {name} {value} />{/if}
 	{#each { length } as _, i (i)}
 		<span class:is-on={focused && i === next} aria-hidden="true"
 			>{value[i] ?? ''}{#if focused && i === next}<i></i>{/if}</span
