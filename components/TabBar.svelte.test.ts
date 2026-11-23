@@ -90,6 +90,43 @@ describe('TabBar', () => {
 		expect(onselect).not.toHaveBeenCalled();
 	});
 
+	it('renders every tab as a link with its href and only the current one as the page', () => {
+		render();
+		expect(links().map((link) => link.tagName)).toEqual(['A', 'A', 'A', 'A']);
+		expect(links().map((link) => link.getAttribute('href'))).toEqual(['#a', '#b', '#c', '#d']);
+		expect(links().map((link) => link.getAttribute('aria-current'))).toEqual(['page', null, null, null]);
+	});
+
+	it('tapping the current tab from a page below it navigates to the tab instead of scrolling', () => {
+		const here = location.href;
+		history.pushState({}, '', '/explore/appearance');
+		try {
+			const onreselect = vi.fn();
+			render({ onreselect, tabs: tabs.map((tab, i) => (i === 0 ? { ...tab, href: '/explore' } : tab)) });
+			const e = new MouseEvent('click', { bubbles: true, cancelable: true });
+			links()[0].dispatchEvent(e);
+			expect(e.defaultPrevented).toBe(false);
+			expect(window.scrollTo).not.toHaveBeenCalled();
+			expect(onreselect).not.toHaveBeenCalled();
+		} finally {
+			history.pushState({}, '', here);
+		}
+	});
+
+	it('tapping the current tab on its own page scrolls up even when the address has a query or a hash', () => {
+		const here = location.href;
+		history.pushState({}, '', '/explore?filter=1#top');
+		try {
+			render({ tabs: tabs.map((tab, i) => (i === 0 ? { ...tab, href: '/explore' } : tab)) });
+			const e = new MouseEvent('click', { bubbles: true, cancelable: true });
+			links()[0].dispatchEvent(e);
+			expect(e.defaultPrevented).toBe(true);
+			expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+		} finally {
+			history.pushState({}, '', here);
+		}
+	});
+
 	it('scrolls the container the product gives instead of the window', () => {
 		const scroller = document.createElement('div');
 		scroller.scrollTo = vi.fn() as never;
