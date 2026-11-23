@@ -7,17 +7,21 @@
 		color?: string;
 		/** Tiles: the sample shown above the label. */
 		sample?: string;
+		/** Rows: the text at the right, like a price or "14 días". */
+		trailing?: string;
 	}
 
 	interface Props {
 		options: Option[];
 		value: string;
 		label: string;
-		kind?: 'segmented' | 'swatches' | 'tiles';
+		kind?: 'segmented' | 'swatches' | 'tiles' | 'rows';
 		onchange?: (value: string) => void;
+		/** Sends the value in a form without script. Rows name their radios; the other kinds add a hidden input. */
+		name?: string;
 	}
 
-	let { options, value = $bindable(), label, kind = 'segmented', onchange }: Props = $props();
+	let { options, value = $bindable(), label, kind = 'segmented', onchange, name }: Props = $props();
 
 		const enabled = $derived(options.filter((o) => !o.disabled));
 	const stop = $derived(
@@ -50,14 +54,36 @@
 	const groupClass = $derived(
 		kind === 'swatches' ? 't-swatches' : kind === 'tiles' ? 't-tiles' : 't-seg'
 	);
+	const uid = $props.id();
 	const shown = $derived(options.findIndex((o) => o.value === value));
+
+	// Which way the indicator travels, set before --shown changes so its leading edge is the one that leaves first.
+	let last = -1;
+	let dir = $state<'r' | 'l'>('r');
+	$effect.pre(() => {
+		if (shown === last) return;
+		if (last >= 0 && shown >= 0) dir = shown > last ? 'r' : 'l';
+		last = shown;
+	});
 	const itemClass = $derived(kind === 'swatches' ? 't-swatch' : kind === 'tiles' ? 't-tile' : '');
 </script>
 
-<div class={groupClass} role="radiogroup" aria-label={label}
+{#if kind === 'rows'}
+	<div class="t-field" role="radiogroup" aria-label={label}>
+		{#each options as o (o.value)}
+			<label class="t-choice" class:is-off={o.disabled}>
+				<input type="radio" class="t-radio" name={name ?? uid} value={o.value} checked={o.value === value} disabled={o.disabled} onchange={() => choose(o)} />
+				<span>{o.label}</span>
+				{#if o.trailing}<span class="x">{o.trailing}</span>{/if}
+			</label>
+		{/each}
+	</div>
+{:else}
+<div class={groupClass} role="radiogroup" aria-label={label} data-dir={kind === 'segmented' ? dir : undefined}
 	style={kind === 'segmented' && shown >= 0 ? `--segs:${options.length};--shown:${shown}` : undefined}
 >
 	{#if kind === 'segmented' && shown >= 0}<span class="t-seg-ind" aria-hidden="true"></span>{/if}
+	{#if name}<input type="hidden" {name} {value} />{/if}
 	{#each options as o, i (o.value)}
 		<button
 			type="button"
@@ -79,3 +105,4 @@
 		</button>
 	{/each}
 </div>
+{/if}

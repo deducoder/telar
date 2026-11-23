@@ -17,7 +17,7 @@ Después entra en una versión nueva de Telar: para pasarlo a código se declara
 Telar se instala por tag de Git, no por npm. Cada versión es un tag `vX.Y.Z` del repositorio privado `deducoder/telar`.
 
 ```sh
-npm install "git+ssh://git@github.com/deducoder/telar.git#v0.5.1"
+npm install "git+ssh://git@github.com/deducoder/telar.git#v0.6.0"
 ```
 
 En tu máquina basta con tu llave SSH de GitHub con acceso a `deducoder/telar`.
@@ -45,7 +45,7 @@ Si no usas esa acción, carga la llave a mano con `ssh-agent`, también antes de
     npm ci
 ```
 
-La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.5.1"`.
+La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.6.0"`.
 
 El paquete publica solo cuatro entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
 
@@ -136,7 +136,7 @@ import CodeInput from "telar/components/CodeInput.svelte";
 
 Texto del producto: `label`.
 
-Un solo input real sobre las cajas. `accept` filtra los caracteres, `length` fija cuántas cajas hay y `oncomplete` avisa al llenarse. Con `error`, el texto de ayuda lo escribe el producto y lo enlaza con `describedby`.
+Un solo input real sobre las cajas. `accept` filtra los caracteres, `length` fija cuántas cajas hay y `oncomplete` avisa al llenarse. Con `name`, un formulario sin script lleva el valor en un campo oculto. Con `error`, el texto de ayuda lo escribe el producto y lo enlaza con `describedby`.
 
 ### Dialog
 
@@ -146,7 +146,7 @@ import Dialog from "telar/components/Dialog.svelte";
 
 Textos del producto: `title`, `message`, `confirmLabel` y `cancelLabel`.
 
-Pregunta que bloquea. `destructive` cambia el estilo del botón de confirmar; `onconfirm` y `oncancel` resuelven la pregunta.
+Pregunta que bloquea. `message` es un texto, o un snippet cuando el mensaje necesita más que texto: se dibuja en el lugar del mensaje y sigue siendo la descripción del diálogo. `destructive` cambia el estilo del botón de confirmar; `onconfirm` y `oncancel` resuelven la pregunta.
 
 ### Days
 
@@ -208,7 +208,7 @@ import Fab from "telar/components/Fab.svelte";
 
 Textos del producto: `label` (nombre accesible) e `icon` (el path del icono, de la iconografía de los tokens).
 
-Acepta los atributos de un `button`. Con `href` (y `target`, opcional) es un enlace `<a>` con el mismo aspecto y el mismo pliegue, para abrir otra pantalla sin script. Se pliega al bajar y se extiende al subir. `withTabBar` lo sube sobre la barra de pestañas y `hidden` lo quita mientras se ve la barra de resumen.
+Acepta los atributos de un `button`. Con `href` (y `target`, opcional) es un enlace `<a>` con el mismo aspecto y el mismo pliegue, para abrir otra pantalla sin script. Se pliega al bajar y se extiende al subir: su forma son tres piezas (`t-fab-l`, `t-fab-m`, `t-fab-r`) que solo se mueven con `transform`, el botón conserva su ancho en el layout y el componente fija `--t-fold` y `--t-span` con sus propias medidas. `withTabBar` lo sube sobre la barra de pestañas y `hidden` lo quita mientras se ve la barra de resumen.
 
 ### Grip
 
@@ -250,7 +250,7 @@ import Identity from "telar/components/Identity.svelte";
 
 Textos del producto: `name`, `line` (opcional) y `alt`, lo que muestra la foto.
 
-La identidad de un negocio, centrada: foto redonda de 120 (`t-ident-img`), el nombre 16 debajo en serif 28/36 y la línea 8 debajo en 16/24 muted. En la página pública la foto solo se ve: se pasa `image` con su `alt`, que nunca va vacío porque la foto tiene significado. Donde el dueño la cambia, se pasa la carga redonda (`Upload` con `round`) en el snippet `upload`, que va en lugar de la foto y mide lo mismo, para que el dueño vea lo que ve su cliente. Sin `line` no se dibuja nada.
+La identidad de un negocio, centrada: foto redonda de 120 (`t-ident-img`), el nombre 16 debajo en serif 28/36 y la línea 8 debajo en 16/24 muted. En la página pública la foto solo se ve: se pasa `image` con su `alt`, que nunca va vacío porque la foto tiene significado. Donde el dueño la cambia, se pasa la carga redonda (`Upload` con `round`) en el snippet `upload`, que va en lugar de la foto y mide lo mismo, para que el dueño vea lo que ve su cliente. Sin `line` no se dibuja nada. Un nombre o una línea largos sin espacios se parten donde haga falta y se quedan dentro del ancho.
 
 ### LazyImage
 
@@ -270,7 +270,7 @@ import Menu from "telar/components/Menu.svelte";
 
 Textos del producto: `label` y el `label` de cada elemento en `items`. El botón que lo abre llega por el snippet `trigger`.
 
-Cada elemento lleva `value`, `danger`, `separated` e `icon` opcionales (`icon` es el trazo de un icono de 960 unidades, igual que en la hoja de acciones); `onselect` recibe el `value`. `off` muestra una opción que ahora no aplica: ícono y texto en muted, sin rojo aunque sea `danger`, sin hover ni presionado, y tocarla no hace nada. Sigue enfocable y se anuncia como deshabilitada (`aria-disabled`, no `disabled`). `href` y `target` hacen del elemento un enlace (`<a role="menuitem">`): tocarlo o Enter lo sigue y cierra el menú; con `target="_blank"` lleva `rel="noopener noreferrer"`, y un enlace `off` se queda como opción deshabilitada. El botón que lo abre sigue siendo el del snippet `trigger`; un enlace con apariencia de botón se logra con `triggerClass`. `reason` es por qué no aplica: va en una segunda línea de 13/18 muted, puede ocupar dos renglones y el menú crece hasta 296 como máximo, enlazada con `aria-describedby`; una opción que nunca aplica a ese elemento no se muestra. `center` lo abre centrado bajo su botón. Se alinea al borde derecho de su botón, o al izquierdo si así no cabe, y se abre hacia arriba si abajo no cabe.
+Cada elemento lleva `value`, `danger`, `separated` e `icon` opcionales (`icon` es el trazo de un icono de 960 unidades, igual que en la hoja de acciones); `onselect` recibe el `value`. `off` muestra una opción que ahora no aplica: ícono y texto en muted, sin rojo aunque sea `danger`, sin hover ni presionado, y tocarla no hace nada. Sigue enfocable y se anuncia como deshabilitada (`aria-disabled`, no `disabled`). `href` y `target` hacen del elemento un enlace (`<a role="menuitem">`): tocarlo o Enter lo sigue y cierra el menú; con `target="_blank"` lleva `rel="noopener noreferrer"`, y un enlace `off` se queda como opción deshabilitada. El botón que lo abre sigue siendo el del snippet `trigger`; un enlace con apariencia de botón se logra con `triggerClass`. `reason` es por qué no aplica: va en una segunda línea de 13/18 muted, puede ocupar dos renglones y el menú crece hasta 296 como máximo, enlazada con `aria-describedby`; una opción que nunca aplica a ese elemento no se muestra. `triggerHref` hace del botón un enlace (`<a>`) que lleva a esa dirección (como `?whatsapp`) y funciona sin script; con script, tocarlo abre el menú y no navega. `center` lo abre centrado bajo su botón. El menú no aparece de golpe: está siempre en la página, plegado en la esquina de su botón (`t-menu-wrap` con su sombra `t-menu-shadow` y el menú `t-menu` con su relleno `t-menu-fill`, y `is-closed` mientras está cerrado), se abre en 200 ms con `--ease-out` desde esa esquina, su contorno sigue la forma mientras crece, la sombra llega cuando ya está completo y el texto nunca se escala. Al cerrar se desvanece y se pliega hacia el botón en 200 ms con `--ease-fold`. En la cabeza de una tarjeta (`t-card-head`), después del título, el botón con `triggerClass="t-iconbtn"` mide 40 y se desplaza como un `t-iconbtn` de la cabeza (`margin:-6px -10px 0 0`), y el título es solo el primer `div`. Escape con el menú abierto, con el foco en su botón o dentro de él, cierra solo el menú; dentro de una hoja, el siguiente Escape es el que la cierra. Se alinea al borde derecho de su botón, o al izquierdo si así no cabe, y se abre hacia arriba si abajo no cabe.
 
 ### MultiChoice
 
@@ -290,7 +290,7 @@ import OptionGroup from "telar/components/OptionGroup.svelte";
 
 Textos del producto: `label` y el `label` de cada opción en `options`. `value` es la opción elegida.
 
-`kind` es `segmented`, `swatches` o `tiles`. Es un grupo de radios: flechas, Inicio y Fin mueven la elección. `onchange` recibe el `value`.
+`kind` es `segmented`, `swatches`, `tiles` o `rows`. Con `rows` cada opción es un renglón `t-choice` con un radio real (`t-radio`) y, a la derecha, su `trailing` (un precio, "14 días"); una opción con `disabled` lleva `is-off`. Con `name`, un formulario sin script lleva el valor: un campo oculto, o los propios radios en `rows`. Es un grupo de radios: flechas, Inicio y Fin mueven la elección. `onchange` recibe el `value`.
 
 ### PasswordField
 
@@ -301,6 +301,16 @@ import PasswordField from "telar/components/PasswordField.svelte";
 Textos del producto: `showLabel` y `hideLabel` (el botón de mostrar u ocultar).
 
 Acepta los atributos de un `input`, y `value` se liga con `bind:value`. `error` es lo que está mal, dicho por el producto; se muestra al salir del campo o cuando `submitted` es verdadero.
+
+### PubHead
+
+```js
+import PubHead from "telar/components/PubHead.svelte";
+```
+
+Textos del producto: `langLabel` y `historyLabel`, los nombres de sus dos botones.
+
+El encabezado de la página pública (`t-pubhead`): el idioma a la izquierda y el historial a la derecha, como botones de icono sueltos (`t-iconbtn`), sin barra ni fondo. El historial solo aparece cuando lo hay: se pasa `historyHref` (enlace) u `onhistory` (botón). `langHref` hace del idioma un enlace que funciona sin script; `onlang` y `onhistory` los resuelve el producto. `langIcon` y `historyIcon` cambian el trazo de los iconos (960 unidades).
 
 ### RangeField
 
@@ -318,9 +328,9 @@ Textos del producto: `startLabel`, `endLabel`, `separator` (la palabra entre los
 import Scanner from "telar/components/Scanner.svelte";
 ```
 
-Textos del producto: `closeLabel`, `torchLabel`, `hint`, `typeLabel`, `deniedTitle` y `deniedText`.
+Textos del producto: `closeLabel`, `torchLabel`, `hint`, `typeLabel`, `deniedTitle` y `deniedText`; `label` nombra al diálogo ("Escanear código" si no se pasa).
 
-Pantalla completa con la cámara trasera. Usa `BarcodeDetector` y, sin él, la librería `jsqr`. `onscan` recibe el texto del QR y no se repite el mismo código en 2 s. Mientras el producto muestra su hoja con el resultado, `paused` es verdadero: no se lee y la cámara se oscurece; la hoja y el Toast del producto van en `children`. Si el código no se encuentra, el producto muestra su Toast de error y la cámara sigue lista. Sin permiso de cámara muestra un estado vacío con `typeLabel` como acción principal. `ontype` y `onclose` los resuelve el producto.
+Pantalla completa con la cámara trasera. Usa `BarcodeDetector` y, sin él, la librería `jsqr`. `onscan` recibe el texto del QR y no se repite el mismo código en 2 s. Mientras el producto muestra su hoja con el resultado, `paused` es verdadero: no se lee y la cámara se oscurece; la hoja y el Toast del producto van en `children`. Si el código no se encuentra, el producto muestra su Toast de error y la cámara sigue lista. El nivel de las dos ramas sale de `--z-sheet`. Sin permiso de cámara muestra un estado vacío con `typeLabel` como acción principal, y `children` se sigue dibujando para que la captura manual del producto no desaparezca. Con `closeHref`, el botón de cerrar es un enlace a esa dirección y funciona sin script; `onclose` se llama igual. `ontype` y `onclose` los resuelve el producto.
 
 ### ScrollBack
 
@@ -338,9 +348,9 @@ Texto del producto: `backLabel`. Con `title` el flotante es un encabezado; sin �
 import Sheet from "telar/components/Sheet.svelte";
 ```
 
-Textos del producto: `title`, `closeLabel` y `subtitle`, que es opcional y va bajo el título. El contenido va en `children`; `headerEnd` y `action` son snippets opcionales.
+Textos del producto: `title`, `closeLabel` y `subtitle`, que es opcional y va bajo el título. El contenido va en `children`; `headerEnd` y `action` son snippets opcionales. Con `action`, el cuerpo y la acción son un solo formulario (sin caja propia): Enter en un campo de una línea lo envía igual que tocar la acción, que debe ser `type="submit"`. Con `onsubmit` la hoja cancela el envío nativo y lo llama; sin él, el envío es el nativo, con `formaction` y `formmethod` para el que no usa script.
 
-Se mueve como dicta la tabla Movement de 05b Sheets, con los valores de los tokens de movimiento: sube desde abajo en 400 ms, baja en 200 ms, una sección entra por la derecha en 400 ms mientras la hoja se hace a un lado, soltar al arrastrar o crecer usa los mismos 400 ms, y con menos movimiento todo es un fundido de 120 ms. En desktop el panel centrado aparece con un fundido y sube 8 px en 200 ms, y se va con un fundido de 150 ms. El diálogo se mueve así en cualquier pantalla, y la hoja de acciones en móvil se mueve como la hoja.
+Se mueve como dicta la tabla Movement de 05b Sheets, con los valores de los tokens de movimiento: sube desde abajo en 400 ms, baja en 200 ms, una sección entra por la derecha en 400 ms mientras la hoja se hace a un lado, crecer usa los mismos 400 ms, y una hoja soltada antes del punto de cierre regresa en 400 ms con `--spring` (un rebote de 3 %), mientras que jalarla hacia arriba se mueve solo una cuarta parte del dedo, y con menos movimiento todo es un fundido de 120 ms. En desktop el panel centrado aparece con un fundido y sube 8 px en 200 ms, y se va con un fundido de 200 ms. Todo lo que sale usa `--ease-in` en 200 ms: arranca despacio y acelera. El diálogo se mueve así en cualquier pantalla, y la hoja de acciones en móvil se mueve como la hoja.
 
 Una hoja con `section` regresa con una flecha (`arrow_back`) en lugar de la X, y su nombre accesible es `backLabel`, "Regresar" si no se pasa.
 
@@ -376,9 +386,9 @@ Es una lista de filas que abren su detalle y que también se ordenan: el asa (`G
 import Stepper from "telar/components/Stepper.svelte";
 ```
 
-Textos del producto: `decreaseLabel` e `increaseLabel`, y `maxText` (opcional, como "Máximo 2"). `value` es el número actual.
+Textos del producto: `decreaseLabel` e `increaseLabel`, y `maxText` (opcional, como "Máximo 2"). `value` es el número actual. Con `name`, un formulario sin script lleva el valor en un campo oculto.
 
-`variant` es `default`, `small` o `field`. `min` y `max` los pone el producto; en el máximo el más se apaga. En `field` el número se escribe, y `label` y `rangeText` (como "De 1 a 10.") dan el nombre y la ayuda del rango. El pequeño, en el mínimo, cambia "menos" por quitar (`removeLabel`, "Quitar" si no se pasa) y solo emite `onremove`: quitar la línea es al instante, sin diálogo, y el producto muestra un Toast con Deshacer de 6 s.
+`variant` es `default`, `small` o `field`. `min` y `max` los pone el producto; con `step` menos y más van al múltiplo anterior o siguiente (de 5 en 5), y con `values` (como `[7, 14, 30]`) recorren esa lista, cuyos extremos son el mínimo y el máximo; en el máximo el más se apaga. En `field` el número se escribe, y `label` y `rangeText` (como "De 1 a 10.") dan el nombre y la ayuda del rango. El pequeño, en el mínimo, cambia "menos" por quitar (`removeLabel`, "Quitar" si no se pasa) y solo emite `onremove`: quitar la línea es al instante, sin diálogo, y el producto muestra un Toast con Deshacer de 6 s.
 
 Para extras opcionales que empiezan en 0, pon el pequeño con `min={0}` dentro de una `t-line` con el nombre y el detalle del producto (como "+$12 · hasta 2"), sin precio de línea. En 0 el menos queda visible y apagado: nunca se vuelve quitar y nunca emite `onremove`. En el máximo el más se apaga y, si el producto da `maxText`, una región `aria-live` cortés lo anuncia. Una línea de pedido sin `min` sigue empezando en 1 y quitando en el mínimo.
 

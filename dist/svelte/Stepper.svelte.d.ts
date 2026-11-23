@@ -2,6 +2,10 @@ interface Props {
     value: number;
     min?: number;
     max?: number;
+    /** How much one press moves: the previous or next multiple of it, within min and max. */
+    step?: number;
+    /** The allowed values, like [7, 14, 30]: less and more go through the list, and min and max are its ends. */
+    values?: number[];
     variant?: 'default' | 'small' | 'field';
     decreaseLabel: string;
     increaseLabel: string;
@@ -13,6 +17,8 @@ interface Props {
     label?: string;
     rangeText?: string;
     onremove?: () => void;
+    /** Sends the value in a form without script, through a hidden input. */
+    name?: string;
 }
 declare const Stepper: import("svelte").Component<Props, {}, "value">;
 type Stepper = ReturnType<typeof Stepper>;

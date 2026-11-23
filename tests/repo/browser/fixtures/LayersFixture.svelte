@@ -16,6 +16,7 @@
 		<button type="button" id="open-sheet" onclick={() => (sheet = true)}>Sheet</button>
 		<button type="button" id="open-dialog" onclick={() => (dialog = true)}>Dialog</button>
 		<button type="button" id="open-actions" onclick={() => (actions = true)}>Actions</button>
+		<button type="button" id="hide-toast" onclick={() => (toast = null)}>Hide</button>
 		<button type="button" id="show-toast" onclick={() => (toast = { id: Date.now(), tone: 'ok', text: 'Saved' })}>Toast</button>
 	</div>
 

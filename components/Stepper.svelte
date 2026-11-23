@@ -3,6 +3,10 @@
 		value: number;
 		min?: number;
 		max?: number;
+		/** How much one press moves: the previous or next multiple of it, within min and max. */
+		step?: number;
+		/** The allowed values, like [7, 14, 30]: less and more go through the list, and min and max are its ends. */
+		values?: number[];
 		variant?: 'default' | 'small' | 'field';
 		decreaseLabel: string;
 		increaseLabel: string;
@@ -14,12 +18,16 @@
 		label?: string;
 		rangeText?: string;
 		onremove?: () => void;
+		/** Sends the value in a form without script, through a hidden input. */
+		name?: string;
 	}
 
 	let {
 		value = $bindable(),
 		min = 1,
 		max = Infinity,
+		step: size = 1,
+		values,
 		variant = 'default',
 		decreaseLabel,
 		increaseLabel,
@@ -27,7 +35,8 @@
 		maxText = '',
 		label = '',
 		rangeText = '',
-		onremove
+		onremove,
+		name
 	}: Props = $props();
 
 	const uid = $props.id();
@@ -48,12 +57,21 @@
 	const small = $derived(variant === 'small');
 	const field = $derived(variant === 'field');
 	// A stepper that starts at 0 never removes: its less just stops at 0
-	const removing = $derived(small && min > 0 && value <= min);
-	const atMax = $derived(value >= max);
-	const atMin = $derived(value <= min);
+	const sorted = $derived(values?.length ? [...values].sort((a, b) => a - b) : undefined);
+	const lo = $derived(sorted ? sorted[0] : min);
+	const hi = $derived(sorted ? sorted[sorted.length - 1] : max);
+	const removing = $derived(small && lo > 0 && value <= lo);
+	const atMax = $derived(value >= hi);
+	const atMin = $derived(value <= lo);
+
+	function target(by: number) {
+		if (sorted) return (by > 0 ? sorted.find((v) => v > value) : sorted.findLast((v) => v < value)) ?? value;
+		if (size === 1) return value + by;
+		return by > 0 ? (Math.floor(value / size) + 1) * size : (Math.ceil(value / size) - 1) * size;
+	}
 
 	function step(by: number) {
-		const next = Math.min(max, Math.max(min, value + by));
+		const next = Math.min(hi, Math.max(lo, target(by)));
 		if (next !== value) value = next;
 		draft = undefined;
 		invalid = false;
@@ -93,7 +111,7 @@
 		if (draft === undefined) return;
 		const text = draft.trim();
 		const number = Number(text);
-		if (text === '' || !Number.isInteger(number) || number < min || number > max) {
+		if (text === '' || !Number.isInteger(number) || number < lo || number > hi) {
 			invalid = true;
 			return;
 		}
@@ -139,6 +157,7 @@
 	</button>
 {/snippet}
 
+{#if name}<input type="hidden" {name} value={value} />{/if}
 {#if field}
 	<div class="t-field">
 		<label class="t-label" for="{uid}-input">{label}</label>

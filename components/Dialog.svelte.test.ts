@@ -37,6 +37,25 @@ afterEach(() => {
 
 const buttons = () => Array.from(document.querySelectorAll<HTMLButtonElement>('.t-dialog button'));
 
+describe('Dialog message', () => {
+	it('shows a string message in its paragraph', () => {
+		show({ message: 'Plain text.' });
+		const message = document.querySelector('.t-dialog p')!;
+		expect(message.textContent).toBe('Plain text.');
+		expect(message.id.endsWith('-message')).toBe(true);
+	});
+
+	it('shows a snippet message in the place of the message, still described by it', () => {
+		const content = createRawSnippet(() => ({ render: () => '<p class="rich">Pays <b>$10</b> today.</p>' }));
+		show({ message: content });
+		const dialog = document.querySelector('[role="alertdialog"]')!;
+		const holder = document.getElementById(dialog.getAttribute('aria-describedby')!)!;
+		expect(holder.querySelector('.rich b')!.textContent).toBe('$10');
+		expect(holder.nextElementSibling!.tagName).toBe('BUTTON');
+		expect(holder.previousElementSibling!.tagName).toBe('H4');
+	});
+});
+
 describe('Dialog', () => {
 	it('is an alertdialog that shows the texts the product passes', () => {
 		show();

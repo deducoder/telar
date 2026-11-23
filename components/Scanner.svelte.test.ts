@@ -181,6 +181,58 @@ describe('Scanner', () => {
 		expect(onclose).toHaveBeenCalledTimes(1);
 	});
 
+	it('keeps the product children, like the manual entry, when the camera is denied', async () => {
+		getUserMedia.mockRejectedValue(new DOMException('denied', 'NotAllowedError'));
+		render({ children: sheet });
+		await settle();
+		expect(q('.t-empty')).not.toBeNull();
+		expect(q('#sheet')).not.toBeNull();
+	});
+
+	it('takes its level from the sheet token in both branches, with no inline z-index', async () => {
+		render();
+		await settle();
+		expect(q<HTMLElement>('.t-scanner')!.style.zIndex).toBe('');
+		unmount(cmp!);
+		cmp = undefined;
+		getUserMedia.mockRejectedValue(new DOMException('denied', 'NotAllowedError'));
+		render();
+		await settle();
+		const denied = q<HTMLElement>('.t-scanner-denied')!;
+		expect(denied).not.toBeNull();
+		expect(denied.style.zIndex).toBe('');
+	});
+
+	it('names the dialog after its own label in both branches, not after the typing option', async () => {
+		render();
+		await settle();
+		expect(q('[role="dialog"]')!.getAttribute('aria-label')).toBe('Escanear código');
+		unmount(cmp!);
+		cmp = undefined;
+		getUserMedia.mockRejectedValue(new DOMException('denied', 'NotAllowedError'));
+		render({ label: 'Scan the code' });
+		await settle();
+		expect(q('[role="dialog"]')!.getAttribute('aria-label')).toBe('Scan the code');
+	});
+
+	it('closes with a link when it has closeHref, in both branches, and still tells the product', async () => {
+		const onclose = vi.fn();
+		render({ closeHref: '/home', onclose });
+		await settle();
+		const link = q<HTMLAnchorElement>('.t-scanner-top a[aria-label="Close"]')!;
+		expect(link.getAttribute('href')).toBe('/home');
+		expect(q('.t-scanner-top button[aria-label="Close"]')).toBeNull();
+		link.addEventListener('click', (e) => e.preventDefault());
+		link.click();
+		expect(onclose).toHaveBeenCalledTimes(1);
+		unmount(cmp!);
+		cmp = undefined;
+		getUserMedia.mockRejectedValue(new DOMException('denied', 'NotAllowedError'));
+		render({ closeHref: '/home' });
+		await settle();
+		expect(q('.t-scanner-denied a[aria-label="Close"]')!.getAttribute('href')).toBe('/home');
+	});
+
 	it('also shows the empty state when the device has no camera api', async () => {
 		Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: undefined });
 		render();

@@ -53,6 +53,11 @@
 		discardLabel?: string;
 		keepLabel?: string;
 		onclose?: () => void;
+		/** With an `action`, the body and the action are one form: Enter in a single-line field submits it. When set, the sheet cancels the native submit and calls it. */
+		onsubmit?: (event: SubmitEvent) => void;
+		/** Where the form goes without script, and how. */
+		formaction?: string;
+		formmethod?: string;
 		headerEnd?: Snippet;
 		action?: Snippet;
 		children: Snippet;
@@ -73,6 +78,9 @@
 		discardLabel = 'Descartar',
 		keepLabel = 'Seguir editando',
 		onclose,
+		onsubmit,
+		formaction,
+		formmethod,
 		headerEnd,
 		action,
 		children
@@ -131,8 +139,16 @@
 		return register({ section, close: finish });
 	});
 
+	// Pulling up has to resist: the sheet moves a quarter of what the finger moves (12 Motion, Rules).
+	const PULL_RESISTANCE = 4;
+	// How far the finger went, which is what decides whether the sheet closes or expands.
+	let pulled = 0;
+	// After letting go it returns with the spring, as what the hand moved does; stepping aside keeps its ease.
+	let sprung = $state(false);
+
 	function down(event: PointerEvent, fromBody = false) {
 		if (desktop || section || size === 'full') return;
+		sprung = false;
 		const body = event.currentTarget as HTMLElement;
 		if (fromBody && body.scrollTop > 0) return;
 		const panel = body.closest('[role="dialog"]');
@@ -150,6 +166,7 @@
 		let touch: { startY: number; startAt: number; height: number; dragging: boolean } | undefined;
 		const start = (event: TouchEvent) => {
 			if (desktop || section || size === 'full') return;
+			sprung = false;
 			const panel = node.closest('[role="dialog"]');
 			touch = {
 				startY: event.touches[0].clientY,
@@ -177,6 +194,7 @@
 			const verdict = release(dy, touch.height, performance.now() - touch.startAt);
 			touch = undefined;
 			dy = 0;
+			sprung = true;
 			if (verdict === 'close') attempt();
 		};
 		node.addEventListener('touchstart', start, { passive: true });
@@ -199,14 +217,16 @@
 			dy = 0;
 			return;
 		}
-		dy = delta;
+		pulled = delta;
+		dy = delta < 0 ? delta / PULL_RESISTANCE : delta;
 	}
 
 	function up() {
 		if (!drag) return;
-		const verdict = release(dy, drag.height, performance.now() - drag.startAt);
+		const verdict = release(pulled, drag.height, performance.now() - drag.startAt);
 		drag = undefined;
 		dy = 0;
+		sprung = true;
 		if (verdict === 'close') attempt();
 		else if (verdict === 'expand') size = 'full';
 	}
@@ -220,7 +240,7 @@
 					lift ? `bottom:${lift}px` : '',
 					size === 'half' ? (lift ? `max-height:min(66.67%, calc(100% - ${lift}px))` : 'max-height:66.67%') : '',
 					dy ? `transform:translateY(${dy}px)` : !section && sections > 0 ? 'transform:translateX(-100%)' : '',
-					dy ? 'transition:none' : 'transition:transform var(--motion-slide) var(--ease-out)'
+					dy ? 'transition:none' : `transition:transform var(--motion-slide) var(${sprung ? '--spring' : '--ease-out'})`
 				]
 					.filter(Boolean)
 					.join(';')
@@ -246,6 +266,20 @@
 		}
 	});
 </script>
+
+{#snippet body()}
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<div
+		class="body"
+		bind:this={bounds}
+		{@attach content}
+		onpointerdown={(event) => event.pointerType !== 'touch' && down(event, true)}
+		onpointermove={move}
+		onpointerup={up}
+	>
+		{@render children()}
+	</div>
+{/snippet}
 
 <Layer
 	bind:open
@@ -275,18 +309,24 @@
 		</div>
 		{#if headerEnd}{@render headerEnd()}{:else}<span></span>{/if}
 	</div>
-	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<div
-		class="body"
-		bind:this={bounds}
-		{@attach content}
-		onpointerdown={(event) => event.pointerType !== 'touch' && down(event, true)}
-		onpointermove={move}
-		onpointerup={up}
-	>
-		{@render children()}
-	</div>
-	{#if action}{@render action()}{/if}
+	{#if action}
+		<!-- The action belongs to the sheet's form, so Enter in a field submits it; the form adds no box of its own. -->
+		<form
+			style="display:contents"
+			action={formaction}
+			method={formmethod}
+			onsubmit={(event) => {
+				if (!onsubmit) return;
+				event.preventDefault();
+				onsubmit(event);
+			}}
+		>
+			{@render body()}
+			{@render action()}
+		</form>
+	{:else}
+		{@render body()}
+	{/if}
 </Layer>
 
 {#if dirty}

@@ -71,6 +71,17 @@ describe('TabBar', () => {
 		expect(links()[3].getAttribute('aria-current')).toBe('page');
 	});
 
+	it('says which way the indicator travels, to the right or to the left, as the current tab changes', () => {
+		const s = render({ current: 1 });
+		s.current = 3;
+		flushSync();
+		expect(bar().getAttribute('data-dir')).toBe('r');
+		s.current = 0;
+		flushSync();
+		expect(bar().getAttribute('data-dir')).toBe('l');
+		expect(bar().style.getPropertyValue('--shown')).toBe('0');
+	});
+
 	it('tapping another tab tells the product', () => {
 		const onselect = vi.fn();
 		render({ onselect });

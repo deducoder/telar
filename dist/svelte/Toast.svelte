@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { fly } from 'svelte/transition';
 	import { MediaQuery } from 'svelte/reactivity';
+	import { easing, milliseconds, token } from './motion';
 
 	interface Message {
 		id: string | number;
@@ -25,6 +26,12 @@
 
 	const wide = new MediaQuery('min-width: 1024px');
 	const calm = new MediaQuery('prefers-reduced-motion: reduce');
+
+	// It leaves fading in 200 base with --ease-in (12 Motion): it starts slowly and accelerates. Less motion is 120.
+	function leave(node: Element) {
+		const duration = calm.current ? 120 : milliseconds(token(node, '--motion-base'));
+		return { duration, easing: easing(token(node, '--ease-in')), css: (t: number) => `opacity:${t}` };
+	}
 
 	let remaining = 0;
 	let startedAt = 0;
@@ -76,6 +83,7 @@
 			role={toast.tone === 'error' ? 'alert' : 'status'}
 			style={place}
 			in:fly={{ y: -8, duration: calm.current ? 0 : 150 }}
+			out:leave|global
 			onpointerenter={pause}
 			onpointerleave={resume}
 			onfocusin={pause}

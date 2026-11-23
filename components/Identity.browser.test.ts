@@ -5,6 +5,21 @@ afterAll(closeHarness);
 
 for (const theme of ['light', 'dark']) {
 	describe(`Identity (${theme})`, () => {
+		it('keeps 80 characters with no spaces inside 390 and breaks them', async () => {
+			const page = await openFixture('IdentityFixture', { theme, width: 390, height: 600, props: { long: '1' } });
+			try {
+				expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+				const column = await page.rect('.t-ident');
+				for (const selector of ['.t-ident h2', '.t-ident p']) {
+					const box = await page.rect(selector);
+					expect(Math.round(box.width), selector).toBeLessThanOrEqual(Math.round(column.width));
+					expect(box.height, selector).toBeGreaterThan(36);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('is a centered column: photo of 120 round, name 16 below, line 8 below', async () => {
 			const page = await openFixture('IdentityFixture', { theme, width: 360, height: 600 });
 			try {

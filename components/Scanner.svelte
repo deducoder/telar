@@ -5,11 +5,15 @@
 
 	interface Props {
 		closeLabel: string;
+		/** Where the close button goes without script: it is then a link. */
+		closeHref?: string;
 		torchLabel: string;
 		/** The line over the viewfinder, like "Point at the QR code". */
 		hint: string;
 		/** The action that is always there, like "Type the code". */
 		typeLabel: string;
+		/** The dialog's accessible name. */
+		label?: string;
 		deniedTitle: string;
 		deniedText: string;
 		/** True while the product shows its result sheet: nothing is read and the camera dims. */
@@ -25,9 +29,11 @@
 
 	let {
 		closeLabel,
+		closeHref,
 		torchLabel,
 		hint,
 		typeLabel,
+		label = 'Escanear código',
 		deniedTitle,
 		deniedText,
 		paused = false,
@@ -155,6 +161,14 @@
 	});
 </script>
 
+{#snippet closer(cls: string)}
+	{#if closeHref}
+		<a class={cls} href={closeHref} aria-label={closeLabel} onclick={() => onclose?.()}>{@render glyph(ICON.close)}</a>
+	{:else}
+		<button type="button" class={cls} aria-label={closeLabel} onclick={() => onclose?.()}>{@render glyph(ICON.close)}</button>
+	{/if}
+{/snippet}
+
 {#snippet glyph(d: string)}
 	<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path {d} /></svg>
 {/snippet}
@@ -162,14 +176,13 @@
 {#if status === 'denied'}
 	<Layer
 		open
-		label={typeLabel}
+		{label}
 		{onclose}
-		style="position:fixed;inset:0;z-index:3;background:var(--surface);color:var(--text)"
+		class="t-scanner-denied"
+		style="position:fixed;inset:0;background:var(--surface);color:var(--text)"
 	>
 		<div style="position:absolute;left:16px;top:16px">
-			<button type="button" class="t-iconbtn" aria-label={closeLabel} onclick={() => onclose?.()}>
-				{@render glyph(ICON.close)}
-			</button>
+			{@render closer('t-iconbtn')}
 		</div>
 		<div class="t-empty" style="position:absolute;left:0;right:0;top:50%;transform:translateY(-55%)">
 			{@render glyph(ICON.qr)}
@@ -179,14 +192,13 @@
 				{@render glyph(ICON.keyboard)}{typeLabel}
 			</button>
 		</div>
+		{@render children?.()}
 	</Layer>
 {:else}
-	<Layer open label={typeLabel} {onclose} class="t-scanner{paused ? ' is-dim' : ''}" style="position:fixed;inset:0;z-index:3;touch-action:none">
+	<Layer open {label} {onclose} class="t-scanner{paused ? ' is-dim' : ''}" style="position:fixed;inset:0;touch-action:none">
 		<div class="cam"><video bind:this={video} playsinline muted></video></div>
 		<div class="t-scanner-top">
-			<button type="button" class="t-iconbtn t-iconbtn--float" aria-label={closeLabel} onclick={() => onclose?.()}>
-				{@render glyph(ICON.close)}
-			</button>
+			{@render closer('t-iconbtn t-iconbtn--float')}
 			{#if torchAvailable}
 				<button
 					type="button"

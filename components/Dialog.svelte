@@ -1,10 +1,12 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import Layer from './Layer.svelte';
 
 	interface Props {
 		open?: boolean;
 		title: string;
-		message: string;
+		/** Plain text, or a snippet when the message needs more than text. */
+		message: string | Snippet;
 		confirmLabel: string;
 		cancelLabel: string;
 		destructive?: boolean;
@@ -41,7 +43,11 @@
 	onclose={oncancel}
 >
 	<h4 id="{uid}-title">{title}</h4>
-	<p id="{uid}-message">{message}</p>
+	{#if typeof message === 'string'}
+		<p id="{uid}-message">{message}</p>
+	{:else}
+		<div id="{uid}-message" style="display:contents">{@render message()}</div>
+	{/if}
 	<button
 		type="button"
 		class="t-btn t-btn--block {destructive ? 't-btn--destructive' : 't-btn--primary'}"

@@ -2,11 +2,15 @@ import type { Snippet } from 'svelte';
 import { type Detector } from './scanner-detect';
 interface Props {
     closeLabel: string;
+    /** Where the close button goes without script: it is then a link. */
+    closeHref?: string;
     torchLabel: string;
     /** The line over the viewfinder, like "Point at the QR code". */
     hint: string;
     /** The action that is always there, like "Type the code". */
     typeLabel: string;
+    /** The dialog's accessible name. */
+    label?: string;
     deniedTitle: string;
     deniedText: string;
     /** True while the product shows its result sheet: nothing is read and the camera dims. */

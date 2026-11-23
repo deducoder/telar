@@ -257,3 +257,83 @@ describe('field Stepper', () => {
 		expect(help()?.classList.contains('t-help--error')).toBe(false);
 	});
 });
+
+describe('Stepper in a form without script', () => {
+	it('puts its current value in a hidden input with its name, and sends it', () => {
+		const form = document.body.appendChild(document.createElement('form'));
+		const state = $state({ value: 3 });
+		mounted = mount(Stepper, {
+			target: form,
+			props: { ...texts, name: 'qty', get value() { return state.value; }, set value(v: number) { state.value = v; } } as never
+		});
+		flushSync();
+		const hidden = form.querySelector<HTMLInputElement>('input[type="hidden"][name="qty"]')!;
+		expect(hidden.value).toBe('3');
+		expect(new FormData(form).get('qty')).toBe('3');
+		state.value = 5;
+		flushSync();
+		expect(new FormData(form).get('qty')).toBe('5');
+	});
+
+	it('adds nothing without a name', () => {
+		setup();
+		expect(document.querySelector('input[type="hidden"]')).toBeNull();
+	});
+});
+
+describe('Stepper by a step or through a list of values', () => {
+	it('with step goes to the previous or next multiple, within min and max', () => {
+		const state = setup({ value: 5, step: 5, min: 0, max: 20 });
+		more().click();
+		flushSync();
+		expect(state.value).toBe(10);
+		state.value = 7;
+		flushSync();
+		more().click();
+		flushSync();
+		expect(state.value).toBe(10);
+		state.value = 7;
+		flushSync();
+		less().click();
+		flushSync();
+		expect(state.value).toBe(5);
+	});
+
+	it('with step stops at the ends and turns the end button off', () => {
+		const state = setup({ value: 20, step: 5, min: 0, max: 20 });
+		expect(more().disabled).toBe(true);
+		less().click();
+		flushSync();
+		expect(state.value).toBe(15);
+		state.value = 0;
+		flushSync();
+		expect(less().disabled).toBe(true);
+	});
+
+	it('with values goes to the previous or next of the list and ignores min and max', () => {
+		const state = setup({ value: 7, values: [7, 14, 30], min: 1, max: 5 });
+		expect(less().disabled).toBe(true);
+		more().click();
+		flushSync();
+		expect(state.value).toBe(14);
+		more().click();
+		flushSync();
+		expect(state.value).toBe(30);
+		expect(more().disabled).toBe(true);
+		less().click();
+		flushSync();
+		expect(state.value).toBe(14);
+	});
+
+	it('with values and a value that is not in the list goes to the nearest one in that direction', () => {
+		const state = setup({ value: 10, values: [7, 14, 30] });
+		more().click();
+		flushSync();
+		expect(state.value).toBe(14);
+		state.value = 10;
+		flushSync();
+		less().click();
+		flushSync();
+		expect(state.value).toBe(7);
+	});
+});

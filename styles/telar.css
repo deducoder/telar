@@ -176,7 +176,7 @@
 
 /* Switch */
 .t-switch{appearance:none;position:relative;flex:none;width:52px;height:32px;margin:0;border:0;border-radius:var(--radius-pill);background:var(--line-strong);cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
-.t-switch::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:999px;background:var(--surface);transition:transform var(--motion-fast) var(--ease-out)}
+.t-switch::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:999px;background:var(--surface);transform-origin:left center;transition:transform var(--motion-slide) var(--spring),background-color var(--motion-fast) var(--ease-out)}
 .t-switch:checked{background:var(--accent)}
 .t-switch:checked::after{transform:translateX(20px);background:var(--on-accent)}
 .t-switch:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
@@ -395,10 +395,12 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 /* Card with actions */
 .t-card--act{padding:20px;gap:16px}
 .t-card-head{display:flex;align-items:flex-start;gap:12px}
-.t-card-head>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.t-card-head>div:first-child{flex:1;min-width:0;display:flex;flex-direction:column}
 .t-card--act .t-card-head h4{font:400 20px/28px var(--font-title)}
 .t-card-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
-.t-card-head>.t-iconbtn{width:40px;height:40px;margin:-6px -10px 0 0;flex:none}
+.t-card-head>.t-iconbtn,.t-card-head>div:not(:first-child)>.t-iconbtn{width:40px;height:40px;flex:none}
+.t-card-head>.t-iconbtn{margin:-6px -10px 0 0}
+.t-card-head>div:not(:first-child){flex:none;margin:-6px -10px 0 0}
 .t-card-head>.t-badge{margin-top:2px}
 .t-items{display:flex;flex-direction:column;gap:10px}
 .t-item{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;font:400 15px/22px var(--font-text)}
@@ -424,10 +426,10 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 /* Sheet states: medium (content height, up to 2/3), expanded (24 from the top), section (same sheet, new content slides in) */
 .t-sheet>.grab{align-self:center;width:36px;height:4px;border-radius:999px;background:var(--line);margin:-6px 0 -4px;flex:none}
 .t-sheet--full{top:24px}
-.t-sheet>.body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px}
-.t-sheet>.body:has(+.t-btn--primary){margin-bottom:-84px;padding-bottom:84px}
-.t-sheet>.t-btn--primary{position:relative;z-index:1;flex:none;box-shadow:var(--elevation)}
-.telar[data-theme="dark"] .t-sheet>.t-btn--primary{box-shadow:0 0 0 1px var(--line)}
+.t-sheet>.body,.t-sheet>form>.body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px}
+.t-sheet>.body:has(+.t-btn--primary),.t-sheet>form>.body:has(+.t-btn--primary){margin-bottom:-84px;padding-bottom:84px}
+.t-sheet>.t-btn--primary,.t-sheet>form>.t-btn--primary{position:relative;z-index:1;flex:none;box-shadow:var(--elevation)}
+.telar[data-theme="dark"] :is(.t-sheet>.t-btn--primary,.t-sheet>form>.t-btn--primary){box-shadow:0 0 0 1px var(--line)}
 .t-sheet-head{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px}
 .t-sheet-head>div{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
 .t-sheet-head h4{margin:0;font:400 22px/28px var(--font-title)}
@@ -752,7 +754,58 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-ident-img{display:block;width:120px;height:120px;border-radius:999px;flex:none}
 .t-ident h2{margin:16px 0 0;font:400 28px/36px var(--font-title);color:var(--text)}
 .t-ident p{margin:8px 0 0;font:400 16px/24px var(--font-title);color:var(--text-muted)}
-.t-veil,.t-sheet,.t-actsheet{z-index:3}
-.t-veil:has(+.t-dialog),.t-dialog{z-index:4}
+.t-ident :is(h2,p){min-width:0;max-width:100%;overflow-wrap:anywhere}
+:root{--z-sheet:3;--z-dialog:4}
+.t-veil,.t-sheet,.t-actsheet{z-index:var(--z-sheet)}
+.t-scanner,.t-scanner-denied{z-index:var(--z-sheet)}
+.t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog)}
 .t-dl-row--2 small,.t-foot .brand,.t-foot .about{overflow-wrap:anywhere}
 .t-pubhead{display:flex;justify-content:space-between;align-items:center;margin-inline:-8px}
+/* Sheet: its surface goes on below its edge, so pulling it up or the bounce of its release never shows a straight cut. In dark it covers
+   the bottom line of its outline and carries the side lines. Only for the sheet that rises from the bottom. */
+@media (max-width:1023px){
+.t-sheet::after,.t-actsheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}
+.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet)::after{box-shadow:inset 1px 0 0 var(--line),inset -1px 0 0 var(--line)}
+}
+/* Create button: its shape is three pieces that only move with transform (a cap that slides, a middle that shrinks, a cap that stays),
+   so the button keeps its layout and nothing is cut while it folds. Icon and label slide together; the label fades only when folding.
+   The component measures --t-fold (from the icon's center to the center of the folded circle) and --t-span (width less 56). */
+.t-fab:has(>.t-fab-m),.t-fab.is-collapsed:has(>.t-fab-m){padding:0 32px;gap:8px;border-color:transparent;background:transparent;box-shadow:none;position:relative;isolation:isolate;transition:none}
+.t-fab-wrap:has(.t-fab-m){filter:var(--elevation-filter)}
+:is(.t-fab-l,.t-fab-m,.t-fab-r){position:absolute;top:0;bottom:0;background:var(--accent);z-index:-1;transition:transform var(--motion-base) var(--ease-fold)}
+.t-fab-l,.t-fab-r{width:56px;border-radius:999px}.t-fab-l{left:0}.t-fab-r{right:0}
+.t-fab-m{left:27px;right:27px;transform-origin:right center}
+.t-fab.is-collapsed>.t-fab-l{transform:translateX(var(--t-span,0px))}
+.t-fab.is-collapsed>.t-fab-m{transform:scaleX(0)}
+.t-fab:has(>.t-fab-m) .lbl,.t-fab.is-collapsed:has(>.t-fab-m) .lbl{max-width:none;transition:opacity 0s,transform var(--motion-base) var(--ease-fold)}
+.t-fab:has(>.t-fab-m)>.t-ico{transition:transform var(--motion-base) var(--ease-fold)}
+.t-fab.is-collapsed:has(>.t-fab-m)>.t-ico{transform:translateX(var(--t-fold,0px))}
+.t-fab.is-collapsed:has(>.t-fab-m) .lbl{opacity:0;transform:translateX(var(--t-fold,0px));transition:opacity 120ms var(--ease-in),transform var(--motion-base) var(--ease-fold)}
+.t-fab:has(>.t-fab-m):is(.is-hover,:active)>:is(.t-fab-l,.t-fab-m,.t-fab-r){background:color-mix(in srgb,var(--accent) 88%,var(--state-to))}
+@media (hover:hover){.t-fab:has(>.t-fab-m):hover>:is(.t-fab-l,.t-fab-m,.t-fab-r){background:color-mix(in srgb,var(--accent) 88%,var(--state-to))}}
+/* Motion (canvas v155, 12 Motion). Only transform, opacity and clip-path move; nothing with text scales or bounces, except the press of a button. */
+.t-switch:checked::after{transform-origin:right center}
+.t-switch:active:not(:disabled)::after{transform:scaleX(1.25)}
+.t-switch:checked:active:not(:disabled)::after{transform:translateX(20px) scaleX(1.25)}
+@media (prefers-reduced-motion:reduce){.t-switch:active:not(:disabled)::after{transform:none}.t-switch:checked:active:not(:disabled)::after{transform:translateX(20px)}}
+/* Indicator of the tab bar and the segmented control: its two edges travel apart. The leading edge leaves first and the trailing one
+   catches up, each with --spring, so it stretches toward where it goes and shrinks as it lands. The component sets data-dir (r or l). */
+@property --t-l{syntax:'<percentage>';inherits:false;initial-value:0%}
+@property --t-r{syntax:'<percentage>';inherits:false;initial-value:100%}
+.t-tabbar-ind,.t-seg-ind{left:4px;right:4px;width:auto;transform:none;--t-l:calc(var(--shown) / var(--t-n) * 100%);--t-r:calc((var(--shown) + 1) / var(--t-n) * 100%);clip-path:inset(0 calc(100% - var(--t-r)) 0 var(--t-l) round 999px);transition:--t-r var(--motion-slide) var(--spring),--t-l var(--motion-slide) var(--spring) 60ms}
+.t-tabbar-ind{--t-n:var(--tabs)}.t-seg-ind{--t-n:var(--segs)}
+[data-dir="l"]>:is(.t-tabbar-ind,.t-seg-ind){transition:--t-l var(--motion-slide) var(--spring),--t-r var(--motion-slide) var(--spring) 60ms}
+@media (prefers-reduced-motion:reduce){.t-tabbar-ind,.t-seg-ind{transition:none}}
+/* Menu that opens from its trigger: the menu is its outline color with its fill 1 px inside, both cut by the same growing shape, so the
+   outline follows the shape while it grows. The shadow is its own layer and arrives once the menu is whole. Text never scales. */
+.t-menu-wrap{position:absolute;z-index:4}
+.t-menu-wrap>.t-menu{position:relative;border:0;padding:9px;background:var(--line);box-shadow:none;isolation:isolate;clip-path:inset(0 round var(--radius-card));transition:clip-path var(--motion-base) var(--ease-out)}
+.t-menu-fill{position:absolute;inset:1px;border-radius:calc(var(--radius-card) - 1px);background:var(--surface-raised);z-index:-1;clip-path:inset(0 round calc(var(--radius-card) - 1px));transition:clip-path var(--motion-base) var(--ease-out)}
+.t-menu-shadow{position:absolute;inset:0;border-radius:var(--radius-card);box-shadow:var(--elevation);transition:opacity var(--motion-fast) var(--ease-out) var(--motion-fast)}
+.t-menu-wrap{transition:opacity var(--motion-fast) var(--ease-out)}
+.t-menu-wrap.is-closed{opacity:0;visibility:hidden;transition:opacity var(--motion-base) var(--ease-fold),visibility 0s linear var(--motion-base)}
+.t-menu-wrap.is-closed>.t-menu{clip-path:inset(0 0 calc(100% - 44px) calc(100% - 44px) round var(--radius-card));transition:clip-path var(--motion-base) var(--ease-fold)}
+.t-menu-wrap.is-closed .t-menu-fill{clip-path:inset(0 0 calc(100% - 42px) calc(100% - 42px) round calc(var(--radius-card) - 1px));transition:clip-path var(--motion-base) var(--ease-fold)}
+.t-menu-wrap--start.is-closed>.t-menu{clip-path:inset(0 calc(100% - 44px) calc(100% - 44px) 0 round var(--radius-card))}
+.t-menu-wrap--start.is-closed .t-menu-fill{clip-path:inset(0 calc(100% - 42px) calc(100% - 42px) 0 round calc(var(--radius-card) - 1px))}
+.t-menu-wrap.is-closed>.t-menu-shadow{opacity:0;transition:opacity 80ms var(--ease-in)}

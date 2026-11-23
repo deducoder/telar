@@ -23,17 +23,19 @@
 		trigger: Snippet;
 		label: string;
 		triggerClass?: string;
+		/** Makes the trigger a link that works without script (like `?whatsapp`); with script, a tap opens the menu instead of going there. */
+		triggerHref?: string;
 		/** Opens centered under its button, for a button that sits alone in the middle. */
 		center?: boolean;
 		open?: boolean;
 		onselect?: (value: string) => void;
 	}
 
-	let { items, trigger, label, triggerClass = '', center = false, open = $bindable(false), onselect }: Props = $props();
+	let { items, trigger, label, triggerClass = '', triggerHref, center = false, open = $bindable(false), onselect }: Props = $props();
 
 	const uid = $props.id();
 	let wrap = $state<HTMLElement>();
-	let button = $state<HTMLButtonElement>();
+	let button = $state<HTMLElement>();
 	let panel = $state<HTMLElement>();
 	let up = $state(false);
 	let start = $state(false);
@@ -73,7 +75,6 @@
 			case 'End':
 				event.preventDefault();
 				return move(-1);
-			case 'Escape':
 			case 'Tab':
 				event.preventDefault();
 				return close();
@@ -92,6 +93,14 @@
 				if (items[index].label.toLowerCase().startsWith(letter)) return move(index);
 			}
 		}
+	}
+
+	// Escape with the menu open, from its button or from inside it, closes only the menu: the layer under it never hears it.
+	function onescape(event: KeyboardEvent) {
+		if (event.key !== 'Escape' || !open) return;
+		event.preventDefault();
+		event.stopPropagation();
+		close();
 	}
 
 	$effect(() => {
@@ -117,35 +126,53 @@
 
 {#snippet content(item: Item)}{#if item.icon}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={item.icon} /></svg>{/if}{#if item.off && item.reason}<span class="t-menu-two">{item.label}<small id="{uid}-{item.value}">{item.reason}</small></span>{:else}{item.label}{/if}{/snippet}
 
-<div bind:this={wrap} style="position:relative;display:inline-block">
-	<button
-		bind:this={button}
-		type="button"
-		class={triggerClass}
-		aria-haspopup="menu"
-		aria-expanded={open}
-		aria-label={label}
-		onclick={() => (open = !open)}
-	>
-		{@render trigger()}
-	</button>
-	{#if open}
-		<!-- svelte-ignore a11y_interactive_supports_focus -->
-		<div
-			bind:this={panel}
-			class="t-menu"
-			role="menu"
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div bind:this={wrap} style="position:relative;display:inline-block" onkeydown={onescape}>
+	{#if triggerHref}
+		<a
+			bind:this={button}
+			href={triggerHref}
+			class={triggerClass}
+			aria-haspopup="menu"
+			aria-expanded={open}
 			aria-label={label}
-			style:position="absolute"
-			style:width="max-content"
-			style:left={center ? '50%' : start ? '0' : undefined}
-			style:right={center || start ? undefined : '0'}
-			style:transform={center ? 'translateX(-50%)' : undefined}
-			style:z-index="3"
-			style:top={up ? undefined : `calc(100% + ${GAP}px)`}
-			style:bottom={up ? `calc(100% + ${GAP}px)` : undefined}
-			{onkeydown}
+			onclick={(event) => {
+				event.preventDefault();
+				open = !open;
+			}}
 		>
+			{@render trigger()}
+		</a>
+	{:else}
+		<button
+			bind:this={button}
+			type="button"
+			class={triggerClass}
+			aria-haspopup="menu"
+			aria-expanded={open}
+			aria-label={label}
+			onclick={() => (open = !open)}
+		>
+			{@render trigger()}
+		</button>
+	{/if}
+	<!-- The menu stays in the page, folded into its trigger when it is closed, so it can open from there and go back to it. -->
+	<div
+		class="t-menu-wrap"
+		class:t-menu-wrap--start={start}
+		class:is-closed={!open}
+		inert={!open}
+		style:width="max-content"
+		style:left={center ? '50%' : start ? '0' : undefined}
+		style:right={center || start ? undefined : '0'}
+		style:transform={center ? 'translateX(-50%)' : undefined}
+		style:top={up ? undefined : `calc(100% + ${GAP}px)`}
+		style:bottom={up ? `calc(100% + ${GAP}px)` : undefined}
+	>
+		<span class="t-menu-shadow"></span>
+		<!-- svelte-ignore a11y_interactive_supports_focus -->
+		<div bind:this={panel} class="t-menu" role="menu" aria-label={label} {onkeydown}>
+			<span class="t-menu-fill"></span>
 			{#each items as item (item.value)}
 				{#if item.separated}<hr />{/if}
 				{#if item.href && !item.off}
@@ -171,5 +198,5 @@
 				{/if}
 			{/each}
 		</div>
-	{/if}
+	</div>
 </div>
