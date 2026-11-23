@@ -164,7 +164,8 @@
 		open
 		label={typeLabel}
 		{onclose}
-		style="position:fixed;inset:0;z-index:3;background:var(--surface);color:var(--text)"
+		class="t-scanner-denied"
+		style="position:fixed;inset:0;background:var(--surface);color:var(--text)"
 	>
 		<div style="position:absolute;left:16px;top:16px">
 			<button type="button" class="t-iconbtn" aria-label={closeLabel} onclick={() => onclose?.()}>
@@ -182,7 +183,7 @@
 		{@render children?.()}
 	</Layer>
 {:else}
-	<Layer open label={typeLabel} {onclose} class="t-scanner{paused ? ' is-dim' : ''}" style="position:fixed;inset:0;z-index:3;touch-action:none">
+	<Layer open label={typeLabel} {onclose} class="t-scanner{paused ? ' is-dim' : ''}" style="position:fixed;inset:0;touch-action:none">
 		<div class="cam"><video bind:this={video} playsinline muted></video></div>
 		<div class="t-scanner-top">
 			<button type="button" class="t-iconbtn t-iconbtn--float" aria-label={closeLabel} onclick={() => onclose?.()}>

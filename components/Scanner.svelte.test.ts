@@ -189,6 +189,20 @@ describe('Scanner', () => {
 		expect(q('#sheet')).not.toBeNull();
 	});
 
+	it('takes its level from the sheet token in both branches, with no inline z-index', async () => {
+		render();
+		await settle();
+		expect(q<HTMLElement>('.t-scanner')!.style.zIndex).toBe('');
+		unmount(cmp!);
+		cmp = undefined;
+		getUserMedia.mockRejectedValue(new DOMException('denied', 'NotAllowedError'));
+		render();
+		await settle();
+		const denied = q<HTMLElement>('.t-scanner-denied')!;
+		expect(denied).not.toBeNull();
+		expect(denied.style.zIndex).toBe('');
+	});
+
 	it('also shows the empty state when the device has no camera api', async () => {
 		Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: undefined });
 		render();
