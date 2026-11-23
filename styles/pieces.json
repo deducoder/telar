@@ -152,6 +152,7 @@
 	"t-row-tags",
 	"t-scanner",
 	"t-scanner-bot",
+	"t-scanner-denied",
 	"t-scanner-hint",
 	"t-scanner-mid",
 	"t-scanner-top",

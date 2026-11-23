@@ -752,8 +752,10 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-ident-img{display:block;width:120px;height:120px;border-radius:999px;flex:none}
 .t-ident h2{margin:16px 0 0;font:400 28px/36px var(--font-title);color:var(--text)}
 .t-ident p{margin:8px 0 0;font:400 16px/24px var(--font-title);color:var(--text-muted)}
-.t-veil,.t-sheet,.t-actsheet{z-index:3}
-.t-veil:has(+.t-dialog),.t-dialog{z-index:4}
+:root{--z-sheet:3;--z-dialog:4}
+.t-veil,.t-sheet,.t-actsheet{z-index:var(--z-sheet)}
+.t-scanner,.t-scanner-denied{z-index:var(--z-sheet)}
+.t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog)}
 .t-dl-row--2 small,.t-foot .brand,.t-foot .about{overflow-wrap:anywhere}
 .t-pubhead{display:flex;justify-content:space-between;align-items:center;margin-inline:-8px}
 /* Sheet: its surface goes on below its edge, so pulling it up or the bounce of its release never shows a straight cut. In dark it covers

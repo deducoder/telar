@@ -19,8 +19,10 @@ describe('telar.css pieces from the canvas', () => {
 			const rule = css.match(new RegExp(`(^|\\n)\\${piece}\\{[^}]*\\}`));
 			expect(rule?.[0], piece).toContain('position:fixed');
 		}
-		expect(css).toContain('.t-veil,.t-sheet,.t-actsheet{z-index:3}');
-		expect(css).toContain('.t-veil:has(+.t-dialog),.t-dialog{z-index:4}');
+		expect(css).toContain('.t-veil,.t-sheet,.t-actsheet{z-index:var(--z-sheet)}');
+		expect(css).toContain('.t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog)}');
+		expect(css).toContain('--z-sheet:3');
+		expect(css).toContain('--z-dialog:4');
 	});
 
 	it('keeps a pulled-up sheet and action sheet without a straight cut on a phone', () => {
