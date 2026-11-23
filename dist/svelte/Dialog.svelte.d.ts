@@ -1,7 +1,9 @@
+import type { Snippet } from 'svelte';
 interface Props {
     open?: boolean;
     title: string;
-    message: string;
+    /** Plain text, or a snippet when the message needs more than text. */
+    message: string | Snippet;
     confirmLabel: string;
     cancelLabel: string;
     destructive?: boolean;
