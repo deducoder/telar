@@ -320,7 +320,7 @@ import Scanner from "telar/components/Scanner.svelte";
 
 Textos del producto: `closeLabel`, `torchLabel`, `hint`, `typeLabel`, `deniedTitle` y `deniedText`; `label` nombra al diálogo ("Escanear código" si no se pasa).
 
-Pantalla completa con la cámara trasera. Usa `BarcodeDetector` y, sin él, la librería `jsqr`. `onscan` recibe el texto del QR y no se repite el mismo código en 2 s. Mientras el producto muestra su hoja con el resultado, `paused` es verdadero: no se lee y la cámara se oscurece; la hoja y el Toast del producto van en `children`. Si el código no se encuentra, el producto muestra su Toast de error y la cámara sigue lista. El nivel de las dos ramas sale de `--z-sheet`. Sin permiso de cámara muestra un estado vacío con `typeLabel` como acción principal, y `children` se sigue dibujando para que la captura manual del producto no desaparezca. `ontype` y `onclose` los resuelve el producto.
+Pantalla completa con la cámara trasera. Usa `BarcodeDetector` y, sin él, la librería `jsqr`. `onscan` recibe el texto del QR y no se repite el mismo código en 2 s. Mientras el producto muestra su hoja con el resultado, `paused` es verdadero: no se lee y la cámara se oscurece; la hoja y el Toast del producto van en `children`. Si el código no se encuentra, el producto muestra su Toast de error y la cámara sigue lista. El nivel de las dos ramas sale de `--z-sheet`. Sin permiso de cámara muestra un estado vacío con `typeLabel` como acción principal, y `children` se sigue dibujando para que la captura manual del producto no desaparezca. Con `closeHref`, el botón de cerrar es un enlace a esa dirección y funciona sin script; `onclose` se llama igual. `ontype` y `onclose` los resuelve el producto.
 
 ### ScrollBack
 

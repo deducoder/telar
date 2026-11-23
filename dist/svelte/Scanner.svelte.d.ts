@@ -2,6 +2,8 @@ import type { Snippet } from 'svelte';
 import { type Detector } from './scanner-detect';
 interface Props {
     closeLabel: string;
+    /** Where the close button goes without script: it is then a link. */
+    closeHref?: string;
     torchLabel: string;
     /** The line over the viewfinder, like "Point at the QR code". */
     hint: string;
