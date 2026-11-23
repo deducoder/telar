@@ -42,6 +42,8 @@
 	const CLOSE = 'M660-320v-320L500-480l160 160ZM200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm120-80v-560H200v560h120Zm80 0h360v-560H400v560Zm-80 0H200h120Z';
 	const OPEN = 'M500-640v320l160-160-160-160ZM200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm120-80v-560H200v560h120Zm80 0h360v-560H400v560Zm-80 0H200h120Z';
 
+	import { desk } from './desktop-state.svelte';
+
 	let { label, name, plan, groups, account, collapseLabel, expandLabel, storageKey, collapsed = $bindable() }: Props = $props();
 
 	function kept(): boolean | undefined {
@@ -55,7 +57,18 @@
 
 	if (collapsed === undefined) collapsed = kept() ?? (typeof window !== 'undefined' && window.innerWidth < 1280);
 
+	// While a side panel is open the navigation is collapsed; the person can still open it, and it goes back to their choice when the panel closes.
+	let peek = $state(false);
+	$effect(() => {
+		if (desk.panels === 0) peek = false;
+	});
+	const folded = $derived(desk.panels > 0 ? !peek : !!collapsed);
+
 	function toggle() {
+		if (desk.panels > 0) {
+			peek = !peek;
+			return;
+		}
 		collapsed = !collapsed;
 		try {
 			localStorage.setItem(storageKey, collapsed ? 'collapsed' : 'open');
@@ -75,10 +88,10 @@
 	</a>
 {/snippet}
 
-<nav class="t-sidenav" class:is-collapsed={collapsed} aria-label={label}>
+<nav class="t-sidenav" class:is-collapsed={folded} aria-label={label}>
 	<div class="t-sidenav-id">
-		<button class="t-iconbtn t-iconbtn--plain" aria-label={collapsed ? expandLabel : collapseLabel} aria-expanded={!collapsed} onclick={toggle}>
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={collapsed ? OPEN : CLOSE} /></svg>
+		<button class="t-iconbtn t-iconbtn--plain" aria-label={folded ? expandLabel : collapseLabel} aria-expanded={!folded} onclick={toggle}>
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={folded ? OPEN : CLOSE} /></svg>
 		</button>
 		<span><b>{name}</b><small>{plan}</small></span>
 	</div>
