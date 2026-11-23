@@ -203,6 +203,18 @@ describe('Scanner', () => {
 		expect(denied.style.zIndex).toBe('');
 	});
 
+	it('names the dialog after its own label in both branches, not after the typing option', async () => {
+		render();
+		await settle();
+		expect(q('[role="dialog"]')!.getAttribute('aria-label')).toBe('Escanear código');
+		unmount(cmp!);
+		cmp = undefined;
+		getUserMedia.mockRejectedValue(new DOMException('denied', 'NotAllowedError'));
+		render({ label: 'Scan the code' });
+		await settle();
+		expect(q('[role="dialog"]')!.getAttribute('aria-label')).toBe('Scan the code');
+	});
+
 	it('also shows the empty state when the device has no camera api', async () => {
 		Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: undefined });
 		render();

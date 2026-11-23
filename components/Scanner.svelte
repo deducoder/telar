@@ -10,6 +10,8 @@
 		hint: string;
 		/** The action that is always there, like "Type the code". */
 		typeLabel: string;
+		/** The dialog's accessible name. */
+		label?: string;
 		deniedTitle: string;
 		deniedText: string;
 		/** True while the product shows its result sheet: nothing is read and the camera dims. */
@@ -28,6 +30,7 @@
 		torchLabel,
 		hint,
 		typeLabel,
+		label = 'Escanear código',
 		deniedTitle,
 		deniedText,
 		paused = false,
@@ -162,7 +165,7 @@
 {#if status === 'denied'}
 	<Layer
 		open
-		label={typeLabel}
+		{label}
 		{onclose}
 		class="t-scanner-denied"
 		style="position:fixed;inset:0;background:var(--surface);color:var(--text)"
@@ -183,7 +186,7 @@
 		{@render children?.()}
 	</Layer>
 {:else}
-	<Layer open label={typeLabel} {onclose} class="t-scanner{paused ? ' is-dim' : ''}" style="position:fixed;inset:0;touch-action:none">
+	<Layer open {label} {onclose} class="t-scanner{paused ? ' is-dim' : ''}" style="position:fixed;inset:0;touch-action:none">
 		<div class="cam"><video bind:this={video} playsinline muted></video></div>
 		<div class="t-scanner-top">
 			<button type="button" class="t-iconbtn t-iconbtn--float" aria-label={closeLabel} onclick={() => onclose?.()}>
