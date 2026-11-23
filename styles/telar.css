@@ -791,3 +791,16 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-tabbar-ind{--t-n:var(--tabs)}.t-seg-ind{--t-n:var(--segs)}
 [data-dir="l"]>:is(.t-tabbar-ind,.t-seg-ind){transition:--t-l var(--motion-slide) var(--spring),--t-r var(--motion-slide) var(--spring) 60ms}
 @media (prefers-reduced-motion:reduce){.t-tabbar-ind,.t-seg-ind{transition:none}}
+/* Menu that opens from its trigger: the menu is its outline color with its fill 1 px inside, both cut by the same growing shape, so the
+   outline follows the shape while it grows. The shadow is its own layer and arrives once the menu is whole. Text never scales. */
+.t-menu-wrap{position:absolute;z-index:4}
+.t-menu-wrap>.t-menu{position:relative;border:0;padding:9px;background:var(--line);box-shadow:none;isolation:isolate;clip-path:inset(0 round var(--radius-card));transition:clip-path var(--motion-base) var(--ease-out)}
+.t-menu-fill{position:absolute;inset:1px;border-radius:calc(var(--radius-card) - 1px);background:var(--surface-raised);z-index:-1;clip-path:inset(0 round calc(var(--radius-card) - 1px));transition:clip-path var(--motion-base) var(--ease-out)}
+.t-menu-shadow{position:absolute;inset:0;border-radius:var(--radius-card);box-shadow:var(--elevation);transition:opacity var(--motion-fast) var(--ease-out) var(--motion-fast)}
+.t-menu-wrap{transition:opacity var(--motion-fast) var(--ease-out)}
+.t-menu-wrap.is-closed{opacity:0;visibility:hidden;transition:opacity var(--motion-base) var(--ease-fold),visibility 0s linear var(--motion-base)}
+.t-menu-wrap.is-closed>.t-menu{clip-path:inset(0 0 calc(100% - 44px) calc(100% - 44px) round var(--radius-card));transition:clip-path var(--motion-base) var(--ease-fold)}
+.t-menu-wrap.is-closed .t-menu-fill{clip-path:inset(0 0 calc(100% - 42px) calc(100% - 42px) round calc(var(--radius-card) - 1px));transition:clip-path var(--motion-base) var(--ease-fold)}
+.t-menu-wrap--start.is-closed>.t-menu{clip-path:inset(0 calc(100% - 44px) calc(100% - 44px) 0 round var(--radius-card))}
+.t-menu-wrap--start.is-closed .t-menu-fill{clip-path:inset(0 calc(100% - 42px) calc(100% - 42px) 0 round calc(var(--radius-card) - 1px))}
+.t-menu-wrap.is-closed>.t-menu-shadow{opacity:0;transition:opacity 80ms var(--ease-in)}

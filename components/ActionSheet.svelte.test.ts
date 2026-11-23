@@ -159,7 +159,7 @@ describe('ActionSheet from 1024 up', () => {
 		opener().click();
 		flushSync();
 		await tick();
-		expect(document.querySelector('[role="menu"]')).not.toBeNull();
+		expect(document.querySelector('.t-menu-wrap:not(.is-closed) [role="menu"]')).not.toBeNull();
 		expect(sheet()).toBeNull();
 		const options = Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]'));
 		expect(options.map((o) => o.textContent)).toEqual(['Edit', 'Share', 'Delete']);
@@ -173,7 +173,7 @@ describe('ActionSheet from 1024 up', () => {
 		setup();
 		await openSheet();
 		expect(sheet()).not.toBeNull();
-		expect(document.querySelector('[role="menu"]')).toBeNull();
+		expect(document.querySelector('.t-menu-wrap:not(.is-closed) [role="menu"]')).toBeNull();
 	});
 });
 

@@ -129,23 +129,23 @@
 	>
 		{@render trigger()}
 	</button>
-	{#if open}
+	<!-- The menu stays in the page, folded into its trigger when it is closed, so it can open from there and go back to it. -->
+	<div
+		class="t-menu-wrap"
+		class:t-menu-wrap--start={start}
+		class:is-closed={!open}
+		inert={!open}
+		style:width="max-content"
+		style:left={center ? '50%' : start ? '0' : undefined}
+		style:right={center || start ? undefined : '0'}
+		style:transform={center ? 'translateX(-50%)' : undefined}
+		style:top={up ? undefined : `calc(100% + ${GAP}px)`}
+		style:bottom={up ? `calc(100% + ${GAP}px)` : undefined}
+	>
+		<span class="t-menu-shadow"></span>
 		<!-- svelte-ignore a11y_interactive_supports_focus -->
-		<div
-			bind:this={panel}
-			class="t-menu"
-			role="menu"
-			aria-label={label}
-			style:position="absolute"
-			style:width="max-content"
-			style:left={center ? '50%' : start ? '0' : undefined}
-			style:right={center || start ? undefined : '0'}
-			style:transform={center ? 'translateX(-50%)' : undefined}
-			style:z-index="3"
-			style:top={up ? undefined : `calc(100% + ${GAP}px)`}
-			style:bottom={up ? `calc(100% + ${GAP}px)` : undefined}
-			{onkeydown}
-		>
+		<div bind:this={panel} class="t-menu" role="menu" aria-label={label} {onkeydown}>
+			<span class="t-menu-fill"></span>
 			{#each items as item (item.value)}
 				{#if item.separated}<hr />{/if}
 				{#if item.href && !item.off}
@@ -171,5 +171,5 @@
 				{/if}
 			{/each}
 		</div>
-	{/if}
+	</div>
 </div>
