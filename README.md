@@ -302,6 +302,16 @@ Textos del producto: `showLabel` y `hideLabel` (el botón de mostrar u ocultar).
 
 Acepta los atributos de un `input`, y `value` se liga con `bind:value`. `error` es lo que está mal, dicho por el producto; se muestra al salir del campo o cuando `submitted` es verdadero.
 
+### PubHead
+
+```js
+import PubHead from "telar/components/PubHead.svelte";
+```
+
+Textos del producto: `langLabel` y `historyLabel`, los nombres de sus dos botones.
+
+El encabezado de la página pública (`t-pubhead`): el idioma a la izquierda y el historial a la derecha, como botones de icono sueltos (`t-iconbtn`), sin barra ni fondo. El historial solo aparece cuando lo hay: se pasa `historyHref` (enlace) u `onhistory` (botón). `langHref` hace del idioma un enlace que funciona sin script; `onlang` y `onhistory` los resuelve el producto. `langIcon` y `historyIcon` cambian el trazo de los iconos (960 unidades).
+
 ### RangeField
 
 ```js
