@@ -72,7 +72,8 @@ describe('Sheet', () => {
 		expect(head.querySelector('h4')?.textContent).toBe('Details');
 		expect(sheet().querySelector('.grab')).not.toBeNull();
 		expect(sheet().querySelector('.body .content')?.textContent).toBe('Body');
-		expect(sheet().lastElementChild?.textContent).toBe('Save');
+		expect(sheet().lastElementChild?.tagName).toBe('FORM');
+		expect(sheet().lastElementChild?.lastElementChild?.textContent).toBe('Save');
 		expect(sheet().getAttribute('aria-label')).toBe('Details');
 	});
 

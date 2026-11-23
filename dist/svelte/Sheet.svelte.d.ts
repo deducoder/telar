@@ -16,6 +16,11 @@ interface Props {
     discardLabel?: string;
     keepLabel?: string;
     onclose?: () => void;
+    /** With an `action`, the body and the action are one form: Enter in a single-line field submits it. When set, the sheet cancels the native submit and calls it. */
+    onsubmit?: (event: SubmitEvent) => void;
+    /** Where the form goes without script, and how. */
+    formaction?: string;
+    formmethod?: string;
     headerEnd?: Snippet;
     action?: Snippet;
     children: Snippet;
