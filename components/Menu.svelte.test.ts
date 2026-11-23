@@ -25,7 +25,9 @@ function setup(props: Record<string, unknown> = {}) {
 }
 
 const button = () => document.querySelector('button[aria-haspopup="menu"]') as HTMLButtonElement;
-const menu = () => document.querySelector('[role="menu"]') as HTMLElement | null;
+// A closed menu stays in the page, folded into its trigger, so only an open one counts.
+const menu = () => document.querySelector('.t-menu-wrap:not(.is-closed) [role="menu"]') as HTMLElement | null;
+const wrap = () => document.querySelector('.t-menu-wrap') as HTMLElement | null;
 const options = () => Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]'));
 
 async function openMenu() {
@@ -50,6 +52,35 @@ afterEach(() => {
 	mounted = undefined;
 	document.body.innerHTML = '';
 	vi.restoreAllMocks();
+});
+
+describe('Menu that opens from its trigger', () => {
+	it('is a wrap with its shadow and its menu, which holds the fill, and is closed until it is opened', async () => {
+		setup();
+		expect(wrap()!.classList.contains('is-closed')).toBe(true);
+		expect((wrap() as HTMLElement & { inert: boolean }).inert).toBe(true);
+		const [shadow, panel] = [...wrap()!.children];
+		expect(shadow.className).toBe('t-menu-shadow');
+		expect(panel.className).toBe('t-menu');
+		expect(panel.getAttribute('role')).toBe('menu');
+		expect(panel.firstElementChild!.className).toBe('t-menu-fill');
+		await openMenu();
+		expect(wrap()!.classList.contains('is-closed')).toBe(false);
+		expect((wrap() as HTMLElement & { inert: boolean }).inert).toBe(false);
+		press('Escape');
+		expect(wrap()!.classList.contains('is-closed')).toBe(true);
+	});
+
+	it('opens from the left corner of the trigger when it is aligned to its left edge', async () => {
+		setup();
+		vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+			const isPanel = this.classList.contains('t-menu');
+			return { left: 0, right: isPanel ? 220 : 40, top: 0, bottom: 40, width: isPanel ? 220 : 40, height: isPanel ? 120 : 40, x: 0, y: 0, toJSON() {} } as DOMRect;
+		});
+		await openMenu();
+		await tick();
+		expect(wrap()!.classList.contains('t-menu-wrap--start')).toBe(true);
+	});
 });
 
 describe('Menu', () => {
@@ -151,8 +182,8 @@ describe('Menu', () => {
 		});
 		setup();
 		await openMenu();
-		expect(menu()!.style.top).not.toBe('');
-		expect(menu()!.style.bottom).toBe('');
+		expect(wrap()!.style.top).not.toBe('');
+		expect(wrap()!.style.bottom).toBe('');
 	});
 
 	it('opens upward when it does not fit below the button', async () => {
@@ -162,8 +193,8 @@ describe('Menu', () => {
 		});
 		setup();
 		await openMenu();
-		expect(menu()!.style.bottom).not.toBe('');
-		expect(menu()!.style.top).toBe('');
+		expect(wrap()!.style.bottom).not.toBe('');
+		expect(wrap()!.style.top).toBe('');
 	});
 });
 
