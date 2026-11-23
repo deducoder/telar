@@ -416,10 +416,10 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-card--photo>h4{margin:14px 14px 0;font:400 20px/28px var(--font-title)}
 .t-card--photo>p{margin:2px 14px 0;font:400 14px/20px var(--font-text)}
 .t-menu{display:flex;flex-direction:column;min-width:220px;padding:8px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface-raised);box-shadow:var(--elevation)}
-.t-menu button{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border:0;border-radius:var(--radius-photo);background:none;color:var(--text);font:400 15px/22px var(--font-text);text-align:left;cursor:pointer;white-space:nowrap}
-.t-menu button.is-hover{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-menu button:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-menu button .t-ico{color:var(--text-muted)}
-.t-menu button.danger,.t-menu button.danger .t-ico{color:var(--danger)}
+.t-menu :is(button,a){display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border:0;border-radius:var(--radius-photo);background:none;color:var(--text);font:400 15px/22px var(--font-text);text-align:left;text-decoration:none;cursor:pointer;white-space:nowrap}
+.t-menu :is(button,a).is-hover{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-menu :is(button,a):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+.t-menu :is(button,a) .t-ico{color:var(--text-muted)}
+.t-menu :is(button,a).danger,.t-menu :is(button,a).danger .t-ico{color:var(--danger)}
 .t-menu hr,.t-actsheet hr{margin:4px 0;border:0;border-top:1px solid var(--line)}
 /* Sheet states: medium (content height, up to 2/3), expanded (24 from the top), section (same sheet, new content slides in) */
 .t-sheet>.grab{align-self:center;width:36px;height:4px;border-radius:999px;background:var(--line);margin:-6px 0 -4px;flex:none}
