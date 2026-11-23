@@ -1,8 +1,11 @@
 <script lang="ts">
-	import type { HTMLButtonAttributes } from 'svelte/elements';
+	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 
 	interface Props extends Omit<HTMLButtonAttributes, 'class' | 'type' | 'hidden' | 'children'> {
 		label: string;
+		/** Makes it a link (`<a>`) with the same look and folding, to open another screen without script. */
+		href?: HTMLAnchorAttributes['href'];
+		target?: HTMLAnchorAttributes['target'];
 		/** The path of the icon, from the iconography of the tokens. */
 		icon: string;
 		/** Not drawn while the summary bar is visible. */
@@ -13,7 +16,7 @@
 		scroller?: HTMLElement;
 	}
 
-	let { label, icon, hidden = false, withTabBar = false, scroller, ...rest }: Props = $props();
+	let { label, icon, hidden = false, withTabBar = false, scroller, href, target, ...rest }: Props = $props();
 
 	const FOLD_AFTER = 24;
 	let folded = $state(false);
@@ -33,17 +36,35 @@
 	});
 </script>
 
+{#snippet face()}
+	<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={icon} /></svg>
+	<span class="lbl">{label}</span>
+{/snippet}
+
 {#if !hidden}
 	<div class="t-fab-wrap" class:t-fab-wrap--tabs={withTabBar}>
-		<button
-			type="button"
-			class="t-btn t-btn--primary t-btn--icon t-fab"
-			class:is-collapsed={folded}
-			aria-label={label}
-			{...rest}
-		>
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={icon} /></svg>
-			<span class="lbl">{label}</span>
-		</button>
+		{#if href !== undefined}
+			<a
+				class="t-btn t-btn--primary t-btn--icon t-fab"
+				class:is-collapsed={folded}
+				aria-label={label}
+				{href}
+				{target}
+				rel={target === '_blank' ? 'noopener noreferrer' : undefined}
+				{...rest as HTMLAnchorAttributes}
+			>
+				{@render face()}
+			</a>
+		{:else}
+			<button
+				type="button"
+				class="t-btn t-btn--primary t-btn--icon t-fab"
+				class:is-collapsed={folded}
+				aria-label={label}
+				{...rest}
+			>
+				{@render face()}
+			</button>
+		{/if}
 	</div>
 {/if}
