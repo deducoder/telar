@@ -216,7 +216,7 @@ describe('Sheet', () => {
 		expect(sheet().style.bottom).toBe('');
 		phone.set(480);
 		expect(sheet().style.bottom).toBe('320px');
-		expect(sheet().style.maxHeight).toBe('min(66.67%, 100% - 320px)');
+		expect(sheet().style.height).toBe('calc(100dvh - 344px)');
 		phone.set(800);
 		expect(sheet().style.bottom).toBe('');
 	});
@@ -228,11 +228,19 @@ describe('Sheet', () => {
 		expect(sheet().style.bottom).toBe('280px');
 	});
 
-	it('ignores a small change of the viewport, which is the browser bar and not a keyboard', () => {
+	it('follows the bottom edge of the visible screen in both directions, by any amount: the sheet and its veil', () => {
 		const phone = keyboard();
 		show();
+		const veil = () => document.querySelector<HTMLElement>('.t-veil')!;
 		phone.set(740);
+		expect(sheet().style.bottom).toBe('60px');
+		expect(veil().style.bottom).toBe('60px');
+		phone.set(830);
+		expect(sheet().style.bottom).toBe('-30px');
+		expect(veil().style.bottom).toBe('-30px');
+		phone.set(800);
 		expect(sheet().style.bottom).toBe('');
+		expect(veil().style.bottom).toBe('');
 	});
 
 	it('does not move the desktop panel, and stops listening when it closes', () => {

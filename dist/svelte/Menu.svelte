@@ -41,6 +41,17 @@
 	let start = $state(false);
 
 	const GAP = 8;
+	// A bar fixed to the bottom of the screen ends the room below the button just as the screen does.
+	const BARS = '.t-tabbar,.t-sumbar-wrap,.t-fab-wrap';
+	function floor(from: number) {
+		let line = window.innerHeight;
+		for (const bar of document.querySelectorAll(BARS)) {
+			if (getComputedStyle(bar).position !== 'fixed') continue;
+			const top = bar.getBoundingClientRect().top;
+			if (top >= from && top < line) line = top;
+		}
+		return line;
+	}
 	const options = () => (panel ? Array.from(panel.querySelectorAll<HTMLElement>('[role="menuitem"]')) : []);
 
 	function close(returnFocus = true) {
@@ -105,7 +116,7 @@
 
 	$effect(() => {
 		if (!open || !panel || !button) return;
-		const below = window.innerHeight - button.getBoundingClientRect().bottom - GAP;
+		const below = floor(button.getBoundingClientRect().bottom) - button.getBoundingClientRect().bottom - GAP;
 		const above = button.getBoundingClientRect().top - GAP;
 		const height = panel.getBoundingClientRect().height;
 		up = height > below && above > below;
@@ -160,6 +171,8 @@
 	<div
 		class="t-menu-wrap"
 		class:t-menu-wrap--start={start}
+		class:t-menu-wrap--up={up}
+		class:t-menu-wrap--center={center}
 		class:is-closed={!open}
 		inert={!open}
 		style:width="max-content"

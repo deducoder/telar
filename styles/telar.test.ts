@@ -25,10 +25,23 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('--z-dialog:4');
 	});
 
+	it('puts the toast above every layer and the fixed bars below them, each on a level a product can change', () => {
+		expect(css).toContain(':root{--z-bar:2;--z-sheet:3;--z-dialog:4;--z-toast:5}');
+		expect(css).toContain('.t-toast{z-index:var(--z-toast)}');
+		expect(css).toContain('.t-float-in,.t-fab-wrap,.t-sumbar-wrap{z-index:var(--z-bar)}');
+		expect(css).not.toMatch(/\.t-(float-in|fab-wrap|sumbar-wrap)\{[^}]*z-index:\d/);
+	});
+
 	it('keeps a pulled-up sheet and action sheet without a straight cut on a phone', () => {
 		expect(css).toContain(
-			'@media (max-width:1023px){\n.t-sheet::after,.t-actsheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}\n.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet)::after{box-shadow:inset 1px 0 0 var(--line),inset -1px 0 0 var(--line)}\n}'
+			'@media (max-width:1023px){\n.t-sheet::after,.t-actsheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}\n}'
 		);
+	});
+
+	it('keeps the dark outline only on the dialog and on the sheets of desktop', () => {
+		expect(css).toContain('.telar[data-theme="dark"] .t-dialog{box-shadow:inset 0 0 0 1px var(--line)}');
+		expect(css).toContain('@media (min-width:1024px){.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet){box-shadow:inset 0 0 0 1px var(--line)}}');
+		expect(css).not.toContain('::after{box-shadow');
 	});
 
 	it('draws the date and the time fields like any other input, which Safari on the iPhone does not do on its own', () => {
@@ -62,21 +75,21 @@ describe('telar.css pieces from the canvas', () => {
 
 	it('has what the canvas added in v114: the float-in that shows the back when the page head scrolls away', () => {
 		expect(expected).toContain('t-float-in');
-		expect(css).toContain('.t-float-in{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:16px;z-index:2;opacity:0;visibility:hidden;');
+		expect(css).toContain('.t-float-in{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:16px;opacity:0;visibility:hidden;');
 		expect(css).toContain('.t-float-in.is-on{opacity:1;visibility:visible;');
 		expect(css).toContain('.t-header--float.t-float-in{right:16px}');
 	});
 
 	it('has what the canvas added in v115: the summary bar placement and the screen-reader-only class', () => {
 		for (const piece of ['t-sumbar-wrap', 't-sumbar-wrap--tabs', 't-vh']) expect(expected, piece).toContain(piece);
-		expect(css).toContain('.t-sumbar-wrap{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:2}');
+		expect(css).toContain('.t-sumbar-wrap{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}');
 		expect(css).toContain('.t-sumbar-wrap--tabs{bottom:calc(104px + env(safe-area-inset-bottom,0px))}');
 		expect(css).toContain('.t-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}');
 	});
 
 	it('has what the canvas added in v116: the floating action button placement', () => {
 		for (const piece of ['t-fab-wrap', 't-fab-wrap--tabs']) expect(expected, piece).toContain(piece);
-		expect(css).toContain('.t-fab-wrap{position:fixed;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:2}');
+		expect(css).toContain('.t-fab-wrap{position:fixed;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}');
 		expect(css).toContain('.t-fab-wrap--tabs{bottom:calc(104px + env(safe-area-inset-bottom,0px))}');
 	});
 

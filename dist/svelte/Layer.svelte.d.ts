@@ -8,6 +8,8 @@ interface Props {
     describedby?: string;
     class?: string;
     style?: string;
+    /** The style of the veil, to follow the visible screen like the panel does. */
+    veilStyle?: string;
     /** Return `false` to keep the layer open when someone tries to close it. */
     beforeclose?: () => boolean;
     from?: 'right';

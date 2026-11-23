@@ -32,6 +32,8 @@
 		describedby?: string;
 		class?: string;
 		style?: string;
+		/** The style of the veil, to follow the visible screen like the panel does. */
+		veilStyle?: string;
 		/** Return `false` to keep the layer open when someone tries to close it. */
 		beforeclose?: () => boolean;
 		from?: 'right';
@@ -52,6 +54,7 @@
 		describedby,
 		class: className = '',
 		style,
+		veilStyle,
 		beforeclose,
 		from,
 		motion,
@@ -69,28 +72,28 @@
 	// The Movement table of 05b Sheets, with its values read from the motion tokens of the page.
 	// On a phone a sheet rises from below (400 slide, --ease-out) and goes back down; a section enters from the
 	// right and leaves the same way, and its veil does not move. On desktop, and for a dialog always, the panel
-	// fades in while it rises 8 (200 base) and fades out. Whatever leaves does it in 200 base with --ease-in, as
-	// 12 Motion sets it: it starts slowly and accelerates. Less motion is a fade of 120.
+	// fades in while it rises 8 (200 base) and fades out. A sheet of a phone leaves in 260 (--motion-exit) with --ease-exit, which
+	// keeps accelerating; whatever else leaves does it in 200 base with --ease-in, as 12 Motion sets it. Less motion is a fade of 120.
 	function play(node: Element, part: Part, entering: boolean) {
 		if (!motion && !from) return { duration: 0 };
 		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 		const wide = window.matchMedia?.('(min-width: 1024px)').matches;
 		if (part === 'veil' && from) return { duration: 0 };
 		const rises = !from && (motion === 'panel' || wide);
-		const name = !entering ? 'base' : from ? 'slide' : rises ? 'base' : 'slide';
+		// A sheet of a phone leaves in 260 with --ease-exit, which keeps accelerating; the rest leaves in 200 with --ease-in.
+		const sheetExit = !entering && !from && !rises;
+		const name = sheetExit ? 'exit' : !entering ? 'base' : from ? 'slide' : rises ? 'base' : 'slide';
 		const duration = calm ? CALM : milliseconds(token(node, `--motion-${name}`));
-		const curve = easing(token(node, entering ? '--ease-out' : '--ease-in'));
+		const curve = easing(token(node, entering ? '--ease-out' : sheetExit ? '--ease-exit' : '--ease-in'));
 		if (calm || part === 'veil' || (rises && !entering)) {
 			return { duration, easing: curve, css: (t: number) => `opacity:${t}` };
 		}
-		// The panel keeps the transform it rests in (a centered one has translate(-50%, -50%)).
-		const resting = getComputedStyle(node).transform;
-		const base = resting && resting !== 'none' ? ` ${resting}` : '';
+		// The panel moves with the `translate` property, which stacks on the transform it rests in (a centered panel has
+		// translate(-50%, -50%)), so nothing is read from the page when the entrance starts.
 		if (rises) {
-			return { duration, easing: curve, css: (t: number, u: number) => `opacity:${t};transform:translateY(${u * 8}px)${base}` };
+			return { duration, easing: curve, css: (t: number, u: number) => `opacity:${t};translate:0 ${u * 8}px` };
 		}
-		const axis = from ? 'X' : 'Y';
-		return { duration, easing: curve, css: (_: number, u: number) => `transform:translate${axis}(${u * 100}%)${base}` };
+		return { duration, easing: curve, css: (_: number, u: number) => `translate:${from ? `${u * 100}% 0` : `0 ${u * 100}%`}` };
 	}
 
 	const enter = (node: Element) => play(node, 'panel', true);
@@ -155,12 +158,12 @@
 
 {#if open}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div class="t-veil" in:veilIn out:veilOut onclick={close}></div>
+	<div class="t-veil" style={veilStyle} in:veilIn|global out:veilOut|global onclick={close}></div>
 	<div
 		bind:this={panel}
 		class={className}
-		in:enter
-		out:leave
+		in:enter|global
+		out:leave|global
 		data-from={from}
 		{role}
 		aria-modal="true"

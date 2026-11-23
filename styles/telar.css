@@ -20,16 +20,16 @@
 .t-btn:focus-visible,.t-btn.is-focus{outline:1.5px solid var(--accent);outline-offset:2px}
 .t-btn--primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .t-btn--primary.is-hover{background:color-mix(in srgb,var(--accent) 75%,var(--state-to));border-color:transparent}@media (hover:hover){.t-btn--primary:hover{background:color-mix(in srgb,var(--accent) 75%,var(--state-to));border-color:transparent}}
-.t-btn--primary:active,.t-btn--primary.is-active{background:color-mix(in srgb,var(--accent) 55%,var(--state-to));border-color:transparent}
+.t-btn--primary:active,.t-btn--primary.is-active,.t-btn--primary[aria-expanded="true"]{background:color-mix(in srgb,var(--accent) 55%,var(--state-to));border-color:transparent}
 .t-btn--secondary{border-color:var(--line-strong)}
 .t-btn--secondary.is-hover{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-btn--secondary:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-btn--secondary:active,.t-btn--secondary.is-active{background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-btn--secondary:active,.t-btn--secondary.is-active,.t-btn--secondary[aria-expanded="true"]{background:color-mix(in srgb,var(--text) 12%,transparent)}
 .t-btn--destructive{background:var(--danger);border-color:var(--danger);color:var(--on-accent)}
 .t-btn--destructive.is-hover{background:color-mix(in srgb,var(--danger) 75%,var(--state-to));border-color:transparent}@media (hover:hover){.t-btn--destructive:hover{background:color-mix(in srgb,var(--danger) 75%,var(--state-to));border-color:transparent}}
-.t-btn--destructive:active,.t-btn--destructive.is-active{background:color-mix(in srgb,var(--danger) 55%,var(--state-to));border-color:transparent}
+.t-btn--destructive:active,.t-btn--destructive.is-active,.t-btn--destructive[aria-expanded="true"]{background:color-mix(in srgb,var(--danger) 55%,var(--state-to));border-color:transparent}
 .t-btn--text{border-color:transparent}
 .t-btn--text.is-hover{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-btn--text:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-btn--text:active,.t-btn--text.is-active{background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-btn--text:active,.t-btn--text.is-active,.t-btn--text[aria-expanded="true"]{background:color-mix(in srgb,var(--text) 12%,transparent)}
 .t-btn--secondary:focus-visible,.t-btn--secondary.is-focus,.t-btn--text:focus-visible,.t-btn--text.is-focus{outline-color:var(--line-strong)}
 .t-btn--destructive:focus-visible,.t-btn--destructive.is-focus{outline-color:var(--danger)}
 .t-btn:disabled,.t-btn.is-disabled{cursor:not-allowed;transform:none}
@@ -38,7 +38,7 @@
 .t-btn--text.is-disabled,.t-btn--text:disabled{color:var(--text-muted);background:none}
 .t-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-pill);background:var(--surface-alt);color:var(--text);cursor:pointer;flex:none;transition:background-color var(--motion-fast) var(--ease-out)}
 .t-iconbtn.is-hover{background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){.t-iconbtn:hover{background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
-.t-iconbtn:active,.t-iconbtn.is-active{background:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
+.t-iconbtn:active,.t-iconbtn.is-active,.t-iconbtn[aria-expanded="true"]{background:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
 .t-iconbtn:focus-visible,.t-iconbtn.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-iconbtn:disabled,.t-iconbtn.is-disabled{background:none;color:var(--line);cursor:not-allowed}
 
@@ -221,7 +221,7 @@
 /* Button variants */
 .t-btn--text.t-btn--danger{color:var(--danger)}
 .t-btn--text.t-btn--danger.is-hover{background:color-mix(in srgb,var(--danger) 8%,transparent)}@media (hover:hover){.t-btn--text.t-btn--danger:hover{background:color-mix(in srgb,var(--danger) 8%,transparent)}}
-.t-btn--text.t-btn--danger:active,.t-btn--text.t-btn--danger.is-active{background:color-mix(in srgb,var(--danger) 16%,transparent)}
+.t-btn--text.t-btn--danger:active,.t-btn--text.t-btn--danger.is-active,.t-btn--text.t-btn--danger[aria-expanded="true"]{background:color-mix(in srgb,var(--danger) 16%,transparent)}
 .t-btn--danger:focus-visible,.t-btn--danger.is-focus{outline-color:var(--danger)}
 .t-btn--block{display:flex;width:100%;max-width:432px;margin-inline:auto}
 .t-btn--icon{padding:0 24px 0 20px}
@@ -229,12 +229,12 @@
 /* Icon button variants */
 .t-iconbtn--plain{background:none;color:var(--text-muted)}
 .t-iconbtn--plain.is-hover{background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}@media (hover:hover){.t-iconbtn--plain:hover{background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}}
-.t-iconbtn--plain:active,.t-iconbtn--plain.is-active{background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-iconbtn--plain:active,.t-iconbtn--plain.is-active,.t-iconbtn--plain[aria-expanded="true"]{background:color-mix(in srgb,var(--text) 12%,transparent)}
 .t-iconbtn--danger{color:var(--danger)}
 .t-iconbtn--danger:focus-visible,.t-iconbtn--danger.is-focus{outline-color:var(--danger)}
 .t-iconbtn--solid{width:56px;height:56px;background:var(--accent);color:var(--on-accent)}
 .t-iconbtn--solid.is-hover{background:color-mix(in srgb,var(--accent) 75%,var(--state-to))}@media (hover:hover){.t-iconbtn--solid:hover{background:color-mix(in srgb,var(--accent) 75%,var(--state-to))}}
-.t-iconbtn--solid:active,.t-iconbtn--solid.is-active{background:color-mix(in srgb,var(--accent) 55%,var(--state-to))}
+.t-iconbtn--solid:active,.t-iconbtn--solid.is-active,.t-iconbtn--solid[aria-expanded="true"]{background:color-mix(in srgb,var(--accent) 55%,var(--state-to))}
 .t-iconbtn--solid:focus-visible,.t-iconbtn--solid.is-focus{outline-color:var(--accent)}
 .t-iconbtn--float{background:var(--surface-raised);border:1px solid var(--line);box-shadow:var(--elevation)}
 .t-iconbtn--float.is-hover{background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}@media (hover:hover){.t-iconbtn--float:hover{background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}}
@@ -245,7 +245,7 @@
 .t-fab.is-collapsed{padding:0 15px;gap:0}
 .t-fab.is-collapsed .lbl{max-width:0;opacity:0}
 /* Placement: right 16 and 24 from the bottom; with a tab bar, 16 above it (24 + 64 + 16 = 104); desktop right 48. Not drawn while a summary bar shows */
-.t-fab-wrap{position:fixed;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:2}
+.t-fab-wrap{position:fixed;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .t-fab-wrap--tabs{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 @media (min-width:1024px){.t-fab-wrap{right:48px}}
 
@@ -426,6 +426,12 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 /* Sheet states: medium (content height, up to 2/3), expanded (24 from the top), section (same sheet, new content slides in) */
 .t-sheet>.grab{align-self:center;width:36px;height:4px;border-radius:999px;background:var(--line);margin:-6px 0 -4px;flex:none}
 .t-sheet--full{top:24px}
+/* A sheet on a phone: as tall as an expanded one, and medium is the same sheet sitting lower (only transform moves it). Its action
+   moves against it, so it stays at the bottom of the screen. The body leaves room for what the screen hides. */
+.t-sheet--stage{--sheet-medium:calc(33.333dvh - 24px);top:auto;height:calc(100dvh - 24px)}
+.t-sheet--stage>.body,.t-sheet--stage>form>.body{padding-bottom:var(--sheet-pad,0px)}
+.t-sheet--stage>.body:has(+.t-btn--primary),.t-sheet--stage>form>.body:has(+.t-btn--primary){padding-bottom:calc(84px + var(--sheet-pad,0px))}
+.t-sheet--stage>.t-btn--primary,.t-sheet--stage>form>.t-btn--primary{translate:0 calc(var(--shift,0px) * -1);transition:background-color var(--motion-fast) var(--ease-out),color var(--motion-fast) var(--ease-out),border-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out),translate var(--move-time,0s) var(--move-curve,var(--ease-out))}
 .t-sheet>.body,.t-sheet>form>.body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px}
 .t-sheet>.body:has(+.t-btn--primary),.t-sheet>form>.body:has(+.t-btn--primary){margin-bottom:-84px;padding-bottom:84px}
 .t-sheet>.t-btn--primary,.t-sheet>form>.t-btn--primary{position:relative;z-index:1;flex:none;box-shadow:var(--elevation)}
@@ -454,7 +460,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:0 8px 0 24px;border-radius:var(--radius-pill);background:var(--surface-alt)}
 .t-header--float{background:var(--surface-raised);border:1px solid var(--line);box-shadow:var(--elevation)}
 /* Floats in when the page head scrolls away (06 Navigation): back alone on ordinary screens, the floating header on long lists with filters or search; never both */
-.t-float-in{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:16px;z-index:2;opacity:0;visibility:hidden;transition:opacity var(--motion-fast) var(--ease-out),visibility 0s linear var(--motion-fast)}
+.t-float-in{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:16px;opacity:0;visibility:hidden;transition:opacity var(--motion-fast) var(--ease-out),visibility 0s linear var(--motion-fast)}
 .t-header--float.t-float-in{right:16px}
 .t-float-in.is-on{opacity:1;visibility:visible;transition:opacity var(--motion-fast) var(--ease-out)}
 @media (prefers-reduced-motion:reduce){.t-float-in,.t-float-in.is-on{transition:none}}
@@ -525,7 +531,9 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 
 @media (prefers-reduced-motion:reduce){.telar *{transition-duration:120ms !important;animation:none !important}.t-btn:active{transform:none}}
 /* Level 3 in dark: no shadow, so the edge is a line (06 Elevation) */
-.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet,.t-dialog){box-shadow:inset 0 0 0 1px var(--line)}
+.telar[data-theme="dark"] .t-dialog{box-shadow:inset 0 0 0 1px var(--line)}
+/* The sheet and the action sheet of a phone sit on the edge of the screen, where the veil already separates them. */
+@media (min-width:1024px){.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet){box-shadow:inset 0 0 0 1px var(--line)}}
 
 /* Icon button label (tooltip) */
 .t-tipwrap{position:relative;display:inline-flex}
@@ -557,7 +565,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-foot .social .t-ico{width:24px;height:24px}
 .t-foot .strip{display:flex;flex-direction:column;align-items:flex-start;padding-top:16px;border-top:1px solid var(--line);font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-foot .strip a{display:inline-flex;align-items:center;min-height:44px}
-.t-foot .strip .fl{display:flex;gap:16px}
+.t-foot .strip .fl{display:flex;flex-wrap:wrap;gap:4px 16px}
 .t-foot .strip>span:last-child{padding-top:8px}
 .t-foot--wide{padding:40px 40px 16px}
 .t-foot--wide .top{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
@@ -575,7 +583,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-sumbar .t-btn{min-height:48px;padding:0 20px;flex:none;margin:0;width:auto;align-self:center}
 .t-sumbar--wide{max-width:560px;margin-inline:auto}
 /* Placement, as on 06 Navigation: 24 from the bottom like the tab bar; with a tab bar, 16 above it (24 + 64 + 16 = 104). Tablet adds .t-sumbar--wide to the bar */
-.t-sumbar-wrap{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:2}
+.t-sumbar-wrap{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .t-sumbar-wrap--tabs{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 @media (min-width:1024px){.t-sumbar-wrap{left:48px;right:48px}}
 /* Visually hidden, still read by screen readers */
@@ -721,6 +729,8 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 
 /* Row and photo card that sell (canvas v140) */
 .t-iconbtn--primary{background:var(--accent);color:var(--on-accent)}
+.t-iconbtn--primary.is-hover{background:color-mix(in srgb,var(--accent) 75%,var(--state-to))}@media (hover:hover){.t-iconbtn--primary:hover{background:color-mix(in srgb,var(--accent) 75%,var(--state-to))}}
+.t-iconbtn--primary:active,.t-iconbtn--primary.is-active,.t-iconbtn--primary[aria-expanded="true"]{background:color-mix(in srgb,var(--accent) 55%,var(--state-to))}
 .t-row>.t-thumb-empty{flex:0 0 48px!important;display:grid!important;place-items:center;align-items:center;justify-content:center}
 .t-thumb-empty{display:grid;place-items:center;width:48px;height:48px;border-radius:var(--radius-photo);background:var(--surface);color:var(--text-muted);flex:none}
 .t-thumb-empty>.t-ico{width:20px;height:20px}
@@ -755,17 +765,17 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-ident h2{margin:16px 0 0;font:400 28px/36px var(--font-title);color:var(--text)}
 .t-ident p{margin:8px 0 0;font:400 16px/24px var(--font-title);color:var(--text-muted)}
 .t-ident :is(h2,p){min-width:0;max-width:100%;overflow-wrap:anywhere}
-:root{--z-sheet:3;--z-dialog:4}
+:root{--z-bar:2;--z-sheet:3;--z-dialog:4;--z-toast:5}
+.t-toast{z-index:var(--z-toast)}
+.t-float-in,.t-fab-wrap,.t-sumbar-wrap{z-index:var(--z-bar)}
 .t-veil,.t-sheet,.t-actsheet{z-index:var(--z-sheet)}
 .t-scanner,.t-scanner-denied{z-index:var(--z-sheet)}
 .t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog)}
 .t-dl-row--2 small,.t-foot .brand,.t-foot .about{overflow-wrap:anywhere}
 .t-pubhead{display:flex;justify-content:space-between;align-items:center;margin-inline:-8px}
-/* Sheet: its surface goes on below its edge, so pulling it up or the bounce of its release never shows a straight cut. In dark it covers
-   the bottom line of its outline and carries the side lines. Only for the sheet that rises from the bottom. */
+/* Sheet: its surface goes on below its edge, so pulling it up or the bounce of its release never shows a straight cut. Only for the sheet that rises from the bottom. */
 @media (max-width:1023px){
 .t-sheet::after,.t-actsheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}
-.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet)::after{box-shadow:inset 1px 0 0 var(--line),inset -1px 0 0 var(--line)}
 }
 /* Create button: its shape is three pieces that only move with transform (a cap that slides, a middle that shrinks, a cap that stays),
    so the button keeps its layout and nothing is cut while it folds. Icon and label slide together; the label fades only when folding.
@@ -808,4 +818,13 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-menu-wrap.is-closed .t-menu-fill{clip-path:inset(0 0 calc(100% - 42px) calc(100% - 42px) round calc(var(--radius-card) - 1px));transition:clip-path var(--motion-base) var(--ease-fold)}
 .t-menu-wrap--start.is-closed>.t-menu{clip-path:inset(0 calc(100% - 44px) calc(100% - 44px) 0 round var(--radius-card))}
 .t-menu-wrap--start.is-closed .t-menu-fill{clip-path:inset(0 calc(100% - 42px) calc(100% - 42px) 0 round calc(var(--radius-card) - 1px))}
+/* It folds into the corner of its button that it touches: the bottom one when it opens upward, the middle of that side when it is centered. */
+.t-menu-wrap--up.is-closed>.t-menu{clip-path:inset(calc(100% - 44px) 0 0 calc(100% - 44px) round var(--radius-card))}
+.t-menu-wrap--up.is-closed .t-menu-fill{clip-path:inset(calc(100% - 42px) 0 0 calc(100% - 42px) round calc(var(--radius-card) - 1px))}
+.t-menu-wrap--up.t-menu-wrap--start.is-closed>.t-menu{clip-path:inset(calc(100% - 44px) calc(100% - 44px) 0 0 round var(--radius-card))}
+.t-menu-wrap--up.t-menu-wrap--start.is-closed .t-menu-fill{clip-path:inset(calc(100% - 42px) calc(100% - 42px) 0 0 round calc(var(--radius-card) - 1px))}
+.t-menu-wrap--center.is-closed>.t-menu{clip-path:inset(0 calc(50% - 22px) calc(100% - 44px) calc(50% - 22px) round var(--radius-card))}
+.t-menu-wrap--center.is-closed .t-menu-fill{clip-path:inset(0 calc(50% - 21px) calc(100% - 42px) calc(50% - 21px) round calc(var(--radius-card) - 1px))}
+.t-menu-wrap--center.t-menu-wrap--up.is-closed>.t-menu{clip-path:inset(calc(100% - 44px) calc(50% - 22px) 0 calc(50% - 22px) round var(--radius-card))}
+.t-menu-wrap--center.t-menu-wrap--up.is-closed .t-menu-fill{clip-path:inset(calc(100% - 42px) calc(50% - 21px) 0 calc(50% - 21px) round calc(var(--radius-card) - 1px))}
 .t-menu-wrap.is-closed>.t-menu-shadow{opacity:0;transition:opacity 80ms var(--ease-in)}

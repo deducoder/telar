@@ -20,7 +20,8 @@ describe('dialog movement of the canvas', () => {
 			const dialog = panelOf(all, 't-dialog');
 			expect(dialog?.duration).toBe(200);
 			expect(transforms(dialog)).toContain('translateY');
-			expect(transforms(dialog)).toContain('matrix');
+			// The rise stacks on the centering transform of the dialog instead of copying it.
+			expect(transforms(dialog)).not.toContain('matrix');
 			expect(panelOf(all, 't-veil')?.duration).toBe(200);
 			await settle(page, '.t-dialog');
 			const box = await page.rect('.t-dialog');
@@ -46,7 +47,7 @@ describe('dialog movement of the canvas', () => {
 });
 
 describe('action sheet movement of the canvas', () => {
-	it('rises in 400 ms and goes down in 200 ms, as a sheet', async () => {
+	it('rises in 400 ms and goes down in 260 ms, as a sheet', async () => {
 		const page = await openFixture('LayersFixture', phone);
 		try {
 			const opening = (await page.raw.evaluate(playing(click('#open-actions')))) as Playing[];
@@ -55,7 +56,7 @@ describe('action sheet movement of the canvas', () => {
 			expect(transforms(panelOf(opening, 't-actsheet'))).toContain('translateY');
 			await settle(page, '.t-actsheet');
 			const closing = (await page.raw.evaluate(playing(`() => document.querySelector('.t-actsheet .t-sheet-head button').click()`))) as Playing[];
-			expect(panelOf(closing, 't-actsheet')?.duration).toBe(200);
+			expect(panelOf(closing, 't-actsheet')?.duration).toBe(260);
 		} finally {
 			await page.close();
 		}
@@ -69,7 +70,7 @@ describe('sheet movement on desktop', () => {
 			const opening = (await page.raw.evaluate(playing(click('#open-sheet')))) as Playing[];
 			expect(panelOf(opening, 't-sheet')?.duration).toBe(200);
 			expect(transforms(panelOf(opening, 't-sheet'))).toContain('translateY');
-			expect(transforms(panelOf(opening, 't-sheet'))).toContain('matrix');
+			expect(transforms(panelOf(opening, 't-sheet'))).not.toContain('matrix');
 			await settle(page, '.t-sheet');
 			const box = await page.rect('.t-sheet');
 			expect((box.left + box.right) / 2).toBeCloseTo(550, 0);

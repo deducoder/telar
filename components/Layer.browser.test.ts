@@ -20,8 +20,8 @@ describe('layers on a scrolled page', () => {
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
 			expect(await page.evaluate(() => window.scrollY)).toBe(1200);
 			const sheet = await page.rect('.t-sheet');
-			expect(sheet.bottom).toBeCloseTo(760, 0);
-			expect(sheet.top).toBeGreaterThan(0);
+			// Medium is the expanded sheet sitting lower: its top is at a third of the screen and its bottom is below it.
+			expect(sheet.top).toBeCloseTo(760 / 3, 0);
 			const veil = await page.rect('.t-veil');
 			expect([veil.top, veil.bottom]).toEqual([0, 760]);
 		} finally {
