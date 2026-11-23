@@ -83,14 +83,12 @@
 		if (calm || part === 'veil' || (rises && !entering)) {
 			return { duration, easing: curve, css: (t: number) => `opacity:${t}` };
 		}
-		// The panel keeps the transform it rests in (a centered one has translate(-50%, -50%)).
-		const resting = getComputedStyle(node).transform;
-		const base = resting && resting !== 'none' ? ` ${resting}` : '';
+		// The panel moves with the `translate` property, which stacks on the transform it rests in (a centered panel has
+		// translate(-50%, -50%)), so nothing is read from the page when the entrance starts.
 		if (rises) {
-			return { duration, easing: curve, css: (t: number, u: number) => `opacity:${t};transform:translateY(${u * 8}px)${base}` };
+			return { duration, easing: curve, css: (t: number, u: number) => `opacity:${t};translate:0 ${u * 8}px` };
 		}
-		const axis = from ? 'X' : 'Y';
-		return { duration, easing: curve, css: (_: number, u: number) => `transform:translate${axis}(${u * 100}%)${base}` };
+		return { duration, easing: curve, css: (_: number, u: number) => `translate:${from ? `${u * 100}% 0` : `0 ${u * 100}%`}` };
 	}
 
 	const enter = (node: Element) => play(node, 'panel', true);
@@ -155,12 +153,12 @@
 
 {#if open}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div class="t-veil" in:veilIn out:veilOut onclick={close}></div>
+	<div class="t-veil" in:veilIn|global out:veilOut|global onclick={close}></div>
 	<div
 		bind:this={panel}
 		class={className}
-		in:enter
-		out:leave
+		in:enter|global
+		out:leave|global
 		data-from={from}
 		{role}
 		aria-modal="true"
