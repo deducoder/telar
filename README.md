@@ -124,6 +124,16 @@ Texto del producto: el `children` (la etiqueta) y `busyLabel`, el verbo en gerun
 
 Pinta el mismo marcado que el uso solo con clases (`t-btn` más `t-btn--primary`, `secondary`, `destructive` o `text`, según `variant`, y `block`, `small`). Con `busy` la acción espera al servidor: desde ese instante ignora los toques y lleva `aria-disabled`, sin usar `disabled` para que siga enfocable. Si la espera pasa de 300 ms, y solo entonces, lleva `is-busy` con el `t-spin` antes de la etiqueta y `aria-busy`; la etiqueta pasa a `busyLabel` (sin ella se queda la normal, nunca el spinner solo). Una espera más corta nunca lo muestra. Al volver `busy` a `false`, por éxito o por error, regresa de inmediato a su verbo. Conserva relleno, color y alto del reposo: no se atenúa. Con menos movimiento el `t-spin` no gira, pulsa en opacidad.
 
+### Card
+
+```js
+import Card from "telar/components/Card.svelte";
+```
+
+Textos del producto: `title`, `time`, `summary`, `totalLabel`, `totalHelp`, `total` y `help`.
+
+La tarjeta con acciones de un tablero (`t-card t-card--act`) a alto fijo: con `fixed` (por omisión) mide 252 igual en teléfono, tableta y escritorio (`t-card--fixed`). Lleva el encabezado (`title` y `time`; en `end` va una insignia o el botón de opciones), una línea de resumen (`summary`, cortada con puntos suspensivos si no cabe), el total con su ayuda y, abajo, los botones del snippet `actions` (los botones van sueltos, sin envoltorio: se reparten en dos columnas) o, sin ellos, una línea de ayuda (`help`). No tiene control para expandir. Toda la tarjeta se toca o se activa con Enter o Espacio para abrir su detalle (`onopen`); sus botones actúan sin abrirlo. Con `current` (su detalle está abierto) lleva `aria-current="true"` y el contorno de acento.
+
 ### CodeDisplay
 
 ```js
