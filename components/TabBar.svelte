@@ -27,6 +27,15 @@
 
 	const tablet = new MediaQuery('min-width: 600px');
 
+	// Which way the indicator travels, set before --shown changes so its leading edge is the one that leaves first.
+	let last = current;
+	let dir = $state<'r' | 'l'>('r');
+	$effect.pre(() => {
+		if (current === last) return;
+		dir = current > last ? 'r' : 'l';
+		last = current;
+	});
+
 	// The page the tab leads to is the one on screen, whatever its query or hash says.
 	const here = (href: string) => {
 		const clean = (path: string) => path.replace(/\/+$/, '') || '/';
@@ -47,7 +56,7 @@
 </script>
 
 <nav aria-label={label}>
-	<div class="t-tabbar" class:t-tabbar--wide={tablet.current} style="--tabs:{tabs.length};--shown:{current}">
+	<div class="t-tabbar" class:t-tabbar--wide={tablet.current} data-dir={dir} style="--tabs:{tabs.length};--shown:{current}">
 		<span class="t-tabbar-ind"></span>
 		{#each tabs as tab, i (tab.href)}
 			<a href={tab.href} aria-current={i === current ? 'page' : undefined} onclick={(e) => tap(e, i)}>
