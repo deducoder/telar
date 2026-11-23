@@ -73,7 +73,7 @@ export function valuesWrittenByHand(root: string): string[] {
 }
 
 /** Variables that the markup of a product sets inline, so no stylesheet defines them. */
-const INLINE_VARIABLES = ['--tabs', '--segs', '--shown'];
+const INLINE_VARIABLES = ['--tabs', '--segs', '--shown', '--t-cols'];
 
 /** Variables that a stylesheet of `styles/` uses with no fallback and that neither `dist/tokens.css` nor the stylesheets define. */
 export function undefinedVariables(root: string): string[] {

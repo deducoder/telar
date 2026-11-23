@@ -1,0 +1,60 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it } from 'vitest';
+import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
+import DesktopShell from './DesktopShell.svelte';
+
+let mounted: Record<string, unknown> | undefined;
+
+const part = (tag: string, text: string, cls = '') =>
+	createRawSnippet(() => ({ render: () => `<${tag} class="${cls}">${text}</${tag}>` }));
+
+function setup(props: Record<string, unknown> = {}) {
+	mounted = mount(DesktopShell, {
+		target: document.body,
+		props: {
+			title: 'Page title',
+			nav: part('nav', 'Navigation', 't-sidenav'),
+			actions: part('button', 'Action'),
+			children: part('div', 'Content', 'content'),
+			...props
+		}
+	});
+	flushSync();
+}
+
+afterEach(() => {
+	if (mounted) unmount(mounted);
+	mounted = undefined;
+	document.body.innerHTML = '';
+});
+
+describe('DesktopShell', () => {
+	it('renders t-desk with the navigation and t-desk-main as its blocks, in that order', () => {
+		setup();
+		const desk = document.querySelector('.t-desk')!;
+		expect(Array.from(desk.children).map((c) => c.className)).toEqual(['t-sidenav', 't-desk-main']);
+	});
+
+	it('puts the title as h1 and the actions in t-desk-head, then the content', () => {
+		setup();
+		const main = document.querySelector('.t-desk-main')!;
+		const head = main.querySelector('.t-desk-head')!;
+		expect(head.querySelector('h1')?.textContent).toBe('Page title');
+		expect(Array.from(head.children).map((c) => c.tagName)).toEqual(['H1', 'BUTTON']);
+		expect(Array.from(main.children).map((c) => c.className)).toEqual(['t-desk-head', 'content']);
+	});
+
+	it('leaves the actions out when there are none', () => {
+		setup({ actions: undefined });
+		expect(Array.from(document.querySelector('.t-desk-head')!.children).map((c) => c.tagName)).toEqual(['H1']);
+	});
+
+	it('adds the side panel as the third block only when there is one', () => {
+		setup();
+		expect(document.querySelector('.t-desk')!.children.length).toBe(2);
+		unmount(mounted!);
+		document.body.innerHTML = '';
+		setup({ panel: part('aside', 'Detail', 't-sidepanel') });
+		expect(Array.from(document.querySelector('.t-desk')!.children).map((c) => c.className)).toEqual(['t-sidenav', 't-desk-main', 't-sidepanel']);
+	});
+});
