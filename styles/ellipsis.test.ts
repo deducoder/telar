@@ -5,8 +5,24 @@ import { describe, expect, it } from 'vitest';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 
-/** The text of the toast and the one-line name of a row that sells (canvas v140) are the places a text may end in an ellipsis. */
-const toastText = /^(\.t-toast\s*>\s*span|\.t-row--sell\s+\.t-row-n)$/;
+/**
+ * The places a text may end in an ellipsis: the text of the toast, the one-line name of a row that sells (canvas v140) and, on
+ * desktop (canvas v157, 09 Desktop), the name of the navigation, the title of the side panel and the fixed card, whose lines
+ * are one each so that every card has the same height.
+ */
+const toastText = new RegExp(
+	'^(' +
+		[
+			'\\.t-toast\\s*>\\s*span',
+			'\\.t-row--sell\\s+\\.t-row-n',
+			'\\.t-sidenav-id\\s+b',
+			'\\.t-sidepanel-head\\s+h2',
+			'\\.t-card--fixed\\s+\\.t-card-head\\s+h4',
+			'\\.t-card--fixed\\s*>\\s*\\.t-card-sum',
+			'\\.t-card--fixed\\s+\\.t-total\\s+small'
+		].join('|') +
+		')$'
+);
 
 /** The selectors of every rule that cuts text with `text-overflow: ellipsis`, except the toast text. */
 function ellipsisOutsideToast(css: string): string[] {

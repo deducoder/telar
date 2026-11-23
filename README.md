@@ -138,6 +138,16 @@ Texto del producto: `label`.
 
 Un solo input real sobre las cajas. `accept` filtra los caracteres, `length` fija cuántas cajas hay y `oncomplete` avisa al llenarse. Con `name`, un formulario sin script lleva el valor en un campo oculto. Con `error`, el texto de ayuda lo escribe el producto y lo enlaza con `describedby`.
 
+### DesktopShell
+
+```js
+import DesktopShell from "telar/components/DesktopShell.svelte";
+```
+
+Texto del producto: `title`.
+
+El marco de una pantalla de escritorio, de 1024 en adelante (`t-desk`): tres bloques en una fila, con 16 de margen de la página y 24 entre ellos, y nada flota sobre el tablero. `nav` es la navegación, `children` es el bloque principal (`t-desk-main`) con su encabezado (`t-desk-head`: el `title` como h1 de 32/40 y, al final, los botones del snippet `actions`) y `panel`, si hay uno, es el panel lateral, el tercer bloque, dentro del flujo de la página. Por debajo de 1024 el marco no se usa: la pantalla conserva la barra de pestañas de 06 Navigation, y el producto decide cuál dibuja.
+
 ### Dialog
 
 ```js
