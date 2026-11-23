@@ -179,6 +179,7 @@
 				{@render glyph(ICON.keyboard)}{typeLabel}
 			</button>
 		</div>
+		{@render children?.()}
 	</Layer>
 {:else}
 	<Layer open label={typeLabel} {onclose} class="t-scanner{paused ? ' is-dim' : ''}" style="position:fixed;inset:0;z-index:3;touch-action:none">
