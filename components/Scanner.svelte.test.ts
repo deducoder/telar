@@ -215,6 +215,24 @@ describe('Scanner', () => {
 		expect(q('[role="dialog"]')!.getAttribute('aria-label')).toBe('Scan the code');
 	});
 
+	it('closes with a link when it has closeHref, in both branches, and still tells the product', async () => {
+		const onclose = vi.fn();
+		render({ closeHref: '/home', onclose });
+		await settle();
+		const link = q<HTMLAnchorElement>('.t-scanner-top a[aria-label="Close"]')!;
+		expect(link.getAttribute('href')).toBe('/home');
+		expect(q('.t-scanner-top button[aria-label="Close"]')).toBeNull();
+		link.addEventListener('click', (e) => e.preventDefault());
+		link.click();
+		expect(onclose).toHaveBeenCalledTimes(1);
+		unmount(cmp!);
+		cmp = undefined;
+		getUserMedia.mockRejectedValue(new DOMException('denied', 'NotAllowedError'));
+		render({ closeHref: '/home' });
+		await settle();
+		expect(q('.t-scanner-denied a[aria-label="Close"]')!.getAttribute('href')).toBe('/home');
+	});
+
 	it('also shows the empty state when the device has no camera api', async () => {
 		Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: undefined });
 		render();
