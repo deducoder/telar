@@ -378,7 +378,7 @@ import Stepper from "telar/components/Stepper.svelte";
 
 Textos del producto: `decreaseLabel` e `increaseLabel`, y `maxText` (opcional, como "Máximo 2"). `value` es el número actual. Con `name`, un formulario sin script lleva el valor en un campo oculto.
 
-`variant` es `default`, `small` o `field`. `min` y `max` los pone el producto; en el máximo el más se apaga. En `field` el número se escribe, y `label` y `rangeText` (como "De 1 a 10.") dan el nombre y la ayuda del rango. El pequeño, en el mínimo, cambia "menos" por quitar (`removeLabel`, "Quitar" si no se pasa) y solo emite `onremove`: quitar la línea es al instante, sin diálogo, y el producto muestra un Toast con Deshacer de 6 s.
+`variant` es `default`, `small` o `field`. `min` y `max` los pone el producto; con `step` menos y más van al múltiplo anterior o siguiente (de 5 en 5), y con `values` (como `[7, 14, 30]`) recorren esa lista, cuyos extremos son el mínimo y el máximo; en el máximo el más se apaga. En `field` el número se escribe, y `label` y `rangeText` (como "De 1 a 10.") dan el nombre y la ayuda del rango. El pequeño, en el mínimo, cambia "menos" por quitar (`removeLabel`, "Quitar" si no se pasa) y solo emite `onremove`: quitar la línea es al instante, sin diálogo, y el producto muestra un Toast con Deshacer de 6 s.
 
 Para extras opcionales que empiezan en 0, pon el pequeño con `min={0}` dentro de una `t-line` con el nombre y el detalle del producto (como "+$12 · hasta 2"), sin precio de línea. En 0 el menos queda visible y apagado: nunca se vuelve quitar y nunca emite `onremove`. En el máximo el más se apaga y, si el producto da `maxText`, una región `aria-live` cortés lo anuncia. Una línea de pedido sin `min` sigue empezando en 1 y quitando en el mínimo.
 

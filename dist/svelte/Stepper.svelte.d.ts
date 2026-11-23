@@ -2,6 +2,10 @@ interface Props {
     value: number;
     min?: number;
     max?: number;
+    /** How much one press moves: the previous or next multiple of it, within min and max. */
+    step?: number;
+    /** The allowed values, like [7, 14, 30]: less and more go through the list, and min and max are its ends. */
+    values?: number[];
     variant?: 'default' | 'small' | 'field';
     decreaseLabel: string;
     increaseLabel: string;
