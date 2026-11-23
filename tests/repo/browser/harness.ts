@@ -177,5 +177,9 @@ export async function openFixture(name: string, options: OpenOptions = {}): Prom
 	const query = new URLSearchParams({ ...props, fixture: name, theme });
 	await page.goto(`${base}?${query}`);
 	await page.waitForSelector('html[data-ready="1"]');
+	// A layer a fixture mounts open plays its entrance: the page is at rest once those animations end.
+	await page.waitForFunction(() =>
+		document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== 'running')
+	);
 	return new FixturePage(page, context, touch);
 }

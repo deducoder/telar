@@ -158,6 +158,7 @@ describe('Sheet movement of the canvas', () => {
 		try {
 			await page.raw.click('#open');
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
+			const rest = (await page.rect('.t-sheet')).top;
 			const grab = await page.rect('.t-sheet .grab');
 			const x = grab.left + grab.width / 2;
 			const finger = await page.finger();
@@ -165,12 +166,12 @@ describe('Sheet movement of the canvas', () => {
 			await finger.move({ x, y: grab.top + 120 });
 			await finger.move({ x, y: grab.top + 240 });
 			await finger.up();
-			const first = (await page.raw.evaluate(`(async () => {
+			// The exit starts from where the sheet was let go, not from its resting place.
+			const first = await page.raw.evaluate(`(async () => {
 				await new Promise((resolve) => requestAnimationFrame(resolve));
-				const animation = document.querySelector('.t-sheet').getAnimations().find((one) => one.effect.getKeyframes().length > 2);
-				return animation ? animation.effect.getKeyframes()[0].transform : 'none';
-			})()`)) as string;
-			expect(first).toMatch(/matrix\(1, 0, 0, 1, 0, (2[0-9]{2}|[1-9][0-9]{2})(\.\d+)?\)/);
+				return document.querySelector('.t-sheet').getBoundingClientRect().top;
+			})()`);
+			expect(first as number).toBeGreaterThan(rest + 150);
 		} finally {
 			await page.close();
 		}
