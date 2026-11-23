@@ -33,7 +33,7 @@
 	import Layer from './Layer.svelte';
 	import Dialog from './Dialog.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
-	import { release } from './sheet-drag';
+	import { release, EXPAND_DISTANCE, CLOSE_SPEED } from './sheet-drag';
 	import { milliseconds, token } from './motion';
 
 	interface Props {
@@ -119,8 +119,14 @@
 	});
 
 	let confirming = $state(false);
-	let dy = $state(0);
-	let drag: { startY: number; startAt: number; fromBody: boolean; height: number } | undefined;
+	// A sheet on a phone is always as tall as an expanded one (24 from the top) and moves only with `transform`: medium
+	// is that sheet sitting lower, so the height never animates (05b Sheets, 12 Motion).
+	const EXTENDED_TOP = 24;
+	// How far down it sits, in px, while a hand holds it.
+	let shift = $state<number>();
+	let drag: { startY: number; startAt: number; fromBody: boolean; base: number; target: HTMLElement; pointer: number; captured: boolean } | undefined;
+	const mediumShift = () => window.innerHeight / 3 - EXTENDED_TOP;
+	const stage = $derived(!desktop && !section);
 
 	function finish() {
 		if (busy) return;
@@ -141,69 +147,85 @@
 
 	// Pulling up has to resist: the sheet moves a quarter of what the finger moves (12 Motion, Rules).
 	const PULL_RESISTANCE = 4;
-	// How far the finger went, which is what decides whether the sheet closes or expands.
-	let pulled = 0;
 	// After letting go it returns with the spring, as what the hand moved does; stepping aside keeps its ease.
 	let sprung = $state(false);
+	// A pointer has to move this far before it is a drag and not a tap on the header.
+	const SLOP = 4;
 
-	function down(event: PointerEvent, fromBody = false) {
-		if (desktop || section || size === 'full') return;
-		sprung = false;
-		const body = event.currentTarget as HTMLElement;
-		if (fromBody && body.scrollTop > 0) return;
-		const panel = body.closest('[role="dialog"]');
-		drag = {
-			startY: event.clientY,
-			startAt: performance.now(),
-			fromBody,
-			height: panel?.getBoundingClientRect().height ?? 0
-		};
+	function follow(delta: number) {
+		const raw = (size === 'full' ? 0 : mediumShift()) + delta;
+		shift = raw < 0 ? raw / PULL_RESISTANCE : raw;
 	}
 
-	// A finger on the content scrolls it. Only when the content is already at the top does pulling down take
-	// the gesture, and that has to cancel the scroll, which a passive listener cannot do.
+	// What letting go does: a medium sheet closes, stays or expands; an expanded one stays or goes back to medium.
+	function drop(delta: number, elapsed: number) {
+		sprung = true;
+		if (size === 'half') {
+			const verdict = release(delta, window.innerHeight * (2 / 3), elapsed);
+			if (verdict === 'close') {
+				// It leaves from where it was let go, unless it stays for a question or a save.
+				if (busy || dirty) shift = undefined;
+				attempt();
+				return;
+			}
+			shift = undefined;
+			if (verdict === 'expand') size = 'full';
+			return;
+		}
+		shift = undefined;
+		if (delta > EXPAND_DISTANCE || delta / Math.max(elapsed, 1) > CLOSE_SPEED) size = 'half';
+	}
+
+	$effect(() => {
+		if (open) untrack(() => (shift = undefined));
+	});
+
+	function down(event: PointerEvent, fromBody = false) {
+		if (desktop || section) return;
+		sprung = false;
+		const target = event.currentTarget as HTMLElement;
+		if (fromBody && target.scrollTop > 0) return;
+		drag = { startY: event.clientY, startAt: performance.now(), fromBody, base: 0, target, pointer: event.pointerId, captured: false };
+	}
+
+	// A finger on the content scrolls it. Only when the content is already at the top does pulling take the gesture
+	// (down always, up only on a medium sheet, which grows), and that has to cancel the scroll, which a passive
+	// listener cannot do.
 	function content(node: HTMLElement) {
-		let touch: { startY: number; startAt: number; height: number; dragging: boolean } | undefined;
+		let touch: { startY: number; startAt: number; dragging: boolean; delta: number } | undefined;
 		const start = (event: TouchEvent) => {
-			if (desktop || section || size === 'full') return;
+			if (desktop || section) return;
 			sprung = false;
-			const panel = node.closest('[role="dialog"]');
-			touch = {
-				startY: event.touches[0].clientY,
-				startAt: performance.now(),
-				height: panel?.getBoundingClientRect().height ?? 0,
-				dragging: false
-			};
+			touch = { startY: event.touches[0].clientY, startAt: performance.now(), dragging: false, delta: 0 };
 		};
-		const drag = (event: TouchEvent) => {
+		const move = (event: TouchEvent) => {
 			if (!touch) return;
 			const delta = event.touches[0].clientY - touch.startY;
 			if (!touch.dragging) {
-				if (delta > 0 && node.scrollTop <= 0) touch.dragging = true;
-				else if (delta < 0 || node.scrollTop > 0) touch = undefined;
+				if (node.scrollTop <= 0 && (delta > 0 || (delta < 0 && size === 'half'))) touch.dragging = true;
+				else if (delta !== 0) touch = undefined;
 			}
 			if (!touch?.dragging) return;
 			event.preventDefault();
-			dy = delta;
+			touch.delta = delta;
+			follow(delta);
 		};
 		const end = () => {
 			if (!touch?.dragging) {
 				touch = undefined;
 				return;
 			}
-			const verdict = release(dy, touch.height, performance.now() - touch.startAt);
+			const { delta, startAt } = touch;
 			touch = undefined;
-			dy = 0;
-			sprung = true;
-			if (verdict === 'close') attempt();
+			drop(delta, performance.now() - startAt);
 		};
 		node.addEventListener('touchstart', start, { passive: true });
-		node.addEventListener('touchmove', drag, { passive: false });
+		node.addEventListener('touchmove', move, { passive: false });
 		node.addEventListener('touchend', end);
 		node.addEventListener('touchcancel', end);
 		return () => {
 			node.removeEventListener('touchstart', start);
-			node.removeEventListener('touchmove', drag);
+			node.removeEventListener('touchmove', move);
 			node.removeEventListener('touchend', end);
 			node.removeEventListener('touchcancel', end);
 		};
@@ -212,39 +234,65 @@
 	function move(event: PointerEvent) {
 		if (!drag) return;
 		const delta = event.clientY - drag.startY;
-		if (drag.fromBody && delta < 0) {
+		if (drag.fromBody && delta < 0 && size === 'full') {
 			drag = undefined;
-			dy = 0;
+			shift = undefined;
 			return;
 		}
-		pulled = delta;
-		dy = delta < 0 ? delta / PULL_RESISTANCE : delta;
+		// From here the header keeps the pointer even if it leaves, until it is let go.
+		if (!drag.captured && Math.abs(delta) > SLOP) {
+			drag.captured = true;
+			try {
+				drag.target.setPointerCapture(drag.pointer);
+			} catch {
+				// The pointer is already gone.
+			}
+		}
+		if (drag.captured) follow(delta);
 	}
 
-	function up() {
+	function up(event: PointerEvent) {
 		if (!drag) return;
-		const verdict = release(pulled, drag.height, performance.now() - drag.startAt);
+		const { startY, startAt, captured } = drag;
 		drag = undefined;
-		dy = 0;
-		sprung = true;
-		if (verdict === 'close') attempt();
-		else if (verdict === 'expand') size = 'full';
+		if (captured) drop(event.clientY - startY, performance.now() - startAt);
 	}
 
 	// A drag follows the finger with no transition; letting go, growing and stepping aside to a section
-	// use the 400 slide of 05b Sheets.
-	const layout = $derived(
-		desktop
-			? 'left:50%;right:auto;bottom:auto;top:50%;width:560px;max-width:100%;max-height:calc(100% - 48px);transform:translate(-50%,-50%);border-radius:var(--radius-block)'
-			: [
-					lift ? `bottom:${lift}px` : '',
-					size === 'half' ? (lift ? `max-height:min(66.67%, calc(100% - ${lift}px))` : 'max-height:66.67%') : '',
-					dy ? `transform:translateY(${dy}px)` : !section && sections > 0 ? 'transform:translateX(-100%)' : '',
-					dy ? 'transition:none' : `transition:transform var(--motion-slide) var(${sprung ? '--spring' : '--ease-out'})`
-				]
-					.filter(Boolean)
-					.join(';')
-	);
+	// use the 400 slide of 05b Sheets. The action stays at the bottom of the screen by moving against the sheet with
+	// the same `--shift`, in the same time and curve.
+	const layout = $derived.by(() => {
+		if (desktop) {
+			return 'left:50%;right:auto;bottom:auto;top:50%;width:560px;max-width:100%;max-height:calc(100% - 48px);transform:translate(-50%,-50%);border-radius:var(--radius-block)';
+		}
+		const bottom = lift ? `bottom:${lift}px` : '';
+		const duration = shift !== undefined ? '0s' : 'var(--motion-slide)';
+		const curve = `var(${sprung ? '--spring' : '--ease-out'})`;
+		if (stage) {
+			const at = shift !== undefined ? `${shift}px` : size === 'full' ? '0px' : 'var(--sheet-medium)';
+			const aside = sections > 0 && shift === undefined ? '-100%' : '0px';
+			return [
+				bottom,
+				lift ? `height:calc(100dvh - 24px - ${lift}px)` : '',
+				`--shift:${at}`,
+				`--sheet-pad:${size === 'full' ? '0px' : 'var(--sheet-medium)'}`,
+				`--move-time:${duration}`,
+				`--move-curve:${curve}`,
+				`transform:translate(${aside},var(--shift))`,
+				'transition:transform var(--move-time) var(--move-curve)'
+			]
+				.filter(Boolean)
+				.join(';');
+		}
+		return [
+			bottom,
+			size === 'half' ? (lift ? `max-height:min(66.67%, calc(100% - ${lift}px))` : 'max-height:66.67%') : '',
+			!section && sections > 0 ? 'transform:translateX(-100%)' : '',
+			`transition:transform ${duration} ${curve}`
+		]
+			.filter(Boolean)
+			.join(';');
+	});
 
 	let bounds = $state<HTMLElement>();
 	let height = 0;
@@ -283,7 +331,7 @@
 
 <Layer
 	bind:open
-	class={size === 'full' && !desktop ? 't-sheet t-sheet--full' : 't-sheet'}
+	class={['t-sheet', stage && 't-sheet--stage', size === 'full' && !desktop && 't-sheet--full'].filter(Boolean).join(' ')}
 	label={title}
 	motion="sheet"
 	style={layout}

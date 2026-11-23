@@ -216,7 +216,7 @@ describe('Sheet', () => {
 		expect(sheet().style.bottom).toBe('');
 		phone.set(480);
 		expect(sheet().style.bottom).toBe('320px');
-		expect(sheet().style.maxHeight).toBe('min(66.67%, 100% - 320px)');
+		expect(sheet().style.height).toBe('calc(100dvh - 344px)');
 		phone.set(800);
 		expect(sheet().style.bottom).toBe('');
 	});
