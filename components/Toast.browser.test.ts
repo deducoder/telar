@@ -26,3 +26,36 @@ for (const theme of ['light', 'dark']) {
 		});
 	});
 }
+
+describe('toast level', () => {
+	const levels = `(() => {
+		const z = (selector) => getComputedStyle(document.querySelector(selector)).zIndex;
+		return { toast: z('.t-toast'), veil: z('.t-veil'), sheet: z('.t-sheet') };
+	})()`;
+
+	it('is above an open sheet and its veil', async () => {
+		const page = await openFixture('LayersFixture', { width: 360, height: 760 });
+		try {
+			await page.raw.click('#open-sheet');
+			await page.raw.evaluate(`document.querySelector('#show-toast').click()`);
+			await page.raw.waitForSelector('.t-toast');
+			const { toast, veil, sheet } = await page.raw.evaluate(levels);
+			expect(Number(toast)).toBeGreaterThan(Number(sheet));
+			expect(Number(toast)).toBeGreaterThan(Number(veil));
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('follows --z-toast, so a product changes the level without !important', async () => {
+		const page = await openFixture('LayersFixture', { width: 360, height: 760 });
+		try {
+			await page.raw.evaluate(`document.documentElement.style.setProperty('--z-toast', '9')`);
+			await page.raw.click('#show-toast');
+			await page.raw.waitForSelector('.t-toast');
+			expect((await page.style('.t-toast', ['zIndex'])).zIndex).toBe('9');
+		} finally {
+			await page.close();
+		}
+	});
+});
