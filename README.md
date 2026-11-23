@@ -104,6 +104,16 @@ Textos del producto: `title`, `closeLabel`, `label` y el `label` de cada acción
 
 Hoja de acciones de pantalla chica. Cada acción lleva `value`, `label`, `danger`, `icon`, `off` y `reason` opcionales; `onselect` recibe el `value`. Una acción con `off` es una opción que ahora no aplica: sigue la misma regla que en Menu.
 
+### Board
+
+```js
+import Board from "telar/components/Board.svelte";
+```
+
+Textos del producto: `label` (lo que dice el control segmentado) y el `title` de cada una de las `columns` (con su `key` y su `count`); `column` es el snippet que dibuja las tarjetas de una columna.
+
+El tablero de escritorio: tres columnas (`t-board-col`) de al menos 280 que se reparten el ancho (365 a 1440, 283 con el panel lateral abierto), cada una con su título, la cuenta de tarjetas (`count`) y las tarjetas que el snippet `column` dibuja para su `key`. Cuando tres de 280 con 16 entre ellas no caben en su contenedor (1024 con el panel abierto, una tableta) el tablero se vuelve `t-board--one`: el control segmentado del teléfono (`OptionGroup`, "Título · cuenta") y una sola columna, la de `value` (enlazable; sin él, la primera). Nunca hay desplazamiento horizontal ni una columna cortada.
+
 ### Button
 
 ```js
