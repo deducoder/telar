@@ -340,7 +340,7 @@ import Sheet from "telar/components/Sheet.svelte";
 
 Textos del producto: `title`, `closeLabel` y `subtitle`, que es opcional y va bajo el título. El contenido va en `children`; `headerEnd` y `action` son snippets opcionales.
 
-Se mueve como dicta la tabla Movement de 05b Sheets, con los valores de los tokens de movimiento: sube desde abajo en 400 ms, baja en 200 ms, una sección entra por la derecha en 400 ms mientras la hoja se hace a un lado, soltar al arrastrar o crecer usa los mismos 400 ms, y con menos movimiento todo es un fundido de 120 ms. En desktop el panel centrado aparece con un fundido y sube 8 px en 200 ms, y se va con un fundido de 150 ms. El diálogo se mueve así en cualquier pantalla, y la hoja de acciones en móvil se mueve como la hoja.
+Se mueve como dicta la tabla Movement de 05b Sheets, con los valores de los tokens de movimiento: sube desde abajo en 400 ms, baja en 200 ms, una sección entra por la derecha en 400 ms mientras la hoja se hace a un lado, crecer usa los mismos 400 ms, y una hoja soltada antes del punto de cierre regresa en 400 ms con `--spring` (un rebote de 3 %), mientras que jalarla hacia arriba se mueve solo una cuarta parte del dedo, y con menos movimiento todo es un fundido de 120 ms. En desktop el panel centrado aparece con un fundido y sube 8 px en 200 ms, y se va con un fundido de 200 ms. Todo lo que sale usa `--ease-in` en 200 ms: arranca despacio y acelera. El diálogo se mueve así en cualquier pantalla, y la hoja de acciones en móvil se mueve como la hoja.
 
 Una hoja con `section` regresa con una flecha (`arrow_back`) en lugar de la X, y su nombre accesible es `backLabel`, "Regresar" si no se pasa.
 

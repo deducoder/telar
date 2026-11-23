@@ -111,6 +111,48 @@ describe('Sheet movement of the canvas', () => {
 		}
 	});
 
+	it('comes back with the spring after a short drag, in 400 ms', async () => {
+		const page = await openFixture('SheetMotionFixture', { ...phone, touch: true });
+		try {
+			await page.raw.click('#open');
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
+			const grab = await page.rect('.t-sheet .grab');
+			const x = grab.left + grab.width / 2;
+			const finger = await page.finger();
+			await finger.down({ x, y: grab.top + 2 });
+			await finger.move({ x, y: grab.top + 20 });
+			await finger.move({ x, y: grab.top + 40 });
+			await page.raw.waitForTimeout(400);
+			await finger.up();
+			const after = await page.evaluate(() => {
+				const style = getComputedStyle(document.querySelector('.t-sheet')!);
+				return { duration: style.transitionDuration, curve: style.transitionTimingFunction };
+			});
+			expect(after.duration).toBe('0.4s');
+			expect(after.curve.startsWith('linear(')).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('moves a quarter of the finger when it is pulled up', async () => {
+		const page = await openFixture('SheetMotionFixture', { ...phone, touch: true });
+		try {
+			await page.raw.click('#open');
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
+			const head = await page.rect('.t-sheet .t-sheet-head h4');
+			const x = head.left + head.width / 2;
+			const finger = await page.finger();
+			await finger.down({ x, y: head.top + 4 });
+			await finger.move({ x, y: head.top - 20 });
+			await finger.move({ x, y: head.top - 40 });
+			await page.raw.waitForFunction(() => getComputedStyle(document.querySelector('.t-sheet')!).transform.endsWith(', -11)'));
+			await finger.up();
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('goes down from where it was let go when it was dragged far', async () => {
 		const page = await openFixture('SheetMotionFixture', { ...phone, touch: true });
 		try {
