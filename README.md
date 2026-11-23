@@ -560,6 +560,18 @@ Textos del producto: `hint`, `accept`, `emptyLabel`, `retryLabel`, `editLabel`, 
 
 `image` es la imagen elegida; `progress` va de 0 a 100 mientras el producto sube, y `error` dice qué falló. `maxBytes` limita el tamaño. `centered` lo muestra centrado, con su menú debajo, para la foto de un perfil; sin él va a la izquierda, como en un formulario. `round` es la foto de perfil: la misma caja de 120 con borde redondo (`t-upload--round`) y los mismos estados, centrada con su menú debajo; vacía lleva el ícono add_a_photo y el `emptyLabel` ("Subir foto"), la barra de subida queda dentro del círculo y, si falla, `retryLabel` ("Reintentar") es el texto de reintentar; sin él dice `chooseAnotherLabel`. Solo para la foto de perfil: en cualquier otro lugar la carga sigue cuadrada y a la izquierda. Una carga redonda no dibuja ayuda salvo que el producto pase `hint` (por ejemplo "Se ve en círculo"), para que dentro de `Identity` la foto y el nombre queden a 16: ahí no se pasa `hint`, y si el producto quiere una ayuda la pone fuera de la identidad, nunca entre la foto y el nombre; un error de la subida sí se dice siempre. `onselect` recibe el archivo y `onremove` quita la imagen.
 
+### WeekView
+
+```js
+import WeekView from "telar/components/WeekView.svelte";
+```
+
+Textos del producto: `label` (el nombre de la semana para un lector de pantalla) y, de cada elemento de `days`, `weekday` y `date`; los `title` y `time` de sus `events` también los pone el producto. Para la barra: `title`, `prevLabel`, `nextLabel`, `todayLabel`, `viewsLabel` y el `label` de cada una de las `views`.
+
+La semana como columnas de día (`t-week`): un encabezado con el día y la fecha (el de `today` lleva `aria-current` y el acento), las horas a la izquierda y un bloque sólido por día (`t-week-day`) con líneas de hora a 12 de cada borde. `days` lleva siete elementos; el de `off` (como el fin de semana) es un bloque más tenue. Cada evento (`t-week-ev`) es una superficie simple con su título y su hora, puesto por `start` y `end` en minutos desde la medianoche, sin acento ni colores por tipo. La línea de la hora actual (`t-week-now`, con acento) va solo en el día que trae `now`. `startHour`, `endHour` y `hourHeight` (64) fijan el rango y la escala.
+
+Con `title` arriba va la barra (`t-toolbar`): flechas (`onprev`, `onnext`), el rango, Hoy (`ontoday`) y, al final, el control segmentado de `views` (por ejemplo Día, Semana y Mes; `view` enlazable y `onview`). El componente solo pinta la semana: elegir otra vista y cambiar el rango lo hace el producto.
+
 ### WalletButton
 
 ```js
