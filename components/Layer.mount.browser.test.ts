@@ -10,12 +10,12 @@ const panelOf = (all: Playing[], cls: string) => all.find((one) => one.layer.inc
 // A page that mounts a layer already open, or removes it when it closes, still gets the entrance and the exit of 05b Sheets
 // and 12 Motion: they do not depend on the layer's own `open` changing.
 const cases = [
-	{ name: 'sheet', mount: '#mount-sheet', panel: 't-sheet', enter: 400, close: '.t-sheet-head button' },
-	{ name: 'dialog', mount: '#mount-dialog', panel: 't-dialog', enter: 200, close: '.t-dialog .t-btn--text' },
-	{ name: 'action sheet', mount: '#mount-actions', panel: 't-actsheet', enter: 400, close: '.t-actsheet .t-sheet-head button' }
+	{ name: 'sheet', mount: '#mount-sheet', panel: 't-sheet', enter: 400, exit: 260, close: '.t-sheet-head button' },
+	{ name: 'dialog', mount: '#mount-dialog', panel: 't-dialog', enter: 200, exit: 200, close: '.t-dialog .t-btn--text' },
+	{ name: 'action sheet', mount: '#mount-actions', panel: 't-actsheet', enter: 400, exit: 260, close: '.t-actsheet .t-sheet-head button' }
 ];
 
-describe.each(cases)('$name mounted open by its page', ({ mount, panel, enter, close }) => {
+describe.each(cases)('$name mounted open by its page', ({ mount, panel, enter, exit, close }) => {
 	it('plays its entrance and the veil appears', async () => {
 		const page = await openFixture('MountedLayersFixture', phone);
 		try {
@@ -33,8 +33,8 @@ describe.each(cases)('$name mounted open by its page', ({ mount, panel, enter, c
 			await page.raw.click(mount);
 			await page.raw.waitForFunction((cls) => document.querySelector(`.${cls}`)?.getAnimations().length === 0, panel);
 			const all = (await page.raw.evaluate(playing(`() => document.querySelector('${close}').click()`))) as Playing[];
-			expect(panelOf(all, panel)?.duration).toBe(200);
-			expect(panelOf(all, 't-veil')?.duration).toBe(200);
+			expect(panelOf(all, panel)?.duration).toBe(exit);
+			expect(panelOf(all, 't-veil')?.duration).toBe(exit);
 			await page.raw.waitForFunction((cls) => !document.querySelector(`.${cls}`), panel);
 		} finally {
 			await page.close();

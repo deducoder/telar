@@ -47,7 +47,7 @@ describe('dialog movement of the canvas', () => {
 });
 
 describe('action sheet movement of the canvas', () => {
-	it('rises in 400 ms and goes down in 200 ms, as a sheet', async () => {
+	it('rises in 400 ms and goes down in 260 ms, as a sheet', async () => {
 		const page = await openFixture('LayersFixture', phone);
 		try {
 			const opening = (await page.raw.evaluate(playing(click('#open-actions')))) as Playing[];
@@ -56,7 +56,7 @@ describe('action sheet movement of the canvas', () => {
 			expect(transforms(panelOf(opening, 't-actsheet'))).toContain('translateY');
 			await settle(page, '.t-actsheet');
 			const closing = (await page.raw.evaluate(playing(`() => document.querySelector('.t-actsheet .t-sheet-head button').click()`))) as Playing[];
-			expect(panelOf(closing, 't-actsheet')?.duration).toBe(200);
+			expect(panelOf(closing, 't-actsheet')?.duration).toBe(260);
 		} finally {
 			await page.close();
 		}
