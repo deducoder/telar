@@ -33,7 +33,6 @@ export function pairs(tokens: Tokens): Pair[] {
 	const accents = tokens.color.accents.map((accent) => accent.name);
 	return [
 		...['text', 'text-muted'].flatMap((foreground) => surfaces.map((background) => text(foreground, background))),
-		{ foreground: 'text', background: 'surface-float', weight: { icon: true } },
 		...['surface', 'surface-raised'].map((background) => text('accent', background)),
 		text('accent', { role: 'accent', percent: 12, over: 'surface' }),
 		text('on-accent', 'accent'),
