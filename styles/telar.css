@@ -176,7 +176,7 @@
 
 /* Switch */
 .t-switch{appearance:none;position:relative;flex:none;width:52px;height:32px;margin:0;border:0;border-radius:var(--radius-pill);background:var(--line-strong);cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
-.t-switch::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:999px;background:var(--surface);transition:transform var(--motion-fast) var(--ease-out)}
+.t-switch::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:999px;background:var(--surface);transform-origin:left center;transition:transform var(--motion-slide) var(--spring),background-color var(--motion-fast) var(--ease-out)}
 .t-switch:checked{background:var(--accent)}
 .t-switch:checked::after{transform:translateX(20px);background:var(--on-accent)}
 .t-switch:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
@@ -778,3 +778,8 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-fab.is-collapsed:has(>.t-fab-m) .lbl{opacity:0;transform:translateX(var(--t-fold,0px));transition:opacity 120ms var(--ease-in),transform var(--motion-base) var(--ease-fold)}
 .t-fab:has(>.t-fab-m):is(.is-hover,:active)>:is(.t-fab-l,.t-fab-m,.t-fab-r){background:color-mix(in srgb,var(--accent) 88%,var(--state-to))}
 @media (hover:hover){.t-fab:has(>.t-fab-m):hover>:is(.t-fab-l,.t-fab-m,.t-fab-r){background:color-mix(in srgb,var(--accent) 88%,var(--state-to))}}
+/* Motion (canvas v155, 12 Motion). Only transform, opacity and clip-path move; nothing with text scales or bounces, except the press of a button. */
+.t-switch:checked::after{transform-origin:right center}
+.t-switch:active:not(:disabled)::after{transform:scaleX(1.25)}
+.t-switch:checked:active:not(:disabled)::after{transform:translateX(20px) scaleX(1.25)}
+@media (prefers-reduced-motion:reduce){.t-switch:active:not(:disabled)::after{transform:none}.t-switch:checked:active:not(:disabled)::after{transform:translateX(20px)}}
