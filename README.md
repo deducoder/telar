@@ -370,6 +370,18 @@ En un teléfono, con el teclado abierto, la hoja sube su borde inferior lo que e
 
 Una hoja hecha solo de switches no lleva `action`: no hay botón Guardar, cada switch aplica al tocar, se cierra con la X y una `t-help` dice "Los cambios se aplican al tocar." (texto del producto). Si mezcla switches y campos, los switches siguen aplicando al tocar y `action` guarda solo los campos: el producto no cuenta un switch como cambio sin guardar en `dirty`.
 
+### SidePanel
+
+```js
+import SidePanel from "telar/components/SidePanel.svelte";
+```
+
+Textos del producto: `title`, `time`, `label`, `optionsLabel`, `viewLabel`, `closeLabel` y lo que van en `status`, `children` y `actions`.
+
+El detalle de una tarjeta en escritorio (`t-sidepanel`): 400 de ancho (360 de 1024 a 1279), dentro del flujo de la página, en `surface-alt` y del alto de la navegación; va como `panel` de `DesktopShell`. Lleva un encabezado con el título (h2, una sola línea) y la hora, y los botones de opciones, modo de vista y cerrar (`onoptions`, `onview`, `onclose`), un `status` opcional (una insignia), el cuerpo (`children`) y, abajo, `actions` en dos columnas. El título mide 20/28 porque el contenedor del panel mide menos de 380 y nunca se parte en dos líneas.
+
+Mientras el panel está abierto la `SideNav` se pliega, aunque la persona puede abrirla; al cerrarlo vuelve a como estaba y no se guarda nada. Por debajo de 1024 el mismo contenido se abre en una `Sheet`: `open` (enlazable) la abre y la cierra, `time` es su subtítulo, `actions` va en su acción y las opciones en su encabezado.
+
 ### Sortable
 
 ```js
@@ -411,6 +423,18 @@ import SummaryBar from "telar/components/SummaryBar.svelte";
 Textos del producto: `title`, `actionLabel` y, si hay, `detail` y `disabledReason`.
 
 `visible` la muestra solo si hay una selección. `disabled` apaga la acción y `disabledReason` dice por qué. `withTabBar` la sube sobre la barra de pestañas; `onaction` resuelve la acción.
+
+### SideNav
+
+```js
+import SideNav from "telar/components/SideNav.svelte";
+```
+
+Textos del producto: `label`, `name`, `plan`, el `name` de cada grupo, el `label` y el `countLabel` de cada opción, `collapseLabel` y `expandLabel` del botón superior.
+
+La navegación lateral de escritorio (`t-sidenav`), dentro de `DesktopShell`. Abierta mide 248 y plegada (`is-collapsed`) 72, con las mismas filas en las mismas posiciones: la identidad (`t-sidenav-id`, nombre y plan, nunca un avatar), los grupos (`t-sidenav-group`, que plegados se vuelven una línea), sus opciones y, abajo, la cuenta (`account`, `t-sidenav-end`), que no se mueve. Solo el texto aparece o se oculta; cada opción lleva su `title` para nombrarse plegada. El botón superior usa `left_panel_close` con `collapseLabel` abierta y `left_panel_open` con `expandLabel` plegada. El conteo de una opción es una insignia hasta 99+; plegada pasa a una marca pequeña de acento sobre su icono. `groups` lleva `items` con `href`, `label`, `icon` (la ruta del icono), `count`, `countLabel` y `current`.
+
+Sin `collapsed`, la navegación nace abierta desde 1280 y plegada de 1024 a 1279, salvo que haya una elección guardada en `storageKey` en este dispositivo; solo el botón guarda la elección. Un producto que fija `collapsed` (por ejemplo para dar lugar a un panel lateral y devolverla como estaba al cerrarlo) no guarda nada, y `collapsed` se puede enlazar con `bind:`. Con movimiento reducido el ancho cambia sin transición.
 
 ### TabBar
 

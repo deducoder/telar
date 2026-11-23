@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, nativeTouch, openFixture } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -86,7 +86,7 @@ describe('Sheet with a finger', () => {
 		}
 	});
 
-	it('scrolls its content with the finger instead of moving an expanded sheet', async () => {
+	it.skipIf(!nativeTouch())('scrolls its content with the finger instead of moving an expanded sheet', async () => {
 		const page = await openFixture('SheetFixture', phone);
 		try {
 			const head = await page.rect('.t-sheet .t-sheet-head h4');
