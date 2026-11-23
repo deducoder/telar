@@ -55,7 +55,8 @@ describe('Sheet with a finger', () => {
 			await finger.down(at);
 			await finger.move({ x: at.x, y: at.y + 40 });
 			await finger.move({ x: at.x, y: at.y + 80 });
-			await page.raw.waitForFunction(() => getComputedStyle(document.querySelector('.t-sheet')!).transform.endsWith(', 80)'));
+			// A medium sheet sits a third of the screen less 24 down, and follows the finger from there.
+			await page.raw.waitForFunction(() => Math.abs(parseFloat(getComputedStyle(document.querySelector('.t-sheet')!).transform.split(', ')[5]) - (760 / 3 - 24 + 80)) < 1);
 			await finger.up();
 		} finally {
 			await page.close();
@@ -85,15 +86,21 @@ describe('Sheet with a finger', () => {
 		}
 	});
 
-	it('scrolls its content with the finger instead of moving the sheet', async () => {
+	it('scrolls its content with the finger instead of moving an expanded sheet', async () => {
 		const page = await openFixture('SheetFixture', phone);
 		try {
+			const head = await page.rect('.t-sheet .t-sheet-head h4');
+			await page.swipe({ x: head.left + head.width / 2, y: head.top + 4 }, { x: head.left + head.width / 2, y: head.top - 140 });
+			await page.raw.waitForFunction(() => {
+				const sheet = document.querySelector('.t-sheet')!;
+				return sheet.getAnimations().length === 0 && Math.abs(sheet.getBoundingClientRect().top - 24) < 1;
+			});
 			const body = await page.rect('.t-sheet .body');
 			const x = body.left + body.width / 2;
-			await page.swipe({ x, y: body.top + body.height - 40 }, { x, y: body.top + 40 });
+			await page.swipe({ x, y: body.top + 300 }, { x, y: body.top + 40 });
 			expect(await page.evaluate(() => document.querySelector('.t-sheet .body')!.scrollTop)).toBeGreaterThan(100);
 			expect(await closed(page)).toBe(false);
-			expect((await page.style('.t-sheet', ['transform'])).transform).toBe('none');
+			expect((await page.style('.t-sheet', ['transform'])).transform).toBe('matrix(1, 0, 0, 1, 0, 0)');
 		} finally {
 			await page.close();
 		}

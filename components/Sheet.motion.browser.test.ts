@@ -98,13 +98,13 @@ describe('Sheet movement of the canvas', () => {
 			await finger.move({ x: grab.left + grab.width / 2, y: grab.top + 12 });
 			await finger.move({ x: grab.left + grab.width / 2, y: grab.top + 22 });
 			await page.raw.waitForTimeout(200);
-			const dragging = await page.evaluate(() => getComputedStyle(document.querySelector('.t-sheet')!).transitionProperty);
+			const dragging = await page.evaluate(() => getComputedStyle(document.querySelector('.t-sheet')!).transitionDuration);
 			await finger.up();
 			const after = await page.evaluate(() => {
 				const style = getComputedStyle(document.querySelector('.t-sheet')!);
 				return `${style.transitionProperty} ${style.transitionDuration}`;
 			});
-			expect(dragging).not.toContain('transform');
+			expect(dragging).toBe('0s');
 			expect(after).toBe('transform 0.4s');
 		} finally {
 			await page.close();
@@ -135,17 +135,23 @@ describe('Sheet movement of the canvas', () => {
 		}
 	});
 
-	it('moves a quarter of the finger when it is pulled up', async () => {
+	it('moves a quarter of the finger when an expanded sheet is pulled up', async () => {
 		const page = await openFixture('SheetMotionFixture', { ...phone, touch: true });
 		try {
 			await page.raw.click('#open');
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
 			const head = await page.rect('.t-sheet .t-sheet-head h4');
 			const x = head.left + head.width / 2;
+			await page.swipe({ x, y: head.top + 4 }, { x, y: head.top - 140 });
+			await page.raw.waitForFunction(() => {
+				const sheet = document.querySelector('.t-sheet')!;
+				return sheet.getAnimations().length === 0 && Math.abs(sheet.getBoundingClientRect().top - 24) < 1;
+			});
+			const high = await page.rect('.t-sheet .t-sheet-head h4');
 			const finger = await page.finger();
-			await finger.down({ x, y: head.top + 4 });
-			await finger.move({ x, y: head.top - 20 });
-			await finger.move({ x, y: head.top - 40 });
+			await finger.down({ x, y: high.top + 4 });
+			await finger.move({ x, y: high.top - 20 });
+			await finger.move({ x, y: high.top - 40 });
 			await page.raw.waitForFunction(() => getComputedStyle(document.querySelector('.t-sheet')!).transform.endsWith(', -11)'));
 			await finger.up();
 		} finally {
