@@ -181,6 +181,14 @@ describe('Scanner', () => {
 		expect(onclose).toHaveBeenCalledTimes(1);
 	});
 
+	it('keeps the product children, like the manual entry, when the camera is denied', async () => {
+		getUserMedia.mockRejectedValue(new DOMException('denied', 'NotAllowedError'));
+		render({ children: sheet });
+		await settle();
+		expect(q('.t-empty')).not.toBeNull();
+		expect(q('#sheet')).not.toBeNull();
+	});
+
 	it('also shows the empty state when the device has no camera api', async () => {
 		Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: undefined });
 		render();
