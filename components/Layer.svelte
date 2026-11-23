@@ -32,6 +32,8 @@
 		describedby?: string;
 		class?: string;
 		style?: string;
+		/** The style of the veil, to follow the visible screen like the panel does. */
+		veilStyle?: string;
 		/** Return `false` to keep the layer open when someone tries to close it. */
 		beforeclose?: () => boolean;
 		from?: 'right';
@@ -52,6 +54,7 @@
 		describedby,
 		class: className = '',
 		style,
+		veilStyle,
 		beforeclose,
 		from,
 		motion,
@@ -155,7 +158,7 @@
 
 {#if open}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div class="t-veil" in:veilIn|global out:veilOut|global onclick={close}></div>
+	<div class="t-veil" style={veilStyle} in:veilIn|global out:veilOut|global onclick={close}></div>
 	<div
 		bind:this={panel}
 		class={className}
