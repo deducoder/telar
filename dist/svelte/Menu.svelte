@@ -13,6 +13,9 @@
 		off?: boolean;
 		/** Why an option is off, on a second line. */
 		reason?: string;
+		/** Makes the option a link: it renders `<a role="menuitem">` and still closes the menu. */
+		href?: string;
+		target?: string;
 	}
 
 	interface Props {

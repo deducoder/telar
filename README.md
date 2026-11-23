@@ -208,7 +208,7 @@ import Fab from "telar/components/Fab.svelte";
 
 Textos del producto: `label` (nombre accesible) e `icon` (el path del icono, de la iconografía de los tokens).
 
-Acepta los atributos de un `button`. Se pliega al bajar y se extiende al subir. `withTabBar` lo sube sobre la barra de pestañas y `hidden` lo quita mientras se ve la barra de resumen.
+Acepta los atributos de un `button`. Con `href` (y `target`, opcional) es un enlace `<a>` con el mismo aspecto y el mismo pliegue, para abrir otra pantalla sin script. Se pliega al bajar y se extiende al subir. `withTabBar` lo sube sobre la barra de pestañas y `hidden` lo quita mientras se ve la barra de resumen.
 
 ### Grip
 
