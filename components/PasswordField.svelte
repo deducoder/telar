@@ -53,6 +53,7 @@
 	<input
 		bind:value
 		class="t-input"
+		class:is-error={shown}
 		type={visible ? 'text' : 'password'}
 		aria-invalid={shown ? 'true' : undefined}
 		aria-describedby={shown ? `${uid}-error` : rest['aria-describedby']}
