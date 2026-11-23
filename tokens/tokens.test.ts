@@ -24,4 +24,24 @@ describe('tokens.json from the canvas', () => {
 		expect(css).not.toContain('--surface-float');
 		expect(css).toMatch(/\.t-iconbtn--float\{background:var\(--surface-raised\)/);
 	});
+
+	it('has the motion tokens of 12 Motion: ease-in, spring and the filter form of the elevation', () => {
+		const product = Object.fromEntries(tokens.motion.product.map((t: { name: string; value: unknown }) => [t.name, t.value]));
+		expect(product['ease-in']).toBe('cubic-bezier(.3,0,.8,.15)');
+		expect(product['spring']).toMatch(/^linear\(0,0\.0216,.*,1\)$/);
+		expect(tokens.motion.product.find((t: { name: string }) => t.name === 'ease-out').usage).toBe('Lo que entra.');
+		const filter = tokens.elevation.find((t: { name: string }) => t.name === 'elevation-filter');
+		expect(filter.value).toEqual({
+			light: 'drop-shadow(0 1px 2px #1412100d) drop-shadow(0 6px 16px #1412100f)',
+			dark: 'none'
+		});
+	});
+
+	it('writes them to tokens.css, with the filter off in dark', () => {
+		const css = readFileSync(join(here, '..', 'dist', 'tokens.css'), 'utf8');
+		expect(css).toContain('--ease-in:cubic-bezier(.3,0,.8,.15);');
+		expect(css).toMatch(/--spring:linear\(0,0\.0216,/);
+		expect(css).toContain('--elevation-filter:drop-shadow(0 1px 2px #1412100d) drop-shadow(0 6px 16px #1412100f);');
+		expect(css).toContain('--elevation-filter:none;');
+	});
 });
