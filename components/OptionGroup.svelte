@@ -7,13 +7,15 @@
 		color?: string;
 		/** Tiles: the sample shown above the label. */
 		sample?: string;
+		/** Rows: the text at the right, like a price or "14 días". */
+		trailing?: string;
 	}
 
 	interface Props {
 		options: Option[];
 		value: string;
 		label: string;
-		kind?: 'segmented' | 'swatches' | 'tiles';
+		kind?: 'segmented' | 'swatches' | 'tiles' | 'rows';
 		onchange?: (value: string) => void;
 	}
 
@@ -50,6 +52,7 @@
 	const groupClass = $derived(
 		kind === 'swatches' ? 't-swatches' : kind === 'tiles' ? 't-tiles' : 't-seg'
 	);
+	const uid = $props.id();
 	const shown = $derived(options.findIndex((o) => o.value === value));
 
 	// Which way the indicator travels, set before --shown changes so its leading edge is the one that leaves first.
@@ -63,6 +66,17 @@
 	const itemClass = $derived(kind === 'swatches' ? 't-swatch' : kind === 'tiles' ? 't-tile' : '');
 </script>
 
+{#if kind === 'rows'}
+	<div class="t-field" role="radiogroup" aria-label={label}>
+		{#each options as o (o.value)}
+			<label class="t-choice" class:is-off={o.disabled}>
+				<input type="radio" class="t-radio" name={uid} value={o.value} checked={o.value === value} disabled={o.disabled} onchange={() => choose(o)} />
+				<span>{o.label}</span>
+				{#if o.trailing}<span class="x">{o.trailing}</span>{/if}
+			</label>
+		{/each}
+	</div>
+{:else}
 <div class={groupClass} role="radiogroup" aria-label={label} data-dir={kind === 'segmented' ? dir : undefined}
 	style={kind === 'segmented' && shown >= 0 ? `--segs:${options.length};--shown:${shown}` : undefined}
 >
@@ -88,3 +102,4 @@
 		</button>
 	{/each}
 </div>
+{/if}

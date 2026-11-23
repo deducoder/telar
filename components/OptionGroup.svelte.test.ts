@@ -144,3 +144,42 @@ describe('OptionGroup', () => {
 		expect(document.querySelector('.t-tile span')!.textContent).toBe('Alpha');
 	});
 });
+
+describe('OptionGroup kind="rows"', () => {
+	const priced = [
+		{ value: 'a', label: 'Alpha', trailing: '$10' },
+		{ value: 'b', label: 'Beta', trailing: '14 días' },
+		{ value: 'c', label: 'Gamma', disabled: true }
+	];
+	const rows = () => [...document.querySelectorAll<HTMLElement>('.t-choice')];
+
+	it('renders each option as a .t-choice with a real radio and its trailing text on the right', () => {
+		render({ kind: 'rows', options: priced });
+		expect(document.querySelector('[role="radiogroup"]')!.getAttribute('aria-label')).toBe('Pick one');
+		expect(rows()).toHaveLength(3);
+		const inputs = rows().map((r) => r.querySelector<HTMLInputElement>('input[type="radio"].t-radio')!);
+		expect(inputs.every(Boolean)).toBe(true);
+		expect(inputs.map((i) => i.checked)).toEqual([false, true, false]);
+		expect(new Set(inputs.map((i) => i.name)).size).toBe(1);
+		expect(rows()[0].querySelector('span:not(.x)')!.textContent).toBe('Alpha');
+		expect(rows()[1].querySelector('.x')!.textContent).toBe('14 días');
+		expect(rows()[2].querySelector('.x')).toBeNull();
+	});
+
+	it('marks a disabled option with .is-off and disables its radio', () => {
+		render({ kind: 'rows', options: priced });
+		expect(rows().map((r) => r.classList.contains('is-off'))).toEqual([false, false, true]);
+		expect(rows()[2].querySelector<HTMLInputElement>('input')!.disabled).toBe(true);
+	});
+
+	it('changes the value and calls onchange when a row is chosen', () => {
+		let seen = '';
+		const state = render({ kind: 'rows', options: priced, onchange: (v: string) => (seen = v) });
+		const input = rows()[0].querySelector<HTMLInputElement>('input')!;
+		input.click();
+		flushSync();
+		expect(state.value).toBe('a');
+		expect(seen).toBe('a');
+	});
+});
+
