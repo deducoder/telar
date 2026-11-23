@@ -251,4 +251,57 @@ describe('disabled option with its reason', () => {
 		expect(new Set(ids).size).toBe(2);
 		unmount(mounted2);
 	});
+
+	describe('options that are links', () => {
+		const links = [
+			{ value: 'one', label: 'Line one', href: 'https://example.com/1', target: '_blank' },
+			{ value: 'two', label: 'Line two', href: '/two' },
+			{ value: 'rename', label: 'Rename' }
+		];
+
+		it('renders an option with href as a menuitem link with its href and target', async () => {
+			setup({ items: links });
+			await openMenu();
+			const [one, two, plain] = options();
+			expect(one.tagName).toBe('A');
+			expect(one.getAttribute('href')).toBe('https://example.com/1');
+			expect(one.getAttribute('target')).toBe('_blank');
+			expect(one.getAttribute('rel')).toBe('noopener noreferrer');
+			expect(two.tagName).toBe('A');
+			expect(two.hasAttribute('target')).toBe(false);
+			expect(two.hasAttribute('rel')).toBe(false);
+			expect(plain.tagName).toBe('BUTTON');
+		});
+
+		it('opens as before from its trigger and reaches the links with the keys', async () => {
+			setup({ items: links });
+			await openMenu();
+			expect(document.activeElement).toBe(options()[0]);
+			press('ArrowDown');
+			expect(document.activeElement).toBe(options()[1]);
+			press('r');
+			expect(document.activeElement).toBe(options()[2]);
+			press('l');
+			expect(document.activeElement).toBe(options()[0]);
+		});
+
+		it('tapping a link closes the menu, tells the product and keeps the navigation', async () => {
+			const { onselect } = setup({ items: links });
+			await openMenu();
+			const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+			options()[1].dispatchEvent(event);
+			flushSync();
+			expect(event.defaultPrevented).toBe(false);
+			expect(menu()).toBeNull();
+			expect(onselect).toHaveBeenCalledWith('two');
+		});
+
+		it('Enter on a link follows it instead of only closing', async () => {
+			const { onselect } = setup({ items: links });
+			await openMenu();
+			const click = vi.spyOn(options()[0], 'click').mockImplementation(() => {});
+			press('Enter');
+			expect(click).toHaveBeenCalled();
+		});
+	});
 });

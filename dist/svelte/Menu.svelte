@@ -13,6 +13,9 @@
 		off?: boolean;
 		/** Why an option is off, on a second line. */
 		reason?: string;
+		/** Makes the option a link: it renders `<a role="menuitem">` and still closes the menu. */
+		href?: string;
+		target?: string;
 	}
 
 	interface Props {
@@ -77,7 +80,9 @@
 			case 'Enter':
 			case ' ':
 				event.preventDefault();
-				if (current >= 0) choose(items[current].value);
+				if (current < 0) return;
+				if (items[current].href && !items[current].off) all[current].click();
+				else choose(items[current].value);
 				return;
 		}
 		if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
@@ -110,6 +115,8 @@
 	});
 </script>
 
+{#snippet content(item: Item)}{#if item.icon}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={item.icon} /></svg>{/if}{#if item.off && item.reason}<span class="t-menu-two">{item.label}<small id="{uid}-{item.value}">{item.reason}</small></span>{:else}{item.label}{/if}{/snippet}
+
 <div bind:this={wrap} style="position:relative;display:inline-block">
 	<button
 		bind:this={button}
@@ -141,16 +148,27 @@
 		>
 			{#each items as item (item.value)}
 				{#if item.separated}<hr />{/if}
-				<button
-					type="button"
-					role="menuitem"
-					tabindex="-1"
-					class={[item.danger && 'danger', item.off && 'is-off']}
-					aria-disabled={item.off ? 'true' : undefined}
-					aria-describedby={item.off && item.reason ? `${uid}-${item.value}` : undefined}
-					onclick={() => choose(item.value)}
-					>{#if item.icon}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={item.icon} /></svg>{/if}{#if item.off && item.reason}<span class="t-menu-two">{item.label}<small id="{uid}-{item.value}">{item.reason}</small></span>{:else}{item.label}{/if}</button
-				>
+				{#if item.href && !item.off}
+					<a
+						role="menuitem"
+						tabindex="-1"
+						href={item.href}
+						target={item.target}
+						rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}
+						class={[item.danger && 'danger']}
+						onclick={() => choose(item.value)}>{@render content(item)}</a
+					>
+				{:else}
+					<button
+						type="button"
+						role="menuitem"
+						tabindex="-1"
+						class={[item.danger && 'danger', item.off && 'is-off']}
+						aria-disabled={item.off ? 'true' : undefined}
+						aria-describedby={item.off && item.reason ? `${uid}-${item.value}` : undefined}
+						onclick={() => choose(item.value)}>{@render content(item)}</button
+					>
+				{/if}
 			{/each}
 		</div>
 	{/if}

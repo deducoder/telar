@@ -149,6 +149,11 @@ describe('small Stepper', () => {
 });
 
 describe('small Stepper that starts at 0', () => {
+	it('names the remove action in Spanish when the product passes no text', () => {
+		setup({ variant: 'small', value: 1, removeLabel: undefined });
+		expect(document.querySelector('button')?.getAttribute('aria-label')).toBe('Quitar');
+	});
+
 	it('keeps less visible and disabled at 0: it never becomes remove and never emits onremove', () => {
 		const onremove = vi.fn();
 		setup({ variant: 'small', value: 0, min: 0, max: 2, onremove });

@@ -27,11 +27,19 @@
 
 	const tablet = new MediaQuery('min-width: 600px');
 
+	// The page the tab leads to is the one on screen, whatever its query or hash says.
+	const here = (href: string) => {
+		const clean = (path: string) => path.replace(/\/+$/, '') || '/';
+		return clean(new URL(href, location.href).pathname) === clean(location.pathname);
+	};
+
 	function tap(e: MouseEvent, index: number) {
 		if (index !== current) {
 			onselect?.(index);
 			return;
 		}
+		// From a page below the tab, the link does its job and goes back to the tab.
+		if (!here(tabs[index].href)) return;
 		e.preventDefault();
 		(scroller ?? window).scrollTo({ top: 0, behavior: 'smooth' });
 		onreselect?.(index);

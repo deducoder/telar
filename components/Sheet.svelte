@@ -42,6 +42,8 @@
 		title: string;
 		subtitle?: string;
 		closeLabel: string;
+		/** The name of the back arrow of a section. */
+		backLabel?: string;
 		section?: boolean;
 		dirty?: boolean;
 		/** The action is saving: the sheet does not close until it ends. */
@@ -62,23 +64,51 @@
 		title,
 		subtitle,
 		closeLabel,
+		backLabel = 'Regresar',
 		section = false,
 		dirty = false,
 		busy = false,
-		discardTitle = '',
-		discardMessage = '',
-		discardLabel = '',
-		keepLabel = '',
+		discardTitle = '¿Descartar los cambios?',
+		discardMessage = 'Los cambios que no guardaste se perderán.',
+		discardLabel = 'Descartar',
+		keepLabel = 'Seguir editando',
 		onclose,
 		headerEnd,
 		action,
 		children
 	}: Props = $props();
 
+	const BACK = 'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
 	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
 
 	const wide = new MediaQuery('min-width: 1024px');
 	const desktop = $derived(wide.current);
+
+	// The phone keyboard covers the bottom of the window but not of the layout, so a sheet that sits on the bottom edge goes
+	// up by what the keyboard takes: the focused field and the action stay in view (15b Screen flows, Keyboard). A change
+	// smaller than this is the browser bar growing and shrinking, not a keyboard.
+	const KEYBOARD = 100;
+	let lift = $state(0);
+
+	$effect(() => {
+		const visual = window.visualViewport;
+		if (!open || desktop || !visual) {
+			lift = 0;
+			return;
+		}
+		const follow = () => {
+			const taken = Math.round(window.innerHeight - visual.height - visual.offsetTop);
+			lift = taken >= KEYBOARD ? taken : 0;
+		};
+		follow();
+		visual.addEventListener('resize', follow);
+		visual.addEventListener('scroll', follow);
+		return () => {
+			visual.removeEventListener('resize', follow);
+			visual.removeEventListener('scroll', follow);
+			lift = 0;
+		};
+	});
 
 	let confirming = $state(false);
 	let dy = $state(0);
@@ -185,9 +215,10 @@
 	// use the 400 slide of 05b Sheets.
 	const layout = $derived(
 		desktop
-			? 'left:50%;right:auto;bottom:auto;top:50%;width:560px;max-width:100%;transform:translate(-50%,-50%);border-radius:var(--radius-block)'
+			? 'left:50%;right:auto;bottom:auto;top:50%;width:560px;max-width:100%;max-height:calc(100% - 48px);transform:translate(-50%,-50%);border-radius:var(--radius-block)'
 			: [
-					size === 'half' ? 'max-height:66.67%' : '',
+					lift ? `bottom:${lift}px` : '',
+					size === 'half' ? (lift ? `max-height:min(66.67%, calc(100% - ${lift}px))` : 'max-height:66.67%') : '',
 					dy ? `transform:translateY(${dy}px)` : !section && sections > 0 ? 'transform:translateX(-100%)' : '',
 					dy ? 'transition:none' : 'transition:transform var(--motion-slide) var(--ease-out)'
 				]
@@ -235,8 +266,8 @@
 	<span class="grab" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div class="t-sheet-head" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}>
-		<button type="button" class="t-iconbtn" aria-label={closeLabel} aria-disabled={busy ? 'true' : undefined} onclick={attempt}>
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg>
+		<button type="button" class="t-iconbtn" aria-label={section ? backLabel : closeLabel} aria-disabled={busy ? 'true' : undefined} onclick={attempt}>
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={section ? BACK : CLOSE} /></svg>
 		</button>
 		<div>
 			<h4>{title}</h4>

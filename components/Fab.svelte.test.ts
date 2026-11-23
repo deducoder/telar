@@ -115,4 +115,22 @@ describe('Fab', () => {
 		cmp = undefined;
 		expect(spy).toHaveBeenCalledWith('scroll', expect.any(Function));
 	});
+
+	it('with href it is a link with the same look and name', () => {
+		render({ href: '/new' });
+		expect(fab()!.tagName).toBe('A');
+		expect(fab()!.getAttribute('href')).toBe('/new');
+		expect(fab()!.hasAttribute('type')).toBe(false);
+		expect(fab()!.className).toContain('t-btn t-btn--primary t-btn--icon t-fab');
+		expect(fab()!.getAttribute('aria-label')).toBe('Create');
+		expect(fab()!.querySelector('.lbl')!.textContent).toBe('Create');
+	});
+
+	it('with href it folds on scrolling down and extends on scrolling up like the button', () => {
+		render({ href: '/new' });
+		scrollTo(100);
+		expect(folded()).toBe(true);
+		scrollTo(40);
+		expect(folded()).toBe(false);
+	});
 });

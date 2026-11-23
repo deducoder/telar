@@ -14,6 +14,22 @@ describe('telar.css pieces from the canvas', () => {
 		expect(found).toEqual(expected);
 	});
 
+	it('anchors the veil, the sheet, the action sheet and the dialog to the window, the dialog above the sheet', () => {
+		for (const piece of ['.t-veil', '.t-sheet', '.t-actsheet', '.t-dialog']) {
+			const rule = css.match(new RegExp(`(^|\\n)\\${piece}\\{[^}]*\\}`));
+			expect(rule?.[0], piece).toContain('position:fixed');
+		}
+		expect(css).toContain('.t-veil,.t-sheet,.t-actsheet{z-index:3}');
+		expect(css).toContain('.t-veil:has(+.t-dialog),.t-dialog{z-index:4}');
+	});
+
+	it('draws the date and the time fields like any other input, which Safari on the iPhone does not do on its own', () => {
+		expect(css).toContain('.t-input[type="date"]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;text-align:left}');
+		expect(css).toContain('.t-input[type="date"]::-webkit-date-and-time-value{text-align:left;min-height:24px}');
+		expect(css).toContain('.t-range input[type="time"]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;max-width:100%;text-align:left}');
+		expect(css).toContain('.t-range input[type="time"]::-webkit-date-and-time-value{text-align:left;min-height:24px}');
+	});
+
 	it('draws the separator of the menu and of the action sheet with one rule, as the canvas does from v103', () => {
 		expect(css).toContain('.t-menu hr,.t-actsheet hr{margin:4px 0;border:0;border-top:1px solid var(--line)}');
 	});

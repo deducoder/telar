@@ -5,6 +5,8 @@ interface Props {
     title: string;
     subtitle?: string;
     closeLabel: string;
+    /** The name of the back arrow of a section. */
+    backLabel?: string;
     section?: boolean;
     dirty?: boolean;
     /** The action is saving: the sheet does not close until it ends. */

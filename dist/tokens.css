@@ -24,7 +24,6 @@
   --surface-alt:var(--lino);
   --surface-raised:var(--papel);
   --surface-inset:var(--lino);
-  --surface-float:var(--hilo);
   --text:var(--tinta);
   --text-muted:var(--humo);
   --line:var(--hilo);
@@ -112,7 +111,6 @@
   --surface-alt:var(--carbon);
   --surface-raised:var(--carbon);
   --surface-inset:var(--tinta);
-  --surface-float:var(--ceniza);
   --text:var(--papel);
   --text-muted:var(--piedra);
   --line:var(--ceniza);
@@ -136,7 +134,6 @@
   --surface-alt:var(--carbon);
   --surface-raised:var(--carbon);
   --surface-inset:var(--tinta);
-  --surface-float:var(--ceniza);
   --text:var(--papel);
   --text-muted:var(--piedra);
   --line:var(--ceniza);
@@ -161,7 +158,6 @@
   --surface-alt:var(--carbon);
   --surface-raised:var(--carbon);
   --surface-inset:var(--tinta);
-  --surface-float:var(--ceniza);
   --text:var(--papel);
   --text-muted:var(--piedra);
   --line:var(--ceniza);
@@ -186,7 +182,6 @@
   --surface-alt:var(--lino);
   --surface-raised:var(--papel);
   --surface-inset:var(--lino);
-  --surface-float:var(--hilo);
   --text:var(--tinta);
   --text-muted:var(--humo);
   --line:var(--hilo);

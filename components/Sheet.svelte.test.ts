@@ -124,7 +124,8 @@ describe('Sheet', () => {
 		expect(onclose).not.toHaveBeenCalled();
 		const dialog = document.querySelector('[role="alertdialog"]') as HTMLElement;
 		expect(dialog.querySelector('h4')?.textContent).toBe('Discard changes?');
-		expect(Number(dialog.style.zIndex)).toBeGreaterThan(Number(sheet().style.zIndex));
+		expect(dialog.style.zIndex).toBe('');
+		expect(sheet().style.zIndex).toBe('');
 		const [discard, keep] = Array.from(dialog.querySelectorAll<HTMLElement>('button'));
 		keep.click();
 		flushSync();
@@ -156,6 +157,101 @@ describe('Sheet', () => {
 		show({ title: 'Three', section: true });
 		expect(sheets().map((s) => s.getAttribute('aria-label'))).toEqual(['Base', 'One', 'Three']);
 		void one;
+	});
+
+	it('goes back from a section with an arrow named "Regresar", and keeps the X for a sheet that is not a section', () => {
+		show({ title: 'Base' });
+		show({ title: 'Hours', section: true });
+		const back = sheets()[1].querySelector('.t-sheet-head')!.firstElementChild as HTMLElement;
+		expect(back.getAttribute('aria-label')).toBe('Regresar');
+		expect(back.querySelector('path')?.getAttribute('d')).toBe('m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z');
+		const base = sheets()[0].querySelector('.t-sheet-head')!.firstElementChild as HTMLElement;
+		expect(base.getAttribute('aria-label')).toBe('Close');
+		expect(base.querySelector('path')?.getAttribute('d')).not.toBe(back.querySelector('path')?.getAttribute('d'));
+	});
+
+	it('lets a product name the back arrow of a section', () => {
+		show({ title: 'Base' });
+		show({ title: 'Hours', section: true, backLabel: 'Back' });
+		expect(sheets()[1].querySelector('.t-sheet-head')!.firstElementChild?.getAttribute('aria-label')).toBe('Back');
+	});
+
+	it('closes the section when the arrow is pressed', () => {
+		show({ title: 'Base' });
+		const { onclose } = show({ title: 'Hours', section: true });
+		(sheets()[1].querySelector('.t-sheet-head')!.firstElementChild as HTMLElement).click();
+		flushSync();
+		expect(onclose).toHaveBeenCalledTimes(1);
+	});
+
+	/** A visual viewport that a test can shrink, as a phone keyboard does. */
+	function keyboard() {
+		const listeners = new Map<string, Set<() => void>>();
+		const viewportBox = {
+			height: 800,
+			offsetTop: 0,
+			addEventListener: (type: string, listener: () => void) => {
+				if (!listeners.has(type)) listeners.set(type, new Set());
+				listeners.get(type)!.add(listener);
+			},
+			removeEventListener: (type: string, listener: () => void) => listeners.get(type)?.delete(listener)
+		};
+		Object.defineProperty(window, 'visualViewport', { value: viewportBox, configurable: true });
+		Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+		return {
+			set(height: number, offsetTop = 0) {
+				viewportBox.height = height;
+				viewportBox.offsetTop = offsetTop;
+				for (const type of ['resize', 'scroll']) listeners.get(type)?.forEach((listener) => listener());
+				flushSync();
+			},
+			listeners: () => [...listeners.values()].reduce((sum, set) => sum + set.size, 0)
+		};
+	}
+
+	it('lifts its bottom edge above the phone keyboard while it is open, and goes back when it closes', () => {
+		const phone = keyboard();
+		show({ action });
+		expect(sheet().style.bottom).toBe('');
+		phone.set(480);
+		expect(sheet().style.bottom).toBe('320px');
+		expect(sheet().style.maxHeight).toBe('min(66.67%, 100% - 320px)');
+		phone.set(800);
+		expect(sheet().style.bottom).toBe('');
+	});
+
+	it('follows the viewport when the page scrolls under the keyboard', () => {
+		const phone = keyboard();
+		show();
+		phone.set(480, 40);
+		expect(sheet().style.bottom).toBe('280px');
+	});
+
+	it('ignores a small change of the viewport, which is the browser bar and not a keyboard', () => {
+		const phone = keyboard();
+		show();
+		phone.set(740);
+		expect(sheet().style.bottom).toBe('');
+	});
+
+	it('does not move the desktop panel, and stops listening when it closes', () => {
+		viewport(true);
+		const phone = keyboard();
+		show();
+		phone.set(480);
+		expect(sheet().style.bottom).toBe('auto');
+		for (const m of mounted.splice(0)) unmount(m);
+		expect(phone.listeners()).toBe(0);
+	});
+
+	it('asks in Spanish before closing with unsaved changes when the product passes no texts', async () => {
+		show({ dirty: true, discardTitle: undefined, discardMessage: undefined, discardLabel: undefined, keepLabel: undefined });
+		escape();
+		await tick();
+		const dialog = document.querySelector('[role="alertdialog"]') as HTMLElement;
+		expect(dialog.querySelector('h4')?.textContent).toBe('¿Descartar los cambios?');
+		expect(dialog.querySelector('p')?.textContent).toBe('Los cambios que no guardaste se perderán.');
+		expect(Array.from(dialog.querySelectorAll('button')).map((button) => button.textContent?.trim())).toEqual(['Descartar', 'Seguir editando']);
 	});
 
 	it('is a centered panel of 560 from 1024 up', () => {
