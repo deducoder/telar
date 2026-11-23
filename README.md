@@ -146,7 +146,7 @@ import Dialog from "telar/components/Dialog.svelte";
 
 Textos del producto: `title`, `message`, `confirmLabel` y `cancelLabel`.
 
-Pregunta que bloquea. `destructive` cambia el estilo del botón de confirmar; `onconfirm` y `oncancel` resuelven la pregunta.
+Pregunta que bloquea. `message` es un texto, o un snippet cuando el mensaje necesita más que texto: se dibuja en el lugar del mensaje y sigue siendo la descripción del diálogo. `destructive` cambia el estilo del botón de confirmar; `onconfirm` y `oncancel` resuelven la pregunta.
 
 ### Days
 
