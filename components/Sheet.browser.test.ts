@@ -7,6 +7,46 @@ const phone = { width: 360, height: 760, touch: true } as const;
 const closed = (page: Awaited<ReturnType<typeof openFixture>>) =>
 	page.evaluate(() => (window as unknown as { __closed: boolean }).__closed);
 
+describe('Sheet without a straight cut', () => {
+	const below = () => {
+		const s = getComputedStyle(document.querySelector('.t-sheet')!, '::after');
+		return { content: s.content, top: s.top, height: s.height, background: s.backgroundColor, shadow: s.boxShadow };
+	};
+
+	it('carries its own surface from 1 px above its bottom edge on a phone, and not on a desktop', async () => {
+		const phoneSheet = await openFixture('SheetFixture', phone);
+		try {
+			const sheet = await phoneSheet.rect('.t-sheet');
+			const after = await phoneSheet.evaluate(below);
+			expect(after.content).not.toBe('none');
+			expect(parseFloat(after.top)).toBeCloseTo(sheet.height - 1, 0);
+			expect(parseFloat(after.height)).toBeCloseTo(sheet.height, 0);
+			expect(after.background).not.toBe('rgba(0, 0, 0, 0)');
+		} finally {
+			await phoneSheet.close();
+		}
+		const desktop = await openFixture('SheetFixture', { width: 1280, height: 800 });
+		try {
+			const after = await desktop.evaluate(below);
+			expect(after.content).toBe('none');
+		} finally {
+			await desktop.close();
+		}
+	});
+
+	it('in dark carries the side lines of the outline instead of the bottom one', async () => {
+		const page = await openFixture('SheetFixture', { ...phone, theme: 'dark' });
+		try {
+			const { shadow } = await page.evaluate(below);
+			expect(shadow.match(/inset/g)?.length).toBe(2);
+			expect(shadow).toMatch(/1px 0px 0px 0px/);
+			expect(shadow).toMatch(/-1px 0px 0px 0px/);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('Sheet with a finger', () => {
 	it('follows the finger from the handle', async () => {
 		const page = await openFixture('SheetFixture', phone);
