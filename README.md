@@ -510,6 +510,26 @@ Texto del producto: `toast`, un objeto con `id`, `tone` (`ok`, `info` o `error`)
 
 Se cierra solo a los 4 s, o a los 6 s si tiene Deshacer. Se pausa con el puntero o el foco encima. `ondismiss` recibe el `id`; el producto tiene un solo `toast` a la vez, o `null`.
 
+### Toolbar
+
+```js
+import Toolbar from "telar/components/Toolbar.svelte";
+```
+
+Textos del producto: `searchLabel` (el marcador y el nombre de la búsqueda), `viewsLabel` y el `label` de cada una de las `views`.
+
+La barra de herramientas de escritorio (`t-toolbar`): la búsqueda (`t-affix`, `search` enlazable, `onsearch`) al inicio y, al final de la misma línea, las vistas como `t-seg t-seg--icons` (por ejemplo lista y cuadrícula; cada una con su `icon`, `view` enlazable y `onview`). Sin `views` no hay control. Las píldoras del snippet `pills` van en su propia fila (`t-toolbar-pills`), debajo.
+
+### WideRows
+
+```js
+import WideRows from "telar/components/WideRows.svelte";
+```
+
+Textos del producto: `label` y, de cada columna de `columns`, su `label`; los textos de `rows` los pone el producto.
+
+Una lista ancha de escritorio como filas con columnas (`t-wrows`): un encabezado (`t-wrows-head`) y una fila (`t-wrow`, un enlace) por elemento de `rows`, todas sobre las mismas columnas, que salen de `--t-cols` (el valor de `cols`: una pista por columna y una más para el final de la fila). La primera columna es la principal y lleva debajo su `note`; las columnas `numeric` se alinean a la derecha (`t-num`). Cada fila es una superficie, nunca una tabla con líneas. La fila de `current` lleva el contorno de acento. Con `onopen` tocar una fila avisa su `id` en lugar de seguir el enlace. Al final de cada fila va un chevron, o lo que dibuje el snippet `end`.
+
 ### Tooltip
 
 ```js
