@@ -41,6 +41,7 @@
   --veil:rgba(20,18,16,.4);
   --state-to:var(--tinta);
   --elevation:0 1px 2px #1412100d, 0 6px 16px #1412100f;
+  --elevation-filter:drop-shadow(0 1px 2px #1412100d) drop-shadow(0 6px 16px #1412100f);
   --shadow-float:0 8px 24px rgba(20,18,16,.16);
   --space-1:4px;
   --space-2:8px;
@@ -63,6 +64,8 @@
   --size-button-primary:56px;
   --size-field:52px;
   --ease-out:cubic-bezier(.32,.72,0,1);
+  --ease-in:cubic-bezier(.3,0,.8,.15);
+  --spring:linear(0,0.0216,0.0773,0.1555,0.2465,0.3432,0.44,0.5329,0.6192,0.6971,0.7659,0.8251,0.8751,0.9164,0.9496,0.9757,0.9955,1.01,1.0201,1.0266,1.0301,1.0315,1.0312,1.0297,1.0274,1.0246,1.0215,1.0185,1.0155,1.0127,1.0102,1.0079,1.006,1.0043,1.003,1.0018,1.001,1.0003,0.9998,0.9994,1);
   --ease-fold:cubic-bezier(.4,0,.2,1);
   --motion-fast:150ms;
   --motion-base:200ms;
@@ -127,6 +130,7 @@
   --veil:rgba(0,0,0,.6);
   --state-to:var(--papel);
   --elevation:none;
+  --elevation-filter:none;
   --shadow-float:0 8px 24px rgba(0,0,0,.5);
 }
 [data-theme="dark"] .telar:not([data-theme]){
@@ -150,6 +154,7 @@
   --veil:rgba(0,0,0,.6);
   --state-to:var(--papel);
   --elevation:none;
+  --elevation-filter:none;
   --shadow-float:0 8px 24px rgba(0,0,0,.5);
 }
 @media (prefers-color-scheme:dark){
@@ -174,6 +179,7 @@
   --veil:rgba(0,0,0,.6);
   --state-to:var(--papel);
   --elevation:none;
+  --elevation-filter:none;
   --shadow-float:0 8px 24px rgba(0,0,0,.5);
 }
 }
@@ -198,6 +204,7 @@
   --veil:rgba(20,18,16,.4);
   --state-to:var(--tinta);
   --elevation:0 1px 2px #1412100d, 0 6px 16px #1412100f;
+  --elevation-filter:drop-shadow(0 1px 2px #1412100d) drop-shadow(0 6px 16px #1412100f);
   --shadow-float:0 8px 24px rgba(20,18,16,.16);
 }
 .telar[data-accent="anil"]{
