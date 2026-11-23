@@ -1,11 +1,24 @@
 <script lang="ts">
-	import { untrack, type Snippet } from 'svelte';
+	import { tick, untrack, type Snippet } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import Layer from './Layer.svelte';
+	import Dialog from './Dialog.svelte';
 	import Sheet from './Sheet.svelte';
 	import { desk } from './desktop-state.svelte';
 
 	type Mode = 'panel' | 'dialog';
+
+	interface Confirmation {
+		title: string;
+		message: string;
+		confirmLabel: string;
+		/** What takes the person back to the detail: "Back". */
+		cancelLabel: string;
+		destructive?: boolean;
+		onconfirm?: () => void;
+		/** The person went back: the product drops the confirmation. */
+		oncancel?: () => void;
+	}
 
 	interface Props {
 		/** Whether the detail is open. A sheet and the dialog need it: on desktop the panel exists while the product renders it. */
@@ -29,6 +42,8 @@
 		view?: Mode;
 		/** Where the mode is kept on this device. */
 		viewKey?: string;
+		/** A question to confirm before something happens. Never two dialogs at once: over a panel or a sheet it opens on top; over the view dialog it takes its place under the same veil, and going back returns the view dialog as it was. */
+		confirmation?: Confirmation;
 		onoptions?: () => void;
 		onview?: (mode: Mode) => void;
 		onclose?: () => void;
@@ -53,6 +68,7 @@
 		actions,
 		view = $bindable(),
 		viewKey,
+		confirmation,
 		onoptions,
 		onview,
 		onclose,
@@ -90,10 +106,28 @@
 		onview?.(mode);
 	}
 
+	function cancelConfirmation() {
+		confirmation?.oncancel?.();
+	}
+
+	function confirmIt() {
+		confirmation?.onconfirm?.();
+	}
+
 	function close() {
 		open = false;
 		onclose?.();
 	}
+
+	// The confirmation that takes the place of the view dialog gets the focus, and the detail gets it back when the person goes back.
+	$effect(() => {
+		if (!dialog) return;
+		const asking = !!confirmation;
+		tick().then(() => {
+			const layer = document.querySelector<HTMLElement>('.t-dialog');
+			(asking ? layer?.querySelector<HTMLElement>('[data-initial]') : layer?.querySelector<HTMLElement>('.t-sidepanel-head button'))?.focus();
+		});
+	});
 
 	// An open panel collapses the navigation; the navigation comes back when the panel goes.
 	const inFlow = $derived(wide.current && !dialog);
@@ -138,17 +172,49 @@
 	{#if tablet.current}{@render viewButton()}{/if}
 {/snippet}
 
+{#snippet confirmDialog()}
+	{#if confirmation}
+		<Dialog
+			open
+			title={confirmation.title}
+			message={confirmation.message}
+			confirmLabel={confirmation.confirmLabel}
+			cancelLabel={confirmation.cancelLabel}
+			destructive={confirmation.destructive}
+			onconfirm={confirmIt}
+			oncancel={cancelConfirmation}
+		/>
+	{/if}
+{/snippet}
+
 {#if dialog}
-	<Layer {open} role="dialog" class="t-dialog t-dialog--view" motion="panel" labelledby="{uid}-title" onclose={close}>
-		{@render content()}
+	<!-- The confirmation takes the place of the view dialog in the same layer, so there is one dialog and one veil; the detail stays mounted, out of sight. -->
+	<Layer
+		{open}
+		role={confirmation ? 'alertdialog' : 'dialog'}
+		class={confirmation ? 't-dialog' : 't-dialog t-dialog--view'}
+		motion="panel"
+		labelledby={confirmation ? `${uid}-ctitle` : `${uid}-title`}
+		describedby={confirmation ? `${uid}-cmessage` : undefined}
+		onclose={confirmation ? cancelConfirmation : close}
+	>
+		<div style:display={confirmation ? 'none' : 'contents'}>{@render content()}</div>
+		{#if confirmation}
+			<h4 id="{uid}-ctitle">{confirmation.title}</h4>
+			<p id="{uid}-cmessage">{confirmation.message}</p>
+			<button type="button" class="t-btn t-btn--block {confirmation.destructive ? 't-btn--destructive' : 't-btn--primary'}" data-initial={confirmation.destructive ? undefined : ''} onclick={confirmIt}>{confirmation.confirmLabel}</button>
+			<button type="button" class="t-btn t-btn--text" data-initial={confirmation.destructive ? '' : undefined} onclick={cancelConfirmation}>{confirmation.cancelLabel}</button>
+		{/if}
 	</Layer>
 {:else if wide.current}
 	<aside class="t-sidepanel" aria-label={label}>
 		{@render content()}
 	</aside>
+	{@render confirmDialog()}
 {:else}
 	<Sheet bind:open {title} subtitle={time} {closeLabel} {onclose} headerEnd={sheetEnd} action={actions}>
 		{#if status}{@render status()}{/if}
 		{@render children()}
 	</Sheet>
+	{@render confirmDialog()}
 {/if}
