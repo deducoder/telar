@@ -37,15 +37,15 @@ describe('Sheet movement of the canvas', () => {
 		}
 	});
 
-	it('closes by going down in 200 ms while the veil leaves', async () => {
+	it('closes by going down in 260 ms while the veil leaves', async () => {
 		const page = await openFixture('SheetMotionFixture', phone);
 		try {
 			await page.raw.click('#open');
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
 			const all = (await page.raw.evaluate(playing(`() => document.querySelector('.t-sheet-head button').click()`))) as Playing[];
-			expect(sheetOf(all)).toMatchObject({ duration: 200 });
+			expect(sheetOf(all)).toMatchObject({ duration: 260 });
 			expect(sheetOf(all)!.frames.join(' ')).toContain('translateY');
-			expect(veilOf(all)?.duration).toBe(200);
+			expect(veilOf(all)?.duration).toBe(260);
 		} finally {
 			await page.close();
 		}
@@ -212,6 +212,38 @@ describe('Sheet movement of the canvas', () => {
 			const fades = all.filter((one) => one.layer.includes('t-sheet') && one.frames.length > 2);
 			expect(fades.map((one) => one.duration)).toEqual([120]);
 			expect(fades.map((one) => one.frames.join(' ')).join(' ')).not.toContain('translate');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('sheet exit', () => {
+	it('uses --ease-exit, which keeps accelerating: it has covered less than a tenth of its way after a quarter of the time and leaves faster than it comes', async () => {
+		const page = await openFixture('SheetMotionFixture', phone);
+		try {
+			expect(await page.variable('.telar', '--motion-exit')).toBe('260ms');
+			expect(await page.variable('.telar', '--ease-exit')).toBe('cubic-bezier(.4,0,.7,.4)');
+			await page.raw.click('#open');
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
+			const all = (await page.raw.evaluate(playing(`() => document.querySelector('.t-sheet-head button').click()`))) as Playing[];
+			const sheet = sheetOf(all)!;
+			expect(sheet.duration).toBe(260);
+			const at = (index: number) => parseFloat(sheet.frames[index].match(/translateY\((-?[\d.]+)%\)/)![1]);
+			expect(at(Math.round((sheet.frames.length - 1) / 4))).toBeLessThan(10);
+			expect(at(Math.round((sheet.frames.length - 1) / 2))).toBeLessThan(45);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stays 200 ms for the dialog and the desktop panel', async () => {
+		const page = await openFixture('SheetMotionFixture', { width: 1100, height: 760 });
+		try {
+			await page.raw.click('#open');
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
+			const all = (await page.raw.evaluate(playing(`() => document.querySelector('.t-sheet-head button').click()`))) as Playing[];
+			expect(sheetOf(all)!.duration).toBe(200);
 		} finally {
 			await page.close();
 		}
