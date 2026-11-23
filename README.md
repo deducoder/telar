@@ -124,6 +124,16 @@ Texto del producto: el `children` (la etiqueta) y `busyLabel`, el verbo en gerun
 
 Pinta el mismo marcado que el uso solo con clases (`t-btn` más `t-btn--primary`, `secondary`, `destructive` o `text`, según `variant`, y `block`, `small`). Con `busy` la acción espera al servidor: desde ese instante ignora los toques y lleva `aria-disabled`, sin usar `disabled` para que siga enfocable. Si la espera pasa de 300 ms, y solo entonces, lleva `is-busy` con el `t-spin` antes de la etiqueta y `aria-busy`; la etiqueta pasa a `busyLabel` (sin ella se queda la normal, nunca el spinner solo). Una espera más corta nunca lo muestra. Al volver `busy` a `false`, por éxito o por error, regresa de inmediato a su verbo. Conserva relleno, color y alto del reposo: no se atenúa. Con menos movimiento el `t-spin` no gira, pulsa en opacidad.
 
+### Card
+
+```js
+import Card from "telar/components/Card.svelte";
+```
+
+Textos del producto: `title`, `time`, `summary`, `totalLabel`, `totalHelp`, `total` y `help`.
+
+La tarjeta con acciones de un tablero (`t-card t-card--act`) a alto fijo: con `fixed` (por omisión) mide 252 igual en teléfono, tableta y escritorio (`t-card--fixed`). Lleva el encabezado (`title` y `time`; en `end` va una insignia o el botón de opciones), una línea de resumen (`summary`, cortada con puntos suspensivos si no cabe), el total con su ayuda y, abajo, los botones del snippet `actions` (los botones van sueltos, sin envoltorio: se reparten en dos columnas) o, sin ellos, una línea de ayuda (`help`). No tiene control para expandir. Toda la tarjeta se toca o se activa con Enter o Espacio para abrir su detalle (`onopen`); sus botones actúan sin abrirlo. Con `current` (su detalle está abierto) lleva `aria-current="true"` y el contorno de acento.
+
 ### CodeDisplay
 
 ```js
@@ -372,7 +382,7 @@ Textos del producto: `title`, `closeLabel` y `subtitle`, que es opcional y va ba
 
 Se mueve como dicta la tabla Movement de 05b Sheets, con los valores de los tokens de movimiento: sube desde abajo en 400 ms, baja en 200 ms, una sección entra por la derecha en 400 ms mientras la hoja se hace a un lado, crecer usa los mismos 400 ms, y una hoja soltada antes del punto de cierre regresa en 400 ms con `--spring` (un rebote de 3 %), mientras que jalarla hacia arriba se mueve solo una cuarta parte del dedo, y con menos movimiento todo es un fundido de 120 ms. En desktop el panel centrado aparece con un fundido y sube 8 px en 200 ms, y se va con un fundido de 200 ms. La hoja y la hoja de acciones del teléfono salen en 260 ms (`--motion-exit`) con `--ease-exit`, que sigue acelerando y sale más rápido de lo que entra, y lo hacen desde donde quedaron si se soltaron lejos; todo lo demás que sale usa `--ease-in` en 200 ms: arranca despacio y acelera. El diálogo se mueve así en cualquier pantalla, y la hoja de acciones en móvil se mueve como la hoja.
 
-Una hoja con `section` regresa con una flecha (`arrow_back`) en lugar de la X, y su nombre accesible es `backLabel`, "Regresar" si no se pasa.
+Una hoja con `section` regresa con una flecha (`arrow_back`) en lugar de la X, y su nombre accesible es `backLabel`, "Regresar" si no se pasa. Con una hoja debajo, en el teléfono ocupa la misma altura y el mismo lugar que la hoja de la que sale, media o extendida; entra desde la derecha sin que cambien la altura ni el velo, y al regresar la hoja sigue a la altura en que estaba.
 
 En un teléfono, con el teclado abierto, la hoja sube su borde inferior lo que el teclado tapa (lo calcula con `visualViewport`), así que el campo enfocado y la acción siguen a la vista; al cerrarse el teclado vuelve a su lugar. La hoja y su velo siguen el borde inferior de la pantalla visible en las dos direcciones y por cualquier cantidad: hacia arriba con el teclado o la barra del navegador, y hacia abajo cuando la pantalla visible termina más abajo que el layout.
 
@@ -500,6 +510,26 @@ Texto del producto: `toast`, un objeto con `id`, `tone` (`ok`, `info` o `error`)
 
 Se cierra solo a los 4 s, o a los 6 s si tiene Deshacer. Se pausa con el puntero o el foco encima. `ondismiss` recibe el `id`; el producto tiene un solo `toast` a la vez, o `null`.
 
+### Toolbar
+
+```js
+import Toolbar from "telar/components/Toolbar.svelte";
+```
+
+Textos del producto: `searchLabel` (el marcador y el nombre de la búsqueda), `viewsLabel` y el `label` de cada una de las `views`.
+
+La barra de herramientas de escritorio (`t-toolbar`): la búsqueda (`t-affix`, `search` enlazable, `onsearch`) al inicio y, al final de la misma línea, las vistas como `t-seg t-seg--icons` (por ejemplo lista y cuadrícula; cada una con su `icon`, `view` enlazable y `onview`). Sin `views` no hay control. Las píldoras del snippet `pills` van en su propia fila (`t-toolbar-pills`), debajo.
+
+### WideRows
+
+```js
+import WideRows from "telar/components/WideRows.svelte";
+```
+
+Textos del producto: `label` y, de cada columna de `columns`, su `label`; los textos de `rows` los pone el producto.
+
+Una lista ancha de escritorio como filas con columnas (`t-wrows`): un encabezado (`t-wrows-head`) y una fila (`t-wrow`, un enlace) por elemento de `rows`, todas sobre las mismas columnas, que salen de `--t-cols` (el valor de `cols`: una pista por columna y una más para el final de la fila). La primera columna es la principal y lleva debajo su `note`; las columnas `numeric` se alinean a la derecha (`t-num`). Cada fila es una superficie, nunca una tabla con líneas. La fila de `current` lleva el contorno de acento. Con `onopen` tocar una fila avisa su `id` en lugar de seguir el enlace. Al final de cada fila va un chevron, o lo que dibuje el snippet `end`.
+
 ### Tooltip
 
 ```js
@@ -529,6 +559,18 @@ import Upload from "telar/components/Upload.svelte";
 Textos del producto: `hint`, `accept`, `emptyLabel`, `retryLabel`, `editLabel`, `editAriaLabel`, `chooseAnotherLabel`, `removeLabel`, `progressLabel` y `rejectedText`.
 
 `image` es la imagen elegida; `progress` va de 0 a 100 mientras el producto sube, y `error` dice qué falló. `maxBytes` limita el tamaño. `centered` lo muestra centrado, con su menú debajo, para la foto de un perfil; sin él va a la izquierda, como en un formulario. `round` es la foto de perfil: la misma caja de 120 con borde redondo (`t-upload--round`) y los mismos estados, centrada con su menú debajo; vacía lleva el ícono add_a_photo y el `emptyLabel` ("Subir foto"), la barra de subida queda dentro del círculo y, si falla, `retryLabel` ("Reintentar") es el texto de reintentar; sin él dice `chooseAnotherLabel`. Solo para la foto de perfil: en cualquier otro lugar la carga sigue cuadrada y a la izquierda. Una carga redonda no dibuja ayuda salvo que el producto pase `hint` (por ejemplo "Se ve en círculo"), para que dentro de `Identity` la foto y el nombre queden a 16: ahí no se pasa `hint`, y si el producto quiere una ayuda la pone fuera de la identidad, nunca entre la foto y el nombre; un error de la subida sí se dice siempre. `onselect` recibe el archivo y `onremove` quita la imagen.
+
+### WeekView
+
+```js
+import WeekView from "telar/components/WeekView.svelte";
+```
+
+Textos del producto: `label` (el nombre de la semana para un lector de pantalla) y, de cada elemento de `days`, `weekday` y `date`; los `title` y `time` de sus `events` también los pone el producto. Para la barra: `title`, `prevLabel`, `nextLabel`, `todayLabel`, `viewsLabel` y el `label` de cada una de las `views`.
+
+La semana como columnas de día (`t-week`): un encabezado con el día y la fecha (el de `today` lleva `aria-current` y el acento), las horas a la izquierda y un bloque sólido por día (`t-week-day`) con líneas de hora a 12 de cada borde. `days` lleva siete elementos; el de `off` (como el fin de semana) es un bloque más tenue. Cada evento (`t-week-ev`) es una superficie simple con su título y su hora, puesto por `start` y `end` en minutos desde la medianoche, sin acento ni colores por tipo. La línea de la hora actual (`t-week-now`, con acento) va solo en el día que trae `now`. `startHour`, `endHour` y `hourHeight` (64) fijan el rango y la escala.
+
+Con `title` arriba va la barra (`t-toolbar`): flechas (`onprev`, `onnext`), el rango, Hoy (`ontoday`) y, al final, el control segmentado de `views` (por ejemplo Día, Semana y Mes; `view` enlazable y `onview`). El componente solo pinta la semana: elegir otra vista y cambiar el rango lo hace el producto.
 
 ### WalletButton
 
