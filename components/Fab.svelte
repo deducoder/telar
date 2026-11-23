@@ -21,6 +21,21 @@
 	const FOLD_AFTER = 24;
 	let folded = $state(false);
 
+	// The button keeps its layout width and folds by moving three pieces with transform. How far they move
+	// comes from its own width: the icon goes to the middle of the 56 circle on the right edge, the label with it.
+	let fab = $state<HTMLElement>();
+	let width = $state(0);
+	$effect(() => {
+		if (!fab) return;
+		void label;
+		width = fab.offsetWidth;
+		if (typeof ResizeObserver === 'undefined') return;
+		const watch = new ResizeObserver(() => (width = fab!.offsetWidth));
+		watch.observe(fab);
+		return () => watch.disconnect();
+	});
+	const measures = $derived(width ? `--t-fold:${Math.max(width - 72, 0)}px;--t-span:${Math.max(width - 56, 0)}px` : undefined);
+
 	$effect(() => {
 		const el: HTMLElement | Window = scroller ?? window;
 		const top = () => (scroller ? scroller.scrollTop : window.scrollY);
@@ -37,6 +52,7 @@
 </script>
 
 {#snippet face()}
+	<span class="t-fab-l"></span><span class="t-fab-m"></span><span class="t-fab-r"></span>
 	<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={icon} /></svg>
 	<span class="lbl">{label}</span>
 {/snippet}
@@ -45,6 +61,8 @@
 	<div class="t-fab-wrap" class:t-fab-wrap--tabs={withTabBar}>
 		{#if href !== undefined}
 			<a
+				bind:this={fab}
+				style={measures}
 				class="t-btn t-btn--primary t-btn--icon t-fab"
 				class:is-collapsed={folded}
 				aria-label={label}
@@ -57,6 +75,8 @@
 			</a>
 		{:else}
 			<button
+				bind:this={fab}
+				style={measures}
 				type="button"
 				class="t-btn t-btn--primary t-btn--icon t-fab"
 				class:is-collapsed={folded}
