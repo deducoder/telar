@@ -208,10 +208,7 @@ export class FixturePage {
 				await frame();
 				await send('move', at);
 			},
-			up: async () => {
-				await frame();
-				await send('up');
-			}
+			up: () => send('up')
 		};
 	}
 
