@@ -3,6 +3,7 @@ import { closeHarness, openFixture } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
+const settled = (page: Awaited<ReturnType<typeof openFixture>>) => page.raw.waitForFunction(() => document.getAnimations().every((one) => one.playState !== 'running'));
 const fill = async (page: Awaited<ReturnType<typeof openFixture>>, selector: string) => (await page.style(selector, ['backgroundColor'])).backgroundColor;
 
 describe.each(['light', 'dark'])('primary icon button in %s', (theme) => {
@@ -13,10 +14,12 @@ describe.each(['light', 'dark'])('primary icon button in %s', (theme) => {
 			expect(rest).toBe(await fill(page, '#text'));
 			const box = await page.rect('#icon');
 			await page.raw.mouse.move(box.left + box.width / 2, box.top + box.height / 2);
+			await settled(page);
 			const hovered = await fill(page, '#icon');
 			expect(hovered).not.toBe(rest);
 			const text = await page.rect('#text');
 			await page.raw.mouse.move(text.left + text.width / 2, text.top + text.height / 2);
+			await settled(page);
 			expect(hovered).toBe(await fill(page, '#text'));
 		} finally {
 			await page.close();
