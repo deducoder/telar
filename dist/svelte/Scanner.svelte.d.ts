@@ -7,6 +7,8 @@ interface Props {
     hint: string;
     /** The action that is always there, like "Type the code". */
     typeLabel: string;
+    /** The dialog's accessible name. */
+    label?: string;
     deniedTitle: string;
     deniedText: string;
     /** True while the product shows its result sheet: nothing is read and the camera dims. */
