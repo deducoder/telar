@@ -136,3 +136,32 @@ describe('a tall sheet on desktop', () => {
 		}
 	});
 });
+
+describe('Sheet with an action', () => {
+	it('submits with Enter in a single-line field, as it does when the action is pressed', async () => {
+		const page = await openFixture('SheetFormFixture', { width: 390, height: 700 });
+		try {
+			const submitted = () => page.evaluate(() => (window as unknown as { __submitted: number }).__submitted);
+			await page.raw.click('#name');
+			await page.raw.keyboard.type('Ana');
+			await page.raw.keyboard.press('Enter');
+			expect(await submitted()).toBe(1);
+			await page.raw.click('.t-sheet .t-btn--primary');
+			expect(await submitted()).toBe(2);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('keeps the body and the action as the sheet\'s own flex items', async () => {
+		const page = await openFixture('SheetFormFixture', { width: 390, height: 700 });
+		try {
+			expect(await page.evaluate(() => getComputedStyle(document.querySelector('.t-sheet > form')!).display)).toBe('contents');
+			const body = await page.rect('.t-sheet .body');
+			const sheet = await page.rect('.t-sheet');
+			expect(Math.round(body.width)).toBe(Math.round(sheet.width - 32));
+		} finally {
+			await page.close();
+		}
+	});
+});

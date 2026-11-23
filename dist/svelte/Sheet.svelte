@@ -53,6 +53,11 @@
 		discardLabel?: string;
 		keepLabel?: string;
 		onclose?: () => void;
+		/** With an `action`, the body and the action are one form: Enter in a single-line field submits it. When set, the sheet cancels the native submit and calls it. */
+		onsubmit?: (event: SubmitEvent) => void;
+		/** Where the form goes without script, and how. */
+		formaction?: string;
+		formmethod?: string;
 		headerEnd?: Snippet;
 		action?: Snippet;
 		children: Snippet;
@@ -73,6 +78,9 @@
 		discardLabel = 'Descartar',
 		keepLabel = 'Seguir editando',
 		onclose,
+		onsubmit,
+		formaction,
+		formmethod,
 		headerEnd,
 		action,
 		children
@@ -259,6 +267,20 @@
 	});
 </script>
 
+{#snippet body()}
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<div
+		class="body"
+		bind:this={bounds}
+		{@attach content}
+		onpointerdown={(event) => event.pointerType !== 'touch' && down(event, true)}
+		onpointermove={move}
+		onpointerup={up}
+	>
+		{@render children()}
+	</div>
+{/snippet}
+
 <Layer
 	bind:open
 	class={size === 'full' && !desktop ? 't-sheet t-sheet--full' : 't-sheet'}
@@ -287,18 +309,24 @@
 		</div>
 		{#if headerEnd}{@render headerEnd()}{:else}<span></span>{/if}
 	</div>
-	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<div
-		class="body"
-		bind:this={bounds}
-		{@attach content}
-		onpointerdown={(event) => event.pointerType !== 'touch' && down(event, true)}
-		onpointermove={move}
-		onpointerup={up}
-	>
-		{@render children()}
-	</div>
-	{#if action}{@render action()}{/if}
+	{#if action}
+		<!-- The action belongs to the sheet's form, so Enter in a field submits it; the form adds no box of its own. -->
+		<form
+			style="display:contents"
+			action={formaction}
+			method={formmethod}
+			onsubmit={(event) => {
+				if (!onsubmit) return;
+				event.preventDefault();
+				onsubmit(event);
+			}}
+		>
+			{@render body()}
+			{@render action()}
+		</form>
+	{:else}
+		{@render body()}
+	{/if}
 </Layer>
 
 {#if dirty}
