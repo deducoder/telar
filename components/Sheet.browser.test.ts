@@ -34,13 +34,11 @@ describe('Sheet without a straight cut', () => {
 		}
 	});
 
-	it('in dark carries the side lines of the outline instead of the bottom one', async () => {
+	it('in dark has no lines on its sides: the veil already separates it', async () => {
 		const page = await openFixture('SheetFixture', { ...phone, theme: 'dark' });
 		try {
 			const { shadow } = await page.evaluate(below);
-			expect(shadow.match(/inset/g)?.length).toBe(2);
-			expect(shadow).toMatch(/1px 0px 0px 0px/);
-			expect(shadow).toMatch(/-1px 0px 0px 0px/);
+			expect(shadow).toBe('none');
 		} finally {
 			await page.close();
 		}
