@@ -754,6 +754,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-ident-img{display:block;width:120px;height:120px;border-radius:999px;flex:none}
 .t-ident h2{margin:16px 0 0;font:400 28px/36px var(--font-title);color:var(--text)}
 .t-ident p{margin:8px 0 0;font:400 16px/24px var(--font-title);color:var(--text-muted)}
+.t-ident :is(h2,p){min-width:0;max-width:100%;overflow-wrap:anywhere}
 :root{--z-sheet:3;--z-dialog:4}
 .t-veil,.t-sheet,.t-actsheet{z-index:var(--z-sheet)}
 .t-scanner,.t-scanner-denied{z-index:var(--z-sheet)}

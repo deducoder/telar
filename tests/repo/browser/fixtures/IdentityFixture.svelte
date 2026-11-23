@@ -2,7 +2,8 @@
 	import Identity from '../../../../components/Identity.svelte';
 	import Upload from '../../../../components/Upload.svelte';
 
-	let { theme = 'light', owner = '' }: { theme?: string; owner?: string } = $props();
+	let { theme = 'light', owner = '', long = '' }: { theme?: string; owner?: string; long?: string } = $props();
+	const name = $derived(long ? 'N'.repeat(80) : 'Negocio uno');
 	const photo = 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2740%27 height=%2740%27%3E%3Crect width=%2740%27 height=%2740%27 fill=%27%23888%27/%3E%3C/svg%3E';
 </script>
 
@@ -25,6 +26,6 @@
 			{/snippet}
 		</Identity>
 	{:else}
-		<Identity image={photo} alt="Foto de Negocio uno" name="Negocio uno" line="Una línea que lo describe" />
+		<Identity image={photo} alt="Foto de Negocio uno" {name} line={long ? 'L'.repeat(80) : 'Una línea que lo describe'} />
 	{/if}
 </div>
