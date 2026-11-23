@@ -755,3 +755,4 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-veil,.t-sheet,.t-actsheet{z-index:3}
 .t-veil:has(+.t-dialog),.t-dialog{z-index:4}
 .t-dl-row--2 small,.t-foot .brand,.t-foot .about{overflow-wrap:anywhere}
+.t-pubhead{display:flex;justify-content:space-between;align-items:center;margin-inline:-8px}
