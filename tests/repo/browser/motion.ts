@@ -2,6 +2,7 @@ export interface Playing {
 	layer: string;
 	duration: number;
 	frames: string[];
+	opacities: number[];
 }
 
 /** Runs `act` in the page, lets one frame pass and reads every animation playing on the veils and sheets. */
@@ -12,7 +13,8 @@ export const playing = (act: string) => `(async () => {
 		node.getAnimations().map((animation) => ({
 			layer: node.className + (node.getAttribute('data-from') ? ' from-' + node.getAttribute('data-from') : ''),
 			duration: animation.effect.getTiming().duration,
-			frames: animation.effect.getKeyframes().map((frame) => frame.transform ?? 'none')
+			frames: animation.effect.getKeyframes().map((frame) => frame.transform ?? 'none'),
+			opacities: animation.effect.getKeyframes().map((frame) => Number(frame.opacity ?? 1))
 		}))
 	);
 })()`;

@@ -51,6 +51,23 @@ describe('Sheet movement of the canvas', () => {
 		}
 	});
 
+	it('leaves accelerating: it has covered little of its way after a quarter of the time', async () => {
+		const page = await openFixture('SheetMotionFixture', phone);
+		try {
+			await page.raw.click('#open');
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
+			const all = (await page.raw.evaluate(playing(`() => document.querySelector('.t-sheet-head button').click()`))) as Playing[];
+			const sheet = sheetOf(all)!;
+			const at = (index: number) => parseFloat(sheet.frames[index].match(/translateY\((-?[\d.]+)%\)/)![1]);
+			const quarter = Math.round((sheet.frames.length - 1) / 4);
+			// --ease-out covers 78 % in the first quarter; --ease-in about 5 %.
+			expect(at(quarter)).toBeLessThan(10);
+			expect(at(sheet.frames.length - 1)).toBeCloseTo(100, 0);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('enters a section from the right in 400 ms, the sheet leaves to the left and the veil stays', async () => {
 		const page = await openFixture('SheetMotionFixture', phone);
 		try {
@@ -89,6 +106,29 @@ describe('Sheet movement of the canvas', () => {
 			});
 			expect(dragging).not.toContain('transform');
 			expect(after).toBe('transform 0.4s');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('goes down from where it was let go when it was dragged far', async () => {
+		const page = await openFixture('SheetMotionFixture', { ...phone, touch: true });
+		try {
+			await page.raw.click('#open');
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
+			const grab = await page.rect('.t-sheet .grab');
+			const x = grab.left + grab.width / 2;
+			const finger = await page.finger();
+			await finger.down({ x, y: grab.top + 2 });
+			await finger.move({ x, y: grab.top + 120 });
+			await finger.move({ x, y: grab.top + 240 });
+			await finger.up();
+			const first = (await page.raw.evaluate(`(async () => {
+				await new Promise((resolve) => requestAnimationFrame(resolve));
+				const animation = document.querySelector('.t-sheet').getAnimations().find((one) => one.effect.getKeyframes().length > 2);
+				return animation ? animation.effect.getKeyframes()[0].transform : 'none';
+			})()`)) as string;
+			expect(first).toMatch(/matrix\(1, 0, 0, 1, 0, (2[0-9]{2}|[1-9][0-9]{2})(\.\d+)?\)/);
 		} finally {
 			await page.close();
 		}
