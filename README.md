@@ -354,7 +354,7 @@ Se mueve como dicta la tabla Movement de 05b Sheets, con los valores de los toke
 
 Una hoja con `section` regresa con una flecha (`arrow_back`) en lugar de la X, y su nombre accesible es `backLabel`, "Regresar" si no se pasa.
 
-En un teléfono, con el teclado abierto, la hoja sube su borde inferior lo que el teclado tapa (lo calcula con `visualViewport`), así que el campo enfocado y la acción siguen a la vista; al cerrarse el teclado vuelve a su lugar. Un cambio menor a 100 px es la barra del navegador y no mueve la hoja.
+En un teléfono, con el teclado abierto, la hoja sube su borde inferior lo que el teclado tapa (lo calcula con `visualViewport`), así que el campo enfocado y la acción siguen a la vista; al cerrarse el teclado vuelve a su lugar. La hoja y su velo siguen el borde inferior de la pantalla visible en las dos direcciones y por cualquier cantidad: hacia arriba con el teclado o la barra del navegador, y hacia abajo cuando la pantalla visible termina más abajo que el layout.
 
 `size` es `half` o `full`. Con `busy` (la acción de la hoja está guardando) no cierra: la X lleva `aria-disabled` y ni ella, ni Escape, ni el velo, ni el arrastre cierran hasta que termine. Con `dirty` pregunta antes de cerrar; esa pregunta usa `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`, que vienen en español ("¿Descartar los cambios?", "Descartar", "Seguir editando") y el producto puede cambiar.
 

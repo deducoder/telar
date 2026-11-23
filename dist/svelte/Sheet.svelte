@@ -92,10 +92,9 @@
 	const wide = new MediaQuery('min-width: 1024px');
 	const desktop = $derived(wide.current);
 
-	// The phone keyboard covers the bottom of the window but not of the layout, so a sheet that sits on the bottom edge goes
-	// up by what the keyboard takes: the focused field and the action stay in view (15b Screen flows, Keyboard). A change
-	// smaller than this is the browser bar growing and shrinking, not a keyboard.
-	const KEYBOARD = 100;
+	// The visible screen can end above the layout (the phone keyboard) or below it (the browser bar gone), so a sheet that
+	// sits on the bottom edge, and its veil, follow the bottom edge of the visible screen in both directions: the focused
+	// field and the action stay in view (15b Screen flows, Keyboard).
 	let lift = $state(0);
 
 	$effect(() => {
@@ -106,7 +105,7 @@
 		}
 		const follow = () => {
 			const taken = Math.round(window.innerHeight - visual.height - visual.offsetTop);
-			lift = taken >= KEYBOARD ? taken : 0;
+			lift = taken;
 		};
 		follow();
 		visual.addEventListener('resize', follow);
@@ -335,6 +334,7 @@
 	label={title}
 	motion="sheet"
 	style={layout}
+	veilStyle={lift && !desktop ? `bottom:${lift}px` : undefined}
 	from={section ? 'right' : undefined}
 	beforeclose={() => {
 		if (busy) return false;
