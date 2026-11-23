@@ -164,4 +164,21 @@ describe('Sheet with an action', () => {
 			await page.close();
 		}
 	});
+
+	for (const theme of ['light', 'dark'] as const) {
+		it(`gives the action of a sheet with a form the same shadow as one without, in ${theme}`, async () => {
+			const page = await openFixture('SheetFormFixture', { theme, width: 390, height: 700 });
+			try {
+				const shadow = await page.evaluate(() => getComputedStyle(document.querySelector('.t-sheet > form > .t-btn--primary')!).boxShadow);
+				if (theme === 'light') {
+					expect(shadow).not.toBe('none');
+					expect(shadow).not.toMatch(/0px 0px 0px 1px/);
+				} else {
+					expect(shadow).toMatch(/0px 0px 0px 1px/);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+	}
 });
