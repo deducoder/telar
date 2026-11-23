@@ -23,6 +23,12 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-veil:has(+.t-dialog),.t-dialog{z-index:4}');
 	});
 
+	it('keeps a pulled-up sheet and action sheet without a straight cut on a phone', () => {
+		expect(css).toContain(
+			'@media (max-width:1023px){\n.t-sheet::after,.t-actsheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}\n.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet)::after{box-shadow:inset 1px 0 0 var(--line),inset -1px 0 0 var(--line)}\n}'
+		);
+	});
+
 	it('draws the date and the time fields like any other input, which Safari on the iPhone does not do on its own', () => {
 		expect(css).toContain('.t-input[type="date"]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;text-align:left}');
 		expect(css).toContain('.t-input[type="date"]::-webkit-date-and-time-value{text-align:left;min-height:24px}');

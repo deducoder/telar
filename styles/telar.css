@@ -756,3 +756,9 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-veil:has(+.t-dialog),.t-dialog{z-index:4}
 .t-dl-row--2 small,.t-foot .brand,.t-foot .about{overflow-wrap:anywhere}
 .t-pubhead{display:flex;justify-content:space-between;align-items:center;margin-inline:-8px}
+/* Sheet: its surface goes on below its edge, so pulling it up or the bounce of its release never shows a straight cut. In dark it covers
+   the bottom line of its outline and carries the side lines. Only for the sheet that rises from the bottom. */
+@media (max-width:1023px){
+.t-sheet::after,.t-actsheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}
+.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet)::after{box-shadow:inset 1px 0 0 var(--line),inset -1px 0 0 var(--line)}
+}
