@@ -131,8 +131,16 @@
 		return register({ section, close: finish });
 	});
 
+	// Pulling up has to resist: the sheet moves a quarter of what the finger moves (12 Motion, Rules).
+	const PULL_RESISTANCE = 4;
+	// How far the finger went, which is what decides whether the sheet closes or expands.
+	let pulled = 0;
+	// After letting go it returns with the spring, as what the hand moved does; stepping aside keeps its ease.
+	let sprung = $state(false);
+
 	function down(event: PointerEvent, fromBody = false) {
 		if (desktop || section || size === 'full') return;
+		sprung = false;
 		const body = event.currentTarget as HTMLElement;
 		if (fromBody && body.scrollTop > 0) return;
 		const panel = body.closest('[role="dialog"]');
@@ -150,6 +158,7 @@
 		let touch: { startY: number; startAt: number; height: number; dragging: boolean } | undefined;
 		const start = (event: TouchEvent) => {
 			if (desktop || section || size === 'full') return;
+			sprung = false;
 			const panel = node.closest('[role="dialog"]');
 			touch = {
 				startY: event.touches[0].clientY,
@@ -177,6 +186,7 @@
 			const verdict = release(dy, touch.height, performance.now() - touch.startAt);
 			touch = undefined;
 			dy = 0;
+			sprung = true;
 			if (verdict === 'close') attempt();
 		};
 		node.addEventListener('touchstart', start, { passive: true });
@@ -199,14 +209,16 @@
 			dy = 0;
 			return;
 		}
-		dy = delta;
+		pulled = delta;
+		dy = delta < 0 ? delta / PULL_RESISTANCE : delta;
 	}
 
 	function up() {
 		if (!drag) return;
-		const verdict = release(dy, drag.height, performance.now() - drag.startAt);
+		const verdict = release(pulled, drag.height, performance.now() - drag.startAt);
 		drag = undefined;
 		dy = 0;
+		sprung = true;
 		if (verdict === 'close') attempt();
 		else if (verdict === 'expand') size = 'full';
 	}
@@ -220,7 +232,7 @@
 					lift ? `bottom:${lift}px` : '',
 					size === 'half' ? (lift ? `max-height:min(66.67%, calc(100% - ${lift}px))` : 'max-height:66.67%') : '',
 					dy ? `transform:translateY(${dy}px)` : !section && sections > 0 ? 'transform:translateX(-100%)' : '',
-					dy ? 'transition:none' : 'transition:transform var(--motion-slide) var(--ease-out)'
+					dy ? 'transition:none' : `transition:transform var(--motion-slide) var(${sprung ? '--spring' : '--ease-out'})`
 				]
 					.filter(Boolean)
 					.join(';')
