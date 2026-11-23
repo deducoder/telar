@@ -19,6 +19,8 @@ interface Props {
     trigger: Snippet;
     label: string;
     triggerClass?: string;
+    /** Makes the trigger a link that works without script (like `?whatsapp`); with script, a tap opens the menu instead of going there. */
+    triggerHref?: string;
     /** Opens centered under its button, for a button that sits alone in the middle. */
     center?: boolean;
     open?: boolean;

@@ -23,17 +23,19 @@
 		trigger: Snippet;
 		label: string;
 		triggerClass?: string;
+		/** Makes the trigger a link that works without script (like `?whatsapp`); with script, a tap opens the menu instead of going there. */
+		triggerHref?: string;
 		/** Opens centered under its button, for a button that sits alone in the middle. */
 		center?: boolean;
 		open?: boolean;
 		onselect?: (value: string) => void;
 	}
 
-	let { items, trigger, label, triggerClass = '', center = false, open = $bindable(false), onselect }: Props = $props();
+	let { items, trigger, label, triggerClass = '', triggerHref, center = false, open = $bindable(false), onselect }: Props = $props();
 
 	const uid = $props.id();
 	let wrap = $state<HTMLElement>();
-	let button = $state<HTMLButtonElement>();
+	let button = $state<HTMLElement>();
 	let panel = $state<HTMLElement>();
 	let up = $state(false);
 	let start = $state(false);
@@ -126,17 +128,34 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div bind:this={wrap} style="position:relative;display:inline-block" onkeydown={onescape}>
-	<button
-		bind:this={button}
-		type="button"
-		class={triggerClass}
-		aria-haspopup="menu"
-		aria-expanded={open}
-		aria-label={label}
-		onclick={() => (open = !open)}
-	>
-		{@render trigger()}
-	</button>
+	{#if triggerHref}
+		<a
+			bind:this={button}
+			href={triggerHref}
+			class={triggerClass}
+			aria-haspopup="menu"
+			aria-expanded={open}
+			aria-label={label}
+			onclick={(event) => {
+				event.preventDefault();
+				open = !open;
+			}}
+		>
+			{@render trigger()}
+		</a>
+	{:else}
+		<button
+			bind:this={button}
+			type="button"
+			class={triggerClass}
+			aria-haspopup="menu"
+			aria-expanded={open}
+			aria-label={label}
+			onclick={() => (open = !open)}
+		>
+			{@render trigger()}
+		</button>
+	{/if}
 	<!-- The menu stays in the page, folded into its trigger when it is closed, so it can open from there and go back to it. -->
 	<div
 		class="t-menu-wrap"
