@@ -73,7 +73,6 @@
 			case 'End':
 				event.preventDefault();
 				return move(-1);
-			case 'Escape':
 			case 'Tab':
 				event.preventDefault();
 				return close();
@@ -92,6 +91,14 @@
 				if (items[index].label.toLowerCase().startsWith(letter)) return move(index);
 			}
 		}
+	}
+
+	// Escape with the menu open, from its button or from inside it, closes only the menu: the layer under it never hears it.
+	function onescape(event: KeyboardEvent) {
+		if (event.key !== 'Escape' || !open) return;
+		event.preventDefault();
+		event.stopPropagation();
+		close();
 	}
 
 	$effect(() => {
@@ -117,7 +124,8 @@
 
 {#snippet content(item: Item)}{#if item.icon}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={item.icon} /></svg>{/if}{#if item.off && item.reason}<span class="t-menu-two">{item.label}<small id="{uid}-{item.value}">{item.reason}</small></span>{:else}{item.label}{/if}{/snippet}
 
-<div bind:this={wrap} style="position:relative;display:inline-block">
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div bind:this={wrap} style="position:relative;display:inline-block" onkeydown={onescape}>
 	<button
 		bind:this={button}
 		type="button"
