@@ -16,4 +16,12 @@ describe('tokens.json from the canvas', () => {
 	it('has a light and a dark theme', () => {
 		expect(tokens.color.themes.map((theme: { id: string }) => theme.id)).toEqual(['light', 'dark']);
 	});
+
+	it('does not declare --surface-float: a button over an image uses surface-raised', () => {
+		const names = JSON.stringify(tokens);
+		expect(names).not.toContain('surface-float');
+		const css = readFileSync(join(here, '..', 'styles', 'telar.css'), 'utf8');
+		expect(css).not.toContain('--surface-float');
+		expect(css).toMatch(/\.t-iconbtn--float\{background:var\(--surface-raised\)/);
+	});
 });
