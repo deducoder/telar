@@ -14,6 +14,8 @@
 		label?: string;
 		rangeText?: string;
 		onremove?: () => void;
+		/** Sends the value in a form without script, through a hidden input. */
+		name?: string;
 	}
 
 	let {
@@ -27,7 +29,8 @@
 		maxText = '',
 		label = '',
 		rangeText = '',
-		onremove
+		onremove,
+		name
 	}: Props = $props();
 
 	const uid = $props.id();
@@ -139,6 +142,7 @@
 	</button>
 {/snippet}
 
+{#if name}<input type="hidden" {name} value={value} />{/if}
 {#if field}
 	<div class="t-field">
 		<label class="t-label" for="{uid}-input">{label}</label>

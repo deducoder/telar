@@ -17,9 +17,11 @@
 		label: string;
 		kind?: 'segmented' | 'swatches' | 'tiles' | 'rows';
 		onchange?: (value: string) => void;
+		/** Sends the value in a form without script. Rows name their radios; the other kinds add a hidden input. */
+		name?: string;
 	}
 
-	let { options, value = $bindable(), label, kind = 'segmented', onchange }: Props = $props();
+	let { options, value = $bindable(), label, kind = 'segmented', onchange, name }: Props = $props();
 
 		const enabled = $derived(options.filter((o) => !o.disabled));
 	const stop = $derived(
@@ -70,7 +72,7 @@
 	<div class="t-field" role="radiogroup" aria-label={label}>
 		{#each options as o (o.value)}
 			<label class="t-choice" class:is-off={o.disabled}>
-				<input type="radio" class="t-radio" name={uid} value={o.value} checked={o.value === value} disabled={o.disabled} onchange={() => choose(o)} />
+				<input type="radio" class="t-radio" name={name ?? uid} value={o.value} checked={o.value === value} disabled={o.disabled} onchange={() => choose(o)} />
 				<span>{o.label}</span>
 				{#if o.trailing}<span class="x">{o.trailing}</span>{/if}
 			</label>
@@ -81,6 +83,7 @@
 	style={kind === 'segmented' && shown >= 0 ? `--segs:${options.length};--shown:${shown}` : undefined}
 >
 	{#if kind === 'segmented' && shown >= 0}<span class="t-seg-ind" aria-hidden="true"></span>{/if}
+	{#if name}<input type="hidden" {name} {value} />{/if}
 	{#each options as o, i (o.value)}
 		<button
 			type="button"

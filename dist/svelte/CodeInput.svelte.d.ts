@@ -9,6 +9,8 @@ interface Props {
     /** The id of the help text, which says what happened when there is an error. */
     describedby?: string;
     oncomplete?: (value: string) => void;
+    /** Sends the value in a form without script, through a hidden input. */
+    name?: string;
 }
 declare const CodeInput: import("svelte").Component<Props, {}, "value">;
 type CodeInput = ReturnType<typeof CodeInput>;

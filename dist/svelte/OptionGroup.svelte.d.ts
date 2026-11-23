@@ -15,6 +15,8 @@ interface Props {
     label: string;
     kind?: 'segmented' | 'swatches' | 'tiles' | 'rows';
     onchange?: (value: string) => void;
+    /** Sends the value in a form without script. Rows name their radios; the other kinds add a hidden input. */
+    name?: string;
 }
 declare const OptionGroup: import("svelte").Component<Props, {}, "value">;
 type OptionGroup = ReturnType<typeof OptionGroup>;

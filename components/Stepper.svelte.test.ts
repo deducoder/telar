@@ -257,3 +257,26 @@ describe('field Stepper', () => {
 		expect(help()?.classList.contains('t-help--error')).toBe(false);
 	});
 });
+
+describe('Stepper in a form without script', () => {
+	it('puts its current value in a hidden input with its name, and sends it', () => {
+		const form = document.body.appendChild(document.createElement('form'));
+		const state = $state({ value: 3 });
+		mounted = mount(Stepper, {
+			target: form,
+			props: { ...texts, name: 'qty', get value() { return state.value; }, set value(v: number) { state.value = v; } } as never
+		});
+		flushSync();
+		const hidden = form.querySelector<HTMLInputElement>('input[type="hidden"][name="qty"]')!;
+		expect(hidden.value).toBe('3');
+		expect(new FormData(form).get('qty')).toBe('3');
+		state.value = 5;
+		flushSync();
+		expect(new FormData(form).get('qty')).toBe('5');
+	});
+
+	it('adds nothing without a name', () => {
+		setup();
+		expect(document.querySelector('input[type="hidden"]')).toBeNull();
+	});
+});
