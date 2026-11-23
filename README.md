@@ -491,6 +491,7 @@ Estas piezas son elementos nativos o contenedores: no tienen componente. Se usan
 | Icon | `t-ico`, `t-ico--20`, `t-ico--brand` |
 | Button | `t-btn`, `t-btn--primary`, `t-btn--secondary`, `t-btn--destructive`, `t-btn--text`, `t-btn--danger`, `t-btn--icon`, `t-btn--small`, `t-btn--block`, `t-btn--float` |
 | Link | `t-link`, `t-link--inline` |
+| Public page header | `t-pubhead` |
 | Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--success`, `t-badge--warning`, `t-badge--muted` |
 | Skeleton | `t-skel`, `t-skel--line` |
 | Meter | `t-meter` |
