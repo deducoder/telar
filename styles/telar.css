@@ -783,3 +783,11 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-switch:active:not(:disabled)::after{transform:scaleX(1.25)}
 .t-switch:checked:active:not(:disabled)::after{transform:translateX(20px) scaleX(1.25)}
 @media (prefers-reduced-motion:reduce){.t-switch:active:not(:disabled)::after{transform:none}.t-switch:checked:active:not(:disabled)::after{transform:translateX(20px)}}
+/* Indicator of the tab bar and the segmented control: its two edges travel apart. The leading edge leaves first and the trailing one
+   catches up, each with --spring, so it stretches toward where it goes and shrinks as it lands. The component sets data-dir (r or l). */
+@property --t-l{syntax:'<percentage>';inherits:false;initial-value:0%}
+@property --t-r{syntax:'<percentage>';inherits:false;initial-value:100%}
+.t-tabbar-ind,.t-seg-ind{left:4px;right:4px;width:auto;transform:none;--t-l:calc(var(--shown) / var(--t-n) * 100%);--t-r:calc((var(--shown) + 1) / var(--t-n) * 100%);clip-path:inset(0 calc(100% - var(--t-r)) 0 var(--t-l) round 999px);transition:--t-r var(--motion-slide) var(--spring),--t-l var(--motion-slide) var(--spring) 60ms}
+.t-tabbar-ind{--t-n:var(--tabs)}.t-seg-ind{--t-n:var(--segs)}
+[data-dir="l"]>:is(.t-tabbar-ind,.t-seg-ind){transition:--t-l var(--motion-slide) var(--spring),--t-r var(--motion-slide) var(--spring) 60ms}
+@media (prefers-reduced-motion:reduce){.t-tabbar-ind,.t-seg-ind{transition:none}}

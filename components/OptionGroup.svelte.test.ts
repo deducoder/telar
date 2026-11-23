@@ -111,6 +111,18 @@ describe('OptionGroup', () => {
 		expect(s.value).toBe('c');
 	});
 
+	it('says which way the indicator travels before it moves, so its edges leave in the right order', () => {
+		render({ value: 'b' });
+		const g = document.querySelector<HTMLElement>('.t-seg')!;
+		radios()[2].click();
+		flushSync();
+		expect(g.getAttribute('data-dir')).toBe('r');
+		radios()[0].click();
+		flushSync();
+		expect(g.getAttribute('data-dir')).toBe('l');
+		expect(g.style.getPropertyValue('--shown')).toBe('0');
+	});
+
 	it('draws no indicator when nothing is chosen', () => {
 		render({ value: '' });
 		expect(document.querySelector('.t-seg-ind')).toBeNull();

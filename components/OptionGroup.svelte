@@ -51,10 +51,19 @@
 		kind === 'swatches' ? 't-swatches' : kind === 'tiles' ? 't-tiles' : 't-seg'
 	);
 	const shown = $derived(options.findIndex((o) => o.value === value));
+
+	// Which way the indicator travels, set before --shown changes so its leading edge is the one that leaves first.
+	let last = -1;
+	let dir = $state<'r' | 'l'>('r');
+	$effect.pre(() => {
+		if (shown === last) return;
+		if (last >= 0 && shown >= 0) dir = shown > last ? 'r' : 'l';
+		last = shown;
+	});
 	const itemClass = $derived(kind === 'swatches' ? 't-swatch' : kind === 'tiles' ? 't-tile' : '');
 </script>
 
-<div class={groupClass} role="radiogroup" aria-label={label}
+<div class={groupClass} role="radiogroup" aria-label={label} data-dir={kind === 'segmented' ? dir : undefined}
 	style={kind === 'segmented' && shown >= 0 ? `--segs:${options.length};--shown:${shown}` : undefined}
 >
 	{#if kind === 'segmented' && shown >= 0}<span class="t-seg-ind" aria-hidden="true"></span>{/if}
