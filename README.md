@@ -412,6 +412,18 @@ Textos del producto: `title`, `actionLabel` y, si hay, `detail` y `disabledReaso
 
 `visible` la muestra solo si hay una selección. `disabled` apaga la acción y `disabledReason` dice por qué. `withTabBar` la sube sobre la barra de pestañas; `onaction` resuelve la acción.
 
+### SideNav
+
+```js
+import SideNav from "telar/components/SideNav.svelte";
+```
+
+Textos del producto: `label`, `name`, `plan`, el `name` de cada grupo, el `label` y el `countLabel` de cada opción, `collapseLabel` y `expandLabel` del botón superior.
+
+La navegación lateral de escritorio (`t-sidenav`), dentro de `DesktopShell`. Abierta mide 248 y plegada (`is-collapsed`) 72, con las mismas filas en las mismas posiciones: la identidad (`t-sidenav-id`, nombre y plan, nunca un avatar), los grupos (`t-sidenav-group`, que plegados se vuelven una línea), sus opciones y, abajo, la cuenta (`account`, `t-sidenav-end`), que no se mueve. Solo el texto aparece o se oculta; cada opción lleva su `title` para nombrarse plegada. El botón superior usa `left_panel_close` con `collapseLabel` abierta y `left_panel_open` con `expandLabel` plegada. El conteo de una opción es una insignia hasta 99+; plegada pasa a una marca pequeña de acento sobre su icono. `groups` lleva `items` con `href`, `label`, `icon` (la ruta del icono), `count`, `countLabel` y `current`.
+
+Sin `collapsed`, la navegación nace abierta desde 1280 y plegada de 1024 a 1279, salvo que haya una elección guardada en `storageKey` en este dispositivo; solo el botón guarda la elección. Un producto que fija `collapsed` (por ejemplo para dar lugar a un panel lateral y devolverla como estaba al cerrarlo) no guarda nada, y `collapsed` se puede enlazar con `bind:`. Con movimiento reducido el ancho cambia sin transición.
+
 ### TabBar
 
 ```js
