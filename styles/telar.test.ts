@@ -27,8 +27,14 @@ describe('telar.css pieces from the canvas', () => {
 
 	it('keeps a pulled-up sheet and action sheet without a straight cut on a phone', () => {
 		expect(css).toContain(
-			'@media (max-width:1023px){\n.t-sheet::after,.t-actsheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}\n.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet)::after{box-shadow:inset 1px 0 0 var(--line),inset -1px 0 0 var(--line)}\n}'
+			'@media (max-width:1023px){\n.t-sheet::after,.t-actsheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}\n}'
 		);
+	});
+
+	it('keeps the dark outline only on the dialog and on the sheets of desktop', () => {
+		expect(css).toContain('.telar[data-theme="dark"] .t-dialog{box-shadow:inset 0 0 0 1px var(--line)}');
+		expect(css).toContain('@media (min-width:1024px){.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet){box-shadow:inset 0 0 0 1px var(--line)}}');
+		expect(css).not.toContain('::after{box-shadow');
 	});
 
 	it('draws the date and the time fields like any other input, which Safari on the iPhone does not do on its own', () => {

@@ -525,7 +525,9 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 
 @media (prefers-reduced-motion:reduce){.telar *{transition-duration:120ms !important;animation:none !important}.t-btn:active{transform:none}}
 /* Level 3 in dark: no shadow, so the edge is a line (06 Elevation) */
-.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet,.t-dialog){box-shadow:inset 0 0 0 1px var(--line)}
+.telar[data-theme="dark"] .t-dialog{box-shadow:inset 0 0 0 1px var(--line)}
+/* The sheet and the action sheet of a phone sit on the edge of the screen, where the veil already separates them. */
+@media (min-width:1024px){.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet){box-shadow:inset 0 0 0 1px var(--line)}}
 
 /* Icon button label (tooltip) */
 .t-tipwrap{position:relative;display:inline-flex}
@@ -761,11 +763,9 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog)}
 .t-dl-row--2 small,.t-foot .brand,.t-foot .about{overflow-wrap:anywhere}
 .t-pubhead{display:flex;justify-content:space-between;align-items:center;margin-inline:-8px}
-/* Sheet: its surface goes on below its edge, so pulling it up or the bounce of its release never shows a straight cut. In dark it covers
-   the bottom line of its outline and carries the side lines. Only for the sheet that rises from the bottom. */
+/* Sheet: its surface goes on below its edge, so pulling it up or the bounce of its release never shows a straight cut. Only for the sheet that rises from the bottom. */
 @media (max-width:1023px){
 .t-sheet::after,.t-actsheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}
-.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet)::after{box-shadow:inset 1px 0 0 var(--line),inset -1px 0 0 var(--line)}
 }
 /* Create button: its shape is three pieces that only move with transform (a cap that slides, a middle that shrinks, a cap that stays),
    so the button keeps its layout and nothing is cut while it folds. Icon and label slide together; the label fades only when folding.
