@@ -3,7 +3,7 @@
 
 	// `undo` is '1' for a toast with Deshacer; `tone` is ok, info or error. Nothing shows until #show is pressed, so a test can
 	// put its own clock in the page first.
-	let { theme = 'light', undo = '1', tone = 'info', tall = '0', keep = '0' }: { theme?: string; undo?: string; tone?: string; tall?: string; keep?: string } = $props();
+	let { theme = 'light', undo = '1', tone = 'info', tall = '0', keep = '0', frame = '0' }: { theme?: string; undo?: string; tone?: string; tall?: string; keep?: string; frame?: string } = $props();
 
 	interface Message {
 		id: number;
@@ -29,6 +29,8 @@
 </script>
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:100vh">
+	<!-- A transformed box holds what is fixed inside it, as the frame of the playground does. -->
+	<div style={frame === '1' ? 'position:relative;margin:200px 16px 0;height:300px;transform:translateZ(0);overflow:hidden;border:1px solid var(--line)' : 'display:contents'}>
 	<Toast
 		{toast}
 		ondismiss={(id) => {
@@ -37,6 +39,7 @@
 			if (keep !== '1') toast = null;
 		}}
 	/>
+	</div>
 	<button type="button" id="show" class="t-link" style="margin-top:160px" onclick={show}>Mostrar</button>
 	{#if tall === '1'}<div style="height:3000px"></div>{/if}
 </div>

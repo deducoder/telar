@@ -36,12 +36,15 @@
 		if (swiped) {
 			const { from } = swiped;
 			swiped = undefined;
-			const travel = node.getBoundingClientRect().bottom;
+			// Up to where its bottom is at the top of what holds it. Its own place and height, so a box with a transform (the frame of a
+			// playground) does not make it fly the distance of the screen.
+			const place = node as HTMLElement;
+			const to = -(place.offsetTop + place.offsetHeight);
 			return {
 				duration: milliseconds(token(node, '--motion-exit')),
 				easing: easing(token(node, '--ease-exit')),
 				// With less motion it does not travel: it fades where it was let go.
-				css: (t: number, u: number) => (calm.current ? `opacity:${t}` : `translate:0 ${from - travel * u}px;opacity:${t}`)
+				css: (t: number, u: number) => (calm.current ? `opacity:${t}` : `translate:0 ${from + (to - from) * u}px;opacity:${t}`)
 			};
 		}
 		// By itself it leaves fading in 200 base with --ease-in (12 Motion): it starts slowly and accelerates. Less motion is 120.
