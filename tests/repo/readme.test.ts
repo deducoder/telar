@@ -469,4 +469,10 @@ describe('README says where the decisions of the detail sheet go', () => {
 		expect(panel).toContain('El escenario `DetailSheet` muestra la composición completa de una lista');
 		expect(panel).toContain('es del producto, no de `SidePanel`');
 	});
+
+	it('declares as a breaking change that onoptions is not called below 1024 and says how to migrate', () => {
+		expect(panel).toContain('**Cambio incompatible:** `onoptions` ya no se llama por debajo de 1024');
+		expect(panel).toContain('las opciones de un elemento se abren desde el menú de su tarjeta o fila');
+		expect(panel).toContain('en la hoja de teléfono y tableta no hay botón de opciones');
+	});
 });

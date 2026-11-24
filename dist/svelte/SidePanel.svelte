@@ -36,7 +36,7 @@
 		closeLabel: string;
 		/** A badge with the state of the detail, between the head and the body. */
 		status?: Snippet;
-		/** The buttons at the bottom, in two columns in the panel and at the right in the dialog. */
+		/** The decisions: at the bottom in two columns in the panel and at the right in the dialog; in the sheet they close the scrolling content (never fixed), two in two columns, the secondary at the left, and a single one at full width. */
 		actions?: Snippet;
 		/** A decision is running: the detail does not close until it ends, by its close button, Escape, the veil or a swipe down. The product marks the decision itself with `busy` on its button. */
 		busy?: boolean;
@@ -82,6 +82,14 @@
 	const wide = new MediaQuery('min-width: 1024px');
 	const tablet = new MediaQuery('min-width: 600px');
 	const uid = $props.id();
+
+	// Below 1024 the sheet has no options button: a product that still passes `onoptions` hears it once while developing.
+	let warned = false;
+	$effect(() => {
+		if (wide.current || !onoptions || warned) return;
+		warned = true;
+		if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) console.warn('SidePanel: `onoptions` is not called below 1024; the sheet has no options button. Open the options from the menu of the card or the row of the element.');
+	});
 
 	function kept(): Mode | undefined {
 		if (!viewKey) return undefined;

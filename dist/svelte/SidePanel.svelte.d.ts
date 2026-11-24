@@ -27,7 +27,7 @@ interface Props {
     closeLabel: string;
     /** A badge with the state of the detail, between the head and the body. */
     status?: Snippet;
-    /** The buttons at the bottom, in two columns in the panel and at the right in the dialog. */
+    /** The decisions: at the bottom in two columns in the panel and at the right in the dialog; in the sheet they close the scrolling content (never fixed), two in two columns, the secondary at the left, and a single one at full width. */
     actions?: Snippet;
     /** A decision is running: the detail does not close until it ends, by its close button, Escape, the veil or a swipe down. The product marks the decision itself with `busy` on its button. */
     busy?: boolean;
