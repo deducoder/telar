@@ -5,6 +5,7 @@ import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createServer as createViteServer } from 'vite';
 import { buildPlayground } from './playground/build';
 
 const here = fileURLToPath(new URL('./browser/', import.meta.url));
@@ -50,6 +51,17 @@ describe('the scripts of the playground', () => {
 		expect(scripts['build:playground']).toMatch(/playground\/build\.ts playground-dist/);
 		expect(scripts.playground).toMatch(/vite tests\/repo\/browser --host/);
 	});
+
+	it('serve the pieces when vite opens the harness by itself, with the Svelte plugin of its own folder', async () => {
+		// `npm run playground` is `vite tests/repo/browser`: whatever configures Svelte has to be found from that folder
+		const server = await createViteServer({ root: here, logLevel: 'silent', server: { middlewareMode: true } });
+		try {
+			const result = await server.transformRequest(`/@fs${join(here, '..', 'playground', 'pieces', 'Pill.svelte')}`);
+			expect(result?.code).toContain('aria-pressed');
+		} finally {
+			await server.close();
+		}
+	}, 60000);
 });
 
 describe('the static playground', () => {
