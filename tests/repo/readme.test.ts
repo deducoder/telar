@@ -392,4 +392,9 @@ describe('README says how the wide photo card works', () => {
 	it('says that with two or more items to highlight the product uses the featured row instead', () => {
 		expect(readme).toContain('Con dos o más elementos que destacar, el producto usa la fila de destacados en lugar de la tarjeta ancha');
 	});
+
+	it('says that the section head can show until when the wide card is valid, with the text of the product', () => {
+		expect(readme).toContain('El encabezado de la sección que lleva la tarjeta ancha puede decir hasta cuándo vale');
+		expect(readme).toContain('con el texto que da el producto');
+	});
 });

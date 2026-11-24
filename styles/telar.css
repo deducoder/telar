@@ -379,6 +379,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-rep>.t-btn{width:100%;margin:0}
 .t-sechead{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:8px -8px 8px 0}
 .t-sechead h3{margin:0;font:400 28px/36px var(--font-title)}
+.t-sechead>span{margin-right:8px;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-section{display:flex;flex-direction:column;gap:16px}
 .t-section>h4{margin:0;font:400 20px/28px var(--font-title)}
 .t-section>.t-help{margin:-4px 0 0}

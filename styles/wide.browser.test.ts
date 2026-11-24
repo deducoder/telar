@@ -59,5 +59,25 @@ for (const theme of ['light', 'dark'] as const) {
 				await page.close();
 			}
 		});
+
+		it('shows in the section head, at its right, until when the item is valid', async () => {
+			const page = await openFixture('WideFixture', { theme, width: 390 });
+			try {
+				const head = await page.rect('#head');
+				const title = await page.rect('#head h3');
+				const until = await page.rect('#until');
+				expect(await page.evaluate<string>(`document.querySelector('#until').textContent`)).toBe('Hasta las 17:00');
+				expect(title.right).toBeLessThanOrEqual(until.left);
+				expect(until.right).toBeLessThanOrEqual(head.right + 8.5);
+				const s = await page.style('#until', ['fontSize', 'lineHeight', 'color']);
+				expect([s.fontSize, s.lineHeight]).toEqual(['13px', '18px']);
+				expect(s.color).toBe(await page.evaluate<string>(probe('--text-muted', 'color')));
+				const card = await page.rect('#w');
+				expect(Math.round(until.right)).toBe(Math.round(card.right));
+				expect(head.bottom).toBeLessThanOrEqual(card.top);
+			} finally {
+				await page.close();
+			}
+		});
 	});
 }
