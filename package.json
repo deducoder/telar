@@ -22,7 +22,9 @@
 		"build": "node tokens/build.ts && npm run build:svelte",
 		"build:svelte": "mkdir -p components && svelte-package -i components -o dist/svelte && find dist/svelte -name '*.test.*' -delete",
 		"test": "vitest run",
-		"test:browser": "TELAR_ENGINE=chromium vitest run .browser.test && TELAR_ENGINE=webkit vitest run .browser.test"
+		"test:browser": "TELAR_ENGINE=chromium vitest run .browser.test && TELAR_ENGINE=webkit vitest run .browser.test",
+		"build:playground": "node tests/repo/playground/build.ts playground-dist",
+		"playground": "vite tests/repo/browser --host"
 	},
 	"peerDependencies": {
 		"svelte": "^5.0.0"
