@@ -4,7 +4,6 @@ import { createRawSnippet, flushSync, mount, tick, unmount } from 'svelte';
 import Sheet from './Sheet.svelte';
 
 const body = createRawSnippet(() => ({ render: () => '<p class="content">Body</p>' }));
-const action = createRawSnippet(() => ({ render: () => '<button class="t-btn t-btn--primary">Save</button>' }));
 
 let mounted: Record<string, unknown>[] = [];
 
@@ -65,16 +64,75 @@ afterEach(() => {
 });
 
 describe('Sheet', () => {
-	it('shows the head with close on the left and the title, then the body and the single action', () => {
-		show({ action });
+	it('shows the head with close on the left and the title, then the body', () => {
+		show();
 		const head = sheet().querySelector('.t-sheet-head')!;
 		expect(head.firstElementChild?.getAttribute('aria-label')).toBe('Close');
 		expect(head.querySelector('h4')?.textContent).toBe('Details');
 		expect(sheet().querySelector('.grab')).not.toBeNull();
 		expect(sheet().querySelector('.body .content')?.textContent).toBe('Body');
-		expect(sheet().lastElementChild?.tagName).toBe('FORM');
-		expect(sheet().lastElementChild?.lastElementChild?.textContent).toBe('Save');
 		expect(sheet().getAttribute('aria-label')).toBe('Details');
+	});
+
+	it('ends with a primary icon button with a check on the right of the head, named by the verb of the product', () => {
+		show({ doneLabel: 'Save' });
+		const head = sheet().querySelector('.t-sheet-head')!;
+		const check = head.lastElementChild as HTMLButtonElement;
+		expect(check.tagName).toBe('BUTTON');
+		expect(check.classList.contains('t-iconbtn')).toBe(true);
+		expect(check.classList.contains('t-iconbtn--primary')).toBe(true);
+		expect(check.type).toBe('submit');
+		expect(check.getAttribute('aria-label')).toBe('Save');
+		expect(check.querySelector('svg.t-ico')).not.toBeNull();
+		expect(head.firstElementChild?.getAttribute('aria-label')).toBe('Close');
+		expect(head.children[1].querySelector('h4')?.textContent).toBe('Details');
+	});
+
+	it('has no check, and nothing on the right of its head, without doneLabel', () => {
+		show();
+		expect(sheet().querySelector('.t-iconbtn--primary')).toBeNull();
+		expect(sheet().querySelectorAll('.t-sheet-head button')).toHaveLength(1);
+	});
+
+	it('has no action fixed at the bottom: no primary button and nothing after the body', () => {
+		show({ doneLabel: 'Save' });
+		expect(sheet().querySelector('.t-btn')).toBeNull();
+		const body = sheet().querySelector('.body')!;
+		expect(body.nextElementSibling).toBeNull();
+	});
+
+	it('never has more than one button on the right of its head, and never a menu', () => {
+		show({ doneLabel: 'Save' });
+		const head = sheet().querySelector('.t-sheet-head')!;
+		const title = head.children[1];
+		const right = [...head.children].slice([...head.children].indexOf(title) + 1);
+		expect(right.flatMap((one) => (one.matches('button') ? [one] : [...one.querySelectorAll('button')]))).toHaveLength(1);
+		expect(head.querySelector('[aria-haspopup], [role="menu"]')).toBeNull();
+	});
+
+	it('warns while developing when the check has neither onsubmit nor formaction, since it would submit the page natively', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		show({ doneLabel: 'Save' });
+		expect(warn).toHaveBeenCalledTimes(1);
+		expect(String(warn.mock.calls[0][0])).toContain('doneLabel');
+		expect(String(warn.mock.calls[0][0])).toContain('onsubmit');
+	});
+
+	it('does not warn when the check has onsubmit, formaction, is a section, or there is no check', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		show({ doneLabel: 'Save', onsubmit: vi.fn() });
+		show({ doneLabel: 'Save', formaction: '/save' });
+		show({ doneLabel: 'Done', section: true });
+		show();
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it('calls onsubmit when the check is pressed and cancels the native submit', () => {
+		const onsubmit = vi.fn((event: SubmitEvent) => expect(event.defaultPrevented).toBe(true));
+		show({ doneLabel: 'Save', onsubmit });
+		(sheet().querySelector('.t-iconbtn--primary') as HTMLButtonElement).click();
+		flushSync();
+		expect(onsubmit).toHaveBeenCalledTimes(1);
 	});
 
 	it('closes with the X and with Escape', () => {
@@ -212,7 +270,7 @@ describe('Sheet', () => {
 
 	it('lifts its bottom edge above the phone keyboard while it is open, and goes back when it closes', () => {
 		const phone = keyboard();
-		show({ action });
+		show({ doneLabel: 'Save' });
 		expect(sheet().style.bottom).toBe('');
 		phone.set(480);
 		expect(sheet().style.bottom).toBe('320px');
@@ -303,5 +361,77 @@ describe('Sheet while its action is saving', () => {
 		(sheet().querySelector('.t-sheet-head button') as HTMLButtonElement).click();
 		flushSync();
 		expect(onclose).toHaveBeenCalled();
+	});
+});
+
+describe('The check of a sheet that is saving', () => {
+	const open = (props: Record<string, unknown> = {}) => {
+		const onsubmit = vi.fn();
+		const state = $state<Record<string, unknown>>({ open: true, title: 'Details', closeLabel: 'Close', doneLabel: 'Save', children: body, onsubmit, ...props });
+		mounted.push(mount(Sheet, { target: document.body, props: state }));
+		flushSync();
+		return { state, onsubmit };
+	};
+	const check = () => sheet().querySelector('.t-sheet-head .t-iconbtn--primary') as HTMLButtonElement;
+
+	beforeEach(() => vi.useFakeTimers());
+	afterEach(() => vi.useRealTimers());
+
+	it('stops answering at once: a second tap does not submit again, with no spinner yet', () => {
+		const { state, onsubmit } = open();
+		check().click();
+		expect(onsubmit).toHaveBeenCalledTimes(1);
+		state.busy = true;
+		flushSync();
+		expect(check().getAttribute('aria-disabled')).toBe('true');
+		expect(check().hasAttribute('disabled')).toBe(false);
+		expect(check().querySelector('.t-spin')).toBeNull();
+		check().click();
+		check().form!.requestSubmit();
+		expect(onsubmit).toHaveBeenCalledTimes(1);
+	});
+
+	it('shows the busy indicator in place of the check only after 300 ms', () => {
+		const { state } = open();
+		state.busy = true;
+		flushSync();
+		vi.advanceTimersByTime(299);
+		flushSync();
+		expect(check().querySelector('.t-spin')).toBeNull();
+		vi.advanceTimersByTime(1);
+		flushSync();
+		expect(check().querySelector('.t-spin')).not.toBeNull();
+		expect(check().querySelector('svg')).toBeNull();
+		expect(check().getAttribute('aria-busy')).toBe('true');
+		expect(check().classList.contains('is-busy')).toBe(true);
+		expect(check().getAttribute('aria-label')).toBe('Save');
+	});
+
+	it('never draws the indicator when saving ends before 300 ms, and takes taps again', () => {
+		const { state, onsubmit } = open();
+		state.busy = true;
+		flushSync();
+		vi.advanceTimersByTime(200);
+		state.busy = false;
+		flushSync();
+		vi.advanceTimersByTime(1000);
+		flushSync();
+		expect(check().querySelector('.t-spin')).toBeNull();
+		expect(check().querySelector('svg')).not.toBeNull();
+		check().click();
+		expect(onsubmit).toHaveBeenCalledTimes(1);
+	});
+
+	it('goes back to the check when a slow save ends', () => {
+		const { state } = open();
+		state.busy = true;
+		flushSync();
+		vi.advanceTimersByTime(400);
+		flushSync();
+		state.busy = false;
+		flushSync();
+		expect(check().querySelector('.t-spin')).toBeNull();
+		expect(check().getAttribute('aria-busy')).toBeNull();
+		expect(check().getAttribute('aria-disabled')).toBeNull();
 	});
 });

@@ -37,7 +37,7 @@
 			</a>
 		{/each}
 	</div>
-	<Sheet bind:open={sheet} title="Editar elemento" closeLabel="Cerrar">
+	<Sheet bind:open={sheet} title="Editar elemento" closeLabel="Cerrar" doneLabel="Guardar" onsubmit={() => (sheet = false)}>
 		<div class="t-field">
 			<label class="t-label" for="l-name">Nombre</label>
 			<input id="l-name" class="t-input" value="Elemento uno" />
@@ -46,7 +46,6 @@
 			<label class="t-label" for="l-price">Monto</label>
 			<div class="t-affix"><span class="pre">$</span><input id="l-price" class="t-input" inputmode="decimal" value="45.00" /></div>
 		</div>
-		{#snippet action()}<button type="button" class="t-btn t-btn--primary t-btn--block">Guardar</button>{/snippet}
 	</Sheet>
 	<Dialog bind:open={question} destructive title="¿Eliminar este elemento?" message="Se quita de tu cuenta y no se puede deshacer." confirmLabel="Eliminar" cancelLabel="Cancelar" />
 	<Toast {toast} />

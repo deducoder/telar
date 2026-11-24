@@ -337,3 +337,29 @@ describe('README says how Disclosure folds', () => {
 		expect(text).toMatch(/prefers-reduced-motion[^.]*120 ms/);
 	});
 });
+
+describe('README says how a sheet ends and where the actions of its item go', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const start = readme.indexOf('\n### Sheet\n');
+	const sheet = readme.slice(start, readme.indexOf('\n### SidePanel\n'));
+
+	it('names doneLabel as the text of the check, with no fixed action and the migration from action and headerEnd', () => {
+		expect(sheet).toContain('`doneLabel`');
+		expect(sheet).toContain('t-iconbtn--primary');
+		expect(sheet).toContain('ninguna fija abajo');
+		expect(sheet).toContain('`action` y `headerEnd` ya no existen');
+	});
+
+	it('says that the head has at most one button on the right, never a menu, and that the section has its check', () => {
+		expect(sheet).toContain('a lo más un botón a la derecha, nunca un menú');
+		expect(sheet).toContain('Su check lo nombra el producto con `doneLabel`');
+	});
+
+	it('says that the row opens the item, its menu has the rest, Eliminar is confirmed and Agregar goes at the end of the list', () => {
+		expect(sheet).toContain('`t-row t-row--open`');
+		expect(sheet).toContain('`ActionSheet`');
+		expect(sheet).toContain('`Dialog` con `destructive`');
+		expect(sheet).toContain('agregar otro va al final de la lista');
+		expect(sheet).toContain('`ItemRows`');
+	});
+});

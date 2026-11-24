@@ -16,13 +16,17 @@ interface Props {
     discardLabel?: string;
     keepLabel?: string;
     onclose?: () => void;
-    /** With an `action`, the body and the action are one form: Enter in a single-line field submits it. When set, the sheet cancels the native submit and calls it. */
+    /** The verb that ends the sheet ("Guardar", "Crear"): it is the name of the check in the head. With it, the body and the check are one form: Enter in a single-line field submits it. When `onsubmit` is set, the sheet cancels the native submit and calls it. */
+    doneLabel?: string;
+    /** Called by the check, and by Enter in a single-line field. */
     onsubmit?: (event: SubmitEvent) => void;
     /** Where the form goes without script, and how. */
     formaction?: string;
     formmethod?: string;
-    headerEnd?: Snippet;
-    action?: Snippet;
+    /** @internal Only for SidePanel, which keeps its phone sheet as it was: not public API, it will go with the SidePanel alignment. */
+    internalHeadEnd?: Snippet;
+    /** @internal Only for SidePanel: an action fixed at the bottom, which the sheet rule forbids. Not public API. */
+    internalFooter?: Snippet;
     children: Snippet;
 }
 declare const Sheet: import("svelte").Component<Props, {}, "open" | "size">;

@@ -48,3 +48,48 @@ describe('MultiChoice in a real browser', () => {
 		}
 	});
 });
+
+describe('the check of a section inside a form', () => {
+	it('does not run the submit of the form of the page that holds the MultiChoice', async () => {
+		const page = await openFixture('PageFormChoiceFixture', { touch: true });
+		try {
+			await page.raw.locator('.t-dl-row').tap();
+			await page.raw.locator('.t-sheet label.t-choice').first().waitFor();
+			await page.raw.getByRole('button', { name: 'Done' }).tap();
+			await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
+			expect(await page.evaluate<number>(`window.__page`)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('does not run the submit of the sheet it sits in, and that sheet still saves with its own check', async () => {
+		const page = await openFixture('SheetNestedFixture', { touch: true });
+		try {
+			await page.raw.locator('.t-dl-row').tap();
+			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 2);
+			// The section is drawn inside the sheet under it, which moves with a transform: the tap is sent to the button itself.
+			await page.raw.getByRole('button', { name: 'Done' }).dispatchEvent('click');
+			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 1);
+			expect(await page.evaluate<number>(`window.__saved`)).toBe(0);
+			await page.raw.getByRole('button', { name: 'Save' }).tap();
+			expect(await page.evaluate<number>(`window.__saved`)).toBe(1);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('does not run the submit of the sheet it sits in when Enter is pressed in a field of the section', async () => {
+		const page = await openFixture('SheetNestedFixture', { width: 390, height: 760 });
+		try {
+			await page.raw.click('#own');
+			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 2);
+			await page.raw.focus('#inner');
+			await page.raw.keyboard.press('Enter');
+			expect(await page.evaluate<number>(`window.__inner`)).toBe(1);
+			expect(await page.evaluate<number>(`window.__saved`)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+});

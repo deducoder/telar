@@ -212,7 +212,7 @@
 	</aside>
 	{@render confirmDialog()}
 {:else}
-	<Sheet bind:open {title} subtitle={time} {closeLabel} {onclose} headerEnd={sheetEnd} action={actions}>
+	<Sheet bind:open {title} subtitle={time} {closeLabel} {onclose} internalHeadEnd={sheetEnd} internalFooter={actions}>
 		{#if status}{@render status()}{/if}
 		{@render children()}
 	</Sheet>

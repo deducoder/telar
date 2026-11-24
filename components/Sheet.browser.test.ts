@@ -142,8 +142,8 @@ describe('a tall sheet on desktop', () => {
 	});
 });
 
-describe('Sheet with an action', () => {
-	it('submits with Enter in a single-line field, as it does when the action is pressed', async () => {
+describe('Sheet with a check', () => {
+	it('submits with Enter in a single-line field, as it does when the check is pressed', async () => {
 		const page = await openFixture('SheetFormFixture', { width: 390, height: 700 });
 		try {
 			const submitted = () => page.evaluate(() => (window as unknown as { __submitted: number }).__submitted);
@@ -151,14 +151,14 @@ describe('Sheet with an action', () => {
 			await page.raw.keyboard.type('Ana');
 			await page.raw.keyboard.press('Enter');
 			expect(await submitted()).toBe(1);
-			await page.raw.click('.t-sheet .t-btn--primary');
+			await page.raw.click('.t-sheet-head .t-iconbtn--primary');
 			expect(await submitted()).toBe(2);
 		} finally {
 			await page.close();
 		}
 	});
 
-	it('keeps the body and the action as the sheet\'s own flex items', async () => {
+	it('keeps the body as the sheet\'s own flex item, with the form owning the check without a box of its own', async () => {
 		const page = await openFixture('SheetFormFixture', { width: 390, height: 700 });
 		try {
 			expect(await page.evaluate(() => getComputedStyle(document.querySelector('.t-sheet > form')!).display)).toBe('contents');
@@ -171,19 +171,60 @@ describe('Sheet with an action', () => {
 	});
 
 	for (const theme of ['light', 'dark'] as const) {
-		it(`gives the action of a sheet with a form the same shadow as one without, in ${theme}`, async () => {
+		it(`draws the check over the accent with no shadow, and no fixed action, in ${theme}`, async () => {
 			const page = await openFixture('SheetFormFixture', { theme, width: 390, height: 700 });
 			try {
-				const shadow = await page.evaluate(() => getComputedStyle(document.querySelector('.t-sheet > form > .t-btn--primary')!).boxShadow);
-				if (theme === 'light') {
-					expect(shadow).not.toBe('none');
-					expect(shadow).not.toMatch(/0px 0px 0px 1px/);
-				} else {
-					expect(shadow).toMatch(/0px 0px 0px 1px/);
-				}
+				const check = await page.style('.t-sheet-head .t-iconbtn--primary', ['backgroundColor', 'boxShadow', 'width', 'height']);
+				expect(check.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+				expect(check.boxShadow).toBe('none');
+				expect([check.width, check.height]).toEqual(['44px', '44px']);
+				expect(await page.evaluate<number>(`document.querySelectorAll('.t-sheet .t-btn').length`)).toBe(0);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it(`reserves no room under the body for an action, as a sheet without a check, in ${theme}`, async () => {
+			const withCheck = await openFixture('SheetFormFixture', { theme, width: 390, height: 700, touch: true });
+			const without = await openFixture('SheetFixture', { theme, width: 390, height: 700, touch: true });
+			try {
+				const padding = (page: typeof withCheck) => page.style('.t-sheet .body', ['paddingBottom', 'marginBottom']);
+				expect(await padding(withCheck)).toEqual(await padding(without));
+			} finally {
+				await withCheck.close();
+				await without.close();
+			}
+		});
+	}
+});
+
+describe('Sheet that is saving', () => {
+	for (const theme of ['light', 'dark'] as const) {
+		it(`draws the indicator of the check in the color of the check, 20 px, after 300 ms, in ${theme}`, async () => {
+			const page = await openFixture('SheetFormFixture', { theme, width: 390, height: 700, props: { busy: true } });
+			try {
+				await page.raw.waitForSelector('.t-sheet-head .t-spin');
+				const color = (await page.style('.t-sheet-head .t-iconbtn--primary', ['color'])).color;
+				const spin = await page.style('.t-sheet-head .t-spin', ['borderTopColor', 'width']);
+				expect(spin.borderTopColor).toBe(color);
+				expect(spin.width).toBe('20px');
+				const check = await page.rect('.t-sheet-head .t-iconbtn--primary');
+				expect([Math.round(check.width), Math.round(check.height)]).toEqual([44, 44]);
 			} finally {
 				await page.close();
 			}
 		});
 	}
+
+	it('does not submit again with Enter while it is busy', async () => {
+		const page = await openFixture('SheetFormFixture', { width: 390, height: 700, props: { busy: true } });
+		try {
+			await page.raw.click('#name');
+			await page.raw.keyboard.press('Enter');
+			await page.raw.click('.t-sheet-head .t-iconbtn--primary', { force: true });
+			expect(await page.evaluate(() => (window as unknown as { __submitted: number }).__submitted)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
 });

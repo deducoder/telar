@@ -66,13 +66,12 @@
 		</a>
 	{/each}
 
-	<Sheet bind:open title="Solicitud #{current.id}" subtitle={current.name} closeLabel="Cerrar" onclose={leave} onsubmit={() => history.back()}>
+	<Sheet bind:open title="Solicitud #{current.id}" subtitle={current.name} closeLabel="Cerrar" doneLabel="Marcar como lista" onclose={leave} onsubmit={() => history.back()}>
 		<dl class="t-dl">
 			{#each current.items as item (item.name)}
 				<div><dt>{item.qty} × {item.name}</dt><dd>{money(item.qty * item.price)}</dd></div>
 			{/each}
 			<div><dt>Total</dt><dd>{money(current.total)}</dd></div>
 		</dl>
-		{#snippet action()}<button type="submit" class="t-btn t-btn--primary t-btn--block">Marcar como lista</button>{/snippet}
 	</Sheet>
 </div>
