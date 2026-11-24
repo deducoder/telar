@@ -97,17 +97,26 @@ describe('the Deploy workflow', () => {
 	});
 });
 
+/** Whether Git ignores a path of the repository, by the rules of its .gitignore. */
+const ignored = (path: string) => {
+	try {
+		execFileSync('git', ['check-ignore', '--quiet', path], { cwd: root });
+		return true;
+	} catch {
+		return false;
+	}
+};
+
 describe('the keys of the deploy', () => {
 	it('stay out of Git, so a `git add .` never publishes them', () => {
-		const ignored = (path: string) => {
-			try {
-				execFileSync('git', ['check-ignore', '--quiet', path], { cwd: fileURLToPath(new URL('../../', import.meta.url)) });
-				return true;
-			} catch {
-				return false;
-			}
-		};
 		expect(ignored('telar_deploy')).toBe(true);
 		expect(ignored('telar_deploy.pub')).toBe(true);
+	});
+});
+
+describe('the local state of Wrangler', () => {
+	it('stays out of Git, so a `git add .` never publishes what wrangler writes when it runs here', () => {
+		expect(ignored('.wrangler/state/v3/cache.sqlite')).toBe(true);
+		expect(ignored('.wrangler/tmp/bundle.js')).toBe(true);
 	});
 });

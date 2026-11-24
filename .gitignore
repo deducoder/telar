@@ -18,3 +18,6 @@ playground-dist/
 # Keys of the deploy, kept outside the repository
 telar_deploy
 telar_deploy.pub
+
+# Local state that wrangler writes when it runs here
+.wrangler/
