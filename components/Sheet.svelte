@@ -126,6 +126,17 @@
 		};
 	});
 
+	// Like Button: the check stops answering as soon as the sheet is busy, but the indicator only shows if the wait passes 300 ms.
+	let waiting = $state(false);
+	$effect(() => {
+		if (!busy) {
+			waiting = false;
+			return;
+		}
+		const timer = setTimeout(() => (waiting = true), 300);
+		return () => clearTimeout(timer);
+	});
+
 	let confirming = $state(false);
 	// A sheet on a phone is always as tall as an expanded one (24 from the top) and moves only with `transform`: medium
 	// is that sheet sitting lower, so the height never animates (05b Sheets, 12 Motion).
@@ -445,8 +456,15 @@
 			{#if subtitle}<span>{subtitle}</span>{/if}
 		</div>
 		{#if doneLabel}
-			<button type="submit" form="{uid}-form" class="t-iconbtn t-iconbtn--primary" aria-label={doneLabel}>
-				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHECK} /></svg>
+			<button
+				type="submit"
+				form="{uid}-form"
+				class={['t-iconbtn', 't-iconbtn--primary', waiting && 'is-busy']}
+				aria-label={doneLabel}
+				aria-busy={waiting ? 'true' : undefined}
+				aria-disabled={busy ? 'true' : undefined}
+			>
+				{#if waiting}<span class="t-spin" aria-hidden="true"></span>{:else}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHECK} /></svg>{/if}
 			</button>
 		{:else if internalHeadEnd}{@render internalHeadEnd()}{:else}<span></span>{/if}
 	</div>
@@ -458,6 +476,8 @@
 			action={formaction}
 			method={formmethod}
 			onsubmit={(event) => {
+				// While it saves the check does not answer, by tap or by Enter: a second submit never goes out.
+				if (busy) return event.preventDefault();
 				if (!onsubmit) return;
 				event.preventDefault();
 				onsubmit(event);

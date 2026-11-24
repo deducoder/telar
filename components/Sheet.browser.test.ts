@@ -197,3 +197,34 @@ describe('Sheet with a check', () => {
 		});
 	}
 });
+
+describe('Sheet that is saving', () => {
+	for (const theme of ['light', 'dark'] as const) {
+		it(`draws the indicator of the check in the color of the check, 20 px, after 300 ms, in ${theme}`, async () => {
+			const page = await openFixture('SheetFormFixture', { theme, width: 390, height: 700, props: { busy: true } });
+			try {
+				await page.raw.waitForSelector('.t-sheet-head .t-spin');
+				const color = (await page.style('.t-sheet-head .t-iconbtn--primary', ['color'])).color;
+				const spin = await page.style('.t-sheet-head .t-spin', ['borderTopColor', 'width']);
+				expect(spin.borderTopColor).toBe(color);
+				expect(spin.width).toBe('20px');
+				const check = await page.rect('.t-sheet-head .t-iconbtn--primary');
+				expect([Math.round(check.width), Math.round(check.height)]).toEqual([44, 44]);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	it('does not submit again with Enter while it is busy', async () => {
+		const page = await openFixture('SheetFormFixture', { width: 390, height: 700, props: { busy: true } });
+		try {
+			await page.raw.click('#name');
+			await page.raw.keyboard.press('Enter');
+			await page.raw.click('.t-sheet-head .t-iconbtn--primary', { force: true });
+			expect(await page.evaluate(() => (window as unknown as { __submitted: number }).__submitted)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+});

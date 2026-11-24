@@ -363,3 +363,75 @@ describe('Sheet while its action is saving', () => {
 		expect(onclose).toHaveBeenCalled();
 	});
 });
+
+describe('The check of a sheet that is saving', () => {
+	const open = (props: Record<string, unknown> = {}) => {
+		const onsubmit = vi.fn();
+		const state = $state<Record<string, unknown>>({ open: true, title: 'Details', closeLabel: 'Close', doneLabel: 'Save', children: body, onsubmit, ...props });
+		mounted.push(mount(Sheet, { target: document.body, props: state }));
+		flushSync();
+		return { state, onsubmit };
+	};
+	const check = () => sheet().querySelector('.t-sheet-head .t-iconbtn--primary') as HTMLButtonElement;
+
+	beforeEach(() => vi.useFakeTimers());
+	afterEach(() => vi.useRealTimers());
+
+	it('stops answering at once: a second tap does not submit again, with no spinner yet', () => {
+		const { state, onsubmit } = open();
+		check().click();
+		expect(onsubmit).toHaveBeenCalledTimes(1);
+		state.busy = true;
+		flushSync();
+		expect(check().getAttribute('aria-disabled')).toBe('true');
+		expect(check().hasAttribute('disabled')).toBe(false);
+		expect(check().querySelector('.t-spin')).toBeNull();
+		check().click();
+		check().form!.requestSubmit();
+		expect(onsubmit).toHaveBeenCalledTimes(1);
+	});
+
+	it('shows the busy indicator in place of the check only after 300 ms', () => {
+		const { state } = open();
+		state.busy = true;
+		flushSync();
+		vi.advanceTimersByTime(299);
+		flushSync();
+		expect(check().querySelector('.t-spin')).toBeNull();
+		vi.advanceTimersByTime(1);
+		flushSync();
+		expect(check().querySelector('.t-spin')).not.toBeNull();
+		expect(check().querySelector('svg')).toBeNull();
+		expect(check().getAttribute('aria-busy')).toBe('true');
+		expect(check().classList.contains('is-busy')).toBe(true);
+		expect(check().getAttribute('aria-label')).toBe('Save');
+	});
+
+	it('never draws the indicator when saving ends before 300 ms, and takes taps again', () => {
+		const { state, onsubmit } = open();
+		state.busy = true;
+		flushSync();
+		vi.advanceTimersByTime(200);
+		state.busy = false;
+		flushSync();
+		vi.advanceTimersByTime(1000);
+		flushSync();
+		expect(check().querySelector('.t-spin')).toBeNull();
+		expect(check().querySelector('svg')).not.toBeNull();
+		check().click();
+		expect(onsubmit).toHaveBeenCalledTimes(1);
+	});
+
+	it('goes back to the check when a slow save ends', () => {
+		const { state } = open();
+		state.busy = true;
+		flushSync();
+		vi.advanceTimersByTime(400);
+		flushSync();
+		state.busy = false;
+		flushSync();
+		expect(check().querySelector('.t-spin')).toBeNull();
+		expect(check().getAttribute('aria-busy')).toBeNull();
+		expect(check().getAttribute('aria-disabled')).toBeNull();
+	});
+});
