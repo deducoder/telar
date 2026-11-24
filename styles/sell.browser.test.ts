@@ -101,5 +101,23 @@ for (const theme of ['light', 'dark'] as const) {
 			}
 		});
 
+		it('lays the grid in two columns of cards 171 x 293 with a photo of 159 x 159 on a screen of 390', async () => {
+			const page = await openFixture('SellGridFixture', { theme, width: 390 });
+			try {
+				const columns = await page.evaluate<string[]>(`getComputedStyle(document.querySelector('#grid')).gridTemplateColumns.split(' ')`);
+				expect(columns.length).toBe(2);
+				const lefts = new Set<number>();
+				for (const id of ['g1', 'g2', 'g3', 'g4']) {
+					const card = await page.rect(`#${id}`);
+					const photo = await page.rect(`#${id} .ph`);
+					lefts.add(Math.round(card.left));
+					expect([card.width, card.height], id).toEqual([171, 293]);
+					expect([photo.width, photo.height], id).toEqual([159, 159]);
+				}
+				expect(lefts.size).toBe(2);
+			} finally {
+				await page.close();
+			}
+		});
 	});
 }
