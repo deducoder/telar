@@ -157,3 +157,29 @@ describe('a finger on a toast: a touch or a drag', () => {
 		}
 	});
 });
+
+describe('a toast dragged down', () => {
+	it('resists: it goes a third of what the finger goes, 12 px at most', async () => {
+		const page = await phone();
+		try {
+			const rest = await top(page);
+			const at = await center(page);
+			const finger = await page.finger();
+			await finger.down(at);
+			await slide(page, finger, { x: at.x, y: at.y + 9 });
+			expect(await top(page)).toBeCloseTo(rest + 3, 1);
+			await slide(page, finger, { x: at.x, y: at.y + 30 });
+			expect(await top(page)).toBeCloseTo(rest + 10, 1);
+			await slide(page, finger, { x: at.x, y: at.y + 36 });
+			expect(await top(page)).toBeCloseTo(rest + 12, 1);
+			await slide(page, finger, { x: at.x, y: at.y + 120 });
+			expect(await top(page)).toBeCloseTo(rest + 12, 1);
+			// Back up past where it was put down, it goes one to one again.
+			await slide(page, finger, { x: at.x, y: at.y - 40 });
+			expect(await top(page)).toBeCloseTo(rest - 40, 1);
+			await finger.up();
+		} finally {
+			await page.close();
+		}
+	});
+});

@@ -71,6 +71,8 @@
 
 	// A finger has to move this far to drag the toast: less is a touch, so Deshacer is still pressed (07c Toast, Gestures).
 	const SLOP = 8;
+	const RESISTANCE = 3;
+	const MAX_PULL = 12;
 	let drag: { startY: number; captured: boolean } | undefined;
 	// A browser still sends the click of a short drag to what the finger was put on: after a drag it is not a press of Deshacer.
 	let dragged = false;
@@ -98,7 +100,8 @@
 				// The pointer is already gone.
 			}
 		}
-		offset = Math.min(delta, 0);
+		// Up it goes with the finger; down it resists (12 Motion, Rules): a third of the way, 12 px at most.
+		offset = delta < 0 ? delta : Math.min(delta / RESISTANCE, MAX_PULL);
 	}
 
 	function lift(event: PointerEvent) {
