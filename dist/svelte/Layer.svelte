@@ -30,13 +30,15 @@
 		document.addEventListener('pointerdown', () => (keyboard = false), true);
 	}
 
+	const NESTING = Symbol('layer');
+
 	const FOCUSABLE =
 		'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 </script>
 
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { tick } from 'svelte';
+	import { getContext, setContext, tick } from 'svelte';
 	import { easing, milliseconds, token } from './motion';
 
 	interface Props {
@@ -78,6 +80,9 @@
 	}: Props = $props();
 
 	let panel = $state<HTMLElement>();
+	// The layer this one was written inside, if any: what is drawn in `children` is nested in this panel.
+	const parent = getContext<{ panel: () => HTMLElement | undefined } | undefined>(NESTING);
+	setContext(NESTING, { panel: () => panel });
 	const id = Symbol('layer');
 
 	type Part = 'veil' | 'panel';
@@ -117,11 +122,30 @@
 	const veilIn = (node: Element) => play(node, 'veil', true);
 	const veilOut = (node: Element) => play(node, 'veil', false);
 
-	// A layer covers the screen, so it is drawn at the end of the page's `.telar` (or of the body, outside one) and not where
-	// it was written: inside a sheet, which moves with `transform`, a fixed layer would be placed and clipped by that sheet.
-	// The theme stays, as the `.telar` is the same one; the veil and the panel travel together in a box that draws nothing.
+	// A layer opened inside another one (the section of a MultiChoice in a sheet, a sheet opened from a dialog) cannot stay
+	// where it was written: the layer around it moves with `transform`, and a fixed layer inside it would be placed and clipped by
+	// that layer, off the screen. It is drawn at the end of the outermost `.telar` of the page instead, above the layer it
+	// came from, with what it inherited there: the theme, the accent, `dir`, `lang` and the custom properties of its ancestors.
+	// A layer the page writes on its own stays where it was written.
 	function portal(node: HTMLElement) {
-		(node.closest('.telar') ?? document.body).append(node);
+		let outermost: Element | null = null;
+		for (let el = node.parentElement; el; el = el.parentElement) if (el.classList.contains('telar')) outermost = el;
+		for (const name of ['data-theme', 'data-accent', 'dir', 'lang']) {
+			const value = node.parentElement?.closest(`[${name}]`)?.getAttribute(name);
+			if (value) node.setAttribute(name, value);
+		}
+		// The nearest value wins; the box of a layer around it keeps its own geometry (`--shift`, `--move-time`…) to itself.
+		for (let el = node.parentElement; el && el !== outermost; el = el.parentElement) {
+			if (el.matches('[aria-modal]')) continue;
+			for (const name of Array.from((el as HTMLElement).style ?? [])) {
+				if (name.startsWith('--') && !node.style.getPropertyValue(name)) node.style.setProperty(name, (el as HTMLElement).style.getPropertyValue(name));
+			}
+		}
+		const tier = Number.parseInt(getComputedStyle(parent!.panel()!).zIndex, 10);
+		const above = (Number.isNaN(tier) ? 3 : tier) + 1;
+		node.style.setProperty('--z-sheet', String(above));
+		node.style.setProperty('--z-dialog', String(above));
+		(outermost ?? document.body).append(node);
 		// Svelte removes what a layer drew from where it was written; the moved box is removed here, once its exit has played.
 		return () => node.remove();
 	}
@@ -185,25 +209,31 @@
 	});
 </script>
 
-{#if open}
-	<div style="display:contents" {@attach portal}>
-		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-		<div class="t-veil" style={veilStyle} in:veilIn|global out:veilOut|global onclick={close}></div>
-		<div
-			bind:this={panel}
-			class={className}
-			in:enter|global
-			out:leave|global
-			data-from={from}
-			{role}
-			aria-modal="true"
-			aria-label={label}
-			aria-labelledby={labelledby}
-			aria-describedby={describedby}
-			{style}
-			tabindex="-1"
-		>
-			{@render children()}
-		</div>
+{#snippet layer()}
+	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+	<div class="t-veil" style={veilStyle} in:veilIn|global out:veilOut|global onclick={close}></div>
+	<div
+		bind:this={panel}
+		class={className}
+		in:enter|global
+		out:leave|global
+		data-from={from}
+		{role}
+		aria-modal="true"
+		aria-label={label}
+		aria-labelledby={labelledby}
+		aria-describedby={describedby}
+		{style}
+		tabindex="-1"
+	>
+		{@render children()}
 	</div>
+{/snippet}
+
+{#if open}
+	{#if parent}
+		<div class="telar" style="display:contents" {@attach portal}>{@render layer()}</div>
+	{:else}
+		{@render layer()}
+	{/if}
 {/if}
