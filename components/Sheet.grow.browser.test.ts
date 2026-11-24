@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { ALLOWED_KEYFRAME } from '../tests/repo/motion';
 
 afterAll(closeHarness);
 
@@ -78,7 +79,7 @@ for (const one of cases) {
 				expect(run.after.height).toBeGreaterThan(run.before.height + 100);
 				const properties = run.grown.flatMap((animation) => animation.properties);
 				expect(properties).toContain('clipPath');
-				for (const property of properties) expect(['clipPath', 'opacity', 'transform', 'translate']).toContain(property);
+				for (const property of properties) expect(ALLOWED_KEYFRAME).toContain(property);
 				const clip = run.grown.find((animation) => animation.properties.includes('clipPath'))!;
 				expect(clip.duration).toBe(400);
 				expect(clip.easing).toBe('cubic-bezier(0.32, 0.72, 0, 1)');
@@ -132,7 +133,7 @@ for (const one of cases) {
 				const run = (await page.raw.evaluate(change('#shrink'))) as Run;
 				const properties = run.grown.flatMap((animation) => animation.properties);
 				expect(properties).toContain('clipPath');
-				for (const property of properties) expect(['clipPath', 'opacity', 'transform', 'translate']).toContain(property);
+				for (const property of properties) expect(ALLOWED_KEYFRAME).toContain(property);
 				// The old box is kept at its height while the clip closes in, and gives way to the new one at the last frame.
 				expect(run.start.height).toBeCloseTo(run.before.height, 0);
 				expect(sides(run.clipStart)).toEqual([0, 0, 0, 0]);

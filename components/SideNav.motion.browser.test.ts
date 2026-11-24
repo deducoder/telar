@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { ALLOWED_KEYFRAME } from '../tests/repo/motion';
 
 afterAll(closeHarness);
 
@@ -68,6 +69,7 @@ describe('SideNav motion', () => {
 		try {
 			const folded = await run(page);
 			expect(folded.animations).toEqual([{ duration: 200, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', properties: ['clipPath'] }]);
+			for (const property of folded.animations.flatMap((animation) => animation.properties)) expect(ALLOWED_KEYFRAME).toContain(property);
 			// The first frame looks as it did: 248 wide and nothing cut; the content beside it is already where it ends up.
 			expect(folded.first.width).toBe(248);
 			expect(cut(folded.first.clip)).toBe(0);
@@ -105,6 +107,8 @@ describe('SideNav motion', () => {
 		try {
 			const folded = await run(page);
 			expect(folded.animations).toEqual([]);
+			// Less motion shortens the transitions that exist; it gives none to the width.
+			expect((await page.style('.t-sidenav', ['transitionDuration'])).transitionDuration).toBe('0s');
 			expect(folded.first.width).toBe(72);
 			expect(folded.first.next).toBe(16 + 72);
 		} finally {

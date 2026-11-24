@@ -129,7 +129,7 @@
 .t-disc-t{flex:1;min-width:0;font:400 20px/28px var(--font-title)}
 .t-disc-t i{font-style:normal;color:var(--text-muted)}
 .t-disc-i{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;color:var(--text-muted);flex:none}
-.t-disc-i svg{transition:transform 200ms var(--ease-fold)}
+.t-disc-i svg{transition:transform var(--motion-base) var(--ease-fold)}
 .t-disc[aria-expanded="true"] .t-disc-i svg{transform:rotate(180deg)}
 @media (hover:hover){.t-disc:hover .t-disc-i{background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}}
 .t-disc:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px;border-radius:var(--radius-card)}
@@ -240,8 +240,8 @@
 .t-iconbtn--float.is-hover{background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}@media (hover:hover){.t-iconbtn--float:hover{background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}}
 /* Floating action: a primary button at level 2. The product places it. */
 .t-fab{box-shadow:var(--elevation)}
-.t-fab{overflow:hidden;transition:background-color var(--motion-fast) var(--ease-out),padding var(--motion-base) var(--ease-fold),gap var(--motion-base) var(--ease-fold)}
-.t-fab .lbl{display:inline-block;max-width:200px;overflow:hidden;white-space:nowrap;transition:max-width var(--motion-base) var(--ease-fold),opacity var(--motion-fast) var(--ease-out)}
+.t-fab{overflow:hidden;transition:background-color var(--motion-fast) var(--ease-out)}
+.t-fab .lbl{display:inline-block;max-width:200px;overflow:hidden;white-space:nowrap;transition:opacity var(--motion-fast) var(--ease-out)}
 .t-fab.is-collapsed{padding:0 15px;gap:0}
 .t-fab.is-collapsed .lbl{max-width:0;opacity:0}
 /* Placement: right 16 and 24 from the bottom; with a tab bar, 16 above it (24 + 64 + 16 = 104); desktop right 48. Not drawn while a summary bar shows */
@@ -532,7 +532,8 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 /* Fill inside an elevated surface: one step toward the background */
 :is(.t-tabbar) :is(.t-iconbtn,.t-input,.t-pill:not([aria-pressed="true"],.is-on)){background:var(--surface-inset)}
 
-@media (prefers-reduced-motion:reduce){.telar *{transition-duration:120ms !important;animation:none !important}.t-btn:active{transform:none}}
+/* Less motion shortens the transitions that exist, with the tokens they all use; a duration given to every element would make each of them a transition of all, width and padding included. */
+@media (prefers-reduced-motion:reduce){.telar.telar{--motion-fast:120ms;--motion-base:120ms;--motion-slide:120ms;--motion-exit:120ms}.telar *{animation:none !important}.t-btn:active{transform:none}}
 /* Level 3 in dark: no shadow, so the edge is a line (06 Elevation) */
 .telar[data-theme="dark"] .t-dialog{box-shadow:inset 0 0 0 1px var(--line)}
 /* The sheet and the action sheet of a phone sit on the edge of the screen, where the veil already separates them. */
@@ -600,7 +601,6 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-upload-wrap--center>.t-menu{left:50%;transform:translateX(-50%)}
 .t-tabbar-badge{position:absolute;top:6px;left:calc(50% + 2px);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--accent);color:var(--on-accent);font:500 12px/18px var(--font-text);text-align:center;font-variant-numeric:tabular-nums}
 .t-tabbar--wide{max-width:480px;margin-inline:auto}
-@media (prefers-reduced-motion:reduce){.t-fab,.t-fab .lbl,.t-upload-ov{transition-duration:120ms}}
 
 /* Pressed for every tappable piece (canvas v130): the piece shows its own shape, the browser paints nothing */
 .telar,.telar *{-webkit-tap-highlight-color:transparent}
@@ -927,7 +927,5 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-week-ev small{display:block;font:400 12px/16px var(--font-text);color:var(--text-muted)}
 .t-week-now{position:absolute;left:-4px;right:0;height:2px;background:var(--accent);z-index:1}
 .t-week-now::before{content:"";position:absolute;left:-1px;top:-4px;width:10px;height:10px;border-radius:999px;background:var(--accent)}
-/* Under less motion the width of the navigation changes at once: the 120 ms of every other control would make it a transition of width again. */
-@media (prefers-reduced-motion:reduce){.t-sidenav{transition:none}}
 /* The first control a layer focuses by script has no ring until a key is pressed, as 03 Interaction states sets it */
 :is(a,button,input,select,textarea,[tabindex])[data-quiet]:focus-visible{outline:0}
