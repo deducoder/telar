@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	export const device = {
-		title: 'Página larga con capas',
+		title: 'Long page with layers',
 		note: 'Barras de Safari',
 		steps: [
 			'La pantalla Mis productos abre con la hoja Editar producto, una pregunta encima y un aviso: desplaza la página de fondo hacia arriba y hacia abajo.',

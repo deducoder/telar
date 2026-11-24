@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	export const device = {
-		title: 'Hoja extendida con sección',
+		title: 'Extended sheet with section',
 		note: 'Teclado y acción fija',
 		steps: [
 			'La hoja de Nuevo producto abre extendida: escribe en Nombre y en Precio, y desplázala.',

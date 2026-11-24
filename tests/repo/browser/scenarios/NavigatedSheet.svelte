@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	export const device = {
-		title: 'Hoja por ruta',
+		title: 'Navigated sheet',
 		note: 'Gesto de regresar',
 		steps: [
 			'Desplaza la lista de pedidos hacia abajo y toca uno: su detalle se abre en una hoja.',

@@ -638,11 +638,11 @@ El banco de pruebas está en `tests/repo/browser/`: `openFixture('Nombre')` abre
 
 ## Release checklist on the iPhone
 
-Antes de cada release se revisan en un iPhone real los escenarios que marcan `export const device` en su `<script module>`, porque dependen de cosas que solo el teléfono tiene (teclado, gestos, barras de Safari). Cada escenario trae sus pasos en el playground; aquí van su título y qué mirar:
+Antes de cada release se revisan en un iPhone real los escenarios que marcan `export const device` en su `<script module>`, porque dependen de cosas que solo el teléfono tiene (teclado, gestos, barras de Safari). Cada escenario trae sus pasos en el playground; aquí van su título (en inglés, como todos los nombres) y qué mirar:
 
-- `ExtendedSheetWithSection`: Hoja extendida con sección. Teclado y acción fija
-- `NavigatedSheet`: Hoja por ruta. Gesto de regresar
-- `LongPageLayers`: Página larga con capas. Barras de Safari
+- `ExtendedSheetWithSection`: Extended sheet with section. Teclado y acción fija
+- `NavigatedSheet`: Navigated sheet. Gesto de regresar
+- `LongPageLayers`: Long page with layers. Barras de Safari
 
 ## Playground
 
