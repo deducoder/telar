@@ -14,12 +14,14 @@
 		version: string;
 		/** The scenarios that are reviewed on a real phone. */
 		device: Scenario[];
+		/** The pieces with every state named. */
+		pieces: { name: string; title: string; count: number }[];
 		/** The scenarios of the composition tests, and the fixtures: files of the harness. */
 		scenarios: string[];
 		fixtures: string[];
 	}
 
-	let { version, device, scenarios, fixtures }: Props = $props();
+	let { version, device, pieces, scenarios, fixtures }: Props = $props();
 
 	let query = $state('');
 
@@ -29,6 +31,7 @@
 	const stepsPage = (name: string, mode: string) => `?scenario=${name}&theme=${mode}`;
 
 	const shownDevice = $derived(device.filter((s) => matches(s.name, s.title, s.note)));
+	const shownPieces = $derived(pieces.filter((p) => matches(p.name, p.title)));
 	const shownScenarios = $derived(scenarios.filter((name) => matches(name, readable(name))));
 	const shownFixtures = $derived(fixtures.filter((name) => matches(name, readable(name))));
 </script>
@@ -57,6 +60,12 @@
 				{#each shownDevice as s (s.name)}{@render row(stepsPage(s.name, mode), s.title, s.note, true)}{/each}
 			</section>
 		{/if}
+		{#if shownPieces.length}
+			<section>
+				<h2>Piezas</h2>
+				{#each shownPieces as p (p.name)}{@render row(`?piece=${p.name}&theme=${mode}`, p.title, `${p.count} estados`)}{/each}
+			</section>
+		{/if}
 		{#if shownScenarios.length}
 			<section>
 				<h2>Escenarios</h2>
@@ -69,7 +78,7 @@
 				{#each shownFixtures as name (name)}{@render row(address(name, mode), readable(name), name)}{/each}
 			</section>
 		{/if}
-		{#if !shownDevice.length && !shownScenarios.length && !shownFixtures.length}
+		{#if !shownDevice.length && !shownPieces.length && !shownScenarios.length && !shownFixtures.length}
 			<p class="empty">Nada coincide con "{query}".</p>
 		{/if}
 	{/snippet}
