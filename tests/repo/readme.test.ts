@@ -398,3 +398,43 @@ describe('README says how the wide photo card works', () => {
 		expect(readme).toContain('con el texto que da el producto');
 	});
 });
+
+describe('README says how the featured photo card works', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('names its class, its width, its photo, its lines and the foot of the grid', () => {
+		expect(readme).toContain('`t-card--feature`');
+		expect(readme).toContain('mide 272 de ancho');
+		expect(readme).toContain('foto 4:3');
+		expect(readme).toContain('nombre y descripción en un renglón cada uno');
+		expect(readme).toContain('el pie de la cuadrícula');
+	});
+});
+
+describe('README says how the featured row works', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const start = readme.indexOf('\n### CardRow\n');
+	const text = readme.slice(start, readme.indexOf('\n### ', start + 5));
+
+	it('names its class, its cards and its label', () => {
+		expect(text).toContain('`t-cardrow`');
+		expect(text).toContain('t-card--feature');
+		expect(text).toContain('`label`');
+	});
+
+	it('says it is for 2 to 6 items and that the component does not enforce it', () => {
+		expect(text).toContain('Es para 2 a 6 elementos');
+		expect(text).toContain('el componente no los cuenta ni los limita');
+	});
+
+	it('says it stops at each card, 16 from the edge, and that it never advances by itself', () => {
+		expect(text).toContain('se detiene en cada tarjeta, alineada al inicio, a 16 del borde');
+		expect(text).toContain('Ninguna fila avanza sola');
+	});
+
+	it('says it runs to the edge of the screen, the next card peeks and there is no scrollbar', () => {
+		expect(text).toContain('Llega hasta el borde de la pantalla');
+		expect(text).toContain('la tarjeta siguiente se asoma');
+		expect(text).toContain('no se ve la barra de desplazamiento');
+	});
+});
