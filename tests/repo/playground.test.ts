@@ -411,6 +411,39 @@ describe('the pieces of the playground, with every state named', () => {
 		}
 	}, 60000);
 
+	it('draws the states of the pill for real: active is pressed, off is disabled', async () => {
+		const { page, context } = await openPiece('Pill');
+		try {
+			const has = (state: string, selector: string) => page.locator(`[data-state="${state}"] ${selector}`).count();
+			expect(await has('Normal', 'button.t-pill[aria-pressed="false"]:not(.is-hover):not(:disabled)'), 'Normal').toBe(1);
+			expect(await has('Activa', 'button.t-pill[aria-pressed="true"]'), 'Activa').toBe(1);
+			expect(await has('Con hover', 'button.t-pill.is-hover'), 'Con hover').toBe(1);
+			expect(await has('Apagada', 'button.t-pill:disabled'), 'Apagada').toBe(1);
+		} finally {
+			await context.close();
+		}
+	}, 60000);
+
+	it('draws the states of the field for real, each one labelled for whoever fills it', async () => {
+		const { page, context } = await openPiece('Field');
+		try {
+			const has = (state: string, selector: string) => page.locator(`[data-state="${state}"] ${selector}`).count();
+			expect(await has('Normal', '.t-field label.t-label + input.t-input:not(.is-focus):not(.is-error):not(:disabled)'), 'Normal').toBe(1);
+			expect(await has('Enfocado', 'input.t-input.is-focus'), 'Enfocado').toBe(1);
+			expect(await has('Con valor', 'input.t-input[value]'), 'Con valor').toBe(1);
+			expect(await has('Con error', 'input.t-input.is-error[aria-invalid="true"]'), 'error').toBe(1);
+			expect(await has('Con error', '.t-help.t-help--error'), 'ayuda de error').toBe(1);
+			expect(await has('Apagado', 'input.t-input:disabled'), 'Apagado').toBe(1);
+			expect(await has('Con prefijo', '.t-affix .pre + input.t-input'), 'prefijo').toBe(1);
+			expect(await has('Con ícono', '.t-affix > .t-ico + input.t-input'), 'ícono').toBe(1);
+			expect(await has('Con botón al final', '.t-affix--end input.t-input ~ button.t-fieldbtn[aria-label]'), 'botón').toBe(1);
+			expect(await has('Área de texto', 'textarea.t-input.t-area'), 'área').toBe(1);
+			expect(await has('Con ayuda', '.t-help:not(.t-help--error)'), 'ayuda').toBe(1);
+		} finally {
+			await context.close();
+		}
+	}, 60000);
+
 	it('fits a phone in both themes and is made only of Telar pieces', async () => {
 		for (const name of pieceNames) {
 			for (const scheme of ['light', 'dark'] as const) {
