@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, type FixturePage } from '../tests/repo/browser/harness';
 import { ALLOWED_KEYFRAME } from '../tests/repo/motion';
-import { center, log, phone, slide, top } from '../tests/repo/browser/toast';
+import { center, log, phone, settled, slide, top } from '../tests/repo/browser/toast';
 import { easing, milliseconds } from './motion';
 
 afterAll(closeHarness);
@@ -306,6 +306,29 @@ describe('a toast caught on its way back', () => {
 			await page.raw.clock.runFor(300);
 			await finger.up();
 			expect((await log(page)).dismissed).toEqual([1]);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a toast taken away that the page keeps', () => {
+	it('does not stay shifted with its time stopped: it goes back to its place and counts again', async () => {
+		const page = await phone({ keep: true });
+		try {
+			await page.raw.clock.runFor(5800);
+			const finger = await drag(page, [20, 50]);
+			await finger.up();
+			expect((await log(page)).dismissed).toEqual([1]);
+			await settled(page);
+			expect(await top(page)).toBeCloseTo(16, 1);
+			expect(await page.raw.locator('.t-toast').count()).toBe(1);
+			expect((await page.style('.t-toast', ['translate'])).translate).toBe('none');
+			// Its time runs again, 2 s at least: the page hears of it a second time.
+			await page.raw.clock.runFor(1999);
+			expect((await log(page)).dismissed).toEqual([1]);
+			await page.raw.clock.runFor(1);
+			expect((await log(page)).dismissed).toEqual([1, 1]);
 		} finally {
 			await page.close();
 		}

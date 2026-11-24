@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { fly } from 'svelte/transition';
+	import { tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { easing, milliseconds, token } from './motion';
 	import { leaves, remember, upwardSpeed, type Sample } from './toast-drag';
@@ -54,6 +55,7 @@
 
 	function dismiss(id: Message['id']) {
 		clearTimeout(timer);
+		timer = undefined;
 		ondismiss?.(id);
 	}
 
@@ -157,12 +159,22 @@
 		liftedAt = event.timeStamp;
 		const gone = event.type === 'pointerup' && drag?.captured && leaves(offset, upwardSpeed(trail, event.clientY, performance.now()));
 		drag = undefined;
+		const node = event.currentTarget as HTMLElement;
 		if (gone && toast) {
+			const id = toast.id;
 			swiped = { from: offset };
-			dismiss(toast.id);
+			dismiss(id);
+			// The page may do nothing with it. A toast that is leaving has used `swiped` by then; one that stays comes back.
+			void tick().then(() => {
+				if (!swiped || toast?.id !== id) return;
+				swiped = undefined;
+				const from = offset;
+				offset = 0;
+				if (from) comeBack(node, from);
+				resumeAfterHand();
+			});
 			return;
 		}
-		const node = event.currentTarget as HTMLElement;
 		const from = offset;
 		offset = 0;
 		base = 0;

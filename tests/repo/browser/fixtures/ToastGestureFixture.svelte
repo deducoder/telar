@@ -3,7 +3,7 @@
 
 	// `undo` is '1' for a toast with Deshacer; `tone` is ok, info or error. Nothing shows until #show is pressed, so a test can
 	// put its own clock in the page first.
-	let { theme = 'light', undo = '1', tone = 'info', tall = '0' }: { theme?: string; undo?: string; tone?: string; tall?: string } = $props();
+	let { theme = 'light', undo = '1', tone = 'info', tall = '0', keep = '0' }: { theme?: string; undo?: string; tone?: string; tall?: string; keep?: string } = $props();
 
 	interface Message {
 		id: number;
@@ -33,7 +33,8 @@
 		{toast}
 		ondismiss={(id) => {
 			log.dismissed.push(id as number);
-			toast = null;
+			// With `keep` the page hears of the dismissal and does nothing with it.
+			if (keep !== '1') toast = null;
 		}}
 	/>
 	<button type="button" id="show" class="t-link" style="margin-top:160px" onclick={show}>Mostrar</button>
