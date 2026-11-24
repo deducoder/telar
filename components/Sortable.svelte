@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Grip from './Grip.svelte';
+	import { keepInside } from './drag-bounds';
 
 	interface Item {
 		id: string;
@@ -31,6 +32,8 @@
 	let spoken = $state('');
 	let list: HTMLElement | undefined;
 	let scrolling: ReturnType<typeof setInterval> | undefined;
+	/** Takes the listeners of a drag off the window. */
+	let stopDrag: (() => void) | undefined;
 
 	const several = $derived(items.length > 1);
 	const others = $derived(items.filter((i) => i.id !== dragId));
@@ -94,18 +97,26 @@
 	function down(e: PointerEvent, item: Item) {
 		e.preventDefault();
 		const startY = e.clientY;
+		const row = (e.currentTarget as HTMLElement).closest<HTMLElement>('.it')!;
+		const box = list!;
 		dragId = item.id;
 		dy = 0;
 		target = items.indexOf(item);
 		const move = (m: PointerEvent) => {
-			dy = m.clientY - startY;
+			const at = row.getBoundingClientRect();
+			const bounds = box.getBoundingClientRect();
+			dy = keepInside(m.clientY - startY, at.top - dy, at.height, bounds.top, bounds.bottom);
 			target = dropIndex(m.clientY);
 			autoscroll(nearEdge(m.clientY));
 		};
-		const up = () => {
+		stopDrag = () => {
 			window.removeEventListener('pointermove', move);
 			window.removeEventListener('pointerup', up);
 			window.removeEventListener('pointercancel', up);
+			stopDrag = undefined;
+		};
+		const up = () => {
+			stopDrag?.();
 			autoscroll(0);
 			const from = items.indexOf(item);
 			const rest = items.filter((i) => i !== item);
@@ -122,7 +133,10 @@
 		window.addEventListener('pointercancel', up);
 	}
 
-	$effect(() => () => clearInterval(scrolling));
+	$effect(() => () => {
+		clearInterval(scrolling);
+		stopDrag?.();
+	});
 </script>
 
 <span class="t-vh" aria-live="polite">{spoken}</span>
