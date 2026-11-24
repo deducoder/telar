@@ -283,6 +283,12 @@ describe('README says how to open the playground and the harness on a phone', ()
 		expect(playground).toContain('?fixture=');
 	});
 
+	it('says the pieces are galleries with every state named, and the address of each', () => {
+		expect(playground).toMatch(/Piezas/);
+		expect(playground).toContain('?piece=');
+		expect(playground).toMatch(/cada estado con su nombre/i);
+	});
+
 	it('says what is set up by hand once: the Pages project, the two secrets and Access', () => {
 		expect(playground).toContain('wrangler pages project create telar-playground --production-branch=develop');
 		expect(playground).toContain('CLOUDFLARE_API_TOKEN');
