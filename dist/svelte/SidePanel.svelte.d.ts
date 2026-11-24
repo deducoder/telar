@@ -20,7 +20,7 @@ interface Props {
     /** What the panel is for a screen reader. */
     label: string;
     optionsLabel: string;
-    /** The button that turns the panel or the sheet into the dialog (open_in_full). */
+    /** The button that turns the panel or the sheet into the dialog (open_in_full). The sheet of a phone has none. */
     viewLabel: string;
     /** The button that turns the dialog back into the panel or the sheet (close_fullscreen). */
     panelLabel?: string;
@@ -35,6 +35,7 @@ interface Props {
     viewKey?: string;
     /** A question to confirm before something happens. Never two dialogs at once: over a panel or a sheet it opens on top; over the view dialog it takes its place under the same veil, and going back returns the view dialog as it was. */
     confirmation?: Confirmation;
+    /** The options button of the desktop panel and of the view dialog. The sheet has no menu: the product opens the options from the menu of the card or the row. */
     onoptions?: () => void;
     onview?: (mode: Mode) => void;
     onclose?: () => void;

@@ -450,4 +450,12 @@ describe('README says where the decisions of the detail sheet go', () => {
 		expect(panel).toContain('una sola va a todo el ancho');
 		expect(panel).toContain('nunca fijo abajo');
 	});
+
+	it('says the head has close, title and time, at most the view mode at the right, no check and no menu, and the options live in the card', () => {
+		expect(panel).toContain('cerrar a la izquierda, el título y la hora al centro');
+		expect(panel).toContain('en tableta (600 o más) el modo de vista (`open_in_full`');
+		expect(panel).toContain('en el teléfono nada; no lleva check ni menú');
+		expect(panel).toContain('solo el panel de escritorio conserva su botón de opciones');
+		expect(readme).not.toContain('La hoja de `SidePanel` en el teléfono conserva su cabecera');
+	});
 });

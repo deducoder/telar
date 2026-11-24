@@ -108,4 +108,14 @@ describe('SidePanel below 1024', () => {
 		expect(sheet.querySelector('.content')?.textContent).toBe('Body');
 		expect(sheet.textContent).toContain('Accept');
 	});
+
+	it('puts no options button and no check in the head of the sheet, and calls nothing for options', () => {
+		viewport(false);
+		const calls = show();
+		const head = document.querySelector('.t-sheet-head')!;
+		expect(head.querySelector('[aria-label="Options"]')).toBeNull();
+		expect(head.querySelector('.t-iconbtn--primary')).toBeNull();
+		expect(Array.from(head.querySelectorAll('button')).map((b) => b.getAttribute('aria-label'))).toEqual(['Close']);
+		expect(calls.onoptions).not.toHaveBeenCalled();
+	});
 });
