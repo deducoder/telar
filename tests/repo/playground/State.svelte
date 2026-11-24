@@ -22,7 +22,7 @@
 		gap: 8px;
 	}
 	/* What a product draws across the whole width does so here too */
-	section > :global(:is(.t-group, .t-choice, .t-field, .t-affix, .t-row, .t-btn--block, .t-notice, .t-steps, .t-empty, .t-meter, .t-meters, .t-skel, .t-card, .t-dl, .t-section)) {
+	section > :global(:is(.t-group, .t-choice, .t-field, .t-affix, .t-row, .t-btn--block, .t-notice, .t-steps, .t-empty, .t-meter, .t-meters, .t-skel, .t-card, .t-dl, .t-section, .t-foot, .t-minifoot, .t-pagehead, .t-sechead, .t-li-total, .t-items, .t-total)) {
 		align-self: stretch;
 	}
 	span {
