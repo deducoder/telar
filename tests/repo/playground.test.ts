@@ -145,6 +145,24 @@ describe('the home of the playground, on a phone', () => {
 		}
 	}, 60000);
 
+	it('opens in the theme the address asks for, even on a device that has chosen nothing and follows the light system', async () => {
+		const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'light' });
+		const page = await context.newPage();
+		try {
+			for (const query of ['', '?piece=Switch', '?scenario=NavigatedSheet']) {
+				await page.goto(`${base}${query}${query ? '&' : '?'}theme=dark`);
+				await page.waitForSelector('html[data-ready="1"]');
+				expect(await page.getAttribute('.telar', 'data-theme'), query || 'home').toBe('dark');
+				await page.evaluate(() => localStorage.clear());
+			}
+			await page.goto(`${base}?theme=nonsense`);
+			await page.waitForSelector('html[data-ready="1"]');
+			expect(await page.getAttribute('.telar', 'data-theme'), 'a theme that is not one is ignored').not.toBe('dark');
+		} finally {
+			await context.close();
+		}
+	}, 60000);
+
 	it('follows the system the first time', async () => {
 		const { page, context } = await openHome('dark');
 		try {

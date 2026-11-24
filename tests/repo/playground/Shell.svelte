@@ -13,8 +13,9 @@
 
 	let { eyebrow, title, back = false, children }: Props = $props();
 
-	// The first time the mode follows the system; once it is chosen it is kept on this device
-	let choice = $state<'light' | 'dark' | undefined>();
+	// The address can ask for a mode (the links of the pages carry it); without it the first time follows the system, and once it is chosen it is kept on this device
+	const asked = new URLSearchParams(location.search).get('theme');
+	let choice = $state<'light' | 'dark' | undefined>(asked === 'light' || asked === 'dark' ? asked : undefined);
 	let system = $state(false);
 	$effect(() => {
 		const media = matchMedia('(prefers-color-scheme: dark)');
