@@ -88,7 +88,7 @@
 	const SLOP = 8;
 	const RESISTANCE = 3;
 	const MAX_PULL = 12;
-	let drag: { startY: number; captured: boolean } | undefined;
+	let drag: { startY: number; captured: boolean; pointer: number } | undefined;
 	let trail: Sample[] = [];
 	// Let go short of the way out, the toast goes back with the spring; a finger may catch it on the way and go on from there.
 	let returning: Animation | undefined;
@@ -102,7 +102,8 @@
 	let offset = $state(0);
 
 	function press(event: PointerEvent) {
-		if (event.pointerType !== 'touch') return;
+		// One finger at a time: a second one is not the hold.
+		if (event.pointerType !== 'touch' || drag) return;
 		held = true;
 		dragged = false;
 		base = 0;
@@ -113,14 +114,14 @@
 			returning = undefined;
 			offset = base;
 		}
-		drag = { startY: event.clientY, captured: false };
+		drag = { startY: event.clientY, captured: false, pointer: event.pointerId };
 		trail = [{ y: event.clientY, at: performance.now() }];
 		swiped = undefined;
 		pause();
 	}
 
 	function move(event: PointerEvent) {
-		if (!drag || event.pointerType !== 'touch') return;
+		if (!drag || event.pointerId !== drag.pointer) return;
 		const delta = event.clientY - drag.startY;
 		if (!drag.captured) {
 			if (Math.abs(delta) <= SLOP) return;
@@ -150,7 +151,7 @@
 	}
 
 	function lift(event: PointerEvent) {
-		if (!held) return;
+		if (!held || event.pointerId !== drag?.pointer) return;
 		held = false;
 		dragged = drag?.captured ?? false;
 		liftedAt = event.timeStamp;

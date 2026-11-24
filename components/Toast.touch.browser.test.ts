@@ -250,3 +250,37 @@ describe('after a drag', () => {
 		}
 	});
 });
+
+describe('a second finger on a toast', () => {
+	it('is ignored: the first finger keeps the toast and its lift is the one that ends the hold', async () => {
+		const page = await phone();
+		try {
+			const rest = await top(page);
+			const at = await center(page);
+			const finger = await page.finger();
+			await finger.down(at);
+			await slide(page, finger, { x: at.x, y: at.y - 20 });
+			const other = (type: string, y: number) =>
+				page.raw.evaluate(
+					([name, clientY]) => {
+						const toast = document.querySelector('.t-toast')!;
+						toast.dispatchEvent(new PointerEvent(name as string, { pointerId: 99, pointerType: 'touch', isPrimary: false, clientX: 100, clientY: clientY as number, bubbles: true }));
+					},
+					[type, y]
+				);
+			await other('pointerdown', at.y + 100);
+			await other('pointermove', at.y + 300);
+			expect(await top(page)).toBeCloseTo(rest - 20, 1);
+			await other('pointerup', at.y + 300);
+			expect(await held(page)).toBe(true);
+			expect(await top(page)).toBeCloseTo(rest - 20, 1);
+			await slide(page, finger, { x: at.x, y: at.y - 25 });
+			await expect.poll(() => top(page)).toBeCloseTo(rest - 25, 1);
+			await page.raw.clock.runFor(300);
+			await finger.up();
+			await expect.poll(() => held(page)).toBe(false);
+		} finally {
+			await page.close();
+		}
+	});
+});
