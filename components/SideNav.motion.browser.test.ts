@@ -121,11 +121,18 @@ describe('SideNav motion', () => {
 			const page = await openFixture('SideNavFixture', { ...options, props: { collapsed } });
 			try {
 				const frame = `new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))`;
+				// The clip is held at `at` the moment the navigation creates it, so no frame of a slow machine can run it to its end first.
 				const pauseAt = (at: number) => `(async () => {
+					const animate = Element.prototype.animate;
+					Element.prototype.animate = function (...args) {
+						const animation = animate.apply(this, args);
+						animation.pause();
+						animation.currentTime = ${at};
+						return animation;
+					};
 					document.querySelector('.t-sidenav-id > button').click();
 					await ${frame};
-					for (const animation of document.querySelector('.t-sidenav').getAnimations()) { animation.pause(); animation.currentTime = ${at}; }
-					await ${frame};
+					Element.prototype.animate = animate;
 					const nav = document.querySelector('.t-sidenav');
 					const clip = getComputedStyle(nav).clipPath;
 					const right = clip.startsWith('inset(') ? parseFloat(clip.match(/inset\\(([^)]*?)(?: round|\\))/)[1].trim().split(/\\s+/)[1] ?? clip.match(/inset\\(([^ )]*)/)[1]) : 0;
