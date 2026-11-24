@@ -19,5 +19,5 @@
 const frame = 'position:relative;height:240px;width:100%;overflow:hidden;transform:translateZ(0);border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface)';
 </script>
 
-<State name="With selection"><div style={frame}><SummaryBar visible title="3 productos" detail="Total $265" actionLabel="Ver carrito" /></div></State>
-<State name="Disabled action"><div style={frame}><SummaryBar visible title="0 productos" actionLabel="Ver carrito" disabled disabledReason="Elige al menos un producto" /></div></State>
+<State name="With selection"><div style={frame}><SummaryBar visible title="3 elementos" detail="Total $180" actionLabel="Ver selección" /></div></State>
+<State name="Disabled action"><div style={frame}><SummaryBar visible title="0 elementos" actionLabel="Ver selección" disabled disabledReason="Elige al menos un elemento" /></div></State>

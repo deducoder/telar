@@ -18,5 +18,5 @@
 	import PubHead from '../../../../components/PubHead.svelte';
 </script>
 
-<State name="With language and history"><PubHead langLabel="Idioma" historyLabel="Mis pedidos" langHref="#idioma" historyHref="#historial" /></State>
-<State name="Language only"><PubHead langLabel="Idioma" historyLabel="Mis pedidos" langHref="#idioma" /></State>
+<State name="With language and history"><PubHead langLabel="Idioma" historyLabel="Historial" langHref="#idioma" historyHref="#historial" /></State>
+<State name="Language only"><PubHead langLabel="Idioma" historyLabel="Historial" langHref="#idioma" /></State>

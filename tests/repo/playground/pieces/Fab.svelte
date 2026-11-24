@@ -22,6 +22,6 @@ const frame = 'position:relative;height:240px;width:100%;overflow:hidden;transfo
 	const ADD = 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z';
 </script>
 
-<State name="Extended"><div style={frame}><Fab label="Agregar producto" icon={ADD} /></div></State>
-<State name="As link"><div style={frame}><Fab label="Agregar producto" icon={ADD} href="#nuevo" /></div></State>
-<State name="Over tab bar"><div style={frame}><Fab label="Agregar producto" icon={ADD} withTabBar /></div></State>
+<State name="Extended"><div style={frame}><Fab label="Agregar elemento" icon={ADD} /></div></State>
+<State name="As link"><div style={frame}><Fab label="Agregar elemento" icon={ADD} href="#nuevo" /></div></State>
+<State name="Over tab bar"><div style={frame}><Fab label="Agregar elemento" icon={ADD} withTabBar /></div></State>

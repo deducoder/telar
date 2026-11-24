@@ -20,6 +20,6 @@
 	import Disclosure from '../../../../components/Disclosure.svelte';
 </script>
 
-<State name="Closed"><Disclosure title="Detalles de envío" count={3}><p class="t-help">Entregamos de lunes a viernes.</p></Disclosure></State>
-<State name="Open"><Disclosure title="Detalles de envío" count={3} open><p class="t-help">Entregamos de lunes a viernes.</p></Disclosure></State>
-<State name="With summary"><Disclosure title="Días de entrega" summary="Todos"><p class="t-help">Elige los días.</p></Disclosure></State>
+<State name="Closed"><Disclosure title="Detalles" count={3}><p class="t-help">Detalle breve.</p></Disclosure></State>
+<State name="Open"><Disclosure title="Detalles" count={3} open><p class="t-help">Detalle breve.</p></Disclosure></State>
+<State name="With summary"><Disclosure title="Días" summary="Todos"><p class="t-help">Elige los días.</p></Disclosure></State>

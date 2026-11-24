@@ -27,5 +27,5 @@
 <State name="Default"><CodeDisplay value="TELAR-4821" label="Tu código" qrLabel="Código QR" copyLabel="Copiar código" /></State>
 <State name="Compact"><CodeDisplay compact value="TELAR-4821" label="Tu código" qrLabel="Código QR" copyLabel="Copiar código" /></State>
 <State name="QR only"><CodeDisplay qrOnly value="TELAR-4821" label="Tu código" qrLabel="Código QR" copyLabel="Copiar código" /></State>
-<State name="Card with stamps"><CodeDisplay value="TELAR-4821" label="Tu código" qrLabel="Código QR" copyLabel="Copiar código" title="Tarjeta de lealtad" progress="5 de 8" stamps={{ total: 8, earned: 5, label: "5 de 8 sellos" }} /></State>
-<State name="Card paused"><CodeDisplay paused value="TELAR-4821" label="Tu código" qrLabel="Código QR" copyLabel="Copiar código" title="Tarjeta de lealtad" progress="Pausada" /></State>
+<State name="Card with stamps"><CodeDisplay value="TELAR-4821" label="Tu código" qrLabel="Código QR" copyLabel="Copiar código" title="Tu tarjeta" progress="5 de 8" stamps={{ total: 8, earned: 5, label: "5 de 8 sellos" }} /></State>
+<State name="Card paused"><CodeDisplay paused value="TELAR-4821" label="Tu código" qrLabel="Código QR" copyLabel="Copiar código" title="Tu tarjeta" progress="Pausada" /></State>

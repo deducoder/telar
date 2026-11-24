@@ -22,7 +22,7 @@
 	import OptionGroup from '../../../../components/OptionGroup.svelte';
 </script>
 
-<State name="Segmented"><OptionGroup kind="segmented" label="Cómo lo quieres" value="l" options={[{ value: 'm', label: 'Mesa' }, { value: 'l', label: 'Llevar' }, { value: 'd', label: 'Domicilio' }]} /></State>
+<State name="Segmented"><OptionGroup kind="segmented" label="Vista" value="l" options={[{ value: 'm', label: 'Día' }, { value: 'l', label: 'Semana' }, { value: 'd', label: 'Mes' }]} /></State>
 <State name="Swatches"><OptionGroup kind="swatches" label="Color" value="v" options={[{ value: 'r', label: 'Rojo', color: '#b3261e' }, { value: 'v', label: 'Verde', color: '#2e6b3f' }, { value: 'a', label: 'Azul', color: '#233f91' }]} /></State>
 <State name="Tiles"><OptionGroup kind="tiles" label="Tamaño" value="m" options={[{ value: 's', label: 'Chico', sample: 'Ch' }, { value: 'm', label: 'Mediano', sample: 'M' }, { value: 'g', label: 'Grande', sample: 'G' }]} /></State>
-<State name="Rows"><OptionGroup kind="rows" label="Envío" value="e" options={[{ value: 'e', label: 'Estándar', trailing: '3 a 5 días' }, { value: 'x', label: 'Exprés', trailing: '$60' }, { value: 'p', label: 'Recoger en tienda', disabled: true }]} /></State>
+<State name="Rows"><OptionGroup kind="rows" label="Opción" value="e" options={[{ value: 'e', label: 'Estándar', trailing: 'Gratis' }, { value: 'x', label: 'Exprés', trailing: '$60' }, { value: 'p', label: 'No disponible', disabled: true }]} /></State>

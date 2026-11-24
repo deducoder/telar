@@ -22,4 +22,4 @@ const frame = 'position:relative;height:240px;width:100%;overflow:hidden;transfo
 </script>
 
 <State name="Button only"><div style={frame}><div bind:this={t1} style="position:absolute;top:-300px;height:10px"></div><ScrollBack target={t1} backLabel="Regresar" /></div></State>
-<State name="With title"><div style={frame}><div bind:this={t2} style="position:absolute;top:-300px;height:10px"></div><ScrollBack target={t2} backLabel="Regresar" title="Taza de barro" /></div></State>
+<State name="With title"><div style={frame}><div bind:this={t2} style="position:absolute;top:-300px;height:10px"></div><ScrollBack target={t2} backLabel="Regresar" title="Elemento uno" /></div></State>

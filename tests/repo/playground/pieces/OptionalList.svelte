@@ -18,5 +18,5 @@
 	import OptionalList from '../../../../components/OptionalList.svelte';
 </script>
 
-<State name="Open"><OptionalList title="Extras" summary="2 elegidos"><p class="t-help">Salsa extra y queso.</p></OptionalList></State>
-<State name="Folded"><OptionalList title="Extras" summary="2 elegidos" folded><p class="t-help">Salsa extra y queso.</p></OptionalList></State>
+<State name="Open"><OptionalList title="Extras" summary="2 elegidos"><p class="t-help">Extra uno y extra dos.</p></OptionalList></State>
+<State name="Folded"><OptionalList title="Extras" summary="2 elegidos" folded><p class="t-help">Extra uno y extra dos.</p></OptionalList></State>

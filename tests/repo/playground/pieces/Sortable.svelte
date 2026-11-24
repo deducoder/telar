@@ -20,6 +20,6 @@
 	import Sortable from '../../../../components/Sortable.svelte';
 </script>
 
-<State name="Resting"><Sortable items={[{ id: 'a', label: 'Bebidas', detail: '12 productos' }, { id: 'b', label: 'Platillos', detail: '8 productos' }, { id: 'c', label: 'Postres' }]} moveLabel="Mover" announce={(item, pos, total) => item.label + ", posición " + pos + " de " + total} help="Mantén presionado el asa para mover." /></State>
-<State name="With detail"><Sortable items={[{ id: 'a', label: 'Bebidas', detail: '12 productos' }, { id: 'b', label: 'Platillos', detail: '8 productos' }, { id: 'c', label: 'Postres' }]} moveLabel="Mover" announce={(item, pos, total) => item.label + ", posición " + pos + " de " + total} help="Mantén presionado el asa para mover." /></State>
-<State name="Single item"><Sortable items={[{ id: "a", label: "Bebidas" }]} moveLabel="Mover" announce={(item, pos, total) => item.label + ", posición " + pos + " de " + total} help="Agrega otra para ordenarlas." /></State>
+<State name="Resting"><Sortable items={[{ id: 'a', label: 'Elemento uno', detail: '12 elementos' }, { id: 'b', label: 'Elemento dos', detail: '8 elementos' }, { id: 'c', label: 'Elemento tres' }]} moveLabel="Mover" announce={(item, pos, total) => item.label + ", posición " + pos + " de " + total} help="Mantén presionado el asa para mover." /></State>
+<State name="With detail"><Sortable items={[{ id: 'a', label: 'Elemento uno', detail: '12 elementos' }, { id: 'b', label: 'Elemento dos', detail: '8 elementos' }, { id: 'c', label: 'Elemento tres' }]} moveLabel="Mover" announce={(item, pos, total) => item.label + ", posición " + pos + " de " + total} help="Mantén presionado el asa para mover." /></State>
+<State name="Single item"><Sortable items={[{ id: "a", label: "Elemento uno" }]} moveLabel="Mover" announce={(item, pos, total) => item.label + ", posición " + pos + " de " + total} help="Agrega otra para ordenarlas." /></State>

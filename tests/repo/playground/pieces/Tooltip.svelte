@@ -18,5 +18,5 @@
 	import Tooltip from '../../../../components/Tooltip.svelte';
 </script>
 
-<State name="Closed"><Tooltip label="Copiar enlace de la tienda" buttonClass="t-iconbtn"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z" /></svg></Tooltip></State>
-<State name="On a text button"><Tooltip label="Se publica en tu tienda al instante" buttonClass="t-btn t-btn--secondary">Publicar</Tooltip></State>
+<State name="Closed"><Tooltip label="Copiar enlace" buttonClass="t-iconbtn"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z" /></svg></Tooltip></State>
+<State name="On a text button"><Tooltip label="Se publica al instante" buttonClass="t-btn t-btn--secondary">Publicar</Tooltip></State>

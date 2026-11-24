@@ -16,7 +16,7 @@
 	import State from '../State.svelte';
 </script>
 
-<State name="Default"><button type="button" class="t-pill" aria-pressed="false">Bebidas</button></State>
-<State name="Active"><button type="button" class="t-pill" aria-pressed="true">Platillos</button></State>
-<State name="Hover"><button type="button" class="t-pill is-hover" aria-pressed="false">Postres</button></State>
-<State name="Disabled"><button type="button" class="t-pill" aria-pressed="false" disabled>Sin existencias</button></State>
+<State name="Default"><button type="button" class="t-pill" aria-pressed="false">Todos</button></State>
+<State name="Active"><button type="button" class="t-pill" aria-pressed="true">Recientes</button></State>
+<State name="Hover"><button type="button" class="t-pill is-hover" aria-pressed="false">Otra</button></State>
+<State name="Disabled"><button type="button" class="t-pill" aria-pressed="false" disabled>No disponible</button></State>

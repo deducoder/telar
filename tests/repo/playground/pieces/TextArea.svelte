@@ -20,10 +20,10 @@
 <script lang="ts">
 	import State from '../State.svelte';
 	import TextArea from '../../../../components/TextArea.svelte';
-	const long = 'Café de olla con piloncillo y canela, servido en taza de barro. '.repeat(8);
+	const long = 'Detalle breve del elemento, con algo más de texto. '.repeat(8);
 </script>
 
-<State name="Empty"><div class="t-field"><label class="t-label" for="ta1">Descripción</label><TextArea id="ta1" placeholder="Qué lleva y cómo se sirve" /></div></State>
-<State name="With text"><div class="t-field"><label class="t-label" for="ta2">Descripción</label><TextArea id="ta2" value="Café de olla con piloncillo y canela, servido en taza de barro." /></div></State>
+<State name="Empty"><div class="t-field"><label class="t-label" for="ta1">Descripción</label><TextArea id="ta1" placeholder="Descripción breve" /></div></State>
+<State name="With text"><div class="t-field"><label class="t-label" for="ta2">Descripción</label><TextArea id="ta2" value="Detalle breve del elemento, con algo más de texto." /></div></State>
 <State name="Long text, grows"><div class="t-field"><label class="t-label" for="ta3">Descripción</label><TextArea id="ta3" value={long} /></div></State>
 <State name="Disabled"><div class="t-field"><label class="t-label" for="ta4">Descripción</label><TextArea id="ta4" value="Solo lectura" disabled /></div></State>

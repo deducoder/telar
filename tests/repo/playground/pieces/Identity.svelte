@@ -20,6 +20,6 @@
 	import Identity from '../../../../components/Identity.svelte';
 </script>
 
-<State name="With photo"><Identity image="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23a9c4b0'/%3E%3C/svg%3E" alt="Foto de la tienda" name="Cerámica La Ceiba" line="Hecho a mano en Oaxaca" /></State>
-<State name="Without line"><Identity image="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23a9c4b0'/%3E%3C/svg%3E" alt="Foto de la tienda" name="Cerámica La Ceiba" /></State>
-<State name="Without photo"><Identity name="Cerámica La Ceiba" line="Hecho a mano en Oaxaca" /></State>
+<State name="With photo"><Identity image="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23a9c4b0'/%3E%3C/svg%3E" alt="Foto del negocio" name="Negocio uno" line="Una línea que lo describe" /></State>
+<State name="Without line"><Identity image="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23a9c4b0'/%3E%3C/svg%3E" alt="Foto del negocio" name="Negocio uno" /></State>
+<State name="Without photo"><Identity name="Negocio uno" line="Una línea que lo describe" /></State>

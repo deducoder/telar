@@ -25,6 +25,6 @@
 	import Menu from '../../../../components/Menu.svelte';
 </script>
 
-<State name="With actions"><Menu items={[{ value: 'e', label: 'Editar' }, { value: 'd', label: 'Duplicar' }, { value: 'c', label: 'Compartir' }]} label="Opciones del producto" triggerClass="t-btn t-btn--secondary">{#snippet trigger()}Opciones{/snippet}</Menu></State>
-<State name="Disabled option with reason"><Menu items={[{ value: 'e', label: 'Editar' }, { value: 'p', label: 'Publicar', off: true, reason: 'Falta una foto' }]} label="Opciones del producto" triggerClass="t-btn t-btn--secondary">{#snippet trigger()}Opciones{/snippet}</Menu></State>
-<State name="With danger and separator"><Menu items={[{ value: 'e', label: 'Editar' }, { value: 'd', label: 'Duplicar' }, { value: 'x', label: 'Borrar', danger: true, separated: true }]} label="Opciones del producto" triggerClass="t-btn t-btn--secondary">{#snippet trigger()}Opciones{/snippet}</Menu></State>
+<State name="With actions"><Menu items={[{ value: 'e', label: 'Editar' }, { value: 'd', label: 'Duplicar' }, { value: 'c', label: 'Compartir' }]} label="Opciones del elemento" triggerClass="t-btn t-btn--secondary">{#snippet trigger()}Opciones{/snippet}</Menu></State>
+<State name="Disabled option with reason"><Menu items={[{ value: 'e', label: 'Editar' }, { value: 'p', label: 'Publicar', off: true, reason: 'Falta una foto' }]} label="Opciones del elemento" triggerClass="t-btn t-btn--secondary">{#snippet trigger()}Opciones{/snippet}</Menu></State>
+<State name="With danger and separator"><Menu items={[{ value: 'e', label: 'Editar' }, { value: 'd', label: 'Duplicar' }, { value: 'x', label: 'Borrar', danger: true, separated: true }]} label="Opciones del elemento" triggerClass="t-btn t-btn--secondary">{#snippet trigger()}Opciones{/snippet}</Menu></State>

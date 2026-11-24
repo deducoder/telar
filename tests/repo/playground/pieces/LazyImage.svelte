@@ -26,9 +26,9 @@
 	import LazyImage from '../../../../components/LazyImage.svelte';
 </script>
 
-<State name="1x1"><div style="width:160px"><LazyImage src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='%23d8b9a8'/%3E%3C/svg%3E" alt="Taza de barro" ratio="1x1" /></div></State>
-<State name="4x3"><div style="width:240px"><LazyImage src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='%23d8b9a8'/%3E%3C/svg%3E" alt="Taza de barro" ratio="4x3" /></div></State>
-<State name="16x9"><div style="width:300px"><LazyImage src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='%23d8b9a8'/%3E%3C/svg%3E" alt="Taza de barro" ratio="16x9" /></div></State>
-<State name="3x4"><div style="width:150px"><LazyImage src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='%23d8b9a8'/%3E%3C/svg%3E" alt="Taza de barro" ratio="3x4" /></div></State>
-<State name="No image"><div style="width:160px"><LazyImage alt="Taza de barro" ratio="1x1" /></div></State>
-<State name="Eager"><div style="width:160px"><LazyImage src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='%23d8b9a8'/%3E%3C/svg%3E" alt="Taza de barro" ratio="1x1" eager /></div></State>
+<State name="1x1"><div style="width:160px"><LazyImage src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='%23d8b9a8'/%3E%3C/svg%3E" alt="Elemento uno" ratio="1x1" /></div></State>
+<State name="4x3"><div style="width:240px"><LazyImage src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='%23d8b9a8'/%3E%3C/svg%3E" alt="Elemento uno" ratio="4x3" /></div></State>
+<State name="16x9"><div style="width:300px"><LazyImage src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='%23d8b9a8'/%3E%3C/svg%3E" alt="Elemento uno" ratio="16x9" /></div></State>
+<State name="3x4"><div style="width:150px"><LazyImage src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='%23d8b9a8'/%3E%3C/svg%3E" alt="Elemento uno" ratio="3x4" /></div></State>
+<State name="No image"><div style="width:160px"><LazyImage alt="Elemento uno" ratio="1x1" /></div></State>
+<State name="Eager"><div style="width:160px"><LazyImage src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='%23d8b9a8'/%3E%3C/svg%3E" alt="Elemento uno" ratio="1x1" eager /></div></State>

@@ -18,17 +18,17 @@
 </script>
 
 <State name="Default">
-	<label class="t-choice"><input class="t-radio" type="radio" name="choice-normal" /><span>Bebidas</span></label>
+	<label class="t-choice"><input class="t-radio" type="radio" name="choice-normal" /><span>Elemento uno</span></label>
 </State>
 <State name="Selected">
-	<label class="t-choice"><input class="t-radio" type="radio" name="choice-selected" checked /><span>Platillos</span></label>
+	<label class="t-choice"><input class="t-radio" type="radio" name="choice-selected" checked /><span>Elemento dos</span></label>
 </State>
 <State name="Hover">
-	<label class="t-choice is-hover"><input class="t-radio" type="radio" name="choice-hover" /><span>Postres</span></label>
+	<label class="t-choice is-hover"><input class="t-radio" type="radio" name="choice-hover" /><span>Elemento tres</span></label>
 </State>
 <State name="Disabled">
-	<label class="t-choice is-off"><input class="t-radio" type="radio" name="choice-off" disabled /><span>Entrega a domicilio</span></label>
+	<label class="t-choice is-off"><input class="t-radio" type="radio" name="choice-off" disabled /><span>No disponible</span></label>
 </State>
 <State name="With price">
-	<label class="t-choice"><input class="t-check" type="checkbox" /><span>Salsa extra</span><span class="x">+$10</span></label>
+	<label class="t-choice"><input class="t-check" type="checkbox" /><span>Extra uno</span><span class="x">+$10</span></label>
 </State>
