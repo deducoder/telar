@@ -3,12 +3,12 @@
 		title: 'Public page header',
 		board: '06 Page',
 		states: [
-			'Con idioma e historial',
-			'Solo idioma'
+			'With language and history',
+			'Language only'
 		],
 		checks: {
-			'Con idioma e historial': '.t-pubhead > a.t-iconbtn[href="#idioma"] + a.t-iconbtn[href="#historial"]',
-			'Solo idioma': '.t-pubhead > a.t-iconbtn[href="#idioma"]:only-child'
+			'With language and history': '.t-pubhead > a.t-iconbtn[href="#idioma"] + a.t-iconbtn[href="#historial"]',
+			'Language only': '.t-pubhead > a.t-iconbtn[href="#idioma"]:only-child'
 		}
 	};
 </script>
@@ -18,5 +18,5 @@
 	import PubHead from '../../../../components/PubHead.svelte';
 </script>
 
-<State name="Con idioma e historial"><PubHead langLabel="Idioma" historyLabel="Mis pedidos" langHref="#idioma" historyHref="#historial" /></State>
-<State name="Solo idioma"><PubHead langLabel="Idioma" historyLabel="Mis pedidos" langHref="#idioma" /></State>
+<State name="With language and history"><PubHead langLabel="Idioma" historyLabel="Mis pedidos" langHref="#idioma" historyHref="#historial" /></State>
+<State name="Language only"><PubHead langLabel="Idioma" historyLabel="Mis pedidos" langHref="#idioma" /></State>

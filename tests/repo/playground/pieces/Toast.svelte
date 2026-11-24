@@ -3,16 +3,16 @@
 		title: 'Toast',
 		board: '05 Surfaces',
 		states: [
-			'Éxito',
-			'Información',
+			'Success',
+			'Info',
 			'Error',
-			'Con deshacer'
+			'With undo'
 		],
 		checks: {
-			'Éxito': '.t-toast.t-notice--ok[role="status"]',
-			'Información': '.t-toast.t-notice--info[role="status"]',
+			'Success': '.t-toast.t-notice--ok[role="status"]',
+			'Info': '.t-toast.t-notice--info[role="status"]',
 			'Error': '.t-toast.t-notice--error[role="alert"]',
-			'Con deshacer': '.t-toast .t-btn--text'
+			'With undo': '.t-toast .t-btn--text'
 		}
 	};
 </script>
@@ -23,7 +23,7 @@
 	const frame = 'position:relative;height:200px;width:100%;overflow:hidden;transform:translateZ(0);border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface)';
 </script>
 
-<State name="Éxito"><div style={frame}><Toast toast={{ id: 1, tone: "ok", text: "Cambios guardados" }} /></div></State>
-<State name="Información"><div style={frame}><Toast toast={{ id: 1, tone: "info", text: "Tu pedido llega mañana" }} /></div></State>
+<State name="Success"><div style={frame}><Toast toast={{ id: 1, tone: "ok", text: "Cambios guardados" }} /></div></State>
+<State name="Info"><div style={frame}><Toast toast={{ id: 1, tone: "info", text: "Tu pedido llega mañana" }} /></div></State>
 <State name="Error"><div style={frame}><Toast toast={{ id: 1, tone: "error", text: "No se pudo guardar" }} /></div></State>
-<State name="Con deshacer"><div style={frame}><Toast toast={{ id: 1, tone: "ok", text: "Archivado", undoLabel: "Deshacer", onundo: () => {} }} /></div></State>
+<State name="With undo"><div style={frame}><Toast toast={{ id: 1, tone: "ok", text: "Archivado", undoLabel: "Deshacer", onundo: () => {} }} /></div></State>

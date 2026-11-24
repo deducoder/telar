@@ -3,14 +3,14 @@
 		title: 'Time left',
 		board: '05 Surfaces',
 		states: [
-			'Con tiempo',
-			'Por vencer',
-			'Vencido'
+			'With time',
+			'Running out',
+			'Expired'
 		],
 		checks: {
-			'Con tiempo': '.t-badge[role="timer"]:not(.t-badge--warning):not(.t-badge--muted)',
-			'Por vencer': '.t-badge--warning[role="timer"]',
-			'Vencido': '.t-badge--muted'
+			'With time': '.t-badge[role="timer"]:not(.t-badge--warning):not(.t-badge--muted)',
+			'Running out': '.t-badge--warning[role="timer"]',
+			'Expired': '.t-badge--muted'
 		}
 	};
 </script>
@@ -20,6 +20,6 @@
 	import TimeLeft from '../../../../components/TimeLeft.svelte';
 </script>
 
-<State name="Con tiempo"><TimeLeft minutes={12} warnAt={5} label={(m) => m + " min"} expiredLabel="Venció" announce={(m) => "Quedan " + m + " minutos"} /></State>
-<State name="Por vencer"><TimeLeft minutes={4} warnAt={5} label={(m) => m + " min"} expiredLabel="Venció" announce={(m) => "Quedan " + m + " minutos"} /></State>
-<State name="Vencido"><TimeLeft minutes={0} warnAt={5} label={(m) => m + " min"} expiredLabel="Venció" announce={(m) => "Quedan " + m + " minutos"} /></State>
+<State name="With time"><TimeLeft minutes={12} warnAt={5} label={(m) => m + " min"} expiredLabel="Venció" announce={(m) => "Quedan " + m + " minutos"} /></State>
+<State name="Running out"><TimeLeft minutes={4} warnAt={5} label={(m) => m + " min"} expiredLabel="Venció" announce={(m) => "Quedan " + m + " minutos"} /></State>
+<State name="Expired"><TimeLeft minutes={0} warnAt={5} label={(m) => m + " min"} expiredLabel="Venció" announce={(m) => "Quedan " + m + " minutos"} /></State>

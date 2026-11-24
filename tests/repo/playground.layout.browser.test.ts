@@ -58,7 +58,7 @@ describe('the layout of the pieces in the playground, the way a product puts the
 	it('draws the Disclosure with its title in one row and its arrow at the end', async () => {
 		const disclosure = await openPiece('Disclosure');
 		try {
-			const row = await disclosure.raw.$eval('[data-state="Cerrado"] button.t-disc', (button) => {
+			const row = await disclosure.raw.$eval('[data-state="Closed"] button.t-disc', (button) => {
 				const box = button.getBoundingClientRect();
 				const title = button.querySelector('.t-disc-t')!.getBoundingClientRect();
 				const arrow = button.querySelector('svg:last-of-type, .t-ico:last-child')!.getBoundingClientRect();
@@ -75,9 +75,9 @@ describe('the layout of the pieces in the playground, the way a product puts the
 		const list = await openPiece('EditableList');
 		try {
 			const width = (state: string, selector: string) => list.raw.$eval(`[data-state="${state}"] ${selector}`, (el) => el.getBoundingClientRect().width);
-			const withRows = await width('Con productos', '.t-rep');
-			expect(await width('Vacía', '.t-rep')).toBeCloseTo(withRows, 0);
-			expect(await width('Vacía', '.t-rep > button.t-btn--icon')).toBeCloseTo(withRows, 0);
+			const withRows = await width('With items', '.t-rep');
+			expect(await width('Empty', '.t-rep')).toBeCloseTo(withRows, 0);
+			expect(await width('Empty', '.t-rep > button.t-btn--icon')).toBeCloseTo(withRows, 0);
 		} finally {
 			await list.close();
 		}
@@ -86,7 +86,7 @@ describe('the layout of the pieces in the playground, the way a product puts the
 	it('draws the meters together inside a group card with its title row, as the canvas does', async () => {
 		const page = await openPiece('Meter');
 		try {
-			const together = '[data-state="Varios juntos"]';
+			const together = '[data-state="Several together"]';
 			expect(await page.raw.locator(`${together} > .t-group > .t-line + .t-meters > .t-meter`).count()).toBe(3);
 			expect(await page.raw.locator(`${together} > .t-meters`).count()).toBe(0);
 		} finally {
@@ -103,15 +103,15 @@ describe('the layout of the pieces in the playground, the way a product puts the
 					values: [...section.querySelectorAll('input')].map((input) => Number(input.value)),
 					help: section.querySelector('.t-help')!.textContent!
 				}));
-			for (const state of ['Normal', 'En el mínimo', 'Iguales']) {
+			for (const state of ['Default', 'At minimum', 'Equal']) {
 				const { labels, values, help } = await read(state);
 				expect(labels, state).toEqual(['Lleva', 'Paga']);
 				expect(help, state).toContain('no puede pasar de');
-				if (state === 'Iguales') expect(values[1], state).toBe(values[0]);
+				if (state === 'Equal') expect(values[1], state).toBe(values[0]);
 				else expect(values[1], state).toBeLessThan(values[0]);
 			}
 			// With margin 0 the numbers stay equal: the second does not drop below the first
-			const equal = await read('Iguales');
+			const equal = await read('Equal');
 			expect(equal.values).toEqual([3, 3]);
 		} finally {
 			await page.close();

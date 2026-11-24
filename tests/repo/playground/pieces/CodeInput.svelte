@@ -3,16 +3,16 @@
 		title: 'Code input',
 		board: '03 Fields',
 		states: [
-			'Vacío',
-			'A medias',
-			'Completo',
-			'Con error'
+			'Empty',
+			'Partial',
+			'Complete',
+			'With error'
 		],
 		checks: {
-			'Vacío': '.t-code-input > input + span:empty',
-			'A medias': '.t-code-input > span:nth-of-type(2):not(:empty) ~ span:nth-of-type(3):empty',
-			'Completo': '.t-code-input > span:nth-of-type(4):not(:empty)',
-			'Con error': '.t-code-input.is-error > input[aria-invalid="true"]'
+			'Empty': '.t-code-input > input + span:empty',
+			'Partial': '.t-code-input > span:nth-of-type(2):not(:empty) ~ span:nth-of-type(3):empty',
+			'Complete': '.t-code-input > span:nth-of-type(4):not(:empty)',
+			'With error': '.t-code-input.is-error > input[aria-invalid="true"]'
 		}
 	};
 </script>
@@ -22,7 +22,7 @@
 	import CodeInput from '../../../../components/CodeInput.svelte';
 </script>
 
-<State name="Vacío"><CodeInput length={4} label="Código de verificación" inputmode="numeric" /></State>
-<State name="A medias"><CodeInput length={4} value="12" label="Código de verificación" inputmode="numeric" /></State>
-<State name="Completo"><CodeInput length={4} value="1234" label="Código de verificación" inputmode="numeric" /></State>
-<State name="Con error"><CodeInput length={4} value="1234" error label="Código de verificación" inputmode="numeric" /></State>
+<State name="Empty"><CodeInput length={4} label="Código de verificación" inputmode="numeric" /></State>
+<State name="Partial"><CodeInput length={4} value="12" label="Código de verificación" inputmode="numeric" /></State>
+<State name="Complete"><CodeInput length={4} value="1234" label="Código de verificación" inputmode="numeric" /></State>
+<State name="With error"><CodeInput length={4} value="1234" error label="Código de verificación" inputmode="numeric" /></State>
