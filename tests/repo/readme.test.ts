@@ -300,3 +300,13 @@ describe('README says how to open the playground and the harness on a phone', ()
 		expect(playground).toMatch(/antes del primer lanzamiento/i);
 	});
 });
+
+describe('README says when the first control of a layer shows its focus ring', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says it is focused with no ring after a finger or a mouse, and the ring appears with a key', () => {
+		expect(readme).toMatch(/sin el anillo de foco/i);
+		expect(readme).toMatch(/con el dedo o el mouse/i);
+		expect(readme).toMatch(/primera tecla/i);
+	});
+});

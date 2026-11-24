@@ -922,4 +922,5 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-week-now{position:absolute;left:-4px;right:0;height:2px;background:var(--accent);z-index:1}
 .t-week-now::before{content:"";position:absolute;left:-1px;top:-4px;width:10px;height:10px;border-radius:999px;background:var(--accent)}
 @media (prefers-reduced-motion:reduce){.t-sidenav{transition:none}}
-
+/* The first control a layer focuses by script has no ring until a key is pressed, as 03 Interaction states sets it */
+:is(a,button,input,select,textarea,[tabindex])[data-quiet]:focus-visible{outline:0}

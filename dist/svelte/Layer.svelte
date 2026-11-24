@@ -14,6 +14,22 @@
 		if (--locks === 0) document.body.style.overflow = saved;
 	}
 
+	// Whether the last thing a person did was press a key. A layer opens with its first control focused by script, and a
+	// browser draws the focus ring on that, even for a finger that never focused the button that opened it; the ring is
+	// for the keyboard, so that control is quiet until a key is pressed.
+	let keyboard = false;
+	if (typeof document !== 'undefined') {
+		document.addEventListener(
+			'keydown',
+			() => {
+				keyboard = true;
+				for (const quiet of document.querySelectorAll('[data-quiet]')) quiet.removeAttribute('data-quiet');
+			},
+			true
+		);
+		document.addEventListener('pointerdown', () => (keyboard = false), true);
+	}
+
 	const FOCUSABLE =
 		'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 </script>
@@ -145,7 +161,11 @@
 		const opener = document.activeElement as HTMLElement | null;
 		lock();
 		stack.push(id);
-		tick().then(() => (panel?.querySelector<HTMLElement>('[data-initial]') ?? focusables()[0] ?? panel)?.focus());
+		tick().then(() => {
+			const first = panel?.querySelector<HTMLElement>('[data-initial]') ?? focusables()[0] ?? panel;
+			first?.focus();
+			if (!keyboard) first?.setAttribute('data-quiet', '');
+		});
 		document.addEventListener('keydown', onkeydown);
 		return () => {
 			document.removeEventListener('keydown', onkeydown);
