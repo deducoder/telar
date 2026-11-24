@@ -6,7 +6,7 @@
 </script>
 
 {#if scenario}
-	<Shell eyebrow="En el iPhone" title={scenario.title} back>
+	<Shell eyebrow="On the iPhone" title={scenario.title} back>
 		{#snippet children(mode)}
 			<p class="intro">Revisa en Safari del iPhone. En el navegador de escritorio no se ve igual.</p>
 			<ol>
@@ -14,11 +14,11 @@
 					<li><b>{i + 1}</b><span>{step}</span></li>
 				{/each}
 			</ol>
-			<a class="t-btn t-btn--primary t-btn--block" href="?fixture={name}&theme={mode}">Abrir escenario</a>
+			<a class="t-btn t-btn--primary t-btn--block" href="?fixture={name}&theme={mode}">Open scenario</a>
 		{/snippet}
 	</Shell>
 {:else}
-	<Shell eyebrow="En el iPhone" title="No encontrado" back>
+	<Shell eyebrow="On the iPhone" title="Not found" back>
 		{#snippet children()}
 			<p class="intro">No hay un escenario llamado {name}.</p>
 		{/snippet}

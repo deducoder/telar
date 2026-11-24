@@ -35,13 +35,13 @@
 	<div class="page">
 		<header>
 			{#if back}
-				<a class="t-iconbtn back" href="./" aria-label="Regresar">{@render icon(icons.back)}</a>
+				<a class="t-iconbtn back" href="./" aria-label="Back">{@render icon(icons.back)}</a>
 			{/if}
 			<div>
 				<small>{eyebrow}</small>
 				{#if back}<h1 class="inner">{title}</h1>{:else}<h1>{title}</h1>{/if}
 			</div>
-			<button type="button" class="t-iconbtn mode" aria-label={mode === 'dark' ? 'Cambiar a claro' : 'Cambiar a oscuro'} onclick={() => (choice = mode === 'dark' ? 'light' : 'dark')}>
+			<button type="button" class="t-iconbtn mode" aria-label={mode === 'dark' ? 'Switch to light' : 'Switch to dark'} onclick={() => (choice = mode === 'dark' ? 'light' : 'dark')}>
 				{@render icon(mode === 'dark' ? icons.sun : icons.moon)}
 			</button>
 		</header>

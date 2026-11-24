@@ -291,7 +291,7 @@ describe('README says how to open the playground and the harness on a phone', ()
 	});
 
 	it('says the pieces are galleries with every state named, and the address of each', () => {
-		expect(playground).toMatch(/Piezas/);
+		expect(playground).toMatch(/Pieces/);
 		expect(playground).toContain('?piece=');
 		expect(playground).toMatch(/cada estado con su nombre/i);
 		expect(playground).toContain('checks');
