@@ -1,4 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { closeHarness, nativeTouch } from '../tests/repo/browser/harness';
 import { center, held, log, phone, settled, slide, top } from '../tests/repo/browser/toast';
 
@@ -323,6 +325,46 @@ describe('on a page that scrolls', () => {
 			await finger.down(undo);
 			await finger.up();
 			expect((await log(page)).undone).toBe(1);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a long press on a phone', () => {
+	it('does not select the text or open the callout of iOS, and Deshacer still takes its touch', async () => {
+		const page = await phone();
+		try {
+			const style = await page.style('.t-toast', ['userSelect', 'webkitUserSelect']);
+			expect(style.userSelect).toBe('none');
+			expect(style.webkitUserSelect).toBe('none');
+			// Only iOS reads the callout: Chromium drops it, so it is read where it is written.
+			const css = readFileSync(fileURLToPath(new URL('../styles/telar.css', import.meta.url)), 'utf8');
+			expect(css).toMatch(/\.t-toast\{[^}]*-webkit-touch-callout:none/);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('goes on counting when the browser cancels the hold, as when it is let go', async () => {
+		const page = await phone();
+		try {
+			const at = await center(page);
+			await page.raw.clock.runFor(5900);
+			await page.raw.evaluate(() => document.addEventListener('pointerdown', (event) => ((window as unknown as { __id: number }).__id = event.pointerId), true));
+			const finger = await page.finger();
+			await finger.down(at);
+			await expect.poll(() => held(page)).toBe(true);
+			await page.raw.evaluate(() => {
+				const id = (window as unknown as { __id: number }).__id;
+				document.querySelector('.t-toast')!.dispatchEvent(new PointerEvent('pointercancel', { pointerId: id, pointerType: 'touch', bubbles: true }));
+			});
+			expect(await held(page)).toBe(false);
+			// 100 ms were left: it counts 2 s.
+			await page.raw.clock.runFor(1999);
+			expect((await log(page)).dismissed).toEqual([]);
+			await page.raw.clock.runFor(1);
+			expect((await log(page)).dismissed).toEqual([1]);
 		} finally {
 			await page.close();
 		}
