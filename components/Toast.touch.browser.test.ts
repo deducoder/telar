@@ -284,3 +284,47 @@ describe('a second finger on a toast', () => {
 		}
 	});
 });
+
+describe('on a page that scrolls', () => {
+	/** Sends the touch events a finger makes, where it was put down, and tells whether the page could not scroll for each move. */
+	const events = (page: Parameters<typeof held>[0], steps: string[]) =>
+		page.raw.evaluate((list) => {
+			const target = document.querySelector('.t-toast > span')!;
+			return list.map((type) => {
+				const event = new Event(type, { bubbles: true, cancelable: true });
+				target.dispatchEvent(event);
+				return event.defaultPrevented;
+			});
+		}, steps);
+
+	it('cancels the scroll of the page from the first move of a finger put down on the toast, not its start', async () => {
+		const page = await phone({ tall: true });
+		try {
+			// touchstart is not cancelled: that would kill the tap on Deshacer.
+			expect(await events(page, ['touchstart', 'touchmove', 'touchmove', 'touchend'])).toEqual([false, true, true, false]);
+			// A move of a finger that was not put down on the toast is the page's.
+			expect(await events(page, ['touchmove'])).toEqual([false]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.skipIf(!nativeTouch())('does not scroll the page behind when the toast is dragged up, and Deshacer still takes a tap', async () => {
+		const page = await phone({ tall: true });
+		try {
+			const at = await center(page);
+			await page.swipe({ x: at.x, y: at.y }, { x: at.x, y: at.y - 80 });
+			expect(await page.raw.evaluate(() => window.scrollY)).toBe(0);
+			await page.raw.evaluate(() => (document.querySelector('#show') as HTMLElement).click());
+			await page.raw.waitForSelector('.t-toast');
+			await settled(page);
+			const undo = await center(page, '.t-toast button');
+			const finger = await page.finger();
+			await finger.down(undo);
+			await finger.up();
+			expect((await log(page)).undone).toBe(1);
+		} finally {
+			await page.close();
+		}
+	});
+});

@@ -3,7 +3,7 @@
 
 	// `undo` is '1' for a toast with Deshacer; `tone` is ok, info or error. Nothing shows until #show is pressed, so a test can
 	// put its own clock in the page first.
-	let { theme = 'light', undo = '1', tone = 'info' }: { theme?: string; undo?: string; tone?: string } = $props();
+	let { theme = 'light', undo = '1', tone = 'info', tall = '0' }: { theme?: string; undo?: string; tone?: string; tall?: string } = $props();
 
 	interface Message {
 		id: number;
@@ -37,4 +37,5 @@
 		}}
 	/>
 	<button type="button" id="show" class="t-link" style="margin-top:160px" onclick={show}>Mostrar</button>
+	{#if tall === '1'}<div style="height:3000px"></div>{/if}
 </div>

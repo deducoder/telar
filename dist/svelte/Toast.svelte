@@ -172,6 +172,29 @@
 		resumeAfterHand();
 	}
 
+	// iOS Safari scrolls the page behind a finger that drags the toast even with `touch-action:none`, and then cancels its pointer
+	// events. Its touch events can stop that: a move of a finger put down on the toast cancels the scroll from its first move. The
+	// start is never cancelled, or the tap on Deshacer would die. The gesture itself stays on the pointer events, which carry
+	// the same finger in every engine and are the ones the mouse and the pen already use.
+	function keepPage(node: HTMLElement) {
+		let down = false;
+		const start = () => (down = true);
+		const move = (event: TouchEvent) => {
+			if (down && event.cancelable) event.preventDefault();
+		};
+		const end = () => (down = false);
+		node.addEventListener('touchstart', start, { passive: true });
+		node.addEventListener('touchmove', move, { passive: false });
+		node.addEventListener('touchend', end);
+		node.addEventListener('touchcancel', end);
+		return () => {
+			node.removeEventListener('touchstart', start);
+			node.removeEventListener('touchmove', move);
+			node.removeEventListener('touchend', end);
+			node.removeEventListener('touchcancel', end);
+		};
+	}
+
 	// A touch also makes the pointer enter and leave: that is the finger, not a pointer resting over the toast.
 	const rest = (action: () => void) => (event: PointerEvent) => event.pointerType !== 'touch' && action();
 
@@ -204,6 +227,7 @@
 			class="t-notice t-notice--{toast.tone} t-toast"
 			class:is-held={held}
 			role={toast.tone === 'error' ? 'alert' : 'status'}
+			{@attach keepPage}
 			style={offset ? `${place};translate:0 ${offset}px` : place}
 			in:fly={{ y: -8, duration: calm.current ? 0 : 150 }}
 			out:leave|global
