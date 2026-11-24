@@ -10,6 +10,8 @@
 	const MAX_SECTIONS = 2;
 	// How many sections are open: the sheet under them steps aside to the left.
 	let sections = $state(0);
+	// How tall the sheet under a section sits: the section takes the same height and place.
+	let under = $state<'half' | 'full'>();
 
 	function register(entry: Live) {
 		if (!entry.section) {
@@ -125,7 +127,19 @@
 	let shift = $state<number>();
 	let drag: { startY: number; startAt: number; fromBody: boolean; base: number; target: HTMLElement; pointer: number; captured: boolean } | undefined;
 	const mediumShift = () => window.innerHeight / 3 - EXTENDED_TOP;
-	const stage = $derived(!desktop && !section);
+	// A section with a sheet under it sits where that sheet sits; one opened from the page (nothing under it) measures its content.
+	const stage = $derived(!desktop && (!section || under !== undefined));
+	const level = $derived(section ? under : size);
+
+	$effect(() => {
+		if (!open || section) return;
+		const now = size;
+		untrack(() => (under = now));
+	});
+	$effect(() => {
+		if (!open || section) return;
+		return () => (under = undefined);
+	});
 
 	function finish() {
 		if (busy) return;
@@ -268,13 +282,13 @@
 		const duration = shift !== undefined ? '0s' : 'var(--motion-slide)';
 		const curve = `var(${sprung ? '--spring' : '--ease-out'})`;
 		if (stage) {
-			const at = shift !== undefined ? `${shift}px` : size === 'full' ? '0px' : 'var(--sheet-medium)';
-			const aside = sections > 0 && shift === undefined ? '-100%' : '0px';
+			const at = shift !== undefined ? `${shift}px` : level === 'full' ? '0px' : 'var(--sheet-medium)';
+			const aside = !section && sections > 0 && shift === undefined ? '-100%' : '0px';
 			return [
 				bottom,
 				lift ? `height:calc(100dvh - 24px - ${lift}px)` : '',
 				`--shift:${at}`,
-				`--sheet-pad:${size === 'full' ? '0px' : 'var(--sheet-medium)'}`,
+				`--sheet-pad:${level === 'full' ? '0px' : 'var(--sheet-medium)'}`,
 				`--move-time:${duration}`,
 				`--move-curve:${curve}`,
 				`transform:translate(${aside},var(--shift))`,

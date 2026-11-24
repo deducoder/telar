@@ -1,0 +1,155 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openFixture } from '../harness';
+
+afterAll(closeHarness);
+
+const phone = { width: 360, height: 760, touch: true } as const;
+const KEYBOARD = 320;
+describe('a sheet that the page unmounts while it is open', () => {
+	it('is still seen while it leaves, and is gone when it has left', async () => {
+		const page = await openFixture('UnmountedSheet', phone);
+		try {
+			await page.evaluate(() => (window as unknown as { __unmount: () => void }).__unmount());
+			expect(await page.evaluate(() => !!document.querySelector('.t-sheet'))).toBe(true);
+			expect(await page.evaluate(() => document.querySelector('.t-sheet')!.getAnimations().length > 0)).toBe(true);
+			await page.raw.waitForFunction(() => !document.querySelector('.t-sheet') && !document.querySelector('.t-veil'));
+			expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a sheet that closes when the history changes', () => {
+	it('leaves, frees the page and lets it scroll again', async () => {
+		const page = await openFixture('NavigatedSheet', phone);
+		try {
+			await page.scrollTo(300);
+			await page.evaluate(() => (window as unknown as { __open: () => void }).__open());
+			await page.raw.waitForSelector('.t-sheet');
+			expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+			await page.raw.goBack();
+			await page.raw.waitForFunction(() => !document.querySelector('.t-sheet') && !document.querySelector('.t-veil'));
+			expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+			expect(await page.evaluate(() => location.hash)).toBe('');
+			await page.scrollTo(600);
+			expect(await page.evaluate(() => window.scrollY)).toBe(600);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a long page scrolled down with a sheet, a dialog and a toast', () => {
+	it('keeps every layer on the screen the person sees, in its order, without moving the page', async () => {
+		const page = await openFixture('LongPageLayers', phone);
+		try {
+			await page.scrollTo(1500);
+			const view = await page.evaluate(() => [innerWidth, innerHeight]);
+			const inView = async (selector: string) => {
+				const box = await page.rect(selector);
+				expect(box.top).toBeGreaterThanOrEqual(0);
+				expect(box.bottom).toBeLessThanOrEqual(view[1]);
+				expect(box.left).toBeGreaterThanOrEqual(0);
+				expect(box.right).toBeLessThanOrEqual(view[0]);
+				return box;
+			};
+			await page.raw.waitForSelector('.t-dialog');
+			// A sheet of a phone is as tall as the screen and sits lower at medium: what has to be in sight is its top.
+			const sheet = await page.rect('.t-sheet');
+			expect(sheet.top).toBeGreaterThan(0);
+			expect(sheet.top).toBeLessThan(view[1]);
+			expect(sheet.left).toBe(0);
+			expect(sheet.right).toBe(view[0]);
+			const dialog = await inView('.t-dialog');
+			await inView('[role="status"], [role="alert"]');
+			expect(await page.evaluate(() => window.scrollY)).toBe(1500);
+			// The dialog is the one on top at its center, and the sheet is under it.
+			expect(await page.raw.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.t-dialog'), [dialog.left + dialog.width / 2, dialog.top + dialog.height / 2])).toBe(true);
+			const veils = await page.evaluate(() => [...document.querySelectorAll('.t-veil')].map((one) => { const { top, bottom } = one.getBoundingClientRect(); return [top, bottom]; }));
+			for (const [top, bottom] of veils) {
+				expect(top).toBeLessThanOrEqual(0);
+				expect(bottom).toBeGreaterThanOrEqual(view[1]);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a page without a box-sizing reset', () => {
+	it('keeps the fields, the action and the dialog inside the layers', async () => {
+		const page = await openFixture('WithoutBoxSizingReset', phone);
+		try {
+			await page.raw.waitForSelector('.t-dialog');
+			const inside = async (child: string, parent: string) => {
+				const [c, p] = [await page.rect(child), await page.rect(parent)];
+				expect(c.left, child).toBeGreaterThanOrEqual(p.left);
+				expect(c.right, child).toBeLessThanOrEqual(p.right);
+			};
+			await inside('.t-sheet input', '.t-sheet');
+			await inside('.t-sheet textarea', '.t-sheet');
+			await inside('.t-sheet .t-btn--primary', '.t-sheet');
+			await inside('.t-dialog .t-btn--primary', '.t-dialog');
+			const page$ = await page.rect('input[aria-label="On the page"]');
+			expect(page$.right).toBeLessThanOrEqual(360);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('an extended sheet with a section and a field, with the keyboard open', () => {
+	it('keeps the size and the place of the sheet in the section, and the field in sight', async () => {
+		const page = await openFixture('ExtendedSheetWithSection', phone);
+		try {
+			await page.raw.waitForSelector('.t-sheet');
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
+			await page.raw.click('#more');
+			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 2 && [...document.querySelectorAll('.t-sheet')].every((one) => one.getAnimations().length === 0));
+			await page.raw.focus('#inside');
+			await page.cutViewport({ height: 760 - KEYBOARD });
+			await page.raw.waitForTimeout(500);
+			const [sheet, section] = await page.evaluate(() =>
+				[...document.querySelectorAll('.t-sheet')].map((one) => {
+					const { top, bottom, left, right } = one.getBoundingClientRect();
+					return { top, bottom, left, right };
+				})
+			);
+			expect(section.top).toBeCloseTo(sheet.top, 0);
+			expect(section.bottom).toBeCloseTo(sheet.bottom, 0);
+			// The sheet steps aside to the left under its section, so only the section is on the screen.
+			expect(section.left).toBeCloseTo(0, 0);
+			expect(section.right).toBeCloseTo(360, 0);
+			expect(section.bottom).toBeCloseTo(760 - KEYBOARD, 0);
+			const field = await page.rect('#inside');
+			expect(field.top).toBeGreaterThanOrEqual(0);
+			expect(field.bottom).toBeLessThanOrEqual(760 - KEYBOARD);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a desktop at 1280 with a side panel and a dialog over it', () => {
+	it('covers the panel and the navigation with the veil and centers the dialog on the screen', async () => {
+		const page = await openFixture('DesktopPanelWithDialog', { width: 1280, height: 800 });
+		try {
+			const panel = await page.rect('.t-sidepanel');
+			await page.raw.click('.t-sidepanel .t-btn--primary');
+			await page.raw.waitForSelector('.t-dialog');
+			await page.raw.waitForFunction(() => document.querySelector('.t-dialog')!.getAnimations().length === 0);
+			const dialog = await page.rect('.t-dialog');
+			expect(dialog.left + dialog.width / 2).toBeCloseTo(640, 0);
+			expect(dialog.top + dialog.height / 2).toBeCloseTo(400, 0);
+			const veil = await page.rect('.t-veil');
+			expect([veil.left, veil.top, veil.right, veil.bottom]).toEqual([0, 0, 1280, 800]);
+			expect(await page.rect('.t-sidepanel')).toEqual(panel);
+			// A click on the panel under the veil does not reach it: the dialog keeps the focus.
+			expect(await page.evaluate(() => !!document.activeElement?.closest('.t-dialog'))).toBe(true);
+			expect(await page.raw.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.t-veil, .t-dialog'), [panel.left + 20, panel.top + 20])).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+});
