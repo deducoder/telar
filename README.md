@@ -134,6 +134,16 @@ Textos del producto: `title`, `time`, `summary`, `totalLabel`, `totalHelp`, `tot
 
 La tarjeta con acciones de un tablero (`t-card t-card--act`) a alto fijo: con `fixed` (por omisión) mide 252 igual en teléfono, tableta y escritorio (`t-card--fixed`). Lleva el encabezado (`title` y `time`; en `end` va una insignia o el botón de opciones), una línea de resumen (`summary`, cortada con puntos suspensivos si no cabe), el total con su ayuda y, abajo, los botones del snippet `actions` (los botones van sueltos, sin envoltorio: se reparten en dos columnas) o, sin ellos, una línea de ayuda (`help`). No tiene control para expandir. Toda la tarjeta se toca o se activa con Enter o Espacio para abrir su detalle (`onopen`); sus botones actúan sin abrirlo. Con `current` (su detalle está abierto) lleva `aria-current="true"` y el contorno de acento.
 
+### CardRow
+
+```js
+import CardRow from "telar/components/CardRow.svelte";
+```
+
+Texto del producto: `label`, lo que la fila es para un lector de pantalla ("Destacados").
+
+La fila de destacados (`t-cardrow`, 05d Photo cards, "Featured row" e "In a screen"): las tarjetas de `children` (`t-card t-card--photo t-card--sell t-card--feature`) en una sola fila que se desliza en horizontal y se detiene en cada tarjeta, alineada al inicio, a 16 del borde. Es para 2 a 6 elementos: el componente no los cuenta ni los limita, el producto decide cuáles destaca; con uno solo usa la tarjeta ancha, y con más de seis, la cuadrícula. Va bajo la tarjeta ancha y antes de las secciones. Ninguna fila avanza sola. Es un grupo con el nombre de `label` y entra en el orden del teclado, para moverlo con las flechas.
+
 ### CodeDisplay
 
 ```js

@@ -410,3 +410,25 @@ describe('README says how the featured photo card works', () => {
 		expect(readme).toContain('el pie de la cuadrícula');
 	});
 });
+
+describe('README says how the featured row works', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const start = readme.indexOf('\n### CardRow\n');
+	const text = readme.slice(start, readme.indexOf('\n### ', start + 5));
+
+	it('names its class, its cards and its label', () => {
+		expect(text).toContain('`t-cardrow`');
+		expect(text).toContain('t-card--feature');
+		expect(text).toContain('`label`');
+	});
+
+	it('says it is for 2 to 6 items and that the component does not enforce it', () => {
+		expect(text).toContain('Es para 2 a 6 elementos');
+		expect(text).toContain('el componente no los cuenta ni los limita');
+	});
+
+	it('says it stops at each card, 16 from the edge, and that it never advances by itself', () => {
+		expect(text).toContain('se detiene en cada tarjeta, alineada al inicio, a 16 del borde');
+		expect(text).toContain('Ninguna fila avanza sola');
+	});
+});

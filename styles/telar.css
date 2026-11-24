@@ -772,6 +772,8 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-card--feature>.t-card-ph>.ph{aspect-ratio:4/3}
 :is(.t-card--wide,.t-card--feature)>h4{-webkit-line-clamp:1;min-height:0}
 .t-card--sell>.t-card-foot-sell>.t-btn{width:auto;margin:0;flex:none}
+.t-cardrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px}
+.t-cardrow>*{scroll-snap-align:start}
 .t-card-price{display:inline-flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
 .t-card-price b{font:500 15px/20px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text)}
 /* Busy button (canvas v147) */
