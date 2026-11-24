@@ -141,3 +141,95 @@ describe('a toast taken away with the finger', () => {
 		}
 	});
 });
+
+/** The `linear(...)` of --spring as its list of heights, evenly spaced on the time of the animation. */
+function heights(easing: string): number[] {
+	return easing
+		.replace(/^linear\(|\)$/g, '')
+		.split(',')
+		.map((point) => parseFloat(point));
+}
+
+/** What a curve of evenly spaced heights gives at `time` (0 to 1). */
+function at(list: number[], time: number): number {
+	const place = time * (list.length - 1);
+	const low = Math.floor(place);
+	return list[low] + (list[Math.min(low + 1, list.length - 1)] - list[low]) * (place - low);
+}
+
+describe('a toast let go before it is taken away', () => {
+	it('goes back to its place with --spring in 400 ms, as what the hand moved does', async () => {
+		const page = await phone();
+		try {
+			const finger = await drag(page, [10, 20]);
+			await page.raw.clock.runFor(300);
+			await finger.up();
+			expect((await log(page)).dismissed).toEqual([]);
+			const start = await hold(page, 0);
+			expect(start.top).toBeCloseTo(16 - 20, 1);
+			const slide = milliseconds(await page.variable('.telar', '--motion-slide'));
+			expect(slide).toBe(400);
+			expect(start.duration).toEqual([slide]);
+			const spring = heights(await page.variable('.telar', '--spring'));
+			expect(spring.length).toBeGreaterThan(10);
+			// The easing of the animation is the token.
+			const used = await page.raw.evaluate(() => (document.querySelector('.t-toast')!.getAnimations()[0].effect as KeyframeEffect).getTiming().easing);
+			// WebKit writes the heights back with two decimals.
+			expect(heights(used)).toHaveLength(spring.length);
+			heights(used).forEach((height, index) => expect(height).toBeCloseTo(spring[index], 1));
+			// At each moment it is where the spring puts it, between -20 and its place, and it goes past its place a little: the rebound.
+			for (const time of [0.25, 0.5, 0.75, 0.999]) {
+				const frame = await hold(page, slide * time);
+				expect(frame.translate).toBeCloseTo(-20 * (1 - at(spring, time)), 0);
+			}
+			expect(Math.max(...spring)).toBeGreaterThan(1);
+			expect((await hold(page, slide * 0.5)).translate).toBeGreaterThan(0);
+			expect((await hold(page, 100)).properties).toEqual(['translate']);
+			// Not held at the very end: an animation that has ended is no longer an animation of the page.
+			expect((await hold(page, slide - 0.1)).top).toBeCloseTo(16, 0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('counts again with what it had left, 2 s at least', async () => {
+		const page = await phone({ undo: '0' });
+		try {
+			// 4 s without Deshacer; 3.9 s gone, so 100 ms were left.
+			await page.raw.clock.runFor(3900);
+			const finger = await drag(page, [10, 20]);
+			await page.raw.clock.runFor(300);
+			await finger.up();
+			await page.raw.clock.runFor(1999);
+			expect((await log(page)).dismissed).toEqual([]);
+			await page.raw.clock.runFor(1);
+			expect((await log(page)).dismissed).toEqual([1]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('can be caught again on its way back and goes on from where it is', async () => {
+		const page = await phone();
+		try {
+			const first = await drag(page, [10, 20]);
+			await page.raw.clock.runFor(300);
+			await first.up();
+			const halfway = await hold(page, 100);
+			const where = await top(page);
+			expect(where).toBeGreaterThan(16 - 20);
+			expect(where).toBeLessThan(16);
+			// The finger lands on it: it stops there, it does not jump to its place or to where it was let go.
+			const finger = await page.finger();
+			const spot = await center(page);
+			await finger.down(spot);
+			expect(await top(page)).toBeCloseTo(where, 0);
+			expect(halfway.count).toBeGreaterThan(0);
+			await slide(page, finger, { x: spot.x, y: spot.y - 30 });
+			expect(await top(page)).toBeCloseTo(where - 30, 0);
+			await finger.up();
+		} finally {
+			await page.close();
+		}
+	});
+});

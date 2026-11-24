@@ -89,6 +89,9 @@
 	const MAX_PULL = 12;
 	let drag: { startY: number; captured: boolean } | undefined;
 	let trail: Sample[] = [];
+	// Let go short of the way out, the toast goes back with the spring; a finger may catch it on the way and go on from there.
+	let returning: Animation | undefined;
+	let base = 0;
 	// A browser still sends the click of a short drag to what the finger was put on: after a drag it is not a press of Deshacer.
 	let dragged = false;
 	// How far the toast is from its place while a finger drags it, in px (up is negative).
@@ -98,6 +101,14 @@
 		if (event.pointerType !== 'touch') return;
 		held = true;
 		dragged = false;
+		base = 0;
+		if (returning) {
+			const node = event.currentTarget as HTMLElement;
+			base = parseFloat(getComputedStyle(node).translate.split(' ')[1] ?? '0') || 0;
+			returning.cancel();
+			returning = undefined;
+			offset = base;
+		}
 		drag = { startY: event.clientY, captured: false };
 		trail = [{ y: event.clientY, at: performance.now() }];
 		swiped = undefined;
@@ -119,7 +130,18 @@
 		}
 		// Up it goes with the finger; down it resists (12 Motion, Rules): a third of the way, 12 px at most.
 		trail = remember(trail, { y: event.clientY, at: performance.now() });
-		offset = delta < 0 ? delta : Math.min(delta / RESISTANCE, MAX_PULL);
+		offset = base + (delta < 0 ? delta : Math.min(delta / RESISTANCE, MAX_PULL));
+	}
+
+	function comeBack(node: HTMLElement, from: number) {
+		returning = node.animate([{ translate: `0 ${from}px` }, { translate: '0 0' }], {
+			duration: milliseconds(token(node, '--motion-slide')),
+			easing: token(node, '--spring')
+		});
+		const animation = returning;
+		animation.onfinish = () => {
+			if (returning === animation) returning = undefined;
+		};
 	}
 
 	function lift(event: PointerEvent) {
@@ -133,7 +155,11 @@
 			dismiss(toast.id);
 			return;
 		}
+		const node = event.currentTarget as HTMLElement;
+		const from = offset;
 		offset = 0;
+		base = 0;
+		if (from) comeBack(node, from);
 		// The focus may still be on Deshacer, and that pauses it too.
 		if ((event.currentTarget as Element).matches(':focus-within')) return;
 		resumeAfterHand();
@@ -153,6 +179,8 @@
 			held = false;
 			drag = undefined;
 			offset = 0;
+			returning?.cancel();
+			returning = undefined;
 		};
 	});
 
