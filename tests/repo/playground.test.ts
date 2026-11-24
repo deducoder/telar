@@ -280,7 +280,8 @@ describe('the pieces of the playground, with every state named', () => {
 			'Icon', 'Link', 'Badge', 'Skeleton', 'Meter', 'Steps', 'Empty', 'Notice',
 			'Card', 'CardAct', 'CardSell', 'Row', 'RowSell', 'GroupLine', 'DescriptionList', 'LineItems', 'SectionHead', 'PageHead', 'Footer',
 			'TextArea', 'PasswordField', 'Stepper', 'NumberPair', 'RangeField', 'CodeInput', 'CodeDisplay', 'MultiChoice', 'OptionGroup', 'Days', 'Upload', 'Disclosure',
-			'Identity', 'LazyImage', 'TimeLeft', 'Tracker', 'WalletButton', 'PubHead', 'ScrollBack', 'Fab', 'TabBar', 'SummaryBar', 'WeekView'
+			'Identity', 'LazyImage', 'TimeLeft', 'Tracker', 'WalletButton', 'PubHead', 'ScrollBack', 'Fab', 'TabBar', 'SummaryBar', 'WeekView',
+			'Tooltip', 'Toast', 'Dialog', 'Menu', 'ActionSheet', 'Sheet'
 		];
 		expect(drawn.filter((name) => !pieceNames.includes(name))).toEqual([]);
 	});
@@ -333,16 +334,28 @@ describe('the pieces of the playground, with every state named', () => {
 		for (const name of pieceNames) {
 			const { page, context } = await openPiece(name);
 			try {
-				const info = await page.evaluate(() => (window as unknown as { __piece: { states: string[]; checks?: Record<string, string> } }).__piece);
+				const info = await page.evaluate(() => (window as unknown as { __piece: { states: string[]; checks?: Record<string, string>; opens?: Record<string, string> } }).__piece);
 				expect(Object.keys(info.checks ?? {}), `${name}: a check for each state, in the order of the states`).toEqual(info.states);
+				for (const state of Object.keys(info.opens ?? {})) expect(info.states, `${name}: opens names a state`).toContain(state);
 				for (const state of info.states) {
-					expect(await page.locator(`[data-state="${state}"]`).locator(info.checks![state]).count(), `${name} · ${state}: ${info.checks![state]}`).toBeGreaterThan(0);
+					const inside = page.locator(`[data-state="${state}"]`);
+					const opener = info.opens?.[state];
+					if (opener) {
+						// A layer opens with a real tap, is checked while open and closes with Escape
+						await inside.locator(opener).first().click();
+						await inside.locator(info.checks![state]).first().waitFor({ state: 'attached', timeout: 3000 });
+					}
+					expect(await inside.locator(info.checks![state]).count(), `${name} · ${state}: ${info.checks![state]}`).toBeGreaterThan(0);
+					if (opener) {
+						await page.keyboard.press('Escape');
+						await page.waitForTimeout(450);
+					}
 				}
 			} finally {
 				await context.close();
 			}
 		}
-	}, 300000);
+	}, 600000);
 
 	it('fits a phone in both themes and is made only of Telar pieces', async () => {
 		for (const name of pieceNames) {
