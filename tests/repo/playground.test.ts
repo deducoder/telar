@@ -274,8 +274,12 @@ describe('the pieces of the playground, with every state named', () => {
 		return { page, context };
 	}
 
-	it('has at least the switch', () => {
-		expect(pieceNames).toContain('Switch');
+	it('has a gallery for every piece drawn so far', () => {
+		const drawn = [
+			'Switch', 'CheckRadio', 'Choice', 'Button', 'IconButton', 'Pill', 'Field',
+			'Icon', 'Link', 'Badge', 'Skeleton', 'Meter', 'Steps', 'Empty', 'Notice'
+		];
+		expect(drawn.filter((name) => !pieceNames.includes(name))).toEqual([]);
 	});
 
 	it('lists every piece in the home, with how many states it has', async () => {
@@ -300,7 +304,7 @@ describe('the pieces of the playground, with every state named', () => {
 			try {
 				expect(await page.textContent('h1'), name).toBe(meta(name).title);
 				expect(await page.$$eval('[data-state]', (els) => els.map((el) => el.getAttribute('data-state'))), name).toEqual(meta(name).states);
-				expect(await page.$$eval('[data-state] > span', (els) => els.map((el) => el.textContent)), name).toEqual(meta(name).states);
+				expect(await page.$$eval('[data-state] > span:first-child', (els) => els.map((el) => el.textContent)), name).toEqual(meta(name).states);
 			} finally {
 				await context.close();
 			}
