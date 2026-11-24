@@ -276,6 +276,13 @@ describe('README says how to open the playground and the harness on a phone', ()
 		expect(playground).toContain('vite --host');
 	});
 
+	it('says what the home shows and the two addresses that open a page directly', () => {
+		expect(playground).toMatch(/búsqueda/i);
+		expect(playground).toMatch(/claro u oscuro/i);
+		expect(playground).toContain('?scenario=');
+		expect(playground).toContain('?fixture=');
+	});
+
 	it('says what is set up by hand once: the Pages project, the two secrets and Access', () => {
 		expect(playground).toContain('wrangler pages project create telar-playground --production-branch=develop');
 		expect(playground).toContain('CLOUDFLARE_API_TOKEN');
