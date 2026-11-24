@@ -69,15 +69,44 @@
 	// A finger on the toast (a phone only: the mouse and the keyboard pause it as before) stops its time while it stays there.
 	let held = $state(false);
 
+	// A finger has to move this far to drag the toast: less is a touch, so Deshacer is still pressed (07c Toast, Gestures).
+	const SLOP = 8;
+	let drag: { startY: number; captured: boolean } | undefined;
+	// A browser still sends the click of a short drag to what the finger was put on: after a drag it is not a press of Deshacer.
+	let dragged = false;
+	// How far the toast is from its place while a finger drags it, in px (up is negative).
+	let offset = $state(0);
+
 	function press(event: PointerEvent) {
 		if (event.pointerType !== 'touch') return;
 		held = true;
+		dragged = false;
+		drag = { startY: event.clientY, captured: false };
 		pause();
+	}
+
+	function move(event: PointerEvent) {
+		if (!drag || event.pointerType !== 'touch') return;
+		const delta = event.clientY - drag.startY;
+		if (!drag.captured) {
+			if (Math.abs(delta) <= SLOP) return;
+			drag.captured = true;
+			// From here the toast keeps the finger, and what it was on (Deshacer) no longer gets the touch.
+			try {
+				(event.currentTarget as Element).setPointerCapture(event.pointerId);
+			} catch {
+				// The pointer is already gone.
+			}
+		}
+		offset = Math.min(delta, 0);
 	}
 
 	function lift(event: PointerEvent) {
 		if (!held) return;
 		held = false;
+		dragged = drag?.captured ?? false;
+		drag = undefined;
+		offset = 0;
 		// The focus may still be on Deshacer, and that pauses it too.
 		if ((event.currentTarget as Element).matches(':focus-within')) return;
 		resumeAfterHand();
@@ -95,6 +124,8 @@
 			clearTimeout(timer);
 			timer = undefined;
 			held = false;
+			drag = undefined;
+			offset = 0;
 		};
 	});
 
@@ -111,12 +142,19 @@
 			class="t-notice t-notice--{toast.tone} t-toast"
 			class:is-held={held}
 			role={toast.tone === 'error' ? 'alert' : 'status'}
-			style={place}
+			style={offset ? `${place};translate:0 ${offset}px` : place}
 			in:fly={{ y: -8, duration: calm.current ? 0 : 150 }}
 			out:leave|global
 			onpointerenter={rest(pause)}
 			onpointerleave={rest(resume)}
+			onclickcapture={(event) => {
+				if (!dragged) return;
+				dragged = false;
+				event.stopPropagation();
+				event.preventDefault();
+			}}
 			onpointerdown={press}
+			onpointermove={move}
 			onpointerup={lift}
 			onpointercancel={lift}
 			onfocusin={pause}
