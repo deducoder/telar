@@ -1,3 +1,7 @@
+<script lang="ts" module>
+	export const device = 'Open the field in the section: the keyboard must not cover it and the sheet must keep it in view';
+</script>
+
 <script lang="ts">
 	import Sheet from '../../../../components/Sheet.svelte';
 

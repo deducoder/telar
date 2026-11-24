@@ -213,3 +213,30 @@ describe('README says how to run only the browser tests', () => {
 		expect(tests).toMatch(/Chromium/);
 	});
 });
+
+describe('README lists the scenarios to review on the iPhone before a release', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const checklist = section(readme, 'Release checklist on the iPhone');
+	const dir = join(root, 'tests', 'repo', 'browser', 'scenarios');
+
+	/** The scenarios that mark themselves with `export const device = '...'` in their module script. */
+	const device = readdirSync(dir)
+		.filter((file) => file.endsWith('.svelte'))
+		.map((file) => ({ name: file.replace('.svelte', ''), note: readFileSync(join(dir, file), 'utf8').match(/export const device = '([^']+)'/)?.[1] }))
+		.filter((scenario) => scenario.note);
+
+	it('has its own section', () => {
+		expect(checklist).not.toBe('');
+	});
+
+	it('marks at least one scenario as device', () => {
+		expect(device.length).toBeGreaterThan(0);
+	});
+
+	it('lists every scenario marked device, with what to look at', () => {
+		for (const { name, note } of device) {
+			expect(checklist, name).toContain(`\`${name}\``);
+			expect(checklist, name).toContain(note!);
+		}
+	});
+});

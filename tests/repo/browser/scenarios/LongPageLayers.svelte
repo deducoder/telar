@@ -1,3 +1,7 @@
+<script lang="ts" module>
+	export const device = 'Scroll the page until the Safari bars hide and show: the sheet, the dialog and the toast stay on the visible screen';
+</script>
+
 <script lang="ts">
 	import Sheet from '../../../../components/Sheet.svelte';
 	import Dialog from '../../../../components/Dialog.svelte';

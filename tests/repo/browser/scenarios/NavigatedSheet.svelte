@@ -1,3 +1,7 @@
+<script lang="ts" module>
+	export const device = 'Open the sheet and swipe back from the edge: the sheet closes and the page scrolls again';
+</script>
+
 <script lang="ts">
 	import Sheet from '../../../../components/Sheet.svelte';
 
