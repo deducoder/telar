@@ -13,7 +13,7 @@
 {#snippet nav()}
 	<SideNav label="Main" name="Name" plan="Plan" {groups} {account} collapseLabel="Collapse menu" expandLabel="Open menu" storageKey="fixture-panel-nav" />
 {/snippet}
-{#snippet decisions()}{#if acts === 'two'}<button class="t-btn t-btn--secondary">Reject</button>{/if}<button class="t-btn t-btn--primary">Accept</button>{/snippet}
+{#snippet decisions()}{#if acts === 'two'}<button class="t-btn t-btn--secondary" onclick={() => (asking = true)}>Reject</button>{/if}<button class="t-btn t-btn--primary">Accept</button>{/snippet}
 {#snippet panel()}
 	<SidePanel busy={!!busy} actions={acts === 'none' ? undefined : decisions} {title} time="10:43" label="Detail" optionsLabel="Options" viewLabel="View in dialog" panelLabel="View in panel" closeLabel="Close" view={view === 'dialog' ? 'dialog' : 'panel'} onoptions={() => (asking = true)} confirmation={asking ? { title: 'Reject request?', message: 'We tell whoever sent it.', confirmLabel: 'Reject', cancelLabel: 'Back', destructive: true, oncancel: () => (asking = false), onconfirm: () => (asking = false) } : undefined}>
 		{#snippet status()}<span class="t-badge t-badge--warning">12 min left</span>{/snippet}
