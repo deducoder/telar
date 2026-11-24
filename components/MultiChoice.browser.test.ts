@@ -87,6 +87,25 @@ describe('the section of a MultiChoice inside a sheet', () => {
 	});
 });
 
+describe('the section of a MultiChoice, drawn at the end of the page', () => {
+	it('keeps the theme of the page, closes with Escape and gives the focus back to its row', async () => {
+		const page = await openFixture('SheetNestedFixture', { touch: true, width: 360, height: 760, theme: 'dark' });
+		try {
+			await page.raw.locator('.t-dl-row').tap();
+			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 2);
+			const section = page.raw.locator('.t-sheet').nth(1);
+			expect(await section.evaluate((el) => el.closest('.telar')?.getAttribute('data-theme'))).toBe('dark');
+			expect(await section.evaluate((el) => el.parentElement?.parentElement?.className)).toBe('telar');
+			await page.raw.keyboard.press('Escape');
+			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 1);
+			expect(await page.raw.evaluate(() => document.activeElement?.className)).toContain('t-dl-row');
+			expect(await page.raw.locator('.t-sheet[aria-label="Item"]').count()).toBe(1);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('the check of a section inside a form', () => {
 	it('does not run the submit of the form of the page that holds the MultiChoice', async () => {
 		const page = await openFixture('PageFormChoiceFixture', { touch: true });
