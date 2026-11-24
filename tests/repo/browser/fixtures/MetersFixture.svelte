@@ -11,5 +11,9 @@
 			<div class="t-meter" id="b"><span><span>Espacios</span><span>7 de 30</span></span><span class="track"><i style="width:23%"></i></span></div>
 		</div>
 	</div>
+	<div class="t-meters" id="loose" style="margin-top:16px">
+		<div class="t-meter" id="l1"><span><span>Elementos</span><span>32 de 100</span></span><span class="track"><i style="width:32%"></i></span></div>
+		<div class="t-meter" id="l2"><span><span>Espacios</span><span>7 de 30</span></span><span class="track"><i style="width:23%"></i></span></div>
+	</div>
 	<div class="t-meter" id="alone" style="margin-top:16px"><span><span>Solo</span><span>3 de 10</span></span><span class="track"><i style="width:30%"></i></span></div>
 </div>

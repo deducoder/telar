@@ -630,11 +630,13 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-pills--fill>.t-pill{flex:1;min-width:0;justify-content:center;padding:0 12px}
 /* Usage in a group (canvas v134, 07 Feedback) */
 .t-group:has(>.t-meters){padding:4px 8px 8px}
-.t-group>.t-meters{display:flex;flex-direction:column;gap:16px;padding:16px 8px 12px}
+.t-meters{display:flex;flex-direction:column;gap:16px}
+.t-group>.t-meters{padding:16px 8px 12px}
 .t-group>.t-line+.t-meters{background:linear-gradient(var(--line),var(--line)) 8px 0/calc(100% - 16px) 1px no-repeat}
 .t-meters>.t-meter{font:400 15px/22px var(--font-text)}
 .t-meters>.t-meter>span:first-child>span:last-child{color:var(--text-muted);font-variant-numeric:tabular-nums}
-.t-meters>.t-meter>.track{height:6px;background:var(--surface)}
+.t-meters>.t-meter>.track{height:6px}
+.t-group>.t-meters>.t-meter>.track{background:var(--surface)}
 .t-meter.is-full>span:first-child>span:last-child{color:var(--text);font-weight:500}
 /* Two numbers, one value (canvas v134, 03 Inputs) */
 .t-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
