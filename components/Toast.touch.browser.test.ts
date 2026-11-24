@@ -41,4 +41,39 @@ describe('a toast held with a finger', () => {
 			await page.close();
 		}
 	});
+
+	it('counts again what it had left once it is let go', async () => {
+		const page = await phone();
+		try {
+			await page.raw.clock.runFor(1000);
+			const finger = await page.finger();
+			await finger.down(await center(page));
+			await page.raw.clock.runFor(30_000);
+			await finger.up();
+			// 6 s with Deshacer, 1 s gone: 5 s are left.
+			await page.raw.clock.runFor(4999);
+			expect((await log(page)).dismissed).toEqual([]);
+			await page.raw.clock.runFor(1);
+			expect((await log(page)).dismissed).toEqual([1]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('never counts less than 2 s after it is let go, even if it had less left', async () => {
+		const page = await phone();
+		try {
+			await page.raw.clock.runFor(5800);
+			const finger = await page.finger();
+			await finger.down(await center(page));
+			await finger.up();
+			// 200 ms were left: it gets 2 s.
+			await page.raw.clock.runFor(1999);
+			expect((await log(page)).dismissed).toEqual([]);
+			await page.raw.clock.runFor(1);
+			expect((await log(page)).dismissed).toEqual([1]);
+		} finally {
+			await page.close();
+		}
+	});
 });

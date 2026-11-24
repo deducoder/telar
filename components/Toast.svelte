@@ -58,6 +58,14 @@
 		if (timer === undefined && toast) run(toast.id);
 	}
 
+	// What a hand gives back to the toast is what it had left, but a person needs time to read it: 2 s at least (07c Toast).
+	const AFTER_HAND = 2000;
+
+	function resumeAfterHand() {
+		remaining = Math.max(remaining, AFTER_HAND);
+		resume();
+	}
+
 	// A finger on the toast (a phone only: the mouse and the keyboard pause it as before) stops its time while it stays there.
 	let held = $state(false);
 
@@ -71,7 +79,8 @@
 		if (!held) return;
 		held = false;
 		// The focus may still be on Deshacer, and that pauses it too.
-		if (!(event.currentTarget as Element).matches(':focus-within')) resume();
+		if ((event.currentTarget as Element).matches(':focus-within')) return;
+		resumeAfterHand();
 	}
 
 	// A touch also makes the pointer enter and leave: that is the finger, not a pointer resting over the toast.
