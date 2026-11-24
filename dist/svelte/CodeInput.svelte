@@ -61,7 +61,7 @@
 	{#if name}<input type="hidden" {name} {value} />{/if}
 	{#each { length } as _, i (i)}
 		<span class:is-on={focused && i === next} aria-hidden="true"
-			>{value[i] ?? ''}{#if focused && i === next}<i></i>{/if}</span
+			>{value[i] ?? ''}{#if focused && i === next && value.length < length}<i></i>{/if}</span
 		>
 	{/each}
 </div>
