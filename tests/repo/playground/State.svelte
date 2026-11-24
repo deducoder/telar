@@ -21,7 +21,8 @@
 		align-items: flex-start;
 		gap: 8px;
 	}
-	section > :global(.t-group) {
+	/* What a product draws across the whole width does so here too */
+	section > :global(:is(.t-group, .t-choice, .t-field, .t-affix, .t-row, .t-btn--block)) {
 		align-self: stretch;
 	}
 	span {

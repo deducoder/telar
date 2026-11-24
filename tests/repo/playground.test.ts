@@ -339,6 +339,37 @@ describe('the pieces of the playground, with every state named', () => {
 		}
 	}, 60000);
 
+	it('draws the states of check and radio for real, one per state name', async () => {
+		const { page, context } = await openPiece('CheckRadio');
+		try {
+			const has = (state: string, selector: string) => page.locator(`[data-state="${state}"] ${selector}`).count();
+			for (const [kind, type] of [['Check', 'check'], ['Radio', 'radio']] as const) {
+				expect(await has(`${kind} normal`, `input.t-${type}:not(:checked):not(:disabled)`), `${kind} normal`).toBe(1);
+				expect(await has(`${kind} marcado`, `input.t-${type}:checked:not(:disabled)`), `${kind} marcado`).toBe(1);
+				expect(await has(`${kind} con hover`, `input.t-${type}.is-hover`), `${kind} hover`).toBe(1);
+				expect(await has(`${kind} con foco`, `input.t-${type}.is-focus`), `${kind} foco`).toBe(1);
+				expect(await has(`${kind} deshabilitado`, `input.t-${type}:disabled:not(:checked)`), `${kind} deshabilitado`).toBe(1);
+				expect(await has(`${kind} marcado deshabilitado`, `input.t-${type}:disabled:checked`), `${kind} marcado deshabilitado`).toBe(1);
+			}
+		} finally {
+			await context.close();
+		}
+	}, 60000);
+
+	it('draws the states of the choice row for real: selected, hover and off', async () => {
+		const { page, context } = await openPiece('Choice');
+		try {
+			const has = (state: string, selector: string) => page.locator(`[data-state="${state}"] ${selector}`).count();
+			expect(await has('Normal', 'label.t-choice:not(.is-hover):not(.is-off):not(:has(input:checked))'), 'Normal').toBe(1);
+			expect(await has('Seleccionada', 'label.t-choice:has(input:checked)'), 'Seleccionada').toBe(1);
+			expect(await has('Con hover', 'label.t-choice.is-hover'), 'Con hover').toBe(1);
+			expect(await has('Apagada', 'label.t-choice.is-off:has(input:disabled)'), 'Apagada').toBe(1);
+			expect(await has('Con precio', 'label.t-choice .x'), 'Con precio').toBe(1);
+		} finally {
+			await context.close();
+		}
+	}, 60000);
+
 	it('fits a phone in both themes and is made only of Telar pieces', async () => {
 		for (const name of pieceNames) {
 			for (const scheme of ['light', 'dark'] as const) {
