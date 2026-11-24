@@ -1,0 +1,40 @@
+<script lang="ts">
+	import Toast from '../../../../components/Toast.svelte';
+
+	// `undo` is '1' for a toast with Deshacer; `tone` is ok, info or error. Nothing shows until #show is pressed, so a test can
+	// put its own clock in the page first.
+	let { theme = 'light', undo = '1', tone = 'info' }: { theme?: string; undo?: string; tone?: string } = $props();
+
+	interface Message {
+		id: number;
+		tone: 'ok' | 'info' | 'error';
+		text: string;
+		undoLabel?: string;
+		onundo?: () => void;
+	}
+
+	const log = ((window as unknown as { __toast: { dismissed: number[]; undone: number } }).__toast = { dismissed: [], undone: 0 });
+	let toast = $state<Message | null>(null);
+	let count = 0;
+
+	function show() {
+		count++;
+		toast = {
+			id: count,
+			tone: tone as Message['tone'],
+			text: 'Pasó a Sección dos',
+			...(undo === '1' ? { undoLabel: 'Deshacer', onundo: () => log.undone++ } : {})
+		};
+	}
+</script>
+
+<div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:100vh">
+	<Toast
+		{toast}
+		ondismiss={(id) => {
+			log.dismissed.push(id as number);
+			toast = null;
+		}}
+	/>
+	<button type="button" id="show" class="t-link" style="margin-top:160px" onclick={show}>Mostrar</button>
+</div>

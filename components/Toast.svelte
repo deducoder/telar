@@ -58,6 +58,25 @@
 		if (timer === undefined && toast) run(toast.id);
 	}
 
+	// A finger on the toast (a phone only: the mouse and the keyboard pause it as before) stops its time while it stays there.
+	let held = $state(false);
+
+	function press(event: PointerEvent) {
+		if (event.pointerType !== 'touch') return;
+		held = true;
+		pause();
+	}
+
+	function lift(event: PointerEvent) {
+		if (!held) return;
+		held = false;
+		// The focus may still be on Deshacer, and that pauses it too.
+		if (!(event.currentTarget as Element).matches(':focus-within')) resume();
+	}
+
+	// A touch also makes the pointer enter and leave: that is the finger, not a pointer resting over the toast.
+	const rest = (action: () => void) => (event: PointerEvent) => event.pointerType !== 'touch' && action();
+
 	$effect(() => {
 		if (!toast) return;
 		const id = toast.id;
@@ -66,6 +85,7 @@
 		return () => {
 			clearTimeout(timer);
 			timer = undefined;
+			held = false;
 		};
 	});
 
@@ -80,12 +100,16 @@
 	{#key toast.id}
 		<div
 			class="t-notice t-notice--{toast.tone} t-toast"
+			class:is-held={held}
 			role={toast.tone === 'error' ? 'alert' : 'status'}
 			style={place}
 			in:fly={{ y: -8, duration: calm.current ? 0 : 150 }}
 			out:leave|global
-			onpointerenter={pause}
-			onpointerleave={resume}
+			onpointerenter={rest(pause)}
+			onpointerleave={rest(resume)}
+			onpointerdown={press}
+			onpointerup={lift}
+			onpointercancel={lift}
 			onfocusin={pause}
 			onfocusout={resume}
 		>
