@@ -122,6 +122,26 @@ describe('the engines of the harness', () => {
 	});
 });
 
+describe('the camera the harness gives WebKit', () => {
+	it('lives on the prototype of MediaDevices, where a page that loads slowly cannot lose it', async () => {
+		// Put on navigator.mediaDevices itself, WebKit gave the page its own camera back, and the Scanner met a denied one
+		const page = await openFixture('Probe', { engine: 'webkit' });
+		try {
+			const camera = await page.evaluate(async () => {
+				const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+				return {
+					native: /\[native code\]/.test(String(MediaDevices.prototype.getUserMedia)),
+					own: Object.prototype.hasOwnProperty.call(navigator.mediaDevices, 'getUserMedia'),
+					tracks: stream.getVideoTracks().length
+				};
+			});
+			expect(camera).toEqual({ native: false, own: false, tracks: 1 });
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('the keyboard the harness simulates', () => {
 	for (const engine of ['chromium', 'webkit'] as const) {
 		it(`cuts the visual viewport and puts it back in ${engine}, and the page hears it`, async () => {
