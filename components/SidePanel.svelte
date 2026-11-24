@@ -212,9 +212,10 @@
 	</aside>
 	{@render confirmDialog()}
 {:else}
-	<Sheet bind:open {title} subtitle={time} {closeLabel} {onclose} internalHeadEnd={sheetEnd} internalFooter={actions}>
+	<Sheet bind:open {title} subtitle={time} {closeLabel} {onclose} internalHeadEnd={sheetEnd}>
 		{#if status}{@render status()}{/if}
 		{@render children()}
+		{#if actions}<div class="t-sidepanel-acts">{@render actions()}</div>{/if}
 	</Sheet>
 	{@render confirmDialog()}
 {/if}

@@ -438,3 +438,16 @@ describe('README says how the featured row works', () => {
 		expect(text).toContain('no se ve la barra de desplazamiento');
 	});
 });
+
+describe('README says where the decisions of the detail sheet go', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const start = readme.indexOf('\n### SidePanel\n');
+	const panel = readme.slice(start, readme.indexOf('\n### ', start + 5));
+
+	it('puts the actions at the end of the content, in two columns or full width, scrolling with it and never fixed', () => {
+		expect(panel).toContain('`actions` cierra el contenido de la hoja');
+		expect(panel).toContain('dos acciones van en dos columnas, la secundaria a la izquierda y la principal a la derecha');
+		expect(panel).toContain('una sola va a todo el ancho');
+		expect(panel).toContain('nunca fijo abajo');
+	});
+});

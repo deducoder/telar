@@ -424,7 +424,7 @@ Con `open_in_full` (`viewLabel`) el panel o la hoja se vuelve el diálogo de vis
 
 Una confirmación nunca se apila sobre otro diálogo: el producto pasa `confirmation` (`title`, `message`, `confirmLabel`, `cancelLabel` —"Volver"—, `destructive`, `onconfirm`, `oncancel`) y la quita en `oncancel` y en `onconfirm`. Sobre un panel o una hoja aparece encima, como el `Dialog` de 05 Surfaces; si el detalle está en el diálogo de vista, lo reemplaza en la misma capa y bajo el mismo velo (un diálogo y un velo), el detalle sigue montado fuera de vista y Volver lo regresa como estaba.
 
-Mientras el panel está abierto la `SideNav` se pliega, aunque la persona puede abrirla; al cerrarlo vuelve a como estaba y no se guarda nada. Por debajo de 1024 el mismo contenido se abre en una `Sheet`: `open` (enlazable) la abre y la cierra, `time` es su subtítulo, `actions` va en su acción y las opciones en su encabezado.
+Mientras el panel está abierto la `SideNav` se pliega, aunque la persona puede abrirla; al cerrarlo vuelve a como estaba y no se guarda nada. Por debajo de 1024 el mismo contenido se abre en una `Sheet`: `open` (enlazable) la abre y la cierra, `time` es su subtítulo y `actions` cierra el contenido de la hoja, en la misma caja que se desplaza y nunca fijo abajo: dos acciones van en dos columnas, la secundaria a la izquierda y la principal a la derecha; una sola va a todo el ancho; sin `actions` el contenido termina sin botones. Con un contenido largo la hoja se expande como cualquier hoja y las acciones aparecen al final. Las opciones siguen en su encabezado.
 
 ### Sortable
 

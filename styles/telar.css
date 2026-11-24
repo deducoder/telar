@@ -893,6 +893,8 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-sidepanel-body{flex:1;display:flex;flex-direction:column;gap:20px}
 .t-sidepanel-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .t-sidepanel-acts>.t-btn{margin:0;width:100%}
+.t-sheet .t-sidepanel-acts{padding-top:8px}
+.t-sheet .t-sidepanel-acts:has(>:only-child){grid-template-columns:1fr}
 .t-sidepanel :is(.t-input,.t-badge:not([class*="t-badge--"])){background:var(--surface)}
 :is(.t-sidepanel,.t-dialog--view)>.t-badge{align-self:flex-start}
 :is(.t-sidepanel,.t-dialog--view) .t-badge>.t-ico{width:16px;height:16px}
