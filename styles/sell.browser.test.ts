@@ -88,5 +88,18 @@ for (const theme of ['light', 'dark'] as const) {
 				await page.close();
 			}
 		});
+
+		it('shows the photo of each card of the grid square, 1:1 instead of 4:3', async () => {
+			const page = await openFixture('SellGridFixture', { theme, width: 390 });
+			try {
+				for (const id of ['g1', 'g2', 'g3', 'g4']) {
+					const photo = await page.rect(`#${id} .ph`);
+					expect(Math.round(photo.width), id).toBe(Math.round(photo.height));
+				}
+			} finally {
+				await page.close();
+			}
+		});
+
 	});
 }
