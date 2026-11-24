@@ -9,10 +9,13 @@
 		{ id: 'b', label: 'Item b' },
 		{ id: 'c', label: 'Item c' }
 	]);
+	let shown = $state(true);
+	(window as unknown as { __hide: () => void }).__hide = () => (shown = false);
 </script>
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);padding:16px 16px 1200px">
-	<Sortable
+	{#if shown}
+		<Sortable
 		{items}
 		moveLabel="Move"
 		help="Drag to reorder"
@@ -22,4 +25,5 @@
 			w.__order = next.map((item) => item.id);
 		}}
 	/>
+	{/if}
 </div>
