@@ -432,7 +432,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-sheet--stage>.body,.t-sheet--stage>form>.body{padding-bottom:var(--sheet-pad,0px)}
 .t-sheet--stage>.body:has(+.t-btn--primary),.t-sheet--stage>form>.body:has(+.t-btn--primary){padding-bottom:calc(84px + var(--sheet-pad,0px))}
 .t-sheet--stage>.t-btn--primary,.t-sheet--stage>form>.t-btn--primary{translate:0 calc(var(--shift,0px) * -1);transition:background-color var(--motion-fast) var(--ease-out),color var(--motion-fast) var(--ease-out),border-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out),translate var(--move-time,0s) var(--move-curve,var(--ease-out))}
-.t-sheet>.body,.t-sheet>form>.body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px}
+.t-sheet>.body,.t-sheet>form>.body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px;margin-inline:-16px;padding-inline:16px}
 .t-sheet>.body:has(+.t-btn--primary),.t-sheet>form>.body:has(+.t-btn--primary){margin-bottom:-84px;padding-bottom:84px}
 .t-sheet>.t-btn--primary,.t-sheet>form>.t-btn--primary{position:relative;z-index:1;flex:none;box-shadow:var(--elevation)}
 .telar[data-theme="dark"] :is(.t-sheet>.t-btn--primary,.t-sheet>form>.t-btn--primary){box-shadow:0 0 0 1px var(--line)}
