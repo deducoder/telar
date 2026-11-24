@@ -232,6 +232,8 @@ Es una lista de filas de campos en un solo nivel: asa, nombre que crece, monto d
 
 Agregar mete una fila al final con el foco en su nombre (`onadd`). Quitar es al instante, sin diálogo: `onremove(row, index)` para que el producto muestre un `Toast` con Deshacer de 6 s y, si se pide, la vuelva a poner en `index`. `max` deshabilita Agregar al llegar. Con una sola fila no hay asa. Se ordena con el puntero o el teclado (ver `Grip`) y `onreorder` recibe la lista nueva.
 
+La fila que se arrastra se levanta como un marco redondeado de 8 alrededor de sus campos (`.is-lifted`): fondo de la página, contorno de 1 px en `--line` y radio de 24, con la sombra de `--elevation` en claro y solo el contorno en oscuro. Los campos conservan su propio relleno, así que se distinguen en los dos modos; el marco no mueve a las demás filas y, si la fila tiene un error, lo envuelve también.
+
 ### Fab
 
 ```js

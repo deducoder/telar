@@ -55,6 +55,8 @@
 	let lifted: { id: string; from: number } | null = null;
 	let dragId = $state<string | null>(null);
 	let dy = $state(0);
+	/** How far the error of the dragged row ends below it, so its frame wraps the error too. */
+	let below = $state(0);
 
 	const several = $derived(rows.length > 1);
 	const full = $derived(rows.length >= max);
@@ -116,6 +118,7 @@
 		const add = box.lastElementChild as HTMLElement;
 		const gap = parseFloat(getComputedStyle(box).rowGap) || 0;
 		const error = document.getElementById(`${uid}-${id}-error`);
+		below = error ? error.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom : 0;
 		/** Where the row and its error go to follow the finger at `y` without leaving the list. */
 		const follow = (y: number) => {
 			const at = el.getBoundingClientRect();
@@ -182,8 +185,8 @@
 		<div
 			class="t-rep-row"
 			style:transform={dragId === row.id ? `translateY(${dy}px)` : undefined}
-			style:background={dragId === row.id ? 'var(--surface-raised)' : undefined}
-			style:box-shadow={dragId === row.id ? 'var(--elevation)' : undefined}
+			class:is-lifted={dragId === row.id}
+			style:--rep-below={dragId === row.id ? `${below}px` : undefined}
 		>
 			{#if several}
 				<Grip
@@ -226,7 +229,7 @@
 			</button>
 		</div>
 		{#if row.error}
-			<span class="t-help t-help--error" id="{uid}-{row.id}-error" style:transform={dragId === row.id ? `translateY(${dy}px)` : undefined}>
+			<span class="t-help t-help--error" class:is-lifted={dragId === row.id} id="{uid}-{row.id}-error" style:transform={dragId === row.id ? `translateY(${dy}px)` : undefined}>
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={ERROR} /></svg>{row.error.text}
 			</span>
 		{/if}
