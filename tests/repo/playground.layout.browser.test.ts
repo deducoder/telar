@@ -82,4 +82,15 @@ describe('the layout of the pieces in the playground, the way a product puts the
 			await list.close();
 		}
 	}, 60000);
+
+	it('draws the meters together inside a group card with its title row, as the canvas does', async () => {
+		const page = await openPiece('Meter');
+		try {
+			const together = '[data-state="Varios juntos"]';
+			expect(await page.raw.locator(`${together} > .t-group > .t-line + .t-meters > .t-meter`).count()).toBe(3);
+			expect(await page.raw.locator(`${together} > .t-meters`).count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
 });
