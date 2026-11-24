@@ -840,7 +840,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-desk-head{display:flex;align-items:center;gap:12px;min-height:48px}
 .t-desk-head>h1{flex:1;margin:0;font:400 32px/40px var(--font-title)}
 .t-desk-head .t-btn>.t-ico{margin-left:-4px}
-.t-sidenav{flex:none;width:248px;box-sizing:border-box;padding:12px;border-radius:var(--radius-block);background:var(--surface-alt);display:flex;flex-direction:column;gap:2px;overflow:hidden;white-space:nowrap;transition:width var(--motion-base) var(--ease-out)}
+.t-sidenav{flex:none;width:248px;box-sizing:border-box;padding:12px;border-radius:var(--radius-block);background:var(--surface-alt);display:flex;flex-direction:column;gap:2px;overflow:hidden;white-space:nowrap}
 .t-sidenav.is-collapsed{width:72px}
 .t-sidenav-id{display:flex;align-items:center;gap:8px;height:56px;margin-bottom:4px}
 .t-sidenav-id>.t-iconbtn{flex:none;margin-left:2px}
@@ -927,6 +927,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-week-ev small{display:block;font:400 12px/16px var(--font-text);color:var(--text-muted)}
 .t-week-now{position:absolute;left:-4px;right:0;height:2px;background:var(--accent);z-index:1}
 .t-week-now::before{content:"";position:absolute;left:-1px;top:-4px;width:10px;height:10px;border-radius:999px;background:var(--accent)}
+/* Under less motion the width of the navigation changes at once: the 120 ms of every other control would make it a transition of width again. */
 @media (prefers-reduced-motion:reduce){.t-sidenav{transition:none}}
 /* The first control a layer focuses by script has no ring until a key is pressed, as 03 Interaction states sets it */
 :is(a,button,input,select,textarea,[tabindex])[data-quiet]:focus-visible{outline:0}

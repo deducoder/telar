@@ -72,18 +72,6 @@ for (const theme of ['light', 'dark']) {
 			}
 		});
 
-		it('changes its width with a transition, and with none under reduced motion', async () => {
-			const normal = await openFixture('SideNavFixture', { theme, width: 1440, height: 900 });
-			const calm = await openFixture('SideNavFixture', { theme, width: 1440, height: 900, reducedMotion: true });
-			try {
-				expect((await normal.style('.t-sidenav', ['transitionProperty'])).transitionProperty).toBe('width');
-				expect((await calm.style('.t-sidenav', ['transitionProperty'])).transitionProperty).toBe('none');
-			} finally {
-				await normal.close();
-				await calm.close();
-			}
-		});
-
 		it('is open from 1280 and collapsed from 1024 to 1279 when no choice was kept', async () => {
 			const wide = await openFixture('SideNavFixture', { theme, width: 1280, height: 800 });
 			const narrow = await openFixture('SideNavFixture', { theme, width: 1279, height: 800 });

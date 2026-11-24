@@ -21,4 +21,5 @@
 		storageKey="fixture-nav"
 		collapsed={collapsed === '1' ? true : collapsed === '0' ? false : undefined}
 	/>
+	<main id="rest" style="flex:1;min-width:0">Content</main>
 </div>
