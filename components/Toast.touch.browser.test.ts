@@ -79,6 +79,7 @@ describe('a finger on a toast: a touch or a drag', () => {
 			await drag.down(undo);
 			await slide(page, drag, { x: undo.x, y: undo.y - 12 });
 			expect(await top(page)).toBeCloseTo(rest - 12, 1);
+			await page.raw.clock.runFor(300);
 			await drag.up();
 			await settled(page);
 			expect((await log(page)).undone).toBe(0);

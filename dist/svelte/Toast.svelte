@@ -2,6 +2,7 @@
 	import { fly } from 'svelte/transition';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { easing, milliseconds, token } from './motion';
+	import { leaves, remember, upwardSpeed, type Sample } from './toast-drag';
 
 	interface Message {
 		id: string | number;
@@ -28,7 +29,20 @@
 	const calm = new MediaQuery('prefers-reduced-motion: reduce');
 
 	// It leaves fading in 200 base with --ease-in (12 Motion): it starts slowly and accelerates. Less motion is 120.
+	// Taken away with the finger it keeps going up from where it was let go, and fades with the exit of 12 Motion.
+	let swiped: { from: number } | undefined;
+
 	function leave(node: Element) {
+		if (swiped) {
+			const { from } = swiped;
+			swiped = undefined;
+			const travel = node.getBoundingClientRect().bottom;
+			return {
+				duration: milliseconds(token(node, '--motion-exit')),
+				easing: easing(token(node, '--ease-exit')),
+				css: (t: number, u: number) => `translate:0 ${from - travel * u}px;opacity:${t}`
+			};
+		}
 		const duration = calm.current ? 120 : milliseconds(token(node, '--motion-base'));
 		return { duration, easing: easing(token(node, '--ease-in')), css: (t: number) => `opacity:${t}` };
 	}
@@ -74,6 +88,7 @@
 	const RESISTANCE = 3;
 	const MAX_PULL = 12;
 	let drag: { startY: number; captured: boolean } | undefined;
+	let trail: Sample[] = [];
 	// A browser still sends the click of a short drag to what the finger was put on: after a drag it is not a press of Deshacer.
 	let dragged = false;
 	// How far the toast is from its place while a finger drags it, in px (up is negative).
@@ -84,6 +99,8 @@
 		held = true;
 		dragged = false;
 		drag = { startY: event.clientY, captured: false };
+		trail = [{ y: event.clientY, at: performance.now() }];
+		swiped = undefined;
 		pause();
 	}
 
@@ -101,6 +118,7 @@
 			}
 		}
 		// Up it goes with the finger; down it resists (12 Motion, Rules): a third of the way, 12 px at most.
+		trail = remember(trail, { y: event.clientY, at: performance.now() });
 		offset = delta < 0 ? delta : Math.min(delta / RESISTANCE, MAX_PULL);
 	}
 
@@ -108,7 +126,13 @@
 		if (!held) return;
 		held = false;
 		dragged = drag?.captured ?? false;
+		const gone = event.type === 'pointerup' && drag?.captured && leaves(event.clientY - drag.startY, upwardSpeed(trail, event.clientY, performance.now()));
 		drag = undefined;
+		if (gone && toast) {
+			swiped = { from: offset };
+			dismiss(toast.id);
+			return;
+		}
 		offset = 0;
 		// The focus may still be on Deshacer, and that pauses it too.
 		if ((event.currentTarget as Element).matches(':focus-within')) return;
