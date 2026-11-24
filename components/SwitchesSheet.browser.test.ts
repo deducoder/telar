@@ -10,7 +10,7 @@ for (const theme of ['light', 'dark'] as const) {
 		it('has no primary button, closes with the X and says that changes apply on tap', async () => {
 			const page = await openFixture('SwitchesSheetFixture', { theme, ...phone });
 			try {
-				expect(await page.evaluate<number>(`document.querySelectorAll('[role="dialog"] .t-btn--primary').length`)).toBe(0);
+				expect(await page.evaluate<number>(`document.querySelectorAll('[role="dialog"] .t-btn--primary, [role="dialog"] .t-iconbtn--primary').length`)).toBe(0);
 				expect(await page.evaluate<string>(`document.querySelector('#help').textContent`)).toBe('Los cambios se aplican al tocar.');
 				const help = await page.rect('#help');
 				const panel = await page.rect('[role="dialog"]');
@@ -42,9 +42,9 @@ for (const theme of ['light', 'dark'] as const) {
 				expect(await page.evaluate<boolean[]>(`window.__applied`)).toEqual([false]);
 				expect(await page.evaluate<string[]>(`window.__saved`)).toEqual([]);
 				await page.raw.fill('#name', 'Otra');
-				await page.raw.click('#save');
+				await page.raw.click('[aria-label="Guardar"]');
 				expect(await page.evaluate<string[]>(`window.__saved`)).toEqual(['Otra']);
-				expect(await page.evaluate<number>(`document.querySelectorAll('[role="dialog"] .t-btn--primary').length`)).toBe(1);
+				expect(await page.evaluate<number>(`document.querySelectorAll('[role="dialog"] .t-iconbtn--primary').length`)).toBe(1);
 			} finally {
 				await page.close();
 			}

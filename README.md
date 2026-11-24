@@ -146,7 +146,7 @@ Dibuja el QR como SVG en el navegador, sin red. `oncopy` corre después de copia
 
 Con `title` es una tarjeta de recompensa: una sola caja sobre `--surface-alt` con el título (`title`), la línea de avance (`progress`, texto del producto), los sellos (`stamps`) y después el QR de 200 y el código de 32 sin cambios. `stamps` lleva `total` (cuenta el último, que es el regalo), `earned` y `label`, la frase con la que el lector de pantalla anuncia todo el grupo ("4 de 10 sellos"): se lee como un todo, no sello por sello. Van en 5 columnas iguales con 16 entre ellas y ninguno baja de 44; el ganado lleva acento y check, el pendiente su número en tono apagado, y el de regalo se llena cuando la tarjeta está completa. Con `paused` la línea de avance va en el color de texto, peso 500; sin aviso ni acción debajo, que el producto no pone.
 
-Con `qrOnly` dibuja solo el QR de 200 y, como pie, `label` (a dónde lleva, por ejemplo la dirección de la página): sin renglón de código ni botón de copiar, para un QR que se descarga o se imprime y no tiene código corto que dictar. Para descargarlo, el producto pone debajo el formato en `t-pills--fill` (PNG, SVG) con una ayuda de para qué sirve cada uno, y Descargar como la acción principal de la hoja (`action` de Sheet); qué formato queda elegido y qué archivo se genera es del producto. En modo oscuro el QR sigue oscuro sobre su mosaico claro.
+Con `qrOnly` dibuja solo el QR de 200 y, como pie, `label` (a dónde lleva, por ejemplo la dirección de la página): sin renglón de código ni botón de copiar, para un QR que se descarga o se imprime y no tiene código corto que dictar. Para descargarlo, el producto pone debajo el formato en `t-pills--fill` (PNG, SVG) con una ayuda de para qué sirve cada uno, y Descargar como el check de la hoja (`doneLabel` de Sheet); qué formato queda elegido y qué archivo se genera es del producto. En modo oscuro el QR sigue oscuro sobre su mosaico claro.
 
 ### CodeInput
 
@@ -314,7 +314,7 @@ import MultiChoice from "telar/components/MultiChoice.svelte";
 
 Textos del producto: `label`, el `label` (y el `detail`, si lo hay) de cada opción en `options`, `doneLabel`, `closeLabel`, `summary` (una función que recibe las opciones elegidas y devuelve el texto de la primera línea, como "Dos, Cinco") y `count` (recibe cuántas hay elegidas y cuántas opciones son, y devuelve la segunda línea, como "2 de 9"). `value` es la lista de `value` elegidos y se liga con `bind:value`.
 
-Con seis opciones o menos son filas de elección con su check en línea. Con más de seis es una fila de enlace de dos líneas con lo elegido y la cuenta, que al tocarla abre una sección de hoja (`section`, por defecto) con las filas de elección y el botón Listo; cada cambio se aplica al marcarlo y Listo regresa a la fila con la selección nueva. `onchange` recibe la lista nueva.
+Con seis opciones o menos son filas de elección con su check en línea. Con más de seis es una fila de enlace de dos líneas con lo elegido y la cuenta, que al tocarla abre una sección de hoja (`section`, por defecto) con las filas de elección y el check Listo (`doneLabel`) en su cabecera; cada cambio se aplica al marcarlo y Listo regresa a la fila con la selección nueva. `onchange` recibe la lista nueva.
 
 ### OptionGroup
 
@@ -382,7 +382,9 @@ Texto del producto: `backLabel`. Con `title` el flotante es un encabezado; sin �
 import Sheet from "telar/components/Sheet.svelte";
 ```
 
-Textos del producto: `title`, `closeLabel` y `subtitle`, que es opcional y va bajo el título. El contenido va en `children`; `headerEnd` y `action` son snippets opcionales. Con `action`, el cuerpo y la acción son un solo formulario (sin caja propia): Enter en un campo de una línea lo envía igual que tocar la acción, que debe ser `type="submit"`. Con `onsubmit` la hoja cancela el envío nativo y lo llama; sin él, el envío es el nativo, con `formaction` y `formmethod` para el que no usa script.
+Textos del producto: `title`, `closeLabel`, `doneLabel` y `subtitle`, que es opcional y va bajo el título. El contenido va en `children`. `doneLabel` es el verbo que termina la hoja ("Guardar", "Crear"): con él la hoja dibuja a la derecha de su cabecera, frente a la X, un botón de ícono primario con un check (`t-iconbtn t-iconbtn--primary`) cuyo nombre accesible es ese verbo. Es la única acción que termina la hoja, y no hay ninguna fija abajo: el cuerpo no reserva espacio para ella. El check necesita `onsubmit` o `formaction`: sin ninguno de los dos envía la página con un GET nativo (en desarrollo la hoja lo avisa en la consola). El cuerpo y el check son un solo formulario (sin caja propia): Enter en un campo de una línea lo envía igual que tocar el check. Con `onsubmit` la hoja cancela el envío nativo y lo llama; sin él, el envío es el nativo, con `formaction` y `formmethod` para el que no usa script. La cabecera lleva a lo más un botón a la derecha, nunca un menú: las demás acciones del elemento viven en el menú de su fila (ver "Una lista de elementos").
+
+Migración: `action` y `headerEnd` ya no existen. Lo que iba en `action` (un `t-btn--primary` a todo el ancho, abajo) ahora es `doneLabel` más `onsubmit`; lo que iba en `headerEnd` se va de la hoja: sus acciones pasan al menú de la fila del elemento o al cuerpo. La hoja de `SidePanel` en el teléfono conserva su cabecera y sus acciones mientras se alinea con esta regla.
 
 Se mueve como dicta la tabla Movement de 05b Sheets, con los valores de los tokens de movimiento: sube desde abajo en 400 ms, baja en 200 ms, una sección entra por la derecha en 400 ms mientras la hoja se hace a un lado, crecer usa los mismos 400 ms (una hoja de escritorio o una sección que cambia de alto tiene ya su caja nueva y un recorte, `clip-path`, descubre el tamaño: desde el borde de abajo si está pegada a él y desde el centro si está centrada; el alto nunca se anima), y una hoja soltada antes del punto de cierre regresa en 400 ms con `--spring` (un rebote de 3 %), mientras que jalarla hacia arriba se mueve solo una cuarta parte del dedo, y con menos movimiento todo es un fundido de 120 ms. En desktop el panel centrado aparece con un fundido y sube 8 px en 200 ms, y se va con un fundido de 200 ms. La hoja y la hoja de acciones del teléfono salen en 260 ms (`--motion-exit`) con `--ease-exit`, que sigue acelerando y sale más rápido de lo que entra, y lo hacen desde donde quedaron si se soltaron lejos; todo lo demás que sale usa `--ease-in` en 200 ms: arranca despacio y acelera. El diálogo se mueve así en cualquier pantalla, y la hoja de acciones en móvil se mueve como la hoja.
 
@@ -640,7 +642,7 @@ El banco de pruebas está en `tests/repo/browser/`: `openFixture('Nombre')` abre
 
 Antes de cada release se revisan en un iPhone real los escenarios que marcan `export const device` en su `<script module>`, porque dependen de cosas que solo el teléfono tiene (teclado, gestos, barras de Safari). Cada escenario trae sus pasos en el playground; aquí van su título (en inglés, como todos los nombres) y qué mirar:
 
-- `ExtendedSheetWithSection`: Extended sheet with section. Teclado y acción fija
+- `ExtendedSheetWithSection`: Extended sheet with section. Teclado y check en la cabecera
 - `NavigatedSheet`: Navigated sheet. Gesto de regresar
 - `LongPageLayers`: Long page with layers. Barras de Safari
 

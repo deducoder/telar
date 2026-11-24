@@ -8,8 +8,7 @@
 </script>
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:100vh">
-	<Sheet bind:open title="Title" closeLabel="Close" onsubmit={() => (w.__submitted += 1)}>
+	<Sheet bind:open title="Title" closeLabel="Close" doneLabel="Save" onsubmit={() => (w.__submitted += 1)}>
 		<input id="name" class="t-input" type="text" name="name" aria-label="Name" />
-		{#snippet action()}<button type="submit" class="t-btn t-btn--primary">Save</button>{/snippet}
 	</Sheet>
 </div>

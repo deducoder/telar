@@ -55,13 +55,17 @@
 		discardLabel?: string;
 		keepLabel?: string;
 		onclose?: () => void;
-		/** With an `action`, the body and the action are one form: Enter in a single-line field submits it. When set, the sheet cancels the native submit and calls it. */
+		/** The verb that ends the sheet ("Guardar", "Crear"): it is the name of the check in the head. With it, the body and the check are one form: Enter in a single-line field submits it. When `onsubmit` is set, the sheet cancels the native submit and calls it. */
+		doneLabel?: string;
+		/** Called by the check, and by Enter in a single-line field. */
 		onsubmit?: (event: SubmitEvent) => void;
 		/** Where the form goes without script, and how. */
 		formaction?: string;
 		formmethod?: string;
-		headerEnd?: Snippet;
-		action?: Snippet;
+		/** @internal Only for SidePanel, which keeps its phone sheet as it was: not public API, it will go with the SidePanel alignment. */
+		internalHeadEnd?: Snippet;
+		/** @internal Only for SidePanel: an action fixed at the bottom, which the sheet rule forbids. Not public API. */
+		internalFooter?: Snippet;
 		children: Snippet;
 	}
 
@@ -83,14 +87,17 @@
 		onsubmit,
 		formaction,
 		formmethod,
-		headerEnd,
-		action,
+		internalHeadEnd,
+		internalFooter,
+		doneLabel,
 		children
 	}: Props = $props();
 
+	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
 	const BACK = 'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
 	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
 
+	const uid = $props.id();
 	const wide = new MediaQuery('min-width: 1024px');
 	const desktop = $derived(wide.current);
 
@@ -146,6 +153,12 @@
 		open = false;
 		onclose?.();
 	}
+
+	// A check with nothing to call would send the page away with a native GET: it is what a product wants only with `formaction`.
+	$effect(() => {
+		if (!open || !doneLabel || section || onsubmit || formaction) return;
+		if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) console.warn('Sheet: `doneLabel` needs `onsubmit` or `formaction`; without them the check submits the page natively.');
+	});
 
 	function attempt() {
 		if (busy) return;
@@ -431,11 +444,16 @@
 			<h4>{title}</h4>
 			{#if subtitle}<span>{subtitle}</span>{/if}
 		</div>
-		{#if headerEnd}{@render headerEnd()}{:else}<span></span>{/if}
+		{#if doneLabel}
+			<button type="submit" form="{uid}-form" class="t-iconbtn t-iconbtn--primary" aria-label={doneLabel}>
+				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHECK} /></svg>
+			</button>
+		{:else if internalHeadEnd}{@render internalHeadEnd()}{:else}<span></span>{/if}
 	</div>
-	{#if action}
-		<!-- The action belongs to the sheet's form, so Enter in a field submits it; the form adds no box of its own. -->
+	{#if doneLabel || internalFooter}
+		<!-- The check belongs to the sheet's form, so Enter in a field submits it; the form adds no box of its own. -->
 		<form
+			id="{uid}-form"
 			style="display:contents"
 			action={formaction}
 			method={formmethod}
@@ -446,7 +464,7 @@
 			}}
 		>
 			{@render body()}
-			{@render action()}
+			{#if internalFooter}{@render internalFooter()}{/if}
 		</form>
 	{:else}
 		{@render body()}

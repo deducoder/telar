@@ -79,11 +79,8 @@
 			</a>
 		</div>
 	</div>
-	<Sheet bind:open {section} size="full" title={label} {closeLabel}>
+	<Sheet bind:open {section} size="full" title={label} {closeLabel} {doneLabel} onsubmit={() => (open = false)}>
 		<div class="t-field">{@render rows()}</div>
-		{#snippet action()}
-			<button type="button" class="t-btn t-btn--primary t-btn--block" onclick={() => (open = false)}>{doneLabel}</button>
-		{/snippet}
 	</Sheet>
 {:else}
 	<div class="t-field" role="group" aria-label={label}>{@render rows()}</div>

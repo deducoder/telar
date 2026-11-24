@@ -143,7 +143,7 @@ describe('a page without a box-sizing reset', () => {
 			};
 			await inside('.t-sheet input', '.t-sheet');
 			await inside('.t-sheet textarea', '.t-sheet');
-			await inside('.t-sheet .t-btn--primary', '.t-sheet');
+			await inside('.t-sheet .t-iconbtn--primary', '.t-sheet');
 			await inside('.t-dialog .t-btn--primary', '.t-dialog');
 			const page$ = await page.rect('input[aria-label="On the page"]');
 			expect(page$.right).toBeLessThanOrEqual(360);
@@ -186,7 +186,7 @@ describe('an extended sheet with a section and a field, with the keyboard open',
 });
 
 describe('a form in an extended sheet, with its details in a section', () => {
-	it('has its labelled fields, a category to choose and a fixed Guardar action', async () => {
+	it('has its labelled fields, a category to choose and a Guardar check in its head', async () => {
 		const page = await openFixture('ExtendedSheetWithSection', phone);
 		try {
 			await page.raw.waitForSelector('.t-sheet');
@@ -195,8 +195,9 @@ describe('a form in an extended sheet, with its details in a section', () => {
 			expect(await sheet.getByRole('radio').count()).toBeGreaterThanOrEqual(3);
 			const save = sheet.getByRole('button', { name: 'Guardar' });
 			expect(await save.count()).toBe(1);
+			expect(await sheet.locator('.t-sheet-head .t-iconbtn--primary').getAttribute('aria-label')).toBe('Guardar');
 			const box = await save.boundingBox();
-			expect(box!.y + box!.height).toBeLessThanOrEqual(760);
+			expect(box!.y).toBeLessThan(300);
 			// The amount is typed after a $ that the field shows, not one the person types
 			expect(await sheet.locator('.t-affix .pre').first().textContent()).toBe('$');
 		} finally {
