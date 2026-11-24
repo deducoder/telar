@@ -29,6 +29,8 @@ interface Props {
     status?: Snippet;
     /** The buttons at the bottom, in two columns in the panel and at the right in the dialog. */
     actions?: Snippet;
+    /** A decision is running: the detail does not close until it ends, by its close button, Escape, the veil or a swipe down. The product marks the decision itself with `busy` on its button. */
+    busy?: boolean;
     /** How the detail shows: in the panel (a sheet below 1024) or in the centered dialog. It is remembered in `viewKey`. */
     view?: Mode;
     /** Where the mode is kept on this device. */

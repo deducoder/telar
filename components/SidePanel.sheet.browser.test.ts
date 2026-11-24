@@ -82,3 +82,56 @@ for (const theme of ['light', 'dark'] as const) {
 		});
 	});
 }
+
+describe('a detail sheet while a decision runs', () => {
+	const present = (page: Awaited<ReturnType<typeof openFixture>>) => page.evaluate(() => !!document.querySelector('.t-sheet'));
+
+	it('is closed by its X, by Escape and by a swipe down when nothing runs', async () => {
+		const byX = await openFixture('SidePanelFixture', phone);
+		const byKey = await openFixture('SidePanelFixture', phone);
+		const bySwipe = await openFixture('SidePanelFixture', phone);
+		try {
+			await byX.raw.click('.t-sheet [aria-label="Close"]');
+			await byX.raw.waitForFunction(() => !document.querySelector('.t-sheet'));
+			await byKey.raw.waitForSelector('.t-sheet');
+			await byKey.raw.keyboard.press('Escape');
+			await byKey.raw.waitForFunction(() => !document.querySelector('.t-sheet'));
+			const head = await bySwipe.rect('.t-sheet .t-sheet-head h4');
+			await bySwipe.swipe({ x: head.left + head.width / 2, y: head.top + 4 }, { x: head.left + head.width / 2, y: head.top + 320 });
+			await bySwipe.raw.waitForFunction(() => !document.querySelector('.t-sheet'));
+		} finally {
+			await byX.close();
+			await byKey.close();
+			await bySwipe.close();
+		}
+	});
+
+	it('ignores its X, Escape and a swipe down while busy, and marks the X as disabled', async () => {
+		const page = await openFixture('SidePanelFixture', { ...phone, props: { busy: '1' } });
+		try {
+			await page.raw.waitForSelector('.t-sheet');
+			expect(await page.attribute('.t-sheet [aria-label="Close"]', 'aria-disabled')).toBe('true');
+			await page.raw.click('.t-sheet [aria-label="Close"]', { force: true });
+			await page.raw.keyboard.press('Escape');
+			const head = await page.rect('.t-sheet .t-sheet-head h4');
+			await page.swipe({ x: head.left + head.width / 2, y: head.top + 4 }, { x: head.left + head.width / 2, y: head.top + 320 });
+			await page.raw.waitForTimeout(600);
+			expect(await present(page)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('does not close the view dialog of a tablet by its X or Escape while busy', async () => {
+		const page = await openFixture('SidePanelFixture', { width: 768, height: 1024, touch: true, props: { busy: '1', view: 'dialog' } });
+		try {
+			await page.raw.waitForSelector('.t-dialog--view');
+			await page.raw.click('.t-dialog--view [aria-label="Close"]', { force: true });
+			await page.raw.keyboard.press('Escape');
+			await page.raw.waitForTimeout(600);
+			expect(await page.evaluate(() => !!document.querySelector('.t-dialog--view'))).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+});

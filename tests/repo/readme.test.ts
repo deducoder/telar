@@ -458,4 +458,10 @@ describe('README says where the decisions of the detail sheet go', () => {
 		expect(panel).toContain('solo el panel de escritorio conserva su botón de opciones');
 		expect(readme).not.toContain('La hoja de `SidePanel` en el teléfono conserva su cabecera');
 	});
+
+	it('says that while a decision is busy the detail does not close and the product keeps the other decision still', () => {
+		expect(panel).toContain('Con `busy` (una decisión está corriendo) el detalle no se cierra');
+		expect(panel).toContain('ni ella, ni Escape, ni el velo, ni deslizar hacia abajo cierran');
+		expect(panel).toContain('deja sin responder la otra decisión');
+	});
 });

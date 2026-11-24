@@ -38,6 +38,8 @@
 		status?: Snippet;
 		/** The buttons at the bottom, in two columns in the panel and at the right in the dialog. */
 		actions?: Snippet;
+		/** A decision is running: the detail does not close until it ends, by its close button, Escape, the veil or a swipe down. The product marks the decision itself with `busy` on its button. */
+		busy?: boolean;
 		/** How the detail shows: in the panel (a sheet below 1024) or in the centered dialog. It is remembered in `viewKey`. */
 		view?: Mode;
 		/** Where the mode is kept on this device. */
@@ -70,6 +72,7 @@
 		view = $bindable(),
 		viewKey,
 		confirmation,
+		busy = false,
 		onoptions,
 		onview,
 		onclose,
@@ -116,6 +119,7 @@
 	}
 
 	function close() {
+		if (busy) return;
 		open = false;
 		onclose?.();
 	}
@@ -159,7 +163,7 @@
 		</div>
 		{@render optionsButton()}
 		{@render viewButton()}
-		<button class="t-iconbtn t-iconbtn--plain" aria-label={closeLabel} onclick={close}>
+		<button class="t-iconbtn t-iconbtn--plain" aria-label={closeLabel} aria-disabled={busy ? 'true' : undefined} onclick={close}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg>
 		</button>
 	</div>
@@ -192,6 +196,7 @@
 		motion="panel"
 		labelledby={confirmation ? `${uid}-ctitle` : `${uid}-title`}
 		describedby={confirmation ? `${uid}-cmessage` : undefined}
+		beforeclose={() => !busy || !!confirmation}
 		onclose={confirmation ? cancelConfirmation : close}
 	>
 		<div style:display={confirmation ? 'none' : 'contents'}>{@render content()}</div>
@@ -208,7 +213,7 @@
 	</aside>
 	{@render confirmDialog()}
 {:else}
-	<Sheet bind:open {title} subtitle={time} {closeLabel} {onclose} internalHeadEnd={tablet.current ? viewButton : undefined}>
+	<Sheet bind:open {title} subtitle={time} {closeLabel} {busy} {onclose} internalHeadEnd={tablet.current ? viewButton : undefined}>
 		{#if status}{@render status()}{/if}
 		{@render children()}
 		{#if actions}<div class="t-sidepanel-acts">{@render actions()}</div>{/if}
