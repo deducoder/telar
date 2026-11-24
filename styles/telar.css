@@ -759,7 +759,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-row-price.is-off b,.t-card-price.is-off b{font-weight:400;color:var(--text-muted)}
 .t-card--sell{padding-bottom:6px}
 .t-card--sell>.t-card-ph{position:relative;display:block}
-.t-card--sell>.t-card-ph>.ph{display:block;aspect-ratio:4/3;border-radius:var(--radius-inner)}
+.t-card--sell>.t-card-ph>.ph{display:block;aspect-ratio:1/1;border-radius:var(--radius-inner)}
 .t-card--sell .t-card-tag{position:absolute;left:8px;top:8px}
 .t-card--sell .t-card-tag .t-badge--muted{background:var(--surface-raised)}
 .t-card--sell>h4{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:56px}
