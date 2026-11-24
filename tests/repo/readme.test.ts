@@ -398,3 +398,15 @@ describe('README says how the wide photo card works', () => {
 		expect(readme).toContain('con el texto que da el producto');
 	});
 });
+
+describe('README says how the featured photo card works', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('names its class, its width, its photo, its lines and the foot of the grid', () => {
+		expect(readme).toContain('`t-card--feature`');
+		expect(readme).toContain('mide 272 de ancho');
+		expect(readme).toContain('foto 4:3');
+		expect(readme).toContain('nombre y descripción en un renglón cada uno');
+		expect(readme).toContain('el pie de la cuadrícula');
+	});
+});
