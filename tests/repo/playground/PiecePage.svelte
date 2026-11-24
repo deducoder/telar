@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { setContext, type Component } from 'svelte';
 	import Shell from './Shell.svelte';
+	import { INLINE_PIECES } from './inline';
 
 	export interface Piece {
 		title: string;
@@ -14,7 +15,9 @@
 	setContext('piece-filter', {
 		get only() {
 			return only;
-		}
+		},
+		// The pieces that go in a line keep their natural width; every other state fills the width
+		inline: INLINE_PIECES.includes(name)
 	});
 </script>
 
@@ -40,7 +43,7 @@
 {/if}
 
 <style>
-	/* Only the arrangement of Telar pieces: the pills slide sideways when they do not fit, and the states stack */
+	/* Only the arrangement of Telar pieces: the pills slide sideways when they do not fit, and the states stack, each as wide as the page unless its piece goes in a line */
 	.pills {
 		display: flex;
 		gap: 8px;
