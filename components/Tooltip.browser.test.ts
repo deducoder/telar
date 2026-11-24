@@ -1,29 +1,31 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, type FixturePage } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
-/** Milliseconds from the start of `begin` until the tip can be seen, or -1 after two seconds. */
-const timeToShow = (selector: string) => `(async (selector) => {
-	const tip = document.querySelector(selector + ' .t-tip');
-	const start = performance.now();
-	while (performance.now() - start < 2000) {
-		const style = getComputedStyle(tip);
-		if (style.visibility === 'visible' && Number(style.opacity) > 0.99) return performance.now() - start;
-		await new Promise((resolve) => requestAnimationFrame(resolve));
-	}
-	return -1;
-})`;
+/** Whether the tip of `selector` is shown: the page sets visibility and opacity at the moment the wait ends, whatever the fade takes. */
+const isShown = (page: FixturePage, selector: string) =>
+	page.raw.evaluate((selector) => {
+		const tip = document.querySelector<HTMLElement>(selector + ' .t-tip')!;
+		return tip.style.visibility === 'visible' && tip.style.opacity === '1';
+	}, selector);
+
+/** Takes the timers of the page into the test's hands: nothing waits for real time, `runFor` moves it. */
+async function controlTime(page: FixturePage) {
+	await page.raw.clock.install({ time: 0 });
+	await page.raw.clock.pauseAt(1000);
+}
 
 describe('tooltip delay', () => {
 	it('shows at 500 ms with a pointer, not a second later', async () => {
 		const page = await openFixture('TooltipFixture');
 		try {
-			const waiting = page.raw.evaluate(`${timeToShow('#component')}('#component')`) as Promise<number>;
+			await controlTime(page);
 			await page.raw.hover('#component button');
-			const shown = await waiting;
-			expect(shown).toBeGreaterThan(450);
-			expect(shown).toBeLessThan(800);
+			await page.raw.clock.runFor(499);
+			expect(await isShown(page, '#component')).toBe(false);
+			await page.raw.clock.runFor(1);
+			expect(await isShown(page, '#component')).toBe(true);
 		} finally {
 			await page.close();
 		}
@@ -32,9 +34,20 @@ describe('tooltip delay', () => {
 	it('keeps the CSS rule of the form without the component, with its own wait', async () => {
 		const page = await openFixture('TooltipFixture');
 		try {
-			const waiting = page.raw.evaluate(`${timeToShow('#plain')}('#plain')`) as Promise<number>;
 			await page.raw.hover('#plain button');
-			expect(await waiting).toBeGreaterThan(450);
+			// The CSS-only form waits with a transition delay, not a timer: pause it and move it to 499 ms and to 500 ms.
+			const visibility = (at: number) =>
+				page.raw.evaluate((at) => {
+					const tip = document.querySelector('#plain .t-tip')!;
+					const running = tip.getAnimations();
+					for (const animation of running) {
+						animation.pause();
+						animation.currentTime = at;
+					}
+					return { count: running.length, visibility: getComputedStyle(tip).visibility };
+				}, at);
+			expect((await visibility(499)).visibility).toBe('hidden');
+			expect((await visibility(500)).visibility).toBe('visible');
 		} finally {
 			await page.close();
 		}
@@ -43,14 +56,15 @@ describe('tooltip delay', () => {
 	it('shows at 500 ms when held with a finger', async () => {
 		const page = await openFixture('TooltipFixture', { touch: true });
 		try {
-			const waiting = page.raw.evaluate(`${timeToShow('#component')}('#component')`) as Promise<number>;
+			await controlTime(page);
 			const box = await page.rect('#component button');
 			const finger = await page.finger();
 			await finger.down({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
-			const shown = await waiting;
+			await page.raw.clock.runFor(499);
+			expect(await isShown(page, '#component')).toBe(false);
+			await page.raw.clock.runFor(1);
+			expect(await isShown(page, '#component')).toBe(true);
 			await finger.up();
-			expect(shown).toBeGreaterThan(450);
-			expect(shown).toBeLessThan(800);
 		} finally {
 			await page.close();
 		}
