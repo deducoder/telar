@@ -119,6 +119,145 @@ describe('EditableList in a real browser', () => {
 		});
 	}
 
+	for (const theme of ['light', 'dark'] as const) {
+		for (const touch of [true, false]) {
+			it(`lifts the dragged row as a rounded frame of 8 around its fields, in ${theme}, held by ${touch ? 'a finger' : 'the pointer'}`, async () => {
+				const page = await openFixture('EditableListFixture', { theme, touch, props: { errorOn: 'r2' } });
+				try {
+					const before = await page.raw.evaluate(() => [...document.querySelectorAll('.t-rep-row, .t-rep > .t-help--error, .t-rep > .t-btn')].map((n) => n.getBoundingClientRect().top));
+					const grip = await page.rect('.t-rep-row:nth-of-type(2) .t-grip');
+					const at = { x: grip.left + grip.width / 2, y: grip.top + grip.height / 2 };
+					const ys = [at.y - 4, at.y - 8, at.y - 12];
+					let release: () => Promise<unknown>;
+					if (touch) {
+						const finger = await page.finger();
+						await finger.down(at);
+						for (const y of ys) await finger.move({ x: at.x, y });
+						release = () => finger.up();
+					} else {
+						await page.raw.mouse.move(at.x, at.y);
+						await page.raw.mouse.down();
+						for (const y of ys) await page.raw.mouse.move(at.x, y);
+						release = () => page.raw.mouse.up();
+					}
+					const held = await page.raw.evaluate(() => {
+						const row = document.querySelector<HTMLElement>('.t-rep-row.is-lifted')!;
+						const error = document.querySelector<HTMLElement>('.t-rep > .t-help--error')!;
+						const frame = getComputedStyle(row, '::before');
+						const root = getComputedStyle(document.querySelector('.telar')!);
+						const box = row.getBoundingClientRect();
+						const errorBox = error.getBoundingClientRect();
+						const css = getComputedStyle(row);
+						return {
+							rowBg: css.backgroundColor,
+							rowShadow: css.boxShadow,
+							frameBg: frame.backgroundColor,
+							frameBorder: `${frame.borderTopWidth} ${frame.borderTopStyle} ${frame.borderTopColor}`,
+							radius: frame.borderTopLeftRadius,
+							shadow: frame.boxShadow,
+							w: parseFloat(frame.width),
+							h: parseFloat(frame.height),
+							top: parseFloat(frame.top),
+							left: parseFloat(frame.left),
+							rowW: box.width,
+							rowH: box.height,
+							errorBottomBelowRow: errorBox.bottom - box.bottom,
+							surface: root.getPropertyValue('--surface').trim(),
+							fieldBg: getComputedStyle(row.querySelector('.t-input')!).backgroundColor,
+							line: (() => {
+								const probe = document.createElement('i');
+								probe.style.color = 'var(--line)';
+								row.append(probe);
+								const c = getComputedStyle(probe).color;
+								probe.remove();
+								return c;
+							})(),
+							page: (() => {
+								const probe = document.createElement('i');
+								probe.style.color = 'var(--surface)';
+								row.append(probe);
+								const c = getComputedStyle(probe).color;
+								probe.remove();
+								return c;
+							})(),
+							tops: [...document.querySelectorAll('.t-rep-row, .t-rep > .t-help--error, .t-rep > .t-btn')].map((n) => n.getBoundingClientRect().top)
+						};
+					});
+					expect(held.rowBg).toBe('rgba(0, 0, 0, 0)');
+					expect(held.rowShadow).toBe('none');
+					expect(held.frameBg).toBe(held.page);
+					expect(held.frameBorder).toBe(`1px solid ${held.line}`);
+					expect(held.radius).toBe('24px');
+					expect(held.left).toBe(-8);
+					expect(held.top).toBe(-8);
+					expect(held.w + 2).toBe(held.rowW + 16);
+					// the frame wraps the error of its row too
+					expect(held.top + held.h + 2).toBeCloseTo(held.rowH + held.errorBottomBelowRow + 8, 0);
+					if (theme === 'dark') expect(held.shadow).toBe('none');
+					else expect(held.shadow).not.toBe('none');
+					expect(held.fieldBg).not.toBe(held.frameBg);
+					// the other rows stay where they were
+					expect(held.tops.filter((_, i) => i !== 1 && i !== 2)).toEqual(before.filter((_, i) => i !== 1 && i !== 2));
+					await release();
+				} finally {
+					await page.close();
+				}
+			});
+		}
+	}
+
+	for (const theme of ['light', 'dark'] as const) {
+		for (const touch of [true, false]) {
+			it(`paints the lifted row, its frame and its error above the rows it passes over, in ${theme}, held by ${touch ? 'a finger' : 'the pointer'}`, async () => {
+				const page = await openFixture('EditableListFixture', { theme, touch, props: { errorOn: 'r2' } });
+				try {
+					const grip = await page.rect('.t-rep-row:nth-of-type(2) .t-grip');
+					const at = { x: grip.left + grip.width / 2, y: grip.top + grip.height / 2 };
+					const ys = [at.y + 8, at.y + 20, at.y + 32, at.y + 42];
+					let release: () => Promise<unknown>;
+					if (touch) {
+						const finger = await page.finger();
+						await finger.down(at);
+						for (const y of ys) await finger.move({ x: at.x, y });
+						release = () => finger.up();
+					} else {
+						await page.raw.mouse.move(at.x, at.y);
+						await page.raw.mouse.down();
+						for (const y of ys) await page.raw.mouse.move(at.x, y);
+						release = () => page.raw.mouse.up();
+					}
+					const hit = await page.raw.evaluate(() => {
+						const row = document.querySelector<HTMLElement>('.t-rep-row.is-lifted')!;
+						const error = document.querySelector<HTMLElement>('.t-rep > .t-help--error')!;
+						const r = row.getBoundingClientRect();
+						const e = error.getBoundingClientRect();
+						const frame = { left: r.left - 8, right: r.right + 8, top: r.top - 8, bottom: e.bottom + 8 };
+						const points: { x: number; y: number }[] = [];
+						for (const input of document.querySelectorAll<HTMLElement>('.t-rep-row:not(.is-lifted) .t-input')) {
+							const b = input.getBoundingClientRect();
+							const x0 = Math.max(b.left, frame.left), x1 = Math.min(b.right, frame.right);
+							const y0 = Math.max(b.top, frame.top), y1 = Math.min(b.bottom, frame.bottom);
+							// the parts of the field under the frame that are not under the error
+							for (const [a, z] of [[y0, Math.min(y1, e.top)], [Math.max(y0, e.bottom), y1]]) if (x1 > x0 && z - a > 2) points.push({ x: (x0 + x1) / 2, y: (a + z) / 2 });
+						}
+						const covered = points.map((p) => {
+							const over = document.elementFromPoint(p.x, p.y);
+							return !!over && row.contains(over);
+						});
+						const atError = document.elementFromPoint((e.left + e.right) / 2, (e.top + e.bottom) / 2);
+						return { points: points.length, covered, errorHit: !!atError && error.contains(atError) };
+					});
+					expect(hit.points, 'a neighbour field lies under the frame').toBeGreaterThan(0);
+					expect(hit.covered.every(Boolean), JSON.stringify(hit.covered)).toBe(true);
+					expect(hit.errorHit).toBe(true);
+					await release();
+				} finally {
+					await page.close();
+				}
+			});
+		}
+	}
+
 	it('lets the name grow up to the remove button when there is no amount', async () => {
 		for (const theme of ['light', 'dark'] as const) {
 			const page = await openFixture('EditableListFixture', { theme, props: { nameOnly: '1' } });
