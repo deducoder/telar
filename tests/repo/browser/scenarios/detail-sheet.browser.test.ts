@@ -166,3 +166,105 @@ for (const theme of ['light', 'dark'] as const) {
 		});
 	});
 }
+
+const desk = { width: 1440, height: 900 } as const;
+const panelTitle = (page: Page) => page.evaluate(() => document.querySelector('.t-sidepanel h2')?.textContent ?? null);
+
+describe('a list of elements with a detail open beside it', () => {
+	it('lets another card reject while a detail is open: its question opens and the open detail stays', async () => {
+		const page = await openFixture('DetailSheet', desk);
+		try {
+			await card(page, '2HC5').locator('h4').click();
+			await page.raw.waitForSelector('.t-sidepanel');
+			await card(page, '7F3K').locator('.t-btn--secondary').click();
+			await page.raw.waitForSelector('[role="alertdialog"]');
+			expect(await page.evaluate(() => document.querySelector('[role="alertdialog"] h4')!.textContent)).toBe('¿Rechazar la solicitud 7F3K?');
+			expect(await panelTitle(page)).toBe('Solicitud 2HC5');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('keeps the detail of another element open when one is decided from its card', async () => {
+		const page = await openFixture('DetailSheet', { ...desk, props: { wait: '300' } });
+		try {
+			await card(page, '2HC5').locator('h4').click();
+			await page.raw.waitForSelector('.t-sidepanel');
+			await card(page, '7F3K').locator('.t-btn--primary').click();
+			await page.raw.waitForSelector('.t-toast');
+			expect(await page.evaluate(() => document.querySelector('.t-toast')!.textContent)).toContain('Aceptaste la solicitud 7F3K');
+			expect(await panelTitle(page)).toBe('Solicitud 2HC5');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('locks only the element that is deciding: the detail of another one still answers', async () => {
+		const page = await openFixture('DetailSheet', { ...desk, props: { wait: '5000' } });
+		try {
+			await card(page, '7F3K').locator('.t-btn--primary').click();
+			await card(page, '2HC5').locator('h4').click();
+			await page.raw.waitForSelector('.t-sidepanel');
+			expect(await page.attribute('.t-sidepanel [aria-label="Cerrar"]', 'aria-disabled')).toBeNull();
+			expect(await page.attribute('.t-sidepanel .t-sidepanel-acts .t-btn--secondary', 'aria-disabled')).toBeNull();
+			await page.raw.locator('.t-sidepanel .t-sidepanel-acts .t-btn--secondary').click();
+			await page.raw.waitForSelector('[role="alertdialog"]');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('does not cancel an element whose decision is running, and the decision ends once with one toast', async () => {
+		const page = await openFixture('DetailSheet', { ...desk, props: { wait: '1500' } });
+		try {
+			const cancel = async (id: string) => {
+				await card(page, id).locator('button[aria-label^="Opciones"]').click();
+				await page.raw.locator('[role="menuitem"]:visible:has-text("Cancelar solicitud")').click();
+			};
+			// The same steps ask for the confirmation on an element that is not deciding.
+			await cancel('4MA1');
+			await page.raw.waitForSelector('[role="alertdialog"]');
+			await page.raw.locator('[role="alertdialog"] >> text=Volver').click();
+			await gone(page, '[role="alertdialog"]');
+			await card(page, '7F3K').locator('.t-btn--primary').click();
+			await cancel('7F3K');
+			await page.raw.waitForTimeout(300);
+			expect(await page.evaluate(() => !!document.querySelector('[role="alertdialog"]'))).toBe(false);
+			await page.raw.waitForSelector('.t-toast');
+			expect(await page.evaluate(() => document.querySelector('.t-toast')!.textContent)).toContain('Aceptaste la solicitud 7F3K');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('the detail sheet when its element is decided', () => {
+	it('leaves with its exit instead of vanishing', async () => {
+		const page = await openFixture('DetailSheet', { ...phone, props: { wait: '300' } });
+		try {
+			await card(page, '7F3K').locator('h4').tap();
+			await page.raw.waitForSelector('.t-sheet .t-sidepanel-acts');
+			await settled(page);
+			// What the sheet is doing the moment the toast appears: it is leaving, not gone.
+			await page.evaluate(() => {
+				const seen = new Promise<{ present: boolean; moving: boolean }>((resolve) => {
+					const watch = new MutationObserver(() => {
+						if (!document.querySelector('.t-toast')) return;
+						watch.disconnect();
+						requestAnimationFrame(() => {
+							const sheet = document.querySelector('.t-sheet');
+							resolve({ present: !!sheet, moving: !!sheet && sheet.getAnimations().length > 0 });
+						});
+					});
+					watch.observe(document.body, { childList: true, subtree: true });
+				});
+				(window as unknown as { __seen: typeof seen }).__seen = seen;
+			});
+			await page.raw.locator('.t-sheet .t-sidepanel-acts .t-btn--primary').tap();
+			expect(await page.evaluate(() => (window as unknown as { __seen: Promise<unknown> }).__seen)).toEqual({ present: true, moving: true });
+			await gone(page, '.t-sheet');
+		} finally {
+			await page.close();
+		}
+	});
+});

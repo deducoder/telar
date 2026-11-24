@@ -45,7 +45,12 @@
 		{ id: '4MA1', time: '10:30 · hace 13 min', summary: '1 × Elemento seis, 2 × Elemento siete', total: '$160.00', help: 'Paga al recibir', column: 'doing', options: true, lines: [{ amount: '1 ×', name: 'Elemento seis', note: 'Detalle breve' }, { amount: '2 ×', name: 'Elemento siete', note: 'Detalle breve' }] }
 	]);
 	let selected = $state<string>();
-	let busy = $state<string>();
+	// The elements whose decision is running: each one locks only itself.
+	let running = $state<string[]>([]);
+	const busy = (id: string) => running.includes(id);
+	let detailOpen = $state(true);
+	// The detail of an element that was decided stays mounted while its sheet leaves.
+	let leaving = $state<Item>();
 	let asking = $state<string>();
 	let cancelling = $state<string>();
 	let toast = $state<{ id: number; tone: 'ok' | 'info' | 'error'; text: string } | null>(null);
@@ -58,6 +63,7 @@
 		{ key: 'doing', title: 'En curso', count: items.filter((item) => item.column === 'doing').length }
 	]);
 	const current = $derived(items.find((item) => item.id === selected));
+	const shown = $derived(current ?? leaving);
 
 	const OPTIONS = 'M480-160q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320q33 0 56.5 23.5T560-240q0 33-23.5 56.5T480-160Zm0-240q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm0-240q-33 0-56.5-23.5T400-720q0-33 23.5-56.5T480-800q33 0 56.5 23.5T560-720q0 33-23.5 56.5T480-640Z';
 	const SHARE = 'M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h120v80H240v400h480v-400H600v-80h120q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm200-240v-447l-64 64-56-57 160-160 160 160-56 57-64-64v447h-80Z';
@@ -73,20 +79,37 @@
 
 	const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-	function leave(id: string, text: string) {
+	/** The detail of the element that was decided closes with its exit; the detail of another element is left alone. */
+	function closeDetail(id: string) {
+		if (selected !== id) return;
+		leaving = items.find((item) => item.id === id);
+		detailOpen = false;
 		selected = undefined;
+		setTimeout(() => (leaving = undefined), 400);
+	}
+
+	function select(id: string) {
+		leaving = undefined;
+		detailOpen = true;
+		selected = id;
+	}
+
+	function leave(id: string, text: string) {
+		closeDetail(id);
 		items = items.filter((item) => item.id !== id);
 		toast = { id: Date.now(), tone: 'ok', text };
 	}
 
-	/** Accepting takes a moment; while it lasts the detail answers to nothing else. */
+	/** Accepting takes a moment; while it lasts that element answers to nothing else. */
 	async function accept(item: Item) {
-		if (busy) return;
-		busy = `accept-${item.id}`;
+		if (busy(item.id)) return;
+		running.push(item.id);
 		await pause(Number(wait));
-		busy = undefined;
+		running = running.filter((id) => id !== item.id);
+		// The element may have gone while it waited.
+		if (!items.includes(item)) return;
 		if (item.column === 'new') {
-			selected = undefined;
+			closeDetail(item.id);
 			item.column = 'doing';
 			toast = { id: Date.now(), tone: 'ok', text: `Aceptaste la solicitud ${item.id}` };
 		} else leave(item.id, `Marcaste lista la solicitud ${item.id}`);
@@ -98,6 +121,7 @@
 	}
 
 	function choose(item: Item, value: string) {
+		if (busy(item.id)) return;
 		if (value === 'cancel') cancelling = item.id;
 		else toast = { id: Date.now(), tone: 'info', text: `${options.find((option) => option.value === value)!.label}: solicitud ${item.id}` };
 	}
@@ -110,16 +134,16 @@
 {#snippet decisions(item: Item)}
 	{#if item.column === 'new'}
 		<!-- The decision that is not running does not answer while the other one ends. -->
-		<button type="button" class="t-btn t-btn--secondary" aria-disabled={busy ? 'true' : undefined} onclick={() => !busy && (asking = item.id)}>Rechazar</button>
-		<Button busy={busy === `accept-${item.id}`} busyLabel="Aceptando" onclick={() => accept(item)}>Aceptar</Button>
+		<button type="button" class="t-btn t-btn--secondary" aria-disabled={busy(item.id) ? 'true' : undefined} onclick={() => !busy(item.id) && (asking = item.id)}>Rechazar</button>
+		<Button busy={busy(item.id)} busyLabel="Aceptando" onclick={() => accept(item)}>Aceptar</Button>
 	{:else}
-		<Button busy={busy === `accept-${item.id}`} busyLabel="Marcando" onclick={() => accept(item)}>Lista</Button>
+		<Button busy={busy(item.id)} busyLabel="Marcando" onclick={() => accept(item)}>Lista</Button>
 	{/if}
 {/snippet}
 
 {#snippet cards(key: string)}
 	{#each items.filter((item) => item.column === key) as item (item.id)}
-		<Card title="Solicitud {item.id}" time={item.time} summary={item.summary} totalLabel="Total" totalHelp={item.help} total={item.total} current={selected === item.id} onopen={() => (selected = item.id)}>
+		<Card title="Solicitud {item.id}" time={item.time} summary={item.summary} totalLabel="Total" totalHelp={item.help} total={item.total} current={selected === item.id} onopen={() => select(item.id)}>
 			{#snippet end()}
 				{#if item.options}
 					<ActionSheet actions={options} title="Solicitud {item.id}" closeLabel="Cerrar" label="Opciones de la solicitud {item.id}" triggerClass="t-iconbtn t-iconbtn--plain" onselect={(value) => choose(item, value)}>
@@ -133,40 +157,41 @@
 {/snippet}
 
 {#snippet panel()}
-	{#if current}
+	{#if shown}
 		<SidePanel
-			title="Solicitud {current.id}"
-			time={current.time}
+			bind:open={detailOpen}
+			title="Solicitud {shown.id}"
+			time={shown.time}
 			label="Detalle de la solicitud"
 			optionsLabel="Opciones"
 			viewLabel="Ver en diálogo"
 			panelLabel="Ver en panel"
 			closeLabel="Cerrar"
 			viewKey="scenario-detail-view"
-			busy={!!busy}
+			busy={busy(shown.id)}
 			onclose={() => (selected = undefined)}
-			confirmation={asking === current.id ? { title: `¿Rechazar la solicitud ${current.id}?`, message: 'Le avisamos a quien la mandó.', confirmLabel: 'Rechazar', cancelLabel: 'Volver', destructive: true, onconfirm: () => reject(current), oncancel: () => (asking = undefined) } : undefined}
+			confirmation={asking === shown.id ? { title: `¿Rechazar la solicitud ${shown.id}?`, message: 'Le avisamos a quien la mandó.', confirmLabel: 'Rechazar', cancelLabel: 'Volver', destructive: true, onconfirm: () => reject(shown), oncancel: () => (asking = undefined) } : undefined}
 			actions={actionsOf}
 		>
 			{#snippet status()}<span class="t-badge t-badge--warning">Quedan 12 min</span>{/snippet}
 			<div class="t-items">
-				{#each current.lines as line (line.name)}
+				{#each shown.lines as line (line.name)}
 					<div class="t-item"><i>{line.amount}</i><span>{line.name}<small>{line.note}</small></span></div>
 				{/each}
 			</div>
-			<div class="t-total"><div><span>Total</span><small>{current.help}</small></div><span>{current.total}</span></div>
+			<div class="t-total"><div><span>Total</span><small>{shown.help}</small></div><span>{shown.total}</span></div>
 		</SidePanel>
 	{/if}
 {/snippet}
 
-{#snippet actionsOf()}{#if current}{@render decisions(current)}{/if}{/snippet}
+{#snippet actionsOf()}{#if shown}{@render decisions(shown)}{/if}{/snippet}
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);min-height:100vh">
-	<DesktopShell title="Solicitudes" {nav} panel={current ? panel : undefined}>
+	<DesktopShell title="Solicitudes" {nav} panel={shown ? panel : undefined}>
 		<Board {columns} label="Estado" bind:value={column} column={cards} />
 	</DesktopShell>
-	<!-- Rejecting from the card, with no detail open, asks with the same question. -->
-	{#if asking && !current}
+	<!-- Rejecting from a card whose detail is not the open one asks with the same question, over the page. -->
+	{#if asking && asking !== current?.id}
 		<Dialog open destructive title="¿Rechazar la solicitud {asking}?" message="Le avisamos a quien la mandó." confirmLabel="Rechazar" cancelLabel="Volver" onconfirm={() => reject(items.find((item) => item.id === asking)!)} oncancel={() => (asking = undefined)} />
 	{/if}
 	{#if cancelling}
