@@ -291,12 +291,14 @@ describe('README says how to open the playground and the harness on a phone', ()
 	});
 
 	it('says the pieces are galleries with every state named, and the address of each', () => {
-		expect(playground).toMatch(/Piezas/);
+		expect(playground).toMatch(/Pieces/);
 		expect(playground).toContain('?piece=');
 		expect(playground).toMatch(/cada estado con su nombre/i);
 		expect(playground).toContain('checks');
 		expect(playground).toContain('opens');
 		expect(playground).toMatch(/capas/i);
+		expect(playground).toMatch(/nombres técnicos[^.]*en inglés/i);
+		expect(playground).toContain('playground.names.test.ts');
 	});
 
 	it('says what is set up by hand once: the Pages project, the two secrets and Access', () => {

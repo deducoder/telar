@@ -2,12 +2,12 @@
 	export const piece = {
 		title: 'Pill',
 		board: '02 Selection',
-		states: ['Normal', 'Activa', 'Con hover', 'Apagada'],
+		states: ['Default', 'Active', 'Hover', 'Disabled'],
 		checks: {
-			'Normal': 'button.t-pill[aria-pressed="false"]:not(.is-hover):not(:disabled)',
-			'Activa': 'button.t-pill[aria-pressed="true"]',
-			'Con hover': 'button.t-pill.is-hover',
-			'Apagada': 'button.t-pill:disabled'
+			'Default': 'button.t-pill[aria-pressed="false"]:not(.is-hover):not(:disabled)',
+			'Active': 'button.t-pill[aria-pressed="true"]',
+			'Hover': 'button.t-pill.is-hover',
+			'Disabled': 'button.t-pill:disabled'
 		}
 	};
 </script>
@@ -16,7 +16,7 @@
 	import State from '../State.svelte';
 </script>
 
-<State name="Normal"><button type="button" class="t-pill" aria-pressed="false">Bebidas</button></State>
-<State name="Activa"><button type="button" class="t-pill" aria-pressed="true">Platillos</button></State>
-<State name="Con hover"><button type="button" class="t-pill is-hover" aria-pressed="false">Postres</button></State>
-<State name="Apagada"><button type="button" class="t-pill" aria-pressed="false" disabled>Sin existencias</button></State>
+<State name="Default"><button type="button" class="t-pill" aria-pressed="false">Todos</button></State>
+<State name="Active"><button type="button" class="t-pill" aria-pressed="true">Recientes</button></State>
+<State name="Hover"><button type="button" class="t-pill is-hover" aria-pressed="false">Otra</button></State>
+<State name="Disabled"><button type="button" class="t-pill" aria-pressed="false" disabled>No disponible</button></State>

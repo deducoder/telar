@@ -3,12 +3,12 @@
 		title: 'Scroll back',
 		board: '06 Page',
 		states: [
-			'Solo botón',
-			'Con título'
+			'Button only',
+			'With title'
 		],
 		checks: {
-			'Solo botón': '.t-iconbtn--float.t-float-in.is-on[aria-label="Regresar"]',
-			'Con título': '.t-header--float.is-on .ttl'
+			'Button only': '.t-iconbtn--float.t-float-in.is-on[aria-label="Regresar"]',
+			'With title': '.t-header--float.is-on .ttl'
 		}
 	};
 </script>
@@ -21,5 +21,5 @@ const frame = 'position:relative;height:240px;width:100%;overflow:hidden;transfo
 	let t2 = $state<HTMLElement>();
 </script>
 
-<State name="Solo botón"><div style={frame}><div bind:this={t1} style="position:absolute;top:-300px;height:10px"></div><ScrollBack target={t1} backLabel="Regresar" /></div></State>
-<State name="Con título"><div style={frame}><div bind:this={t2} style="position:absolute;top:-300px;height:10px"></div><ScrollBack target={t2} backLabel="Regresar" title="Taza de barro" /></div></State>
+<State name="Button only"><div style={frame}><div bind:this={t1} style="position:absolute;top:-300px;height:10px"></div><ScrollBack target={t1} backLabel="Regresar" /></div></State>
+<State name="With title"><div style={frame}><div bind:this={t2} style="position:absolute;top:-300px;height:10px"></div><ScrollBack target={t2} backLabel="Regresar" title="Elemento uno" /></div></State>

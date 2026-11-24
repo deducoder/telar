@@ -3,13 +3,13 @@
 		title: 'Scanner',
 		board: '06 Page',
 		states: [
-			'Sin acceso a la cámara'
+			'No camera access'
 		],
 		checks: {
-			'Sin acceso a la cámara': '.t-scanner-denied[role="dialog"]'
+			'No camera access': '.t-scanner-denied[role="dialog"]'
 		},
 		opens: {
-			'Sin acceso a la cámara': 'button'
+			'No camera access': 'button'
 		}
 	};
 </script>
@@ -21,4 +21,4 @@
 	let on = $state(false);
 </script>
 
-<State name="Sin acceso a la cámara"><button type="button" class="t-btn t-btn--secondary" onclick={() => (on = true)}>Abrir escáner</button>{#if on}<div style={frame}><Scanner closeLabel="Cerrar" torchLabel="Linterna" hint="Apunta al código QR" typeLabel="Escribir el código" deniedTitle="Sin acceso a la cámara" deniedText="Permite la cámara en los ajustes o escribe el código." onclose={() => (on = false)} /></div>{/if}</State>
+<State name="No camera access"><button type="button" class="t-btn t-btn--secondary" onclick={() => (on = true)}>Abrir escáner</button>{#if on}<div style={frame}><Scanner closeLabel="Cerrar" torchLabel="Linterna" hint="Apunta al código QR" typeLabel="Escribir el código" deniedTitle="Sin acceso a la cámara" deniedText="Permite la cámara en los ajustes o escribe el código." onclose={() => (on = false)} /></div>{/if}</State>

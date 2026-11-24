@@ -40,19 +40,19 @@ describe('a sheet that closes when the history changes', () => {
 	});
 });
 
-describe('a list of orders whose detail opens in a sheet by route', () => {
-	it('opens the detail of the order that is tapped and, going back, leaves the list where it was', async () => {
+describe('a list of requests whose detail opens in a sheet by route', () => {
+	it('opens the detail of the request that is tapped and, going back, leaves the list where it was', async () => {
 		const page = await openFixture('NavigatedSheet', phone);
 		try {
-			const orders = page.raw.locator('a.t-row[data-order]');
-			expect(await orders.count()).toBeGreaterThanOrEqual(20);
-			const row = orders.nth(12);
-			const [id, customer] = [await row.getAttribute('data-order'), await row.getAttribute('data-customer')];
+			const requests = page.raw.locator('a.t-row[data-request]');
+			expect(await requests.count()).toBeGreaterThanOrEqual(20);
+			const row = requests.nth(12);
+			const [id, name] = [await row.getAttribute('data-request'), await row.getAttribute('data-name')];
 			await row.click();
 			await page.raw.waitForSelector('.t-sheet');
 			const text = await page.raw.locator('.t-sheet').first().textContent();
-			expect(text).toContain(`Pedido #${id}`);
-			expect(text).toContain(customer!);
+			expect(text).toContain(`Solicitud #${id}`);
+			expect(text).toContain(name!);
 			expect(await page.evaluate(() => location.hash)).toBe('#sheet');
 			const scrolled = await page.evaluate(() => window.scrollY);
 			expect(scrolled).toBeGreaterThan(0);
@@ -67,7 +67,7 @@ describe('a list of orders whose detail opens in a sheet by route', () => {
 	it('closes by the route too when the sheet is closed from its own button', async () => {
 		const page = await openFixture('NavigatedSheet', phone);
 		try {
-			await page.raw.locator('a.t-row[data-order]').first().click();
+			await page.raw.locator('a.t-row[data-request]').first().click();
 			await page.raw.waitForSelector('.t-sheet');
 			await page.raw.click('.t-sheet [aria-label="Cerrar"]');
 			await page.raw.waitForFunction(() => !document.querySelector('.t-sheet'));
@@ -115,16 +115,16 @@ describe('a long page scrolled down with a sheet, a dialog and a toast', () => {
 	});
 });
 
-describe('a page of products with its editing sheet, a question and a notice over it', () => {
-	it('has the products behind, the sheet that edits one, a destructive question and the notice of the save', async () => {
+describe('a page of items with its editing sheet, a question and a notice over it', () => {
+	it('has the items behind, the sheet that edits one, a destructive question and the notice of the save', async () => {
 		const page = await openFixture('LongPageLayers', phone);
 		try {
 			await page.raw.waitForSelector('.t-dialog');
 			expect(await page.raw.locator('a.t-card--photo').count()).toBeGreaterThanOrEqual(20);
-			expect(await page.raw.locator('.t-sheet').first().textContent()).toContain('Editar producto');
-			expect(await page.raw.locator('.t-dialog').textContent()).toContain('¿Eliminar este producto?');
+			expect(await page.raw.locator('.t-sheet').first().textContent()).toContain('Editar elemento');
+			expect(await page.raw.locator('.t-dialog').textContent()).toContain('¿Eliminar este elemento?');
 			expect(await page.raw.locator('.t-dialog .t-btn--destructive').count()).toBe(1);
-			expect(await page.raw.locator('[role="status"], [role="alert"]').first().textContent()).toContain('Producto guardado');
+			expect(await page.raw.locator('[role="status"], [role="alert"]').first().textContent()).toContain('Elemento guardado');
 		} finally {
 			await page.close();
 		}
@@ -185,36 +185,36 @@ describe('an extended sheet with a section and a field, with the keyboard open',
 	});
 });
 
-describe('a product form in an extended sheet, with its shipping in a section', () => {
+describe('a form in an extended sheet, with its details in a section', () => {
 	it('has its labelled fields, a category to choose and a fixed Guardar action', async () => {
 		const page = await openFixture('ExtendedSheetWithSection', phone);
 		try {
 			await page.raw.waitForSelector('.t-sheet');
 			const sheet = page.raw.locator('.t-sheet');
-			for (const label of ['Nombre', 'Precio', 'Descripción']) expect(await sheet.getByLabel(label, { exact: true }).count(), label).toBe(1);
+			for (const label of ['Nombre', 'Monto', 'Descripción']) expect(await sheet.getByLabel(label, { exact: true }).count(), label).toBe(1);
 			expect(await sheet.getByRole('radio').count()).toBeGreaterThanOrEqual(3);
 			const save = sheet.getByRole('button', { name: 'Guardar' });
 			expect(await save.count()).toBe(1);
 			const box = await save.boundingBox();
 			expect(box!.y + box!.height).toBeLessThanOrEqual(760);
-			// The price is typed after a $ that the field shows, not one the person types
+			// The amount is typed after a $ that the field shows, not one the person types
 			expect(await sheet.locator('.t-affix .pre').first().textContent()).toBe('$');
 		} finally {
 			await page.close();
 		}
 	});
 
-	it('opens the shipping section from its row, with its two fields and the first one under the keyboard in sight', async () => {
+	it('opens the details section from its row, with its two fields and the first one under the keyboard in sight', async () => {
 		const page = await openFixture('ExtendedSheetWithSection', phone);
 		try {
 			await page.raw.waitForSelector('.t-sheet');
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
-			expect(await page.raw.locator('#more').textContent()).toContain('Envío');
+			expect(await page.raw.locator('#more').textContent()).toContain('Detalles');
 			await page.raw.click('#more');
 			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 2 && [...document.querySelectorAll('.t-sheet')].every((one) => one.getAnimations().length === 0));
 			const section = page.raw.locator('.t-sheet').nth(1);
-			expect(await section.getByLabel('Costo de envío', { exact: true }).getAttribute('id')).toBe('inside');
-			expect(await section.getByLabel('Tiempo de entrega', { exact: true }).count()).toBe(1);
+			expect(await section.getByLabel('Monto extra', { exact: true }).getAttribute('id')).toBe('inside');
+			expect(await section.getByLabel('Tiempo', { exact: true }).count()).toBe(1);
 			await page.raw.focus('#inside');
 			await page.cutViewport({ height: 760 - KEYBOARD });
 			await page.raw.waitForTimeout(500);

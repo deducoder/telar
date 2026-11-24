@@ -26,7 +26,7 @@
 	<Shell eyebrow={piece.board} title={piece.title} back>
 		{#snippet children()}
 			<div class="pills">
-				<button type="button" class="t-pill" aria-pressed={only === undefined} onclick={() => (only = undefined)}>Todos</button>
+				<button type="button" class="t-pill" aria-pressed={only === undefined} onclick={() => (only = undefined)}>All</button>
 				{#each piece.states as state (state)}
 					<button type="button" class="t-pill" aria-pressed={only === state} onclick={() => (only = state)}>{state}</button>
 				{/each}
@@ -35,7 +35,7 @@
 		{/snippet}
 	</Shell>
 {:else}
-	<Shell eyebrow="Piezas" title="No encontrada" back>
+	<Shell eyebrow="Pieces" title="Not found" back>
 		{#snippet children()}
 			<p class="empty">No hay una pieza llamada {name}.</p>
 		{/snippet}

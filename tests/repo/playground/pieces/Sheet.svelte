@@ -3,19 +3,19 @@
 		title: 'Sheet',
 		board: '05 Surfaces',
 		states: [
-			'Media hoja',
-			'Pantalla completa',
-			'Con subtítulo'
+			'Half sheet',
+			'Full screen',
+			'With subtitle'
 		],
 		checks: {
-			'Media hoja': '.t-sheet',
-			'Pantalla completa': '.t-sheet input.t-input',
-			'Con subtítulo': '.t-sheet'
+			'Half sheet': '.t-sheet',
+			'Full screen': '.t-sheet input.t-input',
+			'With subtitle': '.t-sheet'
 		},
 		opens: {
-			'Media hoja': 'button',
-			'Pantalla completa': 'button',
-			'Con subtítulo': 'button'
+			'Half sheet': 'button',
+			'Full screen': 'button',
+			'With subtitle': 'button'
 		}
 	};
 </script>
@@ -28,6 +28,6 @@
 	let s3 = $state(false);
 </script>
 
-<State name="Media hoja"><button type="button" class="t-btn t-btn--secondary" onclick={() => (s1 = true)}>Abrir hoja</button><Sheet bind:open={s1} title="Horario" closeLabel="Cerrar"><p class="t-help">Elige los días y las horas de atención.</p></Sheet></State>
-<State name="Pantalla completa"><button type="button" class="t-btn t-btn--secondary" onclick={() => (s2 = true)}>Abrir hoja</button><Sheet bind:open={s2} size="full" title="Nuevo producto" closeLabel="Cerrar"><div class="t-field"><label class="t-label" for="sh-n">Nombre</label><input id="sh-n" class="t-input" /></div></Sheet></State>
-<State name="Con subtítulo"><button type="button" class="t-btn t-btn--secondary" onclick={() => (s3 = true)}>Abrir hoja</button><Sheet bind:open={s3} title="Envío" subtitle="Paso 2 de 3" closeLabel="Cerrar"><p class="t-help">Elige cómo recibirán su pedido.</p></Sheet></State>
+<State name="Half sheet"><button type="button" class="t-btn t-btn--secondary" onclick={() => (s1 = true)}>Abrir hoja</button><Sheet bind:open={s1} title="Horario" closeLabel="Cerrar"><p class="t-help">Elige los días y las horas.</p></Sheet></State>
+<State name="Full screen"><button type="button" class="t-btn t-btn--secondary" onclick={() => (s2 = true)}>Abrir hoja</button><Sheet bind:open={s2} size="full" title="Nuevo elemento" closeLabel="Cerrar"><div class="t-field"><label class="t-label" for="sh-n">Nombre</label><input id="sh-n" class="t-input" /></div></Sheet></State>
+<State name="With subtitle"><button type="button" class="t-btn t-btn--secondary" onclick={() => (s3 = true)}>Abrir hoja</button><Sheet bind:open={s3} title="Detalles" subtitle="Paso 2 de 3" closeLabel="Cerrar"><p class="t-help">Detalle breve.</p></Sheet></State>

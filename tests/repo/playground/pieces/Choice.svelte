@@ -1,14 +1,14 @@
 <script lang="ts" module>
 	export const piece = {
-		title: 'Fila de opción',
+		title: 'Choice row',
 		board: '02 Selection',
-		states: ['Normal', 'Seleccionada', 'Con hover', 'Apagada', 'Con precio'],
+		states: ['Default', 'Selected', 'Hover', 'Disabled', 'With price'],
 		checks: {
-			'Normal': 'label.t-choice:not(.is-hover):not(.is-off):not(:has(input:checked))',
-			'Seleccionada': 'label.t-choice:has(input:checked)',
-			'Con hover': 'label.t-choice.is-hover',
-			'Apagada': 'label.t-choice.is-off:has(input:disabled)',
-			'Con precio': 'label.t-choice .x'
+			'Default': 'label.t-choice:not(.is-hover):not(.is-off):not(:has(input:checked))',
+			'Selected': 'label.t-choice:has(input:checked)',
+			'Hover': 'label.t-choice.is-hover',
+			'Disabled': 'label.t-choice.is-off:has(input:disabled)',
+			'With price': 'label.t-choice .x'
 		}
 	};
 </script>
@@ -17,18 +17,18 @@
 	import State from '../State.svelte';
 </script>
 
-<State name="Normal">
-	<label class="t-choice"><input class="t-radio" type="radio" name="choice-normal" /><span>Bebidas</span></label>
+<State name="Default">
+	<label class="t-choice"><input class="t-radio" type="radio" name="choice-normal" /><span>Elemento uno</span></label>
 </State>
-<State name="Seleccionada">
-	<label class="t-choice"><input class="t-radio" type="radio" name="choice-selected" checked /><span>Platillos</span></label>
+<State name="Selected">
+	<label class="t-choice"><input class="t-radio" type="radio" name="choice-selected" checked /><span>Elemento dos</span></label>
 </State>
-<State name="Con hover">
-	<label class="t-choice is-hover"><input class="t-radio" type="radio" name="choice-hover" /><span>Postres</span></label>
+<State name="Hover">
+	<label class="t-choice is-hover"><input class="t-radio" type="radio" name="choice-hover" /><span>Elemento tres</span></label>
 </State>
-<State name="Apagada">
-	<label class="t-choice is-off"><input class="t-radio" type="radio" name="choice-off" disabled /><span>Entrega a domicilio</span></label>
+<State name="Disabled">
+	<label class="t-choice is-off"><input class="t-radio" type="radio" name="choice-off" disabled /><span>No disponible</span></label>
 </State>
-<State name="Con precio">
-	<label class="t-choice"><input class="t-check" type="checkbox" /><span>Salsa extra</span><span class="x">+$10</span></label>
+<State name="With price">
+	<label class="t-choice"><input class="t-check" type="checkbox" /><span>Extra uno</span><span class="x">+$10</span></label>
 </State>

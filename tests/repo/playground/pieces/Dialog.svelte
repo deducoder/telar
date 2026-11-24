@@ -3,19 +3,19 @@
 		title: 'Dialog',
 		board: '05 Surfaces',
 		states: [
-			'Confirmación',
-			'Destructivo',
-			'Con mensaje largo'
+			'Confirmation',
+			'Destructive',
+			'Long message'
 		],
 		checks: {
-			'Confirmación': '.t-dialog[role="alertdialog"] .t-btn--primary[data-initial]',
-			'Destructivo': '.t-dialog .t-btn--destructive:not([data-initial]) ~ .t-btn--text[data-initial]',
-			'Con mensaje largo': '.t-dialog p'
+			'Confirmation': '.t-dialog[role="alertdialog"] .t-btn--primary[data-initial]',
+			'Destructive': '.t-dialog .t-btn--destructive:not([data-initial]) ~ .t-btn--text[data-initial]',
+			'Long message': '.t-dialog p'
 		},
 		opens: {
-			'Confirmación': 'button',
-			'Destructivo': 'button',
-			'Con mensaje largo': 'button'
+			'Confirmation': 'button',
+			'Destructive': 'button',
+			'Long message': 'button'
 		}
 	};
 </script>
@@ -28,6 +28,6 @@
 	let o3 = $state(false);
 </script>
 
-<State name="Confirmación"><button type="button" class="t-btn t-btn--secondary" onclick={() => (o1 = true)}>Abrir confirmación</button><Dialog bind:open={o1} title="¿Publicar los cambios?" message="Tus clientes verán el nuevo precio de inmediato." confirmLabel="Publicar" cancelLabel="Ahora no" /></State>
-<State name="Destructivo"><button type="button" class="t-btn t-btn--secondary" onclick={() => (o2 = true)}>Abrir aviso de borrado</button><Dialog bind:open={o2} destructive title="¿Borrar el producto?" message="Esta acción no se puede deshacer." confirmLabel="Borrar" cancelLabel="Conservar" /></State>
-<State name="Con mensaje largo"><button type="button" class="t-btn t-btn--secondary" onclick={() => (o3 = true)}>Abrir aviso largo</button><Dialog bind:open={o3} title="Cambiar el horario" message="Los pedidos que ya estén en camino conservarán el horario anterior; los nuevos usarán el horario que acabas de elegir para toda la tienda." confirmLabel="Cambiar" cancelLabel="Cancelar" /></State>
+<State name="Confirmation"><button type="button" class="t-btn t-btn--secondary" onclick={() => (o1 = true)}>Abrir confirmación</button><Dialog bind:open={o1} title="¿Publicar los cambios?" message="Los cambios se verán de inmediato." confirmLabel="Publicar" cancelLabel="Ahora no" /></State>
+<State name="Destructive"><button type="button" class="t-btn t-btn--secondary" onclick={() => (o2 = true)}>Abrir aviso de borrado</button><Dialog bind:open={o2} destructive title="¿Borrar el elemento?" message="Esta acción no se puede deshacer." confirmLabel="Borrar" cancelLabel="Conservar" /></State>
+<State name="Long message"><button type="button" class="t-btn t-btn--secondary" onclick={() => (o3 = true)}>Abrir aviso largo</button><Dialog bind:open={o3} title="Cambiar el horario" message="Los elementos que ya existen conservarán el horario anterior; los nuevos usarán el horario que acabas de elegir para toda la cuenta." confirmLabel="Cambiar" cancelLabel="Cancelar" /></State>

@@ -52,23 +52,23 @@
 	{#snippet children(mode)}
 		<label class="t-affix">
 			{@render icon(icons.search, true)}
-			<input class="t-input" type="search" placeholder="Buscar componente" aria-label="Buscar componente" bind:value={query} />
+			<input class="t-input" type="search" placeholder="Search pieces" aria-label="Search pieces" bind:value={query} />
 		</label>
 		{#if shownDevice.length}
 			<section>
-				<h2>En el iPhone</h2>
+				<h2>On the iPhone</h2>
 				{#each shownDevice as s (s.name)}{@render row(stepsPage(s.name, mode), s.title, s.note, true)}{/each}
 			</section>
 		{/if}
 		{#if shownPieces.length}
 			<section>
-				<h2>Piezas</h2>
-				{#each shownPieces as p (p.name)}{@render row(`?piece=${p.name}&theme=${mode}`, p.title, `${p.count} estados`)}{/each}
+				<h2>Pieces</h2>
+				{#each shownPieces as p (p.name)}{@render row(`?piece=${p.name}&theme=${mode}`, p.title, `${p.count} states`)}{/each}
 			</section>
 		{/if}
 		{#if shownScenarios.length}
 			<section>
-				<h2>Escenarios</h2>
+				<h2>Scenarios</h2>
 				{#each shownScenarios as name (name)}{@render row(address(name, mode), readable(name), name)}{/each}
 			</section>
 		{/if}

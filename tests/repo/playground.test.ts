@@ -106,7 +106,7 @@ describe('the home of the playground, on a phone', () => {
 			for (const name of links) expect(hrefs.filter((href) => href?.startsWith(`?fixture=${name}&`) || href?.startsWith(`?scenario=${name}&`)), name).toHaveLength(1);
 			const marked = await page.$$eval('a.t-row:has(.t-badge)', (rows) => rows.map((row) => row.getAttribute('href')?.split('&')[0]));
 			expect(marked.sort()).toEqual(device.map((name) => `?scenario=${name}`).sort());
-			expect(await page.$$eval('h2', (heads) => heads.map((head) => head.textContent))).toEqual(['En el iPhone', 'Piezas', 'Escenarios', 'Fixtures']);
+			expect(await page.$$eval('h2', (heads) => heads.map((head) => head.textContent))).toEqual(['On the iPhone', 'Pieces', 'Scenarios', 'Fixtures']);
 			const first = await page.$eval('a.t-row', (row) => row.getAttribute('href')?.split('&')[0]);
 			expect(device.map((name) => `?scenario=${name}`)).toContain(first);
 		} finally {
@@ -133,12 +133,12 @@ describe('the home of the playground, on a phone', () => {
 	it('changes the theme from the button, keeps it after a reload and passes it to what it opens', async () => {
 		const { page, context } = await openHome('light');
 		try {
-			await page.click('button[aria-label="Cambiar a oscuro"]');
+			await page.click('button[aria-label="Switch to dark"]');
 			expect(await page.getAttribute('.telar', 'data-theme')).toBe('dark');
 			await page.reload();
 			await page.waitForSelector('html[data-ready="1"]');
 			expect(await page.getAttribute('.telar', 'data-theme')).toBe('dark');
-			expect(await page.locator('button[aria-label="Cambiar a claro"]').count()).toBe(1);
+			expect(await page.locator('button[aria-label="Switch to light"]').count()).toBe(1);
 			expect(await page.getAttribute('a.t-row', 'href')).toContain('theme=dark');
 		} finally {
 			await context.close();
@@ -166,7 +166,7 @@ describe('the home of the playground, on a phone', () => {
 	it('follows the system the first time', async () => {
 		const { page, context } = await openHome('dark');
 		try {
-			expect(await page.locator('button[aria-label="Cambiar a claro"]').count()).toBe(1);
+			expect(await page.locator('button[aria-label="Switch to light"]').count()).toBe(1);
 			expect(await page.getAttribute('a.t-row', 'href')).toContain('theme=dark');
 			// The surface is the one of a .telar that asks for dark, not the light one
 			const surface = (attribute: string) =>
@@ -233,7 +233,7 @@ describe('the page of a scenario for the device', () => {
 				expect(await page.$$eval('ol li', (items) => items.map((item) => item.textContent!.replace(/^\d+/, '').trim())), name).toEqual(steps(name));
 				expect(await page.$$eval('ol li b', (marks) => marks.map((mark) => mark.textContent)), name).toEqual(steps(name).map((_, i) => String(i + 1)));
 				const open = page.locator('a.t-btn.t-btn--primary.t-btn--block');
-				expect(await open.textContent(), name).toBe('Abrir escenario');
+				expect(await open.textContent(), name).toBe('Open scenario');
 				expect(await open.getAttribute('href'), name).toBe(`?fixture=${name}&theme=light`);
 				expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), name).toBe(true);
 			} finally {
@@ -259,9 +259,9 @@ describe('the page of a scenario for the device', () => {
 	it('goes back to the home from its arrow and changes the theme from its button, passing it to the scenario', async () => {
 		const { page, context } = await openScenario('NavigatedSheet');
 		try {
-			await page.click('button[aria-label="Cambiar a oscuro"]');
+			await page.click('button[aria-label="Switch to dark"]');
 			expect(await page.getAttribute('a.t-btn--primary', 'href')).toBe('?fixture=NavigatedSheet&theme=dark');
-			await page.click('a[aria-label="Regresar"]');
+			await page.click('a[aria-label="Back"]');
 			await page.waitForSelector('input[type="search"]');
 			expect(await page.getAttribute('.telar', 'data-theme')).toBe('dark');
 		} finally {
@@ -273,7 +273,7 @@ describe('the page of a scenario for the device', () => {
 		const { page, context } = await openScenario('Nothing');
 		try {
 			expect(await page.textContent('main, .page')).toContain('No hay un escenario llamado Nothing');
-			expect(await page.locator('a[aria-label="Regresar"]').count()).toBe(1);
+			expect(await page.locator('a[aria-label="Back"]').count()).toBe(1);
 		} finally {
 			await context.close();
 		}
@@ -326,7 +326,7 @@ describe('the pieces of the playground, with every state named', () => {
 			for (const name of pieceNames) {
 				const row = page.locator(`a.t-row[href^="?piece=${name}&"]`);
 				expect(await row.count(), name).toBe(1);
-				expect(await row.textContent(), name).toContain(`${meta(name).states.length} estados`);
+				expect(await row.textContent(), name).toContain(`${meta(name).states.length} states`);
 			}
 		} finally {
 			await context.close();
@@ -346,15 +346,15 @@ describe('the pieces of the playground, with every state named', () => {
 		}
 	}, 120000);
 
-	it('filters by state from its pills and brings all of them back with Todos', async () => {
+	it('filters by state from its pills and brings all of them back with All', async () => {
 		const { page, context } = await openPiece('Switch');
 		try {
 			const states = meta('Switch').states;
-			expect(await page.$$eval('.t-pill', (pills) => pills.map((pill) => pill.textContent))).toEqual(['Todos', ...states]);
+			expect(await page.$$eval('.t-pill', (pills) => pills.map((pill) => pill.textContent))).toEqual(['All', ...states]);
 			expect(await page.getAttribute('.t-pill', 'aria-pressed')).toBe('true');
 			await page.click(`.t-pill:has-text("${states[1]}")`);
 			expect(await page.$$eval('[data-state]', (els) => els.map((el) => el.getAttribute('data-state')))).toEqual([states[1]]);
-			await page.click('.t-pill:has-text("Todos")');
+			await page.click('.t-pill:has-text("All")');
 			expect(await page.locator('[data-state]').count()).toBe(states.length);
 		} finally {
 			await context.close();

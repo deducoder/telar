@@ -3,12 +3,12 @@
 		title: 'Optional list',
 		board: '05 Surfaces',
 		states: [
-			'Abierta',
-			'Plegada'
+			'Open',
+			'Folded'
 		],
 		checks: {
-			'Abierta': '.t-disc-s > button.t-disc[aria-expanded="true"] .t-disc-t > i',
-			'Plegada': '.t-disc-s > button.t-disc[aria-expanded="false"]'
+			'Open': '.t-disc-s > button.t-disc[aria-expanded="true"] .t-disc-t > i',
+			'Folded': '.t-disc-s > button.t-disc[aria-expanded="false"]'
 		}
 	};
 </script>
@@ -18,5 +18,5 @@
 	import OptionalList from '../../../../components/OptionalList.svelte';
 </script>
 
-<State name="Abierta"><OptionalList title="Extras" summary="2 elegidos"><p class="t-help">Salsa extra y queso.</p></OptionalList></State>
-<State name="Plegada"><OptionalList title="Extras" summary="2 elegidos" folded><p class="t-help">Salsa extra y queso.</p></OptionalList></State>
+<State name="Open"><OptionalList title="Extras" summary="2 elegidos"><p class="t-help">Extra uno y extra dos.</p></OptionalList></State>
+<State name="Folded"><OptionalList title="Extras" summary="2 elegidos" folded><p class="t-help">Extra uno y extra dos.</p></OptionalList></State>

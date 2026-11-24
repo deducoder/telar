@@ -2,16 +2,16 @@
 	export const piece = {
 		title: 'Switch',
 		board: '02 Selection',
-		states: ['Apagado', 'Encendido', 'Apagado con foco', 'Apagado con hover', 'Encendido con hover', 'Apagado deshabilitado', 'Encendido deshabilitado', 'En una fila'],
+		states: ['Off', 'On', 'Off focus', 'Off hover', 'On hover', 'Off disabled', 'On disabled', 'In a row'],
 		checks: {
-			'Apagado': 'input.t-switch:not(:checked):not(:disabled)',
-			'Encendido': 'input.t-switch:checked:not(:disabled)',
-			'Apagado con foco': 'input.t-switch.is-focus',
-			'Apagado con hover': 'input.t-switch.is-hover:not(:checked)',
-			'Encendido con hover': 'input.t-switch.is-hover:checked',
-			'Apagado deshabilitado': 'input.t-switch:disabled:not(:checked)',
-			'Encendido deshabilitado': 'input.t-switch:disabled:checked',
-			'En una fila': 'label.t-line input.t-switch'
+			'Off': 'input.t-switch:not(:checked):not(:disabled)',
+			'On': 'input.t-switch:checked:not(:disabled)',
+			'Off focus': 'input.t-switch.is-focus',
+			'Off hover': 'input.t-switch.is-hover:not(:checked)',
+			'On hover': 'input.t-switch.is-hover:checked',
+			'Off disabled': 'input.t-switch:disabled:not(:checked)',
+			'On disabled': 'input.t-switch:disabled:checked',
+			'In a row': 'label.t-line input.t-switch'
 		}
 	};
 </script>
@@ -20,14 +20,14 @@
 	import State from '../State.svelte';
 </script>
 
-<State name="Apagado"><input type="checkbox" role="switch" class="t-switch" aria-label="Apagado" /></State>
-<State name="Encendido"><input type="checkbox" role="switch" class="t-switch" aria-label="Encendido" checked /></State>
-<State name="Apagado con foco"><input type="checkbox" role="switch" class="t-switch is-focus" aria-label="Apagado con foco" /></State>
-<State name="Apagado con hover"><input type="checkbox" role="switch" class="t-switch is-hover" aria-label="Apagado con hover" /></State>
-<State name="Encendido con hover"><input type="checkbox" role="switch" class="t-switch is-hover" aria-label="Encendido con hover" checked /></State>
-<State name="Apagado deshabilitado"><input type="checkbox" role="switch" class="t-switch" aria-label="Apagado deshabilitado" disabled /></State>
-<State name="Encendido deshabilitado"><input type="checkbox" role="switch" class="t-switch" aria-label="Encendido deshabilitado" checked disabled /></State>
-<State name="En una fila">
+<State name="Off"><input type="checkbox" role="switch" class="t-switch" aria-label="Off" /></State>
+<State name="On"><input type="checkbox" role="switch" class="t-switch" aria-label="On" checked /></State>
+<State name="Off focus"><input type="checkbox" role="switch" class="t-switch is-focus" aria-label="Off focus" /></State>
+<State name="Off hover"><input type="checkbox" role="switch" class="t-switch is-hover" aria-label="Off hover" /></State>
+<State name="On hover"><input type="checkbox" role="switch" class="t-switch is-hover" aria-label="On hover" checked /></State>
+<State name="Off disabled"><input type="checkbox" role="switch" class="t-switch" aria-label="Off disabled" disabled /></State>
+<State name="On disabled"><input type="checkbox" role="switch" class="t-switch" aria-label="On disabled" checked disabled /></State>
+<State name="In a row">
 	<div class="t-group">
 		<label class="t-line">
 			<span>Recibir solicitudes<small>Si las pausas, nadie puede enviar nuevas.</small></span>

@@ -3,13 +3,13 @@
 		title: 'Action sheet',
 		board: '05 Surfaces',
 		states: [
-			'Con acciones'
+			'With actions'
 		],
 		checks: {
-			'Con acciones': '.t-actsheet[role="dialog"] > button[data-initial] ~ hr + button.danger'
+			'With actions': '.t-actsheet[role="dialog"] > button[data-initial] ~ hr + button.danger'
 		},
 		opens: {
-			'Con acciones': 'button[aria-haspopup]'
+			'With actions': 'button[aria-haspopup]'
 		}
 	};
 </script>
@@ -19,4 +19,4 @@
 	import ActionSheet from '../../../../components/ActionSheet.svelte';
 </script>
 
-<State name="Con acciones"><ActionSheet actions={[{ value: 'c', label: 'Compartir enlace' }, { value: 'q', label: 'Descargar código QR' }, { value: 'b', label: 'Borrar tienda', danger: true }]} title="Tu tienda" closeLabel="Cerrar" label="Acciones de la tienda" triggerClass="t-btn t-btn--secondary">{#snippet trigger()}Más acciones{/snippet}</ActionSheet></State>
+<State name="With actions"><ActionSheet actions={[{ value: 'c', label: 'Compartir enlace' }, { value: 'q', label: 'Descargar código QR' }, { value: 'b', label: 'Borrar elemento', danger: true }]} title="Elemento" closeLabel="Cerrar" label="Acciones del elemento" triggerClass="t-btn t-btn--secondary">{#snippet trigger()}Más acciones{/snippet}</ActionSheet></State>
