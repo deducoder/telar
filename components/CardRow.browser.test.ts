@@ -77,5 +77,32 @@ for (const theme of ['light', 'dark'] as const) {
 				await page.close();
 			}
 		});
+
+		it('does not advance by itself while nobody touches it, however much time passes', async () => {
+			const page = await openFixture('CardRowFixture', { theme, width: 390, touch: nativeTouch() });
+			try {
+				await page.raw.clock.install();
+				const scroll = () => page.evaluate<number>(`document.querySelector('.t-cardrow').scrollLeft`);
+				expect(await scroll()).toBe(0);
+				await page.raw.clock.runFor(60_000);
+				expect(await scroll()).toBe(0);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('stays where the person left it, however much time passes', async () => {
+			const page = await openFixture('CardRowFixture', { theme, width: 390, touch: nativeTouch() });
+			try {
+				await swipeLeft(page, 150);
+				const left = await settled(page);
+				expect(left).toBeGreaterThan(0);
+				await page.raw.clock.install();
+				await page.raw.clock.runFor(60_000);
+				expect(await page.evaluate<number>(`document.querySelector('.t-cardrow').scrollLeft`)).toBe(left);
+			} finally {
+				await page.close();
+			}
+		});
 	});
 }
