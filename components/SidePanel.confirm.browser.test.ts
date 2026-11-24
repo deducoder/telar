@@ -83,3 +83,22 @@ for (const theme of ['light', 'dark'] as const) {
 		});
 	}
 }
+
+for (const busy of ['', '1']) {
+	describe(`Escape on a confirmation over the view dialog${busy ? ' while a decision runs' : ''}`, () => {
+		it('goes back to the detail, which stays open, as Back does', async () => {
+			const page = await openFixture('SidePanelFixture', { width: 768, height: 1024, touch: true, props: { busy, view: 'dialog' } });
+			try {
+				await page.raw.waitForSelector('.t-dialog--view');
+				await page.raw.locator('.t-dialog--view .t-sidepanel-acts .t-btn--secondary').click();
+				await page.raw.waitForSelector('[role="alertdialog"]');
+				await page.raw.keyboard.press('Escape');
+				await page.raw.waitForSelector('.t-dialog--view');
+				expect(await page.evaluate(() => document.querySelectorAll('.t-dialog').length)).toBe(1);
+				expect(await page.evaluate(() => document.querySelectorAll('.t-veil').length)).toBe(1);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}

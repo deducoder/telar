@@ -204,8 +204,15 @@
 		motion="panel"
 		labelledby={confirmation ? `${uid}-ctitle` : `${uid}-title`}
 		describedby={confirmation ? `${uid}-cmessage` : undefined}
-		beforeclose={() => !busy || !!confirmation}
-		onclose={confirmation ? cancelConfirmation : close}
+		beforeclose={() => {
+			// Escape or the veil on the question is Back: the layer stays, as the view dialog.
+			if (confirmation) {
+				cancelConfirmation();
+				return false;
+			}
+			return !busy;
+		}}
+		onclose={close}
 	>
 		<div style:display={confirmation ? 'none' : 'contents'}>{@render content()}</div>
 		{#if confirmation}
