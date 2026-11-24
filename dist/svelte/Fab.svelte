@@ -34,7 +34,7 @@
 		watch.observe(fab);
 		return () => watch.disconnect();
 	});
-	const measures = $derived(width ? `--t-fold:${Math.max(width - 72, 0)}px;--t-span:${Math.max(width - 56, 0)}px` : undefined);
+	const measures = $derived(width ? `--t-fold:${Math.max(width - 73, 0)}px;--t-span:${Math.max(width - 56, 0)}px` : undefined);
 
 	$effect(() => {
 		const el: HTMLElement | Window = scroller ?? window;
