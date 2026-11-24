@@ -115,6 +115,22 @@ describe('a long page scrolled down with a sheet, a dialog and a toast', () => {
 	});
 });
 
+describe('a page of products with its editing sheet, a question and a notice over it', () => {
+	it('has the products behind, the sheet that edits one, a destructive question and the notice of the save', async () => {
+		const page = await openFixture('LongPageLayers', phone);
+		try {
+			await page.raw.waitForSelector('.t-dialog');
+			expect(await page.raw.locator('a.t-card--photo').count()).toBeGreaterThanOrEqual(20);
+			expect(await page.raw.locator('.t-sheet').first().textContent()).toContain('Editar producto');
+			expect(await page.raw.locator('.t-dialog').textContent()).toContain('¿Eliminar este producto?');
+			expect(await page.raw.locator('.t-dialog .t-btn--destructive').count()).toBe(1);
+			expect(await page.raw.locator('[role="status"], [role="alert"]').first().textContent()).toContain('Producto guardado');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('a page without a box-sizing reset', () => {
 	it('keeps the fields, the action and the dialog inside the layers', async () => {
 		const page = await openFixture('WithoutBoxSizingReset', phone);
