@@ -370,6 +370,47 @@ describe('the pieces of the playground, with every state named', () => {
 		}
 	}, 60000);
 
+	it('draws every state of every button variant for real', async () => {
+		const { page, context } = await openPiece('Button');
+		try {
+			const variants = [['Primary', 't-btn--primary'], ['Secondary', 't-btn--secondary'], ['Text', 't-btn--text'], ['Destructive', 't-btn--destructive']] as const;
+			const has = (state: string, selector: string) => page.locator(`[data-state="${state}"] ${selector}`).count();
+			for (const [name, cls] of variants) {
+				expect(await has(`${name} normal`, `button.t-btn.${cls}:not(.is-hover):not(.is-active):not(.is-focus):not(:disabled)`), `${name} normal`).toBe(1);
+				expect(await has(`${name} con hover`, `button.t-btn.${cls}.is-hover`), `${name} hover`).toBe(1);
+				expect(await has(`${name} presionado`, `button.t-btn.${cls}.is-active`), `${name} presionado`).toBe(1);
+				expect(await has(`${name} con foco`, `button.t-btn.${cls}.is-focus`), `${name} foco`).toBe(1);
+				expect(await has(`${name} apagado`, `button.t-btn.${cls}:disabled`), `${name} apagado`).toBe(1);
+			}
+			expect(await has('Primary ocupado', 'button.t-btn--primary.is-busy[aria-busy="true"] .t-spin'), 'ocupado').toBe(1);
+			expect(await page.locator('[data-state="Primary ocupado"] button').textContent()).toContain('Guardando');
+			expect(await has('Primary en bloque', 'button.t-btn--block'), 'bloque').toBe(1);
+			expect(await has('Pequeño', 'button.t-btn--small'), 'pequeño').toBe(1);
+			expect(await has('Con ícono', 'button.t-btn--icon .t-ico'), 'ícono').toBe(1);
+		} finally {
+			await context.close();
+		}
+	}, 60000);
+
+	it('draws the states of the icon button for real, each with the name the person would give it', async () => {
+		const { page, context } = await openPiece('IconButton');
+		try {
+			const has = (state: string, selector: string) => page.locator(`[data-state="${state}"] ${selector}`).count();
+			expect(await has('Normal', 'button.t-iconbtn[aria-label]:not(.is-hover):not(.is-active):not(.is-focus):not(:disabled)'), 'Normal').toBe(1);
+			expect(await has('Con hover', 'button.t-iconbtn.is-hover'), 'hover').toBe(1);
+			expect(await has('Presionado', 'button.t-iconbtn.is-active'), 'presionado').toBe(1);
+			expect(await has('Con foco', 'button.t-iconbtn.is-focus'), 'foco').toBe(1);
+			expect(await has('Apagado', 'button.t-iconbtn:disabled'), 'apagado').toBe(1);
+			expect(await has('Plain normal', 'button.t-iconbtn.t-iconbtn--plain'), 'plain').toBe(1);
+			expect(await has('Danger normal', 'button.t-iconbtn.t-iconbtn--danger'), 'danger').toBe(1);
+			expect(await has('Solid normal', 'button.t-iconbtn.t-iconbtn--solid'), 'solid').toBe(1);
+			expect(await has('Float normal', 'button.t-iconbtn.t-iconbtn--float'), 'float').toBe(1);
+			expect(await has('Solid presionado', 'button.t-iconbtn--solid.is-active'), 'solid presionado').toBe(1);
+		} finally {
+			await context.close();
+		}
+	}, 60000);
+
 	it('fits a phone in both themes and is made only of Telar pieces', async () => {
 		for (const name of pieceNames) {
 			for (const scheme of ['light', 'dark'] as const) {
