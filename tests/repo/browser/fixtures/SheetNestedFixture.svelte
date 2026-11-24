@@ -29,4 +29,5 @@
 			<input id="inner" class="t-input" aria-label="Inner" />
 		</Sheet>
 	</Sheet>
+	<button type="button" id="shut" onclick={() => (open = false)}>Shut</button>
 </div>

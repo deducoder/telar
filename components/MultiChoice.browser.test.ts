@@ -49,6 +49,63 @@ describe('MultiChoice in a real browser', () => {
 	});
 });
 
+describe('the section of a MultiChoice inside a sheet', () => {
+	it('covers the screen, answers to a finger on an option and on its check, and goes back to the sheet with what was chosen', async () => {
+		const page = await openFixture('SheetNestedFixture', { touch: true, width: 360, height: 760 });
+		try {
+			await page.raw.locator('.t-dl-row').tap();
+			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 2);
+			await page.raw.waitForTimeout(600);
+			const section = page.raw.locator('.t-sheet').nth(1);
+			const box = (await section.boundingBox())!;
+			expect(box.x).toBe(0);
+			expect(box.width).toBe(360);
+			expect(box.y).toBe(24);
+			expect(box.y + box.height).toBe(760);
+			const option = section.locator('label.t-choice').nth(6);
+			const done = page.raw.getByRole('button', { name: 'Done' });
+			for (const target of [option, done]) {
+				const at = (await target.boundingBox())!;
+				const hit = await page.raw.evaluate(
+					([x, y]) => document.elementFromPoint(x, y)?.closest('.t-sheet')?.getAttribute('aria-label'),
+					[at.x + at.width / 2, at.y + at.height / 2]
+				);
+				expect(hit).toBe('Categories');
+			}
+			const at = (await option.boundingBox())!;
+			await page.raw.touchscreen.tap(at.x + at.width / 2, at.y + at.height / 2);
+			expect(await section.locator('input:checked').count()).toBe(2);
+			const check = (await done.boundingBox())!;
+			await page.raw.touchscreen.tap(check.x + check.width / 2, check.y + check.height / 2);
+			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 1);
+			expect(await page.raw.locator('.t-dl-row b').textContent()).toBe('Dos, Siete');
+			expect(await page.raw.locator('.t-dl-row small').textContent()).toBe('2 of 9');
+			expect(await page.evaluate<number>(`window.__saved`)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('the section of a MultiChoice, drawn at the end of the page', () => {
+	it('keeps the theme of the page, closes with Escape and gives the focus back to its row', async () => {
+		const page = await openFixture('SheetNestedFixture', { touch: true, width: 360, height: 760, theme: 'dark' });
+		try {
+			await page.raw.locator('.t-dl-row').tap();
+			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 2);
+			const section = page.raw.locator('.t-sheet').nth(1);
+			expect(await section.evaluate((el) => el.closest('.telar')?.getAttribute('data-theme'))).toBe('dark');
+			expect(await section.evaluate((el) => el.parentElement?.parentElement?.className)).toBe('telar');
+			await page.raw.keyboard.press('Escape');
+			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 1);
+			expect(await page.raw.evaluate(() => document.activeElement?.className)).toContain('t-dl-row');
+			expect(await page.raw.locator('.t-sheet[aria-label="Item"]').count()).toBe(1);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('the check of a section inside a form', () => {
 	it('does not run the submit of the form of the page that holds the MultiChoice', async () => {
 		const page = await openFixture('PageFormChoiceFixture', { touch: true });
@@ -68,8 +125,7 @@ describe('the check of a section inside a form', () => {
 		try {
 			await page.raw.locator('.t-dl-row').tap();
 			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 2);
-			// The section is drawn inside the sheet under it, which moves with a transform: the tap is sent to the button itself.
-			await page.raw.getByRole('button', { name: 'Done' }).dispatchEvent('click');
+			await page.raw.getByRole('button', { name: 'Done' }).tap();
 			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 1);
 			expect(await page.evaluate<number>(`window.__saved`)).toBe(0);
 			await page.raw.getByRole('button', { name: 'Save' }).tap();
