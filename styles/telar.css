@@ -780,7 +780,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 /* Create button: its shape is three pieces that only move with transform (a cap that slides, a middle that shrinks, a cap that stays),
    so the button keeps its layout and nothing is cut while it folds. Icon and label slide together; the label fades only when folding.
    The component measures --t-fold (from the icon's center to the center of the folded circle) and --t-span (width less 56). */
-.t-fab:has(>.t-fab-m),.t-fab.is-collapsed:has(>.t-fab-m){padding:0 32px;gap:8px;border-color:transparent;background:transparent;box-shadow:none;position:relative;isolation:isolate;transition:none}
+.t-fab:has(>.t-fab-m),.t-fab.is-collapsed:has(>.t-fab-m){padding:0 33px;gap:8px;border-width:0;border-color:transparent;background:transparent;box-shadow:none;position:relative;isolation:isolate;transition:none}
 .t-fab-wrap:has(.t-fab-m){filter:var(--elevation-filter)}
 :is(.t-fab-l,.t-fab-m,.t-fab-r){position:absolute;top:0;bottom:0;background:var(--accent);z-index:-1;transition:transform var(--motion-base) var(--ease-fold)}
 .t-fab-l,.t-fab-r{width:56px;border-radius:999px}.t-fab-l{left:0}.t-fab-r{right:0}
