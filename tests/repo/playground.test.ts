@@ -281,7 +281,8 @@ describe('the pieces of the playground, with every state named', () => {
 			'Card', 'CardAct', 'CardSell', 'Row', 'RowSell', 'GroupLine', 'DescriptionList', 'LineItems', 'SectionHead', 'PageHead', 'Footer',
 			'TextArea', 'PasswordField', 'Stepper', 'NumberPair', 'RangeField', 'CodeInput', 'CodeDisplay', 'MultiChoice', 'OptionGroup', 'Days', 'Upload', 'Disclosure',
 			'Identity', 'LazyImage', 'TimeLeft', 'Tracker', 'WalletButton', 'PubHead', 'ScrollBack', 'Fab', 'TabBar', 'SummaryBar', 'WeekView',
-			'Tooltip', 'Toast', 'Dialog', 'Menu', 'ActionSheet', 'Sheet'
+			'Tooltip', 'Toast', 'Dialog', 'Menu', 'ActionSheet', 'Sheet',
+			'Sortable', 'SortableLinks', 'EditableList', 'OptionalList', 'FlowScreen', 'Scanner'
 		];
 		expect(drawn.filter((name) => !pieceNames.includes(name))).toEqual([]);
 	});
