@@ -464,4 +464,9 @@ describe('README says where the decisions of the detail sheet go', () => {
 		expect(panel).toContain('ni ella, ni Escape, ni el velo, ni deslizar hacia abajo cierran');
 		expect(panel).toContain('deja sin responder la otra decisión');
 	});
+
+	it('names the DetailSheet scenario and leaves leaving the column and the toast to the product', () => {
+		expect(panel).toContain('El escenario `DetailSheet` muestra la composición completa de una lista');
+		expect(panel).toContain('es del producto, no de `SidePanel`');
+	});
 });
