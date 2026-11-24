@@ -240,3 +240,31 @@ describe('README lists the scenarios to review on the iPhone before a release', 
 		}
 	});
 });
+
+describe('README says how to open the playground and the harness on a phone', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const playground = section(readme, 'Playground');
+
+	it('has its own section', () => {
+		expect(playground).not.toBe('');
+	});
+
+	it('says every push to develop publishes it and that it opens only with an authorized email', () => {
+		expect(playground).toMatch(/push a `develop`/);
+		expect(playground).toContain('telar-playground.pages.dev');
+		expect(playground).toMatch(/Cloudflare Access/);
+		expect(playground).toMatch(/correo autorizado/i);
+	});
+
+	it('says how to open the local harness on the phone with vite --host', () => {
+		expect(playground).toContain('npm run playground');
+		expect(playground).toContain('vite --host');
+	});
+
+	it('says what is set up by hand once: the Pages project, the two secrets and Access', () => {
+		expect(playground).toContain('wrangler pages project create telar-playground --production-branch=develop');
+		expect(playground).toContain('CLOUDFLARE_API_TOKEN');
+		expect(playground).toContain('CLOUDFLARE_ACCOUNT_ID');
+		expect(playground).toMatch(/antes del primer push/i);
+	});
+});

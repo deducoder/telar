@@ -639,3 +639,15 @@ Antes de cada release se revisan en un iPhone real los escenarios que marcan `ex
 - `ExtendedSheetWithSection`: Open the field in the section: the keyboard must not cover it and the sheet must keep it in view
 - `NavigatedSheet`: Open the sheet and swipe back from the edge: the sheet closes and the page scrolls again
 - `LongPageLayers`: Scroll the page until the Safari bars hide and show: the sheet, the dialog and the toast stay on the visible screen
+
+## Playground
+
+Cada push a `develop` corre las pruebas en Chromium y WebKit y, solo si pasan, publica el playground en Cloudflare Pages: https://telar-playground.pages.dev. Es un sitio estático con una página índice que lista cada fixture y cada escenario de `tests/repo/browser/`, y marca los que se revisan en el iPhone (ver "Release checklist on the iPhone"). Está detrás de Cloudflare Access: solo abre con un correo autorizado. Para construirlo en local, después de `npm run build`, corre `npm run build:playground`; queda en `playground-dist/`.
+
+Para abrir el harness local en un teléfono de la misma red, corre `npm run playground` (es `vite --host`) y abre en el teléfono la dirección de red que imprime.
+
+Lo que se prepara a mano una sola vez, antes del primer push a `develop` con el workflow `Deploy`:
+
+- Los secretos `CLOUDFLARE_API_TOKEN` (un token propio de Telar, con el único permiso Account > Cloudflare Pages > Edit) y `CLOUDFLARE_ACCOUNT_ID` en el repositorio `deducoder/telar`.
+- El proyecto de Pages: `wrangler pages project create telar-playground --production-branch=develop`.
+- La aplicación de Cloudflare Access (Zero Trust > Access > Applications, autoalojada) sobre `telar-playground.pages.dev` y `*.telar-playground.pages.dev`, con una política que solo permita los correos autorizados. Mientras no exista, el playground es público.
