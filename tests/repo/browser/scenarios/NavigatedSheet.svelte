@@ -1,5 +1,13 @@
 <script lang="ts" module>
-	export const device = 'Open the sheet and swipe back from the edge: the sheet closes and the page scrolls again';
+	export const device = {
+		title: 'Hoja por ruta',
+		note: 'Gesto de regresar',
+		steps: [
+			'Desplaza la página un poco y toca Open para abrir la hoja.',
+			'Regresa con el gesto desde el borde de la pantalla: la hoja se cierra.',
+			'La página vuelve a desplazarse, en el mismo lugar.'
+		]
+	};
 </script>
 
 <script lang="ts">

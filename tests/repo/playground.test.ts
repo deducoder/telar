@@ -11,7 +11,7 @@ const here = fileURLToPath(new URL('./browser/', import.meta.url));
 const names = (dir: string) => readdirSync(join(here, dir)).filter((file) => file.endsWith('.svelte')).map((file) => file.replace('.svelte', ''));
 const fixtures = names('fixtures');
 const scenarios = names('scenarios');
-const device = scenarios.filter((name) => /export const device = '/.test(readFileSync(join(here, 'scenarios', `${name}.svelte`), 'utf8')));
+const device = scenarios.filter((name) => /export const device = \{/.test(readFileSync(join(here, 'scenarios', `${name}.svelte`), 'utf8')));
 
 const types: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 let out: string;

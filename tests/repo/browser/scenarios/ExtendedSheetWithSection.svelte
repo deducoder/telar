@@ -1,5 +1,14 @@
 <script lang="ts" module>
-	export const device = 'Open the field in the section: the keyboard must not cover it and the sheet must keep it in view';
+	export const device = {
+		title: 'Hoja extendida con sección',
+		note: 'Teclado y acción fija',
+		steps: [
+			'La hoja abre extendida: toca el botón More para entrar a la sección.',
+			'Toca el campo de la sección: el teclado no lo tapa y la hoja lo mantiene a la vista.',
+			'Cierra el teclado: la hoja regresa a su lugar sin saltar.',
+			'Regresa de la sección con el gesto y luego cierra la hoja.'
+		]
+	};
 </script>
 
 <script lang="ts">

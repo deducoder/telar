@@ -219,11 +219,20 @@ describe('README lists the scenarios to review on the iPhone before a release', 
 	const checklist = section(readme, 'Release checklist on the iPhone');
 	const dir = join(root, 'tests', 'repo', 'browser', 'scenarios');
 
-	/** The scenarios that mark themselves with `export const device = '...'` in their module script. */
+	/** The scenarios that mark themselves with `export const device = { title, note, steps }` in their module script. */
 	const device = readdirSync(dir)
 		.filter((file) => file.endsWith('.svelte'))
-		.map((file) => ({ name: file.replace('.svelte', ''), note: readFileSync(join(dir, file), 'utf8').match(/export const device = '([^']+)'/)?.[1] }))
-		.filter((scenario) => scenario.note);
+		.map((file) => {
+			const source = readFileSync(join(dir, file), 'utf8');
+			const mark = source.match(/export const device = \{([\s\S]*?)\n\t\};/)?.[1];
+			return {
+				name: file.replace('.svelte', ''),
+				title: mark?.match(/title: '([^']+)'/)?.[1],
+				note: mark?.match(/note: '([^']+)'/)?.[1],
+				steps: [...(mark?.match(/steps: \[([\s\S]*?)\]/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((step) => step[1])
+			};
+		})
+		.filter((scenario) => scenario.title);
 
 	it('has its own section', () => {
 		expect(checklist).not.toBe('');
@@ -233,11 +242,17 @@ describe('README lists the scenarios to review on the iPhone before a release', 
 		expect(device.length).toBeGreaterThan(0);
 	});
 
-	it('lists every scenario marked device, with what to look at', () => {
-		for (const { name, note } of device) {
+	it('lists every scenario marked device, with its title and its note', () => {
+		for (const { name, title, note } of device) {
 			expect(checklist, name).toContain(`\`${name}\``);
+			expect(checklist, name).toContain(title!);
+			expect(note, name).toBeTruthy();
 			expect(checklist, name).toContain(note!);
 		}
+	});
+
+	it('gives every scenario marked device at least one step to follow', () => {
+		for (const { name, steps } of device) expect(steps.length, name).toBeGreaterThan(0);
 	});
 });
 

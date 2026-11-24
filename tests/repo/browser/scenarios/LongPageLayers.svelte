@@ -1,5 +1,13 @@
 <script lang="ts" module>
-	export const device = 'Scroll the page until the Safari bars hide and show: the sheet, the dialog and the toast stay on the visible screen';
+	export const device = {
+		title: 'Página larga con capas',
+		note: 'Barras de Safari',
+		steps: [
+			'Con la hoja, el diálogo y el aviso abiertos, desplaza la página hacia arriba y hacia abajo.',
+			'Mira las barras de Safari ocultarse y mostrarse.',
+			'La hoja, el diálogo y el aviso se quedan en la pantalla visible, sin saltos.'
+		]
+	};
 </script>
 
 <script lang="ts">
