@@ -396,6 +396,8 @@ En un teléfono, con el teclado abierto, la hoja sube su borde inferior lo que e
 
 Una hoja hecha solo de switches no lleva `action`: no hay botón Guardar, cada switch aplica al tocar, se cierra con la X y una `t-help` dice "Los cambios se aplican al tocar." (texto del producto). Si mezcla switches y campos, los switches siguen aplicando al tocar y `action` guarda solo los campos: el producto no cuenta un switch como cambio sin guardar en `dirty`.
 
+Una lista de elementos con su hoja (05b Sheets, "Options live in the row" y "Where each action goes"): es una composición que Telar permite y el producto arma, y el escenario `ItemRows` la muestra completa. La fila es `t-row t-row--open` (ver las piezas CSS): tocarla abre de inmediato la hoja para editar el elemento, con la X, el título y el check `doneLabel` arriba; la hoja de edición no lleva menú. Lo demás que se puede hacer con el elemento (Duplicar, Compartir, Ocultar y, al final y separada, Eliminar como `danger`) va en el menú de su fila, que es un `ActionSheet` con `triggerClass="t-iconbtn t-iconbtn--plain"`: en el teléfono abre la hoja de acciones y en escritorio un `Menu`. Eliminar no actúa al elegirlo: el producto abre un `Dialog` con `destructive` para confirmar. Dentro de una hoja no se abre una hoja de acciones. Cuando el contenido de una sección es una lista, agregar otro va al final de la lista, como un botón `t-btn--secondary t-btn--small t-btn--block` con icono (por ejemplo "Agregar opción"), y nunca en la cabecera de la sección, que solo lleva la flecha y el check. En este punto el canvas se contradice: 04 Lists pone el + de agregar arriba a la derecha de la cabeza de la lista, y 05b Sheets lo pone al final de la lista; Telar sigue 05b Sheets, que es la regla de la cabecera con un solo botón.
+
 ### SidePanel
 
 ```js
@@ -648,6 +650,7 @@ Antes de cada release se revisan en un iPhone real los escenarios que marcan `ex
 - `ExtendedSheetWithSection`: Extended sheet with section. Teclado y check en la cabecera
 - `NavigatedSheet`: Navigated sheet. Gesto de regresar
 - `LongPageLayers`: Long page with layers. Barras de Safari
+- `ItemRows`: Item rows. Fila, menú y hoja con check
 
 ## Playground
 

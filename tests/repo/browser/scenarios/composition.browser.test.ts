@@ -250,3 +250,128 @@ describe('a desktop at 1280 with a side panel and a dialog over it', () => {
 		}
 	});
 });
+
+describe('a list of items with a sheet to edit them', () => {
+	const settled = (page: Awaited<ReturnType<typeof openFixture>>) =>
+		page.raw.waitForFunction(() => Array.from(document.querySelectorAll('.t-sheet, .t-actsheet, .t-dialog')).every((one) => one.getAnimations().length === 0));
+	const rowsOf = (page: Awaited<ReturnType<typeof openFixture>>) => page.raw.locator('.t-row--open').count();
+
+	it('opens the sheet to edit the item when its row is tapped, and the sheet has only the X, the title and the check up there', async () => {
+		const page = await openFixture('ItemRows', phone);
+		try {
+			const row = await page.rect('[data-name="Elemento dos"]');
+			await page.raw.touchscreen.tap(row.left + 60, row.top + row.height / 2);
+			await page.raw.waitForSelector('.t-sheet');
+			await settled(page);
+			const head = page.raw.locator('.t-sheet-head');
+			expect(await head.locator('button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')))).toEqual(['Cerrar', 'Guardar']);
+			expect(await head.locator('[aria-haspopup]').count()).toBe(0);
+			expect(await page.raw.locator('.t-sheet .t-btn').count()).toBe(0);
+			expect(await page.raw.inputValue('#item-name')).toBe('Elemento dos');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('shows duplicar, compartir, ocultar and, apart, eliminar in the action sheet on a phone', async () => {
+		const page = await openFixture('ItemRows', phone);
+		try {
+			await page.raw.getByRole('button', { name: 'Opciones de Elemento dos' }).tap();
+			await page.raw.waitForSelector('.t-actsheet');
+			expect(await page.raw.locator('.t-sheet').count()).toBe(0);
+			expect(await page.raw.locator('.t-actsheet > button:not(.t-iconbtn)').allTextContents()).toEqual(['Duplicar', 'Compartir', 'Ocultar', 'Eliminar']);
+			expect(await page.raw.locator('.t-actsheet > hr + button.danger').textContent()).toBe('Eliminar');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('shows the same options in a menu on a desktop, not in a sheet', async () => {
+		const page = await openFixture('ItemRows', { width: 1280, height: 800 });
+		try {
+			await page.raw.getByRole('button', { name: 'Opciones de Elemento dos' }).click();
+			await page.raw.waitForSelector('.t-menu-wrap:not(.is-closed) [role="menuitem"]');
+			expect(await page.raw.locator('.t-actsheet').count()).toBe(0);
+			const items = page.raw.locator('.t-row--open[data-name="Elemento dos"] [role="menuitem"]');
+			expect(await items.allTextContents()).toEqual(['Duplicar', 'Compartir', 'Ocultar', 'Eliminar']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('confirms eliminar with a dialog: cancel keeps the row and confirm removes it', async () => {
+		const page = await openFixture('ItemRows', phone);
+		try {
+			const choose = async () => {
+				await page.raw.getByRole('button', { name: 'Opciones de Elemento dos' }).tap();
+				await page.raw.waitForSelector('.t-actsheet');
+				await settled(page);
+				await page.raw.locator('.t-actsheet button.danger').tap();
+				await page.raw.waitForSelector('[role="alertdialog"]');
+				await settled(page);
+			};
+			await choose();
+			expect(await page.raw.locator('.t-dialog h4').textContent()).toBe('¿Eliminar este elemento?');
+			expect(await rowsOf(page)).toBe(3);
+			await page.raw.getByRole('button', { name: 'Cancelar' }).tap();
+			await page.raw.waitForSelector('[role="alertdialog"]', { state: 'detached' });
+			expect(await rowsOf(page)).toBe(3);
+			await choose();
+			await page.raw.locator('.t-dialog .t-btn--destructive').tap();
+			await page.raw.waitForSelector('[role="alertdialog"]', { state: 'detached' });
+			expect(await rowsOf(page)).toBe(2);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('puts the button to add an option at the end of the list of a section, and not in its head', async () => {
+		const page = await openFixture('ItemRows', phone);
+		try {
+			await page.raw.locator('.t-row-open').first().tap();
+			await page.raw.waitForSelector('.t-sheet');
+			await settled(page);
+			await page.raw.getByRole('link', { name: /Opciones/ }).tap();
+			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 2);
+			await settled(page);
+			const section = page.raw.locator('.t-sheet[aria-label="Opciones"]');
+			expect(await section.locator('.t-sheet-head button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')))).toEqual(['Regresar', 'Listo']);
+			const rows = section.locator('#options .t-row');
+			const last = (await rows.last().boundingBox())!;
+			const add = (await section.locator('#add-option').boundingBox())!;
+			expect(add.y).toBeGreaterThanOrEqual(last.y + last.height);
+			const body = (await section.locator('#options').boundingBox())!;
+			expect(Math.abs(add.width - body.width)).toBeLessThan(1);
+			await section.locator('#add-option').tap();
+			expect(await rows.count()).toBe(3);
+			const after = (await section.locator('#add-option').boundingBox())!;
+			expect(after.y).toBeGreaterThan(add.y);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('adds an option after removing one, without repeating the name of another', async () => {
+		const page = await openFixture('ItemRows', phone);
+		try {
+			const errors: string[] = [];
+			page.raw.on('pageerror', (error) => errors.push(error.message));
+			await page.raw.locator('.t-row-open').first().tap();
+			await page.raw.waitForSelector('.t-sheet');
+			await settled(page);
+			await page.raw.getByRole('link', { name: /Opciones/ }).tap();
+			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 2);
+			await settled(page);
+			const section = page.raw.locator('.t-sheet[aria-label="Opciones"]');
+			await section.getByRole('button', { name: 'Quitar Opción uno' }).tap();
+			await section.locator('#add-option').tap();
+			await section.locator('#add-option').tap();
+			const names = await section.locator('#options .t-row > span').allTextContents();
+			expect(names).toEqual(['Opción dos', 'Opción 3', 'Opción 4']);
+			expect(new Set(names).size).toBe(names.length);
+			expect(errors).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
+});
