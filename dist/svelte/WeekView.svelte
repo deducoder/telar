@@ -88,7 +88,7 @@
 		<button type="button" class="t-pill" onclick={() => ontoday?.()}>{todayLabel}</button>
 		<span class="t-toolbar-end"></span>
 		{#if views}
-			<div style="width:300px"><OptionGroup options={views} bind:value={view} label={viewsLabel ?? ''} onchange={(v) => onview?.(v)} /></div>
+			<div><OptionGroup options={views} bind:value={view} label={viewsLabel ?? ''} onchange={(v) => onview?.(v)} /></div>
 		{/if}
 	</div>
 {/if}
