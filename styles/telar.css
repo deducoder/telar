@@ -500,6 +500,8 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-toast>.t-btn--text{min-height:44px;padding:0 12px;margin-right:-12px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .t-toast.t-notice--info{background:color-mix(in srgb,var(--info) 10%,var(--surface))}
 .t-toast.t-notice--error{background:color-mix(in srgb,var(--danger) 10%,var(--surface))}
+.t-toast{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.t-toast.is-held{background-image:linear-gradient(color-mix(in srgb,var(--state-to) 12%,transparent),color-mix(in srgb,var(--state-to) 12%,transparent))}
 .t-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 24px;text-align:center}
 .t-empty>.t-ico{width:32px;height:32px;color:var(--text-muted);margin-bottom:8px}
 .t-empty h4{margin:0;font:400 22px/28px var(--font-title);color:var(--text)}
