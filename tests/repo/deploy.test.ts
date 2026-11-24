@@ -70,7 +70,9 @@ describe('the Deploy workflow', () => {
 		const deploy = job('deploy');
 		expect(deploy).toMatch(/^ {4}needs: test$/m);
 		expect(deploy).toMatch(/^ {4}if: github\.ref_name == 'develop'$/m);
-		inOrder(deploy, ['npm ci', 'npm run build\n', 'npm run build:playground', 'cloudflare/wrangler-action@v3']);
+		// The playground reads dist/tokens.css and the components from their folder; dist/svelte comes with the checkout
+		inOrder(deploy, ['npm ci', 'node tokens/build.ts', 'npm run build:playground', 'cloudflare/wrangler-action@v3']);
+		expect(deploy).not.toMatch(/npm run build\n/);
 		expect(deploy).not.toMatch(/npx (vitest|playwright)|npm (test|run test)/);
 		expect(job('test')).not.toMatch(/secrets\./);
 	});

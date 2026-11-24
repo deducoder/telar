@@ -54,7 +54,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build
+      # The playground reads dist/tokens.css; the components are read from their folder
+      - run: node tokens/build.ts
       - run: npm run build:playground
       - uses: cloudflare/wrangler-action@v3
         with:
