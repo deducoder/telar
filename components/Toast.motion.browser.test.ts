@@ -334,3 +334,33 @@ describe('a toast taken away that the page keeps', () => {
 		}
 	});
 });
+
+describe('a browser that cannot animate with linear()', () => {
+	it('still counts again when it is let go, and the toast goes back with the curve of --ease-out', async () => {
+		const page = await phone();
+		try {
+			// Safari before 17.2 throws on the easing of --spring.
+			await page.raw.evaluate(() => {
+				const animate = Element.prototype.animate;
+				Element.prototype.animate = function (this: Element, frames: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeAnimationOptions) {
+					if (typeof options === 'object' && String(options.easing).startsWith('linear(')) throw new TypeError('linear() is not supported');
+					return animate.call(this, frames, options);
+				};
+			});
+			await page.raw.clock.runFor(5800);
+			const finger = await drag(page, [10, 20]);
+			await page.raw.clock.runFor(300);
+			await finger.up();
+			const start = await hold(page, 0);
+			expect(start.duration).toEqual([400]);
+			const curve = easing(await page.variable('.telar', '--ease-out'));
+			expect((await hold(page, 200)).translate).toBeCloseTo(-20 * (1 - curve(0.5)), 0);
+			await page.raw.clock.runFor(1999);
+			expect((await log(page)).dismissed).toEqual([]);
+			await page.raw.clock.runFor(1);
+			expect((await log(page)).dismissed).toEqual([1]);
+		} finally {
+			await page.close();
+		}
+	});
+});

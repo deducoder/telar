@@ -141,15 +141,25 @@
 	}
 
 	function comeBack(node: HTMLElement, from: number) {
-		returning = node.animate([{ translate: `0 ${from}px` }, { translate: '0 0' }], {
-			duration: milliseconds(token(node, '--motion-slide')),
-			// With less motion it comes back without the rebound; the duration is already the 120 of the tokens.
-			easing: token(node, calm.current ? '--ease-out' : '--spring')
-		});
+		const frames = [{ translate: `0 ${from}px` }, { translate: '0 0' }];
+		const duration = milliseconds(token(node, '--motion-slide'));
+		// With less motion it comes back without the rebound; the duration is already the 120 of the tokens. A browser that cannot
+		// draw the spring (linear() came with Safari 17.2) gets the curve of what enters.
+		const curves = [calm.current ? '--ease-out' : '--spring', '--ease-out'];
+		for (const curve of curves) {
+			try {
+				returning = node.animate(frames, { duration, easing: token(node, curve) });
+				break;
+			} catch {
+				returning = undefined;
+			}
+		}
 		const animation = returning;
-		animation.onfinish = () => {
-			if (returning === animation) returning = undefined;
-		};
+		if (animation) {
+			animation.onfinish = () => {
+				if (returning === animation) returning = undefined;
+			};
+		}
 	}
 
 	function lift(event: PointerEvent) {
@@ -178,10 +188,9 @@
 		const from = offset;
 		offset = 0;
 		base = 0;
+		// The focus may still be on Deshacer, and that pauses it too. The time goes on before anything that may fail.
+		if (!node.matches(':focus-within')) resumeAfterHand();
 		if (from) comeBack(node, from);
-		// The focus may still be on Deshacer, and that pauses it too.
-		if ((event.currentTarget as Element).matches(':focus-within')) return;
-		resumeAfterHand();
 	}
 
 	// iOS Safari scrolls the page behind a finger that drags the toast even with `touch-action:none`, and then cancels its pointer
