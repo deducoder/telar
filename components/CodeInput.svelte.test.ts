@@ -109,6 +109,19 @@ describe('CodeInput', () => {
 		expect(document.querySelector('.is-on')).toBeNull();
 	});
 
+	it('shows no caret when the code is full, keeps the focus outline on the last box, and brings the caret back on deleting', () => {
+		render();
+		input().focus();
+		enter('abcd');
+		expect(document.querySelector('.t-code-input i')).toBeNull();
+		expect(boxes().map((b) => b.classList.contains('is-on'))).toEqual([false, false, false, true]);
+		input().value = 'ABC';
+		input().dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'deleteContentBackward' }));
+		flushSync();
+		expect(boxes().map((b) => !!b.querySelector('i'))).toEqual([false, false, false, true]);
+		expect(boxes()[3].classList.contains('is-on')).toBe(true);
+	});
+
 	it('marks every box with the error border and links the help', () => {
 		render({ error: true, describedby: 'help' });
 		expect(document.querySelector('.t-code-input')!.classList.contains('is-error')).toBe(true);
