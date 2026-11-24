@@ -169,6 +169,48 @@ describe('an extended sheet with a section and a field, with the keyboard open',
 	});
 });
 
+describe('a product form in an extended sheet, with its shipping in a section', () => {
+	it('has its labelled fields, a category to choose and a fixed Guardar action', async () => {
+		const page = await openFixture('ExtendedSheetWithSection', phone);
+		try {
+			await page.raw.waitForSelector('.t-sheet');
+			const sheet = page.raw.locator('.t-sheet');
+			for (const label of ['Nombre', 'Precio', 'Descripción']) expect(await sheet.getByLabel(label, { exact: true }).count(), label).toBe(1);
+			expect(await sheet.getByRole('radio').count()).toBeGreaterThanOrEqual(3);
+			const save = sheet.getByRole('button', { name: 'Guardar' });
+			expect(await save.count()).toBe(1);
+			const box = await save.boundingBox();
+			expect(box!.y + box!.height).toBeLessThanOrEqual(760);
+			// The price is typed after a $ that the field shows, not one the person types
+			expect(await sheet.locator('.t-affix .pre').first().textContent()).toBe('$');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('opens the shipping section from its row, with its two fields and the first one under the keyboard in sight', async () => {
+		const page = await openFixture('ExtendedSheetWithSection', phone);
+		try {
+			await page.raw.waitForSelector('.t-sheet');
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
+			expect(await page.raw.locator('#more').textContent()).toContain('Envío');
+			await page.raw.click('#more');
+			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 2 && [...document.querySelectorAll('.t-sheet')].every((one) => one.getAnimations().length === 0));
+			const section = page.raw.locator('.t-sheet').nth(1);
+			expect(await section.getByLabel('Costo de envío', { exact: true }).getAttribute('id')).toBe('inside');
+			expect(await section.getByLabel('Tiempo de entrega', { exact: true }).count()).toBe(1);
+			await page.raw.focus('#inside');
+			await page.cutViewport({ height: 760 - KEYBOARD });
+			await page.raw.waitForTimeout(500);
+			const field = await page.rect('#inside');
+			expect(field.top).toBeGreaterThanOrEqual(0);
+			expect(field.bottom).toBeLessThanOrEqual(760 - KEYBOARD);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('a desktop at 1280 with a side panel and a dialog over it', () => {
 	it('covers the panel and the navigation with the veil and centers the dialog on the screen', async () => {
 		const page = await openFixture('DesktopPanelWithDialog', { width: 1280, height: 800 });
