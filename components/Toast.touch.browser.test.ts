@@ -174,3 +174,57 @@ describe('a toast with Deshacer taken away with the finger', () => {
 		}
 	});
 });
+
+describe('a toast on a desktop or with a screen reader', () => {
+	it('has no gestures with the mouse: pressing and dragging it does nothing', async () => {
+		const page = await phone({ touch: false, width: 1280 });
+		try {
+			const rest = await top(page);
+			const at = await center(page);
+			await page.raw.mouse.move(at.x, at.y);
+			await page.raw.mouse.down();
+			expect(await held(page)).toBe(false);
+			await page.raw.mouse.move(at.x, at.y - 60, { steps: 6 });
+			expect(await top(page)).toBe(rest);
+			await page.raw.mouse.up();
+			expect(await log(page)).toEqual({ dismissed: [], undone: 0 });
+			expect(await page.raw.locator('.t-toast').count()).toBe(1);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stops with the pointer over it and goes on when it leaves, with what it had left', async () => {
+		const page = await phone({ touch: false, width: 1280 });
+		try {
+			const at = await center(page);
+			await page.raw.clock.runFor(5800);
+			await page.raw.mouse.move(at.x, at.y);
+			await page.raw.clock.runFor(30_000);
+			expect((await log(page)).dismissed).toEqual([]);
+			await page.raw.mouse.move(at.x, 500);
+			await page.raw.clock.runFor(199);
+			expect((await log(page)).dismissed).toEqual([]);
+			await page.raw.clock.runFor(1);
+			expect((await log(page)).dismissed).toEqual([1]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stops with the focus on it, is announced as a status and reaches Deshacer with the keyboard', async () => {
+		const page = await phone({ touch: false, width: 1280 });
+		try {
+			expect(await page.attribute('.t-toast', 'role')).toBe('status');
+			// The toast is the first thing of the page, so the first Tab goes to Deshacer.
+			await page.raw.keyboard.press('Tab');
+			expect(await page.raw.evaluate(() => document.activeElement?.textContent)).toBe('Deshacer');
+			await page.raw.clock.runFor(30_000);
+			expect((await log(page)).dismissed).toEqual([]);
+			await page.raw.keyboard.press('Enter');
+			expect(await log(page)).toEqual({ dismissed: [1], undone: 1 });
+		} finally {
+			await page.close();
+		}
+	});
+});

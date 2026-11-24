@@ -1,7 +1,7 @@
 import { openFixture, type Finger, type FixturePage } from './harness';
 
 /** A phone with a toast on it and a clock of the page that only moves when the test says so. */
-export async function phone(options: { undo?: string; tone?: string; reducedMotion?: boolean; theme?: 'light' | 'dark' } = {}) {
+export async function phone(options: { undo?: string; tone?: string; reducedMotion?: boolean; theme?: 'light' | 'dark'; touch?: boolean; width?: number } = {}) {
 	const { undo, tone, ...rest } = options;
 	const page = await openFixture('ToastGestureFixture', { touch: true, width: 360, height: 640, ...rest, props: { ...(undo && { undo }), ...(tone && { tone }) } });
 	await page.raw.clock.install({ time: 0 });
