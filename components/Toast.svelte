@@ -28,7 +28,6 @@
 	const wide = new MediaQuery('min-width: 1024px');
 	const calm = new MediaQuery('prefers-reduced-motion: reduce');
 
-	// It leaves fading in 200 base with --ease-in (12 Motion): it starts slowly and accelerates. Less motion is 120.
 	// Taken away with the finger it keeps going up from where it was let go, and fades with the exit of 12 Motion.
 	let swiped: { from: number } | undefined;
 
@@ -44,6 +43,7 @@
 				css: (t: number, u: number) => (calm.current ? `opacity:${t}` : `translate:0 ${from - travel * u}px;opacity:${t}`)
 			};
 		}
+		// By itself it leaves fading in 200 base with --ease-in (12 Motion): it starts slowly and accelerates. Less motion is 120.
 		const duration = calm.current ? 120 : milliseconds(token(node, '--motion-base'));
 		return { duration, easing: easing(token(node, '--ease-in')), css: (t: number) => `opacity:${t}` };
 	}
