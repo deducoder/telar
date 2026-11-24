@@ -28,6 +28,25 @@ for (const theme of ['light', 'dark'] as const) {
 			}
 		});
 
+		it('puts a small primary text button of 44 to the right of the data in the foot', async () => {
+			const page = await openFixture('WideFixture', { theme, width: 390 });
+			try {
+				const btn = await page.rect('#wb');
+				const price = await page.rect('#wp');
+				const foot = await page.rect('#wf');
+				expect(Math.round(btn.height)).toBe(44);
+				expect(price.right).toBeLessThanOrEqual(btn.left);
+				expect(btn.right).toBeLessThanOrEqual(foot.right + 0.5);
+				expect(Math.abs(btn.top + btn.height / 2 - (price.top + price.height / 2))).toBeLessThan(2);
+				expect((await page.style('#wb', ['backgroundColor'])).backgroundColor).toBe(await page.evaluate<string>(probe('--accent', 'backgroundColor')));
+				expect(await page.evaluate<string>(`document.querySelector('#wb').textContent`)).toBe('Agregar');
+				const k = await page.style('#wb', ['flexShrink', 'marginLeft', 'marginTop']);
+				expect([k.flexShrink, k.marginLeft, k.marginTop]).toEqual(['0', '0px', '0px']);
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('cuts the description of a photo card with an action and no variant in one line', async () => {
 			const page = await openFixture('WideFixture', { theme, width: 390 });
 			try {
