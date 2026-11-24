@@ -264,8 +264,9 @@ describe('README says how to open the playground and the harness on a phone', ()
 		expect(playground).not.toBe('');
 	});
 
-	it('says every push to develop publishes it and that it opens only with an authorized email', () => {
-		expect(playground).toMatch(/push a `develop`/);
+	it('says the Deploy workflow is launched by hand to publish it and that it opens only with an authorized email', () => {
+		expect(playground).toMatch(/a mano el workflow `Deploy`/);
+		expect(playground).not.toMatch(/cada push a `develop`/i);
 		expect(playground).toContain('telar-playground.pages.dev');
 		expect(playground).toMatch(/Cloudflare Access/);
 		expect(playground).toMatch(/correo autorizado/i);
@@ -296,6 +297,6 @@ describe('README says how to open the playground and the harness on a phone', ()
 		expect(playground).toContain('wrangler pages project create telar-playground --production-branch=develop');
 		expect(playground).toContain('CLOUDFLARE_API_TOKEN');
 		expect(playground).toContain('CLOUDFLARE_ACCOUNT_ID');
-		expect(playground).toMatch(/antes del primer push/i);
+		expect(playground).toMatch(/antes del primer lanzamiento/i);
 	});
 });

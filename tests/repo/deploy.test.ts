@@ -21,12 +21,11 @@ describe('the Deploy workflow', () => {
 		expect(workflow).toMatch(/^run-name: Deploy$/m);
 	});
 
-	it('runs on every push to develop and by hand, and never from main', () => {
-		expect(workflow).toMatch(/^on:\n {2}push:\n {4}branches: \[develop\]\n {2}workflow_dispatch:/m);
+	it('runs only by hand and only from develop, never from main', () => {
+		expect(workflow).toMatch(/^on:\n {2}workflow_dispatch:\n\npermissions:/m);
 		expect(workflow).toMatch(/^ {4}if: github\.ref_name == 'develop'$/m);
-		// Only the branches of the triggers matter: no other event can start it and no filter names main
-		expect(workflow).not.toMatch(/^\s*(pull_request|pull_request_target|schedule|issue_comment)/m);
-		expect(workflow.match(/^ {4}branches: .*$/gm)).toEqual(['    branches: [develop]']);
+		// No other event can start it: not a push, not a pull request, not a schedule
+		expect(workflow).not.toMatch(/^\s*(push|pull_request|pull_request_target|schedule|issue_comment|branches)\b/m);
 	});
 
 	it('reads the repository only, never cancels a deploy in progress and has a time limit', () => {
