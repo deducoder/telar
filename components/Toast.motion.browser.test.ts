@@ -286,3 +286,28 @@ describe('with reduced motion', () => {
 		}
 	});
 });
+
+describe('a toast caught on its way back', () => {
+	it('is taken away by where it is, not by how far the new finger went', async () => {
+		const page = await phone();
+		try {
+			const first = await drag(page, [10, 30]);
+			await page.raw.clock.runFor(300);
+			await first.up();
+			// Caught at once, 30 above its place.
+			await hold(page, 0);
+			expect(await top(page)).toBeCloseTo(16 - 30, 1);
+			const finger = await page.finger();
+			const spot = await center(page);
+			await finger.down(spot);
+			await slide(page, finger, { x: spot.x, y: spot.y - 20 });
+			// It shows past 32 above its place, though this finger moved 20.
+			expect(await top(page)).toBeLessThan(16 - 32);
+			await page.raw.clock.runFor(300);
+			await finger.up();
+			expect((await log(page)).dismissed).toEqual([1]);
+		} finally {
+			await page.close();
+		}
+	});
+});

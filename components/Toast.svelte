@@ -150,7 +150,7 @@
 		if (!held) return;
 		held = false;
 		dragged = drag?.captured ?? false;
-		const gone = event.type === 'pointerup' && drag?.captured && leaves(event.clientY - drag.startY, upwardSpeed(trail, event.clientY, performance.now()));
+		const gone = event.type === 'pointerup' && drag?.captured && leaves(offset, upwardSpeed(trail, event.clientY, performance.now()));
 		drag = undefined;
 		if (gone && toast) {
 			swiped = { from: offset };
