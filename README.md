@@ -594,7 +594,7 @@ Estas piezas son elementos nativos o contenedores: no tienen componente. Se usan
 | Public page header | `t-pubhead` |
 | Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--success`, `t-badge--warning`, `t-badge--muted` |
 | Skeleton | `t-skel`, `t-skel--line` |
-| Meter | `t-meter` |
+| Meter | `t-meter`, `t-meters` |
 | Card | `t-card`, `t-card--anil`, `t-card--teja`, `t-card--encino`, `t-card--photo` |
 | Card with actions | `t-card--act`, `t-card-head`, `t-card-foot` |
 | Row | `t-row` |
