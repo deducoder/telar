@@ -95,6 +95,9 @@
 	let base = 0;
 	// A browser still sends the click of a short drag to what the finger was put on: after a drag it is not a press of Deshacer.
 	let dragged = false;
+	let liftedAt = 0;
+	// ...and only the click that comes with the lift: a key or a screen reader later is a real press.
+	const AFTER_DRAG = 500;
 	// How far the toast is from its place while a finger drags it, in px (up is negative).
 	let offset = $state(0);
 
@@ -150,6 +153,7 @@
 		if (!held) return;
 		held = false;
 		dragged = drag?.captured ?? false;
+		liftedAt = event.timeStamp;
 		const gone = event.type === 'pointerup' && drag?.captured && leaves(offset, upwardSpeed(trail, event.clientY, performance.now()));
 		drag = undefined;
 		if (gone && toast) {
@@ -205,8 +209,9 @@
 			onpointerenter={rest(pause)}
 			onpointerleave={rest(resume)}
 			onclickcapture={(event) => {
-				if (!dragged) return;
+				const after = dragged && event.detail > 0 && event.timeStamp - liftedAt < AFTER_DRAG;
 				dragged = false;
+				if (!after) return;
 				event.stopPropagation();
 				event.preventDefault();
 			}}

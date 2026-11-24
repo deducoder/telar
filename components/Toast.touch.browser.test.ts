@@ -228,3 +228,25 @@ describe('a toast on a desktop or with a screen reader', () => {
 		}
 	});
 });
+
+describe('after a drag', () => {
+	it('lets the next click on Deshacer through: the cancelled one is only the click the drag leaves', async () => {
+		const page = await phone();
+		try {
+			const undo = await center(page, '.t-toast button');
+			const finger = await page.finger();
+			await finger.down(undo);
+			await slide(page, finger, { x: undo.x, y: undo.y - 20 });
+			await page.raw.clock.runFor(300);
+			await finger.up();
+			await settled(page);
+			expect((await log(page)).undone).toBe(0);
+			// The browser sent no click for that drag; the keyboard does press Deshacer.
+			await page.raw.keyboard.press('Tab');
+			await page.raw.keyboard.press('Enter');
+			expect(await log(page)).toEqual({ dismissed: [1], undone: 1 });
+		} finally {
+			await page.close();
+		}
+	});
+});
