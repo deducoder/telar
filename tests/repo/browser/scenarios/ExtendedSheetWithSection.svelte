@@ -54,7 +54,7 @@
 			<textarea id="p-notes" class="t-input t-area" placeholder="Solo las ve tu equipo"></textarea>
 		</div>
 	</Sheet>
-	<Sheet bind:open={section} section title="Detalles" closeLabel="Cerrar" backLabel="Regresar" doneLabel="Listo" onsubmit={() => (section = false)}>
+	<Sheet bind:open={section} section title="Detalles" closeLabel="Cerrar" backLabel="Regresar" doneLabel="Listo">
 		<div class="t-field">
 			<label class="t-label" for="inside">Monto extra</label>
 			<div class="t-affix"><span class="pre">$</span><input id="inside" class="t-input" inputmode="decimal" placeholder="0.00" /></div>

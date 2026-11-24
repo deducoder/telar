@@ -171,6 +171,16 @@
 		if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) console.warn('Sheet: `doneLabel` needs `onsubmit` or `formaction`; without them the check submits the page natively.');
 	});
 
+	// A section that was ended with its check goes back once the saving that the check started, if any, is over.
+	let leaving = $state(false);
+	$effect(() => {
+		if (!open) leaving = false;
+		else if (leaving && !busy) {
+			leaving = false;
+			untrack(finish);
+		}
+	});
+
 	function attempt() {
 		if (busy) return;
 		if (dirty) confirming = true;
@@ -476,8 +486,17 @@
 			action={formaction}
 			method={formmethod}
 			onsubmit={(event) => {
+				// A sheet drawn inside another one (or inside a form of the page) sits in its form: this submit is only this sheet's.
+				event.stopPropagation();
 				// While it saves the check does not answer, by tap or by Enter: a second submit never goes out.
 				if (busy) return event.preventDefault();
+				// The check of a section goes back to the sheet under it with what was chosen: it never leaves the page.
+				if (section) {
+					event.preventDefault();
+					onsubmit?.(event);
+					leaving = true;
+					return;
+				}
 				if (!onsubmit) return;
 				event.preventDefault();
 				onsubmit(event);
