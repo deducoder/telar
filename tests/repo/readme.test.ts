@@ -189,6 +189,21 @@ describe('README says how to import each component and which texts the product p
 		expect(entry('Toast')).toMatch(/6 s/);
 	});
 
+	it('explains the Toast gestures of the phone: hold, drag up, accept and reduced motion', () => {
+		const toast = entry('Toast');
+		expect(toast).toMatch(/mantener presionado/i);
+		expect(toast).toMatch(/is-held/);
+		expect(toast).toMatch(/2 s/);
+		expect(toast).toMatch(/8 px/);
+		expect(toast).toMatch(/un tercio/);
+		expect(toast).toMatch(/32 px/);
+		expect(toast).toMatch(/0\.5 px\/ms/);
+		expect(toast).toMatch(/--spring/);
+		expect(toast).toMatch(/--motion-exit/);
+		expect(toast).toMatch(/aceptar lo hecho/);
+		expect(toast).toMatch(/movimiento reducido/i);
+	});
+
 	it('says the components need Svelte 5', () => {
 		expect(readme).toMatch(/Svelte 5/);
 	});

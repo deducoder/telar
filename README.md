@@ -518,6 +518,10 @@ Texto del producto: `toast`, un objeto con `id`, `tone` (`ok`, `info` o `error`)
 
 Se cierra solo a los 4 s, o a los 6 s si tiene Deshacer. Se pausa con el puntero o el foco encima. `ondismiss` recibe el `id`; el producto tiene un solo `toast` a la vez, o `null`.
 
+En el teléfono se maneja con el dedo (07c Toast, Gestures). Mantener presionado el toast detiene su tiempo y muestra el estado presionado (`is-held`, el de 05 Interaction states); al soltarlo vuelve a contar lo que le quedaba, con un mínimo de 2 s. Deslizarlo hacia arriba lo quita: el gesto empieza tras 8 px de movimiento, así que tocar Deshacer con un poco de temblor sigue siendo un toque; luego sigue al dedo 1:1 hacia arriba y hacia abajo se resiste (avanza un tercio, 12 px como máximo). Se quita si sube 32 px o si se suelta a más de 0.5 px/ms hacia arriba: sigue subiendo y se desvanece con `--motion-exit` y `--ease-exit`. Si no llega, regresa a su lugar con `--spring` y vuelve a contar, con un mínimo de 2 s; se puede volver a tomar mientras regresa. Quitarlo con el gesto es aceptar lo hecho, igual que dejar que se acabe el tiempo: llama a `ondismiss` y nunca a `onundo`; solo el botón Deshacer deshace. Con movimiento reducido sigue al dedo, porque lo mueve la persona; al quitarse solo se desvanece (120 ms) y al regresar no rebota.
+
+En escritorio no hay gestos con el mouse: se detiene con el puntero encima o con el foco, como siempre. El gesto es un atajo: el lector de pantalla lo anuncia con `role="status"` (`alert` si es de error) y Deshacer se alcanza con el foco.
+
 ### Toolbar
 
 ```js

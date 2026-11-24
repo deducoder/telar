@@ -147,3 +147,30 @@ describe('a toast dragged down', () => {
 		}
 	});
 });
+
+describe('a toast with Deshacer taken away with the finger', () => {
+	it('accepts what was done, like its time running out: only its button undoes', async () => {
+		const page = await phone();
+		try {
+			const at = await center(page);
+			const finger = await page.finger();
+			await finger.down(at);
+			await slide(page, finger, { x: at.x, y: at.y - 20 });
+			await slide(page, finger, { x: at.x, y: at.y - 50 });
+			await finger.up();
+			expect(await log(page)).toEqual({ dismissed: [1], undone: 0 });
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('gives the same answer as its time running out', async () => {
+		const page = await phone();
+		try {
+			await page.raw.clock.runFor(6000);
+			expect(await log(page)).toEqual({ dismissed: [1], undone: 0 });
+		} finally {
+			await page.close();
+		}
+	});
+});
