@@ -198,6 +198,8 @@ Texto del producto: `title`. El contenido va en el snippet `children`.
 
 Con `id` recuerda abierto o cerrado mientras la persona siga en la pantalla. `count` es el conteo que siempre se ve. `summary` dice en palabras lo elegido ("· Todos") en lugar del conteo.
 
+Abre y cierra sin animar alto, margen ni rejilla: el cuerpo se descubre con un recorte (`clip-path`) y lo que sigue a la sección dentro de su mismo contenedor (sus hermanos siguientes) se desliza con `transform`, cada uno lo que de verdad se mueve (no se desliza lo que queda a su lado ni lo que es `fixed` o `absolute`), todo en 200 ms con `--ease-fold`; al terminar no queda ningún `transform` ni animación. Lo que está fuera de ese contenedor no se desliza: cambia de lugar de golpe. Con `prefers-reduced-motion` el cuerpo solo se desvanece en 120 ms y nada se desplaza. Si se toca otra vez a media animación, invierte desde donde va.
+
 ### NumberPair
 
 ```js

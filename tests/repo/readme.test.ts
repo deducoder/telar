@@ -310,3 +310,22 @@ describe('README says when the first control of a layer shows its focus ring', (
 		expect(readme).toMatch(/primera tecla/i);
 	});
 });
+
+describe('README says how Disclosure folds', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const start = readme.indexOf('### Disclosure');
+	const text = readme.slice(start, readme.indexOf('\n### ', start + 5));
+
+	it('reveals the body with a clip and slides its following siblings with transform in 200 ms', () => {
+		expect(text).toMatch(/sin animar alto, margen ni rejilla/);
+		expect(text).toMatch(/recorte/);
+		expect(text).toMatch(/hermanos siguientes/);
+		expect(text).toMatch(/`transform`/);
+		expect(text).toMatch(/200 ms con `--ease-fold`/);
+	});
+
+	it('says what is outside its container jumps and what reduced motion does', () => {
+		expect(text).toMatch(/fuera de ese contenedor[^.]*de golpe/);
+		expect(text).toMatch(/prefers-reduced-motion[^.]*120 ms/);
+	});
+});
