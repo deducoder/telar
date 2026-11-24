@@ -260,7 +260,9 @@ function fakeCamera(): void {
 		draw.fillStyle = `hsl(${frame++ % 360} 40% 40%)`;
 		draw.fillRect(0, 0, canvas.width, canvas.height);
 	}, 50);
-	navigator.mediaDevices.getUserMedia = async () => canvas.captureStream(20);
+	// On the prototype and not on navigator.mediaDevices: WebKit can hand the page its own camera again when the page loads
+	// slowly, and the Scanner then meets one that is denied
+	MediaDevices.prototype.getUserMedia = async () => canvas.captureStream(20);
 }
 
 /** Opens a fixture of `tests/repo/browser/fixtures/` in Chromium, mounted with dist/tokens.css and styles/telar.css. */
