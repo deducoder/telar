@@ -126,6 +126,50 @@ for (const theme of ['light', 'dark']) {
 			}
 		});
 
+		it('keeps the toolbar and the views control inside a phone screen with no sideways scroll', async () => {
+			for (const width of [390, 320]) {
+				const page = await openFixture('WeekViewPhoneFixture', { theme, width, height: 900 });
+				try {
+					const r = await page.evaluate(() => {
+						const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+						const bar = box('.t-toolbar');
+						const seg = box('.t-seg');
+						return {
+							scroll: document.documentElement.scrollWidth,
+							barRight: bar.right,
+							segLeft: seg.left,
+							segRight: seg.right,
+							widest: Math.max(...Array.from(document.querySelectorAll('.t-toolbar *')).map((e) => e.getBoundingClientRect().right))
+						};
+					});
+					expect(r.scroll, `${width} scroll`).toBeLessThanOrEqual(width);
+					expect(r.barRight, `${width} bar`).toBeLessThanOrEqual(width - 16);
+					expect(r.widest, `${width} widest`).toBeLessThanOrEqual(width - 16);
+					expect(r.segLeft, `${width} seg left`).toBe(16);
+					expect(r.segRight, `${width} seg right`).toBe(width - 16);
+				} finally {
+					await page.close();
+				}
+			}
+		});
+
+		it('keeps the toolbar in one row with a 300 wide views control from 1024', async () => {
+			const page = await openFixture('WeekViewPhoneFixture', { theme, width: 1024, height: 900 });
+			try {
+				const r = await page.evaluate(() => {
+					const bar = document.querySelector('.t-toolbar')!.getBoundingClientRect();
+					const seg = document.querySelector('.t-seg')!.getBoundingClientRect();
+					return { barH: bar.height, segW: seg.width, segRight: seg.right, barRight: bar.right, scroll: document.documentElement.scrollWidth };
+				});
+				expect(r.segW).toBe(300);
+				expect(r.barH).toBeLessThan(60);
+				expect(r.segRight).toBe(r.barRight);
+				expect(r.scroll).toBeLessThanOrEqual(1024);
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('changes the pressed view with the segmented control', async () => {
 			const page = await openFixture('WeekViewFixture', { theme, width: 1280, height: 900 });
 			try {

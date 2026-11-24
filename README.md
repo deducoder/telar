@@ -594,7 +594,7 @@ Textos del producto: `label` (el nombre de la semana para un lector de pantalla)
 
 La semana como columnas de día (`t-week`): un encabezado con el día y la fecha (el de `today` lleva `aria-current` y el acento), las horas a la izquierda y un bloque sólido por día (`t-week-day`) con líneas de hora a 12 de cada borde. Por debajo de 1024 el día y la fecha del encabezado se apilan y se centran, sin relleno, para que los siete días quepan en la pantalla sin scroll horizontal. `days` lleva siete elementos; el de `off` (como el fin de semana) es un bloque más tenue. Cada evento (`t-week-ev`) es una superficie simple con su título y su hora, puesto por `start` y `end` en minutos desde la medianoche, sin acento ni colores por tipo. La línea de la hora actual (`t-week-now`, con acento) va solo en el día que trae `now`. `startHour`, `endHour` y `hourHeight` (64) fijan el rango y la escala.
 
-Con `title` arriba va la barra (`t-toolbar`): flechas (`onprev`, `onnext`), el rango, Hoy (`ontoday`) y, al final, el control segmentado de `views` (por ejemplo Día, Semana y Mes; `view` enlazable y `onview`). El componente solo pinta la semana: elegir otra vista y cambiar el rango lo hace el producto.
+Con `title` arriba va la barra (`t-toolbar`): flechas (`onprev`, `onnext`), el rango, Hoy (`ontoday`) y, al final, el control segmentado de `views` (por ejemplo Día, Semana y Mes; `view` enlazable y `onview`). El control mide 300 de ancho; por debajo de 1024 la barra pasa a dos filas (flechas, rango y Hoy arriba) y el control ocupa todo el ancho de la segunda, para que no haya scroll horizontal. El componente solo pinta la semana: elegir otra vista y cambiar el rango lo hace el producto.
 
 ### WalletButton
 
