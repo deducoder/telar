@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,5 +51,20 @@ describe('the Deploy workflow', () => {
 
 	it('has the script that runs the browser tests in WebKit', () => {
 		expect(scripts['test:webkit']).toBe('TELAR_ENGINE=webkit vitest run .browser.test');
+	});
+});
+
+describe('the keys of the deploy', () => {
+	it('stay out of Git, so a `git add .` never publishes them', () => {
+		const ignored = (path: string) => {
+			try {
+				execFileSync('git', ['check-ignore', '--quiet', path], { cwd: fileURLToPath(new URL('../../', import.meta.url)) });
+				return true;
+			} catch {
+				return false;
+			}
+		};
+		expect(ignored('telar_deploy')).toBe(true);
+		expect(ignored('telar_deploy.pub')).toBe(true);
 	});
 });
