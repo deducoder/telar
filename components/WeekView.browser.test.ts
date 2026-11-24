@@ -87,6 +87,45 @@ for (const theme of ['light', 'dark']) {
 			}
 		});
 
+		it('keeps a seven-day week inside a phone screen with no sideways scroll', async () => {
+			for (const width of [390, 320]) {
+				const page = await openFixture('WeekViewPhoneFixture', { theme, width, height: 900 });
+				try {
+					const r = await page.evaluate(() => {
+						const right = (e: Element) => e.getBoundingClientRect().right;
+						const week = document.querySelector('.t-week')!;
+						return {
+							scroll: document.documentElement.scrollWidth,
+							week: right(week),
+							widest: Math.max(...Array.from(week.querySelectorAll('*')).map(right)),
+							cut: Array.from(document.querySelectorAll('.t-week-head>span')).filter((s) => s.scrollWidth > s.clientWidth).length
+						};
+					});
+					expect(r.scroll, `${width} scroll`).toBeLessThanOrEqual(width);
+					expect(r.week, `${width} week`).toBeLessThanOrEqual(width - 16);
+					expect(r.widest, `${width} widest`).toBeLessThanOrEqual(width);
+					if (width === 390) expect(r.cut, 'day heads wider than their column').toBe(0);
+				} finally {
+					await page.close();
+				}
+			}
+		});
+
+		it('keeps the day and the date of the head in one row from 1024', async () => {
+			const page = await openFixture('WeekViewPhoneFixture', { theme, width: 1024, height: 900 });
+			try {
+				const r = await page.evaluate(() => {
+					const head = document.querySelector('.t-week-head>span:nth-child(2)') as HTMLElement;
+					const cs = getComputedStyle(head);
+					return { dir: cs.flexDirection, pad: cs.paddingLeft };
+				});
+				expect(r.dir).toBe('row');
+				expect(r.pad).toBe('8px');
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('changes the pressed view with the segmented control', async () => {
 			const page = await openFixture('WeekViewFixture', { theme, width: 1280, height: 900 });
 			try {
