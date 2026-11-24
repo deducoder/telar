@@ -631,3 +631,23 @@ npm run test:browser
 ```
 
 El banco de pruebas está en `tests/repo/browser/`: `openFixture('Nombre')` abre un archivo de `tests/repo/browser/fixtures/` en Chromium, en claro u oscuro, a 360 o 1024 de ancho, con o sin pantalla táctil.
+
+## Release checklist on the iPhone
+
+Antes de cada release se revisan en un iPhone real los escenarios que marcan `export const device` en su `<script module>`, porque dependen de cosas que solo el teléfono tiene (teclado, gestos, barras de Safari). Cada escenario trae sus pasos en el playground; aquí van su título y qué mirar:
+
+- `ExtendedSheetWithSection`: Hoja extendida con sección. Teclado y acción fija
+- `NavigatedSheet`: Hoja por ruta. Gesto de regresar
+- `LongPageLayers`: Página larga con capas. Barras de Safari
+
+## Playground
+
+Cada push a `develop` corre las pruebas en Chromium y WebKit y, solo si pasan, publica el playground en Cloudflare Pages: https://telar-playground.pages.dev. Es un sitio estático hecho con piezas de Telar que llena la pantalla del teléfono. El inicio trae una búsqueda, un botón para cambiar entre claro u oscuro (la primera vez sigue el sistema y después se recuerda) y la lista de lo que hay en `tests/repo/browser/`: primero los escenarios que se revisan en el iPhone (ver "Release checklist on the iPhone"), luego los demás escenarios y los fixtures. La sección Piezas trae una galería por pieza, las de los componentes y las que son solo CSS (de Switch y Button a Sheet, Scanner y la agenda), con cada estado con su nombre (normal, con hover, presionado, con foco, apagado, ocupado, con error…) y píldoras arriba para ver uno solo. Las piezas que flotan sobre la pantalla (capas: Dialog, Sheet, Menu, ActionSheet y el escáner) se abren con un toque real en su botón, y las fijas (barras, Fab, Toast) se muestran dentro de un marco de teléfono. Para sumar una pieza basta un archivo en `tests/repo/playground/pieces/` que exporta `piece` con su `title`, sus `states` y un selector en `checks` por cada estado (lo que debe existir dentro de ese estado, como `input:disabled`); si el estado es una capa, `opens` dice qué tocar para abrirla. Las pruebas fallan si a un estado le falta su `checks` o si no se cumple, así que cada nombre es un estado real del CSS y no un rótulo. Cada página tiene su dirección: `?piece=Nombre` abre una galería, `?scenario=Nombre` abre los pasos de un escenario para el iPhone, con un botón que lo abre a pantalla completa, y `?fixture=Nombre` monta un fixture o un escenario tal cual (con `&theme=dark` para el modo oscuro). Está detrás de Cloudflare Access: solo abre con un correo autorizado. Para construirlo en local, después de `npm run build`, corre `npm run build:playground`; queda en `playground-dist/`.
+
+Para abrir el harness local en un teléfono de la misma red, corre `npm run playground` (es `vite --host`) y abre en el teléfono la dirección de red que imprime.
+
+Lo que se prepara a mano una sola vez, antes del primer push a `develop` con el workflow `Deploy`:
+
+- Los secretos `CLOUDFLARE_API_TOKEN` (un token propio de Telar, con el único permiso Account > Cloudflare Pages > Edit) y `CLOUDFLARE_ACCOUNT_ID` en el repositorio `deducoder/telar`.
+- El proyecto de Pages: `wrangler pages project create telar-playground --production-branch=develop`.
+- La aplicación de Cloudflare Access (Zero Trust > Access > Applications, autoalojada) sobre `telar-playground.pages.dev` y `*.telar-playground.pages.dev`, con una política que solo permita los correos autorizados. Mientras no exista, el playground es público.

@@ -213,3 +213,89 @@ describe('README says how to run only the browser tests', () => {
 		expect(tests).toMatch(/Chromium/);
 	});
 });
+
+describe('README lists the scenarios to review on the iPhone before a release', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const checklist = section(readme, 'Release checklist on the iPhone');
+	const dir = join(root, 'tests', 'repo', 'browser', 'scenarios');
+
+	/** The scenarios that mark themselves with `export const device = { title, note, steps }` in their module script. */
+	const device = readdirSync(dir)
+		.filter((file) => file.endsWith('.svelte'))
+		.map((file) => {
+			const source = readFileSync(join(dir, file), 'utf8');
+			const mark = source.match(/export const device = \{([\s\S]*?)\n\t\};/)?.[1];
+			return {
+				name: file.replace('.svelte', ''),
+				title: mark?.match(/title: '([^']+)'/)?.[1],
+				note: mark?.match(/note: '([^']+)'/)?.[1],
+				steps: [...(mark?.match(/steps: \[([\s\S]*?)\]/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((step) => step[1])
+			};
+		})
+		.filter((scenario) => scenario.title);
+
+	it('has its own section', () => {
+		expect(checklist).not.toBe('');
+	});
+
+	it('marks at least one scenario as device', () => {
+		expect(device.length).toBeGreaterThan(0);
+	});
+
+	it('lists every scenario marked device, with its title and its note', () => {
+		for (const { name, title, note } of device) {
+			expect(checklist, name).toContain(`\`${name}\``);
+			expect(checklist, name).toContain(title!);
+			expect(note, name).toBeTruthy();
+			expect(checklist, name).toContain(note!);
+		}
+	});
+
+	it('gives every scenario marked device at least one step to follow', () => {
+		for (const { name, steps } of device) expect(steps.length, name).toBeGreaterThan(0);
+	});
+});
+
+describe('README says how to open the playground and the harness on a phone', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const playground = section(readme, 'Playground');
+
+	it('has its own section', () => {
+		expect(playground).not.toBe('');
+	});
+
+	it('says every push to develop publishes it and that it opens only with an authorized email', () => {
+		expect(playground).toMatch(/push a `develop`/);
+		expect(playground).toContain('telar-playground.pages.dev');
+		expect(playground).toMatch(/Cloudflare Access/);
+		expect(playground).toMatch(/correo autorizado/i);
+	});
+
+	it('says how to open the local harness on the phone with vite --host', () => {
+		expect(playground).toContain('npm run playground');
+		expect(playground).toContain('vite --host');
+	});
+
+	it('says what the home shows and the two addresses that open a page directly', () => {
+		expect(playground).toMatch(/búsqueda/i);
+		expect(playground).toMatch(/claro u oscuro/i);
+		expect(playground).toContain('?scenario=');
+		expect(playground).toContain('?fixture=');
+	});
+
+	it('says the pieces are galleries with every state named, and the address of each', () => {
+		expect(playground).toMatch(/Piezas/);
+		expect(playground).toContain('?piece=');
+		expect(playground).toMatch(/cada estado con su nombre/i);
+		expect(playground).toContain('checks');
+		expect(playground).toContain('opens');
+		expect(playground).toMatch(/capas/i);
+	});
+
+	it('says what is set up by hand once: the Pages project, the two secrets and Access', () => {
+		expect(playground).toContain('wrangler pages project create telar-playground --production-branch=develop');
+		expect(playground).toContain('CLOUDFLARE_API_TOKEN');
+		expect(playground).toContain('CLOUDFLARE_ACCOUNT_ID');
+		expect(playground).toMatch(/antes del primer push/i);
+	});
+});

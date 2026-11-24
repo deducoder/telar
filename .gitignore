@@ -11,3 +11,10 @@ CLAUDE.local.md
 # Installed dependencies
 node_modules/
 .svelte-kit/
+
+# Static playground built by npm run build:playground
+playground-dist/
+
+# Keys of the deploy, kept outside the repository
+telar_deploy
+telar_deploy.pub
