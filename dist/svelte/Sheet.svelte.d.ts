@@ -23,10 +23,8 @@ interface Props {
     /** Where the form goes without script, and how. */
     formaction?: string;
     formmethod?: string;
-    /** @internal Only for SidePanel, which keeps its phone sheet as it was: not public API, it will go with the SidePanel alignment. */
+    /** @internal Only for SidePanel, whose tablet sheet has the view mode at the right of the head (15c Desktop screens, Modo de vista): not public API. */
     internalHeadEnd?: Snippet;
-    /** @internal Only for SidePanel: an action fixed at the bottom, which the sheet rule forbids. Not public API. */
-    internalFooter?: Snippet;
     children: Snippet;
 }
 declare const Sheet: import("svelte").Component<Props, {}, "open" | "size">;
