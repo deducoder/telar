@@ -40,6 +40,44 @@ describe('a sheet that closes when the history changes', () => {
 	});
 });
 
+describe('a list of orders whose detail opens in a sheet by route', () => {
+	it('opens the detail of the order that is tapped and, going back, leaves the list where it was', async () => {
+		const page = await openFixture('NavigatedSheet', phone);
+		try {
+			const orders = page.raw.locator('a.t-row[data-order]');
+			expect(await orders.count()).toBeGreaterThanOrEqual(20);
+			const row = orders.nth(12);
+			const [id, customer] = [await row.getAttribute('data-order'), await row.getAttribute('data-customer')];
+			await row.click();
+			await page.raw.waitForSelector('.t-sheet');
+			const text = await page.raw.locator('.t-sheet').first().textContent();
+			expect(text).toContain(`Pedido #${id}`);
+			expect(text).toContain(customer!);
+			expect(await page.evaluate(() => location.hash)).toBe('#sheet');
+			const scrolled = await page.evaluate(() => window.scrollY);
+			expect(scrolled).toBeGreaterThan(0);
+			await page.raw.goBack();
+			await page.raw.waitForFunction(() => !document.querySelector('.t-sheet') && !document.querySelector('.t-veil'));
+			expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('closes by the route too when the sheet is closed from its own button', async () => {
+		const page = await openFixture('NavigatedSheet', phone);
+		try {
+			await page.raw.locator('a.t-row[data-order]').first().click();
+			await page.raw.waitForSelector('.t-sheet');
+			await page.raw.click('.t-sheet [aria-label="Cerrar"]');
+			await page.raw.waitForFunction(() => !document.querySelector('.t-sheet'));
+			await page.raw.waitForFunction(() => location.hash === '');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('a long page scrolled down with a sheet, a dialog and a toast', () => {
 	it('keeps every layer on the screen the person sees, in its order, without moving the page', async () => {
 		const page = await openFixture('LongPageLayers', phone);
