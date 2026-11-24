@@ -297,6 +297,8 @@ describe('README says how to open the playground and the harness on a phone', ()
 		expect(playground).toContain('checks');
 		expect(playground).toContain('opens');
 		expect(playground).toMatch(/capas/i);
+		expect(playground).toMatch(/nombres técnicos[^.]*en inglés/i);
+		expect(playground).toContain('playground.names.test.ts');
 	});
 
 	it('says what is set up by hand once: the Pages project, the two secrets and Access', () => {
