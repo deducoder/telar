@@ -156,7 +156,7 @@ import CodeInput from "telar/components/CodeInput.svelte";
 
 Texto del producto: `label`.
 
-Un solo input real sobre las cajas. `accept` filtra los caracteres, `length` fija cuántas cajas hay y `oncomplete` avisa al llenarse. Con `name`, un formulario sin script lleva el valor en un campo oculto. Con `error`, el texto de ayuda lo escribe el producto y lo enlaza con `describedby`.
+Un solo input real sobre las cajas. Las cajas miden 56 × 64 con 8 entre ellas y solo se angostan cuando el código no cabe en el ancho de la pantalla con sus márgenes (seis cajas a 390, o a 320). `accept` filtra los caracteres, `length` fija cuántas cajas hay y `oncomplete` avisa al llenarse. Con `name`, un formulario sin script lleva el valor en un campo oculto. Con `error`, el texto de ayuda lo escribe el producto y lo enlaza con `describedby`.
 
 ### DesktopShell
 
