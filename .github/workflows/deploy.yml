@@ -23,6 +23,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # npm ci keeps the tarballs but not the metadata, and the tests that install the package offline need it
+      - run: npm cache add jsqr@1.4.0 qrcode-generator@2.0.4
       # WebKit needs system libraries, so it is installed with its dependencies
       - run: npx playwright install --with-deps chromium webkit
       - run: npm test

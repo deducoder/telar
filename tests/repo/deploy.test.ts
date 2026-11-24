@@ -42,6 +42,16 @@ describe('the Deploy workflow', () => {
 		expect(places).toEqual([...places].sort((a, b) => a - b));
 	});
 
+	it('seeds the npm cache with the dependencies of the package after npm ci and before the tests that install offline', () => {
+		const dependencies = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).dependencies as Record<string, string>;
+		const specs = Object.entries(dependencies).map(([name, version]) => `${name}@${version}`);
+		expect(specs.length).toBeGreaterThan(0);
+		const seed = `npm cache add ${specs.join(' ')}`;
+		expect(workflow).toContain(`- run: ${seed}\n`);
+		expect(at('npm ci')).toBeLessThan(at(seed));
+		expect(at(seed)).toBeLessThan(at('npm test'));
+	});
+
 	it('publishes the playground to Cloudflare Pages with the secrets of the repository', () => {
 		expect(workflow).toContain('apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}');
 		expect(workflow).toContain('accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}');
