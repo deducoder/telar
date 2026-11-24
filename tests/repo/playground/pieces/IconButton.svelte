@@ -17,7 +17,23 @@
 			'Solid presionado',
 			'Float normal',
 			'Float con hover'
-		]
+		],
+		checks: {
+			'Normal': 'button.t-iconbtn[aria-label]:not(.is-hover):not(.is-active):not(.is-focus):not(:disabled)',
+			'Con hover': 'button.t-iconbtn.is-hover',
+			'Presionado': 'button.t-iconbtn.is-active',
+			'Con foco': 'button.t-iconbtn.is-focus',
+			'Apagado': 'button.t-iconbtn:disabled',
+			'Plain normal': 'button.t-iconbtn--plain',
+			'Plain con hover': 'button.t-iconbtn--plain.is-hover',
+			'Plain presionado': 'button.t-iconbtn--plain.is-active',
+			'Danger normal': 'button.t-iconbtn--danger',
+			'Solid normal': 'button.t-iconbtn--solid',
+			'Solid con hover': 'button.t-iconbtn--solid.is-hover',
+			'Solid presionado': 'button.t-iconbtn--solid.is-active',
+			'Float normal': 'button.t-iconbtn--float',
+			'Float con hover': 'button.t-iconbtn--float.is-hover'
+		}
 	};
 </script>
 

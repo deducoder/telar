@@ -27,7 +27,33 @@
 			'Primary en bloque',
 			'Pequeño',
 			'Con ícono'
-		]
+		],
+		checks: {
+			'Primary normal': 'button.t-btn.t-btn--primary:not(.is-hover):not(.is-active):not(.is-focus):not(:disabled)',
+			'Primary con hover': 'button.t-btn.t-btn--primary.is-hover',
+			'Primary presionado': 'button.t-btn.t-btn--primary.is-active',
+			'Primary con foco': 'button.t-btn.t-btn--primary.is-focus',
+			'Primary apagado': 'button.t-btn.t-btn--primary:disabled',
+			'Primary ocupado': 'button.t-btn--primary.is-busy[aria-busy="true"] .t-spin',
+			'Secondary normal': 'button.t-btn.t-btn--secondary:not(.is-hover):not(.is-active):not(.is-focus):not(:disabled)',
+			'Secondary con hover': 'button.t-btn.t-btn--secondary.is-hover',
+			'Secondary presionado': 'button.t-btn.t-btn--secondary.is-active',
+			'Secondary con foco': 'button.t-btn.t-btn--secondary.is-focus',
+			'Secondary apagado': 'button.t-btn.t-btn--secondary:disabled',
+			'Text normal': 'button.t-btn.t-btn--text:not(.is-hover):not(.is-active):not(.is-focus):not(:disabled)',
+			'Text con hover': 'button.t-btn.t-btn--text.is-hover',
+			'Text presionado': 'button.t-btn.t-btn--text.is-active',
+			'Text con foco': 'button.t-btn.t-btn--text.is-focus',
+			'Text apagado': 'button.t-btn.t-btn--text:disabled',
+			'Destructive normal': 'button.t-btn.t-btn--destructive:not(.is-hover):not(.is-active):not(.is-focus):not(:disabled)',
+			'Destructive con hover': 'button.t-btn.t-btn--destructive.is-hover',
+			'Destructive presionado': 'button.t-btn.t-btn--destructive.is-active',
+			'Destructive con foco': 'button.t-btn.t-btn--destructive.is-focus',
+			'Destructive apagado': 'button.t-btn.t-btn--destructive:disabled',
+			'Primary en bloque': 'button.t-btn--block',
+			'Pequeño': 'button.t-btn--small',
+			'Con ícono': 'button.t-btn--icon .t-ico'
+		}
 	};
 </script>
 

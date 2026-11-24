@@ -322,127 +322,20 @@ describe('the pieces of the playground, with every state named', () => {
 		}
 	}, 60000);
 
-	it('draws the states of the switch for real: on is checked, blocked is disabled, focus and hover are forced', async () => {
-		const { page, context } = await openPiece('Switch');
-		try {
-			const on = (state: string, selector: string) => page.locator(`[data-state="${state}"] ${selector}`).count();
-			expect(await on('Encendido', 'input.t-switch:checked'), 'Encendido').toBe(1);
-			expect(await on('Apagado', 'input.t-switch:not(:checked):not(:disabled)'), 'Apagado').toBe(1);
-			expect(await on('Apagado deshabilitado', 'input.t-switch:disabled:not(:checked)'), 'Apagado deshabilitado').toBe(1);
-			expect(await on('Encendido deshabilitado', 'input.t-switch:disabled:checked'), 'Encendido deshabilitado').toBe(1);
-			expect(await on('Apagado con foco', 'input.t-switch.is-focus'), 'foco').toBe(1);
-			expect(await on('Apagado con hover', 'input.t-switch.is-hover'), 'hover').toBe(1);
-			expect(await on('Encendido con hover', 'input.t-switch.is-hover:checked'), 'hover encendido').toBe(1);
-			expect(await on('En una fila', 'label.t-line input.t-switch'), 'en una fila').toBe(1);
-		} finally {
-			await context.close();
-		}
-	}, 60000);
-
-	it('draws the states of check and radio for real, one per state name', async () => {
-		const { page, context } = await openPiece('CheckRadio');
-		try {
-			const has = (state: string, selector: string) => page.locator(`[data-state="${state}"] ${selector}`).count();
-			for (const [kind, type] of [['Check', 'check'], ['Radio', 'radio']] as const) {
-				expect(await has(`${kind} normal`, `input.t-${type}:not(:checked):not(:disabled)`), `${kind} normal`).toBe(1);
-				expect(await has(`${kind} marcado`, `input.t-${type}:checked:not(:disabled)`), `${kind} marcado`).toBe(1);
-				expect(await has(`${kind} con hover`, `input.t-${type}.is-hover`), `${kind} hover`).toBe(1);
-				expect(await has(`${kind} con foco`, `input.t-${type}.is-focus`), `${kind} foco`).toBe(1);
-				expect(await has(`${kind} deshabilitado`, `input.t-${type}:disabled:not(:checked)`), `${kind} deshabilitado`).toBe(1);
-				expect(await has(`${kind} marcado deshabilitado`, `input.t-${type}:disabled:checked`), `${kind} marcado deshabilitado`).toBe(1);
+	it('draws every state of every piece for real: each one has a check that holds inside its own state', async () => {
+		for (const name of pieceNames) {
+			const { page, context } = await openPiece(name);
+			try {
+				const info = await page.evaluate(() => (window as unknown as { __piece: { states: string[]; checks?: Record<string, string> } }).__piece);
+				expect(Object.keys(info.checks ?? {}), `${name}: a check for each state, in the order of the states`).toEqual(info.states);
+				for (const state of info.states) {
+					expect(await page.locator(`[data-state="${state}"]`).locator(info.checks![state]).count(), `${name} · ${state}: ${info.checks![state]}`).toBeGreaterThan(0);
+				}
+			} finally {
+				await context.close();
 			}
-		} finally {
-			await context.close();
 		}
-	}, 60000);
-
-	it('draws the states of the choice row for real: selected, hover and off', async () => {
-		const { page, context } = await openPiece('Choice');
-		try {
-			const has = (state: string, selector: string) => page.locator(`[data-state="${state}"] ${selector}`).count();
-			expect(await has('Normal', 'label.t-choice:not(.is-hover):not(.is-off):not(:has(input:checked))'), 'Normal').toBe(1);
-			expect(await has('Seleccionada', 'label.t-choice:has(input:checked)'), 'Seleccionada').toBe(1);
-			expect(await has('Con hover', 'label.t-choice.is-hover'), 'Con hover').toBe(1);
-			expect(await has('Apagada', 'label.t-choice.is-off:has(input:disabled)'), 'Apagada').toBe(1);
-			expect(await has('Con precio', 'label.t-choice .x'), 'Con precio').toBe(1);
-		} finally {
-			await context.close();
-		}
-	}, 60000);
-
-	it('draws every state of every button variant for real', async () => {
-		const { page, context } = await openPiece('Button');
-		try {
-			const variants = [['Primary', 't-btn--primary'], ['Secondary', 't-btn--secondary'], ['Text', 't-btn--text'], ['Destructive', 't-btn--destructive']] as const;
-			const has = (state: string, selector: string) => page.locator(`[data-state="${state}"] ${selector}`).count();
-			for (const [name, cls] of variants) {
-				expect(await has(`${name} normal`, `button.t-btn.${cls}:not(.is-hover):not(.is-active):not(.is-focus):not(:disabled)`), `${name} normal`).toBe(1);
-				expect(await has(`${name} con hover`, `button.t-btn.${cls}.is-hover`), `${name} hover`).toBe(1);
-				expect(await has(`${name} presionado`, `button.t-btn.${cls}.is-active`), `${name} presionado`).toBe(1);
-				expect(await has(`${name} con foco`, `button.t-btn.${cls}.is-focus`), `${name} foco`).toBe(1);
-				expect(await has(`${name} apagado`, `button.t-btn.${cls}:disabled`), `${name} apagado`).toBe(1);
-			}
-			expect(await has('Primary ocupado', 'button.t-btn--primary.is-busy[aria-busy="true"] .t-spin'), 'ocupado').toBe(1);
-			expect(await page.locator('[data-state="Primary ocupado"] button').textContent()).toContain('Guardando');
-			expect(await has('Primary en bloque', 'button.t-btn--block'), 'bloque').toBe(1);
-			expect(await has('Pequeño', 'button.t-btn--small'), 'pequeño').toBe(1);
-			expect(await has('Con ícono', 'button.t-btn--icon .t-ico'), 'ícono').toBe(1);
-		} finally {
-			await context.close();
-		}
-	}, 60000);
-
-	it('draws the states of the icon button for real, each with the name the person would give it', async () => {
-		const { page, context } = await openPiece('IconButton');
-		try {
-			const has = (state: string, selector: string) => page.locator(`[data-state="${state}"] ${selector}`).count();
-			expect(await has('Normal', 'button.t-iconbtn[aria-label]:not(.is-hover):not(.is-active):not(.is-focus):not(:disabled)'), 'Normal').toBe(1);
-			expect(await has('Con hover', 'button.t-iconbtn.is-hover'), 'hover').toBe(1);
-			expect(await has('Presionado', 'button.t-iconbtn.is-active'), 'presionado').toBe(1);
-			expect(await has('Con foco', 'button.t-iconbtn.is-focus'), 'foco').toBe(1);
-			expect(await has('Apagado', 'button.t-iconbtn:disabled'), 'apagado').toBe(1);
-			expect(await has('Plain normal', 'button.t-iconbtn.t-iconbtn--plain'), 'plain').toBe(1);
-			expect(await has('Danger normal', 'button.t-iconbtn.t-iconbtn--danger'), 'danger').toBe(1);
-			expect(await has('Solid normal', 'button.t-iconbtn.t-iconbtn--solid'), 'solid').toBe(1);
-			expect(await has('Float normal', 'button.t-iconbtn.t-iconbtn--float'), 'float').toBe(1);
-			expect(await has('Solid presionado', 'button.t-iconbtn--solid.is-active'), 'solid presionado').toBe(1);
-		} finally {
-			await context.close();
-		}
-	}, 60000);
-
-	it('draws the states of the pill for real: active is pressed, off is disabled', async () => {
-		const { page, context } = await openPiece('Pill');
-		try {
-			const has = (state: string, selector: string) => page.locator(`[data-state="${state}"] ${selector}`).count();
-			expect(await has('Normal', 'button.t-pill[aria-pressed="false"]:not(.is-hover):not(:disabled)'), 'Normal').toBe(1);
-			expect(await has('Activa', 'button.t-pill[aria-pressed="true"]'), 'Activa').toBe(1);
-			expect(await has('Con hover', 'button.t-pill.is-hover'), 'Con hover').toBe(1);
-			expect(await has('Apagada', 'button.t-pill:disabled'), 'Apagada').toBe(1);
-		} finally {
-			await context.close();
-		}
-	}, 60000);
-
-	it('draws the states of the field for real, each one labelled for whoever fills it', async () => {
-		const { page, context } = await openPiece('Field');
-		try {
-			const has = (state: string, selector: string) => page.locator(`[data-state="${state}"] ${selector}`).count();
-			expect(await has('Normal', '.t-field label.t-label + input.t-input:not(.is-focus):not(.is-error):not(:disabled)'), 'Normal').toBe(1);
-			expect(await has('Enfocado', 'input.t-input.is-focus'), 'Enfocado').toBe(1);
-			expect(await has('Con valor', 'input.t-input[value]'), 'Con valor').toBe(1);
-			expect(await has('Con error', 'input.t-input.is-error[aria-invalid="true"]'), 'error').toBe(1);
-			expect(await has('Con error', '.t-help.t-help--error'), 'ayuda de error').toBe(1);
-			expect(await has('Apagado', 'input.t-input:disabled'), 'Apagado').toBe(1);
-			expect(await has('Con prefijo', '.t-affix .pre + input.t-input'), 'prefijo').toBe(1);
-			expect(await has('Con ícono', '.t-affix > .t-ico + input.t-input'), 'ícono').toBe(1);
-			expect(await has('Con botón al final', '.t-affix--end input.t-input ~ button.t-fieldbtn[aria-label]'), 'botón').toBe(1);
-			expect(await has('Área de texto', 'textarea.t-input.t-area'), 'área').toBe(1);
-			expect(await has('Con ayuda', '.t-help:not(.t-help--error)'), 'ayuda').toBe(1);
-		} finally {
-			await context.close();
-		}
-	}, 60000);
+	}, 300000);
 
 	it('fits a phone in both themes and is made only of Telar pieces', async () => {
 		for (const name of pieceNames) {

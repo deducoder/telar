@@ -2,7 +2,13 @@
 	export const piece = {
 		title: 'Pill',
 		board: '02 Selection',
-		states: ['Normal', 'Activa', 'Con hover', 'Apagada']
+		states: ['Normal', 'Activa', 'Con hover', 'Apagada'],
+		checks: {
+			'Normal': 'button.t-pill[aria-pressed="false"]:not(.is-hover):not(:disabled)',
+			'Activa': 'button.t-pill[aria-pressed="true"]',
+			'Con hover': 'button.t-pill.is-hover',
+			'Apagada': 'button.t-pill:disabled'
+		}
 	};
 </script>
 

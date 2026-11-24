@@ -26,6 +26,7 @@ if (params.has('fixture')) {
 } else if (params.has('piece')) {
 	const name = params.get('piece')!;
 	const load = galleries[`../playground/pieces/${name}.svelte`];
+	(window as unknown as { __piece?: Piece }).__piece = pieceInfo[`../playground/pieces/${name}.svelte`];
 	mount(PiecePage, { target, props: { name, piece: pieceInfo[`../playground/pieces/${name}.svelte`], gallery: load && (await load()) } });
 } else {
 	const marks = await Promise.all(names('scenarios').map(async (name) => ({ name, ...(await devices[`./scenarios/${name}.svelte`]()) })));

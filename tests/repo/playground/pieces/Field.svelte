@@ -13,7 +13,19 @@
 			'Con botón al final',
 			'Área de texto',
 			'Con ayuda'
-		]
+		],
+		checks: {
+			'Normal': '.t-field label.t-label + input.t-input:not(.is-focus):not(.is-error):not(:disabled)',
+			'Enfocado': 'input.t-input.is-focus',
+			'Con valor': 'input.t-input[value]',
+			'Con error': 'input.t-input.is-error[aria-invalid="true"] ~ .t-help.t-help--error',
+			'Apagado': 'input.t-input:disabled',
+			'Con prefijo': '.t-affix .pre + input.t-input',
+			'Con ícono': '.t-affix > .t-ico + input.t-input',
+			'Con botón al final': '.t-affix--end input.t-input ~ button.t-fieldbtn[aria-label]',
+			'Área de texto': 'textarea.t-input.t-area',
+			'Con ayuda': '.t-help:not(.t-help--error)'
+		}
 	};
 </script>
 

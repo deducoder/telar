@@ -2,7 +2,14 @@
 	export const piece = {
 		title: 'Fila de opción',
 		board: '02 Selection',
-		states: ['Normal', 'Seleccionada', 'Con hover', 'Apagada', 'Con precio']
+		states: ['Normal', 'Seleccionada', 'Con hover', 'Apagada', 'Con precio'],
+		checks: {
+			'Normal': 'label.t-choice:not(.is-hover):not(.is-off):not(:has(input:checked))',
+			'Seleccionada': 'label.t-choice:has(input:checked)',
+			'Con hover': 'label.t-choice.is-hover',
+			'Apagada': 'label.t-choice.is-off:has(input:disabled)',
+			'Con precio': 'label.t-choice .x'
+		}
 	};
 </script>
 

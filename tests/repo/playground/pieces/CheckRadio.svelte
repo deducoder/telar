@@ -15,7 +15,21 @@
 			'Radio con foco',
 			'Radio deshabilitado',
 			'Radio marcado deshabilitado'
-		]
+		],
+		checks: {
+			'Check normal': 'input.t-check:not(:checked):not(:disabled):not(.is-hover):not(.is-focus)',
+			'Check marcado': 'input.t-check:checked:not(:disabled)',
+			'Check con hover': 'input.t-check.is-hover',
+			'Check con foco': 'input.t-check.is-focus',
+			'Check deshabilitado': 'input.t-check:disabled:not(:checked)',
+			'Check marcado deshabilitado': 'input.t-check:disabled:checked',
+			'Radio normal': 'input.t-radio:not(:checked):not(:disabled):not(.is-hover):not(.is-focus)',
+			'Radio marcado': 'input.t-radio:checked:not(:disabled)',
+			'Radio con hover': 'input.t-radio.is-hover',
+			'Radio con foco': 'input.t-radio.is-focus',
+			'Radio deshabilitado': 'input.t-radio:disabled:not(:checked)',
+			'Radio marcado deshabilitado': 'input.t-radio:disabled:checked'
+		}
 	};
 </script>
 

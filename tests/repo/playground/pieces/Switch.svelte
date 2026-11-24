@@ -2,7 +2,17 @@
 	export const piece = {
 		title: 'Switch',
 		board: '02 Selection',
-		states: ['Apagado', 'Encendido', 'Apagado con foco', 'Apagado con hover', 'Encendido con hover', 'Apagado deshabilitado', 'Encendido deshabilitado', 'En una fila']
+		states: ['Apagado', 'Encendido', 'Apagado con foco', 'Apagado con hover', 'Encendido con hover', 'Apagado deshabilitado', 'Encendido deshabilitado', 'En una fila'],
+		checks: {
+			'Apagado': 'input.t-switch:not(:checked):not(:disabled)',
+			'Encendido': 'input.t-switch:checked:not(:disabled)',
+			'Apagado con foco': 'input.t-switch.is-focus',
+			'Apagado con hover': 'input.t-switch.is-hover:not(:checked)',
+			'Encendido con hover': 'input.t-switch.is-hover:checked',
+			'Apagado deshabilitado': 'input.t-switch:disabled:not(:checked)',
+			'Encendido deshabilitado': 'input.t-switch:disabled:checked',
+			'En una fila': 'label.t-line input.t-switch'
+		}
 	};
 </script>
 
