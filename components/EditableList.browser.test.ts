@@ -58,6 +58,67 @@ describe('EditableList in a real browser', () => {
 		}
 	});
 
+	for (const touch of [true, false]) {
+		const how = touch ? 'a finger' : 'the pointer';
+		const drag = async (page: Awaited<ReturnType<typeof openFixture>>, to: (at: { x: number; y: number }) => number[]) => {
+			const grip = await page.rect('.t-rep-row:nth-of-type(2) .t-grip');
+			const at = { x: grip.left + grip.width / 2, y: grip.top + grip.height / 2 };
+			const ys = to(at);
+			if (touch) {
+				const finger = await page.finger();
+				await finger.down(at);
+				for (const y of ys) await finger.move({ x: at.x, y });
+				return () => finger.up();
+			}
+			await page.raw.mouse.move(at.x, at.y);
+			await page.raw.mouse.down();
+			for (const y of ys) await page.raw.mouse.move(at.x, y);
+			return () => page.raw.mouse.up();
+		};
+		const path = (from: number, to: number) => Array.from({ length: 14 }, (_, i) => from + ((to - from) * (i + 1)) / 14);
+		/** The rows with the transform of the drag, and the error of the one that is dragged. */
+		const state = (page: Awaited<ReturnType<typeof openFixture>>) =>
+			page.raw.evaluate(() => {
+				const row = [...document.querySelectorAll<HTMLElement>('.t-rep-row')].find((r) => r.style.transform)!;
+				const error = row.nextElementSibling?.classList.contains('t-help--error') ? (row.nextElementSibling as HTMLElement) : null;
+				const add = document.querySelector<HTMLElement>('.t-rep > .t-btn')!;
+				const box = row.getBoundingClientRect();
+				const errorBox = error?.getBoundingClientRect();
+				return { top: box.top, bottom: box.bottom, errorTop: errorBox?.top ?? null, errorBottom: errorBox?.bottom ?? null, addTop: add.getBoundingClientRect().top };
+			});
+
+		it(`stops the dragged row and its error at the top of the first row and above the add button, dragged with ${how}`, async () => {
+			const page = await openFixture('EditableListFixture', { touch, props: { errorOn: 'r2' } });
+			try {
+				const first = await page.rect('.t-rep-row:nth-of-type(1)');
+				const up = await drag(page, (at) => path(at.y, 2));
+				expect((await state(page)).top).toBeGreaterThanOrEqual(first.top - 0.5);
+				await up();
+				const down = await drag(page, (at) => path(at.y, 740));
+				const end = await state(page);
+				expect(end.errorBottom ?? end.bottom).toBeLessThanOrEqual(end.addTop - 8 + 0.5);
+				await down();
+			} finally {
+				await page.close();
+			}
+		});
+
+		it(`moves the error message with its row while it is dragged with ${how}`, async () => {
+			const page = await openFixture('EditableListFixture', { touch, props: { errorOn: 'r2' } });
+			try {
+				const row = await page.rect('.t-rep-row:nth-of-type(2)');
+				const error = await page.rect('.t-rep > .t-help--error');
+				const up = await drag(page, (at) => path(at.y, at.y - 20));
+				const moved = await state(page);
+				expect(moved.top).toBeLessThan(row.top - 10);
+				expect(moved.errorTop! - moved.bottom).toBeCloseTo(error.top - (row.top + row.height), 0);
+				await up();
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
 	it('lets the name grow up to the remove button when there is no amount', async () => {
 		for (const theme of ['light', 'dark'] as const) {
 			const page = await openFixture('EditableListFixture', { theme, props: { nameOnly: '1' } });
@@ -70,6 +131,29 @@ describe('EditableList in a real browser', () => {
 			} finally {
 				await page.close();
 			}
+		}
+	});
+});
+
+describe('EditableList when its list goes away during a drag', () => {
+	it('does not throw when the finger keeps moving and lifts', async () => {
+		const page = await openFixture('EditableListFixture', { touch: true });
+		const errors: string[] = [];
+		page.raw.on('pageerror', (error) => errors.push(error.message));
+		try {
+			const grip = await page.rect('.t-rep-row:nth-of-type(2) .t-grip');
+			const at = { x: grip.left + grip.width / 2, y: grip.top + grip.height / 2 };
+			const finger = await page.finger();
+			await finger.down(at);
+			await finger.move({ x: at.x, y: at.y + 10 });
+			await page.evaluate(() => (window as unknown as { __hide: () => void }).__hide());
+			await finger.move({ x: at.x, y: at.y + 30 });
+			await finger.move({ x: at.x, y: at.y + 50 });
+			await finger.up();
+			await page.raw.waitForTimeout(50);
+			expect(errors).toEqual([]);
+		} finally {
+			await page.close();
 		}
 	});
 });

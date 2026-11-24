@@ -432,7 +432,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-sheet--stage>.body,.t-sheet--stage>form>.body{padding-bottom:var(--sheet-pad,0px)}
 .t-sheet--stage>.body:has(+.t-btn--primary),.t-sheet--stage>form>.body:has(+.t-btn--primary){padding-bottom:calc(84px + var(--sheet-pad,0px))}
 .t-sheet--stage>.t-btn--primary,.t-sheet--stage>form>.t-btn--primary{translate:0 calc(var(--shift,0px) * -1);transition:background-color var(--motion-fast) var(--ease-out),color var(--motion-fast) var(--ease-out),border-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out),translate var(--move-time,0s) var(--move-curve,var(--ease-out))}
-.t-sheet>.body,.t-sheet>form>.body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px}
+.t-sheet>.body,.t-sheet>form>.body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px;margin-inline:-16px;padding-inline:16px}
 .t-sheet>.body:has(+.t-btn--primary),.t-sheet>form>.body:has(+.t-btn--primary){margin-bottom:-84px;padding-bottom:84px}
 .t-sheet>.t-btn--primary,.t-sheet>form>.t-btn--primary{position:relative;z-index:1;flex:none;box-shadow:var(--elevation)}
 .telar[data-theme="dark"] :is(.t-sheet>.t-btn--primary,.t-sheet>form>.t-btn--primary){box-shadow:0 0 0 1px var(--line)}
@@ -630,11 +630,13 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-pills--fill>.t-pill{flex:1;min-width:0;justify-content:center;padding:0 12px}
 /* Usage in a group (canvas v134, 07 Feedback) */
 .t-group:has(>.t-meters){padding:4px 8px 8px}
-.t-group>.t-meters{display:flex;flex-direction:column;gap:16px;padding:16px 8px 12px}
+.t-meters{display:flex;flex-direction:column;gap:16px}
+.t-group>.t-meters{padding:16px 8px 12px}
 .t-group>.t-line+.t-meters{background:linear-gradient(var(--line),var(--line)) 8px 0/calc(100% - 16px) 1px no-repeat}
 .t-meters>.t-meter{font:400 15px/22px var(--font-text)}
 .t-meters>.t-meter>span:first-child>span:last-child{color:var(--text-muted);font-variant-numeric:tabular-nums}
-.t-meters>.t-meter>.track{height:6px;background:var(--surface)}
+.t-meters>.t-meter>.track{height:6px}
+.t-group>.t-meters>.t-meter>.track{background:var(--surface)}
 .t-meter.is-full>span:first-child>span:last-child{color:var(--text);font-weight:500}
 /* Two numbers, one value (canvas v134, 03 Inputs) */
 .t-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -780,7 +782,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 /* Create button: its shape is three pieces that only move with transform (a cap that slides, a middle that shrinks, a cap that stays),
    so the button keeps its layout and nothing is cut while it folds. Icon and label slide together; the label fades only when folding.
    The component measures --t-fold (from the icon's center to the center of the folded circle) and --t-span (width less 56). */
-.t-fab:has(>.t-fab-m),.t-fab.is-collapsed:has(>.t-fab-m){padding:0 32px;gap:8px;border-color:transparent;background:transparent;box-shadow:none;position:relative;isolation:isolate;transition:none}
+.t-fab:has(>.t-fab-m),.t-fab.is-collapsed:has(>.t-fab-m){padding:0 33px;gap:8px;border-width:0;border-color:transparent;background:transparent;box-shadow:none;position:relative;isolation:isolate;transition:none}
 .t-fab-wrap:has(.t-fab-m){filter:var(--elevation-filter)}
 :is(.t-fab-l,.t-fab-m,.t-fab-r){position:absolute;top:0;bottom:0;background:var(--accent);z-index:-1;transition:transform var(--motion-base) var(--ease-fold)}
 .t-fab-l,.t-fab-r{width:56px;border-radius:999px}.t-fab-l{left:0}.t-fab-r{right:0}
@@ -910,6 +912,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-week-head b{font:400 20px/28px var(--font-title);color:var(--text)}
 .t-week-head>[aria-current]{align-items:center;color:var(--accent);font-weight:500}
 .t-week-head>[aria-current] b{display:grid;place-items:center;width:32px;height:32px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:17px}
+@media (max-width:1023px){.t-week-head>span{flex-direction:column;align-items:center;gap:0;padding:0}}
 .t-week-hours{position:relative}
 .t-week-hours>span{position:absolute;right:0;transform:translateY(-9px);font:400 12px/18px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
 .t-week-hours>span:first-child{transform:none}

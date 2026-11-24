@@ -27,7 +27,7 @@ describe('Fab folding', () => {
 				};
 			});
 			expect(info.pieces).toEqual(['t-fab-l', 't-fab-m', 't-fab-r']);
-			expect(info.fold).toBe(`${info.width - 72}px`);
+			expect(info.fold).toBe(`${info.width - 73}px`);
 			expect(info.span).toBe(`${info.width - 56}px`);
 		} finally {
 			await page.close();
@@ -43,11 +43,36 @@ describe('Fab folding', () => {
 			expect(after.width).toBeCloseTo(before.width, 0);
 			const left = await page.rect('.t-fab-l');
 			const right = await page.rect('.t-fab-r');
-			// The pieces sit inside the 1 px border of the button.
+			// The pieces cover the whole box of the button, border included.
 			expect(Math.abs(right.right - after.right)).toBeLessThanOrEqual(1.5);
 			expect(Math.abs(left.left - (after.right - 56))).toBeLessThanOrEqual(1.5);
 			const icon = await page.rect('.t-fab > .t-ico');
 			expect(Math.abs(icon.left + icon.width / 2 - (after.right - 28))).toBeLessThanOrEqual(1.5);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('folds into a true 56 circle with its icon in the middle and keeps its 56 height when open', async () => {
+		const page = await openFixture('FabFixture', phone);
+		try {
+			const open = await page.rect('.t-fab');
+			expect(open.height).toBe(56);
+			expect((await page.rect('.t-fab-l')).height).toBe(56);
+			await fold(page);
+			const fab = await page.rect('.t-fab');
+			const left = await page.rect('.t-fab-l');
+			const right = await page.rect('.t-fab-r');
+			for (const piece of [left, right]) {
+				expect(piece.width).toBe(56);
+				expect(piece.height).toBe(56);
+			}
+			expect(Math.abs(left.left - right.left)).toBeLessThanOrEqual(0.5);
+			expect(Math.abs(right.right - fab.right)).toBeLessThanOrEqual(0.5);
+			expect(left.top).toBeCloseTo(fab.top, 0);
+			const icon = await page.rect('.t-fab > .t-ico');
+			expect(Math.abs(icon.left + icon.width / 2 - (right.left + 28))).toBeLessThanOrEqual(0.5);
+			expect(Math.abs(icon.top + icon.height / 2 - (right.top + 28))).toBeLessThanOrEqual(0.5);
 		} finally {
 			await page.close();
 		}

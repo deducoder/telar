@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { INLINE_PIECES } from './playground/inline';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -272,6 +273,11 @@ describe('README says how to open the playground and the harness on a phone', ()
 		expect(playground).toMatch(/correo autorizado/i);
 	});
 
+	it('says that each state fills the width, except the inline pieces it names', () => {
+		expect(playground).toMatch(/Cada estado ocupa todo el ancho/);
+		for (const name of INLINE_PIECES) expect(playground, name).toContain(name);
+	});
+
 	it('says how to open the local harness on the phone with vite --host', () => {
 		expect(playground).toContain('npm run playground');
 		expect(playground).toContain('vite --host');
@@ -308,5 +314,24 @@ describe('README says when the first control of a layer shows its focus ring', (
 		expect(readme).toMatch(/sin el anillo de foco/i);
 		expect(readme).toMatch(/con el dedo o el mouse/i);
 		expect(readme).toMatch(/primera tecla/i);
+	});
+});
+
+describe('README says how Disclosure folds', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const start = readme.indexOf('### Disclosure');
+	const text = readme.slice(start, readme.indexOf('\n### ', start + 5));
+
+	it('reveals the body with a clip and slides its following siblings with transform in 200 ms', () => {
+		expect(text).toMatch(/sin animar alto, margen ni rejilla/);
+		expect(text).toMatch(/recorte/);
+		expect(text).toMatch(/hermanos siguientes/);
+		expect(text).toMatch(/`transform`/);
+		expect(text).toMatch(/200 ms con `--ease-fold`/);
+	});
+
+	it('says what is outside its container jumps and what reduced motion does', () => {
+		expect(text).toMatch(/fuera de ese contenedor[^.]*de golpe/);
+		expect(text).toMatch(/prefers-reduced-motion[^.]*120 ms/);
 	});
 });

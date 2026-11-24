@@ -41,15 +41,16 @@ describe('Disclosure', () => {
 		expect(toggle().getAttribute('aria-expanded')).toBe('false');
 	});
 
-	it('unfolds with the fold token over the same time the chevron turns', () => {
+	it('keeps the body out of the layout while closed and animates no height, margin or grid rows', () => {
 		setup();
-		expect(region().parentElement!.style.gridTemplateRows).toBe('0fr');
+		expect(region().style.display).toBe('none');
+		expect(region().parentElement!.style.gridTemplateRows).toBe('');
+		expect(region().parentElement!.style.transition).toBe('');
+		expect(region().style.marginTop).toBe('');
 		toggle().click();
 		flushSync();
-		const wrap = region().parentElement!;
-		expect(wrap.style.gridTemplateRows).toBe('1fr');
-		expect(wrap.style.transition).toContain('var(--ease-fold)');
-		expect(wrap.style.transition).toContain('200ms');
+		expect(region().style.display).toBe('');
+		expect(region().hasAttribute('inert')).toBe(false);
 	});
 
 	it('remembers its state while the person stays on the screen', () => {

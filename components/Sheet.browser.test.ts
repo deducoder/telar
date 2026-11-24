@@ -164,7 +164,7 @@ describe('Sheet with an action', () => {
 			expect(await page.evaluate(() => getComputedStyle(document.querySelector('.t-sheet > form')!).display)).toBe('contents');
 			const body = await page.rect('.t-sheet .body');
 			const sheet = await page.rect('.t-sheet');
-			expect(Math.round(body.width)).toBe(Math.round(sheet.width - 32));
+			expect(Math.round(body.width)).toBe(Math.round(sheet.width));
 		} finally {
 			await page.close();
 		}
