@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { INLINE_PIECES } from './playground/inline';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -270,6 +271,11 @@ describe('README says how to open the playground and the harness on a phone', ()
 		expect(playground).toContain('telar-playground.pages.dev');
 		expect(playground).toMatch(/Cloudflare Access/);
 		expect(playground).toMatch(/correo autorizado/i);
+	});
+
+	it('says that each state fills the width, except the inline pieces it names', () => {
+		expect(playground).toMatch(/Cada estado ocupa todo el ancho/);
+		for (const name of INLINE_PIECES) expect(playground, name).toContain(name);
 	});
 
 	it('says how to open the local harness on the phone with vite --host', () => {

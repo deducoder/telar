@@ -265,8 +265,7 @@ function fakeCamera(): void {
 	MediaDevices.prototype.getUserMedia = async () => canvas.captureStream(20);
 }
 
-/** Opens a fixture of `tests/repo/browser/fixtures/` in Chromium, mounted with dist/tokens.css and styles/telar.css. */
-export async function openFixture(name: string, options: OpenOptions = {}): Promise<FixturePage> {
+async function openPage(query: Record<string, string>, options: OpenOptions): Promise<FixturePage> {
 	const { engine = currentEngine(), width = 360, height = 760, theme = 'light', touch = false, reducedMotion = false, props = {} } = options;
 	const vite = await startServer();
 	const browser = await startBrowser(engine);
@@ -284,12 +283,22 @@ export async function openFixture(name: string, options: OpenOptions = {}): Prom
 	if (engine === 'webkit') await context.addInitScript(fakeCamera);
 	const page = await context.newPage();
 	const base = vite.resolvedUrls?.local[0] ?? '';
-	const query = new URLSearchParams({ ...props, fixture: name, theme });
-	await page.goto(`${base}?${query}`);
+	const params = new URLSearchParams({ ...props, ...query, theme });
+	await page.goto(`${base}?${params}`);
 	await page.waitForSelector('html[data-ready="1"]');
 	// A layer a fixture mounts open plays its entrance: the page is at rest once those animations end.
 	await page.waitForFunction(() =>
 		document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== 'running')
 	);
 	return new FixturePage(page, context, touch, engine);
+}
+
+/** Opens a fixture of `tests/repo/browser/fixtures/` in Chromium, mounted with dist/tokens.css and styles/telar.css. */
+export function openFixture(name: string, options: OpenOptions = {}): Promise<FixturePage> {
+	return openPage({ fixture: name }, options);
+}
+
+/** Opens the gallery page of a piece of the playground (`?piece=Name`), the one the playground shows for it. */
+export function openPiece(name: string, options: OpenOptions = {}): Promise<FixturePage> {
+	return openPage({ piece: name }, options);
 }
