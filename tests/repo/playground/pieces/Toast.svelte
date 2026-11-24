@@ -14,7 +14,7 @@
 			'Info': '.t-toast.t-notice--info[role="status"]',
 			'Error': '.t-toast.t-notice--error[role="alert"]',
 			'With undo': '.t-toast .t-btn--text',
-			'Gestures': '.t-toast .t-btn--text'
+			'Gestures': '.t-toast ~ .t-btn--text'
 		}
 	};
 </script>
