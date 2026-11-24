@@ -12,10 +12,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  # The tests of the browser are what takes the time on a runner of two cores, so they run in parts at once:
+  # Chromium runs every test and WebKit only the tests of the browser, each in three parts of the files
+  test:
     if: github.ref_name == 'develop'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        engine: [chromium, webkit]
+        shard: [1, 2, 3]
+        include:
+          - engine: chromium
+            filter: ''
+          - engine: webkit
+            filter: .browser.test
+    env:
+      TELAR_ENGINE: ${{ matrix.engine }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,10 +38,22 @@ jobs:
       - run: npm ci
       # npm ci keeps the tarballs but not the metadata, and the tests that install the package offline need it
       - run: npm cache add jsqr@1.4.0 qrcode-generator@2.0.4
-      # WebKit needs system libraries, so it is installed with its dependencies
+      # WebKit needs system libraries, so it is installed with its dependencies. Some tests of the harness open both engines, so both are installed
       - run: npx playwright install --with-deps chromium webkit
-      - run: npm test
-      - run: npm run test:webkit
+      - run: npx vitest run ${{ matrix.filter }} --shard=${{ matrix.shard }}/3
+
+  deploy:
+    needs: test
+    if: github.ref_name == 'develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - run: npm run build
       - run: npm run build:playground
       - uses: cloudflare/wrangler-action@v3
