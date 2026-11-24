@@ -219,9 +219,19 @@
 	// A touch also makes the pointer enter and leave: that is the finger, not a pointer resting over the toast.
 	const rest = (action: () => void) => (event: PointerEvent) => event.pointerType !== 'touch' && action();
 
+	// What a toast that is leaving does not take: it is not the one the shared state is about any more.
+	const live = (id: Message['id']) => toast?.id === id;
+
 	$effect(() => {
 		if (!toast) return;
 		const id = toast.id;
+		// Nothing of the toast before is left in the shared state.
+		held = false;
+		dragged = false;
+		drag = undefined;
+		offset = 0;
+		base = 0;
+		swiped = undefined;
 		remaining = toast.undoLabel ? 6000 : 4000;
 		run(id);
 		return () => {
@@ -244,6 +254,7 @@
 
 {#if toast}
 	{#key toast.id}
+		{@const id = toast.id}
 		<div
 			class="t-notice t-notice--{toast.tone} t-toast"
 			class:is-held={held}
@@ -252,8 +263,8 @@
 			style={offset ? `${place};translate:0 ${offset}px` : place}
 			in:fly={{ y: -8, duration: calm.current ? 0 : 150 }}
 			out:leave|global
-			onpointerenter={rest(pause)}
-			onpointerleave={rest(resume)}
+			onpointerenter={(event) => live(id) && rest(pause)(event)}
+			onpointerleave={(event) => live(id) && rest(resume)(event)}
 			onclickcapture={(event) => {
 				const after = dragged && event.detail > 0 && event.timeStamp - liftedAt < AFTER_DRAG;
 				dragged = false;
@@ -261,12 +272,12 @@
 				event.stopPropagation();
 				event.preventDefault();
 			}}
-			onpointerdown={press}
-			onpointermove={move}
-			onpointerup={lift}
-			onpointercancel={lift}
-			onfocusin={pause}
-			onfocusout={resume}
+			onpointerdown={(event) => live(id) && press(event)}
+			onpointermove={(event) => live(id) && move(event)}
+			onpointerup={(event) => live(id) && lift(event)}
+			onpointercancel={(event) => live(id) && lift(event)}
+			onfocusin={() => live(id) && pause()}
+			onfocusout={() => live(id) && resume()}
 		>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={ICONS[toast.tone]} /></svg>
 			<span>{toast.text}</span>

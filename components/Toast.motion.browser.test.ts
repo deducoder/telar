@@ -364,3 +364,35 @@ describe('a browser that cannot animate with linear()', () => {
 		}
 	});
 });
+
+describe('a toast that is leaving', () => {
+	it('takes no touch, and the next toast is not held or shifted by it', async () => {
+		const page = await phone();
+		try {
+			const finger = await drag(page, [20, 50]);
+			await finger.up();
+			expect((await log(page)).dismissed).toEqual([1]);
+			// It is still on the screen, held in the middle of its exit.
+			await hold(page, 100);
+			await page.raw.evaluate(() => (document.querySelector('#show') as HTMLElement).click());
+			await page.raw.waitForFunction(() => document.querySelectorAll('.t-toast').length === 2, undefined, { polling: 20 });
+			await page.raw.evaluate(() => {
+				const old = document.querySelector('.t-toast')!;
+				const send = (type: string, y: number) => old.dispatchEvent(new PointerEvent(type, { pointerId: 7, pointerType: 'touch', clientX: 100, clientY: y, bubbles: true }));
+				send('pointerdown', 60);
+				send('pointermove', 20);
+				send('pointermove', 5);
+			});
+			const next = await page.raw.evaluate(() => {
+				const toast = [...document.querySelectorAll('.t-toast')][1] as HTMLElement;
+				return { held: toast.classList.contains('is-held'), translate: getComputedStyle(toast).translate };
+			});
+			expect(next).toEqual({ held: false, translate: 'none' });
+			// Its own time was not stopped either.
+			await page.raw.clock.runFor(6000);
+			expect((await log(page)).dismissed).toEqual([1, 2]);
+		} finally {
+			await page.close();
+		}
+	});
+});
