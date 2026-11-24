@@ -431,4 +431,10 @@ describe('README says how the featured row works', () => {
 		expect(text).toContain('se detiene en cada tarjeta, alineada al inicio, a 16 del borde');
 		expect(text).toContain('Ninguna fila avanza sola');
 	});
+
+	it('says it runs to the edge of the screen, the next card peeks and there is no scrollbar', () => {
+		expect(text).toContain('Llega hasta el borde de la pantalla');
+		expect(text).toContain('la tarjeta siguiente se asoma');
+		expect(text).toContain('no se ve la barra de desplazamiento');
+	});
 });

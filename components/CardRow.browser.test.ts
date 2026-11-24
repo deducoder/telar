@@ -50,5 +50,32 @@ for (const theme of ['light', 'dark'] as const) {
 				await page.close();
 			}
 		});
+
+		it('runs to the edge of the screen with the first card 16 from it and the next one peeking', async () => {
+			const page = await openFixture('CardRowFixture', { theme, width: 390 });
+			try {
+				const row = await page.rect('.t-cardrow');
+				expect([Math.round(row.left), Math.round(row.right)]).toEqual([0, 390]);
+				expect(Math.round((await page.rect('#c1')).left)).toBe(16);
+				const second = await page.rect('#c2');
+				expect(second.left, 'the second card starts on the screen').toBeLessThan(390 - 16);
+				expect(second.right, 'and goes on past its edge').toBeGreaterThan(390);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('shows no scrollbar', async () => {
+			const page = await openFixture('CardRowFixture', { theme, width: 390 });
+			try {
+				expect((await page.style('.t-cardrow', ['scrollbarWidth'])).scrollbarWidth).toBe('none');
+				expect(
+					await page.evaluate<string>(`getComputedStyle(document.querySelector('.t-cardrow'), '::-webkit-scrollbar').display`)
+				).toBe('none');
+				expect(await page.evaluate<boolean>(`(() => { const row = document.querySelector('.t-cardrow'); return row.scrollWidth > row.clientWidth && row.offsetHeight === row.clientHeight; })()`)).toBe(true);
+			} finally {
+				await page.close();
+			}
+		});
 	});
 }
