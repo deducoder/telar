@@ -270,7 +270,7 @@ import Layer from "telar/components/Layer.svelte";
 
 Contenido en el snippet `children`; no trae texto. Con `label` o `labelledby` el producto nombra el diálogo.
 
-Base de las capas: apila, atrapa el foco, cierra con Escape y regresa el foco a quien la abrió. `beforeclose` puede devolver `false` para impedir el cierre.
+Base de las capas: apila, atrapa el foco, cierra con Escape y regresa el foco a quien la abrió. Al abrirse enfoca su primer control (el que lleva `data-initial`, o el primero que se pueda enfocar); si se abrió con el dedo o el mouse, o ya estaba abierta al cargar la página, lo enfoca sin el anillo de foco, y el anillo aparece con la primera tecla que se use. Abierta con teclado, lo muestra desde que abre. `beforeclose` puede devolver `false` para impedir el cierre.
 
 ### Identity
 
