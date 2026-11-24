@@ -22,6 +22,15 @@ for (const theme of ['light', 'dark'] as const) {
 			}
 		});
 
+		it('has only the X in its head: no check to save, because nothing waits to be saved', async () => {
+			const page = await openFixture('SwitchesSheetFixture', { theme, ...phone });
+			try {
+				expect(await page.evaluate<string[]>(`[...document.querySelectorAll('.t-sheet-head button')].map((button) => button.getAttribute('aria-label'))`)).toEqual(['Cerrar']);
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('applies a switch at the moment it is tapped', async () => {
 			const page = await openFixture('SwitchesSheetFixture', { theme, ...phone });
 			try {
