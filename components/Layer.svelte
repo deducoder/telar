@@ -117,6 +117,15 @@
 	const veilIn = (node: Element) => play(node, 'veil', true);
 	const veilOut = (node: Element) => play(node, 'veil', false);
 
+	// A layer covers the screen, so it is drawn at the end of the page's `.telar` (or of the body, outside one) and not where
+	// it was written: inside a sheet, which moves with `transform`, a fixed layer would be placed and clipped by that sheet.
+	// The theme stays, as the `.telar` is the same one; the veil and the panel travel together in a box that draws nothing.
+	function portal(node: HTMLElement) {
+		(node.closest('.telar') ?? document.body).append(node);
+		// Svelte removes what a layer drew from where it was written; the moved box is removed here, once its exit has played.
+		return () => node.remove();
+	}
+
 	function close() {
 		if (beforeclose && beforeclose() === false) return;
 		open = false;
@@ -177,22 +186,24 @@
 </script>
 
 {#if open}
-	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div class="t-veil" style={veilStyle} in:veilIn|global out:veilOut|global onclick={close}></div>
-	<div
-		bind:this={panel}
-		class={className}
-		in:enter|global
-		out:leave|global
-		data-from={from}
-		{role}
-		aria-modal="true"
-		aria-label={label}
-		aria-labelledby={labelledby}
-		aria-describedby={describedby}
-		{style}
-		tabindex="-1"
-	>
-		{@render children()}
+	<div style="display:contents" {@attach portal}>
+		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+		<div class="t-veil" style={veilStyle} in:veilIn|global out:veilOut|global onclick={close}></div>
+		<div
+			bind:this={panel}
+			class={className}
+			in:enter|global
+			out:leave|global
+			data-from={from}
+			{role}
+			aria-modal="true"
+			aria-label={label}
+			aria-labelledby={labelledby}
+			aria-describedby={describedby}
+			{style}
+			tabindex="-1"
+		>
+			{@render children()}
+		</div>
 	</div>
 {/if}

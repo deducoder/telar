@@ -276,6 +276,8 @@ Contenido en el snippet `children`; no trae texto. Con `label` o `labelledby` el
 
 Base de las capas: apila, atrapa el foco, cierra con Escape y regresa el foco a quien la abrió. Al abrirse enfoca su primer control (el que lleva `data-initial`, o el primero que se pueda enfocar); si se abrió con el dedo o el mouse, o ya estaba abierta al cargar la página, lo enfoca sin el anillo de foco, y el anillo aparece con la primera tecla que se use. Abierta con teclado, lo muestra desde que abre. `beforeclose` puede devolver `false` para impedir el cierre.
 
+La capa se dibuja al final del `.telar` de la página (o del body si no hay), no donde se escribió: dentro de una hoja, que se mueve con `transform`, una capa fija quedaría colocada y recortada por la hoja. Por eso la sección de un `MultiChoice` dentro de una hoja cubre la pantalla y responde al toque.
+
 ### Identity
 
 ```js
