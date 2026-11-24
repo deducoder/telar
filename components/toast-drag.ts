@@ -10,16 +10,20 @@ export interface Sample {
 	at: number;
 }
 
-/** The samples of the last `SPEED_WINDOW` ms, with `sample` as the newest. */
+/** The samples of the last `SPEED_WINDOW` ms, with `sample` as the newest, and before them the one that came just earlier: the anchor a first move after a long hold is measured from. */
 export function remember(trail: Sample[], sample: Sample): Sample[] {
-	return [...trail, sample].filter((one) => sample.at - one.at <= SPEED_WINDOW);
+	const all = [...trail, sample];
+	const recent = all.findIndex((one) => sample.at - one.at <= SPEED_WINDOW);
+	return all.slice(Math.max(recent - 1, 0));
 }
 
-/** How fast the finger goes up, in px/ms, when it is lifted at `y` and `now` (negative if it goes down). */
+/** How fast the finger goes up, in px/ms, when it is lifted at `y` and `now` (negative if it goes down). The anchor counts as if it was put in the window. */
 export function upwardSpeed(trail: Sample[], y: number, now: number): number {
-	const first = trail[0];
+	const recent = trail.filter((one) => now - one.at <= SPEED_WINDOW);
+	// With two or more moves in the window they are the speed; with one, the sample before it is what it came from.
+	const first = recent.length >= 2 ? recent[0] : trail[0];
 	if (!first) return 0;
-	return (first.y - y) / Math.max(now - first.at, 1);
+	return (first.y - y) / Math.max(now - Math.max(first.at, now - SPEED_WINDOW), 1);
 }
 
 /** Whether letting go of a toast that was dragged `dy` px (up is negative) at `speed` px/ms upward takes it away. */

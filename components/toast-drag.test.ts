@@ -26,6 +26,14 @@ describe('upwardSpeed', () => {
 		expect(upwardSpeed(trail, 560, 1520)).toBeCloseTo(30 / 20, 5);
 	});
 
+	it('keeps the sample before the window, so one move after a long hold still has something to be measured from', () => {
+		const trail = remember([{ y: 500, at: 0 }], { y: 440, at: 1500 });
+		expect(trail).toEqual([{ y: 500, at: 0 }, { y: 440, at: 1500 }]);
+		// A flick: 60 px up in the last 100 ms, let go where the move ended.
+		expect(upwardSpeed(trail, 440, 1510)).toBeCloseTo(0.6, 5);
+		expect(leaves(-60 + 52, upwardSpeed(trail, 440, 1510))).toBe(true);
+	});
+
 	it('is 0 with nothing to compare and does not divide by a zero time', () => {
 		expect(upwardSpeed([], 10, 5)).toBe(0);
 		expect(upwardSpeed([{ y: 10, at: 5 }], 0, 5)).toBe(10);
