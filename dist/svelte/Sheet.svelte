@@ -309,23 +309,85 @@
 
 	let bounds = $state<HTMLElement>();
 	let height = 0;
+	// The clip that is running, and the height of the old box it holds while a sheet gets shorter.
+	let reveal: { animation: Animation; panel: HTMLElement; hold?: number; box: number } | undefined;
 
-	// Growing to full height is a height animation, upward because the sheet sits on the bottom edge.
+	// A change of height never animates the height (12 Motion): the box is the new one from the first frame and a clip shows the
+	// size it had and moves to the size it has, from the bottom edge when the sheet sits on it and from the middle when it is
+	// centered. A sheet that gets shorter keeps its old box until the clip ends. The box is held in the inline style, which the
+	// layout of the sheet owns: when that changes the hold is put back over it, and when the clip ends the layout of that moment
+	// is read again, never a copy taken before.
+	const declared = (name: string) => {
+		const found = untrack(() => layout)
+			.split(';')
+			.map((one) => one.trim())
+			.filter((one) => one.startsWith(`${name}:`));
+		return found.length ? found[found.length - 1].slice(name.length + 1).trim() : '';
+	};
+
+	function hold() {
+		if (reveal?.hold === undefined) return;
+		reveal.panel.style.height = `${reveal.hold}px`;
+		reveal.panel.style.maxHeight = 'none';
+	}
+
+	function settle() {
+		if (!reveal) return;
+		const { animation, panel } = reveal;
+		reveal = undefined;
+		panel.style.height = declared('height');
+		panel.style.maxHeight = declared('max-height');
+		animation.cancel();
+	}
+
+	/** How tall the part of the panel that shows is: the box the clip works on less what it hides now. */
+	function visible(panel: HTMLElement, box: number) {
+		const clip = getComputedStyle(panel).clipPath;
+		const sides = clip.match(/^inset\(([^)]*?)(?: round|\))/)?.[1].trim().split(/\s+/).map(parseFloat);
+		if (!sides) return box;
+		const [top, right = top, bottom = top] = sides;
+		return box - top - bottom;
+	}
+
 	$effect(() => {
 		void size;
 		const panel = bounds?.closest<HTMLElement>('[role="dialog"]');
-		if (!panel) return;
-		const before = height;
+		if (!panel) {
+			settle();
+			height = 0;
+			return;
+		}
+		// A clip that is running is left from where it shows, not from where the layout was when it started.
+		const shown = reveal ? visible(panel, reveal.box) : undefined;
+		settle();
+		const before = shown ?? height;
 		height = panel.getBoundingClientRect().height;
 		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 		const duration = milliseconds(token(panel, '--motion-slide'));
-		if (before && before !== height && duration && !calm && panel.animate) {
-			panel.animate([{ height: `${before}px` }, { height: `${height}px` }], {
-				duration,
-				easing: token(panel, '--ease-out')
-			});
-		}
+		if (!before || Math.abs(before - height) < 0.5 || !duration || calm || !panel.animate) return;
+		const radius = getComputedStyle(panel).borderRadius;
+		const delta = Math.abs(height - before);
+		const centered = untrack(() => desktop);
+		const clip = (top: number, bottom: number) => `inset(${top}px 0px ${bottom}px 0px round ${radius})`;
+		const hidden = clip(centered ? delta / 2 : delta, centered ? delta / 2 : 0);
+		const whole = clip(0, 0);
+		const growing = height > before;
+		const animation = panel.animate(
+			{ clipPath: growing ? [hidden, whole] : [whole, hidden] },
+			{ duration, easing: token(panel, '--ease-out'), fill: 'forwards' }
+		);
+		reveal = { animation, panel, hold: growing ? undefined : before, box: growing ? height : before };
+		hold();
+		animation.onfinish = settle;
 	});
+
+	// The layout of the sheet is rewritten as a whole when the keyboard opens or a section steps aside: a hold goes back over it.
+	$effect(() => {
+		void layout;
+		hold();
+	});
+
+	$effect(() => settle);
 </script>
 
 {#snippet body()}
