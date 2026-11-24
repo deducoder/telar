@@ -93,4 +93,28 @@ describe('the layout of the pieces in the playground, the way a product puts the
 			await page.close();
 		}
 	});
+
+	it('names the numbers of the pair so the first limits the second from above, and lets the equal ones be equal', async () => {
+		const page = await openPiece('NumberPair');
+		try {
+			const read = (state: string) =>
+				page.raw.$eval(`[data-state="${state}"]`, (section) => ({
+					labels: [...section.querySelectorAll('label')].map((label) => label.textContent!.trim()),
+					values: [...section.querySelectorAll('input')].map((input) => Number(input.value)),
+					help: section.querySelector('.t-help')!.textContent!
+				}));
+			for (const state of ['Normal', 'En el mínimo', 'Iguales']) {
+				const { labels, values, help } = await read(state);
+				expect(labels, state).toEqual(['Lleva', 'Paga']);
+				expect(help, state).toContain('no puede pasar de');
+				if (state === 'Iguales') expect(values[1], state).toBe(values[0]);
+				else expect(values[1], state).toBeLessThan(values[0]);
+			}
+			// With margin 0 the numbers stay equal: the second does not drop below the first
+			const equal = await read('Iguales');
+			expect(equal.values).toEqual([3, 3]);
+		} finally {
+			await page.close();
+		}
+	});
 });
