@@ -23,13 +23,17 @@ describe('the Deploy workflow', () => {
 	it('runs on every push to develop and by hand, and never from main', () => {
 		expect(workflow).toMatch(/^on:\n {2}push:\n {4}branches: \[develop\]\n {2}workflow_dispatch:/m);
 		expect(workflow).toMatch(/^ {4}if: github\.ref_name == 'develop'$/m);
-		expect(workflow).not.toMatch(/\bmain\b/);
+		// Only the branches of the triggers matter: no other event can start it and no filter names main
+		expect(workflow).not.toMatch(/^\s*(pull_request|pull_request_target|schedule|issue_comment)/m);
+		expect(workflow.match(/^ {4}branches: .*$/gm)).toEqual(['    branches: [develop]']);
 	});
 
 	it('reads the repository only, never cancels a deploy in progress and has a time limit', () => {
 		expect(workflow).toMatch(/^permissions:\n {2}contents: read$/m);
 		expect(workflow).toMatch(/^concurrency:\n {2}group: deploy\n {2}cancel-in-progress: false$/m);
 		expect(workflow).toMatch(/^ {4}timeout-minutes: \d+$/m);
+		// Both engines, the playground pass over every piece and the builds do not fit in less than the half an hour of a cold runner
+		expect(Number(workflow.match(/^ {4}timeout-minutes: (\d+)$/m)![1])).toBeGreaterThanOrEqual(30);
 	});
 
 	it('installs both engines, runs every test in them and builds before it publishes', () => {
