@@ -40,7 +40,8 @@
 			return {
 				duration: milliseconds(token(node, '--motion-exit')),
 				easing: easing(token(node, '--ease-exit')),
-				css: (t: number, u: number) => `translate:0 ${from - travel * u}px;opacity:${t}`
+				// With less motion it does not travel: it fades where it was let go.
+				css: (t: number, u: number) => (calm.current ? `opacity:${t}` : `translate:0 ${from - travel * u}px;opacity:${t}`)
 			};
 		}
 		const duration = calm.current ? 120 : milliseconds(token(node, '--motion-base'));
@@ -136,7 +137,8 @@
 	function comeBack(node: HTMLElement, from: number) {
 		returning = node.animate([{ translate: `0 ${from}px` }, { translate: '0 0' }], {
 			duration: milliseconds(token(node, '--motion-slide')),
-			easing: token(node, '--spring')
+			// With less motion it comes back without the rebound; the duration is already the 120 of the tokens.
+			easing: token(node, calm.current ? '--ease-out' : '--spring')
 		});
 		const animation = returning;
 		animation.onfinish = () => {

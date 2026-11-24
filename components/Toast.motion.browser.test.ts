@@ -233,3 +233,56 @@ describe('a toast let go before it is taken away', () => {
 		}
 	});
 });
+
+describe('with reduced motion', () => {
+	it('follows the finger, which is the person moving it', async () => {
+		const page = await phone({ reducedMotion: true });
+		try {
+			const finger = await drag(page, [20, 31]);
+			expect(await top(page)).toBeCloseTo(16 - 31, 1);
+			await finger.up();
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is taken away by only fading, in 120 ms, where it was let go', async () => {
+		const page = await phone({ reducedMotion: true });
+		try {
+			const finger = await drag(page, [20, 40]);
+			await finger.up();
+			expect((await log(page)).dismissed).toEqual([1]);
+			const start = await hold(page, 0);
+			expect(start.duration).toEqual([120]);
+			expect(start.properties).toEqual(['opacity']);
+			const curve = easing(await page.variable('.telar', '--ease-exit'));
+			const half = await hold(page, 60);
+			expect(half.opacity).toBeCloseTo(1 - curve(0.5), 1);
+			expect(half.top).toBeCloseTo(16 - 40, 1);
+			expect((await hold(page, 119.9)).top).toBeCloseTo(16 - 40, 1);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('goes back to its place without a rebound, in 120 ms', async () => {
+		const page = await phone({ reducedMotion: true });
+		try {
+			const finger = await drag(page, [10, 20]);
+			await page.raw.clock.runFor(300);
+			await finger.up();
+			const start = await hold(page, 0);
+			expect(start.duration).toEqual([120]);
+			expect(start.properties).toEqual(['translate']);
+			const curve = easing(await page.variable('.telar', '--ease-out'));
+			for (const time of [0.2, 0.4, 0.6, 0.8, 0.999]) {
+				const frame = await hold(page, 120 * time);
+				// Never past its place: with the spring it would be below it.
+				expect(frame.translate).toBeLessThanOrEqual(0.01);
+				expect(frame.translate).toBeCloseTo(-20 * (1 - curve(time)), 0);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+});
