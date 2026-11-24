@@ -91,12 +91,12 @@ describe('the home of the playground, on a phone', () => {
 		const { page, context } = await openHome();
 		try {
 			const hrefs = await page.$$eval('a.t-row', (rows) => rows.map((row) => row.getAttribute('href')));
-			for (const name of links) expect(hrefs.filter((href) => href?.startsWith(`?fixture=${name}&`)), name).toHaveLength(1);
+			for (const name of links) expect(hrefs.filter((href) => href?.startsWith(`?fixture=${name}&`) || href?.startsWith(`?scenario=${name}&`)), name).toHaveLength(1);
 			const marked = await page.$$eval('a.t-row:has(.t-badge)', (rows) => rows.map((row) => row.getAttribute('href')?.split('&')[0]));
-			expect(marked.sort()).toEqual(device.map((name) => `?fixture=${name}`).sort());
+			expect(marked.sort()).toEqual(device.map((name) => `?scenario=${name}`).sort());
 			expect(await page.$$eval('h2', (heads) => heads.map((head) => head.textContent))).toEqual(['En el iPhone', 'Escenarios', 'Fixtures']);
 			const first = await page.$eval('a.t-row', (row) => row.getAttribute('href')?.split('&')[0]);
-			expect(device.map((name) => `?fixture=${name}`)).toContain(first);
+			expect(device.map((name) => `?scenario=${name}`)).toContain(first);
 		} finally {
 			await context.close();
 		}
@@ -156,16 +156,6 @@ describe('the home of the playground, on a phone', () => {
 		}
 	}, 60000);
 
-	it('opens a scenario from its row', async () => {
-		const { page, context } = await openHome();
-		try {
-			await page.click('a.t-row[href^="?fixture=LongPageLayers&"]');
-			await page.waitForSelector('html[data-ready="1"] .t-sheet');
-		} finally {
-			await context.close();
-		}
-	}, 60000);
-
 	it('is made only of Telar pieces', async () => {
 		const { page, context } = await openHome();
 		try {
@@ -177,3 +167,86 @@ describe('the home of the playground, on a phone', () => {
 		}
 	}, 60000);
 });
+
+describe('the page of a scenario for the device', () => {
+	const source = (name: string) => readFileSync(join(here, 'scenarios', `${name}.svelte`), 'utf8');
+	const steps = (name: string) => [...(source(name).match(/steps: \[([\s\S]*?)\]/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((step) => step[1]);
+	const title = (name: string) => source(name).match(/title: '([^']+)'/)![1];
+
+	async function openScenario(name: string, scheme: 'light' | 'dark' = 'light') {
+		const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme, hasTouch: true });
+		const page = await context.newPage();
+		await page.goto(`${base}?scenario=${name}`);
+		await page.waitForSelector('html[data-ready="1"]');
+		return { page, context };
+	}
+
+	it('is reached from its row in the home', async () => {
+		const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+		const page = await context.newPage();
+		try {
+			await page.goto(base);
+			await page.waitForSelector('html[data-ready="1"]');
+			await page.click('a.t-row[href^="?scenario=NavigatedSheet&"]');
+			await page.waitForSelector('ol li');
+			expect(await page.textContent('h1')).toBe(title('NavigatedSheet'));
+		} finally {
+			await context.close();
+		}
+	}, 60000);
+
+	it('says what to review, in numbered steps, and opens the scenario with a block button', async () => {
+		for (const name of device) {
+			const { page, context } = await openScenario(name);
+			try {
+				expect(await page.textContent('h1'), name).toBe(title(name));
+				expect(await page.$$eval('ol li', (items) => items.map((item) => item.textContent!.replace(/^\d+/, '').trim())), name).toEqual(steps(name));
+				expect(await page.$$eval('ol li b', (marks) => marks.map((mark) => mark.textContent)), name).toEqual(steps(name).map((_, i) => String(i + 1)));
+				const open = page.locator('a.t-btn.t-btn--primary.t-btn--block');
+				expect(await open.textContent(), name).toBe('Abrir escenario');
+				expect(await open.getAttribute('href'), name).toBe(`?fixture=${name}&theme=light`);
+				expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), name).toBe(true);
+			} finally {
+				await context.close();
+			}
+		}
+	}, 120000);
+
+	it('opens the scenario on the whole screen, and going back returns to the steps', async () => {
+		const { page, context } = await openScenario('LongPageLayers');
+		try {
+			await page.click('a.t-btn--primary');
+			await page.waitForSelector('html[data-ready="1"] .t-sheet');
+			expect(await page.locator('ol').count()).toBe(0);
+			await page.goBack();
+			await page.waitForSelector('ol li');
+			expect(await page.textContent('h1')).toBe(title('LongPageLayers'));
+		} finally {
+			await context.close();
+		}
+	}, 60000);
+
+	it('goes back to the home from its arrow and changes the theme from its button, passing it to the scenario', async () => {
+		const { page, context } = await openScenario('NavigatedSheet');
+		try {
+			await page.click('button[aria-label="Cambiar a oscuro"]');
+			expect(await page.getAttribute('a.t-btn--primary', 'href')).toBe('?fixture=NavigatedSheet&theme=dark');
+			await page.click('a[aria-label="Regresar"]');
+			await page.waitForSelector('input[type="search"]');
+			expect(await page.getAttribute('.telar', 'data-theme')).toBe('dark');
+		} finally {
+			await context.close();
+		}
+	}, 60000);
+
+	it('says so when the scenario does not exist, and leaves a way back', async () => {
+		const { page, context } = await openScenario('Nothing');
+		try {
+			expect(await page.textContent('main, .page')).toContain('No hay un escenario llamado Nothing');
+			expect(await page.locator('a[aria-label="Regresar"]').count()).toBe(1);
+		} finally {
+			await context.close();
+		}
+	}, 60000);
+});
+
