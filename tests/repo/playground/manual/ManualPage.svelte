@@ -17,7 +17,7 @@
 				{#if docs}<p class="crumb" data-crumb>{page.group} / {page.title}</p>{/if}
 				<h1>{page.title}</h1>
 				{@render toc()}
-				{#if page.group === 'Components'}<ComponentPage {page} {docs} {mode} />{/if}
+				{#if page.group === 'Components'}<ComponentPage {page} {docs} {mode} {view} />{/if}
 				<Body />
 			{:else}
 				<h1>Not found</h1>
