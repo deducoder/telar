@@ -1,0 +1,85 @@
+import type { Docs } from './types';
+
+/** The page of the board 01 Buttons: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
+export const docs: Docs = {
+	import: "import Button from 'telar/components/Button.svelte';",
+	status: "Decided",
+	layer: "Layer 2 · System",
+	sections: [
+		{
+			id: "variants",
+			level: 2,
+			title: "Variants",
+			blocks: [
+				{ type: 'text', text: "Cinco variantes. El acento solo pinta la primaria: es el brocado medido de la portada." },
+				{ type: 'demo', id: "variants", piece: "Button" },
+			]
+		},
+		{
+			id: "states",
+			level: 2,
+			title: "States",
+			blocks: [
+				{ type: 'text', text: "Hover y pressed salen de la regla de 05 Interaction states. El foco es un anillo de 1.5 que sigue la forma." },
+				{ type: 'demo', id: "states", piece: "Button" },
+			]
+		},
+		{
+			id: "sizes",
+			level: 2,
+			title: "Sizes",
+			blocks: [
+				{ type: 'text', text: "Dos alturas y un ancho completo. 44 es el mínimo de toque en cualquier caso." },
+				{ type: 'demo', id: "sizes", piece: "Button" },
+			]
+		},
+		{
+			id: "icon-button",
+			level: 2,
+			title: "Icon button",
+			blocks: [
+				{ type: 'text', text: "Un icono solo, 44 de toque. Lleva siempre nombre accesible (aria-label)." },
+				{ type: 'demo', id: "icon-button", piece: "Button" },
+			]
+		},
+		{
+			id: "floating-action",
+			level: 2,
+			title: "Floating action",
+			blocks: [
+				{ type: 'text', text: "Una primaria en el nivel 2: tapa contenido, así que lleva sombra. Al desplazar se pliega a 56 y deja solo el icono." },
+				{ type: 'demo', id: "floating-action", piece: "Button", screen: 440 },
+			]
+		},
+		{
+			id: "with-a-tab-bar-at-the-top",
+			level: 3,
+			title: "With a tab bar · at the top",
+			blocks: [
+				{ type: 'text', text: "Extendido: dice qué crea." },
+				{ type: 'demo', id: "with-a-tab-bar-at-the-top", piece: "Button", phone: { gap: 16 } },
+			]
+		},
+		{
+			id: "with-a-tab-bar-scrolled",
+			level: 3,
+			title: "With a tab bar · scrolled",
+			blocks: [
+				{ type: 'text', text: "Plegado a 56 para tapar menos de la lista." },
+				{ type: 'demo', id: "with-a-tab-bar-scrolled", piece: "Button", phone: { gap: 16, scrolled: -120 } },
+				{ type: 'rules', items: ["Con barra de pestañas, el FAB va a la derecha y 16 arriba de la barra. Nunca al centro ni encima de la barra, y nunca a su lado.", "Arriba de la lista va extendido, con texto (\"Nuevo elemento\"). Al bajar más de 24 se pliega a 56 y al subir o llegar arriba se extiende, en 200 ms con el token de plegar: el texto se encoge y se desvanece y el botón se cierra hacia su borde derecho, sin saltos. Se oculta mientras se ve la barra de resumen.", "La lista reserva al final el alto de la barra, el FAB y 16, para que el último elemento se pueda tocar.", "Uno por pantalla, solo en pantallas cuyo trabajo principal es crear. Si la pantalla ya tiene un botón principal abajo, no lleva FAB.", "Barra y FAB quedan en nivel 2, separados: la barra lleva a lugares y el FAB actúa en esta pantalla. Una hoja abierta tapa a los dos."] },
+			]
+		},
+		{
+			id: "link",
+			level: 2,
+			title: "Link",
+			blocks: [
+				{ type: 'text', text: "Navega a otro lugar; no hace una acción. Si cambia datos, es un botón. Un solo enlace, y el contexto decide la línea: suelto (su propia línea, una fila, un pie) va en acento y la línea aparece en hover; dentro de un párrafo (<code>d-link--inline</code>) va en el color del texto con la línea al 40 % y toma el acento en hover." },
+				{ type: 'demo', id: "link", piece: "Link" },
+			]
+		},
+	],
+	which: { head: ["Need", "Use", "Not"], rows: [["La acción que completa la pantalla", "Primary, una sola por pantalla", "Dos primarias juntas"], ["Una salida o alternativa a la principal", "Secondary", "Primary en gris"], ["Una acción menor o repetida en una lista", "Text o Small", "Primary en cada fila"], ["Quitar algo", "Text danger que abre una confirmación; Destructive dentro de ella", "Destructive suelto en la pantalla"], ["Ir a otra página", "Link", "Botón que solo navega"], ["Crear desde una lista larga", "Floating action", "Un botón al final de la lista"]] },
+	rules: ["Una pantalla tiene una sola primaria: es su camino principal (One main path).", "La etiqueta es un verbo con lo que hace: Guardar, Crear, Eliminar. Nada de \"Aceptar\" o \"Sí\".", "Dos botones juntos: la primaria a la derecha en desktop y arriba en móvil cuando se apilan.", "Un botón desactivado explica por qué cerca de él; si no se puede explicar, mejor no mostrarlo.", "El botón flotante es el único botón con sombra fuera de una barra: sube porque tapa la lista.", "Un enlace dentro de texto corrido siempre lleva su línea: el acento no llega a 3:1 contra el texto en ningún acento y modo (WCAG 1.4.1). Suelto la omite porque su posición ya dice que es un enlace."]
+};

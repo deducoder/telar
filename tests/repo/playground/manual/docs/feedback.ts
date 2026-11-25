@@ -1,0 +1,77 @@
+import type { Docs } from './types';
+
+/** The page of the board 07 Feedback: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
+export const docs: Docs = {
+	import: "import 'telar/styles/telar.css';",
+	status: "Decided",
+	layer: "Layer 2 · System",
+	sections: [
+		{
+			id: "badge",
+			level: 2,
+			title: "Badge",
+			blocks: [
+				{ type: 'text', text: "Un estado corto pegado a algo. Los tonos de estado llevan el mismo icono que su notice, así la señal no depende solo del color. Neutral, acento y borrador van sin icono." },
+				{ type: 'demo', id: "badge", piece: "Badge" },
+			]
+		},
+		{
+			id: "notice",
+			level: 2,
+			title: "Notice",
+			blocks: [
+				{ type: 'text', text: "Un mensaje en la página que se queda hasta que la situación cambia. Cuatro tonos y una versión que se toca." },
+				{ type: 'demo', id: "notice", piece: "Notice" },
+			]
+		},
+		{
+			id: "toast",
+			level: 2,
+			title: "Toast",
+			blocks: [
+				{ type: 'text', text: "Nivel 4: flota sobre todo, también sobre una hoja abierta. Dice que algo pasó y se va solo en cuatro segundos." },
+				{ type: 'demo', id: "toast", piece: "Badge" },
+			]
+		},
+		{
+			id: "empty-state",
+			level: 2,
+			title: "Empty state",
+			blocks: [
+				{ type: 'text', text: "Lo que se ve cuando no hay nada. Centrado porque es un bloque solo (10 Layout). Dice qué falta y ofrece el primer paso." },
+				{ type: 'demo', id: "empty-state", piece: "Empty" },
+			]
+		},
+		{
+			id: "loading-and-progress",
+			level: 2,
+			title: "Loading and progress",
+			blocks: [
+				{ type: 'text', text: "El esqueleto respeta la forma de lo que viene. El medidor dice cuánto falta cuando se sabe." },
+				{ type: 'demo', id: "loading-and-progress", piece: "Badge" },
+			]
+		},
+		{
+			id: "steps",
+			level: 2,
+			title: "Steps",
+			blocks: [
+				{ type: 'text', text: "Dónde va un proceso de pocos pasos que avanza solo: lo que ya pasó, lo que pasa ahora y lo que falta. Se mira, no se toca." },
+				{ type: 'demo', id: "steps", piece: "Badge" },
+				{ type: 'rules', items: ["Steps es para procesos de 3 a 5 pasos que avanzan solos. Si la persona llena los pasos, es otra cosa: secciones de una hoja.", "Segmented va bajo el título que dice el estado actual en voz, nunca sola. Tramos de 4 con 4 de separación, radio 999; hechos y actual en acento, pendientes en line. El nombre actual en texto y 500; los demás en muted, 12.", "Compact es la misma barra sin nombres, para un aviso en una pantalla que no es del proceso. El paso va en el texto del aviso (\"En revisión · paso 2 de 4\"), y el aviso lleva al seguimiento.", "Los tramos separados la distinguen del medidor: el medidor es continuo y dice cuánto; Steps es por tramos y dice en qué paso.", "Si el proceso se detiene, el tramo donde paró va en peligro con su nombre (Cancelada); los siguientes quedan vacíos.", "Es una lista ordenada con aria-current=\"step\" en el actual. En compact los nombres siguen en el código, ocultos a la vista."] },
+			]
+		},
+		{
+			id: "code-display",
+			level: 2,
+			title: "Code display",
+			blocks: [
+				{ type: 'text', text: "Un código corto que la persona muestra, dicta, copia o deja escanear para identificar algo. Se ve igual en cualquier etapa: lo que cambia es el título de arriba, no la pieza. El QR es ilustrativo." },
+				{ type: 'demo', id: "code-display", piece: "Badge" },
+				{ type: 'rules', items: ["Una sola forma en todas las etapas: QR arriba y código debajo, con el mismo tamaño. La persona encuentra su código siempre en el mismo lugar.", "El QR va en una teja clara de 200 con radio 16 y 16 de zona quieta, oscuro sobre claro en los dos modos: un lector no lee un QR invertido. Es la única excepción a la paridad. En claro, la teja lleva un borde de line.", "El código va en mono, 500, 32, con 0.2em entre letras, y a su lado el botón de copiar en plain. Debajo, una línea en muted que dice para qué sirve.", "Códigos de 4 a 6 caracteres, en mayúsculas y sin caracteres que se confunden al dictarlos (0 y O, 1 e I).", "El código siempre está en texto, no solo en el QR, y se anuncia letra por letra. Copiar confirma con un toast.", "Compact para filas y tarjetas: QR de 64 y código en 24, con copiar. No es para escanear de lejos: lleva a la pantalla completa."] },
+			]
+		},
+	],
+	which: { head: ["Situation", "Use"], rows: [["El estado de un elemento", "Badge"], ["Un código que se muestra, dicta o escanea", "Code display; compact en una fila o tarjeta"], ["En qué paso va un proceso que avanza solo", "Steps; compact dentro de un notice fuera de su pantalla"], ["Algo que la persona debe saber mientras siga así", "Notice"], ["Confirmar que una acción terminó", "Toast"], ["Un error al guardar que se puede reintentar", "Notice error con la acción, o Toast si se reintenta solo"], ["Una lista vacía", "Empty state"], ["Contenido que tarda menos de un segundo", "Nada"], ["Contenido que tarda más", "Skeleton"]] },
+	rules: ["Cada tono lleva icono y palabra, no solo color (14 Accessibility).", "El texto de un mensaje dice qué pasó y qué hacer, en ese orden.", "Un toast nunca lleva lo único que la persona necesita leer: si es importante, es un notice.", "Un solo toast a la vez; el nuevo reemplaza al anterior.", "Un toast lleva como máximo una acción, y solo Deshacer, en texto subrayado; con ella dura 6 s en vez de 4. En desktop va arriba al centro, con 432 de ancho máximo.", "El icono de inicio acompaña al título, así que se alinea con la primera línea: si el texto crece a dos o tres líneas, el icono se queda con el título. El chevron representa toda la pieza, así que va centrado. Es la misma regla que en filas y líneas."]
+};

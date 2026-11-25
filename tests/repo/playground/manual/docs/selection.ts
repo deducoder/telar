@@ -1,0 +1,83 @@
+import type { Docs } from './types';
+
+/** The page of the board 02 Selection: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
+export const docs: Docs = {
+	import: "import OptionGroup from 'telar/components/OptionGroup.svelte';",
+	status: "Decided",
+	layer: "Layer 2 · System",
+	sections: [
+		{
+			id: "pill-and-segmented",
+			level: 2,
+			title: "Pill and segmented",
+			blocks: [
+				{ type: 'text', text: "Las dos marcan lo elegido con el tinte del acento, no con un anillo." },
+				{ type: 'demo', id: "pill-and-segmented", piece: "Pill", caption: "Pill filtra o elige entre opciones sueltas. Segmented cambia la vista entre dos a cuatro opciones fijas." },
+			]
+		},
+		{
+			id: "common-choices",
+			level: 3,
+			title: "Common choices",
+			blocks: [
+				{ type: 'text', text: "De dos a cuatro opciones cortas y fijas, de una sola elección: se reparten el ancho por partes iguales." },
+				{ type: 'demo', id: "common-choices", piece: "Pill" },
+			]
+		},
+		{
+			id: "switch",
+			level: 2,
+			title: "Switch",
+			blocks: [
+				{ type: 'text', text: "Aplica el cambio en el momento. Siempre va en una línea con su etiqueta a la izquierda." },
+				{ type: 'demo', id: "switch", piece: "Switch" },
+			]
+		},
+		{
+			id: "check-and-radio",
+			level: 2,
+			title: "Check and radio",
+			blocks: [
+				{ type: 'text', text: "Check para varias opciones, radio para una. 20 de pieza, 44 de toque con su etiqueta." },
+				{ type: 'demo', id: "check-and-radio", piece: "CheckRadio" },
+			]
+		},
+		{
+			id: "choice-row",
+			level: 2,
+			title: "Choice row",
+			blocks: [
+				{ type: 'text', text: "Una opción con su etiqueta en una fila de 52. El anillo de 1.5 en acento marca la elegida, así se ve aunque la fila tenga detalle." },
+				{ type: 'demo', id: "choice-row", piece: "Choice" },
+			]
+		},
+		{
+			id: "with-a-second-line",
+			level: 3,
+			title: "With a second line",
+			blocks: [
+				{ type: 'text', text: "Cuando la opción necesita decir dónde, cuándo o cuánto tarda, la etiqueta lleva una segunda línea en 13 muted. El detalle corto se queda a la derecha." },
+				{ type: 'demo', id: "with-a-second-line", piece: "Choice" },
+			]
+		},
+		{
+			id: "swatch",
+			level: 2,
+			title: "Swatch",
+			blocks: [
+				{ type: 'demo', id: "swatch", piece: "OptionGroup", caption: "Elige un color de un conjunto cerrado. El anillo, en el contorno del botón Secondary, marca el elegido sin pesar más que el color; el nombre va al lado o en su etiqueta." },
+			]
+		},
+		{
+			id: "days-of-the-week",
+			level: 2,
+			title: "Days of the week",
+			blocks: [
+				{ type: 'text', text: "Elige uno o varios días. Siete círculos de 40 con dos letras y 8 entre ellos: 7 × 40 + 6 × 8 = 328, el ancho de un teléfono de 360." },
+				{ type: 'demo', id: "days-of-the-week", piece: "Days" },
+			]
+		},
+	],
+	which: { head: ["Need", "Use"], rows: [["Prender o apagar algo que aplica ya", "Switch"], ["Elegir varias opciones en un formulario que se guarda", "Check o Choice row · several"], ["Elegir una opción entre dos a seis", "Radio o Choice row · one"], ["Más de seis opciones de una", "Una hoja de selección (05 Surfaces)"], ["Elegir varias de más de seis en un formulario", "Una fila con las elegidas (\"Dos, Cinco\" · \"2 de 9\") que abre su sección con choice rows · several"], ["Elegir días de la semana", "Days"], ["Elegir un valor entre dos a cuatro opciones comunes", "Pills a todo el ancho (Common choices)"], ["Filtrar una lista", "Pill"], ["Cambiar entre vistas fijas", "Segmented"]] },
+	rules: ["Elegido en una fila (choice row) es anillo; elegido en una píldora o segmento es tinte. Así lo elegido se ve aunque la fila tenga detalle o fondo.", "Un switch nunca espera a un botón Guardar; si el cambio necesita guardarse, es un check.", "Fuera de un formulario, elegir entre dos y cuatro opciones que aplican ya (como el tema: Automático, Claro, Oscuro) va en pills a todo el ancho (Common choices) y aplica al tocar, igual que el switch. Dentro de un formulario, la misma elección espera a Guardar.", "Toda la fila responde al toque, no solo la pieza de 20.", "Una opción que no se puede elegir se queda visible, apagada y con la razón en su detalle.", "Días: dos letras (Lu, Ma, Mi, Ju, Vi, Sá, Do) con el nombre completo en aria-label; una sola letra no sirve (Martes y Miércoles serían M). Lo elegido es tinte, como la pill. Debajo, la ayuda dice en palabras lo que quedó (\"Martes y jueves\", \"De lunes a viernes\", \"Todos los días\").", "Las opciones comunes (de dos a cuatro, cortas, fijas y de una sola elección) van a todo el ancho, en partes iguales con 8 entre ellas y el texto centrado, para no dejar hueco. Filtros que se suman, listas que cambian o textos largos siguen a su ancho. Si cambia lo que se ve debajo, es Segmented.", "Choice row con segunda línea (t-choice--2): nombre en 16 y debajo, en 13/18 muted, lo que distingue la opción (dirección, horario, tiempo). Puede partirse en dos renglones; más que eso va en lo que abre la opción. El detalle corto (precio) sigue a la derecha y el control se centra con el bloque. Apagada: is-off con la insignia muted en lugar del detalle."]
+};

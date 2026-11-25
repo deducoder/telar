@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openManual, type FixturePage } from './browser/harness';
+import { closeHarness, openManual, openPiece, type FixturePage } from './browser/harness';
 
 afterAll(closeHarness);
 
@@ -9,7 +9,7 @@ const own = (page: FixturePage) =>
 		const main = document.querySelector('.main')!;
 		return [...main.querySelectorAll('h2, h3')]
 			.filter((heading) => !heading.parentElement?.closest('[data-state], [data-theme]') || !main.contains(heading.parentElement.closest('[data-state], [data-theme]')))
-			.map((heading) => ({ title: heading.textContent!.trim(), id: heading.id, sub: heading.tagName === 'H3' }));
+			.map((heading) => ({ title: [...heading.childNodes].filter((node) => !(node instanceof Element && node.matches('a.anchor'))).map((node) => node.textContent).join('').trim(), id: heading.id, sub: heading.tagName === 'H3' }));
 	});
 const marked = (page: FixturePage) => page.raw.$$eval('nav[aria-label="En esta página"] a[aria-current]', (links) => links.map((link) => link.textContent));
 const topOf = (page: FixturePage, id: string) => page.raw.evaluate((target) => document.getElementById(target)!.getBoundingClientRect().top, id);
@@ -41,7 +41,7 @@ for (const theme of ['light', 'dark'] as const) {
 		it('marks the section on screen as the page goes down, in the accent of the mode', async () => {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme });
 			try {
-				expect(await marked(page)).toEqual(['Check and radio']);
+				expect(await marked(page)).toEqual(['Pill and segmented']);
 				const second = (await own(page))[3];
 				await scrollTo(page, await yOf(page, second.id, 80));
 				await page.raw.waitForFunction((title) => document.querySelector('aside.toc a[aria-current]')?.textContent === title, second.title);
@@ -92,7 +92,7 @@ for (const theme of ['light', 'dark'] as const) {
 		});
 
 		it('draws nothing for a page with fewer than two sections', async () => {
-			const page = await openManual('components/locked-row', { width: 1440, height: 900, theme });
+			const page = await openPiece('SidePanel', { width: 1440, height: 900, theme });
 			try {
 				expect(await page.raw.locator('aside.toc, .t-tocrow').count()).toBe(0);
 			} finally {
@@ -107,7 +107,7 @@ for (const theme of ['light', 'dark'] as const) {
 			try {
 				expect(await page.raw.locator('aside.toc, nav[aria-label="En esta página"]').count()).toBe(0);
 				const row = page.raw.locator('.tocrow .t-tocrow');
-				expect((await row.textContent())?.trim()).toBe('En esta páginaCheck and radio');
+				expect((await row.textContent())?.trim()).toBe('En esta páginaPill and segmented');
 				expect((await page.rect('h1')).bottom).toBeLessThanOrEqual((await page.rect('.t-tocrow')).top);
 				expect((await page.rect('.t-tocrow')).height).toBe(56);
 				const second = (await own(page))[2];
