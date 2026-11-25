@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
+	import ComponentPage from './ComponentPage.svelte';
 	import ManualFrame from './ManualFrame.svelte';
 	import type { ManualPage } from './pages';
 	import { address, home } from './routes';
@@ -13,6 +14,7 @@
 		<main>
 			{#if page && Body}
 				<h1>{page.title}</h1>
+				{#if page.group === 'Components'}<ComponentPage {page} />{/if}
 				<Body />
 			{:else}
 				<h1>Not found</h1>
