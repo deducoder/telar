@@ -157,3 +157,40 @@ describe('the theme of a component', () => {
 		}
 	}, 90000);
 });
+
+describe('what each piece of a component says it is', () => {
+	const readme = readFileSync(fileURLToPath(new URL('../../README.md', import.meta.url)), 'utf8');
+	/** The first paragraph of prose of the section `### Name` of the README, or none when the piece has no section. */
+	const said = (name: string): string | undefined => {
+		const at = readme.indexOf(`\n### ${name}\n`);
+		if (at < 0) return undefined;
+		const body = readme.slice(at + 1).split('\n').slice(1).join('\n').split(/\n#{1,3} /)[0].replace(/```[\s\S]*?```/g, '');
+		const first = body.split(/\n{2,}/).map((one) => one.trim()).find((one) => one && !/^Textos? del producto/.test(one));
+		if (!first) return undefined;
+		return first.length <= 240 ? first : first.slice(0, first.search(/\.(\s|$)/) + 1) || first;
+	};
+
+	it('reads the first paragraph of its section in the README, whole or up to its first full stop, and says nothing of the pieces that have none', async () => {
+		const page = await openManual('components/selection', { width: 1440, height: 900 });
+		let told = 0;
+		try {
+			for (const one of boards) {
+				await page.raw.goto(page.raw.url().replace(/doc=[^&]*/, `doc=${one.path}`));
+				await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached', timeout: 90000 });
+				for (const piece of piecesOf(one.board)) {
+					const text = page.raw.locator(`[data-piece="${piece.name}"] > p[data-piece-description]`);
+					const expected = said(piece.name);
+					if (expected === undefined) expect(await text.count(), `${piece.name} has no section in the README`).toBe(0);
+					else {
+						told++;
+						expect((await text.textContent())!.replace(/\s+/g, ' ').trim(), piece.name).toBe(expected.replace(/`/g, '').replace(/\s+/g, ' '));
+						expect((await text.textContent())!.length, piece.name).toBeLessThanOrEqual(Math.max(expected.length, 240));
+					}
+				}
+			}
+			expect(told).toBeGreaterThan(30);
+		} finally {
+			await page.close();
+		}
+	}, 300000);
+});

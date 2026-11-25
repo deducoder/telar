@@ -16,6 +16,11 @@
 
 <section data-piece={section.name}>
 	<h2>{section.piece.title}</h2>
+	{#if section.description}
+		<p data-piece-description>
+			{#each section.description.split('`') as part, index}{#if index % 2}<code>{part}</code>{:else}{part}{/if}{/each}
+		</p>
+	{/if}
 	<div class="states"><Gallery {mode} /></div>
 </section>
 
@@ -30,6 +35,11 @@
 	h2 {
 		margin: 0;
 		font: 400 26px/34px var(--font-title);
+	}
+	p {
+		margin: 0;
+		font: 400 15px/22px var(--font-text);
+		color: var(--text-muted);
 	}
 	.states {
 		display: flex;

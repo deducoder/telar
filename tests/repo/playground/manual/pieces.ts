@@ -1,6 +1,7 @@
 import type { Component } from 'svelte';
 import type { Piece } from '../PiecePage.svelte';
 import { boardOf } from './components';
+import { describePiece } from './readme';
 
 type Gallery = Component<{ mode?: 'light' | 'dark' }>;
 
@@ -9,6 +10,8 @@ export interface Section {
 	/** The name of the file of the piece (`Switch`), the same one `?piece=` takes. */
 	name: string;
 	piece: Piece;
+	/** What the README says it is, read when the manual is built: none for a piece that is only CSS. */
+	description?: string;
 	gallery: Gallery;
 }
 
@@ -24,6 +27,6 @@ export async function sectionsOf(path: string): Promise<Section[]> {
 		Object.keys(infos)
 			.filter((file) => infos[file].board === board)
 			.sort((a, b) => nameOf(a).localeCompare(nameOf(b)))
-			.map(async (file) => ({ name: nameOf(file), piece: infos[file], gallery: await galleries[file]() }))
+			.map(async (file) => ({ name: nameOf(file), piece: infos[file], description: describePiece(nameOf(file)), gallery: await galleries[file]() }))
 	);
 }
