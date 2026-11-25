@@ -417,6 +417,11 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-card-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .t-card-foot:has(>:only-child){grid-template-columns:1fr}
 .t-card-foot>.t-btn{margin:0;width:100%;align-self:stretch}
+/* The two decisions share the foot in equal columns that may shrink below their label, which then stays inside its button; in a column of 280 (240 of foot) they also give up 16 of padding each. */
+.t-card-foot{container-type:inline-size}
+.t-card-foot:not(:has(>:only-child)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.t-card-foot>.t-btn{min-width:0;overflow:hidden}
+@container (max-width:275px){.t-card-foot:not(:has(>:only-child))>.t-btn{padding:0 16px}}
 .t-card--photo{padding:6px 6px 16px;gap:0}
 .t-card--photo>.ph{display:block;aspect-ratio:4/3;border-radius:var(--radius-inner)}
 .t-card--photo>h4{margin:14px 14px 0;font:400 20px/28px var(--font-title)}
