@@ -65,6 +65,8 @@
 		overflow: hidden;
 		margin-top: 8px;
 		scroll-margin-top: 80px;
+		/* What an example layers (a menu, a sheet, a raised row) stays inside it: the bars of the manual are above every example */
+		isolation: isolate;
 	}
 	.stage {
 		display: flex;
