@@ -9,9 +9,9 @@ export const slug = (text: string): string =>
 		.replace(/[^a-z0-9]+/g, '-')
 		.replace(/^-+|-+$/g, '') || 'section';
 
-/** Whether a heading belongs to an example (a state of a gallery, a frame in a mode of its own) and not to the page. */
+/** Whether a heading belongs to an example (a state of a gallery, a demo of a page of components, a frame in a mode of its own) and not to the page. */
 const inExample = (heading: Element, root: Element): boolean => {
-	const frame = heading.parentElement?.closest('[data-state], [data-theme]');
+	const frame = heading.parentElement?.closest('[data-state], [data-theme], [data-demo]');
 	return !!frame && root.contains(frame);
 };
 

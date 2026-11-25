@@ -1,0 +1,56 @@
+import type { Docs } from './types';
+
+/** The page of the board 03 Inputs: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
+export const docs: Docs = {
+	import: "import CodeInput from 'telar/components/CodeInput.svelte';",
+	status: "Decided",
+	layer: "Layer 2 · System",
+	sections: [
+		{
+			id: "field",
+			level: 2,
+			title: "Field",
+			blocks: [
+				{ type: 'text', text: "Etiqueta arriba, campo de 52 en surface-alt y ayuda abajo. El error cambia el borde y dice cómo arreglarlo." },
+				{ type: 'demo', id: "field", piece: "Field" },
+			]
+		},
+		{
+			id: "field-parts",
+			level: 2,
+			title: "Field parts",
+			blocks: [
+				{ type: 'text', text: "Al inicio, un icono que ilustra el dato o un prefijo; al final, un botón de icono que hace algo. El texto de varias líneas crece desde 104." },
+				{ type: 'demo', id: "field-parts", piece: "Field" },
+			]
+		},
+		{
+			id: "number-range-and-upload",
+			level: 2,
+			title: "Number, range and upload",
+			blocks: [
+				{ type: 'demo', id: "number-range-and-upload", piece: "CodeInput" },
+			]
+		},
+		{
+			id: "upload-menu",
+			level: 2,
+			title: "Upload menu",
+			blocks: [
+				{ type: 'text', text: "Con imagen, tocar la pieza abre un menú: Elegir otra y Quitar. Nada vive fuera de la caja. En un perfil la foto va centrada (identidad, 10 Layout) y su menú se centra bajo ella; en cualquier otro lugar la foto va a la izquierda y el menú se alinea con su borde." },
+				{ type: 'demo', id: "upload-menu", piece: "CodeInput" },
+			]
+		},
+		{
+			id: "code-field",
+			level: 2,
+			title: "Code field",
+			blocks: [
+				{ type: 'text', text: "Para un código de largo fijo: una caja por carácter, centradas como bloque. La etiqueta y la ayuda se quedan a la izquierda." },
+				{ type: 'demo', id: "code-field", piece: "Field" },
+				{ type: 'rules', items: ["Tantas cajas como caracteres tiene el código; la ayuda ya no tiene que decir cuántos son, solo qué se acepta (\"Solo letras y números\").", "Por dentro es un solo campo: pegar funciona, se pasa a mayúsculas, avanza solo de caja en caja y, al llenar la última, busca.", "Cajas de 56 × 64, radio 16, con el código en mono 500 de 28. Las cajas son un bloque solo en su eje: van centradas (10 Layout)."] },
+			]
+		},
+	],
+	rules: ["Stepper o stepper chico: si lleva etiqueta y está solo, es el de 44 (elegir una cantidad antes de que exista la cosa; en el mínimo, el menos se desactiva). Si vive dentro de una línea con nombre y precio, es el chico (04 Lists, Line items; en 1, el menos se vuelve quitar). Nunca el chico en un formulario para ahorrar espacio, ni el de 44 dentro de una línea.", "El texto de varias líneas crece solo con lo escrito, de 104 a 240; después se desplaza por dentro. No lleva esquina de arrastre.", "Stepper: mantener presionado repite (tras 400 ms, cada 100 ms). El máximo lo pone el producto: al llegar, el más se apaga y, si lleva etiqueta, la ayuda dice el rango (\"De 1 a 10.\"). El número no se escribe; para cantidades grandes se usa un campo numérico.", "Upload con imagen: hover o foco oscurecen la caja y dicen Editar; en el teléfono no hay hover y la imagen se ve limpia. Tocarla abre el menú Elegir otra · Quitar. La ayuda dice tipos y tamaño (\"JPG, PNG o WebP, hasta 10 MB.\"); un archivo que no cabe es error en la ayuda y la caja dice Elegir otra.", "Toda entrada tiene etiqueta visible. El placeholder da un ejemplo, no reemplaza la etiqueta.", "El error aparece al salir del campo o al enviar, nunca mientras se escribe la primera vez.", "El mensaje de error dice qué falta y cómo seguir, en una línea.", "Dentro de un grupo o tarjeta (nivel 1) el campo pasa a surface; dentro de un nivel 2, a surface-inset.", "El teclado sigue al dato: numérico para montos y cantidades, correo para correos.", "Izquierda ilustra: icono de 20 en <code>text-muted</code>, decorativo y sin toque (buscar, horario, fecha, teléfono), o un prefijo como <code>$</code>. Solo cuando ayuda a reconocer el dato de un vistazo; nombre, correo y notas no llevan.", "Derecha actúa: botón de icono con área de 44 y <code>aria-label</code> (mostrar contraseña, borrar, escanear). Una unidad de texto al final (min, kg) es la única excepción.", "Un elemento por lado como máximo, y nunca cambian de lado. En un rango, ambos extremos llevan el mismo icono."]
+};

@@ -30,7 +30,7 @@ describe.each(names)('the page of the board %s is written from its board and dra
 		const docs = await load();
 		const page = await openManual(`components/${name}`, { ...size });
 		try {
-			const titles = (await page.raw.locator('main h2, main h3').allTextContents()).map((one) => one.replace(/\s*#$/, ''));
+			const titles = (await page.raw.locator('main h2:not([data-demo] *), main h3:not([data-demo] *)').allTextContents()).map((one) => one.replace(/\s*#$/, ''));
 			expect(titles).toEqual([...docs.sections.map((one) => one.title), ...(docs.which ? ['Which one'] : []), ...(docs.rules ? ['Rules'] : [])]);
 			expect(await page.raw.locator('[data-demo]').count()).toBe(demos(docs).length);
 			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
