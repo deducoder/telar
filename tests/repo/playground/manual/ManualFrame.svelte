@@ -94,7 +94,7 @@
 
 <svelte:window onkeydown={shortcut} />
 
-<Theme storageKey={THEME_KEY} bind:choice={theme.choice} {...theme.attrs}>
+<Theme storageKey={THEME_KEY} bind:choice={theme.choice} {...theme.attrs} {@attach theme.canvas}>
 	<div class="dx" class:narrow={narrow.current} class:withrow={!wide.current}>
 		<header class="t-topbar" class:t-topbar--compact={narrow.current}>
 			{#if narrow.current}
