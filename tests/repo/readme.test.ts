@@ -546,6 +546,7 @@ describe('README says each component page of the manual is one board of the canv
 	it('says an example is the loose component with no device mock and opens full screen, with its own address, the safe areas and a way back', () => {
 		expect(text).toContain('Cada ejemplo es el componente suelto e interactivo, sin maqueta de teléfono ni de ningún dispositivo');
 		expect(text).toContain('el toast se repite en ciclo y se pausa con un botón');
+		expect(text).toContain('Un ejemplo más ancho que su caja, como los estados de Buttons en el teléfono, se desliza de lado dentro de ella hasta su último elemento, y la página nunca se desliza de lado');
 		expect(text).toContain('"Abrir a pantalla completa"');
 		expect(text).toContain('`?screen=components/selection/switch`');
 		expect(text).toContain('`env(safe-area-inset-*)`');

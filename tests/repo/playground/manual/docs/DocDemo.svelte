@@ -71,6 +71,8 @@
 		align-items: stretch;
 		gap: 16px;
 		padding: 40px 48px;
+		/* An example wider than its box slides sideways inside it, never the page */
+		overflow-x: auto;
 	}
 	/* A layer that covers its screen is drawn over a box that contains it: the veil and the sheet fill the box, not the page */
 	.stage.screen {
@@ -88,10 +90,11 @@
 		width: auto;
 		align-self: stretch;
 	}
+	/* Centred while it fits; wider than its box, it starts at its left edge so a slide reaches all of it */
 	.stage > :global(*) {
 		max-width: 560px;
 		width: 100%;
-		align-self: center;
+		align-self: safe center;
 	}
 	.bar {
 		display: flex;
