@@ -642,7 +642,7 @@ Estas piezas son elementos nativos o contenedores: no tienen componente. Se usan
 | Wide photo card | `t-card--wide` |
 | Featured photo card | `t-card--feature` |
 
-La barra superior de un sitio de documentación (`t-topbar`, 10 Docs), como la del playground: la marca con su versión a la izquierda (`t-topbar-brand`, con un `t-badge`), y a la derecha la búsqueda (`t-search`, un botón de 280 con su texto y el atajo en un `kbd`) y botones de icono de 44 (`t-iconbtn`) para el tema y el repositorio. Mide 64 con 24 a los lados; `t-topbar--compact` mide 56 con 8 a los lados, la búsqueda pasa a un botón de icono y los botones van sin fondo (`t-iconbtn--plain`). El ancho en que se compacta (720 en el playground) lo decide quien la usa: no es un punto de corte del sistema. No es la cabecera de una app (esa es 06 Navigation y 09 Desktop).
+La barra superior de un sitio de documentación (`t-topbar`, 10 Docs), como la del playground: la marca con su versión a la izquierda (`t-topbar-brand`, con un `t-badge`), y a la derecha la búsqueda (`t-search`, un botón de 280 con su texto y, cuando el producto lo conecta, el atajo en un `kbd`) y botones de icono de 44 (`t-iconbtn`) para el tema y el repositorio. Mide 64 con 24 a los lados; `t-topbar--compact` mide 56 con 8 a los lados, la búsqueda pasa a un botón de icono y los botones van sin fondo (`t-iconbtn--plain`). El ancho en que se compacta (720 en el playground) lo decide quien la usa: no es un punto de corte del sistema. No es la cabecera de una app (esa es 06 Navigation y 09 Desktop).
 
 El marcado de cada pieza (qué elemento lleva cada clase y qué atributos de accesibilidad) está en el canvas de Telar.
 

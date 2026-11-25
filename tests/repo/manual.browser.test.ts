@@ -66,7 +66,8 @@ describe('the top bar and the menu of the manual on a desktop', () => {
 			expect(await bar.locator('a.t-topbar-brand .t-badge').textContent()).toBe(`v${pkg.version}`);
 			const search = bar.locator('button.t-search');
 			expect(await search.textContent()).toContain('Buscar');
-			expect(await search.locator('kbd').textContent()).toBe('⌘K');
+			// The shortcut is not wired yet, so its hint is not drawn
+			expect(await search.locator('kbd').count()).toBe(0);
 			expect((await search.boundingBox())!.width).toBe(280);
 			expect(await bar.locator('button.t-iconbtn[aria-label="Usar tema oscuro"]').count()).toBe(1);
 			expect(await bar.locator('a.t-iconbtn[aria-label="Repositorio en GitHub"]').getAttribute('href')).toBe('https://github.com/deducoder/telar');

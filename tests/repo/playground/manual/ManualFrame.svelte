@@ -62,11 +62,11 @@
 				<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Menú" aria-haspopup="dialog" aria-expanded={menuOpen} onclick={() => (menuOpen = true)}>{@render icon(icons.menu)}</button>
 			{/if}
 			<a class="t-topbar-brand" href={address('start')}>Telar<span class="t-badge">v{version}</span></a>
-			<!-- The search is only drawn here: finding a piece by name is another page of the work -->
+			<!-- The search is only drawn here: finding a piece by name is another page of the work, and its shortcut hint (⌘K) comes with it -->
 			{#if narrow.current}
 				<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Buscar">{@render icon(icons.search)}</button>
 			{:else}
-				<button type="button" class="t-search" aria-label="Buscar">{@render icon(icons.search)}<span>Buscar</span><kbd>⌘K</kbd></button>
+				<button type="button" class="t-search" aria-label="Buscar">{@render icon(icons.search)}<span>Buscar</span></button>
 			{/if}
 			{@render themeButton(narrow.current)}
 			{@render github(narrow.current)}
