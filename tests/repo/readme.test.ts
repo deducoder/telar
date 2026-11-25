@@ -486,3 +486,13 @@ describe('README says in which language the controls of the manual are', () => {
 		expect(readme).toMatch(/Los controles del manual \(Menú, Buscar, el tema y la marca "Documentación"\) van en español, como en el canvas/);
 	});
 });
+
+describe('README says the color pages of the manual read the tokens', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says the values come from tokens.json and that the contrast of a role is computed and checked against 4.5:1', () => {
+		expect(text).toContain('Las páginas de color (Brand palette, UI neutrals, Color roles y Accent palette) leen `tokens/tokens.json` al construir el manual');
+		expect(text).toContain('sin copiar ningún valor a mano: un cambio de token se ve en la página');
+		expect(text).toContain('dicen si cumple 4.5:1 (3:1 para el borde de control, `line-strong`)');
+	});
+});
