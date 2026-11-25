@@ -322,6 +322,7 @@ describe('README says how to open the playground and the harness on a phone', ()
 		expect(playground).toMatch(/claro u oscuro/i);
 		expect(playground).toMatch(/nunca se guarda/);
 		expect(playground).toMatch(/quita `theme` de la dirección/);
+		expect(playground).toMatch(/fondo del documento es el del tema[^.]*`color-scheme`[^.]*`theme-color`[^.]*`\?screen=`/);
 		expect(playground).toContain('?scenario=');
 		expect(playground).toContain('?fixture=');
 	});

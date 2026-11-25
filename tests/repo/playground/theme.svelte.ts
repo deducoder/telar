@@ -41,6 +41,33 @@ export function playgroundTheme() {
 		get attrs(): { 'data-theme'?: 'light' | 'dark' } {
 			return view ? { 'data-theme': view } : {};
 		},
+		/**
+		 * For `Theme`, as `{@attach theme.canvas}`: the document takes the background of the theme, so what the browser paints past
+		 * the end of the page (the bounce of Safari, the area under its bars) is the theme's and not the white of the browser.
+		 * `color-scheme` and the `theme-color` of the bars follow the mode too. The colour is read from the root of the theme,
+		 * so it is always its `--surface`, whatever decided the mode.
+		 */
+		canvas(root: HTMLElement) {
+			const html = document.documentElement;
+			const meta = document.createElement('meta');
+			meta.name = 'theme-color';
+			document.head.append(meta);
+			const paint = () => {
+				html.style.colorScheme = mode;
+				const surface = getComputedStyle(root).backgroundColor;
+				html.style.backgroundColor = surface;
+				meta.content = surface;
+			};
+			// Safari gives no colour to the root while a stylesheet of the head is still loading (the families): it is read again once they are in
+			addEventListener('load', paint);
+			$effect(paint);
+			return () => {
+				removeEventListener('load', paint);
+				html.style.removeProperty('background-color');
+				html.style.removeProperty('color-scheme');
+				meta.remove();
+			};
+		},
 		/** Chooses the other mode: it is saved, and the address stops deciding. */
 		toggle() {
 			choice = mode === 'dark' ? 'light' : 'dark';

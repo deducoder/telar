@@ -14,7 +14,7 @@
 	const back = $derived(`${address(path, theme.view)}#demo-${id}`);
 </script>
 
-<Theme storageKey={THEME_KEY} bind:choice={theme.choice} {...theme.attrs}>
+<Theme storageKey={THEME_KEY} bind:choice={theme.choice} {...theme.attrs} {@attach theme.canvas}>
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (it only keeps the links of the example from leaving the screen; its own way back still leaves) -->
 	<div class="screen" data-screen={id} onclick={(event) => (event.target as Element).closest('.back') || stayInPlace(event)}>
 		<a class="t-iconbtn back" href={back} aria-label="Volver">
