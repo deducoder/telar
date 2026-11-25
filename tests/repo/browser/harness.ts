@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { chromium, devices, webkit, type Browser, type BrowserContext, type CDPSession, type Page } from 'playwright';
 import { createServer, type ViteDevServer } from 'vite';
+import { manualFacts } from '../playground/manual/facts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
@@ -23,7 +24,7 @@ function startServer(): Promise<ViteDevServer> {
 			configFile: false,
 			logLevel: 'silent',
 			cacheDir,
-			plugins: [svelte({ configFile: false })],
+			plugins: [svelte({ configFile: false }), manualFacts()],
 			resolve: { conditions: ['browser'] },
 			server: { port: 0, host: '127.0.0.1', fs: { allow: [repo] } }
 		});

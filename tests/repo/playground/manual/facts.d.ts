@@ -1,0 +1,6 @@
+declare module 'virtual:manual-facts' {
+	/** What each page declares as `page`, by its path under `pages/` without the extension. */
+	export const pages: Record<string, import('./pages').PageInfo>;
+	/** What each piece declares as `piece`, by the name of its file. */
+	export const pieces: Record<string, import('../PiecePage.svelte').Piece>;
+}
