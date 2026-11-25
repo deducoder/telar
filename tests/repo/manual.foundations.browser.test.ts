@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
-import { modes, scales, sizeOf, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
+import { modes, scales, sizeOf, steps, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
 
 afterAll(closeHarness);
 
@@ -113,6 +113,68 @@ describe('Type scale', () => {
 			expect(await wide.raw.$eval('tr[data-style="display"] .sample', (node) => getComputedStyle(node).fontSize)).toBe('72px');
 		} finally {
 			await wide.close();
+		}
+	}, 60000);
+});
+
+describe('Space', () => {
+	/** What the stylesheet of the page says a `var(--space-N)` is, read in the page with a probe of its own. */
+	const live = (page: Awaited<ReturnType<typeof read>>) =>
+		page.raw.evaluate((names) => {
+			const probe = document.createElement('i');
+			document.querySelector('.telar')!.append(probe);
+			const out: Record<string, string> = {};
+			for (const name of names) {
+				probe.style.width = `var(--${name})`;
+				out[name] = getComputedStyle(probe).width;
+			}
+			probe.remove();
+			return out;
+		}, steps(tokens).map((one) => one.name));
+
+	for (const mode of modes) {
+		it(`lists every step with its token, its value and a bar of exactly that width, with the value the live token has, opened in ${mode}`, async () => {
+			const page = await read('space', mode);
+			try {
+				expect(await page.raw.textContent('h1')).toBe('Space');
+				const rows = await page.raw.$$eval('tr[data-space]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.space!, token: row.querySelector('code')!.textContent!, value: row.querySelector('[data-value]')!.textContent!.trim(), bar: getComputedStyle(row.querySelector('.bar')!).width })));
+				const wanted = steps(tokens);
+				expect(rows.map((row) => row.name)).toEqual(wanted.map((one) => one.name));
+				const css = await live(page);
+				for (const [index, one] of wanted.entries()) {
+					expect(rows[index].token).toBe(`--${one.name}`);
+					expect(rows[index].value).toBe(one.value);
+					expect(rows[index].bar, one.name).toBe(one.value);
+					expect(css[one.name], one.name).toBe(one.value);
+				}
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+
+	it('draws the group and the field of the product in light and in dark, spaced with the steps the canvas names', async () => {
+		const page = await read('space', 'light');
+		try {
+			const found = await page.raw.$$eval('[data-example][data-panel]', (nodes) =>
+				nodes.map((node) => ({ example: (node as HTMLElement).dataset.example!, mode: (node as HTMLElement).dataset.panel!, gap: getComputedStyle(node.querySelector('.group, .field')!).gap, background: getComputedStyle(node).backgroundColor }))
+			);
+			expect(found.map((one) => [one.example, one.mode])).toEqual([['group', 'light'], ['group', 'dark'], ['field', 'light'], ['field', 'dark']]);
+			const eight = steps(tokens).find((one) => one.name === 'space-2')!.value;
+			for (const one of found) expect(one.gap).toBe(eight);
+			expect(found[0].background).not.toBe(found[1].background);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('does not scroll sideways at 390, and its table scrolls inside the page', async () => {
+		const page = await read('space', 'dark', 390, 844);
+		try {
+			expect(await fits(page)).toBe(true);
+			expect(await page.raw.locator('.scroll').count()).toBeGreaterThan(0);
+		} finally {
+			await page.close();
 		}
 	}, 60000);
 });

@@ -30,6 +30,8 @@ export type FoundationTokens = {
 		readingMeasure: { characters: number; maxWidth: string };
 		minSize: string;
 	};
+	size: { touchMin: string; buttonPrimary: string };
+	spacing: { name: string; value: string }[];
 	layout: { breakpoints: { name: string; min?: string; max?: string; columns: number; margin: string; gutter: string; container: string; section: string; navigation: string }[] };
 };
 
@@ -90,3 +92,14 @@ export const scales = (input: FoundationTokens): { name: 'interface' | 'editoria
 
 /** The widest a phone is, from the first breakpoint of Layout: the sizes of the editorial scale that have a phone size take it under this. */
 export const phoneMax = (input: FoundationTokens): string => input.layout.breakpoints[0].max!;
+
+export interface Step {
+	/** `space-4`, as the CSS variable is named without its dashes. */
+	name: string;
+	/** `16px`, as the token holds it. */
+	value: string;
+	px: number;
+}
+
+/** The steps of the space scale, in the order of the tokens: a new step of `tokens.json` is a new row. */
+export const steps = (input: FoundationTokens): Step[] => input.spacing.map((one) => ({ name: one.name, value: one.value, px: parseFloat(one.value) }));

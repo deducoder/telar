@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { familyName, modes, phoneMax, sample, scales, sizeOf, tokens, voices, type FoundationTokens } from './playground/manual/foundations/foundations';
+import { familyName, modes, phoneMax, sample, scales, sizeOf, steps, tokens, voices, type FoundationTokens } from './playground/manual/foundations/foundations';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const copy = (): FoundationTokens => JSON.parse(JSON.stringify(tokens));
@@ -27,7 +27,7 @@ describe('the type of the manual is the tokens of the repository', () => {
 
 	it('never writes a color or a font of its own: the pages and their pieces carry no hex literal and no family name in their code', () => {
 		const root = join(here, 'playground/manual');
-		const files = ['foundations/Modes.svelte', 'foundations/foundations.ts', 'foundations/Sample.svelte', 'pages/foundations/typography.svelte', 'pages/foundations/type-scale.svelte'];
+		const files = ['foundations/Modes.svelte', 'foundations/foundations.ts', 'foundations/Sample.svelte', 'pages/foundations/typography.svelte', 'pages/foundations/type-scale.svelte', 'pages/foundations/space.svelte'];
 		for (const file of files.filter((one) => existsSync(join(root, one)))) {
 			const code = readFileSync(join(root, file), 'utf8').replace(/<\/?code>/g, '');
 			expect(code, file).not.toMatch(/#[0-9a-f]{6}\b/i);
@@ -63,5 +63,20 @@ describe('the type scale of the manual is the tokens of the repository', () => {
 		expect(sizeOf(changed.type.interface[0])).toBe('30/32');
 		expect(phoneMax(tokens)).toBe('599px');
 		expect(phoneMax(changed)).toBe('479px');
+	});
+});
+
+describe('the space of the manual is the tokens of the repository', () => {
+	it('reads every step of the scale with its token name and its value in pixels, in order', () => {
+		expect(steps(tokens).map((one) => [one.name, one.px])).toEqual([['space-1', 4], ['space-2', 8], ['space-3', 12], ['space-4', 16], ['space-6', 24], ['space-8', 32], ['space-10', 40], ['space-12', 48], ['space-16', 64], ['space-20', 80], ['space-24', 96], ['space-40', 160]]);
+		expect(steps(tokens).every((one) => one.px % 4 === 0)).toBe(true);
+	});
+
+	it('shows a new step and a new value of a token with no copy: the page follows the token', () => {
+		const changed = copy();
+		changed.spacing.find((one) => one.name === 'space-4')!.value = '20px';
+		changed.spacing.push({ name: 'space-48', value: '192px' });
+		expect(steps(changed).find((one) => one.name === 'space-4')).toMatchObject({ value: '20px', px: 20 });
+		expect(steps(changed)).toHaveLength(13);
 	});
 });
