@@ -1,0 +1,83 @@
+import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openManual } from './browser/harness';
+
+afterAll(closeHarness);
+
+const PHONE = { width: 390, height: 844, touch: true };
+/** Every page of components written from its board: each of its examples is checked. */
+const boards = readdirSync(fileURLToPath(new URL('./playground/manual/docs/', import.meta.url)))
+	.filter((name) => name.endsWith('.ts') && name !== 'types.ts')
+	.map((name) => `components/${name.replace(/\.ts$/, '')}`);
+/** What a person can tap in an example. */
+const TAPPABLE = 'a[href], button, summary, label, input, select, textarea, [role="button"], [role="tab"], [tabindex]';
+
+describe('a tap on an element of an example of the manual', () => {
+	it('leaves the page where it was and its address as it was, on the destinations of the Top bar of Navigation', async () => {
+		const page = await openManual('components/navigation', PHONE);
+		try {
+			const demo = page.raw.locator('[data-demo="header"]');
+			const links = demo.locator('.t-header nav a');
+			expect(await links.count()).toBe(3);
+			for (let i = 0; i < 3; i++) {
+				await links.nth(i).scrollIntoViewIfNeeded();
+				const before = await page.raw.evaluate(() => ({ y: Math.round(scrollY), href: location.href }));
+				expect(before.y).toBeGreaterThan(0);
+				await links.nth(i).tap();
+				await page.raw.waitForTimeout(300);
+				expect(await page.raw.evaluate(() => ({ y: Math.round(scrollY), href: location.href }))).toEqual(before);
+			}
+			// The buttons of the Header are tapped too: they stay where they are
+			for (const name of ['Regresar', 'Más']) {
+				const button = demo.getByRole('button', { name }).last();
+				await button.scrollIntoViewIfNeeded();
+				const before = await page.raw.evaluate(() => ({ y: Math.round(scrollY), href: location.href }));
+				await button.tap();
+				await page.raw.waitForTimeout(300);
+				expect(await page.raw.evaluate(() => ({ y: Math.round(scrollY), href: location.href }))).toEqual(before);
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('takes no page of components anywhere, whatever element of whatever example it is', async () => {
+		expect(boards.length).toBeGreaterThan(10);
+		const moved: Record<string, string[]> = {};
+		for (const path of boards) {
+			const page = await openManual(path, PHONE);
+			try {
+				await page.raw.waitForSelector('[data-stage]');
+				const found = await page.raw.evaluate(async (tappable) => {
+					const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+					const found: string[] = [];
+					let count = 0;
+					for (const stage of document.querySelectorAll<HTMLElement>('[data-stage]')) {
+						const demo = stage.closest('[data-demo]')!.getAttribute('data-demo');
+						for (const element of stage.querySelectorAll<HTMLElement>(tappable)) {
+							count++;
+							element.scrollIntoView({ block: 'center' });
+							await frame();
+							const y = Math.round(scrollY);
+							const href = location.href;
+							element.click();
+							await frame();
+							if (Math.round(scrollY) !== y || location.href !== href) found.push(`${demo}: ${element.outerHTML.slice(0, 80)} ${y} → ${Math.round(scrollY)} ${location.href.replace(href, '…')}`);
+							if (location.href !== href) history.replaceState(history.state, '', href);
+							// A layer the element opened is closed again before the next one
+							document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+							await frame();
+						}
+					}
+					return { count, found };
+				}, TAPPABLE);
+				expect(found.count, path).toBeGreaterThan(0);
+				if (found.found.length) moved[path] = found.found;
+			} finally {
+				await page.close();
+			}
+		}
+		expect(moved).toEqual({});
+	}, 300000);
+});

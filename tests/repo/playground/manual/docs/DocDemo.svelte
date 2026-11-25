@@ -3,6 +3,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import CodeBlock from '../../../../../components/CodeBlock.svelte';
 	import { exampleOfDemo, htmlOf } from '../code';
+	import { stayInPlace } from '../place';
 	import { screenAddress } from '../routes';
 
 	/** An example of a page of components: its stage, its caption and, under it, the bar with its code and the link to its gallery in the playground. */
@@ -28,7 +29,8 @@
 </script>
 
 <div class="demo" id="demo-{id}" data-demo={id}>
-	<div class="stage" class:screen={screen !== undefined} style:height={screen === undefined ? undefined : `${screen}px`} data-stage bind:this={stage}>
+	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (it only keeps the links of the example from leaving the page; the keys of a link reach it as a click) -->
+	<div class="stage" class:screen={screen !== undefined} style:height={screen === undefined ? undefined : `${screen}px`} data-stage bind:this={stage} onclick={stayInPlace}>
 		<Demo />
 		{#if caption}<span class="t-help" data-caption>{caption}</span>{/if}
 	</div>
