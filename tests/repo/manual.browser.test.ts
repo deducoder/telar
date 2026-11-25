@@ -1,6 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import pkg from '../../package.json';
 import { closeHarness, openManual } from './browser/harness';
+
+const here = fileURLToPath(new URL('.', import.meta.url));
 
 afterAll(closeHarness);
 
@@ -206,6 +211,44 @@ describe('the page that is open, marked in the menu', () => {
 			expect(await page.raw.locator('.t-sheet nav a[aria-current="page"]').allTextContents()).toEqual(['Motion']);
 		} finally {
 			await page.close();
+		}
+	}, 60000);
+});
+
+describe('the manual on every width, in both themes, made only of Telar pieces', () => {
+	const pieces: string[] = JSON.parse(readFileSync(join(here, '..', '..', 'styles', 'pieces.json'), 'utf8'));
+
+	it('uses only classes of Telar, fits the width and draws its colors from the theme', async () => {
+		for (const theme of ['light', 'dark'] as const) {
+			for (const [width, touch] of [[390, true], [719, false], [720, false], [1440, false]] as const) {
+				const page = await openManual('components/selection', { width, height: 844, theme, touch });
+				const label = `${theme} ${width}`;
+				try {
+					const used = await page.raw.evaluate(() => [...new Set([...document.querySelectorAll('#app [class]')].flatMap((el) => [...el.classList]).filter((name) => name.startsWith('t-')))]);
+					for (const name of used) expect(pieces, `${label} ${name}`).toContain(name);
+					expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), label).toBe(true);
+					const [bar, page_] = await page.raw.evaluate(() => [getComputedStyle(document.querySelector('.t-topbar')!).backgroundColor, getComputedStyle(document.querySelector('.telar')!).getPropertyValue('--surface').trim()]);
+					expect(bar, label).not.toBe('rgba(0, 0, 0, 0)');
+					expect(page_, label).not.toBe('');
+				} finally {
+					await page.close();
+				}
+			}
+		}
+	}, 120000);
+
+	it('opens the menu sheet in the dark mode on a phone with the same pages as the side menu', async () => {
+		const wide = await openManual('start', { width: 1440, height: 900, theme: 'dark' });
+		const phone = await openManual('start', { width: 390, height: 844, theme: 'dark', touch: true });
+		try {
+			const side = await wide.raw.locator('nav.t-sidenav a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+			await phone.raw.locator('button[aria-label="Menú"]').tap();
+			const sheet = await phone.raw.locator('.t-sheet nav a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+			expect(sheet).toEqual(side);
+			expect(await phone.raw.locator('.telar').getAttribute('data-theme')).toBe('dark');
+		} finally {
+			await wide.close();
+			await phone.close();
 		}
 	}, 60000);
 });

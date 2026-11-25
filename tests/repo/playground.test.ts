@@ -197,6 +197,22 @@ describe('the home of the playground, on a phone', () => {
 		}
 	}, 60000);
 
+	it('links to the manual, and the link carries the theme', async () => {
+		const { page, context } = await openHome('dark');
+		try {
+			const link = page.locator('a.t-btn[href^="?doc=start"]');
+			expect(await link.textContent()).toBe('Open the manual');
+			expect(await link.getAttribute('href')).toBe('?doc=start&theme=dark');
+			await link.click();
+			await page.waitForURL(/doc=start/);
+			await page.waitForSelector('html[data-ready="1"]');
+			expect(await page.textContent('h1')).toBe('Start');
+			expect(await page.getAttribute('.telar', 'data-theme')).toBe('dark');
+		} finally {
+			await context.close();
+		}
+	}, 60000);
+
 	it('is made only of Telar pieces', async () => {
 		const { page, context } = await openHome();
 		try {
