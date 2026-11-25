@@ -23,8 +23,6 @@
 	$effect(() => {
 		if (!narrow.current) menuOpen = false;
 	});
-	// What the canvas calls the first group
-	const label: Record<string, string> = { Start: 'Primeros pasos' };
 	const address = (path: string) => `?doc=${path}&theme=${theme.mode}`;
 </script>
 
@@ -35,7 +33,7 @@
 {#snippet menu(className: string)}
 	<nav class="t-sidenav {className}" aria-label="Documentación">
 		{#each groups as group (group)}
-			<span class="t-sidenav-group">{label[group] ?? group}</span>
+			<span class="t-sidenav-group">{group}</span>
 			{#each pages.filter((one) => one.group === group) as one (one.path)}
 				<a href={address(one.path)} aria-current={one.path === current?.path ? 'page' : undefined}><span>{one.title}</span></a>
 			{/each}

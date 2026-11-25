@@ -82,7 +82,7 @@ describe('the top bar and the menu of the manual on a desktop', () => {
 		try {
 			const menu = page.raw.locator('nav.t-sidenav[aria-label="Documentación"]');
 			expect(await menu.isVisible()).toBe(true);
-			expect(await menu.locator('.t-sidenav-group').allTextContents()).toEqual(['Primeros pasos', 'Foundations', 'Components']);
+			expect(await menu.locator('.t-sidenav-group').allTextContents()).toEqual(['Start', 'Foundations', 'Components']);
 			const hrefs = await menu.locator('a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
 			expect(hrefs.length).toBeGreaterThan(20);
 			expect(hrefs[0]).toMatch(/^\?doc=start&theme=light$/);
@@ -132,7 +132,7 @@ describe('the compact bar and the menu as a sheet, under 720', () => {
 			await sheet.waitFor();
 			const menu = sheet.locator('nav.t-sidenav[aria-label="Documentación"]');
 			expect(await menu.locator('a').count()).toBeGreaterThan(20);
-			expect(await menu.locator('.t-sidenav-group').allTextContents()).toEqual(['Primeros pasos', 'Foundations', 'Components']);
+			expect(await menu.locator('.t-sidenav-group').allTextContents()).toEqual(['Start', 'Foundations', 'Components']);
 			await sheet.locator('button[aria-label="Cerrar"]').tap();
 			await sheet.waitFor({ state: 'detached' });
 			expect(await page.raw.locator('nav.t-sidenav').count()).toBe(0);
