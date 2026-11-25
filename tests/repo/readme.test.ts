@@ -168,6 +168,18 @@ describe('README says how to import each component and which texts the product p
 		expect(components).toMatch(/ningún componente trae texto propio/i);
 	});
 
+	it('explains the CodeBlock: its tabs, its syntax tokens, the copy of the chosen tab and the 2 s of "Copiado"', () => {
+		const block = entry('CodeBlock');
+		expect(block).toContain('`svelte`');
+		expect(block).toContain('`html`');
+		expect(block).toMatch(/pestañas Svelte y HTML/);
+		expect(block).toContain('`--code-keyword`, `--code-tag`, `--code-attr` y `--code-string`');
+		expect(block).toMatch(/nunca se cortan ni se parten/);
+		expect(block).toMatch(/código de la pestaña elegida/);
+		expect(block).toMatch(/por 2 s/);
+		expect(block).toContain('`compact`');
+	});
+
 	it('says the CSS-only pieces are used with their t-* classes and have no component', () => {
 		expect(components).toMatch(/solo CSS/i);
 		expect(components).toMatch(/clases `t-\*`/);

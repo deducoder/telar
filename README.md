@@ -144,6 +144,18 @@ Texto del producto: `label`, lo que la fila es para un lector de pantalla ("Dest
 
 La fila de destacados (`t-cardrow`, 05d Photo cards, "Featured row" e "In a screen"): las tarjetas de `children` (`t-card t-card--photo t-card--sell t-card--feature`) en una sola fila que se desliza en horizontal y se detiene en cada tarjeta, alineada al inicio, a 16 del borde. Llega hasta el borde de la pantalla (contrarresta con márgenes negativos el relleno de 16 de la pantalla), la tarjeta siguiente se asoma para decir que hay más y no se ve la barra de desplazamiento. Es para 2 a 6 elementos: el componente no los cuenta ni los limita, el producto decide cuáles destaca; con uno solo usa la tarjeta ancha, y con más de seis, la cuadrícula. Va bajo la tarjeta ancha y antes de las secciones. Ninguna fila avanza sola. Es un grupo con el nombre de `label` y entra en el orden del teclado, para moverlo con las flechas.
 
+### CodeBlock
+
+```js
+import CodeBlock from "telar/components/CodeBlock.svelte";
+```
+
+Textos del producto: `file` (el nombre del archivo), `label` (el nombre del código para un lector de pantalla), `copyLabel` y `copiedLabel` (lo que dice la cabecera 2 s después de copiar), y `kind` si lo hay ("Componente OptionGroup", "Solo clases").
+
+El código de un ejemplo en un bloque (`t-codeblock`, 10 Docs), para sitios de documentación como el playground, no para una app. Recibe el código como texto: `svelte` (el componente) y `html` (lo que dibuja). Con las dos versiones, la cabecera trae las pestañas Svelte y HTML (con las flechas, Inicio y Fin se pasa de una a otra); con una sola, la muestra sin pestañas. Debajo va el código en IBM Plex Mono 13/22 con su número de línea, y los colores salen de los tokens `--code-keyword`, `--code-tag`, `--code-attr` y `--code-string` (con valor en claro y en oscuro, y 4.5:1 o más sobre `surface-alt`); los signos, los comentarios y los números de línea van en `--text-muted`. Las líneas nunca se cortan ni se parten: el bloque se desplaza de lado, y se llega a él con el teclado. Con `compact` (en el teléfono; el ancho en que se compacta lo decide quien lo usa) no muestra el tipo y estrecha los números de línea.
+
+El botón de copiar deja en el portapapeles el código de la pestaña elegida, sin los números de línea; si la página no tiene portapapeles (una dirección que no es segura) copia con la orden antigua. Al copiar, el icono pasa a check y la cabecera dice `copiedLabel` por 2 s, anunciado como estado; después vuelve sola, y copiar otra vez antes empieza los 2 s de nuevo. `oncopy` y `oncopyerror` avisan con el código y la pestaña. `tab` (`'svelte'` o `'html'`) se puede enlazar.
+
 ### CodeDisplay
 
 ```js
