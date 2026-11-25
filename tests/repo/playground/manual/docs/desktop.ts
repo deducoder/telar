@@ -48,8 +48,7 @@ export const docs: Docs = {
 			title: "Toolbar and wide rows",
 			blocks: [
 				{ type: 'text', text: "Búsqueda y cambio de vista en una línea, píldoras debajo. Las filas anchas son las filas de 04 Lists con columnas: encabezados arriba, números alineados a la derecha, una fila por renglón y nunca una tabla con líneas." },
-				// UNKNOWN {'type': 'unknown', 'tag': 'div', 'class': ['telar', 'pane']}
-				// UNKNOWN {'type': 'unknown', 'tag': 'div', 'class': ['telar', 'pane']}
+				{ type: 'demo', id: "toolbar-and-wide-rows", piece: "WeekView" },
 			]
 		},
 		{
@@ -58,8 +57,7 @@ export const docs: Docs = {
 			title: "Week view",
 			blocks: [
 				{ type: 'text', text: "Cada día es un bloque sólido; las líneas de hora no tocan sus bordes. Las citas son superficies lisas, sin acento ni colores por tipo; el acento marca solo hoy y la hora actual. Fin de semana más tenue. Día, Semana y Mes con el control segmentado." },
-				// UNKNOWN {'type': 'unknown', 'tag': 'div', 'class': ['cv-flow']}
-				// UNKNOWN {'type': 'unknown', 'tag': 'div', 'class': ['cv-flow']}
+				{ type: 'demo', id: "week-view", piece: "WeekView" },
 			]
 		},
 	],
