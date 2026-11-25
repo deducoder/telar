@@ -312,7 +312,7 @@ describe('the pieces of the playground, with every state named', () => {
 			'TextArea', 'PasswordField', 'Stepper', 'NumberPair', 'RangeField', 'CodeInput', 'CodeDisplay', 'MultiChoice', 'OptionGroup', 'Days', 'Upload', 'Disclosure',
 			'Identity', 'LazyImage', 'TimeLeft', 'Tracker', 'WalletButton', 'PubHead', 'ScrollBack', 'Fab', 'TabBar', 'SummaryBar', 'WeekView',
 			'Tooltip', 'Toast', 'Dialog', 'Menu', 'ActionSheet', 'Sheet',
-			'Sortable', 'SortableLinks', 'EditableList', 'OptionalList', 'FlowScreen', 'Scanner'
+			'Sortable', 'SortableLinks', 'EditableList', 'OptionalList', 'FlowScreen', 'Scanner', 'SidePanel'
 		];
 		expect(drawn.filter((name) => !pieceNames.includes(name))).toEqual([]);
 	});
@@ -371,12 +371,16 @@ describe('the pieces of the playground, with every state named', () => {
 				for (const state of info.states) {
 					const inside = page.locator(`[data-state="${state}"]`);
 					const opener = info.opens?.[state];
+					// A state that is a window of its own width (an iframe) names the frame and, after `>>>`, what must exist inside it
+					const [frame, within] = info.checks![state].split(' >>> ');
+					const found = within ? inside.frameLocator(frame).locator(within) : inside.locator(info.checks![state]);
+					if (within) await found.first().waitFor({ state: 'attached', timeout: 10000 });
 					if (opener) {
 						// A layer opens with a real tap, is checked while open and closes with Escape
 						await inside.locator(opener).first().click();
-						await inside.locator(info.checks![state]).first().waitFor({ state: 'attached', timeout: 3000 });
+						await found.first().waitFor({ state: 'attached', timeout: 3000 });
 					}
-					expect(await inside.locator(info.checks![state]).count(), `${name} · ${state}: ${info.checks![state]}`).toBeGreaterThan(0);
+					expect(await found.count(), `${name} · ${state}: ${info.checks![state]}`).toBeGreaterThan(0);
 					if (opener) {
 						await page.keyboard.press('Escape');
 						await page.waitForTimeout(450);
