@@ -88,7 +88,9 @@ describe('pressed state of every tappable piece', () => {
 				const percents = await page.evaluate<string[]>(`(() => {
 					const found = [];
 					const flat = (list) => [...list].flatMap((rule) => (rule.media ? flat(rule.cssRules) : [rule]));
-					for (const sheet of document.styleSheets) for (const rule of flat(sheet.cssRules)) {
+					// The sheet of the fonts comes from another origin: its rules cannot be read, and they are not Telar's
+					const readable = (sheet) => { try { return !!sheet.cssRules; } catch { return false; } };
+					for (const sheet of [...document.styleSheets].filter(readable)) for (const rule of flat(sheet.cssRules)) {
 						const text = rule.cssText;
 						if (/^\\.t-iconbtn:(hover|active)/.test(text)) found.push(text.match(/surface-alt\\)? (\\d+)%|(\\d+)%/)?.[0] ?? '');
 					}
