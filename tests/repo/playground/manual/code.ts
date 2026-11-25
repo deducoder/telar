@@ -49,7 +49,16 @@ const fileOf = (state: string) => `${state.replace(/[^A-Za-z0-9]+(.)?/g, (_, nex
 export function exampleOf(source: string, state: string): Example | undefined {
 	const markup = new RegExp(`<State name="${escape(state)}">([\\s\\S]*?)</State>`).exec(source)?.[1];
 	if (markup === undefined) return undefined;
-	const body = dedent(markup);
+	return build(source, dedent(markup), fileOf(state));
+}
+
+/** The example a demo file of a page is: its script and its markup, which is the code to paste in a product as it is. */
+export function exampleOfDemo(source: string, file: string): Example {
+	const markup = source.replace(/<script[^>]*>[\s\S]*?<\/script>/g, '');
+	return build(source, dedent(markup), file);
+}
+
+function build(source: string, body: string, file: string): Example {
 	const script = /<script lang="ts">([\s\S]*?)<\/script>/.exec(source.replace(/<script lang="ts" module>[\s\S]*?<\/script>/, ''))?.[1] ?? '';
 	const all = statements(script).filter((one) => !/\$props\(\)/.test(one.text) && !(one.import && !/\/components\/[A-Za-z]+\.svelte$/.test(one.import.from)));
 
@@ -72,7 +81,7 @@ export function exampleOf(source: string, state: string): Example | undefined {
 	const typed = /\$state<|\bas\s+\w|:\s*(string|number|boolean|HTML\w*|Record|Array|null)\b/.test(code.join('\n'));
 	const svelte = lines.length ? `<script${typed ? ' lang="ts"' : ''}>\n${lines.map((line) => (line ? `  ${line}` : '')).join('\n')}\n</script>\n\n${body}` : body;
 	const component = kept.find((one) => one.import && new RegExp(`<${one.import.name}\\b`).test(body))?.import?.name;
-	return { file: fileOf(state), kind: component ? `Componente ${component}` : 'Solo clases', svelte, scripted: lines.length > 0 };
+	return { file, kind: component ? `Componente ${component}` : 'Solo clases', svelte, scripted: lines.length > 0 };
 }
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);

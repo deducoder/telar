@@ -4,19 +4,21 @@
 	import ManualFrame from './ManualFrame.svelte';
 	import type { ManualPage } from './pages';
 	import type { Section } from './pieces';
+	import type { LoadedDocs } from './documents';
 	import { address, home } from './routes';
 
 	/** The page the address names, already loaded: `main.ts` waits for it before it says the page is ready. */
-	let { path, page, body: Body, sections = [], version }: { path: string; page: ManualPage | undefined; body: Component | undefined; sections?: Section[]; version: string } = $props();
+	let { path, page, body: Body, sections = [], docs, version }: { path: string; page: ManualPage | undefined; body: Component | undefined; sections?: Section[]; docs?: LoadedDocs; version: string } = $props();
 </script>
 
 <ManualFrame {version} current={page}>
 	{#snippet children(mode, view, toc)}
 		<main>
 			{#if page && Body}
+				{#if docs}<p class="crumb" data-crumb>{page.group} / {page.title}</p>{/if}
 				<h1>{page.title}</h1>
 				{@render toc()}
-				{#if page.group === 'Components'}<ComponentPage {page} {sections} {mode} />{/if}
+				{#if page.group === 'Components'}<ComponentPage {page} {sections} {docs} {mode} />{/if}
 				<Body />
 			{:else}
 				<h1>Not found</h1>
@@ -27,6 +29,11 @@
 </ManualFrame>
 
 <style>
+	.crumb {
+		margin: 8px 0 0;
+		font: 400 13px/18px var(--font-text);
+		color: var(--text-muted);
+	}
 	h1 {
 		margin: 8px 0 12px;
 		font: 400 44px/52px var(--font-title);

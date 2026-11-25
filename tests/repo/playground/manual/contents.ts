@@ -24,7 +24,10 @@ export function readHeadings(root: HTMLElement): PageSection[] {
 	const sections: PageSection[] = [];
 	const taken = new Set<string>();
 	for (const heading of root.querySelectorAll<HTMLElement>('h2, h3')) {
-		const title = (heading.textContent ?? '').replace(/\s+/g, ' ').trim();
+		// The link of a heading to itself (`a.anchor`) is not part of its title
+		const clone = heading.cloneNode(true) as HTMLElement;
+		clone.querySelectorAll('a.anchor').forEach((one) => one.remove());
+		const title = (clone.textContent ?? '').replace(/\s+/g, ' ').trim();
 		if (!title || inExample(heading, root)) continue;
 		if (!heading.id) {
 			const base = slug(title);

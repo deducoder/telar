@@ -293,6 +293,8 @@ async function openPage(query: Record<string, string>, options: OpenOptions): Pr
 	await page.waitForFunction(() =>
 		document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== 'running')
 	);
+	// The families load when the page first draws their text: a measure taken before they arrive is of the fallback face
+	await page.evaluate(() => document.fonts.ready.then(() => undefined));
 	return new FixturePage(page, context, touch, engine);
 }
 

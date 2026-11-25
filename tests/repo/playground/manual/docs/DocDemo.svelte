@@ -1,0 +1,94 @@
+<script lang="ts">
+	import type { Component } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
+	import CodeBlock from '../../../../../components/CodeBlock.svelte';
+	import { exampleOfDemo, htmlOf } from '../code';
+
+	/** An example of a page of components: its stage, its caption and, under it, the bar with its code and the link to its gallery in the playground. */
+	let { id, demo, piece, caption, mode }: { id: string; demo: { component: Component; source: string }; piece: string; caption?: string; mode: 'light' | 'dark' } = $props();
+
+	const uid = $props.id();
+	const Demo = $derived(demo.component);
+	const narrow = new MediaQuery('max-width: 719px');
+	const example = $derived(exampleOfDemo(demo.source, `${id.replace(/(^|-)(\w)/g, (_, __, letter: string) => letter.toUpperCase())}.svelte`));
+	const CHEVRON_DOWN = 'M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z';
+	const CHEVRON_UP = 'm296-345-56-56 240-240 240 240-56 56-184-184-184 184Z';
+	const OPEN = 'M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h560v-280h80v280q0 33-23.5 56.5T760-120H200Zm188-212-56-56 372-372H560v-80h280v280h-80v-144L388-332Z';
+
+	let open = $state(false);
+	let tab = $state<'svelte' | 'html'>('svelte');
+	let html = $state<string>();
+	let stage = $state<HTMLElement>();
+
+	$effect(() => {
+		if (open && stage) html = htmlOf(stage);
+	});
+</script>
+
+<div class="demo" data-demo={id}>
+	<div class="stage" data-stage bind:this={stage}>
+		<Demo />
+		{#if caption}<span class="t-help" data-caption>{caption}</span>{/if}
+	</div>
+	<div class="bar" data-bar>
+		<button type="button" class="t-btn t-btn--text t-btn--small" aria-expanded={open} aria-controls="{uid}-code" onclick={() => (open = !open)}>
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={open ? CHEVRON_UP : CHEVRON_DOWN} /></svg>
+			{open ? 'Ocultar código' : 'Ver código'}
+		</button>
+		<span></span>
+		<a class="t-iconbtn t-iconbtn--plain" href="?piece={piece}&theme={mode}" aria-label="Abrir en el playground">
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={OPEN} /></svg>
+		</a>
+	</div>
+	<div id="{uid}-code" data-code hidden={!open}>
+		{#if open}
+			<CodeBlock bind:tab svelte={example.svelte} html={example.scripted ? html : undefined} file={example.file} kind={example.kind} label="Código de {example.file}" copyLabel="Copiar código" copiedLabel="Copiado" compact={narrow.current} />
+		{/if}
+	</div>
+</div>
+
+<style>
+	/* Only the arrangement of Telar pieces: the frame of the example, its stage and its bar */
+	.demo {
+		border: 1px solid var(--line);
+		border-radius: var(--radius-block);
+		overflow: hidden;
+		margin-top: 8px;
+	}
+	.stage {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 16px;
+		padding: 40px 48px;
+	}
+	.stage > :global(*) {
+		max-width: 560px;
+		width: 100%;
+		align-self: center;
+	}
+	.bar {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		padding: 4px 8px 4px 12px;
+		border-top: 1px solid var(--line);
+	}
+	.bar > span {
+		flex: 1;
+	}
+	.bar > button {
+		padding: 0 12px;
+		gap: 6px;
+		font: 500 14px/20px var(--font-text);
+	}
+	[data-code] :global(.t-codeblock) {
+		border-radius: 0;
+		border-top: 1px solid var(--line);
+	}
+	@media (max-width: 719px) {
+		.stage {
+			padding: 24px 16px;
+		}
+	}
+</style>
