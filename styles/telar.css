@@ -964,3 +964,16 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-search kbd{font:500 12px/16px var(--font-mono);padding:2px 6px;border-radius:6px;border:1px solid var(--line);color:var(--text-muted)}
 .t-topbar--compact{height:56px;gap:4px;padding:0 8px}
 .t-topbar--compact .t-topbar-brand{gap:8px;margin-left:4px;font-size:22px;line-height:28px}
+/* On this page: the page's sections; the one on screen is marked. Rail on wide screens, a row that opens a sheet on the phone */
+.t-toc{display:flex;flex-direction:column;gap:2px}
+.t-toc-h{font:500 13px/18px var(--font-text);color:var(--text-muted);margin-bottom:8px}
+.t-toc a{display:block;padding:6px 12px;border-left:2px solid var(--line);color:var(--text-muted);text-decoration:none;font:400 14px/20px var(--font-text)}
+.t-toc a.t-toc-sub{padding-left:24px}
+@media (hover:hover){.t-toc a:hover{color:var(--text)}}
+.t-toc a[aria-current]{border-left-color:var(--accent);color:var(--accent);font-weight:500}
+.t-toc--sheet a{padding:12px 16px;font-size:15px;line-height:22px}
+.t-toc--sheet a.t-toc-sub{padding-left:32px}
+.t-tocrow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 16px;border:0;border-radius:var(--radius-pill);background:var(--surface-alt);color:var(--text);text-align:left;cursor:pointer}
+.t-tocrow>span{flex:1;display:flex;flex-direction:column;font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-tocrow b{font:500 15px/22px var(--font-text);color:var(--text)}
+.t-tocrow>.t-ico{color:var(--text-muted)}
