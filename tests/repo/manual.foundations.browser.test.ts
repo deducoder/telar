@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
-import { modes, nested, radii, scales, sizeOf, steps, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
+import { breakpoints, modes, nested, proximity, radii, scales, sizeOf, steps, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
 
 afterAll(closeHarness);
 
@@ -258,6 +258,86 @@ describe('Radius', () => {
 		const page = await read('radius', 'dark', 390, 844);
 		try {
 			expect(await fits(page)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('Layout', () => {
+	it('lists the three breakpoints with their width, columns, margin, gutter, container and section jump', async () => {
+		const page = await read('layout', 'light');
+		try {
+			expect(await page.raw.textContent('h1')).toBe('Layout');
+			const rows = await page.raw.$$eval('tr[data-breakpoint]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.breakpoint!, cells: [...row.querySelectorAll('td')].map((cell) => cell.textContent!.trim()) })));
+			expect(rows.map((row) => row.name)).toEqual(['mobile', 'tablet', 'desktop']);
+			for (const [index, one] of breakpoints(tokens).entries()) {
+				expect(rows[index].cells.slice(1, 6), one.name).toEqual([one.range, String(one.columns), String(one.margin), String(one.gutter), one.container ? String(one.container) : 'Todo el ancho']);
+				expect(rows[index].cells[6]).toBe(String(one.section));
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('draws the grid of each breakpoint in light and in dark with the columns, the margin and the gutter of the tokens, at their real size', async () => {
+		const page = await read('layout', 'dark');
+		try {
+			const grids = await page.raw.$$eval('[data-example="grids"][data-panel] [data-grid]', (nodes) =>
+				nodes.map((node) => {
+					const columns = node.querySelector('.columns') as HTMLElement;
+					const live = getComputedStyle(columns);
+					const frame = node.querySelector('.canvas') as HTMLElement;
+					return { mode: (node.closest('[data-panel]') as HTMLElement).dataset.panel!, name: (node as HTMLElement).dataset.grid!, count: columns.children.length, gap: live.columnGap, side: getComputedStyle(frame).paddingLeft, width: columns.offsetWidth, frame: frame.offsetWidth, cards: [...node.querySelectorAll('.card')].length };
+				})
+			);
+			expect(grids.map((one) => [one.mode, one.name])).toEqual(['light', 'dark'].flatMap((mode) => ['mobile', 'tablet', 'desktop'].map((name) => [mode, name])));
+			const all = breakpoints(tokens);
+			for (const one of grids) {
+				const wanted = all.find((found) => found.name === one.name)!;
+				expect(one.count, one.name).toBe(wanted.columns);
+				expect(one.gap, one.name).toBe(`${wanted.gutter}px`);
+				// The container of the desktop is 1200 inside 1440; the other two use the width of the screen less their margins
+				expect(one.width, one.name).toBe(wanted.container ?? one.frame - 2 * wanted.margin);
+			}
+			expect(await fits(page)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	for (const [width, expected] of [[1440, 'desktop'], [390, 'mobile']] as const) {
+		it(`shows the jumps of proximity with the values of the tokens and the one between sections of its width: ${expected} at ${width}`, async () => {
+			const page = await read('layout', 'light', width, 900);
+			try {
+				const jumps = await page.raw.$$eval('[data-example="proximity"][data-panel="light"] [data-jump]', (nodes) => nodes.map((node) => [(node as HTMLElement).dataset.jump!, getComputedStyle(node).rowGap]));
+				const wanted = proximity(tokens);
+				expect(jumps).toEqual([['inside', `${wanted.inside}px`], ['between', `${wanted.between}px`], ['groups', `${wanted.groups}px`], ['sections', `${wanted.sections[expected]}px`], ['titleToContent', `${wanted.titleToContent}px`]]);
+				expect(await page.raw.locator('[data-example="proximity"][data-panel="dark"]').count()).toBe(1);
+				expect(await fits(page)).toBe(true);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+
+	it('aligns to the left edge by default and centers only a whole block that is alone on its axis, in both themes', async () => {
+		const page = await read('layout', 'light');
+		try {
+			const found = await page.raw.$$eval('[data-example="alignment"][data-panel]', (nodes) => nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, left: getComputedStyle(node.querySelector('[data-align="left"]')!).textAlign, center: getComputedStyle(node.querySelector('[data-align="center"]')!).textAlign })));
+			expect(found).toEqual([{ mode: 'light', left: 'start', center: 'center' }, { mode: 'dark', left: 'start', center: 'center' }]);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('does not scroll sideways at 390, with the grids scaled inside their panel', async () => {
+		const page = await read('layout', 'dark', 390, 844);
+		try {
+			expect(await fits(page)).toBe(true);
+			const widths = await page.raw.$$eval('[data-example="grids"][data-panel] .scaled', (nodes) => nodes.map((node) => node.getBoundingClientRect().width <= (node.closest('[data-panel]') as HTMLElement).getBoundingClientRect().width));
+			expect(widths).toHaveLength(6);
+			expect(widths.every(Boolean)).toBe(true);
 		} finally {
 			await page.close();
 		}

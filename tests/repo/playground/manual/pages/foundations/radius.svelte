@@ -121,7 +121,7 @@
 					{#each byComponent as [component, name, note] (component)}
 						<tr>
 							<td>{component}</td>
-							<td>{#if name}<code>--{name}</code> · {number(name)}{#if note} {note}{/if}{:else}{note}{/if}</td>
+							<td>{#if name}<code>--{name}</code> · {number(name)}{#if note}{' '}{note}{/if}{:else}{note}{/if}</td>
 						</tr>
 					{/each}
 				</tbody>

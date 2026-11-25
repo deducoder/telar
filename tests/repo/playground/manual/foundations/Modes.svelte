@@ -3,10 +3,10 @@
 	import { modeName, modes, type Mode } from './foundations';
 
 	/** An example drawn twice, once in each theme, whatever the theme the page is open in: the person does not have to switch to see the other. */
-	let { name, children }: { name?: string; children: Snippet<[mode: Mode]> } = $props();
+	let { name, stack = false, children }: { name?: string; stack?: boolean; children: Snippet<[mode: Mode]> } = $props();
 </script>
 
-<div class="modes">
+<div class="modes" class:stack>
 	{#each modes as mode (mode)}
 		<div class="telar panel" data-theme={mode} data-panel={mode} data-example={name}>
 			<span class="tag">{modeName(mode)}</span>
@@ -20,6 +20,9 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
 		gap: 16px;
+	}
+	.stack {
+		grid-template-columns: minmax(0, 1fr);
 	}
 	/* Each panel is a page of its own mode inside the page: it takes the surface and the text of that mode */
 	.panel {

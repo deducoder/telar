@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { familyName, modes, nested, radii, phoneMax, sample, scales, sizeOf, steps, tokens, voices, type FoundationTokens } from './playground/manual/foundations/foundations';
+import { breakpointOf, breakpoints, familyName, modes, proximity, nested, radii, phoneMax, sample, scales, sizeOf, steps, tokens, voices, type FoundationTokens } from './playground/manual/foundations/foundations';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const copy = (): FoundationTokens => JSON.parse(JSON.stringify(tokens));
@@ -27,7 +27,7 @@ describe('the type of the manual is the tokens of the repository', () => {
 
 	it('never writes a color or a font of its own: the pages and their pieces carry no hex literal and no family name in their code', () => {
 		const root = join(here, 'playground/manual');
-		const files = ['foundations/Modes.svelte', 'foundations/foundations.ts', 'foundations/Sample.svelte', 'pages/foundations/typography.svelte', 'pages/foundations/type-scale.svelte', 'pages/foundations/space.svelte', 'pages/foundations/radius.svelte'];
+		const files = ['foundations/Modes.svelte', 'foundations/foundations.ts', 'foundations/Sample.svelte', 'pages/foundations/typography.svelte', 'pages/foundations/type-scale.svelte', 'pages/foundations/space.svelte', 'pages/foundations/radius.svelte', 'foundations/Frame.svelte', 'pages/foundations/layout.svelte'];
 		for (const file of files.filter((one) => existsSync(join(root, one)))) {
 			const code = readFileSync(join(root, file), 'utf8').replace(/<\/?code>/g, '');
 			expect(code, file).not.toMatch(/#[0-9a-f]{6}\b/i);
@@ -100,5 +100,29 @@ describe('the radius of the manual is the tokens of the repository', () => {
 		changed.radius.find((one) => one.name === 'radius-inner')!.value = '24px';
 		expect(radii(changed)[2].px).toBe(24);
 		expect(nested(changed, 'radius-block', 6)).toMatchObject({ name: 'radius-inner', px: 24 });
+	});
+});
+
+describe('the layout of the manual is the tokens of the repository', () => {
+	it('reads the three breakpoints with their width as the canvas writes it, their columns, margin, gutter, container and section jump', () => {
+		expect(breakpoints(tokens).map((one) => [one.name, one.range, one.columns, one.margin, one.gutter, one.container, one.section])).toEqual([
+			['mobile', '< 600', 4, 16, 16, undefined, 40],
+			['tablet', '600–1023', 8, 32, 24, undefined, 48],
+			['desktop', '≥ 1024', 12, 48, 24, 1200, 64]
+		]);
+	});
+
+	it('says which breakpoint a width falls in, at each edge', () => {
+		const name = (width: number) => breakpointOf(tokens, width).name;
+		expect([name(360), name(599), name(600), name(1023), name(1024), name(1440)]).toEqual(['mobile', 'mobile', 'tablet', 'tablet', 'desktop', 'desktop']);
+	});
+
+	it('reads the jumps of proximity in pixels, and a new value of a token is a new value of the page', () => {
+		expect(proximity(tokens)).toEqual({ inside: 8, between: 16, groups: 24, titleToContent: 16, sections: { mobile: 40, tablet: 48, desktop: 64 } });
+		const changed = copy();
+		changed.layout.breakpoints[2].columns = 16;
+		changed.layout.proximity.groups = '32px';
+		expect(breakpoints(changed)[2].columns).toBe(16);
+		expect(proximity(changed).groups).toBe(32);
 	});
 });

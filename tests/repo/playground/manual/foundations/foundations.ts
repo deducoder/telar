@@ -33,7 +33,12 @@ export type FoundationTokens = {
 	radius: { name: string; value: string; usage?: string }[];
 	size: { touchMin: string; buttonPrimary: string };
 	spacing: { name: string; value: string }[];
-	layout: { breakpoints: { name: string; min?: string; max?: string; columns: number; margin: string; gutter: string; container: string; section: string; navigation: string }[] };
+	layout: {
+		baseline: string;
+		alignment: string;
+		breakpoints: { name: string; min?: string; max?: string; columns: number; margin: string; gutter: string; container: string; section: string; navigation: string }[];
+		proximity: { inside: string; between: string; groups: string; titleToContent: string; sections: { mobile: string; tablet: string; desktop: string } };
+	};
 };
 
 /** The tokens of the repository, read when the manual is built: a change in `tokens/tokens.json` is a change of every page that reads this. */
@@ -131,3 +136,49 @@ export function nested(input: FoundationTokens, outer: string, margin: number): 
 	const found = scale.filter((one) => one.px >= wanted).sort((a, b) => a.px - b.px)[0];
 	return found ?? scale.sort((a, b) => a.px - b.px)[0];
 }
+
+export interface Breakpoint {
+	name: string;
+	/** `< 600`, `600–1023` or `≥ 1024`, as the canvas writes the width. */
+	range: string;
+	min?: number;
+	max?: number;
+	columns: number;
+	margin: number;
+	gutter: number;
+	/** The width of the container in pixels, or `undefined` when it takes the whole width. */
+	container?: number;
+	section: number;
+	navigation: string;
+}
+
+/** The breakpoints of Layout in the order of the tokens, with their sizes as numbers. */
+export const breakpoints = (input: FoundationTokens): Breakpoint[] =>
+	input.layout.breakpoints.map((one) => {
+		const min = one.min ? parseFloat(one.min) : undefined;
+		const max = one.max ? parseFloat(one.max) : undefined;
+		return {
+			name: one.name,
+			range: min === undefined ? `< ${max! + 1}` : max === undefined ? `≥ ${min}` : `${min}–${max}`,
+			min,
+			max,
+			columns: one.columns,
+			margin: parseFloat(one.margin),
+			gutter: parseFloat(one.gutter),
+			container: one.container.endsWith('px') ? parseFloat(one.container) : undefined,
+			section: parseFloat(one.section),
+			navigation: one.navigation
+		};
+	});
+
+/** The breakpoint a width falls in. */
+export const breakpointOf = (input: FoundationTokens, width: number): Breakpoint => {
+	const all = breakpoints(input);
+	return all.find((one) => (one.min === undefined || width >= one.min) && (one.max === undefined || width <= one.max)) ?? all[0];
+};
+
+/** The four jumps of proximity, in pixels: they never change with the width, except the one between sections. */
+export const proximity = (input: FoundationTokens) => {
+	const given = input.layout.proximity;
+	return { inside: parseFloat(given.inside), between: parseFloat(given.between), groups: parseFloat(given.groups), titleToContent: parseFloat(given.titleToContent), sections: { mobile: parseFloat(given.sections.mobile), tablet: parseFloat(given.sections.tablet), desktop: parseFloat(given.sections.desktop) } };
+};
