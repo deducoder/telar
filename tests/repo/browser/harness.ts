@@ -140,6 +140,22 @@ export class FixturePage {
 		return this.raw.locator(selector).first().evaluate((el, prop) => getComputedStyle(el).getPropertyValue(prop).trim(), name);
 	}
 
+	/**
+	 * Whether the phone may enlarge the text of an element: its `-webkit-text-size-adjust` and `text-size-adjust`. Safari of the
+	 * iPhone enlarges small text it finds in a wide block (a line of code that slides sideways) unless they are `100%`. Where the
+	 * engine knows them (Chromium) this is what it computes; WebKit of Playwright on Linux has no text autosizing and drops them,
+	 * so there it is what the stylesheet declares in `rule` (`.t-codeblock`), read from the source the page loaded.
+	 */
+	textSizeAdjust(selector: string, rule: string): Promise<Record<string, string>> {
+		return this.raw.locator(selector).first().evaluate((el, rule) => {
+			const escaped = rule.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+			const declared = [...document.querySelectorAll('style')].map((style) => new RegExp(`(?:^|[\\n}])${escaped}\\{([^}]*)\\}`).exec(style.textContent ?? '')?.[1]).find((body) => body !== undefined) ?? '';
+			const value = (prop: string) =>
+				CSS.supports(prop, '100%') ? getComputedStyle(el).getPropertyValue(prop) : (new RegExp(`(?:^|;)${prop}:([^;]+)`).exec(declared)?.[1] ?? 'auto');
+			return Object.fromEntries(['-webkit-text-size-adjust', 'text-size-adjust'].map((prop) => [prop, value(prop)]));
+		}, rule);
+	}
+
 	/** Where an element is on the screen, in CSS pixels from its top left corner. */
 	rect(selector: string): Promise<Box> {
 		return this.raw.locator(selector).first().evaluate((el) => {

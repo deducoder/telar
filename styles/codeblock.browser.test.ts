@@ -128,5 +128,15 @@ for (const theme of ['light', 'dark'] as const) {
 				await page.close();
 			}
 		});
+
+		it('keeps its code at 13/22 on a phone: the phone never enlarges it, though its lines are wider than the screen', async () => {
+			const page = await openFixture('CodeBlockFixture', { theme, width: 390, height: 844, touch: true, props: { compact: 'true' } });
+			try {
+				expect(await page.style('.ln', ['fontSize', 'lineHeight'])).toEqual({ fontSize: '13px', lineHeight: '22px' });
+				expect(await page.textSizeAdjust('#pre', '.t-codeblock')).toEqual({ '-webkit-text-size-adjust': '100%', 'text-size-adjust': '100%' });
+			} finally {
+				await page.close();
+			}
+		});
 	});
 }

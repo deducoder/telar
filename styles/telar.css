@@ -964,7 +964,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-search kbd{font:500 12px/16px var(--font-mono);padding:2px 6px;border-radius:6px;border:1px solid var(--line);color:var(--text-muted)}
 .t-topbar--compact{height:56px;gap:4px;padding:0 8px}
 .t-topbar--compact .t-topbar-brand{gap:8px;margin-left:4px;font-size:22px;line-height:28px}
-.t-codeblock{border-radius:var(--radius-card);background:var(--surface-alt);color:var(--text);overflow:hidden}
+.t-codeblock{border-radius:var(--radius-card);background:var(--surface-alt);color:var(--text);overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .t-codeblock-head{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 8px 6px 12px;border-bottom:1px solid var(--line)}
 .t-codeblock-tabs{display:flex;gap:4px}
 .t-codeblock-tabs button{position:relative;height:32px;padding:0 12px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text-muted);font:500 13px/18px var(--font-text);cursor:pointer}

@@ -123,3 +123,24 @@ for (const theme of ['light', 'dark'] as const) {
 		});
 	}
 }
+
+for (const theme of ['light', 'dark'] as const) {
+	describe(`the code of an example in the manual, at the size of its text on the phone (${theme})`, () => {
+		it('shows the code of Variants of Buttons no bigger than the text of the page: the size of the code of the manual, which the phone never enlarges', async () => {
+			const page = await openManual('components/buttons', { theme, width: 390, height: 844, touch: true });
+			try {
+				const variants = demo(page, 'variants');
+				await variants.getByRole('button', { name: 'Ver código' }).tap();
+				const size = (selector: string) => page.raw.locator(selector).first().evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
+				const code = await size('[data-demo="variants"] .t-codeblock .ln');
+				expect(code).toBeLessThanOrEqual(await size('[data-description]'));
+				expect(code).toBe(await size('[data-import] code'));
+				// Its lines are wider than the screen, the case in which Safari of the iPhone enlarges small text
+				expect(await variants.locator('pre').evaluate((pre) => pre.scrollWidth > pre.clientWidth)).toBe(true);
+				expect(await page.textSizeAdjust('[data-demo="variants"] pre', '.t-codeblock')).toEqual({ '-webkit-text-size-adjust': '100%', 'text-size-adjust': '100%' });
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
