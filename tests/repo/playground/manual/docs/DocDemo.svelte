@@ -3,9 +3,10 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import CodeBlock from '../../../../../components/CodeBlock.svelte';
 	import { exampleOfDemo, htmlOf } from '../code';
+	import { screenAddress } from '../routes';
 
 	/** An example of a page of components: its stage, its caption and, under it, the bar with its code and the link to its gallery in the playground. */
-	let { id, demo, piece, caption, screen, phone, mode }: { id: string; demo: { component: Component; source: string }; piece: string; caption?: string; screen?: number; phone?: { gap: number; scrolled?: number; compact?: boolean }; mode: 'light' | 'dark' } = $props();
+	let { id, path, demo, piece, caption, screen, phone, mode, view }: { id: string; path: string; demo: { component: Component; source: string }; piece: string; caption?: string; screen?: number; phone?: { gap: number; scrolled?: number; compact?: boolean }; mode: 'light' | 'dark'; view?: 'light' | 'dark' } = $props();
 
 	const uid = $props.id();
 	const Demo = $derived(demo.component);
@@ -13,6 +14,7 @@
 	const example = $derived(exampleOfDemo(demo.source, `${id.replace(/(^|-)(\w)/g, (_, __, letter: string) => letter.toUpperCase())}.svelte`));
 	const CHEVRON_DOWN = 'M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z';
 	const CHEVRON_UP = 'm296-345-56-56 240-240 240 240-56 56-184-184-184 184Z';
+	const FULL = 'M120-120v-200h80v120h120v80H120Zm520 0v-80h120v-120h80v200H640ZM120-640v-200h200v80H200v120h-80Zm640 0v-120H640v-80h200v200h-80Z';
 	const OPEN = 'M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h560v-280h80v280q0 33-23.5 56.5T760-120H200Zm188-212-56-56 372-372H560v-80h280v280h-80v-144L388-332Z';
 
 	let open = $state(false);
@@ -25,7 +27,7 @@
 	});
 </script>
 
-<div class="demo" data-demo={id}>
+<div class="demo" id="demo-{id}" data-demo={id}>
 	<div class="stage" class:screen={screen !== undefined} class:phone={phone !== undefined} class:compact={phone?.compact} style:height={screen === undefined ? undefined : `${screen}px`} style:--gap={phone ? `${phone.gap}px` : undefined} style:--lift={phone?.scrolled === undefined ? undefined : `${phone.scrolled - (phone.compact ? 40 : 52)}px`} data-stage bind:this={stage}>
 		{#if phone}<div class="sb" data-chrome aria-hidden="true"><span>9:41</span><span class="sbr"></span></div>{/if}
 		<Demo />
@@ -39,6 +41,11 @@
 			{open ? 'Ocultar código' : 'Ver código'}
 		</button>
 		<span></span>
+		{#if narrow.current}
+			<a class="t-iconbtn t-iconbtn--plain" href={screenAddress(path, id, view)} aria-label="Abrir a pantalla completa">
+				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={FULL} /></svg>
+			</a>
+		{/if}
 		<a class="t-iconbtn t-iconbtn--plain" href="?piece={piece}&theme={mode}" aria-label="Abrir en el playground">
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={OPEN} /></svg>
 		</a>
@@ -57,6 +64,7 @@
 		border-radius: var(--radius-block);
 		overflow: hidden;
 		margin-top: 8px;
+		scroll-margin-top: 80px;
 	}
 	.stage {
 		display: flex;

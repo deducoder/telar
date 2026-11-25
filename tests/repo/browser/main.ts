@@ -29,6 +29,15 @@ if (params.has('fixture')) {
 	const path = params.get('doc')!;
 	const page = find(path);
 	mount(ManualPage, { target, props: { path, page, body: await page?.load(), docs: page?.group === 'Components' ? await docsOf(page.path) : undefined, version: pkg.version } });
+	// The page draws after the address is read, so the browser has no section to jump to yet: the one the address names (`#demo-switch`) is shown now
+	if (location.hash.length > 1) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+} else if (params.has('screen')) {
+	// An example of a page of components on a screen of its own: `?screen=components/selection/switch`
+	const [{ default: ScreenPage }, { find }, { docsOf }] = await Promise.all([import('../playground/manual/ScreenPage.svelte'), import('../playground/manual/pages'), import('../playground/manual/documents')]);
+	const [, path, id] = /^(.*)\/([^/]+)$/.exec(params.get('screen')!) ?? [];
+	const page = find(path ?? '');
+	const docs = page ? await docsOf(page.path) : undefined;
+	mount(ScreenPage, { target, props: { path: path ?? '', id: id ?? '', demo: docs?.demos[id ?? '']?.component } });
 } else if (params.has('piece')) {
 	const name = params.get('piece')!;
 	const load = galleries[piecePath(name)];
