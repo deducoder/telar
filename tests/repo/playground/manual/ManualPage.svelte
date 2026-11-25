@@ -2,6 +2,7 @@
 	import type { Component } from 'svelte';
 	import ManualFrame from './ManualFrame.svelte';
 	import type { ManualPage } from './pages';
+	import { address, home } from './routes';
 
 	/** The page the address names, already loaded: `main.ts` waits for it before it says the page is ready. */
 	let { path, page, body: Body, version }: { path: string; page: ManualPage | undefined; body: Component | undefined; version: string } = $props();
@@ -15,7 +16,7 @@
 				<Body />
 			{:else}
 				<h1>Not found</h1>
-				<p>No hay una página llamada {path}. <a class="t-link" href="?doc=start&theme={mode}">Volver al inicio</a></p>
+				<p>No hay una página llamada {path}. <a class="t-link" href={address(home, mode)}>Volver al inicio</a></p>
 			{/if}
 		</main>
 	{/snippet}

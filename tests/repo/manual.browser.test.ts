@@ -36,7 +36,7 @@ describe('the address of a page of the manual', () => {
 		const missing = await openManual('components/nothing', { width: 1440, height: 900 });
 		try {
 			expect(await missing.raw.textContent('main')).toContain('No hay una página llamada components/nothing');
-			expect(await missing.raw.getAttribute('main a[href^="?doc=start"]', 'href')).toContain('doc=start');
+			expect(await missing.raw.getAttribute('main a[href^="?doc=start"]', 'href')).toBe('?doc=start&theme=light');
 		} finally {
 			await missing.close();
 		}

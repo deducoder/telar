@@ -5,7 +5,8 @@
 	import Theme from '../../../../components/Theme.svelte';
 	import { icons } from '../icons';
 	import { playgroundTheme, THEME_KEY } from '../theme.svelte';
-	import { groups, pages, type ManualPage } from './pages';
+	import { pages, type ManualPage } from './pages';
+	import { address as addressOf, groups, home } from './routes';
 
 	interface Props {
 		version: string;
@@ -23,7 +24,7 @@
 	$effect(() => {
 		if (!narrow.current) menuOpen = false;
 	});
-	const address = (path: string) => `?doc=${path}&theme=${theme.mode}`;
+	const address = (path: string) => addressOf(path, theme.mode);
 </script>
 
 {#snippet icon(path: string)}
@@ -59,7 +60,7 @@
 			{#if narrow.current}
 				<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Menú" aria-haspopup="dialog" aria-expanded={menuOpen} onclick={() => (menuOpen = true)}>{@render icon(icons.menu)}</button>
 			{/if}
-			<a class="t-topbar-brand" href={address('start')}>Telar<span class="t-badge">v{version}</span></a>
+			<a class="t-topbar-brand" href={address(home)}>Telar<span class="t-badge">v{version}</span></a>
 			<!-- The search is only drawn here: finding a piece by name is another page of the work, and its shortcut hint (⌘K) comes with it -->
 			{#if narrow.current}
 				<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Buscar">{@render icon(icons.search)}</button>
