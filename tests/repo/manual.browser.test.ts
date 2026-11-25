@@ -99,3 +99,67 @@ describe('the top bar and the menu of the manual on a desktop', () => {
 		}
 	}, 60000);
 });
+
+describe('the compact bar and the menu as a sheet, under 720', () => {
+	it('shows the bar of 56 with the menu first and the search as an icon, with no side menu, on a phone', async () => {
+		const page = await openManual('start', { width: 390, height: 844, touch: true });
+		try {
+			const bar = page.raw.locator('header.t-topbar.t-topbar--compact');
+			expect((await bar.boundingBox())!.height).toBe(56);
+			const controls = await bar.locator('> *').evaluateAll((all) => all.map((one) => (one.classList.contains('t-topbar-brand') ? 'brand' : one.getAttribute('aria-label'))));
+			expect(controls).toEqual(['Menú', 'brand', 'Buscar', 'Usar tema oscuro', 'Repositorio en GitHub']);
+			expect(await bar.locator('.t-search').count()).toBe(0);
+			expect(await bar.locator('.t-iconbtn--plain').count()).toBe(4);
+			expect(await page.raw.locator('nav.t-sidenav').count()).toBe(0);
+			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+			expect(await page.raw.locator('h1').isVisible()).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('opens the menu as a sheet with a tap and closes it with its cross', async () => {
+		const page = await openManual('components/selection', { width: 390, height: 844, touch: true });
+		try {
+			await page.raw.locator('button[aria-label="Menú"]').tap();
+			const sheet = page.raw.locator('.t-sheet');
+			await sheet.waitFor();
+			const menu = sheet.locator('nav.t-sidenav[aria-label="Documentación"]');
+			expect(await menu.locator('a').count()).toBeGreaterThan(20);
+			expect(await menu.locator('.t-sidenav-group').allTextContents()).toEqual(['Primeros pasos', 'Foundations', 'Components']);
+			await sheet.locator('button[aria-label="Cerrar"]').tap();
+			await sheet.waitFor({ state: 'detached' });
+			expect(await page.raw.locator('nav.t-sidenav').count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('goes to the page a tap on the sheet chooses', async () => {
+		const page = await openManual('start', { width: 390, height: 844, touch: true });
+		try {
+			await page.raw.locator('button[aria-label="Menú"]').tap();
+			await page.raw.locator('.t-sheet nav a', { hasText: 'Radius' }).tap();
+			await page.raw.waitForURL(/doc=foundations\/radius/);
+			await page.raw.waitForSelector('html[data-ready="1"]');
+			expect(await page.raw.textContent('h1')).toBe('Radius');
+			expect(await page.raw.locator('.t-sheet').count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('turns compact at 719 and wide at 720', async () => {
+		for (const [width, compact] of [[719, true], [720, false]] as const) {
+			const page = await openManual('start', { width, height: 800 });
+			try {
+				expect(await page.raw.locator('.t-topbar--compact').count(), `${width}`).toBe(compact ? 1 : 0);
+				expect(await page.raw.locator('nav.t-sidenav').count(), `${width}`).toBe(compact ? 0 : 1);
+				expect((await page.raw.locator('header.t-topbar').boundingBox())!.height, `${width}`).toBe(compact ? 56 : 64);
+				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width}`).toBe(true);
+			} finally {
+				await page.close();
+			}
+		}
+	}, 60000);
+});
