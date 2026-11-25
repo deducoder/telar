@@ -306,6 +306,68 @@ describe('Layout', () => {
 		}
 	}, 60000);
 
+	describe('In action', () => {
+		const screen = (page: Awaited<ReturnType<typeof read>>, mode: Mode) => page.raw.locator(`[data-example="in-action"][data-panel="${mode}"] .vp`);
+		const pick = (page: Awaited<ReturnType<typeof read>>, name: string) => page.raw.locator('[data-in-action] .t-pill', { hasText: new RegExp(`^${name}$`) }).click();
+
+		it('has its section, with the widths of the canvas as pills, and draws the same screen in light and in dark at 360', async () => {
+			const page = await read('layout', 'light');
+			try {
+				expect(await page.raw.locator('h2', { hasText: /^In action$/ }).count()).toBe(1);
+				expect(await page.raw.locator('[data-in-action] .t-pill').evaluateAll((all) => all.map((one) => one.textContent))).toEqual(['360', '600', '768', '1024', 'Columns', 'Baseline 4']);
+				expect(await page.raw.locator('[data-example="in-action"][data-panel]').evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.panel))).toEqual(['light', 'dark']);
+				for (const mode of modes) {
+					expect((await page.rect(`[data-example="in-action"][data-panel="${mode}"] .vp`)).width).toBeGreaterThan(0);
+					expect(await screen(page, mode).evaluate((one) => (one as HTMLElement).offsetWidth)).toBe(360);
+					expect(await screen(page, mode).locator('.lcols i:visible').count()).toBe(4);
+					expect(await screen(page, mode).locator('.ltab').isVisible()).toBe(true);
+					expect(await screen(page, mode).locator('.ltop').isVisible()).toBe(false);
+				}
+				expect(await page.raw.locator('[data-in-action] .read').textContent()).toBe('360 px · Mobile · 4 columnas · margen 16 · medianil 16 · secciones 40 · pestañas abajo');
+				expect(await fits(page)).toBe(true);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+
+		for (const [width, name, columns, margin, gutter, section, nav] of [[600, 'Tablet', 8, 32, 24, 48, 'pestañas abajo'], [768, 'Tablet', 8, 32, 24, 48, 'pestañas abajo'], [1024, 'Desktop', 12, 48, 24, 64, 'barra superior']] as const) {
+			it(`reacts to its own width at ${width}: ${columns} columns, margin ${margin}, gutter ${gutter}, sections ${section} and ${nav}, from the tokens`, async () => {
+				const page = await read('layout', 'dark');
+				try {
+					await pick(page, String(width));
+					expect(await page.raw.locator('[data-in-action] .read').textContent()).toBe(`${width} px · ${name} · ${columns} columnas · margen ${margin} · medianil ${gutter} · secciones ${section} · ${nav}`);
+					for (const mode of modes) {
+						const frame = screen(page, mode);
+						expect(await frame.evaluate((one) => (one as HTMLElement).offsetWidth)).toBe(width);
+						expect(await frame.locator('.lcols i:visible').count()).toBe(columns);
+						const live = await frame.locator('.lg').evaluate((one) => ({ gap: getComputedStyle(one).columnGap, rows: getComputedStyle(one).rowGap, side: getComputedStyle(one).paddingLeft }));
+						expect(live).toEqual({ gap: `${gutter}px`, rows: `${section}px`, side: `${margin}px` });
+						expect(await frame.locator('.ltop').isVisible()).toBe(width >= 1024);
+						expect(await frame.locator('.ltab').isVisible()).toBe(width < 1024);
+					}
+				} finally {
+					await page.close();
+				}
+			}, 60000);
+		}
+
+		it('shows and hides the columns and the baseline with their pills, and does not scroll sideways at 390', async () => {
+			const page = await read('layout', 'light', 390, 844);
+			try {
+				await pick(page, 'Columns');
+				expect(await screen(page, 'light').locator('.lcols').isVisible()).toBe(false);
+				await pick(page, 'Columns');
+				expect(await screen(page, 'light').locator('.lcols').isVisible()).toBe(true);
+				await pick(page, 'Baseline 4');
+				expect(await screen(page, 'light').getAttribute('data-base')).toBe('true');
+				await pick(page, '1024');
+				expect(await fits(page)).toBe(true);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	});
+
 	for (const [width, expected] of [[1440, 'desktop'], [390, 'mobile']] as const) {
 		it(`shows the jumps of proximity with the values of the tokens and the one between sections of its width: ${expected} at ${width}`, async () => {
 			const page = await read('layout', 'light', width, 900);

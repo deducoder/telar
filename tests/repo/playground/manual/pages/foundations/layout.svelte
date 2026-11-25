@@ -6,6 +6,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import ColorPage from '../../color/ColorPage.svelte';
 	import Frame from '../../foundations/Frame.svelte';
+	import InAction from '../../foundations/InAction.svelte';
 	import Modes from '../../foundations/Modes.svelte';
 	import { breakpoints, proximity, tokens } from '../../foundations/foundations';
 
@@ -93,6 +94,8 @@
 			{/snippet}
 		</Modes>
 	</section>
+
+	<InAction />
 
 	<section>
 		<h2>Proximity</h2>
