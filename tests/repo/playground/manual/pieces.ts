@@ -22,6 +22,9 @@ export interface Section {
 const galleries = import.meta.glob<Gallery>('../pieces/*.svelte', { import: 'default' });
 const sources = import.meta.glob<string>('../pieces/*.svelte', { query: '?raw', import: 'default' });
 
+/** The name, the title and the board of every piece: what the search of the manual looks in. */
+export const pieceFacts = Object.entries(declaredPieces).map(([name, piece]) => ({ name, title: piece.title, board: piece.board }));
+
 /** The pieces the canvas draws on the board of a page, by name, with their galleries loaded. */
 export async function sectionsOf(path: string): Promise<Section[]> {
 	const board = boardOf(path);

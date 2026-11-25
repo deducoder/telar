@@ -499,6 +499,16 @@ describe('README says in which language the controls of the manual are', () => {
 	});
 });
 
+describe('README says how the search of the manual is built', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says the open search is made of existing pieces because the canvas draws only the closed button, and what it looks in', () => {
+		expect(readme).toContain('El canvas (10 Docs) solo dibuja el botón cerrado, así que la búsqueda abierta no es una pieza nueva: está armada con piezas que Telar ya tiene');
+		expect(readme).toContain('Busca los títulos de las páginas de Foundations y Components y los nombres de las piezas');
+		expect(readme).toContain('«Sin resultados para» y lo que se escribió');
+	});
+});
+
 describe('README says the color pages of the manual read the tokens', () => {
 	const text = readFileSync(join(root, 'README.md'), 'utf8');
 
