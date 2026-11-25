@@ -50,6 +50,7 @@
 
 <Shell eyebrow="Telar v{version}" title="Playground">
 	{#snippet children(mode)}
+		<a class="t-btn t-btn--secondary t-btn--block" href="?doc=start&theme={mode}">Open the manual</a>
 		<label class="t-affix">
 			{@render icon(icons.search, true)}
 			<input class="t-input" type="search" placeholder="Search pieces" aria-label="Search pieces" bind:value={query} />

@@ -75,6 +75,26 @@ describe('the static playground', () => {
 		expect(html).not.toMatch(/(src|href)="\//);
 	});
 
+	it('keeps the pages of the manual out of the file every address loads: they come only with ?doc', () => {
+		const html = readFileSync(join(out, 'index.html'), 'utf8');
+		const entry = html.match(/src="\.\/(assets\/[^"]+\.js)"/)![1];
+		const code = readFileSync(join(out, entry), 'utf8');
+		expect(code).not.toContain('Esta página se escribe pronto');
+		expect(code).not.toContain('Telar es el sistema de diseño');
+		expect(code).not.toContain('Documentación');
+	});
+
+	it('opens a page of the manual from its address, the way a static server gives it', async () => {
+		const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+		try {
+			const page = await context.newPage();
+			await page.goto(`${base}?doc=foundations/radius&theme=light`);
+			await page.waitForSelector('html[data-ready="1"]');
+			expect(await page.textContent('h1')).toBe('Radius');
+		} finally {
+			await context.close();
+		}
+	}, 60000);
 });
 
 describe('the home of the playground, on a phone', () => {
@@ -181,6 +201,22 @@ describe('the home of the playground, on a phone', () => {
 				}, attribute);
 			expect(await page.evaluate(() => getComputedStyle(document.querySelector('.telar')!).getPropertyValue('--surface'))).toBe(await surface('dark'));
 			expect(await surface('dark')).not.toBe(await surface('light'));
+		} finally {
+			await context.close();
+		}
+	}, 60000);
+
+	it('links to the manual, and the link carries the theme', async () => {
+		const { page, context } = await openHome('dark');
+		try {
+			const link = page.locator('a.t-btn[href^="?doc=start"]');
+			expect(await link.textContent()).toBe('Open the manual');
+			expect(await link.getAttribute('href')).toBe('?doc=start&theme=dark');
+			await link.click();
+			await page.waitForURL(/doc=start/);
+			await page.waitForSelector('html[data-ready="1"]');
+			expect(await page.textContent('h1')).toBe('Start');
+			expect(await page.getAttribute('.telar', 'data-theme')).toBe('dark');
 		} finally {
 			await context.close();
 		}

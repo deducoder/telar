@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import Theme from '../../../components/Theme.svelte';
 	import { icons } from './icons';
+	import { playgroundTheme, THEME_KEY } from './theme.svelte';
 
 	interface Props {
 		eyebrow: string;
@@ -13,25 +14,14 @@
 
 	let { eyebrow, title, back = false, children }: Props = $props();
 
-	// The address can ask for a mode (the links of the pages carry it); without it the first time follows the system, and once it is chosen it is kept on this device
-	const asked = new URLSearchParams(location.search).get('theme');
-	let choice = $state<'light' | 'dark' | undefined>(asked === 'light' || asked === 'dark' ? asked : undefined);
-	let system = $state(false);
-	$effect(() => {
-		const media = matchMedia('(prefers-color-scheme: dark)');
-		system = media.matches;
-		const change = () => (system = media.matches);
-		media.addEventListener('change', change);
-		return () => media.removeEventListener('change', change);
-	});
-	const mode = $derived(choice ?? (system ? 'dark' : 'light'));
+	const theme = playgroundTheme();
 </script>
 
 {#snippet icon(path: string)}
 	<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>
 {/snippet}
 
-<Theme storageKey="telar-playground-theme" bind:choice>
+<Theme storageKey={THEME_KEY} bind:choice={theme.choice}>
 	<div class="page">
 		<header>
 			{#if back}
@@ -41,11 +31,11 @@
 				<small>{eyebrow}</small>
 				{#if back}<h1 class="inner">{title}</h1>{:else}<h1>{title}</h1>{/if}
 			</div>
-			<button type="button" class="t-iconbtn mode" aria-label={mode === 'dark' ? 'Switch to light' : 'Switch to dark'} onclick={() => (choice = mode === 'dark' ? 'light' : 'dark')}>
-				{@render icon(mode === 'dark' ? icons.sun : icons.moon)}
+			<button type="button" class="t-iconbtn mode" aria-label={theme.mode === 'dark' ? 'Switch to light' : 'Switch to dark'} onclick={() => theme.toggle()}>
+				{@render icon(theme.mode === 'dark' ? icons.sun : icons.moon)}
 			</button>
 		</header>
-		{@render children(mode)}
+		{@render children(theme.mode)}
 	</div>
 </Theme>
 
