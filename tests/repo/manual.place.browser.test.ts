@@ -42,6 +42,27 @@ describe('a tap on an element of an example of the manual', () => {
 		}
 	}, 60000);
 
+	it('leaves the example full screen where it was and its address as it was', async () => {
+		const page = await openManual('components/footer', PHONE);
+		try {
+			await page.raw.locator('[data-demo="content-footer"]').getByRole('link', { name: 'Abrir a pantalla completa' }).click();
+			await page.raw.waitForSelector('[data-screen]');
+			for (const name of ['Abrir mapa', 'Privacidad']) {
+				const link = page.raw.locator('[data-screen]').getByRole('link', { name, exact: true });
+				await link.scrollIntoViewIfNeeded();
+				const before = await page.raw.evaluate(() => ({ y: Math.round(scrollY), href: location.href }));
+				await link.tap();
+				await page.raw.waitForTimeout(300);
+				expect(await page.raw.evaluate(() => ({ y: Math.round(scrollY), href: location.href }))).toEqual(before);
+			}
+			// Its own way back still goes back
+			await page.raw.getByRole('link', { name: 'Volver' }).tap();
+			await page.raw.waitForSelector('[data-demo="content-footer"]');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
 	it('takes no page of components anywhere, whatever element of whatever example it is', async () => {
 		expect(boards.length).toBeGreaterThan(10);
 		const moved: Record<string, string[]> = {};
