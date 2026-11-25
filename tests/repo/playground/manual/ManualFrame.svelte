@@ -185,6 +185,11 @@
 		padding: 8px 0;
 		background: var(--surface);
 	}
+	/* The row is a layer of its own under the bar, and its sheet is drawn inside it: while the sheet is open (and while it leaves)
+	   the row goes up to the tier of a sheet, so the sheet and its veil cover the bar as the sheet of the menu does */
+	.tocrow:has(:global(.t-veil)) {
+		z-index: var(--z-sheet);
+	}
 	.narrow .tocrow {
 		top: 56px;
 		margin: 0 -16px;
