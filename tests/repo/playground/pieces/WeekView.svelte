@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Week view',
-		board: '06 Page',
+		board: '09 Desktop',
 		states: [
 			'Week',
 			'With bar'

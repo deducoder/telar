@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Sheet',
-		board: '05 Surfaces',
+		board: '05b Sheets',
 		states: [
 			'Half sheet',
 			'Full screen',

@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Scroll back',
-		board: '06 Page',
+		board: '06 Navigation',
 		states: [
 			'Button only',
 			'With title'

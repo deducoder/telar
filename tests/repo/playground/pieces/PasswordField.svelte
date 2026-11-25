@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Password field',
-		board: '03 Fields',
+		board: '03 Inputs',
 		states: [
 			'Hidden',
 			'Empty',

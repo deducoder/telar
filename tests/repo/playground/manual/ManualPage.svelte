@@ -1,18 +1,21 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
+	import ComponentPage from './ComponentPage.svelte';
 	import ManualFrame from './ManualFrame.svelte';
 	import type { ManualPage } from './pages';
+	import type { Section } from './pieces';
 	import { address, home } from './routes';
 
 	/** The page the address names, already loaded: `main.ts` waits for it before it says the page is ready. */
-	let { path, page, body: Body, version }: { path: string; page: ManualPage | undefined; body: Component | undefined; version: string } = $props();
+	let { path, page, body: Body, sections = [], version }: { path: string; page: ManualPage | undefined; body: Component | undefined; sections?: Section[]; version: string } = $props();
 </script>
 
 <ManualFrame {version} current={page}>
-	{#snippet children(_mode, view)}
+	{#snippet children(mode, view)}
 		<main>
 			{#if page && Body}
 				<h1>{page.title}</h1>
+				{#if page.group === 'Components'}<ComponentPage {page} {sections} {mode} />{/if}
 				<Body />
 			{:else}
 				<h1>Not found</h1>

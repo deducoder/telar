@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Public page header',
-		board: '06 Page',
+		board: '06 Navigation',
 		states: [
 			'With language and history',
 			'Language only'

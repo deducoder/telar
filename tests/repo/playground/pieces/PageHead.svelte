@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Page head',
-		board: '04 Lists',
+		board: '06 Navigation',
 		states: [
 			'With back',
 			'Title only',

@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Footer',
-		board: '06 Page',
+		board: '06b Footer',
 		states: [
 			'Full',
 			'Minimal'

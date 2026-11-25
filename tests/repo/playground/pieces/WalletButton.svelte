@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Wallet button',
-		board: '05 Surfaces',
+		board: '07b Code display variants',
 		states: [
 			'Spanish'
 		],

@@ -497,6 +497,18 @@ describe('README says the color pages of the manual read the tokens', () => {
 	});
 });
 
+describe('README says each component page of the manual is one board of the canvas', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says there is a page per board, with its pieces drawn from their galleries and its description from the README', () => {
+		expect(text).toContain('Cada tablero de componentes del canvas (01 Buttons a 09b Detail sheet; 10 Docs es el marco del manual) tiene su página en `components/`, y la lista está en `tests/repo/playground/manual/components.ts`');
+		expect(text).toContain('El campo `board` de cada pieza dice a qué tablero pertenece');
+		expect(text).toContain('los estados vivos de su galería, cada uno con su etiqueta, en el tema que elige el botón');
+		expect(text).toContain('el primer párrafo de su sección `###` de este README');
+		expect(text).toContain('El `description` de la página es la frase con que el canvas abre el tablero');
+	});
+});
+
 describe('README says how the rule pages of the manual draw their examples', () => {
 	const text = readFileSync(join(root, 'README.md'), 'utf8');
 
