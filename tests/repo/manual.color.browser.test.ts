@@ -1,0 +1,97 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openManual } from './browser/harness';
+import { accentRows, listed, modes, palette, roleContrast, show, tokens, tone, type Mode } from './playground/manual/color/color';
+import { ratio } from '../../tokens/contrast.ts';
+
+afterAll(closeHarness);
+
+const pages = ['brand-palette', 'ui-neutrals', 'color-roles', 'accent-palette'];
+const read = (mode: Mode, path: string) => openManual(`foundations/${path}`, { width: 1440, height: 900, theme: mode });
+
+/** What every value of a page says, with the token, the mode and the accent it is for. */
+const tones = (page: Awaited<ReturnType<typeof read>>) =>
+	page.raw.$$eval('.tone', (nodes) => nodes.map((node) => ({ token: (node as HTMLElement).dataset.token!, mode: (node as HTMLElement).dataset.mode!, accent: (node as HTMLElement).dataset.accent, value: (node as HTMLElement).dataset.value!, shown: node.querySelector('code')!.textContent!, dot: (node.querySelector('i') as HTMLElement | null)?.style.backgroundColor ?? null })));
+
+/** The pages whose values are the tokens' as they are, with no accent of their own. */
+const livePages = ['brand-palette', 'ui-neutrals'];
+
+const rgb = (hex: string) => {
+	const [r, g, b] = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+	return `rgb(${r}, ${g}, ${b})`;
+};
+
+describe('the colors of the manual in light and in dark', () => {
+	for (const mode of modes) {
+		it(`shows every color of the brand and of the neutrals with its name, its token and its value, opened in ${mode}`, async () => {
+			const page = await read(mode, 'brand-palette');
+			try {
+				expect(await page.raw.textContent('h1')).toBe('Brand palette');
+				const rows = await page.raw.$$eval('tr[data-color]', (nodes) => nodes.map((row) => [...row.querySelectorAll('td')].map((cell) => cell.textContent!.trim())));
+				expect(rows.map((row) => row[0])).toEqual(['Papel', 'Tinta', 'Añil', 'Teja', 'Encino']);
+				expect(rows.map((row) => row[1])).toEqual(['--papel', '--tinta', '--anil', '--teja', '--encino']);
+				for (const found of await tones(page)) {
+					const name = found.token.slice(2);
+					expect(found.value, `${name} ${found.mode}`).toBe(tone(tokens, name, found.mode as Mode).value);
+					expect(found.shown).toBe(found.value);
+					expect(found.dot).toBe(rgb(found.value));
+				}
+				// The page shows both modes whatever the one it is open in: the person does not have to switch
+				expect(await page.raw.locator('.tone[data-mode="dark"]').count()).toBe(5);
+				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+
+	it('lists the neutrals, the accent base, the status colors and the tints of UI neutrals with a value in each mode', async () => {
+		const page = await read('light', 'ui-neutrals');
+		try {
+			const names = await page.raw.$$eval('tr[data-color]', (rows) => rows.map((row) => (row as HTMLElement).dataset.color!));
+			expect(names).toEqual(expect.arrayContaining(['papel', 'carbon', 'piedra', 'anil-claro', 'danger', 'info', 'encino-tinte-noche']));
+			for (const found of await tones(page)) expect(found.value, `${found.token} ${found.mode}`).toBe(tone(tokens, found.token.slice(2), found.mode as Mode).value);
+			// Light and dark of a status color are two values of one token
+			const danger = (await tones(page)).filter((found) => found.token === '--danger');
+			expect(danger.map((found) => [found.mode, found.value])).toEqual([['light', tone(tokens, 'danger', 'light').value], ['dark', tone(tokens, 'danger', 'dark').value]]);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('paints with what tokens.css says: the live value of every token the pages show is the value of tokens.json, in both themes', async () => {
+		for (const [mode, path] of livePages.flatMap((path) => modes.map((mode) => [mode, path] as const))) {
+			const page = await read(mode, path);
+			try {
+				const probes = await page.raw.evaluate(() => {
+					const root = document.querySelector('.telar')!;
+					const probe = document.createElement('i');
+					root.append(probe);
+					const out: { token: string; live: string }[] = [];
+					for (const node of document.querySelectorAll<HTMLElement>('.tone[data-mode]')) {
+						const token = node.dataset.token!;
+						probe.style.background = `var(${token})`;
+						out.push({ token: `${token}:${node.dataset.mode}`, live: getComputedStyle(probe).backgroundColor });
+					}
+					probe.remove();
+					return out;
+				});
+				const shown = await tones(page);
+				let compared = 0;
+				for (const [index, found] of shown.entries()) {
+					// A page opened in a mode shows both: its live value is compared where the theme is the one asked
+					if (found.mode !== mode || !found.value.startsWith('#')) continue;
+					// The browser gives `rgb(36, 62, 146)`, or `color(srgb 0.14 0.24 0.57)` for a mix
+					const numbers = probes[index].live.match(/[\d.]+/g)!.slice(0, 3).map(Number);
+					const live = probes[index].live.startsWith('color(') ? numbers.map((unit) => unit * 255) : numbers;
+					const wanted = [1, 3, 5].map((start) => parseInt(found.value.slice(start, start + 2), 16));
+					// accent-tint is a color-mix the browser rounds on its own
+					wanted.forEach((channel, at) => expect(Math.abs(channel - live[at]), `${found.token} ${mode}`).toBeLessThanOrEqual(1));
+					compared++;
+				}
+				expect(compared, path).toBeGreaterThanOrEqual(4);
+			} finally {
+				await page.close();
+			}
+		}
+	}, 120000);
+});
