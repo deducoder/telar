@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { Page } from 'playwright';
 import { afterAll, describe, expect, it } from 'vitest';
 import pkg from '../../package.json';
 import { closeHarness, openManual } from './browser/harness';
+import { icons } from './playground/icons';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 
@@ -250,6 +252,174 @@ describe('the manual on every width, in both themes, made only of Telar pieces',
 		} finally {
 			await wide.close();
 			await phone.close();
+		}
+	}, 60000);
+});
+
+describe('the theme of the manual', () => {
+	const open = (options: Parameters<typeof openManual>[1] = {}) => openManual('start', { width: 1440, height: 900, askTheme: false, ...options });
+	// What the page looks like, whether it says `data-theme` or leaves the mode to the system: its surface against a probe of each mode
+	const mode = (page: { raw: Page }) =>
+		page.raw.evaluate(() => {
+			const surface = (mode?: string) => {
+				const probe = document.createElement('div');
+				probe.className = 'telar';
+				if (mode) probe.dataset.theme = mode;
+				document.body.append(probe);
+				const value = getComputedStyle(probe).getPropertyValue('--surface');
+				probe.remove();
+				return value;
+			};
+			const own = getComputedStyle(document.querySelector('.telar')!).getPropertyValue('--surface');
+			return own === surface('dark') ? 'dark' : own === surface('light') ? 'light' : 'unknown';
+		});
+	const button = (page: Awaited<ReturnType<typeof open>>, mode: 'light' | 'dark') =>
+		page.raw.locator(`button.t-iconbtn[aria-label="${mode === 'dark' ? 'Usar tema claro' : 'Usar tema oscuro'}"]`);
+	const saved = (page: Awaited<ReturnType<typeof open>>) => page.raw.evaluate(() => localStorage.getItem('telar-playground-theme'));
+	const reload = async (page: Awaited<ReturnType<typeof open>>) => {
+		await page.raw.reload();
+		await page.raw.waitForSelector('html[data-ready="1"]');
+	};
+
+	it('follows the system on a first visit, light or dark, and saves nothing', async () => {
+		for (const system of ['light', 'dark'] as const) {
+			const page = await open({ theme: system });
+			try {
+				expect(await mode(page), system).toBe(system);
+				expect(await button(page, system).count()).toBe(1);
+				expect(await saved(page)).toBeNull();
+				// The links do not carry a mode: the next page follows the system the same way
+				expect(await page.raw.locator('nav.t-sidenav a').first().getAttribute('href')).toBe('?doc=start');
+			} finally {
+				await page.close();
+			}
+		}
+	}, 60000);
+
+	it('changes the whole manual with a real click and shows the icon of the other mode', async () => {
+		const page = await open({ theme: 'light' });
+		try {
+			const surface = () => page.raw.evaluate(() => getComputedStyle(document.querySelector('.telar')!).getPropertyValue('--surface').trim());
+			const light = await surface();
+			expect(await page.raw.locator('button[aria-label="Usar tema oscuro"] path').getAttribute('d')).toBe(icons.moon);
+			await page.raw.click('button[aria-label="Usar tema oscuro"]');
+			expect(await mode(page)).toBe('dark');
+			expect(await surface()).not.toBe(light);
+			expect(await page.raw.locator('button[aria-label="Usar tema claro"] path').getAttribute('d')).toBe(icons.sun);
+			expect(await page.raw.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe('rgb(255, 255, 255)');
+			await page.raw.click('button[aria-label="Usar tema claro"]');
+			expect(await mode(page)).toBe('light');
+			expect(await page.raw.locator('button[aria-label="Usar tema oscuro"] path').getAttribute('d')).toBe(icons.moon);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('opens with the mode the person chose when they come back, over the system, after a reload and in another page of the same device', async () => {
+		const page = await open({ theme: 'light' });
+		try {
+			await page.raw.click('button[aria-label="Usar tema oscuro"]');
+			expect(await saved(page)).toBe('dark');
+			await reload(page);
+			expect(await mode(page)).toBe('dark');
+			expect(await button(page, 'dark').count()).toBe(1);
+			const other = await page.raw.context().newPage();
+			await other.goto(page.raw.url().replace(/\?.*/, '?doc=components/selection'));
+			await other.waitForSelector('html[data-ready="1"]');
+			expect(await mode({ raw: other })).toBe('dark');
+			expect(await other.locator('nav.t-sidenav a').first().getAttribute('href')).toBe('?doc=start');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('does not carry the choice to another device: a new context is a first visit that follows its system', async () => {
+		const page = await open({ theme: 'light' });
+		try {
+			await page.raw.click('button[aria-label="Usar tema oscuro"]');
+			const fresh = await page.raw.context().browser()!.newContext({ colorScheme: 'light', viewport: { width: 1440, height: 900 } });
+			try {
+				const first = await fresh.newPage();
+				await first.goto(page.raw.url());
+				await first.waitForSelector('html[data-ready="1"]');
+				expect(await mode({ raw: first })).toBe('light');
+			} finally {
+				await fresh.close();
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('keeps following the system while nothing is chosen, and stops once the person chooses', async () => {
+		const page = await open({ theme: 'light' });
+		try {
+			await page.raw.emulateMedia({ colorScheme: 'dark' });
+			expect(await mode(page)).toBe('dark');
+			await page.raw.click('button[aria-label="Usar tema claro"]');
+			expect(await mode(page)).toBe('light');
+			await page.raw.emulateMedia({ colorScheme: 'light' });
+			await page.raw.emulateMedia({ colorScheme: 'dark' });
+			expect(await mode(page)).toBe('light');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('lets a ?theme= of the address decide that view only: it is never saved and does not overwrite the choice', async () => {
+		const page = await open({ theme: 'light' });
+		try {
+			await page.raw.click('button[aria-label="Usar tema oscuro"]');
+			expect(await saved(page)).toBe('dark');
+			// A shared address asks for light on a device that chose dark
+			await page.raw.goto(page.raw.url().replace(/\?.*/, '?doc=start&theme=light'));
+			await page.raw.waitForSelector('html[data-ready="1"]');
+			expect(await mode(page)).toBe('light');
+			expect(await saved(page)).toBe('dark');
+			// The links keep the view, so reading the manual goes on in the mode the address asked for
+			expect(await page.raw.locator('nav.t-sidenav a').first().getAttribute('href')).toBe('?doc=start&theme=light');
+			await page.raw.click('nav.t-sidenav a[href^="?doc=components/selection"]');
+			await page.raw.waitForURL(/components\/selection&theme=light/);
+			await page.raw.waitForSelector('html[data-ready="1"]');
+			expect(await mode(page)).toBe('light');
+			expect(await saved(page)).toBe('dark');
+			// Without the address, the device goes back to its choice
+			await page.raw.goto(page.raw.url().replace(/\?.*/, '?doc=start'));
+			await page.raw.waitForSelector('html[data-ready="1"]');
+			expect(await mode(page)).toBe('dark');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('turns the button of a view into a choice: it is saved, survives a reload and the links stop carrying the mode', async () => {
+		// The bug: ?doc=start&theme=light, press the button (dark), reload, and it came back light with the choice overwritten
+		const page = await open({ theme: 'light', askTheme: true });
+		try {
+			expect(await saved(page)).toBeNull();
+			await page.raw.click('button[aria-label="Usar tema oscuro"]');
+			expect(await mode(page)).toBe('dark');
+			expect(await saved(page)).toBe('dark');
+			expect(await page.raw.locator('nav.t-sidenav a').first().getAttribute('href')).toBe('?doc=start');
+			await reload(page);
+			expect(await mode(page)).toBe('dark');
+			expect(await saved(page)).toBe('dark');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('does not pin the system of a first visit by following a link: the dark of the system is not saved', async () => {
+		const page = await open({ theme: 'dark' });
+		try {
+			await page.raw.click('nav.t-sidenav a[href^="?doc=components/selection"]');
+			await page.raw.waitForURL(/components\/selection/);
+			await page.raw.waitForSelector('html[data-ready="1"]');
+			expect(await saved(page)).toBeNull();
+			await page.raw.emulateMedia({ colorScheme: 'light' });
+			expect(await mode(page)).toBe('light');
+		} finally {
+			await page.close();
 		}
 	}, 60000);
 });

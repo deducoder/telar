@@ -301,6 +301,8 @@ describe('README says how to open the playground and the harness on a phone', ()
 	it('says what the home shows and the two addresses that open a page directly', () => {
 		expect(playground).toMatch(/búsqueda/i);
 		expect(playground).toMatch(/claro u oscuro/i);
+		expect(playground).toMatch(/nunca se guarda/);
+		expect(playground).toMatch(/quita `theme` de la dirección/);
 		expect(playground).toContain('?scenario=');
 		expect(playground).toContain('?fixture=');
 	});
@@ -474,6 +476,14 @@ describe('README says where the decisions of the detail sheet go', () => {
 		expect(panel).toContain('**Cambio incompatible:** `onoptions` ya no se llama por debajo de 1024');
 		expect(panel).toContain('las opciones de un elemento se abren desde el menú de su tarjeta o fila');
 		expect(panel).toContain('en la hoja de teléfono y tableta no hay botón de opciones');
+	});
+});
+
+describe('README says in which language the controls of the manual are', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says they are in Spanish, as in the canvas, unlike the rest of the playground', () => {
+		expect(readme).toMatch(/Los controles del manual \(Menú, Buscar, el tema y la marca "Documentación"\) van en español, como en el canvas/);
 	});
 });
 

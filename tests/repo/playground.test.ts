@@ -183,6 +183,26 @@ describe('the home of the playground, on a phone', () => {
 		}
 	}, 60000);
 
+	it('uses the theme of an address for that view only: it does not save it, and the button takes it out of the address', async () => {
+		const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'light' });
+		const page = await context.newPage();
+		try {
+			await page.goto(`${base}?theme=dark`);
+			await page.waitForSelector('html[data-ready="1"]');
+			expect(await page.getAttribute('.telar', 'data-theme')).toBe('dark');
+			expect(await page.evaluate(() => localStorage.getItem('telar-playground-theme'))).toBeNull();
+			expect(await page.getAttribute('a.t-btn[href^="?doc=start"]', 'href')).toBe('?doc=start&theme=dark');
+			await page.click('button[aria-label="Switch to light"]');
+			expect(await page.evaluate(() => localStorage.getItem('telar-playground-theme'))).toBe('light');
+			expect(page.url()).not.toContain('theme=');
+			await page.reload();
+			await page.waitForSelector('html[data-ready="1"]');
+			expect(await page.locator('button[aria-label="Switch to dark"]').count()).toBe(1);
+		} finally {
+			await context.close();
+		}
+	}, 60000);
+
 	it('follows the system the first time', async () => {
 		const { page, context } = await openHome('dark');
 		try {
@@ -206,17 +226,19 @@ describe('the home of the playground, on a phone', () => {
 		}
 	}, 60000);
 
-	it('links to the manual, and the link carries the theme', async () => {
+	it('links to the manual, and the link carries the theme only when the view asked for one', async () => {
 		const { page, context } = await openHome('dark');
 		try {
 			const link = page.locator('a.t-btn[href^="?doc=start"]');
 			expect(await link.textContent()).toBe('Open the manual');
-			expect(await link.getAttribute('href')).toBe('?doc=start&theme=dark');
+			// The system is dark and nothing is asked: the link does not carry the mode, the manual finds it the same way
+			expect(await link.getAttribute('href')).toBe('?doc=start');
 			await link.click();
 			await page.waitForURL(/doc=start/);
 			await page.waitForSelector('html[data-ready="1"]');
 			expect(await page.textContent('h1')).toBe('Start');
-			expect(await page.getAttribute('.telar', 'data-theme')).toBe('dark');
+			// Nothing is chosen, so the manual leaves the mode to the dark system, and its button offers the light one
+			expect(await page.locator('button[aria-label="Usar tema claro"]').count()).toBe(1);
 		} finally {
 			await context.close();
 		}

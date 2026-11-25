@@ -5,5 +5,8 @@ export const groups: Group[] = ['Start', 'Foundations', 'Components'];
 /** The page the manual opens with. */
 export const home = 'start';
 
-/** The address of a page of the manual: the links of the menu and of the pages are all made here. */
-export const address = (path: string, mode: 'light' | 'dark') => `?doc=${path}&theme=${mode}`;
+/**
+ * The address of a page of the manual: the links of the menu and of the pages are all made here. It carries the mode only while the
+ * address of the view asked for one (`view`); otherwise the page opens in the saved choice or the system, as the person left it.
+ */
+export const address = (path: string, view?: 'light' | 'dark') => `?doc=${path}${view ? `&theme=${view}` : ''}`;

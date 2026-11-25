@@ -9,7 +9,7 @@
 		title: string;
 		/** A page inside the playground shows an arrow back to the home. */
 		back?: boolean;
-		children: Snippet<[mode: 'light' | 'dark']>;
+		children: Snippet<[mode: 'light' | 'dark', view: 'light' | 'dark' | undefined]>;
 	}
 
 	let { eyebrow, title, back = false, children }: Props = $props();
@@ -21,7 +21,7 @@
 	<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>
 {/snippet}
 
-<Theme storageKey={THEME_KEY} bind:choice={theme.choice}>
+<Theme storageKey={THEME_KEY} bind:choice={theme.choice} {...theme.attrs}>
 	<div class="page">
 		<header>
 			{#if back}
@@ -35,7 +35,7 @@
 				{@render icon(theme.mode === 'dark' ? icons.sun : icons.moon)}
 			</button>
 		</header>
-		{@render children(theme.mode)}
+		{@render children(theme.mode, theme.view)}
 	</div>
 </Theme>
 
