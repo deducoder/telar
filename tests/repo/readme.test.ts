@@ -497,6 +497,16 @@ describe('README says the color pages of the manual read the tokens', () => {
 	});
 });
 
+describe('README says how the rule pages of the manual draw their examples', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says each example is drawn in light and in dark, and that a screen keeps the proportions of its device', () => {
+		expect(text).toContain('Las páginas de reglas (Iconography, Accessibility, Screens and order, Screen flows y Desktop screens) dibujan cada ejemplo dos veces, en claro y en oscuro');
+		expect(text).toContain('Una pantalla de ejemplo es un fixture (`ManualScreen` para el teléfono de 390 × 844, `ManualDesktop` para 1440 × 900, 1024 × 768 y 768 × 1024) dentro de un iframe del tamaño del dispositivo');
+		expect(text).toContain('nunca se estira ni se recorta');
+	});
+});
+
 describe('README says the foundations pages of the manual read the tokens', () => {
 	const text = readFileSync(join(root, 'README.md'), 'utf8');
 

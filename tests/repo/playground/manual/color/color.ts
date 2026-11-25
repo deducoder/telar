@@ -11,7 +11,7 @@ type Accent = { name: string; label: string; light: string; dark: string; brand:
 export type ColorTokens = {
 	color: { brand: Token[]; primitives: Token[]; roles: Token[]; accents: Accent[] };
 	elevation: Token[];
-	accessibility: { contrast: { text: number; largeText: number; largeTextFrom: string; controlBorder: number; focusRing: number } };
+	accessibility: { minWidth: string; textZoom: string; contrast: { text: number; largeText: number; largeTextFrom: string; controlBorder: number; focusRing: number } };
 };
 
 /** The tokens of the repository, read when the manual is built: a change in `tokens/tokens.json` is a change of every page that reads this. */
