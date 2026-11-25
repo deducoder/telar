@@ -93,6 +93,8 @@ export interface OpenOptions {
 	height?: number;
 	/** The `data-theme` the fixture is given. Defaults to light. */
 	theme?: 'light' | 'dark';
+	/** False leaves `?theme=` out of the address, as a person who types the address or follows a link of the manual: the page then decides the mode (the saved choice or the system, which `theme` also sets). Defaults to true. */
+	askTheme?: boolean;
 	/** A touch screen: a finger instead of a mouse. */
 	touch?: boolean;
 	/** The person asked the system for less motion. */
@@ -266,7 +268,7 @@ function fakeCamera(): void {
 }
 
 async function openPage(query: Record<string, string>, options: OpenOptions): Promise<FixturePage> {
-	const { engine = currentEngine(), width = 360, height = 760, theme = 'light', touch = false, reducedMotion = false, props = {} } = options;
+	const { engine = currentEngine(), width = 360, height = 760, theme = 'light', askTheme = true, touch = false, reducedMotion = false, props = {} } = options;
 	const vite = await startServer();
 	const browser = await startBrowser(engine);
 	// WebKit opens as an iPhone 13 (its user agent and pixel ratio); the touch and the size are the ones asked for, because
@@ -283,7 +285,7 @@ async function openPage(query: Record<string, string>, options: OpenOptions): Pr
 	if (engine === 'webkit') await context.addInitScript(fakeCamera);
 	const page = await context.newPage();
 	const base = vite.resolvedUrls?.local[0] ?? '';
-	const params = new URLSearchParams({ ...props, ...query, theme });
+	const params = new URLSearchParams({ ...props, ...query, ...(askTheme ? { theme } : {}) });
 	await page.goto(`${base}?${params}`);
 	await page.waitForSelector('html[data-ready="1"]');
 	// A layer a fixture mounts open plays its entrance: the page is at rest once those animations end.

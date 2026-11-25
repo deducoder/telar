@@ -301,6 +301,8 @@ describe('README says how to open the playground and the harness on a phone', ()
 	it('says what the home shows and the two addresses that open a page directly', () => {
 		expect(playground).toMatch(/búsqueda/i);
 		expect(playground).toMatch(/claro u oscuro/i);
+		expect(playground).toMatch(/nunca se guarda/);
+		expect(playground).toMatch(/quita `theme` de la dirección/);
 		expect(playground).toContain('?scenario=');
 		expect(playground).toContain('?fixture=');
 	});

@@ -12,7 +12,7 @@
 		version: string;
 		/** The page that is open; none when the address names a page that does not exist. */
 		current?: ManualPage;
-		children: Snippet<[mode: 'light' | 'dark']>;
+		children: Snippet<[mode: 'light' | 'dark', view: 'light' | 'dark' | undefined]>;
 	}
 
 	let { version, current, children }: Props = $props();
@@ -24,7 +24,7 @@
 	$effect(() => {
 		if (!narrow.current) menuOpen = false;
 	});
-	const address = (path: string) => addressOf(path, theme.mode);
+	const address = (path: string) => addressOf(path, theme.view);
 </script>
 
 {#snippet icon(path: string)}
@@ -54,7 +54,7 @@
 	</a>
 {/snippet}
 
-<Theme storageKey={THEME_KEY} bind:choice={theme.choice}>
+<Theme storageKey={THEME_KEY} bind:choice={theme.choice} {...theme.attrs}>
 	<div class="dx" class:narrow={narrow.current}>
 		<header class="t-topbar" class:t-topbar--compact={narrow.current}>
 			{#if narrow.current}
@@ -72,7 +72,7 @@
 		</header>
 		<div class="body">
 			{#if !narrow.current}{@render menu('menu')}{/if}
-			<div class="main">{@render children(theme.mode)}</div>
+			<div class="main">{@render children(theme.mode, theme.view)}</div>
 		</div>
 	</div>
 	{#if narrow.current}

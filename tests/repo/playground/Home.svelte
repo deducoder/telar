@@ -2,6 +2,7 @@
 	import Shell from './Shell.svelte';
 	import { icons } from './icons';
 	import { readable } from './names';
+	import { address as manual } from './manual/routes';
 
 	export interface Scenario {
 		name: string;
@@ -49,8 +50,8 @@
 {/snippet}
 
 <Shell eyebrow="Telar v{version}" title="Playground">
-	{#snippet children(mode)}
-		<a class="t-btn t-btn--secondary t-btn--block" href="?doc=start&theme={mode}">Open the manual</a>
+	{#snippet children(mode, view)}
+		<a class="t-btn t-btn--secondary t-btn--block" href={manual('start', view)}>Open the manual</a>
 		<label class="t-affix">
 			{@render icon(icons.search, true)}
 			<input class="t-input" type="search" placeholder="Search pieces" aria-label="Search pieces" bind:value={query} />

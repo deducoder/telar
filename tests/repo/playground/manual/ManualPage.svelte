@@ -9,14 +9,14 @@
 </script>
 
 <ManualFrame {version} current={page}>
-	{#snippet children(mode)}
+	{#snippet children(_mode, view)}
 		<main>
 			{#if page && Body}
 				<h1>{page.title}</h1>
 				<Body />
 			{:else}
 				<h1>Not found</h1>
-				<p>No hay una página llamada {path}. <a class="t-link" href={address(home, mode)}>Volver al inicio</a></p>
+				<p>No hay una página llamada {path}. <a class="t-link" href={address(home, view)}>Volver al inicio</a></p>
 			{/if}
 		</main>
 	{/snippet}
