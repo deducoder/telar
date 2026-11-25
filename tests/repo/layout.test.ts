@@ -25,8 +25,8 @@ afterEach(() => {
 describe('package manifest', () => {
 	const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
-	it('declares version 0.6.1', () => {
-		expect(pkg.version).toBe('0.6.1');
+	it('declares version 0.7.0', () => {
+		expect(pkg.version).toBe('0.7.0');
 	});
 
 	it('exports only tokens.css, telar.css, the theme boot script and the Svelte components', () => {

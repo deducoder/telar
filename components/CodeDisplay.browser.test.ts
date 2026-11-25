@@ -7,7 +7,7 @@ const phone = { width: 360, height: 760 } as const;
 
 describe('CodeDisplay as a QR only', () => {
 	for (const theme of ['light', 'dark'] as const) {
-		it(`shows a 200 QR with its destination under it in 13 muted, the pills across and Descargar as the primary (${theme})`, async () => {
+		it(`shows a 200 QR with its destination under it in 13 muted, the pills across and Descargar as the check of the sheet (${theme})`, async () => {
 			const page = await openFixture('QrOnlyFixture', { theme, ...phone });
 			try {
 				const tile = await page.rect('.t-qrtile');
@@ -21,7 +21,7 @@ describe('CodeDisplay as a QR only', () => {
 				const group = await page.rect('#formats');
 				const field = await page.rect('.t-sheet .t-field');
 				expect(Math.abs(group.width - field.width)).toBeLessThan(1);
-				const buttons = await page.evaluate<number>(`document.querySelectorAll('.t-sheet .t-btn--primary').length`);
+				const buttons = await page.evaluate<number>(`document.querySelectorAll('.t-sheet-head .t-iconbtn--primary[aria-label="Descargar"]').length`);
 				expect(buttons).toBe(1);
 				expect(await page.evaluate<number>(`document.querySelectorAll('.t-code--qr .t-iconbtn, .t-code--qr .val').length`)).toBe(0);
 			} finally {

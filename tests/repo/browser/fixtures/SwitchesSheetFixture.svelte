@@ -21,12 +21,9 @@
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:100vh">
 	{#if mixed}
-		<Sheet bind:open title="Ajustes" subtitle="Agenda" closeLabel="Cerrar">
+		<Sheet bind:open title="Ajustes" subtitle="Agenda" closeLabel="Cerrar" doneLabel="Guardar" onsubmit={() => w.__saved.push(draft)}>
 			<div class="t-field"><label class="t-label" for="name">Nombre</label><input class="t-input" id="name" bind:value={draft} /></div>
 			{@render switches()}
-			{#snippet action()}
-				<button type="button" class="t-btn t-btn--primary t-btn--block" id="save" onclick={() => w.__saved.push(draft)}>Guardar</button>
-			{/snippet}
 		</Sheet>
 	{:else}
 		<Sheet bind:open title="Ajustes" subtitle="Agenda" closeLabel="Cerrar">

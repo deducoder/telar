@@ -10,6 +10,8 @@
 	const MAX_SECTIONS = 2;
 	// How many sections are open: the sheet under them steps aside to the left.
 	let sections = $state(0);
+	// How tall the sheet under a section sits: the section takes the same height and place.
+	let under = $state<'half' | 'full'>();
 
 	function register(entry: Live) {
 		if (!entry.section) {
@@ -53,13 +55,15 @@
 		discardLabel?: string;
 		keepLabel?: string;
 		onclose?: () => void;
-		/** With an `action`, the body and the action are one form: Enter in a single-line field submits it. When set, the sheet cancels the native submit and calls it. */
+		/** The verb that ends the sheet ("Guardar", "Crear"): it is the name of the check in the head. With it, the body and the check are one form: Enter in a single-line field submits it. When `onsubmit` is set, the sheet cancels the native submit and calls it. */
+		doneLabel?: string;
+		/** Called by the check, and by Enter in a single-line field. */
 		onsubmit?: (event: SubmitEvent) => void;
 		/** Where the form goes without script, and how. */
 		formaction?: string;
 		formmethod?: string;
-		headerEnd?: Snippet;
-		action?: Snippet;
+		/** @internal Only for SidePanel, whose tablet sheet has the view mode at the right of the head (15c Desktop screens, Modo de vista): not public API. */
+		internalHeadEnd?: Snippet;
 		children: Snippet;
 	}
 
@@ -81,14 +85,16 @@
 		onsubmit,
 		formaction,
 		formmethod,
-		headerEnd,
-		action,
+		internalHeadEnd,
+		doneLabel,
 		children
 	}: Props = $props();
 
+	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
 	const BACK = 'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
 	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
 
+	const uid = $props.id();
 	const wide = new MediaQuery('min-width: 1024px');
 	const desktop = $derived(wide.current);
 
@@ -117,6 +123,17 @@
 		};
 	});
 
+	// Like Button: the check stops answering as soon as the sheet is busy, but the indicator only shows if the wait passes 300 ms.
+	let waiting = $state(false);
+	$effect(() => {
+		if (!busy) {
+			waiting = false;
+			return;
+		}
+		const timer = setTimeout(() => (waiting = true), 300);
+		return () => clearTimeout(timer);
+	});
+
 	let confirming = $state(false);
 	// A sheet on a phone is always as tall as an expanded one (24 from the top) and moves only with `transform`: medium
 	// is that sheet sitting lower, so the height never animates (05b Sheets, 12 Motion).
@@ -125,13 +142,41 @@
 	let shift = $state<number>();
 	let drag: { startY: number; startAt: number; fromBody: boolean; base: number; target: HTMLElement; pointer: number; captured: boolean } | undefined;
 	const mediumShift = () => window.innerHeight / 3 - EXTENDED_TOP;
-	const stage = $derived(!desktop && !section);
+	// A section with a sheet under it sits where that sheet sits; one opened from the page (nothing under it) measures its content.
+	const stage = $derived(!desktop && (!section || under !== undefined));
+	const level = $derived(section ? under : size);
+
+	$effect(() => {
+		if (!open || section) return;
+		const now = size;
+		untrack(() => (under = now));
+	});
+	$effect(() => {
+		if (!open || section) return;
+		return () => (under = undefined);
+	});
 
 	function finish() {
 		if (busy) return;
 		open = false;
 		onclose?.();
 	}
+
+	// A check with nothing to call would send the page away with a native GET: it is what a product wants only with `formaction`.
+	$effect(() => {
+		if (!open || !doneLabel || section || onsubmit || formaction) return;
+		if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) console.warn('Sheet: `doneLabel` needs `onsubmit` or `formaction`; without them the check submits the page natively.');
+	});
+
+	// A section that was ended with its check goes back once the saving that the check started, if any, is over.
+	let leaving = $state(false);
+	$effect(() => {
+		if (!open) leaving = false;
+		else if (leaving && !busy) {
+			leaving = false;
+			untrack(finish);
+		}
+	});
 
 	function attempt() {
 		if (busy) return;
@@ -258,8 +303,7 @@
 	}
 
 	// A drag follows the finger with no transition; letting go, growing and stepping aside to a section
-	// use the 400 slide of 05b Sheets. The action stays at the bottom of the screen by moving against the sheet with
-	// the same `--shift`, in the same time and curve.
+	// use the 400 slide of 05b Sheets.
 	const layout = $derived.by(() => {
 		if (desktop) {
 			return 'left:50%;right:auto;bottom:auto;top:50%;width:560px;max-width:100%;max-height:calc(100% - 48px);transform:translate(-50%,-50%);border-radius:var(--radius-block)';
@@ -268,13 +312,13 @@
 		const duration = shift !== undefined ? '0s' : 'var(--motion-slide)';
 		const curve = `var(${sprung ? '--spring' : '--ease-out'})`;
 		if (stage) {
-			const at = shift !== undefined ? `${shift}px` : size === 'full' ? '0px' : 'var(--sheet-medium)';
-			const aside = sections > 0 && shift === undefined ? '-100%' : '0px';
+			const at = shift !== undefined ? `${shift}px` : level === 'full' ? '0px' : 'var(--sheet-medium)';
+			const aside = !section && sections > 0 && shift === undefined ? '-100%' : '0px';
 			return [
 				bottom,
 				lift ? `height:calc(100dvh - 24px - ${lift}px)` : '',
 				`--shift:${at}`,
-				`--sheet-pad:${size === 'full' ? '0px' : 'var(--sheet-medium)'}`,
+				`--sheet-pad:${level === 'full' ? '0px' : 'var(--sheet-medium)'}`,
 				`--move-time:${duration}`,
 				`--move-curve:${curve}`,
 				`transform:translate(${aside},var(--shift))`,
@@ -295,23 +339,85 @@
 
 	let bounds = $state<HTMLElement>();
 	let height = 0;
+	// The clip that is running, and the height of the old box it holds while a sheet gets shorter.
+	let reveal: { animation: Animation; panel: HTMLElement; hold?: number; box: number } | undefined;
 
-	// Growing to full height is a height animation, upward because the sheet sits on the bottom edge.
+	// A change of height never animates the height (12 Motion): the box is the new one from the first frame and a clip shows the
+	// size it had and moves to the size it has, from the bottom edge when the sheet sits on it and from the middle when it is
+	// centered. A sheet that gets shorter keeps its old box until the clip ends. The box is held in the inline style, which the
+	// layout of the sheet owns: when that changes the hold is put back over it, and when the clip ends the layout of that moment
+	// is read again, never a copy taken before.
+	const declared = (name: string) => {
+		const found = untrack(() => layout)
+			.split(';')
+			.map((one) => one.trim())
+			.filter((one) => one.startsWith(`${name}:`));
+		return found.length ? found[found.length - 1].slice(name.length + 1).trim() : '';
+	};
+
+	function hold() {
+		if (reveal?.hold === undefined) return;
+		reveal.panel.style.height = `${reveal.hold}px`;
+		reveal.panel.style.maxHeight = 'none';
+	}
+
+	function settle() {
+		if (!reveal) return;
+		const { animation, panel } = reveal;
+		reveal = undefined;
+		panel.style.height = declared('height');
+		panel.style.maxHeight = declared('max-height');
+		animation.cancel();
+	}
+
+	/** How tall the part of the panel that shows is: the box the clip works on less what it hides now. */
+	function visible(panel: HTMLElement, box: number) {
+		const clip = getComputedStyle(panel).clipPath;
+		const sides = clip.match(/^inset\(([^)]*?)(?: round|\))/)?.[1].trim().split(/\s+/).map(parseFloat);
+		if (!sides) return box;
+		const [top, right = top, bottom = top] = sides;
+		return box - top - bottom;
+	}
+
 	$effect(() => {
 		void size;
 		const panel = bounds?.closest<HTMLElement>('[role="dialog"]');
-		if (!panel) return;
-		const before = height;
+		if (!panel) {
+			settle();
+			height = 0;
+			return;
+		}
+		// A clip that is running is left from where it shows, not from where the layout was when it started.
+		const shown = reveal ? visible(panel, reveal.box) : undefined;
+		settle();
+		const before = shown ?? height;
 		height = panel.getBoundingClientRect().height;
 		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 		const duration = milliseconds(token(panel, '--motion-slide'));
-		if (before && before !== height && duration && !calm && panel.animate) {
-			panel.animate([{ height: `${before}px` }, { height: `${height}px` }], {
-				duration,
-				easing: token(panel, '--ease-out')
-			});
-		}
+		if (!before || Math.abs(before - height) < 0.5 || !duration || calm || !panel.animate) return;
+		const radius = getComputedStyle(panel).borderRadius;
+		const delta = Math.abs(height - before);
+		const centered = untrack(() => desktop);
+		const clip = (top: number, bottom: number) => `inset(${top}px 0px ${bottom}px 0px round ${radius})`;
+		const hidden = clip(centered ? delta / 2 : delta, centered ? delta / 2 : 0);
+		const whole = clip(0, 0);
+		const growing = height > before;
+		const animation = panel.animate(
+			{ clipPath: growing ? [hidden, whole] : [whole, hidden] },
+			{ duration, easing: token(panel, '--ease-out'), fill: 'forwards' }
+		);
+		reveal = { animation, panel, hold: growing ? undefined : before, box: growing ? height : before };
+		hold();
+		animation.onfinish = settle;
 	});
+
+	// The layout of the sheet is rewritten as a whole when the keyboard opens or a section steps aside: a hold goes back over it.
+	$effect(() => {
+		void layout;
+		hold();
+	});
+
+	$effect(() => settle);
 </script>
 
 {#snippet body()}
@@ -355,22 +461,44 @@
 			<h4>{title}</h4>
 			{#if subtitle}<span>{subtitle}</span>{/if}
 		</div>
-		{#if headerEnd}{@render headerEnd()}{:else}<span></span>{/if}
+		{#if doneLabel}
+			<button
+				type="submit"
+				form="{uid}-form"
+				class={['t-iconbtn', 't-iconbtn--primary', waiting && 'is-busy']}
+				aria-label={doneLabel}
+				aria-busy={waiting ? 'true' : undefined}
+				aria-disabled={busy ? 'true' : undefined}
+			>
+				{#if waiting}<span class="t-spin" aria-hidden="true"></span>{:else}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHECK} /></svg>{/if}
+			</button>
+		{:else if internalHeadEnd}{@render internalHeadEnd()}{:else}<span></span>{/if}
 	</div>
-	{#if action}
-		<!-- The action belongs to the sheet's form, so Enter in a field submits it; the form adds no box of its own. -->
+	{#if doneLabel}
+		<!-- The check belongs to the sheet's form, so Enter in a field submits it; the form adds no box of its own. -->
 		<form
+			id="{uid}-form"
 			style="display:contents"
 			action={formaction}
 			method={formmethod}
 			onsubmit={(event) => {
+				// A sheet drawn inside another one (or inside a form of the page) sits in its form: this submit is only this sheet's.
+				event.stopPropagation();
+				// While it saves the check does not answer, by tap or by Enter: a second submit never goes out.
+				if (busy) return event.preventDefault();
+				// The check of a section goes back to the sheet under it with what was chosen: it never leaves the page.
+				if (section) {
+					event.preventDefault();
+					onsubmit?.(event);
+					leaving = true;
+					return;
+				}
 				if (!onsubmit) return;
 				event.preventDefault();
 				onsubmit(event);
 			}}
 		>
 			{@render body()}
-			{@render action()}
 		</form>
 	{:else}
 		{@render body()}

@@ -60,7 +60,8 @@ describe('dist/svelte is what svelte-package generates from components/', () => 
 		expect(svelteBuildDifferences(copy)).toEqual([]);
 		writeFileSync(join(copy, 'components/Probe.svelte'), probe.replace('t-probe', 't-other'));
 		expect(svelteBuildDifferences(copy)).toEqual(['changed: Probe.svelte']);
-	});
+		// It runs svelte-package three times in a row, which does not fit in the 30 s of the rest while the whole suite is running
+	}, 90000);
 
 	it('fails when dist/svelte keeps a file whose component is gone', () => {
 		const copy = packed({ 'Probe.svelte': probe });

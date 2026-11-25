@@ -88,5 +88,65 @@ for (const theme of ['light', 'dark'] as const) {
 				await page.close();
 			}
 		});
+
+		it('shows the photo of each card of the grid square, 1:1 instead of 4:3', async () => {
+			const page = await openFixture('SellGridFixture', { theme, width: 390 });
+			try {
+				for (const id of ['g1', 'g2', 'g3', 'g4']) {
+					const photo = await page.rect(`#${id} .ph`);
+					expect(Math.round(photo.width), id).toBe(Math.round(photo.height));
+				}
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('lays the grid in two columns of cards 171 x 293 with a photo of 159 x 159 on a screen of 390', async () => {
+			const page = await openFixture('SellGridFixture', { theme, width: 390 });
+			try {
+				const columns = await page.evaluate<string[]>(`getComputedStyle(document.querySelector('#grid')).gridTemplateColumns.split(' ')`);
+				expect(columns.length).toBe(2);
+				const lefts = new Set<number>();
+				for (const id of ['g1', 'g2', 'g3', 'g4']) {
+					const card = await page.rect(`#${id}`);
+					const photo = await page.rect(`#${id} .ph`);
+					lefts.add(Math.round(card.left));
+					expect([card.width, card.height], id).toEqual([171, 293]);
+					expect([photo.width, photo.height], id).toEqual([159, 159]);
+				}
+				expect(lefts.size).toBe(2);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('keeps the two lines of the name, the foot with its data and the 44 icon button, and the badges over the square photo', async () => {
+			const page = await openFixture('SellGridFixture', { theme, width: 390 });
+			try {
+				const long = await page.rect('#g1h');
+				const short = await page.rect('#g2 h4');
+				expect([Math.round(long.height), Math.round(short.height)]).toEqual([56, 56]);
+				expect(await page.evaluate<boolean>(`(() => { const h = document.querySelector('#g1h'); return h.scrollHeight > h.clientHeight; })()`)).toBe(true);
+				for (const id of ['g1', 'g2', 'g3']) {
+					const price = await page.rect(`#${id} .t-card-price b`);
+					const btn = await page.rect(`#${id} .t-iconbtn`);
+					const foot = await page.rect(`#${id} .t-card-foot-sell`);
+					expect([Math.round(btn.width), Math.round(btn.height)], id).toEqual([44, 44]);
+					expect(price.right, id).toBeLessThanOrEqual(btn.left);
+					expect(btn.right, id).toBeLessThanOrEqual(foot.right + 0.5);
+					const photo = await page.rect(`#${id} .ph`);
+					expect(foot.top, id).toBeGreaterThanOrEqual(photo.bottom + 56);
+				}
+				for (const id of ['g3', 'g4']) {
+					const photo = await page.rect(`#${id} .ph`);
+					const tag = await page.rect(`#${id} .t-card-tag`);
+					expect([Math.round(tag.left - photo.left), Math.round(tag.top - photo.top)], id).toEqual([8, 8]);
+					expect(tag.bottom, id).toBeLessThanOrEqual(photo.bottom);
+				}
+				expect(await page.evaluate<number>(`document.querySelectorAll('#g4 .t-iconbtn').length`)).toBe(0);
+			} finally {
+				await page.close();
+			}
+		});
 	});
 }

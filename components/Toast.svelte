@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { fly } from 'svelte/transition';
+	import { tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { easing, milliseconds, token } from './motion';
+	import { leaves, remember, upwardSpeed, type Sample } from './toast-drag';
 
 	interface Message {
 		id: string | number;
@@ -27,8 +29,25 @@
 	const wide = new MediaQuery('min-width: 1024px');
 	const calm = new MediaQuery('prefers-reduced-motion: reduce');
 
-	// It leaves fading in 200 base with --ease-in (12 Motion): it starts slowly and accelerates. Less motion is 120.
+	// Taken away with the finger it keeps going up from where it was let go, and fades with the exit of 12 Motion.
+	let swiped: { from: number } | undefined;
+
 	function leave(node: Element) {
+		if (swiped) {
+			const { from } = swiped;
+			swiped = undefined;
+			// Up to where its bottom is at the top of what holds it. Its own place and height, so a box with a transform (the frame of a
+			// playground) does not make it fly the distance of the screen.
+			const place = node as HTMLElement;
+			const to = -(place.offsetTop + place.offsetHeight);
+			return {
+				duration: milliseconds(token(node, '--motion-exit')),
+				easing: easing(token(node, '--ease-exit')),
+				// With less motion it does not travel: it fades where it was let go.
+				css: (t: number, u: number) => (calm.current ? `opacity:${t}` : `translate:0 ${from + (to - from) * u}px;opacity:${t}`)
+			};
+		}
+		// By itself it leaves fading in 200 base with --ease-in (12 Motion): it starts slowly and accelerates. Less motion is 120.
 		const duration = calm.current ? 120 : milliseconds(token(node, '--motion-base'));
 		return { duration, easing: easing(token(node, '--ease-in')), css: (t: number) => `opacity:${t}` };
 	}
@@ -39,6 +58,7 @@
 
 	function dismiss(id: Message['id']) {
 		clearTimeout(timer);
+		timer = undefined;
 		ondismiss?.(id);
 	}
 
@@ -58,14 +78,173 @@
 		if (timer === undefined && toast) run(toast.id);
 	}
 
+	// What a hand gives back to the toast is what it had left, but a person needs time to read it: 2 s at least (07c Toast).
+	const AFTER_HAND = 2000;
+
+	function resumeAfterHand() {
+		remaining = Math.max(remaining, AFTER_HAND);
+		resume();
+	}
+
+	// A finger on the toast (a phone only: the mouse and the keyboard pause it as before) stops its time while it stays there.
+	let held = $state(false);
+
+	// A finger has to move this far to drag the toast: less is a touch, so Deshacer is still pressed (07c Toast, Gestures).
+	const SLOP = 8;
+	const RESISTANCE = 3;
+	const MAX_PULL = 12;
+	let drag: { startY: number; captured: boolean; pointer: number } | undefined;
+	let trail: Sample[] = [];
+	// Let go short of the way out, the toast goes back with the spring; a finger may catch it on the way and go on from there.
+	let returning: Animation | undefined;
+	let base = 0;
+	// A browser still sends the click of a short drag to what the finger was put on: after a drag it is not a press of Deshacer.
+	let dragged = false;
+	let liftedAt = 0;
+	// ...and only the click that comes with the lift: a key or a screen reader later is a real press.
+	const AFTER_DRAG = 500;
+	// How far the toast is from its place while a finger drags it, in px (up is negative).
+	let offset = $state(0);
+
+	function press(event: PointerEvent) {
+		// One finger at a time: a second one is not the hold.
+		if (event.pointerType !== 'touch' || drag) return;
+		held = true;
+		dragged = false;
+		base = 0;
+		if (returning) {
+			const node = event.currentTarget as HTMLElement;
+			base = parseFloat(getComputedStyle(node).translate.split(' ')[1] ?? '0') || 0;
+			returning.cancel();
+			returning = undefined;
+			offset = base;
+		}
+		drag = { startY: event.clientY, captured: false, pointer: event.pointerId };
+		trail = [{ y: event.clientY, at: performance.now() }];
+		swiped = undefined;
+		pause();
+	}
+
+	function move(event: PointerEvent) {
+		if (!drag || event.pointerId !== drag.pointer) return;
+		const delta = event.clientY - drag.startY;
+		if (!drag.captured) {
+			if (Math.abs(delta) <= SLOP) return;
+			drag.captured = true;
+			// From here the toast keeps the finger, and what it was on (Deshacer) no longer gets the touch.
+			try {
+				(event.currentTarget as Element).setPointerCapture(event.pointerId);
+			} catch {
+				// The pointer is already gone.
+			}
+		}
+		// Up it goes with the finger; down it resists (12 Motion, Rules): a third of the way, 12 px at most.
+		trail = remember(trail, { y: event.clientY, at: performance.now() });
+		offset = base + (delta < 0 ? delta : Math.min(delta / RESISTANCE, MAX_PULL));
+	}
+
+	function comeBack(node: HTMLElement, from: number) {
+		const frames = [{ translate: `0 ${from}px` }, { translate: '0 0' }];
+		const duration = milliseconds(token(node, '--motion-slide'));
+		// With less motion it comes back without the rebound; the duration is already the 120 of the tokens. A browser that cannot
+		// draw the spring (linear() came with Safari 17.2) gets the curve of what enters.
+		const curves = [calm.current ? '--ease-out' : '--spring', '--ease-out'];
+		for (const curve of curves) {
+			try {
+				returning = node.animate(frames, { duration, easing: token(node, curve) });
+				break;
+			} catch {
+				returning = undefined;
+			}
+		}
+		const animation = returning;
+		if (animation) {
+			animation.onfinish = () => {
+				if (returning === animation) returning = undefined;
+			};
+		}
+	}
+
+	function lift(event: PointerEvent) {
+		if (!held || event.pointerId !== drag?.pointer) return;
+		held = false;
+		dragged = drag?.captured ?? false;
+		liftedAt = event.timeStamp;
+		const gone = event.type === 'pointerup' && drag?.captured && leaves(offset, upwardSpeed(trail, event.clientY, performance.now()));
+		drag = undefined;
+		const node = event.currentTarget as HTMLElement;
+		if (gone && toast) {
+			const id = toast.id;
+			swiped = { from: offset };
+			dismiss(id);
+			// The page may do nothing with it. A toast that is leaving has used `swiped` by then; one that stays comes back.
+			void tick().then(() => {
+				if (!swiped || toast?.id !== id) return;
+				swiped = undefined;
+				const from = offset;
+				offset = 0;
+				if (from) comeBack(node, from);
+				resumeAfterHand();
+			});
+			return;
+		}
+		const from = offset;
+		offset = 0;
+		base = 0;
+		// The focus may still be on Deshacer, and that pauses it too. The time goes on before anything that may fail.
+		if (!node.matches(':focus-within')) resumeAfterHand();
+		if (from) comeBack(node, from);
+	}
+
+	// iOS Safari scrolls the page behind a finger that drags the toast even with `touch-action:none`, and then cancels its pointer
+	// events. Its touch events can stop that: a move of a finger put down on the toast cancels the scroll from its first move. The
+	// start is never cancelled, or the tap on Deshacer would die. The gesture itself stays on the pointer events, which carry
+	// the same finger in every engine and are the ones the mouse and the pen already use.
+	function keepPage(node: HTMLElement) {
+		let down = false;
+		const start = () => (down = true);
+		const move = (event: TouchEvent) => {
+			if (down && event.cancelable) event.preventDefault();
+		};
+		const end = () => (down = false);
+		node.addEventListener('touchstart', start, { passive: true });
+		node.addEventListener('touchmove', move, { passive: false });
+		node.addEventListener('touchend', end);
+		node.addEventListener('touchcancel', end);
+		return () => {
+			node.removeEventListener('touchstart', start);
+			node.removeEventListener('touchmove', move);
+			node.removeEventListener('touchend', end);
+			node.removeEventListener('touchcancel', end);
+		};
+	}
+
+	// A touch also makes the pointer enter and leave: that is the finger, not a pointer resting over the toast.
+	const rest = (action: () => void) => (event: PointerEvent) => event.pointerType !== 'touch' && action();
+
+	// What a toast that is leaving does not take: it is not the one the shared state is about any more.
+	const live = (id: Message['id']) => toast?.id === id;
+
 	$effect(() => {
 		if (!toast) return;
 		const id = toast.id;
+		// Nothing of the toast before is left in the shared state.
+		held = false;
+		dragged = false;
+		drag = undefined;
+		offset = 0;
+		base = 0;
+		swiped = undefined;
 		remaining = toast.undoLabel ? 6000 : 4000;
 		run(id);
 		return () => {
 			clearTimeout(timer);
 			timer = undefined;
+			held = false;
+			drag = undefined;
+			offset = 0;
+			returning?.cancel();
+			returning = undefined;
 		};
 	});
 
@@ -78,16 +257,30 @@
 
 {#if toast}
 	{#key toast.id}
+		{@const id = toast.id}
 		<div
 			class="t-notice t-notice--{toast.tone} t-toast"
+			class:is-held={held}
 			role={toast.tone === 'error' ? 'alert' : 'status'}
-			style={place}
+			{@attach keepPage}
+			style={offset ? `${place};translate:0 ${offset}px` : place}
 			in:fly={{ y: -8, duration: calm.current ? 0 : 150 }}
 			out:leave|global
-			onpointerenter={pause}
-			onpointerleave={resume}
-			onfocusin={pause}
-			onfocusout={resume}
+			onpointerenter={(event) => live(id) && rest(pause)(event)}
+			onpointerleave={(event) => live(id) && rest(resume)(event)}
+			onclickcapture={(event) => {
+				const after = dragged && event.detail > 0 && event.timeStamp - liftedAt < AFTER_DRAG;
+				dragged = false;
+				if (!after) return;
+				event.stopPropagation();
+				event.preventDefault();
+			}}
+			onpointerdown={(event) => live(id) && press(event)}
+			onpointermove={(event) => live(id) && move(event)}
+			onpointerup={(event) => live(id) && lift(event)}
+			onpointercancel={(event) => live(id) && lift(event)}
+			onfocusin={() => live(id) && pause()}
+			onfocusout={() => live(id) && resume()}
 		>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={ICONS[toast.tone]} /></svg>
 			<span>{toast.text}</span>

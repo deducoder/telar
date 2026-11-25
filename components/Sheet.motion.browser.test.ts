@@ -194,12 +194,21 @@ describe('Sheet movement of the canvas', () => {
 			await finger.down({ x, y: head.top + 4 });
 			await finger.move({ x, y: head.top - 40 });
 			await finger.move({ x, y: head.top - 120 });
-			const growing = page.raw.evaluate(`(async () => {
-				await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-				return [...document.querySelector('.t-sheet').getAnimations()].map((a) => a.effect.getTiming().duration);
+			// Catches the transition at the moment it starts and holds it, so how long the page takes to frame it cannot let it end first.
+			await page.raw.evaluate(`(() => {
+				const sheet = document.querySelector('.t-sheet');
+				window.__grown = [];
+				sheet.addEventListener('transitionrun', () => {
+					for (const animation of sheet.getAnimations()) {
+						animation.pause();
+						window.__grown.push({ property: animation.transitionProperty, duration: animation.effect.getTiming().duration });
+					}
+				});
 			})()`);
 			await finger.up();
-			expect(await growing).toContain(400);
+			await page.raw.waitForFunction(() => (window as unknown as { __grown: unknown[] }).__grown.length > 0);
+			const grown = (await page.raw.evaluate(`window.__grown`)) as { property: string; duration: number }[];
+			expect(grown).toContainEqual({ property: 'transform', duration: 400 });
 		} finally {
 			await page.close();
 		}

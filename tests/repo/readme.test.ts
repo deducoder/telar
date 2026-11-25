@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { INLINE_PIECES } from './playground/inline';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -57,7 +58,7 @@ describe('README says how a product installs and uses Telar', () => {
 	});
 
 	it('shows the install of the tag that is current and how a CI loads the deploy key before npm ci', () => {
-		expect(install).toContain('telar.git#v0.6.1');
+		expect(install).toContain('telar.git#v0.7.0');
 		expect(install).toMatch(/webfactory\/ssh-agent@/);
 		expect(install).toContain('ssh-private-key: ${{ secrets.TELAR_DEPLOY_KEY }}');
 		const workflow = install.slice(install.indexOf('webfactory/ssh-agent@'));
@@ -188,6 +189,21 @@ describe('README says how to import each component and which texts the product p
 		expect(entry('Toast')).toMatch(/6 s/);
 	});
 
+	it('explains the Toast gestures of the phone: hold, drag up, accept and reduced motion', () => {
+		const toast = entry('Toast');
+		expect(toast).toMatch(/mantener presionado/i);
+		expect(toast).toMatch(/is-held/);
+		expect(toast).toMatch(/2 s/);
+		expect(toast).toMatch(/8 px/);
+		expect(toast).toMatch(/un tercio/);
+		expect(toast).toMatch(/32 px/);
+		expect(toast).toMatch(/0\.5 px\/ms/);
+		expect(toast).toMatch(/--spring/);
+		expect(toast).toMatch(/--motion-exit/);
+		expect(toast).toMatch(/aceptar lo hecho/);
+		expect(toast).toMatch(/movimiento reducido/i);
+	});
+
 	it('says the components need Svelte 5', () => {
 		expect(readme).toMatch(/Svelte 5/);
 	});
@@ -211,5 +227,252 @@ describe('README says how to run only the browser tests', () => {
 		expect(tests).toMatch(/npm test/);
 		expect(tests).toMatch(/\.browser\.test\.ts/);
 		expect(tests).toMatch(/Chromium/);
+	});
+});
+
+describe('README lists the scenarios to review on the iPhone before a release', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const checklist = section(readme, 'Release checklist on the iPhone');
+	const dir = join(root, 'tests', 'repo', 'browser', 'scenarios');
+
+	/** The scenarios that mark themselves with `export const device = { title, note, steps }` in their module script. */
+	const device = readdirSync(dir)
+		.filter((file) => file.endsWith('.svelte'))
+		.map((file) => {
+			const source = readFileSync(join(dir, file), 'utf8');
+			const mark = source.match(/export const device = \{([\s\S]*?)\n\t\};/)?.[1];
+			return {
+				name: file.replace('.svelte', ''),
+				title: mark?.match(/title: '([^']+)'/)?.[1],
+				note: mark?.match(/note: '([^']+)'/)?.[1],
+				steps: [...(mark?.match(/steps: \[([\s\S]*?)\]/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((step) => step[1])
+			};
+		})
+		.filter((scenario) => scenario.title);
+
+	it('has its own section', () => {
+		expect(checklist).not.toBe('');
+	});
+
+	it('marks at least one scenario as device', () => {
+		expect(device.length).toBeGreaterThan(0);
+	});
+
+	it('lists every scenario marked device, with its title and its note', () => {
+		for (const { name, title, note } of device) {
+			expect(checklist, name).toContain(`\`${name}\``);
+			expect(checklist, name).toContain(title!);
+			expect(note, name).toBeTruthy();
+			expect(checklist, name).toContain(note!);
+		}
+	});
+
+	it('gives every scenario marked device at least one step to follow', () => {
+		for (const { name, steps } of device) expect(steps.length, name).toBeGreaterThan(0);
+	});
+});
+
+describe('README says how to open the playground and the harness on a phone', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const playground = section(readme, 'Playground');
+
+	it('has its own section', () => {
+		expect(playground).not.toBe('');
+	});
+
+	it('says the Deploy workflow is launched by hand to publish it and that it opens only with an authorized email', () => {
+		expect(playground).toMatch(/a mano el workflow `Deploy`/);
+		expect(playground).not.toMatch(/cada push a `develop`/i);
+		expect(playground).toContain('telar-playground.pages.dev');
+		expect(playground).toMatch(/Cloudflare Access/);
+		expect(playground).toMatch(/correo autorizado/i);
+	});
+
+	it('says that each state fills the width, except the inline pieces it names', () => {
+		expect(playground).toMatch(/Cada estado ocupa todo el ancho/);
+		for (const name of INLINE_PIECES) expect(playground, name).toContain(name);
+	});
+
+	it('says how to open the local harness on the phone with vite --host', () => {
+		expect(playground).toContain('npm run playground');
+		expect(playground).toContain('vite --host');
+	});
+
+	it('says what the home shows and the two addresses that open a page directly', () => {
+		expect(playground).toMatch(/búsqueda/i);
+		expect(playground).toMatch(/claro u oscuro/i);
+		expect(playground).toContain('?scenario=');
+		expect(playground).toContain('?fixture=');
+	});
+
+	it('says the pieces are galleries with every state named, and the address of each', () => {
+		expect(playground).toMatch(/Pieces/);
+		expect(playground).toContain('?piece=');
+		expect(playground).toMatch(/cada estado con su nombre/i);
+		expect(playground).toContain('checks');
+		expect(playground).toContain('opens');
+		expect(playground).toMatch(/capas/i);
+		expect(playground).toMatch(/nombres técnicos[^.]*en inglés/i);
+		expect(playground).toContain('playground.names.test.ts');
+	});
+
+	it('says what is set up by hand once: the Pages project, the two secrets and Access', () => {
+		expect(playground).toContain('wrangler pages project create telar-playground --production-branch=develop');
+		expect(playground).toContain('CLOUDFLARE_API_TOKEN');
+		expect(playground).toContain('CLOUDFLARE_ACCOUNT_ID');
+		expect(playground).toMatch(/antes del primer lanzamiento/i);
+	});
+});
+
+describe('README says when the first control of a layer shows its focus ring', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says it is focused with no ring after a finger or a mouse, and the ring appears with a key', () => {
+		expect(readme).toMatch(/sin el anillo de foco/i);
+		expect(readme).toMatch(/con el dedo o el mouse/i);
+		expect(readme).toMatch(/primera tecla/i);
+	});
+});
+
+describe('README says how Disclosure folds', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const start = readme.indexOf('### Disclosure');
+	const text = readme.slice(start, readme.indexOf('\n### ', start + 5));
+
+	it('reveals the body with a clip and slides its following siblings with transform in 200 ms', () => {
+		expect(text).toMatch(/sin animar alto, margen ni rejilla/);
+		expect(text).toMatch(/recorte/);
+		expect(text).toMatch(/hermanos siguientes/);
+		expect(text).toMatch(/`transform`/);
+		expect(text).toMatch(/200 ms con `--ease-fold`/);
+	});
+
+	it('says what is outside its container jumps and what reduced motion does', () => {
+		expect(text).toMatch(/fuera de ese contenedor[^.]*de golpe/);
+		expect(text).toMatch(/prefers-reduced-motion[^.]*120 ms/);
+	});
+});
+
+describe('README says how a sheet ends and where the actions of its item go', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const start = readme.indexOf('\n### Sheet\n');
+	const sheet = readme.slice(start, readme.indexOf('\n### SidePanel\n'));
+
+	it('names doneLabel as the text of the check, with no fixed action and the migration from action and headerEnd', () => {
+		expect(sheet).toContain('`doneLabel`');
+		expect(sheet).toContain('t-iconbtn--primary');
+		expect(sheet).toContain('ninguna fija abajo');
+		expect(sheet).toContain('`action` y `headerEnd` ya no existen');
+	});
+
+	it('says that the head has at most one button on the right, never a menu, and that the section has its check', () => {
+		expect(sheet).toContain('a lo más un botón a la derecha, nunca un menú');
+		expect(sheet).toContain('Su check lo nombra el producto con `doneLabel`');
+	});
+
+	it('says that the row opens the item, its menu has the rest, Eliminar is confirmed and Agregar goes at the end of the list', () => {
+		expect(sheet).toContain('`t-row t-row--open`');
+		expect(sheet).toContain('`ActionSheet`');
+		expect(sheet).toContain('`Dialog` con `destructive`');
+		expect(sheet).toContain('agregar otro va al final de la lista');
+		expect(sheet).toContain('`ItemRows`');
+	});
+});
+
+describe('README says how the wide photo card works', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('names its classes, its photo, its lines and its text button', () => {
+		expect(readme).toContain('`t-card--wide`');
+		expect(readme).toContain('`t-card-desc`');
+		expect(readme).toContain('foto 3:2');
+		expect(readme).toContain('`t-btn t-btn--primary t-btn--small`');
+	});
+
+	it('says that with two or more items to highlight the product uses the featured row instead', () => {
+		expect(readme).toContain('Con dos o más elementos que destacar, el producto usa la fila de destacados en lugar de la tarjeta ancha');
+	});
+
+	it('says that the section head can show until when the wide card is valid, with the text of the product', () => {
+		expect(readme).toContain('El encabezado de la sección que lleva la tarjeta ancha puede decir hasta cuándo vale');
+		expect(readme).toContain('con el texto que da el producto');
+	});
+});
+
+describe('README says how the featured photo card works', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('names its class, its width, its photo, its lines and the foot of the grid', () => {
+		expect(readme).toContain('`t-card--feature`');
+		expect(readme).toContain('mide 272 de ancho');
+		expect(readme).toContain('foto 4:3');
+		expect(readme).toContain('nombre y descripción en un renglón cada uno');
+		expect(readme).toContain('el pie de la cuadrícula');
+	});
+});
+
+describe('README says how the featured row works', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const start = readme.indexOf('\n### CardRow\n');
+	const text = readme.slice(start, readme.indexOf('\n### ', start + 5));
+
+	it('names its class, its cards and its label', () => {
+		expect(text).toContain('`t-cardrow`');
+		expect(text).toContain('t-card--feature');
+		expect(text).toContain('`label`');
+	});
+
+	it('says it is for 2 to 6 items and that the component does not enforce it', () => {
+		expect(text).toContain('Es para 2 a 6 elementos');
+		expect(text).toContain('el componente no los cuenta ni los limita');
+	});
+
+	it('says it stops at each card, 16 from the edge, and that it never advances by itself', () => {
+		expect(text).toContain('se detiene en cada tarjeta, alineada al inicio, a 16 del borde');
+		expect(text).toContain('Ninguna fila avanza sola');
+	});
+
+	it('says it runs to the edge of the screen, the next card peeks and there is no scrollbar', () => {
+		expect(text).toContain('Llega hasta el borde de la pantalla');
+		expect(text).toContain('la tarjeta siguiente se asoma');
+		expect(text).toContain('no se ve la barra de desplazamiento');
+	});
+});
+
+describe('README says where the decisions of the detail sheet go', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const start = readme.indexOf('\n### SidePanel\n');
+	const panel = readme.slice(start, readme.indexOf('\n### ', start + 5));
+
+	it('puts the actions at the end of the content, in two columns or full width, scrolling with it and never fixed', () => {
+		expect(panel).toContain('`actions` cierra el contenido de la hoja');
+		expect(panel).toContain('dos acciones van en dos columnas, la secundaria a la izquierda y la principal a la derecha');
+		expect(panel).toContain('una sola va a todo el ancho');
+		expect(panel).toContain('nunca fijo abajo');
+	});
+
+	it('says the head has close, title and time, at most the view mode at the right, no check and no menu, and the options live in the card', () => {
+		expect(panel).toContain('cerrar a la izquierda, el título y la hora al centro');
+		expect(panel).toContain('en tableta (600 o más) el modo de vista (`open_in_full`');
+		expect(panel).toContain('en el teléfono nada; no lleva check ni menú');
+		expect(panel).toContain('solo el panel de escritorio conserva su botón de opciones');
+		expect(readme).not.toContain('La hoja de `SidePanel` en el teléfono conserva su cabecera');
+	});
+
+	it('says that while a decision is busy the detail does not close and the product keeps the other decision still', () => {
+		expect(panel).toContain('Con `busy` (una decisión está corriendo) el detalle no se cierra');
+		expect(panel).toContain('ni ella, ni Escape, ni el velo, ni deslizar hacia abajo cierran');
+		expect(panel).toContain('deja sin responder la otra decisión');
+	});
+
+	it('names the DetailSheet scenario and leaves leaving the column and the toast to the product', () => {
+		expect(panel).toContain('El escenario `DetailSheet` muestra la composición completa de una lista');
+		expect(panel).toContain('es del producto, no de `SidePanel`');
+	});
+
+	it('declares as a breaking change that onoptions is not called below 1024 and says how to migrate', () => {
+		expect(panel).toContain('**Cambio incompatible:** `onoptions` ya no se llama por debajo de 1024');
+		expect(panel).toContain('las opciones de un elemento se abren desde el menú de su tarjeta o fila');
+		expect(panel).toContain('en la hoja de teléfono y tableta no hay botón de opciones');
 	});
 });

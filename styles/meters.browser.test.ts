@@ -45,6 +45,21 @@ describe('usage meters in a group', () => {
 			}
 		});
 
+		it(`draws the track of grouped meters with the line color and keeps 16 between them outside a group (${theme})`, async () => {
+			const page = await openFixture('MetersFixture', { theme });
+			try {
+				const line = await page.evaluate<string>(colorOf('--line'));
+				const track = await page.style('#l1 .track', ['height', 'backgroundColor']);
+				expect(track.height).toBe('6px');
+				expect(track.backgroundColor).toBe(line);
+				const a = await page.rect('#l1');
+				const b = await page.rect('#l2');
+				expect(Math.round(b.top - a.bottom)).toBe(16);
+			} finally {
+				await page.close();
+			}
+		});
+
 		it(`keeps a single meter outside a group as it was (${theme})`, async () => {
 			const page = await openFixture('MetersFixture', { theme });
 			try {

@@ -36,3 +36,19 @@ describe.each(['light', 'dark'])('primary icon button in %s', (theme) => {
 		}
 	});
 });
+
+describe.each(['light', 'dark'])('busy primary icon button in %s', (theme) => {
+	it('keeps the fill and the size of the one at rest, draws the spin in its text color and ignores the pointer', async () => {
+		const page = await openFixture('IconBusyFixture', { theme });
+		try {
+			const read = (selector: string) => page.style(selector, ['backgroundColor', 'color', 'width', 'height']);
+			expect(await read('#icon-busy')).toEqual(await read('#icon'));
+			const spin = await page.style('#icon-busy .t-spin', ['borderTopColor', 'width']);
+			expect(spin.borderTopColor).toBe((await read('#icon')).color);
+			expect(spin.width).toBe('20px');
+			expect(await page.style('#icon-busy', ['pointerEvents', 'cursor'])).toEqual({ pointerEvents: 'none', cursor: 'default' });
+		} finally {
+			await page.close();
+		}
+	});
+});

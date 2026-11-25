@@ -46,6 +46,44 @@ describe('SortableLinks in a real browser', () => {
 		}
 	});
 
+	for (const touch of [true, false]) {
+		it(`stops the dragged row at the top of the first row and the bottom of the last, dragged with ${touch ? 'a finger' : 'the pointer'}`, async () => {
+			const page = await openFixture('SortableLinksFixture', { touch });
+			try {
+				const first = await page.rect('.t-srow:nth-of-type(1)');
+				const last = await page.rect('.t-srow:nth-of-type(3)');
+				const grip = await page.rect('.t-srow:nth-of-type(2) .t-grip');
+				const at = { x: grip.left + grip.width / 2, y: grip.top + grip.height / 2 };
+				const hold = async (to: number) => {
+					if (touch) {
+						const finger = await page.finger();
+						await finger.down(at);
+						for (let i = 1; i <= 14; i++) await finger.move({ x: at.x, y: at.y + ((to - at.y) * i) / 14 });
+						return () => finger.up();
+					}
+					await page.raw.mouse.move(at.x, at.y);
+					await page.raw.mouse.down();
+					await page.raw.mouse.move(at.x, to, { steps: 14 });
+					return () => page.raw.mouse.up();
+				};
+				// The row that is dragged is the one with a transform
+				const dragged = () => page.raw.evaluate((sel) => {
+					const row = [...document.querySelectorAll<HTMLElement>(sel)].find((r) => r.style.transform)!;
+					const box = row.getBoundingClientRect();
+					return { top: box.top, bottom: box.bottom };
+				}, '.t-srow');
+				const up = await hold(2);
+				expect((await dragged()).top).toBeGreaterThanOrEqual(first.top - 0.5);
+				await up();
+				const down = await hold(740);
+				expect((await dragged()).bottom).toBeLessThanOrEqual(last.top + last.height + 0.5);
+				await down();
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
 	it('puts the help 8 below the group of rows, as the canvas draws it', async () => {
 		for (const theme of ['light', 'dark'] as const) {
 			const page = await openFixture('SortableLinksFixture', { theme });
@@ -56,6 +94,29 @@ describe('SortableLinks in a real browser', () => {
 			} finally {
 				await page.close();
 			}
+		}
+	});
+});
+
+describe('SortableLinks when its list goes away during a drag', () => {
+	it('does not throw when the finger keeps moving and lifts', async () => {
+		const page = await openFixture('SortableLinksFixture', { touch: true });
+		const errors: string[] = [];
+		page.raw.on('pageerror', (error) => errors.push(error.message));
+		try {
+			const grip = await page.rect('.t-srow:nth-of-type(2) .t-grip');
+			const at = { x: grip.left + grip.width / 2, y: grip.top + grip.height / 2 };
+			const finger = await page.finger();
+			await finger.down(at);
+			await finger.move({ x: at.x, y: at.y + 10 });
+			await page.evaluate(() => (window as unknown as { __hide: () => void }).__hide());
+			await finger.move({ x: at.x, y: at.y + 30 });
+			await finger.move({ x: at.x, y: at.y + 50 });
+			await finger.up();
+			await page.raw.waitForTimeout(50);
+			expect(errors).toEqual([]);
+		} finally {
+			await page.close();
 		}
 	});
 });

@@ -97,7 +97,7 @@
 .t-scanner-bot{position:absolute;left:16px;right:16px;bottom:40px;display:flex;justify-content:center}
 .t-btn--float{margin:0;background:var(--surface-raised);border-color:var(--line);box-shadow:var(--elevation);color:var(--text)}
 /* Code field */
-.t-code-input{position:relative;display:grid;grid-template-columns:repeat(var(--n,4),56px);gap:8px;justify-content:center}
+.t-code-input{position:relative;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,56px));gap:8px;justify-content:center;max-width:100%}
 /* One real input (autocomplete="one-time-code", maxlength = --n) lies transparent over the boxes; the boxes only draw it (aria-hidden), and .is-on marks the next box while it has focus */
 .t-code-input>input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;font-size:16px;color:transparent;caret-color:transparent;background:none;cursor:text}
 .t-code-input>span{height:64px;border-radius:var(--radius-card);background:var(--surface-alt);display:grid;place-items:center;font:500 28px/36px var(--font-mono);color:var(--text)}
@@ -129,7 +129,7 @@
 .t-disc-t{flex:1;min-width:0;font:400 20px/28px var(--font-title)}
 .t-disc-t i{font-style:normal;color:var(--text-muted)}
 .t-disc-i{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;color:var(--text-muted);flex:none}
-.t-disc-i svg{transition:transform 200ms var(--ease-fold)}
+.t-disc-i svg{transition:transform var(--motion-base) var(--ease-fold)}
 .t-disc[aria-expanded="true"] .t-disc-i svg{transform:rotate(180deg)}
 @media (hover:hover){.t-disc:hover .t-disc-i{background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}}
 .t-disc:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px;border-radius:var(--radius-card)}
@@ -240,8 +240,8 @@
 .t-iconbtn--float.is-hover{background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}@media (hover:hover){.t-iconbtn--float:hover{background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}}
 /* Floating action: a primary button at level 2. The product places it. */
 .t-fab{box-shadow:var(--elevation)}
-.t-fab{overflow:hidden;transition:background-color var(--motion-fast) var(--ease-out),padding var(--motion-base) var(--ease-fold),gap var(--motion-base) var(--ease-fold)}
-.t-fab .lbl{display:inline-block;max-width:200px;overflow:hidden;white-space:nowrap;transition:max-width var(--motion-base) var(--ease-fold),opacity var(--motion-fast) var(--ease-out)}
+.t-fab{overflow:hidden;transition:background-color var(--motion-fast) var(--ease-out)}
+.t-fab .lbl{display:inline-block;max-width:200px;overflow:hidden;white-space:nowrap;transition:opacity var(--motion-fast) var(--ease-out)}
 .t-fab.is-collapsed{padding:0 15px;gap:0}
 .t-fab.is-collapsed .lbl{max-width:0;opacity:0}
 /* Placement: right 16 and 24 from the bottom; with a tab bar, 16 above it (24 + 64 + 16 = 104); desktop right 48. Not drawn while a summary bar shows */
@@ -368,6 +368,9 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-rep{display:flex;flex-direction:column;gap:8px}
 .t-rep-row{display:flex;align-items:center;gap:4px}
 .t-rep-row>.t-grip{margin-left:-12px}
+.t-rep-row.is-lifted{position:relative;z-index:2}
+.t-rep>.t-help--error.is-lifted{position:relative;z-index:2}
+.t-rep-row.is-lifted::before{content:"";position:absolute;z-index:-1;inset:-8px -8px calc(-8px - var(--rep-below,0px));border:1px solid var(--line);border-radius:calc(var(--radius-card) + 8px);background:var(--surface);box-shadow:var(--elevation)}
 .t-rep-row>.t-input{flex:1;min-width:0}
 .t-rep-row>.t-affix{flex:none;width:96px}
 .t-rep-row>.t-affix>.pre{left:14px}
@@ -376,6 +379,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-rep>.t-btn{width:100%;margin:0}
 .t-sechead{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:8px -8px 8px 0}
 .t-sechead h3{margin:0;font:400 28px/36px var(--font-title)}
+.t-sechead>span{margin-right:8px;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-section{display:flex;flex-direction:column;gap:16px}
 .t-section>h4{margin:0;font:400 20px/28px var(--font-title)}
 .t-section>.t-help{margin:-4px 0 0}
@@ -413,6 +417,11 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-card-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .t-card-foot:has(>:only-child){grid-template-columns:1fr}
 .t-card-foot>.t-btn{margin:0;width:100%;align-self:stretch}
+/* The two decisions share the foot in equal columns that may shrink below their label, which then stays inside its button; in a column of 280 (240 of foot) they also give up 16 of padding each. */
+.t-card-foot{container-type:inline-size}
+.t-card-foot:not(:has(>:only-child)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.t-card-foot>.t-btn{min-width:0;overflow:hidden}
+@container (max-width:275px){.t-card-foot:not(:has(>:only-child))>.t-btn{padding:0 16px}}
 .t-card--photo{padding:6px 6px 16px;gap:0}
 .t-card--photo>.ph{display:block;aspect-ratio:4/3;border-radius:var(--radius-inner)}
 .t-card--photo>h4{margin:14px 14px 0;font:400 20px/28px var(--font-title)}
@@ -426,20 +435,15 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 /* Sheet states: medium (content height, up to 2/3), expanded (24 from the top), section (same sheet, new content slides in) */
 .t-sheet>.grab{align-self:center;width:36px;height:4px;border-radius:999px;background:var(--line);margin:-6px 0 -4px;flex:none}
 .t-sheet--full{top:24px}
-/* A sheet on a phone: as tall as an expanded one, and medium is the same sheet sitting lower (only transform moves it). Its action
-   moves against it, so it stays at the bottom of the screen. The body leaves room for what the screen hides. */
+/* A sheet on a phone: as tall as an expanded one, and medium is the same sheet sitting lower (only transform moves it). The body leaves room for what the screen hides. */
 .t-sheet--stage{--sheet-medium:calc(33.333dvh - 24px);top:auto;height:calc(100dvh - 24px)}
 .t-sheet--stage>.body,.t-sheet--stage>form>.body{padding-bottom:var(--sheet-pad,0px)}
-.t-sheet--stage>.body:has(+.t-btn--primary),.t-sheet--stage>form>.body:has(+.t-btn--primary){padding-bottom:calc(84px + var(--sheet-pad,0px))}
-.t-sheet--stage>.t-btn--primary,.t-sheet--stage>form>.t-btn--primary{translate:0 calc(var(--shift,0px) * -1);transition:background-color var(--motion-fast) var(--ease-out),color var(--motion-fast) var(--ease-out),border-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out),translate var(--move-time,0s) var(--move-curve,var(--ease-out))}
-.t-sheet>.body,.t-sheet>form>.body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px}
-.t-sheet>.body:has(+.t-btn--primary),.t-sheet>form>.body:has(+.t-btn--primary){margin-bottom:-84px;padding-bottom:84px}
-.t-sheet>.t-btn--primary,.t-sheet>form>.t-btn--primary{position:relative;z-index:1;flex:none;box-shadow:var(--elevation)}
-.telar[data-theme="dark"] :is(.t-sheet>.t-btn--primary,.t-sheet>form>.t-btn--primary){box-shadow:0 0 0 1px var(--line)}
+.t-sheet>.body,.t-sheet>form>.body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px;margin-inline:-16px;padding-inline:16px}
 .t-sheet-head{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px}
 .t-sheet-head>div{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
 .t-sheet-head h4{margin:0;font:400 22px/28px var(--font-title)}
 .t-sheet-head span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-sheet-head .t-iconbtn .t-spin{color:inherit}
 .t-actsheet{position:fixed;left:0;right:0;bottom:0;border-radius:var(--radius-block) var(--radius-block) 0 0;background:var(--surface);padding:8px 16px 16px;display:flex;flex-direction:column}
 .t-actsheet .grab{align-self:center;width:36px;height:4px;border-radius:999px;background:var(--line);margin:4px 0 12px}
 .t-actsheet>button{display:flex;align-items:center;gap:16px;min-height:52px;padding:0 8px;border:0;border-radius:var(--radius-card);background:none;color:var(--text);font:400 16px/24px var(--font-text);text-align:left}
@@ -496,6 +500,8 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-toast>.t-btn--text{min-height:44px;padding:0 12px;margin-right:-12px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .t-toast.t-notice--info{background:color-mix(in srgb,var(--info) 10%,var(--surface))}
 .t-toast.t-notice--error{background:color-mix(in srgb,var(--danger) 10%,var(--surface))}
+.t-toast{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.t-toast.is-held{background-image:linear-gradient(color-mix(in srgb,var(--state-to) 12%,transparent),color-mix(in srgb,var(--state-to) 12%,transparent))}
 .t-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 24px;text-align:center}
 .t-empty>.t-ico{width:32px;height:32px;color:var(--text-muted);margin-bottom:8px}
 .t-empty h4{margin:0;font:400 22px/28px var(--font-title);color:var(--text)}
@@ -529,7 +535,8 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 /* Fill inside an elevated surface: one step toward the background */
 :is(.t-tabbar) :is(.t-iconbtn,.t-input,.t-pill:not([aria-pressed="true"],.is-on)){background:var(--surface-inset)}
 
-@media (prefers-reduced-motion:reduce){.telar *{transition-duration:120ms !important;animation:none !important}.t-btn:active{transform:none}}
+/* Less motion shortens the transitions that exist, with the tokens they all use; a duration given to every element would make each of them a transition of all, width and padding included. */
+@media (prefers-reduced-motion:reduce){.telar.telar{--motion-fast:120ms;--motion-base:120ms;--motion-slide:120ms;--motion-exit:120ms}.telar *{animation:none !important}.t-btn:active{transform:none}}
 /* Level 3 in dark: no shadow, so the edge is a line (06 Elevation) */
 .telar[data-theme="dark"] .t-dialog{box-shadow:inset 0 0 0 1px var(--line)}
 /* The sheet and the action sheet of a phone sit on the edge of the screen, where the veil already separates them. */
@@ -597,7 +604,6 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-upload-wrap--center>.t-menu{left:50%;transform:translateX(-50%)}
 .t-tabbar-badge{position:absolute;top:6px;left:calc(50% + 2px);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--accent);color:var(--on-accent);font:500 12px/18px var(--font-text);text-align:center;font-variant-numeric:tabular-nums}
 .t-tabbar--wide{max-width:480px;margin-inline:auto}
-@media (prefers-reduced-motion:reduce){.t-fab,.t-fab .lbl,.t-upload-ov{transition-duration:120ms}}
 
 /* Pressed for every tappable piece (canvas v130): the piece shows its own shape, the browser paints nothing */
 .telar,.telar *{-webkit-tap-highlight-color:transparent}
@@ -606,6 +612,14 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 :is(a.t-row,a.t-card--photo,.t-choice,.t-tile,.t-upload):is(:active,.is-active),.t-pill:not([aria-pressed="true"],.is-on):is(:active,.is-active){background-color:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
 .t-iconbtn--float:is(:active,.is-active){background:color-mix(in srgb,var(--surface-raised) 88%,var(--state-to))}
 :is(a.t-row,a.t-card--photo):is(:focus-visible,.is-focus){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+/* Row that opens its item (05b Sheets, 04 Lists): the whole row is the area of the name button; the options button on its end is above it */
+.t-row--open{position:relative;transition:background-color var(--motion-fast) var(--ease-out)}
+.t-row--open>.t-row-open{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;margin:0;padding:0;border:0;background:none;color:inherit;font:400 16px/24px var(--font-text);cursor:pointer;outline:none}
+.t-row--open>.t-row-open::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.t-row--open>:is(button,a,input,select,textarea,label,[role="button"],.t-iconbtn,:has(>[aria-haspopup])):not(.t-row-open){position:relative;z-index:1}
+.t-row--open.is-hover,.t-row--open:has(>.t-row-open.is-hover){background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){.t-row--open:has(>.t-row-open:hover){background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
+.t-row--open:has(>.t-row-open:active),.t-row--open:has(>.t-row-open.is-active),.t-row--open.is-active{background-color:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
+.t-row--open:has(>.t-row-open:focus-visible),.t-row--open:has(>.t-row-open.is-focus){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 .t-disc:is(:active,.is-active) .t-disc-i,.t-fieldbtn:is(:active,.is-active):not(:disabled){background:color-mix(in srgb,var(--text) 12%,transparent);color:var(--text)}
 .t-tabbar a:not([aria-current]):is(:active,.is-active),.t-header nav a:not([aria-current]):is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
 .t-notice--action:is(:active,.is-active){box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--state-to) 12%,transparent)}
@@ -630,11 +644,13 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-pills--fill>.t-pill{flex:1;min-width:0;justify-content:center;padding:0 12px}
 /* Usage in a group (canvas v134, 07 Feedback) */
 .t-group:has(>.t-meters){padding:4px 8px 8px}
-.t-group>.t-meters{display:flex;flex-direction:column;gap:16px;padding:16px 8px 12px}
+.t-meters{display:flex;flex-direction:column;gap:16px}
+.t-group>.t-meters{padding:16px 8px 12px}
 .t-group>.t-line+.t-meters{background:linear-gradient(var(--line),var(--line)) 8px 0/calc(100% - 16px) 1px no-repeat}
 .t-meters>.t-meter{font:400 15px/22px var(--font-text)}
 .t-meters>.t-meter>span:first-child>span:last-child{color:var(--text-muted);font-variant-numeric:tabular-nums}
-.t-meters>.t-meter>.track{height:6px;background:var(--surface)}
+.t-meters>.t-meter>.track{height:6px}
+.t-group>.t-meters>.t-meter>.track{background:var(--surface)}
 .t-meter.is-full>span:first-child>span:last-child{color:var(--text);font-weight:500}
 /* Two numbers, one value (canvas v134, 03 Inputs) */
 .t-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -743,11 +759,21 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-row-price.is-off b,.t-card-price.is-off b{font-weight:400;color:var(--text-muted)}
 .t-card--sell{padding-bottom:6px}
 .t-card--sell>.t-card-ph{position:relative;display:block}
-.t-card--sell>.t-card-ph>.ph{display:block;aspect-ratio:4/3;border-radius:var(--radius-inner)}
+.t-card--sell>.t-card-ph>.ph{display:block;aspect-ratio:1/1;border-radius:var(--radius-inner)}
 .t-card--sell .t-card-tag{position:absolute;left:8px;top:8px}
 .t-card--sell .t-card-tag .t-badge--muted{background:var(--surface-raised)}
 .t-card--sell>h4{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:56px}
 .t-card--sell>.t-card-foot-sell{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin:8px 0 0 14px}
+.t-card--sell>.t-card-desc{margin:2px 14px 0;font:400 14px/20px var(--font-text);color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.t-card--wide>.t-card-ph>.ph{aspect-ratio:3/2}
+.t-card--wide>.t-card-desc{-webkit-line-clamp:2}
+.t-card--feature{flex:none;width:272px}
+.t-card--feature>.t-card-ph>.ph{aspect-ratio:4/3}
+:is(.t-card--wide,.t-card--feature)>h4{-webkit-line-clamp:1;min-height:0}
+.t-card--sell>.t-card-foot-sell>.t-btn{width:auto;margin:0;flex:none}
+.t-cardrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+.t-cardrow>*{scroll-snap-align:start}
+.t-cardrow::-webkit-scrollbar{display:none}
 .t-card-price{display:inline-flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
 .t-card-price b{font:500 15px/20px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text)}
 /* Busy button (canvas v147) */
@@ -755,7 +781,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 @keyframes t-spin{to{transform:rotate(360deg)}}
 /* Not as the canvas: its rule loses to the global animation:none !important of reduced motion, so the spin would stand still. */
 @media (prefers-reduced-motion:reduce){.telar .t-spin{animation:t-pulse 1.6s ease-in-out infinite !important}}
-.t-btn.is-busy{cursor:default;pointer-events:none}
+.t-btn.is-busy,.t-iconbtn.is-busy{cursor:default;pointer-events:none}
 /* Round upload (canvas v147) */
 .t-upload--round{border-radius:999px}
 .t-upload--round .bar{left:28px;right:28px;bottom:22px}
@@ -780,7 +806,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 /* Create button: its shape is three pieces that only move with transform (a cap that slides, a middle that shrinks, a cap that stays),
    so the button keeps its layout and nothing is cut while it folds. Icon and label slide together; the label fades only when folding.
    The component measures --t-fold (from the icon's center to the center of the folded circle) and --t-span (width less 56). */
-.t-fab:has(>.t-fab-m),.t-fab.is-collapsed:has(>.t-fab-m){padding:0 32px;gap:8px;border-color:transparent;background:transparent;box-shadow:none;position:relative;isolation:isolate;transition:none}
+.t-fab:has(>.t-fab-m),.t-fab.is-collapsed:has(>.t-fab-m){padding:0 33px;gap:8px;border-width:0;border-color:transparent;background:transparent;box-shadow:none;position:relative;isolation:isolate;transition:none}
 .t-fab-wrap:has(.t-fab-m){filter:var(--elevation-filter)}
 :is(.t-fab-l,.t-fab-m,.t-fab-r){position:absolute;top:0;bottom:0;background:var(--accent);z-index:-1;transition:transform var(--motion-base) var(--ease-fold)}
 .t-fab-l,.t-fab-r{width:56px;border-radius:999px}.t-fab-l{left:0}.t-fab-r{right:0}
@@ -828,3 +854,103 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-menu-wrap--center.t-menu-wrap--up.is-closed>.t-menu{clip-path:inset(calc(100% - 44px) calc(50% - 22px) 0 calc(50% - 22px) round var(--radius-card))}
 .t-menu-wrap--center.t-menu-wrap--up.is-closed .t-menu-fill{clip-path:inset(calc(100% - 42px) calc(50% - 21px) 0 calc(50% - 21px) round calc(var(--radius-card) - 1px))}
 .t-menu-wrap.is-closed>.t-menu-shadow{opacity:0;transition:opacity 80ms var(--ease-in)}
+
+/* Desktop: shell, side navigation, side panel, view dialog, board, fixed card, toolbar, wide rows, week view */
+.t-desk{display:flex;gap:24px;height:100%;box-sizing:border-box;padding:16px;background:var(--surface);color:var(--text)}
+.t-desk-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;padding:16px 0 0 8px;overflow:hidden}
+.t-desk-head{display:flex;align-items:center;gap:12px;min-height:48px}
+.t-desk-head>h1{flex:1;margin:0;font:400 32px/40px var(--font-title)}
+.t-desk-head .t-btn>.t-ico{margin-left:-4px}
+.t-sidenav{flex:none;width:248px;box-sizing:border-box;padding:12px;border-radius:var(--radius-block);background:var(--surface-alt);display:flex;flex-direction:column;gap:2px;overflow:hidden;white-space:nowrap}
+.t-sidenav.is-collapsed{width:72px}
+.t-sidenav-id{display:flex;align-items:center;gap:8px;height:56px;margin-bottom:4px}
+.t-sidenav-id>.t-iconbtn{flex:none;margin-left:2px}
+.t-sidenav-id>span{display:flex;flex-direction:column;min-width:0}
+.t-sidenav-id b{font:400 20px/26px var(--font-title);overflow:hidden;text-overflow:ellipsis}
+.t-sidenav-id small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-sidenav-group{position:relative;display:block;height:40px;box-sizing:border-box;padding:16px 12px 6px;font:500 13px/18px var(--font-text);color:var(--text-muted)}
+.t-sidenav a{position:relative;display:flex;align-items:center;gap:12px;flex:none;height:44px;box-sizing:border-box;padding:0 12px;border-radius:var(--radius-pill);color:var(--text);font:400 15px/22px var(--font-text);text-decoration:none}
+.t-sidenav a>span:not(.t-badge){flex:1;overflow:hidden}
+.t-sidenav a>.t-ico{flex:none;color:var(--text-muted)}
+.t-sidenav a[aria-current="page"]{background:var(--accent-tint);color:var(--accent);font-weight:500}
+.t-sidenav a[aria-current="page"]>.t-ico{color:var(--accent)}
+@media (hover:hover){.t-sidenav a:not([aria-current="page"]):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+.t-sidenav .t-badge{background:var(--surface)}
+.t-sidenav-end{margin-top:auto}
+.t-sidenav.is-collapsed :is(.t-sidenav-id>span,a>span:not(.t-badge)){display:none}
+.t-sidenav.is-collapsed .t-sidenav-group{color:transparent}
+.t-sidenav.is-collapsed .t-sidenav-group::after{content:"";position:absolute;left:12px;bottom:16px;width:24px;height:1px;background:var(--line)}
+.t-sidenav.is-collapsed a{width:48px}
+.t-sidenav.is-collapsed .t-badge{position:absolute;left:26px;top:4px;height:18px;min-width:18px;padding:0 5px;justify-content:center;font-size:11px;background:var(--accent);color:var(--on-accent)}
+.t-sidepanel{flex:none;width:400px;container-type:inline-size;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;padding:20px 24px 24px;border-radius:var(--radius-block);background:var(--surface-alt);overflow:auto}
+@media (max-width:1279px){.t-sidepanel{width:360px}}
+.t-sidepanel-head{display:flex;align-items:flex-start;gap:4px}
+.t-sidepanel-head>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.t-sidepanel-head h2{margin:0;font:400 24px/32px var(--font-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container (max-width:340px){.t-sidepanel-head h2{font-size:20px;line-height:28px}}
+.t-sidepanel-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-sidepanel-body{flex:1;display:flex;flex-direction:column;gap:20px}
+.t-sidepanel-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.t-sidepanel-acts>.t-btn{margin:0;width:100%}
+.t-sheet .t-sidepanel-acts{padding-top:8px}
+.t-sheet .t-sidepanel-acts:has(>:only-child){grid-template-columns:1fr}
+.t-sidepanel :is(.t-input,.t-badge:not([class*="t-badge--"])){background:var(--surface)}
+:is(.t-sidepanel,.t-dialog--view)>.t-badge{align-self:flex-start}
+:is(.t-sidepanel,.t-dialog--view) .t-badge>.t-ico{width:16px;height:16px}
+.t-dialog--view{max-width:560px;padding:24px 24px 24px 32px;gap:16px;text-align:left}
+.t-dialog--view .t-btn{align-self:auto}
+.t-dialog--view .t-sidepanel-acts{display:flex;justify-content:flex-end;margin-top:8px}
+.t-dialog--view .t-sidepanel-acts>.t-btn{width:auto}
+.t-board{display:grid;grid-template-columns:repeat(3,minmax(280px,1fr));gap:16px;align-items:start;min-height:0}
+.t-board--one{grid-template-columns:minmax(0,1fr)}
+.t-board-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.t-board-col>h2{display:flex;align-items:center;gap:8px;margin:0;padding:0 4px;font:500 17px/24px var(--font-text)}
+.t-board-col>div{display:flex;flex-direction:column;gap:12px}
+.t-card--fixed{height:252px;box-sizing:border-box;overflow:hidden;cursor:pointer}
+.t-card--fixed>*{flex:none}
+.t-card--fixed .t-card-head h4{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-card--fixed .t-card-head>.t-badge .t-ico{width:16px;height:16px}
+.t-card--fixed>.t-card-sum{margin:0;font:400 15px/22px var(--font-text);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-card--fixed .t-total>div{min-width:0}
+.t-card--fixed .t-total small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-card--fixed .t-total>span{white-space:nowrap}
+.t-card--fixed>.t-card-foot{margin-top:auto;min-height:44px}
+.t-card--fixed>.t-card-foot>.t-help{grid-column:1/-1;align-self:center}
+.t-card--fixed[aria-current="true"]{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.t-toolbar{display:flex;align-items:center;gap:12px;min-width:0}
+.t-toolbar>.t-affix{flex:1;min-width:0;max-width:360px}
+.t-toolbar-pills{display:flex;gap:8px;min-width:0;overflow:hidden}
+.t-toolbar-end{margin-left:auto}
+.t-seg--icons{flex:none}.t-seg--icons>button{flex:none;width:56px}
+.t-wrows{display:flex;flex-direction:column;gap:8px}
+.t-wrows-head,.t-wrow{display:grid;grid-template-columns:var(--t-cols);gap:16px;align-items:center;padding:0 20px}
+.t-wrows-head{padding-bottom:4px;font:500 13px/18px var(--font-text);color:var(--text-muted)}
+.t-wrow{min-height:64px;border-radius:var(--radius-card);background:var(--surface-alt);color:var(--text);text-decoration:none;font:400 15px/22px var(--font-text)}
+.t-wrow-main{display:flex;flex-direction:column;min-width:0;font:400 16px/24px var(--font-text)}
+.t-wrow-main>small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-wrow>.t-ico{color:var(--text-muted)}
+.t-wrow .t-badge--muted{background:var(--surface)}
+.t-wrow[aria-current="true"]{background:var(--accent-tint);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.t-num{text-align:right;font-variant-numeric:tabular-nums}
+.t-week{display:flex;flex-direction:column;gap:8px}
+.t-toolbar>div:has(>.t-seg){width:300px}
+@media (max-width:1023px){.t-toolbar:has(>div>.t-seg){flex-wrap:wrap}.t-toolbar:has(>div>.t-seg)>.t-toolbar-end{display:none}.t-toolbar>div:has(>.t-seg){flex:1 0 100%;width:auto}}
+.t-week-head,.t-week-grid{display:grid;grid-template-columns:56px repeat(7,minmax(0,1fr));gap:8px}
+.t-week-head>span{display:flex;align-items:baseline;gap:6px;padding:0 8px;font:400 14px/20px var(--font-text);color:var(--text-muted)}
+.t-week-head b{font:400 20px/28px var(--font-title);color:var(--text)}
+.t-week-head>[aria-current]{align-items:center;color:var(--accent);font-weight:500}
+.t-week-head>[aria-current] b{display:grid;place-items:center;width:32px;height:32px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:17px}
+@media (max-width:1023px){.t-week-head>span{flex-direction:column;align-items:center;gap:0;padding:0}}
+.t-week-hours{position:relative}
+.t-week-hours>span{position:absolute;right:0;transform:translateY(-9px);font:400 12px/18px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.t-week-hours>span:first-child{transform:none}
+.t-week-day{position:relative;border-radius:var(--radius-card);background:var(--surface-alt)}
+.t-week-day.is-off{background:color-mix(in srgb,var(--surface-alt) 50%,var(--surface))}
+.t-week-day>hr{position:absolute;left:12px;right:12px;margin:0;border:0;height:1px;background:var(--line)}
+.t-week-ev{position:absolute;left:4px;right:4px;box-sizing:border-box;padding:6px 10px;border-radius:12px;background:var(--surface);overflow:hidden}
+.t-week-ev b{display:block;font:500 14px/20px var(--font-text)}
+.t-week-ev small{display:block;font:400 12px/16px var(--font-text);color:var(--text-muted)}
+.t-week-now{position:absolute;left:-4px;right:0;height:2px;background:var(--accent);z-index:1}
+.t-week-now::before{content:"";position:absolute;left:-1px;top:-4px;width:10px;height:10px;border-radius:999px;background:var(--accent)}
+/* The first control a layer focuses by script has no ring until a key is pressed, as 03 Interaction states sets it */
+:is(a,button,input,select,textarea,[tabindex])[data-quiet]:focus-visible{outline:0}

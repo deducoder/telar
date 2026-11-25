@@ -1,0 +1,122 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const workflow = readFileSync(join(root, '.github', 'workflows', 'deploy.yml'), 'utf8');
+const scripts = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts;
+
+/** The text of one job of the workflow, from its name to the next job: its steps are in the order of its lines. */
+const job = (name: string) => {
+	const start = workflow.search(new RegExp(`^ {2}${name}:$`, 'm'));
+	expect(start, `job ${name}`).toBeGreaterThan(-1);
+	const rest = workflow.slice(start + 1);
+	const next = rest.search(/^ {2}\w[\w-]*:$/m);
+	return next === -1 ? rest : rest.slice(0, next);
+};
+const inOrder = (text: string, steps: string[]) => {
+	const places = steps.map((step) => {
+		const index = text.indexOf(step);
+		expect(index, step).toBeGreaterThan(-1);
+		return index;
+	});
+	expect(places).toEqual([...places].sort((a, b) => a - b));
+};
+
+describe('the Deploy workflow', () => {
+	it('is named Deploy, as the one of the other products', () => {
+		expect(workflow).toMatch(/^name: Deploy$/m);
+		expect(workflow).toMatch(/^run-name: Deploy$/m);
+	});
+
+	it('runs only by hand and only from develop, never from main', () => {
+		expect(workflow).toMatch(/^on:\n {2}workflow_dispatch:\n\npermissions:/m);
+		expect(workflow).toMatch(/^ {4}if: github\.ref_name == 'develop'$/m);
+		// No other event can start it: not a push, not a pull request, not a schedule
+		expect(workflow).not.toMatch(/^\s*(push|pull_request|pull_request_target|schedule|issue_comment|branches)\b/m);
+	});
+
+	it('reads the repository only, never cancels a deploy in progress and gives every job a time limit', () => {
+		expect(workflow).toMatch(/^permissions:\n {2}contents: read$/m);
+		expect(workflow).toMatch(/^concurrency:\n {2}group: deploy\n {2}cancel-in-progress: false$/m);
+		for (const name of ['test', 'deploy']) {
+			const limit = Number(job(name).match(/^ {4}timeout-minutes: (\d+)$/m)?.[1]);
+			expect(limit, name).toBeGreaterThan(0);
+			expect(limit, name).toBeLessThanOrEqual(30);
+		}
+	});
+
+	it('runs the tests in a matrix of the two engines and three shards, and starts only from develop', () => {
+		const tests = job('test');
+		expect(tests).toMatch(/^ {4}if: github\.ref_name == 'develop'$/m);
+		expect(tests).toMatch(/^ {8}engine: \[chromium, webkit\]$/m);
+		expect(tests).toMatch(/^ {8}shard: \[1, 2, 3\]$/m);
+		// Chromium runs everything, WebKit only the tests of the browser, each one in its own part of the files
+		expect(tests).toMatch(/^ {10}- engine: chromium\n {12}filter: ''$/m);
+		expect(tests).toMatch(/^ {10}- engine: webkit\n {12}filter: \.browser\.test$/m);
+		expect(tests).toContain('TELAR_ENGINE: ${{ matrix.engine }}');
+		expect(tests).toContain('npx vitest run ${{ matrix.filter }} --shard=${{ matrix.shard }}/3');
+		// Some tests of the harness open both engines whatever the one of the run, so every part has both installed
+		expect(tests).toContain('npx playwright install --with-deps chromium webkit');
+	});
+
+	it('installs, seeds the cache and runs the tests of each part in that order', () => {
+		inOrder(job('test'), ['npm ci', 'npm cache add', 'playwright install', 'npx vitest run']);
+	});
+
+	it('builds and publishes only after every part of the tests passed, and only the deploy sees the secrets', () => {
+		const deploy = job('deploy');
+		expect(deploy).toMatch(/^ {4}needs: test$/m);
+		expect(deploy).toMatch(/^ {4}if: github\.ref_name == 'develop'$/m);
+		// The playground reads dist/tokens.css and the components from their folder; dist/svelte comes with the checkout
+		inOrder(deploy, ['npm ci', 'node tokens/build.ts', 'npm run build:playground', 'cloudflare/wrangler-action@v3']);
+		expect(deploy).not.toMatch(/npm run build\n/);
+		expect(deploy).not.toMatch(/npx (vitest|playwright)|npm (test|run test)/);
+		expect(job('test')).not.toMatch(/secrets\./);
+	});
+
+	it('seeds the npm cache with the dependencies of the package after npm ci and before the tests that install offline', () => {
+		const dependencies = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).dependencies as Record<string, string>;
+		const specs = Object.entries(dependencies).map(([name, version]) => `${name}@${version}`);
+		expect(specs.length).toBeGreaterThan(0);
+		const seed = `npm cache add ${specs.join(' ')}`;
+		expect(job('test')).toContain(`- run: ${seed}\n`);
+		inOrder(job('test'), ['npm ci', seed, 'npx vitest run']);
+	});
+
+	it('publishes the playground to Cloudflare Pages with the secrets of the repository', () => {
+		expect(workflow).toContain('apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}');
+		expect(workflow).toContain('accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}');
+		expect(workflow).toMatch(/command: pages deploy playground-dist --project-name=telar-playground/);
+	});
+
+	it('has the script that runs the browser tests in WebKit', () => {
+		expect(scripts['test:webkit']).toBe('TELAR_ENGINE=webkit vitest run .browser.test');
+	});
+});
+
+/** Whether Git ignores a path of the repository, by the rules of its .gitignore. */
+const ignored = (path: string) => {
+	try {
+		execFileSync('git', ['check-ignore', '--quiet', path], { cwd: root });
+		return true;
+	} catch {
+		return false;
+	}
+};
+
+describe('the keys of the deploy', () => {
+	it('stay out of Git, so a `git add .` never publishes them', () => {
+		expect(ignored('telar_deploy')).toBe(true);
+		expect(ignored('telar_deploy.pub')).toBe(true);
+	});
+});
+
+describe('the local state of Wrangler', () => {
+	it('stays out of Git, so a `git add .` never publishes what wrangler writes when it runs here', () => {
+		expect(ignored('.wrangler/state/v3/cache.sqlite')).toBe(true);
+		expect(ignored('.wrangler/tmp/bundle.js')).toBe(true);
+	});
+});

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import Grip from './Grip.svelte';
+	import { keepInside } from './drag-bounds';
 
 	interface Row {
 		id: string;
@@ -48,10 +49,14 @@
 	let next = 0;
 	let spoken = $state('');
 	let list: HTMLElement | undefined;
+	/** Takes the listeners of a drag off the window. */
+	let stopDrag: (() => void) | undefined;
 	/** The row of a keyboard lift and where it was. */
 	let lifted: { id: string; from: number } | null = null;
 	let dragId = $state<string | null>(null);
 	let dy = $state(0);
+	/** How far the error of the dragged row ends below it, so its frame wraps the error too. */
+	let below = $state(0);
 
 	const several = $derived(rows.length > 1);
 	const full = $derived(rows.length >= max);
@@ -109,25 +114,40 @@
 		const grab = e.clientY - el.getBoundingClientRect().top;
 		dragId = id;
 		dy = 0;
+		const box = list!;
+		const add = box.lastElementChild as HTMLElement;
+		const gap = parseFloat(getComputedStyle(box).rowGap) || 0;
+		const error = document.getElementById(`${uid}-${id}-error`);
+		below = error ? error.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom : 0;
+		/** Where the row and its error go to follow the finger at `y` without leaving the list. */
+		const follow = (y: number) => {
+			const at = el.getBoundingClientRect();
+			const natural = at.top - dy;
+			const height = (error ? error.getBoundingClientRect().bottom : at.bottom) - at.top;
+			return keepInside(y - grab - natural, natural, height, box.getBoundingClientRect().top, add.getBoundingClientRect().top - gap);
+		};
 		const track = (m: PointerEvent) => {
 			const others = [...(list?.querySelectorAll<HTMLElement>('.t-rep-row') ?? [])].filter((r) => r !== el);
 			const target = others.filter((r) => {
 				const b = r.getBoundingClientRect();
 				return b.top + b.height / 2 < m.clientY;
 			}).length;
-			const natural = el.getBoundingClientRect().top - dy;
-			dy = m.clientY - grab - natural;
+			dy = follow(m.clientY);
 			if (target !== indexOf(id)) {
 				move(id, target);
 				tick().then(() => {
-					dy = m.clientY - grab - (el.getBoundingClientRect().top - dy);
+					dy = follow(m.clientY);
 				});
 			}
 		};
-		const up = () => {
+		stopDrag = () => {
 			window.removeEventListener('pointermove', track);
 			window.removeEventListener('pointerup', up);
 			window.removeEventListener('pointercancel', up);
+			stopDrag = undefined;
+		};
+		const up = () => {
+			stopDrag?.();
 			dragId = null;
 			dy = 0;
 			if (indexOf(id) !== origin) {
@@ -139,6 +159,8 @@
 		window.addEventListener('pointerup', up);
 		window.addEventListener('pointercancel', up);
 	}
+
+	$effect(() => () => stopDrag?.());
 
 	async function addRow() {
 		if (full) return;
@@ -163,8 +185,8 @@
 		<div
 			class="t-rep-row"
 			style:transform={dragId === row.id ? `translateY(${dy}px)` : undefined}
-			style:background={dragId === row.id ? 'var(--surface-raised)' : undefined}
-			style:box-shadow={dragId === row.id ? 'var(--elevation)' : undefined}
+			class:is-lifted={dragId === row.id}
+			style:--rep-below={dragId === row.id ? `${below}px` : undefined}
 		>
 			{#if several}
 				<Grip
@@ -207,7 +229,7 @@
 			</button>
 		</div>
 		{#if row.error}
-			<span class="t-help t-help--error" id="{uid}-{row.id}-error">
+			<span class="t-help t-help--error" class:is-lifted={dragId === row.id} id="{uid}-{row.id}-error" style:transform={dragId === row.id ? `translateY(${dy}px)` : undefined}>
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={ERROR} /></svg>{row.error.text}
 			</span>
 		{/if}

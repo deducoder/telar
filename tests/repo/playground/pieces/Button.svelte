@@ -1,0 +1,87 @@
+<script lang="ts" module>
+	export const piece = {
+		title: 'Button',
+		board: '01 Buttons',
+		states: [
+			'Primary default',
+			'Primary hover',
+			'Primary pressed',
+			'Primary focus',
+			'Primary disabled',
+			'Primary busy',
+			'Secondary default',
+			'Secondary hover',
+			'Secondary pressed',
+			'Secondary focus',
+			'Secondary disabled',
+			'Text default',
+			'Text hover',
+			'Text pressed',
+			'Text focus',
+			'Text disabled',
+			'Destructive default',
+			'Destructive hover',
+			'Destructive pressed',
+			'Destructive focus',
+			'Destructive disabled',
+			'Primary block',
+			'Small',
+			'With icon'
+		],
+		checks: {
+			'Primary default': 'button.t-btn.t-btn--primary:not(.is-hover):not(.is-active):not(.is-focus):not(:disabled)',
+			'Primary hover': 'button.t-btn.t-btn--primary.is-hover',
+			'Primary pressed': 'button.t-btn.t-btn--primary.is-active',
+			'Primary focus': 'button.t-btn.t-btn--primary.is-focus',
+			'Primary disabled': 'button.t-btn.t-btn--primary:disabled',
+			'Primary busy': 'button.t-btn--primary.is-busy[aria-busy="true"] .t-spin',
+			'Secondary default': 'button.t-btn.t-btn--secondary:not(.is-hover):not(.is-active):not(.is-focus):not(:disabled)',
+			'Secondary hover': 'button.t-btn.t-btn--secondary.is-hover',
+			'Secondary pressed': 'button.t-btn.t-btn--secondary.is-active',
+			'Secondary focus': 'button.t-btn.t-btn--secondary.is-focus',
+			'Secondary disabled': 'button.t-btn.t-btn--secondary:disabled',
+			'Text default': 'button.t-btn.t-btn--text:not(.is-hover):not(.is-active):not(.is-focus):not(:disabled)',
+			'Text hover': 'button.t-btn.t-btn--text.is-hover',
+			'Text pressed': 'button.t-btn.t-btn--text.is-active',
+			'Text focus': 'button.t-btn.t-btn--text.is-focus',
+			'Text disabled': 'button.t-btn.t-btn--text:disabled',
+			'Destructive default': 'button.t-btn.t-btn--destructive:not(.is-hover):not(.is-active):not(.is-focus):not(:disabled)',
+			'Destructive hover': 'button.t-btn.t-btn--destructive.is-hover',
+			'Destructive pressed': 'button.t-btn.t-btn--destructive.is-active',
+			'Destructive focus': 'button.t-btn.t-btn--destructive.is-focus',
+			'Destructive disabled': 'button.t-btn.t-btn--destructive:disabled',
+			'Primary block': 'button.t-btn--block',
+			'Small': 'button.t-btn--small',
+			'With icon': 'button.t-btn--icon .t-ico'
+		}
+	};
+</script>
+
+<script lang="ts">
+	import State from '../State.svelte';
+</script>
+
+<State name="Primary default"><button type="button" class="t-btn t-btn--primary">Guardar cambios</button></State>
+<State name="Primary hover"><button type="button" class="t-btn t-btn--primary is-hover">Guardar cambios</button></State>
+<State name="Primary pressed"><button type="button" class="t-btn t-btn--primary is-active">Guardar cambios</button></State>
+<State name="Primary focus"><button type="button" class="t-btn t-btn--primary is-focus">Guardar cambios</button></State>
+<State name="Primary disabled"><button type="button" class="t-btn t-btn--primary" disabled>Guardar cambios</button></State>
+<State name="Primary busy"><button type="button" class="t-btn t-btn--primary is-busy" aria-busy="true" aria-disabled="true"><span class="t-spin"></span>Guardando</button></State>
+<State name="Secondary default"><button type="button" class="t-btn t-btn--secondary">Guardar cambios</button></State>
+<State name="Secondary hover"><button type="button" class="t-btn t-btn--secondary is-hover">Guardar cambios</button></State>
+<State name="Secondary pressed"><button type="button" class="t-btn t-btn--secondary is-active">Guardar cambios</button></State>
+<State name="Secondary focus"><button type="button" class="t-btn t-btn--secondary is-focus">Guardar cambios</button></State>
+<State name="Secondary disabled"><button type="button" class="t-btn t-btn--secondary" disabled>Guardar cambios</button></State>
+<State name="Text default"><button type="button" class="t-btn t-btn--text">Guardar cambios</button></State>
+<State name="Text hover"><button type="button" class="t-btn t-btn--text is-hover">Guardar cambios</button></State>
+<State name="Text pressed"><button type="button" class="t-btn t-btn--text is-active">Guardar cambios</button></State>
+<State name="Text focus"><button type="button" class="t-btn t-btn--text is-focus">Guardar cambios</button></State>
+<State name="Text disabled"><button type="button" class="t-btn t-btn--text" disabled>Guardar cambios</button></State>
+<State name="Destructive default"><button type="button" class="t-btn t-btn--destructive">Guardar cambios</button></State>
+<State name="Destructive hover"><button type="button" class="t-btn t-btn--destructive is-hover">Guardar cambios</button></State>
+<State name="Destructive pressed"><button type="button" class="t-btn t-btn--destructive is-active">Guardar cambios</button></State>
+<State name="Destructive focus"><button type="button" class="t-btn t-btn--destructive is-focus">Guardar cambios</button></State>
+<State name="Destructive disabled"><button type="button" class="t-btn t-btn--destructive" disabled>Guardar cambios</button></State>
+<State name="Primary block"><button type="button" class="t-btn t-btn--primary t-btn--block">Guardar cambios</button></State>
+<State name="Small"><button type="button" class="t-btn t-btn--secondary t-btn--small">Ver detalle</button></State>
+<State name="With icon"><button type="button" class="t-btn t-btn--primary t-btn--icon"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg>Agregar elemento</button></State>

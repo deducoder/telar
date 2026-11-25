@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+	import { keepInside } from './drag-bounds';
 	import Grip from './Grip.svelte';
 
 	interface Item {
@@ -28,6 +29,8 @@
 
 	let spoken = $state('');
 	let list: HTMLElement | undefined;
+	/** Takes the listeners of a drag off the window. */
+	let stopDrag: (() => void) | undefined;
 	let lifted: { id: string; from: number } | null = null;
 	let dragId = $state<string | null>(null);
 	let dy = $state(0);
@@ -82,28 +85,40 @@
 	function down(e: PointerEvent, id: string) {
 		e.preventDefault();
 		const origin = indexOf(id);
+		const box = list!;
 		const el = (e.currentTarget as HTMLElement).closest<HTMLElement>('.t-srow')!;
 		const grab = e.clientY - el.getBoundingClientRect().top;
 		dragId = id;
 		dy = 0;
+		/** Where the row goes to follow the finger at `y` without leaving the list. */
+		const follow = (y: number) => {
+			const at = el.getBoundingClientRect();
+			const natural = at.top - dy;
+			const bounds = box.getBoundingClientRect();
+			return keepInside(y - grab - natural, natural, at.height, bounds.top, bounds.bottom);
+		};
 		const track = (m: PointerEvent) => {
 			const others = [...(list?.querySelectorAll<HTMLElement>('.t-srow') ?? [])].filter((row) => row !== el);
 			const target = others.filter((row) => {
 				const box = row.getBoundingClientRect();
 				return box.top + box.height / 2 < m.clientY;
 			}).length;
-			dy = m.clientY - grab - (el.getBoundingClientRect().top - dy);
+			dy = follow(m.clientY);
 			if (target !== indexOf(id)) {
 				move(id, target);
 				tick().then(() => {
-					dy = m.clientY - grab - (el.getBoundingClientRect().top - dy);
+					dy = follow(m.clientY);
 				});
 			}
 		};
-		const up = () => {
+		stopDrag = () => {
 			window.removeEventListener('pointermove', track);
 			window.removeEventListener('pointerup', up);
 			window.removeEventListener('pointercancel', up);
+			stopDrag = undefined;
+		};
+		const up = () => {
+			stopDrag?.();
 			dragId = null;
 			dy = 0;
 			if (indexOf(id) !== origin) {
@@ -115,6 +130,8 @@
 		window.addEventListener('pointerup', up);
 		window.addEventListener('pointercancel', up);
 	}
+
+	$effect(() => () => stopDrag?.());
 </script>
 
 <span class="t-vh" aria-live="polite">{spoken}</span>

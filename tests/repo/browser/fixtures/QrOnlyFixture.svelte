@@ -7,7 +7,7 @@
 </script>
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:100vh">
-	<Sheet bind:open title="QR de la página" subtitle="Negocio" closeLabel="Cerrar">
+	<Sheet bind:open title="QR de la página" subtitle="Negocio" closeLabel="Cerrar" doneLabel="Descargar" onsubmit={() => {}}>
 		<CodeDisplay qrOnly value="https://negocio.ejemplo/pagina" label="negocio.ejemplo/pagina" qrLabel="QR" copyLabel="Copiar" />
 		<div class="t-field">
 			<span class="t-label">Formato</span>
@@ -17,8 +17,5 @@
 			</div>
 			<span class="t-help">PNG para compartir; SVG para imprimir grande.</span>
 		</div>
-		{#snippet action()}
-			<button type="button" class="t-btn t-btn--primary t-btn--block" id="download">Descargar</button>
-		{/snippet}
 	</Sheet>
 </div>

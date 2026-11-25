@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture, serverCacheDir } from './harness';
+import { closeHarness, currentEngine, nativeTouch, openFixture, serverCacheDir } from './harness';
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -64,7 +64,7 @@ describe('the real browser harness', () => {
 		}
 	});
 
-	it('sends real touch events with a finger', async () => {
+	it('sends the pointer events of a finger', async () => {
 		const page = await openFixture('Probe', { width: 360, height: 760, touch: true });
 		try {
 			const pad = await page.rect('#pad');
@@ -81,7 +81,7 @@ describe('the real browser harness', () => {
 		}
 	});
 
-	it('a finger on a surface with touch-action none does not scroll the page', async () => {
+	it.skipIf(!nativeTouch())('a finger on a surface with touch-action none does not scroll the page', async () => {
 		const page = await openFixture('Probe', { width: 360, height: 760, touch: true });
 		try {
 			const pad = await page.rect('#pad');
@@ -91,6 +91,78 @@ describe('the real browser harness', () => {
 			await page.close();
 		}
 	});
+});
+
+describe('the engines of the harness', () => {
+	it('opens in the engine of the run, and in the one asked for', async () => {
+		const asked = await openFixture('Probe', { engine: 'webkit' });
+		const other = await openFixture('Probe', { engine: 'chromium' });
+		try {
+			expect(asked.engine).toBe('webkit');
+			expect(await asked.evaluate(() => navigator.userAgent)).toMatch(/AppleWebKit.*Safari/);
+			expect(await asked.evaluate(() => navigator.userAgent)).not.toMatch(/Chrome/);
+			expect(await other.evaluate(() => navigator.userAgent)).toMatch(/Chrome/);
+			const run = await openFixture('Probe');
+			expect(run.engine).toBe(currentEngine());
+			await run.close();
+		} finally {
+			await asked.close();
+			await other.close();
+		}
+	});
+
+	it('opens WebKit with the touch and the pixel ratio of an iPhone 13', async () => {
+		const page = await openFixture('Probe', { engine: 'webkit', touch: true });
+		try {
+			expect(await page.evaluate(() => window.devicePixelRatio)).toBe(3);
+			expect(await page.evaluate(() => matchMedia('(hover:none)').matches && matchMedia('(pointer:coarse)').matches)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('the camera the harness gives WebKit', () => {
+	it('lives on the prototype of MediaDevices, where a page that loads slowly cannot lose it', async () => {
+		// Put on navigator.mediaDevices itself, WebKit gave the page its own camera back, and the Scanner met a denied one
+		const page = await openFixture('Probe', { engine: 'webkit' });
+		try {
+			const camera = await page.evaluate(async () => {
+				const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+				return {
+					native: /\[native code\]/.test(String(MediaDevices.prototype.getUserMedia)),
+					own: Object.prototype.hasOwnProperty.call(navigator.mediaDevices, 'getUserMedia'),
+					tracks: stream.getVideoTracks().length
+				};
+			});
+			expect(camera).toEqual({ native: false, own: false, tracks: 1 });
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('the keyboard the harness simulates', () => {
+	for (const engine of ['chromium', 'webkit'] as const) {
+		it(`cuts the visual viewport and puts it back in ${engine}, and the page hears it`, async () => {
+			const page = await openFixture('Probe', { engine, width: 360, height: 760, touch: true });
+			try {
+				await page.evaluate(() => {
+					const heard: string[] = [];
+					(window as unknown as { __heard: string[] }).__heard = heard;
+					for (const type of ['resize', 'scroll']) visualViewport!.addEventListener(type, () => heard.push(type));
+				});
+				const real = await page.evaluate(() => visualViewport!.height);
+				await page.cutViewport({ height: real - 320, offsetTop: 40 });
+				expect(await page.evaluate(() => [visualViewport!.height, visualViewport!.offsetTop, innerHeight])).toEqual([real - 320, 40, 760]);
+				await page.cutViewport();
+				expect(await page.evaluate(() => [visualViewport!.height, visualViewport!.offsetTop])).toEqual([real, 0]);
+				expect(await page.evaluate(() => (window as unknown as { __heard: string[] }).__heard)).toEqual(['resize', 'scroll', 'resize', 'scroll']);
+			} finally {
+				await page.close();
+			}
+		});
+	}
 });
 
 describe('the vite cache of the harness', () => {

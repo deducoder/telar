@@ -17,7 +17,7 @@ Después entra en una versión nueva de Telar: para pasarlo a código se declara
 Telar se instala por tag de Git, no por npm. Cada versión es un tag `vX.Y.Z` del repositorio privado `deducoder/telar`.
 
 ```sh
-npm install "git+ssh://git@github.com/deducoder/telar.git#v0.6.1"
+npm install "git+ssh://git@github.com/deducoder/telar.git#v0.7.0"
 ```
 
 En tu máquina basta con tu llave SSH de GitHub con acceso a `deducoder/telar`.
@@ -45,7 +45,7 @@ Si no usas esa acción, carga la llave a mano con `ssh-agent`, también antes de
     npm ci
 ```
 
-La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.6.1"`.
+La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.7.0"`.
 
 El paquete publica solo cuatro entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
 
@@ -104,6 +104,16 @@ Textos del producto: `title`, `closeLabel`, `label` y el `label` de cada acción
 
 Hoja de acciones de pantalla chica. Cada acción lleva `value`, `label`, `danger`, `icon`, `off` y `reason` opcionales; `onselect` recibe el `value`. Una acción con `off` es una opción que ahora no aplica: sigue la misma regla que en Menu.
 
+### Board
+
+```js
+import Board from "telar/components/Board.svelte";
+```
+
+Textos del producto: `label` (lo que dice el control segmentado) y el `title` de cada una de las `columns` (con su `key` y su `count`); `column` es el snippet que dibuja las tarjetas de una columna.
+
+El tablero de escritorio: tres columnas (`t-board-col`) de al menos 280 que se reparten el ancho (365 a 1440, 283 con el panel lateral abierto), cada una con su título, la cuenta de tarjetas (`count`) y las tarjetas que el snippet `column` dibuja para su `key`. Cuando tres de 280 con 16 entre ellas no caben en su contenedor (1024 con el panel abierto, una tableta) el tablero se vuelve `t-board--one`: el control segmentado del teléfono (`OptionGroup`, "Título · cuenta") y una sola columna, la de `value` (enlazable; sin él, la primera). Nunca hay desplazamiento horizontal ni una columna cortada.
+
 ### Button
 
 ```js
@@ -113,6 +123,26 @@ import Button from "telar/components/Button.svelte";
 Texto del producto: el `children` (la etiqueta) y `busyLabel`, el verbo en gerundio ("Guardando").
 
 Pinta el mismo marcado que el uso solo con clases (`t-btn` más `t-btn--primary`, `secondary`, `destructive` o `text`, según `variant`, y `block`, `small`). Con `busy` la acción espera al servidor: desde ese instante ignora los toques y lleva `aria-disabled`, sin usar `disabled` para que siga enfocable. Si la espera pasa de 300 ms, y solo entonces, lleva `is-busy` con el `t-spin` antes de la etiqueta y `aria-busy`; la etiqueta pasa a `busyLabel` (sin ella se queda la normal, nunca el spinner solo). Una espera más corta nunca lo muestra. Al volver `busy` a `false`, por éxito o por error, regresa de inmediato a su verbo. Conserva relleno, color y alto del reposo: no se atenúa. Con menos movimiento el `t-spin` no gira, pulsa en opacidad.
+
+### Card
+
+```js
+import Card from "telar/components/Card.svelte";
+```
+
+Textos del producto: `title`, `time`, `summary`, `totalLabel`, `totalHelp`, `total` y `help`.
+
+La tarjeta con acciones de un tablero (`t-card t-card--act`) a alto fijo: con `fixed` (por omisión) mide 252 igual en teléfono, tableta y escritorio (`t-card--fixed`). Lleva el encabezado (`title` y `time`; en `end` va una insignia o el botón de opciones), una línea de resumen (`summary`, cortada con puntos suspensivos si no cabe), el total con su ayuda y, abajo, los botones del snippet `actions` (los botones van sueltos, sin envoltorio: se reparten en dos columnas; si dos no caben a su ancho, como en una columna de 280 del tablero, el pie las hace iguales y reduce a 16 el relleno lateral de cada botón) o, sin ellos, una línea de ayuda (`help`). No tiene control para expandir. Toda la tarjeta se toca o se activa con Enter o Espacio para abrir su detalle (`onopen`); sus botones actúan sin abrirlo. Con `current` (su detalle está abierto) lleva `aria-current="true"` y el contorno de acento.
+
+### CardRow
+
+```js
+import CardRow from "telar/components/CardRow.svelte";
+```
+
+Texto del producto: `label`, lo que la fila es para un lector de pantalla ("Destacados").
+
+La fila de destacados (`t-cardrow`, 05d Photo cards, "Featured row" e "In a screen"): las tarjetas de `children` (`t-card t-card--photo t-card--sell t-card--feature`) en una sola fila que se desliza en horizontal y se detiene en cada tarjeta, alineada al inicio, a 16 del borde. Llega hasta el borde de la pantalla (contrarresta con márgenes negativos el relleno de 16 de la pantalla), la tarjeta siguiente se asoma para decir que hay más y no se ve la barra de desplazamiento. Es para 2 a 6 elementos: el componente no los cuenta ni los limita, el producto decide cuáles destaca; con uno solo usa la tarjeta ancha, y con más de seis, la cuadrícula. Va bajo la tarjeta ancha y antes de las secciones. Ninguna fila avanza sola. Es un grupo con el nombre de `label` y entra en el orden del teclado, para moverlo con las flechas.
 
 ### CodeDisplay
 
@@ -126,7 +156,7 @@ Dibuja el QR como SVG en el navegador, sin red. `oncopy` corre después de copia
 
 Con `title` es una tarjeta de recompensa: una sola caja sobre `--surface-alt` con el título (`title`), la línea de avance (`progress`, texto del producto), los sellos (`stamps`) y después el QR de 200 y el código de 32 sin cambios. `stamps` lleva `total` (cuenta el último, que es el regalo), `earned` y `label`, la frase con la que el lector de pantalla anuncia todo el grupo ("4 de 10 sellos"): se lee como un todo, no sello por sello. Van en 5 columnas iguales con 16 entre ellas y ninguno baja de 44; el ganado lleva acento y check, el pendiente su número en tono apagado, y el de regalo se llena cuando la tarjeta está completa. Con `paused` la línea de avance va en el color de texto, peso 500; sin aviso ni acción debajo, que el producto no pone.
 
-Con `qrOnly` dibuja solo el QR de 200 y, como pie, `label` (a dónde lleva, por ejemplo la dirección de la página): sin renglón de código ni botón de copiar, para un QR que se descarga o se imprime y no tiene código corto que dictar. Para descargarlo, el producto pone debajo el formato en `t-pills--fill` (PNG, SVG) con una ayuda de para qué sirve cada uno, y Descargar como la acción principal de la hoja (`action` de Sheet); qué formato queda elegido y qué archivo se genera es del producto. En modo oscuro el QR sigue oscuro sobre su mosaico claro.
+Con `qrOnly` dibuja solo el QR de 200 y, como pie, `label` (a dónde lleva, por ejemplo la dirección de la página): sin renglón de código ni botón de copiar, para un QR que se descarga o se imprime y no tiene código corto que dictar. Para descargarlo, el producto pone debajo el formato en `t-pills--fill` (PNG, SVG) con una ayuda de para qué sirve cada uno, y Descargar como el check de la hoja (`doneLabel` de Sheet); qué formato queda elegido y qué archivo se genera es del producto. En modo oscuro el QR sigue oscuro sobre su mosaico claro.
 
 ### CodeInput
 
@@ -136,7 +166,17 @@ import CodeInput from "telar/components/CodeInput.svelte";
 
 Texto del producto: `label`.
 
-Un solo input real sobre las cajas. `accept` filtra los caracteres, `length` fija cuántas cajas hay y `oncomplete` avisa al llenarse. Con `name`, un formulario sin script lleva el valor en un campo oculto. Con `error`, el texto de ayuda lo escribe el producto y lo enlaza con `describedby`.
+Un solo input real sobre las cajas. Las cajas miden 56 × 64 con 8 entre ellas y solo se angostan cuando el código no cabe en el ancho de la pantalla con sus márgenes (seis cajas a 390, o a 320). El cursor marca dónde cae el siguiente carácter: con el código completo ninguna caja lo muestra y la última conserva su contorno de foco. `accept` filtra los caracteres, `length` fija cuántas cajas hay y `oncomplete` avisa al llenarse. Con `name`, un formulario sin script lleva el valor en un campo oculto. Con `error`, el texto de ayuda lo escribe el producto y lo enlaza con `describedby`.
+
+### DesktopShell
+
+```js
+import DesktopShell from "telar/components/DesktopShell.svelte";
+```
+
+Texto del producto: `title`.
+
+El marco de una pantalla de escritorio, de 1024 en adelante (`t-desk`): tres bloques en una fila, con 16 de margen de la página y 24 entre ellos, y nada flota sobre el tablero. `nav` es la navegación, `children` es el bloque principal (`t-desk-main`) con su encabezado (`t-desk-head`: el `title` como h1 de 32/40 y, al final, los botones del snippet `actions`) y `panel`, si hay uno, es el panel lateral, el tercer bloque, dentro del flujo de la página. Por debajo de 1024 el marco no se usa: la pantalla conserva la barra de pestañas de 06 Navigation, y el producto decide cuál dibuja.
 
 ### Dialog
 
@@ -167,6 +207,8 @@ import Disclosure from "telar/components/Disclosure.svelte";
 Texto del producto: `title`. El contenido va en el snippet `children`.
 
 Con `id` recuerda abierto o cerrado mientras la persona siga en la pantalla. `count` es el conteo que siempre se ve. `summary` dice en palabras lo elegido ("· Todos") en lugar del conteo.
+
+Abre y cierra sin animar alto, margen ni rejilla: el cuerpo se descubre con un recorte (`clip-path`) y lo que sigue a la sección dentro de su mismo contenedor (sus hermanos siguientes) se desliza con `transform`, cada uno lo que de verdad se mueve (no se desliza lo que queda a su lado ni lo que es `fixed` o `absolute`), todo en 200 ms con `--ease-fold`; al terminar no queda ningún `transform` ni animación. Lo que está fuera de ese contenedor no se desliza: cambia de lugar de golpe. Con `prefers-reduced-motion` el cuerpo solo se desvanece en 120 ms y nada se desplaza. Si se toca otra vez a media animación, invierte desde donde va.
 
 ### NumberPair
 
@@ -200,6 +242,8 @@ Es una lista de filas de campos en un solo nivel: asa, nombre que crece, monto d
 
 Agregar mete una fila al final con el foco en su nombre (`onadd`). Quitar es al instante, sin diálogo: `onremove(row, index)` para que el producto muestre un `Toast` con Deshacer de 6 s y, si se pide, la vuelva a poner en `index`. `max` deshabilita Agregar al llegar. Con una sola fila no hay asa. Se ordena con el puntero o el teclado (ver `Grip`) y `onreorder` recibe la lista nueva.
 
+La fila que se arrastra se levanta como un marco redondeado de 8 alrededor de sus campos (`.is-lifted`): fondo de la página, contorno de 1 px en `--line` y radio de 24, con la sombra de `--elevation` en claro y solo el contorno en oscuro. Los campos conservan su propio relleno, así que se distinguen en los dos modos; el marco no mueve a las demás filas y, si la fila tiene un error, lo envuelve también.
+
 ### Fab
 
 ```js
@@ -208,7 +252,7 @@ import Fab from "telar/components/Fab.svelte";
 
 Textos del producto: `label` (nombre accesible) e `icon` (el path del icono, de la iconografía de los tokens).
 
-Acepta los atributos de un `button`. Con `href` (y `target`, opcional) es un enlace `<a>` con el mismo aspecto y el mismo pliegue, para abrir otra pantalla sin script. Se pliega al bajar y se extiende al subir: su forma son tres piezas (`t-fab-l`, `t-fab-m`, `t-fab-r`) que solo se mueven con `transform`, el botón conserva su ancho en el layout y el componente fija `--t-fold` y `--t-span` con sus propias medidas. `withTabBar` lo sube sobre la barra de pestañas y `hidden` lo quita mientras se ve la barra de resumen.
+Acepta los atributos de un `button`. Con `href` (y `target`, opcional) es un enlace `<a>` con el mismo aspecto y el mismo pliegue, para abrir otra pantalla sin script. Se pliega al bajar y se extiende al subir: su forma son tres piezas (`t-fab-l`, `t-fab-m`, `t-fab-r`) que solo se mueven con `transform`, el botón no lleva borde, así que las piezas cubren toda su caja: plegado es un círculo de 56 por 56 con el ícono al centro, y extendido conserva su alto de 56; el botón conserva su ancho en el layout y el componente fija `--t-fold` y `--t-span` con sus propias medidas. `withTabBar` lo sube sobre la barra de pestañas y `hidden` lo quita mientras se ve la barra de resumen.
 
 ### Grip
 
@@ -240,7 +284,9 @@ import Layer from "telar/components/Layer.svelte";
 
 Contenido en el snippet `children`; no trae texto. Con `label` o `labelledby` el producto nombra el diálogo.
 
-Base de las capas: apila, atrapa el foco, cierra con Escape y regresa el foco a quien la abrió. `beforeclose` puede devolver `false` para impedir el cierre.
+Base de las capas: apila, atrapa el foco, cierra con Escape y regresa el foco a quien la abrió. Al abrirse enfoca su primer control (el que lleva `data-initial`, o el primero que se pueda enfocar); si se abrió con el dedo o el mouse, o ya estaba abierta al cargar la página, lo enfoca sin el anillo de foco, y el anillo aparece con la primera tecla que se use. Abierta con teclado, lo muestra desde que abre. `beforeclose` puede devolver `false` para impedir el cierre.
+
+Una capa que el producto escribe por su cuenta se queda donde se escribió: sus campos siguen dentro del `<form>` que la rodea y sus eventos suben por sus ancestros. Solo una capa que se abre dentro de otra (la sección de un `MultiChoice` en una hoja, una hoja o un `ActionSheet` abiertos desde un diálogo o desde otra hoja) se dibuja al final del `.telar` más externo de la página (o del body si no hay), porque la capa de abajo se mueve con `transform` y una capa fija dentro de ella quedaría colocada y recortada por esa capa, fuera de la pantalla. Esa capa anidada queda siempre una posición por encima de la capa de la que salió, toma el tema (`data-theme`), `dir`, `lang` y las propiedades personalizadas (`--accent`…) que heredaba, y se va junto con ella cuando el producto la cierra. Al dejar de ser descendiente en el DOM, sus campos con `name` ya no son parte del `<form>` que rodea a la capa de abajo y sus eventos ya no suben por esos ancestros; `MultiChoice` no lo sufre porque su valor se enlaza con `bind:value`.
 
 ### Identity
 
@@ -280,7 +326,7 @@ import MultiChoice from "telar/components/MultiChoice.svelte";
 
 Textos del producto: `label`, el `label` (y el `detail`, si lo hay) de cada opción en `options`, `doneLabel`, `closeLabel`, `summary` (una función que recibe las opciones elegidas y devuelve el texto de la primera línea, como "Dos, Cinco") y `count` (recibe cuántas hay elegidas y cuántas opciones son, y devuelve la segunda línea, como "2 de 9"). `value` es la lista de `value` elegidos y se liga con `bind:value`.
 
-Con seis opciones o menos son filas de elección con su check en línea. Con más de seis es una fila de enlace de dos líneas con lo elegido y la cuenta, que al tocarla abre una sección de hoja (`section`, por defecto) con las filas de elección y el botón Listo; cada cambio se aplica al marcarlo y Listo regresa a la fila con la selección nueva. `onchange` recibe la lista nueva.
+Con seis opciones o menos son filas de elección con su check en línea. Con más de seis es una fila de enlace de dos líneas con lo elegido y la cuenta, que al tocarla abre una sección de hoja (`section`, por defecto) con las filas de elección y el check Listo (`doneLabel`) en su cabecera; cada cambio se aplica al marcarlo y Listo regresa a la fila con la selección nueva. `onchange` recibe la lista nueva.
 
 ### OptionGroup
 
@@ -348,17 +394,37 @@ Texto del producto: `backLabel`. Con `title` el flotante es un encabezado; sin �
 import Sheet from "telar/components/Sheet.svelte";
 ```
 
-Textos del producto: `title`, `closeLabel` y `subtitle`, que es opcional y va bajo el título. El contenido va en `children`; `headerEnd` y `action` son snippets opcionales. Con `action`, el cuerpo y la acción son un solo formulario (sin caja propia): Enter en un campo de una línea lo envía igual que tocar la acción, que debe ser `type="submit"`. Con `onsubmit` la hoja cancela el envío nativo y lo llama; sin él, el envío es el nativo, con `formaction` y `formmethod` para el que no usa script.
+Textos del producto: `title`, `closeLabel`, `doneLabel` y `subtitle`, que es opcional y va bajo el título. El contenido va en `children`. `doneLabel` es el verbo que termina la hoja ("Guardar", "Crear"): con él la hoja dibuja a la derecha de su cabecera, frente a la X, un botón de ícono primario con un check (`t-iconbtn t-iconbtn--primary`) cuyo nombre accesible es ese verbo. Con `busy` (la hoja está guardando) el check deja de responder al instante, al tocarlo o con Enter, y no se envía una segunda vez; si el guardado pasa de 300 ms, como en `Button`, el check pasa al indicador de ocupado (`aria-busy`). Es la única acción que termina la hoja, y no hay ninguna fija abajo: el cuerpo no reserva espacio para ella. El check necesita `onsubmit` o `formaction`: sin ninguno de los dos envía la página con un GET nativo (en desarrollo la hoja lo avisa en la consola). El cuerpo y el check son un solo formulario (sin caja propia): Enter en un campo de una línea lo envía igual que tocar el check. Con `onsubmit` la hoja cancela el envío nativo y lo llama; sin él, el envío es el nativo, con `formaction` y `formmethod` para el que no usa script. La cabecera lleva a lo más un botón a la derecha, nunca un menú: las demás acciones del elemento viven en el menú de su fila (ver "Una lista de elementos").
 
-Se mueve como dicta la tabla Movement de 05b Sheets, con los valores de los tokens de movimiento: sube desde abajo en 400 ms, baja en 200 ms, una sección entra por la derecha en 400 ms mientras la hoja se hace a un lado, crecer usa los mismos 400 ms, y una hoja soltada antes del punto de cierre regresa en 400 ms con `--spring` (un rebote de 3 %), mientras que jalarla hacia arriba se mueve solo una cuarta parte del dedo, y con menos movimiento todo es un fundido de 120 ms. En desktop el panel centrado aparece con un fundido y sube 8 px en 200 ms, y se va con un fundido de 200 ms. La hoja y la hoja de acciones del teléfono salen en 260 ms (`--motion-exit`) con `--ease-exit`, que sigue acelerando y sale más rápido de lo que entra, y lo hacen desde donde quedaron si se soltaron lejos; todo lo demás que sale usa `--ease-in` en 200 ms: arranca despacio y acelera. El diálogo se mueve así en cualquier pantalla, y la hoja de acciones en móvil se mueve como la hoja.
+Migración: `action` y `headerEnd` ya no existen. Lo que iba en `action` (un `t-btn--primary` a todo el ancho, abajo) ahora es `doneLabel` más `onsubmit`; lo que iba en `headerEnd` se va de la hoja: sus acciones pasan al menú de la fila del elemento o al cuerpo.
 
-Una hoja con `section` regresa con una flecha (`arrow_back`) en lugar de la X, y su nombre accesible es `backLabel`, "Regresar" si no se pasa.
+Se mueve como dicta la tabla Movement de 05b Sheets, con los valores de los tokens de movimiento: sube desde abajo en 400 ms, baja en 200 ms, una sección entra por la derecha en 400 ms mientras la hoja se hace a un lado, crecer usa los mismos 400 ms (una hoja de escritorio o una sección que cambia de alto tiene ya su caja nueva y un recorte, `clip-path`, descubre el tamaño: desde el borde de abajo si está pegada a él y desde el centro si está centrada; el alto nunca se anima), y una hoja soltada antes del punto de cierre regresa en 400 ms con `--spring` (un rebote de 3 %), mientras que jalarla hacia arriba se mueve solo una cuarta parte del dedo, y con menos movimiento todo es un fundido de 120 ms. En desktop el panel centrado aparece con un fundido y sube 8 px en 200 ms, y se va con un fundido de 200 ms. La hoja y la hoja de acciones del teléfono salen en 260 ms (`--motion-exit`) con `--ease-exit`, que sigue acelerando y sale más rápido de lo que entra, y lo hacen desde donde quedaron si se soltaron lejos; todo lo demás que sale usa `--ease-in` en 200 ms: arranca despacio y acelera. El diálogo se mueve así en cualquier pantalla, y la hoja de acciones en móvil se mueve como la hoja.
+
+Una hoja con `section` regresa con una flecha (`arrow_back`) en lugar de la X, y su nombre accesible es `backLabel`, "Regresar" si no se pasa. Su check lo nombra el producto con `doneLabel` (por ejemplo "Listo"; Telar no trae ese texto): al tocarlo la sección regresa a la hoja con lo elegido o escrito, sin necesitar `onsubmit` (si lo hay, se llama antes de regresar), y el check de la hoja de abajo guarda todo. Si `onsubmit` de la sección pone `busy`, regresa cuando termina de guardar. El envío de una hoja nunca llega a un formulario que la contiene (la hoja de abajo o un formulario de la página): cada hoja envía solo lo suyo. Con una hoja debajo, en el teléfono ocupa la misma altura y el mismo lugar que la hoja de la que sale, media o extendida; entra desde la derecha sin que cambien la altura ni el velo, y al regresar la hoja sigue a la altura en que estaba.
 
 En un teléfono, con el teclado abierto, la hoja sube su borde inferior lo que el teclado tapa (lo calcula con `visualViewport`), así que el campo enfocado y la acción siguen a la vista; al cerrarse el teclado vuelve a su lugar. La hoja y su velo siguen el borde inferior de la pantalla visible en las dos direcciones y por cualquier cantidad: hacia arriba con el teclado o la barra del navegador, y hacia abajo cuando la pantalla visible termina más abajo que el layout.
 
 `size` es `half` o `full`. Con `busy` (la acción de la hoja está guardando) no cierra: la X lleva `aria-disabled` y ni ella, ni Escape, ni el velo, ni el arrastre cierran hasta que termine. Con `dirty` pregunta antes de cerrar; esa pregunta usa `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`, que vienen en español ("¿Descartar los cambios?", "Descartar", "Seguir editando") y el producto puede cambiar.
 
 Una hoja hecha solo de switches no lleva `action`: no hay botón Guardar, cada switch aplica al tocar, se cierra con la X y una `t-help` dice "Los cambios se aplican al tocar." (texto del producto). Si mezcla switches y campos, los switches siguen aplicando al tocar y `action` guarda solo los campos: el producto no cuenta un switch como cambio sin guardar en `dirty`.
+
+Una lista de elementos con su hoja (05b Sheets, "Options live in the row" y "Where each action goes"): es una composición que Telar permite y el producto arma, y el escenario `ItemRows` la muestra completa. La fila es `t-row t-row--open` (ver las piezas CSS): tocarla abre de inmediato la hoja para editar el elemento, con la X, el título y el check `doneLabel` arriba; la hoja de edición no lleva menú. Lo demás que se puede hacer con el elemento (Duplicar, Compartir, Ocultar y, al final y separada, Eliminar como `danger`) va en el menú de su fila, que es un `ActionSheet` con `triggerClass="t-iconbtn t-iconbtn--plain"`: en el teléfono abre la hoja de acciones y en escritorio un `Menu`. Eliminar no actúa al elegirlo: el producto abre un `Dialog` con `destructive` para confirmar. Dentro de una hoja no se abre una hoja de acciones. Cuando el contenido de una sección es una lista, agregar otro va al final de la lista, como un botón `t-btn--secondary t-btn--small t-btn--block` con icono (por ejemplo "Agregar opción"), y nunca en la cabecera de la sección, que solo lleva la flecha y el check. En este punto el canvas se contradice: 04 Lists pone el + de agregar arriba a la derecha de la cabeza de la lista, y 05b Sheets lo pone al final de la lista; Telar sigue 05b Sheets, que es la regla de la cabecera con un solo botón.
+
+### SidePanel
+
+```js
+import SidePanel from "telar/components/SidePanel.svelte";
+```
+
+Textos del producto: `title`, `time`, `label`, `optionsLabel`, `viewLabel`, `closeLabel` y lo que van en `status`, `children` y `actions`.
+
+El detalle de una tarjeta en escritorio (`t-sidepanel`): 400 de ancho (360 de 1024 a 1279), dentro del flujo de la página, en `surface-alt` y del alto de la navegación; va como `panel` de `DesktopShell`. Lleva un encabezado con el título (h2, una sola línea) y la hora, y los botones de opciones, modo de vista y cerrar (`onoptions`, `onview`, `onclose`), un `status` opcional (una insignia), el cuerpo (`children`) y, abajo, `actions` en dos columnas. El título mide 24/32 y pasa a 20/28 cuando el contenido del panel mide menos de 340 (el de 360); nunca se parte en dos líneas.
+
+Con `open_in_full` (`viewLabel`) el panel o la hoja se vuelve el diálogo de vista (`t-dialog--view`, 560, con velo, contenido a la izquierda y `actions` abajo a la derecha) y `close_fullscreen` (`panelLabel`) lo regresa; `onview` recibe `panel` o `dialog`. La elección se recuerda en `viewKey` para el siguiente detalle, y `view` se puede enlazar. El diálogo existe en escritorio y en tableta; en un teléfono (menos de 600) solo existe la hoja, sin el botón, aunque haya una elección guardada. Mientras el detalle es un diálogo no ocupa el lugar del panel y la navegación no se pliega.
+
+Una confirmación nunca se apila sobre otro diálogo: el producto pasa `confirmation` (`title`, `message`, `confirmLabel`, `cancelLabel` —"Volver"—, `destructive`, `onconfirm`, `oncancel`) y la quita en `oncancel` y en `onconfirm`. Sobre un panel o una hoja aparece encima, como el `Dialog` de 05 Surfaces; si el detalle está en el diálogo de vista, lo reemplaza en la misma capa y bajo el mismo velo (un diálogo y un velo), el detalle sigue montado fuera de vista y Volver lo regresa como estaba.
+
+Mientras el panel está abierto la `SideNav` se pliega, aunque la persona puede abrirla; al cerrarlo vuelve a como estaba y no se guarda nada. Por debajo de 1024 el mismo contenido se abre en una `Sheet`: `open` (enlazable) la abre y la cierra, `time` es su subtítulo y `actions` cierra el contenido de la hoja, en la misma caja que se desplaza y nunca fijo abajo: dos acciones van en dos columnas, la secundaria a la izquierda y la principal a la derecha; una sola va a todo el ancho; sin `actions` el contenido termina sin botones. Con un contenido largo la hoja se expande como cualquier hoja y las acciones aparecen al final. La cabecera de la hoja lleva cerrar a la izquierda, el título y la hora al centro y, a la derecha, a lo más un botón: en tableta (600 o más) el modo de vista (`open_in_full`, que la cambia por el diálogo de 560) y en el teléfono nada; no lleva check ni menú. Las opciones (`onoptions`) no están en la hoja: el producto las abre desde el menú de la tarjeta o la fila del elemento (un `ActionSheet` en el teléfono), y solo el panel de escritorio conserva su botón de opciones. **Cambio incompatible:** `onoptions` ya no se llama por debajo de 1024. Migración: las opciones de un elemento se abren desde el menú de su tarjeta o fila (un `ActionSheet`); en la hoja de teléfono y tableta no hay botón de opciones. En desarrollo, `SidePanel` avisa una vez en la consola si recibe `onoptions` y dibuja la hoja. Con `busy` (una decisión está corriendo) el detalle no se cierra: la X lleva `aria-disabled` y ni ella, ni Escape, ni el velo, ni deslizar hacia abajo cierran hasta que termina; el producto marca su propio botón con `busy` (ver `Button`) y deja sin responder la otra decisión. El escenario `DetailSheet` muestra la composición completa de una lista (tarjeta que abre su detalle, `ActionSheet` en su menú, diálogo de confirmación sobre la hoja, `busy`, salida de la columna y `Toast`); sacar al elemento de su columna y avisarlo con el toast es del producto, no de `SidePanel`.
 
 ### Sortable
 
@@ -401,6 +467,18 @@ import SummaryBar from "telar/components/SummaryBar.svelte";
 Textos del producto: `title`, `actionLabel` y, si hay, `detail` y `disabledReason`.
 
 `visible` la muestra solo si hay una selección. `disabled` apaga la acción y `disabledReason` dice por qué. `withTabBar` la sube sobre la barra de pestañas; `onaction` resuelve la acción.
+
+### SideNav
+
+```js
+import SideNav from "telar/components/SideNav.svelte";
+```
+
+Textos del producto: `label`, `name`, `plan`, el `name` de cada grupo, el `label` y el `countLabel` de cada opción, `collapseLabel` y `expandLabel` del botón superior.
+
+La navegación lateral de escritorio (`t-sidenav`), dentro de `DesktopShell`. Abierta mide 248 y plegada (`is-collapsed`) 72, con las mismas filas en las mismas posiciones: la identidad (`t-sidenav-id`, nombre y plan, nunca un avatar), los grupos (`t-sidenav-group`, que plegados se vuelven una línea), sus opciones y, abajo, la cuenta (`account`, `t-sidenav-end`), que no se mueve. Solo el texto aparece o se oculta; cada opción lleva su `title` para nombrarse plegada. El botón superior usa `left_panel_close` con `collapseLabel` abierta y `left_panel_open` con `expandLabel` plegada. El conteo de una opción es una insignia hasta 99+; plegada pasa a una marca pequeña de acento sobre su icono. `groups` lleva `items` con `href`, `label`, `icon` (la ruta del icono), `count`, `countLabel` y `current`.
+
+Sin `collapsed`, la navegación nace abierta desde 1280 y plegada de 1024 a 1279, salvo que haya una elección guardada en `storageKey` en este dispositivo; solo el botón guarda la elección. Un producto que fija `collapsed` (por ejemplo para dar lugar a un panel lateral y devolverla como estaba al cerrarlo) no guarda nada, y `collapsed` se puede enlazar con `bind:`. Plegar o abrir no anima el ancho (12 Motion): el ancho nuevo rige desde el primer cuadro, lo que está a su lado ya está donde terminará, y un recorte (`clip-path`, 200 ms con `--ease-out`) va del ancho que tenía al que tiene; al plegar, la caja anterior se mantiene hasta que el recorte la lleva a 72. Con movimiento reducido el ancho cambia sin animación.
 
 ### TabBar
 
@@ -452,6 +530,30 @@ Texto del producto: `toast`, un objeto con `id`, `tone` (`ok`, `info` o `error`)
 
 Se cierra solo a los 4 s, o a los 6 s si tiene Deshacer. Se pausa con el puntero o el foco encima. `ondismiss` recibe el `id`; el producto tiene un solo `toast` a la vez, o `null`.
 
+En el teléfono se maneja con el dedo (07c Toast, Gestures). Mantener presionado el toast detiene su tiempo y muestra el estado presionado (`is-held`, el de 05 Interaction states); al soltarlo vuelve a contar lo que le quedaba, con un mínimo de 2 s. Deslizarlo hacia arriba lo quita: el gesto empieza tras 8 px de movimiento, así que tocar Deshacer con un poco de temblor sigue siendo un toque; luego sigue al dedo 1:1 hacia arriba y hacia abajo se resiste (avanza un tercio, 12 px como máximo). Se quita si sube 32 px o si se suelta a más de 0.5 px/ms hacia arriba: sigue subiendo y se desvanece con `--motion-exit` y `--ease-exit`. Si no llega, regresa a su lugar con `--spring` y vuelve a contar, con un mínimo de 2 s; se puede volver a tomar mientras regresa. Quitarlo con el gesto es aceptar lo hecho, igual que dejar que se acabe el tiempo: llama a `ondismiss` y nunca a `onundo`; solo el botón Deshacer deshace. Con movimiento reducido sigue al dedo, porque lo mueve la persona; al quitarse solo se desvanece (120 ms) y al regresar no rebota.
+
+En escritorio no hay gestos con el mouse: se detiene con el puntero encima o con el foco, como siempre. El gesto es un atajo: el lector de pantalla lo anuncia con `role="status"` (`alert` si es de error) y Deshacer se alcanza con el foco.
+
+### Toolbar
+
+```js
+import Toolbar from "telar/components/Toolbar.svelte";
+```
+
+Textos del producto: `searchLabel` (el marcador y el nombre de la búsqueda), `viewsLabel` y el `label` de cada una de las `views`.
+
+La barra de herramientas de escritorio (`t-toolbar`): la búsqueda (`t-affix`, `search` enlazable, `onsearch`) al inicio y, al final de la misma línea, las vistas como `t-seg t-seg--icons` (por ejemplo lista y cuadrícula; cada una con su `icon`, `view` enlazable y `onview`). Sin `views` no hay control. Las píldoras del snippet `pills` van en su propia fila (`t-toolbar-pills`), debajo.
+
+### WideRows
+
+```js
+import WideRows from "telar/components/WideRows.svelte";
+```
+
+Textos del producto: `label` y, de cada columna de `columns`, su `label`; los textos de `rows` los pone el producto.
+
+Una lista ancha de escritorio como filas con columnas (`t-wrows`): un encabezado (`t-wrows-head`) y una fila (`t-wrow`, un enlace) por elemento de `rows`, todas sobre las mismas columnas, que salen de `--t-cols` (el valor de `cols`: una pista por columna y una más para el final de la fila). La primera columna es la principal y lleva debajo su `note`; las columnas `numeric` se alinean a la derecha (`t-num`). Cada fila es una superficie, nunca una tabla con líneas. La fila de `current` lleva el contorno de acento. Con `onopen` tocar una fila avisa su `id` en lugar de seguir el enlace. Al final de cada fila va un chevron, o lo que dibuje el snippet `end`.
+
 ### Tooltip
 
 ```js
@@ -482,6 +584,18 @@ Textos del producto: `hint`, `accept`, `emptyLabel`, `retryLabel`, `editLabel`, 
 
 `image` es la imagen elegida; `progress` va de 0 a 100 mientras el producto sube, y `error` dice qué falló. `maxBytes` limita el tamaño. `centered` lo muestra centrado, con su menú debajo, para la foto de un perfil; sin él va a la izquierda, como en un formulario. `round` es la foto de perfil: la misma caja de 120 con borde redondo (`t-upload--round`) y los mismos estados, centrada con su menú debajo; vacía lleva el ícono add_a_photo y el `emptyLabel` ("Subir foto"), la barra de subida queda dentro del círculo y, si falla, `retryLabel` ("Reintentar") es el texto de reintentar; sin él dice `chooseAnotherLabel`. Solo para la foto de perfil: en cualquier otro lugar la carga sigue cuadrada y a la izquierda. Una carga redonda no dibuja ayuda salvo que el producto pase `hint` (por ejemplo "Se ve en círculo"), para que dentro de `Identity` la foto y el nombre queden a 16: ahí no se pasa `hint`, y si el producto quiere una ayuda la pone fuera de la identidad, nunca entre la foto y el nombre; un error de la subida sí se dice siempre. `onselect` recibe el archivo y `onremove` quita la imagen.
 
+### WeekView
+
+```js
+import WeekView from "telar/components/WeekView.svelte";
+```
+
+Textos del producto: `label` (el nombre de la semana para un lector de pantalla) y, de cada elemento de `days`, `weekday` y `date`; los `title` y `time` de sus `events` también los pone el producto. Para la barra: `title`, `prevLabel`, `nextLabel`, `todayLabel`, `viewsLabel` y el `label` de cada una de las `views`.
+
+La semana como columnas de día (`t-week`): un encabezado con el día y la fecha (el de `today` lleva `aria-current` y el acento), las horas a la izquierda y un bloque sólido por día (`t-week-day`) con líneas de hora a 12 de cada borde. Por debajo de 1024 el día y la fecha del encabezado se apilan y se centran, sin relleno, para que los siete días quepan en la pantalla sin scroll horizontal. `days` lleva siete elementos; el de `off` (como el fin de semana) es un bloque más tenue. Cada evento (`t-week-ev`) es una superficie simple con su título y su hora, puesto por `start` y `end` en minutos desde la medianoche, sin acento ni colores por tipo. La línea de la hora actual (`t-week-now`, con acento) va solo en el día que trae `now`. `startHour`, `endHour` y `hourHeight` (64) fijan el rango y la escala.
+
+Con `title` arriba va la barra (`t-toolbar`): flechas (`onprev`, `onnext`), el rango, Hoy (`ontoday`) y, al final, el control segmentado de `views` (por ejemplo Día, Semana y Mes; `view` enlazable y `onview`). El control mide 300 de ancho; por debajo de 1024 la barra pasa a dos filas (flechas, rango y Hoy arriba) y el control ocupa todo el ancho de la segunda, para que no haya scroll horizontal. El componente solo pinta la semana: elegir otra vista y cambiar el rango lo hace el producto.
+
 ### WalletButton
 
 ```js
@@ -504,10 +618,11 @@ Estas piezas son elementos nativos o contenedores: no tienen componente. Se usan
 | Public page header | `t-pubhead` |
 | Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--success`, `t-badge--warning`, `t-badge--muted` |
 | Skeleton | `t-skel`, `t-skel--line` |
-| Meter | `t-meter` |
+| Meter | `t-meter`, `t-meters` |
 | Card | `t-card`, `t-card--anil`, `t-card--teja`, `t-card--encino`, `t-card--photo` |
 | Card with actions | `t-card--act`, `t-card-head`, `t-card-foot` |
 | Row | `t-row` |
+| Row that opens its item | `t-row--open`, `t-row-open` |
 | Locked row | `t-row--locked`, `t-lock` |
 | Group and line | `t-group`, `t-line` |
 | Description list | `t-dl`, `t-dl-row`, `t-dl-row--2` |
@@ -522,11 +637,19 @@ Estas piezas son elementos nativos o contenedores: no tienen componente. Se usan
 | Choice row | `t-choice` |
 | Pill | `t-pill` |
 | Row that sells | `t-row--sell`, `t-row-b`, `t-row-n`, `t-row-tags`, `t-row-price`, `t-thumb-empty`, `t-iconbtn--primary` |
-| Photo card that sells | `t-card--sell`, `t-card-ph`, `t-card-tag`, `t-card-foot-sell`, `t-card-price` |
+| Photo card that sells | `t-card--sell`, `t-card-ph`, `t-card-tag`, `t-card-foot-sell`, `t-card-price`, `t-card-desc` |
+| Wide photo card | `t-card--wide` |
+| Featured photo card | `t-card--feature` |
 
 El marcado de cada pieza (qué elemento lleva cada clase y qué atributos de accesibilidad) está en el canvas de Telar.
 
+La fila que abre su elemento (`t-row t-row--open`, 05b Sheets, "Options live in the row") es una pieza CSS: un `div.t-row` con, primero, el botón del nombre (`button.t-row-open`, con el nombre y su `small`, que es también su nombre accesible) y, al final, el botón de opciones (`t-iconbtn t-iconbtn--plain`, que en un producto es el disparador de un `ActionSheet`). Todo el alto y el ancho de la fila es área de toque del botón del nombre (un `::after` lo estira sobre la fila), y solo lo interactivo de la fila (el botón de opciones y cualquier otro botón, enlace o campo) queda por encima: tocarlo hace lo suyo y nunca abre el elemento, mientras que tocar una miniatura, un precio o una insignia sí lo abre. Se ve al pasar el puntero, al presionar y con foco como una fila que lleva a otra pantalla (`a.t-row`), con el contorno de 1.5 dentro de la fila entera.
+
 La fila y la tarjeta con foto que venden (04 Lists y 05 Surfaces, v140) son piezas CSS: miniatura de 48 o `t-thumb-empty` si la lista tiene fotos y ese elemento no, nombre en una línea (con puntos suspensivos, la excepción de la regla de no cortar texto), insignias bajo el nombre, precio a la derecha antes de agregar (17/24, 500, cifras tabulares; el anterior tachado debajo con `s`) y agregar como `t-iconbtn t-iconbtn--primary` de 44. La tarjeta reserva dos renglones para el nombre, pone el precio a la izquierda y agregar a la derecha, y las insignias en `t-card-tag` sobre la foto a 8. No disponible: insignia `t-badge--muted`, `is-off` en el precio y un chevron en lugar de agregar. Agregar es la excepción con nombre a un solo destino por tarjeta: sin opciones obligatorias agrega uno con lo predeterminado y el producto lo confirma con un Toast; con opciones obligatorias abre la hoja del elemento, y tocar fuera de agregar la abre también. Qué elementos muestran agregar es del producto.
+
+La descripción de la tarjeta con foto y acción (`p.t-card-desc`, 14/20 en el color tenue) se corta en un renglón. La tarjeta ancha (`t-card t-card--photo t-card--sell t-card--wide`, 05d Photo cards, "Wide card") es para un elemento que vale por sí solo y va arriba, a todo el ancho: foto 3:2, nombre en un renglón y descripción hasta en dos, y en su pie, a la derecha del dato, un botón de texto (`t-btn t-btn--primary t-btn--small`, de 44) con el verbo de su acción en lugar del icono de la cuadrícula. Con dos o más elementos que destacar, el producto usa la fila de destacados en lugar de la tarjeta ancha. El encabezado de la sección que lleva la tarjeta ancha puede decir hasta cuándo vale: un `span` en `t-sechead`, a la derecha del título, en 13/18 y el color tenue, con el texto que da el producto ("Hasta las 17:00").
+
+La tarjeta de destacados (`t-card t-card--photo t-card--sell t-card--feature`, 05d Photo cards, "Featured row") mide 272 de ancho y no se encoge: foto 4:3, nombre y descripción en un renglón cada uno (con puntos suspensivos si no caben) y el pie de la cuadrícula, el dato y el botón de icono primario de 44 de su acción. Va dentro de la fila de destacados.
 
 Las marcas de WhatsApp, Instagram y Facebook están en `icons.brand` de los tokens (simple-icons, CC0). Van en una sola tinta, la del contexto, con `t-ico t-ico--brand` (glifo de 20 en una caja de 24), nunca en los colores de la marca. Como botón de icono, el `aria-label` nombra la red y el negocio ("Instagram de la tienda"); al inicio de una línea van dentro de `t-icircle`.
 
@@ -541,3 +664,25 @@ npm run test:browser
 ```
 
 El banco de pruebas está en `tests/repo/browser/`: `openFixture('Nombre')` abre un archivo de `tests/repo/browser/fixtures/` en Chromium, en claro u oscuro, a 360 o 1024 de ancho, con o sin pantalla táctil.
+
+## Release checklist on the iPhone
+
+Antes de cada release se revisan en un iPhone real los escenarios que marcan `export const device` en su `<script module>`, porque dependen de cosas que solo el teléfono tiene (teclado, gestos, barras de Safari). Cada escenario trae sus pasos en el playground; aquí van su título (en inglés, como todos los nombres) y qué mirar:
+
+- `ExtendedSheetWithSection`: Extended sheet with section. Teclado y check en la cabecera
+- `NavigatedSheet`: Navigated sheet. Gesto de regresar
+- `LongPageLayers`: Long page with layers. Barras de Safari
+- `ItemRows`: Item rows. Fila, menú y hoja con check
+- `DetailSheet`: Detail sheet. Detalle de un elemento como hoja, con las decisiones al final
+
+## Playground
+
+Se publica al lanzar a mano el workflow `Deploy` (Actions > Deploy > Run workflow, sobre `develop`), no en cada push: corre las pruebas en Chromium y WebKit y, solo si pasan, publica el playground en Cloudflare Pages: https://telar-playground.pages.dev. Es un sitio estático hecho con piezas de Telar que llena la pantalla del teléfono. El inicio trae una búsqueda, un botón para cambiar entre claro u oscuro (la primera vez sigue el sistema y después se recuerda) y la lista de lo que hay en `tests/repo/browser/`: primero los escenarios que se revisan en el iPhone (ver "Release checklist on the iPhone"), luego los demás escenarios y los fixtures. La sección Pieces trae una galería por pieza, las de los componentes y las que son solo CSS (de Switch y Button a Sheet, Scanner y la agenda), con cada estado con su nombre (default, hover, pressed, focus, disabled, busy, error…, los nombres del canvas) y píldoras arriba para ver uno solo. Cada estado ocupa todo el ancho de la página, como lo pone un producto; solo las piezas que van en línea (Button, Pill, Badge, IconButton, Link y Switch, la lista `INLINE_PIECES` de `tests/repo/playground/inline.ts`) conservan su ancho natural. `SidePanel` es panel, diálogo o hoja según el ancho de la ventana y no el de su caja, así que cada uno de sus estados es el fixture `SidePanelPiece` dentro de un iframe del ancho de su dispositivo (1024 el panel, 720 el diálogo y la tableta, 390 el teléfono), encogido si la pantalla es más angosta; su `checks` nombra el iframe y, tras ` >>> `, lo que debe existir dentro (`iframe >>> .t-sheet`). Las piezas que flotan sobre la pantalla (capas: Dialog, Sheet, Menu, ActionSheet y el escáner) se abren con un toque real en su botón, y las fijas (barras, Fab, Toast) se muestran dentro de un marco de teléfono. Para sumar una pieza basta un archivo en `tests/repo/playground/pieces/` que exporta `piece` con su `title`, sus `states` y un selector en `checks` por cada estado (lo que debe existir dentro de ese estado, como `input:disabled`); si el estado es una capa, `opens` dice qué tocar para abrirla. Las pruebas fallan si a un estado le falta su `checks` o si no se cumple, así que cada nombre es un estado real del CSS y no un rótulo. Los nombres técnicos (piezas, tableros, estados y escenarios) van en inglés, con los nombres de estado del canvas (default, hover, pressed, focus, disabled…), salvo los de acentos, pares tipográficos y marcas, que no se traducen; los pasos, notas, avisos y ayudas van en español, y el contenido de muestra es neutro, como el del canvas ("Elemento", "Detalle breve"), sin comida, pedidos, tienda ni envío. `tests/repo/playground.names.test.ts` falla si un nombre no está en inglés o si el contenido de muestra es el de un producto. Cada página tiene su dirección: `?piece=Nombre` abre una galería, `?scenario=Nombre` abre los pasos de un escenario para el iPhone, con un botón que lo abre a pantalla completa, y `?fixture=Nombre` monta un fixture o un escenario tal cual (con `&theme=dark` para el modo oscuro). Está detrás de Cloudflare Access: solo abre con un correo autorizado. Para construirlo en local, después de `npm run build`, corre `npm run build:playground`; queda en `playground-dist/`.
+
+Para abrir el harness local en un teléfono de la misma red, corre `npm run playground` (es `vite --host`) y abre en el teléfono la dirección de red que imprime.
+
+Lo que se prepara a mano una sola vez, antes del primer lanzamiento del workflow `Deploy`:
+
+- Los secretos `CLOUDFLARE_API_TOKEN` (un token propio de Telar, con el único permiso Account > Cloudflare Pages > Edit) y `CLOUDFLARE_ACCOUNT_ID` en el repositorio `deducoder/telar`.
+- El proyecto de Pages: `wrangler pages project create telar-playground --production-branch=develop`.
+- La aplicación de Cloudflare Access (Zero Trust > Access > Applications, autoalojada) sobre `telar-playground.pages.dev` y `*.telar-playground.pages.dev`, con una política que solo permita los correos autorizados. Mientras no exista, el playground es público.

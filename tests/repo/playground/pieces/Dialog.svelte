@@ -1,0 +1,33 @@
+<script lang="ts" module>
+	export const piece = {
+		title: 'Dialog',
+		board: '05 Surfaces',
+		states: [
+			'Confirmation',
+			'Destructive',
+			'Long message'
+		],
+		checks: {
+			'Confirmation': '.t-dialog[role="alertdialog"] .t-btn--primary[data-initial]',
+			'Destructive': '.t-dialog .t-btn--destructive:not([data-initial]) ~ .t-btn--text[data-initial]',
+			'Long message': '.t-dialog p'
+		},
+		opens: {
+			'Confirmation': 'button',
+			'Destructive': 'button',
+			'Long message': 'button'
+		}
+	};
+</script>
+
+<script lang="ts">
+	import State from '../State.svelte';
+	import Dialog from '../../../../components/Dialog.svelte';
+	let o1 = $state(false);
+	let o2 = $state(false);
+	let o3 = $state(false);
+</script>
+
+<State name="Confirmation"><button type="button" class="t-btn t-btn--secondary" onclick={() => (o1 = true)}>Abrir confirmación</button><Dialog bind:open={o1} title="¿Publicar los cambios?" message="Los cambios se verán de inmediato." confirmLabel="Publicar" cancelLabel="Ahora no" /></State>
+<State name="Destructive"><button type="button" class="t-btn t-btn--secondary" onclick={() => (o2 = true)}>Abrir aviso de borrado</button><Dialog bind:open={o2} destructive title="¿Borrar el elemento?" message="Esta acción no se puede deshacer." confirmLabel="Borrar" cancelLabel="Conservar" /></State>
+<State name="Long message"><button type="button" class="t-btn t-btn--secondary" onclick={() => (o3 = true)}>Abrir aviso largo</button><Dialog bind:open={o3} title="Cambiar el horario" message="Los elementos que ya existen conservarán el horario anterior; los nuevos usarán el horario que acabas de elegir para toda la cuenta." confirmLabel="Cambiar" cancelLabel="Cancelar" /></State>

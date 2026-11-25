@@ -14,13 +14,31 @@
 		if (--locks === 0) document.body.style.overflow = saved;
 	}
 
+	// Whether the last thing a person did was press a key. A layer opens with its first control focused by script, and a
+	// browser draws the focus ring on that, even for a finger that never focused the button that opened it; the ring is
+	// for the keyboard, so that control is quiet until a key is pressed.
+	let keyboard = false;
+	if (typeof document !== 'undefined') {
+		document.addEventListener(
+			'keydown',
+			() => {
+				keyboard = true;
+				for (const quiet of document.querySelectorAll('[data-quiet]')) quiet.removeAttribute('data-quiet');
+			},
+			true
+		);
+		document.addEventListener('pointerdown', () => (keyboard = false), true);
+	}
+
+	const NESTING = Symbol('layer');
+
 	const FOCUSABLE =
 		'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 </script>
 
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { tick } from 'svelte';
+	import { getContext, setContext, tick } from 'svelte';
 	import { easing, milliseconds, token } from './motion';
 
 	interface Props {
@@ -62,6 +80,9 @@
 	}: Props = $props();
 
 	let panel = $state<HTMLElement>();
+	// The layer this one was written inside, if any: what is drawn in `children` is nested in this panel.
+	const parent = getContext<{ panel: () => HTMLElement | undefined } | undefined>(NESTING);
+	setContext(NESTING, { panel: () => panel });
 	const id = Symbol('layer');
 
 	type Part = 'veil' | 'panel';
@@ -100,6 +121,34 @@
 	const leave = (node: Element) => play(node, 'panel', false);
 	const veilIn = (node: Element) => play(node, 'veil', true);
 	const veilOut = (node: Element) => play(node, 'veil', false);
+
+	// A layer opened inside another one (the section of a MultiChoice in a sheet, a sheet opened from a dialog) cannot stay
+	// where it was written: the layer around it moves with `transform`, and a fixed layer inside it would be placed and clipped by
+	// that layer, off the screen. It is drawn at the end of the outermost `.telar` of the page instead, above the layer it
+	// came from, with what it inherited there: the theme, the accent, `dir`, `lang` and the custom properties of its ancestors.
+	// A layer the page writes on its own stays where it was written.
+	function portal(node: HTMLElement) {
+		let outermost: Element | null = null;
+		for (let el = node.parentElement; el; el = el.parentElement) if (el.classList.contains('telar')) outermost = el;
+		for (const name of ['data-theme', 'data-accent', 'dir', 'lang']) {
+			const value = node.parentElement?.closest(`[${name}]`)?.getAttribute(name);
+			if (value) node.setAttribute(name, value);
+		}
+		// The nearest value wins; the box of a layer around it keeps its own geometry (`--shift`, `--move-time`…) to itself.
+		for (let el = node.parentElement; el && el !== outermost; el = el.parentElement) {
+			if (el.matches('[aria-modal]')) continue;
+			for (const name of Array.from((el as HTMLElement).style ?? [])) {
+				if (name.startsWith('--') && !node.style.getPropertyValue(name)) node.style.setProperty(name, (el as HTMLElement).style.getPropertyValue(name));
+			}
+		}
+		const tier = Number.parseInt(getComputedStyle(parent!.panel()!).zIndex, 10);
+		const above = (Number.isNaN(tier) ? 3 : tier) + 1;
+		node.style.setProperty('--z-sheet', String(above));
+		node.style.setProperty('--z-dialog', String(above));
+		(outermost ?? document.body).append(node);
+		// Svelte removes what a layer drew from where it was written; the moved box is removed here, once its exit has played.
+		return () => node.remove();
+	}
 
 	function close() {
 		if (beforeclose && beforeclose() === false) return;
@@ -145,7 +194,11 @@
 		const opener = document.activeElement as HTMLElement | null;
 		lock();
 		stack.push(id);
-		tick().then(() => (panel?.querySelector<HTMLElement>('[data-initial]') ?? focusables()[0] ?? panel)?.focus());
+		tick().then(() => {
+			const first = panel?.querySelector<HTMLElement>('[data-initial]') ?? focusables()[0] ?? panel;
+			first?.focus();
+			if (!keyboard) first?.setAttribute('data-quiet', '');
+		});
 		document.addEventListener('keydown', onkeydown);
 		return () => {
 			document.removeEventListener('keydown', onkeydown);
@@ -156,7 +209,7 @@
 	});
 </script>
 
-{#if open}
+{#snippet layer()}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div class="t-veil" style={veilStyle} in:veilIn|global out:veilOut|global onclick={close}></div>
 	<div
@@ -175,4 +228,12 @@
 	>
 		{@render children()}
 	</div>
+{/snippet}
+
+{#if open}
+	{#if parent}
+		<div class="telar" style="display:contents" {@attach portal}>{@render layer()}</div>
+	{:else}
+		{@render layer()}
+	{/if}
 {/if}

@@ -117,16 +117,19 @@ describe('a sheet on a phone', () => {
 		}
 	});
 
-	it('keeps its main action fixed at the bottom of the screen, at medium and extended', async () => {
+	it('keeps its check in the head, which moves with the sheet, at medium and extended', async () => {
 		const page = await openFixture('SheetFormFixture', phone);
 		try {
-			const action = async () => (await page.rect('.t-sheet .t-btn--primary')).bottom;
-			expect(await action()).toBeLessThanOrEqual(760);
-			expect(await action()).toBeGreaterThan(760 - 120);
+			const check = async () => page.rect('.t-sheet-head .t-iconbtn--primary');
+			const head = async () => page.rect('.t-sheet-head');
+			const medium = await check();
+			expect(medium.top).toBeGreaterThanOrEqual((await head()).top);
+			expect(medium.bottom).toBeLessThanOrEqual((await head()).bottom);
 			await dragHead(page, -140);
 			await settleAt(page, EXTENDED);
-			expect(await action()).toBeLessThanOrEqual(760);
-			expect(await action()).toBeGreaterThan(760 - 120);
+			const extended = await check();
+			expect(extended.top).toBeLessThan(medium.top - 100);
+			expect(extended.bottom).toBeLessThanOrEqual((await head()).bottom);
 		} finally {
 			await page.close();
 		}

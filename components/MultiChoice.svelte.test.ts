@@ -99,7 +99,7 @@ describe('MultiChoice with more than six options', () => {
 		const inside = checks(sheet()!);
 		expect(inside).toHaveLength(9);
 		expect(inside.filter((check) => check.checked).length).toBe(2);
-		expect(sheet()!.textContent).toContain('Done');
+		expect(sheet()!.querySelector('.t-sheet-head .t-iconbtn--primary')?.getAttribute('aria-label')).toBe('Done');
 	});
 
 	it('opens with Enter and Space too, as a button does', async () => {
@@ -117,7 +117,7 @@ describe('MultiChoice with more than six options', () => {
 		await tick();
 		checks(sheet()!)[6].click();
 		flushSync();
-		const done = [...sheet()!.querySelectorAll('button')].find((button) => button.textContent!.trim() === 'Done')!;
+		const done = sheet()!.querySelector<HTMLButtonElement>('button[aria-label="Done"]')!;
 		done.click();
 		flushSync();
 		await new Promise((resolve) => setTimeout(resolve, 600));
