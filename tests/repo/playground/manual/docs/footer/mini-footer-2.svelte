@@ -33,7 +33,7 @@
 </div>
 
 <style>
-	.nf-desk{ width:1024px;max-width:100%;margin:0 auto;border-radius:16px;box-shadow:0 0 0 1px var(--line);background:var(--surface);overflow:hidden;color:var(--text)}
+	.nf-desk{ transform:translateZ(0);width:1024px;max-width:100%;margin:0 auto;border-radius:16px;box-shadow:0 0 0 1px var(--line);background:var(--surface);overflow:hidden;color:var(--text)}
 	.nf-desk .t-foot{ margin:0 48px 24px}
 	.acc{ display:flex;flex-direction:column;height:100%;padding:0 16px}
 	.acc-top{ display:flex;align-items:center;height:56px;margin:0 -8px}

@@ -90,7 +90,7 @@
 </div>
 
 <style>
-	.nf-phone{ position:relative;flex:none;width:360px;height:760px;margin:0 auto;border-radius:40px;overflow:hidden;background:var(--surface);box-shadow:0 0 0 1px var(--line);color:var(--text)}
+	.nf-phone{ transform:translateZ(0);position:relative;flex:none;width:360px;height:760px;margin:0 auto;border-radius:40px;overflow:hidden;background:var(--surface);box-shadow:0 0 0 1px var(--line);color:var(--text)}
 	.nf-phone .sb{ position:absolute;left:0;right:0;top:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font:600 15px/20px var(--font-text);color:var(--text);z-index:3;background:var(--surface)}
 	.nf-phone .sb-r{ width:64px;height:12px;border-radius:4px;background:currentColor;opacity:.85}
 	.nf-phone .hi{ position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:134px;height:5px;border-radius:999px;background:var(--text);z-index:3}
