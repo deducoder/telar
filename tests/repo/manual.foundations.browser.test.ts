@@ -146,3 +146,68 @@ describe('the screen flows of the manual, in light and in dark', () => {
 		}, 90000);
 	}
 });
+
+describe('the desktop screens of the manual, in light and in dark', () => {
+	for (const mode of modes) {
+		it(`draws the board, the panel, the narrow board, the dialog, the confirmation and the tablet with the rules of the canvas, opened in ${mode}`, async () => {
+			const page = await openManual('foundations/desktop-screens', { width: 1440, height: 900, theme: mode });
+			try {
+				expect(await page.raw.textContent('h1')).toBe('Desktop screens');
+				for (const shown of modes) {
+					const inside = async (name: string) => {
+						const frame = page.raw.frameLocator(`[data-pane="${shown}"] iframe[title="${name}"]`);
+						await frame.locator('.telar').waitFor();
+						return frame;
+					};
+					const widths = (frame: Awaited<ReturnType<typeof inside>>, selector: string) => frame.locator(selector).evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
+
+					// Navigation open and the three columns whole
+					const board = await inside('Tablero a 1440');
+					expect(await widths(board, '.t-sidenav'), shown).toEqual([248]);
+					const columns = await widths(board, '.t-board-col');
+					expect(columns.length, shown).toBe(3);
+					for (const column of columns) expect(column).toBeGreaterThanOrEqual(280);
+					expect(await board.locator('html').evaluate((html) => html.scrollWidth <= html.clientWidth), shown).toBe(true);
+
+					// The panel collapsed the navigation and the columns are narrower but whole
+					const panel = await inside('Panel a 1440');
+					// The navigation steps aside with a transition: wait for it to settle
+					await panel.locator('.t-sidenav').first().evaluate(async (node) => { await Promise.all(node.getAnimations().map((one) => one.finished)); });
+					expect(await widths(panel, '.t-sidenav'), shown).toEqual([72]);
+					expect(await widths(panel, 'aside.t-sidepanel'), shown).toEqual([400]);
+					const narrower = await widths(panel, '.t-board-col');
+					expect(narrower.length).toBe(3);
+					for (const column of narrower) {
+						expect(column).toBeGreaterThanOrEqual(280);
+						expect(column).toBeLessThan(columns[0]);
+					}
+
+					// At 1024 the three columns fit without the panel; with it only one fits and the segmented control appears
+					const wide = await inside('Tablero a 1024');
+					expect((await widths(wide, '.t-board-col')).length, shown).toBe(3);
+					const tight = await inside('Panel a 1024');
+					expect(await widths(tight, 'aside.t-sidepanel'), shown).toEqual([360]);
+					expect((await widths(tight, '.t-board-col')).length, shown).toBe(1);
+					expect(await tight.locator('.t-seg').count(), shown).toBe(1);
+
+					// The detail in the dialog of 560, and the confirmation takes its place under the same veil
+					const dialog = await inside('Diálogo de vista');
+					expect(await widths(dialog, '.t-dialog--view'), shown).toEqual([560]);
+					const asking = await inside('Confirmación');
+					expect(await asking.locator('.t-dialog[role="alertdialog"]').count(), shown).toBe(1);
+					expect(await asking.locator('.t-dialog--view').count(), shown).toBe(0);
+
+					// The tablet: one column with the segmented control, the detail in a sheet and the bar of tabs
+					const tablet = await inside('Tablet a 768');
+					expect(await tablet.locator('.t-sheet').count(), shown).toBe(1);
+					expect(await tablet.locator('.t-seg').count(), shown).toBe(1);
+					expect(await tablet.locator('.t-tabbar').count(), shown).toBe(1);
+				}
+				for (const section of ['rules', 'board', 'panel', 'narrow', 'dialog', 'tablet']) expect(await page.raw.locator(`section[data-section="${section}"]`).count(), section).toBe(1);
+				expect(await page.raw.$$eval('section[data-section="rules"] tr', (rows) => rows.length)).toBe(7);
+			} finally {
+				await page.close();
+			}
+		}, 120000);
+	}
+});
