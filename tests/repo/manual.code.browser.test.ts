@@ -144,3 +144,89 @@ for (const theme of ['light', 'dark'] as const) {
 		});
 	});
 }
+
+/** How the code toggle of an example and its bar are drawn: where they are, and what the button shows at rest. */
+const toggleOf = (page: FixturePage, id: string) =>
+	demo(page, id)
+		.locator('[data-bar]')
+		.evaluate((bar) => {
+			const button = bar.querySelector('button')!;
+			// Its colours change in a transition: what is read is where it ends
+			for (const animation of button.getAnimations()) animation.finish();
+			const frame = bar.getBoundingClientRect();
+			const box = button.getBoundingClientRect();
+			const icon = button.querySelector('svg')!.getBoundingClientRect();
+			const label = document.createRange();
+			label.selectNodeContents(button);
+			label.setStartAfter(button.querySelector('svg')!);
+			const text = label.getBoundingClientRect();
+			const style = getComputedStyle(button);
+			const round = (value: number) => Math.round(value * 10) / 10;
+			return {
+				bar: round(frame.height),
+				button: [round(box.left - frame.left), round(box.top - frame.top), round(box.height)],
+				icon: [round(icon.left - frame.left), round(icon.top - frame.top)],
+				label: [round(text.left - frame.left), round(text.top - frame.top), round(text.height)],
+				look: { background: style.backgroundColor, border: style.borderColor, color: style.color, outline: style.outlineStyle, padding: style.padding, radius: style.borderRadius }
+			};
+		});
+
+for (const theme of ['light', 'dark'] as const) {
+	for (const [name, size] of [['a phone', { width: 390, height: 844, touch: true }], ['a desktop', { width: 1440, height: 900 }]] as const) {
+		const phone = name === 'a phone';
+		describe(`the code toggle of an example in the manual, on ${name} (${theme})`, () => {
+			it('keeps the button and its bar where they were and as they looked when it opens the code of Sizes of Buttons, and when it closes it', async () => {
+				const page = await openManual('components/buttons', { theme, ...size });
+				try {
+					const sizes = demo(page, 'sizes');
+					const rest = async () => {
+						// Not pressed: on a desktop the mouse leaves it; on the phone the finger already left
+						if (!phone) await page.raw.mouse.move(0, 0);
+						await page.raw.waitForFunction(() => !document.querySelector('[data-demo="sizes"] [data-bar] button:active'), undefined, { timeout: 3000 });
+						return toggleOf(page, 'sizes');
+					};
+					await sizes.getByRole('button', { name: 'Ver código' }).scrollIntoViewIfNeeded();
+					const closed = await rest();
+					expect(closed.look.background).toBe('rgba(0, 0, 0, 0)');
+					const button = sizes.getByRole('button', { name: 'Ver código' });
+					await (phone ? button.tap() : button.click());
+					await sizes.locator('.t-codeblock').waitFor();
+					expect(await sizes.getByRole('button', { name: 'Ocultar código' }).getAttribute('aria-expanded')).toBe('true');
+					expect(await rest()).toEqual(closed);
+					const again = sizes.getByRole('button', { name: 'Ocultar código' });
+					await (phone ? again.tap() : again.click());
+					expect(await sizes.locator('.t-codeblock').count()).toBe(0);
+					expect(await rest()).toEqual(closed);
+				} finally {
+					await page.close();
+				}
+			});
+
+			if (!phone)
+				it('still lights the toggle under the mouse and still rings it for the keyboard, open as closed', async () => {
+					const page = await openManual('components/buttons', { theme, ...size });
+					try {
+						const sizes = demo(page, 'sizes');
+						const button = sizes.locator('[data-bar] button');
+						await button.scrollIntoViewIfNeeded();
+						await button.hover();
+						const hovered = await toggleOf(page, 'sizes');
+						expect(hovered.look.background).not.toBe('rgba(0, 0, 0, 0)');
+						await button.click();
+						expect(await button.getAttribute('aria-expanded')).toBe('true');
+						expect((await toggleOf(page, 'sizes')).look).toEqual(hovered.look);
+						await page.raw.mouse.move(0, 0);
+						await button.focus();
+						await page.raw.keyboard.press('Enter');
+						expect(await button.getAttribute('aria-expanded')).toBe('false');
+						await page.raw.keyboard.press('Enter');
+						expect(await button.getAttribute('aria-expanded')).toBe('true');
+						expect(await button.evaluate((node) => node.matches(':focus-visible'))).toBe(true);
+						expect((await toggleOf(page, 'sizes')).look.outline).toBe('solid');
+					} finally {
+						await page.close();
+					}
+				});
+		});
+	}
+}

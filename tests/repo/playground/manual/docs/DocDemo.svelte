@@ -108,6 +108,15 @@
 		gap: 6px;
 		font: 500 14px/20px var(--font-text);
 	}
+	/* It opens the code under it, not a menu: open, it keeps the look it has closed and is pressed only while pressed */
+	.bar > button[aria-expanded='true']:not(:active) {
+		background: none;
+	}
+	@media (hover: hover) {
+		.bar > button[aria-expanded='true']:not(:active):hover {
+			background: color-mix(in srgb, var(--text) 6%, transparent);
+		}
+	}
 	[data-code] :global(.t-codeblock) {
 		border-radius: 0;
 		border-top: 1px solid var(--line);
