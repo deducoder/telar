@@ -509,6 +509,23 @@ describe('README says each component page of the manual is one board of the canv
 	});
 });
 
+describe('README says every page of the manual has its On this page, made of the headings of the page', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says the list comes from the h2 and h3 of the page and never from a hand list, with an id and the section in the address', () => {
+		expect(text).toContain('hecha de sus propios encabezados h2 y h3');
+		expect(text).toContain('nunca de una lista escrita a mano');
+		expect(text).toContain('A cada encabezado sin `id` le pone uno hecho de su texto');
+		expect(text).toContain('`?doc=ruta#id`');
+	});
+
+	it('says it is the rail from 1024, the row that opens a sheet below it, and nothing under two sections', () => {
+		expect(text).toContain('De 1024 en adelante es el riel fijo a la derecha; debajo, teléfono incluido');
+		expect(text).toContain('abre una hoja con las secciones');
+		expect(text).toContain('Una página con menos de dos secciones no la dibuja');
+	});
+});
+
 describe('README says how the rule pages of the manual draw their examples', () => {
 	const text = readFileSync(join(root, 'README.md'), 'utf8');
 
