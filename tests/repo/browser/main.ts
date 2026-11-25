@@ -26,10 +26,10 @@ if (params.has('fixture')) {
 	mount(Fixture, { target, props: { ...Object.fromEntries(params), theme: params.get('theme') ?? 'light' } });
 } else if (params.has('doc')) {
 	// The manual is loaded only for its own address
-	const [{ default: ManualPage }, { find }] = await Promise.all([import('../playground/manual/ManualPage.svelte'), import('../playground/manual/pages')]);
+	const [{ default: ManualPage }, { find }, { sectionsOf }] = await Promise.all([import('../playground/manual/ManualPage.svelte'), import('../playground/manual/pages'), import('../playground/manual/pieces')]);
 	const path = params.get('doc')!;
 	const page = find(path);
-	mount(ManualPage, { target, props: { path, page, body: await page?.load(), version: pkg.version } });
+	mount(ManualPage, { target, props: { path, page, body: await page?.load(), sections: page?.group === 'Components' ? await sectionsOf(page.path) : [], version: pkg.version } });
 } else if (params.has('piece')) {
 	const name = params.get('piece')!;
 	const load = galleries[piecePath(name)];

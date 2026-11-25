@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -8,6 +8,22 @@ import { boards } from './playground/manual/components';
 afterAll(closeHarness);
 
 const root = fileURLToPath(new URL('./playground/manual/pages/', import.meta.url));
+/** What the page file of a board declares: the title and the sentence of its lead. */
+const piecesDir = fileURLToPath(new URL('./playground/pieces/', import.meta.url));
+interface PieceFacts {
+	name: string;
+	title: string;
+	board: string;
+	states: string[];
+	checks: Record<string, string>;
+	opens?: Record<string, string>;
+}
+/** What a piece file declares: it is an object literal, so it is read as one. */
+const pieces: PieceFacts[] = readdirSync(piecesDir)
+	.filter((file) => file.endsWith('.svelte'))
+	.map((file) => ({ name: file.replace('.svelte', ''), ...new Function(`return ${readFileSync(join(piecesDir, file), 'utf8').match(/export const piece = (\{[\s\S]*?\n\t\});/)![1]}`)() }));
+const piecesOf = (board: string) => pieces.filter((piece) => piece.board === board).sort((a, b) => a.name.localeCompare(b.name));
+
 /** What the page file of a board declares: the title and the sentence of its lead. */
 const declared = (path: string) => {
 	const source = readFileSync(join(root, `${path}.svelte`), 'utf8');
@@ -20,7 +36,7 @@ describe('a component of the manual: its name, its board and its description', (
 		try {
 			for (const one of boards) {
 				await page.raw.goto(page.raw.url().replace(/doc=[^&]*/, `doc=${one.path}`));
-				await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached' });
+				await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached', timeout: 90000 });
 				const { title, description } = declared(one.path);
 				expect(await page.raw.textContent('h1'), one.path).toBe(title);
 				expect(await page.raw.textContent('[data-board]'), one.path).toContain(one.board);
@@ -30,7 +46,7 @@ describe('a component of the manual: its name, its board and its description', (
 		} finally {
 			await page.close();
 		}
-	}, 120000);
+	}, 300000);
 
 	it('draws the name, the board and the description in dark on a phone without going wider than the screen', async () => {
 		const page = await openManual('components/footer', { width: 390, height: 844, theme: 'dark', touch: true });
@@ -42,4 +58,61 @@ describe('a component of the manual: its name, its board and its description', (
 			await page.close();
 		}
 	}, 60000);
+});
+
+describe('the live states of a component, each with its label', () => {
+	it('draws a section for every piece of the board, in order, with every state of its gallery under its label', async () => {
+		const page = await openManual('components/selection', { width: 1440, height: 900 });
+		try {
+			for (const one of boards) {
+				await page.raw.goto(page.raw.url().replace(/doc=[^&]*/, `doc=${one.path}`));
+				await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached', timeout: 90000 });
+				const expected = piecesOf(one.board);
+				expect(await page.raw.$$eval('[data-piece]', (nodes) => nodes.map((node) => node.getAttribute('data-piece'))), one.board).toEqual(expected.map((piece) => piece.name));
+				expect(await page.raw.$$eval('[data-piece] > h2', (nodes) => nodes.map((node) => node.textContent)), one.board).toEqual(expected.map((piece) => piece.title));
+				for (const piece of expected) {
+					const inside = page.raw.locator(`[data-piece="${piece.name}"]`);
+					expect(await inside.locator('[data-state]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-state'))), piece.name).toEqual(piece.states);
+					expect(await inside.locator('[data-state] > span:first-child').allTextContents(), piece.name).toEqual(piece.states);
+				}
+			}
+		} finally {
+			await page.close();
+		}
+	}, 240000);
+
+	it('draws every state for real inside the page: its check holds inside its own state, and a layer opens with a real tap', async () => {
+		const page = await openManual('components/selection', { width: 390, height: 844, touch: true });
+		// The harness gives its pages a camera; the state of the Scanner that is drawn here is the one without it, as in the gallery of the piece
+		await page.raw.context().addInitScript(() => {
+			navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('The person said no', 'NotAllowedError'));
+		});
+		try {
+			for (const one of boards) {
+				await page.raw.goto(page.raw.url().replace(/doc=[^&]*/, `doc=${one.path}`));
+				await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached', timeout: 90000 });
+				for (const piece of piecesOf(one.board)) {
+					for (const state of piece.states) {
+						const inside = page.raw.locator(`[data-piece="${piece.name}"] [data-state="${state}"]`);
+						const opener = piece.opens?.[state];
+						// A state that is a window of its own width (an iframe) names the frame and, after `>>>`, what must exist inside it
+						const [frame, within] = piece.checks[state].split(' >>> ');
+						const found = within ? inside.frameLocator(frame).locator(within) : inside.locator(piece.checks[state]);
+						if (within) await found.first().waitFor({ state: 'attached', timeout: 20000 });
+						if (opener) {
+							await inside.locator(opener).first().tap();
+							await found.first().waitFor({ state: 'attached', timeout: 3000 });
+						}
+						expect(await found.count(), `${piece.name} · ${state}: ${piece.checks[state]}`).toBeGreaterThan(0);
+						if (opener) {
+							await page.raw.keyboard.press('Escape');
+							await page.raw.waitForTimeout(450);
+						}
+					}
+				}
+			}
+		} finally {
+			await page.close();
+		}
+	}, 900000);
 });
