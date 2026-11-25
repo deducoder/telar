@@ -1,0 +1,474 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openManual } from './browser/harness';
+import { breakpoints, curves, durations, milliseconds, reduced, motionRows, modes, nested, proximity, radii, scales, sizeOf, steps, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
+
+afterAll(closeHarness);
+
+const read = (path: string, mode: Mode, width = 1440, height = 900) => openManual(`foundations/${path}`, { width, height, theme: mode });
+const fits = (page: Awaited<ReturnType<typeof read>>) => page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+const rgb = (hex: string) => `rgb(${[1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16)).join(', ')})`;
+
+describe('Typography', () => {
+	for (const mode of modes) {
+		it(`shows the three voices with their token and the stack they hold, and a sample of each in light and in dark, opened in ${mode}`, async () => {
+			const page = await read('typography', mode);
+			try {
+				expect(await page.raw.textContent('h1')).toBe('Typography');
+				const rows = await page.raw.$$eval('tr[data-font]', (nodes) => nodes.map((row) => ({ token: (row as HTMLElement).dataset.font!, value: row.querySelector('[data-value]')!.getAttribute('data-value')!, shown: row.querySelector('[data-value]')!.textContent! })));
+				expect(rows.map((row) => row.token)).toEqual(['--font-title', '--font-text', '--font-mono']);
+				for (const [index, voice] of voices(tokens).entries()) {
+					expect(rows[index].value).toBe(voice.value);
+					expect(rows[index].shown).toBe(voice.value);
+				}
+				// Both themes are on the page whatever the one it is open in
+				const panels = await page.raw.$$eval('[data-example="families"][data-panel]', (nodes) => nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, background: getComputedStyle(node).backgroundColor, samples: [...node.querySelectorAll('.aa')].map((sample) => getComputedStyle(sample).fontFamily) })));
+				expect(panels.map((panel) => panel.mode)).toEqual(['light', 'dark']);
+				expect(panels[0].background).toBe(rgb('#f9f4ee'));
+				expect(panels[1].background).toBe(rgb('#141210'));
+				// The sample is set in the very font the token holds
+				for (const panel of panels) expect(panel.samples.map((family) => family.replace(/"/g, ''))).toEqual(voices(tokens).map((voice) => voice.value.replace(/"/g, '')));
+				expect(await fits(page)).toBe(true);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+
+	it('says each fragment of the languages with its lang attribute, in light and in dark', async () => {
+		const page = await read('typography', 'light');
+		try {
+			const langs = await page.raw.$$eval('[data-example="languages"][data-panel] [lang]', (nodes) => nodes.map((node) => [(node.closest('[data-panel]') as HTMLElement).dataset.panel, node.getAttribute('lang')]));
+			expect(langs).toEqual([['light', 'es'], ['light', 'en'], ['light', 'tzo'], ['dark', 'es'], ['dark', 'en'], ['dark', 'tzo']]);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('does not scroll sideways at 390', async () => {
+		const page = await read('typography', 'dark', 390, 844);
+		try {
+			expect(await fits(page)).toBe(true);
+			expect(await page.raw.locator('[data-example="families"][data-panel]').count()).toBe(2);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('Type scale', () => {
+	const styles = scales(tokens).flatMap((scale) => scale.styles);
+
+	it('lists every style of the three scales with its size, and sets its sample in exactly that size, weight and font', async () => {
+		const page = await read('type-scale', 'light');
+		try {
+			expect(await page.raw.textContent('h1')).toBe('Type scale');
+			const rows = await page.raw.$$eval('tr[data-style]', (nodes) =>
+				nodes.map((row) => {
+					const sample = row.querySelector('.sample') as HTMLElement;
+					const live = getComputedStyle(sample);
+					return { name: (row as HTMLElement).dataset.style!, size: row.querySelector('[data-size]')!.textContent!.trim(), fontSize: live.fontSize, lineHeight: live.lineHeight, weight: live.fontWeight, family: live.fontFamily };
+				})
+			);
+			expect(rows.map((row) => row.name)).toEqual(styles.map((one) => one.name));
+			for (const [index, one] of styles.entries()) {
+				expect(rows[index].size, one.name).toBe(sizeOf(one));
+				expect(rows[index].fontSize, one.name).toBe(one.fontSize);
+				expect(rows[index].lineHeight, one.name).toBe(one.lineHeight);
+				expect(rows[index].weight, one.name).toBe(String(one.fontWeight));
+			}
+			// Nothing is under the minimum the tokens ask for
+			for (const row of rows) expect(parseFloat(row.fontSize)).toBeGreaterThanOrEqual(parseFloat(tokens.type.minSize));
+			expect(rows.find((row) => row.name === 'screen-title')!.family).toContain('IBM Plex Serif');
+			expect(rows.find((row) => row.name === 'text')!.family).toContain('IBM Plex Sans');
+			expect(rows.find((row) => row.name === 'code')!.family).toContain('IBM Plex Mono');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('shows the interface scale in light and in dark with the text color of each, whatever the theme the page is open in', async () => {
+		const page = await read('type-scale', 'dark');
+		try {
+			const panels = await page.raw.$$eval('[data-example="both-modes"][data-panel]', (nodes) => nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, color: getComputedStyle(node.querySelector('.sample')!).color, styles: [...node.querySelectorAll('.sample')].map((sample) => (sample as HTMLElement).dataset.style!) })));
+			expect(panels.map((panel) => panel.mode)).toEqual(['light', 'dark']);
+			expect(panels[0].color).toBe(rgb('#141210'));
+			expect(panels[1].color).toBe(rgb('#f9f4ee'));
+			expect(panels[0].styles).toEqual(['screen-title', 'section-title', 'text', 'caption', 'figure', 'title', 'body']);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('takes the phone size of the editorial scale at 390, and does not scroll sideways', async () => {
+		const page = await read('type-scale', 'light', 390, 844);
+		try {
+			const display = await page.raw.$eval('tr[data-style="display"] .sample', (node) => [getComputedStyle(node).fontSize, getComputedStyle(node).lineHeight]);
+			expect(display).toEqual(['44px', '48px']);
+			expect(await fits(page)).toBe(true);
+		} finally {
+			await page.close();
+		}
+		const wide = await read('type-scale', 'light');
+		try {
+			expect(await wide.raw.$eval('tr[data-style="display"] .sample', (node) => getComputedStyle(node).fontSize)).toBe('72px');
+		} finally {
+			await wide.close();
+		}
+	}, 60000);
+});
+
+describe('Space', () => {
+	/** What the stylesheet of the page says a `var(--space-N)` is, read in the page with a probe of its own. */
+	const live = (page: Awaited<ReturnType<typeof read>>) =>
+		page.raw.evaluate((names) => {
+			const probe = document.createElement('i');
+			document.querySelector('.telar')!.append(probe);
+			const out: Record<string, string> = {};
+			for (const name of names) {
+				probe.style.width = `var(--${name})`;
+				out[name] = getComputedStyle(probe).width;
+			}
+			probe.remove();
+			return out;
+		}, steps(tokens).map((one) => one.name));
+
+	for (const mode of modes) {
+		it(`lists every step with its token, its value and a bar of exactly that width, with the value the live token has, opened in ${mode}`, async () => {
+			const page = await read('space', mode);
+			try {
+				expect(await page.raw.textContent('h1')).toBe('Space');
+				const rows = await page.raw.$$eval('tr[data-space]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.space!, token: row.querySelector('code')!.textContent!, value: row.querySelector('[data-value]')!.textContent!.trim(), bar: getComputedStyle(row.querySelector('.bar')!).width })));
+				const wanted = steps(tokens);
+				expect(rows.map((row) => row.name)).toEqual(wanted.map((one) => one.name));
+				const css = await live(page);
+				for (const [index, one] of wanted.entries()) {
+					expect(rows[index].token).toBe(`--${one.name}`);
+					expect(rows[index].value).toBe(one.value);
+					expect(rows[index].bar, one.name).toBe(one.value);
+					expect(css[one.name], one.name).toBe(one.value);
+				}
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+
+	it('draws the group and the field of the product in light and in dark, spaced with the steps the canvas names', async () => {
+		const page = await read('space', 'light');
+		try {
+			const found = await page.raw.$$eval('[data-example][data-panel]', (nodes) =>
+				nodes.map((node) => ({ example: (node as HTMLElement).dataset.example!, mode: (node as HTMLElement).dataset.panel!, gap: getComputedStyle(node.querySelector('.group, .field')!).gap, background: getComputedStyle(node).backgroundColor }))
+			);
+			expect(found.map((one) => [one.example, one.mode])).toEqual([['group', 'light'], ['group', 'dark'], ['field', 'light'], ['field', 'dark']]);
+			const eight = steps(tokens).find((one) => one.name === 'space-2')!.value;
+			for (const one of found) expect(one.gap).toBe(eight);
+			expect(found[0].background).not.toBe(found[1].background);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('does not scroll sideways at 390, and its table scrolls inside the page', async () => {
+		const page = await read('space', 'dark', 390, 844);
+		try {
+			expect(await fits(page)).toBe(true);
+			expect(await page.raw.locator('.scroll').count()).toBeGreaterThan(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('Radius', () => {
+	const corner = (name: string) => `getComputedStyle(${name}).borderTopLeftRadius`;
+
+	it('draws the five radii and the bleed in light and in dark, each with the radius of its token and its number and name', async () => {
+		const page = await read('radius', 'light');
+		try {
+			expect(await page.raw.textContent('h1')).toBe('Radius');
+			const panels = await page.raw.$$eval('[data-example="five"][data-panel]', (nodes) =>
+				nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, tiles: [...node.querySelectorAll('[data-radius]')].map((tile) => ({ name: (tile as HTMLElement).dataset.radius!, radius: getComputedStyle(tile).borderTopLeftRadius, text: tile.textContent!.replace(/\s+/g, ' ').trim() })) }))
+			);
+			expect(panels.map((panel) => panel.mode)).toEqual(['light', 'dark']);
+			for (const panel of panels) {
+				expect(panel.tiles.map((tile) => tile.name)).toEqual([...radii(tokens).map((one) => one.name), 'bleed']);
+				for (const one of radii(tokens)) {
+					const tile = panel.tiles.find((found) => found.name === one.name)!;
+					expect(tile.radius, one.name).toBe(one.value);
+					expect(tile.text).toContain(`${one.px} · ${one.short}`);
+				}
+				expect(panel.tiles.at(-1)).toMatchObject({ radius: '0px' });
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('lists every radius with its token, its value and the live value of that token', async () => {
+		const page = await read('radius', 'dark');
+		try {
+			const rows = await page.raw.$$eval('tr[data-radius]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.radius!, token: row.querySelector('code')!.textContent!, value: row.querySelector('[data-value]')!.textContent!.trim() })));
+			expect(rows.map((row) => row.name)).toEqual(radii(tokens).map((one) => one.name));
+			const live = await page.raw.evaluate((names) => {
+				const probe = document.createElement('i');
+				document.querySelector('.telar')!.append(probe);
+				const out: Record<string, string> = {};
+				for (const name of names) {
+					probe.style.borderTopLeftRadius = `var(--${name})`;
+					probe.style.width = '2000px';
+					probe.style.height = '2000px';
+					out[name] = getComputedStyle(probe).borderTopLeftRadius;
+				}
+				probe.remove();
+				return out;
+			}, rows.map((row) => row.name));
+			for (const one of radii(tokens)) {
+				const row = rows.find((found) => found.name === one.name)!;
+				expect(row.token).toBe(`--${one.name}`);
+				expect(row.value).toBe(String(one.px));
+				expect(live[one.name]).toBe(one.value);
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('nests a piece in another with the radius outside minus the margin, in both themes', async () => {
+		const page = await read('radius', 'light');
+		try {
+			const found = await page.raw.$$eval('[data-example="nesting"][data-panel] [data-outer]', (nodes) =>
+				nodes.map((node) => {
+					const inner = node.querySelector('[data-inner]')!;
+					return { mode: (node.closest('[data-panel]') as HTMLElement).dataset.panel!, outer: parseFloat(getComputedStyle(node).borderTopLeftRadius), inner: parseFloat(getComputedStyle(inner).borderTopLeftRadius), margin: parseFloat(getComputedStyle(node).paddingTop), asked: (node as HTMLElement).dataset.outer! };
+				})
+			);
+			expect(found.map((one) => one.mode)).toEqual(['light', 'light', 'light', 'dark', 'dark', 'dark']);
+			for (const one of found) {
+				const expected = nested(tokens, one.asked, one.margin);
+				expect(one.inner, `${one.mode} ${one.asked} ${one.margin}`).toBe(expected.px);
+			}
+			// 28 - 6 = 22 and 16 - 8 = 8 run parallel; 28 - 16 = 12 is not in the scale and takes 16
+			expect(found.slice(0, 3).map((one) => [one.outer, one.margin, one.inner])).toEqual([[28, 6, 22], [16, 8, 8], [28, 16, 16]]);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('does not scroll sideways at 390', async () => {
+		const page = await read('radius', 'dark', 390, 844);
+		try {
+			expect(await fits(page)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('Layout', () => {
+	it('lists the three breakpoints with their width, columns, margin, gutter, container and section jump', async () => {
+		const page = await read('layout', 'light');
+		try {
+			expect(await page.raw.textContent('h1')).toBe('Layout');
+			const rows = await page.raw.$$eval('tr[data-breakpoint]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.breakpoint!, cells: [...row.querySelectorAll('td')].map((cell) => cell.textContent!.trim()) })));
+			expect(rows.map((row) => row.name)).toEqual(['mobile', 'tablet', 'desktop']);
+			for (const [index, one] of breakpoints(tokens).entries()) {
+				expect(rows[index].cells.slice(1, 6), one.name).toEqual([one.range, String(one.columns), String(one.margin), String(one.gutter), one.container ? String(one.container) : 'Todo el ancho']);
+				expect(rows[index].cells[6]).toBe(String(one.section));
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('draws the grid of each breakpoint in light and in dark with the columns, the margin and the gutter of the tokens, at their real size', async () => {
+		const page = await read('layout', 'dark');
+		try {
+			const grids = await page.raw.$$eval('[data-example="grids"][data-panel] [data-grid]', (nodes) =>
+				nodes.map((node) => {
+					const columns = node.querySelector('.columns') as HTMLElement;
+					const live = getComputedStyle(columns);
+					const frame = node.querySelector('.canvas') as HTMLElement;
+					return { mode: (node.closest('[data-panel]') as HTMLElement).dataset.panel!, name: (node as HTMLElement).dataset.grid!, count: columns.children.length, gap: live.columnGap, side: getComputedStyle(frame).paddingLeft, width: columns.offsetWidth, frame: frame.offsetWidth, cards: [...node.querySelectorAll('.card')].length };
+				})
+			);
+			expect(grids.map((one) => [one.mode, one.name])).toEqual(['light', 'dark'].flatMap((mode) => ['mobile', 'tablet', 'desktop'].map((name) => [mode, name])));
+			const all = breakpoints(tokens);
+			for (const one of grids) {
+				const wanted = all.find((found) => found.name === one.name)!;
+				expect(one.count, one.name).toBe(wanted.columns);
+				expect(one.gap, one.name).toBe(`${wanted.gutter}px`);
+				// The container of the desktop is 1200 inside 1440; the other two use the width of the screen less their margins
+				expect(one.width, one.name).toBe(wanted.container ?? one.frame - 2 * wanted.margin);
+			}
+			expect(await fits(page)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	for (const [width, expected] of [[1440, 'desktop'], [390, 'mobile']] as const) {
+		it(`shows the jumps of proximity with the values of the tokens and the one between sections of its width: ${expected} at ${width}`, async () => {
+			const page = await read('layout', 'light', width, 900);
+			try {
+				const jumps = await page.raw.$$eval('[data-example="proximity"][data-panel="light"] [data-jump]', (nodes) => nodes.map((node) => [(node as HTMLElement).dataset.jump!, getComputedStyle(node).rowGap]));
+				const wanted = proximity(tokens);
+				expect(jumps).toEqual([['inside', `${wanted.inside}px`], ['between', `${wanted.between}px`], ['groups', `${wanted.groups}px`], ['sections', `${wanted.sections[expected]}px`], ['titleToContent', `${wanted.titleToContent}px`]]);
+				expect(await page.raw.locator('[data-example="proximity"][data-panel="dark"]').count()).toBe(1);
+				expect(await fits(page)).toBe(true);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+
+	it('aligns to the left edge by default and centers only a whole block that is alone on its axis, in both themes', async () => {
+		const page = await read('layout', 'light');
+		try {
+			const found = await page.raw.$$eval('[data-example="alignment"][data-panel]', (nodes) => nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, left: getComputedStyle(node.querySelector('[data-align="left"]')!).textAlign, center: getComputedStyle(node.querySelector('[data-align="center"]')!).textAlign })));
+			expect(found).toEqual([{ mode: 'light', left: 'start', center: 'center' }, { mode: 'dark', left: 'start', center: 'center' }]);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('does not scroll sideways at 390, with the grids scaled inside their panel', async () => {
+		const page = await read('layout', 'dark', 390, 844);
+		try {
+			expect(await fits(page)).toBe(true);
+			const widths = await page.raw.$$eval('[data-example="grids"][data-panel] .scaled', (nodes) => nodes.map((node) => node.getBoundingClientRect().width <= (node.closest('[data-panel]') as HTMLElement).getBoundingClientRect().width));
+			expect(widths).toHaveLength(6);
+			expect(widths.every(Boolean)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('Motion', () => {
+	const numbers = (text: string) => (text.replace(/[\d.]+%/g, '').match(/-?\d*\.?\d+/g) ?? []).map(Number);
+	const same = (a: string, b: string) => {
+		const [first, second] = [numbers(a), numbers(b)];
+		return first.length === second.length && first.every((one, at) => Math.abs(one - second[at]) <= 0.006);
+	};
+
+	/** Presses Mover of one panel and stops every transition of its tracks at `at` of its duration, so the position is read and not waited for. */
+	const play = (page: Awaited<ReturnType<typeof read>>, example: string, mode: Mode, ...ats: number[]) =>
+		page.raw.evaluate(
+			async ({ example, mode, ats }) => {
+				const panel = document.querySelector(`[data-example="${example}"][data-panel="${mode}"]`)!;
+				(panel.querySelector('button') as HTMLButtonElement).click();
+				// The state is applied in microtasks and the style is flushed here, so the transition exists and is paused before a frame can finish it
+				for (let turn = 0; turn < 3; turn++) await new Promise<void>((resolve) => queueMicrotask(resolve));
+				panel.getBoundingClientRect();
+				return [...panel.querySelectorAll<HTMLElement>('[data-track]')].map((row) => {
+					const runner = row.querySelector('.runner') as HTMLElement;
+					const made = runner.getAnimations().filter((one) => ['transform', 'opacity'].includes((one as CSSTransition).transitionProperty));
+					const timing = made[0]?.effect?.getTiming();
+					made.forEach((one) => one.pause());
+					const travel = runner.offsetWidth;
+					// Every moment asked for is set on the paused transition, so nothing depends on the clock
+					const at = ats.map((moment) => {
+						made.forEach((one) => (one.currentTime = Number(timing!.duration) * moment));
+						return { fraction: new DOMMatrix(getComputedStyle(runner).transform).m41 / travel, opacity: Number(getComputedStyle(runner).opacity) };
+					});
+					return { name: row.dataset.track!, count: made.length, duration: Number(timing?.duration), easing: String(timing?.easing), at };
+				});
+			},
+			{ example, mode, ats }
+		);
+
+	it('moves the four curves with the duration of --motion-slide and the curve of each token, in light and in dark', async () => {
+		const page = await read('motion', 'light');
+		try {
+			expect(await page.raw.textContent('h1')).toBe('Motion');
+			for (const mode of modes) {
+				const [half, end] = await play(page, 'curves', mode, 0.5, 1).then((rows) => [rows.map((one) => ({ ...one, ...one.at[0] })), rows.map((one) => ({ ...one, ...one.at[1] }))]);
+				expect(half.map((one) => one.name)).toEqual(curves(tokens).map((one) => one.name));
+				for (const one of half) {
+					expect(one.count, one.name).toBe(1);
+					expect(one.duration, one.name).toBe(milliseconds(durations(tokens).find((found) => found.name === 'motion-slide')!.value));
+					expect(same(one.easing, curves(tokens).find((found) => found.name === one.name)!.value), `${mode} ${one.name} ${one.easing}`).toBe(true);
+				}
+				const at = Object.fromEntries(half.map((one) => [one.name, one.fraction]));
+				// Entering brakes, leaving speeds up, and only the spring goes past where it lands
+				expect(at['ease-out']).toBeGreaterThan(0.5);
+				expect(at['ease-in']).toBeLessThan(0.5);
+				expect(at.spring).toBeGreaterThan(1);
+				expect(at.spring).toBeLessThan(1.05);
+				for (const one of end) expect(one.fraction, `${mode} ${one.name}`).toBeCloseTo(1, 3);
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('moves each duration of the states and the trips with its token', async () => {
+		const page = await read('motion', 'dark');
+		try {
+			const found = await play(page, 'durations', 'dark', 0.5);
+			expect(found.map((one) => [one.name, one.duration])).toEqual(durations(tokens).map((one) => [one.name, one.ms]));
+			for (const one of found) expect(same(one.easing, curves(tokens)[0].value), one.name).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('with reduced motion moves nothing, takes 120 ms and no bounce, and says so', async () => {
+		const page = await openManual('foundations/motion', { width: 1440, height: 900, theme: 'light', reducedMotion: true });
+		try {
+			expect(await page.raw.locator('[data-reduced="true"]').count()).toBe(1);
+			for (const example of ['curves', 'durations']) {
+				const found = (await play(page, example, 'light', 1)).map((one) => ({ ...one, ...one.at[0] }));
+				for (const one of found) {
+					expect(one.duration, `${example} ${one.name}`).toBe(reduced(tokens).ms);
+					expect(one.fraction, `${example} ${one.name}`).toBe(reduced(tokens).move);
+					expect(same(one.easing, curves(tokens)[0].value), `${one.name} ${one.easing}`).toBe(true);
+					// With no displacement the change is still seen: the track fades
+					expect(one.opacity).toBeLessThan(1);
+				}
+			}
+		} finally {
+			await page.close();
+		}
+		const normal = await read('motion', 'light');
+		try {
+			expect(await normal.raw.locator('[data-reduced="false"]').count()).toBe(1);
+		} finally {
+			await normal.close();
+		}
+	}, 60000);
+
+	it('lists every token of the product and the editorial group with its value, and nothing leaves a 390 screen', async () => {
+		const page = await read('motion', 'light', 390, 844);
+		try {
+			const shown = await page.raw.$$eval('tr[data-motion]', (rows) => rows.map((row) => [(row as HTMLElement).dataset.motion!, row.querySelector('[data-value]')!.textContent!.trim()]));
+			const wanted = [...motionRows(tokens, 'product'), ...motionRows(tokens, 'editorial')].map((one) => [one.token, one.value]);
+			expect(shown).toEqual(wanted);
+			expect(await fits(page)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('paints with what tokens.css says: the live duration and curve of every token are the ones of tokens.json', async () => {
+		const page = await read('motion', 'light');
+		try {
+			const live = await page.raw.evaluate((names) => {
+				const probe = document.createElement('i');
+				document.querySelector('.telar')!.append(probe);
+				const out: Record<string, string> = {};
+				for (const name of names) {
+					probe.style.transitionDuration = `var(--${name})`;
+					probe.style.transitionTimingFunction = `var(--${name})`;
+					out[name] = getComputedStyle(probe).transitionDuration + '|' + getComputedStyle(probe).transitionTimingFunction;
+				}
+				probe.remove();
+				return out;
+			}, [...durations(tokens), ...curves(tokens)].map((one) => one.name));
+			for (const one of durations(tokens)) expect(numbers(live[one.name].split('|')[0])[0] * 1000).toBe(one.ms);
+			for (const one of curves(tokens)) expect(same(live[one.name].split('|')[1], one.value), one.name).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
