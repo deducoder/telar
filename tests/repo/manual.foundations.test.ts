@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { breakpointOf, breakpoints, familyName, modes, proximity, nested, radii, phoneMax, sample, scales, sizeOf, steps, tokens, voices, type FoundationTokens } from './playground/manual/foundations/foundations';
+import { breakpointOf, breakpoints, curves, durations, milliseconds, motionRows, reduced, familyName, modes, proximity, nested, radii, phoneMax, sample, scales, sizeOf, steps, tokens, voices, type FoundationTokens } from './playground/manual/foundations/foundations';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const copy = (): FoundationTokens => JSON.parse(JSON.stringify(tokens));
@@ -27,7 +27,7 @@ describe('the type of the manual is the tokens of the repository', () => {
 
 	it('never writes a color or a font of its own: the pages and their pieces carry no hex literal and no family name in their code', () => {
 		const root = join(here, 'playground/manual');
-		const files = ['foundations/Modes.svelte', 'foundations/foundations.ts', 'foundations/Sample.svelte', 'pages/foundations/typography.svelte', 'pages/foundations/type-scale.svelte', 'pages/foundations/space.svelte', 'pages/foundations/radius.svelte', 'foundations/Frame.svelte', 'pages/foundations/layout.svelte'];
+		const files = ['foundations/Modes.svelte', 'foundations/foundations.ts', 'foundations/Sample.svelte', 'pages/foundations/typography.svelte', 'pages/foundations/type-scale.svelte', 'pages/foundations/space.svelte', 'pages/foundations/radius.svelte', 'foundations/Frame.svelte', 'pages/foundations/layout.svelte', 'foundations/Moves.svelte', 'pages/foundations/motion.svelte'];
 		for (const file of files.filter((one) => existsSync(join(root, one)))) {
 			const code = readFileSync(join(root, file), 'utf8').replace(/<\/?code>/g, '');
 			expect(code, file).not.toMatch(/#[0-9a-f]{6}\b/i);
@@ -124,5 +124,42 @@ describe('the layout of the manual is the tokens of the repository', () => {
 		changed.layout.proximity.groups = '32px';
 		expect(breakpoints(changed)[2].columns).toBe(16);
 		expect(proximity(changed).groups).toBe(32);
+	});
+});
+
+describe('the motion of the manual is the tokens of the repository', () => {
+	it('reads the four curves and the four durations with the values of the tokens', () => {
+		expect(curves(tokens).map((one) => one.name)).toEqual(['ease-out', 'ease-fold', 'ease-in', 'spring']);
+		expect(curves(tokens)[0].value).toBe('cubic-bezier(.32,.72,0,1)');
+		expect(curves(tokens)[3].value).toMatch(/^linear\(0,0\.0216/);
+		expect(durations(tokens).map((one) => [one.name, one.ms])).toEqual([['motion-fast', 150], ['motion-base', 200], ['motion-exit', 260], ['motion-slide', 400]]);
+		expect(reduced(tokens)).toEqual({ move: 0, ms: 120 });
+		expect(milliseconds('4s')).toBe(4000);
+	});
+
+	it('lists every token of the product and of the editorial group, the toast with its two times', () => {
+		const product = motionRows(tokens, 'product');
+		expect(product.map((one) => one.token)).toEqual(expect.arrayContaining(['--ease-out', '--spring', '--motion-slide', '--press-scale', 'toast']));
+		expect(product.find((one) => one.token === 'toast')!.value).toBe('4s · 5s');
+		expect(motionRows(tokens, 'editorial').map((one) => one.token)).toContain('--motion-carousel');
+	});
+
+	it('shows a new duration and a new curve of a token with no copy: the page follows the token', () => {
+		const changed = copy();
+		changed.motion.product.find((one) => one.name === 'motion-slide')!.value = '350ms';
+		changed.motion.product.find((one) => one.name === 'ease-out')!.value = 'cubic-bezier(0,0,1,1)';
+		expect(durations(changed).find((one) => one.name === 'motion-slide')!.ms).toBe(350);
+		expect(curves(changed)[0].value).toBe('cubic-bezier(0,0,1,1)');
+	});
+
+	it('writes no duration, no curve and no color of its own in the page or its piece', () => {
+		const root = join(here, 'playground/manual');
+		for (const file of ['foundations/Moves.svelte', 'pages/foundations/motion.svelte'].filter((one) => existsSync(join(root, one)))) {
+			const code = readFileSync(join(root, file), 'utf8');
+			expect(code, file).not.toMatch(/cubic-bezier|linear\(\d/);
+			expect(code, file).not.toMatch(/#[0-9a-f]{6}\b/i);
+			// A time in the stylesheet of a piece is a token: only the canvas' own words in the text name a duration
+			expect(code.replace(/^.*(?:<p>|<li>|<td>|lede=|says|^\s*\['\w).*$/gm, ''), file).not.toMatch(/\b\d+ ?ms\b/);
+		}
 	});
 });

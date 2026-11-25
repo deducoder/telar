@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
-import { breakpoints, modes, nested, proximity, radii, scales, sizeOf, steps, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
+import { breakpoints, curves, durations, milliseconds, reduced, motionRows, modes, nested, proximity, radii, scales, sizeOf, steps, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
 
 afterAll(closeHarness);
 
@@ -338,6 +338,135 @@ describe('Layout', () => {
 			const widths = await page.raw.$$eval('[data-example="grids"][data-panel] .scaled', (nodes) => nodes.map((node) => node.getBoundingClientRect().width <= (node.closest('[data-panel]') as HTMLElement).getBoundingClientRect().width));
 			expect(widths).toHaveLength(6);
 			expect(widths.every(Boolean)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('Motion', () => {
+	const numbers = (text: string) => (text.replace(/[\d.]+%/g, '').match(/-?\d*\.?\d+/g) ?? []).map(Number);
+	const same = (a: string, b: string) => {
+		const [first, second] = [numbers(a), numbers(b)];
+		return first.length === second.length && first.every((one, at) => Math.abs(one - second[at]) <= 0.006);
+	};
+
+	/** Presses Mover of one panel and stops every transition of its tracks at `at` of its duration, so the position is read and not waited for. */
+	const play = (page: Awaited<ReturnType<typeof read>>, example: string, mode: Mode, ...ats: number[]) =>
+		page.raw.evaluate(
+			async ({ example, mode, ats }) => {
+				const panel = document.querySelector(`[data-example="${example}"][data-panel="${mode}"]`)!;
+				(panel.querySelector('button') as HTMLButtonElement).click();
+				// The state is applied in microtasks and the style is flushed here, so the transition exists and is paused before a frame can finish it
+				for (let turn = 0; turn < 3; turn++) await new Promise<void>((resolve) => queueMicrotask(resolve));
+				panel.getBoundingClientRect();
+				return [...panel.querySelectorAll<HTMLElement>('[data-track]')].map((row) => {
+					const runner = row.querySelector('.runner') as HTMLElement;
+					const made = runner.getAnimations().filter((one) => ['transform', 'opacity'].includes((one as CSSTransition).transitionProperty));
+					const timing = made[0]?.effect?.getTiming();
+					made.forEach((one) => one.pause());
+					const travel = runner.offsetWidth;
+					// Every moment asked for is set on the paused transition, so nothing depends on the clock
+					const at = ats.map((moment) => {
+						made.forEach((one) => (one.currentTime = Number(timing!.duration) * moment));
+						return { fraction: new DOMMatrix(getComputedStyle(runner).transform).m41 / travel, opacity: Number(getComputedStyle(runner).opacity) };
+					});
+					return { name: row.dataset.track!, count: made.length, duration: Number(timing?.duration), easing: String(timing?.easing), at };
+				});
+			},
+			{ example, mode, ats }
+		);
+
+	it('moves the four curves with the duration of --motion-slide and the curve of each token, in light and in dark', async () => {
+		const page = await read('motion', 'light');
+		try {
+			expect(await page.raw.textContent('h1')).toBe('Motion');
+			for (const mode of modes) {
+				const [half, end] = await play(page, 'curves', mode, 0.5, 1).then((rows) => [rows.map((one) => ({ ...one, ...one.at[0] })), rows.map((one) => ({ ...one, ...one.at[1] }))]);
+				expect(half.map((one) => one.name)).toEqual(curves(tokens).map((one) => one.name));
+				for (const one of half) {
+					expect(one.count, one.name).toBe(1);
+					expect(one.duration, one.name).toBe(milliseconds(durations(tokens).find((found) => found.name === 'motion-slide')!.value));
+					expect(same(one.easing, curves(tokens).find((found) => found.name === one.name)!.value), `${mode} ${one.name} ${one.easing}`).toBe(true);
+				}
+				const at = Object.fromEntries(half.map((one) => [one.name, one.fraction]));
+				// Entering brakes, leaving speeds up, and only the spring goes past where it lands
+				expect(at['ease-out']).toBeGreaterThan(0.5);
+				expect(at['ease-in']).toBeLessThan(0.5);
+				expect(at.spring).toBeGreaterThan(1);
+				expect(at.spring).toBeLessThan(1.05);
+				for (const one of end) expect(one.fraction, `${mode} ${one.name}`).toBeCloseTo(1, 3);
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('moves each duration of the states and the trips with its token', async () => {
+		const page = await read('motion', 'dark');
+		try {
+			const found = await play(page, 'durations', 'dark', 0.5);
+			expect(found.map((one) => [one.name, one.duration])).toEqual(durations(tokens).map((one) => [one.name, one.ms]));
+			for (const one of found) expect(same(one.easing, curves(tokens)[0].value), one.name).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('with reduced motion moves nothing, takes 120 ms and no bounce, and says so', async () => {
+		const page = await openManual('foundations/motion', { width: 1440, height: 900, theme: 'light', reducedMotion: true });
+		try {
+			expect(await page.raw.locator('[data-reduced="true"]').count()).toBe(1);
+			for (const example of ['curves', 'durations']) {
+				const found = (await play(page, example, 'light', 1)).map((one) => ({ ...one, ...one.at[0] }));
+				for (const one of found) {
+					expect(one.duration, `${example} ${one.name}`).toBe(reduced(tokens).ms);
+					expect(one.fraction, `${example} ${one.name}`).toBe(reduced(tokens).move);
+					expect(same(one.easing, curves(tokens)[0].value), `${one.name} ${one.easing}`).toBe(true);
+					// With no displacement the change is still seen: the track fades
+					expect(one.opacity).toBeLessThan(1);
+				}
+			}
+		} finally {
+			await page.close();
+		}
+		const normal = await read('motion', 'light');
+		try {
+			expect(await normal.raw.locator('[data-reduced="false"]').count()).toBe(1);
+		} finally {
+			await normal.close();
+		}
+	}, 60000);
+
+	it('lists every token of the product and the editorial group with its value, and nothing leaves a 390 screen', async () => {
+		const page = await read('motion', 'light', 390, 844);
+		try {
+			const shown = await page.raw.$$eval('tr[data-motion]', (rows) => rows.map((row) => [(row as HTMLElement).dataset.motion!, row.querySelector('[data-value]')!.textContent!.trim()]));
+			const wanted = [...motionRows(tokens, 'product'), ...motionRows(tokens, 'editorial')].map((one) => [one.token, one.value]);
+			expect(shown).toEqual(wanted);
+			expect(await fits(page)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('paints with what tokens.css says: the live duration and curve of every token are the ones of tokens.json', async () => {
+		const page = await read('motion', 'light');
+		try {
+			const live = await page.raw.evaluate((names) => {
+				const probe = document.createElement('i');
+				document.querySelector('.telar')!.append(probe);
+				const out: Record<string, string> = {};
+				for (const name of names) {
+					probe.style.transitionDuration = `var(--${name})`;
+					probe.style.transitionTimingFunction = `var(--${name})`;
+					out[name] = getComputedStyle(probe).transitionDuration + '|' + getComputedStyle(probe).transitionTimingFunction;
+				}
+				probe.remove();
+				return out;
+			}, [...durations(tokens), ...curves(tokens)].map((one) => one.name));
+			for (const one of durations(tokens)) expect(numbers(live[one.name].split('|')[0])[0] * 1000).toBe(one.ms);
+			for (const one of curves(tokens)) expect(same(live[one.name].split('|')[1], one.value), one.name).toBe(true);
 		} finally {
 			await page.close();
 		}

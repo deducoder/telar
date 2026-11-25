@@ -6,6 +6,8 @@ export const modes: Mode[] = ['light', 'dark'];
 /** How a person reads a mode on a page of the manual (the controls are in Spanish, as in the canvas). */
 export const modeName = (mode: Mode): string => (mode === 'light' ? 'Claro' : 'Oscuro');
 
+export type MotionToken = { name: string; value: string | number | Record<string, string>; usage?: string };
+
 export type TextStyle = {
 	name: string;
 	family: string;
@@ -33,6 +35,12 @@ export type FoundationTokens = {
 	radius: { name: string; value: string; usage?: string }[];
 	size: { touchMin: string; buttonPrimary: string };
 	spacing: { name: string; value: string }[];
+	motion: {
+		product: MotionToken[];
+		editorial: MotionToken[];
+		reduced: { move: string; duration: string };
+		maxProduct: string;
+	};
 	layout: {
 		baseline: string;
 		alignment: string;
@@ -182,3 +190,35 @@ export const proximity = (input: FoundationTokens) => {
 	const given = input.layout.proximity;
 	return { inside: parseFloat(given.inside), between: parseFloat(given.between), groups: parseFloat(given.groups), titleToContent: parseFloat(given.titleToContent), sections: { mobile: parseFloat(given.sections.mobile), tablet: parseFloat(given.sections.tablet), desktop: parseFloat(given.sections.desktop) } };
 };
+
+/** A duration in milliseconds: `150ms` is 150 and `4s` is 4000. */
+export const milliseconds = (value: string): number => (value.endsWith('ms') ? parseFloat(value) : parseFloat(value) * 1000);
+
+export interface MotionRow {
+	/** The CSS variable, `--ease-out`; the toast holds two (`--toast-info`, `--toast-error`) and is read as `toast`. */
+	token: string;
+	/** What the token holds, as the canvas reads it: `cubic-bezier(.32,.72,0,1)`, `150ms`, `4s · 5s`. */
+	value: string;
+	usage: string;
+}
+
+/** The tokens of one group of motion, product or editorial, in the order of `tokens.json`. */
+export const motionRows = (input: FoundationTokens, group: 'product' | 'editorial'): MotionRow[] =>
+	input.motion[group].map((one) => ({ token: typeof one.value === 'object' ? one.name : `--${one.name}`, value: typeof one.value === 'object' ? Object.values(one.value).join(' · ') : String(one.value), usage: one.usage ?? '' }));
+
+const curveNames = ['ease-out', 'ease-fold', 'ease-in', 'spring'];
+const durationNames = ['motion-fast', 'motion-base', 'motion-exit', 'motion-slide'];
+const find = (input: FoundationTokens, name: string) => {
+	const one = input.motion.product.find((token) => token.name === name);
+	if (!one) throw new Error(`There is no motion token ${name}`);
+	return one;
+};
+
+/** The four curves the canvas compares, with the value each holds. */
+export const curves = (input: FoundationTokens) => curveNames.map((name) => ({ name, value: String(find(input, name).value) }));
+
+/** The durations of the states, the entrances and the long trips, with their milliseconds. */
+export const durations = (input: FoundationTokens) => durationNames.map((name) => ({ name, value: String(find(input, name).value), ms: milliseconds(String(find(input, name).value)) }));
+
+/** What `prefers-reduced-motion` asks: the displacement goes to 0 and every duration to 120 ms, and the bounce goes away. */
+export const reduced = (input: FoundationTokens) => ({ move: parseFloat(input.motion.reduced.move), ms: milliseconds(input.motion.reduced.duration) });
