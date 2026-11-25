@@ -302,3 +302,8 @@ export function openFixture(name: string, options: OpenOptions = {}): Promise<Fi
 export function openPiece(name: string, options: OpenOptions = {}): Promise<FixturePage> {
 	return openPage({ piece: name }, options);
 }
+
+/** Opens a page of the manual (`?doc=components/buttons`); an empty path is its start. */
+export function openManual(path: string, options: OpenOptions = {}): Promise<FixturePage> {
+	return openPage({ doc: path }, options);
+}
