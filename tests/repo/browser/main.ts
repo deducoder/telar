@@ -7,8 +7,6 @@ import type { Scenario } from '../playground/Home.svelte';
 import PiecePage from '../playground/PiecePage.svelte';
 import type { Piece } from '../playground/PiecePage.svelte';
 import ScenarioPage from '../playground/ScenarioPage.svelte';
-import ManualPage from '../playground/manual/ManualPage.svelte';
-import { find } from '../playground/manual/pages';
 
 // Mounts the fixture named in the address (`?fixture=Probe&theme=dark`) the way a product mounts a component.
 const fixtures = import.meta.glob<{ default: Component<Record<string, string>> }>(['./fixtures/*.svelte', './scenarios/*.svelte']);
@@ -27,6 +25,8 @@ if (params.has('fixture')) {
 	const { default: Fixture } = await load();
 	mount(Fixture, { target, props: { ...Object.fromEntries(params), theme: params.get('theme') ?? 'light' } });
 } else if (params.has('doc')) {
+	// The manual is loaded only for its own address
+	const [{ default: ManualPage }, { find }] = await Promise.all([import('../playground/manual/ManualPage.svelte'), import('../playground/manual/pages')]);
 	const path = params.get('doc')!;
 	const page = find(path);
 	mount(ManualPage, { target, props: { path, page, body: await page?.load(), version: pkg.version } });

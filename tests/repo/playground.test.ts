@@ -75,6 +75,15 @@ describe('the static playground', () => {
 		expect(html).not.toMatch(/(src|href)="\//);
 	});
 
+	it('keeps the pages of the manual out of the file every address loads: they come only with ?doc', () => {
+		const html = readFileSync(join(out, 'index.html'), 'utf8');
+		const entry = html.match(/src="\.\/(assets\/[^"]+\.js)"/)![1];
+		const code = readFileSync(join(out, entry), 'utf8');
+		expect(code).not.toContain('Esta página se escribe pronto');
+		expect(code).not.toContain('Telar es el sistema de diseño');
+		expect(code).not.toContain('Documentación');
+	});
+
 	it('opens a page of the manual from its address, the way a static server gives it', async () => {
 		const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 		try {
