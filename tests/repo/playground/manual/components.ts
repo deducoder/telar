@@ -35,3 +35,6 @@ export const foundationBoards = ['13 Iconography', '14 Accessibility', '15b Scre
 
 /** The board of the canvas a page of components shows. */
 export const boardOf = (path: string): string | undefined => boards.find((one) => one.path === path)?.board;
+
+/** The board of the frame of the manual (10 Docs): the pieces it draws, such as On this page, have a gallery but no page of components, because the manual is made of them. */
+export const frameBoards = ['10 Docs'];

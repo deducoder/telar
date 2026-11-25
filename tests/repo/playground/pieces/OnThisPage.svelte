@@ -1,0 +1,43 @@
+<script lang="ts" module>
+	export const piece = {
+		title: 'On this page',
+		board: '10 Docs',
+		states: [
+			'Rail',
+			'Row'
+		],
+		checks: {
+			'Rail': 'nav.t-toc > .t-toc-h ~ a[aria-current="true"]',
+			'Row': '.t-sheet nav.t-toc--sheet a[aria-current="true"]'
+		},
+		opens: {
+			'Row': 'button.t-tocrow'
+		}
+	};
+</script>
+
+<script lang="ts">
+	import State from '../State.svelte';
+	import OnThisPage from '../../../../components/OnThisPage.svelte';
+
+	// The headings of the page are the ones this gallery draws under each state: the list says which of them is on screen
+	const rail = [
+		{ id: 'piece-toc-rail-1', title: 'Introducción' },
+		{ id: 'piece-toc-rail-2', title: 'Uso', sub: true },
+		{ id: 'piece-toc-rail-3', title: 'Reglas' }
+	];
+	const row = [
+		{ id: 'piece-toc-row-1', title: 'Introducción' },
+		{ id: 'piece-toc-row-2', title: 'Uso', sub: true },
+		{ id: 'piece-toc-row-3', title: 'Reglas' }
+	];
+</script>
+
+<State name="Rail">
+	<OnThisPage sections={rail} label="En esta página" closeLabel="Cerrar" />
+	{#each rail as one (one.id)}<p class="t-help" id={one.id}>{one.title}</p>{/each}
+</State>
+<State name="Row">
+	<OnThisPage sections={row} label="En esta página" closeLabel="Cerrar" compact />
+	{#each row as one (one.id)}<p class="t-help" id={one.id}>{one.title}</p>{/each}
+</State>
