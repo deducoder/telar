@@ -14,6 +14,11 @@ describe('telar.css pieces from the canvas', () => {
 		expect(found).toEqual(expected);
 	});
 
+	it('has no action fixed at the bottom of a sheet: the rule of 05b Sheets is the check in its head', () => {
+		expect(css).not.toMatch(/\.t-sheet(--stage)?>(form>)?\.t-btn--primary/);
+		expect(css).not.toMatch(/:has\(\+\.t-btn--primary\)/);
+	});
+
 	it('anchors the veil, the sheet, the action sheet and the dialog to the window, the dialog above the sheet', () => {
 		for (const piece of ['.t-veil', '.t-sheet', '.t-actsheet', '.t-dialog']) {
 			const rule = css.match(new RegExp(`(^|\\n)\\${piece}\\{[^}]*\\}`));

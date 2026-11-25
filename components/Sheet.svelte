@@ -62,10 +62,8 @@
 		/** Where the form goes without script, and how. */
 		formaction?: string;
 		formmethod?: string;
-		/** @internal Only for SidePanel, which keeps its phone sheet as it was: not public API, it will go with the SidePanel alignment. */
+		/** @internal Only for SidePanel, whose tablet sheet has the view mode at the right of the head (15c Desktop screens, Modo de vista): not public API. */
 		internalHeadEnd?: Snippet;
-		/** @internal Only for SidePanel: an action fixed at the bottom, which the sheet rule forbids. Not public API. */
-		internalFooter?: Snippet;
 		children: Snippet;
 	}
 
@@ -88,7 +86,6 @@
 		formaction,
 		formmethod,
 		internalHeadEnd,
-		internalFooter,
 		doneLabel,
 		children
 	}: Props = $props();
@@ -306,8 +303,7 @@
 	}
 
 	// A drag follows the finger with no transition; letting go, growing and stepping aside to a section
-	// use the 400 slide of 05b Sheets. The action stays at the bottom of the screen by moving against the sheet with
-	// the same `--shift`, in the same time and curve.
+	// use the 400 slide of 05b Sheets.
 	const layout = $derived.by(() => {
 		if (desktop) {
 			return 'left:50%;right:auto;bottom:auto;top:50%;width:560px;max-width:100%;max-height:calc(100% - 48px);transform:translate(-50%,-50%);border-radius:var(--radius-block)';
@@ -478,7 +474,7 @@
 			</button>
 		{:else if internalHeadEnd}{@render internalHeadEnd()}{:else}<span></span>{/if}
 	</div>
-	{#if doneLabel || internalFooter}
+	{#if doneLabel}
 		<!-- The check belongs to the sheet's form, so Enter in a field submits it; the form adds no box of its own. -->
 		<form
 			id="{uid}-form"
@@ -503,7 +499,6 @@
 			}}
 		>
 			{@render body()}
-			{#if internalFooter}{@render internalFooter()}{/if}
 		</form>
 	{:else}
 		{@render body()}

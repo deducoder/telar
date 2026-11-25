@@ -438,3 +438,41 @@ describe('README says how the featured row works', () => {
 		expect(text).toContain('no se ve la barra de desplazamiento');
 	});
 });
+
+describe('README says where the decisions of the detail sheet go', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const start = readme.indexOf('\n### SidePanel\n');
+	const panel = readme.slice(start, readme.indexOf('\n### ', start + 5));
+
+	it('puts the actions at the end of the content, in two columns or full width, scrolling with it and never fixed', () => {
+		expect(panel).toContain('`actions` cierra el contenido de la hoja');
+		expect(panel).toContain('dos acciones van en dos columnas, la secundaria a la izquierda y la principal a la derecha');
+		expect(panel).toContain('una sola va a todo el ancho');
+		expect(panel).toContain('nunca fijo abajo');
+	});
+
+	it('says the head has close, title and time, at most the view mode at the right, no check and no menu, and the options live in the card', () => {
+		expect(panel).toContain('cerrar a la izquierda, el título y la hora al centro');
+		expect(panel).toContain('en tableta (600 o más) el modo de vista (`open_in_full`');
+		expect(panel).toContain('en el teléfono nada; no lleva check ni menú');
+		expect(panel).toContain('solo el panel de escritorio conserva su botón de opciones');
+		expect(readme).not.toContain('La hoja de `SidePanel` en el teléfono conserva su cabecera');
+	});
+
+	it('says that while a decision is busy the detail does not close and the product keeps the other decision still', () => {
+		expect(panel).toContain('Con `busy` (una decisión está corriendo) el detalle no se cierra');
+		expect(panel).toContain('ni ella, ni Escape, ni el velo, ni deslizar hacia abajo cierran');
+		expect(panel).toContain('deja sin responder la otra decisión');
+	});
+
+	it('names the DetailSheet scenario and leaves leaving the column and the toast to the product', () => {
+		expect(panel).toContain('El escenario `DetailSheet` muestra la composición completa de una lista');
+		expect(panel).toContain('es del producto, no de `SidePanel`');
+	});
+
+	it('declares as a breaking change that onoptions is not called below 1024 and says how to migrate', () => {
+		expect(panel).toContain('**Cambio incompatible:** `onoptions` ya no se llama por debajo de 1024');
+		expect(panel).toContain('las opciones de un elemento se abren desde el menú de su tarjeta o fila');
+		expect(panel).toContain('en la hoja de teléfono y tableta no hay botón de opciones');
+	});
+});

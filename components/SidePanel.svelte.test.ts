@@ -108,4 +108,36 @@ describe('SidePanel below 1024', () => {
 		expect(sheet.querySelector('.content')?.textContent).toBe('Body');
 		expect(sheet.textContent).toContain('Accept');
 	});
+
+	it('puts no options button and no check in the head of the sheet, and calls nothing for options', () => {
+		viewport(false);
+		const calls = show();
+		const head = document.querySelector('.t-sheet-head')!;
+		expect(head.querySelector('[aria-label="Options"]')).toBeNull();
+		expect(head.querySelector('.t-iconbtn--primary')).toBeNull();
+		expect(Array.from(head.querySelectorAll('button')).map((b) => b.getAttribute('aria-label'))).toEqual(['Close']);
+		expect(calls.onoptions).not.toHaveBeenCalled();
+	});
+});
+
+describe('SidePanel options handler', () => {
+	it('warns once while developing when onoptions is given and the sheet is drawn, since the sheet has no options button', () => {
+		viewport(false);
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		show();
+		expect(warn).toHaveBeenCalledTimes(1);
+		expect(String(warn.mock.calls[0][0])).toContain('onoptions');
+		warn.mockRestore();
+	});
+
+	it('does not warn on the desktop panel, which keeps its options button, nor when the sheet has no onoptions', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		show();
+		unmount(mounted.pop()!);
+		document.body.innerHTML = '';
+		viewport(false);
+		show({ onoptions: undefined });
+		expect(warn).not.toHaveBeenCalled();
+		warn.mockRestore();
+	});
 });

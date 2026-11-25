@@ -29,21 +29,24 @@
 		/** What the panel is for a screen reader. */
 		label: string;
 		optionsLabel: string;
-		/** The button that turns the panel or the sheet into the dialog (open_in_full). */
+		/** The button that turns the panel or the sheet into the dialog (open_in_full). The sheet of a phone has none. */
 		viewLabel: string;
 		/** The button that turns the dialog back into the panel or the sheet (close_fullscreen). */
 		panelLabel?: string;
 		closeLabel: string;
 		/** A badge with the state of the detail, between the head and the body. */
 		status?: Snippet;
-		/** The buttons at the bottom, in two columns in the panel and at the right in the dialog. */
+		/** The decisions: at the bottom in two columns in the panel and at the right in the dialog; in the sheet they close the scrolling content (never fixed), two in two columns, the secondary at the left, and a single one at full width. */
 		actions?: Snippet;
+		/** A decision is running: the detail does not close until it ends, by its close button, Escape, the veil or a swipe down. The product marks the decision itself with `busy` on its button. */
+		busy?: boolean;
 		/** How the detail shows: in the panel (a sheet below 1024) or in the centered dialog. It is remembered in `viewKey`. */
 		view?: Mode;
 		/** Where the mode is kept on this device. */
 		viewKey?: string;
 		/** A question to confirm before something happens. Never two dialogs at once: over a panel or a sheet it opens on top; over the view dialog it takes its place under the same veil, and going back returns the view dialog as it was. */
 		confirmation?: Confirmation;
+		/** The options button of the desktop panel and of the view dialog. The sheet has no menu: the product opens the options from the menu of the card or the row. */
 		onoptions?: () => void;
 		onview?: (mode: Mode) => void;
 		onclose?: () => void;
@@ -69,6 +72,7 @@
 		view = $bindable(),
 		viewKey,
 		confirmation,
+		busy = false,
 		onoptions,
 		onview,
 		onclose,
@@ -78,6 +82,14 @@
 	const wide = new MediaQuery('min-width: 1024px');
 	const tablet = new MediaQuery('min-width: 600px');
 	const uid = $props.id();
+
+	// Below 1024 the sheet has no options button: a product that still passes `onoptions` hears it once while developing.
+	let warned = false;
+	$effect(() => {
+		if (wide.current || !onoptions || warned) return;
+		warned = true;
+		if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) console.warn('SidePanel: `onoptions` is not called below 1024; the sheet has no options button. Open the options from the menu of the card or the row of the element.');
+	});
 
 	function kept(): Mode | undefined {
 		if (!viewKey) return undefined;
@@ -115,6 +127,7 @@
 	}
 
 	function close() {
+		if (busy) return;
 		open = false;
 		onclose?.();
 	}
@@ -158,18 +171,13 @@
 		</div>
 		{@render optionsButton()}
 		{@render viewButton()}
-		<button class="t-iconbtn t-iconbtn--plain" aria-label={closeLabel} onclick={close}>
+		<button class="t-iconbtn t-iconbtn--plain" aria-label={closeLabel} aria-disabled={busy ? 'true' : undefined} onclick={close}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg>
 		</button>
 	</div>
 	{#if status}{@render status()}{/if}
 	<div class="t-sidepanel-body">{@render children()}</div>
 	{#if actions}<div class="t-sidepanel-acts">{@render actions()}</div>{/if}
-{/snippet}
-
-{#snippet sheetEnd()}
-	{@render optionsButton()}
-	{#if tablet.current}{@render viewButton()}{/if}
 {/snippet}
 
 {#snippet confirmDialog()}
@@ -196,7 +204,15 @@
 		motion="panel"
 		labelledby={confirmation ? `${uid}-ctitle` : `${uid}-title`}
 		describedby={confirmation ? `${uid}-cmessage` : undefined}
-		onclose={confirmation ? cancelConfirmation : close}
+		beforeclose={() => {
+			// Escape or the veil on the question is Back: the layer stays, as the view dialog.
+			if (confirmation) {
+				cancelConfirmation();
+				return false;
+			}
+			return !busy;
+		}}
+		onclose={close}
 	>
 		<div style:display={confirmation ? 'none' : 'contents'}>{@render content()}</div>
 		{#if confirmation}
@@ -212,9 +228,10 @@
 	</aside>
 	{@render confirmDialog()}
 {:else}
-	<Sheet bind:open {title} subtitle={time} {closeLabel} {onclose} internalHeadEnd={sheetEnd} internalFooter={actions}>
+	<Sheet bind:open {title} subtitle={time} {closeLabel} {busy} {onclose} internalHeadEnd={tablet.current ? viewButton : undefined}>
 		{#if status}{@render status()}{/if}
 		{@render children()}
+		{#if actions}<div class="t-sidepanel-acts">{@render actions()}</div>{/if}
 	</Sheet>
 	{@render confirmDialog()}
 {/if}
