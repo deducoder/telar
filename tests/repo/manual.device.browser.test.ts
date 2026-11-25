@@ -5,7 +5,8 @@ afterAll(closeHarness);
 
 // The pages that draw a screen of a phone, and how many screens each draws (one per theme)
 const pages = [
-	['foundations/screens-and-order', 4]
+	['foundations/screens-and-order', 4],
+	['foundations/screen-flows', 12]
 ] as const;
 
 describe('a screen of a phone in the manual keeps the proportions of the device', () => {

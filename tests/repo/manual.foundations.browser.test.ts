@@ -101,3 +101,48 @@ describe('the accessibility of the manual, in light and in dark', () => {
 		}, 60000);
 	}
 });
+
+describe('the screen flows of the manual, in light and in dark', () => {
+	for (const mode of modes) {
+		it(`draws each variant on its line, 112, 176 or 240 from the top of the phone, with the keyboard on the high one, opened in ${mode}`, async () => {
+			const page = await openManual('foundations/screen-flows', { width: 1440, height: 900, theme: mode });
+			try {
+				expect(await page.raw.textContent('h1')).toBe('Screen flows');
+				const read = async (shown: string, name: string) => {
+					const frame = page.raw.frameLocator(`[data-pane="${shown}"] iframe[title="${name}"]`);
+					await frame.locator('.telar').waitFor();
+					return {
+						content: await frame.locator('.t-flow-content').evaluate((node) => Math.round(node.getBoundingClientRect().top)),
+						title: await frame.locator('h1').evaluate((node) => Math.round(node.getBoundingClientRect().top)),
+						action: await frame.locator('.t-flow-bottom .t-btn--primary').evaluate((node) => Math.round(node.getBoundingClientRect().bottom)),
+						zones: await frame.locator('.t-flowscreen').evaluate((node) => [...node.children].map((child) => child.classList[0])),
+					};
+				};
+				for (const shown of modes) {
+					const high = await read(shown, 'Línea alta');
+					const mid = await read(shown, 'Línea media');
+					const low = await read(shown, 'Línea baja');
+					const keyboard = await read(shown, 'Con teclado');
+					// The three zones, and the line the title starts on
+					for (const one of [high, mid, low, keyboard]) expect(one.zones.slice(0, 3)).toEqual(['t-flow-top', 't-flow-content', 't-flow-bottom']);
+					expect(high.title, shown).toBe(112);
+					expect(mid.title, shown).toBe(176);
+					// A state starts on the low line with its icon 64 above
+					expect(low.title, shown).toBe(240);
+					expect(low.content, shown).toBe(176);
+					expect(keyboard.title, shown).toBe(112);
+					// The main action is in the same place whatever the variant, and the keyboard lifts it
+					expect(high.action).toBe(mid.action);
+					expect(mid.action).toBe(low.action);
+					expect(keyboard.action).toBeLessThan(high.action);
+				}
+				const rules = await page.raw.$$eval('section[data-section="rules"] li', (items) => items.length);
+				expect(rules).toBe(13);
+				for (const section of ['lines', 'keyboard', 'legal']) expect(await page.raw.locator(`section[data-section="${section}"]`).count()).toBe(1);
+				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+			} finally {
+				await page.close();
+			}
+		}, 90000);
+	}
+});
