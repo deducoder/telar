@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -8,9 +8,6 @@ import { boards } from './playground/manual/components';
 afterAll(closeHarness);
 
 const root = fileURLToPath(new URL('./playground/manual/pages/', import.meta.url));
-/** A board with a page of documentation (`manual/docs/<board>.ts`) shows its demos there; the gallery of its pieces is in `?piece=`. */
-const documented = (path: string) => existsSync(fileURLToPath(new URL(`./playground/manual/docs/${path.split('/').pop()}.ts`, import.meta.url)));
-const galleries = boards.filter((one) => !documented(one.path));
 /** What the page file of a board declares: the title and the sentence of its lead. */
 const piecesDir = fileURLToPath(new URL('./playground/pieces/', import.meta.url));
 interface PieceFacts {
@@ -25,7 +22,6 @@ interface PieceFacts {
 const pieces: PieceFacts[] = readdirSync(piecesDir)
 	.filter((file) => file.endsWith('.svelte'))
 	.map((file) => ({ name: file.replace('.svelte', ''), ...new Function(`return ${readFileSync(join(piecesDir, file), 'utf8').match(/export const piece = (\{[\s\S]*?\n\t\});/)![1]}`)() }));
-const piecesOf = (board: string) => pieces.filter((piece) => piece.board === board).sort((a, b) => a.name.localeCompare(b.name));
 
 /** What the page file of a board declares: the title and the sentence of its lead. */
 const declared = (path: string) => {
@@ -100,27 +96,7 @@ describe('a tab that opens the pages of the components one after another', () =>
 	}, 90000);
 });
 
-describe('the live states of a component, each with its label', () => {
-	it('draws a section for every piece of the board, in order, with every state of its gallery under its label', async () => {
-		const page = await openManual('components/buttons', { width: 1440, height: 900 });
-		try {
-			for (const one of galleries) {
-				await page.raw.goto(page.raw.url().replace(/doc=[^&]*/, `doc=${one.path}`));
-				await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached', timeout: 90000 });
-				const expected = piecesOf(one.board);
-				expect(await page.raw.$$eval('[data-piece]', (nodes) => nodes.map((node) => node.getAttribute('data-piece'))), one.board).toEqual(expected.map((piece) => piece.name));
-				expect(await page.raw.$$eval('[data-piece] > h2', (nodes) => nodes.map((node) => node.textContent)), one.board).toEqual(expected.map((piece) => piece.title));
-				for (const piece of expected) {
-					const inside = page.raw.locator(`[data-piece="${piece.name}"]`);
-					expect(await inside.locator('[data-state]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-state'))), piece.name).toEqual(piece.states);
-					expect(await inside.locator('[data-state] > span:first-child').allTextContents(), piece.name).toEqual(piece.states);
-				}
-			}
-		} finally {
-			await page.close();
-		}
-	}, 240000);
-
+describe('the live states of a piece, each with its label', () => {
 	it('draws every state for real inside the page of its piece: its check holds inside its own state, and a layer opens with a real tap', async () => {
 		const page = await openPiece('Button', { width: 390, height: 844, touch: true });
 		// The harness gives its pages a camera; the state of the Scanner that is drawn here is the one without it, as in the gallery of the piece
@@ -160,13 +136,13 @@ describe('the theme of a component', () => {
 	const background = (page: Awaited<ReturnType<typeof openManual>>, selector: string) => page.raw.locator(selector).first().evaluate((node) => getComputedStyle(node).backgroundColor);
 
 	it('draws the states in the theme the person chooses with the button, and again in the other one', async () => {
-		const page = await openManual('components/toast', { width: 1440, height: 900, theme: 'light' });
+		const page = await openManual('components/images', { width: 1440, height: 900, theme: 'light' });
 		try {
 			const light = await background(page, '.telar');
 			expect(await page.raw.locator('.telar').first().getAttribute('data-theme')).toBe('light');
 			await page.raw.getByRole('button', { name: 'Usar tema oscuro' }).click();
 			expect(await page.raw.locator('.telar').first().getAttribute('data-theme')).toBe('dark');
-			const surface = (mode: string) => page.raw.evaluate(() => getComputedStyle(document.querySelector('[data-piece="Toast"]')!).getPropertyValue('--surface').trim());
+			const surface = (mode: string) => page.raw.evaluate(() => getComputedStyle(document.querySelector('.telar')!).getPropertyValue('--surface').trim());
 			const dark = await surface('dark');
 			expect(dark).not.toBe('');
 			await page.raw.getByRole('button', { name: 'Usar tema claro' }).click();
@@ -179,61 +155,22 @@ describe('the theme of a component', () => {
 		}
 	}, 90000);
 
-	it('gives the mode of the page to the windows of the Detail sheet and changes them with the button', async () => {
-		const page = await openManual('components/detail-sheet', { width: 1440, height: 900, theme: 'light' });
+	it('gives the mode of the page to the windows of the Side panel and changes them with the button', async () => {
+		const page = await openPiece('SidePanel', { width: 1440, height: 900, theme: 'light' });
 		try {
-			const frames = page.raw.locator('[data-piece="SidePanel"] iframe');
+			const frames = page.raw.locator('iframe');
 			const total = await frames.count();
 			expect(total).toBeGreaterThan(0);
 			const modes = async () => frames.evaluateAll((nodes) => nodes.map((node) => new URL((node as HTMLIFrameElement).src).searchParams.get('theme')));
 			expect(await modes()).toEqual(Array(total).fill('light'));
-			await page.raw.getByRole('button', { name: 'Usar tema oscuro' }).click();
+			await page.raw.getByRole('button', { name: 'Switch to dark' }).click();
 			expect(await modes()).toEqual(Array(total).fill('dark'));
 			// What the window draws is the fixture of that mode, not only its address
-			const inside = page.raw.frameLocator('[data-piece="SidePanel"] iframe').first().locator('.telar');
+			const inside = page.raw.frameLocator('iframe').first().locator('.telar');
 			await inside.waitFor({ state: 'attached', timeout: 20000 });
 			expect(await inside.getAttribute('data-theme')).toBe('dark');
 		} finally {
 			await page.close();
 		}
 	}, 90000);
-});
-
-describe('what each piece of a component says it is', () => {
-	const readme = readFileSync(fileURLToPath(new URL('../../README.md', import.meta.url)), 'utf8');
-	/** The first paragraph of prose of the section `### Name` of the README, or none when the piece has no section. */
-	const said = (name: string): string | undefined => {
-		const at = readme.indexOf(`\n### ${name}\n`);
-		if (at < 0) return undefined;
-		const body = readme.slice(at + 1).split('\n').slice(1).join('\n').split(/\n#{1,3} /)[0].replace(/```[\s\S]*?```/g, '');
-		const first = body.split(/\n{2,}/).map((one) => one.trim()).find((one) => one && !/^Textos? del producto/.test(one));
-		if (!first) return undefined;
-		return first.length <= 240 ? first : first.slice(0, first.search(/\.(\s|$)/) + 1) || first;
-	};
-
-	it('reads the first paragraph of its section in the README, whole or up to its first full stop, and says nothing of the pieces that have none', async () => {
-		const page = await openManual('components/buttons', { width: 1440, height: 900 });
-		let told = 0;
-		try {
-			for (const one of galleries) {
-				await page.raw.goto(page.raw.url().replace(/doc=[^&]*/, `doc=${one.path}`));
-				await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached', timeout: 90000 });
-				for (const piece of piecesOf(one.board)) {
-					const text = page.raw.locator(`[data-piece="${piece.name}"] > p[data-piece-description]`);
-					const expected = said(piece.name);
-					if (expected === undefined) expect(await text.count(), `${piece.name} has no section in the README`).toBe(0);
-					else {
-						told++;
-						expect((await text.textContent())!.replace(/\s+/g, ' ').trim(), piece.name).toBe(expected.replace(/`/g, '').replace(/\s+/g, ' '));
-						expect((await text.textContent())!.length, piece.name).toBeLessThanOrEqual(Math.max(expected.length, 240));
-					}
-				}
-			}
-			// Every piece of a board that still shows its gallery and has a section in the README was told
-			expect(told).toBe(galleries.flatMap((one) => piecesOf(one.board)).filter((piece) => said(piece.name) !== undefined).length);
-			expect(told).toBeGreaterThan(0);
-		} finally {
-			await page.close();
-		}
-	}, 300000);
 });
