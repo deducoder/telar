@@ -37,7 +37,7 @@
 		{#each groups as group (group)}
 			<span class="t-sidenav-group">{label[group] ?? group}</span>
 			{#each pages.filter((one) => one.group === group) as one (one.path)}
-				<a href={address(one.path)}><span>{one.title}</span></a>
+				<a href={address(one.path)} aria-current={one.path === current?.path ? 'page' : undefined}><span>{one.title}</span></a>
 			{/each}
 		{/each}
 	</nav>

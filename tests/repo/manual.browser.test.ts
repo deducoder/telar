@@ -163,3 +163,49 @@ describe('the compact bar and the menu as a sheet, under 720', () => {
 		}
 	}, 60000);
 });
+
+describe('the page that is open, marked in the menu', () => {
+	it('marks only the current page with aria-current and the tint of the accent, and none when the page does not exist', async () => {
+		const page = await openManual('components/selection', { width: 1440, height: 900 });
+		try {
+			const current = page.raw.locator('nav.t-sidenav a[aria-current="page"]');
+			expect(await current.allTextContents()).toEqual(['Selection']);
+			expect(await current.getAttribute('href')).toBe('?doc=components/selection&theme=light');
+			const [tint, plain] = await page.raw.evaluate(() => {
+				const back = (el: Element | null) => getComputedStyle(el!).backgroundColor;
+				return [back(document.querySelector('nav.t-sidenav a[aria-current]')), back(document.querySelector('nav.t-sidenav a:not([aria-current])'))];
+			});
+			expect(tint).not.toBe(plain);
+			const missing = await page.raw.context().newPage();
+			await missing.goto(`${page.raw.url().replace(/\?.*/, '')}?doc=components/nothing`);
+			await missing.waitForSelector('html[data-ready="1"]');
+			expect(await missing.locator('nav.t-sidenav a[aria-current]').count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('opens the page a click on the menu chooses and marks it there, keeping the theme', async () => {
+		const page = await openManual('start', { width: 1440, height: 900, theme: 'dark' });
+		try {
+			await page.raw.locator('nav.t-sidenav a', { hasText: 'Space' }).click();
+			await page.raw.waitForURL(/doc=foundations\/space/);
+			await page.raw.waitForSelector('html[data-ready="1"]');
+			expect(await page.raw.textContent('h1')).toBe('Space');
+			expect(await page.raw.locator('nav.t-sidenav a[aria-current="page"]').allTextContents()).toEqual(['Space']);
+			expect(await page.raw.locator('.telar').getAttribute('data-theme')).toBe('dark');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('marks the current page in the sheet of a phone too', async () => {
+		const page = await openManual('foundations/motion', { width: 390, height: 844, touch: true });
+		try {
+			await page.raw.locator('button[aria-label="Menú"]').tap();
+			expect(await page.raw.locator('.t-sheet nav a[aria-current="page"]').allTextContents()).toEqual(['Motion']);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
