@@ -184,6 +184,7 @@ describe('README says how to import each component and which texts the product p
 		expect(block).toMatch(/código de la pestaña elegida/);
 		expect(block).toMatch(/por 2 s/);
 		expect(block).toContain('`compact`');
+		expect(block).toMatch(/en el teléfono conserva ese tamaño: el bloque lleva `text-size-adjust: 100%`/);
 	});
 
 	it('says the CSS-only pieces are used with their t-* classes and have no component', () => {
