@@ -8,8 +8,8 @@ const root = fileURLToPath(new URL('./playground/manual/pages/', import.meta.url
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? files(join(dir, entry.name)) : entry.name.endsWith('.svelte') ? [join(dir, entry.name)] : []));
 const pages = files(root).map((file) => {
 	const source = readFileSync(file, 'utf8');
-	const declared = source.match(/export const page = \{ title: '([^']*)', group: '([^']*)', order: (\d+) \};/);
-	return { path: relative(root, file).replace(/\.svelte$/, ''), title: declared?.[1], group: declared?.[2], order: declared ? Number(declared[3]) : undefined };
+	const declared = source.match(/export const page = \{ title: '([^']*)', group: '([^']*)', order: (\d+)(?:, description: '([^']*)')? \};/);
+	return { path: relative(root, file).replace(/\.svelte$/, ''), title: declared?.[1], group: declared?.[2], order: declared ? Number(declared[3]) : undefined, description: declared?.[4] };
 });
 
 describe('the page files of the manual', () => {
@@ -31,5 +31,9 @@ describe('the page files of the manual', () => {
 			expect(places.has(place), `${one.path} repeats the order ${one.order}`).toBe(false);
 			places.add(place);
 		}
+	});
+
+	it('tell in a sentence what each component of the canvas is, in the words of its board', () => {
+		for (const one of pages.filter((page) => page.group === 'Components')) expect(one.description, `${one.path} has no description`).toMatch(/\S.*[.)]$/);
 	});
 });

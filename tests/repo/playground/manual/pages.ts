@@ -7,6 +7,8 @@ export interface PageInfo {
 	group: Group;
 	/** Where it goes inside its group. */
 	order: number;
+	/** What it is, in a sentence: the lead of its board in the canvas. The pages of components have it. */
+	description?: string;
 }
 
 export interface ManualPage extends PageInfo {
