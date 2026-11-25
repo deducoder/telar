@@ -26,8 +26,14 @@ describe('README says how a piece is created or edited', () => {
 		expect(text).not.toBe('');
 	});
 
-	it('says it is decided first in the Telar canvas', () => {
-		expect(text).toMatch(/primero en el canvas de Telar/i);
+	it('says the manual is the source of the system and the canvas stays as an example', () => {
+		expect(text).toMatch(/el manual[^.]*es la fuente/i);
+		expect(text).toMatch(/canvas de Telar[\s\S]{0,120}queda como ejemplo/i);
+		expect(text).toContain('https://claude.ai/artifact/CPffx3togBFHvNSX7cKEkC');
+	});
+
+	it('says it is decided first in the manual', () => {
+		expect(text).toMatch(/primero en el manual/i);
 	});
 
 	it('says it then enters a new version of Telar, declared in Jira', () => {
@@ -39,8 +45,8 @@ describe('README says how a piece is created or edited', () => {
 		expect(text).toMatch(/nunca se hace directo en el producto/i);
 	});
 
-	it('says only what is approved enters the canvas', () => {
-		expect(text).toMatch(/lo aprobado entra al canvas/i);
+	it('says only what is approved enters the manual', () => {
+		expect(text).toMatch(/lo aprobado entra al manual/i);
 		expect(text).toMatch(/propuestas y opciones rechazadas no/i);
 	});
 });
@@ -522,19 +528,24 @@ describe('README says the color pages of the manual read the tokens', () => {
 describe('README says each component page of the manual is one board of the canvas', () => {
 	const text = readFileSync(join(root, 'README.md'), 'utf8');
 
-	it('says there is a page per board, with its pieces drawn from their galleries and its description from the README', () => {
+	it('says there is a page per board, written in docs/<board>.ts with an example file for each demo', () => {
 		expect(text).toContain('Cada tablero de componentes del canvas (01 Buttons a 09b Detail sheet; 10 Docs es el marco del manual) tiene su página en `components/`, y la lista está en `tests/repo/playground/manual/components.ts`');
-		expect(text).toContain('El campo `board` de cada pieza dice a qué tablero pertenece');
-		expect(text).toContain('los estados vivos de su galería, cada uno con su etiqueta, en el tema que elige el botón');
-		expect(text).toContain('el primer párrafo de su sección `###` de este README');
-		expect(text).toContain('El `description` de la página es la frase con que el canvas abre el tablero');
+		expect(text).toContain('La página de un tablero se escribe en `tests/repo/playground/manual/docs/<tablero>.ts`');
+		expect(text).toContain('cada ejemplo es un archivo `docs/<tablero>/<ejemplo>.svelte`, que es el código que un producto pega tal cual');
+		expect(text).toContain('La página termina con Which one y Rules cuando el tablero los tiene');
 	});
 
-	it('says each example has its code block, with the Svelte read from the file of its piece and the HTML from what it draws', () => {
-		expect(text).toContain('Cada ejemplo de una página (cada estado de una galería) trae su botón "Ver código" / "Ocultar código"');
-		expect(text).toContain('el Svelte sale del archivo de su pieza');
-		expect(text).toContain('el HTML es lo que el ejemplo dibuja en ese momento; ninguno se copia a mano');
-		expect(text).toContain('El HTML solo se ofrece (con sus pestañas) cuando el Svelte lleva script');
+	it('says each example has its code block, with the Svelte of its file and the HTML from what it draws', () => {
+		expect(text).toContain('una barra con "Ver código" / "Ocultar código"');
+		expect(text).toContain('el Svelte es el archivo del ejemplo y el HTML es lo que dibuja en ese momento');
+		expect(text).toContain('solo se ofrece cuando el Svelte lleva script');
+	});
+
+	it('says an example opens full screen on the phone, with its own address, the safe areas and a way back', () => {
+		expect(text).toContain('"Abrir a pantalla completa"');
+		expect(text).toContain('`?screen=components/selection/switch`');
+		expect(text).toContain('`env(safe-area-inset-*)`');
+		expect(text).toContain('un botón Volver que regresa a la página del componente en el ejemplo');
 	});
 });
 
