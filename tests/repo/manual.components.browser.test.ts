@@ -60,6 +60,43 @@ describe('a component of the manual: its name, its board and its description', (
 	}, 60000);
 });
 
+describe('a tab that opens the pages of the components one after another', () => {
+	// Each address of the manual asks for the files it shows and no more: a tab that goes through many pages, one after the other, runs out of requests when each one asks for hundreds
+	it('opens the 20 pages in the order of the canvas, and again in the opposite one, in the same tab, each ready', async () => {
+		const page = await openManual('components/buttons', { width: 1440, height: 900 });
+		const failed: string[] = [];
+		// A load the page still had running when the tab moves on is cancelled by the move (ERR_ABORTED in Chromium, cancelled in WebKit),
+		// as the windows of the detail sheet are: that is the navigation, not a request the page could not make
+		page.raw.on('requestfailed', (request) => {
+			const why = request.failure()?.errorText ?? '';
+			if (!/ERR_ABORTED|cancel/i.test(why)) failed.push(`${request.url()} ${why}`);
+		});
+		try {
+			for (const one of [...boards, ...[...boards].reverse()]) {
+				await page.raw.goto(page.raw.url().replace(/doc=[^&]*/, `doc=${one.path}`));
+				await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached', timeout: 30000 });
+				expect(await page.raw.textContent('[data-board]'), one.path).toContain(one.board);
+			}
+			expect(failed).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	}, 240000);
+
+	it('asks for fewer than 100 files to draw a page, however many pieces and pages the manual has', async () => {
+		const page = await openManual('components/buttons', { width: 1440, height: 900 });
+		let asked = 0;
+		page.raw.on('request', () => asked++);
+		try {
+			await page.raw.goto(page.raw.url().replace(/doc=[^&]*/, 'doc=components/feedback'));
+			await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached', timeout: 30000 });
+			expect(asked).toBeLessThan(100);
+		} finally {
+			await page.close();
+		}
+	}, 90000);
+});
+
 describe('the live states of a component, each with its label', () => {
 	it('draws a section for every piece of the board, in order, with every state of its gallery under its label', async () => {
 		const page = await openManual('components/selection', { width: 1440, height: 900 });

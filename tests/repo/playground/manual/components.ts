@@ -33,8 +33,8 @@ export const boards: Board[] = [
 /** The boards of Foundations where the canvas draws a few pieces (the icon, the tooltip, the screens of a flow): they have a page of their own in Foundations, not in Components. */
 export const foundationBoards = ['13 Iconography', '14 Accessibility', '15b Screen flows'];
 
+/** The board of the frame of the manual itself (10 Docs): it has no page of components, but its pieces (the code block, On this page) have their gallery in the playground. */
+export const frameBoards = ['10 Docs'];
+
 /** The board of the canvas a page of components shows. */
 export const boardOf = (path: string): string | undefined => boards.find((one) => one.path === path)?.board;
-
-/** The board of the frame of the manual (10 Docs): the pieces it draws, such as On this page, have a gallery but no page of components, because the manual is made of them. */
-export const frameBoards = ['10 Docs'];

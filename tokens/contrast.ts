@@ -18,6 +18,7 @@ export type Pair = { foreground: Spot; background: Spot; weight?: Weight; piece?
 
 const status = ['danger', 'success', 'warning', 'info'];
 const surfaces = ['surface', 'surface-alt', 'surface-raised', 'surface-inset'];
+const code = ['code-keyword', 'code-tag', 'code-attr', 'code-string'];
 
 /** Percent of the status color that tints its own background, by piece: notice and toast 10 (warning 12), badge and tag 12. */
 const tints: Record<string, (kind: string) => number> = {
@@ -48,6 +49,7 @@ export function pairs(tokens: Tokens): Pair[] {
 			}),
 		),
 		text('danger', { role: 'danger', percent: 16, over: 'surface' }),
+		...code.map((name) => ({ ...text(name, 'surface-alt'), piece: 'code block' })),
 		...accents.flatMap((name) => [text(`accent:${name}`, 'surface'), text(`accent:${name}`, { role: `accent:${name}`, percent: 12, over: 'surface' })]),
 	];
 }

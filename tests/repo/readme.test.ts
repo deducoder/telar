@@ -168,6 +168,18 @@ describe('README says how to import each component and which texts the product p
 		expect(components).toMatch(/ningún componente trae texto propio/i);
 	});
 
+	it('explains the CodeBlock: its tabs, its syntax tokens, the copy of the chosen tab and the 2 s of "Copiado"', () => {
+		const block = entry('CodeBlock');
+		expect(block).toContain('`svelte`');
+		expect(block).toContain('`html`');
+		expect(block).toMatch(/pestañas Svelte y HTML/);
+		expect(block).toContain('`--code-keyword`, `--code-tag`, `--code-attr` y `--code-string`');
+		expect(block).toMatch(/nunca se cortan ni se parten/);
+		expect(block).toMatch(/código de la pestaña elegida/);
+		expect(block).toMatch(/por 2 s/);
+		expect(block).toContain('`compact`');
+	});
+
 	it('says the CSS-only pieces are used with their t-* classes and have no component', () => {
 		expect(components).toMatch(/solo CSS/i);
 		expect(components).toMatch(/clases `t-\*`/);
@@ -506,6 +518,13 @@ describe('README says each component page of the manual is one board of the canv
 		expect(text).toContain('los estados vivos de su galería, cada uno con su etiqueta, en el tema que elige el botón');
 		expect(text).toContain('el primer párrafo de su sección `###` de este README');
 		expect(text).toContain('El `description` de la página es la frase con que el canvas abre el tablero');
+	});
+
+	it('says each example has its code block, with the Svelte read from the file of its piece and the HTML from what it draws', () => {
+		expect(text).toContain('Cada ejemplo de una página (cada estado de una galería) trae su botón "Ver código" / "Ocultar código"');
+		expect(text).toContain('el Svelte sale del archivo de su pieza');
+		expect(text).toContain('el HTML es lo que el ejemplo dibuja en ese momento; ninguno se copia a mano');
+		expect(text).toContain('El HTML solo se ofrece (con sus pestañas) cuando el Svelte lleva script');
 	});
 });
 
