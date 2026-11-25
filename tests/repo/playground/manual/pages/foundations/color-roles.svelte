@@ -14,6 +14,7 @@
 		{ title: 'Text and lines', names: ['text', 'text-muted', 'line', 'line-strong'] },
 		{ title: 'Accent', names: ['accent', 'on-accent', 'accent-tint'] },
 		{ title: 'Status', names: ['danger', 'success', 'warning', 'info'] },
+		{ title: 'Code', names: ['code-keyword', 'code-tag', 'code-attr', 'code-string'] },
 		{ title: 'Tints, depth and state', names: ['tint-anil', 'tint-teja', 'tint-encino', 'elevation', 'elevation-filter', 'shadow-float', 'veil', 'state-to'] }
 	];
 	const uses: Record<string, string> = {
@@ -32,6 +33,10 @@
 		success: 'Confirmaciones.',
 		warning: 'Un estado que se espera o se resuelve (bloqueo, cuenta desactivada).',
 		info: 'Avisos y toasts informativos. Nunca una acción.',
+		'code-keyword': 'Palabras clave del código de un ejemplo, sobre el bloque de código (surface-alt). Signos, comentarios y números de línea usan text-muted.',
+		'code-tag': 'Etiquetas y componentes del código.',
+		'code-attr': 'Atributos y propiedades del código.',
+		'code-string': 'Textos entre comillas del código.',
 		'tint-anil': 'Fondo de tarjeta destacada, con texto text.',
 		'tint-teja': 'Fondo de tarjeta destacada, con texto text.',
 		'tint-encino': 'Fondo de tarjeta destacada, con texto text.',

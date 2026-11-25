@@ -73,4 +73,16 @@ describe('WCAG contrast of text and accents', () => {
 		roleNamed(tokens, 'warning').value = { light: '#a05a00', dark: '#ffb74d' };
 		expect(contrastFailures(tokens).some((line) => line.includes('warning on warning 12% over surface (tag)'))).toBe(true);
 	});
+
+	it('gives the four colors of the code a value in light and in dark, each over 4.5:1 on the code block (surface-alt)', () => {
+		const tokens = real();
+		for (const name of ['code-keyword', 'code-tag', 'code-attr', 'code-string']) {
+			const role = roleNamed(tokens, name);
+			expect(role?.value, name).toEqual({ light: expect.stringMatching(/^#[0-9a-f]{6}$/i), dark: expect.stringMatching(/^#[0-9a-f]{6}$/i) });
+			role.value = { light: '#d4cfca', dark: '#3b3733' };
+			const failures = contrastFailures(tokens);
+			expect(failures.some((line) => line.startsWith(`light: ${name} on surface-alt (code block) is`)), `light ${name}`).toBe(true);
+			expect(failures.some((line) => line.startsWith(`dark: ${name} on surface-alt (code block) is`)), `dark ${name}`).toBe(true);
+		}
+	});
 });
