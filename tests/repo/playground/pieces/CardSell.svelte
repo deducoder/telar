@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Photo card that sells',
-		board: '05 Surfaces',
+		board: '05d Photo cards',
 		states: [
 			'Default',
 			'With promotion',

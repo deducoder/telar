@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Optional list',
-		board: '05 Surfaces',
+		board: '04c Disclosure',
 		states: [
 			'Open',
 			'Folded'

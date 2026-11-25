@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Flow screen',
-		board: '06 Page',
+		board: '15b Screen flows',
 		states: [
 			'High line',
 			'With text action'

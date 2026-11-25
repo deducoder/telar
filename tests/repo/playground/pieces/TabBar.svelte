@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Tab bar',
-		board: '06 Page',
+		board: '06 Navigation',
 		states: [
 			'First active',
 			'With count',

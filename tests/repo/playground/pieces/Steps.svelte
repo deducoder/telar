@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Steps',
-		board: '05 Surfaces',
+		board: '06c Tracker compact',
 		states: [
 			'First step',
 			'Halfway',

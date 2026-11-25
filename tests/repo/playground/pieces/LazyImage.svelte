@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Lazy image',
-		board: '05 Surfaces',
+		board: '08 Images',
 		states: [
 			'1x1',
 			'4x3',

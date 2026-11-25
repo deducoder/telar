@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Time left',
-		board: '05 Surfaces',
+		board: '09b Detail sheet',
 		states: [
 			'With time',
 			'Running out',

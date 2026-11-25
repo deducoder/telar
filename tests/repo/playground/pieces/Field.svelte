@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Field',
-		board: '03 Fields',
+		board: '03 Inputs',
 		states: [
 			'Default',
 			'Focus',

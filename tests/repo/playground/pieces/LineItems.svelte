@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Line items',
-		board: '04 Lists',
+		board: '04b Line items',
 		states: [
 			'Line',
 			'Several lines',

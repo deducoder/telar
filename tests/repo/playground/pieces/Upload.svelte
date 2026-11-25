@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Upload',
-		board: '03 Fields',
+		board: '08 Images',
 		states: [
 			'Empty',
 			'Uploading',

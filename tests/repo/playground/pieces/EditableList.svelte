@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Editable list',
-		board: '04 Lists',
+		board: '03 Inputs',
 		states: [
 			'With items',
 			'With error',
