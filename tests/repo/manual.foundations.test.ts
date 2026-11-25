@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { familyName, modes, tokens, voices, type FoundationTokens } from './playground/manual/foundations/foundations';
+import { familyName, modes, phoneMax, sample, scales, sizeOf, tokens, voices, type FoundationTokens } from './playground/manual/foundations/foundations';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const copy = (): FoundationTokens => JSON.parse(JSON.stringify(tokens));
@@ -27,11 +27,41 @@ describe('the type of the manual is the tokens of the repository', () => {
 
 	it('never writes a color or a font of its own: the pages and their pieces carry no hex literal and no family name in their code', () => {
 		const root = join(here, 'playground/manual');
-		const files = ['foundations/Modes.svelte', 'foundations/foundations.ts', 'pages/foundations/typography.svelte'];
+		const files = ['foundations/Modes.svelte', 'foundations/foundations.ts', 'foundations/Sample.svelte', 'pages/foundations/typography.svelte', 'pages/foundations/type-scale.svelte'];
 		for (const file of files.filter((one) => existsSync(join(root, one)))) {
 			const code = readFileSync(join(root, file), 'utf8').replace(/<\/?code>/g, '');
 			expect(code, file).not.toMatch(/#[0-9a-f]{6}\b/i);
 			expect(code.replace(/^.*(?:lede=|<p>|<li>|Plex).*$/gm, ''), file).not.toMatch(/"IBM Plex (Serif|Sans|Mono)"/);
 		}
+	});
+});
+
+describe('the type scale of the manual is the tokens of the repository', () => {
+	const style = (name: string) => scales(tokens).flatMap((scale) => scale.styles).find((one) => one.name === name)!;
+
+	it('reads the three scales of the tokens in order and writes each size as the canvas does: size and line height', () => {
+		expect(scales(tokens).map((scale) => [scale.name, scale.styles.length])).toEqual([['interface', 8], ['editorial', 7], ['data', 3]]);
+		expect(sizeOf(style('screen-title'))).toBe('28/32');
+		expect(sizeOf(style('display'))).toBe('72/76');
+		expect(sizeOf(style('table-head'))).toBe('14/20');
+	});
+
+	it('sets a sample in the font of its voice, with its size, its weight and its spacing, and in the phone size when the style has one', () => {
+		expect(sample(style('screen-title'))).toMatchObject({ 'font-family': 'var(--font-title)', 'font-size': '28px', 'line-height': '32px', 'font-weight': '400' });
+		expect(sample(style('figure'))).toMatchObject({ 'font-family': 'var(--font-text)', 'font-weight': '500', 'font-variant-numeric': 'tabular-nums' });
+		expect(sample(style('display'), true)).toMatchObject({ 'font-family': 'var(--font-serif)', 'font-size': '44px', 'line-height': '48px', 'letter-spacing': '-1px' });
+		expect(sample(style('display-italic'))['font-style']).toBe('italic');
+		expect(sample(style('subtitle'), true)['font-size']).toBe('24px');
+		expect(sample(style('code'))['font-family']).toBe('var(--font-mono)');
+	});
+
+	it('shows a new size of a token with no copy, and takes the width of a phone from the first breakpoint of Layout', () => {
+		const changed = copy();
+		changed.type.interface[0].fontSize = '30px';
+		changed.layout.breakpoints[0].max = '479px';
+		expect(sample(changed.type.interface[0])['font-size']).toBe('30px');
+		expect(sizeOf(changed.type.interface[0])).toBe('30/32');
+		expect(phoneMax(tokens)).toBe('599px');
+		expect(phoneMax(changed)).toBe('479px');
 	});
 });

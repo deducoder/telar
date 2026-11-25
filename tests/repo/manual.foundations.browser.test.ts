@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
-import { modes, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
+import { modes, scales, sizeOf, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
 
 afterAll(closeHarness);
 
@@ -51,6 +51,68 @@ describe('Typography', () => {
 			expect(await page.raw.locator('[data-example="families"][data-panel]').count()).toBe(2);
 		} finally {
 			await page.close();
+		}
+	}, 60000);
+});
+
+describe('Type scale', () => {
+	const styles = scales(tokens).flatMap((scale) => scale.styles);
+
+	it('lists every style of the three scales with its size, and sets its sample in exactly that size, weight and font', async () => {
+		const page = await read('type-scale', 'light');
+		try {
+			expect(await page.raw.textContent('h1')).toBe('Type scale');
+			const rows = await page.raw.$$eval('tr[data-style]', (nodes) =>
+				nodes.map((row) => {
+					const sample = row.querySelector('.sample') as HTMLElement;
+					const live = getComputedStyle(sample);
+					return { name: (row as HTMLElement).dataset.style!, size: row.querySelector('[data-size]')!.textContent!.trim(), fontSize: live.fontSize, lineHeight: live.lineHeight, weight: live.fontWeight, family: live.fontFamily };
+				})
+			);
+			expect(rows.map((row) => row.name)).toEqual(styles.map((one) => one.name));
+			for (const [index, one] of styles.entries()) {
+				expect(rows[index].size, one.name).toBe(sizeOf(one));
+				expect(rows[index].fontSize, one.name).toBe(one.fontSize);
+				expect(rows[index].lineHeight, one.name).toBe(one.lineHeight);
+				expect(rows[index].weight, one.name).toBe(String(one.fontWeight));
+			}
+			// Nothing is under the minimum the tokens ask for
+			for (const row of rows) expect(parseFloat(row.fontSize)).toBeGreaterThanOrEqual(parseFloat(tokens.type.minSize));
+			expect(rows.find((row) => row.name === 'screen-title')!.family).toContain('IBM Plex Serif');
+			expect(rows.find((row) => row.name === 'text')!.family).toContain('IBM Plex Sans');
+			expect(rows.find((row) => row.name === 'code')!.family).toContain('IBM Plex Mono');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('shows the interface scale in light and in dark with the text color of each, whatever the theme the page is open in', async () => {
+		const page = await read('type-scale', 'dark');
+		try {
+			const panels = await page.raw.$$eval('[data-example="both-modes"][data-panel]', (nodes) => nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, color: getComputedStyle(node.querySelector('.sample')!).color, styles: [...node.querySelectorAll('.sample')].map((sample) => (sample as HTMLElement).dataset.style!) })));
+			expect(panels.map((panel) => panel.mode)).toEqual(['light', 'dark']);
+			expect(panels[0].color).toBe(rgb('#141210'));
+			expect(panels[1].color).toBe(rgb('#f9f4ee'));
+			expect(panels[0].styles).toEqual(['screen-title', 'section-title', 'text', 'caption', 'figure', 'title', 'body']);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('takes the phone size of the editorial scale at 390, and does not scroll sideways', async () => {
+		const page = await read('type-scale', 'light', 390, 844);
+		try {
+			const display = await page.raw.$eval('tr[data-style="display"] .sample', (node) => [getComputedStyle(node).fontSize, getComputedStyle(node).lineHeight]);
+			expect(display).toEqual(['44px', '48px']);
+			expect(await fits(page)).toBe(true);
+		} finally {
+			await page.close();
+		}
+		const wide = await read('type-scale', 'light');
+		try {
+			expect(await wide.raw.$eval('tr[data-style="display"] .sample', (node) => getComputedStyle(node).fontSize)).toBe('72px');
+		} finally {
+			await wide.close();
 		}
 	}, 60000);
 });

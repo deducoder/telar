@@ -30,6 +30,7 @@ export type FoundationTokens = {
 		readingMeasure: { characters: number; maxWidth: string };
 		minSize: string;
 	};
+	layout: { breakpoints: { name: string; min?: string; max?: string; columns: number; margin: string; gutter: string; container: string; section: string; navigation: string }[] };
 };
 
 /** The tokens of the repository, read when the manual is built: a change in `tokens/tokens.json` is a change of every page that reads this. */
@@ -66,18 +67,26 @@ const variables: Record<string, string> = { 'font-title': 'var(--font-title)', '
 /** `28/32`: the size and the line height of a style as the canvas writes them. */
 export const sizeOf = (style: Pick<TextStyle, 'fontSize' | 'lineHeight'>): string => `${parseFloat(style.fontSize)}/${parseFloat(style.lineHeight)}`;
 
-/** The CSS custom properties a sample takes for a style; its stylesheet turns them into the font, and into the phone size under the first breakpoint. */
-export function sample(style: TextStyle): Record<string, string> {
-	const [mobileSize, mobileLine] = style.mobile ? style.mobile.split('/').map((one) => `${one}px`) : [style.fontSize, style.lineHeight];
+/** The CSS a sample takes for a style: its font, its size and line height (the phone ones when `phone`), its weight and its spacing. */
+export function sample(style: TextStyle, phone = false): Record<string, string> {
+	const [size, line] = phone && style.mobile ? style.mobile.split('/').map((one) => `${one}px`) : [style.fontSize, style.lineHeight];
 	return {
-		'--s-family': variables[style.family],
-		'--s-size': style.fontSize,
-		'--s-line': style.lineHeight,
-		'--s-m-size': mobileSize,
-		'--s-m-line': mobileLine,
-		'--s-weight': String(style.fontWeight),
-		'--s-style': style.fontStyle ?? 'normal',
-		'--s-spacing': style.letterSpacing ?? 'normal',
-		'--s-numeric': style.fontVariantNumeric ?? 'normal'
+		'font-family': variables[style.family],
+		'font-size': size,
+		'line-height': line,
+		'font-weight': String(style.fontWeight),
+		'font-style': style.fontStyle ?? 'normal',
+		'letter-spacing': style.letterSpacing ?? 'normal',
+		'font-variant-numeric': style.fontVariantNumeric ?? 'normal'
 	};
 }
+
+/** The scales of Type scale, in the order the canvas gives them. */
+export const scales = (input: FoundationTokens): { name: 'interface' | 'editorial' | 'data'; styles: TextStyle[] }[] => [
+	{ name: 'interface', styles: input.type.interface },
+	{ name: 'editorial', styles: input.type.editorial },
+	{ name: 'data', styles: input.type.data }
+];
+
+/** The widest a phone is, from the first breakpoint of Layout: the sizes of the editorial scale that have a phone size take it under this. */
+export const phoneMax = (input: FoundationTokens): string => input.layout.breakpoints[0].max!;
