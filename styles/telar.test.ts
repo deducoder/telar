@@ -69,6 +69,13 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-tabbar-ind,.t-seg-ind{transition:none}');
 	});
 
+	it('has the top bar of 10 Docs: 64 high, 56 when compact, with the search as a pill of 280', () => {
+		for (const name of ['t-topbar', 't-topbar-brand', 't-topbar--compact', 't-search']) expect(expected).toContain(name);
+		expect(css).toContain('.t-topbar{display:flex;align-items:center;gap:12px;height:64px;padding:0 24px;');
+		expect(css).toContain('.t-topbar--compact{height:56px;gap:4px;padding:0 8px}');
+		expect(css).toMatch(/\.t-search\{display:flex;align-items:center;gap:8px;width:280px;height:44px;[^}]*border-radius:var\(--radius-pill\)/);
+	});
+
 	it('has what the canvas added in v111: one transparent input over the code boxes', () => {
 		expect(css).toContain('.t-code-input{position:relative;');
 		expect(css).toMatch(/\.t-code-input>input\{position:absolute;inset:0;[^}]*opacity:0;font-size:16px;/);
