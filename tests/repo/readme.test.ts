@@ -478,3 +478,11 @@ describe('README says where the decisions of the detail sheet go', () => {
 		expect(panel).toContain('en la hoja de teléfono y tableta no hay botón de opciones');
 	});
 });
+
+describe('README says in which language the controls of the manual are', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says they are in Spanish, as in the canvas, unlike the rest of the playground', () => {
+		expect(readme).toMatch(/Los controles del manual \(Menú, Buscar, el tema y la marca "Documentación"\) van en español, como en el canvas/);
+	});
+});
