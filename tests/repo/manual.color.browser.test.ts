@@ -139,3 +139,45 @@ describe('the contrast of the color roles', () => {
 		}
 	}, 60000);
 });
+
+describe('the accent palette', () => {
+	it('shows the nine accents with their token, their light and dark values and the contrast of the text over them, over their tint and as text', async () => {
+		const page = await read('dark', 'accent-palette');
+		try {
+			const rows = accentRows(tokens);
+			expect(await page.raw.$$eval('tr[data-accent]', (nodes) => nodes.map((node) => (node as HTMLElement).dataset.accent))).toEqual(rows.map((row) => row.name));
+			const found = await tones(page);
+			for (const row of rows)
+				for (const mode of modes) {
+					const accent = found.find((one) => one.accent === row.name && one.mode === mode && one.token === '--accent')!;
+					expect(accent.value).toBe(row.value[mode]);
+					expect(accent.shown).toBe(row.value[mode]);
+					expect(found.find((one) => one.accent === row.name && one.mode === mode && one.token === '--accent-tint')!.value).toBe(row.tint[mode]);
+				}
+			const cells = await page.raw.$$eval('tr[data-accent] [data-ratio], tr[data-tint] [data-ratio], tr[data-text] [data-ratio]', (nodes) => nodes.map((node) => ({ ratio: Number((node as HTMLElement).dataset.ratio), pass: (node as HTMLElement).dataset.pass, needed: (node as HTMLElement).dataset.needed })));
+			// 9 accents x (on accent, over tint, over surface, over surface-alt) x 2 modes
+			expect(cells).toHaveLength(9 * 4 * 2);
+			expect(cells.every((cell) => cell.pass === 'true' && cell.needed === '4.5')).toBe(true);
+			const onText = await page.raw.textContent('tr[data-accent="anil"]');
+			expect(onText).toContain('Añil');
+			expect(onText).toContain(`${show(rows[0].onAccent.light.ratio)}:1`);
+			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('the color pages on a phone', () => {
+	for (const path of pages) {
+		it(`${path} does not scroll sideways at 360: its tables scroll inside the page`, async () => {
+			const page = await openManual(`foundations/${path}`, { width: 360, height: 760 });
+			try {
+				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+				expect(await page.raw.locator('.scroll').count()).toBeGreaterThan(0);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+});
