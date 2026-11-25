@@ -13,7 +13,7 @@ const tones = (page: Awaited<ReturnType<typeof read>>) =>
 	page.raw.$$eval('.tone', (nodes) => nodes.map((node) => ({ token: (node as HTMLElement).dataset.token!, mode: (node as HTMLElement).dataset.mode!, accent: (node as HTMLElement).dataset.accent, value: (node as HTMLElement).dataset.value!, shown: node.querySelector('code')!.textContent!, dot: (node.querySelector('i') as HTMLElement | null)?.style.backgroundColor ?? null })));
 
 /** The pages whose values are the tokens' as they are, with no accent of their own. */
-const livePages = ['brand-palette', 'ui-neutrals'];
+const livePages = ['brand-palette', 'ui-neutrals', 'color-roles'];
 
 const rgb = (hex: string) => {
 	const [r, g, b] = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
@@ -94,4 +94,48 @@ describe('the colors of the manual in light and in dark', () => {
 			}
 		}
 	}, 120000);
+});
+
+describe('the contrast of the color roles', () => {
+	for (const mode of modes) {
+		it(`shows, for every role with a text over a background, the ratio computed from its values and whether it reaches 4.5:1, opened in ${mode}`, async () => {
+			const page = await read(mode, 'color-roles');
+			try {
+				const cells = await page.raw.$$eval('tr[data-role] [data-ratio]', (nodes) =>
+					nodes.map((node) => ({ role: node.closest('tr')!.dataset.role!, mode: (node as HTMLElement).dataset.mode!, ratio: Number((node as HTMLElement).dataset.ratio), needed: Number((node as HTMLElement).dataset.needed), pass: (node as HTMLElement).dataset.pass === 'true', text: node.textContent!.replace(/\s+/g, ' ').trim() }))
+				);
+				const roles = ['text', 'text-muted', 'line-strong', 'accent', 'on-accent', 'accent-tint', 'danger', 'success', 'warning', 'info'];
+				expect([...new Set(cells.map((cell) => cell.role))].sort()).toEqual([...roles].sort());
+				expect(cells).toHaveLength(roles.length * 2);
+				for (const cell of cells) {
+					const expected = roleContrast(tokens, cell.role, cell.mode as Mode)!;
+					// The ratio is computed again here from the two values the page itself shows for the pair
+					const colors = palette(tokens, cell.mode as Mode);
+					expect(cell.ratio, `${cell.mode} ${cell.role}`).toBeCloseTo(ratio(colors[expected.foregroundName], colors[expected.backgroundName]), 6);
+					expect(cell.pass).toBe(cell.ratio >= cell.needed);
+					expect(cell.text).toBe(`${show(cell.ratio)}:1 · ${cell.pass ? 'cumple' : 'no cumple'} ${cell.needed}:1`);
+				}
+				expect(cells.find((cell) => cell.role === 'text' && cell.mode === 'light')!.text).toBe('17.1:1 · cumple 4.5:1');
+				expect(cells.find((cell) => cell.role === 'line-strong' && cell.mode === 'dark')!.needed).toBe(3);
+				expect(cells.filter((cell) => cell.needed === 4.5).every((cell) => cell.pass)).toBe(true);
+				for (const colored of await page.raw.$$eval('[data-pass]', (nodes) => nodes.map((node) => [(node as HTMLElement).dataset.pass, node.className]))) expect(colored[1]).toBe(colored[0] === 'true' ? 'pass' : 'fail');
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+
+	it('lists every role of the tokens with its light and dark value, and every surface, text, accent, status and tint of them', async () => {
+		const page = await read('light', 'color-roles');
+		try {
+			const shown = await page.raw.$$eval('tr[data-role]', (rows) => rows.map((row) => (row as HTMLElement).dataset.role!));
+			const roles = tokens.color.roles.map((role) => role.name);
+			for (const name of roles) expect(shown, name).toContain(name);
+			for (const name of listed(tokens).filter((name) => /^(elevation|shadow)/.test(name))) expect(shown, name).toContain(name);
+			expect((await tones(page)).filter((found) => found.token === '--surface-raised').map((found) => found.value)).toEqual([tone(tokens, 'surface-raised', 'light').value, tone(tokens, 'surface-raised', 'dark').value]);
+			expect(await page.raw.$$eval('tr[data-role="accent-tint"] [data-ratio]', (nodes) => nodes.length)).toBe(2);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });
