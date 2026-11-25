@@ -5,7 +5,7 @@
 	import { exampleOfDemo, htmlOf } from '../code';
 
 	/** An example of a page of components: its stage, its caption and, under it, the bar with its code and the link to its gallery in the playground. */
-	let { id, demo, piece, caption, screen, mode }: { id: string; demo: { component: Component; source: string }; piece: string; caption?: string; screen?: number; mode: 'light' | 'dark' } = $props();
+	let { id, demo, piece, caption, screen, phone, mode }: { id: string; demo: { component: Component; source: string }; piece: string; caption?: string; screen?: number; phone?: { gap: number; scrolled?: number }; mode: 'light' | 'dark' } = $props();
 
 	const uid = $props.id();
 	const Demo = $derived(demo.component);
@@ -26,10 +26,13 @@
 </script>
 
 <div class="demo" data-demo={id}>
-	<div class="stage" class:screen={screen !== undefined} style:height={screen === undefined ? undefined : `${screen}px`} data-stage bind:this={stage}>
+	<div class="stage" class:screen={screen !== undefined} class:phone={phone !== undefined} style:height={screen === undefined ? undefined : `${screen}px`} style:--gap={phone ? `${phone.gap}px` : undefined} style:--lift={phone?.scrolled === undefined ? undefined : `${phone.scrolled - 52}px`} data-stage bind:this={stage}>
+		{#if phone}<div class="sb" data-chrome aria-hidden="true"><span>9:41</span><span class="sbr"></span></div>{/if}
 		<Demo />
-		{#if caption}<span class="t-help" data-caption>{caption}</span>{/if}
+		{#if phone}<div class="hi" data-chrome aria-hidden="true"></div>{/if}
+		{#if caption && !phone}<span class="t-help" data-caption>{caption}</span>{/if}
 	</div>
+	{#if caption && phone}<span class="t-help caption" data-caption>{caption}</span>{/if}
 	<div class="bar" data-bar>
 		<button type="button" class="t-btn t-btn--text t-btn--small" aria-expanded={open} aria-controls="{uid}-code" onclick={() => (open = !open)}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={open ? CHEVRON_UP : CHEVRON_DOWN} /></svg>
@@ -75,7 +78,69 @@
 	}
 	.stage.screen > :global(*) {
 		max-width: none;
+		width: auto;
 		align-self: stretch;
+	}
+	/* A screen of a phone: its box, its status bar and its home indicator are the manual's; the blocks of the screen stack inside it, and what is positioned (tab bar, button) sits against the phone */
+	.stage.phone {
+		position: relative;
+		overflow: hidden;
+		transform: translateZ(0);
+		display: flex;
+		flex-direction: column;
+		gap: var(--gap, 16px);
+		width: 360px;
+		max-width: calc(100% - 32px);
+		height: 760px;
+		margin: 24px auto;
+		padding: 52px 16px 120px;
+		border-radius: 40px;
+		background: var(--surface);
+		box-shadow: 0 0 0 1px var(--line);
+		color: var(--text);
+	}
+	.stage.phone > :global(*) {
+		max-width: none;
+		width: auto;
+		align-self: stretch;
+	}
+	.stage.phone > :global(:nth-child(2)) {
+		margin-top: var(--lift, 0);
+	}
+	.stage.phone > .sb {
+		position: absolute;
+		inset: 0 0 auto 0;
+		height: 44px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0 28px;
+		font: 600 15px/20px var(--font-text);
+		background: var(--surface);
+		z-index: 3;
+	}
+	.sbr {
+		width: 64px;
+		height: 12px;
+		border-radius: 4px;
+		background: currentColor;
+		opacity: 0.85;
+	}
+	.stage.phone > .hi {
+		position: absolute;
+		left: 50%;
+		bottom: 8px;
+		transform: translateX(-50%);
+		width: 134px;
+		height: 5px;
+		border-radius: 999px;
+		background: var(--text);
+		z-index: 3;
+	}
+	.caption {
+		display: block;
+		padding: 0 16px 16px;
+		text-align: center;
 	}
 	.stage > :global(*) {
 		max-width: 560px;

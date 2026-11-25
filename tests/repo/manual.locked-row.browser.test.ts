@@ -1,12 +1,12 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openManual } from './browser/harness';
+import { closeHarness, openPiece } from './browser/harness';
 
 afterAll(closeHarness);
 
 for (const theme of ['light', 'dark']) {
 	describe(`the Locked row page of the manual (${theme})`, () => {
 		it('shows the locked row in the two states the canvas draws, live', async () => {
-			const page = await openManual('components/locked-row', { width: 1440, height: 900, theme });
+			const page = await openPiece('LockedRow', { width: 1440, height: 900, theme });
 			try {
 				expect(await page.raw.locator('[data-state]').evaluateAll((all) => all.map((one) => one.getAttribute('data-state')))).toEqual(['Locked screen', 'In settings']);
 				const screen = page.raw.locator('[data-state="Locked screen"]');
@@ -23,7 +23,7 @@ for (const theme of ['light', 'dark']) {
 		}, 120000);
 
 		it('keeps the states inside a phone at 390 without going wider than the screen', async () => {
-			const page = await openManual('components/locked-row', { width: 390, height: 844, theme, touch: true });
+			const page = await openPiece('LockedRow', { width: 390, height: 844, theme, touch: true });
 			try {
 				expect(await page.raw.locator('[data-state]').count()).toBe(2);
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

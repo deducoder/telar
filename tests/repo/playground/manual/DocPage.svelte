@@ -46,7 +46,7 @@
 			{#if block.type === 'text'}
 				<p class="text">{@html block.text}</p>
 			{:else if block.type === 'demo'}
-				<DocDemo id={block.id} demo={docs.demos[block.id]} piece={block.piece} caption={block.caption} screen={block.screen} {mode} />
+				<DocDemo id={block.id} demo={docs.demos[block.id]} piece={block.piece} caption={block.caption} screen={block.screen} phone={block.phone} {mode} />
 			{:else if block.type === 'rules'}
 				<ul class="rules" data-rules>{#each block.items as item}<li>{@html item}</li>{/each}</ul>
 			{:else if block.type === 'table'}

@@ -160,20 +160,20 @@ describe('the theme of a component', () => {
 	const background = (page: Awaited<ReturnType<typeof openManual>>, selector: string) => page.raw.locator(selector).first().evaluate((node) => getComputedStyle(node).backgroundColor);
 
 	it('draws the states in the theme the person chooses with the button, and again in the other one', async () => {
-		const page = await openManual('components/buttons', { width: 1440, height: 900, theme: 'light' });
+		const page = await openManual('components/footer', { width: 1440, height: 900, theme: 'light' });
 		try {
-			const light = await background(page, '[data-piece="Button"] .t-btn');
+			const light = await background(page, '.telar');
 			expect(await page.raw.locator('.telar').first().getAttribute('data-theme')).toBe('light');
 			await page.raw.getByRole('button', { name: 'Usar tema oscuro' }).click();
 			expect(await page.raw.locator('.telar').first().getAttribute('data-theme')).toBe('dark');
-			const surface = (mode: string) => page.raw.evaluate(() => getComputedStyle(document.querySelector('[data-piece="Button"]')!).getPropertyValue('--surface').trim());
+			const surface = (mode: string) => page.raw.evaluate(() => getComputedStyle(document.querySelector('[data-piece="Footer"]')!).getPropertyValue('--surface').trim());
 			const dark = await surface('dark');
 			expect(dark).not.toBe('');
 			await page.raw.getByRole('button', { name: 'Usar tema claro' }).click();
 			expect(await surface('light')).not.toBe(dark);
 			// The button's color travels with a transition: read it once it is at rest
 			await page.raw.waitForFunction(() => document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== 'running'));
-			expect(await background(page, '[data-piece="Button"] .t-btn')).toBe(light);
+			expect(await background(page, '.telar')).toBe(light);
 		} finally {
 			await page.close();
 		}

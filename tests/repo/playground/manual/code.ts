@@ -101,6 +101,8 @@ function render(node: Node, depth: number): string[] {
 	if (node.nodeType === 3) return node.textContent!.trim() ? [pad + node.textContent!.trim().replace(/\s+/g, ' ')] : [];
 	if (node.nodeType !== 1) return [];
 	const element = node as Element;
+	// What the manual draws around an example (the status bar of a phone) is not the example's
+	if (element.hasAttribute('data-chrome')) return [];
 	const tag = element.tagName.toLowerCase();
 	const open = `<${tag}${attributes(element)}>`;
 	if (VOID.has(tag)) return [pad + open];
