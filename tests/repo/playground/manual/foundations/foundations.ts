@@ -30,6 +30,7 @@ export type FoundationTokens = {
 		readingMeasure: { characters: number; maxWidth: string };
 		minSize: string;
 	};
+	radius: { name: string; value: string; usage?: string }[];
 	size: { touchMin: string; buttonPrimary: string };
 	spacing: { name: string; value: string }[];
 	layout: { breakpoints: { name: string; min?: string; max?: string; columns: number; margin: string; gutter: string; container: string; section: string; navigation: string }[] };
@@ -103,3 +104,30 @@ export interface Step {
 
 /** The steps of the space scale, in the order of the tokens: a new step of `tokens.json` is a new row. */
 export const steps = (input: FoundationTokens): Step[] => input.spacing.map((one) => ({ name: one.name, value: one.value, px: parseFloat(one.value) }));
+
+export interface Radius {
+	/** `radius-card`, as the CSS variable is named without its dashes. */
+	name: string;
+	/** `card`: what the canvas calls it next to the number. */
+	short: string;
+	value: string;
+	px: number;
+	usage: string;
+}
+
+/** The five radii of the tokens, from the roundest to the least round, as the tokens list them. */
+export const radii = (input: FoundationTokens): Radius[] =>
+	input.radius.map((one) => ({ name: one.name, short: one.name.replace(/^radius-/, ''), value: one.value, px: parseFloat(one.value), usage: one.usage ?? '' }));
+
+/**
+ * The radius of a piece inside another: the one outside minus the margin, so the two curves run parallel. When that is not in the scale it is
+ * the nearest one above it (28 with a margin of 16 asks for 12, which does not exist, and takes 16). The pill is never a nested one.
+ */
+export function nested(input: FoundationTokens, outer: string, margin: number): Radius {
+	const scale = radii(input).filter((one) => one.short !== 'pill');
+	const from = scale.find((one) => one.name === outer);
+	if (!from) throw new Error(`There is no radius ${outer}`);
+	const wanted = from.px - margin;
+	const found = scale.filter((one) => one.px >= wanted).sort((a, b) => a.px - b.px)[0];
+	return found ?? scale.sort((a, b) => a.px - b.px)[0];
+}

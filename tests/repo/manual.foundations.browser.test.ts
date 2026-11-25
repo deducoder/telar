@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
-import { modes, scales, sizeOf, steps, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
+import { modes, nested, radii, scales, sizeOf, steps, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
 
 afterAll(closeHarness);
 
@@ -173,6 +173,91 @@ describe('Space', () => {
 		try {
 			expect(await fits(page)).toBe(true);
 			expect(await page.raw.locator('.scroll').count()).toBeGreaterThan(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('Radius', () => {
+	const corner = (name: string) => `getComputedStyle(${name}).borderTopLeftRadius`;
+
+	it('draws the five radii and the bleed in light and in dark, each with the radius of its token and its number and name', async () => {
+		const page = await read('radius', 'light');
+		try {
+			expect(await page.raw.textContent('h1')).toBe('Radius');
+			const panels = await page.raw.$$eval('[data-example="five"][data-panel]', (nodes) =>
+				nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, tiles: [...node.querySelectorAll('[data-radius]')].map((tile) => ({ name: (tile as HTMLElement).dataset.radius!, radius: getComputedStyle(tile).borderTopLeftRadius, text: tile.textContent!.replace(/\s+/g, ' ').trim() })) }))
+			);
+			expect(panels.map((panel) => panel.mode)).toEqual(['light', 'dark']);
+			for (const panel of panels) {
+				expect(panel.tiles.map((tile) => tile.name)).toEqual([...radii(tokens).map((one) => one.name), 'bleed']);
+				for (const one of radii(tokens)) {
+					const tile = panel.tiles.find((found) => found.name === one.name)!;
+					expect(tile.radius, one.name).toBe(one.value);
+					expect(tile.text).toContain(`${one.px} · ${one.short}`);
+				}
+				expect(panel.tiles.at(-1)).toMatchObject({ radius: '0px' });
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('lists every radius with its token, its value and the live value of that token', async () => {
+		const page = await read('radius', 'dark');
+		try {
+			const rows = await page.raw.$$eval('tr[data-radius]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.radius!, token: row.querySelector('code')!.textContent!, value: row.querySelector('[data-value]')!.textContent!.trim() })));
+			expect(rows.map((row) => row.name)).toEqual(radii(tokens).map((one) => one.name));
+			const live = await page.raw.evaluate((names) => {
+				const probe = document.createElement('i');
+				document.querySelector('.telar')!.append(probe);
+				const out: Record<string, string> = {};
+				for (const name of names) {
+					probe.style.borderTopLeftRadius = `var(--${name})`;
+					probe.style.width = '2000px';
+					probe.style.height = '2000px';
+					out[name] = getComputedStyle(probe).borderTopLeftRadius;
+				}
+				probe.remove();
+				return out;
+			}, rows.map((row) => row.name));
+			for (const one of radii(tokens)) {
+				const row = rows.find((found) => found.name === one.name)!;
+				expect(row.token).toBe(`--${one.name}`);
+				expect(row.value).toBe(String(one.px));
+				expect(live[one.name]).toBe(one.value);
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('nests a piece in another with the radius outside minus the margin, in both themes', async () => {
+		const page = await read('radius', 'light');
+		try {
+			const found = await page.raw.$$eval('[data-example="nesting"][data-panel] [data-outer]', (nodes) =>
+				nodes.map((node) => {
+					const inner = node.querySelector('[data-inner]')!;
+					return { mode: (node.closest('[data-panel]') as HTMLElement).dataset.panel!, outer: parseFloat(getComputedStyle(node).borderTopLeftRadius), inner: parseFloat(getComputedStyle(inner).borderTopLeftRadius), margin: parseFloat(getComputedStyle(node).paddingTop), asked: (node as HTMLElement).dataset.outer! };
+				})
+			);
+			expect(found.map((one) => one.mode)).toEqual(['light', 'light', 'light', 'dark', 'dark', 'dark']);
+			for (const one of found) {
+				const expected = nested(tokens, one.asked, one.margin);
+				expect(one.inner, `${one.mode} ${one.asked} ${one.margin}`).toBe(expected.px);
+			}
+			// 28 - 6 = 22 and 16 - 8 = 8 run parallel; 28 - 16 = 12 is not in the scale and takes 16
+			expect(found.slice(0, 3).map((one) => [one.outer, one.margin, one.inner])).toEqual([[28, 6, 22], [16, 8, 8], [28, 16, 16]]);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('does not scroll sideways at 390', async () => {
+		const page = await read('radius', 'dark', 390, 844);
+		try {
+			expect(await fits(page)).toBe(true);
 		} finally {
 			await page.close();
 		}

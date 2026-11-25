@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { familyName, modes, phoneMax, sample, scales, sizeOf, steps, tokens, voices, type FoundationTokens } from './playground/manual/foundations/foundations';
+import { familyName, modes, nested, radii, phoneMax, sample, scales, sizeOf, steps, tokens, voices, type FoundationTokens } from './playground/manual/foundations/foundations';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const copy = (): FoundationTokens => JSON.parse(JSON.stringify(tokens));
@@ -27,7 +27,7 @@ describe('the type of the manual is the tokens of the repository', () => {
 
 	it('never writes a color or a font of its own: the pages and their pieces carry no hex literal and no family name in their code', () => {
 		const root = join(here, 'playground/manual');
-		const files = ['foundations/Modes.svelte', 'foundations/foundations.ts', 'foundations/Sample.svelte', 'pages/foundations/typography.svelte', 'pages/foundations/type-scale.svelte', 'pages/foundations/space.svelte'];
+		const files = ['foundations/Modes.svelte', 'foundations/foundations.ts', 'foundations/Sample.svelte', 'pages/foundations/typography.svelte', 'pages/foundations/type-scale.svelte', 'pages/foundations/space.svelte', 'pages/foundations/radius.svelte'];
 		for (const file of files.filter((one) => existsSync(join(root, one)))) {
 			const code = readFileSync(join(root, file), 'utf8').replace(/<\/?code>/g, '');
 			expect(code, file).not.toMatch(/#[0-9a-f]{6}\b/i);
@@ -78,5 +78,27 @@ describe('the space of the manual is the tokens of the repository', () => {
 		changed.spacing.push({ name: 'space-48', value: '192px' });
 		expect(steps(changed).find((one) => one.name === 'space-4')).toMatchObject({ value: '20px', px: 20 });
 		expect(steps(changed)).toHaveLength(13);
+	});
+});
+
+describe('the radius of the manual is the tokens of the repository', () => {
+	it('reads the five radii with their name and their value in pixels', () => {
+		expect(radii(tokens).map((one) => [one.name, one.short, one.px])).toEqual([['radius-pill', 'pill', 999], ['radius-block', 'block', 28], ['radius-inner', 'inner', 22], ['radius-card', 'card', 16], ['radius-photo', 'photo', 8]]);
+		expect(radii(tokens)[1].usage).toBe('Un bloque que agrupa otras piezas.');
+	});
+
+	it('takes for a piece inside another the radius outside minus the margin, and the nearest one above when that is not in the scale', () => {
+		expect(nested(tokens, 'radius-block', 6).name).toBe('radius-inner');
+		expect(nested(tokens, 'radius-card', 8).name).toBe('radius-photo');
+		expect(nested(tokens, 'radius-block', 16).name).toBe('radius-card');
+		expect(nested(tokens, 'radius-block', 0).name).toBe('radius-block');
+		expect(() => nested(tokens, 'radius-nothing', 4)).toThrow('There is no radius');
+	});
+
+	it('shows a new radius of a token with no copy: the nesting follows the scale', () => {
+		const changed = copy();
+		changed.radius.find((one) => one.name === 'radius-inner')!.value = '24px';
+		expect(radii(changed)[2].px).toBe(24);
+		expect(nested(changed, 'radius-block', 6)).toMatchObject({ name: 'radius-inner', px: 24 });
 	});
 });
