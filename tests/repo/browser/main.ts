@@ -29,7 +29,7 @@ if (params.has('fixture')) {
 } else if (params.has('doc')) {
 	const path = params.get('doc')!;
 	const page = find(path);
-	mount(ManualPage, { target, props: { path, page, body: await page?.load() } });
+	mount(ManualPage, { target, props: { path, page, body: await page?.load(), version: pkg.version } });
 } else if (params.has('piece')) {
 	const name = params.get('piece')!;
 	const load = galleries[piecePath(name)];

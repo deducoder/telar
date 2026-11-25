@@ -1,22 +1,29 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
-	import Shell from '../Shell.svelte';
+	import ManualFrame from './ManualFrame.svelte';
 	import type { ManualPage } from './pages';
 
 	/** The page the address names, already loaded: `main.ts` waits for it before it says the page is ready. */
-	let { path, page, body: Body }: { path: string; page: ManualPage | undefined; body: Component | undefined } = $props();
+	let { path, page, body: Body, version }: { path: string; page: ManualPage | undefined; body: Component | undefined; version: string } = $props();
 </script>
 
-{#if page && Body}
-	<Shell eyebrow={page.group} title={page.title}>
-		{#snippet children()}
-			<main><Body /></main>
-		{/snippet}
-	</Shell>
-{:else}
-	<Shell eyebrow="Manual" title="Not found">
-		{#snippet children(mode)}
-			<main><p>No hay una página llamada {path}. <a class="t-link" href="?doc=start&theme={mode}">Volver al inicio</a></p></main>
-		{/snippet}
-	</Shell>
-{/if}
+<ManualFrame {version} current={page}>
+	{#snippet children(mode)}
+		<main>
+			{#if page && Body}
+				<h1>{page.title}</h1>
+				<Body />
+			{:else}
+				<h1>Not found</h1>
+				<p>No hay una página llamada {path}. <a class="t-link" href="?doc=start&theme={mode}">Volver al inicio</a></p>
+			{/if}
+		</main>
+	{/snippet}
+</ManualFrame>
+
+<style>
+	h1 {
+		margin: 8px 0 12px;
+		font: 400 44px/52px var(--font-title);
+	}
+</style>
