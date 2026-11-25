@@ -11,6 +11,8 @@
 		only: undefined,
 		inline: INLINE_PIECES.includes(section.name)
 	});
+	// What an example needs to show its code: the file of its piece. `State` reads it, so the code is not tied to how the page lays the states out
+	setContext('piece-code', { source: section.source });
 	const Gallery = $derived(section.gallery);
 </script>
 
