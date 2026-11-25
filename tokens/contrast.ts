@@ -77,7 +77,7 @@ export function minimum(contrast: Contrast, weight: Weight = {}): number {
 	return large ? contrast.largeText : contrast.text;
 }
 
-function colors(tokens: Tokens, mode: Mode): Record<string, string> {
+export function colors(tokens: Tokens, mode: Mode): Record<string, string> {
 	const found: Record<string, string> = {};
 	const all = [...tokens.color.brand, ...tokens.color.primitives, ...tokens.color.roles];
 	const resolve = (value: string | number | Paired): string | undefined => {
@@ -97,7 +97,7 @@ function colors(tokens: Tokens, mode: Mode): Record<string, string> {
 	return found;
 }
 
-function mix(foreground: string, percent: number, background: string): string {
+export function mix(foreground: string, percent: number, background: string): string {
 	const [a, b] = [hex(foreground), hex(background)];
 	const channels = a.map((channel, index) => Math.round((channel * percent) / 100 + b[index] * (1 - percent / 100)));
 	return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
