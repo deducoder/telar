@@ -3,6 +3,7 @@
 	import Theme from '../../../../components/Theme.svelte';
 	import { icons } from '../icons';
 	import { playgroundTheme, THEME_KEY } from '../theme.svelte';
+	import { stayInPlace } from './place';
 	import { address } from './routes';
 
 	/** An example of a page of components on a screen of its own: what the phone opens full screen from a page of the manual. */
@@ -14,7 +15,8 @@
 </script>
 
 <Theme storageKey={THEME_KEY} bind:choice={theme.choice} {...theme.attrs}>
-	<div class="screen" data-screen={id}>
+	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (it only keeps the links of the example from leaving the screen; its own way back still leaves) -->
+	<div class="screen" data-screen={id} onclick={(event) => (event.target as Element).closest('.back') || stayInPlace(event)}>
 		<a class="t-iconbtn back" href={back} aria-label="Volver">
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={icons.back} /></svg>
 		</a>
