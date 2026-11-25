@@ -40,6 +40,10 @@
   --tint-encino:var(--encino-tinte);
   --veil:rgba(20,18,16,.4);
   --state-to:var(--tinta);
+  --code-keyword:#5b2e83;
+  --code-tag:#243e92;
+  --code-attr:#7a5200;
+  --code-string:#0f5e63;
   --elevation:0 1px 2px #1412100d, 0 6px 16px #1412100f;
   --elevation-filter:drop-shadow(0 1px 2px #1412100d) drop-shadow(0 6px 16px #1412100f);
   --shadow-float:0 8px 24px rgba(20,18,16,.16);
@@ -131,6 +135,10 @@
   --tint-encino:var(--encino-tinte-noche);
   --veil:rgba(0,0,0,.6);
   --state-to:var(--papel);
+  --code-keyword:#c9a8ef;
+  --code-tag:#a3b4f7;
+  --code-attr:#e6bf62;
+  --code-string:#7fcfcf;
   --elevation:none;
   --elevation-filter:none;
   --shadow-float:0 8px 24px rgba(0,0,0,.5);
@@ -155,6 +163,10 @@
   --tint-encino:var(--encino-tinte-noche);
   --veil:rgba(0,0,0,.6);
   --state-to:var(--papel);
+  --code-keyword:#c9a8ef;
+  --code-tag:#a3b4f7;
+  --code-attr:#e6bf62;
+  --code-string:#7fcfcf;
   --elevation:none;
   --elevation-filter:none;
   --shadow-float:0 8px 24px rgba(0,0,0,.5);
@@ -180,6 +192,10 @@
   --tint-encino:var(--encino-tinte-noche);
   --veil:rgba(0,0,0,.6);
   --state-to:var(--papel);
+  --code-keyword:#c9a8ef;
+  --code-tag:#a3b4f7;
+  --code-attr:#e6bf62;
+  --code-string:#7fcfcf;
   --elevation:none;
   --elevation-filter:none;
   --shadow-float:0 8px 24px rgba(0,0,0,.5);
@@ -205,6 +221,10 @@
   --tint-encino:var(--encino-tinte);
   --veil:rgba(20,18,16,.4);
   --state-to:var(--tinta);
+  --code-keyword:#5b2e83;
+  --code-tag:#243e92;
+  --code-attr:#7a5200;
+  --code-string:#0f5e63;
   --elevation:0 1px 2px #1412100d, 0 6px 16px #1412100f;
   --elevation-filter:drop-shadow(0 1px 2px #1412100d) drop-shadow(0 6px 16px #1412100f);
   --shadow-float:0 8px 24px rgba(20,18,16,.16);

@@ -1,11 +1,13 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
+	import OnThisPage, { type PageSection } from '../../../../components/OnThisPage.svelte';
 	import Sheet from '../../../../components/Sheet.svelte';
 	import Theme from '../../../../components/Theme.svelte';
 	import { icons } from '../icons';
 	import ManualSearch from './ManualSearch.svelte';
 	import { playgroundTheme, THEME_KEY } from '../theme.svelte';
+	import { readHeadings } from './contents';
 	import { pages, type ManualPage } from './pages';
 	import { address as addressOf, groups, home } from './routes';
 
@@ -13,7 +15,8 @@
 		version: string;
 		/** The page that is open; none when the address names a page that does not exist. */
 		current?: ManualPage;
-		children: Snippet<[mode: 'light' | 'dark', view: 'light' | 'dark' | undefined]>;
+		/** `toc` draws the row of "En esta página" where the page wants it (under its title) on a phone; on a wide screen it draws nothing, the frame keeps the rail. */
+		children: Snippet<[mode: 'light' | 'dark', view: 'light' | 'dark' | undefined, toc: Snippet]>;
 	}
 
 	let { version, current, children }: Props = $props();
@@ -35,6 +38,25 @@
 		searching = true;
 	}
 	const address = (path: string) => addressOf(path, theme.view);
+
+	// "En esta página" is read from the headings of the page, and read again if the page changes. It needs two sections to be worth a jump.
+	// The rail has room from 1024, where the third column of the grid is; below it, the row that opens a sheet
+	const wide = new MediaQuery('min-width: 1024px');
+	let main = $state<HTMLElement>();
+	let sections = $state<PageSection[]>([]);
+	$effect(() => {
+		if (!main) return;
+		const root = main;
+		const read = () => {
+			const found = readHeadings(root);
+			if (JSON.stringify(found) !== JSON.stringify(untrack(() => sections))) sections = found;
+		};
+		read();
+		const watch = new MutationObserver(read);
+		watch.observe(root, { childList: true, subtree: true, characterData: true });
+		return () => watch.disconnect();
+	});
+	const toc = $derived(sections.length >= 2 ? sections : []);
 </script>
 
 {#snippet icon(path: string)}
@@ -52,6 +74,12 @@
 	</nav>
 {/snippet}
 
+{#snippet tocRow()}
+	{#if !wide.current && toc.length}
+		<div class="tocrow"><OnThisPage sections={toc} label="En esta página" closeLabel="Cerrar" compact /></div>
+	{/if}
+{/snippet}
+
 {#snippet themeButton(plain: boolean)}
 	<button type="button" class="t-iconbtn" class:t-iconbtn--plain={plain} aria-label={theme.mode === 'dark' ? 'Usar tema claro' : 'Usar tema oscuro'} onclick={() => theme.toggle()}>
 		{@render icon(theme.mode === 'dark' ? icons.sun : icons.moon)}
@@ -67,7 +95,7 @@
 <svelte:window onkeydown={shortcut} />
 
 <Theme storageKey={THEME_KEY} bind:choice={theme.choice} {...theme.attrs}>
-	<div class="dx" class:narrow={narrow.current}>
+	<div class="dx" class:narrow={narrow.current} class:withrow={!wide.current}>
 		<header class="t-topbar" class:t-topbar--compact={narrow.current}>
 			{#if narrow.current}
 				<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Menú" aria-haspopup="dialog" aria-expanded={menuOpen} onclick={() => (menuOpen = true)}>{@render icon(icons.menu)}</button>
@@ -83,7 +111,10 @@
 		</header>
 		<div class="body">
 			{#if !narrow.current}{@render menu('menu')}{/if}
-			<div class="main">{@render children(theme.mode, theme.view)}</div>
+			<div class="main" bind:this={main}>{@render children(theme.mode, theme.view, tocRow)}</div>
+			{#if wide.current && toc.length}
+				<aside class="toc"><OnThisPage sections={toc} label="En esta página" closeLabel="Cerrar" /></aside>
+			{/if}
 		</div>
 	</div>
 	<ManualSearch bind:open={searching} narrow={narrow.current} view={theme.view} />
@@ -96,7 +127,7 @@
 
 <style>
 	/* Only the arrangement of Telar pieces: the bar stays on top, the menu beside the page. 272 | page | 224 is the grid of 10 Docs;
-	   the 224 on the right is left free for "On this page" */
+	   the 224 on the right is "On this page", which stays in view while the page goes by */
 	:global(html),
 	:global(body) {
 		margin: 0;
@@ -126,6 +157,38 @@
 	.main {
 		min-width: 0;
 		max-width: 820px;
+	}
+	.toc {
+		position: sticky;
+		top: 88px;
+		align-self: start;
+		padding-top: 16px;
+	}
+	/* A jump leaves the heading under the bar (64), or under the bar (64 or 56) and the row (72) where the row is drawn */
+	.main :global(h2),
+	.main :global(h3) {
+		scroll-margin-top: 80px;
+	}
+	.withrow .main :global(h2),
+	.withrow .main :global(h3) {
+		scroll-margin-top: 152px;
+	}
+	.narrow .main :global(h2),
+	.narrow .main :global(h3) {
+		scroll-margin-top: 144px;
+	}
+	/* The row stays under the bar while the page goes by, so it always says where the person is */
+	.tocrow {
+		position: sticky;
+		top: 64px;
+		z-index: calc(var(--z-bar) - 1);
+		padding: 8px 0;
+		background: var(--surface);
+	}
+	.narrow .tocrow {
+		top: 56px;
+		margin: 0 -16px;
+		padding: 8px 16px;
 	}
 	/* In the sheet the menu has no box of its own */
 	.sheetmenu {

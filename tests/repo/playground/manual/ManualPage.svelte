@@ -11,10 +11,11 @@
 </script>
 
 <ManualFrame {version} current={page}>
-	{#snippet children(mode, view)}
+	{#snippet children(mode, view, toc)}
 		<main>
 			{#if page && Body}
 				<h1>{page.title}</h1>
+				{@render toc()}
 				{#if page.group === 'Components'}<ComponentPage {page} {sections} {mode} />{/if}
 				<Body />
 			{:else}

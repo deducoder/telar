@@ -1,0 +1,174 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openFixture, type FixturePage } from '../tests/repo/browser/harness';
+
+afterAll(closeHarness);
+
+const wide = { width: 1440, height: 900 } as const;
+const phone = { width: 390, height: 844, touch: true } as const;
+
+/** The titles of the links marked as the section on screen. */
+const marked = (page: FixturePage) => page.raw.$$eval('nav a[aria-current]', (links) => links.map((link) => link.textContent));
+/** Where the page stands. A jump leaves a heading at its `scroll-margin-top`: 80 under the bar of a desktop, 144 under the bar and the row of a phone. */
+const scrolled = (page: FixturePage) => page.evaluate<number>('window.scrollY');
+const top = (page: FixturePage, id: string) => page.evaluate<number>(`document.getElementById('${id}').getBoundingClientRect().top`);
+/** Moves the page the way a person's scroll does, without animation, and waits for the component to answer the scroll it causes. */
+async function scrollTo(page: FixturePage, y: number) {
+	await page.raw.evaluate((to) => window.scrollTo({ top: to, behavior: 'instant' }), y);
+}
+const sectionY = (page: FixturePage, id: string, margin = 80) => page.evaluate<number>(`document.getElementById('${id}').getBoundingClientRect().top + window.scrollY - ${margin}`);
+
+for (const theme of ['light', 'dark'] as const) {
+	describe(`On this page on a desktop (${theme})`, () => {
+		it('marks the first section when the page opens, and only one', async () => {
+			const page = await openFixture('OnThisPageFixture', { ...wide, theme });
+			try {
+				expect(await marked(page)).toEqual(['Uno']);
+				expect(await page.raw.$$eval('nav a', (links) => links.map((link) => link.textContent))).toEqual(['Uno', 'Uno A', 'Dos', 'Tres', 'Cuatro']);
+				expect(await page.raw.textContent('nav .t-toc-h')).toBe('En esta página');
+				expect(await page.raw.$$eval('nav a.t-toc-sub', (links) => links.map((link) => link.textContent))).toEqual(['Uno A']);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('marks the section that is on screen as the page goes down and as it goes back up, sub-sections included', async () => {
+			const page = await openFixture('OnThisPageFixture', { ...wide, theme });
+			try {
+				for (const [id, title] of [['dos', 'Dos'], ['uno-a', 'Uno A'], ['tres', 'Tres'], ['uno', 'Uno']] as const) {
+					await scrollTo(page, await sectionY(page, id));
+					await page.raw.waitForFunction((expected) => [...document.querySelectorAll('nav a[aria-current]')].map((link) => link.textContent).join() === expected, title);
+					expect(await marked(page)).toEqual([title]);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('keeps the previous section while the next one has not reached the top', async () => {
+			const page = await openFixture('OnThisPageFixture', { ...wide, theme });
+			try {
+				await scrollTo(page, (await sectionY(page, 'dos')) - 30);
+				await page.raw.waitForFunction(() => document.querySelector('nav a[aria-current]')?.textContent === 'Uno A');
+				expect(await marked(page)).toEqual(['Uno A']);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('marks the last section at the end of the page, though it is too short to reach the top', async () => {
+			const page = await openFixture('OnThisPageFixture', { ...wide, theme });
+			try {
+				await scrollTo(page, 100000);
+				await page.raw.waitForFunction(() => document.querySelector('nav a[aria-current]')?.textContent === 'Cuatro');
+				expect(await top(page, 'cuatro')).toBeGreaterThan(80);
+				expect(await marked(page)).toEqual(['Cuatro']);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('takes the page to the section that is chosen, leaves its heading under the bar and marks it, with the address keeping it', async () => {
+			const page = await openFixture('OnThisPageFixture', { ...wide, theme });
+			try {
+				await page.raw.locator('nav a', { hasText: 'Tres' }).click();
+				await page.raw.waitForFunction(() => Math.abs(document.getElementById('tres')!.getBoundingClientRect().top - 80) < 1);
+				expect(await marked(page)).toEqual(['Tres']);
+				expect(new URL(page.raw.url()).hash).toBe('#tres');
+				await page.raw.locator('nav a', { hasText: 'Uno A' }).click();
+				await page.raw.waitForFunction(() => Math.abs(document.getElementById('uno-a')!.getBoundingClientRect().top - 80) < 1);
+				expect(await marked(page)).toEqual(['Uno A']);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('moves in a smooth scroll that has not arrived when the click returns', async () => {
+			const page = await openFixture('OnThisPageFixture', { ...wide, theme });
+			try {
+				const at = await page.raw.evaluate(() => {
+					(document.querySelector('nav a[href="#cuatro"]') as HTMLElement).click();
+					return window.scrollY;
+				});
+				expect(at).toBe(0);
+				await page.raw.waitForFunction(() => Math.abs(document.getElementById('cuatro')!.getBoundingClientRect().top - 80) < 1 || window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1);
+				expect(await scrolled(page)).toBeGreaterThan(0);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('does not animate the jump with reduced motion: the page is already there when the click returns', async () => {
+			const page = await openFixture('OnThisPageFixture', { ...wide, theme, reducedMotion: true });
+			try {
+				const target = await sectionY(page, 'dos');
+				const at = await page.raw.evaluate(() => {
+					(document.querySelector('nav a[href="#dos"]') as HTMLElement).click();
+					return window.scrollY;
+				});
+				expect(Math.abs(at - target)).toBeLessThan(1);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('opens the page at the section the address names when the headings and the list arrive after the page opened', async () => {
+			const page = await openFixture('OnThisPageFixture', { ...wide, theme, props: { late: '1' } });
+			try {
+				await page.raw.goto(`${page.raw.url().replace(/#.*/, '')}#tres`);
+				await page.raw.reload();
+				await page.raw.waitForFunction(() => Math.abs((document.getElementById('tres')?.getBoundingClientRect().top ?? 1e9) - 80) < 1);
+				await page.raw.waitForFunction(() => document.querySelector('nav a[aria-current]')?.textContent === 'Tres');
+				expect(await marked(page)).toEqual(['Tres']);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+
+	describe(`On this page on a phone (${theme})`, () => {
+		it('is a row that says the section on screen, and the list waits closed', async () => {
+			const page = await openFixture('OnThisPageFixture', { ...phone, theme, props: { compact: '1' } });
+			try {
+				expect(await page.raw.locator('nav').count()).toBe(0);
+				expect((await page.raw.textContent('.t-tocrow'))?.trim()).toBe('En esta páginaUno');
+				expect(await page.raw.getAttribute('.t-tocrow', 'aria-haspopup')).toBe('dialog');
+				expect((await page.rect('.t-tocrow')).height).toBe(56);
+				await scrollTo(page, await sectionY(page, 'dos', 144));
+				await page.raw.waitForFunction(() => document.querySelector('.t-tocrow b')?.textContent === 'Dos');
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('opens a sheet with the sections and the current one marked when the row is tapped', async () => {
+			const page = await openFixture('OnThisPageFixture', { ...phone, theme, props: { compact: '1' } });
+			try {
+				await scrollTo(page, await sectionY(page, 'tres', 144));
+				await page.raw.waitForFunction(() => document.querySelector('.t-tocrow b')?.textContent === 'Tres');
+				await page.raw.locator('.t-tocrow').tap();
+				await page.raw.waitForSelector('.t-sheet nav.t-toc--sheet');
+				expect(await page.raw.textContent('.t-sheet-head h4')).toBe('En esta página');
+				expect(await page.raw.$$eval('.t-sheet nav a', (links) => links.map((link) => link.textContent))).toEqual(['Uno', 'Uno A', 'Dos', 'Tres', 'Cuatro']);
+				expect(await page.raw.$$eval('.t-sheet nav a[aria-current]', (links) => links.map((link) => link.textContent))).toEqual(['Tres']);
+				expect(await page.raw.$$eval('.t-sheet nav a', (links) => links.map((link) => Math.round(link.getBoundingClientRect().height)))).toEqual([46, 46, 46, 46, 46]);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('closes the sheet and takes the page to the section that is tapped', async () => {
+			const page = await openFixture('OnThisPageFixture', { ...phone, theme, props: { compact: '1' }, reducedMotion: true });
+			try {
+				await page.raw.locator('.t-tocrow').tap();
+				await page.raw.waitForSelector('.t-sheet nav');
+				await page.raw.locator('.t-sheet nav a', { hasText: 'Dos' }).tap();
+				await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
+				await page.raw.waitForFunction(() => Math.abs(document.getElementById('dos')!.getBoundingClientRect().top - 144) < 1);
+				expect((await page.raw.textContent('.t-tocrow'))?.trim()).toBe('En esta páginaDos');
+				expect(new URL(page.raw.url()).hash).toBe('#dos');
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
