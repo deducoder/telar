@@ -116,3 +116,44 @@ describe('the live states of a component, each with its label', () => {
 		}
 	}, 900000);
 });
+
+describe('the theme of a component', () => {
+	const background = (page: Awaited<ReturnType<typeof openManual>>, selector: string) => page.raw.locator(selector).first().evaluate((node) => getComputedStyle(node).backgroundColor);
+
+	it('draws the states in the theme the person chooses with the button, and again in the other one', async () => {
+		const page = await openManual('components/selection', { width: 1440, height: 900, theme: 'light' });
+		try {
+			const light = await background(page, '[data-piece="Pill"] .t-pill');
+			expect(await page.raw.locator('.telar').first().getAttribute('data-theme')).toBe('light');
+			await page.raw.getByRole('button', { name: 'Usar tema oscuro' }).click();
+			expect(await page.raw.locator('.telar').first().getAttribute('data-theme')).toBe('dark');
+			const surface = (mode: string) => page.raw.evaluate(() => getComputedStyle(document.querySelector('[data-piece="Switch"]')!).getPropertyValue('--surface').trim());
+			const dark = await surface('dark');
+			expect(dark).not.toBe('');
+			await page.raw.getByRole('button', { name: 'Usar tema claro' }).click();
+			expect(await surface('light')).not.toBe(dark);
+			expect(await background(page, '[data-piece="Pill"] .t-pill')).toBe(light);
+		} finally {
+			await page.close();
+		}
+	}, 90000);
+
+	it('gives the mode of the page to the windows of the Detail sheet and changes them with the button', async () => {
+		const page = await openManual('components/detail-sheet', { width: 1440, height: 900, theme: 'light' });
+		try {
+			const frames = page.raw.locator('[data-piece="SidePanel"] iframe');
+			const total = await frames.count();
+			expect(total).toBeGreaterThan(0);
+			const modes = async () => frames.evaluateAll((nodes) => nodes.map((node) => new URL((node as HTMLIFrameElement).src).searchParams.get('theme')));
+			expect(await modes()).toEqual(Array(total).fill('light'));
+			await page.raw.getByRole('button', { name: 'Usar tema oscuro' }).click();
+			expect(await modes()).toEqual(Array(total).fill('dark'));
+			// What the window draws is the fixture of that mode, not only its address
+			const inside = page.raw.frameLocator('[data-piece="SidePanel"] iframe').first().locator('.telar');
+			await inside.waitFor({ state: 'attached', timeout: 20000 });
+			expect(await inside.getAttribute('data-theme')).toBe('dark');
+		} finally {
+			await page.close();
+		}
+	}, 90000);
+});
