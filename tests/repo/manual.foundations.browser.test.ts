@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
 import { baseSet, brandMarks } from './playground/manual/icons/icons';
+import { measure, palette, tokens, type Mode } from './playground/manual/color/color';
 
 afterAll(closeHarness);
 
@@ -41,6 +42,58 @@ describe('the iconography of the manual, in light and in dark', () => {
 				for (const name of ['chevron_right', 'arrow_back', 'expand_more', 'close', 'check_circle', 'info', 'warning', 'cancel']) expect(await page.raw.textContent('main'), name).toContain(name);
 				const rules = await page.raw.$$eval('section[data-section="rules"] li', (items) => items.length);
 				expect(rules).toBe(7);
+				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+});
+
+describe('the accessibility of the manual, in light and in dark', () => {
+	for (const [mode, width] of modes.flatMap((mode) => widths.map((width) => [mode, width] as const))) {
+		it(`shows the contrast minimums of the tokens, the focus, the labels of icon buttons and the touch targets, opened in ${mode} at ${width}`, async () => {
+			const page = await openManual('foundations/accessibility', { width, height: 900, theme: mode, touch: false });
+			try {
+				expect(await page.raw.textContent('h1')).toBe('Accessibility');
+				// The minimums are the ones of tokens.json, and the measured contrast of each pair is the one of its values
+				const { contrast } = tokens.accessibility;
+				const minimums = await page.raw.$$eval('tr[data-contrast]', (rows) => rows.map((row) => [(row as HTMLElement).dataset.contrast, (row as HTMLElement).dataset.minimum]));
+				expect(minimums).toEqual([['text', `${contrast.text}`], ['status-tint', `${contrast.text}`], ['large-text', `${contrast.largeText}`], ['control-border', `${contrast.controlBorder}`], ['focus-ring', `${contrast.focusRing}`]]);
+				for (const shown of modes) {
+					const colors = palette(tokens, shown as Mode);
+					const read = await page.raw.$$eval(`[data-measured][data-mode="${shown}"]`, (nodes) => nodes.map((node) => [(node as HTMLElement).dataset.measured, Number((node as HTMLElement).dataset.ratio)] as const));
+					expect(read.map(([name]) => name)).toEqual(['text', 'text-muted', 'line-strong']);
+					const expected = [measure(colors.text, colors.surface, 4.5), measure(colors['text-muted'], colors.surface, 4.5), measure(colors['line-strong'], colors.surface, 3)];
+					read.forEach(([, ratio], at) => expect(ratio).toBeCloseTo(expected[at].ratio, 6));
+					expect(expected.every((one) => one.pass), shown).toBe(true);
+				}
+				for (const pane of modes) {
+					// Focus: a solid ring of 1.5, in the color the control asks for; the link has none and takes the accent on its tint
+					const focus = await page.raw.$$eval(`[data-pane="${pane}"] [data-example="focus"] [data-focus]`, (nodes) => nodes.map((node) => ({ kind: (node as HTMLElement).dataset.focus, style: getComputedStyle(node).outlineStyle, width: getComputedStyle(node).outlineWidth, color: getComputedStyle(node).outlineColor, text: getComputedStyle(node).color, border: getComputedStyle(node).borderColor })));
+					expect(focus.map((one) => one.kind), pane).toEqual(['primary', 'secondary', 'link', 'name']);
+					for (const one of focus.filter((one) => one.kind === 'primary' || one.kind === 'secondary')) {
+						expect(one.style, `${pane} ${one.kind}`).toBe('solid');
+						// The ring is 1.5 in the stylesheet; the engine snaps the computed width to a device pixel
+						expect(parseFloat(one.width), `${pane} ${one.kind}`).toBeGreaterThanOrEqual(1);
+					}
+					expect(focus.find((one) => one.kind === 'link')!.style).toBe('none');
+					// A field takes the accent on its border
+					expect(focus.find((one) => one.kind === 'name')!.border, pane).not.toBe('rgba(0, 0, 0, 0)');
+					// Touch targets: real boxes of 44, 56 and 52
+					const boxes = await page.raw.$$eval(`[data-pane="${pane}"] [data-example="targets"] [data-target]`, (nodes) => nodes.map((node) => [(node as HTMLElement).dataset.target, Math.round(node.getBoundingClientRect().height)] as const));
+					expect(boxes, pane).toEqual([['minimum', 44], ['primary', 56], ['field', 52]]);
+					// Icon button labels: the name is the aria-label and the tooltip repeats it
+					const label = await page.raw.$eval(`[data-pane="${pane}"] [data-example="labels"] .t-tipwrap`, (wrap) => [wrap.querySelector('button')!.getAttribute('aria-label'), wrap.querySelector('.t-tip')!.textContent!.trim()]);
+					expect(label[1], pane).toBe(label[0]);
+				}
+				// The tooltip appears with the keyboard at once
+				const wrap = page.raw.locator('[data-pane="light"] [data-example="labels"] .t-tipwrap').first();
+				await wrap.locator('button').focus();
+				await page.raw.keyboard.press('Tab');
+				await page.raw.keyboard.press('Shift+Tab');
+				await page.raw.waitForFunction((tip) => getComputedStyle(tip!).opacity === '1', await wrap.locator('.t-tip').elementHandle(), { timeout: 3000 });
+				expect(await page.raw.$$eval('section[data-section="rules"] li', (items) => items.length)).toBe(8);
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 			} finally {
 				await page.close();
