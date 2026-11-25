@@ -338,6 +338,20 @@ Textos del producto: `label` y el `label` de cada opción en `options`. `value` 
 
 `kind` es `segmented`, `swatches`, `tiles` o `rows`. Con `rows` cada opción es un renglón `t-choice` con un radio real (`t-radio`) y, a la derecha, su `trailing` (un precio, "14 días"); una opción con `disabled` lleva `is-off`. Con `name`, un formulario sin script lleva el valor: un campo oculto, o los propios radios en `rows`. Es un grupo de radios: flechas, Inicio y Fin mueven la elección. `onchange` recibe el `value`.
 
+### OnThisPage
+
+```js
+import OnThisPage from "telar/components/OnThisPage.svelte";
+```
+
+Textos del producto: `label` ("En esta página": el encabezado de la lista, el nombre del `nav`, la línea de la fila y el título de la hoja), `closeLabel` (el nombre del botón de cerrar de la hoja) y `sections`, la lista de `{ id, title, sub? }`: el `id` del encabezado de la sección en la página, su título y `sub` para una sección dentro de otra, que va con sangría. La lista sale de los encabezados de la página (h2, y h3 como `sub`), nunca de una lista escrita a mano; los `id` los pone quien arma la página.
+
+Marca con `aria-current="true"` (y con el acento, `t-toc`) la sección que está en pantalla: la última cuyo encabezado ya llegó al lugar donde lo deja un salto (su arriba menos su `scroll-margin-top`, con 2 px de tolerancia), la primera mientras ninguna llega y la última al final de la página, aunque sea tan corta que nunca llegue arriba. Lee el desplazamiento de la ventana (`scroll` y `resize`), sin temporizadores ni cuadros de animación; `current` se puede ligar con `bind:current` para saber cuál es.
+
+Elegir una sección lleva la página a su encabezado (`scrollIntoView` con `block: "start"`, así que el `scroll-margin-top` del encabezado deja su lugar bajo una barra fija), la marca al instante y deja `#id` en la dirección con `history.replaceState`, sin sumar una entrada al historial; una dirección que ya trae `#id` abre la página en esa sección, también si el encabezado llega después de la lista. El salto es suave y, con `prefers-reduced-motion`, instantáneo: el componente no anima nada por su cuenta.
+
+Por omisión es el riel de las pantallas anchas: `nav.t-toc` con su encabezado `t-toc-h` y un enlace por sección (`t-toc-sub` en las de segundo nivel); el producto lo coloca, fijo a la derecha en 224 de ancho si quiere. Con `compact` (un teléfono; el ancho en que se compacta lo decide quien lo usa) es una fila `t-tocrow` de 56 con el icono de lista, "En esta página" y debajo, en el texto fuerte, la sección actual: al tocarla abre una `Sheet` con la lista (`t-toc t-toc--sheet`, la actual marcada), y tocar una sección cierra la hoja y, cuando el foco ya volvió a la fila, lleva a ella. La fila no se queda fija por sí sola: para que diga la sección mientras la persona baja, el producto la pega bajo su barra (`position: sticky`).
+
 ### PasswordField
 
 ```js
