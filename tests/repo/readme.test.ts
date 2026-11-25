@@ -519,6 +519,13 @@ describe('README says each component page of the manual is one board of the canv
 		expect(text).toContain('el primer párrafo de su sección `###` de este README');
 		expect(text).toContain('El `description` de la página es la frase con que el canvas abre el tablero');
 	});
+
+	it('says each example has its code block, with the Svelte read from the file of its piece and the HTML from what it draws', () => {
+		expect(text).toContain('Cada ejemplo de una página (cada estado de una galería) trae su botón "Ver código" / "Ocultar código"');
+		expect(text).toContain('el Svelte sale del archivo de su pieza');
+		expect(text).toContain('el HTML es lo que el ejemplo dibuja en ese momento; ninguno se copia a mano');
+		expect(text).toContain('El HTML solo se ofrece (con sus pestañas) cuando el Svelte lleva script');
+	});
 });
 
 describe('README says how the rule pages of the manual draw their examples', () => {
