@@ -38,7 +38,6 @@ export const docs: Docs = {
 			title: "Touch and hold",
 			blocks: [
 				{ type: 'text', text: "Presionado y el tiempo detenido." },
-				{ type: 'demo', id: "touch-and-hold", piece: "Toast" },
 			]
 		},
 		{
@@ -47,7 +46,6 @@ export const docs: Docs = {
 			title: "Drag up",
 			blocks: [
 				{ type: 'text', text: "Sigue al dedo hacia arriba." },
-				{ type: 'demo', id: "drag-up", piece: "Toast" },
 			]
 		},
 		{
@@ -56,7 +54,6 @@ export const docs: Docs = {
 			title: "Released before 32",
 			blocks: [
 				{ type: 'text', text: "Regresa con --spring y vuelve a contar." },
-				{ type: 'demo', id: "released-before-32", piece: "Toast" },
 			]
 		},
 	],

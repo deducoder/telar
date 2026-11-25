@@ -1,11 +1,3 @@
-<button class="t-iconbtn" aria-label="Volver">
-	<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true">
-		<path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z" />
-	</svg>
-</button>
-<div style="display:flex;flex-direction:column;margin-bottom:16px">
-	<h3 style="margin:0;font:400 28px/36px var(--font-title)">Revisar solicitud</h3>
-</div>
 <div class="t-section">
 	<h4>Elementos</h4>
 	<div class="t-group">
@@ -91,7 +83,4 @@
 		</span>
 		<span class="t-li-p">$120</span>
 	</div>
-</div>
-<div style="position:absolute;left:16px;right:16px;bottom:40px">
-	<button class="t-btn t-btn--primary t-btn--block">Enviar</button>
 </div>

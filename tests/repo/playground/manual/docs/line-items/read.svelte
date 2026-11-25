@@ -1,12 +1,3 @@
-<button class="t-iconbtn" aria-label="Volver">
-	<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true">
-		<path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z" />
-	</svg>
-</button>
-<div style="display:flex;flex-direction:column;margin-bottom:16px">
-	<h3 style="margin:0;font:400 28px/36px var(--font-title)">Solicitud 7F3K</h3>
-	<span style="font:400 15px/22px var(--font-text);color:var(--text-muted)">Lista · hace 2 min</span>
-</div>
 <div class="t-section">
 	<h4>Elementos</h4>
 	<div class="t-group">

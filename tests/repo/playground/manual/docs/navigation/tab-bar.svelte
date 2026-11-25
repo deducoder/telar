@@ -1,15 +1,3 @@
-<div style="padding:24px 20px;display:flex;flex-direction:column;gap:12px">
-	<span style="font:400 28px/32px var(--font-title)">Título de pantalla</span>
-	<div class="t-row">
-		<span>Elemento uno<small>Detalle breve</small></span>
-	</div>
-	<div class="t-row">
-		<span>Elemento dos<small>Detalle breve</small></span>
-	</div>
-	<div class="t-row">
-		<span>Elemento tres<small>Detalle breve</small></span>
-	</div>
-</div>
 <div style="position:absolute;left:16px;right:16px;bottom:16px">
 	<div class="t-tabbar" style="--tabs:4;--shown:0">
 		<span class="t-tabbar-ind"></span>

@@ -40,7 +40,7 @@ export const docs: Docs = {
 			title: "Action sheet",
 			blocks: [
 				{ type: 'text', text: "Una lista corta de acciones sobre un elemento, en móvil. En desktop es un menú. Cabecera como la de la hoja: cerrar a la izquierda y el nombre del elemento al centro; sin Cancelar. Se cierra con la X, deslizando hacia abajo, tocando fuera o con Escape; el foco entra en la primera acción." },
-				{ type: 'demo', id: "action-sheet", piece: "Card", screen: 520 },
+				{ type: 'demo', id: "action-sheet", piece: "ActionSheet" },
 			]
 		},
 		{
@@ -49,7 +49,7 @@ export const docs: Docs = {
 			title: "Dialog",
 			blocks: [
 				{ type: 'text', text: "Una pregunta que hay que contestar antes de seguir. Centrado porque es un bloque solo en su eje (10 Layout)." },
-				{ type: 'demo', id: "dialog", piece: "Dialog", screen: 480 },
+				{ type: 'demo', id: "dialog", piece: "Dialog" },
 			]
 		},
 	],

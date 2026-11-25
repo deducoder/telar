@@ -19,7 +19,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "4 of 10",
 			blocks: [
-				{ type: 'demo', id: "4-of-10", piece: "CodeDisplay", phone: { gap: 24, compact: true } },
+				{ type: 'demo', id: "4-of-10", piece: "CodeDisplay" },
 			]
 		},
 		{
@@ -27,7 +27,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "Ready",
 			blocks: [
-				{ type: 'demo', id: "ready", piece: "CodeDisplay", phone: { gap: 24, compact: true } },
+				{ type: 'demo', id: "ready", piece: "CodeDisplay" },
 			]
 		},
 		{
@@ -35,7 +35,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "Paused",
 			blocks: [
-				{ type: 'demo', id: "paused", piece: "CodeDisplay", phone: { gap: 24, compact: true } },
+				{ type: 'demo', id: "paused", piece: "CodeDisplay" },
 			]
 		},
 		{

@@ -12,7 +12,7 @@ export const docs: Docs = {
 			title: "Sheet",
 			blocks: [
 				{ type: 'text', text: "Nivel 3: el velo apaga lo de abajo y la hoja sube sin sombra. Tiene cerrar a la izquierda, título al centro y la acción al fondo." },
-				{ type: 'demo', id: "sheet", piece: "Sheet", screen: 560 },
+				{ type: 'demo', id: "sheet", piece: "Sheet" },
 			]
 		},
 		{
