@@ -55,6 +55,44 @@ describe('the layout of the pieces in the playground, the way a product puts the
 		}
 	}, 120000);
 
+	it('draws each state of SidePanel in a window of the width of its device: the panel, the dialog and the sheet, scaled to fit a phone', async () => {
+		const page = await openPiece('SidePanel', { width: 390, height: 844, touch: true });
+		try {
+			const expected: Record<string, { width: number; layout: string }> = {
+				'Panel': { width: 1024, layout: 'aside.t-sidepanel' },
+				'Dialog': { width: 720, layout: '.t-dialog--view' },
+				'With status': { width: 1024, layout: 'aside.t-sidepanel' },
+				'Phone sheet': { width: 390, layout: '.t-sheet' },
+				'Tablet sheet': { width: 720, layout: '.t-sheet' },
+				'Busy': { width: 390, layout: '.t-sheet' },
+				'Confirmation': { width: 390, layout: '.t-sheet' }
+			};
+			for (const [state, want] of Object.entries(expected)) {
+				const section = page.raw.locator(`[data-state="${state}"]`);
+				const handle = await section.locator('iframe').elementHandle();
+				const frame = await handle!.contentFrame();
+				await frame!.waitForSelector(want.layout, { timeout: 10000 });
+				// The window has the width of its device, the layout that fits it, and nothing spills out of it
+				const inside = await frame!.evaluate(() => ({ width: window.innerWidth, spills: document.documentElement.scrollWidth > window.innerWidth }));
+				expect(inside.width, state).toBe(want.width);
+				expect(inside.spills, state).toBe(false);
+				// And the box of the gallery shows it whole inside the width of the page, with nothing wider than the phone
+				const box = await section.locator('.box').evaluate((el) => ({ box: el.getBoundingClientRect().width, frame: el.querySelector('iframe')!.getBoundingClientRect().width, page: window.innerWidth }));
+				expect(box.frame, state).toBeLessThanOrEqual(box.box + 0.5);
+				expect(box.box, state).toBeLessThanOrEqual(box.page);
+			}
+			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+			// Only the sheet of a tablet carries the button of the view mode; the sheet of the phone has none
+			const tablet = await (await page.raw.locator('[data-state="Tablet sheet"] iframe').elementHandle())!.contentFrame();
+			const phone = await (await page.raw.locator('[data-state="Phone sheet"] iframe').elementHandle())!.contentFrame();
+			expect(await tablet!.locator('.t-sheet button[aria-label="Ver en diálogo"]').count()).toBe(1);
+			expect(await phone!.locator('.t-sheet button[aria-label="Ver en diálogo"], .t-sheet button[aria-label="Opciones"]').count()).toBe(0);
+			expect(await phone!.locator('.t-sheet button[aria-label="Cerrar"]').count()).toBe(1);
+		} finally {
+			await page.close();
+		}
+	}, 120000);
+
 	it('draws the Disclosure with its title in one row and its arrow at the end', async () => {
 		const disclosure = await openPiece('Disclosure');
 		try {

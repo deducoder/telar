@@ -9,7 +9,7 @@
 		states: string[];
 	}
 
-	let { name, piece, gallery }: { name: string; piece: Piece | undefined; gallery: Component | undefined } = $props();
+	let { name, piece, gallery }: { name: string; piece: Piece | undefined; gallery: Component<{ mode?: 'light' | 'dark' }> | undefined } = $props();
 
 	let only = $state<string | undefined>();
 	setContext('piece-filter', {
@@ -24,14 +24,14 @@
 {#if piece && gallery}
 	{@const Gallery = gallery}
 	<Shell eyebrow={piece.board} title={piece.title} back>
-		{#snippet children()}
+		{#snippet children(mode)}
 			<div class="pills">
 				<button type="button" class="t-pill" aria-pressed={only === undefined} onclick={() => (only = undefined)}>All</button>
 				{#each piece.states as state (state)}
 					<button type="button" class="t-pill" aria-pressed={only === state} onclick={() => (only = state)}>{state}</button>
 				{/each}
 			</div>
-			<div class="states"><Gallery /></div>
+			<div class="states"><Gallery {mode} /></div>
 		{/snippet}
 	</Shell>
 {:else}
