@@ -2,7 +2,7 @@ import { mount, type Component } from 'svelte';
 import '../../../dist/tokens.css';
 import '../../../styles/telar.css';
 import pkg from '../../../package.json';
-import type { Scenario } from '../playground/Home.svelte';
+import type { Scenario } from '../playground/ScenarioPage.svelte';
 import type { Piece } from '../playground/PiecePage.svelte';
 
 // Mounts the fixture named in the address (`?fixture=Probe&theme=dark`) the way a product mounts a component.

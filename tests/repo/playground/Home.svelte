@@ -3,13 +3,7 @@
 	import { icons } from './icons';
 	import { readable } from './names';
 	import { address as manual } from './manual/routes';
-
-	export interface Scenario {
-		name: string;
-		title: string;
-		note: string;
-		steps: string[];
-	}
+	import type { Scenario } from './ScenarioPage.svelte';
 
 	interface Props {
 		version: string;
