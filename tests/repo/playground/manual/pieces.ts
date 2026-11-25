@@ -20,6 +20,9 @@ const infos = import.meta.glob<Piece>('../pieces/*.svelte', { import: 'piece', e
 const galleries = import.meta.glob<Gallery>('../pieces/*.svelte', { import: 'default' });
 const nameOf = (file: string) => file.slice('../pieces/'.length, -'.svelte'.length);
 
+/** The name, the title and the board of every piece: what the search of the manual looks in. */
+export const pieceFacts = Object.keys(infos).map((file) => ({ name: nameOf(file), title: infos[file].title, board: infos[file].board }));
+
 /** The pieces the canvas draws on the board of a page, by name, with their galleries loaded. */
 export async function sectionsOf(path: string): Promise<Section[]> {
 	const board = boardOf(path);
