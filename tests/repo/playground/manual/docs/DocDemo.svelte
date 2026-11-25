@@ -5,7 +5,7 @@
 	import { exampleOfDemo, htmlOf } from '../code';
 
 	/** An example of a page of components: its stage, its caption and, under it, the bar with its code and the link to its gallery in the playground. */
-	let { id, demo, piece, caption, mode }: { id: string; demo: { component: Component; source: string }; piece: string; caption?: string; mode: 'light' | 'dark' } = $props();
+	let { id, demo, piece, caption, screen, mode }: { id: string; demo: { component: Component; source: string }; piece: string; caption?: string; screen?: number; mode: 'light' | 'dark' } = $props();
 
 	const uid = $props.id();
 	const Demo = $derived(demo.component);
@@ -26,7 +26,7 @@
 </script>
 
 <div class="demo" data-demo={id}>
-	<div class="stage" data-stage bind:this={stage}>
+	<div class="stage" class:screen={screen !== undefined} style:height={screen === undefined ? undefined : `${screen}px`} data-stage bind:this={stage}>
 		<Demo />
 		{#if caption}<span class="t-help" data-caption>{caption}</span>{/if}
 	</div>
@@ -61,6 +61,21 @@
 		align-items: stretch;
 		gap: 16px;
 		padding: 40px 48px;
+	}
+	/* A layer that covers its screen is drawn over a box that contains it: the veil and the sheet fill the box, not the page */
+	.stage.screen {
+		position: relative;
+		overflow: hidden;
+		transform: translateZ(0);
+		padding: 0;
+		margin: 16px;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-block);
+		background: var(--surface);
+	}
+	.stage.screen > :global(*) {
+		max-width: none;
+		align-self: stretch;
 	}
 	.stage > :global(*) {
 		max-width: 560px;

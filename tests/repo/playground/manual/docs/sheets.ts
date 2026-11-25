@@ -1,0 +1,87 @@
+import type { Docs } from './types';
+
+/** The page of the board 05b Sheets: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
+export const docs: Docs = {
+	import: "import ActionSheet from 'telar/components/ActionSheet.svelte';",
+	status: "Decided",
+	layer: "Layer 2 · System",
+	sections: [
+		{
+			id: "sheet",
+			level: 2,
+			title: "Sheet",
+			blocks: [
+				{ type: 'text', text: "Nivel 3: el velo apaga lo de abajo y la hoja sube sin sombra. Tiene cerrar a la izquierda, título al centro y la acción al fondo." },
+				{ type: 'demo', id: "sheet", piece: "Sheet", screen: 560 },
+			]
+		},
+		{
+			id: "sheet-states",
+			level: 2,
+			title: "Sheet states",
+			blocks: [
+				{ type: 'text', text: "Una hoja tiene tres estados y nunca abre otra hoja encima. Si necesita más espacio, sube; si necesita otra pantalla, abre una sección dentro de sí misma." },
+			]
+		},
+		{
+			id: "1-medium",
+			level: 3,
+			title: "1 · Medium",
+			blocks: [
+				{ type: 'text', text: "Abre a la altura de su contenido, hasta dos tercios de la pantalla. Se sigue viendo la pantalla de abajo, que es el contexto." },
+				{ type: 'demo', id: "1-medium", piece: "ActionSheet", screen: 600 },
+			]
+		},
+		{
+			id: "2-expanded",
+			level: 3,
+			title: "2 · Expanded",
+			blocks: [
+				{ type: 'text', text: "Si el contenido no cabe, al jalar el indicador o desplazar el cuerpo hacia arriba, la hoja sube hasta dejar 24 arriba. No cambia de nivel ni de esquina: es la misma hoja, más alta. La acción se queda fija abajo." },
+				{ type: 'demo', id: "2-expanded", piece: "ActionSheet", screen: 600 },
+			]
+		},
+		{
+			id: "3-section",
+			level: 3,
+			title: "3 · Section",
+			blocks: [
+				{ type: 'text', text: "Una sección ocupa toda la hoja y entra deslizando desde la derecha; no sube otra hoja. La X pasa a ser flecha de regresar, el título dice la sección y el subtítulo dice de dónde viene. Listo vuelve a la hoja con lo elegido; Guardar de la hoja guarda todo." },
+				{ type: 'demo', id: "3-section", piece: "ActionSheet", screen: 600 },
+			]
+		},
+		{
+			id: "4-with-options",
+			level: 3,
+			title: "4 · With options",
+			blocks: [
+				{ type: 'text', text: "Una hoja de edición tiene un solo botón abajo. Lo demás que se puede hacer con el elemento va en el menú de la esquina derecha, nivel 2 anclado a su botón: no es otra hoja encima. Eliminar abre un diálogo para confirmar, que sí puede ir sobre la hoja." },
+				{ type: 'demo', id: "4-with-options", piece: "ActionSheet", screen: 560 },
+			]
+		},
+		{
+			id: "where-each-action-goes",
+			level: 3,
+			title: "Where each action goes",
+			blocks: [
+				{ type: 'table', head: ["Place", "What goes there", "Example"], rows: [["Abajo, fija", "La única acción que termina la hoja", "Guardar, Crear, Listo"], ["Arriba a la izquierda", "Salir: cerrar o regresar", "X, flecha"], ["Arriba a la derecha, menú", "Acciones sobre todo el elemento que no son el fin de la hoja. La destructiva va al final, separada", "Duplicar, Compartir, Ocultar, Eliminar"], ["En el cuerpo, en su fila", "Acciones sobre una parte del elemento", "Quitar una opción: botón de icono danger"], ["Encima, diálogo", "Confirmar lo que no se deshace, después de elegirlo en el menú", "¿Eliminar este elemento?"]] },
+			]
+		},
+		{
+			id: "movement",
+			level: 3,
+			title: "Movement",
+			blocks: [
+				{ type: 'table', head: ["Change", "Movement", "Duration"], rows: [["Abrir", "Sube desde abajo; el velo aparece", "slide 400, ease-out"], ["Medium a Expanded", "Crece hacia arriba siguiendo el dedo", "sigue el gesto; al soltar, 400 ease-out"], ["Entrar a una sección", "La sección entra desde la derecha; la hoja sale a la izquierda. El velo y la altura no se mueven", "slide 400, ease-out"], ["Regresar", "Lo mismo, al revés", "slide 400, ease-out"], ["Cerrar", "Baja; el velo se va", "base 200, ease-fold"], ["Menos movimiento", "Todo cambia con un fundido", "fast 150"]] },
+			]
+		},
+		{
+			id: "sheet-rules",
+			level: 3,
+			title: "Sheet rules",
+			blocks: [
+				{ type: 'rules', items: ["El botón de arriba a la izquierda, deslizar hacia abajo y Escape hacen lo mismo: en la hoja cierran, en una sección regresan un paso.", "Regresar de una sección conserva lo que se eligió o escribió. Cerrar la hoja con cambios sin guardar pregunta con un diálogo.", "Una sección puede abrir otra, hasta dos de profundidad. Si hace falta más, el flujo es una pantalla, no una hoja.", "La acción principal cambia con el estado: Guardar en la hoja, Listo en la sección. Siempre una sola.", "Nunca dos botones abajo, y nunca un botón destructivo junto a Guardar. Eliminar vive en el menú y se confirma con un diálogo. Una hoja de creación no tiene menú: no hay nada que eliminar y salir es la X.", "Dentro de una hoja no se abre una hoja de acciones: sería una hoja sobre otra. Se usa el menú.", "La cabecera de la hoja corta recto y sin línea divisora: es la misma superficie, y el contenido desaparece debajo de ella sin desenfoque ni degradado.", "La acción principal flota como la tab bar: opaca en nivel 2, con sombra en claro y borde en oscuro. El cuerpo reserva abajo su altura más 16, para que lo último quede visible encima del botón.", "El indicador y la cabecera arrastran la hoja siempre; el cuerpo, solo cuando está arriba de su desplazamiento.", "En desktop la hoja es un panel centrado de 560 de ancho; los estados y las secciones funcionan igual, sin el indicador."] },
+			]
+		},
+	],
+};

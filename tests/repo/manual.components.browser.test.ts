@@ -229,7 +229,9 @@ describe('what each piece of a component says it is', () => {
 					}
 				}
 			}
-			expect(told).toBeGreaterThan(20);
+			// Every piece of a board that still shows its gallery and has a section in the README was told
+			expect(told).toBe(galleries.flatMap((one) => piecesOf(one.board)).filter((piece) => said(piece.name) !== undefined).length);
+			expect(told).toBeGreaterThan(0);
 		} finally {
 			await page.close();
 		}
