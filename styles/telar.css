@@ -985,3 +985,16 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-codeblock--compact .t-codeblock-file{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t-sx-kw{color:var(--code-keyword)}.t-sx-t{color:var(--code-tag)}.t-sx-attr{color:var(--code-attr)}.t-sx-str{color:var(--code-string)}
 .t-sx-p,.t-sx-pun,.t-sx-com{color:var(--text-muted)}
+/* On this page: the page's sections; the one on screen is marked. Rail on wide screens, a row that opens a sheet on the phone */
+.t-toc{display:flex;flex-direction:column;gap:2px}
+.t-toc-h{font:500 13px/18px var(--font-text);color:var(--text-muted);margin-bottom:8px}
+.t-toc a{display:block;padding:6px 12px;border-left:2px solid var(--line);color:var(--text-muted);text-decoration:none;font:400 14px/20px var(--font-text)}
+.t-toc a.t-toc-sub{padding-left:24px}
+@media (hover:hover){.t-toc a:hover{color:var(--text)}}
+.t-toc a[aria-current]{border-left-color:var(--accent);color:var(--accent);font-weight:500}
+.t-toc--sheet a{padding:12px 16px;font-size:15px;line-height:22px}
+.t-toc--sheet a.t-toc-sub{padding-left:32px}
+.t-tocrow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 16px;border:0;border-radius:var(--radius-pill);background:var(--surface-alt);color:var(--text);text-align:left;cursor:pointer}
+.t-tocrow>span{flex:1;display:flex;flex-direction:column;font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-tocrow b{font:500 15px/22px var(--font-text);color:var(--text)}
+.t-tocrow>.t-ico{color:var(--text-muted)}
