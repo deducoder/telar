@@ -20,7 +20,7 @@ export const docs: Docs = {
 			title: "Read",
 			blocks: [
 				{ type: 'text', text: "Cantidad en muted antes del nombre, detalle debajo, precio a la derecha." },
-				{ type: 'demo', id: "read", piece: "LineItems", phone: { gap: 16 } },
+				{ type: 'demo', id: "read", piece: "LineItems" },
 			]
 		},
 		{
@@ -29,7 +29,7 @@ export const docs: Docs = {
 			title: "Edit",
 			blocks: [
 				{ type: 'text', text: "Stepper chico debajo del nombre; en 1, el menos se vuelve quitar." },
-				{ type: 'demo', id: "edit", piece: "LineItems", phone: { gap: 16 } },
+				{ type: 'demo', id: "edit", piece: "LineItems" },
 			]
 		},
 		{

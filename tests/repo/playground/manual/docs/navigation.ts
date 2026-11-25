@@ -21,7 +21,7 @@ export const docs: Docs = {
 			title: "Tab bar",
 			blocks: [
 				{ type: 'text', text: "Nivel 2: se queda abajo mientras la lista pasa por debajo. De tres a cinco destinos, cada uno con icono y nombre. El indicador se desliza al cambiar." },
-				{ type: 'demo', id: "tab-bar", piece: "TabBar", screen: 440 },
+				{ type: 'demo', id: "tab-bar", piece: "TabBar", screen: 120 },
 			]
 		},
 		{

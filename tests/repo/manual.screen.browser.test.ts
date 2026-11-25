@@ -8,22 +8,18 @@ const PHONE = { width: 390, height: 844, touch: true };
 
 for (const theme of ['light', 'dark'] as const) {
 	describe(`an example of the manual full screen on the phone (${theme})`, () => {
-		it('offers it under each example on a phone and not on a desktop', async () => {
-			const phone = await openManual('components/selection', { ...PHONE, theme });
-			try {
-				const demos = await phone.raw.locator('[data-demo]').count();
-				expect(demos).toBeGreaterThan(0);
-				expect(await phone.raw.getByRole('link', { name: OPEN }).count()).toBe(demos);
-				const href = await phone.raw.locator('[data-demo="switch"]').getByRole('link', { name: OPEN }).getAttribute('href');
-				expect(href).toContain('screen=components/selection/switch');
-			} finally {
-				await phone.close();
-			}
-			const desktop = await openManual('components/selection', { width: 1440, height: 900, theme });
-			try {
-				expect(await desktop.raw.getByRole('link', { name: OPEN }).count()).toBe(0);
-			} finally {
-				await desktop.close();
+		it('offers it under each example, on a phone and on a desktop', async () => {
+			for (const size of [PHONE, { width: 1440, height: 900, touch: false }]) {
+				const page = await openManual('components/selection', { ...size, theme });
+				try {
+					const demos = await page.raw.locator('[data-demo]').count();
+					expect(demos).toBeGreaterThan(0);
+					expect(await page.raw.getByRole('link', { name: OPEN }).count()).toBe(demos);
+					const href = await page.raw.locator('[data-demo="switch"]').getByRole('link', { name: OPEN }).getAttribute('href');
+					expect(href).toContain('screen=components/selection/switch');
+				} finally {
+					await page.close();
+				}
 			}
 		}, 90000);
 

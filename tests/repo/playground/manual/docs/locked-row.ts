@@ -20,7 +20,7 @@ export const docs: Docs = {
 			title: "Locked screen",
 			blocks: [
 				{ type: 'text', text: "La pestaña existe; arriba, la fila; abajo, el estado vacío de la pantalla." },
-				{ type: 'demo', id: "locked-screen", piece: "LockedRow", phone: { gap: 24 } },
+				{ type: 'demo', id: "locked-screen", piece: "LockedRow" },
 			]
 		},
 		{
@@ -29,7 +29,7 @@ export const docs: Docs = {
 			title: "In settings",
 			blocks: [
 				{ type: 'text', text: "La misma fila, debajo del grupo del plan, como la acción de esa sección." },
-				{ type: 'demo', id: "in-settings", piece: "LockedRow", phone: { gap: 24 } },
+				{ type: 'demo', id: "in-settings", piece: "LockedRow" },
 			]
 		},
 	],

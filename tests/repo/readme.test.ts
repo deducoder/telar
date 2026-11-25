@@ -541,7 +541,9 @@ describe('README says each component page of the manual is one board of the canv
 		expect(text).toContain('solo se ofrece cuando el Svelte lleva script');
 	});
 
-	it('says an example opens full screen on the phone, with its own address, the safe areas and a way back', () => {
+	it('says an example is the loose component with no device mock and opens full screen, with its own address, the safe areas and a way back', () => {
+		expect(text).toContain('Cada ejemplo es el componente suelto e interactivo, sin maqueta de teléfono ni de ningún dispositivo');
+		expect(text).toContain('el toast se repite en ciclo y se pausa con un botón');
 		expect(text).toContain('"Abrir a pantalla completa"');
 		expect(text).toContain('`?screen=components/selection/switch`');
 		expect(text).toContain('`env(safe-area-inset-*)`');

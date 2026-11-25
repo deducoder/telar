@@ -19,7 +19,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "In progress",
 			blocks: [
-				{ type: 'demo', id: "in-progress", piece: "Steps", phone: { gap: 24, compact: true } },
+				{ type: 'demo', id: "in-progress", piece: "Steps" },
 			]
 		},
 		{
@@ -27,7 +27,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "Ready",
 			blocks: [
-				{ type: 'demo', id: "ready", piece: "Steps", phone: { gap: 24, compact: true } },
+				{ type: 'demo', id: "ready", piece: "Steps" },
 			]
 		},
 		{
@@ -35,7 +35,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "With the summary bar",
 			blocks: [
-				{ type: 'demo', id: "with-the-summary-bar", piece: "SummaryBar", phone: { gap: 24, compact: true } },
+				{ type: 'demo', id: "with-the-summary-bar", piece: "SummaryBar" },
 			]
 		},
 		{
@@ -43,7 +43,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "Two or more",
 			blocks: [
-				{ type: 'demo', id: "two-or-more", piece: "Steps", phone: { gap: 24, compact: true } },
+				{ type: 'demo', id: "two-or-more", piece: "Steps" },
 			]
 		},
 	],

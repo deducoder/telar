@@ -39,7 +39,6 @@ export const docs: Docs = {
 			title: "In a screen",
 			blocks: [
 				{ type: 'text', text: "Orden de una pantalla que destaca elementos: la tarjeta ancha, los destacados y después las secciones en cuadrícula." },
-				{ type: 'demo', id: "in-a-screen", piece: "CardSell" },
 			]
 		},
 	],

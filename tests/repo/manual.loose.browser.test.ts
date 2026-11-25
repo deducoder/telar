@@ -1,0 +1,55 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openManual } from './browser/harness';
+
+afterAll(closeHarness);
+
+for (const theme of ['light', 'dark'] as const) {
+	describe(`an example of the manual is the loose component (${theme})`, () => {
+		it('shows the toast in a loop inside its box and lets the person pause it', async () => {
+			const page = await openManual('components/toast', { width: 390, height: 844, touch: true, theme });
+			try {
+				const demo = page.raw.locator('[data-demo="resting"]');
+				await demo.scrollIntoViewIfNeeded();
+				const toast = demo.locator('.t-toast');
+				await toast.first().waitFor({ state: 'visible' });
+				const box = (await demo.locator('[data-stage]').boundingBox())!;
+				const at = (await toast.first().boundingBox())!;
+				expect(at.y).toBeGreaterThanOrEqual(box.y);
+				expect(at.y + at.height).toBeLessThanOrEqual(box.y + box.height + 1);
+				// It leaves on its own and comes back
+				await toast.first().waitFor({ state: 'detached', timeout: 15000 });
+				await toast.first().waitFor({ state: 'visible', timeout: 15000 });
+				// A button pauses the loop: once it leaves it does not come back
+				await demo.getByRole('button', { name: 'Pausar ciclo' }).click();
+				await toast.first().waitFor({ state: 'detached', timeout: 15000 });
+				await page.raw.waitForTimeout(2500);
+				expect(await toast.count()).toBe(0);
+				await demo.getByRole('button', { name: 'Reanudar ciclo' }).click();
+				await toast.first().waitFor({ state: 'visible', timeout: 15000 });
+			} finally {
+				await page.close();
+			}
+		}, 90000);
+
+		it('opens the real layer of an example from its button and closes it again', async () => {
+			const page = await openManual('components/surfaces', { width: 390, height: 844, touch: true, theme });
+			try {
+				for (const id of ['dialog', 'action-sheet']) {
+					const demo = page.raw.locator(`[data-demo="${id}"]`);
+					await demo.scrollIntoViewIfNeeded();
+					const trigger = demo.locator('[data-stage] button').first();
+					await trigger.click();
+					const layer = demo.locator('.t-dialog, .t-sheet, .t-actsheet').first();
+					await layer.waitFor({ state: 'visible' });
+					await page.raw.waitForTimeout(500);
+					// A real layer covers the screen as in a product, and the page does not go sideways
+					expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth), id).toBe(true);
+					await page.raw.keyboard.press('Escape');
+					await layer.waitFor({ state: 'detached' });
+				}
+			} finally {
+				await page.close();
+			}
+		}, 90000);
+	});
+}

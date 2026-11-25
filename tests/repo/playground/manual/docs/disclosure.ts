@@ -20,7 +20,7 @@ export const docs: Docs = {
 			title: "Closed",
 			blocks: [
 				{ type: 'text', text: "Se ve lo que hay (el conteo) sin ocupar espacio." },
-				{ type: 'demo', id: "closed", piece: "Disclosure", phone: { gap: 24 } },
+				{ type: 'demo', id: "closed", piece: "Disclosure" },
 			]
 		},
 		{
@@ -29,7 +29,7 @@ export const docs: Docs = {
 			title: "Open",
 			blocks: [
 				{ type: 'text', text: "El chevron gira; el contenido aparece debajo del título con sus piezas de siempre." },
-				{ type: 'demo', id: "open", piece: "Disclosure", phone: { gap: 24, scrolled: -268 } },
+				{ type: 'demo', id: "open", piece: "Disclosure" },
 			]
 		},
 	],

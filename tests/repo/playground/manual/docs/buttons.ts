@@ -48,7 +48,7 @@ export const docs: Docs = {
 			title: "Floating action",
 			blocks: [
 				{ type: 'text', text: "Una primaria en el nivel 2: tapa contenido, así que lleva sombra. Al desplazar se pliega a 56 y deja solo el icono." },
-				{ type: 'demo', id: "floating-action", piece: "Button", screen: 440 },
+				{ type: 'demo', id: "floating-action", piece: "Button", screen: 200 },
 			]
 		},
 		{
@@ -57,7 +57,7 @@ export const docs: Docs = {
 			title: "With a tab bar · at the top",
 			blocks: [
 				{ type: 'text', text: "Extendido: dice qué crea." },
-				{ type: 'demo', id: "with-a-tab-bar-at-the-top", piece: "Button", phone: { gap: 16 } },
+				{ type: 'demo', id: "with-a-tab-bar-at-the-top", piece: "Button", screen: 200 },
 			]
 		},
 		{
@@ -66,7 +66,7 @@ export const docs: Docs = {
 			title: "With a tab bar · scrolled",
 			blocks: [
 				{ type: 'text', text: "Plegado a 56 para tapar menos de la lista." },
-				{ type: 'demo', id: "with-a-tab-bar-scrolled", piece: "Button", phone: { gap: 16, scrolled: -120 } },
+				{ type: 'demo', id: "with-a-tab-bar-scrolled", piece: "Button", screen: 200 },
 				{ type: 'rules', items: ["Con barra de pestañas, el FAB va a la derecha y 16 arriba de la barra. Nunca al centro ni encima de la barra, y nunca a su lado.", "Arriba de la lista va extendido, con texto (\"Nuevo elemento\"). Al bajar más de 24 se pliega a 56 y al subir o llegar arriba se extiende, en 200 ms con el token de plegar: el texto se encoge y se desvanece y el botón se cierra hacia su borde derecho, sin saltos. Se oculta mientras se ve la barra de resumen.", "La lista reserva al final el alto de la barra, el FAB y 16, para que el último elemento se pueda tocar.", "Uno por pantalla, solo en pantallas cuyo trabajo principal es crear. Si la pantalla ya tiene un botón principal abajo, no lleva FAB.", "Barra y FAB quedan en nivel 2, separados: la barra lleva a lugares y el FAB actúa en esta pantalla. Una hoja abierta tapa a los dos."] },
 			]
 		},
