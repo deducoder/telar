@@ -1,0 +1,41 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openManual } from './browser/harness';
+import type { Docs } from './playground/manual/docs/types';
+
+afterAll(closeHarness);
+
+const dir = fileURLToPath(new URL('./playground/manual/docs/', import.meta.url));
+const css = readFileSync(fileURLToPath(new URL('../../styles/telar.css', import.meta.url)), 'utf8');
+const known = new Set([...css.matchAll(/\.([a-zA-Z][\w-]*)/g)].map((one) => one[1]));
+const names = readdirSync(dir).filter((file) => file.endsWith('.ts') && file !== 'types.ts').map((file) => file.slice(0, -3));
+
+describe.each(names)('the page of the board %s is written from its board and draws what it says', (name) => {
+	const load = async () => (await import(`./playground/manual/docs/${name}.ts`)).docs as Docs;
+	const demos = (docs: Docs) => docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'demo' ? [block.id] : [])));
+
+	it('has only classes of Telar, and every svg with its viewBox, in the code of its examples', async () => {
+		for (const id of demos(await load())) {
+			const code = readFileSync(join(dir, name, `${id}.svelte`), 'utf8');
+			const unknown = [...code.matchAll(/class="([^"]*)"/g)].flatMap((one) => one[1].split(/\s+/)).filter((one) => one && !known.has(one));
+			expect(unknown, `${name}/${id}`).toEqual([]);
+			expect(code, `${name}/${id}`).not.toMatch(/viewbox=/);
+			expect(code, `${name}/${id}`).not.toMatch(/<script[^>]*>[\s\S]*\{ name:/);
+		}
+	});
+
+	it.each([['a desktop', { width: 1440, height: 900 }], ['a phone', { width: 390, height: 844, touch: true }]] as const)('draws its sections and its examples, inside the width, on %s', async (_, size) => {
+		const docs = await load();
+		const page = await openManual(`components/${name}`, { ...size });
+		try {
+			const titles = (await page.raw.locator('main h2, main h3').allTextContents()).map((one) => one.replace(/\s*#$/, ''));
+			expect(titles).toEqual([...docs.sections.map((one) => one.title), ...(docs.which ? ['Which one'] : []), ...(docs.rules ? ['Rules'] : [])]);
+			expect(await page.raw.locator('[data-demo]').count()).toBe(demos(docs).length);
+			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 90000);
+});
