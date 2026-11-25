@@ -5,7 +5,7 @@
 	import { exampleOfDemo, htmlOf } from '../code';
 
 	/** An example of a page of components: its stage, its caption and, under it, the bar with its code and the link to its gallery in the playground. */
-	let { id, demo, piece, caption, screen, phone, mode }: { id: string; demo: { component: Component; source: string }; piece: string; caption?: string; screen?: number; phone?: { gap: number; scrolled?: number }; mode: 'light' | 'dark' } = $props();
+	let { id, demo, piece, caption, screen, phone, mode }: { id: string; demo: { component: Component; source: string }; piece: string; caption?: string; screen?: number; phone?: { gap: number; scrolled?: number; compact?: boolean }; mode: 'light' | 'dark' } = $props();
 
 	const uid = $props.id();
 	const Demo = $derived(demo.component);
@@ -26,7 +26,7 @@
 </script>
 
 <div class="demo" data-demo={id}>
-	<div class="stage" class:screen={screen !== undefined} class:phone={phone !== undefined} style:height={screen === undefined ? undefined : `${screen}px`} style:--gap={phone ? `${phone.gap}px` : undefined} style:--lift={phone?.scrolled === undefined ? undefined : `${phone.scrolled - 52}px`} data-stage bind:this={stage}>
+	<div class="stage" class:screen={screen !== undefined} class:phone={phone !== undefined} class:compact={phone?.compact} style:height={screen === undefined ? undefined : `${screen}px`} style:--gap={phone ? `${phone.gap}px` : undefined} style:--lift={phone?.scrolled === undefined ? undefined : `${phone.scrolled - (phone.compact ? 40 : 52)}px`} data-stage bind:this={stage}>
 		{#if phone}<div class="sb" data-chrome aria-hidden="true"><span>9:41</span><span class="sbr"></span></div>{/if}
 		<Demo />
 		{#if phone}<div class="hi" data-chrome aria-hidden="true"></div>{/if}
@@ -118,6 +118,20 @@
 		font: 600 15px/20px var(--font-text);
 		background: var(--surface);
 		z-index: 3;
+	}
+	/* The compact phone: a thinner status bar and a smaller home indicator */
+	.stage.phone.compact {
+		padding-top: 40px;
+	}
+	.stage.phone.compact > .sb {
+		height: 32px;
+		padding: 0 24px;
+		font: 600 13px/18px var(--font-text);
+	}
+	.stage.phone.compact > .hi {
+		width: 120px;
+		height: 4px;
+		opacity: 0.5;
 	}
 	.sbr {
 		width: 64px;
