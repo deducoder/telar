@@ -92,7 +92,7 @@ for (const theme of ['light', 'dark'] as const) {
 		});
 
 		it('draws nothing for a page with fewer than two sections', async () => {
-			const page = await openManual('components/footer', { width: 1440, height: 900, theme });
+			const page = await openManual('components/scanner', { width: 1440, height: 900, theme });
 			try {
 				expect(await page.raw.locator('aside.toc, .t-tocrow').count()).toBe(0);
 			} finally {

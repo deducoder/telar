@@ -19,7 +19,9 @@ describe.each(names)('the page of the board %s is written from its board and dra
 	it('has only classes of Telar (and the states a piece sets, `is-…`), and every svg with its viewBox, in the code of its examples', async () => {
 		for (const id of demos(await load())) {
 			const code = readFileSync(join(dir, name, `${id}.svelte`), 'utf8');
-			const unknown = [...code.matchAll(/class="([^"]*)"/g)].flatMap((one) => one[1].split(/\s+/)).filter((one) => one && !one.startsWith('is-') && !known.has(one));
+			// A mock screen of the canvas carries the rules of its own classes in a `<style>`: its code runs as it is
+			const own = new Set([...(/<style>([\s\S]*?)<\/style>/.exec(code)?.[1] ?? '').matchAll(/\.([a-zA-Z][\w-]*)/g)].map((one) => one[1]));
+			const unknown = [...code.matchAll(/class="([^"]*)"/g)].flatMap((one) => one[1].split(/\s+/)).filter((one) => one && !one.startsWith('is-') && !known.has(one) && !own.has(one));
 			expect(unknown, `${name}/${id}`).toEqual([]);
 			expect(code, `${name}/${id}`).not.toMatch(/viewbox=/);
 			expect(code, `${name}/${id}`).not.toMatch(/<script[^>]*>[\s\S]*\{ name:/);
