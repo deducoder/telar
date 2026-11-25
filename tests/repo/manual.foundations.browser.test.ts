@@ -1,213 +1,474 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
-import { baseSet, brandMarks } from './playground/manual/icons/icons';
-import { measure, palette, tokens, type Mode } from './playground/manual/color/color';
+import { breakpoints, curves, durations, milliseconds, reduced, motionRows, modes, nested, proximity, radii, scales, sizeOf, steps, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
 
 afterAll(closeHarness);
 
-const modes = ['light', 'dark'] as const;
-const widths = [390, 1440];
+const read = (path: string, mode: Mode, width = 1440, height = 900) => openManual(`foundations/${path}`, { width, height, theme: mode });
+const fits = (page: Awaited<ReturnType<typeof read>>) => page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+const rgb = (hex: string) => `rgb(${[1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16)).join(', ')})`;
 
-describe('the iconography of the manual, in light and in dark', () => {
-	for (const [mode, width] of modes.flatMap((mode) => widths.map((width) => [mode, width] as const))) {
-		it(`shows the base set, the sizes, the meanings and the brand marks of the canvas in both themes, opened in ${mode} at ${width}`, async () => {
-			const page = await openManual('foundations/iconography', { width, height: 900, theme: mode });
+describe('Typography', () => {
+	for (const mode of modes) {
+		it(`shows the three voices with their token and the stack they hold, and a sample of each in light and in dark, opened in ${mode}`, async () => {
+			const page = await read('typography', mode);
 			try {
-				expect(await page.raw.textContent('h1')).toBe('Iconography');
-				for (const pane of modes) {
-					// Every example is drawn in both themes whatever the one the page is open in
-					const set = await page.raw.$$eval(`[data-pane="${pane}"] [data-example="base-set"] svg`, (nodes) => nodes.map((node) => node.querySelector('path')!.getAttribute('d')));
-					expect(set, pane).toEqual(baseSet.map((icon) => icon.d));
-					const sizes = await page.raw.$$eval(`[data-pane="${pane}"] [data-example="sizes"] svg`, (nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
-					expect(sizes, pane).toEqual([16, 20, 22, 24]);
-					const brand = await page.raw.$$eval(`[data-pane="${pane}"] [data-example="brand"] a.t-iconbtn`, (links) =>
-						links.map((link) => {
-							const svg = link.querySelector('svg')!;
-							return { label: link.getAttribute('aria-label'), viewBox: svg.getAttribute('viewBox'), fill: getComputedStyle(svg).fill, text: getComputedStyle(link).color, box: link.getBoundingClientRect().width };
-						})
-					);
-					expect(brand.map((one) => one.label), pane).toEqual(brandMarks.map((mark) => mark.label));
-					for (const one of brand) {
-						// One color, the one of the text: never the colors of the brand
-						expect(one.viewBox).toBe('0 0 24 24');
-						expect(one.fill).toBe(one.text);
-						expect(one.box).toBeGreaterThanOrEqual(44);
-					}
+				expect(await page.raw.textContent('h1')).toBe('Typography');
+				const rows = await page.raw.$$eval('tr[data-font]', (nodes) => nodes.map((row) => ({ token: (row as HTMLElement).dataset.font!, value: row.querySelector('[data-value]')!.getAttribute('data-value')!, shown: row.querySelector('[data-value]')!.textContent! })));
+				expect(rows.map((row) => row.token)).toEqual(['--font-title', '--font-text', '--font-mono']);
+				for (const [index, voice] of voices(tokens).entries()) {
+					expect(rows[index].value).toBe(voice.value);
+					expect(rows[index].shown).toBe(voice.value);
 				}
-				const light = await page.raw.$eval('[data-pane="light"] [data-example="base-set"]', (node) => getComputedStyle(node.closest('.pane')!).backgroundColor);
-				const dark = await page.raw.$eval('[data-pane="dark"] [data-example="base-set"]', (node) => getComputedStyle(node.closest('.pane')!).backgroundColor);
-				expect(light).not.toBe(dark);
-				const meanings = await page.raw.$$eval('tr[data-meaning]', (rows) => rows.map((row) => (row as HTMLElement).dataset.meaning));
-				expect(meanings).toEqual(['go', 'back', 'expand', 'close', 'status']);
-				for (const name of ['chevron_right', 'arrow_back', 'expand_more', 'close', 'check_circle', 'info', 'warning', 'cancel']) expect(await page.raw.textContent('main'), name).toContain(name);
-				const rules = await page.raw.$$eval('section[data-section="rules"] li', (items) => items.length);
-				expect(rules).toBe(7);
-				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+				// Both themes are on the page whatever the one it is open in
+				const panels = await page.raw.$$eval('[data-example="families"][data-panel]', (nodes) => nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, background: getComputedStyle(node).backgroundColor, samples: [...node.querySelectorAll('.aa')].map((sample) => getComputedStyle(sample).fontFamily) })));
+				expect(panels.map((panel) => panel.mode)).toEqual(['light', 'dark']);
+				expect(panels[0].background).toBe(rgb('#f9f4ee'));
+				expect(panels[1].background).toBe(rgb('#141210'));
+				// The sample is set in the very font the token holds
+				for (const panel of panels) expect(panel.samples.map((family) => family.replace(/"/g, ''))).toEqual(voices(tokens).map((voice) => voice.value.replace(/"/g, '')));
+				expect(await fits(page)).toBe(true);
 			} finally {
 				await page.close();
 			}
 		}, 60000);
 	}
+
+	it('says each fragment of the languages with its lang attribute, in light and in dark', async () => {
+		const page = await read('typography', 'light');
+		try {
+			const langs = await page.raw.$$eval('[data-example="languages"][data-panel] [lang]', (nodes) => nodes.map((node) => [(node.closest('[data-panel]') as HTMLElement).dataset.panel, node.getAttribute('lang')]));
+			expect(langs).toEqual([['light', 'es'], ['light', 'en'], ['light', 'tzo'], ['dark', 'es'], ['dark', 'en'], ['dark', 'tzo']]);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('does not scroll sideways at 390', async () => {
+		const page = await read('typography', 'dark', 390, 844);
+		try {
+			expect(await fits(page)).toBe(true);
+			expect(await page.raw.locator('[data-example="families"][data-panel]').count()).toBe(2);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });
 
-describe('the accessibility of the manual, in light and in dark', () => {
-	for (const [mode, width] of modes.flatMap((mode) => widths.map((width) => [mode, width] as const))) {
-		it(`shows the contrast minimums of the tokens, the focus, the labels of icon buttons and the touch targets, opened in ${mode} at ${width}`, async () => {
-			const page = await openManual('foundations/accessibility', { width, height: 900, theme: mode, touch: false });
+describe('Type scale', () => {
+	const styles = scales(tokens).flatMap((scale) => scale.styles);
+
+	it('lists every style of the three scales with its size, and sets its sample in exactly that size, weight and font', async () => {
+		const page = await read('type-scale', 'light');
+		try {
+			expect(await page.raw.textContent('h1')).toBe('Type scale');
+			const rows = await page.raw.$$eval('tr[data-style]', (nodes) =>
+				nodes.map((row) => {
+					const sample = row.querySelector('.sample') as HTMLElement;
+					const live = getComputedStyle(sample);
+					return { name: (row as HTMLElement).dataset.style!, size: row.querySelector('[data-size]')!.textContent!.trim(), fontSize: live.fontSize, lineHeight: live.lineHeight, weight: live.fontWeight, family: live.fontFamily };
+				})
+			);
+			expect(rows.map((row) => row.name)).toEqual(styles.map((one) => one.name));
+			for (const [index, one] of styles.entries()) {
+				expect(rows[index].size, one.name).toBe(sizeOf(one));
+				expect(rows[index].fontSize, one.name).toBe(one.fontSize);
+				expect(rows[index].lineHeight, one.name).toBe(one.lineHeight);
+				expect(rows[index].weight, one.name).toBe(String(one.fontWeight));
+			}
+			// Nothing is under the minimum the tokens ask for
+			for (const row of rows) expect(parseFloat(row.fontSize)).toBeGreaterThanOrEqual(parseFloat(tokens.type.minSize));
+			expect(rows.find((row) => row.name === 'screen-title')!.family).toContain('IBM Plex Serif');
+			expect(rows.find((row) => row.name === 'text')!.family).toContain('IBM Plex Sans');
+			expect(rows.find((row) => row.name === 'code')!.family).toContain('IBM Plex Mono');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('shows the interface scale in light and in dark with the text color of each, whatever the theme the page is open in', async () => {
+		const page = await read('type-scale', 'dark');
+		try {
+			const panels = await page.raw.$$eval('[data-example="both-modes"][data-panel]', (nodes) => nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, color: getComputedStyle(node.querySelector('.sample')!).color, styles: [...node.querySelectorAll('.sample')].map((sample) => (sample as HTMLElement).dataset.style!) })));
+			expect(panels.map((panel) => panel.mode)).toEqual(['light', 'dark']);
+			expect(panels[0].color).toBe(rgb('#141210'));
+			expect(panels[1].color).toBe(rgb('#f9f4ee'));
+			expect(panels[0].styles).toEqual(['screen-title', 'section-title', 'text', 'caption', 'figure', 'title', 'body']);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('takes the phone size of the editorial scale at 390, and does not scroll sideways', async () => {
+		const page = await read('type-scale', 'light', 390, 844);
+		try {
+			const display = await page.raw.$eval('tr[data-style="display"] .sample', (node) => [getComputedStyle(node).fontSize, getComputedStyle(node).lineHeight]);
+			expect(display).toEqual(['44px', '48px']);
+			expect(await fits(page)).toBe(true);
+		} finally {
+			await page.close();
+		}
+		const wide = await read('type-scale', 'light');
+		try {
+			expect(await wide.raw.$eval('tr[data-style="display"] .sample', (node) => getComputedStyle(node).fontSize)).toBe('72px');
+		} finally {
+			await wide.close();
+		}
+	}, 60000);
+});
+
+describe('Space', () => {
+	/** What the stylesheet of the page says a `var(--space-N)` is, read in the page with a probe of its own. */
+	const live = (page: Awaited<ReturnType<typeof read>>) =>
+		page.raw.evaluate((names) => {
+			const probe = document.createElement('i');
+			document.querySelector('.telar')!.append(probe);
+			const out: Record<string, string> = {};
+			for (const name of names) {
+				probe.style.width = `var(--${name})`;
+				out[name] = getComputedStyle(probe).width;
+			}
+			probe.remove();
+			return out;
+		}, steps(tokens).map((one) => one.name));
+
+	for (const mode of modes) {
+		it(`lists every step with its token, its value and a bar of exactly that width, with the value the live token has, opened in ${mode}`, async () => {
+			const page = await read('space', mode);
 			try {
-				expect(await page.raw.textContent('h1')).toBe('Accessibility');
-				// The minimums are the ones of tokens.json, and the measured contrast of each pair is the one of its values
-				const { contrast } = tokens.accessibility;
-				const minimums = await page.raw.$$eval('tr[data-contrast]', (rows) => rows.map((row) => [(row as HTMLElement).dataset.contrast, (row as HTMLElement).dataset.minimum]));
-				expect(minimums).toEqual([['text', `${contrast.text}`], ['status-tint', `${contrast.text}`], ['large-text', `${contrast.largeText}`], ['control-border', `${contrast.controlBorder}`], ['focus-ring', `${contrast.focusRing}`]]);
-				for (const shown of modes) {
-					const colors = palette(tokens, shown as Mode);
-					const read = await page.raw.$$eval(`[data-measured][data-mode="${shown}"]`, (nodes) => nodes.map((node) => [(node as HTMLElement).dataset.measured, Number((node as HTMLElement).dataset.ratio)] as const));
-					expect(read.map(([name]) => name)).toEqual(['text', 'text-muted', 'line-strong']);
-					const expected = [measure(colors.text, colors.surface, 4.5), measure(colors['text-muted'], colors.surface, 4.5), measure(colors['line-strong'], colors.surface, 3)];
-					read.forEach(([, ratio], at) => expect(ratio).toBeCloseTo(expected[at].ratio, 6));
-					expect(expected.every((one) => one.pass), shown).toBe(true);
+				expect(await page.raw.textContent('h1')).toBe('Space');
+				const rows = await page.raw.$$eval('tr[data-space]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.space!, token: row.querySelector('code')!.textContent!, value: row.querySelector('[data-value]')!.textContent!.trim(), bar: getComputedStyle(row.querySelector('.bar')!).width })));
+				const wanted = steps(tokens);
+				expect(rows.map((row) => row.name)).toEqual(wanted.map((one) => one.name));
+				const css = await live(page);
+				for (const [index, one] of wanted.entries()) {
+					expect(rows[index].token).toBe(`--${one.name}`);
+					expect(rows[index].value).toBe(one.value);
+					expect(rows[index].bar, one.name).toBe(one.value);
+					expect(css[one.name], one.name).toBe(one.value);
 				}
-				for (const pane of modes) {
-					// Focus: a solid ring of 1.5, in the color the control asks for; the link has none and takes the accent on its tint
-					const focus = await page.raw.$$eval(`[data-pane="${pane}"] [data-example="focus"] [data-focus]`, (nodes) => nodes.map((node) => ({ kind: (node as HTMLElement).dataset.focus, style: getComputedStyle(node).outlineStyle, width: getComputedStyle(node).outlineWidth, color: getComputedStyle(node).outlineColor, text: getComputedStyle(node).color, border: getComputedStyle(node).borderColor })));
-					expect(focus.map((one) => one.kind), pane).toEqual(['primary', 'secondary', 'link', 'name']);
-					for (const one of focus.filter((one) => one.kind === 'primary' || one.kind === 'secondary')) {
-						expect(one.style, `${pane} ${one.kind}`).toBe('solid');
-						// The ring is 1.5 in the stylesheet; the engine snaps the computed width to a device pixel
-						expect(parseFloat(one.width), `${pane} ${one.kind}`).toBeGreaterThanOrEqual(1);
-					}
-					expect(focus.find((one) => one.kind === 'link')!.style).toBe('none');
-					// A field takes the accent on its border
-					expect(focus.find((one) => one.kind === 'name')!.border, pane).not.toBe('rgba(0, 0, 0, 0)');
-					// Touch targets: real boxes of 44, 56 and 52
-					const boxes = await page.raw.$$eval(`[data-pane="${pane}"] [data-example="targets"] [data-target]`, (nodes) => nodes.map((node) => [(node as HTMLElement).dataset.target, Math.round(node.getBoundingClientRect().height)] as const));
-					expect(boxes, pane).toEqual([['minimum', 44], ['primary', 56], ['field', 52]]);
-					// Icon button labels: the name is the aria-label and the tooltip repeats it
-					const label = await page.raw.$eval(`[data-pane="${pane}"] [data-example="labels"] .t-tipwrap`, (wrap) => [wrap.querySelector('button')!.getAttribute('aria-label'), wrap.querySelector('.t-tip')!.textContent!.trim()]);
-					expect(label[1], pane).toBe(label[0]);
-				}
-				// The tooltip appears with the keyboard at once
-				const wrap = page.raw.locator('[data-pane="light"] [data-example="labels"] .t-tipwrap').first();
-				await wrap.locator('button').focus();
-				await page.raw.keyboard.press('Tab');
-				await page.raw.keyboard.press('Shift+Tab');
-				await page.raw.waitForFunction((tip) => getComputedStyle(tip!).opacity === '1', await wrap.locator('.t-tip').elementHandle(), { timeout: 3000 });
-				expect(await page.raw.$$eval('section[data-section="rules"] li', (items) => items.length)).toBe(8);
-				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 			} finally {
 				await page.close();
 			}
 		}, 60000);
 	}
+
+	it('draws the group and the field of the product in light and in dark, spaced with the steps the canvas names', async () => {
+		const page = await read('space', 'light');
+		try {
+			const found = await page.raw.$$eval('[data-example][data-panel]', (nodes) =>
+				nodes.map((node) => ({ example: (node as HTMLElement).dataset.example!, mode: (node as HTMLElement).dataset.panel!, gap: getComputedStyle(node.querySelector('.group, .field')!).gap, background: getComputedStyle(node).backgroundColor }))
+			);
+			expect(found.map((one) => [one.example, one.mode])).toEqual([['group', 'light'], ['group', 'dark'], ['field', 'light'], ['field', 'dark']]);
+			const eight = steps(tokens).find((one) => one.name === 'space-2')!.value;
+			for (const one of found) expect(one.gap).toBe(eight);
+			expect(found[0].background).not.toBe(found[1].background);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('does not scroll sideways at 390, and its table scrolls inside the page', async () => {
+		const page = await read('space', 'dark', 390, 844);
+		try {
+			expect(await fits(page)).toBe(true);
+			expect(await page.raw.locator('.scroll').count()).toBeGreaterThan(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });
 
-describe('the screen flows of the manual, in light and in dark', () => {
-	for (const mode of modes) {
-		it(`draws each variant on its line, 112, 176 or 240 from the top of the phone, with the keyboard on the high one, opened in ${mode}`, async () => {
-			const page = await openManual('foundations/screen-flows', { width: 1440, height: 900, theme: mode });
-			try {
-				expect(await page.raw.textContent('h1')).toBe('Screen flows');
-				const read = async (shown: string, name: string) => {
-					const frame = page.raw.frameLocator(`[data-pane="${shown}"] iframe[title="${name}"]`);
-					await frame.locator('.telar').waitFor();
-					return {
-						content: await frame.locator('.t-flow-content').evaluate((node) => Math.round(node.getBoundingClientRect().top)),
-						title: await frame.locator('h1').evaluate((node) => Math.round(node.getBoundingClientRect().top)),
-						action: await frame.locator('.t-flow-bottom .t-btn--primary').evaluate((node) => Math.round(node.getBoundingClientRect().bottom)),
-						zones: await frame.locator('.t-flowscreen').evaluate((node) => [...node.children].map((child) => child.classList[0])),
-					};
-				};
-				for (const shown of modes) {
-					const high = await read(shown, 'Línea alta');
-					const mid = await read(shown, 'Línea media');
-					const low = await read(shown, 'Línea baja');
-					const keyboard = await read(shown, 'Con teclado');
-					// The three zones, and the line the title starts on
-					for (const one of [high, mid, low, keyboard]) expect(one.zones.slice(0, 3)).toEqual(['t-flow-top', 't-flow-content', 't-flow-bottom']);
-					expect(high.title, shown).toBe(112);
-					expect(mid.title, shown).toBe(176);
-					// A state starts on the low line with its icon 64 above
-					expect(low.title, shown).toBe(240);
-					expect(low.content, shown).toBe(176);
-					expect(keyboard.title, shown).toBe(112);
-					// The main action is in the same place whatever the variant, and the keyboard lifts it
-					expect(high.action).toBe(mid.action);
-					expect(mid.action).toBe(low.action);
-					expect(keyboard.action).toBeLessThan(high.action);
+describe('Radius', () => {
+	const corner = (name: string) => `getComputedStyle(${name}).borderTopLeftRadius`;
+
+	it('draws the five radii and the bleed in light and in dark, each with the radius of its token and its number and name', async () => {
+		const page = await read('radius', 'light');
+		try {
+			expect(await page.raw.textContent('h1')).toBe('Radius');
+			const panels = await page.raw.$$eval('[data-example="five"][data-panel]', (nodes) =>
+				nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, tiles: [...node.querySelectorAll('[data-radius]')].map((tile) => ({ name: (tile as HTMLElement).dataset.radius!, radius: getComputedStyle(tile).borderTopLeftRadius, text: tile.textContent!.replace(/\s+/g, ' ').trim() })) }))
+			);
+			expect(panels.map((panel) => panel.mode)).toEqual(['light', 'dark']);
+			for (const panel of panels) {
+				expect(panel.tiles.map((tile) => tile.name)).toEqual([...radii(tokens).map((one) => one.name), 'bleed']);
+				for (const one of radii(tokens)) {
+					const tile = panel.tiles.find((found) => found.name === one.name)!;
+					expect(tile.radius, one.name).toBe(one.value);
+					expect(tile.text).toContain(`${one.px} · ${one.short}`);
 				}
-				const rules = await page.raw.$$eval('section[data-section="rules"] li', (items) => items.length);
-				expect(rules).toBe(13);
-				for (const section of ['lines', 'keyboard', 'legal']) expect(await page.raw.locator(`section[data-section="${section}"]`).count()).toBe(1);
-				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+				expect(panel.tiles.at(-1)).toMatchObject({ radius: '0px' });
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('lists every radius with its token, its value and the live value of that token', async () => {
+		const page = await read('radius', 'dark');
+		try {
+			const rows = await page.raw.$$eval('tr[data-radius]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.radius!, token: row.querySelector('code')!.textContent!, value: row.querySelector('[data-value]')!.textContent!.trim() })));
+			expect(rows.map((row) => row.name)).toEqual(radii(tokens).map((one) => one.name));
+			const live = await page.raw.evaluate((names) => {
+				const probe = document.createElement('i');
+				document.querySelector('.telar')!.append(probe);
+				const out: Record<string, string> = {};
+				for (const name of names) {
+					probe.style.borderTopLeftRadius = `var(--${name})`;
+					probe.style.width = '2000px';
+					probe.style.height = '2000px';
+					out[name] = getComputedStyle(probe).borderTopLeftRadius;
+				}
+				probe.remove();
+				return out;
+			}, rows.map((row) => row.name));
+			for (const one of radii(tokens)) {
+				const row = rows.find((found) => found.name === one.name)!;
+				expect(row.token).toBe(`--${one.name}`);
+				expect(row.value).toBe(String(one.px));
+				expect(live[one.name]).toBe(one.value);
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('nests a piece in another with the radius outside minus the margin, in both themes', async () => {
+		const page = await read('radius', 'light');
+		try {
+			const found = await page.raw.$$eval('[data-example="nesting"][data-panel] [data-outer]', (nodes) =>
+				nodes.map((node) => {
+					const inner = node.querySelector('[data-inner]')!;
+					return { mode: (node.closest('[data-panel]') as HTMLElement).dataset.panel!, outer: parseFloat(getComputedStyle(node).borderTopLeftRadius), inner: parseFloat(getComputedStyle(inner).borderTopLeftRadius), margin: parseFloat(getComputedStyle(node).paddingTop), asked: (node as HTMLElement).dataset.outer! };
+				})
+			);
+			expect(found.map((one) => one.mode)).toEqual(['light', 'light', 'light', 'dark', 'dark', 'dark']);
+			for (const one of found) {
+				const expected = nested(tokens, one.asked, one.margin);
+				expect(one.inner, `${one.mode} ${one.asked} ${one.margin}`).toBe(expected.px);
+			}
+			// 28 - 6 = 22 and 16 - 8 = 8 run parallel; 28 - 16 = 12 is not in the scale and takes 16
+			expect(found.slice(0, 3).map((one) => [one.outer, one.margin, one.inner])).toEqual([[28, 6, 22], [16, 8, 8], [28, 16, 16]]);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('does not scroll sideways at 390', async () => {
+		const page = await read('radius', 'dark', 390, 844);
+		try {
+			expect(await fits(page)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('Layout', () => {
+	it('lists the three breakpoints with their width, columns, margin, gutter, container and section jump', async () => {
+		const page = await read('layout', 'light');
+		try {
+			expect(await page.raw.textContent('h1')).toBe('Layout');
+			const rows = await page.raw.$$eval('tr[data-breakpoint]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.breakpoint!, cells: [...row.querySelectorAll('td')].map((cell) => cell.textContent!.trim()) })));
+			expect(rows.map((row) => row.name)).toEqual(['mobile', 'tablet', 'desktop']);
+			for (const [index, one] of breakpoints(tokens).entries()) {
+				expect(rows[index].cells.slice(1, 6), one.name).toEqual([one.range, String(one.columns), String(one.margin), String(one.gutter), one.container ? String(one.container) : 'Todo el ancho']);
+				expect(rows[index].cells[6]).toBe(String(one.section));
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('draws the grid of each breakpoint in light and in dark with the columns, the margin and the gutter of the tokens, at their real size', async () => {
+		const page = await read('layout', 'dark');
+		try {
+			const grids = await page.raw.$$eval('[data-example="grids"][data-panel] [data-grid]', (nodes) =>
+				nodes.map((node) => {
+					const columns = node.querySelector('.columns') as HTMLElement;
+					const live = getComputedStyle(columns);
+					const frame = node.querySelector('.canvas') as HTMLElement;
+					return { mode: (node.closest('[data-panel]') as HTMLElement).dataset.panel!, name: (node as HTMLElement).dataset.grid!, count: columns.children.length, gap: live.columnGap, side: getComputedStyle(frame).paddingLeft, width: columns.offsetWidth, frame: frame.offsetWidth, cards: [...node.querySelectorAll('.card')].length };
+				})
+			);
+			expect(grids.map((one) => [one.mode, one.name])).toEqual(['light', 'dark'].flatMap((mode) => ['mobile', 'tablet', 'desktop'].map((name) => [mode, name])));
+			const all = breakpoints(tokens);
+			for (const one of grids) {
+				const wanted = all.find((found) => found.name === one.name)!;
+				expect(one.count, one.name).toBe(wanted.columns);
+				expect(one.gap, one.name).toBe(`${wanted.gutter}px`);
+				// The container of the desktop is 1200 inside 1440; the other two use the width of the screen less their margins
+				expect(one.width, one.name).toBe(wanted.container ?? one.frame - 2 * wanted.margin);
+			}
+			expect(await fits(page)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	for (const [width, expected] of [[1440, 'desktop'], [390, 'mobile']] as const) {
+		it(`shows the jumps of proximity with the values of the tokens and the one between sections of its width: ${expected} at ${width}`, async () => {
+			const page = await read('layout', 'light', width, 900);
+			try {
+				const jumps = await page.raw.$$eval('[data-example="proximity"][data-panel="light"] [data-jump]', (nodes) => nodes.map((node) => [(node as HTMLElement).dataset.jump!, getComputedStyle(node).rowGap]));
+				const wanted = proximity(tokens);
+				expect(jumps).toEqual([['inside', `${wanted.inside}px`], ['between', `${wanted.between}px`], ['groups', `${wanted.groups}px`], ['sections', `${wanted.sections[expected]}px`], ['titleToContent', `${wanted.titleToContent}px`]]);
+				expect(await page.raw.locator('[data-example="proximity"][data-panel="dark"]').count()).toBe(1);
+				expect(await fits(page)).toBe(true);
 			} finally {
 				await page.close();
 			}
-		}, 90000);
+		}, 60000);
 	}
+
+	it('aligns to the left edge by default and centers only a whole block that is alone on its axis, in both themes', async () => {
+		const page = await read('layout', 'light');
+		try {
+			const found = await page.raw.$$eval('[data-example="alignment"][data-panel]', (nodes) => nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, left: getComputedStyle(node.querySelector('[data-align="left"]')!).textAlign, center: getComputedStyle(node.querySelector('[data-align="center"]')!).textAlign })));
+			expect(found).toEqual([{ mode: 'light', left: 'start', center: 'center' }, { mode: 'dark', left: 'start', center: 'center' }]);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('does not scroll sideways at 390, with the grids scaled inside their panel', async () => {
+		const page = await read('layout', 'dark', 390, 844);
+		try {
+			expect(await fits(page)).toBe(true);
+			const widths = await page.raw.$$eval('[data-example="grids"][data-panel] .scaled', (nodes) => nodes.map((node) => node.getBoundingClientRect().width <= (node.closest('[data-panel]') as HTMLElement).getBoundingClientRect().width));
+			expect(widths).toHaveLength(6);
+			expect(widths.every(Boolean)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });
 
-describe('the desktop screens of the manual, in light and in dark', () => {
-	for (const mode of modes) {
-		it(`draws the board, the panel, the narrow board, the dialog, the confirmation and the tablet with the rules of the canvas, opened in ${mode}`, async () => {
-			const page = await openManual('foundations/desktop-screens', { width: 1440, height: 900, theme: mode });
-			try {
-				expect(await page.raw.textContent('h1')).toBe('Desktop screens');
-				for (const shown of modes) {
-					const inside = async (name: string) => {
-						const frame = page.raw.frameLocator(`[data-pane="${shown}"] iframe[title="${name}"]`);
-						await frame.locator('.telar').waitFor();
-						return frame;
-					};
-					const widths = (frame: Awaited<ReturnType<typeof inside>>, selector: string) => frame.locator(selector).evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
+describe('Motion', () => {
+	const numbers = (text: string) => (text.replace(/[\d.]+%/g, '').match(/-?\d*\.?\d+/g) ?? []).map(Number);
+	const same = (a: string, b: string) => {
+		const [first, second] = [numbers(a), numbers(b)];
+		return first.length === second.length && first.every((one, at) => Math.abs(one - second[at]) <= 0.006);
+	};
 
-					// Navigation open and the three columns whole
-					const board = await inside('Tablero a 1440');
-					expect(await widths(board, '.t-sidenav'), shown).toEqual([248]);
-					const columns = await widths(board, '.t-board-col');
-					expect(columns.length, shown).toBe(3);
-					for (const column of columns) expect(column).toBeGreaterThanOrEqual(280);
-					expect(await board.locator('html').evaluate((html) => html.scrollWidth <= html.clientWidth), shown).toBe(true);
+	/** Presses Mover of one panel and stops every transition of its tracks at `at` of its duration, so the position is read and not waited for. */
+	const play = (page: Awaited<ReturnType<typeof read>>, example: string, mode: Mode, ...ats: number[]) =>
+		page.raw.evaluate(
+			async ({ example, mode, ats }) => {
+				const panel = document.querySelector(`[data-example="${example}"][data-panel="${mode}"]`)!;
+				(panel.querySelector('button') as HTMLButtonElement).click();
+				// The state is applied in microtasks and the style is flushed here, so the transition exists and is paused before a frame can finish it
+				for (let turn = 0; turn < 3; turn++) await new Promise<void>((resolve) => queueMicrotask(resolve));
+				panel.getBoundingClientRect();
+				return [...panel.querySelectorAll<HTMLElement>('[data-track]')].map((row) => {
+					const runner = row.querySelector('.runner') as HTMLElement;
+					const made = runner.getAnimations().filter((one) => ['transform', 'opacity'].includes((one as CSSTransition).transitionProperty));
+					const timing = made[0]?.effect?.getTiming();
+					made.forEach((one) => one.pause());
+					const travel = runner.offsetWidth;
+					// Every moment asked for is set on the paused transition, so nothing depends on the clock
+					const at = ats.map((moment) => {
+						made.forEach((one) => (one.currentTime = Number(timing!.duration) * moment));
+						return { fraction: new DOMMatrix(getComputedStyle(runner).transform).m41 / travel, opacity: Number(getComputedStyle(runner).opacity) };
+					});
+					return { name: row.dataset.track!, count: made.length, duration: Number(timing?.duration), easing: String(timing?.easing), at };
+				});
+			},
+			{ example, mode, ats }
+		);
 
-					// The panel collapsed the navigation and the columns are narrower but whole
-					const panel = await inside('Panel a 1440');
-					// The navigation steps aside with a transition: wait for it to settle
-					await panel.locator('.t-sidenav').first().evaluate(async (node) => { await Promise.all(node.getAnimations().map((one) => one.finished)); });
-					expect(await widths(panel, '.t-sidenav'), shown).toEqual([72]);
-					expect(await widths(panel, 'aside.t-sidepanel'), shown).toEqual([400]);
-					const narrower = await widths(panel, '.t-board-col');
-					expect(narrower.length).toBe(3);
-					for (const column of narrower) {
-						expect(column).toBeGreaterThanOrEqual(280);
-						expect(column).toBeLessThan(columns[0]);
-					}
-
-					// At 1024 the three columns fit without the panel; with it only one fits and the segmented control appears
-					const wide = await inside('Tablero a 1024');
-					expect((await widths(wide, '.t-board-col')).length, shown).toBe(3);
-					const tight = await inside('Panel a 1024');
-					expect(await widths(tight, 'aside.t-sidepanel'), shown).toEqual([360]);
-					expect((await widths(tight, '.t-board-col')).length, shown).toBe(1);
-					expect(await tight.locator('.t-seg').count(), shown).toBe(1);
-
-					// The detail in the dialog of 560, and the confirmation takes its place under the same veil
-					const dialog = await inside('Diálogo de vista');
-					expect(await widths(dialog, '.t-dialog--view'), shown).toEqual([560]);
-					const asking = await inside('Confirmación');
-					expect(await asking.locator('.t-dialog[role="alertdialog"]').count(), shown).toBe(1);
-					expect(await asking.locator('.t-dialog--view').count(), shown).toBe(0);
-
-					// The tablet: one column with the segmented control, the detail in a sheet and the bar of tabs
-					const tablet = await inside('Tablet a 768');
-					expect(await tablet.locator('.t-sheet').count(), shown).toBe(1);
-					expect(await tablet.locator('.t-seg').count(), shown).toBe(1);
-					expect(await tablet.locator('.t-tabbar').count(), shown).toBe(1);
+	it('moves the four curves with the duration of --motion-slide and the curve of each token, in light and in dark', async () => {
+		const page = await read('motion', 'light');
+		try {
+			expect(await page.raw.textContent('h1')).toBe('Motion');
+			for (const mode of modes) {
+				const [half, end] = await play(page, 'curves', mode, 0.5, 1).then((rows) => [rows.map((one) => ({ ...one, ...one.at[0] })), rows.map((one) => ({ ...one, ...one.at[1] }))]);
+				expect(half.map((one) => one.name)).toEqual(curves(tokens).map((one) => one.name));
+				for (const one of half) {
+					expect(one.count, one.name).toBe(1);
+					expect(one.duration, one.name).toBe(milliseconds(durations(tokens).find((found) => found.name === 'motion-slide')!.value));
+					expect(same(one.easing, curves(tokens).find((found) => found.name === one.name)!.value), `${mode} ${one.name} ${one.easing}`).toBe(true);
 				}
-				for (const section of ['rules', 'board', 'panel', 'narrow', 'dialog', 'tablet']) expect(await page.raw.locator(`section[data-section="${section}"]`).count(), section).toBe(1);
-				expect(await page.raw.$$eval('section[data-section="rules"] tr', (rows) => rows.length)).toBe(7);
-			} finally {
-				await page.close();
+				const at = Object.fromEntries(half.map((one) => [one.name, one.fraction]));
+				// Entering brakes, leaving speeds up, and only the spring goes past where it lands
+				expect(at['ease-out']).toBeGreaterThan(0.5);
+				expect(at['ease-in']).toBeLessThan(0.5);
+				expect(at.spring).toBeGreaterThan(1);
+				expect(at.spring).toBeLessThan(1.05);
+				for (const one of end) expect(one.fraction, `${mode} ${one.name}`).toBeCloseTo(1, 3);
 			}
-		}, 120000);
-	}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('moves each duration of the states and the trips with its token', async () => {
+		const page = await read('motion', 'dark');
+		try {
+			const found = await play(page, 'durations', 'dark', 0.5);
+			expect(found.map((one) => [one.name, one.duration])).toEqual(durations(tokens).map((one) => [one.name, one.ms]));
+			for (const one of found) expect(same(one.easing, curves(tokens)[0].value), one.name).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('with reduced motion moves nothing, takes 120 ms and no bounce, and says so', async () => {
+		const page = await openManual('foundations/motion', { width: 1440, height: 900, theme: 'light', reducedMotion: true });
+		try {
+			expect(await page.raw.locator('[data-reduced="true"]').count()).toBe(1);
+			for (const example of ['curves', 'durations']) {
+				const found = (await play(page, example, 'light', 1)).map((one) => ({ ...one, ...one.at[0] }));
+				for (const one of found) {
+					expect(one.duration, `${example} ${one.name}`).toBe(reduced(tokens).ms);
+					expect(one.fraction, `${example} ${one.name}`).toBe(reduced(tokens).move);
+					expect(same(one.easing, curves(tokens)[0].value), `${one.name} ${one.easing}`).toBe(true);
+					// With no displacement the change is still seen: the track fades
+					expect(one.opacity).toBeLessThan(1);
+				}
+			}
+		} finally {
+			await page.close();
+		}
+		const normal = await read('motion', 'light');
+		try {
+			expect(await normal.raw.locator('[data-reduced="false"]').count()).toBe(1);
+		} finally {
+			await normal.close();
+		}
+	}, 60000);
+
+	it('lists every token of the product and the editorial group with its value, and nothing leaves a 390 screen', async () => {
+		const page = await read('motion', 'light', 390, 844);
+		try {
+			const shown = await page.raw.$$eval('tr[data-motion]', (rows) => rows.map((row) => [(row as HTMLElement).dataset.motion!, row.querySelector('[data-value]')!.textContent!.trim()]));
+			const wanted = [...motionRows(tokens, 'product'), ...motionRows(tokens, 'editorial')].map((one) => [one.token, one.value]);
+			expect(shown).toEqual(wanted);
+			expect(await fits(page)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('paints with what tokens.css says: the live duration and curve of every token are the ones of tokens.json', async () => {
+		const page = await read('motion', 'light');
+		try {
+			const live = await page.raw.evaluate((names) => {
+				const probe = document.createElement('i');
+				document.querySelector('.telar')!.append(probe);
+				const out: Record<string, string> = {};
+				for (const name of names) {
+					probe.style.transitionDuration = `var(--${name})`;
+					probe.style.transitionTimingFunction = `var(--${name})`;
+					out[name] = getComputedStyle(probe).transitionDuration + '|' + getComputedStyle(probe).transitionTimingFunction;
+				}
+				probe.remove();
+				return out;
+			}, [...durations(tokens), ...curves(tokens)].map((one) => one.name));
+			for (const one of durations(tokens)) expect(numbers(live[one.name].split('|')[0])[0] * 1000).toBe(one.ms);
+			for (const one of curves(tokens)) expect(same(live[one.name].split('|')[1], one.value), one.name).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });

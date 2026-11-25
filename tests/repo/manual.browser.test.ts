@@ -201,7 +201,7 @@ describe('the page that is open, marked in the menu', () => {
 			await page.raw.waitForSelector('html[data-ready="1"]');
 			expect(await page.raw.textContent('h1')).toBe('Space');
 			expect(await page.raw.locator('nav.t-sidenav a[aria-current="page"]').allTextContents()).toEqual(['Space']);
-			expect(await page.raw.locator('.telar').getAttribute('data-theme')).toBe('dark');
+			expect(await page.raw.locator('.telar').first().getAttribute('data-theme')).toBe('dark');
 		} finally {
 			await page.close();
 		}

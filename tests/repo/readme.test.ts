@@ -506,3 +506,13 @@ describe('README says how the rule pages of the manual draw their examples', () 
 		expect(text).toContain('nunca se estira ni se recorta');
 	});
 });
+
+describe('README says the foundations pages of the manual read the tokens', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says Typography, Type scale, Space, Layout, Radius and Motion show each token with a live example in both themes, and what Motion does with reduced motion', () => {
+		expect(text).toContain('Las páginas de Typography, Type scale, Space, Layout, Radius y Motion leen también `tokens/tokens.json` al construir el manual');
+		expect(text).toContain('en claro y en oscuro a la vez; un cambio de token cambia el ejemplo');
+		expect(text).toContain('con movimiento reducido, no se desplazan, duran 120 ms y no rebotan');
+	});
+});
