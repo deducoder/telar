@@ -1,0 +1,51 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openManual } from './browser/harness';
+
+afterAll(closeHarness);
+
+// The pages that draw a screen of a phone, and how many screens each draws (one per theme)
+const pages = [
+	['foundations/screens-and-order', 4]
+] as const;
+
+describe('a screen of a phone in the manual keeps the proportions of the device', () => {
+	for (const [path, count] of pages) {
+		for (const width of [390, 1440]) {
+			it(`${path} at ${width}: every screen is 390 by 844 scaled by one factor, never stretched or cropped, in both themes`, async () => {
+				const page = await openManual(path, { width, height: 900, theme: 'dark' });
+				try {
+					const devices = await page.raw.$$eval('[data-device]', (nodes) =>
+						nodes.map((node) => {
+							const box = node.getBoundingClientRect();
+							const frame = node.querySelector('iframe')!.getBoundingClientRect();
+							const style = node.querySelector('iframe')!.style;
+							return { theme: node.getAttribute('data-device'), box: { w: box.width, h: box.height, x: box.x, y: box.y }, frame: { w: frame.width, h: frame.height, x: frame.x, y: frame.y }, css: { w: style.width, h: style.height } };
+						})
+					);
+					expect(devices.length).toBe(count);
+					expect(new Set(devices.map((one) => one.theme))).toEqual(new Set(['light', 'dark']));
+					for (const one of devices) {
+						// The iframe is the device at its real size; what is seen is that, scaled
+						expect(one.css).toEqual({ w: '390px', h: '844px' });
+						expect(one.box.w / one.box.h).toBeCloseTo(390 / 844, 2);
+						expect(one.frame.w / one.frame.h).toBeCloseTo(390 / 844, 2);
+						// Scaled down when the column is narrower than the device, never up
+						expect(one.box.w).toBeLessThanOrEqual(390 + 0.5);
+						expect(one.box.w).toBeLessThanOrEqual(width);
+						// On a wide page the two themes sit side by side and each is drawn close to its real size
+						if (width >= 720) expect(one.box.w).toBeGreaterThan(340);
+						// Nothing of the device is outside its box, and nothing of the box is empty
+						expect(Math.abs(one.frame.w - one.box.w)).toBeLessThanOrEqual(2);
+						expect(Math.abs(one.frame.h - one.box.h)).toBeLessThanOrEqual(2);
+					}
+					// The screen inside is a window of the device's own size: it is not laid out at the width of the page
+					const sizes = await page.raw.$$eval('[data-device] iframe', (frames) => frames.map((frame) => [(frame as HTMLIFrameElement).contentWindow!.innerWidth, (frame as HTMLIFrameElement).contentWindow!.innerHeight]));
+					for (const size of sizes) expect(size).toEqual([390, 844]);
+					expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+				} finally {
+					await page.close();
+				}
+			}, 60000);
+		}
+	}
+});
