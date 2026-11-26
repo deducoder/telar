@@ -1,5 +1,5 @@
 <div style="display:flex;flex-direction:column;gap:24px">
-	<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start">
+	<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,242px),1fr));gap:12px;align-items:start">
 		<div style="display:flex;flex-direction:column;gap:8px">
 			<div style="display:flex;flex-direction:column;gap:20px;padding:24px 20px;border:1px solid var(--line);border-radius:var(--radius-block);align-items:center">
 				<div style="display:flex;flex-direction:column;align-items:center;text-align:center">

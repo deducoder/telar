@@ -10,13 +10,6 @@ const PHONE = { width: 390, height: 844, touch: true };
 const boards = readdirSync(fileURLToPath(new URL('./playground/manual/docs/', import.meta.url)))
 	.filter((name) => name.endsWith('.ts') && name !== 'types.ts')
 	.map((name) => `components/${name.replace(/\.ts$/, '')}`);
-/**
- * An example whose own piece centres something wider than the place it has, so it overflows on both sides of that place
- * and not only on the right of the box: on a phone the 200px tile of each of the two codes of Code display (Feedback) is
- * wider than its column. What is cut on its left is the example's, not its box's: no slide reaches the left of a box.
- */
-const CENTRED_INSIDE = ['components/feedback code-display'];
-
 describe('an example of the manual wider than the phone', () => {
 	it('slides sideways inside its box to its last element, on every page of components, and the page never goes sideways', async () => {
 		expect(boards.length).toBeGreaterThan(10);
@@ -26,7 +19,7 @@ describe('an example of the manual wider than the phone', () => {
 			const page = await openManual(path, PHONE);
 			try {
 				await page.raw.waitForSelector('[data-stage]');
-				const found = await page.raw.evaluate(async ({ path, centred }) => {
+				const found = await page.raw.evaluate(async () => {
 					const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 					const wide: string[] = [];
 					const failures: string[] = [];
@@ -59,7 +52,7 @@ describe('an example of the manual wider than the phone', () => {
 						if (left >= at.left - 0.5 && right <= at.right + 0.5) continue;
 						wide.push(demo);
 						// Its first element is whole before it slides: nothing is cut on its left, where no slide reaches
-						if (left < at.left - 0.5 && !centred.includes(`${path} ${demo}`)) failures.push(`${demo}: its first element starts ${Math.round(at.left - left)}px before its box`);
+						if (left < at.left - 0.5) failures.push(`${demo}: its first element starts ${Math.round(at.left - left)}px before its box`);
 						// It slides to its end, and its last element is then whole inside the box
 						stage.scrollLeft = stage.scrollWidth;
 						await frame();
@@ -71,7 +64,7 @@ describe('an example of the manual wider than the phone', () => {
 					// The page itself never goes sideways
 					if (document.documentElement.scrollWidth > innerWidth || scrollX !== 0) failures.push(`the page is ${document.documentElement.scrollWidth}px wide in ${innerWidth}px`);
 					return { wide, failures };
-				}, { path, centred: CENTRED_INSIDE });
+				});
 				wide.push(...found.wide.map((demo) => `${path} ${demo}`));
 				if (found.failures.length) failures[path] = found.failures;
 			} finally {
@@ -130,6 +123,55 @@ describe('an example of the manual wider than the phone', () => {
 			expect(await phone.style('[data-demo="states"] [data-stage]', ['overflowX'])).toEqual({ overflowX: 'auto' });
 		} finally {
 			await phone.close();
+		}
+	}, 60000);
+});
+
+describe('the Code display example of Feedback in the manual', () => {
+	/** Each code of the example and its card: the compact one is its own card; the others sit in the bordered box around them. */
+	const codes = (page: Awaited<ReturnType<typeof openManual>>) =>
+		page.raw.locator('[data-demo="code-display"] [data-stage] .t-code').evaluateAll((all) =>
+			all.map((code) => {
+				const card = (code.classList.contains('t-code--compact') ? code : code.parentElement!).getBoundingClientRect();
+				const stage = code.closest('[data-stage]')!.getBoundingClientRect();
+				const parts = [...code.querySelectorAll('.t-qrtile, .t-qr, .val, .t-code-l, .t-iconbtn')];
+				return {
+					top: Math.round(card.top),
+					tile: Math.round(code.querySelector('.t-qrtile')!.getBoundingClientRect().width),
+					parts: parts.length,
+					out: parts.flatMap((part) => {
+						const box = part.getBoundingClientRect();
+						const past = Math.max(card.left - box.left, box.right - card.right);
+						return past > 0.5 ? [`${part.getAttribute('class')} goes ${Math.round(past)}px past its card`] : [];
+					}),
+					cardInStage: card.left >= stage.left - 0.5 && card.right <= stage.right + 0.5
+				};
+			})
+		);
+
+	for (const width of [320, 360, 390, 430]) {
+		it(`shows every code whole inside its card on a phone at ${width}, with its QR at its size`, async () => {
+			const page = await openManual('components/feedback', { ...PHONE, width });
+			try {
+				const found = await codes(page);
+				expect(found.map((one) => one.parts)).toEqual([5, 5, 5]);
+				expect(found.map((one) => one.out)).toEqual([[], [], []]);
+				expect(found.map((one) => one.cardInStage)).toEqual([true, true, true]);
+				expect(found.map((one) => one.tile)).toEqual([200, 200, 64]);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+
+	it('keeps the two codes side by side on a desktop, as the canvas draws them', async () => {
+		const page = await openManual('components/feedback', { width: 1440, height: 900 });
+		try {
+			const [waiting, ready] = await codes(page);
+			expect(ready.top).toBe(waiting.top);
+			expect([waiting.out, ready.out]).toEqual([[], []]);
+		} finally {
+			await page.close();
 		}
 	}, 60000);
 });
