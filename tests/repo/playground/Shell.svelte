@@ -7,7 +7,7 @@
 	interface Props {
 		eyebrow: string;
 		title: string;
-		/** A page inside the playground shows an arrow back to the home. */
+		/** A page inside the playground shows an arrow back to the root, the start of the manual. */
 		back?: boolean;
 		children: Snippet<[mode: 'light' | 'dark', view: 'light' | 'dark' | undefined]>;
 	}

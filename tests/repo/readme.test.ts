@@ -317,7 +317,10 @@ describe('README says how to open the playground and the harness on a phone', ()
 		expect(playground).toContain('vite --host');
 	});
 
-	it('says what the home shows and the two addresses that open a page directly', () => {
+	it('says the root opens the start of the manual, with no other home, and the addresses that open a page directly', () => {
+		expect(playground).toContain('La raíz abre el inicio del manual: la página Start, la misma que `?doc=start`');
+		expect(playground).toContain('no hay otra portada');
+		expect(playground).not.toContain('Open the manual');
 		expect(playground).toMatch(/búsqueda/i);
 		expect(playground).toMatch(/claro u oscuro/i);
 		expect(playground).toMatch(/nunca se guarda/);
