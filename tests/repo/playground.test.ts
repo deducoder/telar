@@ -10,9 +10,7 @@ import { buildPlayground } from './playground/build';
 
 const here = fileURLToPath(new URL('./browser/', import.meta.url));
 const names = (dir: string) => readdirSync(join(here, dir)).filter((file) => file.endsWith('.svelte')).map((file) => file.replace('.svelte', ''));
-const fixtures = names('fixtures');
-const scenarios = names('scenarios');
-const device = scenarios.filter((name) => /export const device = \{/.test(readFileSync(join(here, 'scenarios', `${name}.svelte`), 'utf8')));
+const device = names('scenarios').filter((name) => /export const device = \{/.test(readFileSync(join(here, 'scenarios', `${name}.svelte`), 'utf8')));
 
 const types: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 let out: string;
@@ -97,69 +95,41 @@ describe('the static playground', () => {
 	}, 60000);
 });
 
-describe('the home of the playground, on a phone', () => {
+describe('the root of the playground, on a phone', () => {
 	const pieces: string[] = JSON.parse(readFileSync(join(here, '..', '..', '..', 'styles', 'pieces.json'), 'utf8'));
-	const links = [...fixtures, ...scenarios];
 
-	async function openHome(scheme: 'light' | 'dark' = 'light') {
+	async function openRoot(scheme: 'light' | 'dark' = 'light', query = '') {
 		const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme, hasTouch: true });
 		const page = await context.newPage();
-		await page.goto(base);
+		await page.goto(`${base}${query}`);
 		await page.waitForSelector('html[data-ready="1"]');
 		return { page, context };
 	}
 
+	it('opens the Start page of the manual, the very page ?doc=start draws, in the theme the address asks for', async () => {
+		for (const [root, start] of [['', '?doc=start'], ['?theme=dark', '?doc=start&theme=dark']]) {
+			const { page, context } = await openRoot('light', root);
+			try {
+				expect(await page.textContent('h1'), root || 'root').toBe('Start');
+				const drawn = await page.innerHTML('#app');
+				const theme = await page.getAttribute('.telar', 'data-theme');
+				// The address stays the root: nothing is rewritten, so the root is still the address to share
+				expect(new URL(page.url()).search, root || 'root').toBe(root);
+				await page.goto(`${base}${start}`);
+				await page.waitForSelector('html[data-ready="1"]');
+				expect(drawn, root || 'root').toBe(await page.innerHTML('#app'));
+				expect(theme, root || 'root').toBe(await page.getAttribute('.telar', 'data-theme'));
+			} finally {
+				await context.close();
+			}
+		}
+	}, 60000);
+
 	it('fills the screen of the phone: cover viewport, nothing wider than the screen', async () => {
-		const { page, context } = await openHome();
+		const { page, context } = await openRoot();
 		try {
 			expect(await page.getAttribute('meta[name="viewport"]', 'content')).toContain('viewport-fit=cover');
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-		} finally {
-			await context.close();
-		}
-	}, 60000);
-
-	it('lists every fixture and every scenario, and the ones for the device first and marked', async () => {
-		const { page, context } = await openHome();
-		try {
-			const hrefs = await page.$$eval('a.t-row', (rows) => rows.map((row) => row.getAttribute('href')));
-			for (const name of links) expect(hrefs.filter((href) => href?.startsWith(`?fixture=${name}&`) || href?.startsWith(`?scenario=${name}&`)), name).toHaveLength(1);
-			const marked = await page.$$eval('a.t-row:has(.t-badge)', (rows) => rows.map((row) => row.getAttribute('href')?.split('&')[0]));
-			expect(marked.sort()).toEqual(device.map((name) => `?scenario=${name}`).sort());
-			expect(await page.$$eval('h2', (heads) => heads.map((head) => head.textContent))).toEqual(['On the iPhone', 'Pieces', 'Scenarios', 'Fixtures']);
-			const first = await page.$eval('a.t-row', (row) => row.getAttribute('href')?.split('&')[0]);
-			expect(device.map((name) => `?scenario=${name}`)).toContain(first);
-		} finally {
-			await context.close();
-		}
-	}, 60000);
-
-	it('filters the rows by what is typed, and brings them back when it is cleared', async () => {
-		const { page, context } = await openHome();
-		try {
-			const total = await page.locator('a.t-row').count();
-			await page.fill('input[type="search"]', 'sheet');
-			const texts = await page.$$eval('a.t-row', (rows) => rows.map((row) => `${row.textContent} ${row.getAttribute('href')}`.toLowerCase()));
-			expect(texts.length).toBeGreaterThan(0);
-			expect(texts.length).toBeLessThan(total);
-			for (const text of texts) expect(text).toContain('sheet');
-			await page.fill('input[type="search"]', '');
-			expect(await page.locator('a.t-row').count()).toBe(total);
-		} finally {
-			await context.close();
-		}
-	}, 60000);
-
-	it('changes the theme from the button, keeps it after a reload and passes it to what it opens', async () => {
-		const { page, context } = await openHome('light');
-		try {
-			await page.click('button[aria-label="Switch to dark"]');
-			expect(await page.getAttribute('.telar', 'data-theme')).toBe('dark');
-			await page.reload();
-			await page.waitForSelector('html[data-ready="1"]');
-			expect(await page.getAttribute('.telar', 'data-theme')).toBe('dark');
-			expect(await page.locator('button[aria-label="Switch to light"]').count()).toBe(1);
-			expect(await page.getAttribute('a.t-row', 'href')).toContain('theme=dark');
 		} finally {
 			await context.close();
 		}
@@ -172,7 +142,7 @@ describe('the home of the playground, on a phone', () => {
 			for (const query of ['', '?piece=Switch', '?scenario=NavigatedSheet']) {
 				await page.goto(`${base}${query}${query ? '&' : '?'}theme=dark`);
 				await page.waitForSelector('html[data-ready="1"]');
-				expect(await page.getAttribute('.telar', 'data-theme'), query || 'home').toBe('dark');
+				expect(await page.getAttribute('.telar', 'data-theme'), query || 'root').toBe('dark');
 				await page.evaluate(() => localStorage.clear());
 			}
 			await page.goto(`${base}?theme=nonsense`);
@@ -184,30 +154,26 @@ describe('the home of the playground, on a phone', () => {
 	}, 60000);
 
 	it('uses the theme of an address for that view only: it does not save it, and the button takes it out of the address', async () => {
-		const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'light' });
-		const page = await context.newPage();
+		const { page, context } = await openRoot('light', '?theme=dark');
 		try {
-			await page.goto(`${base}?theme=dark`);
-			await page.waitForSelector('html[data-ready="1"]');
 			expect(await page.getAttribute('.telar', 'data-theme')).toBe('dark');
 			expect(await page.evaluate(() => localStorage.getItem('telar-playground-theme'))).toBeNull();
-			expect(await page.getAttribute('a.t-btn[href^="?doc=start"]', 'href')).toBe('?doc=start&theme=dark');
-			await page.click('button[aria-label="Switch to light"]');
+			expect(await page.getAttribute('a.t-topbar-brand', 'href')).toBe('?doc=start&theme=dark');
+			await page.click('button[aria-label="Usar tema claro"]');
 			expect(await page.evaluate(() => localStorage.getItem('telar-playground-theme'))).toBe('light');
 			expect(page.url()).not.toContain('theme=');
 			await page.reload();
 			await page.waitForSelector('html[data-ready="1"]');
-			expect(await page.locator('button[aria-label="Switch to dark"]').count()).toBe(1);
+			expect(await page.locator('button[aria-label="Usar tema oscuro"]').count()).toBe(1);
 		} finally {
 			await context.close();
 		}
 	}, 60000);
 
 	it('follows the system the first time', async () => {
-		const { page, context } = await openHome('dark');
+		const { page, context } = await openRoot('dark');
 		try {
-			expect(await page.locator('button[aria-label="Switch to light"]').count()).toBe(1);
-			expect(await page.getAttribute('a.t-row', 'href')).toContain('theme=dark');
+			expect(await page.locator('button[aria-label="Usar tema claro"]').count()).toBe(1);
 			// The surface is the one of a .telar that asks for dark, not the light one
 			const surface = (attribute: string) =>
 				page.evaluate((mode) => {
@@ -226,30 +192,34 @@ describe('the home of the playground, on a phone', () => {
 		}
 	}, 60000);
 
-	it('links to the manual, and the link carries the theme only when the view asked for one', async () => {
-		const { page, context } = await openHome('dark');
+	it('is made only of Telar pieces', async () => {
+		const { page, context } = await openRoot();
 		try {
-			const link = page.locator('a.t-btn[href^="?doc=start"]');
-			expect(await link.textContent()).toBe('Open the manual');
-			// The system is dark and nothing is asked: the link does not carry the mode, the manual finds it the same way
-			expect(await link.getAttribute('href')).toBe('?doc=start');
-			await link.click();
-			await page.waitForURL(/doc=start/);
-			await page.waitForSelector('html[data-ready="1"]');
-			expect(await page.textContent('h1')).toBe('Start');
-			// Nothing is chosen, so the manual leaves the mode to the dark system, and its button offers the light one
-			expect(await page.locator('button[aria-label="Usar tema claro"]').count()).toBe(1);
+			const used = await page.evaluate(() => [...new Set([...document.querySelectorAll('#app [class]')].flatMap((el) => [...el.classList]).filter((name) => name.startsWith('t-')))]);
+			expect(used.length).toBeGreaterThan(0);
+			for (const name of used) expect(pieces, name).toContain(name);
 		} finally {
 			await context.close();
 		}
 	}, 60000);
 
-	it('is made only of Telar pieces', async () => {
-		const { page, context } = await openHome();
+	it('leaves every other address as it was: a fixture, a piece, a scenario, a page of the manual and a screen of an example', async () => {
+		const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+		const page = await context.newPage();
 		try {
-			const used = await page.evaluate(() => [...new Set([...document.querySelectorAll('#app [class]')].flatMap((el) => [...el.classList]).filter((name) => name.startsWith('t-')))]);
-			expect(used.length).toBeGreaterThan(0);
-			for (const name of used) expect(pieces, name).toContain(name);
+			const opens: [string, string][] = [
+				['?fixture=LongPageLayers&theme=light', '.t-sheet'],
+				['?piece=Switch', 'h1:text-is("Switch")'],
+				['?scenario=NavigatedSheet', 'ol li'],
+				['?doc=foundations/radius', 'h1:text-is("Radius")'],
+				['?screen=components/selection/switch', '[aria-label="Volver"]']
+			];
+			for (const [query, shown] of opens) {
+				await page.goto(`${base}${query}`);
+				await page.waitForSelector('html[data-ready="1"]');
+				expect(await page.locator(shown).count(), query).toBeGreaterThan(0);
+				expect(await page.locator('h1:text-is("Start")').count(), query).toBe(0);
+			}
 		} finally {
 			await context.close();
 		}
@@ -268,20 +238,6 @@ describe('the page of a scenario for the device', () => {
 		await page.waitForSelector('html[data-ready="1"]');
 		return { page, context };
 	}
-
-	it('is reached from its row in the home', async () => {
-		const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-		const page = await context.newPage();
-		try {
-			await page.goto(base);
-			await page.waitForSelector('html[data-ready="1"]');
-			await page.click('a.t-row[href^="?scenario=NavigatedSheet&"]');
-			await page.waitForSelector('ol li');
-			expect(await page.textContent('h1')).toBe(title('NavigatedSheet'));
-		} finally {
-			await context.close();
-		}
-	}, 60000);
 
 	it('says what to review, in numbered steps, and opens the scenario with a block button', async () => {
 		for (const name of device) {
@@ -314,13 +270,13 @@ describe('the page of a scenario for the device', () => {
 		}
 	}, 60000);
 
-	it('goes back to the home from its arrow and changes the theme from its button, passing it to the scenario', async () => {
+	it('goes back to the root, the start of the manual, from its arrow and changes the theme from its button, passing it to the scenario', async () => {
 		const { page, context } = await openScenario('NavigatedSheet');
 		try {
 			await page.click('button[aria-label="Switch to dark"]');
 			expect(await page.getAttribute('a.t-btn--primary', 'href')).toBe('?fixture=NavigatedSheet&theme=dark');
 			await page.click('a[aria-label="Back"]');
-			await page.waitForSelector('input[type="search"]');
+			await page.waitForSelector('h1:text-is("Start")');
 			expect(await page.getAttribute('.telar', 'data-theme')).toBe('dark');
 		} finally {
 			await context.close();
@@ -374,22 +330,6 @@ describe('the pieces of the playground, with every state named', () => {
 		];
 		expect(drawn.filter((name) => !pieceNames.includes(name))).toEqual([]);
 	});
-
-	it('lists every piece in the home, with how many states it has', async () => {
-		const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-		const page = await context.newPage();
-		try {
-			await page.goto(base);
-			await page.waitForSelector('html[data-ready="1"]');
-			for (const name of pieceNames) {
-				const row = page.locator(`a.t-row[href^="?piece=${name}&"]`);
-				expect(await row.count(), name).toBe(1);
-				expect(await row.textContent(), name).toContain(`${meta(name).states.length} states`);
-			}
-		} finally {
-			await context.close();
-		}
-	}, 60000);
 
 	it('shows a name above each state, the ones the piece declares and no others', async () => {
 		for (const name of pieceNames) {
