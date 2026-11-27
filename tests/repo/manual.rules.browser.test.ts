@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openManual } from './browser/harness';
+import { closeHarness, openFixture, openManual } from './browser/harness';
+import { collapsedWidth } from './browser/motion';
 import { baseSet, brandMarks } from './playground/manual/icons/icons';
 import { measure, palette, tokens, type Mode } from './playground/manual/color/color';
 
@@ -149,6 +150,54 @@ describe('the screen flows of the manual, in light and in dark', () => {
 	}
 });
 
+describe('the wait for a navigation that folds', () => {
+	/** A desktop screen with the navigation open, where the clip that folds it is held from its start. */
+	const open = async () => {
+		const page = await openFixture('ManualDesktop', { width: 1440, height: 900 });
+		await page.raw.evaluate(() => {
+			const animate = Element.prototype.animate;
+			Element.prototype.animate = function (...args) {
+				const animation = animate.apply(this, args);
+				if (this.classList.contains('t-sidenav')) animation.pause();
+				return animation;
+			};
+		});
+		const nav = page.raw.locator('.t-sidenav');
+		const fold = () => page.raw.click('.t-sidenav-id button');
+		const finish = () => nav.evaluate((node) => node.getAnimations().forEach((animation) => animation.finish()));
+		return { page, nav, fold, finish };
+	};
+
+	// What `finished` resolves is not the end: the piece lets go of the width it had on the `finish` event, which comes after
+	it('does not read the box between the end of the clip and the moment the navigation lets go of its width', async () => {
+		const { page, nav, fold, finish } = await open();
+		try {
+			await fold();
+			expect(await nav.evaluate((node) => Math.round(node.getBoundingClientRect().width))).toBe(248);
+			const read = nav.evaluate(collapsedWidth);
+			await finish();
+			expect(await read).toBe(72);
+			expect(await nav.getAttribute('style')).toBeFalsy();
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	// A screen that opens with a panel folds its navigation after it is drawn: asked before, there is no animation to wait for
+	it('does not take a navigation that has not started to fold for one that already did', async () => {
+		const { page, nav, fold, finish } = await open();
+		try {
+			const read = nav.evaluate(collapsedWidth);
+			await page.raw.waitForTimeout(200);
+			await fold();
+			await finish();
+			expect(await read).toBe(72);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
 describe('the desktop screens of the manual, in light and in dark', () => {
 	for (const mode of modes) {
 		it(`draws the board, the panel, the narrow board, the dialog, the confirmation and the tablet with the rules of the canvas, opened in ${mode}`, async () => {
@@ -174,7 +223,7 @@ describe('the desktop screens of the manual, in light and in dark', () => {
 				// The panel collapsed the navigation and the columns are narrower but whole
 				const panel = await inside('Panel a 1440');
 				// The navigation steps aside with a transition: wait for it to settle
-				await panel.locator('.t-sidenav').first().evaluate(async (node) => { await Promise.all(node.getAnimations().map((one) => one.finished)); });
+				await panel.locator('.t-sidenav').first().evaluate(collapsedWidth);
 				expect(await widths(panel, '.t-sidenav'), shown).toEqual([72]);
 				expect(await widths(panel, 'aside.t-sidepanel'), shown).toEqual([400]);
 				const narrower = await widths(panel, '.t-board-col');

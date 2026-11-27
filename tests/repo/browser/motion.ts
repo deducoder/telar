@@ -24,3 +24,18 @@ export const playing = (act: string) => `(async () => {
 		}))
 	);
 })()`;
+
+/**
+ * Runs in the page, on a SideNav that folds: waits until it is folded and at rest, and gives the width of its box. It waits for
+ * that state and not for the animation: it may not have started yet, and when `finished` resolves the piece still holds the width
+ * it had, which it lets go of on the `finish` event. A navigation that never gets there fails after ten seconds.
+ */
+export async function collapsedWidth(nav: Element): Promise<number> {
+	const end = performance.now() + 10000;
+	const atRest = () => nav.classList.contains('is-collapsed') && !(nav as HTMLElement).style.width && nav.getAnimations().length === 0;
+	while (!atRest()) {
+		if (performance.now() > end) throw new Error(`The navigation did not settle collapsed: class "${nav.className}", style "${nav.getAttribute('style') ?? ''}"`);
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+	}
+	return Math.round(nav.getBoundingClientRect().width);
+}
