@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { flushSync, mount, tick, unmount } from 'svelte';
+import { createRawSnippet, flushSync, mount, tick, unmount } from 'svelte';
 import CommandPalette from './CommandPalette.svelte';
+import Layer from './Layer.svelte';
 
 const actions = [
 	{ id: 'theme', title: 'Cambiar tema', detail: 'Claro u oscuro', icon: 'M1 1h1' },
@@ -318,5 +319,93 @@ describe('CommandPalette and what was chosen from it', () => {
 		expect(onselect).toHaveBeenCalledOnce();
 		read.mockRestore();
 		write.mockRestore();
+	});
+});
+
+describe('CommandPalette in a page that does other things too', () => {
+	const typed = async (text: string) => {
+		const input = document.querySelector<HTMLInputElement>('.t-palette input')!;
+		input.value = text;
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		flushSync();
+		await tick();
+		return input;
+	};
+	const key = (target: EventTarget, name: string, more: KeyboardEventInit = {}) => {
+		const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...more });
+		target.dispatchEvent(event);
+		flushSync();
+		return event;
+	};
+	const more = { bestLabel: 'Mejor resultado', noResultsLabel: (text: string) => `Sin resultados para «${text}»` };
+
+	it('leaves ⌘K to a control that already used it', async () => {
+		await setup({ ...more, open: false });
+		const editor = document.body.appendChild(document.createElement('textarea'));
+		editor.addEventListener('keydown', (event) => event.preventDefault());
+		key(editor, 'k', { ctrlKey: true });
+		expect(document.querySelector('.t-palette')).toBeNull();
+	});
+
+	it('does not open with ⌘K under another layer that is open', async () => {
+		await setup({ ...more, open: false });
+		const other = mount(Layer, { target: document.body, props: { open: true, label: 'Otra', children: createRawSnippet(() => ({ render: () => '<p>Otra</p>' })) } });
+		flushSync();
+		await tick();
+		key(window, 'k', { ctrlKey: true });
+		expect(document.querySelector('.t-palette')).toBeNull();
+		unmount(other);
+		flushSync();
+		await tick();
+		key(window, 'k', { ctrlKey: true });
+		expect(document.querySelector('.t-palette')).not.toBeNull();
+	});
+
+	it('leaves Enter and the arrows to an input method that is composing', async () => {
+		const { onselect } = await setup(more);
+		const input = await typed('cambiar');
+		const enter = key(input, 'Enter', { isComposing: true });
+		expect(enter.defaultPrevented).toBe(false);
+		expect(onselect).not.toHaveBeenCalled();
+		expect(key(input, 'ArrowDown', { isComposing: true }).defaultPrevented).toBe(false);
+	});
+
+	it('keeps a row active when the product gives fewer results while it is open', async () => {
+		let given = $state.raw(actions);
+		mounted = mount(CommandPalette, { target: document.body, props: { ...texts, ...more, open: true, shortcuts: [], get actions() { return given; } } });
+		flushSync();
+		await tick();
+		const input = document.querySelector<HTMLInputElement>('.t-palette input')!;
+		key(input, 'ArrowDown');
+		given = [actions[0]];
+		flushSync();
+		await tick();
+		expect(options().map((one) => one.getAttribute('aria-selected'))).toEqual(['true']);
+		expect(input.getAttribute('aria-activedescendant')).toBe(options()[0].id);
+	});
+
+	it('draws a kind that is called as one of its own groups', async () => {
+		await setup({ ...more, items: [{ id: 'a', title: 'Cambio de turno', kind: 'Acciones' }, { id: 'b', title: 'Cambio de sede', kind: 'Acciones' }] });
+		await typed('cambi');
+		expect(groups()).toEqual([['Mejor resultado', ['Cambio de turno']], ['Acciones', ['Cambio de sede']], ['Acciones', ['Cambiar tema']]]);
+	});
+
+	it('gives back the entry that was chosen when a result and an action have the same id', async () => {
+		const result = { id: 'theme', title: 'Tema', href: '#tema' };
+		const { onselect } = await setup({ ...more, items: [result] });
+		await typed('tema');
+		click(options()[0]);
+		expect(onselect.mock.calls[0][0].href).toBe('#tema');
+		expect(localStorage.getItem(texts.storageKey)).toBe('["theme"]');
+	});
+
+	it('says that nothing matches in a live region that was there before', async () => {
+		await setup(more);
+		const live = document.querySelector('.t-palette [role="status"]')!;
+		expect(live).not.toBeNull();
+		expect(live.textContent).toBe('');
+		await typed('zzzq');
+		expect(document.querySelector('.t-palette [role="status"]')).toBe(live);
+		expect(live.textContent).toBe('Sin resultados para «zzzq»');
 	});
 });

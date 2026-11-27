@@ -30,6 +30,9 @@
 		document.addEventListener('pointerdown', () => (keyboard = false), true);
 	}
 
+	/** Whether a layer is open: what a shortcut of the page checks before opening another one under or over it. */
+	export const layerIsOpen = (): boolean => stack.length > 0;
+
 	const NESTING = Symbol('layer');
 
 	const FOCUSABLE =
@@ -217,7 +220,14 @@
 			document.removeEventListener('keydown', onkeydown);
 			stack.splice(stack.indexOf(id), 1);
 			unlock();
-			tick().then(() => opener?.focus());
+			const closing = panel;
+			tick().then(() => {
+				// A layer that opened as this one closed keeps the focus it took
+				const holds = document.activeElement?.closest('[aria-modal="true"]');
+				if (holds && holds !== closing && !holds.contains(opener)) return;
+				// Giving the focus back does not move the page: it may have gone to another place of it meanwhile
+				opener?.focus({ preventScroll: true });
+			});
 		};
 	});
 </script>

@@ -18,9 +18,9 @@
 </script>
 
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { find, mark } from './command-palette';
-	import Layer from './Layer.svelte';
+	import Layer, { layerIsOpen } from './Layer.svelte';
 
 	interface Props {
 		open?: boolean;
@@ -94,12 +94,13 @@
 	const recents = $derived(saved.flatMap((id) => [...items, ...shortcuts].find((one) => one.id === id) ?? []).slice(0, KEPT));
 
 	/** What is read with nothing written, or what matches: the best result first and apart, the rest by kind and the actions last. */
-	function offered(): { name: string; entries: PaletteEntry[]; best?: boolean }[] {
+	// A group is told from the others by its key: a product may call a kind as one of the groups of the palette
+	function offered(): { key: string; name: string; entries: PaletteEntry[]; best?: boolean; icon?: string }[] {
 		if (!text) {
 			return [
-				{ name: recentLabel, entries: recents.map((one) => ({ ...one, icon: RECENT })) },
-				{ name: actionsLabel, entries: actions },
-				{ name: shortcutsLabel, entries: shortcuts }
+				{ key: 'recent', name: recentLabel, entries: recents, icon: RECENT },
+				{ key: 'actions', name: actionsLabel, entries: actions },
+				{ key: 'shortcuts', name: shortcutsLabel, entries: shortcuts }
 			];
 		}
 		const [best, ...rest] = find(items, actions, text);
@@ -107,9 +108,9 @@
 		const results = rest.filter((one) => !actions.includes(one));
 		const kinds = [...new Set(items.map((one) => one.kind ?? label))];
 		return [
-			{ name: bestLabel, entries: [best], best: true },
-			...kinds.map((kind) => ({ name: kind, entries: results.filter((one) => (one.kind ?? label) === kind) })),
-			{ name: actionsLabel, entries: rest.filter((one) => actions.includes(one)) }
+			{ key: 'best', name: bestLabel, entries: [best], best: true },
+			...kinds.map((kind) => ({ key: `kind:${kind}`, name: kind, entries: results.filter((one) => (one.kind ?? label) === kind) })),
+			{ key: 'actions', name: actionsLabel, entries: rest.filter((one) => actions.includes(one)) }
 		];
 	}
 
@@ -139,13 +140,17 @@
 	const count = $derived(groups.reduce((total, group) => total + group.entries.length, 0));
 
 	function opens(event: KeyboardEvent) {
-		if (!shortcut || event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
+		if (!shortcut || event.defaultPrevented || event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
+		// Under another layer it would take the keys while it is out of sight
+		if (!open && layerIsOpen()) return;
 		event.preventDefault();
 		open = true;
 	}
 
 	// The focus stays in the field: the arrows move what is active and Enter chooses it as a touch would
 	function onkeydown(event: KeyboardEvent) {
+		// While an input method composes, Enter and the arrows are its own (229 is how Safari says it)
+		if (event.isComposing || event.keyCode === 229) return;
 		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 			event.preventDefault();
 			if (!count) return;
@@ -157,12 +162,18 @@
 		}
 	}
 
+	// Where the focus was when it opened
+	let opener: HTMLElement | null = null;
+	$effect(() => {
+		if (open) opener = untrack(() => document.activeElement as HTMLElement | null);
+	});
+
 	function choose(entry: PaletteEntry) {
-		// What the product gave, and not the row of the recents, which draws it with a clock
-		const given = [...actions, ...items, ...shortcuts].find((one) => one.id === entry.id) ?? entry;
-		if (!actions.includes(given)) keep(given.id);
+		if (!actions.includes(entry)) keep(entry.id);
 		open = false;
-		onselect?.(given);
+		// The focus goes back before the product answers: a layer it opens then gives it back to there, and not to a row that is gone
+		opener?.focus({ preventScroll: true });
+		onselect?.(entry);
 	}
 
 	$effect(() => {
@@ -172,20 +183,27 @@
 		saved = kept();
 	});
 
+	let list = $state<HTMLElement>();
 	$effect(() => {
 		void query;
 		active = 0;
+		if (list) list.scrollTop = 0;
+	});
+
+	// The product may give fewer rows while it is open
+	$effect(() => {
+		if (active && active >= count) active = Math.max(count - 1, 0);
 	});
 </script>
 
-{#snippet inside(entry: PaletteEntry)}
-	{#if entry.icon}<span class="t-palette-tile"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={entry.icon} /></svg></span>{/if}
+{#snippet inside(entry: PaletteEntry, icon: string | undefined)}
+	{#if icon}<span class="t-palette-tile"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={icon} /></svg></span>{/if}
 	{@const [before, match, after] = mark(entry.title, text)}
 	<span class="t-palette-text"><b>{before}{#if match}<mark>{match}</mark>{/if}{after}</b>{#if entry.detail}<small>{entry.detail}</small>{/if}</span>
 	<svg class="t-ico t-palette-go" viewBox="0 -960 960 960" aria-hidden="true"><path d={ENTER} /></svg>
 {/snippet}
 
-{#snippet row(entry: PaletteEntry, at: number, best?: boolean)}
+{#snippet row(entry: PaletteEntry, at: number, icon: string | undefined, best?: boolean)}
 	<svelte:element
 		this={entry.href ? 'a' : 'button'}
 		type={entry.href ? undefined : 'button'}
@@ -198,7 +216,7 @@
 		onfocus={() => (active = at)}
 		onclick={() => choose(entry)}
 	>
-		{@render inside(entry)}
+		{@render inside(entry, icon)}
 	</svelte:element>
 {/snippet}
 
@@ -212,8 +230,10 @@
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg>
 		</button>
 	</div>
+	<!-- It is there before it has something to say: a screen reader does not read a live region that is born with its text -->
+	<p class="t-vh" role="status">{text && !groups.length ? noResultsLabel(text) : ''}</p>
 	{#if text && !groups.length}
-		<div class="t-palette-results" aria-live="polite">
+		<div class="t-palette-results">
 			<div class="t-empty">
 				<h4>{noResultsLabel(text)}</h4>
 				{#if noResultsHint}<p>{noResultsHint}</p>{/if}
@@ -221,12 +241,12 @@
 		</div>
 	{:else if groups.length}
 		<div class="t-palette-results">
-			<div id="{uid}-list" class="t-palette-list" role="listbox" aria-label={label}>
-				{#each groups as group (group.name)}
+			<div bind:this={list} id="{uid}-list" class="t-palette-list" role="listbox" aria-label={label}>
+				{#each groups as group (group.key)}
 					<div role="group" aria-label={group.name}>
 						<div class="t-palette-group" aria-hidden="true">{group.name}</div>
 						{#each group.entries as entry, at (entry.id)}
-							{@render row(entry, group.from + at, group.best)}
+							{@render row(entry, group.from + at, group.icon ?? entry.icon, group.best)}
 						{/each}
 					</div>
 				{/each}

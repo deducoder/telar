@@ -95,3 +95,58 @@ describe.each(sizes)('CommandPalette on $name', (size) => {
 		}
 	});
 });
+
+describe.each(sizes)('what comes after choosing in a CommandPalette on $name', (size) => {
+	const flow = async () => {
+		const page = await openFixture('CommandPaletteFlowFixture', { ...size, reducedMotion: true });
+		await page.raw.locator('#opener').focus();
+		await page.raw.keyboard.press('Control+k');
+		await page.raw.locator('.t-palette input').waitFor();
+		return page;
+	};
+	// Long enough for the exit of a layer and for the focus that is given back after it
+	const settle = (page: FixturePage) => page.raw.waitForTimeout(600);
+
+	it('gives the focus back to where it was when the layer an action opened is closed', async () => {
+		const page = await flow();
+		try {
+			await page.raw.locator('.t-palette [role="option"]', { hasText: 'Nueva factura' }).click();
+			await settle(page);
+			expect(await page.raw.evaluate(() => document.activeElement?.textContent?.trim())).toBe('Listo');
+			await page.raw.keyboard.press('Escape');
+			await settle(page);
+			expect(await page.raw.evaluate(() => document.activeElement?.id)).toBe('opener');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stays in the section of the page it went to, with the focus that was far above', async () => {
+		const page = await flow();
+		try {
+			// With the keyboard, as a person who opened it with its keys chooses
+			await page.raw.keyboard.press('ArrowDown');
+			await page.raw.keyboard.press('Enter');
+			await settle(page);
+			const top = await page.raw.evaluate(() => document.getElementById('lejos')!.getBoundingClientRect().top);
+			expect(Math.abs(top)).toBeLessThan(40);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('shows the best result when something is written after sliding down the results', async () => {
+		const page = await flow();
+		try {
+			// Every result matches both texts, so the list is as long after the second one
+			await page.raw.locator('.t-palette input').fill('result');
+			await page.raw.locator('.t-palette-list').evaluate((list) => (list.scrollTop = list.scrollHeight));
+			expect(await page.raw.locator('.t-palette-list').evaluate((list) => list.scrollTop)).toBeGreaterThan(0);
+			await page.raw.locator('.t-palette input').fill('resultado');
+			await settle(page);
+			expect(await page.raw.locator('.t-palette-list').evaluate((list) => list.scrollTop)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+});
