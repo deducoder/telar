@@ -71,58 +71,199 @@ describe('an example of the manual wider than the phone', () => {
 				await page.close();
 			}
 		}
-		// The States of Buttons is one of them: its five columns do not fit a phone
-		expect(wide).toContain('components/buttons states');
+		// The Badge of Feedback is one of them; the States of Buttons is not, as each of its rows slides on its own
+		expect(wide).toContain('components/feedback badge');
+		expect(wide).not.toContain('components/buttons states');
 		expect(failures).toEqual({});
 	}, 300000);
+});
 
-	it('slides under a finger on the States of Buttons to its Disabled column, and the page stays where it was', async () => {
-		// WebKit of Playwright cannot drag a finger and has no wheel on a phone: there the engine itself slides the box under a
-		// sideways wheel on a page of the same width, and on the phone nothing between a button and its box stops a finger
+describe('the States example of Buttons in the manual', () => {
+	const ROWS = '[data-demo="states"] [data-stage] > div > div';
+	const VARIANTS = ['Primary', 'Secondary', 'Text', 'Destructive'];
+	/** What the outline of a focused button takes around it: 1.5 wide, 2 away. */
+	const RING = 3.5;
+
+	/** Where each row has slid, where its title and its buttons are, and what moves around the rows. */
+	const read = (page: Awaited<ReturnType<typeof openManual>>) =>
+		page.raw.evaluate((selector) => {
+			const rows = [...document.querySelectorAll<HTMLElement>(selector)];
+			const stage = rows[0].closest<HTMLElement>('[data-stage]')!;
+			return {
+				titles: rows.map((row) => {
+					const title = row.previousElementSibling!;
+					const box = title.getBoundingClientRect();
+					const view = stage.getBoundingClientRect();
+					return { text: title.textContent, x: box.x, y: box.y, shown: box.left >= view.left && box.right <= view.right };
+				}),
+				slid: rows.map((row) => row.scrollLeft),
+				max: rows.map((row) => row.scrollWidth - row.clientWidth),
+				upAndDown: rows.map((row) => row.scrollHeight - row.clientHeight),
+				stage: stage.scrollWidth - stage.clientWidth,
+				page: { wider: document.documentElement.scrollWidth - innerWidth, x: scrollX, y: Math.round(scrollY) }
+			};
+		}, ROWS);
+
+	it('slides only the row under the finger, to its Disabled whole, with every title still and the page where it was', async () => {
+		// WebKit of Playwright cannot drag a finger and has no wheel on a phone: there the engine itself slides the row under a
+		// sideways wheel on a page of the same width, and on the phone nothing between a button and its row stops a finger
 		const page = await openManual('components/buttons', nativeTouch() ? PHONE : { width: PHONE.width, height: PHONE.height });
 		try {
-			const stage = page.raw.locator('[data-demo="states"] [data-stage]');
-			await stage.scrollIntoViewIfNeeded();
-			const box = (await stage.boundingBox())!;
-			const before = await page.raw.evaluate(() => ({ x: scrollX, y: Math.round(scrollY) }));
-			const y = box.y + box.height / 2;
-			if (nativeTouch()) {
-				for (let i = 0; i < 3; i++) await page.swipe({ x: box.x + box.width - 40, y }, { x: box.x + 40, y }, 12);
-			} else {
-				await page.raw.mouse.move(box.x + box.width / 2, y);
-				for (let i = 0; i < 3; i++) await page.raw.mouse.wheel(200, 0);
+			await page.raw.locator('[data-demo="states"] [data-stage]').scrollIntoViewIfNeeded();
+			const start = await read(page);
+			expect(start.titles.map((title) => title.text)).toEqual(VARIANTS);
+			expect(start.titles.map((title) => title.shown)).toEqual([true, true, true, true]);
+			// The five states of a row do not fit a phone, and it is the row that holds what is left over, not the example
+			expect(start.max.every((max) => max > 0)).toBe(true);
+			expect(start.upAndDown).toEqual([0, 0, 0, 0]);
+			expect(start.stage).toBe(0);
+			expect(start.page.wider).toBeLessThanOrEqual(0);
+			for (const [index, variant] of VARIANTS.entries()) {
+				const row = page.raw.locator(ROWS).nth(index);
+				const box = (await row.boundingBox())!;
+				const y = box.y + box.height / 2;
+				if (nativeTouch()) {
+					for (let i = 0; i < 3; i++) await page.swipe({ x: box.x + box.width - 30, y }, { x: box.x + 30, y }, 12);
+				} else {
+					await page.raw.mouse.move(box.x + box.width / 2, y);
+					for (let i = 0; i < 3; i++) await page.raw.mouse.wheel(200, 0);
+				}
+				await page.raw.waitForTimeout(500);
+				const after = await read(page);
+				expect(after.slid[index], variant).toBeGreaterThanOrEqual(after.max[index] - 1);
+				expect(after.slid.filter((_, other) => other !== index), variant).toEqual([0, 0, 0]);
+				expect(after.titles, variant).toEqual(start.titles);
+				expect(after.stage, variant).toBe(0);
+				expect(after.page, variant).toEqual(start.page);
+				const last = (await row.locator('button', { hasText: 'Disabled' }).boundingBox())!;
+				expect(last.x, variant).toBeGreaterThanOrEqual(box.x);
+				expect(last.x + last.width, variant).toBeLessThanOrEqual(box.x + box.width + 0.5);
+				await row.evaluate((row) => (row.scrollLeft = 0));
 			}
-			await page.raw.waitForTimeout(500);
-			const after = await stage.evaluate((stage) => ({ slid: stage.scrollLeft, max: stage.scrollWidth - stage.clientWidth }));
-			expect(after.slid).toBeGreaterThan(0);
-			expect(after.slid).toBeGreaterThanOrEqual(after.max - 1);
-			// The Focus and Disabled columns are whole in the box
-			const view = (await stage.boundingBox())!;
-			for (const name of ['Focus', 'Disabled']) {
-				const button = (await page.raw.locator('[data-demo="states"] button', { hasText: name }).last().boundingBox())!;
-				expect(button.x, name).toBeGreaterThanOrEqual(view.x);
-				expect(button.x + button.width, name).toBeLessThanOrEqual(view.x + view.width + 0.5);
-			}
-			expect(await page.raw.evaluate(() => ({ x: scrollX, y: Math.round(scrollY) }))).toEqual(before);
 		} finally {
 			await page.close();
 		}
 		if (nativeTouch()) return;
 		const phone = await openManual('components/buttons', PHONE);
 		try {
-			const blocked = await phone.raw.locator('[data-demo="states"] [data-stage]').evaluate((stage) => {
-				const blocked: string[] = [];
-				for (const button of stage.querySelectorAll('button'))
-					for (let up: Element | null = button; up && up !== stage.parentElement; up = up.parentElement) {
-						const action = getComputedStyle(up).touchAction;
-						if (action !== 'auto' && action !== 'manipulation' && !action.includes('pan-x')) blocked.push(`${up.className}: ${action}`);
-					}
-				return blocked;
-			});
-			expect(blocked).toEqual([]);
-			expect(await phone.style('[data-demo="states"] [data-stage]', ['overflowX'])).toEqual({ overflowX: 'auto' });
+			const found = await phone.raw.locator(ROWS).evaluateAll((rows) => ({
+				overflow: rows.map((row) => getComputedStyle(row).overflowX),
+				blocked: rows.flatMap((row) => {
+					const blocked: string[] = [];
+					for (const button of row.querySelectorAll('button'))
+						for (let up: Element | null = button; up && up !== row.parentElement; up = up.parentElement) {
+							const action = getComputedStyle(up).touchAction;
+							if (action !== 'auto' && action !== 'manipulation' && !action.includes('pan-x')) blocked.push(`${up.className}: ${action}`);
+						}
+					return blocked;
+				})
+			}));
+			expect(found).toEqual({ overflow: ['auto', 'auto', 'auto', 'auto'], blocked: [] });
 		} finally {
 			await phone.close();
+		}
+	}, 60000);
+
+	/** How much of the ring of each button the boxes that clip it would cut, with the button slid into view. */
+	for (const width of [320, 390]) {
+		it(`leaves the whole ring of every state inside what clips it on a phone at ${width}`, async () => {
+			const page = await openManual('components/buttons', { ...PHONE, width });
+			try {
+				const cut = await page.raw.evaluate(
+					({ selector, ring }) => {
+						const cut: string[] = [];
+						for (const row of document.querySelectorAll<HTMLElement>(selector)) {
+							const buttons = [...row.querySelectorAll('button')];
+							for (const [index, button] of buttons.entries()) {
+								// The two ends of the row are the ones that can touch its sides: each is seen with the row slid to its end
+								if (index === 0) row.scrollLeft = 0;
+								else if (index === buttons.length - 1) row.scrollLeft = row.scrollWidth;
+								const box = button.getBoundingClientRect();
+								for (let up: Element | null = button.parentElement; up && !up.matches('[data-demo]'); up = up.parentElement) {
+									if (getComputedStyle(up).overflowX === 'visible') continue;
+									const clip = up.getBoundingClientRect();
+									const sides = {
+										top: box.top - ring - clip.top,
+										bottom: clip.bottom - box.bottom - ring,
+										...(index === 0 ? { left: box.left - ring - clip.left } : {}),
+										...(index === buttons.length - 1 ? { right: clip.right - box.right - ring } : {})
+									};
+									for (const [side, room] of Object.entries(sides)) if (room < -0.5) cut.push(`${row.previousElementSibling!.textContent} ${button.textContent} ${side} ${Math.round(-room * 10) / 10}px`);
+								}
+							}
+							row.scrollLeft = 0;
+						}
+						return cut;
+					},
+					{ selector: ROWS, ring: RING }
+				);
+				expect(cut).toEqual([]);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+
+	it('leaves room for the ring of a state whenever a key slides its row to it, in a window as narrow as a phone', async () => {
+		const page = await openManual('components/buttons', { width: PHONE.width, height: PHONE.height });
+		try {
+			await page.raw.locator(ROWS).first().locator('button').first().focus();
+			const cut: string[] = [];
+			const reached: string[] = [];
+			let slides = 0;
+			// Forwards to the last state and back to the first: a row slides to either side
+			for (const key of [...Array(19).fill('Tab'), ...Array(19).fill('Shift+Tab')]) {
+				const before = (await read(page)).slid;
+				await page.raw.keyboard.press(key);
+				// Chromium leaves a button seen in part where it is, as in any box that slides: what is checked is where a row lands
+				const slid = (await read(page)).slid.some((left, row) => left !== before[row]);
+				const found = await page.raw.evaluate(
+					({ selector, ring }) => {
+						const button = document.activeElement!;
+						const row = button.closest(selector)!;
+						const box = button.getBoundingClientRect();
+						const clip = row.getBoundingClientRect();
+						const name = `${row.previousElementSibling!.textContent} ${button.textContent}`;
+						const past = Math.max(clip.left - (box.left - ring), box.right + ring - clip.right);
+						return { name, past: Math.round(past * 10) / 10 };
+					},
+					{ selector: ROWS, ring: RING }
+				);
+				reached.push(found.name);
+				if (!slid) continue;
+				slides++;
+				if (found.past > 0.5) cut.push(`${key} ${found.name}: ${found.past}px`);
+			}
+			expect(new Set(reached).size).toBe(20);
+			expect(slides).toBeGreaterThanOrEqual(8);
+			expect(cut).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('keeps on a desktop the place of each title and its five states, with nothing to slide', async () => {
+		const page = await openManual('components/buttons', { width: 1440, height: 900 });
+		try {
+			const now = await read(page);
+			expect([now.max, now.upAndDown, now.stage]).toEqual([[0, 0, 0, 0], [0, 0, 0, 0], 0]);
+			const places = await page.raw.locator(ROWS).evaluateAll((rows) => {
+				const first = rows[0].previousElementSibling!.getBoundingClientRect();
+				return rows.map((row) => {
+					const title = row.previousElementSibling!.getBoundingClientRect();
+					const buttons = [...row.querySelectorAll('button')].map((button) => button.getBoundingClientRect());
+					return {
+						title: Math.round(title.top - first.top),
+						left: Math.round(buttons[0].left - title.left),
+						under: Math.round(buttons[0].top - title.bottom),
+						apart: [...new Set(buttons.slice(1).map((box, i) => Math.round(box.left - buttons[i].right)))]
+					};
+				});
+			});
+			expect(places).toEqual([0, 88, 176, 264].map((title) => ({ title, left: 0, under: 10, apart: [10] })));
+			expect((await page.rect('[data-demo="states"] [data-stage]')).height).toBe(416);
+		} finally {
+			await page.close();
 		}
 	}, 60000);
 });
