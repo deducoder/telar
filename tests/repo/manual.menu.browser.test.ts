@@ -111,14 +111,18 @@ describe('the sheet of the menu, opened again', () => {
 	}, 60000);
 });
 
+/** How much of what scrolls, at its right, the headers leave to the scrollbar. */
+const BAR = 8;
+
 /**
  * The menu is scrolled from end to end by `step` and, at every stop, both headers are looked at: each whole inside what scrolls and on
- * the screen, nothing drawn over any part of it, from side to side of the box that scrolls. What it returns is what fails (nothing, if
- * all is well) and where the headers were at the first and at the last stop, counted from the top and the bottom of the box.
+ * the screen, nothing drawn over any part of it, from the left side of the box that scrolls to the strip of its scrollbar, at the right,
+ * which no header reaches and no link either. What it returns is what fails (nothing, if all is well) and where the headers were at the
+ * first and at the last stop, counted from the top and the bottom of the box.
  */
 const walk = (page: FixturePage, step = 24) =>
 	page.raw.evaluate(
-		async ({ menu, step }) => {
+		async ({ menu, step, strip }) => {
 			const nav = document.querySelector<HTMLElement>(menu)!;
 			let box: HTMLElement = nav;
 			while (!/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement!;
@@ -133,12 +137,18 @@ const walk = (page: FixturePage, step = 24) =>
 				const around = box.getBoundingClientRect();
 				const bottom = Math.min(around.bottom, innerHeight);
 				const places = heads.map((head) => head.getBoundingClientRect());
+				// Where what scrolls ends at the right: an iPhone draws its scrollbar over the last points before it
+				const edge = around.left + box.clientLeft + box.clientWidth;
 				heads.forEach((head, index) => {
 					const own = places[index];
 					const name = head.textContent!.replace(/\s+/g, ' ').trim();
 					if (own.top < around.top - 0.5 || own.bottom > bottom + 0.5) wrong.push(`${at}: ${name} is out of view (${own.top} to ${own.bottom} of ${around.top} to ${bottom})`);
-					// Side to side of the box: the corners of a rounded box are not part of it
-					for (const x of [around.left + 1, around.left + around.width / 2, around.right - 1]) {
+					if (own.right > edge - strip + 0.5) wrong.push(`${at}: ${name} reaches the strip of the scrollbar (${own.right} of ${edge})`);
+					// A link that passed the header at the right would show beside it
+					const beside = [...nav.querySelectorAll('a')].find((link) => link.checkVisibility() && link.getBoundingClientRect().right > own.right + 0.5);
+					if (beside) wrong.push(`${at}: ${beside.textContent?.trim()} passes ${name} at the right`);
+					// From the left side of the box to the strip: the corners of a rounded box are not part of it
+					for (const x of [around.left + 1, around.left + around.width / 2, edge - strip - 1]) {
 						for (const y of [own.top + 1, own.top + own.height / 2, own.bottom - 1]) {
 							const corner = (x < around.left + 24 || x > around.right - 24) && (y < around.top + 24 || y > around.bottom - 24);
 							if (corner && parseFloat(getComputedStyle(box).borderTopLeftRadius) > 0) continue;
@@ -152,7 +162,7 @@ const walk = (page: FixturePage, step = 24) =>
 			}
 			return { end, sideways: box.scrollWidth - box.clientWidth, wrong: wrong.slice(0, 5), first: stops[0], last: stops.at(-1)!, tops: stops.map((one) => one[0]), under: stops.map((one) => one[1]) };
 		},
-		{ menu, step }
+		{ menu, step, strip: BAR }
 	);
 
 /** The colour each header is painted with and the one of what is behind the menu: the box of a desktop, the sheet of a phone. */
