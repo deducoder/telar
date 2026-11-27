@@ -69,7 +69,7 @@
 	<section>
 		<h2>Grids</h2>
 		<p>La misma pantalla genérica en los tres anchos, dibujada con sus columnas, sus márgenes y su medianil reales. Las columnas se ven en el color del acento. Las tarjetas ocupan 2 de 4, 2 de 8 y 3 de 12: dos, cuatro y cuatro por fila.</p>
-		<Modes name="grids" stack>
+		<Modes name="grids">
 			{#snippet children()}
 				{#each screens as screen (screen.name)}
 					<div class="screen" data-grid={screen.name}>

@@ -54,7 +54,7 @@
 		editorial: { title: 'Editorial scale', lede: 'Un solo peso, Regular, todo en serif. Entre paréntesis, el tamaño en móvil.' },
 		data: { title: 'Data', lede: '' }
 	};
-	const both = ['screen-title', 'section-title', 'text', 'caption', 'figure', 'title', 'body'];
+	const compared = ['screen-title', 'section-title', 'text', 'caption', 'figure', 'title', 'body'];
 	const all = scales(tokens).flatMap((scale) => scale.styles);
 </script>
 
@@ -84,11 +84,11 @@
 	{/each}
 
 	<section>
-		<h2>Both modes</h2>
+		<h2>Themes</h2>
 		<p>La escala no cambia entre temas: solo cambian <code>text</code> y <code>text-muted</code>.</p>
-		<Modes name="both-modes">
+		<Modes name="themes">
 			{#snippet children()}
-				{#each both as name (name)}
+				{#each compared as name (name)}
 					<Sample style={all.find((style) => style.name === name)!} text={texts[name]} />
 				{/each}
 			{/snippet}

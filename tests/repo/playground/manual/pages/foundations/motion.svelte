@@ -36,7 +36,7 @@
 <ColorPage lede="El movimiento guía la mirada hacia la acción y mejora lo que ya está visible. Nunca agrega contenido ni se exhibe. En productos nada pasa de {tokens.motion.maxProduct.replace('ms', ' ms')}. Lo que llega frena, lo que se va acelera, y solo lo que mueve la mano rebota.">
 	<section>
 		<h2>Curves</h2>
-		<p>Presiona Mover para comparar las cuatro curvas con la misma duración (<code>--motion-slide</code>, {slide.value}). Un recorrido por tema.</p>
+		<p>Presiona Mover para comparar las cuatro curvas con la misma duración (<code>--motion-slide</code>, {slide.value}).</p>
 		<Modes name="curves">
 			{#snippet children()}
 				<Moves rows={curveRows} />

@@ -3,17 +3,18 @@ import { closeHarness, openManual } from './browser/harness';
 
 afterAll(closeHarness);
 
-// The pages that draw a screen of a phone, and how many screens each draws (one per theme)
+// The pages that draw a screen of a phone, and how many screens each draws
 const pages = [
-	['foundations/screens-and-order', 4],
-	['foundations/screen-flows', 12]
+	['foundations/screens-and-order', 2],
+	['foundations/screen-flows', 6]
 ] as const;
+const themes = ['light', 'dark'] as const;
 
 describe('a screen of a phone in the manual keeps the proportions of the device', () => {
 	for (const [path, count] of pages) {
-		for (const width of [390, 1440]) {
-			it(`${path} at ${width}: every screen is 390 by 844 scaled by one factor, never stretched or cropped, in both themes`, async () => {
-				const page = await openManual(path, { width, height: 900, theme: 'dark' });
+		for (const [width, theme] of [390, 1440].flatMap((width) => themes.map((theme) => [width, theme] as const))) {
+			it(`${path} at ${width}: every screen is 390 by 844 scaled by one factor, never stretched or cropped, opened in ${theme}`, async () => {
+				const page = await openManual(path, { width, height: 900, theme });
 				try {
 					const devices = await page.raw.$$eval('[data-device]', (nodes) =>
 						nodes.map((node) => {
@@ -24,7 +25,7 @@ describe('a screen of a phone in the manual keeps the proportions of the device'
 						})
 					);
 					expect(devices.length).toBe(count);
-					expect(new Set(devices.map((one) => one.theme))).toEqual(new Set(['light', 'dark']));
+					expect(new Set(devices.map((one) => one.theme))).toEqual(new Set([theme]));
 					for (const one of devices) {
 						// The iframe is the device at its real size; what is seen is that, scaled
 						expect(one.css).toEqual({ w: '390px', h: '844px' });
@@ -33,7 +34,7 @@ describe('a screen of a phone in the manual keeps the proportions of the device'
 						// Scaled down when the column is narrower than the device, never up
 						expect(one.box.w).toBeLessThanOrEqual(390 + 0.5);
 						expect(one.box.w).toBeLessThanOrEqual(width);
-						// On a wide page the two themes sit side by side and each is drawn close to its real size
+						// On a wide page each is drawn close to its real size
 						if (width >= 720) expect(one.box.w).toBeGreaterThan(340);
 						// Nothing of the device is outside its box, and nothing of the box is empty
 						expect(Math.abs(one.frame.w - one.box.w)).toBeLessThanOrEqual(2);
@@ -52,9 +53,9 @@ describe('a screen of a phone in the manual keeps the proportions of the device'
 });
 
 describe('a desktop or tablet screen in the manual keeps the proportions of its device', () => {
-	for (const width of [390, 1440]) {
-		it(`foundations/desktop-screens at ${width}: 1440 by 900, 1024 by 768 and 768 by 1024, each scaled by one factor and never cropped, in both themes`, async () => {
-			const page = await openManual('foundations/desktop-screens', { width, height: 900, theme: 'light' });
+	for (const [width, theme] of [390, 1440].flatMap((width) => themes.map((theme) => [width, theme] as const))) {
+		it(`foundations/desktop-screens at ${width}: 1440 by 900, 1024 by 768 and 768 by 1024, each scaled by one factor and never cropped, opened in ${theme}`, async () => {
+			const page = await openManual('foundations/desktop-screens', { width, height: 900, theme });
 			try {
 				const devices = await page.raw.$$eval('[data-device]', (nodes) =>
 					nodes.map((node) => {
@@ -64,8 +65,8 @@ describe('a desktop or tablet screen in the manual keeps the proportions of its 
 						return { theme: node.getAttribute('data-device'), size: [frame.style.width, frame.style.height], box: [box.width, box.height], seen: [seen.width, seen.height], inside: [frame.contentWindow!.innerWidth, frame.contentWindow!.innerHeight] };
 					})
 				);
-				expect(devices.length).toBe(14);
-				expect(new Set(devices.map((one) => one.theme))).toEqual(new Set(['light', 'dark']));
+				expect(devices.length).toBe(7);
+				expect(new Set(devices.map((one) => one.theme))).toEqual(new Set([theme]));
 				const sizes = new Set(devices.map((one) => one.size.join('x')));
 				expect(sizes).toEqual(new Set(['1440pxx900px', '1024pxx768px', '768pxx1024px']));
 				for (const one of devices) {
