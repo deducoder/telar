@@ -42,6 +42,15 @@ afterAll(async () => {
 	rmSync(out, { recursive: true, force: true });
 });
 
+describe('the pages of the playground while they load', () => {
+	it('keep in the build the script that paints the theme, before the stylesheet of the families', () => {
+		const html = readFileSync(join(out, 'index.html'), 'utf8');
+		const script = html.indexOf("localStorage.getItem('telar-playground-theme')");
+		expect(script).toBeGreaterThan(-1);
+		expect(script).toBeLessThan(html.indexOf('rel="stylesheet"'));
+	});
+});
+
 describe('the scripts of the playground', () => {
 	const scripts = JSON.parse(readFileSync(fileURLToPath(new URL('../../package.json', import.meta.url)), 'utf8')).scripts;
 

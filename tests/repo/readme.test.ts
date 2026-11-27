@@ -620,6 +620,12 @@ describe('README says how the rule pages of the manual draw their examples', () 
 	});
 });
 
+describe('README says a page of the manual loads in its theme', () => {
+	it('names where the background is painted before the manual runs, and in which order the theme is picked', () => {
+		expect(readFileSync(new URL('../../README.md', import.meta.url), 'utf8')).toContain('un script en el `<head>` de `tests/repo/browser/index.html` ya pinta el fondo del tema en que abrirá (el de `?theme=`, si no el guardado en el dispositivo y si no el del sistema)');
+	});
+});
+
 describe('README says the foundations pages of the manual read the tokens', () => {
 	const text = readFileSync(join(root, 'README.md'), 'utf8');
 
