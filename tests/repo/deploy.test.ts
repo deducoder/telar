@@ -62,6 +62,10 @@ describe('the Deploy workflow', () => {
 		expect(tests).toContain('npx playwright install --with-deps chromium webkit');
 	});
 
+	it('lets every part of the tests finish when one fails, so each one shows its own error', () => {
+		expect(job('test')).toMatch(/^ {6}fail-fast: false$/m);
+	});
+
 	it('installs, seeds the cache and runs the tests of each part in that order', () => {
 		inOrder(job('test'), ['npm ci', 'npm cache add', 'playwright install', 'npx vitest run']);
 	});
