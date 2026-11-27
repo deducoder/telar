@@ -230,6 +230,8 @@ Al escribir busca en `items` (los resultados) y en las acciones, por el `title` 
 
 Con teclado, las flechas mueven el resultado activo (de un extremo pasan al otro), `Enter` lo elige sin salir del campo y `Escape` cierra. `⌘K` y `Ctrl+K` abren la paleta, que por eso se deja puesta aunque esté cerrada; con `shortcut={false}` no responde a ellos, para cuando hay otra en la pantalla. `hints` es la ayuda de las teclas, que solo se ve donde hay ratón.
 
+Reglas de uso: una sola paleta por pantalla responde a `⌘K` y `Ctrl+K`, y las demás llevan `shortcut={false}`. Se deja puesta aunque esté cerrada, para que el atajo la abra; en un teléfono, además, el producto pone un botón que la abre. Sin texto ofrece pocas cosas: los recientes, las acciones y unos cuantos accesos. Una acción dice con un verbo lo que hace y, si el resultado no se ve en la pantalla, el producto avisa que se hizo. `kind` es el nombre del grupo de un resultado, en plural, y los grupos salen en el orden en que los tipos aparecen en `items`. Cada paleta tiene su propio `storageKey`.
+
 ### Disclosure
 
 ```js
