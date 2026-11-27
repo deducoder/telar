@@ -268,3 +268,43 @@ for (const place of ['phone', 'desktop'] as const) {
 		}, 60000);
 	});
 }
+
+describe('the open section of the menu, read', () => {
+	const wanted = {
+		Foundations: [
+			'# Color', 'Brand palette', 'UI neutrals', 'Color roles', 'Accent palette',
+			'# Tipografía', 'Typography', 'Type scale',
+			'# Forma y movimiento', 'Space', 'Layout', 'Radius', 'Motion', 'Iconography',
+			'# Pantallas y accesibilidad', 'Accessibility', 'Screens and order', 'Screen flows', 'Desktop screens'
+		],
+		Components: [
+			'# Acciones y entrada', 'Buttons', 'Selection', 'Inputs',
+			'# Contenido', 'Lists', 'Line items', 'Disclosure', 'Locked row', 'Surfaces', 'Photo cards', 'Images', 'Code display', 'Tracker compact',
+			'# Capas y avisos', 'Sheets', 'Detail sheet', 'Toast', 'Feedback', 'Scanner',
+			'# Estructura', 'Navigation', 'Footer', 'Desktop'
+		]
+	};
+
+	for (const place of ['phone', 'desktop'] as const) {
+		it(`has each page under the label of its family, with no card or box around a family, on a ${place}`, async () => {
+			const page = await openMenu('start', place);
+			try {
+				for (const section of ['Foundations', 'Components'] as const) {
+					if ((await header(page, section).getAttribute('aria-expanded')) !== 'true') await press(page, place, section);
+					// The pointer leaves the menu: the tint of a link under it is the one of its hover, not a box
+					if (place === 'desktop') await page.raw.mouse.move(1000, 400);
+					const read = await header(page, section).evaluate((head) =>
+						[...head.nextElementSibling!.children].map((one) => {
+							const style = getComputedStyle(one);
+							const boxed = parseFloat(style.borderTopWidth) > 0 || style.boxShadow !== 'none' || (!one.hasAttribute('aria-current') && style.backgroundColor !== 'rgba(0, 0, 0, 0)');
+							return `${one.matches('.t-sidenav-group') ? '# ' : one.matches('a') ? '' : `${one.tagName} `}${one.textContent!.trim()}${boxed ? ' (boxed)' : ''}`;
+						})
+					);
+					expect(read, section).toEqual(wanted[section]);
+				}
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+});
