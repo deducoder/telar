@@ -53,6 +53,18 @@
 		nameButton?.focus({ preventScroll: true });
 	}
 
+	/** The focus going on to something out of the bar closes the list, which would be left over it. A tap that focuses nothing is not that. */
+	function onleave(event: FocusEvent) {
+		if (event.relatedTarget && !bar?.contains(event.relatedTarget as Node)) open = false;
+	}
+
+	// What was open belongs to the variant and to the list it was opened with: another one starts closed
+	const shape = $derived(`${progress} ${compact} ${sections.length > 1}`);
+	$effect.pre(() => {
+		void shape;
+		open = false;
+	});
+
 	$effect(() => {
 		if (!progress || !open) return;
 		const outside = (event: Event) => {
@@ -178,23 +190,34 @@
 {/snippet}
 
 {#if progress}
-	<!-- svelte-ignore a11y_no_noninteractive_element_interactions (it only closes the list with Escape) -->
-	<nav class="t-tocbar" aria-label={label} bind:this={bar} onkeydown={onescape}>
-		<div class="t-tocbar-line">
-			<button type="button" class="t-tocbar-name" aria-expanded={open} aria-controls={open ? `${uid}-list` : undefined} bind:this={nameButton} onclick={() => (open = !open)}>
-				<span><b>{marked?.title}</b><small>{position?.(at + 1, sections.length)}</small></span>
-				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHEVRON} /></svg>
-			</button>
-			{@render arrow(CHEVRON_UP, previousLabel, sections[at - 1])}
-			{@render arrow(CHEVRON, nextLabel, sections[at + 1])}
-		</div>
-		<div class="t-tocbar-segs" aria-hidden="true">
-			{#each sections as one, index (one.id)}<i class:is-on={index <= at}></i>{/each}
-		</div>
-		{#if open}
-			<div class="t-toc t-tocbar-list" id="{uid}-list" bind:this={panel}>{@render links()}</div>
-		{/if}
-	</nav>
+	{#if sections.length > 1}
+		<!-- svelte-ignore a11y_no_noninteractive_element_interactions (it only closes the list with Escape) -->
+		<nav class="t-tocbar" aria-label={label} bind:this={bar} onkeydown={onescape} onfocusout={onleave}>
+			<div class="t-tocbar-line">
+				<button type="button" class="t-tocbar-name" aria-expanded={open} aria-controls={open ? `${uid}-list` : undefined} bind:this={nameButton} onclick={(event) => {
+					// Safari does not focus a button that is clicked, and Escape has to reach the bar
+					event.currentTarget.focus({ preventScroll: true });
+					open = !open;
+				}}>
+					<span><b>{marked.title}</b><small>{position?.(at + 1, sections.length)}</small></span>
+					<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHEVRON} /></svg>
+				</button>
+				{@render arrow(CHEVRON_UP, previousLabel, sections[at - 1])}
+				{@render arrow(CHEVRON, nextLabel, sections[at + 1])}
+			</div>
+			<div class="t-tocbar-segs" aria-hidden="true">
+				{#each sections as one, index (one.id)}<i class:is-on={index <= at}></i>{/each}
+			</div>
+			{#if open}
+				<div class="t-toc t-tocbar-list" id="{uid}-list" bind:this={panel}>{@render links()}</div>
+			{/if}
+		</nav>
+	{:else if marked}
+		<!-- With one section there is nowhere to go: only its name -->
+		<nav class="t-tocbar" aria-label={label}>
+			<div class="t-tocbar-line"><div class="t-tocbar-name"><span><b>{marked.title}</b></span></div></div>
+		</nav>
+	{/if}
 {:else if compact}
 	<button type="button" class="t-tocrow" aria-haspopup="dialog" onclick={() => (open = true)}>
 		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={LIST} /></svg>

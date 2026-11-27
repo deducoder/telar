@@ -277,6 +277,17 @@ describe('OnThisPage as a bar with progress', () => {
 		expect(document.activeElement).toBe(nameButton());
 	});
 
+	it('shows only the name of a page with one section: no position, arrows, progress or list to open', () => {
+		show({ ...asBar, sections: sections.slice(0, 1) });
+		expect(bar()?.textContent?.trim()).toBe('Uno');
+		expect(bar()?.querySelector('button, small, .t-ico, .t-tocbar-segs, a')).toBeNull();
+	});
+
+	it('draws nothing for a page with no sections', () => {
+		show({ ...asBar, sections: [] });
+		expect(document.body.querySelector('.t-tocbar, nav')).toBeNull();
+	});
+
 	it('is a nav named by the label, with no rail, row or sheet, also when the row is asked for too', () => {
 		show({ ...asBar, compact: true });
 		expect(bar()?.getAttribute('aria-label')).toBe('En esta página');
@@ -309,5 +320,55 @@ describe('OnThisPage as a bar, with the keyboard on an arrow', () => {
 		flushSync();
 		await tick();
 		expect(document.activeElement).toBe(name());
+	});
+});
+
+describe('OnThisPage as a bar, what keeps its list open', () => {
+	const asBar = { progress: true, position: (n: number, total: number) => `${n} de ${total}`, previousLabel: 'Sección anterior', nextLabel: 'Sección siguiente' };
+	const name = () => document.querySelector<HTMLButtonElement>('button.t-tocbar-name')!;
+	const arrow = (index: number) => document.querySelectorAll<HTMLButtonElement>('.t-tocbar-line > button.t-iconbtn')[index];
+	const list = () => document.querySelector('.t-tocbar-list');
+
+	it('takes the focus to the name when it is tapped, which Safari does not do, so Escape reaches the list', () => {
+		show(asBar);
+		name().click();
+		flushSync();
+		expect(document.activeElement).toBe(name());
+	});
+
+	it('closes the list when the focus leaves the bar, and not while it goes through it', () => {
+		show(asBar);
+		const outside = document.body.appendChild(document.createElement('button'));
+		name().click();
+		flushSync();
+		links()[0].focus();
+		flushSync();
+		expect(list()).not.toBeNull();
+		outside.focus();
+		flushSync();
+		expect(list()).toBeNull();
+	});
+
+	it('does not open anything by itself after the variant changes or the page is left with one section', async () => {
+		const props = $state({ sections, label: 'En esta página', closeLabel: 'Cerrar', compact: false, ...asBar });
+		mounted = mount(OnThisPage, { target: document.body, props });
+		flushSync();
+		name().click();
+		flushSync();
+		props.progress = false;
+		props.compact = true;
+		flushSync();
+		await tick();
+		expect(document.querySelector('.t-sheet')).toBeNull();
+		props.compact = false;
+		props.progress = true;
+		flushSync();
+		name().click();
+		flushSync();
+		props.sections = sections.slice(0, 1);
+		flushSync();
+		props.sections = sections;
+		flushSync();
+		expect(list()).toBeNull();
 	});
 });

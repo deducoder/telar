@@ -1001,9 +1001,10 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 /* On this page as a bar with progress: the section on screen, its place among all of them and a segment for each one up to it */
 .t-tocbar{position:relative;background:var(--surface);border-bottom:1px solid var(--line)}
 .t-tocbar-line{display:flex;align-items:center;gap:4px;min-height:56px;padding:0 8px 0 4px}
-.t-tocbar-name{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px;margin:0;padding:0 12px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text);text-align:left;cursor:pointer}
-@media (hover:hover){.t-tocbar-name:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-tocbar-name:active{background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-tocbar-name{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px;margin:0;padding:0 12px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text);text-align:left}
+button.t-tocbar-name{cursor:pointer}
+@media (hover:hover){button.t-tocbar-name:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) 12%,transparent)}
 .t-tocbar-name:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
 .t-tocbar-name>.t-ico{width:20px;height:20px;flex:none;color:var(--text-muted);transition:transform var(--motion-fast) var(--ease-out)}
 .t-tocbar-name[aria-expanded="true"]>.t-ico{transform:rotate(180deg)}
