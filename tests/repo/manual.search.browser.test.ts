@@ -148,6 +148,32 @@ describe('the search of the manual on a phone', () => {
 		}, 60000);
 	}
 
+	it('focuses its field with the sheet where it ends, so Safari has nowhere to scroll, and leaves the page where it was', async () => {
+		const page = await openManual('foundations/brand-palette', { width: 390, height: 844, touch: true });
+		try {
+			await page.raw.evaluate(() => {
+				scrollTo(0, 300);
+				const focus = HTMLElement.prototype.focus;
+				HTMLElement.prototype.focus = function (options) {
+					if (this.matches('input[type="search"]')) {
+						const box = this.getBoundingClientRect();
+						(window as unknown as { __focused: unknown }).__focused = { onScreen: box.top >= 0 && box.bottom <= innerHeight, preventScroll: options?.preventScroll === true };
+					}
+					focus.call(this, options);
+				};
+			});
+			// The bar is fixed, so the button of the search is on the screen with the page scrolled
+			await page.raw.locator('header button[aria-label="Buscar"]').tap();
+			await page.raw.waitForFunction(() => document.activeElement?.matches('input[type="search"]'));
+			expect(await page.raw.evaluate(() => (window as unknown as { __focused: unknown }).__focused)).toEqual({ onScreen: true, preventScroll: true });
+			await page.raw.locator('.t-sheet button[aria-label="Cerrar"]').tap();
+			await page.raw.locator('.t-sheet').waitFor({ state: 'detached' });
+			expect(await page.raw.evaluate(() => scrollY)).toBe(300);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
 	it('closes with its cross and does not answer to the shortcut', async () => {
 		const page = await openManual('start', { width: 390, height: 844, touch: true });
 		try {
