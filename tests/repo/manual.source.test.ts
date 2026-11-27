@@ -1,9 +1,10 @@
+import { find } from '../../components/command-palette';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { boards, offCanvas } from './playground/manual/components';
-import { indexOf, search } from './playground/manual/search';
+import { indexOf } from './playground/manual/search';
 import type { Group } from './playground/manual/routes';
 
 const root = fileURLToPath(new URL('./playground/manual/pages/', import.meta.url));
@@ -20,7 +21,7 @@ describe('the manual as the source of the system, with the canvas as an example'
 		expect(wanted.filter((one) => one.group === 'Foundations').length).toBeGreaterThanOrEqual(15);
 		expect(wanted.filter((one) => one.group === 'Components').length).toBe(boards.length + offCanvas.length);
 		for (const one of wanted) {
-			expect(search(entries, one.title).map((entry) => entry.path), `${one.title} is not found`).toContain(one.path);
+			expect(find(entries, [], one.title).map((entry) => entry.path), `${one.title} is not found`).toContain(one.path);
 		}
 	});
 });

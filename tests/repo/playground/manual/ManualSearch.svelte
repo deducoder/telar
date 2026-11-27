@@ -1,136 +1,36 @@
 <script lang="ts">
-	import { tick, type Snippet } from 'svelte';
-	import Layer from '../../../../components/Layer.svelte';
-	import Sheet from '../../../../components/Sheet.svelte';
-	import { icons } from '../icons';
+	import CommandPalette from '../../../../components/CommandPalette.svelte';
 	import { pages } from './pages';
 	import { pieceFacts } from './pieces';
-	import { address as addressOf } from './routes';
-	import { indexOf, search } from './search';
+	import { address } from './routes';
+	import { indexOf } from './search';
 
-	interface Props {
-		open: boolean;
-		/** The phone layout: the search is a full sheet and not a dialog. */
-		narrow: boolean;
-		view?: 'light' | 'dark';
-	}
+	/** The search of the manual: the command palette a product gets, with the pages and the pieces of the manual. */
+	let { open = $bindable(), view }: { open: boolean; view?: 'light' | 'dark' } = $props();
 
-	let { open = $bindable(), narrow, view }: Props = $props();
-
-	// The search of the manual is built from pieces Telar already has (a Layer or a Sheet, a field with its icon, rows that are links, the empty state):
-	// 10 Docs draws only the closed button, so the open one has no piece of its own.
+	const ICONS = {
+		page: 'M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520Z',
+		piece: 'M120-520v-320h320v320H120Zm0 400v-320h320v320H120Zm400-400v-320h320v320H520Zm0 400v-320h320v320H520ZM200-600h160v-160H200v160Zm400 0h160v-160H600v160Zm0 400h160v-160H600v160Zm-400 0h160v-160H200v160Z'
+	};
+	const KINDS = { page: 'Páginas', piece: 'Piezas' };
 	const entries = indexOf(pages, pieceFacts);
-	const uid = $props.id();
-	let query = $state('');
-	let active = $state(0);
-	const found = $derived(search(entries, query));
-	const text = $derived(query.trim());
-
-	$effect(() => {
-		if (open) {
-			query = '';
-			active = 0;
-		}
-	});
-	$effect(() => {
-		query;
-		active = 0;
-	});
-
-	function onkeydown(event: KeyboardEvent) {
-		const count = found.length;
-		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-			event.preventDefault();
-			if (!count) return;
-			active = (active + (event.key === 'ArrowDown' ? 1 : -1) + count) % count;
-			tick().then(() => document.getElementById(`${uid}-${active}`)?.scrollIntoView({ block: 'nearest' }));
-		} else if (event.key === 'Enter' && count) {
-			event.preventDefault();
-			document.getElementById(`${uid}-${active}`)?.click();
-		}
-	}
+	const items = $derived(
+		entries.map((one) => ({ id: `${one.kind}:${one.path}:${one.title}`, title: one.title, detail: one.detail, names: one.names, kind: KINDS[one.kind], icon: ICONS[one.kind], href: address(one.path, view) }))
+	);
 </script>
 
-{#snippet body()}
-	<div class="t-field">
-		<div class="t-affix">
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={icons.search} /></svg>
-			<input
-				class="t-input"
-				type="search"
-				role="combobox"
-				aria-label="Buscar"
-				aria-expanded={found.length > 0}
-				aria-controls="{uid}-list"
-				aria-activedescendant={found.length ? `${uid}-${active}` : undefined}
-				autocomplete="off"
-				autocapitalize="off"
-				spellcheck="false"
-				placeholder="Nombre de una página o de una pieza"
-				data-initial
-				bind:value={query}
-				{onkeydown}
-			/>
-		</div>
-	</div>
-	<div class="results" aria-live="polite">
-		{#if found.length}
-			<div id="{uid}-list" class="list" role="listbox" aria-label="Resultados">
-				{#each found as entry, at (entry.kind + entry.path + entry.title)}
-					<a class="t-row" class:is-focus={at === active} id="{uid}-{at}" role="option" aria-selected={at === active} tabindex="-1" href={addressOf(entry.path, view)}>
-						<span>{entry.title}<small>{entry.detail}</small></span>
-					</a>
-				{/each}
-			</div>
-		{:else if text}
-			<div class="t-empty">
-				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={icons.search} /></svg>
-				<h4>Sin resultados para «{text}»</h4>
-				<p>Prueba con otro nombre.</p>
-			</div>
-		{:else}
-			<p class="hint">Escribe parte del nombre de una página o de una pieza.</p>
-		{/if}
-	</div>
-{/snippet}
-
-{#if narrow}
-	<Sheet bind:open size="full" title="Buscar" closeLabel="Cerrar">
-		{@render body()}
-	</Sheet>
-{:else}
-	<Layer bind:open role="dialog" label="Buscar" class="t-dialog search" motion="panel">
-		{@render body()}
-	</Layer>
-{/if}
-
-<style>
-	/* Only the arrangement of Telar pieces: the dialog is the one of the system, placed high and wide and read from the left */
-	:global(.t-dialog.search) {
-		top: 96px;
-		transform: none;
-		max-width: 560px;
-		padding: 16px;
-		text-align: left;
-		gap: 12px;
-	}
-	.results {
-		display: flex;
-		flex-direction: column;
-		min-height: 0;
-	}
-	.list {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		max-height: min(60dvh, 480px);
-		overflow-y: auto;
-	}
-	.hint {
-		margin: 0;
-		padding: 24px 8px;
-		text-align: center;
-		color: var(--text-muted);
-		font: 400 15px/22px var(--font-text);
-	}
-</style>
+<CommandPalette
+	bind:open
+	{items}
+	label="Buscar"
+	placeholder="Buscar o ejecutar"
+	closeLabel="Cerrar"
+	bestLabel="Mejor resultado"
+	recentLabel="Recientes"
+	actionsLabel="Acciones"
+	shortcutsLabel="Ir a"
+	noResultsLabel={(text) => `Sin resultados para «${text}»`}
+	noResultsHint="Prueba con otro nombre."
+	hints={['↑↓ moverte', '↵ abrir', 'esc cerrar']}
+	storageKey="telar-manual-recent"
+/>

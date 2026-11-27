@@ -34,9 +34,6 @@ const foundationPaths: Record<string, string> = {
 	'15b Screen flows': 'foundations/screen-flows'
 };
 
-/** The text as it is compared: no accents, no case, no spaces around. */
-export const fold = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
-
 /** The entries of the search: every page of the menu, and every piece with the page that shows it (a piece whose board has no page is left out). */
 export function indexOf(pages: PageFacts[], pieces: PieceFacts[]): Entry[] {
 	const byPath = new Map(pages.map((one) => [one.path, one]));
@@ -48,20 +45,4 @@ export function indexOf(pages: PageFacts[], pieces: PieceFacts[]): Entry[] {
 		entries.push({ kind: 'piece', title: piece.title, detail: `${page.group} · ${page.title}`, path: page.path, names: [piece.title, piece.name] });
 	}
 	return entries;
-}
-
-/** The entries whose name has the text in it, pages before pieces and, in each, the names that start with the text first. */
-export function search(entries: Entry[], text: string): Entry[] {
-	const wanted = fold(text);
-	if (!wanted) return [];
-	const rank = (entry: Entry) => {
-		const names = entry.names.map(fold);
-		const at = Math.min(...names.map((name) => (name.includes(wanted) ? (name.startsWith(wanted) ? 0 : 1) : 2)));
-		return at;
-	};
-	return entries
-		.map((entry, order) => ({ entry, order, rank: rank(entry) }))
-		.filter((one) => one.rank < 2)
-		.sort((a, b) => (a.entry.kind === b.entry.kind ? 0 : a.entry.kind === 'page' ? -1 : 1) || a.rank - b.rank || a.order - b.order)
-		.map((one) => one.entry);
 }

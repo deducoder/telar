@@ -17,10 +17,13 @@ describe('the search of the manual on a desktop', () => {
 				expect(await input.evaluate((el) => el === document.activeElement)).toBe(true);
 				expect(await page.raw.locator('.telar').first().getAttribute('data-theme')).toBe(theme);
 				await input.fill('SÉLECT');
-				const rows = search.locator('a.t-row');
-				expect(await rows.count()).toBeGreaterThan(0);
+				const rows = search.locator('a[role="option"]');
+				await rows.first().waitFor();
 				const first = rows.filter({ hasText: 'Selection' }).first();
 				expect(await first.locator('small').textContent()).toBe('Components');
+				// The palette of the system, the one a product gets, and not one of the manual
+				expect(await search.getAttribute('class')).toBe('t-palette');
+				expect(await page.raw.locator('.t-sheet, .t-dialog').count()).toBe(0);
 				expect(await first.getAttribute('href')).toBe(`?doc=components/selection&theme=${theme}`);
 				expect((await search.boundingBox())!.width).toBeLessThanOrEqual(560);
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -40,7 +43,7 @@ describe('the search of the manual on a desktop', () => {
 			await page.raw.locator('button.t-search').click();
 			const search = page.raw.locator('[role="dialog"][aria-label="Buscar"]');
 			await search.locator('input').fill('optiongroup');
-			const rows = search.locator('a.t-row');
+			const rows = search.locator('a[role="option"]');
 			expect(await rows.count()).toBe(1);
 			expect(await rows.first().locator('small').textContent()).toBe('Components · Selection');
 			expect(await rows.first().getAttribute('href')).toContain('?doc=components/selection');
@@ -49,11 +52,12 @@ describe('the search of the manual on a desktop', () => {
 		}
 	}, 60000);
 
-	it('opens with Ctrl+K and with Cmd+K, closes with Escape and gives the focus back to the button', async () => {
+	it('opens with Ctrl+K and with Cmd+K, closes with Escape and gives the focus back to where it was', async () => {
 		const page = await openManual('start', { width: 1440, height: 900 });
 		try {
 			const search = page.raw.locator('[role="dialog"][aria-label="Buscar"]');
 			expect(await page.raw.locator('button.t-search kbd').textContent()).toBe('⌘K');
+			await page.raw.locator('button.t-search').focus();
 			await page.raw.keyboard.press('Control+k');
 			await search.waitFor();
 			await page.raw.keyboard.press('Escape');
@@ -75,7 +79,7 @@ describe('the search of the manual on a desktop', () => {
 			const search = page.raw.locator('[role="dialog"][aria-label="Buscar"]');
 			const input = search.locator('input');
 			await input.fill('c');
-			const rows = search.locator('a.t-row');
+			const rows = search.locator('[role="option"]');
 			const total = await rows.count();
 			expect(total).toBeGreaterThan(2);
 			const active = () => rows.evaluateAll((all) => all.findIndex((one) => one.getAttribute('aria-selected') === 'true'));
@@ -110,11 +114,11 @@ describe('the search of the manual on a desktop', () => {
 			const empty = search.locator('.t-empty');
 			await empty.waitFor();
 			expect(await empty.locator('h4').textContent()).toBe('Sin resultados para «zzzq»');
-			expect(await search.locator('a.t-row').count()).toBe(0);
+			expect(await search.locator('[role="option"]').count()).toBe(0);
 			expect(await input.evaluate((el) => el === document.activeElement)).toBe(true);
 			await input.fill('buttons');
 			expect(await empty.count()).toBe(0);
-			expect(await search.locator('a.t-row').count()).toBeGreaterThan(0);
+			expect(await search.locator('a[role="option"]').count()).toBeGreaterThan(0);
 		} finally {
 			await page.close();
 		}
@@ -123,19 +127,19 @@ describe('the search of the manual on a desktop', () => {
 
 describe('the search of the manual on a phone', () => {
 	for (const theme of themes) {
-		it(`opens as a full sheet with the icon, finds, shows the empty state and opens a page (${theme})`, async () => {
+		it(`floats at the top with the icon, finds, shows the empty state and opens a page (${theme})`, async () => {
 			const page = await openManual('start', { width: 390, height: 844, touch: true, theme });
 			try {
 				expect(await page.raw.locator('button.t-search').count()).toBe(0);
 				await page.raw.locator('header button[aria-label="Buscar"]').tap();
-				const sheet = page.raw.locator('.t-sheet');
+				const sheet = page.raw.locator('.t-palette[aria-label="Buscar"]');
 				await sheet.waitFor();
-				expect(await sheet.locator('h2, h3, h4').first().textContent()).toContain('Buscar');
+				expect(await page.raw.locator('.t-sheet').count()).toBe(0);
 				const input = sheet.locator('input[type="search"]');
 				await input.fill('zzzq');
 				expect(await sheet.locator('.t-empty h4').textContent()).toBe('Sin resultados para «zzzq»');
 				await input.fill('feedb');
-				const row = sheet.locator('a.t-row', { hasText: 'Feedback' }).first();
+				const row = sheet.locator('a[role="option"]', { hasText: 'Feedback' }).first();
 				expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 				await row.tap();
@@ -148,7 +152,7 @@ describe('the search of the manual on a phone', () => {
 		}, 60000);
 	}
 
-	it('focuses its field with the sheet where it ends, so Safari has nowhere to scroll, and leaves the page where it was', async () => {
+	it('focuses its field with the palette where it ends, so Safari has nowhere to scroll, and leaves the page where it was', async () => {
 		const page = await openManual('foundations/brand-palette', { width: 390, height: 844, touch: true });
 		try {
 			await page.raw.evaluate(() => {
@@ -166,24 +170,22 @@ describe('the search of the manual on a phone', () => {
 			await page.raw.locator('header button[aria-label="Buscar"]').tap();
 			await page.raw.waitForFunction(() => document.activeElement?.matches('input[type="search"]'));
 			expect(await page.raw.evaluate(() => (window as unknown as { __focused: unknown }).__focused)).toEqual({ onScreen: true, preventScroll: true });
-			await page.raw.locator('.t-sheet button[aria-label="Cerrar"]').tap();
-			await page.raw.locator('.t-sheet').waitFor({ state: 'detached' });
+			await page.raw.locator('.t-palette button[aria-label="Cerrar"]').tap();
+			await page.raw.locator('.t-palette').waitFor({ state: 'detached' });
 			expect(await page.raw.evaluate(() => scrollY)).toBe(300);
 		} finally {
 			await page.close();
 		}
 	}, 60000);
 
-	it('closes with its cross and does not answer to the shortcut', async () => {
+	it('closes with its cross and answers to the keys of a keyboard too', async () => {
 		const page = await openManual('start', { width: 390, height: 844, touch: true });
 		try {
+			const palette = page.raw.locator('.t-palette');
 			await page.raw.keyboard.press('Control+k');
-			expect(await page.raw.locator('.t-sheet').count()).toBe(0);
-			await page.raw.locator('header button[aria-label="Buscar"]').tap();
-			const sheet = page.raw.locator('.t-sheet');
-			await sheet.waitFor();
-			await sheet.locator('button[aria-label="Cerrar"]').tap();
-			await sheet.waitFor({ state: 'detached' });
+			await palette.waitFor();
+			await palette.locator('button[aria-label="Cerrar"]').tap();
+			await palette.waitFor({ state: 'detached' });
 		} finally {
 			await page.close();
 		}

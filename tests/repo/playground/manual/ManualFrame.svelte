@@ -31,14 +31,6 @@
 		if (!narrow.current) menuOpen = false;
 	});
 	let searching = $state(false);
-	let searchButton = $state<HTMLElement>();
-	// ⌘K and Ctrl+K open the search on a desktop; the phone has its icon. The button takes the focus first, so it is where the focus returns
-	function shortcut(event: KeyboardEvent) {
-		if (narrow.current || event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
-		event.preventDefault();
-		searchButton?.focus();
-		searching = true;
-	}
 	const address = (path: string) => addressOf(path, theme.view);
 
 	// "En esta página" is read from the headings of the page, and read again if the page changes. The rail needs two sections to be worth it.
@@ -83,8 +75,6 @@
 	</a>
 {/snippet}
 
-<svelte:window onkeydown={shortcut} />
-
 <Theme storageKey={THEME_KEY} bind:choice={theme.choice} {...theme.attrs} {@attach theme.canvas}>
 	<div class="dx" class:narrow={narrow.current} class:withrow={!wide.current}>
 		<header class="t-topbar" class:t-topbar--compact={narrow.current}>
@@ -93,9 +83,9 @@
 			{/if}
 			<a class="t-topbar-brand" href={address(home)}>Telar<span class="t-badge">v{version}</span></a>
 			{#if narrow.current}
-				<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Buscar" aria-haspopup="dialog" bind:this={searchButton} onclick={() => (searching = true)}>{@render icon(icons.search)}</button>
+				<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Buscar" aria-haspopup="dialog" onclick={() => (searching = true)}>{@render icon(icons.search)}</button>
 			{:else}
-				<button type="button" class="t-search" aria-label="Buscar" aria-haspopup="dialog" bind:this={searchButton} onclick={() => (searching = true)}>{@render icon(icons.search)}<span>Buscar</span><kbd>⌘K</kbd></button>
+				<button type="button" class="t-search" aria-label="Buscar" aria-haspopup="dialog" onclick={() => (searching = true)}>{@render icon(icons.search)}<span>Buscar</span><kbd>⌘K</kbd></button>
 			{/if}
 			{@render themeButton(narrow.current)}
 			{@render github(narrow.current)}
@@ -108,7 +98,7 @@
 			{/if}
 		</div>
 	</div>
-	<ManualSearch bind:open={searching} narrow={narrow.current} view={theme.view} />
+	<ManualSearch bind:open={searching} view={theme.view} />
 	{#if narrow.current}
 		<Sheet bind:open={menuOpen} size="full" title="Telar" closeLabel="Cerrar">
 			<ManualMenu {current} view={theme.view} class="sheetmenu" />
