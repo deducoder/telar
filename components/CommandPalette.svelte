@@ -18,6 +18,7 @@
 </script>
 
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { find, mark } from './command-palette';
 	import Layer from './Layer.svelte';
 
@@ -43,11 +44,15 @@
 		/** The names of the groups of actions and of shortcuts. */
 		actionsLabel: string;
 		shortcutsLabel: string;
+		/** Whether ⌘K and Ctrl+K open it. Only one palette of a screen should answer to them. */
+		shortcut?: boolean;
+		/** The help of the keys, shown where there is a mouse: "↑↓ move". */
+		hints?: string[];
 		/** What the person chose; the palette closes by itself. */
 		onselect?: (entry: PaletteEntry) => void;
 	}
 
-	let { open = $bindable(false), label, placeholder, closeLabel, items = [], bestLabel, noResultsLabel, noResultsHint, actions = [], shortcuts = [], actionsLabel, shortcutsLabel, onselect }: Props = $props();
+	let { open = $bindable(false), label, placeholder, closeLabel, items = [], bestLabel, noResultsLabel, noResultsHint, actions = [], shortcuts = [], actionsLabel, shortcutsLabel, shortcut = true, hints = [], onselect }: Props = $props();
 
 	const uid = $props.id();
 
@@ -103,6 +108,27 @@
 		return () => viewport.removeEventListener('resize', read);
 	});
 
+	const count = $derived(groups.reduce((total, group) => total + group.entries.length, 0));
+
+	function opens(event: KeyboardEvent) {
+		if (!shortcut || event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
+		event.preventDefault();
+		open = true;
+	}
+
+	// The focus stays in the field: the arrows move what is active and Enter chooses it as a touch would
+	function onkeydown(event: KeyboardEvent) {
+		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+			event.preventDefault();
+			if (!count) return;
+			active = (active + (event.key === 'ArrowDown' ? 1 : -1) + count) % count;
+			tick().then(() => document.getElementById(`${uid}-${active}`)?.scrollIntoView?.({ block: 'nearest' }));
+		} else if (event.key === 'Enter' && count) {
+			event.preventDefault();
+			document.getElementById(`${uid}-${active}`)?.click();
+		}
+	}
+
 	function choose(entry: PaletteEntry) {
 		open = false;
 		onselect?.(entry);
@@ -144,10 +170,12 @@
 	</svelte:element>
 {/snippet}
 
+<svelte:window onkeydown={opens} />
+
 <Layer bind:open {label} class="t-palette" motion="panel" style={visible ? `--palette-visible:${visible}px` : undefined}>
 	<div class="t-palette-field">
 		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={SEARCH} /></svg>
-		<input type="search" aria-label={label} autocomplete="off" autocapitalize="off" spellcheck="false" {placeholder} data-initial bind:value={query} />
+		<input type="search" role="combobox" aria-label={label} aria-expanded={count > 0} aria-controls={count ? `${uid}-list` : undefined} aria-activedescendant={count ? `${uid}-${active}` : undefined} {onkeydown} autocomplete="off" autocapitalize="off" spellcheck="false" {placeholder} data-initial bind:value={query} />
 		<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label={closeLabel} onclick={() => (open = false)}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg>
 		</button>
@@ -161,7 +189,7 @@
 		</div>
 	{:else if groups.length}
 		<div class="t-palette-results">
-			<div class="t-palette-list" role="listbox" aria-label={label}>
+			<div id="{uid}-list" class="t-palette-list" role="listbox" aria-label={label}>
 				{#each groups as group (group.name)}
 					<div role="group" aria-label={group.name}>
 						<div class="t-palette-group" aria-hidden="true">{group.name}</div>
@@ -172,5 +200,8 @@
 				{/each}
 			</div>
 		</div>
+	{/if}
+	{#if hints.length && count}
+		<div class="t-palette-keys" aria-hidden="true">{#each hints as hint (hint)}<span>{hint}</span>{/each}</div>
 	{/if}
 </Layer>

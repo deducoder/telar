@@ -162,6 +162,7 @@
 	"t-palette-go",
 	"t-palette-group",
 	"t-palette-item",
+	"t-palette-keys",
 	"t-palette-list",
 	"t-palette-results",
 	"t-palette-text",

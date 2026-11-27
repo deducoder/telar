@@ -36,6 +36,10 @@ interface Props {
     /** The names of the groups of actions and of shortcuts. */
     actionsLabel: string;
     shortcutsLabel: string;
+    /** Whether ⌘K and Ctrl+K open it. Only one palette of a screen should answer to them. */
+    shortcut?: boolean;
+    /** The help of the keys, shown where there is a mouse: "↑↓ move". */
+    hints?: string[];
     /** What the person chose; the palette closes by itself. */
     onselect?: (entry: PaletteEntry) => void;
 }

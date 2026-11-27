@@ -228,6 +228,8 @@ Sin texto ofrece las acciones (`actions`) y los accesos (`shortcuts`). Cada elem
 
 Al escribir busca en `items` (los resultados) y en las acciones, por el `title` y por los otros nombres de `names`, sin distinguir mayúsculas ni acentos. Primero van los nombres que empiezan con el texto; entre iguales, los tipos (`kind`, el nombre del grupo de cada resultado) en el orden en que el producto los da y las acciones al final. El mejor resultado va primero y destacado, los demás se agrupan por tipo y se marca la parte que coincide. Sin coincidencias lo dice con `noResultsLabel`. Cuando el teclado de un teléfono recorta la pantalla, los resultados terminan encima de él y se desplazan dentro de su tarjeta.
 
+Con teclado, las flechas mueven el resultado activo (de un extremo pasan al otro), `Enter` lo elige sin salir del campo y `Escape` cierra. `⌘K` y `Ctrl+K` abren la paleta, que por eso se deja puesta aunque esté cerrada; con `shortcut={false}` no responde a ellos, para cuando hay otra en la pantalla. `hints` es la ayuda de las teclas, que solo se ve donde hay ratón.
+
 ### Disclosure
 
 ```js

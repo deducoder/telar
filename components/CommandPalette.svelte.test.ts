@@ -151,3 +151,75 @@ describe('CommandPalette with something written', () => {
 		expect(document.querySelector<HTMLInputElement>('.t-palette input')!.value).toBe('');
 	});
 });
+
+describe('CommandPalette with a keyboard', () => {
+	const input = () => document.querySelector<HTMLInputElement>('.t-palette input')!;
+	const press = (key: string, init: KeyboardEventInit = {}, target: EventTarget = input()) => {
+		const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
+		target.dispatchEvent(event);
+		flushSync();
+		return event;
+	};
+	const selected = () => options().findIndex((one) => one.getAttribute('aria-selected') === 'true');
+
+	it('is a combobox that says which result is active', async () => {
+		await setup();
+		expect(input().getAttribute('role')).toBe('combobox');
+		expect(input().getAttribute('aria-expanded')).toBe('true');
+		expect(input().getAttribute('aria-controls')).toBe(document.querySelector('.t-palette [role="listbox"]')!.id);
+		expect(input().getAttribute('aria-activedescendant')).toBe(options()[0].id);
+	});
+
+	it('moves with the arrows, around from one end to the other, without leaving the field', async () => {
+		await setup();
+		input().focus();
+		press('ArrowDown');
+		expect(selected()).toBe(1);
+		expect(input().getAttribute('aria-activedescendant')).toBe(options()[1].id);
+		expect(press('ArrowUp').defaultPrevented).toBe(true);
+		press('ArrowUp');
+		expect(selected()).toBe(2);
+		press('ArrowDown');
+		expect(selected()).toBe(0);
+		expect(document.activeElement).toBe(input());
+	});
+
+	it('chooses the active one with Enter', async () => {
+		const { onselect } = await setup();
+		press('ArrowDown');
+		press('Enter');
+		expect(onselect).toHaveBeenCalledExactlyOnceWith(actions[1]);
+	});
+
+	it('opens with Ctrl+K and with ⌘K, and keeps the browser from taking them', async () => {
+		for (const modifier of ['ctrlKey', 'metaKey']) {
+			await setup({ open: false });
+			expect(document.querySelector('.t-palette')).toBeNull();
+			expect(press('k', { [modifier]: true }, document.body).defaultPrevented, modifier).toBe(true);
+			expect(document.querySelector('.t-palette'), modifier).not.toBeNull();
+			unmount(mounted!);
+			document.body.innerHTML = '';
+		}
+	});
+
+	it('leaves other shortcuts alone, and all of them with shortcut={false}', async () => {
+		await setup({ open: false });
+		for (const init of [{}, { ctrlKey: true, shiftKey: true }, { ctrlKey: true, altKey: true }]) {
+			expect(press('k', init, document.body).defaultPrevented).toBe(false);
+		}
+		expect(document.querySelector('.t-palette')).toBeNull();
+		unmount(mounted!);
+		await setup({ open: false, shortcut: false });
+		expect(press('k', { ctrlKey: true }, document.body).defaultPrevented).toBe(false);
+		expect(document.querySelector('.t-palette')).toBeNull();
+	});
+
+	it('shows the help of the keys the product gives, and none without it', async () => {
+		await setup({ hints: ['↑↓ moverte', '↵ abrir', 'esc cerrar'] });
+		expect(Array.from(document.querySelectorAll('.t-palette-keys span'), (one) => one.textContent)).toEqual(['↑↓ moverte', '↵ abrir', 'esc cerrar']);
+		unmount(mounted!);
+		document.body.innerHTML = '';
+		await setup();
+		expect(document.querySelector('.t-palette-keys')).toBeNull();
+	});
+});

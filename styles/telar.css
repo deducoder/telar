@@ -1029,7 +1029,7 @@ button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) 12%,transpa
 .t-veil:has(+.t-palette),.t-palette{z-index:var(--z-dialog)}
 .t-veil:has(+.t-palette){-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .t-palette{position:fixed;left:10px;right:10px;top:12px;max-width:560px;max-height:calc(var(--palette-visible,100dvh) - 24px);margin:0 auto;display:flex;flex-direction:column;gap:10px;outline:none;pointer-events:none}
-.t-palette-field,.t-palette-results{pointer-events:auto;border:1px solid var(--line);background:color-mix(in srgb,var(--surface-raised) 95%,transparent);box-shadow:var(--shadow-float);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:blur(28px) saturate(1.5)}
+.t-palette-field,.t-palette-results,.t-palette-keys{pointer-events:auto;border:1px solid var(--line);background:color-mix(in srgb,var(--surface-raised) 95%,transparent);box-shadow:var(--shadow-float);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:blur(28px) saturate(1.5)}
 .t-palette-field{flex:none;display:flex;align-items:center;gap:10px;height:56px;padding:0 6px 0 18px;border-radius:var(--radius-pill)}
 .t-palette-field>.t-ico{flex:none;color:var(--text-muted)}
 .t-palette-field>input{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;outline:none;color:var(--text);font:400 18px/24px var(--font-text);-webkit-appearance:none;appearance:none}
@@ -1057,4 +1057,6 @@ button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) 12%,transpa
 .t-palette-item.is-best>.t-palette-tile>.t-ico{width:24px;height:24px}
 .t-palette-item.is-best b{font-size:17px}
 .t-palette-item[aria-selected="true"] mark{color:var(--on-accent);text-decoration:underline;text-underline-offset:3px}
+.t-palette-keys{display:none;flex:none;align-self:center;gap:16px;padding:8px 16px;border-radius:var(--radius-pill);color:var(--text-muted);font:400 12px/16px var(--font-text)}
+@media (hover:hover) and (pointer:fine){.t-palette-keys{display:flex}}
 @media (min-width:1024px){.t-palette{top:96px;max-height:calc(var(--palette-visible,100dvh) - 120px)}}
