@@ -263,6 +263,18 @@ export class FixturePage {
 		}, cut);
 	}
 
+	/**
+	 * Waits for the families the page is loading and for the frame that draws them: a measure taken before they arrive is of
+	 * the fallback face, and a piece that measures its own text hears the new face from a ResizeObserver, which runs in that
+	 * frame, after `document.fonts.ready`. The first animation frame comes before the layout of its frame; the second, after.
+	 */
+	fontsDrawn(): Promise<void> {
+		return this.raw.evaluate(async () => {
+			await document.fonts.ready;
+			await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+		});
+	}
+
 	close(): Promise<void> {
 		return this.context.close();
 	}
@@ -309,9 +321,10 @@ async function openPage(query: Record<string, string>, options: OpenOptions): Pr
 	await page.waitForFunction(() =>
 		document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== 'running')
 	);
-	// The families load when the page first draws their text: a measure taken before they arrive is of the fallback face
-	await page.evaluate(() => document.fonts.ready.then(() => undefined));
-	return new FixturePage(page, context, touch, engine);
+	// The families load when the page first draws their text
+	const fixture = new FixturePage(page, context, touch, engine);
+	await fixture.fontsDrawn();
+	return fixture;
 }
 
 /** Opens a fixture of `tests/repo/browser/fixtures/` in Chromium, mounted with dist/tokens.css and styles/telar.css. */
