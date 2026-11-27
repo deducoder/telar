@@ -4,6 +4,23 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<title>Telar fixture</title>
+		<!-- A page loads before the manual runs: this paints the theme it will open in (the address, then the choice kept on this device, then the system), so the wait is not white. The two colors are Papel and Tinta of tokens/tokens.json. A fixture is left as a product mounts it -->
+		<script>
+			(() => {
+				const params = new URLSearchParams(location.search);
+				if (params.has('fixture')) return;
+				const known = (mode) => (mode === 'light' || mode === 'dark' ? mode : undefined);
+				let saved;
+				try {
+					saved = localStorage.getItem('telar-playground-theme');
+				} catch {
+					// Without storage the system decides
+				}
+				const mode = known(params.get('theme')) ?? known(saved) ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+				document.documentElement.style.colorScheme = mode;
+				document.documentElement.style.backgroundColor = mode === 'dark' ? '#141210' : '#f9f4ee';
+			})();
+		</script>
 		<!-- The families the tokens name (type.families), with the weights each one lists: the product loads its own fonts, the playground and the manual load these -->
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
