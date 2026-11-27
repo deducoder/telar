@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { boards, foundationBoards } from './playground/manual/components';
+import { boards, foundationBoards, offCanvas } from './playground/manual/components';
 
 const dir = fileURLToPath(new URL('./playground/pieces/', import.meta.url));
 const pieces = readdirSync(dir)
@@ -12,7 +12,7 @@ const pieces = readdirSync(dir)
 
 describe('the boards of the canvas that the manual shows', () => {
 	it('names the board of every piece as the canvas titles it, in the components or in the few foundations that draw a piece', () => {
-		const known = [...boards.map((one) => one.board), ...foundationBoards];
+		const known = [...boards.map((one) => one.board), ...offCanvas.map((one) => one.board), ...foundationBoards];
 		for (const piece of pieces) expect(known, `${piece.name}: board "${piece.board}"`).toContain(piece.board);
 	});
 
@@ -25,9 +25,9 @@ describe('the boards of the canvas that the manual shows', () => {
 		}
 	});
 
-	it('has no page of components that is not a board of the canvas', () => {
+	it('has no page of components that is not a board of the canvas or one it declares as off the canvas', () => {
 		const root = fileURLToPath(new URL('./playground/manual/pages/components/', import.meta.url));
-		expect(readdirSync(root).map((file) => `components/${file.replace('.svelte', '')}`).sort()).toEqual(boards.map((one) => one.path).sort());
+		expect(readdirSync(root).map((file) => `components/${file.replace('.svelte', '')}`).sort()).toEqual([...boards, ...offCanvas].map((one) => one.path).sort());
 	});
 
 	it('gives every piece to one board only: the page of the board of its canvas', () => {

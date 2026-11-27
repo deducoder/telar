@@ -1,4 +1,4 @@
-import { boards } from './components';
+import { boards, offCanvas } from './components';
 import type { Group } from './routes';
 
 /** What the search of the manual finds: a page, or a piece that is drawn in a page. Both open a page. */
@@ -42,7 +42,7 @@ export function indexOf(pages: PageFacts[], pieces: PieceFacts[]): Entry[] {
 	const byPath = new Map(pages.map((one) => [one.path, one]));
 	const entries: Entry[] = pages.map((one) => ({ kind: 'page', title: one.title, detail: one.group, path: one.path, names: [one.title] }));
 	for (const piece of pieces) {
-		const path = boards.find((one) => one.board === piece.board)?.path ?? foundationPaths[piece.board];
+		const path = [...boards, ...offCanvas].find((one) => one.board === piece.board)?.path ?? foundationPaths[piece.board];
 		const page = path ? byPath.get(path) : undefined;
 		if (!page) continue;
 		entries.push({ kind: 'piece', title: piece.title, detail: `${page.group} · ${page.title}`, path: page.path, names: [piece.title, piece.name] });
