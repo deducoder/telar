@@ -633,3 +633,13 @@ describe('README says from which width the SideNav folds and opens', () => {
 		expect(text).toContain('El ancho que tenía se mide justo antes de cambiar y no al montar, porque Safari puede montar la pantalla antes de aplicar sus estilos.');
 	});
 });
+
+describe('README says how the menu of the manual is made', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says each page names its family, where the families are listed and which they are', () => {
+		expect(readme).toContain('exporta `page` con su `title`, su `group` (Start, Foundations o Components), su `family` y su `order` (su lugar en la familia; Start no lleva familia)');
+		expect(readme).toContain('Las familias y su orden están en un solo lugar, `families` de `tests/repo/playground/manual/routes.ts`');
+		expect(readme).toContain('en Foundations, Color, Tipografía, Forma y movimiento, y Pantallas y accesibilidad; en Components, Acciones y entrada, Contenido, Capas y avisos, y Estructura');
+	});
+});

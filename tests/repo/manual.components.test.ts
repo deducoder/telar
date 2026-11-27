@@ -16,12 +16,12 @@ describe('the boards of the canvas that the manual shows', () => {
 		for (const piece of pieces) expect(known, `${piece.name}: board "${piece.board}"`).toContain(piece.board);
 	});
 
-	it('has a page for every board, in the order of the canvas', () => {
+	it('has a page for every board, in the group of the components', () => {
 		const root = fileURLToPath(new URL('./playground/manual/pages/', import.meta.url));
-		for (const [index, one] of boards.entries()) {
+		for (const one of boards) {
 			const file = join(root, `${one.path}.svelte`);
 			expect(existsSync(file), `${one.board} has no page ${one.path}`).toBe(true);
-			expect(readFileSync(file, 'utf8'), one.path).toContain(`group: 'Components', order: ${index + 1},`);
+			expect(readFileSync(file, 'utf8'), one.path).toContain(`group: 'Components', `);
 		}
 	});
 

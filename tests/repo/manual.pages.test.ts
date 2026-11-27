@@ -2,14 +2,14 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { groups } from './playground/manual/routes';
+import { families, groups } from './playground/manual/routes';
 
 const root = fileURLToPath(new URL('./playground/manual/pages/', import.meta.url));
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? files(join(dir, entry.name)) : entry.name.endsWith('.svelte') ? [join(dir, entry.name)] : []));
 const pages = files(root).map((file) => {
 	const source = readFileSync(file, 'utf8');
-	const declared = source.match(/export const page = \{ title: '([^']*)', group: '([^']*)', order: (\d+)(?:, description: '([^']*)')? \};/);
-	return { path: relative(root, file).replace(/\.svelte$/, ''), title: declared?.[1], group: declared?.[2], order: declared ? Number(declared[3]) : undefined, description: declared?.[4] };
+	const declared = source.match(/export const page = \{ title: '([^']*)', group: '([^']*)'(?:, family: '([^']*)')?, order: (\d+)(?:, description: '([^']*)')? \};/);
+	return { path: relative(root, file).replace(/\.svelte$/, ''), title: declared?.[1], group: declared?.[2], family: declared?.[3], order: declared ? Number(declared[4]) : undefined, description: declared?.[5] };
 });
 
 describe('the page files of the manual', () => {
@@ -31,6 +31,46 @@ describe('the page files of the manual', () => {
 			expect(places.has(place), `${one.path} repeats the order ${one.order}`).toBe(false);
 			places.add(place);
 		}
+	});
+
+	it('declare a family of their group, but Start, which has none', () => {
+		for (const one of pages) {
+			if (one.group === 'Start') expect(one.family, one.path).toBeUndefined();
+			else expect(Object.keys(families).includes(one.group!) && families[one.group as keyof typeof families], one.path).toContain(one.family);
+		}
+	});
+
+	it('make the families of Foundations and of Components, each with its pages in its order', () => {
+		const menu = Object.entries(families).map(([group, names]) => [
+			group,
+			names.map((family) => [
+				family,
+				pages
+					.filter((one) => one.group === group && one.family === family)
+					.sort((a, b) => a.order! - b.order!)
+					.map((one) => one.title)
+			])
+		]);
+		expect(menu).toEqual([
+			[
+				'Foundations',
+				[
+					['Color', ['Brand palette', 'UI neutrals', 'Color roles', 'Accent palette']],
+					['Tipografía', ['Typography', 'Type scale']],
+					['Forma y movimiento', ['Space', 'Layout', 'Radius', 'Motion', 'Iconography']],
+					['Pantallas y accesibilidad', ['Accessibility', 'Screens and order', 'Screen flows', 'Desktop screens']]
+				]
+			],
+			[
+				'Components',
+				[
+					['Acciones y entrada', ['Buttons', 'Selection', 'Inputs']],
+					['Contenido', ['Lists', 'Line items', 'Disclosure', 'Locked row', 'Surfaces', 'Photo cards', 'Images', 'Code display', 'Tracker compact']],
+					['Capas y avisos', ['Sheets', 'Detail sheet', 'Toast', 'Feedback', 'Scanner']],
+					['Estructura', ['Navigation', 'Footer', 'Desktop']]
+				]
+			]
+		]);
 	});
 
 	it('tell in a sentence what each component of the canvas is, in the words of its board', () => {

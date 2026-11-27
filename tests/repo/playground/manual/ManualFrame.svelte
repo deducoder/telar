@@ -5,11 +5,12 @@
 	import Sheet from '../../../../components/Sheet.svelte';
 	import Theme from '../../../../components/Theme.svelte';
 	import { icons } from '../icons';
+	import ManualMenu from './ManualMenu.svelte';
 	import ManualSearch from './ManualSearch.svelte';
 	import { playgroundTheme, THEME_KEY } from '../theme.svelte';
 	import { readHeadings } from './contents';
-	import { pages, type ManualPage } from './pages';
-	import { address as addressOf, groups, home } from './routes';
+	import type { ManualPage } from './pages';
+	import { address as addressOf, home } from './routes';
 
 	interface Props {
 		version: string;
@@ -63,17 +64,6 @@
 	<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>
 {/snippet}
 
-{#snippet menu(className: string)}
-	<nav class="t-sidenav {className}" aria-label="Documentación">
-		{#each groups as group (group)}
-			<span class="t-sidenav-group">{group}</span>
-			{#each pages.filter((one) => one.group === group) as one (one.path)}
-				<a href={address(one.path)} aria-current={one.path === current?.path ? 'page' : undefined}><span>{one.title}</span></a>
-			{/each}
-		{/each}
-	</nav>
-{/snippet}
-
 {#snippet tocRow()}
 	{#if !wide.current && toc.length}
 		<div class="tocrow"><OnThisPage sections={toc} label="En esta página" closeLabel="Cerrar" compact /></div>
@@ -110,7 +100,7 @@
 			{@render github(narrow.current)}
 		</header>
 		<div class="body">
-			{#if !narrow.current}{@render menu('menu')}{/if}
+			{#if !narrow.current}<ManualMenu {current} view={theme.view} class="menu" />{/if}
 			<div class="main" bind:this={main}>{@render children(theme.mode, theme.view, tocRow)}</div>
 			{#if wide.current && toc.length}
 				<aside class="toc"><OnThisPage sections={toc} label="En esta página" closeLabel="Cerrar" /></aside>
@@ -120,7 +110,7 @@
 	<ManualSearch bind:open={searching} narrow={narrow.current} view={theme.view} />
 	{#if narrow.current}
 		<Sheet bind:open={menuOpen} size="full" title="Telar" closeLabel="Cerrar">
-			{@render menu('sheetmenu')}
+			<ManualMenu {current} view={theme.view} class="sheetmenu" />
 		</Sheet>
 	{/if}
 </Theme>
@@ -145,14 +135,6 @@
 		grid-template-columns: 272px minmax(0, 1fr);
 		gap: 48px;
 		padding: 24px 24px 96px;
-	}
-	.menu {
-		position: sticky;
-		top: 88px;
-		align-self: start;
-		width: 272px;
-		max-height: calc(100dvh - 112px);
-		overflow-y: auto;
 	}
 	.main {
 		min-width: 0;
@@ -194,12 +176,6 @@
 		top: 56px;
 		margin: 0 -16px;
 		padding: 8px 16px;
-	}
-	/* In the sheet the menu has no box of its own */
-	.sheetmenu {
-		width: auto;
-		padding: 0;
-		background: none;
 	}
 	.narrow .body {
 		display: block;

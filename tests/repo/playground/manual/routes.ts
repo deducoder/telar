@@ -2,6 +2,12 @@
 export type Group = 'Start' | 'Foundations' | 'Components';
 export const groups: Group[] = ['Start', 'Foundations', 'Components'];
 
+/** The families the pages of a group are read in, in the order of the menu: this is the only list of them. A page names its own in `family`. */
+export const families: Record<Exclude<Group, 'Start'>, string[]> = {
+	Foundations: ['Color', 'Tipografía', 'Forma y movimiento', 'Pantallas y accesibilidad'],
+	Components: ['Acciones y entrada', 'Contenido', 'Capas y avisos', 'Estructura']
+};
+
 /** The page the manual opens with. */
 export const home = 'start';
 
