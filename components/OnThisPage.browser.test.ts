@@ -351,6 +351,19 @@ for (const theme of ['light', 'dark'] as const) {
 			}
 		});
 
+		it('closes the sheet with Escape and gives the focus back to the row', async () => {
+			const page = await openFixture('OnThisPageFixture', { ...phone, theme, props: { compact: '1' } });
+			try {
+				await page.raw.locator('.t-tocrow').tap();
+				await page.raw.waitForFunction(() => document.querySelector('.t-sheet') !== null && document.getAnimations().length === 0);
+				await page.raw.keyboard.press('Escape');
+				await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
+				await page.raw.waitForFunction(() => document.activeElement?.matches('.t-tocrow'));
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('closes the sheet and takes the page to the section that is tapped', async () => {
 			const page = await openFixture('OnThisPageFixture', { ...phone, theme, props: { compact: '1' }, reducedMotion: true });
 			try {

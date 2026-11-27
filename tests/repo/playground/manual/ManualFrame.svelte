@@ -16,7 +16,7 @@
 		version: string;
 		/** The page that is open; none when the address names a page that does not exist. */
 		current?: ManualPage;
-		/** `toc` draws the row of "En esta página" where the page wants it (under its title) on a phone; on a wide screen it draws nothing, the frame keeps the rail. */
+		/** `toc` draws the bar of "En esta página" where the page wants it (under its title) on a phone; on a wide screen it draws nothing, the frame keeps the rail. */
 		children: Snippet<[mode: 'light' | 'dark', view: 'light' | 'dark' | undefined, toc: Snippet]>;
 	}
 
@@ -41,8 +41,8 @@
 	}
 	const address = (path: string) => addressOf(path, theme.view);
 
-	// "En esta página" is read from the headings of the page, and read again if the page changes. It needs two sections to be worth a jump.
-	// The rail has room from 1024, where the third column of the grid is; below it, the row that opens a sheet
+	// "En esta página" is read from the headings of the page, and read again if the page changes. The rail needs two sections to be worth it.
+	// It has room from 1024, where the third column of the grid is; below it, the bar with progress, which with one section shows its name
 	const wide = new MediaQuery('min-width: 1024px');
 	let main = $state<HTMLElement>();
 	let sections = $state<PageSection[]>([]);
@@ -58,7 +58,7 @@
 		watch.observe(root, { childList: true, subtree: true, characterData: true });
 		return () => watch.disconnect();
 	});
-	const toc = $derived(sections.length >= 2 ? sections : []);
+	const position = (n: number, total: number) => `${n} de ${total}`;
 </script>
 
 {#snippet icon(path: string)}
@@ -66,8 +66,8 @@
 {/snippet}
 
 {#snippet tocRow()}
-	{#if !wide.current && toc.length}
-		<div class="tocrow"><OnThisPage sections={toc} label="En esta página" closeLabel="Cerrar" compact /></div>
+	{#if !wide.current && sections.length}
+		<div class="tocrow"><OnThisPage {sections} label="En esta página" closeLabel="Cerrar" progress {position} previousLabel="Sección anterior" nextLabel="Sección siguiente" /></div>
 	{/if}
 {/snippet}
 
@@ -103,8 +103,8 @@
 		<div class="body">
 			{#if !narrow.current}<ManualMenu {current} view={theme.view} class="menu" />{/if}
 			<div class="main" bind:this={main}>{@render children(theme.mode, theme.view, tocRow)}</div>
-			{#if wide.current && toc.length}
-				<aside class="toc"><OnThisPage sections={toc} label="En esta página" closeLabel="Cerrar" /></aside>
+			{#if wide.current && sections.length >= 2}
+				<aside class="toc"><OnThisPage {sections} label="En esta página" closeLabel="Cerrar" /></aside>
 			{/if}
 		</div>
 	</div>
@@ -147,36 +147,29 @@
 		align-self: start;
 		padding-top: 16px;
 	}
-	/* A jump leaves the heading under the bar (64), or under the bar (64 or 56) and the row (72) where the row is drawn */
+	/* A jump leaves the heading under the top bar (64), or under it (64 or 56) and the bar of "En esta página" (66) where that one is drawn */
 	.main :global(h2),
 	.main :global(h3) {
 		scroll-margin-top: 80px;
 	}
 	.withrow .main :global(h2),
 	.withrow .main :global(h3) {
-		scroll-margin-top: 152px;
+		scroll-margin-top: 144px;
 	}
 	.narrow .main :global(h2),
 	.narrow .main :global(h3) {
-		scroll-margin-top: 144px;
+		scroll-margin-top: 136px;
 	}
-	/* The row stays under the bar while the page goes by, so it always says where the person is */
+	/* The bar stays right under the top bar while the page goes by, so it always says where the person is; its list opens over the page */
 	.tocrow {
 		position: sticky;
 		top: 64px;
 		z-index: calc(var(--z-bar) - 1);
-		padding: 8px 0;
-		background: var(--surface);
-	}
-	/* The row is a layer of its own under the bar, and its sheet is drawn inside it: while the sheet is open (and while it leaves)
-	   the row goes up to the tier of a sheet, so the sheet and its veil cover the bar as the sheet of the menu does */
-	.tocrow:has(:global(.t-veil)) {
-		z-index: var(--z-sheet);
+		margin-bottom: 8px;
 	}
 	.narrow .tocrow {
 		top: 56px;
-		margin: 0 -16px;
-		padding: 8px 16px;
+		margin: 0 -16px 8px;
 	}
 	.narrow .body {
 		display: block;

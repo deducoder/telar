@@ -24,7 +24,7 @@
 <style>
 	.panel {
 		border: 1px solid var(--line);
-		border-radius: var(--radius-card);
+		border-radius: 0 0 var(--radius-card) var(--radius-card);
 		background: var(--surface);
 	}
 	.text {
@@ -42,6 +42,7 @@
 	p {
 		margin: 8px 0 0;
 		min-height: 140px;
+		font: 400 15px/22px var(--font-text);
 		color: var(--text-muted);
 	}
 </style>

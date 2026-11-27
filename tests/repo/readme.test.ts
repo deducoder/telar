@@ -599,10 +599,12 @@ describe('README says every page of the manual has its On this page, made of the
 		expect(text).toContain('`?doc=ruta#id`');
 	});
 
-	it('says it is the rail from 1024, the row that opens a sheet below it, and nothing under two sections', () => {
+	it('says it is the rail from 1024 and below it the bar with progress of the component, with what each shows of a short page', () => {
 		expect(text).toContain('De 1024 en adelante es el riel fijo a la derecha; debajo, teléfono incluido');
-		expect(text).toContain('abre una hoja con las secciones');
-		expect(text).toContain('Una página con menos de dos secciones no la dibuja');
+		expect(text).toContain('es la barra con avance (`progress`) del mismo componente');
+		expect(text).toContain('se queda pegada bajo la barra superior mientras la página baja');
+		expect(text).toContain('El riel pide al menos dos secciones; con una, la barra muestra solo su nombre, y sin secciones no sale nada');
+		expect(text).not.toContain('abre una hoja con las secciones');
 	});
 });
 
