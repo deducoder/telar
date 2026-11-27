@@ -1,3 +1,15 @@
+/** Something a person can choose in a command palette: a result, an action or a shortcut. */
+export interface PaletteEntry {
+    /** What tells it from the others. */
+    id: string;
+    title: string;
+    /** The second line of its row. */
+    detail?: string;
+    /** The path of its icon, from the iconography of the tokens (a 960-unit icon). */
+    icon?: string;
+    /** Where it goes: it is then a link. Without it, `onselect` is what runs it. */
+    href?: string;
+}
 interface Props {
     open?: boolean;
     /** What the palette is for a screen reader, and the name of its field. */
@@ -6,6 +18,15 @@ interface Props {
     placeholder: string;
     /** The name of the button that closes it. */
     closeLabel: string;
+    /** What can be done from here. */
+    actions?: PaletteEntry[];
+    /** The places offered before anything is written. */
+    shortcuts?: PaletteEntry[];
+    /** The names of the groups of actions and of shortcuts. */
+    actionsLabel: string;
+    shortcutsLabel: string;
+    /** What the person chose; the palette closes by itself. */
+    onselect?: (entry: PaletteEntry) => void;
 }
 declare const CommandPalette: import("svelte").Component<Props, {}, "open">;
 type CommandPalette = ReturnType<typeof CommandPalette>;
