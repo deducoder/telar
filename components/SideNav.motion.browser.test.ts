@@ -102,6 +102,32 @@ describe('SideNav motion', () => {
 		}
 	});
 
+	it('folds from the 248 it shows when it mounted before its styles arrived, as it does in Safari', async () => {
+		const page = await openFixture('SideNavFixture', { ...options, props: { collapsed: '0' } });
+		try {
+			// A stylesheet of the head is held back. WebKit runs the module meanwhile and mounts the navigation with no style
+			// applied; Chromium waits for the sheet to run it, so there the wait for the navigation runs out and it is let go.
+			let release = () => {};
+			const held = new Promise<void>((resolve) => (release = resolve));
+			await page.raw.route(/fonts\.googleapis\.com\/css2/, async (route) => {
+				await held;
+				await route.fulfill({ contentType: 'text/css', body: '' });
+			});
+			await page.raw.reload({ waitUntil: 'commit' });
+			await page.raw.waitForSelector('.t-sidenav', { state: 'attached', timeout: 2000 }).catch(() => {});
+			release();
+			await page.raw.waitForSelector('html[data-ready="1"]');
+			await page.raw.waitForLoadState('load');
+			const folded = await run(page);
+			expect(folded.first.width).toBe(248);
+			expect(cut(folded.first.clip)).toBe(0);
+			expect(cut(folded.last.clip)).toBe(176);
+			expect(folded.rest.width).toBe(72);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('changes at once, with no animation, when the person asks for less motion', async () => {
 		const page = await openFixture('SideNavFixture', { ...options, reducedMotion: true, props: { collapsed: '0' } });
 		try {
