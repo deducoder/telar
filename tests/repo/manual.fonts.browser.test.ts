@@ -36,8 +36,10 @@ for (const one of cases) {
 					title: getComputedStyle(document.querySelector('h1')!).fontFamily,
 					text: getComputedStyle(document.querySelector('main p')!).fontFamily
 				}));
-				expect(drawn.title.startsWith(`"${families.serif}"`)).toBe(true);
-				expect(drawn.text.startsWith(`"${families.sans}"`)).toBe(true);
+				// The first family of the list is the one the text is drawn with. Chromium writes a name with spaces in quotes and WebKit does not
+				const first = (list: string) => list.split(',')[0].trim().replace(/^"(.*)"$/, '$1');
+				expect(first(drawn.title)).toBe(families.serif);
+				expect(first(drawn.text)).toBe(families.sans);
 				expect(await page.raw.evaluate((f) => document.fonts.check(`16px "${f}"`), families.sans)).toBe(true);
 			} finally {
 				await page.close();

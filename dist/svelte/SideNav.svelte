@@ -81,8 +81,9 @@
 	// The width is the new one from the first frame, so what is beside the navigation is already where it ends; a clip shows the
 	// width it had and moves to the width it has (12 Motion: the width never animates). Folding keeps the old box, held by a
 	// negative margin so the layout does not wait for it, until the clip has taken it to the width of the fold.
+	// The width it had is read just before the change, never at mount: Safari can mount the screen before its styles apply.
 	let nav = $state<HTMLElement>();
-	let width: number | undefined;
+	let before: number | undefined;
 	let running: { animation: Animation; nav: HTMLElement; box: number } | undefined;
 
 	function settle() {
@@ -100,14 +101,18 @@
 		return box - (sides[1] ?? sides[0]);
 	}
 
-	$effect(() => {
+	$effect.pre(() => {
 		void folded;
 		if (!nav) return;
 		// A clip that is running is left from the width it shows, not from the one the layout had when it started.
-		const shown = running ? visible(nav, running.box) : undefined;
+		before = running ? visible(nav, running.box) : nav.offsetWidth;
 		settle();
-		const before = shown ?? width;
-		width = nav.offsetWidth;
+	});
+
+	$effect(() => {
+		void folded;
+		if (!nav) return;
+		const width = nav.offsetWidth;
 		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 		const duration = milliseconds(token(nav, '--motion-base'));
 		if (!before || Math.abs(before - width) < 0.5 || !duration || calm || !nav.animate) return;

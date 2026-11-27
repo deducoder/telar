@@ -593,3 +593,11 @@ describe('README says the foundations pages of the manual read the tokens', () =
 		expect(text).toContain('con movimiento reducido, no se desplazan, duran 120 ms y no rebotan');
 	});
 });
+
+describe('README says from which width the SideNav folds and opens', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says it is measured just before the change and not at mount, for a screen Safari mounts before its styles apply', () => {
+		expect(text).toContain('El ancho que tenía se mide justo antes de cambiar y no al montar, porque Safari puede montar la pantalla antes de aplicar sus estilos.');
+	});
+});
