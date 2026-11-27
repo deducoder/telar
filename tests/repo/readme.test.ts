@@ -510,6 +510,16 @@ describe('README says in which language the controls of the manual are', () => {
 	});
 });
 
+describe('README says how each page of the manual ends', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says every page ends with the content footer, with what Telar is and its main links, and the screens of an example do not', () => {
+		expect(readme).toContain('Cada página del manual termina con un pie hecho con el Content footer de Telar (`t-foot`, página Footer del manual');
+		expect(readme).toContain('al repositorio (https://github.com/deducoder/telar), a sus versiones publicadas (`/releases`) y a la página Start del manual');
+		expect(readme).toContain('`?screen=`, `?piece=`, `?scenario=` y `?fixture=` no lo llevan');
+	});
+});
+
 describe('README says how the search of the manual is built', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 
