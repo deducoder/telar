@@ -1,5 +1,5 @@
 <script module lang="ts">
-	export const page = { title: 'Space', group: 'Foundations', order: 7 };
+	export const page = { title: 'Space', group: 'Foundations', family: 'Forma y movimiento', order: 7 };
 </script>
 
 <script lang="ts">

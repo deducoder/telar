@@ -1,5 +1,5 @@
 <script module lang="ts">
-	export const page = { title: 'Radius', group: 'Foundations', order: 9 };
+	export const page = { title: 'Radius', group: 'Foundations', family: 'Forma y movimiento', order: 9 };
 </script>
 
 <script lang="ts">

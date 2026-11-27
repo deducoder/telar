@@ -1,5 +1,5 @@
 <script module lang="ts">
-	export const page = { title: 'Accent palette', group: 'Foundations', order: 4 };
+	export const page = { title: 'Accent palette', group: 'Foundations', family: 'Color', order: 4 };
 </script>
 
 <script lang="ts">

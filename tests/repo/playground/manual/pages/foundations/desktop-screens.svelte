@@ -1,5 +1,5 @@
 <script module lang="ts">
-	export const page = { title: 'Desktop screens', group: 'Foundations', order: 15 };
+	export const page = { title: 'Desktop screens', group: 'Foundations', family: 'Pantallas y accesibilidad', order: 15 };
 </script>
 
 <script lang="ts">

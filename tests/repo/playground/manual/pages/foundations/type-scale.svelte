@@ -1,5 +1,5 @@
 <script module lang="ts">
-	export const page = { title: 'Type scale', group: 'Foundations', order: 6 };
+	export const page = { title: 'Type scale', group: 'Foundations', family: 'Tipografía', order: 6 };
 </script>
 
 <script lang="ts">
