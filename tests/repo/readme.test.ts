@@ -648,4 +648,8 @@ describe('README says how the menu of the manual is made', () => {
 		expect(readme).toContain('Al abrir el menú está abierta solo la sección de la página actual (Foundations en Start), y hay a lo más una abierta: abrir una cierra la otra, y tocar la abierta la cierra');
 		expect(readme).toContain('no usa el componente `Disclosure`');
 	});
+
+	it('says both headers stay in view', () => {
+		expect(readme).toContain('Los dos encabezados siguen a la vista en cualquier posición del menú: Foundations se pega arriba y Components, debajo de él, y mientras no se llega a su lugar se queda al fondo');
+	});
 });

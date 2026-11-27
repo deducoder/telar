@@ -110,3 +110,161 @@ describe('the sheet of the menu, opened again', () => {
 		}
 	}, 60000);
 });
+
+/**
+ * The menu is scrolled from end to end by `step` and, at every stop, both headers are looked at: each whole inside what scrolls and on
+ * the screen, nothing drawn over any part of it, from side to side of the box that scrolls. What it returns is what fails (nothing, if
+ * all is well) and where the headers were at the first and at the last stop, counted from the top and the bottom of the box.
+ */
+const walk = (page: FixturePage, step = 24) =>
+	page.raw.evaluate(
+		async ({ menu, step }) => {
+			const nav = document.querySelector<HTMLElement>(menu)!;
+			let box: HTMLElement = nav;
+			while (!/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement!;
+			const heads = [...nav.querySelectorAll<HTMLElement>('button.t-disc')];
+			const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+			const end = box.scrollHeight - box.clientHeight;
+			const wrong: string[] = [];
+			const stops: number[][] = [];
+			for (let at = 0; ; at = Math.min(end, at + step)) {
+				box.scrollTop = at;
+				await frame();
+				const around = box.getBoundingClientRect();
+				const bottom = Math.min(around.bottom, innerHeight);
+				const places = heads.map((head) => head.getBoundingClientRect());
+				heads.forEach((head, index) => {
+					const own = places[index];
+					const name = head.textContent!.replace(/\s+/g, ' ').trim();
+					if (own.top < around.top - 0.5 || own.bottom > bottom + 0.5) wrong.push(`${at}: ${name} is out of view (${own.top} to ${own.bottom} of ${around.top} to ${bottom})`);
+					// Side to side of the box: the corners of a rounded box are not part of it
+					for (const x of [around.left + 1, around.left + around.width / 2, around.right - 1]) {
+						for (const y of [own.top + 1, own.top + own.height / 2, own.bottom - 1]) {
+							const corner = (x < around.left + 24 || x > around.right - 24) && (y < around.top + 24 || y > around.bottom - 24);
+							if (corner && parseFloat(getComputedStyle(box).borderTopLeftRadius) > 0) continue;
+							const hit = document.elementFromPoint(x, y);
+							if (hit !== head && !head.contains(hit)) wrong.push(`${at}: at ${Math.round(x)},${Math.round(y)} of ${name} is ${hit?.tagName} ${hit?.textContent?.trim().slice(0, 20)}`);
+						}
+					}
+				});
+				stops.push([places[0].top - around.top, places[1].top - places[0].bottom, bottom - places[1].bottom]);
+				if (at >= end) break;
+			}
+			return { end, sideways: box.scrollWidth - box.clientWidth, wrong: wrong.slice(0, 5), first: stops[0], last: stops.at(-1)!, tops: stops.map((one) => one[0]), under: stops.map((one) => one[1]) };
+		},
+		{ menu, step }
+	);
+
+/** The colour each header is painted with and the one of what is behind the menu: the box of a desktop, the sheet of a phone. */
+const backgrounds = (page: FixturePage) =>
+	page.raw.evaluate((menu) => {
+		const nav = document.querySelector(menu)!;
+		const behind = getComputedStyle(nav.closest('.t-sheet') ?? nav).backgroundColor;
+		return { behind, heads: [...nav.querySelectorAll('button.t-disc')].map((one) => getComputedStyle(one).backgroundColor) };
+	}, menu);
+
+const screens = [
+	{ place: 'phone', width: 320, height: 568, touch: true },
+	{ place: 'phone', width: 390, height: 664, touch: true },
+	{ place: 'desktop', width: 720, height: 600, touch: false },
+	{ place: 'desktop', width: 1440, height: 760, touch: false }
+] as const;
+
+describe('the headers of the two sections, always in view', () => {
+	for (const theme of ['light', 'dark'] as const) {
+		for (const { place, width, height, touch } of screens) {
+			it(`stay whole, with nothing over or beside them, at every place the menu is scrolled to, with either section open (${width}, ${theme})`, async () => {
+				for (const [path, open] of [['start', 'Foundations'], ['components/selection', 'Components']] as const) {
+					const page = await openMenu(path, place, { width, height, touch, theme });
+					try {
+						const seen = await walk(page);
+						expect(seen.end, open).toBeGreaterThan(100);
+						expect(seen.wrong, open).toEqual([]);
+						// Foundations ends at the top of the box and never goes past it
+						expect(seen.last[0], open).toBeCloseTo(0, 0);
+						expect(Math.min(...seen.tops), open).toBeGreaterThanOrEqual(-0.5);
+						// Components never covers Foundations
+						expect(Math.min(...seen.under), open).toBeGreaterThanOrEqual(-0.5);
+						if (open === 'Foundations') {
+							// Not reached yet, Components waits at the bottom of the box
+							expect(seen.first[2], open).toBeCloseTo(0, 0);
+						} else {
+							// Reached, it stays right under Foundations
+							expect(seen.last[1], open).toBeCloseTo(0, 0);
+						}
+						const colors = await backgrounds(page);
+						expect(colors.behind, open).not.toBe('rgba(0, 0, 0, 0)');
+						expect(colors.heads, open).toEqual([colors.behind, colors.behind]);
+						expect(seen.sideways, open).toBe(0);
+					} finally {
+						await page.close();
+					}
+				}
+			}, 60000);
+		}
+	}
+});
+
+/** How far under the last header above it the first label of the open section is: negative when a header covers it. */
+const underHeaders = (page: FixturePage, section: Section) =>
+	page.raw.evaluate(
+		({ menu, section }) => {
+			const head = [...document.querySelectorAll(`${menu} button.t-disc`)].find((one) => one.textContent!.includes(section))!;
+			return head.nextElementSibling!.firstElementChild!.getBoundingClientRect().top - head.getBoundingClientRect().bottom;
+		},
+		{ menu, section }
+	);
+
+/** Scrolls what the menu scrolls in to its end. */
+const toEnd = (page: FixturePage) =>
+	page.raw.evaluate((menu) => {
+		let box = document.querySelector<HTMLElement>(menu)!;
+		while (!/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement!;
+		box.scrollTop = box.scrollHeight;
+	}, menu);
+
+for (const place of ['phone', 'desktop'] as const) {
+	describe(`the headers in view, used on a ${place}`, () => {
+		it('shows a section from its first family when it is opened after the other was read to its end', async () => {
+			const page = await openMenu('components/selection', place);
+			try {
+				for (const section of ['Foundations', 'Components'] as const) {
+					await toEnd(page);
+					await press(page, place, section);
+					expect(await underHeaders(page, section), section).toBeGreaterThanOrEqual(0);
+					expect((await walk(page)).wrong, section).toEqual([]);
+				}
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+
+		it('does not leave behind a header the link that takes the focus', async () => {
+			const page = await openMenu('components/selection', place);
+			try {
+				// A link inside what scrolls but wholly behind a header: behind the two of the top, and behind Components at the bottom
+				for (const [section, label, behind] of [['Components', 'Lists', 'top'], ['Foundations', 'Desktop screens', 'bottom']] as const) {
+					if ((await header(page, section).getAttribute('aria-expanded')) !== 'true') await press(page, place, section);
+					const link = page.raw.locator(`${menu} a`, { hasText: new RegExp(`^${label}$`) });
+					await link.evaluate((one, { menu, behind }) => {
+						let box = document.querySelector<HTMLElement>(menu)!;
+						while (!/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement!;
+						const around = box.getBoundingClientRect();
+						const own = one.getBoundingClientRect();
+						box.scrollTop += behind === 'top' ? own.top - around.top - 50 : own.bottom - Math.min(around.bottom, innerHeight) + 2;
+					}, { menu, behind });
+					const free = () =>
+						link.evaluate((one) => {
+							const box = one.getBoundingClientRect();
+							return [box.top + 2, box.bottom - 2].every((y) => one.contains(document.elementFromPoint(box.left + box.width / 2, y)));
+						});
+					expect(await free(), `${label} before`).toBe(false);
+					await link.focus();
+					expect(await free(), label).toBe(true);
+				}
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	});
+}
