@@ -13,6 +13,15 @@ interface Props {
     closeLabel: string;
     /** A phone: a row that says where you are and opens the list in a sheet, instead of the rail. */
     compact?: boolean;
+    /** A bar that says the section on screen, which one it is of all of them and how far the person is. It stands for the rail and the row. */
+    progress?: boolean;
+    /** The position among the sections, sub-sections counted ("5 de 10"). The bar needs it. */
+    position?: (n: number, total: number) => string;
+    /** The names of the arrows of the bar. */
+    previousLabel?: string;
+    nextLabel?: string;
+    /** The address is of these sections: choosing one leaves its `#id` there, and an address that names one opens there. Turn it off where it is not: an example, a panel over a screen. */
+    address?: boolean;
     /** The `id` of the section on screen, kept by the component while the page scrolls. */
     current?: string;
 }

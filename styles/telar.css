@@ -998,3 +998,28 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-tocrow>span{flex:1;display:flex;flex-direction:column;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-tocrow b{font:500 15px/22px var(--font-text);color:var(--text)}
 .t-tocrow>.t-ico{color:var(--text-muted)}
+/* On this page as a bar with progress: the section on screen, its place among all of them and a segment for each one up to it */
+.t-tocbar{position:relative;background:var(--surface);border-bottom:1px solid var(--line)}
+.t-tocbar-line{display:flex;align-items:center;gap:4px;min-height:56px;padding:0 8px 0 4px}
+.t-tocbar-name{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px;margin:0;padding:0 12px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text);text-align:left}
+button.t-tocbar-name{cursor:pointer}
+@media (hover:hover){button.t-tocbar-name:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-tocbar-name:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
+.t-tocbar-name>.t-ico{width:20px;height:20px;flex:none;color:var(--text-muted);transition:transform var(--motion-fast) var(--ease-out)}
+.t-tocbar-name[aria-expanded="true"]>.t-ico{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.t-tocbar-name>.t-ico{transition:none}}
+.t-tocbar-name>span{min-width:0;display:flex;flex-direction:column}
+.t-tocbar-name b{font:500 15px/20px var(--font-text)}
+.t-tocbar-name small{font:400 13px/16px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.t-tocbar-segs{display:flex;gap:3px;padding:0 16px 6px}
+.t-tocbar-segs>i{flex:1;height:3px;border-radius:var(--radius-pill);background:var(--line)}
+.t-tocbar-segs>i.is-on{background:var(--accent)}
+/* Its list opens right under it, over the page, with no sheet and no veil */
+.t-tocbar-list{position:absolute;left:8px;right:8px;top:calc(100% + 5px);z-index:1;max-height:min(340px,60dvh);overflow-y:auto;overscroll-behavior:contain;padding:8px;border:1px solid var(--line);border-radius:var(--radius-block);background:var(--surface-raised);box-shadow:var(--shadow-float)}
+.t-tocbar-list>a{flex:none}
+.t-toc.t-tocbar-list a{padding:12px 14px;border:0;border-radius:var(--radius-pill);color:var(--text);font-size:15px;line-height:20px}
+.t-toc.t-tocbar-list a.t-toc-sub{padding-left:32px;color:var(--text-muted)}
+@media (hover:hover){.t-toc.t-tocbar-list a:hover{background:color-mix(in srgb,var(--text) 6%,var(--surface-raised))}}
+.t-toc.t-tocbar-list a:active{background:color-mix(in srgb,var(--text) 12%,var(--surface-raised))}
+.t-toc.t-tocbar-list a[aria-current]{background:color-mix(in srgb,var(--accent) 12%,var(--surface-raised));color:var(--accent)}

@@ -61,7 +61,7 @@ describe('a component of the manual: its name, its board and its description', (
 
 describe('a tab that opens the pages of the components one after another', () => {
 	// Each address of the manual asks for the files it shows and no more: a tab that goes through many pages, one after the other, runs out of requests when each one asks for hundreds
-	it('opens the 20 pages in the order of the canvas, and again in the opposite one, in the same tab, each ready', async () => {
+	it('opens the 21 pages in the order of the canvas, and again in the opposite one, in the same tab, each ready', async () => {
 		const page = await openManual('components/buttons', { width: 1440, height: 900 });
 		const failed: string[] = [];
 		// A load the page still had running when the tab moves on is cancelled by the move (ERR_ABORTED in Chromium, cancelled in WebKit),
