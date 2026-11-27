@@ -8,5 +8,8 @@ export function declared<T>(source: string, name: string, file: string): T {
 	const start = `export const ${name} = `;
 	const at = block?.indexOf(start) ?? -1;
 	if (!block || at < 0) throw new Error(`${file} does not declare \`${name}\` in its module script`);
-	return new Function(`return ${block.slice(at + start.length).trim().replace(/;$/, '')}`)() as T;
+	return literal<T>(block.slice(at + start.length));
 }
+
+/** The value of the literal a source ends with. */
+export const literal = <T>(code: string): T => new Function(`return ${code.trim().replace(/;$/, '')}`)() as T;

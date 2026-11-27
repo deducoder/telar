@@ -9,6 +9,14 @@ export const slug = (text: string): string =>
 		.replace(/[^a-z0-9]+/g, '-')
 		.replace(/^-+|-+$/g, '') || 'section';
 
+/** The address of a heading: the slug of its title, numbered while another one has it. */
+export function headingId(title: string, taken: (id: string) => boolean): string {
+	const base = slug(title);
+	let id = base;
+	for (let n = 2; taken(id); n++) id = `${base}-${n}`;
+	return id;
+}
+
 /** Whether a heading belongs to an example (a state of a gallery, a demo of a page of components, a frame in a mode of its own) and not to the page. */
 const inExample = (heading: Element, root: Element): boolean => {
 	const frame = heading.parentElement?.closest('[data-state], [data-theme], [data-demo]');
@@ -29,12 +37,7 @@ export function readHeadings(root: HTMLElement): PageSection[] {
 		clone.querySelectorAll('a.anchor').forEach((one) => one.remove());
 		const title = (clone.textContent ?? '').replace(/\s+/g, ' ').trim();
 		if (!title || inExample(heading, root)) continue;
-		if (!heading.id) {
-			const base = slug(title);
-			let id = base;
-			for (let n = 2; taken.has(id) || document.getElementById(id); n++) id = `${base}-${n}`;
-			heading.id = id;
-		}
+		if (!heading.id) heading.id = headingId(title, (id) => taken.has(id) || !!document.getElementById(id));
 		taken.add(heading.id);
 		sections.push({ id: heading.id, title, ...(heading.tagName === 'H3' ? { sub: true } : {}) });
 	}

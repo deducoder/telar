@@ -7,6 +7,7 @@
 	import { icons } from '../icons';
 	import ManualMenu from './ManualMenu.svelte';
 	import ManualSearch from './ManualSearch.svelte';
+	import { REPOSITORY } from './install';
 	import { playgroundTheme, shareTheme, THEME_KEY } from '../theme.svelte';
 	import { readHeadings } from './contents';
 	import type { ManualPage } from './pages';
@@ -70,7 +71,7 @@
 {/snippet}
 
 {#snippet github(plain: boolean)}
-	<a class="t-iconbtn" class:t-iconbtn--plain={plain} href="https://github.com/deducoder/telar" aria-label="Repositorio en GitHub">
+	<a class="t-iconbtn" class:t-iconbtn--plain={plain} href={REPOSITORY} aria-label="Repositorio en GitHub">
 		<svg class="t-ico" viewBox="0 0 16 16" aria-hidden="true"><path d={icons.github} /></svg>
 	</a>
 {/snippet}

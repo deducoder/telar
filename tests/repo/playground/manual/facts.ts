@@ -1,21 +1,16 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { declared } from './declared';
-import { sectionsOfManual } from './sections';
+import { filesIn, sectionsOfManual } from './sections';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const pagesDir = join(here, 'pages');
 const piecesDir = join(here, '..', 'pieces');
 const docsDir = join(here, 'docs');
+const foundationsDir = join(here, 'foundations');
 const id = 'virtual:manual-facts';
-
-/** The `.svelte` files under `dir`, as paths relative to it. */
-const filesIn = (dir: string, inside = ''): string[] =>
-	readdirSync(join(dir, inside), { withFileTypes: true }).flatMap((entry) =>
-		entry.isDirectory() ? filesIn(dir, join(inside, entry.name)) : entry.name.endsWith('.svelte') ? [join(inside, entry.name)] : []
-	);
 
 /**
  * `virtual:manual-facts`: what every page and every piece declares (`page`, `piece`) and the sections of every page, in one module. The manual needs the facts of all of
@@ -34,7 +29,10 @@ export function manualFacts(): Plugin {
 		// A page or a piece that is written, changed or removed while the server runs shows in the manual without restarting it
 		configureServer(server) {
 			const stale = (file: string) => {
-				if (!(file.endsWith('.svelte') && (file.startsWith(pagesDir) || file.startsWith(piecesDir))) && !file.startsWith(docsDir)) return;
+				// What the facts read: the pages, the pieces, the data of the pages of components (not their examples) and the pieces of
+				// the foundations, which write headings of a page
+				const drawn = file.endsWith('.svelte') && [pagesDir, piecesDir, foundationsDir].some((dir) => file.startsWith(dir));
+				if (!drawn && !(dirname(file) === docsDir && file.endsWith('.ts'))) return;
 				const module = server.moduleGraph.getModuleById(`\0${id}`);
 				if (module) server.moduleGraph.invalidateModule(module);
 				server.ws.send({ type: 'full-reload' });

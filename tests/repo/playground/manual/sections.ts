@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { slug } from './contents';
+import { headingId } from './contents';
+import { literal } from './declared';
 import type { Docs } from './docs/types';
 
 // The sections of every page of the manual, read from its sources for the search: a page is not drawn to know them, and no list of
@@ -35,13 +36,17 @@ function written(source: string): string[] {
 	});
 }
 
+/** The `.svelte` files under `dir`, as paths relative to it. */
+export const filesIn = (dir: string, inside = ''): string[] =>
+	readdirSync(join(dir, inside), { withFileTypes: true }).flatMap((entry) =>
+		entry.isDirectory() ? filesIn(dir, join(inside, entry.name)) : entry.name.endsWith('.svelte') ? [join(inside, entry.name)] : []
+	);
+
 /** The headings with the address the page gives each one (`readHeadings`): the slug of its title, numbered when it repeats. */
 function addressed(titles: string[]): SectionFact[] {
 	const taken = new Set<string>();
 	return titles.map((title) => {
-		const base = slug(title);
-		let id = base;
-		for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
+		const id = headingId(title, (one) => taken.has(one));
 		taken.add(id);
 		return { id, title };
 	});
@@ -49,7 +54,7 @@ function addressed(titles: string[]): SectionFact[] {
 
 /** The sections a page of components takes from its data (`docs/<name>.ts`), with the address each one declares. */
 function documented(source: string): SectionFact[] {
-	const docs = new Function(`return ${source.slice(source.indexOf('=', source.indexOf('export const docs')) + 1).trim().replace(/;$/, '')}`)() as Docs;
+	const docs = literal<Docs>(source.slice(source.indexOf('=', source.indexOf('export const docs')) + 1));
 	return [
 		...docs.sections.map(({ id, title }) => ({ id, title })),
 		...(docs.which ? [{ id: 'which-one', title: 'Which one' }] : []),
@@ -60,10 +65,8 @@ function documented(source: string): SectionFact[] {
 /** The sections of each page, by its address (`foundations/space`). */
 export function sectionsOfManual(): Record<string, SectionFact[]> {
 	const pages = join(here, 'pages');
-	const files = (inside = ''): string[] =>
-		readdirSync(join(pages, inside), { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? files(join(inside, entry.name)) : entry.name.endsWith('.svelte') ? [join(inside, entry.name)] : []));
 	return Object.fromEntries(
-		files().map((file) => {
+		filesIn(pages).map((file) => {
 			const path = file.slice(0, -'.svelte'.length);
 			if (path.startsWith('components/')) return [path, documented(readFileSync(join(here, 'docs', `${path.slice('components/'.length)}.ts`), 'utf8'))];
 			return [path, addressed(written(readFileSync(join(pages, file), 'utf8')))];

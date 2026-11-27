@@ -4,7 +4,7 @@
 	import Dialog from '../../../../components/Dialog.svelte';
 	import Toast from '../../../../components/Toast.svelte';
 	import { icons } from '../icons';
-	import { installCommand } from './install';
+	import { installCommand, REPOSITORY } from './install';
 	import { pages } from './pages';
 	import { pieceFacts, sectionFacts } from './pieces';
 	import { address } from './routes';
@@ -23,15 +23,15 @@
 	const KINDS = { page: 'Páginas', piece: 'Piezas', section: 'Secciones' };
 	const entries = indexOf(pages, pieceFacts, sectionFacts);
 	const items = $derived(
-		entries.map((one) => ({ id: `${one.kind}:${one.path}:${one.section ?? one.title}`, title: one.title, detail: one.detail, names: one.names, kind: KINDS[one.kind], icon: ICONS[one.kind], href: `${address(one.path, view)}${one.section ? `#${one.section}` : ''}` }))
+		entries.map((one) => ({ id: one.kind === 'page' ? `page:${one.path}` : `${one.kind}:${one.path}:${one.section ?? one.title}`, title: one.title, detail: one.detail, names: one.names, kind: KINDS[one.kind], icon: ICONS[one.kind], href: `${address(one.path, view)}${one.section ? `#${one.section}` : ''}` }))
 	);
 	// What is offered before anything is written. A shortcut is the entry of its page, so choosing it is one recent and not two
 	const SHORTCUTS = ['foundations/typography', 'components/inputs', 'components/sheets'];
-	const shortcuts = $derived(SHORTCUTS.flatMap((path) => items.find((one) => one.id.startsWith(`page:${path}:`)) ?? []));
+	const shortcuts = $derived(SHORTCUTS.flatMap((path) => items.find((one) => one.id === `page:${path}`) ?? []));
 	const actions = [
 		{ id: 'theme', title: 'Cambiar tema', detail: 'Claro u oscuro', names: ['theme', 'modo oscuro', 'modo claro'], icon: icons.moon },
 		{ id: 'install', title: 'Copiar instalación', detail: 'npm install de Telar', names: ['install', 'npm'], icon: ICONS.copy },
-		{ id: 'github', title: 'Abrir GitHub', detail: 'El repositorio de Telar', names: ['repositorio', 'código'], icon: ICONS.github, href: 'https://github.com/deducoder/telar' }
+		{ id: 'github', title: 'Abrir GitHub', detail: 'El repositorio de Telar', names: ['repositorio', 'código'], icon: ICONS.github, href: REPOSITORY }
 	];
 
 	const command = $derived(installCommand(version));
