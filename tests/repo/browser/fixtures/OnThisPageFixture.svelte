@@ -25,7 +25,7 @@
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text)">
 	<header style="position:sticky;top:0;height:64px;background:var(--surface-alt);z-index:2">Barra</header>
 	{#if bar === '1'}
-		<div style="position:sticky;top:64px;z-index:1"><OnThisPage sections={drawn ? sections : []} label="En esta página" closeLabel="Cerrar" progress {position} /></div>
+		<div style="position:sticky;top:64px;z-index:1"><OnThisPage sections={drawn ? sections : []} label="En esta página" closeLabel="Cerrar" progress {position} previousLabel="Sección anterior" nextLabel="Sección siguiente" /></div>
 	{:else if compact === '1'}
 		<div style="position:sticky;top:64px;z-index:1;padding:8px 16px;background:var(--surface)"><OnThisPage sections={drawn ? sections : []} label="En esta página" closeLabel="Cerrar" compact /></div>
 	{:else}

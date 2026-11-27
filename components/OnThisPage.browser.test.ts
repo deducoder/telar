@@ -144,6 +144,60 @@ for (const theme of ['light', 'dark'] as const) {
 			}
 		});
 
+		it('goes to the section before or after with a tap on an arrow, leaves its heading under the bar and disables the arrow that leads nowhere', async () => {
+			const page = await open({ reducedMotion: true });
+			try {
+				const previous = page.raw.getByRole('button', { name: 'Sección anterior' });
+				const next = page.raw.getByRole('button', { name: 'Sección siguiente' });
+				expect([await previous.isDisabled(), await next.isDisabled()]).toEqual([true, false]);
+				for (const [id, title] of [['uno-a', 'Uno A'], ['dos', 'Dos'], ['tres', 'Tres'], ['cuatro', 'Cuatro']]) {
+					await next.tap();
+					await page.raw.waitForFunction((expected) => document.querySelector('.t-tocbar b')?.textContent === expected, title);
+					// The last section is too short to reach its place: the page stops at its end
+					if (id !== 'cuatro') await page.raw.waitForFunction((one) => Math.abs(document.getElementById(one)!.getBoundingClientRect().top - 144) < 1, id);
+				}
+				expect([await previous.isDisabled(), await next.isDisabled()]).toEqual([false, true]);
+				await previous.tap();
+				await page.raw.waitForFunction(() => Math.abs(document.getElementById('tres')!.getBoundingClientRect().top - 144) < 1);
+				expect((await named(page))[0]).toBe('Tres');
+				for (const arrow of [previous, next]) {
+					const box = (await arrow.boundingBox())!;
+					expect([box.width, box.height]).toEqual([44, 44]);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('says only the section chosen while the page is on its way to it, forward and back', async () => {
+			const page = await open();
+			try {
+				/** Every name the bar says from now until the heading of `id` is in its place and the scroll has had time to be answered. */
+				const heard = async (button: string, id: string) => {
+					await page.raw.evaluate(() => {
+						const said: string[] = [];
+						(window as unknown as { said: string[] }).said = said;
+						new MutationObserver(() => {
+							const name = document.querySelector('.t-tocbar b')!.textContent!;
+							if (said.at(-1) !== name) said.push(name);
+						}).observe(document.querySelector('.t-tocbar')!, { subtree: true, childList: true, characterData: true });
+					});
+					await page.raw.getByRole('button', { name: button }).tap();
+					await page.raw.waitForFunction((one) => Math.abs(document.getElementById(one)!.getBoundingClientRect().top - 144) < 1, id);
+					await page.raw.evaluate(() => new Promise((done) => setTimeout(done, 150)));
+					return page.raw.evaluate(() => (window as unknown as { said: string[] }).said);
+				};
+				expect(await heard('Sección siguiente', 'uno-a')).toEqual(['Uno A']);
+				expect(await heard('Sección siguiente', 'dos')).toEqual(['Dos']);
+				expect(await heard('Sección anterior', 'uno-a')).toEqual(['Uno A']);
+				// Once there, the scroll of the person moves the bar again
+				await scrollTo(page, await sectionY(page, 'tres', 144));
+				await page.raw.waitForFunction(() => document.querySelector('.t-tocbar b')?.textContent === 'Tres');
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('is a line of 56 and its segments of 3, filled with the accent, inside the width of 320', async () => {
 			const page = await openFixture('OnThisPageFixture', { width: 320, height: 640, touch: true, theme, props: { bar: '1' } });
 			try {

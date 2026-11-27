@@ -125,13 +125,14 @@ describe('OnThisPage as a row', () => {
 });
 
 const position = (n: number, total: number) => `${n} de ${total}`;
+const asBar = { progress: true, position, previousLabel: 'Sección anterior', nextLabel: 'Sección siguiente' };
 const bar = () => document.querySelector('.t-tocbar');
 const named = () => [bar()?.querySelector('b')?.textContent, bar()?.querySelector('small')?.textContent];
 const segments = () => Array.from(document.querySelectorAll('.t-tocbar-segs i'), (one) => one.classList.contains('is-on'));
 
 describe('OnThisPage as a bar with progress', () => {
 	it('shows the section, its position among all of them, sub-sections counted, and a segment for each one up to it', () => {
-		show({ progress: true, position });
+		show(asBar);
 		expect(named()).toEqual(['Uno', '1 de 3']);
 		expect(segments()).toEqual([true, false, false]);
 		expect(document.querySelector('.t-tocbar-segs')?.getAttribute('aria-hidden')).toBe('true');
@@ -143,8 +144,78 @@ describe('OnThisPage as a bar with progress', () => {
 		expect(segments()).toEqual([true, true, false]);
 	});
 
+	const arrows = () => Array.from(document.querySelectorAll<HTMLButtonElement>('.t-tocbar-line > button.t-iconbtn'));
+
+	it('takes the page to the next and to the previous section with its arrows, named by the product, and disables the one that leads nowhere', () => {
+		show(asBar);
+		expect(arrows().map((one) => [one.getAttribute('aria-label'), one.disabled])).toEqual([['Sección anterior', true], ['Sección siguiente', false]]);
+		arrows()[1].click();
+		flushSync();
+		expect(named()).toEqual(['Uno A', '2 de 3']);
+		expect(location.hash).toBe('#uno-a');
+		expect(scrollIntoView).toHaveBeenLastCalledWith({ block: 'start', behavior: 'smooth' });
+		expect(scrollIntoView.mock.contexts.at(-1)).toBe(document.getElementById('uno-a'));
+		expect(arrows().map((one) => one.disabled)).toEqual([false, false]);
+		arrows()[1].click();
+		flushSync();
+		expect(named()).toEqual(['Dos', '3 de 3']);
+		expect(arrows().map((one) => one.disabled)).toEqual([false, true]);
+		arrows()[0].click();
+		flushSync();
+		expect(named()).toEqual(['Uno A', '2 de 3']);
+	});
+
+	it('keeps the chosen section while the page is on its way, and follows the page again as soon as the person takes it over', () => {
+		show(asBar);
+		arrows()[1].click();
+		flushSync();
+		// On the way: the heading chosen has not reached its place yet
+		window.dispatchEvent(new Event('scroll'));
+		flushSync();
+		expect(named()).toEqual(['Uno A', '2 de 3']);
+		// A touch of the bar is not the page being taken over
+		document.querySelector('.t-tocbar-name')!.dispatchEvent(new Event('touchstart', { bubbles: true }));
+		window.dispatchEvent(new Event('scroll'));
+		flushSync();
+		expect(named()).toEqual(['Uno A', '2 de 3']);
+		for (const type of ['touchstart', 'wheel', 'keydown', 'pointerdown']) {
+			document.body.dispatchEvent(new Event(type, { bubbles: true }));
+			window.dispatchEvent(new Event('scroll'));
+			flushSync();
+			expect(named(), type).toEqual(['Uno', '1 de 3']);
+			arrows()[1].click();
+			flushSync();
+		}
+	});
+
+	it('keeps the section an arrow chose at the end of the page when it is too short to reach its place, so the arrows still move', () => {
+		// The whole page fits but 100: the end comes before the last two headings reach the top
+		const tall = window.innerHeight;
+		Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+		Object.defineProperty(window, 'scrollY', { value: 100, configurable: true });
+		Object.defineProperty(document.documentElement, 'scrollHeight', { value: 900, configurable: true });
+		const tops = [-100, 200, 400];
+		sections.forEach((section, index) => (document.getElementById(section.id)!.getBoundingClientRect = () => ({ top: tops[index] }) as DOMRect));
+		try {
+			show(asBar);
+			expect(named()).toEqual(['Dos', '3 de 3']);
+			arrows()[0].click();
+			flushSync();
+			window.dispatchEvent(new Event('scroll'));
+			flushSync();
+			expect(named()).toEqual(['Uno A', '2 de 3']);
+			arrows()[0].click();
+			flushSync();
+			expect(named()).toEqual(['Uno', '1 de 3']);
+		} finally {
+			Object.defineProperty(window, 'innerHeight', { value: tall, configurable: true });
+			delete (window as unknown as Record<string, unknown>).scrollY;
+			delete (document.documentElement as unknown as Record<string, unknown>).scrollHeight;
+		}
+	});
+
 	it('is a nav named by the label, with no rail, row or sheet, also when the row is asked for too', () => {
-		show({ progress: true, compact: true, position });
+		show({ ...asBar, compact: true });
 		expect(bar()?.getAttribute('aria-label')).toBe('En esta página');
 		expect(bar()?.tagName).toBe('NAV');
 		expect(document.querySelector('.t-toc, .t-tocrow, .t-sheet')).toBeNull();

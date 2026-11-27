@@ -17,6 +17,9 @@ interface Props {
     progress?: boolean;
     /** The position among the sections, sub-sections counted ("5 de 10"). The bar needs it. */
     position?: (n: number, total: number) => string;
+    /** The names of the arrows of the bar. */
+    previousLabel?: string;
+    nextLabel?: string;
     /** The `id` of the section on screen, kept by the component while the page scrolls. */
     current?: string;
 }
