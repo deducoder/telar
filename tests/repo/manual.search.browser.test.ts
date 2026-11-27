@@ -206,3 +206,28 @@ describe('the families of the manual in its search', () => {
 		}
 	}, 60000);
 });
+
+describe('what the search of the manual offers before anything is written', () => {
+	const group = (palette: import('playwright').Locator, name: string) => palette.locator(`[role="group"][aria-label="${name}"] [role="option"]`);
+
+	it('offers to change the theme and to open GitHub, and shortcuts to Typography, Inputs and Sheets', async () => {
+		const page = await openManual('start', { width: 1440, height: 900, theme: 'light', askTheme: false });
+		try {
+			await page.raw.locator('button.t-search').click();
+			const palette = page.raw.locator('.t-palette');
+			await palette.waitFor();
+			expect(await group(palette, 'Acciones').locator('b').allTextContents()).toEqual(expect.arrayContaining(['Cambiar tema', 'Abrir GitHub']));
+			expect(await group(palette, 'Ir a').locator('b').allTextContents()).toEqual(['Typography', 'Inputs', 'Sheets']);
+			expect(await group(palette, 'Ir a').first().getAttribute('href')).toBe('?doc=foundations/typography');
+			expect(await group(palette, 'Acciones').filter({ hasText: 'Abrir GitHub' }).getAttribute('href')).toBe('https://github.com/deducoder/telar');
+			const theme = () => page.raw.locator('.telar').first().getAttribute('data-theme');
+			const before = await page.raw.evaluate(() => getComputedStyle(document.querySelector('.telar')!).backgroundColor);
+			await group(palette, 'Acciones').filter({ hasText: 'Cambiar tema' }).click();
+			await palette.waitFor({ state: 'detached' });
+			expect(await theme()).toBe('dark');
+			expect(await page.raw.evaluate(() => getComputedStyle(document.querySelector('.telar')!).backgroundColor)).not.toBe(before);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
