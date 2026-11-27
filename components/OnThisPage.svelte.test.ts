@@ -85,6 +85,22 @@ describe('OnThisPage as a rail', () => {
 		expect(location.hash).toBe('#dos');
 	});
 
+	it('leaves the address alone when the product asks so, and still takes the page to the section and marks it', () => {
+		show({ address: false });
+		links()[2].click();
+		flushSync();
+		expect(scrollIntoView).toHaveBeenCalled();
+		expect(links().map((link) => link.getAttribute('aria-current'))).toEqual([null, null, 'true']);
+		expect(location.hash).toBe('');
+	});
+
+	it('does not go to the section the address names when the address is not of these sections', () => {
+		history.replaceState(null, '', '#dos');
+		show({ address: false });
+		expect(scrollIntoView).not.toHaveBeenCalled();
+		expect(links().map((link) => link.getAttribute('aria-current'))).toEqual(['true', null, null]);
+	});
+
 	it('does not animate the jump with reduced motion', () => {
 		media(true);
 		show();

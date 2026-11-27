@@ -28,11 +28,13 @@
 		/** The names of the arrows of the bar. */
 		previousLabel?: string;
 		nextLabel?: string;
+		/** The address is of these sections: choosing one leaves its `#id` there, and an address that names one opens there. Turn it off where it is not: an example, a panel over a screen. */
+		address?: boolean;
 		/** The `id` of the section on screen, kept by the component while the page scrolls. */
 		current?: string;
 	}
 
-	let { sections, label, closeLabel, compact = false, progress = false, position, previousLabel, nextLabel, current = $bindable() }: Props = $props();
+	let { sections, label, closeLabel, compact = false, progress = false, position, previousLabel, nextLabel, address = true, current = $bindable() }: Props = $props();
 
 	const LIST = 'M120-200v-80h720v80H120Zm0-240v-80h720v80H120Zm0-240v-80h720v80H120Z';
 	const CHEVRON = 'M480-345 240-585l56-56 184 184 184-184 56 56-240 240Z';
@@ -164,7 +166,7 @@
 			await tick();
 		}
 		scrollTo(id, false);
-		history.replaceState(history.state, '', `#${encodeURIComponent(id)}`);
+		if (address) history.replaceState(history.state, '', `#${encodeURIComponent(id)}`);
 	}
 
 	/** An arrow of the bar. One that is left with nowhere to go is disabled and would drop the focus it has: the name takes it. */
@@ -196,7 +198,7 @@
 	// An address that names a section opens the page there, once, as soon as the heading is in the page
 	let arrived = false;
 	$effect(() => {
-		if (arrived) return;
+		if (arrived || !address) return;
 		const id = decodeURIComponent(location.hash.slice(1));
 		if (!id || !sections.some((one) => one.id === id) || !target(id)) return;
 		arrived = true;
