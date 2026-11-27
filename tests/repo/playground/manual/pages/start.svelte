@@ -6,7 +6,8 @@
 	import pkg from '../../../../../package.json';
 </script>
 
-<p class="lead">Telar es el sistema de diseño de DEDU: tokens y estilos que cada producto consume por tag de Git, en modo claro y oscuro.</p>
+<p class="lead">Telar es un sistema de diseño hecho en San Cristóbal de las Casas, Chiapas: tokens y estilos que cada producto consume por tag de Git, en modo claro y oscuro.</p>
+<p>Sus principios se abstraen del telar de cintura y de la traza de San Cristóbal de las Casas. Se toma el método, no la forma: ningún motivo, figura ni color de las comunidades entra en Telar.</p>
 <p>
 	Cada producto resolvía su interfaz por su cuenta, y corregir una pieza inconsistente costaba sesiones de diseño, rediseño y programación. Telar reúne las piezas y reglas ya decididas para empezar un producto o una pantalla con el diseño resuelto, sin rediseñar ni reprogramar lo que ya funcionó.
 </p>

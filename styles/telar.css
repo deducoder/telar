@@ -1,5 +1,5 @@
 /* Telar · telar.css
-   The pieces of the DEDU UI system (.d-*), one stylesheet for every product.
+   The pieces of Telar (.t-*), one stylesheet for every product.
    Every value comes from a variable that tokens.css generates from tokens.json: colors, themes, accents, type pairs,
    radius, space and motion are never written here.
    Hover and pressed are not tokens: they come from the Interaction states rule (color-mix toward --state-to). */

@@ -51,6 +51,15 @@ describe('README says how a piece is created or edited', () => {
 	});
 });
 
+describe('README presents Telar by its origin', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says where it is made, what its principles are abstracted from, and that it takes the method and not the form', () => {
+		expect(readme).toContain('Sistema de diseño hecho en San Cristóbal de las Casas, Chiapas: tokens y estilos que cada producto consume por tag de Git.');
+		expect(readme).toContain('Sus principios se abstraen del telar de cintura y de la traza de San Cristóbal de las Casas. Se toma el método, no la forma: ningún motivo, figura ni color de las comunidades entra en Telar.');
+	});
+});
+
 describe('README says how a product installs and uses Telar', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 	const install = section(readme, 'Install');

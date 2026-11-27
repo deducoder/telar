@@ -16,7 +16,7 @@
 	<div class="top">
 		<div class="who">
 			<span class="brand">Telar</span>
-			<p class="about">Telar es el sistema de diseño de DEDU: tokens, estilos y componentes de Svelte en modo claro y oscuro.</p>
+			<p class="about">Telar es un sistema de diseño hecho en San Cristóbal de las Casas, Chiapas: tokens, estilos y componentes de Svelte en modo claro y oscuro.</p>
 		</div>
 		<div class="cols">
 			<div>
@@ -35,7 +35,7 @@
 		</div>
 	</div>
 	<div class="strip">
-		<span>Hecho con Telar</span>
+		<span>Hecho en Chiapas</span>
 		<span>© 2026 DEDU</span>
 	</div>
 </footer>
