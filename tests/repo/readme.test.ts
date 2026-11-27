@@ -666,3 +666,24 @@ describe('README says how the menu of the manual is made', () => {
 		expect(readme).toContain('desde la orilla izquierda hasta 8 antes de la derecha, que quedan libres para la barra de desplazamiento');
 	});
 });
+
+describe('README says how a product uses the bar with progress of OnThisPage', () => {
+	const section = readFileSync(join(root, 'README.md'), 'utf8').split('### OnThisPage')[1].split(/\n##+ /)[0];
+
+	it('says how the variant is chosen, the texts of the product it takes and what it shows and does', () => {
+		for (const said of ['`progress`', '`position`', '`previousLabel`', '`nextLabel`', '`t-tocbar`', '`address={false}`']) expect(section, said).toContain(said);
+		expect(section).toContain('la sección en pantalla, su posición entre el total (las subsecciones también cuentan) y un segmento de avance por sección');
+		expect(section).toContain('la flecha que no lleva a ninguna parte queda deshabilitada');
+		expect(section).toContain('la barra dice la elegida y no las que pasan');
+		expect(section).toContain('abre la lista bajo la barra, sin hoja');
+		expect(section).toContain('se cierra al elegir, al tocar otra vez el nombre, al tocar fuera o con `Escape`');
+		expect(section).toContain('Con una sola sección muestra solo su nombre y sin secciones no se dibuja');
+	});
+
+	it('says its rules of use, and that the sections may scroll in a box of their own', () => {
+		expect(section).toContain('Un nombre largo pasa a dos líneas y no se corta');
+		expect(section).toContain('La barra no se queda fija por sí sola');
+		expect(section).toContain('un contenedor con desplazamiento propio');
+		expect(section).toContain('Sin `progress`, el riel y la fila se ven y funcionan igual');
+	});
+});
