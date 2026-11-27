@@ -191,3 +191,18 @@ describe('the search of the manual on a phone', () => {
 		}
 	}, 60000);
 });
+
+describe('the families of the manual in its search', () => {
+	it('finds the pages of a family by its name', async () => {
+		const page = await openManual('start', { width: 1440, height: 900 });
+		try {
+			await page.raw.locator('button.t-search').click();
+			const palette = page.raw.locator('.t-palette');
+			await palette.locator('input').fill('capas y avisos');
+			await palette.locator('[role="option"]').first().waitFor();
+			expect(await palette.locator('[role="option"] b').allTextContents()).toEqual(['Sheets', 'Detail sheet', 'Toast', 'Feedback', 'Scanner', 'Command palette']);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});

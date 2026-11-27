@@ -18,6 +18,7 @@ interface PageFacts {
 	path: string;
 	title: string;
 	group: Group;
+	family?: string;
 }
 
 interface PieceFacts {
@@ -37,7 +38,7 @@ const foundationPaths: Record<string, string> = {
 /** The entries of the search: every page of the menu, and every piece with the page that shows it (a piece whose board has no page is left out). */
 export function indexOf(pages: PageFacts[], pieces: PieceFacts[]): Entry[] {
 	const byPath = new Map(pages.map((one) => [one.path, one]));
-	const entries: Entry[] = pages.map((one) => ({ kind: 'page', title: one.title, detail: one.group, path: one.path, names: [one.title] }));
+	const entries: Entry[] = pages.map((one) => ({ kind: 'page', title: one.title, detail: one.group, path: one.path, names: [one.title, ...(one.family ? [one.family] : [])] }));
 	for (const piece of pieces) {
 		const path = [...boards, ...offCanvas].find((one) => one.board === piece.board)?.path ?? foundationPaths[piece.board];
 		const page = path ? byPath.get(path) : undefined;
