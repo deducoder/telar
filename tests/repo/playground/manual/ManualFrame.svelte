@@ -98,7 +98,7 @@
 			{/if}
 		</div>
 	</div>
-	<ManualSearch bind:open={searching} view={theme.view} ontheme={() => theme.toggle()} />
+	<ManualSearch bind:open={searching} view={theme.view} {version} ontheme={() => theme.toggle()} />
 	{#if narrow.current}
 		<Sheet bind:open={menuOpen} size="full" title="Telar" closeLabel="Cerrar">
 			<ManualMenu {current} view={theme.view} class="sheetmenu" />

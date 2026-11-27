@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
 
@@ -216,7 +218,7 @@ describe('what the search of the manual offers before anything is written', () =
 			await page.raw.locator('button.t-search').click();
 			const palette = page.raw.locator('.t-palette');
 			await palette.waitFor();
-			expect(await group(palette, 'Acciones').locator('b').allTextContents()).toEqual(expect.arrayContaining(['Cambiar tema', 'Abrir GitHub']));
+			expect(await group(palette, 'Acciones').locator('b').allTextContents()).toEqual(['Cambiar tema', 'Copiar instalación', 'Abrir GitHub']);
 			expect(await group(palette, 'Ir a').locator('b').allTextContents()).toEqual(['Typography', 'Inputs', 'Sheets']);
 			expect(await group(palette, 'Ir a').first().getAttribute('href')).toBe('?doc=foundations/typography');
 			expect(await group(palette, 'Acciones').filter({ hasText: 'Abrir GitHub' }).getAttribute('href')).toBe('https://github.com/deducoder/telar');
@@ -230,4 +232,55 @@ describe('what the search of the manual offers before anything is written', () =
 			await page.close();
 		}
 	}, 60000);
+});
+
+describe('copying the install command from the search of the manual', () => {
+	const { version } = JSON.parse(readFileSync(fileURLToPath(new URL('../../package.json', import.meta.url)), 'utf8')) as { version: string };
+	const command = `npm install "git+ssh://git@github.com/deducoder/telar.git#v${version}"`;
+
+	/** The clipboard of the page, which a test cannot read in WebKit: it records what is written, or refuses to write. */
+	const choose = async (page: Awaited<ReturnType<typeof openManual>>, works: boolean) => {
+		await page.raw.evaluate((works) => {
+			const written: string[] = [];
+			Object.assign(window, { written });
+			Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text: string) => { if (!works) throw new Error('refused'); written.push(text); } } });
+		}, works);
+		await page.raw.locator('header button[aria-label="Buscar"]').click();
+		await page.raw.locator('.t-palette [role="option"]', { hasText: 'Copiar instalación' }).click();
+		await page.raw.locator('.t-palette').waitFor({ state: 'detached' });
+	};
+
+	for (const [name, size] of [['a desktop', { width: 1440, height: 900 }], ['a phone', { width: 390, height: 844, touch: true }]] as const) {
+		it(`copies it and says so, on ${name}`, async () => {
+			const page = await openManual('foundations/space', { ...size, reducedMotion: true });
+			try {
+				await choose(page, true);
+				await page.raw.locator('.t-toast', { hasText: 'Comando de instalación copiado' }).waitFor();
+				expect(await page.raw.evaluate(() => (window as unknown as { written: string[] }).written)).toEqual([command]);
+				expect(await page.raw.locator('.t-dialog').count()).toBe(0);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+
+		it(`says it could not copy and shows the command to copy by hand, on ${name}`, async () => {
+			const page = await openManual('foundations/space', { ...size, reducedMotion: true });
+			try {
+				await choose(page, false);
+				await page.raw.locator('.t-toast', { hasText: 'No se pudo copiar' }).waitFor();
+				const dialog = page.raw.locator('.t-dialog');
+				await dialog.waitFor();
+				expect((await dialog.locator('.t-codeblock pre').textContent())!.trim()).toContain(command);
+				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+				// The dialog stays inside the screen: a line longer than it scrolls inside the code block
+				const box = (await dialog.boundingBox())!;
+				expect(box.x).toBeGreaterThanOrEqual(0);
+				expect(box.x + box.width).toBeLessThanOrEqual(size.width);
+				await dialog.getByRole('button', { name: 'Cerrar', exact: true }).click();
+				await dialog.waitFor({ state: 'detached' });
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
 });
