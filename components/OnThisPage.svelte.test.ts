@@ -214,6 +214,69 @@ describe('OnThisPage as a bar with progress', () => {
 		}
 	});
 
+	const nameButton = () => document.querySelector<HTMLButtonElement>('button.t-tocbar-name')!;
+	const list = () => document.querySelector<HTMLElement>('.t-tocbar-list');
+	async function openList() {
+		nameButton().click();
+		await tick();
+		flushSync();
+	}
+
+	it('opens the sections beside the bar, with no sheet, the sub-sections apart and the current one marked, when the name is tapped', async () => {
+		show(asBar);
+		expect(list()).toBeNull();
+		expect(nameButton().getAttribute('aria-expanded')).toBe('false');
+		await openList();
+		expect(nameButton().getAttribute('aria-expanded')).toBe('true');
+		expect(nameButton().getAttribute('aria-controls')).toBe(list()!.id);
+		expect(document.querySelector('.t-tocbar > .t-tocbar-list')).not.toBeNull();
+		expect(document.querySelector('.t-sheet, .t-veil')).toBeNull();
+		expect(links().map((link) => [link.textContent, link.getAttribute('href'), link.classList.contains('t-toc-sub'), link.getAttribute('aria-current')])).toEqual([
+			['Uno', '#uno', false, 'true'],
+			['Uno A', '#uno-a', true, null],
+			['Dos', '#dos', false, null]
+		]);
+	});
+
+	it('closes the list and takes the page to the section that is chosen, with the focus back on the name', async () => {
+		show(asBar);
+		await openList();
+		links()[2].focus();
+		links()[2].click();
+		flushSync();
+		expect(list()).toBeNull();
+		expect(named()).toEqual(['Dos', '3 de 3']);
+		expect(scrollIntoView.mock.contexts.at(-1)).toBe(document.getElementById('dos'));
+		expect(location.hash).toBe('#dos');
+		expect(document.activeElement).toBe(nameButton());
+	});
+
+	it('closes the list with another tap on the name, a touch outside the bar or Escape, which no layer under it hears, and not with a touch inside', async () => {
+		show(asBar);
+		await openList();
+		nameButton().click();
+		flushSync();
+		expect(list()).toBeNull();
+		await openList();
+		list()!.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+		flushSync();
+		expect(list()).not.toBeNull();
+		document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+		flushSync();
+		expect(list()).toBeNull();
+		await openList();
+		const heard = vi.fn();
+		window.addEventListener('keydown', heard);
+		links()[1].focus();
+		const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+		links()[1].dispatchEvent(escape);
+		flushSync();
+		window.removeEventListener('keydown', heard);
+		expect(list()).toBeNull();
+		expect([escape.defaultPrevented, heard.mock.calls.length]).toEqual([true, 0]);
+		expect(document.activeElement).toBe(nameButton());
+	});
+
 	it('is a nav named by the label, with no rail, row or sheet, also when the row is asked for too', () => {
 		show({ ...asBar, compact: true });
 		expect(bar()?.getAttribute('aria-label')).toBe('En esta página');
@@ -227,5 +290,24 @@ describe('OnThisPage as a bar with progress', () => {
 		unmount(mounted!);
 		show({ compact: true });
 		expect(bar()).toBeNull();
+	});
+});
+
+describe('OnThisPage as a bar, with the keyboard on an arrow', () => {
+	const asBar = { progress: true, position: (n: number, total: number) => `${n} de ${total}`, previousLabel: 'Sección anterior', nextLabel: 'Sección siguiente' };
+	const name = () => document.querySelector<HTMLButtonElement>('button.t-tocbar-name')!;
+	const arrow = (index: number) => document.querySelectorAll<HTMLButtonElement>('.t-tocbar-line > button.t-iconbtn')[index];
+
+	it('keeps the focus in the bar when the arrow that has it is left with nowhere to go', async () => {
+		show(asBar);
+		arrow(1).focus();
+		arrow(1).click();
+		flushSync();
+		await tick();
+		expect(document.activeElement).toBe(arrow(1));
+		arrow(1).click();
+		flushSync();
+		await tick();
+		expect(document.activeElement).toBe(name());
 	});
 });

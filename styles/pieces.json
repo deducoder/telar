@@ -247,6 +247,7 @@
 	"t-toc-sub",
 	"t-tocbar",
 	"t-tocbar-line",
+	"t-tocbar-list",
 	"t-tocbar-name",
 	"t-tocbar-segs",
 	"t-tocrow",

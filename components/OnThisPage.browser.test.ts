@@ -169,6 +169,55 @@ for (const theme of ['light', 'dark'] as const) {
 			}
 		});
 
+		it('opens the list under the bar when the name is tapped, closes it with a tap outside and goes to the section chosen in it', async () => {
+			const page = await open({ reducedMotion: true });
+			try {
+				const name = page.raw.locator('.t-tocbar-name');
+				await name.tap();
+				await page.raw.waitForSelector('.t-tocbar-list');
+				const bar = await page.rect('.t-tocbar');
+				const box = await page.rect('.t-tocbar-list');
+				expect([Math.round(box.top - bar.bottom), Math.round(box.left), Math.round(390 - box.right)]).toEqual([4, 8, 8]);
+				const links = await page.raw.$$eval('.t-tocbar-list a', (nodes) => nodes.map((node) => ({ title: node.textContent, height: node.getBoundingClientRect().height, indent: getComputedStyle(node).paddingLeft })));
+				expect(links.map((one) => one.title)).toEqual(['Uno', 'Uno A', 'Dos', 'Tres', 'Cuatro']);
+				expect(links.every((one) => one.height === 44)).toBe(true);
+				expect([links[0].indent, links[1].indent]).toEqual(['14px', '32px']);
+				// It is over the page, and the current one has the tint of the accent
+				expect(await page.raw.evaluate(() => {
+					const one = document.querySelector('.t-tocbar-list a:last-child')!.getBoundingClientRect();
+					return document.elementFromPoint(one.left + 20, one.top + 22)?.closest('.t-tocbar-list') !== null;
+				})).toBe(true);
+				const fills = await page.raw.$$eval('.t-tocbar-list a', (nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor));
+				expect(fills[0]).not.toBe(fills[2]);
+				await page.raw.touchscreen.tap(200, 700);
+				await page.raw.waitForSelector('.t-tocbar-list', { state: 'detached' });
+				await name.tap();
+				await page.raw.locator('.t-tocbar-list a', { hasText: 'Tres' }).tap();
+				await page.raw.waitForSelector('.t-tocbar-list', { state: 'detached' });
+				await page.raw.waitForFunction(() => Math.abs(document.getElementById('tres')!.getBoundingClientRect().top - 144) < 1);
+				expect(await named(page)).toEqual(['Tres', '4 de 5']);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('keeps a long list inside a short screen, with the current section in sight', async () => {
+			const page = await openFixture('OnThisPageFixture', { width: 390, height: 360, touch: true, theme, reducedMotion: true, props: { bar: '1' } });
+			try {
+				await scrollTo(page, 100000);
+				await page.raw.waitForFunction(() => document.querySelector('.t-tocbar b')?.textContent === 'Cuatro');
+				await page.raw.locator('.t-tocbar-name').tap();
+				await page.raw.waitForSelector('.t-tocbar-list');
+				const box = await page.rect('.t-tocbar-list');
+				expect(box.bottom).toBeLessThanOrEqual(360);
+				const current = await page.rect('.t-tocbar-list a[aria-current]');
+				expect(current.top).toBeGreaterThanOrEqual(box.top);
+				expect(current.bottom).toBeLessThanOrEqual(box.bottom + 0.5);
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('says only the section chosen while the page is on its way to it, forward and back', async () => {
 			const page = await open();
 			try {
@@ -280,3 +329,21 @@ for (const theme of ['light', 'dark'] as const) {
 		});
 	});
 }
+
+describe('the list of the bar under the pointer of a narrow desktop', () => {
+	for (const theme of ['light', 'dark'] as const) {
+		it(`tints the link under it (${theme})`, async () => {
+			const page = await openFixture('OnThisPageFixture', { width: 390, height: 844, theme, props: { bar: '1' } });
+			try {
+				await page.raw.locator('.t-tocbar-name').click();
+				const link = page.raw.locator('.t-tocbar-list a', { hasText: 'Dos' });
+				const fill = () => link.evaluate((one) => getComputedStyle(one).backgroundColor);
+				const rest = await fill();
+				await link.hover();
+				expect(await fill()).not.toBe(rest);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+});

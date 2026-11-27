@@ -38,7 +38,35 @@
 	const CHEVRON = 'M480-345 240-585l56-56 184 184 184-184 56 56-240 240Z';
 	const CHEVRON_UP = 'M480-528 296-344l-56-56 240-240 240 240-56 56-184-184Z';
 
+	const uid = $props.id();
 	let open = $state(false);
+	let nameButton = $state<HTMLButtonElement>();
+	let panel = $state<HTMLElement>();
+	let bar = $state<HTMLElement>();
+
+	/** Escape with the list open, from the name or from inside it, closes only the list: the layer under the bar never hears it. */
+	function onescape(event: KeyboardEvent) {
+		if (event.key !== 'Escape' || !open) return;
+		event.preventDefault();
+		event.stopPropagation();
+		open = false;
+		nameButton?.focus({ preventScroll: true });
+	}
+
+	$effect(() => {
+		if (!progress || !open) return;
+		const outside = (event: Event) => {
+			if (!bar?.contains(event.target as Node)) open = false;
+		};
+		document.addEventListener('pointerdown', outside);
+		return () => document.removeEventListener('pointerdown', outside);
+	});
+
+	// A long list opens with the current section in sight, moving only the list
+	$effect(() => {
+		const item = panel?.querySelector<HTMLElement>('[aria-current]');
+		if (panel && item) panel.scrollTop = item.offsetTop - (panel.clientHeight - item.offsetHeight) / 2;
+	});
 	const marked = $derived(sections.find((one) => one.id === current) ?? sections[0]);
 	const at = $derived(sections.indexOf(marked));
 
@@ -46,7 +74,6 @@
 
 	/** The section the person chose in the bar, while the page is on its way to it. */
 	let chosen: string | undefined;
-	let bar = $state<HTMLElement>();
 
 	/** Marks the section that is on screen, from where the headings are now. */
 	function follow() {
@@ -82,7 +109,13 @@
 	async function jump(id: string, event?: Event) {
 		event?.preventDefault();
 		current = id;
-		if (progress) chosen = id;
+		if (progress) {
+			chosen = id;
+			if (open) {
+				open = false;
+				nameButton?.focus({ preventScroll: true });
+			}
+		}
 		if (compact) {
 			// The sheet leaves and gives the focus back to the row before the page moves, or that focus would pull the page back
 			open = false;
@@ -91,6 +124,14 @@
 		}
 		scrollTo(id, false);
 		history.replaceState(history.state, '', `#${encodeURIComponent(id)}`);
+	}
+
+	/** An arrow of the bar. One that is left with nowhere to go is disabled and would drop the focus it has: the name takes it. */
+	async function step(id: string, pressed: HTMLButtonElement) {
+		const held = document.activeElement === pressed;
+		jump(id);
+		await tick();
+		if (held && pressed.disabled) nameButton?.focus({ preventScroll: true });
 	}
 
 	$effect(() => {
@@ -117,31 +158,42 @@
 	});
 </script>
 
+{#snippet links()}
+	{#each sections as one (one.id)}
+		<a href="#{encodeURIComponent(one.id)}" class:t-toc-sub={one.sub} aria-current={one.id === marked?.id ? 'true' : undefined} onclick={(event) => jump(one.id, event)}>{one.title}</a>
+	{/each}
+{/snippet}
+
 {#snippet list(sheet: boolean)}
 	<nav class="t-toc" class:t-toc--sheet={sheet} aria-label={label}>
 		{#if !sheet}<span class="t-toc-h">{label}</span>{/if}
-		{#each sections as one (one.id)}
-			<a href="#{encodeURIComponent(one.id)}" class:t-toc-sub={one.sub} aria-current={one.id === marked?.id ? 'true' : undefined} onclick={(event) => jump(one.id, event)}>{one.title}</a>
-		{/each}
+		{@render links()}
 	</nav>
 {/snippet}
 
 {#snippet arrow(path: string, name: string | undefined, to: PageSection | undefined)}
-	<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label={name} disabled={!to} onclick={() => to && jump(to.id)}>
+	<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label={name} disabled={!to} onclick={(event) => to && step(to.id, event.currentTarget)}>
 		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>
 	</button>
 {/snippet}
 
 {#if progress}
-	<nav class="t-tocbar" aria-label={label} bind:this={bar}>
+	<!-- svelte-ignore a11y_no_noninteractive_element_interactions (it only closes the list with Escape) -->
+	<nav class="t-tocbar" aria-label={label} bind:this={bar} onkeydown={onescape}>
 		<div class="t-tocbar-line">
-			<div class="t-tocbar-name"><span><b>{marked?.title}</b><small>{position?.(at + 1, sections.length)}</small></span></div>
+			<button type="button" class="t-tocbar-name" aria-expanded={open} aria-controls={open ? `${uid}-list` : undefined} bind:this={nameButton} onclick={() => (open = !open)}>
+				<span><b>{marked?.title}</b><small>{position?.(at + 1, sections.length)}</small></span>
+				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHEVRON} /></svg>
+			</button>
 			{@render arrow(CHEVRON_UP, previousLabel, sections[at - 1])}
 			{@render arrow(CHEVRON, nextLabel, sections[at + 1])}
 		</div>
 		<div class="t-tocbar-segs" aria-hidden="true">
 			{#each sections as one, index (one.id)}<i class:is-on={index <= at}></i>{/each}
 		</div>
+		{#if open}
+			<div class="t-toc t-tocbar-list" id="{uid}-list" bind:this={panel}>{@render links()}</div>
+		{/if}
 	</nav>
 {:else if compact}
 	<button type="button" class="t-tocrow" aria-haspopup="dialog" onclick={() => (open = true)}>
