@@ -51,6 +51,14 @@ describe('README says how a piece is created or edited', () => {
 	});
 });
 
+describe('README says where a layer focuses a field', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says it is where the panel ends, for Safari of an iPhone that scrolls to a field focused below the screen', () => {
+		expect(readme).toContain('Un campo de texto lo enfoca con el panel en su lugar final y sin desplazar la pantalla, aunque la hoja todavía venga subiendo');
+	});
+});
+
 describe('README presents Telar by its origin', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 
