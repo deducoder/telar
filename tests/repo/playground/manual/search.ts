@@ -1,15 +1,17 @@
 import { boards, offCanvas } from './components';
 import type { Group } from './routes';
 
-/** What the search of the manual finds: a page, or a piece that is drawn in a page. Both open a page. */
+/** What the search of the manual finds: a page, a piece that is drawn in a page, or a section of one. All of them open a page. */
 export interface Entry {
-	kind: 'page' | 'piece';
+	kind: 'page' | 'piece' | 'section';
 	/** What is read in the row. */
 	title: string;
 	/** The second line of the row: the group of a page, and for a piece its group and the page where it is drawn. */
 	detail: string;
 	/** The page it opens. */
 	path: string;
+	/** The section of that page it opens it in. */
+	section?: string;
 	/** What the text is looked for in. */
 	names: string[];
 }
@@ -35,8 +37,8 @@ const foundationPaths: Record<string, string> = {
 	'15b Screen flows': 'foundations/screen-flows'
 };
 
-/** The entries of the search: every page of the menu, and every piece with the page that shows it (a piece whose board has no page is left out). */
-export function indexOf(pages: PageFacts[], pieces: PieceFacts[]): Entry[] {
+/** The entries of the search: every page of the menu, every piece with the page that shows it (a piece whose board has no page is left out) and every section. */
+export function indexOf(pages: PageFacts[], pieces: PieceFacts[], sections: Record<string, { id: string; title: string }[]> = {}): Entry[] {
 	const byPath = new Map(pages.map((one) => [one.path, one]));
 	const entries: Entry[] = pages.map((one) => ({ kind: 'page', title: one.title, detail: one.group, path: one.path, names: [one.title, ...(one.family ? [one.family] : [])] }));
 	for (const piece of pieces) {
@@ -44,6 +46,9 @@ export function indexOf(pages: PageFacts[], pieces: PieceFacts[]): Entry[] {
 		const page = path ? byPath.get(path) : undefined;
 		if (!page) continue;
 		entries.push({ kind: 'piece', title: piece.title, detail: `${page.group} · ${page.title}`, path: page.path, names: [piece.title, piece.name] });
+	}
+	for (const page of pages) {
+		for (const { id, title } of sections[page.path] ?? []) entries.push({ kind: 'section', title, detail: `${page.group} · ${page.title}`, path: page.path, section: id, names: [title] });
 	}
 	return entries;
 }
