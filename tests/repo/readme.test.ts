@@ -661,5 +661,6 @@ describe('README says how the menu of the manual is made', () => {
 
 	it('says both headers stay in view', () => {
 		expect(readme).toContain('Los dos encabezados siguen a la vista en cualquier posición del menú: Foundations se pega arriba y Components, debajo de él, y mientras no se llega a su lugar se queda al fondo');
+		expect(readme).toContain('desde la orilla izquierda hasta 8 antes de la derecha, que quedan libres para la barra de desplazamiento');
 	});
 });

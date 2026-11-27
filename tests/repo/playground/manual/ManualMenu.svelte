@@ -60,9 +60,11 @@
 </nav>
 
 <style>
-	/* The headers are 48 high. `--edge` is the space from the menu to the sides of what it scrolls in, which the headers also cover */
+	/* The headers are 48 high. `--edge` is the space from the menu to the sides of what it scrolls in, which the headers also cover, all
+	   but `--bar` at the right: an iPhone draws its scrollbar there, and a header over it would cut it. The pages end further in */
 	nav {
 		--head: 48px;
+		--bar: 8px;
 	}
 	/* On a desktop the menu is the box that scrolls. It has no space above or below: a header that sticks would stick that far from the
 	   edge, with the pages showing past it. The space is of what is first and last, and scrolls with it */
@@ -91,14 +93,14 @@
 		background: none;
 	}
 	/* Both headers stay in view: Foundations at the top; Components under it, and at the bottom while its place is further down. Each
-	   one is painted from side to side as what is behind the menu, over the pages that pass */
+	   one is painted as what is behind the menu, over the pages that pass */
 	.head {
 		position: sticky;
 		z-index: 1;
 		width: auto;
 		height: var(--head);
-		margin: 0 calc(-1 * var(--edge));
-		padding: 0 calc(var(--edge) - 8px) 0 calc(var(--edge) + 12px);
+		margin: 0 calc(var(--bar) - var(--edge)) 0 calc(-1 * var(--edge));
+		padding: 0 max(0px, calc(var(--edge) - var(--bar) - 8px)) 0 calc(var(--edge) + 12px);
 		background: var(--surface-alt);
 	}
 	.sheetmenu .head {
