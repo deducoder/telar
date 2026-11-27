@@ -73,6 +73,34 @@ describe('the footer at the end of each page of the manual', () => {
 		}
 	}, 60000);
 
+	it('lays identity, data and strip in a row where its column is wide, and stacks them where it is not, whatever the window', async () => {
+		// The column of the manual is 358 on a phone, 384 at 1024 (menu and On this page beside it), 640 at 1280, 760 at 1400 and 800 from 1440
+		const page = await openManual('start', DESKTOP);
+		try {
+			for (const [width, wide] of [[1440, true], [1400, true], [1399, false], [1280, false], [1024, false], [720, false], [390, false], [1440, true]] as const) {
+				await page.raw.setViewportSize({ width, height: 900 });
+				await page.raw.waitForFunction((wide) => document.querySelector('footer[data-manual-foot]')!.classList.contains('t-foot--wide') === wide, wide, { timeout: 5000 }).catch(() => {});
+				await page.fontsDrawn();
+				const seen = await page.raw.evaluate(() => {
+					const own = document.querySelector('footer[data-manual-foot]')!;
+					const top = (selector: string) => Math.round(own.querySelector(selector)!.getBoundingClientRect().top);
+					const strip = [...own.querySelectorAll('.strip > *')].map((one) => one.getBoundingClientRect());
+					return {
+						wide: own.classList.contains('t-foot--wide'),
+						beside: top('.cols') === top('.who'),
+						stripInARow: strip[1].left >= strip[0].right,
+						// A data wider than its column would run into the next one
+						spills: [...own.querySelectorAll('.cols > div > *')].filter((one) => one.getBoundingClientRect().right > one.parentElement!.getBoundingClientRect().right + 0.5).map((one) => one.textContent),
+						page: document.documentElement.scrollWidth <= innerWidth
+					};
+				});
+				expect(seen, `at ${width}`).toEqual({ wide, beside: wide, stripInARow: wide, spills: [], page: true });
+			}
+		} finally {
+			await page.close();
+		}
+	}, 90000);
+
 	for (const size of [PHONE, DESKTOP]) {
 		it(`is drawn in the theme the person chooses, light or dark, at ${size.width}`, async () => {
 			const page = await openManual('start', size);

@@ -518,6 +518,10 @@ describe('README says how each page of the manual ends', () => {
 		expect(readme).toContain('al repositorio (https://github.com/deducoder/telar), a sus versiones publicadas (`/releases`) y a la página Start del manual');
 		expect(readme).toContain('`?screen=`, `?piece=`, `?scenario=` y `?fixture=` no lo llevan');
 	});
+
+	it('says its wide form goes by the width of the footer and not of the window', () => {
+		expect(readme).toContain('toma la forma de escritorio (`t-foot--wide`) cuando el pie mide 760 o más: decide su ancho y no el de la ventana');
+	});
 });
 
 describe('README says how the search of the manual is built', () => {
