@@ -220,11 +220,13 @@ Textos del producto: `label` (el título del campo), `days` (los siete días de 
 import CommandPalette from "telar/components/CommandPalette.svelte";
 ```
 
-Textos del producto: `label` (el nombre del panel y de su campo), `placeholder` (lo que dice el campo vacío), `closeLabel` (el nombre del botón de cerrar), `actionsLabel` y `shortcutsLabel` (los nombres de los grupos de acciones y de accesos) y el `title` (y el `detail`, si lo hay) de cada elemento de `actions` y `shortcuts`. `open` se liga con `bind:open`.
+Textos del producto: `label` (el nombre del panel y de su campo), `placeholder` (lo que dice el campo vacío), `closeLabel` (el nombre del botón de cerrar), `bestLabel` (el nombre del grupo del mejor resultado), `noResultsLabel` (una función que recibe lo escrito y devuelve el aviso de que no hay resultados), `noResultsHint` (la línea de abajo, opcional), `actionsLabel` y `shortcutsLabel` (los nombres de los grupos de acciones y de accesos) y el `title` (y el `detail`, si lo hay) de cada elemento de `items`, `actions` y `shortcuts`. `open` se liga con `bind:open`.
 
 Es un panel que flota arriba sobre la página atenuada, con el foco en el campo. El campo y los resultados son dos piezas separadas, con los resultados debajo. Se cierra con su botón, con un toque fuera o con `Escape`, y el foco regresa a donde estaba.
 
 Sin texto ofrece las acciones (`actions`) y los accesos (`shortcuts`). Cada elemento es `{ id, title, detail?, icon?, href? }`: con `href` es un enlace, y sin él es un botón que el producto ejecuta en `onselect`, que recibe lo elegido. Al elegir, la paleta se cierra.
+
+Al escribir busca en `items` (los resultados) y en las acciones, por el `title` y por los otros nombres de `names`, sin distinguir mayúsculas ni acentos. Primero van los nombres que empiezan con el texto; entre iguales, los tipos (`kind`, el nombre del grupo de cada resultado) en el orden en que el producto los da y las acciones al final. El mejor resultado va primero y destacado, los demás se agrupan por tipo y se marca la parte que coincide. Sin coincidencias lo dice con `noResultsLabel`. Cuando el teclado de un teléfono recorta la pantalla, los resultados terminan encima de él y se desplazan dentro de su tarjeta.
 
 ### Disclosure
 

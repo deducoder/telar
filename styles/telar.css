@@ -1028,7 +1028,7 @@ button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) 12%,transpa
    nothing and takes no touch, so a touch around them, between them too, is a touch on the veil */
 .t-veil:has(+.t-palette),.t-palette{z-index:var(--z-dialog)}
 .t-veil:has(+.t-palette){-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.t-palette{position:fixed;left:10px;right:10px;top:12px;max-width:560px;max-height:calc(100dvh - 24px);margin:0 auto;display:flex;flex-direction:column;gap:10px;outline:none;pointer-events:none}
+.t-palette{position:fixed;left:10px;right:10px;top:12px;max-width:560px;max-height:calc(var(--palette-visible,100dvh) - 24px);margin:0 auto;display:flex;flex-direction:column;gap:10px;outline:none;pointer-events:none}
 .t-palette-field,.t-palette-results{pointer-events:auto;border:1px solid var(--line);background:color-mix(in srgb,var(--surface-raised) 95%,transparent);box-shadow:var(--shadow-float);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:blur(28px) saturate(1.5)}
 .t-palette-field{flex:none;display:flex;align-items:center;gap:10px;height:56px;padding:0 6px 0 18px;border-radius:var(--radius-pill)}
 .t-palette-field>.t-ico{flex:none;color:var(--text-muted)}
@@ -1051,4 +1051,10 @@ button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) 12%,transpa
 .t-palette-item[aria-selected="true"] small{color:var(--on-accent)}
 .t-palette-item[aria-selected="true"]>.t-palette-tile{background:color-mix(in srgb,var(--on-accent) 18%,transparent)}
 .t-palette-item[aria-selected="true"]>.t-palette-go{opacity:1}
-@media (min-width:1024px){.t-palette{top:96px;max-height:calc(100dvh - 120px)}}
+.t-palette-item mark{background:none;color:var(--accent);font-weight:600}
+.t-palette-item.is-best{min-height:60px}
+.t-palette-item.is-best>.t-palette-tile{width:44px;height:44px}
+.t-palette-item.is-best>.t-palette-tile>.t-ico{width:24px;height:24px}
+.t-palette-item.is-best b{font-size:17px}
+.t-palette-item[aria-selected="true"] mark{color:var(--on-accent);text-decoration:underline;text-underline-offset:3px}
+@media (min-width:1024px){.t-palette{top:96px;max-height:calc(var(--palette-visible,100dvh) - 120px)}}

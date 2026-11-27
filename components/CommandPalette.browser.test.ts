@@ -58,6 +58,20 @@ describe.each(sizes)('CommandPalette on $name', (size) => {
 		}
 	});
 
+	it('keeps the results above the keyboard, sliding inside their card', async () => {
+		const page = await openFixture('CommandPaletteFixture', size);
+		try {
+			const palette = await opened(page);
+			await palette.locator('input').fill('resultado');
+			await page.cutViewport({ height: 420 });
+			await page.raw.waitForFunction(() => document.querySelector('.t-palette-results')!.getBoundingClientRect().bottom <= 420, undefined, { timeout: 3000 });
+			expect(await page.raw.locator('.t-palette-list').evaluate((el) => el.scrollHeight > el.clientHeight && getComputedStyle(el).overflowY === 'auto')).toBe(true);
+			expect((await page.rect('.t-palette-field')).height).toBe(56);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('closes with its button, with a touch outside, between its pieces too, and with Escape, and gives the focus back', async () => {
 		const page = await openFixture('CommandPaletteFixture', size);
 		try {

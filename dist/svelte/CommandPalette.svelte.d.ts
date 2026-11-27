@@ -9,6 +9,10 @@ export interface PaletteEntry {
     icon?: string;
     /** Where it goes: it is then a link. Without it, `onselect` is what runs it. */
     href?: string;
+    /** Other names it is found by. */
+    names?: string[];
+    /** The name of the group a result is read in: "Pages". */
+    kind?: string;
 }
 interface Props {
     open?: boolean;
@@ -18,6 +22,13 @@ interface Props {
     placeholder: string;
     /** The name of the button that closes it. */
     closeLabel: string;
+    /** What is found by writing. */
+    items?: PaletteEntry[];
+    /** The name of the group of the best result. */
+    bestLabel: string;
+    /** What is said when nothing matches, with what was written, and the line under it. */
+    noResultsLabel: (text: string) => string;
+    noResultsHint?: string;
     /** What can be done from here. */
     actions?: PaletteEntry[];
     /** The places offered before anything is written. */

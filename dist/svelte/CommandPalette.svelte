@@ -10,10 +10,15 @@
 		icon?: string;
 		/** Where it goes: it is then a link. Without it, `onselect` is what runs it. */
 		href?: string;
+		/** Other names it is found by. */
+		names?: string[];
+		/** The name of the group a result is read in: "Pages". */
+		kind?: string;
 	}
 </script>
 
 <script lang="ts">
+	import { find, mark } from './command-palette';
 	import Layer from './Layer.svelte';
 
 	interface Props {
@@ -24,6 +29,13 @@
 		placeholder: string;
 		/** The name of the button that closes it. */
 		closeLabel: string;
+		/** What is found by writing. */
+		items?: PaletteEntry[];
+		/** The name of the group of the best result. */
+		bestLabel: string;
+		/** What is said when nothing matches, with what was written, and the line under it. */
+		noResultsLabel: (text: string) => string;
+		noResultsHint?: string;
 		/** What can be done from here. */
 		actions?: PaletteEntry[];
 		/** The places offered before anything is written. */
@@ -35,7 +47,7 @@
 		onselect?: (entry: PaletteEntry) => void;
 	}
 
-	let { open = $bindable(false), label, placeholder, closeLabel, actions = [], shortcuts = [], actionsLabel, shortcutsLabel, onselect }: Props = $props();
+	let { open = $bindable(false), label, placeholder, closeLabel, items = [], bestLabel, noResultsLabel, noResultsHint, actions = [], shortcuts = [], actionsLabel, shortcutsLabel, onselect }: Props = $props();
 
 	const uid = $props.id();
 
@@ -47,19 +59,48 @@
 	let query = $state('');
 	let active = $state(0);
 
+	const text = $derived(query.trim());
+
+	/** What is read with nothing written, or what matches: the best result first and apart, the rest by kind and the actions last. */
+	function offered(): { name: string; entries: PaletteEntry[]; best?: boolean }[] {
+		if (!text) {
+			return [
+				{ name: actionsLabel, entries: actions },
+				{ name: shortcutsLabel, entries: shortcuts }
+			];
+		}
+		const [best, ...rest] = find(items, actions, text);
+		if (!best) return [];
+		const results = rest.filter((one) => !actions.includes(one));
+		const kinds = [...new Set(items.map((one) => one.kind ?? label))];
+		return [
+			{ name: bestLabel, entries: [best], best: true },
+			...kinds.map((kind) => ({ name: kind, entries: results.filter((one) => (one.kind ?? label) === kind) })),
+			{ name: actionsLabel, entries: rest.filter((one) => actions.includes(one)) }
+		];
+	}
+
 	/** The groups that have something in them, each with the place of its first row among all the rows. */
 	const groups = $derived.by(() => {
 		let from = 0;
-		return [
-			{ name: actionsLabel, entries: actions },
-			{ name: shortcutsLabel, entries: shortcuts }
-		]
+		return offered()
 			.filter((group) => group.entries.length)
 			.map((group) => {
 				const placed = { ...group, from };
 				from += group.entries.length;
 				return placed;
 			});
+	});
+
+	// The visible height, which the keyboard of a phone cuts: the results end above it and slide inside their card
+	let visible = $state<number>();
+	$effect(() => {
+		const viewport = window.visualViewport;
+		if (!open || !viewport) return;
+		const read = () => (visible = viewport.height);
+		read();
+		viewport.addEventListener('resize', read);
+		return () => viewport.removeEventListener('resize', read);
 	});
 
 	function choose(entry: PaletteEntry) {
@@ -72,21 +113,27 @@
 		query = '';
 		active = 0;
 	});
+
+	$effect(() => {
+		void query;
+		active = 0;
+	});
 </script>
 
 {#snippet inside(entry: PaletteEntry)}
 	{#if entry.icon}<span class="t-palette-tile"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={entry.icon} /></svg></span>{/if}
-	<span class="t-palette-text"><b>{entry.title}</b>{#if entry.detail}<small>{entry.detail}</small>{/if}</span>
+	{@const [before, match, after] = mark(entry.title, text)}
+	<span class="t-palette-text"><b>{before}{#if match}<mark>{match}</mark>{/if}{after}</b>{#if entry.detail}<small>{entry.detail}</small>{/if}</span>
 	<svg class="t-ico t-palette-go" viewBox="0 -960 960 960" aria-hidden="true"><path d={ENTER} /></svg>
 {/snippet}
 
-{#snippet row(entry: PaletteEntry, at: number)}
+{#snippet row(entry: PaletteEntry, at: number, best?: boolean)}
 	<svelte:element
 		this={entry.href ? 'a' : 'button'}
 		type={entry.href ? undefined : 'button'}
 		href={entry.href}
 		id="{uid}-{at}"
-		class="t-palette-item"
+		class={['t-palette-item', best && 'is-best']}
 		role="option"
 		aria-selected={at === active}
 		onpointermove={() => (active = at)}
@@ -97,7 +144,7 @@
 	</svelte:element>
 {/snippet}
 
-<Layer bind:open {label} class="t-palette" motion="panel">
+<Layer bind:open {label} class="t-palette" motion="panel" style={visible ? `--palette-visible:${visible}px` : undefined}>
 	<div class="t-palette-field">
 		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={SEARCH} /></svg>
 		<input type="search" aria-label={label} autocomplete="off" autocapitalize="off" spellcheck="false" {placeholder} data-initial bind:value={query} />
@@ -105,14 +152,21 @@
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg>
 		</button>
 	</div>
-	{#if groups.length}
+	{#if text && !groups.length}
+		<div class="t-palette-results" aria-live="polite">
+			<div class="t-empty">
+				<h4>{noResultsLabel(text)}</h4>
+				{#if noResultsHint}<p>{noResultsHint}</p>{/if}
+			</div>
+		</div>
+	{:else if groups.length}
 		<div class="t-palette-results">
 			<div class="t-palette-list" role="listbox" aria-label={label}>
 				{#each groups as group (group.name)}
 					<div role="group" aria-label={group.name}>
 						<div class="t-palette-group" aria-hidden="true">{group.name}</div>
 						{#each group.entries as entry, at (entry.id)}
-							{@render row(entry, group.from + at)}
+							{@render row(entry, group.from + at, group.best)}
 						{/each}
 					</div>
 				{/each}
