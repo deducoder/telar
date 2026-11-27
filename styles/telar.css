@@ -1023,3 +1023,18 @@ button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) 12%,transpa
 @media (hover:hover){.t-toc.t-tocbar-list a:hover{background:color-mix(in srgb,var(--text) 6%,var(--surface-raised))}}
 .t-toc.t-tocbar-list a:active{background:color-mix(in srgb,var(--text) 12%,var(--surface-raised))}
 .t-toc.t-tocbar-list a[aria-current]{background:color-mix(in srgb,var(--accent) 12%,var(--surface-raised));color:var(--accent)}
+
+/* Command palette: its field and its results are two pieces that float at the top of the dimmed page. What holds them draws
+   nothing and takes no touch, so a touch around them, between them too, is a touch on the veil */
+.t-veil:has(+.t-palette),.t-palette{z-index:var(--z-dialog)}
+.t-veil:has(+.t-palette){-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.t-palette{position:fixed;left:10px;right:10px;top:12px;max-width:560px;max-height:calc(100dvh - 24px);margin:0 auto;display:flex;flex-direction:column;gap:10px;outline:none;pointer-events:none}
+.t-palette-field,.t-palette-results{pointer-events:auto;border:1px solid var(--line);background:color-mix(in srgb,var(--surface-raised) 95%,transparent);box-shadow:var(--shadow-float);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:blur(28px) saturate(1.5)}
+.t-palette-field{flex:none;display:flex;align-items:center;gap:10px;height:56px;padding:0 6px 0 18px;border-radius:var(--radius-pill)}
+.t-palette-field>.t-ico{flex:none;color:var(--text-muted)}
+.t-palette-field>input{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;outline:none;color:var(--text);font:400 18px/24px var(--font-text);-webkit-appearance:none;appearance:none}
+.t-palette-field>input::placeholder{color:var(--text-muted)}
+.t-palette-field>input::-webkit-search-cancel-button{display:none}
+.t-palette-field:focus-within{border-color:var(--accent)}
+.t-palette-results{min-height:48px;display:flex;flex-direction:column;overflow:hidden;border-radius:var(--radius-block)}
+@media (min-width:1024px){.t-palette{top:96px;max-height:calc(100dvh - 120px)}}

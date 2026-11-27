@@ -214,6 +214,16 @@ Textos del producto: `label` (el título del campo), `days` (los siete días de 
 
 `value` se liga con `bind:value`: son los índices de los días elegidos, y `onchange` recibe la lista nueva. Cada día cambia entre elegido y no elegido sin tocar los demás, y se puede dejar sin ninguno: si el producto exige uno, muestra el error del campo al guardar. La ayuda dice en palabras lo elegido: tres o más días seguidos son un rango ("De lunes a viernes"), dos seguidos y los sueltos van por su nombre ("Sábado y domingo"), y la semana va de lunes a domingo sin dar la vuelta ("Lunes, martes y domingo"). Cada día mide 40 y se toca en 44.
 
+### CommandPalette
+
+```js
+import CommandPalette from "telar/components/CommandPalette.svelte";
+```
+
+Textos del producto: `label` (el nombre del panel y de su campo), `placeholder` (lo que dice el campo vacío) y `closeLabel` (el nombre del botón de cerrar). `open` se liga con `bind:open`.
+
+Es un panel que flota arriba sobre la página atenuada, con el foco en el campo. El campo y los resultados son dos piezas separadas, con los resultados debajo. Se cierra con su botón, con un toque fuera o con `Escape`, y el foco regresa a donde estaba.
+
 ### Disclosure
 
 ```js
