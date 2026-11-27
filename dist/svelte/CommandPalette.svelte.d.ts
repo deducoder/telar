@@ -33,6 +33,9 @@ interface Props {
     actions?: PaletteEntry[];
     /** The places offered before anything is written. */
     shortcuts?: PaletteEntry[];
+    /** The name of the group of the last results chosen, and where they are kept on this device. */
+    recentLabel: string;
+    storageKey: string;
     /** The names of the groups of actions and of shortcuts. */
     actionsLabel: string;
     shortcutsLabel: string;

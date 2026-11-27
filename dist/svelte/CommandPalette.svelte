@@ -41,6 +41,9 @@
 		actions?: PaletteEntry[];
 		/** The places offered before anything is written. */
 		shortcuts?: PaletteEntry[];
+		/** The name of the group of the last results chosen, and where they are kept on this device. */
+		recentLabel: string;
+		storageKey: string;
 		/** The names of the groups of actions and of shortcuts. */
 		actionsLabel: string;
 		shortcutsLabel: string;
@@ -52,13 +55,15 @@
 		onselect?: (entry: PaletteEntry) => void;
 	}
 
-	let { open = $bindable(false), label, placeholder, closeLabel, items = [], bestLabel, noResultsLabel, noResultsHint, actions = [], shortcuts = [], actionsLabel, shortcutsLabel, shortcut = true, hints = [], onselect }: Props = $props();
+	let { open = $bindable(false), label, placeholder, closeLabel, items = [], bestLabel, noResultsLabel, noResultsHint, actions = [], shortcuts = [], recentLabel, storageKey, actionsLabel, shortcutsLabel, shortcut = true, hints = [], onselect }: Props = $props();
 
 	const uid = $props.id();
 
 	const SEARCH = 'M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z';
 	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
 
+	const RECENT = 'm612-292 56-56-148-148v-184h-80v216l172 172ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q133 0 226.5-93.5T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160Z';
+	const KEPT = 3;
 	const ENTER = 'M360-240 120-480l240-240 56 56-144 144h488v-160h80v240H272l144 144-56 56Z';
 
 	let query = $state('');
@@ -66,10 +71,33 @@
 
 	const text = $derived(query.trim());
 
+	// The ids of the last results and shortcuts chosen. Without storage there are none, and the rest works the same
+	function kept(): string[] {
+		try {
+			const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+			return Array.isArray(saved) ? saved.filter((id) => typeof id === 'string') : [];
+		} catch {
+			return [];
+		}
+	}
+
+	function keep(id: string) {
+		try {
+			localStorage.setItem(storageKey, JSON.stringify([id, ...kept().filter((one) => one !== id)].slice(0, KEPT)));
+		} catch {
+			// This device cannot keep it
+		}
+	}
+
+	let saved = $state<string[]>([]);
+	// What was kept and the product still gives
+	const recents = $derived(saved.flatMap((id) => [...items, ...shortcuts].find((one) => one.id === id) ?? []).slice(0, KEPT));
+
 	/** What is read with nothing written, or what matches: the best result first and apart, the rest by kind and the actions last. */
 	function offered(): { name: string; entries: PaletteEntry[]; best?: boolean }[] {
 		if (!text) {
 			return [
+				{ name: recentLabel, entries: recents.map((one) => ({ ...one, icon: RECENT })) },
 				{ name: actionsLabel, entries: actions },
 				{ name: shortcutsLabel, entries: shortcuts }
 			];
@@ -130,14 +158,18 @@
 	}
 
 	function choose(entry: PaletteEntry) {
+		// What the product gave, and not the row of the recents, which draws it with a clock
+		const given = [...actions, ...items, ...shortcuts].find((one) => one.id === entry.id) ?? entry;
+		if (!actions.includes(given)) keep(given.id);
 		open = false;
-		onselect?.(entry);
+		onselect?.(given);
 	}
 
 	$effect(() => {
 		if (!open) return;
 		query = '';
 		active = 0;
+		saved = kept();
 	});
 
 	$effect(() => {

@@ -8,7 +8,7 @@ const actions = [
 	{ id: 'copy', title: 'Copiar instalación' }
 ];
 const shortcuts = [{ id: 'type', title: 'Typography', detail: 'Foundations', href: '#typography' }];
-const texts = { label: 'Buscar', placeholder: 'Buscar o ejecutar', closeLabel: 'Cerrar', actionsLabel: 'Acciones', shortcutsLabel: 'Ir a' };
+const texts = { label: 'Buscar', placeholder: 'Buscar o ejecutar', closeLabel: 'Cerrar', recentLabel: 'Recientes', storageKey: 'telar-palette-test', actionsLabel: 'Acciones', shortcutsLabel: 'Ir a' };
 
 let mounted: Record<string, unknown> | undefined;
 
@@ -41,6 +41,7 @@ afterEach(() => {
 	if (mounted) unmount(mounted);
 	mounted = undefined;
 	document.body.innerHTML = '';
+	localStorage.clear();
 });
 
 describe('CommandPalette with nothing written', () => {
@@ -221,5 +222,101 @@ describe('CommandPalette with a keyboard', () => {
 		document.body.innerHTML = '';
 		await setup();
 		expect(document.querySelector('.t-palette-keys')).toBeNull();
+	});
+});
+
+describe('CommandPalette and what was chosen from it', () => {
+	const key = 'telar-palette-test';
+	const results = ['Uno', 'Dos', 'Tres', 'Cuatro'].map((title) => ({ id: title.toLowerCase(), title, kind: 'Páginas', href: `#${title}` }));
+	const props = { items: results, bestLabel: 'Mejor resultado', noResultsLabel: (text: string) => text, recentLabel: 'Recientes', storageKey: key };
+
+	async function choose(title: string, more: Record<string, unknown> = {}) {
+		await setup({ ...props, ...more });
+		const input = document.querySelector<HTMLInputElement>('.t-palette input')!;
+		input.value = title;
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		flushSync();
+		click(options()[0]);
+		unmount(mounted!);
+		document.body.innerHTML = '';
+		mounted = undefined;
+	}
+	const recent = () => groups().find(([name]) => name === 'Recientes')?.[1];
+
+	it('offers the last three results chosen from it, the last one first, before the actions and shortcuts, on any page', async () => {
+		for (const title of ['Uno', 'Dos', 'Tres', 'Cuatro']) await choose(title);
+		await setup(props);
+		expect(groups().map(([name]) => name)).toEqual(['Recientes', 'Acciones', 'Ir a']);
+		expect(recent()).toEqual(['Cuatro', 'Tres', 'Dos']);
+	});
+
+	it('does not repeat one: chosen again, it goes up to the first place', async () => {
+		for (const title of ['Uno', 'Dos', 'Uno']) await choose(title);
+		await setup(props);
+		expect(recent()).toEqual(['Uno', 'Dos']);
+	});
+
+	it('keeps a shortcut that was chosen, and never an action', async () => {
+		await setup(props);
+		click(options()[0]);
+		unmount(mounted!);
+		document.body.innerHTML = '';
+		await setup(props);
+		expect(recent()).toBeUndefined();
+		click(options()[2]);
+		unmount(mounted!);
+		document.body.innerHTML = '';
+		await setup(props);
+		expect(recent()).toEqual(['Typography']);
+	});
+
+	it('reads them again each time it opens', async () => {
+		const live = $state({ ...texts, ...props, actions, shortcuts, open: true });
+		mounted = mount(CommandPalette, { target: document.body, props: live });
+		flushSync();
+		live.open = false;
+		flushSync();
+		localStorage.setItem(key, JSON.stringify(['tres']));
+		live.open = true;
+		flushSync();
+		await tick();
+		expect(recent()).toEqual(['Tres']);
+	});
+
+	it('draws no group of recents without any, nor for what the product no longer gives', async () => {
+		await setup(props);
+		expect(recent()).toBeUndefined();
+		unmount(mounted!);
+		document.body.innerHTML = '';
+		localStorage.setItem(key, JSON.stringify(['gone', 'dos']));
+		await setup(props);
+		expect(recent()).toEqual(['Dos']);
+	});
+
+	it('ignores what is kept when it is not a list', async () => {
+		for (const saved of ['{', '{"a":1}', 'null']) {
+			localStorage.setItem(key, saved);
+			await setup(props);
+			expect(recent(), saved).toBeUndefined();
+			expect(groups().map(([name]) => name), saved).toEqual(['Acciones', 'Ir a']);
+			unmount(mounted!);
+			document.body.innerHTML = '';
+			mounted = undefined;
+		}
+	});
+
+	it('works without recents on a device that cannot keep them', async () => {
+		const read = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+			throw new Error('denied');
+		});
+		const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+			throw new Error('denied');
+		});
+		const { onselect } = await setup(props);
+		expect(groups().map(([name]) => name)).toEqual(['Acciones', 'Ir a']);
+		click(options()[0]);
+		expect(onselect).toHaveBeenCalledOnce();
+		read.mockRestore();
+		write.mockRestore();
 	});
 });
