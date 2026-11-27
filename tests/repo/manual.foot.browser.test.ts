@@ -43,7 +43,8 @@ describe('the footer at the end of each page of the manual', () => {
 		const page = await openManual('components/selection', PHONE);
 		try {
 			expect(await foot(page).locator('.brand').textContent()).toBe('Telar');
-			expect(await foot(page).locator('.about').textContent()).toBe('Telar es el sistema de diseño de DEDU: tokens, estilos y componentes de Svelte en modo claro y oscuro.');
+			expect(await foot(page).locator('.about').textContent()).toBe('Telar es un sistema de diseño hecho en San Cristóbal de las Casas, Chiapas: tokens, estilos y componentes de Svelte en modo claro y oscuro.');
+			expect(await foot(page).locator('.strip span').allTextContents()).toEqual(['Hecho en Chiapas', '© 2026 DEDU']);
 			const links = await foot(page).getByRole('link').evaluateAll((all) => all.map((one) => [one.textContent!.trim(), one.getAttribute('href')]));
 			expect(links).toEqual([
 				['deducoder/telar', REPOSITORY],
