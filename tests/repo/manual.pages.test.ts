@@ -67,7 +67,7 @@ describe('the page files of the manual', () => {
 					['Acciones y entrada', ['Buttons', 'Selection', 'Inputs']],
 					['Contenido', ['Lists', 'Line items', 'Disclosure', 'Locked row', 'Surfaces', 'Photo cards', 'Images', 'Code display', 'Tracker compact']],
 					['Capas y avisos', ['Sheets', 'Detail sheet', 'Toast', 'Feedback', 'Scanner']],
-					['Estructura', ['Navigation', 'Footer', 'Desktop']]
+					['Estructura', ['Navigation', 'Footer', 'Desktop', 'On this page']]
 				]
 			]
 		]);

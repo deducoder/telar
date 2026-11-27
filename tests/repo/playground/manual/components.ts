@@ -6,7 +6,7 @@ export interface Board {
 	path: string;
 }
 
-/** The boards of the canvas that hold components (10 Docs is the frame of the manual itself), in the order of the canvas. */
+/** The boards of the canvas that hold components, in the order of the canvas. 10 Docs is the frame of the manual itself, whose pieces a product can use too. */
 export const boards: Board[] = [
 	{ board: '01 Buttons', path: 'components/buttons' },
 	{ board: '02 Selection', path: 'components/selection' },
@@ -27,14 +27,12 @@ export const boards: Board[] = [
 	{ board: '07c Toast', path: 'components/toast' },
 	{ board: '08 Images', path: 'components/images' },
 	{ board: '09 Desktop', path: 'components/desktop' },
-	{ board: '09b Detail sheet', path: 'components/detail-sheet' }
+	{ board: '09b Detail sheet', path: 'components/detail-sheet' },
+	{ board: '10 Docs', path: 'components/on-this-page' }
 ];
 
 /** The boards of Foundations where the canvas draws a few pieces (the icon, the tooltip, the screens of a flow): they have a page of their own in Foundations, not in Components. */
 export const foundationBoards = ['13 Iconography', '14 Accessibility', '15b Screen flows'];
-
-/** The board of the frame of the manual itself (10 Docs): it has no page of components, but its pieces (the code block, On this page) have their gallery in the playground. */
-export const frameBoards = ['10 Docs'];
 
 /** The board of the canvas a page of components shows. */
 export const boardOf = (path: string): string | undefined => boards.find((one) => one.path === path)?.board;
