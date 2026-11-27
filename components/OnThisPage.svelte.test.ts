@@ -372,3 +372,71 @@ describe('OnThisPage as a bar, what keeps its list open', () => {
 		expect(list()).toBeNull();
 	});
 });
+
+describe('OnThisPage and what it takes for the page or for a box of its own', () => {
+	const asBar = { progress: true, position: (n: number, total: number) => `${n} de ${total}`, previousLabel: 'Sección anterior', nextLabel: 'Sección siguiente' };
+	const name = () => document.querySelector<HTMLButtonElement>('button.t-tocbar-name')!;
+	const arrow = (index: number) => document.querySelectorAll<HTMLButtonElement>('.t-tocbar-line > button.t-iconbtn')[index];
+	const says = () => document.querySelector('.t-tocbar b')?.textContent;
+	const place = (...tops: number[]) => sections.forEach((section, index) => (document.getElementById(section.id)!.getBoundingClientRect = () => ({ top: tops[index] }) as DOMRect));
+	const scrolled = () => {
+		window.dispatchEvent(new Event('scroll'));
+		flushSync();
+	};
+	/** A box around some headings, `tall` on the screen with `whole` of content. */
+	function around(ids: string[], tall: number, whole: number) {
+		const box = document.createElement('div');
+		box.style.overflowY = 'auto';
+		Object.defineProperty(box, 'clientHeight', { value: tall });
+		Object.defineProperty(box, 'scrollHeight', { value: whole });
+		box.scrollTo = vi.fn();
+		document.body.append(box);
+		for (const id of ids) box.append(document.getElementById(id)!);
+		return box;
+	}
+
+	it('lets the chosen section go when the page moves away from it, as a drag of the scrollbar does, which sends no event of its own', () => {
+		show(asBar);
+		arrow(1).click();
+		flushSync();
+		place(-200, 100, 400);
+		scrolled();
+		expect(says()).toBe('Uno A');
+		place(0, 300, 600);
+		scrolled();
+		expect(says()).toBe('Uno');
+	});
+
+	it('lets it go with a drag that starts on the bar, which moves the page too', () => {
+		show(asBar);
+		arrow(1).click();
+		flushSync();
+		name().dispatchEvent(new Event('touchmove', { bubbles: true }));
+		scrolled();
+		expect(says()).toBe('Uno');
+	});
+
+	it('goes on with the page when a wrapper taller than the window only looks like it scrolls', () => {
+		const box = around(sections.map((one) => one.id), 4000, 4006);
+		show();
+		links()[2].click();
+		expect(scrollIntoView).toHaveBeenCalled();
+		expect(box.scrollTo).not.toHaveBeenCalled();
+	});
+
+	it('goes on with the page when the box that scrolls holds only some of the sections', () => {
+		const box = around(['uno'], 100, 300);
+		show();
+		links()[0].click();
+		expect(scrollIntoView).toHaveBeenCalled();
+		expect(box.scrollTo).not.toHaveBeenCalled();
+	});
+
+	it('moves only the box when it is a box of the screen that holds every section', () => {
+		const box = around(sections.map((one) => one.id), 300, 900);
+		show();
+		links()[2].click();
+		expect(box.scrollTo).toHaveBeenCalled();
+		expect(scrollIntoView).not.toHaveBeenCalled();
+	});
+});

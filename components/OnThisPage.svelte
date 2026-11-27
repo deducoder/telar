@@ -84,21 +84,42 @@
 
 	const target = (id: string) => document.getElementById(id);
 
+	/**
+	 * The box the sections scroll in, when they have one of their own (a panel, a frame of a page); none when it is the page that scrolls. A
+	 * wrapper taller than the window is not one, however its overflow computes, and neither is one that leaves a section out.
+	 */
+	function boxOf(node: HTMLElement): HTMLElement | undefined {
+		const holdsAll = (box: HTMLElement) => sections.every((one) => !target(one.id) || box.contains(target(one.id)));
+		for (let one = node.parentElement; one && one !== document.body && one !== document.documentElement; one = one.parentElement)
+			if (one.scrollHeight > one.clientHeight && one.clientHeight <= window.innerHeight && /auto|scroll/.test(getComputedStyle(one).overflowY) && holdsAll(one)) return one;
+	}
+	/** Where the content of a box starts on the screen: what the top of the window is to the page. */
+	const edge = (box: HTMLElement | undefined) => (box ? box.getBoundingClientRect().top + box.clientTop : 0);
+	/** How far a heading is from the place a jump leaves it. */
+	const start = (node: HTMLElement, box: HTMLElement | undefined) => node.getBoundingClientRect().top - edge(box) - (parseFloat(getComputedStyle(node).scrollMarginTop) || 0);
+
 	/** The section the person chose in the bar, while the page is on its way to it. */
 	let chosen: string | undefined;
+	/** The closest the page has been to it. Going back from there by more than this is the page going elsewhere. */
+	let nearest = Infinity;
+	const AWAY = 48;
 
 	/** Marks the section that is on screen, from where the headings are now. */
 	function follow() {
 		const found = sections.map((one) => ({ one, node: target(one.id) })).filter((entry): entry is { one: PageSection; node: HTMLElement } => entry.node !== null);
 		if (found.length === 0) return;
-		const starts = found.map(({ node }) => node.getBoundingClientRect().top - (parseFloat(getComputedStyle(node).scrollMarginTop) || 0));
-		const root = document.documentElement;
-		const atEnd = window.scrollY > 0 && window.innerHeight + window.scrollY >= root.scrollHeight - 1;
+		const box = boxOf(found[0].node);
+		const starts = found.map(({ node }) => start(node, box));
+		const [gone, shown, whole] = box ? [box.scrollTop, box.clientHeight, box.scrollHeight] : [window.scrollY, window.innerHeight, document.documentElement.scrollHeight];
+		const atEnd = gone > 0 && shown + gone >= whole - 1;
 		// The bar says the section chosen, and none of those the page goes through on its way, until it arrives. One near the end may be too
 		// short to arrive, or arrive with the page at its end, where the last one would be marked: it stays chosen, or the arrows would have
 		// nowhere to go from the last one
 		const held = found.findIndex(({ one }) => one.id === chosen);
-		if (held < 0 || (!atEnd && Math.abs(starts[held]) <= TOLERANCE)) chosen = undefined;
+		const left = Math.abs(starts[held]);
+		// A drag of the scrollbar sends no event: it shows only in the page going away from the section
+		if (held < 0 || (!atEnd && left <= TOLERANCE) || left > nearest + AWAY) chosen = undefined;
+		else nearest = Math.min(nearest, left);
 		current = chosen ?? found[visibleIndex(starts, atEnd)].one.id;
 	}
 
@@ -106,16 +127,23 @@
 	$effect(() => {
 		if (!progress) return;
 		const release = (event: Event) => {
-			if (!bar?.contains(event.target as Node)) chosen = undefined;
+			// A drag moves the page wherever it starts, on the bar too; a tap there is the bar being used
+			if (event.type === 'touchmove' || !bar?.contains(event.target as Node)) chosen = undefined;
 		};
-		const taken = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
+		const taken = ['pointerdown', 'touchstart', 'touchmove', 'wheel', 'keydown'];
 		taken.forEach((type) => window.addEventListener(type, release, { passive: true, capture: true }));
 		return () => taken.forEach((type) => window.removeEventListener(type, release, { capture: true }));
 	});
 
 	function scrollTo(id: string, instant: boolean) {
 		const calm = instant || matchMedia('(prefers-reduced-motion: reduce)').matches;
-		target(id)?.scrollIntoView({ block: 'start', behavior: calm ? 'instant' : 'smooth' });
+		const behavior = calm ? 'instant' : 'smooth';
+		const node = target(id);
+		if (!node) return;
+		const box = boxOf(node);
+		// In a box of its own only the box moves: `scrollIntoView` would take the page with it
+		if (box) box.scrollTo({ top: box.scrollTop + start(node, box), behavior });
+		else node.scrollIntoView({ block: 'start', behavior });
 	}
 
 	async function jump(id: string, event?: Event) {
@@ -123,6 +151,7 @@
 		current = id;
 		if (progress) {
 			chosen = id;
+			nearest = Infinity;
 			if (open) {
 				open = false;
 				nameButton?.focus({ preventScroll: true });
@@ -150,10 +179,16 @@
 		// The sections are read again when the list changes
 		void sections;
 		follow();
-		window.addEventListener('scroll', follow, { passive: true });
+		// Another box that scrolls, a side menu or the list of the bar, says nothing about these sections
+		const onscroll = (event: Event) => {
+			const first = sections.map((one) => target(one.id)).find((node) => node !== null);
+			if (!(event.target instanceof Node) || !first || event.target.contains(first)) follow();
+		};
+		// Captured: the scroll of a box does not reach the window on its way up
+		window.addEventListener('scroll', onscroll, { passive: true, capture: true });
 		window.addEventListener('resize', follow);
 		return () => {
-			window.removeEventListener('scroll', follow);
+			window.removeEventListener('scroll', onscroll, { capture: true });
 			window.removeEventListener('resize', follow);
 		};
 	});

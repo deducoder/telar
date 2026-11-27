@@ -282,6 +282,44 @@ for (const theme of ['light', 'dark'] as const) {
 		});
 	});
 
+	describe(`On this page over sections that scroll inside their own box (${theme})`, () => {
+		const open = () => openFixture('OnThisPageFixture', { ...phone, theme, reducedMotion: true, props: { boxed: '1' } });
+		const name = (page: FixturePage) => page.evaluate<string>(`document.querySelector('.t-tocbar b').textContent`);
+		/** How far under the top of the box a heading starts. */
+		const inBox = (page: FixturePage, id: string) => page.evaluate<number>(`Math.round(document.getElementById('${id}').getBoundingClientRect().top - document.querySelector('[data-box]').getBoundingClientRect().top)`);
+		const says = (page: FixturePage, title: string) => page.raw.waitForFunction((expected) => document.querySelector('.t-tocbar b')?.textContent === expected, title);
+
+		it('says the section on screen in the box as the box goes down, to its end, and back up', async () => {
+			const page = await open();
+			try {
+				expect(await name(page)).toBe('Uno');
+				for (const [top, title] of [[900, 'Dos'], [100000, 'Cuatro'], [0, 'Uno']] as const) {
+					await page.raw.evaluate((to) => document.querySelector('[data-box]')!.scrollTo({ top: to, behavior: 'instant' }), top);
+					await says(page, title);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('takes the box to the section that is chosen and leaves the page where it was', async () => {
+			const page = await open();
+			try {
+				await page.raw.evaluate(() => window.scrollTo({ top: 50, behavior: 'instant' }));
+				await page.raw.getByRole('button', { name: 'Sección siguiente' }).tap();
+				await says(page, 'Uno A');
+				expect(await inBox(page, 'uno-a')).toBe(8);
+				await page.raw.locator('.t-tocbar-name').tap();
+				await page.raw.locator('.t-tocbar-list a', { hasText: 'Tres' }).tap();
+				await says(page, 'Tres');
+				expect(await inBox(page, 'tres')).toBe(8);
+				expect(await scrolled(page)).toBe(50);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+
 	describe(`On this page on a phone (${theme})`, () => {
 		it('is a row that says the section on screen, and the list waits closed', async () => {
 			const page = await openFixture('OnThisPageFixture', { ...phone, theme, props: { compact: '1' } });
