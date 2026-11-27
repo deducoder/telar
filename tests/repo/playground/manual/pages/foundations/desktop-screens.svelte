@@ -35,7 +35,7 @@
 	<section data-section="board">
 		<h2>Board</h2>
 		<p>Navegación abierta y las tres columnas de tarjetas.</p>
-		<Modes stack>
+		<Modes>
 			{#snippet children(mode)}<Device fixture="ManualDesktop" screen="board" {mode} width={1440} height={900} title="Tablero a 1440" />{/snippet}
 		</Modes>
 	</section>
@@ -43,7 +43,7 @@
 	<section data-section="panel">
 		<h2>Detail in the side panel</h2>
 		<p>Abrir el panel recogió la navegación; las columnas se angostaron y siguen completas.</p>
-		<Modes stack>
+		<Modes>
 			{#snippet children(mode)}<Device fixture="ManualDesktop" screen="panel" {mode} width={1440} height={900} title="Panel a 1440" />{/snippet}
 		</Modes>
 	</section>
@@ -51,10 +51,10 @@
 	<section data-section="narrow">
 		<h2>Fewer than three columns</h2>
 		<p>En 1024 caben las tres columnas sin panel. Con el panel abierto solo cabe una: aparece el control segmentado.</p>
-		<Modes stack>
+		<Modes>
 			{#snippet children(mode)}<Device fixture="ManualDesktop" screen="board" {mode} width={1024} height={768} title="Tablero a 1024" />{/snippet}
 		</Modes>
-		<Modes stack>
+		<Modes>
 			{#snippet children(mode)}<Device fixture="ManualDesktop" screen="panel" {mode} width={1024} height={768} title="Panel a 1024" />{/snippet}
 		</Modes>
 	</section>
@@ -62,10 +62,10 @@
 	<section data-section="dialog">
 		<h2>View mode and confirmation</h2>
 		<p>El detalle en el diálogo centrado de 560. Rechazar abre la confirmación, que reemplaza al diálogo bajo el mismo velo.</p>
-		<Modes stack>
+		<Modes>
 			{#snippet children(mode)}<Device fixture="ManualDesktop" screen="dialog" {mode} width={1440} height={900} title="Diálogo de vista" />{/snippet}
 		</Modes>
-		<Modes stack>
+		<Modes>
 			{#snippet children(mode)}<Device fixture="ManualDesktop" screen="confirm" {mode} width={1440} height={900} title="Confirmación" />{/snippet}
 		</Modes>
 	</section>

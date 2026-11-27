@@ -609,8 +609,12 @@ describe('README says every page of the manual has its On this page, made of the
 describe('README says how the rule pages of the manual draw their examples', () => {
 	const text = readFileSync(join(root, 'README.md'), 'utf8');
 
-	it('says each example is drawn in light and in dark, and that a screen keeps the proportions of its device', () => {
-		expect(text).toContain('Las páginas de reglas (Iconography, Accessibility, Screens and order, Screen flows y Desktop screens) dibujan cada ejemplo dos veces, en claro y en oscuro');
+	it('says each example is drawn once, in the theme in use, and that a screen keeps the proportions of its device', () => {
+		expect(text).toContain('Cada ejemplo de una página del manual aparece una sola vez, en el tema en uso, dentro de un marco que lo delimita y sin el nombre del tema encima');
+		expect(text).toContain('Cambia con el botón de tema, también las pantallas que van dentro de un iframe, y sin sumar pasos al historial');
+		expect(text).toContain('El canvas dibuja los dos modos; el manual no');
+		expect(text).toContain('Los ejemplos reciben el tema del marco de la página (`useTheme`, de `theme.svelte.ts`)');
+		expect(text).not.toContain('dibujan cada ejemplo dos veces');
 		expect(text).toContain('Una pantalla de ejemplo es un fixture (`ManualScreen` para el teléfono de 390 × 844, `ManualDesktop` para 1440 × 900, 1024 × 768 y 768 × 1024) dentro de un iframe del tamaño del dispositivo');
 		expect(text).toContain('nunca se estira ni se recorta');
 	});
@@ -619,9 +623,9 @@ describe('README says how the rule pages of the manual draw their examples', () 
 describe('README says the foundations pages of the manual read the tokens', () => {
 	const text = readFileSync(join(root, 'README.md'), 'utf8');
 
-	it('says Typography, Type scale, Space, Layout, Radius and Motion show each token with a live example in both themes, and what Motion does with reduced motion', () => {
+	it('says Typography, Type scale, Space, Layout, Radius and Motion show each token with a live example in the theme in use, and what Motion does with reduced motion', () => {
 		expect(text).toContain('Las páginas de Typography, Type scale, Space, Layout, Radius y Motion leen también `tokens/tokens.json` al construir el manual');
-		expect(text).toContain('en claro y en oscuro a la vez; un cambio de token cambia el ejemplo');
+		expect(text).toContain('y un ejemplo hecho con él, en el tema en uso; un cambio de token cambia el ejemplo');
 		expect(text).toContain('con movimiento reducido, no se desplazan, duran 120 ms y no rebotan');
 	});
 });

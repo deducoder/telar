@@ -47,7 +47,7 @@
 		</div>
 	</div>
 	<p class="read">{read}</p>
-	<Modes name="in-action" stack>
+	<Modes name="in-action">
 		{#snippet children()}
 			<Frame {width}>
 				<div class="vp" data-bp={bp.name} data-cols={columns} data-base={baseline} style:width="{width}px">

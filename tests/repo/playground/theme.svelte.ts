@@ -1,3 +1,5 @@
+import { createContext } from 'svelte';
+
 /** Where the mode a person chose is kept on this device: the Shell of every page and the manual use the same one. */
 export const THEME_KEY = 'telar-playground-theme';
 
@@ -14,7 +16,8 @@ export function playgroundTheme() {
 	let view = $state<'light' | 'dark' | undefined>(param === 'light' || param === 'dark' ? param : undefined);
 	// `Theme` reads what is saved when it starts and writes every choice
 	let choice = $state<'light' | 'dark' | undefined>(undefined);
-	let system = $state(false);
+	// Read at once, so nothing is first drawn in the other mode (a screen of a device would load it)
+	let system = $state(matchMedia('(prefers-color-scheme: dark)').matches);
 	$effect(() => {
 		const media = matchMedia('(prefers-color-scheme: dark)');
 		system = media.matches;
@@ -81,3 +84,9 @@ export function playgroundTheme() {
 		}
 	};
 }
+
+/**
+ * The theme in use, from the frame of a page of the manual to its examples. `useTheme` gets the one the frame shares:
+ * calling `playgroundTheme()` again would make a state of its own, which does not follow the button.
+ */
+export const [useTheme, shareTheme] = createContext<ReturnType<typeof playgroundTheme>>();

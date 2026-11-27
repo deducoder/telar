@@ -6,11 +6,12 @@ afterAll(closeHarness);
 
 const read = (path: string, mode: Mode, width = 1440, height = 900) => openManual(`foundations/${path}`, { width, height, theme: mode });
 const fits = (page: Awaited<ReturnType<typeof read>>) => page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+const surfaces: Record<Mode, string> = { light: '#f9f4ee', dark: '#141210' };
 const rgb = (hex: string) => `rgb(${[1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16)).join(', ')})`;
 
 describe('Typography', () => {
 	for (const mode of modes) {
-		it(`shows the three voices with their token and the stack they hold, and a sample of each in light and in dark, opened in ${mode}`, async () => {
+		it(`shows the three voices with their token and the stack they hold, and a sample of each, opened in ${mode}`, async () => {
 			const page = await read('typography', mode);
 			try {
 				expect(await page.raw.textContent('h1')).toBe('Typography');
@@ -20,11 +21,10 @@ describe('Typography', () => {
 					expect(rows[index].value).toBe(voice.value);
 					expect(rows[index].shown).toBe(voice.value);
 				}
-				// Both themes are on the page whatever the one it is open in
+				// The example is there once, in the theme the page is open in
 				const panels = await page.raw.$$eval('[data-example="families"][data-panel]', (nodes) => nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, background: getComputedStyle(node).backgroundColor, samples: [...node.querySelectorAll('.aa')].map((sample) => getComputedStyle(sample).fontFamily) })));
-				expect(panels.map((panel) => panel.mode)).toEqual(['light', 'dark']);
-				expect(panels[0].background).toBe(rgb('#f9f4ee'));
-				expect(panels[1].background).toBe(rgb('#141210'));
+				expect(panels.map((panel) => panel.mode)).toEqual([mode]);
+				expect(panels[0].background).toBe(rgb(surfaces[mode]));
 				// The sample is set in the very font the token holds
 				for (const panel of panels) expect(panel.samples.map((family) => family.replace(/"/g, ''))).toEqual(voices(tokens).map((voice) => voice.value.replace(/"/g, '')));
 				expect(await fits(page)).toBe(true);
@@ -34,25 +34,29 @@ describe('Typography', () => {
 		}, 60000);
 	}
 
-	it('says each fragment of the languages with its lang attribute, in light and in dark', async () => {
-		const page = await read('typography', 'light');
-		try {
-			const langs = await page.raw.$$eval('[data-example="languages"][data-panel] [lang]', (nodes) => nodes.map((node) => [(node.closest('[data-panel]') as HTMLElement).dataset.panel, node.getAttribute('lang')]));
-			expect(langs).toEqual([['light', 'es'], ['light', 'en'], ['light', 'tzo'], ['dark', 'es'], ['dark', 'en'], ['dark', 'tzo']]);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
+	for (const mode of modes) {
+		it(`says each fragment of the languages with its lang attribute, opened in ${mode}`, async () => {
+			const page = await read('typography', mode);
+			try {
+				const langs = await page.raw.$$eval('[data-example="languages"][data-panel] [lang]', (nodes) => nodes.map((node) => [(node.closest('[data-panel]') as HTMLElement).dataset.panel, node.getAttribute('lang')]));
+				expect(langs).toEqual([[mode, 'es'], [mode, 'en'], [mode, 'tzo']]);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
 
-	it('does not scroll sideways at 390', async () => {
-		const page = await read('typography', 'dark', 390, 844);
-		try {
-			expect(await fits(page)).toBe(true);
-			expect(await page.raw.locator('[data-example="families"][data-panel]').count()).toBe(2);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
+	for (const mode of modes) {
+		it(`does not scroll sideways at 390, opened in ${mode}`, async () => {
+			const page = await read('typography', mode, 390, 844);
+			try {
+				expect(await fits(page)).toBe(true);
+				expect(await page.raw.locator('[data-example="families"][data-panel]').count()).toBe(1);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
 });
 
 describe('Type scale', () => {
@@ -86,18 +90,20 @@ describe('Type scale', () => {
 		}
 	}, 60000);
 
-	it('shows the interface scale in light and in dark with the text color of each, whatever the theme the page is open in', async () => {
-		const page = await read('type-scale', 'dark');
-		try {
-			const panels = await page.raw.$$eval('[data-example="both-modes"][data-panel]', (nodes) => nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, color: getComputedStyle(node.querySelector('.sample')!).color, styles: [...node.querySelectorAll('.sample')].map((sample) => (sample as HTMLElement).dataset.style!) })));
-			expect(panels.map((panel) => panel.mode)).toEqual(['light', 'dark']);
-			expect(panels[0].color).toBe(rgb('#141210'));
-			expect(panels[1].color).toBe(rgb('#f9f4ee'));
-			expect(panels[0].styles).toEqual(['screen-title', 'section-title', 'text', 'caption', 'figure', 'title', 'body']);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
+	for (const mode of modes) {
+		it(`shows the interface scale with the text color of the theme, opened in ${mode}`, async () => {
+			const page = await read('type-scale', mode);
+			try {
+				const panels = await page.raw.$$eval('[data-example="themes"][data-panel]', (nodes) => nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, color: getComputedStyle(node.querySelector('.sample')!).color, styles: [...node.querySelectorAll('.sample')].map((sample) => (sample as HTMLElement).dataset.style!) })));
+				expect(panels.map((panel) => panel.mode)).toEqual([mode]);
+				// The text of a theme is the surface of the other
+				expect(panels[0].color).toBe(rgb(surfaces[mode === 'light' ? 'dark' : 'light']));
+				expect(panels[0].styles).toEqual(['screen-title', 'section-title', 'text', 'caption', 'figure', 'title', 'body']);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
 
 	it('takes the phone size of the editorial scale at 390, and does not scroll sideways', async () => {
 		const page = await read('type-scale', 'light', 390, 844);
@@ -153,20 +159,28 @@ describe('Space', () => {
 		}, 60000);
 	}
 
-	it('draws the group and the field of the product in light and in dark, spaced with the steps the canvas names', async () => {
-		const page = await read('space', 'light');
-		try {
-			const found = await page.raw.$$eval('[data-example][data-panel]', (nodes) =>
-				nodes.map((node) => ({ example: (node as HTMLElement).dataset.example!, mode: (node as HTMLElement).dataset.panel!, gap: getComputedStyle(node.querySelector('.group, .field')!).gap, background: getComputedStyle(node).backgroundColor }))
-			);
-			expect(found.map((one) => [one.example, one.mode])).toEqual([['group', 'light'], ['group', 'dark'], ['field', 'light'], ['field', 'dark']]);
-			const eight = steps(tokens).find((one) => one.name === 'space-2')!.value;
-			for (const one of found) expect(one.gap).toBe(eight);
-			expect(found[0].background).not.toBe(found[1].background);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
+	for (const mode of modes) {
+		it(`draws the group and the field of the product, spaced with the steps the canvas names, opened in ${mode}`, async () => {
+			const page = await read('space', mode);
+			try {
+				const found = await page.raw.$$eval('[data-example][data-panel]', (nodes) =>
+					nodes.map((node) => ({ example: (node as HTMLElement).dataset.example!, mode: (node as HTMLElement).dataset.panel!, gap: getComputedStyle(node.querySelector('.group, .field')!).gap, background: getComputedStyle(node).backgroundColor }))
+				);
+				expect(found.map((one) => [one.example, one.mode])).toEqual([['group', mode], ['field', mode]]);
+				const eight = steps(tokens).find((one) => one.name === 'space-2')!.value;
+				for (const one of found) expect(one.gap).toBe(eight);
+				const second = mode === 'light' ? 'dark' : 'light';
+				const again = await read('space', second);
+				try {
+					expect(found[0].background).not.toBe(await again.raw.$eval(`[data-example="group"][data-panel="${second}"]`, (node) => getComputedStyle(node).backgroundColor));
+				} finally {
+					await again.close();
+				}
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
 
 	it('does not scroll sideways at 390, and its table scrolls inside the page', async () => {
 		const page = await read('space', 'dark', 390, 844);
@@ -182,27 +196,29 @@ describe('Space', () => {
 describe('Radius', () => {
 	const corner = (name: string) => `getComputedStyle(${name}).borderTopLeftRadius`;
 
-	it('draws the five radii and the bleed in light and in dark, each with the radius of its token and its number and name', async () => {
-		const page = await read('radius', 'light');
-		try {
-			expect(await page.raw.textContent('h1')).toBe('Radius');
-			const panels = await page.raw.$$eval('[data-example="five"][data-panel]', (nodes) =>
-				nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, tiles: [...node.querySelectorAll('[data-radius]')].map((tile) => ({ name: (tile as HTMLElement).dataset.radius!, radius: getComputedStyle(tile).borderTopLeftRadius, text: tile.textContent!.replace(/\s+/g, ' ').trim() })) }))
-			);
-			expect(panels.map((panel) => panel.mode)).toEqual(['light', 'dark']);
-			for (const panel of panels) {
-				expect(panel.tiles.map((tile) => tile.name)).toEqual([...radii(tokens).map((one) => one.name), 'bleed']);
-				for (const one of radii(tokens)) {
-					const tile = panel.tiles.find((found) => found.name === one.name)!;
-					expect(tile.radius, one.name).toBe(one.value);
-					expect(tile.text).toContain(`${one.px} · ${one.short}`);
+	for (const mode of modes) {
+		it(`draws the five radii and the bleed, each with the radius of its token and its number and name, opened in ${mode}`, async () => {
+			const page = await read('radius', mode);
+			try {
+				expect(await page.raw.textContent('h1')).toBe('Radius');
+				const panels = await page.raw.$$eval('[data-example="five"][data-panel]', (nodes) =>
+					nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, tiles: [...node.querySelectorAll('[data-radius]')].map((tile) => ({ name: (tile as HTMLElement).dataset.radius!, radius: getComputedStyle(tile).borderTopLeftRadius, text: tile.textContent!.replace(/\s+/g, ' ').trim() })) }))
+				);
+				expect(panels.map((panel) => panel.mode)).toEqual([mode]);
+				for (const panel of panels) {
+					expect(panel.tiles.map((tile) => tile.name)).toEqual([...radii(tokens).map((one) => one.name), 'bleed']);
+					for (const one of radii(tokens)) {
+						const tile = panel.tiles.find((found) => found.name === one.name)!;
+						expect(tile.radius, one.name).toBe(one.value);
+						expect(tile.text).toContain(`${one.px} · ${one.short}`);
+					}
+					expect(panel.tiles.at(-1)).toMatchObject({ radius: '0px' });
 				}
-				expect(panel.tiles.at(-1)).toMatchObject({ radius: '0px' });
+			} finally {
+				await page.close();
 			}
-		} finally {
-			await page.close();
-		}
-	}, 60000);
+		}, 60000);
+	}
 
 	it('lists every radius with its token, its value and the live value of that token', async () => {
 		const page = await read('radius', 'dark');
@@ -233,26 +249,28 @@ describe('Radius', () => {
 		}
 	}, 60000);
 
-	it('nests a piece in another with the radius outside minus the margin, in both themes', async () => {
-		const page = await read('radius', 'light');
-		try {
-			const found = await page.raw.$$eval('[data-example="nesting"][data-panel] [data-outer]', (nodes) =>
-				nodes.map((node) => {
-					const inner = node.querySelector('[data-inner]')!;
-					return { mode: (node.closest('[data-panel]') as HTMLElement).dataset.panel!, outer: parseFloat(getComputedStyle(node).borderTopLeftRadius), inner: parseFloat(getComputedStyle(inner).borderTopLeftRadius), margin: parseFloat(getComputedStyle(node).paddingTop), asked: (node as HTMLElement).dataset.outer! };
-				})
-			);
-			expect(found.map((one) => one.mode)).toEqual(['light', 'light', 'light', 'dark', 'dark', 'dark']);
-			for (const one of found) {
-				const expected = nested(tokens, one.asked, one.margin);
-				expect(one.inner, `${one.mode} ${one.asked} ${one.margin}`).toBe(expected.px);
+	for (const mode of modes) {
+		it(`nests a piece in another with the radius outside minus the margin, opened in ${mode}`, async () => {
+			const page = await read('radius', mode);
+			try {
+				const found = await page.raw.$$eval('[data-example="nesting"][data-panel] [data-outer]', (nodes) =>
+					nodes.map((node) => {
+						const inner = node.querySelector('[data-inner]')!;
+						return { mode: (node.closest('[data-panel]') as HTMLElement).dataset.panel!, outer: parseFloat(getComputedStyle(node).borderTopLeftRadius), inner: parseFloat(getComputedStyle(inner).borderTopLeftRadius), margin: parseFloat(getComputedStyle(node).paddingTop), asked: (node as HTMLElement).dataset.outer! };
+					})
+				);
+				expect(found.map((one) => one.mode)).toEqual([mode, mode, mode]);
+				for (const one of found) {
+					const expected = nested(tokens, one.asked, one.margin);
+					expect(one.inner, `${one.mode} ${one.asked} ${one.margin}`).toBe(expected.px);
+				}
+				// 28 - 6 = 22 and 16 - 8 = 8 run parallel; 28 - 16 = 12 is not in the scale and takes 16
+				expect(found.slice(0, 3).map((one) => [one.outer, one.margin, one.inner])).toEqual([[28, 6, 22], [16, 8, 8], [28, 16, 16]]);
+			} finally {
+				await page.close();
 			}
-			// 28 - 6 = 22 and 16 - 8 = 8 run parallel; 28 - 16 = 12 is not in the scale and takes 16
-			expect(found.slice(0, 3).map((one) => [one.outer, one.margin, one.inner])).toEqual([[28, 6, 22], [16, 8, 8], [28, 16, 16]]);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
+		}, 60000);
+	}
 
 	it('does not scroll sideways at 390', async () => {
 		const page = await read('radius', 'dark', 390, 844);
@@ -280,63 +298,65 @@ describe('Layout', () => {
 		}
 	}, 60000);
 
-	it('draws the grid of each breakpoint in light and in dark with the columns, the margin and the gutter of the tokens, at their real size', async () => {
-		const page = await read('layout', 'dark');
-		try {
-			const grids = await page.raw.$$eval('[data-example="grids"][data-panel] [data-grid]', (nodes) =>
-				nodes.map((node) => {
-					const columns = node.querySelector('.columns') as HTMLElement;
-					const live = getComputedStyle(columns);
-					const frame = node.querySelector('.canvas') as HTMLElement;
-					return { mode: (node.closest('[data-panel]') as HTMLElement).dataset.panel!, name: (node as HTMLElement).dataset.grid!, count: columns.children.length, gap: live.columnGap, side: getComputedStyle(frame).paddingLeft, width: columns.offsetWidth, frame: frame.offsetWidth, cards: [...node.querySelectorAll('.card')].length };
-				})
-			);
-			expect(grids.map((one) => [one.mode, one.name])).toEqual(['light', 'dark'].flatMap((mode) => ['mobile', 'tablet', 'desktop'].map((name) => [mode, name])));
-			const all = breakpoints(tokens);
-			for (const one of grids) {
-				const wanted = all.find((found) => found.name === one.name)!;
-				expect(one.count, one.name).toBe(wanted.columns);
-				expect(one.gap, one.name).toBe(`${wanted.gutter}px`);
-				// The container of the desktop is 1200 inside 1440; the other two use the width of the screen less their margins
-				expect(one.width, one.name).toBe(wanted.container ?? one.frame - 2 * wanted.margin);
-			}
-			expect(await fits(page)).toBe(true);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
-	describe('In action', () => {
-		const screen = (page: Awaited<ReturnType<typeof read>>, mode: Mode) => page.raw.locator(`[data-example="in-action"][data-panel="${mode}"] .vp`);
-		const pick = (page: Awaited<ReturnType<typeof read>>, name: string) => page.raw.locator('[data-in-action] .t-pill', { hasText: new RegExp(`^${name}$`) }).click();
-
-		it('has its section, with the widths of the canvas as pills, and draws the same screen in light and in dark at 360', async () => {
-			const page = await read('layout', 'light');
+	for (const mode of modes) {
+		it(`draws the grid of each breakpoint with the columns, the margin and the gutter of the tokens, at their real size, opened in ${mode}`, async () => {
+			const page = await read('layout', mode);
 			try {
-				expect(await page.raw.locator('h2', { hasText: /^In action$/ }).count()).toBe(1);
-				expect(await page.raw.locator('[data-in-action] .t-pill').evaluateAll((all) => all.map((one) => one.textContent))).toEqual(['360', '600', '768', '1024', 'Columns', 'Baseline 4']);
-				expect(await page.raw.locator('[data-example="in-action"][data-panel]').evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.panel))).toEqual(['light', 'dark']);
-				for (const mode of modes) {
-					expect((await page.rect(`[data-example="in-action"][data-panel="${mode}"] .vp`)).width).toBeGreaterThan(0);
-					expect(await screen(page, mode).evaluate((one) => (one as HTMLElement).offsetWidth)).toBe(360);
-					expect(await screen(page, mode).locator('.lcols i:visible').count()).toBe(4);
-					expect(await screen(page, mode).locator('.ltab').isVisible()).toBe(true);
-					expect(await screen(page, mode).locator('.ltop').isVisible()).toBe(false);
+				const grids = await page.raw.$$eval('[data-example="grids"][data-panel] [data-grid]', (nodes) =>
+					nodes.map((node) => {
+						const columns = node.querySelector('.columns') as HTMLElement;
+						const live = getComputedStyle(columns);
+						const frame = node.querySelector('.canvas') as HTMLElement;
+						return { mode: (node.closest('[data-panel]') as HTMLElement).dataset.panel!, name: (node as HTMLElement).dataset.grid!, count: columns.children.length, gap: live.columnGap, side: getComputedStyle(frame).paddingLeft, width: columns.offsetWidth, frame: frame.offsetWidth, cards: [...node.querySelectorAll('.card')].length };
+					})
+				);
+				expect(grids.map((one) => [one.mode, one.name])).toEqual(['mobile', 'tablet', 'desktop'].map((name) => [mode, name]));
+				const all = breakpoints(tokens);
+				for (const one of grids) {
+					const wanted = all.find((found) => found.name === one.name)!;
+					expect(one.count, one.name).toBe(wanted.columns);
+					expect(one.gap, one.name).toBe(`${wanted.gutter}px`);
+					// The container of the desktop is 1200 inside 1440; the other two use the width of the screen less their margins
+					expect(one.width, one.name).toBe(wanted.container ?? one.frame - 2 * wanted.margin);
 				}
-				expect(await page.raw.locator('[data-in-action] .read').textContent()).toBe('360 px · Mobile · 4 columnas · margen 16 · medianil 16 · secciones 40 · pestañas abajo');
 				expect(await fits(page)).toBe(true);
 			} finally {
 				await page.close();
 			}
 		}, 60000);
+	}
+
+	describe('In action', () => {
+		const screen = (page: Awaited<ReturnType<typeof read>>, mode: Mode) => page.raw.locator(`[data-example="in-action"][data-panel="${mode}"] .vp`);
+		const pick = (page: Awaited<ReturnType<typeof read>>, name: string) => page.raw.locator('[data-in-action] .t-pill', { hasText: new RegExp(`^${name}$`) }).click();
+
+		for (const mode of modes) {
+			it(`has its section, with the widths of the canvas as pills, and draws its screen at 360, opened in ${mode}`, async () => {
+				const page = await read('layout', mode);
+				try {
+					expect(await page.raw.locator('h2', { hasText: /^In action$/ }).count()).toBe(1);
+					expect(await page.raw.locator('[data-in-action] .t-pill').evaluateAll((all) => all.map((one) => one.textContent))).toEqual(['360', '600', '768', '1024', 'Columns', 'Baseline 4']);
+					expect(await page.raw.locator('[data-example="in-action"][data-panel]').evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.panel))).toEqual([mode]);
+					expect((await page.rect(`[data-example="in-action"][data-panel="${mode}"] .vp`)).width).toBeGreaterThan(0);
+					expect(await screen(page, mode).evaluate((one) => (one as HTMLElement).offsetWidth)).toBe(360);
+					expect(await screen(page, mode).locator('.lcols i:visible').count()).toBe(4);
+					expect(await screen(page, mode).locator('.ltab').isVisible()).toBe(true);
+					expect(await screen(page, mode).locator('.ltop').isVisible()).toBe(false);
+					expect(await page.raw.locator('[data-in-action] .read').textContent()).toBe('360 px · Mobile · 4 columnas · margen 16 · medianil 16 · secciones 40 · pestañas abajo');
+					expect(await fits(page)).toBe(true);
+				} finally {
+					await page.close();
+				}
+			}, 60000);
+		}
 
 		for (const [width, name, columns, margin, gutter, section, nav] of [[600, 'Tablet', 8, 32, 24, 48, 'pestañas abajo'], [768, 'Tablet', 8, 32, 24, 48, 'pestañas abajo'], [1024, 'Desktop', 12, 48, 24, 64, 'barra superior']] as const) {
-			it(`reacts to its own width at ${width}: ${columns} columns, margin ${margin}, gutter ${gutter}, sections ${section} and ${nav}, from the tokens`, async () => {
-				const page = await read('layout', 'dark');
-				try {
-					await pick(page, String(width));
-					expect(await page.raw.locator('[data-in-action] .read').textContent()).toBe(`${width} px · ${name} · ${columns} columnas · margen ${margin} · medianil ${gutter} · secciones ${section} · ${nav}`);
-					for (const mode of modes) {
+			for (const mode of modes) {
+				it(`reacts to its own width at ${width}: ${columns} columns, margin ${margin}, gutter ${gutter}, sections ${section} and ${nav}, from the tokens, opened in ${mode}`, async () => {
+					const page = await read('layout', mode);
+					try {
+						await pick(page, String(width));
+						expect(await page.raw.locator('[data-in-action] .read').textContent()).toBe(`${width} px · ${name} · ${columns} columnas · margen ${margin} · medianil ${gutter} · secciones ${section} · ${nav}`);
 						const frame = screen(page, mode);
 						expect(await frame.evaluate((one) => (one as HTMLElement).offsetWidth)).toBe(width);
 						expect(await frame.locator('.lcols i:visible').count()).toBe(columns);
@@ -344,11 +364,11 @@ describe('Layout', () => {
 						expect(live).toEqual({ gap: `${gutter}px`, rows: `${section}px`, side: `${margin}px` });
 						expect(await frame.locator('.ltop').isVisible()).toBe(width >= 1024);
 						expect(await frame.locator('.ltab').isVisible()).toBe(width < 1024);
+					} finally {
+						await page.close();
 					}
-				} finally {
-					await page.close();
-				}
-			}, 60000);
+				}, 60000);
+			}
 		}
 
 		it('shows and hides the columns and the baseline with their pills, and does not scroll sideways at 390', async () => {
@@ -369,41 +389,47 @@ describe('Layout', () => {
 	});
 
 	for (const [width, expected] of [[1440, 'desktop'], [390, 'mobile']] as const) {
-		it(`shows the jumps of proximity with the values of the tokens and the one between sections of its width: ${expected} at ${width}`, async () => {
-			const page = await read('layout', 'light', width, 900);
+		for (const mode of modes) {
+			it(`shows the jumps of proximity with the values of the tokens and the one between sections of its width: ${expected} at ${width}, opened in ${mode}`, async () => {
+				const page = await read('layout', mode, width, 900);
+				try {
+					const jumps = await page.raw.$$eval(`[data-example="proximity"][data-panel="${mode}"] [data-jump]`, (nodes) => nodes.map((node) => [(node as HTMLElement).dataset.jump!, getComputedStyle(node).rowGap]));
+					const wanted = proximity(tokens);
+					expect(jumps).toEqual([['inside', `${wanted.inside}px`], ['between', `${wanted.between}px`], ['groups', `${wanted.groups}px`], ['sections', `${wanted.sections[expected]}px`], ['titleToContent', `${wanted.titleToContent}px`]]);
+					expect(await page.raw.locator('[data-example="proximity"][data-panel]').count()).toBe(1);
+					expect(await fits(page)).toBe(true);
+				} finally {
+					await page.close();
+				}
+			}, 60000);
+		}
+	}
+
+	for (const mode of modes) {
+		it(`aligns to the left edge by default and centers only a whole block that is alone on its axis, opened in ${mode}`, async () => {
+			const page = await read('layout', mode);
 			try {
-				const jumps = await page.raw.$$eval('[data-example="proximity"][data-panel="light"] [data-jump]', (nodes) => nodes.map((node) => [(node as HTMLElement).dataset.jump!, getComputedStyle(node).rowGap]));
-				const wanted = proximity(tokens);
-				expect(jumps).toEqual([['inside', `${wanted.inside}px`], ['between', `${wanted.between}px`], ['groups', `${wanted.groups}px`], ['sections', `${wanted.sections[expected]}px`], ['titleToContent', `${wanted.titleToContent}px`]]);
-				expect(await page.raw.locator('[data-example="proximity"][data-panel="dark"]').count()).toBe(1);
-				expect(await fits(page)).toBe(true);
+				const found = await page.raw.$$eval('[data-example="alignment"][data-panel]', (nodes) => nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, left: getComputedStyle(node.querySelector('[data-align="left"]')!).textAlign, center: getComputedStyle(node.querySelector('[data-align="center"]')!).textAlign })));
+				expect(found).toEqual([{ mode, left: 'start', center: 'center' }]);
 			} finally {
 				await page.close();
 			}
 		}, 60000);
 	}
 
-	it('aligns to the left edge by default and centers only a whole block that is alone on its axis, in both themes', async () => {
-		const page = await read('layout', 'light');
-		try {
-			const found = await page.raw.$$eval('[data-example="alignment"][data-panel]', (nodes) => nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, left: getComputedStyle(node.querySelector('[data-align="left"]')!).textAlign, center: getComputedStyle(node.querySelector('[data-align="center"]')!).textAlign })));
-			expect(found).toEqual([{ mode: 'light', left: 'start', center: 'center' }, { mode: 'dark', left: 'start', center: 'center' }]);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
-	it('does not scroll sideways at 390, with the grids scaled inside their panel', async () => {
-		const page = await read('layout', 'dark', 390, 844);
-		try {
-			expect(await fits(page)).toBe(true);
-			const widths = await page.raw.$$eval('[data-example="grids"][data-panel] .scaled', (nodes) => nodes.map((node) => node.getBoundingClientRect().width <= (node.closest('[data-panel]') as HTMLElement).getBoundingClientRect().width));
-			expect(widths).toHaveLength(6);
-			expect(widths.every(Boolean)).toBe(true);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
+	for (const mode of modes) {
+		it(`does not scroll sideways at 390, with the grids scaled inside their panel, opened in ${mode}`, async () => {
+			const page = await read('layout', mode, 390, 844);
+			try {
+				expect(await fits(page)).toBe(true);
+				const widths = await page.raw.$$eval('[data-example="grids"][data-panel] .scaled', (nodes) => nodes.map((node) => node.getBoundingClientRect().width <= (node.closest('[data-panel]') as HTMLElement).getBoundingClientRect().width));
+				expect(widths).toHaveLength(3);
+				expect(widths.every(Boolean)).toBe(true);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
 });
 
 describe('Motion', () => {
@@ -439,11 +465,11 @@ describe('Motion', () => {
 			{ example, mode, ats }
 		);
 
-	it('moves the four curves with the duration of --motion-slide and the curve of each token, in light and in dark', async () => {
-		const page = await read('motion', 'light');
-		try {
-			expect(await page.raw.textContent('h1')).toBe('Motion');
-			for (const mode of modes) {
+	for (const mode of modes) {
+		it(`moves the four curves with the duration of --motion-slide and the curve of each token, opened in ${mode}`, async () => {
+			const page = await read('motion', mode);
+			try {
+				expect(await page.raw.textContent('h1')).toBe('Motion');
 				const [half, end] = await play(page, 'curves', mode, 0.5, 1).then((rows) => [rows.map((one) => ({ ...one, ...one.at[0] })), rows.map((one) => ({ ...one, ...one.at[1] }))]);
 				expect(half.map((one) => one.name)).toEqual(curves(tokens).map((one) => one.name));
 				for (const one of half) {
@@ -458,11 +484,11 @@ describe('Motion', () => {
 				expect(at.spring).toBeGreaterThan(1);
 				expect(at.spring).toBeLessThan(1.05);
 				for (const one of end) expect(one.fraction, `${mode} ${one.name}`).toBeCloseTo(1, 3);
+			} finally {
+				await page.close();
 			}
-		} finally {
-			await page.close();
-		}
-	}, 60000);
+		}, 60000);
+	}
 
 	it('moves each duration of the states and the trips with its token', async () => {
 		const page = await read('motion', 'dark');

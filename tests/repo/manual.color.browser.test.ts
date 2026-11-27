@@ -168,6 +168,43 @@ describe('the accent palette', () => {
 	}, 60000);
 });
 
+describe('the color tables, which keep both modes whatever the theme in use', () => {
+	// How many rows of each page compare the two modes: those of the tables with a column for light and one for dark. The other
+	// tables of UI neutrals list primitives, which have one value
+	const compared = { 'brand-palette': 5, 'ui-neutrals': 4, 'color-roles': 27, 'accent-palette': accentRows(tokens).length * 2 };
+
+	for (const [path, count] of Object.entries(compared)) {
+		for (const mode of modes) {
+			it(`${path} shows the value of each mode, each color as a swatch with no background around it, opened in ${mode}`, async () => {
+				const page = await read(mode, path);
+				try {
+					const found = await page.raw.evaluate(() => {
+						const clear = (node: Element) => getComputedStyle(node).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(node).backgroundImage === 'none';
+						const rows = [...document.querySelectorAll('main tbody tr')].filter((row) => row.querySelector('.tone[data-mode="dark"]'));
+						const painted: string[] = [];
+						for (const tone of document.querySelectorAll('main table .tone'))
+							for (let node: Element | null = tone; node && node.tagName !== 'MAIN'; node = node.parentElement) if (!clear(node)) painted.push(`${(tone as HTMLElement).dataset.token} ${node.tagName.toLowerCase()}.${node.className}`);
+						return {
+							rows: rows.map((row) => [...row.querySelectorAll<HTMLElement>('.tone')].map((tone) => tone.dataset.mode)),
+							painted,
+							// A table is not a frame of one mode: it is read in the theme of the page, and so is everything in it
+							framed: document.querySelectorAll('main table [data-theme]').length,
+							swatches: [...document.querySelectorAll<HTMLElement>('main table .tone i')].map((swatch) => ({ round: getComputedStyle(swatch).borderTopLeftRadius, width: swatch.offsetWidth, height: swatch.offsetHeight }))
+						};
+					});
+					expect(found.rows).toEqual(Array.from({ length: count }, () => ['light', 'dark']));
+					expect(found.painted).toEqual([]);
+					expect(found.framed).toBe(0);
+					expect(found.swatches.length).toBeGreaterThanOrEqual(count);
+					for (const swatch of found.swatches) expect(swatch).toEqual({ round: '999px', width: 24, height: 24 });
+				} finally {
+					await page.close();
+				}
+			}, 60000);
+		}
+	}
+});
+
 describe('the color pages on a phone', () => {
 	for (const path of pages) {
 		it(`${path} does not scroll sideways at 360: its tables scroll inside the page`, async () => {

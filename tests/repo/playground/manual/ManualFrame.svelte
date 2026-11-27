@@ -7,7 +7,7 @@
 	import { icons } from '../icons';
 	import ManualMenu from './ManualMenu.svelte';
 	import ManualSearch from './ManualSearch.svelte';
-	import { playgroundTheme, THEME_KEY } from '../theme.svelte';
+	import { playgroundTheme, shareTheme, THEME_KEY } from '../theme.svelte';
 	import { readHeadings } from './contents';
 	import type { ManualPage } from './pages';
 	import { address as addressOf, home } from './routes';
@@ -23,6 +23,7 @@
 	let { version, current, children }: Props = $props();
 
 	const theme = playgroundTheme();
+	shareTheme(theme);
 	// The manual is compact under 720: it is the breakpoint of this site and not one of the system, which are 1024 and 1280
 	const narrow = new MediaQuery('max-width: 719px');
 	let menuOpen = $state(false);

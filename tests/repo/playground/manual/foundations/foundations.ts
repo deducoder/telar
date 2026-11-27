@@ -4,7 +4,6 @@ export type Mode = 'light' | 'dark';
 export const modes: Mode[] = ['light', 'dark'];
 
 /** How a person reads a mode on a page of the manual (the controls are in Spanish, as in the canvas). */
-export const modeName = (mode: Mode): string => (mode === 'light' ? 'Claro' : 'Oscuro');
 
 export type MotionToken = { name: string; value: string | number | Record<string, string>; usage?: string };
 
