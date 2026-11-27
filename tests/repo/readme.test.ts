@@ -642,4 +642,10 @@ describe('README says how the menu of the manual is made', () => {
 		expect(readme).toContain('Las familias y su orden están en un solo lugar, `families` de `tests/repo/playground/manual/routes.ts`');
 		expect(readme).toContain('en Foundations, Color, Tipografía, Forma y movimiento, y Pantallas y accesibilidad; en Components, Acciones y entrada, Contenido, Capas y avisos, y Estructura');
 	});
+
+	it('says the two sections fold, one open at a time, and how the menu opens', () => {
+		expect(readme).toContain('Start es un enlace suelto arriba de dos secciones plegables, Foundations y Components, cada una con su número de páginas');
+		expect(readme).toContain('Al abrir el menú está abierta solo la sección de la página actual (Foundations en Start), y hay a lo más una abierta: abrir una cierra la otra, y tocar la abierta la cierra');
+		expect(readme).toContain('no usa el componente `Disclosure`');
+	});
 });

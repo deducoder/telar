@@ -92,7 +92,7 @@ describe('the top bar and the menu of the manual on a desktop', () => {
 		try {
 			const menu = page.raw.locator('nav.t-sidenav[aria-label="Documentación"]');
 			expect(await menu.isVisible()).toBe(true);
-			expect(await menu.locator('.t-sidenav-group').allTextContents()).toEqual(['Start', 'Foundations', ...familiesOf.Foundations, 'Components', ...familiesOf.Components]);
+			expect(await menu.locator('.t-sidenav-group').allTextContents()).toEqual([...familiesOf.Foundations, ...familiesOf.Components]);
 			const hrefs = await menu.locator('a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
 			expect(hrefs.length).toBeGreaterThan(20);
 			expect(hrefs[0]).toMatch(/^\?doc=start&theme=light$/);
@@ -142,7 +142,7 @@ describe('the compact bar and the menu as a sheet, under 720', () => {
 			await sheet.waitFor();
 			const menu = sheet.locator('nav.t-sidenav[aria-label="Documentación"]');
 			expect(await menu.locator('a').count()).toBeGreaterThan(20);
-			expect(await menu.locator('.t-sidenav-group').allTextContents()).toEqual(['Start', 'Foundations', ...familiesOf.Foundations, 'Components', ...familiesOf.Components]);
+			expect(await menu.locator('.t-sidenav-group').allTextContents()).toEqual([...familiesOf.Foundations, ...familiesOf.Components]);
 			await sheet.locator('button[aria-label="Cerrar"]').tap();
 			await sheet.waitFor({ state: 'detached' });
 			expect(await page.raw.locator('nav.t-sidenav').count()).toBe(0);
@@ -386,6 +386,7 @@ describe('the theme of the manual', () => {
 			expect(await saved(page)).toBe('dark');
 			// The links keep the view, so reading the manual goes on in the mode the address asked for
 			expect(await page.raw.locator('nav.t-sidenav a').first().getAttribute('href')).toBe('?doc=start&theme=light');
+			await page.raw.locator('nav.t-sidenav button.t-disc', { hasText: 'Components' }).click();
 			await page.raw.click('nav.t-sidenav a[href^="?doc=components/selection"]');
 			await page.raw.waitForURL(/components\/selection&theme=light/);
 			await page.raw.waitForSelector('html[data-ready="1"]');
@@ -420,6 +421,7 @@ describe('the theme of the manual', () => {
 	it('does not pin the system of a first visit by following a link: the dark of the system is not saved', async () => {
 		const page = await open({ theme: 'dark' });
 		try {
+			await page.raw.locator('nav.t-sidenav button.t-disc', { hasText: 'Components' }).click();
 			await page.raw.click('nav.t-sidenav a[href^="?doc=components/selection"]');
 			await page.raw.waitForURL(/components\/selection/);
 			await page.raw.waitForSelector('html[data-ready="1"]');
