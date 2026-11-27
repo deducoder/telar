@@ -125,6 +125,60 @@ for (const theme of ['light', 'dark'] as const) {
 		});
 	});
 
+	describe(`On this page as a bar with progress on a phone (${theme})`, () => {
+		const open = (extra: Record<string, unknown> = {}) => openFixture('OnThisPageFixture', { ...phone, theme, props: { bar: '1' }, ...extra });
+		const named = (page: FixturePage) => page.evaluate<string[]>(`[...document.querySelectorAll('.t-tocbar-name b, .t-tocbar-name small')].map((one) => one.textContent)`);
+		const filled = (page: FixturePage) => page.evaluate<number>(`document.querySelectorAll('.t-tocbar-segs i.is-on').length`);
+
+		it('says the section on screen, its position and the progress, and follows the scroll of the page', async () => {
+			const page = await open();
+			try {
+				expect(await named(page)).toEqual(['Uno', '1 de 5']);
+				expect(await filled(page)).toBe(1);
+				await scrollTo(page, await sectionY(page, 'tres', 144));
+				await page.raw.waitForFunction(() => document.querySelector('.t-tocbar b')?.textContent === 'Tres');
+				expect(await named(page)).toEqual(['Tres', '4 de 5']);
+				expect(await filled(page)).toBe(4);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('is a line of 56 and its segments of 3, filled with the accent, inside the width of 320', async () => {
+			const page = await openFixture('OnThisPageFixture', { width: 320, height: 640, touch: true, theme, props: { bar: '1' } });
+			try {
+				expect((await page.rect('.t-tocbar-line')).height).toBe(56);
+				expect((await page.rect('.t-tocbar-segs i')).height).toBe(3);
+				const colors = await page.raw.evaluate(() => {
+					const paint = (variable: string) => {
+						const probe = document.createElement('i');
+						probe.style.backgroundColor = `var(${variable})`;
+						document.querySelector('.telar')!.append(probe);
+						const color = getComputedStyle(probe).backgroundColor;
+						probe.remove();
+						return color;
+					};
+					const of = (selector: string) => getComputedStyle(document.querySelector(selector)!).backgroundColor;
+					return { on: of('.t-tocbar-segs i.is-on'), off: of('.t-tocbar-segs i:not(.is-on)'), bar: of('.t-tocbar'), accent: paint('--accent'), line: paint('--line'), surface: paint('--surface') };
+				});
+				expect([colors.on, colors.off, colors.bar]).toEqual([colors.accent, colors.line, colors.surface]);
+				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+				// A long name takes a second line, whole, and the bar keeps its height
+				const long = await page.raw.evaluate(() => {
+					const name = document.querySelector('.t-tocbar-name b')!;
+					// The room the name has on a narrow phone once the bar has its arrows
+					(name.closest('.t-tocbar-name') as HTMLElement).style.maxWidth = '180px';
+					name.textContent = 'With a tab bar · at the top';
+					return { lines: Math.round(name.getBoundingClientRect().height / 20), cut: name.scrollWidth > name.clientWidth && name.clientWidth > 0 };
+				});
+				expect(long).toEqual({ lines: 2, cut: false });
+				expect((await page.rect('.t-tocbar-line')).height).toBe(56);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+
 	describe(`On this page on a phone (${theme})`, () => {
 		it('is a row that says the section on screen, and the list waits closed', async () => {
 			const page = await openFixture('OnThisPageFixture', { ...phone, theme, props: { compact: '1' } });

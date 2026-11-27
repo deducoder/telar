@@ -998,3 +998,13 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-tocrow>span{flex:1;display:flex;flex-direction:column;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-tocrow b{font:500 15px/22px var(--font-text);color:var(--text)}
 .t-tocrow>.t-ico{color:var(--text-muted)}
+/* On this page as a bar with progress: the section on screen, its place among all of them and a segment for each one up to it */
+.t-tocbar{position:relative;background:var(--surface);border-bottom:1px solid var(--line)}
+.t-tocbar-line{display:flex;align-items:center;gap:4px;min-height:56px;padding:0 8px 0 4px}
+.t-tocbar-name{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;color:var(--text);text-align:left}
+.t-tocbar-name>span{min-width:0;display:flex;flex-direction:column}
+.t-tocbar-name b{font:500 15px/20px var(--font-text)}
+.t-tocbar-name small{font:400 13px/16px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.t-tocbar-segs{display:flex;gap:3px;padding:0 16px 6px}
+.t-tocbar-segs>i{flex:1;height:3px;border-radius:var(--radius-pill);background:var(--line)}
+.t-tocbar-segs>i.is-on{background:var(--accent)}

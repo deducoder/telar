@@ -21,17 +21,22 @@
 		closeLabel: string;
 		/** A phone: a row that says where you are and opens the list in a sheet, instead of the rail. */
 		compact?: boolean;
+		/** A bar that says the section on screen, which one it is of all of them and how far the person is. It stands for the rail and the row. */
+		progress?: boolean;
+		/** The position among the sections, sub-sections counted ("5 de 10"). The bar needs it. */
+		position?: (n: number, total: number) => string;
 		/** The `id` of the section on screen, kept by the component while the page scrolls. */
 		current?: string;
 	}
 
-	let { sections, label, closeLabel, compact = false, current = $bindable() }: Props = $props();
+	let { sections, label, closeLabel, compact = false, progress = false, position, current = $bindable() }: Props = $props();
 
 	const LIST = 'M120-200v-80h720v80H120Zm0-240v-80h720v80H120Zm0-240v-80h720v80H120Z';
 	const CHEVRON = 'M480-345 240-585l56-56 184 184 184-184 56 56-240 240Z';
 
 	let open = $state(false);
 	const marked = $derived(sections.find((one) => one.id === current) ?? sections[0]);
+	const at = $derived(sections.indexOf(marked));
 
 	const target = (id: string) => document.getElementById(id);
 
@@ -96,7 +101,16 @@
 	</nav>
 {/snippet}
 
-{#if compact}
+{#if progress}
+	<nav class="t-tocbar" aria-label={label}>
+		<div class="t-tocbar-line">
+			<div class="t-tocbar-name"><span><b>{marked?.title}</b><small>{position?.(at + 1, sections.length)}</small></span></div>
+		</div>
+		<div class="t-tocbar-segs" aria-hidden="true">
+			{#each sections as one, index (one.id)}<i class:is-on={index <= at}></i>{/each}
+		</div>
+	</nav>
+{:else if compact}
 	<button type="button" class="t-tocrow" aria-haspopup="dialog" onclick={() => (open = true)}>
 		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={LIST} /></svg>
 		<span>{label}{#if marked}<b>{marked.title}</b>{/if}</span>

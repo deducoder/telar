@@ -123,3 +123,38 @@ describe('OnThisPage as a row', () => {
 		expect(document.querySelector('.t-sheet .t-toc-h')).toBeNull();
 	});
 });
+
+const position = (n: number, total: number) => `${n} de ${total}`;
+const bar = () => document.querySelector('.t-tocbar');
+const named = () => [bar()?.querySelector('b')?.textContent, bar()?.querySelector('small')?.textContent];
+const segments = () => Array.from(document.querySelectorAll('.t-tocbar-segs i'), (one) => one.classList.contains('is-on'));
+
+describe('OnThisPage as a bar with progress', () => {
+	it('shows the section, its position among all of them, sub-sections counted, and a segment for each one up to it', () => {
+		show({ progress: true, position });
+		expect(named()).toEqual(['Uno', '1 de 3']);
+		expect(segments()).toEqual([true, false, false]);
+		expect(document.querySelector('.t-tocbar-segs')?.getAttribute('aria-hidden')).toBe('true');
+		const tops = [-500, -200, 400];
+		sections.forEach((section, index) => (document.getElementById(section.id)!.getBoundingClientRect = () => ({ top: tops[index] }) as DOMRect));
+		window.dispatchEvent(new Event('scroll'));
+		flushSync();
+		expect(named()).toEqual(['Uno A', '2 de 3']);
+		expect(segments()).toEqual([true, true, false]);
+	});
+
+	it('is a nav named by the label, with no rail, row or sheet, also when the row is asked for too', () => {
+		show({ progress: true, compact: true, position });
+		expect(bar()?.getAttribute('aria-label')).toBe('En esta página');
+		expect(bar()?.tagName).toBe('NAV');
+		expect(document.querySelector('.t-toc, .t-tocrow, .t-sheet')).toBeNull();
+	});
+
+	it('is drawn only when it is asked for', () => {
+		show();
+		expect(bar()).toBeNull();
+		unmount(mounted!);
+		show({ compact: true });
+		expect(bar()).toBeNull();
+	});
+});
