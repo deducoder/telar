@@ -12,7 +12,7 @@
 	<DocPage {page} {docs} {mode} {view} />
 {:else}
 	<header>
-		<span class="t-badge" data-board>Canvas {boardOf(page.path)}</span>
+		{#if boardOf(page.path)}<span class="t-badge" data-board>Canvas {boardOf(page.path)}</span>{/if}
 		<p class="lead" data-description>{page.description}</p>
 	</header>
 {/if}

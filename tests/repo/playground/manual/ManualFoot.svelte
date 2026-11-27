@@ -1,10 +1,9 @@
 <script lang="ts">
+	import { REPOSITORY } from './install';
 	import { address, home } from './routes';
 
 	/** The end of every page of the manual: the content footer of Telar (page Footer), with what Telar is and its main links. */
 	let { view }: { view?: 'light' | 'dark' } = $props();
-
-	const REPOSITORY = 'https://github.com/deducoder/telar';
 
 	// The desktop form goes by the width of the footer and not of the window: beside the menu and On this page, the column at 1024 is as narrow
 	// as a phone. From 760 each data of the three columns of that form fits in its own

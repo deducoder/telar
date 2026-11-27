@@ -1,3 +1,5 @@
+/** Whether a layer is open: what a shortcut of the page checks before opening another one under or over it. */
+export declare const layerIsOpen: () => boolean;
 import type { Snippet } from 'svelte';
 interface Props {
     open?: boolean;

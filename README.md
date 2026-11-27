@@ -214,6 +214,24 @@ Textos del producto: `label` (el título del campo), `days` (los siete días de 
 
 `value` se liga con `bind:value`: son los índices de los días elegidos, y `onchange` recibe la lista nueva. Cada día cambia entre elegido y no elegido sin tocar los demás, y se puede dejar sin ninguno: si el producto exige uno, muestra el error del campo al guardar. La ayuda dice en palabras lo elegido: tres o más días seguidos son un rango ("De lunes a viernes"), dos seguidos y los sueltos van por su nombre ("Sábado y domingo"), y la semana va de lunes a domingo sin dar la vuelta ("Lunes, martes y domingo"). Cada día mide 40 y se toca en 44.
 
+### CommandPalette
+
+```js
+import CommandPalette from "telar/components/CommandPalette.svelte";
+```
+
+Textos del producto: `label` (el nombre del panel y de su campo), `placeholder` (lo que dice el campo vacío), `closeLabel` (el nombre del botón de cerrar), `bestLabel` (el nombre del grupo del mejor resultado), `noResultsLabel` (una función que recibe lo escrito y devuelve el aviso de que no hay resultados), `noResultsHint` (la línea de abajo, opcional), `recentLabel` (el nombre del grupo de recientes), `storageKey` (la clave con la que se guardan en el dispositivo), `actionsLabel` y `shortcutsLabel` (los nombres de los grupos de acciones y de accesos) y el `title` (y el `detail`, si lo hay) de cada elemento de `items`, `actions` y `shortcuts`. `open` se liga con `bind:open`.
+
+Es un panel que flota arriba sobre la página atenuada, con el foco en el campo. El campo y los resultados son dos piezas separadas, con los resultados debajo. Se cierra con su botón, con un toque fuera o con `Escape`, y el foco regresa a donde estaba.
+
+Sin texto ofrece los últimos tres resultados elegidos desde la paleta, las acciones (`actions`) y los accesos (`shortcuts`). Los recientes son resultados y accesos, nunca acciones; no se repiten (elegir uno otra vez lo sube al primer lugar), se guardan en `localStorage` bajo `storageKey`, así que se conservan al cambiar de página, y sin ninguno, o en un dispositivo que no permite guardarlos, ese grupo no se ve. Cada elemento es `{ id, title, detail?, icon?, href? }`: con `href` es un enlace, y sin él es un botón que el producto ejecuta en `onselect`, que recibe lo elegido. Al elegir, la paleta se cierra.
+
+Al escribir busca en `items` (los resultados) y en las acciones, por el `title` y por los otros nombres de `names`, sin distinguir mayúsculas ni acentos. Primero van los nombres que empiezan con el texto; entre iguales, los tipos (`kind`, el nombre del grupo de cada resultado) en el orden en que el producto los da y las acciones al final. El mejor resultado va primero y destacado, los demás se agrupan por tipo y se marca la parte que coincide. Sin coincidencias lo dice con `noResultsLabel`. Cuando el teclado de un teléfono recorta la pantalla, los resultados terminan encima de él y se desplazan dentro de su tarjeta.
+
+Con teclado, las flechas mueven el resultado activo (de un extremo pasan al otro), `Enter` lo elige sin salir del campo y `Escape` cierra. `⌘K` y `Ctrl+K` abren la paleta, que por eso se deja puesta aunque esté cerrada; con `shortcut={false}` no responde a ellos, para cuando hay otra en la pantalla. Tampoco responde si el control con el foco ya usó la tecla (`preventDefault`) ni mientras hay otra capa abierta, y mientras un método de entrada compone, `Enter` y las flechas son de él. Si lo elegido abre otra capa, al cerrarla el foco regresa a donde estaba antes de abrir la paleta. `hints` es la ayuda de las teclas, que solo se ve donde hay ratón.
+
+Reglas de uso: una sola paleta por pantalla responde a `⌘K` y `Ctrl+K`, y las demás llevan `shortcut={false}`. Se deja puesta aunque esté cerrada, para que el atajo la abra; en un teléfono, además, el producto pone un botón que la abre. Sin texto ofrece pocas cosas: los recientes, las acciones y unos cuantos accesos. Una acción dice con un verbo lo que hace y, si el resultado no se ve en la pantalla, el producto avisa que se hizo. `kind` es el nombre del grupo de un resultado, en plural, y los grupos salen en el orden en que los tipos aparecen en `items`. Cada paleta tiene su propio `storageKey`.
+
 ### Disclosure
 
 ```js

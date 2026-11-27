@@ -687,3 +687,12 @@ describe('README says how a product uses the bar with progress of OnThisPage', (
 		expect(section).toContain('Sin `progress`, el riel y la fila se ven y funcionan igual');
 	});
 });
+
+describe('README says when and how a product uses CommandPalette', () => {
+	const section = readFileSync(join(root, 'README.md'), 'utf8').split('### CommandPalette')[1].split(/\n##+ /)[0];
+
+	it('has its rules of use: one that answers to the keys, kept mounted, a button on a phone, its recents and its groups', () => {
+		const rules = section.split('Reglas de uso:')[1] ?? '';
+		for (const said of [/shortcut=\{false\}/, /puest[ao] aunque esté cerrada/, /botón/, /storageKey/, /kind/, /verbo/]) expect(rules).toMatch(said);
+	});
+});

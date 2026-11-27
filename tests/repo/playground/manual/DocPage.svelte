@@ -26,7 +26,7 @@
 	<div class="meta" data-meta>
 		<span class="t-badge t-badge--success">{docs.status}</span>
 		<span class="t-badge">{docs.layer}</span>
-		<span class="t-badge" data-board>Canvas {boardOf(page.path)}</span>
+		{#if boardOf(page.path)}<span class="t-badge" data-board>Canvas {boardOf(page.path)}</span>{/if}
 	</div>
 	<div class="import" data-import>
 		<code>{docs.import}</code>

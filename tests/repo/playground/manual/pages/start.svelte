@@ -4,6 +4,7 @@
 
 <script lang="ts">
 	import pkg from '../../../../../package.json';
+	import { installCommand } from '../install';
 </script>
 
 <p class="lead">Telar es un sistema de diseño hecho en San Cristóbal de las Casas, Chiapas: tokens y estilos que cada producto consume por tag de Git, en modo claro y oscuro.</p>
@@ -14,7 +15,7 @@
 
 <h2>Install</h2>
 <p>Telar se instala por tag de Git, no por npm. Cada versión es un tag <code>vX.Y.Z</code> del repositorio <code>deducoder/telar</code>.</p>
-<pre><code>npm install "git+ssh://git@github.com/deducoder/telar.git#v{pkg.version}"</code></pre>
+<pre><code>{installCommand(pkg.version)}</code></pre>
 
 <h2>Use</h2>
 <p>Carga los dos archivos una vez, en este orden, porque <code>telar.css</code> usa las variables de <code>tokens.css</code>:</p>

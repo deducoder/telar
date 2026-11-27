@@ -3,4 +3,6 @@ declare module 'virtual:manual-facts' {
 	export const pages: Record<string, import('./pages').PageInfo>;
 	/** What each piece declares as `piece`, by the name of its file. */
 	export const pieces: Record<string, import('../PiecePage.svelte').Piece>;
+	/** The sections of each page, by its path. */
+	export const sections: Record<string, import('./sections').SectionFact[]>;
 }
