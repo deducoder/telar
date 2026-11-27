@@ -1,10 +1,12 @@
 # Telar
 
-Sistema de diseño de DEDU: tokens y estilos que cada producto consume por tag de Git.
+Sistema de diseño hecho en San Cristóbal de las Casas, Chiapas: tokens y estilos que cada producto consume por tag de Git.
+
+Sus principios se abstraen del telar de cintura y de la traza de San Cristóbal de las Casas. Se toma el método, no la forma: ningún motivo, figura ni color de las comunidades entra en Telar.
 
 ## What it is
 
-Cada producto de DEDU resolvía su interfaz por su cuenta, y corregir una pieza inconsistente costaba sesiones de diseño, rediseño y programación. Telar reúne las piezas y reglas ya decididas (tokens y estilos, en modo claro y oscuro) para que el desarrollador de DEDU empiece un producto o una pantalla con el diseño resuelto, sin rediseñar ni reprogramar lo que ya funcionó.
+Cada producto resolvía su interfaz por su cuenta, y corregir una pieza inconsistente costaba sesiones de diseño, rediseño y programación. Telar reúne las piezas y reglas ya decididas (tokens y estilos, en modo claro y oscuro) para que quien desarrolla empiece un producto o una pantalla con el diseño resuelto, sin rediseñar ni reprogramar lo que ya funcionó.
 
 ## How to create or edit a piece
 

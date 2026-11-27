@@ -32,6 +32,10 @@ describe('the address of a page of the manual', () => {
 		const start = await openManual('', { width: 1440, height: 900 });
 		try {
 			expect(await start.raw.textContent('h1')).toBe('Start');
+			// Telar presents itself by where it comes from
+			const told = (await start.raw.textContent('main'))!;
+			expect(told).toContain('Telar es un sistema de diseño hecho en San Cristóbal de las Casas, Chiapas: tokens y estilos que cada producto consume por tag de Git, en modo claro y oscuro.');
+			expect(told).toContain('Sus principios se abstraen del telar de cintura y de la traza de San Cristóbal de las Casas. Se toma el método, no la forma: ningún motivo, figura ni color de las comunidades entra en Telar.');
 		} finally {
 			await start.close();
 		}
