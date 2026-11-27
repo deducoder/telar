@@ -100,9 +100,7 @@ describe('the live states of a piece, each with its label', () => {
 	it('draws every state for real inside the page of its piece: its check holds inside its own state, and a layer opens with a real tap', async () => {
 		const page = await openPiece('Button', { width: 390, height: 844, touch: true });
 		// The harness gives its pages a camera; the state of the Scanner that is drawn here is the one without it, as in the gallery of the piece
-		await page.raw.context().addInitScript(() => {
-			navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('The person said no', 'NotAllowedError'));
-		});
+		await page.denyCamera();
 		try {
 			for (const piece of pieces) {
 				await page.raw.goto(page.raw.url().replace(/piece=[^&]*/, `piece=${piece.name}`));

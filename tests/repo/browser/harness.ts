@@ -263,6 +263,13 @@ export class FixturePage {
 		}, cut);
 	}
 
+	/** The person says no to the camera, from the next address the page opens. On the prototype, as the camera of WebKit is. */
+	denyCamera(): Promise<void> {
+		return this.context.addInitScript(() => {
+			MediaDevices.prototype.getUserMedia = () => Promise.reject(new DOMException('The person said no', 'NotAllowedError'));
+		});
+	}
+
 	/**
 	 * Waits for the families the page is loading and for the frame that draws them: a measure taken before they arrive is of
 	 * the fallback face, and a piece that measures its own text hears the new face from a ResizeObserver, which runs in that
@@ -291,8 +298,8 @@ function fakeCamera(): void {
 		draw.fillStyle = `hsl(${frame++ % 360} 40% 40%)`;
 		draw.fillRect(0, 0, canvas.width, canvas.height);
 	}, 50);
-	// On the prototype and not on navigator.mediaDevices: WebKit can hand the page its own camera again when the page loads
-	// slowly, and the Scanner then meets one that is denied
+	// On the prototype and not on navigator.mediaDevices: WebKit collects that object when nothing holds it and the page gets a
+	// new one, without what was put on it; the Scanner then meets WebKit's own camera, which is denied
 	MediaDevices.prototype.getUserMedia = async () => canvas.captureStream(20);
 }
 
