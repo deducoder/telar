@@ -894,6 +894,12 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-sidenav a[aria-current="page"]{background:var(--accent-tint);color:var(--accent);font-weight:500}
 .t-sidenav a[aria-current="page"]>.t-ico{color:var(--accent)}
 @media (hover:hover){.t-sidenav a:not([aria-current="page"]):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+/* The finger or the button down marks the link being chosen, the page that is open over its own tint. The ring goes inside: the menu
+   clips what comes out of it. `a:where()` stays under `[data-quiet]`, which hides it */
+.t-sidenav a.is-hover:not([aria-current="page"]){background:color-mix(in srgb,var(--text) 6%,transparent)}
+.t-sidenav a:not([aria-current="page"]):is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-sidenav a[aria-current="page"]:is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,var(--accent-tint))}
+a:where(.t-sidenav a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:-1.5px}
 .t-sidenav .t-badge{background:var(--surface)}
 .t-sidenav-end{margin-top:auto}
 .t-sidenav.is-collapsed :is(.t-sidenav-id>span,a>span:not(.t-badge)){display:none}

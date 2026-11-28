@@ -1,0 +1,111 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
+
+afterAll(closeHarness);
+
+type Page = Awaited<ReturnType<typeof openFixture>>;
+
+const CLEAR = 'rgba(0, 0, 0, 0)';
+
+/** The color the browser computes for a background written with tokens, to compare with what a piece paints. */
+const paint = (page: Page, value: string) =>
+	page.raw.evaluate((value) => {
+		const probe = document.createElement('i');
+		probe.style.background = value;
+		document.querySelector('.telar')!.append(probe);
+		const color = getComputedStyle(probe).backgroundColor;
+		probe.remove();
+		return color;
+	}, value);
+
+/** A share of the text color over a base. */
+const mark = (share: number, base = 'transparent') => `color-mix(in srgb, var(--text) ${share}%, ${base})`;
+
+const background = async (page: Page, selector: string) => (await page.style(selector, ['backgroundColor'])).backgroundColor;
+
+const size = (page: Page, selector: string) => page.raw.locator(selector).evaluate((el) => [el.getBoundingClientRect().width, el.getBoundingClientRect().height, getComputedStyle(el).borderRadius]);
+
+/** What the piece paints while the mouse holds the button down, and its size then. It leaves without releasing over it, so nothing is followed. */
+async function held(page: Page, selector: string) {
+	await page.raw.hover(selector);
+	await page.raw.mouse.down();
+	await page.raw.waitForTimeout(250);
+	const seen = { color: await background(page, selector), size: await size(page, selector), shadow: (await page.style(selector, ['boxShadow'])).boxShadow };
+	await page.raw.mouse.move(1, 1);
+	await page.raw.mouse.up();
+	await page.raw.waitForTimeout(250);
+	return seen;
+}
+
+async function over(page: Page, selector: string) {
+	await page.raw.hover(selector);
+	await page.raw.waitForTimeout(250);
+	const color = await background(page, selector);
+	await page.raw.mouse.move(1, 1);
+	await page.raw.waitForTimeout(250);
+	return color;
+}
+
+/** The ring of the link that has the focus after moving to it with the keyboard. */
+async function ring(page: Page, id: string) {
+	await page.raw.evaluate((id) => {
+		const all = [...document.querySelectorAll<HTMLElement>('a[href]')];
+		const before = all[all.findIndex((one) => one.id === id) - 1];
+		if (before) before.focus();
+		else (document.activeElement as HTMLElement | null)?.blur();
+	}, id);
+	// WebKit skips links with Tab alone
+	await page.raw.keyboard.press(page.engine === 'webkit' ? 'Alt+Tab' : 'Tab');
+	expect(await page.raw.evaluate(() => document.activeElement?.id)).toBe(id);
+	return page.style(`#${id}`, ['outlineStyle', 'outlineWidth', 'outlineOffset']);
+}
+
+/** Telar's ring of 1.5 as this browser computes it (Chromium rounds it to whole pixels on a screen of one dot per pixel), inside or outside the piece. */
+const telarRing = (page: Page, offset: '-1.5px' | '2px') =>
+	page.raw.evaluate((offset) => {
+		const probe = document.createElement('i');
+		probe.style.cssText = `outline:1.5px solid;outline-offset:${offset}`;
+		document.querySelector('.telar')!.append(probe);
+		const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(probe);
+		probe.remove();
+		return { outlineStyle, outlineWidth, outlineOffset };
+	}, offset);
+
+const open = (theme: string, touch = false) => openFixture('PressedLinksFixture', { theme: theme as 'light', touch, width: 390, height: 900 });
+
+describe.each(behaviorThemes)('the link being pressed in %s', (theme) => {
+	it('is marked in the side navigation without changing shape, the page that is open too', async () => {
+		const page = await open(theme);
+		try {
+			for (const [one, base] of [['#side', 'transparent'], ['#side-current', 'var(--accent-tint)']]) {
+				const rest = await size(page, one);
+				const pressed = await held(page, one);
+				expect(pressed.color, one).toBe(await paint(page, mark(12, base)));
+				expect(pressed.size, one).toEqual(rest);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('shows a softer mark under a pointer in the side navigation, and none on the page that is open', async () => {
+		const page = await open(theme);
+		try {
+			expect(await background(page, '#side')).toBe(CLEAR);
+			expect(await over(page, '#side')).toBe(await paint(page, mark(6)));
+			expect(await over(page, '#side-current')).toBe(await paint(page, 'var(--accent-tint)'));
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('draws the whole ring of a link of the side navigation inside it, and none where the product asks for quiet', async () => {
+		const page = await open(theme);
+		try {
+			expect(await ring(page, 'side')).toEqual(await telarRing(page, '-1.5px'));
+			expect((await ring(page, 'side-quiet')).outlineStyle).toBe('none');
+		} finally {
+			await page.close();
+		}
+	});
+});
