@@ -11,7 +11,11 @@
 			<h4>Opciones</h4>
 			<span>Título de hoja</span>
 		</div>
-		<span></span>
+		<button class="t-iconbtn t-iconbtn--primary" aria-label="Listo">
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true">
+				<path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z" />
+			</svg>
+		</button>
 	</div>
 	<div class="body">
 		<div style="display:flex;flex-direction:column;gap:8px">
@@ -37,5 +41,4 @@
 			</label>
 		</div>
 	</div>
-	<button class="t-btn t-btn--primary t-btn--block">Listo</button>
 </div>

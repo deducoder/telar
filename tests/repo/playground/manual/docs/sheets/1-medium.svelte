@@ -11,7 +11,11 @@
 			<h4>Título de hoja</h4>
 			<span>Subtítulo</span>
 		</div>
-		<span></span>
+		<button class="t-iconbtn t-iconbtn--primary" aria-label="Guardar">
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true">
+				<path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z" />
+			</svg>
+		</button>
 	</div>
 	<div class="t-field">
 		<label class="t-label">Nombre</label>
@@ -23,5 +27,4 @@
 			<a class="t-dl-row" href="#">Detalles<svg aria-hidden="true" class="t-ico" viewBox="0 -960 960 960"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"></path></svg></a>
 		</div>
 	</div>
-	<button class="t-btn t-btn--primary t-btn--block">Guardar</button>
 </div>

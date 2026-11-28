@@ -11,7 +11,11 @@
 			<h4>Título de hoja</h4>
 			<span>Subtítulo</span>
 		</div>
-		<span></span>
+		<button class="t-iconbtn t-iconbtn--primary" aria-label="Guardar">
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true">
+				<path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z" />
+			</svg>
+		</button>
 	</div>
 	<div class="body">
 		<div class="t-field">
@@ -33,5 +37,4 @@
 			<input class="t-input" value="A-01" />
 		</div>
 	</div>
-	<button class="t-btn t-btn--primary t-btn--block">Guardar</button>
 </div>
