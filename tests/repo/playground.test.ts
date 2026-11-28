@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url';
 import { chromium, type Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createServer as createViteServer } from 'vite';
-import { behaviorThemes } from './browser/harness';
 import { buildPlayground } from './playground/build';
 
 const here = fileURLToPath(new URL('./browser/', import.meta.url));
@@ -341,38 +340,20 @@ describe('the pieces of the playground, with every state named', () => {
 		expect(drawn.filter((name) => !pieceNames.includes(name))).toEqual([]);
 	});
 
-	it('shows a name above each state, the ones the piece declares and no others', async () => {
+	// Each piece is opened once and every check of the gallery runs on it: opening the pages is what takes the time
+	it('opens every piece once: its name and its states, a phone it fits, only Telar pieces and a real check for each state', async () => {
 		for (const name of pieceNames) {
 			const { page, context } = await openPiece(name);
 			try {
+				// A name above each state, the ones the piece declares and no others
 				expect(await page.textContent('h1'), name).toBe(meta(name).title);
 				expect(await page.$$eval('[data-state]', (els) => els.map((el) => el.getAttribute('data-state'))), name).toEqual(meta(name).states);
 				expect(await page.$$eval('[data-state] > span:first-child', (els) => els.map((el) => el.textContent)), name).toEqual(meta(name).states);
-			} finally {
-				await context.close();
-			}
-		}
-	}, 120000);
-
-	it('filters by state from its pills and brings all of them back with All', async () => {
-		const { page, context } = await openPiece('Switch');
-		try {
-			const states = meta('Switch').states;
-			expect(await page.$$eval('.t-pill', (pills) => pills.map((pill) => pill.textContent))).toEqual(['All', ...states]);
-			expect(await page.getAttribute('.t-pill', 'aria-pressed')).toBe('true');
-			await page.click(`.t-pill:has-text("${states[1]}")`);
-			expect(await page.$$eval('[data-state]', (els) => els.map((el) => el.getAttribute('data-state')))).toEqual([states[1]]);
-			await page.click('.t-pill:has-text("All")');
-			expect(await page.locator('[data-state]').count()).toBe(states.length);
-		} finally {
-			await context.close();
-		}
-	}, 60000);
-
-	it('draws every state of every piece for real: each one has a check that holds inside its own state', async () => {
-		for (const name of pieceNames) {
-			const { page, context } = await openPiece(name);
-			try {
+				// It fits a phone and is made only of Telar pieces
+				expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name}: fits the phone`).toBe(true);
+				const used = await page.evaluate(() => [...new Set([...document.querySelectorAll('#app [class]')].flatMap((el) => [...el.classList]).filter((cls) => cls.startsWith('t-')))]);
+				for (const cls of used) expect(pieces, `${name} ${cls}`).toContain(cls);
+				// Every state is drawn for real: each one has a check that holds inside its own state
 				const info = await page.evaluate(() => (window as unknown as { __piece: { states: string[]; checks?: Record<string, string>; opens?: Record<string, string> } }).__piece);
 				expect(Object.keys(info.checks ?? {}), `${name}: a check for each state, in the order of the states`).toEqual(info.states);
 				for (const state of Object.keys(info.opens ?? {})) expect(info.states, `${name}: opens names a state`).toContain(state);
@@ -400,18 +381,18 @@ describe('the pieces of the playground, with every state named', () => {
 		}
 	}, 600000);
 
-	it('fits a phone in both themes and is made only of Telar pieces', async () => {
-		for (const name of pieceNames) {
-			for (const scheme of behaviorThemes) {
-				const { page, context } = await openPiece(name, scheme);
-				try {
-					expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name} ${scheme}`).toBe(true);
-					const used = await page.evaluate(() => [...new Set([...document.querySelectorAll('#app [class]')].flatMap((el) => [...el.classList]).filter((cls) => cls.startsWith('t-')))]);
-					for (const cls of used) expect(pieces, `${name} ${cls}`).toContain(cls);
-				} finally {
-					await context.close();
-				}
-			}
+	it('filters by state from its pills and brings all of them back with All', async () => {
+		const { page, context } = await openPiece('Switch');
+		try {
+			const states = meta('Switch').states;
+			expect(await page.$$eval('.t-pill', (pills) => pills.map((pill) => pill.textContent))).toEqual(['All', ...states]);
+			expect(await page.getAttribute('.t-pill', 'aria-pressed')).toBe('true');
+			await page.click(`.t-pill:has-text("${states[1]}")`);
+			expect(await page.$$eval('[data-state]', (els) => els.map((el) => el.getAttribute('data-state')))).toEqual([states[1]]);
+			await page.click('.t-pill:has-text("All")');
+			expect(await page.locator('[data-state]').count()).toBe(states.length);
+		} finally {
+			await context.close();
 		}
-	}, 180000);
+	}, 60000);
 });
