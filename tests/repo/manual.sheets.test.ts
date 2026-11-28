@@ -51,4 +51,14 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(code).toMatch(/components\/Sheet\.svelte/);
 		expect(code).toMatch(/doneDisabled=\{/);
 	});
+	it('says how to put one action in the head of a sheet with no check, with its row, its rule and an example of the real sheet', () => {
+		expect(said.join('\n')).toMatch(/con headAction/);
+		expect(rows.find((row) => row[0] === 'Arriba a la derecha, sin check')?.[1]).toMatch(/Una sola acción sobre lo que la hoja muestra/);
+		expect(rules.join('\n')).toMatch(/Una hoja de consulta, sin check, puede llevar a la derecha de la cabecera una sola acción sobre lo que muestra/);
+		expect(blocks.some((block) => block.type === 'demo' && block.id === 'head-action')).toBe(true);
+		const code = examples.find((one) => one.id === 'head-action')?.code ?? '';
+		expect(code).toMatch(/components\/Sheet\.svelte/);
+		expect(code).toMatch(/headAction=\{/);
+		expect(code).not.toMatch(/doneLabel|navigator\./);
+	});
 });

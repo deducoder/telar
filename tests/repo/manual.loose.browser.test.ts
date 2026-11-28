@@ -81,5 +81,29 @@ for (const theme of behaviorThemes) {
 				await page.close();
 			}
 		}, 90000);
+
+		it('answers the action in the head of the sheet that only shows a detail', async () => {
+			const page = await openManual('components/sheets', { width: 390, height: 844, touch: true, theme });
+			try {
+				const demo = page.raw.locator('[data-demo="head-action"]');
+				await demo.scrollIntoViewIfNeeded();
+				await demo.locator('[data-stage] button').first().click();
+				const action = demo.locator('.t-sheet-head [aria-label="Compartir"]');
+				await action.waitFor({ state: 'visible' });
+				await page.raw.waitForTimeout(500);
+				const answer = demo.locator('.t-sheet [role="status"]');
+				expect((await answer.textContent())!.trim()).toBe('');
+				await action.tap();
+				await expect.poll(async () => (await answer.textContent())!.trim()).toBe('Aquí el producto comparte el elemento.');
+				// Closed and opened again, it starts without an answer
+				await demo.locator('.t-sheet-head [aria-label="Cerrar"]').click();
+				await demo.locator('.t-sheet').waitFor({ state: 'detached' });
+				await demo.locator('[data-stage] button').first().click();
+				await action.waitFor({ state: 'visible' });
+				expect((await answer.textContent())!.trim()).toBe('');
+			} finally {
+				await page.close();
+			}
+		}, 90000);
 	});
 }

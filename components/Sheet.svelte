@@ -64,6 +64,8 @@
 		/** Where the form goes without script, and how. */
 		formaction?: string;
 		formmethod?: string;
+		/** The one action on the right of the head of a sheet with no check, facing close or back: an icon button with this path of a 960 icon, named by `label`. With `doneLabel` the check takes its place. */
+		headAction?: { icon: string; label: string; onclick: () => void };
 		/** @internal Only for SidePanel, whose tablet sheet has the view mode at the right of the head (15c Desktop screens, Modo de vista): not public API. */
 		internalHeadEnd?: Snippet;
 		children: Snippet;
@@ -87,6 +89,7 @@
 		onsubmit,
 		formaction,
 		formmethod,
+		headAction,
 		internalHeadEnd,
 		doneLabel,
 		doneDisabled = false,
@@ -487,6 +490,10 @@
 				}}
 			>
 				{#if waiting}<span class="t-spin" aria-hidden="true"></span>{:else}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHECK} /></svg>{/if}
+			</button>
+		{:else if headAction}
+			<button type="button" class="t-iconbtn" aria-label={headAction.label} aria-disabled={busy ? 'true' : undefined} onclick={() => !busy && headAction.onclick()}>
+				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={headAction.icon} /></svg>
 			</button>
 		{:else if internalHeadEnd}{@render internalHeadEnd()}{:else}<span></span>{/if}
 	</div>
