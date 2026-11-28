@@ -18,3 +18,74 @@ describe('ActionSheet with a finger', () => {
 		}
 	});
 });
+
+describe('the option chosen in the action sheet', () => {
+	const SECOND = '.t-actsheet>button:nth-of-type(2)';
+	type Page = Awaited<ReturnType<typeof openFixture>>;
+
+	/** A sheet whose exit lasts long enough to look at it while it leaves. */
+	async function slow(props: Record<string, unknown> = {}) {
+		const page = await openFixture('ActionSheetFixture', { width: 360, height: 760, touch: true, props: { states: true, ...props } });
+		await page.raw.waitForSelector(SECOND);
+		await page.raw.waitForTimeout(500);
+		await page.evaluate(`document.querySelector('.telar').style.setProperty('--motion-exit', '1500ms')`);
+		return page;
+	}
+	const marked = (page: Page) =>
+		page.evaluate<string[]>(`[...document.querySelectorAll('.t-actsheet>button')].filter((b) => getComputedStyle(b).backgroundColor !== 'rgba(0, 0, 0, 0)').map((b) => b.textContent)`);
+	const gone = (page: Page) => page.raw.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+
+	it('stays marked until the sheet is gone, and the action does not wait for it', async () => {
+		const page = await slow();
+		try {
+			await page.raw.tap(SECOND);
+			expect(await page.evaluate(`document.querySelector('#chosen').textContent`)).toBe('b');
+			expect(await marked(page)).toEqual(['Second']);
+			await page.raw.waitForTimeout(600);
+			expect(await marked(page)).toEqual(['Second']);
+			await gone(page);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is not marked when the sheet is opened again', async () => {
+		const page = await slow();
+		try {
+			await page.raw.tap(SECOND);
+			await gone(page);
+			await page.raw.tap('#again');
+			await page.raw.waitForSelector(SECOND);
+			expect(await marked(page)).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is not marked when the sheet is opened again while it is leaving', async () => {
+		const page = await slow();
+		try {
+			await page.raw.tap(SECOND);
+			await page.raw.waitForTimeout(200);
+			// The veil that is leaving is over the button of the product, as a script of the product would not care.
+			await page.evaluate(`document.querySelector('#again').click()`);
+			await page.raw.waitForTimeout(100);
+			expect(await page.evaluate(`!!document.querySelector('[role="dialog"]')`)).toBe(true);
+			expect(await marked(page)).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is not marked when the product keeps the sheet open', async () => {
+		const page = await slow({ reopen: true });
+		try {
+			await page.raw.tap(SECOND);
+			await page.raw.waitForTimeout(200);
+			expect(await page.evaluate(`!!document.querySelector('[role="dialog"]')`)).toBe(true);
+			expect(await marked(page)).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
+});

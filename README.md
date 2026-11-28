@@ -106,7 +106,7 @@ import ActionSheet from "telar/components/ActionSheet.svelte";
 
 Textos del producto: `title`, `closeLabel`, `label` y el `label` de cada acción en `actions`. El elemento que lo abre llega por el snippet `trigger`.
 
-Hoja de acciones de pantalla chica. Cada acción lleva `value`, `label`, `danger`, `icon`, `off` y `reason` opcionales; `onselect` recibe el `value`. Una acción con `off` es una opción que ahora no aplica: sigue la misma regla que en Menu.
+Hoja de acciones de pantalla chica. Cada acción lleva `value`, `label`, `danger`, `icon`, `off` y `reason` opcionales; `onselect` recibe el `value`. Una acción con `off` es una opción que ahora no aplica: sigue la misma regla que en Menu. La opción se marca con el cursor encima y al presionarla, en rojo si es `danger`; la elegida sigue marcada mientras la hoja baja, sin que `onselect` espere. Con teclado se ve el anillo de la opción con el foco.
 
 ### Board
 
