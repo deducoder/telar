@@ -760,6 +760,9 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-tracker.is-many .t-tracker-t{gap:0}
 .t-tracker small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-tracker>.t-ico{color:var(--text-muted);flex:none}
+.t-tracker.is-hover{background:color-mix(in srgb,var(--text) 6%,var(--surface-raised))}@media (hover:hover){.t-tracker:hover{background:color-mix(in srgb,var(--text) 6%,var(--surface-raised))}}
+.t-tracker:is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,var(--surface-raised))}
+a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px}
 
 /* Row and photo card that sell (canvas v140) */
 .t-iconbtn--primary{background:var(--accent);color:var(--on-accent)}
@@ -894,6 +897,12 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-sidenav a[aria-current="page"]{background:var(--accent-tint);color:var(--accent);font-weight:500}
 .t-sidenav a[aria-current="page"]>.t-ico{color:var(--accent)}
 @media (hover:hover){.t-sidenav a:not([aria-current="page"]):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+/* The finger or the button down marks the link being chosen, the page that is open over its own tint. The ring goes inside: the menu
+   clips what comes out of it. `a:where()` stays under `[data-quiet]`, which hides it */
+.t-sidenav a.is-hover:not([aria-current="page"]){background:color-mix(in srgb,var(--text) 6%,transparent)}
+.t-sidenav a:not([aria-current="page"]):is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-sidenav a[aria-current="page"]:is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,var(--accent-tint))}
+a:where(.t-sidenav a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:-1.5px}
 .t-sidenav .t-badge{background:var(--surface)}
 .t-sidenav-end{margin-top:auto}
 .t-sidenav.is-collapsed :is(.t-sidenav-id>span,a>span:not(.t-badge)){display:none}
@@ -950,6 +959,11 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-wrow>.t-ico{color:var(--text-muted)}
 .t-wrow .t-badge--muted{background:var(--surface)}
 .t-wrow[aria-current="true"]{background:var(--accent-tint);box-shadow:inset 0 0 0 1.5px var(--accent)}
+/* A wide row mixes toward its state as every row of an opaque color; the chosen one over its tint, keeping its edge, and with no mark under a pointer */
+.t-wrow.is-hover:not([aria-current="true"]){background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){.t-wrow:not([aria-current="true"]):hover{background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
+.t-wrow:not([aria-current="true"]):is(:active,.is-active){background:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
+.t-wrow[aria-current="true"]:is(:active,.is-active){background:color-mix(in srgb,var(--accent-tint) 88%,var(--state-to))}
+a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-num{text-align:right;font-variant-numeric:tabular-nums}
 .t-week{display:flex;flex-direction:column;gap:8px}
 .t-toolbar>div:has(>.t-seg){width:300px}
@@ -1013,6 +1027,11 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-toc a[aria-current]{border-left-color:var(--accent);color:var(--accent);font-weight:500}
 .t-toc--sheet a{padding:12px 16px;font-size:15px;line-height:22px}
 .t-toc--sheet a.t-toc-sub{padding-left:32px}
+/* The mark of a link under a pointer and being pressed: rounded away from the line at its left, which stays straight */
+.t-toc a{border-radius:0 var(--radius-photo) var(--radius-photo) 0}
+.t-toc a.is-hover{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-toc a:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+.t-toc a:is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
+a:where(.t-toc a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:-1.5px}
 .t-tocrow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 16px;border:0;border-radius:var(--radius-pill);background:var(--surface-alt);color:var(--text);text-align:left;cursor:pointer}
 .t-tocrow>span{flex:1;display:flex;flex-direction:column;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-tocrow b{font:500 15px/22px var(--font-text);color:var(--text)}
@@ -1042,6 +1061,7 @@ button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) 12%,transpa
 @media (hover:hover){.t-toc.t-tocbar-list a:hover{background:color-mix(in srgb,var(--text) 6%,var(--surface-raised))}}
 .t-toc.t-tocbar-list a:active{background:color-mix(in srgb,var(--text) 12%,var(--surface-raised))}
 .t-toc.t-tocbar-list a[aria-current]{background:color-mix(in srgb,var(--accent) 12%,var(--surface-raised));color:var(--accent)}
+.t-toc.t-tocbar-list a[aria-current]:is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,color-mix(in srgb,var(--accent) 12%,var(--surface-raised)))}
 
 /* Command palette: its field and its results are two pieces that float at the top of the dimmed page. What holds them draws
    nothing and takes no touch, so a touch around them, between them too, is a touch on the veil */
