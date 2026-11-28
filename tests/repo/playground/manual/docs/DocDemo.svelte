@@ -68,6 +68,11 @@
 	.demo:not(:has(:global([aria-modal='true']), :global(.t-menu-wrap:not(.is-closed)))) {
 		isolation: isolate;
 	}
+	/* A menu hangs from its button past the edge of its example: while it is open, neither the box nor the stage cuts it */
+	.demo:has(:global(.t-menu-wrap:not(.is-closed))),
+	.demo:has(:global(.t-menu-wrap:not(.is-closed))) .stage {
+		overflow: visible;
+	}
 	.stage {
 		display: flex;
 		flex-direction: column;

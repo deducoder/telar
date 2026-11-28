@@ -130,5 +130,24 @@ for (const theme of behaviorThemes) {
 				}
 			}, 120000);
 		}
+
+		it('shows every option of the menu an example opens on desktop', async () => {
+			const page = await openManual('components/surfaces', { width: 1280, height: 750, theme });
+			try {
+				const demo = page.raw.locator('[data-demo="action-sheet"]');
+				await demo.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+				await demo.locator('[data-stage] button').first().click();
+				const menu = demo.locator('.t-menu-wrap:not(.is-closed) > .t-menu');
+				await menu.waitFor({ state: 'visible' });
+				await page.raw.waitForTimeout(600);
+				const options = await menu.locator('[role="menuitem"]').evaluateAll((items) => items.map((item) => {
+					const box = item.getBoundingClientRect();
+					return [item.textContent!.trim(), item.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))];
+				}));
+				expect(options).toEqual([['Editar', true], ['Duplicar', true], ['Compartir', true], ['Eliminar', true]]);
+			} finally {
+				await page.close();
+			}
+		}, 90000);
 	});
 }
