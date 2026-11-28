@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './hold.js';
 	interface Item {
 		href: string;
 		label: string;

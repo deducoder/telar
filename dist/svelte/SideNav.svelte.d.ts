@@ -1,3 +1,4 @@
+import './hold.js';
 interface Item {
     href: string;
     label: string;

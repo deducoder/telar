@@ -51,7 +51,7 @@ Si no usas esa acción, carga la llave a mano con `ssh-agent`, también antes de
 
 La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.7.0"`.
 
-El paquete publica solo cuatro entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
+El paquete publica solo cinco entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js`, `telar/hold.js` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
 
 Telar trae dos dependencias de ejecución, ambas con versión exacta y sin acción tuya: `qrcode-generator` (MIT), que usa solo `CodeDisplay` para dibujar el QR como SVG en el navegador, sin red; y `jsqr` (Apache-2.0), que usa solo `Scanner` y se carga únicamente cuando el navegador no tiene `BarcodeDetector`.
 

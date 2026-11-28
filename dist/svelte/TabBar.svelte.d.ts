@@ -1,3 +1,4 @@
+import './hold.js';
 interface Tab {
     href: string;
     label: string;

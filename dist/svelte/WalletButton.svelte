@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './hold.js';
 	interface Image {
 		light: string;
 		dark: string;

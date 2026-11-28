@@ -1,3 +1,4 @@
+import './hold.js';
 interface Props {
     /** The name of the language button. */
     langLabel: string;

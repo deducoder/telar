@@ -1,3 +1,4 @@
+import './hold.js';
 interface Props {
     /** Where the pill leads: the screen of the process, or the history when there are many. */
     href: string;

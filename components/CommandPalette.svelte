@@ -18,6 +18,7 @@
 </script>
 
 <script lang="ts">
+	import './hold.js';
 	import { tick, untrack } from 'svelte';
 	import { find, mark } from './command-palette';
 	import Layer, { layerIsOpen } from './Layer.svelte';

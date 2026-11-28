@@ -14,6 +14,7 @@ export interface PaletteEntry {
     /** The name of the group a result is read in: "Pages". */
     kind?: string;
 }
+import './hold.js';
 interface Props {
     open?: boolean;
     /** What the palette is for a screen reader, and the name of its field. */

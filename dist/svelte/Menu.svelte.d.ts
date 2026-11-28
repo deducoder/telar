@@ -1,3 +1,4 @@
+import './hold.js';
 import type { Snippet } from 'svelte';
 interface Item {
     value: string;

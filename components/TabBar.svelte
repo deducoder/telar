@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './hold.js';
 	import { MediaQuery } from 'svelte/reactivity';
 
 	interface Tab {

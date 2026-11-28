@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './hold.js';
 	import type { Snippet } from 'svelte';
 	import { tick } from 'svelte';
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './hold.js';
 	import type { Snippet } from 'svelte';
 	import Layer from './Layer.svelte';
 	import { createDetector, type Detector } from './scanner-detect';
