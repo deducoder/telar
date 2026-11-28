@@ -198,6 +198,47 @@ describe('Sheet with a check', () => {
 	}
 });
 
+describe('Sheet with its check disabled', () => {
+	const sent = (page: Awaited<ReturnType<typeof openFixture>>) => page.evaluate(() => (window as unknown as { __sent: string[] }).__sent);
+	const check = '.t-sheet-head .t-iconbtn--primary';
+
+	it('sends nothing with a tap or with Enter in a single-line field, also with formaction, until it is enabled', async () => {
+		const page = await openFixture('SheetOffFixture', { width: 390, height: 700 });
+		try {
+			// A required field left empty: a disabled check does not even ask the browser to validate it
+			await page.evaluate(() => document.addEventListener('invalid', () => (window as unknown as { __sent: string[] }).__sent.push('invalid'), true));
+			await page.raw.click('#name');
+			await page.raw.keyboard.press('Enter');
+			await page.raw.click(check, { force: true });
+			expect(await sent(page)).toEqual([]);
+			await page.raw.fill('#name', 'Ana');
+			await page.raw.click('#name');
+			await page.raw.keyboard.press('Enter');
+			expect(await sent(page)).toEqual([]);
+			await page.evaluate(() => (window as unknown as { __enable: () => void }).__enable());
+			await page.raw.click('#name');
+			await page.raw.keyboard.press('Enter');
+			await page.raw.click(check);
+			expect(await sent(page)).toEqual(['Save /save', 'Save /save']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('leaves the other submit buttons of the body sending as always, with their own formaction too', async () => {
+		const page = await openFixture('SheetOffFixture', { width: 390, height: 700 });
+		try {
+			await page.raw.fill('#name', 'Ana');
+			await page.raw.click(check, { force: true });
+			await page.raw.click('.t-sheet .body button:text("Preview")');
+			await page.raw.click('.t-sheet .body button:text("Remove")');
+			expect(await sent(page)).toEqual(['Preview /save', 'Remove /remove']);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('Sheet that is saving', () => {
 	for (const theme of behaviorThemes) {
 		it(`draws the indicator of the check in the color of the check, 20 px, after 300 ms, in ${theme}`, async () => {
