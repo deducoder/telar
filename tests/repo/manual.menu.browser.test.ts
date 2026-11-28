@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openManual, type FixturePage } from './browser/harness';
+import { closeHarness, openManual, type FixturePage, behaviorThemes } from './browser/harness';
 
 afterAll(closeHarness);
 
@@ -181,7 +181,7 @@ const screens = [
 ] as const;
 
 describe('the headers of the two sections, always in view', () => {
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		for (const { place, width, height, touch } of screens) {
 			it(`stay whole, with nothing over or beside them, at every place the menu is scrolled to, with either section open (${width}, ${theme})`, async () => {
 				for (const [path, open] of [['start', 'Foundations'], ['components/selection', 'Components']] as const) {

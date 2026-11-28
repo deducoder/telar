@@ -1,10 +1,10 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 describe('copy button of the code display', () => {
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		it(`looks 40 px and takes a touch within 44 px (${theme})`, async () => {
 			const page = await openFixture('CodeFixture', { theme, touch: true });
 			try {

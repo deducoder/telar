@@ -1,10 +1,10 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 describe('NumberPair in a real browser', () => {
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		it(`draws two steppers of the same width with 8 between them, and the help follows the values (${theme})`, async () => {
 			const page = await openFixture('NumberPairFixture', { theme });
 			try {

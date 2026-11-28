@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openManual, type FixturePage } from './browser/harness';
+import { closeHarness, openManual, type FixturePage, behaviorThemes } from './browser/harness';
 
 afterAll(closeHarness);
 
@@ -15,7 +15,7 @@ async function recordClipboard(page: FixturePage) {
 	return () => page.raw.evaluate(() => (window as unknown as { __copied?: string }).__copied ?? '');
 }
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	for (const [name, size] of [['a desktop', { width: 1440, height: 900 }], ['a phone', { width: 390, height: 844, touch: true }]] as const) {
 		const phone = name === 'a phone';
 		describe(`the code of an example in the manual, on ${name} (${theme})`, () => {
@@ -124,7 +124,7 @@ for (const theme of ['light', 'dark'] as const) {
 	}
 }
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	describe(`the code of an example in the manual, at the size of its text on the phone (${theme})`, () => {
 		it('shows the code of Variants of Buttons no bigger than the text of the page: the size of the code of the manual, which the phone never enlarges', async () => {
 			const page = await openManual('components/buttons', { theme, width: 390, height: 844, touch: true });
@@ -171,7 +171,7 @@ const toggleOf = (page: FixturePage, id: string) =>
 			};
 		});
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	for (const [name, size] of [['a phone', { width: 390, height: 844, touch: true }], ['a desktop', { width: 1440, height: 900 }]] as const) {
 		const phone = name === 'a phone';
 		describe(`the code toggle of an example in the manual, on ${name} (${theme})`, () => {

@@ -1,11 +1,11 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 const phone = { width: 360, height: 760, touch: true } as const;
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	describe(`FlowScreen (${theme})`, () => {
 		it('has the three fixed zones: back and help on top 8 from the edge, content, and the actions below', async () => {
 			const page = await openFixture('FlowFixture', { theme, ...phone });

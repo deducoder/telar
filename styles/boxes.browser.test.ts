@@ -1,10 +1,10 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 describe('box sizing inside the telar root', () => {
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		it(`a field counts its border and padding inside its width (${theme})`, async () => {
 			const page = await openFixture('BoxesFixture', { width: 360, height: 760, theme });
 			try {

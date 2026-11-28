@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, nativeTouch, openFixture, type FixturePage } from '../tests/repo/browser/harness';
+import { closeHarness, nativeTouch, openFixture, type FixturePage, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -32,7 +32,7 @@ async function swipeLeft(page: FixturePage, distance: number): Promise<void> {
 	}
 }
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	describe(`CardRow (${theme})`, () => {
 		it('stops a horizontal swipe with a card aligned to the start, 16 from the edge', async () => {
 			const page = await openFixture('CardRowFixture', { theme, width: 390, touch: nativeTouch() });

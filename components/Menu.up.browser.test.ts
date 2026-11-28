@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -125,7 +125,7 @@ describe('menu folding back into its button', () => {
 	});
 });
 
-describe.each(['light', 'dark'])('menu trigger while the menu is open (%s)', (theme) => {
+describe.each(behaviorThemes)('menu trigger while the menu is open (%s)', (theme) => {
 	it('is pressed, like 05 Interaction states, and goes back to normal when it closes', async () => {
 		const page = await openFixture('MenuFixture', { width: 360, height: 700, theme });
 		try {

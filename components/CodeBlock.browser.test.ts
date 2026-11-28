@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture, type FixturePage } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, type FixturePage, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -22,7 +22,7 @@ async function watchClipboard(page: FixturePage): Promise<() => Promise<string>>
 	return () => page.raw.evaluate(() => (window as unknown as { __copied?: string }).__copied ?? '');
 }
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	for (const [name, size] of [['a desktop', { width: 1440, height: 800 }], ['a phone', { width: 390, height: 844, touch: true }]] as const) {
 		describe(`the code block on ${name} (${theme})`, () => {
 			const compact = name === 'a phone' ? 'true' : 'false';

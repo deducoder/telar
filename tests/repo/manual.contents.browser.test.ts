@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openManual, openPiece, type FixturePage } from './browser/harness';
+import { closeHarness, openManual, openPiece, type FixturePage, behaviorThemes } from './browser/harness';
 
 afterAll(closeHarness);
 
@@ -16,7 +16,7 @@ const topOf = (page: FixturePage, id: string) => page.raw.evaluate((target) => d
 const scrollTo = (page: FixturePage, y: number) => page.raw.evaluate((to) => window.scrollTo({ top: to, behavior: 'instant' }), y);
 const yOf = (page: FixturePage, id: string, margin: number) => page.raw.evaluate(([target, gap]) => document.getElementById(target as string)!.getBoundingClientRect().top + window.scrollY - (gap as number), [id, margin]);
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	describe(`On this page in the manual on a desktop (${theme})`, () => {
 		it('is the rail at the right, 224 wide, with a link for each h2 and h3 of the page', async () => {
 			const page = await openManual('foundations/screen-flows', { width: 1440, height: 900, theme });

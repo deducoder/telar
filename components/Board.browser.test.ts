@@ -1,12 +1,12 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 const noScroll = (page: Awaited<ReturnType<typeof openFixture>>, width: number) =>
 	page.evaluate(() => document.documentElement.scrollWidth).then((w) => expect(w).toBeLessThanOrEqual(width));
 
-for (const theme of ['light', 'dark']) {
+for (const theme of behaviorThemes) {
 	describe(`Board (${theme})`, () => {
 		it('shares the width in three columns of 365 at 1440', async () => {
 			const page = await openFixture('BoardFixture', { theme, width: 1440, height: 900 });

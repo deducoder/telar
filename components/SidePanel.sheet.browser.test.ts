@@ -1,11 +1,11 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 const phone = { width: 390, height: 844, touch: true } as const;
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	describe(`the decisions of a detail sheet (${theme})`, () => {
 		it('puts two decisions at the end of the content in two columns, the secondary at the left, inside what scrolls', async () => {
 			const page = await openFixture('SidePanelFixture', { ...phone, theme });

@@ -1,10 +1,10 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 describe('terms, accept line and icon circle', () => {
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		it(`sets legal titles in serif 20/28, body in sans 15/24 and 24 between sections (${theme})`, async () => {
 			const page = await openFixture('TermsFixture', { theme });
 			try {

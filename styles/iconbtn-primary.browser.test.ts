@@ -1,12 +1,12 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 const settled = (page: Awaited<ReturnType<typeof openFixture>>) => page.raw.waitForFunction(() => document.getAnimations().every((one) => one.playState !== 'running'));
 const fill = async (page: Awaited<ReturnType<typeof openFixture>>, selector: string) => (await page.style(selector, ['backgroundColor'])).backgroundColor;
 
-describe.each(['light', 'dark'])('primary icon button in %s', (theme) => {
+describe.each(behaviorThemes)('primary icon button in %s', (theme) => {
 	it('hovers like the primary button, over the accent', async () => {
 		const page = await openFixture('IconPrimaryFixture', { theme });
 		try {
@@ -37,7 +37,7 @@ describe.each(['light', 'dark'])('primary icon button in %s', (theme) => {
 	});
 });
 
-describe.each(['light', 'dark'])('busy primary icon button in %s', (theme) => {
+describe.each(behaviorThemes)('busy primary icon button in %s', (theme) => {
 	it('keeps the fill and the size of the one at rest, draws the spin in its text color and ignores the pointer', async () => {
 		const page = await openFixture('IconBusyFixture', { theme });
 		try {

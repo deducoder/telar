@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -37,7 +37,7 @@ describe('menu placement', () => {
 	});
 });
 
-for (const theme of ['light', 'dark']) {
+for (const theme of behaviorThemes) {
 	describe(`menu disabled option (${theme})`, () => {
 		async function withOff(off: string) {
 			const page = await openFixture('MenuFixture', { theme, width: 360, height: 760, props: { off } });

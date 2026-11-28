@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openManual } from './browser/harness';
+import { closeHarness, openManual, behaviorThemes } from './browser/harness';
 
 afterAll(closeHarness);
 
-const themes = ['light', 'dark'] as const;
+const themes = behaviorThemes;
 
 describe('the search of the manual on a desktop', () => {
 	for (const theme of themes) {

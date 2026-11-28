@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	describe(`the public page header (${theme})`, () => {
 		it('puts the language at the left and the history at the right, loose icon buttons, with no bar and no background', async () => {
 			const page = await openFixture('PubheadFixture', { theme, width: 360, height: 400 });

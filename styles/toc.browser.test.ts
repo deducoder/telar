@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -8,7 +8,7 @@ const colorOf = (variable: string) => `(() => { const p = document.createElement
 const backgroundOf = (variable: string) => `(() => { const p = document.createElement('i'); p.style.backgroundColor = 'var(${variable})'; document.querySelector('.telar').append(p); const c = getComputedStyle(p).backgroundColor; p.remove(); return c; })()`;
 
 describe('On this page, the rail', () => {
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		for (const width of [390, 1440]) {
 			it(`draws the heading muted, the sections muted with a line at the left and the sub-sections indented, ${theme} at ${width}`, async () => {
 				const page = await openFixture('TocFixture', { theme, width });
@@ -55,7 +55,7 @@ describe('On this page, the rail', () => {
 });
 
 describe('On this page, the sheet and the row of the phone', () => {
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		for (const width of [390, 1440]) {
 			it(`gives each section of the sheet 46 of height and indents the sub-sections 32, ${theme} at ${width}`, async () => {
 				const page = await openFixture('TocFixture', { theme, width });

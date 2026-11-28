@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openPiece } from './browser/harness';
+import { closeHarness, openPiece, behaviorThemes } from './browser/harness';
 
 afterAll(closeHarness);
 
-for (const theme of ['light', 'dark']) {
+for (const theme of behaviorThemes) {
 	describe(`the Locked row page of the manual (${theme})`, () => {
 		it('shows the locked row in the two states the canvas draws, live', async () => {
 			const page = await openPiece('LockedRow', { width: 1440, height: 900, theme });

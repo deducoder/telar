@@ -1,12 +1,12 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 const phone = { width: 360, height: 760 } as const;
 
 describe('CodeDisplay as a QR only', () => {
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		it(`shows a 200 QR with its destination under it in 13 muted, the pills across and Descargar as the check of the sheet (${theme})`, async () => {
 			const page = await openFixture('QrOnlyFixture', { theme, ...phone });
 			try {

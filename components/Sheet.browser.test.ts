@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, nativeTouch, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, nativeTouch, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -170,7 +170,7 @@ describe('Sheet with a check', () => {
 		}
 	});
 
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		it(`draws the check over the accent with no shadow, and no fixed action, in ${theme}`, async () => {
 			const page = await openFixture('SheetFormFixture', { theme, width: 390, height: 700 });
 			try {
@@ -199,7 +199,7 @@ describe('Sheet with a check', () => {
 });
 
 describe('Sheet that is saving', () => {
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		it(`draws the indicator of the check in the color of the check, 20 px, after 300 ms, in ${theme}`, async () => {
 			const page = await openFixture('SheetFormFixture', { theme, width: 390, height: 700, props: { busy: true } });
 			try {

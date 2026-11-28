@@ -1,12 +1,12 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 type Page = Awaited<ReturnType<typeof openFixture>>;
 const opened = (page: Page) => page.evaluate<string[]>(`window.__opened`);
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	describe(`a row that opens its item (${theme})`, () => {
 		it('opens from any point of the row that is not its menu, edges included', async () => {
 			const page = await openFixture('RowOpenFixture', { theme, width: 360, height: 640, touch: true });

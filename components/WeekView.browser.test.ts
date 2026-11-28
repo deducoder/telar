@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
-for (const theme of ['light', 'dark']) {
+for (const theme of behaviorThemes) {
 	describe(`WeekView (${theme})`, () => {
 		it('insets the hour lines 12 so they never touch the borders of the day', async () => {
 			const page = await openFixture('WeekViewFixture', { theme, width: 1280, height: 900 });

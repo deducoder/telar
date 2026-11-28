@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -11,7 +11,7 @@ const tablet = { width: 768, height: 1024, touch: true } as const;
 const head = (page: Awaited<ReturnType<typeof openFixture>>) =>
 	page.evaluate(() => [...document.querySelectorAll('.t-sheet .t-sheet-head button')].map((button) => button.getAttribute('aria-label')));
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	describe(`the head of a detail sheet (${theme})`, () => {
 		it('on a phone has close at the left and the title and the time in the middle, with no check, no menu and nothing at the right', async () => {
 			const page = await openFixture('SidePanelFixture', { ...phone, theme });

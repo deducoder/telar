@@ -1,10 +1,10 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 describe('the held state of a toast', () => {
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		it(`tints the toast with 12 % of --state-to, the pressed of 05 Interaction states, and keeps its tone (${theme})`, async () => {
 			const page = await openFixture('ToastActionFixture', { theme, width: 360, height: 400 });
 			try {

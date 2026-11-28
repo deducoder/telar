@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture, type FixturePage } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, type FixturePage, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -17,7 +17,7 @@ async function scrollTo(page: FixturePage, y: number) {
 }
 const sectionY = (page: FixturePage, id: string, margin = 80) => page.evaluate<number>(`document.getElementById('${id}').getBoundingClientRect().top + window.scrollY - ${margin}`);
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	describe(`On this page on a desktop (${theme})`, () => {
 		it('marks the first section when the page opens, and only one', async () => {
 			const page = await openFixture('OnThisPageFixture', { ...wide, theme });
@@ -382,7 +382,7 @@ for (const theme of ['light', 'dark'] as const) {
 }
 
 describe('the list of the bar under the pointer of a narrow desktop', () => {
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		it(`tints the link under it (${theme})`, async () => {
 			const page = await openFixture('OnThisPageFixture', { width: 390, height: 844, theme, props: { bar: '1' } });
 			try {

@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
-for (const theme of ['light', 'dark']) {
+for (const theme of behaviorThemes) {
 	describe(`Identity (${theme})`, () => {
 		it('keeps 80 characters with no spaces inside 390 and breaks them', async () => {
 			const page = await openFixture('IdentityFixture', { theme, width: 390, height: 600, props: { long: '1' } });
