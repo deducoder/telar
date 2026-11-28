@@ -25,6 +25,12 @@ interface Props {
     /** Where the form goes without script, and how. */
     formaction?: string;
     formmethod?: string;
+    /** The one action on the right of the head of a sheet with no check, facing close or back: an icon button with this path of a 960 icon, named by `label`. With `doneLabel` the check takes its place. */
+    headAction?: {
+        icon: string;
+        label: string;
+        onclick: () => void;
+    };
     /** @internal Only for SidePanel, whose tablet sheet has the view mode at the right of the head (15c Desktop screens, Modo de vista): not public API. */
     internalHeadEnd?: Snippet;
     children: Snippet;

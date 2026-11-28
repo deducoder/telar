@@ -516,3 +516,43 @@ describe('A sheet with its check disabled', () => {
 		vi.useRealTimers();
 	});
 });
+
+describe('The action in the head of a sheet', () => {
+	const action = () => {
+		const onclick = vi.fn();
+		return { icon: 'M0 0h960v960H0Z', label: 'Share', onclick };
+	};
+	/** What is on the right of the title of the head. */
+	const right = () => {
+		const children = [...sheet().querySelector('.t-sheet-head')!.children];
+		return children.slice(2);
+	};
+
+	for (const [where, props] of [['a sheet', {}], ['a section', { section: true }], ['a sheet on desktop', {}]] as const) {
+		it(`is an icon button on the right of the head of ${where}, named by the product, and runs when pressed`, () => {
+			viewport(where === 'a sheet on desktop');
+			const share = action();
+			show({ ...props, headAction: share });
+			expect(right()).toHaveLength(1);
+			const button = right()[0] as HTMLButtonElement;
+			expect(button.tagName).toBe('BUTTON');
+			expect(button.className).toBe('t-iconbtn');
+			expect(button.type).toBe('button');
+			expect(button.getAttribute('aria-label')).toBe('Share');
+			expect(button.querySelector('svg.t-ico path')?.getAttribute('d')).toBe(share.icon);
+			button.click();
+			flushSync();
+			expect(share.onclick).toHaveBeenCalledTimes(1);
+			expect(sheets()).toHaveLength(1);
+		});
+	}
+
+	for (const [where, props] of [['a sheet', {}], ['a section', { section: true }]] as const) {
+		it(`gives its place to the check of ${where}: on the right there is only the check`, () => {
+			show({ ...props, headAction: action(), doneLabel: 'Save', onsubmit: () => {} });
+			expect(right()).toHaveLength(1);
+			expect(right()[0].getAttribute('aria-label')).toBe('Save');
+			expect(sheet().querySelector('[aria-label="Share"]')).toBeNull();
+		});
+	}
+});
