@@ -57,9 +57,30 @@ describe('the Deploy workflow', () => {
 		expect(tests).toMatch(/^ {10}- engine: chromium\n {12}filter: ''$/m);
 		expect(tests).toMatch(/^ {10}- engine: webkit\n {12}filter: \.browser\.test$/m);
 		expect(tests).toContain('TELAR_ENGINE: ${{ matrix.engine }}');
-		expect(tests).toContain('npx vitest run ${{ matrix.filter }} --shard=${{ matrix.shard }}/3');
+		expect(tests).toContain('npx vitest run ${{ matrix.filter }} ${{ matrix.skip }} --maxWorkers=2 --shard=${{ matrix.shard }}/3');
 		// Some tests of the harness open both engines whatever the one of the run, so every part has both installed
 		expect(tests).toContain('npx playwright install --with-deps chromium webkit');
+	});
+
+	it('opens one browser per core of the runner and never retries a test that fails', () => {
+		const tests = job('test');
+		expect(tests).toMatch(/^ {4}runs-on: ubuntu-latest$/m);
+		expect(tests).toContain('--maxWorkers=2 ');
+		expect(workflow).not.toMatch(/--retry/);
+	});
+
+	it('runs the manual and the playground in Chromium only, and every other test of the browser in WebKit too', () => {
+		const tests = job('test');
+		expect(tests).toMatch(/^ {10}- engine: chromium\n {12}filter: ''\n {12}skip: ''$/m);
+		expect(tests).toMatch(/^ {10}- engine: webkit\n {12}filter: \.browser\.test\n {12}skip: --exclude 'tests\/repo\/manual\.\*' --exclude 'tests\/repo\/playground\.\*'$/m);
+	});
+
+	it('keeps the browsers of Playwright between runs, by the version of Playwright that downloads them', () => {
+		const tests = job('test');
+		expect(tests).toContain('uses: actions/cache@v4');
+		expect(tests).toContain('path: ~/.cache/ms-playwright');
+		expect(tests).toContain("key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}");
+		inOrder(tests, ['npm ci', 'id: playwright', 'actions/cache@v4', 'playwright install', 'npx vitest run']);
 	});
 
 	it('lets every part of the tests finish when one fails, so each one shows its own error', () => {
