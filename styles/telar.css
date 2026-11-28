@@ -449,6 +449,11 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-actsheet>button{display:flex;align-items:center;gap:16px;min-height:52px;padding:0 8px;border:0;border-radius:var(--radius-card);background:none;color:var(--text);font:400 16px/24px var(--font-text);text-align:left}
 .t-actsheet>button .t-ico{color:var(--text-muted)}
 .t-actsheet>button.danger,.t-actsheet>button.danger .t-ico{color:var(--danger)}
+.t-actsheet>button.is-hover:not(.is-off){background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-actsheet>button:not(.is-off):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+.t-actsheet>button.danger.is-hover:not(.is-off){background:color-mix(in srgb,var(--danger) 8%,transparent)}@media (hover:hover){.t-actsheet>button.danger:not(.is-off):hover{background:color-mix(in srgb,var(--danger) 8%,transparent)}}
+.t-actsheet>button:not(.is-off):is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-actsheet>button.danger:not(.is-off):is(:active,.is-active){background:color-mix(in srgb,var(--danger) 16%,transparent)}
+.t-actsheet>button:focus-visible,.t-actsheet>button.is-focus{outline:1.5px solid var(--line-strong);outline-offset:-1.5px}
 .t-menu{max-width:296px}
 .t-menu button.is-off,.t-actsheet>button.is-off{cursor:default;color:var(--text-muted);align-items:flex-start;padding-block:10px;white-space:normal}
 .t-menu button.is-off .t-ico,.t-actsheet>button.is-off .t-ico{color:var(--text-muted);margin-top:1px}
