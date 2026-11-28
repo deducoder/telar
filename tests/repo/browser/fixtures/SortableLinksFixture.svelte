@@ -1,7 +1,8 @@
 <script lang="ts">
 	import SortableLinks from '../../../../components/SortableLinks.svelte';
 
-	let { theme = 'light' }: { theme?: string } = $props();
+	/** `plain` adds a group of link rows with no grip and a group of data, written as the styles take them. */
+	let { theme = 'light', plain = false }: { theme?: string; plain?: boolean } = $props();
 	const w = window as unknown as { __order: string[] };
 	w.__order = ['a', 'b', 'c'];
 	let items = $state([
@@ -14,6 +15,18 @@
 </script>
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);padding:16px;width:328px">
+	{#if plain}
+		<div class="t-group" id="links">
+			<div class="t-dl">
+				<a class="t-dl-row" href="#one">One</a>
+				<a class="t-dl-row" href="#two">Two</a>
+				<a class="t-dl-row" href="#three">Three</a>
+			</div>
+		</div>
+		<div class="t-group" id="data">
+			<dl class="t-dl"><div><dt>Label</dt><dd>Value</dd></div></dl>
+		</div>
+	{/if}
 	{#if shown}
 		<SortableLinks
 		bind:items

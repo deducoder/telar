@@ -332,6 +332,8 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-group{display:flex;flex-direction:column;border-radius:var(--radius-card);background:var(--surface-alt);padding:8px;min-width:0}
 /* One row measure in a group (2026-11-20): switch line and navigating row share inset 16, 12 above and below, 16 px text */
 .t-group:has(>.t-line,>.t-dl){padding:4px 8px}
+/* A link row has a shape when it is touched: its group leaves it the same room on every side */
+.t-group:has(>.t-dl>.t-dl-row,>.t-dl>.t-srow>.t-dl-row){padding:8px}
 .t-group>.t-line{padding:12px 8px;min-height:48px}
 .t-group>.t-line+.t-line{background:linear-gradient(var(--line),var(--line)) 8px 0/calc(100% - 16px) 1px no-repeat}
 .t-group>.t-field{padding:16px 0}
