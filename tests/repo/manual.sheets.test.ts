@@ -39,4 +39,8 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(rules.join('\n')).toMatch(/Eliminar se elige en el menú de la fila y se confirma con un diálogo/);
 		expect(rows.find((row) => row[0] === 'Encima, diálogo')?.[1]).toMatch(/después de elegirlo en el menú de la fila/);
 	});
+
+	it('says a sheet of only switches has no check', () => {
+		expect(rules.join('\n')).toMatch(/Una hoja que solo tiene switches no lleva check: cada switch aplica al tocarlo y la hoja se cierra con la X/);
+	});
 });
