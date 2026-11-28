@@ -2,8 +2,9 @@ import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, inject, it } from 'vitest';
 import { closeHarness, currentEngine, nativeTouch, openFixture, serverCacheDir } from './harness';
+import { startHarnessServer } from './server';
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -240,9 +241,20 @@ describe('the vite cache of the harness', () => {
 		}
 	});
 
-	it('removes that cache when the harness closes', async () => {
-		const cache = await serverCacheDir();
-		await closeHarness();
-		expect(existsSync(cache)).toBe(false);
+	it('is the cache of the one server of the run, which every file shares', async () => {
+		expect(await serverCacheDir()).toBe(inject('harnessCache'));
+		const page = await openFixture('Probe');
+		try {
+			expect(page.raw.url().startsWith(inject('harnessUrl'))).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is removed with its server when the run ends', async () => {
+		const own = await startHarnessServer();
+		expect(existsSync(own.cacheDir)).toBe(true);
+		await own.close();
+		expect(existsSync(own.cacheDir)).toBe(false);
 	});
 });
