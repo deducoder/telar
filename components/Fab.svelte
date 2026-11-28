@@ -38,10 +38,15 @@
 
 	$effect(() => {
 		const el: HTMLElement | Window = scroller ?? window;
-		const top = () => (scroller ? scroller.scrollTop : window.scrollY);
+		// iOS bounces past both ends, and coming back is not scrolling: a position is read inside what the content can scroll.
+		// For the window that is what it shows, which grows when the browser bar goes away and the document box does not.
+		const max = () => Math.max(scroller ? scroller.scrollHeight - scroller.clientHeight : document.documentElement.scrollHeight - window.innerHeight, 0);
+		const top = () => Math.min(Math.max(scroller ? scroller.scrollTop : window.scrollY, 0), max());
 		let last = top();
 		const onscroll = () => {
 			const y = top();
+			// The end can move up by itself (the bar goes away, the list gets shorter): that is not scrolling up either.
+			last = Math.min(last, max());
 			if (y <= 0 || y < last) folded = false;
 			else if (y > last && y > FOLD_AFTER) folded = true;
 			last = y;
