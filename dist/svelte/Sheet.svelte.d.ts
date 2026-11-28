@@ -18,7 +18,7 @@ interface Props {
     onclose?: () => void;
     /** The verb that ends the sheet ("Guardar", "Crear"): it is the name of the check in the head. With it, the body and the check are one form: Enter in a single-line field submits it. When `onsubmit` is set, the sheet cancels the native submit and calls it. */
     doneLabel?: string;
-    /** There is nothing to save yet: neither a tap on the check nor Enter in a single-line field submits. The other submit buttons of the body, and closing or going back, work as always. */
+    /** There is nothing to save yet: neither a tap on the check nor Enter in a single-line field submits. The other submit buttons of the body, and closing or going back, work as always. Without script the check stays enabled. */
     doneDisabled?: boolean;
     /** Called by the check, and by Enter in a single-line field. */
     onsubmit?: (event: SubmitEvent) => void;
