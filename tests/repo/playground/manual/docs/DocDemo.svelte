@@ -62,7 +62,10 @@
 		overflow: hidden;
 		margin-top: 8px;
 		scroll-margin-top: 80px;
-		/* What an example layers (a menu, a sheet, a raised row) stays inside it: the bars of the manual are above every example */
+	}
+	/* What an example layers (a menu, a sheet, a raised row) stays inside it: the bars of the manual are above every example.
+	   While a layer is open, its exit included, the box lets it go above the whole page and the bars, as in a product */
+	.demo:not(:has(:global([aria-modal='true']), :global(.t-menu-wrap:not(.is-closed)))) {
 		isolation: isolate;
 	}
 	.stage {

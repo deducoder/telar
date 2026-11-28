@@ -13,6 +13,18 @@ async function openLayer(page: Page, id: string) {
 	await page.waitForTimeout(600);
 	return demo;
 }
+/** What of the page or of the bars of the manual is drawn over the open layer: over a grid of the window, every point is its veil or its panel. */
+const overTheLayer = (page: Page, id: string) => page.evaluate((demo) => {
+	const own = [...document.querySelectorAll(`[data-demo="${demo}"] :is(.t-veil, [aria-modal="true"])`)];
+	const found = new Set<string>();
+	for (let x = 6; x < innerWidth; x += 12) {
+		for (let y = 6; y < innerHeight; y += 12) {
+			const hit = document.elementFromPoint(x, y);
+			if (hit && !own.some((one) => one.contains(hit))) found.add(`${hit.tagName.toLowerCase()} ${(hit.textContent ?? '').trim().slice(0, 20)}`);
+		}
+	}
+	return [...found];
+}, id);
 const size = (page: Page, selector: string) => page.evaluate((one) => {
 	const box = document.querySelector<HTMLElement>(one)!;
 	return { width: box.offsetWidth, height: box.offsetHeight };
@@ -64,6 +76,59 @@ for (const theme of behaviorThemes) {
 					await page.close();
 				}
 			}, 90000);
+		}
+
+		it('draws the whole page and its bars under a sheet, also when a finger takes it up', async () => {
+			const page = await openManual('components/sheets', { width: 390, height: 750, touch: true, theme });
+			try {
+				const demo = await openLayer(page.raw, 'sheet');
+				expect(await overTheLayer(page.raw, 'sheet')).toEqual([]);
+				const grab = await page.rect('[data-demo="sheet"] .t-sheet .grab');
+				const rest = (await page.rect('[data-demo="sheet"] .t-sheet')).top;
+				const finger = await page.finger();
+				await finger.down({ x: 195, y: grab.top + grab.height / 2 });
+				for (let y = grab.top - 30; y > 20; y -= 30) await finger.move({ x: 195, y });
+				await page.raw.waitForTimeout(300);
+				expect((await page.rect('[data-demo="sheet"] .t-sheet')).top, 'the finger took it up').toBeLessThan(rest - 100);
+				expect(await overTheLayer(page.raw, 'sheet'), 'held up').toEqual([]);
+				await finger.up();
+				await page.raw.waitForTimeout(800);
+				expect(await overTheLayer(page.raw, 'sheet'), 'released').toEqual([]);
+				await demo.getByRole('button', { name: 'Cerrar' }).click();
+				await demo.locator('.t-sheet').waitFor({ state: 'detached' });
+			} finally {
+				await page.close();
+			}
+		}, 90000);
+
+		for (const width of [390, 1280]) {
+			it(`closes a sheet when its veil is touched over the top bar at ${width}`, async () => {
+				const page = await openManual('components/sheets', { width, height: 750, touch: width === 390, theme });
+				try {
+					const demo = await openLayer(page.raw, 'sheet');
+					expect(await overTheLayer(page.raw, 'sheet')).toEqual([]);
+					await page.raw.mouse.click(30, 20);
+					await demo.locator('.t-sheet').waitFor({ state: 'detached', timeout: 5000 });
+					// Closed again, the examples go by under the bars as before
+					expect(await demo.evaluate((node) => getComputedStyle(node).isolation)).toBe('isolate');
+				} finally {
+					await page.close();
+				}
+			}, 90000);
+
+			it(`draws nothing over a dialog, an action sheet or a palette at ${width}`, async () => {
+				for (const [doc, id] of [['surfaces', 'dialog'], ['surfaces', 'action-sheet'], ['command-palette', 'palette']]) {
+					// On desktop an action sheet is a menu, with no veil
+					if (width === 1280 && id === 'action-sheet') continue;
+					const page = await openManual(`components/${doc}`, { width, height: 750, touch: width === 390, theme });
+					try {
+						await openLayer(page.raw, id);
+						expect(await overTheLayer(page.raw, id), id).toEqual([]);
+					} finally {
+						await page.close();
+					}
+				}
+			}, 120000);
 		}
 	});
 }
