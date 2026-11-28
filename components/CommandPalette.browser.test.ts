@@ -72,24 +72,50 @@ describe.each(sizes)('CommandPalette on $name', (size) => {
 		}
 	});
 
-	it('closes with its button, with a touch outside, between its pieces too, and with Escape, and gives the focus back', async () => {
+	// Each way to close it is its own test, so a slow engine has the whole time of a test for each one and a failure names it
+	const gone = (page: FixturePage) => page.raw.locator('.t-palette').waitFor({ state: 'detached' });
+
+	it('closes with its button and gives the focus back', async () => {
 		const page = await openFixture('CommandPaletteFixture', size);
 		try {
-			const gone = () => page.raw.locator('.t-palette').waitFor({ state: 'detached' });
 			const palette = await opened(page);
 			await palette.locator('button[aria-label="Cerrar"]').click();
-			await gone();
+			await gone(page);
 			expect(await page.raw.evaluate(() => document.activeElement?.id)).toBe('opener');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('closes with a touch outside', async () => {
+		const page = await openFixture('CommandPaletteFixture', size);
+		try {
 			await opened(page);
 			await page.raw.mouse.click(size.width / 2, size.height - 20);
-			await gone();
+			await gone(page);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('closes with a touch between its pieces too', async () => {
+		const page = await openFixture('CommandPaletteFixture', size);
+		try {
 			await opened(page);
 			const field = await page.rect('.t-palette-field');
 			await page.raw.mouse.click(size.width / 2, field.bottom + 5);
-			await gone();
+			await gone(page);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('closes with Escape', async () => {
+		const page = await openFixture('CommandPaletteFixture', size);
+		try {
 			await opened(page);
 			await page.raw.keyboard.press('Escape');
-			await gone();
+			await gone(page);
 		} finally {
 			await page.close();
 		}
