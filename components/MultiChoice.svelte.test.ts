@@ -79,7 +79,8 @@ describe('MultiChoice with more than six options', () => {
 		expect(row().classList.contains('t-dl-row--2')).toBe(true);
 		expect(row().querySelector('b')!.textContent).toBe('Dos, Cinco');
 		expect(row().querySelector('small')!.textContent).toBe('2 of 9');
-		expect(row().getAttribute('role')).toBe('button');
+		expect(row().tagName).toBe('BUTTON');
+		expect(row().getAttribute('type')).toBe('button');
 		expect(sheet()).toBeNull();
 	});
 
@@ -100,14 +101,6 @@ describe('MultiChoice with more than six options', () => {
 		expect(inside).toHaveLength(9);
 		expect(inside.filter((check) => check.checked).length).toBe(2);
 		expect(sheet()!.querySelector('.t-sheet-head .t-iconbtn--primary')?.getAttribute('aria-label')).toBe('Done');
-	});
-
-	it('opens with Enter and Space too, as a button does', async () => {
-		setup(9);
-		row().dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
-		flushSync();
-		await tick();
-		expect(sheet()).toBeTruthy();
 	});
 
 	it('comes back with Done and shows the new selection in the row', async () => {

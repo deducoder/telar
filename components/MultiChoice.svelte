@@ -41,13 +41,6 @@
 		value = next;
 		onchange?.(next);
 	}
-
-	function keydown(event: KeyboardEvent) {
-		if (event.key === ' ' || event.key === 'Enter') {
-			event.preventDefault();
-			open = true;
-		}
-	}
 </script>
 
 {#snippet rows()}
@@ -63,20 +56,10 @@
 {#if many}
 	<div class="t-group" role="group" aria-label={label}>
 		<div class="t-dl">
-			<a
-				class="t-dl-row t-dl-row--2"
-				href="#"
-				role="button"
-				aria-haspopup="dialog"
-				onclick={(event) => {
-					event.preventDefault();
-					open = true;
-				}}
-				onkeydown={keydown}
-			>
+			<button type="button" class="t-dl-row t-dl-row--2" aria-haspopup="dialog" onclick={() => (open = true)}>
 				<span><b>{summary(chosen)}</b><small>{count(chosen.length, options.length)}</small></span>
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHEVRON} /></svg>
-			</a>
+			</button>
 		</div>
 	</div>
 	<Sheet bind:open {section} size="full" title={label} {closeLabel} {doneLabel} onsubmit={() => (open = false)}>

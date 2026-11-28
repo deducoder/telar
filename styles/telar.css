@@ -344,6 +344,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-dl dt{font:400 15px/22px var(--font-text);color:var(--text)}
 .t-dl dd{margin:0 0 0 auto;font:500 15px/22px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text);text-align:right;min-width:0;overflow-wrap:anywhere}
 .t-dl-row{display:flex;align-items:center;gap:16px;min-height:48px;padding:12px 8px;border-radius:var(--radius-photo);color:var(--text);font:400 16px/24px var(--font-text);text-decoration:none;outline:none;background-image:linear-gradient(var(--line),var(--line));background-size:calc(100% - 16px) 1px;background-position:8px 0;background-repeat:no-repeat;transition:background-color var(--motion-fast) var(--ease-out)}
+:where(button).t-dl-row{width:100%;margin:0;border:0;background-color:transparent;text-align:start;cursor:pointer}
 .t-dl>.t-dl-row:first-child{background-image:none}
 .t-dl-row .v{margin-left:auto;font-weight:500}
 .t-dl-row>.t-ico{margin-left:auto;color:var(--text-muted);flex:none}
