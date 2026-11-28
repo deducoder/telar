@@ -235,6 +235,9 @@
 .t-iconbtn--plain:active,.t-iconbtn--plain.is-active,.t-iconbtn--plain[aria-expanded="true"]{background:color-mix(in srgb,var(--text) 12%,transparent)}
 .t-iconbtn--danger{color:var(--danger)}
 .t-iconbtn--danger:focus-visible,.t-iconbtn--danger.is-focus{outline-color:var(--danger)}
+/* A plain one keeps its red under a pointer and pressed, over a tint of it, as the danger text button does */
+.t-iconbtn--plain.t-iconbtn--danger.is-hover{background:color-mix(in srgb,var(--danger) 8%,transparent);color:var(--danger)}@media (hover:hover){.t-iconbtn--plain.t-iconbtn--danger:hover{background:color-mix(in srgb,var(--danger) 8%,transparent);color:var(--danger)}}
+.t-iconbtn--plain.t-iconbtn--danger:is(:active,.is-active,[aria-expanded="true"]){background:color-mix(in srgb,var(--danger) 16%,transparent);color:var(--danger)}
 .t-iconbtn--solid{width:56px;height:56px;background:var(--accent);color:var(--on-accent)}
 .t-iconbtn--solid.is-hover{background:color-mix(in srgb,var(--accent) 75%,var(--state-to))}@media (hover:hover){.t-iconbtn--solid:hover{background:color-mix(in srgb,var(--accent) 75%,var(--state-to))}}
 .t-iconbtn--solid:active,.t-iconbtn--solid.is-active,.t-iconbtn--solid[aria-expanded="true"]{background:color-mix(in srgb,var(--accent) 55%,var(--state-to))}
