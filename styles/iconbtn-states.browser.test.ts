@@ -128,4 +128,18 @@ describe.each(behaviorThemes)('the states of an icon button in the %s theme', (t
 			await page.close();
 		}
 	}, 90000);
+
+	it('draws the ring of one filled with the accent in the accent, as the primary button does', async () => {
+		const page = await open(theme);
+		try {
+			const accent = await paint(page, 'var(--accent)');
+			const ring = async (id: string) => {
+				await page.raw.evaluate((id) => document.getElementById(id)!.classList.add('is-focus'), id);
+				return (await page.style(`#${id}`, ['outlineColor'])).outlineColor;
+			};
+			for (const one of ['solid', 'primary']) expect(await ring(one), one).toBe(accent);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });
