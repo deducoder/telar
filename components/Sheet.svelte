@@ -468,7 +468,7 @@
 			<button
 				type="submit"
 				form="{uid}-form"
-				class={['t-iconbtn', 't-iconbtn--primary', waiting && 'is-busy', doneDisabled && 'is-disabled']}
+				class={['t-iconbtn', 't-iconbtn--primary', waiting && 'is-busy', doneDisabled && !busy && 'is-disabled']}
 				aria-label={doneLabel}
 				aria-busy={waiting ? 'true' : undefined}
 				aria-disabled={busy || doneDisabled ? 'true' : undefined}

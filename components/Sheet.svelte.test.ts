@@ -499,4 +499,20 @@ describe('A sheet with its check disabled', () => {
 			expect(sheets()).toHaveLength(0);
 		});
 	}
+	it('shows that it is saving on a disabled check: the indicator over the accent, never the gray circle', () => {
+		vi.useFakeTimers();
+		const { state } = open();
+		state.busy = true;
+		flushSync();
+		expect(check().classList.contains('is-disabled')).toBe(false);
+		vi.advanceTimersByTime(300);
+		flushSync();
+		expect(check().querySelector('.t-spin')).not.toBeNull();
+		expect(check().classList.contains('is-busy')).toBe(true);
+		expect(check().classList.contains('is-disabled')).toBe(false);
+		state.busy = false;
+		flushSync();
+		expect(check().classList.contains('is-disabled')).toBe(true);
+		vi.useRealTimers();
+	});
 });
