@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
+      # A part that fails does not cancel the others, so each one ends and shows its own error
+      fail-fast: false
       matrix:
         engine: [chromium, webkit]
         shard: [1, 2, 3]
