@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mount, unmount, flushSync } from 'svelte';
 import Fab from './Fab.svelte';
 
@@ -10,6 +10,15 @@ afterEach(() => {
 	document.body.innerHTML = '';
 	Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
 });
+
+// jsdom has no layout: every test says how tall the content is and how much of it shows.
+function measure(content: number, shown: number, el: Element | Window = window) {
+	const box = el === window ? document.documentElement : (el as Element);
+	Object.defineProperty(box, 'scrollHeight', { value: content, configurable: true });
+	Object.defineProperty(box, 'clientHeight', { value: shown, configurable: true });
+	if (el === window) Object.defineProperty(window, 'innerHeight', { value: shown, configurable: true });
+}
+beforeEach(() => measure(3000, 700));
 
 function render(props: Record<string, unknown> = {}) {
 	const state = $state({ hidden: false, ...props });
@@ -84,9 +93,50 @@ describe('Fab', () => {
 
 	it('watches the container the product gives instead of the window', () => {
 		const scroller = document.createElement('div');
+		measure(3000, 700, scroller);
 		render({ scroller });
 		scrollTo(100, scroller);
 		expect(folded()).toBe(true);
+	});
+
+	it('stays folded when the list bounces at its end', () => {
+		measure(1200, 700);
+		render();
+		for (const y of [400, 500, 550, 500]) scrollTo(y);
+		expect(folded()).toBe(true);
+	});
+
+	it('stays folded on that bounce when the browser bar is gone and the window shows more than the document box', () => {
+		measure(1300, 700);
+		Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+		render();
+		for (const y of [400, 500, 560, 500]) scrollTo(y);
+		expect(folded()).toBe(true);
+	});
+
+	it('stays folded when the window grows at the end and the browser moves the list back', () => {
+		measure(1300, 700);
+		render();
+		scrollTo(400);
+		scrollTo(600);
+		Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+		scrollTo(500);
+		expect(folded()).toBe(true);
+	});
+
+	it('stays folded when the container the product gives bounces at its end', () => {
+		const scroller = document.createElement('div');
+		measure(1200, 700, scroller);
+		render({ scroller });
+		for (const y of [400, 500, 550, 500]) scrollTo(y, scroller);
+		expect(folded()).toBe(true);
+	});
+
+	it('extends when scrolling up after the bounce', () => {
+		measure(1200, 700);
+		render();
+		for (const y of [400, 500, 550, 500, 470]) scrollTo(y);
+		expect(folded()).toBe(false);
 	});
 
 	it('is not drawn while the summary bar is visible', () => {
