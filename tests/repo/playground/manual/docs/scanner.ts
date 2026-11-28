@@ -20,7 +20,7 @@ export const docs: Docs = {
 			title: "Buscando",
 			blocks: [
 				{ type: 'text', text: "La cámara llena la pantalla; lo que va encima flota en nivel 2 y sigue el tema." },
-				{ type: 'demo', id: "buscando", piece: "Scanner" },
+				{ type: 'demo', id: "buscando", piece: "Scanner", flush: true },
 			]
 		},
 		{
@@ -29,7 +29,7 @@ export const docs: Docs = {
 			title: "Encontrado",
 			blocks: [
 				{ type: 'text', text: "Sube una hoja con el resultado y su único paso. Cerrarla vuelve a la cámara." },
-				{ type: 'demo', id: "encontrado", piece: "Scanner" },
+				{ type: 'demo', id: "encontrado", piece: "Scanner", flush: true },
 			]
 		},
 		{
@@ -38,7 +38,7 @@ export const docs: Docs = {
 			title: "No se puede completar",
 			blocks: [
 				{ type: 'text', text: "Sin botón; una línea dice cuándo se podrá." },
-				{ type: 'demo', id: "no-se-puede-completar", piece: "Scanner" },
+				{ type: 'demo', id: "no-se-puede-completar", piece: "Scanner", flush: true },
 			]
 		},
 		{
@@ -47,7 +47,7 @@ export const docs: Docs = {
 			title: "No encontrado",
 			blocks: [
 				{ type: 'text', text: "Un toast arriba; la cámara sigue lista para el siguiente." },
-				{ type: 'demo', id: "no-encontrado", piece: "Scanner" },
+				{ type: 'demo', id: "no-encontrado", piece: "Scanner", flush: true },
 			]
 		},
 		{
@@ -56,7 +56,7 @@ export const docs: Docs = {
 			title: "A mano",
 			blocks: [
 				{ type: 'text', text: "Una caja por carácter, centradas; la etiqueta y la ayuda a la izquierda." },
-				{ type: 'demo', id: "a-mano", piece: "Scanner" },
+				{ type: 'demo', id: "a-mano", piece: "Scanner", flush: true },
 			]
 		},
 		{
@@ -65,7 +65,7 @@ export const docs: Docs = {
 			title: "Sin permiso",
 			blocks: [
 				{ type: 'text', text: "La pantalla toma el tema y ofrece escribir el código." },
-				{ type: 'demo', id: "sin-permiso", piece: "Scanner" },
+				{ type: 'demo', id: "sin-permiso", piece: "Scanner", flush: true },
 			]
 		},
 		{

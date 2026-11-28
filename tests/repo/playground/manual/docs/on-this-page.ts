@@ -12,7 +12,7 @@ export const docs: Docs = {
 			title: "Bar with progress",
 			blocks: [
 				{ type: 'text', text: "Para un teléfono: la sección en pantalla, su posición entre el total y el avance. Las flechas van a la anterior y a la siguiente; tocar el nombre abre la lista ahí mismo, sin hoja. Se elige con <code>progress</code> y necesita <code>position</code>, <code>previousLabel</code> y <code>nextLabel</code>." },
-				{ type: 'demo', id: "bar", piece: "OnThisPage", caption: "Desplaza el recuadro, usa las flechas o toca el nombre." },
+				{ type: 'demo', id: "bar", piece: "OnThisPage", flush: true, caption: "Desplaza el recuadro, usa las flechas o toca el nombre." },
 			]
 		},
 		{

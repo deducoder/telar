@@ -19,7 +19,7 @@ export const docs: Docs = {
 			title: "1 · Medium",
 			blocks: [
 				{ type: 'text', text: "Abre a dos tercios, con la tarjeta marcada detrás. Cabecera: X, título y hora; sin check y sin menú. Rechazar y Aceptar cierran el contenido en dos columnas y se desplazan con él; una solicitud corta las muestra sin desplazar." },
-				{ type: 'demo', id: "1-medium", piece: "SidePanel" },
+				{ type: 'demo', id: "1-medium", piece: "SidePanel", flush: true },
 			]
 		},
 		{
@@ -28,7 +28,7 @@ export const docs: Docs = {
 			title: "2 · Long",
 			blocks: [
 				{ type: 'text', text: "Si el contenido no cabe, la hoja se expande como cualquier hoja (05b) y las decisiones aparecen al terminar de leer. Nada queda fijo abajo." },
-				{ type: 'demo', id: "2-long", piece: "SidePanel" },
+				{ type: 'demo', id: "2-long", piece: "SidePanel", flush: true },
 			]
 		},
 		{
@@ -37,7 +37,7 @@ export const docs: Docs = {
 			title: "3 · Busy",
 			blocks: [
 				{ type: 'text', text: "Al tocar Aceptar la hoja deja de responder al instante; pasados 300 ms, Aceptar muestra el indicador y \"Aceptando\" (01 Buttons). Mientras tanto, Rechazar y la X no responden." },
-				{ type: 'demo', id: "3-busy", piece: "SidePanel" },
+				{ type: 'demo', id: "3-busy", piece: "SidePanel", flush: true },
 			]
 		},
 		{
@@ -46,7 +46,7 @@ export const docs: Docs = {
 			title: "4 · Confirm reject",
 			blocks: [
 				{ type: 'text', text: "Rechazar pide confirmar con el diálogo de 05 Surfaces encima de la hoja. Volver regresa a la hoja como estaba." },
-				{ type: 'demo', id: "4-confirm-reject", piece: "SidePanel" },
+				{ type: 'demo', id: "4-confirm-reject", piece: "SidePanel", flush: true },
 			]
 		},
 		{
@@ -55,7 +55,7 @@ export const docs: Docs = {
 			title: "5 · Decided",
 			blocks: [
 				{ type: 'text', text: "Al decidir, la hoja se cierra, la tarjeta sale de su columna y un toast lo confirma (07c)." },
-				{ type: 'demo', id: "5-decided", piece: "SidePanel" },
+				{ type: 'demo', id: "5-decided", piece: "SidePanel", flush: true },
 			]
 		},
 		{
@@ -64,7 +64,7 @@ export const docs: Docs = {
 			title: "6 · One action",
 			blocks: [
 				{ type: 'text', text: "Un elemento con una sola acción la lleva al final a todo el ancho. Sin acciones, el contenido termina sin botones." },
-				{ type: 'demo', id: "6-one-action", piece: "SidePanel" },
+				{ type: 'demo', id: "6-one-action", piece: "SidePanel", flush: true },
 			]
 		},
 		{
@@ -73,7 +73,7 @@ export const docs: Docs = {
 			title: "7 · Options from the card",
 			blocks: [
 				{ type: 'text', text: "La hoja de detalle no tiene menú. Las opciones del elemento se abren desde el ⋮ de su tarjeta, como hoja de acciones; lo destructivo va al final y pide confirmar. Una tarjeta sin opciones no lleva ⋮." },
-				{ type: 'demo', id: "7-options-from-the-card", piece: "SidePanel" },
+				{ type: 'demo', id: "7-options-from-the-card", piece: "SidePanel", flush: true },
 			]
 		},
 	],
