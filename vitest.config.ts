@@ -11,6 +11,8 @@ export default defineConfig({
 		// of .claude are other branches checked out inside this one: their tests are not this branch's
 		exclude: [...configDefaults.exclude, '.svelte-kit/**', '.claude/**'],
 		// Each browser test opens its own Chromium or WebKit: one worker per core saturates the machine
-		maxWorkers: 4
+		maxWorkers: 4,
+		// One Vite server for the fixtures, the pieces and the manual, shared by every file of the run
+		globalSetup: ['tests/repo/browser/global-server.ts']
 	}
 });

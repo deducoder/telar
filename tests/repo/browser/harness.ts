@@ -1,35 +1,16 @@
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { chromium, devices, webkit, type Browser, type BrowserContext, type CDPSession, type Page } from 'playwright';
-import { createServer, type ViteDevServer } from 'vite';
-import { manualFacts } from '../playground/manual/facts';
+import { inject } from 'vitest';
+import { startHarnessServer, type HarnessServer } from './server';
 
-const here = fileURLToPath(new URL('.', import.meta.url));
-const repo = fileURLToPath(new URL('../../../', import.meta.url));
-
-let server: Promise<ViteDevServer> | undefined;
+let server: Promise<HarnessServer> | undefined;
 const browsers: Partial<Record<Engine, Promise<Browser>>> = {};
-let cacheDir: string | undefined;
 
-function startServer(): Promise<ViteDevServer> {
+/** The one server of the run (`global-server.ts`), shared by every file; a file run without it, as a script does, starts its own. */
+function startServer(): Promise<HarnessServer> {
 	server ??= (async () => {
-		// Every test file starts its own server. Servers that share node_modules/.vite re-bundle the dependencies
-		// under each other and reload the page of a test that is running, so each one keeps its own cache.
-		cacheDir = mkdtempSync(join(tmpdir(), 'telar-vite-'));
-		const vite = await createServer({
-			root: here,
-			configFile: false,
-			logLevel: 'silent',
-			cacheDir,
-			plugins: [svelte({ configFile: false }), manualFacts()],
-			resolve: { conditions: ['browser'] },
-			server: { port: 0, host: '127.0.0.1', fs: { allow: [repo] } }
-		});
-		await vite.listen();
-		return vite;
+		const url = inject('harnessUrl');
+		if (url) return { url, cacheDir: inject('harnessCache'), close: async () => {} };
+		return startHarnessServer();
 	})();
 	return server;
 }
@@ -61,18 +42,17 @@ function startBrowser(engine: Engine): Promise<Browser> {
 
 /** Where the Vite server of this harness keeps its pre-bundled dependencies. */
 export async function serverCacheDir(): Promise<string> {
-	return (await startServer()).config.cacheDir;
+	return (await startServer()).cacheDir;
 }
 
 /** Stops the browser and the server the harness started. Call it once, after the last test of a file. */
 export async function closeHarness(): Promise<void> {
-	const [started, s, dir] = [Object.values(browsers), server, cacheDir];
-	server = cacheDir = undefined;
+	const [started, s] = [Object.values(browsers), server];
+	server = undefined;
 	delete browsers.chromium;
 	delete browsers.webkit;
 	for (const one of started) await (await one).close();
 	await (await s)?.close();
-	if (dir) rmSync(dir, { recursive: true, force: true });
 }
 
 export interface Point {
@@ -324,7 +304,7 @@ async function openPage(query: Record<string, string>, options: OpenOptions): Pr
 	});
 	if (engine === 'webkit') await context.addInitScript(fakeCamera);
 	const page = await context.newPage();
-	const base = vite.resolvedUrls?.local[0] ?? '';
+	const base = vite.url;
 	const params = new URLSearchParams({ ...props, ...query, ...(askTheme ? { theme } : {}) });
 	await page.goto(`${base}?${params}`);
 	await page.waitForSelector('html[data-ready="1"]');
