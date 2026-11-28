@@ -116,3 +116,48 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+for (const theme of behaviorThemes) {
+	describe(`desktop menu option states (${theme})`, () => {
+		const OPTION = '.t-menu [role="menuitem"]:not(.danger)';
+		const REMOVE = '.t-menu [role="menuitem"].danger';
+
+		async function menu(props: Record<string, unknown>) {
+			const page = await openFixture('MenuFixture', { theme, width: 1280, height: 760, props });
+			await page.raw.click('button[aria-haspopup="menu"]');
+			await page.raw.waitForSelector('.t-menu');
+			// It unfolds from its button: the pointer has to find the options where they stay.
+			await page.raw.waitForTimeout(500);
+			return page;
+		}
+
+		it('marks the option that is pressed, and a destructive one in red', async () => {
+			const page = await menu({ danger: true });
+			try {
+				expect(await held(page, OPTION)).toBe(await tint(page, 'text', 12));
+				expect(await held(page, REMOVE)).toBe(await tint(page, 'danger', 16));
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('shows a destructive option under the pointer in red', async () => {
+			const page = await menu({ danger: true });
+			try {
+				await page.raw.hover(REMOVE);
+				expect(await background(page, REMOVE)).toBe(await tint(page, 'danger', 8));
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('does not mark an option that is off when it is pressed', async () => {
+			const page = await menu({ off: 'short' });
+			try {
+				expect(await held(page, '.t-menu button.is-off')).toBe(CLEAR);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
