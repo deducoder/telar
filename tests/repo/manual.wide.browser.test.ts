@@ -104,6 +104,22 @@ describe('the States example of Buttons in the manual', () => {
 			};
 		}, ROWS);
 
+	it('leaves room under the focus ring of each row for the scroll line an iPhone draws over the bottom of what slides', async () => {
+		/** What the line takes from the bottom of the row on the phone of the report, with a little air. */
+		const LINE = 8;
+		const page = await openManual('components/buttons', PHONE);
+		try {
+			await page.raw.locator('[data-demo="states"] [data-stage]').scrollIntoViewIfNeeded();
+			const under = await page.raw
+				.locator(ROWS)
+				.evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().bottom - Math.max(...[...row.querySelectorAll('button')].map((button) => button.getBoundingClientRect().bottom))));
+			expect(under).toHaveLength(4);
+			for (const room of under) expect(room - RING).toBeGreaterThanOrEqual(LINE);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
 	it('slides only the row under the finger, to its Disabled whole, with every title still and the page where it was', async () => {
 		// WebKit of Playwright cannot drag a finger and has no wheel on a phone: there the engine itself slides the row under a
 		// sideways wheel on a page of the same width, and on the phone nothing between a button and its row stops a finger
@@ -266,6 +282,34 @@ describe('the States example of Buttons in the manual', () => {
 			await page.close();
 		}
 	}, 60000);
+});
+
+describe('the busy sheet example of Detail sheet in the manual', () => {
+	for (const width of [390, 360]) {
+		it(`does not slide sideways at ${width}, with its two decisions whole in equal columns`, async () => {
+			const page = await openManual('components/detail-sheet', { ...PHONE, width });
+			try {
+				const acts = page.raw.locator('[data-demo="3-busy"] .det-acts');
+				await acts.scrollIntoViewIfNeeded();
+				const read = await acts.evaluate((acts) => {
+					const body = acts.closest('.body')!;
+					const row = acts.getBoundingClientRect();
+					return {
+						wider: body.scrollWidth - body.clientWidth,
+						buttons: [...acts.children].map((button) => {
+							const box = button.getBoundingClientRect();
+							return { width: box.width, inside: box.left >= row.left - 0.5 && box.right <= row.right + 0.5, cut: button.scrollWidth - button.clientWidth };
+						})
+					};
+				});
+				expect(read.wider).toBeLessThanOrEqual(0);
+				expect(read.buttons.map(({ inside, cut }) => ({ inside, whole: cut <= 0 }))).toEqual([0, 1].map(() => ({ inside: true, whole: true })));
+				expect(Math.abs(read.buttons[0].width - read.buttons[1].width)).toBeLessThanOrEqual(0.5);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
 });
 
 describe('the Code display example of Feedback in the manual', () => {
