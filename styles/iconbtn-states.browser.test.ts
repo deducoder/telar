@@ -91,4 +91,41 @@ describe.each(behaviorThemes)('the states of an icon button in the %s theme', (t
 			await page.close();
 		}
 	}, 60000);
+
+	it('stays as it is under a pointer and pressed when disabled', async () => {
+		const page = await open(theme);
+		try {
+			const changed: string[] = [];
+			for (const one of VARIANTS.flatMap((name) => [`${name}-off`, `${name}-offc`])) {
+				const rest = JSON.stringify(await look(page, one));
+				if (JSON.stringify(await under(page, one)) !== rest) changed.push(`${one} under a pointer`);
+				if (JSON.stringify(await held(page, one)) !== rest) changed.push(`${one} pressed`);
+			}
+			expect(changed).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	}, 90000);
+
+	it('stays as it is when a key presses it while busy', async () => {
+		const page = await open(theme);
+		try {
+			const changed: string[] = [];
+			for (const name of VARIANTS) {
+				const one = `${name}-busy`;
+				await page.raw.focus(`#${one}`);
+				await page.raw.waitForTimeout(250);
+				const rest = JSON.stringify(await look(page, one));
+				await page.raw.keyboard.down('Space');
+				await page.raw.waitForTimeout(250);
+				// The key does press it: without this, a browser that ignores the key would pass without showing anything
+				expect(await page.raw.evaluate((id) => document.getElementById(id)!.matches(':active'), one), one).toBe(true);
+				if (JSON.stringify(await look(page, one)) !== rest) changed.push(one);
+				await page.raw.keyboard.up('Space');
+			}
+			expect(changed).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	}, 90000);
 });
