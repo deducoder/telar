@@ -36,11 +36,14 @@
 .t-btn--primary.is-disabled,.t-btn--primary:disabled,.t-btn--destructive.is-disabled,.t-btn--destructive:disabled{background:var(--line);border-color:var(--line);color:var(--text-muted)}
 .t-btn--secondary.is-disabled,.t-btn--secondary:disabled{border-color:var(--line);color:var(--text-muted);background:none}
 .t-btn--text.is-disabled,.t-btn--text:disabled{color:var(--text-muted);background:none}
-.t-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-pill);background:var(--surface-alt);color:var(--text);cursor:pointer;flex:none;transition:background-color var(--motion-fast) var(--ease-out)}
+.t-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-pill);background:var(--surface-alt);color:var(--text);cursor:pointer;flex:none;transition:background-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
 .t-iconbtn.is-hover{background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){.t-iconbtn:hover{background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
 .t-iconbtn:active,.t-iconbtn.is-active,.t-iconbtn[aria-expanded="true"]{background:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
 .t-iconbtn:focus-visible,.t-iconbtn.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-iconbtn:disabled,.t-iconbtn.is-disabled{background:none;color:var(--line);cursor:not-allowed}
+/* An icon button shrinks when pressed as a text button does, unless it is blocked */
+.t-iconbtn:active{transform:scale(.97)}
+.t-iconbtn:is(:disabled,.is-disabled,.is-busy):active{transform:none}
 
 /* Field */
 .t-field{display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -549,7 +552,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 :is(.t-tabbar) :is(.t-iconbtn,.t-input,.t-pill:not([aria-pressed="true"],.is-on)){background:var(--surface-inset)}
 
 /* Less motion shortens the transitions that exist, with the tokens they all use; a duration given to every element would make each of them a transition of all, width and padding included. */
-@media (prefers-reduced-motion:reduce){.telar.telar{--motion-fast:120ms;--motion-base:120ms;--motion-slide:120ms;--motion-exit:120ms}.telar *{animation:none !important}.t-btn:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.telar.telar{--motion-fast:120ms;--motion-base:120ms;--motion-slide:120ms;--motion-exit:120ms}.telar *{animation:none !important}.t-btn:active,.t-iconbtn:active{transform:none}}
 /* Level 3 in dark: no shadow, so the edge is a line (06 Elevation) */
 .telar[data-theme="dark"] .t-dialog{box-shadow:inset 0 0 0 1px var(--line)}
 /* The sheet and the action sheet of a phone sit on the edge of the screen, where the veil already separates them. */
