@@ -18,10 +18,20 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 	it('puts the action that ends a sheet in the check of its head, and never at the bottom', () => {
 		for (const one of said) expect(one).not.toMatch(/abajo, fija|al fondo|fija abajo|botón abajo|botones abajo|acción principal flota/i);
 		expect(rows.map((row) => row[0])).toContain('Arriba a la derecha, check');
-		for (const { id, code } of examples.filter((one) => one.id !== '4-with-options')) {
+		for (const { id, code } of examples) {
 			expect(code, id).not.toMatch(/t-btn--primary t-btn--block/);
 			for (const head of heads(code)) expect(head, id).toMatch(/class="t-iconbtn t-iconbtn--primary" aria-label="(Guardar|Listo)"/);
 		}
 		expect(examples.flatMap((one) => heads(one.code)).length).toBeGreaterThanOrEqual(3);
+	});
+
+	it('says the right of the head takes at most one button and never a menu, and the rest is in the menu of the row', () => {
+		expect(said.join('\n')).toMatch(/a lo más un botón, nunca un menú/);
+		expect(said.join('\n')).toMatch(/las demás acciones del elemento están en el menú de su fila/);
+		for (const one of said) expect(one).not.toMatch(/menú de la esquina|a la derecha, menú|se usa el menú/i);
+		for (const { id, code } of examples) for (const head of heads(code)) expect(head, id).not.toMatch(/aria-label="Opciones/);
+		const inRow = examples.find((one) => one.id === '4-options-live-in-the-row')?.code ?? '';
+		expect(inRow).toMatch(/class="t-row t-row--open"/);
+		expect(inRow).toMatch(/class="t-actsheet"[\s\S]*Duplicar[\s\S]*Compartir[\s\S]*Ocultar[\s\S]*<hr \/>[\s\S]*class="danger"[\s\S]*Eliminar/);
 	});
 });

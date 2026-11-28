@@ -51,12 +51,12 @@ export const docs: Docs = {
 			]
 		},
 		{
-			id: "4-with-options",
+			id: "4-options-live-in-the-row",
 			level: 3,
-			title: "4 · With options",
+			title: "4 · Options live in the row",
 			blocks: [
-				{ type: 'text', text: "Lo demás que se puede hacer con el elemento va en el menú de la esquina derecha, nivel 2 anclado a su botón: no es otra hoja encima. Eliminar abre un diálogo para confirmar, que sí puede ir sobre la hoja." },
-				{ type: 'demo', id: "4-with-options", piece: "ActionSheet", screen: 560 },
+				{ type: 'text', text: "Tocar la fila abre la hoja para editar el elemento. Lo demás que se puede hacer con él está en el menú de su fila: en el teléfono abre la hoja de acciones y en escritorio un menú. La hoja de edición no lleva menú." },
+				{ type: 'demo', id: "4-options-live-in-the-row", piece: "ActionSheet", screen: 560 },
 			]
 		},
 		{
@@ -64,7 +64,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "Where each action goes",
 			blocks: [
-				{ type: 'table', head: ["Place", "What goes there", "Example"], rows: [["Arriba a la derecha, check", "La única acción que termina la hoja; su nombre accesible es el verbo", "Guardar, Crear, Listo"], ["Arriba a la izquierda", "Salir: cerrar o regresar", "X, flecha"], ["Arriba a la derecha, menú", "Acciones sobre todo el elemento que no son el fin de la hoja. La destructiva va al final, separada", "Duplicar, Compartir, Ocultar, Eliminar"], ["En el cuerpo, en su fila", "Acciones sobre una parte del elemento", "Quitar una opción: botón de icono danger"], ["Encima, diálogo", "Confirmar lo que no se deshace, después de elegirlo en el menú", "¿Eliminar este elemento?"]] },
+				{ type: 'table', head: ["Place", "What goes there", "Example"], rows: [["Arriba a la derecha, check", "La única acción que termina la hoja; su nombre accesible es el verbo", "Guardar, Crear, Listo"], ["Arriba a la izquierda", "Salir: cerrar o regresar", "X, flecha"], ["En el menú de la fila del elemento", "Acciones sobre todo el elemento que no son el fin de la hoja. La destructiva va al final, separada", "Duplicar, Compartir, Ocultar, Eliminar"], ["En el cuerpo, en su fila", "Acciones sobre una parte del elemento", "Quitar una opción: botón de icono danger"], ["Encima, diálogo", "Confirmar lo que no se deshace, después de elegirlo en el menú", "¿Eliminar este elemento?"]] },
 			]
 		},
 		{
@@ -80,7 +80,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "Sheet rules",
 			blocks: [
-				{ type: 'rules', items: ["El botón de arriba a la izquierda, deslizar hacia abajo y Escape hacen lo mismo: en la hoja cierran, en una sección regresan un paso.", "Regresar de una sección conserva lo que se eligió o escribió. Cerrar la hoja con cambios sin guardar pregunta con un diálogo.", "Una sección puede abrir otra, hasta dos de profundidad. Si hace falta más, el flujo es una pantalla, no una hoja.", "La acción que termina la hoja es el check de su cabecera, y su nombre cambia con el estado: Guardar en la hoja, Listo en la sección. Siempre una sola.", "Nunca un botón destructivo junto al check. Eliminar vive en el menú y se confirma con un diálogo. Una hoja de creación no tiene menú: no hay nada que eliminar y salir es la X.", "Dentro de una hoja no se abre una hoja de acciones: sería una hoja sobre otra. Se usa el menú.", "La cabecera de la hoja corta recto y sin línea divisora: es la misma superficie, y el contenido desaparece debajo de ella sin desenfoque ni degradado.", "El indicador y la cabecera arrastran la hoja siempre; el cuerpo, solo cuando está arriba de su desplazamiento.", "En desktop la hoja es un panel centrado de 560 de ancho; los estados y las secciones funcionan igual, sin el indicador."] },
+				{ type: 'rules', items: ["El botón de arriba a la izquierda, deslizar hacia abajo y Escape hacen lo mismo: en la hoja cierran, en una sección regresan un paso.", "Regresar de una sección conserva lo que se eligió o escribió. Cerrar la hoja con cambios sin guardar pregunta con un diálogo.", "Una sección puede abrir otra, hasta dos de profundidad. Si hace falta más, el flujo es una pantalla, no una hoja.", "La acción que termina la hoja es el check de su cabecera, y su nombre cambia con el estado: Guardar en la hoja, Listo en la sección. Siempre una sola.", "A la derecha de la cabecera va a lo más un botón, nunca un menú: las demás acciones del elemento están en el menú de su fila.", "Nunca un botón destructivo junto al check. Eliminar vive en el menú y se confirma con un diálogo.", "Dentro de una hoja no se abre una hoja de acciones: sería una hoja sobre otra.", "La cabecera de la hoja corta recto y sin línea divisora: es la misma superficie, y el contenido desaparece debajo de ella sin desenfoque ni degradado.", "El indicador y la cabecera arrastran la hoja siempre; el cuerpo, solo cuando está arriba de su desplazamiento.", "En desktop la hoja es un panel centrado de 560 de ancho; los estados y las secciones funcionan igual, sin el indicador."] },
 			]
 		},
 	],
