@@ -108,4 +108,45 @@ describe.each(behaviorThemes)('the link being pressed in %s', (theme) => {
 			await page.close();
 		}
 	});
+
+	it('is marked in the contents of a page, as a list and in a sheet, the section on screen too', async () => {
+		const page = await open(theme);
+		try {
+			for (const one of ['#toc', '#toc-current', '#sheet', '#sheet-current']) {
+				const rest = await size(page, one);
+				const pressed = await held(page, one);
+				expect(pressed.color, one).toBe(await paint(page, mark(12)));
+				expect(pressed.size.slice(0, 2), one).toEqual(rest.slice(0, 2));
+				// The line at the left stays straight and the mark is rounded away from it
+				expect(pressed.size[2], one).toBe('0px 8px 8px 0px');
+			}
+			for (const [one, base] of [['#bar', 'var(--surface-raised)'], ['#bar-current', 'color-mix(in srgb, var(--accent) 12%, var(--surface-raised))']]) {
+				expect((await held(page, one)).color, one).toBe(await paint(page, mark(12, base)));
+			}
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('shows a softer mark under a pointer in the contents of a page', async () => {
+		const page = await open(theme);
+		try {
+			for (const one of ['#toc', '#sheet']) {
+				expect(await background(page, one)).toBe(CLEAR);
+				expect(await over(page, one), one).toBe(await paint(page, mark(6)));
+			}
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('draws the whole ring of a link of the contents inside it, and none where the product asks for quiet', async () => {
+		const page = await open(theme);
+		try {
+			expect(await ring(page, 'toc')).toEqual(await telarRing(page, '-1.5px'));
+			expect((await ring(page, 'toc-quiet')).outlineStyle).toBe('none');
+		} finally {
+			await page.close();
+		}
+	});
 });

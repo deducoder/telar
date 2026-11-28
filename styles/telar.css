@@ -1019,6 +1019,11 @@ a:where(.t-sidenav a):is(:focus-visible,.is-focus){outline:1.5px solid var(--lin
 .t-toc a[aria-current]{border-left-color:var(--accent);color:var(--accent);font-weight:500}
 .t-toc--sheet a{padding:12px 16px;font-size:15px;line-height:22px}
 .t-toc--sheet a.t-toc-sub{padding-left:32px}
+/* The mark of a link under a pointer and being pressed: rounded away from the line at its left, which stays straight */
+.t-toc a{border-radius:0 var(--radius-photo) var(--radius-photo) 0}
+.t-toc a.is-hover{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-toc a:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+.t-toc a:is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
+a:where(.t-toc a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:-1.5px}
 .t-tocrow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 16px;border:0;border-radius:var(--radius-pill);background:var(--surface-alt);color:var(--text);text-align:left;cursor:pointer}
 .t-tocrow>span{flex:1;display:flex;flex-direction:column;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-tocrow b{font:500 15px/22px var(--font-text);color:var(--text)}
@@ -1048,6 +1053,7 @@ button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) 12%,transpa
 @media (hover:hover){.t-toc.t-tocbar-list a:hover{background:color-mix(in srgb,var(--text) 6%,var(--surface-raised))}}
 .t-toc.t-tocbar-list a:active{background:color-mix(in srgb,var(--text) 12%,var(--surface-raised))}
 .t-toc.t-tocbar-list a[aria-current]{background:color-mix(in srgb,var(--accent) 12%,var(--surface-raised));color:var(--accent)}
+.t-toc.t-tocbar-list a[aria-current]:is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,color-mix(in srgb,var(--accent) 12%,var(--surface-raised)))}
 
 /* Command palette: its field and its results are two pieces that float at the top of the dimmed page. What holds them draws
    nothing and takes no touch, so a touch around them, between them too, is a touch on the veil */
