@@ -23,4 +23,12 @@
 			<a id="bar-current" href="#bar-current" aria-current="true">States</a>
 		</div>
 	</nav>
+	<a id="tracker" class="t-tracker" href="#tracker">In progress</a>
+	<a id="tracker-ready" class="t-tracker is-ready" href="#tracker-ready">Ready</a>
+	<a id="tracker-quiet" class="t-tracker" href="#tracker-quiet" data-quiet>Quiet</a>
+	<div class="t-wrows" style="--t-cols:1fr">
+		<a id="wide" class="t-wrow" href="#wide">One</a>
+		<a id="wide-current" class="t-wrow" href="#wide-current" aria-current="true">Two</a>
+		<a id="wide-quiet" class="t-wrow" href="#wide-quiet" data-quiet>Three</a>
+	</div>
 </div>

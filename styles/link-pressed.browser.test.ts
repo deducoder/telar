@@ -149,4 +149,51 @@ describe.each(behaviorThemes)('the link being pressed in %s', (theme) => {
 			await page.close();
 		}
 	});
+
+	/** The mix every row of an opaque color of Telar takes toward its state. */
+	const toward = (base: string, keep: number) => `color-mix(in srgb, ${base} ${keep}%, var(--state-to))`;
+
+	it('is marked on a tracker and on a wide row without changing shape, the chosen row too with its edge', async () => {
+		const page = await open(theme);
+		try {
+			for (const [one, color] of [
+				['#tracker', mark(12, 'var(--surface-raised)')],
+				['#tracker-ready', mark(12, 'var(--surface-raised)')],
+				['#wide', toward('var(--surface-alt)', 88)],
+				['#wide-current', toward('var(--accent-tint)', 88)]
+			]) {
+				const rest = await size(page, one);
+				const { boxShadow } = await page.style(one, ['boxShadow']);
+				const pressed = await held(page, one);
+				expect(pressed.color, one).toBe(await paint(page, color));
+				expect(pressed.size, one).toEqual(rest);
+				expect(pressed.shadow, one).toBe(boxShadow);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('shows a softer mark under a pointer on a tracker and on a wide row, and none on the chosen row', async () => {
+		const page = await open(theme);
+		try {
+			expect(await over(page, '#tracker')).toBe(await paint(page, mark(6, 'var(--surface-raised)')));
+			expect(await over(page, '#wide')).toBe(await paint(page, toward('var(--surface-alt)', 94)));
+			expect(await over(page, '#wide-current')).toBe(await paint(page, 'var(--accent-tint)'));
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('draws the whole ring around a tracker and a wide row, and none where the product asks for quiet', async () => {
+		const page = await open(theme);
+		try {
+			for (const one of ['tracker', 'wide']) {
+				expect(await ring(page, one), one).toEqual(await telarRing(page, '2px'));
+				expect((await ring(page, `${one}-quiet`)).outlineStyle, one).toBe('none');
+			}
+		} finally {
+			await page.close();
+		}
+	});
 });
