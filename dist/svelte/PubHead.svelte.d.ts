@@ -14,6 +14,10 @@ interface Props {
     langIcon?: string;
     /** Path data of a 960-unit icon; the clock with an arrow if not given. */
     historyIcon?: string;
+    /** The product's choice for the menu of the language link when it is held: `menu` or `none`. Without it, telar.css decides. */
+    langHold?: 'menu' | 'none';
+    /** The product's choice for the menu of the history link when it is held: `menu` or `none`. Without it, telar.css decides. */
+    historyHold?: 'menu' | 'none';
 }
 declare const PubHead: import("svelte").Component<Props, {}, "">;
 type PubHead = ReturnType<typeof PubHead>;

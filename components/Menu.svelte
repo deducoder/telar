@@ -17,6 +17,8 @@
 		/** Makes the option a link: it renders `<a role="menuitem">` and still closes the menu. */
 		href?: string;
 		target?: string;
+		/** The product's choice for the menu of this link when it is held: `menu` keeps it, `none` takes it away. Without it, telar.css decides. */
+		hold?: 'menu' | 'none';
 	}
 
 	interface Props {
@@ -30,9 +32,11 @@
 		center?: boolean;
 		open?: boolean;
 		onselect?: (value: string) => void;
+		/** The product's choice for the menu of the trigger that is a link when it is held: `menu` or `none`. Without it, telar.css decides. */
+		triggerHold?: 'menu' | 'none';
 	}
 
-	let { items, trigger, label, triggerClass = '', triggerHref, center = false, open = $bindable(false), onselect }: Props = $props();
+	let { items, trigger, label, triggerClass = '', triggerHref, center = false, open = $bindable(false), onselect, triggerHold }: Props = $props();
 
 	const uid = $props.id();
 	let wrap = $state<HTMLElement>();
@@ -144,6 +148,7 @@
 		<a
 			bind:this={button}
 			href={triggerHref}
+			data-hold={triggerHold}
 			class={triggerClass}
 			aria-haspopup="menu"
 			aria-expanded={open}
@@ -194,6 +199,7 @@
 						role="menuitem"
 						tabindex="-1"
 						href={item.href}
+						data-hold={item.hold}
 						target={item.target}
 						rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}
 						class={[item.danger && 'danger']}

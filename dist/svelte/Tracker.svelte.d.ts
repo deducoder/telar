@@ -23,6 +23,8 @@ interface Props {
     };
     /** Put it inside the zone of a SummaryBar (its `above` snippet) instead of in a zone of its own. */
     inline?: boolean;
+    /** The product's choice for the menu of this link when it is held: `menu` or `none`. Without it, telar.css decides. */
+    hold?: 'menu' | 'none';
 }
 declare const Tracker: import("svelte").Component<Props, {}, "">;
 type Tracker = ReturnType<typeof Tracker>;

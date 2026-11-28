@@ -16,6 +16,8 @@
 		cells: Record<string, string>;
 		/** A short line under the main cell, like a code. */
 		note?: string;
+		/** The product's choice for the menu of this link when it is held: `menu` keeps it, `none` takes it away. Without it, telar.css decides. */
+		hold?: 'menu' | 'none';
 	}
 
 	interface Props {
@@ -49,7 +51,7 @@
 		<span></span>
 	</div>
 	{#each rows as row (row.id)}
-		<a class="t-wrow" href={row.href} aria-current={row.id === current ? 'true' : undefined} onclick={(e) => tap(e, row)}>
+		<a class="t-wrow" href={row.href} data-hold={row.hold} aria-current={row.id === current ? 'true' : undefined} onclick={(e) => tap(e, row)}>
 			{#each columns as c, i (c.key)}
 				{#if i === 0}
 					<span class="t-wrow-main">{row.cells[c.key]}{#if row.note}<small>{row.note}</small>{/if}</span>

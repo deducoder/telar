@@ -5,6 +5,8 @@ interface Item {
     /** A second line under the label. */
     detail?: string;
     href: string;
+    /** The product's choice for the menu of this link when it is held: `menu` keeps it, `none` takes it away. Without it, telar.css decides. */
+    hold?: 'menu' | 'none';
 }
 interface Props {
     items: Item[];

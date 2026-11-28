@@ -13,6 +13,8 @@ export interface PaletteEntry {
     names?: string[];
     /** The name of the group a result is read in: "Pages". */
     kind?: string;
+    /** The product's choice for the menu of this link when it is held: `menu` keeps it, `none` takes it away. Without it, telar.css decides. */
+    hold?: 'menu' | 'none';
 }
 import './hold.js';
 interface Props {

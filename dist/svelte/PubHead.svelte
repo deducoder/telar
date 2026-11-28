@@ -15,6 +15,10 @@
 		langIcon?: string;
 		/** Path data of a 960-unit icon; the clock with an arrow if not given. */
 		historyIcon?: string;
+		/** The product's choice for the menu of the language link when it is held: `menu` or `none`. Without it, telar.css decides. */
+		langHold?: 'menu' | 'none';
+		/** The product's choice for the menu of the history link when it is held: `menu` or `none`. Without it, telar.css decides. */
+		historyHold?: 'menu' | 'none';
 	}
 
 	const LANGUAGE =
@@ -22,7 +26,7 @@
 	const HISTORY =
 		'M480-120q-138 0-240.5-91.5T122-440h82q14 104 92.5 172T480-200q117 0 198.5-81.5T760-480q0-117-81.5-198.5T480-760q-69 0-129 32t-101 88h110v80H120v-240h80v94q51-64 124.5-99T480-840q75 0 140.5 28.5t114 77q48.5 48.5 77 114T840-480q0 75-28.5 140.5t-77 114q-48.5 48.5-114 77T480-120Zm112-192L440-464v-216h80v184l128 128-56 56Z';
 
-	let { langLabel, historyLabel, langHref, onlang, historyHref, onhistory, langIcon = LANGUAGE, historyIcon = HISTORY }: Props = $props();
+	let { langLabel, historyLabel, langHref, onlang, historyHref, onhistory, langIcon = LANGUAGE, historyIcon = HISTORY, langHold, historyHold }: Props = $props();
 	const hasHistory = $derived(!!historyHref || !!onhistory);
 </script>
 
@@ -32,13 +36,13 @@
 
 <div class="t-pubhead">
 	{#if langHref}
-		<a class="t-iconbtn" href={langHref} aria-label={langLabel} onclick={() => onlang?.()}>{@render glyph(langIcon)}</a>
+		<a class="t-iconbtn" href={langHref} data-hold={langHold} aria-label={langLabel} onclick={() => onlang?.()}>{@render glyph(langIcon)}</a>
 	{:else}
 		<button type="button" class="t-iconbtn" aria-label={langLabel} onclick={() => onlang?.()}>{@render glyph(langIcon)}</button>
 	{/if}
 	{#if hasHistory}
 		{#if historyHref}
-			<a class="t-iconbtn" href={historyHref} aria-label={historyLabel} onclick={() => onhistory?.()}>{@render glyph(historyIcon)}</a>
+			<a class="t-iconbtn" href={historyHref} data-hold={historyHold} aria-label={historyLabel} onclick={() => onhistory?.()}>{@render glyph(historyIcon)}</a>
 		{:else}
 			<button type="button" class="t-iconbtn" aria-label={historyLabel} onclick={() => onhistory?.()}>{@render glyph(historyIcon)}</button>
 		{/if}

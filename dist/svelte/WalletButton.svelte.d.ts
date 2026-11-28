@@ -14,6 +14,8 @@ interface Props {
     language: string;
     /** The product turns the function off (for example, until Google verifies it): nothing renders. */
     enabled?: boolean;
+    /** The product's choice for the menu of this link when it is held: `menu` or `none`. Without it, telar.css decides. */
+    hold?: 'menu' | 'none';
 }
 declare const WalletButton: import("svelte").Component<Props, {}, "">;
 type WalletButton = ReturnType<typeof WalletButton>;
