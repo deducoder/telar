@@ -50,3 +50,63 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+for (const theme of behaviorThemes) {
+	describe(`shape of a touched sortable row (${theme})`, () => {
+		const open = (touch = false) => openFixture('SortableLinksFixture', { theme, touch, width: 360, height: 760, props: { plain: true } });
+		const ROW = (n: number) => `.t-srow:nth-of-type(${n}) .t-dl-row`;
+
+		/** Which rows that sort draw the line above them. */
+		const lines = (page: Page) =>
+			page.evaluate<boolean[]>(`[...document.querySelectorAll('.t-srow')].map((row) => getComputedStyle(row).backgroundImage !== 'none')`);
+
+		/** From the edge of the shape of a row to where its text starts. */
+		const room = (page: Page, row: string) =>
+			page.evaluate<number>(`(() => {
+				const row = document.querySelector('${row}');
+				const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+				let node;
+				while ((node = walker.nextNode()) && !node.textContent.trim());
+				const range = document.createRange();
+				range.selectNodeContents(node);
+				return range.getBoundingClientRect().left - row.getBoundingClientRect().left;
+			})()`);
+
+		it('keeps the same room before its text as a row with no handle', async () => {
+			const page = await open();
+			try {
+				const plain = await room(page, '#links .t-dl-row');
+				expect(plain).toBe(8);
+				for (const n of [1, 2, 3]) expect(await room(page, ROW(n))).toBe(plain);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('hides the lines above and below the row that is pressed, hovered or focused from the keyboard', async () => {
+			const page = await open();
+			try {
+				await page.raw.waitForSelector(ROW(3));
+				expect(await lines(page)).toEqual([false, true, true]);
+				await page.raw.hover(ROW(2));
+				expect(await lines(page)).toEqual([false, false, false]);
+				await page.raw.hover(ROW(1));
+				expect(await lines(page)).toEqual([false, false, true]);
+				await page.raw.mouse.down();
+				expect(await lines(page)).toEqual([false, false, true]);
+				await page.raw.mouse.move(1, 1);
+				await page.raw.mouse.up();
+				await page.evaluate(`document.activeElement.blur()`);
+				expect(await lines(page)).toEqual([false, true, true]);
+				await page.evaluate(`document.querySelector('${ROW(3)}').classList.add('is-active')`);
+				expect(await lines(page)).toEqual([false, true, false]);
+				await page.evaluate(`document.querySelector('${ROW(3)}').classList.remove('is-active')`);
+				await page.raw.keyboard.press('Shift');
+				await page.evaluate(`document.querySelector('${ROW(2)}').focus({ focusVisible: true })`);
+				expect(await lines(page)).toEqual([false, false, false]);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
