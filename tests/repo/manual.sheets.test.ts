@@ -34,4 +34,9 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(inRow).toMatch(/class="t-row t-row--open"/);
 		expect(inRow).toMatch(/class="t-actsheet"[\s\S]*Duplicar[\s\S]*Compartir[\s\S]*Ocultar[\s\S]*<hr \/>[\s\S]*class="danger"[\s\S]*Eliminar/);
 	});
+
+	it('says deleting is chosen in the menu of the row and confirmed with a dialog', () => {
+		expect(rules.join('\n')).toMatch(/Eliminar se elige en el menú de la fila y se confirma con un diálogo/);
+		expect(rows.find((row) => row[0] === 'Encima, diálogo')?.[1]).toMatch(/después de elegirlo en el menú de la fila/);
+	});
 });
