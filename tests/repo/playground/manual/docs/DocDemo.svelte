@@ -62,8 +62,16 @@
 		overflow: hidden;
 		margin-top: 8px;
 		scroll-margin-top: 80px;
-		/* What an example layers (a menu, a sheet, a raised row) stays inside it: the bars of the manual are above every example */
+	}
+	/* What an example layers (a menu, a sheet, a raised row) stays inside it: the bars of the manual are above every example.
+	   While a layer is open, its exit included, the box lets it go above the whole page and the bars, as in a product */
+	.demo:not(:has(:global([aria-modal='true']), :global(.t-menu-wrap:not(.is-closed)))) {
 		isolation: isolate;
+	}
+	/* A menu hangs from its button past the edge of its example: while it is open, neither the box nor the stage cuts it */
+	.demo:has(:global(.t-menu-wrap:not(.is-closed))),
+	.demo:has(:global(.t-menu-wrap:not(.is-closed))) .stage {
+		overflow: visible;
 	}
 	.stage {
 		display: flex;
@@ -90,8 +98,9 @@
 		width: auto;
 		align-self: stretch;
 	}
-	/* Centred while it fits; wider than its box, it starts at its left edge so a slide reaches all of it */
-	.stage > :global(*) {
+	/* Centred while it fits; wider than its box, it starts at its left edge so a slide reaches all of it.
+	   The veil and the panel of an open layer are not part of that row: they take their own size, as in a product */
+	.stage > :global(:not(:where(.t-veil, [aria-modal='true']))) {
 		max-width: 560px;
 		width: 100%;
 		align-self: safe center;
