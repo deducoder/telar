@@ -128,6 +128,8 @@ Texto del producto: el `children` (la etiqueta) y `busyLabel`, el verbo en gerun
 
 Pinta el mismo marcado que el uso solo con clases (`t-btn` más `t-btn--primary`, `secondary`, `destructive` o `text`, según `variant`, y `block`, `small`). Con `busy` la acción espera al servidor: desde ese instante ignora los toques y lleva `aria-disabled`, sin usar `disabled` para que siga enfocable. Si la espera pasa de 300 ms, y solo entonces, lleva `is-busy` con el `t-spin` antes de la etiqueta y `aria-busy`; la etiqueta pasa a `busyLabel` (sin ella se queda la normal, nunca el spinner solo). Una espera más corta nunca lo muestra. Al volver `busy` a `false`, por éxito o por error, regresa de inmediato a su verbo. Conserva relleno, color y alto del reposo: no se atenúa. Con menos movimiento el `t-spin` no gira, pulsa en opacidad.
 
+Un enlace con forma de botón o de botón de ícono (`a.t-btn`, `a.t-iconbtn`) solo muestra su presionado: en el iPhone, al sostenerlo y desplazar, no aparece la placa que iOS pinta alrededor del texto de un enlace. A cambio, en esos enlaces no sale el menú de mantener presionado (abrir en otra pestaña, copiar enlace) ni se pueden arrastrar con el ratón en Chrome y Safari.
+
 ### Card
 
 ```js
