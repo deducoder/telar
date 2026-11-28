@@ -88,9 +88,6 @@
 		overflow: hidden;
 		transform: translateZ(0);
 		padding: 0;
-		margin: 16px;
-		border: 1px solid var(--line);
-		border-radius: var(--radius-block);
 		background: var(--surface);
 	}
 	.stage.screen > :global(*) {
