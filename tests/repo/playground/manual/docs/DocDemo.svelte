@@ -90,8 +90,9 @@
 		width: auto;
 		align-self: stretch;
 	}
-	/* Centred while it fits; wider than its box, it starts at its left edge so a slide reaches all of it */
-	.stage > :global(*) {
+	/* Centred while it fits; wider than its box, it starts at its left edge so a slide reaches all of it.
+	   The veil and the panel of an open layer are not part of that row: they take their own size, as in a product */
+	.stage > :global(:not(:where(.t-veil, [aria-modal='true']))) {
 		max-width: 560px;
 		width: 100%;
 		align-self: safe center;

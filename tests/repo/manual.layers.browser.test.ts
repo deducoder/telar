@@ -1,7 +1,22 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual, behaviorThemes } from './browser/harness';
+import type { Page } from 'playwright';
 
 afterAll(closeHarness);
+
+/** Opens the layer of an example with its button, in the middle of the window, and waits for its entrance. */
+async function openLayer(page: Page, id: string) {
+	const demo = page.locator(`[data-demo="${id}"]`);
+	await demo.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+	await demo.locator('[data-stage] button').first().click();
+	await demo.locator('[aria-modal="true"]').waitFor({ state: 'visible' });
+	await page.waitForTimeout(600);
+	return demo;
+}
+const size = (page: Page, selector: string) => page.evaluate((one) => {
+	const box = document.querySelector<HTMLElement>(one)!;
+	return { width: box.offsetWidth, height: box.offsetHeight };
+}, selector);
 
 for (const theme of behaviorThemes) {
 	describe(`the examples of the manual under its bars on the phone (${theme})`, () => {
@@ -33,5 +48,22 @@ for (const theme of behaviorThemes) {
 				await page.close();
 			}
 		}, 120000);
+	});
+
+	describe(`a layer opened from an example of the manual (${theme})`, () => {
+		for (const [width, dialog] of [[390, 342], [1280, 432]]) {
+			it(`has a veil as large as the window and a dialog of its own width at ${width}`, async () => {
+				const page = await openManual('components/surfaces', { width, height: 750, touch: width === 390, theme });
+				try {
+					const demo = await openLayer(page.raw, 'dialog');
+					expect(await size(page.raw, '[data-demo="dialog"] .t-veil')).toEqual({ width, height: 750 });
+					expect((await size(page.raw, '[data-demo="dialog"] .t-dialog')).width).toBe(dialog);
+					await page.raw.keyboard.press('Escape');
+					await demo.locator('.t-dialog').waitFor({ state: 'detached' });
+				} finally {
+					await page.close();
+				}
+			}, 90000);
+		}
 	});
 }
