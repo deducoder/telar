@@ -13,7 +13,8 @@ concurrency:
 
 jobs:
   # The tests of the browser are what takes the time on a runner of two cores, so they run in parts at once:
-  # Chromium runs every test and WebKit only the tests of the browser, each in three parts of the files
+  # Chromium runs every test and WebKit only the tests of the browser, each in three parts of the files.
+  # The manual and the playground are pages of docs, so WebKit leaves them to Chromium and tests the pieces
   test:
     if: github.ref_name == 'develop'
     runs-on: ubuntu-latest
@@ -27,8 +28,10 @@ jobs:
         include:
           - engine: chromium
             filter: ''
+            skip: ''
           - engine: webkit
             filter: .browser.test
+            skip: --exclude 'tests/repo/manual.*' --exclude 'tests/repo/playground.*'
     env:
       TELAR_ENGINE: ${{ matrix.engine }}
     steps:
@@ -40,9 +43,17 @@ jobs:
       - run: npm ci
       # npm ci keeps the tarballs but not the metadata, and the tests that install the package offline need it
       - run: npm cache add jsqr@1.4.0 qrcode-generator@2.0.4
+      # The browsers are kept between runs by the version of Playwright that downloads them
+      - id: playwright
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       # WebKit needs system libraries, so it is installed with its dependencies. Some tests of the harness open both engines, so both are installed
       - run: npx playwright install --with-deps chromium webkit
-      - run: npx vitest run ${{ matrix.filter }} --shard=${{ matrix.shard }}/3
+      # One browser per core: more than that only makes them wait for each other, and the tests of time fail at random
+      - run: npx vitest run ${{ matrix.filter }} ${{ matrix.skip }} --maxWorkers=2 --shard=${{ matrix.shard }}/3
 
   deploy:
     needs: test
