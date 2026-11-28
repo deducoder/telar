@@ -43,4 +43,12 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 	it('says a sheet of only switches has no check', () => {
 		expect(rules.join('\n')).toMatch(/Una hoja que solo tiene switches no lleva check: cada switch aplica al tocarlo y la hoja se cierra con la X/);
 	});
+	it('says how to disable the check while there is nothing to save, with its rule and an example of the real sheet', () => {
+		expect(said.join('\n')).toMatch(/con doneDisabled/);
+		expect(rules.join('\n')).toMatch(/Mientras no hay nada que guardar, el check está deshabilitado: un círculo gris/);
+		expect(blocks.some((block) => block.type === 'demo' && block.id === 'nothing-to-save')).toBe(true);
+		const code = examples.find((one) => one.id === 'nothing-to-save')?.code ?? '';
+		expect(code).toMatch(/components\/Sheet\.svelte/);
+		expect(code).toMatch(/doneDisabled=\{/);
+	});
 });

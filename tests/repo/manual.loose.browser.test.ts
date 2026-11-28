@@ -51,5 +51,35 @@ for (const theme of behaviorThemes) {
 				await page.close();
 			}
 		}, 90000);
+
+		it('enables the check of the sheet that saves nothing yet once its name changes', async () => {
+			const page = await openManual('components/sheets', { width: 390, height: 844, touch: true, theme });
+			try {
+				const demo = page.raw.locator('[data-demo="nothing-to-save"]');
+				await demo.scrollIntoViewIfNeeded();
+				await demo.locator('[data-stage] button').first().click();
+				const check = demo.locator('.t-sheet-head .t-iconbtn--primary');
+				await check.waitFor({ state: 'visible' });
+				await page.raw.waitForTimeout(500);
+				expect(await check.getAttribute('aria-disabled')).toBe('true');
+				const name = demo.locator('.t-sheet .t-input');
+				const saved = await name.inputValue();
+				await name.fill(`${saved} bis`);
+				await expect.poll(() => check.getAttribute('aria-disabled')).toBeNull();
+				// Back to what is saved there is nothing to save again
+				await name.fill(saved);
+				await expect.poll(() => check.getAttribute('aria-disabled')).toBe('true');
+				await name.fill(`${saved} bis`);
+				await check.click();
+				await demo.locator('.t-sheet').waitFor({ state: 'detached' });
+				// What it saved is what it opens with next, with nothing to save
+				await demo.locator('[data-stage] button').first().click();
+				await check.waitFor({ state: 'visible' });
+				expect(await name.inputValue()).toBe(`${saved} bis`);
+				expect(await check.getAttribute('aria-disabled')).toBe('true');
+			} finally {
+				await page.close();
+			}
+		}, 90000);
 	});
 }

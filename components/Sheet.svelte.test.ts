@@ -435,3 +435,84 @@ describe('The check of a sheet that is saving', () => {
 		expect(check().getAttribute('aria-disabled')).toBeNull();
 	});
 });
+
+describe('A sheet with its check disabled', () => {
+	const open = (props: Record<string, unknown> = {}) => {
+		const onsubmit = vi.fn();
+		const onclose = vi.fn();
+		const state = $state<Record<string, unknown>>({ open: true, title: 'Details', closeLabel: 'Close', doneLabel: 'Save', doneDisabled: true, children: body, onsubmit, onclose, ...props });
+		mounted.push(mount(Sheet, { target: document.body, props: state }));
+		flushSync();
+		return { state, onsubmit, onclose };
+	};
+	const check = () => sheet().querySelector('.t-sheet-head .t-iconbtn--primary') as HTMLButtonElement;
+
+	it('marks the check as disabled without `disabled`, so it can still be focused', () => {
+		open();
+		expect(check().getAttribute('aria-disabled')).toBe('true');
+		expect(check().classList.contains('is-disabled')).toBe(true);
+		expect(check().hasAttribute('disabled')).toBe(false);
+		expect(check().getAttribute('aria-label')).toBe('Save');
+	});
+
+	it('does not submit when it is tapped, and submits again once the product enables it', () => {
+		const { state, onsubmit } = open();
+		check().click();
+		expect(onsubmit).not.toHaveBeenCalled();
+		state.doneDisabled = false;
+		flushSync();
+		expect(check().getAttribute('aria-disabled')).toBeNull();
+		expect(check().classList.contains('is-disabled')).toBe(false);
+		check().click();
+		expect(onsubmit).toHaveBeenCalledTimes(1);
+	});
+
+	it('keeps a section open when its disabled check is tapped, and goes back with the arrow', () => {
+		const { onsubmit, onclose } = open({ section: true });
+		check().click();
+		flushSync();
+		expect(onsubmit).not.toHaveBeenCalled();
+		expect(sheets()).toHaveLength(1);
+		(sheet().querySelector('.t-sheet-head button') as HTMLElement).click();
+		flushSync();
+		expect(onclose).toHaveBeenCalledTimes(1);
+		expect(sheets()).toHaveLength(0);
+	});
+
+	for (const [how, close] of [
+		['the X', () => (sheet().querySelector('.t-sheet-head button') as HTMLElement).click()],
+		['the veil', () => (document.querySelector('.t-veil') as HTMLElement).click()],
+		['Escape', () => escape()],
+		['a drag down', () => {
+			const grab = sheet().querySelector('.grab')!;
+			pointer('pointerdown', 100, grab);
+			pointer('pointermove', 250, grab);
+			pointer('pointerup', 250, grab);
+		}]
+	] as const) {
+		it(`closes as always with ${how}`, () => {
+			const { onclose } = open();
+			expect(check().getAttribute('aria-disabled')).toBe('true');
+			close();
+			flushSync();
+			expect(onclose).toHaveBeenCalledTimes(1);
+			expect(sheets()).toHaveLength(0);
+		});
+	}
+	it('shows that it is saving on a disabled check: the indicator over the accent, never the gray circle', () => {
+		vi.useFakeTimers();
+		const { state } = open();
+		state.busy = true;
+		flushSync();
+		expect(check().classList.contains('is-disabled')).toBe(false);
+		vi.advanceTimersByTime(300);
+		flushSync();
+		expect(check().querySelector('.t-spin')).not.toBeNull();
+		expect(check().classList.contains('is-busy')).toBe(true);
+		expect(check().classList.contains('is-disabled')).toBe(false);
+		state.busy = false;
+		flushSync();
+		expect(check().classList.contains('is-disabled')).toBe(true);
+		vi.useRealTimers();
+	});
+});

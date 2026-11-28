@@ -57,6 +57,8 @@
 		onclose?: () => void;
 		/** The verb that ends the sheet ("Guardar", "Crear"): it is the name of the check in the head. With it, the body and the check are one form: Enter in a single-line field submits it. When `onsubmit` is set, the sheet cancels the native submit and calls it. */
 		doneLabel?: string;
+		/** There is nothing to save yet: neither a tap on the check nor Enter in a single-line field submits. The other submit buttons of the body, and closing or going back, work as always. Without script the check stays enabled. */
+		doneDisabled?: boolean;
 		/** Called by the check, and by Enter in a single-line field. */
 		onsubmit?: (event: SubmitEvent) => void;
 		/** Where the form goes without script, and how. */
@@ -87,6 +89,7 @@
 		formmethod,
 		internalHeadEnd,
 		doneLabel,
+		doneDisabled = false,
 		children
 	}: Props = $props();
 
@@ -133,6 +136,14 @@
 		const timer = setTimeout(() => (waiting = true), 300);
 		return () => clearTimeout(timer);
 	});
+
+	// Only a script can enable the check again, so what the server draws, and a page whose script never runs, keeps it enabled
+	// and sending.
+	let scripted = $state(false);
+	$effect(() => {
+		scripted = true;
+	});
+	const off = $derived(doneDisabled && scripted);
 
 	let confirming = $state(false);
 	// A sheet on a phone is always as tall as an expanded one (24 from the top) and moves only with `transform`: medium
@@ -465,10 +476,15 @@
 			<button
 				type="submit"
 				form="{uid}-form"
-				class={['t-iconbtn', 't-iconbtn--primary', waiting && 'is-busy']}
+				class={['t-iconbtn', 't-iconbtn--primary', waiting && 'is-busy', off && !busy && 'is-disabled']}
 				aria-label={doneLabel}
 				aria-busy={waiting ? 'true' : undefined}
-				aria-disabled={busy ? 'true' : undefined}
+				aria-disabled={busy || off ? 'true' : undefined}
+				onclick={(event) => {
+					// Enter in a single-line field is a click on this button, the first submit button of the form, so stopping the click
+					// stops both, with `onsubmit` or `formaction`, before the browser validates. The buttons of the body do not pass here.
+					if (off) event.preventDefault();
+				}}
 			>
 				{#if waiting}<span class="t-spin" aria-hidden="true"></span>{:else}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHECK} /></svg>{/if}
 			</button>

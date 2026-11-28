@@ -747,6 +747,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-iconbtn--primary{background:var(--accent);color:var(--on-accent)}
 .t-iconbtn--primary.is-hover{background:color-mix(in srgb,var(--accent) 75%,var(--state-to))}@media (hover:hover){.t-iconbtn--primary:hover{background:color-mix(in srgb,var(--accent) 75%,var(--state-to))}}
 .t-iconbtn--primary:active,.t-iconbtn--primary.is-active,.t-iconbtn--primary[aria-expanded="true"]{background:color-mix(in srgb,var(--accent) 55%,var(--state-to))}
+.t-iconbtn--primary:disabled,.t-iconbtn--primary.is-disabled{background:var(--line);color:var(--text-muted)}
 .t-row>.t-thumb-empty{flex:0 0 48px!important;display:grid!important;place-items:center;align-items:center;justify-content:center}
 .t-thumb-empty{display:grid;place-items:center;width:48px;height:48px;border-radius:var(--radius-photo);background:var(--surface);color:var(--text-muted);flex:none}
 .t-thumb-empty>.t-ico{width:20px;height:20px}
