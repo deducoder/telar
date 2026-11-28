@@ -1,3 +1,4 @@
+import './hold.js';
 import type { Snippet } from 'svelte';
 import { type Detector } from './scanner-detect';
 interface Props {
@@ -22,6 +23,8 @@ interface Props {
     onclose?: () => void;
     /** The product's result sheet and toast, drawn over the camera. */
     children?: Snippet;
+    /** The product's choice for the menu of the close link when it is held: `menu` or `none`. Without it, telar.css decides. */
+    closeHold?: 'menu' | 'none';
 }
 declare const Scanner: import("svelte").Component<Props, {}, "">;
 type Scanner = ReturnType<typeof Scanner>;

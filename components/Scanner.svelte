@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './hold.js';
 	import type { Snippet } from 'svelte';
 	import Layer from './Layer.svelte';
 	import { createDetector, type Detector } from './scanner-detect';
@@ -25,6 +26,8 @@
 		onclose?: () => void;
 		/** The product's result sheet and toast, drawn over the camera. */
 		children?: Snippet;
+		/** The product's choice for the menu of the close link when it is held: `menu` or `none`. Without it, telar.css decides. */
+		closeHold?: 'menu' | 'none';
 	}
 
 	let {
@@ -41,7 +44,8 @@
 		onscan,
 		ontype,
 		onclose,
-		children
+		children,
+		closeHold
 	}: Props = $props();
 
 	const ICON = {
@@ -163,7 +167,7 @@
 
 {#snippet closer(cls: string)}
 	{#if closeHref}
-		<a class={cls} href={closeHref} aria-label={closeLabel} onclick={() => onclose?.()}>{@render glyph(ICON.close)}</a>
+		<a class={cls} href={closeHref} data-hold={closeHold} aria-label={closeLabel} onclick={() => onclose?.()}>{@render glyph(ICON.close)}</a>
 	{:else}
 		<button type="button" class={cls} aria-label={closeLabel} onclick={() => onclose?.()}>{@render glyph(ICON.close)}</button>
 	{/if}

@@ -14,10 +14,13 @@
 		names?: string[];
 		/** The name of the group a result is read in: "Pages". */
 		kind?: string;
+		/** The product's choice for the menu of this link when it is held: `menu` keeps it, `none` takes it away. Without it, telar.css decides. */
+		hold?: 'menu' | 'none';
 	}
 </script>
 
 <script lang="ts">
+	import './hold.js';
 	import { tick, untrack } from 'svelte';
 	import { find, mark } from './command-palette';
 	import Layer, { layerIsOpen } from './Layer.svelte';
@@ -208,6 +211,7 @@
 		this={entry.href ? 'a' : 'button'}
 		type={entry.href ? undefined : 'button'}
 		href={entry.href}
+		data-hold={entry.href ? entry.hold : undefined}
 		id="{uid}-{at}"
 		class={['t-palette-item', best && 'is-best']}
 		role="option"

@@ -77,6 +77,7 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Navega a otro lugar; no hace una acción. Si cambia datos, es un botón. Un solo enlace, y el contexto decide la línea: suelto (su propia línea, una fila, un pie) va en acento y la línea aparece en hover; dentro de un párrafo (<code>d-link--inline</code>) va en el color del texto con la línea al 40 % y toma el acento en hover." },
 				{ type: 'demo', id: "link", piece: "Link" },
+				{ type: 'text', text: "<b>Al mantenerlo presionado.</b> Si no lleva a otra dirección, es un botón. Un control de la app (botones y botones de ícono, pestañas, navegación, índice, filas de ajustes, seguimiento, avisos con acción y opciones de menú) no abre el menú del navegador. Lo que se querría copiar, compartir o abrir aparte lo conserva: un enlace de texto, del pie o a una sección, la fila o tarjeta de un elemento, y un teléfono, correo o dirección web con forma de botón de texto. Para cambiar un enlace, <code>data-hold=\"menu\"</code> lo conserva y <code>data-hold=\"none\"</code> lo quita; en un componente es la propiedad <code>hold</code>." },
 			]
 		},
 	],

@@ -1,3 +1,4 @@
+import './hold.js';
 import type { Snippet } from 'svelte';
 interface Item {
     value: string;
@@ -13,6 +14,8 @@ interface Item {
     /** Makes the option a link: it renders `<a role="menuitem">` and still closes the menu. */
     href?: string;
     target?: string;
+    /** The product's choice for the menu of this link when it is held: `menu` keeps it, `none` takes it away. Without it, telar.css decides. */
+    hold?: 'menu' | 'none';
 }
 interface Props {
     items: Item[];
@@ -25,6 +28,8 @@ interface Props {
     center?: boolean;
     open?: boolean;
     onselect?: (value: string) => void;
+    /** The product's choice for the menu of the trigger that is a link when it is held: `menu` or `none`. Without it, telar.css decides. */
+    triggerHold?: 'menu' | 'none';
 }
 declare const Menu: import("svelte").Component<Props, {}, "open">;
 type Menu = ReturnType<typeof Menu>;

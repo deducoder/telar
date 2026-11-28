@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './hold.js';
 	import { MediaQuery } from 'svelte/reactivity';
 
 	interface Tab {
@@ -10,6 +11,8 @@
 		count?: number;
 		/** The full sentence of the count for a screen reader, e.g. "12 pending". */
 		countLabel?: string;
+		/** The product's choice for the menu of this link when it is held: `menu` keeps it, `none` takes it away. Without it, telar.css decides. */
+		hold?: 'menu' | 'none';
 	}
 
 	interface Props {
@@ -59,7 +62,7 @@
 	<div class="t-tabbar" class:t-tabbar--wide={tablet.current} data-dir={dir} style="--tabs:{tabs.length};--shown:{current}">
 		<span class="t-tabbar-ind"></span>
 		{#each tabs as tab, i (tab.href)}
-			<a href={tab.href} aria-current={i === current ? 'page' : undefined} onclick={(e) => tap(e, i)}>
+			<a href={tab.href} data-hold={tab.hold} aria-current={i === current ? 'page' : undefined} onclick={(e) => tap(e, i)}>
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={tab.icon} /></svg>
 				<span>{tab.label}</span>
 				{#if tab.count}

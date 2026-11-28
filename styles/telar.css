@@ -344,6 +344,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-dl dt{font:400 15px/22px var(--font-text);color:var(--text)}
 .t-dl dd{margin:0 0 0 auto;font:500 15px/22px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text);text-align:right;min-width:0;overflow-wrap:anywhere}
 .t-dl-row{display:flex;align-items:center;gap:16px;min-height:48px;padding:12px 8px;border-radius:var(--radius-photo);color:var(--text);font:400 16px/24px var(--font-text);text-decoration:none;outline:none;background-image:linear-gradient(var(--line),var(--line));background-size:calc(100% - 16px) 1px;background-position:8px 0;background-repeat:no-repeat;transition:background-color var(--motion-fast) var(--ease-out)}
+:where(button).t-dl-row{width:100%;margin:0;border:0;background-color:transparent;text-align:start;cursor:pointer}
 .t-dl>.t-dl-row:first-child{background-image:none}
 .t-dl-row .v{margin-left:auto;font-weight:500}
 .t-dl-row>.t-ico{margin-left:auto;color:var(--text-muted);flex:none}
@@ -619,8 +620,11 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 
 /* Pressed for every tappable piece (canvas v130): the piece shows its own shape, the browser paints nothing */
 .telar,.telar *{-webkit-tap-highlight-color:transparent}
-/* Held and scrolled, iOS also paints a plate around the text of a link: both are needed to stop it, one alone does not (checked on an iPhone) */
-a.t-btn,a.t-iconbtn{-webkit-touch-callout:none;-webkit-user-drag:none}
+/* A control of the app is held without the menu or the preview of a link. Held and scrolled, iOS also paints a plate around the text of
+   a link: both are needed to stop it, one alone does not (checked on an iPhone). `--t-hold` is what telar/hold.js reads for the browsers
+   that have no such property. What can be wanted elsewhere keeps its menu, a contact written as a text button too; `data-hold` (`menu`
+   or `none`) is the choice of a product for one link */
+a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-toc a,.t-dl-row,.t-row--locked,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item,.t-wallet>a):not([data-hold="menu"],.t-btn--text:is([href^="tel:"],[href^="mailto:"],[href^="http:"],[href^="https:"])),a[data-hold="none"]{--t-hold:none;-webkit-touch-callout:none;-webkit-user-drag:none}
 a.t-row,a.t-card--photo{color:var(--text);text-decoration:none;outline:none;transition:background-color var(--motion-fast) var(--ease-out)}
 a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){a.t-row:hover,a.t-card--photo:hover,.t-tile:hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
 :is(a.t-row,a.t-card--photo,.t-choice,.t-tile,.t-upload):is(:active,.is-active),.t-pill:not([aria-pressed="true"],.is-on):is(:active,.is-active){background-color:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}

@@ -1,3 +1,4 @@
+import './hold.js';
 interface Tab {
     href: string;
     label: string;
@@ -7,6 +8,8 @@ interface Tab {
     count?: number;
     /** The full sentence of the count for a screen reader, e.g. "12 pending". */
     countLabel?: string;
+    /** The product's choice for the menu of this link when it is held: `menu` keeps it, `none` takes it away. Without it, telar.css decides. */
+    hold?: 'menu' | 'none';
 }
 interface Props {
     tabs: Tab[];

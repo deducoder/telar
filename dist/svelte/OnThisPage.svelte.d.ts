@@ -5,6 +5,7 @@ export interface PageSection {
     /** A section inside another one: it goes indented. */
     sub?: boolean;
 }
+import './hold.js';
 interface Props {
     sections: PageSection[];
     /** "En esta página": the heading of the rail, the name of the nav, the line of the row and the title of the sheet. */

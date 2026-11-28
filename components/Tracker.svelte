@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './hold.js';
 	interface Props {
 		/** Where the pill leads: the screen of the process, or the history when there are many. */
 		href: string;
@@ -20,15 +21,17 @@
 		many?: { title: string; detail: string };
 		/** Put it inside the zone of a SummaryBar (its `above` snippet) instead of in a zone of its own. */
 		inline?: boolean;
+		/** The product's choice for the menu of this link when it is held: `menu` or `none`. Without it, telar.css decides. */
+		hold?: 'menu' | 'none';
 	}
 
-	let { href, label, status, code, steps, step, stepsLabel, ready = false, many, inline = false }: Props = $props();
+	let { href, label, status, code, steps, step, stepsLabel, ready = false, many, inline = false, hold }: Props = $props();
 
 	const CHEVRON = 'M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z';
 </script>
 
 {#snippet pill()}
-	<a class={['t-tracker', ready && 'is-ready', many && 'is-many']} {href} aria-label={label}>
+	<a class={['t-tracker', ready && 'is-ready', many && 'is-many']} {href} data-hold={hold} aria-label={label}>
 		<span class="t-tracker-t">
 			{#if many}
 				<span class="t-tracker-r"><b>{many.title}</b></span>

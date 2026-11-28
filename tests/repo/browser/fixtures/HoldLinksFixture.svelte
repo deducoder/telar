@@ -1,0 +1,43 @@
+<script lang="ts">
+	let { theme = 'light' }: { theme?: string } = $props();
+</script>
+
+<div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);padding:24px;display:flex;flex-direction:column;align-items:flex-start;gap:16px">
+	<!-- The controls of the app -->
+	<div data-control="a link with the shape of a button"><a class="t-btn t-btn--primary" href="#a">Save</a></div>
+	<div data-control="a destructive text button inside the app"><a class="t-btn t-btn--text t-btn--danger" href="#a">Delete</a></div>
+	<div data-control="an icon button"><a class="t-iconbtn" href="#a" aria-label="History">+</a></div>
+	<div data-control="a floating button"><a class="t-btn t-btn--primary t-btn--icon t-fab" href="#a" aria-label="Add" style="position:static">+</a></div>
+	<div data-control="a tab"><div class="t-tabbar" style="--tabs:1"><a href="#a">Home</a></div></div>
+	<div data-control="the side navigation"><nav class="t-sidenav"><a href="#a">Home</a></nav></div>
+	<div data-control="the account of the side navigation"><nav class="t-sidenav"><a class="t-sidenav-end" href="#a">Account</a></nav></div>
+	<div data-control="the header navigation"><header class="t-header"><nav><a href="#a">Home</a></nav></header></div>
+	<div data-control="the brand that leads home"><a class="t-topbar-brand" href="#a">Brand</a></div>
+	<div data-control="the contents of a page"><nav class="t-toc"><a href="#a">Section</a></nav></div>
+	<div data-control="a link row"><div class="t-dl"><a class="t-dl-row" href="#a">Access</a></div></div>
+	<div data-control="a row locked by the plan"><a class="t-row t-row--locked" href="#a">Locked</a></div>
+	<div data-control="a tracker"><a class="t-tracker" href="#a">Status</a></div>
+	<div data-control="a notice with an action"><a class="t-notice t-notice--info t-notice--action" href="#a">Notice</a></div>
+	<div data-control="an option of a menu"><div class="t-menu" style="position:static"><a role="menuitem" href="#a">Share</a></div></div>
+	<div data-control="an option of the palette"><a class="t-palette-item" href="#a">Result</a></div>
+	<div data-control="the wallet button"><div class="t-wallet"><a href="#a">Wallet</a></div></div>
+
+	<!-- What can be wanted somewhere else -->
+	<div data-content="the row of an item"><a class="t-row" href="#a">Item</a></div>
+	<div data-content="the card of an item"><a class="t-card--photo" href="#a">Card</a></div>
+	<div data-content="a wide row"><a class="t-wrow" href="#a">Record</a></div>
+	<div data-content="a text link"><a class="t-link" href="#a">Details</a></div>
+	<div data-content="a link inside a paragraph"><p>Read the <a class="t-link t-link--inline" href="#a">terms</a>.</p></div>
+	<div data-content="a plain link"><a href="#a">Plain</a></div>
+	<div data-content="a link of the footer"><footer class="t-foot"><a href="#a">Site</a></footer></div>
+	<div data-content="a link of the small footer"><footer class="t-minifoot"><a href="#a">Privacy</a></footer></div>
+	<div data-content="a phone with the shape of a text button"><a class="t-btn t-btn--text" href="tel:+520000000000">Call</a></div>
+	<div data-content="a mail with the shape of a text button"><a class="t-btn t-btn--text" href="mailto:a@example.com">Write</a></div>
+	<div data-content="a place with the shape of a text button"><a class="t-btn t-btn--text" href="https://example.com/place">Map</a></div>
+
+	<!-- What the product chose for one link -->
+	<div data-content="a tab that keeps its menu"><div class="t-tabbar" style="--tabs:2"><a href="#a" data-hold="menu">Kept</a><a id="tab-beside" href="#a">Beside</a></div></div>
+	<div data-content="a button that keeps its menu"><a class="t-btn t-btn--primary" href="#a" data-hold="menu">Kept</a></div>
+	<div data-control="a card the product holds back"><a class="t-card--photo" href="#a" data-hold="none">Held</a></div>
+	<div data-control="a phone the product holds back"><a class="t-btn t-btn--text" href="tel:+520000000000" data-hold="none">Held</a></div>
+</div>

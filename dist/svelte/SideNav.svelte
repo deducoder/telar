@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './hold.js';
 	interface Item {
 		href: string;
 		label: string;
@@ -10,6 +11,8 @@
 		countLabel?: string;
 		/** The page where the person is. */
 		current?: boolean;
+		/** The product's choice for the menu of this link when it is held: `menu` keeps it, `none` takes it away. Without it, telar.css decides. */
+		hold?: 'menu' | 'none';
 	}
 
 	interface Group {
@@ -139,7 +142,7 @@
 </script>
 
 {#snippet link(item: Item, end: boolean)}
-	<a href={item.href} title={item.label} class:t-sidenav-end={end} aria-current={item.current ? 'page' : undefined}>
+	<a href={item.href} data-hold={item.hold} title={item.label} class:t-sidenav-end={end} aria-current={item.current ? 'page' : undefined}>
 		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={item.icon} /></svg>
 		<span>{item.label}</span>
 		{#if item.count}<span class="t-badge" aria-label={item.countLabel}>{shown(item.count)}</span>{/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './hold.js';
 	interface Image {
 		light: string;
 		dark: string;
@@ -15,9 +16,11 @@
 		language: string;
 		/** The product turns the function off (for example, until Google verifies it): nothing renders. */
 		enabled?: boolean;
+		/** The product's choice for the menu of this link when it is held: `menu` or `none`. Without it, telar.css decides. */
+		hold?: 'menu' | 'none';
 	}
 
-	let { href, label, images, language, enabled = true }: Props = $props();
+	let { href, label, images, language, enabled = true, hold }: Props = $props();
 
 	let wrap = $state<HTMLElement>();
 	let theme = $state<'light' | 'dark'>('light');
@@ -38,6 +41,6 @@
 
 {#if enabled && image}
 	<div bind:this={wrap} class="t-wallet">
-		<a {href}><img src={image[theme]} alt={label} /></a>
+		<a {href} data-hold={hold}><img src={image[theme]} alt={label} /></a>
 	</div>
 {/if}

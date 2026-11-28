@@ -51,7 +51,7 @@ Si no usas esa acción, carga la llave a mano con `ssh-agent`, también antes de
 
 La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.7.0"`.
 
-El paquete publica solo cuatro entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
+El paquete publica solo cinco entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js`, `telar/hold.js` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
 
 Telar trae dos dependencias de ejecución, ambas con versión exacta y sin acción tuya: `qrcode-generator` (MIT), que usa solo `CodeDisplay` para dibujar el QR como SVG en el navegador, sin red; y `jsqr` (Apache-2.0), que usa solo `Scanner` y se carga únicamente cuando el navegador no tiene `BarcodeDetector`.
 
@@ -92,6 +92,26 @@ Los tres cambian solo variables, así que se pueden alternar en caliente desde J
 
 Cópialo desde `node_modules/telar/dist/svelte/theme-boot.js` al servir tu producto, o impórtalo con `telar/theme-boot.js` desde tu empaquetador, y sírvelo como archivo propio, no dentro del paquete JavaScript, para que corra sin esperar a nada.
 
+## Held links
+
+Al mantener presionado un enlace, el navegador abre su menú y, en el iPhone, una vista previa. La regla:
+
+1. **Si no lleva a otra dirección, es un botón**, no un enlace.
+2. **Un control de la app no abre ese menú:** botones y botones de ícono con dirección (el flotante también), pestañas, navegación lateral y del encabezado, la marca que lleva al inicio, el índice de una página, filas de enlace (`a.t-dl-row`) y bloqueadas (`a.t-row--locked`), `a.t-tracker`, avisos con acción, opciones de menú y de la paleta y el botón de Google Wallet. Sigue siendo un enlace y al tocarlo lleva a su destino. En esos enlaces tampoco se arrastra con el ratón en Chrome y Safari.
+3. **Lo que se querría copiar, compartir o abrir aparte lo conserva:** enlaces de texto, del pie y a una sección, la fila o tarjeta de un elemento (`a.t-row`, `a.t-card--photo`), las filas anchas de escritorio (`a.t-wrow`) y un botón de texto (`a.t-btn--text`) que va a `tel:`, `mailto:`, `http:` o `https:`. Uno con una ruta interna es un control: si es una ubicación u otra cosa que se copia, pide el menú.
+
+En una computadora el clic derecho abre el menú de cualquier enlace, y el menú pedido con el teclado también.
+
+Para cambiar un enlace, sin tocar los demás: `data-hold="menu"` conserva el menú y `data-hold="none"` lo quita. En los componentes es `hold` (`'menu'` o `'none'`) en cada elemento de `TabBar`, `SideNav` (la cuenta también), `SortableLinks`, `WideRows`, `CommandPalette` y `Menu`; `hold` en `Tracker` y `WalletButton`; `triggerHold` en `Menu`; `langHold` y `historyHold` en `PubHead`, y `closeHold` en `Scanner`. `Fab` pasa `data-hold` a su enlace. Los enlaces de `OnThisPage` no se cambian.
+
+En Safari del iPhone basta con `telar.css`. Chrome en Android necesita además `telar/hold.js`, un script sin dependencias que cancela ese menú solo cuando se pide con el dedo sobre un control. Los componentes que dibujan enlaces ya lo traen. Un producto que usa solo las clases lo carga una vez, como `theme-boot.js`:
+
+```html
+<script src="/hold.js" defer></script>
+```
+
+Cópialo desde `node_modules/telar/dist/svelte/hold.js`, o impórtalo con `telar/hold.js` desde tu empaquetador. Firefox para Android no está cubierto.
+
 ## Components
 
 Importa cada componente por su ruta pública, como se muestra en cada entrada. Ningún componente trae texto propio: todo lo que se lee llega del producto por una prop o un snippet, así que el producto lo escribe en su idioma. Cada entrada nombra los textos que hay que pasar; lo demás es opcional. Las piezas solo CSS no tienen componente: se usan con sus clases `t-*`, como dice la sección de piezas solo CSS al final.
@@ -128,7 +148,7 @@ Texto del producto: el `children` (la etiqueta) y `busyLabel`, el verbo en gerun
 
 Pinta el mismo marcado que el uso solo con clases (`t-btn` más `t-btn--primary`, `secondary`, `destructive` o `text`, según `variant`, y `block`, `small`). Con `busy` la acción espera al servidor: desde ese instante ignora los toques y lleva `aria-disabled`, sin usar `disabled` para que siga enfocable. Si la espera pasa de 300 ms, y solo entonces, lleva `is-busy` con el `t-spin` antes de la etiqueta y `aria-busy`; la etiqueta pasa a `busyLabel` (sin ella se queda la normal, nunca el spinner solo). Una espera más corta nunca lo muestra. Al volver `busy` a `false`, por éxito o por error, regresa de inmediato a su verbo. Conserva relleno, color y alto del reposo: no se atenúa. Con menos movimiento el `t-spin` no gira, pulsa en opacidad.
 
-Un enlace con forma de botón o de botón de ícono (`a.t-btn`, `a.t-iconbtn`) solo muestra su presionado: en el iPhone, al sostenerlo y desplazar, no aparece la placa que iOS pinta alrededor del texto de un enlace. A cambio, en esos enlaces no sale el menú de mantener presionado (abrir en otra pestaña, copiar enlace) ni se pueden arrastrar con el ratón en Chrome y Safari.
+Un enlace con forma de botón o de botón de ícono (`a.t-btn`, `a.t-iconbtn`) solo muestra su presionado y, al mantenerlo, no abre el menú del navegador: ver [Held links](#held-links).
 
 ### Card
 
@@ -362,7 +382,7 @@ import MultiChoice from "telar/components/MultiChoice.svelte";
 
 Textos del producto: `label`, el `label` (y el `detail`, si lo hay) de cada opción en `options`, `doneLabel`, `closeLabel`, `summary` (una función que recibe las opciones elegidas y devuelve el texto de la primera línea, como "Dos, Cinco") y `count` (recibe cuántas hay elegidas y cuántas opciones son, y devuelve la segunda línea, como "2 de 9"). `value` es la lista de `value` elegidos y se liga con `bind:value`.
 
-Con seis opciones o menos son filas de elección con su check en línea. Con más de seis es una fila de enlace de dos líneas con lo elegido y la cuenta, que al tocarla abre una sección de hoja (`section`, por defecto) con las filas de elección y el check Listo (`doneLabel`) en su cabecera; cada cambio se aplica al marcarlo y Listo regresa a la fila con la selección nueva. `onchange` recibe la lista nueva.
+Con seis opciones o menos son filas de elección con su check en línea. Con más de seis es una fila de dos líneas con la forma de una fila de enlace, que es un botón, con lo elegido y la cuenta; al tocarla abre una sección de hoja (`section`, por defecto) con las filas de elección y el check Listo (`doneLabel`) en su cabecera; cada cambio se aplica al marcarlo y Listo regresa a la fila con la selección nueva. `onchange` recibe la lista nueva.
 
 ### OptionGroup
 
