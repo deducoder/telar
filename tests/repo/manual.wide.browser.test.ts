@@ -284,6 +284,34 @@ describe('the States example of Buttons in the manual', () => {
 	}, 60000);
 });
 
+describe('the busy sheet example of Detail sheet in the manual', () => {
+	for (const width of [390, 360]) {
+		it(`does not slide sideways at ${width}, with its two decisions whole in equal columns`, async () => {
+			const page = await openManual('components/detail-sheet', { ...PHONE, width });
+			try {
+				const acts = page.raw.locator('[data-demo="3-busy"] .det-acts');
+				await acts.scrollIntoViewIfNeeded();
+				const read = await acts.evaluate((acts) => {
+					const body = acts.closest('.body')!;
+					const row = acts.getBoundingClientRect();
+					return {
+						wider: body.scrollWidth - body.clientWidth,
+						buttons: [...acts.children].map((button) => {
+							const box = button.getBoundingClientRect();
+							return { width: box.width, inside: box.left >= row.left - 0.5 && box.right <= row.right + 0.5, cut: button.scrollWidth - button.clientWidth };
+						})
+					};
+				});
+				expect(read.wider).toBeLessThanOrEqual(0);
+				expect(read.buttons.map(({ inside, cut }) => ({ inside, whole: cut <= 0 }))).toEqual([0, 1].map(() => ({ inside: true, whole: true })));
+				expect(Math.abs(read.buttons[0].width - read.buttons[1].width)).toBeLessThanOrEqual(0.5);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+});
+
 describe('the Code display example of Feedback in the manual', () => {
 	/** Each code of the example and its card: the compact one is its own card; the others sit in the bordered box around them. */
 	const codes = (page: Awaited<ReturnType<typeof openManual>>) =>
