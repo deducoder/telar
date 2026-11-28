@@ -555,4 +555,21 @@ describe('The action in the head of a sheet', () => {
 			expect(sheet().querySelector('[aria-label="Share"]')).toBeNull();
 		});
 	}
+	it('does not answer while the sheet is busy, marked for assistive technology without `disabled`, and answers again after', () => {
+		const share = action();
+		const state = $state<Record<string, unknown>>({ open: true, title: 'Details', closeLabel: 'Close', children: body, headAction: share, busy: true });
+		mounted.push(mount(Sheet, { target: document.body, props: state }));
+		flushSync();
+		const button = right()[0] as HTMLButtonElement;
+		expect(button.getAttribute('aria-disabled')).toBe('true');
+		expect(button.hasAttribute('disabled')).toBe(false);
+		button.click();
+		flushSync();
+		expect(share.onclick).not.toHaveBeenCalled();
+		state.busy = false;
+		flushSync();
+		expect(button.getAttribute('aria-disabled')).toBeNull();
+		button.click();
+		expect(share.onclick).toHaveBeenCalledTimes(1);
+	});
 });
