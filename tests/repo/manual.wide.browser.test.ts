@@ -104,6 +104,22 @@ describe('the States example of Buttons in the manual', () => {
 			};
 		}, ROWS);
 
+	it('leaves room under the focus ring of each row for the scroll line an iPhone draws over the bottom of what slides', async () => {
+		/** What the line takes from the bottom of the row on the phone of the report, with a little air. */
+		const LINE = 8;
+		const page = await openManual('components/buttons', PHONE);
+		try {
+			await page.raw.locator('[data-demo="states"] [data-stage]').scrollIntoViewIfNeeded();
+			const under = await page.raw
+				.locator(ROWS)
+				.evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().bottom - Math.max(...[...row.querySelectorAll('button')].map((button) => button.getBoundingClientRect().bottom))));
+			expect(under).toHaveLength(4);
+			for (const room of under) expect(room - RING).toBeGreaterThanOrEqual(LINE);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
 	it('slides only the row under the finger, to its Disabled whole, with every title still and the page where it was', async () => {
 		// WebKit of Playwright cannot drag a finger and has no wheel on a phone: there the engine itself slides the row under a
 		// sideways wheel on a page of the same width, and on the phone nothing between a button and its row stops a finger
