@@ -1,11 +1,11 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 const ROWS = '.t-sidenav-id > button, .t-sidenav > a';
 
-for (const theme of ['light', 'dark']) {
+for (const theme of behaviorThemes) {
 	describe(`SideNav (${theme})`, () => {
 		it('measures 248 open and 72 collapsed, in the height of its column', async () => {
 			const open = await openFixture('SideNavFixture', { theme, width: 1440, height: 900, props: { collapsed: '0' } });

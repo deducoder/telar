@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
-for (const theme of ['light', 'dark']) {
+for (const theme of behaviorThemes) {
 	describe(`SidePanel view dialog (${theme})`, () => {
 		it('is a centered dialog of 560 over a veil, with the content aligned left', async () => {
 			const page = await openFixture('SidePanelFixture', { theme, width: 1440, height: 900, props: { view: 'dialog' } });

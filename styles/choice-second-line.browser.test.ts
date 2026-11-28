@@ -1,10 +1,10 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 describe('choice row with a second line', () => {
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		it(`puts the second line under the label in 13/18 and the muted tone (${theme})`, async () => {
 			const page = await openFixture('ChoiceTwoFixture', { theme });
 			try {

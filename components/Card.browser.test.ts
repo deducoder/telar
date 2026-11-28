@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
-for (const theme of ['light', 'dark']) {
+for (const theme of behaviorThemes) {
 	describe(`Card fixed (${theme})`, () => {
 		for (const width of [360, 820, 1440]) {
 			it(`measures 252 in all of its variants at ${width}`, async () => {

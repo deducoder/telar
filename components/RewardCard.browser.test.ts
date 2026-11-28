@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -7,7 +7,7 @@ const probe = (variable: string, prop: string) =>
 	`(() => { const e = document.createElement('i'); e.style.${prop} = 'var(${variable})'; document.querySelector('.telar').append(e); const c = getComputedStyle(e).${prop}; e.remove(); return c; })()`;
 
 describe('CodeDisplay as a reward card', () => {
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		it(`is a box on surface-alt with 24/16 padding, a serif 20/28 title and a muted progress line (${theme})`, async () => {
 			const page = await openFixture('RewardCardFixture', { theme });
 			try {

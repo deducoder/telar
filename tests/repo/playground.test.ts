@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium, type Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createServer as createViteServer } from 'vite';
+import { behaviorThemes } from './browser/harness';
 import { buildPlayground } from './playground/build';
 
 const here = fileURLToPath(new URL('./browser/', import.meta.url));
@@ -401,7 +402,7 @@ describe('the pieces of the playground, with every state named', () => {
 
 	it('fits a phone in both themes and is made only of Telar pieces', async () => {
 		for (const name of pieceNames) {
-			for (const scheme of ['light', 'dark'] as const) {
+			for (const scheme of behaviorThemes) {
 				const { page, context } = await openPiece(name, scheme);
 				try {
 					expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name} ${scheme}`).toBe(true);

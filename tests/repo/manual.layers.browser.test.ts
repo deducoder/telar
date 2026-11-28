@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openManual } from './browser/harness';
+import { closeHarness, openManual, behaviorThemes } from './browser/harness';
 
 afterAll(closeHarness);
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	describe(`the examples of the manual under its bars on the phone (${theme})`, () => {
 		it('never draw an element of an example over the top bar or over On this page, open or closed', async () => {
 			const page = await openManual('components/inputs', { width: 390, height: 844, touch: true, theme });

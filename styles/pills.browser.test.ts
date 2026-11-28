@@ -1,10 +1,10 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 describe('pills that share the width', () => {
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		for (const count of ['2', '3', '4']) {
 			it(`gives ${count} pills equal parts of the width with 8 between them and the text centered (${theme})`, async () => {
 				const page = await openFixture('PillsFixture', { theme, props: { count } });

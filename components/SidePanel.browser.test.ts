@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
-for (const theme of ['light', 'dark']) {
+for (const theme of behaviorThemes) {
 	describe(`SidePanel (${theme})`, () => {
 		it('measures 400 at 1440, in the page flow and the height of the navigation, and folds the navigation', async () => {
 			const page = await openFixture('SidePanelFixture', { theme, width: 1440, height: 900 });

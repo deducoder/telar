@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
-for (const theme of ['light', 'dark']) {
+for (const theme of behaviorThemes) {
 	describe(`SidePanel confirmation (${theme})`, () => {
 		it('opens the confirmation over the panel, which stays complete', async () => {
 			const page = await openFixture('SidePanelFixture', { theme, width: 1440, height: 900 });
@@ -45,7 +45,7 @@ const sizes = {
 	tablet: { width: 768, height: 1024, touch: true }
 } as const;
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	for (const [name, size] of Object.entries(sizes)) {
 		describe(`SidePanel confirmation over the sheet on a ${name} (${theme})`, () => {
 			it('opens the dialog on top of the sheet, which stays, and Back returns to the sheet as it was', async () => {

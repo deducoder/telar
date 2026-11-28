@@ -1,12 +1,12 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 describe('EditableList in a real browser', () => {
 	it('keeps the amount at 96 on the phone and in the panel of 560, and the add button at the width of the list', async () => {
 		for (const panel of ['328', '560']) {
-			for (const theme of ['light', 'dark'] as const) {
+			for (const theme of behaviorThemes) {
 				const page = await openFixture('EditableListFixture', { theme, props: { panel } });
 				try {
 					const amount = await page.rect('.t-rep-row:nth-of-type(1) .t-affix');
@@ -119,7 +119,7 @@ describe('EditableList in a real browser', () => {
 		});
 	}
 
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		for (const touch of [true, false]) {
 			it(`lifts the dragged row as a rounded frame of 8 around its fields, in ${theme}, held by ${touch ? 'a finger' : 'the pointer'}`, async () => {
 				const page = await openFixture('EditableListFixture', { theme, touch, props: { errorOn: 'r2' } });
@@ -206,7 +206,7 @@ describe('EditableList in a real browser', () => {
 		}
 	}
 
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		for (const touch of [true, false]) {
 			it(`paints the lifted row, its frame and its error above the rows it passes over, in ${theme}, held by ${touch ? 'a finger' : 'the pointer'}`, async () => {
 				const page = await openFixture('EditableListFixture', { theme, touch, props: { errorOn: 'r2' } });
@@ -259,7 +259,7 @@ describe('EditableList in a real browser', () => {
 	}
 
 	it('lets the name grow up to the remove button when there is no amount', async () => {
-		for (const theme of ['light', 'dark'] as const) {
+		for (const theme of behaviorThemes) {
 			const page = await openFixture('EditableListFixture', { theme, props: { nameOnly: '1' } });
 			try {
 				expect(await page.raw.locator('.t-rep-row .t-affix').count()).toBe(0);

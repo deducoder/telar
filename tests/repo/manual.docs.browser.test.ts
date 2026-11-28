@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openManual } from './browser/harness';
+import { closeHarness, openManual, behaviorThemes } from './browser/harness';
 
 afterAll(closeHarness);
 
@@ -8,7 +8,7 @@ const texts = (page: Page, selector: string) => page.raw.locator(selector).allTe
 
 const SECTIONS = ['Pill and segmented', 'Common choices', 'Switch', 'Check and radio', 'Choice row', 'With a second line', 'Swatch', 'Days of the week', 'Which one', 'Rules'];
 
-for (const theme of ['light', 'dark']) {
+for (const theme of behaviorThemes) {
 	describe(`a page of components as the canvas documents it: Selection (${theme})`, () => {
 		it('opens with the route, the title, the lead, the badges of the board and the import line with its Copy button', async () => {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme });
@@ -103,7 +103,7 @@ for (const theme of ['light', 'dark']) {
 
 describe('a page of components as the canvas documents it, on a phone', () => {
 	it('is as wide as the screen, with the demos and their code inside it, in light and in dark', async () => {
-		for (const theme of ['light', 'dark']) {
+		for (const theme of behaviorThemes) {
 			const page = await openManual('components/selection', { width: 390, height: 844, theme, touch: true });
 			try {
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), theme).toBe(true);

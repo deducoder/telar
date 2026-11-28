@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../harness';
+import { closeHarness, openFixture, behaviorThemes } from '../harness';
 
 afterAll(closeHarness);
 
@@ -14,7 +14,7 @@ const card = (page: Page, id: string) => page.raw.locator(`article.t-card:has(h4
 const settled = (page: Page) => page.raw.waitForFunction(() => { const sheet = document.querySelector('.t-sheet'); return !!sheet && sheet.getAnimations().length === 0; });
 const gone = (page: Page, selector: string) => page.raw.waitForFunction((css) => !document.querySelector(css), selector);
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	describe(`the detail of an element as a sheet, in a list (${theme})`, () => {
 		it('opens from the card as a sheet at medium height, with the same content and decisions as the card and the head of 09b', async () => {
 			const page = await openFixture('DetailSheet', { ...phone, theme });

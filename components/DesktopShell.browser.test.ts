@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
-for (const theme of ['light', 'dark']) {
+for (const theme of behaviorThemes) {
 	describe(`DesktopShell (${theme})`, () => {
 		it('leaves 16 of page margin and 24 between the navigation and the main block', async () => {
 			const page = await openFixture('DesktopShellFixture', { theme, width: 1440, height: 900 });

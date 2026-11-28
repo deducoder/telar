@@ -1,11 +1,11 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 describe('small Stepper from 0 in a line', () => {
 	it('sits at the right of the line with less disabled at 0, in light and dark', async () => {
-		for (const theme of ['light', 'dark'] as const) {
+		for (const theme of behaviorThemes) {
 			const page = await openFixture('ExtraFixture', { theme });
 			try {
 				const line = await page.rect('.t-line');

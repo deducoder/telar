@@ -1,11 +1,11 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 const phone = { width: 360, height: 760 } as const;
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	describe(`a sheet made only of switches (${theme})`, () => {
 		it('has no primary button, closes with the X and says that changes apply on tap', async () => {
 			const page = await openFixture('SwitchesSheetFixture', { theme, ...phone });

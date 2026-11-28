@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	describe(`long words in a two-line row and the footer (${theme})`, () => {
 		it('wraps them anywhere, so the screen does not widen', async () => {
 			const page = await openFixture('WrapFixture', { theme, width: 360, height: 760 });

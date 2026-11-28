@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -15,7 +15,7 @@ const rest = (id: string) => `(() => {
 })()`;
 
 describe('pressed state of every tappable piece', () => {
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		it(`shows link rows and photo cards in the text color with no underline (${theme})`, async () => {
 			const page = await openFixture('PressedFixture', { theme });
 			try {

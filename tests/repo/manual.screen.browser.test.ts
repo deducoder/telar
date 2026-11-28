@@ -1,12 +1,12 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openManual } from './browser/harness';
+import { closeHarness, openManual, behaviorThemes } from './browser/harness';
 
 afterAll(closeHarness);
 
 const OPEN = 'Abrir a pantalla completa';
 const PHONE = { width: 390, height: 844, touch: true };
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	describe(`an example of the manual full screen on the phone (${theme})`, () => {
 		it('offers it under each example, on a phone and on a desktop', async () => {
 			for (const size of [PHONE, { width: 1440, height: 900, touch: false }]) {

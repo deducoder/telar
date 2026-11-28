@@ -1,11 +1,11 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 describe('SortableLinks in a real browser', () => {
 	it('puts the grip at the left, 44 by 44, and the link takes the rest of the row', async () => {
-		for (const theme of ['light', 'dark'] as const) {
+		for (const theme of behaviorThemes) {
 			const page = await openFixture('SortableLinksFixture', { theme });
 			try {
 				const row = await page.rect('.t-srow:nth-of-type(1)');
@@ -85,7 +85,7 @@ describe('SortableLinks in a real browser', () => {
 	}
 
 	it('puts the help 8 below the group of rows, as the canvas draws it', async () => {
-		for (const theme of ['light', 'dark'] as const) {
+		for (const theme of behaviorThemes) {
 			const page = await openFixture('SortableLinksFixture', { theme });
 			try {
 				const group = await page.rect('.t-group');

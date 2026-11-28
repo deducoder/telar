@@ -1,11 +1,11 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 describe('MultiChoice in a real browser', () => {
 	it('shows the chosen names and the count in one two-line row, in light and dark', async () => {
-		for (const theme of ['light', 'dark'] as const) {
+		for (const theme of behaviorThemes) {
 			const page = await openFixture('MultiChoiceFixture', { theme });
 			try {
 				expect(await page.raw.locator('.t-dl-row b').textContent(), theme).toBe('Dos, Cinco');

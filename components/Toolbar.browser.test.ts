@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
-for (const theme of ['light', 'dark']) {
+for (const theme of behaviorThemes) {
 	describe(`Toolbar and WideRows (${theme})`, () => {
 		it('puts the search at the start and the views control at the end of one line', async () => {
 			const page = await openFixture('ListFixture', { theme, width: 1200, height: 800 });

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture, type FixturePage } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, type FixturePage, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -21,7 +21,7 @@ const resolved = (page: FixturePage, name: string) =>
 		return color;
 	}, name);
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	describe(`the code block (${theme})`, () => {
 		it('draws its head at 56 plus its 1px line with the Svelte and HTML tabs, the file, the kind and the copy button at the end, over --surface-alt', async () => {
 			const page = await openFixture('CodeBlockFixture', { theme, width: 1440, height: 800 });

@@ -34,6 +34,10 @@ function startServer(): Promise<ViteDevServer> {
 	return server;
 }
 
+/** The theme a test of behavior runs in. What it checks (size, place, movement, focus) does not change with the theme, and
+ * the parity of light and dark is the job of the tests of the tokens, so it runs once. */
+export const behaviorThemes = ['light'] as const;
+
 /** The browser engines the tests run in. WebKit is the engine of every browser on an iPhone. */
 export type Engine = 'chromium' | 'webkit';
 
