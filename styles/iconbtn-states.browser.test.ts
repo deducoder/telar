@@ -81,4 +81,14 @@ describe.each(behaviorThemes)('the states of an icon button in the %s theme', (t
 			await page.close();
 		}
 	}, 60000);
+
+	it('draws a disabled solid one as a disabled primary button', async () => {
+		const page = await open(theme);
+		try {
+			const { backgroundColor, color } = await look(page, 'text-primary-off');
+			for (const one of ['solid-off', 'solid-offc']) expect(await look(page, one), one).toMatchObject({ backgroundColor, color });
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });
