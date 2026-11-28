@@ -37,6 +37,38 @@ describe.each(behaviorThemes)('primary icon button in %s', (theme) => {
 	});
 });
 
+describe.each(behaviorThemes)('disabled primary icon button in %s', (theme) => {
+	it('is a gray circle with a dimmed icon, in the colors of the disabled primary button', async () => {
+		const page = await openFixture('IconPrimaryFixture', { theme });
+		try {
+			const read = (selector: string) => page.style(selector, ['backgroundColor', 'color']);
+			const off = await read('#text-off');
+			expect(off.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+			for (const one of ['#icon-off', '#icon-off-active', '#icon-native-off']) expect(await read(one), one).toEqual(off);
+			expect(await page.style('#icon-off', ['width', 'height', 'borderRadius', 'cursor'])).toEqual({
+				...(await page.style('#icon', ['width', 'height', 'borderRadius'])),
+				cursor: 'not-allowed'
+			});
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('does not change under the pointer', async () => {
+		const page = await openFixture('IconPrimaryFixture', { theme });
+		try {
+			const rest = await fill(page, '#icon-off');
+			const box = await page.rect('#icon-off');
+			await page.raw.mouse.move(box.left + box.width / 2, box.top + box.height / 2);
+			await settled(page);
+			expect(await fill(page, '#icon-off')).toBe(rest);
+			expect(rest).not.toBe('rgba(0, 0, 0, 0)');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe.each(behaviorThemes)('busy primary icon button in %s', (theme) => {
 	it('keeps the fill and the size of the one at rest, draws the spin in its text color and ignores the pointer', async () => {
 		const page = await openFixture('IconBusyFixture', { theme });
