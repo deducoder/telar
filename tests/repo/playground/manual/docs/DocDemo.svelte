@@ -7,7 +7,7 @@
 	import { screenAddress } from '../routes';
 
 	/** An example of a page of components: its stage, its caption and, under it, the bar with its code and the link to its gallery in the playground. */
-	let { id, path, demo, piece, caption, screen, mode, view }: { id: string; path: string; demo: { component: Component; source: string }; piece: string; caption?: string; screen?: number; mode: 'light' | 'dark'; view?: 'light' | 'dark' } = $props();
+	let { id, path, demo, piece, caption, screen, flush, mode, view }: { id: string; path: string; demo: { component: Component; source: string }; piece: string; caption?: string; screen?: number; flush?: boolean; mode: 'light' | 'dark'; view?: 'light' | 'dark' } = $props();
 
 	const uid = $props.id();
 	const Demo = $derived(demo.component);
@@ -30,7 +30,7 @@
 
 <div class="demo" id="demo-{id}" data-demo={id}>
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (it only keeps the links of the example from leaving the page; the keys of a link reach it as a click) -->
-	<div class="stage" class:screen={screen !== undefined} style:height={screen === undefined ? undefined : `${screen}px`} data-stage bind:this={stage} onclick={stayInPlace}>
+	<div class="stage" class:screen={screen !== undefined} class:flush style:height={screen === undefined ? undefined : `${screen}px`} data-stage bind:this={stage} onclick={stayInPlace}>
 		<Demo />
 		{#if caption}<span class="t-help" data-caption>{caption}</span>{/if}
 	</div>
@@ -88,9 +88,6 @@
 		overflow: hidden;
 		transform: translateZ(0);
 		padding: 0;
-		margin: 16px;
-		border: 1px solid var(--line);
-		border-radius: var(--radius-block);
 		background: var(--surface);
 	}
 	.stage.screen > :global(*) {
@@ -104,6 +101,27 @@
 		max-width: 560px;
 		width: 100%;
 		align-self: safe center;
+	}
+	/* An example that draws its own screen, frame included: the box of the manual is the screen, which fills it with no frame of its own.
+	   The example keeps its frame in its code and on its screen of its own */
+	.stage.flush {
+		padding: 0;
+		gap: 0;
+	}
+	.stage.flush > :global(:not([data-caption])) {
+		max-width: none;
+		width: auto;
+		margin: 0;
+		align-self: stretch;
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
+	}
+	.stage.flush > [data-caption] {
+		max-width: none;
+		align-self: stretch;
+		padding: 12px 16px;
+		border-top: 1px solid var(--line);
 	}
 	.bar {
 		display: flex;
