@@ -1,9 +1,13 @@
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Page } from 'playwright';
-import { openPiece } from '../browser/harness';
+import { chromiumSwitches, openPiece } from '../browser/harness';
 import { captureName, type Folders } from './compare';
 import { serveFonts } from './fonts';
+
+// A capture is compared to the pixel, so Chromium draws it whole each time and with the same code on every processor.
+// Without these, the smoothed round corners of a box with a transform came out different a few times in a hundred
+chromiumSwitches.push('--disable-partial-raster', '--disable-skia-runtime-opts');
 
 const folder = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 

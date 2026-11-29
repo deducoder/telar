@@ -32,11 +32,14 @@ export function currentEngine(): Engine {
 	return engine;
 }
 
+/** More switches for the Chromium of this worker, for what needs more of it than a test of behavior; set before its first page. */
+export const chromiumSwitches: string[] = [];
+
 function startBrowser(engine: Engine): Promise<Browser> {
 	browsers[engine] ??=
 		engine === 'webkit'
 			? webkit.launch()
-			: chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+			: chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', ...chromiumSwitches] });
 	return browsers[engine]!;
 }
 
