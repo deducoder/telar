@@ -692,6 +692,24 @@ Telar no publica un cambio que rompe sin anunciarlo. `tests/repo/api.test.ts` co
 
 Un nombre público se depreca en una versión y se quita en la siguiente, salvo que Daniel decida lo contrario. Mientras está deprecado sigue funcionando: un prop de un componente lo declara con `deprecated({ component, name, replacement, removedIn })` de `components/shared/deprecated.ts` dentro de un `$effect` cuando el producto lo usa, y avisa una sola vez en consola, solo en desarrollo, con su reemplazo y la versión que lo quita (`Sheet: \`action\` is deprecated, use \`headAction\`; it is removed in v0.10.0.`); en producción no avisa. Una clase deprecada se anota en `styles/deprecated.json` (`{ "t-old": { "replacedBy": "t-new", "removedIn": "0.10.0" } }`) y comparte cada regla de `telar.css` con su reemplazo (`.t-old,.t-new{…}`), así que se ve igual. Un token deprecado se anota igual en `tokens/deprecated.json` y `tokens.css` lo escribe como `--old:var(--new)`, en claro y en oscuro. `tests/repo/deprecation.test.ts` falla, nombrándolo, si un nombre deprecado no está en Deprecated del `CHANGELOG.md` con su reemplazo y la versión que lo quita (la siguiente a la que lo depreca), o si una clase deprecada tiene una regla que su reemplazo no comparte.
 
+## Check before you upgrade
+
+`telar-check` lista lo que el código de un producto tiene que cambiar para una versión de Telar. Se corre con la versión nueva ya instalada, sobre las carpetas de código y de pruebas:
+
+```sh
+npx telar-check src tests
+```
+
+Por cada uso dice el archivo, la línea, el nombre y qué usar en su lugar: clases, tokens, props, ids de acento y de par tipográfico y archivos del paquete que Telar quitó o deprecó, y las piezas internas que el producto usa en su marcado, su CSS o sus pruebas. Una pieza interna no tiene reemplazo: se quita. Lee los archivos `.svelte`, `.html`, `.css`, `.scss`, `.sass`, `.less`, `.js`, `.ts`, `.jsx`, `.tsx`, `.vue` y `.astro`; no entra a `node_modules`, `dist`, `build`, `.svelte-kit` ni `.git`; y no cambia ningún archivo.
+
+| Termina con | Cuando |
+| --- | --- |
+| `0` | no hay nada que cambiar |
+| `1` | hay usos que cambiar, así que un CI se detiene |
+| `2` | no pudo revisar: no se le dijo qué, una ruta no existe o un `.svelte` no se puede leer |
+
+No ve las props que viajan en `{...props}`, los nombres que el código arma al vuelo (`` `t-btn--${variant}` ``) ni las props que pasan por un componente propio que envuelve al de Telar. Las props solo se buscan en los `.svelte` que importan el componente desde `telar/components/`. Como compara texto, un comentario que nombra una clase también aparece. Lo quitado está en `check/removed.json`; una prueba falla si algo de Breaking del `CHANGELOG.md` no está ahí.
+
 ## CSS-only pieces
 
 Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` y el producto decide qué pasa al tocarlas. No tienen componente, salvo Button (`Button`), Public page header (`PubHead`) y Card with actions (`Card`); de esas tres, aquí van sus clases.
