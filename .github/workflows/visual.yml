@@ -1,0 +1,28 @@
+name: Visual
+run-name: Visual
+
+on:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  # Each piece, in light and dark, compared with its approved capture. It runs in the image the captures are approved in,
+  # so the browser and the system are the same ones: a difference is of the drawing, not of the machine
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm run test:visual:image
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: differences
+          path: tests/repo/visual/differences/
