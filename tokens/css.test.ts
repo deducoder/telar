@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { writeTokensCss } from './build.ts';
+import { readAliases } from './build.ts';
 import { buildTokensCss } from './css.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -122,12 +123,23 @@ describe('dist/tokens.css in the repository', () => {
 	it('is what the script generates from tokens.json', () => {
 		const tokens = JSON.parse(readFileSync(join(here, 'tokens.json'), 'utf8'));
 		const committed = readFileSync(join(here, '..', 'dist', 'tokens.css'), 'utf8');
-		expect(committed).toBe(buildTokensCss(tokens));
+		expect(committed).toBe(buildTokensCss(tokens, readAliases(join(here, '..'))));
 	});
 });
 
 describe('buildTokensCss with edited tokens', () => {
 	const real = () => JSON.parse(readFileSync(join(here, 'tokens.json'), 'utf8'));
+
+	it('writes a deprecated token as the token that replaces it, so it takes the same value in light and in dark', () => {
+		const css = buildTokensCss(real(), { '--surface-old': '--surface' });
+		expect(variablesOf(css, '.telar')['surface-old']).toBe('var(--surface)');
+		expect(variablesOf(css, '.telar[data-theme="dark"]')['surface-old']).toBeUndefined();
+	});
+
+	it('writes nothing for a token that is not deprecated', () => {
+		expect(buildTokensCss(real())).toBe(buildTokensCss(real(), {}));
+		expect(buildTokensCss(real())).not.toContain('surface-old');
+	});
 
 	it('writes the dark value of a brand or primitive color that has a light and dark pair', () => {
 		const tokens = real();

@@ -819,3 +819,17 @@ describe('README says Telar does not publish a change that breaks without announ
 		expect(text).toContain('`git fetch --tags`');
 	});
 });
+
+describe('README says a public name is deprecated for one version before it is removed', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says how a prop, a class and a token keep working, and what warns', () => {
+		expect(text).toContain('Un nombre público se depreca en una versión y se quita en la siguiente');
+		expect(text).toContain('`deprecated({ component, name, replacement, removedIn })` de `components/shared/deprecated.ts`');
+		expect(text).toContain('avisa una sola vez en consola, solo en desarrollo');
+		expect(text).toContain('en producción no avisa');
+		expect(text).toContain('`styles/deprecated.json`');
+		expect(text).toContain('`--old:var(--new)`');
+		expect(text).toContain('`tests/repo/deprecation.test.ts` falla');
+	});
+});
