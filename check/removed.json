@@ -1,0 +1,4 @@
+{
+	"Sheet.action": { "replacedBy": "doneLabel (with onsubmit or formaction)", "removedIn": "0.7.0" },
+	"Sheet.headerEnd": { "replacedBy": "the body of the sheet or the menu of the row of the item", "removedIn": "0.7.0" }
+}

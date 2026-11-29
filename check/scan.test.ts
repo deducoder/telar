@@ -83,3 +83,39 @@ describe('telar-check finds what is removed or deprecated', () => {
 		expect(state()).toEqual(before);
 	});
 });
+
+const props = { gone: [old('Sheet.action', 'doneLabel'), old('Sheet.headerEnd', 'the body of the sheet'), old('Sheet.open', 'shown', 'deprecated')], internal: [] as string[] };
+
+describe('telar-check finds the props a product passes', () => {
+	it('finds each way of passing a prop to a component of Telar, with its line', async () => {
+		const page = [
+			'<script lang="ts">',
+			"	import Panel from 'telar/components/Sheet.svelte';",
+			'	let open: boolean = $state(false);',
+			'</script>',
+			'<Panel',
+			'	action={save}',
+			'	bind:open',
+			'	title="x">',
+			'	{#snippet headerEnd()}<b>1</b>{/snippet}',
+			'</Panel>',
+			'{#if open}<Panel {open} />{/if}',
+			'<style lang="scss">.a { .b { color: red } }</style>'
+		].join('\n');
+		expect(await found({ 'src/+page.svelte': page }, props)).toEqual([
+			'src/+page.svelte:6 Sheet.action is removed in v0.10.0: use doneLabel',
+			'src/+page.svelte:7 Sheet.open is deprecated and removed in v0.10.0: use shown',
+			'src/+page.svelte:9 Sheet.headerEnd is removed in v0.10.0: use the body of the sheet',
+			'src/+page.svelte:11 Sheet.open is deprecated and removed in v0.10.0: use shown'
+		]);
+	});
+
+	it('does not take for Telar a component of the product with the same name', async () => {
+		expect(await found({ 'a.svelte': "<script>\n\timport Sheet from './Sheet.svelte';\n</script>\n<Sheet action={x} />\n" }, props)).toEqual([]);
+	});
+
+	it('names a Svelte file it cannot read, instead of taking it for clean', async () => {
+		const dir = product({ 'bad.svelte': '<div>\n{#if}\n' });
+		expect((await scan([dir], props)).unreadable.map((one) => one.file)).toEqual([join(dir, 'bad.svelte')]);
+	});
+});

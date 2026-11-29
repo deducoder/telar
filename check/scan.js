@@ -2,13 +2,15 @@
 // JavaScript because it runs from `node_modules` of the product, where Node does not run TypeScript.
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
+import { passedProps } from './props.js';
 
 /**
  * A public name that is gone or is going: `t-x` a class, `--x` a token, `accent:x` and `pair:x` ids, `./x.js` a file of
- * the package.
+ * the package and `Component.prop` a prop.
  * @typedef {{ name: string, replacedBy: string, removedIn: string, state: 'removed' | 'deprecated' }} Gone
  * @typedef {{ gone: Gone[], internal: string[] }} Names
  * @typedef {{ file: string, line: number, name: string, reason: string }} Use
+ * @typedef {{ file: string, why: string }} Unreadable
  */
 
 const READ = /\.(svelte|html|css|scss|sass|less|[cm]?[jt]sx?|vue|astro)$/;
@@ -42,24 +44,39 @@ function written(name) {
 	return new RegExp(`(?<![\\w-])${literal(name)}(?![\\w-])`);
 }
 
+const PROP = /^[A-Z]\w*\.\w+$/;
+
 const reasonOf = ({ state, removedIn, replacedBy }) => `${state === 'removed' ? 'is removed' : 'is deprecated and removed'} in v${removedIn}: use ${replacedBy}`;
 
 /**
- * The uses in `paths` (files or folders) of what Telar removes or deprecates.
+ * The uses in `paths` (files or folders) of what Telar removes or deprecates, and the files that could not be read.
  * @param {string[]} paths
  * @param {Names} names
- * @returns {Promise<{ uses: Use[] }>}
+ * @returns {Promise<{ uses: Use[], unreadable: Unreadable[] }>}
  */
 export async function scan(paths, names) {
 	const files = [...new Set((await Promise.all(paths.map(filesOf))).flat())].sort();
-	const wanted = names.gone.map((one) => ({ name: one.name, reason: reasonOf(one), pattern: written(one.name) }));
+	const wanted = names.gone.filter((one) => !PROP.test(one.name)).map((one) => ({ name: one.name, reason: reasonOf(one), pattern: written(one.name) }));
+	const props = new Map(names.gone.filter((one) => PROP.test(one.name)).map((one) => [one.name, reasonOf(one)]));
 	/** @type {Use[]} */
 	const uses = [];
+	/** @type {Unreadable[]} */
+	const unreadable = [];
 	for (const file of files) {
-		const lines = (await readFile(file, 'utf8')).split('\n');
-		lines.forEach((text, at) => {
-			for (const { name, reason, pattern } of wanted) if (pattern.test(text)) uses.push({ file, line: at + 1, name, reason });
+		const source = await readFile(file, 'utf8');
+		/** @type {Use[]} */
+		const here = [];
+		source.split('\n').forEach((text, at) => {
+			for (const { name, reason, pattern } of wanted) if (pattern.test(text)) here.push({ file, line: at + 1, name, reason });
 		});
+		if (props.size && file.endsWith('.svelte')) {
+			try {
+				for (const { name, line } of await passedProps(source)) if (props.has(name)) here.push({ file, line, name, reason: props.get(name) });
+			} catch (error) {
+				unreadable.push({ file, why: error.message.split('\n')[0] });
+			}
+		}
+		uses.push(...here.sort((a, b) => a.line - b.line));
 	}
-	return { uses };
+	return { uses, unreadable };
 }
