@@ -1,12 +1,12 @@
 # Telar
 
-Sistema de diseño hecho en San Cristóbal de las Casas, Chiapas: tokens y estilos que cada producto consume por tag de Git.
+Sistema de diseño hecho en San Cristóbal de las Casas, Chiapas: tokens, estilos y componentes de Svelte que cada producto consume por tag de Git.
 
 Sus principios se abstraen del telar de cintura y de la traza de San Cristóbal de las Casas. Se toma el método, no la forma: ningún motivo, figura ni color de las comunidades entra en Telar.
 
 ## What it is
 
-Cada producto resolvía su interfaz por su cuenta, y corregir una pieza inconsistente costaba sesiones de diseño, rediseño y programación. Telar reúne las piezas y reglas ya decididas (tokens y estilos, en modo claro y oscuro) para que quien desarrolla empiece un producto o una pantalla con el diseño resuelto, sin rediseñar ni reprogramar lo que ya funcionó.
+Cada producto resolvía su interfaz por su cuenta, y corregir una pieza inconsistente costaba sesiones de diseño, rediseño y programación. Telar reúne las piezas y reglas ya decididas (tokens, estilos y componentes de Svelte, en modo claro y oscuro) para que quien desarrolla empiece un producto o una pantalla con el diseño resuelto, sin rediseñar ni reprogramar lo que ya funcionó.
 
 ## How to create or edit a piece
 
@@ -413,6 +413,7 @@ Con `progress` es la barra con avance, otra forma para un teléfono (un `nav` co
 Reglas de uso: para una pantalla angosta donde importa avanzar de sección en sección; una variante por pantalla, nunca dos a la vez. Un nombre largo pasa a dos líneas y no se corta. La barra no se queda fija por sí sola: el producto la pega bajo su barra superior (`position: sticky`) y da a cada encabezado un `scroll-margin-top` que sume las dos alturas. Sin `progress`, el riel y la fila se ven y funcionan igual.
 
 En las tres formas, las secciones pueden estar en un contenedor con desplazamiento propio (un panel, un recuadro): el componente lo reconoce solo, marca por el desplazamiento de ese contenedor y al saltar mueve solo ese contenedor, no la página. Con `address={false}` elegir una sección no deja `#id` en la dirección, para donde la dirección no es de esas secciones.
+
 ### PasswordField
 
 ```js

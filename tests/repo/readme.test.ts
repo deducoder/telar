@@ -63,7 +63,8 @@ describe('README presents Telar by its origin', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 
 	it('says where it is made, what its principles are abstracted from, and that it takes the method and not the form', () => {
-		expect(readme).toContain('Sistema de diseño hecho en San Cristóbal de las Casas, Chiapas: tokens y estilos que cada producto consume por tag de Git.');
+		expect(readme).toContain('Sistema de diseño hecho en San Cristóbal de las Casas, Chiapas: tokens, estilos y componentes de Svelte que cada producto consume por tag de Git.');
+		expect(section(readme, 'What it is')).toContain('(tokens, estilos y componentes de Svelte, en modo claro y oscuro)');
 		expect(readme).toContain('Sus principios se abstraen del telar de cintura y de la traza de San Cristóbal de las Casas. Se toma el método, no la forma: ningún motivo, figura ni color de las comunidades entra en Telar.');
 	});
 });
@@ -694,5 +695,12 @@ describe('README says when and how a product uses CommandPalette', () => {
 	it('has its rules of use: one that answers to the keys, kept mounted, a button on a phone, its recents and its groups', () => {
 		const rules = section.split('Reglas de uso:')[1] ?? '';
 		for (const said of [/shortcut=\{false\}/, /puest[ao] aunque esté cerrada/, /botón/, /storageKey/, /kind/, /verbo/]) expect(rules).toMatch(said);
+	});
+});
+
+describe('README sets every heading apart', () => {
+	it('leaves a blank line before each one', () => {
+		const lines = readFileSync(join(root, 'README.md'), 'utf8').split('\n');
+		expect(lines.filter((line, at) => at > 0 && /^#{2,3} /.test(line) && lines[at - 1] !== '')).toEqual([]);
 	});
 });
