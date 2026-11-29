@@ -17,6 +17,7 @@ El código se agrupa en tres dominios con dependencia en una sola dirección: `c
 - `docs`, technical, `README.md`
 - `repo`, technical, `tests/repo/`
 - `testing`, technical, `testing/`
+- `check`, technical, `check/`
 
 Reglas:
 
