@@ -28,6 +28,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: estaban en `node_modules/telar/dist/svelte/`.
   - Después: están en `node_modules/telar/dist/svelte/shared/`; `telar/hold.js`, `telar/theme-boot.js` y los imports de componentes no cambian.
   - Revisa: los scripts o la configuración que copian esos dos archivos por su ruta en `node_modules`.
+- El menú abierto de una fila `t-row--open` queda encima de las filas siguientes.
+  - Antes: en escritorio, el botón de opciones de la fila siguiente tapaba parte del menú, y un clic ahí caía en esa fila.
+  - Después: solo sube el disparador del menú, no el elemento que lo envuelve.
+  - Revisa: tu CSS que subía con `z-index` el elemento que envuelve el disparador; ya se puede borrar.
 
 ### Breaking
 
