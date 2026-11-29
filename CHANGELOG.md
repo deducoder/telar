@@ -16,6 +16,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - Un nombre público que se deprecie sigue funcionando una versión más: un prop avisa una vez en la consola, solo en desarrollo, con su reemplazo, y una clase o un token se ven igual que el suyo.
 - La página Changes del manual muestra este archivo.
 - `npx telar-check src tests` lista con archivo, línea y reemplazo lo que un producto usa y Telar quitó o deprecó, y las piezas internas que usa; termina con error cuando hay algo que cambiar y no cambia ningún archivo.
+- `telar/testing` trae ayudas de Playwright para la hoja, el botón flotante, el toast, el menú, la hoja de acciones y la barra de pestañas, que esperan a que cada pieza deje de moverse. La página Testing del manual dice qué prueba un producto.
 
 ### Changed
 
