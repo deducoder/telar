@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { INLINE_PIECES } from './playground/inline';
+import { offCanvas } from './playground/manual/components';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -557,10 +558,17 @@ describe('README says how each page of the manual ends', () => {
 describe('README says how the search of the manual is built', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 
-	it('says the open search is made of existing pieces because the canvas draws only the closed button, and what it looks in', () => {
-		expect(readme).toContain('El canvas (10 Docs) solo dibuja el botón cerrado, así que la búsqueda abierta no es una pieza nueva: está armada con piezas que Telar ya tiene');
-		expect(readme).toContain('Busca los títulos de las páginas de Foundations y Components y los nombres de las piezas');
+	it('says it is the command palette a product gets, and that it also finds sections and offers actions', () => {
+		expect(readme).toContain('Es la paleta de comandos que recibe un producto, `CommandPalette` (ver su sección)');
 		expect(readme).toContain('«Sin resultados para» y lo que se escribió');
+		expect(readme).toContain('las secciones de cada página, que la abren en su `#id`');
+		expect(readme).toContain('También ofrece tres acciones: cambiar el tema, copiar la instalación (si el navegador no deja copiar, el comando queda en un `Dialog` con su `CodeBlock`) y abrir GitHub.');
+		expect(readme).toContain('Sin texto muestra además los recientes y accesos a Typography, Inputs y Sheets.');
+		expect(readme).not.toContain('no es una pieza nueva');
+		const search = readFileSync(join(root, 'tests/repo/playground/manual/ManualSearch.svelte'), 'utf8');
+		expect(search).toContain('<CommandPalette');
+		expect(search).toContain("['foundations/typography', 'components/inputs', 'components/sheets']");
+		expect([...search.matchAll(/\{ id: '(\w+)', title:/g)].map((one) => one[1])).toEqual(['theme', 'install', 'github']);
 	});
 });
 
@@ -582,6 +590,12 @@ describe('README says each component page of the manual is one board of the canv
 		expect(text).toContain('La página de un tablero se escribe en `tests/repo/playground/manual/docs/<tablero>.ts`');
 		expect(text).toContain('cada ejemplo es un archivo `docs/<tablero>/<ejemplo>.svelte`, que es el código que un producto pega tal cual');
 		expect(text).toContain('La página termina con Which one y Rules cuando el tablero los tiene');
+	});
+
+	it('says there is also a page the canvas does not draw, Command palette, listed apart', () => {
+		expect(text).toContain('Además hay una página que el canvas no dibuja, Command palette (`offCanvas`, en el mismo archivo)');
+		expect(text).not.toContain('sumar un tablero al canvas es sumarlo ahí');
+		expect(offCanvas.map((one) => one.board)).toEqual(['Command palette']);
 	});
 
 	it('says each example has its code block, with the Svelte of its file and the HTML from what it draws', () => {
@@ -627,7 +641,9 @@ describe('README says how the rule pages of the manual draw their examples', () 
 	it('says each example is drawn once, in the theme in use, and that a screen keeps the proportions of its device', () => {
 		expect(text).toContain('Cada ejemplo de una página del manual aparece una sola vez, en el tema en uso, dentro de un marco que lo delimita y sin el nombre del tema encima');
 		expect(text).toContain('Cambia con el botón de tema, también las pantallas que van dentro de un iframe, y sin sumar pasos al historial');
-		expect(text).toContain('El canvas dibuja los dos modos; el manual no');
+		expect(text).toContain('La excepción a esa regla son las comparaciones de color: UI neutrals, Color roles y Accent palette ponen claro y oscuro lado a lado');
+		expect(text).toContain('Accent palette deja además probar un acento en un botón, un elemento elegido y un enlace, en los dos modos; la elección solo cambia esa muestra');
+		expect(text).not.toContain('solo las tablas de color muestran los valores de ambos');
 		expect(text).toContain('Los ejemplos reciben el tema del marco de la página (`useTheme`, de `theme.svelte.ts`)');
 		expect(text).not.toContain('dibujan cada ejemplo dos veces');
 		expect(text).toContain('Una pantalla de ejemplo es un fixture (`ManualScreen` para el teléfono de 390 × 844, `ManualDesktop` para 1440 × 900, 1024 × 768 y 768 × 1024) dentro de un iframe del tamaño del dispositivo');
