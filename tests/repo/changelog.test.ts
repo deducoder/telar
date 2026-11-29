@@ -28,4 +28,20 @@ describe('the changelog of Telar', () => {
 		// Between a release and its first change there is nothing unreleased
 		expect(titles.lastIndexOf('Unreleased')).toBeLessThanOrEqual(0);
 	});
+
+	it('says of each change and each break how it was, how it is now and what to check in a product', () => {
+		const incomplete: string[] = [];
+		for (const { title, body } of sections) {
+			for (const list of body.split(/^### /m).filter((one) => /^(Changed|Breaking)\n/.test(one))) {
+				// An item is its line and the indented ones under it
+				for (const item of list.split(/^- /m).slice(1)) {
+					const [head, ...under] = item.trimEnd().split('\n');
+					if (/^Nada( todavía)?\.$/.test(head)) continue;
+					const told = under.map((line) => /^ {2}- (Antes|Después|Revisa): \S/.exec(line)?.[1]);
+					if (told.join() !== 'Antes,Después,Revisa') incomplete.push(`${title}: ${head}`);
+				}
+			}
+		}
+		expect(incomplete).toEqual([]);
+	});
 });
