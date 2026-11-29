@@ -13,9 +13,9 @@
 </script>
 
 <script lang="ts">
-	import ActionSheet from '../../../../components/ActionSheet.svelte';
-	import Dialog from '../../../../components/Dialog.svelte';
-	import Sheet from '../../../../components/Sheet.svelte';
+	import ActionSheet from '../../../../components/ActionSheet/ActionSheet.svelte';
+	import Dialog from '../../../../components/Dialog/Dialog.svelte';
+	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 
 	// A list of items as a product composes it: the row edits its item, the menu of the row has the rest, and the sheet ends with its check.
 	let { theme = 'light' }: { theme?: string } = $props();

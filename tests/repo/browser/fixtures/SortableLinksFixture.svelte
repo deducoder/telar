@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SortableLinks from '../../../../components/SortableLinks.svelte';
+	import SortableLinks from '../../../../components/SortableLinks/SortableLinks.svelte';
 
 	/** `plain` adds a group of link rows with no grip and a group of data, written as the styles take them. */
 	let { theme = 'light', plain = false }: { theme?: string; plain?: boolean } = $props();

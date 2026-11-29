@@ -1,4 +1,4 @@
-import { find } from '../../components/command-palette';
+import { find } from '../../components/CommandPalette/command-palette';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';

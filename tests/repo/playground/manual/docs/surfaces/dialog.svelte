@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Dialog from '../../../../../../components/Dialog.svelte';
+	import Dialog from '../../../../../../components/Dialog/Dialog.svelte';
 
 	let open = $state(false);
 </script>

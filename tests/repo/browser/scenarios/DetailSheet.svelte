@@ -14,15 +14,15 @@
 </script>
 
 <script lang="ts">
-	import ActionSheet from '../../../../components/ActionSheet.svelte';
-	import Board from '../../../../components/Board.svelte';
-	import Button from '../../../../components/Button.svelte';
-	import Card from '../../../../components/Card.svelte';
-	import DesktopShell from '../../../../components/DesktopShell.svelte';
-	import Dialog from '../../../../components/Dialog.svelte';
-	import SideNav from '../../../../components/SideNav.svelte';
-	import SidePanel from '../../../../components/SidePanel.svelte';
-	import Toast from '../../../../components/Toast.svelte';
+	import ActionSheet from '../../../../components/ActionSheet/ActionSheet.svelte';
+	import Board from '../../../../components/Board/Board.svelte';
+	import Button from '../../../../components/Button/Button.svelte';
+	import Card from '../../../../components/Card/Card.svelte';
+	import DesktopShell from '../../../../components/DesktopShell/DesktopShell.svelte';
+	import Dialog from '../../../../components/Dialog/Dialog.svelte';
+	import SideNav from '../../../../components/SideNav/SideNav.svelte';
+	import SidePanel from '../../../../components/SidePanel/SidePanel.svelte';
+	import Toast from '../../../../components/Toast/Toast.svelte';
 
 	// A list of elements as a product composes it (09b Detail sheet): the card opens its detail as a sheet that ends with its
 	// decisions, the options live in the menu of the card, what is decided leaves its column and a toast says so.

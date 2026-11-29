@@ -1,6 +1,6 @@
 <script lang="ts">
-	import OptionGroup from '../../../../components/OptionGroup.svelte';
-	import TabBar from '../../../../components/TabBar.svelte';
+	import OptionGroup from '../../../../components/OptionGroup/OptionGroup.svelte';
+	import TabBar from '../../../../components/TabBar/TabBar.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 	let current = $state(0);

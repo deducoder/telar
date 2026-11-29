@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { untrack, type Snippet } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
-	import OnThisPage, { type PageSection } from '../../../../components/OnThisPage.svelte';
-	import Sheet from '../../../../components/Sheet.svelte';
-	import Theme from '../../../../components/Theme.svelte';
+	import OnThisPage, { type PageSection } from '../../../../components/OnThisPage/OnThisPage.svelte';
+	import Sheet from '../../../../components/Sheet/Sheet.svelte';
+	import Theme from '../../../../components/Theme/Theme.svelte';
 	import { icons } from '../icons';
 	import ManualMenu from './ManualMenu.svelte';
 	import ManualSearch from './ManualSearch.svelte';

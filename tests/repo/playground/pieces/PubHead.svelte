@@ -15,7 +15,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import PubHead from '../../../../components/PubHead.svelte';
+	import PubHead from '../../../../components/PubHead/PubHead.svelte';
 </script>
 
 <State name="With language and history"><PubHead langLabel="Idioma" historyLabel="Historial" langHref="#idioma" historyHref="#historial" /></State>

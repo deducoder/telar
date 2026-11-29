@@ -23,7 +23,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import LazyImage from '../../../../components/LazyImage.svelte';
+	import LazyImage from '../../../../components/LazyImage/LazyImage.svelte';
 </script>
 
 <State name="1x1"><div style="width:160px"><LazyImage src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='%23d8b9a8'/%3E%3C/svg%3E" alt="Elemento uno" ratio="1x1" /></div></State>

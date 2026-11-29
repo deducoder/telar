@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { find } from '../../components/command-palette';
+import { find } from '../../components/CommandPalette/command-palette';
 import { indexOf, type Entry } from './playground/manual/search';
 
 const pages = [

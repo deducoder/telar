@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, tick, unmount, type Component } from 'svelte';
-import CommandPalette from '../../CommandPalette.svelte';
-import Menu from '../../Menu.svelte';
-import PubHead from '../../PubHead.svelte';
-import Scanner from '../../Scanner.svelte';
-import SideNav from '../../SideNav.svelte';
-import SortableLinks from '../../SortableLinks.svelte';
-import TabBar from '../../TabBar.svelte';
-import Tracker from '../../Tracker.svelte';
-import WalletButton from '../../WalletButton.svelte';
-import WideRows from '../../WideRows.svelte';
+import CommandPalette from '../../CommandPalette/CommandPalette.svelte';
+import Menu from '../../Menu/Menu.svelte';
+import PubHead from '../../PubHead/PubHead.svelte';
+import Scanner from '../../Scanner/Scanner.svelte';
+import SideNav from '../../SideNav/SideNav.svelte';
+import SortableLinks from '../../SortableLinks/SortableLinks.svelte';
+import TabBar from '../../TabBar/TabBar.svelte';
+import Tracker from '../../Tracker/Tracker.svelte';
+import WalletButton from '../../WalletButton/WalletButton.svelte';
+import WideRows from '../../WideRows/WideRows.svelte';
 
 let mounted: Record<string, unknown> | undefined;
 

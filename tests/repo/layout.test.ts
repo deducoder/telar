@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ENTRIES, exportsOutsideEntries, helpersOutOfPlace, lowerDomainsUsingComponents, tokensUsingStyles, undefinedVariables, valuesWrittenByHand } from './layout';
+import { ENTRIES, componentsOutOfPlace, exportsOutsideEntries, helpersOutOfPlace, lowerDomainsUsingComponents, tokensUsingStyles, undefinedVariables, valuesWrittenByHand } from './layout';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const temporary: string[] = [];
@@ -49,6 +49,28 @@ describe('components/shared keeps what several components use', () => {
 			'components/hold.js': ''
 		});
 		expect(helpersOutOfPlace(dir)).toEqual(['components/both.ts', 'components/hold.js', 'components/shared/alone.ts']);
+	});
+});
+
+describe('each component has a folder of its own', () => {
+	it('with its .svelte, its tests in tests/ and the helpers only it uses', () => {
+		expect(componentsOutOfPlace(root)).toEqual([]);
+	});
+
+	it('names the file that is out of its folder', () => {
+		const dir = repository({
+			'components/A/A.svelte': "<script lang=\"ts\">\n\timport { one } from './own';\n\timport { two } from '../B/other';\n</script>\n",
+			'components/A/own.ts': '',
+			'components/A/tests/A.svelte.test.ts': '',
+			'components/A/A.browser.test.ts': '',
+			'components/A/Extra.svelte': '',
+			'components/B/B.svelte': '',
+			'components/B/other.ts': '',
+			'components/C/c.ts': '',
+			'components/Loose.svelte': '',
+			'components/shared/tests/shared.test.ts': ''
+		});
+		expect(componentsOutOfPlace(dir)).toEqual(['components/A/A.browser.test.ts', 'components/A/Extra.svelte', 'components/B/other.ts', 'components/C/c.ts', 'components/Loose.svelte']);
 	});
 });
 

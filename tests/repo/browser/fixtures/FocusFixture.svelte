@@ -1,7 +1,7 @@
 <script lang="ts">
-	import ActionSheet from '../../../../components/ActionSheet.svelte';
-	import Dialog from '../../../../components/Dialog.svelte';
-	import Sheet from '../../../../components/Sheet.svelte';
+	import ActionSheet from '../../../../components/ActionSheet/ActionSheet.svelte';
+	import Dialog from '../../../../components/Dialog/Dialog.svelte';
+	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 
 	// `loaded` mounts the sheet already open, as a page that loads with a layer on the screen does
 	let { theme = 'light', loaded = '' }: { theme?: string; loaded?: string } = $props();

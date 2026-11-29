@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Menu from '../../../../components/Menu.svelte';
+	import Menu from '../../../../components/Menu/Menu.svelte';
 
 	let { theme = 'light', side = 'right', off = '', place = 'top', center = '', bar = '', danger = false }: { theme?: string; side?: string; off?: string; place?: string; center?: string; bar?: string; danger?: boolean } = $props();
 	const check = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';

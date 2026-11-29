@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { createRawSnippet } from 'svelte';
-	import Disclosure from '../../../../components/Disclosure.svelte';
+	import Disclosure from '../../../../components/Disclosure/Disclosure.svelte';
 
 	// `grid` puts two disclosures side by side; `fixed` follows one with an element that is out of the flow
 	let { layout = 'grid' }: { layout?: string } = $props();

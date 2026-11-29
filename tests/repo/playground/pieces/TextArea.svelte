@@ -19,7 +19,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import TextArea from '../../../../components/TextArea.svelte';
+	import TextArea from '../../../../components/TextArea/TextArea.svelte';
 	const long = 'Detalle breve del elemento, con algo más de texto. '.repeat(8);
 </script>
 

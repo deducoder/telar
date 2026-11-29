@@ -1,5 +1,5 @@
 <script lang="ts">
-	import ActionSheet from '../../../../components/ActionSheet.svelte';
+	import ActionSheet from '../../../../components/ActionSheet/ActionSheet.svelte';
 
 	/** `states` adds a destructive option and one that is off; `reopen` makes the product open the sheet again inside `onselect`. */
 	let { theme = 'light', closed = false, states = false, reopen = false }: { theme?: string; closed?: boolean; states?: boolean; reopen?: boolean } = $props();

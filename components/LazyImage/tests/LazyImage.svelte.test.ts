@@ -1,0 +1,102 @@
+// @vitest-environment jsdom
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { mount, unmount, flushSync } from 'svelte';
+import LazyImage from '../LazyImage.svelte';
+
+let cmp: ReturnType<typeof mount> | undefined;
+afterEach(() => {
+	if (cmp) unmount(cmp);
+	cmp = undefined;
+	document.body.innerHTML = '';
+});
+
+function render(props: Record<string, unknown> = {}) {
+	cmp = mount(LazyImage, { target: document.body, props: { src: 'a.jpg', alt: 'A lake', ...props } as never });
+	flushSync();
+}
+
+const img = () => document.querySelector<HTMLImageElement>('img');
+const skel = () => document.querySelector('.t-skel');
+const empty = () => document.querySelector('.t-img--empty');
+const fire = (type: 'load' | 'error') => {
+	img()!.dispatchEvent(new Event(type));
+	flushSync();
+};
+
+describe('LazyImage', () => {
+	it('is lazy and async by default, with its alt', () => {
+		render();
+		expect(img()!.getAttribute('loading')).toBe('lazy');
+		expect(img()!.getAttribute('decoding')).toBe('async');
+		expect(img()!.getAttribute('alt')).toBe('A lake');
+		expect(img()!.className).toContain('t-img t-img--4x3');
+	});
+
+	it('an image above the fold turns lazy off', () => {
+		render({ eager: true });
+		expect(img()!.getAttribute('loading')).toBe('eager');
+		expect(img()!.getAttribute('decoding')).toBe('async');
+	});
+
+	it('keeps the box by its proportion class and shows a skeleton of the same proportion meanwhile', () => {
+		render({ ratio: '16x9' });
+		expect(img()!.classList.contains('t-img--16x9')).toBe(true);
+		expect(skel()).toBeTruthy();
+		expect(skel()!.classList.contains('t-img--16x9')).toBe(true);
+		expect(skel()!.parentElement!.classList.contains('t-imgwrap')).toBe(true);
+		expect(img()!.parentElement).toBe(skel()!.parentElement);
+	});
+
+	it('removes the skeleton when the image loads', () => {
+		render();
+		fire('load');
+		expect(skel()).toBeNull();
+		expect(img()).toBeTruthy();
+	});
+
+	it('when it fails, shows an icon in the same box and no skeleton', () => {
+		render({ ratio: '1x1' });
+		fire('error');
+		expect(img()).toBeNull();
+		expect(skel()).toBeNull();
+		expect(empty()!.classList.contains('t-img--1x1')).toBe(true);
+		expect(empty()!.querySelector('svg.t-ico')).toBeTruthy();
+		expect(empty()!.classList.contains('t-img--failed')).toBe(true);
+		expect(empty()!.getAttribute('role')).toBe('img');
+		expect(empty()!.getAttribute('aria-label')).toBe('A lake');
+	});
+
+	it('without an image shows surface-alt with an icon and loads nothing', () => {
+		render({ src: undefined });
+		expect(img()).toBeNull();
+		expect(skel()).toBeNull();
+		expect(empty()!.querySelector('svg.t-ico')).toBeTruthy();
+		expect(empty()!.classList.contains('t-img--failed')).toBe(false);
+	});
+
+	it('starts again when the product gives another image', () => {
+		const props = $state({ src: 'a.jpg' });
+		cmp = mount(LazyImage, {
+			target: document.body,
+			props: {
+				alt: 'x',
+				get src() {
+					return props.src;
+				}
+			} as never
+		});
+		flushSync();
+		fire('error');
+		expect(empty()).toBeTruthy();
+		props.src = 'b.jpg';
+		flushSync();
+		expect(img()!.getAttribute('src')).toBe('b.jpg');
+		expect(skel()).toBeTruthy();
+	});
+
+	it('does not leave the srcset to the component: it passes the product attributes through', () => {
+		render({ srcset: 'a.jpg 1x, b.jpg 2x', sizes: '100vw' });
+		expect(img()!.getAttribute('srcset')).toBe('a.jpg 1x, b.jpg 2x');
+		expect(img()!.getAttribute('sizes')).toBe('100vw');
+	});
+});

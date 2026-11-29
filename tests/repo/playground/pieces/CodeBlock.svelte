@@ -22,7 +22,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import CodeBlock from '../../../../components/CodeBlock.svelte';
+	import CodeBlock from '../../../../components/CodeBlock/CodeBlock.svelte';
 
 	const svelte = `<script>
   import OptionGroup from 'telar/components/OptionGroup.svelte';

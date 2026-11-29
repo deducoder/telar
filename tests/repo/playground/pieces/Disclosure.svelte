@@ -17,7 +17,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import Disclosure from '../../../../components/Disclosure.svelte';
+	import Disclosure from '../../../../components/Disclosure/Disclosure.svelte';
 </script>
 
 <State name="Closed"><Disclosure title="Detalles" count={3}><p class="t-help">Detalle breve.</p></Disclosure></State>

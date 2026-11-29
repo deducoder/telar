@@ -1,5 +1,5 @@
 <script lang="ts">
-	import MultiChoice from '../../../../components/MultiChoice.svelte';
+	import MultiChoice from '../../../../components/MultiChoice/MultiChoice.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 	let value = $state(['v2']);

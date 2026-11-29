@@ -1,0 +1,209 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openFixture, behaviorThemes } from '../../../tests/repo/browser/harness';
+
+afterAll(closeHarness);
+
+async function opened(side: 'left' | 'right') {
+	const page = await openFixture('MenuFixture', { width: 360, height: 760, props: { side } });
+	await page.raw.click('button[aria-haspopup="menu"]');
+	await page.raw.waitForSelector('.t-menu');
+	return page;
+}
+
+describe('menu placement', () => {
+	it('aligns to the right edge of a trigger that sits on the right of the screen', async () => {
+		const page = await opened('right');
+		try {
+			const trigger = await page.rect('button[aria-haspopup="menu"]');
+			const menu = await page.rect('.t-menu');
+			expect(menu.right).toBeCloseTo(trigger.right, 0);
+			expect(menu.left).toBeGreaterThanOrEqual(0);
+			expect(menu.right).toBeLessThanOrEqual(360);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('aligns to the left edge when the right edge would leave the screen', async () => {
+		const page = await opened('left');
+		try {
+			const trigger = await page.rect('button[aria-haspopup="menu"]');
+			const menu = await page.rect('.t-menu');
+			expect(menu.left).toBeCloseTo(trigger.left, 0);
+			expect(menu.left).toBeGreaterThanOrEqual(0);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+for (const theme of behaviorThemes) {
+	describe(`menu disabled option (${theme})`, () => {
+		async function withOff(off: string) {
+			const page = await openFixture('MenuFixture', { theme, width: 360, height: 760, props: { off } });
+			await page.raw.click('button[aria-haspopup="menu"]');
+			await page.raw.waitForSelector('.t-menu');
+			return page;
+		}
+		const OFF = '.t-menu button.is-off';
+
+		it('shows icon and text muted, loses the red of a destructive option and has no hover', async () => {
+			const page = await withOff('short');
+			try {
+				const muted = await page.evaluate<string>(`getComputedStyle(document.querySelector('.t-menu')).getPropertyValue('--text-muted').trim()`);
+				const text = await page.style(OFF, ['color', 'backgroundColor']);
+				const rgb = await page.evaluate<string>(`(()=>{const e=document.createElement('i');e.style.color='${muted}';document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c})()`);
+				expect(text.color).toBe(rgb);
+				expect(text.color).not.toBe((await page.style('.t-menu button:not(.is-off)', ['color'])).color);
+				await page.raw.hover(OFF);
+				expect((await page.style(OFF, ['backgroundColor'])).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('puts the reason on a second line of 13/18', async () => {
+			const page = await withOff('short');
+			try {
+				const small = await page.style(`${OFF} small`, ['fontSize', 'lineHeight']);
+				expect(small.fontSize).toBe('13px');
+				expect(small.lineHeight).toBe('18px');
+				const label = await page.rect(`${OFF} .t-menu-two`);
+				const reason = await page.rect(`${OFF} small`);
+				expect(Math.round(reason.height)).toBe(18);
+				expect(reason.top).toBeGreaterThanOrEqual(label.top + 22);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('lets a long reason take two lines and grows the menu to 296 at most', async () => {
+			const page = await withOff('long');
+			try {
+				expect(Math.round((await page.rect('.t-menu')).width)).toBe(296);
+				expect(Math.round((await page.rect(`${OFF} small`)).height)).toBe(36);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
+
+describe('menu that opens from its trigger', () => {
+	const read = (selector: string) => `(() => {
+		const style = getComputedStyle(document.querySelector('${selector}'));
+		return { clip: style.clipPath, opacity: style.opacity, visibility: style.visibility, property: style.transitionProperty, duration: style.transitionDuration, delay: style.transitionDelay, transform: style.transform };
+	})()`;
+	type Read = { clip: string; opacity: string; visibility: string; property: string; duration: string; delay: string; transform: string };
+
+	it('is folded into the corner of its trigger and hidden while it is closed', async () => {
+		const page = await openFixture('MenuFixture', { width: 360, height: 760, props: { side: 'right' } });
+		try {
+			const wrap = (await page.raw.evaluate(read('.t-menu-wrap'))) as Read;
+			expect(wrap.visibility).toBe('hidden');
+			expect(wrap.opacity).toBe('0');
+			const menu = (await page.raw.evaluate(read('.t-menu'))) as Read;
+			expect(menu.clip).toContain('inset(');
+			expect(menu.clip).not.toBe('inset(0px round 16px)');
+			const shadow = (await page.raw.evaluate(read('.t-menu-shadow'))) as Read;
+			expect(shadow.opacity).toBe('0');
+		} finally {
+			await page.close();
+		}
+	});
+
+	// A loaded runner plays the transitions slower than the clock of the test: the rate plays them at half, as that runner does
+	it.each([1, 0.5])('opens in 200 ms from its trigger and the shadow arrives when it is whole, with its transitions played at %s', async (rate) => {
+		const page = await openFixture('MenuFixture', { width: 360, height: 760, props: { side: 'right' } });
+		try {
+			await page.raw.click('button[aria-haspopup="menu"]');
+			await page.raw.evaluate((playbackRate) => new Promise<void>((resolve) => requestAnimationFrame(() => {
+				for (const animation of document.querySelector('.t-menu-wrap')!.getAnimations({ subtree: true })) animation.playbackRate = playbackRate;
+				resolve();
+			})), rate);
+			await page.raw.waitForTimeout(40);
+			const menu = (await page.raw.evaluate(read('.t-menu'))) as Read;
+			expect(menu.property).toBe('clip-path');
+			expect(menu.duration).toBe('0.2s');
+			const shadow = (await page.raw.evaluate(read('.t-menu-shadow'))) as Read;
+			expect(shadow.delay).toBe('0.15s');
+			expect(Number(shadow.opacity)).toBeLessThan(1);
+			// Its end is read once nothing in it moves, not after a fixed time the runner may not keep
+			await page.raw.waitForFunction(() => document.querySelector('.t-menu-wrap')!.getAnimations({ subtree: true }).length === 0, undefined, { polling: 50 });
+			const done = (await page.raw.evaluate(read('.t-menu-wrap'))) as Read;
+			expect(done.visibility).toBe('visible');
+			expect(done.opacity).toBe('1');
+			expect(((await page.raw.evaluate(read('.t-menu-shadow'))) as Read).opacity).toBe('1');
+			expect((await page.raw.evaluate(read('.t-menu'))).clip).toBe('inset(0px round 16px)');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('never scales its text: nothing in it is transformed while it opens or closes', async () => {
+		const page = await openFixture('MenuFixture', { width: 360, height: 760, props: { side: 'right' } });
+		try {
+			await page.raw.click('button[aria-haspopup="menu"]');
+			await page.raw.waitForTimeout(60);
+			const open = await page.raw.evaluate(`[...document.querySelectorAll('.t-menu, .t-menu *')].map((node) => getComputedStyle(node).transform)`);
+			expect(new Set(open as string[])).toEqual(new Set(['none']));
+			await page.raw.keyboard.press('Escape');
+			await page.raw.waitForTimeout(60);
+			const closing = await page.raw.evaluate(`[...document.querySelectorAll('.t-menu, .t-menu *')].map((node) => getComputedStyle(node).transform)`);
+			expect(new Set(closing as string[])).toEqual(new Set(['none']));
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('goes back to its trigger fading, in 200 ms with the fold curve', async () => {
+		const page = await openFixture('MenuFixture', { width: 360, height: 760, props: { side: 'right' } });
+		try {
+			await page.raw.click('button[aria-haspopup="menu"]');
+			await page.raw.waitForTimeout(450);
+			await page.raw.keyboard.press('Escape');
+			await page.raw.waitForTimeout(20);
+			const wrap = (await page.raw.evaluate(read('.t-menu-wrap'))) as Read;
+			expect(wrap.property).toContain('opacity');
+			expect(wrap.duration.split(', ')[0]).toBe('0.2s');
+			await page.raw.waitForTimeout(400);
+			expect(((await page.raw.evaluate(read('.t-menu-wrap'))) as Read).visibility).toBe('hidden');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+const closed = (page: Awaited<ReturnType<typeof openFixture>>) => page.evaluate(() => (window as unknown as { __closed: boolean }).__closed);
+const expanded = (page: Awaited<ReturnType<typeof openFixture>>) => page.attribute('[aria-haspopup="menu"]', 'aria-expanded');
+
+describe('Escape on a menu inside a sheet', () => {
+	it('closes only the menu when the focus is inside it, and the next Escape closes the sheet', async () => {
+		const page = await openFixture('SheetMenuFixture', { width: 390, height: 700 });
+		try {
+			await page.raw.click('[aria-haspopup="menu"]');
+			await page.raw.waitForSelector('.t-menu [role="menuitem"]:focus');
+			await page.raw.keyboard.press('Escape');
+			expect(await expanded(page)).toBe('false');
+			expect(await closed(page)).toBe(false);
+			await page.raw.keyboard.press('Escape');
+			expect(await closed(page)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('closes only the menu when the focus is on its button', async () => {
+		const page = await openFixture('SheetMenuFixture', { width: 390, height: 700 });
+		try {
+			await page.raw.click('[aria-haspopup="menu"]');
+			await page.raw.waitForSelector('.t-menu [role="menuitem"]:focus');
+			await page.raw.focus('[aria-haspopup="menu"]');
+			await page.raw.keyboard.press('Escape');
+			expect(await expanded(page)).toBe('false');
+			expect(await closed(page)).toBe(false);
+		} finally {
+			await page.close();
+		}
+	});
+});

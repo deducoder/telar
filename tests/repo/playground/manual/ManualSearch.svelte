@@ -1,8 +1,8 @@
 <script lang="ts">
-	import CodeBlock from '../../../../components/CodeBlock.svelte';
-	import CommandPalette from '../../../../components/CommandPalette.svelte';
-	import Dialog from '../../../../components/Dialog.svelte';
-	import Toast from '../../../../components/Toast.svelte';
+	import CodeBlock from '../../../../components/CodeBlock/CodeBlock.svelte';
+	import CommandPalette from '../../../../components/CommandPalette/CommandPalette.svelte';
+	import Dialog from '../../../../components/Dialog/Dialog.svelte';
+	import Toast from '../../../../components/Toast/Toast.svelte';
 	import { icons } from '../icons';
 	import { installCommand, REPOSITORY } from './install';
 	import { pages } from './pages';

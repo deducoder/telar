@@ -1,6 +1,6 @@
 <script lang="ts">
-	import CommandPalette from '../../../../components/CommandPalette.svelte';
-	import Layer from '../../../../components/Layer.svelte';
+	import CommandPalette from '../../../../components/CommandPalette/CommandPalette.svelte';
+	import Layer from '../../../../components/Layer/Layer.svelte';
 
 	// A page with something to do after choosing: a layer an action opens, a section far down and many results
 	let { theme = 'light' }: { theme?: string } = $props();

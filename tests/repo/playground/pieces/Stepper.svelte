@@ -23,7 +23,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import Stepper from '../../../../components/Stepper.svelte';
+	import Stepper from '../../../../components/Stepper/Stepper.svelte';
 </script>
 
 <State name="Default"><Stepper value={2} min={1} max={9} decreaseLabel="Quitar uno" increaseLabel="Agregar uno" label="Cantidad" /></State>

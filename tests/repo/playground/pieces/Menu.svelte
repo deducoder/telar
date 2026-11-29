@@ -22,7 +22,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import Menu from '../../../../components/Menu.svelte';
+	import Menu from '../../../../components/Menu/Menu.svelte';
 </script>
 
 <State name="With actions"><Menu items={[{ value: 'e', label: 'Editar' }, { value: 'd', label: 'Duplicar' }, { value: 'c', label: 'Compartir' }]} label="Opciones del elemento" triggerClass="t-btn t-btn--secondary">{#snippet trigger()}Opciones{/snippet}</Menu></State>

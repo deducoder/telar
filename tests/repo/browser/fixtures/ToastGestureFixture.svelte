@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Toast from '../../../../components/Toast.svelte';
+	import Toast from '../../../../components/Toast/Toast.svelte';
 
 	// `undo` is '1' for a toast with Deshacer; `tone` is ok, info or error. Nothing shows until #show is pressed, so a test can
 	// put its own clock in the page first.

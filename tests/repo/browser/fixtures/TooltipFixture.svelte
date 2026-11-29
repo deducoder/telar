@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Tooltip from '../../../../components/Tooltip.svelte';
+	import Tooltip from '../../../../components/Tooltip/Tooltip.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 </script>

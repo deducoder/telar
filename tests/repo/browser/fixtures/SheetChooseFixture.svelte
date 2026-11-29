@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Sheet from '../../../../components/Sheet.svelte';
+	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 
 	let { theme = 'light', slow = false }: { theme?: string; slow?: boolean } = $props();
 	let busy = $state(false);

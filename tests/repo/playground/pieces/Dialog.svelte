@@ -22,7 +22,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import Dialog from '../../../../components/Dialog.svelte';
+	import Dialog from '../../../../components/Dialog/Dialog.svelte';
 	let o1 = $state(false);
 	let o2 = $state(false);
 	let o3 = $state(false);

@@ -19,7 +19,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import Days from '../../../../components/Days.svelte';
+	import Days from '../../../../components/Days/Days.svelte';
 </script>
 
 <State name="None"><Days label="Días" days={[{short:'Lu',name:'Lunes'},{short:'Ma',name:'Martes'},{short:'Mi',name:'Miércoles'},{short:'Ju',name:'Jueves'},{short:'Vi',name:'Viernes'},{short:'Sá',name:'Sábado'},{short:'Do',name:'Domingo'}]} value={[]} words={{ none: 'Ningún día', all: 'Todos los días', range: (a, b) => a + ' a ' + b, join: (p) => p.join(', ') }} /></State>

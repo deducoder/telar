@@ -799,3 +799,13 @@ describe('README lists the CSS-only pieces and points to the manual for their ma
 		expect(classes.filter((name) => !new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(drawn))).toEqual([]);
 	});
 });
+
+describe('README says where the tests of a component live', () => {
+	const tests = section(readFileSync(join(root, 'README.md'), 'utf8'), 'Tests');
+
+	it('in the tests/ folder of the component, or of shared', () => {
+		expect(tests).toContain('`components/<Nombre>/tests/`');
+		expect(tests).toContain('`components/shared/tests/`');
+		expect(tests).not.toContain('viven junto a cada archivo');
+	});
+});

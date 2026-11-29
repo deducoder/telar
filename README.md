@@ -738,7 +738,7 @@ Las marcas de WhatsApp, Instagram y Facebook están en `icons.brand` de los toke
 
 ## Tests
 
-`npm test` corre todas las pruebas: las de jsdom, que viven junto a cada archivo, y las de navegador, que corren en un navegador real. Las de navegador se llaman `*.browser.test.ts` y se escriben junto al componente o la hoja de estilos que prueban. Montan un componente con `dist/tokens.css` y `styles/telar.css`, y pueden desplazar la página, medir dónde queda un elemento en pantalla y mandar eventos de toque reales con un dedo.
+`npm test` corre todas las pruebas: las de jsdom y las de navegador, que corren en un navegador real. Las de un componente van en `components/<Nombre>/tests/` y las de lo compartido en `components/shared/tests/`; las de estilos y tokens, junto a lo que prueban. Las de navegador se llaman `*.browser.test.ts`. Montan un componente con `dist/tokens.css` y `styles/telar.css`, y pueden desplazar la página, medir dónde queda un elemento en pantalla y mandar eventos de toque reales con un dedo.
 
 Para correr solo las pruebas de navegador:
 

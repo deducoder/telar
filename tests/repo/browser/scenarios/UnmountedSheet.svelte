@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Sheet from '../../../../components/Sheet.svelte';
+	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 
 	// A product shows a sheet with `{#if}`: when the condition turns false the page, not the sheet, removes it.
 	let { theme = 'light' }: { theme?: string } = $props();

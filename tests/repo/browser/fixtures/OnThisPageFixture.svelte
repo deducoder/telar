@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import OnThisPage from '../../../../components/OnThisPage.svelte';
+	import OnThisPage from '../../../../components/OnThisPage/OnThisPage.svelte';
 
 	// `compact` is the row of a phone; `late` gives the list when the headings arrive, as the manual does once it has read them
 	// `bar` is the variant with progress, under the same header as the row

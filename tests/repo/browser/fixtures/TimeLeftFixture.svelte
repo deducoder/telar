@@ -1,5 +1,5 @@
 <script lang="ts">
-	import TimeLeft from '../../../../components/TimeLeft.svelte';
+	import TimeLeft from '../../../../components/TimeLeft/TimeLeft.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 	const label = (m: number) => `${m} min`;

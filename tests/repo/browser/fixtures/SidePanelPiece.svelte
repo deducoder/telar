@@ -1,7 +1,7 @@
 <script lang="ts">
-	import DesktopShell from '../../../../components/DesktopShell.svelte';
-	import SideNav from '../../../../components/SideNav.svelte';
-	import SidePanel from '../../../../components/SidePanel.svelte';
+	import DesktopShell from '../../../../components/DesktopShell/DesktopShell.svelte';
+	import SideNav from '../../../../components/SideNav/SideNav.svelte';
+	import SidePanel from '../../../../components/SidePanel/SidePanel.svelte';
 
 	// The detail of an element as the gallery of SidePanel shows it, in a frame of its own width: whether it is the panel, the dialog or
 	// a sheet depends on the width of the window it is in, so each state of the piece mounts this page inside an iframe.

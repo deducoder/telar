@@ -19,7 +19,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import PasswordField from '../../../../components/PasswordField.svelte';
+	import PasswordField from '../../../../components/PasswordField/PasswordField.svelte';
 </script>
 
 <State name="Hidden"><div class="t-field"><label class="t-label" for="pw1">Contraseña</label><PasswordField id="pw1" value="secreto123" showLabel="Mostrar contraseña" hideLabel="Ocultar contraseña" error="Mínimo 8 caracteres" /></div></State>

@@ -48,7 +48,7 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(rules.join('\n')).toMatch(/Mientras no hay nada que guardar, el check está deshabilitado: un círculo gris/);
 		expect(blocks.some((block) => block.type === 'demo' && block.id === 'nothing-to-save')).toBe(true);
 		const code = examples.find((one) => one.id === 'nothing-to-save')?.code ?? '';
-		expect(code).toMatch(/components\/Sheet\.svelte/);
+		expect(code).toMatch(/components\/Sheet\/Sheet\.svelte/);
 		expect(code).toMatch(/doneDisabled=\{/);
 	});
 	it('says how to put one action in the head of a sheet with no check, with its row, its rule and an example of the real sheet', () => {
@@ -57,7 +57,7 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(rules.join('\n')).toMatch(/Una hoja de consulta, sin check, puede llevar a la derecha de la cabecera una sola acción sobre lo que muestra/);
 		expect(blocks.some((block) => block.type === 'demo' && block.id === 'head-action')).toBe(true);
 		const code = examples.find((one) => one.id === 'head-action')?.code ?? '';
-		expect(code).toMatch(/components\/Sheet\.svelte/);
+		expect(code).toMatch(/components\/Sheet\/Sheet\.svelte/);
 		expect(code).toMatch(/headAction=\{/);
 		expect(code).not.toMatch(/doneLabel|navigator\./);
 	});

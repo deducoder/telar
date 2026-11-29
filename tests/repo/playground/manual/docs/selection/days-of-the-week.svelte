@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Days from '../../../../../../components/Days.svelte';
+	import Days from '../../../../../../components/Days/Days.svelte';
 
 	const days = [
 		{ short: 'Lu', name: 'Lunes' },

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Identity from '../../../../components/Identity.svelte';
-	import Upload from '../../../../components/Upload.svelte';
+	import Identity from '../../../../components/Identity/Identity.svelte';
+	import Upload from '../../../../components/Upload/Upload.svelte';
 
 	let { theme = 'light', owner = '', long = '' }: { theme?: string; owner?: string; long?: string } = $props();
 	const name = $derived(long ? 'N'.repeat(80) : 'Negocio uno');
