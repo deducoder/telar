@@ -105,6 +105,10 @@
 	.foundation :global(.token) {
 		color: var(--text-muted);
 	}
+	/* Rules that follow a piece of their section stand apart from it */
+	.foundation :global(section > * + ol.rules) {
+		margin-top: 12px;
+	}
 	/* A rule is a short title and its whole explanation */
 	.foundation :global(ol.rules) {
 		list-style: none;

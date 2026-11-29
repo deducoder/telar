@@ -3,7 +3,7 @@
 </script>
 
 <script lang="ts">
-	import Article from '../../Article.svelte';
+	import FoundationPage from '../../foundations/FoundationPage.svelte';
 	import Modes from '../../Modes.svelte';
 	import Tooltip from '../../../../../../components/Tooltip.svelte';
 	import See from '../../foundations/See.svelte';
@@ -37,19 +37,18 @@
 	<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path {d} /></svg>
 {/snippet}
 
-<Article lede="Las reglas que todo componente y toda pantalla cumplen en los dos temas. Se revisan antes de dar un tablero por decidido, no después.">
+<FoundationPage lede="Las reglas que todo componente y toda pantalla cumplen en los dos temas. Se revisan antes de dar un tablero por decidido, no después.">
 	<section data-section="contrast">
 		<h2>Contrast</h2>
-		<div class="scroll">
-			<table>
-				<thead><tr><th>What</th><th>Minimum</th><th>Notes</th></tr></thead>
-				<tbody>
-					{#each minimums as one (one.key)}
-						<tr data-contrast={one.key} data-minimum={one.minimum}><td>{one.what}</td><td>{one.minimum}:1</td><td>{one.notes ?? ''}</td></tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
+		<ul class="tiles">
+			{#each minimums as one (one.key)}
+				<li data-contrast={one.key} data-minimum={one.minimum}>
+					<span class="figure">{one.minimum}:1</span>
+					<b>{one.what}</b>
+					{#if one.notes}<p>{one.notes}</p>{/if}
+				</li>
+			{/each}
+		</ul>
 		<See items={[{ what: 'Cuánto mide cada rol', path: 'foundations/color-roles', where: 'Color roles' }]} />
 	</section>
 
@@ -66,13 +65,13 @@
 				</div>
 			{/snippet}
 		</Modes>
-		<ul class="rules">
-			<li>El foco solo se ve con teclado (<code>:focus-visible</code>) y nunca se quita sin reemplazo.</li>
-			<li>Al abrir una hoja o un diálogo el foco entra en ella; al cerrarla vuelve al control que la abrió.</li>
-			<li>El orden de tabulación sigue el orden visual.</li>
-			<li>El anillo toma el color del control en su estado: <code>line-strong</code> si está apagado o es secundario, acento si está encendido o es principal, <code>danger</code> si destruye. Switch, checkbox y radio apagados llevan anillo gris; encendidos, de acento.</li>
-			<li>El enlace no lleva anillo: con foco, el texto y el subrayado pasan a acento sobre el tinte de acento, del alto de la línea y con esquinas de 8. Funciona igual suelto y dentro de un párrafo.</li>
-		</ul>
+		<ol class="rules">
+			<li><b>Solo con teclado</b><span>El foco solo se ve con teclado (<code>:focus-visible</code>) y nunca se quita sin reemplazo.</span></li>
+			<li><b>Entra y vuelve</b><span>Al abrir una hoja o un diálogo el foco entra en ella; al cerrarla vuelve al control que la abrió.</span></li>
+			<li><b>Orden visual</b><span>El orden de tabulación sigue el orden visual.</span></li>
+			<li><b>Color del control</b><span>El anillo toma el color del control en su estado: <code>line-strong</code> si está apagado o es secundario, acento si está encendido o es principal, <code>danger</code> si destruye. Switch, checkbox y radio apagados llevan anillo gris; encendidos, de acento.</span></li>
+			<li><b>El enlace, sin anillo</b><span>El enlace no lleva anillo: con foco, el texto y el subrayado pasan a acento sobre el tinte de acento, del alto de la línea y con esquinas de 8. Funciona igual suelto y dentro de un párrafo.</span></li>
+		</ol>
 	</section>
 
 	<section data-section="labels">
@@ -88,20 +87,15 @@
 				<small>Vivo: pasa el puntero, usa el tabulador o mantén presionado.</small>
 			{/snippet}
 		</Modes>
-		<div class="scroll">
-			<table>
-				<thead><tr><th>Part</th><th>Value</th></tr></thead>
-				<tbody>
-					{#each tips as one (one.part)}<tr><td>{one.part}</td><td>{one.value}</td></tr>{/each}
-				</tbody>
-			</table>
-		</div>
-		<ul class="rules">
-			<li>Un botón con texto visible no lleva etiqueta. Si la acción necesita explicarse, no es un botón de icono: lleva texto.</li>
-			<li>La etiqueta repite el <code>aria-label</code>, nunca agrega información ni atajos: un nombre por acción.</li>
-			<li>En táctil nunca aparece con un toque, solo al mantener presionado; el toque hace la acción.</li>
-			<li>Cumple WCAG 1.4.13: se cierra con Esc, se puede pasar el puntero encima y no se va sola mientras se lee.</li>
+		<ul class="tiles">
+			{#each tips as one (one.part)}<li data-tip={one.part}><b>{one.part}</b><span>{one.value}</span></li>{/each}
 		</ul>
+		<ol class="rules">
+			<li><b>Si hay texto, no hay etiqueta</b><span>Un botón con texto visible no lleva etiqueta. Si la acción necesita explicarse, no es un botón de icono: lleva texto.</span></li>
+			<li><b>Un nombre por acción</b><span>La etiqueta repite el <code>aria-label</code>, nunca agrega información ni atajos: un nombre por acción.</span></li>
+			<li><b>Al tocar, actúa</b><span>En táctil nunca aparece con un toque, solo al mantener presionado; el toque hace la acción.</span></li>
+			<li><b>Cumple WCAG 1.4.13</b><span>Cumple WCAG 1.4.13: se cierra con Esc, se puede pasar el puntero encima y no se va sola mientras se lee.</span></li>
+		</ol>
 	</section>
 
 	<section data-section="targets">
@@ -115,23 +109,23 @@
 				</div>
 			{/snippet}
 		</Modes>
-		<p class="note">Todo lo que se toca mide {foundations.size.touchMin.replace('px', ' px')} como mínimo; el botón principal mide {foundations.size.buttonPrimary.replace('px', '')}. Un icono pequeño conserva {foundations.size.touchMin.replace('px', ' px')} de área tocable aunque se dibuje a 20 o 24.</p>
+		<p>Todo lo que se toca mide {foundations.size.touchMin.replace('px', ' px')} como mínimo; el botón principal mide {foundations.size.buttonPrimary.replace('px', '')}. Un icono pequeño conserva {foundations.size.touchMin.replace('px', ' px')} de área tocable aunque se dibuje a 20 o 24.</p>
 	</section>
 
 	<section data-section="rules">
 		<h2>Rules</h2>
-		<ul class="rules">
-			<li>Elementos reales: <code>button</code>, <code>a href</code>, <code>input</code> con su <code>label</code>. Nunca un <code>div</code> con clic.</li>
-			<li>Botón solo de icono: siempre con <code>aria-label</code> y con su etiqueta visible (ver Icon button labels). Icono decorativo: <code>aria-hidden</code>.</li>
-			<li>Ningún estado depende solo del color: error, éxito, advertencia e información llevan icono y texto. Un color que hay que distinguir también cambia de claridad, no solo de tono. Un enlace dentro de un párrafo lleva siempre su línea; suelto puede ir sin ella (01 Buttons, Link).</li>
-			<li>Deshabilitado sin opacidad: <code>line</code> con <code>text-muted</code>. Si algo no se puede usar, se dice por qué.</li>
-			<li>El error de un campo va debajo de él, enlazado con <code>aria-describedby</code>, y el foco va al primer campo con error.</li>
-			<li>Con <code>prefers-reduced-motion</code> los desplazamientos pasan a 0 y las duraciones a 120 ms.</li>
-			<li>Cada fragmento lleva su <code>lang</code> (es, en, tzo, tzh). El texto crece hacia abajo; nada se corta con puntos suspensivos salvo el toast y estas excepciones con nombre: el nombre en la fila que vende (un renglón), en la tarjeta con foto que vende (dos renglones) y la segunda línea de la choice row (dos renglones). Lo cortado siempre se lee completo en la hoja que abre y en su nombre accesible.</li>
-			<li>Las pantallas funcionan a {tokens.accessibility.minWidth} de ancho y con el texto al {tokens.accessibility.textZoom}.</li>
-		</ul>
+		<ol class="rules">
+			<li><b>Elementos reales</b><span>Elementos reales: <code>button</code>, <code>a href</code>, <code>input</code> con su <code>label</code>. Nunca un <code>div</code> con clic.</span></li>
+			<li><b>Nombre en cada icono</b><span>Botón solo de icono: siempre con <code>aria-label</code> y con su etiqueta visible (ver Icon button labels). Icono decorativo: <code>aria-hidden</code>.</span></li>
+			<li><b>Nunca solo por color</b><span>Ningún estado depende solo del color: error, éxito, advertencia e información llevan icono y texto. Un color que hay que distinguir también cambia de claridad, no solo de tono. Un enlace dentro de un párrafo lleva siempre su línea; suelto puede ir sin ella (01 Buttons, Link).</span></li>
+			<li><b>Deshabilitado sin opacidad</b><span>Deshabilitado sin opacidad: <code>line</code> con <code>text-muted</code>. Si algo no se puede usar, se dice por qué.</span></li>
+			<li><b>El error, junto al campo</b><span>El error de un campo va debajo de él, enlazado con <code>aria-describedby</code>, y el foco va al primer campo con error.</span></li>
+			<li><b>Idiomas y texto completo</b><span>Cada fragmento lleva su <code>lang</code> (es, en, tzo, tzh). El texto crece hacia abajo; nada se corta con puntos suspensivos salvo el toast y estas excepciones con nombre: el nombre en la fila que vende (un renglón), en la tarjeta con foto que vende (dos renglones) y la segunda línea de la choice row (dos renglones). Lo cortado siempre se lee completo en la hoja que abre y en su nombre accesible.</span></li>
+			<li><b>320 y 200 %</b><span>Las pantallas funcionan a {tokens.accessibility.minWidth} de ancho y con el texto al {tokens.accessibility.textZoom}.</span></li>
+		</ol>
+		<See items={[{ what: 'Qué pasa con movimiento reducido', path: 'foundations/motion', where: 'Motion' }]} />
 	</section>
-</Article>
+</FoundationPage>
 
 <style>
 	.row {
@@ -159,6 +153,17 @@
 	}
 	.target :global(.t-input) {
 		width: 160px;
+	}
+	/* A minimum is read by its figure */
+	.figure {
+		font: 400 38px/44px var(--font-title);
+	}
+	li[data-contrast] b {
+		font: 500 16px/22px var(--font-text);
+	}
+	li[data-contrast] p {
+		margin: 0;
+		color: var(--text-muted);
 	}
 	small {
 		font: 400 12px/16px var(--font-text);

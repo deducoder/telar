@@ -63,7 +63,7 @@ describe('the accessibility of the manual, in light and in dark', () => {
 				expect(await page.raw.textContent('h1')).toBe('Accessibility');
 				// The minimums are the ones of tokens.json; what each role measures is in Color roles
 				const { contrast } = tokens.accessibility;
-				const minimums = await page.raw.$$eval('tr[data-contrast]', (rows) => rows.map((row) => [(row as HTMLElement).dataset.contrast, (row as HTMLElement).dataset.minimum]));
+				const minimums = await page.raw.$$eval('li[data-contrast]', (rows) => rows.map((row) => [(row as HTMLElement).dataset.contrast, (row as HTMLElement).dataset.minimum]));
 				expect(minimums).toEqual([['text', `${contrast.text}`], ['status-tint', `${contrast.text}`], ['large-text', `${contrast.largeText}`], ['control-border', `${contrast.controlBorder}`], ['focus-ring', `${contrast.focusRing}`]]);
 				const pane = mode;
 				// Focus: a solid ring of 1.5, in the color the control asks for; the link has none and takes the accent on its tint
@@ -89,7 +89,7 @@ describe('the accessibility of the manual, in light and in dark', () => {
 				await page.raw.keyboard.press('Tab');
 				await page.raw.keyboard.press('Shift+Tab');
 				await page.raw.waitForFunction((tip) => getComputedStyle(tip!).opacity === '1', await wrap.locator('.t-tip').elementHandle(), { timeout: 3000 });
-				expect(await page.raw.$$eval('section[data-section="rules"] li', (items) => items.length)).toBe(8);
+				expect(await page.raw.$$eval('section[data-section="rules"] .rules > li', (items) => items.length)).toBe(7);
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 			} finally {
 				await page.close();
