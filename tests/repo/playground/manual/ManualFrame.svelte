@@ -126,10 +126,20 @@
 	.main :global(code *) {
 		font-family: var(--font-mono);
 	}
+	/* A long name of a file or an import breaks where the line ends; a table and a block of code scroll by themselves */
+	.main :global(:is(p, li) code) {
+		overflow-wrap: anywhere;
+	}
 	.dx > :global(.t-topbar) {
 		position: sticky;
 		top: 0;
 		z-index: var(--z-bar);
+	}
+	/* The brand and four buttons of 44 do not fit under 360 with room between them: the buttons touch, and each keeps its 44 */
+	@media (max-width: 359px) {
+		.dx > :global(.t-topbar--compact) {
+			gap: 0;
+		}
 	}
 	.body {
 		display: grid;
