@@ -148,7 +148,7 @@ describe('the accent palette', () => {
 		const page = await read('dark', 'accent-palette');
 		try {
 			const rows = accentRows(tokens);
-			expect(await page.raw.$$eval('tr[data-accent]', (nodes) => nodes.map((node) => (node as HTMLElement).dataset.accent))).toEqual(rows.map((row) => row.name));
+			expect(await page.raw.$$eval('article[data-accent]', (nodes) => nodes.map((node) => (node as HTMLElement).dataset.accent))).toEqual(rows.map((row) => row.name));
 			const found = await tones(page);
 			for (const row of rows)
 				for (const mode of modes) {
@@ -157,11 +157,11 @@ describe('the accent palette', () => {
 					expect(accent.shown).toBe(row.value[mode]);
 					expect(found.find((one) => one.accent === row.name && one.mode === mode && one.token === '--accent-tint')!.value).toBe(row.tint[mode]);
 				}
-			const cells = await page.raw.$$eval('tr[data-accent] [data-ratio], tr[data-tint] [data-ratio], tr[data-text] [data-ratio]', (nodes) => nodes.map((node) => ({ ratio: Number((node as HTMLElement).dataset.ratio), pass: (node as HTMLElement).dataset.pass, needed: (node as HTMLElement).dataset.needed })));
+			const cells = await page.raw.$$eval('article[data-accent] [data-ratio]', (nodes) => nodes.map((node) => ({ ratio: Number((node as HTMLElement).dataset.ratio), pass: (node as HTMLElement).dataset.pass, needed: (node as HTMLElement).dataset.needed })));
 			// 9 accents x (on accent, over tint, over surface, over surface-alt) x 2 modes
 			expect(cells).toHaveLength(9 * 4 * 2);
 			expect(cells.every((cell) => cell.pass === 'true' && cell.needed === '4.5')).toBe(true);
-			const onText = await page.raw.textContent('tr[data-accent="anil"]');
+			const onText = await page.raw.textContent('article[data-accent="anil"]');
 			expect(onText).toContain('Añil');
 			expect(onText).toContain(`${show(rows[0].onAccent.light.ratio)}:1`);
 			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -171,35 +171,19 @@ describe('the accent palette', () => {
 	}, 60000);
 });
 
-describe('the color tables, which keep both modes whatever the theme in use', () => {
-	// How many rows of each page compare the two modes: those of the tables with a column for light and one for dark. The other
-	// tables of UI neutrals list primitives, which have one value
-	const compared = { 'accent-palette': accentRows(tokens).length * 2 };
-
-	for (const [path, count] of Object.entries(compared)) {
+describe('the comparisons of the color pages, which keep both modes whatever the theme in use', () => {
+	for (const path of ['ui-neutrals', 'color-roles']) {
 		for (const mode of modes) {
-			it(`${path} shows the value of each mode, each color as a swatch with no background around it, opened in ${mode}`, async () => {
+			it(`${path} puts light and dark side by side in every comparison, opened in ${mode}`, async () => {
 				const page = await read(mode, path);
 				try {
-					const found = await page.raw.evaluate(() => {
-						const clear = (node: Element) => getComputedStyle(node).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(node).backgroundImage === 'none';
-						const rows = [...document.querySelectorAll('main tbody tr')].filter((row) => row.querySelector('.tone[data-mode="dark"]'));
-						const painted: string[] = [];
-						for (const tone of document.querySelectorAll('main table .tone'))
-							for (let node: Element | null = tone; node && node.tagName !== 'MAIN'; node = node.parentElement) if (!clear(node)) painted.push(`${(tone as HTMLElement).dataset.token} ${node.tagName.toLowerCase()}.${node.className}`);
-						return {
-							rows: rows.map((row) => [...row.querySelectorAll<HTMLElement>('.tone')].map((tone) => tone.dataset.mode)),
-							painted,
-							// A table is not a frame of one mode: it is read in the theme of the page, and so is everything in it
-							framed: document.querySelectorAll('main table [data-theme]').length,
-							swatches: [...document.querySelectorAll<HTMLElement>('main table .tone i')].map((swatch) => ({ round: getComputedStyle(swatch).borderTopLeftRadius, width: swatch.offsetWidth, height: swatch.offsetHeight }))
-						};
-					});
-					expect(found.rows).toEqual(Array.from({ length: count }, () => ['light', 'dark']));
-					expect(found.painted).toEqual([]);
-					expect(found.framed).toBe(0);
-					expect(found.swatches.length).toBeGreaterThanOrEqual(count);
-					for (const swatch of found.swatches) expect(swatch).toEqual({ round: '999px', width: 24, height: 24 });
+					const chips = await page.raw.$$eval('main .chip', (nodes) => nodes.map((chip) => [...chip.children].map((half) => ({ mode: (half as HTMLElement).dataset.mode!, top: half.getBoundingClientRect().top, left: half.getBoundingClientRect().left }))));
+					expect(chips.length).toBeGreaterThanOrEqual(7);
+					for (const [light, dark] of chips) {
+						expect([light.mode, dark.mode]).toEqual(['light', 'dark']);
+						expect(dark.top).toBe(light.top);
+						expect(dark.left).toBeGreaterThan(light.left);
+					}
 				} finally {
 					await page.close();
 				}

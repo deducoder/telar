@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
-import { overprint, roleContrast, show, tokens, tone, type Mode } from './playground/manual/color/color';
+import { accentRows, overprint, roleContrast, show, tokens, tone, type Mode } from './playground/manual/color/color';
 
 afterAll(closeHarness);
 
@@ -255,6 +255,71 @@ describe('each color role applied (TELAR-278)', () => {
 		try {
 			expect(await page.raw.locator('[data-measured]').count()).toBe(0);
 			expect(await sent(page)).toEqual(['foundations/color-roles']);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('trying an accent (TELAR-278)', () => {
+	const rows = accentRows(tokens);
+	for (const mode of ['light', 'dark'] as Mode[]) {
+		it(`applies the chosen accent to a button, a chosen element and a link, in light and in dark, and to nothing else, opened in ${mode}`, async () => {
+			const page = await openManual('foundations/accent-palette', { width: 390, height: 844, touch: true, theme: mode, reducedMotion: true });
+			try {
+				const sample = () =>
+					page.raw.$$eval('[data-accent-sample]', (halves) =>
+						halves.map((half) => ({
+							mode: (half as HTMLElement).dataset.accentSample!,
+							button: getComputedStyle(half.querySelector('.t-btn--primary')!).backgroundColor,
+							chosen: getComputedStyle(half.querySelector('.t-pill[aria-pressed="true"]')!).color,
+							tint: getComputedStyle(half.querySelector('.t-pill[aria-pressed="true"]')!).backgroundColor,
+							link: getComputedStyle(half.querySelector('.t-link')!).color,
+							value: half.querySelector('.value')!.textContent!.trim(),
+							box: half.getBoundingClientRect().toJSON() as DOMRect
+						}))
+					);
+				/** What stays as it was: the accent of the manual, what it saves and the accent of its bar and its measures. */
+				const rest = () => page.raw.evaluate(() => ({ manual: getComputedStyle(document.querySelector('.dx')!).getPropertyValue('--accent'), saved: JSON.stringify({ ...localStorage }), address: location.href, cards: [...document.querySelectorAll('article[data-accent] .tone')].map((tone) => (tone as HTMLElement).dataset.value).join() }));
+				const before = await rest();
+				expect(await page.raw.locator('[data-pick]').count()).toBe(rows.length);
+				const first = await sample();
+				expect(first.map((half) => half.mode)).toEqual(['light', 'dark']);
+				expect(first[0].box.top).toBe(first[1].box.top);
+				expect(first.map((half) => half.value)).toEqual([rows[0].value.light, rows[0].value.dark]);
+				const teja = rows.find((row) => row.name === 'teja')!;
+				await page.raw.locator('[data-pick="teja"]').tap();
+				await page.raw.waitForFunction((wanted) => document.querySelector('[data-accent-sample="light"] .value')!.textContent!.trim() === wanted, teja.value.light);
+				// The colors of a Telar control change over its transition
+				await expect.poll(async () => (await sample()).flatMap((half) => [half.button, half.chosen, half.link])).toEqual((['light', 'dark'] as Mode[]).flatMap((shown) => Array(3).fill(rgbOf(teja.value[shown]))));
+				const after = await sample();
+				for (const [at, half] of after.entries()) {
+					const wanted = rgbOf(teja.value[half.mode as Mode]);
+					for (const part of [half.button, half.chosen, half.link]) expect(part, half.mode).toBe(wanted);
+					expect(half.tint, half.mode).not.toBe(first[at].tint);
+				}
+				expect(await page.raw.$$eval('[data-pick][aria-pressed="true"]', (nodes) => nodes.map((node) => (node as HTMLElement).dataset.pick))).toEqual(['teja']);
+				expect(await rest()).toEqual(before);
+				await page.raw.reload();
+				await page.raw.waitForSelector('html[data-ready="1"]');
+				expect((await sample()).map((half) => half.value)).toEqual([rows[0].value.light, rows[0].value.dark]);
+			} finally {
+				await page.close();
+			}
+		}, 90000);
+	}
+
+	it('says for each accent how many of its eight measures pass and the lowest, with the eight behind a tap', async () => {
+		const page = await openManual('foundations/accent-palette', { width: 390, height: 844, touch: true });
+		try {
+			const cards = await page.raw.$$eval('article[data-accent]', (nodes) => nodes.map((card) => ({ name: (card as HTMLElement).dataset.accent!, summary: card.querySelector('summary')!.textContent!.replace(/\s+/g, ' ').trim(), tall: card.querySelector('summary')!.getBoundingClientRect().height, open: card.querySelector('details')!.open, measures: card.querySelectorAll('details [data-ratio]').length, halves: [...card.querySelectorAll<HTMLElement>('[data-strip]')].map((half) => half.dataset.strip).join() })));
+			expect(cards.map((card) => card.name)).toEqual(rows.map((row) => row.name));
+			for (const [at, card] of cards.entries()) {
+				const every = (['light', 'dark'] as Mode[]).flatMap((mode) => [rows[at].onAccent[mode], rows[at].overTint[mode], rows[at].asText[mode].surface, rows[at].asText[mode].surfaceAlt]);
+				expect(card.summary, card.name).toBe(`✓ 8 de 8 Medidas · la menor ${show(Math.min(...every.map((one) => one.ratio)))}:1`);
+				expect(card.tall).toBeGreaterThanOrEqual(44);
+				expect([card.open, card.measures, card.halves]).toEqual([false, 8, 'light,dark']);
+			}
 		} finally {
 			await page.close();
 		}
