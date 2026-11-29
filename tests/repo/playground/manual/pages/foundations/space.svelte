@@ -73,11 +73,11 @@
 
 	<section>
 		<h2>Rules</h2>
-		<ul class="rules">
-			<li>Ningún valor fuera de la escala. Si un hueco no cae en ella, se usa el paso más cercano hacia arriba.</li>
-			<li>Áreas táctiles de {tokens.size.touchMin.replace('px', ' px')} como mínimo; el botón principal mide {tokens.size.buttonPrimary.replace('px', '')}.</li>
-			<li>Las secciones se separan con espacio, no con cajas. El filete de 1 px nunca va de borde a borde.</li>
-		</ul>
+		<ol class="rules">
+			<li><b>Solo la escala</b><span>Ningún valor fuera de la escala. Si un hueco no cae en ella, se usa el paso más cercano hacia arriba.</span></li>
+			<li><b>Tocar: {tokens.size.touchMin.replace('px', '')} y {tokens.size.buttonPrimary.replace('px', '')}</b><span>Áreas táctiles de {tokens.size.touchMin.replace('px', ' px')} como mínimo; el botón principal mide {tokens.size.buttonPrimary.replace('px', '')}.</span></li>
+			<li><b>Espacio, no cajas</b><span>Las secciones se separan con espacio, no con cajas. El filete de 1 px nunca va de borde a borde.</span></li>
+		</ol>
 	</section>
 </FoundationPage>
 

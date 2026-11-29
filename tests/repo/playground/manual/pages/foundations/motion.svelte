@@ -102,12 +102,12 @@
 
 	<section>
 		<h2>Rules</h2>
-		<ul class="rules">
-			<li>Con <code>prefers-reduced-motion</code> los desplazamientos pasan a {rule.move} y las duraciones a {rule.ms} ms; el rebote y el estiramiento desaparecen. Nada se anima en bucle.</li>
-			<li>Salidas: la hoja baja con <code>--motion-exit</code> y <code>--ease-exit</code>; si la soltaste lejos, sale desde donde va. Si la soltaste cerca, regresa con <code>--motion-slide</code> y <code>--spring</code>.</li>
-			<li>Menú: se descubre con <code>--ease-out</code> desde la esquina de su botón; se va con <code>--ease-fold</code>, desvaneciéndose y recogiéndose hacia el botón.</li>
-			<li>Toda transición usa uno de estos tokens; ninguna duración ni curva se escribe a mano.</li>
-		</ul>
+		<ol class="rules">
+			<li><b>Movimiento reducido</b><span>Con <code>prefers-reduced-motion</code> los desplazamientos pasan a {rule.move} y las duraciones a {rule.ms} ms; el rebote y el estiramiento desaparecen. Nada se anima en bucle.</span></li>
+			<li><b>Cómo sale la hoja</b><span>Salidas: la hoja baja con <code>--motion-exit</code> y <code>--ease-exit</code>; si la soltaste lejos, sale desde donde va. Si la soltaste cerca, regresa con <code>--motion-slide</code> y <code>--spring</code>.</span></li>
+			<li><b>Cómo vive el menú</b><span>Menú: se descubre con <code>--ease-out</code> desde la esquina de su botón; se va con <code>--ease-fold</code>, desvaneciéndose y recogiéndose hacia el botón.</span></li>
+			<li><b>Solo con tokens</b><span>Toda transición usa uno de estos tokens; ninguna duración ni curva se escribe a mano.</span></li>
+		</ol>
 	</section>
 </FoundationPage>
 

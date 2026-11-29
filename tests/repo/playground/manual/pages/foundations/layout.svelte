@@ -147,13 +147,13 @@
 
 	<section>
 		<h2>Rules</h2>
-		<ul class="rules">
-			<li>Todo alto de línea y todo espacio es múltiplo de {tokens.layout.baseline.replace('px', '')}. Un tamaño de texto cuyo alto de línea no cae en la línea base se ajusta (17/22 pasa a 16/24).</li>
-			<li>Lo que se acomoda en filas o rejillas ocupa columnas enteras: nada se mide con un ancho suelto.</li>
-			<li>El espacio entre tarjetas de una rejilla es el medianil del ancho: {all[0].gutter} en móvil, {all[1].gutter} en tableta y escritorio.</li>
-			<li>Un bloque centrado tiene su propio eje: dentro de él nada se alinea a la izquierda, y su texto no pasa de dos líneas.</li>
-			<li>Lo que en móvil es una hoja que sube, en escritorio puede ser un diálogo centrado o un panel lateral. La decisión es del componente.</li>
-		</ul>
+		<ol class="rules">
+			<li><b>Todo en múltiplos de {tokens.layout.baseline.replace('px', '')}</b><span>Todo alto de línea y todo espacio es múltiplo de {tokens.layout.baseline.replace('px', '')}. Un tamaño de texto cuyo alto de línea no cae en la línea base se ajusta (17/22 pasa a 16/24).</span></li>
+			<li><b>Columnas enteras</b><span>Lo que se acomoda en filas o rejillas ocupa columnas enteras: nada se mide con un ancho suelto.</span></li>
+			<li><b>El medianil separa tarjetas</b><span>El espacio entre tarjetas de una rejilla es el medianil del ancho: {all[0].gutter} en móvil, {all[1].gutter} en tableta y escritorio.</span></li>
+			<li><b>Centrado, con eje propio</b><span>Un bloque centrado tiene su propio eje: dentro de él nada se alinea a la izquierda, y su texto no pasa de dos líneas.</span></li>
+			<li><b>La hoja puede ser diálogo</b><span>Lo que en móvil es una hoja que sube, en escritorio puede ser un diálogo centrado o un panel lateral. La decisión es del componente.</span></li>
+		</ol>
 	</section>
 </FoundationPage>
 

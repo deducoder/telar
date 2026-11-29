@@ -102,12 +102,6 @@
 	.foundation :global(.token) {
 		color: var(--text-muted);
 	}
-	.foundation :global(.rules) {
-		margin: 0;
-		padding-left: 20px;
-		display: grid;
-		gap: 8px;
-	}
 	/* A rule is a short title and its whole explanation */
 	.foundation :global(ol.rules) {
 		list-style: none;

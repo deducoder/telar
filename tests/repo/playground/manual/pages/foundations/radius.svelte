@@ -131,12 +131,12 @@
 
 	<section>
 		<h2>Rules</h2>
-		<ul class="rules">
-			<li>Un componente nuevo elige uno de los cinco por para qué es, no por cómo se ve ni por su altura. Un menú flota y es 16; una tarjeta con foto no flota y es 28.</li>
-			<li>Anidado: adentro = afuera − margen. Si el resultado no está en la escala, se usa el valor más cercano hacia arriba.</li>
-			<li>El anillo de foco sigue la forma de la pieza.</li>
-			<li>Ni un producto ni sus clientes cambian las esquinas: la forma es de Telar.</li>
-		</ul>
+		<ol class="rules">
+			<li><b>Elige por función</b><span>Un componente nuevo elige uno de los cinco por para qué es, no por cómo se ve ni por su altura. Un menú flota y es 16; una tarjeta con foto no flota y es 28.</span></li>
+			<li><b>Anidado: restar</b><span>Anidado: adentro = afuera − margen. Si el resultado no está en la escala, se usa el valor más cercano hacia arriba.</span></li>
+			<li><b>El foco sigue la forma</b><span>El anillo de foco sigue la forma de la pieza.</span></li>
+			<li><b>La forma es de Telar</b><span>Ni un producto ni sus clientes cambian las esquinas: la forma es de Telar.</span></li>
+		</ol>
 	</section>
 </FoundationPage>
 

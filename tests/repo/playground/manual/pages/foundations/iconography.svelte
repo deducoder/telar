@@ -3,7 +3,7 @@
 </script>
 
 <script lang="ts">
-	import Article from '../../Article.svelte';
+	import FoundationPage from '../../foundations/FoundationPage.svelte';
 	import Modes from '../../Modes.svelte';
 	import { baseSet, brandMarks } from '../../icons/icons';
 
@@ -28,7 +28,7 @@
 	<svg class="t-ico" style={size ? `width:${size}px;height:${size}px` : undefined} viewBox="0 -960 960 960" aria-hidden="true"><path {d} /></svg>
 {/snippet}
 
-<Article lede="Material Symbols Outlined, peso 400, en todos los productos. Un solo estilo: nada de iconos dibujados a mano. Este es el set base; un producto agrega los suyos de la misma familia.">
+<FoundationPage lede="Material Symbols Outlined, peso 400, en todos los productos. Un solo estilo: nada de iconos dibujados a mano. Este es el set base; un producto agrega los suyos de la misma familia.">
 	<section data-section="base-set">
 		<h2>Base set</h2>
 		<Modes>
@@ -109,17 +109,17 @@
 
 	<section data-section="rules">
 		<h2>Rules</h2>
-		<ul class="rules">
-			<li>De Google Fonts, <code>viewBox="0 -960 960 960"</code> y <code>fill="currentColor"</code>: el icono toma el color del texto.</li>
-			<li>El icono se centra con la primera línea del texto, no con el bloque.</li>
-			<li>Botón solo de icono: siempre con <code>aria-label</code> y 44 px de área como mínimo. Icono decorativo: <code>aria-hidden</code>.</li>
-			<li>Logos de redes van con su forma de marca, pero con la medida de Material: el glifo ocupa el área viva de 20 en una caja de 24 (<code>viewBox</code> 0 0 24 24 y 2 px de padding en <code>.t-ico--brand</code>, también dentro de <code>.t-icircle</code>). Solo tres (whatsapp, instagram, facebook, de simple-icons), en un solo color. Van como botón de icono con <code>aria-label</code> que nombra la red y el dueño ("Instagram de Negocio") o como icono de una fila con círculo; fuera de eso, basta el texto.</li>
-			<li>Sin emoji. Un icono va en un círculo de color solo en las piezas que lo definen, siempre con el tinte del acento: state head (48, 07), fila bloqueada (40, 04d) y línea con icono (<code>t-icircle</code>, 40).</li>
-			<li>Estados de flujo: enviado <code>mark_email_read</code>, enlace vencido <code>link_off</code>, desactivado <code>block</code>, sin conexión <code>cloud_off</code>.</li>
-			<li>Historial propio: <code>receipt_long</code>. Tarjeta de sellos: <code>loyalty</code>; su regalo: <code>redeem</code>. Promociones: <code>sell</code>.</li>
-		</ul>
+		<ol class="rules">
+			<li><b>El color del texto</b><span>De Google Fonts, <code>viewBox="0 -960 960 960"</code> y <code>fill="currentColor"</code>: el icono toma el color del texto.</span></li>
+			<li><b>Con la primera línea</b><span>El icono se centra con la primera línea del texto, no con el bloque.</span></li>
+			<li><b>Solo icono: con nombre</b><span>Botón solo de icono: siempre con <code>aria-label</code> y 44 px de área como mínimo. Icono decorativo: <code>aria-hidden</code>.</span></li>
+			<li><b>Marcas de redes</b><span>Logos de redes van con su forma de marca, pero con la medida de Material: el glifo ocupa el área viva de 20 en una caja de 24 (<code>viewBox</code> 0 0 24 24 y 2 px de padding en <code>.t-ico--brand</code>, también dentro de <code>.t-icircle</code>). Solo tres (whatsapp, instagram, facebook, de simple-icons), en un solo color. Van como botón de icono con <code>aria-label</code> que nombra la red y el dueño ("Instagram de Negocio") o como icono de una fila con círculo; fuera de eso, basta el texto.</span></li>
+			<li><b>Sin emoji</b><span>Sin emoji. Un icono va en un círculo de color solo en las piezas que lo definen, siempre con el tinte del acento: state head (48, 07), fila bloqueada (40, 04d) y línea con icono (<code>t-icircle</code>, 40).</span></li>
+			<li><b>Estados de flujo</b><span>Estados de flujo: enviado <code>mark_email_read</code>, enlace vencido <code>link_off</code>, desactivado <code>block</code>, sin conexión <code>cloud_off</code>.</span></li>
+			<li><b>Historial y lealtad</b><span>Historial propio: <code>receipt_long</code>. Tarjeta de sellos: <code>loyalty</code>; su regalo: <code>redeem</code>. Promociones: <code>sell</code>.</span></li>
+		</ol>
 	</section>
-</Article>
+</FoundationPage>
 
 <style>
 	.grid {

@@ -15,7 +15,7 @@
 	{#snippet children(mode, view, toc)}
 		<main>
 			{#if page && Body}
-				{#if docs || page.family === 'Color' || page.family === 'Tipografía'}<p class="crumb" data-crumb>{page.group} / {page.title}</p>{/if}
+				{#if docs || page.family === 'Color' || page.family === 'Tipografía' || page.family === 'Forma y movimiento'}<p class="crumb" data-crumb>{page.group} / {page.title}</p>{/if}
 				<h1>{page.title}</h1>
 				{@render toc()}
 				{#if page.group === 'Components'}<ComponentPage {page} {docs} {mode} {view} />{/if}
