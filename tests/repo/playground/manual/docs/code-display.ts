@@ -1,0 +1,52 @@
+import type { Docs } from './types';
+
+/** The page of the board 07b Code display variants: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
+export const docs: Docs = {
+	import: "import CodeDisplay from 'telar/components/CodeDisplay.svelte';",
+	status: "Decided",
+	layer: "Layer 2 · System",
+	sections: [
+		{
+			id: "code-display-in-a-box",
+			level: 2,
+			title: "Code display in a box",
+			blocks: [
+				{ type: 'text', text: "Cuando el código pertenece a un objeto con progreso (una tarjeta de sellos), el Code display lo encierra todo en una caja: lo que es, el progreso suelto, el QR y el código. Un solo objeto, sin grupo aparte." },
+			]
+		},
+		{
+			id: "4-of-10",
+			level: 3,
+			title: "4 of 10",
+			blocks: [
+				{ type: 'demo', id: "4-of-10", piece: "CodeDisplay" },
+			]
+		},
+		{
+			id: "ready",
+			level: 3,
+			title: "Ready",
+			blocks: [
+				{ type: 'demo', id: "ready", piece: "CodeDisplay" },
+			]
+		},
+		{
+			id: "paused",
+			level: 3,
+			title: "Paused",
+			blocks: [
+				{ type: 'demo', id: "paused", piece: "CodeDisplay" },
+			]
+		},
+		{
+			id: "wallet-button",
+			level: 3,
+			title: "Wallet button",
+			blocks: [
+				{ type: 'text', text: "WalletButton: la acción secundaria de la tarjeta cuando el producto la guarda en Google Wallet. Es una excepción con nombre, como las marcas de redes: va el botón oficial de Google tal cual (forma, color, logotipo y texto en el idioma de la persona), nunca un t-btn ni el acento. Telar no trae los archivos de Google: el producto pasa la imagen oficial, clara y oscura, por idioma, y el componente elige según el tema y el idioma. Enlace de 48 de alto, ancho según su imagen, centrado a 16 bajo la caja; su nombre accesible es el texto del botón. Mientras la función esté apagada en el producto (por ejemplo, sin verificar con Google), no se pinta y no deja hueco. Solo donde Google Wallet existe." },
+				{ type: 'demo', id: "wallet-button", piece: "WalletButton" },
+			]
+		},
+	],
+	rules: ["Variante de Code display (07 Feedback), .t-code--card: caja en surface-alt con el radio de tarjeta, 24 arriba y abajo, 16 a los lados, todo centrado. El QR (200) y el código (32) no cambian: solo se suma lo que va arriba.", "Encabezado: lo que es, como título (serif 20/28), y debajo el progreso en palabras (15/22, muted, cifras tabulares): \"4 de 10 · te faltan 6\".", "Sellos sueltos dentro de la caja, sin grupo: cinco columnas iguales con 16 entre ellas y entre renglones, 12 arriba y abajo. El círculo sale del ancho y nunca baja de 44.", "Sellado: acento con check. Por sellar: el número en muted sobre surface. El último es el regalo: icono redeem con anillo de acento, lleno al completarse.", "Completo: el título cambia (\"¡Tu regalo está listo!\") y el regalo se llena; nada más se mueve.", "En pausa: sin aviso aparte. La línea bajo el título lo dice en color de texto y 500, como \"· lleno\" en los medidores. La acción de abajo no sale.", "Se lee como un todo: el grupo de sellos se anuncia como \"4 de 10 sellos\", no círculo por círculo.", "Va en una hoja expandida (05b) con una sola acción secundaria abajo, si la hay (como WalletButton). En 360 × 760 cabe sin desplazar sin el botón; con WalletButton la hoja se desplaza unos 20 px y el QR no se recorta."]
+};

@@ -1,11 +1,11 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 // Safari on iPhone itself cannot be driven from here; these checks hold the rules that make its fields be drawn like any
 // other input, and that a field measures the same as a text input (52) in the engine the tests do have.
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	describe(`date and time fields (${theme})`, () => {
 		it('measures the same as a text input and draws its value at the left of the line', async () => {
 			const page = await openFixture('DateFixture', { theme, width: 360, height: 760 });

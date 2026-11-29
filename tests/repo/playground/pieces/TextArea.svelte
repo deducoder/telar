@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Text area',
-		board: '03 Fields',
+		board: '03 Inputs',
 		states: [
 			'Empty',
 			'With text',

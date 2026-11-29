@@ -36,6 +36,12 @@ describe('a product that installs Telar by its tag', () => {
 		expect(readFileSync(path, 'utf8')).toContain('data-storage-key');
 	});
 
+	it('loads the script that holds the controls from the package', () => {
+		const path = resolveFromProduct(`${pkg.name}/hold.js`);
+		expect(path.endsWith('hold.js')).toBe(true);
+		expect(readFileSync(path, 'utf8')).toContain('--t-hold');
+	});
+
 	it('loads tokens.css and telar.css', () => {
 		for (const [specifier, file] of [
 			[`${pkg.name}/tokens.css`, 'tokens.css'],

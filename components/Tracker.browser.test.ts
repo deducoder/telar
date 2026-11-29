@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -7,7 +7,7 @@ const phone = { width: 360, height: 760, touch: true } as const;
 const probe = (variable: string, prop: string) =>
 	`(() => { const e = document.createElement('i'); e.style.${prop} = 'var(${variable})'; document.querySelector('.telar').append(e); const c = getComputedStyle(e).${prop}; e.remove(); return c; })()`;
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	describe(`Tracker (${theme})`, () => {
 		it('is a 64 pill on the raised surface with a line, the status 15/20 at 500 and the code in mono 15 muted', async () => {
 			const page = await openFixture('TrackerFixture', { theme, ...phone });

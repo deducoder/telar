@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Code display',
-		board: '03 Fields',
+		board: '07b Code display variants',
 		states: [
 			'Default',
 			'Compact',

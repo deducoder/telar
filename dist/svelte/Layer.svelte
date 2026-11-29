@@ -30,10 +30,16 @@
 		document.addEventListener('pointerdown', () => (keyboard = false), true);
 	}
 
+	/** Whether a layer is open: what a shortcut of the page checks before opening another one under or over it. */
+	export const layerIsOpen = (): boolean => stack.length > 0;
+
 	const NESTING = Symbol('layer');
 
 	const FOCUSABLE =
 		'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+	// A field a phone opens its keyboard for
+	const TYPED = 'textarea, input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"])';
 </script>
 
 <script lang="ts">
@@ -189,6 +195,16 @@
 		}
 	}
 
+	// A sheet that rises starts below the screen, and Safari of an iPhone scrolls to a field focused there to show it, which
+	// leaves the sheet out of sight behind the keyboard. A field is focused with the panel where it ends: an `!important`
+	// declaration wins over the entrance, and it is taken out in the same task, so no frame is drawn without it.
+	function focusFirst(first: HTMLElement) {
+		if (!panel || !first.matches(TYPED)) return first.focus();
+		panel.style.setProperty('translate', 'none', 'important');
+		first.focus({ preventScroll: true });
+		panel.style.removeProperty('translate');
+	}
+
 	$effect(() => {
 		if (!open) return;
 		const opener = document.activeElement as HTMLElement | null;
@@ -196,7 +212,7 @@
 		stack.push(id);
 		tick().then(() => {
 			const first = panel?.querySelector<HTMLElement>('[data-initial]') ?? focusables()[0] ?? panel;
-			first?.focus();
+			if (first) focusFirst(first);
 			if (!keyboard) first?.setAttribute('data-quiet', '');
 		});
 		document.addEventListener('keydown', onkeydown);
@@ -204,7 +220,14 @@
 			document.removeEventListener('keydown', onkeydown);
 			stack.splice(stack.indexOf(id), 1);
 			unlock();
-			tick().then(() => opener?.focus());
+			const closing = panel;
+			tick().then(() => {
+				// A layer that opened as this one closed keeps the focus it took
+				const holds = document.activeElement?.closest('[aria-modal="true"]');
+				if (holds && holds !== closing && !holds.contains(opener)) return;
+				// Giving the focus back does not move the page: it may have gone to another place of it meanwhile
+				opener?.focus({ preventScroll: true });
+			});
 		};
 	});
 </script>

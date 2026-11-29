@@ -1,6 +1,6 @@
 {
 	"name": "telar",
-	"version": "0.7.0",
+	"version": "0.8.0",
 	"private": true,
 	"type": "module",
 	"files": [
@@ -12,6 +12,7 @@
 		"./tokens.css": "./dist/tokens.css",
 		"./telar.css": "./styles/telar.css",
 		"./theme-boot.js": "./dist/svelte/theme-boot.js",
+		"./hold.js": "./dist/svelte/hold.js",
 		"./components/*.svelte": {
 			"types": "./dist/svelte/*.svelte.d.ts",
 			"svelte": "./dist/svelte/*.svelte",

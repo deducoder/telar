@@ -1,0 +1,41 @@
+/** A component board of the canvas and the page of the manual that shows it. The canvas is not in the repository, so its boards are listed here. */
+export interface Board {
+	/** The title of the board in the canvas: `02 Selection`. */
+	board: string;
+	/** The address of its page (`components/selection`). */
+	path: string;
+}
+
+/** The boards of the canvas that hold components, in the order of the canvas. 10 Docs is the frame of the manual itself, whose pieces a product can use too. */
+export const boards: Board[] = [
+	{ board: '01 Buttons', path: 'components/buttons' },
+	{ board: '02 Selection', path: 'components/selection' },
+	{ board: '03 Inputs', path: 'components/inputs' },
+	{ board: '04 Lists', path: 'components/lists' },
+	{ board: '04b Line items', path: 'components/line-items' },
+	{ board: '04c Disclosure', path: 'components/disclosure' },
+	{ board: '04d Locked row', path: 'components/locked-row' },
+	{ board: '05 Surfaces', path: 'components/surfaces' },
+	{ board: '05b Sheets', path: 'components/sheets' },
+	{ board: '05c Scanner', path: 'components/scanner' },
+	{ board: '05d Photo cards', path: 'components/photo-cards' },
+	{ board: '06 Navigation', path: 'components/navigation' },
+	{ board: '06b Footer', path: 'components/footer' },
+	{ board: '06c Tracker compact', path: 'components/tracker' },
+	{ board: '07 Feedback', path: 'components/feedback' },
+	{ board: '07b Code display variants', path: 'components/code-display' },
+	{ board: '07c Toast', path: 'components/toast' },
+	{ board: '08 Images', path: 'components/images' },
+	{ board: '09 Desktop', path: 'components/desktop' },
+	{ board: '09b Detail sheet', path: 'components/detail-sheet' },
+	{ board: '10 Docs', path: 'components/on-this-page' }
+];
+
+/** The pages of components the canvas does not draw: their pieces name them as a board, and their page names none of the canvas. */
+export const offCanvas: Board[] = [{ board: 'Command palette', path: 'components/command-palette' }];
+
+/** The boards of Foundations where the canvas draws a few pieces (the icon, the tooltip, the screens of a flow): they have a page of their own in Foundations, not in Components. */
+export const foundationBoards = ['13 Iconography', '14 Accessibility', '15b Screen flows'];
+
+/** The board of the canvas a page of components shows. */
+export const boardOf = (path: string): string | undefined => boards.find((one) => one.path === path)?.board;

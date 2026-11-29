@@ -95,3 +95,45 @@ describe('the destructive dialog', () => {
 		}
 	});
 });
+
+describe('a sheet of a phone that opens on a field', () => {
+	// What the field shows at the moment it is focused: Safari of an iPhone opens its keyboard then, and scrolls the screen
+	// to a field that is not on it
+	const record = (page: FixturePage) =>
+		page.evaluate(() => {
+			const focus = HTMLElement.prototype.focus;
+			HTMLElement.prototype.focus = function (options) {
+				if (this.id === 'query') {
+					const box = this.getBoundingClientRect();
+					(window as unknown as { __focused: unknown }).__focused = { onScreen: box.top >= 0 && box.bottom <= innerHeight, preventScroll: options?.preventScroll === true };
+				}
+				focus.call(this, options);
+			};
+		});
+
+	for (const engine of ['chromium', 'webkit'] as const) {
+		it(`focuses it where the sheet ends and not below the screen where it starts, and the sheet still rises (${engine})`, async () => {
+			const page = await openFixture('SheetSearchFixture', { engine, width: 390, height: 844, touch: true });
+			try {
+				await page.raw.evaluate(() => scrollTo(0, 400));
+				await record(page);
+				await page.raw.tap('#open');
+				await page.raw.waitForFunction(() => document.activeElement?.id === 'query');
+				expect(await page.evaluate(() => (window as unknown as { __focused: unknown }).__focused)).toEqual({ onScreen: true, preventScroll: true });
+				// It is still on its way up from below, with nothing of what held it in place for the focus left behind
+				const sheet = () => page.evaluate(() => {
+					const sheet = document.querySelector<HTMLElement>('.t-sheet')!;
+					return { moving: sheet.getAnimations().length > 0, held: sheet.style.translate, top: Math.round(sheet.getBoundingClientRect().top) };
+				});
+				expect(await sheet()).toMatchObject({ moving: true, held: '' });
+				await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
+				expect(await sheet()).toEqual({ moving: false, held: '', top: 24 });
+				await page.raw.tap('.t-sheet-head button');
+				await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
+				expect(await page.evaluate(() => scrollY)).toBe(400);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+});

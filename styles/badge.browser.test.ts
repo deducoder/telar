@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -20,7 +20,7 @@ const fills = `(() => {
 })()`;
 
 describe('the neutral and muted badge inside a filled piece', () => {
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		it(`uses the surface, not the fill of the piece (${theme})`, async () => {
 			const page = await openFixture('BadgeFixture', { theme });
 			try {

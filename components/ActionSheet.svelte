@@ -54,11 +54,23 @@
 	let startAt = 0;
 	let dragging = false;
 
-	function choose(value: string) {
+	// The option that was chosen stays marked, as when it is pressed, until the sheet is gone.
+	let marked: Element | undefined;
+
+	function choose(value: string, option: Element) {
 		if (actions.find((a) => a.value === value)?.off) return;
 		open = false;
 		onselect?.(value);
+		// A product that keeps the sheet open has nothing leaving to mark.
+		if (open) return;
+		option.classList.add('is-active');
+		marked = option;
 	}
+
+	// A sheet that is opened again before it is gone is the same one: it loses the mark.
+	$effect(() => {
+		if (open) marked?.classList.remove('is-active');
+	});
 
 	function down(event: PointerEvent) {
 		dragging = true;
@@ -113,7 +125,7 @@
 				aria-disabled={action.off ? 'true' : undefined}
 				aria-describedby={action.off && action.reason ? `${uid}-${action.value}` : undefined}
 				data-initial={i === 0 ? '' : undefined}
-				onclick={() => choose(action.value)}
+				onclick={(event) => choose(action.value, event.currentTarget)}
 			>{#if action.icon}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={action.icon} /></svg>{/if}{#if action.off && action.reason}<span class="t-menu-two">{action.label}<small id="{uid}-{action.value}">{action.reason}</small></span>{:else}{action.label}{/if}</button
 			>
 		{/each}

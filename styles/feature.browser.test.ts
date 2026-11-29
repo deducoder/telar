@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	describe(`feature photo card (${theme})`, () => {
 		it('is 272 wide with a 4:3 photo, a name and a description in one line each', async () => {
 			const page = await openFixture('FeatureFixture', { theme, width: 390 });

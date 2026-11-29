@@ -1,0 +1,85 @@
+import type { Docs } from './types';
+
+/** The page of the board 04 Lists: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
+export const docs: Docs = {
+	import: "import Sortable from 'telar/components/Sortable.svelte';",
+	status: "Decided",
+	layer: "Layer 2 · System",
+	sections: [
+		{
+			id: "row",
+			level: 2,
+			title: "Row",
+			blocks: [
+				{ type: 'text', text: "Una cosa de una lista: imagen opcional, nombre, detalle y una acción o un chevron al final. Todo en la letra de interfaz." },
+				{ type: 'demo', id: "row", piece: "Row" },
+			]
+		},
+		{
+			id: "group-and-line",
+			level: 2,
+			title: "Group and line",
+			blocks: [
+				{ type: 'text', text: "Un grupo junta líneas de ajustes en una pieza de 16. Las líneas no llevan fondo propio; las separa una línea. El título va fuera, en el margen." },
+				{ type: 'demo', id: "group-and-line", piece: "DescriptionList" },
+			]
+		},
+		{
+			id: "sections-and-groups",
+			level: 2,
+			title: "Sections and groups",
+			blocks: [
+				{ type: 'text', text: "Cómo se arma una pantalla de ajustes o de datos." },
+				{ type: 'text', text: "Dos bordes, siempre los mismos: las cajas (campo, grupo, fila) y los títulos van en el margen; el texto dentro de cualquier caja va a 16. Las líneas punteadas marcan esos dos bordes." },
+				{ type: 'demo', id: "sections-and-groups", piece: "DescriptionList" },
+				{ type: 'rules', items: ["El título de una sección va siempre fuera de la caja, en el margen, y nunca dentro de un grupo. Es la misma pieza que Section head.", "Los campos no van dentro de un grupo: cada uno ya es una caja. Se separan 16 entre sí.", "Un grupo junta líneas sin relleno propio: ajustes con switch, lista de datos, filas que navegan. Tiene 8 de margen y cada línea 8 más, así el texto queda a 16, como en un campo o una fila.", "Saltos de 10 Layout: 16 del título a su contenido, 16 entre piezas, 40 entre secciones (48 tablet, 64 desktop)."] },
+			]
+		},
+		{
+			id: "group-or-loose",
+			level: 3,
+			title: "Group or loose",
+			blocks: [
+				{ type: 'text', text: "Se decide por la pieza, no por el tema: si la pieza ya es una caja, va suelta; si no tiene relleno propio, necesita un grupo que le dé uno." },
+				{ type: 'table', head: ["Piece", "Goes", "Why"], rows: [["Campo, área de texto, campo con prefijo", "Suelta", "Ya es una caja con relleno."], ["Fila, choice row, tarjeta", "Suelta", "Ya es una caja; entre ellas van 8."], ["Línea con switch o con valor", "En grupo", "No tiene relleno; el grupo le da área y la separa con una línea."], ["Lista de datos, filas que navegan", "En grupo", "Igual que la línea."], ["Una sola línea suelta entre campos", "En un grupo de una", "Así se lee como pieza y su área de toque se ve."], ["Campos y líneas en una misma sección", "Campos sueltos arriba, grupo de líneas abajo", "Una sección no mezcla los dos dentro de una caja."], ["Un botón de agregar al final de un grupo", "Fuera del grupo, debajo, en el margen", "Es una acción sobre la lista, no una línea de ella."]] },
+			]
+		},
+		{
+			id: "description-list-and-link-rows",
+			level: 2,
+			title: "Description list and link rows",
+			blocks: [
+				{ type: 'text', text: "Pares de etiqueta y valor, y filas que llevan a otra pantalla. Los números van tabulares." },
+				{ type: 'demo', id: "description-list-and-link-rows", piece: "DescriptionList" },
+			]
+		},
+		{
+			id: "link-row-states",
+			level: 3,
+			title: "Link row states",
+			blocks: [
+				{ type: 'text', text: "El estado es una forma propia dentro del grupo, con 8 de margen y esquina de 8, igual que una opción de menú. Hover es <code>text</code> al 6 %, presionado al 12 % y el foco es un anillo interno de 1.5 en <code>line-strong</code>. La línea separadora se oculta junto a la fila activa. La lista de datos no se toca y no tiene estados." },
+				{ type: 'demo', id: "link-row-states", piece: "Row" },
+			]
+		},
+		{
+			id: "section-head",
+			level: 2,
+			title: "Section head",
+			blocks: [
+				{ type: 'text', text: "La sección abre con su título y, si hace falta, una acción de texto a la derecha." },
+				{ type: 'demo', id: "section-head", piece: "SectionHead" },
+			]
+		},
+		{
+			id: "sortable",
+			level: 2,
+			title: "Sortable",
+			blocks: [
+				{ type: 'text', text: "Se ordena con el asa. El elemento que se arrastra sube al nivel 2 y una línea de acento marca dónde cae." },
+				{ type: 'demo', id: "sortable", piece: "Sortable" },
+			]
+		},
+	],
+	rules: ["Voz o interfaz (07 Typography): el título de una sección o de un grupo va en la letra de títulos. Todo lo que va dentro de la lista, también el nombre de cada elemento, va en la de interfaz: se escanea, no se lee.", "Una fila es nivel 1: no lleva sombra aunque se toque (06 Elevation).", "Toda la fila es el área de toque cuando lleva a otra pantalla; si tiene una acción propia, la acción es un botón de icono plain.", "El chevron solo aparece cuando la fila navega.", "Una lista de más de siete elementos parecidos usa filas; menos de siete ajustes, un grupo.", "El asa de ordenar también responde al teclado: flechas arriba y abajo.", "Con un solo elemento no hay asa ni ayuda de arrastre: la fila alinea su texto a 16 como cualquier fila (<code>.d-sort .it.no-grip</code>). Al llegar el segundo, aparecen a la vez las asas de todas las filas y la ayuda."]
+};

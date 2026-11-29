@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Identity',
-		board: '05 Surfaces',
+		board: '08 Images',
 		states: [
 			'With photo',
 			'Without line',

@@ -18,11 +18,19 @@ interface Props {
     onclose?: () => void;
     /** The verb that ends the sheet ("Guardar", "Crear"): it is the name of the check in the head. With it, the body and the check are one form: Enter in a single-line field submits it. When `onsubmit` is set, the sheet cancels the native submit and calls it. */
     doneLabel?: string;
+    /** There is nothing to save yet: neither a tap on the check nor Enter in a single-line field submits. The other submit buttons of the body, and closing or going back, work as always. Without script the check stays enabled. */
+    doneDisabled?: boolean;
     /** Called by the check, and by Enter in a single-line field. */
     onsubmit?: (event: SubmitEvent) => void;
     /** Where the form goes without script, and how. */
     formaction?: string;
     formmethod?: string;
+    /** The one action on the right of the head of a sheet with no check, facing close or back: an icon button with this path of a 960 icon, named by `label`. With `doneLabel` the check takes its place. */
+    headAction?: {
+        icon: string;
+        label: string;
+        onclick: () => void;
+    };
     /** @internal Only for SidePanel, whose tablet sheet has the view mode at the right of the head (15c Desktop screens, Modo de vista): not public API. */
     internalHeadEnd?: Snippet;
     children: Snippet;

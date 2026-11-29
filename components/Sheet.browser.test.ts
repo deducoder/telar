@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, nativeTouch, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, nativeTouch, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -170,7 +170,7 @@ describe('Sheet with a check', () => {
 		}
 	});
 
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		it(`draws the check over the accent with no shadow, and no fixed action, in ${theme}`, async () => {
 			const page = await openFixture('SheetFormFixture', { theme, width: 390, height: 700 });
 			try {
@@ -198,8 +198,79 @@ describe('Sheet with a check', () => {
 	}
 });
 
+describe('Sheet with an action in its head', () => {
+	const action = '.t-sheet-head [aria-label="Share"]';
+	const ran = (page: Awaited<ReturnType<typeof openFixture>>) => page.evaluate(() => (window as unknown as { __ran: number }).__ran);
+
+	for (const theme of behaviorThemes) {
+		for (const width of [390, 1280]) {
+			it(`draws it as an icon button like close, on the right of the title, and runs it, at ${width} in ${theme}`, async () => {
+				const page = await openFixture('SheetHeadActionFixture', { theme, width, height: 700, touch: width === 390 });
+				try {
+					await page.raw.locator(action).waitFor({ state: 'visible' });
+					await page.raw.waitForTimeout(600);
+					const [button, title, close] = [await page.rect(action), await page.rect('.t-sheet-head h4'), await page.rect('.t-sheet-head [aria-label="Close"]')];
+					expect([Math.round(button.width), Math.round(button.height)]).toEqual([44, 44]);
+					expect(button.left).toBeGreaterThanOrEqual(title.right);
+					expect(Math.round(button.top)).toBe(Math.round(close.top));
+					const look = (selector: string) => page.style(selector, ['backgroundColor', 'color', 'borderRadius']);
+					await page.raw.mouse.move(1, 699);
+					expect(await look(action)).toEqual(await look('.t-sheet-head [aria-label="Close"]'));
+					if (width === 390) await page.raw.tap(action);
+					else await page.raw.click(action);
+					expect(await ran(page)).toBe(1);
+					expect(await page.raw.locator('.t-sheet').count()).toBe(1);
+				} finally {
+					await page.close();
+				}
+			});
+		}
+	}
+});
+
+describe('Sheet with its check disabled', () => {
+	const sent = (page: Awaited<ReturnType<typeof openFixture>>) => page.evaluate(() => (window as unknown as { __sent: string[] }).__sent);
+	const check = '.t-sheet-head .t-iconbtn--primary';
+
+	it('sends nothing with a tap or with Enter in a single-line field, also with formaction, until it is enabled', async () => {
+		const page = await openFixture('SheetOffFixture', { width: 390, height: 700 });
+		try {
+			// A required field left empty: a disabled check does not even ask the browser to validate it
+			await page.evaluate(() => document.addEventListener('invalid', () => (window as unknown as { __sent: string[] }).__sent.push('invalid'), true));
+			await page.raw.click('#name');
+			await page.raw.keyboard.press('Enter');
+			await page.raw.click(check, { force: true });
+			expect(await sent(page)).toEqual([]);
+			await page.raw.fill('#name', 'Ana');
+			await page.raw.click('#name');
+			await page.raw.keyboard.press('Enter');
+			expect(await sent(page)).toEqual([]);
+			await page.evaluate(() => (window as unknown as { __enable: () => void }).__enable());
+			await page.raw.click('#name');
+			await page.raw.keyboard.press('Enter');
+			await page.raw.click(check);
+			expect(await sent(page)).toEqual(['Save /save', 'Save /save']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('leaves the other submit buttons of the body sending as always, with their own formaction too', async () => {
+		const page = await openFixture('SheetOffFixture', { width: 390, height: 700 });
+		try {
+			await page.raw.fill('#name', 'Ana');
+			await page.raw.click(check, { force: true });
+			await page.raw.click('.t-sheet .body button:text("Preview")');
+			await page.raw.click('.t-sheet .body button:text("Remove")');
+			expect(await sent(page)).toEqual(['Preview /save', 'Remove /remove']);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('Sheet that is saving', () => {
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		it(`draws the indicator of the check in the color of the check, 20 px, after 300 ms, in ${theme}`, async () => {
 			const page = await openFixture('SheetFormFixture', { theme, width: 390, height: 700, props: { busy: true } });
 			try {

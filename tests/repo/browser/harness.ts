@@ -1,37 +1,23 @@
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { chromium, devices, webkit, type Browser, type BrowserContext, type CDPSession, type Page } from 'playwright';
-import { createServer, type ViteDevServer } from 'vite';
+import { inject } from 'vitest';
+import { startHarnessServer, type HarnessServer } from './server';
 
-const here = fileURLToPath(new URL('.', import.meta.url));
-const repo = fileURLToPath(new URL('../../../', import.meta.url));
-
-let server: Promise<ViteDevServer> | undefined;
+let server: Promise<HarnessServer> | undefined;
 const browsers: Partial<Record<Engine, Promise<Browser>>> = {};
-let cacheDir: string | undefined;
 
-function startServer(): Promise<ViteDevServer> {
+/** The one server of the run (`global-server.ts`), shared by every file; a file run without it, as a script does, starts its own. */
+function startServer(): Promise<HarnessServer> {
 	server ??= (async () => {
-		// Every test file starts its own server. Servers that share node_modules/.vite re-bundle the dependencies
-		// under each other and reload the page of a test that is running, so each one keeps its own cache.
-		cacheDir = mkdtempSync(join(tmpdir(), 'telar-vite-'));
-		const vite = await createServer({
-			root: here,
-			configFile: false,
-			logLevel: 'silent',
-			cacheDir,
-			plugins: [svelte({ configFile: false })],
-			resolve: { conditions: ['browser'] },
-			server: { port: 0, host: '127.0.0.1', fs: { allow: [repo] } }
-		});
-		await vite.listen();
-		return vite;
+		const url = inject('harnessUrl');
+		if (url) return { url, cacheDir: inject('harnessCache'), close: async () => {} };
+		return startHarnessServer();
 	})();
 	return server;
 }
+
+/** The theme a test of behavior runs in. What it checks (size, place, movement, focus) does not change with the theme, and
+ * the parity of light and dark is the job of the tests of the tokens, so it runs once. */
+export const behaviorThemes = ['light'] as const;
 
 /** The browser engines the tests run in. WebKit is the engine of every browser on an iPhone. */
 export type Engine = 'chromium' | 'webkit';
@@ -56,18 +42,17 @@ function startBrowser(engine: Engine): Promise<Browser> {
 
 /** Where the Vite server of this harness keeps its pre-bundled dependencies. */
 export async function serverCacheDir(): Promise<string> {
-	return (await startServer()).config.cacheDir;
+	return (await startServer()).cacheDir;
 }
 
 /** Stops the browser and the server the harness started. Call it once, after the last test of a file. */
 export async function closeHarness(): Promise<void> {
-	const [started, s, dir] = [Object.values(browsers), server, cacheDir];
-	server = cacheDir = undefined;
+	const [started, s] = [Object.values(browsers), server];
+	server = undefined;
 	delete browsers.chromium;
 	delete browsers.webkit;
 	for (const one of started) await (await one).close();
 	await (await s)?.close();
-	if (dir) rmSync(dir, { recursive: true, force: true });
 }
 
 export interface Point {
@@ -93,6 +78,8 @@ export interface OpenOptions {
 	height?: number;
 	/** The `data-theme` the fixture is given. Defaults to light. */
 	theme?: 'light' | 'dark';
+	/** False leaves `?theme=` out of the address, as a person who types the address or follows a link of the manual: the page then decides the mode (the saved choice or the system, which `theme` also sets). Defaults to true. */
+	askTheme?: boolean;
 	/** A touch screen: a finger instead of a mouse. */
 	touch?: boolean;
 	/** The person asked the system for less motion. */
@@ -135,6 +122,22 @@ export class FixturePage {
 	/** The computed value of a custom property, like `--accent`. */
 	variable(selector: string, name: string): Promise<string> {
 		return this.raw.locator(selector).first().evaluate((el, prop) => getComputedStyle(el).getPropertyValue(prop).trim(), name);
+	}
+
+	/**
+	 * Whether the phone may enlarge the text of an element: its `-webkit-text-size-adjust` and `text-size-adjust`. Safari of the
+	 * iPhone enlarges small text it finds in a wide block (a line of code that slides sideways) unless they are `100%`. Where the
+	 * engine knows them (Chromium) this is what it computes; WebKit of Playwright on Linux has no text autosizing and drops them,
+	 * so there it is what the stylesheet declares in `rule` (`.t-codeblock`), read from the source the page loaded.
+	 */
+	textSizeAdjust(selector: string, rule: string): Promise<Record<string, string>> {
+		return this.raw.locator(selector).first().evaluate((el, rule) => {
+			const escaped = rule.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+			const declared = [...document.querySelectorAll('style')].map((style) => new RegExp(`(?:^|[\\n}])${escaped}\\{([^}]*)\\}`).exec(style.textContent ?? '')?.[1]).find((body) => body !== undefined) ?? '';
+			const value = (prop: string) =>
+				CSS.supports(prop, '100%') ? getComputedStyle(el).getPropertyValue(prop) : (new RegExp(`(?:^|;)${prop}:([^;]+)`).exec(declared)?.[1] ?? 'auto');
+			return Object.fromEntries(['-webkit-text-size-adjust', 'text-size-adjust'].map((prop) => [prop, value(prop)]));
+		}, rule);
 	}
 
 	/** Where an element is on the screen, in CSS pixels from its top left corner. */
@@ -244,6 +247,25 @@ export class FixturePage {
 		}, cut);
 	}
 
+	/** The person says no to the camera, from the next address the page opens. On the prototype, as the camera of WebKit is. */
+	denyCamera(): Promise<void> {
+		return this.context.addInitScript(() => {
+			MediaDevices.prototype.getUserMedia = () => Promise.reject(new DOMException('The person said no', 'NotAllowedError'));
+		});
+	}
+
+	/**
+	 * Waits for the families the page is loading and for the frame that draws them: a measure taken before they arrive is of
+	 * the fallback face, and a piece that measures its own text hears the new face from a ResizeObserver, which runs in that
+	 * frame, after `document.fonts.ready`. The first animation frame comes before the layout of its frame; the second, after.
+	 */
+	fontsDrawn(): Promise<void> {
+		return this.raw.evaluate(async () => {
+			await document.fonts.ready;
+			await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+		});
+	}
+
 	close(): Promise<void> {
 		return this.context.close();
 	}
@@ -260,13 +282,13 @@ function fakeCamera(): void {
 		draw.fillStyle = `hsl(${frame++ % 360} 40% 40%)`;
 		draw.fillRect(0, 0, canvas.width, canvas.height);
 	}, 50);
-	// On the prototype and not on navigator.mediaDevices: WebKit can hand the page its own camera again when the page loads
-	// slowly, and the Scanner then meets one that is denied
+	// On the prototype and not on navigator.mediaDevices: WebKit collects that object when nothing holds it and the page gets a
+	// new one, without what was put on it; the Scanner then meets WebKit's own camera, which is denied
 	MediaDevices.prototype.getUserMedia = async () => canvas.captureStream(20);
 }
 
 async function openPage(query: Record<string, string>, options: OpenOptions): Promise<FixturePage> {
-	const { engine = currentEngine(), width = 360, height = 760, theme = 'light', touch = false, reducedMotion = false, props = {} } = options;
+	const { engine = currentEngine(), width = 360, height = 760, theme = 'light', askTheme = true, touch = false, reducedMotion = false, props = {} } = options;
 	const vite = await startServer();
 	const browser = await startBrowser(engine);
 	// WebKit opens as an iPhone 13 (its user agent and pixel ratio); the touch and the size are the ones asked for, because
@@ -282,15 +304,18 @@ async function openPage(query: Record<string, string>, options: OpenOptions): Pr
 	});
 	if (engine === 'webkit') await context.addInitScript(fakeCamera);
 	const page = await context.newPage();
-	const base = vite.resolvedUrls?.local[0] ?? '';
-	const params = new URLSearchParams({ ...props, ...query, theme });
+	const base = vite.url;
+	const params = new URLSearchParams({ ...props, ...query, ...(askTheme ? { theme } : {}) });
 	await page.goto(`${base}?${params}`);
 	await page.waitForSelector('html[data-ready="1"]');
 	// A layer a fixture mounts open plays its entrance: the page is at rest once those animations end.
 	await page.waitForFunction(() =>
 		document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== 'running')
 	);
-	return new FixturePage(page, context, touch, engine);
+	// The families load when the page first draws their text
+	const fixture = new FixturePage(page, context, touch, engine);
+	await fixture.fontsDrawn();
+	return fixture;
 }
 
 /** Opens a fixture of `tests/repo/browser/fixtures/` in Chromium, mounted with dist/tokens.css and styles/telar.css. */
@@ -301,4 +326,9 @@ export function openFixture(name: string, options: OpenOptions = {}): Promise<Fi
 /** Opens the gallery page of a piece of the playground (`?piece=Name`), the one the playground shows for it. */
 export function openPiece(name: string, options: OpenOptions = {}): Promise<FixturePage> {
 	return openPage({ piece: name }, options);
+}
+
+/** Opens a page of the manual (`?doc=components/buttons`); an empty path is its start. */
+export function openManual(path: string, options: OpenOptions = {}): Promise<FixturePage> {
+	return openPage({ doc: path }, options);
 }

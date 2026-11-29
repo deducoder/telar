@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
-for (const theme of ['light', 'dark']) {
+for (const theme of behaviorThemes) {
 	describe(`WalletButton (${theme})`, () => {
 		it('is 48 high, as wide as its image, centered 16 below the box', async () => {
 			const page = await openFixture('WalletFixture', { theme, width: 360, height: 600 });

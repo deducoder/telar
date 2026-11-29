@@ -13,8 +13,8 @@ interface Run {
 	rest: { clip: string; width: number; next: number; inline: string };
 }
 
-/** Clicks the top button, pauses what the navigation animates and reads the first frame, the last one and the rest. */
-const toggle = `(async () => {
+/** Clicks the top button, pauses what the navigation animates and reads the first frame, the last one and the rest. The first frame arrives \`stall\` ms late. */
+const toggle = (stall: number) => `(async () => {
 	const nav = document.querySelector('.t-sidenav');
 	const read = () => ({
 		clip: getComputedStyle(nav).clipPath,
@@ -22,9 +22,12 @@ const toggle = `(async () => {
 		next: document.querySelector('#rest').getBoundingClientRect().left
 	});
 	const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+	const folding = () => nav.getAnimations().filter((animation) => animation.effect.getKeyframes().length > 0);
 	document.querySelector('.t-sidenav-id > button').click();
-	await frame();
-	const running = nav.getAnimations().filter((animation) => animation.effect.getKeyframes().length > 0);
+	// The clip is held as soon as the navigation makes it, before any frame: a late frame cannot find it already ended
+	for (let turn = 0; turn < 200 && !folding().length; turn++) await Promise.resolve();
+	if (!folding().length) await new Promise((resolve) => setTimeout(resolve, 20));
+	const running = folding();
 	const animations = [];
 	for (const animation of running) {
 		animation.pause();
@@ -34,6 +37,7 @@ const toggle = `(async () => {
 		const timing = animation.effect.getTiming();
 		animations.push({ duration: timing.duration, easing: timing.easing, properties: [...keys] });
 	}
+	if (${stall}) await new Promise((resolve) => setTimeout(resolve, ${stall}));
 	await frame();
 	const first = read();
 	for (const animation of running) animation.currentTime = animation.effect.getTiming().duration;
@@ -50,7 +54,7 @@ function cut(clip: string): number {
 	return values[1] ?? values[0];
 }
 
-const run = async (page: Page) => (await page.raw.evaluate(toggle)) as Run;
+const run = async (page: Page, stall = 0) => (await page.raw.evaluate(toggle(stall))) as Run;
 const options = { width: 1440, height: 900 } as const;
 
 describe('SideNav motion', () => {
@@ -97,6 +101,33 @@ describe('SideNav motion', () => {
 			expect(opened.rest.width).toBe(248);
 			expect(opened.rest.clip).toBe('none');
 			expect(opened.rest.next).toBe(16 + 248);
+		} finally {
+			await page.close();
+		}
+	});
+
+	// A loaded runner can give the first frame after the 200 ms of the clip have passed: the stall is that runner
+	it.each([0, 300])('folds from the 248 it shows when it mounted before its styles arrived, as it does in Safari, with the first frame %i ms late', async (stall) => {
+		const page = await openFixture('SideNavFixture', { ...options, props: { collapsed: '0' } });
+		try {
+			// A stylesheet of the head is held back. WebKit runs the module meanwhile and mounts the navigation with no style
+			// applied; Chromium waits for the sheet to run it, so there the wait for the navigation runs out and it is let go.
+			let release = () => {};
+			const held = new Promise<void>((resolve) => (release = resolve));
+			await page.raw.route(/fonts\.googleapis\.com\/css2/, async (route) => {
+				await held;
+				await route.fulfill({ contentType: 'text/css', body: '' });
+			});
+			await page.raw.reload({ waitUntil: 'commit' });
+			await page.raw.waitForSelector('.t-sidenav', { state: 'attached', timeout: 2000 }).catch(() => {});
+			release();
+			await page.raw.waitForSelector('html[data-ready="1"]');
+			await page.raw.waitForLoadState('load');
+			const folded = await run(page, stall);
+			expect(folded.first.width).toBe(248);
+			expect(cut(folded.first.clip)).toBe(0);
+			expect(cut(folded.last.clip)).toBe(176);
+			expect(folded.rest.width).toBe(72);
 		} finally {
 			await page.close();
 		}

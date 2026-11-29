@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../harness';
+import { closeHarness, openFixture, behaviorThemes } from '../harness';
 
 afterAll(closeHarness);
 
@@ -14,7 +14,7 @@ const card = (page: Page, id: string) => page.raw.locator(`article.t-card:has(h4
 const settled = (page: Page) => page.raw.waitForFunction(() => { const sheet = document.querySelector('.t-sheet'); return !!sheet && sheet.getAnimations().length === 0; });
 const gone = (page: Page, selector: string) => page.raw.waitForFunction((css) => !document.querySelector(css), selector);
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of behaviorThemes) {
 	describe(`the detail of an element as a sheet, in a list (${theme})`, () => {
 		it('opens from the card as a sheet at medium height, with the same content and decisions as the card and the head of 09b', async () => {
 			const page = await openFixture('DetailSheet', { ...phone, theme });
@@ -215,7 +215,8 @@ describe('a list of elements with a detail open beside it', () => {
 	});
 
 	it('does not cancel an element whose decision is running, and the decision ends once with one toast', async () => {
-		const page = await openFixture('DetailSheet', { ...desk, props: { wait: '1500' } });
+		// The decision lasts long enough for a loaded runner to open the menu and choose while it runs
+		const page = await openFixture('DetailSheet', { ...desk, props: { wait: '5000' } });
 		try {
 			const cancel = async (id: string) => {
 				await card(page, id).locator('button[aria-label^="Opciones"]').click();
@@ -226,9 +227,12 @@ describe('a list of elements with a detail open beside it', () => {
 			await page.raw.waitForSelector('[role="alertdialog"]');
 			await page.raw.locator('[role="alertdialog"] >> text=Volver').click();
 			await gone(page, '[role="alertdialog"]');
-			await card(page, '7F3K').locator('.t-btn--primary').click();
+			const accept = card(page, '7F3K').locator('.t-btn--primary');
+			await accept.click();
 			await cancel('7F3K');
 			await page.raw.waitForTimeout(300);
+			// What was chosen came while the decision ran, not after it ended
+			expect(await accept.getAttribute('aria-disabled')).toBe('true');
 			expect(await page.evaluate(() => !!document.querySelector('[role="alertdialog"]'))).toBe(false);
 			await page.raw.waitForSelector('.t-toast');
 			expect(await page.evaluate(() => document.querySelector('.t-toast')!.textContent)).toContain('Aceptaste la solicitud 7F3K');

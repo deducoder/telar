@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -37,7 +37,7 @@ describe('menu placement', () => {
 	});
 });
 
-for (const theme of ['light', 'dark']) {
+for (const theme of behaviorThemes) {
 	describe(`menu disabled option (${theme})`, () => {
 		async function withOff(off: string) {
 			const page = await openFixture('MenuFixture', { theme, width: 360, height: 760, props: { off } });
@@ -112,10 +112,15 @@ describe('menu that opens from its trigger', () => {
 		}
 	});
 
-	it('opens in 200 ms from its trigger and the shadow arrives when it is whole', async () => {
+	// A loaded runner plays the transitions slower than the clock of the test: the rate plays them at half, as that runner does
+	it.each([1, 0.5])('opens in 200 ms from its trigger and the shadow arrives when it is whole, with its transitions played at %s', async (rate) => {
 		const page = await openFixture('MenuFixture', { width: 360, height: 760, props: { side: 'right' } });
 		try {
 			await page.raw.click('button[aria-haspopup="menu"]');
+			await page.raw.evaluate((playbackRate) => new Promise<void>((resolve) => requestAnimationFrame(() => {
+				for (const animation of document.querySelector('.t-menu-wrap')!.getAnimations({ subtree: true })) animation.playbackRate = playbackRate;
+				resolve();
+			})), rate);
 			await page.raw.waitForTimeout(40);
 			const menu = (await page.raw.evaluate(read('.t-menu'))) as Read;
 			expect(menu.property).toBe('clip-path');
@@ -123,7 +128,8 @@ describe('menu that opens from its trigger', () => {
 			const shadow = (await page.raw.evaluate(read('.t-menu-shadow'))) as Read;
 			expect(shadow.delay).toBe('0.15s');
 			expect(Number(shadow.opacity)).toBeLessThan(1);
-			await page.raw.waitForTimeout(450);
+			// Its end is read once nothing in it moves, not after a fixed time the runner may not keep
+			await page.raw.waitForFunction(() => document.querySelector('.t-menu-wrap')!.getAnimations({ subtree: true }).length === 0, undefined, { polling: 50 });
 			const done = (await page.raw.evaluate(read('.t-menu-wrap'))) as Read;
 			expect(done.visibility).toBe('visible');
 			expect(done.opacity).toBe('1');

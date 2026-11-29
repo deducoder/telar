@@ -1,0 +1,165 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { breakpointOf, breakpoints, curves, durations, milliseconds, motionRows, reduced, familyName, modes, proximity, nested, radii, phoneMax, sample, scales, sizeOf, steps, tokens, voices, type FoundationTokens } from './playground/manual/foundations/foundations';
+
+const here = fileURLToPath(new URL('.', import.meta.url));
+const copy = (): FoundationTokens => JSON.parse(JSON.stringify(tokens));
+
+describe('the type of the manual is the tokens of the repository', () => {
+	it('reads the three voices with the font stack each one holds, resolving the role to its family', () => {
+		const found = voices(tokens);
+		expect(found.map((one) => one.token)).toEqual(['--font-title', '--font-text', '--font-mono']);
+		expect(found[0].value).toBe(tokens.type.families.serif);
+		expect(found[1].value).toBe(tokens.type.families.sans);
+		expect(found[2].value).toBe(tokens.type.families.mono);
+		expect(found.map((one) => one.name)).toEqual(['IBM Plex Serif', 'IBM Plex Sans', 'IBM Plex Mono']);
+		expect(familyName('"Fraunces", Georgia, serif')).toBe('Fraunces');
+	});
+
+	it('shows a new family of a token with no copy: the page follows the token', () => {
+		const changed = copy();
+		changed.type.families.serif = '"Fraunces", Georgia, serif';
+		expect(voices(changed)[0]).toMatchObject({ value: '"Fraunces", Georgia, serif', name: 'Fraunces' });
+		expect(modes).toEqual(['light', 'dark']);
+	});
+
+	it('never writes a color or a font of its own: the pages and their pieces carry no hex literal and no family name in their code', () => {
+		const root = join(here, 'playground/manual');
+		const files = ['foundations/TokenValue.svelte', 'foundations/FoundationPage.svelte', 'foundations/See.svelte', 'foundations/Modes.svelte', 'foundations/foundations.ts', 'foundations/Sample.svelte', 'pages/foundations/typography.svelte', 'pages/foundations/type-scale.svelte', 'pages/foundations/space.svelte', 'pages/foundations/radius.svelte', 'foundations/Frame.svelte', 'pages/foundations/layout.svelte', 'foundations/Moves.svelte', 'pages/foundations/motion.svelte', 'pages/foundations/accessibility.svelte', 'pages/foundations/screens-and-order.svelte', 'pages/foundations/screen-flows.svelte', 'pages/foundations/desktop-screens.svelte'];
+		for (const file of files.filter((one) => existsSync(join(root, one)))) {
+			const code = readFileSync(join(root, file), 'utf8').replace(/<\/?code>/g, '');
+			expect(code, file).not.toMatch(/#[0-9a-f]{6}\b/i);
+			expect(code.replace(/^.*(?:lede=|<p>|<li>|Plex).*$/gm, ''), file).not.toMatch(/"IBM Plex (Serif|Sans|Mono)"/);
+		}
+	});
+});
+
+describe('the type scale of the manual is the tokens of the repository', () => {
+	const style = (name: string) => scales(tokens).flatMap((scale) => scale.styles).find((one) => one.name === name)!;
+
+	it('reads the three scales of the tokens in order and writes each size as the canvas does: size and line height', () => {
+		expect(scales(tokens).map((scale) => [scale.name, scale.styles.length])).toEqual([['interface', 8], ['editorial', 7], ['data', 3]]);
+		expect(sizeOf(style('screen-title'))).toBe('28/32');
+		expect(sizeOf(style('display'))).toBe('72/76');
+		expect(sizeOf(style('table-head'))).toBe('14/20');
+	});
+
+	it('sets a sample in the font of its voice, with its size, its weight and its spacing, and in the phone size when the style has one', () => {
+		expect(sample(style('screen-title'))).toMatchObject({ 'font-family': 'var(--font-title)', 'font-size': '28px', 'line-height': '32px', 'font-weight': '400' });
+		expect(sample(style('figure'))).toMatchObject({ 'font-family': 'var(--font-text)', 'font-weight': '500', 'font-variant-numeric': 'tabular-nums' });
+		expect(sample(style('display'), true)).toMatchObject({ 'font-family': 'var(--font-serif)', 'font-size': '44px', 'line-height': '48px', 'letter-spacing': '-1px' });
+		expect(sample(style('display-italic'))['font-style']).toBe('italic');
+		expect(sample(style('subtitle'), true)['font-size']).toBe('24px');
+		expect(sample(style('code'))['font-family']).toBe('var(--font-mono)');
+	});
+
+	it('shows a new size of a token with no copy, and takes the width of a phone from the first breakpoint of Layout', () => {
+		const changed = copy();
+		changed.type.interface[0].fontSize = '30px';
+		changed.layout.breakpoints[0].max = '479px';
+		expect(sample(changed.type.interface[0])['font-size']).toBe('30px');
+		expect(sizeOf(changed.type.interface[0])).toBe('30/32');
+		expect(phoneMax(tokens)).toBe('599px');
+		expect(phoneMax(changed)).toBe('479px');
+	});
+});
+
+describe('the space of the manual is the tokens of the repository', () => {
+	it('reads every step of the scale with its token name and its value in pixels, in order', () => {
+		expect(steps(tokens).map((one) => [one.name, one.px])).toEqual([['space-1', 4], ['space-2', 8], ['space-3', 12], ['space-4', 16], ['space-6', 24], ['space-8', 32], ['space-10', 40], ['space-12', 48], ['space-16', 64], ['space-20', 80], ['space-24', 96], ['space-40', 160]]);
+		expect(steps(tokens).every((one) => one.px % 4 === 0)).toBe(true);
+	});
+
+	it('shows a new step and a new value of a token with no copy: the page follows the token', () => {
+		const changed = copy();
+		changed.spacing.find((one) => one.name === 'space-4')!.value = '20px';
+		changed.spacing.push({ name: 'space-48', value: '192px' });
+		expect(steps(changed).find((one) => one.name === 'space-4')).toMatchObject({ value: '20px', px: 20 });
+		expect(steps(changed)).toHaveLength(13);
+	});
+});
+
+describe('the radius of the manual is the tokens of the repository', () => {
+	it('reads the five radii with their name and their value in pixels', () => {
+		expect(radii(tokens).map((one) => [one.name, one.short, one.px])).toEqual([['radius-pill', 'pill', 999], ['radius-block', 'block', 28], ['radius-inner', 'inner', 22], ['radius-card', 'card', 16], ['radius-photo', 'photo', 8]]);
+		expect(radii(tokens)[1].usage).toBe('Un bloque que agrupa otras piezas.');
+	});
+
+	it('takes for a piece inside another the radius outside minus the margin, and the nearest one above when that is not in the scale', () => {
+		expect(nested(tokens, 'radius-block', 6).name).toBe('radius-inner');
+		expect(nested(tokens, 'radius-card', 8).name).toBe('radius-photo');
+		expect(nested(tokens, 'radius-block', 16).name).toBe('radius-card');
+		expect(nested(tokens, 'radius-block', 0).name).toBe('radius-block');
+		expect(() => nested(tokens, 'radius-nothing', 4)).toThrow('There is no radius');
+	});
+
+	it('shows a new radius of a token with no copy: the nesting follows the scale', () => {
+		const changed = copy();
+		changed.radius.find((one) => one.name === 'radius-inner')!.value = '24px';
+		expect(radii(changed)[2].px).toBe(24);
+		expect(nested(changed, 'radius-block', 6)).toMatchObject({ name: 'radius-inner', px: 24 });
+	});
+});
+
+describe('the layout of the manual is the tokens of the repository', () => {
+	it('reads the three breakpoints with their width as the canvas writes it, their columns, margin, gutter, container and section jump', () => {
+		expect(breakpoints(tokens).map((one) => [one.name, one.range, one.columns, one.margin, one.gutter, one.container, one.section])).toEqual([
+			['mobile', '< 600', 4, 16, 16, undefined, 40],
+			['tablet', '600–1023', 8, 32, 24, undefined, 48],
+			['desktop', '≥ 1024', 12, 48, 24, 1200, 64]
+		]);
+	});
+
+	it('says which breakpoint a width falls in, at each edge', () => {
+		const name = (width: number) => breakpointOf(tokens, width).name;
+		expect([name(360), name(599), name(600), name(1023), name(1024), name(1440)]).toEqual(['mobile', 'mobile', 'tablet', 'tablet', 'desktop', 'desktop']);
+	});
+
+	it('reads the jumps of proximity in pixels, and a new value of a token is a new value of the page', () => {
+		expect(proximity(tokens)).toEqual({ inside: 8, between: 16, groups: 24, titleToContent: 16, sections: { mobile: 40, tablet: 48, desktop: 64 } });
+		const changed = copy();
+		changed.layout.breakpoints[2].columns = 16;
+		changed.layout.proximity.groups = '32px';
+		expect(breakpoints(changed)[2].columns).toBe(16);
+		expect(proximity(changed).groups).toBe(32);
+	});
+});
+
+describe('the motion of the manual is the tokens of the repository', () => {
+	it('reads the four curves and the four durations with the values of the tokens', () => {
+		expect(curves(tokens).map((one) => one.name)).toEqual(['ease-out', 'ease-fold', 'ease-in', 'spring']);
+		expect(curves(tokens)[0].value).toBe('cubic-bezier(.32,.72,0,1)');
+		expect(curves(tokens)[3].value).toMatch(/^linear\(0,0\.0216/);
+		expect(durations(tokens).map((one) => [one.name, one.ms])).toEqual([['motion-fast', 150], ['motion-base', 200], ['motion-exit', 260], ['motion-slide', 400]]);
+		expect(reduced(tokens)).toEqual({ move: 0, ms: 120 });
+		expect(milliseconds('4s')).toBe(4000);
+	});
+
+	it('lists every token of the product and of the editorial group, the toast with its two times', () => {
+		const product = motionRows(tokens, 'product');
+		expect(product.map((one) => one.token)).toEqual(expect.arrayContaining(['--ease-out', '--spring', '--motion-slide', '--press-scale', 'toast']));
+		expect(product.find((one) => one.token === 'toast')!.value).toBe('4s · 5s');
+		expect(motionRows(tokens, 'editorial').map((one) => one.token)).toContain('--motion-carousel');
+	});
+
+	it('shows a new duration and a new curve of a token with no copy: the page follows the token', () => {
+		const changed = copy();
+		changed.motion.product.find((one) => one.name === 'motion-slide')!.value = '350ms';
+		changed.motion.product.find((one) => one.name === 'ease-out')!.value = 'cubic-bezier(0,0,1,1)';
+		expect(durations(changed).find((one) => one.name === 'motion-slide')!.ms).toBe(350);
+		expect(curves(changed)[0].value).toBe('cubic-bezier(0,0,1,1)');
+	});
+
+	it('writes no duration, no curve and no color of its own in the page or its piece', () => {
+		const root = join(here, 'playground/manual');
+		for (const file of ['foundations/Moves.svelte', 'pages/foundations/motion.svelte'].filter((one) => existsSync(join(root, one)))) {
+			const code = readFileSync(join(root, file), 'utf8');
+			expect(code, file).not.toMatch(/cubic-bezier|linear\(\d/);
+			expect(code, file).not.toMatch(/#[0-9a-f]{6}\b/i);
+			// A time in the stylesheet of a piece is a token: only the canvas' own words in the text name a duration
+			expect(code.replace(/^.*(?:<p>|<li>|<td>|lede=|says|^\s*\['\w).*$/gm, ''), file).not.toMatch(/\b\d+ ?ms\b/);
+		}
+	});
+});

@@ -83,10 +83,11 @@ const LAB = `window.lab = (() => {
 	const after = document.querySelector('#after-one');
 	const folding = () => document.getAnimations().filter((animation) => !(animation instanceof CSSTransition));
 	const lab = {
-		/** Clicks the head and, as soon as the fold has made its animations, holds them at 0. */
-		async toggle() {
+		/** Clicks the head and, as soon as the fold has made its animations, holds them at 0. The page stays busy for a stall in ms after the click. */
+		async toggle(stall = 0) {
 			const previous = new Set(folding());
 			head.click();
+			if (stall) setTimeout(() => { const until = performance.now() + stall; while (performance.now() < until); }, 0);
 			for (let turn = 0; turn < 200 && !folding().some((animation) => !previous.has(animation)); turn++) await Promise.resolve();
 			if (!folding().some((animation) => !previous.has(animation))) await new Promise((resolve) => setTimeout(resolve, 20));
 			return lab.hold(0);
@@ -100,6 +101,17 @@ const LAB = `window.lab = (() => {
 			}
 			await Promise.all(list.map((animation) => animation.ready));
 			return list.length;
+		},
+		/** What runs on the body and on what follows, with its timing and what it animates. */
+		describe() {
+			return [body, after, document.querySelector('#after-two')].flatMap((node) => node.getAnimations().map((animation) => {
+				const timing = animation.effect.getTiming();
+				const properties = new Set();
+				for (const frame of animation.effect.getKeyframes()) {
+					for (const key of Object.keys(frame)) if (!['offset', 'computedOffset', 'easing', 'composite'].includes(key)) properties.add(key);
+				}
+				return { target: node === body ? 'body' : node.id, duration: timing.duration, easing: timing.easing, properties: [...properties] };
+			}));
 		},
 		/** Where what follows is, how much of the body is cut and where its visible part ends, all at the held time. */
 		read() {
@@ -117,7 +129,8 @@ const LAB = `window.lab = (() => {
 	return lab;
 })()`;
 type Lab = {
-	toggle(): Promise<number>;
+	toggle(stall?: number): Promise<number>;
+	describe(): Run['animations'];
 	hold(ms: number): Promise<number>;
 	read(): { top: number; inset: number; shownTop: number; shownBottom: number };
 	rest(): Promise<void>;
@@ -127,7 +140,8 @@ const lab = async (page: FixturePage) => {
 	const call = <T>(name: keyof Lab, ...args: number[]) =>
 		page.raw.evaluate(([method, values]) => (window as unknown as { lab: Record<string, (...a: number[]) => unknown> }).lab[method](...values), [name, args] as [string, number[]]) as Promise<T>;
 	return {
-		toggle: () => call<number>('toggle'),
+		toggle: (stall = 0) => call<number>('toggle', stall),
+		describe: () => call<Run['animations']>('describe'),
 		hold: (ms: number) => call<number>('hold', ms),
 		read: () => call<ReturnType<Lab['read']>>('read'),
 		rest: () => call<void>('rest')
@@ -135,29 +149,42 @@ const lab = async (page: FixturePage) => {
 };
 
 describe('Disclosure folds with transform and clip in a real browser', () => {
-	it('opens without moving anything at the first frame, then slides what follows in 200 ms with the fold curve', async () => {
+	// A loaded runner can give the first frame after the 200 ms of the fold have passed: the stall is that runner. So
+	// the fold is read at held times, never at the frames that happen to arrive
+	it.each([0, 300])('opens without moving anything at the first frame, then slides what follows in 200 ms with the fold curve, with the page busy for %i ms after the click', async (stall) => {
 		const page = await openFixture('DisclosureFixture');
 		try {
 			const before = await tops(page);
 			const ease = await page.variable('.telar', '--ease-fold');
-			const result = await run(page);
+			const clock = await lab(page);
+			expect(await clock.toggle(stall)).toBe(3);
+			const animations = await clock.describe();
+			// Held at 0: nothing has moved
+			const tracks = [(await clock.read()).top];
+			expect(Math.abs(tracks[0] - before.after)).toBeLessThan(1);
+			for (const ms of [40, 80, 120, 160, 200]) {
+				await clock.hold(ms);
+				tracks.push((await clock.read()).top);
+			}
+			await clock.rest();
 			const end = await tops(page);
 			expect(end.after - before.after).toBeCloseTo(196, 0);
 			expect(end.second - before.second).toBeCloseTo(196, 0);
 			// It never goes backwards or overshoots, and it moves together with what follows
-			const tracks = result.frames.map((frame) => frame.after);
 			for (let i = 1; i < tracks.length; i++) expect(tracks[i]).toBeGreaterThanOrEqual(tracks[i - 1] - 0.5);
 			expect(Math.max(...tracks)).toBeLessThanOrEqual(end.after + 0.5);
-			expect(result.frames.some((frame) => frame.after > before.after + 5 && frame.after < end.after - 5)).toBe(true);
+			expect(tracks.some((top) => top > before.after + 5 && top < end.after - 5)).toBe(true);
+			// The last frame of the animation is the first frame of the layout: no jump
+			expect(Math.abs(tracks[tracks.length - 1] - end.after)).toBeLessThan(1);
 			// Only transform, opacity and clip run, on the body and on what follows, in 200 ms
-			expect(new Set(result.animations.map((animation) => animation.target))).toEqual(new Set(['body', 'after-one', 'after-two']));
-			for (const animation of result.animations) {
+			expect(new Set(animations.map((animation) => animation.target))).toEqual(new Set(['body', 'after-one', 'after-two']));
+			for (const animation of animations) {
 				expect(animation.duration).toBe(200);
 				expect(animation.properties.every((property) => allowed.has(property))).toBe(true);
 				expect(animation.easing.replace(/\s/g, '').replaceAll('0.', '.')).toBe(ease);
 			}
-			expect(result.animations.find((animation) => animation.target === 'after-one')?.properties).toContain('transform');
-			expect(result.animations.find((animation) => animation.target === 'body')?.properties).toContain('clipPath');
+			expect(animations.find((animation) => animation.target === 'after-one')?.properties).toContain('transform');
+			expect(animations.find((animation) => animation.target === 'body')?.properties).toContain('clipPath');
 		} finally {
 			await page.close();
 		}

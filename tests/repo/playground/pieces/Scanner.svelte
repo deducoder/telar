@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Scanner',
-		board: '06 Page',
+		board: '05c Scanner',
 		states: [
 			'No camera access'
 		],

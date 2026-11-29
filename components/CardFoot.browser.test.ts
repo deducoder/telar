@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
-for (const theme of ['light', 'dark']) {
+for (const theme of behaviorThemes) {
 	describe(`Card foot with two decisions (${theme})`, () => {
 		const measure = async (card: number, labels: { no?: string; yes?: string } = {}) => {
 			const page = await openFixture('CardFootFixture', { theme, width: card + 40, height: 600, props: { card: String(card), ...labels } });

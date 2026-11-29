@@ -1,3 +1,4 @@
+import './hold.js';
 interface Item {
     href: string;
     label: string;
@@ -9,6 +10,8 @@ interface Item {
     countLabel?: string;
     /** The page where the person is. */
     current?: boolean;
+    /** The product's choice for the menu of this link when it is held: `menu` keeps it, `none` takes it away. Without it, telar.css decides. */
+    hold?: 'menu' | 'none';
 }
 interface Group {
     name: string;

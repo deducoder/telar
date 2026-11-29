@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Tooltip',
-		board: '01 Buttons',
+		board: '14 Accessibility',
 		states: [
 			'Closed',
 			'On a text button'

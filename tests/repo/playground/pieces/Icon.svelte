@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Icon',
-		board: '00 Foundations',
+		board: '13 Iconography',
 		states: [
 			'Size 24',
 			'Size 20',

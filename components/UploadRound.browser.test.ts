@@ -1,11 +1,11 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 const phone = { width: 360, height: 760 };
 
-for (const theme of ['light', 'dark']) {
+for (const theme of behaviorThemes) {
 	describe(`round upload (${theme})`, () => {
 		it('is the 120 box with a round edge, and the photo fills the circle', async () => {
 			const page = await openFixture('UploadFixture', { theme, props: { round: '1' }, ...phone });

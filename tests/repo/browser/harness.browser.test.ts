@@ -2,8 +2,9 @@ import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, inject, it } from 'vitest';
 import { closeHarness, currentEngine, nativeTouch, openFixture, serverCacheDir } from './harness';
+import { startHarnessServer } from './server';
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -122,6 +123,42 @@ describe('the engines of the harness', () => {
 	});
 });
 
+describe('the families of a page the harness hands over', () => {
+	it('have arrived and been heard by the pieces that measure their own text', async () => {
+		// The Fab folds by its own width, which it hears from a ResizeObserver: that runs in the frame that draws the new face,
+		// after `document.fonts.ready`
+		const page = await openFixture('FabFixture');
+		try {
+			// The files of the families are held back until the button has measured itself with the fallback face
+			let release = () => {};
+			const held = new Promise<void>((resolve) => (release = resolve));
+			await page.raw.route(/fonts\.gstatic\.com/, async (route) => {
+				await held;
+				await route.continue();
+			});
+			await page.raw.reload({ waitUntil: 'commit' });
+			await page.raw.waitForSelector('html[data-ready="1"]');
+			const measure = () =>
+				page.evaluate(() => {
+					const fab = document.querySelector<HTMLElement>('.t-fab')!;
+					return { width: fab.offsetWidth, fold: fab.style.getPropertyValue('--t-fold') };
+				});
+			await page.raw.waitForFunction(() => {
+				const fab = document.querySelector<HTMLElement>('.t-fab')!;
+				return document.fonts.status === 'loading' && fab.style.getPropertyValue('--t-fold') === `${fab.offsetWidth - 73}px`;
+			});
+			const fallback = await measure();
+			release();
+			await page.fontsDrawn();
+			const drawn = await measure();
+			expect(drawn.width).not.toBe(fallback.width);
+			expect(drawn.fold).toBe(`${drawn.width - 73}px`);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('the camera the harness gives WebKit', () => {
 	it('lives on the prototype of MediaDevices, where a page that loads slowly cannot lose it', async () => {
 		// Put on navigator.mediaDevices itself, WebKit gave the page its own camera back, and the Scanner met a denied one
@@ -140,6 +177,33 @@ describe('the camera the harness gives WebKit', () => {
 			await page.close();
 		}
 	});
+});
+
+describe('the camera the person said no to', () => {
+	for (const engine of ['chromium', 'webkit'] as const) {
+		it(`stays denied in ${engine} after the engine collects its memory`, async () => {
+			const page = await openFixture('Probe', { engine });
+			try {
+				await page.denyCamera();
+				await page.raw.reload();
+				const answer = await page.evaluate(async () => {
+					// Enough garbage for the engine to collect: WebKit then drops the navigator.mediaDevices object that nothing
+					// holds, with whatever a script put on it, and makes a new one
+					for (let round = 0; round < 40; round++) {
+						Array.from({ length: 20000 }, (_, i) => ({ list: new Array(50).fill(i), text: 'x'.repeat(100) + i }));
+						await new Promise((resolve) => setTimeout(resolve, 0));
+					}
+					return navigator.mediaDevices.getUserMedia({ video: true }).then(
+						() => 'a camera',
+						(error: DOMException) => error.name
+					);
+				});
+				expect(answer).toBe('NotAllowedError');
+			} finally {
+				await page.close();
+			}
+		});
+	}
 });
 
 describe('the keyboard the harness simulates', () => {
@@ -177,9 +241,20 @@ describe('the vite cache of the harness', () => {
 		}
 	});
 
-	it('removes that cache when the harness closes', async () => {
-		const cache = await serverCacheDir();
-		await closeHarness();
-		expect(existsSync(cache)).toBe(false);
+	it('is the cache of the one server of the run, which every file shares', async () => {
+		expect(await serverCacheDir()).toBe(inject('harnessCache'));
+		const page = await openFixture('Probe');
+		try {
+			expect(page.raw.url().startsWith(inject('harnessUrl'))).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is removed with its server when the run ends', async () => {
+		const own = await startHarnessServer();
+		expect(existsSync(own.cacheDir)).toBe(true);
+		await own.close();
+		expect(existsSync(own.cacheDir)).toBe(false);
 	});
 });

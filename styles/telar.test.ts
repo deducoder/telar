@@ -43,6 +43,17 @@ describe('telar.css pieces from the canvas', () => {
 		);
 	});
 
+	// The tests of behavior run in one theme, so what dark draws apart from its tokens is checked here, rule by rule
+	it('draws in dark apart from the tokens only its color scheme, the QR tile without shadow and the outlines of dialog, sheets and the bottom button of a flow', () => {
+		expect(css.match(/\.telar\[data-theme="dark"\][^{]*\{[^}]*\}/g)).toEqual([
+			'.telar[data-theme="dark"]{color-scheme:dark}',
+			'.telar[data-theme="dark"] .t-qrtile{box-shadow:none}',
+			'.telar[data-theme="dark"] .t-dialog{box-shadow:inset 0 0 0 1px var(--line)}',
+			'.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet){box-shadow:inset 0 0 0 1px var(--line)}',
+			'.telar[data-theme="dark"] .t-flowscreen.is-scrolled .t-flow-bottom>.t-btn--primary{box-shadow:0 0 0 1px var(--line)}'
+		]);
+	});
+
 	it('keeps the dark outline only on the dialog and on the sheets of desktop', () => {
 		expect(css).toContain('.telar[data-theme="dark"] .t-dialog{box-shadow:inset 0 0 0 1px var(--line)}');
 		expect(css).toContain('@media (min-width:1024px){.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet){box-shadow:inset 0 0 0 1px var(--line)}}');
@@ -67,6 +78,13 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('button[aria-checked="true"]');
 		expect(css).toContain('transition:transform var(--motion-slide) var(--ease-out)');
 		expect(css).toContain('.t-tabbar-ind,.t-seg-ind{transition:none}');
+	});
+
+	it('has the top bar of 10 Docs: 64 high, 56 when compact, with the search as a pill of 280', () => {
+		for (const name of ['t-topbar', 't-topbar-brand', 't-topbar--compact', 't-search']) expect(expected).toContain(name);
+		expect(css).toContain('.t-topbar{display:flex;align-items:center;gap:12px;height:64px;padding:0 24px;');
+		expect(css).toContain('.t-topbar--compact{height:56px;gap:4px;padding:0 8px}');
+		expect(css).toMatch(/\.t-search\{display:flex;align-items:center;gap:8px;width:280px;height:44px;[^}]*border-radius:var\(--radius-pill\)/);
 	});
 
 	it('has what the canvas added in v111: one transparent input over the code boxes', () => {

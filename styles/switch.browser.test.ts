@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -31,7 +31,7 @@ describe('switch thumb', () => {
 		}
 	});
 
-	for (const theme of ['light', 'dark']) {
+	for (const theme of behaviorThemes) {
 		it(`stretches to 125 % of its width from the side it leaves while it is pressed (${theme})`, async () => {
 			const page = await openFixture('SwitchFixture', { width: 360, height: 200, theme });
 			try {

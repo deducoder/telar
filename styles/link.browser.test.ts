@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -33,7 +33,7 @@ const measure = `(() => {
 })()`;
 
 describe('the undo action of the toast', () => {
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		it(`is underlined text with no button chrome and a readable contrast (${theme})`, async () => {
 			const page = await openFixture('ToastFixture', { theme });
 			try {

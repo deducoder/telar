@@ -1,0 +1,91 @@
+import type { Docs } from './types';
+
+/** The page of the board 05b Sheets: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
+export const docs: Docs = {
+	import: "import ActionSheet from 'telar/components/ActionSheet.svelte';",
+	status: "Decided",
+	layer: "Layer 2 · System",
+	sections: [
+		{
+			id: "sheet",
+			level: 2,
+			title: "Sheet",
+			blocks: [
+				{ type: 'text', text: "Nivel 3: el velo apaga lo de abajo y la hoja sube sin sombra. Tiene cerrar a la izquierda, título al centro y, a la derecha, el check que la termina." },
+				{ type: 'demo', id: "sheet", piece: "Sheet" },
+				{ type: 'text', text: "Mientras no hay nada que guardar, el check está deshabilitado y es un círculo gris. El producto lo pide con doneDisabled: ni al tocarlo ni con Enter se envía nada, y cerrar la hoja funciona como siempre. Al cambiar algo, el check vuelve." },
+				{ type: 'demo', id: "nothing-to-save", piece: "Sheet" },
+				{ type: 'text', text: "Una hoja de consulta no tiene nada que guardar: sin check, a la derecha puede llevar una acción sobre lo que muestra, como Compartir. El producto la da con headAction, con su ícono, su nombre accesible y lo que hace." },
+				{ type: 'demo', id: "head-action", piece: "Sheet" },
+			]
+		},
+		{
+			id: "sheet-states",
+			level: 2,
+			title: "Sheet states",
+			blocks: [
+				{ type: 'text', text: "Una hoja tiene tres estados y nunca abre otra hoja encima. Si necesita más espacio, sube; si necesita otra pantalla, abre una sección dentro de sí misma." },
+			]
+		},
+		{
+			id: "1-medium",
+			level: 3,
+			title: "1 · Medium",
+			blocks: [
+				{ type: 'text', text: "Abre a la altura de su contenido, hasta dos tercios de la pantalla. Se sigue viendo la pantalla de abajo, que es el contexto." },
+				{ type: 'demo', id: "1-medium", piece: "ActionSheet", screen: 600 },
+			]
+		},
+		{
+			id: "2-expanded",
+			level: 3,
+			title: "2 · Expanded",
+			blocks: [
+				{ type: 'text', text: "Si el contenido no cabe, al jalar el indicador o desplazar el cuerpo hacia arriba, la hoja sube hasta dejar 24 arriba. No cambia de nivel ni de esquina: es la misma hoja, más alta. El check sigue en la cabecera." },
+				{ type: 'demo', id: "2-expanded", piece: "ActionSheet", screen: 600 },
+			]
+		},
+		{
+			id: "3-section",
+			level: 3,
+			title: "3 · Section",
+			blocks: [
+				{ type: 'text', text: "Una sección ocupa toda la hoja y entra deslizando desde la derecha; no sube otra hoja. La X pasa a ser flecha de regresar, el título dice la sección y el subtítulo dice de dónde viene. El check de la sección, Listo, vuelve a la hoja con lo elegido; el check de la hoja, Guardar, guarda todo." },
+				{ type: 'demo', id: "3-section", piece: "ActionSheet", screen: 600 },
+			]
+		},
+		{
+			id: "4-options-live-in-the-row",
+			level: 3,
+			title: "4 · Options live in the row",
+			blocks: [
+				{ type: 'text', text: "Tocar la fila abre la hoja para editar el elemento. Lo demás que se puede hacer con él está en el menú de su fila: en el teléfono abre la hoja de acciones y en escritorio un menú. La hoja de edición no lleva menú." },
+				{ type: 'demo', id: "4-options-live-in-the-row", piece: "ActionSheet", screen: 560 },
+			]
+		},
+		{
+			id: "where-each-action-goes",
+			level: 3,
+			title: "Where each action goes",
+			blocks: [
+				{ type: 'table', head: ["Place", "What goes there", "Example"], rows: [["Arriba a la derecha, check", "La única acción que termina la hoja; su nombre accesible es el verbo", "Guardar, Crear, Listo"], ["Arriba a la izquierda", "Salir: cerrar o regresar", "X, flecha"], ["Arriba a la derecha, sin check", "Una sola acción sobre lo que la hoja muestra, en una hoja de consulta", "Compartir"], ["En el menú de la fila del elemento", "Acciones sobre todo el elemento que no son el fin de la hoja. La destructiva va al final, separada", "Duplicar, Compartir, Ocultar, Eliminar"], ["En el cuerpo, en su fila", "Acciones sobre una parte del elemento", "Quitar una opción: botón de icono danger"], ["Encima, diálogo", "Confirmar lo que no se deshace, después de elegirlo en el menú de la fila", "¿Eliminar este elemento?"]] },
+			]
+		},
+		{
+			id: "movement",
+			level: 3,
+			title: "Movement",
+			blocks: [
+				{ type: 'table', head: ["Change", "Movement", "Duration"], rows: [["Abrir", "Sube desde abajo; el velo aparece", "slide 400, ease-out"], ["Medium a Expanded", "Crece hacia arriba siguiendo el dedo", "sigue el gesto; al soltar, 400 ease-out"], ["Entrar a una sección", "La sección entra desde la derecha; la hoja sale a la izquierda. El velo y la altura no se mueven", "slide 400, ease-out"], ["Regresar", "Lo mismo, al revés", "slide 400, ease-out"], ["Cerrar", "Baja; el velo se va", "base 200, ease-fold"], ["Menos movimiento", "Todo cambia con un fundido", "fast 150"]] },
+			]
+		},
+		{
+			id: "sheet-rules",
+			level: 3,
+			title: "Sheet rules",
+			blocks: [
+				{ type: 'rules', items: ["El botón de arriba a la izquierda, deslizar hacia abajo y Escape hacen lo mismo: en la hoja cierran, en una sección regresan un paso.", "Regresar de una sección conserva lo que se eligió o escribió. Cerrar la hoja con cambios sin guardar pregunta con un diálogo.", "Una sección puede abrir otra, hasta dos de profundidad. Si hace falta más, el flujo es una pantalla, no una hoja.", "La acción que termina la hoja es el check de su cabecera, y su nombre cambia con el estado: Guardar en la hoja, Listo en la sección. Siempre una sola.", "Mientras no hay nada que guardar, el check está deshabilitado: un círculo gris con el ícono atenuado. Solo apaga el check; los demás botones de envío del cuerpo siguen funcionando.", "A la derecha de la cabecera va a lo más un botón, nunca un menú: las demás acciones del elemento están en el menú de su fila.", "Una hoja de consulta, sin check, puede llevar a la derecha de la cabecera una sola acción sobre lo que muestra. Si la hoja lleva check, ahí solo está el check.", "Nunca un botón destructivo junto al check. Eliminar se elige en el menú de la fila y se confirma con un diálogo.", "Una hoja que solo tiene switches no lleva check: cada switch aplica al tocarlo y la hoja se cierra con la X.", "Dentro de una hoja no se abre una hoja de acciones: sería una hoja sobre otra.", "La cabecera de la hoja corta recto y sin línea divisora: es la misma superficie, y el contenido desaparece debajo de ella sin desenfoque ni degradado.", "El indicador y la cabecera arrastran la hoja siempre; el cuerpo, solo cuando está arriba de su desplazamiento.", "En desktop la hoja es un panel centrado de 560 de ancho; los estados y las secciones funcionan igual, sin el indicador."] },
+			]
+		},
+	],
+};

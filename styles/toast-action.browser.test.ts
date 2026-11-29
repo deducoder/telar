@@ -1,10 +1,10 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 describe('the text action of a toast', () => {
-	for (const theme of ['light', 'dark'] as const) {
+	for (const theme of behaviorThemes) {
 		it(`trims the padding to 12, keeps the 44 touch area and gives the text 20 px more at 328 wide (${theme})`, async () => {
 			const page = await openFixture('ToastActionFixture', { theme, width: 360, height: 400 });
 			try {

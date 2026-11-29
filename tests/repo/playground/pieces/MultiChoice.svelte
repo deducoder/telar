@@ -11,7 +11,7 @@
 		checks: {
 			'Few, none chosen': '.t-field[role="group"]:has(.t-choice > .t-check:not(:checked)):has(.t-choice.is-off > .t-check:disabled):has(.x)',
 			'Few, some chosen': '.t-field[role="group"] .t-check:checked',
-			'Many, none chosen': '.t-group .t-dl-row--2[role="button"][aria-haspopup="dialog"] small',
+			'Many, none chosen': '.t-group button.t-dl-row--2[aria-haspopup="dialog"] small',
 			'Many, some chosen': '.t-group .t-dl-row--2 b'
 		}
 	};

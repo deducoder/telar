@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
-describe.each(['light', 'dark'])('footer strip links at 390 (%s)', (theme) => {
+describe.each(behaviorThemes)('footer strip links at 390 (%s)', (theme) => {
 	it('wrap onto another line instead of widening the page', async () => {
 		const page = await openFixture('FootStripFixture', { theme, width: 390 });
 		try {

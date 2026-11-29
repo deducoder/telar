@@ -1,6 +1,13 @@
 <script lang="ts">
 	import Shell from './Shell.svelte';
-	import type { Scenario } from './Home.svelte';
+
+	/** A scenario that is reviewed on a real phone: what its `export const device` says, with the name of its file. */
+	export interface Scenario {
+		name: string;
+		title: string;
+		note: string;
+		steps: string[];
+	}
 
 	let { name, scenario }: { name: string; scenario: Scenario | undefined } = $props();
 </script>

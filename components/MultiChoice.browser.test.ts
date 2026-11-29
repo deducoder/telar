@@ -1,11 +1,11 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 describe('MultiChoice in a real browser', () => {
 	it('shows the chosen names and the count in one two-line row, in light and dark', async () => {
-		for (const theme of ['light', 'dark'] as const) {
+		for (const theme of behaviorThemes) {
 			const page = await openFixture('MultiChoiceFixture', { theme });
 			try {
 				expect(await page.raw.locator('.t-dl-row b').textContent(), theme).toBe('Dos, Cinco');
@@ -31,6 +31,51 @@ describe('MultiChoice in a real browser', () => {
 			await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
 			expect(await page.raw.locator('.t-dl-row b').textContent()).toBe('Dos, Cinco, Siete');
 			expect(await page.raw.locator('.t-dl-row small').textContent()).toBe('3 of 9');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('draws its summary as a button that looks like any link row', async () => {
+		const page = await openFixture('MultiChoiceFixture', { touch: true });
+		try {
+			const [button, link] = await page.raw.locator('.t-dl-row').evaluate((row) => {
+				const look = (element: Element) => {
+					const style = getComputedStyle(element);
+					const box = element.getBoundingClientRect();
+					const names = ['display', 'color', 'font', 'padding', 'margin', 'borderTopWidth', 'borderRadius', 'backgroundColor', 'backgroundImage', 'textAlign', 'letterSpacing'] as const;
+					const name = element.querySelector('b')!.getBoundingClientRect();
+					return { ...Object.fromEntries(names.map((one) => [one, style[one]])), box: [box.x, box.width, box.height], text: [name.x - box.x, name.y - box.y] };
+				};
+				const drawn = look(row);
+				// A link reads `auto` in WebKit and still shows the hand, so the hand is asked of the button alone
+				const kind = [row.tagName, row.getAttribute('type'), getComputedStyle(row).cursor];
+				const link = document.createElement('a');
+				link.href = '#';
+				link.className = row.className;
+				link.innerHTML = row.innerHTML;
+				row.replaceWith(link);
+				const as = look(link);
+				link.replaceWith(row);
+				return [{ ...drawn, kind }, as];
+			});
+			const { kind, ...drawn } = button as typeof button & { kind: unknown };
+			expect(kind).toEqual(['BUTTON', 'button', 'pointer']);
+			expect(drawn).toEqual(link);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each(['Enter', 'Space'])('opens its section with %s from the keyboard', async (key) => {
+		const page = await openFixture('MultiChoiceFixture');
+		try {
+			await page.raw.focus('.t-dl-row');
+			await page.raw.keyboard.press(key);
+			await page.raw.locator('.t-sheet label.t-choice').first().waitFor();
+			await page.raw.waitForTimeout(400);
+			expect(await page.raw.locator('.t-sheet').count()).toBe(1);
+			expect(await page.raw.locator('.t-sheet input:checked').count()).toBe(2);
 		} finally {
 			await page.close();
 		}

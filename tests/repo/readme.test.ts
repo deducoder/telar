@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { INLINE_PIECES } from './playground/inline';
+import { offCanvas } from './playground/manual/components';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -26,8 +27,14 @@ describe('README says how a piece is created or edited', () => {
 		expect(text).not.toBe('');
 	});
 
-	it('says it is decided first in the Telar canvas', () => {
-		expect(text).toMatch(/primero en el canvas de Telar/i);
+	it('says the manual is the source of the system and the canvas stays as an example', () => {
+		expect(text).toMatch(/el manual[^.]*es la fuente/i);
+		expect(text).toMatch(/canvas de Telar[\s\S]{0,120}queda como ejemplo/i);
+		expect(text).toContain('https://claude.ai/artifact/CPffx3togBFHvNSX7cKEkC');
+	});
+
+	it('says it is decided first in the manual', () => {
+		expect(text).toMatch(/primero en el manual/i);
 	});
 
 	it('says it then enters a new version of Telar, declared in Jira', () => {
@@ -39,9 +46,27 @@ describe('README says how a piece is created or edited', () => {
 		expect(text).toMatch(/nunca se hace directo en el producto/i);
 	});
 
-	it('says only what is approved enters the canvas', () => {
-		expect(text).toMatch(/lo aprobado entra al canvas/i);
+	it('says only what is approved enters the manual', () => {
+		expect(text).toMatch(/lo aprobado entra al manual/i);
 		expect(text).toMatch(/propuestas y opciones rechazadas no/i);
+	});
+});
+
+describe('README says where a layer focuses a field', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says it is where the panel ends, for Safari of an iPhone that scrolls to a field focused below the screen', () => {
+		expect(readme).toContain('Un campo de texto lo enfoca con el panel en su lugar final y sin desplazar la pantalla, aunque la hoja todavía venga subiendo');
+	});
+});
+
+describe('README presents Telar by its origin', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says where it is made, what its principles are abstracted from, and that it takes the method and not the form', () => {
+		expect(readme).toContain('Sistema de diseño hecho en San Cristóbal de las Casas, Chiapas: tokens, estilos y componentes de Svelte que cada producto consume por tag de Git.');
+		expect(section(readme, 'What it is')).toContain('(tokens, estilos y componentes de Svelte, en modo claro y oscuro)');
+		expect(readme).toContain('Sus principios se abstraen del telar de cintura y de la traza de San Cristóbal de las Casas. Se toma el método, no la forma: ningún motivo, figura ni color de las comunidades entra en Telar.');
 	});
 });
 
@@ -58,7 +83,7 @@ describe('README says how a product installs and uses Telar', () => {
 	});
 
 	it('shows the install of the tag that is current and how a CI loads the deploy key before npm ci', () => {
-		expect(install).toContain('telar.git#v0.7.0');
+		expect(install).toContain('telar.git#v0.8.0');
 		expect(install).toMatch(/webfactory\/ssh-agent@/);
 		expect(install).toContain('ssh-private-key: ${{ secrets.TELAR_DEPLOY_KEY }}');
 		const workflow = install.slice(install.indexOf('webfactory/ssh-agent@'));
@@ -164,8 +189,23 @@ describe('README says how to import each component and which texts the product p
 		for (const name of names) for (const prop of requiredProps(name)) expect(entry(name), `${name}.${prop}`).toContain(`\`${prop}\``);
 	});
 
-	it('says that no component brings a text of its own', () => {
-		expect(components).toMatch(/ningún componente trae texto propio/i);
+	it('says that what is read comes from the product, and names the only components that bring a text by default', () => {
+		expect(components).not.toMatch(/ningún componente trae texto propio/i);
+		expect(components).toContain('Lo que se lee llega del producto por una prop o un snippet');
+		expect(components).toContain('Solo tres traen algún texto por omisión, en español, que el producto puede cambiar: `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`) y `Stepper` (`removeLabel`).');
+	});
+
+	it('explains the CodeBlock: its tabs, its syntax tokens, the copy of the chosen tab and the 2 s of "Copiado"', () => {
+		const block = entry('CodeBlock');
+		expect(block).toContain('`svelte`');
+		expect(block).toContain('`html`');
+		expect(block).toMatch(/pestañas Svelte y HTML/);
+		expect(block).toContain('`--code-keyword`, `--code-tag`, `--code-attr` y `--code-string`');
+		expect(block).toMatch(/nunca se cortan ni se parten/);
+		expect(block).toMatch(/código de la pestaña elegida/);
+		expect(block).toMatch(/por 2 s/);
+		expect(block).toContain('`compact`');
+		expect(block).toMatch(/en el teléfono conserva ese tamaño: el bloque lleva `text-size-adjust: 100%`/);
 	});
 
 	it('says the CSS-only pieces are used with their t-* classes and have no component', () => {
@@ -218,7 +258,7 @@ describe('README says how to run only the browser tests', () => {
 		expect(tests).not.toBe('');
 	});
 
-	it('names the script that runs only the tests in Chromium', () => {
+	it('names the script that runs only the browser tests', () => {
 		expect(tests).toContain('npm run test:browser');
 		expect(scripts['test:browser']).toMatch(/vitest run .*browser/);
 	});
@@ -227,6 +267,16 @@ describe('README says how to run only the browser tests', () => {
 		expect(tests).toMatch(/npm test/);
 		expect(tests).toMatch(/\.browser\.test\.ts/);
 		expect(tests).toMatch(/Chromium/);
+	});
+
+	it('says both engines test:browser runs, what test:webkit runs and how TELAR_ENGINE picks one, with Chromium by default', () => {
+		expect(scripts['test:browser']).toBe('TELAR_ENGINE=chromium vitest run .browser.test && TELAR_ENGINE=webkit vitest run .browser.test');
+		expect(scripts['test:webkit']).toBe('TELAR_ENGINE=webkit vitest run .browser.test');
+		expect(scripts.test).toBe('vitest run');
+		expect(tests).toContain('`npm run test:browser` las corre primero en Chromium y después en WebKit, y `npm run test:webkit`, solo en WebKit.');
+		expect(tests).toContain('La variable `TELAR_ENGINE` (`chromium` o `webkit`) elige el motor de una corrida, también la de `npm test`, que sin ella usa Chromium.');
+		expect(tests).not.toContain('que corren en Chromium real');
+		expect(tests).not.toContain('en Chromium, en claro u oscuro');
 	});
 });
 
@@ -298,9 +348,15 @@ describe('README says how to open the playground and the harness on a phone', ()
 		expect(playground).toContain('vite --host');
 	});
 
-	it('says what the home shows and the two addresses that open a page directly', () => {
+	it('says the root opens the start of the manual, with no other home, and the addresses that open a page directly', () => {
+		expect(playground).toContain('La raíz abre el inicio del manual: la página Start, la misma que `?doc=start`');
+		expect(playground).toContain('no hay otra portada');
+		expect(playground).not.toContain('Open the manual');
 		expect(playground).toMatch(/búsqueda/i);
 		expect(playground).toMatch(/claro u oscuro/i);
+		expect(playground).toMatch(/nunca se guarda/);
+		expect(playground).toMatch(/quita `theme` de la dirección/);
+		expect(playground).toMatch(/fondo del documento es el del tema[^.]*`color-scheme`[^.]*`theme-color`[^.]*`\?screen=`/);
 		expect(playground).toContain('?scenario=');
 		expect(playground).toContain('?fixture=');
 	});
@@ -474,5 +530,259 @@ describe('README says where the decisions of the detail sheet go', () => {
 		expect(panel).toContain('**Cambio incompatible:** `onoptions` ya no se llama por debajo de 1024');
 		expect(panel).toContain('las opciones de un elemento se abren desde el menú de su tarjeta o fila');
 		expect(panel).toContain('en la hoja de teléfono y tableta no hay botón de opciones');
+	});
+});
+
+describe('README says in which language the controls of the manual are', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says they are in Spanish, as in the canvas, unlike the rest of the playground', () => {
+		expect(readme).toMatch(/Los controles del manual \(Menú, Buscar, el tema y la marca "Documentación"\) van en español, como en el canvas/);
+	});
+});
+
+describe('README says how each page of the manual ends', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says every page ends with the content footer, with what Telar is and its main links, and the screens of an example do not', () => {
+		expect(readme).toContain('Cada página del manual termina con un pie hecho con el Content footer de Telar (`t-foot`, página Footer del manual');
+		expect(readme).toContain('al repositorio (https://github.com/deducoder/telar), a sus versiones publicadas (`/releases`) y a la página Start del manual');
+		expect(readme).toContain('`?screen=`, `?piece=`, `?scenario=` y `?fixture=` no lo llevan');
+	});
+
+	it('says its wide form goes by the width of the footer and not of the window', () => {
+		expect(readme).toContain('toma la forma de escritorio (`t-foot--wide`) cuando el pie mide 760 o más: decide su ancho y no el de la ventana');
+	});
+});
+
+describe('README says how the search of the manual is built', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says it is the command palette a product gets, and that it also finds sections and offers actions', () => {
+		expect(readme).toContain('Es la paleta de comandos que recibe un producto, `CommandPalette` (ver su sección)');
+		expect(readme).toContain('«Sin resultados para» y lo que se escribió');
+		expect(readme).toContain('las secciones de cada página, que la abren en su `#id`');
+		expect(readme).toContain('También ofrece tres acciones: cambiar el tema, copiar la instalación (si el navegador no deja copiar, el comando queda en un `Dialog` con su `CodeBlock`) y abrir GitHub.');
+		expect(readme).toContain('Sin texto muestra además los recientes y accesos a Typography, Inputs y Sheets.');
+		expect(readme).not.toContain('no es una pieza nueva');
+		const search = readFileSync(join(root, 'tests/repo/playground/manual/ManualSearch.svelte'), 'utf8');
+		expect(search).toContain('<CommandPalette');
+		expect(search).toContain("['foundations/typography', 'components/inputs', 'components/sheets']");
+		expect([...search.matchAll(/\{ id: '(\w+)', title:/g)].map((one) => one[1])).toEqual(['theme', 'install', 'github']);
+	});
+});
+
+describe('README says the color pages of the manual read the tokens', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says the values come from tokens.json and that the contrast of a role is computed and checked against 4.5:1', () => {
+		expect(text).toContain('Las páginas de color (Brand palette, UI neutrals, Color roles y Accent palette) leen `tokens/tokens.json` al construir el manual');
+		expect(text).toContain('sin copiar ningún valor a mano: un cambio de token se ve en la página');
+		expect(text).toContain('dicen si cumple 4.5:1 (3:1 para el borde de control, `line-strong`)');
+	});
+});
+
+describe('README says each component page of the manual is one board of the canvas', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says there is a page per board, written in docs/<board>.ts with an example file for each demo', () => {
+		expect(text).toContain('Cada tablero de componentes del canvas (01 Buttons a 09b Detail sheet, y 10 Docs, el marco del manual, por su pieza On this page) tiene su página en `components/`, y la lista está en `tests/repo/playground/manual/components.ts`');
+		expect(text).toContain('La página de un tablero se escribe en `tests/repo/playground/manual/docs/<tablero>.ts`');
+		expect(text).toContain('cada ejemplo es un archivo `docs/<tablero>/<ejemplo>.svelte`, que es el código que un producto pega tal cual');
+		expect(text).toContain('La página termina con Which one y Rules cuando el tablero los tiene');
+	});
+
+	it('says there is also a page the canvas does not draw, Command palette, listed apart', () => {
+		expect(text).toContain('Además hay una página que el canvas no dibuja, Command palette (`offCanvas`, en el mismo archivo)');
+		expect(text).not.toContain('sumar un tablero al canvas es sumarlo ahí');
+		expect(offCanvas.map((one) => one.board)).toEqual(['Command palette']);
+	});
+
+	it('says each example has its code block, with the Svelte of its file and the HTML from what it draws', () => {
+		expect(text).toContain('una barra con "Ver código" / "Ocultar código"');
+		expect(text).toContain('el Svelte es el archivo del ejemplo y el HTML es lo que dibuja en ese momento');
+		expect(text).toContain('solo se ofrece cuando el Svelte lleva script');
+	});
+
+	it('says an example is the loose component with no device mock and opens full screen, with its own address, the safe areas and a way back', () => {
+		expect(text).toContain('Cada ejemplo es el componente suelto e interactivo, sin maqueta de teléfono ni de ningún dispositivo');
+		expect(text).toContain('el toast se repite en ciclo y se pausa con un botón');
+		expect(text).toContain('Un ejemplo más ancho que su caja se desliza de lado dentro de ella hasta su último elemento, y la página nunca se desliza de lado');
+		expect(text).toContain('En los estados de Buttons es cada fila la que se desliza por su cuenta, hasta Disabled, con el nombre de su variante fijo encima');
+		expect(text).toContain('"Abrir a pantalla completa"');
+		expect(text).toContain('`?screen=components/selection/switch`');
+		expect(text).toContain('`env(safe-area-inset-*)`');
+		expect(text).toContain('un botón Volver que regresa a la página del componente en el ejemplo');
+	});
+});
+
+describe('README says every page of the manual has its On this page, made of the headings of the page', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says the list comes from the h2 and h3 of the page and never from a hand list, with an id and the section in the address', () => {
+		expect(text).toContain('hecha de sus propios encabezados h2 y h3');
+		expect(text).toContain('nunca de una lista escrita a mano');
+		expect(text).toContain('A cada encabezado sin `id` le pone uno hecho de su texto');
+		expect(text).toContain('`?doc=ruta#id`');
+	});
+
+	it('says it is the rail from 1024 and below it the bar with progress of the component, with what each shows of a short page', () => {
+		expect(text).toContain('De 1024 en adelante es el riel fijo a la derecha; debajo, teléfono incluido');
+		expect(text).toContain('es la barra con avance (`progress`) del mismo componente');
+		expect(text).toContain('se queda pegada bajo la barra superior mientras la página baja');
+		expect(text).toContain('El riel pide al menos dos secciones; con una, la barra muestra solo su nombre, y sin secciones no sale nada');
+		expect(text).not.toContain('abre una hoja con las secciones');
+	});
+});
+
+describe('README says how the rule pages of the manual draw their examples', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says each example is drawn once, in the theme in use, and that a screen keeps the proportions of its device', () => {
+		expect(text).toContain('Cada ejemplo de una página del manual aparece una sola vez, en el tema en uso, dentro de un marco que lo delimita y sin el nombre del tema encima');
+		expect(text).toContain('Cambia con el botón de tema, también las pantallas que van dentro de un iframe, y sin sumar pasos al historial');
+		expect(text).toContain('La excepción a esa regla son las comparaciones de color: UI neutrals, Color roles y Accent palette ponen claro y oscuro lado a lado');
+		expect(text).toContain('Accent palette deja además probar un acento en un botón, un elemento elegido y un enlace, en los dos modos; la elección solo cambia esa muestra');
+		expect(text).not.toContain('solo las tablas de color muestran los valores de ambos');
+		expect(text).toContain('Los ejemplos reciben el tema del marco de la página (`useTheme`, de `theme.svelte.ts`)');
+		expect(text).not.toContain('dibujan cada ejemplo dos veces');
+		expect(text).toContain('Una pantalla de ejemplo es un fixture (`ManualScreen` para el teléfono de 390 × 844, `ManualDesktop` para 1440 × 900, 1024 × 768 y 768 × 1024) dentro de un iframe del tamaño del dispositivo');
+		expect(text).toContain('nunca se estira ni se recorta');
+	});
+});
+
+describe('README says a page of the manual loads in its theme', () => {
+	it('names where the background is painted before the manual runs, and in which order the theme is picked', () => {
+		expect(readFileSync(new URL('../../README.md', import.meta.url), 'utf8')).toContain('un script en el `<head>` de `tests/repo/browser/index.html` ya pinta el fondo del tema en que abrirá (el de `?theme=`, si no el guardado en el dispositivo y si no el del sistema)');
+	});
+});
+
+describe('README says the foundations pages of the manual read the tokens', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says Typography, Type scale, Space, Layout, Radius and Motion show each token with a live example in the theme in use, and what Motion does with reduced motion', () => {
+		expect(text).toContain('Las páginas de Typography, Type scale, Space, Layout, Radius y Motion leen también `tokens/tokens.json` al construir el manual');
+		expect(text).toContain('y un ejemplo hecho con él, en el tema en uso; un cambio de token cambia el ejemplo');
+		expect(text).toContain('con movimiento reducido, no se desplazan, duran 120 ms y no rebotan');
+	});
+});
+
+describe('README says from which width the SideNav folds and opens', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says it is measured just before the change and not at mount, for a screen Safari mounts before its styles apply', () => {
+		expect(text).toContain('El ancho que tenía se mide justo antes de cambiar y no al montar, porque Safari puede montar la pantalla antes de aplicar sus estilos.');
+	});
+});
+
+describe('README says how the menu of the manual is made', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says each page names its family, where the families are listed and which they are', () => {
+		expect(readme).toContain('exporta `page` con su `title`, su `group` (Start, Foundations o Components), su `family` y su `order` (su lugar en la familia; Start no lleva familia)');
+		expect(readme).toContain('Las familias y su orden están en un solo lugar, `families` de `tests/repo/playground/manual/routes.ts`');
+		expect(readme).toContain('en Foundations, Color, Tipografía, Forma y movimiento, y Pantallas y accesibilidad; en Components, Acciones y entrada, Contenido, Capas y avisos, y Estructura');
+	});
+
+	it('says the two sections fold, one open at a time, and how the menu opens', () => {
+		expect(readme).toContain('Start es un enlace suelto arriba de dos secciones plegables, Foundations y Components, cada una con su número de páginas');
+		expect(readme).toContain('Al abrir el menú está abierta solo la sección de la página actual (Foundations en Start), y hay a lo más una abierta: abrir una cierra la otra, y tocar la abierta la cierra');
+		expect(readme).toContain('no usa el componente `Disclosure`');
+	});
+
+	it('says both headers stay in view', () => {
+		expect(readme).toContain('Los dos encabezados siguen a la vista en cualquier posición del menú: Foundations se pega arriba y Components, debajo de él, y mientras no se llega a su lugar se queda al fondo');
+		expect(readme).toContain('desde la orilla izquierda hasta 8 antes de la derecha, que quedan libres para la barra de desplazamiento');
+	});
+});
+
+describe('README says how a product uses the bar with progress of OnThisPage', () => {
+	const section = readFileSync(join(root, 'README.md'), 'utf8').split('### OnThisPage')[1].split(/\n##+ /)[0];
+
+	it('says how the variant is chosen, the texts of the product it takes and what it shows and does', () => {
+		for (const said of ['`progress`', '`position`', '`previousLabel`', '`nextLabel`', '`t-tocbar`', '`address={false}`']) expect(section, said).toContain(said);
+		expect(section).toContain('la sección en pantalla, su posición entre el total (las subsecciones también cuentan) y un segmento de avance por sección');
+		expect(section).toContain('la flecha que no lleva a ninguna parte queda deshabilitada');
+		expect(section).toContain('la barra dice la elegida y no las que pasan');
+		expect(section).toContain('abre la lista bajo la barra, sin hoja');
+		expect(section).toContain('se cierra al elegir, al tocar otra vez el nombre, al tocar fuera o con `Escape`');
+		expect(section).toContain('Con una sola sección muestra solo su nombre y sin secciones no se dibuja');
+	});
+
+	it('says its rules of use, and that the sections may scroll in a box of their own', () => {
+		expect(section).toContain('Un nombre largo pasa a dos líneas y no se corta');
+		expect(section).toContain('La barra no se queda fija por sí sola');
+		expect(section).toContain('un contenedor con desplazamiento propio');
+		expect(section).toContain('Sin `progress`, el riel y la fila se ven y funcionan igual');
+	});
+});
+
+describe('README says when and how a product uses CommandPalette', () => {
+	const section = readFileSync(join(root, 'README.md'), 'utf8').split('### CommandPalette')[1].split(/\n##+ /)[0];
+
+	it('has its rules of use: one that answers to the keys, kept mounted, a button on a phone, its recents and its groups', () => {
+		const rules = section.split('Reglas de uso:')[1] ?? '';
+		for (const said of [/shortcut=\{false\}/, /puest[ao] aunque esté cerrada/, /botón/, /storageKey/, /kind/, /verbo/]) expect(rules).toMatch(said);
+	});
+});
+
+describe('README sets every heading apart', () => {
+	it('leaves a blank line before each one', () => {
+		const lines = readFileSync(join(root, 'README.md'), 'utf8').split('\n');
+		expect(lines.filter((line, at) => at > 0 && /^#{2,3} /.test(line) && lines[at - 1] !== '')).toEqual([]);
+	});
+});
+
+describe('README describes the component texts and functions as they are', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const components = section(readme, 'Components');
+
+	it('ends a sheet of switches with no check, and saves only the fields of a mixed one with it', () => {
+		expect(components).toContain('Una hoja hecha solo de switches no lleva `doneLabel`: no hay check');
+		expect(components).toContain('el check de `doneLabel` guarda solo los campos');
+		expect(components).not.toMatch(/no lleva `action`|`action` guarda/);
+	});
+
+	it('says which texts of EditableList, SortableLinks and TimeLeft are functions, and what each one receives', () => {
+		expect(components).toContain('`announce` (una función que recibe la fila, su posición y el total y arma la frase que se lee tras moverla)');
+		expect(components).toContain('`announce` (una función que recibe el elemento, su posición y el total y arma la frase que se lee tras moverlo, como "Elemento uno, posición 3 de 8")');
+		expect(components).toContain('`label` (una función que recibe los minutos y arma el texto junto al reloj, por ejemplo "12 min")');
+		expect(components).toContain('`announce`, opcional, otra función de los minutos que arma la frase que oyen los lectores de pantalla (por omisión, `label`)');
+	});
+});
+
+describe('README lists the CSS-only pieces and points to the manual for their markup', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const pieces = section(readme, 'CSS-only pieces');
+
+	it('has a row for the icon button, the field, the check with its text and the legal text', () => {
+		const rows = {
+			'Icon button': ['t-iconbtn', 't-iconbtn--primary', 't-iconbtn--solid', 't-iconbtn--plain', 't-iconbtn--danger', 't-iconbtn--float'],
+			'Field and input': ['t-field', 't-input'],
+			'Check with its text': ['t-checkline'],
+			'Legal text': ['t-legal', 't-legal-date']
+		};
+		for (const [piece, classes] of Object.entries(rows)) {
+			expect(pieces).toContain(`\n| ${piece} | ${classes.map((name) => `\`${name}\``).join(', ')} |\n`);
+		}
+	});
+
+	it('says the markup of each piece is in the manual and not in the canvas', () => {
+		expect(pieces).toContain('El marcado de cada pieza (qué elemento lleva cada clase y qué atributos de accesibilidad) está en el manual y en las galerías de su playground (ver "Playground"): los ejemplos y las pantallas del manual y `tests/repo/playground/pieces/`.');
+		expect(pieces).not.toContain('está en el canvas de Telar');
+	});
+
+	it('names the pieces of the table that also have a component, which exists', () => {
+		expect(pieces).toContain('No tienen componente, salvo Button (`Button`), Public page header (`PubHead`) y Card with actions (`Card`); de esas tres, aquí van sus clases.');
+		expect(pieces).not.toContain('contenedores: no tienen componente');
+		expect(readdirSync(join(root, 'components'))).toEqual(expect.arrayContaining(['Button.svelte', 'PubHead.svelte', 'Card.svelte']));
+	});
+
+	it('draws every class of the table in one of those places', () => {
+		const read = (folder: string): string => readdirSync(join(root, folder), { withFileTypes: true, recursive: true }).filter((one) => one.isFile()).map((one) => readFileSync(join(one.parentPath, one.name), 'utf8')).join('\n');
+		const drawn = read('tests/repo/playground/manual') + read('tests/repo/playground/pieces') + readFileSync(join(root, 'tests/repo/browser/fixtures/ManualScreen.svelte'), 'utf8');
+		const classes = pieces.split('\n').filter((line) => line.startsWith('|')).flatMap((line) => [...line.matchAll(/`(t-[\w-]+)`/g)].map((found) => found[1]));
+		expect(classes.length).toBeGreaterThan(50);
+		expect(classes.filter((name) => !new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(drawn))).toEqual([]);
 	});
 });

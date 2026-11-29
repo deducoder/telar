@@ -18,6 +18,7 @@ export type Pair = { foreground: Spot; background: Spot; weight?: Weight; piece?
 
 const status = ['danger', 'success', 'warning', 'info'];
 const surfaces = ['surface', 'surface-alt', 'surface-raised', 'surface-inset'];
+const code = ['code-keyword', 'code-tag', 'code-attr', 'code-string'];
 
 /** Percent of the status color that tints its own background, by piece: notice and toast 10 (warning 12), badge and tag 12. */
 const tints: Record<string, (kind: string) => number> = {
@@ -48,6 +49,7 @@ export function pairs(tokens: Tokens): Pair[] {
 			}),
 		),
 		text('danger', { role: 'danger', percent: 16, over: 'surface' }),
+		...code.map((name) => ({ ...text(name, 'surface-alt'), piece: 'code block' })),
 		...accents.flatMap((name) => [text(`accent:${name}`, 'surface'), text(`accent:${name}`, { role: `accent:${name}`, percent: 12, over: 'surface' })]),
 	];
 }
@@ -77,7 +79,7 @@ export function minimum(contrast: Contrast, weight: Weight = {}): number {
 	return large ? contrast.largeText : contrast.text;
 }
 
-function colors(tokens: Tokens, mode: Mode): Record<string, string> {
+export function colors(tokens: Tokens, mode: Mode): Record<string, string> {
 	const found: Record<string, string> = {};
 	const all = [...tokens.color.brand, ...tokens.color.primitives, ...tokens.color.roles];
 	const resolve = (value: string | number | Paired): string | undefined => {
@@ -97,7 +99,7 @@ function colors(tokens: Tokens, mode: Mode): Record<string, string> {
 	return found;
 }
 
-function mix(foreground: string, percent: number, background: string): string {
+export function mix(foreground: string, percent: number, background: string): string {
 	const [a, b] = [hex(foreground), hex(background)];
 	const channels = a.map((channel, index) => Math.round((channel * percent) / 100 + b[index] * (1 - percent / 100)));
 	return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;

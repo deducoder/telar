@@ -1,0 +1,64 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { docs } from './playground/manual/docs/sheets';
+
+const dir = fileURLToPath(new URL('./playground/manual/docs/sheets/', import.meta.url));
+const examples = readdirSync(dir).map((file) => ({ id: file.replace('.svelte', ''), code: readFileSync(join(dir, file), 'utf8') }));
+const blocks = docs.sections.flatMap((section) => section.blocks);
+const rules = blocks.flatMap((block) => (block.type === 'rules' ? block.items : []));
+const rows = blocks.flatMap((block) => (block.type === 'table' ? block.rows : []));
+/** Everything the page says: its paragraphs, its rules and its rows, one by one. */
+const said = [...blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])), ...rules, ...rows.map((row) => row.join(' | '))];
+/** The heads of the sheets an example draws by hand (an action sheet is not a sheet). */
+const heads = (code: string) => (/class="t-sheet[ "]/.test(code) ? [...code.matchAll(/<div class="t-sheet-head">([\s\S]*?)\n\t<\/div>/g)].map((one) => one[1]) : []);
+
+describe('the Sheets page of the manual documents the sheet as it behaves', () => {
+	it('puts the action that ends a sheet in the check of its head, and never at the bottom', () => {
+		for (const one of said) expect(one).not.toMatch(/abajo, fija|al fondo|fija abajo|botón abajo|botones abajo|acción principal flota/i);
+		expect(rows.map((row) => row[0])).toContain('Arriba a la derecha, check');
+		for (const { id, code } of examples) {
+			expect(code, id).not.toMatch(/t-btn--primary t-btn--block/);
+			for (const head of heads(code)) expect(head, id).toMatch(/class="t-iconbtn t-iconbtn--primary" aria-label="(Guardar|Listo)"/);
+		}
+		expect(examples.flatMap((one) => heads(one.code)).length).toBeGreaterThanOrEqual(3);
+	});
+
+	it('says the right of the head takes at most one button and never a menu, and the rest is in the menu of the row', () => {
+		expect(said.join('\n')).toMatch(/a lo más un botón, nunca un menú/);
+		expect(said.join('\n')).toMatch(/las demás acciones del elemento están en el menú de su fila/);
+		for (const one of said) expect(one).not.toMatch(/menú de la esquina|a la derecha, menú|se usa el menú/i);
+		for (const { id, code } of examples) for (const head of heads(code)) expect(head, id).not.toMatch(/aria-label="Opciones/);
+		const inRow = examples.find((one) => one.id === '4-options-live-in-the-row')?.code ?? '';
+		expect(inRow).toMatch(/class="t-row t-row--open"/);
+		expect(inRow).toMatch(/class="t-actsheet"[\s\S]*Duplicar[\s\S]*Compartir[\s\S]*Ocultar[\s\S]*<hr \/>[\s\S]*class="danger"[\s\S]*Eliminar/);
+	});
+
+	it('says deleting is chosen in the menu of the row and confirmed with a dialog', () => {
+		expect(rules.join('\n')).toMatch(/Eliminar se elige en el menú de la fila y se confirma con un diálogo/);
+		expect(rows.find((row) => row[0] === 'Encima, diálogo')?.[1]).toMatch(/después de elegirlo en el menú de la fila/);
+	});
+
+	it('says a sheet of only switches has no check', () => {
+		expect(rules.join('\n')).toMatch(/Una hoja que solo tiene switches no lleva check: cada switch aplica al tocarlo y la hoja se cierra con la X/);
+	});
+	it('says how to disable the check while there is nothing to save, with its rule and an example of the real sheet', () => {
+		expect(said.join('\n')).toMatch(/con doneDisabled/);
+		expect(rules.join('\n')).toMatch(/Mientras no hay nada que guardar, el check está deshabilitado: un círculo gris/);
+		expect(blocks.some((block) => block.type === 'demo' && block.id === 'nothing-to-save')).toBe(true);
+		const code = examples.find((one) => one.id === 'nothing-to-save')?.code ?? '';
+		expect(code).toMatch(/components\/Sheet\.svelte/);
+		expect(code).toMatch(/doneDisabled=\{/);
+	});
+	it('says how to put one action in the head of a sheet with no check, with its row, its rule and an example of the real sheet', () => {
+		expect(said.join('\n')).toMatch(/con headAction/);
+		expect(rows.find((row) => row[0] === 'Arriba a la derecha, sin check')?.[1]).toMatch(/Una sola acción sobre lo que la hoja muestra/);
+		expect(rules.join('\n')).toMatch(/Una hoja de consulta, sin check, puede llevar a la derecha de la cabecera una sola acción sobre lo que muestra/);
+		expect(blocks.some((block) => block.type === 'demo' && block.id === 'head-action')).toBe(true);
+		const code = examples.find((one) => one.id === 'head-action')?.code ?? '';
+		expect(code).toMatch(/components\/Sheet\.svelte/);
+		expect(code).toMatch(/headAction=\{/);
+		expect(code).not.toMatch(/doneLabel|navigator\./);
+	});
+});
