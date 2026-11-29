@@ -36,17 +36,15 @@
 	</SidePanel>
 {/snippet}
 
-<div class="telar" data-theme={theme} style="width:100vw;height:100vh">
+<!-- The family and the color of the text, set on the themed box as a product does: the content of the sheet and the dialog inherits them -->
+<div class="telar" data-theme={theme} style="width:100vw;height:100vh;font-family:var(--font-text);color:var(--text)">
 	<DesktopShell title="Elementos" {nav} {panel}>
 		<div class="t-board" style="height:300px"></div>
 	</DesktopShell>
 </div>
 
 <style>
-	/* The sheet and the dialog are layers that leave the .telar box: the page itself carries the font and the color. */
 	:global(body) {
 		margin: 0;
-		font-family: var(--font-text);
-		color: var(--text);
 	}
 </style>

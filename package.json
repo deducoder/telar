@@ -25,6 +25,9 @@
 		"test": "vitest run",
 		"test:browser": "TELAR_ENGINE=chromium vitest run .browser.test && TELAR_ENGINE=webkit vitest run .browser.test",
 		"test:webkit": "TELAR_ENGINE=webkit vitest run .browser.test",
+		"test:visual": "docker run --rm --ipc=host --user \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"$PWD\":/telar -w /telar mcr.microsoft.com/playwright:v1.63.0-noble npm run test:visual:image",
+		"test:visual:update": "docker run --rm --ipc=host --user \"$(id -u):$(id -g)\" -e HOME=/tmp -e TELAR_APPROVE=1 -v \"$PWD\":/telar -w /telar mcr.microsoft.com/playwright:v1.63.0-noble npm run test:visual:image",
+		"test:visual:image": "vitest run --config tests/repo/visual/vitest.config.ts",
 		"build:playground": "node tests/repo/playground/build.ts playground-dist",
 		"playground": "vite tests/repo/browser --host"
 	},
@@ -35,8 +38,11 @@
 		"@sveltejs/package": "^3.0.3",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@types/node": "^26.6.6",
+		"@types/pngjs": "^6.0.5",
 		"jsdom": "^31.0.1",
+		"pixelmatch": "^7.2.0",
 		"playwright": "^1.63.0",
+		"pngjs": "^7.0.0",
 		"svelte": "^5.59.0",
 		"typescript": "^6.0.3",
 		"vitest": "^5.1.1"

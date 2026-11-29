@@ -32,11 +32,23 @@ export function currentEngine(): Engine {
 	return engine;
 }
 
+/** More switches for the Chromium of this worker, for what needs more of it than a test of behavior; set before its first page. */
+export const chromiumSwitches: string[] = [];
+
+/** The camera answers as when the person says no to it, from the next address that is opened. */
+export const refuseCamera = (target: Page | BrowserContext): Promise<void> =>
+	target.addInitScript(() => {
+		MediaDevices.prototype.getUserMedia = () => Promise.reject(new DOMException('The person said no', 'NotAllowedError'));
+	});
+
+/** Whether the animations that end, those of a layer that enters among them, have ended. It runs in the page. */
+export const atRest = () => document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== 'running');
+
 function startBrowser(engine: Engine): Promise<Browser> {
 	browsers[engine] ??=
 		engine === 'webkit'
 			? webkit.launch()
-			: chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+			: chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', ...chromiumSwitches] });
 	return browsers[engine]!;
 }
 
@@ -86,6 +98,8 @@ export interface OpenOptions {
 	reducedMotion?: boolean;
 	/** Extra props for the fixture, passed in the address. */
 	props?: Record<string, string>;
+	/** Runs on the new page before it goes to its address, to answer its requests from the first one. */
+	prepare?: (page: Page) => Promise<void>;
 }
 
 export interface Finger {
@@ -249,9 +263,7 @@ export class FixturePage {
 
 	/** The person says no to the camera, from the next address the page opens. On the prototype, as the camera of WebKit is. */
 	denyCamera(): Promise<void> {
-		return this.context.addInitScript(() => {
-			MediaDevices.prototype.getUserMedia = () => Promise.reject(new DOMException('The person said no', 'NotAllowedError'));
-		});
+		return refuseCamera(this.context);
 	}
 
 	/**
@@ -304,14 +316,13 @@ async function openPage(query: Record<string, string>, options: OpenOptions): Pr
 	});
 	if (engine === 'webkit') await context.addInitScript(fakeCamera);
 	const page = await context.newPage();
+	await options.prepare?.(page);
 	const base = vite.url;
 	const params = new URLSearchParams({ ...props, ...query, ...(askTheme ? { theme } : {}) });
 	await page.goto(`${base}?${params}`);
 	await page.waitForSelector('html[data-ready="1"]');
 	// A layer a fixture mounts open plays its entrance: the page is at rest once those animations end.
-	await page.waitForFunction(() =>
-		document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== 'running')
-	);
+	await page.waitForFunction(atRest);
 	// The families load when the page first draws their text
 	const fixture = new FixturePage(page, context, touch, engine);
 	await fixture.fontsDrawn();

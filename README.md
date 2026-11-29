@@ -781,3 +781,14 @@ Lo que se prepara a mano una sola vez, antes del primer lanzamiento del workflow
 - Los secretos `CLOUDFLARE_API_TOKEN` (un token propio de Telar, con el único permiso Account > Cloudflare Pages > Edit) y `CLOUDFLARE_ACCOUNT_ID` en el repositorio `deducoder/telar`.
 - El proyecto de Pages: `wrangler pages project create telar-playground --production-branch=develop`.
 - La aplicación de Cloudflare Access (Zero Trust > Access > Applications, autoalojada) sobre `telar-playground.pages.dev` y `*.telar-playground.pages.dev`, con una política que solo permita los correos autorizados. Mientras no exista, el playground es público.
+
+## Capturas
+
+El workflow `Visual` corre en cada push a `develop`: dibuja la galería de cada pieza (`tests/repo/playground/pieces/`) en claro y en oscuro, a 390 y 1280 px de ancho y solo en Chromium, y la compara sin tolerancia con su captura aprobada de `tests/repo/visual/approved/`. Un píxel distinto, una captura que falta o una aprobada que ya no corresponde a ninguna pieza hacen fallar la comparación. No publica nada.
+
+Las capturas dependen del navegador y del sistema, así que se toman siempre en la imagen `mcr.microsoft.com/playwright` de la versión de Playwright instalada; hace falta Docker (en WSL, la integración de Docker Desktop). Los scripts montan en el contenedor el `node_modules` del equipo, así que solo se admiten Linux y WSL x64. Las familias IBM Plex salen de `tests/repo/visual/families/` (licencia OFL, junto a ellas) y no de Google Fonts. `npm test` no corre la comparación.
+
+- `npm run test:visual` compara. Lo que falla queda en `tests/repo/visual/differences/` con la pieza, el modo y el ancho en el nombre: `expected` (la aprobada), `actual` (la nueva) y `diff` (lo que cambió, en rojo). En el workflow, esa carpeta se descarga como el artefacto `differences`.
+- `npm run test:visual:update` aprueba lo que se dibuja ahora: reescribe solo las capturas que cambiaron y borra las que sobran. Revisa las imágenes que cambiaron y haz commit de ellas junto con el cambio que las altera.
+
+Al actualizar Playwright, cambia también la versión de la imagen en `package.json` y en `.github/workflows/visual.yml` (`tests/repo/visual.workflow.test.ts` falla si no coinciden) y vuelve a aprobar las capturas.
