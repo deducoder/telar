@@ -10,10 +10,12 @@ const CALL = /deprecated\(\{\s*component: '([^']+)',\s*name: '([^']+)',\s*replac
  */
 export function loadNames(root) {
 	const json = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
-	const listed = (path, state) => Object.entries(json(path)).map(([name, { replacedBy, removedIn }]) => ({ name, replacedBy, removedIn, state }));
+	// A prop that only changes its type is still there
+	const listed = (path, state) => Object.entries(json(path)).filter(([, entry]) => !entry.retyped).map(([name, { replacedBy, removedIn }]) => ({ name, replacedBy, removedIn, state }));
 	// A prop is deprecated where its component says so
 	const props = readdirSync(join(root, 'dist/svelte'), { recursive: true, encoding: 'utf8' })
-		.filter((path) => path.endsWith('.svelte'))
+		// svelte-package turns a script in TypeScript into `.js`
+		.filter((path) => /\.(svelte|js)$/.test(path))
 		.sort()
 		.flatMap((path) => [...readFileSync(join(root, 'dist/svelte', path), 'utf8').matchAll(CALL)])
 		.map(([, component, name, replacedBy, removedIn]) => ({ name: `${component}.${name}`, replacedBy, removedIn, state: /** @type {const} */ ('deprecated') }));

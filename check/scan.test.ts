@@ -69,7 +69,7 @@ describe('telar-check finds what is removed or deprecated', () => {
 	});
 
 	it('leaves out what a product does not write, and reads a file it is given by itself', async () => {
-		const dir = product({ 'node_modules/x/a.css': '.t-old{}', 'dist/a.css': '.t-old{}', '.svelte-kit/a.css': '.t-old{}', 'build/a.css': '.t-old{}', 'notes.md': 't-old', 'one.css': '.t-old{}' });
+		const dir = product({ 'package.json': '{}', 'node_modules/x/a.css': '.t-old{}', 'dist/a.css': '.t-old{}', '.svelte-kit/a.css': '.t-old{}', 'build/a.css': '.t-old{}', 'notes.md': 't-old', 'one.css': '.t-old{}' });
 		expect((await scan([dir], names)).uses.map((use) => use.file)).toEqual([join(dir, 'one.css')]);
 		expect((await scan([join(dir, 'one.css')], names)).uses).toHaveLength(1);
 	});

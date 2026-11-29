@@ -1,6 +1,7 @@
 // What a product has to change for a version of Telar: its files are read line by line and nothing is written. It is plain
 // JavaScript because it runs from `node_modules` of the product, where Node does not run TypeScript.
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { passedProps } from './props.js';
 
@@ -13,21 +14,33 @@ import { passedProps } from './props.js';
  * @typedef {{ file: string, why: string }} Unreadable
  */
 
-const READ = /\.(svelte|html|css|scss|sass|less|[cm]?[jt]sx?|vue|astro)$/;
-/** What a product builds or installs, which it does not write. */
-const SKIPPED = new Set(['node_modules', 'dist', 'build', '.svelte-kit', '.git']);
+const READ = /\.(svelte|html|css|scss|sass|less|pcss|postcss|styl|[cm]?[jt]sx?|vue|astro|svx|mdx)$/;
+/** What a product installs or generates, which it does not write. */
+const SKIPPED = new Set(['node_modules', '.svelte-kit', '.git']);
+/** What a package builds, beside its `package.json`. Anywhere else the name is of its own code: a route `routes/build`. */
+const BUILT = new Set(['dist', 'build']);
 
-/** @returns {Promise<string[]>} */
-async function filesOf(path) {
+/**
+ * The files of a folder, through its links too: code shared between packages is often linked in. Each folder is read once.
+ * @returns {Promise<string[]>}
+ */
+async function filesOf(path, seen = new Set()) {
 	if (!(await stat(path)).isDirectory()) return [path];
+	const real = await realpath(path);
+	if (seen.has(real)) return [];
+	seen.add(real);
+	const found = [];
 	const entries = await readdir(path, { withFileTypes: true });
-	const found = await Promise.all(
-		entries.map((entry) => {
-			if (entry.isDirectory()) return SKIPPED.has(entry.name) ? [] : filesOf(join(path, entry.name));
-			return READ.test(entry.name) ? [join(path, entry.name)] : [];
-		})
-	);
-	return found.flat();
+	// The folders of the tree before the links, so a file is named by its own place when it has one
+	for (const entry of entries.sort((a, b) => Number(a.isSymbolicLink()) - Number(b.isSymbolicLink()))) {
+		const at = join(path, entry.name);
+		const target = entry.isSymbolicLink() ? await stat(at).catch(() => undefined) : entry;
+		if (!target) continue;
+		if (!target.isDirectory()) {
+			if (READ.test(entry.name)) found.push(at);
+		} else if (!SKIPPED.has(entry.name) && !(BUILT.has(entry.name) && existsSync(join(path, 'package.json')))) found.push(...(await filesOf(at, seen)));
+	}
+	return found;
 }
 
 const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -37,8 +50,12 @@ function written(name) {
 	const [kind, id] = name.split(':');
 	// An id is the value of its attribute: in markup, in `setAttribute` and as a property of an object
 	if (id !== undefined) {
-		const key = kind === 'accent' ? '(?:data-accent|(?<![\\w-])accent)' : 'data-type';
-		return new RegExp(`${key}["']?\\s*[=:,]\\s*[{\\s]*["'\`]?${literal(id)}(?![\\w-])`);
+		const key = kind === 'accent' ? '(?:data-accent|(?<![\\w-])accent)' : '(?:data-type|dataset\\.type)';
+		const value = `${literal(id)}(?![\\w-])`;
+		// Given or compared, or one of the two of a condition
+		const given = `\\s*(?:[=!]==?|[=:,])\\s*[{\\s]*["'\`]?${value}`;
+		const chosen = `\\s*[=:,]\\s*\\{?[^;,{}\\n]*\\?[^;,}\\n]*["'\`]${value}`;
+		return new RegExp(`${key}["'\\]]*(?:${given}|${chosen})`);
 	}
 	if (name.startsWith('./')) return new RegExp(`(?<![\\w-])telar/${literal(name.slice(2))}(?![\\w-])`);
 	return new RegExp(`(?<![\\w-])${literal(name)}(?![\\w-])`);
@@ -58,7 +75,7 @@ const reasonOf = ({ state, removedIn, replacedBy }) => `${state === 'removed' ? 
  * @returns {Promise<{ uses: Use[], unreadable: Unreadable[] }>}
  */
 export async function scan(paths, names) {
-	const files = [...new Set((await Promise.all(paths.map(filesOf))).flat())].sort();
+	const files = [...new Set((await Promise.all(paths.map((path) => filesOf(path)))).flat())].sort();
 	// A class that is both internal and going is told once, as going: that one has a replacement
 	const going = new Set(names.gone.map((one) => one.name));
 	const wanted = [

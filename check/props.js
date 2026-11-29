@@ -19,7 +19,8 @@ function walk(node, visit) {
 export async function passedProps(source) {
 	const { parse } = await import('svelte/compiler');
 	// The styles are of no use here and may be in a language the compiler does not know; their lines stay, empty
-	const markup = source.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/g, (_, open, css, close) => open + css.replace(/[^\n]/g, '') + close);
+	// A comment or a script may name a style tag: they are matched first and kept as they are
+	const markup = source.replace(/(<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script>)|(<style\b[^>]*>)([\s\S]*?)(<\/style>)/g, (all, kept, open, css, close) => kept ?? open + css.replace(/[^\n]/g, '') + close);
 	const ast = parse(markup, { modern: true });
 	/** The name a file gives to each component of Telar it imports. */
 	const imported = new Map();
@@ -32,11 +33,15 @@ export async function passedProps(source) {
 	const lineOf = (node) => markup.slice(0, node.start).split('\n').length;
 	const passed = [];
 	walk(ast.fragment, (node) => {
-		if (node.type !== 'Component' || !imported.has(node.name)) return;
-		const component = imported.get(node.name);
+		// `<svelte:component this={Sheet}>` names the component in an expression
+		const local = node.type === 'Component' ? node.name : node.type === 'SvelteComponent' ? node.expression.name : undefined;
+		if (!imported.has(local)) return;
+		const component = imported.get(local);
 		for (const attribute of node.attributes) {
 			if (attribute.type === 'Attribute' || attribute.type === 'BindDirective') passed.push({ name: `${component}.${attribute.name}`, line: lineOf(attribute) });
 		}
+		const content = node.fragment.nodes.find((child) => child.type !== 'SnippetBlock' && child.type !== 'Comment' && !(child.type === 'Text' && !child.data.trim()));
+		if (content) passed.push({ name: `${component}.children`, line: lineOf(content) });
 		for (const child of node.fragment.nodes) {
 			if (child.type === 'SnippetBlock') passed.push({ name: `${component}.${child.expression.name}`, line: lineOf(child) });
 		}

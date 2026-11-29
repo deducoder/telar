@@ -12,7 +12,9 @@ describe('check/removed.json', () => {
 		const breaking = readChangelog(readFileSync(join(root, 'CHANGELOG.md'), 'utf8')).flatMap((one) => one.breaking.map((name) => ({ name, version: one.version })));
 		expect(breaking.length).toBeGreaterThan(0);
 		for (const { name, version } of breaking) {
-			const entry = (removed as Record<string, { replacedBy: string; removedIn: string }>)[name];
+			const entry = (removed as Record<string, { replacedBy?: string; removedIn?: string; retyped?: boolean }>)[name];
+			// A prop that only changes its type is still there: telar-check does not list it
+			if (entry?.retyped) continue;
 			expect(entry?.replacedBy, name).toBeTruthy();
 			// What is not released yet gets its number at the release
 			if (version !== 'unreleased') expect(entry.removedIn, name).toBe(version);
