@@ -1,0 +1,39 @@
+# Menu
+
+Menú anclado al botón que lo abre, con acciones y enlaces.
+
+## Props
+
+| Prop | Tipo | Por omisión | |
+|---|---|---|---|
+| `items` | `Item[]` | obligatorio | |
+| `label` | `string` | obligatorio | |
+| `triggerClass` | `string` | `''` | |
+| `triggerHref` | `string` | | |
+| `center` | `boolean` | `false` | |
+| `open` | `boolean` | `false` | enlazable |
+| `triggerHold` | `'menu' \| 'none'` | | |
+
+## Snippets
+
+| Snippet | |
+|---|---|
+| `trigger` | obligatorio |
+
+## Events
+
+| Evento | Firma |
+|---|---|
+| `onselect` | `(value: string) => void` |
+
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control
+
+## Tests
+
+| Archivo | Qué prueba |
+|---|---|
+| `tests/Menu.svelte.test.ts` | la apertura, los iconos, las opciones que no aplican, los enlaces y el disparador enlace (jsdom) |
+| `tests/Menu.browser.test.ts` | dónde se coloca, la opción que no aplica y Escape dentro de una hoja |
+| `tests/Menu.up.browser.test.ts` | hacia dónde abre, cómo se pliega y su disparador mientras está abierto |
