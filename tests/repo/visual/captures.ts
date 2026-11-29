@@ -19,6 +19,8 @@ const windows = [
 interface Gallery {
 	checks: Record<string, string>;
 	opens?: Record<string, string>;
+	/** What a state shows instead of its check in a window of 1024 px or more, for a piece that opens as another layer there. */
+	wideChecks?: Record<string, string>;
 }
 const galleries = import.meta.glob<Gallery>('../playground/pieces/*.svelte', { eager: true, import: 'piece' });
 
@@ -37,11 +39,17 @@ export const captures = readdirSync(folder('../playground/pieces/'))
 	.filter((file) => file.endsWith('.svelte'))
 	.map((file) => file.replace('.svelte', ''))
 	.flatMap((piece) => {
-		const { checks, opens = {} } = galleries[`../playground/pieces/${piece}.svelte`];
+		const { checks, opens = {}, wideChecks = {} } = galleries[`../playground/pieces/${piece}.svelte`];
 		const states: (Opened | undefined)[] = [undefined, ...Object.entries(opens).map(([state, opener]) => ({ state, opener, shown: checks[state] }))];
 		return states.flatMap((opened) =>
 			(['light', 'dark'] as const).flatMap((theme) =>
-				windows.map((window) => ({ piece, theme, ...window, opens: opened, name: captureName(piece, theme, window.width, opened?.state) }))
+				windows.map((window) => ({
+					piece,
+					theme,
+					...window,
+					opens: opened && { ...opened, shown: (window.width >= 1024 && wideChecks[opened.state]) || opened.shown },
+					name: captureName(piece, theme, window.width, opened?.state)
+				}))
 			)
 		);
 	});

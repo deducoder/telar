@@ -10,6 +10,10 @@
 		},
 		opens: {
 			'With actions': 'button[aria-haspopup]'
+		},
+		// From 1024 px of window the actions open as a menu and not as a sheet
+		wideChecks: {
+			'With actions': '.t-menu[role="menu"] > button[role="menuitem"] ~ hr + button.danger'
 		}
 	};
 </script>

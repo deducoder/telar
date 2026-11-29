@@ -70,6 +70,11 @@ describe('the states a gallery opens with a tap', () => {
 		expect(captures.filter((capture) => capture.opens)).toHaveLength(opened.length * 4);
 	});
 
+	it('are captured as each width draws them: the actions are a sheet on a phone and a menu on a desktop', async () => {
+		for (const width of [390, 1280])
+			await expect(takeCapture(captures.find((one) => one.name === `ActionSheet.with-actions.light.${width}.png`)!)).resolves.toBeInstanceOf(Buffer);
+	}, 20000);
+
 	it('are captured open: a change in the drawing of the layer changes their capture', async () => {
 		const capture = captures.find((one) => one.name === 'Sheet.half-sheet.dark.390.png')!;
 		const [drawn, repainted] = [await takeCapture(capture), await takeCapture(capture, repaintSheet)];
