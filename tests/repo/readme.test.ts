@@ -807,3 +807,15 @@ describe('README says where the tests of a component live', () => {
 		expect(tests).not.toContain('viven junto a cada archivo');
 	});
 });
+
+describe('README says Telar does not publish a change that breaks without announcing it', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('names what is compared, with what and where the announcement goes', () => {
+		expect(text).toContain('Telar no publica un cambio que rompe sin anunciarlo');
+		expect(text).toContain('`tests/repo/api.test.ts` compara lo público de `develop` con el último tag');
+		expect(text).toContain('lista Breaking del `CHANGELOG.md`');
+		expect(text).toContain('sin haber estado antes en Deprecated');
+		expect(text).toContain('`git fetch --tags`');
+	});
+});

@@ -1,0 +1,149 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { breaks, lastTag, publicApi, readChangelog, tagged, unannounced, worktree, type Tree } from './api';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+
+/** A tree made of the files it is given, so each case writes only the part of the package it is about. */
+const tree = (files: Record<string, string>): Tree => ({ files: () => Object.keys(files), read: (path) => files[path] });
+
+const tokens = (accents: string[], pairs: string[]) =>
+	JSON.stringify({
+		...(JSON.parse(readFileSync(join(root, 'tokens', 'tokens.json'), 'utf8')) as object),
+		color: { ...(JSON.parse(readFileSync(join(root, 'tokens', 'tokens.json'), 'utf8')) as { color: object }).color, accents: accents.map((name) => ({ ...(JSON.parse(readFileSync(join(root, 'tokens', 'tokens.json'), 'utf8')) as { color: { accents: object[] } }).color.accents[0], name })) },
+		type: { ...(JSON.parse(readFileSync(join(root, 'tokens', 'tokens.json'), 'utf8')) as { type: object }).type, pairs: pairs.map((name) => ({ ...(JSON.parse(readFileSync(join(root, 'tokens', 'tokens.json'), 'utf8')) as { type: { pairs: object[] } }).type.pairs[0], name })) }
+	});
+const component = (props: string) => `<script lang="ts">\n\tinterface Props {\n${props}\n\t}\n\tlet {}: Props = $props();\n</script>\n`;
+
+const before = publicApi(
+	tree({
+		'styles/pieces.json': JSON.stringify({ 't-old': 'public', 't-kept': 'public', 't-hidden': 'internal' }),
+		'tokens/tokens.json': readFileSync(join(root, 'tokens', 'tokens.json'), 'utf8'),
+		'package.json': JSON.stringify({ exports: { './telar.css': 'x', './hold.js': 'y' } }),
+		'components/Sheet.svelte': component('\t\taction?: string;\n\t\tsize: "medium" | "full";')
+	})
+);
+
+describe('what a product can rely on', () => {
+	it('is the public classes, the tokens, the props, the exports of the package and the ids of the accents and the type pairs', () => {
+		expect([...before.keys()]).toEqual(expect.arrayContaining(['t-old', 't-kept', '--surface', 'accent:anil', 'pair:sobria', './hold.js', 'Sheet.action', 'Sheet.size']));
+		expect(before.get('t-hidden')).toBe('class:internal');
+		expect(before.get('Sheet.size')).toBe('prop:"medium" | "full"');
+		expect(before.get('Sheet.action')).toBe('prop:?string');
+	});
+
+	it('counts every class of a list, which says nothing of the scope, and only the public ones of a map', () => {
+		const list = publicApi(tree({ 'styles/pieces.json': JSON.stringify(['t-a', 't-b']) }));
+		expect([...list]).toEqual([['t-a', 'class:unscoped'], ['t-b', 'class:unscoped']]);
+		const map = publicApi(tree({ 'styles/pieces.json': JSON.stringify({ 't-a': 'public', 't-b': 'internal' }) }));
+		expect([...map]).toEqual([['t-a', 'class:public'], ['t-b', 'class:internal']]);
+	});
+
+	it('does not take a class that turns internal for a class that is gone, nor a class that was internal for something to keep', () => {
+		const scoped = (scopes: object) => publicApi(tree({ 'styles/pieces.json': JSON.stringify(scopes) }));
+		expect(breaks(scoped(['t-a']), scoped({ 't-a': 'internal' }))).toEqual([]);
+		expect(breaks(scoped(['t-a']), scoped({}))).toEqual([{ name: 't-a', kind: 'removed' }]);
+		expect(breaks(scoped({ 't-a': 'public', 't-b': 'internal' }), scoped({ 't-a': 'internal' }))).toEqual([{ name: 't-a', kind: 'removed' }]);
+	});
+});
+
+describe('a change that breaks a product', () => {
+	const after = (override: Record<string, string>) =>
+		publicApi(
+			tree({
+				'styles/pieces.json': JSON.stringify({ 't-old': 'public', 't-kept': 'public', 't-hidden': 'internal' }),
+				'tokens/tokens.json': readFileSync(join(root, 'tokens', 'tokens.json'), 'utf8'),
+				'package.json': JSON.stringify({ exports: { './telar.css': 'x', './hold.js': 'y' } }),
+				'components/Sheet.svelte': component('\t\taction?: string;\n\t\tsize: "medium" | "full";'),
+				...override
+			})
+		);
+
+	it('is a public class, a token, a prop, an export or an id that is gone', () => {
+		const gone = after({
+			'styles/pieces.json': JSON.stringify({ 't-kept': 'public' }),
+			'package.json': JSON.stringify({ exports: { './telar.css': 'x' } }),
+			'components/Sheet.svelte': component('\t\tsize: "medium" | "full";'),
+			'tokens/tokens.json': tokens(['jade'], ['sobria'])
+		});
+		const names = breaks(before, gone).map((one) => one.name);
+		expect(names).toEqual(expect.arrayContaining(['t-old', './hold.js', 'Sheet.action', 'accent:anil']));
+		expect(names).not.toContain('t-kept');
+	});
+
+	it('is a prop that changes its type', () => {
+		const retyped = after({ 'components/Sheet.svelte': component('\t\taction?: string;\n\t\tsize: number;') });
+		expect(breaks(before, retyped)).toEqual([{ name: 'Sheet.size', kind: 'retyped' }]);
+	});
+
+	it('is not an addition, nor a change to something internal', () => {
+		const added = after({
+			'styles/pieces.json': JSON.stringify({ 't-old': 'public', 't-kept': 'public', 't-new': 'public' }),
+			'package.json': JSON.stringify({ exports: { './telar.css': 'x', './hold.js': 'y', './testing.js': 'z' } }),
+			'components/Sheet.svelte': component('\t\taction?: string;\n\t\tsize: "medium" | "full";\n\t\theadAction?: string;')
+		});
+		expect(breaks(before, added)).toEqual([]);
+	});
+});
+
+describe('the changelog of a version', () => {
+	const text = [
+		'# Changelog',
+		'## Unreleased',
+		'### Breaking',
+		'- `t-old` se quita.',
+		'### Deprecated',
+		'- Nada.',
+		'## v0.8.0',
+		'### Deprecated',
+		'- `t-old`: usa `t-new`.',
+		'## v0.7.0',
+		'### Breaking',
+		'- `t-ancient` se quitó.'
+	].join('\n');
+	const log = readChangelog(text);
+
+	it('names what each version lists under Breaking and under Deprecated', () => {
+		expect(log).toEqual([
+			{ version: 'unreleased', breaking: ['t-old'], deprecated: [] },
+			{ version: '0.8.0', breaking: [], deprecated: ['t-old'] },
+			{ version: '0.7.0', breaking: ['t-ancient'], deprecated: [] }
+		]);
+	});
+
+	it('lets a removal pass when the next version lists it under Breaking and an earlier one under Deprecated', () => {
+		expect(unannounced([{ name: 't-old', kind: 'removed' }], log, '0.8.0')).toEqual([]);
+	});
+
+	it('fails a removal the changelog does not list under Breaking, and names it', () => {
+		expect(unannounced([{ name: 't-other', kind: 'removed' }, { name: 't-old', kind: 'removed' }], log, '0.8.0')).toEqual([
+			'`t-other` is removed and the changelog does not list it under Breaking',
+			'`t-other` is removed and no earlier version listed it under Deprecated'
+		]);
+	});
+
+	it('does not take for announced a Breaking list of a version that is already released', () => {
+		expect(unannounced([{ name: 't-ancient', kind: 'removed' }], log, '0.8.0')[0]).toContain('does not list it under Breaking');
+	});
+
+	it('fails a removal that no earlier version deprecated, even when Breaking lists it', () => {
+		const same = readChangelog('## Unreleased\n### Breaking\n- `t-x`\n### Deprecated\n- `t-x`\n');
+		expect(unannounced([{ name: 't-x', kind: 'removed' }], same, '0.8.0')).toEqual(['`t-x` is removed and no earlier version listed it under Deprecated']);
+	});
+
+	it('asks a changed type for Breaking only, because the name stays', () => {
+		expect(unannounced([{ name: 'Sheet.size', kind: 'retyped' }], readChangelog('## Unreleased\n### Breaking\n- `Sheet.size`\n'), '0.8.0')).toEqual([]);
+		expect(unannounced([{ name: 'Sheet.size', kind: 'retyped' }], log, '0.8.0')).toEqual(['`Sheet.size` is retyped and the changelog does not list it under Breaking']);
+	});
+});
+
+describe('Telar since its last tag', () => {
+	it('removes or changes nothing a product relies on that the changelog does not list under Breaking, and nothing it did not deprecate first', () => {
+		const tag = lastTag(root);
+		const changes = breaks(publicApi(tagged(root, tag)), publicApi(worktree(root)));
+		const changelog = readChangelog(readFileSync(join(root, 'CHANGELOG.md'), 'utf8'));
+		expect(unannounced(changes, changelog, tag.slice(1))).toEqual([]);
+	}, 120000);
+});
