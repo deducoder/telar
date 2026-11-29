@@ -6,8 +6,8 @@
 	import Article from '../../Article.svelte';
 	import Modes from '../../Modes.svelte';
 	import Tooltip from '../../../../../../components/Tooltip.svelte';
-	import Ratio from '../../color/Ratio.svelte';
-	import { modes, roleContrast, tokens } from '../../color/color';
+	import See from '../../color/See.svelte';
+	import { tokens } from '../../color/color';
 	import { baseSet } from '../../icons/icons';
 
 	// The minimums are the tokens'; what each one asks for, and its notes, are the canvas'
@@ -15,11 +15,10 @@
 	const minimums = [
 		{ key: 'text', what: 'Texto de cualquier tamaño', minimum: contrast.text, notes: 'También etiquetas de 13 px y texto text-muted. 4.3:1 no pasa.' },
 		{ key: 'status-tint', what: 'Texto de estado sobre su tinte', minimum: contrast.text, notes: 'El tinte detrás de texto va al 10 o 12 % sobre surface (notice, toast, badge, tag). Al 14 %, warning en claro baja a 4.47:1. Más denso solo un instante, como el presionado.' },
-		{ key: 'large-text', what: `Texto de ${contrast.largeTextFrom.replace('px', ' px')} o más`, minimum: contrast.largeText, notes: 'Por ejemplo, Tinta sobre Teja (3.1:1): solo títulos e iconos.' },
+		{ key: 'large-text', what: `Texto de ${contrast.largeTextFrom.replace('px', ' px')} o más`, minimum: contrast.largeText },
 		{ key: 'control-border', what: 'Borde de control e icono que informa', minimum: contrast.controlBorder, notes: 'line-strong pasa; line no marca controles.' },
 		{ key: 'focus-ring', what: 'Anillo de foco', minimum: contrast.focusRing, notes: 'Sólido de 1.5 px, por eso pasa aunque sea delgado.' }
 	];
-	const measured = ['text', 'text-muted', 'line-strong'];
 	const copy = baseSet.find((icon) => icon.name === 'content_copy')!.d;
 	const link = baseSet.find((icon) => icon.name === 'link')!.d;
 	const share = baseSet.find((icon) => icon.name === 'ios_share')!.d;
@@ -45,28 +44,12 @@
 				<thead><tr><th>What</th><th>Minimum</th><th>Notes</th></tr></thead>
 				<tbody>
 					{#each minimums as one (one.key)}
-						<tr data-contrast={one.key} data-minimum={one.minimum}><td>{one.what}</td><td>{one.minimum}:1</td><td>{one.notes}</td></tr>
+						<tr data-contrast={one.key} data-minimum={one.minimum}><td>{one.what}</td><td>{one.minimum}:1</td><td>{one.notes ?? ''}</td></tr>
 					{/each}
 				</tbody>
 			</table>
 		</div>
-		<p class="note">Medido con los valores de los tokens, contra <code>surface</code>:</p>
-		<div class="scroll">
-			<table>
-				<thead><tr><th>Role</th><th>Claro</th><th>Oscuro</th></tr></thead>
-				<tbody>
-					{#each measured as name (name)}
-						<tr>
-							<td><code>--{name}</code></td>
-							{#each modes as mode (mode)}
-								{@const found = roleContrast(tokens, name, mode)!}
-								<td><span data-measured={name} data-mode={mode} data-ratio={found.ratio}><Ratio measure={found} {mode} /></span></td>
-							{/each}
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
+		<See items={[{ what: 'Cuánto mide cada rol', path: 'foundations/color-roles', where: 'Color roles' }]} />
 	</section>
 
 	<section data-section="focus">
@@ -139,7 +122,7 @@
 		<ul class="rules">
 			<li>Elementos reales: <code>button</code>, <code>a href</code>, <code>input</code> con su <code>label</code>. Nunca un <code>div</code> con clic.</li>
 			<li>Botón solo de icono: siempre con <code>aria-label</code> y con su etiqueta visible (ver Icon button labels). Icono decorativo: <code>aria-hidden</code>.</li>
-			<li>Ningún estado depende solo del color: error, éxito y advertencia llevan icono y texto. Un enlace dentro de un párrafo lleva siempre su línea; suelto puede ir sin ella (01 Buttons, Link).</li>
+			<li>Ningún estado depende solo del color: error, éxito, advertencia e información llevan icono y texto. Un color que hay que distinguir también cambia de claridad, no solo de tono. Un enlace dentro de un párrafo lleva siempre su línea; suelto puede ir sin ella (01 Buttons, Link).</li>
 			<li>Deshabilitado sin opacidad: <code>line</code> con <code>text-muted</code>. Si algo no se puede usar, se dice por qué.</li>
 			<li>El error de un campo va debajo de él, enlazado con <code>aria-describedby</code>, y el foco va al primer campo con error.</li>
 			<li>Con <code>prefers-reduced-motion</code> los desplazamientos pasan a 0 y las duraciones a 120 ms.</li>

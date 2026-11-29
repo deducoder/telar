@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -37,7 +37,7 @@ describe('the colors of the manual are the tokens of the repository', () => {
 
 	it('never writes a color of its own: the pages and their pieces carry no hex literal', () => {
 		const root = join(here, 'playground/manual');
-		const files = ['color/ColorPage.svelte', 'color/Tone.svelte', 'color/Ratio.svelte', 'color/color.ts', ...['brand-palette', 'ui-neutrals', 'color-roles', 'accent-palette'].map((page) => `pages/foundations/${page}.svelte`)];
+		const files = [...readdirSync(join(root, 'color')).map((file) => `color/${file}`), ...['brand-palette', 'ui-neutrals', 'color-roles', 'accent-palette'].map((page) => `pages/foundations/${page}.svelte`)];
 		for (const file of files.filter((one) => existsSync(join(root, one)))) expect(readFileSync(join(root, file), 'utf8'), file).not.toMatch(/#[0-9a-f]{6}\b/i);
 	});
 });
@@ -86,14 +86,16 @@ describe('the accents and the brand colors', () => {
 		expect(show(rows.find((one) => one.name === 'anil')!.onAccent.light.ratio)).toBe('8.8');
 	});
 
-	it('draws the overprint matrix of the canvas: Papel over Tinta is AA and Tinta over Añil is not', () => {
+	it('allows only the pairs of the brand rule: over Papel the other four, and over those four only Papel, each one readable at any size', () => {
 		const matrix = overprint(tokens);
 		expect(matrix).toHaveLength(20);
 		const cell = (text: string, ground: string) => matrix.find((one) => one.text === text && one.ground === ground)!;
 		expect(show(cell('papel', 'tinta').ratio)).toBe('17.1');
-		expect(cell('papel', 'tinta').verdict).toBe('AA');
-		expect(cell('tinta', 'anil').verdict).toBe('No');
-		expect(cell('teja', 'tinta').verdict).toBe('24 px+');
+		const allowed = matrix.filter((one) => one.allowed);
+		expect(allowed.map((one) => `${one.text} over ${one.ground}`).sort()).toEqual(['anil', 'encino', 'teja', 'tinta'].flatMap((name) => [`${name} over papel`, `papel over ${name}`]).sort());
+		for (const one of allowed) expect(one.ratio, `${one.text} over ${one.ground}`).toBeGreaterThanOrEqual(tokens.accessibility.contrast.text);
+		// Teja over Tinta reaches 3:1, and the rule still leaves it out
+		expect(cell('teja', 'tinta').allowed).toBe(false);
 	});
 
 	it('knows which roles take a primitive in each mode', () => {

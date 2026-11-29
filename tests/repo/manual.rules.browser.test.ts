@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture, openManual } from './browser/harness';
 import { collapsedWidth } from './browser/motion';
 import { baseSet, brandMarks } from './playground/manual/icons/icons';
-import { measure, palette, tokens, type Mode } from './playground/manual/color/color';
+import { tokens, type Mode } from './playground/manual/color/color';
 
 afterAll(closeHarness);
 
@@ -61,18 +61,10 @@ describe('the accessibility of the manual, in light and in dark', () => {
 			const page = await openManual('foundations/accessibility', { width, height: 900, theme: mode, touch: false });
 			try {
 				expect(await page.raw.textContent('h1')).toBe('Accessibility');
-				// The minimums are the ones of tokens.json, and the measured contrast of each pair is the one of its values
+				// The minimums are the ones of tokens.json; what each role measures is in Color roles
 				const { contrast } = tokens.accessibility;
 				const minimums = await page.raw.$$eval('tr[data-contrast]', (rows) => rows.map((row) => [(row as HTMLElement).dataset.contrast, (row as HTMLElement).dataset.minimum]));
 				expect(minimums).toEqual([['text', `${contrast.text}`], ['status-tint', `${contrast.text}`], ['large-text', `${contrast.largeText}`], ['control-border', `${contrast.controlBorder}`], ['focus-ring', `${contrast.focusRing}`]]);
-				for (const shown of modes) {
-					const colors = palette(tokens, shown as Mode);
-					const read = await page.raw.$$eval(`[data-measured][data-mode="${shown}"]`, (nodes) => nodes.map((node) => [(node as HTMLElement).dataset.measured, Number((node as HTMLElement).dataset.ratio)] as const));
-					expect(read.map(([name]) => name)).toEqual(['text', 'text-muted', 'line-strong']);
-					const expected = [measure(colors.text, colors.surface, 4.5), measure(colors['text-muted'], colors.surface, 4.5), measure(colors['line-strong'], colors.surface, 3)];
-					read.forEach(([, ratio], at) => expect(ratio).toBeCloseTo(expected[at].ratio, 6));
-					expect(expected.every((one) => one.pass), shown).toBe(true);
-				}
 				const pane = mode;
 				// Focus: a solid ring of 1.5, in the color the control asks for; the link has none and takes the accent on its tint
 				const focus = await page.raw.$$eval(`[data-pane="${pane}"] [data-example="focus"] [data-focus]`, (nodes) => nodes.map((node) => ({ kind: (node as HTMLElement).dataset.focus, style: getComputedStyle(node).outlineStyle, width: getComputedStyle(node).outlineWidth, color: getComputedStyle(node).outlineColor, text: getComputedStyle(node).color, border: getComputedStyle(node).borderColor })));

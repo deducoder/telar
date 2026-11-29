@@ -96,18 +96,14 @@ export function roleContrast(input: ColorTokens, name: string, mode: Mode): (Mea
 /** The label of a ratio, as the canvas writes it: `8.8`. */
 export const show = (value: number): string => value.toFixed(1);
 
-/** What a brand color can say over another: any text (4.5), a large text or an icon (3), or nothing. */
-export function overprint(input: ColorTokens): { text: string; ground: string; ratio: number; verdict: 'AA' | '24 px+' | 'No' }[] {
+/** Every pair of brand colors with its contrast and whether the brand rule allows it: over Papel the other four, over those only Papel. */
+export function overprint(input: ColorTokens): { text: string; ground: string; ratio: number; allowed: boolean }[] {
 	const light = palette(input, 'light');
-	const { contrast } = input.accessibility;
 	const names = input.color.brand.map((color) => color.name);
 	return names.flatMap((text) =>
 		names
 			.filter((ground) => ground !== text)
-			.map((ground) => {
-				const reached = ratio(light[text], light[ground]);
-				return { text, ground, ratio: reached, verdict: reached >= contrast.text ? ('AA' as const) : reached >= contrast.largeText ? ('24 px+' as const) : ('No' as const) };
-			}),
+			.map((ground) => ({ text, ground, ratio: ratio(light[text], light[ground]), allowed: text === 'papel' || ground === 'papel' })),
 	);
 }
 
@@ -126,9 +122,13 @@ export interface AccentRow {
 	asText: Record<Mode, { surface: Measure; surfaceAlt: Measure }>;
 }
 
+/** One thing made for each mode. */
+export const both = <T>(make: (mode: Mode) => T): Record<Mode, T> => ({ light: make('light'), dark: make('dark') });
+
+export const modeNames: Record<Mode, string> = { light: 'Claro', dark: 'Oscuro' };
+
 export function accentRows(input: ColorTokens): AccentRow[] {
 	const { text } = input.accessibility.contrast;
-	const both = <T>(make: (mode: Mode) => T): Record<Mode, T> => ({ light: make('light'), dark: make('dark') });
 	return input.color.accents.map((accent) => ({
 		name: accent.name,
 		label: accent.label,

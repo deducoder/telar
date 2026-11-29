@@ -22,37 +22,40 @@ const rgb = (hex: string) => {
 
 describe('the colors of the manual in light and in dark', () => {
 	for (const mode of modes) {
-		it(`shows every color of the brand and of the neutrals with its name, its token and its value, opened in ${mode}`, async () => {
+		it(`shows every color of the brand with its name, its token and its value, opened in ${mode}`, async () => {
 			const page = await read(mode, 'brand-palette');
 			try {
 				expect(await page.raw.textContent('h1')).toBe('Brand palette');
-				const rows = await page.raw.$$eval('tr[data-color]', (nodes) => nodes.map((row) => [...row.querySelectorAll('td')].map((cell) => cell.textContent!.trim())));
-				expect(rows.map((row) => row[0])).toEqual(['Papel', 'Tinta', 'Añil', 'Teja', 'Encino']);
-				expect(rows.map((row) => row[1])).toEqual(['--papel', '--tinta', '--anil', '--teja', '--encino']);
-				for (const found of await tones(page)) {
+				const cards = await page.raw.$$eval('[data-color]', (nodes) => nodes.map((card) => ({ name: card.querySelector('.name')!.textContent!.trim(), token: card.querySelector('.token')!.textContent!.trim() })));
+				expect(cards.map((card) => card.name)).toEqual(['Papel', 'Tinta', 'Añil', 'Teja', 'Encino']);
+				expect(cards.map((card) => card.token)).toEqual(['--papel', '--tinta', '--anil', '--teja', '--encino']);
+				// A brand color is one value in the two modes: its card says it once, painted with it
+				const painted = await page.raw.$$eval('[data-color] .tone', (nodes) => nodes.map((node) => ({ token: (node as HTMLElement).dataset.token!, value: (node as HTMLElement).dataset.value!, shown: node.querySelector('code')!.textContent!, ground: getComputedStyle(node).backgroundColor })));
+				expect(painted).toHaveLength(5);
+				for (const found of painted) {
 					const name = found.token.slice(2);
-					expect(found.value, `${name} ${found.mode}`).toBe(tone(tokens, name, found.mode as Mode).value);
+					for (const each of modes) expect(found.value, `${name} ${each}`).toBe(tone(tokens, name, each).value);
 					expect(found.shown).toBe(found.value);
-					expect(found.dot).toBe(rgb(found.value));
+					expect(found.ground).toBe(rgb(found.value));
 				}
-				// The page shows both modes whatever the one it is open in: the person does not have to switch
-				expect(await page.raw.locator('.tone[data-mode="dark"]').count()).toBe(5);
-				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+				expect(await page.raw.textContent('main')).toContain('Los cinco son iguales en claro y en oscuro.');
 			} finally {
 				await page.close();
 			}
 		}, 60000);
 	}
 
-	it('lists the neutrals, the accent base, the status colors and the tints of UI neutrals with a value in each mode', async () => {
+	it('lists the neutrals, the status colors and the card tints of UI neutrals with their values', async () => {
 		const page = await read('light', 'ui-neutrals');
 		try {
-			const names = await page.raw.$$eval('tr[data-color]', (rows) => rows.map((row) => (row as HTMLElement).dataset.color!));
-			expect(names).toEqual(expect.arrayContaining(['papel', 'carbon', 'piedra', 'anil-claro', 'danger', 'info', 'encino-tinte-noche']));
-			for (const found of await tones(page)) expect(found.value, `${found.token} ${found.mode}`).toBe(tone(tokens, found.token.slice(2), found.mode as Mode).value);
-			// Light and dark of a status color are two values of one token
-			const danger = (await tones(page)).filter((found) => found.token === '--danger');
-			expect(danger.map((found) => [found.mode, found.value])).toEqual([['light', tone(tokens, 'danger', 'light').value], ['dark', tone(tokens, 'danger', 'dark').value]]);
+			const names = await page.raw.$$eval('[data-color]', (nodes) => nodes.map((node) => (node as HTMLElement).dataset.color!));
+			expect(names).toEqual(expect.arrayContaining(['papel', 'carbon', 'piedra', 'danger', 'info']));
+			const said = (await page.raw.textContent('main'))!;
+			for (const name of ['anil', 'teja', 'encino']) for (const primitive of [`--${name}-tinte`, `--${name}-tinte-noche`]) expect(said).toContain(primitive);
+			const found = await tones(page);
+			for (const one of found) expect(one.value, `${one.token} ${one.mode}`).toBe(tone(tokens, one.token.slice(2), one.mode as Mode).value);
+			for (const token of ['--danger', '--tint-encino'])
+				expect(found.filter((one) => one.token === token).map((one) => [one.mode, one.value])).toEqual(modes.map((mode) => [mode, tone(tokens, token.slice(2), mode).value]));
 		} finally {
 			await page.close();
 		}
@@ -79,7 +82,9 @@ describe('the colors of the manual in light and in dark', () => {
 				let compared = 0;
 				for (const [index, found] of shown.entries()) {
 					// A page opened in a mode shows both: its live value is compared where the theme is the one asked
-					if (found.mode !== mode || !found.value.startsWith('#')) continue;
+					// A brand color is told once and is the same in both modes, so its live value is compared in the two themes
+					const everyTheme = path === 'brand-palette';
+					if ((!everyTheme && found.mode !== mode) || !found.value.startsWith('#')) continue;
 					// The browser gives `rgb(36, 62, 146)`, or `color(srgb 0.14 0.24 0.57)` for a mix
 					const numbers = probes[index].live.match(/[\d.]+/g)!.slice(0, 3).map(Number);
 					const live = probes[index].live.startsWith('color(') ? numbers.map((unit) => unit * 255) : numbers;
@@ -101,10 +106,11 @@ describe('the contrast of the color roles', () => {
 		it(`shows, for every role with a text over a background, the ratio computed from its values and whether it reaches 4.5:1, opened in ${mode}`, async () => {
 			const page = await read(mode, 'color-roles');
 			try {
-				const cells = await page.raw.$$eval('tr[data-role] [data-ratio]', (nodes) =>
-					nodes.map((node) => ({ role: node.closest('tr')!.dataset.role!, mode: (node as HTMLElement).dataset.mode!, ratio: Number((node as HTMLElement).dataset.ratio), needed: Number((node as HTMLElement).dataset.needed), pass: (node as HTMLElement).dataset.pass === 'true', text: node.textContent!.replace(/\s+/g, ' ').trim() }))
+				const cells = await page.raw.$$eval('article[data-role] [data-ratio]', (nodes) =>
+					nodes.map((node) => ({ role: node.closest<HTMLElement>('[data-role]')!.dataset.role!, mode: (node as HTMLElement).dataset.mode!, ratio: Number((node as HTMLElement).dataset.ratio), needed: Number((node as HTMLElement).dataset.needed), pass: (node as HTMLElement).dataset.pass === 'true', text: node.textContent!.replace(/\s+/g, ' ').trim() }))
 				);
-				const roles = ['text', 'text-muted', 'line-strong', 'accent', 'on-accent', 'accent-tint', 'danger', 'success', 'warning', 'info'];
+				// The four states are applied and measured in UI neutrals, which the test of the frame of the color pages reads
+				const roles = ['text', 'text-muted', 'line-strong', 'accent', 'on-accent'];
 				expect([...new Set(cells.map((cell) => cell.role))].sort()).toEqual([...roles].sort());
 				expect(cells).toHaveLength(roles.length * 2);
 				for (const cell of cells) {
@@ -113,12 +119,12 @@ describe('the contrast of the color roles', () => {
 					const colors = palette(tokens, cell.mode as Mode);
 					expect(cell.ratio, `${cell.mode} ${cell.role}`).toBeCloseTo(ratio(colors[expected.foregroundName], colors[expected.backgroundName]), 6);
 					expect(cell.pass).toBe(cell.ratio >= cell.needed);
-					expect(cell.text).toBe(`${show(cell.ratio)}:1 · ${cell.pass ? 'cumple' : 'no cumple'} ${cell.needed}:1`);
+					expect(cell.text).toBe(`${cell.pass ? '✓' : '✕'} ${show(cell.ratio)}:1 ${cell.pass ? 'cumple' : 'no cumple'} ${cell.needed}:1`);
 				}
-				expect(cells.find((cell) => cell.role === 'text' && cell.mode === 'light')!.text).toBe('17.1:1 · cumple 4.5:1');
+				expect(cells.find((cell) => cell.role === 'text' && cell.mode === 'light')!.text).toBe('✓ 17.1:1 cumple 4.5:1');
 				expect(cells.find((cell) => cell.role === 'line-strong' && cell.mode === 'dark')!.needed).toBe(3);
 				expect(cells.filter((cell) => cell.needed === 4.5).every((cell) => cell.pass)).toBe(true);
-				for (const colored of await page.raw.$$eval('[data-pass]', (nodes) => nodes.map((node) => [(node as HTMLElement).dataset.pass, node.className]))) expect(colored[1]).toBe(colored[0] === 'true' ? 'pass' : 'fail');
+				for (const colored of await page.raw.$$eval('[data-pass]', (nodes) => nodes.map((node) => [(node as HTMLElement).dataset.pass, node.classList.contains('pass') ? 'pass' : node.classList.contains('fail') ? 'fail' : '']))) expect(colored[1]).toBe(colored[0] === 'true' ? 'pass' : 'fail');
 			} finally {
 				await page.close();
 			}
@@ -128,12 +134,11 @@ describe('the contrast of the color roles', () => {
 	it('lists every role of the tokens with its light and dark value, and every surface, text, accent, status and tint of them', async () => {
 		const page = await read('light', 'color-roles');
 		try {
-			const shown = await page.raw.$$eval('tr[data-role]', (rows) => rows.map((row) => (row as HTMLElement).dataset.role!));
-			const roles = tokens.color.roles.map((role) => role.name);
+			const shown = await page.raw.$$eval('main [data-role]', (rows) => rows.map((row) => (row as HTMLElement).dataset.role!));
+			const roles = tokens.color.roles.map((role) => role.name).filter((name) => !/^(danger|success|warning|info|accent-tint|tint-.*)$/.test(name));
 			for (const name of roles) expect(shown, name).toContain(name);
 			for (const name of listed(tokens).filter((name) => /^(elevation|shadow)/.test(name))) expect(shown, name).toContain(name);
 			expect((await tones(page)).filter((found) => found.token === '--surface-raised').map((found) => found.value)).toEqual([tone(tokens, 'surface-raised', 'light').value, tone(tokens, 'surface-raised', 'dark').value]);
-			expect(await page.raw.$$eval('tr[data-role="accent-tint"] [data-ratio]', (nodes) => nodes.length)).toBe(2);
 		} finally {
 			await page.close();
 		}
@@ -145,7 +150,7 @@ describe('the accent palette', () => {
 		const page = await read('dark', 'accent-palette');
 		try {
 			const rows = accentRows(tokens);
-			expect(await page.raw.$$eval('tr[data-accent]', (nodes) => nodes.map((node) => (node as HTMLElement).dataset.accent))).toEqual(rows.map((row) => row.name));
+			expect(await page.raw.$$eval('article[data-accent]', (nodes) => nodes.map((node) => (node as HTMLElement).dataset.accent))).toEqual(rows.map((row) => row.name));
 			const found = await tones(page);
 			for (const row of rows)
 				for (const mode of modes) {
@@ -154,11 +159,11 @@ describe('the accent palette', () => {
 					expect(accent.shown).toBe(row.value[mode]);
 					expect(found.find((one) => one.accent === row.name && one.mode === mode && one.token === '--accent-tint')!.value).toBe(row.tint[mode]);
 				}
-			const cells = await page.raw.$$eval('tr[data-accent] [data-ratio], tr[data-tint] [data-ratio], tr[data-text] [data-ratio]', (nodes) => nodes.map((node) => ({ ratio: Number((node as HTMLElement).dataset.ratio), pass: (node as HTMLElement).dataset.pass, needed: (node as HTMLElement).dataset.needed })));
+			const cells = await page.raw.$$eval('article[data-accent] [data-ratio]', (nodes) => nodes.map((node) => ({ ratio: Number((node as HTMLElement).dataset.ratio), pass: (node as HTMLElement).dataset.pass, needed: (node as HTMLElement).dataset.needed })));
 			// 9 accents x (on accent, over tint, over surface, over surface-alt) x 2 modes
 			expect(cells).toHaveLength(9 * 4 * 2);
 			expect(cells.every((cell) => cell.pass === 'true' && cell.needed === '4.5')).toBe(true);
-			const onText = await page.raw.textContent('tr[data-accent="anil"]');
+			const onText = await page.raw.textContent('article[data-accent="anil"]');
 			expect(onText).toContain('Añil');
 			expect(onText).toContain(`${show(rows[0].onAccent.light.ratio)}:1`);
 			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -168,35 +173,19 @@ describe('the accent palette', () => {
 	}, 60000);
 });
 
-describe('the color tables, which keep both modes whatever the theme in use', () => {
-	// How many rows of each page compare the two modes: those of the tables with a column for light and one for dark. The other
-	// tables of UI neutrals list primitives, which have one value
-	const compared = { 'brand-palette': 5, 'ui-neutrals': 4, 'color-roles': 27, 'accent-palette': accentRows(tokens).length * 2 };
-
-	for (const [path, count] of Object.entries(compared)) {
+describe('the comparisons of the color pages, which keep both modes whatever the theme in use', () => {
+	for (const path of ['ui-neutrals', 'color-roles']) {
 		for (const mode of modes) {
-			it(`${path} shows the value of each mode, each color as a swatch with no background around it, opened in ${mode}`, async () => {
+			it(`${path} puts light and dark side by side in every comparison, opened in ${mode}`, async () => {
 				const page = await read(mode, path);
 				try {
-					const found = await page.raw.evaluate(() => {
-						const clear = (node: Element) => getComputedStyle(node).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(node).backgroundImage === 'none';
-						const rows = [...document.querySelectorAll('main tbody tr')].filter((row) => row.querySelector('.tone[data-mode="dark"]'));
-						const painted: string[] = [];
-						for (const tone of document.querySelectorAll('main table .tone'))
-							for (let node: Element | null = tone; node && node.tagName !== 'MAIN'; node = node.parentElement) if (!clear(node)) painted.push(`${(tone as HTMLElement).dataset.token} ${node.tagName.toLowerCase()}.${node.className}`);
-						return {
-							rows: rows.map((row) => [...row.querySelectorAll<HTMLElement>('.tone')].map((tone) => tone.dataset.mode)),
-							painted,
-							// A table is not a frame of one mode: it is read in the theme of the page, and so is everything in it
-							framed: document.querySelectorAll('main table [data-theme]').length,
-							swatches: [...document.querySelectorAll<HTMLElement>('main table .tone i')].map((swatch) => ({ round: getComputedStyle(swatch).borderTopLeftRadius, width: swatch.offsetWidth, height: swatch.offsetHeight }))
-						};
-					});
-					expect(found.rows).toEqual(Array.from({ length: count }, () => ['light', 'dark']));
-					expect(found.painted).toEqual([]);
-					expect(found.framed).toBe(0);
-					expect(found.swatches.length).toBeGreaterThanOrEqual(count);
-					for (const swatch of found.swatches) expect(swatch).toEqual({ round: '999px', width: 24, height: 24 });
+					const chips = await page.raw.$$eval('main .chip', (nodes) => nodes.map((chip) => [...chip.children].map((half) => ({ mode: (half as HTMLElement).dataset.mode!, top: half.getBoundingClientRect().top, left: half.getBoundingClientRect().left }))));
+					expect(chips.length).toBeGreaterThanOrEqual(7);
+					for (const [light, dark] of chips) {
+						expect([light.mode, dark.mode]).toEqual(['light', 'dark']);
+						expect(dark.top).toBe(light.top);
+						expect(dark.left).toBeGreaterThan(light.left);
+					}
 				} finally {
 					await page.close();
 				}
@@ -207,11 +196,10 @@ describe('the color tables, which keep both modes whatever the theme in use', ()
 
 describe('the color pages on a phone', () => {
 	for (const path of pages) {
-		it(`${path} does not scroll sideways at 360: its tables scroll inside the page`, async () => {
+		it(`${path} does not scroll sideways at 360`, async () => {
 			const page = await openManual(`foundations/${path}`, { width: 360, height: 760 });
 			try {
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-				expect(await page.raw.locator('.scroll').count()).toBeGreaterThan(0);
 			} finally {
 				await page.close();
 			}

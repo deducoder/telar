@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { label, type Mode, type Tone } from './color';
 
-	/** The value of one token in one mode: its swatch, the color it takes and the value. */
-	let { token, mode, tone }: { token: string; mode: Mode; tone: Tone } = $props();
+	/** The value of one token in one mode: its swatch, the color it takes and the value. `accent` names the accent a value belongs to. */
+	let { token, mode, tone, accent }: { token: string; mode: Mode; tone: Tone; accent?: string } = $props();
 </script>
 
-<span class="tone" data-token="--{token}" data-mode={mode} data-value={tone.value}>
+<span class="tone" data-token="--{token}" data-accent={accent} data-mode={mode} data-value={tone.value}>
 	{#if tone.color}<i style:background={tone.value}></i>{/if}
 	<span>{#if tone.from}<b>{label(tone.from)}</b>{/if}<code>{tone.value}</code></span>
 </span>
