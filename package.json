@@ -6,8 +6,16 @@
 	"files": [
 		"dist/tokens.css",
 		"dist/svelte",
-		"styles/telar.css"
+		"styles/telar.css",
+		"styles/pieces.json",
+		"styles/deprecated.json",
+		"tokens/deprecated.json",
+		"check/*.js",
+		"check/removed.json"
 	],
+	"bin": {
+		"telar-check": "check/telar-check.js"
+	},
 	"exports": {
 		"./tokens.css": "./dist/tokens.css",
 		"./telar.css": "./styles/telar.css",
