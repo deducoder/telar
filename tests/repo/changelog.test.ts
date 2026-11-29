@@ -25,7 +25,8 @@ describe('the changelog of Telar', () => {
 	it('goes from the newest to the oldest, with v0.8.0 and v0.7.0, and what is not released yet on top', () => {
 		const titles = sections.map((one) => one.title);
 		expect(titles).toEqual(expect.arrayContaining(['v0.8.0', 'v0.7.0']));
-		expect(titles.indexOf('v0.8.0')).toBeLessThan(titles.indexOf('v0.7.0'));
+		const versions = titles.filter((one) => one !== 'Unreleased');
+		expect(versions).toEqual([...new Set(versions)].sort((a, b) => b.localeCompare(a, 'en', { numeric: true })));
 		// Between a release and its first change there is nothing unreleased
 		expect(titles.lastIndexOf('Unreleased')).toBeLessThanOrEqual(0);
 	});

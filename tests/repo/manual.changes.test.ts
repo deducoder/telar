@@ -29,6 +29,12 @@ describe('the reader of the changelog, for the manual', () => {
 		expect(() => parseChangelog('# Changelog\n\n## v0.8.0\n\n- Sin lista.\n')).toThrow('- Sin lista.');
 	});
 
+	it('fails marks it would show as they are written, outside code', () => {
+		for (const line of ['- **Importante:** revisa.', '- ![imagen](a.png)', '- Ver <https://example.com>.'])
+			expect(() => parseChangelog(`# Changelog\n\n## v0.8.0\n\n### Added\n\n${line}\n`), line).toThrow(line);
+		expect(() => parseChangelog('# Changelog\n\n## v0.8.0\n\n### Added\n\n- El código `a ** b` y `<div>` sí se muestra.\n')).not.toThrow();
+	});
+
 	it('tells the text from the code and the links of a line', () => {
 		expect(inline('Usa `t-new`, o ``- `x`: y.``, ver [las notas](https://example.com/n).')).toEqual([
 			{ text: 'Usa ' },

@@ -18,23 +18,23 @@
 <FoundationPage lede="Qué cambia en cada versión de Telar y qué revisar en un producto antes de subir.">
 	<div class="changelog" data-changelog>
 		<div class="intro">
-			{#each intro as paragraph (paragraph)}
+			{#each intro as paragraph, at (at)}
 				<p>{@render line(paragraph)}</p>
 			{/each}
 		</div>
-		{#each versions as version (version.title)}
+		{#each versions as version, at (at)}
 			<section>
 				<h2>{version.title}</h2>
-				{#each version.lists as list (list.title)}
+				{#each version.lists as list, at (at)}
 					<!-- An h4, so the lists that repeat in each version stay out of "On this page" -->
 					<h4>{list.title}</h4>
 					<ul class="items">
-						{#each list.items as item (item.text)}
+						{#each list.items as item, at (at)}
 							<li>
 								{@render line(item.text)}
 								{#if item.details.length}
 									<ul class="details">
-										{#each item.details as detail (detail)}
+										{#each item.details as detail, at (at)}
 											<li>{@render line(detail)}</li>
 										{/each}
 									</ul>
