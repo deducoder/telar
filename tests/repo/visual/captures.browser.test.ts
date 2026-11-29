@@ -1,6 +1,6 @@
 import type { Page } from 'playwright';
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness } from '../browser/harness';
+import { closeHarness, openFixture } from '../browser/harness';
 import { captures, takeCapture } from './captures';
 
 afterAll(closeHarness);
@@ -75,4 +75,19 @@ describe('the states a gallery opens with a tap', () => {
 		const [drawn, repainted] = [await takeCapture(capture), await takeCapture(capture, repaintSheet)];
 		expect(repainted.equals(drawn)).toBe(false);
 	}, 120000);
+});
+
+describe('the windows of SidePanel', () => {
+	it('write the content of a sheet in the family and the color of the text, as a product does', async () => {
+		for (const theme of ['light', 'dark'] as const) {
+			const page = await openFixture('SidePanelPiece', { theme, width: 390, height: 640 });
+			try {
+				const content = await page.style('.t-sheet p', ['fontFamily', 'color']);
+				expect(content.fontFamily, theme).toContain('IBM Plex Sans');
+				expect(content.color, theme).toBe((await page.style('.telar', ['color'])).color);
+			} finally {
+				await page.close();
+			}
+		}
+	}, 60000);
 });
