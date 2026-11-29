@@ -38,6 +38,9 @@ export function exportsOutsideEntries(pkg: { exports?: Record<string, unknown> }
 /** The helpers a product imports by a path of their own. */
 export const PUBLIC_HELPERS = ['hold.js', 'theme-boot.js'];
 
+/** The helpers that any component may use, so they live in `shared/` before the first one does. */
+export const FOR_EVERY_COMPONENT = ['deprecated.ts'];
+
 /** Who imports each helper of `components/` (a source that is not a component), by their paths from that folder. */
 function helperImporters(root: string): Map<string, string[]> {
 	const sources = componentSources(root).filter(({ name }) => /\.(svelte|ts|js)$/.test(name));
@@ -53,11 +56,11 @@ function helperImporters(root: string): Map<string, string[]> {
 	return found;
 }
 
-/** Helpers on the wrong side of `components/shared/`: a public one or one that several files use goes there, and no other. */
+/** Helpers on the wrong side of `components/shared/`: a public one, one for every component or one that several files use goes there, and no other. */
 export function helpersOutOfPlace(root: string): string[] {
 	return [...helperImporters(root)]
 		.filter(([path, importers]) => {
-			const shared = PUBLIC_HELPERS.includes(path.split('/').pop()!) || new Set(importers).size > 1;
+			const shared = [...PUBLIC_HELPERS, ...FOR_EVERY_COMPONENT].includes(path.split('/').pop()!) || new Set(importers).size > 1;
 			return shared !== path.startsWith('shared/');
 		})
 		.map(([path]) => `components/${path}`)

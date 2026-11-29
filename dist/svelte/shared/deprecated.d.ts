@@ -1,0 +1,18 @@
+/** A public name that was renamed and keeps working for one version: what the warning tells the product. */
+export interface Deprecation {
+    component: string;
+    /** The prop that is deprecated. */
+    name: string;
+    /** What to use instead. */
+    replacement: string;
+    /** The version that removes it, `0.10.0`: the next one after the version that deprecates it. */
+    removedIn: string;
+}
+/** Whether the product runs in development, the only place where a deprecated prop warns. The tests of production turn it off. */
+export declare const mode: {
+    development: boolean;
+};
+/** Warns, once and only in development, that a prop is deprecated. The component keeps working with the old name. */
+export declare function deprecated({ component, name, replacement, removedIn }: Deprecation): void;
+/** Lets a prop warn again: for the tests, which share one page. */
+export declare const forgetDeprecations: () => void;
