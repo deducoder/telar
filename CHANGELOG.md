@@ -12,11 +12,20 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
-- Nada todavía.
+- La página Public API del manual y `styles/pieces.json` dicen de cada clase `t-*` si es pública o interna.
+- Un nombre público que se deprecie sigue funcionando una versión más: un prop avisa una vez en la consola, solo en desarrollo, con su reemplazo, y una clase o un token se ven igual que el suyo.
+- La página Changes del manual muestra este archivo.
 
 ### Changed
 
-- Nada todavía.
+- Telar solo promete mantener lo público.
+  - Antes: no se decía qué clases de `telar.css` podía usar un producto y cuáles eran de los componentes.
+  - Después: cada clase es pública o interna, y una interna puede cambiar o desaparecer sin migración.
+  - Revisa: tu marcado, tu CSS y tus pruebas que usan una clase marcada como interna en la página Public API.
+- `hold.js` y `theme-boot.js` se publican en `dist/svelte/shared/`.
+  - Antes: estaban en `node_modules/telar/dist/svelte/`.
+  - Después: están en `node_modules/telar/dist/svelte/shared/`; `telar/hold.js`, `telar/theme-boot.js` y los imports de componentes no cambian.
+  - Revisa: los scripts o la configuración que copian esos dos archivos por su ruta en `node_modules`.
 
 ### Breaking
 
