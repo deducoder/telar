@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
-import { overprint, show, tokens, type Mode } from './playground/manual/color/color';
+import { overprint, roleContrast, show, tokens, tone, type Mode } from './playground/manual/color/color';
 
 afterAll(closeHarness);
 
@@ -113,4 +113,88 @@ describe('the brand rule (TELAR-278)', () => {
 			await page.close();
 		}
 	}, 60000);
+});
+
+/** The text of each of the pages asked, with the spaces of the source as one. */
+async function texts(paths: string[]) {
+	const found: Record<string, string> = {};
+	for (const path of paths) {
+		const page = await openManual(`foundations/${path}`, { width: 390, height: 844, touch: true });
+		try {
+			found[path] = (await page.raw.textContent('main'))!.replace(/\s+/g, ' ');
+		} finally {
+			await page.close();
+		}
+	}
+	return found;
+}
+
+/** The pages a page sends the person to for what it does not tell, in order. */
+const sent = (page: Awaited<ReturnType<typeof openManual>>) => page.raw.$$eval('main .see a', (links) => links.map((link) => new URL((link as HTMLAnchorElement).href).searchParams.get('doc')));
+
+describe('the interface colors (TELAR-278)', () => {
+	it('tells what each state is for on its card, with icon and word in light and in dark side by side', async () => {
+		const page = await openManual('foundations/ui-neutrals', { width: 390, height: 844, touch: true });
+		try {
+			const cards = await page.raw.$$eval('[data-status]', (nodes) =>
+				nodes.map((card) => ({
+					name: (card as HTMLElement).dataset.status!,
+					use: card.querySelector('.about p')!.textContent!.trim(),
+					halves: [...card.querySelectorAll<HTMLElement>('.half')].map((half) => ({ mode: half.dataset.mode!, value: half.dataset.value!, icon: !!half.querySelector('svg'), word: half.querySelector('.state')!.textContent!.trim(), box: half.getBoundingClientRect().toJSON() as DOMRect }))
+				}))
+			);
+			expect(cards.map((card) => [card.name, card.use])).toEqual([
+				['danger', 'Errores y borrar.'],
+				['success', 'Confirmaciones.'],
+				['warning', 'Un estado que se espera o se resuelve (bloqueo, cuenta desactivada).'],
+				['info', 'Avisos y toasts informativos. Nunca una acción.']
+			]);
+			const ratios = await page.raw.$$eval('[data-status] [data-ratio]', (nodes) => nodes.map((node) => [node.closest<HTMLElement>('[data-status]')!.dataset.status!, (node as HTMLElement).dataset.mode!, Number((node as HTMLElement).dataset.ratio), (node as HTMLElement).dataset.pass] as const));
+			expect(ratios).toHaveLength(8);
+			for (const [name, mode, measured, pass] of ratios) {
+				expect(measured, `${mode} ${name}`).toBeCloseTo(roleContrast(tokens, name, mode as Mode)!.ratio, 6);
+				expect(pass, `${mode} ${name}`).toBe('true');
+			}
+			for (const card of cards) {
+				expect(card.halves.map((half) => half.mode), card.name).toEqual(['light', 'dark']);
+				expect(card.halves[0].box.top).toBe(card.halves[1].box.top);
+				expect(card.halves[1].box.left).toBeGreaterThan(card.halves[0].box.left);
+				for (const half of card.halves) {
+					expect(half.value).toBe(tone(tokens, card.name, half.mode as Mode).value);
+					expect(half.icon, card.name).toBe(true);
+					expect(half.word.length, card.name).toBeGreaterThan(0);
+				}
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('shows the three card tints, each with its two primitives, and sends to the pages that tell the rest', async () => {
+		const page = await openManual('foundations/ui-neutrals', { width: 390, height: 844, touch: true });
+		try {
+			const tints = await page.raw.$$eval('[data-tint-card]', (nodes) => nodes.map((card) => ({ token: card.querySelector('.token')!.textContent!.trim(), primitives: [...card.querySelectorAll('dd')].map((one) => one.textContent!.trim()), modes: [...card.querySelectorAll<HTMLElement>('.half')].map((half) => half.dataset.mode) })));
+			expect(tints).toEqual(['anil', 'teja', 'encino'].map((name) => ({ token: `--tint-${name}`, primitives: [`--${name}-tinte`, `--${name}-tinte-noche`], modes: ['light', 'dark'] })));
+			expect(await sent(page)).toEqual(['foundations/color-roles', 'foundations/accent-palette']);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('leaves each fact in one page only', async () => {
+		const found = await texts(['brand-palette', 'ui-neutrals', 'color-roles', 'accent-palette', 'accessibility']);
+		const homes: [string, string][] = [
+			['Teja y Encino aparecen como tinte o bloque, nunca como estado.', 'ui-neutrals'],
+			['Éxito, Advertencia e Información solo dicen su estado.', 'ui-neutrals'],
+			['Errores y borrar.', 'ui-neutrals'],
+			['Añil no pasa sobre Tinta, así que en oscuro es Añil claro', 'accent-palette'],
+			['Un color que hay que distinguir también cambia de claridad, no solo de tono.', 'accessibility'],
+			['ni lleva texto', 'color-roles']
+		];
+		for (const [fact, home] of homes) expect(Object.keys(found).filter((path) => found[path].includes(fact)), fact).toEqual([home]);
+		expect(found.accessibility).toContain('error, éxito, advertencia e información llevan icono y texto');
+		expect(found['brand-palette']).not.toContain('Teja no es el color de error');
+		expect(found['ui-neutrals']).not.toContain('Roles in light');
+		expect(found['color-roles']).not.toContain('Nunca solo por color');
+	}, 180000);
 });

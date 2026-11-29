@@ -18,6 +18,7 @@
 <ColorPage lede="Nueve acentos que cualquier producto puede usar como accent. Cada uno trae su valor claro y su valor oscuro, y los dos pasan 4.5:1 con su texto encima. Hover, presionado y tinte de selección no se guardan: salen del acento.">
 	<section>
 		<h2>Palette</h2>
+		<p>El acento por defecto es Añil. Añil no pasa sobre Tinta, así que en oscuro es Añil claro (<code>--anil-claro</code>).</p>
 		<p>Cada acento con su token, su valor claro y su valor oscuro, y el contraste del texto que va encima: Papel en claro, Tinta en oscuro.</p>
 		<div class="scroll">
 			<table>

@@ -89,7 +89,6 @@
 			<li><b>Cinco nombres, y no más</b><span>Solo estos cinco tienen nombre de marca. Un color nuevo de marca es una decisión de identidad, no de interfaz.</span></li>
 			<li><b>Un acento por pieza</b><span>Papel ≈ 60 %, Tinta para leer, un solo acento por pieza. Teja y Encino no compiten con Añil en la misma composición.</span></li>
 			<li><b>Impreso tal cual, en pantalla por roles</b><span>Impresos y redes usan estos cinco tal cual. En pantalla se usan a través de los roles del sistema (Color roles), nunca directo.</span></li>
-			<li><b>Teja no es error</b><span>Teja no es el color de error: el error es <code>danger</code>, un rojo propio.</span></li>
 		</ol>
 	</section>
 </ColorPage>

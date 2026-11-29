@@ -139,7 +139,7 @@
 		<ul class="rules">
 			<li>Elementos reales: <code>button</code>, <code>a href</code>, <code>input</code> con su <code>label</code>. Nunca un <code>div</code> con clic.</li>
 			<li>Botón solo de icono: siempre con <code>aria-label</code> y con su etiqueta visible (ver Icon button labels). Icono decorativo: <code>aria-hidden</code>.</li>
-			<li>Ningún estado depende solo del color: error, éxito y advertencia llevan icono y texto. Un enlace dentro de un párrafo lleva siempre su línea; suelto puede ir sin ella (01 Buttons, Link).</li>
+			<li>Ningún estado depende solo del color: error, éxito, advertencia e información llevan icono y texto. Un color que hay que distinguir también cambia de claridad, no solo de tono. Un enlace dentro de un párrafo lleva siempre su línea; suelto puede ir sin ella (01 Buttons, Link).</li>
 			<li>Deshabilitado sin opacidad: <code>line</code> con <code>text-muted</code>. Si algo no se puede usar, se dice por qué.</li>
 			<li>El error de un campo va debajo de él, enlazado con <code>aria-describedby</code>, y el foco va al primer campo con error.</li>
 			<li>Con <code>prefers-reduced-motion</code> los desplazamientos pasan a 0 y las duraciones a 120 ms.</li>
