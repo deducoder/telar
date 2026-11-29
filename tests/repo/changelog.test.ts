@@ -1,0 +1,31 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const log = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
+
+/** Each `## ` section of the changelog: its title and the text under it. */
+const sections = log
+	.split(/^## /m)
+	.slice(1)
+	.map((part) => ({ title: part.slice(0, part.indexOf('\n')).trim(), body: part.slice(part.indexOf('\n') + 1) }));
+
+describe('the changelog of Telar', () => {
+	it('gives every version the lists Added, Changed, Breaking and Deprecated, in that order, none of them empty', () => {
+		for (const { title, body } of sections) {
+			const lists = body.split(/^### /m).slice(1);
+			expect(lists.map((list) => list.split('\n')[0]), title).toEqual(['Added', 'Changed', 'Breaking', 'Deprecated']);
+			for (const list of lists) expect(list, `${title} ${list.split('\n')[0]}`).toMatch(/^- /m);
+		}
+	});
+
+	it('goes from the newest to the oldest, with v0.8.0 and v0.7.0, and what is not released yet on top', () => {
+		const titles = sections.map((one) => one.title);
+		expect(titles).toEqual(expect.arrayContaining(['v0.8.0', 'v0.7.0']));
+		expect(titles.indexOf('v0.8.0')).toBeLessThan(titles.indexOf('v0.7.0'));
+		// Between a release and its first change there is nothing unreleased
+		expect(titles.lastIndexOf('Unreleased')).toBeLessThanOrEqual(0);
+	});
+});
