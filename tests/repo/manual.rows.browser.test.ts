@@ -5,7 +5,6 @@ import { closeHarness, openManual } from './browser/harness';
 afterAll(closeHarness);
 
 interface Room {
-	page: string;
 	text: string;
 	top: number;
 	bottom: number;
@@ -20,21 +19,28 @@ const ROOMS = `[...document.querySelectorAll('[data-stage] .t-group')].filter((g
 	return { text: rows[0].textContent.trim(), top: Math.round(first.top - o.top), bottom: Math.round(o.bottom - last.bottom), left: Math.round(first.left - o.left), right: Math.round(o.right - first.right) };
 })`;
 
+/** The pages whose examples draw link rows. */
+const drawing = ['components/lists', 'components/sheets'];
+
 describe('link rows in the examples of the manual', () => {
-	it('leave the same room on every side of their shape', async () => {
-		const found: Room[] = [];
-		for (const { path } of [...boards, ...offCanvas]) {
+	// One case for each page: each one opens a page and waits for it, and all of them in one case do not fit in its time limit
+	for (const { path } of [...boards, ...offCanvas]) {
+		it(`leave the same room on every side of their shape in ${path}, if it draws them`, async () => {
 			const page = await openManual(path, { width: 390, height: 844, touch: true });
 			try {
 				await page.raw.waitForSelector('[data-stage]');
 				await page.raw.waitForTimeout(500);
-				found.push(...(await page.raw.evaluate<Room[]>(ROOMS)).map((room) => ({ ...room, page: path })));
+				const found = await page.raw.evaluate<Room[]>(ROOMS);
+				// Lists and Sheets draw them, and no other page does
+				expect(found.length > 0).toBe(drawing.includes(path));
+				expect(found.filter((room) => new Set([room.top, room.bottom, room.left, room.right]).size > 1)).toEqual([]);
 			} finally {
 				await page.close();
 			}
-		}
-		// Lists and Sheets draw them
-		expect(new Set(found.map((room) => room.page))).toEqual(new Set(['components/lists', 'components/sheets']));
-		expect(found.filter((room) => new Set([room.top, room.bottom, room.left, room.right]).size > 1)).toEqual([]);
+		});
+	}
+
+	it('are looked for in the pages that draw them', () => {
+		expect([...boards, ...offCanvas].map((one) => one.path)).toEqual(expect.arrayContaining(drawing));
 	});
 });
