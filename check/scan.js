@@ -46,17 +46,25 @@ function written(name) {
 
 const PROP = /^[A-Z]\w*\.\w+$/;
 
+const INTERNAL = 'is an internal piece of Telar: take it out of your markup, CSS and tests';
+
 const reasonOf = ({ state, removedIn, replacedBy }) => `${state === 'removed' ? 'is removed' : 'is deprecated and removed'} in v${removedIn}: use ${replacedBy}`;
 
 /**
- * The uses in `paths` (files or folders) of what Telar removes or deprecates, and the files that could not be read.
+ * The uses in `paths` (files or folders) of what Telar removes or deprecates and of its internal pieces, and the files that
+ * could not be read.
  * @param {string[]} paths
  * @param {Names} names
  * @returns {Promise<{ uses: Use[], unreadable: Unreadable[] }>}
  */
 export async function scan(paths, names) {
 	const files = [...new Set((await Promise.all(paths.map(filesOf))).flat())].sort();
-	const wanted = names.gone.filter((one) => !PROP.test(one.name)).map((one) => ({ name: one.name, reason: reasonOf(one), pattern: written(one.name) }));
+	// A class that is both internal and going is told once, as going: that one has a replacement
+	const going = new Set(names.gone.map((one) => one.name));
+	const wanted = [
+		...names.gone.filter((one) => !PROP.test(one.name)).map((one) => ({ name: one.name, reason: reasonOf(one) })),
+		...names.internal.filter((name) => !going.has(name)).map((name) => ({ name, reason: INTERNAL }))
+	].map((one) => ({ ...one, pattern: written(one.name) }));
 	const props = new Map(names.gone.filter((one) => PROP.test(one.name)).map((one) => [one.name, reasonOf(one)]));
 	/** @type {Use[]} */
 	const uses = [];

@@ -119,3 +119,24 @@ describe('telar-check finds the props a product passes', () => {
 		expect((await scan([dir], props)).unreadable.map((one) => one.file)).toEqual([join(dir, 'bad.svelte')]);
 	});
 });
+
+describe('telar-check finds the internal pieces a product uses', () => {
+	const internal = { gone: [old('t-sheet-old', 't-sheet')], internal: ['t-area', 't-sheet-head', 't-sheet-old'] };
+
+	it('lists each one in the markup, the CSS and the tests, with its file and line', async () => {
+		const reason = 'is an internal piece of Telar: take it out of your markup, CSS and tests';
+		expect(
+			await found(
+				{
+					'src/a.svelte': '<div>\n<div class="t-sheet-head"></div>\n</div>\n<style>\n:global(.t-area) { gap: 0 }\n</style>\n',
+					'tests/a.spec.ts': "\nawait page.locator('.t-sheet-head').click();\n"
+				},
+				internal
+			)
+		).toEqual([`src/a.svelte:2 t-sheet-head ${reason}`, `src/a.svelte:5 t-area ${reason}`, `tests/a.spec.ts:2 t-sheet-head ${reason}`]);
+	});
+
+	it('leaves alone a public class and a class of the product, and tells what is removed only once', async () => {
+		expect(await found({ 'a.css': '.t-btn, .t-sheet, .t-area-mine, .t-sheet-header { }\n.t-sheet-old { }\n' }, internal)).toEqual(['a.css:2 t-sheet-old is removed in v0.10.0: use t-sheet']);
+	});
+});
