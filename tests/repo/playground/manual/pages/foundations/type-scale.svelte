@@ -4,6 +4,7 @@
 
 <script lang="ts">
 	import ColorPage from '../../color/ColorPage.svelte';
+	import See from '../../color/See.svelte';
 	import Modes from '../../foundations/Modes.svelte';
 	import Sample from '../../foundations/Sample.svelte';
 	import { scales, sizeOf, tokens } from '../../foundations/foundations';
@@ -50,7 +51,7 @@
 		code: 'Bloques y fragmentos de código.'
 	};
 	const heads: Record<string, { title: string; lede: string }> = {
-		interface: { title: 'Interface scale', lede: 'Títulos en --font-title, todo lo demás en --font-text. Así un producto cambia el par sin tocar la escala.' },
+		interface: { title: 'Interface scale', lede: 'Títulos en --font-title, todo lo demás en --font-text.' },
 		editorial: { title: 'Editorial scale', lede: 'Un solo peso, Regular, todo en serif. Entre paréntesis, el tamaño en móvil.' },
 		data: { title: 'Data', lede: '' }
 	};
@@ -63,23 +64,20 @@
 		<section>
 			<h2>{heads[scale.name].title}</h2>
 			{#if heads[scale.name].lede}<p>{heads[scale.name].lede}</p>{/if}
-			<div class="scroll">
-				<table>
-					<thead>
-						<tr><th>Style</th><th>Sample</th><th>Size</th><th>Use</th></tr>
-					</thead>
-					<tbody>
-						{#each scale.styles as style (style.name)}
-							<tr data-style={style.name}>
-								<td><code>{style.name}</code></td>
-								<td class="sampled"><Sample {style} text={texts[style.name]} /></td>
-								<td class="size"><span data-size>{sizeOf(style)}</span>{#if style.mobile}<small> ({style.mobile})</small>{/if}</td>
-								<td>{uses[style.name]}{#if style.name === 'body'} Máximo {tokens.type.readingMeasure.characters} caracteres por línea.{/if}</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
+			<div class="grid">
+				{#each scale.styles as style (style.name)}
+					<article class="card" data-style={style.name}>
+						<div class="demo" class:head={style.name === 'table-head'}><Sample {style} text={texts[style.name]} /></div>
+						<div class="about">
+							<span class="meta"><code>{style.name}</code> <b><span data-size>{sizeOf(style)}</span>{#if style.mobile}<small> ({style.mobile})</small>{/if}</b></span>
+							<p data-use>{uses[style.name]}</p>
+						</div>
+					</article>
+				{/each}
 			</div>
+			{#if scale.name === 'interface'}
+				<See items={[{ what: 'Cómo cambia un producto el par de familias', path: 'foundations/typography', where: 'Typography' }]} />
+			{/if}
 		</section>
 	{/each}
 
@@ -97,20 +95,42 @@
 
 	<section>
 		<h2>Rules</h2>
-		<ul class="rules">
-			<li>Un producto usa la escala de interfaz. La editorial entra solo en páginas de lectura (sitio, ayuda, legales largos).</li>
-			<li>Nada por debajo de {tokens.type.minSize.replace('px', ' px')}. Las etiquetas de {tokens.type.minSize.replace('px', ' px')} también pasan 4.5:1.</li>
-			<li>Cuerpo de lectura: máximo {tokens.type.readingMeasure.characters} caracteres por línea.</li>
-			<li>Ningún texto se corta con puntos suspensivos; crece hacia abajo. Excepción: el toast.</li>
-		</ul>
+		<ol class="rules">
+			<li><b>Interfaz por defecto</b><span>Un producto usa la escala de interfaz. La editorial entra solo en páginas de lectura (sitio, ayuda, legales largos).</span></li>
+			<li><b>Nada bajo {tokens.type.minSize.replace('px', ' px')}</b><span>Nada por debajo de {tokens.type.minSize.replace('px', ' px')}.</span></li>
+			<li><b>Líneas de {tokens.type.readingMeasure.characters}</b><span>Cuerpo de lectura: máximo {tokens.type.readingMeasure.characters} caracteres por línea.</span></li>
+		</ol>
+		<See items={[{ what: 'El contraste que piden las etiquetas y el texto que no se corta', path: 'foundations/accessibility', where: 'Accessibility' }]} />
 	</section>
 </ColorPage>
 
 <style>
-	.sampled {
-		min-width: 200px;
+	.demo {
+		display: flex;
+		align-items: center;
+		min-height: 96px;
+		min-width: 0;
+		padding: 16px;
+		border-radius: 22px;
+		border: 1px solid var(--line);
 	}
-	.size {
+	.demo.head {
+		background: var(--surface-alt);
+	}
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 4px 12px;
+	}
+	.meta b {
+		font-weight: 500;
+		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
+	}
+	.meta small {
+		font-weight: 400;
+		color: var(--text-muted);
 	}
 </style>

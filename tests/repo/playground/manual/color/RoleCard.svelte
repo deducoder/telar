@@ -109,20 +109,9 @@
 		line-height: 20px;
 		color: var(--text-muted);
 	}
-	dl {
-		display: grid;
-		grid-template-columns: 52px minmax(0, 1fr);
-		gap: 4px 8px;
-		margin: 0;
+	.card :global(.about dl) {
 		font-size: 13px;
 		line-height: 18px;
-	}
-	dt {
-		color: var(--text-muted);
-	}
-	dd {
-		margin: 0;
-		overflow-wrap: anywhere;
 	}
 	.pairname {
 		color: var(--text-muted);

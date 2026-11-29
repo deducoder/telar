@@ -83,6 +83,22 @@
 		font-size: 15px;
 		line-height: 22px;
 	}
+	/* A card lists what it holds as a label and its value */
+	.color :global(.about dl) {
+		display: grid;
+		grid-template-columns: 52px minmax(0, 1fr);
+		gap: 4px 8px;
+		margin: 0;
+		font-size: 14px;
+		line-height: 22px;
+	}
+	.color :global(.about dt) {
+		color: var(--text-muted);
+	}
+	.color :global(.about dd) {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
 	.color :global(.token) {
 		color: var(--text-muted);
 	}

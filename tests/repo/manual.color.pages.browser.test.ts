@@ -54,7 +54,7 @@ describe('the frame of the color pages (TELAR-278)', () => {
 });
 
 describe('the frame the color pages share with other foundations', () => {
-	for (const path of ['space', 'typography', 'type-scale', 'radius', 'layout', 'motion']) {
+	for (const path of ['space', 'radius', 'layout', 'motion']) {
 		it(`${path} keeps its rules as a list, and nothing in it is drawn as a color card`, async () => {
 			const page = await openManual(`foundations/${path}`, { width: 390, height: 844, theme: 'light', touch: true });
 			try {

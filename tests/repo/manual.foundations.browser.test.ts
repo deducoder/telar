@@ -15,18 +15,25 @@ describe('Typography', () => {
 			const page = await read('typography', mode);
 			try {
 				expect(await page.raw.textContent('h1')).toBe('Typography');
-				const rows = await page.raw.$$eval('tr[data-font]', (nodes) => nodes.map((row) => ({ token: (row as HTMLElement).dataset.font!, value: row.querySelector('[data-value]')!.getAttribute('data-value')!, shown: row.querySelector('[data-value]')!.textContent! })));
-				expect(rows.map((row) => row.token)).toEqual(['--font-title', '--font-text', '--font-mono']);
+				const cards = await page.raw.$$eval('article[data-font]', (nodes) =>
+					nodes.map((node) => ({
+						token: (node as HTMLElement).dataset.font!,
+						value: node.querySelector('[data-value]')!.getAttribute('data-value')!,
+						shown: node.querySelector('[data-value]')!.textContent!,
+						family: getComputedStyle(node.querySelector('.aa')!).fontFamily.replace(/"/g, ''),
+						color: getComputedStyle(node.querySelector('.aa')!).color
+					}))
+				);
+				expect(cards.map((card) => card.token)).toEqual(['--font-title', '--font-text', '--font-mono']);
 				for (const [index, voice] of voices(tokens).entries()) {
-					expect(rows[index].value).toBe(voice.value);
-					expect(rows[index].shown).toBe(voice.value);
+					expect(cards[index].value).toBe(voice.value);
+					expect(cards[index].shown).toBe(voice.value);
+					// The sample is set in the very font the token holds
+					expect(cards[index].family).toBe(voice.value.replace(/"/g, ''));
+					// It is there once, in the theme the page is open in: the text of a theme is the surface of the other
+					expect(cards[index].color).toBe(rgb(surfaces[mode === 'light' ? 'dark' : 'light']));
 				}
-				// The example is there once, in the theme the page is open in
-				const panels = await page.raw.$$eval('[data-example="families"][data-panel]', (nodes) => nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, background: getComputedStyle(node).backgroundColor, samples: [...node.querySelectorAll('.aa')].map((sample) => getComputedStyle(sample).fontFamily) })));
-				expect(panels.map((panel) => panel.mode)).toEqual([mode]);
-				expect(panels[0].background).toBe(rgb(surfaces[mode]));
-				// The sample is set in the very font the token holds
-				for (const panel of panels) expect(panel.samples.map((family) => family.replace(/"/g, ''))).toEqual(voices(tokens).map((voice) => voice.value.replace(/"/g, '')));
+				expect(await page.raw.$eval('.telar', (node) => getComputedStyle(node).backgroundColor)).toBe(rgb(surfaces[mode]));
 				expect(await fits(page)).toBe(true);
 			} finally {
 				await page.close();
@@ -51,7 +58,7 @@ describe('Typography', () => {
 			const page = await read('typography', mode, 390, 844);
 			try {
 				expect(await fits(page)).toBe(true);
-				expect(await page.raw.locator('[data-example="families"][data-panel]').count()).toBe(1);
+				expect(await page.raw.locator('article[data-font] .aa').count()).toBe(3);
 			} finally {
 				await page.close();
 			}
@@ -66,7 +73,7 @@ describe('Type scale', () => {
 		const page = await read('type-scale', 'light');
 		try {
 			expect(await page.raw.textContent('h1')).toBe('Type scale');
-			const rows = await page.raw.$$eval('tr[data-style]', (nodes) =>
+			const rows = await page.raw.$$eval('article[data-style]', (nodes) =>
 				nodes.map((row) => {
 					const sample = row.querySelector('.sample') as HTMLElement;
 					const live = getComputedStyle(sample);
@@ -108,7 +115,7 @@ describe('Type scale', () => {
 	it('takes the phone size of the editorial scale at 390, and does not scroll sideways', async () => {
 		const page = await read('type-scale', 'light', 390, 844);
 		try {
-			const display = await page.raw.$eval('tr[data-style="display"] .sample', (node) => [getComputedStyle(node).fontSize, getComputedStyle(node).lineHeight]);
+			const display = await page.raw.$eval('article[data-style="display"] .sample', (node) => [getComputedStyle(node).fontSize, getComputedStyle(node).lineHeight]);
 			expect(display).toEqual(['44px', '48px']);
 			expect(await fits(page)).toBe(true);
 		} finally {
@@ -116,7 +123,7 @@ describe('Type scale', () => {
 		}
 		const wide = await read('type-scale', 'light');
 		try {
-			expect(await wide.raw.$eval('tr[data-style="display"] .sample', (node) => getComputedStyle(node).fontSize)).toBe('72px');
+			expect(await wide.raw.$eval('article[data-style="display"] .sample', (node) => getComputedStyle(node).fontSize)).toBe('72px');
 		} finally {
 			await wide.close();
 		}

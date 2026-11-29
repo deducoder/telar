@@ -183,18 +183,4 @@
 		font: 400 17px/22px var(--font-title);
 		text-align: center;
 	}
-	dl {
-		display: grid;
-		grid-template-columns: 52px minmax(0, 1fr);
-		gap: 4px 8px;
-		margin: 0;
-		font-size: 14px;
-		line-height: 22px;
-	}
-	dt {
-		color: var(--text-muted);
-	}
-	dd {
-		margin: 0;
-	}
 </style>
