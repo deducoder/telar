@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { componentSources } from './components';
 import { INLINE_PIECES } from './playground/inline';
 import { offCanvas } from './playground/manual/components';
 
@@ -151,14 +152,16 @@ describe('README says how to set the mode before the first paint', () => {
 describe('README says how to import each component and which texts the product passes', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 	const components = section(readme, 'Components');
-	const names = readdirSync(join(root, 'components'))
-		.filter((file) => file.endsWith('.svelte'))
-		.map((file) => file.replace('.svelte', ''))
-		.sort();
+	const files = new Map(
+		componentSources(root)
+			.filter(({ name }) => name.endsWith('.svelte'))
+			.map(({ name, path }) => [name.replace('.svelte', ''), path])
+	);
+	const names = [...files.keys()].sort();
 
 	/** The props of a component that the product has to pass: the ones with no `?`, children aside. */
 	function requiredProps(name: string): string[] {
-		const source = readFileSync(join(root, 'components', `${name}.svelte`), 'utf8');
+		const source = readFileSync(join(root, 'components', files.get(name)!), 'utf8');
 		const body = source.match(/interface Props[^{]*\{([\s\S]*?)\n\t\}/)?.[1] ?? '';
 		return [...body.matchAll(/^\t\t(\w+): /gm)].map((match) => match[1]).filter((prop) => prop !== 'children');
 	}
@@ -775,7 +778,7 @@ describe('README lists the CSS-only pieces and points to the manual for their ma
 	it('names the pieces of the table that also have a component, which exists', () => {
 		expect(pieces).toContain('No tienen componente, salvo Button (`Button`), Public page header (`PubHead`) y Card with actions (`Card`); de esas tres, aquí van sus clases.');
 		expect(pieces).not.toContain('contenedores: no tienen componente');
-		expect(readdirSync(join(root, 'components'))).toEqual(expect.arrayContaining(['Button.svelte', 'PubHead.svelte', 'Card.svelte']));
+		expect(componentSources(root).map(({ name }) => name)).toEqual(expect.arrayContaining(['Button.svelte', 'PubHead.svelte', 'Card.svelte']));
 	});
 
 	it('draws every class of the table in one of those places', () => {
