@@ -105,7 +105,7 @@ describe('the static playground', () => {
 });
 
 describe('the root of the playground, on a phone', () => {
-	const pieces: string[] = JSON.parse(readFileSync(join(here, '..', '..', '..', 'styles', 'pieces.json'), 'utf8'));
+	const pieces: string[] = Object.keys(JSON.parse(readFileSync(join(here, '..', '..', '..', 'styles', 'pieces.json'), 'utf8')));
 
 	async function openRoot(scheme: 'light' | 'dark' = 'light', query = '') {
 		const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme, hasTouch: true });
@@ -317,7 +317,7 @@ describe('the pieces of the playground, with every state named', () => {
 		const block = source.match(/export const piece = \{([\s\S]*?)\n\t\};/)![1];
 		return { title: block.match(/title: '([^']+)'/)![1], states: [...(block.match(/states: \[([\s\S]*?)\]/)![1]).matchAll(/'([^']+)'/g)].map((state) => state[1]) };
 	};
-	const pieces: string[] = JSON.parse(readFileSync(join(here, '..', '..', '..', 'styles', 'pieces.json'), 'utf8'));
+	const pieces: string[] = Object.keys(JSON.parse(readFileSync(join(here, '..', '..', '..', 'styles', 'pieces.json'), 'utf8')));
 
 	async function openPiece(name: string, scheme: 'light' | 'dark' = 'light') {
 		const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme, hasTouch: true });

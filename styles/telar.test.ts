@@ -7,11 +7,21 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 
 describe('telar.css pieces from the canvas', () => {
 	const css = readFileSync(join(here, 'telar.css'), 'utf8');
-	const expected: string[] = JSON.parse(readFileSync(join(here, 'pieces.json'), 'utf8'));
+	const scopes: Record<string, unknown> = JSON.parse(readFileSync(join(here, 'pieces.json'), 'utf8'));
+	const expected = Object.keys(scopes);
+	const found = [...new Set([...css.matchAll(/\.(t-[a-z0-9_-]*[a-z0-9])/g)].map((match) => match[1]))].sort();
 
 	it('has the same .t-* pieces as the canvas', () => {
-		const found = [...new Set([...css.matchAll(/\.(t-[a-z0-9_-]*[a-z0-9])/g)].map((match) => match[1]))].sort();
 		expect(found).toEqual(expected);
+	});
+
+	it('says of each piece whether it is public or internal, and names the one that does not', () => {
+		const missing = found.filter((name) => !(name in scopes));
+		expect(missing, `in telar.css but not in pieces.json: ${missing.join(', ')}`).toEqual([]);
+		const unsaid = expected.filter((name) => scopes[name] !== 'public' && scopes[name] !== 'internal');
+		expect(unsaid, `in pieces.json without public or internal: ${unsaid.join(', ')}`).toEqual([]);
+		expect(Object.values(scopes).filter((scope) => scope === 'public').length).toBeGreaterThan(0);
+		expect(Object.values(scopes).filter((scope) => scope === 'internal').length).toBeGreaterThan(0);
 	});
 
 	it('has no action fixed at the bottom of a sheet: the rule of 05b Sheets is the check in its head', () => {

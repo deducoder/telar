@@ -226,7 +226,7 @@ describe('README says how to import each component and which texts the product p
 	});
 
 	it('names only classes that telar.css has in the CSS-only pieces', () => {
-		const pieces: string[] = JSON.parse(readFileSync(join(root, 'styles', 'pieces.json'), 'utf8'));
+		const pieces: string[] = Object.keys(JSON.parse(readFileSync(join(root, 'styles', 'pieces.json'), 'utf8')));
 		const cssOnly = section(readme, 'CSS-only pieces');
 		const classes = [...cssOnly.matchAll(/`(t-[a-z0-9_-]*[a-z0-9])`/g)].map((match) => match[1]);
 		expect(classes.length).toBeGreaterThan(0);
@@ -692,7 +692,7 @@ describe('README says how the menu of the manual is made', () => {
 	it('says each page names its family, where the families are listed and which they are', () => {
 		expect(readme).toContain('exporta `page` con su `title`, su `group` (Start, Foundations o Components), su `family` y su `order` (su lugar en la familia; Start no lleva familia)');
 		expect(readme).toContain('Las familias y su orden están en un solo lugar, `families` de `tests/repo/playground/manual/routes.ts`');
-		expect(readme).toContain('en Foundations, Color, Tipografía, Forma y movimiento, y Pantallas y accesibilidad; en Components, Acciones y entrada, Contenido, Capas y avisos, y Estructura');
+		expect(readme).toContain('en Foundations, Color, Tipografía, Forma y movimiento, Pantallas y accesibilidad, y Contrato; en Components, Acciones y entrada, Contenido, Capas y avisos, y Estructura');
 	});
 
 	it('says the two sections fold, one open at a time, and how the menu opens', () => {
