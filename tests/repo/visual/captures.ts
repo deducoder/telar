@@ -15,17 +15,41 @@ const windows = [
 	{ width: 1280, height: 800, touch: false }
 ];
 
-/** Every piece of the playground in the two modes at the two widths: the captures that have an approved one. */
+/** What a gallery says of the states that are only seen after a tap: what is tapped, and what must then be there. */
+interface Gallery {
+	checks: Record<string, string>;
+	opens?: Record<string, string>;
+}
+const galleries = import.meta.glob<Gallery>('../playground/pieces/*.svelte', { eager: true, import: 'piece' });
+
+interface Opened {
+	state: string;
+	/** What is tapped inside the state, and what is inside it once it is open. */
+	opener: string;
+	shown: string;
+}
+
+/**
+ * Every piece of the playground, as its gallery is drawn and with each state it opens with a tap, in the two modes at the
+ * two widths: the captures that have an approved one.
+ */
 export const captures = readdirSync(folder('../playground/pieces/'))
 	.filter((file) => file.endsWith('.svelte'))
 	.map((file) => file.replace('.svelte', ''))
-	.flatMap((piece) =>
-		(['light', 'dark'] as const).flatMap((theme) =>
-			windows.map((window) => ({ piece, theme, ...window, name: captureName(piece, theme, window.width) }))
-		)
-	);
+	.flatMap((piece) => {
+		const { checks, opens = {} } = galleries[`../playground/pieces/${piece}.svelte`];
+		const states: (Opened | undefined)[] = [undefined, ...Object.entries(opens).map(([state, opener]) => ({ state, opener, shown: checks[state] }))];
+		return states.flatMap((opened) =>
+			(['light', 'dark'] as const).flatMap((theme) =>
+				windows.map((window) => ({ piece, theme, ...window, opens: opened, name: captureName(piece, theme, window.width, opened?.state) }))
+			)
+		);
+	});
 
 export type Capture = (typeof captures)[number];
+
+/** Waits for the animations that end, those of a layer that enters among them. */
+const atRest = () => document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== 'running');
 
 /**
  * Waits for the windows of a gallery, the iframes of the states that depend on the width of their window, to be at rest as
@@ -36,17 +60,23 @@ async function windowsDrawn(page: Page): Promise<void> {
 	for (const element of await page.locator('iframe').elementHandles()) {
 		const frame = (await element.contentFrame())!;
 		await frame.waitForSelector('html[data-ready="1"]', { state: 'attached' });
-		await frame.waitForFunction(
-			() => document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== 'running'),
-			undefined,
-			{ polling: 50 }
-		);
+		await frame.waitForFunction(atRest, undefined, { polling: 50 });
 		await frame.evaluate(() => document.fonts.ready.then(() => undefined));
 	}
 }
 
+/** Taps what opens a state, as a person would, and waits for what it opens. */
+async function open(page: Page, { state, opener, shown }: Opened): Promise<void> {
+	const inside = page.locator(`[data-state="${state}"]`);
+	await inside.locator(opener).first().click();
+	await inside.locator(shown).first().waitFor({ state: 'attached' });
+	// The pointer leaves what it tapped, so nothing is captured as hovered by chance
+	await page.mouse.move(0, 0);
+	await page.waitForFunction(atRest);
+}
+
 /** Draws a piece the way it is captured: in Chromium, at rest and with the families of the repo. */
-export async function takeCapture({ piece, theme, width, height, touch }: Capture, prepare?: (page: Page) => Promise<void>): Promise<Buffer> {
+export async function takeCapture({ piece, theme, width, height, touch, opens }: Capture, prepare?: (page: Page) => Promise<void>): Promise<Buffer> {
 	const missing: string[] = [];
 	const page = await openPiece(piece, {
 		engine: 'chromium',
@@ -57,13 +87,17 @@ export async function takeCapture({ piece, theme, width, height, touch }: Captur
 		reducedMotion: true,
 		prepare: async (raw) => {
 			await serveFonts(raw, (url) => missing.push(url));
+			// The harness gives the page a camera; the state of the Scanner that a gallery opens is the one without it
+			if (opens) await raw.addInitScript(() => (MediaDevices.prototype.getUserMedia = () => Promise.reject(new DOMException('No camera', 'NotAllowedError'))));
 			await prepare?.(raw);
 		}
 	});
 	try {
 		await windowsDrawn(page.raw);
+		if (opens) await open(page.raw, opens);
 		await page.fontsDrawn();
-		const capture = await page.raw.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' });
+		// A layer covers the window and not the page, so an open state is captured as the window shows it
+		const capture = await page.raw.screenshot({ fullPage: !opens, animations: 'disabled', caret: 'hide' });
 		if (missing.length) throw new Error(`The repo does not keep these font files: ${missing.join(', ')}`);
 		return capture;
 	} finally {

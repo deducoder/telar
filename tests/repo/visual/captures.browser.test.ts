@@ -29,3 +29,50 @@ describe('a capture of a piece whose states are windows of their own', () => {
 		for (let run = 0; run < 4; run++) expect((await takeCapture(capture)).equals(first), `run ${run + 2}`).toBe(true);
 	}, 120000);
 });
+
+/** Paints an open sheet red. Nothing of a gallery draws one until a state is opened. */
+const repaintSheet = (page: Page) =>
+	page.addInitScript(() => {
+		addEventListener('DOMContentLoaded', () => {
+			const style = document.createElement('style');
+			style.textContent = '.t-sheet { background: red !important }';
+			document.body.append(style);
+		});
+	});
+
+describe('the states a gallery opens with a tap', () => {
+	/** Each state a gallery names in `opens`: what a person only sees after a tap. */
+	const opened = [
+		['ActionSheet', 'with-actions'],
+		['CodeBlock', 'copied'],
+		['CommandPalette', 'open'],
+		['Dialog', 'confirmation'],
+		['Dialog', 'destructive'],
+		['Dialog', 'long-message'],
+		['Menu', 'with-actions'],
+		['Menu', 'disabled-option-with-reason'],
+		['Menu', 'with-danger-and-separator'],
+		['OnThisPage', 'row'],
+		['Scanner', 'no-camera-access'],
+		['Sheet', 'half-sheet'],
+		['Sheet', 'full-screen'],
+		['Sheet', 'with-subtitle'],
+		['Sheet', 'with-check'],
+		['Sheet', 'saving'],
+		['Sheet', 'section'],
+		['Sheet', 'switches-only']
+	];
+
+	it('each have a capture of their own, in both modes at both widths', () => {
+		const names = captures.map((capture) => capture.name);
+		for (const [piece, state] of opened)
+			for (const end of ['light.390', 'light.1280', 'dark.390', 'dark.1280']) expect(names).toContain(`${piece}.${state}.${end}.png`);
+		expect(captures.filter((capture) => capture.opens)).toHaveLength(opened.length * 4);
+	});
+
+	it('are captured open: a change in the drawing of the layer changes their capture', async () => {
+		const capture = captures.find((one) => one.name === 'Sheet.half-sheet.dark.390.png')!;
+		const [drawn, repainted] = [await takeCapture(capture), await takeCapture(capture, repaintSheet)];
+		expect(repainted.equals(drawn)).toBe(false);
+	}, 120000);
+});

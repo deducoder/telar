@@ -9,7 +9,9 @@ export interface Folders {
 	differences: string;
 }
 
-export const captureName = (piece: string, theme: 'light' | 'dark', width: number) => `${piece}.${theme}.${width}.png`;
+/** `Sheet.dark.390.png` is the gallery of a piece; `Sheet.half-sheet.dark.390.png`, one of the states it opens with a tap. */
+export const captureName = (piece: string, theme: 'light' | 'dark', width: number, state?: string) =>
+	[piece, ...(state ? [state.toLowerCase().replaceAll(' ', '-')] : []), theme, width, 'png'].join('.');
 
 /** Whether two images have the same size and the same pixels, with `diff` painted red where they do not. */
 const samePixels = (before: PNG, after: PNG) => {
