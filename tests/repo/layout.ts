@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import { componentSources } from './components';
+import { componentSources, relativeImports } from './components';
 
 function filesUnder(dir: string): string[] {
 	if (!existsSync(dir)) return [];
@@ -44,7 +44,7 @@ function helperImporters(root: string): Map<string, string[]> {
 	const found = new Map<string, string[]>(sources.filter(({ name }) => !name.endsWith('.svelte')).map(({ path }) => [path, []]));
 	for (const { path } of sources) {
 		const source = readFileSync(join(root, 'components', path), 'utf8');
-		for (const [, specifier] of source.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)['"](\.[^'"]+)['"]/g)) {
+		for (const specifier of relativeImports(source)) {
 			const target = join(dirname(path), specifier);
 			const helper = [target, `${target}.ts`, `${target}.js`, target.replace(/\.js$/, '.ts')].find((one) => found.has(one));
 			if (helper) found.get(helper)!.push(path);

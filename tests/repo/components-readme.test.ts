@@ -3,39 +3,30 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { componentSources } from './components';
-import { propDifferences } from './components-readme';
+import { components, relativeImports } from './components';
+import { listed, PROP_SECTIONS, propDifferences } from './components-readme';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const SECTIONS = ['Props', 'Snippets', 'Events', 'Internal props', 'Internal pieces', 'Tests'];
+const SECTIONS = [...PROP_SECTIONS, 'Internal pieces', 'Tests'];
 
-const components = componentSources(root)
-	.filter(({ name }) => name.endsWith('.svelte'))
-	.map(({ name }) => name.replace('.svelte', ''));
+const names = components(root).map(({ name }) => name);
 
 const read = (name: string, file: string) => readFileSync(join(root, 'components', name, file), 'utf8');
 const readme = (name: string) => (existsSync(join(root, 'components', name, 'README.md')) ? read(name, 'README.md') : '');
 
-/** The first backticked name of every row or bullet under a `## <heading>`. */
-function listed(text: string, heading: string): string[] {
-	const body = text.split(/^## /m).find((part) => part.startsWith(`${heading}\n`)) ?? '';
-	return [...body.matchAll(/^(?:\| |- )`([^`]+)`/gm)].map((found) => found[1]).sort();
-}
-
 /** What a component imports from `components/`: another component by its name, a shared helper as `shared/<name>`, its own by its name. */
 function pieces(source: string): string[] {
-	const found = [...source.matchAll(/^\s*import\s+(?:[^';]*?\sfrom\s+)?'(\.[^']+)'/gm)];
-	return [...new Set(found.map(([, from]) => from.replace(/^\.\.\/(?=shared\/)|^.*\//, '').replace(/\.(svelte|js)$/, '')))].sort();
+	return [...new Set(relativeImports(source).map((from) => from.replace(/^\.\.\/(?=shared\/)|^.*\//, '').replace(/\.(svelte|js)$/, '')))].sort();
 }
 
 describe('the README of each component', () => {
 	it('is there for the 50 of them', () => {
-		expect(components.length).toBeGreaterThanOrEqual(50);
-		expect(components.filter((name) => !readme(name))).toEqual([]);
+		expect(names.length).toBeGreaterThanOrEqual(50);
+		expect(names.filter((name) => !readme(name))).toEqual([]);
 	});
 
 	it('is titled with its name and says what the component is before its first section', () => {
-		for (const name of components) {
+		for (const name of names) {
 			const [title, ...rest] = readme(name).split(/^## /m)[0].trim().split('\n');
 			expect(title, name).toBe(`# ${name}`);
 			expect(rest.join(' ').trim(), name).not.toBe('');
@@ -43,7 +34,7 @@ describe('the README of each component', () => {
 	});
 
 	it('has only the sections of its API, its pieces and its tests, in that order, and no use, states or examples', () => {
-		for (const name of components) {
+		for (const name of names) {
 			const text = readme(name);
 			const headings = [...text.matchAll(/^## (.+)$/gm)].map((found) => found[1]);
 			expect(headings, name).toEqual(SECTIONS.filter((section) => headings.includes(section)));
@@ -53,9 +44,9 @@ describe('the README of each component', () => {
 	});
 
 	it('says what each of its test files checks, and names no other', () => {
-		for (const name of components) {
+		for (const name of names) {
 			const files = readdirSync(join(root, 'components', name, 'tests')).map((file) => `tests/${file}`);
-			expect(listed(readme(name), 'Tests'), name).toEqual(files.sort());
+			expect(listed(readme(name), ['Tests']).sort(), name).toEqual(files.sort());
 			expect(readme(name), name).not.toMatch(/^\| `tests\/[^`]+` \|\s*\|$/m);
 		}
 	});
@@ -66,7 +57,7 @@ describe('the README of each component', () => {
 	});
 
 	it('lists the pieces it is made of: what it imports from components/, and no other', () => {
-		for (const name of components) expect(listed(readme(name), 'Internal pieces'), name).toEqual(pieces(read(name, `${name}.svelte`)));
+		for (const name of names) expect(listed(readme(name), ['Internal pieces']).sort(), name).toEqual(pieces(read(name, `${name}.svelte`)));
 	});
 });
 

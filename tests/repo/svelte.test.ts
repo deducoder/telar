@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { compile } from 'svelte/compiler';
 import ts from 'typescript';
 import { afterAll, describe, expect, it } from 'vitest';
-import { componentSources } from './components';
+import { components } from './components';
 import { buildSvelte, scratchCopy, svelteBuildDifferences } from './svelte-build';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -97,9 +97,7 @@ describe('a product that installs a Telar package with a component packaged like
 	});
 
 	it('imports every component of Telar by the same path as always, with its types, from the folder it has now', () => {
-		const names = componentSources(root)
-			.filter(({ name }) => name.endsWith('.svelte'))
-			.map(({ name }) => name.replace('.svelte', ''));
+		const names = components(root).map(({ name }) => name);
 		expect(names.length).toBeGreaterThanOrEqual(50);
 		for (const name of names) {
 			const specifier = `${pkg.name}/components/${name}.svelte`;
