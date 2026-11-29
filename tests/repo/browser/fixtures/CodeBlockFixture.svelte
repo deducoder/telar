@@ -12,9 +12,11 @@
 					<button type="button" role="tab" id="svelte" aria-selected="true">Svelte</button>
 					<button type="button" role="tab" id="html" aria-selected="false">HTML</button>
 				</div>
-				<span class="t-codeblock-file" id="file">Vista.svelte</span>
-				<span class="t-codeblock-kind" id="kind">Componente OptionGroup</span>
-				{#if on(copied)}<span class="t-codeblock-copied" id="copied" role="status">Copiado</span>{/if}
+				<div class="t-codeblock-title">
+					<span class="t-codeblock-file" id="file">Vista.svelte</span>
+					<span class="t-codeblock-kind" id="kind">Componente OptionGroup</span>
+					{#if on(copied)}<span class="t-codeblock-copied" id="copied" role="status">Copiado</span>{/if}
+				</div>
 				<button type="button" class="t-iconbtn t-iconbtn--plain" id="copy" aria-label="Copiar código"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={COPY} /></svg></button>
 			</div>
 			<pre id="pre" tabindex="0"><code><span class="ln"><i>1</i><span class="t-sx-p">&lt;</span><span class="t-sx-t">script</span><span class="t-sx-p">&gt;</span></span><span class="ln"><i>2</i>  <span class="t-sx-kw">import</span> OptionGroup <span class="t-sx-kw">from</span> <span class="t-sx-str">'telar/components/OptionGroup.svelte'</span><span class="t-sx-pun">;</span></span><span class="ln"><i>3</i><span class="t-sx-p">&lt;/</span><span class="t-sx-t">script</span><span class="t-sx-p">&gt;</span></span><span class="ln"><i>4</i><span class="t-sx-com">&lt;!-- Segmented: una opción a la vez, cambia la vista --&gt;</span></span><span class="ln"><i>5</i><span class="t-sx-p">&lt;</span><span class="t-sx-t">OptionGroup</span> <span class="t-sx-attr">label</span><span class="t-sx-pun">=</span><span class="t-sx-str">"Vista"</span> <span class="t-sx-attr">bind:value</span><span class="t-sx-pun">=</span><span class="t-sx-pun">{'{'}</span>vista<span class="t-sx-pun">{'}'}</span> <span class="t-sx-attr">options</span><span class="t-sx-pun">=</span><span class="t-sx-pun">{'{'}</span>opciones<span class="t-sx-pun">{'}'}</span> <span class="t-sx-attr">kind</span><span class="t-sx-pun">=</span><span class="t-sx-str">"segmented"</span> <span class="t-sx-p">/&gt;</span></span></code></pre>
