@@ -18,14 +18,15 @@ function walk(node: unknown, visit: (node: Node) => void): void {
 }
 
 /** The members of the `interface Props` of a component, and whether the product may leave each one out. */
-export function declaredProps(source: string): { name: string; optional: boolean }[] {
+export function declaredProps(source: string): { name: string; optional: boolean; type: string }[] {
 	const ast = parse(source, { modern: true }) as unknown as { instance: unknown };
-	const props: { name: string; optional: boolean }[] = [];
+	const props: { name: string; optional: boolean; type: string }[] = [];
 	walk(ast.instance, (node) => {
 		if (node.type !== 'TSInterfaceDeclaration' || (node.id as Node & { name: string }).name !== 'Props') return;
 		for (const member of (node.body as Node & { body: Node[] }).body) {
 			const key = member.key as Node & { name?: string; value?: string };
-			props.push({ name: key.name ?? String(key.value), optional: Boolean(member.optional) });
+			const annotation = member.typeAnnotation as Node | undefined;
+			props.push({ name: key.name ?? String(key.value), optional: Boolean(member.optional), type: annotation ? source.slice(annotation.start, annotation.end).replace(/^:\s*/, '').replace(/\s+/g, ' ') : '' });
 		}
 	});
 	return props;

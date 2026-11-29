@@ -83,6 +83,10 @@ describe('the Deploy workflow', () => {
 		inOrder(tests, ['npm ci', 'id: playwright', 'actions/cache@v4', 'playwright install', 'npx vitest run']);
 	});
 
+	it('checks out the whole history with its tags in every part, because the guard of the public API compares with the last tag', () => {
+		expect(job('test')).toMatch(/uses: actions\/checkout@v4\n {8}with:\n {10}fetch-depth: 0\n/);
+	});
+
 	it('lets every part of the tests finish when one fails, so each one shows its own error', () => {
 		expect(job('test')).toMatch(/^ {6}fail-fast: false$/m);
 	});
