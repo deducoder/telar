@@ -1,16 +1,20 @@
 <script lang="ts">
+	import TokenValue from './TokenValue.svelte';
+
 	/** Tracks that move when the person presses Mover, each with the curve and the duration of a token. Only transform and opacity change. */
-	let { rows }: { rows: { name: string; curve: string; duration: string; note?: string }[] } = $props();
+	let { rows }: { rows: { name: string; curve: string; duration: string; value: string; usage: string }[] } = $props();
 	let moved = $state(false);
 </script>
 
 <div class="moves" class:moved>
 	{#each rows as row (row.name)}
-		<div class="row" data-track={row.name} style:--given="var(--{row.curve})" style:--time="var(--{row.duration})">
-			<span class="name"><code>{row.name}</code>{#if row.note} · {row.note}{/if}</span>
+		<div class="row" data-track={row.name} data-motion="--{row.name}" style:--given="var(--{row.curve})" style:--time="var(--{row.duration})">
+			<span class="name"><code>{row.name}</code></span>
 			<div class="track">
 				<div class="runner"><i class="dot"></i></div>
 			</div>
+			<TokenValue value={row.value} />
+			{#if row.usage}<span class="name" data-use>{row.usage}</span>{/if}
 		</div>
 	{/each}
 	<button type="button" class="t-btn t-btn--secondary" aria-pressed={moved} onclick={() => (moved = !moved)}>Mover</button>

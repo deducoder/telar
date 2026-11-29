@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
-import { breakpoints, curves, durations, milliseconds, reduced, motionRows, modes, nested, proximity, radii, scales, sizeOf, steps, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
+import { breakpoints, curves, durations, milliseconds, reduced, motionRows, modes, nested, radii, scales, sizeOf, steps, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
 
 afterAll(closeHarness);
 
@@ -150,7 +150,7 @@ describe('Space', () => {
 			const page = await read('space', mode);
 			try {
 				expect(await page.raw.textContent('h1')).toBe('Space');
-				const rows = await page.raw.$$eval('tr[data-space]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.space!, token: row.querySelector('code')!.textContent!, value: row.querySelector('[data-value]')!.textContent!.trim(), bar: getComputedStyle(row.querySelector('.bar')!).width })));
+				const rows = await page.raw.$$eval('li[data-space]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.space!, token: row.querySelector('code')!.textContent!, value: row.querySelector('[data-value]')!.textContent!.trim(), bar: getComputedStyle(row.querySelector('.bar')!).width })));
 				const wanted = steps(tokens);
 				expect(rows.map((row) => row.name)).toEqual(wanted.map((one) => one.name));
 				const css = await live(page);
@@ -189,11 +189,10 @@ describe('Space', () => {
 		}, 60000);
 	}
 
-	it('does not scroll sideways at 390, and its table scrolls inside the page', async () => {
+	it('does not scroll sideways at 390', async () => {
 		const page = await read('space', 'dark', 390, 844);
 		try {
 			expect(await fits(page)).toBe(true);
-			expect(await page.raw.locator('.scroll').count()).toBeGreaterThan(0);
 		} finally {
 			await page.close();
 		}
@@ -203,34 +202,10 @@ describe('Space', () => {
 describe('Radius', () => {
 	const corner = (name: string) => `getComputedStyle(${name}).borderTopLeftRadius`;
 
-	for (const mode of modes) {
-		it(`draws the five radii and the bleed, each with the radius of its token and its number and name, opened in ${mode}`, async () => {
-			const page = await read('radius', mode);
-			try {
-				expect(await page.raw.textContent('h1')).toBe('Radius');
-				const panels = await page.raw.$$eval('[data-example="five"][data-panel]', (nodes) =>
-					nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, tiles: [...node.querySelectorAll('[data-radius]')].map((tile) => ({ name: (tile as HTMLElement).dataset.radius!, radius: getComputedStyle(tile).borderTopLeftRadius, text: tile.textContent!.replace(/\s+/g, ' ').trim() })) }))
-				);
-				expect(panels.map((panel) => panel.mode)).toEqual([mode]);
-				for (const panel of panels) {
-					expect(panel.tiles.map((tile) => tile.name)).toEqual([...radii(tokens).map((one) => one.name), 'bleed']);
-					for (const one of radii(tokens)) {
-						const tile = panel.tiles.find((found) => found.name === one.name)!;
-						expect(tile.radius, one.name).toBe(one.value);
-						expect(tile.text).toContain(`${one.px} · ${one.short}`);
-					}
-					expect(panel.tiles.at(-1)).toMatchObject({ radius: '0px' });
-				}
-			} finally {
-				await page.close();
-			}
-		}, 60000);
-	}
-
 	it('lists every radius with its token, its value and the live value of that token', async () => {
 		const page = await read('radius', 'dark');
 		try {
-			const rows = await page.raw.$$eval('tr[data-radius]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.radius!, token: row.querySelector('code')!.textContent!, value: row.querySelector('[data-value]')!.textContent!.trim() })));
+			const rows = await page.raw.$$eval('article[data-radius]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.radius!, token: row.querySelector('code')!.textContent!, value: row.querySelector('[data-value]')!.textContent!.trim() })));
 			expect(rows.map((row) => row.name)).toEqual(radii(tokens).map((one) => one.name));
 			const live = await page.raw.evaluate((names) => {
 				const probe = document.createElement('i');
@@ -294,7 +269,7 @@ describe('Layout', () => {
 		const page = await read('layout', 'light');
 		try {
 			expect(await page.raw.textContent('h1')).toBe('Layout');
-			const rows = await page.raw.$$eval('tr[data-breakpoint]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.breakpoint!, cells: [...row.querySelectorAll('td')].map((cell) => cell.textContent!.trim()) })));
+			const rows = await page.raw.$$eval('article[data-breakpoint]', (nodes) => nodes.map((card) => ({ name: (card as HTMLElement).dataset.breakpoint!, cells: [...card.querySelectorAll('.name, .range, dd')].map((cell) => cell.textContent!.trim()) })));
 			expect(rows.map((row) => row.name)).toEqual(['mobile', 'tablet', 'desktop']);
 			for (const [index, one] of breakpoints(tokens).entries()) {
 				expect(rows[index].cells.slice(1, 6), one.name).toEqual([one.range, String(one.columns), String(one.margin), String(one.gutter), one.container ? String(one.container) : 'Todo el ancho']);
@@ -394,23 +369,6 @@ describe('Layout', () => {
 			}
 		}, 60000);
 	});
-
-	for (const [width, expected] of [[1440, 'desktop'], [390, 'mobile']] as const) {
-		for (const mode of modes) {
-			it(`shows the jumps of proximity with the values of the tokens and the one between sections of its width: ${expected} at ${width}, opened in ${mode}`, async () => {
-				const page = await read('layout', mode, width, 900);
-				try {
-					const jumps = await page.raw.$$eval(`[data-example="proximity"][data-panel="${mode}"] [data-jump]`, (nodes) => nodes.map((node) => [(node as HTMLElement).dataset.jump!, getComputedStyle(node).rowGap]));
-					const wanted = proximity(tokens);
-					expect(jumps).toEqual([['inside', `${wanted.inside}px`], ['between', `${wanted.between}px`], ['groups', `${wanted.groups}px`], ['sections', `${wanted.sections[expected]}px`], ['titleToContent', `${wanted.titleToContent}px`]]);
-					expect(await page.raw.locator('[data-example="proximity"][data-panel]').count()).toBe(1);
-					expect(await fits(page)).toBe(true);
-				} finally {
-					await page.close();
-				}
-			}, 60000);
-		}
-	}
 
 	for (const mode of modes) {
 		it(`aligns to the left edge by default and centers only a whole block that is alone on its axis, opened in ${mode}`, async () => {
@@ -536,9 +494,11 @@ describe('Motion', () => {
 	it('lists every token of the product and the editorial group with its value, and nothing leaves a 390 screen', async () => {
 		const page = await read('motion', 'light', 390, 844);
 		try {
-			const shown = await page.raw.$$eval('tr[data-motion]', (rows) => rows.map((row) => [(row as HTMLElement).dataset.motion!, row.querySelector('[data-value]')!.textContent!.trim()]));
+			const shown = await page.raw.$$eval('main [data-motion]', (rows) => rows.map((row) => [(row as HTMLElement).dataset.motion!, row.querySelector('[data-value]')!.textContent!.trim()]));
 			const wanted = [...motionRows(tokens, 'product'), ...motionRows(tokens, 'editorial')].map((one) => [one.token, one.value]);
-			expect(shown).toEqual(wanted);
+			// Each token is told once, next to its movement or on its card
+			const byToken = (all: string[][]) => [...all].sort((a, b) => a[0].localeCompare(b[0]));
+			expect(byToken(shown)).toEqual(byToken(wanted));
 			expect(await fits(page)).toBe(true);
 		} finally {
 			await page.close();

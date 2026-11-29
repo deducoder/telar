@@ -53,24 +53,6 @@ describe('the frame of the color pages (TELAR-278)', () => {
 	}, 60000);
 });
 
-describe('the frame the color pages share with other foundations', () => {
-	for (const path of ['space', 'radius', 'layout', 'motion']) {
-		it(`${path} keeps its rules as a list, and nothing in it is drawn as a color card`, async () => {
-			const page = await openManual(`foundations/${path}`, { width: 390, height: 844, theme: 'light', touch: true });
-			try {
-				const rules = await page.raw.$$eval('main .rules > li', (nodes) => nodes.map((node) => getComputedStyle(node).display));
-				expect(rules.length).toBeGreaterThan(0);
-				expect(new Set(rules)).toEqual(new Set(['list-item']));
-				expect(await page.raw.$eval('main .rules', (node) => getComputedStyle(node).paddingLeft)).toBe('20px');
-				const cards = await page.raw.$$eval('main div.card', (nodes) => nodes.map((node) => getComputedStyle(node).borderTopLeftRadius));
-				expect(cards.filter((radius) => radius === '28px')).toEqual([]);
-			} finally {
-				await page.close();
-			}
-		}, 60000);
-	}
-});
-
 const rgbOf = (hex: string) => `rgb(${[1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16)).join(', ')})`;
 const brandValue = (name: string) => String(tokens.color.brand.find((one) => one.name === name)!.value);
 

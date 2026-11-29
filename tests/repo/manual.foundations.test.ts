@@ -27,7 +27,7 @@ describe('the type of the manual is the tokens of the repository', () => {
 
 	it('never writes a color or a font of its own: the pages and their pieces carry no hex literal and no family name in their code', () => {
 		const root = join(here, 'playground/manual');
-		const files = ['foundations/Modes.svelte', 'foundations/foundations.ts', 'foundations/Sample.svelte', 'pages/foundations/typography.svelte', 'pages/foundations/type-scale.svelte', 'pages/foundations/space.svelte', 'pages/foundations/radius.svelte', 'foundations/Frame.svelte', 'pages/foundations/layout.svelte', 'foundations/Moves.svelte', 'pages/foundations/motion.svelte'];
+		const files = ['foundations/TokenValue.svelte', 'foundations/FoundationPage.svelte', 'foundations/See.svelte', 'foundations/Modes.svelte', 'foundations/foundations.ts', 'foundations/Sample.svelte', 'pages/foundations/typography.svelte', 'pages/foundations/type-scale.svelte', 'pages/foundations/space.svelte', 'pages/foundations/radius.svelte', 'foundations/Frame.svelte', 'pages/foundations/layout.svelte', 'foundations/Moves.svelte', 'pages/foundations/motion.svelte'];
 		for (const file of files.filter((one) => existsSync(join(root, one)))) {
 			const code = readFileSync(join(root, file), 'utf8').replace(/<\/?code>/g, '');
 			expect(code, file).not.toMatch(/#[0-9a-f]{6}\b/i);

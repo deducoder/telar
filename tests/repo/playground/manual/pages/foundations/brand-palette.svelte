@@ -3,7 +3,7 @@
 </script>
 
 <script lang="ts">
-	import ColorPage from '../../color/ColorPage.svelte';
+	import FoundationPage from '../../foundations/FoundationPage.svelte';
 	import { label, overprint, palette, show, tokens } from '../../color/color';
 
 	// What each brand color says is the canvas', in Spanish; the value is read from the tokens
@@ -29,7 +29,7 @@
 	const STAR = 'm233-80 65-281L80-550l288-25 112-265 112 265 288 25-218 189 65 281-247-149L233-80Z';
 </script>
 
-<ColorPage lede="Cinco colores: Papel, Tinta, Añil, Teja y Encino. Son la marca, en pantalla y en impreso. Todo lo demás (grises, estados, tema oscuro, tintes) es de interfaz y vive en UI neutrals.">
+<FoundationPage lede="Cinco colores: Papel, Tinta, Añil, Teja y Encino. Son la marca, en pantalla y en impreso. Todo lo demás (grises, estados, tema oscuro, tintes) es de interfaz y vive en UI neutrals.">
 	<section>
 		<h2>Palette</h2>
 		<p>Los cinco son iguales en claro y en oscuro.</p>
@@ -91,7 +91,7 @@
 			<li><b>Impreso tal cual, en pantalla por roles</b><span>Impresos y redes usan estos cinco tal cual. En pantalla se usan a través de los roles del sistema (Color roles), nunca directo.</span></li>
 		</ol>
 	</section>
-</ColorPage>
+</FoundationPage>
 
 <style>
 	.solo {

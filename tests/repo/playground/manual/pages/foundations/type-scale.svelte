@@ -3,8 +3,8 @@
 </script>
 
 <script lang="ts">
-	import ColorPage from '../../color/ColorPage.svelte';
-	import See from '../../color/See.svelte';
+	import FoundationPage from '../../foundations/FoundationPage.svelte';
+	import See from '../../foundations/See.svelte';
 	import Modes from '../../foundations/Modes.svelte';
 	import Sample from '../../foundations/Sample.svelte';
 	import { scales, sizeOf, tokens } from '../../foundations/foundations';
@@ -59,7 +59,7 @@
 	const all = scales(tokens).flatMap((scale) => scale.styles);
 </script>
 
-<ColorPage lede="Dos escalas. La de interfaz es la de todos los productos. La editorial es para páginas de lectura y sitios. La jerarquía la da el tamaño, no el peso.">
+<FoundationPage lede="Dos escalas. La de interfaz es la de todos los productos. La editorial es para páginas de lectura y sitios. La jerarquía la da el tamaño, no el peso.">
 	{#each scales(tokens) as scale (scale.name)}
 		<section>
 			<h2>{heads[scale.name].title}</h2>
@@ -102,7 +102,7 @@
 		</ol>
 		<See items={[{ what: 'El contraste que piden las etiquetas y el texto que no se corta', path: 'foundations/accessibility', where: 'Accessibility' }]} />
 	</section>
-</ColorPage>
+</FoundationPage>
 
 <style>
 	.demo {

@@ -4,9 +4,9 @@
 
 <script lang="ts">
 	import Chip from '../../color/Chip.svelte';
-	import ColorPage from '../../color/ColorPage.svelte';
+	import FoundationPage from '../../foundations/FoundationPage.svelte';
 	import RoleRatios from '../../color/RoleRatios.svelte';
-	import See from '../../color/See.svelte';
+	import See from '../../foundations/See.svelte';
 	import { states } from '../../color/states';
 	import { both, label, palette, tokens, tone, type Mode } from '../../color/color';
 
@@ -24,7 +24,7 @@
 	const halves = (token: string, ground: (mode: Mode) => string, color: (mode: Mode) => string) => both((mode) => ({ background: ground(mode), color: color(mode), tone: tone(tokens, token, mode) }));
 </script>
 
-<ColorPage lede="Valores que salen de la marca pero solo existen en pantalla: neutros intermedios, el tema oscuro, los colores base de los estados y los tintes de tarjeta. Son primitivos: ningún componente los usa directo, solo a través de Color roles.">
+<FoundationPage lede="Valores que salen de la marca pero solo existen en pantalla: neutros intermedios, el tema oscuro, los colores base de los estados y los tintes de tarjeta. Son primitivos: ningún componente los usa directo, solo a través de Color roles.">
 	<section>
 		<h2>Neutrals</h2>
 		<p>Superficies, texto y filetes. El oscuro invierte la marca: Tinta es el fondo y Papel el texto. Sigue cálido, sin negro ni blanco puros.</p>
@@ -107,7 +107,7 @@
 			<li><b>Primero entra aquí</b><span>Un valor nuevo de interfaz entra aquí primero, con su razón y su contraste en los dos temas.</span></li>
 		</ol>
 	</section>
-</ColorPage>
+</FoundationPage>
 
 <style>
 	.rampbox {

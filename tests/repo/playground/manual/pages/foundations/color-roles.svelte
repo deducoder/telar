@@ -3,8 +3,8 @@
 </script>
 
 <script lang="ts">
-	import ColorPage from '../../color/ColorPage.svelte';
-	import See from '../../color/See.svelte';
+	import FoundationPage from '../../foundations/FoundationPage.svelte';
+	import See from '../../foundations/See.svelte';
 	import { states } from '../../color/states';
 	import CodeSample from '../../color/CodeSample.svelte';
 	import RoleCard from '../../color/RoleCard.svelte';
@@ -44,7 +44,7 @@
 	};
 </script>
 
-<ColorPage lede="La lista única que usan los componentes, en dos temas. El tema oscuro cambia el valor, nunca el nombre. Un componente nunca escribe un color literal ni un color de marca: solo estos roles.">
+<FoundationPage lede="La lista única que usan los componentes, en dos temas. El tema oscuro cambia el valor, nunca el nombre. Un componente nunca escribe un color literal ni un color de marca: solo estos roles.">
 	{#each groups as group (group.title)}
 		<section>
 			<h2>{group.title}</h2>
@@ -84,7 +84,7 @@
 			<li><b>Relleno distinto a su contenedor</b><span>Un relleno nunca tiene el mismo tono que su contenedor: dentro de una superficie elevada todo lo relleno va en <code>surface-inset</code>.</span></li>
 		</ol>
 	</section>
-</ColorPage>
+</FoundationPage>
 
 <style>
 	.coderoles {
