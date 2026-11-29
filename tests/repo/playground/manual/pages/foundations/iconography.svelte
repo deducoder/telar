@@ -44,7 +44,7 @@
 		<div class="grid">
 			{#each sizes as one (one.size)}
 				<article class="card" data-size={one.size}>
-					<div class="demo">{@render glyph(path('info'), one.size as 16 | 20 | 22 | 24)}</div>
+					<div class="well demo">{@render glyph(path('info'), one.size as 16 | 20 | 22 | 24)}</div>
 					<div class="about">
 						<b>{one.size} px</b>
 						<dl>
@@ -140,8 +140,6 @@
 		display: flex;
 		justify-content: center;
 		padding: 24px;
-		border-radius: 22px;
-		background: var(--surface-alt);
 	}
 	.about {
 		--label: 64px;

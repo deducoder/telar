@@ -10,8 +10,7 @@
 
 	// The distances are read from the tokens; the pieces that stand apart by them are of a generic screen
 	const jumps = proximity(tokens);
-	const pixels = (name: string) => parseFloat(steps(tokens).find((one) => one.name === name)!.value);
-	const field = pixels('space-1');
+	const field = steps(tokens).find((one) => one.name === 'space-1')!.px;
 	const sections = jumps.sections.mobile;
 	// What each step relates is the canvas'; the steps and their values are read from the tokens
 	const relates: Record<string, string> = {
@@ -40,7 +39,7 @@
 		<p>Lo más relacionado va más cerca. El color marca el hueco.</p>
 		<div class="grid">
 			<article class="card" data-distance="inside">
-				<div class="stage">
+				<div class="well stage">
 					<span class="label">Correo</span>
 					{@render gap(field)}
 					<span class="piece">nombre@ejemplo.com</span>
@@ -55,7 +54,7 @@
 				</div>
 			</article>
 			<article class="card" data-distance="between">
-				<div class="stage">
+				<div class="well stage">
 					<span class="piece">Solicitud 7F3K</span>
 					{@render gap(jumps.between)}
 					<span class="piece">Solicitud 9MZ1</span>
@@ -68,7 +67,7 @@
 				</div>
 			</article>
 			<article class="card" data-distance="sections">
-				<div class="stage">
+				<div class="well stage">
 					<span class="title">Por atender</span>
 					<span class="piece" style:margin-top="{jumps.titleToContent}px">Solicitud 2HQ8</span>
 					{@render gap(sections)}
@@ -91,7 +90,7 @@
 
 	<section>
 		<h2>Scale</h2>
-		<ol class="scale">
+		<ol class="tiles scale">
 			{#each steps(tokens) as step (step.name)}
 				<li data-space={step.name}>
 					<span class="line"><code>--{step.name}</code><b data-value>{step.value}</b></span>
@@ -141,8 +140,6 @@
 		display: flex;
 		flex-direction: column;
 		padding: 18px 22px;
-		border-radius: 22px;
-		background: var(--surface-alt);
 		font: 400 14px/20px var(--font-text);
 	}
 	.label {
@@ -156,7 +153,6 @@
 	.chips {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: stretch;
 	}
 	.title {
 		font: 400 20px/28px var(--font-title);
@@ -188,24 +184,6 @@
 	}
 	.name {
 		font: 500 16px/22px var(--font-text);
-	}
-	.scale {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-		gap: 8px;
-	}
-	.scale li {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		min-width: 0;
-		padding: 12px 14px;
-		border-radius: var(--radius-card);
-		background: var(--surface-alt);
-		font: 400 14px/20px var(--font-text);
 	}
 	.line {
 		display: flex;

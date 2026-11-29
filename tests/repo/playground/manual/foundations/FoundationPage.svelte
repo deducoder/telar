@@ -31,30 +31,8 @@
 		margin: 0 0 12px;
 		color: var(--text-muted);
 	}
-	.foundation :global(.scroll) {
-		overflow-x: auto;
-	}
-	.foundation :global(table) {
-		width: 100%;
-		border-collapse: collapse;
-		font: 400 14px/20px var(--font-text);
-	}
-	.foundation :global(th),
-	.foundation :global(td) {
-		padding: 10px 12px 10px 0;
-		text-align: left;
-		vertical-align: top;
-		border-bottom: 1px solid var(--line);
-	}
-	.foundation :global(th) {
-		font-weight: 500;
-		color: var(--text-muted);
-	}
 	.foundation :global(code) {
 		font: 400 13px/18px var(--font-mono, monospace);
-	}
-	.foundation :global(td:first-child code) {
-		white-space: nowrap;
 	}
 	/* The cards of a page: a column on a phone and as many as fit beyond it */
 	.foundation :global(.grid) {
@@ -70,6 +48,31 @@
 		padding: 6px;
 		border: 1px solid var(--line);
 		border-radius: 28px;
+	}
+	/* The box a card shows its piece in: its corner runs along the one of the card */
+	.foundation :global(article.card > .well) {
+		border-radius: var(--radius-inner);
+		background: var(--surface-alt);
+	}
+	/* A list of short values, each on its own tile */
+	.foundation :global(.tiles) {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+		align-items: start;
+		gap: 8px;
+	}
+	.foundation :global(.tiles > li) {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		min-width: 0;
+		padding: 12px 14px;
+		border-radius: var(--radius-card);
+		background: var(--surface-alt);
+		font: 400 14px/20px var(--font-text);
 	}
 	.foundation :global(.about) {
 		display: flex;
@@ -120,10 +123,10 @@
 		border-radius: 16px;
 		background: var(--surface-alt);
 	}
-	.foundation :global(ol.rules b) {
+	.foundation :global(ol.rules > li > b) {
 		font: 400 19px/26px var(--font-title);
 	}
-	.foundation :global(ol.rules span) {
+	.foundation :global(ol.rules > li > span) {
 		font: 400 15px/22px var(--font-text);
 		color: var(--text-muted);
 	}

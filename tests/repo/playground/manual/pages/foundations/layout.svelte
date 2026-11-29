@@ -31,7 +31,7 @@
 		<div class="grid">
 			{#each all as one (one.name)}
 				<article class="card" data-breakpoint={one.name}>
-					<div class="cols" style:grid-template-columns="repeat({one.columns}, 1fr)" aria-hidden="true">
+					<div class="well cols" style:grid-template-columns="repeat({one.columns}, 1fr)" aria-hidden="true">
 						{#each { length: one.columns } as _, index (index)}<i></i>{/each}
 					</div>
 					<div class="about">
@@ -126,8 +126,6 @@
 		gap: 3px;
 		height: 72px;
 		padding: 8px;
-		border-radius: 22px;
-		background: var(--surface-alt);
 	}
 	.cols i {
 		border-radius: 3px;

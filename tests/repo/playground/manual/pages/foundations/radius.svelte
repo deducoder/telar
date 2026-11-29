@@ -29,7 +29,7 @@
 <FoundationPage lede="La esquina dice para qué es la pieza: lo que se toca es una píldora, un bloque que agrupa piezas es 28 y una pieza simple es 16. La redondez no dice altura: eso lo dice Elevation. Son cinco radios, más el 0 de los bloques a todo el ancho, y no hay otros.">
 	{#snippet card(name: string | undefined, radius: string, px: number, row: { means: string; use: string; never: string })}
 		<article class="card" data-radius={name} data-bleed={name ? undefined : ''}>
-			<div class="shape"><i style:border-radius={radius}></i><span data-value>{px}</span></div>
+			<div class="well shape"><i style:border-radius={radius}></i><span data-value>{px}</span></div>
 			<div class="about">
 				<span class="token"><code>{name ? `--${name}` : '0'}</code></span>
 				<p data-means><b>{row.means}</b></p>
@@ -82,8 +82,6 @@
 		justify-content: center;
 		gap: 16px;
 		padding: 18px;
-		border-radius: 22px;
-		background: var(--surface-alt);
 		font: 400 28px/32px var(--font-title);
 	}
 	.shape i {

@@ -79,7 +79,7 @@
 		<section>
 			<h2>{group.title}</h2>
 			{#if group.lede}<p>{group.lede}</p>{/if}
-			<ul class="tokens">
+			<ul class="tiles tokens">
 				{#each group.rows as row (row.token)}
 					<li data-motion={row.token}>
 						<code>{row.token}</code>
@@ -101,25 +101,6 @@
 </FoundationPage>
 
 <style>
-	.tokens {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-		align-items: start;
-		gap: 8px;
-	}
-	.tokens li {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-		min-width: 0;
-		padding: 12px 14px;
-		border-radius: var(--radius-card);
-		background: var(--surface-alt);
-		font: 400 14px/20px var(--font-text);
-	}
 	.tokens span {
 		color: var(--text-muted);
 	}

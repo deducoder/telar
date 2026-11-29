@@ -204,10 +204,11 @@ describe('the radii of Radius (TELAR-280)', () => {
 	}
 
 	it('keeps in Nesting what only the rule and the table by component said', async () => {
-		await says('radius', 'Si el resultado no está en la escala, se usa el valor más cercano hacia arriba. El checkbox, una pieza de 20 px, lleva 6.');
 		const page = await read('radius');
 		try {
-			expect(await textOf(page)).not.toContain('Anidado: adentro = afuera');
+			const text = await textOf(page);
+			expect(text).toContain('Si el resultado no está en la escala, se usa el valor más cercano hacia arriba. El checkbox, una pieza de 20 px, lleva 6.');
+			expect(text).not.toContain('Anidado: adentro = afuera');
 		} finally {
 			await page.close();
 		}
