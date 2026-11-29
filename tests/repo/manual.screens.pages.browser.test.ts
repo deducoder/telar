@@ -33,6 +33,13 @@ const framed: Record<string, { title: string; rules: Record<string, string[]> }>
 			order: ['Order by work', 'Group by object', 'Declared order', 'Tabs', 'What configures a place'],
 			settings: ['Donde cambia algo', 'Un solo renglón', 'Listas como sección', 'Solo switches, sin Guardar']
 		}
+	},
+	'screen-flows': {
+		title: 'Screen flows',
+		rules: {
+			zones: ['Arriba', 'Contenido', 'Abajo'],
+			rules: ['La línea es de la pantalla', 'Una acción principal', 'La acción de texto', 'El enlace, junto al campo', 'El aviso, bajo el título', 'Estados con state head', 'Sombra solo al tapar', 'Aceptar términos', 'Términos y privacidad']
+		}
 	}
 };
 
@@ -159,6 +166,39 @@ describe('the kinds of surface and the order of Screens and order (TELAR-281)', 
 			expect(await textOf(page, 'section[data-section="settings"] > h2 + p')).toContain('se abre con un botón de icono (tune) a la derecha del título de la pantalla de pestaña, del mismo tipo que cerrar y regresar, siempre en ese lugar (Navigation, Header).');
 			expect(text.match(/\(tune\)/g)).toHaveLength(1);
 			expect(await links(page)).toEqual(['foundations/screen-flows']);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('the zones and the rules of Screen flows (TELAR-281)', () => {
+	it('draws the three zones in order beside their blocks', async () => {
+		const page = await read('screen-flows');
+		try {
+			const drawn = await page.raw.$$eval('section[data-section="zones"] [data-zones] span', (nodes) => nodes.map((node) => ({ name: node.textContent!.trim(), top: node.getBoundingClientRect().top })));
+			expect(drawn.map((one) => one.name)).toEqual(['Arriba', 'Contenido', 'Abajo']);
+			expect(drawn.map((one) => one.top)).toEqual([...drawn.map((one) => one.top)].sort((a, b) => a - b));
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('tells in each section what a rule said again', async () => {
+		const page = await read('screen-flows');
+		try {
+			const told: [string, string][] = [
+				['lines', 'Cada pantalla toma la más baja en la que su variante más alta termine al menos 80 arriba de la acción principal.'],
+				['keyboard', 'la zona de abajo sube con el teclado, sin el pie ni el lugar reservado. Al cerrarse, todo regresa.'],
+				['legal', 'Términos actualizados es un paso para entrar: pantalla con las tres zonas, sin ayuda ni regresar; cerrar sesión es su acción de texto.'],
+				['legal', 'cada novedad es una línea con su icono en un círculo de 40 con el tinte del acento (t-icircle), que dice qué se agregó. Entendido la cierra.'],
+				['lines', 'alta 112, media 176, baja 240'],
+				['zones', 'A 8 de la orilla: regresar a la izquierda si hay a dónde y ayuda a la derecha.'],
+				['zones', 'la acción principal a todo el ancho, el lugar de la acción de texto (reservado aunque no haya) y el mini pie.']
+			];
+			for (const [section, fact] of told) expect(await textOf(page, `section[data-section="${section}"]`), fact).toContain(fact);
+			const text = await textOf(page);
+			for (const [, fact] of told) expect(text.split(fact), fact).toHaveLength(2);
 		} finally {
 			await page.close();
 		}
