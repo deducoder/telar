@@ -94,14 +94,14 @@
 
 	<section>
 		<h2>Rules</h2>
-		<ul class="rules">
-			<li>La base de toda pantalla y componente es <code>--font-text</code>. La voz se pide explícitamente, nunca se hereda.</li>
-			<li>La voz solo encabeza: título de pantalla, hoja, diálogo, sección, grupo o tarjeta, y los párrafos de lectura. Lo que va dentro de una lista es interfaz, aunque sea un nombre.</li>
-			<li>Un titular va completo en un estilo; nunca una palabra en itálica dentro de él.</li>
-			<li>Sin etiquetas pequeñas en mayúsculas sobre los títulos.</li>
-			<li>Botones y navegación en Plex Sans 400, 16 px, en todos los productos.</li>
-			<li>Un producto puede cambiar el par (página Theming), nunca la escala (Type scale).</li>
-		</ul>
+		<ol class="rules">
+			<li><b>La interfaz es la base</b><span>La base de toda pantalla y componente es <code>--font-text</code>. La voz se pide explícitamente, nunca se hereda.</span></li>
+			<li><b>La voz solo encabeza</b><span>La voz solo encabeza: título de pantalla, hoja, diálogo, sección, grupo o tarjeta, y los párrafos de lectura. Lo que va dentro de una lista es interfaz, aunque sea un nombre.</span></li>
+			<li><b>Un titular, un estilo</b><span>Un titular va completo en un estilo; nunca una palabra en itálica dentro de él.</span></li>
+			<li><b>Sin antetítulos</b><span>Sin etiquetas pequeñas en mayúsculas sobre los títulos.</span></li>
+			<li><b>Botones en Sans 400</b><span>Botones y navegación en Plex Sans 400, 16 px, en todos los productos.</span></li>
+			<li><b>Cambia el par, no la escala</b><span>Un producto puede cambiar el par (página Theming), nunca la escala (Type scale).</span></li>
+		</ol>
 	</section>
 </ColorPage>
 

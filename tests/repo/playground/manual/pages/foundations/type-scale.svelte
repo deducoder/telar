@@ -97,12 +97,12 @@
 
 	<section>
 		<h2>Rules</h2>
-		<ul class="rules">
-			<li>Un producto usa la escala de interfaz. La editorial entra solo en páginas de lectura (sitio, ayuda, legales largos).</li>
-			<li>Nada por debajo de {tokens.type.minSize.replace('px', ' px')}. Las etiquetas de {tokens.type.minSize.replace('px', ' px')} también pasan 4.5:1.</li>
-			<li>Cuerpo de lectura: máximo {tokens.type.readingMeasure.characters} caracteres por línea.</li>
-			<li>Ningún texto se corta con puntos suspensivos; crece hacia abajo. Excepción: el toast.</li>
-		</ul>
+		<ol class="rules">
+			<li><b>Interfaz por defecto</b><span>Un producto usa la escala de interfaz. La editorial entra solo en páginas de lectura (sitio, ayuda, legales largos).</span></li>
+			<li><b>Nada bajo 13 px</b><span>Nada por debajo de {tokens.type.minSize.replace('px', ' px')}. Las etiquetas de {tokens.type.minSize.replace('px', ' px')} también pasan 4.5:1.</span></li>
+			<li><b>Líneas de 62</b><span>Cuerpo de lectura: máximo {tokens.type.readingMeasure.characters} caracteres por línea.</span></li>
+			<li><b>Sin puntos suspensivos</b><span>Ningún texto se corta con puntos suspensivos; crece hacia abajo. Excepción: el toast.</span></li>
+		</ol>
 	</section>
 </ColorPage>
 
