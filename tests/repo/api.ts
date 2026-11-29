@@ -103,6 +103,10 @@ export function readChangelog(text: string): Entry[] {
 		});
 }
 
+/** What fails when the version of the package has no section in the changelog: a release that would not say what it changes. */
+export const missingVersion = (changelog: string, version: string): string | undefined =>
+	readChangelog(changelog).some((one) => one.version === version) ? undefined : `package.json is at v${version} and CHANGELOG.md has no \`## v${version}\` section`;
+
 const newer = (a: string, b: string) => {
 	const [x, y] = [a, b].map((one) => one.split('.').map(Number));
 	return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];

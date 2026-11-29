@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { declared } from './declared';
-import { filesIn, sectionsOfManual } from './sections';
+import { changelogFile, filesIn, sectionsOfManual } from './sections';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const pagesDir = join(here, 'pages');
@@ -32,11 +32,12 @@ export function manualFacts(): Plugin {
 				// What the facts read: the pages, the pieces, the data of the pages of components (not their examples) and the pieces of
 				// the foundations, which write headings of a page
 				const drawn = file.endsWith('.svelte') && [pagesDir, piecesDir, foundationsDir].some((dir) => file.startsWith(dir));
-				if (!drawn && !(dirname(file) === docsDir && file.endsWith('.ts'))) return;
+				if (!drawn && !(dirname(file) === docsDir && file.endsWith('.ts')) && file !== changelogFile) return;
 				const module = server.moduleGraph.getModuleById(`\0${id}`);
 				if (module) server.moduleGraph.invalidateModule(module);
 				server.ws.send({ type: 'full-reload' });
 			};
+			server.watcher.add(changelogFile);
 			server.watcher.on('add', stale).on('change', stale).on('unlink', stale);
 		}
 	};
