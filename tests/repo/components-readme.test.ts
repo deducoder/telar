@@ -1,8 +1,10 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { componentSources } from './components';
+import { propDifferences } from './components-readme';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const SECTIONS = ['Props', 'Snippets', 'Events', 'Internal props', 'Internal pieces', 'Tests'];
@@ -65,5 +67,61 @@ describe('the README of each component', () => {
 
 	it('lists the pieces it is made of: what it imports from components/, and no other', () => {
 		for (const name of components) expect(listed(readme(name), 'Internal pieces'), name).toEqual(pieces(read(name, `${name}.svelte`)));
+	});
+});
+
+const temporary: string[] = [];
+
+afterEach(() => {
+	for (const dir of temporary.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+/** A scratch repository with one component, `Probe`, and its README. */
+function probe(props: string, text: string): string {
+	const dir = mkdtempSync(join(tmpdir(), 'telar-readme-'));
+	temporary.push(dir);
+	const files = { 'components/Probe/Probe.svelte': `<script lang="ts">\n\tinterface Props {\n${props}\n\t}\n\tlet {}: Props = $props();\n</script>\n`, 'components/Probe/README.md': text };
+	for (const [path, content] of Object.entries(files)) {
+		mkdirSync(dirname(join(dir, path)), { recursive: true });
+		writeFileSync(join(dir, path), content);
+	}
+	return dir;
+}
+
+const rows = (heading: string, ...names: string[]) => `## ${heading}\n\n| Nombre | |\n|---|---|\n${names.map((name) => `| \`${name}\` | |`).join('\n')}\n\n`;
+
+describe('the props of each component and the rows of its README', () => {
+	it('are the same in the 50 of them', () => {
+		expect(propDifferences(root)).toEqual([]);
+	});
+
+	it('are read from the four tables of props, snippets, events and internal props, whatever shape each one has', () => {
+		const props = [
+			'\t\t/** A doc with a `fake: string` inside. */',
+			'\t\tlabel: string;',
+			'\t\twords?: { none: string; join: (parts: string[]) => string };',
+			'\t\tformat(value: number): string;',
+			'\t\tchildren: Snippet;',
+			'\t\tonclose?: () => void;',
+			"\t\t'aria-label'?: string;",
+			'\t\tinternalEnd?: Snippet;'
+		].join('\n');
+		const text = rows('Props', 'label', 'words', 'format', 'aria-label') + rows('Snippets', 'children') + rows('Events', 'onclose') + rows('Internal props', 'internalEnd') + rows('Tests', 'tests/Probe.test.ts');
+		expect(propDifferences(probe(props, text))).toEqual([]);
+	});
+
+	it('fails with the component and the prop when Props has one that the README does not', () => {
+		const dir = probe('\t\tlabel: string;\n\t\thint?: string;', rows('Props', 'label'));
+		expect(propDifferences(dir)).toEqual(['Probe: `hint` is in Props and not in its README']);
+	});
+
+	it('fails with the component and the prop when the README has one that Props does not', () => {
+		const dir = probe('\t\tlabel: string;', rows('Props', 'label') + rows('Events', 'onclose'));
+		expect(propDifferences(dir)).toEqual(['Probe: `onclose` is in its README and not in Props']);
+	});
+
+	it('fails when the README names a prop twice', () => {
+		const dir = probe('\t\tlabel: string;', rows('Props', 'label') + rows('Snippets', 'label'));
+		expect(propDifferences(dir)).toEqual(['Probe: `label` is in its README more than once']);
 	});
 });
