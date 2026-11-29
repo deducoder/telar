@@ -1,4 +1,4 @@
-import { still } from './still.js';
+import { still, TIMEOUT } from './still.js';
 
 /**
  * The `Toast` of the page: when one replaces another, the new one.
@@ -6,7 +6,7 @@ import { still } from './still.js';
  * @param {import('./index.js').Options} [options]
  * @returns {import('./index.js').ToastHelper}
  */
-export function toast(page, { timeout = 5000 } = {}) {
+export function toast(page, { timeout = TIMEOUT } = {}) {
 	const root = page.locator('.t-toast').last();
 	return {
 		root,

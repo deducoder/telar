@@ -1,4 +1,4 @@
-import { still } from './still.js';
+import { still, TIMEOUT } from './still.js';
 
 /**
  * A `TabBar`, found by the name of its navigation.
@@ -7,7 +7,7 @@ import { still } from './still.js';
  * @param {import('./index.js').Options} [options]
  * @returns {import('./index.js').TabBarHelper}
  */
-export function tabBar(page, label, { timeout = 5000 } = {}) {
+export function tabBar(page, label, { timeout = TIMEOUT } = {}) {
 	const root = page.getByRole('navigation', { name: label, exact: true });
 	const tab = (name) => root.getByRole('link').filter({ has: page.getByText(name, { exact: true }) });
 	const chosen = page.locator('[aria-current="page"]');

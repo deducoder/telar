@@ -1,4 +1,4 @@
-import { still } from './still.js';
+import { still, TIMEOUT } from './still.js';
 
 /** The button, or the link, that opens something and has this name. */
 const opener = (page, name) => page.getByRole('button', { name, exact: true }).or(page.getByRole('link', { name, exact: true })).and(page.locator('[aria-haspopup]'));
@@ -25,7 +25,7 @@ const literal = (text) => (text.includes("'") ? `concat('${text.split("'").join(
  * @param {import('./index.js').Options} [options]
  * @returns {import('./index.js').MenuHelper}
  */
-export function menu(page, name, { timeout = 5000 } = {}) {
+export function menu(page, name, { timeout = TIMEOUT } = {}) {
 	const trigger = opener(page, name);
 	// The menu takes the name of its trigger, and stays in the page, folded into it, while it is closed
 	const root = page.getByRole('menu', { name, exact: true, includeHidden: true });
@@ -59,7 +59,7 @@ export function menu(page, name, { timeout = 5000 } = {}) {
  * @param {import('./index.js').Options} [options]
  * @returns {import('./index.js').MenuHelper}
  */
-export function actionSheet(page, name, { timeout = 5000 } = {}) {
+export function actionSheet(page, name, { timeout = TIMEOUT } = {}) {
 	const trigger = opener(page, name);
 	const wide = menu(page, name, { timeout });
 	const panel = page.locator('.t-actsheet[role="dialog"]').and(page.getByRole('dialog', { name, exact: true }));

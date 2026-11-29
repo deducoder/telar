@@ -1,4 +1,4 @@
-import { still } from './still.js';
+import { still, TIMEOUT } from './still.js';
 
 /**
  * A `Fab`, found by its label (the one of the page without it).
@@ -7,7 +7,7 @@ import { still } from './still.js';
  * @param {import('./index.js').Options} [options]
  * @returns {import('./index.js').FabHelper}
  */
-export function fab(page, label, { timeout = 5000 } = {}) {
+export function fab(page, label, { timeout = TIMEOUT } = {}) {
 	const all = page.locator('.t-fab');
 	const root = label === undefined ? all : all.and(page.getByLabel(label, { exact: true }));
 	const folded = page.locator('.is-collapsed');

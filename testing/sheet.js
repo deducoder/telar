@@ -1,4 +1,4 @@
-import { still } from './still.js';
+import { still, TIMEOUT } from './still.js';
 
 /**
  * A `Sheet`, found by its title; without it, the only one in the page.
@@ -7,7 +7,7 @@ import { still } from './still.js';
  * @param {import('./index.js').Options} [options]
  * @returns {import('./index.js').SheetHelper}
  */
-export function sheet(page, title, { timeout = 5000 } = {}) {
+export function sheet(page, title, { timeout = TIMEOUT } = {}) {
 	const all = page.locator('.t-sheet[role="dialog"]');
 	const root = title === undefined ? all : all.and(page.getByRole('dialog', { name: title, exact: true }));
 	const head = root.locator('.t-sheet-head');

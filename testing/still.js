@@ -1,5 +1,8 @@
 // Waiting for a piece to stop moving: what a test of a product would otherwise guess with a pause.
 
+/** How long each wait of a helper lasts without a `timeout`, in ms. */
+export const TIMEOUT = 5000;
+
 /** Between one look at the piece and the next, in ms. */
 const BETWEEN = 50;
 
