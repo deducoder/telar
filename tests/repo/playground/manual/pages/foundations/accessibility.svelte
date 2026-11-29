@@ -15,7 +15,7 @@
 	const minimums = [
 		{ key: 'text', what: 'Texto de cualquier tamaño', minimum: contrast.text, notes: 'También etiquetas de 13 px y texto text-muted. 4.3:1 no pasa.' },
 		{ key: 'status-tint', what: 'Texto de estado sobre su tinte', minimum: contrast.text, notes: 'El tinte detrás de texto va al 10 o 12 % sobre surface (notice, toast, badge, tag). Al 14 %, warning en claro baja a 4.47:1. Más denso solo un instante, como el presionado.' },
-		{ key: 'large-text', what: `Texto de ${contrast.largeTextFrom.replace('px', ' px')} o más`, minimum: contrast.largeText, notes: 'Por ejemplo, Tinta sobre Teja (3.1:1): solo títulos e iconos.' },
+		{ key: 'large-text', what: `Texto de ${contrast.largeTextFrom.replace('px', ' px')} o más`, minimum: contrast.largeText },
 		{ key: 'control-border', what: 'Borde de control e icono que informa', minimum: contrast.controlBorder, notes: 'line-strong pasa; line no marca controles.' },
 		{ key: 'focus-ring', what: 'Anillo de foco', minimum: contrast.focusRing, notes: 'Sólido de 1.5 px, por eso pasa aunque sea delgado.' }
 	];
@@ -45,7 +45,7 @@
 				<thead><tr><th>What</th><th>Minimum</th><th>Notes</th></tr></thead>
 				<tbody>
 					{#each minimums as one (one.key)}
-						<tr data-contrast={one.key} data-minimum={one.minimum}><td>{one.what}</td><td>{one.minimum}:1</td><td>{one.notes}</td></tr>
+						<tr data-contrast={one.key} data-minimum={one.minimum}><td>{one.what}</td><td>{one.minimum}:1</td><td>{one.notes ?? ''}</td></tr>
 					{/each}
 				</tbody>
 			</table>

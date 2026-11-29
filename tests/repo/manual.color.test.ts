@@ -86,14 +86,16 @@ describe('the accents and the brand colors', () => {
 		expect(show(rows.find((one) => one.name === 'anil')!.onAccent.light.ratio)).toBe('8.8');
 	});
 
-	it('draws the overprint matrix of the canvas: Papel over Tinta is AA and Tinta over Añil is not', () => {
+	it('allows only the pairs of the brand rule: over Papel the other four, and over those four only Papel, each one readable at any size', () => {
 		const matrix = overprint(tokens);
 		expect(matrix).toHaveLength(20);
 		const cell = (text: string, ground: string) => matrix.find((one) => one.text === text && one.ground === ground)!;
 		expect(show(cell('papel', 'tinta').ratio)).toBe('17.1');
-		expect(cell('papel', 'tinta').verdict).toBe('AA');
-		expect(cell('tinta', 'anil').verdict).toBe('No');
-		expect(cell('teja', 'tinta').verdict).toBe('24 px+');
+		const allowed = matrix.filter((one) => one.allowed);
+		expect(allowed.map((one) => `${one.text} over ${one.ground}`).sort()).toEqual(['anil', 'encino', 'teja', 'tinta'].flatMap((name) => [`${name} over papel`, `papel over ${name}`]).sort());
+		for (const one of allowed) expect(one.ratio, `${one.text} over ${one.ground}`).toBeGreaterThanOrEqual(tokens.accessibility.contrast.text);
+		// Teja over Tinta reaches 3:1, and the rule still leaves it out
+		expect(cell('teja', 'tinta').allowed).toBe(false);
 	});
 
 	it('knows which roles take a primitive in each mode', () => {

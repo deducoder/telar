@@ -56,8 +56,44 @@
 	.color :global(td:first-child code) {
 		white-space: nowrap;
 	}
-	/* A rule is a short title and its whole explanation */
+	/* The cards of a page: a column on a phone and as many as fit beyond it */
+	.color :global(.grid) {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+		align-items: start;
+		gap: 12px;
+	}
+	.color :global(article.card) {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		padding: 6px;
+		border: 1px solid var(--line);
+		border-radius: 28px;
+	}
+	.color :global(.about) {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		min-width: 0;
+		padding: 10px 10px 8px;
+	}
+	.color :global(.about p) {
+		margin: 0;
+		font-size: 15px;
+		line-height: 22px;
+	}
+	.color :global(.token) {
+		color: var(--text-muted);
+	}
 	.color :global(.rules) {
+		margin: 0;
+		padding-left: 20px;
+		display: grid;
+		gap: 8px;
+	}
+	/* On a color page a rule is a short title and its whole explanation */
+	.color :global(ol.rules) {
 		list-style: none;
 		margin: 0;
 		padding: 0;
@@ -65,7 +101,7 @@
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
 		gap: 8px;
 	}
-	.color :global(.rules li) {
+	.color :global(ol.rules li) {
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
@@ -74,10 +110,10 @@
 		border-radius: 16px;
 		background: var(--surface-alt);
 	}
-	.color :global(.rules b) {
+	.color :global(ol.rules b) {
 		font: 400 19px/26px var(--font-title);
 	}
-	.color :global(.rules span) {
+	.color :global(ol.rules span) {
 		font: 400 15px/22px var(--font-text);
 		color: var(--text-muted);
 	}

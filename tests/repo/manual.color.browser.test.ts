@@ -13,7 +13,7 @@ const tones = (page: Awaited<ReturnType<typeof read>>) =>
 	page.raw.$$eval('.tone', (nodes) => nodes.map((node) => ({ token: (node as HTMLElement).dataset.token!, mode: (node as HTMLElement).dataset.mode!, accent: (node as HTMLElement).dataset.accent, value: (node as HTMLElement).dataset.value!, shown: node.querySelector('code')!.textContent!, dot: (node.querySelector('i') as HTMLElement | null)?.style.backgroundColor ?? null })));
 
 /** The pages whose values are the tokens' as they are, with no accent of their own. */
-const livePages = ['brand-palette', 'ui-neutrals', 'color-roles'];
+const livePages = ['ui-neutrals', 'color-roles'];
 
 const rgb = (hex: string) => {
 	const [r, g, b] = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
@@ -22,22 +22,23 @@ const rgb = (hex: string) => {
 
 describe('the colors of the manual in light and in dark', () => {
 	for (const mode of modes) {
-		it(`shows every color of the brand and of the neutrals with its name, its token and its value, opened in ${mode}`, async () => {
+		it(`shows every color of the brand with its name, its token and its value, opened in ${mode}`, async () => {
 			const page = await read(mode, 'brand-palette');
 			try {
 				expect(await page.raw.textContent('h1')).toBe('Brand palette');
-				const rows = await page.raw.$$eval('tr[data-color]', (nodes) => nodes.map((row) => [...row.querySelectorAll('td')].map((cell) => cell.textContent!.trim())));
-				expect(rows.map((row) => row[0])).toEqual(['Papel', 'Tinta', 'Añil', 'Teja', 'Encino']);
-				expect(rows.map((row) => row[1])).toEqual(['--papel', '--tinta', '--anil', '--teja', '--encino']);
-				for (const found of await tones(page)) {
+				const cards = await page.raw.$$eval('[data-color]', (nodes) => nodes.map((card) => ({ name: card.querySelector('.name')!.textContent!.trim(), token: card.querySelector('.token')!.textContent!.trim() })));
+				expect(cards.map((card) => card.name)).toEqual(['Papel', 'Tinta', 'Añil', 'Teja', 'Encino']);
+				expect(cards.map((card) => card.token)).toEqual(['--papel', '--tinta', '--anil', '--teja', '--encino']);
+				// A brand color is one value in the two modes: its card says it once, painted with it
+				const painted = await page.raw.$$eval('[data-color] .tone', (nodes) => nodes.map((node) => ({ token: (node as HTMLElement).dataset.token!, value: (node as HTMLElement).dataset.value!, shown: node.querySelector('code')!.textContent!, ground: getComputedStyle(node).backgroundColor })));
+				expect(painted).toHaveLength(5);
+				for (const found of painted) {
 					const name = found.token.slice(2);
-					expect(found.value, `${name} ${found.mode}`).toBe(tone(tokens, name, found.mode as Mode).value);
+					for (const each of modes) expect(found.value, `${name} ${each}`).toBe(tone(tokens, name, each).value);
 					expect(found.shown).toBe(found.value);
-					expect(found.dot).toBe(rgb(found.value));
+					expect(found.ground).toBe(rgb(found.value));
 				}
-				// The page shows both modes whatever the one it is open in: the person does not have to switch
-				expect(await page.raw.locator('.tone[data-mode="dark"]').count()).toBe(5);
-				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+				expect(await page.raw.textContent('main')).toContain('Los cinco son iguales en claro y en oscuro.');
 			} finally {
 				await page.close();
 			}
@@ -171,7 +172,7 @@ describe('the accent palette', () => {
 describe('the color tables, which keep both modes whatever the theme in use', () => {
 	// How many rows of each page compare the two modes: those of the tables with a column for light and one for dark. The other
 	// tables of UI neutrals list primitives, which have one value
-	const compared = { 'brand-palette': 5, 'ui-neutrals': 4, 'color-roles': 27, 'accent-palette': accentRows(tokens).length * 2 };
+	const compared = { 'ui-neutrals': 4, 'color-roles': 27, 'accent-palette': accentRows(tokens).length * 2 };
 
 	for (const [path, count] of Object.entries(compared)) {
 		for (const mode of modes) {
@@ -207,11 +208,10 @@ describe('the color tables, which keep both modes whatever the theme in use', ()
 
 describe('the color pages on a phone', () => {
 	for (const path of pages) {
-		it(`${path} does not scroll sideways at 360: its tables scroll inside the page`, async () => {
+		it(`${path} does not scroll sideways at 360`, async () => {
 			const page = await openManual(`foundations/${path}`, { width: 360, height: 760 });
 			try {
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-				expect(await page.raw.locator('.scroll').count()).toBeGreaterThan(0);
 			} finally {
 				await page.close();
 			}
