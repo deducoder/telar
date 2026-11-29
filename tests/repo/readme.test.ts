@@ -834,3 +834,14 @@ describe('README says a public name is deprecated for one version before it is r
 		expect(text).toContain('`tests/repo/deprecation.test.ts` falla');
 	});
 });
+
+describe('README says where a product reads what a version changes', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('names the changelog, the page of the manual and what each change says', () => {
+		expect(text).toContain('Qué cambia en cada versión está en `CHANGELOG.md` y en la página Changes del manual');
+		expect(text).toContain('`Antes:`, `Después:` y `Revisa:`');
+		expect(text).toContain('`tests/repo/changelog.test.ts`');
+	});
+});
+
