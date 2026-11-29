@@ -86,7 +86,7 @@
 	/* A card lists what it holds as a label and its value */
 	.foundation :global(.about dl) {
 		display: grid;
-		grid-template-columns: 52px minmax(0, 1fr);
+		grid-template-columns: var(--label, 52px) minmax(0, 1fr);
 		gap: 4px 8px;
 		margin: 0;
 		font-size: 14px;

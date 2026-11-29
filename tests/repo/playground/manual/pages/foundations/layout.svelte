@@ -28,26 +28,25 @@
 <FoundationPage lede="La trama sobre la que se acomoda todo: columnas, márgenes y una línea base de {tokens.layout.baseline.replace('px', ' px')}, en móvil, tableta y escritorio. Space da los valores; este tablero dice dónde va cada uno. Todo arranca en un mismo borde y el espacio dice qué tan relacionadas están dos piezas.">
 	<section>
 		<h2>Breakpoints</h2>
-		<div class="scroll">
-			<table>
-				<thead>
-					<tr><th>Name</th><th>Width</th><th>Columns</th><th>Margin</th><th>Gutter</th><th>Container</th><th>Sections</th><th>Navigation</th></tr>
-				</thead>
-				<tbody>
-					{#each all as one (one.name)}
-						<tr data-breakpoint={one.name}>
-							<td>{one.name}</td>
-							<td>{one.range}</td>
-							<td>{one.columns}</td>
-							<td>{one.margin}</td>
-							<td>{one.gutter}</td>
-							<td>{one.container ?? 'Todo el ancho'}</td>
-							<td>{one.section}</td>
-							<td>{one.navigation}</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
+		<div class="grid">
+			{#each all as one (one.name)}
+				<article class="card" data-breakpoint={one.name}>
+					<div class="cols" style:grid-template-columns="repeat({one.columns}, 1fr)" aria-hidden="true">
+						{#each { length: one.columns } as _, index (index)}<i></i>{/each}
+					</div>
+					<div class="about">
+						<span class="between"><b class="name">{one.name}</b><span class="range">{one.range}</span></span>
+						<dl>
+							<dt>Columns</dt><dd>{one.columns}</dd>
+							<dt>Margin</dt><dd>{one.margin}</dd>
+							<dt>Gutter</dt><dd>{one.gutter}</dd>
+							<dt>Container</dt><dd>{one.container ?? 'Todo el ancho'}</dd>
+							<dt>Sections</dt><dd>{one.section}</dd>
+							<dt>Navigation</dt><dd>{one.navigation}</dd>
+						</dl>
+					</div>
+				</article>
+			{/each}
 		</div>
 		<p>Las pantallas se diseñan primero para móvil y crecen hacia escritorio. Un texto de lectura no pasa de {tokens.type.readingMeasure.maxWidth.replace('px', ' px')} aunque haya espacio: 6 de {all[2].columns} columnas en escritorio.</p>
 	</section>
@@ -69,7 +68,7 @@
 									</div>
 									<div class="cards" style:grid-template-columns="repeat({screen.one.columns}, 1fr)" style:gap="{screen.one.gutter}px">
 										{#each { length: (screen.one.columns / screen.span) * 2 } as _, index (index)}
-											<div class="card" style:grid-column="span {screen.span}">Elemento</div>
+											<div class="element" style:grid-column="span {screen.span}">Elemento</div>
 										{/each}
 									</div>
 								</div>
@@ -101,18 +100,12 @@
 				</div>
 			{/snippet}
 		</Modes>
-		<div class="scroll">
-			<table>
-				<thead>
-					<tr><th>Centered, when</th><th>Example</th></tr>
-				</thead>
-				<tbody>
-					{#each centered as [when, example] (when)}
-						<tr><td>{when}</td><td>{example}</td></tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
+		<p class="when">Se centra cuando es:</p>
+		<ol class="rules" data-centered>
+			{#each centered as [when, example] (when)}
+				<li><b>{when}</b><span>{example}</span></li>
+			{/each}
+		</ol>
 	</section>
 
 	<section>
@@ -128,6 +121,39 @@
 </FoundationPage>
 
 <style>
+	.cols {
+		display: grid;
+		gap: 3px;
+		height: 72px;
+		padding: 8px;
+		border-radius: 22px;
+		background: var(--surface-alt);
+	}
+	.cols i {
+		border-radius: 3px;
+		background: var(--accent-tint);
+		box-shadow: inset 0 0 0 1px var(--accent);
+	}
+	.between {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 12px;
+	}
+	.name {
+		font: 400 20px/28px var(--font-title);
+	}
+	.range,
+	.when {
+		color: var(--text-muted);
+	}
+	/* Its labels are longer than the ones of a color card */
+	[data-breakpoint] {
+		--label: 88px;
+	}
+	.when {
+		margin: 12px 0 8px;
+	}
 	.screen {
 		display: grid;
 		gap: 8px;
@@ -163,7 +189,7 @@
 		position: relative;
 		display: grid;
 	}
-	.card {
+	.element {
 		padding: 16px;
 		border-radius: var(--radius-card);
 		background: var(--surface);

@@ -293,7 +293,7 @@ describe('Layout', () => {
 		const page = await read('layout', 'light');
 		try {
 			expect(await page.raw.textContent('h1')).toBe('Layout');
-			const rows = await page.raw.$$eval('tr[data-breakpoint]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.breakpoint!, cells: [...row.querySelectorAll('td')].map((cell) => cell.textContent!.trim()) })));
+			const rows = await page.raw.$$eval('article[data-breakpoint]', (nodes) => nodes.map((card) => ({ name: (card as HTMLElement).dataset.breakpoint!, cells: [...card.querySelectorAll('.name, .range, dd')].map((cell) => cell.textContent!.trim()) })));
 			expect(rows.map((row) => row.name)).toEqual(['mobile', 'tablet', 'desktop']);
 			for (const [index, one] of breakpoints(tokens).entries()) {
 				expect(rows[index].cells.slice(1, 6), one.name).toEqual([one.range, String(one.columns), String(one.margin), String(one.gutter), one.container ? String(one.container) : 'Todo el ancho']);

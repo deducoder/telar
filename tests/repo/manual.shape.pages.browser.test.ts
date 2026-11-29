@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
-import { modes, proximity, steps, tokens, type Mode } from './playground/manual/foundations/foundations';
+import { breakpoints, modes, proximity, steps, tokens, type Mode } from './playground/manual/foundations/foundations';
 
 afterAll(closeHarness);
 
@@ -132,4 +132,42 @@ describe('the distances and the scale of Space (TELAR-280)', () => {
 		}
 		await says('accessibility', `Todo lo que se toca mide ${plain(tokens.size.touchMin)} px como mínimo; el botón principal mide ${plain(tokens.size.buttonPrimary)}.`);
 	}, 120000);
+});
+
+describe('the breakpoints and the centered cases of Layout (TELAR-280)', () => {
+	it('draws each breakpoint on one card, with as many columns as it has and its data by name', async () => {
+		const page = await read('layout');
+		try {
+			const cards = await page.raw.$$eval('main article[data-breakpoint]', (nodes) =>
+				nodes.map((node) => ({ name: (node as HTMLElement).dataset.breakpoint!, columns: [...node.querySelectorAll('.cols > i')].filter((one) => one.getBoundingClientRect().width > 0).length, labels: [...node.querySelectorAll('dt')].map((one) => one.textContent), navigation: node.querySelector('dd:last-of-type')!.textContent!.trim() }))
+			);
+			const all = breakpoints(tokens);
+			expect(cards.map((card) => card.name)).toEqual(all.map((one) => one.name));
+			for (const [index, one] of all.entries()) {
+				expect(cards[index].columns, one.name).toBe(one.columns);
+				expect(cards[index].labels).toEqual(['Columns', 'Margin', 'Gutter', 'Container', 'Sections', 'Navigation']);
+				expect(cards[index].navigation).toBe(one.navigation);
+			}
+			expect(await page.raw.locator('main section > .scroll').count()).toBe(0);
+			// A breakpoint card is drawn like any card of the manual: nothing of the screen drawn below leaks into it
+			const drawn = await page.raw.$$eval('main article[data-breakpoint]', (nodes) => nodes.map((node) => [getComputedStyle(node).backgroundColor, getComputedStyle(node).fontSize === getComputedStyle(node.parentElement!).fontSize]));
+			for (const one of drawn) expect(one).toEqual(['rgba(0, 0, 0, 0)', true]);
+			// No label runs into its value
+			expect(await page.raw.$$eval('main article[data-breakpoint] dt', (nodes) => nodes.filter((node) => node.scrollWidth > node.clientWidth).map((node) => node.textContent))).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('titles each case that is centered, with its example', async () => {
+		const page = await read('layout');
+		try {
+			const cases = await page.raw.$$eval('main [data-centered] > li', (nodes) => nodes.map((node) => [node.querySelector('b')!.textContent, node.querySelector('span')!.textContent!.trim()]));
+			expect(cases.map((one) => one[0])).toEqual(['Identidad', 'Estado vacío o de éxito', 'Pantalla de un solo foco', 'Aviso de un solo mensaje']);
+			for (const [what, example] of cases) expect(example!.length, what!).toBeGreaterThan(10);
+			expect(await textOf(page)).toContain('Se centra cuando es:');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });
