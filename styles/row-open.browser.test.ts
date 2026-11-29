@@ -5,6 +5,15 @@ afterAll(closeHarness);
 
 type Page = Awaited<ReturnType<typeof openFixture>>;
 const opened = (page: Page) => page.evaluate<string[]>(`window.__opened`);
+const still = (page: Page) => page.raw.waitForFunction(() => document.getAnimations().every((one) => one.playState !== 'running'));
+// The options of the open menu whose left, middle or right is under something that is not them
+const covered = (page: Page) =>
+	page.raw.getByRole('menuitem').evaluateAll((items) =>
+		items.flatMap((item) => {
+			const box = item.getBoundingClientRect();
+			return [0.05, 0.5, 0.95].filter((side) => !item.contains(document.elementFromPoint(box.left + box.width * side, box.top + box.height / 2))).map((side) => `${item.textContent?.trim()} at ${side}`);
+		}),
+	);
 
 for (const theme of behaviorThemes) {
 	describe(`a row that opens its item (${theme})`, () => {
@@ -88,6 +97,38 @@ for (const theme of behaviorThemes) {
 				await page.raw.keyboard.press('Tab');
 				expect((await page.style('[data-name="Elemento uno"]', ['boxShadow'])).boxShadow).toMatch(/inset/);
 				expect((await page.style('[data-name="Elemento uno"] .t-row-open', ['outlineStyle'])).outlineStyle).toBe('none');
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('keeps the whole open menu above the rows that follow it', async () => {
+			const page = await openFixture('RowMenuFixture', { theme, width: 1100, height: 700 });
+			try {
+				await page.raw.getByRole('button', { name: 'Opciones de Elemento uno' }).click();
+				await still(page);
+				expect(await covered(page)).toEqual([]);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('chooses the option from any point of it, and neither opens a row nor another menu', async () => {
+			const page = await openFixture('RowMenuFixture', { theme, width: 1100, height: 700 });
+			try {
+				const trigger = page.raw.getByRole('button', { name: 'Opciones de Elemento uno' });
+				const wanted: string[] = [];
+				for (const option of ['Compartir', 'Duplicar', 'Mover', 'Borrar'])
+					for (const side of [0.05, 0.5, 0.95]) {
+						await trigger.click();
+						await still(page);
+						const box = (await page.raw.getByRole('menuitem', { name: option }).boundingBox())!;
+						await page.raw.mouse.click(box.x + box.width * side, box.y + box.height / 2);
+						await still(page);
+						wanted.push(`Elemento uno: ${option}`);
+						expect(await page.evaluate<string[]>(`window.__chosen`)).toEqual(wanted);
+					}
+				expect(await opened(page)).toEqual([]);
 			} finally {
 				await page.close();
 			}
