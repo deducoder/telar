@@ -1012,8 +1012,9 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
 .t-codeblock-tabs button::after{content:"";position:absolute;inset:-6px -2px}
 .t-codeblock-tabs button[aria-selected="true"]{background:var(--accent-tint);color:var(--accent)}
 .t-codeblock-tabs button:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
-.t-codeblock-file{font:400 13px/18px var(--font-mono);color:var(--text)}
-.t-codeblock-kind{flex:1;font:400 12px/16px var(--font-text);color:var(--text-muted)}
+.t-codeblock-title{display:flex;flex:1;flex-wrap:wrap;align-items:center;gap:2px 12px;min-width:0;overflow-wrap:anywhere}
+.t-codeblock-file{min-width:0;font:400 13px/18px var(--font-mono);color:var(--text)}
+.t-codeblock-kind{flex:1 1 auto;min-width:0;font:400 12px/16px var(--font-text);color:var(--text-muted)}
 .t-codeblock-copied{font:500 13px/18px var(--font-text);color:var(--success)}
 .t-codeblock pre{margin:0;padding:12px 0 16px;overflow-x:auto;font:400 13px/22px var(--font-mono);tab-size:2}
 .t-codeblock pre:focus-visible{outline:1.5px solid var(--accent);outline-offset:-2px}
@@ -1022,6 +1023,7 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
 .t-codeblock .ln>i{display:inline-block;width:32px;margin-right:16px;text-align:right;font-style:normal;color:var(--text-muted);user-select:none}
 .t-codeblock--compact .ln>i{width:24px;margin-right:12px}
 .t-codeblock--compact .t-codeblock-head{gap:8px}
+.t-codeblock--compact .t-codeblock-title{flex-wrap:nowrap;gap:8px}
 .t-codeblock--compact .t-codeblock-kind{display:none}
 .t-codeblock--compact .t-codeblock-file{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t-sx-kw{color:var(--code-keyword)}.t-sx-t{color:var(--code-tag)}.t-sx-attr{color:var(--code-attr)}.t-sx-str{color:var(--code-string)}

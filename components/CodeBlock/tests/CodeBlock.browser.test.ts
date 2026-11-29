@@ -109,6 +109,40 @@ for (const theme of behaviorThemes) {
 	}
 }
 
+describe('the code block with tabs, file name and note in its head on a 390 phone', () => {
+	it('keeps the copy button inside the block before and after copying, with the note below the name and nothing hidden', async () => {
+		const page = await openFixture('CodeBlockComponentFixture', { width: 390, height: 844, touch: true });
+		try {
+			await watchClipboard(page);
+			await page.raw.clock.install({ time: 0 });
+			await page.raw.clock.pauseAt(1000);
+			const inside = async (words: string[]) => {
+				const [block, head, button] = await Promise.all(['.t-codeblock', '.t-codeblock-head', '[aria-label="Copiar código"]'].map((selector) => page.rect(selector)));
+				expect(button.left).toBeGreaterThanOrEqual(block.left);
+				expect(button.right).toBeLessThanOrEqual(block.right);
+				expect(button.top).toBeGreaterThanOrEqual(head.top);
+				expect(button.bottom).toBeLessThanOrEqual(head.bottom);
+				expect(Math.round(button.width)).toBe(44);
+				for (const word of words) {
+					const box = await page.rect(word);
+					expect(box.width, word).toBeGreaterThan(0);
+					expect(box.right, word).toBeLessThanOrEqual(button.left);
+					expect(box.top, word).toBeGreaterThanOrEqual(head.top);
+					expect(box.bottom, word).toBeLessThanOrEqual(head.bottom);
+					expect(await page.raw.locator(word).evaluate((node) => node.scrollWidth <= node.clientWidth), word).toBe(true);
+				}
+			};
+			await inside(['.t-codeblock-file', '.t-codeblock-kind']);
+			expect((await page.rect('.t-codeblock-kind')).top).toBeGreaterThanOrEqual((await page.rect('.t-codeblock-file')).bottom);
+			await page.raw.locator('[aria-label="Copiar código"]').tap();
+			await page.raw.locator('.t-codeblock-copied').waitFor();
+			await inside(['.t-codeblock-file', '.t-codeblock-kind', '.t-codeblock-copied']);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('the code block with one version only', () => {
 	it('shows no tabs and that version', async () => {
 		const page = await openFixture('CodeBlockComponentFixture', { width: 1440, height: 800, props: { both: 'false' } });

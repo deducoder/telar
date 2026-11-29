@@ -61,6 +61,7 @@
 	"t-codeblock-head": "internal",
 	"t-codeblock-kind": "internal",
 	"t-codeblock-tabs": "internal",
+	"t-codeblock-title": "internal",
 	"t-days": "internal",
 	"t-desk": "public",
 	"t-desk-head": "public",

@@ -111,9 +111,11 @@
 				{/each}
 			</div>
 		{/if}
-		<span class="t-codeblock-file">{file}</span>
-		{#if kind !== undefined}<span class="t-codeblock-kind">{kind}</span>{/if}
-		{#if copied}<span class="t-codeblock-copied" role="status">{copiedLabel}</span>{/if}
+		<div class="t-codeblock-title">
+			<span class="t-codeblock-file">{file}</span>
+			{#if kind !== undefined}<span class="t-codeblock-kind">{kind}</span>{/if}
+			{#if copied}<span class="t-codeblock-copied" role="status">{copiedLabel}</span>{/if}
+		</div>
 		<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label={copyLabel} onclick={copy}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={copied ? CHECK : COPY} /></svg>
 		</button>

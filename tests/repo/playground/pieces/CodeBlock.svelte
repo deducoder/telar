@@ -9,7 +9,7 @@
 			'Copied'
 		],
 		checks: {
-			'Default': '.t-codeblock:not(.t-codeblock--compact) > .t-codeblock-head > .t-codeblock-tabs[role="tablist"] + .t-codeblock-file',
+			'Default': '.t-codeblock:not(.t-codeblock--compact) > .t-codeblock-head > .t-codeblock-tabs[role="tablist"] + .t-codeblock-title > .t-codeblock-file',
 			'Compact': '.t-codeblock.t-codeblock--compact pre .ln > i',
 			'Svelte only': '.t-codeblock:not(:has([role="tablist"])) pre[role="region"]',
 			'Copied': '.t-codeblock-copied[role="status"]'
