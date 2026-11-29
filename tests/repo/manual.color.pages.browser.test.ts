@@ -236,7 +236,7 @@ describe('each color role applied (TELAR-278)', () => {
 		const page = await openManual('foundations/accessibility', { width: 390, height: 844, touch: true });
 		try {
 			expect(await page.raw.locator('[data-measured]').count()).toBe(0);
-			expect(await sent(page)).toEqual(['foundations/color-roles']);
+			expect(await sent(page)).toEqual(['foundations/color-roles', 'foundations/motion']);
 		} finally {
 			await page.close();
 		}

@@ -105,6 +105,10 @@
 	.foundation :global(.token) {
 		color: var(--text-muted);
 	}
+	/* A list of blocks or an example that follows a piece of its section stands apart from it; under its title it keeps the title's space */
+	.foundation :global(section > :not(h2, h3) + :is(ol.rules, ul.tiles, .telar)) {
+		margin-top: 12px;
+	}
 	/* A rule is a short title and its whole explanation */
 	.foundation :global(ol.rules) {
 		list-style: none;
