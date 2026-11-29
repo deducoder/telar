@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PNG } from 'pngjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { captureName, compareCapture, orphanCaptures } from './compare';
+import { approveCapture, captureName, compareCapture, orphanCaptures, removeOrphans } from './compare';
 
 /** A white image, with the pixels of `dots` painted black. */
 const image = (width: number, height: number, dots: [number, number][] = []) => {
@@ -70,5 +70,35 @@ describe('the comparison of a capture with the approved one', () => {
 		writeFileSync(join(root, name), image(1, 1));
 		writeFileSync(join(root, 'Gone.light.390.png'), image(1, 1));
 		expect(orphanCaptures([name], root)).toEqual(['Gone.light.390.png']);
+	});
+
+	it('passes a drawing that changed on purpose once its capture is approved', () => {
+		writeFileSync(join(root, name), image(8, 6));
+		const changed = image(8, 9, [[3, 2]]);
+		expect(compareCapture(name, changed, folders)).toBeDefined();
+		approveCapture(name, changed, root);
+		expect(compareCapture(name, changed, folders)).toBeUndefined();
+	});
+
+	it('leaves the file of an approved capture as it is when the drawing did not change', () => {
+		// The same pixels written another way, as another version of the encoder would: approving must not touch the file
+		const kept = PNG.sync.write(PNG.sync.read(image(8, 6)), { deflateLevel: 0 });
+		writeFileSync(join(root, name), kept);
+		approveCapture(name, image(8, 6), root);
+		expect(readFileSync(join(root, name)).equals(kept)).toBe(true);
+	});
+
+	it('creates the folder of the approved captures with the first one', () => {
+		const first = join(root, 'first');
+		approveCapture(name, image(2, 2), first);
+		expect(existsSync(join(first, name))).toBe(true);
+	});
+
+	it('removes only the approved captures that nothing compares with', () => {
+		writeFileSync(join(root, name), image(1, 1));
+		writeFileSync(join(root, 'Gone.light.390.png'), image(1, 1));
+		removeOrphans([name], root);
+		expect(existsSync(join(root, name))).toBe(true);
+		expect(existsSync(join(root, 'Gone.light.390.png'))).toBe(false);
 	});
 });

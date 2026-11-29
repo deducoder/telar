@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
@@ -10,6 +10,19 @@ export interface Folders {
 }
 
 export const captureName = (piece: string, theme: 'light' | 'dark', width: number) => `${piece}.${theme}.${width}.png`;
+
+/** Whether two images have the same size and the same pixels, with `diff` painted red where they do not. */
+const samePixels = (before: PNG, after: PNG) => {
+	const width = Math.max(before.width, after.width);
+	const height = Math.max(before.height, after.height);
+	const diff = new PNG({ width, height });
+	const changed = pixelmatch(onto(before, width, height).data, onto(after, width, height).data, diff.data, width, height, {
+		threshold: 0,
+		includeAA: true
+	});
+	const resized = before.width !== after.width || before.height !== after.height;
+	return { same: !changed && !resized, changed, resized, diff };
+};
 
 /** The image drawn at the top left of a transparent one of a larger size, so two sizes can be compared pixel by pixel. */
 const onto = (image: PNG, width: number, height: number): PNG => {
@@ -37,15 +50,8 @@ export function compareCapture(name: string, actual: Buffer, { approved, differe
 	}
 	const expected = readFileSync(file);
 	const [before, after] = [PNG.sync.read(expected), PNG.sync.read(actual)];
-	const width = Math.max(before.width, after.width);
-	const height = Math.max(before.height, after.height);
-	const diff = new PNG({ width, height });
-	const changed = pixelmatch(onto(before, width, height).data, onto(after, width, height).data, diff.data, width, height, {
-		threshold: 0,
-		includeAA: true
-	});
-	const resized = before.width !== after.width || before.height !== after.height;
-	if (!changed && !resized) return undefined;
+	const { same, changed, resized, diff } = samePixels(before, after);
+	if (same) return undefined;
 	leave('expected', expected);
 	leave('actual', actual);
 	leave('diff', PNG.sync.write(diff));
@@ -57,4 +63,20 @@ export function compareCapture(name: string, actual: Buffer, { approved, differe
 export function orphanCaptures(names: string[], approved: string): string[] {
 	const kept = new Set(names);
 	return existsSync(approved) ? readdirSync(approved).filter((file) => file.endsWith('.png') && !kept.has(file)) : [];
+}
+
+/**
+ * Makes a new capture the approved one. A drawing that did not change keeps its file as it is, so a change in the repo
+ * only holds the captures that look different.
+ */
+export function approveCapture(name: string, actual: Buffer, approved: string): void {
+	const file = join(approved, name);
+	if (existsSync(file) && samePixels(PNG.sync.read(readFileSync(file)), PNG.sync.read(actual)).same) return;
+	mkdirSync(approved, { recursive: true });
+	writeFileSync(file, actual);
+}
+
+/** Removes the approved captures that none of `names` compares with. */
+export function removeOrphans(names: string[], approved: string): void {
+	for (const file of orphanCaptures(names, approved)) rmSync(join(approved, file));
 }
