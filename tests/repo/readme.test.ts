@@ -257,7 +257,7 @@ describe('README says how to run only the browser tests', () => {
 		expect(tests).not.toBe('');
 	});
 
-	it('names the script that runs only the tests in Chromium', () => {
+	it('names the script that runs only the browser tests', () => {
 		expect(tests).toContain('npm run test:browser');
 		expect(scripts['test:browser']).toMatch(/vitest run .*browser/);
 	});
@@ -266,6 +266,16 @@ describe('README says how to run only the browser tests', () => {
 		expect(tests).toMatch(/npm test/);
 		expect(tests).toMatch(/\.browser\.test\.ts/);
 		expect(tests).toMatch(/Chromium/);
+	});
+
+	it('says both engines test:browser runs, what test:webkit runs and how TELAR_ENGINE picks one, with Chromium by default', () => {
+		expect(scripts['test:browser']).toBe('TELAR_ENGINE=chromium vitest run .browser.test && TELAR_ENGINE=webkit vitest run .browser.test');
+		expect(scripts['test:webkit']).toBe('TELAR_ENGINE=webkit vitest run .browser.test');
+		expect(scripts.test).toBe('vitest run');
+		expect(tests).toContain('`npm run test:browser` las corre primero en Chromium y después en WebKit, y `npm run test:webkit`, solo en WebKit.');
+		expect(tests).toContain('La variable `TELAR_ENGINE` (`chromium` o `webkit`) elige el motor de una corrida, también la de `npm test`, que sin ella usa Chromium.');
+		expect(tests).not.toContain('que corren en Chromium real');
+		expect(tests).not.toContain('en Chromium, en claro u oscuro');
 	});
 });
 
