@@ -188,8 +188,10 @@ describe('README says how to import each component and which texts the product p
 		for (const name of names) for (const prop of requiredProps(name)) expect(entry(name), `${name}.${prop}`).toContain(`\`${prop}\``);
 	});
 
-	it('says that no component brings a text of its own', () => {
-		expect(components).toMatch(/ningún componente trae texto propio/i);
+	it('says that what is read comes from the product, and names the only components that bring a text by default', () => {
+		expect(components).not.toMatch(/ningún componente trae texto propio/i);
+		expect(components).toContain('Lo que se lee llega del producto por una prop o un snippet');
+		expect(components).toContain('Solo tres traen algún texto por omisión, en español, que el producto puede cambiar: `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`) y `Stepper` (`removeLabel`).');
 	});
 
 	it('explains the CodeBlock: its tabs, its syntax tokens, the copy of the chosen tab and the 2 s of "Copiado"', () => {
@@ -702,5 +704,23 @@ describe('README sets every heading apart', () => {
 	it('leaves a blank line before each one', () => {
 		const lines = readFileSync(join(root, 'README.md'), 'utf8').split('\n');
 		expect(lines.filter((line, at) => at > 0 && /^#{2,3} /.test(line) && lines[at - 1] !== '')).toEqual([]);
+	});
+});
+
+describe('README describes the component texts and functions as they are', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const components = section(readme, 'Components');
+
+	it('ends a sheet of switches with no check, and saves only the fields of a mixed one with it', () => {
+		expect(components).toContain('Una hoja hecha solo de switches no lleva `doneLabel`: no hay check');
+		expect(components).toContain('el check de `doneLabel` guarda solo los campos');
+		expect(components).not.toMatch(/no lleva `action`|`action` guarda/);
+	});
+
+	it('says which texts of EditableList, SortableLinks and TimeLeft are functions, and what each one receives', () => {
+		expect(components).toContain('`announce` (una función que recibe la fila, su posición y el total y arma la frase que se lee tras moverla)');
+		expect(components).toContain('`announce` (una función que recibe el elemento, su posición y el total y arma la frase que se lee tras moverlo, como "Elemento uno, posición 3 de 8")');
+		expect(components).toContain('`label` (una función que recibe los minutos y arma el texto junto al reloj, por ejemplo "12 min")');
+		expect(components).toContain('`announce`, opcional, otra función de los minutos que arma la frase que oyen los lectores de pantalla (por omisión, `label`)');
 	});
 });

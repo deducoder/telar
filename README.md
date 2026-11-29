@@ -114,7 +114,7 @@ Cópialo desde `node_modules/telar/dist/svelte/hold.js`, o impórtalo con `telar
 
 ## Components
 
-Importa cada componente por su ruta pública, como se muestra en cada entrada. Ningún componente trae texto propio: todo lo que se lee llega del producto por una prop o un snippet, así que el producto lo escribe en su idioma. Cada entrada nombra los textos que hay que pasar; lo demás es opcional. Las piezas solo CSS no tienen componente: se usan con sus clases `t-*`, como dice la sección de piezas solo CSS al final.
+Importa cada componente por su ruta pública, como se muestra en cada entrada. Lo que se lee llega del producto por una prop o un snippet, así que el producto lo escribe en su idioma. Solo tres traen algún texto por omisión, en español, que el producto puede cambiar: `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`) y `Stepper` (`removeLabel`). Cada entrada nombra los textos que hay que pasar; lo demás es opcional. Las piezas solo CSS no tienen componente: se usan con sus clases `t-*`, como dice la sección de piezas solo CSS al final.
 
 Todos los componentes se pueden usar con los tres atributos de la raíz (`data-accent`, `data-type` y `data-theme`), y son útiles dentro de `Theme`.
 
@@ -292,7 +292,7 @@ Es la cabecera de `Disclosure` para una lista opcional al final de una hoja: lo 
 import EditableList from "telar/components/EditableList.svelte";
 ```
 
-Textos del producto: `nameLabel`, `amountLabel` (opcional), `moveLabel`, `removeLabel`, `addLabel`, `prefix` (opcional; lo que va antes del monto, como "+$"), `help` (la ayuda bajo la lista, donde el producto dice el máximo), `announce` (la frase que se lee tras mover una fila) y el `text` del error de cada fila.
+Textos del producto: `nameLabel`, `amountLabel` (opcional), `moveLabel`, `removeLabel`, `addLabel`, `prefix` (opcional; lo que va antes del monto, como "+$"), `help` (la ayuda bajo la lista, donde el producto dice el máximo), `announce` (una función que recibe la fila, su posición y el total y arma la frase que se lee tras moverla) y el `text` del error de cada fila.
 
 Es una lista de filas de campos en un solo nivel: asa, nombre que crece, monto de 96 con su prefijo y quitar. Sin `amountLabel` la lista es solo de nombres: no hay campo de monto y el nombre crece hasta el botón de quitar; todo lo demás funciona igual. `rows` se liga con `bind:rows`; cada fila es `{ id, name, amount?, error? }` (`amount` solo si hay monto), y `error` es `{ field: "name" | "amount", text }` para que el campo tome el borde de peligro y el texto salga bajo su fila. El producto valida cuando recibe `onvalidate(row)` (al salir de un campo) y al guardar.
 
@@ -482,7 +482,7 @@ En un teléfono, con el teclado abierto, la hoja sube su borde inferior lo que e
 
 `size` es `half` o `full`. Con `busy` (la acción de la hoja está guardando) no cierra: la X lleva `aria-disabled` y ni ella, ni Escape, ni el velo, ni el arrastre cierran hasta que termine. Con `dirty` pregunta antes de cerrar; esa pregunta usa `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`, que vienen en español ("¿Descartar los cambios?", "Descartar", "Seguir editando") y el producto puede cambiar.
 
-Una hoja hecha solo de switches no lleva `action`: no hay botón Guardar, cada switch aplica al tocar, se cierra con la X y una `t-help` dice "Los cambios se aplican al tocar." (texto del producto). Si mezcla switches y campos, los switches siguen aplicando al tocar y `action` guarda solo los campos: el producto no cuenta un switch como cambio sin guardar en `dirty`.
+Una hoja hecha solo de switches no lleva `doneLabel`: no hay check, cada switch aplica al tocar, se cierra con la X y una `t-help` dice "Los cambios se aplican al tocar." (texto del producto). Si mezcla switches y campos, los switches siguen aplicando al tocar y el check de `doneLabel` guarda solo los campos: el producto no cuenta un switch como cambio sin guardar en `dirty`.
 
 Una lista de elementos con su hoja (05b Sheets, "Options live in the row" y "Where each action goes"): es una composición que Telar permite y el producto arma, y el escenario `ItemRows` la muestra completa. La fila es `t-row t-row--open` (ver las piezas CSS): tocarla abre de inmediato la hoja para editar el elemento, con la X, el título y el check `doneLabel` arriba; la hoja de edición no lleva menú. Lo demás que se puede hacer con el elemento (Duplicar, Compartir, Ocultar y, al final y separada, Eliminar como `danger`) va en el menú de su fila, que es un `ActionSheet` con `triggerClass="t-iconbtn t-iconbtn--plain"`: en el teléfono abre la hoja de acciones y en escritorio un `Menu`. Eliminar no actúa al elegirlo: el producto abre un `Dialog` con `destructive` para confirmar. Dentro de una hoja no se abre una hoja de acciones. Cuando el contenido de una sección es una lista, agregar otro va al final de la lista, como un botón `t-btn--secondary t-btn--small t-btn--block` con icono (por ejemplo "Agregar opción"), y nunca en la cabecera de la sección, que solo lleva la flecha y el check. En este punto el canvas se contradice: 04 Lists pone el + de agregar arriba a la derecha de la cabeza de la lista, y 05b Sheets lo pone al final de la lista; Telar sigue 05b Sheets, que es la regla de la cabecera con un solo botón.
 
@@ -518,7 +518,7 @@ Arrastre con el puntero en el asa (`Grip`), o con el teclado: Espacio levanta la
 import SortableLinks from "telar/components/SortableLinks.svelte";
 ```
 
-Textos del producto: `moveLabel`, `announce` (la frase que se lee tras mover, como "Elemento uno, posición 3 de 8"), `help` (opcional: dice bajo la lista en qué orden se muestra) y el `label` y el `detail` de cada elemento de `items`; cada uno lleva además su `href`.
+Textos del producto: `moveLabel`, `announce` (una función que recibe el elemento, su posición y el total y arma la frase que se lee tras moverlo, como "Elemento uno, posición 3 de 8"), `help` (opcional: dice bajo la lista en qué orden se muestra) y el `label` y el `detail` de cada elemento de `items`; cada uno lleva además su `href`.
 
 Es una lista de filas que abren su detalle y que también se ordenan: el asa (`Grip`) a la izquierda y después la fila con su chevron, de una o dos líneas según tenga `detail`. Tocar la fila fuera del asa navega; solo el asa arrastra, con el puntero o con el teclado. `onreorder` recibe el orden nuevo al soltar. Con una sola fila no hay asa. `items` se liga con `bind:items`.
 
@@ -592,7 +592,7 @@ Es la raíz `.telar`. Sin elección no pone `data-theme`: el modo lo deciden el 
 import TimeLeft from "telar/components/TimeLeft.svelte";
 ```
 
-La insignia del tiempo que queda para atender algo, que va en el lugar de la derecha de la cabecera de una tarjeta. Textos y números del producto: `minutes` (los minutos que quedan, que el producto mantiene al día), `warnAt` (el umbral, en minutos), `label` (el texto junto al reloj, por ejemplo "12 min"), `expiredLabel` y `announce`, opcional, la frase que oyen los lectores de pantalla (por omisión, `label`).
+La insignia del tiempo que queda para atender algo, que va en el lugar de la derecha de la cabecera de una tarjeta. Textos y números del producto: `minutes` (los minutos que quedan, que el producto mantiene al día), `warnAt` (el umbral, en minutos), `label` (una función que recibe los minutos y arma el texto junto al reloj, por ejemplo "12 min"), `expiredLabel` (un texto) y `announce`, opcional, otra función de los minutos que arma la frase que oyen los lectores de pantalla (por omisión, `label`).
 
 Mientras corre es una insignia neutral con `access_time` y `role="timer"`. Al llegar a `warnAt` pasa a advertencia y la frase se anuncia una sola vez, en una región `role="status"` propia: la insignia cambia cada minuto y no se lee cada vez. Si el tiempo vuelve a quedar sobre el umbral y lo cruza otra vez, se anuncia otra vez. Con `minutes` en 0 o menos es una insignia apagada con `expiredLabel`, sin icono ni rojo; pasar la tarjeta a las terminadas es del producto. Mientras corre, el menú de opciones vive en la hoja del elemento, no en la tarjeta.
 
