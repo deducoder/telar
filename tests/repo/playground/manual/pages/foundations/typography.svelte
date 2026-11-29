@@ -9,12 +9,13 @@
 	import { tokens, voices } from '../../foundations/foundations';
 
 	// The roles, the uses and the rules are the canvas'; the families come from the tokens
-	const uses: Record<string, { role: string; use: string }> = {
-		'--font-title': { role: 'Voice', use: 'Títulos, nombres y lectura. 400 e itálica 400.' },
-		'--font-text': { role: 'Interface', use: 'Interfaz, botones, campos, tablas. 400; 500 para énfasis y cifras. No se usa 600 fuera de encabezados de tabla.' },
-		'--font-mono': { role: 'Code', use: 'Código, comandos y lo que se copia letra por letra.' }
+	type Voice = 'Voz' | 'Interfaz' | 'Code';
+	const uses: Record<string, { role: string; voice: Voice; use: string }> = {
+		'--font-title': { role: 'Voice', voice: 'Voz', use: 'Títulos, nombres y lectura. 400 e itálica 400.' },
+		'--font-text': { role: 'Interface', voice: 'Interfaz', use: 'Interfaz, botones, campos, tablas. 400; 500 para énfasis y cifras. No se usa 600 fuera de encabezados de tabla.' },
+		'--font-mono': { role: 'Code', voice: 'Code', use: 'Código, comandos y lo que se copia letra por letra.' }
 	};
-	const chosen: [string, string, string][] = [
+	const chosen: [string, Voice, string][] = [
 		['Título de pantalla, de hoja, de diálogo, de sección, de grupo y de tarjeta', 'Voz', 'Encabeza lo que estás viendo; se lee, no se toca.'],
 		['Un nombre que encabeza su propia vista (el título de la hoja que edita ese elemento)', 'Voz', 'Ahí funciona como título.'],
 		['Nombres dentro de una lista, fila, grupo o elemento que se ordena', 'Interfaz', 'Se escanean, no se leen: en tamaño de fila la sans es más legible.'],
@@ -30,13 +31,7 @@
 	];
 	const fonts = voices(tokens);
 	// The cases read grouped by their voice, each group set in the family it names
-	const grouped = (
-		[
-			['Voz', '--font-title'],
-			['Interfaz', '--font-text'],
-			['Code', '--font-mono']
-		] as const
-	).map(([voice, token]) => ({ voice, token, cases: chosen.filter((one) => one[1] === voice) }));
+	const grouped = fonts.map(({ token }) => ({ token, voice: uses[token].voice, cases: chosen.filter((one) => one[1] === uses[token].voice) }));
 </script>
 
 <ColorPage lede="IBM Plex en tres voces. La serif habla, la sans opera y la mono es solo para código. La regla corta: la serif encabeza y se lee; la sans opera, lista y dice lo del sistema.">
@@ -128,21 +123,6 @@
 	}
 	.role {
 		font: 400 20px/26px var(--font-title);
-	}
-	dl {
-		display: grid;
-		grid-template-columns: 52px minmax(0, 1fr);
-		gap: 4px 8px;
-		margin: 0;
-		font-size: 14px;
-		line-height: 22px;
-	}
-	dt {
-		color: var(--text-muted);
-	}
-	dd {
-		margin: 0;
-		overflow-wrap: anywhere;
 	}
 	.head {
 		display: flex;

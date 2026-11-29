@@ -97,8 +97,8 @@
 		<h2>Rules</h2>
 		<ol class="rules">
 			<li><b>Interfaz por defecto</b><span>Un producto usa la escala de interfaz. La editorial entra solo en páginas de lectura (sitio, ayuda, legales largos).</span></li>
-			<li><b>Nada bajo 13 px</b><span>Nada por debajo de {tokens.type.minSize.replace('px', ' px')}.</span></li>
-			<li><b>Líneas de 62</b><span>Cuerpo de lectura: máximo {tokens.type.readingMeasure.characters} caracteres por línea.</span></li>
+			<li><b>Nada bajo {tokens.type.minSize.replace('px', ' px')}</b><span>Nada por debajo de {tokens.type.minSize.replace('px', ' px')}.</span></li>
+			<li><b>Líneas de {tokens.type.readingMeasure.characters}</b><span>Cuerpo de lectura: máximo {tokens.type.readingMeasure.characters} caracteres por línea.</span></li>
 		</ol>
 		<See items={[{ what: 'El contraste que piden las etiquetas y el texto que no se corta', path: 'foundations/accessibility', where: 'Accessibility' }]} />
 	</section>

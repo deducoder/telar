@@ -21,7 +21,7 @@ describe('Typography', () => {
 						value: node.querySelector('[data-value]')!.getAttribute('data-value')!,
 						shown: node.querySelector('[data-value]')!.textContent!,
 						family: getComputedStyle(node.querySelector('.aa')!).fontFamily.replace(/"/g, ''),
-						text: getComputedStyle(node.querySelector('.aa')!).color
+						color: getComputedStyle(node.querySelector('.aa')!).color
 					}))
 				);
 				expect(cards.map((card) => card.token)).toEqual(['--font-title', '--font-text', '--font-mono']);
@@ -31,7 +31,7 @@ describe('Typography', () => {
 					// The sample is set in the very font the token holds
 					expect(cards[index].family).toBe(voice.value.replace(/"/g, ''));
 					// It is there once, in the theme the page is open in: the text of a theme is the surface of the other
-					expect(cards[index].text).toBe(rgb(surfaces[mode === 'light' ? 'dark' : 'light']));
+					expect(cards[index].color).toBe(rgb(surfaces[mode === 'light' ? 'dark' : 'light']));
 				}
 				expect(await page.raw.$eval('.telar', (node) => getComputedStyle(node).backgroundColor)).toBe(rgb(surfaces[mode]));
 				expect(await fits(page)).toBe(true);
