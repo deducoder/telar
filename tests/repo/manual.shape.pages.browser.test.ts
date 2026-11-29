@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
-import { breakpoints, modes, proximity, radii, steps, tokens, type Mode } from './playground/manual/foundations/foundations';
+import { breakpoints, curves, durations, modes, motionRows, proximity, radii, steps, tokens, type Mode } from './playground/manual/foundations/foundations';
 
 afterAll(closeHarness);
 
@@ -11,7 +11,7 @@ const rules: Record<string, { title: string; titles: string[] }> = {
 	space: { title: 'Space', titles: ['Solo la escala', 'Espacio, no cajas'] },
 	layout: { title: 'Layout', titles: [`Todo en múltiplos de ${plain(tokens.layout.baseline)}`, 'Columnas enteras', 'El medianil separa tarjetas', 'Centrado, con eje propio', 'La hoja puede ser diálogo'] },
 	radius: { title: 'Radius', titles: ['Elige por función', 'El foco sigue la forma', 'La forma es de Telar'] },
-	motion: { title: 'Motion', titles: ['Movimiento reducido', 'Cómo sale la hoja', 'Cómo vive el menú', 'Solo con tokens'] },
+	motion: { title: 'Motion', titles: ['Movimiento reducido', 'Solo con tokens'] },
 	iconography: { title: 'Iconography', titles: ['El color del texto', 'Con la primera línea', 'Solo icono: con nombre', 'Marcas de redes', 'Sin emoji', 'Estados de flujo', 'Historial y lealtad'] }
 };
 
@@ -207,6 +207,61 @@ describe('the radii of Radius (TELAR-280)', () => {
 		const page = await read('radius');
 		try {
 			expect(await textOf(page)).not.toContain('Anidado: adentro = afuera');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('the movement of Motion (TELAR-280)', () => {
+	const product = motionRows(tokens, 'product');
+	const moved = [...curves(tokens), ...durations(tokens)].map((one) => one.name);
+
+	it('tells the value and the use of each curve and duration next to its track, and keeps the other tokens on cards', async () => {
+		const page = await read('motion');
+		try {
+			const tracks = await page.raw.$$eval('main [data-track]', (nodes) => nodes.map((node) => ({ name: (node as HTMLElement).dataset.track!, value: node.querySelector('[data-value]')?.textContent?.trim(), use: node.querySelector('[data-use]')?.textContent?.trim() ?? '' })));
+			expect(tracks.map((one) => one.name)).toEqual(moved);
+			for (const track of tracks) {
+				const wanted = product.find((one) => one.token === `--${track.name}`)!;
+				expect([track.value, track.use], track.name).toEqual([wanted.value, wanted.usage]);
+			}
+			expect(await page.raw.$$eval('main ul.tokens [data-motion]', (nodes) => nodes.map((node) => (node as HTMLElement).dataset.motion))).toEqual([...product.filter((one) => !moved.includes(one.token.slice(2))), ...motionRows(tokens, 'editorial')].map((one) => one.token));
+			expect(await page.raw.locator('main table').count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('opens a value too long to be read at a glance', async () => {
+		const page = await read('motion');
+		try {
+			const long = product.filter((one) => one.value.length > 60);
+			expect(long.length).toBeGreaterThan(0);
+			expect(await page.raw.$$eval('main details', (nodes) => nodes.map((node) => node.closest('[data-motion]')!.getAttribute('data-motion')))).toEqual(long.map((one) => one.token));
+			const value = page.raw.locator(`main [data-motion="${long[0].token}"] [data-value]`);
+			expect(await value.isVisible()).toBe(false);
+			await page.raw.locator('main details summary', { hasText: 'Ver el valor completo' }).first().click();
+			expect(await value.isVisible()).toBe(true);
+			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('titles each principle and tells in them how the sheet leaves and the menu lives, once', async () => {
+		const page = await read('motion');
+		try {
+			const principles = await page.raw.$$eval('main [data-principles] > li', (nodes) => Object.fromEntries(nodes.map((node) => [node.querySelector('b')!.textContent!, node.querySelector('span')!.textContent!.replace(/\s+/g, ' ').trim()])));
+			expect(Object.keys(principles)).toHaveLength(10);
+			expect(principles['Entra frenando, sale acelerando']).toContain('sale con --motion-exit y --ease-exit');
+			expect(principles['Nace de donde viene']).toContain('El menú se descubre con --ease-out desde la esquina de su botón');
+			expect(principles['Nace de donde viene']).toContain('se va con --ease-fold, desvaneciéndose y recogiéndose hacia el botón');
+			expect(principles['Se puede interrumpir']).toContain('Si la sueltas cerca, regresa con --motion-slide y --spring.');
+			const text = await textOf(page);
+			expect(text).not.toContain('Salidas: la hoja baja');
+			expect(text).toContain('Movimiento reducido inactivo.');
+			expect(text.match(/las duraciones a \d+ ms/g)).toHaveLength(1);
 		} finally {
 			await page.close();
 		}

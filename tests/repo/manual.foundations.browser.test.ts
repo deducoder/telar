@@ -494,9 +494,11 @@ describe('Motion', () => {
 	it('lists every token of the product and the editorial group with its value, and nothing leaves a 390 screen', async () => {
 		const page = await read('motion', 'light', 390, 844);
 		try {
-			const shown = await page.raw.$$eval('tr[data-motion]', (rows) => rows.map((row) => [(row as HTMLElement).dataset.motion!, row.querySelector('[data-value]')!.textContent!.trim()]));
+			const shown = await page.raw.$$eval('main [data-motion]', (rows) => rows.map((row) => [(row as HTMLElement).dataset.motion!, row.querySelector('[data-value]')!.textContent!.trim()]));
 			const wanted = [...motionRows(tokens, 'product'), ...motionRows(tokens, 'editorial')].map((one) => [one.token, one.value]);
-			expect(shown).toEqual(wanted);
+			// Each token is told once, next to its movement or on its card
+			const byToken = (all: string[][]) => [...all].sort((a, b) => a[0].localeCompare(b[0]));
+			expect(byToken(shown)).toEqual(byToken(wanted));
 			expect(await fits(page)).toBe(true);
 		} finally {
 			await page.close();
