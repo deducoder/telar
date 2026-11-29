@@ -120,7 +120,9 @@
 		background: var(--surface);
 		color: var(--text);
 		border-radius: 24px;
-		box-shadow: 0 0 0 1px var(--line);
+		/* Inside its box: the frame that shrinks the screen cuts whatever is drawn outside it */
+		outline: 1px solid var(--line);
+		outline-offset: -1px;
 		overflow: hidden;
 		padding-bottom: 112px;
 	}

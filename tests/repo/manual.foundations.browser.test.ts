@@ -353,6 +353,28 @@ describe('Layout', () => {
 			}
 		}
 
+		for (const mode of modes) {
+			it(`draws the whole outline of its screen inside its box at every width, where the frame that shrinks it cuts nothing, opened in ${mode}`, async () => {
+				const page = await read('layout', mode, 390, 844);
+				try {
+					for (const width of ['360', '600', '768', '1024']) {
+						await pick(page, width);
+						const drawn = await screen(page, mode).evaluate((one) => {
+							const probe = one.appendChild(document.createElement('i'));
+							probe.style.color = 'var(--line)';
+							const line = getComputedStyle(probe).color;
+							probe.remove();
+							const { outlineStyle, outlineWidth, outlineOffset, outlineColor, boxShadow } = getComputedStyle(one);
+							return { outline: [outlineStyle, outlineWidth, outlineOffset], isLine: outlineColor === line, outside: boxShadow };
+						});
+						expect(drawn, width).toEqual({ outline: ['solid', '1px', '-1px'], isLine: true, outside: 'none' });
+					}
+				} finally {
+					await page.close();
+				}
+			}, 60000);
+		}
+
 		it('shows and hides the columns and the baseline with their pills, and does not scroll sideways at 390', async () => {
 			const page = await read('layout', 'light', 390, 844);
 			try {
