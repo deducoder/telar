@@ -202,34 +202,10 @@ describe('Space', () => {
 describe('Radius', () => {
 	const corner = (name: string) => `getComputedStyle(${name}).borderTopLeftRadius`;
 
-	for (const mode of modes) {
-		it(`draws the five radii and the bleed, each with the radius of its token and its number and name, opened in ${mode}`, async () => {
-			const page = await read('radius', mode);
-			try {
-				expect(await page.raw.textContent('h1')).toBe('Radius');
-				const panels = await page.raw.$$eval('[data-example="five"][data-panel]', (nodes) =>
-					nodes.map((node) => ({ mode: (node as HTMLElement).dataset.panel!, tiles: [...node.querySelectorAll('[data-radius]')].map((tile) => ({ name: (tile as HTMLElement).dataset.radius!, radius: getComputedStyle(tile).borderTopLeftRadius, text: tile.textContent!.replace(/\s+/g, ' ').trim() })) }))
-				);
-				expect(panels.map((panel) => panel.mode)).toEqual([mode]);
-				for (const panel of panels) {
-					expect(panel.tiles.map((tile) => tile.name)).toEqual([...radii(tokens).map((one) => one.name), 'bleed']);
-					for (const one of radii(tokens)) {
-						const tile = panel.tiles.find((found) => found.name === one.name)!;
-						expect(tile.radius, one.name).toBe(one.value);
-						expect(tile.text).toContain(`${one.px} · ${one.short}`);
-					}
-					expect(panel.tiles.at(-1)).toMatchObject({ radius: '0px' });
-				}
-			} finally {
-				await page.close();
-			}
-		}, 60000);
-	}
-
 	it('lists every radius with its token, its value and the live value of that token', async () => {
 		const page = await read('radius', 'dark');
 		try {
-			const rows = await page.raw.$$eval('tr[data-radius]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.radius!, token: row.querySelector('code')!.textContent!, value: row.querySelector('[data-value]')!.textContent!.trim() })));
+			const rows = await page.raw.$$eval('article[data-radius]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.radius!, token: row.querySelector('code')!.textContent!, value: row.querySelector('[data-value]')!.textContent!.trim() })));
 			expect(rows.map((row) => row.name)).toEqual(radii(tokens).map((one) => one.name));
 			const live = await page.raw.evaluate((names) => {
 				const probe = document.createElement('i');

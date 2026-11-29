@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
-import { breakpoints, modes, proximity, steps, tokens, type Mode } from './playground/manual/foundations/foundations';
+import { breakpoints, modes, proximity, radii, steps, tokens, type Mode } from './playground/manual/foundations/foundations';
 
 afterAll(closeHarness);
 
@@ -10,7 +10,7 @@ const plain = (value: string) => value.replace('px', '');
 const rules: Record<string, { title: string; titles: string[] }> = {
 	space: { title: 'Space', titles: ['Solo la escala', 'Espacio, no cajas'] },
 	layout: { title: 'Layout', titles: [`Todo en múltiplos de ${plain(tokens.layout.baseline)}`, 'Columnas enteras', 'El medianil separa tarjetas', 'Centrado, con eje propio', 'La hoja puede ser diálogo'] },
-	radius: { title: 'Radius', titles: ['Elige por función', 'Anidado: restar', 'El foco sigue la forma', 'La forma es de Telar'] },
+	radius: { title: 'Radius', titles: ['Elige por función', 'El foco sigue la forma', 'La forma es de Telar'] },
 	motion: { title: 'Motion', titles: ['Movimiento reducido', 'Cómo sale la hoja', 'Cómo vive el menú', 'Solo con tokens'] },
 	iconography: { title: 'Iconography', titles: ['El color del texto', 'Con la primera línea', 'Solo icono: con nombre', 'Marcas de redes', 'Sin emoji', 'Estados de flujo', 'Historial y lealtad'] }
 };
@@ -166,6 +166,47 @@ describe('the breakpoints and the centered cases of Layout (TELAR-280)', () => {
 			expect(cases.map((one) => one[0])).toEqual(['Identidad', 'Estado vacío o de éxito', 'Pantalla de un solo foco', 'Aviso de un solo mensaje']);
 			for (const [what, example] of cases) expect(example!.length, what!).toBeGreaterThan(10);
 			expect(await textOf(page)).toContain('Se centra cuando es:');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('the radii of Radius (TELAR-280)', () => {
+	for (const mode of modes) {
+		it(`shows each radius and the 0 on one card, with its shape, its number, what it means and where yes and where not (${mode})`, async () => {
+			const page = await read('radius', mode);
+			try {
+				const cards = await page.raw.$$eval('main article[data-radius], main article[data-bleed]', (nodes) =>
+					nodes.map((node) => ({
+						token: node.querySelector('code')!.textContent!.trim(),
+						shape: getComputedStyle(node.querySelector('.shape i')!).borderTopLeftRadius,
+						number: node.querySelector('[data-value]')!.textContent!.trim(),
+						means: node.querySelector('[data-means]')!.textContent!.trim().length,
+						yes: node.querySelector('[data-yes]')!.textContent!.trim(),
+						no: node.querySelector('[data-no]')!.textContent!.trim()
+					}))
+				);
+				const wanted = radii(tokens);
+				expect(cards.map((card) => [card.token, card.shape, card.number])).toEqual([...wanted.map((one) => [`--${one.name}`, one.value, String(one.px)]), ['0', '0px', '0']]);
+				for (const card of cards) {
+					expect(Math.min(card.means, card.yes.length, card.no.length), card.token).toBeGreaterThan(10);
+					expect(card.yes).toMatch(/^✓Úsalo en /);
+					expect(card.no).toMatch(/^✕Nunca en /);
+				}
+				expect(cards[0].yes).toContain('botones de icono, pastillas, segmentos, switch');
+				expect(await page.raw.locator('main table, main [data-example="five"]').count()).toBe(0);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+
+	it('keeps in Nesting what only the rule and the table by component said', async () => {
+		await says('radius', 'Si el resultado no está en la escala, se usa el valor más cercano hacia arriba. El checkbox, una pieza de 20 px, lleva 6.');
+		const page = await read('radius');
+		try {
+			expect(await textOf(page)).not.toContain('Anidado: adentro = afuera');
 		} finally {
 			await page.close();
 		}
