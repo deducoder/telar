@@ -78,6 +78,8 @@ describe('a product that installs Telar by its tag', () => {
 			'testing/index.js',
 			'testing/sheet.js',
 			'testing/still.js',
+			'testing/tab-bar.js',
+			'testing/toast.js',
 			'tokens/deprecated.json'
 		]);
 		expect(published.some((file) => file.includes('.test.'))).toBe(false);

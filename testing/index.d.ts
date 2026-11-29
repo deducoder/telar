@@ -35,3 +35,32 @@ export interface FabHelper {
 
 /** A `Fab`, found by its label; without it, the one of the page. */
 export function fab(page: Page, label?: string, options?: Options): FabHelper;
+
+export interface ToastHelper {
+	/** The toast that shows: look for your texts inside it. */
+	root: Locator;
+	/** Waits until it shows and has stopped moving. */
+	shown(): Promise<void>;
+	text(): Promise<string>;
+	/** Its button, as the one that undoes. */
+	action(): Promise<void>;
+	/** Waits until no toast is left in the page. */
+	gone(): Promise<void>;
+}
+
+/** The `Toast` of the page. */
+export function toast(page: Page, options?: Options): ToastHelper;
+
+export interface TabBarHelper {
+	/** The navigation. */
+	root: Locator;
+	/** The link of a tab, by its label. */
+	tab(label: string): Locator;
+	/** Taps a tab and waits until the product marks it as the current one and the bar has stopped moving. */
+	go(label: string): Promise<void>;
+	/** The label of the current tab. */
+	current(): Promise<string>;
+}
+
+/** A `TabBar`, found by its `label`. */
+export function tabBar(page: Page, label: string, options?: Options): TabBarHelper;
