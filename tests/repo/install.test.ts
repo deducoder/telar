@@ -73,6 +73,7 @@ describe('a product that installs Telar by its tag', () => {
 			'styles/deprecated.json',
 			'styles/pieces.json',
 			'styles/telar.css',
+			'testing/fab.js',
 			'testing/index.d.ts',
 			'testing/index.js',
 			'testing/sheet.js',

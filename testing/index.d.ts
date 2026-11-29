@@ -20,3 +20,18 @@ export interface SheetHelper {
 
 /** A `Sheet`, found by its title. Without it, the only one in the page: with more than one, as a section over its sheet, give the title. */
 export function sheet(page: Page, title?: string, options?: Options): SheetHelper;
+
+export interface FabHelper {
+	/** The button, or the link when it has `href`. */
+	root: Locator;
+	/** Whether it is folded to its icon, as it is while the content scrolls down. */
+	isFolded(): Promise<boolean>;
+	/** Waits until it is folded and has stopped moving. */
+	folded(): Promise<void>;
+	/** Waits until it shows its label and has stopped moving. */
+	unfolded(): Promise<void>;
+	tap(): Promise<void>;
+}
+
+/** A `Fab`, found by its label; without it, the one of the page. */
+export function fab(page: Page, label?: string, options?: Options): FabHelper;
