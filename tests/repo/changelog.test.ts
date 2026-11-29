@@ -2,23 +2,20 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { missingVersion } from './changelog';
+import { missingVersion } from './api';
+import { parseChangelog } from './playground/manual/changelog';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const log = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
 
-/** Each `## ` section of the changelog: its title and the text under it. */
-const sections = log
-	.split(/^## /m)
-	.slice(1)
-	.map((part) => ({ title: part.slice(0, part.indexOf('\n')).trim(), body: part.slice(part.indexOf('\n') + 1) }));
+/** The versions of the changelog, read as the manual reads them. */
+const { versions: sections } = parseChangelog(log);
 
 describe('the changelog of Telar', () => {
 	it('gives every version the lists Added, Changed, Breaking and Deprecated, in that order, none of them empty', () => {
-		for (const { title, body } of sections) {
-			const lists = body.split(/^### /m).slice(1);
-			expect(lists.map((list) => list.split('\n')[0]), title).toEqual(['Added', 'Changed', 'Breaking', 'Deprecated']);
-			for (const list of lists) expect(list, `${title} ${list.split('\n')[0]}`).toMatch(/^- /m);
+		for (const { title, lists } of sections) {
+			expect(lists.map((list) => list.title), title).toEqual(['Added', 'Changed', 'Breaking', 'Deprecated']);
+			for (const list of lists) expect(list.items.length, `${title} ${list.title}`).toBeGreaterThan(0);
 		}
 	});
 
@@ -32,18 +29,14 @@ describe('the changelog of Telar', () => {
 	});
 
 	it('says of each change and each break how it was, how it is now and what to check in a product', () => {
-		const incomplete: string[] = [];
-		for (const { title, body } of sections) {
-			for (const list of body.split(/^### /m).filter((one) => /^(Changed|Breaking)\n/.test(one))) {
-				// An item is its line and the indented ones under it
-				for (const item of list.split(/^- /m).slice(1)) {
-					const [head, ...under] = item.trimEnd().split('\n');
-					if (/^Nada( todavía)?\.$/.test(head)) continue;
-					const told = under.map((line) => /^ {2}- (Antes|Después|Revisa): \S/.exec(line)?.[1]);
-					if (told.join() !== 'Antes,Después,Revisa') incomplete.push(`${title}: ${head}`);
-				}
-			}
-		}
+		const incomplete = sections.flatMap(({ title, lists }) =>
+			lists
+				.filter((list) => list.title === 'Changed' || list.title === 'Breaking')
+				.flatMap((list) => list.items)
+				.filter(({ text }) => !/^Nada( todavía)?\.$/.test(text))
+				.filter(({ details }) => details.map((detail) => /^(Antes|Después|Revisa): \S/.exec(detail)?.[1]).join() !== 'Antes,Después,Revisa')
+				.map(({ text }) => `${title}: ${text}`)
+		);
 		expect(incomplete).toEqual([]);
 	});
 });

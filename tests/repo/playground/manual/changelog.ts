@@ -13,6 +13,8 @@ export interface ChangeVersion {
 	lists: { title: string; items: ChangeItem[] }[];
 }
 
+const unknown = (line: string) => new Error(`The manual does not know how to show this line of CHANGELOG.md: ${line}`);
+
 export function parseChangelog(text: string): { intro: string[]; versions: ChangeVersion[] } {
 	const intro: string[] = [];
 	const versions: ChangeVersion[] = [];
@@ -20,7 +22,7 @@ export function parseChangelog(text: string): { intro: string[]; versions: Chang
 	if (first !== '# Changelog') throw new Error(`CHANGELOG.md starts with "# Changelog", not with "${first}"`);
 	for (const line of lines) {
 		if (!line.trim()) continue;
-		if (/\*\*|!\[|<https?:/.test(line.replace(/``.+?``|`[^`]+`/g, ''))) throw new Error(`The manual does not know how to show this line of CHANGELOG.md: ${line}`);
+		if (/\*\*|!\[|<https?:/.test(line.replace(/``.+?``|`[^`]+`/g, ''))) throw unknown(line);
 		const version = versions.at(-1);
 		const list = version?.lists.at(-1);
 		const item = list?.items.at(-1);
@@ -30,7 +32,7 @@ export function parseChangelog(text: string): { intro: string[]; versions: Chang
 		else if (list && (found = /^- (.+)$/.exec(line))) list.items.push({ text: found[1], details: [] });
 		else if (item && (found = /^ {2}- (.+)$/.exec(line))) item.details.push(found[1]);
 		else if (!version && /^[A-Za-zÁÉÍÓÚÑ¿`]/.test(line)) intro.push(line);
-		else throw new Error(`The manual does not know how to show this line of CHANGELOG.md: ${line}`);
+		else throw unknown(line);
 	}
 	return { intro, versions };
 }
