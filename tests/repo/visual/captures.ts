@@ -98,7 +98,7 @@ export async function takeCapture({ piece, theme, width, height, touch, opens }:
 		await page.fontsDrawn();
 		// A layer covers the window and not the page, so an open state is captured as the window shows it
 		const capture = await page.raw.screenshot({ fullPage: !opens, animations: 'disabled', caret: 'hide' });
-		if (missing.length) throw new Error(`The repo does not keep these font files: ${missing.join(', ')}`);
+		if (missing.length) throw new Error(`The repo does not keep these fonts: ${missing.join(', ')}`);
 		return capture;
 	} finally {
 		await page.close();
