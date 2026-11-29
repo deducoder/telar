@@ -1,13 +1,13 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
-import { modes, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
+import { modes, scales, sizeOf, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
 
 afterAll(closeHarness);
 
 /** The titles of the rules of each page, in order: each one stands over its whole explanation. */
 const rules: Record<string, { title: string; titles: string[] }> = {
 	typography: { title: 'Typography', titles: ['La interfaz es la base', 'Un titular, un estilo', 'Sin antetítulos', 'Botones en Sans 400', 'Cambia el par, no la escala'] },
-	'type-scale': { title: 'Type scale', titles: ['Interfaz por defecto', 'Nada bajo 13 px', 'Líneas de 62', 'Sin puntos suspensivos'] }
+	'type-scale': { title: 'Type scale', titles: ['Interfaz por defecto', 'Nada bajo 13 px', 'Líneas de 62'] }
 };
 
 describe('the frame of the typography pages (TELAR-279)', () => {
@@ -101,4 +101,54 @@ describe('the voices of Typography (TELAR-279)', () => {
 			await told.close();
 		}
 	}, 60000);
+});
+
+describe('the styles of Type scale (TELAR-279)', () => {
+	const styles = scales(tokens).flatMap((scale) => scale.styles);
+
+	for (const mode of modes) {
+		it(`shows each style once on one card, with its sample, its name, its size and its use (${mode})`, async () => {
+			const page = await read('type-scale', mode);
+			try {
+				const cards = await page.raw.$$eval('main article[data-style]', (nodes) => nodes.map((node) => ({ name: (node as HTMLElement).dataset.style!, samples: node.querySelectorAll('.sample').length, code: node.querySelector('code')!.textContent!.trim(), size: node.querySelector('[data-size]')!.textContent!.trim(), use: node.querySelector('[data-use]')!.textContent!.trim() })));
+				expect(cards.map((card) => card.name)).toEqual(styles.map((one) => one.name));
+				for (const [index, one] of styles.entries()) {
+					expect(cards[index]).toMatchObject({ samples: 1, code: one.name, size: sizeOf(one) });
+					expect(cards[index].use.length, one.name).toBeGreaterThan(5);
+				}
+				const use = (name: string) => cards.find((card) => card.name === name)!.use;
+				expect(use('figure')).toBe('Cifra destacada: precio, total, contador. 500 con tabular-nums; destaca por peso, no por tamaño.');
+				expect(use('body')).toBe('Cuerpo de lectura.');
+				const text = await textOf(page);
+				for (const style of styles.filter((one) => one.mobile)) expect(text).toContain(`(${style.mobile})`);
+				expect(await page.raw.locator('main table').count()).toBe(0);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+
+	it('tells each fact once: what Accessibility and Typography tell is linked, and the reading measure stays in its rule', async () => {
+		const page = await read('type-scale');
+		try {
+			const text = await textOf(page);
+			for (const gone of ['puntos suspensivos', 'también pasan 4.5:1', 'Así un producto cambia el par']) expect(text).not.toContain(gone);
+			expect(text.match(new RegExp(`máximo ${tokens.type.readingMeasure.characters} caracteres`, 'gi'))).toHaveLength(1);
+			expect(await links(page)).toEqual(['foundations/typography', 'foundations/accessibility']);
+		} finally {
+			await page.close();
+		}
+		for (const [path, told] of [
+			['accessibility', ['nada se corta con puntos suspensivos salvo el toast', 'También etiquetas de 13 px']],
+			['typography', ['nunca la escala']]
+		] as const) {
+			const other = await read(path);
+			try {
+				const text = await textOf(other);
+				for (const fact of told) expect(text).toContain(fact);
+			} finally {
+				await other.close();
+			}
+		}
+	}, 120000);
 });

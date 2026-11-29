@@ -73,7 +73,7 @@ describe('Type scale', () => {
 		const page = await read('type-scale', 'light');
 		try {
 			expect(await page.raw.textContent('h1')).toBe('Type scale');
-			const rows = await page.raw.$$eval('tr[data-style]', (nodes) =>
+			const rows = await page.raw.$$eval('article[data-style]', (nodes) =>
 				nodes.map((row) => {
 					const sample = row.querySelector('.sample') as HTMLElement;
 					const live = getComputedStyle(sample);
@@ -115,7 +115,7 @@ describe('Type scale', () => {
 	it('takes the phone size of the editorial scale at 390, and does not scroll sideways', async () => {
 		const page = await read('type-scale', 'light', 390, 844);
 		try {
-			const display = await page.raw.$eval('tr[data-style="display"] .sample', (node) => [getComputedStyle(node).fontSize, getComputedStyle(node).lineHeight]);
+			const display = await page.raw.$eval('article[data-style="display"] .sample', (node) => [getComputedStyle(node).fontSize, getComputedStyle(node).lineHeight]);
 			expect(display).toEqual(['44px', '48px']);
 			expect(await fits(page)).toBe(true);
 		} finally {
@@ -123,7 +123,7 @@ describe('Type scale', () => {
 		}
 		const wide = await read('type-scale', 'light');
 		try {
-			expect(await wide.raw.$eval('tr[data-style="display"] .sample', (node) => getComputedStyle(node).fontSize)).toBe('72px');
+			expect(await wide.raw.$eval('article[data-style="display"] .sample', (node) => getComputedStyle(node).fontSize)).toBe('72px');
 		} finally {
 			await wide.close();
 		}
