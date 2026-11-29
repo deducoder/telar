@@ -845,3 +845,21 @@ describe('README says where a product reads what a version changes', () => {
 	});
 });
 
+
+describe('README says how a product checks its code before it upgrades', () => {
+	const text = section(readFileSync(join(root, 'README.md'), 'utf8'), 'Check before you upgrade');
+
+	it('says how to run telar-check, with the new version installed', () => {
+		expect(text).toContain('npx telar-check src tests');
+		expect(text).toContain('versión nueva');
+		expect(text).toContain('no cambia ningún archivo');
+	});
+
+	it('says what each exit code means', () => {
+		for (const code of ['`0`', '`1`', '`2`']) expect(text, code).toContain(code);
+	});
+
+	it('says what it does not see', () => {
+		for (const limit of ['{...props}', '`t-btn--${variant}`', 'componente propio']) expect(text, limit).toContain(limit);
+	});
+});
