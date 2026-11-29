@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseChangelog } from './changelog';
 import { headingId } from './contents';
 import { literal } from './declared';
 import type { Docs } from './docs/types';
@@ -9,6 +10,8 @@ import type { Docs } from './docs/types';
 // them is written by hand. `manual.sections.browser.test.ts` compares them with the headings each page draws. It runs on the server.
 
 const here = fileURLToPath(new URL('.', import.meta.url));
+/** What the page Changes is made of: its sections are the versions the file writes, not headings of the page. */
+export const changelogFile = join(here, '..', '..', '..', '..', 'CHANGELOG.md');
 
 export interface SectionFact {
 	id: string;
@@ -69,6 +72,7 @@ export function sectionsOfManual(): Record<string, SectionFact[]> {
 		filesIn(pages).map((file) => {
 			const path = file.slice(0, -'.svelte'.length);
 			if (path.startsWith('components/')) return [path, documented(readFileSync(join(here, 'docs', `${path.slice('components/'.length)}.ts`), 'utf8'))];
+			if (path === 'foundations/changes') return [path, addressed(parseChangelog(readFileSync(changelogFile, 'utf8')).versions.map((one) => one.title))];
 			return [path, addressed(written(readFileSync(join(pages, file), 'utf8')))];
 		})
 	);
