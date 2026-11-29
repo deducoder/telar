@@ -21,3 +21,6 @@ telar_deploy.pub
 
 # Local state that wrangler writes when it runs here
 .wrangler/
+
+# What a comparison of the captures that fails leaves to look at
+tests/repo/visual/differences/
