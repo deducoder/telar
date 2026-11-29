@@ -16,9 +16,9 @@ describe('the iconography of the manual, in light and in dark', () => {
 			try {
 				expect(await page.raw.textContent('h1')).toBe('Iconography');
 				const pane = mode;
-				const set = await page.raw.$$eval(`[data-pane="${pane}"] [data-example="base-set"] svg`, (nodes) => nodes.map((node) => node.querySelector('path')!.getAttribute('d')));
+				const set = await page.raw.$$eval('main [data-example="base-set"] svg', (nodes) => nodes.map((node) => node.querySelector('path')!.getAttribute('d')));
 				expect(set, pane).toEqual(baseSet.map((icon) => icon.d));
-				const sizes = await page.raw.$$eval(`[data-pane="${pane}"] [data-example="sizes"] svg`, (nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
+				const sizes = await page.raw.$$eval('main article[data-size] .demo svg', (nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
 				expect(sizes, pane).toEqual([16, 20, 22, 24]);
 				const brand = await page.raw.$$eval(`[data-pane="${pane}"] [data-example="brand"] a.t-iconbtn`, (links) =>
 					links.map((link) => {
@@ -34,7 +34,7 @@ describe('the iconography of the manual, in light and in dark', () => {
 					expect(one.box).toBeGreaterThanOrEqual(44);
 				}
 				// Each theme paints its frame in its own surface: the other one is read in a second opening
-				const painted = (of: typeof page, shown: Mode) => of.raw.$eval(`[data-pane="${shown}"] [data-example="base-set"]`, (node) => getComputedStyle(node.closest('.pane')!).backgroundColor);
+				const painted = (of: typeof page, shown: Mode) => of.raw.$eval(`[data-pane="${shown}"] [data-example="brand"]`, (node) => getComputedStyle(node.closest('.pane')!).backgroundColor);
 				const second = mode === 'light' ? 'dark' : 'light';
 				const again = await openManual('foundations/iconography', { width, height: 900, theme: second });
 				try {
@@ -42,11 +42,11 @@ describe('the iconography of the manual, in light and in dark', () => {
 				} finally {
 					await again.close();
 				}
-				const meanings = await page.raw.$$eval('tr[data-meaning]', (rows) => rows.map((row) => (row as HTMLElement).dataset.meaning));
+				const meanings = await page.raw.$$eval('main li[data-meaning]', (rows) => rows.map((row) => (row as HTMLElement).dataset.meaning));
 				expect(meanings).toEqual(['go', 'back', 'expand', 'close', 'status']);
 				for (const name of ['chevron_right', 'arrow_back', 'expand_more', 'close', 'check_circle', 'info', 'warning', 'cancel']) expect(await page.raw.textContent('main'), name).toContain(name);
-				const rules = await page.raw.$$eval('section[data-section="rules"] li', (items) => items.length);
-				expect(rules).toBe(7);
+				const rules = await page.raw.$$eval('section[data-section="rules"] .rules > li', (items) => items.length);
+				expect(rules).toBe(6);
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 			} finally {
 				await page.close();

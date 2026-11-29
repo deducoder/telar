@@ -15,7 +15,7 @@ const surfaces: Record<Theme, string> = { light: 'rgb(249, 244, 238)', dark: 'rg
 const framed = [
 	['accessibility', 3],
 	['desktop-screens', 7],
-	['iconography', 3],
+	['iconography', 1],
 	['layout', 3],
 	['motion', 2],
 	['radius', 1],

@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
+import { baseSet } from './playground/manual/icons/icons';
 import { breakpoints, curves, durations, modes, motionRows, proximity, radii, steps, tokens, type Mode } from './playground/manual/foundations/foundations';
 
 afterAll(closeHarness);
@@ -12,7 +13,7 @@ const rules: Record<string, { title: string; titles: string[] }> = {
 	layout: { title: 'Layout', titles: [`Todo en múltiplos de ${plain(tokens.layout.baseline)}`, 'Columnas enteras', 'El medianil separa tarjetas', 'Centrado, con eje propio', 'La hoja puede ser diálogo'] },
 	radius: { title: 'Radius', titles: ['Elige por función', 'El foco sigue la forma', 'La forma es de Telar'] },
 	motion: { title: 'Motion', titles: ['Movimiento reducido', 'Solo con tokens'] },
-	iconography: { title: 'Iconography', titles: ['El color del texto', 'Con la primera línea', 'Solo icono: con nombre', 'Marcas de redes', 'Sin emoji', 'Estados de flujo', 'Historial y lealtad'] }
+	iconography: { title: 'Iconography', titles: ['El color del texto', 'Con la primera línea', 'Marcas de redes', 'Sin emoji', 'Estados de flujo', 'Historial y lealtad'] }
 };
 
 describe('the frame of the shape and motion pages (TELAR-280)', () => {
@@ -33,7 +34,7 @@ describe('the frame of the shape and motion pages (TELAR-280)', () => {
 			const page = await openManual(`foundations/${path}`, { width: 390, height: 844, theme: 'light', touch: true });
 			try {
 				const found = await page.raw.$$eval('main section', (sections) =>
-					[...(sections.find((one) => one.querySelector(':scope > h2')?.textContent === 'Rules')?.querySelectorAll('li') ?? [])].map((node) => ({ title: node.querySelector(':scope > b')?.textContent?.trim(), text: node.querySelector(':scope > span')?.textContent?.trim() ?? '' }))
+					[...(sections.find((one) => one.querySelector(':scope > h2')?.textContent === 'Rules')?.querySelectorAll('.rules > li') ?? [])].map((node) => ({ title: node.querySelector(':scope > b')?.textContent?.trim(), text: node.querySelector(':scope > span')?.textContent?.trim() ?? '' }))
 				);
 				expect(found.map((one) => one.title)).toEqual(expected.titles);
 				for (const one of found) expect(one.text.length, one.title).toBeGreaterThan(20);
@@ -266,4 +267,57 @@ describe('the movement of Motion (TELAR-280)', () => {
 			await page.close();
 		}
 	}, 60000);
+});
+
+describe('the icons of Iconography (TELAR-280)', () => {
+	for (const mode of modes) {
+		it(`shows the set once, in the color of the text of the theme in use (${mode})`, async () => {
+			const page = await read('iconography', mode);
+			try {
+				const cells = await page.raw.$$eval('main ul[data-example="base-set"] > li', (nodes) => nodes.map((node) => ({ name: node.querySelector('small')!.textContent!, same: getComputedStyle(node.querySelector('svg')!).fill === getComputedStyle(node.closest('.telar')!).color })));
+				expect(cells.map((cell) => cell.name)).toEqual(baseSet.map((icon) => icon.name));
+				for (const cell of cells) expect(cell.same, cell.name).toBe(true);
+				expect(await page.raw.locator('main table').count()).toBe(0);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+
+	it('shows each size on one card, with the icon at that size, what it goes next to and where', async () => {
+		const page = await read('iconography');
+		try {
+			const cards = await page.raw.$$eval('main article[data-size]', (nodes) => nodes.map((node) => ({ size: Number((node as HTMLElement).dataset.size), drawn: node.querySelector('.demo svg')!.getBoundingClientRect().width, labels: [...node.querySelectorAll('dt')].map((one) => one.textContent), values: [...node.querySelectorAll('dd')].map((one) => one.textContent!.trim().length) })));
+			expect(cards.map((card) => card.size)).toEqual([16, 20, 22, 24]);
+			for (const card of cards) {
+				expect(card.drawn).toBe(card.size);
+				expect(card.labels).toEqual(['Junto a', 'Dónde']);
+				expect(Math.min(...card.values), String(card.size)).toBeGreaterThan(3);
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('draws the symbol of each meaning next to it', async () => {
+		const page = await read('iconography');
+		try {
+			const found = await page.raw.$$eval('main li[data-meaning]', (nodes) => nodes.map((node) => ({ drawn: [...node.querySelectorAll('svg path')].map((path) => path.getAttribute('d')), named: [...node.querySelectorAll('code')].map((code) => code.textContent!) })));
+			expect(found).toHaveLength(5);
+			for (const one of found) expect(one.drawn).toEqual(one.named.map((name) => baseSet.find((icon) => icon.name === name)!.d));
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('leaves the name of an icon button to Accessibility, which tells it, and links there', async () => {
+		const page = await read('iconography');
+		try {
+			expect(await links(page)).toEqual(['foundations/accessibility']);
+			expect(await textOf(page)).not.toContain('Botón solo de icono: siempre');
+		} finally {
+			await page.close();
+		}
+		await says('accessibility', 'Botón solo de icono: siempre con aria-label', 'Icono decorativo: aria-hidden.', `Todo lo que se toca mide ${plain(tokens.size.touchMin)} px como mínimo`);
+	}, 120000);
 });
