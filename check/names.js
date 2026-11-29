@@ -1,0 +1,26 @@
+// What Telar removed, deprecates and keeps to itself, read from the files of the package this runs from.
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const CALL = /deprecated\(\{\s*component: '([^']+)',\s*name: '([^']+)',\s*replacement: '([^']+)',\s*removedIn: '([^']+)'\s*\}\)/g;
+
+/**
+ * @param {string} root The folder of the package.
+ * @returns {import('./scan.js').Names}
+ */
+export function loadNames(root) {
+	const json = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
+	const listed = (path, state) => Object.entries(json(path)).map(([name, { replacedBy, removedIn }]) => ({ name, replacedBy, removedIn, state }));
+	// A prop is deprecated where its component says so
+	const props = readdirSync(join(root, 'dist/svelte'), { recursive: true, encoding: 'utf8' })
+		.filter((path) => path.endsWith('.svelte'))
+		.sort()
+		.flatMap((path) => [...readFileSync(join(root, 'dist/svelte', path), 'utf8').matchAll(CALL)])
+		.map(([, component, name, replacedBy, removedIn]) => ({ name: `${component}.${name}`, replacedBy, removedIn, state: /** @type {const} */ ('deprecated') }));
+	return {
+		gone: [...listed('check/removed.json', 'removed'), ...listed('styles/deprecated.json', 'deprecated'), ...listed('tokens/deprecated.json', 'deprecated'), ...props],
+		internal: Object.entries(json('styles/pieces.json'))
+			.filter(([, scope]) => scope === 'internal')
+			.map(([name]) => name)
+	};
+}
