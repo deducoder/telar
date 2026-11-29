@@ -24,6 +24,15 @@ const framed: Record<string, { title: string; rules: Record<string, string[]> }>
 			labels: ['Si hay texto, no hay etiqueta', 'Un nombre por acción', 'Al tocar, actúa', 'Cumple WCAG 1.4.13'],
 			rules: ['Elementos reales', 'Nombre en cada icono', 'Nunca solo por color', 'Deshabilitado sin opacidad', 'El error, junto al campo', 'Idiomas y texto completo', '320 y 200 %']
 		}
+	},
+	'screens-and-order': {
+		title: 'Screens and order',
+		rules: {
+			kinds: ['¿Regresas o vuelves?', 'Máximo dos niveles', 'La dirección no decide'],
+			notices: ['Según su alcance', 'Los controles no se mueven', 'El aviso no repite', 'Un aviso nunca flota', 'Un tema, un lugar'],
+			order: ['Order by work', 'Group by object', 'Declared order', 'Tabs', 'What configures a place'],
+			settings: ['Donde cambia algo', 'Un solo renglón', 'Listas como sección', 'Solo switches, sin Guardar']
+		}
 	}
 };
 
@@ -109,6 +118,49 @@ describe('the minimums and the labels of Accessibility (TELAR-281)', () => {
 			expect(await textOf(told)).toMatch(/Con prefers-reduced-motion los desplazamientos pasan a \d+(px)? y las duraciones a \d+ ms/);
 		} finally {
 			await told.close();
+		}
+	}, 60000);
+});
+
+describe('the kinds of surface and the order of Screens and order (TELAR-281)', () => {
+	for (const mode of ['light', 'dark'] as Mode[]) {
+		it(`shows a screen, a sheet and a dialog on a block each, with its drawing in the colors of the theme (${mode})`, async () => {
+			const page = await read('screens-and-order', mode);
+			try {
+				const found = await blocks(page, 'article[data-kind]');
+				expect(found.map((one) => one.title)).toEqual(['Screen', 'Sheet', 'Dialog']);
+				for (const one of found) expect(one.text.length, one.title).toBeGreaterThan(60);
+				// The main action of each drawing is painted in the accent of the theme the page is open in
+				const actions = await page.raw.$$eval('article[data-kind] svg .action', (nodes) =>
+					nodes.map((node) => {
+						const probe = document.createElement('i');
+						probe.style.color = 'var(--accent)';
+						node.closest('article')!.append(probe);
+						const accent = getComputedStyle(probe).color;
+						probe.remove();
+						return getComputedStyle(node).fill === accent;
+					})
+				);
+				expect(actions).toEqual([true, true, true]);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+
+	it('tells once what the rules said twice, and links to Screen flows', async () => {
+		const page = await read('screens-and-order');
+		try {
+			const text = await textOf(page);
+			expect(text).not.toContain('tres líneas para el título');
+			expect(text).not.toContain('El aviso va debajo de los controles, encima del contenido');
+			expect(await textOf(page, 'section[data-section="notices"]')).toContain('un aviso lo dice y lleva la acción que va al lugar donde se cambia');
+			expect(await textOf(page, 'section[data-section="notices"]')).toContain('Los avisos que aparecen y desaparecen van debajo de esos controles, nunca encima');
+			expect(await textOf(page, 'section[data-section="settings"] > h2 + p')).toContain('se abre con un botón de icono (tune) a la derecha del título de la pantalla de pestaña, del mismo tipo que cerrar y regresar, siempre en ese lugar (Navigation, Header).');
+			expect(text.match(/\(tune\)/g)).toHaveLength(1);
+			expect(await links(page)).toEqual(['foundations/screen-flows']);
+		} finally {
+			await page.close();
 		}
 	}, 60000);
 });
