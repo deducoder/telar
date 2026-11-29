@@ -16,6 +16,7 @@ El código se agrupa en tres dominios con dependencia en una sola dirección: `c
 - `package`, technical, `package.json`
 - `docs`, technical, `README.md`
 - `repo`, technical, `tests/repo/`
+- `testing`, technical, `testing/`
 
 Reglas:
 
