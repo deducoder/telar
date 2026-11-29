@@ -2,13 +2,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import { forgetDeprecations, mode } from '../deprecated';
-import DeprecatedExample from './DeprecatedExample.svelte';
+import Example from './Example.test.svelte';
 
 let mounted: Record<string, unknown> | undefined;
 const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
 const draw = (props: { label?: string; text?: string }) => {
-	mounted = mount(DeprecatedExample, { target: document.body, props });
+	mounted = mount(Example, { target: document.body, props });
 	flushSync();
 	return document.body.querySelector('p')!.textContent;
 };

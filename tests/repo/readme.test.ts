@@ -829,6 +829,7 @@ describe('README says a public name is deprecated for one version before it is r
 		expect(text).toContain('avisa una sola vez en consola, solo en desarrollo');
 		expect(text).toContain('en producción no avisa');
 		expect(text).toContain('`styles/deprecated.json`');
+		expect(text).toContain('`tokens/deprecated.json`');
 		expect(text).toContain('`--old:var(--new)`');
 		expect(text).toContain('`tests/repo/deprecation.test.ts` falla');
 	});

@@ -7,16 +7,16 @@ export interface Deprecated {
 	removedIn: string;
 }
 
-/** The props that the components deprecate (`deprecated({ component, name, replacement, removedIn })`) and the classes and tokens of `styles/deprecated.json`. */
+/** The props that the components deprecate (`deprecated({ component, name, replacement, removedIn })`) the classes of `styles/deprecated.json` and the tokens of `tokens/deprecated.json`. */
 export function deprecatedNames(tree: Tree): Deprecated[] {
 	const props = tree
 		.files()
 		.filter((path) => path.startsWith('components/') && /\.(svelte|ts)$/.test(path) && !path.split('/').includes('tests') && !path.endsWith('.d.ts') && !path.endsWith('/deprecated.ts'))
 		.flatMap((path) => [...(tree.read(path) ?? '').matchAll(/deprecated\(\{\s*component: '([^']+)',\s*name: '([^']+)',\s*replacement: '([^']+)',\s*removedIn: '([^']+)'\s*\}\)/g)])
 		.map(([, component, name, replacement, removedIn]) => ({ name: `${component}.${name}`, replacement, removedIn }));
-	const registry = JSON.parse(tree.read('styles/deprecated.json') ?? '{"classes":{},"tokens":{}}') as Record<'classes' | 'tokens', Record<string, { replacedBy: string; removedIn: string }>>;
-	const listed = (names: Record<string, { replacedBy: string; removedIn: string }>) => Object.entries(names).map(([name, { replacedBy, removedIn }]) => ({ name, replacement: replacedBy, removedIn }));
-	return [...props, ...listed(registry.classes), ...listed(registry.tokens)];
+	const listed = (path: string) =>
+		Object.entries(JSON.parse(tree.read(path) ?? '{}') as Record<string, { replacedBy: string; removedIn: string }>).map(([name, { replacedBy, removedIn }]) => ({ name, replacement: replacedBy, removedIn }));
+	return [...props, ...listed('styles/deprecated.json'), ...listed('tokens/deprecated.json')];
 }
 
 export interface Item {

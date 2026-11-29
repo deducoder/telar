@@ -11,12 +11,13 @@ const tree = (files: Record<string, string>): Tree => ({ files: () => Object.key
 const changelog = (deprecated: string) => `# Changelog\n\n## Unreleased\n\n### Deprecated\n\n${deprecated}\n\n## v0.8.0\n\n### Deprecated\n\n- Nada.\n`;
 
 describe('what Telar deprecates', () => {
-	it('is the props its components deprecate, the classes and the tokens of the registry, each with its replacement and the version that removes it', () => {
+	it('is the props its components deprecate, the classes and the tokens of the registries, each with its replacement and the version that removes it', () => {
 		const found = deprecatedNames(
 			tree({
 				'components/Sheet/Sheet.svelte': "<script lang=\"ts\">\n\tdeprecated({ component: 'Sheet', name: 'action', replacement: 'headAction', removedIn: '0.10.0' });\n</script>",
 				'components/Sheet/tests/Example.svelte': "deprecated({ component: 'Fixture', name: 'x', replacement: 'y', removedIn: '9.0.0' })",
-				'styles/deprecated.json': JSON.stringify({ classes: { 't-old': { replacedBy: 't-new', removedIn: '0.10.0' } }, tokens: { '--old': { replacedBy: '--new', removedIn: '0.10.0' } } })
+				'styles/deprecated.json': JSON.stringify({ 't-old': { replacedBy: 't-new', removedIn: '0.10.0' } }),
+				'tokens/deprecated.json': JSON.stringify({ '--old': { replacedBy: '--new', removedIn: '0.10.0' } })
 			})
 		);
 		expect(found).toEqual([

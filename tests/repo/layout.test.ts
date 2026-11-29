@@ -35,7 +35,7 @@ describe('package manifest', () => {
 });
 
 describe('components/shared keeps what several components use', () => {
-	it('holds every public helper and every one that several files use, and no other', () => {
+	it('holds every public helper, the ones for every component and every one that several files use, and no other', () => {
 		expect(helpersOutOfPlace(root)).toEqual([]);
 	});
 
@@ -46,9 +46,11 @@ describe('components/shared keeps what several components use', () => {
 			'components/B/B.svelte': uses('../both.ts'),
 			'components/both.ts': 'export const one = 1;\n',
 			'components/shared/alone.ts': 'export const one = 1;\n',
-			'components/hold.js': ''
+			'components/hold.js': '',
+			'components/deprecated.ts': '',
+			'components/shared/deprecated.ts': ''
 		});
-		expect(helpersOutOfPlace(dir)).toEqual(['components/both.ts', 'components/hold.js', 'components/shared/alone.ts']);
+		expect(helpersOutOfPlace(dir)).toEqual(['components/both.ts', 'components/deprecated.ts', 'components/hold.js', 'components/shared/alone.ts']);
 	});
 });
 

@@ -4,12 +4,12 @@ import { fileURLToPath } from 'node:url';
 import { buildTokensCss } from './css.ts';
 import { assertLightAndDark } from './validate.ts';
 
-/** The deprecated tokens of `styles/deprecated.json` and the token each one is an alias of, each with its `--`. */
+/** The deprecated tokens of `tokens/deprecated.json` and the token each one is an alias of, each with its `--`. */
 export function readAliases(root: string): Record<string, string> {
 	// A repository with no registry has nothing deprecated
-	if (!existsSync(join(root, 'styles', 'deprecated.json'))) return {};
-	const registry = JSON.parse(readFileSync(join(root, 'styles', 'deprecated.json'), 'utf8')) as { tokens: Record<string, { replacedBy: string }> };
-	return Object.fromEntries(Object.entries(registry.tokens).map(([old, { replacedBy }]) => [old, replacedBy]));
+	if (!existsSync(join(root, 'tokens', 'deprecated.json'))) return {};
+	const registry = JSON.parse(readFileSync(join(root, 'tokens', 'deprecated.json'), 'utf8')) as Record<string, { replacedBy: string }>;
+	return Object.fromEntries(Object.entries(registry).map(([old, { replacedBy }]) => [old, replacedBy]));
 }
 
 /** Reads `tokens/tokens.json` of the repository at `root` and writes `dist/tokens.css`. */
