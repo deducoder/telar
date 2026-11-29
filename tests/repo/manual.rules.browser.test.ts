@@ -245,8 +245,8 @@ describe('the desktop screens of the manual, in light and in dark', () => {
 				expect(await tablet.locator('.t-sheet').count(), shown).toBe(1);
 				expect(await tablet.locator('.t-seg').count(), shown).toBe(1);
 				expect(await tablet.locator('.t-tabbar').count(), shown).toBe(1);
-				for (const section of ['rules', 'board', 'panel', 'narrow', 'dialog', 'tablet']) expect(await page.raw.locator(`section[data-section="${section}"]`).count(), section).toBe(1);
-				expect(await page.raw.$$eval('section[data-section="rules"] tr', (rows) => rows.length)).toBe(7);
+				for (const section of ['board', 'panel', 'narrow', 'dialog', 'tablet']) expect(await page.raw.locator(`section[data-section="${section}"]`).count(), section).toBe(1);
+				expect(await page.raw.$$eval('main section > .rules > li', (items) => items.length)).toBe(6);
 			} finally {
 				await page.close();
 			}

@@ -40,6 +40,10 @@ const framed: Record<string, { title: string; rules: Record<string, string[]> }>
 			zones: ['Arriba', 'Contenido', 'Abajo'],
 			rules: ['La línea es de la pantalla', 'Una acción principal', 'La acción de texto', 'El enlace, junto al campo', 'El aviso, bajo el título', 'Estados con state head', 'Sombra solo al tapar', 'Aceptar términos', 'Términos y privacidad']
 		}
+	},
+	'desktop-screens': {
+		title: 'Desktop screens',
+		rules: { board: ['Zonas', 'Navegación'], panel: ['Detalle'], narrow: ['Columnas'], dialog: ['Modo de vista', 'Un diálogo a la vez'], tablet: [] }
 	}
 };
 
@@ -66,9 +70,9 @@ describe('the frame of the screen and accessibility pages (TELAR-281)', () => {
 					for (const one of found) expect(one.text.length, one.title).toBeGreaterThan(20);
 				}
 				expect(await page.raw.locator('main ul.rules, main table').count()).toBe(0);
-				// Rules never touch the piece they follow
-				const gaps = await page.raw.$$eval('main section > * + ol.rules', (nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().top - node.previousElementSibling!.getBoundingClientRect().bottom)));
-				for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(12);
+				// A list of blocks never touches the piece it follows; under its title it keeps the space of the other pages
+				const gaps = await page.raw.$$eval('main section > * + :is(ol.rules, ul.tiles)', (nodes) => nodes.map((node) => ({ titled: node.previousElementSibling!.matches('h2, h3'), gap: Math.round(node.getBoundingClientRect().top - node.previousElementSibling!.getBoundingClientRect().bottom) })));
+				for (const one of gaps) if (one.titled) expect(one.gap).toBe(8); else expect(one.gap).toBeGreaterThanOrEqual(12);
 			} finally {
 				await page.close();
 			}
@@ -199,6 +203,31 @@ describe('the zones and the rules of Screen flows (TELAR-281)', () => {
 			for (const [section, fact] of told) expect(await textOf(page, `section[data-section="${section}"]`), fact).toContain(fact);
 			const text = await textOf(page);
 			for (const [, fact] of told) expect(text.split(fact), fact).toHaveLength(2);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('the rules of Desktop screens (TELAR-281)', () => {
+	it('puts each rule over the screens it tells about, with no section of its own, and keeps its values', async () => {
+		const page = await read('desktop-screens');
+		try {
+			expect(await page.raw.$$eval('main section > h2', (nodes) => nodes.map((node) => node.textContent!.trim()))).toEqual(['Board', 'Detail in the side panel', 'Fewer than three columns', 'View mode and confirmation', 'Tablet']);
+			const over = await page.raw.$$eval('main section > ol.rules', (nodes) => nodes.map((node) => node.getBoundingClientRect().bottom + 12 <= node.parentElement!.querySelector('[data-pane]')!.getBoundingClientRect().top));
+			expect(over).toEqual([true, true, true, true]);
+			// Two screens in a row are two pieces
+			const apart = await page.raw.$$eval('main section > [data-pane] + [data-pane]', (nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().top - node.previousElementSibling!.getBoundingClientRect().bottom)));
+			expect(apart).toEqual([12, 12]);
+			const told: [string, string][] = [
+				['board', 'con 16 de margen y 24 entre ellos'],
+				['board', 'Abierta (248) desde 1280; debajo empieza recogida (72).'],
+				['panel', 'panel a la derecha en escritorio (400; 360 en 1024), hoja en tablet y teléfono.'],
+				['narrow', 'caben de al menos 280'],
+				['dialog', 'un diálogo centrado de 560 con velo'],
+				['dialog', 'Nunca un diálogo sobre otro.']
+			];
+			for (const [section, fact] of told) expect(await textOf(page, `section[data-section="${section}"]`), fact).toContain(fact);
 		} finally {
 			await page.close();
 		}
