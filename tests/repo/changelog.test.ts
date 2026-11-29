@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { missingVersion } from './changelog';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const log = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
@@ -43,5 +44,18 @@ describe('the changelog of Telar', () => {
 			}
 		}
 		expect(incomplete).toEqual([]);
+	});
+});
+
+describe('the version of package.json', () => {
+	const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string };
+
+	it('fails when the changelog has no section for it, and names it', () => {
+		expect(missingVersion('## Unreleased\n\n## v0.8.0\n', '0.9.0')).toBe('package.json is at v0.9.0 and CHANGELOG.md has no `## v0.9.0` section');
+		expect(missingVersion('## v0.9.0\n', '0.9.0')).toBeUndefined();
+	});
+
+	it('has its section in the changelog today', () => {
+		expect(missingVersion(log, version)).toBeUndefined();
 	});
 });
