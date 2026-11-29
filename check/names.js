@@ -2,7 +2,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const CALL = /deprecated\(\{\s*component: '([^']+)',\s*name: '([^']+)',\s*replacement: '([^']+)',\s*removedIn: '([^']+)'\s*\}\)/g;
+/** How a component deprecates a prop. The tests of the repository read the sources with this same pattern. */
+export const CALL = /deprecated\(\{\s*component: '([^']+)',\s*name: '([^']+)',\s*replacement: '([^']+)',\s*removedIn: '([^']+)'\s*\}\)/g;
 
 /**
  * @param {string} root The folder of the package.
@@ -15,7 +16,7 @@ export function loadNames(root) {
 	// A prop is deprecated where its component says so
 	const props = readdirSync(join(root, 'dist/svelte'), { recursive: true, encoding: 'utf8' })
 		// svelte-package turns a script in TypeScript into `.js`
-		.filter((path) => /\.(svelte|js)$/.test(path))
+		.filter((path) => /\.(svelte|js)$/.test(path) && !path.split('/').includes('tests'))
 		.sort()
 		.flatMap((path) => [...readFileSync(join(root, 'dist/svelte', path), 'utf8').matchAll(CALL)])
 		.map(([, component, name, replacedBy, removedIn]) => ({ name: `${component}.${name}`, replacedBy, removedIn, state: /** @type {const} */ ('deprecated') }));

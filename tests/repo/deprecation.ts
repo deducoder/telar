@@ -1,3 +1,4 @@
+import { CALL } from '../../check/names.js';
 import type { Tree } from './api';
 
 /** A public name that is deprecated: how the changelog names it, what replaces it and the version that removes it. */
@@ -12,7 +13,7 @@ export function deprecatedNames(tree: Tree): Deprecated[] {
 	const props = tree
 		.files()
 		.filter((path) => path.startsWith('components/') && /\.(svelte|ts)$/.test(path) && !path.split('/').includes('tests') && !path.endsWith('.d.ts') && !path.endsWith('/deprecated.ts'))
-		.flatMap((path) => [...(tree.read(path) ?? '').matchAll(/deprecated\(\{\s*component: '([^']+)',\s*name: '([^']+)',\s*replacement: '([^']+)',\s*removedIn: '([^']+)'\s*\}\)/g)])
+		.flatMap((path) => [...(tree.read(path) ?? '').matchAll(CALL)])
 		.map(([, component, name, replacement, removedIn]) => ({ name: `${component}.${name}`, replacement, removedIn }));
 	const listed = (path: string) =>
 		Object.entries(JSON.parse(tree.read(path) ?? '{}') as Record<string, { replacedBy: string; removedIn: string }>).map(([name, { replacedBy, removedIn }]) => ({ name, replacement: replacedBy, removedIn }));

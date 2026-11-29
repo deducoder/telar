@@ -1,6 +1,5 @@
 // What a product has to change for a version of Telar: its files are read line by line and nothing is written. It is plain
 // JavaScript because it runs from `node_modules` of the product, where Node does not run TypeScript.
-import { existsSync } from 'node:fs';
 import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { passedProps } from './props.js';
@@ -31,6 +30,7 @@ async function filesOf(path, seen = new Set()) {
 	seen.add(real);
 	const found = [];
 	const entries = await readdir(path, { withFileTypes: true });
+	const isPackage = entries.some((entry) => entry.name === 'package.json');
 	// The folders of the tree before the links, so a file is named by its own place when it has one
 	for (const entry of entries.sort((a, b) => Number(a.isSymbolicLink()) - Number(b.isSymbolicLink()))) {
 		const at = join(path, entry.name);
@@ -38,7 +38,7 @@ async function filesOf(path, seen = new Set()) {
 		if (!target) continue;
 		if (!target.isDirectory()) {
 			if (READ.test(entry.name)) found.push(at);
-		} else if (!SKIPPED.has(entry.name) && !(BUILT.has(entry.name) && existsSync(join(path, 'package.json')))) found.push(...(await filesOf(at, seen)));
+		} else if (!SKIPPED.has(entry.name) && !(BUILT.has(entry.name) && isPackage)) found.push(...(await filesOf(at, seen)));
 	}
 	return found;
 }

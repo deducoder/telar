@@ -17,6 +17,7 @@ describe('check/removed.json', () => {
 			if (entry?.retyped) continue;
 			expect(entry?.replacedBy, name).toBeTruthy();
 			// What is not released yet gets its number at the release
+			expect(entry.removedIn, name).toBeTruthy();
 			if (version !== 'unreleased') expect(entry.removedIn, name).toBe(version);
 		}
 	});

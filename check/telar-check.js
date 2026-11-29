@@ -17,8 +17,9 @@ async function main(paths) {
 	if (uses.length) console.log(`telar-check: ${uses.length} ${uses.length === 1 ? 'thing' : 'things'} to change.`);
 	for (const { file, why } of unreadable) console.error(`telar-check: could not read ${shown(file)}: ${why}`);
 	if (unreadable.length) return 2;
-	if (!uses.length) console.log('telar-check: nothing to change.');
-	return uses.length ? 1 : 0;
+	if (uses.length) return 1;
+	console.log('telar-check: nothing to change.');
+	return 0;
 }
 
 try {
