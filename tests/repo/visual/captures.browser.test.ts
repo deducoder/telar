@@ -75,6 +75,20 @@ describe('the states a gallery opens with a tap', () => {
 			await expect(takeCapture(captures.find((one) => one.name === `ActionSheet.with-actions.light.${width}.png`)!)).resolves.toBeInstanceOf(Buffer);
 	}, 20000);
 
+	it('are captured as they opened, however long the photo takes: what a timer would take away stays', async () => {
+		const capture = captures.find((one) => one.name === 'CodeBlock.copied.light.1280.png')!;
+		/** A slow machine: the photo is taken after the two seconds that CodeBlock says it copied. */
+		const slow = async (page: Page) => {
+			const photograph = page.screenshot.bind(page);
+			page.screenshot = async (options) => {
+				await page.waitForTimeout(2500);
+				return photograph(options);
+			};
+		};
+		const [quick, late] = [await takeCapture(capture), await takeCapture(capture, slow)];
+		expect(late.equals(quick)).toBe(true);
+	}, 120000);
+
 	it('are captured open: a change in the drawing of the layer changes their capture', async () => {
 		const capture = captures.find((one) => one.name === 'Sheet.half-sheet.dark.390.png')!;
 		const [drawn, repainted] = [await takeCapture(capture), await takeCapture(capture, repaintSheet)];

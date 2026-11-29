@@ -80,6 +80,12 @@ async function windowsDrawn(page: Page): Promise<void> {
 /** Taps what opens a state, as a person would, and waits for what it opens. */
 async function open(page: Page, { state, opener, shown }: Opened): Promise<void> {
 	const inside = page.locator(`[data-state="${state}"]`);
+	// What a tap shows for a moment, as the "Copied" of CodeBlock, stays until the photo: from here no wait of a second or
+	// more ends, so a slow machine captures the same as a fast one
+	await page.evaluate(() => {
+		const wait = window.setTimeout.bind(window);
+		window.setTimeout = ((run: TimerHandler, delay = 0, ...rest: unknown[]) => (delay >= 1000 ? 0 : wait(run, delay, ...rest))) as typeof window.setTimeout;
+	});
 	await inside.locator(opener).first().click();
 	await inside.locator(shown).first().waitFor({ state: 'attached' });
 	// The pointer leaves what it tapped, so nothing is captured as hovered by chance
