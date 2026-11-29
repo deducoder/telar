@@ -86,6 +86,8 @@ export interface OpenOptions {
 	reducedMotion?: boolean;
 	/** Extra props for the fixture, passed in the address. */
 	props?: Record<string, string>;
+	/** Runs on the new page before it goes to its address, to answer its requests from the first one. */
+	prepare?: (page: Page) => Promise<void>;
 }
 
 export interface Finger {
@@ -304,6 +306,7 @@ async function openPage(query: Record<string, string>, options: OpenOptions): Pr
 	});
 	if (engine === 'webkit') await context.addInitScript(fakeCamera);
 	const page = await context.newPage();
+	await options.prepare?.(page);
 	const base = vite.url;
 	const params = new URLSearchParams({ ...props, ...query, ...(askTheme ? { theme } : {}) });
 	await page.goto(`${base}?${params}`);
