@@ -863,3 +863,21 @@ describe('README says how a product checks its code before it upgrades', () => {
 		for (const limit of ['{...props}', '`t-btn--${variant}`', 'componente propio']) expect(text, limit).toContain(limit);
 	});
 });
+
+describe('README says how a product tests its screens with telar/testing', () => {
+	const text = () => section(readFileSync(join(root, 'README.md'), 'utf8'), 'Test your product');
+
+	it('says what a product tests and what it leaves to Telar', () => {
+		for (const one of ['su lógica', 'sus textos', 'una prueba de humo por pantalla', 'colores', 'medidas', 'movimiento']) expect(text(), one).toContain(one);
+	});
+
+	it('counts telar/testing among what the package publishes', () => {
+		const readme = readFileSync(join(root, 'README.md'), 'utf8');
+		expect(readme.split('\n').find((line) => line.startsWith('El paquete publica solo'))).toMatch(/seis entradas.*`telar\/testing`/);
+	});
+
+	it('shows the import and names every helper', () => {
+		expect(text()).toContain("from 'telar/testing'");
+		for (const one of ['sheet(', 'fab(', 'toast(', 'menu(', 'actionSheet(', 'tabBar(']) expect(text(), one).toContain(`\`${one}`);
+	});
+});
