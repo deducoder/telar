@@ -11,7 +11,9 @@
 		"styles/deprecated.json",
 		"tokens/deprecated.json",
 		"check/*.js",
-		"check/removed.json"
+		"check/removed.json",
+		"testing/*.js",
+		"testing/index.d.ts"
 	],
 	"bin": {
 		"telar-check": "check/telar-check.js"
@@ -21,6 +23,10 @@
 		"./telar.css": "./styles/telar.css",
 		"./theme-boot.js": "./dist/svelte/shared/theme-boot.js",
 		"./hold.js": "./dist/svelte/shared/hold.js",
+		"./testing": {
+			"types": "./testing/index.d.ts",
+			"default": "./testing/index.js"
+		},
 		"./components/*.svelte": {
 			"types": "./dist/svelte/*/*.svelte.d.ts",
 			"svelte": "./dist/svelte/*/*.svelte",
