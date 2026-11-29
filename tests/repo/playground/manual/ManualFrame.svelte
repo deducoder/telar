@@ -117,6 +117,15 @@
 	:global(.telar) {
 		min-height: 100dvh;
 	}
+	/* The interface is the base of every screen (Typography), and neither `.telar` nor the browser gives it to a text with no style of
+	   its own. Code is read letter by letter, in the mono family */
+	.dx {
+		font-family: var(--font-text);
+	}
+	.main :global(code),
+	.main :global(code *) {
+		font-family: var(--font-mono);
+	}
 	.dx > :global(.t-topbar) {
 		position: sticky;
 		top: 0;
