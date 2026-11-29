@@ -8,6 +8,7 @@
 	import Tooltip from '../../../../../../components/Tooltip.svelte';
 	import See from '../../foundations/See.svelte';
 	import { tokens } from '../../color/color';
+	import { tokens as foundations } from '../../foundations/foundations';
 	import { baseSet } from '../../icons/icons';
 
 	// The minimums are the tokens'; what each one asks for, and its notes, are the canvas'
@@ -114,7 +115,7 @@
 				</div>
 			{/snippet}
 		</Modes>
-		<p class="note">Un icono pequeño conserva 44 px de área tocable aunque se dibuje a 20 o 24.</p>
+		<p class="note">Todo lo que se toca mide {foundations.size.touchMin.replace('px', ' px')} como mínimo; el botón principal mide {foundations.size.buttonPrimary.replace('px', '')}. Un icono pequeño conserva 44 px de área tocable aunque se dibuje a 20 o 24.</p>
 	</section>
 
 	<section data-section="rules">

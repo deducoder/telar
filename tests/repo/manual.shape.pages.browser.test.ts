@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
-import { tokens } from './playground/manual/foundations/foundations';
+import { modes, proximity, steps, tokens, type Mode } from './playground/manual/foundations/foundations';
 
 afterAll(closeHarness);
 
@@ -8,7 +8,7 @@ const plain = (value: string) => value.replace('px', '');
 
 /** The titles of the rules of each page, in order: each one stands over its whole explanation. */
 const rules: Record<string, { title: string; titles: string[] }> = {
-	space: { title: 'Space', titles: ['Solo la escala', `Tocar: ${plain(tokens.size.touchMin)} y ${plain(tokens.size.buttonPrimary)}`, 'Espacio, no cajas'] },
+	space: { title: 'Space', titles: ['Solo la escala', 'Espacio, no cajas'] },
 	layout: { title: 'Layout', titles: [`Todo en múltiplos de ${plain(tokens.layout.baseline)}`, 'Columnas enteras', 'El medianil separa tarjetas', 'Centrado, con eje propio', 'La hoja puede ser diálogo'] },
 	radius: { title: 'Radius', titles: ['Elige por función', 'Anidado: restar', 'El foco sigue la forma', 'La forma es de Telar'] },
 	motion: { title: 'Motion', titles: ['Movimiento reducido', 'Cómo sale la hoja', 'Cómo vive el menú', 'Solo con tokens'] },
@@ -42,4 +42,94 @@ describe('the frame of the shape and motion pages (TELAR-280)', () => {
 			}
 		}, 60000);
 	}
+});
+
+const read = (path: string, theme: Mode = 'light', width = 390) => openManual(`foundations/${path}`, { width, height: 844, theme, touch: width < 720 });
+type Opened = Awaited<ReturnType<typeof read>>;
+const textOf = async (page: Opened) => (await page.raw.textContent('main'))!.replace(/\s+/g, ' ');
+const links = (page: Opened) => page.raw.$$eval('main .see a', (nodes) => nodes.map((node) => node.getAttribute('href')!.match(/doc=([^&]+)/)![1]));
+/** What a page says, once its text has no line breaks of its own. */
+const says = async (path: string, ...facts: string[]) => {
+	const page = await read(path);
+	try {
+		const text = await textOf(page);
+		for (const fact of facts) expect(text, `${path}: ${fact}`).toContain(fact);
+	} finally {
+		await page.close();
+	}
+};
+
+describe('the distances and the scale of Space (TELAR-280)', () => {
+	const jumps = proximity(tokens);
+	const step = (name: string) => parseFloat(steps(tokens).find((one) => one.name === name)!.value);
+
+	for (const mode of modes) {
+		it(`draws the three distances by how related the pieces are, each gap as big as it says, once and in the theme in use (${mode})`, async () => {
+			const page = await read('space', mode);
+			try {
+				const found = await page.raw.$$eval('main [data-distance]', (nodes) =>
+					nodes.map((node) => ({
+						name: (node as HTMLElement).dataset.distance!,
+						gaps: [...node.querySelectorAll<HTMLElement>('[data-gap]')].map((gap) => [Number(gap.dataset.gap), gap.getBoundingClientRect()[gap.dataset.axis === 'x' ? 'width' : 'height']]),
+						stage: getComputedStyle(node.querySelector('.stage')!).backgroundColor
+					}))
+				);
+				expect(found.map((one) => one.name)).toEqual(['inside', 'between', 'sections']);
+				const wanted = [[step('space-1'), jumps.inside, jumps.inside, jumps.inside], [jumps.between, jumps.groups], [jumps.sections.mobile]];
+				for (const [index, one] of found.entries()) {
+					expect(one.gaps.map((gap) => gap[0]), one.name).toEqual(wanted[index]);
+					for (const [said, drawn] of one.gaps) expect(drawn, `${one.name} ${said}`).toBeCloseTo(said, 1);
+				}
+				const alt = await page.raw.$eval('.telar', (node) => {
+					const probe = node.appendChild(document.createElement('i'));
+					probe.style.background = 'var(--surface-alt)';
+					const painted = getComputedStyle(probe).backgroundColor;
+					probe.remove();
+					return painted;
+				});
+				for (const one of found) expect(one.stage).toBe(alt);
+				// A title stands from what it heads as far as the card next to it says
+				const headed = await page.raw.$$eval('main [data-distance="sections"] .title', (nodes) => nodes.map((node) => node.nextElementSibling!.getBoundingClientRect().top - node.getBoundingClientRect().bottom));
+				expect(headed).toHaveLength(2);
+				for (const room of headed) expect(room).toBeCloseTo(jumps.titleToContent, 1);
+				const text = await textOf(page);
+				for (const caption of ['Dentro de un grupo', 'Entre piezas', 'Entre secciones', `${jumps.titleToContent} título y su contenido`]) expect(text).toContain(caption);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+
+	it('shows each step of the scale once, with its token, its value, a bar and its relationship', async () => {
+		const page = await read('space');
+		try {
+			const found = await page.raw.$$eval('main ol.scale > li', (nodes) => nodes.map((node) => ({ token: node.querySelector('code')!.textContent, bar: node.querySelectorAll('.bar').length, relationship: node.querySelector('[data-use]')!.textContent!.trim() })));
+			expect(found.map((one) => one.token)).toEqual(steps(tokens).map((one) => `--${one.name}`));
+			for (const one of found) {
+				expect(one.bar, one.token!).toBe(1);
+				expect(one.relationship.length, one.token!).toBeGreaterThan(10);
+			}
+			expect(await page.raw.locator('main table').count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('tells proximity here and nowhere else: Layout keeps the jump of each width, and Accessibility what is touched, both linked', async () => {
+		const page = await read('space');
+		try {
+			expect(await links(page)).toEqual(['foundations/layout', 'foundations/accessibility']);
+			expect(await textOf(page)).not.toContain('Áreas táctiles');
+		} finally {
+			await page.close();
+		}
+		const layout = await read('layout');
+		try {
+			expect(await layout.raw.locator('main h2', { hasText: /^Proximity$/ }).count()).toBe(0);
+			expect(await layout.raw.locator('main [data-example="proximity"]').count()).toBe(0);
+		} finally {
+			await layout.close();
+		}
+		await says('accessibility', `Todo lo que se toca mide ${plain(tokens.size.touchMin)} px como mínimo; el botón principal mide ${plain(tokens.size.buttonPrimary)}.`);
+	}, 120000);
 });

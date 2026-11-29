@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
-import { breakpoints, curves, durations, milliseconds, reduced, motionRows, modes, nested, proximity, radii, scales, sizeOf, steps, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
+import { breakpoints, curves, durations, milliseconds, reduced, motionRows, modes, nested, radii, scales, sizeOf, steps, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
 
 afterAll(closeHarness);
 
@@ -150,7 +150,7 @@ describe('Space', () => {
 			const page = await read('space', mode);
 			try {
 				expect(await page.raw.textContent('h1')).toBe('Space');
-				const rows = await page.raw.$$eval('tr[data-space]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.space!, token: row.querySelector('code')!.textContent!, value: row.querySelector('[data-value]')!.textContent!.trim(), bar: getComputedStyle(row.querySelector('.bar')!).width })));
+				const rows = await page.raw.$$eval('li[data-space]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.space!, token: row.querySelector('code')!.textContent!, value: row.querySelector('[data-value]')!.textContent!.trim(), bar: getComputedStyle(row.querySelector('.bar')!).width })));
 				const wanted = steps(tokens);
 				expect(rows.map((row) => row.name)).toEqual(wanted.map((one) => one.name));
 				const css = await live(page);
@@ -189,11 +189,10 @@ describe('Space', () => {
 		}, 60000);
 	}
 
-	it('does not scroll sideways at 390, and its table scrolls inside the page', async () => {
+	it('does not scroll sideways at 390', async () => {
 		const page = await read('space', 'dark', 390, 844);
 		try {
 			expect(await fits(page)).toBe(true);
-			expect(await page.raw.locator('.scroll').count()).toBeGreaterThan(0);
 		} finally {
 			await page.close();
 		}
@@ -394,23 +393,6 @@ describe('Layout', () => {
 			}
 		}, 60000);
 	});
-
-	for (const [width, expected] of [[1440, 'desktop'], [390, 'mobile']] as const) {
-		for (const mode of modes) {
-			it(`shows the jumps of proximity with the values of the tokens and the one between sections of its width: ${expected} at ${width}, opened in ${mode}`, async () => {
-				const page = await read('layout', mode, width, 900);
-				try {
-					const jumps = await page.raw.$$eval(`[data-example="proximity"][data-panel="${mode}"] [data-jump]`, (nodes) => nodes.map((node) => [(node as HTMLElement).dataset.jump!, getComputedStyle(node).rowGap]));
-					const wanted = proximity(tokens);
-					expect(jumps).toEqual([['inside', `${wanted.inside}px`], ['between', `${wanted.between}px`], ['groups', `${wanted.groups}px`], ['sections', `${wanted.sections[expected]}px`], ['titleToContent', `${wanted.titleToContent}px`]]);
-					expect(await page.raw.locator('[data-example="proximity"][data-panel]').count()).toBe(1);
-					expect(await fits(page)).toBe(true);
-				} finally {
-					await page.close();
-				}
-			}, 60000);
-		}
-	}
 
 	for (const mode of modes) {
 		it(`aligns to the left edge by default and centers only a whole block that is alone on its axis, opened in ${mode}`, async () => {

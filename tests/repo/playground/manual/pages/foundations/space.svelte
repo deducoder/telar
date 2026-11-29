@@ -5,8 +5,14 @@
 <script lang="ts">
 	import FoundationPage from '../../foundations/FoundationPage.svelte';
 	import Modes from '../../foundations/Modes.svelte';
-	import { steps, tokens } from '../../foundations/foundations';
+	import See from '../../foundations/See.svelte';
+	import { proximity, steps, tokens } from '../../foundations/foundations';
 
+	// The distances are read from the tokens; the pieces that stand apart by them are of a generic screen
+	const jumps = proximity(tokens);
+	const pixels = (name: string) => parseFloat(steps(tokens).find((one) => one.name === name)!.value);
+	const field = pixels('space-1');
+	const sections = jumps.sections.mobile;
 	// What each step relates is the canvas'; the steps and their values are read from the tokens
 	const relates: Record<string, string> = {
 		'space-1': 'Etiqueta y su campo; icono y su texto pequeño.',
@@ -25,25 +31,75 @@
 </script>
 
 <FoundationPage lede="Escala de 4 px organizada por proximidad: lo más relacionado va más cerca. Cada paso tiene una relación asignada. Columnas, márgenes y saltos por ancho de pantalla están en Layout.">
+	{#snippet gap(size: number, axis: 'x' | 'y' = 'y')}
+		<span class="gap {axis}" data-gap={size} data-axis={axis} style:--gap="{size}px"></span>
+	{/snippet}
+
+	<section>
+		<h2>Tres distancias</h2>
+		<p>Lo más relacionado va más cerca. El color marca el hueco.</p>
+		<div class="grid">
+			<article class="card" data-distance="inside">
+				<div class="stage">
+					<span class="label">Correo</span>
+					{@render gap(field)}
+					<span class="piece">nombre@ejemplo.com</span>
+					{@render gap(jumps.inside)}
+					<div class="chips">
+						<span class="piece">Hoy</span>{@render gap(jumps.inside, 'x')}<span class="piece">Semana</span>{@render gap(jumps.inside, 'x')}<span class="piece">Mes</span>
+					</div>
+				</div>
+				<div class="about">
+					<b class="name">Dentro de un grupo</b>
+					<p><b>{field}</b> etiqueta y campo · <b>{jumps.inside}</b> piezas contiguas</p>
+				</div>
+			</article>
+			<article class="card" data-distance="between">
+				<div class="stage">
+					<span class="piece">Solicitud 7F3K</span>
+					{@render gap(jumps.between)}
+					<span class="piece">Solicitud 9MZ1</span>
+					{@render gap(jumps.groups)}
+					<span class="piece">Aviso: hay una en pausa</span>
+				</div>
+				<div class="about">
+					<b class="name">Entre piezas</b>
+					<p><b>{jumps.between}</b> elementos · <b>{jumps.titleToContent}</b> título y su contenido · <b>{jumps.groups}</b> bloques</p>
+				</div>
+			</article>
+			<article class="card" data-distance="sections">
+				<div class="stage">
+					<span class="title">Por atender</span>
+					<span class="piece" style:margin-top="{jumps.titleToContent}px">Solicitud 2HQ8</span>
+					{@render gap(sections)}
+					<span class="title">Resumen</span>
+					<span class="piece" style:margin-top="{jumps.titleToContent}px">12 solicitudes</span>
+				</div>
+				<div class="about">
+					<b class="name">Entre secciones</b>
+					<p><b>{sections}</b> separa temas distintos</p>
+				</div>
+			</article>
+		</div>
+		<See
+			items={[
+				{ what: `El salto entre secciones crece con el ancho: ${jumps.sections.mobile}, ${jumps.sections.tablet} y ${jumps.sections.desktop}`, path: 'foundations/layout', where: 'Layout' },
+				{ what: 'Cuánto mide lo que se toca', path: 'foundations/accessibility', where: 'Accessibility' }
+			]}
+		/>
+	</section>
+
 	<section>
 		<h2>Scale</h2>
-		<div class="scroll">
-			<table>
-				<thead>
-					<tr><th>Token</th><th>Value</th><th>Step</th><th>Relationship</th></tr>
-				</thead>
-				<tbody>
-					{#each steps(tokens) as step (step.name)}
-						<tr data-space={step.name}>
-							<td><code>--{step.name}</code></td>
-							<td><span data-value>{step.value}</span></td>
-							<td class="draw"><span class="bar" style:width="var(--{step.name})"></span></td>
-							<td>{relates[step.name] ?? ''}</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
+		<ol class="scale">
+			{#each steps(tokens) as step (step.name)}
+				<li data-space={step.name}>
+					<span class="line"><code>--{step.name}</code><b data-value>{step.value}</b></span>
+					<span class="bar" style:width="var(--{step.name})"></span>
+					<span data-use>{relates[step.name] ?? ''}</span>
+				</li>
+			{/each}
+		</ol>
 	</section>
 
 	<section>
@@ -75,21 +131,95 @@
 		<h2>Rules</h2>
 		<ol class="rules">
 			<li><b>Solo la escala</b><span>Ningún valor fuera de la escala. Si un hueco no cae en ella, se usa el paso más cercano hacia arriba.</span></li>
-			<li><b>Tocar: {tokens.size.touchMin.replace('px', '')} y {tokens.size.buttonPrimary.replace('px', '')}</b><span>Áreas táctiles de {tokens.size.touchMin.replace('px', ' px')} como mínimo; el botón principal mide {tokens.size.buttonPrimary.replace('px', '')}.</span></li>
 			<li><b>Espacio, no cajas</b><span>Las secciones se separan con espacio, no con cajas. El filete de 1 px nunca va de borde a borde.</span></li>
 		</ol>
 	</section>
 </FoundationPage>
 
 <style>
-	.draw {
-		width: 180px;
+	.stage {
+		display: flex;
+		flex-direction: column;
+		padding: 18px 22px;
+		border-radius: 22px;
+		background: var(--surface-alt);
+		font: 400 14px/20px var(--font-text);
+	}
+	.label {
+		font-weight: 500;
+	}
+	.piece {
+		padding: 8px 12px;
+		border-radius: var(--radius-card);
+		background: var(--surface);
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: stretch;
+	}
+	.title {
+		font: 400 20px/28px var(--font-title);
+	}
+	/* The gap is painted and says what it measures, on its far end */
+	.gap {
+		position: relative;
+		flex: none;
+		background: var(--accent-tint);
+	}
+	.gap.y {
+		height: var(--gap);
+	}
+	.gap.x {
+		width: var(--gap);
+	}
+	.gap.y::after {
+		content: attr(data-gap);
+		position: absolute;
+		top: 50%;
+		right: -6px;
+		z-index: 1;
+		transform: translateY(-50%);
+		padding: 1px 7px;
+		border-radius: var(--radius-pill);
+		background: var(--accent);
+		color: var(--on-accent);
+		font: 500 12px/16px var(--font-text);
+	}
+	.name {
+		font: 500 16px/22px var(--font-text);
+	}
+	.scale {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+		gap: 8px;
+	}
+	.scale li {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		min-width: 0;
+		padding: 12px 14px;
+		border-radius: var(--radius-card);
+		background: var(--surface-alt);
+		font: 400 14px/20px var(--font-text);
+	}
+	.line {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
 	}
 	.bar {
 		display: block;
-		height: 16px;
+		height: 12px;
 		border-radius: 2px;
 		background: var(--accent);
+	}
+	[data-use] {
+		color: var(--text-muted);
 	}
 	.group {
 		display: flex;

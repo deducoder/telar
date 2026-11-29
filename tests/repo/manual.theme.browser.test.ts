@@ -16,7 +16,7 @@ const framed = [
 	['accessibility', 3],
 	['desktop-screens', 7],
 	['iconography', 3],
-	['layout', 4],
+	['layout', 3],
 	['motion', 2],
 	['radius', 2],
 	['screen-flows', 6],

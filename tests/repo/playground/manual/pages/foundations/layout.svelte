@@ -3,15 +3,13 @@
 </script>
 
 <script lang="ts">
-	import { MediaQuery } from 'svelte/reactivity';
 	import FoundationPage from '../../foundations/FoundationPage.svelte';
 	import Frame from '../../foundations/Frame.svelte';
 	import InAction from '../../foundations/InAction.svelte';
 	import Modes from '../../foundations/Modes.svelte';
-	import { breakpoints, proximity, tokens } from '../../foundations/foundations';
+	import { breakpoints, tokens } from '../../foundations/foundations';
 
 	const all = breakpoints(tokens);
-	const jumps = proximity(tokens);
 	// The screens of the canvas are drawn at 360, 768 and 1440; the cards take 2 of 4, 2 of 8 and 3 of 12 columns
 	const screens = [
 		{ name: 'mobile', width: 360, span: 2, label: 'Mobile · 360' },
@@ -19,18 +17,6 @@
 		{ name: 'desktop', width: 1440, span: 3, label: 'Desktop · 1440' }
 	].map((screen) => ({ ...screen, one: all.find((one) => one.name === screen.name)! }));
 
-	// The jump between sections is the one of the width the manual is open at
-	const desktop = new MediaQuery(`min-width: ${all[2].min}px`);
-	const tablet = new MediaQuery(`min-width: ${all[1].min}px`);
-	const width = $derived(desktop.current ? 'desktop' : tablet.current ? 'tablet' : 'mobile') as 'mobile' | 'tablet' | 'desktop';
-
-	const rhythm = $derived([
-		{ key: 'inside', value: jumps.inside, says: 'dentro de una pieza' },
-		{ key: 'between', value: jumps.between, says: 'entre piezas' },
-		{ key: 'groups', value: jumps.groups, says: 'entre grupos' },
-		{ key: 'sections', value: jumps.sections[width], says: `entre secciones · ${jumps.sections.tablet} tablet · ${jumps.sections.desktop} desktop` },
-		{ key: 'titleToContent', value: jumps.titleToContent, says: 'título → contenido' }
-	]);
 	const centered: [string, string][] = [
 		['Identidad', 'Logo y nombre de un perfil.'],
 		['Estado vacío o de éxito', '"Aún no hay elementos", "Cambios guardados" a pantalla completa.'],
@@ -96,22 +82,6 @@
 	</section>
 
 	<InAction />
-
-	<section>
-		<h2>Proximity</h2>
-		<p>Cuatro saltos, siempre los mismos. Entre más relacionadas, más cerca. El salto entre secciones crece con el ancho; los otros tres no cambian. La página muestra el de este ancho: {jumps.sections[width]}.</p>
-		<Modes name="proximity">
-			{#snippet children()}
-				{#each rhythm as jump (jump.key)}
-					<div class="jump" data-jump={jump.key} style:row-gap="{jump.value}px">
-						<span class="piece">Etiqueta</span>
-						<span class="piece">Etiqueta</span>
-					</div>
-					<span class="tag">{jump.value} · {jump.says}</span>
-				{/each}
-			{/snippet}
-		</Modes>
-	</section>
 
 	<section>
 		<h2>Alignment</h2>
@@ -197,15 +167,6 @@
 		padding: 16px;
 		border-radius: var(--radius-card);
 		background: var(--surface);
-		font: 400 14px/20px var(--font-text);
-	}
-	.jump {
-		display: grid;
-	}
-	.piece {
-		padding: 4px 12px;
-		border-radius: var(--radius-photo);
-		background: var(--surface-alt);
 		font: 400 14px/20px var(--font-text);
 	}
 	.aligned {
