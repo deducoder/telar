@@ -5,13 +5,13 @@
 <script lang="ts">
 	import AccentCard from '../../color/AccentCard.svelte';
 	import AccentTry from '../../color/AccentTry.svelte';
-	import ColorPage from '../../color/ColorPage.svelte';
+	import FoundationPage from '../../foundations/FoundationPage.svelte';
 	import { accentRows, tokens } from '../../color/color';
 
 	const rows = accentRows(tokens);
 </script>
 
-<ColorPage lede="Nueve acentos que cualquier producto puede usar como accent. Cada uno trae su valor claro y su valor oscuro. Hover, presionado y tinte de selección no se guardan: salen del acento.">
+<FoundationPage lede="Nueve acentos que cualquier producto puede usar como accent. Cada uno trae su valor claro y su valor oscuro. Hover, presionado y tinte de selección no se guardan: salen del acento.">
 	<section>
 		<h2>Elegir un acento</h2>
 		<p>Toca un color para verlo en un botón, un elemento elegido y un enlace. Solo cambia esta muestra.</p>
@@ -43,4 +43,4 @@
 			<li><b>Qué debe medir</b><span>Un acento entra a la paleta solo si su texto mide 4.5:1 o más en claro y en oscuro sobre <code>surface</code>, sobre <code>surface-alt</code> y sobre su propio tinte (<code>--accent-tint</code>, lo elegido en pill y segmento). Si un producto mide menos, revisa que use el valor de esta paleta.</span></li>
 		</ol>
 	</section>
-</ColorPage>
+</FoundationPage>

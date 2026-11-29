@@ -4,7 +4,7 @@
 
 <script lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
-	import ColorPage from '../../color/ColorPage.svelte';
+	import FoundationPage from '../../foundations/FoundationPage.svelte';
 	import Frame from '../../foundations/Frame.svelte';
 	import InAction from '../../foundations/InAction.svelte';
 	import Modes from '../../foundations/Modes.svelte';
@@ -39,7 +39,7 @@
 	];
 </script>
 
-<ColorPage lede="La trama sobre la que se acomoda todo: columnas, márgenes y una línea base de {tokens.layout.baseline.replace('px', ' px')}, en móvil, tableta y escritorio. Space da los valores; este tablero dice dónde va cada uno. Todo arranca en un mismo borde y el espacio dice qué tan relacionadas están dos piezas.">
+<FoundationPage lede="La trama sobre la que se acomoda todo: columnas, márgenes y una línea base de {tokens.layout.baseline.replace('px', ' px')}, en móvil, tableta y escritorio. Space da los valores; este tablero dice dónde va cada uno. Todo arranca en un mismo borde y el espacio dice qué tan relacionadas están dos piezas.">
 	<section>
 		<h2>Breakpoints</h2>
 		<div class="scroll">
@@ -155,7 +155,7 @@
 			<li>Lo que en móvil es una hoja que sube, en escritorio puede ser un diálogo centrado o un panel lateral. La decisión es del componente.</li>
 		</ul>
 	</section>
-</ColorPage>
+</FoundationPage>
 
 <style>
 	.screen {

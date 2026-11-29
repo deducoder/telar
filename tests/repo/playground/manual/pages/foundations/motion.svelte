@@ -4,7 +4,7 @@
 
 <script lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
-	import ColorPage from '../../color/ColorPage.svelte';
+	import FoundationPage from '../../foundations/FoundationPage.svelte';
 	import Modes from '../../foundations/Modes.svelte';
 	import Moves from '../../foundations/Moves.svelte';
 	import { curves, durations, motionRows, reduced, tokens } from '../../foundations/foundations';
@@ -33,7 +33,7 @@
 	];
 </script>
 
-<ColorPage lede="El movimiento guía la mirada hacia la acción y mejora lo que ya está visible. Nunca agrega contenido ni se exhibe. En productos nada pasa de {tokens.motion.maxProduct.replace('ms', ' ms')}. Lo que llega frena, lo que se va acelera, y solo lo que mueve la mano rebota.">
+<FoundationPage lede="El movimiento guía la mirada hacia la acción y mejora lo que ya está visible. Nunca agrega contenido ni se exhibe. En productos nada pasa de {tokens.motion.maxProduct.replace('ms', ' ms')}. Lo que llega frena, lo que se va acelera, y solo lo que mueve la mano rebota.">
 	<section>
 		<h2>Curves</h2>
 		<p>Presiona Mover para comparar las cuatro curvas con la misma duración (<code>--motion-slide</code>, {slide.value}).</p>
@@ -109,7 +109,7 @@
 			<li>Toda transición usa uno de estos tokens; ninguna duración ni curva se escribe a mano.</li>
 		</ul>
 	</section>
-</ColorPage>
+</FoundationPage>
 
 <style>
 	.status {

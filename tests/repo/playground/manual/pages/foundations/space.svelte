@@ -3,7 +3,7 @@
 </script>
 
 <script lang="ts">
-	import ColorPage from '../../color/ColorPage.svelte';
+	import FoundationPage from '../../foundations/FoundationPage.svelte';
 	import Modes from '../../foundations/Modes.svelte';
 	import { steps, tokens } from '../../foundations/foundations';
 
@@ -24,7 +24,7 @@
 	};
 </script>
 
-<ColorPage lede="Escala de 4 px organizada por proximidad: lo más relacionado va más cerca. Cada paso tiene una relación asignada. Columnas, márgenes y saltos por ancho de pantalla están en Layout.">
+<FoundationPage lede="Escala de 4 px organizada por proximidad: lo más relacionado va más cerca. Cada paso tiene una relación asignada. Columnas, márgenes y saltos por ancho de pantalla están en Layout.">
 	<section>
 		<h2>Scale</h2>
 		<div class="scroll">
@@ -79,7 +79,7 @@
 			<li>Las secciones se separan con espacio, no con cajas. El filete de 1 px nunca va de borde a borde.</li>
 		</ul>
 	</section>
-</ColorPage>
+</FoundationPage>
 
 <style>
 	.draw {

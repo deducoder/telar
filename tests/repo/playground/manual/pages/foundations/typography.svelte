@@ -3,8 +3,8 @@
 </script>
 
 <script lang="ts">
-	import ColorPage from '../../color/ColorPage.svelte';
-	import See from '../../color/See.svelte';
+	import FoundationPage from '../../foundations/FoundationPage.svelte';
+	import See from '../../foundations/See.svelte';
 	import Modes from '../../foundations/Modes.svelte';
 	import { tokens, voices } from '../../foundations/foundations';
 
@@ -34,7 +34,7 @@
 	const grouped = fonts.map(({ token }) => ({ token, voice: uses[token].voice, cases: chosen.filter((one) => one[1] === uses[token].voice) }));
 </script>
 
-<ColorPage lede="IBM Plex en tres voces. La serif habla, la sans opera y la mono es solo para código. La regla corta: la serif encabeza y se lee; la sans opera, lista y dice lo del sistema.">
+<FoundationPage lede="IBM Plex en tres voces. La serif habla, la sans opera y la mono es solo para código. La regla corta: la serif encabeza y se lee; la sans opera, lista y dice lo del sistema.">
 	<section>
 		<h2>Families</h2>
 		<div class="grid">
@@ -102,7 +102,7 @@
 			<li><b>Cambia el par, no la escala</b><span>Un producto puede cambiar el par (página Theming), nunca la escala (Type scale).</span></li>
 		</ol>
 	</section>
-</ColorPage>
+</FoundationPage>
 
 <style>
 	.specimen {

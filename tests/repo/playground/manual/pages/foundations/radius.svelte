@@ -3,7 +3,7 @@
 </script>
 
 <script lang="ts">
-	import ColorPage from '../../color/ColorPage.svelte';
+	import FoundationPage from '../../foundations/FoundationPage.svelte';
 	import Modes from '../../foundations/Modes.svelte';
 	import { nested, radii, tokens } from '../../foundations/foundations';
 
@@ -44,7 +44,7 @@
 	const number = (name: string) => scale.find((one) => one.name === name)!.px;
 </script>
 
-<ColorPage lede="La esquina dice para qué es la pieza: lo que se toca es una píldora, un bloque que agrupa piezas es 28 y una pieza simple es 16. La redondez no dice altura: eso lo dice Elevation. Son cinco radios, más el 0 de los bloques a todo el ancho, y no hay otros.">
+<FoundationPage lede="La esquina dice para qué es la pieza: lo que se toca es una píldora, un bloque que agrupa piezas es 28 y una pieza simple es 16. La redondez no dice altura: eso lo dice Elevation. Son cinco radios, más el 0 de los bloques a todo el ancho, y no hay otros.">
 	<section>
 		<h2>The five</h2>
 		<Modes name="five">
@@ -138,7 +138,7 @@
 			<li>Ni un producto ni sus clientes cambian las esquinas: la forma es de Telar.</li>
 		</ul>
 	</section>
-</ColorPage>
+</FoundationPage>
 
 <style>
 	.tiles {

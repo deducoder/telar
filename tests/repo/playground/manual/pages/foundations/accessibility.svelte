@@ -6,7 +6,7 @@
 	import Article from '../../Article.svelte';
 	import Modes from '../../Modes.svelte';
 	import Tooltip from '../../../../../../components/Tooltip.svelte';
-	import See from '../../color/See.svelte';
+	import See from '../../foundations/See.svelte';
 	import { tokens } from '../../color/color';
 	import { baseSet } from '../../icons/icons';
 
