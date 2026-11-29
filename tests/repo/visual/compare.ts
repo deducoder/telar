@@ -34,17 +34,23 @@ const onto = (image: PNG, width: number, height: number): PNG => {
 	return canvas;
 };
 
+/** The three images a comparison that fails leaves of a capture. */
+const differenceFiles = (name: string, differences: string) => {
+	const left = (kind: 'expected' | 'actual' | 'diff') => join(differences, name.replace(/\.png$/, `.${kind}.png`));
+	return { left, clear: () => (['expected', 'actual', 'diff'] as const).forEach((kind) => rmSync(left(kind), { force: true })) };
+};
+
 /**
  * Compares a new capture with the approved one of its name, with no tolerance: one pixel of difference fails. Returns what
  * failed, or nothing, and leaves in `differences` the approved image, the new one and the two with what changed in red.
  */
 export function compareCapture(name: string, actual: Buffer, { approved, differences }: Folders): string | undefined {
-	const left = (kind: 'expected' | 'actual' | 'diff') => join(differences, name.replace(/\.png$/, `.${kind}.png`));
+	const { left, clear } = differenceFiles(name, differences);
 	const leave = (kind: 'expected' | 'actual' | 'diff', body: Buffer) => {
 		mkdirSync(differences, { recursive: true });
 		writeFileSync(left(kind), body);
 	};
-	for (const kind of ['expected', 'actual', 'diff'] as const) rmSync(left(kind), { force: true });
+	clear();
 	const file = join(approved, name);
 	if (!existsSync(file)) {
 		leave('actual', actual);
@@ -71,7 +77,8 @@ export function orphanCaptures(names: string[], approved: string): string[] {
  * Makes a new capture the approved one. A drawing that did not change keeps its file as it is, so a change in the repo
  * only holds the captures that look different.
  */
-export function approveCapture(name: string, actual: Buffer, approved: string): void {
+export function approveCapture(name: string, actual: Buffer, { approved, differences }: Folders): void {
+	differenceFiles(name, differences).clear();
 	const file = join(approved, name);
 	if (existsSync(file) && samePixels(PNG.sync.read(readFileSync(file)), PNG.sync.read(actual)).same) return;
 	mkdirSync(approved, { recursive: true });

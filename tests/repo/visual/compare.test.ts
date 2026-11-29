@@ -66,6 +66,14 @@ describe('the comparison of a capture with the approved one', () => {
 		for (const kind of ['expected', 'actual', 'diff']) expect(existsSync(left(kind)), kind).toBe(false);
 	});
 
+	it('leaves no difference of a capture that is approved after it failed', () => {
+		writeFileSync(join(root, name), image(8, 6));
+		const changed = image(8, 6, [[3, 2]]);
+		compareCapture(name, changed, folders);
+		approveCapture(name, changed, folders);
+		for (const kind of ['expected', 'actual', 'diff']) expect(existsSync(left(kind)), kind).toBe(false);
+	});
+
 	it('finds the approved captures that no piece draws anymore', () => {
 		writeFileSync(join(root, name), image(1, 1));
 		writeFileSync(join(root, 'Gone.light.390.png'), image(1, 1));
@@ -76,7 +84,7 @@ describe('the comparison of a capture with the approved one', () => {
 		writeFileSync(join(root, name), image(8, 6));
 		const changed = image(8, 9, [[3, 2]]);
 		expect(compareCapture(name, changed, folders)).toBeDefined();
-		approveCapture(name, changed, root);
+		approveCapture(name, changed, folders);
 		expect(compareCapture(name, changed, folders)).toBeUndefined();
 	});
 
@@ -84,13 +92,13 @@ describe('the comparison of a capture with the approved one', () => {
 		// The same pixels written another way, as another version of the encoder would: approving must not touch the file
 		const kept = PNG.sync.write(PNG.sync.read(image(8, 6)), { deflateLevel: 0 });
 		writeFileSync(join(root, name), kept);
-		approveCapture(name, image(8, 6), root);
+		approveCapture(name, image(8, 6), folders);
 		expect(readFileSync(join(root, name)).equals(kept)).toBe(true);
 	});
 
 	it('creates the folder of the approved captures with the first one', () => {
 		const first = join(root, 'first');
-		approveCapture(name, image(2, 2), first);
+		approveCapture(name, image(2, 2), { ...folders, approved: first });
 		expect(existsSync(join(first, name))).toBe(true);
 	});
 

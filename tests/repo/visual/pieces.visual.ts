@@ -12,7 +12,7 @@ afterAll(closeHarness);
 describe('each piece, compared with its approved capture', () => {
 	it.each(captures)('$name', async (capture) => {
 		const taken = await takeCapture(capture);
-		if (approve) approveCapture(capture.name, taken, folders.approved);
+		if (approve) approveCapture(capture.name, taken, folders);
 		else expect(compareCapture(capture.name, taken, folders)).toBeUndefined();
 	});
 
