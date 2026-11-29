@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Page } from 'playwright';
-import { chromiumSwitches, openPiece } from '../browser/harness';
+import { atRest, chromiumSwitches, openPiece, refuseCamera } from '../browser/harness';
 import { captureName, type Folders } from './compare';
 import { serveFonts } from './fonts';
 
@@ -60,9 +60,6 @@ export const captures = readdirSync(folder('../playground/pieces/'))
 
 export type Capture = (typeof captures)[number];
 
-/** Waits for the animations that end, those of a layer that enters among them. */
-const atRest = () => document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== 'running');
-
 /**
  * Waits for the windows of a gallery, the iframes of the states that depend on the width of their window, to be at rest as
  * the page that holds them: mounted, with their layers in place and their families drawn. A window below the fold may get
@@ -106,7 +103,7 @@ export async function takeCapture({ piece, theme, width, height, touch, opens }:
 		prepare: async (raw) => {
 			await serveFonts(raw, (url) => missing.push(url));
 			// The harness gives the page a camera; the state of the Scanner that a gallery opens is the one without it
-			if (opens) await raw.addInitScript(() => (MediaDevices.prototype.getUserMedia = () => Promise.reject(new DOMException('No camera', 'NotAllowedError'))));
+			if (opens) await refuseCamera(raw);
 			await prepare?.(raw);
 		}
 	});

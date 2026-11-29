@@ -8,16 +8,24 @@ afterAll(closeHarness);
 /** The captures are of Chromium in any run: a run with another engine would only take the same ones again. */
 const inChromium = describe.runIf(currentEngine() === 'chromium');
 
-/** Paints the layers of SidePanel red, only in the pages its windows load: the page of the gallery draws none of them. */
-const repaintInside = (page: Page) =>
-	page.addInitScript(() => {
-		if (!location.search.includes('fixture=SidePanelPiece')) return;
-		addEventListener('DOMContentLoaded', () => {
-			const style = document.createElement('style');
-			style.textContent = '.t-sidepanel, .t-sheet, .t-dialog { background: red !important }';
-			document.body.append(style);
-		});
-	});
+/** Paints red what `selector` finds, in the pages whose address holds `address`. */
+const paintRed =
+	(selector: string, address = '') =>
+	(page: Page) =>
+		page.addInitScript(
+			([selector, address]) => {
+				if (!location.search.includes(address)) return;
+				addEventListener('DOMContentLoaded', () => {
+					const style = document.createElement('style');
+					style.textContent = `${selector} { background: red !important }`;
+					document.body.append(style);
+				});
+			},
+			[selector, address]
+		);
+
+/** The layers of SidePanel, only in the pages its windows load: the page of the gallery draws none of them. */
+const repaintInside = paintRed('.t-sidepanel, .t-sheet, .t-dialog', 'fixture=SidePanelPiece');
 
 inChromium('a capture of a piece whose states are windows of their own', () => {
 	const capture = captures.find((one) => one.name === 'SidePanel.light.390.png')!;
@@ -33,15 +41,8 @@ inChromium('a capture of a piece whose states are windows of their own', () => {
 	}, 120000);
 });
 
-/** Paints an open sheet red. Nothing of a gallery draws one until a state is opened. */
-const repaintSheet = (page: Page) =>
-	page.addInitScript(() => {
-		addEventListener('DOMContentLoaded', () => {
-			const style = document.createElement('style');
-			style.textContent = '.t-sheet { background: red !important }';
-			document.body.append(style);
-		});
-	});
+/** An open sheet. Nothing of a gallery draws one until a state is opened. */
+const repaintSheet = paintRed('.t-sheet');
 
 inChromium('the states a gallery opens with a tap', () => {
 	/** Each state a gallery names in `opens`: what a person only sees after a tap. */

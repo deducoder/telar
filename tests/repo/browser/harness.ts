@@ -35,6 +35,15 @@ export function currentEngine(): Engine {
 /** More switches for the Chromium of this worker, for what needs more of it than a test of behavior; set before its first page. */
 export const chromiumSwitches: string[] = [];
 
+/** The camera answers as when the person says no to it, from the next address that is opened. */
+export const refuseCamera = (target: Page | BrowserContext): Promise<void> =>
+	target.addInitScript(() => {
+		MediaDevices.prototype.getUserMedia = () => Promise.reject(new DOMException('The person said no', 'NotAllowedError'));
+	});
+
+/** Whether the animations that end, those of a layer that enters among them, have ended. It runs in the page. */
+export const atRest = () => document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== 'running');
+
 function startBrowser(engine: Engine): Promise<Browser> {
 	browsers[engine] ??=
 		engine === 'webkit'
@@ -254,9 +263,7 @@ export class FixturePage {
 
 	/** The person says no to the camera, from the next address the page opens. On the prototype, as the camera of WebKit is. */
 	denyCamera(): Promise<void> {
-		return this.context.addInitScript(() => {
-			MediaDevices.prototype.getUserMedia = () => Promise.reject(new DOMException('The person said no', 'NotAllowedError'));
-		});
+		return refuseCamera(this.context);
 	}
 
 	/**
@@ -315,9 +322,7 @@ async function openPage(query: Record<string, string>, options: OpenOptions): Pr
 	await page.goto(`${base}?${params}`);
 	await page.waitForSelector('html[data-ready="1"]');
 	// A layer a fixture mounts open plays its entrance: the page is at rest once those animations end.
-	await page.waitForFunction(() =>
-		document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== 'running')
-	);
+	await page.waitForFunction(atRest);
 	// The families load when the page first draws their text
 	const fixture = new FixturePage(page, context, touch, engine);
 	await fixture.fontsDrawn();

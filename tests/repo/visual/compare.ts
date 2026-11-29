@@ -29,15 +29,17 @@ const samePixels = (before: PNG, after: PNG) => {
 /** The image drawn at the top left of a transparent one of a larger size, so two sizes can be compared pixel by pixel. */
 const onto = (image: PNG, width: number, height: number): PNG => {
 	const canvas = new PNG({ width, height });
-	canvas.data.fill(0);
 	PNG.bitblt(image, canvas, 0, 0, image.width, image.height, 0, 0);
 	return canvas;
 };
 
 /** The three images a comparison that fails leaves of a capture. */
+const KINDS = ['expected', 'actual', 'diff'] as const;
+type Kind = (typeof KINDS)[number];
+
 const differenceFiles = (name: string, differences: string) => {
-	const left = (kind: 'expected' | 'actual' | 'diff') => join(differences, name.replace(/\.png$/, `.${kind}.png`));
-	return { left, clear: () => (['expected', 'actual', 'diff'] as const).forEach((kind) => rmSync(left(kind), { force: true })) };
+	const left = (kind: Kind) => join(differences, name.replace(/\.png$/, `.${kind}.png`));
+	return { left, clear: () => KINDS.forEach((kind) => rmSync(left(kind), { force: true })) };
 };
 
 /**
@@ -46,7 +48,7 @@ const differenceFiles = (name: string, differences: string) => {
  */
 export function compareCapture(name: string, actual: Buffer, { approved, differences }: Folders): string | undefined {
 	const { left, clear } = differenceFiles(name, differences);
-	const leave = (kind: 'expected' | 'actual' | 'diff', body: Buffer) => {
+	const leave = (kind: Kind, body: Buffer) => {
 		mkdirSync(differences, { recursive: true });
 		writeFileSync(left(kind), body);
 	};
@@ -57,6 +59,8 @@ export function compareCapture(name: string, actual: Buffer, { approved, differe
 		return `${name}: there is no approved capture`;
 	}
 	const expected = readFileSync(file);
+	// The same bytes are the same pixels, with nothing to decode
+	if (expected.equals(actual)) return undefined;
 	const [before, after] = [PNG.sync.read(expected), PNG.sync.read(actual)];
 	const { same, changed, resized, diff } = samePixels(before, after);
 	if (same) return undefined;
