@@ -4,3 +4,4 @@ export { sheet } from './sheet.js';
 export { fab } from './fab.js';
 export { toast } from './toast.js';
 export { tabBar } from './tab-bar.js';
+export { menu, actionSheet } from './menu.js';

@@ -76,6 +76,7 @@ describe('a product that installs Telar by its tag', () => {
 			'testing/fab.js',
 			'testing/index.d.ts',
 			'testing/index.js',
+			'testing/menu.js',
 			'testing/sheet.js',
 			'testing/still.js',
 			'testing/tab-bar.js',
@@ -88,7 +89,7 @@ describe('a product that installs Telar by its tag', () => {
 
 	it('imports the helpers of its tests from telar/testing, with their types', () => {
 		const run = execFileSync(process.execPath, ['--input-type=module', '-e', `import * as testing from '${pkg.name}/testing'; console.log(Object.keys(testing).join())`], { cwd: consumer, encoding: 'utf8' });
-		expect(run.trim().split(',')).toContain('sheet');
+		expect(run.trim().split(',').sort()).toEqual(['actionSheet', 'fab', 'menu', 'sheet', 'tabBar', 'toast']);
 		// The Playwright a product has: the types of the helpers speak of its pages
 		symlinkSync(join(root, 'node_modules', 'playwright-core'), join(consumer, 'node_modules', 'playwright-core'), 'dir');
 		const file = join(consumer, 'screen.spec.ts');

@@ -64,3 +64,22 @@ export interface TabBarHelper {
 
 /** A `TabBar`, found by its `label`. */
 export function tabBar(page: Page, label: string, options?: Options): TabBarHelper;
+
+export interface MenuHelper {
+	/** The menu, or the sheet of actions on a phone. */
+	root: Locator;
+	/** An option, by its whole text. */
+	item(label: string): Locator;
+	/** Opens it, if it is closed, and waits until it has stopped moving. */
+	open(): Promise<void>;
+	/** Opens it, if it is closed, and taps an option. */
+	choose(label: string): Promise<void>;
+	/** Waits until it is closed. */
+	closed(): Promise<void>;
+}
+
+/** A `Menu`, found by the name of its trigger. */
+export function menu(page: Page, trigger: string, options?: Options): MenuHelper;
+
+/** An `ActionSheet`, found by the name of its trigger: a sheet on a phone and a menu from 1024 px. */
+export function actionSheet(page: Page, trigger: string, options?: Options): MenuHelper;
