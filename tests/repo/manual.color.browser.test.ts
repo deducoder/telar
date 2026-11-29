@@ -13,7 +13,7 @@ const tones = (page: Awaited<ReturnType<typeof read>>) =>
 	page.raw.$$eval('.tone', (nodes) => nodes.map((node) => ({ token: (node as HTMLElement).dataset.token!, mode: (node as HTMLElement).dataset.mode!, accent: (node as HTMLElement).dataset.accent, value: (node as HTMLElement).dataset.value!, shown: node.querySelector('code')!.textContent!, dot: (node.querySelector('i') as HTMLElement | null)?.style.backgroundColor ?? null })));
 
 /** The pages whose values are the tokens' as they are, with no accent of their own. */
-const livePages = ['ui-neutrals', 'color-roles'];
+const livePages = ['brand-palette', 'ui-neutrals', 'color-roles'];
 
 const rgb = (hex: string) => {
 	const [r, g, b] = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
@@ -82,7 +82,9 @@ describe('the colors of the manual in light and in dark', () => {
 				let compared = 0;
 				for (const [index, found] of shown.entries()) {
 					// A page opened in a mode shows both: its live value is compared where the theme is the one asked
-					if (found.mode !== mode || !found.value.startsWith('#')) continue;
+					// A brand color is told once and is the same in both modes, so its live value is compared in the two themes
+					const everyTheme = path === 'brand-palette';
+					if ((!everyTheme && found.mode !== mode) || !found.value.startsWith('#')) continue;
 					// The browser gives `rgb(36, 62, 146)`, or `color(srgb 0.14 0.24 0.57)` for a mix
 					const numbers = probes[index].live.match(/[\d.]+/g)!.slice(0, 3).map(Number);
 					const live = probes[index].live.startsWith('color(') ? numbers.map((unit) => unit * 255) : numbers;

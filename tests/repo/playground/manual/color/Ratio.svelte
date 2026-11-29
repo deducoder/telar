@@ -5,7 +5,7 @@
 	let { measure, mode }: { measure: Measure; mode?: string } = $props();
 </script>
 
-<span class="ratio {measure.pass ? 'pass' : 'fail'}" data-ratio={measure.ratio} data-needed={measure.needed} data-pass={measure.pass} data-mode={mode}><span aria-hidden="true">{measure.pass ? '✓ ' : '✕ '}</span>{show(measure.ratio)}:1<span class="sr">{` ${measure.pass ? 'cumple' : 'no cumple'} ${measure.needed}:1`}</span></span>
+<span class="ratio {measure.pass ? 'pass' : 'fail'}" data-ratio={measure.ratio} data-needed={measure.needed} data-pass={measure.pass} data-mode={mode}><span aria-hidden="true">{measure.pass ? '✓ ' : '✕ '}</span>{show(measure.ratio)}:1<span class="t-vh">{` ${measure.pass ? 'cumple' : 'no cumple'} ${measure.needed}:1`}</span></span>
 
 <style>
 	.ratio {
@@ -23,13 +23,5 @@
 	}
 	.fail {
 		color: var(--danger);
-	}
-	.sr {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
 	}
 </style>

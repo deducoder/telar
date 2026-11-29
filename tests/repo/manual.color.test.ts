@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -37,7 +37,7 @@ describe('the colors of the manual are the tokens of the repository', () => {
 
 	it('never writes a color of its own: the pages and their pieces carry no hex literal', () => {
 		const root = join(here, 'playground/manual');
-		const files = ['color/ColorPage.svelte', 'color/Tone.svelte', 'color/Ratio.svelte', 'color/color.ts', ...['brand-palette', 'ui-neutrals', 'color-roles', 'accent-palette'].map((page) => `pages/foundations/${page}.svelte`)];
+		const files = [...readdirSync(join(root, 'color')).map((file) => `color/${file}`), ...['brand-palette', 'ui-neutrals', 'color-roles', 'accent-palette'].map((page) => `pages/foundations/${page}.svelte`)];
 		for (const file of files.filter((one) => existsSync(join(root, one)))) expect(readFileSync(join(root, file), 'utf8'), file).not.toMatch(/#[0-9a-f]{6}\b/i);
 	});
 });

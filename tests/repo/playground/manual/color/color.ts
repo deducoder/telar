@@ -122,9 +122,13 @@ export interface AccentRow {
 	asText: Record<Mode, { surface: Measure; surfaceAlt: Measure }>;
 }
 
+/** One thing made for each mode. */
+export const both = <T>(make: (mode: Mode) => T): Record<Mode, T> => ({ light: make('light'), dark: make('dark') });
+
+export const modeNames: Record<Mode, string> = { light: 'Claro', dark: 'Oscuro' };
+
 export function accentRows(input: ColorTokens): AccentRow[] {
 	const { text } = input.accessibility.contrast;
-	const both = <T>(make: (mode: Mode) => T): Record<Mode, T> => ({ light: make('light'), dark: make('dark') });
 	return input.color.accents.map((accent) => ({
 		name: accent.name,
 		label: accent.label,

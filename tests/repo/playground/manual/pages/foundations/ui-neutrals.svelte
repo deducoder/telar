@@ -5,10 +5,10 @@
 <script lang="ts">
 	import Chip from '../../color/Chip.svelte';
 	import ColorPage from '../../color/ColorPage.svelte';
-	import Ratio from '../../color/Ratio.svelte';
+	import RoleRatios from '../../color/RoleRatios.svelte';
 	import See from '../../color/See.svelte';
 	import { states } from '../../color/states';
-	import { label, modes, palette, roleContrast, tokens, tone, type Mode } from '../../color/color';
+	import { both, label, palette, tokens, tone, type Mode } from '../../color/color';
 
 	// The colors of each section are named here; their values and their contrast are read from the tokens
 	const neutrals = ['papel', 'lino', 'hilo', 'arcilla', 'humo', 'tinta', 'carbon', 'ceniza', 'adobe', 'piedra'];
@@ -17,15 +17,11 @@
 		{ title: 'De Tinta a Piedra', names: neutrals.slice(5) }
 	];
 	const tints = ['anil', 'teja', 'encino'];
-	const colors = { light: palette(tokens, 'light'), dark: palette(tokens, 'dark') };
-	const names = { light: 'Claro', dark: 'Oscuro' };
+	const colors = both((mode) => palette(tokens, mode));
 	const value = (name: string) => tone(tokens, name, 'light').value;
 
 	/** Both halves of a chip that paints a role as the ground of its sample, or the sample over the surface. */
-	const halves = (token: string, ground: (mode: Mode) => string, color: (mode: Mode) => string) => ({
-		light: { background: ground('light'), color: color('light'), tone: tone(tokens, token, 'light') },
-		dark: { background: ground('dark'), color: color('dark'), tone: tone(tokens, token, 'dark') }
-	});
+	const halves = (token: string, ground: (mode: Mode) => string, color: (mode: Mode) => string) => both((mode) => ({ background: ground(mode), color: color(mode), tone: tone(tokens, token, mode) }));
 </script>
 
 <ColorPage lede="Valores que salen de la marca pero solo existen en pantalla: neutros intermedios, el tema oscuro, los colores base de los estados y los tintes de tarjeta. Son primitivos: ningún componente los usa directo, solo a través de Color roles.">
@@ -69,11 +65,7 @@
 					<div class="about">
 						<code class="token">--{state.name}</code>
 						<p>{state.use}</p>
-						<div class="badges">
-							{#each modes as mode (mode)}
-								<span>{names[mode]} <Ratio measure={roleContrast(tokens, state.name, mode)!} {mode} /></span>
-							{/each}
-						</div>
+						<RoleRatios name={state.name} />
 					</div>
 				</article>
 			{/each}
@@ -190,13 +182,6 @@
 	.featured {
 		font: 400 17px/22px var(--font-title);
 		text-align: center;
-	}
-	.badges {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px 12px;
-		font-size: 13px;
-		line-height: 22px;
 	}
 	dl {
 		display: grid;

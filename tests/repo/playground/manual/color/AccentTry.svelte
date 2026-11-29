@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { modes, palette, tokens, type AccentRow, type Mode } from './color';
+	import { baseSet } from '../icons/icons';
+	import { modeNames, modes, palette, tokens, type AccentRow, type Mode } from './color';
 
 	/** Tries an accent on a button, a chosen element and a link, in both modes. The choice lives in this sample: nothing else reads it and nothing saves it. */
 	let { rows }: { rows: AccentRow[] } = $props();
 	let chosen = $state(rows.find((row) => row.default)!.name);
 	const row = $derived(rows.find((one) => one.name === chosen)!);
-	const names = { light: 'Claro', dark: 'Oscuro' };
 	/** What the Telar classes of a half read: every color of its mode, with the chosen accent and its tint. It is painted like the other
 	    comparisons, not as an example in a theme of its own: those follow the theme of the page */
 	const paint = (mode: Mode) =>
@@ -14,7 +14,7 @@
 			.filter(([name]) => !name.includes(':'))
 			.map(([name, value]) => `--${name}:${value}`)
 			.join(';');
-	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
+	const CHECK = baseSet.find((icon) => icon.name === 'check')!.d;
 </script>
 
 <div class="picker" role="group" aria-label="Acento">
@@ -29,7 +29,7 @@
 <div class="sample">
 	{#each modes as mode (mode)}
 		<div class="half" data-accent-sample={mode} style={paint(mode)}>
-			<span class="mode">{names[mode]}</span>
+			<span class="mode">{modeNames[mode]}</span>
 			<button type="button" class="t-btn t-btn--primary">Guardar</button>
 			<button type="button" class="t-pill" aria-pressed="true">Elegido</button>
 			<button type="button" class="t-link">Un enlace</button>

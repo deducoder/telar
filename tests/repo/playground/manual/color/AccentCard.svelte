@@ -1,11 +1,11 @@
 <script lang="ts">
 	import Ratio from './Ratio.svelte';
-	import { modes, palette, show, tokens, type AccentRow } from './color';
+	import Tone from './Tone.svelte';
+	import { both, modeNames, modes, palette, show, tokens, type AccentRow } from './color';
 
 	/** One accent whole without touching anything: how it looks in both modes, its values, and its eight measures behind a tap. */
 	let { row }: { row: AccentRow } = $props();
-	const colors = { light: palette(tokens, 'light'), dark: palette(tokens, 'dark') };
-	const names = { light: 'Claro', dark: 'Oscuro' };
+	const colors = both((mode) => palette(tokens, mode));
 	const measures = $derived([
 		{ what: 'Texto encima (Papel · Tinta)', by: row.onAccent },
 		{ what: 'Texto sobre su tinte', by: row.overTint },
@@ -33,11 +33,11 @@
 		</div>
 		<span><code class="token">data-accent="{row.name}"</code> → <code class="token">--accent</code></span>
 		<dl>
-			{#each [{ title: 'Acento', token: '--accent', value: row.value }, { title: 'Tinte', token: '--accent-tint', value: row.tint }] as line (line.token)}
+			{#each [{ title: 'Acento', token: 'accent', value: row.value }, { title: 'Tinte', token: 'accent-tint', value: row.tint }] as line (line.token)}
 				<dt>{line.title}</dt>
 				<dd>
 					{#each modes as mode (mode)}
-						<span class="tone" data-token={line.token} data-accent={row.name} data-mode={mode} data-value={line.value[mode]}><i style:background={line.value[mode]}></i><code>{line.value[mode]}</code></span>
+						<Tone token={line.token} {mode} accent={row.name} tone={{ value: line.value[mode], color: true }} />
 					{/each}
 				</dd>
 			{/each}
@@ -46,7 +46,7 @@
 			<summary><span class="count" class:fail={passed < every.length}>{passed === every.length ? '✓' : '✕'} {passed} de {every.length}</span> <span>Medidas · la menor {show(lowest)}:1</span></summary>
 			<div class="measures">
 				<span></span>
-				{#each modes as mode (mode)}<b>{names[mode]}</b>{/each}
+				{#each modes as mode (mode)}<b>{modeNames[mode]}</b>{/each}
 				{#each measures as measure (measure.what)}
 					<span>{measure.what}</span>
 					{#each modes as mode (mode)}<Ratio measure={measure.by[mode]} {mode} />{/each}
@@ -115,18 +115,6 @@
 		flex-wrap: wrap;
 		gap: 6px 14px;
 		margin: 0;
-	}
-	.tone {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-	}
-	.tone i {
-		flex: none;
-		width: 24px;
-		height: 24px;
-		border-radius: 999px;
-		box-shadow: inset 0 0 0 1px var(--line-strong);
 	}
 	summary {
 		display: flex;

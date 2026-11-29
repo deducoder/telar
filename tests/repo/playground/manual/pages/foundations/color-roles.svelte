@@ -11,21 +11,16 @@
 	import Tone from '../../color/Tone.svelte';
 	import { modes, tokens, tone } from '../../color/color';
 
-	// The groups and the uses are the canvas'; the values and the contrasts are read from the tokens. A group names the roles told here;
-	// what another page tells is a link in `elsewhere`
-	const groups = [
+	// The groups and the uses are the canvas'; the values and the contrasts are read from the tokens. A group names the roles told here,
+	// and links in `see` to what another page tells
+	const groups: { title: string; names: string[]; code?: boolean; see?: { what: string; path: string; where: string }[] }[] = [
 		{ title: 'Surfaces', names: ['surface', 'surface-alt', 'surface-raised', 'surface-inset'] },
 		{ title: 'Text and lines', names: ['text', 'text-muted', 'line', 'line-strong'] },
-		{ title: 'Accent', names: ['accent', 'on-accent'] },
-		{ title: 'Status', names: [] },
-		{ title: 'Code', names: ['code-keyword', 'code-tag', 'code-attr', 'code-string'] },
-		{ title: 'Depth and state', names: ['elevation', 'elevation-filter', 'shadow-float', 'veil', 'state-to'] }
+		{ title: 'Accent', names: ['accent', 'on-accent'], see: [{ what: '--accent-tint · Lo elegido', path: 'foundations/accent-palette', where: 'Accent palette' }] },
+		{ title: 'Status', names: [], see: states.map((state) => ({ what: `--${state.name} · ${state.label}`, path: 'foundations/ui-neutrals', where: 'UI neutrals' })) },
+		{ title: 'Code', names: ['code-keyword', 'code-tag', 'code-attr', 'code-string'], code: true },
+		{ title: 'Depth and state', names: ['elevation', 'elevation-filter', 'shadow-float', 'veil', 'state-to'], see: [{ what: '--tint-anil, --tint-teja y --tint-encino · Tarjetas destacadas', path: 'foundations/ui-neutrals', where: 'UI neutrals' }] }
 	];
-	const elsewhere: Record<string, { what: string; path: string; where: string }[]> = {
-		Accent: [{ what: '--accent-tint · Lo elegido', path: 'foundations/accent-palette', where: 'Accent palette' }],
-		Status: states.map((state) => ({ what: `--${state.name} · ${state.label}`, path: 'foundations/ui-neutrals', where: 'UI neutrals' })),
-		'Depth and state': [{ what: '--tint-anil, --tint-teja y --tint-encino · Tarjetas destacadas', path: 'foundations/ui-neutrals', where: 'UI neutrals' }]
-	};
 	const uses: Record<string, string> = {
 		surface: 'Fondo de pantalla, de página y de hojas. Nivel 0.',
 		'surface-alt': 'Campos, filas, tarjetas, pastillas y rieles: lo que se desplaza con la página. Nivel 1, sin sombra.',
@@ -53,7 +48,7 @@
 	{#each groups as group (group.title)}
 		<section>
 			<h2>{group.title}</h2>
-			{#if group.title === 'Code'}
+			{#if group.code}
 				<CodeSample />
 				<ul class="coderoles">
 					{#each group.names as name (name)}
@@ -71,7 +66,7 @@
 					{/each}
 				</div>
 			{/if}
-			{#if elsewhere[group.title]}<See items={elsewhere[group.title]} />{/if}
+			{#if group.see}<See items={group.see} />{/if}
 		</section>
 	{/each}
 

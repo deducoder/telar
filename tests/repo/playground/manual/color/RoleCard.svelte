@@ -1,22 +1,17 @@
 <script lang="ts">
 	import Chip from './Chip.svelte';
-	import Ratio from './Ratio.svelte';
-	import { states } from './states';
-	import { modes, palette, roleContrast, tokens, tone, type Mode } from './color';
+	import RoleRatios from './RoleRatios.svelte';
+	import { both, modeNames, modes, palette, roleContrast, tokens, tone, type Mode } from './color';
 
 	/** One role applied: a sample of what it paints in light and in dark, what it is for and its contrasts. */
 	let { name, use }: { name: string; use: string } = $props();
 
-	const colors = { light: palette(tokens, 'light'), dark: palette(tokens, 'dark') };
-	const names = { light: 'Claro', dark: 'Oscuro' };
+	const colors = both((mode) => palette(tokens, mode));
 
 	/** The ground of a sample and the color of what is written on it: a surface paints the ground, and what reads on the accent goes over it. */
 	const ground = (mode: Mode) => (name.startsWith('surface') ? colors[mode][name] : name === 'on-accent' ? colors[mode].accent : colors[mode].surface);
 	const ink = (mode: Mode) => (name === 'on-accent' || name === 'text' || name === 'text-muted' ? colors[mode][name] : colors[mode].text);
-	const halves = $derived({
-		light: { background: ground('light'), color: ink('light'), tone: tone(tokens, name, 'light') },
-		dark: { background: ground('dark'), color: ink('dark'), tone: tone(tokens, name, 'dark') }
-	});
+	const halves = $derived(both((mode) => ({ background: ground(mode), color: ink(mode), tone: tone(tokens, name, mode) })));
 	// The first sentence says what the role is; the rest, in a softer voice, its detail
 	const sentences = $derived(use.split(/(?<=\.)\s+(?=[A-ZÁÉÍÓÚÑ¿])/));
 	/** A shadow or a translucent color is too long for half a card: it is written under the sample, in each mode. */
@@ -52,17 +47,13 @@
 		{#if long}
 			<dl>
 				{#each modes as mode (mode)}
-					<dt>{names[mode]}</dt>
+					<dt>{modeNames[mode]}</dt>
 					<dd class="tone" data-token="--{name}" data-mode={mode} data-value={tone(tokens, name, mode).value}><code>{tone(tokens, name, mode).value}</code></dd>
 				{/each}
 			</dl>
 		{/if}
 		{#if pair}
-			<div class="badges">
-				{#each modes as mode (mode)}
-					<span>{names[mode]} <Ratio measure={roleContrast(tokens, name, mode)!} {mode} /></span>
-				{/each}
-			</div>
+			<RoleRatios {name} />
 			<small class="pairname">{pair.foregroundName} sobre {pair.backgroundName} · mínimo {pair.needed}:1</small>
 		{/if}
 	</div>
@@ -132,13 +123,6 @@
 	dd {
 		margin: 0;
 		overflow-wrap: anywhere;
-	}
-	.badges {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px 12px;
-		font-size: 13px;
-		line-height: 22px;
 	}
 	.pairname {
 		color: var(--text-muted);

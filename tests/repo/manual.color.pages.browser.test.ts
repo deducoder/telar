@@ -41,9 +41,9 @@ describe('the frame of the color pages (TELAR-278)', () => {
 		const page = await openManual('foundations/color-roles', { width: 390, height: 844, touch: true });
 		try {
 			const badge = await page.raw.$eval('[data-role="text"] [data-ratio][data-mode="light"]', (node) => ({
-				seen: [...node.childNodes].filter((child) => !(child instanceof HTMLElement && child.matches('.sr'))).map((child) => child.textContent).join('').trim(),
-				said: node.querySelector('.sr')!.textContent!.trim(),
-				hidden: node.querySelector('.sr')!.getBoundingClientRect().width,
+				seen: [...node.childNodes].filter((child) => !(child instanceof HTMLElement && child.matches('.t-vh'))).map((child) => child.textContent).join('').trim(),
+				said: node.querySelector('.t-vh')!.textContent!.trim(),
+				hidden: node.querySelector('.t-vh')!.getBoundingClientRect().width,
 				round: getComputedStyle(node).borderTopLeftRadius
 			}));
 			expect(badge).toEqual({ seen: '✓ 17.1:1', said: 'cumple 4.5:1', hidden: 1, round: '999px' });

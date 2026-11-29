@@ -1,14 +1,13 @@
 <script lang="ts">
-	import { modes, palette, tokens } from './color';
+	import { modeNames, modes, palette, tokens } from './color';
 
 	/** The same lines of code in each mode, painted with the roles of the code. */
-	const names = { light: 'Claro', dark: 'Oscuro' };
 </script>
 
 <div class="codes">
 	{#each modes as mode (mode)}
 		{@const color = palette(tokens, mode)}
-		<pre data-code={mode} style:background={color['surface-alt']} style:color={color['text-muted']}><small>{names[mode]}</small>
+		<pre data-code={mode} style:background={color['surface-alt']} style:color={color['text-muted']}><small>{modeNames[mode]}</small>
 <code>&lt;<span style:color={color['code-tag']}>Button</span> <span style:color={color['code-attr']}>label</span>=<span style:color={color['code-string']}>"Guardar"</span> /&gt;
 <span style:color={color['code-keyword']}>import</span> Button</code></pre>
 	{/each}
