@@ -9,7 +9,7 @@ import { icons } from './playground/icons';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const familiesOf = {
-	Foundations: ['Color', 'Tipografía', 'Forma y movimiento', 'Pantallas y accesibilidad'],
+	Foundations: ['Color', 'Tipografía', 'Forma y movimiento', 'Pantallas y accesibilidad', 'Contrato'],
 	Components: ['Acciones y entrada', 'Contenido', 'Capas y avisos', 'Estructura']
 };
 
@@ -227,7 +227,7 @@ describe('the page that is open, marked in the menu', () => {
 });
 
 describe('the manual on every width, in both themes, made only of Telar pieces', () => {
-	const pieces: string[] = JSON.parse(readFileSync(join(here, '..', '..', 'styles', 'pieces.json'), 'utf8'));
+	const pieces: string[] = Object.keys(JSON.parse(readFileSync(join(here, '..', '..', 'styles', 'pieces.json'), 'utf8')));
 
 	it('uses only classes of Telar, fits the width and draws its colors from the theme', async () => {
 		for (const theme of ['light', 'dark'] as const) {
