@@ -103,12 +103,12 @@
 
 	<section>
 		<h2>Rules</h2>
-		<ul class="rules">
-			<li>Los neutros intermedios tienen nombre propio para no leerse como versiones de Papel o Tinta. Papel y Tinta son los únicos neutros de marca, y el oscuro solo los intercambia.</li>
-			<li>Ningún primitivo de esta página va en impresos ni redes: son solo de pantalla.</li>
-			<li><code>line</code> (Hilo, Ceniza) es decorativo: nunca marca un control ni lleva texto. El borde de un control es <code>line-strong</code>.</li>
-			<li>Éxito, Advertencia e Información solo dicen su estado, siempre con icono y texto.</li>
-			<li>Un valor nuevo de interfaz entra aquí primero, con su razón y su contraste en los dos temas.</li>
-		</ul>
+		<ol class="rules">
+			<li><b>Nombre propio para los intermedios</b><span>Los neutros intermedios tienen nombre propio para no leerse como versiones de Papel o Tinta. Papel y Tinta son los únicos neutros de marca, y el oscuro solo los intercambia.</span></li>
+			<li><b>Solo en pantalla</b><span>Ningún primitivo de esta página va en impresos ni redes: son solo de pantalla.</span></li>
+			<li><b>line es decorativo</b><span><code>line</code> (Hilo, Ceniza) es decorativo: nunca marca un control ni lleva texto. El borde de un control es <code>line-strong</code>.</span></li>
+			<li><b>Estado con icono y texto</b><span>Éxito, Advertencia e Información solo dicen su estado, siempre con icono y texto.</span></li>
+			<li><b>Primero entra aquí</b><span>Un valor nuevo de interfaz entra aquí primero, con su razón y su contraste en los dos temas.</span></li>
+		</ol>
 	</section>
 </ColorPage>

@@ -113,12 +113,12 @@ describe('the contrast of the color roles', () => {
 					const colors = palette(tokens, cell.mode as Mode);
 					expect(cell.ratio, `${cell.mode} ${cell.role}`).toBeCloseTo(ratio(colors[expected.foregroundName], colors[expected.backgroundName]), 6);
 					expect(cell.pass).toBe(cell.ratio >= cell.needed);
-					expect(cell.text).toBe(`${show(cell.ratio)}:1 · ${cell.pass ? 'cumple' : 'no cumple'} ${cell.needed}:1`);
+					expect(cell.text).toBe(`${cell.pass ? '✓' : '✕'} ${show(cell.ratio)}:1 ${cell.pass ? 'cumple' : 'no cumple'} ${cell.needed}:1`);
 				}
-				expect(cells.find((cell) => cell.role === 'text' && cell.mode === 'light')!.text).toBe('17.1:1 · cumple 4.5:1');
+				expect(cells.find((cell) => cell.role === 'text' && cell.mode === 'light')!.text).toBe('✓ 17.1:1 cumple 4.5:1');
 				expect(cells.find((cell) => cell.role === 'line-strong' && cell.mode === 'dark')!.needed).toBe(3);
 				expect(cells.filter((cell) => cell.needed === 4.5).every((cell) => cell.pass)).toBe(true);
-				for (const colored of await page.raw.$$eval('[data-pass]', (nodes) => nodes.map((node) => [(node as HTMLElement).dataset.pass, node.className]))) expect(colored[1]).toBe(colored[0] === 'true' ? 'pass' : 'fail');
+				for (const colored of await page.raw.$$eval('[data-pass]', (nodes) => nodes.map((node) => [(node as HTMLElement).dataset.pass, node.classList.contains('pass') ? 'pass' : node.classList.contains('fail') ? 'fail' : '']))) expect(colored[1]).toBe(colored[0] === 'true' ? 'pass' : 'fail');
 			} finally {
 				await page.close();
 			}

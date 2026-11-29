@@ -93,13 +93,13 @@
 
 	<section>
 		<h2>Rules</h2>
-		<ul class="rules">
-			<li>Una sola tinta de acento por pantalla: la del producto (Añil por defecto) o la que eligió el cliente.</li>
-			<li>Teja y Encino aparecen como tinte o bloque, nunca como estado: el error es <code>danger</code>.</li>
-			<li>Máximo dos bloques de color por página y una acción principal por sección.</li>
-			<li>Un color que hay que distinguir también cambia de claridad, no solo de tono. Ningún estado depende solo del color: lleva icono y texto.</li>
-			<li>Tema: claro por defecto; el oscuro sigue al sistema (<code>prefers-color-scheme</code>) y la persona puede fijarlo. Se guarda por dispositivo.</li>
-			<li>Un relleno nunca tiene el mismo tono que su contenedor: dentro de una superficie elevada todo lo relleno va en <code>surface-inset</code>.</li>
-		</ul>
+		<ol class="rules">
+			<li><b>Una tinta de acento</b><span>Una sola tinta de acento por pantalla: la del producto (Añil por defecto) o la que eligió el cliente.</span></li>
+			<li><b>Teja y Encino no son estado</b><span>Teja y Encino aparecen como tinte o bloque, nunca como estado: el error es <code>danger</code>.</span></li>
+			<li><b>Dos bloques, una acción</b><span>Máximo dos bloques de color por página y una acción principal por sección.</span></li>
+			<li><b>Nunca solo por color</b><span>Un color que hay que distinguir también cambia de claridad, no solo de tono. Ningún estado depende solo del color: lleva icono y texto.</span></li>
+			<li><b>Claro por defecto</b><span>Tema: claro por defecto; el oscuro sigue al sistema (<code>prefers-color-scheme</code>) y la persona puede fijarlo. Se guarda por dispositivo.</span></li>
+			<li><b>Relleno distinto a su contenedor</b><span>Un relleno nunca tiene el mismo tono que su contenedor: dentro de una superficie elevada todo lo relleno va en <code>surface-inset</code>.</span></li>
+		</ol>
 	</section>
 </ColorPage>

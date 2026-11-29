@@ -91,15 +91,15 @@
 
 	<section>
 		<h2>Rules</h2>
-		<ul class="rules">
-			<li>Un producto elige su acento de esta paleta (por defecto Añil). Si deja que sus clientes elijan, ofrece un subconjunto o la paleta completa, nunca un selector libre.</li>
-			<li>Se aplica con <code>data-accent</code> sobre <code>.telar</code>. Solo cambia <code>--accent</code>.</li>
-			<li>El acento sólido se reserva para la acción más importante de la pantalla. Lo elegido usa el tinte, nunca el sólido.</li>
-			<li>Añil, Encino y Teja son marca. Jade, Cacao, Grana, Ciruela, Ámbar y Lana son solo de interfaz: no van en impresos ni redes.</li>
-			<li>Ningún acento comparte valor con un estado. Ámbar queda cerca de Advertencia en tono; Advertencia siempre lleva icono de triángulo y texto.</li>
-			<li>Un acento nuevo entra aquí primero, con sus dos valores y su contraste en los dos temas. No hay colores libres.</li>
-			<li>Un acento entra a la paleta solo si su texto mide 4.5:1 o más en claro y en oscuro sobre <code>surface</code>, sobre <code>surface-alt</code> y sobre su propio tinte (<code>--accent-tint</code>, lo elegido en pill y segmento). Si un producto mide menos, revisa que use el valor de esta paleta.</li>
-		</ul>
+		<ol class="rules">
+			<li><b>El producto elige de la paleta</b><span>Un producto elige su acento de esta paleta (por defecto Añil). Si deja que sus clientes elijan, ofrece un subconjunto o la paleta completa, nunca un selector libre.</span></li>
+			<li><b>Cómo se aplica</b><span>Se aplica con <code>data-accent</code> sobre <code>.telar</code>. Solo cambia <code>--accent</code>.</span></li>
+			<li><b>Sólido solo para lo principal</b><span>El acento sólido se reserva para la acción más importante de la pantalla. Lo elegido usa el tinte, nunca el sólido.</span></li>
+			<li><b>Marca o solo interfaz</b><span>Añil, Encino y Teja son marca. Jade, Cacao, Grana, Ciruela, Ámbar y Lana son solo de interfaz: no van en impresos ni redes.</span></li>
+			<li><b>No se confunde con un estado</b><span>Ningún acento comparte valor con un estado. Ámbar queda cerca de Advertencia en tono; Advertencia siempre lleva icono de triángulo y texto.</span></li>
+			<li><b>Primero entra aquí</b><span>Un acento nuevo entra aquí primero, con sus dos valores y su contraste en los dos temas. No hay colores libres.</span></li>
+			<li><b>Qué debe medir</b><span>Un acento entra a la paleta solo si su texto mide 4.5:1 o más en claro y en oscuro sobre <code>surface</code>, sobre <code>surface-alt</code> y sobre su propio tinte (<code>--accent-tint</code>, lo elegido en pill y segmento). Si un producto mide menos, revisa que use el valor de esta paleta.</span></li>
+		</ol>
 	</section>
 </ColorPage>
 
