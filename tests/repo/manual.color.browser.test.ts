@@ -104,11 +104,11 @@ describe('the contrast of the color roles', () => {
 		it(`shows, for every role with a text over a background, the ratio computed from its values and whether it reaches 4.5:1, opened in ${mode}`, async () => {
 			const page = await read(mode, 'color-roles');
 			try {
-				const cells = await page.raw.$$eval('tr[data-role] [data-ratio]', (nodes) =>
-					nodes.map((node) => ({ role: node.closest('tr')!.dataset.role!, mode: (node as HTMLElement).dataset.mode!, ratio: Number((node as HTMLElement).dataset.ratio), needed: Number((node as HTMLElement).dataset.needed), pass: (node as HTMLElement).dataset.pass === 'true', text: node.textContent!.replace(/\s+/g, ' ').trim() }))
+				const cells = await page.raw.$$eval('article[data-role] [data-ratio]', (nodes) =>
+					nodes.map((node) => ({ role: node.closest<HTMLElement>('[data-role]')!.dataset.role!, mode: (node as HTMLElement).dataset.mode!, ratio: Number((node as HTMLElement).dataset.ratio), needed: Number((node as HTMLElement).dataset.needed), pass: (node as HTMLElement).dataset.pass === 'true', text: node.textContent!.replace(/\s+/g, ' ').trim() }))
 				);
 				// The four states are applied and measured in UI neutrals, which the test of the frame of the color pages reads
-				const roles = ['text', 'text-muted', 'line-strong', 'accent', 'on-accent', 'accent-tint'];
+				const roles = ['text', 'text-muted', 'line-strong', 'accent', 'on-accent'];
 				expect([...new Set(cells.map((cell) => cell.role))].sort()).toEqual([...roles].sort());
 				expect(cells).toHaveLength(roles.length * 2);
 				for (const cell of cells) {
@@ -132,12 +132,11 @@ describe('the contrast of the color roles', () => {
 	it('lists every role of the tokens with its light and dark value, and every surface, text, accent, status and tint of them', async () => {
 		const page = await read('light', 'color-roles');
 		try {
-			const shown = await page.raw.$$eval('tr[data-role]', (rows) => rows.map((row) => (row as HTMLElement).dataset.role!));
-			const roles = tokens.color.roles.map((role) => role.name).filter((name) => !['danger', 'success', 'warning', 'info'].includes(name));
+			const shown = await page.raw.$$eval('main [data-role]', (rows) => rows.map((row) => (row as HTMLElement).dataset.role!));
+			const roles = tokens.color.roles.map((role) => role.name).filter((name) => !/^(danger|success|warning|info|accent-tint|tint-.*)$/.test(name));
 			for (const name of roles) expect(shown, name).toContain(name);
 			for (const name of listed(tokens).filter((name) => /^(elevation|shadow)/.test(name))) expect(shown, name).toContain(name);
 			expect((await tones(page)).filter((found) => found.token === '--surface-raised').map((found) => found.value)).toEqual([tone(tokens, 'surface-raised', 'light').value, tone(tokens, 'surface-raised', 'dark').value]);
-			expect(await page.raw.$$eval('tr[data-role="accent-tint"] [data-ratio]', (nodes) => nodes.length)).toBe(2);
 		} finally {
 			await page.close();
 		}
@@ -175,7 +174,7 @@ describe('the accent palette', () => {
 describe('the color tables, which keep both modes whatever the theme in use', () => {
 	// How many rows of each page compare the two modes: those of the tables with a column for light and one for dark. The other
 	// tables of UI neutrals list primitives, which have one value
-	const compared = { 'color-roles': 23, 'accent-palette': accentRows(tokens).length * 2 };
+	const compared = { 'accent-palette': accentRows(tokens).length * 2 };
 
 	for (const [path, count] of Object.entries(compared)) {
 		for (const mode of modes) {

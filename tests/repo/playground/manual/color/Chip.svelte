@@ -10,17 +10,17 @@
 	}
 
 	/** A color compared in both modes: light and dark side by side, each painted with its values and with the same sample. */
-	let { token, halves, sample }: { token: string; halves: Record<Mode, Half>; sample: Snippet<[Mode]> } = $props();
+	let { token, halves, sample, valueless = false }: { token: string; halves: Record<Mode, Half>; sample: Snippet<[Mode]>; valueless?: boolean } = $props();
 	const names = { light: 'Claro', dark: 'Oscuro' };
 </script>
 
 <div class="chip">
 	{#each modes as mode (mode)}
 		{@const half = halves[mode]}
-		<div class="half tone" data-token="--{token}" data-mode={mode} data-value={half.tone.value} style:background={half.background} style:color={half.color}>
+		<div class="half" class:tone={!valueless} data-token="--{token}" data-mode={mode} data-value={half.tone.value} style:background={half.background} style:color={half.color}>
 			<span class="mode">{names[mode]}</span>
 			<div class="sample">{@render sample(mode)}</div>
-			<span class="value">{#if half.tone.from}<b>{label(half.tone.from)}</b>{/if}<code>{half.tone.value}</code></span>
+			{#if !valueless}<span class="value">{#if half.tone.from}<b>{label(half.tone.from)}</b>{/if}<code>{half.tone.value}</code></span>{/if}
 		</div>
 	{/each}
 </div>

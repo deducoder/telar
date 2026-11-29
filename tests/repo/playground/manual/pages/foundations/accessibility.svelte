@@ -6,8 +6,8 @@
 	import Article from '../../Article.svelte';
 	import Modes from '../../Modes.svelte';
 	import Tooltip from '../../../../../../components/Tooltip.svelte';
-	import Ratio from '../../color/Ratio.svelte';
-	import { modes, roleContrast, tokens } from '../../color/color';
+	import See from '../../color/See.svelte';
+	import { tokens } from '../../color/color';
 	import { baseSet } from '../../icons/icons';
 
 	// The minimums are the tokens'; what each one asks for, and its notes, are the canvas'
@@ -19,7 +19,6 @@
 		{ key: 'control-border', what: 'Borde de control e icono que informa', minimum: contrast.controlBorder, notes: 'line-strong pasa; line no marca controles.' },
 		{ key: 'focus-ring', what: 'Anillo de foco', minimum: contrast.focusRing, notes: 'Sólido de 1.5 px, por eso pasa aunque sea delgado.' }
 	];
-	const measured = ['text', 'text-muted', 'line-strong'];
 	const copy = baseSet.find((icon) => icon.name === 'content_copy')!.d;
 	const link = baseSet.find((icon) => icon.name === 'link')!.d;
 	const share = baseSet.find((icon) => icon.name === 'ios_share')!.d;
@@ -50,23 +49,7 @@
 				</tbody>
 			</table>
 		</div>
-		<p class="note">Medido con los valores de los tokens, contra <code>surface</code>:</p>
-		<div class="scroll">
-			<table>
-				<thead><tr><th>Role</th><th>Claro</th><th>Oscuro</th></tr></thead>
-				<tbody>
-					{#each measured as name (name)}
-						<tr>
-							<td><code>--{name}</code></td>
-							{#each modes as mode (mode)}
-								{@const found = roleContrast(tokens, name, mode)!}
-								<td><span data-measured={name} data-mode={mode} data-ratio={found.ratio}><Ratio measure={found} {mode} /></span></td>
-							{/each}
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
+		<See items={[{ what: 'Cuánto mide cada rol', path: 'foundations/color-roles', where: 'Color roles' }]} />
 	</section>
 
 	<section data-section="focus">

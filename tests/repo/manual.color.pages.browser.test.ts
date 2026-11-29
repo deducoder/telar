@@ -198,3 +198,65 @@ describe('the interface colors (TELAR-278)', () => {
 		expect(found['color-roles']).not.toContain('Nunca solo por color');
 	}, 180000);
 });
+
+describe('each color role applied (TELAR-278)', () => {
+	// The states are told in UI neutrals with the card tints, and the selection tint in Accent palette
+	const elsewhere = /^(danger|success|warning|info|accent-tint|tint-.*)$/;
+	const own = [...tokens.color.roles, ...tokens.elevation].map((token) => token.name).filter((name) => !elsewhere.test(name));
+	const code = own.filter((name) => name.startsWith('code-'));
+
+	for (const mode of ['light', 'dark'] as Mode[]) {
+		it(`shows every role on a sample in light and in dark side by side, with what it is for, opened in ${mode}`, async () => {
+			const page = await openManual('foundations/color-roles', { width: 390, height: 844, touch: true, theme: mode });
+			try {
+				const cards = await page.raw.$$eval('article[data-role]', (nodes) =>
+					nodes.map((card) => ({
+						name: (card as HTMLElement).dataset.role!,
+						use: card.querySelector('.use')?.textContent?.trim() ?? '',
+						halves: [...card.querySelectorAll<HTMLElement>('.half')].map((half) => ({ mode: half.dataset.mode!, sample: !!half.querySelector('.sample > *'), box: half.getBoundingClientRect().toJSON() as DOMRect }))
+					}))
+				);
+				expect(cards.map((card) => card.name).sort()).toEqual(own.filter((name) => !code.includes(name)).sort());
+				for (const card of cards) {
+					expect(card.use.length, card.name).toBeGreaterThan(5);
+					expect(card.halves.map((half) => [half.mode, half.sample]), card.name).toEqual([['light', true], ['dark', true]]);
+					expect(card.halves[0].box.top, card.name).toBe(card.halves[1].box.top);
+					expect(card.halves[1].box.left, card.name).toBeGreaterThan(card.halves[0].box.left);
+				}
+				// The roles of the code are seen on one block of code in each mode, and each one says its two values
+				expect(await page.raw.$$eval('[data-code]', (nodes) => nodes.map((node) => (node as HTMLElement).dataset.code))).toEqual(['light', 'dark']);
+				const rows = await page.raw.$$eval('li[data-role]', (nodes) => nodes.map((node) => [(node as HTMLElement).dataset.role!, [...node.querySelectorAll<HTMLElement>('.tone')].map((tone) => tone.dataset.mode).join(), node.querySelector('.use')!.textContent!.trim().length > 5] as const));
+				expect(rows).toEqual(code.map((name) => [name, 'light,dark', true]));
+				const pairs = await page.raw.$$eval('article[data-role]', (nodes) => nodes.filter((node) => node.querySelector('[data-ratio]')).map((node) => node.querySelector('.pairname')!.textContent!.replace(/\s+/g, ' ').trim()));
+				expect(pairs).toContain('text sobre surface · mínimo 4.5:1');
+				expect(pairs).toContain('line-strong sobre surface · mínimo 3:1');
+				expect(pairs).toHaveLength(5);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+
+	it('sends to the pages that tell the roles and the minimums it does not repeat', async () => {
+		const page = await openManual('foundations/color-roles', { width: 390, height: 844, touch: true });
+		try {
+			const state = 'foundations/ui-neutrals';
+			expect(await sent(page)).toEqual(['foundations/accent-palette', state, state, state, state, state, 'foundations/accessibility']);
+			const said = (await page.raw.textContent('main'))!;
+			expect(said).not.toContain('El mínimo es 4.5:1');
+			expect(said).not.toMatch(/acción principal por sección/);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('leaves the measured contrast of the roles here, and Accessibility sends to it', async () => {
+		const page = await openManual('foundations/accessibility', { width: 390, height: 844, touch: true });
+		try {
+			expect(await page.raw.locator('[data-measured]').count()).toBe(0);
+			expect(await sent(page)).toEqual(['foundations/color-roles']);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
