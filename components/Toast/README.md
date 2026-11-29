@@ -1,0 +1,30 @@
+# Toast
+
+Aviso breve que se va solo y puede ofrecer deshacer.
+
+## Props
+
+| Prop | Tipo | Por omisión | |
+|---|---|---|---|
+| `toast` | `Message \| null` | obligatorio | |
+
+## Events
+
+| Evento | Firma |
+|---|---|
+| `ondismiss` | `(id: Message['id']) => void` |
+
+## Internal pieces
+
+- `shared/motion`: lee las duraciones y los tokens de movimiento
+- `toast-drag`: decide si un toast arrastrado se va o regresa
+
+## Tests
+
+| Archivo | Qué prueba |
+|---|---|
+| `tests/Toast.svelte.test.ts` | los tonos, los tiempos, la pausa, deshacer y el reemplazo (jsdom) |
+| `tests/toast-drag.test.ts` | cuándo se va un toast arrastrado |
+| `tests/Toast.browser.test.ts` | el dibujo con deshacer y su nivel entre las capas |
+| `tests/Toast.motion.browser.test.ts` | su movimiento al soltarlo y al irse |
+| `tests/Toast.touch.browser.test.ts` | los gestos con el dedo |

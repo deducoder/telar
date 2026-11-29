@@ -1,9 +1,9 @@
 <script lang="ts">
-	import Board from '../../../../components/Board.svelte';
-	import DesktopShell from '../../../../components/DesktopShell.svelte';
-	import SideNav from '../../../../components/SideNav.svelte';
-	import SidePanel from '../../../../components/SidePanel.svelte';
-	import TabBar from '../../../../components/TabBar.svelte';
+	import Board from '../../../../components/Board/Board.svelte';
+	import DesktopShell from '../../../../components/DesktopShell/DesktopShell.svelte';
+	import SideNav from '../../../../components/SideNav/SideNav.svelte';
+	import SidePanel from '../../../../components/SidePanel/SidePanel.svelte';
+	import TabBar from '../../../../components/TabBar/TabBar.svelte';
 	import { baseSet } from '../../playground/manual/icons/icons';
 
 	// A desktop or tablet screen as the manual shows it, in an iframe of the size of the device (15c Desktop screens): `screen` says

@@ -11,12 +11,12 @@
 	"exports": {
 		"./tokens.css": "./dist/tokens.css",
 		"./telar.css": "./styles/telar.css",
-		"./theme-boot.js": "./dist/svelte/theme-boot.js",
-		"./hold.js": "./dist/svelte/hold.js",
+		"./theme-boot.js": "./dist/svelte/shared/theme-boot.js",
+		"./hold.js": "./dist/svelte/shared/hold.js",
 		"./components/*.svelte": {
-			"types": "./dist/svelte/*.svelte.d.ts",
-			"svelte": "./dist/svelte/*.svelte",
-			"default": "./dist/svelte/*.svelte"
+			"types": "./dist/svelte/*/*.svelte.d.ts",
+			"svelte": "./dist/svelte/*/*.svelte",
+			"default": "./dist/svelte/*/*.svelte"
 		}
 	},
 	"scripts": {

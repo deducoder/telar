@@ -17,7 +17,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import Fab from '../../../../components/Fab.svelte';
+	import Fab from '../../../../components/Fab/Fab.svelte';
 const frame = 'position:relative;height:240px;width:100%;overflow:hidden;transform:translateZ(0);border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface)';
 	const ADD = 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z';
 </script>

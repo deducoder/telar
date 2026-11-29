@@ -1,7 +1,7 @@
 <script lang="ts">
-	import DesktopShell from '../../../../components/DesktopShell.svelte';
-	import SideNav from '../../../../components/SideNav.svelte';
-	import SidePanel from '../../../../components/SidePanel.svelte';
+	import DesktopShell from '../../../../components/DesktopShell/DesktopShell.svelte';
+	import SideNav from '../../../../components/SideNav/SideNav.svelte';
+	import SidePanel from '../../../../components/SidePanel/SidePanel.svelte';
 
 	let { theme = 'light', long = '', view = '', acts = 'two', lines = '0', busy = '' }: { theme?: string; long?: string; view?: string; acts?: string; lines?: string; busy?: string } = $props();
 	const groups = [{ name: 'General', items: [{ href: '#a', label: 'Home', icon: 'M200-200h560v-560H200v560Z' }] }];

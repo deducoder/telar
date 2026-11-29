@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Sheet from '../../../../components/Sheet.svelte';
+	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 	let open = $state(true);

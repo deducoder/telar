@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
-	import CodeBlock from '../../../../../components/CodeBlock.svelte';
+	import CodeBlock from '../../../../../components/CodeBlock/CodeBlock.svelte';
 	import { exampleOfDemo, htmlOf } from '../code';
 	import { stayInPlace } from '../place';
 	import { screenAddress } from '../routes';

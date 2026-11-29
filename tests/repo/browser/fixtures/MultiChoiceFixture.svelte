@@ -1,5 +1,5 @@
 <script lang="ts">
-	import MultiChoice from '../../../../components/MultiChoice.svelte';
+	import MultiChoice from '../../../../components/MultiChoice/MultiChoice.svelte';
 
 	let { theme = 'light', count = '9' }: { theme?: string; count?: string } = $props();
 	const names = ['Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve'];

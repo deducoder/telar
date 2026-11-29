@@ -17,7 +17,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import Sortable from '../../../../components/Sortable.svelte';
+	import Sortable from '../../../../components/Sortable/Sortable.svelte';
 </script>
 
 <State name="Resting"><Sortable items={[{ id: 'a', label: 'Elemento uno', detail: '12 elementos' }, { id: 'b', label: 'Elemento dos', detail: '8 elementos' }, { id: 'c', label: 'Elemento tres' }]} moveLabel="Mover" announce={(item, pos, total) => item.label + ", posición " + pos + " de " + total} help="Mantén presionado el asa para mover." /></State>

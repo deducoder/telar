@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Scanner from '../../../../components/Scanner.svelte';
+	import Scanner from '../../../../components/Scanner/Scanner.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 	const w = window as unknown as { __closed: boolean };

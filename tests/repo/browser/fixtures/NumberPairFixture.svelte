@@ -1,5 +1,5 @@
 <script lang="ts">
-	import NumberPair from '../../../../components/NumberPair.svelte';
+	import NumberPair from '../../../../components/NumberPair/NumberPair.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 	let first = $state(3);

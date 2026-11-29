@@ -1,5 +1,5 @@
 <script lang="ts">
-	import FlowScreen from '../../../../components/FlowScreen.svelte';
+	import FlowScreen from '../../../../components/FlowScreen/FlowScreen.svelte';
 
 	let {
 		theme = 'light',

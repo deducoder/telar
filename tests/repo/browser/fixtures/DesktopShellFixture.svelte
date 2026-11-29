@@ -1,5 +1,5 @@
 <script lang="ts">
-	import DesktopShell from '../../../../components/DesktopShell.svelte';
+	import DesktopShell from '../../../../components/DesktopShell/DesktopShell.svelte';
 
 	let { theme = 'light', panel = '' }: { theme?: string; panel?: string } = $props();
 </script>

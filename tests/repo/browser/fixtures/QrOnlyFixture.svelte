@@ -1,6 +1,6 @@
 <script lang="ts">
-	import CodeDisplay from '../../../../components/CodeDisplay.svelte';
-	import Sheet from '../../../../components/Sheet.svelte';
+	import CodeDisplay from '../../../../components/CodeDisplay/CodeDisplay.svelte';
+	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 	let open = $state(true);

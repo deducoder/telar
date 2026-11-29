@@ -15,7 +15,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import ScrollBack from '../../../../components/ScrollBack.svelte';
+	import ScrollBack from '../../../../components/ScrollBack/ScrollBack.svelte';
 const frame = 'position:relative;height:240px;width:100%;overflow:hidden;transform:translateZ(0);border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface)';
 	let t1 = $state<HTMLElement>();
 	let t2 = $state<HTMLElement>();

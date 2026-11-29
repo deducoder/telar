@@ -1,5 +1,5 @@
 <script lang="ts">
-	import EditableList from '../../../../components/EditableList.svelte';
+	import EditableList from '../../../../components/EditableList/EditableList.svelte';
 
 	let { theme = 'light', panel = '328', count = '3', nameOnly = '', errorOn = '' }: { theme?: string; panel?: string; count?: string; nameOnly?: string; errorOn?: string } = $props();
 	const w = window as unknown as { __rows: string[] };

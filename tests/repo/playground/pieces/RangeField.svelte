@@ -17,7 +17,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import RangeField from '../../../../components/RangeField.svelte';
+	import RangeField from '../../../../components/RangeField/RangeField.svelte';
 </script>
 
 <State name="No values"><RangeField startLabel="Desde" endLabel="Hasta" separator="a" error="La hora final debe ser después de la inicial" type="time" /></State>

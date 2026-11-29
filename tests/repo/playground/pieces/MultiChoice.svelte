@@ -19,7 +19,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import MultiChoice from '../../../../components/MultiChoice.svelte';
+	import MultiChoice from '../../../../components/MultiChoice/MultiChoice.svelte';
 </script>
 
 <State name="Few, none chosen"><MultiChoice options={[{ value: 'a', label: 'Elemento uno' }, { value: 'b', label: 'Elemento dos' }, { value: 'c', label: 'Elemento tres', detail: '4 elementos' }, { value: 'd', label: 'Elemento cuatro', disabled: true }]} value={[]} label="Categorías" summary={(c) => c.length ? c.map((o) => o.label).join(", ") : "Ninguna"} count={(n, t) => n + " de " + t} doneLabel="Listo" closeLabel="Cerrar" /></State>

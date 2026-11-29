@@ -13,7 +13,7 @@
 </script>
 
 <script lang="ts">
-	import Sheet from '../../../../components/Sheet.svelte';
+	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 
 	// A form in an extended sheet: its details have a section of its own, and each ends with the check of its head.
 	let { theme = 'light' }: { theme?: string } = $props();

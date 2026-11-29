@@ -15,7 +15,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import FlowScreen from '../../../../components/FlowScreen.svelte';
+	import FlowScreen from '../../../../components/FlowScreen/FlowScreen.svelte';
 	const frame = 'position:relative;height:420px;width:100%;overflow:hidden;transform:translateZ(0);border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface)';
 </script>
 

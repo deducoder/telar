@@ -1,8 +1,8 @@
 <script lang="ts">
-	import ActionSheet from '../../../../components/ActionSheet.svelte';
-	import Dialog from '../../../../components/Dialog.svelte';
-	import Sheet from '../../../../components/Sheet.svelte';
-	import Toast from '../../../../components/Toast.svelte';
+	import ActionSheet from '../../../../components/ActionSheet/ActionSheet.svelte';
+	import Dialog from '../../../../components/Dialog/Dialog.svelte';
+	import Sheet from '../../../../components/Sheet/Sheet.svelte';
+	import Toast from '../../../../components/Toast/Toast.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 	let sheet = $state(false);

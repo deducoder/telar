@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Sortable from '../../../../components/Sortable.svelte';
+	import Sortable from '../../../../components/Sortable/Sortable.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 	const w = window as unknown as { __order: string[] };

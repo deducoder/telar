@@ -1,5 +1,5 @@
 <script lang="ts">
-	import CardRow from '../../../../components/CardRow.svelte';
+	import CardRow from '../../../../components/CardRow/CardRow.svelte';
 
 	let { theme = 'light', count = '4' }: { theme?: string; count?: string } = $props();
 	const ADD = 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z';

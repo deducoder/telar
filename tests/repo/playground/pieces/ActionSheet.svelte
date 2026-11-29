@@ -16,7 +16,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import ActionSheet from '../../../../components/ActionSheet.svelte';
+	import ActionSheet from '../../../../components/ActionSheet/ActionSheet.svelte';
 </script>
 
 <State name="With actions"><ActionSheet actions={[{ value: 'c', label: 'Compartir enlace' }, { value: 'q', label: 'Descargar código QR' }, { value: 'b', label: 'Borrar elemento', danger: true }]} title="Elemento" closeLabel="Cerrar" label="Acciones del elemento" triggerClass="t-btn t-btn--secondary">{#snippet trigger()}Más acciones{/snippet}</ActionSheet></State>

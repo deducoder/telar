@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import Toast from '../../../../../../components/Toast.svelte';
+	import Toast from '../../../../../../components/Toast/Toast.svelte';
 
 	let toast = $state<{ id: number; tone: 'ok'; text: string; undoLabel: string; onundo: () => void } | null>(null);
 	let running = $state(true);

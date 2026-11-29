@@ -34,7 +34,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import Sheet from '../../../../components/Sheet.svelte';
+	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 	let s1 = $state(false);
 	let s2 = $state(false);
 	let s3 = $state(false);

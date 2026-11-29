@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
+import { componentSources, relativeImports } from './components';
 
 function filesUnder(dir: string): string[] {
 	if (!existsSync(dir)) return [];
@@ -32,6 +33,56 @@ export function exportsOutsideEntries(pkg: { exports?: Record<string, unknown> }
 	return Object.keys(pkg.exports ?? {})
 		.filter((key) => !ENTRIES.includes(key))
 		.sort();
+}
+
+/** The helpers a product imports by a path of their own. */
+export const PUBLIC_HELPERS = ['hold.js', 'theme-boot.js'];
+
+/** Who imports each helper of `components/` (a source that is not a component), by their paths from that folder. */
+function helperImporters(root: string): Map<string, string[]> {
+	const sources = componentSources(root).filter(({ name }) => /\.(svelte|ts|js)$/.test(name));
+	const found = new Map<string, string[]>(sources.filter(({ name }) => !name.endsWith('.svelte')).map(({ path }) => [path, []]));
+	for (const { path } of sources) {
+		const source = readFileSync(join(root, 'components', path), 'utf8');
+		for (const specifier of relativeImports(source)) {
+			const target = join(dirname(path), specifier);
+			const helper = [target, `${target}.ts`, `${target}.js`, target.replace(/\.js$/, '.ts')].find((one) => found.has(one));
+			if (helper) found.get(helper)!.push(path);
+		}
+	}
+	return found;
+}
+
+/** Helpers on the wrong side of `components/shared/`: a public one or one that several files use goes there, and no other. */
+export function helpersOutOfPlace(root: string): string[] {
+	return [...helperImporters(root)]
+		.filter(([path, importers]) => {
+			const shared = PUBLIC_HELPERS.includes(path.split('/').pop()!) || new Set(importers).size > 1;
+			return shared !== path.startsWith('shared/');
+		})
+		.map(([path]) => `components/${path}`)
+		.sort();
+}
+
+/**
+ * Files of `components/` outside the folder they belong to: each component has `<Name>/<Name>.svelte`, its tests go in the
+ * `tests/` of a folder, a helper out of `shared/` sits with the one component that uses it, and nothing is loose at the root.
+ */
+export function componentsOutOfPlace(root: string): string[] {
+	const base = join(root, 'components');
+	const files = filesUnder(base).map((file) => relative(base, file));
+	const components = new Set(files.filter((path) => /^([^/]+)\/\1\.svelte$/.test(path)).map((path) => path.split('/')[0]));
+	const misplacedHelpers = [...helperImporters(root)]
+		.filter(([path, importers]) => !path.startsWith('shared/') && importers.some((one) => dirname(one) !== dirname(path)))
+		.map(([path]) => path);
+	const misplaced = files.filter((path) => {
+		const [folder, ...rest] = path.split('/');
+		if (rest.length === 0 || (folder !== 'shared' && !components.has(folder))) return true;
+		if (/\.test\.ts$/.test(path)) return !(rest.length === 2 && rest[0] === 'tests');
+		if (path.endsWith('.svelte') && rest[0] !== 'tests') return path !== `${folder}/${folder}.svelte`;
+		return false;
+	});
+	return [...new Set([...misplaced, ...misplacedHelpers])].map((path) => `components/${path}`).sort();
 }
 
 function escapeRegExp(text: string): string {

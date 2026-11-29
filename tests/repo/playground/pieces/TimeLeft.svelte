@@ -17,7 +17,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import TimeLeft from '../../../../components/TimeLeft.svelte';
+	import TimeLeft from '../../../../components/TimeLeft/TimeLeft.svelte';
 </script>
 
 <State name="With time"><TimeLeft minutes={12} warnAt={5} label={(m) => m + " min"} expiredLabel="Venció" announce={(m) => "Quedan " + m + " minutos"} /></State>

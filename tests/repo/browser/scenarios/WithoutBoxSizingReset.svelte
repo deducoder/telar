@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Sheet from '../../../../components/Sheet.svelte';
-	import Dialog from '../../../../components/Dialog.svelte';
+	import Sheet from '../../../../components/Sheet/Sheet.svelte';
+	import Dialog from '../../../../components/Dialog/Dialog.svelte';
 
 	// A page that does not reset `box-sizing`: padding and border add to the width of whatever has one.
 	let { theme = 'light' }: { theme?: string } = $props();

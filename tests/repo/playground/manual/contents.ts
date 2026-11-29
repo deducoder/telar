@@ -1,4 +1,4 @@
-import type { PageSection } from '../../../../components/OnThisPage.svelte';
+import type { PageSection } from '../../../../components/OnThisPage/OnThisPage.svelte';
 
 /** An address-safe name for a heading: lowercase, without accents, words joined by one dash. */
 export const slug = (text: string): string =>

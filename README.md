@@ -90,7 +90,7 @@ Los tres cambian solo variables, así que se pueden alternar en caliente desde J
 </head>
 ```
 
-Cópialo desde `node_modules/telar/dist/svelte/theme-boot.js` al servir tu producto, o impórtalo con `telar/theme-boot.js` desde tu empaquetador, y sírvelo como archivo propio, no dentro del paquete JavaScript, para que corra sin esperar a nada.
+Cópialo desde `node_modules/telar/dist/svelte/shared/theme-boot.js` al servir tu producto, o impórtalo con `telar/theme-boot.js` desde tu empaquetador, y sírvelo como archivo propio, no dentro del paquete JavaScript, para que corra sin esperar a nada.
 
 ## Held links
 
@@ -110,7 +110,7 @@ En Safari del iPhone basta con `telar.css`. Chrome en Android necesita además `
 <script src="/hold.js" defer></script>
 ```
 
-Cópialo desde `node_modules/telar/dist/svelte/hold.js`, o impórtalo con `telar/hold.js` desde tu empaquetador. Firefox para Android no está cubierto.
+Cópialo desde `node_modules/telar/dist/svelte/shared/hold.js`, o impórtalo con `telar/hold.js` desde tu empaquetador. Firefox para Android no está cubierto.
 
 ## Components
 
@@ -738,7 +738,7 @@ Las marcas de WhatsApp, Instagram y Facebook están en `icons.brand` de los toke
 
 ## Tests
 
-`npm test` corre todas las pruebas: las de jsdom, que viven junto a cada archivo, y las de navegador, que corren en un navegador real. Las de navegador se llaman `*.browser.test.ts` y se escriben junto al componente o la hoja de estilos que prueban. Montan un componente con `dist/tokens.css` y `styles/telar.css`, y pueden desplazar la página, medir dónde queda un elemento en pantalla y mandar eventos de toque reales con un dedo.
+`npm test` corre todas las pruebas: las de jsdom y las de navegador, que corren en un navegador real. Las de un componente van en `components/<Nombre>/tests/` y las de lo compartido en `components/shared/tests/`; las de estilos y tokens, junto a lo que prueban. Las de navegador se llaman `*.browser.test.ts`. Montan un componente con `dist/tokens.css` y `styles/telar.css`, y pueden desplazar la página, medir dónde queda un elemento en pantalla y mandar eventos de toque reales con un dedo.
 
 Para correr solo las pruebas de navegador:
 

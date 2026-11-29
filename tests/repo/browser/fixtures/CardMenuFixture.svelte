@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Menu from '../../../../components/Menu.svelte';
+	import Menu from '../../../../components/Menu/Menu.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 	const dots = 'M240-400q-33 0-56.5-23.5T160-480q0-33 23.5-56.5T240-560q33 0 56.5 23.5T320-480q0 33-23.5 56.5T240-400Z';

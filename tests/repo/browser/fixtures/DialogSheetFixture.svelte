@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Dialog from '../../../../components/Dialog.svelte';
-	import Sheet from '../../../../components/Sheet.svelte';
+	import Dialog from '../../../../components/Dialog/Dialog.svelte';
+	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 	let dialog = $state(true);

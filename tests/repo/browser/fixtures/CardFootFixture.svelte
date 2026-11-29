@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Card from '../../../../components/Card.svelte';
+	import Card from '../../../../components/Card/Card.svelte';
 
 	let { theme = 'light', card = '280', no = 'Rechazar', yes = 'Aceptar' }: { theme?: string; card?: string; no?: string; yes?: string } = $props();
 </script>

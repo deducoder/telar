@@ -12,7 +12,7 @@
 </script>
 
 <script lang="ts">
-	import Sheet from '../../../../components/Sheet.svelte';
+	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 
 	// A requests screen: a product closes the detail sheet when the history changes (the back gesture of the phone), and its own X goes back too.
 	let { theme = 'light' }: { theme?: string } = $props();

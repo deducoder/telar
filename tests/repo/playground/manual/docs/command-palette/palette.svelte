@@ -1,5 +1,5 @@
 <script>
-	import CommandPalette from '../../../../../../components/CommandPalette.svelte';
+	import CommandPalette from '../../../../../../components/CommandPalette/CommandPalette.svelte';
 
 	let open = $state(false);
 	let done = $state('');

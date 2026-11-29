@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Tracker from '../../../../components/Tracker.svelte';
-	import SummaryBar from '../../../../components/SummaryBar.svelte';
-	import Sheet from '../../../../components/Sheet.svelte';
+	import Tracker from '../../../../components/Tracker/Tracker.svelte';
+	import SummaryBar from '../../../../components/SummaryBar/SummaryBar.svelte';
+	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 
 	let { theme = 'light', mode = 'alone' }: { theme?: string; mode?: string } = $props();
 	let open = $state(mode === 'sheet');

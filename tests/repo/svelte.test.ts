@@ -5,7 +5,9 @@ import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { compile } from 'svelte/compiler';
+import ts from 'typescript';
 import { afterAll, describe, expect, it } from 'vitest';
+import { components } from './components';
 import { buildSvelte, scratchCopy, svelteBuildDifferences } from './svelte-build';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -24,7 +26,7 @@ const probe = `<script lang="ts">
 `;
 
 function packed(components: Record<string, string>): string {
-	const copy = scratchCopy(root, Object.fromEntries(Object.entries(components).map(([name, source]) => [`components/${name}`, source])));
+	const copy = scratchCopy(root, Object.fromEntries(Object.entries(components).map(([name, source]) => [`components/${name.replace('.svelte', '')}/${name}`, source])));
 	temporary.push(copy);
 	buildSvelte(copy);
 	return copy;
@@ -39,7 +41,7 @@ describe('package manifest of the Svelte components', () => {
 
 	it('exports the components with their types and the svelte condition, and publishes dist/svelte', () => {
 		const entry = pkg.exports?.['./components/*.svelte'];
-		expect(entry).toEqual({ types: './dist/svelte/*.svelte.d.ts', svelte: './dist/svelte/*.svelte', default: './dist/svelte/*.svelte' });
+		expect(entry).toEqual({ types: './dist/svelte/*/*.svelte.d.ts', svelte: './dist/svelte/*/*.svelte', default: './dist/svelte/*/*.svelte' });
 		expect(pkg.files).toContain('dist/svelte');
 	});
 });
@@ -50,28 +52,28 @@ describe('dist/svelte is what svelte-package generates from components/', () => 
 	});
 
 	it('fails when a component has no generated copy', () => {
-		const copy = scratchCopy(root, { 'components/Probe.svelte': probe });
+		const copy = scratchCopy(root, { 'components/Probe/Probe.svelte': probe });
 		temporary.push(copy);
-		expect(svelteBuildDifferences(copy)).toEqual(['missing: Probe.svelte', 'missing: Probe.svelte.d.ts']);
+		expect(svelteBuildDifferences(copy)).toEqual(['missing: Probe/Probe.svelte', 'missing: Probe/Probe.svelte.d.ts']);
 	});
 
 	it('passes once it is generated and fails again when the component changes', () => {
 		const copy = packed({ 'Probe.svelte': probe });
 		expect(svelteBuildDifferences(copy)).toEqual([]);
-		writeFileSync(join(copy, 'components/Probe.svelte'), probe.replace('t-probe', 't-other'));
-		expect(svelteBuildDifferences(copy)).toEqual(['changed: Probe.svelte']);
+		writeFileSync(join(copy, 'components/Probe/Probe.svelte'), probe.replace('t-probe', 't-other'));
+		expect(svelteBuildDifferences(copy)).toEqual(['changed: Probe/Probe.svelte']);
 		// It runs svelte-package three times in a row, which does not fit in the 30 s of the rest while the whole suite is running
 	}, 90000);
 
 	it('fails when dist/svelte keeps a file whose component is gone', () => {
 		const copy = packed({ 'Probe.svelte': probe });
-		rmSync(join(copy, 'components/Probe.svelte'));
-		expect(svelteBuildDifferences(copy)).toEqual(['extra: Probe.svelte', 'extra: Probe.svelte.d.ts']);
+		rmSync(join(copy, 'components/Probe/Probe.svelte'));
+		expect(svelteBuildDifferences(copy)).toEqual(['extra: Probe/Probe.svelte', 'extra: Probe/Probe.svelte.d.ts']);
 	});
 
 	it('publishes no component of the tests', () => {
-		expect(existsSync(join(root, 'components', 'Probe.svelte'))).toBe(false);
-		expect(existsSync(join(root, 'dist', 'svelte', 'Probe.svelte'))).toBe(false);
+		expect(existsSync(join(root, 'components', 'Probe'))).toBe(false);
+		expect(existsSync(join(root, 'dist', 'svelte', 'Probe'))).toBe(false);
 	});
 });
 
@@ -89,16 +91,37 @@ describe('a product that installs a Telar package with a component packaged like
 
 	it('imports the component by its public export and it loads', () => {
 		const path = resolve(`${pkg.name}/components/Probe.svelte`);
-		expect(path.endsWith('dist/svelte/Probe.svelte')).toBe(true);
+		expect(path.endsWith('dist/svelte/Probe/Probe.svelte')).toBe(true);
 		const { js } = compile(readFileSync(path, 'utf8'), { filename: path });
 		expect(js.code).toContain('t-probe');
 	});
 
+	it('imports every component of Telar by the same path as always, with its types, from the folder it has now', () => {
+		const names = components(root).map(({ name }) => name);
+		expect(names.length).toBeGreaterThanOrEqual(50);
+		for (const name of names) {
+			const specifier = `${pkg.name}/components/${name}.svelte`;
+			const path = resolve(specifier);
+			expect(path.endsWith(`dist/svelte/${name}/${name}.svelte`), name).toBe(true);
+			expect(existsSync(path), name).toBe(true);
+			const types = ts.resolveModuleName(specifier, join(consumer, 'product.ts'), { moduleResolution: ts.ModuleResolutionKind.Bundler, module: ts.ModuleKind.ESNext, customConditions: ['svelte'] }, ts.sys);
+			expect(types.resolvedModule?.resolvedFileName.endsWith(`dist/svelte/${name}/${name}.svelte.d.ts`), name).toBe(true);
+		}
+	});
+
+	it('imports the two public helpers by their own path, out of shared', () => {
+		for (const name of ['hold.js', 'theme-boot.js']) {
+			const path = resolve(`${pkg.name}/${name}`);
+			expect(path.endsWith(`dist/svelte/shared/${name}`), name).toBe(true);
+			expect(existsSync(path), name).toBe(true);
+		}
+	});
+
 	it('gets its types', () => {
-		const types = readFileSync(join(installed, 'dist/svelte/Probe.svelte.d.ts'), 'utf8');
+		const types = readFileSync(join(installed, 'dist/svelte/Probe/Probe.svelte.d.ts'), 'utf8');
 		expect(types).toMatch(/label: string/);
 		const exported = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8')).exports['./components/*.svelte'];
-		expect(existsSync(join(installed, exported.types.replace('*', 'Probe')))).toBe(true);
+		expect(existsSync(join(installed, exported.types.replaceAll('*', 'Probe')))).toBe(true);
 	});
 
 	it('runs no script of Telar when it installs and carries only the QR generator and the scanner library, pinned to exact versions', () => {
@@ -110,7 +133,7 @@ describe('a product that installs a Telar package with a component packaged like
 	});
 
 	it('finds no file of Telar outside exports', () => {
-		for (const specifier of ['dist/svelte/Probe.svelte', 'components/Probe.svelte.d.ts', 'components/Probe.ts', 'components/Probe.svelte.d']) {
+		for (const specifier of ['dist/svelte/Probe/Probe.svelte', 'components/Probe/Probe.svelte', 'components/Probe.svelte.d.ts', 'components/Probe.ts', 'components/Probe.svelte.d']) {
 			expect(() => resolve(`${pkg.name}/${specifier}`), specifier).toThrow();
 		}
 		expect(existsSync(join(installed, 'components'))).toBe(false);
