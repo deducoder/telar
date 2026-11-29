@@ -51,7 +51,7 @@ Si no usas esa acción, carga la llave a mano con `ssh-agent`, también antes de
 
 La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.8.0"`.
 
-El paquete publica solo cinco entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js`, `telar/hold.js` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
+El paquete publica solo seis entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js`, `telar/hold.js`, `telar/testing` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
 
 Telar trae dos dependencias de ejecución, ambas con versión exacta y sin acción tuya: `qrcode-generator` (MIT), que usa solo `CodeDisplay` para dibujar el QR como SVG en el navegador, sin red; y `jsqr` (Apache-2.0), que usa solo `Scanner` y se carga únicamente cuando el navegador no tiene `BarcodeDetector`.
 
@@ -709,6 +709,33 @@ Por cada uso dice el archivo, la línea, el nombre y qué usar en su lugar: clas
 | `2` | no pudo revisar: no se le dijo qué, una ruta no existe o un `.svelte` no se puede leer |
 
 No ve las props que viajan en `{...props}`, los nombres que el código arma al vuelo (`` `t-btn--${variant}` ``) ni las props que pasan por un componente propio que envuelve al de Telar. Las props solo se buscan en los `.svelte` que importan el componente desde `telar/components/`. Como compara texto, un comentario que nombra una clase también aparece. Lo quitado está en `check/removed.json`; una prueba falla si algo de Breaking del `CHANGELOG.md` no está ahí. Un prop que solo cambia de tipo se anota con `{ "retyped": true }` y no se lista, porque sigue existiendo.
+
+## Test your product
+
+Un producto prueba su lógica, sus textos y una prueba de humo por pantalla: que abre y que su tarea principal se puede terminar. No prueba colores, medidas ni movimiento de las piezas de Telar; eso lo prueba Telar.
+
+`telar/testing` trae ayudas para usar las piezas en pruebas de Playwright sin leer sus clases internas. Reciben la `page` de la prueba y encuentran cada pieza por su nombre accesible. No agregan dependencias: usan el Playwright del producto. Si una pieza cambia por dentro, cambia su ayuda y no la prueba del producto.
+
+```ts
+import { sheet } from 'telar/testing';
+
+const edit = sheet(page, 'Editar');
+await edit.opened();
+await edit.root.getByLabel('Nombre').fill('Ana');
+await edit.done();
+await edit.closed();
+```
+
+| Ayuda | Ofrece |
+| --- | --- |
+| `sheet(page, title?)` | `root`, `opened()`, `close()`, `done()`, `closed()` |
+| `fab(page, label?)` | `root`, `isFolded()`, `folded()`, `unfolded()`, `tap()` |
+| `toast(page)` | `root`, `shown()`, `text()`, `action()`, `gone()` |
+| `menu(page, trigger)` | `root`, `item(label)`, `open()`, `choose(label)`, `closed()` |
+| `actionSheet(page, trigger)` | lo mismo que `menu`: una hoja en el teléfono y un menú desde 1024 px |
+| `tabBar(page, label)` | `root`, `tab(label)`, `go(label)`, `current()` |
+
+`opened()`, `shown()` y `open()` regresan cuando la pieza dejó de moverse: sin animaciones con final y en el mismo lugar en dos lecturas seguidas. Cada espera de una ayuda dura hasta 5 segundos y `{ timeout }`, como último argumento, cambia ese límite; con 0 no hay límite. Sin título, `sheet` toma la única hoja de la página: con más de una, como una sección sobre su hoja, dale el título. Ninguna contesta el diálogo de descartar cambios de una hoja. El manual lo cuenta en Foundations, Testing.
 
 ## CSS-only pieces
 

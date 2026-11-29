@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -72,10 +73,29 @@ describe('a product that installs Telar by its tag', () => {
 			'styles/deprecated.json',
 			'styles/pieces.json',
 			'styles/telar.css',
+			'testing/fab.js',
+			'testing/index.d.ts',
+			'testing/index.js',
+			'testing/menu.js',
+			'testing/sheet.js',
+			'testing/still.js',
+			'testing/tab-bar.js',
+			'testing/toast.js',
 			'tokens/deprecated.json'
 		]);
 		expect(published.some((file) => file.includes('.test.'))).toBe(false);
 		expect(readdirSync(join(installed, 'tokens'))).toEqual(['deprecated.json']);
+	});
+
+	it('imports the helpers of its tests from telar/testing, with their types', () => {
+		const run = execFileSync(process.execPath, ['--input-type=module', '-e', `import * as testing from '${pkg.name}/testing'; console.log(Object.keys(testing).join())`], { cwd: consumer, encoding: 'utf8' });
+		expect(run.trim().split(',').sort()).toEqual(['actionSheet', 'fab', 'menu', 'sheet', 'tabBar', 'toast']);
+		// The Playwright a product has: the types of the helpers speak of its pages
+		symlinkSync(join(root, 'node_modules', 'playwright-core'), join(consumer, 'node_modules', 'playwright-core'), 'dir');
+		const file = join(consumer, 'screen.spec.ts');
+		writeFileSync(file, `import { sheet } from '${pkg.name}/testing';\nimport type { Page } from 'playwright-core';\nexport const smoke = async (page: Page) => { const edit = sheet(page, 'Editar'); await edit.opened(); await edit.done(); await edit.closed(); };\n`);
+		const program = ts.createProgram([file], { module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, target: ts.ScriptTarget.ES2022, strict: true, noEmit: true, skipLibCheck: true, types: [] });
+		expect(ts.getPreEmitDiagnostics(program).map((one) => ts.flattenDiagnosticMessageText(one.messageText, ' '))).toEqual([]);
 	});
 
 	it('checks its own code with npx telar-check', () => {
