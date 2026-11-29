@@ -724,3 +724,39 @@ describe('README describes the component texts and functions as they are', () =>
 		expect(components).toContain('`announce`, opcional, otra función de los minutos que arma la frase que oyen los lectores de pantalla (por omisión, `label`)');
 	});
 });
+
+describe('README lists the CSS-only pieces and points to the manual for their markup', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+	const pieces = section(readme, 'CSS-only pieces');
+
+	it('has a row for the icon button, the field, the check with its text and the legal text', () => {
+		const rows = {
+			'Icon button': ['t-iconbtn', 't-iconbtn--primary', 't-iconbtn--solid', 't-iconbtn--plain', 't-iconbtn--danger', 't-iconbtn--float'],
+			'Field and input': ['t-field', 't-input'],
+			'Check with its text': ['t-checkline'],
+			'Legal text': ['t-legal', 't-legal-date']
+		};
+		for (const [piece, classes] of Object.entries(rows)) {
+			expect(pieces).toContain(`\n| ${piece} | ${classes.map((name) => `\`${name}\``).join(', ')} |\n`);
+		}
+	});
+
+	it('says the markup of each piece is in the manual and not in the canvas', () => {
+		expect(pieces).toContain('El marcado de cada pieza (qué elemento lleva cada clase y qué atributos de accesibilidad) está en el manual y en las galerías de su playground (ver "Playground"): los ejemplos y las pantallas del manual y `tests/repo/playground/pieces/`.');
+		expect(pieces).not.toContain('está en el canvas de Telar');
+	});
+
+	it('names the pieces of the table that also have a component, which exists', () => {
+		expect(pieces).toContain('No tienen componente, salvo Button (`Button`), Public page header (`PubHead`) y Card with actions (`Card`); de esas tres, aquí van sus clases.');
+		expect(pieces).not.toContain('contenedores: no tienen componente');
+		expect(readdirSync(join(root, 'components'))).toEqual(expect.arrayContaining(['Button.svelte', 'PubHead.svelte', 'Card.svelte']));
+	});
+
+	it('draws every class of the table in one of those places', () => {
+		const read = (folder: string): string => readdirSync(join(root, folder), { withFileTypes: true, recursive: true }).filter((one) => one.isFile()).map((one) => readFileSync(join(one.parentPath, one.name), 'utf8')).join('\n');
+		const drawn = read('tests/repo/playground/manual') + read('tests/repo/playground/pieces') + readFileSync(join(root, 'tests/repo/browser/fixtures/ManualScreen.svelte'), 'utf8');
+		const classes = pieces.split('\n').filter((line) => line.startsWith('|')).flatMap((line) => [...line.matchAll(/`(t-[\w-]+)`/g)].map((found) => found[1]));
+		expect(classes.length).toBeGreaterThan(50);
+		expect(classes.filter((name) => !new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(drawn))).toEqual([]);
+	});
+});

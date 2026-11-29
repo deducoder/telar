@@ -114,7 +114,7 @@ Cópialo desde `node_modules/telar/dist/svelte/hold.js`, o impórtalo con `telar
 
 ## Components
 
-Importa cada componente por su ruta pública, como se muestra en cada entrada. Lo que se lee llega del producto por una prop o un snippet, así que el producto lo escribe en su idioma. Solo tres traen algún texto por omisión, en español, que el producto puede cambiar: `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`) y `Stepper` (`removeLabel`). Cada entrada nombra los textos que hay que pasar; lo demás es opcional. Las piezas solo CSS no tienen componente: se usan con sus clases `t-*`, como dice la sección de piezas solo CSS al final.
+Importa cada componente por su ruta pública, como se muestra en cada entrada. Lo que se lee llega del producto por una prop o un snippet, así que el producto lo escribe en su idioma. Solo tres traen algún texto por omisión, en español, que el producto puede cambiar: `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`) y `Stepper` (`removeLabel`). Cada entrada nombra los textos que hay que pasar; lo demás es opcional. Las piezas solo CSS no tienen componente: se usan con sus clases `t-*`, como dice la sección de piezas solo CSS al final, que nombra las excepciones.
 
 Todos los componentes se pueden usar con los tres atributos de la raíz (`data-accent`, `data-type` y `data-theme`), y son útiles dentro de `Theme`.
 
@@ -684,13 +684,15 @@ Ofrece "Agregar a Google Wallet" bajo la tarjeta con el botón oficial de Google
 
 ## CSS-only pieces
 
-Estas piezas son elementos nativos o contenedores: no tienen componente. Se usan con sus clases `t-*` y el producto decide qué pasa al tocarlas.
+Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` y el producto decide qué pasa al tocarlas. No tienen componente, salvo Button (`Button`), Public page header (`PubHead`) y Card with actions (`Card`); de esas tres, aquí van sus clases.
 
 | Pieza | Clases |
 | --- | --- |
 | Icon | `t-ico`, `t-ico--20`, `t-ico--brand` |
 | Button | `t-btn`, `t-btn--primary`, `t-btn--secondary`, `t-btn--destructive`, `t-btn--text`, `t-btn--danger`, `t-btn--icon`, `t-btn--small`, `t-btn--block`, `t-btn--float` |
+| Icon button | `t-iconbtn`, `t-iconbtn--primary`, `t-iconbtn--solid`, `t-iconbtn--plain`, `t-iconbtn--danger`, `t-iconbtn--float` |
 | Link | `t-link`, `t-link--inline` |
+| Field and input | `t-field`, `t-input` |
 | Public page header | `t-pubhead` |
 | Docs top bar | `t-topbar`, `t-topbar-brand`, `t-topbar--compact`, `t-search` |
 | Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--success`, `t-badge--warning`, `t-badge--muted` |
@@ -711,7 +713,9 @@ Estas piezas son elementos nativos o contenedores: no tienen componente. Se usan
 | Page head | `t-pagehead`, `t-pagehead--tab` |
 | Footer | `t-foot`, `t-foot--wide`, `t-minifoot` |
 | Switch, check, radio | `t-switch`, `t-check`, `t-radio` |
+| Check with its text | `t-checkline` |
 | Choice row | `t-choice` |
+| Legal text | `t-legal`, `t-legal-date` |
 | Pill | `t-pill` |
 | Row that sells | `t-row--sell`, `t-row-b`, `t-row-n`, `t-row-tags`, `t-row-price`, `t-thumb-empty`, `t-iconbtn--primary` |
 | Photo card that sells | `t-card--sell`, `t-card-ph`, `t-card-tag`, `t-card-foot-sell`, `t-card-price`, `t-card-desc` |
@@ -720,7 +724,7 @@ Estas piezas son elementos nativos o contenedores: no tienen componente. Se usan
 
 La barra superior de un sitio de documentación (`t-topbar`, 10 Docs), como la del playground: la marca con su versión a la izquierda (`t-topbar-brand`, con un `t-badge`), y a la derecha la búsqueda (`t-search`, un botón de 280 con su texto y, cuando el producto lo conecta, el atajo en un `kbd`) y botones de icono de 44 (`t-iconbtn`) para el tema y el repositorio. Mide 64 con 24 a los lados; `t-topbar--compact` mide 56 con 8 a los lados, la búsqueda pasa a un botón de icono y los botones van sin fondo (`t-iconbtn--plain`). El ancho en que se compacta (720 en el playground) lo decide quien la usa: no es un punto de corte del sistema. No es la cabecera de una app (esa es 06 Navigation y 09 Desktop).
 
-El marcado de cada pieza (qué elemento lleva cada clase y qué atributos de accesibilidad) está en el canvas de Telar.
+El marcado de cada pieza (qué elemento lleva cada clase y qué atributos de accesibilidad) está en el manual y en las galerías de su playground (ver "Playground"): los ejemplos y las pantallas del manual y `tests/repo/playground/pieces/`.
 
 La fila que abre su elemento (`t-row t-row--open`, 05b Sheets, "Options live in the row") es una pieza CSS: un `div.t-row` con, primero, el botón del nombre (`button.t-row-open`, con el nombre y su `small`, que es también su nombre accesible) y, al final, el botón de opciones (`t-iconbtn t-iconbtn--plain`, que en un producto es el disparador de un `ActionSheet`). Todo el alto y el ancho de la fila es área de toque del botón del nombre (un `::after` lo estira sobre la fila), y solo lo interactivo de la fila (el botón de opciones y cualquier otro botón, enlace o campo) queda por encima: tocarlo hace lo suyo y nunca abre el elemento, mientras que tocar una miniatura, un precio o una insignia sí lo abre. Se ve al pasar el puntero, al presionar y con foco como una fila que lleva a otra pantalla (`a.t-row`), con el contorno de 1.5 dentro de la fila entera.
 
