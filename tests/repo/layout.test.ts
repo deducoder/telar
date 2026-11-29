@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ENTRIES, exportsOutsideEntries, lowerDomainsUsingComponents, tokensUsingStyles, undefinedVariables, valuesWrittenByHand } from './layout';
+import { ENTRIES, exportsOutsideEntries, helpersOutOfPlace, lowerDomainsUsingComponents, tokensUsingStyles, undefinedVariables, valuesWrittenByHand } from './layout';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const temporary: string[] = [];
@@ -31,6 +31,24 @@ describe('package manifest', () => {
 
 	it('exports only tokens.css, telar.css, the theme boot script and the Svelte components', () => {
 		expect(Object.keys(pkg.exports ?? {}).sort()).toEqual([...ENTRIES].sort());
+	});
+});
+
+describe('components/shared keeps what several components use', () => {
+	it('holds every public helper and every one that several files use, and no other', () => {
+		expect(helpersOutOfPlace(root)).toEqual([]);
+	});
+
+	it('names the helper that is on the wrong side of shared', () => {
+		const uses = (path: string) => `<script lang="ts">\n\timport { one } from '${path}';\n</script>\n`;
+		const dir = repository({
+			'components/A/A.svelte': uses('../both') + uses('../shared/alone'),
+			'components/B/B.svelte': uses('../both.ts'),
+			'components/both.ts': 'export const one = 1;\n',
+			'components/shared/alone.ts': 'export const one = 1;\n',
+			'components/hold.js': ''
+		});
+		expect(helpersOutOfPlace(dir)).toEqual(['components/both.ts', 'components/hold.js', 'components/shared/alone.ts']);
 	});
 });
 

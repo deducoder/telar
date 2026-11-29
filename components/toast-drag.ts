@@ -1,4 +1,4 @@
-import { CLOSE_SPEED } from './sheet-drag';
+import { CLOSE_SPEED } from './shared/sheet-drag';
 
 /** How far up a toast is dragged to be taken away, in px (07c Toast, Gestures). */
 export const DISMISS_DISTANCE = 32;

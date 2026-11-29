@@ -1,4 +1,4 @@
-import './hold.js';
+import './shared/hold.js';
 import type { Snippet } from 'svelte';
 interface Column {
     key: string;

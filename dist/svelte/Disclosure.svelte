@@ -5,7 +5,7 @@
 
 <script lang="ts">
 	import { tick, untrack, type Snippet } from 'svelte';
-	import { milliseconds, token } from './motion';
+	import { milliseconds, token } from './shared/motion';
 
 	interface Props {
 		title: string;

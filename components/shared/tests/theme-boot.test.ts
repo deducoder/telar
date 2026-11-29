@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-const source = readFileSync(join(process.cwd(), 'components', 'theme-boot.js'), 'utf8');
+const source = readFileSync(join(process.cwd(), 'components', 'shared', 'theme-boot.js'), 'utf8');
 
 /** Runs the script as the browser does: a script element of the head that carries its storage key. */
 function boot(key: string | null = 'theme'): void {

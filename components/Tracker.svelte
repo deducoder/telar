@@ -1,5 +1,5 @@
 <script lang="ts">
-	import './hold.js';
+	import './shared/hold.js';
 	interface Props {
 		/** Where the pill leads: the screen of the process, or the history when there are many. */
 		href: string;

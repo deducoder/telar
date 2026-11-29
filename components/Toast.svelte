@@ -2,7 +2,7 @@
 	import { fly } from 'svelte/transition';
 	import { tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
-	import { easing, milliseconds, token } from './motion';
+	import { easing, milliseconds, token } from './shared/motion';
 	import { leaves, remember, upwardSpeed, type Sample } from './toast-drag';
 
 	interface Message {

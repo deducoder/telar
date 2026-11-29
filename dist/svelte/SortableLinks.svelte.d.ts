@@ -1,4 +1,4 @@
-import './hold.js';
+import './shared/hold.js';
 interface Item {
     id: string;
     label: string;

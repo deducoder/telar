@@ -94,6 +94,14 @@ describe('a product that installs a Telar package with a component packaged like
 		expect(js.code).toContain('t-probe');
 	});
 
+	it('imports the two public helpers by their own path, out of shared', () => {
+		for (const name of ['hold.js', 'theme-boot.js']) {
+			const path = resolve(`${pkg.name}/${name}`);
+			expect(path.endsWith(`dist/svelte/shared/${name}`), name).toBe(true);
+			expect(existsSync(path), name).toBe(true);
+		}
+	});
+
 	it('gets its types', () => {
 		const types = readFileSync(join(installed, 'dist/svelte/Probe.svelte.d.ts'), 'utf8');
 		expect(types).toMatch(/label: string/);

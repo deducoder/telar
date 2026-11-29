@@ -9,7 +9,7 @@
 </script>
 
 <script lang="ts">
-	import './hold.js';
+	import './shared/hold.js';
 	import { tick } from 'svelte';
 	import Sheet from './Sheet.svelte';
 	import { TOLERANCE, visibleIndex } from './on-this-page';

@@ -1,4 +1,4 @@
-import './hold.js';
+import './shared/hold.js';
 import type { Snippet } from 'svelte';
 import { type Detector } from './scanner-detect';
 interface Props {

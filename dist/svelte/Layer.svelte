@@ -45,7 +45,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { getContext, setContext, tick } from 'svelte';
-	import { easing, milliseconds, token } from './motion';
+	import { easing, milliseconds, token } from './shared/motion';
 
 	interface Props {
 		open?: boolean;

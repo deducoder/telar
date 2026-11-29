@@ -1,7 +1,7 @@
 <script lang="ts">
-	import './hold.js';
+	import './shared/hold.js';
 	import { tick } from 'svelte';
-	import { keepInside } from './drag-bounds';
+	import { keepInside } from './shared/drag-bounds';
 	import Grip from './Grip.svelte';
 
 	interface Item {

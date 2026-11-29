@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, type FixturePage } from '../tests/repo/browser/harness';
 import { ALLOWED_KEYFRAME } from '../tests/repo/motion';
 import { center, log, phone, settled, slide, top } from '../tests/repo/browser/toast';
-import { easing, milliseconds } from './motion';
+import { easing, milliseconds } from './shared/motion';
 
 afterAll(closeHarness);
 

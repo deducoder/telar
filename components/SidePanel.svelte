@@ -4,7 +4,7 @@
 	import Layer from './Layer.svelte';
 	import Dialog from './Dialog.svelte';
 	import Sheet from './Sheet.svelte';
-	import { desk } from './desktop-state.svelte';
+	import { desk } from './shared/desktop-state.svelte';
 
 	type Mode = 'panel' | 'dialog';
 

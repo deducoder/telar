@@ -3,7 +3,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import Layer from './Layer.svelte';
 	import Menu from './Menu.svelte';
-	import { release } from './sheet-drag';
+	import { release } from './shared/sheet-drag';
 
 	interface Action {
 		value: string;

@@ -35,8 +35,8 @@
 	import Layer from './Layer.svelte';
 	import Dialog from './Dialog.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
-	import { release, EXPAND_DISTANCE, CLOSE_SPEED } from './sheet-drag';
-	import { milliseconds, token } from './motion';
+	import { release, EXPAND_DISTANCE, CLOSE_SPEED } from './shared/sheet-drag';
+	import { milliseconds, token } from './shared/motion';
 
 	interface Props {
 		open?: boolean;

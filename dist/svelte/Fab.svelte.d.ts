@@ -1,4 +1,4 @@
-import './hold.js';
+import './shared/hold.js';
 import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 interface Props extends Omit<HTMLButtonAttributes, 'class' | 'type' | 'hidden' | 'children'> {
     label: string;

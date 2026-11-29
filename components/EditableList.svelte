@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import Grip from './Grip.svelte';
-	import { keepInside } from './drag-bounds';
+	import { keepInside } from './shared/drag-bounds';
 
 	interface Row {
 		id: string;

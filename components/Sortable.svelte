@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Grip from './Grip.svelte';
-	import { keepInside } from './drag-bounds';
+	import { keepInside } from './shared/drag-bounds';
 
 	interface Item {
 		id: string;

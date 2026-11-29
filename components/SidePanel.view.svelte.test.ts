@@ -94,7 +94,7 @@ describe('SidePanel view mode', () => {
 	});
 
 	it('does not collapse the side navigation while the detail is a dialog', async () => {
-		const { desk } = await import('./desktop-state.svelte');
+		const { desk } = await import('./shared/desktop-state.svelte');
 		show({ view: 'dialog' });
 		expect(desk.panels).toBe(0);
 	});

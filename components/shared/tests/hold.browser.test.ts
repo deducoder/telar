@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
-import { componentSources } from '../tests/repo/components';
+import { closeHarness, openFixture } from '../../../tests/repo/browser/harness';
+import { componentSources } from '../../../tests/repo/components';
 
 afterAll(closeHarness);
 
@@ -94,6 +94,6 @@ describe('the components that draw links', () => {
 
 	it('bring with them what stops that menu', () => {
 		expect(drawing.length).toBeGreaterThan(10);
-		expect(drawing.filter((path) => !readFileSync(join(dir, path), 'utf8').includes("import './hold.js';"))).toEqual([]);
+		expect(drawing.filter((path) => !/^\s*import '(\.\.?\/)+(shared\/)?hold\.js';/m.test(readFileSync(join(dir, path), 'utf8')))).toEqual([]);
 	});
 });

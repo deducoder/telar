@@ -90,7 +90,7 @@ Los tres cambian solo variables, así que se pueden alternar en caliente desde J
 </head>
 ```
 
-Cópialo desde `node_modules/telar/dist/svelte/theme-boot.js` al servir tu producto, o impórtalo con `telar/theme-boot.js` desde tu empaquetador, y sírvelo como archivo propio, no dentro del paquete JavaScript, para que corra sin esperar a nada.
+Cópialo desde `node_modules/telar/dist/svelte/shared/theme-boot.js` al servir tu producto, o impórtalo con `telar/theme-boot.js` desde tu empaquetador, y sírvelo como archivo propio, no dentro del paquete JavaScript, para que corra sin esperar a nada.
 
 ## Held links
 
@@ -110,7 +110,7 @@ En Safari del iPhone basta con `telar.css`. Chrome en Android necesita además `
 <script src="/hold.js" defer></script>
 ```
 
-Cópialo desde `node_modules/telar/dist/svelte/hold.js`, o impórtalo con `telar/hold.js` desde tu empaquetador. Firefox para Android no está cubierto.
+Cópialo desde `node_modules/telar/dist/svelte/shared/hold.js`, o impórtalo con `telar/hold.js` desde tu empaquetador. Firefox para Android no está cubierto.
 
 ## Components
 

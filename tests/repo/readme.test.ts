@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -146,6 +146,16 @@ describe('README says how to set the mode before the first paint', () => {
 		expect(usage).toMatch(/storageKey[^\n]*Theme|Theme[^\n]*storageKey/);
 		expect(usage).toMatch(/`<html>`/);
 		expect(usage).toMatch(/claro u oscuro/i);
+	});
+});
+
+describe('README names the files of the package where they are', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('has every file it tells a product to copy from node_modules/telar', () => {
+		const paths = [...readme.matchAll(/node_modules\/telar\/([\w./-]+\w)/g)].map((found) => found[1]);
+		expect(paths.length).toBeGreaterThanOrEqual(2);
+		expect(paths.filter((path) => !existsSync(join(root, path)))).toEqual([]);
 	});
 });
 

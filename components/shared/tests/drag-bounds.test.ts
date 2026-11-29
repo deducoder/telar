@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keepInside } from './drag-bounds';
+import { keepInside } from '../drag-bounds';
 
 describe('keepInside', () => {
 	// A row of 40 that is naturally at 100, in a list from 80 to 300

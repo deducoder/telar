@@ -16,7 +16,7 @@ export interface PaletteEntry {
     /** The product's choice for the menu of this link when it is held: `menu` keeps it, `none` takes it away. Without it, telar.css decides. */
     hold?: 'menu' | 'none';
 }
-import './hold.js';
+import './shared/hold.js';
 interface Props {
     open?: boolean;
     /** What the palette is for a screen reader, and the name of its field. */

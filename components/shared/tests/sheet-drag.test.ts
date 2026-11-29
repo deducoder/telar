@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { release } from './sheet-drag';
+import { release } from '../sheet-drag';
 
 describe('release', () => {
 	it('closes past a third of the height', () => {
