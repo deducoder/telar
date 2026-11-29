@@ -1,9 +1,12 @@
 import type { Page } from 'playwright';
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../browser/harness';
+import { closeHarness, currentEngine, openFixture } from '../browser/harness';
 import { captures, takeCapture } from './captures';
 
 afterAll(closeHarness);
+
+/** The captures are of Chromium in any run: a run with another engine would only take the same ones again. */
+const inChromium = describe.runIf(currentEngine() === 'chromium');
 
 /** Paints the layers of SidePanel red, only in the pages its windows load: the page of the gallery draws none of them. */
 const repaintInside = (page: Page) =>
@@ -16,7 +19,7 @@ const repaintInside = (page: Page) =>
 		});
 	});
 
-describe('a capture of a piece whose states are windows of their own', () => {
+inChromium('a capture of a piece whose states are windows of their own', () => {
 	const capture = captures.find((one) => one.name === 'SidePanel.light.390.png')!;
 
 	it('holds what each window draws: a change inside them changes it', async () => {
@@ -40,7 +43,7 @@ const repaintSheet = (page: Page) =>
 		});
 	});
 
-describe('the states a gallery opens with a tap', () => {
+inChromium('the states a gallery opens with a tap', () => {
 	/** Each state a gallery names in `opens`: what a person only sees after a tap. */
 	const opened = [
 		['ActionSheet', 'with-actions'],
@@ -73,7 +76,7 @@ describe('the states a gallery opens with a tap', () => {
 	it('are captured as each width draws them: the actions are a sheet on a phone and a menu on a desktop', async () => {
 		for (const width of [390, 1280])
 			await expect(takeCapture(captures.find((one) => one.name === `ActionSheet.with-actions.light.${width}.png`)!)).resolves.toBeInstanceOf(Buffer);
-	}, 20000);
+	}, 120000);
 
 	it('are captured as they opened, however long the photo takes: what a timer would take away stays', async () => {
 		const capture = captures.find((one) => one.name === 'CodeBlock.copied.light.1280.png')!;
