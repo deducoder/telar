@@ -1,11 +1,12 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
+import { modes, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
 
 afterAll(closeHarness);
 
 /** The titles of the rules of each page, in order: each one stands over its whole explanation. */
 const rules: Record<string, { title: string; titles: string[] }> = {
-	typography: { title: 'Typography', titles: ['La interfaz es la base', 'La voz solo encabeza', 'Un titular, un estilo', 'Sin antetítulos', 'Botones en Sans 400', 'Cambia el par, no la escala'] },
+	typography: { title: 'Typography', titles: ['La interfaz es la base', 'Un titular, un estilo', 'Sin antetítulos', 'Botones en Sans 400', 'Cambia el par, no la escala'] },
 	'type-scale': { title: 'Type scale', titles: ['Interfaz por defecto', 'Nada bajo 13 px', 'Líneas de 62', 'Sin puntos suspensivos'] }
 };
 
@@ -34,4 +35,70 @@ describe('the frame of the typography pages (TELAR-279)', () => {
 			}
 		}, 60000);
 	}
+});
+
+const read = (path: string, theme: Mode = 'light', width = 390) => openManual(`foundations/${path}`, { width, height: 844, theme, touch: width < 720 });
+const textOf = async (page: Awaited<ReturnType<typeof read>>) => (await page.raw.textContent('main'))!.replace(/\s+/g, ' ');
+const links = (page: Awaited<ReturnType<typeof read>>) => page.raw.$$eval('main .see a', (nodes) => nodes.map((node) => node.getAttribute('href')!.match(/doc=([^&]+)/)![1]));
+
+describe('the voices of Typography (TELAR-279)', () => {
+	for (const mode of modes) {
+		it(`shows each voice on one card, with its specimen in its own family, its name, role, use, token and value, once and in the theme in use (${mode})`, async () => {
+			const page = await read('typography', mode);
+			try {
+				const cards = await page.raw.$$eval('main article[data-font]', (nodes) =>
+					nodes.map((node) => ({
+						token: (node as HTMLElement).dataset.font!,
+						sample: node.querySelector('.aa')!.textContent,
+						family: getComputedStyle(node.querySelector('.aa')!).fontFamily.replace(/"/g, ''),
+						text: node.textContent!.replace(/\s+/g, ' '),
+						value: node.querySelector('[data-value]')!.getAttribute('data-value')!
+					}))
+				);
+				const fonts = voices(tokens);
+				expect(cards.map((card) => card.token)).toEqual(fonts.map((font) => font.token));
+				for (const [index, font] of fonts.entries()) {
+					expect(cards[index].sample).toBe('Aa Ññ ¿ʼ');
+					expect(cards[index].family).toBe(font.value.replace(/"/g, ''));
+					expect(cards[index].value).toBe(font.value);
+					for (const part of [font.name, font.token, font.value, ['Voice', 'Interface', 'Code'][index]]) expect(cards[index].text).toContain(part);
+				}
+				expect(cards[1].text).toContain('No se usa 600 fuera de encabezados de tabla.');
+				// One specimen per voice on the whole page
+				expect(await page.raw.locator('main .aa').count()).toBe(3);
+				expect(await page.raw.locator('main [data-example="families"]').count()).toBe(0);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+
+	it('groups the cases of which voice by their voice, each with its reason', async () => {
+		const page = await read('typography');
+		try {
+			const groups = await page.raw.$$eval('main [data-voice]', (nodes) => nodes.map((node) => ({ voice: (node as HTMLElement).dataset.voice!, count: node.querySelector('[data-count]')!.textContent!.trim(), cases: [...node.querySelectorAll('li')].map((item) => [item.querySelector('b')!.textContent!.trim(), item.querySelector('span')!.textContent!.trim()]) })));
+			expect(groups.map((group) => [group.voice, group.count, group.cases.length])).toEqual([['Voz', '3', 3], ['Interfaz', '8', 8], ['Code', '1', 1]]);
+			for (const group of groups) for (const [what, why] of group.cases) expect(Math.min(what.length, why.length), what).toBeGreaterThan(5);
+			expect(groups[2].cases).toEqual([['Identificadores, contraseñas temporales, código', 'Hay que copiarlo letra por letra.']]);
+			expect(groups[1].cases.map((one) => one[0])).toContain('Pastillas, segmentos, filtros');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('leaves the lang attribute to Accessibility, which tells it, and links there', async () => {
+		const page = await read('typography');
+		try {
+			expect(await textOf(page)).not.toContain('Cada fragmento lleva su atributo');
+			expect(await links(page)).toContain('foundations/accessibility');
+		} finally {
+			await page.close();
+		}
+		const told = await read('accessibility');
+		try {
+			expect(await textOf(told)).toContain('Cada fragmento lleva su lang');
+		} finally {
+			await told.close();
+		}
+	}, 60000);
 });

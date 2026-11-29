@@ -4,6 +4,7 @@
 
 <script lang="ts">
 	import ColorPage from '../../color/ColorPage.svelte';
+	import See from '../../color/See.svelte';
 	import Modes from '../../foundations/Modes.svelte';
 	import { tokens, voices } from '../../foundations/foundations';
 
@@ -28,61 +29,64 @@
 		['Identificadores, contraseñas temporales, código', 'Code', 'Hay que copiarlo letra por letra.']
 	];
 	const fonts = voices(tokens);
+	// The cases read grouped by their voice, each group set in the family it names
+	const grouped = (
+		[
+			['Voz', '--font-title'],
+			['Interfaz', '--font-text'],
+			['Code', '--font-mono']
+		] as const
+	).map(([voice, token]) => ({ voice, token, cases: chosen.filter((one) => one[1] === voice) }));
 </script>
 
 <ColorPage lede="IBM Plex en tres voces. La serif habla, la sans opera y la mono es solo para código. La regla corta: la serif encabeza y se lee; la sans opera, lista y dice lo del sistema.">
 	<section>
 		<h2>Families</h2>
-		<div class="scroll">
-			<table>
-				<thead>
-					<tr><th>Voice</th><th>Token</th><th>Value</th><th>Use</th></tr>
-				</thead>
-				<tbody>
-					{#each fonts as font (font.token)}
-						<tr data-font={font.token}>
-							<td>{uses[font.token].role}</td>
-							<td><code>{font.token}</code></td>
-							<td><code data-value={font.value}>{font.value}</code></td>
-							<td>{uses[font.token].use}</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
-		<Modes name="families">
-			{#snippet children()}
-				{#each fonts as font (font.token)}
-					<div class="family" data-font={font.token}>
-						<span class="what">{uses[font.token].role} · <code>{font.token}</code></span>
-						<span class="aa" style:font-family="var({font.token})">Aa Ññ ¿ʼ</span>
+		<div class="grid">
+			{#each fonts as font (font.token)}
+				<article class="card" data-font={font.token}>
+					<div class="specimen" style:font-family="var({font.token})">
+						<span class="aa">Aa Ññ ¿ʼ</span>
 						<span class="name">{font.name}</span>
 					</div>
-				{/each}
-			{/snippet}
-		</Modes>
+					<div class="about">
+						<b class="role">{uses[font.token].role}</b>
+						<p>{uses[font.token].use}</p>
+						<dl>
+							<dt>Token</dt>
+							<dd><code>{font.token}</code></dd>
+							<dt>Valor</dt>
+							<dd><code data-value={font.value}>{font.value}</code></dd>
+						</dl>
+					</div>
+				</article>
+			{/each}
+		</div>
 	</section>
 
 	<section>
 		<h2>Which voice</h2>
 		<p>Se decide por rol, no por familia: Voz es <code>--font-title</code> e Interfaz es <code>--font-text</code>. Si un producto o un cliente elige un par todo sans, la regla sigue igual.</p>
-		<div class="scroll">
-			<table>
-				<thead>
-					<tr><th>Element</th><th>Voice</th><th>Why</th></tr>
-				</thead>
-				<tbody>
-					{#each chosen as [element, voice, why] (element)}
-						<tr><td>{element}</td><td>{voice}</td><td>{why}</td></tr>
-					{/each}
-				</tbody>
-			</table>
+		<div class="grid">
+			{#each grouped as group (group.voice)}
+				<article class="card" data-voice={group.voice}>
+					<div class="head" style:font-family="var({group.token})">
+						<span>{group.voice}</span>
+						<small><span data-count>{group.cases.length}</span> <span class="t-vh">casos</span></small>
+					</div>
+					<ul class="cases">
+						{#each group.cases as [element, , why] (element)}
+							<li><b>{element}</b><span>{why}</span></li>
+						{/each}
+					</ul>
+				</article>
+			{/each}
 		</div>
 	</section>
 
 	<section>
 		<h2>Languages</h2>
-		<p>Telar se escribe en español, inglés, tsotsil y tseltal. Las cinco fuentes Plex cubren ñ, acentos, ¿ ¡ y el apóstrofo ʼ (U+02BC). Cada fragmento lleva su atributo <code>lang</code>.</p>
+		<p>Telar se escribe en español, inglés, tsotsil y tseltal. Las cinco fuentes Plex cubren ñ, acentos, ¿ ¡ y el apóstrofo ʼ (U+02BC).</p>
 		<Modes name="languages">
 			{#snippet children()}
 				<p class="phrase" lang="es">¿Qué necesitas hoy?</p>
@@ -90,13 +94,13 @@
 				<p class="phrase" lang="tzo">[Frase en tsotsil, por confirmar con una persona hablante]</p>
 			{/snippet}
 		</Modes>
+		<See items={[{ what: 'El atributo lang de cada fragmento', path: 'foundations/accessibility', where: 'Accessibility' }]} />
 	</section>
 
 	<section>
 		<h2>Rules</h2>
 		<ol class="rules">
 			<li><b>La interfaz es la base</b><span>La base de toda pantalla y componente es <code>--font-text</code>. La voz se pide explícitamente, nunca se hereda.</span></li>
-			<li><b>La voz solo encabeza</b><span>La voz solo encabeza: título de pantalla, hoja, diálogo, sección, grupo o tarjeta, y los párrafos de lectura. Lo que va dentro de una lista es interfaz, aunque sea un nombre.</span></li>
 			<li><b>Un titular, un estilo</b><span>Un titular va completo en un estilo; nunca una palabra en itálica dentro de él.</span></li>
 			<li><b>Sin antetítulos</b><span>Sin etiquetas pequeñas en mayúsculas sobre los títulos.</span></li>
 			<li><b>Botones en Sans 400</b><span>Botones y navegación en Plex Sans 400, 16 px, en todos los productos.</span></li>
@@ -106,19 +110,75 @@
 </ColorPage>
 
 <style>
-	.family {
+	.specimen {
 		display: grid;
-		gap: 4px;
-	}
-	.what,
-	.name {
-		font: 400 13px/18px var(--font-text);
-		color: var(--text-muted);
+		gap: 2px;
+		padding: 18px 16px;
+		border-radius: 22px;
+		background: var(--surface-alt);
+		overflow-wrap: anywhere;
 	}
 	.aa {
-		font-size: 40px;
-		line-height: 48px;
+		font-size: 48px;
+		line-height: 56px;
+	}
+	.name {
+		font-size: 18px;
+		line-height: 26px;
+	}
+	.role {
+		font: 400 20px/26px var(--font-title);
+	}
+	dl {
+		display: grid;
+		grid-template-columns: 52px minmax(0, 1fr);
+		gap: 4px 8px;
+		margin: 0;
+		font-size: 14px;
+		line-height: 22px;
+	}
+	dt {
+		color: var(--text-muted);
+	}
+	dd {
+		margin: 0;
 		overflow-wrap: anywhere;
+	}
+	.head {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 8px;
+		padding: 14px 16px;
+		border-radius: 22px;
+		background: var(--surface-alt);
+		font-size: 24px;
+		line-height: 30px;
+	}
+	.head small {
+		font: 400 14px/20px var(--font-text);
+		color: var(--text-muted);
+	}
+	.cases {
+		list-style: none;
+		margin: 0;
+		padding: 4px 10px;
+	}
+	.cases li {
+		display: grid;
+		gap: 2px;
+		padding: 10px 0;
+		font-size: 15px;
+		line-height: 22px;
+	}
+	.cases li + li {
+		border-top: 1px solid var(--line);
+	}
+	.cases b {
+		font-weight: 500;
+	}
+	.cases span {
+		color: var(--text-muted);
 	}
 	.phrase {
 		margin: 0;

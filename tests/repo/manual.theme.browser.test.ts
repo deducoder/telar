@@ -23,7 +23,7 @@ const framed = [
 	['screens-and-order', 2],
 	['space', 2],
 	['type-scale', 1],
-	['typography', 2]
+	['typography', 1]
 ] as const;
 
 const root = fileURLToPath(new URL('./playground/manual/pages/', import.meta.url));
