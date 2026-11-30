@@ -18,6 +18,32 @@
 		['1', 'hay usos que cambiar, así que un CI se detiene.'],
 		['2', 'no pudo revisar: no se le dijo qué, una ruta no existe o un .svelte no se puede leer.']
 	];
+
+	const before = `await page.getByRole('button', { name: 'Editar' }).click();
+await page.waitForTimeout(400);
+await page.locator('.t-sheet-head button[type="submit"]').click();
+await expect(page.locator('.t-sheet')).toHaveCount(0);
+await expect(page.locator('.t-fab.is-collapsed')).toBeVisible();`;
+
+	const after = `import { fab, sheet } from 'telar/testing';
+
+await page.getByRole('button', { name: 'Editar' }).click();
+const edit = sheet(page, 'Editar');
+await edit.opened();
+await edit.done();
+await edit.closed();
+const add = fab(page, 'Agregar');
+await add.folded();`;
+
+	// What a test reads of a piece and the helper that says it; the test of this page fails when a helper of `telar/testing` has no row
+	const moves = [
+		['sheet', 'La hoja: que se abrió y dejó de moverse, su botón de cerrar, su check y que ya se fue.', 'sheet(page, title).opened(), close(), done(), closed()'],
+		['fab', 'El botón flotante: si está plegado o extendido.', 'fab(page, label).isFolded(), folded(), unfolded()'],
+		['toast', 'El toast: que se ve, su texto, su acción y que se fue.', 'toast(page).shown(), text(), action(), gone()'],
+		['menu', 'El menú: abrirlo, tocar una opción y que cerró.', 'menu(page, trigger).open(), choose(label), closed()'],
+		['actionSheet', 'La hoja de acciones, en el teléfono y desde 1024 px.', 'actionSheet(page, trigger).choose(label), closed()'],
+		['tabBar', 'La barra de pestañas: cuál es la actual e ir a otra.', 'tabBar(page, label).current(), go(label)']
+	];
 </script>
 
 <FoundationPage lede="Cómo pasar un producto de Telar v0.7.0 a v0.9.0 de una sola vez, sin revisar versión por versión.">
@@ -27,7 +53,7 @@
 		<pre><code>{installCommand('0.9.0')}</code></pre>
 		<p>Antes de publicar esa rama, córrelo sobre tus carpetas de código y de pruebas:</p>
 		<pre><code>npx telar-check src tests</code></pre>
-		<p>Por cada uso dice el archivo, la línea, el nombre y qué usar en su lugar; no cambia ningún archivo. En este tramo no se quitó ni se deprecó nada: lo que puede listar en un producto de v0.7.0 son las piezas internas que usa y, si siguen ahí, usos de lo que se quitó antes. Una pieza interna no tiene reemplazo: se quita. Termina con:</p>
+		<p>Por cada uso dice el archivo, la línea, el nombre y qué usar en su lugar; no cambia ningún archivo. En este tramo no se quitó ni se deprecó nada: lo que puede listar en un producto de v0.7.0 son las piezas internas que usa y, si siguen ahí, usos de lo que se quitó antes. Una pieza interna no tiene reemplazo: se quita, y para las pruebas está Internal pieces in tests, más abajo. Termina con:</p>
 		<ul>
 			{#each codes as [code, when] (code)}
 				<li data-code={code}><code>{code}</code> cuando {when}</li>
@@ -43,6 +69,31 @@
 			<p data-nothing-gone>De v0.7.0 a v0.9.0 ningún nombre público se quitó, cambió de tipo ni se deprecó.</p>
 		{/if}
 		<ChangeLists {lists} />
+	</section>
+
+	<section data-moves>
+		<h2>Internal pieces in tests</h2>
+		<p>Una prueba que lee el interior de una pieza de Telar se rompe cuando esa pieza cambia por dentro. <code>telar/testing</code> trae ayudas de Playwright que encuentran la pieza por su nombre accesible y esperan a que deje de moverse, así que sobran las esperas fijas. Cómo se usan está en <a class="t-link" href="?doc=foundations/testing">Testing</a>.</p>
+		<p>Antes, la prueba lee las clases de la pieza y espera un tiempo fijo:</p>
+		<pre><code>{before}</code></pre>
+		<p>Después, pregunta lo mismo a la ayuda de cada pieza:</p>
+		<pre><code>{after}</code></pre>
+		<ul class="tiles">
+			{#each moves as [name, reads, call] (name)}
+				<li data-helper={name}>
+					<span>{reads}</span>
+					<code>{call}</code>
+				</li>
+			{/each}
+		</ul>
+		<div data-without>
+			<p>Las demás piezas no tienen ayuda, y las ayudas no sirven en pruebas de componente sin navegador. En esos casos:</p>
+			<ul>
+				<li>si la prueba busca algo tuyo, encuéntralo por su rol y nombre accesible, o por un <code>data-testid</code> que pongas en tu marcado;</li>
+				<li>si revisa colores, medidas o movimiento de una pieza de Telar, bórrala: eso lo prueba Telar;</li>
+				<li>si tu marcado o tu CSS usa una clase interna, cámbiala por una clase tuya o pide que Telar la publique. Cuáles son internas está en <a class="t-link" href="?doc=foundations/public-api">Public API</a>.</li>
+			</ul>
+		</div>
 	</section>
 </FoundationPage>
 
@@ -63,5 +114,9 @@
 		background: var(--surface-alt);
 		font: 400 13px/22px var(--font-mono);
 		overflow-wrap: normal;
+	}
+	/* The name of a helper with its methods can be wider than its tile on a phone */
+	li {
+		overflow-wrap: anywhere;
 	}
 </style>

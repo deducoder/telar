@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
+import * as helpers from '../../testing/index.js';
 import { closeHarness, openManual } from './browser/harness';
 import { installCommand } from './playground/manual/install';
 
@@ -54,6 +55,38 @@ describe('the page Migration of the manual', () => {
 			// It is read before what changes: it is the first thing to do
 			expect(await page.raw.locator('h2').allTextContents()).toEqual(expect.arrayContaining(['Before upgrading', 'What changes']));
 			expect((await page.raw.locator('h2').allTextContents()).indexOf('Before upgrading')).toBeLessThan((await page.raw.locator('h2').allTextContents()).indexOf('What changes'));
+		} finally {
+			await page.close();
+		}
+	}, 90000);
+
+	it('says how to move a test that reads an internal piece to telar/testing, with helpers and methods that exist', async () => {
+		const page = await openManual('foundations/migration');
+		try {
+			const section = page.raw.locator('[data-moves]');
+			const rows = await section.locator('[data-helper]').evaluateAll((all) => all.map((one) => one.getAttribute('data-helper')));
+			expect(rows.sort()).toEqual(Object.keys(helpers).sort());
+
+			const [before, after] = await section.locator('pre').allInnerTexts();
+			expect(before).toContain('.t-');
+			expect(after).toContain("from 'telar/testing'");
+			expect(after).not.toMatch(/\.t-|waitForTimeout/);
+			// Each helper the example imports is one of telar/testing, and each method it calls is one the helper has
+			const anything: unknown = new Proxy(() => anything, { get: () => anything });
+			const imported = /import \{ ([^}]+) \} from 'telar\/testing'/.exec(after)![1].split(', ');
+			for (const name of imported) expect(Object.keys(helpers), name).toContain(name);
+			const made = [...after.matchAll(/const (\w+) = (\w+)\(page/g)];
+			expect(made.length).toBeGreaterThan(0);
+			for (const [, variable, helper] of made) {
+				const one = (helpers as unknown as Record<string, (page: unknown, name: string) => object>)[helper](anything, 'x');
+				const called = [...after.matchAll(new RegExp(`\\b${variable}\\.(\\w+)\\(`, 'g'))].map((found) => found[1]);
+				expect(called.length, variable).toBeGreaterThan(0);
+				for (const method of called) expect(Object.keys(one), `${variable}.${method}`).toContain(method);
+			}
+
+			// What to do with a piece no helper covers
+			const without = await section.locator('[data-without]').innerText();
+			for (const said of ['rol y nombre accesible', 'data-testid', 'bórrala', 'pide que Telar la publique', 'sin navegador']) expect(without).toContain(said);
 		} finally {
 			await page.close();
 		}
