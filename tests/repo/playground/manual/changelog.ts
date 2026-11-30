@@ -37,6 +37,24 @@ export function parseChangelog(text: string): { intro: string[]; versions: Chang
 	return { intro, versions };
 }
 
+/** The versions of the changelog from the oldest to the newest, as their numbers compare. */
+const compare = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true });
+
+/**
+ * What changes from one version to another: each list of the versions after `from` up to `to`, from the oldest, joined by its title.
+ * While `to` has no section, what is not released yet is part of it. A list where no version says anything says `Nada.`.
+ */
+export function changesBetween(versions: ChangeVersion[], from: string, to: string): ChangeVersion['lists'] {
+	const released = versions.some((one) => one.title === `v${to}`);
+	const within = versions
+		.filter(({ title }) => (title === 'Unreleased' ? !released : compare(title, `v${from}`) > 0 && compare(title, `v${to}`) <= 0))
+		.reverse();
+	return ['Added', 'Changed', 'Breaking', 'Deprecated'].map((title) => {
+		const items = within.flatMap((one) => one.lists.find((list) => list.title === title)?.items ?? []).filter((item) => !/^Nada( todavía)?\.$/.test(item.text));
+		return { title, items: items.length ? items : [{ text: 'Nada.', details: [] }] };
+	});
+}
+
 export type Piece = { text: string; href?: string } | { code: string };
 
 /** A line cut into its plain text, its code (between one or two backticks) and its links. */
