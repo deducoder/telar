@@ -32,6 +32,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: en escritorio, el botón de opciones de la fila siguiente tapaba parte del menú, y un clic ahí caía en esa fila.
   - Después: solo sube el disparador del menú, no el elemento que lo envuelve.
   - Revisa: tu CSS que subía con `z-index` el elemento que envuelve el disparador; ya se puede borrar.
+- Los botones del stepper y los enlaces sociales del pie muestran sus estados como las demás piezas transparentes.
+  - Antes: un botón del stepper presionado se veía igual que con el cursor encima, y los enlaces sociales no cambiaban.
+  - Después: al presionar se pinta el texto al 12 %, y un enlace social pinta el 6 % con el cursor encima.
+  - Revisa: tu CSS que daba esos estados a esas piezas; ya se puede borrar.
 
 ### Breaking
 
