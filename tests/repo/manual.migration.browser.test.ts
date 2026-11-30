@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
+import { installCommand } from './playground/manual/install';
 
 afterAll(closeHarness);
 
@@ -39,4 +40,22 @@ describe('the page Migration of the manual', () => {
 			}
 		}, 90000);
 	}
+
+	it('says how to run telar-check before upgrading and what its exit codes mean', async () => {
+		const page = await openManual('foundations/migration');
+		try {
+			const section = page.raw.locator('[data-check]');
+			const commands = await section.locator('pre').allInnerTexts();
+			expect(commands.map((one) => one.trim())).toEqual([installCommand('0.9.0'), 'npx telar-check src tests']);
+			const codes = await section.locator('[data-code]').evaluateAll((all) => all.map((one) => [one.getAttribute('data-code'), one.textContent!.replace(/\s+/g, ' ').trim()]));
+			expect(codes.map(([code]) => code)).toEqual(['0', '1', '2']);
+			for (const [at, said] of ['no hay nada que cambiar', 'hay usos que cambiar', 'no pudo revisar'].entries()) expect(codes[at][1]).toContain(said);
+			expect(await section.innerText()).toContain('no cambia ningún archivo');
+			// It is read before what changes: it is the first thing to do
+			expect(await page.raw.locator('h2').allTextContents()).toEqual(expect.arrayContaining(['Before upgrading', 'What changes']));
+			expect((await page.raw.locator('h2').allTextContents()).indexOf('Before upgrading')).toBeLessThan((await page.raw.locator('h2').allTextContents()).indexOf('What changes'));
+		} finally {
+			await page.close();
+		}
+	}, 90000);
 });
