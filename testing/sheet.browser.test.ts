@@ -112,4 +112,19 @@ describe('the sheet helper of telar/testing', () => {
 		await expect(sheet(page.raw, 'Title', { timeout: 600 }).opened()).rejects.toThrow('telar/testing: the sheet did not come to rest');
 		await page.close();
 	});
+
+	it('says what did not happen when the time ends during a look, and keeps the error of Playwright when it never saw the piece', async () => {
+		const page = await openFixture('SheetFormFixture');
+		const moving = page.raw.locator('.t-sheet');
+		await moving.evaluate((el) => el.animate({ opacity: [1, 0.9] }, { duration: 60000 }));
+		const nothing = page.raw.locator('#nothing');
+		// Its first looks are of the piece; the next one runs out of time as one does under load, with the error of Playwright itself
+		const late = (seen: number) => {
+			let looks = 0;
+			return { evaluate: (...[run, arg, options]: Parameters<typeof moving.evaluate>) => (++looks > seen ? nothing.evaluate(run, arg, { timeout: 1 }) : moving.evaluate(run, arg, options)) } as unknown as typeof moving;
+		};
+		await expect(still(late(1), { timeout: 600, what: 'the piece' })).rejects.toThrow('telar/testing: the piece did not come to rest in 600 ms');
+		await expect(still(late(0), { timeout: 600, what: 'the piece' })).rejects.toThrow('locator.evaluate: Timeout 1ms exceeded');
+		await page.close();
+	});
 });

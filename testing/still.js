@@ -24,10 +24,18 @@ const look = (el) => {
  */
 export async function still(locator, { timeout, what }) {
 	const until = timeout ? Date.now() + timeout : Infinity;
-	let last = null;
+	// Undefined until the first look comes back; null while the piece moves
+	let last;
 	do {
 		// The locator is looked up each time: a piece that replaced another one is the one watched from then on
-		const box = await locator.evaluate(look, undefined, { timeout: timeout ? Math.max(until - Date.now(), 1) : 0 });
+		let box;
+		try {
+			box = await locator.evaluate(look, undefined, { timeout: timeout ? Math.max(until - Date.now(), 1) : 0 });
+		} catch (error) {
+			// A look has only the time that is left: when it ends during one, what did not happen is that a piece already seen came to rest
+			if (last !== undefined && error.name === 'TimeoutError') break;
+			throw error;
+		}
 		if (box !== null && box === last) return;
 		last = box;
 		await new Promise((resolve) => setTimeout(resolve, BETWEEN));
