@@ -54,5 +54,20 @@ for (const theme of behaviorThemes) {
 				await page.close();
 			}
 		});
+
+		it('marks a social link of the footer with the text at 6% under the pointer and at 12% while it is pressed', async () => {
+			const page = await openFixture('TransparentStatesFixture', { theme });
+			try {
+				const link = '.t-foot .social a';
+				expect(await background(page, link)).toBe(CLEAR);
+				await page.raw.hover(link);
+				await page.raw.waitForTimeout(250);
+				expect(await background(page, link)).toBe(await mark(page, 6));
+				await page.raw.mouse.move(1, 1);
+				expect(await held(page, link)).toBe(await mark(page, 12));
+			} finally {
+				await page.close();
+			}
+		});
 	});
 }
