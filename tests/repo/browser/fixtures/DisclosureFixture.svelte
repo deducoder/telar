@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { createRawSnippet } from 'svelte';
-	import Disclosure from '../../../../components/Disclosure.svelte';
+	import Disclosure from '../../../../components/Disclosure/Disclosure.svelte';
 
 	// `gap` is the space between the disclosure and what follows; `tokens` set to `none` leaves the motion tokens without value
 	let { theme = 'light', open = '', gap = '16', tokens = '' }: { theme?: string; open?: string; gap?: string; tokens?: string } = $props();

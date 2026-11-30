@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Toast from '../../../../components/Toast.svelte';
+	import Toast from '../../../../components/Toast/Toast.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 	const toast = { id: 1, tone: 'info' as const, text: 'Item removed', undoLabel: 'Undo', onundo: () => {} };

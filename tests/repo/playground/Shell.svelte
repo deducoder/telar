@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import Theme from '../../../components/Theme.svelte';
+	import Theme from '../../../components/Theme/Theme.svelte';
 	import { icons } from './icons';
 	import { playgroundTheme, THEME_KEY } from './theme.svelte';
 

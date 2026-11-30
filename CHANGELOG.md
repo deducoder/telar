@@ -1,0 +1,166 @@
+# Changelog
+
+Cada versión de Telar tiene su sección `## vX.Y.Z`; la que está en desarrollo es `## Unreleased`. Cada una lleva las listas `### Added`, `### Changed`, `### Breaking` y `### Deprecated`. Cada elemento de Breaking o de Deprecated empieza con el nombre en comillas invertidas: una clase (`t-btn`), un token (`--surface`), un prop (`Sheet.onsubmit`), un export del paquete (`./hold.js`) o el id de un acento o de un par tipográfico (`accent:jade`, `pair:sobria`).
+
+Cada elemento de Changed y de Breaking lleva debajo, en ese orden, `Antes:`, `Después:` y `Revisa:`: cómo era, cómo es ahora y qué revisar en el producto antes de subir.
+
+Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`: usa `t-new`; se quita en v0.10.0.``. Un nombre público se depreca en una versión y se quita en la siguiente.
+
+`tests/repo/api.test.ts` compara lo público con el último tag y falla si algo se quitó o cambió de tipo sin estar en Breaking, o si se quitó sin haber estado antes en Deprecated.
+
+## v0.9.0
+
+### Added
+
+- La página Public API del manual y `styles/pieces.json` dicen de cada clase `t-*` si es pública o interna.
+- Un nombre público que se deprecie sigue funcionando una versión más: un prop avisa una vez en la consola, solo en desarrollo, con su reemplazo, y una clase o un token se ven igual que el suyo.
+- La página Changes del manual muestra este archivo.
+- La página Migration del manual junta lo que cambia de v0.7.0 a v0.9.0, cómo correr `telar-check` antes de subir y cómo pasar a `telar/testing` una prueba que lee una pieza interna.
+- `npx telar-check src tests` lista con archivo, línea y reemplazo lo que un producto usa y Telar quitó o deprecó, y las piezas internas que usa; termina con error cuando hay algo que cambiar y no cambia ningún archivo.
+- `telar/testing` trae ayudas de Playwright para la hoja, el botón flotante, el toast, el menú, la hoja de acciones y la barra de pestañas, que esperan a que cada pieza deje de moverse. La página Testing del manual dice qué prueba un producto.
+
+### Changed
+
+- Telar solo promete mantener lo público.
+  - Antes: no se decía qué clases de `telar.css` podía usar un producto y cuáles eran de los componentes.
+  - Después: cada clase es pública o interna, y una interna puede cambiar o desaparecer sin migración.
+  - Revisa: tu marcado, tu CSS y tus pruebas que usan una clase marcada como interna en la página Public API.
+- `hold.js` y `theme-boot.js` se publican en `dist/svelte/shared/`.
+  - Antes: estaban en `node_modules/telar/dist/svelte/`.
+  - Después: están en `node_modules/telar/dist/svelte/shared/`; `telar/hold.js`, `telar/theme-boot.js` y los imports de componentes no cambian.
+  - Revisa: los scripts o la configuración que copian esos dos archivos por su ruta en `node_modules`.
+- El menú abierto de una fila `t-row--open` queda encima de las filas siguientes.
+  - Antes: en escritorio, el botón de opciones de la fila siguiente tapaba parte del menú, y un clic ahí caía en esa fila.
+  - Después: solo sube el disparador del menú, no el elemento que lo envuelve.
+  - Revisa: tu CSS que subía con `z-index` el elemento que envuelve el disparador; ya se puede borrar.
+- Los botones del stepper y los enlaces sociales del pie muestran sus estados como las demás piezas transparentes.
+  - Antes: un botón del stepper presionado se veía igual que con el cursor encima, y los enlaces sociales no cambiaban.
+  - Después: al presionar se pinta el texto al 12 %, y un enlace social pinta el 6 % con el cursor encima.
+  - Revisa: tu CSS que daba esos estados a esas piezas; ya se puede borrar.
+- El stepper, el botón dentro de un campo, la carga de imagen, el aviso con acción y los enlaces sociales del pie muestran el anillo de foco de Telar.
+  - Antes: con el teclado mostraban el anillo del navegador.
+  - Después: muestran un contorno de 1.5 en `line-strong`, a 2 de la pieza.
+  - Revisa: tu CSS que daba un anillo de foco a esas piezas; ya se puede borrar.
+
+### Breaking
+
+- Nada.
+
+### Deprecated
+
+- Nada.
+
+## v0.8.0
+
+### Added
+
+- `CommandPalette`: busca y ejecuta desde un panel con resultados agrupados, acciones, accesos y los últimos tres elegidos; guarda esos recientes en el dispositivo bajo `storageKey`, y responde a `⌘K` y `Ctrl+K` salvo con `shortcut={false}`, que llevan las demás paletas cuando hay más de una en la pantalla.
+- `OnThisPage`: las secciones de una página como riel, como fila que abre una hoja (`compact`) o como barra con avance (`progress`).
+- `CodeBlock`: código con pestañas Svelte y HTML, colores de sintaxis, números de línea y botón de copiar.
+- Los tokens `--code-keyword`, `--code-tag`, `--code-attr` y `--code-string` colorean código en claro y en oscuro.
+- Las clases `t-topbar`, `t-topbar-brand`, `t-topbar--compact` y `t-search` arman la barra superior de un sitio de documentación.
+- `Sheet.headAction` pone una acción a la derecha de la cabecera de una hoja sin check, y `Sheet.doneDisabled` deshabilita el check.
+- `data-hold`, los props `hold`, `triggerHold`, `langHold`, `historyHold` y `closeHold`, y `telar/hold.js` deciden qué enlaces conservan el menú del navegador al mantenerlos presionados.
+- El manual del playground documenta los fundamentos y los componentes, con ejemplos vivos, su código y sus reglas.
+
+### Changed
+
+- Un control que es un enlace ya no abre el menú del navegador al mantenerlo presionado.
+  - Antes: mantener presionado un botón o una pestaña con `href` abría el menú del navegador y, en el iPhone, una vista previa.
+  - Después: los controles de la app que son enlaces no lo abren al tacto, y en Chrome y Safari tampoco se arrastran con el ratón. Los enlaces de texto, las filas y tarjetas de un elemento y las filas anchas lo conservan, y el clic derecho de una computadora sigue funcionando. La lista completa está en «Held links» del README.
+  - Revisa: si en alguno de esos controles se debe poder copiar o abrir aparte el enlace, ponle `data-hold="menu"` o el prop `hold`. Si usas solo las clases, carga `telar/hold.js` para Chrome en Android.
+- La fila de resumen de un `MultiChoice` con más de seis opciones es un botón.
+  - Antes: era un enlace `a.t-dl-row` con `href="#"` y `role="button"`.
+  - Después: es un `button.t-dl-row` con `type="button"`.
+  - Revisa: los estilos y las pruebas que la buscan como `a`, por su `href` o por el atributo `role="button"`.
+- Al cerrar una capa, la página ya no se desplaza cuando regresa el foco.
+  - Antes: el foco volvía a lo que abrió la capa y el navegador podía desplazar la página hasta ahí, aun si otra capa se abría en ese momento.
+  - Después: el foco vuelve sin desplazar la página y, si al cerrar se abre otra capa, esa lo conserva.
+  - Revisa: el código o las pruebas que contaban con que cerrar una capa llevara la página de regreso a lo que la abrió.
+- Cambian los estados de los botones de ícono.
+  - Antes: no se encogían al presionarlos, uno bloqueado respondía al cursor y al presionado, uno `t-iconbtn--solid` o `t-iconbtn--primary` deshabilitado no tenía relleno, uno plano de peligro perdía su rojo con el cursor encima y el anillo de foco del primario no era del color de acento.
+  - Después: se encogen al presionarlos (no si están bloqueados, ocupados o con movimiento reducido), uno bloqueado no cambia, los sólidos y primarios deshabilitados son un círculo gris, el de peligro conserva su rojo y el anillo del primario es de acento.
+  - Revisa: las capturas y las pruebas de estilos de pantallas con botones de ícono.
+- Un grupo con filas de enlace deja 8 de espacio por todos los lados.
+  - Antes: el grupo dejaba 4 arriba y abajo, y 8 a los lados; una fila ordenable no tenía espacio a la izquierda del texto.
+  - Después: son 8 por todos los lados, la fila ordenable deja espacio alrededor del texto y las líneas junto a la fila tocada se ocultan.
+  - Revisa: las capturas y el acomodo que dependa del alto de esos grupos o de la posición de su texto.
+- Cambian los estados de cursor, presionado y foco de menús, hojas de acciones, `Tracker`, filas anchas y `SideNav`.
+  - Antes: varios de esos controles no mostraban uno o más de esos estados.
+  - Después: los muestran, con rojo en las opciones de peligro, y `ActionSheet` deja marcada la opción elegida mientras se va.
+  - Revisa: los estilos propios que hayas puesto encima para cubrir esos estados y las capturas de esas piezas.
+
+### Breaking
+
+- Nada.
+
+### Deprecated
+
+- Nada.
+
+## v0.7.0
+
+### Added
+
+- `DesktopShell`, `SideNav`, `Board`, `Card`, `Toolbar` y `WideRows` arman una pantalla de escritorio.
+- `SidePanel` abre el detalle de un elemento al lado del tablero, en un diálogo centrado o, por debajo de 1024 px, como hoja. En esa hoja no hay botón de opciones ni se llama a `onoptions`.
+- `WeekView` muestra la semana en columnas de días, con sus horas, eventos y control de vistas.
+- `Sheet.doneLabel` termina una hoja con un check en su cabecera, que muestra el indicador de ocupado si guardar tarda más de 300 ms.
+- La clase `t-row--open` abre un elemento al tocar cualquier parte de su fila.
+- Un toast se detiene al mantenerlo presionado y se quita al deslizarlo hacia arriba.
+- Las clases `t-card--wide`, `t-card-desc` y `t-card--feature`, y `CardRow`, muestran tarjetas anchas y destacados.
+
+### Changed
+
+- La foto de la tarjeta con acción (`t-card--sell`) es cuadrada.
+  - Antes: la foto era 4:3.
+  - Después: es 1:1, así que la tarjeta es más alta.
+  - Revisa: el recorte de las fotos de esas tarjetas y las pantallas cuyo acomodo dependa de su alto.
+- `Disclosure` y una hoja que cambia de alto se mueven con un recorte, sin animar su tamaño.
+  - Antes: `Disclosure` animaba su alto con `grid-template-rows`, y una hoja que cambiaba de alto animaba `height`.
+  - Después: un recorte muestra el cambio y lo que sigue a un `Disclosure` se desliza con `transform`. Al abrir o crecer, el tamaño final está desde el primer cuadro; al cerrar o encoger, se aplica cuando termina el movimiento.
+  - Revisa: las pruebas o el código que miden el alto a la mitad del movimiento o esperan esas transiciones.
+- Con movimiento reducido, Telar ya no impone 120 ms a todas las transiciones dentro de `.telar`.
+  - Antes: una regla ponía `transition-duration:120ms !important` a todo lo que estuviera dentro de `.telar`, también a lo del producto.
+  - Después: los tokens `--motion-fast`, `--motion-base`, `--motion-slide` y `--motion-exit` valen 120 ms; las animaciones se siguen apagando.
+  - Revisa: tus transiciones dentro de `.telar` que usan una duración fija en lugar de esos tokens: ahora la conservan con movimiento reducido.
+- Una capa abierta dentro de otra se dibuja al final de la raíz `.telar`.
+  - Antes: se quedaba donde estaba escrita, dentro de la capa que la contenía, y esa capa podía moverla o recortarla.
+  - Después: se mueve al final de la raíz `.telar` más externa. Conserva el tema, el acento, `dir`, `lang` y las propiedades personalizadas puestas en el `style` de sus ancestros, no las que les daba una hoja de estilos. Sus campos con `name` ya no son parte del `<form>` que rodea a la capa de abajo, y sus eventos ya no suben por esos ancestros.
+  - Revisa: los formularios y manejadores de eventos que esperan recibir lo de una capa anidada, las propiedades personalizadas definidas con una clase o un selector, y el CSS y las pruebas que buscan esa capa dentro de la que la abrió.
+- La sección de un `MultiChoice` termina con el check de su cabecera.
+  - Antes: terminaba con un botón principal abajo, con el texto de `doneLabel`.
+  - Después: termina con un check en la cabecera, y `doneLabel` es su nombre accesible, sin texto visible.
+  - Revisa: las pruebas y los estilos que buscan ese botón o su texto.
+- En el teléfono, una sección toma el alto y el lugar de la hoja de abajo.
+  - Antes: el alto de la sección no seguía al de la hoja que tenía debajo.
+  - Después: ocupa el mismo alto y lugar; una abierta desde la página mide su contenido.
+  - Revisa: las capturas y las pruebas que miden una sección abierta sobre una hoja.
+- El primer control de una capa muestra su anillo de foco solo si se usa el teclado.
+  - Antes: al abrir una capa con el dedo o el mouse, el navegador podía dibujar el anillo en el control que recibía el foco.
+  - Después: recibe el foco sin anillo hasta la primera tecla; abierta con el teclado, lo muestra desde que abre.
+  - Revisa: las capturas y los estilos propios que esperan ese anillo al abrir.
+- Una fila arrastrada no sale de su lista.
+  - Antes: en `Sortable`, `SortableLinks` y `EditableList` se podía arrastrar fuera de la lista.
+  - Después: se queda dentro de ella, junto con su error.
+  - Revisa: las pruebas que arrastran una fila más allá de los extremos.
+- `Fab` se pliega moviendo solo `transform`.
+  - Antes: plegarse animaba su `padding` y el ancho máximo de su texto.
+  - Después: tres piezas dibujan su forma; plegado se ve como un círculo de 56, pero el botón conserva su ancho en el layout.
+  - Revisa: las pruebas que usan su ancho para saber si está plegado y el CSS que cambia su borde, fondo o sombra.
+
+### Breaking
+
+- `Sheet.action`: la hoja ya no tiene una acción fija abajo.
+  - Antes: el snippet `action` dibujaba un botón principal de ancho completo, fijo al final de la hoja y dentro de su formulario.
+  - Después: la hoja termina con un check en su cabecera, que aparece con `doneLabel` y envía con `onsubmit` o `formaction`.
+  - Revisa: cada `Sheet` que pasa `action`: usa `doneLabel`. Si usas solo las clases, `telar.css` ya no deja fijo un `t-btn--primary` al final de `t-sheet`.
+- `Sheet.headerEnd`: la cabecera de la hoja ya no recibe contenido a la derecha.
+  - Antes: el snippet `headerEnd` ponía contenido a la derecha de la cabecera.
+  - Después: ese lugar es del check de `doneLabel`.
+  - Revisa: cada `Sheet` que pasa `headerEnd`: lleva sus acciones al cuerpo de la hoja o al menú de la fila del elemento.
+
+### Deprecated
+
+- Nada.
+

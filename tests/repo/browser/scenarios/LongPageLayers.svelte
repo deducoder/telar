@@ -12,9 +12,9 @@
 </script>
 
 <script lang="ts">
-	import Sheet from '../../../../components/Sheet.svelte';
-	import Dialog from '../../../../components/Dialog.svelte';
-	import Toast from '../../../../components/Toast.svelte';
+	import Sheet from '../../../../components/Sheet/Sheet.svelte';
+	import Dialog from '../../../../components/Dialog/Dialog.svelte';
+	import Toast from '../../../../components/Toast/Toast.svelte';
 
 	// A long page of items, scrolled down: the sheet that edits one, a question over it and a notice.
 	let { theme = 'light' }: { theme?: string } = $props();

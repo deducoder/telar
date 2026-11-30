@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ENTRIES, exportsOutsideEntries, lowerDomainsUsingComponents, tokensUsingStyles, undefinedVariables, valuesWrittenByHand } from './layout';
+import { ENTRIES, componentsOutOfPlace, exportsOutsideEntries, helpersOutOfPlace, lowerDomainsUsingComponents, tokensUsingStyles, undefinedVariables, valuesWrittenByHand } from './layout';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const temporary: string[] = [];
@@ -25,12 +25,54 @@ afterEach(() => {
 describe('package manifest', () => {
 	const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
-	it('declares version 0.8.0', () => {
-		expect(pkg.version).toBe('0.8.0');
+	it('declares version 0.9.0', () => {
+		expect(pkg.version).toBe('0.9.0');
 	});
 
 	it('exports only tokens.css, telar.css, the theme boot script and the Svelte components', () => {
 		expect(Object.keys(pkg.exports ?? {}).sort()).toEqual([...ENTRIES].sort());
+	});
+});
+
+describe('components/shared keeps what several components use', () => {
+	it('holds every public helper, the ones for every component and every one that several files use, and no other', () => {
+		expect(helpersOutOfPlace(root)).toEqual([]);
+	});
+
+	it('names the helper that is on the wrong side of shared', () => {
+		const uses = (path: string) => `<script lang="ts">\n\timport { one } from '${path}';\n</script>\n`;
+		const dir = repository({
+			'components/A/A.svelte': uses('../both') + uses('../shared/alone'),
+			'components/B/B.svelte': uses('../both.ts'),
+			'components/both.ts': 'export const one = 1;\n',
+			'components/shared/alone.ts': 'export const one = 1;\n',
+			'components/hold.js': '',
+			'components/deprecated.ts': '',
+			'components/shared/deprecated.ts': ''
+		});
+		expect(helpersOutOfPlace(dir)).toEqual(['components/both.ts', 'components/deprecated.ts', 'components/hold.js', 'components/shared/alone.ts']);
+	});
+});
+
+describe('each component has a folder of its own', () => {
+	it('with its .svelte, its tests in tests/ and the helpers only it uses', () => {
+		expect(componentsOutOfPlace(root)).toEqual([]);
+	});
+
+	it('names the file that is out of its folder', () => {
+		const dir = repository({
+			'components/A/A.svelte': "<script lang=\"ts\">\n\timport { one } from './own';\n\timport { two } from '../B/other';\n</script>\n",
+			'components/A/own.ts': '',
+			'components/A/tests/A.svelte.test.ts': '',
+			'components/A/A.browser.test.ts': '',
+			'components/A/Extra.svelte': '',
+			'components/B/B.svelte': '',
+			'components/B/other.ts': '',
+			'components/C/c.ts': '',
+			'components/Loose.svelte': '',
+			'components/shared/tests/shared.test.ts': ''
+		});
+		expect(componentsOutOfPlace(dir)).toEqual(['components/A/A.browser.test.ts', 'components/A/Extra.svelte', 'components/B/other.ts', 'components/C/c.ts', 'components/Loose.svelte']);
 	});
 });
 

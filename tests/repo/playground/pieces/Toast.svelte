@@ -21,7 +21,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import Toast from '../../../../components/Toast.svelte';
+	import Toast from '../../../../components/Toast/Toast.svelte';
 	// On the phone: hold it to stop its time, drag it up to take it away, let it go early to see it come back. It is shown again from the button.
 	let live = $state<{ id: number; tone: 'ok'; text: string; undoLabel: string; onundo: () => void } | null>(null);
 	let shown = 0;

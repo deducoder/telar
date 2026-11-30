@@ -1,8 +1,8 @@
 <script lang="ts">
-	import DesktopShell from '../../../../components/DesktopShell.svelte';
-	import SideNav from '../../../../components/SideNav.svelte';
-	import SidePanel from '../../../../components/SidePanel.svelte';
-	import Dialog from '../../../../components/Dialog.svelte';
+	import DesktopShell from '../../../../components/DesktopShell/DesktopShell.svelte';
+	import SideNav from '../../../../components/SideNav/SideNav.svelte';
+	import SidePanel from '../../../../components/SidePanel/SidePanel.svelte';
+	import Dialog from '../../../../components/Dialog/Dialog.svelte';
 
 	// A desktop with its navigation, a detail in the side panel and a dialog over all of it.
 	let { theme = 'light' }: { theme?: string } = $props();

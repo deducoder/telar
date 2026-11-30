@@ -1,0 +1,20 @@
+# LazyImage
+
+Imagen de carga diferida que guarda su lugar, con un esqueleto mientras carga y un estado vacío si falla o no existe.
+
+Además acepta los atributos de `<img>`, menos `class`, `loading`, `decoding`, `alt`, `src`.
+
+## Props
+
+| Prop | Tipo | Por omisión | |
+|---|---|---|---|
+| `src` | `string` | | |
+| `alt` | `string` | obligatorio | |
+| `ratio` | `'1x1' \| '4x3' \| '16x9' \| '3x4'` | `'4x3'` | |
+| `eager` | `boolean` | `false` | |
+
+## Tests
+
+| Archivo | Qué prueba |
+|---|---|
+| `tests/LazyImage.svelte.test.ts` | la carga diferida, el esqueleto, el estado vacío y los atributos que pasa (jsdom) |

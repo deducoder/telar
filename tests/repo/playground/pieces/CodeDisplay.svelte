@@ -21,7 +21,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import CodeDisplay from '../../../../components/CodeDisplay.svelte';
+	import CodeDisplay from '../../../../components/CodeDisplay/CodeDisplay.svelte';
 </script>
 
 <State name="Default"><CodeDisplay value="TELAR-4821" label="Tu código" qrLabel="Código QR" copyLabel="Copiar código" /></State>

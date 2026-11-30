@@ -1,7 +1,7 @@
 <script lang="ts">
-	import FlowScreen from '../../../../components/FlowScreen.svelte';
-	import Sheet from '../../../../components/Sheet.svelte';
-	import TabBar from '../../../../components/TabBar.svelte';
+	import FlowScreen from '../../../../components/FlowScreen/FlowScreen.svelte';
+	import Sheet from '../../../../components/Sheet/Sheet.svelte';
+	import TabBar from '../../../../components/TabBar/TabBar.svelte';
 	import { baseSet } from '../../playground/manual/icons/icons';
 
 	// A screen of a phone as the manual shows it, in an iframe of the size of the device: `screen` says which of the screens of the

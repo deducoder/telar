@@ -46,6 +46,14 @@ describe('the properties a transition names', () => {
 	});
 });
 
+describe('the components in folders of their own', () => {
+	it('are read as the ones at the root of components/, without the tests that live with them', () => {
+		const wide = component('', '<div></div>', 'div{transition:width 200ms}');
+		const dir = repository({ 'components/Probe/Probe.svelte': wide, 'components/Probe/tests/Fixture.svelte': wide });
+		expect(animatedLayout(dir)).toEqual(['components/Probe/Probe.svelte: div transition width']);
+	});
+});
+
 describe('the stylesheet', () => {
 	it('names the rule that transitions the width, the height, a margin, a padding, a gap, a grid or a position', () => {
 		const dir = repository({

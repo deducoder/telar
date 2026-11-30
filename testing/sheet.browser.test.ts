@@ -1,0 +1,130 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { sheet } from './index.js';
+import { still } from './still.js';
+
+afterAll(closeHarness);
+
+/** Where the sheet is drawn now, with what its clip hides. */
+const drawn = (page: Awaited<ReturnType<typeof openFixture>>) =>
+	page.raw.locator('.t-sheet').last().evaluate((el) => {
+		const { x, y, width, height } = el.getBoundingClientRect();
+		return { x, y, width, height, clip: getComputedStyle(el).clipPath };
+	});
+
+describe('the sheet helper of telar/testing', () => {
+	for (const width of [360, 1280]) {
+		it(`comes back from opened() with the sheet where it stays, ${width} px wide`, async () => {
+			const page = await openFixture('SheetMotionFixture', { width });
+			const panel = sheet(page.raw, 'Title');
+			await page.raw.click('#open');
+			await panel.opened();
+			const at = await drawn(page);
+			await page.raw.waitForTimeout(700);
+			expect(await drawn(page)).toEqual(at);
+			await page.close();
+		});
+	}
+
+	it('waits for a sheet that grows, and for a section that comes in over it', async () => {
+		const page = await openFixture('SheetMotionFixture');
+		const panel = sheet(page.raw, 'Title');
+		await page.raw.click('#open');
+		await panel.opened();
+		for (const [button, title] of [
+			['#grow', 'Title'],
+			['#open-section', 'Section']
+		]) {
+			await page.raw.click(button);
+			await sheet(page.raw, title).opened();
+			const at = await drawn(page);
+			await page.raw.waitForTimeout(700);
+			expect(await drawn(page), title).toEqual(at);
+		}
+		await page.close();
+	});
+
+	it('closes it with the button of its head, and waits until it is gone', async () => {
+		const page = await openFixture('SheetMotionFixture');
+		const panel = sheet(page.raw);
+		await page.raw.click('#open');
+		await panel.opened();
+		await panel.close();
+		await panel.closed();
+		expect(await page.raw.locator('[role="dialog"]').count()).toBe(0);
+		await page.close();
+	});
+
+	it('ends it with the check of its head', async () => {
+		const page = await openFixture('SheetFormFixture');
+		const panel = sheet(page.raw, 'Title');
+		await panel.opened();
+		await panel.root.getByLabel('Name').fill('Ana');
+		await panel.done();
+		expect(await page.raw.evaluate(() => (window as unknown as { __submitted: number }).__submitted)).toBe(1);
+		await page.close();
+	});
+
+	it('does not guess which one is meant when it has no title and there are two', async () => {
+		const page = await openFixture('SheetMotionFixture');
+		await page.raw.click('#open');
+		await sheet(page.raw, 'Title').opened();
+		await page.raw.click('#open-section');
+		await sheet(page.raw, 'Section').opened();
+		await expect(sheet(page.raw, undefined, { timeout: 1000 }).close()).rejects.toThrow('strict mode violation');
+		await expect(sheet(page.raw, undefined, { timeout: 1000 }).closed()).rejects.toThrow('strict mode violation');
+		await sheet(page.raw, 'Section').close();
+		await sheet(page.raw, 'Section').closed();
+		await page.close();
+	});
+
+	it('does not take a piece that left the page for one at rest', async () => {
+		const page = await openFixture('SheetFormFixture');
+		await page.raw.evaluate(() => {
+			const leaving = document.body.appendChild(document.createElement('div'));
+			leaving.id = 'leaving';
+			leaving.textContent = 'bye';
+			leaving.animate({ opacity: [1, 0] }, { duration: 5000 });
+			setTimeout(() => leaving.remove(), 100);
+		});
+		await expect(still(page.raw.locator('#leaving'), { timeout: 800, what: 'the piece' })).rejects.toThrow();
+		await page.close();
+	});
+
+	it('comes back or fails on its own while the clock of the test is stopped', async () => {
+		const page = await openFixture('SheetFormFixture');
+		await sheet(page.raw, 'Title').opened();
+		await page.raw.clock.install({ time: 0 });
+		await page.raw.clock.pauseAt(1000);
+		await sheet(page.raw, 'Title', { timeout: 2000 }).opened();
+		await page.close();
+	}, 15000);
+
+	it('takes a timeout of 0 as no limit, as Playwright does', async () => {
+		const page = await openFixture('SheetFormFixture');
+		await sheet(page.raw, 'Title', { timeout: 0 }).opened();
+		await page.close();
+	});
+
+	it('says what did not happen when a piece never comes to rest', async () => {
+		const page = await openFixture('SheetFormFixture');
+		await page.raw.locator('.t-sheet').evaluate((el) => el.animate({ opacity: [1, 0.9] }, { duration: 60000 }));
+		await expect(sheet(page.raw, 'Title', { timeout: 600 }).opened()).rejects.toThrow('telar/testing: the sheet did not come to rest');
+		await page.close();
+	});
+
+	it('says what did not happen when the time ends during a look, and keeps the error of Playwright when it never saw the piece', async () => {
+		const page = await openFixture('SheetFormFixture');
+		const moving = page.raw.locator('.t-sheet');
+		await moving.evaluate((el) => el.animate({ opacity: [1, 0.9] }, { duration: 60000 }));
+		const nothing = page.raw.locator('#nothing');
+		// Its first looks are of the piece; the next one runs out of time as one does under load, with the error of Playwright itself
+		const late = (seen: number) => {
+			let looks = 0;
+			return { evaluate: (...[run, arg, options]: Parameters<typeof moving.evaluate>) => (++looks > seen ? nothing.evaluate(run, arg, { timeout: 1 }) : moving.evaluate(run, arg, options)) } as unknown as typeof moving;
+		};
+		await expect(still(late(1), { timeout: 600, what: 'the piece' })).rejects.toThrow('telar/testing: the piece did not come to rest in 600 ms');
+		await expect(still(late(0), { timeout: 600, what: 'the piece' })).rejects.toThrow('locator.evaluate: Timeout 1ms exceeded');
+		await page.close();
+	});
+});

@@ -1,0 +1,128 @@
+import { execFileSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { basename, join, relative } from 'node:path';
+import { buildTokensCss } from '../../tokens/css';
+import { declaredProps } from './components-readme';
+
+/** Where the files of the package are read from: the working tree or a tag. */
+export interface Tree {
+	files(): string[];
+	read(path: string): string | undefined;
+}
+
+export const worktree = (root: string): Tree => ({
+	files: () =>
+		readdirSync(root, { recursive: true, withFileTypes: true })
+			.filter((entry) => entry.isFile())
+			.map((entry) => relative(root, join(entry.parentPath, entry.name)))
+			.filter((path) => !path.startsWith('node_modules/') && !path.startsWith('dist/') && !path.startsWith('.git/')),
+	read: (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : undefined)
+});
+
+export const tagged = (root: string, tag: string): Tree => ({
+	files: () => execFileSync('git', ['ls-tree', '-r', '--name-only', tag], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean),
+	read: (path) => {
+		try {
+			return execFileSync('git', ['show', `${tag}:${path}`], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] });
+		} catch {
+			return undefined;
+		}
+	}
+});
+
+/** The highest `vX.Y.Z` tag of the repository: what the next version is compared with. */
+export function lastTag(root: string): string {
+	const tags = execFileSync('git', ['tag', '--list', 'v*'], { cwd: root, encoding: 'utf8' }).split('\n').filter((one) => /^v\d+\.\d+\.\d+$/.test(one));
+	if (!tags.length) throw new Error('The repository has no version tag to compare the public API with: fetch the tags (`git fetch --tags`)');
+	return tags.sort((a, b) => { const [x, y] = [a, b].map((one) => one.slice(1).split('.').map(Number)); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; }).at(-1)!;
+}
+
+/**
+ * What a product can rely on, one line per name (the internal classes too, as such, so that a class that turns internal is told apart from one that is gone): the name is how a changelog says it, and the value is what a change of type shows in.
+ * `t-btn` is a class, `--surface` a token, `Sheet.onsubmit` a prop of a component, `./hold.js` an export of the package and
+ * `accent:jade` and `pair:sobria` the ids of an accent and of a type pair.
+ */
+export function publicApi(tree: Tree): Map<string, string> {
+	const api = new Map<string, string>();
+	const pieces = tree.read('styles/pieces.json');
+	if (pieces) {
+		const scopes = JSON.parse(pieces) as string[] | Record<string, 'public' | 'internal'>;
+		// A list says nothing of the scope: its classes only have to stay. A map says which ones a product can rely on and which are internal
+		for (const name of Array.isArray(scopes) ? scopes : Object.keys(scopes)) api.set(name, Array.isArray(scopes) ? 'class:unscoped' : `class:${scopes[name]}`);
+	}
+	const tokens = tree.read('tokens/tokens.json');
+	if (tokens) {
+		for (const found of buildTokensCss(JSON.parse(tokens) as never).matchAll(/(--[a-z0-9-]+):/g)) api.set(found[1], 'token');
+		const parsed = JSON.parse(tokens) as { color: { accents: { name: string }[] }; type: { pairs: { name: string }[] } };
+		for (const accent of parsed.color.accents) api.set(`accent:${accent.name}`, 'accent');
+		for (const pair of parsed.type.pairs) api.set(`pair:${pair.name}`, 'pair');
+	}
+	const pack = tree.read('package.json');
+	if (pack) for (const name of Object.keys((JSON.parse(pack) as { exports?: Record<string, unknown> }).exports ?? {})) api.set(name, 'export');
+	for (const path of tree.files()) {
+		if (!path.startsWith('components/') || !path.endsWith('.svelte') || path.split('/').includes('tests') || path.endsWith('.d.ts')) continue;
+		const component = basename(path, '.svelte');
+		for (const prop of declaredProps(tree.read(path) ?? '')) api.set(`${component}.${prop.name}`, `prop:${prop.optional ? '?' : ''}${prop.type}`);
+	}
+	return api;
+}
+
+export interface Change {
+	name: string;
+	kind: 'removed' | 'retyped';
+}
+
+/** What a product could have relied on and no longer can: a name that is gone, or a prop that is another type. */
+export function breaks(before: Map<string, string>, after: Map<string, string>): Change[] {
+	return [...before].flatMap(([name, kind]): Change[] => {
+		if (kind === 'class:internal') return [];
+		if (!after.has(name) || (kind === 'class:public' && after.get(name) !== 'class:public')) return [{ name, kind: 'removed' }];
+		return kind.startsWith('prop:') && after.get(name) !== kind ? [{ name, kind: 'retyped' }] : [];
+	});
+}
+
+/** One version of the changelog: the name each item of its lists starts with, between backticks. */
+export interface Entry {
+	version: string | 'unreleased';
+	breaking: string[];
+	deprecated: string[];
+}
+
+/** The `## vX.Y.Z` (or `## Unreleased`) sections of a changelog, with the names of its `### Breaking` and `### Deprecated` lists. */
+export function readChangelog(text: string): Entry[] {
+	return text
+		.split(/^## /m)
+		.slice(1)
+		.map((part): Entry => {
+			const heading = part.slice(0, part.indexOf('\n')).trim();
+			const names = (list: string) => {
+				const body = part.split(/^### /m).find((one) => one.startsWith(`${list}\n`)) ?? '';
+				return [...body.matchAll(/^[-*] `([^`]+)`/gm)].map((found) => found[1]);
+			};
+			return { version: /^unreleased$/i.test(heading) ? 'unreleased' : heading.replace(/^v/, '').split(/\s/)[0], breaking: names('Breaking'), deprecated: names('Deprecated') };
+		});
+}
+
+/** What fails when the version of the package has no section in the changelog: a release that would not say what it changes. */
+export const missingVersion = (changelog: string, version: string): string | undefined =>
+	readChangelog(changelog).some((one) => one.version === version) ? undefined : `package.json is at v${version} and CHANGELOG.md has no \`## v${version}\` section`;
+
+const newer = (a: string, b: string) => {
+	const [x, y] = [a, b].map((one) => one.split('.').map(Number));
+	return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+};
+
+/**
+ * Where a release would break a product without saying so: what it removes or changes and the changelog of the version does not list under
+ * Breaking, and what it removes and no earlier version listed under Deprecated. `released` is the version of the tag it is compared with:
+ * the Breaking list that counts is the one of `unreleased` and of every version after it, and the Deprecated lists that count are the ones of
+ * the versions up to it.
+ */
+export function unannounced(changes: Change[], changelog: Entry[], released: string): string[] {
+	const breaking = new Set(changelog.filter((one) => one.version === 'unreleased' || newer(one.version, released) > 0).flatMap((one) => one.breaking));
+	const deprecated = new Set(changelog.filter((one) => one.version !== 'unreleased' && newer(one.version, released) <= 0).flatMap((one) => one.deprecated));
+	return changes.flatMap(({ name, kind }) => [
+		...(breaking.has(name) ? [] : [`\`${name}\` is ${kind} and the changelog does not list it under Breaking`]),
+		...(kind === 'removed' && !deprecated.has(name) ? [`\`${name}\` is removed and no earlier version listed it under Deprecated`] : [])
+	]);
+}

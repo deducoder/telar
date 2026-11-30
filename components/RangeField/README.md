@@ -1,0 +1,28 @@
+# RangeField
+
+Dos campos para un inicio y un final, con un solo error cuando el final no va después del inicio.
+
+## Props
+
+| Prop | Tipo | Por omisión | |
+|---|---|---|---|
+| `start` | `string` | `''` | enlazable |
+| `end` | `string` | `''` | enlazable |
+| `startLabel` | `string` | obligatorio | |
+| `endLabel` | `string` | obligatorio | |
+| `separator` | `string` | obligatorio | |
+| `error` | `string` | obligatorio | |
+| `submitted` | `boolean` | `false` | |
+| `type` | `HTMLInputAttributes['type']` | `'text'` | |
+
+## Snippets
+
+| Snippet | |
+|---|---|
+| `icon` | opcional |
+
+## Tests
+
+| Archivo | Qué prueba |
+|---|---|
+| `tests/RangeField.svelte.test.ts` | los dos campos y cuándo aparece o se quita el error (jsdom) |

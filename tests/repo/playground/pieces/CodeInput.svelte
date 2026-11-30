@@ -19,7 +19,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import CodeInput from '../../../../components/CodeInput.svelte';
+	import CodeInput from '../../../../components/CodeInput/CodeInput.svelte';
 </script>
 
 <State name="Empty"><CodeInput length={4} label="Código de verificación" inputmode="numeric" /></State>

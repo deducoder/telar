@@ -9,7 +9,7 @@
 			'Copied'
 		],
 		checks: {
-			'Default': '.t-codeblock:not(.t-codeblock--compact) > .t-codeblock-head > .t-codeblock-tabs[role="tablist"] + .t-codeblock-file',
+			'Default': '.t-codeblock:not(.t-codeblock--compact) > .t-codeblock-head > .t-codeblock-tabs[role="tablist"] + .t-codeblock-title > .t-codeblock-file',
 			'Compact': '.t-codeblock.t-codeblock--compact pre .ln > i',
 			'Svelte only': '.t-codeblock:not(:has([role="tablist"])) pre[role="region"]',
 			'Copied': '.t-codeblock-copied[role="status"]'
@@ -22,7 +22,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import CodeBlock from '../../../../components/CodeBlock.svelte';
+	import CodeBlock from '../../../../components/CodeBlock/CodeBlock.svelte';
 
 	const svelte = `<script>
   import OptionGroup from 'telar/components/OptionGroup.svelte';

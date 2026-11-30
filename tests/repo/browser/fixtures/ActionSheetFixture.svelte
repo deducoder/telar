@@ -1,8 +1,8 @@
 <script lang="ts">
-	import ActionSheet from '../../../../components/ActionSheet.svelte';
+	import ActionSheet from '../../../../components/ActionSheet/ActionSheet.svelte';
 
 	/** `states` adds a destructive option and one that is off; `reopen` makes the product open the sheet again inside `onselect`. */
-	let { theme = 'light', closed = false, states = false, reopen = false }: { theme?: string; closed?: boolean; states?: boolean; reopen?: boolean } = $props();
+	let { theme = 'light', closed = false, states = false, reopen = false, reason = '' }: { theme?: string; closed?: boolean; states?: boolean; reopen?: boolean; reason?: string } = $props();
 	let open = $state(!closed);
 	let chosen = $state('');
 </script>
@@ -17,7 +17,7 @@
 		actions={[
 			{ value: 'a', label: 'First' },
 			{ value: 'b', label: 'Second' },
-			...(states ? [{ value: 'c', label: 'Third', off: true }, { value: 'd', label: 'Delete', danger: true }] : [])
+			...(states ? [{ value: 'c', label: 'Third', off: true, reason: reason || undefined }, { value: 'd', label: 'Delete', danger: true }] : [])
 		]}
 		onselect={(value) => {
 			chosen = value;

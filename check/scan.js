@@ -1,0 +1,107 @@
+// What a product has to change for a version of Telar: its files are read line by line and nothing is written. It is plain
+// JavaScript because it runs from `node_modules` of the product, where Node does not run TypeScript.
+import { readdir, readFile, realpath, stat } from 'node:fs/promises';
+import { join } from 'node:path';
+import { passedProps } from './props.js';
+
+/**
+ * A public name that is gone or is going: `t-x` a class, `--x` a token, `accent:x` and `pair:x` ids, `./x.js` a file of
+ * the package and `Component.prop` a prop.
+ * @typedef {{ name: string, replacedBy: string, removedIn: string, state: 'removed' | 'deprecated' }} Gone
+ * @typedef {{ gone: Gone[], internal: string[] }} Names
+ * @typedef {{ file: string, line: number, name: string, reason: string }} Use
+ * @typedef {{ file: string, why: string }} Unreadable
+ */
+
+const READ = /\.(svelte|html|css|scss|sass|less|pcss|postcss|styl|[cm]?[jt]sx?|vue|astro|svx|mdx)$/;
+/** What a product installs or generates, which it does not write. */
+const SKIPPED = new Set(['node_modules', '.svelte-kit', '.git']);
+/** What a package builds, beside its `package.json`. Anywhere else the name is of its own code: a route `routes/build`. */
+const BUILT = new Set(['dist', 'build']);
+
+/**
+ * The files of a folder, through its links too: code shared between packages is often linked in. Each folder is read once.
+ * @returns {Promise<string[]>}
+ */
+async function filesOf(path, seen = new Set()) {
+	if (!(await stat(path)).isDirectory()) return [path];
+	const real = await realpath(path);
+	if (seen.has(real)) return [];
+	seen.add(real);
+	const found = [];
+	const entries = await readdir(path, { withFileTypes: true });
+	const isPackage = entries.some((entry) => entry.name === 'package.json');
+	// The folders of the tree before the links, so a file is named by its own place when it has one
+	for (const entry of entries.sort((a, b) => Number(a.isSymbolicLink()) - Number(b.isSymbolicLink()))) {
+		const at = join(path, entry.name);
+		const target = entry.isSymbolicLink() ? await stat(at).catch(() => undefined) : entry;
+		if (!target) continue;
+		if (!target.isDirectory()) {
+			if (READ.test(entry.name)) found.push(at);
+		} else if (!SKIPPED.has(entry.name) && !(BUILT.has(entry.name) && isPackage)) found.push(...(await filesOf(at, seen)));
+	}
+	return found;
+}
+
+const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** How a product writes a name: whole, so a class of its own that only contains it does not count. */
+function written(name) {
+	const [kind, id] = name.split(':');
+	// An id is the value of its attribute: in markup, in `setAttribute` and as a property of an object
+	if (id !== undefined) {
+		const key = kind === 'accent' ? '(?:data-accent|(?<![\\w-])accent)' : '(?:data-type|dataset\\.type)';
+		const value = `${literal(id)}(?![\\w-])`;
+		// Given or compared, or one of the two of a condition
+		const given = `\\s*(?:[=!]==?|[=:,])\\s*[{\\s]*["'\`]?${value}`;
+		const chosen = `\\s*[=:,]\\s*\\{?[^;,{}\\n]*\\?[^;,}\\n]*["'\`]${value}`;
+		return new RegExp(`${key}["'\\]]*(?:${given}|${chosen})`);
+	}
+	if (name.startsWith('./')) return new RegExp(`(?<![\\w-])telar/${literal(name.slice(2))}(?![\\w-])`);
+	return new RegExp(`(?<![\\w-])${literal(name)}(?![\\w-])`);
+}
+
+const PROP = /^[A-Z]\w*\.\w+$/;
+
+const INTERNAL = 'is an internal piece of Telar: take it out of your markup, CSS and tests';
+
+const reasonOf = ({ state, removedIn, replacedBy }) => `${state === 'removed' ? 'is removed' : 'is deprecated and removed'} in v${removedIn}: use ${replacedBy}`;
+
+/**
+ * The uses in `paths` (files or folders) of what Telar removes or deprecates and of its internal pieces, and the files that
+ * could not be read.
+ * @param {string[]} paths
+ * @param {Names} names
+ * @returns {Promise<{ uses: Use[], unreadable: Unreadable[] }>}
+ */
+export async function scan(paths, names) {
+	const files = [...new Set((await Promise.all(paths.map((path) => filesOf(path)))).flat())].sort();
+	// A class that is both internal and going is told once, as going: that one has a replacement
+	const going = new Set(names.gone.map((one) => one.name));
+	const wanted = [
+		...names.gone.filter((one) => !PROP.test(one.name)).map((one) => ({ name: one.name, reason: reasonOf(one) })),
+		...names.internal.filter((name) => !going.has(name)).map((name) => ({ name, reason: INTERNAL }))
+	].map((one) => ({ ...one, pattern: written(one.name) }));
+	const props = new Map(names.gone.filter((one) => PROP.test(one.name)).map((one) => [one.name, reasonOf(one)]));
+	/** @type {Use[]} */
+	const uses = [];
+	/** @type {Unreadable[]} */
+	const unreadable = [];
+	for (const file of files) {
+		const source = await readFile(file, 'utf8');
+		/** @type {Use[]} */
+		const here = [];
+		source.split('\n').forEach((text, at) => {
+			for (const { name, reason, pattern } of wanted) if (pattern.test(text)) here.push({ file, line: at + 1, name, reason });
+		});
+		if (props.size && file.endsWith('.svelte')) {
+			try {
+				for (const { name, line } of await passedProps(source)) if (props.has(name)) here.push({ file, line, name, reason: props.get(name) });
+			} catch (error) {
+				unreadable.push({ file, why: error.message.split('\n')[0] });
+			}
+		}
+		uses.push(...here.sort((a, b) => a.line - b.line));
+	}
+	return { uses, unreadable };
+}

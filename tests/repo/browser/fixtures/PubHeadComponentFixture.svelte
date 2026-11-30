@@ -1,5 +1,5 @@
 <script lang="ts">
-	import PubHead from '../../../../components/PubHead.svelte';
+	import PubHead from '../../../../components/PubHead/PubHead.svelte';
 
 	let { theme = 'light', history = '1' }: { theme?: string; history?: string } = $props();
 </script>

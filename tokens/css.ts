@@ -27,7 +27,7 @@ function lightValues(tokens: Token[]): Variable[] {
 	}));
 }
 
-function defaults(tokens: Tokens): Variable[] {
+function defaults(tokens: Tokens, aliases: Record<string, string>): Variable[] {
 	const product = tokens.motion.product.flatMap((token) =>
 		token.name === 'toast'
 			? Object.entries(token.value as Record<string, string>).map(([kind, seconds]) => ({ name: `toast-${kind}`, value: seconds }))
@@ -45,6 +45,8 @@ function defaults(tokens: Tokens): Variable[] {
 		...lightValues(tokens.motion.editorial),
 		...['serif', 'sans', 'mono'].map((family) => ({ name: `font-${family}`, value: String(tokens.type.families[family]) })),
 		...Object.entries(tokens.type.roles).map(([name, value]) => ({ name, value: references(value).replace(/var\(--(serif|sans|mono)\)/g, 'var(--font-$1)') })),
+		// A deprecated token is its replacement for one version: it takes the value the replacement has where it is read, in light and in dark
+		...Object.entries(aliases).map(([old, replacement]) => ({ name: old.replace(/^--/, ''), value: `var(${replacement})` })),
 	];
 }
 
@@ -103,8 +105,8 @@ const pairRules = (tokens: Tokens) =>
 		)
 		.join('');
 
-/** The text of dist/tokens.css: one variable per token of tokens.json, the dark values of the color tokens apart. */
-export function buildTokensCss(tokens: Tokens): string {
+/** The text of dist/tokens.css: one variable per token of tokens.json, the dark values of the color tokens apart, and one per deprecated token (`aliases`: the old name and the one that replaces it, with their `--`). */
+export function buildTokensCss(tokens: Tokens, aliases: Record<string, string> = {}): string {
 	const dark = darkValues(tokens);
-	return `/* Generated from tokens/tokens.json by tokens/build.ts. Do not edit by hand. */\n${block('.telar', defaults(tokens))}${pairRules(tokens)}${block(OWN_DARK, dark)}${block(INHERITS_DARK, dark)}@media (prefers-color-scheme:dark){\n${block(FOLLOWS_SYSTEM_DARK, dark)}}\n${block(INHERITS_LIGHT_INSIDE_DARK, lightPairedValues(tokens))}${accentRules(tokens)}`;
+	return `/* Generated from tokens/tokens.json by tokens/build.ts. Do not edit by hand. */\n${block('.telar', defaults(tokens, aliases))}${pairRules(tokens)}${block(OWN_DARK, dark)}${block(INHERITS_DARK, dark)}@media (prefers-color-scheme:dark){\n${block(FOLLOWS_SYSTEM_DARK, dark)}}\n${block(INHERITS_LIGHT_INSIDE_DARK, lightPairedValues(tokens))}${accentRules(tokens)}`;
 }

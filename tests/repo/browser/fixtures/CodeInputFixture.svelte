@@ -1,5 +1,5 @@
 <script lang="ts">
-	import CodeInput from '../../../../components/CodeInput.svelte';
+	import CodeInput from '../../../../components/CodeInput/CodeInput.svelte';
 
 	let { length = 6, theme = 'light' }: { length?: number; theme?: string } = $props();
 </script>

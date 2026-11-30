@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Days from '../../../../components/Days.svelte';
+	import Days from '../../../../components/Days/Days.svelte';
 
 	let { theme = 'light', selected = '1,3' }: { theme?: string; selected?: string } = $props();
 	let value = $state(selected ? selected.split(',').map(Number) : []);

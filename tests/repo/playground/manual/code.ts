@@ -60,7 +60,7 @@ export function exampleOfDemo(source: string, file: string): Example {
 
 function build(source: string, body: string, file: string): Example {
 	const script = /<script lang="ts">([\s\S]*?)<\/script>/.exec(source.replace(/<script lang="ts" module>[\s\S]*?<\/script>/, ''))?.[1] ?? '';
-	const all = statements(script).filter((one) => !/\$props\(\)/.test(one.text) && !(one.import && !/\/components\/[A-Za-z]+\.svelte$/.test(one.import.from)));
+	const all = statements(script).filter((one) => !/\$props\(\)/.test(one.text) && !(one.import && !/\/components\/([A-Za-z]+)\/\1\.svelte$/.test(one.import.from)));
 
 	// What the markup uses, and what that uses in turn
 	const used = new Set<string>();

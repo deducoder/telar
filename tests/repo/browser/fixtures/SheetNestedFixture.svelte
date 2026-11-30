@@ -1,6 +1,6 @@
 <script lang="ts">
-	import MultiChoice from '../../../../components/MultiChoice.svelte';
-	import Sheet from '../../../../components/Sheet.svelte';
+	import MultiChoice from '../../../../components/MultiChoice/MultiChoice.svelte';
+	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 	let open = $state(true);

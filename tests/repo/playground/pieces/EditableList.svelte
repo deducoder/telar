@@ -19,7 +19,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import EditableList from '../../../../components/EditableList.svelte';
+	import EditableList from '../../../../components/EditableList/EditableList.svelte';
 </script>
 
 <State name="With items"><EditableList rows={[{ id: 'r1', name: 'Elemento uno', amount: '45' }, { id: 'r2', name: 'Elemento dos', amount: '55' }, { id: 'r3', name: '', amount: 'abc', error: { field: 'amount', text: 'Escribe un monto con números' } }].slice(0, 2)} nameLabel="Nombre" amountLabel="Monto" moveLabel="Mover" removeLabel="Quitar" addLabel="Agregar elemento" prefix="$" help="Puedes ordenar y quitar los elementos." announce={(row, pos, total) => row.name + ", posición " + pos + " de " + total} /></State>

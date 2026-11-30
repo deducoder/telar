@@ -5,7 +5,7 @@
 <script lang="ts">
 	import FoundationPage from '../../foundations/FoundationPage.svelte';
 	import Modes from '../../Modes.svelte';
-	import Tooltip from '../../../../../../components/Tooltip.svelte';
+	import Tooltip from '../../../../../../components/Tooltip/Tooltip.svelte';
 	import See from '../../foundations/See.svelte';
 	import { tokens } from '../../color/color';
 	import { tokens as foundations } from '../../foundations/foundations';

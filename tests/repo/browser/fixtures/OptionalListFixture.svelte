@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { createRawSnippet } from 'svelte';
-	import OptionalList from '../../../../components/OptionalList.svelte';
+	import OptionalList from '../../../../components/OptionalList/OptionalList.svelte';
 
 	let { theme = 'light', folded = '' }: { theme?: string; folded?: string } = $props();
 	const body = createRawSnippet(() => ({ render: () => '<p style="margin:0">Onions, tomato, lettuce</p>' }));

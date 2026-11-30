@@ -1,0 +1,75 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openFixture, behaviorThemes } from '../../../tests/repo/browser/harness';
+
+afterAll(closeHarness);
+
+for (const theme of behaviorThemes) {
+	describe(`Identity (${theme})`, () => {
+		it('keeps 80 characters with no spaces inside 390 and breaks them', async () => {
+			const page = await openFixture('IdentityFixture', { theme, width: 390, height: 600, props: { long: '1' } });
+			try {
+				expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+				const column = await page.rect('.t-ident');
+				for (const selector of ['.t-ident h2', '.t-ident p']) {
+					const box = await page.rect(selector);
+					expect(Math.round(box.width), selector).toBeLessThanOrEqual(Math.round(column.width));
+					expect(box.height, selector).toBeGreaterThan(36);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('is a centered column: photo of 120 round, name 16 below, line 8 below', async () => {
+			const page = await openFixture('IdentityFixture', { theme, width: 360, height: 600 });
+			try {
+				const photo = await page.rect('.t-ident-img');
+				const name = await page.rect('.t-ident h2');
+				const line = await page.rect('.t-ident p');
+				const column = await page.rect('.t-ident');
+				expect(Math.round(photo.width)).toBe(120);
+				expect(Math.round(photo.height)).toBe(120);
+				expect(parseFloat((await page.style('.t-ident-img', ['borderTopLeftRadius'])).borderTopLeftRadius)).toBeGreaterThanOrEqual(60);
+				expect(Math.round(name.top - photo.bottom)).toBe(16);
+				expect(Math.round(line.top - name.bottom)).toBe(8);
+				for (const box of [photo]) expect(Math.round(box.left + box.width / 2)).toBe(Math.round(column.left + column.width / 2));
+				const h2 = await page.style('.t-ident h2', ['fontSize', 'lineHeight', 'textAlign']);
+				expect(h2).toEqual({ fontSize: '28px', lineHeight: '36px', textAlign: 'center' });
+				const p = await page.style('.t-ident p', ['fontSize', 'lineHeight']);
+				expect(p).toEqual({ fontSize: '16px', lineHeight: '24px' });
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('leaves 16 from the photo to the name for the owner too, with no help in between', async () => {
+			const page = await openFixture('IdentityFixture', { theme, width: 360, height: 600, props: { owner: '1' } });
+			try {
+				const photo = await page.rect('.t-ident .t-upload');
+				const name = await page.rect('.t-ident h2');
+				expect(Math.round(name.top - photo.bottom)).toBe(16);
+				expect(await page.raw.locator('.t-ident .t-help').count()).toBe(0);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('gives the owner a round upload of the same size and place as the public photo', async () => {
+			const pub = await openFixture('IdentityFixture', { theme, width: 360, height: 600 });
+			const owner = await openFixture('IdentityFixture', { theme, width: 360, height: 600, props: { owner: '1' } });
+			try {
+				const a = await pub.rect('.t-ident-img');
+				const b = await owner.rect('.t-ident .t-upload');
+				expect([Math.round(b.width), Math.round(b.height), Math.round(b.left), Math.round(b.top)]).toEqual([
+					Math.round(a.width),
+					Math.round(a.height),
+					Math.round(a.left),
+					Math.round(a.top)
+				]);
+			} finally {
+				await pub.close();
+				await owner.close();
+			}
+		});
+	});
+}

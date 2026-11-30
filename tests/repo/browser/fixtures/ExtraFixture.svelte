@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Stepper from '../../../../components/Stepper.svelte';
+	import Stepper from '../../../../components/Stepper/Stepper.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 	let value = $state(0);

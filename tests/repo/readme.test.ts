@@ -1,7 +1,9 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { componentSources, components as componentsOf } from './components';
+import { declaredProps } from './components-readme';
 import { INLINE_PIECES } from './playground/inline';
 import { offCanvas } from './playground/manual/components';
 
@@ -83,7 +85,7 @@ describe('README says how a product installs and uses Telar', () => {
 	});
 
 	it('shows the install of the tag that is current and how a CI loads the deploy key before npm ci', () => {
-		expect(install).toContain('telar.git#v0.8.0');
+		expect(install).toContain('telar.git#v0.9.0');
 		expect(install).toMatch(/webfactory\/ssh-agent@/);
 		expect(install).toContain('ssh-private-key: ${{ secrets.TELAR_DEPLOY_KEY }}');
 		const workflow = install.slice(install.indexOf('webfactory/ssh-agent@'));
@@ -148,19 +150,28 @@ describe('README says how to set the mode before the first paint', () => {
 	});
 });
 
+describe('README names the files of the package where they are', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('has every file it tells a product to copy from node_modules/telar', () => {
+		const paths = [...readme.matchAll(/node_modules\/telar\/([\w./-]+\w)/g)].map((found) => found[1]);
+		expect(paths.length).toBeGreaterThanOrEqual(2);
+		expect(paths.filter((path) => !existsSync(join(root, path)))).toEqual([]);
+	});
+});
+
 describe('README says how to import each component and which texts the product passes', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 	const components = section(readme, 'Components');
-	const names = readdirSync(join(root, 'components'))
-		.filter((file) => file.endsWith('.svelte'))
-		.map((file) => file.replace('.svelte', ''))
-		.sort();
+	const files = new Map(componentsOf(root).map(({ name, path }) => [name, path]));
+	const names = [...files.keys()].sort();
 
 	/** The props of a component that the product has to pass: the ones with no `?`, children aside. */
 	function requiredProps(name: string): string[] {
-		const source = readFileSync(join(root, 'components', `${name}.svelte`), 'utf8');
-		const body = source.match(/interface Props[^{]*\{([\s\S]*?)\n\t\}/)?.[1] ?? '';
-		return [...body.matchAll(/^\t\t(\w+): /gm)].map((match) => match[1]).filter((prop) => prop !== 'children');
+		const source = readFileSync(join(root, 'components', files.get(name)!), 'utf8');
+		return declaredProps(source)
+			.filter((prop) => !prop.optional && prop.name !== 'children')
+			.map((prop) => prop.name);
 	}
 
 	/** The text of one component: from its `### Name` to the next heading. */
@@ -215,7 +226,7 @@ describe('README says how to import each component and which texts the product p
 	});
 
 	it('names only classes that telar.css has in the CSS-only pieces', () => {
-		const pieces: string[] = JSON.parse(readFileSync(join(root, 'styles', 'pieces.json'), 'utf8'));
+		const pieces: string[] = Object.keys(JSON.parse(readFileSync(join(root, 'styles', 'pieces.json'), 'utf8')));
 		const cssOnly = section(readme, 'CSS-only pieces');
 		const classes = [...cssOnly.matchAll(/`(t-[a-z0-9_-]*[a-z0-9])`/g)].map((match) => match[1]);
 		expect(classes.length).toBeGreaterThan(0);
@@ -319,6 +330,18 @@ describe('README lists the scenarios to review on the iPhone before a release', 
 
 	it('gives every scenario marked device at least one step to follow', () => {
 		for (const { name, steps } of device) expect(steps.length, name).toBeGreaterThan(0);
+	});
+});
+
+describe('README says when the captures are compared', () => {
+	const captures = section(readFileSync(join(root, 'README.md'), 'utf8'), 'Capturas');
+
+	it('says the Visual workflow is launched by hand on develop before each release, which does not go on when it fails', () => {
+		expect(captures).toMatch(/a mano el workflow `Visual`/);
+		expect(captures).toMatch(/sobre `develop`, antes de cada release/);
+		expect(captures).toMatch(/Si falla, el release no sigue/);
+		expect(captures).toContain('gh workflow run Visual --ref develop');
+		expect(captures).not.toMatch(/en cada push a `develop`/i);
 	});
 });
 
@@ -681,7 +704,7 @@ describe('README says how the menu of the manual is made', () => {
 	it('says each page names its family, where the families are listed and which they are', () => {
 		expect(readme).toContain('exporta `page` con su `title`, su `group` (Start, Foundations o Components), su `family` y su `order` (su lugar en la familia; Start no lleva familia)');
 		expect(readme).toContain('Las familias y su orden están en un solo lugar, `families` de `tests/repo/playground/manual/routes.ts`');
-		expect(readme).toContain('en Foundations, Color, Tipografía, Forma y movimiento, y Pantallas y accesibilidad; en Components, Acciones y entrada, Contenido, Capas y avisos, y Estructura');
+		expect(readme).toContain('en Foundations, Color, Tipografía, Forma y movimiento, Pantallas y accesibilidad, y Contrato; en Components, Acciones y entrada, Contenido, Capas y avisos, y Estructura');
 	});
 
 	it('says the two sections fold, one open at a time, and how the menu opens', () => {
@@ -775,7 +798,7 @@ describe('README lists the CSS-only pieces and points to the manual for their ma
 	it('names the pieces of the table that also have a component, which exists', () => {
 		expect(pieces).toContain('No tienen componente, salvo Button (`Button`), Public page header (`PubHead`) y Card with actions (`Card`); de esas tres, aquí van sus clases.');
 		expect(pieces).not.toContain('contenedores: no tienen componente');
-		expect(readdirSync(join(root, 'components'))).toEqual(expect.arrayContaining(['Button.svelte', 'PubHead.svelte', 'Card.svelte']));
+		expect(componentSources(root).map(({ name }) => name)).toEqual(expect.arrayContaining(['Button.svelte', 'PubHead.svelte', 'Card.svelte']));
 	});
 
 	it('draws every class of the table in one of those places', () => {
@@ -784,5 +807,89 @@ describe('README lists the CSS-only pieces and points to the manual for their ma
 		const classes = pieces.split('\n').filter((line) => line.startsWith('|')).flatMap((line) => [...line.matchAll(/`(t-[\w-]+)`/g)].map((found) => found[1]));
 		expect(classes.length).toBeGreaterThan(50);
 		expect(classes.filter((name) => !new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(drawn))).toEqual([]);
+	});
+});
+
+describe('README says where the tests of a component live', () => {
+	const tests = section(readFileSync(join(root, 'README.md'), 'utf8'), 'Tests');
+
+	it('in the tests/ folder of the component, or of shared', () => {
+		expect(tests).toContain('`components/<Nombre>/tests/`');
+		expect(tests).toContain('`components/shared/tests/`');
+		expect(tests).not.toContain('viven junto a cada archivo');
+	});
+});
+
+describe('README says Telar does not publish a change that breaks without announcing it', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('names what is compared, with what and where the announcement goes', () => {
+		expect(text).toContain('Telar no publica un cambio que rompe sin anunciarlo');
+		expect(text).toContain('`tests/repo/api.test.ts` compara lo público de `develop` con el último tag');
+		expect(text).toContain('lista Breaking del `CHANGELOG.md`');
+		expect(text).toContain('sin haber estado antes en Deprecated');
+		expect(text).toContain('`git fetch --tags`');
+	});
+});
+
+describe('README says a public name is deprecated for one version before it is removed', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says how a prop, a class and a token keep working, and what warns', () => {
+		expect(text).toContain('Un nombre público se depreca en una versión y se quita en la siguiente');
+		expect(text).toContain('`deprecated({ component, name, replacement, removedIn })` de `components/shared/deprecated.ts`');
+		expect(text).toContain('avisa una sola vez en consola, solo en desarrollo');
+		expect(text).toContain('en producción no avisa');
+		expect(text).toContain('`styles/deprecated.json`');
+		expect(text).toContain('`tokens/deprecated.json`');
+		expect(text).toContain('`--old:var(--new)`');
+		expect(text).toContain('`tests/repo/deprecation.test.ts` falla');
+	});
+});
+
+describe('README says where a product reads what a version changes', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('names the changelog, the page of the manual and what each change says', () => {
+		expect(text).toContain('Qué cambia en cada versión está en `CHANGELOG.md` y en la página Changes del manual');
+		expect(text).toContain('`Antes:`, `Después:` y `Revisa:`');
+		expect(text).toContain('`tests/repo/changelog.test.ts`');
+	});
+});
+
+
+describe('README says how a product checks its code before it upgrades', () => {
+	const text = section(readFileSync(join(root, 'README.md'), 'utf8'), 'Check before you upgrade');
+
+	it('says how to run telar-check, with the new version installed', () => {
+		expect(text).toContain('npx telar-check src tests');
+		expect(text).toContain('versión nueva');
+		expect(text).toContain('no cambia ningún archivo');
+	});
+
+	it('says what each exit code means', () => {
+		for (const code of ['`0`', '`1`', '`2`']) expect(text, code).toContain(code);
+	});
+
+	it('says what it does not see', () => {
+		for (const limit of ['{...props}', '`t-btn--${variant}`', 'componente propio']) expect(text, limit).toContain(limit);
+	});
+});
+
+describe('README says how a product tests its screens with telar/testing', () => {
+	const text = () => section(readFileSync(join(root, 'README.md'), 'utf8'), 'Test your product');
+
+	it('says what a product tests and what it leaves to Telar', () => {
+		for (const one of ['su lógica', 'sus textos', 'una prueba de humo por pantalla', 'colores', 'medidas', 'movimiento']) expect(text(), one).toContain(one);
+	});
+
+	it('counts telar/testing among what the package publishes', () => {
+		const readme = readFileSync(join(root, 'README.md'), 'utf8');
+		expect(readme.split('\n').find((line) => line.startsWith('El paquete publica solo'))).toMatch(/seis entradas.*`telar\/testing`/);
+	});
+
+	it('shows the import and names every helper', () => {
+		expect(text()).toContain("from 'telar/testing'");
+		for (const one of ['sheet(', 'fab(', 'toast(', 'menu(', 'actionSheet(', 'tabBar(']) expect(text(), one).toContain(`\`${one}`);
 	});
 });

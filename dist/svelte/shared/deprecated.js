@@ -1,0 +1,15 @@
+const told = new Set();
+/** Whether the product runs in development, the only place where a deprecated prop warns. The tests of production turn it off. */
+export const mode = { development: Boolean(import.meta.env?.DEV) };
+/** Warns, once and only in development, that a prop is deprecated. The component keeps working with the old name. */
+export function deprecated({ component, name, replacement, removedIn }) {
+    if (!mode.development)
+        return;
+    const key = `${component}.${name}`;
+    if (told.has(key))
+        return;
+    told.add(key);
+    console.warn(`${component}: \`${name}\` is deprecated, use \`${replacement}\`; it is removed in v${removedIn}.`);
+}
+/** Lets a prop warn again: for the tests, which share one page. */
+export const forgetDeprecations = () => told.clear();

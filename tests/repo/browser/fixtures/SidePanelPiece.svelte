@@ -1,7 +1,7 @@
 <script lang="ts">
-	import DesktopShell from '../../../../components/DesktopShell.svelte';
-	import SideNav from '../../../../components/SideNav.svelte';
-	import SidePanel from '../../../../components/SidePanel.svelte';
+	import DesktopShell from '../../../../components/DesktopShell/DesktopShell.svelte';
+	import SideNav from '../../../../components/SideNav/SideNav.svelte';
+	import SidePanel from '../../../../components/SidePanel/SidePanel.svelte';
 
 	// The detail of an element as the gallery of SidePanel shows it, in a frame of its own width: whether it is the panel, the dialog or
 	// a sheet depends on the width of the window it is in, so each state of the piece mounts this page inside an iframe.
@@ -36,17 +36,15 @@
 	</SidePanel>
 {/snippet}
 
-<div class="telar" data-theme={theme} style="width:100vw;height:100vh">
+<!-- The family and the color of the text, set on the themed box as a product does: the content of the sheet and the dialog inherits them -->
+<div class="telar" data-theme={theme} style="width:100vw;height:100vh;font-family:var(--font-text);color:var(--text)">
 	<DesktopShell title="Elementos" {nav} {panel}>
 		<div class="t-board" style="height:300px"></div>
 	</DesktopShell>
 </div>
 
 <style>
-	/* The sheet and the dialog are layers that leave the .telar box: the page itself carries the font and the color. */
 	:global(body) {
 		margin: 0;
-		font-family: var(--font-text);
-		color: var(--text);
 	}
 </style>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import CommandPalette from '../../../../components/CommandPalette.svelte';
+	import CommandPalette from '../../../../components/CommandPalette/CommandPalette.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 	let open = $state(false);

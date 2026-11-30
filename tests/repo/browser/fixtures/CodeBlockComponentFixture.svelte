@@ -1,5 +1,5 @@
 <script lang="ts">
-	import CodeBlock from '../../../../components/CodeBlock.svelte';
+	import CodeBlock from '../../../../components/CodeBlock/CodeBlock.svelte';
 
 	let { theme = 'light', compact = false, both = true }: { theme?: string; compact?: boolean | string; both?: boolean | string } = $props();
 	const on = (value: boolean | string) => value === true || value === 'true';

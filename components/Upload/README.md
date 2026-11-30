@@ -1,0 +1,43 @@
+# Upload
+
+Carga de una imagen, cuadrada o redonda, con vista previa, avance y error.
+
+## Props
+
+| Prop | Tipo | Por omisión | |
+|---|---|---|---|
+| `image` | `string` | | |
+| `progress` | `number` | | |
+| `error` | `string` | `''` | |
+| `centered` | `boolean` | `false` | |
+| `round` | `boolean` | `false` | |
+| `retryLabel` | `string` | | |
+| `hint` | `string` | | |
+| `accept` | `string` | obligatorio | |
+| `maxBytes` | `number` | `Infinity` | |
+| `emptyLabel` | `string` | obligatorio | |
+| `editLabel` | `string` | obligatorio | |
+| `editAriaLabel` | `string` | obligatorio | |
+| `chooseAnotherLabel` | `string` | obligatorio | |
+| `removeLabel` | `string` | obligatorio | |
+| `progressLabel` | `string` | obligatorio | |
+| `rejectedText` | `string` | obligatorio | |
+
+## Events
+
+| Evento | Firma |
+|---|---|
+| `onselect` | `(file: File) => void` |
+| `onremove` | `() => void` |
+
+## Internal pieces
+
+- `Menu`: las acciones sobre la imagen
+
+## Tests
+
+| Archivo | Qué prueba |
+|---|---|
+| `tests/Upload.svelte.test.ts` | los estados, los archivos rechazados, el menú y la variante redonda (jsdom) |
+| `tests/Upload.browser.test.ts` | la posición de la foto de perfil |
+| `tests/UploadRound.browser.test.ts` | el dibujo de la carga redonda y de la barra de avance |

@@ -1,9 +1,10 @@
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -62,9 +63,54 @@ describe('a product that installs Telar by its tag', () => {
 			.map((entry) => join(entry.parentPath, entry.name).slice(installed.length + 1))
 			.sort();
 		const published = files.filter((file) => !['package.json', 'README.md'].includes(file));
-		expect(published.filter((file) => !file.startsWith('dist/svelte/'))).toEqual(['dist/tokens.css', 'styles/telar.css']);
+		expect(published.filter((file) => !file.startsWith('dist/svelte/'))).toEqual([
+			'check/names.js',
+			'check/props.js',
+			'check/removed.json',
+			'check/scan.js',
+			'check/telar-check.js',
+			'dist/tokens.css',
+			'styles/deprecated.json',
+			'styles/pieces.json',
+			'styles/telar.css',
+			'testing/fab.js',
+			'testing/index.d.ts',
+			'testing/index.js',
+			'testing/menu.js',
+			'testing/sheet.js',
+			'testing/still.js',
+			'testing/tab-bar.js',
+			'testing/toast.js',
+			'tokens/deprecated.json'
+		]);
 		expect(published.some((file) => file.includes('.test.'))).toBe(false);
-		expect(existsSync(join(installed, 'tokens'))).toBe(false);
+		expect(readdirSync(join(installed, 'tokens'))).toEqual(['deprecated.json']);
+	});
+
+	it('imports the helpers of its tests from telar/testing, with their types', () => {
+		const run = execFileSync(process.execPath, ['--input-type=module', '-e', `import * as testing from '${pkg.name}/testing'; console.log(Object.keys(testing).join())`], { cwd: consumer, encoding: 'utf8' });
+		expect(run.trim().split(',').sort()).toEqual(['actionSheet', 'fab', 'menu', 'sheet', 'tabBar', 'toast']);
+		// The Playwright a product has: the types of the helpers speak of its pages
+		symlinkSync(join(root, 'node_modules', 'playwright-core'), join(consumer, 'node_modules', 'playwright-core'), 'dir');
+		const file = join(consumer, 'screen.spec.ts');
+		writeFileSync(file, `import { sheet } from '${pkg.name}/testing';\nimport type { Page } from 'playwright-core';\nexport const smoke = async (page: Page) => { const edit = sheet(page, 'Editar'); await edit.opened(); await edit.done(); await edit.closed(); };\n`);
+		const program = ts.createProgram([file], { module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, target: ts.ScriptTarget.ES2022, strict: true, noEmit: true, skipLibCheck: true, types: [] });
+		expect(ts.getPreEmitDiagnostics(program).map((one) => ts.flattenDiagnosticMessageText(one.messageText, ' '))).toEqual([]);
+	});
+
+	it('checks its own code with npx telar-check', () => {
+		// The Svelte a product has: telar-check reads its pages with that compiler
+		symlinkSync(join(root, 'node_modules', 'svelte'), join(consumer, 'node_modules', 'svelte'), 'dir');
+		mkdirSync(join(consumer, 'src'));
+		writeFileSync(join(consumer, 'src', 'page.svelte'), "<script>\n\timport Sheet from 'telar/components/Sheet.svelte';\n</script>\n<Sheet headerEnd={x} />\n");
+		const check = () => spawnSync('npx', ['--no-install', 'telar-check', 'src'], { cwd: consumer, encoding: 'utf8' });
+		const used = check();
+		expect(used.stdout, used.stderr).toContain('src/page.svelte:4  Sheet.headerEnd is removed in v0.7.0');
+		expect(used.status).toBe(1);
+		writeFileSync(join(consumer, 'src', 'page.svelte'), '<p class="t-btn">Ir</p>\n');
+		const clean = check();
+		expect(clean.stdout, clean.stderr).toBe('telar-check: nothing to change.\n');
+		expect(clean.status).toBe(0);
 	});
 
 	it('runs no script of Telar when it installs', () => {

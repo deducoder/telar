@@ -1,5 +1,5 @@
 <script>
-	import OnThisPage from '../../../../../../components/OnThisPage.svelte';
+	import OnThisPage from '../../../../../../components/OnThisPage/OnThisPage.svelte';
 
 	const sections = [
 		{ id: 'ejemplo-introduccion', title: 'Introducción' },

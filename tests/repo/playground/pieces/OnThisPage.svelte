@@ -20,7 +20,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import OnThisPage from '../../../../components/OnThisPage.svelte';
+	import OnThisPage from '../../../../components/OnThisPage/OnThisPage.svelte';
 
 	// The headings of the page are the ones this gallery draws under each state: the list says which of them is on screen
 	const rail = [

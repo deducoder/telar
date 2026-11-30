@@ -21,7 +21,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import Upload from '../../../../components/Upload.svelte';
+	import Upload from '../../../../components/Upload/Upload.svelte';
 </script>
 
 <State name="Empty"><Upload accept="image/*" emptyLabel="Agregar foto" editLabel="Cambiar" editAriaLabel="Cambiar foto" chooseAnotherLabel="Elegir otra" removeLabel="Quitar foto" progressLabel="Subiendo foto" rejectedText="Ese archivo no es una imagen" hint="JPG o PNG, hasta 5 MB" /></State>

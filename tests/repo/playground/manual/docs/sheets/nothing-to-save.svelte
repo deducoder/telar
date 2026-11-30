@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Sheet from '../../../../../../components/Sheet.svelte';
+	import Sheet from '../../../../../../components/Sheet/Sheet.svelte';
 
 	let open = $state(false);
 	let saved = $state('Elemento uno');

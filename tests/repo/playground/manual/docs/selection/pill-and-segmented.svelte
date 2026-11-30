@@ -1,5 +1,5 @@
 <script lang="ts">
-	import OptionGroup from '../../../../../../components/OptionGroup.svelte';
+	import OptionGroup from '../../../../../../components/OptionGroup/OptionGroup.svelte';
 
 	let vista = $state('dia');
 </script>

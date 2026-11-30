@@ -17,7 +17,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import Tracker from '../../../../components/Tracker.svelte';
+	import Tracker from '../../../../components/Tracker/Tracker.svelte';
 	const frame = 'position:relative;height:120px;width:100%;overflow:hidden;transform:translateZ(0);border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface)';
 </script>
 

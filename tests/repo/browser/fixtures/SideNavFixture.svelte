@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SideNav from '../../../../components/SideNav.svelte';
+	import SideNav from '../../../../components/SideNav/SideNav.svelte';
 
 	let { theme = 'light', collapsed = '' }: { theme?: string; collapsed?: string } = $props();
 	const groups = [

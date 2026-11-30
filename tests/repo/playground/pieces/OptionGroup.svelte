@@ -19,7 +19,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import OptionGroup from '../../../../components/OptionGroup.svelte';
+	import OptionGroup from '../../../../components/OptionGroup/OptionGroup.svelte';
 </script>
 
 <State name="Segmented"><OptionGroup kind="segmented" label="Vista" value="l" options={[{ value: 'm', label: 'Día' }, { value: 'l', label: 'Semana' }, { value: 'd', label: 'Mes' }]} /></State>

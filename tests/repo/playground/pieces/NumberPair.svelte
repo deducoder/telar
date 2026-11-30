@@ -17,7 +17,7 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
-	import NumberPair from '../../../../components/NumberPair.svelte';
+	import NumberPair from '../../../../components/NumberPair/NumberPair.svelte';
 </script>
 
 <State name="Default"><NumberPair first={4} second={2} firstLabel="Lleva" secondLabel="Paga" decreaseLabel="Menos" increaseLabel="Más" help="Paga 2 de cada 4. Lo que paga no puede pasar de lo que lleva." /></State>

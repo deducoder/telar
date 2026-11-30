@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'svelte/compiler';
+import { componentSources } from './components';
 
 /**
  * What a transition or an animation of Telar may change (12 Motion: only transform, opacity or a clip; never height, width,
@@ -323,13 +324,13 @@ export function animatedLayout(root: string): string[] {
 		const wrapped = `<style>${source}</style>`;
 		add(`styles/${name}`, inStyle((parseSource(wrapped, name).css as Node).children, wrapped));
 	}
-	const components = readdirSync(join(root, 'components')).filter((name) => /\.(svelte|ts)$/.test(name) && !/\.test\.ts$/.test(name) && !/\.d\.ts$/.test(name));
-	for (const name of components) {
-		const source = readFileSync(join(root, 'components', name), 'utf8');
+	const components = componentSources(root).filter(({ name }) => /\.(svelte|ts)$/.test(name));
+	for (const { name, path } of components) {
+		const source = readFileSync(join(root, 'components', path), 'utf8');
 		const ast = parseSource(name.endsWith('.svelte') ? source : `<script module lang="ts">${source}</script>`, name);
 		const list = inScript(ast);
 		if (ast.css) list.push(...inStyle((ast.css as Node).children, name.endsWith('.svelte') ? source : ''));
-		add(`components/${name}`, list);
+		add(`components/${path}`, list);
 	}
 	return found;
 }

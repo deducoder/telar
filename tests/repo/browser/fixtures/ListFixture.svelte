@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Toolbar from '../../../../components/Toolbar.svelte';
-	import WideRows from '../../../../components/WideRows.svelte';
+	import Toolbar from '../../../../components/Toolbar/Toolbar.svelte';
+	import WideRows from '../../../../components/WideRows/WideRows.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 	const views = [

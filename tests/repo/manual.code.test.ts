@@ -32,8 +32,8 @@ describe('the Svelte of an example is read from the file of its piece', () => {
 		const source = [
 			'<script lang="ts">',
 			"\timport State from '../State.svelte';",
-			"\timport Thing from '../../../../components/Thing.svelte';",
-			"\timport Other from '../../../../components/Other.svelte';",
+			"\timport Thing from '../../../../components/Thing/Thing.svelte';",
+			"\timport Other from '../../../../components/Other/Other.svelte';",
 			"\tconst base = 'a';",
 			'\tconst full = `${base}b`;',
 			'\tlet on = $state(false);',
@@ -52,7 +52,7 @@ describe('the Svelte of an example is read from the file of its piece', () => {
 	});
 
 	it('writes TypeScript in the script only when the lines use types', () => {
-		const source = ['<script lang="ts">', "\timport Thing from '../../../../components/Thing.svelte';", '\tlet node = $state<HTMLElement>();', '</script>', '<State name="A"><Thing bind:this={node} /></State>'].join('\n');
+		const source = ['<script lang="ts">', "\timport Thing from '../../../../components/Thing/Thing.svelte';", '\tlet node = $state<HTMLElement>();', '</script>', '<State name="A"><Thing bind:this={node} /></State>'].join('\n');
 		expect(exampleOf(source, 'A')!.svelte.startsWith('<script lang="ts">')).toBe(true);
 	});
 

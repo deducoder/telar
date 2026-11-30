@@ -1,5 +1,5 @@
 <script lang="ts">
-	import WeekView from '../../../../components/WeekView.svelte';
+	import WeekView from '../../../../components/WeekView/WeekView.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 	const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];

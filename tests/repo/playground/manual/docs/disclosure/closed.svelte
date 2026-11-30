@@ -1,5 +1,5 @@
 <script>
-	import Disclosure from '../../../../../../components/Disclosure.svelte';
+	import Disclosure from '../../../../../../components/Disclosure/Disclosure.svelte';
 </script>
 
 <Disclosure title="Terminadas hoy" count={12}>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import CodeDisplay from '../../../../components/CodeDisplay.svelte';
+	import CodeDisplay from '../../../../components/CodeDisplay/CodeDisplay.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 </script>
