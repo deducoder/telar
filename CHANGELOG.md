@@ -36,6 +36,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: un botón del stepper presionado se veía igual que con el cursor encima, y los enlaces sociales no cambiaban.
   - Después: al presionar se pinta el texto al 12 %, y un enlace social pinta el 6 % con el cursor encima.
   - Revisa: tu CSS que daba esos estados a esas piezas; ya se puede borrar.
+- El stepper, el botón dentro de un campo, la carga de imagen, el aviso con acción y los enlaces sociales del pie muestran el anillo de foco de Telar.
+  - Antes: con el teclado mostraban el anillo del navegador.
+  - Después: muestran un contorno de 1.5 en `line-strong`, a 2 de la pieza.
+  - Revisa: tu CSS que daba un anillo de foco a esas piezas; ya se puede borrar.
 
 ### Breaking
 
