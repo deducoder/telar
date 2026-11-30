@@ -2,8 +2,7 @@ name: Visual
 run-name: Visual
 
 on:
-  push:
-    branches: [develop]
+  workflow_dispatch:
 
 permissions:
   contents: read

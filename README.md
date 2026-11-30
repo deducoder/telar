@@ -831,7 +831,7 @@ Lo que se prepara a mano una sola vez, antes del primer lanzamiento del workflow
 
 ## Capturas
 
-El workflow `Visual` corre en cada push a `develop`: dibuja la galería de cada pieza (`tests/repo/playground/pieces/`) en claro y en oscuro, a 390 y 1280 px de ancho y solo en Chromium, y la compara sin tolerancia con su captura aprobada de `tests/repo/visual/approved/`. Un píxel distinto, una captura que falta o una aprobada que ya no corresponde a ninguna pieza hacen fallar la comparación. No publica nada.
+La comparación se hace al lanzar a mano el workflow `Visual`, no en cada push: se lanza sobre `develop`, antes de cada release (Actions > Visual > Run workflow, o `gh workflow run Visual --ref develop`). Si falla, el release no sigue hasta corregir el cambio o aprobar la captura. El workflow dibuja la galería de cada pieza (`tests/repo/playground/pieces/`) en claro y en oscuro, a 390 y 1280 px de ancho y solo en Chromium, y la compara sin tolerancia con su captura aprobada de `tests/repo/visual/approved/`. Un píxel distinto, una captura que falta o una aprobada que ya no corresponde a ninguna pieza hacen fallar la comparación. No publica nada.
 
 Las capturas dependen del navegador y del sistema, así que se toman siempre en la imagen `mcr.microsoft.com/playwright` de la versión de Playwright instalada; hace falta Docker (en WSL, la integración de Docker Desktop). Los scripts montan en el contenedor el `node_modules` del equipo, así que solo se admiten Linux y WSL x64. Las familias IBM Plex salen de `tests/repo/visual/families/` (licencia OFL, junto a ellas) y no de Google Fonts. `npm test` no corre la comparación.
 
