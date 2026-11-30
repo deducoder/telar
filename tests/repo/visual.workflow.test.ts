@@ -12,9 +12,9 @@ const playwright = (createRequire(import.meta.url)('playwright/package.json') as
 const image = `mcr.microsoft.com/playwright:v${playwright}-noble`;
 
 describe('the Visual workflow', () => {
-	it('runs on every push to develop and on no other event', () => {
+	it('runs only when it is launched by hand, on no push or any other event', () => {
 		expect(workflow()).toMatch(/^name: Visual$/m);
-		expect(workflow()).toMatch(/^on:\n {2}push:\n {4}branches: \[develop\]\n\npermissions:/m);
+		expect(workflow()).toMatch(/^on:\n {2}workflow_dispatch:\n\npermissions:/m);
 	});
 
 	it('compares inside the image of the installed Playwright, the same one the captures are approved in', () => {

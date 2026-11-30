@@ -333,6 +333,18 @@ describe('README lists the scenarios to review on the iPhone before a release', 
 	});
 });
 
+describe('README says when the captures are compared', () => {
+	const captures = section(readFileSync(join(root, 'README.md'), 'utf8'), 'Capturas');
+
+	it('says the Visual workflow is launched by hand on develop before each release, which does not go on when it fails', () => {
+		expect(captures).toMatch(/a mano el workflow `Visual`/);
+		expect(captures).toMatch(/sobre `develop`, antes de cada release/);
+		expect(captures).toMatch(/Si falla, el release no sigue/);
+		expect(captures).toContain('gh workflow run Visual --ref develop');
+		expect(captures).not.toMatch(/en cada push a `develop`/i);
+	});
+});
+
 describe('README says how to open the playground and the harness on a phone', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 	const playground = section(readme, 'Playground');
