@@ -753,39 +753,110 @@
 		if (captured) drop(event.clientY - startY, performance.now() - startAt);
 	}
 
+	// With the keyboard a sheet on a phone is held from its top, at the height it had: a layout that Safari shrinks does not move it.
+	const still = $derived(stage && covered > 0);
+	const aside = $derived(!section && sections.open > 0);
+	// What holds a sheet of a phone to the screen: from its top with the keyboard, and from the bottom edge of what is seen.
+	const anchor = $derived(still ? `top:${EXTENDED_TOP}px;bottom:auto;height:${rest - EXTENDED_TOP}px` : lift ? `bottom:${lift}px` : '');
+
+	/** A sheet of a phone as the box of an expanded one moved with `transform`: `at` is how far down it sits. */
+	function staged(pad: string, at: string, side: string, duration: string, curve: string) {
+		return [
+			anchor,
+			lift ? `height:calc(100dvh - ${EXTENDED_TOP}px - ${lift}px)` : '',
+			`--shift:${at}`,
+			// The body leaves room for what the screen hides: the part of a medium sheet below the screen, and the keyboard.
+			`--sheet-pad:${covered ? `calc(${pad} + ${covered}px)` : pad}`,
+			`--move-time:${duration}`,
+			`--move-curve:${curve}`,
+			`transform:translate(${side},var(--shift))`,
+			'transition:transform var(--move-time) var(--move-curve)'
+		]
+			.filter(Boolean)
+			.join(';');
+	}
+
+	// Safari of an iPhone paints its bottom bar with what reaches the bottom edge of the screen. The box of a medium sheet moved
+	// down with `transform` ends below the screen, and the bar takes the veil behind it. At rest, with nothing moving it, a
+	// medium sheet is placed instead from where its top is to the bottom edge, with no transform: on the screen it looks the
+	// same; with the keyboard it keeps that box, held from its top as an expanded one is. Anything that moves it (a hand,
+	// growing, a section that steps aside, closing) first puts it back as the moved box where it rests, in the same frame,
+	// and moves it from there.
+	// The panel that has settled: a new panel (the sheet opened again) always starts as the moved box.
+	let settledOn = $state<HTMLElement>();
+	const settled = $derived(settledOn !== undefined && settledOn === sheetPanel);
+	const restful = $derived(open && stage && !(section && handed) && level === 'half' && shift === undefined && !aside);
+	const MEDIUM_PAD = 'var(--sheet-medium)';
+
+	/** Whether an animation of the panel is moving it and will end: a transition of its transform or an entrance with `translate`. */
+	function moves(animation: Animation) {
+		if (animation.playState !== 'running') return false;
+		if (animation.effect?.getComputedTiming().endTime === Infinity) return false;
+		if ('transitionProperty' in animation) return ['transform', 'translate'].includes((animation as CSSTransition).transitionProperty);
+		const frames = (animation.effect as KeyframeEffect | null)?.getKeyframes?.() ?? [];
+		return frames.some((frame) => 'transform' in frame || 'translate' in frame);
+	}
+
+	$effect(() => {
+		const panel = sheetPanel;
+		if (!panel) {
+			settledOn = undefined;
+			return;
+		}
+		if (!restful) {
+			if (!untrack(() => settled)) return;
+			// Written here, not left to the layout, so what moves next starts from the moved box in this same frame.
+			panel.style.cssText = staged(MEDIUM_PAD, MEDIUM_PAD, '0px', '0s', 'linear');
+			void panel.offsetHeight;
+			settledOn = undefined;
+			return;
+		}
+		// It settles once what moves it has ended: the entrance, a slide back or the spring of a hand. Where that cannot be
+		// known (no Web Animations), it stays the moved box.
+		if (untrack(() => settled) || !panel.getAnimations) return;
+		let alive = true;
+		const wait = () => {
+			if (!alive) return;
+			const moving = panel.getAnimations().filter(moves);
+			if (!moving.length) {
+				settledOn = panel;
+				return;
+			}
+			void Promise.all(moving.map((animation) => animation.finished.catch(() => undefined))).then(() => requestAnimationFrame(wait));
+		};
+		// Svelte starts an entrance a microtask after the panel is drawn: the first look is a frame later, when it runs.
+		const first = requestAnimationFrame(wait);
+		return () => {
+			alive = false;
+			cancelAnimationFrame(first);
+		};
+	});
+
 	// A drag follows the finger with no transition; letting go, growing and stepping aside to a section
 	// use the 400 slide of 05b Sheets.
 	const layout = $derived.by(() => {
 		if (desktop) {
 			return 'left:50%;right:auto;bottom:auto;top:50%;width:560px;max-width:100%;max-height:calc(100% - 48px);transform:translate(-50%,-50%);border-radius:var(--radius-block)';
 		}
-		// With the keyboard a sheet on a phone is held from its top, at the height it had: a layout that Safari shrinks does not move it.
-		const still = stage && covered > 0;
-		const bottom = still ? `top:${EXTENDED_TOP}px;bottom:auto;height:${rest - EXTENDED_TOP}px` : lift ? `bottom:${lift}px` : '';
 		const duration = shift !== undefined ? '0s' : 'var(--motion-slide)';
 		const curve = `var(${sprung ? '--spring' : '--ease-out'})`;
-		if (stage) {
-			const pad = level === 'full' ? '0px' : 'var(--sheet-medium)';
-			const at = shift !== undefined ? `${shift}px` : pad;
-			const aside = !section && sections.open > 0 && shift === undefined ? '-100%' : '0px';
+		if (stage && settled) {
 			return [
-				bottom,
-				lift ? `height:calc(100dvh - ${EXTENDED_TOP}px - ${lift}px)` : '',
-				`--shift:${at}`,
-				// The body leaves room for what the screen hides: the part of a medium sheet below the screen, and the keyboard.
-				`--sheet-pad:${covered ? `calc(${pad} + ${covered}px)` : pad}`,
-				`--move-time:${duration}`,
-				`--move-curve:${curve}`,
-				`transform:translate(${aside},var(--shift))`,
-				'transition:transform var(--move-time) var(--move-curve)'
-			]
-				.filter(Boolean)
-				.join(';');
+				`top:calc(${EXTENDED_TOP}px + ${MEDIUM_PAD})`,
+				still ? `bottom:auto;height:calc(${rest - EXTENDED_TOP}px - ${MEDIUM_PAD})` : `bottom:${lift}px;height:auto`,
+				`--sheet-pad:${covered}px`,
+				'transform:none',
+				'transition:none'
+			].join(';');
+		}
+		if (stage) {
+			const pad = level === 'full' ? '0px' : MEDIUM_PAD;
+			return staged(pad, shift !== undefined ? `${shift}px` : pad, aside && shift === undefined ? '-100%' : '0px', duration, curve);
 		}
 		return [
-			bottom,
+			anchor,
 			size === 'half' ? (lift ? `max-height:min(66.67%, calc(100% - ${lift}px))` : 'max-height:66.67%') : '',
-			!section && sections.open > 0 ? 'transform:translateX(-100%)' : '',
+			aside ? 'transform:translateX(-100%)' : '',
 			`transition:transform ${duration} ${curve}`
 		]
 			.filter(Boolean)
@@ -836,7 +907,10 @@
 	$effect(() => {
 		void size;
 		const panel = bounds?.closest<HTMLElement>('[role="dialog"]');
-		if (!panel) {
+		// A sheet of a phone is as tall at medium as expanded: only where it sits changes, and nothing is clipped. Its box at
+		// rest (`settled`) is shorter only because it stops at the bottom edge. A window that stops being a phone one measures
+		// its height again, so its next change of size is clipped.
+		if (!panel || stage) {
 			settle();
 			height = 0;
 			return;
