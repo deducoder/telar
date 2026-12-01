@@ -570,6 +570,16 @@ La navegación lateral de escritorio (`t-sidenav`), dentro de `DesktopShell`. Ab
 
 Sin `collapsed`, la navegación nace abierta desde 1280 y plegada de 1024 a 1279, salvo que haya una elección guardada en `storageKey` en este dispositivo; solo el botón guarda la elección. Un producto que fija `collapsed` (por ejemplo para dar lugar a un panel lateral y devolverla como estaba al cerrarlo) no guarda nada, y `collapsed` se puede enlazar con `bind:`. Plegar o abrir no anima el ancho (12 Motion): el ancho nuevo rige desde el primer cuadro, lo que está a su lado ya está donde terminará, y un recorte (`clip-path`, 200 ms con `--ease-out`) va del ancho que tenía al que tiene; al plegar, la caja anterior se mantiene hasta que el recorte la lleva a 72. El ancho que tenía se mide justo antes de cambiar y no al montar, porque Safari puede montar la pantalla antes de aplicar sus estilos. Con movimiento reducido el ancho cambia sin animación.
 
+### LinkSelector
+
+```js
+import LinkSelector from "telar/components/LinkSelector.svelte";
+```
+
+Textos del producto: `label` y el `label` de cada enlace en `links`.
+
+Un control segmentado hecho de enlaces, para cambiar entre páginas hermanas sin escribir CSS. Cada enlace lleva `href` y `label`. `current` es el índice del enlace de la página que se ve: ese enlace lleva `aria-current="page"` y el indicador está sobre él. Sin `current`, en una página que no es de ninguno de sus enlaces, no hay indicador. Sin JavaScript la página la dibuja el servidor y su enlace ya sale marcado.
+
 ### TabBar
 
 ```js

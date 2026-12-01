@@ -12,7 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
-- Nada todavía.
+- `LinkSelector`: un selector de enlaces con su indicador incluido, para cambiar entre páginas sin escribir CSS.
 
 ### Changed
 
