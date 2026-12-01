@@ -26,7 +26,7 @@ describe('the sheet helper of telar/testing', () => {
 		});
 	}
 
-	it('waits for a sheet that grows, and for a section that comes in over it', async () => {
+	it('waits for a sheet that grows, and for a section that comes into it', async () => {
 		const page = await openFixture('SheetMotionFixture');
 		const panel = sheet(page.raw, 'Title');
 		await page.raw.click('#open');
@@ -65,16 +65,19 @@ describe('the sheet helper of telar/testing', () => {
 		await page.close();
 	});
 
-	it('does not guess which one is meant when it has no title and there are two', async () => {
+	it('finds the one sheet of the page by the title it shows, also while a section is in it', async () => {
 		const page = await openFixture('SheetMotionFixture');
 		await page.raw.click('#open');
 		await sheet(page.raw, 'Title').opened();
 		await page.raw.click('#open-section');
 		await sheet(page.raw, 'Section').opened();
-		await expect(sheet(page.raw, undefined, { timeout: 1000 }).close()).rejects.toThrow('strict mode violation');
-		await expect(sheet(page.raw, undefined, { timeout: 1000 }).closed()).rejects.toThrow('strict mode violation');
+		expect(await page.raw.locator('.t-sheet[role="dialog"]').count()).toBe(1);
+		await sheet(page.raw).opened();
 		await sheet(page.raw, 'Section').close();
 		await sheet(page.raw, 'Section').closed();
+		await sheet(page.raw, 'Title').opened();
+		await sheet(page.raw, 'Title').close();
+		await sheet(page.raw, 'Title').closed();
 		await page.close();
 	});
 

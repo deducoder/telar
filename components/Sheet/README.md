@@ -12,7 +12,7 @@ Hoja que sube desde abajo en el teléfono y es un panel centrado de 560 desde 10
 | `subtitle` | `string` | | |
 | `closeLabel` | `string` | obligatorio | |
 | `backLabel` | `string` | `'Regresar'` | |
-| `section` | `boolean` | `false` | |
+| `section` | `boolean` | `false` | con una hoja abierta se muestra dentro de ella; en el teléfono toma su altura y su `size` se ignora; en escritorio el panel sigue a su contenido |
 | `dirty` | `boolean` | `false` | |
 | `busy` | `boolean` | `false` | |
 | `discardTitle` | `string` | `'¿Descartar los cambios?'` | |
@@ -50,8 +50,10 @@ No son API pública.
 
 - `Layer`: la capa y su velo
 - `Dialog`: la pregunta al cerrar con cambios sin guardar
+- `sections`: el registro de las hojas abiertas y de las secciones que la hoja abierta muestra en su marco
 - `shared/sheet-drag`: decide qué pasa al soltar un arrastre
 - `shared/motion`: lee las duraciones y los tokens de movimiento
+- `shared/focusable`: el selector de lo que se alcanza con el teclado
 
 ## Tests
 
@@ -62,6 +64,9 @@ No son API pública.
 | `tests/Sheet.browser.test.ts` | superficie, gestos táctiles, alto en escritorio, check y acción de cabecera |
 | `tests/Sheet.grow.browser.test.ts` | el cambio de tamaño con recorte |
 | `tests/Sheet.motion.browser.test.ts` | entrada, salida, rebote y menos movimiento |
-| `tests/Sheet.section.browser.test.ts` | altura, lugar y check de una sección |
+| `tests/Sheet.section.browser.test.ts` | una sección dentro de la hoja: mismo lugar y altura al entrar y al regresar, y su check |
+| `tests/Sheet.keep.browser.test.ts` | la hoja conserva contenido, escrito, desplazamiento y foco mientras se muestra una sección |
+| `tests/Sheet.back.browser.test.ts` | regresar un paso con flecha, velo y Escape, hasta dos secciones, `dirty`, `busy` y cierre en orden |
+| `tests/Sheet.drag.browser.test.ts` | una sección toma la altura de su hoja, y arrastrarla hacia abajo regresa o baja a media altura |
 | `tests/Sheet.stage.browser.test.ts` | alturas media y extendida en teléfono, y arrastre |
 | `tests/SwitchesSheet.browser.test.ts` | una hoja hecha solo de switches |

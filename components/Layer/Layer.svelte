@@ -35,9 +35,6 @@
 
 	const NESTING = Symbol('layer');
 
-	const FOCUSABLE =
-		'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
 	// A field a phone opens its keyboard for
 	const TYPED = 'textarea, input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"])';
 </script>
@@ -46,6 +43,7 @@
 	import type { Snippet } from 'svelte';
 	import { getContext, setContext, tick } from 'svelte';
 	import { easing, milliseconds, token } from '../shared/motion';
+	import { FOCUSABLE } from '../shared/focusable';
 
 	interface Props {
 		open?: boolean;

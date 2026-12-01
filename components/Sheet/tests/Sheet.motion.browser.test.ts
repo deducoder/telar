@@ -68,20 +68,21 @@ describe('Sheet movement of the canvas', () => {
 		}
 	});
 
-	it('enters a section from the right in 400 ms, the sheet leaves to the left and the veil stays', async () => {
+	it('enters a section without moving anything: nothing slides in, the sheet stays and the veil stays', async () => {
 		const page = await openFixture('SheetMotionFixture', phone);
 		try {
 			await page.raw.click('#open');
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
+			const transform = () => page.evaluate(() => getComputedStyle(document.querySelector('.t-sheet')!).transform);
+			const resting = await transform();
 			const all = (await page.raw.evaluate(playing(`() => document.querySelector('#open-section').click()`))) as Playing[];
-			const entering = all.find((one) => one.layer.includes('from-right'));
-			expect(entering).toMatchObject({ duration: 400 });
-			expect(entering!.frames.join(' ')).toContain('translateX');
-			expect(all.filter((one) => one.layer.includes('t-veil'))).toEqual([]);
-			await page.raw.waitForFunction(() => {
-				const first = document.querySelector('.t-sheet:not([data-from])') as HTMLElement;
-				return first.getBoundingClientRect().right <= 0;
-			});
+			expect(all.filter((one) => one.layer.includes('from-right') || one.layer.includes('t-veil'))).toEqual([]);
+			expect(all.filter((one) => one.layer.includes('t-sheet'))).toEqual([]);
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Section');
+			const at = await page.rect('.t-sheet');
+			expect(at.left).toBe(0);
+			expect(await page.raw.locator('.t-sheet').count()).toBe(1);
+			expect(await transform()).toBe(resting);
 		} finally {
 			await page.close();
 		}
