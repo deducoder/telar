@@ -222,6 +222,11 @@ describe('the keyboard the harness simulates', () => {
 				await page.cutViewport();
 				expect(await page.evaluate(() => [visualViewport!.height, visualViewport!.offsetTop])).toEqual([real, 0]);
 				expect(await page.evaluate(() => (window as unknown as { __heard: string[] }).__heard)).toEqual(['resize', 'scroll', 'resize', 'scroll']);
+				// Safari also shrinks the layout viewport and scrolls the view
+				await page.cutViewport({ height: real - 320, offsetTop: 80, innerHeight: 520 });
+				expect(await page.evaluate(() => [visualViewport!.height, visualViewport!.offsetTop, innerHeight])).toEqual([real - 320, 80, 520]);
+				await page.cutViewport();
+				expect(await page.evaluate(() => [visualViewport!.height, visualViewport!.offsetTop, innerHeight])).toEqual([real, 0, 760]);
 			} finally {
 				await page.close();
 			}

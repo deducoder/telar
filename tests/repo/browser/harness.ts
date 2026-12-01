@@ -243,19 +243,27 @@ export class FixturePage {
 	 * Cuts the visual viewport the way the keyboard of a phone does: it is `height` tall and starts `offsetTop` down the layout
 	 * viewport, which keeps its size, and the page gets the resize and scroll of the visual viewport. With no argument it puts the
 	 * viewport back. The emulation draws no keyboard, so this is what the page sees of one; that a real phone reports the same
-	 * is checked on the phone.
+	 * is checked on the phone. Safari also shrinks the layout viewport: `innerHeight` is what `window.innerHeight` then reads,
+	 * while the layout itself keeps its size.
 	 */
-	async cutViewport(cut?: { height: number; offsetTop?: number }): Promise<void> {
+	async cutViewport(cut?: { height: number; offsetTop?: number; innerHeight?: number }): Promise<void> {
 		await this.raw.evaluate((cut) => {
 			const viewport = window.visualViewport!;
-			const holder = window as unknown as { __viewport?: { real: number; height: number; offsetTop: number } };
+			const holder = window as unknown as { __viewport?: { real: number; height: number; offsetTop: number; inner?: number } };
 			const state = (holder.__viewport ??= { real: viewport.height, height: viewport.height, offsetTop: viewport.offsetTop });
 			if (!Object.getOwnPropertyDescriptor(viewport, 'height')) {
 				Object.defineProperty(viewport, 'height', { configurable: true, get: () => state.height });
 				Object.defineProperty(viewport, 'offsetTop', { configurable: true, get: () => state.offsetTop });
 			}
+			if (cut?.innerHeight !== undefined && !Object.getOwnPropertyDescriptor(window, '__innerHeight')) {
+				const real = Object.getOwnPropertyDescriptor(Window.prototype, 'innerHeight') ?? Object.getOwnPropertyDescriptor(window, 'innerHeight');
+				const read = () => (real?.get ? real.get.call(window) : real?.value) as number;
+				Object.defineProperty(window, '__innerHeight', { configurable: true, value: true });
+				Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => state.inner ?? read() });
+			}
 			state.height = cut ? cut.height : state.real;
 			state.offsetTop = cut?.offsetTop ?? 0;
+			state.inner = cut?.innerHeight;
 			viewport.dispatchEvent(new Event('resize'));
 			viewport.dispatchEvent(new Event('scroll'));
 		}, cut);

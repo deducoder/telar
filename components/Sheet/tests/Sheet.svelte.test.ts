@@ -261,7 +261,7 @@ describe('Sheet', () => {
 		expect(shown()).toHaveLength(1);
 	});
 
-	/** A visual viewport that a test can shrink, as a phone keyboard does. */
+	/** A visual viewport that a test can shrink, as a phone keyboard does; Safari also shrinks `innerHeight`. */
 	function keyboard() {
 		const listeners = new Map<string, Set<() => void>>();
 		const viewportBox = {
@@ -276,9 +276,10 @@ describe('Sheet', () => {
 		Object.defineProperty(window, 'visualViewport', { value: viewportBox, configurable: true });
 		Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
 		return {
-			set(height: number, offsetTop = 0) {
+			set(height: number, offsetTop = 0, innerHeight = 800) {
 				viewportBox.height = height;
 				viewportBox.offsetTop = offsetTop;
+				Object.defineProperty(window, 'innerHeight', { value: innerHeight, configurable: true });
 				for (const type of ['resize', 'scroll']) listeners.get(type)?.forEach((listener) => listener());
 				flushSync();
 			},
