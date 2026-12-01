@@ -72,12 +72,13 @@ describe('FlowScreen', () => {
 		expect(screen().classList.contains('is-keyboard')).toBe(false);
 	});
 
-	it('lifts the zone below with the keyboard', () => {
+	it('keeps the zone below in place with the keyboard', () => {
 		const vv = viewport(800);
 		setup();
 		vv.height = 480;
 		vv.dispatchEvent(new Event('resize'));
 		flushSync();
-		expect(screen().querySelector<HTMLElement>('.t-flow-bottom')!.style.transform).toBe('translateY(-320px)');
+		expect(screen().classList.contains('is-keyboard')).toBe(true);
+		expect(screen().querySelector<HTMLElement>('.t-flow-bottom')!.style.transform).toBe('');
 	});
 });

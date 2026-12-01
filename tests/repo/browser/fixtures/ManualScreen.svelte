@@ -100,14 +100,14 @@
 			{#snippet action()}{@render primary('Volver a Entrar')}{/snippet}
 		</FlowScreen>
 	{:else if screen === 'flow-keyboard'}
-		<!-- The keyboard of a phone is not a thing of the page: this is the screen as it looks with the keyboard open, with the classes of FlowScreen and a block where the keys are -->
+		<!-- The keyboard of a phone is not a thing of the page: this is the screen as it looks with the keyboard open, with the classes of FlowScreen and a block where the keys are, drawn over the zone below that stays in its place -->
 		<div class="t-flowscreen is-keyboard">
 			<div class="t-flow-top"><span>{@render back()}</span><span></span></div>
 			<div class="t-flow-content">
 				{@render title('Recupera tu acceso', 'Te enviaremos un enlace para cambiar la contraseña.')}
 				<div class="t-field"><label class="t-label" for="m-rec">Correo</label><input id="m-rec" class="t-input" type="email" /></div>
 			</div>
-			<div class="t-flow-bottom" style="transform:translateY(-291px)">{@render primary('Enviar enlace')}</div>
+			<div class="t-flow-bottom">{@render primary('Enviar enlace')}<span class="slot"></span>{@render foot()}</div>
 			<div class="keys" role="img" aria-label="Teclado">Teclado</div>
 		</div>
 	{:else if screen === 'terms'}
@@ -167,6 +167,7 @@
 		height: 291px;
 		display: grid;
 		place-items: center;
+		z-index: 1;
 		background: var(--surface-alt);
 		color: var(--text-muted);
 	}

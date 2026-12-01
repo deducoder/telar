@@ -340,7 +340,7 @@ La pantalla de un flujo (acceso, pasos): tres zonas fijas para que el título y 
 
 `line` es la línea donde empieza el título, desde arriba de la pantalla: `high` 112 (por omisión), `mid` 176 o `short` 240. Es de la pantalla, no de la variante: cada pantalla toma la más baja en la que su variante más alta termina al menos 80 arriba de la acción principal. Sin `textAction` su lugar de 56 se reserva, para que la principal no suba. Un aviso va en el lugar del subtítulo. Un estado usa `t-statehead` como primer elemento del contenido: su título queda en la línea y el icono 64 arriba.
 
-Con el teclado abierto, el contenido sube a la línea 112, y la zona de abajo sube con el teclado sin el pie ni el lugar reservado; se detecta con `visualViewport`. La zona de abajo toma la elevación (en oscuro, el borde) solo mientras el contenido pasa por debajo de la acción principal.
+Con el teclado abierto, el contenido sube a la línea 112, y la zona de abajo se queda en su lugar, con el pie y el lugar reservado, aunque el teclado la tape: nunca sube sobre el contenido. El teclado se detecta con `visualViewport`. La zona de abajo toma la elevación (en oscuro, el borde) solo mientras el contenido pasa por debajo de la acción principal.
 
 ### Layer
 
