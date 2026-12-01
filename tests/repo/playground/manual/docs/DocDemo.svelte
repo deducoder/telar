@@ -7,12 +7,13 @@
 	import { screenAddress } from '../routes';
 
 	/** An example of a page of components: its stage, its caption and, under it, the bar with its code and the link to its gallery in the playground. */
-	let { id, path, demo, piece, caption, screen, flush, mode, view }: { id: string; path: string; demo: { component: Component; source: string }; piece: string; caption?: string; screen?: number; flush?: boolean; mode: 'light' | 'dark'; view?: 'light' | 'dark' } = $props();
+	let { id, path, demo, piece, caption, screen, flush, mode, view }: { id: string; path: string; demo: { component: Component; source: () => Promise<string> }; piece: string; caption?: string; screen?: number; flush?: boolean; mode: 'light' | 'dark'; view?: 'light' | 'dark' } = $props();
 
 	const uid = $props.id();
 	const Demo = $derived(demo.component);
 	const narrow = new MediaQuery('max-width: 719px');
-	const example = $derived(exampleOfDemo(demo.source, `${id.replace(/(^|-)(\w)/g, (_, __, letter: string) => letter.toUpperCase())}.svelte`));
+	let source = $state<string>();
+	const example = $derived(source === undefined ? undefined : exampleOfDemo(source, `${id.replace(/(^|-)(\w)/g, (_, __, letter: string) => letter.toUpperCase())}.svelte`));
 	const CHEVRON_DOWN = 'M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z';
 	const CHEVRON_UP = 'm296-345-56-56 240-240 240 240-56 56-184-184-184 184Z';
 	const FULL = 'M120-120v-200h80v120h120v80H120Zm520 0v-80h120v-120h80v200H640ZM120-640v-200h200v80H200v120h-80Zm640 0v-120H640v-80h200v200h-80Z';
@@ -22,6 +23,10 @@
 	let tab = $state<'svelte' | 'html'>('svelte');
 	let html = $state<string>();
 	let stage = $state<HTMLElement>();
+
+	$effect(() => {
+		if (open && source === undefined) void demo.source().then((text) => (source = text));
+	});
 
 	$effect(() => {
 		if (open && stage) html = htmlOf(stage);
@@ -48,7 +53,7 @@
 		</a>
 	</div>
 	<div id="{uid}-code" data-code hidden={!open}>
-		{#if open}
+		{#if open && example}
 			<CodeBlock bind:tab svelte={example.svelte} html={example.scripted ? html : undefined} file={example.file} kind={example.kind} label="Código de {example.file}" copyLabel="Copiar código" copiedLabel="Copiado" compact={narrow.current} />
 		{/if}
 	</div>
