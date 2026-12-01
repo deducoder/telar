@@ -1,38 +1,7 @@
-<script module lang="ts">
-	import { untrack } from 'svelte';
-
-	interface Live {
-		section: boolean;
-		close: () => void;
-	}
-
-	const live: Live[] = [];
-	const MAX_SECTIONS = 2;
-	// How many sections are open: the sheet under them steps aside to the left.
-	let sections = $state(0);
-	// How tall the sheet under a section sits: the section takes the same height and place.
-	let under = $state<'half' | 'full'>();
-
-	function register(entry: Live) {
-		if (!entry.section) {
-			for (const other of [...live]) other.close();
-		} else {
-			const sections = live.filter((other) => other.section);
-			if (sections.length >= MAX_SECTIONS) sections[sections.length - 1].close();
-		}
-		live.push(entry);
-		if (entry.section) untrack(() => sections++);
-		return () => {
-			const at = live.indexOf(entry);
-			if (at >= 0) live.splice(at, 1);
-			if (entry.section) untrack(() => sections--);
-		};
-	}
-</script>
-
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import Layer from '../Layer/Layer.svelte';
+	import { register, sections } from './sections.svelte';
 	import Dialog from '../Dialog/Dialog.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { release, EXPAND_DISTANCE, CLOSE_SPEED } from '../shared/sheet-drag';
@@ -157,17 +126,17 @@
 	let drag: { startY: number; startAt: number; fromBody: boolean; base: number; target: HTMLElement; pointer: number; captured: boolean } | undefined;
 	const mediumShift = () => window.innerHeight / 3 - EXTENDED_TOP;
 	// A section with a sheet under it sits where that sheet sits; one opened from the page (nothing under it) measures its content.
-	const stage = $derived(!desktop && (!section || under !== undefined));
-	const level = $derived(section ? under : size);
+	const stage = $derived(!desktop && (!section || sections.under !== undefined));
+	const level = $derived(section ? sections.under : size);
 
 	$effect(() => {
 		if (!open || section) return;
 		const now = size;
-		untrack(() => (under = now));
+		untrack(() => (sections.under = now));
 	});
 	$effect(() => {
 		if (!open || section) return;
-		return () => (under = undefined);
+		return () => (sections.under = undefined);
 	});
 
 	function finish() {
@@ -327,7 +296,7 @@
 		const curve = `var(${sprung ? '--spring' : '--ease-out'})`;
 		if (stage) {
 			const at = shift !== undefined ? `${shift}px` : level === 'full' ? '0px' : 'var(--sheet-medium)';
-			const aside = !section && sections > 0 && shift === undefined ? '-100%' : '0px';
+			const aside = !section && sections.open > 0 && shift === undefined ? '-100%' : '0px';
 			return [
 				bottom,
 				lift ? `height:calc(100dvh - 24px - ${lift}px)` : '',
@@ -344,7 +313,7 @@
 		return [
 			bottom,
 			size === 'half' ? (lift ? `max-height:min(66.67%, calc(100% - ${lift}px))` : 'max-height:66.67%') : '',
-			!section && sections > 0 ? 'transform:translateX(-100%)' : '',
+			!section && sections.open > 0 ? 'transform:translateX(-100%)' : '',
 			`transition:transform ${duration} ${curve}`
 		]
 			.filter(Boolean)
