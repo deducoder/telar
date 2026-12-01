@@ -4,8 +4,9 @@
 	import { deck, register, sections, type Hand } from './sections.svelte';
 	import Dialog from '../Dialog/Dialog.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
+	import { shape } from './morph';
 	import { release, EXPAND_DISTANCE, CLOSE_SPEED } from '../shared/sheet-drag';
-	import { milliseconds, token } from '../shared/motion';
+	import { easing, milliseconds, token } from '../shared/motion';
 	import { FOCUSABLE } from '../shared/focusable';
 
 	interface Props {
@@ -67,8 +68,6 @@
 	}: Props = $props();
 
 	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
-	const BACK = 'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
-	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
 
 	const uid = $props.id();
 
@@ -128,8 +127,11 @@
 	// What this sheet shows: only a sheet that is open holds sections, and only its own.
 	const held = $derived(section || !open ? [] : deck.handsOf(uid));
 	const top = $derived(held[held.length - 1]);
-	// What the head shows: the section on top, or this sheet.
-	const head = $derived(top ?? hand);
+	// What the sheet shows is not always what was asked: a change plays first, so the old content leaves before the new one is
+	// drawn. `top` is the last step asked; `seen` is the section that is drawn now, and none is this sheet (12 Motion, Patterns).
+	let seen = $state.raw<Hand>();
+	// What the head shows: the section drawn, or this sheet.
+	const head = $derived(seen ?? hand);
 
 	// The content of a section is drawn where the product wrote it, so it keeps its context and its state; here it is taken to
 	// the frame of the sheet, as a child of the dialog, where the styles of the body find it.
@@ -244,7 +246,7 @@
 	let shown: Hand | undefined;
 	$effect(() => {
 		if (section) return;
-		const now = top;
+		const now = seen;
 		void now?.pane;
 		untrack(() => {
 			const was = shown;
@@ -265,7 +267,161 @@
 	// Only the section on top shows; the others wait under it.
 	$effect(() => {
 		if (section) return;
-		for (const one of held) if (one.pane) one.pane.style.display = one !== top ? 'none' : one.pane.tagName === 'FORM' ? 'contents' : '';
+		for (const one of held) if (one.pane) one.pane.style.display = one !== seen ? 'none' : one.pane.tagName === 'FORM' ? 'contents' : '';
+	});
+
+	// The microanimations of a change of content play only after the person asks for it, never when the sheet opens. A tap during
+	// one cancels it and the sheet goes to the last step asked at once: nothing waits.
+	let titles = $state<HTMLElement>();
+	let icon = $state<SVGElement>();
+	let bar = $state<HTMLElement>();
+	// The action at the right of the head: the check, the action of the product or what a side panel puts there.
+	const acts = (one: Hand | undefined) => !!((one ?? hand).doneLabel || (one ?? hand).headAction || (!one && internalHeadEnd));
+	// An icon, not text, so it may also change its size a little as it appears or goes away.
+	const ACTION_SCALE = 0.8;
+	// How far the close has turned into the arrow: 0 is the close and 1 the arrow, with three bars of one thickness in between.
+	// A section that is drawn on its own starts as the arrow.
+	let turned = $state(untrack(() => (section ? 1 : 0)));
+	let turnedTo = untrack(() => turned);
+	let turning = 0;
+
+	function turnTo(to: number, duration: number, curve: (t: number) => number = (t) => t) {
+		cancelAnimationFrame(turning);
+		const from = turned;
+		turnedTo = to;
+		// A tap in the middle turns it back from where it is, in the time that is left of the way.
+		const time = duration * Math.abs(to - from);
+		if (!time) {
+			turned = to;
+			return;
+		}
+		const start = performance.now();
+		const frame = (now: number) => {
+			const t = Math.min(1, (now - start) / time);
+			turned = t >= 1 ? to : from + (to - from) * curve(t);
+			if (t < 1) turning = requestAnimationFrame(frame);
+		};
+		turning = requestAnimationFrame(frame);
+	}
+
+	// The close turns into the arrow, or the arrow into the close, as soon as the step is asked, while the content changes. With
+	// less motion, or where nothing can animate, the icon changes at once and fades.
+	function morph(to: number, frame?: HTMLElement) {
+		if (turnedTo === to) return;
+		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		if (!frame?.animate) return turnTo(to, 0);
+		if (calm) {
+			turnTo(to, 0);
+			icon?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: milliseconds(token(frame, '--motion-fast')), easing: token(frame, '--ease-out') });
+			return;
+		}
+		turnTo(to, milliseconds(token(frame, '--motion-slide')), easing(token(frame, '--ease-out')));
+	}
+	let requested: Hand | undefined;
+	let depth = 0;
+	let started = false;
+	let step = 0;
+	let moving: Animation[] = [];
+	let changing = false;
+
+	const bodyOf = (one: Hand | undefined) => (one ? (one.body ?? one.pane) : bounds);
+
+	function stop() {
+		const was = changing;
+		step++;
+		for (const one of moving) one.cancel();
+		moving = [];
+		changing = false;
+		return was;
+	}
+
+	// What is drawn goes to the new step with no animation; a section that was left stays out of the layout.
+	function cut(next: Hand | undefined) {
+		const was = seen;
+		if (was && was !== next && !held.includes(was) && was.pane) was.pane.style.display = 'none';
+		seen = next;
+	}
+
+	function change(next: Hand | undefined) {
+		const forward = held.length > depth;
+		depth = held.length;
+		requested = next;
+		const was = seen;
+		const frame = bounds?.closest<HTMLElement>('[role="dialog"]');
+		morph(next ? 1 : 0, frame);
+		const leaving = [bodyOf(was), titles?.querySelector('h4'), titles?.querySelector('span')].filter((one): one is HTMLElement => !!one);
+		if (stop() || !frame?.animate || !bodyOf(was) || next === was) return cut(next);
+		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		const reach = calm ? 0 : parseFloat(token(frame, '--move-reveal')) || 0;
+		const side = forward ? 1 : -1;
+		const fast = milliseconds(token(frame, '--motion-fast'));
+		const base = milliseconds(token(frame, '--motion-base'));
+		const stagger = milliseconds(token(frame, '--motion-stagger'));
+		const going = calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-reach * side}px)` }];
+		const coming = calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateX(${reach * side}px)` }, { opacity: 1, transform: 'none' }];
+		const shrunk = calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `scale(${ACTION_SCALE})` }];
+		const grown = calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `scale(${ACTION_SCALE})` }, { opacity: 1, transform: 'none' }];
+		const mine = ++step;
+		changing = true;
+		moving = leaving.map((one) => one.animate(going, { duration: fast, easing: token(frame, '--ease-in'), fill: 'forwards' }));
+		// An action that stays does not move or animate; one that goes away fades out while the content leaves.
+		const cell = bar?.lastElementChild;
+		if (cell && acts(was) && !acts(next)) moving.push(cell.animate(shrunk, { duration: fast, easing: token(frame, '--ease-in'), fill: 'forwards' }));
+		const out = moving;
+		void Promise.all(out.map((one) => one.finished))
+			.then(async () => {
+				if (mine !== step) return;
+				cut(next);
+				await tick();
+				if (mine !== step) return;
+				for (const one of out) one.cancel();
+				const entering = [bodyOf(next), titles?.querySelector('h4'), titles?.querySelector('span')].map((one, index) =>
+					one?.animate(coming, {
+						duration: base,
+						delay: index === 2 ? stagger : 0,
+						easing: token(frame, '--ease-out'),
+						fill: 'backwards'
+					})
+				);
+				const arrives = bar?.lastElementChild;
+				if (arrives && !acts(was) && acts(next)) {
+					entering.push(arrives.animate(grown, { duration: fast, easing: token(frame, '--ease-out'), fill: 'backwards' }));
+				}
+				moving = entering.filter((one): one is Animation => !!one);
+				await Promise.all(moving.map((one) => one.finished));
+				if (mine !== step) return;
+				moving = [];
+				changing = false;
+			})
+			.catch(() => {});
+	}
+
+	$effect(() => {
+		if (section) return;
+		const next = top;
+		const live = open;
+		untrack(() => {
+			if (!live) {
+				stop();
+				turnTo(0, 0);
+				seen = requested = undefined;
+				depth = 0;
+				started = false;
+				return;
+			}
+			if (!started) {
+				started = true;
+				seen = requested = next;
+				depth = held.length;
+				turnTo(next ? 1 : 0, 0);
+				return;
+			}
+			if (next !== requested) change(next);
+		});
+	});
+	$effect(() => () => {
+		stop();
+		cancelAnimationFrame(turning);
 	});
 
 	function finish(force = false) {
@@ -569,13 +725,18 @@
 	});
 
 	$effect(() => settle);
+
+	/** Holds the pane of a section that goes away where it is, so the sheet plays what leaves on it before it is taken out. */
+	function keep(node: Element) {
+		return { duration: node.animate ? milliseconds(token(node, '--motion-fast')) : 0 };
+	}
 </script>
 
 {#snippet body()}
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		class="body"
-		style={top ? 'display:none' : undefined}
+		style={seen ? 'display:none' : undefined}
 		bind:this={bounds}
 		{@attach content}
 		onpointerdown={(event) => event.pointerType !== 'touch' && down(event, true)}
@@ -594,6 +755,7 @@
 			action={formaction}
 			method={formmethod}
 			{@attach teleport}
+			out:keep|global
 			onsubmit={(event) => {
 				event.stopPropagation();
 				// While it saves the check does not answer, by tap or by Enter: a second submit never goes out.
@@ -607,7 +769,7 @@
 			<div class="body">{@render children()}</div>
 		</form>
 	{:else}
-		<div class="body" style="display:none" {@attach teleport}>{@render children()}</div>
+		<div class="body" style="display:none" {@attach teleport} out:keep|global>{@render children()}</div>
 	{/if}
 {:else}
 <Layer
@@ -634,11 +796,11 @@
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<span class="grab" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<div class="t-sheet-head" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}>
-		<button type="button" class="t-iconbtn" aria-label={top || section ? head.backLabel : closeLabel} aria-disabled={head.busy ? 'true' : undefined} onclick={dismiss}>
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={top || section ? BACK : CLOSE} /></svg>
+	<div class="t-sheet-head" style="touch-action:none" bind:this={bar} onpointerdown={down} onpointermove={move} onpointerup={up}>
+		<button type="button" class="t-iconbtn" aria-label={top || section ? (top ?? head).backLabel : closeLabel} aria-disabled={head.busy ? 'true' : undefined} onclick={dismiss}>
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true" bind:this={icon}><path d={shape(turned)} /></svg>
 		</button>
-		<div>
+		<div bind:this={titles}>
 			<h4>{head.title}</h4>
 			{#if head.subtitle}<span>{head.subtitle}</span>{/if}
 		</div>
@@ -663,7 +825,7 @@
 			<button type="button" class="t-iconbtn" aria-label={action.label} aria-disabled={head.busy ? 'true' : undefined} onclick={() => !head.busy && action.onclick()}>
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={action.icon} /></svg>
 			</button>
-		{:else if internalHeadEnd && !top}{@render internalHeadEnd()}{:else}<span></span>{/if}
+		{:else if internalHeadEnd && !seen}{@render internalHeadEnd()}{:else}<span></span>{/if}
 	</div>
 	{#if doneLabel}
 		<!-- The check belongs to the sheet's form, so Enter in a field submits it; the form adds no box of its own. -->

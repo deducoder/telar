@@ -488,6 +488,36 @@ describe('Motion', () => {
 		}
 	}, 60000);
 
+	it('presents the four patterns of the sheet, each with when to use it, and the rules that hold for all of them', async () => {
+		const page = await read('motion', 'light');
+		try {
+			const patterns = await page.raw.$$eval('main [data-patterns] > li', (nodes) =>
+				nodes.map((node) => ({ title: node.querySelector('b')!.textContent!.trim(), text: node.querySelector('span')!.textContent!.replace(/\s+/g, ' ').trim() }))
+			);
+			expect(patterns.map((one) => one.title)).toEqual(['Cambio de contenido', 'Texto en secuencia', 'Transformación de icono', 'Entrada y salida de una acción']);
+			for (const one of patterns) expect(one.text, one.title).toMatch(/^Cuándo usarlo: /);
+			const rules = await page.raw.$$eval('main section', (sections) =>
+				[...(sections.find((one) => one.querySelector(':scope > h2')?.textContent === 'Patterns')?.querySelectorAll('[data-pattern-rules] > li') ?? [])].map((node) => ({
+					title: node.querySelector(':scope > b')!.textContent!.trim(),
+					text: node.querySelector(':scope > span')!.textContent!.replace(/\s+/g, ' ').trim()
+				}))
+			);
+			expect(rules.map((one) => one.title)).toEqual(['Solo tras una acción', 'Sin bucle', 'Dos tiempos de entrada', 'Una pareja de iconos preparada', 'Un toque se atiende de inmediato']);
+			const said = (title: string) => rules.find((one) => one.title === title)!.text;
+			expect(said('Solo tras una acción')).toContain('persona');
+			expect(said('Dos tiempos de entrada')).toContain('400 ms');
+			expect(said('Una pareja de iconos preparada')).toContain('Material Symbols');
+			expect(said('Una pareja de iconos preparada')).toContain('desvanecimiento');
+			// The other rules of the page admit them: a pattern is the one wait of "todo arranca al mismo tiempo", and the icon the one path that is not transform or opacity.
+			const principles = await page.raw.$$eval('main [data-principles] > li', (nodes) => Object.fromEntries(nodes.map((node) => [node.querySelector('b')!.textContent!, node.querySelector('span')!.textContent!])));
+			expect(principles['Sin cruzar un borde que se mueve']).toContain('secuencia de un patrón');
+			expect(principles['Solo transform y opacidad']).toContain('trazado de un icono');
+			expect(Object.keys(principles)).toHaveLength(10);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
 	it('with reduced motion moves nothing, takes 120 ms and no bounce, and says so', async () => {
 		const page = await openManual('foundations/motion', { width: 1440, height: 900, theme: 'light', reducedMotion: true });
 		try {
