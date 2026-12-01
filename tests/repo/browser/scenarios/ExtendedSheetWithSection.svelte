@@ -4,7 +4,7 @@
 		note: 'Teclado y check en la cabecera',
 		steps: [
 			'La hoja de Nuevo elemento abre extendida: escribe en Nombre y en Monto, y desplázala.',
-			'Toca la fila Detalles: la sección entra por la derecha con la hoja del mismo tamaño.',
+			'Toca la fila Detalles: la sección se muestra en la misma hoja, con el mismo tamaño.',
 			'Toca Monto extra: el teclado no lo tapa y la hoja lo mantiene a la vista.',
 			'Cierra el teclado: la hoja regresa a su lugar sin saltar.',
 			'Toca el check Listo de la sección para volver, y el check Guardar de la cabecera para guardar todo.'
