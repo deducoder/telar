@@ -1,3 +1,4 @@
+import '../shared/hold.js';
 interface Day {
     /** Two letters, like "Lu". One letter is not enough: Martes and Miércoles would both be M. */
     short: string;

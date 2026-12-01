@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../shared/hold.js';
 	import Grip from '../Grip/Grip.svelte';
 	import { keepInside } from '../shared/drag-bounds';
 

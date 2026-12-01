@@ -23,6 +23,7 @@ Selección de varias opciones: filas en línea con seis o menos y, con más, un 
 
 ## Internal pieces
 
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Sheet`: la selección cuando hay más de seis opciones
 
 ## Tests

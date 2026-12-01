@@ -1,3 +1,4 @@
+import '../shared/hold.js';
 import type { Snippet } from 'svelte';
 interface Props {
     /** The element whose leaving the screen brings the button: the back of the page or its big title. */

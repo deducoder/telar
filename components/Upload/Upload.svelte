@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../shared/hold.js';
 	import Menu from '../Menu/Menu.svelte';
 
 	interface Props {

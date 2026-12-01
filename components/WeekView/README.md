@@ -30,6 +30,7 @@ Semana en columnas de día, con las horas, los eventos y una barra para moverse 
 
 ## Internal pieces
 
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `OptionGroup`: el control de vistas
 
 ## Tests

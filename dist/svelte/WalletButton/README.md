@@ -15,7 +15,7 @@ Enlace con el botón oficial de Google para agregar una tarjeta a Google Wallet.
 
 ## Internal pieces
 
-- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 
 ## Tests
 

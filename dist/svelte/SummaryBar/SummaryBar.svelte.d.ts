@@ -1,3 +1,4 @@
+import '../shared/hold.js';
 import type { Snippet } from 'svelte';
 interface Props {
     /** Goes inside the zone of the bar, 8 above it: the tracker of a process in progress. */

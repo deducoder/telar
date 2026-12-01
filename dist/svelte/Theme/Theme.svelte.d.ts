@@ -1,3 +1,4 @@
+import '../shared/hold.js';
 import type { Snippet } from 'svelte';
 import type { HTMLAttributes } from 'svelte/elements';
 interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {

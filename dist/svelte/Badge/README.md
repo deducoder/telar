@@ -14,6 +14,7 @@ Insignia de estado: con un `status` lleva el símbolo de ese estado en contorno 
 
 ## Internal pieces
 
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/status`: guarda los ocho estados con su tono y su trazado
 
 ## Tests

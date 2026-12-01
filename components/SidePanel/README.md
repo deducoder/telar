@@ -37,6 +37,7 @@ Detalle de un elemento: panel lateral en escritorio, que puede pasar a diálogo 
 
 ## Internal pieces
 
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Layer`: la capa del diálogo de vista
 - `Dialog`: la confirmación
 - `Sheet`: el detalle por debajo de 1024

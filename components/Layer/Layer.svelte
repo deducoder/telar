@@ -40,6 +40,7 @@
 </script>
 
 <script lang="ts">
+	import '../shared/hold.js';
 	import type { Snippet } from 'svelte';
 	import { getContext, setContext, tick } from 'svelte';
 	import { easing, milliseconds, token } from '../shared/motion';

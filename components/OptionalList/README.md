@@ -19,6 +19,7 @@ Lista opcional al final de una hoja, que se pliega y dice en palabras lo elegido
 
 ## Internal pieces
 
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Disclosure`: la cabecera y el plegado
 
 ## Tests

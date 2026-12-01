@@ -32,6 +32,7 @@ Carga de una imagen, cuadrada o redonda, con vista previa, avance y error.
 
 ## Internal pieces
 
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Menu`: las acciones sobre la imagen
 
 ## Tests

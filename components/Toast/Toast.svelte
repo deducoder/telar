@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../shared/hold.js';
 	import { fly } from 'svelte/transition';
 	import { tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';

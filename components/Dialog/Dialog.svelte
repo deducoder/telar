@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../shared/hold.js';
 	import type { Snippet } from 'svelte';
 	import Layer from '../Layer/Layer.svelte';
 

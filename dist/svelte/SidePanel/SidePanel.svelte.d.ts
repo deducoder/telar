@@ -1,3 +1,4 @@
+import '../shared/hold.js';
 import { type Snippet } from 'svelte';
 type Mode = 'panel' | 'dialog';
 interface Confirmation {

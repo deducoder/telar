@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../shared/hold.js';
 	import { tick, untrack, type Snippet } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import Layer from '../Layer/Layer.svelte';

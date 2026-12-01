@@ -21,6 +21,10 @@ Dos campos para un inicio y un final, con un solo error cuando el final no va de
 |---|---|
 | `icon` | opcional |
 
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+
 ## Tests
 
 | Archivo | Qué prueba |

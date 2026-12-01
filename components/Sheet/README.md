@@ -48,6 +48,7 @@ No son API pública.
 
 ## Internal pieces
 
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Layer`: la capa y su velo
 - `Dialog`: la pregunta al cerrar con cambios sin guardar
 - `sections`: el registro de las hojas abiertas y de las secciones que la hoja abierta muestra en su marco

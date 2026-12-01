@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../shared/hold.js';
 	import Sheet from '../Sheet/Sheet.svelte';
 
 	interface Option {

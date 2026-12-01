@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../shared/hold.js';
 	import { tick, untrack, type Snippet } from 'svelte';
 	import Layer from '../Layer/Layer.svelte';
 	import { deck, register, sections, type Hand } from './sections.svelte';

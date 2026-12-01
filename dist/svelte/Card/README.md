@@ -30,6 +30,10 @@ Tarjeta con acciones de un tablero, con encabezado, una línea de resumen, total
 |---|---|
 | `onopen` | `() => void` |
 
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+
 ## Tests
 
 | Archivo | Qué prueba |

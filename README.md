@@ -106,7 +106,7 @@ Una píldora (`t-pill`) y una opción de un control segmentado (`t-seg`), sea bo
 
 Para cambiar un enlace, sin tocar los demás: `data-hold="menu"` conserva el menú y `data-hold="none"` lo quita. En los componentes es `hold` (`'menu'` o `'none'`) en cada elemento de `TabBar`, `SideNav` (la cuenta también), `SortableLinks`, `WideRows`, `CommandPalette` y `Menu`; `hold` en `Tracker` y `WalletButton`; `triggerHold` en `Menu`; `langHold` y `historyHold` en `PubHead`, y `closeHold` en `Scanner`. `Fab` pasa `data-hold` a su enlace. Los enlaces de `OnThisPage` no se cambian.
 
-En Safari del iPhone basta con `telar.css`. Chrome en Android necesita además `telar/hold.js`, un script sin dependencias que cancela ese menú solo cuando se pide con el dedo sobre un control. Los componentes que dibujan enlaces ya lo traen. Un producto que usa solo las clases lo carga una vez, como `theme-boot.js`:
+En Safari del iPhone basta con `telar.css` para el menú. Chrome en Android necesita además `telar/hold.js`, un script sin dependencias que cancela ese menú solo cuando se pide con el dedo sobre un control. `hold.js` también hace que el iPhone muestre el estado presionado de cada control: Safari solo pinta `:active` bajo un elemento que escucha `touchstart`, y el script lo escucha en todo el documento, sin frenar el desplazamiento. Cada componente ya lo trae. Un producto que usa solo las clases lo carga una vez, como `theme-boot.js`:
 
 ```html
 <script src="/hold.js" defer></script>

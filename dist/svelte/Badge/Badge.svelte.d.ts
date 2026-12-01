@@ -1,3 +1,4 @@
+import '../shared/hold.js';
 import { type Status } from '../shared/status';
 interface Props {
     /** The text of the badge. In a compact one it is not shown: it is the name that a screen reader says. */

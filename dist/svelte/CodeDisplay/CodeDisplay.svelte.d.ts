@@ -1,3 +1,4 @@
+import '../shared/hold.js';
 interface Props {
     value: string;
     /** The caption under the code, like "Your code". */

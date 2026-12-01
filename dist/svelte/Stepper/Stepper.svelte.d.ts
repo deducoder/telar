@@ -1,3 +1,4 @@
+import '../shared/hold.js';
 interface Props {
     value: number;
     min?: number;

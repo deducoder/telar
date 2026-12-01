@@ -18,6 +18,7 @@ Tablero de escritorio en columnas de tarjetas. Cuando no caben, muestra una colu
 
 ## Internal pieces
 
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `OptionGroup`: el control segmentado
 
 ## Tests

@@ -1,3 +1,4 @@
+import '../shared/hold.js';
 interface Message {
     id: string | number;
     tone: 'ok' | 'info' | 'error';

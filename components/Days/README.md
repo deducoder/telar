@@ -17,6 +17,10 @@ Campo para elegir días de la semana, con una ayuda que dice en palabras lo eleg
 |---|---|
 | `onchange` | `(value: number[]) => void` |
 
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+
 ## Tests
 
 | Archivo | Qué prueba |
