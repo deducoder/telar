@@ -175,24 +175,21 @@
 	// More than this much of the screen taken at the bottom is a keyboard, not a bar of the browser (as in FlowScreen).
 	const KEYBOARD = 150;
 	// Only a field that takes text brings the keyboard: without one, a shorter screen is a turned phone or a smaller window.
-	const KEYED = 'input:not([type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="range"],[type="color"],[type="file"],[type="image"],[type="hidden"]),textarea,[contenteditable]:not([contenteditable="false"])';
+	const NOT_TEXT = '[type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="range"],[type="color"],[type="file"],[type="image"],[type="hidden"]';
+	const KEYED = `input:not(${NOT_TEXT}),textarea,[contenteditable]:not([contenteditable="false"])`;
 	let viewed = $state<{ inner: number; height: number; offsetTop: number; seen: number; typing: boolean }>();
 	let rest = $state(0);
 	let across = 0;
 	let bounds = $state<HTMLElement>();
+	const sheetPanel = $derived(bounds?.closest<HTMLElement>('[role="dialog"]'));
 
 	$effect(() => {
 		const visual = window.visualViewport;
-		if (!open || handed || desktop || !visual) {
-			viewed = undefined;
-			rest = 0;
-			return;
-		}
+		if (!open || handed || desktop || !visual) return;
 		const follow = () => {
 			// A phone that turns starts its tallest screen again.
-			if (window.innerWidth !== across) rest = 0;
+			rest = Math.max(window.innerWidth === across ? untrack(() => rest) : 0, window.innerHeight);
 			across = window.innerWidth;
-			rest = Math.max(untrack(() => rest), window.innerHeight);
 			// A pinch zoom shrinks the visible screen by its scale: that is not a keyboard.
 			const seen = visual.height * (visual.scale || 1);
 			viewed = { inner: window.innerHeight, height: visual.height, offsetTop: visual.offsetTop, seen, typing: !!document.activeElement?.matches(KEYED) };
@@ -213,6 +210,7 @@
 		const keys = Math.round(rest - viewed.seen);
 		return keys > KEYBOARD ? keys : 0;
 	});
+	const keyed = $derived(covered > 0);
 	// How far the bottom edge of the visible screen is from the bottom of the layout. With the keyboard open a sheet on a phone
 	// does not follow it, and no sheet goes below the layout.
 	const lift = $derived.by(() => {
@@ -227,14 +225,17 @@
 	// as needed: the sheet and the page stay where they are.
 	const ROOM = 16;
 	const seenEnd = $derived(viewed ? viewed.offsetTop + viewed.height : 0);
+	// A body held out of the view for a tap (`focusStill`) is measured once it is back.
+	let hiding = false;
+	// The one look again that is waiting, so a new scroll replaces it instead of piling up.
+	let pending: (() => void) | undefined;
 	function bring(field: Element | null, again = true) {
-		if (!covered || !viewed || !(field instanceof HTMLElement)) return;
-		const panel = bounds?.closest<HTMLElement>('[role="dialog"]');
+		const panel = sheetPanel;
+		if (!covered || hiding || !panel || !(field instanceof HTMLElement)) return;
 		const body = field.closest<HTMLElement>('.body');
-		// A body held out of the view for a tap (`focusStill`) is measured once it is back.
-		if (!panel || !body || !panel.contains(body) || field === body || body.style.transform) return;
+		if (!body || !panel.contains(body) || field === body) return;
 		const head = panel.querySelector('.t-sheet-head')?.getBoundingClientRect().bottom ?? 0;
-		const end = viewed.offsetTop + viewed.height;
+		const end = seenEnd;
 		const { top, bottom } = field.getBoundingClientRect();
 		const by = bottom > end - ROOM ? bottom - (end - ROOM) : top < head + ROOM ? top - (head + ROOM) : 0;
 		if (!by) return;
@@ -242,27 +243,38 @@
 		// The browser may scroll the focused field into the layout on its own and cut this scroll short, or never start it (WebKit
 		// does): once the scroll ends, or after a while where `scrollend` does not come, the field is looked at once more.
 		if (!again) return;
+		pending?.();
 		const ended = () => {
 			body.removeEventListener('scrollend', ended);
 			clearTimeout(late);
+			pending = undefined;
 			if (document.activeElement === field) bring(field, false);
 		};
 		const late = setTimeout(ended, 500);
 		body.addEventListener('scrollend', ended);
+		pending = () => {
+			body.removeEventListener('scrollend', ended);
+			clearTimeout(late);
+		};
 	}
 	$effect(() => {
-		const panel = bounds?.closest<HTMLElement>('[role="dialog"]');
-		if (!panel || !covered) return;
+		if (!covered) return;
 		// The keyboard that opens, or changes, may cover the field that has the focus. It is brought in the next frame, once the
 		// body has the room of the keyboard: a scroll asked before that stops where the body ended. Only a change of what is seen
 		// brings it: a view that just moves leaves the body where the person scrolled it.
 		void seenEnd;
 		const frame = requestAnimationFrame(() => bring(document.activeElement));
+		return () => cancelAnimationFrame(frame);
+	});
+	$effect(() => {
+		const panel = sheetPanel;
+		if (!panel || !keyed) return;
 		const focused = (event: FocusEvent) => bring(event.target as Element);
 		panel.addEventListener('focusin', focused);
 		return () => {
-			cancelAnimationFrame(frame);
 			panel.removeEventListener('focusin', focused);
+			pending?.();
+			pending = undefined;
 		};
 	});
 
@@ -586,24 +598,26 @@
 	// already has the focus is the browser's, so the cursor moves where the finger is.
 	const TAP_SLOP = 10;
 	// Read-only fields and the ones with a picker of the browser keep their click: a product often opens its own picker on it.
-	const TEXT = 'input:not([readonly],[type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="range"],[type="color"],[type="file"],[type="image"],[type="hidden"],[type="date"],[type="time"],[type="datetime-local"],[type="month"],[type="week"]),textarea:not([readonly]),[contenteditable]:not([contenteditable="false"])';
+	const PICKER = '[type="date"],[type="time"],[type="datetime-local"],[type="month"],[type="week"]';
+	const TEXT = `input:not([readonly],:disabled,${NOT_TEXT},${PICKER}),textarea:not([readonly],:disabled),[contenteditable]:not([contenteditable="false"])`;
 	function typed(target: EventTarget | null) {
-		const field = target instanceof Element ? target.closest<HTMLElement>(TEXT) : null;
-		return field && !field.matches(':disabled') ? field : undefined;
+		return (target instanceof Element ? target.closest<HTMLElement>(TEXT) : null) ?? undefined;
 	}
 	function focusStill(body: HTMLElement, field: HTMLElement) {
+		hiding = true;
 		body.style.transform = 'translateY(-2000px)';
 		field.focus({ preventScroll: true });
 		requestAnimationFrame(() => {
 			body.style.transform = '';
+			hiding = false;
 			bring(field);
 		});
 	}
 	// While the keyboard is open, a finger that moves outside the body moves nothing: not the sheet's head, and not the page.
 	// A layer opened over the sheet (a palette, an action sheet, a dialog) is its own: its fingers are left to it.
 	$effect(() => {
-		const panel = bounds?.closest<HTMLElement>('[role="dialog"]');
-		if (!panel || !covered) return;
+		const panel = sheetPanel;
+		if (!panel || !keyed) return;
 		const hold = (event: TouchEvent) => {
 			const target = event.target instanceof Element ? event.target : null;
 			const layer = target?.closest('[role="dialog"],[role="alertdialog"]');
@@ -750,14 +764,15 @@
 		const duration = shift !== undefined ? '0s' : 'var(--motion-slide)';
 		const curve = `var(${sprung ? '--spring' : '--ease-out'})`;
 		if (stage) {
-			const at = shift !== undefined ? `${shift}px` : level === 'full' ? '0px' : 'var(--sheet-medium)';
+			const pad = level === 'full' ? '0px' : 'var(--sheet-medium)';
+			const at = shift !== undefined ? `${shift}px` : pad;
 			const aside = !section && sections.open > 0 && shift === undefined ? '-100%' : '0px';
 			return [
 				bottom,
 				lift ? `height:calc(100dvh - ${EXTENDED_TOP}px - ${lift}px)` : '',
 				`--shift:${at}`,
 				// The body leaves room for what the screen hides: the part of a medium sheet below the screen, and the keyboard.
-				`--sheet-pad:${covered ? `calc(${level === 'full' ? '0px' : 'var(--sheet-medium)'} + ${covered}px)` : level === 'full' ? '0px' : 'var(--sheet-medium)'}`,
+				`--sheet-pad:${covered ? `calc(${pad} + ${covered}px)` : pad}`,
 				`--move-time:${duration}`,
 				`--move-curve:${curve}`,
 				`transform:translate(${aside},var(--shift))`,
