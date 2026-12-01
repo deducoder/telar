@@ -294,6 +294,12 @@
 		sprung = true;
 		if (size === 'half') {
 			const verdict = release(delta, window.innerHeight * (2 / 3), elapsed);
+			if (verdict === 'close' && top) {
+				// With a section on top the drag down goes back one step: the sheet does not close.
+				shift = undefined;
+				top.back();
+				return;
+			}
 			if (verdict === 'close') {
 				// It leaves from where it was let go, unless it stays for a question or a save.
 				if (busy || dirty) shift = undefined;
@@ -362,6 +368,38 @@
 			node.removeEventListener('touchcancel', end);
 		};
 	}
+
+	// The panes of the sections pull the sheet as its own body does: the touch of `content` and the pointer of the body.
+	const pulled = new Map<HTMLElement, () => void>();
+	$effect(() => {
+		if (section) return;
+		const bodies = new Set(deck.hands.flatMap((one) => (one.pane ? [one.pane.matches('.body') ? one.pane : one.pane.querySelector<HTMLElement>('.body')!] : [])));
+		untrack(() => {
+			for (const [node, release] of pulled) {
+				if (bodies.has(node)) continue;
+				release();
+				pulled.delete(node);
+			}
+			for (const node of bodies) {
+				if (pulled.has(node)) continue;
+				const stop = content(node);
+				const onpointerdown = (event: PointerEvent) => event.pointerType !== 'touch' && down(event, true);
+				node.addEventListener('pointerdown', onpointerdown);
+				node.addEventListener('pointermove', move);
+				node.addEventListener('pointerup', up);
+				pulled.set(node, () => {
+					stop();
+					node.removeEventListener('pointerdown', onpointerdown);
+					node.removeEventListener('pointermove', move);
+					node.removeEventListener('pointerup', up);
+				});
+			}
+		});
+	});
+	$effect(() => () => {
+		for (const release of pulled.values()) release();
+		pulled.clear();
+	});
 
 	function move(event: PointerEvent) {
 		if (!drag) return;

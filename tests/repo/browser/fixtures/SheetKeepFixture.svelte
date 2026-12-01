@@ -22,7 +22,7 @@
 		{/each}
 		<button type="button" id="open-one" onclick={() => (one = true)}>One</button>
 		<button type="button" id="grow" onclick={() => (size = 'full')}>Grow</button>
-		<Sheet bind:open={one} section title="One" subtitle="Root" closeLabel="Close" backLabel="Back" doneLabel="Done" {dirty} onsubmit={() => w.__log.push('one-submit')} onclose={() => w.__log.push('one')}>
+		<Sheet bind:open={one} section size="full" title="One" subtitle="Root" closeLabel="Close" backLabel="Back" doneLabel="Done" {dirty} onsubmit={() => w.__log.push('one-submit')} onclose={() => w.__log.push('one')}>
 			<input class="t-input" id="note" aria-label="Note" bind:value={note} />
 			{#each Array.from({ length: 30 }, (_, i) => i + 1) as n (n)}
 				<p style="margin:0;flex:none;height:32px">Line {n}</p>
