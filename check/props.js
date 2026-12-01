@@ -12,11 +12,12 @@ function walk(node, visit) {
 }
 
 /**
- * Each prop passed to a component of Telar, as `Component.prop` with its line.
+ * A file read as Svelte: its tree, the line of a node and the name it gives to each component of Telar it imports. It is read
+ * once and given to `passedProps` and `groupedFields`.
  * @param {string} source
- * @returns {Promise<{ name: string, line: number }[]>} It throws when the file cannot be read as Svelte.
+ * @returns It throws when the file cannot be read as Svelte.
  */
-export async function passedProps(source) {
+export async function readSvelte(source) {
 	const { parse } = await import('svelte/compiler');
 	// The styles are of no use here and may be in a language the compiler does not know; their lines stay, empty
 	// A comment or a script may name a style tag: they are matched first and kept as they are
@@ -31,6 +32,15 @@ export async function passedProps(source) {
 		if (component && local) imported.set(local, component);
 	});
 	const lineOf = (node) => markup.slice(0, node.start).split('\n').length;
+	return { ast, imported, lineOf };
+}
+
+/**
+ * Each prop passed to a component of Telar, as `Component.prop` with its line.
+ * @param {Svelte} svelte
+ * @returns {{ name: string, line: number }[]}
+ */
+export function passedProps({ ast, imported, lineOf }) {
 	const passed = [];
 	walk(ast.fragment, (node) => {
 		// `<svelte:component this={Sheet}>` names the component in an expression
@@ -47,4 +57,49 @@ export async function passedProps(source) {
 		}
 	});
 	return passed;
+}
+
+/** @typedef {Awaited<ReturnType<typeof readSvelte>>} Svelte */
+
+/** The components of Telar that draw a field (`t-field`). */
+const FIELDS = new Set(['Days', 'MultiChoice', 'NumberPair', 'OptionGroup', 'PasswordField', 'Stepper']);
+
+/** The words of the static part of a `class` attribute; what an expression gives is not known. */
+function classes(node) {
+	const value = node.attributes?.find((attribute) => attribute.type === 'Attribute' && attribute.name === 'class')?.value;
+	if (!Array.isArray(value)) return [];
+	return value.filter((part) => part.type === 'Text').flatMap((part) => part.data.split(/\s+/));
+}
+
+/** The blocks of Svelte: what they hold is a child of the element around them. A snippet is drawn where it is called, so it is not one. */
+const BLOCKS = new Set(['IfBlock', 'EachBlock', 'KeyBlock', 'AwaitBlock']);
+
+/** The children of a fragment, with the ones of its blocks in place of each block. */
+function children(fragment) {
+	return fragment.nodes.flatMap((node) =>
+		BLOCKS.has(node.type) ? Object.values(node).filter((value) => value?.type === 'Fragment').flatMap(children) : [node]
+	);
+}
+
+/**
+ * Each field inside a group (`t-group`): an element with `t-field` or a component of Telar that draws one, as its class or
+ * its component with its line. Only a child of the group counts, through the blocks of Svelte, as the deprecated style
+ * paints it: an element or a component between them (a `Sheet`, a `t-card`) takes the field out of the group.
+ * A group is a box for lines; a field is a box already and goes loose or in a `Card`.
+ * @param {Svelte} svelte
+ * @returns {{ name: string, line: number }[]}
+ */
+export function groupedFields({ ast, imported, lineOf }) {
+	const isElement = (node) => node.type === 'RegularElement' || node.type === 'SvelteElement';
+	const found = [];
+	walk(ast.fragment, (group) => {
+		if (!isElement(group) || !classes(group).includes('t-group')) return;
+		for (const node of children(group.fragment)) {
+			// `<svelte:component this={PasswordField}>` names the component in an expression
+			const component = imported.get(node.type === 'Component' ? node.name : node.type === 'SvelteComponent' ? node.expression?.name : undefined);
+			if (isElement(node) && classes(node).includes('t-field')) found.push({ name: 't-field', line: lineOf(node) });
+			else if (FIELDS.has(component)) found.push({ name: component, line: lineOf(node) });
+		}
+	});
+	return found;
 }

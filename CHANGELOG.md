@@ -27,7 +27,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Deprecated
 
-- Nada todavía.
+- `t-group > t-field`, un campo dentro de un grupo: usa los campos sueltos o en una tarjeta (`t-card`, `t-card--compact` si el conjunto se repite); se quita en v0.11.0. Mientras tanto se ven como antes, y `telar-check` dice el archivo y la línea de cada uno.
 
 ## v0.9.0
 
