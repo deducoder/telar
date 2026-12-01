@@ -231,7 +231,8 @@
 		if (!covered || !viewed || !(field instanceof HTMLElement)) return;
 		const panel = bounds?.closest<HTMLElement>('[role="dialog"]');
 		const body = field.closest<HTMLElement>('.body');
-		if (!panel || !body || !panel.contains(body) || field === body) return;
+		// A body held out of the view for a tap (`focusStill`) is measured once it is back.
+		if (!panel || !body || !panel.contains(body) || field === body || body.style.transform) return;
 		const head = panel.querySelector('.t-sheet-head')?.getBoundingClientRect().bottom ?? 0;
 		const end = viewed.offsetTop + viewed.height;
 		const { top, bottom } = field.getBoundingClientRect();
@@ -579,11 +580,64 @@
 		drag = { startY: event.clientY, startAt: performance.now(), fromBody, base: 0, target, pointer: event.pointerId, captured: false };
 	}
 
+	// Safari scrolls the view to the field that takes the focus, and the page behind the sheet is seen moving. A tap on a field
+	// that has no focus yet gives it the focus here instead, with the body out of the view for that moment so the browser finds
+	// nothing to scroll to; the body comes back in the next frame and only it scrolls, to show the field. A tap on the field that
+	// already has the focus is the browser's, so the cursor moves where the finger is.
+	const TAP_SLOP = 10;
+	// Read-only fields and the ones with a picker of the browser keep their click: a product often opens its own picker on it.
+	const TEXT = 'input:not([readonly],[type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="range"],[type="color"],[type="file"],[type="image"],[type="hidden"],[type="date"],[type="time"],[type="datetime-local"],[type="month"],[type="week"]),textarea:not([readonly]),[contenteditable]:not([contenteditable="false"])';
+	function typed(target: EventTarget | null) {
+		const field = target instanceof Element ? target.closest<HTMLElement>(TEXT) : null;
+		return field && !field.matches(':disabled') ? field : undefined;
+	}
+	function focusStill(body: HTMLElement, field: HTMLElement) {
+		body.style.transform = 'translateY(-2000px)';
+		field.focus({ preventScroll: true });
+		requestAnimationFrame(() => {
+			body.style.transform = '';
+			bring(field);
+		});
+	}
+	// While the keyboard is open, a finger that moves outside the body moves nothing: not the sheet's head, and not the page.
+	// A layer opened over the sheet (a palette, an action sheet, a dialog) is its own: its fingers are left to it.
+	$effect(() => {
+		const panel = bounds?.closest<HTMLElement>('[role="dialog"]');
+		if (!panel || !covered) return;
+		const hold = (event: TouchEvent) => {
+			const target = event.target instanceof Element ? event.target : null;
+			const layer = target?.closest('[role="dialog"],[role="alertdialog"]');
+			if (layer && layer !== panel) return;
+			const body = target?.closest('.body');
+			if (!body || !panel.contains(body)) event.preventDefault();
+		};
+		document.addEventListener('touchmove', hold, { passive: false });
+		return () => document.removeEventListener('touchmove', hold);
+	});
+
 	// A finger on the content scrolls it. Only when the content is already at the top does pulling take the gesture
 	// (down always, up only on a medium sheet, which grows), and that has to cancel the scroll, which a passive
 	// listener cannot do.
 	function content(node: HTMLElement) {
 		let touch: { startY: number; startAt: number; dragging: boolean; delta: number } | undefined;
+		let pressed: { x: number; y: number } | undefined;
+		const press = (event: TouchEvent) => {
+			pressed = desktop ? undefined : { x: event.touches[0].clientX, y: event.touches[0].clientY };
+		};
+		const slide = (event: TouchEvent) => {
+			if (pressed && Math.hypot(event.touches[0].clientX - pressed.x, event.touches[0].clientY - pressed.y) > TAP_SLOP) pressed = undefined;
+		};
+		const release = (event: TouchEvent) => {
+			const tapped = pressed;
+			pressed = undefined;
+			const field = tapped ? typed(event.target) : undefined;
+			if (!field || field === document.activeElement) return;
+			event.preventDefault();
+			focusStill(node, field);
+		};
+		node.addEventListener('touchstart', press, { passive: true });
+		node.addEventListener('touchmove', slide, { passive: true });
+		node.addEventListener('touchend', release);
 		const start = (event: TouchEvent) => {
 			if (desktop || section) return;
 			sprung = false;
@@ -615,6 +669,9 @@
 		node.addEventListener('touchend', end);
 		node.addEventListener('touchcancel', end);
 		return () => {
+			node.removeEventListener('touchstart', press);
+			node.removeEventListener('touchmove', slide);
+			node.removeEventListener('touchend', release);
 			node.removeEventListener('touchstart', start);
 			node.removeEventListener('touchmove', move);
 			node.removeEventListener('touchend', end);

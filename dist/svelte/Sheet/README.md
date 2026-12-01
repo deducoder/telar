@@ -74,5 +74,5 @@ No son API pública.
 | `tests/Sheet.back.browser.test.ts` | regresar un paso con flecha, velo y Escape, hasta dos secciones, `dirty`, `busy` y cierre en orden |
 | `tests/Sheet.drag.browser.test.ts` | una sección toma la altura de su hoja, y arrastrarla hacia abajo regresa o baja a media altura |
 | `tests/Sheet.stage.browser.test.ts` | alturas media y extendida en teléfono, y arrastre |
-| `tests/Sheet.keyboard.browser.test.ts` | con el teclado del teléfono la hoja extendida, la de media altura y la sección no cambian de lugar ni de altura, la cabecera se ve, y solo el cuerpo se desplaza para mostrar el campo en el que se escribe |
+| `tests/Sheet.keyboard.browser.test.ts` | con el teclado del teléfono la hoja extendida, la de media altura y la sección no cambian de lugar ni de altura, la cabecera se ve, solo el cuerpo se desplaza para mostrar el campo en el que se escribe, un toque da el foco sin desplazar la vista, el toque en el campo con el foco es del navegador y un dedo fuera del cuerpo no mueve nada |
 | `tests/SwitchesSheet.browser.test.ts` | una hoja hecha solo de switches |

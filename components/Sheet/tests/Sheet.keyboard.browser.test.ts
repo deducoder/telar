@@ -166,3 +166,151 @@ describe('the body of a sheet with the keyboard open', () => {
 		}
 	});
 });
+
+/** A finger that touches the middle of what `selector` names and lifts without moving. */
+async function tap(page: Page, selector: string) {
+	const { left, top, width, height } = await page.rect(selector);
+	const finger = await page.finger();
+	await finger.down({ x: left + width / 2, y: top + height / 2 });
+	await finger.up();
+}
+
+/** What the page heard: whether each touch was cancelled, and the options each focus was given. */
+const listen = (page: Page) =>
+	page.raw.evaluate(() => {
+		const heard = ((window as unknown as { __heard: unknown[] }).__heard = []) as unknown[];
+		for (const type of ['touchend', 'touchmove']) window.addEventListener(type, (event) => heard.push([type, event.defaultPrevented]));
+		const focus = HTMLElement.prototype.focus;
+		HTMLElement.prototype.focus = function (this: HTMLElement, options?: FocusOptions) {
+			heard.push(['focus', this.id, !!options?.preventScroll]);
+			return focus.call(this, options);
+		};
+	});
+const heard = (page: Page) => page.evaluate(() => (window as unknown as { __heard: unknown[] }).__heard);
+
+describe('the page behind a sheet while typing', () => {
+	it('gives the focus to a field that is tapped with no scroll of the view, and leaves the body as it was', async () => {
+		const page = await open('full');
+		try {
+			await listen(page);
+			const scrolled = await page.evaluate(() => window.scrollY);
+			await tap(page, '#k-text');
+			expect(await page.evaluate(() => document.activeElement?.id)).toBe('k-text');
+			expect(await heard(page)).toEqual([['focus', 'k-text', true], ['touchend', true]]);
+			await frame(page);
+			expect(await page.evaluate(() => (document.querySelector('.t-sheet .body') as HTMLElement).style.transform)).toBe('');
+			expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('lets the cursor move in the field already being typed in: that tap is the browser’s', async () => {
+		const page = await open('full');
+		try {
+			await page.raw.focus('#k-text');
+			await listen(page);
+			await tap(page, '#k-text');
+			expect(await heard(page)).toEqual([['touchend', false]]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stops a finger that moves outside the body while the keyboard is open, and not one in the body', async () => {
+		const page = await open('full');
+		try {
+			await page.raw.focus('#k-text');
+			await page.cutViewport({ height: 760 - KEYS });
+			await listen(page);
+			// Up, so the finger in the body scrolls it and does not pull the sheet down
+			const drag = async (selector: string) => {
+				const { left, top, width } = await page.rect(selector);
+				const finger = await page.finger();
+				await finger.down({ x: left + width / 2, y: top + 40 });
+				await finger.move({ x: left + width / 2, y: top + 8 });
+				await finger.up();
+			};
+			await drag('.t-sheet-head h4');
+			await drag('#k-area');
+			const moves = ((await heard(page)) as [string, boolean][]).filter(([type]) => type === 'touchmove');
+			expect(moves).toEqual([['touchmove', true], ['touchmove', false]]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('brings a field tapped with the keyboard open without first scrolling the body away from it', async () => {
+		const page = await open('full');
+		try {
+			await page.raw.focus('#k-text');
+			await page.cutViewport({ height: 760 - KEYS });
+			const scrolled = await page.evaluate(() => window.scrollY);
+			await inSight(page, '#k-text', scrolled);
+			await page.raw.evaluate(() => {
+				const asked = ((window as unknown as { __asked: number[] }).__asked = []);
+				const scrollBy = Element.prototype.scrollBy;
+				Element.prototype.scrollBy = function (this: Element, ...args: unknown[]) {
+					const first = args[0] as ScrollToOptions | number;
+					asked.push(typeof first === 'number' ? (args[1] as number) : (first.top ?? 0));
+					return (scrollBy as (...rest: unknown[]) => void).apply(this, args);
+				};
+			});
+			await tap(page, '#k-number');
+			await inSight(page, '#k-number', scrolled);
+			const asked = await page.evaluate(() => (window as unknown as { __asked: number[] }).__asked);
+			for (const by of asked) expect(Math.abs(by)).toBeLessThan(760);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('lets a finger move in a layer opened over the sheet while the keyboard is open', async () => {
+		const page = await open('full');
+		try {
+			await page.raw.focus('#k-text');
+			await page.cutViewport({ height: 760 - KEYS });
+			// A layer of its own (a palette, an action sheet, a dialog) goes on the page, outside the sheet
+			await page.raw.evaluate(() => {
+				const layer = document.createElement('div');
+				layer.setAttribute('role', 'dialog');
+				layer.id = 'above';
+				layer.style.cssText = 'position:fixed;left:0;right:0;top:100px;height:200px;overflow:auto;z-index:100;background:white';
+				layer.innerHTML = '<div style="height:800px">Lista</div>';
+				document.body.append(layer);
+			});
+			await listen(page);
+			const { left, top, width } = await page.rect('#above');
+			const finger = await page.finger();
+			await finger.down({ x: left + width / 2, y: top + 120 });
+			await finger.move({ x: left + width / 2, y: top + 40 });
+			await finger.up();
+			const moves = ((await heard(page)) as [string, boolean][]).filter(([type]) => type === 'touchmove');
+			expect(moves).toEqual([['touchmove', false]]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('leaves the click of a tap to a read-only field and to a field with its own picker', async () => {
+		const page = await open('full');
+		try {
+			await page.raw.evaluate(() => {
+				const body = document.querySelector('.t-sheet .body')!;
+				const clicked = ((window as unknown as { __clicked: string[] }).__clicked = []);
+				for (const [id, extra] of [['k-readonly', 'readonly'], ['k-date', 'type="date"'], ['k-time', 'type="time"']]) {
+					body.insertAdjacentHTML('afterbegin', `<input id="${id}" class="t-input" ${extra} />`);
+					document.getElementById(id)!.addEventListener('click', () => clicked.push(id));
+				}
+			});
+			await listen(page);
+			for (const id of ['k-readonly', 'k-date', 'k-time']) await tap(page, `#${id}`);
+			// The sheet does not cancel their touch, so the browser makes its click; only a real finger (Chromium's) makes one
+			expect(await heard(page)).toEqual([['touchend', false], ['touchend', false], ['touchend', false]]);
+			if ((process.env.TELAR_ENGINE ?? 'chromium') === 'chromium')
+				expect(await page.evaluate(() => (window as unknown as { __clicked: string[] }).__clicked)).toEqual(['k-readonly', 'k-date', 'k-time']);
+		} finally {
+			await page.close();
+		}
+	});
+});
