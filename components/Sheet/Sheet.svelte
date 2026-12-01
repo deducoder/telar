@@ -218,22 +218,25 @@
 	});
 	// Where the focus was when a section took the place of the sheet comes back with it, and the focus goes into the section
 	// while it shows. The content of the sheet stays mounted, so what was typed and how far it was scrolled stay too.
-	// Where the focus was when a section took the place of the sheet comes back with it, and the focus goes into the section
-	// while it shows. The content of the sheet stays mounted, so what was typed and how far it was scrolled stay too.
-	let opener: HTMLElement | null = null;
+	// The control that opened each section: going back from it focuses that control again.
+	const openers = new Map<Hand, HTMLElement | null>();
+	let shown: Hand | undefined;
 	$effect(() => {
 		if (section) return;
 		const now = top;
 		void now?.pane;
 		untrack(() => {
-			if (now && !opener) opener = document.activeElement as HTMLElement | null;
+			const was = shown;
+			shown = now;
+			if (now && now !== was && !openers.has(now)) openers.set(now, document.activeElement as HTMLElement | null);
+			const left = was && was !== now && !held.includes(was) ? was : undefined;
+			const back = left ? openers.get(left) : undefined;
+			if (left) openers.delete(left);
 			void tick().then(() => {
-				if (now) {
+				if (back?.isConnected) back.focus({ preventScroll: true });
+				else if (now) {
 					const first = now.pane?.querySelector<HTMLElement>('[data-initial]') ?? now.pane?.querySelector<HTMLElement>(FOCUSABLE);
 					first?.focus({ preventScroll: true });
-				} else if (opener) {
-					opener.focus({ preventScroll: true });
-					opener = null;
 				}
 			});
 		});

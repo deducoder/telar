@@ -59,4 +59,22 @@ describe('the sheet while a section shows', () => {
 			await page.close();
 		}
 	});
+
+	it('gives the focus back to the control of the first section that opened the second', async () => {
+		const page = await openFixture('SheetKeepFixture', phone);
+		try {
+			await page.raw.click('#open');
+			await settle(page);
+			await page.raw.click('#open-one');
+			await goes(page, 'One');
+			await page.raw.evaluate(() => document.querySelector<HTMLElement>('#open-two')!.focus({ preventScroll: true }));
+			await page.raw.evaluate(() => document.querySelector<HTMLElement>('#open-two')!.click());
+			await goes(page, 'Two');
+			await page.raw.getByRole('button', { name: 'Back' }).click();
+			await goes(page, 'One');
+			await page.raw.waitForFunction(() => document.activeElement?.id === 'open-two');
+		} finally {
+			await page.close();
+		}
+	});
 });
