@@ -9,7 +9,8 @@
 			'Encino',
 			'With photo',
 			'With photo, hover',
-			'With photo, pressed'
+			'With photo, pressed',
+			'Compact with fields'
 		],
 		checks: {
 			'Default': '.t-card:not([class*="t-card--"])',
@@ -18,7 +19,8 @@
 			'Encino': '.t-card--encino',
 			'With photo': 'a.t-card--photo',
 			'With photo, hover': 'a.t-card--photo.is-hover',
-			'With photo, pressed': 'a.t-card--photo.is-active'
+			'With photo, pressed': 'a.t-card--photo.is-active',
+			'Compact with fields': '.t-card--compact > .t-card-head + .t-field'
 		}
 	};
 </script>
@@ -34,3 +36,4 @@
 <State name="With photo"><a class="t-card t-card--photo" href="#elemento" style="width:180px"><span class="ph t-img"></span><h4 style="margin:12px 10px 0;font:400 17px/24px var(--font-title)">Elemento uno</h4></a></State>
 <State name="With photo, hover"><a class="t-card t-card--photo is-hover" href="#elemento" style="width:180px"><span class="ph t-img"></span><h4 style="margin:12px 10px 0;font:400 17px/24px var(--font-title)">Elemento uno</h4></a></State>
 <State name="With photo, pressed"><a class="t-card t-card--photo is-active" href="#elemento" style="width:180px"><span class="ph t-img"></span><h4 style="margin:12px 10px 0;font:400 17px/24px var(--font-title)">Elemento uno</h4></a></State>
+<State name="Compact with fields"><div class="t-card t-card--compact" style="width:320px"><div class="t-card-head"><div><h4>Contacto 1</h4></div></div><div class="t-field"><label class="t-label" for="c-name">Nombre</label><input id="c-name" class="t-input" placeholder="Elemento uno" /></div><div class="t-field"><label class="t-label" for="c-phone">Teléfono</label><input id="c-phone" class="t-input" inputmode="tel" placeholder="000 000 0000" /></div></div></State>

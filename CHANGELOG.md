@@ -12,7 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
-- Nada todavía.
+- La tarjeta compacta (`t-card t-card--compact`): un conjunto de campos que se repite, con su título dentro y sus campos sueltos.
 
 ### Changed
 
