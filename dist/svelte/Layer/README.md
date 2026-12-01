@@ -33,6 +33,7 @@ Base de las capas sobre la página: las apila, atrapa el foco, cierra con Escape
 ## Internal pieces
 
 - `shared/motion`: lee las duraciones y los tokens de movimiento
+- `shared/focusable`: el selector de lo que se alcanza con el teclado
 
 ## Tests
 
