@@ -207,40 +207,58 @@ describe('Sheet', () => {
 		expect(first.onclose).toHaveBeenCalledTimes(1);
 	});
 
-	it('enters a section from the right, up to two deep', () => {
+	const head = () => sheet().querySelector('.t-sheet-head')!;
+	const title = () => head().querySelector('h4')!.textContent;
+	const back = () => head().firstElementChild as HTMLElement;
+	const panes = () => Array.from(sheet().querySelectorAll<HTMLElement>(':scope > .body, :scope > form > .body'));
+	const shown = () => panes().filter((pane) => pane.style.display !== 'none' && pane.parentElement!.style.display !== 'none');
+
+	it('shows a section inside the sheet that is open, up to two deep: one sheet, one veil, and only the head and the content change', () => {
 		show({ title: 'Base' });
-		const one = show({ title: 'One', section: true });
+		show({ title: 'One', section: true });
+		expect(sheets()).toHaveLength(1);
+		expect(document.querySelectorAll('.t-veil')).toHaveLength(1);
+		expect(sheet().hasAttribute('data-from')).toBe(false);
+		expect(title()).toBe('One');
+		expect(sheet().getAttribute('aria-label')).toBe('One');
+		expect(panes()).toHaveLength(2);
 		show({ title: 'Two', section: true });
-		expect(sheets().map((s) => s.getAttribute('aria-label'))).toEqual(['Base', 'One', 'Two']);
-		expect(sheets()[1].getAttribute('data-from')).toBe('right');
+		expect(sheets()).toHaveLength(1);
+		expect(title()).toBe('Two');
+		expect(panes()).toHaveLength(3);
+		expect(shown()).toHaveLength(1);
 		show({ title: 'Three', section: true });
-		expect(sheets().map((s) => s.getAttribute('aria-label'))).toEqual(['Base', 'One', 'Three']);
-		void one;
+		expect(sheets()).toHaveLength(1);
+		expect(title()).toBe('Three');
+		expect(panes()).toHaveLength(3);
 	});
 
 	it('goes back from a section with an arrow named "Regresar", and keeps the X for a sheet that is not a section', () => {
 		show({ title: 'Base' });
+		const close = back().querySelector('path')!.getAttribute('d');
+		expect(back().getAttribute('aria-label')).toBe('Close');
 		show({ title: 'Hours', section: true });
-		const back = sheets()[1].querySelector('.t-sheet-head')!.firstElementChild as HTMLElement;
-		expect(back.getAttribute('aria-label')).toBe('Regresar');
-		expect(back.querySelector('path')?.getAttribute('d')).toBe('m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z');
-		const base = sheets()[0].querySelector('.t-sheet-head')!.firstElementChild as HTMLElement;
-		expect(base.getAttribute('aria-label')).toBe('Close');
-		expect(base.querySelector('path')?.getAttribute('d')).not.toBe(back.querySelector('path')?.getAttribute('d'));
+		expect(back().getAttribute('aria-label')).toBe('Regresar');
+		expect(back().querySelector('path')?.getAttribute('d')).toBe('m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z');
+		expect(back().querySelector('path')?.getAttribute('d')).not.toBe(close);
 	});
 
 	it('lets a product name the back arrow of a section', () => {
 		show({ title: 'Base' });
 		show({ title: 'Hours', section: true, backLabel: 'Back' });
-		expect(sheets()[1].querySelector('.t-sheet-head')!.firstElementChild?.getAttribute('aria-label')).toBe('Back');
+		expect(back().getAttribute('aria-label')).toBe('Back');
 	});
 
-	it('closes the section when the arrow is pressed', () => {
-		show({ title: 'Base' });
+	it('closes the section, not the sheet, when the arrow is pressed', () => {
+		const base = show({ title: 'Base' });
 		const { onclose } = show({ title: 'Hours', section: true });
-		(sheets()[1].querySelector('.t-sheet-head')!.firstElementChild as HTMLElement).click();
+		back().click();
 		flushSync();
 		expect(onclose).toHaveBeenCalledTimes(1);
+		expect(base.onclose).not.toHaveBeenCalled();
+		expect(sheets()).toHaveLength(1);
+		expect(title()).toBe('Base');
+		expect(shown()).toHaveLength(1);
 	});
 
 	/** A visual viewport that a test can shrink, as a phone keyboard does. */

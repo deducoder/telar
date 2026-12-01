@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack, type Snippet } from 'svelte';
 	import Layer from '../Layer/Layer.svelte';
-	import { register, sections } from './sections.svelte';
+	import { deck, register, sections, type Hand } from './sections.svelte';
 	import Dialog from '../Dialog/Dialog.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { release, EXPAND_DISTANCE, CLOSE_SPEED } from '../shared/sheet-drag';
@@ -70,6 +70,70 @@
 	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
 
 	const uid = $props.id();
+
+	// A section that opens while a sheet is open does not draw a layer over it: it hands its head to that sheet and takes its
+	// content to the frame of the sheet, which stays where it is. Decided once, when the section opens.
+	let handed = $state(false);
+	let latched = false;
+	$effect.pre(() => {
+		if (open && !latched) {
+			latched = true;
+			handed = section && untrack(() => deck.rooted);
+		} else if (!open && latched) {
+			latched = false;
+		}
+	});
+	let pane = $state<HTMLElement>();
+	const hand: Hand = {
+		get title() {
+			return title;
+		},
+		get subtitle() {
+			return subtitle;
+		},
+		get backLabel() {
+			return backLabel;
+		},
+		get doneLabel() {
+			return doneLabel;
+		},
+		get formId() {
+			return `${uid}-form`;
+		},
+		get busy() {
+			return busy;
+		},
+		get off() {
+			return off && !busy;
+		},
+		get waiting() {
+			return waiting;
+		},
+		get pane() {
+			return pane;
+		},
+		back: () => attempt(),
+		close: () => finish()
+	};
+	$effect(() => {
+		if (!open || !handed) return;
+		return deck.add(hand);
+	});
+	const top = $derived(section ? undefined : deck.hands[deck.hands.length - 1]);
+
+	// The content of a section is drawn where the product wrote it, so it keeps its context and its state; here it is taken to
+	// the frame of the sheet, as a child of the dialog, where the styles of the body find it.
+	function teleport(node: HTMLElement) {
+		const frame = untrack(() => deck.panel);
+		if (!frame) return;
+		frame.append(node);
+		pane = node;
+		// Svelte removes what it drew from where it was written, not from where it was taken.
+		return () => {
+			node.remove();
+			pane = undefined;
+		};
+	}
 	const wide = new MediaQuery('min-width: 1024px');
 	const desktop = $derived(wide.current);
 
@@ -77,6 +141,7 @@
 	// sits on the bottom edge, and its veil, follow the bottom edge of the visible screen in both directions: the focused
 	// field and the action stay in view (15b Screen flows, Keyboard).
 	let lift = $state(0);
+	let bounds = $state<HTMLElement>();
 
 	$effect(() => {
 		const visual = window.visualViewport;
@@ -136,7 +201,25 @@
 	});
 	$effect(() => {
 		if (!open || section) return;
-		return () => (sections.under = undefined);
+		deck.rooted = true;
+		return () => {
+			for (const one of [...deck.hands]) one.close();
+			deck.rooted = false;
+			sections.under = undefined;
+		};
+	});
+	$effect(() => {
+		if (section) return;
+		const dialog = bounds?.closest<HTMLElement>('[role="dialog"]') ?? undefined;
+		deck.panel = dialog;
+		return () => {
+			if (deck.panel === dialog) deck.panel = undefined;
+		};
+	});
+	// Only the section on top shows; the others wait under it.
+	$effect(() => {
+		if (section) return;
+		for (const one of deck.hands) if (one.pane) one.pane.style.display = one !== top ? 'none' : one.pane.tagName === 'FORM' ? 'contents' : '';
 	});
 
 	function finish() {
@@ -169,6 +252,7 @@
 
 	$effect(() => {
 		if (!open) return;
+		if (section && handed) return;
 		return register({ section, close: finish });
 	});
 
@@ -320,7 +404,6 @@
 			.join(';');
 	});
 
-	let bounds = $state<HTMLElement>();
 	let height = 0;
 	// The clip that is running, and the height of the old box it holds while a sheet gets shorter.
 	let reveal: { animation: Animation; panel: HTMLElement; hold?: number; box: number } | undefined;
@@ -407,6 +490,7 @@
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		class="body"
+		style={top ? 'display:none' : undefined}
 		bind:this={bounds}
 		{@attach content}
 		onpointerdown={(event) => event.pointerType !== 'touch' && down(event, true)}
@@ -417,10 +501,34 @@
 	</div>
 {/snippet}
 
+{#if section && handed && open}
+	{#if doneLabel}
+		<form
+			id="{uid}-form"
+			style="display:none"
+			action={formaction}
+			method={formmethod}
+			{@attach teleport}
+			onsubmit={(event) => {
+				event.stopPropagation();
+				// While it saves the check does not answer, by tap or by Enter: a second submit never goes out.
+				if (busy) return event.preventDefault();
+				// The check of a section goes back to the sheet under it with what was chosen: it never leaves the page.
+				event.preventDefault();
+				onsubmit?.(event);
+				leaving = true;
+			}}
+		>
+			<div class="body">{@render children()}</div>
+		</form>
+	{:else}
+		<div class="body" style="display:none" {@attach teleport}>{@render children()}</div>
+	{/if}
+{:else}
 <Layer
 	bind:open
 	class={['t-sheet', stage && 't-sheet--stage', size === 'full' && !desktop && 't-sheet--full'].filter(Boolean).join(' ')}
-	label={title}
+	label={top ? top.title : title}
 	motion="sheet"
 	style={layout}
 	veilStyle={lift && !desktop ? `bottom:${lift}px` : undefined}
@@ -437,14 +545,26 @@
 	<span class="grab" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div class="t-sheet-head" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}>
-		<button type="button" class="t-iconbtn" aria-label={section ? backLabel : closeLabel} aria-disabled={busy ? 'true' : undefined} onclick={attempt}>
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={section ? BACK : CLOSE} /></svg>
+		<button type="button" class="t-iconbtn" aria-label={top ? top.backLabel : section ? backLabel : closeLabel} aria-disabled={(top ? top.busy : busy) ? 'true' : undefined} onclick={() => (top ? top.back() : attempt())}>
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={top || section ? BACK : CLOSE} /></svg>
 		</button>
 		<div>
-			<h4>{title}</h4>
-			{#if subtitle}<span>{subtitle}</span>{/if}
+			<h4>{top ? top.title : title}</h4>
+			{#if top ? top.subtitle : subtitle}<span>{top ? top.subtitle : subtitle}</span>{/if}
 		</div>
-		{#if doneLabel}
+		{#if top?.doneLabel}
+			<button
+				type="submit"
+				form={top.formId}
+				class={['t-iconbtn', 't-iconbtn--primary', top.waiting && 'is-busy', top.off && 'is-disabled']}
+				aria-label={top.doneLabel}
+				aria-busy={top.waiting ? 'true' : undefined}
+				aria-disabled={top.busy || top.off ? 'true' : undefined}
+			>
+				{#if top.waiting}<span class="t-spin" aria-hidden="true"></span>{:else}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHECK} /></svg>{/if}
+			</button>
+		{:else if top}<span></span>
+		{:else if doneLabel}
 			<button
 				type="submit"
 				form="{uid}-form"
@@ -496,6 +616,7 @@
 		{@render body()}
 	{/if}
 </Layer>
+{/if}
 
 {#if dirty}
 	<Dialog
