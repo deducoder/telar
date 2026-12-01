@@ -271,6 +271,12 @@
 		}
 	});
 
+	/** The arrow, the veil, Escape and a pull down: with a section on top they go back one step, otherwise the sheet closes. */
+	function dismiss() {
+		if (top) top.back();
+		else attempt();
+	}
+
 	function attempt() {
 		if (busy) return;
 		if (dirty) confirming = true;
@@ -300,16 +306,10 @@
 		sprung = true;
 		if (size === 'half') {
 			const verdict = release(delta, window.innerHeight * (2 / 3), elapsed);
-			if (verdict === 'close' && top) {
-				// With a section on top the drag down goes back one step: the sheet does not close.
-				shift = undefined;
-				top.back();
-				return;
-			}
 			if (verdict === 'close') {
-				// It leaves from where it was let go, unless it stays for a question or a save.
-				if (busy || dirty) shift = undefined;
-				attempt();
+				// It leaves from where it was let go, unless it stays: for a question, a save or the section it goes back from.
+				if (busy || dirty || top) shift = undefined;
+				dismiss();
 				return;
 			}
 			shift = undefined;
@@ -601,7 +601,7 @@
 	beforeclose={() => {
 		// The veil and Escape do what the arrow does: with a section on top they go back one step, they do not close the sheet.
 		if (top) {
-			top.back();
+			dismiss();
 			return false;
 		}
 		if (busy) return false;
@@ -615,7 +615,7 @@
 	<span class="grab" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div class="t-sheet-head" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}>
-		<button type="button" class="t-iconbtn" aria-label={top || section ? head.backLabel : closeLabel} aria-disabled={head.busy ? 'true' : undefined} onclick={() => (top ? top.back() : attempt())}>
+		<button type="button" class="t-iconbtn" aria-label={top || section ? head.backLabel : closeLabel} aria-disabled={head.busy ? 'true' : undefined} onclick={dismiss}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={top || section ? BACK : CLOSE} /></svg>
 		</button>
 		<div>
