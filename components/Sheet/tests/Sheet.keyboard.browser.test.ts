@@ -87,3 +87,82 @@ describe('a sheet on a phone with the keyboard open', () => {
 		}
 	});
 });
+
+/** The field is whole between the head of the sheet and the top of the keyboard, and the page behind did not move. */
+async function inSight(page: Page, field: string, scrolled: number) {
+	await page.raw.waitForFunction(
+		({ field, end }) => {
+			const one = document.querySelector(field)!.getBoundingClientRect();
+			const head = document.querySelector('.t-sheet-head')!.getBoundingClientRect();
+			return one.top >= head.bottom && one.bottom <= end;
+		},
+		{ field, end: 760 - KEYS },
+		{ timeout: 2000 }
+	);
+	expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+}
+
+describe('the body of a sheet with the keyboard open', () => {
+	it('makes room for the keyboard and scrolls only itself to show the field being typed in, also when the focus moves', async () => {
+		const page = await open('full');
+		try {
+			const body = '.t-sheet .body';
+			const pad = async () => parseFloat((await page.style(body, ['paddingBottom'])).paddingBottom);
+			expect(await pad()).toBe(0);
+			const scrolled = await page.evaluate(() => window.scrollY);
+			await page.raw.focus('#k-number');
+			await page.cutViewport({ height: 760 - KEYS });
+			expect(await pad()).toBe(KEYS);
+			await inSight(page, '#k-number', scrolled);
+			// The arrows of the keyboard move the focus to another field: it shows too
+			await page.raw.focus('#k-text');
+			await inSight(page, '#k-text', scrolled);
+			await page.raw.focus('#k-number');
+			await inSight(page, '#k-number', scrolled);
+			// The body still scrolls to its last element above the keyboard
+			await page.raw.evaluate(() => {
+				const one = document.querySelector('.t-sheet .body')!;
+				one.scrollTop = one.scrollHeight;
+			});
+			expect((await page.rect('#open-section')).bottom).toBeLessThanOrEqual(760 - KEYS);
+			await page.cutViewport();
+			expect(await pad()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('leaves the body where the person scrolled it when the visible screen only moves', async () => {
+		const page = await open('full');
+		try {
+			const scrolled = await page.evaluate(() => window.scrollY);
+			await page.raw.focus('#k-number');
+			await page.cutViewport({ height: 760 - KEYS });
+			await inSight(page, '#k-number', scrolled);
+			// Once the body has finished bringing the field, the person scrolls it up, to the image, and the field is out of sight
+			await new Promise((resolve) => setTimeout(resolve, 700));
+			await page.raw.evaluate(() => (document.querySelector('.t-sheet .body')!.scrollTop = 0));
+			// The view moves with the same keyboard: nothing to bring
+			await page.cutViewport({ height: 760 - KEYS });
+			await frame(page);
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			expect(await page.evaluate(() => document.querySelector('.t-sheet .body')!.scrollTop)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('does the same in a medium sheet and in a section', async () => {
+		for (const [size, section, field] of [['half', false, '#k-number'], ['full', true, '#k-inside']] as const) {
+			const page = await open(size, section);
+			try {
+				const scrolled = await page.evaluate(() => window.scrollY);
+				await page.raw.focus(field);
+				await page.cutViewport({ height: 760 - KEYS });
+				await inSight(page, field, scrolled);
+			} finally {
+				await page.close();
+			}
+		}
+	});
+});

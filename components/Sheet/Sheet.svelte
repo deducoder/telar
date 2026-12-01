@@ -222,6 +222,49 @@
 		return stage ? 0 : Math.max(0, taken);
 	});
 
+	// With the keyboard open, the field being typed in shows whole between the head and the top of the keyboard, also when the
+	// focus moves to another field with the arrows of the keyboard. Only the body that holds it scrolls, smoothly and only as far
+	// as needed: the sheet and the page stay where they are.
+	const ROOM = 16;
+	const seenEnd = $derived(viewed ? viewed.offsetTop + viewed.height : 0);
+	function bring(field: Element | null, again = true) {
+		if (!covered || !viewed || !(field instanceof HTMLElement)) return;
+		const panel = bounds?.closest<HTMLElement>('[role="dialog"]');
+		const body = field.closest<HTMLElement>('.body');
+		if (!panel || !body || !panel.contains(body) || field === body) return;
+		const head = panel.querySelector('.t-sheet-head')?.getBoundingClientRect().bottom ?? 0;
+		const end = viewed.offsetTop + viewed.height;
+		const { top, bottom } = field.getBoundingClientRect();
+		const by = bottom > end - ROOM ? bottom - (end - ROOM) : top < head + ROOM ? top - (head + ROOM) : 0;
+		if (!by) return;
+		body.scrollBy({ top: by, behavior: 'smooth' });
+		// The browser may scroll the focused field into the layout on its own and cut this scroll short, or never start it (WebKit
+		// does): once the scroll ends, or after a while where `scrollend` does not come, the field is looked at once more.
+		if (!again) return;
+		const ended = () => {
+			body.removeEventListener('scrollend', ended);
+			clearTimeout(late);
+			if (document.activeElement === field) bring(field, false);
+		};
+		const late = setTimeout(ended, 500);
+		body.addEventListener('scrollend', ended);
+	}
+	$effect(() => {
+		const panel = bounds?.closest<HTMLElement>('[role="dialog"]');
+		if (!panel || !covered) return;
+		// The keyboard that opens, or changes, may cover the field that has the focus. It is brought in the next frame, once the
+		// body has the room of the keyboard: a scroll asked before that stops where the body ended. Only a change of what is seen
+		// brings it: a view that just moves leaves the body where the person scrolled it.
+		void seenEnd;
+		const frame = requestAnimationFrame(() => bring(document.activeElement));
+		const focused = (event: FocusEvent) => bring(event.target as Element);
+		panel.addEventListener('focusin', focused);
+		return () => {
+			cancelAnimationFrame(frame);
+			panel.removeEventListener('focusin', focused);
+		};
+	});
+
 	// Like Button: the check stops answering as soon as the sheet is busy, but the indicator only shows if the wait passes 300 ms.
 	let waiting = $state(false);
 	$effect(() => {
@@ -656,7 +699,8 @@
 				bottom,
 				lift ? `height:calc(100dvh - ${EXTENDED_TOP}px - ${lift}px)` : '',
 				`--shift:${at}`,
-				`--sheet-pad:${level === 'full' ? '0px' : 'var(--sheet-medium)'}`,
+				// The body leaves room for what the screen hides: the part of a medium sheet below the screen, and the keyboard.
+				`--sheet-pad:${covered ? `calc(${level === 'full' ? '0px' : 'var(--sheet-medium)'} + ${covered}px)` : level === 'full' ? '0px' : 'var(--sheet-medium)'}`,
 				`--move-time:${duration}`,
 				`--move-curve:${curve}`,
 				`transform:translate(${aside},var(--shift))`,
