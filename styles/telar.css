@@ -376,6 +376,13 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-dl>.t-srow+.t-srow{background:linear-gradient(var(--line),var(--line)) 8px 0/calc(100% - 16px) 1px no-repeat}
 .t-srow>.t-grip{margin-left:-4px}
 .t-srow>.t-dl-row{flex:1;min-width:0;background-image:none}
+/* The row that sorts is what looks marked, grip included; its link paints nothing of its own */
+.t-dl>.t-srow{transition:background-color var(--motion-fast) var(--ease-out)}
+.t-dl>.t-srow:has(>.t-dl-row:is(:active,:focus-visible,.is-hover,.is-active,.is-focus)){border-radius:var(--radius-photo)}
+.t-dl>.t-srow:has(>.t-dl-row.is-hover){background-color:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-dl>.t-srow:has(>.t-dl-row:hover){border-radius:var(--radius-photo);background-color:color-mix(in srgb,var(--text) 6%,transparent)}}
+.t-dl>.t-srow:has(>.t-dl-row:is(:active,.is-active)){background-color:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-dl>.t-srow:has(>.t-dl-row:is(:focus-visible,.is-focus)){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.t-srow>.t-dl-row:is(:active,:focus-visible,.is-hover,.is-active,.is-focus){background-color:transparent;box-shadow:none}@media (hover:hover){.t-srow>.t-dl-row:hover{background-color:transparent;box-shadow:none}}
 /* A row that sorts draws the line, so it is the one that hides it next to its touched link */
 .t-dl>.t-srow:has(>.t-dl-row:is(:active,:focus-visible,.is-hover,.is-active,.is-focus)),.t-dl>.t-srow:has(>.t-dl-row:is(:active,:focus-visible,.is-hover,.is-active,.is-focus))+.t-srow{background-image:none}@media (hover:hover){.t-dl>.t-srow:has(>.t-dl-row:hover),.t-dl>.t-srow:has(>.t-dl-row:hover)+.t-srow{background-image:none}}
 /* Editable list: rows of loose fields, delete in the row, add at the end */

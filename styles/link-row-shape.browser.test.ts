@@ -161,3 +161,137 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+for (const theme of behaviorThemes) {
+	describe(`the mark of a pressed sortable row (${theme})`, () => {
+		const open = (touch = false) => openFixture('SortableLinksFixture', { theme, touch, width: 360, height: 760, props: { plain: true } });
+		const SROW = '.t-srow:nth-of-type(2)';
+		const LINK = `${SROW} .t-dl-row`;
+		const GRIP = `${SROW} .t-grip`;
+		const CLEAR = 'rgba(0, 0, 0, 0)';
+
+		const paint = (page: Page, value: string) =>
+			page.raw.evaluate((value) => {
+				const probe = document.createElement('i');
+				probe.style.background = value;
+				document.querySelector('.telar')!.append(probe);
+				const color = getComputedStyle(probe).backgroundColor;
+				probe.remove();
+				return color;
+			}, value);
+		const mark = (share: number) => `color-mix(in srgb, var(--text) ${share}%, transparent)`;
+
+		/** What the row and its link paint, and whether the box of the row holds the box of the grip (the grip sits 4px out to the left by its own margin, an empty corner of its round box). */
+		const seen = (page: Page) =>
+			page.raw.evaluate(
+				([row, link, grip]) => {
+					const r = document.querySelector(row)!, l = document.querySelector(link)!, g = document.querySelector(grip)!;
+					const rb = r.getBoundingClientRect(), gb = g.getBoundingClientRect();
+					return {
+						row: getComputedStyle(r).backgroundColor,
+						link: getComputedStyle(l).backgroundColor,
+						linkShadow: getComputedStyle(l).boxShadow,
+						rowShadow: getComputedStyle(r).boxShadow,
+						radius: getComputedStyle(r).borderTopLeftRadius,
+						holdsGrip: rb.left <= gb.left + 4 && rb.right >= gb.right && rb.top <= gb.top && rb.bottom >= gb.bottom,
+					};
+				},
+				[SROW, LINK, GRIP],
+			);
+		const plainRadius = (page: Page) => page.raw.evaluate(() => getComputedStyle(document.querySelector('#links .t-dl-row')!).borderTopLeftRadius);
+
+		it('paints the 12 % on the whole row while its link looks pressed, grip included', async () => {
+			const page = await open();
+			try {
+				await page.evaluate(`document.querySelector('${LINK}').classList.add('is-active')`);
+				await page.raw.waitForTimeout(250);
+				const s = await seen(page);
+				expect(s.row).toBe(await paint(page, mark(12)));
+				expect(s.holdsGrip).toBe(true);
+				expect(s.radius).toBe(await plainRadius(page));
+				expect(s.link).toBe(CLEAR);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('paints it while the mouse holds the link down', async () => {
+			const page = await open();
+			try {
+				await page.raw.hover(LINK);
+				await page.raw.mouse.down();
+				await page.raw.waitForTimeout(250);
+				const s = await seen(page);
+				await page.raw.mouse.move(1, 1);
+				await page.raw.mouse.up();
+				expect(s.row).toBe(await paint(page, mark(12)));
+				expect(s.holdsGrip).toBe(true);
+				expect(s.radius).toBe(await plainRadius(page));
+				expect(s.link).toBe(CLEAR);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('paints it on a touch screen too, and leaves the row clear once the finger lifts (:hover stays on a phone)', async () => {
+			// no browser here reports :active for a finger held down, so the pressed look is checked with its class
+			const page = await open(true);
+			try {
+				await page.evaluate(`document.querySelector('${LINK}').classList.add('is-active')`);
+				await page.raw.waitForTimeout(250);
+				const s = await seen(page);
+				expect(s.row).toBe(await paint(page, mark(12)));
+				expect(s.holdsGrip).toBe(true);
+				expect(s.link).toBe(CLEAR);
+				await page.evaluate(`document.querySelector('${LINK}').classList.remove('is-active')`);
+				await page.raw.tap(LINK);
+				await page.raw.waitForTimeout(600);
+				const after = await seen(page);
+				expect([after.row, after.link, after.rowShadow]).toEqual([CLEAR, CLEAR, 'none']);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('paints the 6 % on the whole row while the mouse is over its link', async () => {
+			const page = await open();
+			try {
+				await page.raw.hover(LINK);
+				await page.raw.waitForTimeout(250);
+				const s = await seen(page);
+				expect(s.row).toBe(await paint(page, mark(6)));
+				expect(s.holdsGrip).toBe(true);
+				expect(s.link).toBe(CLEAR);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('puts the ring of the keyboard focus on the whole row, not on its link', async () => {
+			const page = await open();
+			try {
+				await page.raw.keyboard.press('Shift');
+				await page.evaluate(`document.querySelector('${LINK}').focus({ focusVisible: true })`);
+				await page.raw.waitForTimeout(250);
+				const s = await seen(page);
+				expect(s.rowShadow).not.toBe('none');
+				expect(s.linkShadow).toBe('none');
+				expect(s.holdsGrip).toBe(true);
+				expect(s.radius).toBe(await plainRadius(page));
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('leaves the row plain when nothing touches it', async () => {
+			const page = await open();
+			try {
+				const s = await seen(page);
+				expect(s.row).toBe(CLEAR);
+				expect(s.rowShadow).toBe('none');
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
