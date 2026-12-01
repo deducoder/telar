@@ -127,6 +127,8 @@
 	const mine = uid;
 	const held = $derived(section || !open ? [] : deck.handsOf(mine));
 	const top = $derived(held[held.length - 1]);
+	// What the head shows: the section on top, or this sheet.
+	const head = $derived(top ?? hand);
 
 	// The content of a section is drawn where the product wrote it, so it keeps its context and its state; here it is taken to
 	// the frame of the sheet, as a child of the dialog, where the styles of the body find it.
@@ -591,7 +593,7 @@
 <Layer
 	bind:open
 	class={['t-sheet', stage && 't-sheet--stage', size === 'full' && !desktop && 't-sheet--full'].filter(Boolean).join(' ')}
-	label={top ? top.title : title}
+	label={head.title}
 	motion="sheet"
 	style={layout}
 	veilStyle={lift && !desktop ? `bottom:${lift}px` : undefined}
@@ -613,55 +615,35 @@
 	<span class="grab" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div class="t-sheet-head" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}>
-		<button type="button" class="t-iconbtn" aria-label={top ? top.backLabel : section ? backLabel : closeLabel} aria-disabled={(top ? top.busy : busy) ? 'true' : undefined} onclick={() => (top ? top.back() : attempt())}>
+		<button type="button" class="t-iconbtn" aria-label={top || section ? head.backLabel : closeLabel} aria-disabled={head.busy ? 'true' : undefined} onclick={() => (top ? top.back() : attempt())}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={top || section ? BACK : CLOSE} /></svg>
 		</button>
 		<div>
-			<h4>{top ? top.title : title}</h4>
-			{#if top ? top.subtitle : subtitle}<span>{top ? top.subtitle : subtitle}</span>{/if}
+			<h4>{head.title}</h4>
+			{#if head.subtitle}<span>{head.subtitle}</span>{/if}
 		</div>
-		{#if top?.doneLabel}
+		{#if head.doneLabel}
 			<button
 				type="submit"
-				form={top.formId}
-				class={['t-iconbtn', 't-iconbtn--primary', top.waiting && 'is-busy', top.off && 'is-disabled']}
-				aria-label={top.doneLabel}
-				aria-busy={top.waiting ? 'true' : undefined}
-				aria-disabled={top.busy || top.off ? 'true' : undefined}
-				onclick={(event) => {
-					// Like the check of the sheet: with nothing to save, neither a tap nor Enter in a field submits.
-					if (top.off) event.preventDefault();
-				}}
-			>
-				{#if top.waiting}<span class="t-spin" aria-hidden="true"></span>{:else}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHECK} /></svg>{/if}
-			</button>
-		{:else if top?.headAction}
-			{@const action = top.headAction}
-			<button type="button" class="t-iconbtn" aria-label={action.label} aria-disabled={top.busy ? 'true' : undefined} onclick={() => !top.busy && action.onclick()}>
-				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={action.icon} /></svg>
-			</button>
-		{:else if top}<span></span>
-		{:else if doneLabel}
-			<button
-				type="submit"
-				form="{uid}-form"
-				class={['t-iconbtn', 't-iconbtn--primary', waiting && 'is-busy', off && !busy && 'is-disabled']}
-				aria-label={doneLabel}
-				aria-busy={waiting ? 'true' : undefined}
-				aria-disabled={busy || off ? 'true' : undefined}
+				form={head.formId}
+				class={['t-iconbtn', 't-iconbtn--primary', head.waiting && 'is-busy', head.off && 'is-disabled']}
+				aria-label={head.doneLabel}
+				aria-busy={head.waiting ? 'true' : undefined}
+				aria-disabled={head.busy || head.off ? 'true' : undefined}
 				onclick={(event) => {
 					// Enter in a single-line field is a click on this button, the first submit button of the form, so stopping the click
 					// stops both, with `onsubmit` or `formaction`, before the browser validates. The buttons of the body do not pass here.
-					if (off) event.preventDefault();
+					if (head.off) event.preventDefault();
 				}}
 			>
-				{#if waiting}<span class="t-spin" aria-hidden="true"></span>{:else}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHECK} /></svg>{/if}
+				{#if head.waiting}<span class="t-spin" aria-hidden="true"></span>{:else}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHECK} /></svg>{/if}
 			</button>
-		{:else if headAction}
-			<button type="button" class="t-iconbtn" aria-label={headAction.label} aria-disabled={busy ? 'true' : undefined} onclick={() => !busy && headAction.onclick()}>
-				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={headAction.icon} /></svg>
+		{:else if head.headAction}
+			{@const action = head.headAction}
+			<button type="button" class="t-iconbtn" aria-label={action.label} aria-disabled={head.busy ? 'true' : undefined} onclick={() => !head.busy && action.onclick()}>
+				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={action.icon} /></svg>
 			</button>
-		{:else if internalHeadEnd}{@render internalHeadEnd()}{:else}<span></span>{/if}
+		{:else if internalHeadEnd && !top}{@render internalHeadEnd()}{:else}<span></span>{/if}
 	</div>
 	{#if doneLabel}
 		<!-- The check belongs to the sheet's form, so Enter in a field submits it; the form adds no box of its own. -->
