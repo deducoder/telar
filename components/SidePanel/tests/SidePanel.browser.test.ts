@@ -70,3 +70,21 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+describe('the status of a detail view', () => {
+	for (const theme of behaviorThemes) {
+		it(`goes under the title with its symbol and its name, in its tone and with no fill (${theme})`, async () => {
+			const page = await openFixture('SidePanelFixture', { theme, width: 1440, height: 900 });
+			try {
+				const [head, badge, panel, fill] = await Promise.all([page.rect('.t-sidepanel-head'), page.rect('.t-sidepanel > .t-badge'), page.rect('.t-sidepanel'), page.style('.t-sidepanel > .t-badge', ['backgroundColor', 'color'])]);
+				expect(badge.top - head.bottom, 'close under the head').toBeLessThanOrEqual(12);
+				expect(badge.top).toBeGreaterThanOrEqual(head.bottom - 8);
+				expect(badge.left - panel.left, 'at the left of the title').toBeCloseTo(24, 0);
+				expect(fill.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+				expect(await page.evaluate<string>(`document.querySelector('.t-sidepanel > .t-badge').textContent.trim()`)).toBe('Needs attention');
+			} finally {
+				await page.close();
+			}
+		});
+	}
+});

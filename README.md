@@ -136,7 +136,7 @@ import Badge from "telar/components/Badge.svelte";
 
 Texto del producto: `label` (el texto de la insignia; en la compacta no se ve y es el nombre que dice el lector de pantalla).
 
-Es la misma insignia `t-badge`, no una pieza nueva. Con `status` (`done`, `running`, `waiting`, `scheduled`, `paused`, `failed`, `attention` o `disabled`) lleva el símbolo de su estado, en contorno, y su tono: la forma dice el estado y el color lo refuerza. Sin `status`, `tone` es `neutral` (por omisión), `accent` o `draft`, y ninguno lleva icono. Con `compact` y un `status` se ve solo el símbolo, en su tono y sin fondo (`t-badge--compact`, 24 × 24), con `role="img"` y el `label` como `aria-label`. Si cabe el texto, va con texto; el compacto es solo para un conjunto que se repite, y en una sección todos los elementos usan la misma forma. Los símbolos viven en `components/shared/status.ts`, que también usa `Toast` para ok y error.
+Es la misma insignia `t-badge`, no una pieza nueva. Con `status` (`done`, `running`, `waiting`, `scheduled`, `paused`, `failed`, `attention` o `disabled`) lleva el símbolo de su estado, en contorno, y su tono: la forma dice el estado y el color lo refuerza. Sin `status`, `tone` es `neutral` (por omisión), `accent` o `draft`, y ninguno lleva icono. Con `compact` y un `status` se ve solo el símbolo, en su tono y sin fondo (`t-badge--compact`, 24 × 24), con `role="img"` y el `label` como `aria-label`. En una lista de filas que abren su detalle, la fila muestra solo el símbolo (el compacto), al borde derecho antes del chevron; con un cursor, al pasar sobre el símbolo aparece el nombre del estado, y en el teléfono no hay nada que revelar. Donde el elemento se lee (la vista detallada, una tarjeta que se trabaja ahí mismo y una fila que no abre nada) el estado va con su nombre en la línea de detalle: `plain` lo deja sin relleno, en su tono, de 13/18 (`t-badge--plain`). Una forma por lista, y el badge con relleno es solo para lo suelto, como un estado de acento. Los símbolos viven en `components/shared/status.ts`, que también usa `Toast` para ok y error.
 
 ### Board
 
@@ -760,7 +760,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Field and input | `t-field`, `t-input` |
 | Public page header | `t-pubhead` |
 | Docs top bar | `t-topbar`, `t-topbar-brand`, `t-topbar--compact`, `t-search` |
-| Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--success`, `t-badge--warning`, `t-badge--muted`, `t-badge--compact` |
+| Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--success`, `t-badge--warning`, `t-badge--muted`, `t-badge--compact`, `t-badge--plain` |
 | Skeleton | `t-skel`, `t-skel--line` |
 | Meter | `t-meter`, `t-meters` |
 | Card | `t-card`, `t-card--anil`, `t-card--teja`, `t-card--encino`, `t-card--photo` |

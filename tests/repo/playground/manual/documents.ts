@@ -1,9 +1,9 @@
 import type { Component } from 'svelte';
 import type { Docs } from './docs/types';
 
-/** The demos of a page: what draws each one and the text of its file, which is the code it shows. */
+/** The demos of a page: what draws each one and how to ask for the text of its file, which is the code it shows: it is asked for only when the code is opened, so a page costs one file per demo. */
 export interface LoadedDocs extends Docs {
-	demos: Record<string, { component: Component; source: string }>;
+	demos: Record<string, { component: Component; source: () => Promise<string> }>;
 }
 
 const data = import.meta.glob<{ docs: Docs }>('./docs/*.ts');
@@ -22,7 +22,7 @@ export async function docsOf(path: string): Promise<LoadedDocs | undefined> {
 	const ids = docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'demo' ? [block.id] : [])));
 	const demos = Object.fromEntries(
 		await Promise.all(
-			ids.map(async (id) => [id, { component: (await components[`./docs/${name}/${id}.svelte`]()).default, source: await sources[`./docs/${name}/${id}.svelte`]() }] as const)
+			ids.map(async (id) => [id, { component: (await components[`./docs/${name}/${id}.svelte`]()).default, source: sources[`./docs/${name}/${id}.svelte`] }] as const)
 		)
 	);
 	return { ...docs, demos };

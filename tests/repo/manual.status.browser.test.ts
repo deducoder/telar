@@ -58,14 +58,41 @@ describe('the manual shows every status with its symbol (TELAR-322)', () => {
 		}
 	}, 60000);
 
-	it('Badge says that a section uses one form, that the text goes when it fits, and where the badge goes in a row and in a card', () => {
+	it('Badge says the principle of row or card, one form per list, the fill only for what is alone, and the hover of the symbol', () => {
 		const rules = (feedback.rules ?? []).join('\n');
-		expect(rules).toContain('En una sección, todos los elementos usan la misma forma');
-		expect(rules).toContain('Si cabe el texto, va con texto');
+		expect(rules).toContain('El principio es fila o tarjeta');
+		expect(rules).toContain('Una forma por lista');
+		expect(rules).toContain('El badge con relleno es solo para lo suelto');
 		expect(rules).toMatch(/al final.*antes del chevron o del menú/);
-		expect(rules).toMatch(/arriba a la derecha de su cabecera/);
+		expect(rules).toMatch(/línea de detalle de su cabecera/);
+		expect(rules).toMatch(/Con cursor, el nombre aparece al pasar sobre el símbolo/);
 		expect(rules).toContain('Notice y toast');
 	});
+
+	it('Badge shows the three places with one example each and says when each is used', async () => {
+		const ids = ['badge-in-a-list', 'badge-in-a-detail', 'badge-in-a-card'];
+		const sections = ids.map((id) => feedback.sections.find((one) => one.id === id));
+		for (const [at, section] of sections.entries()) {
+			expect(section, ids[at]).toBeDefined();
+			expect(section!.blocks.some((block) => block.type === 'demo' && block.id === ids[at]), `${ids[at]} has its demo`).toBe(true);
+		}
+		const said = (id: string) => sections[ids.indexOf(id)]!.blocks.map((block) => (block.type === 'text' ? block.text : '')).join(' ');
+		expect(said('badge-in-a-list')).toContain('lista de filas que abren su detalle');
+		expect(said('badge-in-a-detail')).toContain('bajo el título');
+		expect(said('badge-in-a-card')).toContain('línea de detalle de su cabecera');
+		const page = await openManual('components/feedback', { width: 1440, height: 900 });
+		try {
+			const count = (demo: string, selector: string) => page.raw.locator(`[data-demo="${demo}"] ${selector}`).count();
+			expect(await count('badge-in-a-list', '.t-dl-row > .t-badge--compact[role="img"][aria-label]'), 'the list: symbols alone').toBe(3);
+			expect(await count('badge-in-a-list', '.t-badge:not(.t-badge--compact)'), 'the list has no text one').toBe(0);
+			expect(await count('badge-in-a-detail', '.t-sidepanel > .t-badge--plain'), 'the detail: symbol with its name, plain').toBe(1);
+			expect(await count('badge-in-a-card', '.t-card-head > div > span > .t-badge--plain'), 'the card: in its line of detail').toBe(2);
+			expect(await count('badge-in-a-card', '.t-card-head > .t-badge'), 'not at the end of the head').toBe(0);
+			expect(await page.raw.locator('[data-demo="badge-in-a-detail"] .t-badge--plain').first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 
 	it('Notice draws ok, warning and error with the symbol of the badge of that state', () => {
 		const notice = source('docs/feedback/notice.svelte');
@@ -83,7 +110,9 @@ describe('the manual shows every status with its symbol (TELAR-322)', () => {
 			expect(await count('row-or-card-many', '.t-group .t-dl-row')).toBeGreaterThan(1);
 			expect(await count('row-or-card-many', '.t-card')).toBeGreaterThan(1);
 			expect(await count('row-or-card-many', '.t-group .t-card'), 'a card is never inside a group').toBe(0);
-			expect(await count('row-or-card-many', '.t-card-head > .t-badge')).toBeGreaterThan(1);
+			expect(await count('row-or-card-many', '.t-group .t-dl-row > .t-badge--compact'), 'a list: the symbol alone in every row').toBeGreaterThan(1);
+			expect(await count('row-or-card-many', '.t-card-head .t-badge--plain'), 'a card: symbol and name in its line of detail').toBeGreaterThan(1);
+			expect(await count('row-or-card-many', '.t-badge:not(.t-badge--compact, .t-badge--plain)'), 'no badge with a fill').toBe(0);
 		} finally {
 			await page.close();
 		}

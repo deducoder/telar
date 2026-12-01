@@ -69,8 +69,8 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "El principio: lo que se abre en otro lugar es una fila dentro de un grupo; lo que se trabaja ahí mismo es su propia tarjeta. Un solo elemento sigue la misma regla: una fila en un grupo de una, o una tarjeta." },
 				{ type: 'demo', id: "row-or-card-one", piece: "Row", caption: "Un elemento: la fila que se abre en otra pantalla y la tarjeta que se trabaja aquí." },
-				{ type: 'demo', id: "row-or-card-many", piece: "Row", caption: "Varios elementos: sus filas comparten un grupo; cada tarjeta va suelta, con el estado arriba a la derecha de su cabecera." },
-				{ type: 'rules', items: ["El estado de una fila va al final, antes del chevron o del menú; el de una tarjeta, arriba a la derecha de su cabecera.", "Una tarjeta nunca va dentro de un grupo: ya es una caja.", "En una sección todos los elementos usan la misma forma: o todos son filas de un grupo o todos son tarjetas."] },
+				{ type: 'demo', id: "row-or-card-many", piece: "Row", caption: "Varios elementos: sus filas comparten un grupo, con el símbolo del estado al final; cada tarjeta va suelta, con el estado en la línea de detalle de su cabecera." },
+				{ type: 'rules', items: ["En una fila que abre su detalle, el estado es solo el símbolo, al final y antes del chevron o del menú; en una tarjeta, el símbolo con su nombre va en la línea de detalle de su cabecera, sin relleno.", "Una tarjeta nunca va dentro de un grupo: ya es una caja.", "En una sección todos los elementos usan la misma forma: o todos son filas de un grupo o todos son tarjetas."] },
 			]
 		},
 		{

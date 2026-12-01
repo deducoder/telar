@@ -8,6 +8,8 @@ interface Props {
     tone?: 'neutral' | 'accent' | 'draft';
     /** Only the symbol, in the tone of its status. For a set that repeats in a list; it needs a `status`. */
     compact?: boolean;
+    /** Symbol and name in the tone of the status, with no fill, as tall as a detail line: for where the item is read (a detail view, a card, a row that opens nothing). */
+    plain?: boolean;
 }
 declare const Badge: import("svelte").Component<Props, {}, "">;
 type Badge = ReturnType<typeof Badge>;

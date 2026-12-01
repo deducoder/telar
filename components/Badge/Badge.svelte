@@ -10,15 +10,17 @@
 		tone?: 'neutral' | 'accent' | 'draft';
 		/** Only the symbol, in the tone of its status. For a set that repeats in a list; it needs a `status`. */
 		compact?: boolean;
+		/** Symbol and name in the tone of the status, with no fill, as tall as a detail line: for where the item is read (a detail view, a card, a row that opens nothing). */
+		plain?: boolean;
 	}
 
-	let { label, status, tone = 'neutral', compact = false }: Props = $props();
+	let { label, status, tone = 'neutral', compact = false, plain = false }: Props = $props();
 
 	const toneClass = $derived(status ? `t-badge--${STATUS_SYMBOLS[status].tone}` : tone === 'accent' ? 't-badge--accent' : tone === 'draft' ? 't-badge--muted' : '');
 	const alone = $derived(compact && status !== undefined);
 </script>
 
-<span class={['t-badge', toneClass, alone && 't-badge--compact']} role={alone ? 'img' : undefined} aria-label={alone ? label : undefined}>
+<span class={['t-badge', toneClass, alone && 't-badge--compact', plain && !alone && 't-badge--plain']} role={alone ? 'img' : undefined} aria-label={alone ? label : undefined}>
 	{#if status}<svg class="t-ico" viewBox={STATUS_SYMBOLS[status].viewBox} aria-hidden="true">{@html symbolMarkup(status)}</svg>{/if}
 	{#if !alone}{label}{/if}
 </span>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import DesktopShell from '../../../../components/DesktopShell/DesktopShell.svelte';
 	import SideNav from '../../../../components/SideNav/SideNav.svelte';
+	import Badge from '../../../../components/Badge/Badge.svelte';
 	import SidePanel from '../../../../components/SidePanel/SidePanel.svelte';
 
 	let { theme = 'light', long = '', view = '', acts = 'two', lines = '0', busy = '' }: { theme?: string; long?: string; view?: string; acts?: string; lines?: string; busy?: string } = $props();
@@ -16,7 +17,7 @@
 {#snippet decisions()}{#if acts === 'two'}<button class="t-btn t-btn--secondary" onclick={() => (asking = true)}>Reject</button>{/if}<button class="t-btn t-btn--primary">Accept</button>{/snippet}
 {#snippet panel()}
 	<SidePanel busy={!!busy} actions={acts === 'none' ? undefined : decisions} {title} time="10:43" label="Detail" optionsLabel="Options" viewLabel="View in dialog" panelLabel="View in panel" closeLabel="Close" view={view === 'dialog' ? 'dialog' : 'panel'} onoptions={() => (asking = true)} confirmation={asking ? { title: 'Reject request?', message: 'We tell whoever sent it.', confirmLabel: 'Reject', cancelLabel: 'Back', destructive: true, oncancel: () => (asking = false), onconfirm: () => (asking = false) } : undefined}>
-		{#snippet status()}<span class="t-badge t-badge--warning">12 min left</span>{/snippet}
+		{#snippet status()}<Badge status="attention" label="Needs attention" plain />{/snippet}
 		<p>Body</p>
 		{#each Array.from({ length: Number(lines) }, (_, at) => at) as at (at)}<p>Line {at + 1} of a long detail</p>{/each}
 	</SidePanel>

@@ -97,3 +97,49 @@ describe('the badge of a row', () => {
 		}
 	});
 });
+
+describe('the symbol alone in a link row', () => {
+	const label = (selector: string) => `(() => getComputedStyle(document.querySelector('${selector}'), '::after').content)()`;
+
+	it('ends every row at the same edge, before the chevron', async () => {
+		const page = await openFixture('BadgeFixture');
+		try {
+			const [one, two, chevron] = await Promise.all([page.rect('#sym-one .t-badge'), page.rect('#sym-two .t-badge'), page.rect('#sym-one > .t-ico')]);
+			expect(Math.abs(one.right - two.right), 'the symbols end at the same x').toBeLessThan(1);
+			expect(chevron.left - one.right).toBeCloseTo(16, 0);
+			expect(await page.attribute('#sym-two .t-badge', 'aria-label'), 'a screen reader says the name').toBe('Requiere atención');
+			expect(await page.attribute('#sym-two .t-badge', 'role')).toBe('img');
+		} finally {
+			await page.close();
+		}
+	});
+
+	for (const theme of behaviorThemes) {
+		it(`with a cursor, shows the name of the status over the symbol and nothing else (${theme})`, async () => {
+			const page = await openFixture('BadgeFixture', { theme });
+			try {
+				expect(await page.evaluate<string>(label('#sym-badge')), 'before the cursor there is nothing').toMatch(/^(none|normal)$/);
+				await page.raw.locator('#sym-badge').hover();
+				expect(await page.evaluate<string>(label('#sym-badge'))).toBe('"Hecho"');
+				const [tip, fill] = await Promise.all([page.evaluate<{ pointer: string; position: string }>(`(() => { const s = getComputedStyle(document.querySelector('#sym-badge'), '::after'); return { pointer: s.pointerEvents, position: s.position }; })()`), page.style('#sym-badge', ['backgroundColor'])]);
+				expect(tip.pointer, 'it never takes the press').toBe('none');
+				expect(tip.position).toBe('absolute');
+				expect(fill.backgroundColor, 'the symbol keeps no fill').toBe('rgba(0, 0, 0, 0)');
+				expect(await page.evaluate<number>(`document.querySelectorAll('#symbols a button, #symbols a a, #symbols a [tabindex]').length`), 'no control inside the link').toBe(0);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	it('on a touch screen shows nothing and the press only opens the row', async () => {
+		const page = await openFixture('BadgeFixture', { touch: true });
+		try {
+			await page.raw.locator('#sym-badge').tap();
+			expect(await page.evaluate<string>(label('#sym-badge'))).toMatch(/^(none|normal)$/);
+			expect(await page.evaluate<string>('location.hash'), 'the row opened its detail').toBe('#opened');
+		} finally {
+			await page.close();
+		}
+	});
+});
