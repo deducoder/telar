@@ -60,6 +60,8 @@
 
 /* Pill */
 .t-pill{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 20px;border:0;border-radius:var(--radius-pill);background:var(--surface-alt);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;white-space:nowrap}
+/* A pill or an option of a segmented control is a control: held, it selects no text and opens no menu of text */
+.t-pill,.t-seg>:is(button,a){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .t-pill[aria-pressed="true"],.t-pill.is-on{background:var(--accent-tint);color:var(--accent);font-weight:500}
 
 /* Notice and toast */
