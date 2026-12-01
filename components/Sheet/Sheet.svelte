@@ -136,6 +136,22 @@
 	function teleport(node: HTMLElement) {
 		const frame = untrack(() => deck.panel);
 		if (!frame) return;
+		// A themed region the section was written in (a `.telar` that moves with the sheet) stays behind: its theme, accent,
+		// direction, language and custom properties go with the pane, as Layer does with a layer it takes out of the region.
+		let region = false;
+		for (const name of ['data-theme', 'data-accent', 'dir', 'lang']) {
+			const from = node.parentElement?.closest(`[${name}]`);
+			if (from && from !== frame && frame.contains(from)) {
+				node.setAttribute(name, from.getAttribute(name)!);
+				region = true;
+			}
+		}
+		for (let el = node.parentElement; el && el !== frame; el = el.parentElement) {
+			for (const name of Array.from((el as HTMLElement).style ?? [])) {
+				if (name.startsWith('--') && !node.style.getPropertyValue(name)) node.style.setProperty(name, (el as HTMLElement).style.getPropertyValue(name));
+			}
+		}
+		if (region) node.classList.add('telar');
 		frame.append(node);
 		pane = node;
 		scroller = (node.matches('.body') ? node : node.querySelector<HTMLElement>('.body')) ?? undefined;
