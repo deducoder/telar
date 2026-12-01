@@ -62,6 +62,7 @@ No son API pública.
 | `tests/Sheet.server.test.ts` | el check desactivado dibujado en el servidor |
 | `tests/Sheet.svelte.test.ts` | cabecera, check, cierre, secciones, teclado y `busy` (jsdom) |
 | `tests/Sheet.browser.test.ts` | superficie, gestos táctiles, alto en escritorio, check y acción de cabecera |
+| `tests/Sheet.content.browser.test.ts` | el contenido que se va sale antes de que entre el nuevo, título y subtítulo en secuencia, un toque a medio camino y menos movimiento |
 | `tests/Sheet.grow.browser.test.ts` | el cambio de tamaño con recorte |
 | `tests/Sheet.motion.browser.test.ts` | entrada, salida, rebote y menos movimiento |
 | `tests/Sheet.section.browser.test.ts` | una sección dentro de la hoja: mismo lugar y altura al entrar y al regresar, y su check |
