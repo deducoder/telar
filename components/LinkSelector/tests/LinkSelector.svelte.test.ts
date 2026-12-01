@@ -68,4 +68,34 @@ describe('LinkSelector', () => {
 		expect(links().map((a) => a.getAttribute('aria-current'))).toEqual([null, null, null]);
 		expect(indicator()).toBeNull();
 	});
+
+	it('remembers the link it leaves only for a plain tap or click that opens the page here', () => {
+		render({ current: 0 });
+		for (const key of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey']) {
+			links()[2].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, [key]: true }));
+			expect(sessionStorage.getItem('telar:link-selector'), key).toBeNull();
+		}
+		links()[2].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+		expect(JSON.parse(sessionStorage.getItem('telar:link-selector')!).from).toBe(0);
+	});
+
+	it('forgets the link it left when the same selector, still on screen, marks the new page', () => {
+		const state = $state({ current: 0 });
+		cmp = mount(LinkSelector, {
+			target: document.body,
+			props: {
+				label: 'Sections',
+				links: pages,
+				get current() {
+					return state.current;
+				}
+			}
+		});
+		flushSync();
+		links()[2].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+		expect(sessionStorage.getItem('telar:link-selector')).not.toBeNull();
+		state.current = 2;
+		flushSync();
+		expect(sessionStorage.getItem('telar:link-selector')).toBeNull();
+	});
 });
