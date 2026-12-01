@@ -33,7 +33,9 @@
 	// The link the indicator starts from on arrival, before it slides to the marked one. It is read as the selector is made in the
 	// browser, so the first frame already draws the indicator there: read later, the browser could compute its style on the marked
 	// link first (anything that measures the page does it) and there would be nothing to slide from.
-	let from = $state<number | undefined>(untrack(() => (typeof window === 'undefined' ? undefined : drawn ? void arrival() : arrival())));
+	// The choice is read even on markup the server drew, so it is used up there too and no later selector slides from it.
+	const left = typeof window === 'undefined' ? undefined : untrack(arrival);
+	let from = $state<number | undefined>(drawn ? undefined : left);
 	const shown = $derived(from ?? marked);
 
 	// The page the link leads to is the one on screen: the same path and query, whatever its hash says.
@@ -47,7 +49,12 @@
 		// With a modifier or another button the browser opens the link somewhere else: that is not a tap here.
 		if (!plain(event)) return;
 		if (index !== marked) {
-			leave(event, index);
+			if (marked === undefined) return;
+			try {
+				sessionStorage.setItem(KEY, JSON.stringify({ links: among(), from: marked, at: Date.now() }));
+			} catch {
+				// Without storage the next page shows its indicator in its place.
+			}
 			return;
 		}
 		// From a page below the marked link, the link does its job and goes back to the page of the link.
@@ -59,22 +66,13 @@
 	// A plain tap or click of the primary button opens the page here; with a modifier the link opens it somewhere else.
 	const plain = (event: MouseEvent) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
-	function leave(event: MouseEvent, index: number) {
-		if (marked === undefined || index === marked || !plain(event)) return;
-		try {
-			sessionStorage.setItem(KEY, JSON.stringify({ links: among(), from: marked, at: Date.now() }));
-		} catch {
-			// Without storage the next page shows its indicator in its place.
-		}
-	}
-
 	function arrival(): number | undefined {
 		try {
 			const saved = sessionStorage.getItem(KEY);
 			sessionStorage.removeItem(KEY);
 			if (!saved) return;
 			const { links: were, from: left, at } = JSON.parse(saved);
-			if (were !== among() || Date.now() - at > FRESH || typeof left !== 'number' || left === marked || left >= links.length) return;
+			if (were !== among() || Date.now() - at > FRESH || typeof left !== 'number' || left === marked) return;
 			return left;
 		} catch {
 			return;
@@ -86,19 +84,16 @@
 	let seg = $state<HTMLElement>();
 	$effect(() => {
 		if (from === undefined || !seg) return;
-		const ind = seg.querySelector('.t-seg-ind');
-		if (ind) getComputedStyle(ind).getPropertyValue('--t-l');
+		getComputedStyle(seg.querySelector('.t-seg-ind')!).getPropertyValue('--t-l');
 		let frame = requestAnimationFrame(() => (frame = requestAnimationFrame(() => (from = undefined))));
 		return () => cancelAnimationFrame(frame);
 	});
 
 	// A selector that stays on screen while the page changes (a layout that keeps it) marks the new page itself and slides there:
 	// the choice it remembered is not for a selector of another page.
-	let was = untrack(() => marked);
+	// When it is made, arrival has already used the choice up, so there is nothing left to forget.
 	$effect(() => {
-		const now = marked;
-		if (now === was) return;
-		was = now;
+		void marked;
 		try {
 			sessionStorage.removeItem(KEY);
 		} catch {
@@ -118,27 +113,27 @@
 	// When the labels do not fit and the selector scrolls sideways, the marked link is brought into view, in the middle when it can be,
 	// from the first frame: the indicator slides to it over a selector that does not move. Its width is known once the fonts draw the
 	// labels, so it is brought again when the selector changes size.
-	let scroller = $state<HTMLElement>();
+	let nav = $state<HTMLElement>();
 	$effect(() => {
-		const nav = scroller;
+		const strip = nav;
 		const index = marked;
-		if (!nav || index === undefined) return;
+		if (!strip || index === undefined) return;
 		const center = () => {
-			if (nav.scrollWidth <= nav.clientWidth) return;
-			const link = nav.querySelectorAll<HTMLElement>('.t-seg > a')[index];
-			const box = nav.getBoundingClientRect();
+			if (strip.scrollWidth <= strip.clientWidth) return;
+			const link = strip.querySelectorAll<HTMLElement>('.t-seg > a')[index];
+			const box = strip.getBoundingClientRect();
 			const at = link.getBoundingClientRect();
-			nav.scrollLeft += at.left - box.left - (box.width - at.width) / 2;
+			strip.scrollLeft += at.left - box.left - (box.width - at.width) / 2;
 		};
 		center();
 		if (typeof ResizeObserver === 'undefined') return;
 		const watch = new ResizeObserver(center);
-		watch.observe(nav.firstElementChild!);
+		watch.observe(strip.firstElementChild!);
 		return () => watch.disconnect();
 	});
 </script>
 
-<nav class="t-seg-scroll" aria-label={label} data-link-selector={uid} bind:this={scroller}>
+<nav class="t-seg-scroll" aria-label={label} data-link-selector={uid} bind:this={nav}>
 	<div class="t-seg" bind:this={seg} data-dir={dir} style="--segs:{links.length}{shown !== undefined ? `;--shown:${shown}` : ''}">
 		{#if shown !== undefined}<span class="t-seg-ind"></span>{/if}
 		{#each links as link, i}
