@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { untrack, type Snippet } from 'svelte';
+	import { tick, untrack, type Snippet } from 'svelte';
 	import Layer from '../Layer/Layer.svelte';
 	import { deck, register, sections, type Hand } from './sections.svelte';
 	import Dialog from '../Dialog/Dialog.svelte';
@@ -65,6 +65,7 @@
 		children
 	}: Props = $props();
 
+	const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
 	const BACK = 'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
 	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
@@ -215,6 +216,26 @@
 		return () => {
 			if (deck.panel === dialog) deck.panel = undefined;
 		};
+	});
+	// Where the focus was when a section took the place of the sheet comes back with it, and the focus goes into the section
+	// while it shows. The content of the sheet stays mounted, so what was typed and how far it was scrolled stay too.
+	let opener: HTMLElement | null = null;
+	$effect(() => {
+		if (section) return;
+		const now = top;
+		void now?.pane;
+		untrack(() => {
+			if (now && !opener) opener = document.activeElement as HTMLElement | null;
+			void tick().then(() => {
+				if (now) {
+					const first = now.pane?.querySelector<HTMLElement>('[data-initial]') ?? now.pane?.querySelector<HTMLElement>(FOCUSABLE);
+					first?.focus({ preventScroll: true });
+				} else if (opener) {
+					opener.focus({ preventScroll: true });
+					opener = null;
+				}
+			});
+		});
 	});
 	// Only the section on top shows; the others wait under it.
 	$effect(() => {

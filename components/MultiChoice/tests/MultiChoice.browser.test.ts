@@ -153,6 +153,21 @@ describe('the section of a MultiChoice, taken to the frame of its sheet', () => 
 	});
 });
 
+describe('going back from the section of a MultiChoice', () => {
+	it('gives the focus back to its row', async () => {
+		const page = await openFixture('SheetNestedFixture', { touch: true, width: 360, height: 760 });
+		try {
+			await page.raw.locator('.t-dl-row').tap();
+			await page.raw.waitForFunction(inSection);
+			await page.raw.getByRole('button', { name: 'Regresar' }).click();
+			await page.raw.waitForFunction(inSheet);
+			expect(await page.raw.evaluate(() => document.activeElement?.className)).toContain('t-dl-row');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('the check of a section inside a form', () => {
 	it('does not run the submit of the form of the page that holds the MultiChoice', async () => {
 		const page = await openFixture('PageFormChoiceFixture', { touch: true });
