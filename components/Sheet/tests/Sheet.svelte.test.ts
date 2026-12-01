@@ -40,6 +40,11 @@ function show(props: Record<string, unknown> = {}) {
 
 const sheets = () => Array.from(document.querySelectorAll<HTMLElement>('.t-sheet'));
 const sheet = () => sheets()[0];
+const head = () => sheet().querySelector('.t-sheet-head')!;
+const title = () => head().querySelector('h4')!.textContent;
+const back = () => head().firstElementChild as HTMLElement;
+const panes = () => Array.from(sheet().querySelectorAll<HTMLElement>(':scope > .body, :scope > form > .body'));
+const shown = () => panes().filter((pane) => pane.style.display !== 'none' && pane.parentElement!.style.display !== 'none');
 const pointer = (type: string, y: number, target: Element) => {
 	target.dispatchEvent(new MouseEvent(type, { clientY: y, bubbles: true }));
 	flushSync();
@@ -207,11 +212,6 @@ describe('Sheet', () => {
 		expect(first.onclose).toHaveBeenCalledTimes(1);
 	});
 
-	const head = () => sheet().querySelector('.t-sheet-head')!;
-	const title = () => head().querySelector('h4')!.textContent;
-	const back = () => head().firstElementChild as HTMLElement;
-	const panes = () => Array.from(sheet().querySelectorAll<HTMLElement>(':scope > .body, :scope > form > .body'));
-	const shown = () => panes().filter((pane) => pane.style.display !== 'none' && pane.parentElement!.style.display !== 'none');
 
 	it('shows a section inside the sheet that is open, up to two deep: one sheet, one veil, and only the head and the content change', () => {
 		show({ title: 'Base' });
@@ -594,6 +594,18 @@ describe('The action in the head of a sheet', () => {
 			(sheet().querySelector('.t-sheet-head button') as HTMLElement).click();
 			flushSync();
 			expect(rightOf()).toEqual(['Save']);
+		});
+
+		it('does not submit, nor go back, when the check of the section is disabled', () => {
+			root();
+			const { onclose } = show({ section: true, title: 'Hours', doneLabel: 'Ready', doneDisabled: true, onsubmit: vi.fn() });
+			const submit = vi.fn();
+			sheet().addEventListener('submit', submit);
+			(right()[0] as HTMLElement).click();
+			flushSync();
+			expect(submit).not.toHaveBeenCalled();
+			expect(title()).toBe('Hours');
+			expect(onclose).not.toHaveBeenCalled();
 		});
 
 		it('hides the internal slot of the sheet too', () => {

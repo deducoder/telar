@@ -627,6 +627,10 @@
 				aria-label={top.doneLabel}
 				aria-busy={top.waiting ? 'true' : undefined}
 				aria-disabled={top.busy || top.off ? 'true' : undefined}
+				onclick={(event) => {
+					// Like the check of the sheet: with nothing to save, neither a tap nor Enter in a field submits.
+					if (top.off) event.preventDefault();
+				}}
 			>
 				{#if top.waiting}<span class="t-spin" aria-hidden="true"></span>{:else}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHECK} /></svg>{/if}
 			</button>
