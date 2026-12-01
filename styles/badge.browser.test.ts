@@ -50,3 +50,50 @@ describe('a badge inside a link row of two lines', () => {
 		}
 	});
 });
+
+describe('the badge of a row', () => {
+	it('ends every row at the same edge, before its chevron or menu, whatever the length of the name or the badge', async () => {
+		const page = await openFixture('BadgeFixture');
+		try {
+			const badge = (id: string) => page.rect(`#${id} .t-badge`);
+			const [short, long] = await Promise.all([badge('end-short'), badge('end-long')]);
+			expect(Math.abs(short.right - long.right), 'the badges end at the same x').toBeLessThan(1);
+			const chevron = await page.rect('#end-short .t-ico');
+			expect(chevron.left - short.right, 'the chevron follows the badge at the gap of the row').toBeCloseTo(16, 0);
+			const [bare, row] = await Promise.all([badge('end-bare'), page.rect('#end-bare')]);
+			expect(row.right - bare.right, 'without chevron the badge is against the padding of the row').toBeCloseTo(8, 0);
+			const [menuBadge, menuLink, menuButton] = await Promise.all([badge('end-menu'), page.rect('#end-menu .t-dl-row'), page.rect('#end-menu .t-iconbtn')]);
+			expect(menuLink.right - menuBadge.right, 'with a menu the badge ends at the padding of the row').toBeCloseTo(8, 0);
+			expect(menuBadge.right).toBeLessThanOrEqual(menuButton.left);
+			const [line, lineBox] = await Promise.all([page.rect('#line-badge'), page.rect('#line-row')]);
+			expect(lineBox.right - line.right, 'in a line it is against the right edge').toBeLessThan(1);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('at 320 px lets a long name go to a second line and keeps the badge whole on one', async () => {
+		const page = await openFixture('BadgeFixture', { width: 320 });
+		try {
+			const [name, badge, chevron] = await Promise.all([page.rect('#narrow-name'), page.rect('#narrow-badge'), page.rect('#narrow-row .t-ico')]);
+			expect(name.height, 'the name takes more than one line').toBeGreaterThan(24);
+			expect(badge.height, 'the badge is one line').toBe(24);
+			expect(badge.width, 'the badge keeps its text').toBeGreaterThan(100);
+			expect(badge.right).toBeLessThanOrEqual(chevron.left);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('sits at the top right of the head of a card', async () => {
+		const page = await openFixture('BadgeFixture');
+		try {
+			const [badge, head, title] = await Promise.all([page.rect('#state-badge'), page.rect('#state-card .t-card-head'), page.rect('#state-title')]);
+			expect(head.right - badge.right, 'at the right edge of the head').toBeLessThan(1);
+			expect(badge.top - head.top, 'at the top of the head').toBeLessThan(title.height);
+			expect(badge.left).toBeGreaterThanOrEqual(title.right);
+		} finally {
+			await page.close();
+		}
+	});
+});

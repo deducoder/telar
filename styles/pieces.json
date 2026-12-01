@@ -5,6 +5,7 @@
 	"t-area": "internal",
 	"t-badge": "public",
 	"t-badge--accent": "public",
+	"t-badge--compact": "public",
 	"t-badge--danger": "public",
 	"t-badge--muted": "public",
 	"t-badge--success": "public",
