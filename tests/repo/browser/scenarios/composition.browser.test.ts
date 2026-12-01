@@ -174,11 +174,12 @@ describe('an extended sheet with a section and a field, with the keyboard open',
 			await page.raw.focus('#inside');
 			await page.cutViewport({ height: 760 - KEYBOARD });
 			await page.raw.waitForTimeout(500);
+			// The keyboard does not move the sheet or change its height: only its body makes room for it.
 			const sheet = await edges();
 			expect(sheet.top).toBeCloseTo(before.top, 0);
 			expect(sheet.left).toBeCloseTo(0, 0);
 			expect(sheet.right).toBeCloseTo(360, 0);
-			expect(sheet.bottom).toBeCloseTo(760 - KEYBOARD, 0);
+			expect(sheet.bottom).toBeCloseTo(before.bottom, 0);
 			const field = await page.rect('#inside');
 			expect(field.top).toBeGreaterThanOrEqual(0);
 			expect(field.bottom).toBeLessThanOrEqual(760 - KEYBOARD);

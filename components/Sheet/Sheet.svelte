@@ -167,21 +167,32 @@
 	const wide = new MediaQuery('min-width: 1024px');
 	const desktop = $derived(wide.current);
 
-	// The visible screen can end above the layout (the phone keyboard) or below it (the browser bar gone), so a sheet that
-	// sits on the bottom edge, and its veil, follow the bottom edge of the visible screen in both directions: the focused
-	// field and the action stay in view (15b Screen flows, Keyboard).
-	let lift = $state(0);
+	// The visible screen can end above the layout or below it (the browser bar coming and going): a sheet that sits on the
+	// bottom edge, and its veil, follow the bottom edge of the visible screen in both directions. The phone keyboard is another
+	// thing: a sheet on a phone (`stage`) stays where it is and as tall as it is, its head in sight, and only its body makes room
+	// for the keyboard. Safari shrinks `innerHeight` too and scrolls the view, so what the keyboard covers is measured against the
+	// tallest screen seen while the sheet is open, never against the `innerHeight` of the moment.
+	// More than this much of the screen taken at the bottom is a keyboard, not a bar of the browser (as in FlowScreen).
+	const KEYBOARD = 150;
+	// Only a field that takes text brings the keyboard: without one, a shorter screen is a turned phone or a smaller window.
+	const NOT_TEXT = '[type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="range"],[type="color"],[type="file"],[type="image"],[type="hidden"]';
+	const KEYED = `input:not(${NOT_TEXT}),textarea,[contenteditable]:not([contenteditable="false"])`;
+	let viewed = $state<{ inner: number; height: number; offsetTop: number; seen: number; typing: boolean }>();
+	let rest = $state(0);
+	let across = 0;
 	let bounds = $state<HTMLElement>();
+	const sheetPanel = $derived(bounds?.closest<HTMLElement>('[role="dialog"]'));
 
 	$effect(() => {
 		const visual = window.visualViewport;
-		if (!open || handed || desktop || !visual) {
-			lift = 0;
-			return;
-		}
+		if (!open || handed || desktop || !visual) return;
 		const follow = () => {
-			const taken = Math.round(window.innerHeight - visual.height - visual.offsetTop);
-			lift = taken;
+			// A phone that turns starts its tallest screen again.
+			rest = Math.max(window.innerWidth === across ? untrack(() => rest) : 0, window.innerHeight);
+			across = window.innerWidth;
+			// A pinch zoom shrinks the visible screen by its scale: that is not a keyboard.
+			const seen = visual.height * (visual.scale || 1);
+			viewed = { inner: window.innerHeight, height: visual.height, offsetTop: visual.offsetTop, seen, typing: !!document.activeElement?.matches(KEYED) };
 		};
 		follow();
 		visual.addEventListener('resize', follow);
@@ -189,7 +200,81 @@
 		return () => {
 			visual.removeEventListener('resize', follow);
 			visual.removeEventListener('scroll', follow);
-			lift = 0;
+			viewed = undefined;
+			rest = 0;
+		};
+	});
+	// How much of the screen the keyboard covers, from the bottom of the screen without it; 0 with no keyboard.
+	const covered = $derived.by(() => {
+		if (!viewed?.typing) return 0;
+		const keys = Math.round(rest - viewed.seen);
+		return keys > KEYBOARD ? keys : 0;
+	});
+	const keyed = $derived(covered > 0);
+	// How far the bottom edge of the visible screen is from the bottom of the layout. With the keyboard open a sheet on a phone
+	// does not follow it, and no sheet goes below the layout.
+	const lift = $derived.by(() => {
+		if (!viewed) return 0;
+		const taken = Math.round(viewed.inner - viewed.height - viewed.offsetTop);
+		if (!covered) return taken;
+		return stage ? 0 : Math.max(0, taken);
+	});
+
+	// With the keyboard open, the field being typed in shows whole between the head and the top of the keyboard, also when the
+	// focus moves to another field with the arrows of the keyboard. Only the body that holds it scrolls, smoothly and only as far
+	// as needed: the sheet and the page stay where they are.
+	const ROOM = 16;
+	const seenEnd = $derived(viewed ? viewed.offsetTop + viewed.height : 0);
+	// A body held out of the view for a tap (`focusStill`) is measured once it is back.
+	let hiding = false;
+	// The one look again that is waiting, so a new scroll replaces it instead of piling up.
+	let pending: (() => void) | undefined;
+	function bring(field: Element | null, again = true) {
+		const panel = sheetPanel;
+		if (!covered || hiding || !panel || !(field instanceof HTMLElement)) return;
+		const body = field.closest<HTMLElement>('.body');
+		if (!body || !panel.contains(body) || field === body) return;
+		const head = panel.querySelector('.t-sheet-head')?.getBoundingClientRect().bottom ?? 0;
+		const end = seenEnd;
+		const { top, bottom } = field.getBoundingClientRect();
+		const by = bottom > end - ROOM ? bottom - (end - ROOM) : top < head + ROOM ? top - (head + ROOM) : 0;
+		if (!by) return;
+		body.scrollBy({ top: by, behavior: 'smooth' });
+		// The browser may scroll the focused field into the layout on its own and cut this scroll short, or never start it (WebKit
+		// does): once the scroll ends, or after a while where `scrollend` does not come, the field is looked at once more.
+		if (!again) return;
+		pending?.();
+		const ended = () => {
+			body.removeEventListener('scrollend', ended);
+			clearTimeout(late);
+			pending = undefined;
+			if (document.activeElement === field) bring(field, false);
+		};
+		const late = setTimeout(ended, 500);
+		body.addEventListener('scrollend', ended);
+		pending = () => {
+			body.removeEventListener('scrollend', ended);
+			clearTimeout(late);
+		};
+	}
+	$effect(() => {
+		if (!covered) return;
+		// The keyboard that opens, or changes, may cover the field that has the focus. It is brought in the next frame, once the
+		// body has the room of the keyboard: a scroll asked before that stops where the body ended. Only a change of what is seen
+		// brings it: a view that just moves leaves the body where the person scrolled it.
+		void seenEnd;
+		const frame = requestAnimationFrame(() => bring(document.activeElement));
+		return () => cancelAnimationFrame(frame);
+	});
+	$effect(() => {
+		const panel = sheetPanel;
+		if (!panel || !keyed) return;
+		const focused = (event: FocusEvent) => bring(event.target as Element);
+		panel.addEventListener('focusin', focused);
+		return () => {
+			panel.removeEventListener('focusin', focused);
+			pending?.();
+			pending = undefined;
 		};
 	});
 
@@ -507,11 +592,66 @@
 		drag = { startY: event.clientY, startAt: performance.now(), fromBody, base: 0, target, pointer: event.pointerId, captured: false };
 	}
 
+	// Safari scrolls the view to the field that takes the focus, and the page behind the sheet is seen moving. A tap on a field
+	// that has no focus yet gives it the focus here instead, with the body out of the view for that moment so the browser finds
+	// nothing to scroll to; the body comes back in the next frame and only it scrolls, to show the field. A tap on the field that
+	// already has the focus is the browser's, so the cursor moves where the finger is.
+	const TAP_SLOP = 10;
+	// Read-only fields and the ones with a picker of the browser keep their click: a product often opens its own picker on it.
+	const PICKER = '[type="date"],[type="time"],[type="datetime-local"],[type="month"],[type="week"]';
+	const TEXT = `input:not([readonly],:disabled,${NOT_TEXT},${PICKER}),textarea:not([readonly],:disabled),[contenteditable]:not([contenteditable="false"])`;
+	function typed(target: EventTarget | null) {
+		return (target instanceof Element ? target.closest<HTMLElement>(TEXT) : null) ?? undefined;
+	}
+	function focusStill(body: HTMLElement, field: HTMLElement) {
+		hiding = true;
+		body.style.transform = 'translateY(-2000px)';
+		field.focus({ preventScroll: true });
+		requestAnimationFrame(() => {
+			body.style.transform = '';
+			hiding = false;
+			bring(field);
+		});
+	}
+	// While the keyboard is open, a finger that moves outside the body moves nothing: not the sheet's head, and not the page.
+	// A layer opened over the sheet (a palette, an action sheet, a dialog) is its own: its fingers are left to it.
+	$effect(() => {
+		const panel = sheetPanel;
+		if (!panel || !keyed) return;
+		const hold = (event: TouchEvent) => {
+			const target = event.target instanceof Element ? event.target : null;
+			const layer = target?.closest('[role="dialog"],[role="alertdialog"]');
+			if (layer && layer !== panel) return;
+			const body = target?.closest('.body');
+			if (!body || !panel.contains(body)) event.preventDefault();
+		};
+		document.addEventListener('touchmove', hold, { passive: false });
+		return () => document.removeEventListener('touchmove', hold);
+	});
+
 	// A finger on the content scrolls it. Only when the content is already at the top does pulling take the gesture
 	// (down always, up only on a medium sheet, which grows), and that has to cancel the scroll, which a passive
 	// listener cannot do.
 	function content(node: HTMLElement) {
 		let touch: { startY: number; startAt: number; dragging: boolean; delta: number } | undefined;
+		let pressed: { x: number; y: number } | undefined;
+		const press = (event: TouchEvent) => {
+			pressed = desktop ? undefined : { x: event.touches[0].clientX, y: event.touches[0].clientY };
+		};
+		const slide = (event: TouchEvent) => {
+			if (pressed && Math.hypot(event.touches[0].clientX - pressed.x, event.touches[0].clientY - pressed.y) > TAP_SLOP) pressed = undefined;
+		};
+		const release = (event: TouchEvent) => {
+			const tapped = pressed;
+			pressed = undefined;
+			const field = tapped ? typed(event.target) : undefined;
+			if (!field || field === document.activeElement) return;
+			event.preventDefault();
+			focusStill(node, field);
+		};
+		node.addEventListener('touchstart', press, { passive: true });
+		node.addEventListener('touchmove', slide, { passive: true });
+		node.addEventListener('touchend', release);
 		const start = (event: TouchEvent) => {
 			if (desktop || section) return;
 			sprung = false;
@@ -543,6 +683,9 @@
 		node.addEventListener('touchend', end);
 		node.addEventListener('touchcancel', end);
 		return () => {
+			node.removeEventListener('touchstart', press);
+			node.removeEventListener('touchmove', slide);
+			node.removeEventListener('touchend', release);
 			node.removeEventListener('touchstart', start);
 			node.removeEventListener('touchmove', move);
 			node.removeEventListener('touchend', end);
@@ -615,17 +758,21 @@
 		if (desktop) {
 			return 'left:50%;right:auto;bottom:auto;top:50%;width:560px;max-width:100%;max-height:calc(100% - 48px);transform:translate(-50%,-50%);border-radius:var(--radius-block)';
 		}
-		const bottom = lift ? `bottom:${lift}px` : '';
+		// With the keyboard a sheet on a phone is held from its top, at the height it had: a layout that Safari shrinks does not move it.
+		const still = stage && covered > 0;
+		const bottom = still ? `top:${EXTENDED_TOP}px;bottom:auto;height:${rest - EXTENDED_TOP}px` : lift ? `bottom:${lift}px` : '';
 		const duration = shift !== undefined ? '0s' : 'var(--motion-slide)';
 		const curve = `var(${sprung ? '--spring' : '--ease-out'})`;
 		if (stage) {
-			const at = shift !== undefined ? `${shift}px` : level === 'full' ? '0px' : 'var(--sheet-medium)';
+			const pad = level === 'full' ? '0px' : 'var(--sheet-medium)';
+			const at = shift !== undefined ? `${shift}px` : pad;
 			const aside = !section && sections.open > 0 && shift === undefined ? '-100%' : '0px';
 			return [
 				bottom,
-				lift ? `height:calc(100dvh - 24px - ${lift}px)` : '',
+				lift ? `height:calc(100dvh - ${EXTENDED_TOP}px - ${lift}px)` : '',
 				`--shift:${at}`,
-				`--sheet-pad:${level === 'full' ? '0px' : 'var(--sheet-medium)'}`,
+				// The body leaves room for what the screen hides: the part of a medium sheet below the screen, and the keyboard.
+				`--sheet-pad:${covered ? `calc(${pad} + ${covered}px)` : pad}`,
 				`--move-time:${duration}`,
 				`--move-curve:${curve}`,
 				`transform:translate(${aside},var(--shift))`,
