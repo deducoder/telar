@@ -17,6 +17,7 @@ Aviso breve que se va solo y puede ofrecer deshacer.
 ## Internal pieces
 
 - `shared/motion`: lee las duraciones y los tokens de movimiento
+- `shared/status`: guarda el símbolo de ok y de error, el mismo del badge de hecho y de falló
 - `toast-drag`: decide si un toast arrastrado se va o regresa
 
 ## Tests

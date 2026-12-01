@@ -525,6 +525,9 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-badge--warning{background:color-mix(in srgb,var(--warning) 12%,var(--surface));color:var(--warning)}
 .t-badge--danger{background:color-mix(in srgb,var(--danger) 12%,var(--surface));color:var(--danger)}
 .t-badge--muted{background:var(--surface-alt);color:var(--text-muted)}
+/* Compact: the badge without its word, only the symbol of its status in its tone */
+.t-badge.t-badge--compact,:is(.t-row,.t-group,.t-card,.t-choice) .t-badge.t-badge--compact{width:24px;padding:0;justify-content:center;background:none}
+.t-badge--compact>.t-ico{width:20px;height:20px;margin-left:0}
 /* Alignment rule: what goes with the text (leading icon) aligns to its first line; what stands for the whole piece (chevron, switch) centers */
 .t-notice--action{text-decoration:none;cursor:pointer}
 .t-notice--action>.chev{display:flex;align-self:center;margin-left:auto;color:var(--text-muted)}

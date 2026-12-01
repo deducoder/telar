@@ -128,6 +128,16 @@ Textos del producto: `title`, `closeLabel`, `label` y el `label` de cada acción
 
 Hoja de acciones de pantalla chica. Cada acción lleva `value`, `label`, `danger`, `icon`, `off` y `reason` opcionales; `onselect` recibe el `value`. Una acción con `off` es una opción que ahora no aplica: sigue la misma regla que en Menu. La opción se marca con el cursor encima y al presionarla, en rojo si es `danger`; la elegida sigue marcada mientras la hoja baja, sin que `onselect` espere. Con teclado se ve el anillo de la opción con el foco.
 
+### Badge
+
+```js
+import Badge from "telar/components/Badge.svelte";
+```
+
+Texto del producto: `label` (el texto de la insignia; en la compacta no se ve y es el nombre que dice el lector de pantalla).
+
+Es la misma insignia `t-badge`, no una pieza nueva. Con `status` (`done`, `running`, `waiting`, `scheduled`, `paused`, `failed`, `attention` o `disabled`) lleva el símbolo de su estado, en contorno, y su tono: la forma dice el estado y el color lo refuerza. Sin `status`, `tone` es `neutral` (por omisión), `accent` o `draft`, y ninguno lleva icono. Con `compact` y un `status` se ve solo el símbolo, en su tono y sin fondo (`t-badge--compact`, 24 × 24), con `role="img"` y el `label` como `aria-label`. Si cabe el texto, va con texto; el compacto es solo para un conjunto que se repite, y en una sección todos los elementos usan la misma forma. Los símbolos viven en `components/shared/status.ts`, que también usa `Toast` para ok y error.
+
 ### Board
 
 ```js
@@ -750,7 +760,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Field and input | `t-field`, `t-input` |
 | Public page header | `t-pubhead` |
 | Docs top bar | `t-topbar`, `t-topbar-brand`, `t-topbar--compact`, `t-search` |
-| Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--success`, `t-badge--warning`, `t-badge--muted` |
+| Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--success`, `t-badge--warning`, `t-badge--muted`, `t-badge--compact` |
 | Skeleton | `t-skel`, `t-skel--line` |
 | Meter | `t-meter`, `t-meters` |
 | Card | `t-card`, `t-card--anil`, `t-card--teja`, `t-card--encino`, `t-card--photo` |

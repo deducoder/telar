@@ -156,3 +156,20 @@ describe('Toast', () => {
 		expect(toast()!.querySelector('path')!.getAttribute('d')).not.toBe(ok_);
 	});
 });
+
+describe('Toast symbols', () => {
+	it('draws ok and error with the same symbol as the badges of done and failed', async () => {
+		const { STATUS_SYMBOLS } = await import('../../shared/status');
+		const view = show(ok);
+		expect(toast()!.querySelector('path')!.getAttribute('d')).toBe(STATUS_SYMBOLS.done.shapes[0].d);
+		view.set({ id: 2, tone: 'error', text: 'Failed' });
+		expect(toast()!.querySelector('path')!.getAttribute('d')).toBe(STATUS_SYMBOLS.failed.shapes[0].d);
+	});
+
+	it('keeps its own symbol for info', async () => {
+		const { STATUS_SYMBOLS } = await import('../../shared/status');
+		show({ id: 3, tone: 'info', text: 'Note' });
+		const d = toast()!.querySelector('path')!.getAttribute('d');
+		for (const symbol of Object.values(STATUS_SYMBOLS)) for (const shape of symbol.shapes) expect(d).not.toBe(shape.d);
+	});
+});
