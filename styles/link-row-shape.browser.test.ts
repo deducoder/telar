@@ -110,3 +110,54 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+for (const theme of behaviorThemes) {
+	describe(`the lines of a plain link row (${theme})`, () => {
+		const open = (touch: boolean) => openFixture('SortableLinksFixture', { theme, touch, width: 360, height: 760, props: { plain: true } });
+		const ROW = (n: number) => `#links .t-dl-row:nth-of-type(${n})`;
+		const SROW = (n: number) => `.t-srow:nth-of-type(${n}) .t-dl-row`;
+
+		/** Which plain rows draw the line above them. */
+		const lines = (page: Page) =>
+			page.evaluate<boolean[]>(`[...document.querySelectorAll('#links .t-dl-row')].map((row) => getComputedStyle(row).backgroundImage !== 'none')`);
+		const slines = (page: Page) =>
+			page.evaluate<boolean[]>(`[...document.querySelectorAll('.t-srow')].map((row) => getComputedStyle(row).backgroundImage !== 'none')`);
+
+		it('come back when the finger lifts: :hover stays on the touched row of a phone, and it must not hide them', async () => {
+			const page = await open(true);
+			try {
+				await page.raw.waitForSelector(SROW(3));
+				expect(await lines(page)).toEqual([false, true, true]);
+				await page.raw.tap(ROW(2));
+				await page.raw.waitForTimeout(250);
+				expect(await lines(page), 'after a tap on the second row').toEqual([false, true, true]);
+				await page.raw.tap(ROW(1));
+				await page.raw.waitForTimeout(250);
+				expect(await lines(page), 'after a tap on the first row').toEqual([false, true, true]);
+				await page.raw.tap(SROW(2));
+				await page.raw.waitForTimeout(250);
+				expect(await slines(page), 'after a tap on a row that sorts').toEqual([false, true, true]);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('hide next to the row that the mouse is over, as they did', async () => {
+			const page = await open(false);
+			try {
+				await page.raw.hover(ROW(2));
+				expect(await lines(page)).toEqual([false, false, false]);
+				await page.raw.hover(ROW(1));
+				expect(await lines(page)).toEqual([false, false, true]);
+				await page.raw.mouse.down();
+				expect(await lines(page)).toEqual([false, false, true]);
+				await page.raw.mouse.move(1, 1);
+				await page.raw.mouse.up();
+				await page.evaluate(`document.activeElement.blur()`);
+				expect(await lines(page)).toEqual([false, true, true]);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
