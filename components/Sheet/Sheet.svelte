@@ -274,6 +274,11 @@
 	// one cancels it and the sheet goes to the last step asked at once: nothing waits.
 	let titles = $state<HTMLElement>();
 	let icon = $state<SVGElement>();
+	let bar = $state<HTMLElement>();
+	// The action at the right of the head: the check, the action of the product or what a side panel puts there.
+	const acts = (one: Hand | undefined) => !!((one ?? hand).doneLabel || (one ?? hand).headAction || (!one && internalHeadEnd));
+	// An icon, not text, so it may also change its size a little as it appears or goes away.
+	const ACTION_SCALE = 0.8;
 	// How far the close has turned into the arrow: 0 is the close and 1 the arrow, with three bars of one thickness in between.
 	// A section that is drawn on its own starts as the arrow.
 	let turned = $state(untrack(() => (section ? 1 : 0)));
@@ -354,11 +359,14 @@
 		const stagger = milliseconds(token(frame, '--motion-stagger'));
 		const going = calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-reach * side}px)` }];
 		const coming = calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateX(${reach * side}px)` }, { opacity: 1, transform: 'none' }];
+		const shrunk = calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `scale(${ACTION_SCALE})` }];
+		const grown = calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `scale(${ACTION_SCALE})` }, { opacity: 1, transform: 'none' }];
 		const mine = ++step;
 		changing = true;
-		moving = leaving.map((one) =>
-			one.animate(going, { duration: fast, easing: token(frame, '--ease-in'), fill: 'forwards' })
-		);
+		moving = leaving.map((one) => one.animate(going, { duration: fast, easing: token(frame, '--ease-in'), fill: 'forwards' }));
+		// An action that stays does not move or animate; one that goes away fades out while the content leaves.
+		const cell = bar?.lastElementChild;
+		if (cell && acts(was) && !acts(next)) moving.push(cell.animate(shrunk, { duration: fast, easing: token(frame, '--ease-in'), fill: 'forwards' }));
 		const out = moving;
 		void Promise.all(out.map((one) => one.finished))
 			.then(async () => {
@@ -375,6 +383,10 @@
 						fill: 'backwards'
 					})
 				);
+				const arrives = bar?.lastElementChild;
+				if (arrives && !acts(was) && acts(next)) {
+					entering.push(arrives.animate(grown, { duration: fast, easing: token(frame, '--ease-out'), fill: 'backwards' }));
+				}
 				moving = entering.filter((one): one is Animation => !!one);
 				await Promise.all(moving.map((one) => one.finished));
 				if (mine !== step) return;
@@ -784,7 +796,7 @@
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<span class="grab" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<div class="t-sheet-head" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}>
+	<div class="t-sheet-head" style="touch-action:none" bind:this={bar} onpointerdown={down} onpointermove={move} onpointerup={up}>
 		<button type="button" class="t-iconbtn" aria-label={top || section ? (top ?? head).backLabel : closeLabel} aria-disabled={head.busy ? 'true' : undefined} onclick={dismiss}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true" bind:this={icon}><path d={shape(turned)} /></svg>
 		</button>
