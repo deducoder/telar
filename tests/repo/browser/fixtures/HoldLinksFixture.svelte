@@ -21,6 +21,7 @@
 	<div data-control="an option of a menu"><div class="t-menu" style="position:static"><a role="menuitem" href="#a">Share</a></div></div>
 	<div data-control="an option of the palette"><a class="t-palette-item" href="#a">Result</a></div>
 	<div data-control="the wallet button"><div class="t-wallet"><a href="#a">Wallet</a></div></div>
+	<div data-control="a link of a link selector"><nav class="t-seg-scroll"><div class="t-seg"><a href="#a" aria-current="page">Page</a><a href="#b">Other</a></div></nav></div>
 
 	<!-- What can be wanted somewhere else -->
 	<div data-content="the row of an item"><a class="t-row" href="#a">Item</a></div>
