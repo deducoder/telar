@@ -661,9 +661,9 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 /* Badge inside a filled piece (canvas v133, 07 Feedback) */
 :is(.t-row,.t-group,.t-card,.t-choice) .t-badge:not([class*="t-badge--"]),:is(.t-row,.t-group,.t-card,.t-choice) .t-badge--muted{background:var(--surface)}
 /* Days of the week (canvas v132, 02 Selection) */
-.t-days{display:flex;gap:8px}
-.t-days>button{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:999px;background:var(--surface-alt);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
-.t-days>button::before{content:"";position:absolute;inset:-2px}
+.t-days{display:flex;gap:clamp(4px,calc((100% - 280px) / 6),8px)}
+.t-days>button{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;flex:1 1 0;min-width:0;max-width:40px;width:auto;height:auto;aspect-ratio:1;border-radius:999px;background:var(--surface-alt);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
+.t-days>button::before{content:"";position:absolute;inset:calc((44px - 100%) / -2)}
 .t-days>button:not([aria-pressed="true"]).is-hover{background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){.t-days>button:not([aria-pressed="true"]):hover{background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
 .t-days>button:not([aria-pressed="true"]):is(:active,.is-active){background:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
 .t-days>button[aria-pressed="true"]{background:var(--accent-tint);color:var(--accent);font-weight:500}

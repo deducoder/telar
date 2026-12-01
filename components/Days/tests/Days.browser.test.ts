@@ -41,4 +41,41 @@ describe('Days in a real browser', () => {
 			await page.close();
 		}
 	});
+
+	/** The row of the days inside a field that is `row` wide, as a sheet gives it to a phone of 320 (320 - 16 - 16 = 288). */
+	const measure = async (row: number) => {
+		const page = await openFixture('DaysFixture', { width: 320, height: 600, props: { width: String(row) } });
+		try {
+			return await page.evaluate<{ row: number; last: number; buttons: { width: number; height: number; touch: number }[]; gap: number }>(`(() => {
+				const days = document.querySelector('.t-days');
+				const box = days.getBoundingClientRect();
+				const buttons = [...days.children].map((el) => {
+					const b = el.getBoundingClientRect();
+					const inset = Math.abs(parseFloat(getComputedStyle(el, '::before').top));
+					return { width: b.width, height: b.height, touch: Math.min(b.width, b.height) + inset * 2 };
+				});
+				return { row: box.right, last: days.lastElementChild.getBoundingClientRect().right, buttons, gap: days.children[1].getBoundingClientRect().left - days.children[0].getBoundingClientRect().right };
+			})()`);
+		} finally {
+			await page.close();
+		}
+	};
+
+	it('fits the seven days in the 288 of a sheet on a 320 phone: round, with a gap of 4 and 44 of touch area', async () => {
+		const m = await measure(288);
+		expect(m.last).toBeLessThanOrEqual(m.row + 0.5);
+		expect(m.gap).toBeCloseTo(4, 1);
+		for (const b of m.buttons) {
+			expect(Math.abs(b.width - b.height)).toBeLessThanOrEqual(0.5);
+			expect(b.touch).toBeGreaterThanOrEqual(43.5);
+		}
+	});
+
+	for (const row of [328, 340]) {
+		it(`keeps buttons of 40 and a gap of 8 when the field is ${row} wide`, async () => {
+			const m = await measure(row);
+			expect(m.gap).toBeCloseTo(8, 1);
+			for (const b of m.buttons) expect([b.width, b.height]).toEqual([40, 40]);
+		});
+	}
 });
