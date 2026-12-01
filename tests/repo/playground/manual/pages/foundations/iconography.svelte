@@ -7,6 +7,10 @@
 	import See from '../../foundations/See.svelte';
 	import Modes from '../../Modes.svelte';
 	import { baseSet, brandMarks } from '../../icons/icons';
+	import { STATUS_SYMBOLS, type Status } from '../../../../../../components/shared/status';
+
+	const statusNames: Record<Status, string> = { done: 'Hecho', running: 'En curso', waiting: 'En espera', scheduled: 'Programado', paused: 'En pausa', failed: 'Falló', attention: 'Requiere atención', disabled: 'Desactivado' };
+	const statuses = (Object.keys(STATUS_SYMBOLS) as Status[]).map((status) => ({ status, name: statusNames[status], ...STATUS_SYMBOLS[status] }));
 
 	// The sizes and where each goes are the canvas'
 	const sizes = [
@@ -29,7 +33,7 @@
 	<svg class="t-ico" style={size ? `width:${size}px;height:${size}px` : undefined} viewBox="0 -960 960 960" aria-hidden="true"><path {d} /></svg>
 {/snippet}
 
-<FoundationPage lede="Material Symbols Outlined, peso 400, en todos los productos. Un solo estilo: nada de iconos dibujados a mano. Este es el set base; un producto agrega los suyos de la misma familia.">
+<FoundationPage lede="Material Symbols Outlined, peso 400, en todos los productos. Un solo estilo: nada de iconos dibujados a mano, salvo tres formas de estado que Material no tiene (en curso, en espera y en pausa). Este es el set base; un producto agrega los suyos de la misma familia.">
 	<section data-section="base-set">
 		<h2>Base set</h2>
 		<ul class="icons" data-example="base-set">
@@ -91,6 +95,27 @@
 				</div>
 			{/snippet}
 		</Modes>
+	</section>
+
+	<section data-section="status-symbols">
+		<h2>Status symbols</h2>
+		<p>Ocho estados con un símbolo en contorno, del mismo grosor: el del badge, el compacto y el del notice y el toast de ese estado. La forma dice el estado y el color lo refuerza. Cinco son Material Symbols; tres se dibujan con el mismo trazo porque Material no tiene una forma equivalente clara.</p>
+		<ul class="meanings">
+			{#each statuses as one (one.status)}
+				<li data-status={one.status} data-source={one.source}>
+					<span class="drawn">
+						<svg class="t-ico" viewBox={one.viewBox} aria-hidden="true">
+							{#each one.shapes as { tag, ...attrs }, at (at)}<svelte:element this={tag} {...attrs} />{/each}
+						</svg>
+					</span>
+					<span class="said">
+						<b>{one.name}</b>
+						<span class="names"><code>{one.form}</code></span>
+						<span class="note">{one.source === 'material' ? 'Material Symbols' : 'Dibujado con el mismo trazo'} · tono {one.tone}</span>
+					</span>
+				</li>
+			{/each}
+		</ul>
 	</section>
 
 	<section data-section="rules">

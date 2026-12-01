@@ -11,8 +11,26 @@ export const docs: Docs = {
 			level: 2,
 			title: "Badge",
 			blocks: [
-				{ type: 'text', text: "Un estado corto pegado a algo. Los tonos de estado llevan el mismo icono que su notice, así la señal no depende solo del color. Neutral, acento y borrador van sin icono." },
+				{ type: 'text', text: "Un estado corto pegado a algo. Con texto, el badge de un estado lleva el símbolo de ese estado, en contorno, y su tono: la señal no depende solo del color. Neutral, acento y borrador van sin icono. Notice y toast ok, warning y error llevan el mismo símbolo que el badge de ese estado; info conserva el suyo." },
 				{ type: 'demo', id: "badge", piece: "Badge" },
+			]
+		},
+		{
+			id: "badge-statuses",
+			level: 3,
+			title: "Badge statuses",
+			blocks: [
+				{ type: 'text', text: "Ocho estados, cada uno con su símbolo, su tono y su nombre. La forma dice el estado y el color lo refuerza, nunca al revés. Hecho, programado, falló, requiere atención y desactivado son Material Symbols; en curso, en espera y en pausa se dibujan con el mismo trazo, porque Material no tiene una forma equivalente clara. A la izquierda, el badge compacto; luego, el badge con texto." },
+				{ type: 'demo', id: "badge-statuses", piece: "Badge" },
+			]
+		},
+		{
+			id: "badge-compact",
+			level: 3,
+			title: "Badge compact",
+			blocks: [
+				{ type: 'text', text: "El compacto es el mismo badge sin palabra: solo el símbolo, con su tono. Va en un conjunto que se repite, donde la persona ya aprendió los símbolos con el texto. Un estado que aparece solo lleva texto." },
+				{ type: 'demo', id: "badge-compact", piece: "Badge" },
 			]
 		},
 		{
@@ -73,5 +91,5 @@ export const docs: Docs = {
 		},
 	],
 	which: { head: ["Situation", "Use"], rows: [["El estado de un elemento", "Badge"], ["Un código que se muestra, dicta o escanea", "Code display; compact en una fila o tarjeta"], ["En qué paso va un proceso que avanza solo", "Steps; compact dentro de un notice fuera de su pantalla"], ["Algo que la persona debe saber mientras siga así", "Notice"], ["Confirmar que una acción terminó", "Toast"], ["Un error al guardar que se puede reintentar", "Notice error con la acción, o Toast si se reintenta solo"], ["Una lista vacía", "Empty state"], ["Contenido que tarda menos de un segundo", "Nada"], ["Contenido que tarda más", "Skeleton"]] },
-	rules: ["Cada tono lleva icono y palabra, no solo color (14 Accessibility).", "El texto de un mensaje dice qué pasó y qué hacer, en ese orden.", "Un toast nunca lleva lo único que la persona necesita leer: si es importante, es un notice.", "Un solo toast a la vez; el nuevo reemplaza al anterior.", "Un toast lleva como máximo una acción, y solo Deshacer, en texto subrayado; con ella dura 6 s en vez de 4. En desktop va arriba al centro, con 432 de ancho máximo.", "El icono de inicio acompaña al título, así que se alinea con la primera línea: si el texto crece a dos o tres líneas, el icono se queda con el título. El chevron representa toda la pieza, así que va centrado. Es la misma regla que en filas y líneas."]
+	rules: ["Cada tono lleva icono y palabra, no solo color (14 Accessibility).", "En una sección, todos los elementos usan la misma forma: todos con texto o todos compactos, nunca mezclados.", "Si cabe el texto, va con texto. El compacto es solo para un conjunto que se repite, nunca para un estado que aparece solo.", "El compacto es el mismo badge sin palabra: lleva role=\"img\" y su nombre en aria-label, y el estado escrito está al abrir el elemento o en una leyenda.", "En una fila, el badge va al final, alineado a la derecha antes del chevron o del menú, sin importar el largo del nombre ni del badge; a 320 el nombre pasa a otra línea y el badge sigue entero en una. En una tarjeta, va arriba a la derecha de su cabecera.", "Notice y toast ok, warning y error llevan el mismo símbolo que el badge de ese estado; info conserva el suyo.", "El texto de un mensaje dice qué pasó y qué hacer, en ese orden.", "Un toast nunca lleva lo único que la persona necesita leer: si es importante, es un notice.", "Un solo toast a la vez; el nuevo reemplaza al anterior.", "Un toast lleva como máximo una acción, y solo Deshacer, en texto subrayado; con ella dura 6 s en vez de 4. En desktop va arriba al centro, con 432 de ancho máximo.", "El icono de inicio acompaña al título, así que se alinea con la primera línea: si el texto crece a dos o tres líneas, el icono se queda con el título. El chevron representa toda la pieza, así que va centrado. Es la misma regla que en filas y líneas."]
 };
