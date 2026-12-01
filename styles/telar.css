@@ -849,12 +849,12 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-ident h2{margin:16px 0 0;font:400 28px/36px var(--font-title);color:var(--text)}
 .t-ident p{margin:8px 0 0;font:400 16px/24px var(--font-title);color:var(--text-muted)}
 .t-ident :is(h2,p){min-width:0;max-width:100%;overflow-wrap:anywhere}
-:root{--z-bar:2;--z-sheet:3;--z-dialog:4;--z-toast:5}
-.t-toast{z-index:var(--z-toast)}
+:root{--z-bar:2;--z-sheet:3}
+.t-toast{z-index:var(--z-toast,calc(var(--z-dialog,calc(var(--z-sheet,3) + 1)) + 1))}
 .t-float-in,.t-fab-wrap,.t-sumbar-wrap{z-index:var(--z-bar)}
 .t-veil,.t-sheet,.t-actsheet{z-index:var(--z-sheet)}
 .t-scanner,.t-scanner-denied{z-index:var(--z-sheet)}
-.t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog)}
+.t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}
 .t-dl-row--2 small,.t-foot .brand,.t-foot .about{overflow-wrap:anywhere}
 .t-pubhead{display:flex;justify-content:space-between;align-items:center;margin-inline:-8px}
 /* Sheet: its surface goes on below its edge, so pulling it up or the bounce of its release never shows a straight cut. Only for the sheet that rises from the bottom. */
@@ -1103,7 +1103,7 @@ button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) 12%,transpa
 
 /* Command palette: its field and its results are two pieces that float at the top of the dimmed page. What holds them draws
    nothing and takes no touch, so a touch around them, between them too, is a touch on the veil */
-.t-veil:has(+.t-palette),.t-palette{z-index:var(--z-dialog)}
+.t-veil:has(+.t-palette),.t-palette{z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}
 .t-veil:has(+.t-palette){-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .t-palette{position:fixed;left:10px;right:10px;top:12px;max-width:560px;max-height:calc(var(--palette-visible,100dvh) - 24px);margin:0 auto;display:flex;flex-direction:column;gap:10px;outline:none;pointer-events:none}
 .t-palette-field,.t-palette-results,.t-palette-keys{pointer-events:auto;border:1px solid var(--line);background:color-mix(in srgb,var(--surface-raised) 95%,transparent);box-shadow:var(--shadow-float);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:blur(28px) saturate(1.5)}
