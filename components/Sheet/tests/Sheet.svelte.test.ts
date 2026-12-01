@@ -267,6 +267,7 @@ describe('Sheet', () => {
 		const viewportBox = {
 			height: 800,
 			offsetTop: 0,
+			scale: 1,
 			addEventListener: (type: string, listener: () => void) => {
 				if (!listeners.has(type)) listeners.set(type, new Set());
 				listeners.get(type)!.add(listener);
@@ -275,11 +276,20 @@ describe('Sheet', () => {
 		};
 		Object.defineProperty(window, 'visualViewport', { value: viewportBox, configurable: true });
 		Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+		Object.defineProperty(window, 'innerWidth', { value: 400, configurable: true });
 		return {
-			set(height: number, offsetTop = 0, innerHeight = 800) {
+			/** A field of the page takes the focus, as it does before the keyboard opens. */
+			type() {
+				const field = document.createElement('input');
+				document.body.append(field);
+				field.focus();
+			},
+			set(height: number, offsetTop = 0, innerHeight = 800, { scale = 1, innerWidth = 400 } = {}) {
 				viewportBox.height = height;
 				viewportBox.offsetTop = offsetTop;
+				viewportBox.scale = scale;
 				Object.defineProperty(window, 'innerHeight', { value: innerHeight, configurable: true });
+				Object.defineProperty(window, 'innerWidth', { value: innerWidth, configurable: true });
 				for (const type of ['resize', 'scroll']) listeners.get(type)?.forEach((listener) => listener());
 				flushSync();
 			},
@@ -287,22 +297,33 @@ describe('Sheet', () => {
 		};
 	}
 
-	it('lifts its bottom edge above the phone keyboard while it is open, and goes back when it closes', () => {
+	it('stays in its place and keeps its height while the phone keyboard is open, and its veil does not move', () => {
 		const phone = keyboard();
 		show({ doneLabel: 'Save' });
+		const veil = () => document.querySelector<HTMLElement>('.t-veil')!;
 		expect(sheet().style.bottom).toBe('');
+		phone.type();
 		phone.set(480);
-		expect(sheet().style.bottom).toBe('320px');
-		expect(sheet().style.height).toBe('calc(100dvh - 344px)');
+		expect(sheet().style.top).toBe('24px');
+		expect(sheet().style.bottom).toBe('auto');
+		expect(sheet().style.height).toBe('776px');
+		expect(veil().style.bottom).toBe('');
 		phone.set(800);
 		expect(sheet().style.bottom).toBe('');
+		expect(sheet().style.top).toBe('');
+		expect(sheet().style.height).toBe('');
 	});
 
-	it('follows the viewport when the page scrolls under the keyboard', () => {
+	it('does not go above the screen when Safari shrinks innerHeight and scrolls the view under the keyboard', () => {
 		const phone = keyboard();
 		show();
-		phone.set(480, 40);
-		expect(sheet().style.bottom).toBe('280px');
+		phone.type();
+		phone.set(480, 80, 520);
+		expect(sheet().style.bottom).not.toMatch(/^-/);
+		expect(sheet().style.top).toBe('24px');
+		expect(sheet().style.bottom).toBe('auto');
+		expect(sheet().style.height).toBe('776px');
+		expect(document.querySelector<HTMLElement>('.t-veil')!.style.bottom).toBe('');
 	});
 
 	it('follows the bottom edge of the visible screen in both directions, by any amount: the sheet and its veil', () => {
@@ -318,6 +339,27 @@ describe('Sheet', () => {
 		phone.set(800);
 		expect(sheet().style.bottom).toBe('');
 		expect(veil().style.bottom).toBe('');
+	});
+
+	it('takes a turned phone, a shorter window or a pinch zoom for what they are, not for a keyboard', () => {
+		const phone = keyboard();
+		show();
+		// The screen gets shorter with no field taking text: a smaller window, not a keyboard
+		phone.set(480, 0, 480);
+		expect(sheet().style.top).toBe('');
+		expect(sheet().style.bottom).toBe('');
+		phone.set(800);
+		// The phone turns while typing: its tallest screen starts again
+		phone.type();
+		phone.set(360, 0, 360, { innerWidth: 800 });
+		expect(sheet().style.top).toBe('');
+		expect(sheet().style.bottom).toBe('');
+		// A pinch zoom of 1.5 while typing shows a smaller part of the same screen
+		phone.set(800);
+		phone.set(800, 0, 800, { innerWidth: 800 });
+		phone.set(534, 0, 800, { scale: 1.5, innerWidth: 800 });
+		expect(sheet().style.top).toBe('');
+		expect(sheet().getAttribute('style')).not.toContain('--sheet-pad:calc');
 	});
 
 	it('does not move the desktop panel, and stops listening when it closes', () => {

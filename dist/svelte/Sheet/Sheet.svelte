@@ -167,21 +167,35 @@
 	const wide = new MediaQuery('min-width: 1024px');
 	const desktop = $derived(wide.current);
 
-	// The visible screen can end above the layout (the phone keyboard) or below it (the browser bar gone), so a sheet that
-	// sits on the bottom edge, and its veil, follow the bottom edge of the visible screen in both directions: the focused
-	// field and the action stay in view (15b Screen flows, Keyboard).
-	let lift = $state(0);
+	// The visible screen can end above the layout or below it (the browser bar coming and going): a sheet that sits on the
+	// bottom edge, and its veil, follow the bottom edge of the visible screen in both directions. The phone keyboard is another
+	// thing: a sheet on a phone (`stage`) stays where it is and as tall as it is, its head in sight, and only its body makes room
+	// for the keyboard. Safari shrinks `innerHeight` too and scrolls the view, so what the keyboard covers is measured against the
+	// tallest screen seen while the sheet is open, never against the `innerHeight` of the moment.
+	// More than this much of the screen taken at the bottom is a keyboard, not a bar of the browser (as in FlowScreen).
+	const KEYBOARD = 150;
+	// Only a field that takes text brings the keyboard: without one, a shorter screen is a turned phone or a smaller window.
+	const KEYED = 'input:not([type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="range"],[type="color"],[type="file"],[type="image"],[type="hidden"]),textarea,[contenteditable]:not([contenteditable="false"])';
+	let viewed = $state<{ inner: number; height: number; offsetTop: number; seen: number; typing: boolean }>();
+	let rest = $state(0);
+	let across = 0;
 	let bounds = $state<HTMLElement>();
 
 	$effect(() => {
 		const visual = window.visualViewport;
 		if (!open || handed || desktop || !visual) {
-			lift = 0;
+			viewed = undefined;
+			rest = 0;
 			return;
 		}
 		const follow = () => {
-			const taken = Math.round(window.innerHeight - visual.height - visual.offsetTop);
-			lift = taken;
+			// A phone that turns starts its tallest screen again.
+			if (window.innerWidth !== across) rest = 0;
+			across = window.innerWidth;
+			rest = Math.max(untrack(() => rest), window.innerHeight);
+			// A pinch zoom shrinks the visible screen by its scale: that is not a keyboard.
+			const seen = visual.height * (visual.scale || 1);
+			viewed = { inner: window.innerHeight, height: visual.height, offsetTop: visual.offsetTop, seen, typing: !!document.activeElement?.matches(KEYED) };
 		};
 		follow();
 		visual.addEventListener('resize', follow);
@@ -189,8 +203,23 @@
 		return () => {
 			visual.removeEventListener('resize', follow);
 			visual.removeEventListener('scroll', follow);
-			lift = 0;
+			viewed = undefined;
+			rest = 0;
 		};
+	});
+	// How much of the screen the keyboard covers, from the bottom of the screen without it; 0 with no keyboard.
+	const covered = $derived.by(() => {
+		if (!viewed?.typing) return 0;
+		const keys = Math.round(rest - viewed.seen);
+		return keys > KEYBOARD ? keys : 0;
+	});
+	// How far the bottom edge of the visible screen is from the bottom of the layout. With the keyboard open a sheet on a phone
+	// does not follow it, and no sheet goes below the layout.
+	const lift = $derived.by(() => {
+		if (!viewed) return 0;
+		const taken = Math.round(viewed.inner - viewed.height - viewed.offsetTop);
+		if (!covered) return taken;
+		return stage ? 0 : Math.max(0, taken);
 	});
 
 	// Like Button: the check stops answering as soon as the sheet is busy, but the indicator only shows if the wait passes 300 ms.
@@ -615,7 +644,9 @@
 		if (desktop) {
 			return 'left:50%;right:auto;bottom:auto;top:50%;width:560px;max-width:100%;max-height:calc(100% - 48px);transform:translate(-50%,-50%);border-radius:var(--radius-block)';
 		}
-		const bottom = lift ? `bottom:${lift}px` : '';
+		// With the keyboard a sheet on a phone is held from its top, at the height it had: a layout that Safari shrinks does not move it.
+		const still = stage && covered > 0;
+		const bottom = still ? `top:${EXTENDED_TOP}px;bottom:auto;height:${rest - EXTENDED_TOP}px` : lift ? `bottom:${lift}px` : '';
 		const duration = shift !== undefined ? '0s' : 'var(--motion-slide)';
 		const curve = `var(${sprung ? '--spring' : '--ease-out'})`;
 		if (stage) {
@@ -623,7 +654,7 @@
 			const aside = !section && sections.open > 0 && shift === undefined ? '-100%' : '0px';
 			return [
 				bottom,
-				lift ? `height:calc(100dvh - 24px - ${lift}px)` : '',
+				lift ? `height:calc(100dvh - ${EXTENDED_TOP}px - ${lift}px)` : '',
 				`--shift:${at}`,
 				`--sheet-pad:${level === 'full' ? '0px' : 'var(--sheet-medium)'}`,
 				`--move-time:${duration}`,
