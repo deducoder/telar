@@ -6,6 +6,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { release, EXPAND_DISTANCE, CLOSE_SPEED } from '../shared/sheet-drag';
 	import { milliseconds, token } from '../shared/motion';
+	import { FOCUSABLE } from '../shared/focusable';
 
 	interface Props {
 		open?: boolean;
@@ -65,7 +66,6 @@
 		children
 	}: Props = $props();
 
-	const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
 	const BACK = 'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
 	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';

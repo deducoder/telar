@@ -53,6 +53,7 @@ No son API pública.
 - `sections`: el registro de las hojas abiertas y de las secciones que la hoja abierta muestra en su marco
 - `shared/sheet-drag`: decide qué pasa al soltar un arrastre
 - `shared/motion`: lee las duraciones y los tokens de movimiento
+- `shared/focusable`: el selector de lo que se alcanza con el teclado
 
 ## Tests
 
