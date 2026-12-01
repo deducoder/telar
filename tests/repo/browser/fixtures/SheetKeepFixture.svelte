@@ -14,6 +14,7 @@
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:100vh">
 	<button type="button" id="open" onclick={() => (open = true)}>Open</button>
+	<button type="button" id="shut" onclick={() => (open = false)}>Shut</button>
 	<Sheet bind:open bind:size title="Item" subtitle="Root" closeLabel="Close" onclose={() => w.__log.push('root')}>
 		<label class="t-label" for="name">Name</label>
 		<input class="t-input" id="name" bind:value={name} />

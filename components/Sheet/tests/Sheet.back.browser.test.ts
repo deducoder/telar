@@ -110,4 +110,16 @@ describe('going back one step from a section', () => {
 			await page.close();
 		}
 	});
+
+	it('closes the sections deepest first when the sheet is closed from the code', async () => {
+		const page = await openFixture('SheetKeepFixture', phone);
+		try {
+			await into(page, 'One', 'Two');
+			await page.raw.evaluate(() => document.querySelector<HTMLElement>('#shut')!.click());
+			await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
+			expect(await log(page)).toEqual(['two', 'one']);
+		} finally {
+			await page.close();
+		}
+	});
 });

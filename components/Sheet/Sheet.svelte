@@ -207,7 +207,7 @@
 		if (!open || section) return;
 		deck.rooted = true;
 		return () => {
-			for (const one of [...deck.hands]) one.close();
+			for (const one of [...deck.hands].reverse()) one.close();
 			deck.rooted = false;
 			sections.under = undefined;
 		};
