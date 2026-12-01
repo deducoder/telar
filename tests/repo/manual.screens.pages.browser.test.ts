@@ -193,7 +193,7 @@ describe('the zones and the rules of Screen flows (TELAR-281)', () => {
 		try {
 			const told: [string, string][] = [
 				['lines', 'Cada pantalla toma la más baja en la que su variante más alta termine al menos 80 arriba de la acción principal.'],
-				['keyboard', 'la zona de abajo sube con el teclado, sin el pie ni el lugar reservado. Al cerrarse, todo regresa.'],
+				['keyboard', 'la zona de abajo se queda en su lugar, con su pie y su lugar reservado, aunque el teclado la tape: nunca sube sobre el contenido.'],
 				['legal', 'Términos actualizados es un paso para entrar: pantalla con las tres zonas, sin ayuda ni regresar; cerrar sesión es su acción de texto.'],
 				['legal', 'cada novedad es una línea con su icono en un círculo de 40 con el tinte del acento (t-icircle), que dice qué se agregó. Entendido la cierra.'],
 				['lines', 'alta 112, media 176, baja 240'],

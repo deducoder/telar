@@ -90,14 +90,16 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('lifts the content to line 112 and hides the foot and the reserved space with the keyboard open', async () => {
+		it('lifts the content to line 112 and keeps the main action, the foot and the reserved space in place with the keyboard open', async () => {
 			const page = await openFixture('FlowFixture', { theme, props: { line: 'short', secondary: '' }, ...phone });
 			try {
 				expect(Math.round((await page.rect('.t-flow-content')).top)).toBe(240);
+				const before = Math.round((await page.rect('#primary')).bottom);
 				await page.evaluate(`document.querySelector('.t-flowscreen').classList.add('is-keyboard')`);
 				expect(Math.round((await page.rect('.t-flow-content')).top)).toBe(112);
-				expect((await page.style('#foot', ['display'])).display).toBe('none');
-				expect((await page.style('.t-flow-bottom > .slot', ['display'])).display).toBe('none');
+				expect(Math.round((await page.rect('#primary')).bottom)).toBe(before);
+				expect((await page.style('#foot', ['display'])).display).not.toBe('none');
+				expect((await page.style('.t-flow-bottom > .slot', ['display'])).display).not.toBe('none');
 			} finally {
 				await page.close();
 			}

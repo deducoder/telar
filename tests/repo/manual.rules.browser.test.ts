@@ -127,10 +127,10 @@ describe('the screen flows of the manual, in light and in dark', () => {
 				expect(low.title, shown).toBe(240);
 				expect(low.content, shown).toBe(176);
 				expect(keyboard.title, shown).toBe(112);
-				// The main action is in the same place whatever the variant, and the keyboard lifts it
+				// The main action is in the same place whatever the variant, also with the keyboard open
 				expect(high.action).toBe(mid.action);
 				expect(mid.action).toBe(low.action);
-				expect(keyboard.action).toBeLessThan(high.action);
+				expect(keyboard.action).toBe(high.action);
 				const rules = await page.raw.$$eval('section[data-section="rules"] .rules > li', (items) => items.length);
 				expect(rules).toBe(9);
 				for (const section of ['lines', 'keyboard', 'legal']) expect(await page.raw.locator(`section[data-section="${section}"]`).count()).toBe(1);
