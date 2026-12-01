@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openManual } from './browser/harness';
+import { closeHarness, openManual, openPiece } from './browser/harness';
 
 afterAll(closeHarness);
 
@@ -31,4 +31,17 @@ describe('the rule of fields and boxes in the manual', () => {
 			await page.close();
 		}
 	}, 60000);
+});
+
+describe('the gallery of Group and line', () => {
+	// Fields are loose or in a Card: the gallery does not show them inside a group
+	it('shows no field inside a group', async () => {
+		const page = await openPiece('GroupLine');
+		try {
+			await page.raw.waitForSelector('.t-group');
+			expect(await page.raw.$$eval('.t-group .t-field', (fields) => fields.length)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
 });
