@@ -57,6 +57,8 @@ export interface Hand {
 	readonly waiting: boolean;
 	/** Where the section drew its content, once it has been taken to the frame. */
 	readonly pane?: HTMLElement;
+	/** The part of the pane that scrolls. */
+	readonly body?: HTMLElement;
 	/** The arrow of the head, the veil and Escape: it asks first when there are unsaved changes. */
 	back: () => void;
 	/** Leaves without asking, even when the section is busy: the sheet under it is closing, or another section takes its place. */

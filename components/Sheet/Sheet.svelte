@@ -85,6 +85,7 @@
 		}
 	});
 	let pane = $state<HTMLElement>();
+	let scroller = $state<HTMLElement>();
 	const hand: Hand = {
 		get title() {
 			return title;
@@ -114,6 +115,9 @@
 		get pane() {
 			return pane;
 		},
+		get body() {
+			return scroller;
+		},
 		back: () => attempt(),
 		close: () => finish(true)
 	};
@@ -134,10 +138,12 @@
 		if (!frame) return;
 		frame.append(node);
 		pane = node;
+		scroller = (node.matches('.body') ? node : node.querySelector<HTMLElement>('.body')) ?? undefined;
 		// Svelte removes what it drew from where it was written, not from where it was taken.
 		return () => {
 			node.remove();
 			pane = undefined;
+			scroller = undefined;
 		};
 	}
 	const wide = new MediaQuery('min-width: 1024px');
@@ -376,7 +382,7 @@
 	const pulled = new Map<HTMLElement, () => void>();
 	$effect(() => {
 		if (section) return;
-		const bodies = new Set(held.flatMap((one) => (one.pane ? [one.pane.matches('.body') ? one.pane : one.pane.querySelector<HTMLElement>('.body')!] : [])));
+		const bodies = new Set(held.flatMap((one) => (one.body ? [one.body] : [])));
 		untrack(() => {
 			for (const [node, release] of pulled) {
 				if (bodies.has(node)) continue;
