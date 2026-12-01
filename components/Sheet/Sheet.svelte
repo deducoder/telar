@@ -117,7 +117,7 @@
 			return pane;
 		},
 		back: () => attempt(),
-		close: () => finish()
+		close: () => finish(true)
 	};
 	$effect(() => {
 		if (!open || !handed) return;
@@ -247,8 +247,8 @@
 		for (const one of held) if (one.pane) one.pane.style.display = one !== top ? 'none' : one.pane.tagName === 'FORM' ? 'contents' : '';
 	});
 
-	function finish() {
-		if (busy) return;
+	function finish(force = false) {
+		if (busy && !force) return;
 		open = false;
 		onclose?.();
 	}
@@ -703,6 +703,6 @@
 		message={discardMessage}
 		confirmLabel={discardLabel}
 		cancelLabel={keepLabel}
-		onconfirm={finish}
+		onconfirm={() => finish()}
 	/>
 {/if}

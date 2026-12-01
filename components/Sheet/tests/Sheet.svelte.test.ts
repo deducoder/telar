@@ -629,6 +629,19 @@ describe('The action in the head of a sheet', () => {
 			expect(shown()).toHaveLength(1);
 		});
 
+		it('closes a busy section when its sheet closes, and the next sheet does not show it', () => {
+			const base = $state<Record<string, unknown>>({ open: true, title: 'Base', closeLabel: 'Close', children: body });
+			mounted.push(mount(Sheet, { target: document.body, props: base }));
+			flushSync();
+			const { onclose } = show({ section: true, title: 'Hours', busy: true });
+			base.open = false;
+			flushSync();
+			expect(onclose).toHaveBeenCalledTimes(1);
+			show({ title: 'Next' });
+			expect(title()).toBe('Next');
+			expect(shown()).toHaveLength(1);
+		});
+
 		it('hides the internal slot of the sheet too', () => {
 			const slot = createRawSnippet(() => ({ render: () => '<button class="mode" aria-label="Mode">M</button>' }));
 			show({ title: 'Base', internalHeadEnd: slot });

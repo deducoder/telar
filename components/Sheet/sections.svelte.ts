@@ -59,7 +59,7 @@ export interface Hand {
 	readonly pane?: HTMLElement;
 	/** The arrow of the head, the veil and Escape: it asks first when there are unsaved changes. */
 	back: () => void;
-	/** Leaves without asking. */
+	/** Leaves without asking, even when the section is busy: the sheet under it is closing, or another section takes its place. */
 	close: () => void;
 }
 
