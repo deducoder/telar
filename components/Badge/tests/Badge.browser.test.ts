@@ -37,3 +37,79 @@ describe('compact Badge', () => {
 		}
 	});
 });
+
+/** The contrast of the text of each badge against the surface it sits on, read from what the page paints. */
+const contrasts = (selector: string) => `(() => {
+	const rgba = (css) => {
+		const n = css.match(/[\\d.]+/g).map(Number);
+		const srgb = css.startsWith('color(');
+		return [...(srgb ? n.slice(0, 3) : n.slice(0, 3).map((v) => v / 255)), n.length > 3 ? n[3] : 1];
+	};
+	const light = (c) => {
+		const f = (v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+		return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+	};
+	let surface = document.querySelector('${selector}');
+	while (rgba(getComputedStyle(surface).backgroundColor)[3] === 0) surface = surface.parentElement;
+	const back = rgba(getComputedStyle(surface).backgroundColor);
+	return [...document.querySelectorAll('${selector} .t-badge')].map((badge) => {
+		const [hi, lo] = [light(rgba(getComputedStyle(badge).color)), light(back)].sort((a, b) => b - a);
+		const symbol = getComputedStyle(badge.querySelector('svg')).color;
+		return { label: badge.textContent.trim(), ratio: (hi + 0.05) / (lo + 0.05), symbolIsText: symbol === getComputedStyle(badge).color };
+	});
+})()`;
+
+describe('plain Badge', () => {
+	for (const theme of behaviorThemes) {
+		it(`has no fill, the tone of its status, the height of a detail line and a symbol of 16 px (${theme})`, async () => {
+			const page = await openFixture('BadgePlainFixture', { theme });
+			try {
+				const [plain, full, icon] = await Promise.all([page.style('#on-surface .t-badge', ['backgroundColor', 'color', 'height', 'paddingLeft', 'fontSize', 'lineHeight']), page.style('#full .t-badge', ['backgroundColor', 'color']), page.rect('#on-surface svg')]);
+				expect(plain.backgroundColor, 'no fill').toBe('rgba(0, 0, 0, 0)');
+				expect(plain.height).toBe('18px');
+				expect(plain.paddingLeft).toBe('0px');
+				expect([plain.fontSize, plain.lineHeight]).toEqual(['13px', '18px']);
+				expect(icon.width).toBe(16);
+				expect(full.backgroundColor, 'the ordinary one keeps its tint').not.toBe('rgba(0, 0, 0, 0)');
+				const [done, attention] = await Promise.all([page.style('#on-surface .t-badge--success', ['color']), page.style('#on-surface .t-badge--danger', ['color'])]);
+				expect(done.color).not.toBe(attention.color);
+				expect(await page.evaluate<number>(`document.querySelectorAll('#on-surface .t-badge--plain').length`)).toBe(8);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it(`reads at AA, its name and its symbol, for the eight statuses on the surface and on the alternate surface (${theme})`, async () => {
+			const page = await openFixture('BadgePlainFixture', { theme });
+			try {
+				for (const place of ['#on-surface', '#on-alt']) {
+					const found = await page.evaluate<{ label: string; ratio: number; symbolIsText: boolean }[]>(contrasts(place));
+					expect(found.length).toBe(8);
+					for (const one of found) {
+						expect(one.ratio, `${one.label} on ${place}`).toBeGreaterThanOrEqual(4.5);
+						expect(one.symbolIsText, `the symbol of ${one.label} has the color of its name`).toBe(true);
+					}
+				}
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	it('sits in the detail line of a row or a line that opens nothing, beside its time, with no fill', async () => {
+		const page = await openFixture('BadgePlainFixture');
+		try {
+			for (const where of ['#row', '#line']) {
+				const [badge, name, detail, fill] = await Promise.all([page.rect(`${where} .t-badge`), page.rect(`${where} b`), page.rect(`${where} small`), page.style(`${where} .t-badge`, ['backgroundColor'])]);
+				expect(badge.top, `${where}: under the name`).toBeGreaterThanOrEqual(name.bottom - 1);
+				expect(badge.left, `${where}: at the start of the detail line`).toBeCloseTo(detail.left, 0);
+				expect(fill.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+			}
+			const [row, time] = await Promise.all([page.rect('#row .t-badge'), page.rect('#row small > span:last-child')]);
+			expect(time.left).toBeGreaterThan(row.right);
+			expect(Math.abs(time.top + time.height / 2 - (row.top + row.height / 2))).toBeLessThan(2);
+		} finally {
+			await page.close();
+		}
+	});
+});

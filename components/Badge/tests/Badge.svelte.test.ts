@@ -105,3 +105,24 @@ describe('compact Badge', () => {
 		expect(badge.textContent?.trim()).toBe('Nuevo');
 	});
 });
+
+describe('plain Badge', () => {
+	it('keeps its symbol, its tone and its text, and marks itself plain for the CSS with no fill', () => {
+		const badge = show({ status: 'failed', label: 'Falló', plain: true });
+		expect(badge.classList.contains('t-badge--plain')).toBe(true);
+		expect(badge.classList.contains('t-badge--danger')).toBe(true);
+		expect(badge.querySelector('svg.t-ico')).not.toBeNull();
+		expect(badge.textContent?.trim()).toBe('Falló');
+		expect(badge.getAttribute('role')).toBeNull();
+	});
+
+	it('is the ordinary one when it is not asked for', () => {
+		expect(show({ status: 'done', label: 'Hecho' }).classList.contains('t-badge--plain')).toBe(false);
+	});
+
+	it('gives way to the compact one: a symbol alone is already without fill and keeps its accessible name', () => {
+		const badge = show({ status: 'done', label: 'Hecho', plain: true, compact: true });
+		expect(badge.classList.contains('t-badge--plain')).toBe(false);
+		expect(badge.getAttribute('aria-label')).toBe('Hecho');
+	});
+});

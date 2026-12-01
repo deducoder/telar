@@ -8,7 +8,9 @@ interface Props {
     /** The help under the total's label. */
     totalHelp?: string;
     total: string;
-    /** At the end of the head: a badge or the options button. */
+    /** The status of the card, plain (`<Badge plain …>`), in the detail line of the head, before the time: the title keeps the whole width. */
+    status?: Snippet;
+    /** At the end of the head: the options button (or, if the status goes there, a badge). */
     end?: Snippet;
     /** The buttons at the bottom. Without them the card shows `help`. */
     actions?: Snippet;

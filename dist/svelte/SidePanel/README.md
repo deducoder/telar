@@ -23,7 +23,7 @@ Detalle de un elemento: panel lateral en escritorio, que puede pasar a diálogo 
 
 | Snippet | |
 |---|---|
-| `status` | opcional |
+| `status` | opcional: un `Badge` con `plain`, bajo el título |
 | `actions` | opcional |
 | `children` | obligatorio |
 
@@ -49,7 +49,7 @@ Detalle de un elemento: panel lateral en escritorio, que puede pasar a diálogo 
 | `tests/SidePanel.confirm.svelte.test.ts` | que haya un solo diálogo a la vez (jsdom) |
 | `tests/SidePanel.svelte.test.ts` | el panel, la hoja y las opciones (jsdom) |
 | `tests/SidePanel.view.svelte.test.ts` | el cambio de modo de vista (jsdom) |
-| `tests/SidePanel.browser.test.ts` | las medidas del panel y la hoja por debajo de 1024 |
+| `tests/SidePanel.browser.test.ts` | las medidas del panel y la hoja por debajo de 1024, y el estado sin relleno bajo el título |
 | `tests/SidePanel.confirm.browser.test.ts` | la confirmación sobre el panel, la hoja y el diálogo |
 | `tests/SidePanel.head.browser.test.ts` | la cabecera de la hoja y del escritorio |
 | `tests/SidePanel.sheet.browser.test.ts` | las decisiones en la hoja, también mientras una corre |

@@ -10,7 +10,9 @@
 		/** The help under the total's label. */
 		totalHelp?: string;
 		total: string;
-		/** At the end of the head: a badge or the options button. */
+		/** The status of the card, plain (`<Badge plain …>`), in the detail line of the head, before the time: the title keeps the whole width. */
+		status?: Snippet;
+		/** At the end of the head: the options button (or, if the status goes there, a badge). */
 		end?: Snippet;
 		/** The buttons at the bottom. Without them the card shows `help`. */
 		actions?: Snippet;
@@ -23,7 +25,7 @@
 		onopen?: () => void;
 	}
 
-	let { title, time, summary, totalLabel, totalHelp, total, end, actions, help, fixed = true, current = false, onopen }: Props = $props();
+	let { title, time, summary, totalLabel, totalHelp, total, status, end, actions, help, fixed = true, current = false, onopen }: Props = $props();
 
 	const inside = (event: Event) => (event.target as Element).closest('button, a, input, select, textarea') !== null;
 
@@ -44,7 +46,7 @@
 	<div class="t-card-head">
 		<div>
 			<h4>{title}</h4>
-			{#if time}<span>{time}</span>{/if}
+			{#if status}<span>{@render status()}{#if time}<span>· {time}</span>{/if}</span>{:else if time}<span>{time}</span>{/if}
 		</div>
 		{#if end}{@render end()}{/if}
 	</div>

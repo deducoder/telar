@@ -60,3 +60,19 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+describe('Card with a status', () => {
+	it('shows the symbol and the name in the line of detail of the head, with no fill, and lets the title use the whole width of the card', async () => {
+		const page = await openFixture('BadgePlainFixture');
+		try {
+			const [head, title, badge, time, fill] = await Promise.all([page.rect('#in-card .t-card-head'), page.rect('#in-card h4'), page.rect('#in-card .t-badge'), page.rect('#in-card .t-card-head span span:not(.t-badge)'), page.style('#in-card .t-badge', ['backgroundColor'])]);
+			expect(fill.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+			expect(title.width, 'the title takes the whole head').toBeCloseTo(head.width, 0);
+			expect(badge.top, 'under the title').toBeGreaterThanOrEqual(title.bottom - 1);
+			expect(badge.left).toBeCloseTo(title.left, 0);
+			expect(time.left, 'the time follows the name').toBeGreaterThan(badge.right);
+		} finally {
+			await page.close();
+		}
+	});
+});

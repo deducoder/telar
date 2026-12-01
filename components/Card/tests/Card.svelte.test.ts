@@ -100,3 +100,25 @@ describe('Card fixed', () => {
 		expect(card().hasAttribute('aria-current')).toBe(false);
 	});
 });
+
+describe('Card with a status', () => {
+	const status = createRawSnippet(() => ({ render: () => '<span class="t-badge t-badge--plain t-badge--warning">En curso</span>' }));
+
+	it('puts the status in the detail line of its head, before the time, and leaves the end of the head free', () => {
+		setup({ status });
+		const line = document.querySelector('.t-card-head h4')!.nextElementSibling!;
+		expect(line.firstElementChild?.className).toBe('t-badge t-badge--plain t-badge--warning');
+		expect(line.textContent).toBe('En curso· 10:41 · 2 min ago');
+		expect(document.querySelector('.t-card-head')!.children.length).toBe(1);
+	});
+
+	it('shows the status without a time', () => {
+		setup({ status, time: undefined });
+		expect(document.querySelector('.t-card-head h4')!.nextElementSibling!.textContent).toBe('En curso');
+	});
+
+	it('keeps the ordinary line of a plain time when it has no status', () => {
+		setup();
+		expect(document.querySelector('.t-card-head h4')!.nextElementSibling!.outerHTML).toBe('<span>10:41 · 2 min ago</span>');
+	});
+});
