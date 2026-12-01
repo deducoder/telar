@@ -151,7 +151,7 @@
 
 	$effect(() => {
 		const visual = window.visualViewport;
-		if (!open || desktop || !visual) {
+		if (!open || handed || desktop || !visual) {
 			lift = 0;
 			return;
 		}
@@ -541,6 +541,7 @@
 
 	// The layout of the sheet is rewritten as a whole when the keyboard opens or a section steps aside: a hold goes back over it.
 	$effect(() => {
+		if (handed) return;
 		void layout;
 		hold();
 	});
