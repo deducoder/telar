@@ -19,6 +19,10 @@ Pantalla de un flujo en tres zonas fijas, para que el título y la acción princ
 | `textAction` | opcional |
 | `foot` | opcional |
 
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+
 ## Tests
 
 | Archivo | Qué prueba |

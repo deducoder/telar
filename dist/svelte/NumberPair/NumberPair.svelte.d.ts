@@ -1,3 +1,4 @@
+import '../shared/hold.js';
 interface Props {
     /** The number that limits the other: the second stays `margin` below it. */
     first: number;

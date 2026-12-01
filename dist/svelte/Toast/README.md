@@ -16,6 +16,7 @@ Aviso breve que se va solo y puede ofrecer deshacer.
 
 ## Internal pieces
 
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/motion`: lee las duraciones y los tokens de movimiento
 - `shared/status`: guarda el símbolo de ok y de error, el mismo del badge de hecho y de falló
 - `toast-drag`: decide si un toast arrastrado se va o regresa

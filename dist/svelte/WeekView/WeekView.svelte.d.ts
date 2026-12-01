@@ -1,3 +1,4 @@
+import '../shared/hold.js';
 interface WeekEvent {
     id: string;
     title: string;

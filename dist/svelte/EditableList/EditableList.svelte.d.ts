@@ -1,3 +1,4 @@
+import '../shared/hold.js';
 interface Row {
     id: string;
     name: string;

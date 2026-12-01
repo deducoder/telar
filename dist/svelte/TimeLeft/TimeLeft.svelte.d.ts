@@ -1,3 +1,4 @@
+import '../shared/hold.js';
 interface Props {
     /** Whole minutes left, kept up to date by the product. Zero or less means it expired. */
     minutes: number;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../shared/hold.js';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 
 	interface Props extends Omit<HTMLInputAttributes, 'value' | 'type' | 'class'> {

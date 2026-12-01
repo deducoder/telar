@@ -22,6 +22,7 @@ Pregunta que bloquea la pantalla hasta que la persona confirma o cancela.
 
 ## Internal pieces
 
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Layer`: la capa, el velo y el foco
 
 ## Tests

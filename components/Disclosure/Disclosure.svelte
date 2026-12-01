@@ -4,6 +4,7 @@
 </script>
 
 <script lang="ts">
+	import '../shared/hold.js';
 	import { tick, untrack, type Snippet } from 'svelte';
 	import { milliseconds, token } from '../shared/motion';
 

@@ -1,3 +1,4 @@
+import '../shared/hold.js';
 interface Props {
     /** The url of the chosen image. */
     image?: string;

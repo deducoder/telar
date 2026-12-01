@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../shared/hold.js';
 	import { STATUS_SYMBOLS, symbolMarkup, type Status } from '../shared/status';
 
 	interface Props {
