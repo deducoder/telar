@@ -51,6 +51,7 @@ No son API pública.
 - `Layer`: la capa y su velo
 - `Dialog`: la pregunta al cerrar con cambios sin guardar
 - `sections`: el registro de las hojas abiertas y de las secciones que la hoja abierta muestra en su marco
+- `morph`: los trazados con que la X se vuelve flecha y la flecha vuelve a ser X, en tres barras del mismo grosor
 - `shared/sheet-drag`: decide qué pasa al soltar un arrastre
 - `shared/motion`: lee las duraciones y los tokens de movimiento
 - `shared/focusable`: el selector de lo que se alcanza con el teclado
@@ -63,6 +64,8 @@ No son API pública.
 | `tests/Sheet.svelte.test.ts` | cabecera, check, cierre, secciones, teclado y `busy` (jsdom) |
 | `tests/Sheet.browser.test.ts` | superficie, gestos táctiles, alto en escritorio, check y acción de cabecera |
 | `tests/Sheet.content.browser.test.ts` | el contenido que se va sale antes de que entre el nuevo, título y subtítulo en secuencia, un toque a medio camino y menos movimiento |
+| `tests/Sheet.icon.browser.test.ts` | la X se vuelve flecha y la flecha X sin deformarse, y cada una termina como su icono de Material Symbols |
+| `tests/morph.test.ts` | los trazados de `morph`: los extremos son los iconos de `tokens.json` y en medio hay tres barras del mismo grosor |
 | `tests/Sheet.grow.browser.test.ts` | el cambio de tamaño con recorte |
 | `tests/Sheet.motion.browser.test.ts` | entrada, salida, rebote y menos movimiento |
 | `tests/Sheet.section.browser.test.ts` | una sección dentro de la hoja: mismo lugar y altura al entrar y al regresar, y su check |

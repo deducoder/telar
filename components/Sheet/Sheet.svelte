@@ -4,8 +4,9 @@
 	import { deck, register, sections, type Hand } from './sections.svelte';
 	import Dialog from '../Dialog/Dialog.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
+	import { shape } from './morph';
 	import { release, EXPAND_DISTANCE, CLOSE_SPEED } from '../shared/sheet-drag';
-	import { milliseconds, token } from '../shared/motion';
+	import { easing, milliseconds, token } from '../shared/motion';
 	import { FOCUSABLE } from '../shared/focusable';
 
 	interface Props {
@@ -67,8 +68,6 @@
 	}: Props = $props();
 
 	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
-	const BACK = 'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
-	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
 
 	const uid = $props.id();
 
@@ -274,6 +273,45 @@
 	// The microanimations of a change of content play only after the person asks for it, never when the sheet opens. A tap during
 	// one cancels it and the sheet goes to the last step asked at once: nothing waits.
 	let titles = $state<HTMLElement>();
+	let icon = $state<SVGElement>();
+	// How far the close has turned into the arrow: 0 is the close and 1 the arrow, with three bars of one thickness in between.
+	// A section that is drawn on its own starts as the arrow.
+	let turned = $state(untrack(() => (section ? 1 : 0)));
+	let turnedTo = untrack(() => turned);
+	let turning = 0;
+
+	function turnTo(to: number, duration: number, curve: (t: number) => number = (t) => t) {
+		cancelAnimationFrame(turning);
+		const from = turned;
+		turnedTo = to;
+		// A tap in the middle turns it back from where it is, in the time that is left of the way.
+		const time = duration * Math.abs(to - from);
+		if (!time) {
+			turned = to;
+			return;
+		}
+		const start = performance.now();
+		const frame = (now: number) => {
+			const t = Math.min(1, (now - start) / time);
+			turned = t >= 1 ? to : from + (to - from) * curve(t);
+			if (t < 1) turning = requestAnimationFrame(frame);
+		};
+		turning = requestAnimationFrame(frame);
+	}
+
+	// The close turns into the arrow, or the arrow into the close, as soon as the step is asked, while the content changes. With
+	// less motion, or where nothing can animate, the icon changes at once and fades.
+	function morph(to: number, frame?: HTMLElement) {
+		if (turnedTo === to) return;
+		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		if (!frame?.animate) return turnTo(to, 0);
+		if (calm) {
+			turnTo(to, 0);
+			icon?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: milliseconds(token(frame, '--motion-fast')), easing: token(frame, '--ease-out') });
+			return;
+		}
+		turnTo(to, milliseconds(token(frame, '--motion-slide')), easing(token(frame, '--ease-out')));
+	}
 	let requested: Hand | undefined;
 	let depth = 0;
 	let started = false;
@@ -305,6 +343,7 @@
 		requested = next;
 		const was = seen;
 		const frame = bounds?.closest<HTMLElement>('[role="dialog"]');
+		morph(next ? 1 : 0, frame);
 		const leaving = [bodyOf(was), titles?.querySelector('h4'), titles?.querySelector('span')].filter((one): one is HTMLElement => !!one);
 		if (stop() || !frame?.animate || !bodyOf(was) || next === was) return cut(next);
 		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -352,6 +391,7 @@
 		untrack(() => {
 			if (!live) {
 				stop();
+				turnTo(0, 0);
 				seen = requested = undefined;
 				depth = 0;
 				started = false;
@@ -361,12 +401,16 @@
 				started = true;
 				seen = requested = next;
 				depth = held.length;
+				turnTo(next ? 1 : 0, 0);
 				return;
 			}
 			if (next !== requested) change(next);
 		});
 	});
-	$effect(() => stop);
+	$effect(() => () => {
+		stop();
+		cancelAnimationFrame(turning);
+	});
 
 	function finish(force = false) {
 		if (busy && !force) return;
@@ -742,7 +786,7 @@
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div class="t-sheet-head" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}>
 		<button type="button" class="t-iconbtn" aria-label={top || section ? (top ?? head).backLabel : closeLabel} aria-disabled={head.busy ? 'true' : undefined} onclick={dismiss}>
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={top || section ? BACK : CLOSE} /></svg>
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true" bind:this={icon}><path d={shape(turned)} /></svg>
 		</button>
 		<div bind:this={titles}>
 			<h4>{head.title}</h4>
