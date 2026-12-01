@@ -50,7 +50,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "3 · Section",
 			blocks: [
-				{ type: 'text', text: "Una sección no abre otra hoja ni desliza una sobre otra: es la misma hoja, en el mismo lugar y con la misma altura, y solo cambian la cabecera y el contenido. La X pasa a ser flecha de regresar, el título dice la sección y el subtítulo dice de dónde viene. La sección toma la altura de la hoja (su `size` se ignora) y la hoja conserva lo que tenía escrito y su desplazamiento mientras la sección se muestra. El check de la sección, Listo, vuelve a la hoja con lo elegido; el check de la hoja, Guardar, guarda todo." },
+				{ type: 'text', text: "Una sección no abre otra hoja ni desliza una sobre otra: es la misma hoja, en el mismo lugar y con la misma altura en el teléfono (en escritorio el panel sigue a su contenido, como siempre), y solo cambian la cabecera y el contenido. La X pasa a ser flecha de regresar, el título dice la sección y el subtítulo dice de dónde viene. La sección toma la altura de la hoja (su `size` se ignora) y la hoja conserva lo que tenía escrito y su desplazamiento mientras la sección se muestra. El check de la sección, Listo, vuelve a la hoja con lo elegido; el check de la hoja, Guardar, guarda todo." },
 				{ type: 'demo', id: "3-section", piece: "ActionSheet", screen: 600 },
 			]
 		},

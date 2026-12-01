@@ -12,7 +12,7 @@ Hoja que sube desde abajo en el teléfono y es un panel centrado de 560 desde 10
 | `subtitle` | `string` | | |
 | `closeLabel` | `string` | obligatorio | |
 | `backLabel` | `string` | `'Regresar'` | |
-| `section` | `boolean` | `false` | con una hoja abierta se muestra dentro de ella; su `size` se ignora |
+| `section` | `boolean` | `false` | con una hoja abierta se muestra dentro de ella; en el teléfono toma su altura y su `size` se ignora; en escritorio el panel sigue a su contenido |
 | `dirty` | `boolean` | `false` | |
 | `busy` | `boolean` | `false` | |
 | `discardTitle` | `string` | `'¿Descartar los cambios?'` | |

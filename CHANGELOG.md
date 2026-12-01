@@ -18,7 +18,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 - Una sección de `Sheet` (`<Sheet section>`) que se abre con una hoja abierta usa la misma hoja.
   - Antes: la sección era otra hoja con su velo que entraba deslizando desde la derecha mientras la hoja salía a la izquierda, y tomaba la altura de su `size`.
-  - Después: la hoja no se mueve ni cambia de altura: solo cambian la cabecera y el contenido. La sección toma la altura de la hoja y el `size` de la sección se ignora; la hoja conserva su contenido, lo escrito y su desplazamiento mientras la sección se muestra.
+  - Después: en el teléfono la hoja no se mueve ni cambia de altura: solo cambian la cabecera y el contenido. La sección toma la altura de la hoja y el `size` de la sección se ignora; en escritorio el panel sigue a su contenido como antes. La hoja conserva su contenido, lo escrito y su desplazamiento mientras la sección se muestra.
   - Revisa: tus pruebas que cuentan dos `.t-sheet` o buscan la sección como la segunda hoja (con `telar/testing`, `sheet(page, 'Título de la sección')` encuentra la hoja que la muestra), y el `size` que pasabas a una sección.
 
 ### Breaking
