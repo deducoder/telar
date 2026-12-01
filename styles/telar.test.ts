@@ -35,14 +35,13 @@ describe('telar.css pieces from the canvas', () => {
 			expect(rule?.[0], piece).toContain('position:fixed');
 		}
 		expect(css).toContain('.t-veil,.t-sheet,.t-actsheet{z-index:var(--z-sheet)}');
-		expect(css).toContain('.t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog)}');
+		expect(css).toContain('.t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}');
 		expect(css).toContain('--z-sheet:3');
-		expect(css).toContain('--z-dialog:4');
 	});
 
 	it('puts the toast above every layer and the fixed bars below them, each on a level a product can change', () => {
-		expect(css).toContain(':root{--z-bar:2;--z-sheet:3;--z-dialog:4;--z-toast:5}');
-		expect(css).toContain('.t-toast{z-index:var(--z-toast)}');
+		expect(css).toContain(':root{--z-bar:2;--z-sheet:3}');
+		expect(css).toContain('.t-toast{z-index:var(--z-toast,calc(var(--z-dialog,calc(var(--z-sheet,3) + 1)) + 1))}');
 		expect(css).toContain('.t-float-in,.t-fab-wrap,.t-sumbar-wrap{z-index:var(--z-bar)}');
 		expect(css).not.toMatch(/\.t-(float-in|fab-wrap|sumbar-wrap)\{[^}]*z-index:\d/);
 	});
