@@ -35,3 +35,18 @@ describe('the neutral and muted badge inside a filled piece', () => {
 		});
 	}
 });
+
+describe('a badge inside a link row of two lines', () => {
+	it('stays on one line: its icon beside its text, 24 px tall as outside the row', async () => {
+		const page = await openFixture('BadgeFixture');
+		try {
+			const [badge, icon, label, free, name, detail] = await Promise.all(['#link-badge', '#link-icon', '#link-label', '#free', '#link-text b', '#link-text small'].map((s) => page.rect(s)));
+			expect(badge.height, 'the badge is as tall as one outside the row').toBe(free.height);
+			expect(icon.top + icon.height / 2, 'the icon and the text share a line').toBeCloseTo(label.top + label.height / 2, 0);
+			expect(icon.right, 'the icon is before the text').toBeLessThanOrEqual(label.left);
+			expect(detail.top, 'the detail stays below the name').toBeGreaterThanOrEqual(name.bottom);
+		} finally {
+			await page.close();
+		}
+	});
+});
