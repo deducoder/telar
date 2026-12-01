@@ -12,9 +12,11 @@
 		/** Index of the link of the page that is seen; without it no link is marked and there is no indicator. */
 		current?: number;
 		label: string;
+		/** The container that scrolls the content; the window when it is not given. */
+		scroller?: HTMLElement;
 	}
 
-	let { links, current, label }: Props = $props();
+	let { links, current, label, scroller: content }: Props = $props();
 
 	const marked = $derived(current !== undefined && current >= 0 && current < links.length ? current : undefined);
 
@@ -33,6 +35,26 @@
 	// link first (anything that measures the page does it) and there would be nothing to slide from.
 	let from = $state<number | undefined>(untrack(() => (typeof window === 'undefined' ? undefined : drawn ? void arrival() : arrival())));
 	const shown = $derived(from ?? marked);
+
+	// The page the link leads to is the one on screen: the same path and query, whatever its hash says.
+	const here = (href: string) => {
+		const clean = (path: string) => path.replace(/\/+$/, '') || '/';
+		const to = new URL(href, location.href);
+		return clean(to.pathname) === clean(location.pathname) && to.search === location.search;
+	};
+
+	function tap(event: MouseEvent, index: number) {
+		// With a modifier or another button the browser opens the link somewhere else: that is not a tap here.
+		if (!plain(event)) return;
+		if (index !== marked) {
+			leave(event, index);
+			return;
+		}
+		// From a page below the marked link, the link does its job and goes back to the page of the link.
+		if (!here(links[index].href)) return;
+		event.preventDefault();
+		(content ?? window).scrollTo({ top: 0, behavior: 'smooth' });
+	}
 
 	// A plain tap or click of the primary button opens the page here; with a modifier the link opens it somewhere else.
 	const plain = (event: MouseEvent) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
@@ -120,7 +142,7 @@
 	<div class="t-seg" bind:this={seg} data-dir={dir} style="--segs:{links.length}{shown !== undefined ? `;--shown:${shown}` : ''}">
 		{#if shown !== undefined}<span class="t-seg-ind"></span>{/if}
 		{#each links as link, i}
-			<a href={link.href} aria-current={i === marked ? 'page' : undefined} onclick={(event) => leave(event, i)}>{link.label}</a>
+			<a href={link.href} aria-current={i === marked ? 'page' : undefined} onclick={(event) => tap(event, i)}>{link.label}</a>
 		{/each}
 	</div>
 </nav>

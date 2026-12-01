@@ -98,4 +98,85 @@ describe('LinkSelector', () => {
 		flushSync();
 		expect(sessionStorage.getItem('telar:link-selector')).toBeNull();
 	});
+
+	it('tapping the marked link on its own page goes back to the top, whatever the hash of the address', () => {
+		const here = location.href;
+		history.pushState({}, '', '/activity#top');
+		try {
+			render({ current: 1 });
+			const e = new MouseEvent('click', { bubbles: true, cancelable: true });
+			links()[1].dispatchEvent(e);
+			expect(e.defaultPrevented).toBe(true);
+			expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+		} finally {
+			history.pushState({}, '', here);
+		}
+	});
+
+	it('tapping the marked link from a page below it goes back to the page of the link', () => {
+		const here = location.href;
+		history.pushState({}, '', '/activity/2026');
+		try {
+			render({ current: 1 });
+			const e = new MouseEvent('click', { bubbles: true, cancelable: true });
+			links()[1].dispatchEvent(e);
+			expect(e.defaultPrevented).toBe(false);
+			expect(window.scrollTo).not.toHaveBeenCalled();
+		} finally {
+			history.pushState({}, '', here);
+		}
+	});
+
+	it('leaves the marked link to the browser when it is clicked with a modifier, to open it somewhere else', () => {
+		const here = location.href;
+		history.pushState({}, '', '/activity');
+		try {
+			render({ current: 1 });
+			for (const key of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey']) {
+				const e = new MouseEvent('click', { bubbles: true, cancelable: true, [key]: true });
+				links()[1].dispatchEvent(e);
+				expect(e.defaultPrevented, key).toBe(false);
+			}
+			expect(window.scrollTo).not.toHaveBeenCalled();
+		} finally {
+			history.pushState({}, '', here);
+		}
+	});
+
+	it('takes the marked link to another query of the same path as another page', () => {
+		const here = location.href;
+		history.pushState({}, '', '/activity?year=2025');
+		try {
+			render({ current: 1, links: pages.map((page, i) => (i === 1 ? { ...page, href: '/activity?year=2026' } : page)) });
+			const e = new MouseEvent('click', { bubbles: true, cancelable: true });
+			links()[1].dispatchEvent(e);
+			expect(e.defaultPrevented).toBe(false);
+			expect(window.scrollTo).not.toHaveBeenCalled();
+		} finally {
+			history.pushState({}, '', here);
+		}
+	});
+
+	it('scrolls the container the product gives instead of the window', () => {
+		const here = location.href;
+		history.pushState({}, '', '/summary');
+		try {
+			const scroller = document.createElement('div');
+			scroller.scrollTo = vi.fn() as never;
+			render({ current: 0, scroller });
+			links()[0].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+			expect(scroller.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+			expect(window.scrollTo).not.toHaveBeenCalled();
+		} finally {
+			history.pushState({}, '', here);
+		}
+	});
+
+	it('tapping another link opens its page', () => {
+		render({ current: 0 });
+		const e = new MouseEvent('click', { bubbles: true, cancelable: true });
+		links()[2].dispatchEvent(e);
+		expect(e.defaultPrevented).toBe(false);
+		expect(window.scrollTo).not.toHaveBeenCalled();
+	});
 });
