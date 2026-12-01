@@ -101,9 +101,7 @@
 		get headAction() {
 			return headAction;
 		},
-		get formId() {
-			return `${uid}-form`;
-		},
+		formId: `${uid}-form`,
 		get busy() {
 			return busy;
 		},
@@ -124,8 +122,7 @@
 		return deck.add(hand);
 	});
 	// What this sheet shows: only a sheet that is open holds sections, and only its own.
-	const mine = uid;
-	const held = $derived(section || !open ? [] : deck.handsOf(mine));
+	const held = $derived(section || !open ? [] : deck.handsOf(uid));
 	const top = $derived(held[held.length - 1]);
 	// What the head shows: the section on top, or this sheet.
 	const head = $derived(top ?? hand);
@@ -212,7 +209,7 @@
 		if (!open || section) return;
 		const dialog = bounds?.closest<HTMLElement>('[role="dialog"]');
 		if (!dialog) return;
-		const release = deck.claim(mine, dialog);
+		const release = deck.claim(uid, dialog);
 		return () => {
 			release();
 			sections.under = undefined;
