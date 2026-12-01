@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { fly } from 'svelte/transition';
-	import { tick } from 'svelte';
+	import { flushSync, tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { STATUS_SYMBOLS, symbolMarkup } from '../shared/status';
 	import { easing, milliseconds, token } from '../shared/motion';
@@ -38,7 +38,7 @@
 			// Up to where its bottom is at the top of what holds it. Its own place and height, so a box with a transform (the frame of a
 			// playground) does not make it fly the distance of the screen.
 			const place = node as HTMLElement;
-			const to = -(place.offsetTop + place.offsetHeight);
+			const to = -((lifted?.rest ?? place.offsetTop) + place.offsetHeight);
 			return {
 				duration: milliseconds(token(node, '--motion-exit')),
 				easing: easing(token(node, '--ease-exit')),
@@ -104,6 +104,22 @@
 	const AFTER_DRAG = 500;
 	// How far the toast is from its place while a finger drags it, in px (up is negative).
 	let offset = $state(0);
+	// Safari of an iPhone paints its status bar with what a fixed piece draws when it reaches the top edge, and keeps it while the
+	// piece is on the screen. From the moment a finger has the toast until it is back at rest or gone, it is not fixed: it is
+	// placed in what holds it at the same point of the screen, so it looks and moves the same. `rest` is its place as a fixed
+	// piece, the one its exit is measured from.
+	let lifted = $state<{ top: number; left: number; width: number; rest: number }>();
+
+	function lift(node: HTMLElement) {
+		if (lifted) return;
+		const rest = node.offsetTop;
+		const before = node.getBoundingClientRect();
+		lifted = { top: before.top, left: before.left, width: before.width, rest };
+		flushSync();
+		// What holds it may be the page or a box of the product (positioned, transformed or scrolled): the difference puts it back.
+		const after = node.getBoundingClientRect();
+		lifted = { ...lifted, top: lifted.top + before.top - after.top, left: lifted.left + before.left - after.left };
+	}
 
 	function press(event: PointerEvent) {
 		// One finger at a time: a second one is not the hold.
@@ -118,6 +134,7 @@
 			returning = undefined;
 			offset = base;
 		}
+		lift(event.currentTarget as HTMLElement);
 		drag = { startY: event.clientY, captured: false, pointer: event.pointerId };
 		trail = [{ y: event.clientY, at: performance.now() }];
 		swiped = undefined;
@@ -142,7 +159,12 @@
 		offset = base + (delta < 0 ? delta : Math.min(delta / RESISTANCE, MAX_PULL));
 	}
 
+	// Back at its place, or with nothing to come back from: fixed again.
 	function comeBack(node: HTMLElement, from: number) {
+		if (!from) {
+			lifted = undefined;
+			return;
+		}
 		const frames = [{ translate: `0 ${from}px` }, { translate: '0 0' }];
 		const duration = milliseconds(token(node, '--motion-slide'));
 		// With less motion it comes back without the rebound; the duration is already the 120 of the tokens. A browser that cannot
@@ -157,14 +179,18 @@
 			}
 		}
 		const animation = returning;
-		if (animation) {
-			animation.onfinish = () => {
-				if (returning === animation) returning = undefined;
-			};
+		if (!animation) {
+			lifted = undefined;
+			return;
 		}
+		animation.onfinish = () => {
+			if (returning !== animation) return;
+			returning = undefined;
+			lifted = undefined;
+		};
 	}
 
-	function lift(event: PointerEvent) {
+	function letGo(event: PointerEvent) {
 		if (!held || event.pointerId !== drag?.pointer) return;
 		held = false;
 		dragged = drag?.captured ?? false;
@@ -182,7 +208,7 @@
 				swiped = undefined;
 				const from = offset;
 				offset = 0;
-				if (from) comeBack(node, from);
+				comeBack(node, from);
 				resumeAfterHand();
 			});
 			return;
@@ -192,7 +218,7 @@
 		base = 0;
 		// The focus may still be on Deshacer, and that pauses it too. The time goes on before anything that may fail.
 		if (!node.matches(':focus-within')) resumeAfterHand();
-		if (from) comeBack(node, from);
+		comeBack(node, from);
 	}
 
 	// iOS Safari scrolls the page behind a finger that drags the toast even with `touch-action:none`, and then cancels its pointer
@@ -234,6 +260,7 @@
 		offset = 0;
 		base = 0;
 		swiped = undefined;
+		lifted = undefined;
 		remaining = toast.undoLabel ? 6000 : 4000;
 		run(id);
 		return () => {
@@ -248,7 +275,9 @@
 	});
 
 	const place = $derived(
-		wide.current
+		lifted
+			? `position:absolute;left:${lifted.left}px;top:${lifted.top}px;width:${lifted.width}px`
+			: wide.current
 			? 'position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));width:calc(100% - 32px);max-width:432px'
 			: 'position:fixed;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top,0px))'
 	);
@@ -276,8 +305,8 @@
 			}}
 			onpointerdown={(event) => live(id) && press(event)}
 			onpointermove={(event) => live(id) && move(event)}
-			onpointerup={(event) => live(id) && lift(event)}
-			onpointercancel={(event) => live(id) && lift(event)}
+			onpointerup={(event) => live(id) && letGo(event)}
+			onpointercancel={(event) => live(id) && letGo(event)}
 			onfocusin={() => live(id) && pause()}
 			onfocusout={() => live(id) && resume()}
 		>

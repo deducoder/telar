@@ -29,3 +29,4 @@ Aviso breve que se va solo y puede ofrecer deshacer.
 | `tests/Toast.browser.test.ts` | el dibujo con deshacer y su nivel entre las capas |
 | `tests/Toast.motion.browser.test.ts` | su movimiento al soltarlo y al irse |
 | `tests/Toast.touch.browser.test.ts` | los gestos con el dedo |
+| `tests/Toast.drag.browser.test.ts` | que no sea fijo mientras el dedo lo tiene, en el mismo punto de la pantalla |
