@@ -27,6 +27,7 @@
 	"t-card": "public",
 	"t-card--act": "public",
 	"t-card--anil": "public",
+	"t-card--compact": "public",
 	"t-card--encino": "public",
 	"t-card--feature": "public",
 	"t-card--fixed": "public",

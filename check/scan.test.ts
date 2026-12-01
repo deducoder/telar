@@ -124,3 +124,80 @@ describe('telar-check finds the internal pieces a product uses', () => {
 		expect(await found({ 'a.css': '.t-btn, .t-sheet, .t-area-mine, .t-sheet-header { }\n.t-sheet-old { }\n' }, internal)).toEqual(['a.css:2 t-sheet-old is removed in v0.10.0: use t-sheet']);
 	});
 });
+
+describe('telar-check finds fields inside a group', () => {
+	const GROUPED = 'is a field inside a group: put it loose or in a Card (t-card); a field inside a group is deprecated and removed in v0.11.0';
+	const none = { gone: [], internal: [] as string[] };
+
+	it('lists each field inside a group, of the classes or of a component, with its file and line', async () => {
+		expect(
+			await found(
+				{
+					'src/a.svelte': "<script>\n\timport PasswordField from 'telar/components/PasswordField.svelte';\n</script>\n<div class=\"t-group\">\n\t<div class=\"t-field\"><input class=\"t-input\" /></div>\n\t<div class=\"t-field\">\n\t\t<input class=\"t-input\" />\n\t</div>\n\t<PasswordField label=\"Clave\" />\n</div>\n",
+					'b.html': '<section class="t-section"><div class="box t-group"><div class="t-field is-error"></div></div></section>\n'
+				},
+				none
+			)
+		).toEqual([`b.html:1 t-field ${GROUPED}`, `src/a.svelte:5 t-field ${GROUPED}`, `src/a.svelte:6 t-field ${GROUPED}`, `src/a.svelte:9 PasswordField ${GROUPED}`]);
+	});
+
+	it('leaves out fields that are loose or inside a card, and a group with lines only', async () => {
+		expect(
+			await found(
+				{
+					'src/a.svelte': '<div class="t-field"><input class="t-input" /></div>\n<div class="t-card t-card--compact"><div class="t-field"></div></div>\n<div class="t-group"><label class="t-line"><span>Avisos</span></label></div>\n<div class="t-group-like"><div class="t-field"></div></div>\n'
+				},
+				none
+			)
+		).toEqual([]);
+	});
+
+	it('takes only a field that is a child of the group, through the blocks of Svelte', async () => {
+		const page = [
+			'<script>',
+			"	import Sheet from 'telar/components/Sheet.svelte';",
+			"	import PasswordField from 'telar/components/PasswordField.svelte';",
+			'</script>',
+			'<div class="t-group">',
+			'	<div class="t-line"><span>Cuenta</span></div>',
+			'	<Sheet title="Editar"><div class="t-field"></div><PasswordField label="Clave" /></Sheet>',
+			'	<div class="t-card"><div class="t-field"></div></div>',
+			'	<div><div class="t-field"></div></div>',
+			'	{#snippet extra()}<div class="t-field"></div>{/snippet}',
+			'	{#if open}',
+			'		<div class="t-field"></div>',
+			'	{:else}',
+			'		{#each items as item (item)}<PasswordField label={item} />{/each}',
+			'	{/if}',
+			'	{#key id}<div class="t-field"></div>{/key}',
+			'	{#await load}<div class="t-field"></div>{:then}<span></span>{/await}',
+			'</div>'
+		].join('\n');
+		expect(await found({ 'a.svelte': page }, none)).toEqual([
+			`a.svelte:12 t-field ${GROUPED}`,
+			`a.svelte:14 PasswordField ${GROUPED}`,
+			`a.svelte:16 t-field ${GROUPED}`,
+			`a.svelte:17 t-field ${GROUPED}`
+		]);
+	});
+
+	it('takes a field drawn by svelte:component or svelte:element', async () => {
+		const page = "<script>\n\timport PasswordField from 'telar/components/PasswordField.svelte';\n</script>\n<div class=\"t-group\">\n\t<svelte:component this={PasswordField} label=\"Clave\" />\n\t<svelte:element this={tag} class=\"t-field\"></svelte:element>\n</div>\n<svelte:element this={tag} class=\"t-group\"><div class=\"t-field\"></div></svelte:element>\n";
+		expect(await found({ 'a.svelte': page }, none)).toEqual([`a.svelte:5 PasswordField ${GROUPED}`, `a.svelte:6 t-field ${GROUPED}`, `a.svelte:8 t-field ${GROUPED}`]);
+	});
+
+	it('does not call unreadable a file with a group that Svelte cannot read when it looks for no prop, and checks the rest of it', async () => {
+		const dir = product({
+			'a.html': '<div class="t-group">\n\t<div class="t-field">{{ user.name }}</div>\n\t<button class="t-old" onclick="f({a:1})">Ir</button>\n</div>\n',
+			'b.svelte': '<div class="t-group">\n{#if}\n'
+		});
+		const { uses, unreadable } = await scan([dir], { ...none, gone: [old('t-old', 't-new')] });
+		expect(unreadable).toEqual([]);
+		expect(uses.map((use) => `${use.file.slice(dir.length + 1)}:${use.line} ${use.name}`)).toEqual(['a.html:3 t-old']);
+	});
+
+	it('still names a Svelte file with a group that it cannot read when it looks for props', async () => {
+		const dir = product({ 'bad.svelte': '<div class="t-group">\n{#if}\n' });
+		expect((await scan([dir], { gone: [old('Sheet.action', 'doneLabel')], internal: [] })).unreadable.map((one) => one.file)).toEqual([join(dir, 'bad.svelte')]);
+	});
+});

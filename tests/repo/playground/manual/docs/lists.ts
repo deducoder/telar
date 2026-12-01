@@ -45,6 +45,26 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "fields-and-cards",
+			level: 3,
+			title: "Fields and cards",
+			blocks: [
+				{ type: 'text', text: "Un campo ya es una caja. Se meten en otra solo para separarlos de lo demás, nunca para adornar." },
+				{ type: 'demo', id: "fields-and-cards-part", piece: "Card", caption: "Una parte de la página que pide escribir: sus campos van en una tarjeta con esa parte." },
+				{ type: 'demo', id: "fields-and-cards-repeat", piece: "Card", caption: "Un conjunto de campos que se repite: cada uno en su tarjeta compacta, con el título dentro." },
+				{ type: 'rules', items: [
+					"Una caja lleva campos solo si los separa de otra cosa que está en la misma pantalla u hoja. La única caja que lleva campos es <code>Card</code>; un grupo nunca.",
+					"Cuando una hoja o una pantalla es el formulario, sus campos van sueltos.",
+					"Cuando una parte de una página pide escribir, sus campos van en una tarjeta con esa parte.",
+					"Cuando un conjunto de dos o más campos se repite, o puede repetirse porque se agregan más, cada conjunto va en su propia tarjeta compacta (<code>t-card--compact</code>) con el título dentro, también cuando hay uno solo.",
+					"Cuando un conjunto de dos o más campos no puede repetirse y no hay nada de qué separarlo, sus campos van sueltos.",
+					"Cuando cada repetición tiene un solo campo, los campos van sueltos.",
+					"Cuando un switch muestra un campo, el campo va suelto debajo del grupo del switch.",
+					"Los campos de temas distintos se separan con títulos de sección, no con cajas."
+				] },
+			]
+		},
+		{
 			id: "description-list-and-link-rows",
 			level: 2,
 			title: "Description list and link rows",
