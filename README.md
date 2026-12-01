@@ -102,7 +102,7 @@ Al mantener presionado un enlace, el navegador abre su menú y, en el iPhone, un
 
 En una computadora el clic derecho abre el menú de cualquier enlace, y el menú pedido con el teclado también.
 
-Una píldora (`t-pill`) y una opción de un control segmentado (`t-seg`), sea botón o enlace, tampoco seleccionan su texto ni abren el menú de texto al mantenerlas presionadas. El texto fuera de los controles se selecciona como siempre.
+Ningún control que se toca selecciona su texto al mantenerlo presionado: un botón, una fila, una pestaña, un elemento de navegación, una opción, un `summary`, la etiqueta de una casilla y los enlaces con forma de control. Lo que se tiene que copiar se ofrece con un botón. Una píldora (`t-pill`) y una opción de un control segmentado (`t-seg`) tampoco abren el menú de texto. El texto fuera de los controles (párrafos, títulos, valores, código, enlaces de texto) se selecciona como siempre, y lo que se escribe en un campo también, aunque el campo esté dentro de un control o de una etiqueta.
 
 Para cambiar un enlace, sin tocar los demás: `data-hold="menu"` conserva el menú y `data-hold="none"` lo quita. En los componentes es `hold` (`'menu'` o `'none'`) en cada elemento de `TabBar`, `SideNav` (la cuenta también), `SortableLinks`, `WideRows`, `CommandPalette` y `Menu`; `hold` en `Tracker` y `WalletButton`; `triggerHold` en `Menu`; `langHold` y `historyHold` en `PubHead`, y `closeHold` en `Scanner`. `Fab` pasa `data-hold` a su enlace. Los enlaces de `OnThisPage` no se cambian.
 
