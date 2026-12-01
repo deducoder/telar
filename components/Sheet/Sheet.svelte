@@ -98,6 +98,9 @@
 		get doneLabel() {
 			return doneLabel;
 		},
+		get headAction() {
+			return headAction;
+		},
 		get formId() {
 			return `${uid}-form`;
 		},
@@ -626,6 +629,11 @@
 				aria-disabled={top.busy || top.off ? 'true' : undefined}
 			>
 				{#if top.waiting}<span class="t-spin" aria-hidden="true"></span>{:else}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHECK} /></svg>{/if}
+			</button>
+		{:else if top?.headAction}
+			{@const action = top.headAction}
+			<button type="button" class="t-iconbtn" aria-label={action.label} aria-disabled={top.busy ? 'true' : undefined} onclick={() => !top.busy && action.onclick()}>
+				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={action.icon} /></svg>
 			</button>
 		{:else if top}<span></span>
 		{:else if doneLabel}

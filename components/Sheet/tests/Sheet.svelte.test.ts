@@ -565,6 +565,46 @@ describe('The action in the head of a sheet', () => {
 		});
 	}
 
+	describe('with a section on top', () => {
+		const root = () => show({ title: 'Base', headAction: action(), doneLabel: 'Save', onsubmit: () => {} });
+		const rightOf = () => right().map((one) => one.getAttribute('aria-label'));
+
+		it('shows the check of the section, and neither the check nor the action of the sheet', () => {
+			root();
+			show({ section: true, title: 'Hours', doneLabel: 'Ready', onsubmit: () => {} });
+			expect(rightOf()).toEqual(['Ready']);
+			expect(sheet().querySelector('[aria-label="Share"]')).toBeNull();
+		});
+
+		it('shows the action of the section when it has no check, and runs it', () => {
+			root();
+			const share = { ...action(), label: 'Send' };
+			show({ section: true, title: 'Hours', headAction: share });
+			expect(rightOf()).toEqual(['Send']);
+			(right()[0] as HTMLElement).click();
+			flushSync();
+			expect(share.onclick).toHaveBeenCalledTimes(1);
+			expect(sheets()).toHaveLength(1);
+		});
+
+		it('leaves the right of the head empty when the section has neither, and the sheet comes back to its own', () => {
+			root();
+			show({ section: true, title: 'Hours' });
+			expect(right().flatMap((one) => (one.matches('button') ? [one] : [...one.querySelectorAll('button')]))).toHaveLength(0);
+			(sheet().querySelector('.t-sheet-head button') as HTMLElement).click();
+			flushSync();
+			expect(rightOf()).toEqual(['Save']);
+		});
+
+		it('hides the internal slot of the sheet too', () => {
+			const slot = createRawSnippet(() => ({ render: () => '<button class="mode" aria-label="Mode">M</button>' }));
+			show({ title: 'Base', internalHeadEnd: slot });
+			expect(sheet().querySelector('.mode')).not.toBeNull();
+			show({ section: true, title: 'Hours' });
+			expect(sheet().querySelector('.mode')).toBeNull();
+		});
+	});
+
 	for (const [where, props] of [['a sheet', {}], ['a section', { section: true }]] as const) {
 		it(`gives its place to the check of ${where}: on the right there is only the check`, () => {
 			show({ ...props, headAction: action(), doneLabel: 'Save', onsubmit: () => {} });

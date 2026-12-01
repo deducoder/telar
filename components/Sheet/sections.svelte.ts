@@ -48,6 +48,8 @@ export interface Hand {
 	readonly subtitle?: string;
 	readonly backLabel: string;
 	readonly doneLabel?: string;
+	/** The one action on the right of the head of a section with no check. */
+	readonly headAction?: { icon: string; label: string; onclick: () => void };
 	/** The id of the form of the section, which its check submits. */
 	readonly formId: string;
 	readonly busy: boolean;
