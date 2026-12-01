@@ -123,7 +123,10 @@
 		if (!open || !handed) return;
 		return deck.add(hand);
 	});
-	const top = $derived(section ? undefined : deck.hands[deck.hands.length - 1]);
+	// What this sheet shows: only a sheet that is open holds sections, and only its own.
+	const mine = uid;
+	const held = $derived(section || !open ? [] : deck.handsOf(mine));
+	const top = $derived(held[held.length - 1]);
 
 	// The content of a section is drawn where the product wrote it, so it keeps its context and its state; here it is taken to
 	// the frame of the sheet, as a child of the dialog, where the styles of the body find it.
@@ -205,21 +208,16 @@
 	});
 	$effect(() => {
 		if (!open || section) return;
-		deck.rooted = true;
+		const dialog = bounds?.closest<HTMLElement>('[role="dialog"]');
+		if (!dialog) return;
+		const release = deck.claim(mine, dialog);
 		return () => {
-			for (const one of [...deck.hands].reverse()) one.close();
-			deck.rooted = false;
+			release();
 			sections.under = undefined;
 		};
 	});
-	$effect(() => {
-		if (section) return;
-		const dialog = bounds?.closest<HTMLElement>('[role="dialog"]') ?? undefined;
-		deck.panel = dialog;
-		return () => {
-			if (deck.panel === dialog) deck.panel = undefined;
-		};
-	});
+	// Where the focus was when a section took the place of the sheet comes back with it, and the focus goes into the section
+	// while it shows. The content of the sheet stays mounted, so what was typed and how far it was scrolled stay too.
 	// Where the focus was when a section took the place of the sheet comes back with it, and the focus goes into the section
 	// while it shows. The content of the sheet stays mounted, so what was typed and how far it was scrolled stay too.
 	let opener: HTMLElement | null = null;
@@ -243,7 +241,7 @@
 	// Only the section on top shows; the others wait under it.
 	$effect(() => {
 		if (section) return;
-		for (const one of deck.hands) if (one.pane) one.pane.style.display = one !== top ? 'none' : one.pane.tagName === 'FORM' ? 'contents' : '';
+		for (const one of held) if (one.pane) one.pane.style.display = one !== top ? 'none' : one.pane.tagName === 'FORM' ? 'contents' : '';
 	});
 
 	function finish() {
@@ -376,7 +374,7 @@
 	const pulled = new Map<HTMLElement, () => void>();
 	$effect(() => {
 		if (section) return;
-		const bodies = new Set(deck.hands.flatMap((one) => (one.pane ? [one.pane.matches('.body') ? one.pane : one.pane.querySelector<HTMLElement>('.body')!] : [])));
+		const bodies = new Set(held.flatMap((one) => (one.pane ? [one.pane.matches('.body') ? one.pane : one.pane.querySelector<HTMLElement>('.body')!] : [])));
 		untrack(() => {
 			for (const [node, release] of pulled) {
 				if (bodies.has(node)) continue;

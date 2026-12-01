@@ -64,39 +64,50 @@ export interface Hand {
 }
 
 // A plain list and a counter that says when it changed: what a cleanup reads is always the list as it is now.
-const hands: Hand[] = [];
+const entries: { hand: Hand; owner: string | undefined }[] = [];
 let version = $state(0);
-let rooted = $state(false);
-let panel = $state.raw<HTMLElement>();
+// The open sheet that shows the sections, and its dialog, where their panes are taken.
+// Plain variables: a cleanup reads them as they are now, not as they were when its flush began.
+let owner: string | undefined;
+let panel: HTMLElement | undefined;
 
 export const deck = {
-	/** The sections the open sheet shows, the last one on top. */
-	get hands(): readonly Hand[] {
+	/** The sections that a sheet shows, the last one on top. */
+	handsOf(sheet: string): readonly Hand[] {
 		void version;
-		return [...hands];
+		return entries.filter((one) => one.owner === sheet).map((one) => one.hand);
 	},
 	/** Whether a sheet that is not a section is open: a section that opens now is handed to it. */
 	get rooted() {
-		return rooted;
+		return owner !== undefined;
 	},
-	set rooted(next: boolean) {
-		rooted = next;
-	},
-	/** The dialog of that sheet, where the panes of its sections are taken. */
+	/** The dialog of that sheet. */
 	get panel() {
 		return panel;
 	},
-	set panel(next: HTMLElement | undefined) {
-		panel = next;
+	/** An open sheet takes the sections. Returns what lets go of them: the sections it holds close, deepest first, and a sheet that opened later keeps what it took. */
+	claim(sheet: string, dialog: HTMLElement) {
+		owner = sheet;
+		panel = dialog;
+		return () => {
+			for (const one of entries.filter((entry) => entry.owner === sheet).reverse()) one.hand.close();
+			if (owner === sheet) {
+				owner = undefined;
+				panel = undefined;
+			}
+		};
 	},
 	add(hand: Hand) {
+		const mine = untrack(() => owner);
 		// A third section takes the place of the second.
-		if (hands.length >= MAX_SECTIONS) hands[hands.length - 1].close();
-		hands.push(hand);
+		const held = entries.filter((one) => one.owner === mine);
+		if (held.length >= MAX_SECTIONS) held[held.length - 1].hand.close();
+		const entry = { hand, owner: mine };
+		entries.push(entry);
 		untrack(() => version++);
 		return () => {
-			const at = hands.indexOf(hand);
-			if (at >= 0) hands.splice(at, 1);
+			const at = entries.indexOf(entry);
+			if (at >= 0) entries.splice(at, 1);
 			untrack(() => version++);
 		};
 	}

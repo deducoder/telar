@@ -608,6 +608,27 @@ describe('The action in the head of a sheet', () => {
 			expect(onclose).not.toHaveBeenCalled();
 		});
 
+		it('leaves what is drawn by a sheet that is closed alone: a pull on the section goes back once', () => {
+			show({ title: 'Idle', open: false });
+			show({ title: 'Base' });
+			const { onclose } = show({ section: true, title: 'Hours' });
+			const body = panes()[1];
+			pointer('pointerdown', 100, body);
+			pointer('pointermove', 400, body);
+			pointer('pointerup', 700, body);
+			expect(onclose).toHaveBeenCalledTimes(1);
+			expect(title()).toBe('Base');
+		});
+
+		it('shows a section in the sheet that opened last, when it closed the one that was open', () => {
+			show({ title: 'First' });
+			show({ title: 'Second' });
+			show({ section: true, title: 'Hours' });
+			expect(sheets()).toHaveLength(1);
+			expect(title()).toBe('Hours');
+			expect(shown()).toHaveLength(1);
+		});
+
 		it('hides the internal slot of the sheet too', () => {
 			const slot = createRawSnippet(() => ({ render: () => '<button class="mode" aria-label="Mode">M</button>' }));
 			show({ title: 'Base', internalHeadEnd: slot });
