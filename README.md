@@ -570,6 +570,16 @@ La navegación lateral de escritorio (`t-sidenav`), dentro de `DesktopShell`. Ab
 
 Sin `collapsed`, la navegación nace abierta desde 1280 y plegada de 1024 a 1279, salvo que haya una elección guardada en `storageKey` en este dispositivo; solo el botón guarda la elección. Un producto que fija `collapsed` (por ejemplo para dar lugar a un panel lateral y devolverla como estaba al cerrarlo) no guarda nada, y `collapsed` se puede enlazar con `bind:`. Plegar o abrir no anima el ancho (12 Motion): el ancho nuevo rige desde el primer cuadro, lo que está a su lado ya está donde terminará, y un recorte (`clip-path`, 200 ms con `--ease-out`) va del ancho que tenía al que tiene; al plegar, la caja anterior se mantiene hasta que el recorte la lleva a 72. El ancho que tenía se mide justo antes de cambiar y no al montar, porque Safari puede montar la pantalla antes de aplicar sus estilos. Con movimiento reducido el ancho cambia sin animación.
 
+### LinkSelector
+
+```js
+import LinkSelector from "telar/components/LinkSelector.svelte";
+```
+
+Textos del producto: `label` y el `label` de cada enlace en `links`.
+
+Un control segmentado hecho de enlaces, para cambiar entre páginas hermanas sin escribir CSS. Cada enlace lleva `href` y `label`. `current` es el índice del enlace de la página que se ve: ese enlace lleva `aria-current="page"` y el indicador está sobre él. Sin `current`, en una página que no es de ninguno de sus enlaces, no hay indicador. Sin JavaScript la página la dibuja el servidor y su enlace ya sale marcado. Si sus textos no caben, como en un teléfono de 320 px, cada texto se lee completo en una línea, el selector se desplaza de lado y el enlace marcado queda a la vista. Un producto que usa solo las clases envuelve el `t-seg` en un `<nav class="t-seg-scroll">`. Cada página crea su propio selector y aun así, al elegir otro enlace con un toque o un clic simple, el indicador de la página nueva se desliza desde el enlace de la página anterior: el selector guarda en la sesión el enlace que deja. El deslizamiento entre páginas es el de la navegación del router del producto, dentro del mismo documento. Con una carga completa que dibuja el servidor, el indicador ya viene pintado en su lugar y ahí se queda. Si se llega desde una página sin selector o se abre la página directamente, también aparece ya en su lugar. Un clic con una tecla modificadora abre el enlace en otra pestaña y no se recuerda. Un selector que sigue en pantalla mientras cambia la página (un layout que lo conserva) desliza su indicador él mismo y olvida lo que había guardado. Dos enlaces pueden llevar a la misma dirección. El indicador no lleva `view-transition-name`, así que con las transiciones entre páginas del navegador no se queda sobre una página sin selector. Tocar el enlace marcado en su propia página (la misma ruta y la misma query; el hash no cuenta) sube al inicio (el de `scroller`, si el producto lo da); tocarlo desde una página por debajo de la suya vuelve a la página del enlace. Con una tecla modificadora o con otro botón, el clic se deja al navegador.
+
 ### TabBar
 
 ```js

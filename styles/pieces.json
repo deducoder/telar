@@ -201,6 +201,7 @@
 	"t-seg": "public",
 	"t-seg--icons": "public",
 	"t-seg-ind": "internal",
+	"t-seg-scroll": "public",
 	"t-sheet": "public",
 	"t-sheet--full": "public",
 	"t-sheet--stage": "internal",
