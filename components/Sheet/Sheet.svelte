@@ -555,6 +555,11 @@
 	veilStyle={lift && !desktop ? `bottom:${lift}px` : undefined}
 	from={section ? 'right' : undefined}
 	beforeclose={() => {
+		// The veil and Escape do what the arrow does: with a section on top they go back one step, they do not close the sheet.
+		if (top) {
+			top.back();
+			return false;
+		}
 		if (busy) return false;
 		if (!dirty) return true;
 		confirming = true;
