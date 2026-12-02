@@ -24,6 +24,7 @@
 	"t-btn--secondary": "public",
 	"t-btn--small": "public",
 	"t-btn--text": "public",
+	"t-btn--tonal": "public",
 	"t-card": "public",
 	"t-card--act": "public",
 	"t-card--anil": "public",

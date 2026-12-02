@@ -13,6 +13,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 ### Added
 
 - `LinkSelector`: un selector de enlaces con su indicador incluido, para cambiar entre páginas sin escribir CSS.
+- El botón tonal de texto (`t-btn t-btn--tonal`): el velo del texto, como el botón de ícono tonal, igual en la página y dentro de una caja.
 - La tarjeta compacta (`t-card t-card--compact`): un conjunto de campos que se repite, con su título dentro y sus campos sueltos.
 
 ### Changed

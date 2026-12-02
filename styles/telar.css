@@ -21,6 +21,10 @@
 .t-btn--primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .t-btn--primary.is-hover{background:color-mix(in srgb,var(--accent) 75%,var(--state-to));border-color:transparent}@media (hover:hover){.t-btn--primary:hover{background:color-mix(in srgb,var(--accent) 75%,var(--state-to));border-color:transparent}}
 .t-btn--primary:active,.t-btn--primary.is-active,.t-btn--primary[aria-expanded="true"]{background:color-mix(in srgb,var(--accent) 55%,var(--state-to));border-color:transparent}
+.t-btn--tonal{background:color-mix(in srgb,var(--text) 5%,transparent);border-color:transparent}
+.t-btn--tonal.is-hover{background:color-mix(in srgb,var(--text) 11%,transparent)}@media (hover:hover){.t-btn--tonal:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 11%,transparent)}}
+.t-btn--tonal:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--tonal.is-active,.t-btn--tonal[aria-expanded="true"]{background:color-mix(in srgb,var(--text) 17%,transparent)}
+.t-btn--tonal:focus-visible,.t-btn--tonal.is-focus{outline-color:var(--line-strong)}
 .t-btn--secondary{border-color:var(--line-strong)}
 .t-btn--secondary.is-hover{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-btn--secondary:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
 .t-btn--secondary:active,.t-btn--secondary.is-active,.t-btn--secondary[aria-expanded="true"]{background:color-mix(in srgb,var(--text) 12%,transparent)}
@@ -586,11 +590,11 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 /* Lazy image: the real img stays in the flow with its ratio class; the skeleton covers it until it loads */
 .t-imgwrap>.t-skel{position:absolute;inset:0}
 
-:is(.t-menu,.t-header--float) :is(.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--solid),.t-stepper,.t-seg,.t-input){background:var(--surface-inset)}
+:is(.t-menu,.t-header--float) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--solid),.t-stepper,.t-seg,.t-input){background:var(--surface-inset)}
 @media (prefers-reduced-motion:reduce){.t-tabbar-ind,.t-seg-ind{transition:none}.t-skel{animation:none}}
 
 /* Fill inside an elevated surface: one step toward the background */
-:is(.t-tabbar) :is(.t-iconbtn,.t-input,.t-pill:not([aria-pressed="true"],.is-on)){background:var(--surface-inset)}
+:is(.t-tabbar) :is(.t-btn--tonal,.t-iconbtn,.t-input,.t-pill:not([aria-pressed="true"],.is-on)){background:var(--surface-inset)}
 
 /* Less motion shortens the transitions that exist, with the tokens they all use; a duration given to every element would make each of them a transition of all, width and padding included. */
 @media (prefers-reduced-motion:reduce){.telar.telar{--motion-fast:120ms;--motion-base:120ms;--motion-slide:120ms;--motion-exit:120ms}.telar *{animation:none !important}.t-btn:active,.t-iconbtn:active{transform:none}}

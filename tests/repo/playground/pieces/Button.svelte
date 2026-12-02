@@ -9,6 +9,11 @@
 			'Primary focus',
 			'Primary disabled',
 			'Primary busy',
+			'Tonal default',
+			'Tonal hover',
+			'Tonal pressed',
+			'Tonal focus',
+			'Tonal disabled',
 			'Secondary default',
 			'Secondary hover',
 			'Secondary pressed',
@@ -35,6 +40,11 @@
 			'Primary focus': 'button.t-btn.t-btn--primary.is-focus',
 			'Primary disabled': 'button.t-btn.t-btn--primary:disabled',
 			'Primary busy': 'button.t-btn--primary.is-busy[aria-busy="true"] .t-spin',
+			'Tonal default': 'button.t-btn.t-btn--tonal:not(.is-hover):not(.is-active):not(.is-focus):not(:disabled)',
+			'Tonal hover': 'button.t-btn.t-btn--tonal.is-hover',
+			'Tonal pressed': 'button.t-btn.t-btn--tonal.is-active',
+			'Tonal focus': 'button.t-btn.t-btn--tonal.is-focus',
+			'Tonal disabled': 'button.t-btn.t-btn--tonal:disabled',
 			'Secondary default': 'button.t-btn.t-btn--secondary:not(.is-hover):not(.is-active):not(.is-focus):not(:disabled)',
 			'Secondary hover': 'button.t-btn.t-btn--secondary.is-hover',
 			'Secondary pressed': 'button.t-btn.t-btn--secondary.is-active',
@@ -67,6 +77,11 @@
 <State name="Primary focus"><button type="button" class="t-btn t-btn--primary is-focus">Guardar cambios</button></State>
 <State name="Primary disabled"><button type="button" class="t-btn t-btn--primary" disabled>Guardar cambios</button></State>
 <State name="Primary busy"><button type="button" class="t-btn t-btn--primary is-busy" aria-busy="true" aria-disabled="true"><span class="t-spin"></span>Guardando</button></State>
+<State name="Tonal default"><button type="button" class="t-btn t-btn--tonal">Guardar cambios</button></State>
+<State name="Tonal hover"><button type="button" class="t-btn t-btn--tonal is-hover">Guardar cambios</button></State>
+<State name="Tonal pressed"><button type="button" class="t-btn t-btn--tonal is-active">Guardar cambios</button></State>
+<State name="Tonal focus"><button type="button" class="t-btn t-btn--tonal is-focus">Guardar cambios</button></State>
+<State name="Tonal disabled"><button type="button" class="t-btn t-btn--tonal" disabled>Guardar cambios</button></State>
 <State name="Secondary default"><button type="button" class="t-btn t-btn--secondary">Guardar cambios</button></State>
 <State name="Secondary hover"><button type="button" class="t-btn t-btn--secondary is-hover">Guardar cambios</button></State>
 <State name="Secondary pressed"><button type="button" class="t-btn t-btn--secondary is-active">Guardar cambios</button></State>
