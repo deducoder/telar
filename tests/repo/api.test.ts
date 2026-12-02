@@ -78,6 +78,13 @@ describe('a change that breaks a product', () => {
 		expect(breaks(before, retyped)).toEqual([{ name: 'Sheet.size', kind: 'retyped' }]);
 	});
 
+	it('is not a prop whose type only gains an option, as a product that passes one it had still works', () => {
+		const wider = after({ 'components/Sheet.svelte': component("\t\taction?: string;\n\t\tsize: 'medium' | 'large' | 'full';") });
+		expect(breaks(before, wider)).toEqual([]);
+		const narrower = after({ 'components/Sheet.svelte': component('\t\taction?: string;\n\t\tsize: "medium" | "large";') });
+		expect(breaks(before, narrower)).toEqual([{ name: 'Sheet.size', kind: 'retyped' }]);
+	});
+
 	it('is not an addition, nor a change to something internal', () => {
 		const added = after({
 			'styles/pieces.json': JSON.stringify({ 't-old': 'public', 't-kept': 'public', 't-new': 'public' }),

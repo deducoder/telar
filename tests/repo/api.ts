@@ -72,12 +72,28 @@ export interface Change {
 	kind: 'removed' | 'retyped';
 }
 
+/** The options of a type made only of literals (`'a' | "b"`), with their quotes made the same; none when it has anything else. */
+function options(type: string): Set<string> | undefined {
+	const parts = type.split('|').map((part) => part.trim().replace(/^"(.*)"$/, "'$1'"));
+	return parts.every((part) => /^'[^']*'$/.test(part)) ? new Set(parts) : undefined;
+}
+
+/** A prop is still what it was when it keeps its optionality and every option it had: a product that passed one still can. */
+function keeps(before: string, after: string | undefined): boolean {
+	if (after === undefined || before === after) return before === after;
+	const optional = (kind: string) => kind.startsWith('prop:?');
+	const type = (kind: string) => kind.replace(/^prop:\??/, '');
+	const had = options(type(before));
+	const has = options(type(after));
+	return optional(before) === optional(after) && !!had && !!has && [...had].every((option) => has.has(option));
+}
+
 /** What a product could have relied on and no longer can: a name that is gone, or a prop that is another type. */
 export function breaks(before: Map<string, string>, after: Map<string, string>): Change[] {
 	return [...before].flatMap(([name, kind]): Change[] => {
 		if (kind === 'class:internal') return [];
 		if (!after.has(name) || (kind === 'class:public' && after.get(name) !== 'class:public')) return [{ name, kind: 'removed' }];
-		return kind.startsWith('prop:') && after.get(name) !== kind ? [{ name, kind: 'retyped' }] : [];
+		return kind.startsWith('prop:') && !keeps(kind, after.get(name)) ? [{ name, kind: 'retyped' }] : [];
 	});
 }
 
