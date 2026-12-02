@@ -78,3 +78,52 @@ describe('the sizes of a button', () => {
 		}
 	});
 });
+
+/** The opacity, fill, outline and content of every button. */
+const faded = `(() => {
+	const out = {};
+	for (const el of document.querySelectorAll('button[id]')) {
+		const s = getComputedStyle(el);
+		const width = parseFloat(s.borderTopWidth);
+		const shows = width > 0 && !/, 0\\)$|transparent/.test(s.borderTopColor) && s.borderTopColor !== s.backgroundColor;
+		out[el.id] = { opacity: s.opacity, fill: s.backgroundColor, outline: shows ? s.borderTopColor : 'none', content: s.color };
+	}
+	return out;
+})()`;
+
+type Faded = Look & { opacity: string };
+
+for (const theme of ['light', 'dark'] as const) {
+	describe(`a disabled button (${theme})`, () => {
+		it('is the same button at half, in every hierarchy and form, the destructive and the danger ones too', async () => {
+			const page = await openFixture('ButtonHierarchyFixture', { theme });
+			try {
+				const drawn = await page.evaluate<Record<string, Faded>>(faded);
+				const pairs = [
+					...['primary', 'tonal', 'secondary', 'tertiary'].flatMap((hierarchy) => ['text', 'icon'].map((form) => [`page-${hierarchy}-${form}-rest`, `page-${hierarchy}-${form}-off`])),
+					...['destructive', 'text-danger', 'icon-danger', 'plain-danger'].map((name) => [`red-${name}-rest`, `red-${name}-off`])
+				];
+				for (const [on, off] of pairs) {
+					expect(drawn[off], off).toEqual({ ...drawn[on], opacity: '0.5' });
+					expect(drawn[on].opacity, on).toBe('1');
+				}
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('leaves the floating ones as they are today', async () => {
+			const page = await openFixture('ButtonHierarchyFixture', { theme });
+			try {
+				const drawn = await page.evaluate<Record<string, Faded>>(faded);
+				const color = (variable: string) => page.evaluate<string>(`(() => { const e = document.createElement('i'); e.style.color = 'var(${variable})'; document.querySelector('.telar').append(e); const c = getComputedStyle(e).color; e.remove(); return c; })()`);
+				const raised = await color('--surface-raised');
+				expect(drawn['float-text-off']).toMatchObject({ opacity: '1', fill: raised, content: drawn['float-text-rest'].content });
+				expect(drawn['float-icon-rest']).toMatchObject({ opacity: '1', fill: raised });
+				expect(drawn['float-icon-off']).toMatchObject({ opacity: '1', fill: 'rgba(0, 0, 0, 0)', content: await color('--line') });
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}

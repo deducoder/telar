@@ -20,6 +20,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- Un botón deshabilitado, de texto o de ícono y de cualquier jerarquía, es el mismo botón a la mitad.
+  - Antes: la primaria y la destructiva se pintaban en `--line` con el contenido en `--text-muted`, la secundaria y la terciaria en `--text-muted`, y el botón de ícono perdía su relleno y tomaba `--line`.
+  - Después: conserva su relleno, su contorno y su color con `opacity:.5`, también el destructivo y el de peligro; ni el cursor encima ni `is-hover` o `is-active` lo cambian. Los flotantes (`t-btn--float`, `t-iconbtn--float`) se ven como antes.
+  - Revisa: una prueba o un estilo propio que esperaba el gris de antes en un botón deshabilitado.
 - El botón de ícono terciario (`t-iconbtn--plain`) dibuja su ícono en el color del texto.
   - Antes: el ícono iba en `--text-muted` y solo tomaba `--text` con el cursor encima, mientras el botón terciario de texto (`t-btn--text`) iba en `--text`.
   - Después: va en `--text`, como el de texto. Lo usan también SideNav, OnThisPage, CodeBlock, CodeDisplay, EditableList, CommandPalette y SidePanel.

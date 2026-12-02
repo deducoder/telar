@@ -9,6 +9,14 @@
 	};
 	const STATES = { rest: '', hover: 'is-hover', pressed: 'is-active' };
 	const PLACES = ['page', 'card'];
+	// The red ones: the destructive text button and the danger one, as text and as an icon
+	const RED = {
+		destructive: 't-btn t-btn--destructive',
+		'text-danger': 't-btn t-btn--text t-btn--danger',
+		'icon-danger': 't-iconbtn t-iconbtn--danger',
+		'plain-danger': 't-iconbtn t-iconbtn--plain t-iconbtn--danger'
+	};
+	const FLOAT = { text: 't-btn t-btn--float', icon: 't-iconbtn t-iconbtn--float' };
 </script>
 
 {#snippet buttons(place: string)}
@@ -25,6 +33,16 @@
 {/snippet}
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);width:400px;padding:16px">
+	<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px">
+		{#each Object.entries(RED) as [name, modifier] (name)}
+			<button type="button" id="red-{name}-rest" class={modifier} aria-label="Eliminar">Eliminar</button>
+			<button type="button" id="red-{name}-off" class={modifier} aria-label="Eliminar" disabled>Eliminar</button>
+		{/each}
+		{#each Object.entries(FLOAT) as [name, modifier] (name)}
+			<button type="button" id="float-{name}-rest" class={modifier} aria-label="Agregar">+</button>
+			<button type="button" id="float-{name}-off" class={modifier} aria-label="Agregar" disabled>+</button>
+		{/each}
+	</div>
 	{#each PLACES as place (place)}
 		<div class={place === 'card' ? 't-card' : ''} style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px">{@render buttons(place)}</div>
 	{/each}
