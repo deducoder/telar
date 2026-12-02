@@ -695,11 +695,11 @@
 		};
 	});
 
-	// While the keyboard is open, a finger that moves outside the body moves nothing: not the sheet's head, and not the page.
+	// From the tap on a field, and while the keyboard is open, a finger that moves outside the body moves nothing: not the sheet's head, and not the page.
 	// A layer opened over the sheet (a palette, an action sheet, a dialog) is its own: its fingers are left to it.
 	$effect(() => {
 		const panel = sheetPanel;
-		if (!panel || !keyed) return;
+		if (!panel || !(keyed || tappedField)) return;
 		const hold = (event: TouchEvent) => {
 			const target = event.target instanceof Element ? event.target : null;
 			const layer = target?.closest('[role="dialog"],[role="alertdialog"]');
