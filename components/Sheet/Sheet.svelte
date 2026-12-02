@@ -201,20 +201,37 @@
 	$effect(() => {
 		const visual = window.visualViewport;
 		if (!open || handed || desktop || !visual) return;
-		const follow = () => {
+		const follow = (to: Element | null = document.activeElement) => {
 			// A phone that turns starts its tallest screen again.
-			rest = Math.max(window.innerWidth === across ? untrack(() => rest) : 0, window.innerHeight);
+			const tallest = Math.max(window.innerWidth === across ? untrack(() => rest) : 0, window.innerHeight);
+			rest = tallest;
 			across = window.innerWidth;
 			// A pinch zoom shrinks the visible screen by its scale: that is not a keyboard.
 			const seen = visual.height * (visual.scale || 1);
-			viewed = { inner: window.innerHeight, height: visual.height, offsetTop: visual.offsetTop, seen, typing: !!document.activeElement?.matches(KEYED) };
+			const typing = !!to?.matches(KEYED);
+			if (!typing && untrack(() => covered) > 0) closingKeys = true;
+			else if (typing || tallest - seen <= KEYBOARD) closingKeys = false;
+			viewed = { inner: window.innerHeight, height: visual.height, offsetTop: visual.offsetTop, seen, typing };
 		};
+		const looked = () => follow();
+		// Safari says the view grew only once the keyboard is gone: what a field takes is known from the focus, at once, so the room
+		// of the keyboard goes with the field and not after it. Only a change of it is followed: the rest waits for the view.
+		const moved = (to: Element | null) => {
+			if (untrack(() => viewed?.typing) !== !!to?.matches(KEYED)) follow(to);
+		};
+		const entered = () => moved(document.activeElement);
+		const left = (event: FocusEvent) => moved(event.relatedTarget instanceof Element ? event.relatedTarget : null);
 		follow();
-		visual.addEventListener('resize', follow);
-		visual.addEventListener('scroll', follow);
+		visual.addEventListener('resize', looked);
+		visual.addEventListener('scroll', looked);
+		document.addEventListener('focusin', entered);
+		document.addEventListener('focusout', left);
 		return () => {
-			visual.removeEventListener('resize', follow);
-			visual.removeEventListener('scroll', follow);
+			visual.removeEventListener('resize', looked);
+			visual.removeEventListener('scroll', looked);
+			document.removeEventListener('focusin', entered);
+			document.removeEventListener('focusout', left);
+			closingKeys = false;
 			viewed = undefined;
 			rest = 0;
 		};
@@ -226,6 +243,8 @@
 		return keys > KEYBOARD ? keys : 0;
 	});
 	const keyed = $derived(covered > 0);
+	// A keyboard that closes still shrinks the view until it is gone: the sheet does not rise over it meanwhile.
+	let closingKeys = $state(false);
 	// The field a tap gave the focus to, until no field has it. A tap on it again, with or without a keyboard measured (a keyboard
 	// of its own, one that is still coming), is the browser's and moves the cursor.
 	let tappedField = $state<HTMLElement>();
@@ -235,7 +254,7 @@
 	// How far the bottom edge of the visible screen is from the bottom of the layout. A sheet held still does not follow it, and
 	// no sheet goes below the layout while the keyboard is open.
 	const lift = $derived.by(() => {
-		if (!viewed || still) return 0;
+		if (!viewed || still || closingKeys) return 0;
 		const taken = Math.round(viewed.inner - viewed.height - viewed.offsetTop);
 		return covered ? Math.max(0, taken) : taken;
 	});
