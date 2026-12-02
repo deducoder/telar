@@ -112,6 +112,7 @@
 	"t-iconbtn--float": "public",
 	"t-iconbtn--plain": "public",
 	"t-iconbtn--primary": "public",
+	"t-iconbtn--secondary": "public",
 	"t-iconbtn--solid": "public",
 	"t-ident": "internal",
 	"t-ident-img": "public",

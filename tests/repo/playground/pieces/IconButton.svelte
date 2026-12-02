@@ -8,6 +8,9 @@
 			'Pressed',
 			'Focus',
 			'Disabled',
+			'Secondary default',
+			'Secondary hover',
+			'Secondary pressed',
 			'Plain default',
 			'Plain hover',
 			'Plain pressed',
@@ -24,6 +27,9 @@
 			'Pressed': 'button.t-iconbtn.is-active',
 			'Focus': 'button.t-iconbtn.is-focus',
 			'Disabled': 'button.t-iconbtn:disabled',
+			'Secondary default': 'button.t-iconbtn--secondary:not(.is-hover):not(.is-active)',
+			'Secondary hover': 'button.t-iconbtn--secondary.is-hover',
+			'Secondary pressed': 'button.t-iconbtn--secondary.is-active',
 			'Plain default': 'button.t-iconbtn--plain',
 			'Plain hover': 'button.t-iconbtn--plain.is-hover',
 			'Plain pressed': 'button.t-iconbtn--plain.is-active',
@@ -46,6 +52,9 @@
 <State name="Pressed"><button type="button" class="t-iconbtn is-active" aria-label="Pressed"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
 <State name="Focus"><button type="button" class="t-iconbtn is-focus" aria-label="Focus"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
 <State name="Disabled"><button type="button" class="t-iconbtn" aria-label="Disabled" disabled><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
+<State name="Secondary default"><button type="button" class="t-iconbtn t-iconbtn--secondary" aria-label="Secondary default"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
+<State name="Secondary hover"><button type="button" class="t-iconbtn t-iconbtn--secondary is-hover" aria-label="Secondary hover"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
+<State name="Secondary pressed"><button type="button" class="t-iconbtn t-iconbtn--secondary is-active" aria-label="Secondary pressed"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
 <State name="Plain default"><button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Plain default"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
 <State name="Plain hover"><button type="button" class="t-iconbtn t-iconbtn--plain is-hover" aria-label="Plain hover"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
 <State name="Plain pressed"><button type="button" class="t-iconbtn t-iconbtn--plain is-active" aria-label="Plain pressed"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>

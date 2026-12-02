@@ -21,7 +21,7 @@ const looks = `(() => {
 type Look = { fill: string; outline: string; content: string };
 
 /** The hierarchies built so far; each commit adds its own. */
-const BUILT = ['tonal'];
+const BUILT = ['tonal', 'secondary'];
 
 for (const theme of ['light', 'dark'] as const) {
 	describe(`the hierarchies of a button (${theme})`, () => {
