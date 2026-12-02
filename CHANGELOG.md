@@ -13,10 +13,21 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 ### Added
 
 - `LinkSelector`: un selector de enlaces con su indicador incluido, para cambiar entre páginas sin escribir CSS.
+- El botón tonal de texto (`t-btn t-btn--tonal`): el velo del texto, como el botón de ícono tonal, igual en la página y dentro de una caja.
+- El botón de ícono secundario (`t-iconbtn t-iconbtn--secondary`): sin relleno, con el contorno `--line-strong` y el contenido en `--text`, como el botón secundario de texto.
+- El botón de ícono grande (`t-iconbtn--large`), de 56, en cualquier jerarquía: el de ícono parte de 44 y sube a 56, como el de texto parte de 56 y baja a 44 con `t-btn--small`.
 - La tarjeta compacta (`t-card t-card--compact`): un conjunto de campos que se repite, con su título dentro y sus campos sueltos.
 
 ### Changed
 
+- Un botón deshabilitado, de texto o de ícono y de cualquier jerarquía, es el mismo botón a la mitad.
+  - Antes: la primaria y la destructiva se pintaban en `--line` con el contenido en `--text-muted`, la secundaria y la terciaria en `--text-muted`, y el botón de ícono perdía su relleno y tomaba `--line`.
+  - Después: conserva su relleno, su contorno y su color con `opacity:.5`, también el destructivo y el de peligro; ni el cursor encima ni `is-hover` o `is-active` lo cambian. Los flotantes (`t-btn--float`, `t-iconbtn--float`) se ven como antes.
+  - Revisa: una prueba o un estilo propio que esperaba el gris de antes en un botón deshabilitado.
+- El botón de ícono terciario (`t-iconbtn--plain`) dibuja su ícono en el color del texto.
+  - Antes: el ícono iba en `--text-muted` y solo tomaba `--text` con el cursor encima, mientras el botón terciario de texto (`t-btn--text`) iba en `--text`.
+  - Después: va en `--text`, como el de texto. Lo usan también SideNav, OnThisPage, CodeBlock, CodeDisplay, EditableList, CommandPalette y SidePanel.
+  - Revisa: un ícono terciario que el producto quería tenue; para un ícono de apoyo que no es botón, usa un `t-ico` en `--text-muted`.
 - Un control encima de una superficie (campo, pastilla, segmentado, stepper, días, insignia, botón tonal, esqueleto, imagen y miniatura vacías, carga, campo de código, búsqueda, evento de la semana y la pista de un medidor) es un velo del texto: el mismo en la página y dentro de una caja.
   - Antes: se rellenaba con `--surface-alt` y, dentro de una tarjeta, un grupo, una fila, el panel o la navegación lateral, se invertía a `--surface`; el botón tonal no se invertía y desaparecía. Con el cursor encima y presionado se mezclaba hacia `--state-to`, y lo elegido era `--accent-tint` opaco.
   - Después: es `--text` al 5 % con transparencia, al 11 % con el cursor encima y al 17 % presionado; lo elegido es `--accent` al 12 % con transparencia; la pista del medidor es `--text` al 15 %. Se ve un paso por encima de cualquier fondo, también de una tarjeta de color, y no se invierte. Las superficies, el menú, la cabecera flotante, la barra de pestañas y las insignias sobre una foto no cambian.
@@ -32,6 +43,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Deprecated
 
+- `t-iconbtn--solid`: usa `t-iconbtn--primary t-iconbtn--large`; se quita en v0.11.0. Mientras tanto se ve como antes, y `telar-check` dice el archivo y la línea de cada uso.
 - `t-group > t-field`, un campo dentro de un grupo: usa los campos sueltos o en una tarjeta (`t-card`, `t-card--compact` si el conjunto se repite); se quita en v0.11.0. Mientras tanto se ven como antes, y `telar-check` dice el archivo y la línea de cada uno.
 
 ## v0.9.0

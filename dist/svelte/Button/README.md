@@ -8,7 +8,7 @@ Además acepta los atributos de `<button>`, menos `class`, `disabled`, `children
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `variant` | `'primary' \| 'secondary' \| 'destructive' \| 'text'` | `'primary'` | |
+| `variant` | `'primary' \| 'tonal' \| 'secondary' \| 'destructive' \| 'text'` | `'primary'` | |
 | `block` | `boolean` | `false` | |
 | `small` | `boolean` | `false` | |
 | `busy` | `boolean` | `false` | |

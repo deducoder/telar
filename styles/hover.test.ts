@@ -96,7 +96,7 @@ describe('hover only where there is a pointer', () => {
 		const wrapped = all
 			.filter((rule) => rule.media === '@media (hover:hover)')
 			.flatMap((rule) => split(rule.selector));
-		for (const selector of ['.t-btn--primary:hover', '.t-choice:hover', '.t-menu :is(button,a):hover', '.t-switch:checked:hover:not(:disabled)', '.t-tipwrap:hover>.t-tip', '.t-days>button:not([aria-pressed="true"]):hover']) {
+		for (const selector of ['.t-btn--primary:hover:where(:not(:disabled,.is-disabled))', '.t-choice:hover', '.t-menu :is(button,a):hover', '.t-switch:checked:hover:not(:disabled)', '.t-tipwrap:hover>.t-tip', '.t-days>button:not([aria-pressed="true"]):hover']) {
 			expect(wrapped, selector).toContain(selector);
 		}
 	});

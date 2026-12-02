@@ -770,8 +770,8 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Pieza | Clases |
 | --- | --- |
 | Icon | `t-ico`, `t-ico--20`, `t-ico--brand` |
-| Button | `t-btn`, `t-btn--primary`, `t-btn--secondary`, `t-btn--destructive`, `t-btn--text`, `t-btn--danger`, `t-btn--icon`, `t-btn--small`, `t-btn--block`, `t-btn--float` |
-| Icon button | `t-iconbtn`, `t-iconbtn--primary`, `t-iconbtn--solid`, `t-iconbtn--plain`, `t-iconbtn--danger`, `t-iconbtn--float` |
+| Button | `t-btn`, `t-btn--primary`, `t-btn--tonal`, `t-btn--secondary`, `t-btn--destructive`, `t-btn--text`, `t-btn--danger`, `t-btn--icon`, `t-btn--small`, `t-btn--block`, `t-btn--float` |
+| Icon button | `t-iconbtn`, `t-iconbtn--primary`, `t-iconbtn--secondary`, `t-iconbtn--solid`, `t-iconbtn--plain`, `t-iconbtn--danger`, `t-iconbtn--float`, `t-iconbtn--large` |
 | Link | `t-link`, `t-link--inline` |
 | Field and input | `t-field`, `t-input` |
 | Public page header | `t-pubhead` |

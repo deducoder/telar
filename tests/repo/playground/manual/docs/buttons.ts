@@ -11,8 +11,17 @@ export const docs: Docs = {
 			level: 2,
 			title: "Variants",
 			blocks: [
-				{ type: 'text', text: "Cinco variantes. El acento solo pinta la primaria: es el brocado medido de la portada." },
+				{ type: 'text', text: "Las cuatro jerarquías y las dos rojas. El acento solo pinta la primaria: es el brocado medido de la portada." },
 				{ type: 'demo', id: "variants", piece: "Button" },
+			]
+		},
+		{
+			id: "hierarchies",
+			level: 2,
+			title: "Hierarchies",
+			blocks: [
+				{ type: 'text', text: "Cuatro jerarquías, de más a menos peso: primaria, tonal, secundaria y terciaria. Cada una existe con texto y con ícono, con el mismo relleno, contorno y color: se elige por importancia, no por forma. El de texto mide 56 y 44 con <code>t-btn--small</code>; el de ícono mide 44 y 56 con <code>t-iconbtn--large</code>. Desactivado, es el mismo botón a la mitad." },
+				{ type: 'demo', id: "hierarchies", piece: "Button" },
 			]
 		},
 		{
@@ -22,7 +31,7 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Hover y pressed salen de la regla de 05 Interaction states. El foco es un anillo de 1.5 que sigue la forma." },
 				{ type: 'demo', id: "states", piece: "Button" },
-				{ type: 'text', text: "Los botones de icono siguen los mismos estados. El de peligro sin relleno conserva su rojo y el sólido desactivado se ve como la primaria desactivada." },
+				{ type: 'text', text: "Los botones de icono siguen los mismos estados. El de peligro sin relleno conserva su rojo, y desactivado cada uno es el mismo botón a la mitad." },
 				{ type: 'demo', id: "icon-states", piece: "Button" },
 			]
 		},
@@ -40,7 +49,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Icon button",
 			blocks: [
-				{ type: 'text', text: "Un icono solo, 44 de toque. Lleva siempre nombre accesible (aria-label)." },
+				{ type: 'text', text: "Un icono solo, 44 de toque, y 56 con <code>t-iconbtn--large</code>. Lleva siempre nombre accesible (aria-label). <code>t-iconbtn--solid</code> está deprecado: usa <code>t-iconbtn--primary t-iconbtn--large</code>." },
 				{ type: 'demo', id: "icon-button", piece: "Button" },
 			]
 		},
@@ -83,6 +92,6 @@ export const docs: Docs = {
 			]
 		},
 	],
-	which: { head: ["Need", "Use", "Not"], rows: [["La acción que completa la pantalla", "Primary, una sola por pantalla", "Dos primarias juntas"], ["Una salida o alternativa a la principal", "Secondary", "Primary en gris"], ["Una acción menor o repetida en una lista", "Text o Small", "Primary en cada fila"], ["Quitar algo", "Text danger que abre una confirmación; Destructive dentro de ella", "Destructive suelto en la pantalla"], ["Ir a otra página", "Link", "Botón que solo navega"], ["Crear desde una lista larga", "Floating action", "Un botón al final de la lista"]] },
+	which: { head: ["Need", "Use", "Not"], rows: [["La acción que completa la pantalla", "Primary, una sola por pantalla", "Dos primarias juntas"], ["Una acción de apoyo que se ve sin competir con la principal", "Tonal", "Una segunda primaria"], ["Una salida o alternativa a la principal", "Secondary", "Primary en gris"], ["Una acción menor o repetida en una lista", "Tertiary (Text o icono sin relleno) o Small", "Primary en cada fila"], ["Quitar algo", "Text danger que abre una confirmación; Destructive dentro de ella", "Destructive suelto en la pantalla"], ["Ir a otra página", "Link", "Botón que solo navega"], ["Crear desde una lista larga", "Floating action", "Un botón al final de la lista"]] },
 	rules: ["Una pantalla tiene una sola primaria: es su camino principal (One main path).", "La etiqueta es un verbo con lo que hace: Guardar, Crear, Eliminar. Nada de \"Aceptar\" o \"Sí\".", "Dos botones juntos: la primaria a la derecha en desktop y arriba en móvil cuando se apilan.", "Un botón desactivado explica por qué cerca de él; si no se puede explicar, mejor no mostrarlo.", "El botón flotante es el único botón con sombra fuera de una barra: sube porque tapa la lista.", "Un enlace dentro de texto corrido siempre lleva su línea: el acento no llega a 3:1 contra el texto en ningún acento y modo (WCAG 1.4.1). Suelto la omite porque su posición ya dice que es un enlace."]
 };

@@ -19,28 +19,32 @@
 .t-btn:active{transform:scale(.97)}
 .t-btn:focus-visible,.t-btn.is-focus{outline:1.5px solid var(--accent);outline-offset:2px}
 .t-btn--primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.t-btn--primary.is-hover{background:color-mix(in srgb,var(--accent) 75%,var(--state-to));border-color:transparent}@media (hover:hover){.t-btn--primary:hover{background:color-mix(in srgb,var(--accent) 75%,var(--state-to));border-color:transparent}}
-.t-btn--primary:active,.t-btn--primary.is-active,.t-btn--primary[aria-expanded="true"]{background:color-mix(in srgb,var(--accent) 55%,var(--state-to));border-color:transparent}
+.t-btn--primary.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--accent) 75%,var(--state-to));border-color:transparent}@media (hover:hover){.t-btn--primary:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--accent) 75%,var(--state-to));border-color:transparent}}
+.t-btn--primary:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--primary.is-active:where(:not(:disabled,.is-disabled)),.t-btn--primary[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--accent) 55%,var(--state-to));border-color:transparent}
+.t-btn--tonal{background:color-mix(in srgb,var(--text) 5%,transparent);border-color:transparent}
+.t-btn--tonal.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 11%,transparent)}@media (hover:hover){.t-btn--tonal:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 11%,transparent)}}
+.t-btn--tonal:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--tonal.is-active:where(:not(:disabled,.is-disabled)),.t-btn--tonal[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 17%,transparent)}
+.t-btn--tonal:focus-visible,.t-btn--tonal.is-focus{outline-color:var(--line-strong)}
 .t-btn--secondary{border-color:var(--line-strong)}
-.t-btn--secondary.is-hover{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-btn--secondary:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-btn--secondary:active,.t-btn--secondary.is-active,.t-btn--secondary[aria-expanded="true"]{background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-btn--secondary.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-btn--secondary:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 6%,transparent)}}
+.t-btn--secondary:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--secondary.is-active:where(:not(:disabled,.is-disabled)),.t-btn--secondary[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 12%,transparent)}
 .t-btn--destructive{background:var(--danger);border-color:var(--danger);color:var(--on-accent)}
-.t-btn--destructive.is-hover{background:color-mix(in srgb,var(--danger) 75%,var(--state-to));border-color:transparent}@media (hover:hover){.t-btn--destructive:hover{background:color-mix(in srgb,var(--danger) 75%,var(--state-to));border-color:transparent}}
-.t-btn--destructive:active,.t-btn--destructive.is-active,.t-btn--destructive[aria-expanded="true"]{background:color-mix(in srgb,var(--danger) 55%,var(--state-to));border-color:transparent}
+.t-btn--destructive.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 75%,var(--state-to));border-color:transparent}@media (hover:hover){.t-btn--destructive:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 75%,var(--state-to));border-color:transparent}}
+.t-btn--destructive:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--destructive.is-active:where(:not(:disabled,.is-disabled)),.t-btn--destructive[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 55%,var(--state-to));border-color:transparent}
 .t-btn--text{border-color:transparent}
-.t-btn--text.is-hover{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-btn--text:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-btn--text:active,.t-btn--text.is-active,.t-btn--text[aria-expanded="true"]{background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-btn--text.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-btn--text:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 6%,transparent)}}
+.t-btn--text:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--text.is-active:where(:not(:disabled,.is-disabled)),.t-btn--text[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 12%,transparent)}
 .t-btn--secondary:focus-visible,.t-btn--secondary.is-focus,.t-btn--text:focus-visible,.t-btn--text.is-focus{outline-color:var(--line-strong)}
 .t-btn--destructive:focus-visible,.t-btn--destructive.is-focus{outline-color:var(--danger)}
 .t-btn:disabled,.t-btn.is-disabled{cursor:not-allowed;transform:none}
-.t-btn--primary.is-disabled,.t-btn--primary:disabled,.t-btn--destructive.is-disabled,.t-btn--destructive:disabled{background:var(--line);border-color:var(--line);color:var(--text-muted)}
-.t-btn--secondary.is-disabled,.t-btn--secondary:disabled{border-color:var(--line);color:var(--text-muted);background:none}
-.t-btn--text.is-disabled,.t-btn--text:disabled{color:var(--text-muted);background:none}
+/* A disabled button is the same button at half; the floating ones keep their own look */
+.t-btn:is(:disabled,.is-disabled):not(.t-btn--float),.t-iconbtn:is(:disabled,.is-disabled):not(.t-iconbtn--float){opacity:.5}
 .t-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);cursor:pointer;flex:none;transition:background-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
-.t-iconbtn.is-hover{background:color-mix(in srgb,var(--text) 11%,transparent)}@media (hover:hover){.t-iconbtn:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 11%,transparent)}}
-.t-iconbtn:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn.is-active,.t-iconbtn[aria-expanded="true"]{background:color-mix(in srgb,var(--text) 17%,transparent)}
+.t-iconbtn.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 11%,transparent)}@media (hover:hover){.t-iconbtn:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 11%,transparent)}}
+.t-iconbtn:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn.is-active:where(:not(:disabled,.is-disabled)),.t-iconbtn[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 17%,transparent)}
 .t-iconbtn:focus-visible,.t-iconbtn.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
-.t-iconbtn:disabled,.t-iconbtn.is-disabled{background:none;color:var(--line);cursor:not-allowed}
+.t-iconbtn:disabled,.t-iconbtn.is-disabled{cursor:not-allowed}
+.t-iconbtn--float:is(:disabled,.is-disabled){background:none;color:var(--line)}
 /* A blocked one stays as it is: each variant guards its pointer and pressed rules with `:where()`, which adds them no weight, as they
    come after the disabled one */
 /* An icon button shrinks when pressed as a text button does, unless it is blocked */
@@ -232,27 +236,28 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 
 /* Button variants */
 .t-btn--text.t-btn--danger{color:var(--danger)}
-.t-btn--text.t-btn--danger.is-hover{background:color-mix(in srgb,var(--danger) 8%,transparent)}@media (hover:hover){.t-btn--text.t-btn--danger:hover{background:color-mix(in srgb,var(--danger) 8%,transparent)}}
-.t-btn--text.t-btn--danger:active,.t-btn--text.t-btn--danger.is-active,.t-btn--text.t-btn--danger[aria-expanded="true"]{background:color-mix(in srgb,var(--danger) 16%,transparent)}
+.t-btn--text.t-btn--danger.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 8%,transparent)}@media (hover:hover){.t-btn--text.t-btn--danger:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 8%,transparent)}}
+.t-btn--text.t-btn--danger:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--text.t-btn--danger.is-active:where(:not(:disabled,.is-disabled)),.t-btn--text.t-btn--danger[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 16%,transparent)}
 .t-btn--danger:focus-visible,.t-btn--danger.is-focus{outline-color:var(--danger)}
 .t-btn--block{display:flex;width:100%;max-width:432px;margin-inline:auto}
 .t-btn--icon{padding:0 24px 0 20px}
 .t-btn--small{min-height:44px;padding:0 20px}
 /* Icon button variants */
-.t-iconbtn--plain{background:none;color:var(--text-muted)}
-.t-iconbtn--plain.is-hover{background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}@media (hover:hover){.t-iconbtn--plain:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}}
-.t-iconbtn--plain:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn--plain.is-active,.t-iconbtn--plain[aria-expanded="true"]{background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-iconbtn--plain{background:none;color:var(--text)}
+.t-iconbtn--plain.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-iconbtn--plain:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 6%,transparent)}}
+.t-iconbtn--plain:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn--plain.is-active:where(:not(:disabled,.is-disabled)),.t-iconbtn--plain[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-iconbtn--secondary{background:none;border:1px solid var(--line-strong)}
+.t-iconbtn--secondary.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-iconbtn--secondary:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 6%,transparent)}}
+.t-iconbtn--secondary:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn--secondary.is-active:where(:not(:disabled,.is-disabled)),.t-iconbtn--secondary[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 12%,transparent)}
 .t-iconbtn--danger{color:var(--danger)}
 .t-iconbtn--danger:focus-visible,.t-iconbtn--danger.is-focus{outline-color:var(--danger)}
 /* A plain one keeps its red under a pointer and pressed, over a tint of it, as the danger text button does */
-.t-iconbtn--plain.t-iconbtn--danger.is-hover{background:color-mix(in srgb,var(--danger) 8%,transparent);color:var(--danger)}@media (hover:hover){.t-iconbtn--plain.t-iconbtn--danger:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 8%,transparent);color:var(--danger)}}
+.t-iconbtn--plain.t-iconbtn--danger.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 8%,transparent);color:var(--danger)}@media (hover:hover){.t-iconbtn--plain.t-iconbtn--danger:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 8%,transparent);color:var(--danger)}}
 .t-iconbtn--plain.t-iconbtn--danger:is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--danger) 16%,transparent);color:var(--danger)}
-.t-iconbtn--solid{width:56px;height:56px;background:var(--accent);color:var(--on-accent)}
-.t-iconbtn--solid.is-hover{background:color-mix(in srgb,var(--accent) 75%,var(--state-to))}@media (hover:hover){.t-iconbtn--solid:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--accent) 75%,var(--state-to))}}
-.t-iconbtn--solid:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn--solid.is-active,.t-iconbtn--solid[aria-expanded="true"]{background:color-mix(in srgb,var(--accent) 55%,var(--state-to))}
+.t-iconbtn--large,.t-iconbtn--solid{width:56px;height:56px}
 .t-iconbtn--solid:focus-visible,.t-iconbtn--solid.is-focus,.t-iconbtn--primary:focus-visible,.t-iconbtn--primary.is-focus{outline-color:var(--accent)}
 .t-iconbtn--float{background:var(--surface-raised);border:1px solid var(--line);box-shadow:var(--elevation)}
-.t-iconbtn--float.is-hover{background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}@media (hover:hover){.t-iconbtn--float:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}}
+.t-iconbtn--float.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}@media (hover:hover){.t-iconbtn--float:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}}
 /* Floating action: a primary button at level 2. The product places it. */
 .t-fab{box-shadow:var(--elevation)}
 .t-fab{overflow:hidden;transition:background-color var(--motion-fast) var(--ease-out)}
@@ -586,11 +591,14 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 /* Lazy image: the real img stays in the flow with its ratio class; the skeleton covers it until it loads */
 .t-imgwrap>.t-skel{position:absolute;inset:0}
 
-:is(.t-menu,.t-header--float) :is(.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--solid),.t-stepper,.t-seg,.t-input){background:var(--surface-inset)}
+:is(.t-menu,.t-header--float) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--solid,.t-iconbtn--secondary),.t-stepper,.t-seg,.t-input){background:var(--surface-inset)}
+/* The tonal ones keep answering there: the veil of the pointer and of the press goes over the inset fill */
+:is(.t-menu,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--solid,.t-iconbtn--secondary)).is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 11%,var(--surface-inset))}@media (hover:hover){:is(.t-menu,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--solid,.t-iconbtn--secondary)):hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 11%,var(--surface-inset))}}
+:is(.t-menu,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--solid,.t-iconbtn--secondary)):is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 17%,var(--surface-inset))}
 @media (prefers-reduced-motion:reduce){.t-tabbar-ind,.t-seg-ind{transition:none}.t-skel{animation:none}}
 
 /* Fill inside an elevated surface: one step toward the background */
-:is(.t-tabbar) :is(.t-iconbtn,.t-input,.t-pill:not([aria-pressed="true"],.is-on)){background:var(--surface-inset)}
+:is(.t-tabbar) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--solid,.t-iconbtn--secondary),.t-input,.t-pill:not([aria-pressed="true"],.is-on)){background:var(--surface-inset)}
 
 /* Less motion shortens the transitions that exist, with the tokens they all use; a duration given to every element would make each of them a transition of all, width and padding included. */
 @media (prefers-reduced-motion:reduce){.telar.telar{--motion-fast:120ms;--motion-base:120ms;--motion-slide:120ms;--motion-exit:120ms}.telar *{animation:none !important}.t-btn:active,.t-iconbtn:active{transform:none}}
@@ -811,10 +819,9 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px}
 
 /* Row and photo card that sell (canvas v140) */
-.t-iconbtn--primary{background:var(--accent);color:var(--on-accent)}
-.t-iconbtn--primary.is-hover{background:color-mix(in srgb,var(--accent) 75%,var(--state-to))}@media (hover:hover){.t-iconbtn--primary:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--accent) 75%,var(--state-to))}}
-.t-iconbtn--primary:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn--primary.is-active,.t-iconbtn--primary[aria-expanded="true"]{background:color-mix(in srgb,var(--accent) 55%,var(--state-to))}
-.t-iconbtn--primary:disabled,.t-iconbtn--primary.is-disabled,.t-iconbtn--solid:disabled,.t-iconbtn--solid.is-disabled{background:var(--line);color:var(--text-muted)}
+.t-iconbtn--primary,.t-iconbtn--solid{background:var(--accent);color:var(--on-accent)}
+.t-iconbtn--primary.is-hover:where(:not(:disabled,.is-disabled)),.t-iconbtn--solid.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--accent) 75%,var(--state-to))}@media (hover:hover){.t-iconbtn--primary:hover:where(:not(:disabled,.is-disabled)),.t-iconbtn--solid:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--accent) 75%,var(--state-to))}}
+.t-iconbtn--primary:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn--solid:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn--primary.is-active:where(:not(:disabled,.is-disabled)),.t-iconbtn--solid.is-active:where(:not(:disabled,.is-disabled)),.t-iconbtn--primary[aria-expanded="true"]:where(:not(:disabled,.is-disabled)),.t-iconbtn--solid[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--accent) 55%,var(--state-to))}
 .t-row>.t-thumb-empty{flex:0 0 48px!important;display:grid!important;place-items:center;align-items:center;justify-content:center}
 .t-thumb-empty{display:grid;place-items:center;width:48px;height:48px;border-radius:var(--radius-photo);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text-muted);flex:none}
 .t-thumb-empty>.t-ico{width:20px;height:20px}

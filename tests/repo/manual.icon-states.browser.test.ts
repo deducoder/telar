@@ -19,7 +19,7 @@ describe('the states of the icon buttons in the manual', () => {
 					named: [...row.querySelectorAll('button')].every((button) => !!button.getAttribute('aria-label'))
 				}))
 			);
-			expect(rows.map((row) => row.title)).toEqual(['Icon', 'Icon plain', 'Icon plain danger', 'Icon solid', 'Icon float', 'Icon primary']);
+			expect(rows.map((row) => row.title)).toEqual(['Icon primary', 'Icon tonal', 'Icon secondary', 'Icon tertiary', 'Icon tertiary danger', 'Icon float']);
 			for (const row of rows) expect(row, row.title!).toMatchObject({ states: ['', 'is-hover', 'is-active', 'is-focus', 'is-disabled'], named: true });
 		} finally {
 			await page.close();

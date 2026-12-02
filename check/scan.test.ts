@@ -2,6 +2,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { scan } from './scan.js';
+import { loadNames } from './names.js';
 import { product } from './product';
 
 const old = (name: string, replacedBy: string, state: 'removed' | 'deprecated' = 'removed') => ({ name, replacedBy, state, removedIn: '0.10.0' });
@@ -199,5 +200,14 @@ describe('telar-check finds fields inside a group', () => {
 	it('still names a Svelte file with a group that it cannot read when it looks for props', async () => {
 		const dir = product({ 'bad.svelte': '<div class="t-group">\n{#if}\n' });
 		expect((await scan([dir], { gone: [old('Sheet.action', 'doneLabel')], internal: [] })).unreadable.map((one) => one.file)).toEqual([join(dir, 'bad.svelte')]);
+	});
+});
+
+describe('telar-check finds the solid icon button of a product', () => {
+	it('says the file and the line of each use, and to use a large primary icon button instead', async () => {
+		const telar = loadNames(join(import.meta.dirname, '..'));
+		expect(await found({ 'src/a.svelte': '<p>Nuevo</p>\n<button class="t-iconbtn t-iconbtn--solid" aria-label="Agregar"></button>\n' }, telar)).toEqual([
+			'src/a.svelte:2 t-iconbtn--solid is deprecated and removed in v0.11.0: use t-iconbtn--primary t-iconbtn--large'
+		]);
 	});
 });

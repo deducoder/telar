@@ -780,7 +780,7 @@ describe('README lists the CSS-only pieces and points to the manual for their ma
 
 	it('has a row for the icon button, the field, the check with its text and the legal text', () => {
 		const rows = {
-			'Icon button': ['t-iconbtn', 't-iconbtn--primary', 't-iconbtn--solid', 't-iconbtn--plain', 't-iconbtn--danger', 't-iconbtn--float'],
+			'Icon button': ['t-iconbtn', 't-iconbtn--primary', 't-iconbtn--secondary', 't-iconbtn--solid', 't-iconbtn--plain', 't-iconbtn--danger', 't-iconbtn--float', 't-iconbtn--large'],
 			'Field and input': ['t-field', 't-input'],
 			'Check with its text': ['t-checkline'],
 			'Legal text': ['t-legal', 't-legal-date']

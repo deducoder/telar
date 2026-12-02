@@ -1,1 +1,3 @@
-{}
+{
+	"t-iconbtn--solid": { "replacedBy": "t-iconbtn--primary t-iconbtn--large", "removedIn": "0.11.0" }
+}
