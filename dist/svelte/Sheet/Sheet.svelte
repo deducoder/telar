@@ -106,6 +106,9 @@
 		get busy() {
 			return busy;
 		},
+		get dirty() {
+			return dirty;
+		},
 		get off() {
 			return off && !busy;
 		},
@@ -537,10 +540,20 @@
 		}
 	});
 
-	/** The arrow, the veil, Escape and a pull down: with a section on top they go back one step, otherwise the sheet closes. */
+	/** The arrow, the veil and Escape: with a section on top they go back one step, otherwise the sheet closes. */
 	function dismiss() {
 		if (top) top.back();
 		else attempt();
+	}
+
+	/** A pull down hides: the whole sheet closes from any section, unless it or a section is busy, and asks first when it or a
+	 * section has unsaved changes. */
+	const sectionBusy = () => held.some((one) => one.busy);
+	const unsaved = $derived(dirty || held.some((one) => one.dirty));
+	function hide() {
+		if (busy || sectionBusy()) return;
+		if (unsaved) confirming = true;
+		else finish();
 	}
 
 	function attempt() {
@@ -573,9 +586,9 @@
 		if (size === 'half') {
 			const verdict = release(delta, window.innerHeight * (2 / 3), elapsed);
 			if (verdict === 'close') {
-				// It leaves from where it was let go, unless it stays: for a question, a save or the section it goes back from.
-				if (busy || dirty || top) shift = undefined;
-				dismiss();
+				// It leaves from where it was let go, unless it stays: for a question or a save.
+				if (busy || unsaved || sectionBusy()) shift = undefined;
+				hide();
 				return;
 			}
 			shift = undefined;
@@ -1150,7 +1163,7 @@
 </Layer>
 {/if}
 
-{#if dirty}
+{#if unsaved}
 	<Dialog
 		bind:open={confirming}
 		destructive

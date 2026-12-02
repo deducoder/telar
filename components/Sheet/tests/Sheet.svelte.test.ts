@@ -651,16 +651,16 @@ describe('The action in the head of a sheet', () => {
 			expect(onclose).not.toHaveBeenCalled();
 		});
 
-		it('leaves what is drawn by a sheet that is closed alone: a pull on the section goes back once', () => {
+		it('leaves what is drawn by a sheet that is closed alone: a pull on the section hides the sheet once', () => {
 			show({ title: 'Idle', open: false });
-			show({ title: 'Base' });
+			const base = show({ title: 'Base' });
 			const { onclose } = show({ section: true, title: 'Hours' });
 			const body = panes()[1];
 			pointer('pointerdown', 100, body);
 			pointer('pointermove', 400, body);
 			pointer('pointerup', 700, body);
 			expect(onclose).toHaveBeenCalledTimes(1);
-			expect(title()).toBe('Base');
+			expect(base.onclose).toHaveBeenCalledTimes(1);
 		});
 
 		it('shows a section in the sheet that opened last, when it closed the one that was open', () => {
