@@ -85,6 +85,8 @@
 		}
 	});
 	let pane = $state<HTMLElement>();
+	// The last text field typed in on this screen. A plain variable: it is read only when «keep editing» is chosen.
+	let edited: HTMLElement | undefined;
 	let scroller = $state<HTMLElement>();
 	const hand: Hand = {
 		get title() {
@@ -108,6 +110,9 @@
 		},
 		get dirty() {
 			return dirty;
+		},
+		get edited() {
+			return edited;
 		},
 		get off() {
 			return off && !busy;
@@ -160,9 +165,13 @@
 		if (region) node.classList.add('telar');
 		frame.append(node);
 		pane = node;
+		// A section draws no `.body` of its own that this sheet owns: what is typed in its pane is heard on the pane.
+		const heard = (event: Event) => (edited = typed(event.target) ?? edited);
+		node.addEventListener('input', heard);
 		scroller = (node.matches('.body') ? node : node.querySelector<HTMLElement>('.body')) ?? undefined;
 		// Svelte removes what it drew from where it was written, not from where it was taken.
 		return () => {
+			node.removeEventListener('input', heard);
 			node.remove();
 			pane = undefined;
 			scroller = undefined;
@@ -554,6 +563,16 @@
 		if (busy || sectionBusy()) return;
 		if (unsaved) confirming = true;
 		else finish();
+	}
+
+	/** «Keep editing» takes the person back to the field they were typing in. It runs inside the click of the button: a phone opens
+	 * the keyboard only for a focus given while the tap is being handled, so it cannot wait for a tick or an animation. */
+	function keepEditing() {
+		const screen = top ?? hand;
+		const field = screen.dirty ? screen.edited : undefined;
+		if (!field?.isConnected) return;
+		field.focus({ preventScroll: true });
+		field.scrollIntoView({ block: 'nearest' });
 	}
 
 	function attempt() {
@@ -1043,6 +1062,7 @@
 		style={seen ? 'display:none' : undefined}
 		bind:this={bounds}
 		{@attach content}
+		oninput={(event) => (edited = typed(event.target) ?? edited)}
 		onpointerdown={(event) => event.pointerType !== 'touch' && down(event, true)}
 		onpointermove={move}
 		onpointerup={up}
@@ -1172,5 +1192,6 @@
 		confirmLabel={discardLabel}
 		cancelLabel={keepLabel}
 		onconfirm={() => finish()}
+		oncancel={keepEditing}
 	/>
 {/if}

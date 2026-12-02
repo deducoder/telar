@@ -55,6 +55,8 @@ export interface Hand {
 	readonly busy: boolean;
 	/** The section has changes not yet confirmed with its check: a pull down that hides the sheet asks first. */
 	readonly dirty: boolean;
+	/** The last text field the person typed in on this screen: keeping on editing takes the focus back to it. */
+	readonly edited?: HTMLElement;
 	readonly off: boolean;
 	readonly waiting: boolean;
 	/** Where the section drew its content, once it has been taken to the frame. */
