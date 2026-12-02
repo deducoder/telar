@@ -68,10 +68,17 @@ describe('a sheet on a phone with the keyboard open', () => {
 		}
 	});
 
-	it('keeps a medium sheet in its place and at its height', async () => {
+	it('expands a medium sheet when the keyboard opens, then keeps it in its place and at that height', async () => {
 		const page = await open('half');
 		try {
 			expect((await box(page, '.t-sheet')).top).toBeGreaterThan(200);
+			await page.raw.evaluate(() => document.querySelector<HTMLElement>('.t-sheet input')?.focus({ preventScroll: true }));
+			await page.cutViewport({ height: 760 - KEYS });
+			await frame(page);
+			await settle(page);
+			expect((await box(page, '.t-sheet')).top).toBe(24);
+			await page.cutViewport();
+			await frame(page);
 			await stays(page);
 		} finally {
 			await page.close();
@@ -209,6 +216,9 @@ describe('the page behind a sheet while typing', () => {
 		const page = await open('full');
 		try {
 			await page.raw.focus('#k-text');
+			// Being typed in: the keyboard is open
+			await page.cutViewport({ height: 760 - KEYS });
+			await frame(page);
 			await listen(page);
 			await tap(page, '#k-text');
 			expect(await heard(page)).toEqual([['touchend', false]]);

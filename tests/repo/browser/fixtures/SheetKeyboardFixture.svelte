@@ -2,7 +2,7 @@
 	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 
 	// The case of TELAR-311 on its own, with no styles or code of a product: an extended sheet with a tall image, a text field, a
-	// text area and a number field, over a page that is taller than the screen. It opens extended or at medium height, and a
+	// text area, a number field and a checkbox, over a page that is taller than the screen. It opens extended or at medium height, and a
 	// section with a field of its own opens over it.
 	let { theme = 'light', size: start = 'full' }: { theme?: string; size?: string } = $props();
 	let open = $state(false);
@@ -44,13 +44,14 @@
 			<label class="t-label" for="k-number">Cantidad</label>
 			<input id="k-number" class="t-input" type="number" inputmode="numeric" placeholder="0" bind:value={amount} />
 		</div>
+		<label class="t-choice"><input id="k-check" class="t-check" type="checkbox" /><span>Destacar</span></label>
 		<button type="button" class="t-btn t-btn--secondary" id="open-section" onclick={() => (section = true)}>Detalles</button>
 	</Sheet>
 	<Sheet bind:open={section} section title="Detalles" closeLabel="Cerrar" backLabel="Regresar">
 		<div style="flex:none;height:360px"></div>
 		<div class="t-field">
 			<label class="t-label" for="k-inside">Nota</label>
-			<input id="k-inside" class="t-input" autocomplete="off" placeholder="Nota breve" />
+			<input id="k-inside" class="t-input" autocomplete="off" placeholder="Nota breve" onblur={() => ((window as unknown as { __left?: number }).__left = ((window as unknown as { __left?: number }).__left ?? 0) + 1)} />
 		</div>
 	</Sheet>
 </div>
