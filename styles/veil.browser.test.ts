@@ -135,3 +135,21 @@ for (const theme of ['light', 'dark'] as const) {
 		});
 	});
 }
+
+for (const theme of ['light', 'dark'] as const) {
+	describe(`the track of a meter (${theme})`, () => {
+		it('is the same veil on the page and inside a group, a step above what is behind it', async () => {
+			const page = await openFixture('ControlsInBoxFixture', { theme, width: 400 });
+			try {
+				const drawn = await page.evaluate<Read>(read('data-m'));
+				const [loose, grouped] = [drawn['page-meter'].track, drawn['group-meter'].track];
+				expect(loose.alpha).toBeLessThan(1);
+				expect(grouped.own).toBe(loose.own);
+				expect(loose.composed).not.toBe(loose.behind);
+				expect(grouped.composed).not.toBe(grouped.behind);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}

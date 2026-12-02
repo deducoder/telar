@@ -571,7 +571,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-skel--line{height:12px;border-radius:999px}
 .t-meter{display:flex;flex-direction:column;gap:8px;font:400 14px/20px var(--font-text)}
 .t-meter>span:first-child{display:flex;justify-content:space-between}
-.t-meter>.track{display:block;height:8px;border-radius:var(--radius-pill);background:var(--line);overflow:hidden}
+.t-meter>.track{display:block;height:8px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 15%,transparent);overflow:hidden}
 .t-meter>.track>i{display:block;height:100%;background:var(--accent);border-radius:var(--radius-pill)}
 
 /* Images: one placeholder fill, ratios and the photo slot */
@@ -716,7 +716,6 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-meters>.t-meter{font:400 15px/22px var(--font-text)}
 .t-meters>.t-meter>span:first-child>span:last-child{color:var(--text-muted);font-variant-numeric:tabular-nums}
 .t-meters>.t-meter>.track{height:6px}
-.t-group>.t-meters>.t-meter>.track{background:var(--surface)}
 .t-meter.is-full>span:first-child>span:last-child{color:var(--text);font-weight:500}
 /* Two numbers, one value (canvas v134, 03 Inputs) */
 .t-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}

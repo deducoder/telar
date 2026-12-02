@@ -39,7 +39,7 @@
 {/snippet}
 
 {#snippet meter()}
-	<div class="t-meters"><div class="t-meter" data-m="track"><span><span>Fotos</span><span>3 de 10</span></span><span class="track"><i style="width:30%"></i></span></div></div>
+	<div class="t-meters"><div class="t-meter"><span><span>Fotos</span><span>3 de 10</span></span><span class="track" data-m="track"><i style="width:30%"></i></span></div></div>
 {/snippet}
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);width:360px">
