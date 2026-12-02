@@ -41,7 +41,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "2 · Expanded",
 			blocks: [
-				{ type: 'text', text: "Si el contenido no cabe, al jalar el indicador o desplazar el cuerpo hacia arriba, la hoja sube hasta dejar 24 arriba. No cambia de nivel ni de esquina: es la misma hoja, más alta. El check sigue en la cabecera." },
+				{ type: 'text', text: "Al jalar hacia arriba el indicador o la cabecera, la hoja sube hasta dejar 24 arriba. No cambia de nivel ni de esquina: es la misma hoja, más alta. El check sigue en la cabecera. Desplazar el contenido no la extiende: a media altura, el contenido se recorre hasta su final y la pantalla de abajo se sigue viendo. Tocar un campo que abre el teclado también la extiende, para que lo escrito tenga espacio. Al salir del campo recupera la altura que tenía, salvo que la persona la haya cambiado con el indicador o la cabecera mientras escribía: entonces se queda en esa." },
 				{ type: 'demo', id: "2-expanded", piece: "ActionSheet", screen: 600 },
 			]
 		},
