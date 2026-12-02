@@ -43,6 +43,18 @@
 			<button type="button" id="float-{name}-off" class={modifier} aria-label="Agregar" disabled>+</button>
 		{/each}
 	</div>
+	<!-- Inside the elevated surfaces, where the fill of a control steps toward the background -->
+	{#each ['t-menu', 't-header--float', 't-tabbar'] as lift (lift)}
+		<div class={lift} style="position:static;display:flex;flex-wrap:wrap;gap:8px;align-items:center;height:auto;margin-bottom:16px">
+			<button type="button" id="{lift}-primary-icon" class="t-iconbtn t-iconbtn--primary t-iconbtn--large" aria-label="Agregar">+</button>
+			<button type="button" id="{lift}-solid-icon" class="t-iconbtn t-iconbtn--solid" aria-label="Agregar">+</button>
+			<button type="button" id="{lift}-tertiary-icon" class="t-iconbtn t-iconbtn--plain" aria-label="Agregar">+</button>
+			{#each Object.entries(STATES) as [state, modifier] (state)}
+				<button type="button" id="{lift}-tonal-text-{state}" class="t-btn t-btn--tonal {modifier}">Guardar</button>
+				<button type="button" id="{lift}-tonal-icon-{state}" class="t-iconbtn {modifier}" aria-label="Agregar">+</button>
+			{/each}
+		</div>
+	{/each}
 	{#each PLACES as place (place)}
 		<div class={place === 'card' ? 't-card' : ''} style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px">{@render buttons(place)}</div>
 	{/each}
