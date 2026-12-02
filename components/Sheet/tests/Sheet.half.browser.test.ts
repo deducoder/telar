@@ -177,7 +177,9 @@ describe('a half-height sheet and the fields in it', () => {
 		const page = await keyboard('half');
 		try {
 			await settleAt(page, MEDIUM);
-			await page.raw.click('#open-section');
+			// Opened with the keyboard: a tap leaves the field of the section without the focus
+			await page.raw.focus('#open-section');
+			await page.raw.keyboard.press('Enter');
 			await page.raw.waitForFunction(() => document.activeElement?.id === 'k-inside');
 			await settle(page);
 			expect(await top(page)).toBeCloseTo(MEDIUM, 0);
@@ -351,7 +353,9 @@ describe('a half-height sheet and the fields in it', () => {
 		const page = await keyboard('half');
 		try {
 			await settleAt(page, MEDIUM);
-			await page.raw.click('#open-section');
+			// Opened with the keyboard: a tap leaves the field of the section without the focus
+			await page.raw.focus('#open-section');
+			await page.raw.keyboard.press('Enter');
 			await page.raw.waitForFunction(() => document.activeElement?.id === 'k-inside');
 			await settle(page);
 			// The bar of the browser comes back: the bottom of what is seen rises 40, less than a keyboard

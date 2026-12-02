@@ -22,7 +22,9 @@ async function open(size: 'full' | 'half', withSection = false) {
 	await page.raw.waitForSelector('.t-sheet');
 	await settle(page);
 	if (withSection) {
-		await page.raw.click('#open-section');
+		// Opened with the keyboard, so its field has the focus: a tap leaves the field of the section without it
+		await page.raw.focus('#open-section');
+		await page.raw.keyboard.press('Enter');
 		await page.raw.waitForSelector('#k-inside', { state: 'visible' });
 		await settle(page);
 	}
