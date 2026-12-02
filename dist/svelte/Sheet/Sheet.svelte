@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import { tick, untrack, type Snippet } from 'svelte';
-	import Layer from '../Layer/Layer.svelte';
+	import Layer, { byKeyboard } from '../Layer/Layer.svelte';
 	import { deck, register, sections, type Hand } from './sections.svelte';
 	import Dialog from '../Dialog/Dialog.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
@@ -365,7 +365,14 @@
 				else if (back?.isConnected) back.focus({ preventScroll: true });
 				else if (now) {
 					const first = now.pane?.querySelector<HTMLElement>('[data-initial]') ?? now.pane?.querySelector<HTMLElement>(FOCUSABLE);
-					first?.focus({ preventScroll: true });
+					// A field focused by code looks as being edited, and a phone opens no keyboard for it: after a tap the section
+					// itself takes the focus, quiet, and the field waits for the finger. With the keyboard the field takes it.
+					const body = now.pane?.matches('.body') ? now.pane : (now.pane?.querySelector<HTMLElement>('.body') ?? now.pane);
+					if (first && body && !byKeyboard() && typed(first)) {
+						body.tabIndex = -1;
+						body.setAttribute('data-quiet', '');
+						body.focus({ preventScroll: true });
+					} else first?.focus({ preventScroll: true });
 				}
 			});
 		});

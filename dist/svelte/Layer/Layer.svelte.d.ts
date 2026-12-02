@@ -1,3 +1,5 @@
+/** Whether the last thing the person did was press a key, not touch or click. */
+export declare const byKeyboard: () => boolean;
 /** Whether a layer is open: what a shortcut of the page checks before opening another one under or over it. */
 export declare const layerIsOpen: () => boolean;
 import '../shared/hold.js';
