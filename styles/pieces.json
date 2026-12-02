@@ -110,6 +110,7 @@
 	"t-iconbtn": "public",
 	"t-iconbtn--danger": "public",
 	"t-iconbtn--float": "public",
+	"t-iconbtn--large": "public",
 	"t-iconbtn--plain": "public",
 	"t-iconbtn--primary": "public",
 	"t-iconbtn--secondary": "public",

@@ -11,6 +11,7 @@
 			'Secondary default',
 			'Secondary hover',
 			'Secondary pressed',
+			'Large',
 			'Plain default',
 			'Plain hover',
 			'Plain pressed',
@@ -30,6 +31,7 @@
 			'Secondary default': 'button.t-iconbtn--secondary:not(.is-hover):not(.is-active)',
 			'Secondary hover': 'button.t-iconbtn--secondary.is-hover',
 			'Secondary pressed': 'button.t-iconbtn--secondary.is-active',
+			'Large': 'button.t-iconbtn--primary.t-iconbtn--large',
 			'Plain default': 'button.t-iconbtn--plain',
 			'Plain hover': 'button.t-iconbtn--plain.is-hover',
 			'Plain pressed': 'button.t-iconbtn--plain.is-active',
@@ -55,6 +57,7 @@
 <State name="Secondary default"><button type="button" class="t-iconbtn t-iconbtn--secondary" aria-label="Secondary default"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
 <State name="Secondary hover"><button type="button" class="t-iconbtn t-iconbtn--secondary is-hover" aria-label="Secondary hover"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
 <State name="Secondary pressed"><button type="button" class="t-iconbtn t-iconbtn--secondary is-active" aria-label="Secondary pressed"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
+<State name="Large"><button type="button" class="t-iconbtn t-iconbtn--primary t-iconbtn--large" aria-label="Large"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
 <State name="Plain default"><button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Plain default"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
 <State name="Plain hover"><button type="button" class="t-iconbtn t-iconbtn--plain is-hover" aria-label="Plain hover"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
 <State name="Plain pressed"><button type="button" class="t-iconbtn t-iconbtn--plain is-active" aria-label="Plain pressed"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>

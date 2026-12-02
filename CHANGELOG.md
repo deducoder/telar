@@ -15,6 +15,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `LinkSelector`: un selector de enlaces con su indicador incluido, para cambiar entre páginas sin escribir CSS.
 - El botón tonal de texto (`t-btn t-btn--tonal`): el velo del texto, como el botón de ícono tonal, igual en la página y dentro de una caja.
 - El botón de ícono secundario (`t-iconbtn t-iconbtn--secondary`): sin relleno, con el contorno `--line-strong` y el contenido en `--text`, como el botón secundario de texto.
+- El botón de ícono grande (`t-iconbtn--large`), de 56, en cualquier jerarquía: el de ícono parte de 44 y sube a 56, como el de texto parte de 56 y baja a 44 con `t-btn--small`.
 - La tarjeta compacta (`t-card t-card--compact`): un conjunto de campos que se repite, con su título dentro y sus campos sueltos.
 
 ### Changed
