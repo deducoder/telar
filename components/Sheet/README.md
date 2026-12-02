@@ -73,7 +73,7 @@ No son API pública.
 | `tests/Sheet.section.browser.test.ts` | una sección dentro de la hoja: mismo lugar y altura al entrar y al regresar, y su check |
 | `tests/Sheet.keep.browser.test.ts` | la hoja conserva contenido, escrito, desplazamiento y foco mientras se muestra una sección |
 | `tests/Sheet.back.browser.test.ts` | regresar un paso con flecha, velo y Escape, hasta dos secciones, `dirty`, `busy` y cierre en orden |
-| `tests/Sheet.drag.browser.test.ts` | una sección toma la altura de su hoja, y arrastrarla hacia abajo regresa o baja a media altura |
+| `tests/Sheet.drag.browser.test.ts` | una sección toma la altura de su hoja; arrastrarla hacia abajo a media altura cierra la hoja desde cualquier sección, y extendida la baja a media altura |
 | `tests/Sheet.stage.browser.test.ts` | alturas media y extendida en teléfono, y arrastre |
 | `tests/Sheet.half.browser.test.ts` | desplazar el contenido de una hoja a media altura, con el dedo o el ratón, no la extiende; el tirador sí; tocar un campo, también el que una sección enfocó, la extiende y salir de él le devuelve su altura, salvo que la mano la haya cambiado; un foco por código o un control sin teclado no la mueve |
 | `tests/Sheet.rest.browser.test.ts` | en teléfono, la hoja a media altura en reposo llega al borde de abajo de la pantalla sin `transform`: al abrirla, al volver de extendida, al regresar de un arrastre, con una sección abierta, al abrirla otra vez y con una animación sin fin del producto |

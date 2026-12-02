@@ -537,10 +537,17 @@
 		}
 	});
 
-	/** The arrow, the veil, Escape and a pull down: with a section on top they go back one step, otherwise the sheet closes. */
+	/** The arrow, the veil and Escape: with a section on top they go back one step, otherwise the sheet closes. */
 	function dismiss() {
 		if (top) top.back();
 		else attempt();
+	}
+
+	/** A pull down hides: the whole sheet closes from any section, unless it or a section is busy. */
+	const sectionBusy = () => held.some((one) => one.busy);
+	function hide() {
+		if (sectionBusy()) return;
+		attempt();
 	}
 
 	function attempt() {
@@ -573,9 +580,9 @@
 		if (size === 'half') {
 			const verdict = release(delta, window.innerHeight * (2 / 3), elapsed);
 			if (verdict === 'close') {
-				// It leaves from where it was let go, unless it stays: for a question, a save or the section it goes back from.
-				if (busy || dirty || top) shift = undefined;
-				dismiss();
+				// It leaves from where it was let go, unless it stays: for a question or a save.
+				if (busy || dirty || sectionBusy()) shift = undefined;
+				hide();
 				return;
 			}
 			shift = undefined;

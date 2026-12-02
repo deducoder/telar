@@ -11,6 +11,9 @@ const settle = (page: Page) =>
 const goes = (page: Page, to: string) => page.raw.waitForFunction((now) => document.querySelector('.t-sheet-head h4')?.textContent === now, to);
 const top = (page: Page) => page.raw.evaluate(() => Math.round(document.querySelector('.t-sheet')!.getBoundingClientRect().top));
 const log = (page: Page) => page.evaluate<string[]>(`window.__log`);
+// A sheet that closes plays its exit (slide 400): what is left is read once it would have ended.
+const gone = (page: Page) =>
+	page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 0, undefined, { timeout: 1500 }).catch(() => undefined);
 
 async function section(page: Page, size: 'half' | 'full') {
 	await page.raw.click('#open');
@@ -73,14 +76,14 @@ describe('pulling a section down', () => {
 		['the head', head],
 		['its content, when it is at the top', content]
 	] as const) {
-		it(`goes back one step from ${where} at half height, without closing the sheet`, async () => {
+		it(`closes the whole sheet from ${where} at half height: the gesture hides, it does not go back`, async () => {
 			const page = await openFixture('SheetKeepFixture', phone);
 			try {
 				await section(page, 'half');
 				await pull(page, await point(page), 300);
-				await goes(page, 'Item');
-				expect(await page.raw.locator('.t-sheet').count()).toBe(1);
-				expect(await log(page)).toEqual(['one']);
+				await gone(page);
+				expect(await page.raw.locator('.t-sheet').count()).toBe(0);
+				expect((await log(page)).sort()).toEqual(['one', 'root']);
 			} finally {
 				await page.close();
 			}
@@ -100,6 +103,22 @@ describe('pulling a section down', () => {
 			}
 		});
 	}
+
+	it('closes the whole sheet from a second section at half height', async () => {
+		const page = await openFixture('SheetKeepFixture', phone);
+		try {
+			await section(page, 'half');
+			await page.raw.evaluate(() => document.querySelector<HTMLElement>('#open-two')!.click());
+			await goes(page, 'Two');
+			await settle(page);
+			await pull(page, await head(page), 300);
+			await gone(page);
+			expect(await page.raw.locator('.t-sheet').count()).toBe(0);
+			expect((await log(page)).sort()).toEqual(['one', 'root', 'two']);
+		} finally {
+			await page.close();
+		}
+	});
 
 	it('does not take the gesture from the content when it is scrolled', async () => {
 		const page = await openFixture('SheetKeepFixture', phone);
