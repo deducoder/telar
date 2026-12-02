@@ -50,6 +50,14 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		for (const one of said) expect(one).not.toMatch(/desplazar el cuerpo hacia arriba/i);
 	});
 
+	it('says that pulling a sheet down hides it from any section, and that the arrow, the veil and Escape go back one step', () => {
+		const text = rules.join('\n');
+		expect(text).toMatch(/La flecha \(o la X\), el velo y Escape: en la hoja cierran, en una sección regresan un paso/);
+		expect(text).toMatch(/Jalar la hoja hacia abajo a media altura la cierra desde cualquier sección, y pregunta antes si ella o una sección tienen cambios sin guardar/);
+		expect(text).toMatch(/A altura completa, jalarla hacia abajo la baja a media altura/);
+		for (const one of said) expect(one).not.toMatch(/también regresa un paso en vez de cerrar/);
+	});
+
 	it('says a sheet of only switches has no check', () => {
 		expect(rules.join('\n')).toMatch(/Una hoja que solo tiene switches no lleva check: cada switch aplica al tocarlo y la hoja se cierra con la X/);
 	});
