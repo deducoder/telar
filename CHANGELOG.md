@@ -17,6 +17,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- Un control encima de una superficie (campo, pastilla, segmentado, stepper, días, insignia, botón tonal, esqueleto, imagen y miniatura vacías, carga, campo de código, búsqueda, evento de la semana y la pista de un medidor) es un velo del texto: el mismo en la página y dentro de una caja.
+  - Antes: se rellenaba con `--surface-alt` y, dentro de una tarjeta, un grupo, una fila, el panel o la navegación lateral, se invertía a `--surface`; el botón tonal no se invertía y desaparecía. Con el cursor encima y presionado se mezclaba hacia `--state-to`, y lo elegido era `--accent-tint` opaco.
+  - Después: es `--text` al 5 % con transparencia, al 11 % con el cursor encima y al 17 % presionado; lo elegido es `--accent` al 12 % con transparencia; la pista del medidor es `--text` al 15 %. Se ve un paso por encima de cualquier fondo, también de una tarjeta de color, y no se invierte. Las superficies, el menú, la cabecera flotante, la barra de pestañas y las insignias sobre una foto no cambian.
+  - Revisa: un control propio que copiaba `--surface-alt` o la inversión a `--surface` dentro de una caja, y una prueba que comparaba esos colores.
 - Una sección de `Sheet` (`<Sheet section>`) que se abre con una hoja abierta usa la misma hoja.
   - Antes: la sección era otra hoja con su velo que entraba deslizando desde la derecha mientras la hoja salía a la izquierda, y tomaba la altura de su `size`.
   - Después: en el teléfono la hoja no se mueve ni cambia de altura: solo cambian la cabecera y el contenido. La sección toma la altura de la hoja y el `size` de la sección se ignora; en escritorio el panel sigue a su contenido como antes. La hoja conserva su contenido, lo escrito y su desplazamiento mientras la sección se muestra.

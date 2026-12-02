@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, openManual, openPiece } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -153,3 +153,28 @@ for (const theme of ['light', 'dark'] as const) {
 		});
 	});
 }
+
+describe('the rule of the veil in the docs', () => {
+	it('is told on the color roles page of the manual', async () => {
+		const page = await openManual('foundations/color-roles');
+		try {
+			const rules = await page.raw.$$eval('main .rules > li', (items) => items.map((item) => item.textContent ?? ''));
+			const veil = rules.find((rule) => rule.startsWith('Velo encima de una superficie'));
+			expect(veil).toBeDefined();
+			expect(veil).toContain('no se invierte dentro de una caja');
+			expect(rules.some((rule) => rule.startsWith('Relleno distinto a su contenedor'))).toBe(false);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is shown in the gallery with every control inside a card', async () => {
+		const page = await openPiece('Card');
+		try {
+			const inside = await page.raw.$$eval('.t-card[data-veil] *', (items) => items.map((item) => [...item.classList].join(' ')));
+			for (const control of ['t-input', 't-pill', 't-seg', 't-stepper', 't-days', 't-badge', 't-iconbtn', 't-meters']) expect(inside.some((name) => name.split(' ').includes(control)), control).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+});
