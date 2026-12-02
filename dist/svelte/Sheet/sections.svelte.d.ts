@@ -26,6 +26,8 @@ export interface Hand {
     readonly busy: boolean;
     /** The section has changes not yet confirmed with its check: a pull down that hides the sheet asks first. */
     readonly dirty: boolean;
+    /** The last text field the person typed in on this screen: keeping on editing takes the focus back to it. */
+    readonly edited?: HTMLElement;
     readonly off: boolean;
     readonly waiting: boolean;
     /** Where the section drew its content, once it has been taken to the frame. */
@@ -44,7 +46,9 @@ export declare const deck: {
     readonly rooted: boolean;
     /** The dialog of that sheet. */
     readonly panel: HTMLElement | undefined;
+    /** «Keep editing» in the notice of a screen: the sheet that shows the sections takes the person back to the nearest screen with a field typed in. */
+    resume(): void;
     /** An open sheet takes the sections. Returns what lets go of them: the sections it holds close, deepest first, and a sheet that opened later keeps what it took. */
-    claim(sheet: string, dialog: HTMLElement): () => void;
+    claim(sheet: string, dialog: HTMLElement, keepEditing: () => void): () => void;
     add(hand: Hand): () => void;
 };

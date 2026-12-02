@@ -58,6 +58,12 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		for (const one of said) expect(one).not.toMatch(/también regresa un paso en vez de cerrar/);
 	});
 
+	it('says where choosing keep editing takes the person: the last text field typed in, on the nearest screen with changes', () => {
+		const text = rules.join('\n');
+		expect(text).toMatch(/Seguir editando regresa al último campo de texto en el que se escribió, en la pantalla más cercana con cambios sin guardar/);
+		expect(text).toMatch(/la visible primero/);
+	});
+
 	it('says a sheet of only switches has no check', () => {
 		expect(rules.join('\n')).toMatch(/Una hoja que solo tiene switches no lleva check: cada switch aplica al tocarlo y la hoja se cierra con la X/);
 	});

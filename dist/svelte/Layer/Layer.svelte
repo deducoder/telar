@@ -225,6 +225,9 @@
 				const holds = document.activeElement?.closest('[aria-modal="true"]');
 				if (holds && holds !== closing && !holds.contains(opener)) return;
 				// Giving the focus back does not move the page: it may have gone to another place of it meanwhile
+				// A focus that code gave to something outside the layer while it closed (a field a dialog takes the person back to) stays.
+				const now = document.activeElement;
+				if (now && now !== document.body && !closing?.contains(now)) return;
 				opener?.focus({ preventScroll: true });
 			});
 		};
