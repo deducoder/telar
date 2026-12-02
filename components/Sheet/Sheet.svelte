@@ -630,9 +630,9 @@
 		return () => document.removeEventListener('touchmove', hold);
 	});
 
-	// A finger on the content scrolls it. Only when the content is already at the top does pulling take the gesture
-	// (down always, up only on a medium sheet, which grows), and that has to cancel the scroll, which a passive
-	// listener cannot do.
+	// A finger on the content scrolls it, also up on a medium sheet: scrolling never grows a sheet, only its handle and its head
+	// do. Only when the content is already at the top does pulling down take the gesture, and that has to cancel the scroll,
+	// which a passive listener cannot do.
 	function content(node: HTMLElement) {
 		let touch: { startY: number; startAt: number; dragging: boolean; delta: number } | undefined;
 		let pressed: { x: number; y: number } | undefined;
@@ -662,7 +662,7 @@
 			if (!touch) return;
 			const delta = event.touches[0].clientY - touch.startY;
 			if (!touch.dragging) {
-				if (node.scrollTop <= 0 && (delta > 0 || (delta < 0 && size === 'half'))) touch.dragging = true;
+				if (node.scrollTop <= 0 && delta > 0) touch.dragging = true;
 				else if (delta !== 0) touch = undefined;
 			}
 			if (!touch?.dragging) return;
@@ -729,7 +729,8 @@
 	function move(event: PointerEvent) {
 		if (!drag) return;
 		const delta = event.clientY - drag.startY;
-		if (drag.fromBody && delta < 0 && size === 'full') {
+		// Pulling the content up is scrolling it, at any height: it is left to the content.
+		if (drag.fromBody && delta < 0) {
 			drag = undefined;
 			shift = undefined;
 			return;
