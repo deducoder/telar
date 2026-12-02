@@ -162,3 +162,116 @@ describe('keeping on editing returns to the last field typed in', () => {
 		}
 	});
 });
+
+const log = (page: Page) => page.evaluate<string[]>(`window.__log`);
+const value = (page: Page, field: string) => page.raw.locator(field).inputValue();
+const shown = (page: Page, to: string) => goes(page, to).then(() => settle(page));
+
+describe('keeping on editing goes back to the nearest screen with unsaved changes', () => {
+	// The arrow and Escape leave a section with no changes without asking: only pulling the sheet down reaches the notice there.
+	{
+		const how = 'pulling it down';
+		const ask = ways[how];
+		it(`goes back from a section with no changes to the sheet under it, whose field takes the focus, after ${how}`, async () => {
+			const page = await openFixture('SheetKeepFixture', { ...phone, props: { rootDirty: true } });
+			try {
+				await open(page);
+				await type(page, '#name', 'Ana');
+				await into(page, 'One');
+				await ask(page);
+				await keep(page);
+				await shown(page, 'Item');
+				await page.raw.waitForFunction(() => document.activeElement?.id === 'name');
+				expect(await value(page, '#name')).toBe('Ana');
+				expect(await log(page)).toEqual(['one']);
+				expect(await page.raw.locator('.t-sheet').count()).toBe(1);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	it('goes back past the two sections that have no changes, one after the other', async () => {
+		const page = await openFixture('SheetKeepFixture', { ...phone, props: { rootDirty: true } });
+		try {
+			await open(page);
+			await type(page, '#name', 'Ana');
+			await into(page, 'One');
+			await into(page, 'Two');
+			await ways['pulling it down'](page);
+			await keep(page);
+			await shown(page, 'Item');
+			await page.raw.waitForFunction(() => document.activeElement?.id === 'name');
+			expect(await log(page)).toEqual(['two', 'one']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stays in the section asking when it has changes but no field typed in, so its changes are not dropped', async () => {
+		const page = await openFixture('SheetKeepFixture', { ...phone, props: { rootDirty: true, dirty: true } });
+		try {
+			await open(page);
+			await type(page, '#name', 'Ana');
+			await into(page, 'One');
+			await ways['the arrow'](page);
+			await keep(page);
+			expect(await page.raw.locator('.t-sheet-head h4').textContent()).toBe('One');
+			expect(await log(page)).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	for (const [how, ask] of Object.entries(ways)) {
+		it(`takes the field of the visible screen when the one under it has changes too, after ${how}`, async () => {
+			const page = await openFixture('SheetKeepFixture', { ...phone, props: { rootDirty: true, dirty: true } });
+			try {
+				await open(page);
+				await type(page, '#name', 'Ana');
+				await into(page, 'One');
+				await type(page, '#note', 'Hola');
+				await ask(page);
+				await keep(page);
+				expect(await active(page)).toBe('note');
+				expect(await page.raw.locator('.t-sheet-head h4').textContent()).toBe('One');
+				expect(await log(page)).toEqual([]);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	it('stops at the nearest screen with a field typed in when the visible one has none', async () => {
+		const page = await openFixture('SheetKeepFixture', { ...phone, props: { rootDirty: true, dirty: true } });
+		try {
+			await open(page);
+			await type(page, '#name', 'Ana');
+			await into(page, 'One');
+			await type(page, '#note', 'Hola');
+			await into(page, 'Two');
+			await ways['pulling it down'](page);
+			await keep(page);
+			await shown(page, 'One');
+			await page.raw.waitForFunction(() => document.activeElement?.id === 'note');
+			expect(await log(page)).toEqual(['two']);
+			expect(await value(page, '#note')).toBe('Hola');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('leaves the sections as they were when the changes have no field typed in', async () => {
+		const page = await openFixture('SheetKeepFixture', { ...phone, props: { rootDirty: true, dirty: true } });
+		try {
+			await open(page);
+			await into(page, 'One');
+			await ways['the arrow'](page);
+			await keep(page);
+			expect(await page.raw.locator('.t-sheet-head h4').textContent()).toBe('One');
+			expect(await log(page)).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
+});

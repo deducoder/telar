@@ -46,7 +46,9 @@ export declare const deck: {
     readonly rooted: boolean;
     /** The dialog of that sheet. */
     readonly panel: HTMLElement | undefined;
+    /** «Keep editing» in the notice of a screen: the sheet that shows the sections takes the person back to the nearest screen with a field typed in. */
+    resume(): void;
     /** An open sheet takes the sections. Returns what lets go of them: the sections it holds close, deepest first, and a sheet that opened later keeps what it took. */
-    claim(sheet: string, dialog: HTMLElement): () => void;
+    claim(sheet: string, dialog: HTMLElement, keepEditing: () => void): () => void;
     add(hand: Hand): () => void;
 };

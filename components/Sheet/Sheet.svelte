@@ -87,6 +87,7 @@
 	let pane = $state<HTMLElement>();
 	// The last text field typed in on this screen. A plain variable: it is read only when «keep editing» is chosen.
 	let edited: HTMLElement | undefined;
+	const hear = (event: Event) => (edited = typed(event.target) ?? edited);
 	let scroller = $state<HTMLElement>();
 	const hand: Hand = {
 		get title() {
@@ -166,12 +167,11 @@
 		frame.append(node);
 		pane = node;
 		// A section draws no `.body` of its own that this sheet owns: what is typed in its pane is heard on the pane.
-		const heard = (event: Event) => (edited = typed(event.target) ?? edited);
-		node.addEventListener('input', heard);
+		node.addEventListener('input', hear);
 		scroller = (node.matches('.body') ? node : node.querySelector<HTMLElement>('.body')) ?? undefined;
 		// Svelte removes what it drew from where it was written, not from where it was taken.
 		return () => {
-			node.removeEventListener('input', heard);
+			node.removeEventListener('input', hear);
 			node.remove();
 			pane = undefined;
 			scroller = undefined;
@@ -336,7 +336,7 @@
 		if (!open || section) return;
 		const dialog = bounds?.closest<HTMLElement>('[role="dialog"]');
 		if (!dialog) return;
-		const release = deck.claim(uid, dialog);
+		const release = deck.claim(uid, dialog, keepEditing);
 		return () => {
 			release();
 			sections.under = undefined;
@@ -358,8 +358,11 @@
 			const left = was && was !== now && !held.includes(was) ? was : undefined;
 			const back = left ? openers.get(left) : undefined;
 			if (left) openers.delete(left);
+			const resumed = resumeField;
+			resumeField = undefined;
 			void tick().then(() => {
-				if (back?.isConnected) back.focus({ preventScroll: true });
+				if (resumed?.isConnected) focusField(resumed);
+				else if (back?.isConnected) back.focus({ preventScroll: true });
 				else if (now) {
 					const first = now.pane?.querySelector<HTMLElement>('[data-initial]') ?? now.pane?.querySelector<HTMLElement>(FOCUSABLE);
 					first?.focus({ preventScroll: true });
@@ -565,14 +568,38 @@
 		else finish();
 	}
 
-	/** «Keep editing» takes the person back to the field they were typing in. It runs inside the click of the button: a phone opens
-	 * the keyboard only for a focus given while the tap is being handled, so it cannot wait for a tick or an animation. */
+	/** Shows a field and gives it the focus. On a phone the focus goes as a tap gives it, so Safari moves neither the page behind
+	 * nor the sheet; the keyboard, once it opens, brings the field above it. */
+	function focusField(field: HTMLElement) {
+		const body = field.closest<HTMLElement>('.body');
+		if (stage && body) focusStill(body, field);
+		else field.focus({ preventScroll: true });
+		requestAnimationFrame(() => {
+			if (!covered) field.scrollIntoView({ block: 'nearest' });
+		});
+	}
+
+	// A field of a screen under the visible one: it takes the focus once that screen is drawn again, where the focus of the
+	// control that opened the section would otherwise go.
+	let resumeField: HTMLElement | undefined;
+
+	/** «Keep editing» takes the person back to the field they were typing in: the nearest screen with unsaved changes and a field
+	 * typed in, the visible one first. A screen under the visible one is gone back to, keeping what was typed in the others.
+	 * The focus of the visible screen is given inside the click of the button: a phone opens the keyboard only for a focus given
+	 * while the tap is being handled, so it cannot wait for a tick or an animation. */
 	function keepEditing() {
-		const screen = top ?? hand;
-		const field = screen.dirty ? screen.edited : undefined;
+		// A section handed to a sheet asks it: the screen to go back to may be under that section.
+		if (section && handed) return deck.resume();
+		const above = [...held].reverse();
+		const screens = [...above, hand];
+		// The nearest screen with changes decides: going back past it would drop them, so with no field typed in there nothing moves.
+		const at = screens.findIndex((one) => one.dirty);
+		const field = screens[at]?.edited;
 		if (!field?.isConnected) return;
-		field.focus({ preventScroll: true });
-		field.scrollIntoView({ block: 'nearest' });
+		if (at === 0) return focusField(field);
+		// The field is hidden while a section is drawn over it, so it waits for that section to go.
+		resumeField = field;
+		for (const one of above.slice(0, at)) one.close();
 	}
 
 	function attempt() {
@@ -1062,7 +1089,7 @@
 		style={seen ? 'display:none' : undefined}
 		bind:this={bounds}
 		{@attach content}
-		oninput={(event) => (edited = typed(event.target) ?? edited)}
+		oninput={hear}
 		onpointerdown={(event) => event.pointerType !== 'touch' && down(event, true)}
 		onpointermove={move}
 		onpointerup={up}
