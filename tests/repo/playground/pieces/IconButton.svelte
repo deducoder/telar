@@ -20,7 +20,8 @@
 			'Solid hover',
 			'Solid pressed',
 			'Float default',
-			'Float hover'
+			'Float hover',
+			'Hierarchies'
 		],
 		checks: {
 			'Default': 'button.t-iconbtn[aria-label]:not(.is-hover):not(.is-active):not(.is-focus):not(:disabled)',
@@ -40,13 +41,16 @@
 			'Solid hover': 'button.t-iconbtn--solid.is-hover',
 			'Solid pressed': 'button.t-iconbtn--solid.is-active',
 			'Float default': 'button.t-iconbtn--float',
-			'Float hover': 'button.t-iconbtn--float.is-hover'
+			'Float hover': 'button.t-iconbtn--float.is-hover',
+			'Hierarchies': '[data-hierarchy="tertiary"]'
 		}
 	};
 </script>
 
 <script lang="ts">
 	import State from '../State.svelte';
+	// The four hierarchies in order, each with the class that draws it
+	const HIERARCHIES = { primary: 't-iconbtn--primary', tonal: '', secondary: 't-iconbtn--secondary', tertiary: 't-iconbtn--plain' };
 </script>
 
 <State name="Default"><button type="button" class="t-iconbtn" aria-label="Default"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
@@ -67,3 +71,16 @@
 <State name="Solid pressed"><button type="button" class="t-iconbtn t-iconbtn--solid is-active" aria-label="Solid pressed"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
 <State name="Float default"><button type="button" class="t-iconbtn t-iconbtn--float" aria-label="Float default"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
 <State name="Float hover"><button type="button" class="t-iconbtn t-iconbtn--float is-hover" aria-label="Float hover"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
+<State name="Hierarchies">
+	<div style="display:flex;flex-direction:column;gap:12px">
+		{#each Object.entries(HIERARCHIES) as [name, modifier] (name)}
+			{@const label = name[0].toUpperCase() + name.slice(1)}
+			<div data-hierarchy={name} style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+				<button type="button" class="t-iconbtn {modifier}" aria-label={label}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button>
+				<button type="button" class="t-iconbtn {modifier} t-iconbtn--large" aria-label="{label} grande"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button>
+				<button type="button" class="t-iconbtn {modifier}" aria-label="{label} desactivado" disabled><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button>
+				<span class="t-help">{label}</span>
+			</div>
+		{/each}
+	</div>
+</State>

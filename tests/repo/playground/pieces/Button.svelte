@@ -31,7 +31,8 @@
 			'Destructive disabled',
 			'Primary block',
 			'Small',
-			'With icon'
+			'With icon',
+			'Hierarchies'
 		],
 		checks: {
 			'Primary default': 'button.t-btn.t-btn--primary:not(.is-hover):not(.is-active):not(.is-focus):not(:disabled)',
@@ -62,13 +63,16 @@
 			'Destructive disabled': 'button.t-btn.t-btn--destructive:disabled',
 			'Primary block': 'button.t-btn--block',
 			'Small': 'button.t-btn--small',
-			'With icon': 'button.t-btn--icon .t-ico'
+			'With icon': 'button.t-btn--icon .t-ico',
+			'Hierarchies': '[data-hierarchy="tertiary"]'
 		}
 	};
 </script>
 
 <script lang="ts">
 	import State from '../State.svelte';
+	// The four hierarchies in order, each with the class that draws it
+	const HIERARCHIES = { primary: 't-btn--primary', tonal: 't-btn--tonal', secondary: 't-btn--secondary', tertiary: 't-btn--text' };
 </script>
 
 <State name="Primary default"><button type="button" class="t-btn t-btn--primary">Guardar cambios</button></State>
@@ -100,3 +104,16 @@
 <State name="Primary block"><button type="button" class="t-btn t-btn--primary t-btn--block">Guardar cambios</button></State>
 <State name="Small"><button type="button" class="t-btn t-btn--secondary t-btn--small">Ver detalle</button></State>
 <State name="With icon"><button type="button" class="t-btn t-btn--primary t-btn--icon"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg>Agregar elemento</button></State>
+<State name="Hierarchies">
+	<div style="display:flex;flex-direction:column;gap:12px">
+		{#each Object.entries(HIERARCHIES) as [name, modifier] (name)}
+			{@const label = name[0].toUpperCase() + name.slice(1)}
+			<div data-hierarchy={name} style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+				<button type="button" class="t-btn {modifier}">Guardar</button>
+				<button type="button" class="t-btn {modifier} t-btn--small">Guardar</button>
+				<button type="button" class="t-btn {modifier}" disabled>Guardar</button>
+				<span class="t-help">{label}</span>
+			</div>
+		{/each}
+	</div>
+</State>
