@@ -21,7 +21,7 @@ const looks = `(() => {
 type Look = { fill: string; outline: string; content: string };
 
 /** The hierarchies built so far; each commit adds its own. */
-const BUILT = ['tonal', 'secondary'];
+const BUILT = ['primary', 'tonal', 'secondary', 'tertiary'];
 
 for (const theme of ['light', 'dark'] as const) {
 	describe(`the hierarchies of a button (${theme})`, () => {
@@ -36,6 +36,17 @@ for (const theme of ['light', 'dark'] as const) {
 				}
 			});
 		}
+
+		it('draws the content of the tertiary one, as text and as an icon, in the color of the text and not the muted one', async () => {
+			const page = await openFixture('ButtonHierarchyFixture', { theme });
+			try {
+				const drawn = await page.evaluate<Record<string, Look>>(looks);
+				const text = await page.evaluate<string>(`getComputedStyle(document.querySelector('.telar')).color`);
+				for (const form of ['text', 'icon']) expect(drawn[`page-tertiary-${form}-rest`].content, form).toBe(text);
+			} finally {
+				await page.close();
+			}
+		});
 
 		it('draws the tonal one the same on the page and inside a card, a veil and not the fill of the card', async () => {
 			const page = await openFixture('ButtonHierarchyFixture', { theme });

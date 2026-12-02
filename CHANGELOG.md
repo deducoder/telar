@@ -19,6 +19,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- El botón de ícono terciario (`t-iconbtn--plain`) dibuja su ícono en el color del texto.
+  - Antes: el ícono iba en `--text-muted` y solo tomaba `--text` con el cursor encima, mientras el botón terciario de texto (`t-btn--text`) iba en `--text`.
+  - Después: va en `--text`, como el de texto. Lo usan también SideNav, OnThisPage, CodeBlock, CodeDisplay, EditableList, CommandPalette y SidePanel.
+  - Revisa: un ícono terciario que el producto quería tenue; para un ícono de apoyo que no es botón, usa un `t-ico` en `--text-muted`.
 - Un control encima de una superficie (campo, pastilla, segmentado, stepper, días, insignia, botón tonal, esqueleto, imagen y miniatura vacías, carga, campo de código, búsqueda, evento de la semana y la pista de un medidor) es un velo del texto: el mismo en la página y dentro de una caja.
   - Antes: se rellenaba con `--surface-alt` y, dentro de una tarjeta, un grupo, una fila, el panel o la navegación lateral, se invertía a `--surface`; el botón tonal no se invertía y desaparecía. Con el cursor encima y presionado se mezclaba hacia `--state-to`, y lo elegido era `--accent-tint` opaco.
   - Después: es `--text` al 5 % con transparencia, al 11 % con el cursor encima y al 17 % presionado; lo elegido es `--accent` al 12 % con transparencia; la pista del medidor es `--text` al 15 %. Se ve un paso por encima de cualquier fondo, también de una tarjeta de color, y no se invierte. Las superficies, el menú, la cabecera flotante, la barra de pestañas y las insignias sobre una foto no cambian.

@@ -243,7 +243,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 .t-btn--icon{padding:0 24px 0 20px}
 .t-btn--small{min-height:44px;padding:0 20px}
 /* Icon button variants */
-.t-iconbtn--plain{background:none;color:var(--text-muted)}
+.t-iconbtn--plain{background:none;color:var(--text)}
 .t-iconbtn--plain.is-hover{background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}@media (hover:hover){.t-iconbtn--plain:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}}
 .t-iconbtn--plain:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn--plain.is-active,.t-iconbtn--plain[aria-expanded="true"]{background:color-mix(in srgb,var(--text) 12%,transparent)}
 .t-iconbtn--secondary{background:none;border:1px solid var(--line-strong)}
