@@ -82,7 +82,7 @@ describe('pressed state of every tappable piece', () => {
 			}
 		});
 
-		it(`moves neutral fills to 94% on hover and 88% when pressed (${theme})`, async () => {
+		it(`raises the veil of a tonal button to 11% on hover and 17% when pressed (${theme})`, async () => {
 			const page = await openFixture('PressedFixture', { theme });
 			try {
 				const percents = await page.evaluate<string[]>(`(() => {
@@ -96,8 +96,8 @@ describe('pressed state of every tappable piece', () => {
 					}
 					return found;
 				})()`);
-				expect(percents.join(' ')).toContain('94%');
-				expect(percents.join(' ')).toContain('88%');
+				expect(percents.join(' ')).toContain('11%');
+				expect(percents.join(' ')).toContain('17%');
 				expect(percents.join(' ')).not.toContain('76%');
 			} finally {
 				await page.close();

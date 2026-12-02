@@ -21,14 +21,14 @@ const fills = `(() => {
 
 describe('the neutral and muted badge inside a filled piece', () => {
 	for (const theme of behaviorThemes) {
-		it(`uses the surface, not the fill of the piece (${theme})`, async () => {
+		it(`is the same veil as alone, not the surface nor the fill of the piece (${theme})`, async () => {
 			const page = await openFixture('BadgeFixture', { theme });
 			try {
 				const f = await page.evaluate<Record<string, string>>(fills);
 				expect(f.piece).not.toBe(f.surface);
-				for (const where of ['neutral', 'muted', 'group', 'card', 'choice']) expect(f[where], where).toBe(f.surface);
-				expect(f.free, 'alone it keeps the neutral fill').toBe(f.piece);
-				expect(f.accent, 'accent keeps its tint').not.toBe(f.surface);
+				expect(f.free, 'alone it is a veil, not the fill of a piece').not.toBe(f.piece);
+				for (const where of ['neutral', 'muted', 'group', 'card', 'choice']) expect(f[where], where).toBe(f.free);
+				expect(f.accent, 'accent keeps its tint').not.toBe(f.free);
 			} finally {
 				await page.close();
 			}

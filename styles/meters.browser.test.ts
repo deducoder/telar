@@ -4,18 +4,21 @@ import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser
 afterAll(closeHarness);
 
 /** A computed color as the browser draws it, from a custom property. */
-const colorOf = (variable: string) => `(() => { const p = document.createElement('i'); p.style.color = 'var(${variable})'; p.style.backgroundColor = 'var(${variable})'; document.querySelector('.telar').append(p); const c = getComputedStyle(p).color; p.remove(); return c; })()`;
+const paintOf = (value: string) => `(() => { const p = document.createElement('i'); p.style.color = '${value}'; p.style.backgroundColor = '${value}'; document.querySelector('.telar').append(p); const c = getComputedStyle(p).color; p.remove(); return c; })()`;
+const colorOf = (variable: string) => paintOf(`var(${variable})`);
+/** The track of a meter: a veil of the text, the same over any background. */
+const TRACK = 'color-mix(in srgb, var(--text) 15%, transparent)';
 
 describe('usage meters in a group', () => {
 	for (const theme of behaviorThemes) {
-		it(`draws the track of 6 on the surface, the name in 15, the number muted with tabular figures and 16 between meters (${theme})`, async () => {
+		it(`draws the track of 6 as a veil of the text at 15%, the name in 15, the number muted with tabular figures and 16 between meters (${theme})`, async () => {
 			const page = await openFixture('MetersFixture', { theme });
 			try {
-				const surface = await page.evaluate<string>(colorOf('--surface'));
+				const veil = await page.evaluate<string>(paintOf(TRACK));
 				const muted = await page.evaluate<string>(colorOf('--text-muted'));
 				const track = await page.style('#a .track', ['height', 'backgroundColor']);
 				expect(track.height).toBe('6px');
-				expect(track.backgroundColor).toBe(surface);
+				expect(track.backgroundColor).toBe(veil);
 				expect((await page.style('#a', ['fontSize'])).fontSize).toBe('15px');
 				const number = await page.style('#a > span:first-child > span:last-child', ['color', 'fontVariantNumeric']);
 				expect(number.color).toBe(muted);
@@ -45,10 +48,10 @@ describe('usage meters in a group', () => {
 			}
 		});
 
-		it(`draws the track of grouped meters with the line color and keeps 16 between them outside a group (${theme})`, async () => {
+		it(`draws the track of grouped meters outside a group as the same veil and keeps 16 between them outside a group (${theme})`, async () => {
 			const page = await openFixture('MetersFixture', { theme });
 			try {
-				const line = await page.evaluate<string>(colorOf('--line'));
+				const line = await page.evaluate<string>(paintOf(TRACK));
 				const track = await page.style('#l1 .track', ['height', 'backgroundColor']);
 				expect(track.height).toBe('6px');
 				expect(track.backgroundColor).toBe(line);
@@ -60,10 +63,10 @@ describe('usage meters in a group', () => {
 			}
 		});
 
-		it(`keeps a single meter outside a group as it was (${theme})`, async () => {
+		it(`keeps a single meter outside a group as it was, its track the same veil (${theme})`, async () => {
 			const page = await openFixture('MetersFixture', { theme });
 			try {
-				const line = await page.evaluate<string>(colorOf('--line'));
+				const line = await page.evaluate<string>(paintOf(TRACK));
 				const track = await page.style('#alone .track', ['height', 'backgroundColor']);
 				expect(track.height).toBe('8px');
 				expect(track.backgroundColor).toBe(line);
