@@ -120,6 +120,29 @@ describe('pulling a section down', () => {
 		}
 	});
 
+	for (const [whose, props] of [
+		['the section', { dirty: true }],
+		['the sheet under it', { rootDirty: true }]
+	] as const) {
+		it(`asks before it closes when ${whose} has unsaved changes, and closes all once they are discarded`, async () => {
+			const page = await openFixture('SheetKeepFixture', { ...phone, props });
+			try {
+				await section(page, 'half');
+				await pull(page, await head(page), 300);
+				await page.raw.getByRole('alertdialog').waitFor({ timeout: 1500 }).catch(() => undefined);
+				expect(await page.raw.getByRole('alertdialog').count()).toBe(1);
+				expect(await page.raw.locator('.t-sheet-head h4').textContent()).toBe('One');
+				expect(await log(page)).toEqual([]);
+				await page.raw.getByRole('button', { name: 'Descartar' }).click();
+				await gone(page);
+				expect(await page.raw.locator('.t-sheet').count()).toBe(0);
+				expect((await log(page)).sort()).toEqual(['one', 'root']);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
 	it('does not take the gesture from the content when it is scrolled', async () => {
 		const page = await openFixture('SheetKeepFixture', phone);
 		try {

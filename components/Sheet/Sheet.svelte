@@ -106,6 +106,9 @@
 		get busy() {
 			return busy;
 		},
+		get dirty() {
+			return dirty;
+		},
 		get off() {
 			return off && !busy;
 		},
@@ -543,11 +546,14 @@
 		else attempt();
 	}
 
-	/** A pull down hides: the whole sheet closes from any section, unless it or a section is busy. */
+	/** A pull down hides: the whole sheet closes from any section, unless it or a section is busy, and asks first when it or a
+	 * section has unsaved changes. */
 	const sectionBusy = () => held.some((one) => one.busy);
+	const unsaved = $derived(dirty || held.some((one) => one.dirty));
 	function hide() {
-		if (sectionBusy()) return;
-		attempt();
+		if (busy || sectionBusy()) return;
+		if (unsaved) confirming = true;
+		else finish();
 	}
 
 	function attempt() {
@@ -581,7 +587,7 @@
 			const verdict = release(delta, window.innerHeight * (2 / 3), elapsed);
 			if (verdict === 'close') {
 				// It leaves from where it was let go, unless it stays: for a question or a save.
-				if (busy || dirty || sectionBusy()) shift = undefined;
+				if (busy || unsaved || sectionBusy()) shift = undefined;
 				hide();
 				return;
 			}
@@ -1157,7 +1163,7 @@
 </Layer>
 {/if}
 
-{#if dirty}
+{#if unsaved}
 	<Dialog
 		bind:open={confirming}
 		destructive

@@ -24,6 +24,8 @@ export interface Hand {
     /** The id of the form of the section, which its check submits. */
     readonly formId: string;
     readonly busy: boolean;
+    /** The section has changes not yet confirmed with its check: a pull down that hides the sheet asks first. */
+    readonly dirty: boolean;
     readonly off: boolean;
     readonly waiting: boolean;
     /** Where the section drew its content, once it has been taken to the frame. */

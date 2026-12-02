@@ -1,7 +1,8 @@
 <script lang="ts">
 	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 
-	let { theme = 'light', dirty = false }: { theme?: string; dirty?: boolean } = $props();
+	// `dirty`: the section One has changes; `rootDirty`: the sheet under it has them.
+	let { theme = 'light', dirty = false, rootDirty = false }: { theme?: string; dirty?: boolean; rootDirty?: boolean } = $props();
 	let open = $state(false);
 	let one = $state(false);
 	let two = $state(false);
@@ -15,7 +16,7 @@
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:100vh">
 	<button type="button" id="open" onclick={() => (open = true)}>Open</button>
 	<button type="button" id="shut" onclick={() => (open = false)}>Shut</button>
-	<Sheet bind:open bind:size title="Item" subtitle="Root" closeLabel="Close" onclose={() => w.__log.push('root')}>
+	<Sheet bind:open bind:size title="Item" subtitle="Root" closeLabel="Close" dirty={rootDirty} onclose={() => w.__log.push('root')}>
 		<label class="t-label" for="name">Name</label>
 		<input class="t-input" id="name" bind:value={name} />
 		{#each Array.from({ length: 30 }, (_, i) => i + 1) as n (n)}
