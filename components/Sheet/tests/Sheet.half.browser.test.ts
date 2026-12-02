@@ -177,7 +177,9 @@ describe('a half-height sheet and the fields in it', () => {
 		const page = await keyboard('half');
 		try {
 			await settleAt(page, MEDIUM);
-			await page.raw.click('#open-section');
+			// Opened with the keyboard: a tap leaves the field of the section without the focus
+			await page.raw.focus('#open-section');
+			await page.raw.keyboard.press('Enter');
 			await page.raw.waitForFunction(() => document.activeElement?.id === 'k-inside');
 			await settle(page);
 			expect(await top(page)).toBeCloseTo(MEDIUM, 0);
@@ -351,7 +353,9 @@ describe('a half-height sheet and the fields in it', () => {
 		const page = await keyboard('half');
 		try {
 			await settleAt(page, MEDIUM);
-			await page.raw.click('#open-section');
+			// Opened with the keyboard: a tap leaves the field of the section without the focus
+			await page.raw.focus('#open-section');
+			await page.raw.keyboard.press('Enter');
 			await page.raw.waitForFunction(() => document.activeElement?.id === 'k-inside');
 			await settle(page);
 			// The bar of the browser comes back: the bottom of what is seen rises 40, less than a keyboard
@@ -359,6 +363,35 @@ describe('a half-height sheet and the fields in it', () => {
 			await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 			await settle(page);
 			expect((await page.rect('.t-sheet')).bottom).toBeCloseTo(720, 0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('leaves the field of a section unfocused when a tap opens it, so it does not look as being edited', async () => {
+		const page = await keyboard('half');
+		try {
+			await settleAt(page, MEDIUM);
+			await page.raw.locator('#open-section').tap();
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Detalles');
+			await settle(page);
+			await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+			expect(await page.evaluate(() => document.activeElement?.id)).not.toBe('k-inside');
+			expect(await page.raw.evaluate(() => document.activeElement?.closest('.t-sheet') !== null)).toBe(true);
+			await tap(page, '#k-inside');
+			expect(await page.evaluate(() => document.activeElement?.id)).toBe('k-inside');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('gives the focus to the field of a section opened with the keyboard', async () => {
+		const page = await keyboard('half');
+		try {
+			await settleAt(page, MEDIUM);
+			await page.raw.focus('#open-section');
+			await page.raw.keyboard.press('Enter');
+			await page.raw.waitForFunction(() => document.activeElement?.id === 'k-inside');
 		} finally {
 			await page.close();
 		}

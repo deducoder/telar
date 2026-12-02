@@ -30,6 +30,9 @@
 		document.addEventListener('pointerdown', () => (keyboard = false), true);
 	}
 
+	/** Whether the last thing the person did was press a key, not touch or click. */
+	export const byKeyboard = (): boolean => keyboard;
+
 	/** Whether a layer is open: what a shortcut of the page checks before opening another one under or over it. */
 	export const layerIsOpen = (): boolean => stack.length > 0;
 
