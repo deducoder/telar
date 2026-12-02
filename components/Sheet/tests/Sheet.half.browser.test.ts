@@ -396,4 +396,31 @@ describe('a half-height sheet and the fields in it', () => {
 			await page.close();
 		}
 	});
+
+	it('lets go of the room of the keyboard as the field is left, so no space stays and the field does not jump after', async () => {
+		const page = await keyboard('half');
+		try {
+			await settleAt(page, MEDIUM);
+			await page.raw.locator('#open-section').tap();
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Detalles');
+			await settle(page);
+			await tap(page, '#k-inside');
+			await page.cutViewport({ height: 760 - 300 });
+			await settleAt(page, EXTENDED);
+			// The keyboard closes: the field is left first, and Safari says the view grew only once the keyboard is gone
+			await leave(page);
+			await settle(page);
+			const pad = () => page.raw.evaluate(() => getComputedStyle(document.querySelector('.t-sheet')!).getPropertyValue('--sheet-pad'));
+			expect(await pad()).not.toContain('300px');
+			expect(await top(page)).toBeCloseTo(MEDIUM, 0);
+			const before = (await page.rect('#k-inside')).top;
+			await page.cutViewport();
+			await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+			await settle(page);
+			expect(await top(page)).toBeCloseTo(MEDIUM, 0);
+			expect((await page.rect('#k-inside')).top).toBeCloseTo(before, 0);
+		} finally {
+			await page.close();
+		}
+	});
 });
