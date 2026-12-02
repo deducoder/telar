@@ -250,6 +250,30 @@ describe('the page behind a sheet while typing', () => {
 		}
 	});
 
+	it('stops a finger that moves outside the body from the tap on a field, before the keyboard is measured', async () => {
+		const page = await open('full');
+		try {
+			// The tap gives the focus to the field, and the viewport is not cut yet: the keyboard is still opening
+			await tap(page, '#k-text');
+			expect(await page.evaluate(() => document.activeElement?.id)).toBe('k-text');
+			await frame(page);
+			await listen(page);
+			const drag = async (selector: string) => {
+				const { left, top, width } = await page.rect(selector);
+				const finger = await page.finger();
+				await finger.down({ x: left + width / 2, y: top + 40 });
+				await finger.move({ x: left + width / 2, y: top + 8 });
+				await finger.up();
+			};
+			await drag('.t-sheet-head h4');
+			await drag('#k-area');
+			const moves = ((await heard(page)) as [string, boolean][]).filter(([type]) => type === 'touchmove');
+			expect(moves).toEqual([['touchmove', true], ['touchmove', false]]);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('brings a field tapped with the keyboard open without first scrolling the body away from it', async () => {
 		const page = await open('full');
 		try {
