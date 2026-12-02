@@ -97,3 +97,22 @@ for (const theme of ['light', 'dark'] as const) {
 		});
 	});
 }
+
+for (const theme of ['light', 'dark'] as const) {
+	describe(`a control over a surface under the pointer and pressed (${theme})`, () => {
+		it('raises its veil one step, from 5 to 11 and to 17, the same on the page and inside every box', async () => {
+			const page = await openFixture('ControlsInBoxFixture', { theme, width: 400 });
+			try {
+				const drawn = await page.evaluate<Read>(read('data-s'));
+				const onPage = drawn.page;
+				expect(Object.keys(onPage).length).toBe(8);
+				for (const [state, { own, alpha }] of Object.entries(onPage)) {
+					expect(alpha, state).toBeCloseTo(state.endsWith('is-hover') ? 0.11 : 0.17, 2);
+					for (const [box, states] of Object.entries(drawn).filter(([name]) => name.startsWith('t-'))) expect(states[state].own, `${state} inside ${box}`).toBe(own);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}

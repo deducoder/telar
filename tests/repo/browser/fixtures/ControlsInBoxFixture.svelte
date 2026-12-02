@@ -28,14 +28,23 @@
 	<span class="t-badge t-badge--accent" data-chosen="accent">3 nuevos</span>
 {/snippet}
 
+{#snippet states()}
+	{#each ['is-hover', 'is-active'] as state (state)}
+		<button type="button" class="t-iconbtn {state}" data-s="tonal {state}" aria-label="Cerrar"></button>
+		<button type="button" class="t-pill {state}" data-s="pill {state}">Todos</button>
+		<div class="t-days" role="group" aria-label="Días"><button type="button" class={state} data-s="day {state}" aria-pressed="false">L</button></div>
+		<button type="button" class="t-upload {state}" data-s="upload {state}" aria-label="Subir"></button>
+	{/each}
+{/snippet}
+
 {#snippet meter()}
 	<div class="t-meters"><div class="t-meter" data-m="track"><span><span>Fotos</span><span>3 de 10</span></span><span class="track"><i style="width:30%"></i></span></div></div>
 {/snippet}
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);width:360px">
-	<div data-box="page" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">{@render controls()}{@render chosen()}</div>
+	<div data-box="page" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">{@render controls()}{@render chosen()}{@render states()}</div>
 	{#each boxes as box (box)}
-		<div class={box} data-box={box} style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:relative;width:auto;margin-top:8px">{@render controls()}{@render chosen()}</div>
+		<div class={box} data-box={box} style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:relative;width:auto;margin-top:8px">{@render controls()}{@render chosen()}{@render states()}</div>
 	{/each}
 	<div data-box="page-meter">{@render meter()}</div>
 	<div class="t-group" data-box="group-meter">{@render meter()}</div>
