@@ -26,6 +26,7 @@
 	<div class="t-seg" role="group" aria-label="Vista"><button type="button" data-chosen="seg" aria-pressed="true">Día</button><button type="button" aria-pressed="false">Semana</button></div>
 	<div class="t-days" role="group" aria-label="Días"><button type="button" data-chosen="day" aria-pressed="true">L</button></div>
 	<span class="t-badge t-badge--accent" data-chosen="accent">3 nuevos</span>
+	<div class="t-seg" role="group" aria-label="Vista" style="position:relative;--segs:2;--shown:0;width:120px"><span class="t-seg-ind" data-chosen="ind"></span><button type="button">Día</button><button type="button">Semana</button></div>
 {/snippet}
 
 {#snippet states()}

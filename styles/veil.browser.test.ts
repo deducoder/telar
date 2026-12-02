@@ -116,3 +116,22 @@ for (const theme of ['light', 'dark'] as const) {
 		});
 	});
 }
+
+for (const theme of ['light', 'dark'] as const) {
+	describe(`a chosen control (${theme})`, () => {
+		it('is the accent at 12% over what is behind it, the same on the page and inside every box', async () => {
+			const page = await openFixture('ControlsInBoxFixture', { theme, width: 400 });
+			try {
+				const drawn = await page.evaluate<Read>(read('data-chosen'));
+				const onPage = drawn.page;
+				expect(Object.keys(onPage).length).toBe(5);
+				for (const [chosen, { own, alpha }] of Object.entries(onPage)) {
+					expect(alpha, chosen).toBeCloseTo(0.12, 2);
+					for (const [box, all] of Object.entries(drawn).filter(([name]) => name.startsWith('t-'))) expect(all[chosen].own, `${chosen} inside ${box}`).toBe(own);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
