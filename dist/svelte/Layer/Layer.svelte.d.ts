@@ -15,6 +15,12 @@ interface Props {
     style?: string;
     /** The style of the veil, to follow the visible screen like the panel does. */
     veilStyle?: string;
+    /**
+     * A strip of the panel's colour, still and fixed on the bottom edge between the veil and the panel. Safari of an iPhone
+     * paints its bottom bar with what reaches that edge and leaves out what moves with `transform`, so while a panel rises
+     * the bar would take the veil.
+     */
+    floor?: boolean;
     /** Return `false` to keep the layer open when someone tries to close it. */
     beforeclose?: () => boolean;
     from?: 'right';

@@ -1161,6 +1161,7 @@
 	motion="sheet"
 	style={layout}
 	veilStyle={lift && !desktop ? `bottom:${lift}px` : undefined}
+	floor={stage && !settled && shift === undefined}
 	from={section ? 'right' : undefined}
 	beforeclose={() => {
 		// The veil and Escape do what the arrow does: with a section on top they go back one step, they do not close the sheet.

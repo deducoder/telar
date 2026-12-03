@@ -153,3 +153,38 @@ describe('a half-height sheet at rest on a phone', () => {
 		}
 	});
 });
+
+describe("Safari's bottom bar while a sheet rises on a phone", () => {
+	it('takes the color of the sheet from the first frame: the last still fixed piece on the bottom edge has it', async () => {
+		const page = await openFixture('SheetMotionFixture', phone);
+		try {
+			const colors = await page.evaluate(async () => {
+				// Safari paints the bar with the last fixed piece on the bottom edge that nothing moves with `transform`.
+				const edge = () => {
+					const pieces = [...document.querySelectorAll<HTMLElement>('body *')].filter((one) => {
+						const style = getComputedStyle(one);
+						const box = one.getBoundingClientRect();
+						return style.position === 'fixed' && style.transform === 'none' && box.height > 0 && box.top < innerHeight && box.bottom >= innerHeight - 0.5;
+					});
+					const last = pieces[pieces.length - 1];
+					return last ? getComputedStyle(last).backgroundColor : 'none';
+				};
+				(document.querySelector('#open') as HTMLElement).click();
+				const seen: string[] = [];
+				const start = performance.now();
+				while (performance.now() - start < 700) {
+					await new Promise((resolve) => requestAnimationFrame(resolve));
+					if (document.querySelector('.t-sheet')) seen.push(edge());
+				}
+				return { seen, sheet: getComputedStyle(document.querySelector('.t-sheet')!).backgroundColor };
+			});
+			expect(colors.seen.length).toBeGreaterThan(5);
+			expect(new Set(colors.seen)).toEqual(new Set([colors.sheet]));
+			await settle(page);
+			await expectAtRest(page);
+			expect(await page.evaluate(() => document.querySelector('.t-veil')!.nextElementSibling!.matches('.t-sheet'))).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+});
