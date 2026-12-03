@@ -491,14 +491,17 @@
 		const stagger = milliseconds(token(frame, '--motion-stagger'));
 		const going = calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-reach * side}px)` }];
 		const coming = calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateX(${reach * side}px)` }, { opacity: 1, transform: 'none' }];
-		const shrunk = calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `scale(${ACTION_SCALE})` }];
-		const grown = calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `scale(${ACTION_SCALE})` }, { opacity: 1, transform: 'none' }];
 		const mine = ++step;
 		changing = true;
 		moving = leaving.map((one) => one.animate(going, { duration: fast, easing: token(frame, '--ease-in'), fill: 'forwards' }));
 		// An action that stays does not move or animate; one that goes away fades out while the content leaves.
+		// An action fades from and to the opacity it has, so one that is off stays faint all the way.
 		const cell = bar?.lastElementChild;
-		if (cell && acts(was) && !acts(next)) moving.push(cell.animate(shrunk, { duration: fast, easing: token(frame, '--ease-in'), fill: 'forwards' }));
+		if (cell && acts(was) && !acts(next)) {
+			const shown = getComputedStyle(cell).opacity;
+			const shrunk = calm ? [{ opacity: shown }, { opacity: 0 }] : [{ opacity: shown, transform: 'none' }, { opacity: 0, transform: `scale(${ACTION_SCALE})` }];
+			moving.push(cell.animate(shrunk, { duration: fast, easing: token(frame, '--ease-in'), fill: 'forwards' }));
+		}
 		const out = moving;
 		void Promise.all(out.map((one) => one.finished))
 			.then(async () => {
@@ -517,6 +520,8 @@
 				);
 				const arrives = bar?.lastElementChild;
 				if (arrives && !acts(was) && acts(next)) {
+					const shown = getComputedStyle(arrives).opacity;
+					const grown = calm ? [{ opacity: 0 }, { opacity: shown }] : [{ opacity: 0, transform: `scale(${ACTION_SCALE})` }, { opacity: shown, transform: 'none' }];
 					entering.push(arrives.animate(grown, { duration: fast, easing: token(frame, '--ease-out'), fill: 'backwards' }));
 				}
 				moving = entering.filter((one): one is Animation => !!one);
