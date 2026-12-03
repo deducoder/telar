@@ -60,6 +60,12 @@
 		style?: string;
 		/** The style of the veil, to follow the visible screen like the panel does. */
 		veilStyle?: string;
+		/**
+		 * A strip of the panel's colour, still and fixed on the bottom edge between the veil and the panel. Safari of an iPhone
+		 * paints its bottom bar with what reaches that edge and leaves out what moves with `transform`, so while a panel rises
+		 * the bar would take the veil.
+		 */
+		floor?: boolean;
 		/** Return `false` to keep the layer open when someone tries to close it. */
 		beforeclose?: () => boolean;
 		from?: 'right';
@@ -81,12 +87,15 @@
 		class: className = '',
 		style,
 		veilStyle,
+		floor = false,
 		beforeclose,
 		from,
 		motion,
 		children
 	}: Props = $props();
 
+	// Above the veil and under the panel by its place: the same layer as both, between them.
+	const FLOOR = 'position:fixed;left:0;right:0;bottom:0;height:32px;background:var(--surface);pointer-events:none;z-index:var(--z-sheet)';
 	let panel = $state<HTMLElement>();
 	// The layer this one was written inside, if any: what is drawn in `children` is nested in this panel.
 	const parent = getContext<{ panel: () => HTMLElement | undefined } | undefined>(NESTING);
@@ -240,6 +249,7 @@
 {#snippet layer()}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div class="t-veil" style={veilStyle} in:veilIn|global out:veilOut|global onclick={close}></div>
+	{#if floor}<div aria-hidden="true" style={FLOOR}></div>{/if}
 	<div
 		bind:this={panel}
 		class={className}

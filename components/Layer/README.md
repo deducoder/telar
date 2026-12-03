@@ -14,6 +14,7 @@ Base de las capas sobre la página: las apila, atrapa el foco, cierra con Escape
 | `class` | `string` | `''` | |
 | `style` | `string` | | |
 | `veilStyle` | `string` | | |
+| `floor` | `boolean` | `false` | |
 | `beforeclose` | `() => boolean` | | |
 | `from` | `'right'` | | |
 | `motion` | `'sheet' \| 'panel'` | | |
