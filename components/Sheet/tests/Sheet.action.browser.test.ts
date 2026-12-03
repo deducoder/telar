@@ -126,6 +126,26 @@ describe('the action at the top right of a sheet', () => {
 		}
 	});
 
+	it('stays faint while it goes away and comes back when it is off', async () => {
+		const page = await openFixture('SheetKeyboardFixture', { ...phone, props: { size: 'half' } });
+		try {
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')?.getAnimations().length === 0);
+			await page.raw.waitForTimeout(300);
+			expect(await action(page)).toMatchObject({ label: 'Guardar', shown: '0.5' });
+			const going = await onAction(page, `() => document.querySelector('#open-section').click()`);
+			expect(going).toHaveLength(1);
+			expect(going[0].keyframes.map((frame) => frame.opacity)).toEqual(['0.5', '0']);
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Detalles');
+			await page.raw.waitForTimeout(500);
+			const all = await onAction(page, back);
+			const entering = all.find((one) => one.keyframes[0].opacity === '0')!;
+			expect(entering.keyframes.map((frame) => frame.opacity)).toEqual(['0', '0.5']);
+			expect(await action(page)).toMatchObject({ label: 'Guardar', shown: '0.5' });
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('is where the last tap left it when the step changes again in the middle', async () => {
 		const page = await openFixture('SheetContentFixture', phone);
 		try {
