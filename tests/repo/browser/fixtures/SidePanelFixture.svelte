@@ -4,7 +4,10 @@
 	import Badge from '../../../../components/Badge/Badge.svelte';
 	import SidePanel from '../../../../components/SidePanel/SidePanel.svelte';
 
-	let { theme = 'light', long = '', view = '', acts = 'two', lines = '0', busy = '' }: { theme?: string; long?: string; view?: string; acts?: string; lines?: string; busy?: string } = $props();
+	let { theme = 'light', long = '', view = '', acts = 'two', lines = '0', busy = '', labels = '' }: { theme?: string; long?: string; view?: string; acts?: string; lines?: string; busy?: string; labels?: string } = $props();
+	// Long labels do not fit in half the row, so the decisions stack.
+	const reject = $derived(labels === 'long' ? 'Reject and tell whoever sent it' : 'Reject');
+	const accept = $derived(labels === 'long' ? 'Accept and start preparing it' : 'Accept');
 	const groups = [{ name: 'General', items: [{ href: '#a', label: 'Home', icon: 'M200-200h560v-560H200v560Z' }] }];
 	const account = { href: '#d', label: 'Your account', icon: 'M200-200h560v-560H200v560Z' };
 	let asking = $state(false);
@@ -14,7 +17,7 @@
 {#snippet nav()}
 	<SideNav label="Main" name="Name" plan="Plan" {groups} {account} collapseLabel="Collapse menu" expandLabel="Open menu" storageKey="fixture-panel-nav" />
 {/snippet}
-{#snippet decisions()}{#if acts === 'two'}<button class="t-btn t-btn--secondary" onclick={() => (asking = true)}>Reject</button>{/if}<button class="t-btn t-btn--primary">Accept</button>{/snippet}
+{#snippet decisions()}{#if acts === 'two'}<button class="t-btn t-btn--secondary" onclick={() => (asking = true)}>{reject}</button>{/if}<button class="t-btn t-btn--primary">{accept}</button>{/snippet}
 {#snippet panel()}
 	<SidePanel busy={!!busy} actions={acts === 'none' ? undefined : decisions} {title} time="10:43" label="Detail" optionsLabel="Options" viewLabel="View in dialog" panelLabel="View in panel" closeLabel="Close" view={view === 'dialog' ? 'dialog' : 'panel'} onoptions={() => (asking = true)} confirmation={asking ? { title: 'Reject request?', message: 'We tell whoever sent it.', confirmLabel: 'Reject', cancelLabel: 'Back', destructive: true, oncancel: () => (asking = false), onconfirm: () => (asking = false) } : undefined}>
 		{#snippet status()}<Badge status="attention" label="Needs attention" plain />{/snippet}

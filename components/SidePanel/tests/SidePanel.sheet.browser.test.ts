@@ -30,6 +30,25 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('stacks two decisions at full width with the primary on top when a label does not fit in half the row', async () => {
+			const page = await openFixture('SidePanelFixture', { ...phone, theme, props: { labels: 'long' } });
+			try {
+				await page.raw.waitForSelector('.t-sheet .t-sidepanel-acts');
+				const secondary = await page.rect('.t-sidepanel-acts > .t-btn--secondary');
+				const primary = await page.rect('.t-sidepanel-acts > .t-btn--primary');
+				const body = await page.rect('.t-sheet .body');
+				for (const decision of [secondary, primary]) {
+					expect(Math.round(decision.left - body.left)).toBe(16);
+					expect(Math.round(body.right - decision.right)).toBe(16);
+				}
+				expect(Math.round(secondary.top - primary.bottom)).toBe(8);
+				// Each label is whole: nothing is cut.
+				expect(await page.evaluate(() => [...document.querySelectorAll('.t-sidepanel-acts > .t-btn')].every((b) => b.scrollWidth <= b.clientWidth))).toBe(true);
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('puts a single decision at the end of the content across the whole width', async () => {
 			const page = await openFixture('SidePanelFixture', { ...phone, theme, props: { acts: 'one' } });
 			try {

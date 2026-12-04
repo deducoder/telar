@@ -978,16 +978,14 @@ a:where(.t-sidenav a):is(:focus-visible,.is-focus){outline:1.5px solid var(--lin
 @container (max-width:340px){.t-sidepanel-head h2{font-size:20px;line-height:28px}}
 .t-sidepanel-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-sidepanel-body{flex:1;display:flex;flex-direction:column;gap:20px}
-.t-sidepanel-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.t-sidepanel-acts>.t-btn{margin:0;width:100%}
-.t-sheet .t-sidepanel-acts{padding-top:8px}
-.t-sheet .t-sidepanel-acts:has(>:only-child){grid-template-columns:1fr}
+/* The decisions of a detail are the decision pair (t-decide); the desktop panel keeps its own air above them. */
+.t-sidepanel>.t-sidepanel-acts{padding-top:0}
 :is(.t-sidepanel,.t-dialog--view)>.t-badge{align-self:flex-start}
 :is(.t-sidepanel,.t-dialog--view) .t-badge>.t-ico{width:16px;height:16px}
 .t-dialog--view{max-width:560px;padding:24px 24px 24px 32px;gap:16px;text-align:left}
 .t-dialog--view .t-btn{align-self:auto}
-.t-dialog--view .t-sidepanel-acts{display:flex;justify-content:flex-end;margin-top:8px}
-.t-dialog--view .t-sidepanel-acts>.t-btn{width:auto}
+.t-dialog--view .t-sidepanel-acts{display:flex;justify-content:flex-end;margin-top:8px;padding-top:0}
+.t-dialog--view .t-sidepanel-acts>.t-btn{width:auto;flex:none}
 .t-board{display:grid;grid-template-columns:repeat(3,minmax(280px,1fr));gap:16px;align-items:start;min-height:0}
 .t-board--one{grid-template-columns:minmax(0,1fr)}
 .t-board-col{display:flex;flex-direction:column;gap:12px;min-width:0}

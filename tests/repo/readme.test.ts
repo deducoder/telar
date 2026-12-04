@@ -525,7 +525,7 @@ describe('README says where the decisions of the detail sheet go', () => {
 
 	it('puts the actions at the end of the content, in two columns or full width, scrolling with it and never fixed', () => {
 		expect(panel).toContain('`actions` cierra el contenido de la hoja');
-		expect(panel).toContain('dos acciones van en dos columnas, la secundaria a la izquierda y la principal a la derecha');
+		expect(panel).toContain('las acciones son el par de decisiones (`t-decide`): dos van en dos columnas iguales, la secundaria a la izquierda y la principal a la derecha, y si alguna etiqueta no cabe en media fila se apilan a todo el ancho con la principal arriba');
 		expect(panel).toContain('una sola va a todo el ancho');
 		expect(panel).toContain('nunca fijo abajo');
 	});
