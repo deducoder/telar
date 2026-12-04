@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../shared/hold.js';
 	import qrcode from 'qrcode-generator';
 
 	interface Props {

@@ -1,0 +1,55 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openFixture } from '../../../tests/repo/browser/harness';
+
+afterAll(closeHarness);
+
+const phone = { width: 320, height: 640, touch: true } as const;
+
+describe('a link selector on a narrow phone', () => {
+	it('shows every label whole and scrolls sideways when they do not fit', async () => {
+		const page = await openFixture('LinkSelectorFixture', { ...phone, props: { words: 'long', current: '2' } });
+		try {
+			const seen = await page.raw.evaluate(() => {
+				const nav = document.querySelector('nav')!;
+				const links = [...document.querySelectorAll<HTMLAnchorElement>('.t-seg > a')];
+				return {
+					cut: links.filter((link) => link.scrollWidth > link.clientWidth || getComputedStyle(link).whiteSpace !== 'nowrap').map((link) => link.textContent),
+					lines: links.map((link) => Math.round(link.getBoundingClientRect().height)),
+					scrolls: nav.scrollWidth > nav.clientWidth && getComputedStyle(nav).overflowX === 'auto',
+					page: document.documentElement.scrollWidth <= innerWidth
+				};
+			});
+			expect(seen.cut).toEqual([]);
+			expect(new Set(seen.lines).size).toBe(1);
+			expect(seen.scrolls).toBe(true);
+			expect(seen.page).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('keeps the indicator on the marked link, and the marked link in view', async () => {
+		const page = await openFixture('LinkSelectorFixture', { ...phone, props: { words: 'long', current: '3' } });
+		try {
+			await page.raw.waitForFunction(() => document.querySelector('.t-seg-ind')!.getAnimations().length === 0);
+			const placed = await page.raw.evaluate(() => {
+				const nav = document.querySelector('nav')!.getBoundingClientRect();
+				const marked = document.querySelector('.t-seg > a[aria-current="page"]')!.getBoundingClientRect();
+				const ind = document.querySelector('.t-seg-ind')!;
+				// The indicator is drawn by a clip of its box: the part it shows is where the marked link is
+				const box = ind.getBoundingClientRect();
+				const sides = getComputedStyle(ind).clipPath.match(/inset\((.*?)(?: round|\))/)![1].trim().split(/\s+/);
+				const [, right = sides[0], , left = right] = sides;
+				const px = (value: string) => (value.endsWith('%') ? (parseFloat(value) / 100) * box.width : parseFloat(value));
+				const shown = { left: box.left + px(left), right: box.right - px(right) };
+				return { marked: { left: marked.left, right: marked.right }, shown, nav: { left: nav.left, right: nav.right } };
+			});
+			expect(placed.shown.left).toBeCloseTo(placed.marked.left, 0);
+			expect(placed.shown.right).toBeCloseTo(placed.marked.right, 0);
+			expect(placed.marked.left).toBeGreaterThanOrEqual(placed.nav.left - 1);
+			expect(placed.marked.right).toBeLessThanOrEqual(placed.nav.right + 1);
+		} finally {
+			await page.close();
+		}
+	});
+});

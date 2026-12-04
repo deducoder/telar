@@ -40,6 +40,30 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(rows.find((row) => row[0] === 'Encima, diálogo')?.[1]).toMatch(/después de elegirlo en el menú de la fila/);
 	});
 
+	it('says in the states of a sheet that scrolling its content does not expand it, and when its height changes', () => {
+		const states = docs.sections.filter((section) => ['1-medium', '2-expanded'].includes(section.id)).flatMap((section) => section.blocks);
+		const text = states.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+		expect(text).toMatch(/Desplazar el contenido no la extiende/);
+		expect(text).toMatch(/jalar hacia arriba el indicador o la cabecera/);
+		expect(text).toMatch(/Tocar un campo que abre el teclado también la extiende/);
+		expect(text).toMatch(/Al salir del campo recupera la altura que tenía, salvo que la persona la haya cambiado/);
+		for (const one of said) expect(one).not.toMatch(/desplazar el cuerpo hacia arriba/i);
+	});
+
+	it('says that pulling a sheet down hides it from any section, and that the arrow, the veil and Escape go back one step', () => {
+		const text = rules.join('\n');
+		expect(text).toMatch(/La flecha \(o la X\), el velo y Escape: en la hoja cierran, en una sección regresan un paso/);
+		expect(text).toMatch(/Jalar la hoja hacia abajo a media altura la cierra desde cualquier sección, y pregunta antes si ella o una sección tienen cambios sin guardar/);
+		expect(text).toMatch(/A altura completa, jalarla hacia abajo la baja a media altura/);
+		for (const one of said) expect(one).not.toMatch(/también regresa un paso en vez de cerrar/);
+	});
+
+	it('says where choosing keep editing takes the person: the last text field typed in, on the nearest screen with changes', () => {
+		const text = rules.join('\n');
+		expect(text).toMatch(/Seguir editando regresa al último campo de texto en el que se escribió, en la pantalla más cercana con cambios sin guardar/);
+		expect(text).toMatch(/la visible primero/);
+	});
+
 	it('says a sheet of only switches has no check', () => {
 		expect(rules.join('\n')).toMatch(/Una hoja que solo tiene switches no lleva check: cada switch aplica al tocarlo y la hoja se cierra con la X/);
 	});

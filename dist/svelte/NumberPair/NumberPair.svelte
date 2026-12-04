@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../shared/hold.js';
 	import Stepper from '../Stepper/Stepper.svelte';
 
 	interface Props {

@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import Button from '../Button.svelte';
 
 let mounted: Record<string, unknown> | undefined;
@@ -38,6 +40,13 @@ describe('Button', () => {
 		expect(button().classList.contains('t-btn--secondary')).toBe(true);
 		expect(button().classList.contains('t-btn--block')).toBe(true);
 		expect(button().classList.contains('t-btn--small')).toBe(true);
+	});
+
+	it('can be tonal, in the class and in the type the package publishes', () => {
+		setup({ variant: 'tonal' });
+		expect(button().className).toBe('t-btn t-btn--tonal');
+		const published = readFileSync(join(process.cwd(), 'dist/svelte/Button/Button.svelte.d.ts'), 'utf8');
+		expect(published).toMatch(/variant\?: [^;]*'tonal'/);
 	});
 
 	it('runs onclick when it is not busy', () => {

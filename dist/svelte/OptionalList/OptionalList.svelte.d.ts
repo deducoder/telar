@@ -1,3 +1,4 @@
+import '../shared/hold.js';
 import type { Snippet } from 'svelte';
 interface Props {
     /** Names what the list contains, not what is done with it ("Ingredientes"). */

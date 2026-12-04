@@ -4,7 +4,7 @@
 		note: 'Fila, menú y hoja con check',
 		steps: [
 			'Toca la fila Elemento dos: se abre de inmediato la hoja para editarlo, con la X, el título y el check Guardar arriba, y nada fijo abajo.',
-			'Toca Opciones: la sección entra por la derecha con la flecha y su check Listo. Agrega otra opción con el botón al final de la lista y toca Listo.',
+			'Toca Opciones: la sección cambia dentro de la misma hoja, con la flecha y su check Listo. Agrega otra opción con el botón al final de la lista y toca Listo.',
 			'Toca el check Guardar de la hoja: guarda todo y se cierra.',
 			'Toca el menú de una fila: se abre la hoja de acciones con Duplicar, Compartir, Ocultar y, separado, Eliminar.',
 			'Toca Eliminar: un diálogo pide confirmar antes de quitar la fila.'

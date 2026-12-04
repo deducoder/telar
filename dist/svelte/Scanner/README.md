@@ -34,7 +34,7 @@ Pantalla completa que lee un QR con la cámara trasera, con una salida para escr
 
 ## Internal pieces
 
-- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Layer`: la capa a pantalla completa
 - `scanner-detect`: lee el QR de un cuadro, con `BarcodeDetector` o con `jsqr`
 

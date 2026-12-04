@@ -1,3 +1,4 @@
+import '../shared/hold.js';
 import type { HTMLImgAttributes } from 'svelte/elements';
 interface Props extends Omit<HTMLImgAttributes, 'class' | 'loading' | 'decoding' | 'alt' | 'src'> {
     src?: string;

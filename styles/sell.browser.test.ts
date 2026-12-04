@@ -3,8 +3,9 @@ import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser
 
 afterAll(closeHarness);
 
-const probe = (variable: string, prop: string) =>
-	`(() => { const e = document.createElement('i'); e.style.${prop} = 'var(${variable})'; document.querySelector('.telar').append(e); const c = getComputedStyle(e).${prop}; e.remove(); return c; })()`;
+const paint = (value: string, prop: string) =>
+	`(() => { const e = document.createElement('i'); e.style.${prop} = '${value}'; document.querySelector('.telar').append(e); const c = getComputedStyle(e).${prop}; e.remove(); return c; })()`;
+const probe = (variable: string, prop: string) => paint(`var(${variable})`, prop);
 
 for (const theme of behaviorThemes) {
 	describe(`row and photo card that sell (${theme})`, () => {
@@ -37,7 +38,7 @@ for (const theme of behaviorThemes) {
 				expect(Math.round(lefts[0])).toBe(Math.round(lefts[1]));
 				const empty = await page.rect('#r2 .t-thumb-empty');
 				expect([Math.round(empty.width), Math.round(empty.height)]).toEqual([48, 48]);
-				expect((await page.style('#r2 .t-thumb-empty', ['backgroundColor', 'color'])).backgroundColor).toBe(await page.evaluate<string>(probe('--surface', 'backgroundColor')));
+				expect((await page.style('#r2 .t-thumb-empty', ['backgroundColor', 'color'])).backgroundColor).toBe(await page.evaluate<string>(paint('color-mix(in srgb, var(--text) 5%, transparent)', 'backgroundColor')));
 				expect((await page.style('#r2 .t-thumb-empty', ['color'])).color).toBe(await page.evaluate<string>(probe('--text-muted', 'color')));
 				const icon = await page.rect('#r2 .t-thumb-empty .t-ico');
 				expect(Math.round(icon.width)).toBe(20);

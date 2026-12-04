@@ -48,8 +48,10 @@ describe('a sheet on a phone', () => {
 	it('expands to 24 from the top when its header is pulled up, without changing its height', async () => {
 		const page = await openFixture('SheetFixture', phone);
 		try {
+			// The box a hand moves at medium is as tall as an expanded sheet; at rest a medium one stops at the bottom edge (Sheet.rest)
+			const finger = await dragHead(page, -140, false);
 			const height = (await page.rect('.t-sheet')).height;
-			await dragHead(page, -140);
+			await finger.up();
 			await settleAt(page, EXTENDED);
 			expect((await page.rect('.t-sheet')).height).toBeCloseTo(height, 0);
 			expect(await closed(page)).toBe(false);
@@ -107,11 +109,13 @@ describe('a sheet on a phone', () => {
 	it('moves only with transform: no height animates and the height is the same at medium and extended', async () => {
 		const page = await openFixture('SheetFixture', phone);
 		try {
-			const before = (await page.rect('.t-sheet')).height;
-			await dragHead(page, -140, false);
+			const finger = await dragHead(page, -140, false);
 			const during = await page.raw.evaluate(`document.querySelector('.t-sheet').getAnimations().map((one) => one.transitionProperty ?? one.effect.getKeyframes().map((k) => Object.keys(k).join()).join())`);
 			expect(JSON.stringify(during)).not.toMatch(/height|max-height|top/);
-			expect((await page.rect('.t-sheet')).height).toBeCloseTo(before, 0);
+			const held = (await page.rect('.t-sheet')).height;
+			await finger.up();
+			await settleAt(page, EXTENDED);
+			expect((await page.rect('.t-sheet')).height).toBeCloseTo(held, 0);
 		} finally {
 			await page.close();
 		}

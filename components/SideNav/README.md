@@ -18,7 +18,7 @@ Navegación lateral de escritorio, que se pliega a una columna de iconos y recue
 
 ## Internal pieces
 
-- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/desktop-state`: el estado de escritorio que comparten `SideNav` y `SidePanel`
 - `shared/motion`: lee las duraciones y los tokens de movimiento
 

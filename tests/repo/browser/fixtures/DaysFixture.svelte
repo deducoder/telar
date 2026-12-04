@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Days from '../../../../components/Days/Days.svelte';
 
-	let { theme = 'light', selected = '1,3' }: { theme?: string; selected?: string } = $props();
+	let { theme = 'light', selected = '1,3', width = '328' }: { theme?: string; selected?: string; width?: string } = $props();
 	let value = $state(selected ? selected.split(',').map(Number) : []);
 	const days = ['Lu:Lunes', 'Ma:Martes', 'Mi:Miércoles', 'Ju:Jueves', 'Vi:Viernes', 'Sá:Sábado', 'Do:Domingo'].map((text) => {
 		const [short, name] = text.split(':');
@@ -15,6 +15,6 @@
 	};
 </script>
 
-<div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);width:328px">
+<div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);width:{width}px">
 	<Days bind:value label="Cuándo" {days} {words} />
 </div>

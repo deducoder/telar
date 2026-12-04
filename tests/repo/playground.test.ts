@@ -333,7 +333,7 @@ describe('the pieces of the playground, with every state named', () => {
 			'Icon', 'Link', 'Badge', 'Skeleton', 'Meter', 'Steps', 'Empty', 'Notice',
 			'Card', 'CardAct', 'CardSell', 'Row', 'RowSell', 'GroupLine', 'DescriptionList', 'LineItems', 'SectionHead', 'PageHead', 'Footer',
 			'TextArea', 'PasswordField', 'Stepper', 'NumberPair', 'RangeField', 'CodeInput', 'CodeDisplay', 'MultiChoice', 'OptionGroup', 'Days', 'Upload', 'Disclosure',
-			'Identity', 'LazyImage', 'TimeLeft', 'Tracker', 'WalletButton', 'PubHead', 'ScrollBack', 'Fab', 'TabBar', 'SummaryBar', 'WeekView',
+			'Identity', 'LazyImage', 'TimeLeft', 'Tracker', 'WalletButton', 'PubHead', 'ScrollBack', 'Fab', 'TabBar', 'LinkSelector', 'SummaryBar', 'WeekView',
 			'Tooltip', 'Toast', 'Dialog', 'Menu', 'ActionSheet', 'Sheet',
 			'Sortable', 'SortableLinks', 'EditableList', 'OptionalList', 'FlowScreen', 'Scanner', 'SidePanel', 'OnThisPage', 'CommandPalette'
 		];

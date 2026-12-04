@@ -37,7 +37,7 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('keeps the event a plain surface with no accent and the time line in the accent', async () => {
+		it('draws the event as the veil of a control over the day, with no accent, and the time line in the accent', async () => {
 			const page = await openFixture('WeekViewFixture', { theme, width: 1280, height: 900 });
 			try {
 				const r = await page.evaluate(() => {
@@ -48,7 +48,7 @@ for (const theme of behaviorThemes) {
 						evBg: ev.backgroundColor,
 						evBorder: ev.borderTopWidth,
 						nowBg: now.backgroundColor,
-						surface: root.getPropertyValue('--surface').trim(),
+						surface: 'color-mix(in srgb, ' + root.getPropertyValue('--text').trim() + ' 5%, transparent)',
 						accent: root.getPropertyValue('--accent').trim()
 					};
 				});
@@ -56,9 +56,9 @@ for (const theme of behaviorThemes) {
 					const el = document.createElement('i');
 					const out: string[] = [];
 					for (const v of c) {
-						el.style.color = v;
+						el.style.backgroundColor = v;
 						document.body.append(el);
-						out.push(getComputedStyle(el).color);
+						out.push(getComputedStyle(el).backgroundColor);
 						el.remove();
 					}
 					return out;

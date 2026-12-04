@@ -1,0 +1,134 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openManual } from './browser/harness';
+import { STATUS_SYMBOLS, type Status } from '../../components/shared/status';
+import { docs as feedback } from './playground/manual/docs/feedback';
+import { docs as lists } from './playground/manual/docs/lists';
+
+afterAll(closeHarness);
+
+const NAMES: Record<Status, string> = {
+	done: 'Hecho',
+	running: 'En curso',
+	waiting: 'En espera',
+	scheduled: 'Programado',
+	paused: 'En pausa',
+	failed: 'Falló',
+	attention: 'Requiere atención',
+	disabled: 'Desactivado'
+};
+const ORDER = Object.keys(NAMES) as Status[];
+const source = (path: string) => readFileSync(fileURLToPath(new URL(`./playground/manual/${path}`, import.meta.url)), 'utf8');
+
+describe('the manual shows every status with its symbol (TELAR-322)', () => {
+	it('Badge draws each of the eight, with text and compact, with its tone and what it stands for', async () => {
+		const page = await openManual('components/feedback', { width: 1440, height: 900 });
+		try {
+			const rows = await page.raw.$$eval('[data-demo="badge-statuses"] [data-status]', (items) =>
+				items.map((item) => {
+					const text = item.querySelector('.t-badge:not(.t-badge--compact)')!;
+					const compact = item.querySelector('.t-badge--compact')!;
+					return {
+						status: (item as HTMLElement).dataset.status,
+						text: text.textContent?.trim(),
+						textClass: text.className,
+						textPath: text.querySelector('svg > *')!.outerHTML,
+						compactClass: compact.className,
+						role: compact.getAttribute('role'),
+						name: compact.getAttribute('aria-label'),
+						compactPath: compact.querySelector('svg > *')!.outerHTML,
+						said: (item.querySelector('[data-meaning]') as HTMLElement | null)?.textContent?.trim() ?? ''
+					};
+				})
+			);
+			expect(rows.map((row) => row.status)).toEqual(ORDER);
+			for (const row of rows) {
+				const status = row.status as Status;
+				expect(row.text, status).toBe(NAMES[status]);
+				expect(row.textClass, status).toContain(`t-badge--${STATUS_SYMBOLS[status].tone}`);
+				expect(row.compactClass, status).toContain(`t-badge--${STATUS_SYMBOLS[status].tone}`);
+				expect(row.role, status).toBe('img');
+				expect(row.name, status).toBe(NAMES[status]);
+				expect(row.compactPath, status).toBe(row.textPath);
+				expect(row.said.length, status).toBeGreaterThan(10);
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('Badge says the principle of row or card, one form per list, the fill only for what is alone, and the hover of the symbol', () => {
+		const rules = (feedback.rules ?? []).join('\n');
+		expect(rules).toContain('El principio es fila o tarjeta');
+		expect(rules).toContain('Una forma por lista');
+		expect(rules).toContain('El badge con relleno es solo para lo suelto');
+		expect(rules).toMatch(/al final.*antes del chevron o del menú/);
+		expect(rules).toMatch(/línea de detalle de su cabecera/);
+		expect(rules).toMatch(/Con cursor, el nombre aparece al pasar sobre el símbolo/);
+		expect(rules).toContain('Notice y toast');
+	});
+
+	it('Badge shows the three places with one example each and says when each is used', async () => {
+		const ids = ['badge-in-a-list', 'badge-in-a-detail', 'badge-in-a-card'];
+		const sections = ids.map((id) => feedback.sections.find((one) => one.id === id));
+		for (const [at, section] of sections.entries()) {
+			expect(section, ids[at]).toBeDefined();
+			expect(section!.blocks.some((block) => block.type === 'demo' && block.id === ids[at]), `${ids[at]} has its demo`).toBe(true);
+		}
+		const said = (id: string) => sections[ids.indexOf(id)]!.blocks.map((block) => (block.type === 'text' ? block.text : '')).join(' ');
+		expect(said('badge-in-a-list')).toContain('lista de filas que abren su detalle');
+		expect(said('badge-in-a-detail')).toContain('bajo el título');
+		expect(said('badge-in-a-card')).toContain('línea de detalle de su cabecera');
+		const page = await openManual('components/feedback', { width: 1440, height: 900 });
+		try {
+			const count = (demo: string, selector: string) => page.raw.locator(`[data-demo="${demo}"] ${selector}`).count();
+			expect(await count('badge-in-a-list', '.t-dl-row > .t-badge--compact[role="img"][aria-label]'), 'the list: symbols alone').toBe(3);
+			expect(await count('badge-in-a-list', '.t-badge:not(.t-badge--compact)'), 'the list has no text one').toBe(0);
+			expect(await count('badge-in-a-detail', '.t-sidepanel > .t-badge--plain'), 'the detail: symbol with its name, plain').toBe(1);
+			expect(await count('badge-in-a-card', '.t-card-head > div > span > .t-badge--plain'), 'the card: in its line of detail').toBe(2);
+			expect(await count('badge-in-a-card', '.t-card-head > .t-badge'), 'not at the end of the head').toBe(0);
+			expect(await page.raw.locator('[data-demo="badge-in-a-detail"] .t-badge--plain').first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('Notice draws ok, warning and error with the symbol of the badge of that state', () => {
+		const notice = source('docs/feedback/notice.svelte');
+		for (const status of ['done', 'attention', 'failed'] as const) expect(notice, status).toContain(STATUS_SYMBOLS[status].shapes[0].d);
+	});
+
+	it('Lists gives the principle and examples of one element and of several', async () => {
+		const section = lists.sections.find((one) => one.id === 'row-or-card');
+		expect(section?.blocks.map((block) => (block.type === 'text' ? block.text : '')).join(' ')).toContain('lo que se abre en otro lugar es una fila dentro de un grupo; lo que se trabaja ahí mismo es su propia tarjeta');
+		const page = await openManual('components/lists', { width: 1440, height: 900 });
+		try {
+			const count = (demo: string, selector: string) => page.raw.locator(`[data-demo="${demo}"] ${selector}`).count();
+			expect(await count('row-or-card-one', '.t-group .t-dl-row'), 'one element that opens elsewhere: a group of one row').toBe(1);
+			expect(await count('row-or-card-one', '.t-card'), 'one element worked in place: its own card').toBe(1);
+			expect(await count('row-or-card-many', '.t-group .t-dl-row')).toBeGreaterThan(1);
+			expect(await count('row-or-card-many', '.t-card')).toBeGreaterThan(1);
+			expect(await count('row-or-card-many', '.t-group .t-card'), 'a card is never inside a group').toBe(0);
+			expect(await count('row-or-card-many', '.t-group .t-dl-row > .t-badge--compact'), 'a list: the symbol alone in every row').toBeGreaterThan(1);
+			expect(await count('row-or-card-many', '.t-card-head .t-badge--plain'), 'a card: symbol and name in its line of detail').toBeGreaterThan(1);
+			expect(await count('row-or-card-many', '.t-badge:not(.t-badge--compact, .t-badge--plain)'), 'no badge with a fill').toBe(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('Iconography lists the eight symbols and says which are drawn with the same stroke', async () => {
+		const page = await openManual('foundations/iconography', { width: 1440, height: 900 });
+		try {
+			const rows = await page.raw.$$eval('section[data-section="status-symbols"] li[data-status]', (items) =>
+				items.map((item) => ({ status: (item as HTMLElement).dataset.status, source: (item as HTMLElement).dataset.source, path: item.querySelector('svg > *')!.outerHTML }))
+			);
+			expect(rows.map((row) => row.status)).toEqual(ORDER);
+			for (const row of rows) expect(row.source, row.status).toBe(STATUS_SYMBOLS[row.status as Status].source);
+			expect(rows.filter((row) => row.source === 'drawn').map((row) => row.status)).toEqual(['running', 'waiting', 'paused']);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});

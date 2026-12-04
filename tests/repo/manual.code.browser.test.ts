@@ -61,6 +61,8 @@ for (const theme of behaviorThemes) {
 				try {
 					const segmented = demo(page, 'pill-and-segmented');
 					await press(segmented.getByRole('button', { name: 'Ver código' }));
+					// The code of an example is asked for when it opens: its tabs show once it has come
+					await segmented.locator('[role="tab"]').first().waitFor();
 					expect(await segmented.locator('[role="tab"]').allTextContents()).toEqual(['Svelte', 'HTML']);
 					expect(await segmented.locator('.t-codeblock-file').textContent()).toBe('PillAndSegmented.svelte');
 					const svelte = await lines(segmented);

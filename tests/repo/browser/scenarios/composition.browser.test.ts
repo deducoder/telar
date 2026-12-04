@@ -154,28 +154,32 @@ describe('a page without a box-sizing reset', () => {
 });
 
 describe('an extended sheet with a section and a field, with the keyboard open', () => {
-	it('keeps the size and the place of the sheet in the section, and the field in sight', async () => {
+	it('keeps the size and the place of the sheet when the section shows in it, and the field in sight', async () => {
 		const page = await openFixture('ExtendedSheetWithSection', phone);
 		try {
 			await page.raw.waitForSelector('.t-sheet');
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
+			const edges = () =>
+				page.evaluate(() => {
+					const { top, bottom, left, right } = document.querySelector('.t-sheet')!.getBoundingClientRect();
+					return { top, bottom, left, right };
+				});
+			const before = await edges();
 			await page.raw.click('#more');
-			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 2 && [...document.querySelectorAll('.t-sheet')].every((one) => one.getAnimations().length === 0));
+			await page.raw.waitForSelector('#inside', { state: 'visible' });
+			await page.raw.waitForFunction(() => [...document.querySelectorAll('.t-sheet')].every((one) => one.getAnimations().length === 0));
+			// The section is shown inside the sheet: it is still the only one, and it did not move.
+			expect(await page.raw.locator('.t-sheet').count()).toBe(1);
+			expect(await edges()).toEqual(before);
 			await page.raw.focus('#inside');
 			await page.cutViewport({ height: 760 - KEYBOARD });
 			await page.raw.waitForTimeout(500);
-			const [sheet, section] = await page.evaluate(() =>
-				[...document.querySelectorAll('.t-sheet')].map((one) => {
-					const { top, bottom, left, right } = one.getBoundingClientRect();
-					return { top, bottom, left, right };
-				})
-			);
-			expect(section.top).toBeCloseTo(sheet.top, 0);
-			expect(section.bottom).toBeCloseTo(sheet.bottom, 0);
-			// The sheet steps aside to the left under its section, so only the section is on the screen.
-			expect(section.left).toBeCloseTo(0, 0);
-			expect(section.right).toBeCloseTo(360, 0);
-			expect(section.bottom).toBeCloseTo(760 - KEYBOARD, 0);
+			// The keyboard does not move the sheet or change its height: only its body makes room for it.
+			const sheet = await edges();
+			expect(sheet.top).toBeCloseTo(before.top, 0);
+			expect(sheet.left).toBeCloseTo(0, 0);
+			expect(sheet.right).toBeCloseTo(360, 0);
+			expect(sheet.bottom).toBeCloseTo(before.bottom, 0);
 			const field = await page.rect('#inside');
 			expect(field.top).toBeGreaterThanOrEqual(0);
 			expect(field.bottom).toBeLessThanOrEqual(760 - KEYBOARD);
@@ -212,8 +216,9 @@ describe('a form in an extended sheet, with its details in a section', () => {
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
 			expect(await page.raw.locator('#more').textContent()).toContain('Detalles');
 			await page.raw.click('#more');
-			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 2 && [...document.querySelectorAll('.t-sheet')].every((one) => one.getAnimations().length === 0));
-			const section = page.raw.locator('.t-sheet').nth(1);
+			await page.raw.waitForSelector('#inside', { state: 'visible' });
+			await page.raw.waitForFunction(() => [...document.querySelectorAll('.t-sheet')].every((one) => one.getAnimations().length === 0));
+			const section = page.raw.locator('.t-sheet');
 			expect(await section.getByLabel('Monto extra', { exact: true }).getAttribute('id')).toBe('inside');
 			expect(await section.getByLabel('Tiempo', { exact: true }).count()).toBe(1);
 			await page.raw.focus('#inside');
@@ -332,7 +337,7 @@ describe('a list of items with a sheet to edit them', () => {
 			await page.raw.waitForSelector('.t-sheet');
 			await settled(page);
 			await page.raw.getByRole('link', { name: /Opciones/ }).tap();
-			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 2);
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Opciones');
 			await settled(page);
 			const section = page.raw.locator('.t-sheet[aria-label="Opciones"]');
 			expect(await section.locator('.t-sheet-head button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')))).toEqual(['Regresar', 'Listo']);
@@ -360,7 +365,7 @@ describe('a list of items with a sheet to edit them', () => {
 			await page.raw.waitForSelector('.t-sheet');
 			await settled(page);
 			await page.raw.getByRole('link', { name: /Opciones/ }).tap();
-			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 2);
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Opciones');
 			await settled(page);
 			const section = page.raw.locator('.t-sheet[aria-label="Opciones"]');
 			await section.getByRole('button', { name: 'Quitar Opción uno' }).tap();

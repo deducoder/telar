@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../shared/hold.js';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 
 	interface Props extends Omit<HTMLButtonAttributes, 'class' | 'type' | 'aria-label' | 'aria-pressed' | 'children'> {

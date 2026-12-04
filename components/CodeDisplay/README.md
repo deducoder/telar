@@ -25,6 +25,10 @@ Muestra un código con su QR, dibujado en el navegador, para leerlo o copiarlo. 
 | `oncopyerror` | `(value: string) => void` |
 | `onopen` | `() => void` |
 
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+
 ## Tests
 
 | Archivo | Qué prueba |

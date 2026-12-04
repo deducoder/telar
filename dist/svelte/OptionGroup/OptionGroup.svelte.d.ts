@@ -1,3 +1,4 @@
+import '../shared/hold.js';
 interface Option {
     value: string;
     label: string;

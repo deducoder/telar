@@ -21,7 +21,7 @@ Después entra en una versión nueva de Telar: para pasarlo a código se declara
 Telar se instala por tag de Git, no por npm. Cada versión es un tag `vX.Y.Z` del repositorio privado `deducoder/telar`.
 
 ```sh
-npm install "git+ssh://git@github.com/deducoder/telar.git#v0.9.0"
+npm install "git+ssh://git@github.com/deducoder/telar.git#v0.10.0"
 ```
 
 En tu máquina basta con tu llave SSH de GitHub con acceso a `deducoder/telar`.
@@ -49,7 +49,7 @@ Si no usas esa acción, carga la llave a mano con `ssh-agent`, también antes de
     npm ci
 ```
 
-La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.9.0"`.
+La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.10.0"`.
 
 El paquete publica solo seis entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js`, `telar/hold.js`, `telar/testing` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
 
@@ -102,9 +102,11 @@ Al mantener presionado un enlace, el navegador abre su menú y, en el iPhone, un
 
 En una computadora el clic derecho abre el menú de cualquier enlace, y el menú pedido con el teclado también.
 
+Ningún control que se toca selecciona su texto al mantenerlo presionado: un botón, una fila, una pestaña, un elemento de navegación, una opción, un `summary`, la etiqueta de una casilla y los enlaces con forma de control. Lo que se tiene que copiar se ofrece con un botón. Una píldora (`t-pill`) y una opción de un control segmentado (`t-seg`) tampoco abren el menú de texto. El texto fuera de los controles (párrafos, títulos, valores, código, enlaces de texto) se selecciona como siempre, y lo que se escribe en un campo también, aunque el campo esté dentro de un control o de una etiqueta.
+
 Para cambiar un enlace, sin tocar los demás: `data-hold="menu"` conserva el menú y `data-hold="none"` lo quita. En los componentes es `hold` (`'menu'` o `'none'`) en cada elemento de `TabBar`, `SideNav` (la cuenta también), `SortableLinks`, `WideRows`, `CommandPalette` y `Menu`; `hold` en `Tracker` y `WalletButton`; `triggerHold` en `Menu`; `langHold` y `historyHold` en `PubHead`, y `closeHold` en `Scanner`. `Fab` pasa `data-hold` a su enlace. Los enlaces de `OnThisPage` no se cambian.
 
-En Safari del iPhone basta con `telar.css`. Chrome en Android necesita además `telar/hold.js`, un script sin dependencias que cancela ese menú solo cuando se pide con el dedo sobre un control. Los componentes que dibujan enlaces ya lo traen. Un producto que usa solo las clases lo carga una vez, como `theme-boot.js`:
+En Safari del iPhone basta con `telar.css` para el menú. Chrome en Android necesita además `telar/hold.js`, un script sin dependencias que cancela ese menú solo cuando se pide con el dedo sobre un control. `hold.js` también hace que el iPhone muestre el estado presionado de cada control: Safari solo pinta `:active` bajo un elemento que escucha `touchstart`, y el script lo escucha en todo el documento, sin frenar el desplazamiento. Cada componente ya lo trae. Un producto que usa solo las clases lo carga una vez, como `theme-boot.js`:
 
 ```html
 <script src="/hold.js" defer></script>
@@ -127,6 +129,16 @@ import ActionSheet from "telar/components/ActionSheet.svelte";
 Textos del producto: `title`, `closeLabel`, `label` y el `label` de cada acción en `actions`. El elemento que lo abre llega por el snippet `trigger`.
 
 Hoja de acciones de pantalla chica. Cada acción lleva `value`, `label`, `danger`, `icon`, `off` y `reason` opcionales; `onselect` recibe el `value`. Una acción con `off` es una opción que ahora no aplica: sigue la misma regla que en Menu. La opción se marca con el cursor encima y al presionarla, en rojo si es `danger`; la elegida sigue marcada mientras la hoja baja, sin que `onselect` espere. Con teclado se ve el anillo de la opción con el foco.
+
+### Badge
+
+```js
+import Badge from "telar/components/Badge.svelte";
+```
+
+Texto del producto: `label` (el texto de la insignia; en la compacta no se ve y es el nombre que dice el lector de pantalla).
+
+Es la misma insignia `t-badge`, no una pieza nueva. Con `status` (`done`, `running`, `waiting`, `scheduled`, `paused`, `failed`, `attention` o `disabled`) lleva el símbolo de su estado, en contorno, y su tono: la forma dice el estado y el color lo refuerza. Sin `status`, `tone` es `neutral` (por omisión), `accent` o `draft`, y ninguno lleva icono. Con `compact` y un `status` se ve solo el símbolo, en su tono y sin fondo (`t-badge--compact`, 24 × 24), con `role="img"` y el `label` como `aria-label`. En una lista de filas que abren su detalle, la fila muestra solo el símbolo (el compacto), al borde derecho antes del chevron; con un cursor, al pasar sobre el símbolo aparece el nombre del estado, y en el teléfono no hay nada que revelar. Donde el elemento se lee (la vista detallada, una tarjeta que se trabaja ahí mismo y una fila que no abre nada) el estado va con su nombre en la línea de detalle: `plain` lo deja sin relleno, en su tono, de 13/18 (`t-badge--plain`). Una forma por lista, y el badge con relleno es solo para lo suelto, como un estado de acento. Los símbolos viven en `components/shared/status.ts`, que también usa `Toast` para ok y error.
 
 ### Board
 
@@ -330,7 +342,7 @@ La pantalla de un flujo (acceso, pasos): tres zonas fijas para que el título y 
 
 `line` es la línea donde empieza el título, desde arriba de la pantalla: `high` 112 (por omisión), `mid` 176 o `short` 240. Es de la pantalla, no de la variante: cada pantalla toma la más baja en la que su variante más alta termina al menos 80 arriba de la acción principal. Sin `textAction` su lugar de 56 se reserva, para que la principal no suba. Un aviso va en el lugar del subtítulo. Un estado usa `t-statehead` como primer elemento del contenido: su título queda en la línea y el icono 64 arriba.
 
-Con el teclado abierto, el contenido sube a la línea 112, y la zona de abajo sube con el teclado sin el pie ni el lugar reservado; se detecta con `visualViewport`. La zona de abajo toma la elevación (en oscuro, el borde) solo mientras el contenido pasa por debajo de la acción principal.
+Con el teclado abierto, el contenido sube a la línea 112, y la zona de abajo se queda en su lugar, con el pie y el lugar reservado, aunque el teclado la tape: nunca sube sobre el contenido. El teclado se detecta con `visualViewport`. La zona de abajo toma la elevación (en oscuro, el borde) solo mientras el contenido pasa por debajo de la acción principal.
 
 ### Layer
 
@@ -474,11 +486,13 @@ Textos del producto: `title`, `closeLabel`, `doneLabel` y `subtitle`, que es opc
 
 Migración: `action` y `headerEnd` ya no existen. Lo que iba en `action` (un `t-btn--primary` a todo el ancho, abajo) ahora es `doneLabel` más `onsubmit`; lo que iba en `headerEnd` se va de la hoja: sus acciones pasan al menú de la fila del elemento o al cuerpo; solo en una hoja sin check, una acción sobre lo que muestra puede ir en la cabecera con `headAction`.
 
-Se mueve como dicta la tabla Movement de 05b Sheets, con los valores de los tokens de movimiento: sube desde abajo en 400 ms, baja en 200 ms, una sección entra por la derecha en 400 ms mientras la hoja se hace a un lado, crecer usa los mismos 400 ms (una hoja de escritorio o una sección que cambia de alto tiene ya su caja nueva y un recorte, `clip-path`, descubre el tamaño: desde el borde de abajo si está pegada a él y desde el centro si está centrada; el alto nunca se anima), y una hoja soltada antes del punto de cierre regresa en 400 ms con `--spring` (un rebote de 3 %), mientras que jalarla hacia arriba se mueve solo una cuarta parte del dedo, y con menos movimiento todo es un fundido de 120 ms. En desktop el panel centrado aparece con un fundido y sube 8 px en 200 ms, y se va con un fundido de 200 ms. La hoja y la hoja de acciones del teléfono salen en 260 ms (`--motion-exit`) con `--ease-exit`, que sigue acelerando y sale más rápido de lo que entra, y lo hacen desde donde quedaron si se soltaron lejos; todo lo demás que sale usa `--ease-in` en 200 ms: arranca despacio y acelera. El diálogo se mueve así en cualquier pantalla, y la hoja de acciones en móvil se mueve como la hoja.
+Se mueve como dicta la tabla Movement de 05b Sheets, con los valores de los tokens de movimiento: sube desde abajo en 400 ms, baja en 200 ms, una sección entra por la derecha en 400 ms mientras la hoja se hace a un lado, crecer usa los mismos 400 ms (una hoja de escritorio o una sección que cambia de alto tiene ya su caja nueva y un recorte, `clip-path`, descubre el tamaño: desde el borde de abajo si está pegada a él y desde el centro si está centrada; el alto nunca se anima), y una hoja soltada antes del punto de cierre regresa en 400 ms con `--spring` (un rebote de 3 %), mientras que jalarla hacia arriba se mueve solo una cuarta parte del dedo, y con menos movimiento todo es un fundido de 120 ms. En desktop el panel centrado aparece con un fundido y sube 8 px en 200 ms, y se va con un fundido de 200 ms. La hoja y la hoja de acciones del teléfono salen en 260 ms (`--motion-exit`) con `--ease-exit`, que sigue acelerando y sale más rápido de lo que entra, y lo hacen desde donde quedaron si se soltaron lejos; todo lo demás que sale usa `--ease-in` en 200 ms: arranca despacio y acelera. El diálogo se mueve así en cualquier pantalla, y la hoja de acciones en móvil se mueve como la hoja. Dentro de la hoja, al entrar a una sección o regresar, el contenido que se va sale con `--motion-fast` antes de que entre el nuevo con `--motion-base`, sin cambiar el tamaño del texto; el subtítulo entra `--motion-stagger` después del título; la X se vuelve flecha y la flecha X en tres barras del mismo grosor y al terminar es su icono de Material Symbols; y la acción de la cabecera aparece o se va con un fundido y una escala corta, o se queda donde está. Nada de esto se reproduce al abrir la hoja, un toque lo corta y deja la hoja en el último estado pedido, y con menos movimiento solo hay fundido, sin desplazamientos ni cambios de forma.
+
+En un teléfono, una hoja a media altura en reposo va desde su borde de arriba hasta el borde de abajo de la pantalla, sin `transform`, y la barra inferior de Safari en el iPhone toma su color, como con una hoja extendida. Mientras algo la mueve (un dedo, crecer, una sección que la hace a un lado o cerrarse) es la caja de una hoja extendida bajada con `transform`, que en la pantalla se ve igual, y al terminar de moverse vuelve a su lugar en reposo. Con el teclado abierto conserva esa caja.
 
 Una hoja con `section` regresa con una flecha (`arrow_back`) en lugar de la X, y su nombre accesible es `backLabel`, "Regresar" si no se pasa. Su check lo nombra el producto con `doneLabel` (por ejemplo "Listo"; Telar no trae ese texto): al tocarlo la sección regresa a la hoja con lo elegido o escrito, sin necesitar `onsubmit` (si lo hay, se llama antes de regresar), y el check de la hoja de abajo guarda todo. Si `onsubmit` de la sección pone `busy`, regresa cuando termina de guardar. El envío de una hoja nunca llega a un formulario que la contiene (la hoja de abajo o un formulario de la página): cada hoja envía solo lo suyo. Con una hoja debajo, en el teléfono ocupa la misma altura y el mismo lugar que la hoja de la que sale, media o extendida; entra desde la derecha sin que cambien la altura ni el velo, y al regresar la hoja sigue a la altura en que estaba.
 
-En un teléfono, con el teclado abierto, la hoja sube su borde inferior lo que el teclado tapa (lo calcula con `visualViewport`), así que el campo enfocado y la acción siguen a la vista; al cerrarse el teclado vuelve a su lugar. La hoja y su velo siguen el borde inferior de la pantalla visible en las dos direcciones y por cualquier cantidad: hacia arriba con el teclado o la barra del navegador, y hacia abajo cuando la pantalla visible termina más abajo que el layout.
+En un teléfono, al abrir, cambiar o cerrar el teclado, la hoja extendida o a media altura, y una sección sobre ella, no cambian de lugar ni de altura, y su cabecera se ve completa. Lo que tapa el teclado se mide con `visualViewport` contra la pantalla más alta vista con la hoja abierta, porque Safari también reduce `innerHeight` y desplaza la vista. Más de 150 tapados es el teclado; menos es la barra del navegador, y con ella la hoja y su velo siguen el borde inferior de la pantalla visible en las dos direcciones: hacia arriba cuando la barra aparece y hacia abajo cuando la pantalla visible termina más abajo que el layout. Con el teclado abierto, el cuerpo de la hoja deja abajo el lugar que tapa el teclado y solo él se desplaza, suave y lo justo, para que el campo en el que se escribe se vea completo entre la cabecera y el teclado, también al pasar a otro campo con las flechas del teclado. Para que la página de atrás no se vea moverse, un toque en un campo sin foco le da el foco sin que el navegador desplace la vista (el cuerpo sale de la vista ese momento y vuelve en el siguiente cuadro); un toque en el campo que ya tiene el foco es del navegador, para que el cursor se mueva. Mientras el teclado está abierto, un dedo que se mueve fuera del cuerpo no mueve nada. Una sección abierta desde la página, sin hoja debajo, sube su borde inferior lo que tapa el teclado, sin bajar nunca del layout.
 
 `size` es `half` o `full`. Con `busy` (la acción de la hoja está guardando) no cierra: la X lleva `aria-disabled` y ni ella, ni Escape, ni el velo, ni el arrastre cierran hasta que termine. Con `dirty` pregunta antes de cerrar; esa pregunta usa `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`, que vienen en español ("¿Descartar los cambios?", "Descartar", "Seguir editando") y el producto puede cambiar.
 
@@ -556,6 +570,16 @@ La navegación lateral de escritorio (`t-sidenav`), dentro de `DesktopShell`. Ab
 
 Sin `collapsed`, la navegación nace abierta desde 1280 y plegada de 1024 a 1279, salvo que haya una elección guardada en `storageKey` en este dispositivo; solo el botón guarda la elección. Un producto que fija `collapsed` (por ejemplo para dar lugar a un panel lateral y devolverla como estaba al cerrarlo) no guarda nada, y `collapsed` se puede enlazar con `bind:`. Plegar o abrir no anima el ancho (12 Motion): el ancho nuevo rige desde el primer cuadro, lo que está a su lado ya está donde terminará, y un recorte (`clip-path`, 200 ms con `--ease-out`) va del ancho que tenía al que tiene; al plegar, la caja anterior se mantiene hasta que el recorte la lleva a 72. El ancho que tenía se mide justo antes de cambiar y no al montar, porque Safari puede montar la pantalla antes de aplicar sus estilos. Con movimiento reducido el ancho cambia sin animación.
 
+### LinkSelector
+
+```js
+import LinkSelector from "telar/components/LinkSelector.svelte";
+```
+
+Textos del producto: `label` y el `label` de cada enlace en `links`.
+
+Un control segmentado hecho de enlaces, para cambiar entre páginas hermanas sin escribir CSS. Cada enlace lleva `href` y `label`. `current` es el índice del enlace de la página que se ve: ese enlace lleva `aria-current="page"` y el indicador está sobre él. Sin `current`, en una página que no es de ninguno de sus enlaces, no hay indicador. Sin JavaScript la página la dibuja el servidor y su enlace ya sale marcado. Si sus textos no caben, como en un teléfono de 320 px, cada texto se lee completo en una línea, el selector se desplaza de lado y el enlace marcado queda a la vista. Un producto que usa solo las clases envuelve el `t-seg` en un `<nav class="t-seg-scroll">`. Cada página crea su propio selector y aun así, al elegir otro enlace con un toque o un clic simple, el indicador de la página nueva se desliza desde el enlace de la página anterior: el selector guarda en la sesión el enlace que deja. El deslizamiento entre páginas es el de la navegación del router del producto, dentro del mismo documento. Con una carga completa que dibuja el servidor, el indicador ya viene pintado en su lugar y ahí se queda. Si se llega desde una página sin selector o se abre la página directamente, también aparece ya en su lugar. Un clic con una tecla modificadora abre el enlace en otra pestaña y no se recuerda. Un selector que sigue en pantalla mientras cambia la página (un layout que lo conserva) desliza su indicador él mismo y olvida lo que había guardado. Dos enlaces pueden llevar a la misma dirección. El indicador no lleva `view-transition-name`, así que con las transiciones entre páginas del navegador no se queda sobre una página sin selector. Tocar el enlace marcado en su propia página (la misma ruta y la misma query; el hash no cuenta) sube al inicio (el de `scroller`, si el producto lo da); tocarlo desde una página por debajo de la suya vuelve a la página del enlace. Con una tecla modificadora o con otro botón, el clic se deja al navegador.
+
 ### TabBar
 
 ```js
@@ -606,7 +630,7 @@ Texto del producto: `toast`, un objeto con `id`, `tone` (`ok`, `info` o `error`)
 
 Se cierra solo a los 4 s, o a los 6 s si tiene Deshacer. Se pausa con el puntero o el foco encima. `ondismiss` recibe el `id`; el producto tiene un solo `toast` a la vez, o `null`.
 
-En el teléfono se maneja con el dedo (07c Toast, Gestures). Mantener presionado el toast detiene su tiempo y muestra el estado presionado (`is-held`, el de 05 Interaction states); al soltarlo vuelve a contar lo que le quedaba, con un mínimo de 2 s. Deslizarlo hacia arriba lo quita: el gesto empieza tras 8 px de movimiento, así que tocar Deshacer con un poco de temblor sigue siendo un toque; luego sigue al dedo 1:1 hacia arriba y hacia abajo se resiste (avanza un tercio, 12 px como máximo). Se quita si sube 32 px o si se suelta a más de 0.5 px/ms hacia arriba: sigue subiendo y se desvanece con `--motion-exit` y `--ease-exit`. Si no llega, regresa a su lugar con `--spring` y vuelve a contar, con un mínimo de 2 s; se puede volver a tomar mientras regresa. Quitarlo con el gesto es aceptar lo hecho, igual que dejar que se acabe el tiempo: llama a `ondismiss` y nunca a `onundo`; solo el botón Deshacer deshace. Con movimiento reducido sigue al dedo, porque lo mueve la persona; al quitarse solo se desvanece (120 ms) y al regresar no rebota.
+En el teléfono se maneja con el dedo (07c Toast, Gestures). Mantener presionado el toast detiene su tiempo y muestra el estado presionado (`is-held`, el de 05 Interaction states); al soltarlo vuelve a contar lo que le quedaba, con un mínimo de 2 s. Deslizarlo hacia arriba lo quita: el gesto empieza tras 8 px de movimiento, así que tocar Deshacer con un poco de temblor sigue siendo un toque; luego sigue al dedo 1:1 hacia arriba y hacia abajo se resiste (avanza un tercio, 12 px como máximo). Se quita si sube 32 px o si se suelta a más de 0.5 px/ms hacia arriba: sigue subiendo y se desvanece con `--motion-exit` y `--ease-exit`. Si no llega, regresa a su lugar con `--spring` y vuelve a contar, con un mínimo de 2 s; se puede volver a tomar mientras regresa. Quitarlo con el gesto es aceptar lo hecho, igual que dejar que se acabe el tiempo: llama a `ondismiss` y nunca a `onundo`; solo el botón Deshacer deshace. Con movimiento reducido sigue al dedo, porque lo mueve la persona; al quitarse solo se desvanece (120 ms) y al regresar no rebota. Mientras el dedo lo tiene, regresa o se va, el toast no es `position:fixed`: queda en el mismo punto de la pantalla, colocado en lo que lo contiene (la página o una caja del producto), y vuelve a ser fijo al quedar en su lugar. Así Safari del iPhone no pinta su barra de estado con el color del toast al llegar arriba.
 
 En escritorio no hay gestos con el mouse: se detiene con el puntero encima o con el foco, como siempre. El gesto es un atajo: el lector de pantalla lo anuncia con `role="status"` (`alert` si es de error) y Deshacer se alcanza con el foco.
 
@@ -684,7 +708,7 @@ Ofrece "Agregar a Google Wallet" bajo la tarjeta con el botón oficial de Google
 
 ## Public and internal pieces
 
-`styles/pieces.json` dice de cada clase `t-*` de `telar.css` si es `public` o `internal`. Pública es la que un producto escribe en su marcado, tal como la muestran los ejemplos del manual y este README; interna es la que solo dibujan los componentes o sus propias piezas, y no se usa en el marcado ni en las pruebas del producto. Telar solo promete mantener lo público: lo interno puede cambiar o desaparecer sin migración. Una clase de `telar.css` que falte en `pieces.json` o no diga cuál es hace fallar `npm test` y la nombra. Un producto puede personalizar los tokens (las variables de `tokens.css`) y los niveles de las capas (`--z-bar`, `--z-sheet`, `--z-dialog` y `--z-toast`); todo lo demás puede cambiar sin migración. El manual lo muestra en Foundations, Public API, que lee `pieces.json` y los tokens al construirse.
+`styles/pieces.json` dice de cada clase `t-*` de `telar.css` si es `public` o `internal`. Pública es la que un producto escribe en su marcado, tal como la muestran los ejemplos del manual y este README; interna es la que solo dibujan los componentes o sus propias piezas, y no se usa en el marcado ni en las pruebas del producto. Telar solo promete mantener lo público: lo interno puede cambiar o desaparecer sin migración. Una clase de `telar.css` que falte en `pieces.json` o no diga cuál es hace fallar `npm test` y la nombra. Un producto puede personalizar los tokens (las variables de `tokens.css`) y los niveles de las capas (`--z-bar`, `--z-sheet`, `--z-dialog` y `--z-toast`; subir solo `--z-sheet` basta, porque el diálogo y la paleta quedan un nivel arriba de la hoja y el Toast, otro más arriba, y `--z-dialog` o `--z-toast` solo se definen para fijar un nivel propio); todo lo demás puede cambiar sin migración. El manual lo muestra en Foundations, Public API, que lee `pieces.json` y los tokens al construirse.
 
 Qué cambia en cada versión está en `CHANGELOG.md` y en la página Changes del manual, que se dibuja de ese mismo archivo. Antes de subir de versión, lee sus listas Changed, Breaking y Deprecated: cada cambio de Changed y de Breaking dice `Antes:`, `Después:` y `Revisa:`. `tests/repo/changelog.test.ts` falla si a una versión le falta una de las cuatro listas, si un cambio no dice las tres cosas o si la versión de `package.json` no tiene su sección; al publicar una versión, `## Unreleased` pasa a ser su `## vX.Y.Z`.
 
@@ -702,13 +726,15 @@ npx telar-check src tests
 
 Por cada uso dice el archivo, la línea, el nombre y qué usar en su lugar: clases, tokens, props, ids de acento y de par tipográfico y archivos del paquete que Telar quitó o deprecó, y las piezas internas que el producto usa en su marcado, su CSS o sus pruebas. Una pieza interna no tiene reemplazo: se quita. Lee los archivos `.svelte`, `.html`, `.css`, `.scss`, `.sass`, `.less`, `.pcss`, `.postcss`, `.styl`, `.js`, `.ts`, `.jsx`, `.tsx`, `.vue`, `.astro`, `.svx` y `.mdx`, también en carpetas enlazadas; no entra a `node_modules`, `.svelte-kit` ni `.git`, ni a las carpetas `dist` y `build` que estén junto a un `package.json`; y no cambia ningún archivo.
 
+También dice cada campo que está dentro de un grupo (`t-field` dentro de `t-group`, o un componente de Telar que dibuja un campo, como `PasswordField`), en los `.svelte` y los `.html`: un campo va suelto o en una tarjeta (`t-card`). Ese estilo está deprecado y se quita en v0.11.0.
+
 | Termina con | Cuando |
 | --- | --- |
 | `0` | no hay nada que cambiar |
 | `1` | hay usos que cambiar, así que un CI se detiene |
 | `2` | no pudo revisar: no se le dijo qué, una ruta no existe o un `.svelte` no se puede leer |
 
-No ve las props que viajan en `{...props}`, los nombres que el código arma al vuelo (`` `t-btn--${variant}` ``) ni las props que pasan por un componente propio que envuelve al de Telar. Las props solo se buscan en los `.svelte` que importan el componente desde `telar/components/`. Como compara texto, un comentario que nombra una clase también aparece. Lo quitado está en `check/removed.json`; una prueba falla si algo de Breaking del `CHANGELOG.md` no está ahí. Un prop que solo cambia de tipo se anota con `{ "retyped": true }` y no se lista, porque sigue existiendo.
+No ve las props que viajan en `{...props}`, los nombres que el código arma al vuelo (`` `t-btn--${variant}` ``) ni las props que pasan por un componente propio que envuelve al de Telar. Las props solo se buscan en los `.svelte` que importan el componente desde `telar/components/`. Un campo cuenta como agrupado solo si es hijo del grupo, también a través de `{#if}`, `{#each}`, `{#key}` y `{#await}`; no ve el grupo que da una expresión o `class:t-group={x}`, y un archivo con grupo que no se puede leer como Svelte (una plantilla de otra herramienta) no se revisa por campos, aunque sí por lo demás. Como compara texto, un comentario que nombra una clase también aparece. Lo quitado está en `check/removed.json`; una prueba falla si algo de Breaking del `CHANGELOG.md` no está ahí. Un prop que solo cambia de tipo se anota con `{ "retyped": true }` y no se lista, porque sigue existiendo.
 
 ## Test your product
 
@@ -744,17 +770,18 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Pieza | Clases |
 | --- | --- |
 | Icon | `t-ico`, `t-ico--20`, `t-ico--brand` |
-| Button | `t-btn`, `t-btn--primary`, `t-btn--secondary`, `t-btn--destructive`, `t-btn--text`, `t-btn--danger`, `t-btn--icon`, `t-btn--small`, `t-btn--block`, `t-btn--float` |
-| Icon button | `t-iconbtn`, `t-iconbtn--primary`, `t-iconbtn--solid`, `t-iconbtn--plain`, `t-iconbtn--danger`, `t-iconbtn--float` |
+| Button | `t-btn`, `t-btn--primary`, `t-btn--tonal`, `t-btn--secondary`, `t-btn--destructive`, `t-btn--text`, `t-btn--danger`, `t-btn--icon`, `t-btn--small`, `t-btn--block`, `t-btn--float` |
+| Icon button | `t-iconbtn`, `t-iconbtn--primary`, `t-iconbtn--secondary`, `t-iconbtn--solid`, `t-iconbtn--plain`, `t-iconbtn--danger`, `t-iconbtn--float`, `t-iconbtn--large` |
 | Link | `t-link`, `t-link--inline` |
 | Field and input | `t-field`, `t-input` |
 | Public page header | `t-pubhead` |
 | Docs top bar | `t-topbar`, `t-topbar-brand`, `t-topbar--compact`, `t-search` |
-| Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--success`, `t-badge--warning`, `t-badge--muted` |
+| Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--success`, `t-badge--warning`, `t-badge--muted`, `t-badge--compact`, `t-badge--plain` |
 | Skeleton | `t-skel`, `t-skel--line` |
 | Meter | `t-meter`, `t-meters` |
 | Card | `t-card`, `t-card--anil`, `t-card--teja`, `t-card--encino`, `t-card--photo` |
 | Card with actions | `t-card--act`, `t-card-head`, `t-card-foot` |
+| Compact card | `t-card--compact` |
 | Row | `t-row` |
 | Row that opens its item | `t-row--open`, `t-row-open` |
 | Locked row | `t-row--locked`, `t-lock` |
@@ -784,6 +811,8 @@ El marcado de cada pieza (qué elemento lleva cada clase y qué atributos de acc
 La fila que abre su elemento (`t-row t-row--open`, 05b Sheets, "Options live in the row") es una pieza CSS: un `div.t-row` con, primero, el botón del nombre (`button.t-row-open`, con el nombre y su `small`, que es también su nombre accesible) y, al final, el botón de opciones (`t-iconbtn t-iconbtn--plain`, que en un producto es el disparador de un `ActionSheet`). Todo el alto y el ancho de la fila es área de toque del botón del nombre (un `::after` lo estira sobre la fila), y solo lo interactivo de la fila (el botón de opciones y cualquier otro botón, enlace o campo) queda por encima: tocarlo hace lo suyo y nunca abre el elemento, mientras que tocar una miniatura, un precio o una insignia sí lo abre. Se ve al pasar el puntero, al presionar y con foco como una fila que lleva a otra pantalla (`a.t-row`), con el contorno de 1.5 dentro de la fila entera.
 
 La fila y la tarjeta con foto que venden (04 Lists y 05 Surfaces, v140) son piezas CSS: miniatura de 48 o `t-thumb-empty` si la lista tiene fotos y ese elemento no, nombre en una línea (con puntos suspensivos, la excepción de la regla de no cortar texto), insignias bajo el nombre, precio a la derecha antes de agregar (17/24, 500, cifras tabulares; el anterior tachado debajo con `s`) y agregar como `t-iconbtn t-iconbtn--primary` de 44. La tarjeta reserva dos renglones para el nombre, pone el precio a la izquierda y agregar a la derecha, y las insignias en `t-card-tag` sobre la foto a 8. No disponible: insignia `t-badge--muted`, `is-off` en el precio y un chevron en lugar de agregar. Agregar es la excepción con nombre a un solo destino por tarjeta: sin opciones obligatorias agrega uno con lo predeterminado y el producto lo confirma con un Toast; con opciones obligatorias abre la hoja del elemento, y tocar fuera de agregar la abre también. Qué elementos muestran agregar es del producto.
+
+La tarjeta compacta (`t-card t-card--compact`) agrupa un conjunto de campos que se repite: lleva su título dentro, en `t-card-head` y en la voz del texto (500 16/22, como una fila), y sus campos sueltos debajo, nunca dentro de un grupo. Cada conjunto va en su propia tarjeta, también cuando hay uno solo.
 
 La descripción de la tarjeta con foto y acción (`p.t-card-desc`, 14/20 en el color tenue) se corta en un renglón. La tarjeta ancha (`t-card t-card--photo t-card--sell t-card--wide`, 05d Photo cards, "Wide card") es para un elemento que vale por sí solo y va arriba, a todo el ancho: foto 3:2, nombre en un renglón y descripción hasta en dos, y en su pie, a la derecha del dato, un botón de texto (`t-btn t-btn--primary t-btn--small`, de 44) con el verbo de su acción en lugar del icono de la cuadrícula. Con dos o más elementos que destacar, el producto usa la fila de destacados en lugar de la tarjeta ancha. El encabezado de la sección que lleva la tarjeta ancha puede decir hasta cuándo vale: un `span` en `t-sechead`, a la derecha del título, en 13/18 y el color tenue, con el texto que da el producto ("Hasta las 17:00").
 

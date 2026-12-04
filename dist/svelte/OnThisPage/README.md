@@ -19,7 +19,7 @@
 
 ## Internal pieces
 
-- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Sheet`: la lista en la forma compacta
 - `on-this-page`: decide cuál es la sección a la vista
 

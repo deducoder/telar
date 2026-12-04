@@ -42,6 +42,7 @@
 		<h2>What a product can customize</h2>
 		<p>Un producto puede cambiar los tokens, que son las variables de <code>tokens.css</code>, y los niveles de las capas. Todo lo demás puede cambiar sin migración.</p>
 		<h3>Layers</h3>
+		<p data-layers-note>Subir <code>--z-sheet</code> basta: el diálogo y la paleta quedan un nivel arriba de la hoja y el Toast, un nivel arriba del diálogo. <code>--z-dialog</code> y <code>--z-toast</code> solo se definen para fijar un nivel propio; sin ellos se calculan a partir de <code>--z-sheet</code>.</p>
 		<ul class="chips">
 			{#each levels as name (name)}
 				<li data-variable={name}><code>{name}</code></li>

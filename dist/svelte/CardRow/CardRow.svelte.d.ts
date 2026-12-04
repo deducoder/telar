@@ -1,3 +1,4 @@
+import '../shared/hold.js';
 import type { Snippet } from 'svelte';
 interface Props {
     /** What the row is for a screen reader, like "Destacados". */

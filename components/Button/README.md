@@ -8,7 +8,7 @@ Además acepta los atributos de `<button>`, menos `class`, `disabled`, `children
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `variant` | `'primary' \| 'secondary' \| 'destructive' \| 'text'` | `'primary'` | |
+| `variant` | `'primary' \| 'tonal' \| 'secondary' \| 'destructive' \| 'text'` | `'primary'` | |
 | `block` | `boolean` | `false` | |
 | `small` | `boolean` | `false` | |
 | `busy` | `boolean` | `false` | |
@@ -19,6 +19,10 @@ Además acepta los atributos de `<button>`, menos `class`, `disabled`, `children
 | Snippet | |
 |---|---|
 | `children` | obligatorio |
+
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 
 ## Tests
 

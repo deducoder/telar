@@ -6,13 +6,19 @@ afterAll(closeHarness);
 const phone = { width: 360, height: 760, touch: true } as const;
 type Page = Awaited<ReturnType<typeof openFixture>>;
 
-const boxes = (page: Page) =>
+const frame = (page: Page) =>
 	page.evaluate(() => {
-		const rect = (label: string) => {
-			const r = (document.querySelector(`.t-sheet[aria-label="${label}"]`) ?? document.body).getBoundingClientRect();
-			return { top: Math.round(r.top * 10) / 10, height: Math.round(r.height * 10) / 10, left: Math.round(r.left) };
+		const sheets = Array.from(document.querySelectorAll('.t-sheet'));
+		const r = sheets[0].getBoundingClientRect();
+		return {
+			sheets: sheets.length,
+			veils: document.querySelectorAll('.t-veil').length,
+			top: Math.round(r.top * 10) / 10,
+			height: Math.round(r.height * 10) / 10,
+			left: Math.round(r.left),
+			title: sheets[0].querySelector('.t-sheet-head h4')!.textContent,
+			slidingIn: sheets.some((sheet) => sheet.hasAttribute('data-from'))
 		};
-		return { sheet: rect('Title'), section: rect('Section') };
 	});
 
 const settle = (page: Page) =>
@@ -26,19 +32,31 @@ async function openSection(page: Page, size: 'half' | 'full') {
 		await settle(page);
 	}
 	await page.raw.click('#open-section');
+	await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Section');
 	await settle(page);
 }
 
 for (const size of ['half', 'full'] as const) {
 	describe(`a section of a ${size} sheet on a phone`, () => {
-		it('takes the same height and place as its sheet', async () => {
+		it('keeps the frame of the sheet: one sheet and one veil, in the same place and with the same height, and nothing slides over it', async () => {
 			const page = await openFixture('SheetMotionFixture', phone);
 			try {
-				await openSection(page, size);
-				const { sheet, section } = await boxes(page);
-				expect(section.top).toBe(sheet.top);
-				expect(section.height).toBe(sheet.height);
-				expect(section.left).toBe(0);
+				await page.raw.click('#open');
+				await settle(page);
+				if (size === 'full') {
+					await page.raw.click('#grow');
+					await settle(page);
+				}
+				const before = await frame(page);
+				await page.raw.click('#open-section');
+				await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Section');
+				await settle(page);
+				const inside = await frame(page);
+				expect(inside).toEqual({ ...before, title: 'Section' });
+				expect(inside.sheets).toBe(1);
+				expect(inside.veils).toBe(1);
+				expect(inside.slidingIn).toBe(false);
+				expect(inside.left).toBe(0);
 			} finally {
 				await page.close();
 			}
@@ -47,14 +65,19 @@ for (const size of ['half', 'full'] as const) {
 		it('leaves the sheet at the height it had when it goes back', async () => {
 			const page = await openFixture('SheetMotionFixture', phone);
 			try {
-				await openSection(page, size);
-				const before = (await boxes(page)).sheet;
-				await page.raw.getByRole('button', { name: 'Back' }).click();
+				await page.raw.click('#open');
 				await settle(page);
-				const after = (await boxes(page)).sheet;
-				expect(after.top).toBe(before.top);
-				expect(after.height).toBe(before.height);
-				expect(after.left).toBe(0);
+				if (size === 'full') {
+					await page.raw.click('#grow');
+					await settle(page);
+				}
+				const before = await frame(page);
+				await page.raw.click('#open-section');
+				await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Section');
+				await page.raw.getByRole('button', { name: 'Back' }).click();
+				await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Title');
+				await settle(page);
+				expect(await frame(page)).toEqual(before);
 			} finally {
 				await page.close();
 			}
@@ -71,15 +94,15 @@ describe('the check of a section', () => {
 		try {
 			await settled(page);
 			await page.raw.click('#more');
-			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 2);
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Options');
 			await settled(page);
-			const section = page.raw.locator('.t-sheet[aria-label="Options"]');
+			const section = page.raw.locator('.t-sheet');
 			expect(await section.locator('.t-sheet-head .t-iconbtn--primary').getAttribute('aria-label')).toBe('Done');
 			expect(await section.getByRole('button', { name: 'Back' }).count()).toBe(1);
 			await section.getByLabel('Two').check();
 			await section.getByLabel('Three').check();
 			await section.getByRole('button', { name: 'Done' }).click();
-			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 1);
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Item');
 			expect(await saved(page)).toEqual([]);
 			expect(await page.raw.locator('#summary').textContent()).toBe('Two, Three');
 			await page.raw.getByRole('button', { name: 'Save' }).click();
@@ -89,16 +112,18 @@ describe('the check of a section', () => {
 		}
 	});
 
+	const title = (page: Page) => page.raw.locator('.t-sheet-head h4').textContent();
+
 	it('tells the product it was pressed, and keeps the sheet open under it', async () => {
 		const page = await openFixture('SheetChooseFixture', phone);
 		try {
 			await settled(page);
 			await page.raw.click('#more');
-			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 2);
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Options');
 			await settled(page);
 			await page.raw.getByRole('button', { name: 'Done' }).click();
-			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 1);
-			expect(await page.raw.locator('.t-sheet[aria-label="Item"]').count()).toBe(1);
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Item');
+			expect(await page.raw.locator('.t-sheet').count()).toBe(1);
 			expect(await page.evaluate<number>(`window.__done`)).toBe(1);
 		} finally {
 			await page.close();
@@ -110,13 +135,13 @@ describe('the check of a section', () => {
 		try {
 			await settled(page);
 			await page.raw.click('#more');
-			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 2);
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Options');
 			await settled(page);
 			await page.raw.getByRole('button', { name: 'Done' }).click();
 			await page.raw.waitForTimeout(200);
-			expect(await page.raw.locator('.t-sheet').count()).toBe(2);
-			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 1, undefined, { timeout: 3000 });
-			expect(await page.raw.locator('.t-sheet[aria-label="Item"]').count()).toBe(1);
+			expect(await title(page)).toBe('Options');
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Item', undefined, { timeout: 3000 });
+			expect(await page.raw.locator('.t-sheet').count()).toBe(1);
 		} finally {
 			await page.close();
 		}

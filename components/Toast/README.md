@@ -16,7 +16,9 @@ Aviso breve que se va solo y puede ofrecer deshacer.
 
 ## Internal pieces
 
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/motion`: lee las duraciones y los tokens de movimiento
+- `shared/status`: guarda el símbolo de ok y de error, el mismo del badge de hecho y de falló
 - `toast-drag`: decide si un toast arrastrado se va o regresa
 
 ## Tests
@@ -28,3 +30,4 @@ Aviso breve que se va solo y puede ofrecer deshacer.
 | `tests/Toast.browser.test.ts` | el dibujo con deshacer y su nivel entre las capas |
 | `tests/Toast.motion.browser.test.ts` | su movimiento al soltarlo y al irse |
 | `tests/Toast.touch.browser.test.ts` | los gestos con el dedo |
+| `tests/Toast.drag.browser.test.ts` | que no sea fijo mientras el dedo lo tiene, en el mismo punto de la pantalla |

@@ -40,6 +40,11 @@ function show(props: Record<string, unknown> = {}) {
 
 const sheets = () => Array.from(document.querySelectorAll<HTMLElement>('.t-sheet'));
 const sheet = () => sheets()[0];
+const head = () => sheet().querySelector('.t-sheet-head')!;
+const title = () => head().querySelector('h4')!.textContent;
+const back = () => head().firstElementChild as HTMLElement;
+const panes = () => Array.from(sheet().querySelectorAll<HTMLElement>(':scope > .body, :scope > form > .body'));
+const shown = () => panes().filter((pane) => pane.style.display !== 'none' && pane.parentElement!.style.display !== 'none');
 const pointer = (type: string, y: number, target: Element) => {
 	target.dispatchEvent(new MouseEvent(type, { clientY: y, bubbles: true }));
 	flushSync();
@@ -207,48 +212,62 @@ describe('Sheet', () => {
 		expect(first.onclose).toHaveBeenCalledTimes(1);
 	});
 
-	it('enters a section from the right, up to two deep', () => {
+
+	it('shows a section inside the sheet that is open, up to two deep: one sheet, one veil, and only the head and the content change', () => {
 		show({ title: 'Base' });
-		const one = show({ title: 'One', section: true });
+		show({ title: 'One', section: true });
+		expect(sheets()).toHaveLength(1);
+		expect(document.querySelectorAll('.t-veil')).toHaveLength(1);
+		expect(sheet().hasAttribute('data-from')).toBe(false);
+		expect(title()).toBe('One');
+		expect(sheet().getAttribute('aria-label')).toBe('One');
+		expect(panes()).toHaveLength(2);
 		show({ title: 'Two', section: true });
-		expect(sheets().map((s) => s.getAttribute('aria-label'))).toEqual(['Base', 'One', 'Two']);
-		expect(sheets()[1].getAttribute('data-from')).toBe('right');
+		expect(sheets()).toHaveLength(1);
+		expect(title()).toBe('Two');
+		expect(panes()).toHaveLength(3);
+		expect(shown()).toHaveLength(1);
 		show({ title: 'Three', section: true });
-		expect(sheets().map((s) => s.getAttribute('aria-label'))).toEqual(['Base', 'One', 'Three']);
-		void one;
+		expect(sheets()).toHaveLength(1);
+		expect(title()).toBe('Three');
+		expect(panes()).toHaveLength(3);
 	});
 
 	it('goes back from a section with an arrow named "Regresar", and keeps the X for a sheet that is not a section', () => {
 		show({ title: 'Base' });
+		const close = back().querySelector('path')!.getAttribute('d');
+		expect(back().getAttribute('aria-label')).toBe('Close');
 		show({ title: 'Hours', section: true });
-		const back = sheets()[1].querySelector('.t-sheet-head')!.firstElementChild as HTMLElement;
-		expect(back.getAttribute('aria-label')).toBe('Regresar');
-		expect(back.querySelector('path')?.getAttribute('d')).toBe('m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z');
-		const base = sheets()[0].querySelector('.t-sheet-head')!.firstElementChild as HTMLElement;
-		expect(base.getAttribute('aria-label')).toBe('Close');
-		expect(base.querySelector('path')?.getAttribute('d')).not.toBe(back.querySelector('path')?.getAttribute('d'));
+		expect(back().getAttribute('aria-label')).toBe('Regresar');
+		expect(back().querySelector('path')?.getAttribute('d')).toBe('m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z');
+		expect(back().querySelector('path')?.getAttribute('d')).not.toBe(close);
 	});
 
 	it('lets a product name the back arrow of a section', () => {
 		show({ title: 'Base' });
 		show({ title: 'Hours', section: true, backLabel: 'Back' });
-		expect(sheets()[1].querySelector('.t-sheet-head')!.firstElementChild?.getAttribute('aria-label')).toBe('Back');
+		expect(back().getAttribute('aria-label')).toBe('Back');
 	});
 
-	it('closes the section when the arrow is pressed', () => {
-		show({ title: 'Base' });
+	it('closes the section, not the sheet, when the arrow is pressed', () => {
+		const base = show({ title: 'Base' });
 		const { onclose } = show({ title: 'Hours', section: true });
-		(sheets()[1].querySelector('.t-sheet-head')!.firstElementChild as HTMLElement).click();
+		back().click();
 		flushSync();
 		expect(onclose).toHaveBeenCalledTimes(1);
+		expect(base.onclose).not.toHaveBeenCalled();
+		expect(sheets()).toHaveLength(1);
+		expect(title()).toBe('Base');
+		expect(shown()).toHaveLength(1);
 	});
 
-	/** A visual viewport that a test can shrink, as a phone keyboard does. */
+	/** A visual viewport that a test can shrink, as a phone keyboard does; Safari also shrinks `innerHeight`. */
 	function keyboard() {
 		const listeners = new Map<string, Set<() => void>>();
 		const viewportBox = {
 			height: 800,
 			offsetTop: 0,
+			scale: 1,
 			addEventListener: (type: string, listener: () => void) => {
 				if (!listeners.has(type)) listeners.set(type, new Set());
 				listeners.get(type)!.add(listener);
@@ -257,10 +276,20 @@ describe('Sheet', () => {
 		};
 		Object.defineProperty(window, 'visualViewport', { value: viewportBox, configurable: true });
 		Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+		Object.defineProperty(window, 'innerWidth', { value: 400, configurable: true });
 		return {
-			set(height: number, offsetTop = 0) {
+			/** A field of the page takes the focus, as it does before the keyboard opens. */
+			type() {
+				const field = document.createElement('input');
+				document.body.append(field);
+				field.focus();
+			},
+			set(height: number, offsetTop = 0, innerHeight = 800, { scale = 1, innerWidth = 400 } = {}) {
 				viewportBox.height = height;
 				viewportBox.offsetTop = offsetTop;
+				viewportBox.scale = scale;
+				Object.defineProperty(window, 'innerHeight', { value: innerHeight, configurable: true });
+				Object.defineProperty(window, 'innerWidth', { value: innerWidth, configurable: true });
 				for (const type of ['resize', 'scroll']) listeners.get(type)?.forEach((listener) => listener());
 				flushSync();
 			},
@@ -268,22 +297,33 @@ describe('Sheet', () => {
 		};
 	}
 
-	it('lifts its bottom edge above the phone keyboard while it is open, and goes back when it closes', () => {
+	it('stays in its place and keeps its height while the phone keyboard is open, and its veil does not move', () => {
 		const phone = keyboard();
 		show({ doneLabel: 'Save' });
+		const veil = () => document.querySelector<HTMLElement>('.t-veil')!;
 		expect(sheet().style.bottom).toBe('');
+		phone.type();
 		phone.set(480);
-		expect(sheet().style.bottom).toBe('320px');
-		expect(sheet().style.height).toBe('calc(100dvh - 344px)');
+		expect(sheet().style.top).toBe('24px');
+		expect(sheet().style.bottom).toBe('auto');
+		expect(sheet().style.height).toBe('776px');
+		expect(veil().style.bottom).toBe('');
 		phone.set(800);
 		expect(sheet().style.bottom).toBe('');
+		expect(sheet().style.top).toBe('');
+		expect(sheet().style.height).toBe('');
 	});
 
-	it('follows the viewport when the page scrolls under the keyboard', () => {
+	it('does not go above the screen when Safari shrinks innerHeight and scrolls the view under the keyboard', () => {
 		const phone = keyboard();
 		show();
-		phone.set(480, 40);
-		expect(sheet().style.bottom).toBe('280px');
+		phone.type();
+		phone.set(480, 80, 520);
+		expect(sheet().style.bottom).not.toMatch(/^-/);
+		expect(sheet().style.top).toBe('24px');
+		expect(sheet().style.bottom).toBe('auto');
+		expect(sheet().style.height).toBe('776px');
+		expect(document.querySelector<HTMLElement>('.t-veil')!.style.bottom).toBe('');
 	});
 
 	it('follows the bottom edge of the visible screen in both directions, by any amount: the sheet and its veil', () => {
@@ -299,6 +339,27 @@ describe('Sheet', () => {
 		phone.set(800);
 		expect(sheet().style.bottom).toBe('');
 		expect(veil().style.bottom).toBe('');
+	});
+
+	it('takes a turned phone, a shorter window or a pinch zoom for what they are, not for a keyboard', () => {
+		const phone = keyboard();
+		show();
+		// The screen gets shorter with no field taking text: a smaller window, not a keyboard
+		phone.set(480, 0, 480);
+		expect(sheet().style.top).toBe('');
+		expect(sheet().style.bottom).toBe('');
+		phone.set(800);
+		// The phone turns while typing: its tallest screen starts again
+		phone.type();
+		phone.set(360, 0, 360, { innerWidth: 800 });
+		expect(sheet().style.top).toBe('');
+		expect(sheet().style.bottom).toBe('');
+		// A pinch zoom of 1.5 while typing shows a smaller part of the same screen
+		phone.set(800);
+		phone.set(800, 0, 800, { innerWidth: 800 });
+		phone.set(534, 0, 800, { scale: 1.5, innerWidth: 800 });
+		expect(sheet().style.top).toBe('');
+		expect(sheet().getAttribute('style')).not.toContain('--sheet-pad:calc');
 	});
 
 	it('does not move the desktop panel, and stops listening when it closes', () => {
@@ -546,6 +607,92 @@ describe('The action in the head of a sheet', () => {
 			expect(sheets()).toHaveLength(1);
 		});
 	}
+
+	describe('with a section on top', () => {
+		const root = () => show({ title: 'Base', headAction: action(), doneLabel: 'Save', onsubmit: () => {} });
+		const rightOf = () => right().map((one) => one.getAttribute('aria-label'));
+
+		it('shows the check of the section, and neither the check nor the action of the sheet', () => {
+			root();
+			show({ section: true, title: 'Hours', doneLabel: 'Ready', onsubmit: () => {} });
+			expect(rightOf()).toEqual(['Ready']);
+			expect(sheet().querySelector('[aria-label="Share"]')).toBeNull();
+		});
+
+		it('shows the action of the section when it has no check, and runs it', () => {
+			root();
+			const share = { ...action(), label: 'Send' };
+			show({ section: true, title: 'Hours', headAction: share });
+			expect(rightOf()).toEqual(['Send']);
+			(right()[0] as HTMLElement).click();
+			flushSync();
+			expect(share.onclick).toHaveBeenCalledTimes(1);
+			expect(sheets()).toHaveLength(1);
+		});
+
+		it('leaves the right of the head empty when the section has neither, and the sheet comes back to its own', () => {
+			root();
+			show({ section: true, title: 'Hours' });
+			expect(right().flatMap((one) => (one.matches('button') ? [one] : [...one.querySelectorAll('button')]))).toHaveLength(0);
+			(sheet().querySelector('.t-sheet-head button') as HTMLElement).click();
+			flushSync();
+			expect(rightOf()).toEqual(['Save']);
+		});
+
+		it('does not submit, nor go back, when the check of the section is disabled', () => {
+			root();
+			const { onclose } = show({ section: true, title: 'Hours', doneLabel: 'Ready', doneDisabled: true, onsubmit: vi.fn() });
+			const submit = vi.fn();
+			sheet().addEventListener('submit', submit);
+			(right()[0] as HTMLElement).click();
+			flushSync();
+			expect(submit).not.toHaveBeenCalled();
+			expect(title()).toBe('Hours');
+			expect(onclose).not.toHaveBeenCalled();
+		});
+
+		it('leaves what is drawn by a sheet that is closed alone: a pull on the section hides the sheet once', () => {
+			show({ title: 'Idle', open: false });
+			const base = show({ title: 'Base' });
+			const { onclose } = show({ section: true, title: 'Hours' });
+			const body = panes()[1];
+			pointer('pointerdown', 100, body);
+			pointer('pointermove', 400, body);
+			pointer('pointerup', 700, body);
+			expect(onclose).toHaveBeenCalledTimes(1);
+			expect(base.onclose).toHaveBeenCalledTimes(1);
+		});
+
+		it('shows a section in the sheet that opened last, when it closed the one that was open', () => {
+			show({ title: 'First' });
+			show({ title: 'Second' });
+			show({ section: true, title: 'Hours' });
+			expect(sheets()).toHaveLength(1);
+			expect(title()).toBe('Hours');
+			expect(shown()).toHaveLength(1);
+		});
+
+		it('closes a busy section when its sheet closes, and the next sheet does not show it', () => {
+			const base = $state<Record<string, unknown>>({ open: true, title: 'Base', closeLabel: 'Close', children: body });
+			mounted.push(mount(Sheet, { target: document.body, props: base }));
+			flushSync();
+			const { onclose } = show({ section: true, title: 'Hours', busy: true });
+			base.open = false;
+			flushSync();
+			expect(onclose).toHaveBeenCalledTimes(1);
+			show({ title: 'Next' });
+			expect(title()).toBe('Next');
+			expect(shown()).toHaveLength(1);
+		});
+
+		it('hides the internal slot of the sheet too', () => {
+			const slot = createRawSnippet(() => ({ render: () => '<button class="mode" aria-label="Mode">M</button>' }));
+			show({ title: 'Base', internalHeadEnd: slot });
+			expect(sheet().querySelector('.mode')).not.toBeNull();
+			show({ section: true, title: 'Hours' });
+			expect(sheet().querySelector('.mode')).toBeNull();
+		});
+	});
 
 	for (const [where, props] of [['a sheet', {}], ['a section', { section: true }]] as const) {
 		it(`gives its place to the check of ${where}: on the right there is only the check`, () => {

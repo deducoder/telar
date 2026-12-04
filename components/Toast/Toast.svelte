@@ -1,7 +1,9 @@
 <script lang="ts">
+	import '../shared/hold.js';
 	import { fly } from 'svelte/transition';
-	import { tick } from 'svelte';
+	import { flushSync, tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
+	import { STATUS_SYMBOLS, symbolMarkup } from '../shared/status';
 	import { easing, milliseconds, token } from '../shared/motion';
 	import { leaves, remember, upwardSpeed, type Sample } from './toast-drag';
 
@@ -20,11 +22,9 @@
 
 	let { toast, ondismiss }: Props = $props();
 
-	const ICONS = {
-		ok: 'm424-296 282-282-56-56-226 226-114-114-56 56 170 170Zm56 216q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z',
-		info: 'M440-280h80v-240h-80v240Zm68.5-331.5Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z',
-		error: 'm336-280 144-144 144 144 56-56-144-144 144-144-56-56-144 144-144-144-56 56 144 144-144 144 56 56ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z'
-	} as const;
+	const INFO =
+		'M440-280h80v-240h-80v240Zm68.5-331.5Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z';
+	const STATUS_OF = { ok: 'done', error: 'failed' } as const;
 
 	const wide = new MediaQuery('min-width: 1024px');
 	const calm = new MediaQuery('prefers-reduced-motion: reduce');
@@ -39,7 +39,7 @@
 			// Up to where its bottom is at the top of what holds it. Its own place and height, so a box with a transform (the frame of a
 			// playground) does not make it fly the distance of the screen.
 			const place = node as HTMLElement;
-			const to = -(place.offsetTop + place.offsetHeight);
+			const to = -((lifted?.rest ?? place.offsetTop) + place.offsetHeight);
 			return {
 				duration: milliseconds(token(node, '--motion-exit')),
 				easing: easing(token(node, '--ease-exit')),
@@ -105,6 +105,22 @@
 	const AFTER_DRAG = 500;
 	// How far the toast is from its place while a finger drags it, in px (up is negative).
 	let offset = $state(0);
+	// Safari of an iPhone paints its status bar with what a fixed piece draws when it reaches the top edge, and keeps it while the
+	// piece is on the screen. From the moment a finger has the toast until it is back at rest or gone, it is not fixed: it is
+	// placed in what holds it at the same point of the screen, so it looks and moves the same. `rest` is its place as a fixed
+	// piece, the one its exit is measured from.
+	let lifted = $state<{ top: number; left: number; width: number; rest: number }>();
+
+	function lift(node: HTMLElement) {
+		if (lifted) return;
+		const rest = node.offsetTop;
+		const before = node.getBoundingClientRect();
+		lifted = { top: before.top, left: before.left, width: before.width, rest };
+		flushSync();
+		// What holds it may be the page or a box of the product (positioned, transformed or scrolled): the difference puts it back.
+		const after = node.getBoundingClientRect();
+		lifted = { ...lifted, top: lifted.top + before.top - after.top, left: lifted.left + before.left - after.left };
+	}
 
 	function press(event: PointerEvent) {
 		// One finger at a time: a second one is not the hold.
@@ -119,6 +135,7 @@
 			returning = undefined;
 			offset = base;
 		}
+		lift(event.currentTarget as HTMLElement);
 		drag = { startY: event.clientY, captured: false, pointer: event.pointerId };
 		trail = [{ y: event.clientY, at: performance.now() }];
 		swiped = undefined;
@@ -143,7 +160,12 @@
 		offset = base + (delta < 0 ? delta : Math.min(delta / RESISTANCE, MAX_PULL));
 	}
 
+	// Back at its place, or with nothing to come back from: fixed again.
 	function comeBack(node: HTMLElement, from: number) {
+		if (!from) {
+			lifted = undefined;
+			return;
+		}
 		const frames = [{ translate: `0 ${from}px` }, { translate: '0 0' }];
 		const duration = milliseconds(token(node, '--motion-slide'));
 		// With less motion it comes back without the rebound; the duration is already the 120 of the tokens. A browser that cannot
@@ -158,14 +180,18 @@
 			}
 		}
 		const animation = returning;
-		if (animation) {
-			animation.onfinish = () => {
-				if (returning === animation) returning = undefined;
-			};
+		if (!animation) {
+			lifted = undefined;
+			return;
 		}
+		animation.onfinish = () => {
+			if (returning !== animation) return;
+			returning = undefined;
+			lifted = undefined;
+		};
 	}
 
-	function lift(event: PointerEvent) {
+	function letGo(event: PointerEvent) {
 		if (!held || event.pointerId !== drag?.pointer) return;
 		held = false;
 		dragged = drag?.captured ?? false;
@@ -183,7 +209,7 @@
 				swiped = undefined;
 				const from = offset;
 				offset = 0;
-				if (from) comeBack(node, from);
+				comeBack(node, from);
 				resumeAfterHand();
 			});
 			return;
@@ -193,7 +219,7 @@
 		base = 0;
 		// The focus may still be on Deshacer, and that pauses it too. The time goes on before anything that may fail.
 		if (!node.matches(':focus-within')) resumeAfterHand();
-		if (from) comeBack(node, from);
+		comeBack(node, from);
 	}
 
 	// iOS Safari scrolls the page behind a finger that drags the toast even with `touch-action:none`, and then cancels its pointer
@@ -235,6 +261,7 @@
 		offset = 0;
 		base = 0;
 		swiped = undefined;
+		lifted = undefined;
 		remaining = toast.undoLabel ? 6000 : 4000;
 		run(id);
 		return () => {
@@ -249,7 +276,9 @@
 	});
 
 	const place = $derived(
-		wide.current
+		lifted
+			? `position:absolute;left:${lifted.left}px;top:${lifted.top}px;width:${lifted.width}px`
+			: wide.current
 			? 'position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));width:calc(100% - 32px);max-width:432px'
 			: 'position:fixed;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top,0px))'
 	);
@@ -277,12 +306,12 @@
 			}}
 			onpointerdown={(event) => live(id) && press(event)}
 			onpointermove={(event) => live(id) && move(event)}
-			onpointerup={(event) => live(id) && lift(event)}
-			onpointercancel={(event) => live(id) && lift(event)}
+			onpointerup={(event) => live(id) && letGo(event)}
+			onpointercancel={(event) => live(id) && letGo(event)}
 			onfocusin={() => live(id) && pause()}
 			onfocusout={() => live(id) && resume()}
 		>
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={ICONS[toast.tone]} /></svg>
+			{#if toast.tone === 'info'}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={INFO} /></svg>{:else}<svg class="t-ico" viewBox={STATUS_SYMBOLS[STATUS_OF[toast.tone]].viewBox} aria-hidden="true">{@html symbolMarkup(STATUS_OF[toast.tone])}</svg>{/if}
 			<span>{toast.text}</span>
 			{#if toast.undoLabel}
 				<button

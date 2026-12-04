@@ -41,17 +41,19 @@ describe('a layer opened inside another layer', () => {
 		const page = await openFixture('SheetThemeFixture', phone);
 		try {
 			await page.raw.locator('.t-dl-row').tap();
-			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 2);
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Categories');
 			await page.raw.waitForTimeout(600);
-			const section = page.raw.locator('.t-sheet').nth(1);
-			const box = (await section.boundingBox())!;
+			expect(await page.raw.locator('.t-sheet').count()).toBe(1);
+			const box = (await page.raw.locator('.t-sheet').boundingBox())!;
 			expect(box.x).toBe(0);
 			expect(box.width).toBe(360);
-			const theme = await section.evaluate((el) => ({ theme: el.closest('[data-theme]')?.getAttribute('data-theme'), accent: getComputedStyle(el).getPropertyValue('--accent').trim() }));
+			const pane = page.raw.locator('.t-sheet .body:has(label.t-choice)');
+			const theme = await pane.evaluate((el) => ({ theme: el.closest('[data-theme]')?.getAttribute('data-theme'), accent: getComputedStyle(el).getPropertyValue('--accent').trim() }));
 			expect(theme).toEqual({ theme: 'dark', accent: '#a33' });
 			const done = (await page.raw.getByRole('button', { name: 'Done' }).boundingBox())!;
 			await page.raw.touchscreen.tap(done.x + done.width / 2, done.y + done.height / 2);
-			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 1);
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Item');
+			expect(await page.raw.locator('.t-sheet').count()).toBe(1);
 		} finally {
 			await page.close();
 		}
@@ -61,9 +63,9 @@ describe('a layer opened inside another layer', () => {
 		const page = await openFixture('SheetNestedFixture', phone);
 		try {
 			await page.raw.locator('.t-dl-row').tap();
-			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet').length === 2);
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Categories');
 			await page.raw.evaluate(() => document.querySelector<HTMLElement>('#shut')!.click());
-			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet, .t-veil').length === 0);
+			await page.raw.waitForFunction(() => document.querySelectorAll('.t-sheet, .t-veil, .t-sheet .body').length === 0);
 		} finally {
 			await page.close();
 		}

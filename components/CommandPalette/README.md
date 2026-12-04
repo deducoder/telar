@@ -31,7 +31,7 @@ Panel de búsqueda que encuentra elementos, acciones y destinos al escribir, y s
 
 ## Internal pieces
 
-- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `command-palette`: la búsqueda: qué coincide y qué parte del título se marca
 - `Layer`: la capa del panel
 

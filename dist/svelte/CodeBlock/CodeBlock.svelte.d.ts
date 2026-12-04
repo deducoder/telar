@@ -1,3 +1,4 @@
+import '../shared/hold.js';
 type Version = 'svelte' | 'html';
 interface Props {
     /** The code of the example as a Svelte component. */

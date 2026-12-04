@@ -14,6 +14,7 @@ Base de las capas sobre la página: las apila, atrapa el foco, cierra con Escape
 | `class` | `string` | `''` | |
 | `style` | `string` | | |
 | `veilStyle` | `string` | | |
+| `floor` | `boolean` | `false` | |
 | `beforeclose` | `() => boolean` | | |
 | `from` | `'right'` | | |
 | `motion` | `'sheet' \| 'panel'` | | |
@@ -32,7 +33,9 @@ Base de las capas sobre la página: las apila, atrapa el foco, cierra con Escape
 
 ## Internal pieces
 
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/motion`: lee las duraciones y los tokens de movimiento
+- `shared/focusable`: el selector de lo que se alcanza con el teclado
 
 ## Tests
 

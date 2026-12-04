@@ -38,12 +38,12 @@ describe.each(behaviorThemes)('primary icon button in %s', (theme) => {
 });
 
 describe.each(behaviorThemes)('disabled primary icon button in %s', (theme) => {
-	it('is a gray circle with a dimmed icon, in the colors of the disabled primary button', async () => {
+	it('is the primary one at half, as the disabled primary text button, and does not change when marked hovered or pressed', async () => {
 		const page = await openFixture('IconPrimaryFixture', { theme });
 		try {
-			const read = (selector: string) => page.style(selector, ['backgroundColor', 'color']);
+			const read = (selector: string) => page.style(selector, ['backgroundColor', 'color', 'opacity']);
 			const off = await read('#text-off');
-			expect(off.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+			expect(off).toEqual({ ...(await read('#text')), opacity: '0.5' });
 			for (const one of ['#icon-off', '#icon-off-active', '#icon-native-off']) expect(await read(one), one).toEqual(off);
 			expect(await page.style('#icon-off', ['width', 'height', 'borderRadius', 'cursor'])).toEqual({
 				...(await page.style('#icon', ['width', 'height', 'borderRadius'])),

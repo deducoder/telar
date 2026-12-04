@@ -1,0 +1,128 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it } from 'vitest';
+import { flushSync, mount, unmount } from 'svelte';
+import Badge from '../Badge.svelte';
+
+let mounted: Record<string, unknown> | undefined;
+
+function show(props: Record<string, unknown>) {
+	mounted = mount(Badge, { target: document.body, props: props as never });
+	flushSync();
+	return document.querySelector<HTMLElement>('.t-badge')!;
+}
+
+afterEach(() => {
+	if (mounted) unmount(mounted);
+	mounted = undefined;
+	document.body.innerHTML = '';
+});
+
+const STATES = [
+	['done', 'success'],
+	['running', 'warning'],
+	['waiting', 'muted'],
+	['scheduled', 'muted'],
+	['paused', 'muted'],
+	['failed', 'danger'],
+	['attention', 'warning'],
+	['disabled', 'muted']
+] as const;
+
+describe('Badge with a status', () => {
+	for (const [status, tone] of STATES) {
+		it(`${status} carries its symbol in outline and the ${tone} tone, with its text`, () => {
+			const badge = show({ status, label: 'Texto' });
+			expect(badge.classList.contains(`t-badge--${tone}`)).toBe(true);
+			const symbol = badge.querySelector('svg.t-ico')!;
+			expect(symbol.getAttribute('aria-hidden')).toBe('true');
+			expect(badge.textContent?.trim()).toBe('Texto');
+			expect(badge.getAttribute('role')).toBeNull();
+		});
+	}
+
+	it('gives every status a symbol of its own', () => {
+		const shapes = STATES.map(([status]) => {
+			const badge = show({ status, label: 'x' });
+			const html = badge.querySelector('svg')!.innerHTML;
+			unmount(mounted!);
+			document.body.innerHTML = '';
+			return html;
+		});
+		mounted = undefined;
+		expect(new Set(shapes).size).toBe(8);
+	});
+
+	it('draws the three forms that Material does not have with the same stroke', () => {
+		for (const status of ['running', 'waiting', 'paused']) {
+			const badge = show({ status, label: 'x' });
+			expect(badge.querySelector('svg')!.getAttribute('viewBox')).toBe('0 0 24 24');
+			expect(badge.querySelector('circle')!.getAttribute('stroke-width')).toBe('2');
+			unmount(mounted!);
+			document.body.innerHTML = '';
+		}
+		mounted = undefined;
+	});
+});
+
+describe('Badge without a status', () => {
+	for (const [tone, cls] of [['neutral', 't-badge'], ['accent', 't-badge t-badge--accent'], ['draft', 't-badge t-badge--muted']] as const) {
+		it(`${tone} has no icon`, () => {
+			const badge = show({ tone, label: 'Texto' });
+			expect(badge.className).toBe(cls);
+			expect(badge.querySelector('svg')).toBeNull();
+			expect(badge.textContent?.trim()).toBe('Texto');
+		});
+	}
+
+	it('is neutral when it gets neither a status nor a tone', () => {
+		const badge = show({ label: 'Texto' });
+		expect(badge.className).toBe('t-badge');
+	});
+});
+
+describe('compact Badge', () => {
+	it('shows only the symbol, which a screen reader reads as an image with the name of the status', () => {
+		const badge = show({ status: 'paused', label: 'En pausa', compact: true });
+		expect(badge.classList.contains('t-badge--compact')).toBe(true);
+		expect(badge.classList.contains('t-badge--muted')).toBe(true);
+		expect(badge.getAttribute('role')).toBe('img');
+		expect(badge.getAttribute('aria-label')).toBe('En pausa');
+		expect(badge.textContent?.trim()).toBe('');
+		expect(badge.querySelector('svg')).not.toBeNull();
+	});
+
+	it('keeps the same symbol as the badge with text', () => {
+		const withText = show({ status: 'failed', label: 'Falló' }).querySelector('svg')!.innerHTML;
+		unmount(mounted!);
+		document.body.innerHTML = '';
+		const compact = show({ status: 'failed', label: 'Falló', compact: true }).querySelector('svg')!.innerHTML;
+		expect(compact).toBe(withText);
+	});
+
+	it('needs a status: without one it shows its text', () => {
+		const badge = show({ tone: 'accent', label: 'Nuevo', compact: true });
+		expect(badge.classList.contains('t-badge--compact')).toBe(false);
+		expect(badge.textContent?.trim()).toBe('Nuevo');
+	});
+});
+
+describe('plain Badge', () => {
+	it('keeps its symbol, its tone and its text, and marks itself plain for the CSS with no fill', () => {
+		const badge = show({ status: 'failed', label: 'Falló', plain: true });
+		expect(badge.classList.contains('t-badge--plain')).toBe(true);
+		expect(badge.classList.contains('t-badge--danger')).toBe(true);
+		expect(badge.querySelector('svg.t-ico')).not.toBeNull();
+		expect(badge.textContent?.trim()).toBe('Falló');
+		expect(badge.getAttribute('role')).toBeNull();
+	});
+
+	it('is the ordinary one when it is not asked for', () => {
+		expect(show({ status: 'done', label: 'Hecho' }).classList.contains('t-badge--plain')).toBe(false);
+	});
+
+	it('gives way to the compact one: a symbol alone is already without fill and keeps its accessible name', () => {
+		const badge = show({ status: 'done', label: 'Hecho', plain: true, compact: true });
+		expect(badge.classList.contains('t-badge--plain')).toBe(false);
+		expect(badge.getAttribute('aria-label')).toBe('Hecho');
+	});
+});

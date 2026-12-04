@@ -1,4 +1,5 @@
-import type { Snippet } from 'svelte';
+import '../shared/hold.js';
+import { type Snippet } from 'svelte';
 interface Props {
     open?: boolean;
     size?: 'half' | 'full';

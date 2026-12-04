@@ -42,7 +42,7 @@
 
 	<section data-section="keyboard">
 		<h2>Keyboard</h2>
-		<p>Recupera tu acceso usa la línea baja, como el estado que le sigue. Al abrirse el teclado, el contenido sube a la línea alta y la zona de abajo sube con el teclado, sin el pie ni el lugar reservado. Al cerrarse, todo regresa. El teclado se dibuja como un bloque: la página no tiene el de un teléfono.</p>
+		<p>Recupera tu acceso usa la línea baja, como el estado que le sigue. Al abrirse el teclado, el contenido sube a la línea alta y la zona de abajo se queda en su lugar, con su pie y su lugar reservado, aunque el teclado la tape: nunca sube sobre el contenido. Al cerrarse, el contenido regresa a su línea. El teclado se dibuja como un bloque: la página no tiene el de un teléfono.</p>
 		<Modes>
 			{#snippet children(mode)}<Device fixture="ManualScreen" screen="flow-keyboard" {mode} title="Con teclado" />{/snippet}
 		</Modes>

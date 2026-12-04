@@ -28,6 +28,7 @@ Lista de filas de campos que se agregan, se quitan y se ordenan: un nombre y, si
 
 ## Internal pieces
 
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Grip`: el asa para ordenar
 - `shared/drag-bounds`: mantiene la fila arrastrada dentro de su lista
 

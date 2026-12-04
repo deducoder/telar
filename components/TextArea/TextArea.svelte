@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../shared/hold.js';
 	import type { HTMLTextareaAttributes } from 'svelte/elements';
 
 	interface Props extends Omit<HTMLTextareaAttributes, 'value' | 'class'> {

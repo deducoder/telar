@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../shared/hold.js';
 	import type { Snippet } from 'svelte';
 
 	interface Props {
@@ -83,7 +84,7 @@
 		<span>{#if help}{@render help()}{/if}</span>
 	</div>
 	<div class="t-flow-content" bind:this={content}>{@render children()}</div>
-	<div class="t-flow-bottom" bind:this={bottom} style={keyboard > 0 ? `transform:translateY(-${keyboard}px)` : undefined}>
+	<div class="t-flow-bottom" bind:this={bottom}>
 		{@render action()}
 		{#if textAction}{@render textAction()}{:else}<span class="slot"></span>{/if}
 		{#if foot}{@render foot()}{/if}

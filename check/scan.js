@@ -2,7 +2,7 @@
 // JavaScript because it runs from `node_modules` of the product, where Node does not run TypeScript.
 import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { passedProps } from './props.js';
+import { groupedFields, passedProps, readSvelte } from './props.js';
 
 /**
  * A public name that is gone or is going: `t-x` a class, `--x` a token, `accent:x` and `pair:x` ids, `./x.js` a file of
@@ -65,6 +65,8 @@ const PROP = /^[A-Z]\w*\.\w+$/;
 
 const INTERNAL = 'is an internal piece of Telar: take it out of your markup, CSS and tests';
 
+const GROUPED = 'is a field inside a group: put it loose or in a Card (t-card); a field inside a group is deprecated and removed in v0.11.0';
+
 const reasonOf = ({ state, removedIn, replacedBy }) => `${state === 'removed' ? 'is removed' : 'is deprecated and removed'} in v${removedIn}: use ${replacedBy}`;
 
 /**
@@ -94,12 +96,17 @@ export async function scan(paths, names) {
 		source.split('\n').forEach((text, at) => {
 			for (const { name, reason, pattern } of wanted) if (pattern.test(text)) here.push({ file, line: at + 1, name, reason });
 		});
-		if (props.size && file.endsWith('.svelte')) {
-			try {
-				for (const { name, line } of await passedProps(source)) if (props.has(name)) here.push({ file, line, name, reason: props.get(name) });
-			} catch (error) {
-				unreadable.push({ file, why: error.message.split('\n')[0] });
-			}
+		// Markup is read as Svelte once, for the props it passes and for the fields it puts inside a group. A file read for its
+		// props that Svelte cannot read is unreadable; one read only for its groups (a template of another tool) is not checked
+		// for fields, and what it is read for by line is checked all the same
+		const passing = props.size > 0 && file.endsWith('.svelte');
+		const grouping = /\.(svelte|html)$/.test(file) && /(?<![\w-])t-group(?![\w-])/.test(source);
+		if (passing || grouping) {
+			const svelte = await readSvelte(source).catch((error) => {
+				if (passing) unreadable.push({ file, why: error.message.split('\n')[0] });
+			});
+			if (svelte && passing) for (const { name, line } of passedProps(svelte)) if (props.has(name)) here.push({ file, line, name, reason: props.get(name) });
+			if (svelte && grouping) for (const { name, line } of groupedFields(svelte)) here.push({ file, line, name, reason: GROUPED });
 		}
 		uses.push(...here.sort((a, b) => a.line - b.line));
 	}

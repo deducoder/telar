@@ -13,6 +13,10 @@ Además acepta los atributos de `<img>`, menos `class`, `loading`, `decoding`, `
 | `ratio` | `'1x1' \| '4x3' \| '16x9' \| '3x4'` | `'4x3'` | |
 | `eager` | `boolean` | `false` | |
 
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+
 ## Tests
 
 | Archivo | Qué prueba |

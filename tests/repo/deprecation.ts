@@ -83,21 +83,30 @@ function selectorLists(css: string): string[][] {
 		});
 }
 
-/** Where a deprecated class does not look like its replacement: it has no rule at all, or has a selector that its replacement does not share. */
+/** Whether a text names a class, and not one that only starts with it. */
+const names = (text: string, name: string) => new RegExp(`\\.${name}(?![\\w-])`).test(text);
+
+/** Where a deprecated class does not look like its replacement: it has no rule at all, or has a selector that its replacement does not share. A class replaced by several (`t-a t-b`) may share each rule with any of them; a selector that only excludes it (`:not(.t-old)`) is not a rule for it, but has to exclude a replacement with it. */
 export function aliasProblems(entries: Deprecated[], css: string): string[] {
 	const lists = selectorLists(css);
 	return entries
 		.filter(({ name }) => name.startsWith('t-'))
 		.flatMap(({ name, replacement }) => {
 			const old = new RegExp(`\\.${name}(?![\\w-])`, 'g');
-			const using = lists.filter((list) => list.some((selector) => new RegExp(`\\.${name}(?![\\w-])`).test(selector)));
+			const replacements = replacement.split(/\s+/);
+			const styles = (selector: string) => names(selector.replace(/:not\([^()]*\)/g, ''), name);
+			const using = lists.filter((list) => list.some(styles));
 			if (!using.length) return [`\`${name}\` is deprecated and telar.css has no rule for it`];
-			return using.flatMap((list) =>
+			// What leaves the old class out has to leave its replacement out too, or the two look different there
+			const excluded = lists
+				.flat()
+				.filter((selector) => [...selector.matchAll(/:not\(([^()]*)\)/g)].some(([, inside]) => names(inside, name) && !replacements.some((one) => names(inside, one))))
+				.map((selector) => `\`${selector}\` excludes \`${name}\` and not \`${replacements[0]}\``);
+			return [...excluded, ...using.flatMap((list) =>
 				list
-					.filter((selector) => new RegExp(`\\.${name}(?![\\w-])`).test(selector))
-					.map((selector) => selector.replace(old, `.${replacement}`))
-					.filter((twin) => !list.includes(twin))
-					.map((twin) => `\`${list.find((selector) => selector.replace(old, `.${replacement}`) === twin)}\` has no \`${twin}\` next to it`)
-			);
+					.filter(styles)
+					.filter((selector) => !replacements.some((one) => list.includes(selector.replace(old, `.${one}`))))
+					.map((selector) => `\`${selector}\` has no \`${selector.replace(old, `.${replacements[0]}`)}\` next to it`)
+			)];
 		});
 }

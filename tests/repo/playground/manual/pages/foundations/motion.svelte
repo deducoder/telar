@@ -14,16 +14,23 @@
 	const rule = reduced(tokens);
 	// The principles are the canvas'; the curves, the durations and the limits are read from the tokens
 	const principles: [string, string][] = [
-		['Solo transform y opacidad', 'Lo que se mueve cambia transform, opacity o un recorte. Nunca se anima alto, ancho, padding, gap ni max-width: obligan a recalcular la pantalla en cada frame.'],
+		['Solo transform y opacidad', 'Lo que se mueve cambia transform, opacity o un recorte. Nunca se anima alto, ancho, padding, gap ni max-width: obligan a recalcular la pantalla en cada frame. La única excepción es el trazado de un icono de una pareja preparada (Transformación de icono), que no mueve nada de la pantalla.'],
 		['El texto no se escala', 'Lo que lleva texto no cambia de tamaño al animarse ni rebota: se descubre con un recorte, se desvanece o se desliza. La única excepción es el scale al presionar un botón, que regresa sin rebote.'],
-		['Sin cruzar un borde que se mueve', 'Lo que se desvanece termina antes de que un borde que se mueve lo alcance, y lo que se descubre ya está ahí cuando el borde pasa. Todo arranca al mismo tiempo, sin esperas.'],
+		['Sin cruzar un borde que se mueve', 'Lo que se desvanece termina antes de que un borde que se mueve lo alcance, y lo que se descubre ya está ahí cuando el borde pasa. Todo arranca al mismo tiempo, sin esperas; la única espera es la secuencia de un patrón (Patterns), que escalona la entrada de un texto detrás de otro.'],
 		['Lo que sube no deja hueco', 'Una superficie que puede pasarse de su lugar sigue por debajo de su borde con su mismo fondo. Nunca se ve un corte recto con el contenido de abajo.'],
 		['Entra frenando, sale acelerando', 'Lo que llega usa --ease-out; lo que se va usa --ease-in y se va más rápido de lo que llegó. La hoja del teléfono, que recorre más, sale con --motion-exit y --ease-exit: arranca suave igual, pero termina a la mitad de velocidad.'],
 		['Estirarse al viajar', 'Un indicador que viaja entre opciones mueve sus dos bordes por separado: el de adelante sale primero y el de atrás lo alcanza 60 ms después, cada uno con --spring.'],
 		['Rebote solo con la mano', 'Lo que la persona mueve directamente llega con --spring: soltar una hoja, el pulgar del switch, los indicadores. Lo que aparece por su cuenta (toast, diálogo, menú) no rebota.'],
 		['Anticipar es presionar', 'Al presionar, el botón se hunde y el pulgar del switch se estira hacia donde va. Nunca se toma impulso antes de actuar, porque hace esperar.'],
 		['Nace de donde viene', 'El menú se descubre con --ease-out desde la esquina de su botón y su contorno sigue la forma mientras crece; se va con --ease-fold, desvaneciéndose y recogiéndose hacia el botón; la hoja sube desde abajo; el toast baja desde arriba; el diálogo crece al centro desde 96 %. La sombra llega cuando la forma está completa.'],
-		['Se puede interrumpir', 'Lo que puede ir y volver usa transiciones, que se invierten desde donde van. Una hoja arrastrada sale desde donde la soltaste. Si la sueltas cerca, regresa con --motion-slide y --spring.']
+		['Se puede interrumpir', 'Lo que puede ir y volver usa transiciones, que se invierten desde donde van. Una hoja arrastrada sale desde donde la soltaste. Si la sueltas cerca, regresa con --motion-slide y --spring. Un patrón al que un toque interrumpe se detiene y la pieza queda en el último estado pedido, sin esperar.']
+	];
+	// The patterns are the ones of a sheet that changes its content; every time and curve they name is a token
+	const patterns: [string, string][] = [
+		['Cambio de contenido', 'Cuándo usarlo: cuando la persona entra a una sección o regresa y la pieza se queda donde está. Lo que se va sale con --motion-fast y --ease-in, desplazándose --move-reveal hacia el lado contrario; solo después entra lo nuevo con --motion-base y --ease-out, desde el lado de donde viene. El texto no cambia de tamaño.'],
+		['Texto en secuencia', 'Cuándo usarlo: cuando cambian a la vez un título y su subtítulo. Entra primero el título y, --motion-stagger después, el subtítulo, con el mismo movimiento, la misma duración y la misma curva. Dos entradas, no más.'],
+		['Transformación de icono', 'Cuándo usarlo: cuando dos iconos son una sola cosa que cambia de estado, como la X de la hoja que se vuelve flecha al entrar a una sección. Solo una pareja preparada y revisada: tres barras del mismo grosor, sin deformarse, que en los extremos son los iconos de Material Symbols tal cual. Cualquier otra pareja cambia con un desvanecimiento.'],
+		['Entrada y salida de una acción', 'Cuándo usarlo: cuando una acción aparece o desaparece de un lugar fijo, como la de la esquina superior derecha de la hoja. Entra y sale con opacidad y una escala corta, con --motion-fast; la que permanece no se anima ni se mueve. Es un icono y no texto, así que puede cambiar de tamaño.']
 	];
 	const slide = durations(tokens).find((one) => one.name === 'motion-slide')!;
 	// A curve and a duration are told next to their movement; the other tokens, on their cards
@@ -72,6 +79,23 @@
 			{#each principles as [name, says] (name)}
 				<li><b>{name}</b><span>{says}</span></li>
 			{/each}
+		</ol>
+	</section>
+
+	<section>
+		<h2>Patterns</h2>
+		<p>Cuatro movimientos pequeños de una hoja que cambia de contenido. Se ven al entrar a una sección de la hoja y al regresar, nunca al abrirla, y cada uno cumple los principios de arriba.</p>
+		<ol class="rules" data-patterns>
+			{#each patterns as [name, says] (name)}
+				<li><b>{name}</b><span>{says}</span></li>
+			{/each}
+		</ol>
+		<ol class="rules" data-pattern-rules>
+			<li><b>Solo tras una acción</b><span>Un patrón se reproduce porque la persona tocó algo, nunca al abrir la pieza ni por su cuenta.</span></li>
+			<li><b>Sin bucle</b><span>Cada patrón ocurre una vez y termina; ninguno se repite ni espera una orden para seguir.</span></li>
+			<li><b>Dos tiempos de entrada</b><span>Como máximo entran dos cosas, una detrás de la otra, y la secuencia completa dura alrededor de 400 ms.</span></li>
+			<li><b>Una pareja de iconos preparada</b><span>La transformación de icono es solo de una pareja que se dibujó y se revisó. Las demás parejas cambian con un desvanecimiento, y los iconos siguen siendo de Material Symbols.</span></li>
+			<li><b>Un toque se atiende de inmediato</b><span>Si la persona toca durante un patrón, este se detiene y la pieza queda en el último estado que pidió. Con movimiento reducido solo hay desvanecimiento: ningún desplazamiento ni cambio de forma.</span></li>
 		</ol>
 	</section>
 

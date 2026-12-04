@@ -14,6 +14,10 @@ Fila de tarjetas destacadas que se desliza en horizontal y se detiene en cada un
 |---|---|
 | `children` | obligatorio |
 
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+
 ## Tests
 
 | Archivo | Qué prueba |

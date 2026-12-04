@@ -1,42 +1,14 @@
-<script module lang="ts">
-	import { untrack } from 'svelte';
-
-	interface Live {
-		section: boolean;
-		close: () => void;
-	}
-
-	const live: Live[] = [];
-	const MAX_SECTIONS = 2;
-	// How many sections are open: the sheet under them steps aside to the left.
-	let sections = $state(0);
-	// How tall the sheet under a section sits: the section takes the same height and place.
-	let under = $state<'half' | 'full'>();
-
-	function register(entry: Live) {
-		if (!entry.section) {
-			for (const other of [...live]) other.close();
-		} else {
-			const sections = live.filter((other) => other.section);
-			if (sections.length >= MAX_SECTIONS) sections[sections.length - 1].close();
-		}
-		live.push(entry);
-		if (entry.section) untrack(() => sections++);
-		return () => {
-			const at = live.indexOf(entry);
-			if (at >= 0) live.splice(at, 1);
-			if (entry.section) untrack(() => sections--);
-		};
-	}
-</script>
-
 <script lang="ts">
-	import type { Snippet } from 'svelte';
-	import Layer from '../Layer/Layer.svelte';
+	import '../shared/hold.js';
+	import { tick, untrack, type Snippet } from 'svelte';
+	import Layer, { byKeyboard } from '../Layer/Layer.svelte';
+	import { deck, register, sections, type Hand } from './sections.svelte';
 	import Dialog from '../Dialog/Dialog.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
+	import { shape } from './morph';
 	import { release, EXPAND_DISTANCE, CLOSE_SPEED } from '../shared/sheet-drag';
-	import { milliseconds, token } from '../shared/motion';
+	import { easing, milliseconds, token } from '../shared/motion';
+	import { FOCUSABLE } from '../shared/focusable';
 
 	interface Props {
 		open?: boolean;
@@ -97,35 +69,251 @@
 	}: Props = $props();
 
 	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
-	const BACK = 'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
-	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
 
 	const uid = $props.id();
+
+	// A section that opens while a sheet is open does not draw a layer over it: it hands its head to that sheet and takes its
+	// content to the frame of the sheet, which stays where it is. Decided once, when the section opens.
+	let handed = $state(false);
+	let latched = false;
+	$effect.pre(() => {
+		if (open && !latched) {
+			latched = true;
+			handed = section && untrack(() => deck.rooted);
+		} else if (!open && latched) {
+			latched = false;
+		}
+	});
+	let pane = $state<HTMLElement>();
+	// The last text field typed in on this screen. A plain variable: it is read only when «keep editing» is chosen.
+	let edited: HTMLElement | undefined;
+	const hear = (event: Event) => (edited = typed(event.target) ?? edited);
+	let scroller = $state<HTMLElement>();
+	const hand: Hand = {
+		get title() {
+			return title;
+		},
+		get subtitle() {
+			return subtitle;
+		},
+		get backLabel() {
+			return backLabel;
+		},
+		get doneLabel() {
+			return doneLabel;
+		},
+		get headAction() {
+			return headAction;
+		},
+		formId: `${uid}-form`,
+		get busy() {
+			return busy;
+		},
+		get dirty() {
+			return dirty;
+		},
+		get edited() {
+			return edited;
+		},
+		get off() {
+			return off && !busy;
+		},
+		get waiting() {
+			return waiting;
+		},
+		get pane() {
+			return pane;
+		},
+		get body() {
+			return scroller;
+		},
+		back: () => attempt(),
+		close: () => finish(true)
+	};
+	$effect(() => {
+		if (!open || !handed) return;
+		return deck.add(hand);
+	});
+	// What this sheet shows: only a sheet that is open holds sections, and only its own.
+	const held = $derived(section || !open ? [] : deck.handsOf(uid));
+	const top = $derived(held[held.length - 1]);
+	// What the sheet shows is not always what was asked: a change plays first, so the old content leaves before the new one is
+	// drawn. `top` is the last step asked; `seen` is the section that is drawn now, and none is this sheet (12 Motion, Patterns).
+	let seen = $state.raw<Hand>();
+	// What the head shows: the section drawn, or this sheet.
+	const head = $derived(seen ?? hand);
+
+	// The content of a section is drawn where the product wrote it, so it keeps its context and its state; here it is taken to
+	// the frame of the sheet, as a child of the dialog, where the styles of the body find it.
+	function teleport(node: HTMLElement) {
+		const frame = untrack(() => deck.panel);
+		if (!frame) return;
+		// A themed region the section was written in (a `.telar` that moves with the sheet) stays behind: its theme, accent,
+		// direction, language and custom properties go with the pane, as Layer does with a layer it takes out of the region.
+		let region = false;
+		for (const name of ['data-theme', 'data-accent', 'dir', 'lang']) {
+			const from = node.parentElement?.closest(`[${name}]`);
+			if (from && from !== frame && frame.contains(from)) {
+				node.setAttribute(name, from.getAttribute(name)!);
+				region = true;
+			}
+		}
+		for (let el = node.parentElement; el && el !== frame; el = el.parentElement) {
+			for (const name of Array.from((el as HTMLElement).style ?? [])) {
+				if (name.startsWith('--') && !node.style.getPropertyValue(name)) node.style.setProperty(name, (el as HTMLElement).style.getPropertyValue(name));
+			}
+		}
+		if (region) node.classList.add('telar');
+		frame.append(node);
+		pane = node;
+		// A section draws no `.body` of its own that this sheet owns: what is typed in its pane is heard on the pane.
+		node.addEventListener('input', hear);
+		scroller = (node.matches('.body') ? node : node.querySelector<HTMLElement>('.body')) ?? undefined;
+		// Svelte removes what it drew from where it was written, not from where it was taken.
+		return () => {
+			node.removeEventListener('input', hear);
+			node.remove();
+			pane = undefined;
+			scroller = undefined;
+		};
+	}
 	const wide = new MediaQuery('min-width: 1024px');
 	const desktop = $derived(wide.current);
+	// A section with a sheet under it sits where that sheet sits; one opened from the page (nothing under it) measures its content.
+	const stage = $derived(!desktop && (!section || sections.under !== undefined));
 
-	// The visible screen can end above the layout (the phone keyboard) or below it (the browser bar gone), so a sheet that
-	// sits on the bottom edge, and its veil, follow the bottom edge of the visible screen in both directions: the focused
-	// field and the action stay in view (15b Screen flows, Keyboard).
-	let lift = $state(0);
+	// The visible screen can end above the layout or below it (the browser bar coming and going): a sheet that sits on the
+	// bottom edge, and its veil, follow the bottom edge of the visible screen in both directions. The phone keyboard is another
+	// thing: a sheet on a phone (`stage`) stays where it is and as tall as it is, its head in sight, and only its body makes room
+	// for the keyboard. Safari shrinks `innerHeight` too and scrolls the view, so what the keyboard covers is measured against the
+	// tallest screen seen while the sheet is open, never against the `innerHeight` of the moment.
+	// More than this much of the screen taken at the bottom is a keyboard, not a bar of the browser (as in FlowScreen).
+	const KEYBOARD = 150;
+	// Only a field that takes text brings the keyboard: without one, a shorter screen is a turned phone or a smaller window.
+	const NOT_TEXT = '[type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="range"],[type="color"],[type="file"],[type="image"],[type="hidden"]';
+	const KEYED = `input:not(${NOT_TEXT}),textarea,[contenteditable]:not([contenteditable="false"])`;
+	let viewed = $state<{ inner: number; height: number; offsetTop: number; seen: number; typing: boolean }>();
+	let rest = $state(0);
+	let across = 0;
+	let bounds = $state<HTMLElement>();
+	const sheetPanel = $derived(bounds?.closest<HTMLElement>('[role="dialog"]'));
 
 	$effect(() => {
 		const visual = window.visualViewport;
-		if (!open || desktop || !visual) {
-			lift = 0;
-			return;
-		}
-		const follow = () => {
-			const taken = Math.round(window.innerHeight - visual.height - visual.offsetTop);
-			lift = taken;
+		if (!open || handed || desktop || !visual) return;
+		const follow = (to: Element | null = document.activeElement) => {
+			// A phone that turns starts its tallest screen again.
+			const tallest = Math.max(window.innerWidth === across ? untrack(() => rest) : 0, window.innerHeight);
+			rest = tallest;
+			across = window.innerWidth;
+			// A pinch zoom shrinks the visible screen by its scale: that is not a keyboard.
+			const seen = visual.height * (visual.scale || 1);
+			const typing = !!to?.matches(KEYED);
+			if (!typing && untrack(() => covered) > 0) closingKeys = true;
+			else if (typing || tallest - seen <= KEYBOARD) closingKeys = false;
+			viewed = { inner: window.innerHeight, height: visual.height, offsetTop: visual.offsetTop, seen, typing };
 		};
+		const looked = () => follow();
+		// Safari says the view grew only once the keyboard is gone: what a field takes is known from the focus, at once, so the room
+		// of the keyboard goes with the field and not after it. Only a change of it is followed: the rest waits for the view.
+		const moved = (to: Element | null) => {
+			if (untrack(() => viewed?.typing) !== !!to?.matches(KEYED)) follow(to);
+		};
+		const entered = () => moved(document.activeElement);
+		const left = (event: FocusEvent) => moved(event.relatedTarget instanceof Element ? event.relatedTarget : null);
 		follow();
-		visual.addEventListener('resize', follow);
-		visual.addEventListener('scroll', follow);
+		visual.addEventListener('resize', looked);
+		visual.addEventListener('scroll', looked);
+		document.addEventListener('focusin', entered);
+		document.addEventListener('focusout', left);
 		return () => {
-			visual.removeEventListener('resize', follow);
-			visual.removeEventListener('scroll', follow);
-			lift = 0;
+			visual.removeEventListener('resize', looked);
+			visual.removeEventListener('scroll', looked);
+			document.removeEventListener('focusin', entered);
+			document.removeEventListener('focusout', left);
+			closingKeys = false;
+			viewed = undefined;
+			rest = 0;
+		};
+	});
+	// How much of the screen the keyboard covers, from the bottom of the screen without it; 0 with no keyboard.
+	const covered = $derived.by(() => {
+		if (!viewed?.typing) return 0;
+		const keys = Math.round(rest - viewed.seen);
+		return keys > KEYBOARD ? keys : 0;
+	});
+	const keyed = $derived(covered > 0);
+	// A keyboard that closes still shrinks the view until it is gone: the sheet does not rise over it meanwhile.
+	let closingKeys = $state(false);
+	// The field a tap gave the focus to, until no field has it. A tap on it again, with or without a keyboard measured (a keyboard
+	// of its own, one that is still coming), is the browser's and moves the cursor.
+	let tappedField = $state<HTMLElement>();
+	// From that tap on, before the keyboard can be measured and while it is open, a sheet on a phone is held from its top at the
+	// height it had: what Safari does to the view while the keyboard comes, and a layout that it shrinks, move nothing.
+	const still = $derived(stage && (covered > 0 || !!tappedField));
+	// How far the bottom edge of the visible screen is from the bottom of the layout. A sheet held still does not follow it, and
+	// no sheet goes below the layout while the keyboard is open.
+	const lift = $derived.by(() => {
+		if (!viewed || still || closingKeys) return 0;
+		const taken = Math.round(viewed.inner - viewed.height - viewed.offsetTop);
+		return covered ? Math.max(0, taken) : taken;
+	});
+
+	// With the keyboard open, the field being typed in shows whole between the head and the top of the keyboard, also when the
+	// focus moves to another field with the arrows of the keyboard. Only the body that holds it scrolls, smoothly and only as far
+	// as needed: the sheet and the page stay where they are.
+	const ROOM = 16;
+	const seenEnd = $derived(viewed ? viewed.offsetTop + viewed.height : 0);
+	// A body held out of the view for a tap (`focusStill`) is measured once it is back.
+	let hiding = false;
+	// The one look again that is waiting, so a new scroll replaces it instead of piling up.
+	let pending: (() => void) | undefined;
+	function bring(field: Element | null, again = true) {
+		const panel = sheetPanel;
+		if (!covered || hiding || !panel || !(field instanceof HTMLElement)) return;
+		const body = field.closest<HTMLElement>('.body');
+		if (!body || !panel.contains(body) || field === body) return;
+		const head = panel.querySelector('.t-sheet-head')?.getBoundingClientRect().bottom ?? 0;
+		const end = seenEnd;
+		const { top, bottom } = field.getBoundingClientRect();
+		const by = bottom > end - ROOM ? bottom - (end - ROOM) : top < head + ROOM ? top - (head + ROOM) : 0;
+		if (!by) return;
+		body.scrollBy({ top: by, behavior: 'smooth' });
+		// The browser may scroll the focused field into the layout on its own and cut this scroll short, or never start it (WebKit
+		// does): once the scroll ends, or after a while where `scrollend` does not come, the field is looked at once more.
+		if (!again) return;
+		pending?.();
+		const ended = () => {
+			body.removeEventListener('scrollend', ended);
+			clearTimeout(late);
+			pending = undefined;
+			if (document.activeElement === field) bring(field, false);
+		};
+		const late = setTimeout(ended, 500);
+		body.addEventListener('scrollend', ended);
+		pending = () => {
+			body.removeEventListener('scrollend', ended);
+			clearTimeout(late);
+		};
+	}
+	$effect(() => {
+		if (!covered) return;
+		// The keyboard that opens, or changes, may cover the field that has the focus. It is brought in the next frame, once the
+		// body has the room of the keyboard: a scroll asked before that stops where the body ended. Only a change of what is seen
+		// brings it: a view that just moves leaves the body where the person scrolled it.
+		void seenEnd;
+		const frame = requestAnimationFrame(() => bring(document.activeElement));
+		return () => cancelAnimationFrame(frame);
+	});
+	$effect(() => {
+		const panel = sheetPanel;
+		if (!panel || !keyed) return;
+		const focused = (event: FocusEvent) => bring(event.target as Element);
+		panel.addEventListener('focusin', focused);
+		return () => {
+			panel.removeEventListener('focusin', focused);
+			pending?.();
+			pending = undefined;
 		};
 	});
 
@@ -156,22 +344,225 @@
 	let shift = $state<number>();
 	let drag: { startY: number; startAt: number; fromBody: boolean; base: number; target: HTMLElement; pointer: number; captured: boolean } | undefined;
 	const mediumShift = () => window.innerHeight / 3 - EXTENDED_TOP;
-	// A section with a sheet under it sits where that sheet sits; one opened from the page (nothing under it) measures its content.
-	const stage = $derived(!desktop && (!section || under !== undefined));
-	const level = $derived(section ? under : size);
+	const level = $derived(section ? sections.under : size);
 
 	$effect(() => {
 		if (!open || section) return;
 		const now = size;
-		untrack(() => (under = now));
+		untrack(() => (sections.under = now));
 	});
 	$effect(() => {
 		if (!open || section) return;
-		return () => (under = undefined);
+		const dialog = bounds?.closest<HTMLElement>('[role="dialog"]');
+		if (!dialog) return;
+		const release = deck.claim(uid, dialog, keepEditing);
+		return () => {
+			release();
+			sections.under = undefined;
+		};
+	});
+	// Where the focus was when a section took the place of the sheet comes back with it, and the focus goes into the section
+	// while it shows. The content of the sheet stays mounted, so what was typed and how far it was scrolled stay too.
+	// The control that opened each section: going back from it focuses that control again.
+	const openers = new Map<Hand, HTMLElement | null>();
+	let shown: Hand | undefined;
+	$effect(() => {
+		if (section) return;
+		const now = seen;
+		void now?.pane;
+		untrack(() => {
+			const was = shown;
+			shown = now;
+			if (now && now !== was && !openers.has(now)) openers.set(now, document.activeElement as HTMLElement | null);
+			const left = was && was !== now && !held.includes(was) ? was : undefined;
+			const back = left ? openers.get(left) : undefined;
+			if (left) openers.delete(left);
+			const resumed = resumeField;
+			resumeField = undefined;
+			void tick().then(() => {
+				if (resumed?.isConnected) focusField(resumed);
+				else if (back?.isConnected) back.focus({ preventScroll: true });
+				else if (now) {
+					const first = now.pane?.querySelector<HTMLElement>('[data-initial]') ?? now.pane?.querySelector<HTMLElement>(FOCUSABLE);
+					// A field focused by code looks as being edited, and a phone opens no keyboard for it: after a tap the section
+					// itself takes the focus, quiet, and the field waits for the finger. With the keyboard the field takes it.
+					const body = now.pane?.matches('.body') ? now.pane : (now.pane?.querySelector<HTMLElement>('.body') ?? now.pane);
+					if (first && body && !byKeyboard() && typed(first)) {
+						body.tabIndex = -1;
+						body.setAttribute('data-quiet', '');
+						body.focus({ preventScroll: true });
+					} else first?.focus({ preventScroll: true });
+				}
+			});
+		});
+	});
+	// Only the section on top shows; the others wait under it.
+	$effect(() => {
+		if (section) return;
+		for (const one of held) if (one.pane) one.pane.style.display = one !== seen ? 'none' : one.pane.tagName === 'FORM' ? 'contents' : '';
 	});
 
-	function finish() {
-		if (busy) return;
+	// The microanimations of a change of content play only after the person asks for it, never when the sheet opens. A tap during
+	// one cancels it and the sheet goes to the last step asked at once: nothing waits.
+	let titles = $state<HTMLElement>();
+	let icon = $state<SVGElement>();
+	let bar = $state<HTMLElement>();
+	// The action at the right of the head: the check, the action of the product or what a side panel puts there.
+	const acts = (one: Hand | undefined) => !!((one ?? hand).doneLabel || (one ?? hand).headAction || (!one && internalHeadEnd));
+	// An icon, not text, so it may also change its size a little as it appears or goes away.
+	const ACTION_SCALE = 0.8;
+	// How far the close has turned into the arrow: 0 is the close and 1 the arrow, with three bars of one thickness in between.
+	// A section that is drawn on its own starts as the arrow.
+	let turned = $state(untrack(() => (section ? 1 : 0)));
+	let turnedTo = untrack(() => turned);
+	let turning = 0;
+
+	function turnTo(to: number, duration: number, curve: (t: number) => number = (t) => t) {
+		cancelAnimationFrame(turning);
+		const from = turned;
+		turnedTo = to;
+		// A tap in the middle turns it back from where it is, in the time that is left of the way.
+		const time = duration * Math.abs(to - from);
+		if (!time) {
+			turned = to;
+			return;
+		}
+		const start = performance.now();
+		const frame = (now: number) => {
+			const t = Math.min(1, (now - start) / time);
+			turned = t >= 1 ? to : from + (to - from) * curve(t);
+			if (t < 1) turning = requestAnimationFrame(frame);
+		};
+		turning = requestAnimationFrame(frame);
+	}
+
+	// The close turns into the arrow, or the arrow into the close, as soon as the step is asked, while the content changes. With
+	// less motion, or where nothing can animate, the icon changes at once and fades.
+	function morph(to: number, frame?: HTMLElement) {
+		if (turnedTo === to) return;
+		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		if (!frame?.animate) return turnTo(to, 0);
+		if (calm) {
+			turnTo(to, 0);
+			icon?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: milliseconds(token(frame, '--motion-fast')), easing: token(frame, '--ease-out') });
+			return;
+		}
+		turnTo(to, milliseconds(token(frame, '--motion-slide')), easing(token(frame, '--ease-out')));
+	}
+	let requested: Hand | undefined;
+	let depth = 0;
+	let started = false;
+	let step = 0;
+	let moving: Animation[] = [];
+	let changing = false;
+
+	const bodyOf = (one: Hand | undefined) => (one ? (one.body ?? one.pane) : bounds);
+
+	function stop() {
+		const was = changing;
+		step++;
+		for (const one of moving) one.cancel();
+		moving = [];
+		changing = false;
+		return was;
+	}
+
+	// What is drawn goes to the new step with no animation; a section that was left stays out of the layout.
+	function cut(next: Hand | undefined) {
+		const was = seen;
+		if (was && was !== next && !held.includes(was) && was.pane) was.pane.style.display = 'none';
+		seen = next;
+	}
+
+	function change(next: Hand | undefined) {
+		const forward = held.length > depth;
+		depth = held.length;
+		requested = next;
+		const was = seen;
+		const frame = bounds?.closest<HTMLElement>('[role="dialog"]');
+		morph(next ? 1 : 0, frame);
+		const leaving = [bodyOf(was), titles?.querySelector('h4'), titles?.querySelector('span')].filter((one): one is HTMLElement => !!one);
+		if (stop() || !frame?.animate || !bodyOf(was) || next === was) return cut(next);
+		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		const reach = calm ? 0 : parseFloat(token(frame, '--move-reveal')) || 0;
+		const side = forward ? 1 : -1;
+		const fast = milliseconds(token(frame, '--motion-fast'));
+		const base = milliseconds(token(frame, '--motion-base'));
+		const stagger = milliseconds(token(frame, '--motion-stagger'));
+		const going = calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-reach * side}px)` }];
+		const coming = calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateX(${reach * side}px)` }, { opacity: 1, transform: 'none' }];
+		const mine = ++step;
+		changing = true;
+		moving = leaving.map((one) => one.animate(going, { duration: fast, easing: token(frame, '--ease-in'), fill: 'forwards' }));
+		// An action that stays does not move or animate; one that goes away fades out while the content leaves.
+		// An action fades from and to the opacity it has, so one that is off stays faint all the way.
+		const cell = bar?.lastElementChild;
+		if (cell && acts(was) && !acts(next)) {
+			const shown = getComputedStyle(cell).opacity;
+			const shrunk = calm ? [{ opacity: shown }, { opacity: 0 }] : [{ opacity: shown, transform: 'none' }, { opacity: 0, transform: `scale(${ACTION_SCALE})` }];
+			moving.push(cell.animate(shrunk, { duration: fast, easing: token(frame, '--ease-in'), fill: 'forwards' }));
+		}
+		const out = moving;
+		void Promise.all(out.map((one) => one.finished))
+			.then(async () => {
+				if (mine !== step) return;
+				cut(next);
+				await tick();
+				if (mine !== step) return;
+				for (const one of out) one.cancel();
+				const entering = [bodyOf(next), titles?.querySelector('h4'), titles?.querySelector('span')].map((one, index) =>
+					one?.animate(coming, {
+						duration: base,
+						delay: index === 2 ? stagger : 0,
+						easing: token(frame, '--ease-out'),
+						fill: 'backwards'
+					})
+				);
+				const arrives = bar?.lastElementChild;
+				if (arrives && !acts(was) && acts(next)) {
+					const shown = getComputedStyle(arrives).opacity;
+					const grown = calm ? [{ opacity: 0 }, { opacity: shown }] : [{ opacity: 0, transform: `scale(${ACTION_SCALE})` }, { opacity: shown, transform: 'none' }];
+					entering.push(arrives.animate(grown, { duration: fast, easing: token(frame, '--ease-out'), fill: 'backwards' }));
+				}
+				moving = entering.filter((one): one is Animation => !!one);
+				await Promise.all(moving.map((one) => one.finished));
+				if (mine !== step) return;
+				moving = [];
+				changing = false;
+			})
+			.catch(() => {});
+	}
+
+	$effect(() => {
+		if (section) return;
+		const next = top;
+		const live = open;
+		untrack(() => {
+			if (!live) {
+				stop();
+				turnTo(0, 0);
+				seen = requested = undefined;
+				depth = 0;
+				started = false;
+				return;
+			}
+			if (!started) {
+				started = true;
+				seen = requested = next;
+				depth = held.length;
+				turnTo(next ? 1 : 0, 0);
+				return;
+			}
+			if (next !== requested) change(next);
+		});
+	});
+	$effect(() => () => {
+		stop();
+		cancelAnimationFrame(turning);
+	});
+
+	function finish(force = false) {
+		if (busy && !force) return;
 		open = false;
 		onclose?.();
 	}
@@ -192,6 +583,56 @@
 		}
 	});
 
+	/** The arrow, the veil and Escape: with a section on top they go back one step, otherwise the sheet closes. */
+	function dismiss() {
+		if (top) top.back();
+		else attempt();
+	}
+
+	/** A pull down hides: the whole sheet closes from any section, unless it or a section is busy, and asks first when it or a
+	 * section has unsaved changes. */
+	const sectionBusy = () => held.some((one) => one.busy);
+	const unsaved = $derived(dirty || held.some((one) => one.dirty));
+	function hide() {
+		if (busy || sectionBusy()) return;
+		if (unsaved) confirming = true;
+		else finish();
+	}
+
+	/** Shows a field and gives it the focus. On a phone the focus goes as a tap gives it, so Safari moves neither the page behind
+	 * nor the sheet; the keyboard, once it opens, brings the field above it. */
+	function focusField(field: HTMLElement) {
+		const body = field.closest<HTMLElement>('.body');
+		if (stage && body) focusStill(body, field);
+		else field.focus({ preventScroll: true });
+		requestAnimationFrame(() => {
+			if (!covered) field.scrollIntoView({ block: 'nearest' });
+		});
+	}
+
+	// A field of a screen under the visible one: it takes the focus once that screen is drawn again, where the focus of the
+	// control that opened the section would otherwise go.
+	let resumeField: HTMLElement | undefined;
+
+	/** «Keep editing» takes the person back to the field they were typing in: the nearest screen with unsaved changes and a field
+	 * typed in, the visible one first. A screen under the visible one is gone back to, keeping what was typed in the others.
+	 * The focus of the visible screen is given inside the click of the button: a phone opens the keyboard only for a focus given
+	 * while the tap is being handled, so it cannot wait for a tick or an animation. */
+	function keepEditing() {
+		// A section handed to a sheet asks it: the screen to go back to may be under that section.
+		if (section && handed) return deck.resume();
+		const above = [...held].reverse();
+		const screens = [...above, hand];
+		// The nearest screen with changes decides: going back past it would drop them, so with no field typed in there nothing moves.
+		const at = screens.findIndex((one) => one.dirty);
+		const field = screens[at]?.edited;
+		if (!field?.isConnected) return;
+		if (at === 0) return focusField(field);
+		// The field is hidden while a section is drawn over it, so it waits for that section to go.
+		resumeField = field;
+		for (const one of above.slice(0, at)) one.close();
+	}
+
 	function attempt() {
 		if (busy) return;
 		if (dirty) confirming = true;
@@ -200,6 +641,7 @@
 
 	$effect(() => {
 		if (!open) return;
+		if (section && handed) return;
 		return register({ section, close: finish });
 	});
 
@@ -221,17 +663,22 @@
 		if (size === 'half') {
 			const verdict = release(delta, window.innerHeight * (2 / 3), elapsed);
 			if (verdict === 'close') {
-				// It leaves from where it was let go, unless it stays for a question or a save.
-				if (busy || dirty) shift = undefined;
-				attempt();
+				// It leaves from where it was let go, unless it stays: for a question or a save.
+				if (busy || unsaved || sectionBusy()) shift = undefined;
+				hide();
 				return;
 			}
 			shift = undefined;
-			if (verdict === 'expand') size = 'full';
+			if (verdict === 'expand') chosen('full');
 			return;
 		}
 		shift = undefined;
-		if (delta > EXPAND_DISTANCE || delta / Math.max(elapsed, 1) > CLOSE_SPEED) size = 'half';
+		if (delta > EXPAND_DISTANCE || delta / Math.max(elapsed, 1) > CLOSE_SPEED) chosen('half');
+	}
+	// The hand changed the height: leaving a field keeps it. A hand that lets the sheet go back where it was changes nothing.
+	function chosen(next: 'half' | 'full') {
+		grewForTyping = false;
+		size = next;
 	}
 
 	$effect(() => {
@@ -246,11 +693,126 @@
 		drag = { startY: event.clientY, startAt: performance.now(), fromBody, base: 0, target, pointer: event.pointerId, captured: false };
 	}
 
-	// A finger on the content scrolls it. Only when the content is already at the top does pulling take the gesture
-	// (down always, up only on a medium sheet, which grows), and that has to cancel the scroll, which a passive
-	// listener cannot do.
+	// Safari scrolls the view to the field that takes the focus, and the page behind the sheet is seen moving. A tap on a field
+	// that has no focus yet gives it the focus here instead, with the body out of the view for that moment so the browser finds
+	// nothing to scroll to; the body comes back in the next frame and only it scrolls, to show the field. A tap on the field being
+	// typed in is the browser's, so the cursor moves where the finger is; one on a field that code focused brings the keyboard.
+	const TAP_SLOP = 10;
+	// Read-only fields and the ones with a picker of the browser keep their click: a product often opens its own picker on it.
+	const PICKER = '[type="date"],[type="time"],[type="datetime-local"],[type="month"],[type="week"]';
+	const TEXT = `input:not([readonly],:disabled,${NOT_TEXT},${PICKER}),textarea:not([readonly],:disabled),[contenteditable]:not([contenteditable="false"])`;
+	function typed(target: EventTarget | null) {
+		return (target instanceof Element ? target.closest<HTMLElement>(TEXT) : null) ?? undefined;
+	}
+	// Leaving the field and coming back to it in the same tap, so a field focused by code brings the keyboard, is no news for the
+	// product: its blur and focus are not heard, and what it checks on leaving a field does not run before anything was typed.
+	const UNHEARD = ['blur', 'focusout', 'focus', 'focusin'];
+	const unheard = (event: Event) => event.stopImmediatePropagation();
+	function focusStill(body: HTMLElement, field: HTMLElement) {
+		tappedField = field;
+		grow();
+		hiding = true;
+		body.style.transform = 'translateY(-2000px)';
+		const again = field === document.activeElement;
+		if (again) for (const type of UNHEARD) window.addEventListener(type, unheard, true);
+		try {
+			if (again) field.blur();
+			field.focus({ preventScroll: true });
+		} finally {
+			if (again) for (const type of UNHEARD) window.removeEventListener(type, unheard, true);
+		}
+		requestAnimationFrame(() => {
+			body.style.transform = '';
+			hiding = false;
+			bring(field);
+		});
+	}
+	// A medium sheet on a phone expands when a field that takes text is tapped, or when the keyboard opens, so what is typed has
+	// room, and goes back to medium once no field has the focus. A focus given by code (a section that opens) brings no keyboard
+	// and moves nothing. Going from one field to another keeps it expanded; a sheet that was already expanded stays so, and one
+	// whose height the hand changed while typing keeps the height it was given.
+	let grewForTyping = false;
+	function grow() {
+		if (section || !stage || grewForTyping || size !== 'half') return;
+		grewForTyping = true;
+		size = 'full';
+	}
+	/** No field has the focus any more: what typing held is let go. */
+	function forget() {
+		tappedField = undefined;
+		grewForTyping = false;
+	}
+	$effect(() => {
+		if (!keyed) return;
+		const now = document.activeElement;
+		if (now && sheetPanel?.contains(now)) untrack(grow);
+	});
+	$effect(() => {
+		const panel = sheetPanel;
+		if (!panel || section) return;
+		let look = 0;
+		// The focus that leaves a field may be on its way to another one: it is looked at in the next frame.
+		const leave = () => {
+			cancelAnimationFrame(look);
+			look = requestAnimationFrame(() => {
+				const now = document.activeElement;
+				if (now && panel.contains(now) && typed(now)) return;
+				if (grewForTyping) size = 'half';
+				forget();
+			});
+		};
+		const enter = () => cancelAnimationFrame(look);
+		panel.addEventListener('focusin', enter);
+		panel.addEventListener('focusout', leave);
+		return () => {
+			cancelAnimationFrame(look);
+			panel.removeEventListener('focusin', enter);
+			panel.removeEventListener('focusout', leave);
+			forget();
+		};
+	});
+
+	// From the tap on a field, and while the keyboard is open, a finger that moves outside the body moves nothing: not the sheet's head, and not the page.
+	// A layer opened over the sheet (a palette, an action sheet, a dialog) is its own: its fingers are left to it.
+	$effect(() => {
+		const panel = sheetPanel;
+		if (!panel || !(keyed || tappedField)) return;
+		const hold = (event: TouchEvent) => {
+			const target = event.target instanceof Element ? event.target : null;
+			const layer = target?.closest('[role="dialog"],[role="alertdialog"]');
+			if (layer && layer !== panel) return;
+			const body = target?.closest('.body');
+			if (!body || !panel.contains(body)) event.preventDefault();
+		};
+		document.addEventListener('touchmove', hold, { passive: false });
+		return () => document.removeEventListener('touchmove', hold);
+	});
+
+	// A finger on the content scrolls it, also up on a medium sheet: scrolling never grows a sheet, only its handle and its head
+	// do. Only when the content is already at the top does pulling down take the gesture, and that has to cancel the scroll,
+	// which a passive listener cannot do.
 	function content(node: HTMLElement) {
 		let touch: { startY: number; startAt: number; dragging: boolean; delta: number } | undefined;
+		let pressed: { x: number; y: number } | undefined;
+		const press = (event: TouchEvent) => {
+			pressed = desktop ? undefined : { x: event.touches[0].clientX, y: event.touches[0].clientY };
+		};
+		const slide = (event: TouchEvent) => {
+			if (pressed && Math.hypot(event.touches[0].clientX - pressed.x, event.touches[0].clientY - pressed.y) > TAP_SLOP) pressed = undefined;
+		};
+		const release = (event: TouchEvent) => {
+			const tapped = pressed;
+			pressed = undefined;
+			const field = tapped ? typed(event.target) : undefined;
+			// A tap in the field being typed in is the browser's: it moves the cursor. A field that has the focus with no keyboard
+			// (a section gives it to its first field) is tapped as any other: Safari would scroll the view to bring the keyboard.
+			if (!field || (field === document.activeElement && (keyed || field === tappedField))) return;
+			event.preventDefault();
+			focusStill(node, field);
+		};
+		node.addEventListener('touchstart', press, { passive: true });
+		node.addEventListener('touchmove', slide, { passive: true });
+		node.addEventListener('touchend', release);
 		const start = (event: TouchEvent) => {
 			if (desktop || section) return;
 			sprung = false;
@@ -260,7 +822,7 @@
 			if (!touch) return;
 			const delta = event.touches[0].clientY - touch.startY;
 			if (!touch.dragging) {
-				if (node.scrollTop <= 0 && (delta > 0 || (delta < 0 && size === 'half'))) touch.dragging = true;
+				if (node.scrollTop <= 0 && delta > 0) touch.dragging = true;
 				else if (delta !== 0) touch = undefined;
 			}
 			if (!touch?.dragging) return;
@@ -282,6 +844,9 @@
 		node.addEventListener('touchend', end);
 		node.addEventListener('touchcancel', end);
 		return () => {
+			node.removeEventListener('touchstart', press);
+			node.removeEventListener('touchmove', slide);
+			node.removeEventListener('touchend', release);
 			node.removeEventListener('touchstart', start);
 			node.removeEventListener('touchmove', move);
 			node.removeEventListener('touchend', end);
@@ -289,10 +854,43 @@
 		};
 	}
 
+	// The panes of the sections pull the sheet as its own body does: the touch of `content` and the pointer of the body.
+	const pulled = new Map<HTMLElement, () => void>();
+	$effect(() => {
+		if (section) return;
+		const bodies = new Set(held.flatMap((one) => (one.body ? [one.body] : [])));
+		untrack(() => {
+			for (const [node, release] of pulled) {
+				if (bodies.has(node)) continue;
+				release();
+				pulled.delete(node);
+			}
+			for (const node of bodies) {
+				if (pulled.has(node)) continue;
+				const stop = content(node);
+				const onpointerdown = (event: PointerEvent) => event.pointerType !== 'touch' && down(event, true);
+				node.addEventListener('pointerdown', onpointerdown);
+				node.addEventListener('pointermove', move);
+				node.addEventListener('pointerup', up);
+				pulled.set(node, () => {
+					stop();
+					node.removeEventListener('pointerdown', onpointerdown);
+					node.removeEventListener('pointermove', move);
+					node.removeEventListener('pointerup', up);
+				});
+			}
+		});
+	});
+	$effect(() => () => {
+		for (const release of pulled.values()) release();
+		pulled.clear();
+	});
+
 	function move(event: PointerEvent) {
 		if (!drag) return;
 		const delta = event.clientY - drag.startY;
-		if (drag.fromBody && delta < 0 && size === 'full') {
+		// Pulling the content up is scrolling it, at any height: it is left to the content.
+		if (drag.fromBody && delta < 0) {
 			drag = undefined;
 			shift = undefined;
 			return;
@@ -316,42 +914,114 @@
 		if (captured) drop(event.clientY - startY, performance.now() - startAt);
 	}
 
+	const aside = $derived(!section && sections.open > 0);
+	// What holds a sheet of a phone to the screen: from its top with the keyboard, and from the bottom edge of what is seen.
+	const anchor = $derived(still ? `top:${EXTENDED_TOP}px;bottom:auto;height:${rest - EXTENDED_TOP}px` : lift ? `bottom:${lift}px` : '');
+
+	/** A sheet of a phone as the box of an expanded one moved with `transform`: `at` is how far down it sits. */
+	function staged(pad: string, at: string, side: string, duration: string, curve: string) {
+		return [
+			anchor,
+			lift ? `height:calc(100dvh - ${EXTENDED_TOP}px - ${lift}px)` : '',
+			`--shift:${at}`,
+			// The body leaves room for what the screen hides: the part of a medium sheet below the screen, and the keyboard.
+			`--sheet-pad:${covered ? `calc(${pad} + ${covered}px)` : pad}`,
+			`--move-time:${duration}`,
+			`--move-curve:${curve}`,
+			`transform:translate(${side},var(--shift))`,
+			'transition:transform var(--move-time) var(--move-curve)'
+		]
+			.filter(Boolean)
+			.join(';');
+	}
+
+	// Safari of an iPhone paints its bottom bar with what reaches the bottom edge of the screen. The box of a medium sheet moved
+	// down with `transform` ends below the screen, and the bar takes the veil behind it. At rest, with nothing moving it, a
+	// medium sheet is placed instead from where its top is to the bottom edge, with no transform: on the screen it looks the
+	// same; with the keyboard it keeps that box, held from its top as an expanded one is. Anything that moves it (a hand,
+	// growing, a section that steps aside, closing) first puts it back as the moved box where it rests, in the same frame,
+	// and moves it from there.
+	// The panel that has settled: a new panel (the sheet opened again) always starts as the moved box.
+	let settledOn = $state<HTMLElement>();
+	const settled = $derived(settledOn !== undefined && settledOn === sheetPanel);
+	const restful = $derived(open && stage && !(section && handed) && level === 'half' && shift === undefined && !aside);
+	const MEDIUM_PAD = 'var(--sheet-medium)';
+
+	/** Whether an animation of the panel is moving it and will end: a transition of its transform or an entrance with `translate`. */
+	function moves(animation: Animation) {
+		if (animation.playState !== 'running') return false;
+		if (animation.effect?.getComputedTiming().endTime === Infinity) return false;
+		if ('transitionProperty' in animation) return ['transform', 'translate'].includes((animation as CSSTransition).transitionProperty);
+		const frames = (animation.effect as KeyframeEffect | null)?.getKeyframes?.() ?? [];
+		return frames.some((frame) => 'transform' in frame || 'translate' in frame);
+	}
+
+	$effect(() => {
+		const panel = sheetPanel;
+		if (!panel) {
+			settledOn = undefined;
+			return;
+		}
+		if (!restful) {
+			if (!untrack(() => settled)) return;
+			// Written here, not left to the layout, so what moves next starts from the moved box in this same frame.
+			panel.style.cssText = staged(MEDIUM_PAD, MEDIUM_PAD, '0px', '0s', 'linear');
+			void panel.offsetHeight;
+			settledOn = undefined;
+			return;
+		}
+		// It settles once what moves it has ended: the entrance, a slide back or the spring of a hand. Where that cannot be
+		// known (no Web Animations), it stays the moved box.
+		if (untrack(() => settled) || !panel.getAnimations) return;
+		let alive = true;
+		const wait = () => {
+			if (!alive) return;
+			const moving = panel.getAnimations().filter(moves);
+			if (!moving.length) {
+				settledOn = panel;
+				return;
+			}
+			void Promise.all(moving.map((animation) => animation.finished.catch(() => undefined))).then(() => requestAnimationFrame(wait));
+		};
+		// Svelte starts an entrance a microtask after the panel is drawn: the first look is a frame later, when it runs.
+		const first = requestAnimationFrame(wait);
+		return () => {
+			alive = false;
+			cancelAnimationFrame(first);
+		};
+	});
+
 	// A drag follows the finger with no transition; letting go, growing and stepping aside to a section
 	// use the 400 slide of 05b Sheets.
 	const layout = $derived.by(() => {
 		if (desktop) {
 			return 'left:50%;right:auto;bottom:auto;top:50%;width:560px;max-width:100%;max-height:calc(100% - 48px);transform:translate(-50%,-50%);border-radius:var(--radius-block)';
 		}
-		const bottom = lift ? `bottom:${lift}px` : '';
 		const duration = shift !== undefined ? '0s' : 'var(--motion-slide)';
 		const curve = `var(${sprung ? '--spring' : '--ease-out'})`;
-		if (stage) {
-			const at = shift !== undefined ? `${shift}px` : level === 'full' ? '0px' : 'var(--sheet-medium)';
-			const aside = !section && sections > 0 && shift === undefined ? '-100%' : '0px';
+		if (stage && settled) {
 			return [
-				bottom,
-				lift ? `height:calc(100dvh - 24px - ${lift}px)` : '',
-				`--shift:${at}`,
-				`--sheet-pad:${level === 'full' ? '0px' : 'var(--sheet-medium)'}`,
-				`--move-time:${duration}`,
-				`--move-curve:${curve}`,
-				`transform:translate(${aside},var(--shift))`,
-				'transition:transform var(--move-time) var(--move-curve)'
-			]
-				.filter(Boolean)
-				.join(';');
+				`top:calc(${EXTENDED_TOP}px + ${MEDIUM_PAD})`,
+				still ? `bottom:auto;height:calc(${rest - EXTENDED_TOP}px - ${MEDIUM_PAD})` : `bottom:${lift}px;height:auto`,
+				`--sheet-pad:${covered}px`,
+				'transform:none',
+				'transition:none'
+			].join(';');
+		}
+		if (stage) {
+			const pad = level === 'full' ? '0px' : MEDIUM_PAD;
+			return staged(pad, shift !== undefined ? `${shift}px` : pad, aside && shift === undefined ? '-100%' : '0px', duration, curve);
 		}
 		return [
-			bottom,
+			anchor,
 			size === 'half' ? (lift ? `max-height:min(66.67%, calc(100% - ${lift}px))` : 'max-height:66.67%') : '',
-			!section && sections > 0 ? 'transform:translateX(-100%)' : '',
+			aside ? 'transform:translateX(-100%)' : '',
 			`transition:transform ${duration} ${curve}`
 		]
 			.filter(Boolean)
 			.join(';');
 	});
 
-	let bounds = $state<HTMLElement>();
 	let height = 0;
 	// The clip that is running, and the height of the old box it holds while a sheet gets shorter.
 	let reveal: { animation: Animation; panel: HTMLElement; hold?: number; box: number } | undefined;
@@ -396,7 +1066,10 @@
 	$effect(() => {
 		void size;
 		const panel = bounds?.closest<HTMLElement>('[role="dialog"]');
-		if (!panel) {
+		// A sheet of a phone is as tall at medium as expanded: only where it sits changes, and nothing is clipped. Its box at
+		// rest (`settled`) is shorter only because it stops at the bottom edge. A window that stops being a phone one measures
+		// its height again, so its next change of size is clipped.
+		if (!panel || stage) {
 			settle();
 			height = 0;
 			return;
@@ -427,19 +1100,27 @@
 
 	// The layout of the sheet is rewritten as a whole when the keyboard opens or a section steps aside: a hold goes back over it.
 	$effect(() => {
+		if (handed) return;
 		void layout;
 		hold();
 	});
 
 	$effect(() => settle);
+
+	/** Holds the pane of a section that goes away where it is, so the sheet plays what leaves on it before it is taken out. */
+	function keep(node: Element) {
+		return { duration: node.animate ? milliseconds(token(node, '--motion-fast')) : 0 };
+	}
 </script>
 
 {#snippet body()}
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		class="body"
+		style={seen ? 'display:none' : undefined}
 		bind:this={bounds}
 		{@attach content}
+		oninput={hear}
 		onpointerdown={(event) => event.pointerType !== 'touch' && down(event, true)}
 		onpointermove={move}
 		onpointerup={up}
@@ -448,15 +1129,46 @@
 	</div>
 {/snippet}
 
+{#if section && handed && open}
+	{#if doneLabel}
+		<form
+			id="{uid}-form"
+			style="display:none"
+			action={formaction}
+			method={formmethod}
+			{@attach teleport}
+			out:keep|global
+			onsubmit={(event) => {
+				event.stopPropagation();
+				// While it saves the check does not answer, by tap or by Enter: a second submit never goes out.
+				if (busy) return event.preventDefault();
+				// The check of a section goes back to the sheet under it with what was chosen: it never leaves the page.
+				event.preventDefault();
+				onsubmit?.(event);
+				leaving = true;
+			}}
+		>
+			<div class="body">{@render children()}</div>
+		</form>
+	{:else}
+		<div class="body" style="display:none" {@attach teleport} out:keep|global>{@render children()}</div>
+	{/if}
+{:else}
 <Layer
 	bind:open
 	class={['t-sheet', stage && 't-sheet--stage', size === 'full' && !desktop && 't-sheet--full'].filter(Boolean).join(' ')}
-	label={title}
+	label={head.title}
 	motion="sheet"
 	style={layout}
 	veilStyle={lift && !desktop ? `bottom:${lift}px` : undefined}
+	floor={stage && !settled && shift === undefined}
 	from={section ? 'right' : undefined}
 	beforeclose={() => {
+		// The veil and Escape do what the arrow does: with a section on top they go back one step, they do not close the sheet.
+		if (top) {
+			dismiss();
+			return false;
+		}
 		if (busy) return false;
 		if (!dirty) return true;
 		confirming = true;
@@ -467,35 +1179,36 @@
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<span class="grab" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<div class="t-sheet-head" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}>
-		<button type="button" class="t-iconbtn" aria-label={section ? backLabel : closeLabel} aria-disabled={busy ? 'true' : undefined} onclick={attempt}>
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={section ? BACK : CLOSE} /></svg>
+	<div class="t-sheet-head" style="touch-action:none" bind:this={bar} onpointerdown={down} onpointermove={move} onpointerup={up}>
+		<button type="button" class="t-iconbtn" aria-label={top || section ? (top ?? head).backLabel : closeLabel} aria-disabled={head.busy ? 'true' : undefined} onclick={dismiss}>
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true" bind:this={icon}><path d={shape(turned)} /></svg>
 		</button>
-		<div>
-			<h4>{title}</h4>
-			{#if subtitle}<span>{subtitle}</span>{/if}
+		<div bind:this={titles}>
+			<h4>{head.title}</h4>
+			{#if head.subtitle}<span>{head.subtitle}</span>{/if}
 		</div>
-		{#if doneLabel}
+		{#if head.doneLabel}
 			<button
 				type="submit"
-				form="{uid}-form"
-				class={['t-iconbtn', 't-iconbtn--primary', waiting && 'is-busy', off && !busy && 'is-disabled']}
-				aria-label={doneLabel}
-				aria-busy={waiting ? 'true' : undefined}
-				aria-disabled={busy || off ? 'true' : undefined}
+				form={head.formId}
+				class={['t-iconbtn', 't-iconbtn--primary', head.waiting && 'is-busy', head.off && 'is-disabled']}
+				aria-label={head.doneLabel}
+				aria-busy={head.waiting ? 'true' : undefined}
+				aria-disabled={head.busy || head.off ? 'true' : undefined}
 				onclick={(event) => {
 					// Enter in a single-line field is a click on this button, the first submit button of the form, so stopping the click
 					// stops both, with `onsubmit` or `formaction`, before the browser validates. The buttons of the body do not pass here.
-					if (off) event.preventDefault();
+					if (head.off) event.preventDefault();
 				}}
 			>
-				{#if waiting}<span class="t-spin" aria-hidden="true"></span>{:else}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHECK} /></svg>{/if}
+				{#if head.waiting}<span class="t-spin" aria-hidden="true"></span>{:else}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHECK} /></svg>{/if}
 			</button>
-		{:else if headAction}
-			<button type="button" class="t-iconbtn" aria-label={headAction.label} aria-disabled={busy ? 'true' : undefined} onclick={() => !busy && headAction.onclick()}>
-				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={headAction.icon} /></svg>
+		{:else if head.headAction}
+			{@const action = head.headAction}
+			<button type="button" class="t-iconbtn" aria-label={action.label} aria-disabled={head.busy ? 'true' : undefined} onclick={() => !head.busy && action.onclick()}>
+				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={action.icon} /></svg>
 			</button>
-		{:else if internalHeadEnd}{@render internalHeadEnd()}{:else}<span></span>{/if}
+		{:else if internalHeadEnd && !seen}{@render internalHeadEnd()}{:else}<span></span>{/if}
 	</div>
 	{#if doneLabel}
 		<!-- The check belongs to the sheet's form, so Enter in a field submits it; the form adds no box of its own. -->
@@ -527,8 +1240,9 @@
 		{@render body()}
 	{/if}
 </Layer>
+{/if}
 
-{#if dirty}
+{#if unsaved}
 	<Dialog
 		bind:open={confirming}
 		destructive
@@ -536,6 +1250,7 @@
 		message={discardMessage}
 		confirmLabel={discardLabel}
 		cancelLabel={keepLabel}
-		onconfirm={finish}
+		onconfirm={() => finish()}
+		oncancel={keepEditing}
 	/>
 {/if}

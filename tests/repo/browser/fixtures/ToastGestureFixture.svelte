@@ -1,9 +1,12 @@
 <script lang="ts">
 	import Toast from '../../../../components/Toast/Toast.svelte';
+	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 
 	// `undo` is '1' for a toast with Deshacer; `tone` is ok, info or error. Nothing shows until #show is pressed, so a test can
 	// put its own clock in the page first.
-	let { theme = 'light', undo = '1', tone = 'info', tall = '0', keep = '0', frame = '0' }: { theme?: string; undo?: string; tone?: string; tall?: string; keep?: string; frame?: string } = $props();
+	let { theme = 'light', undo = '1', tone = 'info', tall = '0', keep = '0', frame = '0', sheet = '0' }: { theme?: string; undo?: string; tone?: string; tall?: string; keep?: string; frame?: string; sheet?: string } = $props();
+	// With `sheet` a sheet is open under the toast.
+	let open = $state(sheet === '1');
 
 	interface Message {
 		id: number;
@@ -42,4 +45,5 @@
 	</div>
 	<button type="button" id="show" class="t-link" style="margin-top:160px" onclick={show}>Mostrar</button>
 	{#if tall === '1'}<div style="height:3000px"></div>{/if}
+	{#if sheet === '1'}<Sheet bind:open title="Elemento" closeLabel="Cerrar"><p>Detalle breve.</p></Sheet>{/if}
 </div>

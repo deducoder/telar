@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../shared/hold.js';
 	import OptionGroup from '../OptionGroup/OptionGroup.svelte';
 
 	interface WeekEvent {

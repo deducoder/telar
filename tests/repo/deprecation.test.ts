@@ -69,6 +69,13 @@ describe('a deprecated class in the CSS', () => {
 		expect(aliasProblems(entries, '.t-new{color:red}')).toEqual(['`t-old` is deprecated and telar.css has no rule for it']);
 	});
 
+	it('takes a class replaced by several for an alias of any of them, and leaves out a selector that only excludes it', () => {
+		const solid = [{ name: 't-old', replacement: 't-new t-big', removedIn: '0.11.0' }];
+		expect(aliasProblems(solid, '.t-new,.t-old{color:red}\n.t-big,.t-old{width:56px}\n.t-x:not(.t-new,.t-old){color:blue}')).toEqual([]);
+		expect(aliasProblems(solid, '.t-new{color:red}\n.t-old{width:56px}')).toEqual(['`.t-old` has no `.t-new` next to it']);
+		expect(aliasProblems(solid, '.t-new,.t-old{color:red}\n.t-x .t-y:not(.t-old){background:blue}')).toEqual(['`.t-x .t-y:not(.t-old)` excludes `t-old` and not `t-new`']);
+	});
+
 	it('checks nothing for a token: the tokens of tokens.css take the value of their replacement', () => {
 		expect(aliasProblems([{ name: '--old', replacement: '--new', removedIn: '0.10.0' }], '.t-new{color:red}')).toEqual([]);
 	});

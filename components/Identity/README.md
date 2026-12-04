@@ -17,6 +17,10 @@ Identidad centrada de un negocio: foto redonda, nombre y una línea que lo descr
 |---|---|
 | `upload` | opcional |
 
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+
 ## Tests
 
 | Archivo | Qué prueba |

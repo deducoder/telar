@@ -1,3 +1,4 @@
+import '../shared/hold.js';
 import type { HTMLButtonAttributes } from 'svelte/elements';
 interface Props extends Omit<HTMLButtonAttributes, 'class' | 'type' | 'aria-label' | 'aria-pressed' | 'children'> {
     /** Label of the handle, e.g. "Move". */

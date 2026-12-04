@@ -27,6 +27,7 @@ Lista de acciones que en una pantalla chica sube como hoja desde abajo y desde 1
 
 ## Internal pieces
 
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Layer`: la capa y su velo en el teléfono
 - `Menu`: el menú desde 1024
 - `shared/sheet-drag`: decide qué pasa al soltar un arrastre

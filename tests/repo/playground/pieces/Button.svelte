@@ -9,6 +9,11 @@
 			'Primary focus',
 			'Primary disabled',
 			'Primary busy',
+			'Tonal default',
+			'Tonal hover',
+			'Tonal pressed',
+			'Tonal focus',
+			'Tonal disabled',
 			'Secondary default',
 			'Secondary hover',
 			'Secondary pressed',
@@ -26,7 +31,8 @@
 			'Destructive disabled',
 			'Primary block',
 			'Small',
-			'With icon'
+			'With icon',
+			'Hierarchies'
 		],
 		checks: {
 			'Primary default': 'button.t-btn.t-btn--primary:not(.is-hover):not(.is-active):not(.is-focus):not(:disabled)',
@@ -35,6 +41,11 @@
 			'Primary focus': 'button.t-btn.t-btn--primary.is-focus',
 			'Primary disabled': 'button.t-btn.t-btn--primary:disabled',
 			'Primary busy': 'button.t-btn--primary.is-busy[aria-busy="true"] .t-spin',
+			'Tonal default': 'button.t-btn.t-btn--tonal:not(.is-hover):not(.is-active):not(.is-focus):not(:disabled)',
+			'Tonal hover': 'button.t-btn.t-btn--tonal.is-hover',
+			'Tonal pressed': 'button.t-btn.t-btn--tonal.is-active',
+			'Tonal focus': 'button.t-btn.t-btn--tonal.is-focus',
+			'Tonal disabled': 'button.t-btn.t-btn--tonal:disabled',
 			'Secondary default': 'button.t-btn.t-btn--secondary:not(.is-hover):not(.is-active):not(.is-focus):not(:disabled)',
 			'Secondary hover': 'button.t-btn.t-btn--secondary.is-hover',
 			'Secondary pressed': 'button.t-btn.t-btn--secondary.is-active',
@@ -52,13 +63,16 @@
 			'Destructive disabled': 'button.t-btn.t-btn--destructive:disabled',
 			'Primary block': 'button.t-btn--block',
 			'Small': 'button.t-btn--small',
-			'With icon': 'button.t-btn--icon .t-ico'
+			'With icon': 'button.t-btn--icon .t-ico',
+			'Hierarchies': '[data-hierarchy="tertiary"]'
 		}
 	};
 </script>
 
 <script lang="ts">
 	import State from '../State.svelte';
+	// The four hierarchies in order, each with the class that draws it
+	const HIERARCHIES = { primary: 't-btn--primary', tonal: 't-btn--tonal', secondary: 't-btn--secondary', tertiary: 't-btn--text' };
 </script>
 
 <State name="Primary default"><button type="button" class="t-btn t-btn--primary">Guardar cambios</button></State>
@@ -67,6 +81,11 @@
 <State name="Primary focus"><button type="button" class="t-btn t-btn--primary is-focus">Guardar cambios</button></State>
 <State name="Primary disabled"><button type="button" class="t-btn t-btn--primary" disabled>Guardar cambios</button></State>
 <State name="Primary busy"><button type="button" class="t-btn t-btn--primary is-busy" aria-busy="true" aria-disabled="true"><span class="t-spin"></span>Guardando</button></State>
+<State name="Tonal default"><button type="button" class="t-btn t-btn--tonal">Guardar cambios</button></State>
+<State name="Tonal hover"><button type="button" class="t-btn t-btn--tonal is-hover">Guardar cambios</button></State>
+<State name="Tonal pressed"><button type="button" class="t-btn t-btn--tonal is-active">Guardar cambios</button></State>
+<State name="Tonal focus"><button type="button" class="t-btn t-btn--tonal is-focus">Guardar cambios</button></State>
+<State name="Tonal disabled"><button type="button" class="t-btn t-btn--tonal" disabled>Guardar cambios</button></State>
 <State name="Secondary default"><button type="button" class="t-btn t-btn--secondary">Guardar cambios</button></State>
 <State name="Secondary hover"><button type="button" class="t-btn t-btn--secondary is-hover">Guardar cambios</button></State>
 <State name="Secondary pressed"><button type="button" class="t-btn t-btn--secondary is-active">Guardar cambios</button></State>
@@ -85,3 +104,16 @@
 <State name="Primary block"><button type="button" class="t-btn t-btn--primary t-btn--block">Guardar cambios</button></State>
 <State name="Small"><button type="button" class="t-btn t-btn--secondary t-btn--small">Ver detalle</button></State>
 <State name="With icon"><button type="button" class="t-btn t-btn--primary t-btn--icon"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg>Agregar elemento</button></State>
+<State name="Hierarchies">
+	<div style="display:flex;flex-direction:column;gap:12px">
+		{#each Object.entries(HIERARCHIES) as [name, modifier] (name)}
+			{@const label = name[0].toUpperCase() + name.slice(1)}
+			<div data-hierarchy={name} style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+				<button type="button" class="t-btn {modifier}">Guardar</button>
+				<button type="button" class="t-btn {modifier} t-btn--small">Guardar</button>
+				<button type="button" class="t-btn {modifier}" disabled>Guardar</button>
+				<span class="t-help">{label}</span>
+			</div>
+		{/each}
+	</div>
+</State>

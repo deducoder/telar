@@ -71,11 +71,11 @@ function split(list: string) {
 describe('hover only where there is a pointer', () => {
 	const all = rules();
 
-	it('keeps every :hover selector inside @media (hover:hover), except the one that only hides a separator', () => {
+	it('keeps every :hover selector inside @media (hover:hover)', () => {
 		const loose = all
 			.filter((rule) => rule.media !== '@media (hover:hover)')
 			.flatMap((rule) => split(rule.selector))
-			.filter((selector) => selector.includes(':hover') && !selector.startsWith('.t-dl-row:is(:hover'));
+			.filter((selector) => selector.includes(':hover'));
 		expect(loose).toEqual([]);
 	});
 
@@ -96,7 +96,7 @@ describe('hover only where there is a pointer', () => {
 		const wrapped = all
 			.filter((rule) => rule.media === '@media (hover:hover)')
 			.flatMap((rule) => split(rule.selector));
-		for (const selector of ['.t-btn--primary:hover', '.t-choice:hover', '.t-menu :is(button,a):hover', '.t-switch:checked:hover:not(:disabled)', '.t-tipwrap:hover>.t-tip', '.t-days>button:not([aria-pressed="true"]):hover']) {
+		for (const selector of ['.t-btn--primary:hover:where(:not(:disabled,.is-disabled))', '.t-choice:hover', '.t-menu :is(button,a):hover', '.t-switch:checked:hover:not(:disabled)', '.t-tipwrap:hover>.t-tip', '.t-days>button:not([aria-pressed="true"]):hover']) {
 			expect(wrapped, selector).toContain(selector);
 		}
 	});

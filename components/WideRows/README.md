@@ -26,7 +26,7 @@ Lista ancha de escritorio en filas alineadas en columnas, donde cada fila es un 
 
 ## Internal pieces
 
-- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 
 ## Tests
 

@@ -20,6 +20,7 @@ Tarjeta con acciones de un tablero, con encabezado, una línea de resumen, total
 
 | Snippet | |
 |---|---|
+| `status` | opcional |
 | `end` | opcional |
 | `actions` | opcional |
 
@@ -29,10 +30,14 @@ Tarjeta con acciones de un tablero, con encabezado, una línea de resumen, total
 |---|---|
 | `onopen` | `() => void` |
 
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+
 ## Tests
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Card.svelte.test.ts` | su estructura, sus textos y cómo se abre su detalle (jsdom) |
-| `tests/Card.browser.test.ts` | el alto fijo, el corte del resumen y el contorno de la tarjeta abierta |
+| `tests/Card.svelte.test.ts` | su estructura, sus textos, el estado en la línea de detalle de su cabecera y cómo se abre su detalle (jsdom) |
+| `tests/Card.browser.test.ts` | el alto fijo, el corte del resumen, el contorno de la tarjeta abierta y el título a todo el ancho con el estado bajo él |
 | `tests/CardFoot.browser.test.ts` | que dos botones de decisión quepan en el pie de columnas angostas |

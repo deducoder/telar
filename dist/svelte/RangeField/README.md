@@ -21,8 +21,13 @@ Dos campos para un inicio y un final, con un solo error cuando el final no va de
 |---|---|
 | `icon` | opcional |
 
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+
 ## Tests
 
 | Archivo | Qué prueba |
 |---|---|
 | `tests/RangeField.svelte.test.ts` | los dos campos y cuándo aparece o se quita el error (jsdom) |
+| `tests/RangeField.browser.test.ts` | a 320 px, la hora de un campo sin ícono se ve completa y uno con ícono conserva su espacio (navegador real) |

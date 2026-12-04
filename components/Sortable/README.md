@@ -20,6 +20,7 @@ Lista que se ordena arrastrando una fila por su asa o con el teclado.
 
 ## Internal pieces
 
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Grip`: el asa para ordenar
 - `shared/drag-bounds`: mantiene la fila arrastrada dentro de su lista
 

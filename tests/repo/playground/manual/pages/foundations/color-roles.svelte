@@ -23,7 +23,7 @@
 	];
 	const uses: Record<string, string> = {
 		surface: 'Fondo de pantalla, de página y de hojas. Nivel 0.',
-		'surface-alt': 'Campos, filas, tarjetas, pastillas y rieles: lo que se desplaza con la página. Nivel 1, sin sombra.',
+		'surface-alt': 'Filas, tarjetas, grupos y rieles: lo que se desplaza con la página. Nivel 1, sin sombra. Los controles encima de ella son un velo, no este color.',
 		'surface-raised': 'Lo que tapa contenido, con --elevation: barra de pestañas, cabecera flotante, menú, diálogo, botón flotante, botón sobre una imagen. Nivel 2. Una tarjeta en una lista no sube: es surface-alt.',
 		'surface-inset': 'Relleno dentro de algo elevado: botón de icono, pastilla, campo. Un paso hacia el fondo. Nunca el mismo tono que su contenedor.',
 		text: 'Texto principal y títulos.',
@@ -81,7 +81,7 @@
 		<ol class="rules">
 			<li><b>Una tinta de acento</b><span>Una sola tinta de acento por pantalla: la del producto (Añil por defecto) o la que eligió el cliente.</span></li>
 			<li><b>Claro por defecto</b><span>Tema: claro por defecto; el oscuro sigue al sistema (<code>prefers-color-scheme</code>) y la persona puede fijarlo. Se guarda por dispositivo.</span></li>
-			<li><b>Relleno distinto a su contenedor</b><span>Un relleno nunca tiene el mismo tono que su contenedor: dentro de una superficie elevada todo lo relleno va en <code>surface-inset</code>.</span></li>
+			<li><b>Velo encima de una superficie</b><span>Las superficies son sólidas: página, tarjeta, grupo, fila y hoja. Un control que va encima (campo, pastilla, segmentado, insignia, botón tonal) es un velo de <code>text</code> al 5 %, al 11 % con el cursor encima y al 17 % presionado; lo elegido es <code>accent</code> al 12 %. Así se ve un paso por encima de cualquier fondo, también de una tarjeta de color, y no se invierte dentro de una caja. Dentro de una superficie elevada (menú, cabecera flotante, barra de pestañas) va en <code>surface-inset</code>, y sobre una foto, sólido.</span></li>
 		</ol>
 	</section>
 </FoundationPage>
