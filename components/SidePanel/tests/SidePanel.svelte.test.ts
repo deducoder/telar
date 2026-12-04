@@ -48,7 +48,7 @@ describe('SidePanel on desktop', () => {
 		show();
 		const panel = document.querySelector('aside.t-sidepanel')!;
 		expect(panel.getAttribute('aria-label')).toBe('Detail');
-		expect(Array.from(panel.children).map((c) => c.className)).toEqual(['t-sidepanel-head', 't-badge t-badge--warning', 't-sidepanel-body', 't-sidepanel-acts']);
+		expect(Array.from(panel.children).map((c) => c.className)).toEqual(['t-sidepanel-head', 't-badge t-badge--warning', 't-sidepanel-body', 't-sidepanel-acts t-decide']);
 	});
 
 	it('puts the title as h2 with the time under it, then options, view mode and close as buttons', () => {

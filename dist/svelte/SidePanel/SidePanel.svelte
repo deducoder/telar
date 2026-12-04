@@ -178,7 +178,7 @@
 	</div>
 	{#if status}{@render status()}{/if}
 	<div class="t-sidepanel-body">{@render children()}</div>
-	{#if actions}<div class="t-sidepanel-acts">{@render actions()}</div>{/if}
+	{#if actions}<div class="t-sidepanel-acts t-decide">{@render actions()}</div>{/if}
 {/snippet}
 
 {#snippet confirmDialog()}
@@ -232,7 +232,7 @@
 	<Sheet bind:open {title} subtitle={time} {closeLabel} {busy} {onclose} internalHeadEnd={tablet.current ? viewButton : undefined}>
 		{#if status}{@render status()}{/if}
 		{@render children()}
-		{#if actions}<div class="t-sidepanel-acts">{@render actions()}</div>{/if}
+		{#if actions}<div class="t-sidepanel-acts t-decide">{@render actions()}</div>{/if}
 	</Sheet>
 	{@render confirmDialog()}
 {/if}

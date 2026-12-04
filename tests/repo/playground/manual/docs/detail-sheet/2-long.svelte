@@ -66,7 +66,7 @@
 					</div>
 					<span>$145.00</span>
 				</div>
-				<div class="det-acts">
+				<div class="t-decide">
 					<button class="t-btn t-btn--secondary">Rechazar</button>
 					<button class="t-btn t-btn--primary">Aceptar</button>
 				</div>
@@ -89,9 +89,6 @@
 	.det-place small{ font:400 13px/18px var(--font-text);color:var(--text-muted)}
 	.det-place .acts{ display:flex;gap:8px;margin-left:-12px}
 	.det-place .acts .t-btn{ min-height:44px;padding:0 12px}
-	.det-acts{ display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:8px}
-	.det-acts:has(>:only-child){ grid-template-columns:1fr}
-	.det-acts>.t-btn{ width:100%;margin:0}
 	.scrolled{ justify-content:flex-end}
 	.scrolled>*{ flex:none}
 </style>

@@ -8,6 +8,28 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 `tests/repo/api.test.ts` compara lo público con el último tag y falla si algo se quitó o cambió de tipo sin estar en Breaking, o si se quitó sin haber estado antes en Deprecated.
 
+## Unreleased
+
+### Added
+
+- El par de decisiones (`t-decide`): dos respuestas que pesan lo mismo, lado a lado en columnas iguales o apiladas con el siguiente paso arriba cuando una etiqueta no cabe en media fila; las dos miden lo mismo, sea cual sea su jerarquía.
+- `FlowScreen` lleva dos respuestas en su zona de abajo con el par de decisiones: `action` recibe un `t-decide` con las dos, arriba de la zona sin aire extra, y su primaria toma la elevación como la acción sola.
+
+### Changed
+
+- Las acciones de `SidePanel` (`t-sidepanel-acts`) son el par de decisiones.
+  - Antes: dos acciones iban siempre en dos columnas iguales, y una etiqueta larga se cortaba.
+  - Después: llevan también `t-decide`: dos columnas iguales mientras cada etiqueta cabe en media fila, y si alguna no cabe se apilan a todo el ancho con la principal arriba. El panel de escritorio y el diálogo de vista conservan su aire y su lugar.
+  - Revisa: una prueba o un estilo propio que espera que `t-sidepanel-acts` sea una rejilla de dos columnas.
+
+### Breaking
+
+- Nada todavía.
+
+### Deprecated
+
+- Nada todavía.
+
 ## v0.10.0
 
 ### Added

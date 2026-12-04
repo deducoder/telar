@@ -240,6 +240,11 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 .t-btn--text.t-btn--danger:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--text.t-btn--danger.is-active:where(:not(:disabled,.is-disabled)),.t-btn--text.t-btn--danger[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 16%,transparent)}
 .t-btn--danger:focus-visible,.t-btn--danger.is-focus{outline-color:var(--danger)}
 .t-btn--block{display:flex;width:100%;max-width:432px;margin-inline:auto}
+/* Decision pair: two answers that weigh the same. Side by side in equal columns while each label with 16 on each side fits in
+   half the row; when one does not, they stack at full width with the next step (the last one) on top. One answer takes the row. */
+.t-decide{display:flex;flex-wrap:wrap-reverse;gap:8px;padding-top:8px}
+.t-decide>.t-btn{flex:1 1 calc((100% - 8px) / 2);width:auto;min-width:max-content;min-height:56px;margin:0;padding:0 16px}
+.t-decide>.t-btn--small{min-height:44px}
 .t-btn--icon{padding:0 24px 0 20px}
 .t-btn--small{min-height:44px;padding:0 20px}
 /* Icon button variants */
@@ -796,11 +801,12 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-flow-bottom{position:fixed;left:16px;right:16px;bottom:calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:stretch;gap:8px}
 .t-flow-bottom>.slot{display:block;height:56px}
 .t-flow-bottom>.t-btn--text{align-self:center}
+.t-flow-bottom>.t-decide{padding-top:0}
 .t-flow-bottom>.t-minifoot{padding:8px 0 0}
 .t-flow-bottom>.t-minifoot a{position:relative;min-height:24px}
 .t-flow-bottom>.t-minifoot a::before{content:"";position:absolute;inset:-10px -8px}
-.t-flowscreen.is-scrolled .t-flow-bottom>.t-btn--primary{box-shadow:var(--elevation)}
-.telar[data-theme="dark"] .t-flowscreen.is-scrolled .t-flow-bottom>.t-btn--primary{box-shadow:0 0 0 1px var(--line)}
+.t-flowscreen.is-scrolled .t-flow-bottom>.t-btn--primary,.t-flowscreen.is-scrolled .t-flow-bottom>.t-decide>.t-btn--primary{box-shadow:var(--elevation)}
+.telar[data-theme="dark"] .t-flowscreen.is-scrolled .t-flow-bottom>.t-btn--primary,.telar[data-theme="dark"] .t-flowscreen.is-scrolled .t-flow-bottom>.t-decide>.t-btn--primary{box-shadow:0 0 0 1px var(--line)}
 .t-flow-head h1{margin:0;font:400 28px/36px var(--font-title);color:var(--text)}
 .t-flow-head p{margin:8px 0 0;font:400 16px/24px var(--font-title);color:var(--text-muted)}
 
@@ -973,16 +979,14 @@ a:where(.t-sidenav a):is(:focus-visible,.is-focus){outline:1.5px solid var(--lin
 @container (max-width:340px){.t-sidepanel-head h2{font-size:20px;line-height:28px}}
 .t-sidepanel-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-sidepanel-body{flex:1;display:flex;flex-direction:column;gap:20px}
-.t-sidepanel-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.t-sidepanel-acts>.t-btn{margin:0;width:100%}
-.t-sheet .t-sidepanel-acts{padding-top:8px}
-.t-sheet .t-sidepanel-acts:has(>:only-child){grid-template-columns:1fr}
+/* The decisions of a detail are the decision pair (t-decide); the desktop panel keeps its own air above them. */
+.t-sidepanel>.t-sidepanel-acts{padding-top:0}
 :is(.t-sidepanel,.t-dialog--view)>.t-badge{align-self:flex-start}
 :is(.t-sidepanel,.t-dialog--view) .t-badge>.t-ico{width:16px;height:16px}
 .t-dialog--view{max-width:560px;padding:24px 24px 24px 32px;gap:16px;text-align:left}
 .t-dialog--view .t-btn{align-self:auto}
-.t-dialog--view .t-sidepanel-acts{display:flex;justify-content:flex-end;margin-top:8px}
-.t-dialog--view .t-sidepanel-acts>.t-btn{width:auto}
+.t-dialog--view .t-sidepanel-acts{display:flex;justify-content:flex-end;margin-top:8px;padding-top:0}
+.t-dialog--view .t-sidepanel-acts>.t-btn{width:auto;flex:none}
 .t-board{display:grid;grid-template-columns:repeat(3,minmax(280px,1fr));gap:16px;align-items:start;min-height:0}
 .t-board--one{grid-template-columns:minmax(0,1fr)}
 .t-board-col{display:flex;flex-direction:column;gap:12px;min-width:0}

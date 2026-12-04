@@ -67,6 +67,7 @@
 	"t-codeblock-tabs": "internal",
 	"t-codeblock-title": "internal",
 	"t-days": "internal",
+	"t-decide": "public",
 	"t-desk": "public",
 	"t-desk-head": "public",
 	"t-desk-main": "public",

@@ -72,6 +72,36 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('carries two answers in the zone below as the decision pair, at its top with no extra air and of the same size', async () => {
+			const page = await openFixture('FlowFixture', { theme, props: { pair: 'yes' }, ...phone });
+			try {
+				const zone = await page.rect('.t-flow-bottom');
+				const pair = await page.rect('#pair');
+				const other = await page.rect('#other');
+				const primary = await page.rect('#primary');
+				expect(Math.round(pair.top)).toBe(Math.round(zone.top));
+				expect(Math.round(primary.top)).toBe(Math.round(zone.top));
+				expect(Math.round(other.top)).toBe(Math.round(primary.top));
+				expect(Math.round(other.left)).toBe(16);
+				expect(Math.round(360 - primary.right)).toBe(16);
+				expect(Math.round(other.width)).toBe(Math.round(primary.width));
+				expect(Math.round(other.height)).toBe(56);
+				expect(Math.round(primary.height)).toBe(56);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('gives the primary of the pair the elevation when content passes under the zone below', async () => {
+			const page = await openFixture('FlowFixture', { theme, props: { pair: 'yes', tall: 'yes' }, ...phone });
+			try {
+				await page.raw.waitForFunction(() => document.querySelector('.t-flowscreen')!.classList.contains('is-scrolled'));
+				expect((await page.style('#primary', ['boxShadow'])).boxShadow).not.toBe('none');
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('shows the elevation only when content passes under the zone below', async () => {
 			const still = await openFixture('FlowFixture', { theme, ...phone });
 			try {
