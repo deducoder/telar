@@ -8,6 +8,24 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 `tests/repo/api.test.ts` compara lo público con el último tag y falla si algo se quitó o cambió de tipo sin estar en Breaking, o si se quitó sin haber estado antes en Deprecated.
 
+## Unreleased
+
+### Added
+
+- El par de decisiones (`t-decide`): dos respuestas que pesan lo mismo, lado a lado en columnas iguales o apiladas con el siguiente paso arriba cuando una etiqueta no cabe en media fila; las dos miden lo mismo, sea cual sea su jerarquía.
+
+### Changed
+
+- Nada todavía.
+
+### Breaking
+
+- Nada todavía.
+
+### Deprecated
+
+- Nada todavía.
+
 ## v0.10.0
 
 ### Added

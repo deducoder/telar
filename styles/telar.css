@@ -240,6 +240,11 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 .t-btn--text.t-btn--danger:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--text.t-btn--danger.is-active:where(:not(:disabled,.is-disabled)),.t-btn--text.t-btn--danger[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 16%,transparent)}
 .t-btn--danger:focus-visible,.t-btn--danger.is-focus{outline-color:var(--danger)}
 .t-btn--block{display:flex;width:100%;max-width:432px;margin-inline:auto}
+/* Decision pair: two answers that weigh the same. Side by side in equal columns while each label with 16 on each side fits in
+   half the row; when one does not, they stack at full width with the next step (the last one) on top. One answer takes the row. */
+.t-decide{display:flex;flex-wrap:wrap-reverse;gap:8px;padding-top:8px}
+.t-decide>.t-btn{flex:1 1 calc((100% - 8px) / 2);width:auto;min-width:max-content;min-height:56px;margin:0;padding:0 16px}
+.t-decide>.t-btn--small{min-height:44px}
 .t-btn--icon{padding:0 24px 0 20px}
 .t-btn--small{min-height:44px;padding:0 20px}
 /* Icon button variants */
