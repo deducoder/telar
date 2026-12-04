@@ -590,6 +590,16 @@ Textos del producto: `label` y el `label` de cada pestaña en `tabs`.
 
 Cada pestaña lleva `href`, `icon`, y `count` y `countLabel` opcionales (la frase completa del conteo para el lector de pantalla). `current` es el índice donde está la persona. `onselect` y `onreselect` los resuelve el producto. Cada pestaña es un `<a href>` y la actual lleva `aria-current="page"`. Tocar la pestaña actual en su propia página sube al inicio; tocarla desde una página hija (otra ruta bajo la pestaña) navega a la pestaña.
 
+### TabScreen
+
+```js
+import TabScreen from "telar/components/TabScreen.svelte";
+```
+
+El marco de una pantalla de pestaña, con el marcado de `t-screen`: `title` en la cabecera (`t-pagehead--tab`), `actions` a su derecha (crear, a la izquierda de la pastilla; la pantalla de pestaña no lleva botón flotante), `children` debajo, en una columna de hasta 480, centrada, a 16 de los lados y 24 entre bloques, y la barra de pestañas (`TabBar`, con sus `tabs`, `current`, `label`, `onselect` y `onreselect`) fija a 24 del fondo, o justo arriba de la rayita de inicio en un iPhone que la tiene; en Safari del iPhone, unos 24 arriba de la barra de Safari. `summary` recibe la barra de resumen (`SummaryBar`), que se coloca sola 16 arriba de las pestañas, sin `withTabBar`.
+
+Telar calcula el espacio de abajo por lo que está fijo: al final de la lista, el último elemento se detiene 24 arriba de la barra de pestañas, o de la barra de resumen cuando está. Una pantalla que no llena el alto no se desplaza. Se desplaza la página, no un contenedor propio.
+
 ### TextArea
 
 ```js

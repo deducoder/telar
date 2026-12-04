@@ -15,6 +15,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - El par de decisiones (`t-decide`): dos respuestas que pesan lo mismo, lado a lado en columnas iguales o apiladas con el siguiente paso arriba cuando una etiqueta no cabe en media fila; las dos miden lo mismo, sea cual sea su jerarquía.
 - `FlowScreen` lleva dos respuestas en su zona de abajo con el par de decisiones: `action` recibe un `t-decide` con las dos, arriba de la zona sin aire extra, y su primaria toma la elevación como la acción sola.
 - El marco de una pantalla de pestaña (`t-screen`, `t-screen-body`, `t-tabbar-wrap`): una columna de hasta 480, centrada, con la barra de pestañas fija a 24 del fondo, o justo arriba de la rayita de inicio en un iPhone que la tiene (en Safari del iPhone, unos 24 arriba de la barra de Safari), y el contenido que se detiene 24 arriba de la barra, o de la barra de resumen cuando está sobre las pestañas. Telar calcula ese espacio por lo que la pantalla contiene.
+- `TabScreen`: el marco de una pantalla de pestaña como componente. Lleva el título y crear en la cabecera, el contenido, la barra de resumen opcional y `TabBar` fija abajo, con el mismo marcado y el mismo espacio de abajo que `t-screen`.
 
 ### Changed
 

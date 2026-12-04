@@ -17,9 +17,9 @@ for (const theme of behaviorThemes) {
 			for (const width of [390, 1024]) {
 				const page = await openFixture('TabScreenFixture', { ...phone, width, theme, props: { lines: '30' } });
 				try {
-					const screen = await page.rect('#screen');
-					const head = await page.rect('#head');
-					const bar = await page.rect('#bar');
+					const screen = await page.rect('.t-screen');
+					const head = await page.rect('.t-pagehead');
+					const bar = await page.rect('.t-tabbar-wrap');
 					expect(Math.round(screen.width)).toBe(Math.min(width, 480));
 					expect(Math.round(screen.left)).toBe(Math.round((width - screen.width) / 2));
 					expect(Math.round(head.top)).toBe(24);
@@ -28,7 +28,7 @@ for (const theme of behaviorThemes) {
 					expect(Math.round(screen.right - bar.right)).toBe(16);
 					expect(Math.round(844 - bar.bottom)).toBe(24);
 					await toEnd(page);
-					expect(Math.round(844 - (await page.rect('#bar')).bottom)).toBe(24);
+					expect(Math.round(844 - (await page.rect('.t-tabbar-wrap')).bottom)).toBe(24);
 				} finally {
 					await page.close();
 				}
@@ -40,7 +40,7 @@ for (const theme of behaviorThemes) {
 			try {
 				await toEnd(page);
 				const last = await page.rect('#list > :last-child');
-				const bar = await page.rect('#bar');
+				const bar = await page.rect('.t-tabbar-wrap');
 				const filters = await page.rect('#filters');
 				const list = await page.rect('#list');
 				expect(Math.round(list.top - filters.bottom)).toBe(24);
@@ -55,8 +55,8 @@ for (const theme of behaviorThemes) {
 			try {
 				await toEnd(page);
 				const last = await page.rect('#list > :last-child');
-				const summary = await page.rect('#summary');
-				const bar = await page.rect('#bar');
+				const summary = await page.rect('.t-sumbar-wrap');
+				const bar = await page.rect('.t-tabbar-wrap');
 				expect(Math.round(bar.top - summary.bottom)).toBe(16);
 				expect(Math.round(summary.top - last.bottom)).toBe(24);
 				expect(Math.round(summary.left)).toBe(Math.round(bar.left));
@@ -71,7 +71,7 @@ for (const theme of behaviorThemes) {
 			try {
 				expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(844);
 				const only = await page.rect('#only');
-				const bar = await page.rect('#bar');
+				const bar = await page.rect('.t-tabbar-wrap');
 				expect(only.bottom).toBeLessThan(bar.top);
 			} finally {
 				await page.close();
