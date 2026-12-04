@@ -41,12 +41,26 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Resume una selección en curso sobre una lista y lleva al siguiente paso. Flota en nivel 2, como la tab bar: cuenta y total a la izquierda, un solo botón primario a la derecha. Solo aparece cuando hay algo elegido." },
 				{ type: 'demo', id: "summary-bar", piece: "PageHead" },
-				{ type: 'text', text: "Con tab bar, la barra de resumen va 16 arriba de ella. Las dos flotan; el contenido reserva las dos alturas más 16 entre ellas y 16 abajo." },
+				{ type: 'text', text: "Con tab bar, la barra de resumen va 16 arriba de ella. Las dos flotan; dentro de una pantalla de pestaña (Tab screen) el marco reserva el espacio y el último elemento se detiene 24 arriba de la barra de resumen." },
 				{ type: 'demo', id: "summary-bar-2", piece: "PageHead" },
 				{ type: 'text', text: "Estados." },
 				{ type: 'demo', id: "summary-bar-3", piece: "PageHead" },
 				{ type: 'text', text: "Desktop: centrada, máximo 560 de ancho y 24 sobre el borde inferior." },
 				{ type: 'demo', id: "summary-bar-4", piece: "PageHead" },
+			]
+		},
+		{
+			id: "tab-screen",
+			level: 2,
+			title: "Tab screen",
+			blocks: [
+				{ type: 'text', text: "El marco de cada pestaña (<code>TabScreen</code>, o las clases <code>t-screen</code>, <code>t-screen-body</code> y <code>t-tabbar-wrap</code>): la cabecera de pestaña arriba, el contenido en una columna de hasta 480, centrada, y la barra de pestañas fija a 24 del fondo, a 16 de los lados. En un iPhone con rayita de inicio, la barra baja hasta justo arriba de ella, sin sumar los 24; en Safari del iPhone queda unos 24 arriba de la barra de Safari. Crear vive en la cabecera, a la izquierda de la pastilla: la pantalla de pestaña no lleva botón flotante." },
+				{ type: 'demo', id: "tab-screen", piece: "TabBar", flush: true },
+				{ type: 'text', text: "Con algo elegido aparece la barra de resumen, 16 arriba de las pestañas. Telar calcula el espacio de abajo por lo que está fijo: ningún producto lo escribe a mano." },
+				{ type: 'demo', id: "tab-screen-summary", piece: "SummaryBar", flush: true },
+				{ type: 'text', text: "Al final de una lista larga, el último elemento se detiene 24 arriba de la barra, el mismo aire que hay entre los filtros y la lista; con barra de resumen, 24 arriba de ella. Una pantalla que no llena el alto no se desplaza." },
+				{ type: 'demo', id: "tab-screen-end", piece: "TabBar", flush: true },
+				{ type: 'rules', items: ["Toda pantalla de pestaña usa este marco; nunca una envoltura propia para la barra ni un espacio de abajo escrito a mano.", "Crear vive en la cabecera, a la izquierda de la pastilla. La pantalla de pestaña no lleva botón flotante.", "Se desplaza la página: la cabecera se va con el contenido y las barras se quedan."] },
 			]
 		},
 		{

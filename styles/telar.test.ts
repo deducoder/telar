@@ -69,6 +69,13 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).not.toContain('::after{box-shadow');
 	});
 
+	it('keeps the bars of a tab screen 24 from the bottom, just above the home bar of an iPhone, and 24 above the toolbar of Safari on the iPhone', () => {
+		expect(css).toContain('.t-tabbar-wrap{position:fixed;left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:max(24px,env(safe-area-inset-bottom,0px));');
+		expect(css).toContain('.t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(24px,env(safe-area-inset-bottom,0px)))}');
+		expect(css).toContain('calc(var(--t-clear) + max(24px,env(safe-area-inset-bottom,0px)))');
+		expect(css).toContain('@supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-tabbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}.t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(8px,env(safe-area-inset-bottom,0px)))}.t-screen-body{padding-bottom:calc(var(--t-clear) + max(8px,env(safe-area-inset-bottom,0px)))}}}');
+	});
+
 	it('draws the date and the time fields like any other input, which Safari on the iPhone does not do on its own', () => {
 		expect(css).toContain('.t-input[type="date"]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;text-align:left}');
 		expect(css).toContain('.t-input[type="date"]::-webkit-date-and-time-value{text-align:left;min-height:24px}');

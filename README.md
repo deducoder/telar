@@ -590,6 +590,16 @@ Textos del producto: `label` y el `label` de cada pestaña en `tabs`.
 
 Cada pestaña lleva `href`, `icon`, y `count` y `countLabel` opcionales (la frase completa del conteo para el lector de pantalla). `current` es el índice donde está la persona. `onselect` y `onreselect` los resuelve el producto. Cada pestaña es un `<a href>` y la actual lleva `aria-current="page"`. Tocar la pestaña actual en su propia página sube al inicio; tocarla desde una página hija (otra ruta bajo la pestaña) navega a la pestaña.
 
+### TabScreen
+
+```js
+import TabScreen from "telar/components/TabScreen.svelte";
+```
+
+El marco de una pantalla de pestaña, con el marcado de `t-screen`: `title` en la cabecera (`t-pagehead--tab`), `actions` a su derecha (crear, a la izquierda de la pastilla; la pantalla de pestaña no lleva botón flotante), `children` debajo, en una columna de hasta 480, centrada, a 16 de los lados y 24 entre bloques, y la barra de pestañas (`TabBar`, con sus `tabs`, `current`, `label`, `onselect` y `onreselect`) fija a 24 del fondo, o justo arriba de la rayita de inicio en un iPhone que la tiene; en Safari del iPhone, unos 24 arriba de la barra de Safari. `summary` recibe la barra de resumen (`SummaryBar`), que se coloca sola 16 arriba de las pestañas, sin `withTabBar`.
+
+Telar calcula el espacio de abajo por lo que está fijo: al final de la lista, el último elemento se detiene 24 arriba de la barra de pestañas, o de la barra de resumen cuando está. Una pantalla que no llena el alto no se desplaza. Se desplaza la página, no un contenedor propio.
+
 ### TextArea
 
 ```js
@@ -794,6 +804,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Notice | `t-notice`, `t-notice--info`, `t-notice--ok`, `t-notice--warning`, `t-notice--error`, `t-notice--action` |
 | Steps | `t-steps`, `t-steps--compact` |
 | Page head | `t-pagehead`, `t-pagehead--tab` |
+| Tab screen | `t-screen`, `t-screen-body`, `t-tabbar-wrap` |
 | Footer | `t-foot`, `t-foot--wide`, `t-minifoot` |
 | Switch, check, radio | `t-switch`, `t-check`, `t-radio` |
 | Check with its text | `t-checkline` |
@@ -810,6 +821,8 @@ La barra superior de un sitio de documentación (`t-topbar`, 10 Docs), como la d
 El marcado de cada pieza (qué elemento lleva cada clase y qué atributos de accesibilidad) está en el manual y en las galerías de su playground (ver "Playground"): los ejemplos y las pantallas del manual y `tests/repo/playground/pieces/`.
 
 El par de decisiones (`t-decide`, 01 Buttons, "Decision pair") cierra una hoja o una pantalla de flujo con dos respuestas que pesan lo mismo: un `div.t-decide` con sus botones `t-btn`, primero la otra respuesta y al final el siguiente paso. Van lado a lado en columnas iguales, a 8, mientras cada etiqueta con 16 de cada lado cabe en media fila; si alguna no cabe, se apilan a todo el ancho con el siguiente paso arriba. Lo decide lo que dice cada botón, no el ancho de la pantalla. Una sola respuesta ocupa toda la fila. Las dos miden lo mismo sea cual sea su jerarquía, también su fondo al pasar o tocar: 56 de alto, o 44 si las dos son `t-btn--small`. Lleva 8 de aire arriba.
+
+El marco de una pantalla de pestaña (`t-screen`, 06 Navigation, "Tab screen") es una columna de hasta 480, centrada, que se desplaza con la página: un `div.t-screen` con su cuerpo (`div.t-screen-body`: la cabecera `t-pagehead t-pagehead--tab` y el contenido, a 16 de los lados y 24 entre bloques) y, como hijos directos, la barra de pestañas en `div.t-tabbar-wrap` (fija a 24 del fondo, o justo arriba de la rayita de inicio en un iPhone que la tiene, y en Safari del iPhone unos 24 arriba de la barra de Safari, a 16 de los lados de la columna) y, si la hay, la barra de resumen (`t-sumbar-wrap`, 16 arriba de las pestañas). El cuerpo deja libre lo que está fijo: el último elemento se detiene 24 arriba de la barra de abajo. Telar lo calcula por lo que la pantalla contiene; ningún producto escribe ese espacio. `TabScreen` arma el mismo marcado.
 
 La fila que abre su elemento (`t-row t-row--open`, 05b Sheets, "Options live in the row") es una pieza CSS: un `div.t-row` con, primero, el botón del nombre (`button.t-row-open`, con el nombre y su `small`, que es también su nombre accesible) y, al final, el botón de opciones (`t-iconbtn t-iconbtn--plain`, que en un producto es el disparador de un `ActionSheet`). Todo el alto y el ancho de la fila es área de toque del botón del nombre (un `::after` lo estira sobre la fila), y solo lo interactivo de la fila (el botón de opciones y cualquier otro botón, enlace o campo) queda por encima: tocarlo hace lo suyo y nunca abre el elemento, mientras que tocar una miniatura, un precio o una insignia sí lo abre. Se ve al pasar el puntero, al presionar y con foco como una fila que lleva a otra pantalla (`a.t-row`), con el contorno de 1.5 dentro de la fila entera.
 

@@ -1,0 +1,47 @@
+<script lang="ts">
+	import TabScreen from '../../../../components/TabScreen/TabScreen.svelte';
+	import SummaryBar from '../../../../components/SummaryBar/SummaryBar.svelte';
+
+	let { theme = 'light', lines = '3', summary = '', short = '', component = '' }: { theme?: string; lines?: string; summary?: string; short?: string; component?: string } = $props();
+	const rows = $derived(Array.from({ length: Number(lines) }, (_, at) => at + 1));
+	const icon = 'M200-200h560v-560H200v560Z';
+	const tabs = ['Inicio', 'Elementos', 'Cuenta'].map((label) => ({ href: `#${label}`, label, icon }));
+</script>
+
+{#snippet create()}<button type="button" class="t-iconbtn" aria-label="Crear">+</button>{/snippet}
+{#snippet content()}
+	{#if short}
+		<p id="only">Todavía no hay elementos.</p>
+	{:else}
+		<div id="filters" style="display:flex;gap:8px"><button type="button" class="t-pill" aria-pressed="true">Todos</button><button type="button" class="t-pill" aria-pressed="false">Activos</button></div>
+		<div id="list" style="display:flex;flex-direction:column;gap:8px">
+			{#each rows as row (row)}<a class="t-row" href="#{row}">Elemento {row}</a>{/each}
+		</div>
+	{/if}
+{/snippet}
+{#snippet selection()}<SummaryBar visible title="2 elementos" actionLabel="Continuar" />{/snippet}
+
+<div class="telar" data-theme={theme}>
+	{#if component}
+		<TabScreen title="Elementos" actions={create} summary={summary ? selection : undefined} {tabs} current={1} label="Principal">{@render content()}</TabScreen>
+	{:else}
+		<!-- A tab screen built with the classes only: what a product without the component writes. -->
+		<div class="t-screen">
+			<div class="t-screen-body">
+				<header class="t-pagehead t-pagehead--tab"><h1>Elementos</h1>{@render create()}</header>
+				{@render content()}
+			</div>
+			{#if summary}
+				<div class="t-sumbar-wrap"><div class="t-sumbar"><span class="t-sumbar-t"><b>2 elementos</b></span><button type="button" class="t-btn t-btn--primary">Continuar</button></div></div>
+			{/if}
+			<div class="t-tabbar-wrap">
+				<nav aria-label="Principal">
+					<div class="t-tabbar" style="--tabs:3;--shown:1">
+						<span class="t-tabbar-ind"></span>
+						{#each tabs as tab, at (tab.label)}<a href={tab.href} aria-current={at === 1 ? 'page' : undefined}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={tab.icon} /></svg><span>{tab.label}</span></a>{/each}
+					</div>
+				</nav>
+			</div>
+		</div>
+	{/if}
+</div>

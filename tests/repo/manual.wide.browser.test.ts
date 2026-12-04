@@ -346,6 +346,35 @@ describe('the Decision pair of Buttons in the manual', () => {
 	}, 60000);
 });
 
+describe('the Tab screen of Navigation in the manual', () => {
+	it('shows the screen with a list, with a summary bar and at the end of a long list, and says that create lives in the header', async () => {
+		const page = await openManual('components/navigation', PHONE);
+		try {
+			const read = (demo: string) =>
+				page.raw.locator(`[data-demo="${demo}"] .t-screen`).evaluate((screen) => {
+					const bar = screen.querySelector('.t-tabbar-wrap')!.getBoundingClientRect();
+					const summary = screen.querySelector('.t-sumbar-wrap')?.getBoundingClientRect();
+					const last = screen.querySelector('.t-row:last-child')!.getBoundingClientRect();
+					return {
+						summary: !!summary,
+						fab: screen.querySelectorAll('.t-fab').length,
+						head: !!screen.querySelector('.t-pagehead--tab [aria-label="Crear elemento"]'),
+						clear: Math.round((summary ?? bar).top - last.bottom)
+					};
+				});
+			await page.raw.locator('[data-demo="tab-screen"]').scrollIntoViewIfNeeded();
+			expect(await read('tab-screen')).toMatchObject({ summary: false, fab: 0, head: true });
+			expect(await read('tab-screen-summary')).toMatchObject({ summary: true, fab: 0, head: true });
+			expect(await read('tab-screen-end')).toEqual({ summary: false, fab: 0, head: true, clear: 24 });
+			const text = await page.raw.locator('#tab-screen').evaluate((heading) => heading.closest('section')?.textContent ?? heading.parentElement!.textContent!);
+			expect(text).toContain('Crear vive en la cabecera');
+			expect(text).toContain('no lleva botón flotante');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
 describe('the Code display example of Feedback in the manual', () => {
 	/** Each code of the example and its card: the compact one is its own card; the others sit in the bordered box around them. */
 	const codes = (page: Awaited<ReturnType<typeof openManual>>) =>
