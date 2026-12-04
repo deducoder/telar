@@ -289,7 +289,7 @@ describe('the busy sheet example of Detail sheet in the manual', () => {
 		it(`does not slide sideways at ${width}, with its two decisions whole in equal columns`, async () => {
 			const page = await openManual('components/detail-sheet', { ...PHONE, width });
 			try {
-				const acts = page.raw.locator('[data-demo="3-busy"] .det-acts');
+				const acts = page.raw.locator('[data-demo="3-busy"] .t-decide');
 				await acts.scrollIntoViewIfNeeded();
 				const read = await acts.evaluate((acts) => {
 					const body = acts.closest('.body')!;
@@ -310,6 +310,40 @@ describe('the busy sheet example of Detail sheet in the manual', () => {
 			}
 		}, 60000);
 	}
+});
+
+describe('the Decision pair of Buttons in the manual', () => {
+	it('shows the pair side by side, stacked and with one answer, in a sheet and in a flow screen, the two answers of each of the same size', async () => {
+		const page = await openManual('components/buttons', PHONE);
+		try {
+			const pairs = (demo: string) =>
+				page.raw.locator(`[data-demo="${demo}"] .t-decide`).evaluateAll((all) =>
+					all.map((pair) => {
+						const row = pair.getBoundingClientRect();
+						const boxes = [...pair.children].map((button) => button.getBoundingClientRect());
+						return {
+							count: boxes.length,
+							side: boxes.length === 2 && Math.abs(boxes[0].top - boxes[1].top) < 0.5,
+							same: boxes.every((box) => Math.abs(box.width - boxes[0].width) < 0.5 && Math.abs(box.height - boxes[0].height) < 0.5),
+							full: boxes.length === 1 || boxes.every((box) => Math.abs(box.width - row.width) < 0.5) ? boxes.every((box) => Math.abs(box.width - row.width) < 0.5) : false
+						};
+					})
+				);
+			await page.raw.locator('[data-demo="decision-pair"]').scrollIntoViewIfNeeded();
+			expect(await pairs('decision-pair')).toEqual([
+				{ count: 2, side: true, same: true, full: false },
+				{ count: 2, side: false, same: true, full: true },
+				{ count: 1, side: false, same: true, full: true }
+			]);
+			expect(await pairs('decision-pair-in-a-sheet')).toEqual([{ count: 2, side: true, same: true, full: false }]);
+			expect(await pairs('decision-pair-in-a-flow')).toEqual([{ count: 2, side: true, same: true, full: false }]);
+			const text = await page.raw.locator('#decision-pair').evaluate((heading) => heading.closest('section')?.textContent ?? heading.parentElement!.textContent!);
+			expect(text).toContain('se apilan a todo el ancho con el siguiente paso arriba');
+			expect(text).toContain('miden lo mismo');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });
 
 describe('the Code display example of Feedback in the manual', () => {
