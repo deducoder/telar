@@ -804,6 +804,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Notice | `t-notice`, `t-notice--info`, `t-notice--ok`, `t-notice--warning`, `t-notice--error`, `t-notice--action` |
 | Steps | `t-steps`, `t-steps--compact` |
 | Page head | `t-pagehead`, `t-pagehead--tab` |
+| Tab screen | `t-screen`, `t-screen-body`, `t-tabbar-wrap` |
 | Footer | `t-foot`, `t-foot--wide`, `t-minifoot` |
 | Switch, check, radio | `t-switch`, `t-check`, `t-radio` |
 | Check with its text | `t-checkline` |
