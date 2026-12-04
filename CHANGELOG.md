@@ -13,6 +13,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 ### Added
 
 - El par de decisiones (`t-decide`): dos respuestas que pesan lo mismo, lado a lado en columnas iguales o apiladas con el siguiente paso arriba cuando una etiqueta no cabe en media fila; las dos miden lo mismo, sea cual sea su jerarquía.
+- `FlowScreen` lleva dos respuestas en su zona de abajo con el par de decisiones: `action` recibe un `t-decide` con las dos, arriba de la zona sin aire extra, y su primaria toma la elevación como la acción sola.
 
 ### Changed
 

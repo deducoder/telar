@@ -59,7 +59,7 @@ describe('telar.css pieces from the canvas', () => {
 			'.telar[data-theme="dark"] .t-qrtile{box-shadow:none}',
 			'.telar[data-theme="dark"] .t-dialog{box-shadow:inset 0 0 0 1px var(--line)}',
 			'.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet){box-shadow:inset 0 0 0 1px var(--line)}',
-			'.telar[data-theme="dark"] .t-flowscreen.is-scrolled .t-flow-bottom>.t-btn--primary{box-shadow:0 0 0 1px var(--line)}'
+			'.telar[data-theme="dark"] .t-flowscreen.is-scrolled .t-flow-bottom>.t-btn--primary,.telar[data-theme="dark"] .t-flowscreen.is-scrolled .t-flow-bottom>.t-decide>.t-btn--primary{box-shadow:0 0 0 1px var(--line)}'
 		]);
 	});
 

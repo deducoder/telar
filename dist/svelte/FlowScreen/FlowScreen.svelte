@@ -15,7 +15,7 @@
 		help?: Snippet;
 		/** The content, anchored to the top: the title, the notice or subtitle and the fields. */
 		children: Snippet;
-		/** The one main action, primary and full width. */
+		/** The one main action, primary and full width; with two answers, the decision pair (`t-decide`) with both. */
 		action: Snippet;
 		/** A text action under the main one, like sign out. Its place is reserved when there is none. */
 		textAction?: Snippet;
