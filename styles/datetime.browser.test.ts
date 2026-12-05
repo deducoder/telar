@@ -25,3 +25,31 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+// Chrome draws its own picker icon at the right of a date or time field; a field that draws its own icon shows only that one,
+// and a touch on its icon still lands on the field, which opens the picker of the system.
+describe('a date or time field with its own icon', () => {
+	it('shows no picker icon of the browser, and a field without its own icon keeps it', async () => {
+		const page = await openFixture('DateFixture', { engine: 'chromium', width: 360, height: 760 });
+		try {
+			const shot = async (selector: string) => (await page.raw.locator(selector).screenshot()).toString('base64');
+			// The field as drawn, and the same field once the picker icon of the browser is taken away: equal when it was not drawn.
+			const drawsPicker = async (selector: string) => {
+				const drawn = await shot(selector);
+				await page.raw.addStyleTag({ content: `${selector}::-webkit-calendar-picker-indicator{display:none}` });
+				return drawn !== (await shot(selector));
+			};
+			for (const selector of ['#idate', '#ifrom', '#ito']) {
+				expect(await drawsPicker(selector), selector).toBe(false);
+				const icon = await page.raw.locator(selector).evaluate((el) => {
+					const box = el.parentElement!.querySelector('.t-ico')!.getBoundingClientRect();
+					return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+				});
+				expect(await page.raw.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id, icon), selector).toBe(selector.slice(1));
+			}
+			for (const selector of ['#date', '#from', '#to']) expect(await drawsPicker(selector), selector).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+});
