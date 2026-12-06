@@ -289,7 +289,7 @@ describe('the busy sheet example of Detail sheet in the manual', () => {
 		it(`does not slide sideways at ${width}, with its two decisions whole in equal columns`, async () => {
 			const page = await openManual('components/detail-sheet', { ...PHONE, width });
 			try {
-				const acts = page.raw.locator('[data-demo="3-busy"] .t-decide');
+				const acts = page.raw.locator('[data-demo="3-busy"] .body > .t-decide');
 				await acts.scrollIntoViewIfNeeded();
 				const read = await acts.evaluate((acts) => {
 					const body = acts.closest('.body')!;

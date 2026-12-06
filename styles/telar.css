@@ -245,6 +245,13 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 .t-decide{display:flex;flex-wrap:wrap-reverse;gap:8px;padding-top:8px}
 .t-decide>.t-btn{flex:1 1 calc((100% - 8px) / 2);width:auto;min-width:max-content;min-height:56px;margin:0;padding:0 16px}
 .t-decide>.t-btn--small{min-height:44px}
+/* Place: where something goes, read as small information with no links, and under it Call and See location as a pair of small
+   tertiaries of the same width (the sheet already has its primary and secondary). A missing line or button is not written. */
+.t-place{display:flex;flex-direction:column;gap:12px}
+.t-place-text{display:flex;flex-direction:column;font:400 15px/22px var(--font-text)}
+.t-place-text>small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-place>.t-decide{padding-top:0}
+.t-place .t-btn>.t-ico{width:20px;height:20px}
 .t-btn--icon{padding:0 24px 0 20px}
 .t-btn--small{min-height:44px;padding:0 20px}
 /* Icon button variants */

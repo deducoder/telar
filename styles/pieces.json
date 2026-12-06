@@ -182,6 +182,8 @@
 	"t-pills--fill": "public",
 	"t-pills--follow": "public",
 	"t-pills--scroll": "public",
+	"t-place": "public",
+	"t-place-text": "public",
 	"t-pubhead": "public",
 	"t-qr": "public",
 	"t-qrtile": "public",
