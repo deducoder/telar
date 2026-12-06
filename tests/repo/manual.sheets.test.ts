@@ -35,9 +35,10 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(inRow).toMatch(/class="t-actsheet"[\s\S]*Duplicar[\s\S]*Compartir[\s\S]*Ocultar[\s\S]*<hr \/>[\s\S]*class="danger"[\s\S]*Eliminar/);
 	});
 
-	it('says deleting is chosen in the menu of the row and confirmed with a dialog', () => {
-		expect(rules.join('\n')).toMatch(/Eliminar se elige en el menú de la fila y se confirma con un diálogo/);
-		expect(rows.find((row) => row[0] === 'Encima, diálogo')?.[1]).toMatch(/después de elegirlo en el menú de la fila/);
+	it('says deleting is in the menu of the row and at the end of its edit sheet, and both confirm with the same dialog', () => {
+		expect(rules.join('\n')).toMatch(/Eliminar está en el menú de la fila y, si el elemento tiene hoja de edición, también al final de ella\. En los dos lugares se confirma con el mismo diálogo/);
+		expect(rows.find((row) => row[0] === 'Encima, diálogo')?.[1]).toMatch(/después de elegirlo en el menú de la fila o al final de la hoja/);
+		for (const one of said) expect(one).not.toMatch(/Eliminar se elige en el menú de la fila/);
 	});
 
 	it('says in the states of a sheet that scrolling its content does not expand it, and when its height changes', () => {
