@@ -5,11 +5,13 @@
 		states: [
 			'No values',
 			'With times',
+			'With dates',
 			'With error'
 		],
 		checks: {
 			'No values': '.t-range > .t-affix:first-child input.t-input:not(.is-error)[aria-label="Desde"]',
 			'With times': '.t-range input.t-input:not(.is-error)[aria-label="Hasta"]',
+			'With dates': '.t-range input.t-input[type="date"][aria-label="Fin"]',
 			'With error': '.t-range:has(input.is-error[aria-invalid="true"]) + .t-help--error'
 		}
 	};
@@ -22,4 +24,5 @@
 
 <State name="No values"><RangeField startLabel="Desde" endLabel="Hasta" separator="a" error="La hora final debe ser después de la inicial" type="time" /></State>
 <State name="With times"><RangeField start="09:00" end="18:00" startLabel="Desde" endLabel="Hasta" separator="a" error="La hora final debe ser después de la inicial" type="time" /></State>
+<State name="With dates"><RangeField start="2026-12-01" end="2026-12-31" startLabel="Inicio" endLabel="Fin" separator="a" error="El fin va después del inicio." type="date" /></State>
 <State name="With error"><RangeField start="18:00" end="09:00" startLabel="Desde" endLabel="Hasta" separator="a" error="La hora final debe ser después de la inicial" type="time" submitted /></State>
