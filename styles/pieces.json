@@ -179,6 +179,7 @@
 	"t-palette-tile": "internal",
 	"t-pill": "public",
 	"t-pills--fill": "public",
+	"t-pills--scroll": "public",
 	"t-pubhead": "public",
 	"t-qr": "public",
 	"t-qrtile": "public",
