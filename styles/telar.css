@@ -798,6 +798,11 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-statehead{display:flex;flex-direction:column;align-items:flex-start}
 .t-statehead>.ico{display:grid;place-items:center;width:48px;height:48px;border-radius:999px;background:var(--accent-tint);color:var(--accent);margin-bottom:16px}
 .t-statehead>.ico>.t-ico{width:24px;height:24px}
+/* A status screen in the tone of its status: the circle takes the symbol and the tone of its badge, so the person knows at a glance whether it waits, needs something, went well or failed */
+.t-statehead--muted>.ico{background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text-muted)}
+.t-statehead--warning>.ico{background:color-mix(in srgb,var(--warning) 12%,transparent);color:var(--warning)}
+.t-statehead--success>.ico{background:color-mix(in srgb,var(--success) 12%,transparent);color:var(--success)}
+.t-statehead--danger>.ico{background:color-mix(in srgb,var(--danger) 12%,transparent);color:var(--danger)}
 .t-statehead h1{margin:0;font:400 28px/36px var(--font-title);color:var(--text)}
 .t-statehead p{margin:8px 0 0;font:400 16px/24px var(--font-title);color:var(--text-muted)}
 .t-statehead + .t-steps{margin-top:24px}
