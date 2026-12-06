@@ -232,8 +232,8 @@
 	</aside>
 	{@render confirmDialog()}
 {:else}
-	<Sheet bind:open {title} subtitle={time} {closeLabel} {busy} {onclose} internalHeadEnd={tablet.current ? viewButton : undefined}>
-		{#if status}{@render status()}{/if}
+	<!-- A detail sheet: its status goes first in the detail line of its head, and its content is framed with 24 above and below -->
+	<Sheet bind:open {title} subtitle={time} {closeLabel} {busy} {onclose} internalHeadEnd={tablet.current ? viewButton : undefined} internalHeadStatus={status} internalDetail>
 		{@render children()}
 		{#if actions}<div class="t-sidepanel-acts t-decide">{@render actions()}</div>{/if}
 	</Sheet>

@@ -62,6 +62,34 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('puts its status in the head, under the title and before the time, and frames its content with 24 above and before the decisions', async () => {
+			const page = await openFixture('SidePanelFixture', { ...phone, theme });
+			try {
+				await page.raw.waitForSelector('.t-sheet .t-sidepanel-acts');
+				const read = await page.evaluate(() => {
+					const sheet = document.querySelector('.t-sheet')!;
+					const sub = sheet.querySelector('.t-sheet-head .t-sheet-sub');
+					const head = sheet.querySelector('.t-sheet-head')!.getBoundingClientRect();
+					// The blocks of the product keep their own margins: the space is measured from their margin box.
+					const margin = (one: Element, side: 'marginTop' | 'marginBottom') => parseFloat(getComputedStyle(one)[side]);
+					const firstBlock = sheet.querySelector('.body')!.firstElementChild!;
+					const first = firstBlock.getBoundingClientRect().top - margin(firstBlock, 'marginTop');
+					const acts = sheet.querySelector('.t-sidepanel-acts')!;
+					const last = acts.previousElementSibling!;
+					return {
+						detail: sheet.classList.contains('t-sheet--detail'),
+						line: sub ? [...sub.children].map((one) => one.textContent!.trim()) : [],
+						inBody: sheet.querySelectorAll('.body .t-badge').length,
+						head: Math.round(first - head.bottom),
+						decide: Math.round(acts.querySelector('.t-btn')!.getBoundingClientRect().top - last.getBoundingClientRect().bottom - margin(last, 'marginBottom'))
+					};
+				});
+				expect(read).toEqual({ detail: true, line: ['Needs attention', '· 10:43'], inBody: 0, head: 24, decide: 24 });
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('ends the content with no buttons when there are no decisions', async () => {
 			const page = await openFixture('SidePanelFixture', { ...phone, theme, props: { acts: 'none' } });
 			try {
