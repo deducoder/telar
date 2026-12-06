@@ -40,6 +40,10 @@
 		headAction?: { icon: string; label: string; onclick: () => void };
 		/** @internal Only for SidePanel, whose tablet sheet has the view mode at the right of the head (15c Desktop screens, Modo de vista): not public API. */
 		internalHeadEnd?: Snippet;
+		/** @internal Only for SidePanel: the status of a detail sheet, first in the detail line of its head (09b Detail sheet): not public API. */
+		internalHeadStatus?: Snippet;
+		/** @internal Only for SidePanel: a detail sheet, 24 under its head (`t-sheet--detail`): not public API. */
+		internalDetail?: boolean;
 		children: Snippet;
 	}
 
@@ -63,6 +67,8 @@
 		formmethod,
 		headAction,
 		internalHeadEnd,
+		internalHeadStatus,
+		internalDetail = false,
 		doneLabel,
 		doneDisabled = false,
 		children
@@ -1156,7 +1162,7 @@
 {:else}
 <Layer
 	bind:open
-	class={['t-sheet', stage && 't-sheet--stage', size === 'full' && !desktop && 't-sheet--full'].filter(Boolean).join(' ')}
+	class={['t-sheet', stage && 't-sheet--stage', size === 'full' && !desktop && 't-sheet--full', internalDetail && 't-sheet--detail'].filter(Boolean).join(' ')}
 	label={head.title}
 	motion="sheet"
 	style={layout}
@@ -1185,7 +1191,9 @@
 		</button>
 		<div bind:this={titles}>
 			<h4>{head.title}</h4>
-			{#if head.subtitle}<span>{head.subtitle}</span>{/if}
+			{#if internalHeadStatus && !seen}
+				<span class="t-sheet-sub">{@render internalHeadStatus()}{#if head.subtitle}<span>· {head.subtitle}</span>{/if}</span>
+			{:else if head.subtitle}<span>{head.subtitle}</span>{/if}
 		</div>
 		{#if head.doneLabel}
 			<button

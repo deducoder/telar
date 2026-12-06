@@ -26,6 +26,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - Un diálogo de confirmación que abre sin JavaScript (`t-dialog` con `popover`): con la caja del diálogo, sobre el velo, y Escape o tocar fuera lo cierran.
 - `SheetDelete`: eliminar desde el final de una hoja con su confirmación. Recibe `label`, `confirm` (`title`, `message`, `confirmLabel`, `cancelLabel`), `disabled` con `disabledReason`, y elimina con `onconfirm` o enviando la hoja a `formaction`, también sin JavaScript.
 - El lugar (`t-place`, `t-place-text`): la dirección, su referencia y su número en pequeño, como información y sin enlaces, y debajo «Llamar» y «Ver ubicación» como un par de terciarias chicas del mismo ancho; con una sola acción, a todo el ancho, y sin ninguna, solo la información.
+- La hoja de detalle (`t-sheet--detail`, `t-sheet-sub`): su estado va en la cabeza, bajo el título y centrado con la línea de detalle, en su tono y sin relleno, y su contenido lleva 24 bajo la cabeza, 16 entre bloques y 24 antes de las decisiones.
 
 ### Changed
 
@@ -45,6 +46,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: en una hoja que guarda con `onsubmit`, ese botón también llamaba a `onsubmit` y guardaba.
   - Después: la hoja deja salir su envío nativo a su `formaction`; `onsubmit` sigue siendo solo del check y de Enter.
   - Revisa: un botón del cuerpo con `formaction` que contaba con llamar a `onsubmit`.
+- El estado de `SidePanel` en el teléfono y la tablet va en la cabeza de su hoja.
+  - Antes: la insignia de `status` iba suelta, como el primer bloque del cuerpo de la hoja, y la cabeza quedaba a 16 del contenido.
+  - Después: va primero en la línea de detalle de la cabeza, antes de la hora y centrada con ella (`t-sheet-sub`), y la hoja es de detalle (`t-sheet--detail`): 24 bajo la cabeza y 24 antes de las decisiones.
+  - Revisa: nada, si el producto pasa en `status` un `Badge` con `plain`.
 
 ### Breaking
 

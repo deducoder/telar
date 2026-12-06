@@ -91,6 +91,12 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-headpill>.t-iconbtn:not(:first-child),.t-headpill>:not(:first-child)>.t-iconbtn{padding-right:4px}');
 	});
 
+	it('puts the status of a detail sheet in its head and frames its content with 24 above and below', () => {
+		expect(css).toContain('.t-sheet-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}');
+		expect(css).toContain('.t-sheet-sub{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}');
+		expect(css).toContain('.t-sheet--detail>.t-sheet-head{margin-bottom:8px}');
+	});
+
 	it('reads a place small and puts its two actions under it as a pair of small tertiaries, 12 below', () => {
 		expect(css).toContain('.t-place{display:flex;flex-direction:column;gap:12px}');
 		expect(css).toContain('.t-place-text{display:flex;flex-direction:column;font:400 15px/22px var(--font-text)}');

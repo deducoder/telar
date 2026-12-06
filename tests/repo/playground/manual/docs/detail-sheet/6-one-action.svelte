@@ -1,7 +1,7 @@
 <div class="box">
 	<div class="in">
 		<div class="t-veil"></div>
-		<div class="t-sheet">
+		<div class="t-sheet t-sheet--detail">
 			<span class="grab"></span>
 			<div class="t-sheet-head">
 				<button class="t-iconbtn" aria-label="Cerrar">

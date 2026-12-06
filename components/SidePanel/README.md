@@ -23,7 +23,7 @@ Detalle de un elemento: panel lateral en escritorio, que puede pasar a diálogo 
 
 | Snippet | |
 |---|---|
-| `status` | opcional: un `Badge` con `plain`, bajo el título |
+| `status` | opcional: un `Badge` con `plain`, bajo el título; en la hoja del teléfono y la tablet va en la cabeza, primero en la línea de detalle y antes de la hora |
 | `actions` | opcional |
 | `children` | obligatorio |
 

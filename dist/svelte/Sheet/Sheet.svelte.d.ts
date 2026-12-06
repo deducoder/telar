@@ -34,6 +34,10 @@ interface Props {
     };
     /** @internal Only for SidePanel, whose tablet sheet has the view mode at the right of the head (15c Desktop screens, Modo de vista): not public API. */
     internalHeadEnd?: Snippet;
+    /** @internal Only for SidePanel: the status of a detail sheet, first in the detail line of its head (09b Detail sheet): not public API. */
+    internalHeadStatus?: Snippet;
+    /** @internal Only for SidePanel: a detail sheet, 24 under its head (`t-sheet--detail`): not public API. */
+    internalDetail?: boolean;
     children: Snippet;
 }
 declare const Sheet: import("svelte").Component<Props, {}, "open" | "size">;

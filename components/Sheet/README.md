@@ -45,6 +45,8 @@ No son API pública.
 | Prop | Para |
 |---|---|
 | `internalHeadEnd` | `SidePanel` |
+| `internalHeadStatus` | `SidePanel` |
+| `internalDetail` | `SidePanel` |
 
 ## Internal pieces
 
