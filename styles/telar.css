@@ -531,6 +531,10 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-dialog p{margin:0 0 16px;font:400 16px/24px var(--font-text);color:var(--text-muted)}
 .t-dialog>.t-btn{align-self:center}
 .t-dialog>.t-decide{padding-top:0}
+/* A confirmation that opens without JavaScript: a popover with the box of the dialog, over the veil */
+.t-dialog[popover]{bottom:auto;width:auto;height:auto;border:0;overflow:visible;color:inherit}
+.t-dialog[popover]:not(:popover-open){display:none}
+.t-dialog[popover]::backdrop{background:var(--veil)}
 
 /* Navigation: header, tab bar items and indicator */
 .t-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:0 8px 0 24px;border-radius:var(--radius-pill);background:var(--surface-alt)}
