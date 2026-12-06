@@ -1,5 +1,9 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { docs } from './playground/manual/docs/buttons';
+
+const file = (id: string) => fileURLToPath(new URL(`./playground/manual/docs/buttons/${id}.svelte`, import.meta.url));
 
 const section = (id: string) => docs.sections.find((one) => one.id === id);
 
@@ -29,5 +33,23 @@ describe('the Buttons page of the manual says how many buttons of each hierarchy
 		const text = JSON.stringify(section('how-many')!.blocks);
 		expect(text).toContain('Si no hay uno claro, no hay primaria.');
 		expect(text).toContain('Con más de dos juntas, una lista de acciones o un menú.');
+	});
+});
+
+describe('the Buttons page of the manual shows a sheet that follows the rule of how many buttons', () => {
+	it('draws the sheet in the section «How many» and says that buttons shown together measure the same', () => {
+		const blocks = section('how-many')!.blocks;
+		expect(blocks.some((block) => block.type === 'demo' && block.id === 'how-many' && block.piece === 'Button')).toBe(true);
+		expect(JSON.stringify(blocks)).toContain('Botones juntos siempre miden lo mismo.');
+	});
+
+	it('carries one primary, one secondary and a pair of small tertiaries', () => {
+		expect(existsSync(file('how-many'))).toBe(true);
+		const code = readFileSync(file('how-many'), 'utf8');
+		expect(code).toMatch(/<div class="t-sheet t-sheet--detail">/);
+		expect(code.match(/class="t-btn t-btn--primary/g)).toHaveLength(1);
+		expect(code.match(/class="t-btn t-btn--secondary/g)).toHaveLength(1);
+		expect(code.match(/class="t-btn t-btn--text t-btn--small"/g)).toHaveLength(2);
+		expect(code.match(/class="t-btn /g)).toHaveLength(4);
 	});
 });
