@@ -25,6 +25,16 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "scrolling-pills",
+			level: 3,
+			title: "Scrolling pills",
+			blocks: [
+				{ type: 'text', text: "Para secciones o filtros que pueden no caber (<code>t-pills--scroll</code>): la fila llega a los dos bordes de la pantalla y se corta en el derecho, y se desliza de lado con el dedo. La primera y la última pastilla respetan el margen de la página. Si son de dos a cuatro opciones cortas y fijas, va la fila que reparte el ancho (<code>t-pills--fill</code>)." },
+				{ type: 'demo', id: "scrolling-pills", piece: "Pill", caption: "Al inicio, deslizada hasta el final y como filtro debajo de un segmentado." },
+				{ type: 'rules', items: ["Nunca estirar las pastillas para llenar el ancho cuando caben: la fila cambiaría de forma al agregar o quitar una sección. Si caben, quedan juntas desde el margen.", "Sin flechas ni sombras: el corte en el borde dice que hay más.", "Bajo un segmentado va la misma fila: el segmentado cambia la vista y las pastillas filtran lo que muestra."] },
+			]
+		},
+		{
 			id: "switch",
 			level: 2,
 			title: "Switch",

@@ -76,6 +76,11 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('@supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-tabbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}.t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(8px,env(safe-area-inset-bottom,0px)))}.t-screen-body{padding-bottom:calc(var(--t-clear) + max(8px,env(safe-area-inset-bottom,0px)))}}}');
 	});
 
+	it('slides a row of pills that do not fit from edge to edge, keeping the margin of the page for its first and last pills', () => {
+		expect(css).toContain('.t-pills--scroll{display:flex;gap:8px;margin-inline:-16px;padding-inline:16px;overflow-x:auto;scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}');
+		expect(css).toContain('.t-pills--scroll>.t-pill{flex:none}');
+	});
+
 	it('draws the overview card with its name in sans and its three figures in equal columns, each under its label', () => {
 		expect(css).toContain(':is(.t-card--compact,.t-card--overview) .t-card-head h4{font:500 16px/22px var(--font-text)}');
 		expect(css).toContain('.t-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0}');
