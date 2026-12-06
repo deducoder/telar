@@ -74,10 +74,19 @@ describe('RangeField', () => {
 		expect(inputs().every((i) => i.getAttribute('aria-invalid') === 'true')).toBe(true);
 	});
 
-	it('treats an end equal to the start as an error', () => {
-		render({ start: '09:00', end: '09:00' });
-		leave(1);
-		expect(help()).toHaveLength(1);
+	it('accepts an end equal to the start, of any type, when the second field is left and when the form is sent', () => {
+		for (const [type, value] of [['time', '09:00'], ['date', '2026-12-01'], ['number', '5']]) {
+			const s = render({ start: value, end: value, type });
+			leave(1);
+			expect(help(), type).toHaveLength(0);
+			s.submitted = true;
+			flushSync();
+			expect(help(), type).toHaveLength(0);
+			expect(inputs().some((i) => i.getAttribute('aria-invalid') === 'true'), type).toBe(false);
+			unmount(cmp!);
+			cmp = undefined;
+			document.body.innerHTML = '';
+		}
 	});
 
 	it('shows no error for a valid range', () => {

@@ -33,7 +33,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Breaking
 
-- Nada todavía.
+- `RangeField`: un final igual al inicio ya no es un error.
+  - Antes: el error salía cuando el final no iba después del inicio, también cuando eran iguales.
+  - Después: el error sale solo cuando el final va antes del inicio; un rango de un solo día, o con el mismo mínimo y máximo, es válido.
+  - Revisa: si el producto necesita que el final vaya estrictamente después del inicio, como un horario de 9:00 a 9:00, que lo valide él; y que su texto de `error` no diga «después» si ya no aplica.
 
 ### Deprecated
 
