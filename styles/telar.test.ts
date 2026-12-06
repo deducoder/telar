@@ -91,6 +91,11 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-headpill>.t-iconbtn:not(:first-child),.t-headpill>:not(:first-child)>.t-iconbtn{padding-right:4px}');
 	});
 
+	it('tints the circle of a status screen with the tone of its status', () => {
+		expect(css).toContain('.t-statehead--muted>.ico{background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text-muted)}');
+		for (const tone of ['warning', 'success', 'danger']) expect(css).toContain(`.t-statehead--${tone}>.ico{background:color-mix(in srgb,var(--${tone}) 12%,transparent);color:var(--${tone})}`);
+	});
+
 	it('puts the status of a detail sheet in its head and frames its content with 24 above and below', () => {
 		expect(css).toContain('.t-sheet-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}');
 		expect(css).toContain('.t-sheet-sub{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}');

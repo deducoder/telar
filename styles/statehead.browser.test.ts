@@ -45,4 +45,67 @@ describe('state head', () => {
 			}
 		});
 	}
+
+	/** The color of a symbol over its circle composited on the surface, and its contrast, in the WCAG formula. */
+	const read = (status: string) => {
+		const head = document.getElementById(`tone-${status}`)!;
+		const ico = head.querySelector('.ico')!;
+		const tone = [...head.classList].find((one) => one.startsWith('t-statehead--'))!.slice('t-statehead--'.length);
+		const resolve = (css: string, property: 'color' | 'backgroundColor') => {
+			const probe = document.createElement('i');
+			probe.style[property] = css;
+			head.append(probe);
+			const value = getComputedStyle(probe)[property];
+			probe.remove();
+			return value;
+		};
+		const channels = (color: string) => color.match(/[\d.]+/g)!.map(Number);
+		// A color in the srgb() form of color-mix carries its channels from 0 to 1
+		const rgba = (color: string) => {
+			const [r, g, b, a = 1] = channels(color);
+			return color.startsWith('color(') ? [r * 255, g * 255, b * 255, a] : [r, g, b, a];
+		};
+		const over = (top: number[], bottom: number[]) => top.slice(0, 3).map((value, at) => value * top[3] + bottom[at] * (1 - top[3]));
+		const lum = (rgb: number[]) => {
+			const [r, g, b] = rgb.map((v) => {
+				const c = v / 255;
+				return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+			});
+			return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+		};
+		const surface = rgba(getComputedStyle(document.querySelector('.telar')!).backgroundColor);
+		const style = getComputedStyle(ico);
+		const circle = over(rgba(style.backgroundColor), surface);
+		const symbol = over(rgba(style.color), circle);
+		const [light, dark] = [lum(symbol), lum(circle)].sort((a, b) => b - a);
+		const symbolColor = tone === 'muted' ? 'var(--text-muted)' : `var(--${tone})`;
+		const fill = tone === 'muted' ? 'color-mix(in srgb,var(--text) 5%,transparent)' : `color-mix(in srgb,var(--${tone}) 12%,transparent)`;
+		return {
+			tone,
+			color: style.color === resolve(symbolColor, 'color'),
+			fill: style.backgroundColor === resolve(fill, 'backgroundColor'),
+			svg: getComputedStyle(ico.querySelector('svg')!).color === style.color,
+			contrast: (light + 0.05) / (dark + 0.05),
+			// The texts may take more lines: what stays is the circle and the line where the title starts
+			place: [ico, head.querySelector('h1')!].map((one) => Math.round(one.getBoundingClientRect().top - head.getBoundingClientRect().top))
+		};
+	};
+
+	for (const theme of ['light', 'dark'] as const) {
+		it(`tints the circle of each status with the symbol and the tone of its badge, with AA contrast, and moves nothing between them (${theme})`, async () => {
+			const page = await openFixture('StateHeadFixture', { theme, width: 1440 });
+			try {
+				const heads = [];
+				for (const [status, tone] of [['waiting', 'muted'], ['attention', 'warning'], ['done', 'success'], ['failed', 'danger']]) {
+					const head = await page.raw.evaluate(read, status);
+					expect(head, status).toMatchObject({ tone, color: true, fill: true, svg: true });
+					expect(head.contrast, status).toBeGreaterThanOrEqual(4.5);
+					heads.push(head.place);
+				}
+				expect(new Set(heads.map(String)).size).toBe(1);
+			} finally {
+				await page.close();
+			}
+		});
+	}
 });

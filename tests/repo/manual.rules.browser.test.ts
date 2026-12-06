@@ -132,8 +132,8 @@ describe('the screen flows of the manual, in light and in dark', () => {
 				expect(mid.action).toBe(low.action);
 				expect(keyboard.action).toBe(high.action);
 				const rules = await page.raw.$$eval('section[data-section="rules"] .rules > li', (items) => items.length);
-				expect(rules).toBe(9);
-				for (const section of ['lines', 'keyboard', 'legal']) expect(await page.raw.locator(`section[data-section="${section}"]`).count()).toBe(1);
+				expect(rules).toBe(10);
+				for (const section of ['lines', 'tones', 'keyboard', 'legal']) expect(await page.raw.locator(`section[data-section="${section}"]`).count()).toBe(1);
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 			} finally {
 				await page.close();
