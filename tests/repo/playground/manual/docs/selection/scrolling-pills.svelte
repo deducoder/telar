@@ -1,7 +1,15 @@
 <script lang="ts">
 	// The middle row starts slid to its end, to show the last pill at the margin.
+	// Slides the row to its end the first time it overflows: on mount its styles or its fonts may not have laid it out yet.
+	// The pills are watched too, because they can grow while the row keeps its size
 	const toEnd = (row: HTMLElement) => {
-		row.scrollLeft = row.scrollWidth;
+		const watch = new ResizeObserver(() => {
+			if (row.scrollWidth <= row.clientWidth) return;
+			row.scrollLeft = row.scrollWidth;
+			watch.disconnect();
+		});
+		for (const box of [row, ...row.children]) watch.observe(box);
+		return () => watch.disconnect();
 	};
 	const sections = ['Todo', 'Destacados', 'Temporada', 'Paquetes', 'Sección uno', 'Sección dos'];
 </script>

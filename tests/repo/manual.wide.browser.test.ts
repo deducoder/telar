@@ -402,6 +402,60 @@ describe('the Scrolling pills of Selection in the manual', () => {
 	}, 60000);
 });
 
+describe('the Scrolling pills of Selection in the manual, before its styles lay the row out', () => {
+	// Until <html> has .laid-out, the row does not overflow: as it is when it mounts before its styles or its fonts
+	const openUnlaid = (rule: string) =>
+		openManual('components/selection', {
+			...PHONE,
+			prepare: (raw) =>
+				raw.addInitScript((css) => {
+					const style = document.createElement('style');
+					style.textContent = css;
+					new MutationObserver((_, watch) => {
+						if (!document.head) return;
+						document.head.append(style);
+						watch.disconnect();
+					}).observe(document, { childList: true, subtree: true });
+				}, rule)
+		});
+	const middle = (page: Awaited<ReturnType<typeof openManual>>) => page.raw.locator('[data-demo="scrolling-pills"] .t-pills--scroll').nth(1);
+	const atEnd = (row: ReturnType<typeof middle>) => row.evaluate((one) => one.scrollLeft > 0 && one.scrollLeft + one.clientWidth >= one.scrollWidth - 1);
+
+	it('slides the middle row to its end once it overflows, and leaves it where the finger puts it after that', async () => {
+		const page = await openUnlaid('html:not(.laid-out) [data-demo="scrolling-pills"] .t-pills--scroll{width:2000px!important}');
+		try {
+			const row = middle(page);
+			await row.scrollIntoViewIfNeeded();
+			expect(await row.evaluate((one) => one.scrollWidth > one.clientWidth)).toBe(false);
+			await page.raw.evaluate(() => document.documentElement.classList.add('laid-out'));
+			await page.fontsDrawn();
+			expect(await atEnd(row)).toBe(true);
+			await row.evaluate((one) => (one.scrollLeft = 0));
+			await page.raw.setViewportSize({ width: PHONE.width - 20, height: PHONE.height });
+			await page.fontsDrawn();
+			expect(await row.evaluate((one) => one.scrollLeft)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('slides it too when only its pills grow, as when their font arrives, and the row keeps its size', async () => {
+		const page = await openUnlaid('html:not(.laid-out) [data-demo="scrolling-pills"] .t-pills--scroll>.t-pill{width:8px!important;padding:0!important;overflow:hidden!important}');
+		try {
+			const row = middle(page);
+			await row.scrollIntoViewIfNeeded();
+			const before = await row.evaluate((one) => ({ overflows: one.scrollWidth > one.clientWidth, width: one.clientWidth, height: one.clientHeight }));
+			expect(before.overflows).toBe(false);
+			await page.raw.evaluate(() => document.documentElement.classList.add('laid-out'));
+			await page.fontsDrawn();
+			expect(await row.evaluate((one) => ({ width: one.clientWidth, height: one.clientHeight }))).toEqual({ width: before.width, height: before.height });
+			expect(await atEnd(row)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
 describe('the Range field of Inputs in the manual', () => {
 	it('shows a schedule, a range of dates, the same error reversed, an amount, a date alone and, at 320, the dates without the icon', async () => {
 		const page = await openManual('components/inputs', PHONE);
