@@ -246,7 +246,7 @@ import Dialog from "telar/components/Dialog.svelte";
 
 Textos del producto: `title`, `message`, `confirmLabel` y `cancelLabel`.
 
-Pregunta que bloquea. `message` es un texto, o un snippet cuando el mensaje necesita más que texto: se dibuja en el lugar del mensaje y sigue siendo la descripción del diálogo. `destructive` cambia el estilo del botón de confirmar; `onconfirm` y `oncancel` resuelven la pregunta.
+Pregunta que bloquea. `message` es un texto, o un snippet cuando el mensaje necesita más que texto: se dibuja en el lugar del mensaje y sigue siendo la descripción del diálogo. Sus respuestas son el par de decisiones (`t-decide`): del mismo ancho, la otra a la izquierda y la que confirma a la derecha, apiladas a todo el ancho con la que confirma arriba si sus etiquetas no caben lado a lado. Sin `cancelLabel` lleva una sola respuesta, a todo el ancho; Escape y el velo siguen cancelando. `destructive` pone la que confirma en el color de peligro, con la otra de texto; `onconfirm` y `oncancel` resuelven la pregunta. Así cambian también las confirmaciones de `Sheet` y `SidePanel`, que usan `Dialog`.
 
 ### Days
 

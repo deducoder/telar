@@ -60,6 +60,15 @@ describe('SidePanel one dialog at a time', () => {
 		expect(dialogs[0].querySelector('h4')?.textContent).toBe('Reject request 9QW2?');
 	});
 
+	it('answers in the view dialog with the decision pair, as every dialog: Back first and the one that confirms last', () => {
+		show({ view: 'dialog' });
+		const answers = [...document.querySelectorAll('.t-dialog[role="alertdialog"] > .t-decide > button')];
+		expect(answers.map((b) => [b.textContent, [...b.classList].filter((name) => name.startsWith('t-btn--'))])).toEqual([
+			['Back', ['t-btn--text']],
+			['Reject', ['t-btn--destructive']]
+		]);
+	});
+
 	it('tells the product when Back is tapped, so it can drop the confirmation', () => {
 		const { calls } = show({ view: 'dialog' });
 		const back = Array.from(document.querySelectorAll('.t-dialog button')).find((b) => b.textContent === 'Back')!;

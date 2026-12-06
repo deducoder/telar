@@ -52,8 +52,10 @@
 		<div class="t-dialog" role="alertdialog">
 			<h4>¿Rechazar la solicitud 7F3K?</h4>
 			<p>Le avisamos a quien la envió.</p>
-			<button class="t-btn t-btn--text t-btn--danger">Rechazar</button>
-			<button class="t-btn t-btn--text">Volver</button>
+			<div class="t-decide">
+				<button class="t-btn t-btn--text">Volver</button>
+				<button class="t-btn t-btn--destructive">Rechazar</button>
+			</div>
 		</div>
 	</div>
 </div>

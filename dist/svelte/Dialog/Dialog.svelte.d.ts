@@ -6,7 +6,8 @@ interface Props {
     /** Plain text, or a snippet when the message needs more than text. */
     message: string | Snippet;
     confirmLabel: string;
-    cancelLabel: string;
+    /** Without it the dialog has one answer, at full width; Escape and the veil still cancel. */
+    cancelLabel?: string;
     destructive?: boolean;
     onconfirm?: () => void;
     oncancel?: () => void;
