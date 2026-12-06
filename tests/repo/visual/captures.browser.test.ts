@@ -66,7 +66,9 @@ inChromium('the states a gallery opens with a tap', () => {
 		['Sheet', 'with-check'],
 		['Sheet', 'saving'],
 		['Sheet', 'section'],
-		['Sheet', 'switches-only']
+		['Sheet', 'switches-only'],
+		['Sheet', 'delete-at-the-end'],
+		['Sheet', 'delete-disabled-with-its-reason']
 	];
 
 	it('each have a capture of their own, in both modes at both widths', () => {

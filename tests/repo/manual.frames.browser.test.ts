@@ -13,7 +13,7 @@ const pages = readdirSync(fileURLToPath(new URL('./playground/manual/docs/', imp
 const SCREENS: Record<string, string[]> = {
 	buttons: ['floating-action', 'with-a-tab-bar-at-the-top', 'with-a-tab-bar-scrolled'],
 	navigation: ['tab-bar'],
-	sheets: ['1-medium', '2-expanded', '3-section', '4-options-live-in-the-row'],
+	sheets: ['1-medium', '2-expanded', '3-section', '4-options-live-in-the-row', 'delete-confirm'],
 	'detail-sheet': ['1-medium', '2-long', '3-busy', '4-confirm-reject', '5-decided', '6-one-action', '7-options-from-the-card'],
 	scanner: ['buscando', 'encontrado', 'no-se-puede-completar', 'no-encontrado', 'a-mano', 'sin-permiso'],
 	'on-this-page': ['bar', 'pills']

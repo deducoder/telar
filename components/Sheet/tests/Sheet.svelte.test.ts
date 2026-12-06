@@ -140,6 +140,23 @@ describe('Sheet', () => {
 		expect(onsubmit).toHaveBeenCalledTimes(1);
 	});
 
+	it('lets a button of the body with its own formaction submit natively, and keeps onsubmit for the check', () => {
+		const onsubmit = vi.fn();
+		const own = createRawSnippet(() => ({ render: () => '<button type="submit" class="own" formaction="/remove">Remove</button>' }));
+		show({ doneLabel: 'Save', onsubmit, children: own });
+		const form = sheet().querySelector('form')!;
+		let prevented: boolean | undefined;
+		form.addEventListener('submit', (event) => {
+			prevented = event.defaultPrevented;
+			event.preventDefault();
+		});
+		form.requestSubmit(sheet().querySelector('.own') as HTMLButtonElement);
+		expect([onsubmit.mock.calls.length, prevented]).toEqual([0, false]);
+		(sheet().querySelector('.t-iconbtn--primary') as HTMLButtonElement).click();
+		flushSync();
+		expect(onsubmit).toHaveBeenCalledTimes(1);
+	});
+
 	it('closes with the X and with Escape', () => {
 		const { onclose } = show();
 		(sheet().querySelector('.t-sheet-head button') as HTMLElement).click();

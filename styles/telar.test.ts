@@ -91,6 +91,17 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-headpill>.t-iconbtn:not(:first-child),.t-headpill>:not(:first-child)>.t-iconbtn{padding-right:4px}');
 	});
 
+	it('opens a confirmation dialog as a popover without JavaScript, with the box of the dialog over the veil', () => {
+		expect(css).toContain('.t-dialog[popover]{bottom:auto;width:auto;height:auto;border:0;overflow:visible;color:inherit}');
+		expect(css).toContain('.t-dialog[popover]:not(:popover-open){display:none}');
+		expect(css).toContain('.t-dialog[popover]::backdrop{background:var(--veil)}');
+	});
+
+	it('puts delete at the end of a sheet, 24 under what is above it, with its reason centered under it', () => {
+		expect(css).toContain('.t-sheet-delete{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}');
+		expect(css).toContain('.t-sheet-delete>.t-help{text-align:center;justify-content:center}');
+	});
+
 	it('draws the overview card with its name in sans and its three figures in equal columns, each under its label', () => {
 		expect(css).toContain(':is(.t-card--compact,.t-card--overview) .t-card-head h4{font:500 16px/22px var(--font-text)}');
 		expect(css).toContain('.t-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0}');

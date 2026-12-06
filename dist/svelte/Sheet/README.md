@@ -62,7 +62,7 @@ No son API pública.
 | Archivo | Qué prueba |
 |---|---|
 | `tests/Sheet.server.test.ts` | el check desactivado dibujado en el servidor |
-| `tests/Sheet.svelte.test.ts` | cabecera, check, cierre, secciones, teclado y `busy` (jsdom) |
+| `tests/Sheet.svelte.test.ts` | cabecera, check, cierre, secciones, teclado, `busy` y el botón del cuerpo con su propio `formaction` (jsdom) |
 | `tests/Sheet.browser.test.ts` | superficie, gestos táctiles, alto en escritorio, check y acción de cabecera |
 | `tests/Sheet.content.browser.test.ts` | el contenido que se va sale antes de que entre el nuevo, título y subtítulo en secuencia, un toque a medio camino y menos movimiento |
 | `tests/Sheet.icon.browser.test.ts` | la X se vuelve flecha y la flecha X sin deformarse, y cada una termina como su icono de Material Symbols |

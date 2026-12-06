@@ -796,9 +796,9 @@ describe('README lists the CSS-only pieces and points to the manual for their ma
 	});
 
 	it('names the pieces of the table that also have a component, which exists', () => {
-		expect(pieces).toContain('No tienen componente, salvo Button (`Button`), Public page header (`PubHead`), Card with actions (`Card`) y Overview card (`OverviewCard`); de esas cuatro, aquí van sus clases.');
+		expect(pieces).toContain('No tienen componente, salvo Button (`Button`), Public page header (`PubHead`), Card with actions (`Card`), Overview card (`OverviewCard`) y Delete at the end of a sheet (`SheetDelete`); de esas cinco, aquí van sus clases.');
 		expect(pieces).not.toContain('contenedores: no tienen componente');
-		expect(componentSources(root).map(({ name }) => name)).toEqual(expect.arrayContaining(['Button.svelte', 'PubHead.svelte', 'Card.svelte', 'OverviewCard.svelte']));
+		expect(componentSources(root).map(({ name }) => name)).toEqual(expect.arrayContaining(['Button.svelte', 'PubHead.svelte', 'Card.svelte', 'OverviewCard.svelte', 'SheetDelete.svelte']));
 	});
 
 	it('draws every class of the table in one of those places', () => {

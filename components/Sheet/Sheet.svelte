@@ -27,7 +27,7 @@
 		discardLabel?: string;
 		keepLabel?: string;
 		onclose?: () => void;
-		/** The verb that ends the sheet ("Guardar", "Crear"): it is the name of the check in the head. With it, the body and the check are one form: Enter in a single-line field submits it. When `onsubmit` is set, the sheet cancels the native submit and calls it. */
+		/** The verb that ends the sheet ("Guardar", "Crear"): it is the name of the check in the head. With it, the body and the check are one form: Enter in a single-line field submits it. When `onsubmit` is set, the sheet cancels the native submit and calls it, except for a button of the body with its own `formaction`, which submits natively. */
 		doneLabel?: string;
 		/** There is nothing to save yet: neither a tap on the check nor Enter in a single-line field submits. The other submit buttons of the body, and closing or going back, work as always. Without script the check stays enabled. */
 		doneDisabled?: boolean;
@@ -1229,7 +1229,8 @@
 					leaving = true;
 					return;
 				}
-				if (!onsubmit) return;
+				// A button of the body with its own formaction (delete) goes where it says, natively: onsubmit is the check's.
+				if (!onsubmit || event.submitter?.hasAttribute('formaction')) return;
 				event.preventDefault();
 				onsubmit(event);
 			}}

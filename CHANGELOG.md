@@ -22,6 +22,9 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - La fila de pastillas que sigue al contenido (`t-pills--follow`, sobre `t-pills--scroll`): se queda pegada arriba de una página larga con la superficie detrás, y sus pastillas son enlaces a cada sección.
 - `OnThisPage` con `pills`: la forma de «En esta página» para el teléfono. Marca sola la pastilla de la sección en pantalla y desliza la fila hasta verla; tocar una lleva a su sección. Sin JavaScript no marca ninguna.
 - La pastilla de la cabecera (`t-headpill`): las dos acciones de una página en una sola pastilla a la derecha de su título, sin línea en medio, con lo de más valor a la izquierda y la alternativa a la derecha; cada mitad responde sola. El título de la cabecera de pestaña (`t-pagehead--tab`) se corta con «…» antes de mover sus acciones.
+- Eliminar al final de una hoja (`t-sheet-delete`): lo último del cuerpo, una acción de texto de peligro a todo el ancho, 24 debajo de lo de arriba; deshabilitada, a la mitad con su razón centrada debajo.
+- Un diálogo de confirmación que abre sin JavaScript (`t-dialog` con `popover`): con la caja del diálogo, sobre el velo, y Escape o tocar fuera lo cierran.
+- `SheetDelete`: eliminar desde el final de una hoja con su confirmación. Recibe `label`, `confirm` (`title`, `message`, `confirmLabel`, `cancelLabel`), `disabled` con `disabledReason`, y elimina con `onconfirm` o enviando la hoja a `formaction`, también sin JavaScript.
 
 ### Changed
 
@@ -37,6 +40,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: la que confirma iba arriba a todo el ancho y Cancelar debajo, del ancho de su texto.
   - Después: van en `t-decide`, del mismo ancho, la otra a la izquierda y la que confirma a la derecha, y si sus etiquetas no caben se apilan a todo el ancho con la que confirma arriba. Si es destructivo, la que confirma va en el color de peligro y la otra es de texto. Todo diálogo de Telar cambia así, también la confirmación de `Sheet` y la de `SidePanel`.
   - Revisa: una prueba propia que lea las respuestas del diálogo por su orden: ahora la que confirma es la última.
+- Un botón del cuerpo de `Sheet` con su propio `formaction` se envía a donde dice.
+  - Antes: en una hoja que guarda con `onsubmit`, ese botón también llamaba a `onsubmit` y guardaba.
+  - Después: la hoja deja salir su envío nativo a su `formaction`; `onsubmit` sigue siendo solo del check y de Enter.
+  - Revisa: un botón del cuerpo con `formaction` que contaba con llamar a `onsubmit`.
 
 ### Breaking
 

@@ -103,6 +103,24 @@ for (const theme of behaviorThemes) {
 			}
 		}, 90000);
 
+		it('shows deleting from a sheet available, disabled with its reason and its confirmation', async () => {
+			const page = await openManual('components/sheets', { width: 390, height: 844, touch: true, theme });
+			try {
+				const demo = await openLayer(page.raw, 'delete');
+				expect(await demo.locator('.t-sheet .body > .t-sheet-delete > .t-btn--danger').isEnabled()).toBe(true);
+				await page.raw.keyboard.press('Escape');
+				await demo.locator('.t-sheet').waitFor({ state: 'detached' });
+				const off = await openLayer(page.raw, 'delete-disabled');
+				expect(await off.locator('.t-sheet-delete > .t-btn--danger').isDisabled()).toBe(true);
+				expect(await off.locator('.t-sheet-delete > .t-help').textContent()).toContain('Muévelos');
+				await page.raw.keyboard.press('Escape');
+				await off.locator('.t-sheet').waitFor({ state: 'detached' });
+				expect(await page.raw.locator('[data-demo="delete-confirm"] .t-dialog .t-decide > .t-btn--destructive').textContent()).toBe('Eliminar');
+			} finally {
+				await page.close();
+			}
+		}, 90000);
+
 		it('draws the whole page and its bars under a sheet, also when a finger takes it up', async () => {
 			const page = await openManual('components/sheets', { width: 390, height: 750, touch: true, theme });
 			try {
