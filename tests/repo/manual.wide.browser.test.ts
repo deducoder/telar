@@ -375,6 +375,33 @@ describe('the Tab screen of Navigation in the manual', () => {
 	}, 60000);
 });
 
+describe('the Scrolling pills of Selection in the manual', () => {
+	it('shows the row at the start, slid to its end and as a filter under a segmented control, and says when to use it instead of the row that shares the width', async () => {
+		const page = await openManual('components/selection', PHONE);
+		try {
+			await page.raw.locator('[data-demo="scrolling-pills"]').scrollIntoViewIfNeeded();
+			const rows = await page.raw.locator('[data-demo="scrolling-pills"] .t-pills--scroll').evaluateAll((all) =>
+				all.map((row) => ({
+					scrolls: row.scrollWidth > row.clientWidth,
+					slid: row.scrollLeft > 0,
+					filter: !!row.previousElementSibling?.matches('.t-seg')
+				}))
+			);
+			expect(rows).toEqual([
+				{ scrolls: true, slid: false, filter: false },
+				{ scrolls: true, slid: true, filter: false },
+				{ scrolls: true, slid: false, filter: true }
+			]);
+			const text = await page.raw.locator('#scrolling-pills').evaluate((heading) => heading.closest('section')?.textContent ?? heading.parentElement!.textContent!);
+			expect(text).toContain('t-pills--fill');
+			expect(text).toContain('reparte el ancho');
+			expect(text).toContain('Nunca estirar las pastillas');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
 describe('the Overview card of Surfaces in the manual', () => {
 	it('shows a thing active, paused, scheduled, finished and with a long name, each with its settings in its head, and says the settings go in the card', async () => {
 		const page = await openManual('components/surfaces', PHONE);
