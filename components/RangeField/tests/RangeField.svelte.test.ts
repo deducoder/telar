@@ -101,6 +101,22 @@ describe('RangeField', () => {
 		expect(help()).toHaveLength(0);
 	});
 
+	it('shows the same error for dates when the end is before the start', () => {
+		render({ start: '2026-12-31', end: '2026-12-01', type: 'date' });
+		leave(1);
+		expect(inputs().map((i) => i.type)).toEqual(['date', 'date']);
+		expect(help()).toHaveLength(1);
+		expect(help()[0].textContent).toContain('The end must come after the start');
+		expect(inputs().every((i) => i.getAttribute('aria-invalid') === 'true')).toBe(true);
+	});
+
+	it('takes an amount: numbers without an icon, with the error when the end is smaller', () => {
+		render({ start: '10', end: '5', type: 'number' });
+		expect(document.querySelector('.t-range .t-ico')).toBeNull();
+		leave(1);
+		expect(help()).toHaveLength(1);
+	});
+
 	it('clears the error once the range is fixed', () => {
 		const s = render();
 		leave(1);
