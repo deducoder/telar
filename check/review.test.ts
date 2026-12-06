@@ -62,6 +62,17 @@ describe('telar-check never calls clean what it did not read', () => {
 		expect(await lines(dir)).toEqual(['a.svelte:5 Sheet.action', 'b.svelte:5 Sheet.action']);
 	});
 
+	it('does not list a name that stays and only changes what it does', () => {
+		const root = product({
+			'check/removed.json': '{ "RangeField": { "changed": "unreleased" }, "Sheet.action": { "replacedBy": "doneLabel", "removedIn": "0.7.0" } }',
+			'styles/deprecated.json': '{}',
+			'tokens/deprecated.json': '{}',
+			'styles/pieces.json': '{}',
+			'dist/svelte/Sheet/Sheet.svelte': ''
+		});
+		expect(loadNames(root).gone.map((one) => one.name)).toEqual(['Sheet.action']);
+	});
+
 	it('finds a deprecation declared in a script of the package', () => {
 		const call = "deprecated({ component: 'Sheet', name: 'old', replacement: 'new', removedIn: '0.10.0' });";
 		const root = product({
