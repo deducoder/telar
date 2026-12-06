@@ -39,6 +39,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: la que confirma iba arriba a todo el ancho y Cancelar debajo, del ancho de su texto.
   - Después: van en `t-decide`, del mismo ancho, la otra a la izquierda y la que confirma a la derecha, y si sus etiquetas no caben se apilan a todo el ancho con la que confirma arriba. Si es destructivo, la que confirma va en el color de peligro y la otra es de texto. Todo diálogo de Telar cambia así, también la confirmación de `Sheet` y la de `SidePanel`.
   - Revisa: una prueba propia que lea las respuestas del diálogo por su orden: ahora la que confirma es la última.
+- Un botón del cuerpo de `Sheet` con su propio `formaction` se envía a donde dice.
+  - Antes: en una hoja que guarda con `onsubmit`, ese botón también llamaba a `onsubmit` y guardaba.
+  - Después: la hoja deja salir su envío nativo a su `formaction`; `onsubmit` sigue siendo solo del check y de Enter.
+  - Revisa: un botón del cuerpo con `formaction` que contaba con llamar a `onsubmit`.
 
 ### Breaking
 
