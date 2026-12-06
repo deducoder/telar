@@ -25,6 +25,15 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "how-many",
+			level: 2,
+			title: "How many",
+			blocks: [
+				{ type: 'text', text: "Cuántos botones de cada tipo lleva una pantalla u hoja, y para qué." },
+				{ type: 'table', head: ["Tipo", "Cuántos, por pantalla u hoja", "Para qué"], rows: [["Primaria", "Una, como máximo", "El siguiente paso. Si no hay uno claro, no hay primaria."], ["Secundaria", "Una, como máximo, y solo junto a la primaria", "La otra respuesta de la misma decisión: forman el par."], ["Terciaria", "Las que hagan falta, de dos en dos como máximo por fila", "Acciones sobre un dato (llamar, ver ubicación) o la otra respuesta cuando ya hay una secundaria en pantalla. Con más de dos juntas, una lista de acciones o un menú."], ["De ícono, en la cabecera", "Una sola, o una pastilla de dos", "A la izquierda, lo de más valor; a la derecha, la alternativa."], ["De ícono, en una tarjeta", "Una", "Los ajustes de la cosa misma (tarjeta de resumen)."]] },
+			]
+		},
+		{
 			id: "states",
 			level: 2,
 			title: "States",
