@@ -35,3 +35,47 @@ describe('range field of times on a 320 px phone', () => {
 		}
 	});
 });
+
+describe('range field of dates', () => {
+	const look = ['height', 'paddingLeft', 'paddingRight', 'textAlign', 'display', 'alignItems', 'maxWidth'];
+
+	it('draws a date with its icon like a time with its icon, and a date alone with its icon like one end of the range', async () => {
+		const page = await openFixture('RangeFieldFixture', { width: 390, height: 900 });
+		try {
+			const time = await page.style('#icon input[aria-label="From with icon"]', look);
+			expect(time).toMatchObject({ height: '52px', paddingLeft: '44px', textAlign: 'left', maxWidth: '100%' });
+			for (const label of ['From date', 'To date']) expect(await page.style(`#dates input[aria-label="${label}"]`, look), label).toEqual(time);
+			const single = await page.style('#single input', look);
+			expect({ ...single, maxWidth: time.maxWidth }).toEqual(time);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('fits the whole date on a 320 px phone without the icon, with the same space on both sides', async () => {
+		const page = await openFixture('RangeFieldFixture', { width: 320, height: 900 });
+		try {
+			const range = await page.rect('#dates-plain .t-range');
+			for (const label of ['From plain date', 'To plain date']) {
+				const selector = `#dates-plain input[aria-label="${label}"]`;
+				expect(await pad(page, selector), label).toEqual({ paddingLeft: '16px', paddingRight: '16px' });
+				expect((await page.rect(selector)).right, label).toBeLessThanOrEqual(range.right + 0.5);
+			}
+			// The date as the system writes it fits inside the padding. Chromium also draws its own picker icon after the date, which is left out at this width: a phone has none
+			const room = await page.raw.locator('#dates-plain input').evaluateAll((all) => {
+				const format = new Intl.DateTimeFormat(navigator.language, { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC' });
+				const context = document.createElement('canvas').getContext('2d')!;
+				return all.map((one) => {
+					const input = one as HTMLInputElement;
+					const style = getComputedStyle(input);
+					const text = format.format(input.valueAsDate!);
+					context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+					return input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - context.measureText(text).width;
+				});
+			});
+			for (const free of room) expect(free).toBeGreaterThanOrEqual(0);
+		} finally {
+			await page.close();
+		}
+	});
+});
