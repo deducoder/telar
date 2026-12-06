@@ -453,12 +453,19 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-card--act .t-card-head h4{font:400 20px/28px var(--font-title)}
 /* Compact card: a set of fields that repeats, with its title inside; its fields go loose in it, never inside a group */
 .t-card--compact{padding:20px;gap:16px}
-.t-card--compact .t-card-head h4{font:500 16px/22px var(--font-text)}
+:is(.t-card--compact,.t-card--overview) .t-card-head h4{font:500 16px/22px var(--font-text)}
 .t-card-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-card-head>.t-iconbtn,.t-card-head>div:not(:first-child)>.t-iconbtn{width:40px;height:40px;flex:none}
 .t-card-head>.t-iconbtn{margin:-6px -10px 0 0}
 .t-card-head>div:not(:first-child){flex:none;margin:-6px -10px 0 0}
 .t-card-head>.t-badge{margin-top:2px}
+/* The overview card says how something running is going: its name in sans, its status and rule in the detail line, its settings at the end of the head, and three figures under it, or the line that says when it starts. */
+.t-card--overview{gap:20px}
+.t-card--overview>.t-card-sum{margin:0;font:400 15px/22px var(--font-text);color:var(--text)}
+.t-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0}
+.t-figs>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.t-figs dt{font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-figs dd{margin:0;font:500 24px/32px var(--font-text);color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
 .t-items{display:flex;flex-direction:column;gap:10px}
 .t-item{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;font:400 15px/22px var(--font-text)}
 .t-item>i{font-style:normal;color:var(--text-muted)}

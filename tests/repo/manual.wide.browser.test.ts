@@ -375,6 +375,38 @@ describe('the Tab screen of Navigation in the manual', () => {
 	}, 60000);
 });
 
+describe('the Overview card of Surfaces in the manual', () => {
+	it('shows a thing active, paused, scheduled, finished and with a long name, each with its settings in its head, and says the settings go in the card', async () => {
+		const page = await openManual('components/surfaces', PHONE);
+		try {
+			await page.raw.locator('[data-demo="overview-card"]').scrollIntoViewIfNeeded();
+			const cards = await page.raw.locator('[data-demo="overview-card"] .t-card--overview').evaluateAll((all) =>
+				all.map((card) => ({
+					status: card.querySelector('.t-card-head .t-badge--plain')!.textContent!.trim(),
+					figures: card.querySelectorAll(':scope > .t-figs dd').length,
+					line: !!card.querySelector(':scope > .t-card-sum'),
+					buttons: card.querySelectorAll('button').length,
+					settings: !!card.querySelector('.t-card-head > .t-iconbtn--plain:last-child[aria-label="Ajustes"]'),
+					lines: Math.round(card.querySelector('h4')!.getBoundingClientRect().height / 22)
+				}))
+			);
+			expect(cards).toEqual([
+				{ status: 'Activo', figures: 3, line: false, buttons: 1, settings: true, lines: 1 },
+				{ status: 'En pausa', figures: 3, line: false, buttons: 1, settings: true, lines: 1 },
+				{ status: 'Programado', figures: 0, line: true, buttons: 1, settings: true, lines: 1 },
+				{ status: 'Terminado', figures: 3, line: false, buttons: 1, settings: true, lines: 1 },
+				{ status: 'Activo', figures: 3, line: false, buttons: 1, settings: true, lines: 2 }
+			]);
+			const text = await page.raw.locator('#overview-card').evaluate((heading) => heading.closest('section')?.textContent ?? heading.parentElement!.textContent!);
+			expect(text).toContain('OverviewCard');
+			expect(text).toContain('van dentro de su tarjeta');
+			expect(text).toContain('un solo botón de ícono');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
 describe('the Code display example of Feedback in the manual', () => {
 	/** Each code of the example and its card: the compact one is its own card; the others sit in the bordered box around them. */
 	const codes = (page: Awaited<ReturnType<typeof openManual>>) =>
