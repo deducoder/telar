@@ -20,6 +20,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - La fila de pastillas que se desliza (`t-pills--scroll`): para secciones o filtros que pueden no caber. Llega a los dos bordes de la pantalla y se corta en el derecho, sin flechas ni sombras; la primera y la última respetan el margen de 16 de la página. Si caben, quedan juntas desde el margen, de su ancho, y la fila no se desliza. Va también debajo de un segmentado, como filtro.
 - `OverviewCard`: la tarjeta de resumen como componente. Recibe el nombre, el estado (`status`, un `Badge plain`), la regla, las tres cifras (`figures`) o la línea de cuándo empieza (`note`), y abre los ajustes de la cosa con `onsettings` desde su único botón de ícono.
 - La fila de pastillas que sigue al contenido (`t-pills--follow`, sobre `t-pills--scroll`): se queda pegada arriba de una página larga con la superficie detrás, y sus pastillas son enlaces a cada sección.
+- `OnThisPage` con `pills`: la forma de «En esta página» para el teléfono. Marca sola la pastilla de la sección en pantalla y desliza la fila hasta verla; tocar una lleva a su sección. Sin JavaScript no marca ninguna.
 
 ### Changed
 

@@ -16,6 +16,8 @@ interface Props {
     compact?: boolean;
     /** A bar that says the section on screen, which one it is of all of them and how far the person is. It stands for the rail and the row. */
     progress?: boolean;
+    /** A phone: a row of pills that stays at the top of the page, marks the section on screen and takes the page to the one tapped. A section inside another one has no pill of its own. */
+    pills?: boolean;
     /** The position among the sections, sub-sections counted ("5 de 10"). The bar needs it. */
     position?: (n: number, total: number) => string;
     /** The names of the arrows of the bar. */

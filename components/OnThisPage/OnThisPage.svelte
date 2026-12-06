@@ -24,6 +24,8 @@
 		compact?: boolean;
 		/** A bar that says the section on screen, which one it is of all of them and how far the person is. It stands for the rail and the row. */
 		progress?: boolean;
+		/** A phone: a row of pills that stays at the top of the page, marks the section on screen and takes the page to the one tapped. A section inside another one has no pill of its own. */
+		pills?: boolean;
 		/** The position among the sections, sub-sections counted ("5 de 10"). The bar needs it. */
 		position?: (n: number, total: number) => string;
 		/** The names of the arrows of the bar. */
@@ -35,7 +37,7 @@
 		current?: string;
 	}
 
-	let { sections, label, closeLabel, compact = false, progress = false, position, previousLabel, nextLabel, address = true, current = $bindable() }: Props = $props();
+	let { sections, label, closeLabel, compact = false, progress = false, pills = false, position, previousLabel, nextLabel, address = true, current = $bindable() }: Props = $props();
 
 	const LIST = 'M120-200v-80h720v80H120Zm0-240v-80h720v80H120Zm0-240v-80h720v80H120Z';
 	const CHEVRON = 'M480-345 240-585l56-56 184 184 184-184 56 56-240 240Z';
@@ -83,7 +85,29 @@
 		if (panel && item) panel.scrollTop = item.offsetTop - (panel.clientHeight - item.offsetHeight) / 2;
 	});
 	const marked = $derived(sections.find((one) => one.id === current) ?? sections[0]);
+
+	/** The pills: one per section that is not inside another. */
+	const tops = $derived(sections.filter((one) => !one.sub));
 	const at = $derived(sections.indexOf(marked));
+	/** The pill of the section on screen: a section inside another one marks the one it is in, and one with none before it the first. */
+	const pill = $derived(sections.slice(0, at + 1).findLast((one) => !one.sub) ?? tops[0]);
+	/** Whether the person asks for less motion: then the page and the row move at once. */
+	const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+	/** Whether the component runs in the browser. Without script nothing knows the section on screen, and marking the first one would name a section that is not the one in sight. */
+	let running = $state(false);
+	$effect(() => {
+		running = true;
+	});
+	let row = $state<HTMLElement>();
+	/** Whether a finger is on the row: then the person is sliding it, and it does not slide back under the finger. */
+	let touched = false;
+	// The row slides on its own until the marked pill is whole in sight, in the middle when it can be. Only the row moves, never the page.
+	// It runs again each time the marked pill changes, which reading `pill` here tracks
+	$effect(() => {
+		if (!row || !pill || !running || touched) return;
+		const on = row.querySelector<HTMLElement>('[aria-current]');
+		if (on) row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2, behavior: calm() ? 'instant' : 'smooth' });
+	});
 
 	const target = (id: string) => document.getElementById(id);
 
@@ -101,7 +125,7 @@
 	/** How far a heading is from the place a jump leaves it. */
 	const start = (node: HTMLElement, box: HTMLElement | undefined) => node.getBoundingClientRect().top - edge(box) - (parseFloat(getComputedStyle(node).scrollMarginTop) || 0);
 
-	/** The section the person chose in the bar, while the page is on its way to it. */
+	/** The section the person chose in the bar or the pills, while the page is on its way to it. */
 	let chosen: string | undefined;
 	/** The closest the page has been to it. Going back from there by more than this is the page going elsewhere. */
 	let nearest = Infinity;
@@ -126,12 +150,13 @@
 		current = chosen ?? found[visibleIndex(starts, atEnd)].one.id;
 	}
 
-	// A touch, the wheel or a key out of the bar is the person taking the page over: the bar goes back to saying what is on screen
+	// A touch, the wheel or a key out of the bar or the pills is the person taking the page over: they go back to saying what is on screen
 	$effect(() => {
-		if (!progress) return;
+		const own = progress ? bar : pills ? row : undefined;
+		if (!own) return;
 		const release = (event: Event) => {
 			// A drag moves the page wherever it starts, on the bar too; a tap there is the bar being used
-			if (event.type === 'touchmove' || !bar?.contains(event.target as Node)) chosen = undefined;
+			if (event.type === 'touchmove' || !own.contains(event.target as Node)) chosen = undefined;
 		};
 		const taken = ['pointerdown', 'touchstart', 'touchmove', 'wheel', 'keydown'];
 		taken.forEach((type) => window.addEventListener(type, release, { passive: true, capture: true }));
@@ -139,8 +164,7 @@
 	});
 
 	function scrollTo(id: string, instant: boolean) {
-		const calm = instant || matchMedia('(prefers-reduced-motion: reduce)').matches;
-		const behavior = calm ? 'instant' : 'smooth';
+		const behavior = instant || calm() ? 'instant' : 'smooth';
 		const node = target(id);
 		if (!node) return;
 		const box = boxOf(node);
@@ -152,9 +176,11 @@
 	async function jump(id: string, event?: Event) {
 		event?.preventDefault();
 		current = id;
-		if (progress) {
+		if (progress || pills) {
 			chosen = id;
 			nearest = Infinity;
+		}
+		if (progress) {
 			if (open) {
 				open = false;
 				nameButton?.focus({ preventScroll: true });
@@ -227,7 +253,16 @@
 	</button>
 {/snippet}
 
-{#if progress}
+{#if pills}
+	{#if tops.length}
+		<nav class="t-pills--scroll t-pills--follow" aria-label={label} bind:this={row} ontouchstart={() => (touched = true)} ontouchend={() => (touched = false)} ontouchcancel={() => (touched = false)}>
+			{#each tops as one (one.id)}
+				{@const on = running && one.id === pill?.id}
+				<a class="t-pill" class:is-on={on} href="#{encodeURIComponent(one.id)}" aria-current={on ? 'true' : undefined} onclick={(event) => jump(one.id, event)}>{one.title}</a>
+			{/each}
+		</nav>
+	{/if}
+{:else if progress}
 	{#if sections.length > 1}
 		<!-- svelte-ignore a11y_no_noninteractive_element_interactions (it only closes the list with Escape) -->
 		<nav class="t-tocbar" aria-label={label} bind:this={bar} onkeydown={onescape} onfocusout={onleave}>
