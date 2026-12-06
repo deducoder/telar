@@ -3,6 +3,7 @@
 	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 	import TabBar from '../../../../components/TabBar/TabBar.svelte';
 	import { baseSet } from '../../playground/manual/icons/icons';
+	import { STATUS_SYMBOLS, type Status } from '../../../../components/shared/status';
 
 	// A screen of a phone as the manual shows it, in an iframe of the size of the device: `screen` says which of the screens of the
 	// canvas it is (15 Screens and order, 15b Screen flows). Each is built with the pieces and the classes of Telar.
@@ -15,6 +16,13 @@
 		{ href: '#agenda', label: 'Agenda', icon: icon('calendar_month'), count: 2 },
 		{ href: '#cuenta', label: 'Cuenta', icon: icon('account_circle') }
 	];
+	// A status screen in each of its four tones (10 Status screen in its tone): the circle takes the symbol and the tone of the badge of its status
+	const statuses: Record<string, { status: Status; title: string; lede: string; paid: string; answers: string[] }> = {
+		'status-waiting': { status: 'waiting', title: 'Acepta el cobro en tu banco', lede: 'Te llegó un cobro de $61. Quedan 9 min.', paid: 'Por transferencia', answers: ['Cambiar número', 'Reenviar cobro'] },
+		'status-attention': { status: 'attention', title: 'Acepta el cobro en tu banco', lede: 'Quedan 2 min para aceptarlo.', paid: 'Por transferencia', answers: ['Cambiar número', 'Reenviar cobro'] },
+		'status-done': { status: 'done', title: 'Pagado', lede: 'Tu solicitud ya está en proceso.', paid: 'Pagado por transferencia', answers: ['Ver mi solicitud'] },
+		'status-failed': { status: 'failed', title: 'Se venció el cobro', lede: 'No se te cobró nada.', paid: 'Sin pagar', answers: ['Pagar al recibir', 'Enviar otro cobro'] }
+	};
 	let settings = $state(screen === 'settings');
 	let news = $state(true);
 </script>
@@ -98,6 +106,25 @@
 				<p>Te enviamos un enlace a nombre@correo.mx para cambiar la contraseña.</p>
 			</div>
 			{#snippet action()}{@render primary('Volver a Entrar')}{/snippet}
+		</FlowScreen>
+	{:else if statuses[screen]}
+		{@const { status, title, lede, paid, answers } = statuses[screen]}
+		{@const symbol = STATUS_SYMBOLS[status]}
+		<FlowScreen line="short" {foot}>
+			<div class="t-statehead t-statehead--{symbol.tone}">
+				<span class="ico"><svg class="t-ico" viewBox={symbol.viewBox} aria-hidden="true">{#each symbol.shapes as { tag, ...attributes }, at (at)}<svelte:element this={tag} {...attributes} />{/each}</svg></span>
+				<h1>{title}</h1>
+				<p>{lede}</p>
+			</div>
+			<div class="t-items">
+				<div class="t-item"><i>1 ×</i><span>Elemento uno<small>Opción dos · Sin opción tres</small></span></div>
+				<div class="t-item"><i>1 ×</i><span>Elemento dos</span></div>
+			</div>
+			<div class="t-total"><div><span>Total</span><small>{paid}</small></div><span>$61</span></div>
+			{#snippet action()}
+				<!-- Two answers are the decision pair, the next step at the right; one is the main action across the width -->
+				<div class="t-decide">{#each answers as answer, at (answer)}<button type="button" class="t-btn {at === answers.length - 1 ? 't-btn--primary' : 't-btn--secondary'}">{answer}</button>{/each}</div>
+			{/snippet}
 		</FlowScreen>
 	{:else if screen === 'flow-keyboard'}
 		<!-- The keyboard of a phone is not a thing of the page: this is the screen as it looks with the keyboard open, with the classes of FlowScreen and a block where the keys are, drawn over the zone below that stays in its place -->

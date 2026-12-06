@@ -13,6 +13,13 @@
 		{ key: 'mid', title: 'Middle line · 176', screen: 'flow-mid', name: 'Línea media' },
 		{ key: 'low', title: 'Low line · 240', screen: 'flow-low', name: 'Línea baja' }
 	];
+	// The four tones of a status screen: one screen per status, with the same line and the same foot
+	const tones = [
+		{ title: 'Waiting', screen: 'status-waiting', name: 'En espera' },
+		{ title: 'Needs attention', screen: 'status-attention', name: 'Requiere atención' },
+		{ title: 'Done', screen: 'status-done', name: 'Hecho' },
+		{ title: 'Failed', screen: 'status-failed', name: 'Falló' }
+	];
 </script>
 
 <FoundationPage lede="Las pantallas de un mismo flujo (acceso, pasos, estados) no se centran según su contenido: comparten tres zonas fijas y tres líneas para el título. Así nada brinca de una variante a otra, y una pantalla corta no queda arriba con mucho aire.">
@@ -36,6 +43,17 @@
 			<h3>{line.title}</h3>
 			<Modes>
 				{#snippet children(mode)}<Device fixture="ManualScreen" screen={line.screen} {mode} title={line.name} />{/snippet}
+			</Modes>
+		{/each}
+	</section>
+
+	<section data-section="tones">
+		<h2>Status in its tone</h2>
+		<p>Las pantallas de estado son FlowScreen, en la línea baja: el contenido arranca en la misma línea y la acción principal se queda fija abajo, así que entre estados solo cambian el círculo y sus textos. El círculo lleva el mismo símbolo y el mismo tono que su badge, para saber de un vistazo si espera, si algo falta, si salió bien o si falló: en espera es tenue (<code>t-statehead--muted</code>), requiere atención va en advertencia (<code>t-statehead--warning</code>), hecho en éxito (<code>t-statehead--success</code>) y falló en peligro (<code>t-statehead--danger</code>).</p>
+		{#each tones as tone (tone.screen)}
+			<h3>{tone.title}</h3>
+			<Modes>
+				{#snippet children(mode)}<Device fixture="ManualScreen" screen={tone.screen} {mode} title={tone.name} />{/snippet}
 			</Modes>
 		{/each}
 	</section>
@@ -70,6 +88,7 @@
 			<li><b>El enlace, junto al campo</b><span>Un enlace a otra pantalla (olvidé mi contraseña) es enlace suelto, bajo el campo al que se refiere.</span></li>
 			<li><b>El aviso, bajo el título</b><span>Un aviso de la pantalla (bloqueado) va bajo el título, en lugar del subtítulo, para que el contenido no crezca hasta la zona de abajo.</span></li>
 			<li><b>Estados con state head</b><span>Un estado (enviado, vencido, desactivado, sin conexión) usa el state head (Feedback): el título en la línea y el icono arriba (línea − 64). La línea la pone el state head: si la pantalla empieza con él, va en la baja sola (icono de 176 a 224, título en 240), así la flecha de regresar y el icono nunca se encuentran. Con teclado abierto manda la alta. La acción va en la zona de abajo.</span></li>
+			<li><b>Estados en su tono</b><span>El círculo de un estado lleva el símbolo y el tono del badge de ese estado, nunca el acento. Una pantalla de estado es FlowScreen, nunca centrada.</span></li>
 			<li><b>Sombra solo al tapar</b><span>Sin sombra mientras nada pase por debajo. Si el contenido se desplaza bajo la zona de abajo, la principal toma la elevación, como en Sheets.</span></li>
 			<li><b>Aceptar términos</b><span>Aceptar términos: check de 20 con su etiqueta en 16/24, la medida del enlace suelto, en un renglón; los enlaces van dentro del texto. No es una choice row.</span></li>
 			<li><b>Términos y privacidad</b><span>Términos y privacidad son pantalla, con regresar: títulos de apartado en serif 20/28 (como <code>t-section</code>) y el texto en la letra de interfaz, 15/24, con 24 entre apartados. Desde la casilla, al regresar, el formulario conserva lo escrito.</span></li>
