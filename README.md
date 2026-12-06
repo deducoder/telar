@@ -172,6 +172,16 @@ Textos del producto: `title`, `time`, `summary`, `totalLabel`, `totalHelp`, `tot
 
 La tarjeta con acciones de un tablero (`t-card t-card--act`) a alto fijo: con `fixed` (por omisión) mide 252 igual en teléfono, tableta y escritorio (`t-card--fixed`). Lleva el encabezado (`title` y `time`; en `end` va una insignia o el botón de opciones), una línea de resumen (`summary`, cortada con puntos suspensivos si no cabe), el total con su ayuda y, abajo, los botones del snippet `actions` (los botones van sueltos, sin envoltorio: se reparten en dos columnas; si dos no caben a su ancho, como en una columna de 280 del tablero, el pie las hace iguales y reduce a 16 el relleno lateral de cada botón) o, sin ellos, una línea de ayuda (`help`). No tiene control para expandir. Toda la tarjeta se toca o se activa con Enter o Espacio para abrir su detalle (`onopen`); sus botones actúan sin abrirlo. Con `current` (su detalle está abierto) lleva `aria-current="true"` y el contorno de acento.
 
+### OverviewCard
+
+```js
+import OverviewCard from "telar/components/OverviewCard.svelte";
+```
+
+Textos del producto: `title`, `rule`, el `label` y el `value` de cada una de las `figures`, `note` y `settingsLabel` (por omisión "Ajustes").
+
+La tarjeta de resumen (`t-card--overview`) dice cómo va algo que la persona tiene funcionando. En la cabeza va el nombre (`title`) y, en su línea de detalle, el estado que da el producto en el snippet `status` (`<Badge plain …>`, símbolo y nombre sin relleno) seguido de «· `rule`». Abajo van sus cifras (`figures`, tres, cada una con su etiqueta, en `t-figs`); una cosa en pausa o terminada las conserva y su estado lo dice. Sin cifras, `note` dice cuándo empieza una cosa programada. Con `onsettings`, el único botón de ícono de la tarjeta, los ajustes de esa cosa, va al final de la cabeza como terciaria de solo ícono; va en la tarjeta desde la primera, también cuando la página muestra una sola, para que nada cambie de lugar cuando llega la segunda. La cabecera de la página es para lo de la página. Un nombre largo baja a dos líneas sin chocar con los ajustes.
+
 ### CardRow
 
 ```js
@@ -775,7 +785,7 @@ await edit.closed();
 
 ## CSS-only pieces
 
-Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` y el producto decide qué pasa al tocarlas. No tienen componente, salvo Button (`Button`), Public page header (`PubHead`) y Card with actions (`Card`); de esas tres, aquí van sus clases.
+Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` y el producto decide qué pasa al tocarlas. No tienen componente, salvo Button (`Button`), Public page header (`PubHead`), Card with actions (`Card`) y Overview card (`OverviewCard`); de esas cuatro, aquí van sus clases.
 
 | Pieza | Clases |
 | --- | --- |
