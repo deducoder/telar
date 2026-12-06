@@ -16,7 +16,7 @@ const SCREENS: Record<string, string[]> = {
 	sheets: ['1-medium', '2-expanded', '3-section', '4-options-live-in-the-row'],
 	'detail-sheet': ['1-medium', '2-long', '3-busy', '4-confirm-reject', '5-decided', '6-one-action', '7-options-from-the-card'],
 	scanner: ['buscando', 'encontrado', 'no-se-puede-completar', 'no-encontrado', 'a-mano', 'sin-permiso'],
-	'on-this-page': ['bar']
+	'on-this-page': ['bar', 'pills']
 };
 /** The large boxes with a line around them that are part of what an example shows: cards of a piece, side by side. */
 const CARDS = ['feedback code-display', 'feedback steps'];
