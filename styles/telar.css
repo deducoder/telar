@@ -748,6 +748,9 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-pills--scroll{display:flex;gap:8px;margin-inline:-16px;padding-inline:16px;overflow-x:auto;scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}
 .t-pills--scroll::-webkit-scrollbar{display:none}
 .t-pills--scroll>.t-pill{flex:none}
+/* Pills that follow the content: the row stays at the top of a long page, over the surface of the page so nothing shows under it. Its pills are links to the sections, marked with is-on */
+.t-pills--follow{position:sticky;top:0;z-index:1;padding-block:8px;background:var(--surface)}
+.t-pills--follow>.t-pill{text-decoration:none}
 /* Usage in a group (canvas v134, 07 Feedback) */
 .t-group:has(>.t-meters){padding:4px 8px 8px}
 .t-meters{display:flex;flex-direction:column;gap:16px}
