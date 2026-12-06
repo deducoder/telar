@@ -219,8 +219,11 @@
 		{#if confirmation}
 			<h4 id="{uid}-ctitle">{confirmation.title}</h4>
 			<p id="{uid}-cmessage">{confirmation.message}</p>
-			<button type="button" class="t-btn t-btn--block {confirmation.destructive ? 't-btn--destructive' : 't-btn--primary'}" data-initial={confirmation.destructive ? undefined : ''} onclick={confirmIt}>{confirmation.confirmLabel}</button>
-			<button type="button" class="t-btn t-btn--text" data-initial={confirmation.destructive ? '' : undefined} onclick={cancelConfirmation}>{confirmation.cancelLabel}</button>
+			<!-- The answers of Dialog: the decision pair, Back first and the one that confirms last -->
+			<div class="t-decide">
+				<button type="button" class="t-btn t-btn--text" data-initial={confirmation.destructive ? '' : undefined} onclick={cancelConfirmation}>{confirmation.cancelLabel}</button>
+				<button type="button" class="t-btn {confirmation.destructive ? 't-btn--destructive' : 't-btn--primary'}" data-initial={confirmation.destructive ? undefined : ''} onclick={confirmIt}>{confirmation.confirmLabel}</button>
+			</div>
 		{/if}
 	</Layer>
 {:else if wide.current}

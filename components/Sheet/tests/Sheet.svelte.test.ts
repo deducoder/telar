@@ -190,14 +190,14 @@ describe('Sheet', () => {
 		expect(dialog.querySelector('h4')?.textContent).toBe('Discard changes?');
 		expect(dialog.style.zIndex).toBe('');
 		expect(sheet().style.zIndex).toBe('');
-		const [discard, keep] = Array.from(dialog.querySelectorAll<HTMLElement>('button'));
+		const [keep, discard] = Array.from(dialog.querySelectorAll<HTMLElement>('button'));
 		keep.click();
 		flushSync();
 		expect(onclose).not.toHaveBeenCalled();
 		expect(sheets()).toHaveLength(1);
 		escape();
 		await tick();
-		(document.querySelector('[role="alertdialog"] button') as HTMLElement).click();
+		(document.querySelector('[role="alertdialog"] .t-decide > button:last-child') as HTMLElement).click();
 		flushSync();
 		void discard;
 		expect(onclose).toHaveBeenCalledTimes(1);
@@ -379,7 +379,7 @@ describe('Sheet', () => {
 		const dialog = document.querySelector('[role="alertdialog"]') as HTMLElement;
 		expect(dialog.querySelector('h4')?.textContent).toBe('¿Descartar los cambios?');
 		expect(dialog.querySelector('p')?.textContent).toBe('Los cambios que no guardaste se perderán.');
-		expect(Array.from(dialog.querySelectorAll('button')).map((button) => button.textContent?.trim())).toEqual(['Descartar', 'Seguir editando']);
+		expect(Array.from(dialog.querySelectorAll('button')).map((button) => button.textContent?.trim())).toEqual(['Seguir editando', 'Descartar']);
 	});
 
 	it('is a centered panel of 560 from 1024 up', () => {

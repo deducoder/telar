@@ -10,7 +10,7 @@ Pregunta que bloquea la pantalla hasta que la persona confirma o cancela.
 | `title` | `string` | obligatorio | |
 | `message` | `string \| Snippet` | obligatorio | |
 | `confirmLabel` | `string` | obligatorio | |
-| `cancelLabel` | `string` | obligatorio | |
+| `cancelLabel` | `string` | | sin ella, una sola respuesta a todo el ancho |
 | `destructive` | `boolean` | `false` | |
 
 ## Events
@@ -29,4 +29,5 @@ Pregunta que bloquea la pantalla hasta que la persona confirma o cancela.
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Dialog.svelte.test.ts` | el mensaje, los dos botones y la variante destructiva (jsdom) |
+| `tests/Dialog.svelte.test.ts` | el mensaje, el orden de las respuestas en el par, la variante destructiva y la de una sola respuesta (jsdom) |
+| `tests/Dialog.browser.test.ts` | las respuestas del mismo ancho, apiladas con la que confirma arriba cuando no caben, una sola a todo el ancho y 24 bajo el mensaje |

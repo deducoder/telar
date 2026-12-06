@@ -51,7 +51,7 @@ describe('Dialog message', () => {
 		const dialog = document.querySelector('[role="alertdialog"]')!;
 		const holder = document.getElementById(dialog.getAttribute('aria-describedby')!)!;
 		expect(holder.querySelector('.rich b')!.textContent).toBe('$10');
-		expect(holder.nextElementSibling!.tagName).toBe('BUTTON');
+		expect(holder.nextElementSibling!.classList.contains('t-decide')).toBe(true);
 		expect(holder.previousElementSibling!.tagName).toBe('H4');
 	});
 });
@@ -63,7 +63,8 @@ describe('Dialog', () => {
 		expect(dialog.classList.contains('t-dialog')).toBe(true);
 		expect(dialog.querySelector('h4')?.textContent).toBe('Delete this item?');
 		expect(dialog.querySelector('p')?.textContent).toBe('This cannot be undone.');
-		expect(buttons().map((b) => b.textContent)).toEqual(['Delete', 'Cancel']);
+		// The decision pair: the other answer first, the one that confirms last
+		expect([...dialog.querySelectorAll('.t-decide > button')].map((b) => b.textContent)).toEqual(['Cancel', 'Delete']);
 		expect(dialog.getAttribute('aria-labelledby')).toBe(dialog.querySelector('h4')?.id);
 		expect(dialog.getAttribute('aria-describedby')).toBe(dialog.querySelector('p')?.id);
 	});
@@ -72,22 +73,23 @@ describe('Dialog', () => {
 		show({ destructive: true });
 		await tick();
 		expect(document.activeElement?.textContent).toBe('Cancel');
-		expect(buttons()[0].classList.contains('t-btn--destructive')).toBe(true);
+		expect(buttons()[1].classList.contains('t-btn--destructive')).toBe(true);
+		expect(buttons()[0].classList.contains('t-btn--text')).toBe(true);
 	});
 
 	it('starts the focus on the action when it is not destructive', async () => {
 		show();
 		await tick();
 		expect(document.activeElement?.textContent).toBe('Delete');
-		expect(buttons()[0].classList.contains('t-btn--primary')).toBe(true);
+		expect(buttons()[1].classList.contains('t-btn--primary')).toBe(true);
 	});
 
 	it('confirms with the action and cancels with Cancel', () => {
 		const { onconfirm, oncancel } = show();
-		buttons()[0].click();
+		buttons()[1].click();
 		expect(onconfirm).toHaveBeenCalledTimes(1);
 		expect(oncancel).not.toHaveBeenCalled();
-		buttons()[1].click();
+		buttons()[0].click();
 		expect(oncancel).toHaveBeenCalledTimes(1);
 	});
 
@@ -113,6 +115,24 @@ describe('Dialog', () => {
 		expect(sheet.style.zIndex).toBe('');
 		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 		expect(onsheet).not.toHaveBeenCalled();
+	});
+
+	it('has one answer without a cancel label, with the focus on it, and still cancels with the veil and Escape', async () => {
+		const { onconfirm, oncancel } = show({ cancelLabel: undefined, confirmLabel: 'Got it' });
+		await tick();
+		expect(buttons().map((b) => b.textContent)).toEqual(['Got it']);
+		expect(document.activeElement?.textContent).toBe('Got it');
+		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		expect(oncancel).toHaveBeenCalledTimes(1);
+		expect(onconfirm).not.toHaveBeenCalled();
+	});
+
+	it('never starts the focus on a destructive answer, also when it is the only one', async () => {
+		show({ cancelLabel: undefined, destructive: true });
+		await tick();
+		expect(buttons().map((b) => b.textContent)).toEqual(['Delete']);
+		expect(document.activeElement).not.toBe(buttons()[0]);
+		expect(document.activeElement?.tagName).toBe('H4');
 	});
 
 	it('renders nothing while closed', () => {
