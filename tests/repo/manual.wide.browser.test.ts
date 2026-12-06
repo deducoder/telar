@@ -456,6 +456,32 @@ describe('the Scrolling pills of Selection in the manual, before its styles lay 
 	}, 60000);
 });
 
+describe('the Header actions of Navigation in the manual', () => {
+	it('shows the pill, one action alone, ⋮ that opens the action sheet from below and a long title cut, and says the rule of the halves and where the settings go', async () => {
+		const page = await openManual('components/navigation', { ...PHONE, reducedMotion: true });
+		try {
+			const demo = (id: string) => page.raw.locator(`[data-demo="${id}"]`);
+			expect(await demo('header-pill').locator('.t-pagehead--tab > .t-headpill > .t-iconbtn + .t-iconbtn').count()).toBe(2);
+			expect(await demo('header-one').locator('.t-pagehead--tab > .t-iconbtn').count()).toBe(1);
+			expect(await demo('header-one').locator('.t-headpill').count()).toBe(0);
+			const open = demo('header-open');
+			await open.scrollIntoViewIfNeeded();
+			await open.getByRole('button', { name: 'Más opciones de solicitudes' }).tap();
+			const sheet = page.raw.locator('.t-actsheet', { hasText: 'Pausar solicitudes' });
+			await sheet.waitFor();
+			await expect.poll(async () => Math.round((await sheet.boundingBox())!.y + (await sheet.boundingBox())!.height)).toBe(PHONE.height);
+			expect(await sheet.locator('button', { hasText: /^(Pausar solicitudes|Horario de atención|Ajustes de solicitudes)$/ }).count()).toBe(3);
+			await sheet.getByRole('button', { name: 'Cerrar' }).tap();
+			const long = await demo('header-long').locator('h1').evaluate((title) => ({ cut: title.scrollWidth > title.clientWidth, ellipsis: getComputedStyle(title).textOverflow }));
+			expect(long).toEqual({ cut: true, ellipsis: 'ellipsis' });
+			const text = (await page.raw.locator('[data-section="header-actions"]').textContent())!;
+			for (const said of ['a la izquierda, lo de más valor', 'a la derecha, la alternativa', 'Dónde van los ajustes', 'desde la primera']) expect(text, said).toContain(said);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
 describe('the Pills of On this page in the manual', () => {
 	it('has a row of pills that stays at the top of its box, marks the section that reaches the top and takes the box to the one tapped', async () => {
 		const page = await openManual('components/on-this-page', { ...PHONE, reducedMotion: true });

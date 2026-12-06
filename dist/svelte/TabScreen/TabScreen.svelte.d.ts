@@ -5,7 +5,7 @@ type Bar = ComponentProps<typeof TabBar>;
 interface Props {
     /** The name of the tab, the title of its header. */
     title: string;
-    /** The right of the header: create, at the left of the pill, and the pill. A tab screen has no floating button. */
+    /** The right of the header: create alone, or as the left half of the pill (`t-headpill`) with the alternative at its right. A tab screen has no floating button. */
     actions?: Snippet;
     /** The content, under the header: 16 from the sides and 24 between blocks. */
     children: Snippet;
