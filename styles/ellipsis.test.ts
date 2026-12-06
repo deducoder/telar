@@ -9,7 +9,8 @@ const here = fileURLToPath(new URL('.', import.meta.url));
  * The places a text may end in an ellipsis: the text of the toast, the one-line name of a row that sells (canvas v140) and, on
  * desktop (canvas v157, 09 Desktop), the name of the navigation, the title of the side panel and the fixed card, whose lines
  * are one each so that every card has the same height; and the file name of a compact code block (10 Docs), which shares its
- * row with the tabs and the copy button on a phone.
+ * row with the tabs and the copy button on a phone; and the title of the head of a tab screen (v0.11.0), which is cut before the
+ * actions at its right move or shrink.
  */
 const toastText = new RegExp(
 	'^(' +
@@ -21,7 +22,8 @@ const toastText = new RegExp(
 			'\\.t-card--fixed\\s+\\.t-card-head\\s+h4',
 			'\\.t-card--fixed\\s*>\\s*\\.t-card-sum',
 			'\\.t-card--fixed\\s+\\.t-total\\s+small',
-			'\\.t-codeblock--compact\\s+\\.t-codeblock-file'
+			'\\.t-codeblock--compact\\s+\\.t-codeblock-file',
+			'\\.t-pagehead--tab\\s*>\\s*h1'
 		].join('|') +
 		')$'
 );

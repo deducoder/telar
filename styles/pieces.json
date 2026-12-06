@@ -104,6 +104,7 @@
 	"t-group": "public",
 	"t-header": "public",
 	"t-header--float": "public",
+	"t-headpill": "public",
 	"t-help": "public",
 	"t-help--error": "public",
 	"t-icircle": "public",
