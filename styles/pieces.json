@@ -217,6 +217,7 @@
 	"t-sheet": "public",
 	"t-sheet--full": "public",
 	"t-sheet--stage": "internal",
+	"t-sheet-delete": "public",
 	"t-sheet-head": "public",
 	"t-sidenav": "public",
 	"t-sidenav-end": "public",

@@ -9,7 +9,9 @@
 			'With check',
 			'Saving',
 			'Section',
-			'Switches only'
+			'Switches only',
+			'Delete at the end',
+			'Delete disabled with its reason'
 		],
 		checks: {
 			'Half sheet': '.t-sheet',
@@ -18,7 +20,9 @@
 			'With check': '.t-sheet-head > .t-iconbtn--primary[aria-label="Guardar"]',
 			'Saving': '.t-sheet-head > .t-iconbtn--primary[aria-label="Guardar"]',
 			'Section': '.t-sheet-head > .t-iconbtn--primary[aria-label="Listo"]',
-			'Switches only': '.t-sheet .t-switch'
+			'Switches only': '.t-sheet .t-switch',
+			'Delete at the end': '.t-sheet .body > .t-sheet-delete:last-child > .t-btn--text.t-btn--danger.t-btn--block',
+			'Delete disabled with its reason': '.t-sheet-delete > .t-btn--danger:disabled[aria-describedby] + .t-help'
 		},
 		opens: {
 			'Half sheet': 'button',
@@ -27,7 +31,9 @@
 			'With check': 'button',
 			'Saving': 'button',
 			'Section': 'button',
-			'Switches only': 'button'
+			'Switches only': 'button',
+			'Delete at the end': 'button',
+			'Delete disabled with its reason': 'button'
 		}
 	};
 </script>
@@ -42,6 +48,8 @@
 	let s5 = $state(false);
 	let s6 = $state(false);
 	let s7 = $state(false);
+	let s8 = $state(false);
+	let s9 = $state(false);
 	let saving = $state(false);
 	let on = $state(true);
 
@@ -62,3 +70,5 @@
 <State name="Saving"><button type="button" class="t-btn t-btn--secondary" onclick={() => (s5 = true)}>Abrir hoja</button><Sheet bind:open={s5} title="Nuevo elemento" closeLabel="Cerrar" doneLabel="Guardar" busy={saving} onsubmit={save}><div class="t-field"><label class="t-label" for="sh-s">Nombre</label><input id="sh-s" class="t-input" placeholder="Elemento uno" /></div><p class="t-help">Toca el check: guarda dos segundos.</p></Sheet></State>
 <State name="Section"><button type="button" class="t-btn t-btn--secondary" onclick={() => (s6 = true)}>Abrir sección</button><Sheet bind:open={s6} section title="Opciones" subtitle="Elemento uno" closeLabel="Cerrar" backLabel="Regresar" doneLabel="Listo"><div class="t-field"><label class="t-choice"><input type="checkbox" class="t-check" checked /><span>Opción uno</span></label><label class="t-choice"><input type="checkbox" class="t-check" /><span>Opción dos</span></label></div></Sheet></State>
 <State name="Switches only"><button type="button" class="t-btn t-btn--secondary" onclick={() => (s7 = true)}>Abrir hoja</button><Sheet bind:open={s7} title="Ajustes" subtitle="Elemento uno" closeLabel="Cerrar"><div class="t-group"><label class="t-line"><span>Recibir solicitudes<small>Si las pausas, nadie puede enviar nuevas.</small></span><input class="t-switch" type="checkbox" role="switch" bind:checked={on} /></label></div><span class="t-help">Los cambios se aplican al tocar.</span></Sheet></State>
+<State name="Delete at the end"><button type="button" class="t-btn t-btn--secondary" onclick={() => (s8 = true)}>Abrir hoja</button><Sheet bind:open={s8} title="Editar sección" closeLabel="Cerrar"><div class="t-group"><label class="t-line"><span>Visible<small>Se muestra en la lista</small></span><input class="t-switch" type="checkbox" role="switch" checked /></label></div><div class="t-sheet-delete"><button type="button" class="t-btn t-btn--text t-btn--danger t-btn--block">Eliminar sección</button></div></Sheet></State>
+<State name="Delete disabled with its reason"><button type="button" class="t-btn t-btn--secondary" onclick={() => (s9 = true)}>Abrir hoja</button><Sheet bind:open={s9} title="Editar sección" closeLabel="Cerrar"><div class="t-group"><label class="t-line"><span>Visible<small>Se muestra en la lista</small></span><input class="t-switch" type="checkbox" role="switch" checked /></label></div><div class="t-sheet-delete"><button type="button" class="t-btn t-btn--text t-btn--danger t-btn--block" disabled aria-describedby="sh-del-why">Eliminar sección</button><span class="t-help" id="sh-del-why">Tiene 3 elementos. Muévelos a otra sección para poder eliminarla.</span></div></Sheet></State>
