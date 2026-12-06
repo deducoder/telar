@@ -456,3 +456,34 @@ describe('OnThisPage and what it takes for the page or for a box of its own', ()
 		expect(scrollIntoView).not.toHaveBeenCalled();
 	});
 });
+
+describe('OnThisPage as pills', () => {
+	it('draws a pill that is a link for each section, none for a section inside another, and marks the one on screen once it runs', () => {
+		show({ pills: true });
+		const row = document.querySelector('nav.t-pills--scroll.t-pills--follow')!;
+		expect(row.getAttribute('aria-label')).toBe('En esta página');
+		const pills = Array.from(row.querySelectorAll<HTMLAnchorElement>('a.t-pill'));
+		expect(pills.map((one) => [one.textContent, one.getAttribute('href')])).toEqual([
+			['Uno', '#uno'],
+			['Dos', '#dos']
+		]);
+		expect(pills.map((one) => one.classList.contains('is-on'))).toEqual([true, false]);
+		expect(pills.map((one) => one.getAttribute('aria-current'))).toEqual(['true', null]);
+	});
+
+	it('marks the pill of the section a section inside it belongs to', () => {
+		show({ pills: true, current: 'uno-a' });
+		const on = Array.from(document.querySelectorAll('nav.t-pills--follow a.is-on')).map((one) => one.textContent);
+		expect(on).toEqual(['Uno']);
+	});
+
+	it('draws no row while there are no sections, so no empty band sits at the top', () => {
+		show({ pills: true, sections: [] });
+		expect(document.querySelector('nav.t-pills--follow')).toBeNull();
+	});
+
+	it('marks the first pill while a section inside another, with none before it, is on screen', () => {
+		show({ pills: true, sections: [{ id: 'cero', title: 'Cero', sub: true }, { id: 'uno', title: 'Uno' }], current: 'cero' });
+		expect(Array.from(document.querySelectorAll('nav.t-pills--follow a.is-on')).map((one) => one.textContent)).toEqual(['Uno']);
+	});
+});

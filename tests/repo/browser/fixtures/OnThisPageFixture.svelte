@@ -5,7 +5,17 @@
 	// `compact` is the row of a phone; `late` gives the list when the headings arrive, as the manual does once it has read them
 	// `bar` is the variant with progress, under the same header as the row
 	// `boxed` puts the sections in a box of 300 that scrolls on its own, with the bar over it, in a page that scrolls too
-	let { theme = 'light', compact = '', late = '', bar = '', boxed = '' }: { theme?: string; compact?: string; late?: string; bar?: string; boxed?: string } = $props();
+	// `pills` is the row of pills that stays at the top of the page, with names long enough for the row to slide
+	let { theme = 'light', compact = '', late = '', bar = '', boxed = '', pills = '' }: { theme?: string; compact?: string; late?: string; bar?: string; boxed?: string; pills?: string } = $props();
+	const long = [
+		{ id: 'destacados', title: 'Destacados' },
+		{ id: 'uno', title: 'Sección uno' },
+		{ id: 'uno-a', title: 'Sección uno A', sub: true },
+		{ id: 'dos', title: 'Sección dos' },
+		{ id: 'tres', title: 'Sección tres' },
+		{ id: 'cuatro', title: 'Sección cuatro' },
+		{ id: 'cinco', title: 'Sección cinco' }
+	];
 	const position = (n: number, total: number) => `${n} de ${total}`;
 	const sections = [
 		{ id: 'uno', title: 'Uno' },
@@ -24,6 +34,17 @@
 </script>
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text)">
+	{#if pills === '1'}
+		<!-- The row goes in the flow of the page, not in a box of its own, or it would stick only inside that box -->
+		<main style="padding:0 16px">
+			<h1 style="margin:0;padding:24px 0">Colección</h1>
+			<OnThisPage sections={long} label="En esta página" closeLabel="Cerrar" pills />
+			{#each long as one, index (one.id)}
+				<svelte:element this={one.sub ? 'h3' : 'h2'} id={one.id} style="margin:0;scroll-margin-top:60px">{one.title}</svelte:element>
+				<div style="height:{index === long.length - 1 ? 200 : 600}px"></div>
+			{/each}
+		</main>
+	{:else}
 	<header style="position:sticky;top:0;height:64px;background:var(--surface-alt);z-index:2">Barra</header>
 	{#if boxed === '1'}
 		<div style="height:200px"></div>
@@ -54,5 +75,6 @@
 				{/if}
 			{/each}
 		</main>
+	{/if}
 	{/if}
 </div>

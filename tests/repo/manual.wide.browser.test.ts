@@ -456,6 +456,37 @@ describe('the Scrolling pills of Selection in the manual, before its styles lay 
 	}, 60000);
 });
 
+describe('the Pills of On this page in the manual', () => {
+	it('has a row of pills that stays at the top of its box, marks the section that reaches the top and takes the box to the one tapped', async () => {
+		const page = await openManual('components/on-this-page', { ...PHONE, reducedMotion: true });
+		try {
+			const demo = page.raw.locator('[data-demo="pills"]');
+			await demo.scrollIntoViewIfNeeded();
+			const on = () => demo.locator('nav.t-pills--follow a.is-on').textContent();
+			expect(await demo.locator('nav.t-pills--follow > a.t-pill').count()).toBe(5);
+			expect(await on()).toBe('Destacados');
+			const stood = await page.raw.evaluate(() => window.scrollY);
+			await demo.locator('.panel').evaluate((box) => box.scrollTo({ top: box.scrollHeight, behavior: 'instant' }));
+			await page.raw.waitForFunction(() => document.querySelector('[data-demo="pills"] nav a.is-on')?.textContent === 'Sección cuatro');
+			await demo.locator('nav.t-pills--follow a', { hasText: 'Sección uno' }).tap();
+			await page.raw.waitForFunction(() => document.querySelector('[data-demo="pills"] nav a.is-on')?.textContent === 'Sección uno');
+			const gap = await demo.evaluate((box) => {
+				const row = box.querySelector('nav.t-pills--follow')!.getBoundingClientRect();
+				return Math.round(box.querySelector('#pastillas-uno')!.getBoundingClientRect().top - row.bottom);
+			});
+			expect(gap).toBe(0);
+			// The example moves inside its own box: the page of the manual stays
+			expect(await page.raw.evaluate(() => window.scrollY)).toBe(stood);
+			const text = await page.raw.locator('#pills').evaluate((heading) => heading.closest('section')?.textContent ?? heading.parentElement!.textContent!);
+			expect(text).toContain('En esta página');
+			expect(text).toContain('teléfono');
+			expect(text).toContain('pills');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
 describe('the Range field of Inputs in the manual', () => {
 	it('shows a schedule, a range of dates, the same error reversed, an amount, a date alone and, at 320, the dates without the icon', async () => {
 		const page = await openManual('components/inputs', PHONE);

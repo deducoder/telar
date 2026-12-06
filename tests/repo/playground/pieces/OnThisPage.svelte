@@ -5,12 +5,14 @@
 		states: [
 			'Rail',
 			'Row',
-			'Bar'
+			'Bar',
+			'Pills'
 		],
 		checks: {
 			'Rail': 'nav.t-toc > .t-toc-h ~ a[aria-current="true"]',
 			'Row': '.t-sheet nav.t-toc--sheet a[aria-current="true"]',
-			'Bar': 'nav.t-tocbar .t-tocbar-line > button.t-tocbar-name + .t-iconbtn + .t-iconbtn'
+			'Bar': 'nav.t-tocbar .t-tocbar-line > button.t-tocbar-name + .t-iconbtn + .t-iconbtn',
+			'Pills': 'nav.t-pills--follow > a.t-pill.is-on[aria-current="true"]'
 		},
 		opens: {
 			'Row': 'button.t-tocrow'
@@ -34,6 +36,11 @@
 		{ id: 'piece-toc-bar-3', title: 'Reglas' }
 	];
 	const position = (n: number, total: number) => `${n} de ${total}`;
+	const pills = [
+		{ id: 'piece-toc-pills-1', title: 'Introducción' },
+		{ id: 'piece-toc-pills-2', title: 'Uso' },
+		{ id: 'piece-toc-pills-3', title: 'Reglas' }
+	];
 	const row = [
 		{ id: 'piece-toc-row-1', title: 'Introducción' },
 		{ id: 'piece-toc-row-2', title: 'Uso', sub: true },
@@ -52,4 +59,10 @@
 <State name="Bar">
 	<OnThisPage sections={bar} label="En esta página" closeLabel="Cerrar" progress {position} previousLabel="Sección anterior" nextLabel="Sección siguiente" />
 	{#each bar as one (one.id)}<p class="t-help" id={one.id}>{one.title}</p>{/each}
+</State>
+<State name="Pills">
+	<div style="padding:0 16px">
+		<OnThisPage sections={pills} label="En esta página" closeLabel="Cerrar" pills address={false} />
+		{#each pills as one (one.id)}<p class="t-help" id={one.id}>{one.title}</p>{/each}
+	</div>
 </State>

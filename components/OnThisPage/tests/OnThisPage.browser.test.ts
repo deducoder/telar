@@ -398,3 +398,116 @@ describe('the list of the bar under the pointer of a narrow desktop', () => {
 		});
 	}
 });
+
+for (const theme of behaviorThemes) {
+	describe(`On this page as pills that follow the content on a phone (${theme})`, () => {
+		const pills = { ...phone, theme, props: { pills: '1' } };
+		/** The pills marked, and whether the marked one is whole in sight in the row. */
+		const pillsMarked = (page: FixturePage) =>
+			page.raw.locator('nav.t-pills--follow').evaluate((row) => {
+				const box = row.getBoundingClientRect();
+				const on = Array.from(row.querySelectorAll<HTMLElement>('a.t-pill.is-on[aria-current="true"]'));
+				const one = on[0]?.getBoundingClientRect();
+				return { titles: on.map((pill) => pill.textContent), whole: !!one && one.left >= box.left - 0.5 && one.right <= box.right + 0.5 };
+			});
+
+		it('is a row of links to the sections, one per section and none for a section inside another, stuck at the top of the page', async () => {
+			const page = await openFixture('OnThisPageFixture', pills);
+			try {
+				expect(await page.raw.$$eval('nav.t-pills--scroll.t-pills--follow > a.t-pill', (all) => all.map((one) => [one.textContent, one.getAttribute('href')]))).toEqual([
+					['Destacados', '#destacados'],
+					['Sección uno', '#uno'],
+					['Sección dos', '#dos'],
+					['Sección tres', '#tres'],
+					['Sección cuatro', '#cuatro'],
+					['Sección cinco', '#cinco']
+				]);
+				expect(await page.raw.getAttribute('nav.t-pills--follow', 'aria-label')).toBe('En esta página');
+				await scrollTo(page, await sectionY(page, 'tres', 60));
+				expect(Math.round((await page.rect('nav.t-pills--follow')).top)).toBe(0);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('marks the pill of the section that reaches the top and slides the row until it is whole in sight', async () => {
+			const page = await openFixture('OnThisPageFixture', pills);
+			try {
+				expect((await pillsMarked(page)).titles).toEqual(['Destacados']);
+				await scrollTo(page, await sectionY(page, 'cinco', 60));
+				await page.raw.waitForFunction(() => document.querySelector('nav.t-pills--follow a.is-on')?.textContent === 'Sección cinco');
+				await page.raw.waitForFunction(() => {
+					const row = document.querySelector('nav.t-pills--follow')!.getBoundingClientRect();
+					const on = document.querySelector('nav.t-pills--follow a.is-on')!.getBoundingClientRect();
+					return on.left >= row.left - 0.5 && on.right <= row.right + 0.5;
+				});
+				expect(await pillsMarked(page)).toEqual({ titles: ['Sección cinco'], whole: true });
+				// A section inside another one marks the pill of the one it is in
+				await scrollTo(page, await sectionY(page, 'uno-a', 60));
+				await page.raw.waitForFunction(() => document.querySelector('nav.t-pills--follow a.is-on')?.textContent === 'Sección uno');
+			} finally {
+				await page.close();
+			}
+		});
+
+		/** Taps a pill and gathers every pill marked, frame by frame, until the page stands still. */
+		const tapAndWatch = async (page: FixturePage, title: string) => {
+			const seen = page.raw.evaluate(
+				() =>
+					new Promise<string[]>((done) => {
+						const found: string[] = [];
+						let [last, still] = [window.scrollY, 0];
+						const look = () => {
+							const on = document.querySelector('nav.t-pills--follow a.is-on')?.textContent ?? '';
+							if (found.at(-1) !== on) found.push(on);
+							still = window.scrollY === last ? still + 1 : 0;
+							last = window.scrollY;
+							if (still > 20 && found.length > 1) done(found);
+							else requestAnimationFrame(look);
+						};
+						requestAnimationFrame(look);
+					})
+			);
+			await page.raw.locator('nav.t-pills--follow a', { hasText: title }).tap();
+			return seen;
+		};
+
+		it('keeps the tapped pill marked while the page goes to its section, through the sections on the way', async () => {
+			const page = await openFixture('OnThisPageFixture', pills);
+			try {
+				expect(await tapAndWatch(page, 'Sección tres')).toEqual(['Destacados', 'Sección tres']);
+				// The last section is too short to reach the top: it stays marked with the page at its end
+				expect(await tapAndWatch(page, 'Sección cuatro')).toEqual(['Sección tres', 'Sección cuatro']);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('does not slide the row while a finger is on it', async () => {
+			const page = await openFixture('OnThisPageFixture', pills);
+			try {
+				await page.raw.locator('nav.t-pills--follow').evaluate((row) => row.dispatchEvent(new Event('touchstart', { bubbles: true })));
+				await scrollTo(page, await sectionY(page, 'cinco', 60));
+				await page.raw.waitForFunction(() => document.querySelector('nav.t-pills--follow a.is-on')?.textContent === 'Sección cinco');
+				await page.raw.waitForTimeout(400);
+				expect(await page.raw.locator('nav.t-pills--follow').evaluate((row) => row.scrollLeft)).toBe(0);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('takes the page to the section of the pill that is tapped, just under the row, and marks it', async () => {
+			const page = await openFixture('OnThisPageFixture', { ...pills, reducedMotion: true });
+			try {
+				await page.raw.locator('nav.t-pills--follow a', { hasText: 'Sección cuatro' }).tap();
+				await page.raw.waitForFunction(() => Math.abs(document.getElementById('cuatro')!.getBoundingClientRect().top - 60) < 1);
+				expect((await pillsMarked(page)).titles).toEqual(['Sección cuatro']);
+				expect(new URL(page.raw.url()).hash).toBe('#cuatro');
+				const row = await page.rect('nav.t-pills--follow');
+				expect(Math.round(row.bottom)).toBe(60);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
