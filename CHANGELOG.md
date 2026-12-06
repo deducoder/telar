@@ -26,6 +26,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - Un diálogo de confirmación que abre sin JavaScript (`t-dialog` con `popover`): con la caja del diálogo, sobre el velo, y Escape o tocar fuera lo cierran.
 - `SheetDelete`: eliminar desde el final de una hoja con su confirmación. Recibe `label`, `confirm` (`title`, `message`, `confirmLabel`, `cancelLabel`), `disabled` con `disabledReason`, y elimina con `onconfirm` o enviando la hoja a `formaction`, también sin JavaScript.
 - El lugar (`t-place`, `t-place-text`): la dirección, su referencia y su número en pequeño, como información y sin enlaces, y debajo «Llamar» y «Ver ubicación» como un par de terciarias chicas del mismo ancho; con una sola acción, a todo el ancho, y sin ninguna, solo la información.
+- La hoja de detalle (`t-sheet--detail`, `t-sheet-sub`): su estado va en la cabeza, bajo el título y centrado con la línea de detalle, en su tono y sin relleno, y su contenido lleva 24 bajo la cabeza, 16 entre bloques y 24 antes de las decisiones.
 
 ### Changed
 
