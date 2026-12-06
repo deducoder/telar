@@ -1,0 +1,55 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { docs } from './playground/manual/docs/buttons';
+
+const file = (id: string) => fileURLToPath(new URL(`./playground/manual/docs/buttons/${id}.svelte`, import.meta.url));
+
+const section = (id: string) => docs.sections.find((one) => one.id === id);
+
+describe('the Buttons page of the manual says how many buttons of each hierarchy a screen or sheet carries', () => {
+	it('has a section «How many» right after «Hierarchies»', () => {
+		const ids = docs.sections.map((one) => one.id);
+		expect(ids[ids.indexOf('hierarchies') + 1]).toBe('how-many');
+		expect(section('how-many')).toMatchObject({ level: 2, title: 'How many' });
+	});
+
+	it('tells, for each type, how many go in a screen or sheet and what for', () => {
+		const table = section('how-many')!.blocks.find((block) => block.type === 'table');
+		expect(table).toEqual({
+			type: 'table',
+			head: ['Tipo', 'Cuántos, por pantalla u hoja', 'Para qué'],
+			rows: [
+				['Primaria', 'Una, como máximo', 'El siguiente paso. Si no hay uno claro, no hay primaria.'],
+				['Secundaria', 'Una, como máximo, y solo junto a la primaria', 'La otra respuesta de la misma decisión: forman el par.'],
+				['Terciaria', 'Las que hagan falta, de dos en dos como máximo por fila', 'Acciones sobre un dato (llamar, ver ubicación) o la otra respuesta cuando ya hay una secundaria en pantalla. Con más de dos juntas, una lista de acciones o un menú.'],
+				['De ícono, en la cabecera', 'Una sola, o una pastilla de dos', 'A la izquierda, lo de más valor; a la derecha, la alternativa.'],
+				['De ícono, en una tarjeta', 'Una', 'Los ajustes de la cosa misma (tarjeta de resumen).']
+			]
+		});
+	});
+
+	it('says that without a clear next step there is no primary, and that more than two tertiaries together are a list of actions or a menu', () => {
+		const text = JSON.stringify(section('how-many')!.blocks);
+		expect(text).toContain('Si no hay uno claro, no hay primaria.');
+		expect(text).toContain('Con más de dos juntas, una lista de acciones o un menú.');
+	});
+});
+
+describe('the Buttons page of the manual shows a sheet that follows the rule of how many buttons', () => {
+	it('draws the sheet in the section «How many» and says that buttons shown together measure the same', () => {
+		const blocks = section('how-many')!.blocks;
+		expect(blocks.some((block) => block.type === 'demo' && block.id === 'how-many' && block.piece === 'Button')).toBe(true);
+		expect(JSON.stringify(blocks)).toContain('Botones juntos siempre miden lo mismo.');
+	});
+
+	it('carries one primary, one secondary and a pair of small tertiaries', () => {
+		expect(existsSync(file('how-many'))).toBe(true);
+		const code = readFileSync(file('how-many'), 'utf8');
+		expect(code).toMatch(/<div class="t-sheet t-sheet--detail">/);
+		expect(code.match(/class="t-btn t-btn--primary/g)).toHaveLength(1);
+		expect(code.match(/class="t-btn t-btn--secondary/g)).toHaveLength(1);
+		expect(code.match(/class="t-btn t-btn--text t-btn--small"/g)).toHaveLength(2);
+		expect(code.match(/class="t-btn /g)).toHaveLength(4);
+	});
+});
