@@ -248,6 +248,16 @@ Textos del producto: `title`, `message`, `confirmLabel` y `cancelLabel`.
 
 Pregunta que bloquea. `message` es un texto, o un snippet cuando el mensaje necesita más que texto: se dibuja en el lugar del mensaje y sigue siendo la descripción del diálogo. Sus respuestas son el par de decisiones (`t-decide`): del mismo ancho, la otra a la izquierda y la que confirma a la derecha, apiladas a todo el ancho con la que confirma arriba si sus etiquetas no caben lado a lado. Sin `cancelLabel` lleva una sola respuesta, a todo el ancho; Escape y el velo siguen cancelando. `destructive` pone la que confirma en el color de peligro, con la otra de texto; `onconfirm` y `oncancel` resuelven la pregunta. Así cambian también las confirmaciones de `Sheet` y `SidePanel`, que usan `Dialog`.
 
+### SheetDelete
+
+```js
+import SheetDelete from "telar/components/SheetDelete.svelte";
+```
+
+Textos del producto: `label` ("Eliminar sección"), `disabledReason` y, en `confirm`, `title`, `message`, `confirmLabel` y `cancelLabel` (por omisión "Cancelar").
+
+Eliminar desde una hoja (`t-sheet-delete`): va como lo último del cuerpo de la `Sheet`, una acción de texto de peligro a todo el ancho, 24 debajo de lo de arriba. Al tocarla se abre sobre la hoja la confirmación, un `Dialog` destructivo: Cancelar la cierra y la hoja queda como estaba; la respuesta que elimina llama a `onconfirm`. Con `formaction` (y `formmethod`, `post` por omisión) y sin `onconfirm`, confirmar envía el formulario de la hoja a esa dirección sin revisar sus campos, y así elimina también en una página sin JavaScript, donde la confirmación es un popover con la misma caja. Con `disabled` la acción queda a la mitad, no responde y debajo dice `disabledReason`.
+
 ### Days
 
 ```js
@@ -787,7 +797,7 @@ await edit.closed();
 
 ## CSS-only pieces
 
-Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` y el producto decide qué pasa al tocarlas. No tienen componente, salvo Button (`Button`), Public page header (`PubHead`), Card with actions (`Card`) y Overview card (`OverviewCard`); de esas cuatro, aquí van sus clases.
+Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` y el producto decide qué pasa al tocarlas. No tienen componente, salvo Button (`Button`), Public page header (`PubHead`), Card with actions (`Card`), Overview card (`OverviewCard`) y Delete at the end of a sheet (`SheetDelete`); de esas cinco, aquí van sus clases.
 
 | Pieza | Clases |
 | --- | --- |

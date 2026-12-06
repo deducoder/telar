@@ -24,6 +24,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - La pastilla de la cabecera (`t-headpill`): las dos acciones de una página en una sola pastilla a la derecha de su título, sin línea en medio, con lo de más valor a la izquierda y la alternativa a la derecha; cada mitad responde sola. El título de la cabecera de pestaña (`t-pagehead--tab`) se corta con «…» antes de mover sus acciones.
 - Eliminar al final de una hoja (`t-sheet-delete`): lo último del cuerpo, una acción de texto de peligro a todo el ancho, 24 debajo de lo de arriba; deshabilitada, a la mitad con su razón centrada debajo.
 - Un diálogo de confirmación que abre sin JavaScript (`t-dialog` con `popover`): con la caja del diálogo, sobre el velo, y Escape o tocar fuera lo cierran.
+- `SheetDelete`: eliminar desde el final de una hoja con su confirmación. Recibe `label`, `confirm` (`title`, `message`, `confirmLabel`, `cancelLabel`), `disabled` con `disabledReason`, y elimina con `onconfirm` o enviando la hoja a `formaction`, también sin JavaScript.
 
 ### Changed
 
