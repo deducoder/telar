@@ -33,6 +33,16 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "range-field",
+			level: 2,
+			title: "Range field",
+			blocks: [
+				{ type: 'text', text: "Pide un inicio y un fin (<code>RangeField</code>): un horario, una vigencia de fechas o una cantidad. Es el mismo componente para los tres; el producto elige el tipo de dato (<code>type</code>: <code>time</code>, <code>date</code> o <code>number</code>) y el ícono. La fecha y la hora se ven como las escribe el sistema y, al tocarlas, abren su selector. Si el fin no va después del inicio, el mismo error, sin importar el tipo." },
+				{ type: 'demo', id: "range-field", piece: "RangeField", caption: "Horario, vigencia, vigencia invertida, cantidad, una fecha sola y, en el ancho de un teléfono de 320, la vigencia sin ícono." },
+				{ type: 'rules', items: ["El producto elige el tipo de dato y el ícono; <code>RangeField</code> no cambia.", "En un teléfono de 320 de ancho, el rango de fechas o de horas va sin ícono: con él la fecha no cabe.", "Una fecha sola no necesita componente: es el campo de Telar con tipo fecha y su ícono. No hay DateField."] },
+			]
+		},
+		{
 			id: "upload-menu",
 			level: 2,
 			title: "Upload menu",

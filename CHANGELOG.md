@@ -22,6 +22,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- Una fecha en `RangeField` (`type="date"`) se ve como la hora.
+  - Antes: en Safari del iPhone, un campo de fecha dentro de un rango podía ensancharse más que su columna.
+  - Después: la fecha en un rango (`t-range`) se dibuja como la hora, a lo ancho de su columna, con la fecha a la izquierda, en el iPhone y en el escritorio.
+  - Revisa: nada, si el producto no dibuja su propio campo de fecha.
 - Las acciones de `SidePanel` (`t-sidepanel-acts`) son el par de decisiones.
   - Antes: dos acciones iban siempre en dos columnas iguales, y una etiqueta larga se cortaba.
   - Después: llevan también `t-decide`: dos columnas iguales mientras cada etiqueta cabe en media fila, y si alguna no cabe se apilan a todo el ancho con la principal arriba. El panel de escritorio y el diálogo de vista conservan su aire y su lugar.
