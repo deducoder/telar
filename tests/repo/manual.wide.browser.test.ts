@@ -488,6 +488,8 @@ describe('the Range field of Inputs in the manual', () => {
 			expect(text).toContain('RangeField');
 			expect(text).toContain('320');
 			expect(text).toContain('No hay DateField');
+			expect(text).toContain('solo marca un fin antes del inicio');
+			expect(text).toContain('la valida él');
 		} finally {
 			await page.close();
 		}

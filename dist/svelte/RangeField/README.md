@@ -1,6 +1,6 @@
 # RangeField
 
-Dos campos para un inicio y un final, con un solo error cuando el final no va después del inicio.
+Dos campos para un inicio y un final, con un solo error cuando el final va antes del inicio. Un final igual al inicio es válido; cualquier otra regla la valida el producto.
 
 ## Props
 

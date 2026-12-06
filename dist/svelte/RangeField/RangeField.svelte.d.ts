@@ -8,7 +8,7 @@ interface Props {
     endLabel: string;
     /** The word between the two fields, e.g. "to". */
     separator: string;
-    /** What is wrong, said by the product: the end does not go after the start. */
+    /** What is wrong, said by the product: the end goes before the start. */
     error: string;
     /** The product sets it when the form is sent, so the error shows even if the second field was never left. */
     submitted?: boolean;

@@ -12,19 +12,19 @@
 <div style="display:flex;flex-direction:column;gap:20px">
 	<div class="t-field" data-range="time">
 		<span class="t-label">Horario de atención</span>
-		<RangeField type="time" start="09:00" end="18:00" startLabel="Desde" endLabel="Hasta" separator="a" error="La hora final va después de la inicial." icon={clockIcon} />
+		<RangeField type="time" start="09:00" end="18:00" startLabel="Desde" endLabel="Hasta" separator="a" error="La hora final no puede ir antes de la inicial." icon={clockIcon} />
 	</div>
 	<div class="t-field" data-range="date">
 		<span class="t-label">Vigencia</span>
-		<RangeField type="date" start="2026-12-01" end="2026-12-31" startLabel="Inicio" endLabel="Fin" separator="a" error="El fin va después del inicio." icon={calendarIcon} />
+		<RangeField type="date" start="2026-12-01" end="2026-12-31" startLabel="Inicio" endLabel="Fin" separator="a" error="El fin no puede ir antes del inicio." icon={calendarIcon} />
 	</div>
 	<div class="t-field" data-range="reversed">
 		<span class="t-label">Vigencia</span>
-		<RangeField type="date" start="2026-12-31" end="2026-12-01" startLabel="Inicio" endLabel="Fin" separator="a" error="El fin va después del inicio." icon={calendarIcon} submitted />
+		<RangeField type="date" start="2026-12-31" end="2026-12-01" startLabel="Inicio" endLabel="Fin" separator="a" error="El fin no puede ir antes del inicio." icon={calendarIcon} submitted />
 	</div>
 	<div class="t-field" data-range="number">
 		<span class="t-label">Cantidad por solicitud</span>
-		<RangeField type="number" start="1" end="10" startLabel="Mínimo" endLabel="Máximo" separator="a" error="El máximo va después del mínimo." />
+		<RangeField type="number" start="1" end="10" startLabel="Mínimo" endLabel="Máximo" separator="a" error="El máximo no puede ir antes del mínimo." />
 	</div>
 	<div class="t-field" data-single>
 		<label class="t-label" for="{uid}-starts">Empieza</label>
@@ -36,7 +36,7 @@
 	<div style="max-width:288px" data-narrow>
 		<div class="t-field" data-range="narrow">
 			<span class="t-label">Vigencia</span>
-			<RangeField type="date" start="2026-12-01" end="2026-12-31" startLabel="Inicio" endLabel="Fin" separator="a" error="El fin va después del inicio." />
+			<RangeField type="date" start="2026-12-01" end="2026-12-31" startLabel="Inicio" endLabel="Fin" separator="a" error="El fin no puede ir antes del inicio." />
 		</div>
 	</div>
 </div>

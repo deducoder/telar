@@ -22,7 +22,7 @@
 	import RangeField from '../../../../components/RangeField/RangeField.svelte';
 </script>
 
-<State name="No values"><RangeField startLabel="Desde" endLabel="Hasta" separator="a" error="La hora final debe ser después de la inicial" type="time" /></State>
-<State name="With times"><RangeField start="09:00" end="18:00" startLabel="Desde" endLabel="Hasta" separator="a" error="La hora final debe ser después de la inicial" type="time" /></State>
-<State name="With dates"><RangeField start="2026-12-01" end="2026-12-31" startLabel="Inicio" endLabel="Fin" separator="a" error="El fin va después del inicio." type="date" /></State>
-<State name="With error"><RangeField start="18:00" end="09:00" startLabel="Desde" endLabel="Hasta" separator="a" error="La hora final debe ser después de la inicial" type="time" submitted /></State>
+<State name="No values"><RangeField startLabel="Desde" endLabel="Hasta" separator="a" error="La hora final no puede ir antes de la inicial" type="time" /></State>
+<State name="With times"><RangeField start="09:00" end="18:00" startLabel="Desde" endLabel="Hasta" separator="a" error="La hora final no puede ir antes de la inicial" type="time" /></State>
+<State name="With dates"><RangeField start="2026-12-01" end="2026-12-31" startLabel="Inicio" endLabel="Fin" separator="a" error="El fin no puede ir antes del inicio." type="date" /></State>
+<State name="With error"><RangeField start="18:00" end="09:00" startLabel="Desde" endLabel="Hasta" separator="a" error="La hora final no puede ir antes de la inicial" type="time" submitted /></State>

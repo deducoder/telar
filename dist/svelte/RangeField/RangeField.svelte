@@ -10,7 +10,7 @@
 		endLabel: string;
 		/** The word between the two fields, e.g. "to". */
 		separator: string;
-		/** What is wrong, said by the product: the end does not go after the start. */
+		/** What is wrong, said by the product: the end goes before the start. */
 		error: string;
 		/** The product sets it when the form is sent, so the error shows even if the second field was never left. */
 		submitted?: boolean;
@@ -44,7 +44,8 @@
 		return Number.isNaN(x) || Number.isNaN(y) ? a > b : x > y;
 	}
 
-	const wrong = $derived(!!start && !!end && !after(end, start));
+	// Only an end before the start is wrong: an end equal to the start is a range of one day or one amount, and any other rule is the product's
+	const wrong = $derived(!!start && !!end && after(start, end));
 	const shown = $derived(wrong && (left || submitted));
 </script>
 
