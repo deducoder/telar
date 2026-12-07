@@ -52,26 +52,33 @@ describe('telar.css pieces from the canvas', () => {
 		);
 	});
 
-	// The tests of behavior run in one theme, so what dark draws apart from its tokens is checked here, rule by rule
-	it('draws in dark apart from the tokens only its color scheme, the QR tile without shadow and the outlines of dialog, sheets and the bottom button of a flow', () => {
-		expect(css.match(/\.telar\[data-theme="dark"\][^{]*\{[^}]*\}/g)).toEqual([
-			'.telar[data-theme="dark"]{color-scheme:dark}',
-			'.telar[data-theme="dark"] .t-qrtile{box-shadow:none}',
-			'.telar[data-theme="dark"] .t-dialog{box-shadow:inset 0 0 0 1px var(--line)}',
-			'.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet){box-shadow:inset 0 0 0 1px var(--line)}',
-			'.telar[data-theme="dark"] .t-flowscreen.is-scrolled .t-flow-bottom>.t-btn--primary,.telar[data-theme="dark"] .t-flowscreen.is-scrolled .t-flow-bottom>.t-decide>.t-btn--primary{box-shadow:0 0 0 1px var(--line)}'
-		]);
+	// The tests of behavior run in one theme, so what dark draws apart from its tokens is checked here, rule by rule: it is set
+	// in each of the four places of a mode, beside the color scheme, and the pieces read it from there
+	it('draws in dark apart from the tokens only its color scheme, the QR tile without its outline, the outlines of dialog and sheets and the lift of the bottom button of a flow', () => {
+		const light = 'color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none;--t-flow-lift:var(--elevation)}';
+		const dark = 'color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line);--t-flow-lift:0 0 0 1px var(--line)}';
+		expect(css).toContain(`.telar{background:var(--surface);color:var(--text);${light}`);
+		expect(css).toContain(`.telar[data-theme="dark"]{${dark}`);
+		expect(css).toContain(`.telar[data-theme="light"]{${light}`);
+		expect(css).toContain(`[data-theme="dark"] .telar:not([data-theme]){${dark}`);
+		expect(css).toContain(`@media (prefers-color-scheme:dark){.telar:not([data-theme]):not([data-theme] *){${dark}}`);
+		expect(css).toContain(`[data-theme="dark"] [data-theme="light"] .telar:not([data-theme]){${light}`);
+		expect(css.match(/\.telar\[data-theme="dark"\][^{]*\{[^}]*\}/g)).toEqual([`.telar[data-theme="dark"]{${dark}`]);
+		expect(css).toContain('.t-qrtile{box-shadow:var(--t-qr-outline)}');
+		expect(css).toContain('.t-dialog{box-shadow:var(--t-dark-outline)}');
+		expect(css).toContain('@media (min-width:1024px){:is(.t-sheet,.t-actsheet){box-shadow:var(--t-dark-outline)}}');
+		expect(css).toContain('.t-flowscreen.is-scrolled .t-flow-bottom>.t-btn--primary,.t-flowscreen.is-scrolled .t-flow-bottom>.t-decide>.t-btn--primary{box-shadow:var(--t-flow-lift)}');
 	});
 
 	it('gives a .telar with no data-theme of its own the color scheme of the nearest ancestor with a mode, else of the system, in the places of tokens.css', () => {
-		expect(css).toContain('[data-theme="dark"] .telar:not([data-theme]){color-scheme:dark}');
-		expect(css).toContain('@media (prefers-color-scheme:dark){.telar:not([data-theme]):not([data-theme] *){color-scheme:dark}}');
-		expect(css).toContain('[data-theme="dark"] [data-theme="light"] .telar:not([data-theme]){color-scheme:light}');
+		expect(css).toContain('[data-theme="dark"] .telar:not([data-theme]){color-scheme:dark;');
+		expect(css).toContain('@media (prefers-color-scheme:dark){.telar:not([data-theme]):not([data-theme] *){color-scheme:dark;');
+		expect(css).toContain('[data-theme="dark"] [data-theme="light"] .telar:not([data-theme]){color-scheme:light;');
 	});
 
 	it('keeps the dark outline only on the dialog and on the sheets of desktop', () => {
-		expect(css).toContain('.telar[data-theme="dark"] .t-dialog{box-shadow:inset 0 0 0 1px var(--line)}');
-		expect(css).toContain('@media (min-width:1024px){.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet){box-shadow:inset 0 0 0 1px var(--line)}}');
+		expect(css).toContain('.t-dialog{box-shadow:var(--t-dark-outline)}');
+		expect(css).toContain('@media (min-width:1024px){:is(.t-sheet,.t-actsheet){box-shadow:var(--t-dark-outline)}}');
 		expect(css).not.toContain('::after{box-shadow');
 	});
 

@@ -5,13 +5,14 @@
    Hover and pressed are not tokens: they come from the Interaction states rule (color-mix toward --state-to). */
 
 /* ---- Root: surface, text and color scheme of each theme ---- */
-.telar{background:var(--surface);color:var(--text);color-scheme:light}
-.telar[data-theme="dark"]{color-scheme:dark}
-.telar[data-theme="light"]{color-scheme:light}
-/* Without a data-theme of its own, the color scheme follows the same places as the colors of tokens.css: the nearest ancestor with a mode, else the system */
-[data-theme="dark"] .telar:not([data-theme]){color-scheme:dark}
-@media (prefers-color-scheme:dark){.telar:not([data-theme]):not([data-theme] *){color-scheme:dark}}
-[data-theme="dark"] [data-theme="light"] .telar:not([data-theme]){color-scheme:light}
+.telar{background:var(--surface);color:var(--text);color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none;--t-flow-lift:var(--elevation)}
+.telar[data-theme="dark"]{color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line);--t-flow-lift:0 0 0 1px var(--line)}
+.telar[data-theme="light"]{color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none;--t-flow-lift:var(--elevation)}
+/* Without a data-theme of its own, the color scheme follows the same places as the colors of tokens.css: the nearest ancestor with a mode, else the system.
+   With it go the values that change in dark apart from the tokens: the outline of the QR tile (light only), the outline of dialog and sheets (dark only) and the lift of the primary at the bottom of a flow */
+[data-theme="dark"] .telar:not([data-theme]){color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line);--t-flow-lift:0 0 0 1px var(--line)}
+@media (prefers-color-scheme:dark){.telar:not([data-theme]):not([data-theme] *){color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line);--t-flow-lift:0 0 0 1px var(--line)}}
+[data-theme="dark"] [data-theme="light"] .telar:not([data-theme]){color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none;--t-flow-lift:var(--elevation)}
 :where(.telar,.telar *,.telar *::before,.telar *::after){box-sizing:border-box}
 
 /* ---- Components (layer 2 tokens only) ---- */
@@ -91,8 +92,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 /* Code display */
 .t-code{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .t-qrtile{background:#fff;border-radius:var(--radius-card);padding:16px;width:200px;flex:none}
-.t-qrtile{box-shadow:inset 0 0 0 1px var(--line)}
-.telar[data-theme="dark"] .t-qrtile{box-shadow:none}
+.t-qrtile{box-shadow:var(--t-qr-outline)}
 .t-qr{display:block;width:100%;height:auto}
 .t-code-v{display:flex;align-items:center;gap:8px;margin:4px 0 0 48px}
 .t-code .val{font:500 32px/40px var(--font-mono);letter-spacing:.2em;color:var(--text)}
@@ -651,9 +651,9 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 /* Less motion shortens the transitions that exist, with the tokens they all use; a duration given to every element would make each of them a transition of all, width and padding included. */
 @media (prefers-reduced-motion:reduce){.telar.telar{--motion-fast:120ms;--motion-base:120ms;--motion-slide:120ms;--motion-exit:120ms}.telar *{animation:none !important}.t-btn:active,.t-iconbtn:active{transform:none}}
 /* Level 3 in dark: no shadow, so the edge is a line (06 Elevation) */
-.telar[data-theme="dark"] .t-dialog{box-shadow:inset 0 0 0 1px var(--line)}
+.t-dialog{box-shadow:var(--t-dark-outline)}
 /* The sheet and the action sheet of a phone sit on the edge of the screen, where the veil already separates them. */
-@media (min-width:1024px){.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet){box-shadow:inset 0 0 0 1px var(--line)}}
+@media (min-width:1024px){:is(.t-sheet,.t-actsheet){box-shadow:var(--t-dark-outline)}}
 
 /* Icon button label (tooltip) */
 .t-tipwrap{position:relative;display:inline-flex}
@@ -873,8 +873,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-flow-bottom>.t-minifoot{padding:8px 0 0}
 .t-flow-bottom>.t-minifoot a{position:relative;min-height:24px}
 .t-flow-bottom>.t-minifoot a::before{content:"";position:absolute;inset:-10px -8px}
-.t-flowscreen.is-scrolled .t-flow-bottom>.t-btn--primary,.t-flowscreen.is-scrolled .t-flow-bottom>.t-decide>.t-btn--primary{box-shadow:var(--elevation)}
-.telar[data-theme="dark"] .t-flowscreen.is-scrolled .t-flow-bottom>.t-btn--primary,.telar[data-theme="dark"] .t-flowscreen.is-scrolled .t-flow-bottom>.t-decide>.t-btn--primary{box-shadow:0 0 0 1px var(--line)}
+.t-flowscreen.is-scrolled .t-flow-bottom>.t-btn--primary,.t-flowscreen.is-scrolled .t-flow-bottom>.t-decide>.t-btn--primary{box-shadow:var(--t-flow-lift)}
 .t-flow-head h1{margin:0;font:400 28px/36px var(--font-title);color:var(--text)}
 .t-flow-head p{margin:8px 0 0;font:400 16px/24px var(--font-title);color:var(--text-muted)}
 
