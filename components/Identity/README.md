@@ -8,6 +8,7 @@ Identidad centrada de un negocio: foto redonda, nombre y una línea que lo descr
 |---|---|---|---|
 | `image` | `string` | | |
 | `alt` | `string` | `''` | |
+| `logo` | `boolean` | `false` | |
 | `name` | `string` | obligatorio | |
 | `line` | `string` | | |
 
@@ -25,5 +26,5 @@ Identidad centrada de un negocio: foto redonda, nombre y una línea que lo descr
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Identity.svelte.test.ts` | su estructura, el texto alternativo, la carga en el lugar de la foto y la identidad sin foto (jsdom) |
-| `tests/Identity.browser.test.ts` | las medidas, el corte de textos largos, la carga redonda y el nombre arriba sin foto |
+| `tests/Identity.svelte.test.ts` | su estructura, el texto alternativo, la carga en el lugar de la foto la identidad sin foto y la marca del logotipo (jsdom) |
+| `tests/Identity.browser.test.ts` | las medidas, el corte de textos largos, la carga redonda, el nombre arriba sin foto y el logotipo completo, igual en la carga del dueño |

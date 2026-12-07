@@ -36,6 +36,15 @@ describe('Identity', () => {
 		expect(img.getAttribute('alt')).toBe('Photo of Business one');
 	});
 
+	it('marks a logo with t-ident--logo, and a photo without it', () => {
+		setup({ logo: true });
+		expect(document.querySelector('.t-ident')!.className).toBe('t-ident t-ident--logo');
+		unmount(mounted!);
+		mounted = undefined;
+		setup();
+		expect(document.querySelector('.t-ident')!.className).toBe('t-ident');
+	});
+
 	it('draws no circle and no picture without a photo: the name, then the line', () => {
 		setup({ image: undefined, alt: undefined });
 		const ident = document.querySelector('.t-ident')!;

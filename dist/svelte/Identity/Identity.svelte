@@ -7,6 +7,8 @@
 		image?: string;
 		/** What the photo shows: it has meaning, so it is never empty. */
 		alt?: string;
+		/** The picture is a logo: it is shown whole inside the circle, 16 from its edge and over the background of the cards, also in the round upload of the owner. Never cropped to fill the circle. */
+		logo?: boolean;
 		name: string;
 		/** The line that describes the business; without it nothing is drawn. */
 		line?: string;
@@ -14,10 +16,10 @@
 		upload?: Snippet;
 	}
 
-	let { image, alt = '', name, line, upload }: Props = $props();
+	let { image, alt = '', logo = false, name, line, upload }: Props = $props();
 </script>
 
-<div class="t-ident">
+<div class={['t-ident', logo && 't-ident--logo']}>
 	{#if upload}{@render upload()}{:else if image}<img class="t-ident-img t-img" src={image} {alt} />{/if}
 	<h2>{name}</h2>
 	{#if line}<p>{line}</p>{/if}
