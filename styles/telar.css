@@ -979,6 +979,7 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-ident{display:flex;flex-direction:column;align-items:center;text-align:center}
 .t-ident-img{display:block;width:120px;height:120px;border-radius:999px;flex:none}
 .t-ident h2{margin:16px 0 0;font:400 28px/36px var(--font-title);color:var(--text)}
+.t-ident>h2:first-child{margin-top:0}
 .t-ident p{margin:8px 0 0;font:400 16px/24px var(--font-title);color:var(--text-muted)}
 .t-ident :is(h2,p){min-width:0;max-width:100%;overflow-wrap:anywhere}
 :root{--z-bar:2;--z-sheet:3}

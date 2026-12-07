@@ -37,6 +37,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `Identity` sin foto muestra solo el nombre y la línea.
+  - Antes: sin `image` ni `upload` dibujaba una imagen vacía de 120 arriba del nombre.
+  - Después: no dibuja círculo ni imagen; el nombre queda arriba y la línea 8 debajo. Con foto, o con `upload` donde el dueño la cambia, se ve igual.
+  - Revisa: nada, si el producto siempre pasa `image`.
 - Una fecha en `RangeField` (`type="date"`) se ve como la hora.
   - Antes: en Safari del iPhone, un campo de fecha dentro de un rango podía ensancharse más que su columna.
   - Después: la fecha en un rango (`t-range`) se dibuja como la hora, a lo ancho de su columna, con la fecha a la izquierda, en el iPhone y en el escritorio.
