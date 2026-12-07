@@ -10,7 +10,7 @@
 		checks: {
 			'With photo': '.t-ident > img.t-ident-img',
 			'Without line': '.t-ident > h2:last-child',
-			'Without photo': '.t-ident > h2 + p'
+			'Without photo': '.t-ident:not(:has(img)) > h2:first-child + p'
 		}
 	};
 </script>

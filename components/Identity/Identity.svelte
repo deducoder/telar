@@ -3,7 +3,7 @@
 	import type { Snippet } from 'svelte';
 
 	interface Props {
-		/** The photo, for the public page: it is only shown. */
+		/** The photo, for the public page: it is only shown. Without it, and without `upload`, no circle is drawn: the name starts at the top. */
 		image?: string;
 		/** What the photo shows: it has meaning, so it is never empty. */
 		alt?: string;
@@ -18,7 +18,7 @@
 </script>
 
 <div class="t-ident">
-	{#if upload}{@render upload()}{:else}<img class="t-ident-img t-img" src={image} {alt} />{/if}
+	{#if upload}{@render upload()}{:else if image}<img class="t-ident-img t-img" src={image} {alt} />{/if}
 	<h2>{name}</h2>
 	{#if line}<p>{line}</p>{/if}
 </div>

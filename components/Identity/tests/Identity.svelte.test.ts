@@ -36,6 +36,13 @@ describe('Identity', () => {
 		expect(img.getAttribute('alt')).toBe('Photo of Business one');
 	});
 
+	it('draws no circle and no picture without a photo: the name, then the line', () => {
+		setup({ image: undefined, alt: undefined });
+		const ident = document.querySelector('.t-ident')!;
+		expect(Array.from(ident.children).map((c) => c.tagName)).toEqual(['H2', 'P']);
+		expect(ident.querySelector('img, .t-ident-img')).toBeNull();
+	});
+
 	it('leaves the line out when the business has none', () => {
 		setup({ line: undefined });
 		expect(document.querySelector('.t-ident p')).toBeNull();

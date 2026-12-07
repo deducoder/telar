@@ -25,5 +25,5 @@ Identidad centrada de un negocio: foto redonda, nombre y una línea que lo descr
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Identity.svelte.test.ts` | su estructura, el texto alternativo y la carga en el lugar de la foto (jsdom) |
-| `tests/Identity.browser.test.ts` | las medidas, el corte de textos largos y la carga redonda |
+| `tests/Identity.svelte.test.ts` | su estructura, el texto alternativo, la carga en el lugar de la foto y la identidad sin foto (jsdom) |
+| `tests/Identity.browser.test.ts` | las medidas, el corte de textos largos, la carga redonda y el nombre arriba sin foto |

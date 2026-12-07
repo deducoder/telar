@@ -42,6 +42,21 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('without a photo, starts with the name at the top and the line 8 below', async () => {
+			const page = await openFixture('IdentityFixture', { theme, width: 360, height: 600, props: { bare: '1' } });
+			try {
+				const column = await page.rect('.t-ident');
+				const name = await page.rect('.t-ident h2');
+				const line = await page.rect('.t-ident p');
+				expect(await page.evaluate<number>(`document.querySelectorAll('.t-ident img, .t-ident-img').length`)).toBe(0);
+				expect(Math.round(name.top - column.top)).toBe(0);
+				expect(Math.round(line.top - name.bottom)).toBe(8);
+				expect(Math.round(column.bottom - line.bottom)).toBe(0);
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('leaves 16 from the photo to the name for the owner too, with no help in between', async () => {
 			const page = await openFixture('IdentityFixture', { theme, width: 360, height: 600, props: { owner: '1' } });
 			try {

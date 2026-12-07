@@ -1,7 +1,7 @@
 import '../shared/hold.js';
 import type { Snippet } from 'svelte';
 interface Props {
-    /** The photo, for the public page: it is only shown. */
+    /** The photo, for the public page: it is only shown. Without it, and without `upload`, no circle is drawn: the name starts at the top. */
     image?: string;
     /** What the photo shows: it has meaning, so it is never empty. */
     alt?: string;
