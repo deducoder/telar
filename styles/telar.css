@@ -8,6 +8,10 @@
 .telar{background:var(--surface);color:var(--text);color-scheme:light}
 .telar[data-theme="dark"]{color-scheme:dark}
 .telar[data-theme="light"]{color-scheme:light}
+/* Without a data-theme of its own, the color scheme follows the same places as the colors of tokens.css: the nearest ancestor with a mode, else the system */
+[data-theme="dark"] .telar:not([data-theme]){color-scheme:dark}
+@media (prefers-color-scheme:dark){.telar:not([data-theme]):not([data-theme] *){color-scheme:dark}}
+[data-theme="dark"] [data-theme="light"] .telar:not([data-theme]){color-scheme:light}
 :where(.telar,.telar *,.telar *::before,.telar *::after){box-sizing:border-box}
 
 /* ---- Components (layer 2 tokens only) ---- */

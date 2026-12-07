@@ -54,6 +54,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: la insignia de `status` iba suelta, como el primer bloque del cuerpo de la hoja, y la cabeza quedaba a 16 del contenido.
   - Después: va primero en la línea de detalle de la cabeza, antes de la hora y centrada con ella (`t-sheet-sub`), y la hoja es de detalle (`t-sheet--detail`): 24 bajo la cabeza y 24 antes de las decisiones.
   - Revisa: nada, si el producto pasa en `status` un `Badge` con `plain`.
+- Un `.telar` sin `data-theme` toma el `color-scheme` de su modo.
+  - Antes: tomaba los colores del ancestro con modo o del sistema, pero su `color-scheme` quedaba en `light`; dentro de una página oscura, `light-dark()` daba el valor claro y los controles nativos se dibujaban en claro.
+  - Después: su `color-scheme` sigue los mismos casos que sus colores: el ancestro más cercano con `data-theme`, y sin ninguno, `prefers-color-scheme`; un `data-theme` propio siempre gana.
+  - Revisa: nada, salvo un estilo propio que fijaba `color-scheme` en un `.telar` para corregir esto.
 
 ### Breaking
 
