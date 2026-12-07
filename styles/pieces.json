@@ -103,6 +103,7 @@
 	"t-flow-bottom": "internal",
 	"t-flow-content": "internal",
 	"t-flow-head": "public",
+	"t-flow-notice": "public",
 	"t-flow-top": "internal",
 	"t-flowscreen": "internal",
 	"t-foot": "public",

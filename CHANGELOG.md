@@ -12,6 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- `FlowScreen` con `notice`: el aviso del producto va en la cabecera, 8 debajo del título, o 8 debajo de la frase si la hay, y los campos siguen 20 debajo del aviso; sin `title` no se dibuja. Su lugar (`t-flow-notice`) es público: un producto que usa solo las clases lo escribe dentro de `div.t-flow-head`, después del `h1` y de la `p`.
 - `OptionGroup` con `font` en cada opción de `tiles`: la muestra de cada mosaico se escribe en la familia de su opción y el nombre sigue en la letra de Telar, para elegir una tipografía viéndola. Una opción sin `font` se ve como antes.
 - `FlowScreen` con `title` y `subtitle`: el título del producto arranca en la línea de la pantalla, en la letra de títulos, y la frase va 8 debajo, en gris; los campos siguen 20 debajo. Sin `title` no dibuja cabecera. La cabecera de flujo (`t-flow-head`) es pública: un producto que usa solo las clases obtiene el mismo aspecto con un `div.t-flow-head` con su `h1` y su `p`.
 - El par de decisiones (`t-decide`): dos respuestas que pesan lo mismo, lado a lado en columnas iguales o apiladas con el siguiente paso arriba cuando una etiqueta no cabe en media fila; las dos miden lo mismo, sea cual sea su jerarquía.

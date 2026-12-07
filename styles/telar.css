@@ -875,7 +875,8 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-flow-bottom>.t-minifoot a::before{content:"";position:absolute;inset:-10px -8px}
 .t-flowscreen.is-scrolled .t-flow-bottom>.t-btn--primary,.t-flowscreen.is-scrolled .t-flow-bottom>.t-decide>.t-btn--primary{box-shadow:var(--t-flow-lift)}
 .t-flow-head h1{margin:0;font:400 28px/36px var(--font-title);color:var(--text)}
-.t-flow-head p{margin:8px 0 0;font:400 16px/24px var(--font-title);color:var(--text-muted)}
+.t-flow-head>p{margin:8px 0 0;font:400 16px/24px var(--font-title);color:var(--text-muted)}
+.t-flow-notice{margin-top:8px}
 
 /* Tracker compact (canvas v136/v137) */
 .t-sumbar-wrap{display:flex;flex-direction:column;gap:8px}
