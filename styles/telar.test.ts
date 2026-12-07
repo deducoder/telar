@@ -91,6 +91,13 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-headpill>.t-iconbtn:not(:first-child),.t-headpill>:not(:first-child)>.t-iconbtn{padding-right:4px}');
 	});
 
+	it('slides a full-width row one card at a time and draws its position dots under it', () => {
+		expect(css).toContain('.t-cardrow.t-cardrow--full{gap:32px;scroll-snap-stop:always}');
+		expect(css).toContain('.t-dots>span[aria-current="true"]{background:var(--text);clip-path:inset(0 0 0 0 round 4px)}');
+		expect(css).toContain('.t-dots>span[aria-current="true"]~span{translate:12px 0}');
+		expect(css).toContain('@media (prefers-reduced-motion:reduce){.t-dots>span{transition:none}}');
+	});
+
 	it('tints the circle of a status screen with the tone of its status', () => {
 		expect(css).toContain('.t-statehead--muted>.ico{background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text-muted)}');
 		for (const tone of ['warning', 'success', 'danger']) expect(css).toContain(`.t-statehead--${tone}>.ico{background:color-mix(in srgb,var(--${tone}) 12%,transparent);color:var(--${tone})}`);

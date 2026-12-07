@@ -28,6 +28,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - El lugar (`t-place`, `t-place-text`): la dirección, su referencia y su número en pequeño, como información y sin enlaces, y debajo «Llamar» y «Ver ubicación» como un par de terciarias chicas del mismo ancho; con una sola acción, a todo el ancho, y sin ninguna, solo la información.
 - La hoja de detalle (`t-sheet--detail`, `t-sheet-sub`): su estado va en la cabeza, bajo el título y centrado con la línea de detalle, en su tono y sin relleno, y su contenido lleva 24 bajo la cabeza, 16 entre bloques y 24 antes de las decisiones.
 - El tono de una pantalla de estado (`t-statehead--muted`, `--warning`, `--success`, `--danger`): el círculo lleva el símbolo y el tono del badge de su estado, con contraste AA en claro y oscuro.
+- La fila completa (`t-cardrow--full`), que se desliza de una en una, y sus puntos de posición (`t-dots`): uno por tarjeta, y el de la tarjeta en pantalla más largo y del color del texto.
 
 ### Changed
 

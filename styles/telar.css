@@ -922,6 +922,16 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-cardrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin:0 -16px;padding:0 16px;scrollbar-width:none}
 .t-cardrow>*{scroll-snap-align:start}
 .t-cardrow::-webkit-scrollbar{display:none}
+/* A row that slides one card at a time: each card is as wide as the row, and the row stops at every one */
+.t-cardrow.t-cardrow--full{gap:32px;scroll-snap-stop:always}
+.t-cardrow--full>*{flex:none;width:100%}
+/* Position dots (PageDots) under a full-width row: one per card; the current one is longer and in the color of the text, so it changes shape, not only color */
+.t-dots{display:flex;justify-content:center;gap:8px;margin-top:12px;padding-inline-end:12px}
+/* Every dot keeps a box of 20 and steps 16 from the one before; what is seen is clipped to 8, and the dots after the current one move 12 to leave it its 20. Only the clip and the place animate, never the size (12 Motion) */
+.t-dots>span{flex:none;width:20px;height:8px;margin-inline-end:-12px;background:color-mix(in srgb,var(--text) 24%,transparent);clip-path:inset(0 12px 0 0 round 4px);transition:clip-path var(--motion-base) var(--ease-out),translate var(--motion-base) var(--ease-out),background-color var(--motion-base) var(--ease-out)}
+.t-dots>span[aria-current="true"]{background:var(--text);clip-path:inset(0 0 0 0 round 4px)}
+.t-dots>span[aria-current="true"]~span{translate:12px 0}
+@media (prefers-reduced-motion:reduce){.t-dots>span{transition:none}}
 .t-card-price{display:inline-flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
 .t-card-price b{font:500 15px/20px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text)}
 /* Busy button (canvas v147) */
