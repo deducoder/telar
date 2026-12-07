@@ -392,7 +392,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 :where(button).t-dl-row{width:100%;margin:0;border:0;background-color:transparent;text-align:start;cursor:pointer}
 .t-dl>.t-dl-row:first-child{background-image:none}
 .t-dl-row .v{margin-left:auto;font-weight:500}
-.t-dl-row>.t-ico{margin-left:auto;color:var(--text-muted);flex:none}
+.t-dl-row>.t-ico{width:20px;height:20px;margin-left:auto;color:var(--text-muted);flex:none}
 .t-dl-row .v+.t-ico{margin-left:0}
 /* The badge of a row ends at the right edge, before the chevron or the menu, whatever the name or the badge */
 :is(.t-dl-row,.t-row,.t-line)>.t-badge{margin-left:auto;flex:none}
