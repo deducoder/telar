@@ -45,6 +45,7 @@
 	"t-card-price": "public",
 	"t-card-sum": "public",
 	"t-card-tag": "public",
+	"t-cardgrid": "public",
 	"t-cardrow": "public",
 	"t-cardrow--full": "public",
 	"t-check": "public",

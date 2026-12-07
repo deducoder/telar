@@ -495,7 +495,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 @container (max-width:275px){.t-card-foot:not(:has(>:only-child))>.t-btn{padding:0 16px}}
 .t-card--photo{padding:6px 6px 16px;gap:0}
 .t-card--photo>.ph{display:block;aspect-ratio:4/3;border-radius:var(--radius-inner)}
-.t-card--photo>h4{margin:14px 14px 0;font:400 20px/28px var(--font-title)}
+.t-card--photo>h4{margin:14px 14px 0;font:500 16px/24px var(--font-text)}
 .t-card--photo>p{margin:2px 14px 0;font:400 14px/20px var(--font-text)}
 .t-menu{display:flex;flex-direction:column;min-width:220px;padding:8px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface-raised);box-shadow:var(--elevation)}
 .t-menu :is(button,a){display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border:0;border-radius:var(--radius-photo);background:none;color:var(--text);font:400 15px/22px var(--font-text);text-align:left;text-decoration:none;cursor:pointer;white-space:nowrap}
@@ -905,23 +905,33 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-row-price b{font:500 17px/24px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text)}
 .t-row-price s,.t-card-price s{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-row-price.is-off b,.t-card-price.is-off b{font-weight:400;color:var(--text-muted)}
-.t-card--sell{padding-bottom:6px}
-.t-card--sell>.t-card-ph{position:relative;display:block}
-.t-card--sell>.t-card-ph>.ph{display:block;aspect-ratio:1/1;border-radius:var(--radius-inner)}
+/* Selling cards: 8 inside, so the button sits 8 from the edge; the photo is concentric (28 - 8 = 20) and the text 20 from the edge */
+.t-card--sell{padding:8px}
+.t-card--sell .t-card-ph{position:relative;display:block}
+.t-card--sell .t-card-ph>.ph{display:block;aspect-ratio:1/1;border-radius:calc(var(--radius-block) - 8px)}
 .t-card--sell .t-card-tag{position:absolute;left:8px;top:8px}
 .t-card--sell .t-card-tag .t-badge--muted{background:var(--surface-raised)}
 /* Over a photo a badge stays solid: a veil would let the photo through */
 .t-card--sell .t-card-tag .t-badge:not([class*="t-badge--"]){background:var(--surface)}
 .t-card--sell .t-card-tag .t-badge--accent{background:var(--accent-tint)}
-.t-card--sell>h4{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:56px}
-.t-card--sell>.t-card-foot-sell{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin:8px 0 0 14px}
-.t-card--sell>.t-card-desc{margin:2px 14px 0;font:400 14px/20px var(--font-text);color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.t-card--sell>h4{margin:14px 12px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:48px}
+.t-card--sell .t-card-foot-sell{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.t-card--sell>.t-card-foot-sell{margin:8px 0 0 12px}
+.t-card--sell .t-card-desc{font:400 14px/20px var(--font-text);color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.t-card--sell>.t-card-desc{margin:4px 12px 0}
+/* Grid of selling cards: two equal columns that may shrink, 16 apart both ways. The cards of a row are as tall as each other: the
+   description stays under the name, two lines at most, and what is left goes above the price */
+.t-cardgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.t-cardgrid>.t-card--sell>h4{min-height:0}
+:is(.t-cardgrid,.t-cardrow)>.t-card--sell>.t-card-desc{-webkit-line-clamp:2}
+:is(.t-cardgrid,.t-cardrow)>.t-card--sell>.t-card-foot-sell{margin-top:auto}
+:is(.t-cardgrid,.t-cardrow)>.t-card--sell>:nth-last-child(2){margin-bottom:8px}
 .t-card--wide>.t-card-ph>.ph{aspect-ratio:3/2}
 .t-card--wide>.t-card-desc{-webkit-line-clamp:2}
 .t-card--feature{flex:none;width:272px}
 .t-card--feature>.t-card-ph>.ph{aspect-ratio:4/3}
 :is(.t-card--wide,.t-card--feature)>h4{-webkit-line-clamp:1;min-height:0}
-.t-card--sell>.t-card-foot-sell>.t-btn{width:auto;margin:0;flex:none}
+.t-card--sell .t-card-foot-sell>.t-btn{width:auto;margin:0;flex:none}
 .t-cardrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin:0 -16px;padding:0 16px;scrollbar-width:none}
 .t-cardrow>*{scroll-snap-align:start}
 .t-cardrow::-webkit-scrollbar{display:none}

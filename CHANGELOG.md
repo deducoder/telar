@@ -31,6 +31,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - La fila completa (`t-cardrow--full`), que se desliza de una en una, y sus puntos de posición (`t-dots`): uno por tarjeta, y el de la tarjeta en pantalla más largo y del color del texto.
 - `PageDots`: los puntos de posición bajo una `CardRow` con `full`, que siguen solos a la tarjeta en pantalla. Recibe `count` y `position`, el texto de la posición de cada tarjeta para un lector de pantalla.
 - `CardRow` con `full`: la fila que se desliza de una en una, cada tarjeta a todo el ancho.
+- La rejilla de tarjetas que venden (`t-cardgrid`): dos columnas iguales que pueden encoger, con 16 entre tarjetas en los dos sentidos; las tarjetas de una fila miden lo mismo y la última de un número impar queda sola en su columna.
 
 ### Changed
 
@@ -62,6 +63,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: solo un `.telar` con `data-theme="dark"` propio quitaba el contorno del `t-qrtile`, ponía el contorno de `t-dialog` y, en escritorio, de `t-sheet` y `t-actsheet`, y cambiaba la sombra del primario de abajo de un flujo desplazado por una línea; uno que heredaba el oscuro se veía como en claro en esos puntos.
   - Después: esos valores siguen los mismos casos que los colores y el `color-scheme`: el ancestro más cercano con `data-theme` y, sin ninguno, el sistema; un `data-theme` propio siempre gana.
   - Revisa: nada, salvo un estilo propio que repetía esas reglas para un `.telar` que hereda el oscuro.
+- Las tarjetas con foto llevan el nombre en la letra del texto y las que venden, 8 de margen interno.
+  - Antes: el nombre iba en la letra de títulos (400 20/28); la tarjeta que vende tenía 6 de margen, la foto con radio 22 y el texto a 20 del borde.
+  - Después: el nombre va en 500 16/24 de la letra del texto, en la retícula de 4; la tarjeta que vende tiene 8 de margen, la foto concéntrica con radio 20 y el texto sigue a 20 del borde.
+  - Revisa: un estilo propio que dependía del alto del nombre o del margen de la tarjeta.
 
 ### Breaking
 

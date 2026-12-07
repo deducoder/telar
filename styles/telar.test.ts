@@ -104,6 +104,12 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-headpill>.t-iconbtn:not(:first-child),.t-headpill>:not(:first-child)>.t-iconbtn{padding-right:4px}');
 	});
 
+	it('lays selling cards in a grid of two equal columns 16 apart, with the name in the sans of the text', () => {
+		expect(css).toContain('.t-cardgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}');
+		expect(css).toContain('.t-card--photo>h4{margin:14px 14px 0;font:500 16px/24px var(--font-text)}');
+		expect(css).toContain('.t-card--sell{padding:8px}');
+	});
+
 	it('slides a full-width row one card at a time and draws its position dots under it', () => {
 		expect(css).toContain('.t-cardrow.t-cardrow--full{gap:32px;scroll-snap-stop:always}');
 		expect(css).toContain('.t-dots>span[aria-current="true"]{background:var(--text);clip-path:inset(0 0 0 0 round 4px)}');
