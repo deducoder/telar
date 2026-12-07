@@ -6,7 +6,7 @@ afterAll(closeHarness);
 // The pages that draw a screen of a phone, and how many screens each draws
 const pages = [
 	['foundations/screens-and-order', 2],
-	['foundations/screen-flows', 12]
+	['foundations/screen-flows', 13]
 ] as const;
 const themes = ['light', 'dark'] as const;
 

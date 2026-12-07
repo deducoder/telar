@@ -13,11 +13,16 @@
 		title?: string;
 		/** A short sentence of the product, 8 under the title and in gray; only with `title`. */
 		subtitle?: string;
+		/**
+		 * A notice of the product, usually a `t-notice`, 8 under the title or under the subtitle; the fields follow 20 under it.
+		 * Only with `title`: without it nothing of the notice is drawn.
+		 */
+		notice?: Snippet;
 		/** Top left: go back. */
 		back?: Snippet;
 		/** Top right: help. */
 		help?: Snippet;
-		/** The content, anchored to the top and 20 under the head: the notice and the fields, or a state head (`t-statehead`) with its own title. */
+		/** The content, anchored to the top and 20 under the head: the fields, or a state head (`t-statehead`) with its own title. */
 		children: Snippet;
 		/** The one main action, primary and full width; with two answers, the decision pair (`t-decide`) with both. */
 		action: Snippet;
@@ -27,7 +32,7 @@
 		foot?: Snippet;
 	}
 
-	let { line = 'high', title, subtitle, back, help, children, action, textAction, foot }: Props = $props();
+	let { line = 'high', title, subtitle, notice, back, help, children, action, textAction, foot }: Props = $props();
 
 	// More than this much of the screen taken at the bottom is a keyboard, not a bar of the browser.
 	const KEYBOARD = 150;
@@ -87,7 +92,7 @@
 		<span>{#if back}{@render back()}{/if}</span>
 		<span>{#if help}{@render help()}{/if}</span>
 	</div>
-	<div class="t-flow-content" bind:this={content}>{#if title}<div class="t-flow-head"><h1>{title}</h1>{#if subtitle}<p>{subtitle}</p>{/if}</div>{/if}{@render children()}</div>
+	<div class="t-flow-content" bind:this={content}>{#if title}<div class="t-flow-head"><h1>{title}</h1>{#if subtitle}<p>{subtitle}</p>{/if}{#if notice}<div class="t-flow-notice">{@render notice()}</div>{/if}</div>{/if}{@render children()}</div>
 	<div class="t-flow-bottom" bind:this={bottom}>
 		{@render action()}
 		{#if textAction}{@render textAction()}{:else}<span class="slot"></span>{/if}

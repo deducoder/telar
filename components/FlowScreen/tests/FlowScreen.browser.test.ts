@@ -204,6 +204,46 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('puts the notice of the product 8 under the title and the fields 20 under the notice', async () => {
+			const page = await openFixture('FlowHeadFixture', { theme, props: { subtitle: '', notice: 'yes' }, ...phone });
+			try {
+				const title = await page.rect('.t-flow-head h1');
+				const notice = await page.rect('#notice');
+				expect(Math.round(notice.top - title.bottom)).toBe(8);
+				expect(Math.round((await page.rect('.t-flow-head')).bottom)).toBe(Math.round(notice.bottom));
+				expect(Math.round((await page.rect('#field')).top - notice.bottom)).toBe(20);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('puts the subtitle 8 under the title, the notice 8 under the subtitle and the fields 20 under the notice', async () => {
+			const page = await openFixture('FlowHeadFixture', { theme, props: { notice: 'yes' }, ...phone });
+			try {
+				const title = await page.rect('.t-flow-head h1');
+				const subtitle = await page.rect('.t-flow-head > p');
+				const notice = await page.rect('#notice');
+				expect(Math.round(subtitle.top - title.bottom)).toBe(8);
+				expect(Math.round(notice.top - subtitle.bottom)).toBe(8);
+				expect(Math.round((await page.rect('#field')).top - notice.bottom)).toBe(20);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('leaves the notice in its own letter, not in the letter of the subtitle', async () => {
+			const page = await openFixture('FlowHeadFixture', { theme, props: { notice: 'yes' }, ...phone });
+			try {
+				const text = await page.style('#notice-text', ['fontFamily', 'fontSize', 'lineHeight', 'color']);
+				const own = await page.style('#notice', ['fontFamily', 'fontSize', 'lineHeight', 'color']);
+				expect(text).toEqual(own);
+				expect(text.color).not.toBe((await page.style('#muted', ['color'])).color);
+				expect(Math.round((await page.rect('#notice-text')).top)).toBe(Math.round((await page.rect('#notice b')).bottom));
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('gives a head written with its public class the same look as the head of the component', async () => {
 			const measure = async (props: Record<string, string>) => {
 				const page = await openFixture('FlowHeadFixture', { theme, props, ...phone });
@@ -215,17 +255,21 @@ for (const theme of behaviorThemes) {
 					};
 					return {
 						title: await box('.t-flow-head h1'),
-						subtitle: props.subtitle === '' ? null : await box('.t-flow-head p'),
+						subtitle: props.subtitle === '' ? null : await box('.t-flow-head > p'),
+						notice: props.notice ? await box('#notice') : null,
 						field: await box('#field'),
 						font: await page.style('.t-flow-head h1', ['fontFamily', 'fontSize', 'lineHeight', 'fontWeight', 'color']),
-						lede: props.subtitle === '' ? null : await page.style('.t-flow-head p', ['fontFamily', 'fontSize', 'lineHeight', 'color'])
+						lede: props.subtitle === '' ? null : await page.style('.t-flow-head > p', ['fontFamily', 'fontSize', 'lineHeight', 'color'])
 					};
 				} finally {
 					await page.close();
 				}
 			};
 			for (const subtitle of ['yes', '']) {
-				expect(await measure({ head: 'classes', subtitle }), subtitle || 'no subtitle').toEqual(await measure({ head: 'props', subtitle }));
+				for (const notice of ['', 'yes']) {
+					const name = `${subtitle ? 'subtitle' : 'no subtitle'}${notice ? ' and notice' : ''}`;
+					expect(await measure({ head: 'classes', subtitle, notice }), name).toEqual(await measure({ head: 'props', subtitle, notice }));
+				}
 			}
 		});
 	});

@@ -256,6 +256,13 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-rep>.t-btn{width:100%;');
 	});
 
+	it('has the place of the notice under the title of a flow screen, 8 under what is above it, apart from the letter of the subtitle', () => {
+		expect(scopes['t-flow-notice']).toBe('public');
+		expect(css).toContain('.t-flow-notice{margin-top:8px}');
+		expect(css).toContain('.t-flow-head>p{margin:8px 0 0;');
+		expect(css).not.toMatch(/\.t-flow-head p\{/);
+	});
+
 });
 
 /** Product names and terms of the domain of a product. Telar carries none of them. It grows when a product's domain is decided. */

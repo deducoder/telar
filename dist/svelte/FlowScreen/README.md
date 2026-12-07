@@ -16,6 +16,7 @@ Pantalla de un flujo en tres zonas fijas, para que el título y la acción princ
 |---|---|
 | `back` | opcional |
 | `help` | opcional |
+| `notice` | opcional; el aviso del producto bajo el título, solo con `title` |
 | `children` | obligatorio |
 | `action` | obligatorio |
 | `textAction` | opcional |
@@ -29,6 +30,6 @@ Pantalla de un flujo en tres zonas fijas, para que el título y la acción princ
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/FlowScreen.svelte.test.ts` | las zonas, la línea del título, la cabecera con título y frase, y el estado con teclado (jsdom) |
-| `tests/FlowScreen.server.test.ts` | la cabecera con título y frase, solo con título y sin título, dibujada en el servidor |
-| `tests/FlowScreen.browser.test.ts` | las posiciones en pantalla, la cabecera en la línea con su letra y sus medidas (también escrita con `t-flow-head`) y la elevación de la zona inferior |
+| `tests/FlowScreen.svelte.test.ts` | las zonas, la línea del título, la cabecera con título, frase y aviso, y el estado con teclado (jsdom) |
+| `tests/FlowScreen.server.test.ts` | la cabecera con título y frase, solo con título, con aviso y sin título, dibujada en el servidor |
+| `tests/FlowScreen.browser.test.ts` | las posiciones en pantalla, la cabecera en la línea con su letra y sus medidas (también escrita con `t-flow-head` y `t-flow-notice`), el aviso 8 bajo el título o la frase con su propia letra, y la elevación de la zona inferior |

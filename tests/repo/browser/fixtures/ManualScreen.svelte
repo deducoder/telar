@@ -101,6 +101,15 @@
 			<div class="t-field"><label class="t-label" for="h-name">Nombre</label><input id="h-name" class="t-input" /></div>
 			{#snippet action()}{@render primary('Continuar')}{/snippet}
 		</FlowScreen>
+	{:else if screen === 'flow-notice'}
+		<!-- The notice given to FlowScreen: the product writes it, and FlowScreen puts it under the title -->
+		<FlowScreen title="Entra a tu cuenta" {back} {foot}>
+			{#snippet notice()}
+				<div class="t-notice t-notice--warning" role="status">{@render glyph('warning')}<div><b>Tu cuenta está en pausa</b>Puedes entrar, pero nadie verá tus cambios.</div></div>
+			{/snippet}
+			<div class="t-field"><label class="t-label" for="n-mail">Correo</label><input id="n-mail" class="t-input" type="email" /></div>
+			{#snippet action()}{@render primary('Entrar')}{/snippet}
+		</FlowScreen>
 	{:else if screen === 'flow-mid'}
 		<FlowScreen line="mid" {foot}>
 			{@render title('Crea tu contraseña', 'Es tu primera vez. Cambia la contraseña que te dimos por una tuya.')}
