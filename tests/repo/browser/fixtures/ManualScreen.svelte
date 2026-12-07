@@ -90,6 +90,17 @@
 			<button type="button" class="t-link">Olvidé mi contraseña</button>
 			{#snippet action()}{@render primary('Entrar')}{/snippet}
 		</FlowScreen>
+	{:else if screen === 'flow-head'}
+		<!-- The head given to FlowScreen: the title and the sentence are the product's, and FlowScreen gives them their place and their letter -->
+		<FlowScreen title="Entra a tu cuenta" subtitle="Entra para seguir donde te quedaste." {back} {foot}>
+			<div class="t-field"><label class="t-label" for="h-mail">Correo</label><input id="h-mail" class="t-input" type="email" /></div>
+			{#snippet action()}{@render primary('Continuar')}{/snippet}
+		</FlowScreen>
+	{:else if screen === 'flow-title'}
+		<FlowScreen title="¿Cómo te llamas?" {back} {foot}>
+			<div class="t-field"><label class="t-label" for="h-name">Nombre</label><input id="h-name" class="t-input" /></div>
+			{#snippet action()}{@render primary('Continuar')}{/snippet}
+		</FlowScreen>
 	{:else if screen === 'flow-mid'}
 		<FlowScreen line="mid" {foot}>
 			{@render title('Crea tu contraseña', 'Es tu primera vez. Cambia la contraseña que te dimos por una tuya.')}

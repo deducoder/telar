@@ -36,6 +36,19 @@
 		</div>
 	</section>
 
+	<section data-section="head">
+		<h2>Title and subtitle</h2>
+		<p>El título de la pantalla arranca en la línea, en la letra de títulos (28/36). La frase, si la hay, va 8 debajo, en gris (16/24), y los campos siguen 20 debajo; sin frase, los campos siguen 20 debajo del título, sin hueco. En <code>FlowScreen</code> son <code>title</code> y <code>subtitle</code>; sin título no dibuja cabecera, y una pantalla de estado conserva el título de su state head. Con solo las clases, la misma cabecera es un <code>div</code> con <code>t-flow-head</code>, su <code>h1</code> y su <code>p</code>. El texto lo pone cada producto; Telar solo da su lugar y su letra.</p>
+		<h3>With subtitle</h3>
+		<Modes>
+			{#snippet children(mode)}<Device fixture="ManualScreen" screen="flow-head" {mode} title="Con título y frase" />{/snippet}
+		</Modes>
+		<h3>Title only</h3>
+		<Modes>
+			{#snippet children(mode)}<Device fixture="ManualScreen" screen="flow-title" {mode} title="Solo con título" />{/snippet}
+		</Modes>
+	</section>
+
 	<section data-section="lines">
 		<h2>Three content lines</h2>
 		<p>El título empieza en una de tres líneas, medidas desde arriba del teléfono: alta 112, media 176, baja 240. En la baja, un estado lleva el state head, con el título en la línea y el icono arriba. Cada pantalla toma la más baja en la que su variante más alta termine al menos 80 arriba de la acción principal.</p>

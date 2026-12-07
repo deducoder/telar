@@ -102,7 +102,7 @@
 	"t-float-in": "internal",
 	"t-flow-bottom": "internal",
 	"t-flow-content": "internal",
-	"t-flow-head": "internal",
+	"t-flow-head": "public",
 	"t-flow-top": "internal",
 	"t-flowscreen": "internal",
 	"t-foot": "public",

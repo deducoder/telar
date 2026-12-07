@@ -4,11 +4,13 @@
 		board: '15b Screen flows',
 		states: [
 			'High line',
-			'With text action'
+			'With text action',
+			'Title and subtitle'
 		],
 		checks: {
 			'High line': '.t-flowscreen > .t-flow-top .t-iconbtn[aria-label="Regresar"]',
-			'With text action': '.t-flowscreen[data-line="mid"] > .t-flow-bottom > .t-btn--primary + .t-btn--text'
+			'With text action': '.t-flowscreen[data-line="mid"] > .t-flow-bottom > .t-btn--primary + .t-btn--text',
+			'Title and subtitle': '.t-flowscreen > .t-flow-content > .t-flow-head:first-child > h1 + p'
 		}
 	};
 </script>
@@ -21,3 +23,4 @@
 
 <State name="High line"><div style={frame}><FlowScreen line="high">{#snippet back()}<button type="button" class="t-iconbtn" aria-label="Regresar"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z" /></svg></button>{/snippet}<h1 style="margin:0;font:400 28px/36px var(--font-title)">¿Cómo se llama?</h1><div class="t-field"><label class="t-label" for="fs1">Nombre</label><input id="fs1" class="t-input" /></div>{#snippet action()}<button type="button" class="t-btn t-btn--primary t-btn--block">Continuar</button>{/snippet}</FlowScreen></div></State>
 <State name="With text action"><div style={frame}><FlowScreen line="mid"><h1 style="margin:0;font:400 28px/36px var(--font-title)">Agrega una foto</h1>{#snippet action()}<button type="button" class="t-btn t-btn--primary t-btn--block">Elegir foto</button>{/snippet}{#snippet textAction()}<button type="button" class="t-btn t-btn--text t-btn--block">Ahora no</button>{/snippet}</FlowScreen></div></State>
+<State name="Title and subtitle"><div style={frame}><FlowScreen title="Entra a tu cuenta" subtitle="Entra para seguir donde te quedaste."><div class="t-field"><label class="t-label" for="fs2">Correo</label><input id="fs2" class="t-input" type="email" /></div>{#snippet action()}<button type="button" class="t-btn t-btn--primary t-btn--block">Entrar</button>{/snippet}</FlowScreen></div></State>
