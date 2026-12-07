@@ -461,11 +461,12 @@ describe('README says how a sheet ends and where the actions of its item go', ()
 describe('README says how the wide photo card works', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 
-	it('names its classes, its photo, its lines and its text button', () => {
+	it('names its classes, its photo, its plate, its lines and its icon button', () => {
 		expect(readme).toContain('`t-card--wide`');
 		expect(readme).toContain('`t-card-desc`');
-		expect(readme).toContain('foto 3:2');
-		expect(readme).toContain('`t-btn t-btn--primary t-btn--small`');
+		expect(readme).toContain('ocupa toda la columna con foto 1:1');
+		expect(readme).toContain('`t-card-plate`, a 16 de los bordes');
+		expect(readme).toContain('el botón de icono de su acción');
 	});
 
 	it('says that with two or more items to highlight the product uses the featured row instead', () => {
@@ -483,9 +484,8 @@ describe('README says how the featured photo card works', () => {
 
 	it('names its class, its width, its photo, its lines and the foot of the grid', () => {
 		expect(readme).toContain('`t-card--feature`');
-		expect(readme).toContain('mide 272 de ancho');
-		expect(readme).toContain('foto 4:3');
-		expect(readme).toContain('nombre y descripción en un renglón cada uno');
+		expect(readme).toContain('mide una vez y media la de la rejilla');
+		expect(readme).toContain('foto 1:1, nombre hasta en dos renglones y descripción hasta en dos');
 		expect(readme).toContain('el pie de la cuadrícula');
 	});
 });

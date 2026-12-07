@@ -70,8 +70,8 @@ for (const theme of behaviorThemes) {
 			try {
 				const h1 = await page.rect('#c1h');
 				const h2 = await page.rect('#c2h');
-				expect(Math.round(h1.height)).toBe(56);
-				expect(Math.round(h2.height)).toBe(56);
+				expect(Math.round(h1.height)).toBe(48);
+				expect(Math.round(h2.height)).toBe(48);
 				const foots = await page.evaluate<number[]>(`['#c1','#c2'].map((c) => document.querySelector(c + ' .t-card-foot-sell').getBoundingClientRect().top)`);
 				expect(Math.round(foots[0])).toBe(Math.round(foots[1]));
 				const photo = await page.rect('#c2 .t-card-ph');
@@ -102,7 +102,7 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('lays the grid in two columns of cards 171 x 293 with a photo of 159 x 159 on a screen of 390', async () => {
+		it('lays the grid in two columns of cards 171 x 285 with a photo of 155 x 155 on a screen of 390', async () => {
 			const page = await openFixture('SellGridFixture', { theme, width: 390 });
 			try {
 				const columns = await page.evaluate<string[]>(`getComputedStyle(document.querySelector('#grid')).gridTemplateColumns.split(' ')`);
@@ -112,8 +112,8 @@ for (const theme of behaviorThemes) {
 					const card = await page.rect(`#${id}`);
 					const photo = await page.rect(`#${id} .ph`);
 					lefts.add(Math.round(card.left));
-					expect([card.width, card.height], id).toEqual([171, 293]);
-					expect([photo.width, photo.height], id).toEqual([159, 159]);
+					expect([card.width, card.height], id).toEqual([171, 285]);
+					expect([photo.width, photo.height], id).toEqual([155, 155]);
 				}
 				expect(lefts.size).toBe(2);
 			} finally {
@@ -126,7 +126,7 @@ for (const theme of behaviorThemes) {
 			try {
 				const long = await page.rect('#g1h');
 				const short = await page.rect('#g2 h4');
-				expect([Math.round(long.height), Math.round(short.height)]).toEqual([56, 56]);
+				expect([Math.round(long.height), Math.round(short.height)]).toEqual([48, 48]);
 				expect(await page.evaluate<boolean>(`(() => { const h = document.querySelector('#g1h'); return h.scrollHeight > h.clientHeight; })()`)).toBe(true);
 				for (const id of ['g1', 'g2', 'g3']) {
 					const price = await page.rect(`#${id} .t-card-price b`);

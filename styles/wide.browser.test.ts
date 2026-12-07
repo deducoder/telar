@@ -8,16 +8,16 @@ const probe = (variable: string, prop: string) =>
 
 for (const theme of behaviorThemes) {
 	describe(`wide photo card (${theme})`, () => {
-		it('takes the whole width, with a 3:2 photo, a name in one line and a description up to two lines in 14/20 muted', async () => {
+		it('takes the whole width, with a square photo, a name and a description up to two lines each, the description in 14/20 muted', async () => {
 			const page = await openFixture('WideFixture', { theme, width: 390 });
 			try {
 				const screen = await page.rect('#screen');
 				const card = await page.rect('#w');
 				expect(Math.round(card.width)).toBe(Math.round(screen.width));
 				const photo = await page.rect('#w .ph');
-				expect(Math.abs(photo.width / photo.height - 1.5)).toBeLessThan(0.01);
+				expect(Math.abs(photo.width / photo.height - 1)).toBeLessThan(0.01);
 				const name = await page.rect('#wn');
-				expect(Math.round(name.height)).toBe(28);
+				expect(Math.round(name.height)).toBe(48);
 				const desc = await page.rect('#wd');
 				expect(Math.round(desc.height)).toBe(40);
 				const s = await page.style('#wd', ['fontSize', 'lineHeight', 'color']);
@@ -28,18 +28,18 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('puts a small primary text button of 44 to the right of the data in the foot', async () => {
+		it('puts the primary icon button of 44 to the right of the data in the foot of its plate', async () => {
 			const page = await openFixture('WideFixture', { theme, width: 390 });
 			try {
 				const btn = await page.rect('#wb');
 				const price = await page.rect('#wp');
 				const foot = await page.rect('#wf');
-				expect(Math.round(btn.height)).toBe(44);
+				expect([Math.round(btn.width), Math.round(btn.height)]).toEqual([44, 44]);
 				expect(price.right).toBeLessThanOrEqual(btn.left);
 				expect(btn.right).toBeLessThanOrEqual(foot.right + 0.5);
 				expect(Math.abs(btn.top + btn.height / 2 - (price.top + price.height / 2))).toBeLessThan(2);
 				expect((await page.style('#wb', ['backgroundColor'])).backgroundColor).toBe(await page.evaluate<string>(probe('--accent', 'backgroundColor')));
-				expect(await page.evaluate<string>(`document.querySelector('#wb').textContent`)).toBe('Agregar');
+				expect(await page.evaluate<string>(`document.querySelector('#wb').getAttribute('aria-label')`)).toBe('Agregar');
 				const k = await page.style('#wb', ['flexShrink', 'marginLeft', 'marginTop']);
 				expect([k.flexShrink, k.marginLeft, k.marginTop]).toEqual(['0', '0px', '0px']);
 			} finally {

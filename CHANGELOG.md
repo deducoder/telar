@@ -31,6 +31,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - La fila completa (`t-cardrow--full`), que se desliza de una en una, y sus puntos de posición (`t-dots`): uno por tarjeta, y el de la tarjeta en pantalla más largo y del color del texto.
 - `PageDots`: los puntos de posición bajo una `CardRow` con `full`, que siguen solos a la tarjeta en pantalla. Recibe `count` y `position`, el texto de la posición de cada tarjeta para un lector de pantalla.
 - `CardRow` con `full`: la fila que se desliza de una en una, cada tarjeta a todo el ancho.
+- La rejilla de tarjetas que venden (`t-cardgrid`): dos columnas iguales que pueden encoger, con 16 entre tarjetas en los dos sentidos; las tarjetas de una fila miden lo mismo y la última de un número impar queda sola en su columna.
+- Las tarjetas horizontales que venden (`t-card--side` con su texto en `t-card-b`): la destacada, con foto 1:1 de 136 y 152 de alto, y la chica (`t-card--side-sm`), con foto de 88 y 104 de alto. Varias destacadas van en `CardRow` con `full` y `PageDots`.
 
 ### Changed
 
@@ -62,6 +64,18 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: solo un `.telar` con `data-theme="dark"` propio quitaba el contorno del `t-qrtile`, ponía el contorno de `t-dialog` y, en escritorio, de `t-sheet` y `t-actsheet`, y cambiaba la sombra del primario de abajo de un flujo desplazado por una línea; uno que heredaba el oscuro se veía como en claro en esos puntos.
   - Después: esos valores siguen los mismos casos que los colores y el `color-scheme`: el ancestro más cercano con `data-theme` y, sin ninguno, el sistema; un `data-theme` propio siempre gana.
   - Revisa: nada, salvo un estilo propio que repetía esas reglas para un `.telar` que hereda el oscuro.
+- Las tarjetas con foto llevan el nombre en la letra del texto y las que venden, 8 de margen interno.
+  - Antes: el nombre iba en la letra de títulos (400 20/28); la tarjeta que vende tenía 6 de margen, la foto con radio 22 y el texto a 20 del borde.
+  - Después: el nombre va en 500 16/24 de la letra del texto, en la retícula de 4; la tarjeta que vende tiene 8 de margen, la foto concéntrica con radio 20 y el texto sigue a 20 del borde.
+  - Revisa: un estilo propio que dependía del alto del nombre o del margen de la tarjeta.
+- La tarjeta de destacados (`t-card--feature`) mide una vez y media la de la rejilla, con foto 1:1.
+  - Antes: medía 272 de ancho, con foto 4:3 y el nombre en un renglón.
+  - Después: mide `(100% - 16) / 2 × 1.5` de la fila, con foto 1:1, y el nombre y la descripción llegan hasta dos renglones.
+  - Revisa: una fila de destacados con un ancho propio en sus tarjetas.
+- La tarjeta ancha (`t-card--wide`) pasa a ser la grande: foto 1:1 con su texto en una placa dentro de la foto.
+  - Antes: foto 3:2 con el nombre, la descripción y un botón de texto debajo de la foto.
+  - Después: ocupa toda la columna con foto 1:1; el nombre, la descripción y el pie van en `t-card-plate`, una placa de la superficie a 16 de los bordes, y la acción es un botón de icono.
+  - Revisa: el marcado de la tarjeta ancha, que ahora envuelve su texto en `div.t-card-plate`, y su acción, que pasa de `t-btn t-btn--primary t-btn--small` a `t-iconbtn t-iconbtn--primary`.
 
 ### Breaking
 

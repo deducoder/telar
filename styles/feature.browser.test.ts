@@ -5,14 +5,15 @@ afterAll(closeHarness);
 
 for (const theme of behaviorThemes) {
 	describe(`feature photo card (${theme})`, () => {
-		it('is 272 wide with a 4:3 photo, a name and a description in one line each', async () => {
+		it('is one and a half grid cards wide with a square photo, a name up to two lines and a description in one', async () => {
 			const page = await openFixture('FeatureFixture', { theme, width: 390 });
 			try {
+				const screen = await page.rect('#screen');
 				const card = await page.rect('#f');
-				expect(Math.round(card.width)).toBe(272);
+				expect(Math.round(card.width)).toBe(Math.round(((screen.width - 16) / 2) * 1.5));
 				const photo = await page.rect('#f .ph');
-				expect(Math.abs(photo.width / photo.height - 4 / 3)).toBeLessThan(0.01);
-				expect(Math.round((await page.rect('#fn')).height)).toBe(28);
+				expect(Math.abs(photo.width / photo.height - 1)).toBeLessThan(0.01);
+				expect(Math.round((await page.rect('#fn')).height)).toBe(48);
 				expect(Math.round((await page.rect('#fd')).height)).toBe(20);
 				expect(await page.evaluate<boolean>(`['#fn', '#fd'].every((s) => { const e = document.querySelector(s); return e.scrollHeight > e.clientHeight; })`)).toBe(true);
 				expect((await page.style('#f', ['flexShrink'])).flexShrink).toBe('0');
