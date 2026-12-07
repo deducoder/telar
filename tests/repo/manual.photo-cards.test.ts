@@ -7,10 +7,10 @@ const example = (id: string) => readFileSync(fileURLToPath(new URL(`./playground
 const section = docs.sections.find((one) => one.id === 'position-dots');
 
 describe('the Photo cards page of the manual shows the position dots', () => {
-	it('has a section after the featured row with the row on its first and on its last card', () => {
+	it('has a section after the featured horizontal cards with the row on its first and on its last card', () => {
 		expect(section).toBeDefined();
 		const ids = docs.sections.map((one) => one.id);
-		expect(ids.indexOf('position-dots')).toBe(ids.indexOf('featured-row') + 1);
+		expect(ids.indexOf('position-dots')).toBe(ids.indexOf('featured-horizontal') + 1);
 		const demos = section!.blocks.flatMap((block) => (block.type === 'demo' ? [block.id] : []));
 		expect(demos).toEqual(['position-dots-first', 'position-dots-last']);
 		for (const id of demos) {
@@ -24,5 +24,63 @@ describe('the Photo cards page of the manual shows the position dots', () => {
 		expect(text).toMatch(/Solo en una fila que se desliza de una en una a todo el ancho/);
 		expect(text).toMatch(/la fila de destacados, donde asoma la siguiente, no los lleva/);
 		expect(docs.rules.join('\n')).toMatch(/Nunca el punto actual del mismo tamaño, solo más oscuro: depende solo del color y casi no se nota el movimiento/);
+	});
+});
+
+const demos = (id: string) => docs.sections.find((one) => one.id === id)!.blocks.flatMap((block) => (block.type === 'demo' ? [block.id] : []));
+const tables = (id: string) => docs.sections.find((one) => one.id === id)!.blocks.flatMap((block) => (block.type === 'table' ? [block] : []));
+const texts = (id: string) => docs.sections.find((one) => one.id === id)!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+
+describe('the Photo cards page of the manual shows the five sizes of the selling cards', () => {
+	it('goes from the grid to the large card, the horizontals, the dots and then when to use each, the screen and the text limits', () => {
+		expect(docs.sections.map((one) => one.id)).toEqual(['grid', 'featured-row', 'large-card', 'small-horizontal', 'featured-horizontal', 'position-dots', 'shapes-and-families', 'in-a-screen', 'text-limits']);
+	});
+
+	it('draws each size with its classes', () => {
+		const draws: Record<string, RegExp[]> = {
+			grid: [/class="t-cardgrid[ "]/, /t-card--sell/],
+			'featured-row': [/<CardRow label="[^"]+">/, /t-card--feature/],
+			'large-card': [/t-card--wide/, /class="t-card-plate"/],
+			'small-horizontal': [/t-card--side t-card--side-sm/, /class="t-card-b"/],
+			'featured-horizontal': [/<CardRow label="[^"]+" full>/, /t-card--side"/, /<PageDots count=/]
+		};
+		for (const [id, patterns] of Object.entries(draws)) {
+			expect(demos(id).length, id).toBeGreaterThan(0);
+			for (const pattern of patterns) expect(demos(id).map(example).join('\n'), `${id} ${pattern}`).toMatch(pattern);
+		}
+	});
+
+	it('gives every card an icon button as its action, never a button with text', () => {
+		for (const id of docs.sections.flatMap((one) => demos(one.id))) {
+			const code = example(id);
+			expect(code, id).toMatch(/class="t-iconbtn t-iconbtn--primary"/);
+			expect(code, id).not.toMatch(/class="t-btn[ "]/);
+		}
+	});
+
+	it('says when to use each shape and each family, and the order of the screen', () => {
+		const [shapes, families] = tables('shapes-and-families');
+		expect(shapes.rows.map((row) => row[0])).toEqual(['Vertical', 'Horizontal', 'Sin foto']);
+		expect(families.rows.map((row) => row[0])).toEqual(['Base', 'Destacadas', 'Grande']);
+		expect(families.rows.map((row) => row[2])).toEqual(['Sin límite', 'De 2 a 6, en su propia sección antes de la base', 'Una por pantalla']);
+		expect(texts('in-a-screen')).toMatch(/grande, destacadas y base\. Cada nivel es opcional\. Una sección usa una sola forma y un solo tamaño/);
+	});
+
+	it('says how many characters fit in each size', () => {
+		const [limits] = tables('text-limits');
+		expect(limits.rows.map((row) => row[0])).toEqual(['Cuadrícula', 'Destacada', 'Grande', 'Horizontal chica', 'Horizontal destacada']);
+		expect(texts('text-limits')).toMatch(/el nombre hasta 30 caracteres para leerse entero y 40 como máximo; la descripción hasta 28 y 75 como máximo/);
+	});
+
+	it('keeps the rules of the issue', () => {
+		for (const rule of [
+			'Nunca una horizontal chica de 120 con foto de 104: casi no se distingue de la destacada.',
+			'Nunca una horizontal chica con el nombre en dos líneas: deja más aire abajo que arriba.',
+			'Nunca una horizontal chica sin descripción: la descripción cabe en su tamaño.',
+			'Nunca una horizontal destacada angostada para que asome la siguiente: de la descripción solo se ve la primera palabra.',
+			'Nunca la acción con texto en la destacada o en la grande: se amontona y agrupa la descripción en un bloque.',
+			'Nunca una descripción que pasa por encima de la acción: deja un espacio negativo extraño junto al botón.'
+		])
+			expect(docs.rules).toContain(rule);
 	});
 });

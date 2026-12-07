@@ -1,10 +1,14 @@
+<script lang="ts">
+	import CardRow from '../../../../../../components/CardRow/CardRow.svelte';
+</script>
+
 <div class="rowbox">
-	<div class="t-cardrow">
+	<CardRow label="Destacados">
 		<div class="t-card t-card--photo t-card--sell t-card--feature">
 			<span class="t-card-ph">
 				<span class="ph t-img"></span>
 				<span class="t-card-tag">
-					<span class="t-badge t-badge--accent">Nuevo</span>
+					<span class="t-badge t-badge--accent">Hasta 17:00</span>
 				</span>
 			</span>
 			<h4>Elemento destacado uno</h4>
@@ -54,7 +58,7 @@
 				</button>
 			</div>
 		</div>
-	</div>
+	</CardRow>
 </div>
 
 <style>
