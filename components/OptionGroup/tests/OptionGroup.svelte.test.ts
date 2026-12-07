@@ -199,3 +199,23 @@ describe('OptionGroup in a form without script', () => {
 		expect(new FormData(form).get('plan')).toBe('c');
 	});
 });
+
+describe('OptionGroup tiles with typefaces', () => {
+	const faces = [
+		{ value: 'serif', label: 'Clásica', sample: 'Aa', font: 'Georgia, serif' },
+		{ value: 'mono', label: 'Máquina', sample: 'Aa', font: 'ui-monospace, monospace' },
+		{ value: 'plain', label: 'Sencilla', sample: 'Aa' }
+	];
+
+	it('writes each sample in the typeface of its option and leaves the label alone', () => {
+		render({ kind: 'tiles', options: faces });
+		const samples = [...document.querySelectorAll<HTMLElement>('.t-tile b')];
+		expect(samples.map((b) => b.style.fontFamily)).toEqual(['Georgia, serif', 'ui-monospace, monospace', '']);
+		for (const span of document.querySelectorAll<HTMLElement>('.t-tile span')) expect(span.getAttribute('style')).toBeNull();
+	});
+
+	it('draws the sample of an option without a typeface as before, with no style', () => {
+		render({ kind: 'tiles', options: faces });
+		expect(document.querySelectorAll<HTMLElement>('.t-tile b')[2].hasAttribute('style')).toBe(false);
+	});
+});

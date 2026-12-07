@@ -7,6 +7,8 @@ interface Option {
     color?: string;
     /** Tiles: the sample shown above the label. */
     sample?: string;
+    /** Tiles: the CSS font family the sample is written in, like `Georgia, serif`. The label stays in Telar's. */
+    font?: string;
     /** Rows: the text at the right, like a price or "14 días". */
     trailing?: string;
 }
