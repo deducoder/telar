@@ -891,6 +891,8 @@ La descripción de la tarjeta con foto y acción (`p.t-card-desc`, 14/20 en el c
 
 La tarjeta de destacados (`t-card t-card--photo t-card--sell t-card--feature`, 05d Photo cards, "Featured row") mide una vez y media la de la rejilla y no se encoge: foto 1:1, nombre hasta en dos renglones y descripción hasta en dos (con puntos suspensivos si no caben) y el pie de la cuadrícula, el dato y el botón de icono primario de 44 de su acción. Va dentro de la fila de destacados, donde asoma la siguiente.
 
+Las tarjetas horizontales que venden ponen la foto a la izquierda y el texto en `t-card-b` a su derecha: el nombre, la descripción y el pie con el dato y el botón de icono. La horizontal chica (`t-card t-card--photo t-card--sell t-card--side t-card--side-sm`) es la de cuadrícula en una lista: foto 1:1 de 88 y 104 de alto, con el nombre y la descripción en un renglón cada uno y el pie alineados con la foto. La horizontal destacada (`t-card t-card--photo t-card--sell t-card--side`) lleva foto 1:1 de 136 y mide 152: el nombre hasta en dos renglones y la descripción en uno. En las dos, el texto termina antes de la columna del botón. Varias destacadas van a todo el ancho en `CardRow` con `full`, de una en una, con `PageDots` debajo.
+
 Las marcas de WhatsApp, Instagram y Facebook están en `icons.brand` de los tokens (simple-icons, CC0). Van en una sola tinta, la del contexto, con `t-ico t-ico--brand` (glifo de 20 en una caja de 24), nunca en los colores de la marca. Como botón de icono, el `aria-label` nombra la red y el negocio ("Instagram de la tienda"); al inicio de una línea van dentro de `t-icircle`.
 
 ## Tests

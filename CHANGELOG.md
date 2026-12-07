@@ -32,6 +32,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `PageDots`: los puntos de posición bajo una `CardRow` con `full`, que siguen solos a la tarjeta en pantalla. Recibe `count` y `position`, el texto de la posición de cada tarjeta para un lector de pantalla.
 - `CardRow` con `full`: la fila que se desliza de una en una, cada tarjeta a todo el ancho.
 - La rejilla de tarjetas que venden (`t-cardgrid`): dos columnas iguales que pueden encoger, con 16 entre tarjetas en los dos sentidos; las tarjetas de una fila miden lo mismo y la última de un número impar queda sola en su columna.
+- Las tarjetas horizontales que venden (`t-card--side` con su texto en `t-card-b`): la destacada, con foto 1:1 de 136 y 152 de alto, y la chica (`t-card--side-sm`), con foto de 88 y 104 de alto. Varias destacadas van en `CardRow` con `full` y `PageDots`.
 
 ### Changed
 

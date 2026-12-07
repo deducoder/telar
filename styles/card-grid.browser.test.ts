@@ -127,3 +127,78 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+/** The boxes of the horizontal cards of a place: the card, its photo, its name, its description and its button. */
+const sides = (id: string) =>
+	[...document.getElementById(id)!.querySelectorAll('.t-card')].map((card) => {
+		const box = (el: Element) => {
+			const { left, top, right, bottom, width, height } = el.getBoundingClientRect();
+			return { left, top, right, bottom, width, height };
+		};
+		const text = (el: Element) => ({ ...box(el), lines: Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)), clipped: el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1 });
+		return {
+			card: box(card),
+			photo: box(card.querySelector('.t-card-ph > .ph')!),
+			name: text(card.querySelector('.t-card-b > h4')!),
+			desc: text(card.querySelector('.t-card-b > .t-card-desc')!),
+			button: box(card.querySelector('.t-iconbtn')!)
+		};
+	});
+
+for (const theme of behaviorThemes) {
+	describe(`the horizontal selling cards (${theme})`, () => {
+		it('draws the small one 104 tall with a square photo of 88, its name and description on one line each, aligned with the photo', async () => {
+			const page = await openFixture('CardGridFixture', { width: 390, height: 2400, theme });
+			try {
+				const [short, long] = await page.raw.evaluate(sides, 'side-sm');
+				for (const { card, photo, name, desc, button } of [short, long]) {
+					expect(Math.round(card.height)).toBe(104);
+					expect([Math.round(photo.width), Math.round(photo.height)]).toEqual([88, 88]);
+					expect([name.lines, desc.lines]).toEqual([1, 1]);
+					// Name, description and foot fill the height of the photo: 24 + 20 + 44 = 88
+					expect(Math.round(name.top)).toBe(Math.round(photo.top));
+					expect(Math.round(button.bottom)).toBe(Math.round(photo.bottom));
+					expect(name.right).toBeLessThanOrEqual(button.left);
+					expect(desc.right).toBeLessThanOrEqual(button.left);
+				}
+				expect([long.name.clipped, long.desc.clipped]).toEqual([true, true]);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('slides several featured ones one at a time at the whole width, each stopping whole, with the dots under them', async () => {
+			const page = await openFixture('CardGridFixture', { width: 390, height: 2400, theme });
+			try {
+				const row = await page.raw.evaluate(() => {
+					const row = document.querySelector('#side-row > .t-cardrow') as HTMLElement;
+					const inner = row.getBoundingClientRect().width - parseFloat(getComputedStyle(row).paddingLeft) - parseFloat(getComputedStyle(row).paddingRight);
+					return { inner, snap: getComputedStyle(row).scrollSnapStop, cards: [...row.children].map((card) => [Math.round(card.getBoundingClientRect().width), Math.round(card.getBoundingClientRect().height)]), dots: row.nextElementSibling!.classList.contains('t-dots') };
+				});
+				expect(row.cards).toEqual([0, 1, 2].map(() => [Math.round(row.inner), 152]));
+				expect(row.snap).toBe('always');
+				expect(row.dots).toBe(true);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('draws the featured one 152 tall with a square photo of 136, its name up to two lines and its description on one', async () => {
+			const page = await openFixture('CardGridFixture', { width: 390, height: 2400, theme });
+			try {
+				const [short, long] = await page.raw.evaluate(sides, 'side');
+				for (const { card, photo, desc, button } of [short, long]) {
+					expect(Math.round(card.height)).toBe(152);
+					expect([Math.round(photo.width), Math.round(photo.height)]).toEqual([136, 136]);
+					expect(desc.lines).toBe(1);
+					expect(desc.right).toBeLessThanOrEqual(button.left);
+				}
+				expect(short.name.lines).toBe(1);
+				expect(long.name.lines).toBe(2);
+				expect([long.name.clipped, long.desc.clipped]).toEqual([true, true]);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}

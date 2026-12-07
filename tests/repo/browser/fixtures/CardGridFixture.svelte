@@ -49,4 +49,12 @@
 		{@render side('Elemento', 'Breve', '')}
 		{@render side(long, longDesc, '')}
 	</div>
+	<div id="side-row">
+		<div class="t-cardrow t-cardrow--full">
+			{@render side('Destacado uno', 'Breve', '')}
+			{@render side('Destacado dos', 'Breve', '')}
+			{@render side('Destacado tres', 'Breve', '')}
+		</div>
+		<div class="t-dots" aria-hidden="true"><span aria-current="true"></span><span></span><span></span></div>
+	</div>
 </div>
