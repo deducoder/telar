@@ -29,6 +29,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - La hoja de detalle (`t-sheet--detail`, `t-sheet-sub`): su estado va en la cabeza, bajo el título y centrado con la línea de detalle, en su tono y sin relleno, y su contenido lleva 24 bajo la cabeza, 16 entre bloques y 24 antes de las decisiones.
 - El tono de una pantalla de estado (`t-statehead--muted`, `--warning`, `--success`, `--danger`): el círculo lleva el símbolo y el tono del badge de su estado, con contraste AA en claro y oscuro.
 - La fila completa (`t-cardrow--full`), que se desliza de una en una, y sus puntos de posición (`t-dots`): uno por tarjeta, y el de la tarjeta en pantalla más largo y del color del texto.
+- `PageDots`: los puntos de posición bajo una `CardRow` con `full`, que siguen solos a la tarjeta en pantalla. Recibe `count` y `position`, el texto de la posición de cada tarjeta para un lector de pantalla.
+- `CardRow` con `full`: la fila que se desliza de una en una, cada tarjeta a todo el ancho.
 
 ### Changed
 
