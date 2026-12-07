@@ -108,6 +108,7 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-cardgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}');
 		expect(css).toContain('.t-card--photo>h4{margin:14px 14px 0;font:500 16px/24px var(--font-text)}');
 		expect(css).toContain('.t-card--sell{padding:8px}');
+		expect(css).toContain('.t-card--feature{flex:none;width:calc((100% - 16px) / 2 * 1.5)}');
 	});
 
 	it('slides a full-width row one card at a time and draws its position dots under it', () => {

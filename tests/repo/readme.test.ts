@@ -483,9 +483,8 @@ describe('README says how the featured photo card works', () => {
 
 	it('names its class, its width, its photo, its lines and the foot of the grid', () => {
 		expect(readme).toContain('`t-card--feature`');
-		expect(readme).toContain('mide 272 de ancho');
-		expect(readme).toContain('foto 4:3');
-		expect(readme).toContain('nombre y descripción en un renglón cada uno');
+		expect(readme).toContain('mide una vez y media la de la rejilla');
+		expect(readme).toContain('foto 1:1, nombre hasta en dos renglones y descripción hasta en dos');
 		expect(readme).toContain('el pie de la cuadrícula');
 	});
 });

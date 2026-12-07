@@ -67,6 +67,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: el nombre iba en la letra de títulos (400 20/28); la tarjeta que vende tenía 6 de margen, la foto con radio 22 y el texto a 20 del borde.
   - Después: el nombre va en 500 16/24 de la letra del texto, en la retícula de 4; la tarjeta que vende tiene 8 de margen, la foto concéntrica con radio 20 y el texto sigue a 20 del borde.
   - Revisa: un estilo propio que dependía del alto del nombre o del margen de la tarjeta.
+- La tarjeta de destacados (`t-card--feature`) mide una vez y media la de la rejilla, con foto 1:1.
+  - Antes: medía 272 de ancho, con foto 4:3 y el nombre en un renglón.
+  - Después: mide `(100% - 16) / 2 × 1.5` de la fila, con foto 1:1, y el nombre y la descripción llegan hasta dos renglones.
+  - Revisa: una fila de destacados con un ancho propio en sus tarjetas.
 
 ### Breaking
 

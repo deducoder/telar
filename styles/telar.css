@@ -928,9 +928,10 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 :is(.t-cardgrid,.t-cardrow)>.t-card--sell>:nth-last-child(2){margin-bottom:8px}
 .t-card--wide>.t-card-ph>.ph{aspect-ratio:3/2}
 .t-card--wide>.t-card-desc{-webkit-line-clamp:2}
-.t-card--feature{flex:none;width:272px}
-.t-card--feature>.t-card-ph>.ph{aspect-ratio:4/3}
-:is(.t-card--wide,.t-card--feature)>h4{-webkit-line-clamp:1;min-height:0}
+/* Featured: one and a half grid cards, square photo, in the row of featured cards where the next one peeks in */
+.t-card--feature{flex:none;width:calc((100% - 16px) / 2 * 1.5)}
+.t-card--feature>h4{min-height:0}
+.t-card--wide>h4{-webkit-line-clamp:1;min-height:0}
 .t-card--sell .t-card-foot-sell>.t-btn{width:auto;margin:0;flex:none}
 .t-cardrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin:0 -16px;padding:0 16px;scrollbar-width:none}
 .t-cardrow>*{scroll-snap-align:start}

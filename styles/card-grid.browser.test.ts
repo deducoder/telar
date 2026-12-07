@@ -56,3 +56,23 @@ for (const theme of behaviorThemes) {
 		}
 	});
 }
+
+for (const theme of behaviorThemes) {
+	describe(`the featured selling cards (${theme})`, () => {
+		it('measure one and a half grid cards, with a square photo, in a row where the next one peeks in', async () => {
+			const page = await openFixture('CardGridFixture', { width: 390, height: 2400, theme });
+			try {
+				const [grid] = await page.raw.evaluate(cards, 'grid');
+				const [first, second] = await page.raw.evaluate(cards, 'featured');
+				expect(Math.round(first.width)).toBe(Math.round(grid.width * 1.5));
+				const photo = await page.raw.evaluate(() => document.querySelector('#featured .t-card-ph > .ph')!.getBoundingClientRect());
+				expect(Math.round(photo.width)).toBe(Math.round(photo.height));
+				// The next card starts inside the screen
+				expect(second.left).toBeLessThan(390);
+				expect(second.left + second.width).toBeGreaterThan(390);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
