@@ -8,6 +8,8 @@
 		color?: string;
 		/** Tiles: the sample shown above the label. */
 		sample?: string;
+		/** Tiles: the CSS font family the sample is written in, like `Georgia, serif`. The label stays in Telar's. */
+		font?: string;
 		/** Rows: the text at the right, like a price or "14 días". */
 		trailing?: string;
 	}
@@ -99,7 +101,7 @@
 			onkeydown={(e) => onkeydown(e, i)}
 		>
 			{#if kind === 'tiles'}
-				<b>{o.sample}</b><span>{o.label}</span>
+				<b style={o.font ? `font-family:${o.font}` : undefined}>{o.sample}</b><span>{o.label}</span>
 			{:else if kind === 'segmented'}
 				{o.label}
 			{/if}
