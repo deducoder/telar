@@ -249,6 +249,7 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toMatch(/\.t-grip\{[^}]*width:44px;height:44px;[^}]*color:var\(--text-muted\)/);
 		expect(css).toContain('.t-dl>.t-srow{');
 		expect(css).toContain('.t-srow>.t-dl-row{flex:1;');
+		expect(css).toContain('.t-dl-row>.t-ico{width:20px;height:20px;margin-left:auto;');
 		expect(css).toMatch(/\.t-rep-row>\.t-affix\{[^}]*width:96px/);
 		expect(css).toContain('.t-rep>.t-help--error{');
 		expect(css).toContain('.t-rep>.t-btn{width:100%;');

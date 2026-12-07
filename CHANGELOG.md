@@ -37,6 +37,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- La flecha de una fila de datos que abre otra hoja (`t-dl-row`) mide siempre 20.
+  - Antes: la flecha medía 24, salvo que cada lugar le pusiera `t-ico--20`.
+  - Después: mide 20 con valor y sin él, en una fila con estado (`t-badge--plain` antes de la flecha) y en una de dos renglones (`t-dl-row--2`).
+  - Revisa: nada; quitar `t-ico--20` de esas flechas ya no cambia su tamaño.
 - Una fecha en `RangeField` (`type="date"`) se ve como la hora.
   - Antes: en Safari del iPhone, un campo de fecha dentro de un rango podía ensancharse más que su columna.
   - Después: la fecha en un rango (`t-range`) se dibuja como la hora, a lo ancho de su columna, con la fecha a la izquierda, en el iPhone y en el escritorio.
