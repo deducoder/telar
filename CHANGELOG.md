@@ -58,6 +58,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: tomaba los colores del ancestro con modo o del sistema, pero su `color-scheme` quedaba en `light`; dentro de una página oscura, `light-dark()` daba el valor claro y los controles nativos se dibujaban en claro.
   - Después: su `color-scheme` sigue los mismos casos que sus colores: el ancestro más cercano con `data-theme`, y sin ninguno, `prefers-color-scheme`; un `data-theme` propio siempre gana.
   - Revisa: nada, salvo un estilo propio que fijaba `color-scheme` en un `.telar` para corregir esto.
+- Un `.telar` que toma el oscuro de un ancestro o del sistema recibe lo que el oscuro dibuja aparte de sus tokens.
+  - Antes: solo un `.telar` con `data-theme="dark"` propio quitaba el contorno del `t-qrtile`, ponía el contorno de `t-dialog` y, en escritorio, de `t-sheet` y `t-actsheet`, y cambiaba la sombra del primario de abajo de un flujo desplazado por una línea; uno que heredaba el oscuro se veía como en claro en esos puntos.
+  - Después: esos valores siguen los mismos casos que los colores y el `color-scheme`: el ancestro más cercano con `data-theme` y, sin ninguno, el sistema; un `data-theme` propio siempre gana.
+  - Revisa: nada, salvo un estilo propio que repetía esas reglas para un `.telar` que hereda el oscuro.
 
 ### Breaking
 
