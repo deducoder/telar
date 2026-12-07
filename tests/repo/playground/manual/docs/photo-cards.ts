@@ -34,6 +34,17 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "position-dots",
+			level: 2,
+			title: "Position dots",
+			blocks: [
+				{ type: 'text', text: "Solo en una fila que se desliza de una en una a todo el ancho (CardRow con full): una fila así no deja ver cuántas hay ni en cuál se está. Debajo, centrados, van los puntos (PageDots): uno por tarjeta, y el de la tarjeta en pantalla es más largo y del color del texto. Siguen a la fila solos; no son botones, se cambia deslizando. Con una sola tarjeta no hay puntos, y la fila de destacados, donde asoma la siguiente, no los lleva." },
+				{ type: 'demo', id: "position-dots-first", piece: "PageDots" },
+				{ type: 'text', text: "En la última tarjeta, el punto largo es el último." },
+				{ type: 'demo', id: "position-dots-last", piece: "PageDots" },
+			]
+		},
+		{
 			id: "in-a-screen",
 			level: 2,
 			title: "In a screen",
@@ -42,5 +53,5 @@ export const docs: Docs = {
 			]
 		},
 	],
-	rules: ["En la cuadrícula (t-card--sell) el nombre reserva dos renglones y se corta con puntos suspensivos al tercero; el pie queda a la misma altura en toda la cuadrícula.", "Una sola familia: foto con 6 de margen y radio 22 dentro de la tarjeta de 28, nombre 20/28 en voz de título, dato a la izquierda y acción a la derecha.", "Proporción por forma: cuadrícula 1:1, ancha 3:2, destacados 4:3.", "La acción es el botón de icono primario de 44; solo la tarjeta ancha la lleva con texto.", "Lo que no está disponible pierde su acción y su dato pasa a muted; la insignia lo dice sobre la foto.", "Ninguna tarjeta ni fila avanza sola."]
+	rules: ["Nunca el punto actual del mismo tamaño, solo más oscuro: depende solo del color y casi no se nota el movimiento. El actual cambia de forma.", "En la cuadrícula (t-card--sell) el nombre reserva dos renglones y se corta con puntos suspensivos al tercero; el pie queda a la misma altura en toda la cuadrícula.", "Una sola familia: foto con 6 de margen y radio 22 dentro de la tarjeta de 28, nombre 20/28 en voz de título, dato a la izquierda y acción a la derecha.", "Proporción por forma: cuadrícula 1:1, ancha 3:2, destacados 4:3.", "La acción es el botón de icono primario de 44; solo la tarjeta ancha la lleva con texto.", "Lo que no está disponible pierde su acción y su dato pasa a muted; la insignia lo dice sobre la foto.", "Ninguna tarjeta ni fila avanza sola."]
 };
