@@ -63,6 +63,12 @@ describe('telar.css pieces from the canvas', () => {
 		]);
 	});
 
+	it('gives a .telar with no data-theme of its own the color scheme of the nearest ancestor with a mode, else of the system, in the places of tokens.css', () => {
+		expect(css).toContain('[data-theme="dark"] .telar:not([data-theme]){color-scheme:dark}');
+		expect(css).toContain('@media (prefers-color-scheme:dark){.telar:not([data-theme]):not([data-theme] *){color-scheme:dark}}');
+		expect(css).toContain('[data-theme="dark"] [data-theme="light"] .telar:not([data-theme]){color-scheme:light}');
+	});
+
 	it('keeps the dark outline only on the dialog and on the sheets of desktop', () => {
 		expect(css).toContain('.telar[data-theme="dark"] .t-dialog{box-shadow:inset 0 0 0 1px var(--line)}');
 		expect(css).toContain('@media (min-width:1024px){.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet){box-shadow:inset 0 0 0 1px var(--line)}}');
