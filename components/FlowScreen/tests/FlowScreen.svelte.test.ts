@@ -81,4 +81,28 @@ describe('FlowScreen', () => {
 		expect(screen().classList.contains('is-keyboard')).toBe(true);
 		expect(screen().querySelector<HTMLElement>('.t-flow-bottom')!.style.transform).toBe('');
 	});
+
+	it('puts the title and the subtitle of the product first in the content', () => {
+		setup({ title: 'Entra a tu cuenta', subtitle: 'Sigue donde te quedaste.' });
+		const head = screen().querySelector('.t-flow-content')!.firstElementChild!;
+		expect(head.className).toBe('t-flow-head');
+		expect(head.querySelector('h1')!.textContent).toBe('Entra a tu cuenta');
+		expect(head.querySelector('p')!.textContent).toBe('Sigue donde te quedaste.');
+		expect(head.nextElementSibling!.textContent).toBe('contenido');
+	});
+
+	it('draws only the title when there is no subtitle', () => {
+		setup({ title: 'Entra a tu cuenta' });
+		const head = screen().querySelector('.t-flow-content > .t-flow-head')!;
+		expect(head.children).toHaveLength(1);
+		expect(head.querySelector('h1')!.textContent).toBe('Entra a tu cuenta');
+	});
+
+	it('draws no head without a title, so a status screen keeps the title it brings', () => {
+		const state = createRawSnippet(() => ({ render: () => '<div class="t-statehead"><h1>Revisa tu correo</h1></div>' }));
+		setup({ children: state, subtitle: 'Sin título no se dibuja.' });
+		expect(screen().querySelector('.t-flow-head')).toBeNull();
+		expect(screen().querySelector('.t-flow-content')!.firstElementChild!.className).toBe('t-statehead');
+		expect(screen().querySelectorAll('h1')).toHaveLength(1);
+	});
 });

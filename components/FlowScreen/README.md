@@ -7,6 +7,8 @@ Pantalla de un flujo en tres zonas fijas, para que el título y la acción princ
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `line` | `'high' \| 'mid' \| 'short'` | `'high'` | |
+| `title` | `string` | | texto del producto |
+| `subtitle` | `string` | | texto del producto; solo con `title` |
 
 ## Snippets
 
@@ -27,5 +29,6 @@ Pantalla de un flujo en tres zonas fijas, para que el título y la acción princ
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/FlowScreen.svelte.test.ts` | las zonas, la línea del título y el estado con teclado (jsdom) |
-| `tests/FlowScreen.browser.test.ts` | las posiciones en pantalla y la elevación de la zona inferior |
+| `tests/FlowScreen.svelte.test.ts` | las zonas, la línea del título, la cabecera con título y frase, y el estado con teclado (jsdom) |
+| `tests/FlowScreen.server.test.ts` | la cabecera con título y frase, solo con título y sin título, dibujada en el servidor |
+| `tests/FlowScreen.browser.test.ts` | las posiciones en pantalla, la cabecera en la línea con su letra y sus medidas (también escrita con `t-flow-head`) y la elevación de la zona inferior |

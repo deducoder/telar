@@ -9,11 +9,15 @@
 		 * at least 80 above the main action.
 		 */
 		line?: 'high' | 'mid' | 'short';
+		/** The title of the screen, written by the product: it starts on the line, in the letter of titles. Without it the screen draws no head. */
+		title?: string;
+		/** A short sentence of the product, 8 under the title and in gray; only with `title`. */
+		subtitle?: string;
 		/** Top left: go back. */
 		back?: Snippet;
 		/** Top right: help. */
 		help?: Snippet;
-		/** The content, anchored to the top: the title, the notice or subtitle and the fields. */
+		/** The content, anchored to the top and 20 under the head: the notice and the fields, or a state head (`t-statehead`) with its own title. */
 		children: Snippet;
 		/** The one main action, primary and full width; with two answers, the decision pair (`t-decide`) with both. */
 		action: Snippet;
@@ -23,7 +27,7 @@
 		foot?: Snippet;
 	}
 
-	let { line = 'high', back, help, children, action, textAction, foot }: Props = $props();
+	let { line = 'high', title, subtitle, back, help, children, action, textAction, foot }: Props = $props();
 
 	// More than this much of the screen taken at the bottom is a keyboard, not a bar of the browser.
 	const KEYBOARD = 150;
@@ -83,7 +87,7 @@
 		<span>{#if back}{@render back()}{/if}</span>
 		<span>{#if help}{@render help()}{/if}</span>
 	</div>
-	<div class="t-flow-content" bind:this={content}>{@render children()}</div>
+	<div class="t-flow-content" bind:this={content}>{#if title}<div class="t-flow-head"><h1>{title}</h1>{#if subtitle}<p>{subtitle}</p>{/if}</div>{/if}{@render children()}</div>
 	<div class="t-flow-bottom" bind:this={bottom}>
 		{@render action()}
 		{#if textAction}{@render textAction()}{:else}<span class="slot"></span>{/if}
