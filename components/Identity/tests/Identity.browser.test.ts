@@ -3,6 +3,9 @@ import { closeHarness, openFixture, behaviorThemes } from '../../../tests/repo/b
 
 afterAll(closeHarness);
 
+const probe = (variable: string, prop: string) =>
+	`(() => { const e = document.createElement('i'); e.style.${prop} = 'var(${variable})'; document.querySelector('.telar').append(e); const c = getComputedStyle(e).${prop}; e.remove(); return c; })()`;
+
 for (const theme of behaviorThemes) {
 	describe(`Identity (${theme})`, () => {
 		it('keeps 80 characters with no spaces inside 390 and breaks them', async () => {
@@ -39,6 +42,44 @@ for (const theme of behaviorThemes) {
 				expect(p).toEqual({ fontSize: '16px', lineHeight: '24px' });
 			} finally {
 				await page.close();
+			}
+		});
+
+		it('shows a logo whole inside the circle, 16 from its edge, over the background of the cards', async () => {
+			const page = await openFixture('IdentityFixture', { theme, width: 360, height: 600, props: { logo: '1' } });
+			try {
+				const img = await page.style('.t-ident-img', ['objectFit', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'backgroundColor']);
+				expect(img.objectFit).toBe('contain');
+				expect([img.paddingTop, img.paddingRight, img.paddingBottom, img.paddingLeft]).toEqual(['16px', '16px', '16px', '16px']);
+				expect(img.backgroundColor).toBe(await page.evaluate<string>(probe('--surface-alt', 'backgroundColor')));
+				const box = await page.rect('.t-ident-img');
+				expect([Math.round(box.width), Math.round(box.height)]).toEqual([120, 120]);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('keeps a photo filling the circle', async () => {
+			const page = await openFixture('IdentityFixture', { theme, width: 360, height: 600 });
+			try {
+				const img = await page.style('.t-ident-img', ['objectFit', 'paddingTop']);
+				expect([img.objectFit, img.paddingTop]).toEqual(['cover', '0px']);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('shows the logo in the round upload of the owner as on the public page', async () => {
+			const pub = await openFixture('IdentityFixture', { theme, width: 360, height: 600, props: { logo: '1' } });
+			const owner = await openFixture('IdentityFixture', { theme, width: 360, height: 600, props: { owner: '1', logo: '1' } });
+			try {
+				const keys = ['objectFit', 'paddingTop', 'paddingLeft', 'backgroundColor', 'width', 'height'];
+				const a = await pub.style('.t-ident-img', keys);
+				const b = await owner.style('.t-upload .img', keys);
+				expect(b).toEqual(a);
+			} finally {
+				await pub.close();
+				await owner.close();
 			}
 		});
 
