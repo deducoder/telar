@@ -1,0 +1,31 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { docs } from './playground/manual/docs/lists';
+
+const example = (id: string) => readFileSync(fileURLToPath(new URL(`./playground/manual/docs/lists/${id}.svelte`, import.meta.url)), 'utf8');
+const section = docs.sections.find((one) => one.id === 'rows-that-open-another-sheet');
+
+describe('the Lists page of the manual shows the data rows that open another sheet', () => {
+	it('has a section after the description list with rows with a value, with a status and of two lines', () => {
+		expect(section).toBeDefined();
+		const ids = docs.sections.map((one) => one.id);
+		expect(ids.indexOf('rows-that-open-another-sheet')).toBe(ids.indexOf('description-list-and-link-rows') + 1);
+		const demos = section!.blocks.flatMap((block) => (block.type === 'demo' ? [block.id] : []));
+		expect(demos).toEqual(['rows-that-open-another-sheet']);
+		const code = example('rows-that-open-another-sheet');
+		expect(code).toMatch(/<button type="button" class="t-dl-row">[^<]+<span class="v">/);
+		expect(code).toMatch(/<Badge status="[a-z]+" label="[^"]+" plain \/>/);
+		expect(code).toMatch(/class="t-dl-row t-dl-row--2"><span><b>[^<]+<\/b><small>[^<]+<\/small><\/span><svg/);
+		expect(code).not.toMatch(/t-ico--20/);
+		expect(code).not.toMatch(/>Editar</);
+	});
+
+	it('says how the arrow, the value and the status go, and never Editar as a value', () => {
+		const text = section!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+		expect(text).toMatch(/La flecha mide siempre 20/);
+		expect(text).toMatch(/el estado va con su símbolo y su nombre antes de la flecha/);
+		expect(text).toMatch(/de dos renglones lleva solo la flecha/);
+		expect(docs.rules.join('\n')).toMatch(/Nunca «Editar» como valor de una fila: la flecha ya dice que se abre/);
+	});
+});
