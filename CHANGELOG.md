@@ -71,6 +71,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: medía 272 de ancho, con foto 4:3 y el nombre en un renglón.
   - Después: mide `(100% - 16) / 2 × 1.5` de la fila, con foto 1:1, y el nombre y la descripción llegan hasta dos renglones.
   - Revisa: una fila de destacados con un ancho propio en sus tarjetas.
+- La tarjeta ancha (`t-card--wide`) pasa a ser la grande: foto 1:1 con su texto en una placa dentro de la foto.
+  - Antes: foto 3:2 con el nombre, la descripción y un botón de texto debajo de la foto.
+  - Después: ocupa toda la columna con foto 1:1; el nombre, la descripción y el pie van en `t-card-plate`, una placa de la superficie a 16 de los bordes, y la acción es un botón de icono.
+  - Revisa: el marcado de la tarjeta ancha, que ahora envuelve su texto en `div.t-card-plate`, y su acción, que pasa de `t-btn t-btn--primary t-btn--small` a `t-iconbtn t-iconbtn--primary`.
 
 ### Breaking
 

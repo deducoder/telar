@@ -109,6 +109,7 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-card--photo>h4{margin:14px 14px 0;font:500 16px/24px var(--font-text)}');
 		expect(css).toContain('.t-card--sell{padding:8px}');
 		expect(css).toContain('.t-card--feature{flex:none;width:calc((100% - 16px) / 2 * 1.5)}');
+		expect(css).toContain('.t-card-plate{position:absolute;left:16px;right:16px;bottom:16px;padding:8px;border-radius:calc(var(--radius-block) - 16px);background:var(--surface-alt)}');
 	});
 
 	it('slides a full-width row one card at a time and draws its position dots under it', () => {

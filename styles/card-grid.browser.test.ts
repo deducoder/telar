@@ -76,3 +76,54 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+/** The boxes of the large card, its photo, its plate, its description and its button. */
+const large = () => {
+	const card = document.querySelector('#wide .t-card')!;
+	const box = (el: Element) => {
+		const { left, top, right, bottom, width, height } = el.getBoundingClientRect();
+		return { left, top, right, bottom, width, height };
+	};
+	const desc = card.querySelector('.t-card-plate > .t-card-desc')!;
+	return {
+		card: box(card),
+		photo: box(card.querySelector('.t-card-ph > .ph')!),
+		plate: box(card.querySelector('.t-card-plate')!),
+		plateColor: getComputedStyle(card.querySelector('.t-card-plate')!).backgroundColor,
+		cardColor: getComputedStyle(card).backgroundColor,
+		desc: { ...box(desc), lines: Math.round(desc.getBoundingClientRect().height / parseFloat(getComputedStyle(desc).lineHeight)), clipped: desc.scrollHeight > desc.clientHeight + 1 },
+		button: box(card.querySelector('.t-card-plate .t-iconbtn')!)
+	};
+};
+
+for (const theme of behaviorThemes) {
+	describe(`the large selling card (${theme})`, () => {
+		it('takes the whole column with a square photo and puts its text on a plate of the surface inside the photo, 16 from its edges', async () => {
+			const page = await openFixture('CardGridFixture', { width: 390, height: 2400, theme });
+			try {
+				const { card, photo, plate, plateColor, cardColor } = await page.raw.evaluate(large);
+				expect(Math.round(card.width)).toBe(390 - 32);
+				expect(Math.round(photo.width)).toBe(Math.round(photo.height));
+				expect(Math.round(plate.left - card.left)).toBe(16);
+				expect(Math.round(card.right - plate.right)).toBe(16);
+				expect(Math.round(card.bottom - plate.bottom)).toBe(16);
+				expect(plate.top).toBeGreaterThan(photo.top);
+				expect(plateColor).toBe(cardColor);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('cuts its description at the second line, before the column of its button', async () => {
+			const page = await openFixture('CardGridFixture', { width: 390, height: 2400, theme });
+			try {
+				const { desc, button } = await page.raw.evaluate(large);
+				expect(desc.lines).toBe(2);
+				expect(desc.clipped).toBe(true);
+				expect(desc.right).toBeLessThanOrEqual(button.left);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
