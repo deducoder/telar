@@ -247,3 +247,23 @@ describe('EditableList without rows', () => {
 		expect(names()).toEqual(['']);
 	});
 });
+
+describe('EditableList with an error on a row', () => {
+	it('turns its field red and says in one line which row and why', () => {
+		const list = make(3);
+		list[1] = { ...list[1], error: { field: 'amount', text: 'El monto no es un número' } } as never;
+		render({ rows: list, errorLine: (position: number, text: string) => `Fila ${position}: ${text}` });
+		const amount = rows()[1].querySelectorAll<HTMLInputElement>('input.t-input')[1];
+		expect(amount.classList.contains('is-error')).toBe(true);
+		const line = document.querySelector('.t-rep > .t-help--error')!;
+		expect(line.textContent).toBe('Fila 2: El monto no es un número');
+		expect(amount.getAttribute('aria-describedby')).toBe(line.id);
+	});
+
+	it('says only the text of the product without errorLine', () => {
+		const list = make(2);
+		list[0] = { ...list[0], error: { field: 'name', text: 'Falta el nombre' } } as never;
+		render({ rows: list });
+		expect(document.querySelector('.t-rep > .t-help--error')!.textContent).toBe('Falta el nombre');
+	});
+});

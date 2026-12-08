@@ -12,6 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- `EditableList` con `errorLine`: la línea bajo una fila con error dice cuál fila y por qué, a partir de su posición y del texto de su error («Fila 2: el monto no es un número»).
 - `EditableList` con `headers`: encabezados de columna sobre las filas, con `nameLabel` y `amountLabel`; cada uno empieza donde empieza su campo y el del monto termina donde termina el suyo (`t-rep-head`).
 - `EditableList` con `names`: el nombre y el monto de cada fila viajan con su formulario, también sin JavaScript, una vez por fila y en el orden de las filas.
 - El botón de agregar (`t-add`): «Agregar…» como terciaria chica con el «+», centrada debajo de una lista o de un grupo que crece; una etiqueta larga baja de línea y sigue centrada.

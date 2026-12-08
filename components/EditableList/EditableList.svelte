@@ -42,9 +42,12 @@
 		/** Column headers above the rows, with `nameLabel` and `amountLabel`: each starts where its field starts, and the amount one ends
 		 * where its field ends. */
 		headers?: boolean;
+		/** The line under a row with an error, from its position (1 is the first) and the text of its error: it says which row and why,
+		 * like «Fila 2: el monto no es un número». Without it the line is the text alone. */
+		errorLine?: (position: number, text: string) => string;
 	}
 
-	let { rows = $bindable(), nameLabel, amountLabel, moveLabel, removeLabel, addLabel, prefix = '', help, announce, max = Infinity, onadd, onremove, onreorder, onvalidate, names, headers = false }: Props = $props();
+	let { rows = $bindable(), nameLabel, amountLabel, moveLabel, removeLabel, addLabel, prefix = '', help, announce, max = Infinity, onadd, onremove, onreorder, onvalidate, names, headers = false, errorLine }: Props = $props();
 
 	const uid = $props.id();
 	const TRASH =
@@ -202,7 +205,7 @@
 	</div>
 {/if}
 <div class="t-rep" bind:this={list}>
-	{#each rows as row (row.id)}
+	{#each rows as row, position (row.id)}
 		<div
 			class="t-rep-row"
 			style:transform={dragId === row.id ? `translateY(${dy}px)` : undefined}
@@ -253,7 +256,7 @@
 		</div>
 		{#if row.error}
 			<span class="t-help t-help--error" class:is-lifted={dragId === row.id} id="{uid}-{row.id}-error" style:transform={dragId === row.id ? `translateY(${dy}px)` : undefined}>
-				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={ERROR} /></svg>{row.error.text}
+				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={ERROR} /></svg>{errorLine ? errorLine(position + 1, row.error.text) : row.error.text}
 			</span>
 		{/if}
 	{/each}
