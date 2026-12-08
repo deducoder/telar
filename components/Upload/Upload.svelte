@@ -79,6 +79,8 @@
 	const WARNING = 'm40-120 440-760 440 760H40Zm138-80h604L480-720 178-200Zm330.5-51.5Q520-263 520-280t-11.5-28.5Q497-320 480-320t-28.5 11.5Q440-297 440-280t11.5 28.5Q463-240 480-240t28.5-11.5ZM440-360h80v-200h-80v200Zm40-100Z';
 
 	let rejected = $state(false);
+	/** In a form, the last photo it accepted: a rejected file gives its place back to it. */
+	let kept: File | undefined;
 
 	const message = $derived(rejected ? rejectedText : error);
 	const failed = $derived(!!message);
@@ -109,7 +111,14 @@
 		if (!form) input.value = '';
 		if (!file) return;
 		rejected = !accepted(file);
-		if (rejected && form) input.value = '';
+		if (rejected && form) {
+			if (kept) {
+				const back = new DataTransfer();
+				back.items.add(kept);
+				input.files = back.files;
+			} else input.value = '';
+		}
+		if (!rejected && form) kept = file;
 		if (!rejected) onselect?.(file);
 	}
 

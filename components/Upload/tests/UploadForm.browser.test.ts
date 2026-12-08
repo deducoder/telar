@@ -66,6 +66,19 @@ describe('Upload in a form with JavaScript', () => {
 			await page.close();
 		}
 	});
+
+	it('keeps sending the photo it shows when a file chosen after it is rejected', async () => {
+		const page = await openFixture('UploadFormFixture');
+		try {
+			await page.raw.setInputFiles('input[type="file"][name="foto"]', photo);
+			await page.raw.waitForSelector('.t-upload img');
+			await page.raw.setInputFiles('input[type="file"][name="foto"]', { name: 'menu.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF') });
+			await page.raw.waitForSelector('.t-help--error');
+			expect(await page.evaluate<string>(`(new FormData(document.getElementById('form')).get('foto') || {}).name || ''`)).toBe('platillo.png');
+		} finally {
+			await page.close();
+		}
+	});
 });
 
 describe('Upload in a field of a form', () => {
