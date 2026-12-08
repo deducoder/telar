@@ -28,6 +28,9 @@
 		progressLabel: string;
 		/** Said when the chosen file is not of an accepted type or is too big. */
 		rejectedText: string;
+		/** The name the photo is sent with in its form, also without JavaScript. With it the box is the label of its file field and,
+		 * with a photo, a tap chooses another instead of opening the menu. */
+		name?: string;
 		onselect?: (file: File) => void;
 		onremove?: () => void;
 	}
@@ -49,12 +52,15 @@
 		removeLabel,
 		progressLabel,
 		rejectedText,
+		name,
 		onselect,
 		onremove
 	}: Props = $props();
 
 	const uid = $props.id();
 	const centered = $derived(centeredProp || round);
+	/** In a form the file stays in its field, so it travels with the form. */
+	const form = $derived(name !== undefined);
 	const ADD = 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z';
 	const EDIT = 'M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z';
 	const PHOTO = 'M440-440ZM120-120q-33 0-56.5-23.5T40-200v-480q0-33 23.5-56.5T120-760h126l74-80h240v80H355l-73 80H120v480h640v-360h80v360q0 33-23.5 56.5T760-120H120Zm640-560v-80h-80v-80h80v-80h80v80h80v80h-80v80h-80ZM440-260q75 0 127.5-52.5T620-440q0-75-52.5-127.5T440-620q-75 0-127.5 52.5T260-440q0 75 52.5 127.5T440-260Zm0-80q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29Z';
@@ -86,9 +92,11 @@
 	function onchange(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
-		input.value = '';
+		// Outside a form the field is emptied, so the same file can be chosen again; in a form only a rejected file leaves it
+		if (!form) input.value = '';
 		if (!file) return;
 		rejected = !accepted(file);
+		if (rejected && form) input.value = '';
 		if (!rejected) onselect?.(file);
 	}
 
@@ -102,7 +110,7 @@
 	}
 </script>
 
-<input id="{uid}-file" type="file" {accept} hidden {onchange} />
+<input id="{uid}-file" type="file" {accept} {name} aria-label={form && image ? editAriaLabel : undefined} hidden={!form} class={form ? 't-vh' : undefined} aria-describedby={form && helped ? `${uid}-help` : undefined} {onchange} />
 <div class:t-upload-wrap--center={centered}>
 {#if progress !== undefined}
 	<div
@@ -117,6 +125,21 @@
 		{#if image}<img class="img t-img" src={image} alt="" />{/if}
 		<span class="bar"><i style:width="{progress}%"></i></span>
 	</div>
+{:else if form}
+	<label
+		for="{uid}-file"
+		class={['t-upload', round && 't-upload--round', !image && failed && 'is-error']}
+	>
+		{#if image}
+			<img class="img t-img" src={image} alt="" />
+		{:else}
+			<span class="in">
+				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"
+					><path d={failed ? WARNING : round ? PHOTO : ADD} /></svg
+				>{failed ? (retryLabel ?? chooseAnotherLabel) : emptyLabel}
+			</span>
+		{/if}
+	</label>
 {:else if image}
 	<Menu {items} label={editAriaLabel} triggerClass={round ? 't-upload t-upload--round' : 't-upload'} center={centered} onselect={onmenu}>
 		{#snippet trigger()}

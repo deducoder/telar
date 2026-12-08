@@ -22,6 +22,7 @@ Carga de una imagen, cuadrada o redonda, con vista previa, avance y error.
 | `removeLabel` | `string` | obligatorio | |
 | `progressLabel` | `string` | obligatorio | |
 | `rejectedText` | `string` | obligatorio | |
+| `name` | `string` | | |
 
 ## Events
 
@@ -41,4 +42,6 @@ Carga de una imagen, cuadrada o redonda, con vista previa, avance y error.
 |---|---|
 | `tests/Upload.svelte.test.ts` | los estados, los archivos rechazados, el menú y la variante redonda (jsdom) |
 | `tests/Upload.browser.test.ts` | la posición de la foto de perfil |
+| `tests/Upload.server.test.ts` | con `name`, dibujado en el servidor: su campo de archivo con el nombre y el cuadro como su etiqueta |
+| `tests/UploadForm.browser.test.ts` | dentro de un formulario, la foto viaja con él, también sin JavaScript, y un archivo rechazado no |
 | `tests/UploadRound.browser.test.ts` | el dibujo de la carga redonda y de la barra de avance |
