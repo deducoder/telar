@@ -55,6 +55,8 @@ export const docs: Docs = {
 				{ type: 'demo', id: "editable-list-error", piece: "EditableList", caption: "La segunda fila con su precio mal escrito." },
 				{ type: 'text', text: "Sin filas, la lista muestra sus encabezados, una fila en blanco lista para escribir, que se puede quitar, y debajo el botón de agregar." },
 				{ type: 'demo', id: "editable-list-empty", piece: "EditableList", caption: "Sin filas." },
+				{ type: 'text', text: "Los nombres en un segundo idioma van en su propia lista (<code>SecondLanguageList</code>): un campo por fila de la lista principal, en su orden, con el nombre principal de ejemplo mientras está vacío. Sigue a la principal cuando agrega, quita o mueve una fila, y lo escrito se queda con su fila. No tiene agregar, quitar ni mover. Con <code>name</code> sus nombres viajan con el mismo formulario, también sin JavaScript. El selector de idioma lo pone el producto." },
+				{ type: 'demo', id: "editable-list-second-language", piece: "EditableList", caption: "Los tamaños y sus nombres en inglés." },
 				{ type: 'rules', items: ["Nunca solo encabezados sobre nada, ni solo el botón de agregar, cuando no hay filas."] },
 			]
 		},

@@ -12,6 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- `SecondLanguageList`: los nombres de una `EditableList` en un segundo idioma. Un campo por fila de la lista principal, en su orden, con el nombre principal de ejemplo; sigue a la principal cuando agrega, quita o mueve una fila y lo escrito se queda con su fila (`values`, por `id`). Sin agregar, quitar ni mover. Con `errors` y `errorLine`, una fila con error dice cuál y por qué; con `name`, los nombres viajan con su formulario, también sin JavaScript.
 - `RangeField` con `invalid`: el producto marca el rango como inválido por una razón que solo él sabe, como dos turnos que se enciman; los dos campos quedan en rojo y su mensaje va en una línea debajo, también sobre el de un rango invertido. Al quitarlo, los campos vuelven a la normalidad.
 - `RangeField` con `startName` y `endName`: el inicio y el final viajan con sus nombres en el formulario que lo contiene, también sin JavaScript.
 - `EditableList` con `errorLine`: la línea bajo una fila con error dice cuál fila y por qué, a partir de su posición y del texto de su error («Fila 2: el monto no es un número»).
