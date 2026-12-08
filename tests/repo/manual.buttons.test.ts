@@ -53,3 +53,22 @@ describe('the Buttons page of the manual shows a sheet that follows the rule of 
 		expect(code.match(/class="t-btn /g)).toHaveLength(4);
 	});
 });
+
+describe('the Buttons page of the manual shows the add button', () => {
+	it('draws it under a list and under a group, in a section of its own after the link', () => {
+		const ids = docs.sections.map((one) => one.id);
+		expect(ids[ids.indexOf('link') + 1]).toBe('add-button');
+		expect(section('add-button')).toMatchObject({ level: 2, title: 'Add button' });
+		const demos = section('add-button')!.blocks.flatMap((block) => (block.type === 'demo' ? [block.id] : []));
+		expect(demos).toEqual(['add-under-a-list', 'add-under-a-group']);
+		for (const id of demos) expect(readFileSync(file(id), 'utf8')).toContain('<div class="t-add">');
+	});
+
+	it('says that it goes centered everywhere and that it is not the primary of the screen', () => {
+		const text = JSON.stringify(section('add-button')!.blocks);
+		expect(text).toContain('Va centrado en todas partes.');
+		expect(text).toContain('No es la primaria de la pantalla');
+		expect(text).toContain('Nunca una secundaria a todo el ancho para agregar');
+		expect(text).toContain('Nunca el «+» alineado al borde del contenido');
+	});
+});

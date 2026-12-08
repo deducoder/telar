@@ -12,6 +12,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- El botón de agregar (`t-add`): «Agregar…» como terciaria chica con el «+», centrada debajo de una lista o de un grupo que crece; una etiqueta larga baja de línea y sigue centrada.
+- `AddButton`: el botón de agregar como componente. Recibe `label`, agrega con `onclick` o lleva a agregar con `href`, también sin JavaScript, y no agrega con `disabled`.
 - `FlowScreen` con `notice`: el aviso del producto va en la cabecera, 8 debajo del título, o 8 debajo de la frase si la hay, y los campos siguen 20 debajo del aviso; sin `title` no se dibuja. Su lugar (`t-flow-notice`) es público: un producto que usa solo las clases lo escribe dentro de `div.t-flow-head`, después del `h1` y de la `p`.
 - `OptionGroup` con `font` en cada opción de `tiles`: la muestra de cada mosaico se escribe en la familia de su opción y el nombre sigue en la letra de Telar, para elegir una tipografía viéndola. Una opción sin `font` se ve como antes.
 - `FlowScreen` con `title` y `subtitle`: el título del producto arranca en la línea de la pantalla, en la letra de títulos, y la frase va 8 debajo, en gris; los campos siguen 20 debajo. Sin `title` no dibuja cabecera. La cabecera de flujo (`t-flow-head`) es pública: un producto que usa solo las clases obtiene el mismo aspecto con un `div.t-flow-head` con su `h1` y su `p`.
