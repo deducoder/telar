@@ -12,11 +12,11 @@ for (const theme of behaviorThemes) {
 			const page = await openFixture('AddFixture', { width: 390, height: 844, touch: true, theme });
 			try {
 				const list = await page.rect('#list');
-				const add = await page.rect('#add');
-				const plus = await page.rect('#add > .t-ico');
+				const add = await page.rect('#below .t-add > .t-btn');
+				const plus = await page.rect('#below .t-add > .t-btn > .t-ico');
 				expect(Math.abs(add.left + add.width / 2 - (list.left + list.width / 2))).toBeLessThanOrEqual(1);
 				expect(Math.round(add.height)).toBe(44);
-				const look = await page.style('#add', ['backgroundColor', 'borderTopColor']);
+				const look = await page.style('#below .t-add > .t-btn', ['backgroundColor', 'borderTopColor']);
 				expect(look.backgroundColor).toBe('rgba(0, 0, 0, 0)');
 				expect(look.borderTopColor).toBe('rgba(0, 0, 0, 0)');
 				expect(plus.left).toBeGreaterThan(add.left);
@@ -30,12 +30,12 @@ for (const theme of behaviorThemes) {
 			const page = await openFixture('AddFixture', { width: 320, height: 700, touch: true, theme, props: { label: LONG } });
 			try {
 				const list = await page.rect('#list');
-				const add = await page.rect('#add');
-				const plus = await page.rect('#add > .t-ico');
+				const add = await page.rect('#below .t-add > .t-btn');
+				const plus = await page.rect('#below .t-add > .t-btn > .t-ico');
 				expect(add.left).toBeGreaterThanOrEqual(list.left - 0.5);
 				expect(add.right).toBeLessThanOrEqual(list.right + 0.5);
 				expect(Math.abs(add.left + add.width / 2 - (list.left + list.width / 2))).toBeLessThanOrEqual(1);
-				expect(await page.evaluate(() => getComputedStyle(document.querySelector('#add')!).textAlign)).toBe('center');
+				expect(await page.evaluate(() => getComputedStyle(document.querySelector('#below .t-add > .t-btn')!).textAlign)).toBe('center');
 				expect(add.height).toBeGreaterThanOrEqual(64);
 				// The «+» sits on the first line, not in the middle of the block
 				expect(Math.abs(plus.top + plus.height / 2 - (add.top + 10 + 12))).toBeLessThanOrEqual(1);

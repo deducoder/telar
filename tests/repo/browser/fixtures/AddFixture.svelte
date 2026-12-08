@@ -1,6 +1,8 @@
 <script lang="ts">
-	// An add button under a list that grows, written with the classes only: `label` is its text, long or short
-	let { theme = 'light', label = 'Agregar elemento' }: { theme?: string; label?: string } = $props();
+	import AddButton from '../../../../components/AddButton/AddButton.svelte';
+
+	// An add button under a list that grows: with the classes only, or with `AddButton` when `component` is set. `label` is its text, long or short
+	let { theme = 'light', label = 'Agregar elemento', component = '' }: { theme?: string; label?: string; component?: string } = $props();
 	const PLUS = 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z';
 </script>
 
@@ -9,7 +11,13 @@
 		<a class="t-row" href="#uno">Elemento uno</a>
 		<a class="t-row" href="#dos">Elemento dos</a>
 	</div>
-	<div class="t-add" style="margin-top:8px">
-		<button id="add" type="button" class="t-btn t-btn--text t-btn--small t-btn--icon"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={PLUS} /></svg>{label}</button>
+	<div id="below" style="margin-top:8px">
+		{#if component}
+			<AddButton {label} />
+		{:else}
+			<div class="t-add">
+				<button type="button" class="t-btn t-btn--text t-btn--small t-btn--icon"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={PLUS} /></svg>{label}</button>
+			</div>
+		{/if}
 	</div>
 </div>
