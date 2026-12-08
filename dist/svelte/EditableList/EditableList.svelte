@@ -2,6 +2,7 @@
 	import '../shared/hold.js';
 	import { tick } from 'svelte';
 	import Grip from '../Grip/Grip.svelte';
+	import AddButton from '../AddButton/AddButton.svelte';
 	import { keepInside } from '../shared/drag-bounds';
 
 	interface Row {
@@ -36,12 +37,19 @@
 		onreorder?: (rows: Row[]) => void;
 		/** A field of the row was left, the moment to validate it. */
 		onvalidate?: (row: Row) => void;
+		/** The names the fields of each row are sent with in their form, also without JavaScript: once per row, in the order of the rows. */
+		names?: { name: string; amount?: string };
+		/** Column headers above the rows, with `nameLabel` and `amountLabel`: each starts where its field starts, and the amount one ends
+		 * where its field ends. */
+		headers?: boolean;
+		/** The line under a row with an error, from its position (1 is the first) and the text of its error: it says which row and why,
+		 * like «Fila 2: el monto no es un número». Without it the line is the text alone. */
+		errorLine?: (position: number, text: string) => string;
 	}
 
-	let { rows = $bindable(), nameLabel, amountLabel, moveLabel, removeLabel, addLabel, prefix = '', help, announce, max = Infinity, onadd, onremove, onreorder, onvalidate }: Props = $props();
+	let { rows = $bindable(), nameLabel, amountLabel, moveLabel, removeLabel, addLabel, prefix = '', help, announce, max = Infinity, onadd, onremove, onreorder, onvalidate, names, headers = false, errorLine }: Props = $props();
 
 	const uid = $props.id();
-	const PLUS = 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z';
 	const TRASH =
 		'M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z';
 	const ERROR =
@@ -58,6 +66,14 @@
 	let dy = $state(0);
 	/** How far the error of the dragged row ends below it, so its frame wraps the error too. */
 	let below = $state(0);
+
+	/** A row with nothing written yet, the same as the add button puts. */
+	function blank(): Row {
+		return { id: `${uid}-${next++}`, name: '', ...(amountLabel === undefined ? {} : { amount: '0' }) };
+	}
+
+	// A list without rows is never its headers or its add button alone: it shows one blank row ready to write, also on the server
+	if (rows.length === 0) rows = [blank()];
 
 	const several = $derived(rows.length > 1);
 	const full = $derived(rows.length >= max);
@@ -165,7 +181,7 @@
 
 	async function addRow() {
 		if (full) return;
-		const row: Row = { id: `${uid}-${next++}`, name: '', ...(amountLabel === undefined ? {} : { amount: '0' }) };
+		const row = blank();
 		rows = [...rows, row];
 		onadd?.(row);
 		await tick();
@@ -175,14 +191,21 @@
 	function remove(id: string) {
 		const index = indexOf(id);
 		const [row] = rows.splice(index, 1);
-		rows = rows;
+		rows = rows.length ? rows : [blank()];
 		onremove?.(row, index);
 	}
 </script>
 
 <span class="t-vh" aria-live="polite">{spoken}</span>
+{#if headers}
+	<!-- The fields carry their own labels: the headers are only seen -->
+	<div class="t-rep-head" class:has-grip={several} aria-hidden="true">
+		<span class="name">{nameLabel}</span>
+		{#if amountLabel !== undefined}<span class="amount">{amountLabel}</span>{/if}
+	</div>
+{/if}
 <div class="t-rep" bind:this={list}>
-	{#each rows as row (row.id)}
+	{#each rows as row, position (row.id)}
 		<div
 			class="t-rep-row"
 			style:transform={dragId === row.id ? `translateY(${dy}px)` : undefined}
@@ -203,6 +226,7 @@
 			<input
 				class="t-input"
 				class:is-error={row.error?.field === 'name'}
+				name={names?.name}
 				aria-label={nameLabel}
 				placeholder={nameLabel}
 				aria-invalid={row.error?.field === 'name' ? 'true' : undefined}
@@ -217,6 +241,7 @@
 					class="t-input"
 					class:is-error={row.error?.field === 'amount'}
 					inputmode="decimal"
+					name={names?.amount}
 					aria-label={amountLabel}
 					aria-invalid={row.error?.field === 'amount' ? 'true' : undefined}
 					aria-describedby={row.error?.field === 'amount' ? `${uid}-${row.id}-error` : undefined}
@@ -231,12 +256,10 @@
 		</div>
 		{#if row.error}
 			<span class="t-help t-help--error" class:is-lifted={dragId === row.id} id="{uid}-{row.id}-error" style:transform={dragId === row.id ? `translateY(${dy}px)` : undefined}>
-				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={ERROR} /></svg>{row.error.text}
+				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={ERROR} /></svg>{errorLine ? errorLine(position + 1, row.error.text) : row.error.text}
 			</span>
 		{/if}
 	{/each}
-	<button type="button" class="t-btn t-btn--secondary t-btn--small t-btn--icon" disabled={full} onclick={addRow}>
-		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={PLUS} /></svg>{addLabel}
-	</button>
+	<AddButton label={addLabel} disabled={full} onclick={addRow} />
 </div>
 <span class="t-help">{help}</span>
