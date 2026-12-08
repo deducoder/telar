@@ -6,7 +6,8 @@
 	 * factor (width and height together) when its column is narrower than the device, and never larger. The box takes the scaled height,
 	 * so the proportion of the device is the same at any width: it is never stretched and never cropped.
 	 */
-	let { fixture, screen, mode, title, width = 390, height = 844 }: { fixture: string; screen: string; mode: 'light' | 'dark'; title: string; width?: number; height?: number } = $props();
+	// `lazy` waits to load the screen until it is near the view: for a phone inside a page of components, which should not weigh on its first load
+	let { fixture, screen, mode, title, width = 390, height = 844, lazy = false }: { fixture: string; screen: string; mode: 'light' | 'dark'; title: string; width?: number; height?: number; lazy?: boolean } = $props();
 	let room = $state(0);
 	const scale = $derived(room ? Math.min(1, room / width) : 1);
 	// The screen is loaded once, in the theme of that moment. A change of theme is made inside it and does not load it again: a new
@@ -37,7 +38,7 @@
 </script>
 
 <div class="device" data-device={mode} style:max-width="{width}px" style:height="{height * scale}px" bind:clientWidth={room}>
-	<iframe {title} src={address} style:width="{width}px" style:height="{height}px" style:transform="scale({scale})" {@attach follow}></iframe>
+	<iframe {title} src={address} loading={lazy ? 'lazy' : undefined} style:width="{width}px" style:height="{height}px" style:transform="scale({scale})" {@attach follow}></iframe>
 </div>
 
 <style>

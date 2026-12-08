@@ -2,7 +2,7 @@
 	import TabScreen from '../../../../components/TabScreen/TabScreen.svelte';
 	import SummaryBar from '../../../../components/SummaryBar/SummaryBar.svelte';
 
-	let { theme = 'light', lines = '3', summary = '', short = '', component = '' }: { theme?: string; lines?: string; summary?: string; short?: string; component?: string } = $props();
+	let { theme = 'light', lines = '3', summary = '', short = '', empty = '', component = '' }: { theme?: string; lines?: string; summary?: string; short?: string; empty?: string; component?: string } = $props();
 	const rows = $derived(Array.from({ length: Number(lines) }, (_, at) => at + 1));
 	const icon = 'M200-200h560v-560H200v560Z';
 	const tabs = ['Inicio', 'Elementos', 'Cuenta'].map((label) => ({ href: `#${label}`, label, icon }));
@@ -14,9 +14,18 @@
 		<p id="only">Todavía no hay elementos.</p>
 	{:else}
 		<div id="filters" style="display:flex;gap:8px"><button type="button" class="t-pill" aria-pressed="true">Todos</button><button type="button" class="t-pill" aria-pressed="false">Activos</button></div>
-		<div id="list" style="display:flex;flex-direction:column;gap:8px">
-			{#each rows as row (row)}<a class="t-row" href="#{row}">Elemento {row}</a>{/each}
-		</div>
+		{#if empty}
+			<div id="empty" class="t-empty">
+				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={icon} /></svg>
+				<h4>Aún no hay elementos</h4>
+				<p>Cuando agregues el primero, aparecerá aquí.</p>
+				<button type="button" class="t-btn t-btn--primary">Agregar elemento</button>
+			</div>
+		{:else}
+			<div id="list" style="display:flex;flex-direction:column;gap:8px">
+				{#each rows as row (row)}<a class="t-row" href="#{row}">Elemento {row}</a>{/each}
+			</div>
+		{/if}
 	{/if}
 {/snippet}
 {#snippet selection()}<SummaryBar visible title="2 elementos" actionLabel="Continuar" />{/snippet}

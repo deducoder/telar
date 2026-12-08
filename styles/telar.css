@@ -619,6 +619,8 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-empty h4{margin:0;font:400 22px/28px var(--font-title);color:var(--text)}
 .t-empty p{margin:0;max-width:280px;font:400 15px/22px var(--font-text);color:var(--text-muted)}
 .t-empty .t-btn{margin-top:8px}
+.t-screen-body>.t-empty:last-child{margin-block:auto}
+@media (max-height:551px){.t-screen-body>.t-empty{padding-block:16px}.t-screen-body>.t-empty>.t-ico{display:none}}
 @keyframes t-pulse{0%,100%{opacity:1}50%{opacity:.55}}
 .t-skel{display:block;background:color-mix(in srgb,var(--text) 5%,transparent);border-radius:var(--radius-card);animation:t-pulse 1.6s var(--ease-fold) infinite}
 .t-skel--line{height:12px;border-radius:999px}

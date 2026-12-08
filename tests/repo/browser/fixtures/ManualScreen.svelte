@@ -2,6 +2,7 @@
 	import FlowScreen from '../../../../components/FlowScreen/FlowScreen.svelte';
 	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 	import TabBar from '../../../../components/TabBar/TabBar.svelte';
+	import TabScreen from '../../../../components/TabScreen/TabScreen.svelte';
 	import { baseSet } from '../../playground/manual/icons/icons';
 	import { STATUS_SYMBOLS, type Status } from '../../../../components/shared/status';
 
@@ -157,6 +158,22 @@
 			<div class="t-flow-bottom">{@render primary('Enviar enlace')}<span class="slot"></span>{@render foot()}</div>
 			<div class="keys" role="img" aria-label="Teclado">Teclado</div>
 		</div>
+	{:else if screen === 'empty'}
+		<!-- An empty list in a tab screen: Telar centers it in the free space, and on a short phone the icon goes before the button -->
+		<TabScreen title="Colección" {tabs} current={1} label="Secciones">
+			{#snippet actions()}<button type="button" class="t-iconbtn" aria-label="Crear elemento">{@render glyph('add')}</button>{/snippet}
+			<div class="pills">
+				<button type="button" class="t-pill" aria-pressed="true">Todos</button>
+				<button type="button" class="t-pill" aria-pressed="false">Activos</button>
+				<button type="button" class="t-pill" aria-pressed="false">Pausados</button>
+			</div>
+			<div class="t-empty">
+				{@render glyph('inventory_2')}
+				<h4>Aún no hay elementos</h4>
+				<p>Cuando agregues el primero, aparecerá aquí.</p>
+				<button type="button" class="t-btn t-btn--primary">Agregar elemento</button>
+			</div>
+		</TabScreen>
 	{:else if screen === 'terms'}
 		<main class="read">
 			<header class="t-pagehead">{@render back()}<h1>Términos</h1></header>
@@ -205,6 +222,10 @@
 	}
 	.read {
 		gap: 12px;
+	}
+	.pills {
+		display: flex;
+		gap: 8px;
 	}
 	.keys {
 		position: absolute;

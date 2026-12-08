@@ -2,6 +2,7 @@
 	import type { ManualPage } from './pages';
 	import { boardOf } from './components';
 	import DocDemo from './docs/DocDemo.svelte';
+	import Device from './Device.svelte';
 	import type { LoadedDocs } from './documents';
 
 	/** A page of components written from its board: the header of the canvas (badges and import), its sections with their examples, Which one and Rules. */
@@ -47,6 +48,11 @@
 				<p class="text">{@html block.text}</p>
 			{:else if block.type === 'demo'}
 				<DocDemo id={block.id} path={page.path} {view} demo={docs.demos[block.id]} piece={block.piece} caption={block.caption} screen={block.screen} flush={block.flush} {mode} />
+			{:else if block.type === 'device'}
+				<figure class="phone" data-device-block={block.screen}>
+					<Device fixture="ManualScreen" screen={block.screen} {mode} title={block.title} width={block.width} height={block.height} lazy />
+					{#if block.caption}<figcaption class="t-help">{block.caption}</figcaption>{/if}
+				</figure>
 			{:else if block.type === 'rules'}
 				<ul class="rules" data-rules>{#each block.items as item}<li>{@html item}</li>{/each}</ul>
 			{:else if block.type === 'table'}
@@ -77,6 +83,13 @@
 
 <style>
 	/* Only the arrangement of Telar pieces: the page of the canvas, in one column */
+	/* A phone of its own size, centered, with its sentence under it */
+	.phone {
+		display: grid;
+		justify-items: center;
+		gap: 8px;
+		margin: 0;
+	}
 	header {
 		display: flex;
 		flex-direction: column;
