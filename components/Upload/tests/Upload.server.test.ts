@@ -21,4 +21,10 @@ describe('Upload with a name rendered on the server', () => {
 		// The photo says nothing in words: its field is named by what a tap does
 		expect(body.match(/<input[^>]*type="file"[^>]*>/)![0]).toContain('aria-label="Cambiar foto"');
 	});
+
+	it('labels its file field with the label of the field, above the box', () => {
+		const body = render(Upload, { props: { ...texts, name: 'foto', label: 'Foto del platillo' } }).body;
+		const id = body.match(/<input[^>]*type="file"[^>]*id="([^"]+)"|<input[^>]*id="([^"]+)"[^>]*type="file"/)!.slice(1).find(Boolean);
+		expect(body).toMatch(new RegExp(`<label[^>]*class="t-label"[^>]*for="${id}"[^>]*>Foto del platillo</label>|<label[^>]*for="${id}"[^>]*class="t-label"[^>]*>Foto del platillo</label>`));
+	});
 });

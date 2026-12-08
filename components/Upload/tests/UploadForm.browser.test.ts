@@ -67,3 +67,24 @@ describe('Upload in a form with JavaScript', () => {
 		}
 	});
 });
+
+describe('Upload in a field of a form', () => {
+	it('centers the box in its field, with its label above and its help below', async () => {
+		const page = await openFixture('UploadFormFixture');
+		try {
+			const field = await page.rect('#form > .t-field');
+			const middle = field.left + field.width / 2;
+			const label = await page.rect('#form > .t-field > .t-label');
+			const box = await page.rect('#form .t-upload');
+			const help = await page.rect('#form > .t-field > .t-help');
+			for (const [what, rect] of [['label', label], ['box', box], ['help', help]] as const) {
+				expect(Math.abs(rect.left + rect.width / 2 - middle), what).toBeLessThanOrEqual(1);
+			}
+			expect(label.bottom).toBeLessThanOrEqual(box.top);
+			expect(help.top).toBeGreaterThanOrEqual(box.bottom);
+			expect(await page.evaluate<string>(`document.querySelector('#form .t-label').textContent`)).toBe('Foto del platillo');
+		} finally {
+			await page.close();
+		}
+	});
+});
