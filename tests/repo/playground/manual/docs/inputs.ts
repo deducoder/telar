@@ -45,6 +45,20 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "editable-list",
+			level: 2,
+			title: "Editable list",
+			blocks: [
+				{ type: 'text', text: "Una lista de filas de campos que se agregan, se quitan y se ordenan (<code>EditableList</code>): un nombre y, si se pide, un monto. Con <code>names</code>, cada campo de cada fila viaja con su formulario, también sin JavaScript, una vez por fila y en el orden de las filas. Con <code>headers</code> lleva encabezados de columna: cada uno empieza donde empieza su campo y el del monto termina donde termina el suyo. El botón de agregar va centrado bajo la lista." },
+				{ type: 'demo', id: "editable-list", piece: "EditableList", caption: "Con encabezados, dentro de un formulario." },
+				{ type: 'text', text: "Una fila con error pone su campo en rojo y, debajo, una línea dice cuál fila y por qué; el producto la arma con <code>errorLine</code>." },
+				{ type: 'demo', id: "editable-list-error", piece: "EditableList", caption: "La segunda fila con su precio mal escrito." },
+				{ type: 'text', text: "Sin filas, la lista muestra sus encabezados, una fila en blanco lista para escribir, que se puede quitar, y debajo el botón de agregar." },
+				{ type: 'demo', id: "editable-list-empty", piece: "EditableList", caption: "Sin filas." },
+				{ type: 'rules', items: ["Nunca solo encabezados sobre nada, ni solo el botón de agregar, cuando no hay filas."] },
+			]
+		},
+		{
 			id: "upload-menu",
 			level: 2,
 			title: "Upload menu",

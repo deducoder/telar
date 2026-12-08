@@ -253,7 +253,8 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-ident--logo :is(.t-ident-img,.t-upload .img){object-fit:contain;padding:16px;background:var(--surface-alt)}');
 		expect(css).toMatch(/\.t-rep-row>\.t-affix\{[^}]*width:96px/);
 		expect(css).toContain('.t-rep>.t-help--error{');
-		expect(css).toContain('.t-rep>.t-btn{width:100%;');
+		// Its add button is no longer a full-width secondary: it is the add button of Telar (t-add), centered under the list
+		expect(css).not.toContain('.t-rep>.t-btn{width:100%;');
 	});
 
 	it('has the place of the notice under the title of a flow screen, 8 under what is above it, apart from the letter of the subtitle', () => {

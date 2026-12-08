@@ -1,7 +1,7 @@
 <script lang="ts">
 	import EditableList from '../../../../components/EditableList/EditableList.svelte';
 
-	let { theme = 'light', panel = '328', count = '3', nameOnly = '', errorOn = '' }: { theme?: string; panel?: string; count?: string; nameOnly?: string; errorOn?: string } = $props();
+	let { theme = 'light', panel = '328', count = '3', nameOnly = '', errorOn = '', headers = '' }: { theme?: string; panel?: string; count?: string; nameOnly?: string; errorOn?: string; headers?: string } = $props();
 	const w = window as unknown as { __rows: string[] };
 	let rows = $state(Array.from({ length: Number(count) }, (_, i) => ({ id: `r${i + 1}`, name: `Option ${i + 1}`, amount: String(i * 10), ...(errorOn === `r${i + 1}` ? { error: { field: 'name' as const, text: 'That name is taken' } } : {}) })));
 	w.__rows = rows.map((row) => row.id);
@@ -22,6 +22,7 @@
 			addLabel="Add answer"
 			prefix={nameOnly ? undefined : "+$"}
 			help="Up to 12."
+			headers={!!headers}
 			announce={(row, position, total) => `${row.name}, ${position} of ${total}`}
 			onreorder={(next) => (w.__rows = next.map((row) => row.id))}
 		/>

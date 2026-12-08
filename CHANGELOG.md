@@ -14,6 +14,9 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 - `RangeField` con `invalid`: el producto marca el rango como inválido por una razón que solo él sabe, como dos turnos que se enciman; los dos campos quedan en rojo y su mensaje va en una línea debajo, también sobre el de un rango invertido. Al quitarlo, los campos vuelven a la normalidad.
 - `RangeField` con `startName` y `endName`: el inicio y el final viajan con sus nombres en el formulario que lo contiene, también sin JavaScript.
+- `EditableList` con `errorLine`: la línea bajo una fila con error dice cuál fila y por qué, a partir de su posición y del texto de su error («Fila 2: el monto no es un número»).
+- `EditableList` con `headers`: encabezados de columna sobre las filas, con `nameLabel` y `amountLabel`; cada uno empieza donde empieza su campo y el del monto termina donde termina el suyo (`t-rep-head`).
+- `EditableList` con `names`: el nombre y el monto de cada fila viajan con su formulario, también sin JavaScript, una vez por fila y en el orden de las filas.
 - El botón de agregar (`t-add`): «Agregar…» como terciaria chica con el «+», centrada debajo de una lista o de un grupo que crece; una etiqueta larga baja de línea y sigue centrada.
 - `AddButton`: el botón de agregar como componente. Recibe `label`, agrega con `onclick` o lleva a agregar con `href`, también sin JavaScript, y no agrega con `disabled`.
 - `FlowScreen` con `notice`: el aviso del producto va en la cabecera, 8 debajo del título, o 8 debajo de la frase si la hay, y los campos siguen 20 debajo del aviso; sin `title` no se dibuja. Su lugar (`t-flow-notice`) es público: un producto que usa solo las clases lo escribe dentro de `div.t-flow-head`, después del `h1` y de la `p`.
@@ -44,6 +47,14 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `EditableList` sin filas muestra una fila en blanco.
+  - Antes: sin filas dibujaba solo el botón de agregar.
+  - Después: muestra una fila en blanco lista para escribir, con su botón de quitar, y debajo el botón de agregar; con `headers`, los encabezados arriba. Al quitar la última fila aparece otra en blanco. La fila en blanco está en `rows`, como la que agrega el botón, y se dibuja también en el servidor.
+  - Revisa: que el producto ignore o valide al guardar una fila sin nombre.
+- El botón de agregar de `EditableList` va centrado bajo la lista.
+  - Antes: era un botón secundario chico con «+» a todo el ancho de la lista.
+  - Después: es el botón de agregar de Telar (`AddButton`, `t-add`): terciario chico con «+», centrado debajo de la última fila; al llegar a `max` sigue deshabilitado.
+  - Revisa: nada, si el producto no buscaba el botón como `.t-rep > .t-btn`; ahora está en `.t-rep > .t-add`.
 - `Identity` sin foto muestra solo el nombre y la línea.
   - Antes: sin `image` ni `upload` dibujaba una imagen vacía de 120 arriba del nombre.
   - Después: no dibuja círculo ni imagen; el nombre queda arriba y la línea 8 debajo. Con foto, o con `upload` donde el dueño la cambia, se ve igual.

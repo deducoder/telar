@@ -37,7 +37,7 @@ function render(props: Record<string, unknown> = {}) {
 
 const rows = () => [...document.querySelectorAll<HTMLElement>('.t-rep > .t-rep-row')];
 const names = () => rows().map((row) => row.querySelector<HTMLInputElement>('input.t-input')!.value);
-const add = () => document.querySelector<HTMLButtonElement>('.t-rep > .t-btn')!;
+const add = () => document.querySelector<HTMLButtonElement>('.t-rep > .t-add > .t-btn')!;
 const live = () => document.querySelector<HTMLElement>('[aria-live="polite"]')!;
 const key = (el: Element, name: string) => {
 	el.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
@@ -60,14 +60,15 @@ describe('EditableList', () => {
 		expect(remove.getAttribute('aria-label')).toBe('Remove');
 	});
 
-	it('ends with the add button, secondary small with icon, and the help under the list', () => {
+	it('ends with the add button of Telar (t-add), tertiary small with icon, and the help under the list', () => {
 		render();
 		const button = add();
-		expect(button.classList.contains('t-btn--secondary')).toBe(true);
+		expect(button.closest('.t-add')).not.toBeNull();
+		expect(button.classList.contains('t-btn--text')).toBe(true);
 		expect(button.classList.contains('t-btn--small')).toBe(true);
 		expect(button.classList.contains('t-btn--icon')).toBe(true);
 		expect(button.textContent).toContain('Add answer');
-		expect(document.querySelector('.t-rep')!.lastElementChild).toBe(button);
+		expect(document.querySelector('.t-rep')!.lastElementChild).toBe(button.closest('.t-add'));
 		expect(document.querySelector('.t-rep + .t-help')!.textContent).toBe('The first one is chosen. Up to 12.');
 	});
 
@@ -210,5 +211,59 @@ describe('EditableList', () => {
 			expect(document.querySelector('.t-rep > .t-help--error')?.textContent).toContain('Name is required');
 			expect(rows()[0].querySelector('input')?.getAttribute('aria-invalid')).toBe('true');
 		});
+	});
+});
+
+describe('EditableList in a form', () => {
+	it('sends each field of each row with its name, in the order of the rows', () => {
+		const form = document.body.appendChild(document.createElement('form'));
+		cmp = mount(EditableList, {
+			target: form,
+			props: { rows: make(2), names: { name: 'option', amount: 'price' }, nameLabel: 'Name', amountLabel: 'Price', moveLabel: 'Move', removeLabel: 'Remove', addLabel: 'Add', help: 'Up to 12.', announce: () => '' } as never
+		});
+		flushSync();
+		const data = new FormData(form);
+		expect(data.getAll('option')).toEqual(['Option 1', 'Option 2']);
+		expect(data.getAll('price')).toEqual(['0', '10']);
+	});
+});
+
+describe('EditableList without rows', () => {
+	it('shows its headers, one blank row ready to write and, under it, the add button', () => {
+		render({ rows: [], headers: true });
+		expect(document.querySelector('.t-rep-head')).not.toBeNull();
+		expect(rows()).toHaveLength(1);
+		expect(names()).toEqual(['']);
+		expect(rows()[0].querySelector('.t-iconbtn--danger')).not.toBeNull();
+		expect(document.querySelector('.t-rep')!.lastElementChild!.classList.contains('t-add')).toBe(true);
+	});
+
+	it('puts a new blank row when the last one is removed, never the headers or the add button alone', () => {
+		const { onremove } = render({ rows: make(1), headers: true });
+		rows()[0].querySelector<HTMLButtonElement>('.t-iconbtn--danger')!.click();
+		flushSync();
+		expect(onremove).toHaveBeenCalledOnce();
+		expect(rows()).toHaveLength(1);
+		expect(names()).toEqual(['']);
+	});
+});
+
+describe('EditableList with an error on a row', () => {
+	it('turns its field red and says in one line which row and why', () => {
+		const list = make(3);
+		list[1] = { ...list[1], error: { field: 'amount', text: 'El monto no es un número' } } as never;
+		render({ rows: list, errorLine: (position: number, text: string) => `Fila ${position}: ${text}` });
+		const amount = rows()[1].querySelectorAll<HTMLInputElement>('input.t-input')[1];
+		expect(amount.classList.contains('is-error')).toBe(true);
+		const line = document.querySelector('.t-rep > .t-help--error')!;
+		expect(line.textContent).toBe('Fila 2: El monto no es un número');
+		expect(amount.getAttribute('aria-describedby')).toBe(line.id);
+	});
+
+	it('says only the text of the product without errorLine', () => {
+		const list = make(2);
+		list[0] = { ...list[0], error: { field: 'name', text: 'Falta el nombre' } } as never;
+		render({ rows: list });
+		expect(document.querySelector('.t-rep > .t-help--error')!.textContent).toBe('Falta el nombre');
 	});
 });
