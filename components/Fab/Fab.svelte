@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../shared/hold.js';
+	import { deprecated } from '../shared/deprecated';
 	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 
 	interface Props extends Omit<HTMLButtonAttributes, 'class' | 'type' | 'hidden' | 'children'> {
@@ -18,6 +19,9 @@
 	}
 
 	let { label, icon, hidden = false, withTabBar = false, scroller, href, target, ...rest }: Props = $props();
+
+	// Create lives in the header of the tab (`TabScreen` with `actions`): Fab keeps working until v0.12.0.
+	deprecated({ component: 'Fab', name: 'Fab', replacement: 'TabScreen.actions', note: 'create lives in the header', removedIn: '0.12.0' });
 
 	const FOLD_AFTER = 24;
 	let folded = $state(false);

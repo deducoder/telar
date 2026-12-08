@@ -101,3 +101,23 @@ describe('the Buttons page of the manual shows the bottom action', () => {
 		expect(docs.which!.rows.some((row) => row[1].includes('Bottom action'))).toBe(true);
 	});
 });
+
+describe('the Buttons page of the manual marks the floating action as deprecated', () => {
+	it('says first that it is deprecated and when it is removed, and shows create in the header that replaces it', () => {
+		const [first, second] = section('floating-action')!.blocks;
+		expect(first).toMatchObject({ type: 'text' });
+		expect(JSON.stringify(first)).toContain('Obsoleto');
+		expect(JSON.stringify(first)).toContain('v0.12.0');
+		expect(second).toMatchObject({ type: 'demo', id: 'create-in-the-header' });
+		const code = readFileSync(file('create-in-the-header'), 'utf8');
+		expect(code).toMatch(/<header class="t-pagehead t-pagehead--tab">[\s\S]*<div class="t-headpill"[\s\S]*aria-label="Crear elemento"/);
+		expect(code).not.toContain('t-fab');
+	});
+
+	it('no longer gives it as what to use to create, and its rule says it is deprecated', () => {
+		const create = docs.which!.rows.find((row) => row[0].startsWith('Crear'))!;
+		expect(create[1]).toContain('cabecera');
+		expect(create[2]).toContain('Floating action');
+		expect(docs.rules!.find((rule) => rule.includes('flotante'))).toContain('obsoleto');
+	});
+});
