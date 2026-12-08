@@ -64,6 +64,14 @@
 	/** How far the error of the dragged row ends below it, so its frame wraps the error too. */
 	let below = $state(0);
 
+	/** A row with nothing written yet, the same as the add button puts. */
+	function blank(): Row {
+		return { id: `${uid}-${next++}`, name: '', ...(amountLabel === undefined ? {} : { amount: '0' }) };
+	}
+
+	// A list without rows is never its headers or its add button alone: it shows one blank row ready to write, also on the server
+	if (rows.length === 0) rows = [blank()];
+
 	const several = $derived(rows.length > 1);
 	const full = $derived(rows.length >= max);
 
@@ -170,7 +178,7 @@
 
 	async function addRow() {
 		if (full) return;
-		const row: Row = { id: `${uid}-${next++}`, name: '', ...(amountLabel === undefined ? {} : { amount: '0' }) };
+		const row = blank();
 		rows = [...rows, row];
 		onadd?.(row);
 		await tick();
@@ -180,7 +188,7 @@
 	function remove(id: string) {
 		const index = indexOf(id);
 		const [row] = rows.splice(index, 1);
-		rows = rows;
+		rows = rows.length ? rows : [blank()];
 		onremove?.(row, index);
 	}
 </script>

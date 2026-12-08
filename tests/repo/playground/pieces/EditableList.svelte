@@ -11,7 +11,7 @@
 		checks: {
 			'With items': '.t-rep > .t-rep-row .t-affix > .pre',
 			'With error': '.t-rep .t-help--error',
-			'Empty': '.t-rep > .t-add:only-child',
+			'Empty': '.t-rep > .t-rep-row:first-child + .t-add:last-child',
 			'At maximum': '.t-rep > .t-add > button:disabled'
 		}
 	};

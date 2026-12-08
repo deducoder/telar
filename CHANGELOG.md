@@ -44,6 +44,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `EditableList` sin filas muestra una fila en blanco.
+  - Antes: sin filas dibujaba solo el botón de agregar.
+  - Después: muestra una fila en blanco lista para escribir, con su botón de quitar, y debajo el botón de agregar; con `headers`, los encabezados arriba. Al quitar la última fila aparece otra en blanco. La fila en blanco está en `rows`, como la que agrega el botón, y se dibuja también en el servidor.
+  - Revisa: que el producto ignore o valide al guardar una fila sin nombre.
 - El botón de agregar de `EditableList` va centrado bajo la lista.
   - Antes: era un botón secundario chico con «+» a todo el ancho de la lista.
   - Después: es el botón de agregar de Telar (`AddButton`, `t-add`): terciario chico con «+», centrado debajo de la última fila; al llegar a `max` sigue deshabilitado.

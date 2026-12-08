@@ -17,3 +17,11 @@ describe('EditableList rendered on the server', () => {
 		expect(field('precio')).toEqual(['0', '20']);
 	});
 });
+
+describe('EditableList without rows rendered on the server', () => {
+	it('draws one blank row ready to write, also without JavaScript', () => {
+		const body = render(EditableList, { props: { ...base, rows: [], headers: true } }).body;
+		expect(body.match(/class="t-rep-row"/g)).toHaveLength(1);
+		expect(body).toContain('t-rep-head');
+	});
+});

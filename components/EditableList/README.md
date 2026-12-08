@@ -39,6 +39,6 @@ Lista de filas de campos que se agregan, se quitan y se ordenan: un nombre y, si
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/EditableList.svelte.test.ts` | las filas, agregar, quitar, ordenar, la variante sin monto y el envío con su formulario (jsdom) |
-| `tests/EditableList.server.test.ts` | dibujada en el servidor, cada campo con su nombre y su valor, para enviarse sin JavaScript |
+| `tests/EditableList.svelte.test.ts` | las filas, agregar, quitar, ordenar, la variante sin monto, la lista sin filas y el envío con su formulario (jsdom) |
+| `tests/EditableList.server.test.ts` | dibujada en el servidor, cada campo con su nombre y su valor, para enviarse sin JavaScript, y la fila en blanco de una lista sin filas |
 | `tests/EditableList.browser.test.ts` | los encabezados alineados con sus campos, el botón de agregar centrado bajo la lista, el arrastre y qué pasa si la lista desaparece durante uno |

@@ -227,3 +227,23 @@ describe('EditableList in a form', () => {
 		expect(data.getAll('price')).toEqual(['0', '10']);
 	});
 });
+
+describe('EditableList without rows', () => {
+	it('shows its headers, one blank row ready to write and, under it, the add button', () => {
+		render({ rows: [], headers: true });
+		expect(document.querySelector('.t-rep-head')).not.toBeNull();
+		expect(rows()).toHaveLength(1);
+		expect(names()).toEqual(['']);
+		expect(rows()[0].querySelector('.t-iconbtn--danger')).not.toBeNull();
+		expect(document.querySelector('.t-rep')!.lastElementChild!.classList.contains('t-add')).toBe(true);
+	});
+
+	it('puts a new blank row when the last one is removed, never the headers or the add button alone', () => {
+		const { onremove } = render({ rows: make(1), headers: true });
+		rows()[0].querySelector<HTMLButtonElement>('.t-iconbtn--danger')!.click();
+		flushSync();
+		expect(onremove).toHaveBeenCalledOnce();
+		expect(rows()).toHaveLength(1);
+		expect(names()).toEqual(['']);
+	});
+});
