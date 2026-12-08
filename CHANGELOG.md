@@ -12,6 +12,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- La acción al pie (`t-actionbar`): la única primaria de una pantalla, fija al pie como primaria de bloque centrada hasta 432 con su sombra, a 24 del fondo o del área segura, en la línea de la barra de pestañas; la pantalla (`t-screen`) deja el último elemento 24 arriba de ella. Quieta (`is-quiet`) se ve a la mitad y sin sombra, pero responde.
+- `BottomAction`: la acción al pie como componente. Recibe `label` e `icon`, actúa con `onclick` o lleva a su destino con `href`, también sin JavaScript, y tiene `quiet`, `busy` con `busyLabel` (el indicador aparece pasados 300 ms) y `disabled`.
 - El botón de agregar (`t-add`): «Agregar…» como terciaria chica con el «+», centrada debajo de una lista o de un grupo que crece; una etiqueta larga baja de línea y sigue centrada.
 - `AddButton`: el botón de agregar como componente. Recibe `label`, agrega con `onclick` o lleva a agregar con `href`, también sin JavaScript, y no agrega con `disabled`.
 - `FlowScreen` con `notice`: el aviso del producto va en la cabecera, 8 debajo del título, o 8 debajo de la frase si la hay, y los campos siguen 20 debajo del aviso; sin `title` no se dibuja. Su lugar (`t-flow-notice`) es público: un producto que usa solo las clases lo escribe dentro de `div.t-flow-head`, después del `h1` y de la `p`.
