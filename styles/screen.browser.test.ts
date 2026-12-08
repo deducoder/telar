@@ -77,5 +77,18 @@ for (const theme of behaviorThemes) {
 				await page.close();
 			}
 		});
+
+		it('centers an empty list with its action in the space between the filters and the tab bar, its button the only primary', async () => {
+			const page = await openFixture('TabScreenFixture', { ...phone, theme, props: { empty: 'yes' } });
+			try {
+				const filters = await page.rect('#filters');
+				const empty = await page.rect('#empty');
+				const bar = await page.rect('.t-tabbar-wrap');
+				expect(Math.abs(empty.top - filters.bottom - (bar.top - empty.bottom))).toBeLessThanOrEqual(1);
+				expect(await page.evaluate(() => [...document.querySelectorAll('.t-btn--primary')].map((one) => one.closest('#empty') !== null))).toEqual([true]);
+			} finally {
+				await page.close();
+			}
+		});
 	});
 }
