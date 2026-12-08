@@ -769,6 +769,11 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-upload-wrap{position:relative;display:inline-flex}
 .t-upload-wrap>.t-menu{position:absolute;left:0;top:calc(100% + 8px);z-index:3}
 .t-upload-wrap--center{display:flex;justify-content:center}
+.t-upload-cam{position:absolute;left:97.3px;top:97.3px;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:999px;background:var(--surface-raised);box-shadow:var(--elevation);color:var(--text);pointer-events:none}
+.t-upload-cam>.t-ico{width:20px;height:20px}
+.t-upload--round+.t-upload-cam{left:84.4px;top:84.4px}
+.t-upload-wrap:has(>.t-upload-cam){margin-bottom:14px}
+.t-upload-wrap:has(>.t-upload--round+.t-upload-cam){margin-bottom:1px}
 .t-upload-wrap--center>.t-menu{left:50%;transform:translateX(-50%)}
 .t-tabbar-badge{position:absolute;top:6px;left:calc(50% + 2px);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--accent);color:var(--on-accent);font:500 12px/18px var(--font-text);text-align:center;font-variant-numeric:tabular-nums}
 .t-tabbar--wide{max-width:480px;margin-inline:auto}

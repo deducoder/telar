@@ -27,4 +27,10 @@ describe('Upload with a name rendered on the server', () => {
 		const id = body.match(/<input[^>]*type="file"[^>]*id="([^"]+)"|<input[^>]*id="([^"]+)"[^>]*type="file"/)!.slice(1).find(Boolean);
 		expect(body).toMatch(new RegExp(`<label[^>]*class="t-label"[^>]*for="${id}"[^>]*>Foto del platillo</label>|<label[^>]*for="${id}"[^>]*class="t-label"[^>]*>Foto del platillo</label>`));
 	});
+
+	it('marks a chosen photo with a camera that is only seen', () => {
+		const body = render(Upload, { props: { ...texts, name: 'foto', image: 'a.jpg' } }).body;
+		expect(body).toMatch(/<span class="t-upload-cam" aria-hidden="true">/);
+		expect(render(Upload, { props: { ...texts, name: 'foto' } }).body).not.toContain('t-upload-cam');
+	});
 });

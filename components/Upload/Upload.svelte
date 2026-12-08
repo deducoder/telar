@@ -65,6 +65,8 @@
 	const form = $derived(name !== undefined);
 	// A photo is uploaded centered, like the logo: in a form too
 	const centered = $derived(centeredProp || round || form);
+	// A camera with no plus, so it looks centered in its badge
+	const CAMERA = 'M480-260q75 0 127.5-52.5T660-440q0-75-52.5-127.5T480-620q-75 0-127.5 52.5T300-440q0 75 52.5 127.5T480-260Zm0-80q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29ZM160-120q-33 0-56.5-23.5T80-200v-480q0-33 23.5-56.5T160-760h126l74-80h240l74 80h126q33 0 56.5 23.5T880-680v480q0 33-23.5 56.5T800-120H160Zm0-80h640v-480H638l-73-80H395l-73 80H160v480Zm320-240Z';
 	const ADD = 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z';
 	const EDIT = 'M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z';
 	const PHOTO = 'M440-440ZM120-120q-33 0-56.5-23.5T40-200v-480q0-33 23.5-56.5T120-760h126l74-80h240v80H355l-73 80H120v480h640v-360h80v360q0 33-23.5 56.5T760-120H120Zm640-560v-80h-80v-80h80v-80h80v80h80v80h-80v80h-80ZM440-260q75 0 127.5-52.5T620-440q0-75-52.5-127.5T440-620q-75 0-127.5 52.5T260-440q0 75 52.5 127.5T440-260Zm0-80q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29Z';
@@ -131,6 +133,7 @@
 		<span class="bar"><i style:width="{progress}%"></i></span>
 	</div>
 {:else if form}
+	<span class="t-upload-wrap">
 	<label
 		for="{uid}-file"
 		class={['t-upload', round && 't-upload--round', !image && failed && 'is-error']}
@@ -145,6 +148,11 @@
 			</span>
 		{/if}
 	</label>
+	{#if image}
+		<!-- Only a sign: tapping the box already chooses another -->
+		<span class="t-upload-cam" aria-hidden="true"><svg class="t-ico" viewBox="0 -960 960 960"><path d={CAMERA} /></svg></span>
+	{/if}
+	</span>
 {:else if image}
 	<Menu {items} label={editAriaLabel} triggerClass={round ? 't-upload t-upload--round' : 't-upload'} center={centered} onselect={onmenu}>
 		{#snippet trigger()}
