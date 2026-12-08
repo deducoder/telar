@@ -12,6 +12,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- `RangeField` con `invalid`: el producto marca el rango como inválido por una razón que solo él sabe, como dos turnos que se enciman; los dos campos quedan en rojo y su mensaje va en una línea debajo, también sobre el de un rango invertido. Al quitarlo, los campos vuelven a la normalidad.
+- `RangeField` con `startName` y `endName`: el inicio y el final viajan con sus nombres en el formulario que lo contiene, también sin JavaScript.
 - El botón de agregar (`t-add`): «Agregar…» como terciaria chica con el «+», centrada debajo de una lista o de un grupo que crece; una etiqueta larga baja de línea y sigue centrada.
 - `AddButton`: el botón de agregar como componente. Recibe `label`, agrega con `onclick` o lleva a agregar con `href`, también sin JavaScript, y no agrega con `disabled`.
 - `FlowScreen` con `notice`: el aviso del producto va en la cabecera, 8 debajo del título, o 8 debajo de la frase si la hay, y los campos siguen 20 debajo del aviso; sin `title` no se dibuja. Su lugar (`t-flow-notice`) es público: un producto que usa solo las clases lo escribe dentro de `div.t-flow-head`, después del `h1` y de la `p`.

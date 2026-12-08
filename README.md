@@ -506,6 +506,8 @@ Textos del producto: `startLabel`, `endLabel`, `separator` (la palabra entre los
 
 `type` es el de los inputs: `time` para un horario, `date` para una vigencia y `number` para una cantidad; el producto elige el tipo y el ícono (`icon`). La fecha y la hora se ven igual en el iPhone y en el escritorio. En un teléfono de 320 de ancho, un rango de fechas o de horas va sin ícono. El error se muestra una sola vez, debajo de los dos campos, cuando el final va antes del inicial (un final igual al inicial es válido; otra regla la valida el producto) y la persona sale del segundo campo o `submitted` es verdadero. Una fecha sola no es un `RangeField`: es el campo con `type="date"` y su ícono.
 
+Una regla que solo sabe el producto, como dos turnos que se enciman, la marca él con `invalid` y su mensaje: los dos campos quedan en rojo con ese mensaje debajo, también sobre el de un rango invertido, y vuelven a la normalidad al quitarlo. Con `startName` y `endName` el inicio y el final viajan con su formulario, también sin JavaScript.
+
 ### Scanner
 
 ```js
