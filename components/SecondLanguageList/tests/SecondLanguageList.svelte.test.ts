@@ -111,3 +111,21 @@ describe('a list in a second language next to its main list', () => {
 		expect(fields().map((field) => field.value)).toEqual(['', 'Medium', '']);
 	});
 });
+
+describe('a row of a list in a second language with an error', () => {
+	it('marks its field in red and says which row and why in a line under it', () => {
+		render({ errors: { b: 'falta el nombre' }, errorLine: (position: number, text: string) => `Fila ${position}: ${text}` });
+		const field = fields()[1];
+		expect(field.classList.contains('is-error')).toBe(true);
+		expect(field.getAttribute('aria-invalid')).toBe('true');
+		const line = document.getElementById(field.getAttribute('aria-describedby')!)!;
+		expect(line.classList.contains('t-help--error')).toBe(true);
+		expect(line.textContent).toBe('Fila 2: falta el nombre');
+		expect(fields().filter((one) => one.classList.contains('is-error'))).toHaveLength(1);
+	});
+
+	it('says only why without errorLine', () => {
+		render({ errors: { a: 'falta el nombre' } });
+		expect(document.querySelector('.t-help--error')!.textContent).toBe('falta el nombre');
+	});
+});

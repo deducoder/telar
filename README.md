@@ -362,9 +362,9 @@ La fila que se arrastra se levanta como un marco redondeado de 8 alrededor de su
 import SecondLanguageList from "telar/components/SecondLanguageList.svelte";
 ```
 
-Textos del producto: `label` (el nombre de cada campo, como "Nombre en inglés") y `help` (opcional; la ayuda bajo la lista).
+Textos del producto: `label` (el nombre de cada campo, como "Nombre en inglés"), `help` (opcional; la ayuda bajo la lista) y el texto del error de cada fila.
 
-Son los nombres de una `EditableList` en un segundo idioma: `source` recibe las filas de la lista principal y hay un campo de nombre por cada una, en su orden, con el nombre principal como texto de ejemplo mientras está vacío. `values` se liga con `bind:values` y guarda lo escrito por el `id` de cada fila: cuando la principal agrega, quita o mueve una fila, la lista la sigue y cada texto se queda con su fila. No tiene agregar, quitar ni mover: el orden, cuántas filas hay y lo demás de cada fila los manda la lista principal. El selector de idioma lo pone el producto.
+Son los nombres de una `EditableList` en un segundo idioma: `source` recibe las filas de la lista principal y hay un campo de nombre por cada una, en su orden, con el nombre principal como texto de ejemplo mientras está vacío. `values` se liga con `bind:values` y guarda lo escrito por el `id` de cada fila: cuando la principal agrega, quita o mueve una fila, la lista la sigue y cada texto se queda con su fila. `errors` (el texto del error por el `id` de su fila) pone el campo en rojo y el texto en una línea debajo, que empieza en el borde del campo; `errorLine`, como en `EditableList`, la arma para que diga cuál fila y por qué. No tiene agregar, quitar ni mover: el orden, cuántas filas hay y lo demás de cada fila los manda la lista principal. El selector de idioma lo pone el producto.
 
 ### Fab
 
