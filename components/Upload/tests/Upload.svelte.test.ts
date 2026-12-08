@@ -235,4 +235,9 @@ describe('Upload round', () => {
 		expect(document.querySelector('.t-upload')!.classList).toContain('is-disabled');
 		expect(document.querySelector('.t-upload-cam')).toBeNull();
 	});
+
+	it('uploading in a form: its label does not open the picker', () => {
+		render({ name: 'foto', label: 'Photo', progress: 40 });
+		expect(document.querySelector('.t-label')!.hasAttribute('for')).toBe(false);
+	});
 });

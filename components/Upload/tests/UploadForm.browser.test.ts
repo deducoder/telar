@@ -79,6 +79,29 @@ describe('Upload in a form with JavaScript', () => {
 			await page.close();
 		}
 	});
+
+	it('keeps sending the photo it shows when the picker is cancelled', async () => {
+		const page = await openFixture('UploadFormFixture');
+		try {
+			await page.raw.setInputFiles('input[type="file"][name="foto"]', photo);
+			await page.raw.waitForSelector('.t-upload img');
+			await page.evaluate(`(() => { const input = document.querySelector('input[name="foto"]'); input.value = ''; input.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+			expect(await page.evaluate<string>(`(new FormData(document.getElementById('form')).get('foto') || {}).name || ''`)).toBe('platillo.png');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('empties its field when the product says the upload failed, so the same photo can be chosen again', async () => {
+		const page = await openFixture('UploadFormFixture', { props: { error: 'No se pudo subir.' } });
+		try {
+			await page.raw.setInputFiles('input[type="file"][name="foto"]', photo);
+			await page.raw.waitForTimeout(100);
+			expect(await page.evaluate<number>(`document.querySelector('input[name="foto"]').files.length`)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
 });
 
 describe('Upload in a field of a form', () => {
@@ -136,9 +159,41 @@ describe('Upload disabled in a form', () => {
 				await page.raw.click('#form .t-upload', { force: true });
 				await page.raw.waitForTimeout(300);
 				expect(opened).toBe(false);
+				expect(await page.evaluate(() => getComputedStyle(document.querySelector('#form .t-upload')!).pointerEvents)).toBe('none');
 			} finally {
 				await page.close();
 			}
 		});
 	}
+});
+
+describe('the focus of Upload in a form', () => {
+	it('draws the ring of Telar around the box when the keyboard reaches its field', async () => {
+		const page = await openFixture('UploadFormFixture');
+		try {
+			await page.raw.keyboard.press('Tab');
+			expect(await page.evaluate<string>(`document.activeElement.getAttribute('name')`)).toBe('foto');
+			expect(await page.evaluate<string>(`getComputedStyle(document.querySelector('#form .t-upload')).outlineStyle`)).toBe('solid');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('the camera of Upload in a form with another radius', () => {
+	it('stays on the outline of the corner at 45 degrees', async () => {
+		const page = await openFixture('UploadFormFixture', { props: { image: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"%3E%3C/svg%3E' } });
+		try {
+			await page.evaluate(`document.querySelector('.telar').style.setProperty('--radius-card', '24px')`);
+			const box = await page.rect('#form .t-upload');
+			const cam = await page.rect('#form .t-upload-cam');
+			const help = await page.rect('#form > .t-field > .t-help');
+			const at = 120 - 24 + 24 * Math.SQRT1_2;
+			expect(Math.abs(cam.left + cam.width / 2 - (box.left + at))).toBeLessThanOrEqual(1);
+			expect(Math.abs(cam.top + cam.height / 2 - (box.top + at))).toBeLessThanOrEqual(1);
+			expect(help.top).toBeGreaterThanOrEqual(cam.bottom);
+		} finally {
+			await page.close();
+		}
+	});
 });

@@ -81,6 +81,21 @@
 	let rejected = $state(false);
 	/** In a form, the last photo it accepted: a rejected file gives its place back to it. */
 	let kept: File | undefined;
+	let fileInput: HTMLInputElement | undefined;
+
+	function giveBack(input: HTMLInputElement) {
+		if (!kept) return (input.value = '');
+		const back = new DataTransfer();
+		back.items.add(kept);
+		input.files = back.files;
+	}
+
+	// An upload the product says failed does not travel, and the same photo can be chosen again
+	$effect(() => {
+		if (!form || !error || !fileInput) return;
+		kept = undefined;
+		fileInput.value = '';
+	});
 
 	const message = $derived(rejected ? rejectedText : error);
 	const failed = $derived(!!message);
@@ -109,15 +124,10 @@
 		const file = input.files?.[0];
 		// Outside a form the field is emptied, so the same file can be chosen again; in a form only a rejected file leaves it
 		if (!form) input.value = '';
-		if (!file) return;
+		// A cancelled picker can empty the field: the photo it shows goes back to it
+		if (!file) return form && giveBack(input);
 		rejected = !accepted(file);
-		if (rejected && form) {
-			if (kept) {
-				const back = new DataTransfer();
-				back.items.add(kept);
-				input.files = back.files;
-			} else input.value = '';
-		}
+		if (rejected && form) giveBack(input);
 		if (!rejected && form) kept = file;
 		if (!rejected) onselect?.(file);
 	}
@@ -132,7 +142,7 @@
 	}
 </script>
 
-<input id="{uid}-file" type="file" {accept} {name} disabled={off} aria-label={form && image && !label ? editAriaLabel : undefined} hidden={!form} class={form ? 't-vh' : undefined} aria-describedby={form && helped ? `${uid}-help` : undefined} {onchange} />
+<input bind:this={fileInput} id="{uid}-file" type="file" {accept} {name} disabled={off} aria-label={form && image && !label ? editAriaLabel : undefined} hidden={!form} class={form ? 't-vh' : undefined} aria-describedby={form && helped ? `${uid}-help` : undefined} {onchange} />
 {#snippet field()}
 <div class:t-upload-wrap--center={centered}>
 {#if progress !== undefined}
@@ -208,7 +218,7 @@
 
 {#if form}
 	<div class="t-field" style:align-items="center">
-		{#if label}<label class="t-label" for="{uid}-file">{label}</label>{/if}
+		{#if label}<label class="t-label" for={progress === undefined ? `${uid}-file` : undefined}>{label}</label>{/if}
 		{@render field()}
 	</div>
 {:else}
