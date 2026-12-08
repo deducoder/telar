@@ -12,6 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- La tarjeta que abre campos (`t-opens`, `t-opens-fields`): una opción (`t-choice`) o un interruptor (`t-line`) en su propia tarjeta, con los campos que abre dentro, debajo de su línea, en un `fieldset`. La opción elegida crece con un solo borde del acento, el de la tarjeta; la tarjeta toma su tamaño de una vez y los campos entran con el movimiento de Telar (opacidad y desplazamiento), sin animación con movimiento reducido; al cerrarse se van de inmediato. Con `hold.js`, los campos cerrados no se envían.
 - El botón de agregar (`t-add`): «Agregar…» como terciaria chica con el «+», centrada debajo de una lista o de un grupo que crece; una etiqueta larga baja de línea y sigue centrada.
 - `AddButton`: el botón de agregar como componente. Recibe `label`, agrega con `onclick` o lleva a agregar con `href`, también sin JavaScript, y no agrega con `disabled`.
 - `FlowScreen` con `notice`: el aviso del producto va en la cabecera, 8 debajo del título, o 8 debajo de la frase si la hay, y los campos siguen 20 debajo del aviso; sin `title` no se dibuja. Su lugar (`t-flow-notice`) es público: un producto que usa solo las clases lo escribe dentro de `div.t-flow-head`, después del `h1` y de la `p`.

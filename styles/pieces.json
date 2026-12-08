@@ -175,6 +175,8 @@
 	"t-notice--ok": "public",
 	"t-notice--warning": "public",
 	"t-num": "public",
+	"t-opens": "public",
+	"t-opens-fields": "public",
 	"t-pagehead": "public",
 	"t-pagehead--tab": "public",
 	"t-pair": "internal",
