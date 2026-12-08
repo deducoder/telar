@@ -61,7 +61,7 @@ for (const theme of behaviorThemes) {
 			expect(tops[0]).toBe(tops[1]);
 		});
 
-		it('takes the notice in the place of the subtitle', async () => {
+		it('puts a paragraph written by hand 8 under the title, in the place of the subtitle', async () => {
 			const page = await openFixture('FlowFixture', { theme, props: { variant: 'notice' }, ...phone });
 			try {
 				const title = await page.rect('#title');
