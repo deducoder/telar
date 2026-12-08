@@ -43,6 +43,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `OptionGroup` segmentado no dibuja lo que no se puede elegir.
+  - Antes: una opción con `disabled` se dibujaba como un segmento a la mitad que no respondía.
+  - Después: el segmentado deja fuera esa opción y reparte el ancho entre las demás; con menos de dos opciones disponibles no se dibuja.
+  - Revisa: que el producto elija otra opción antes de dibujar si la elegida deja de estar disponible, y que una opción que necesita decir por qué no se puede vaya en `rows`.
 - Una opción que no está disponible en una elección en filas (`t-choice.is-off`) va a la mitad.
   - Antes: su texto pasaba a gris (`--text-muted`) y la fila conservaba su fondo.
   - Después: toda la fila, con su radio y su detalle, va a media intensidad, como los demás controles deshabilitados.

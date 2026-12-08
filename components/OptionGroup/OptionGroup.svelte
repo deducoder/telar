@@ -28,7 +28,11 @@
 
 	let { options, value = $bindable(), label, kind = 'segmented', onchange, name }: Props = $props();
 
-		const enabled = $derived(options.filter((o) => !o.disabled));
+	// A segmented control is a control: it shows only what can be chosen, and with fewer than two it is not drawn
+	const segments = $derived(options.filter((o) => !o.disabled));
+	const drawn = $derived(kind === 'segmented' ? segments : options);
+
+	const enabled = $derived(options.filter((o) => !o.disabled));
 	const stop = $derived(
 		enabled.some((o) => o.value === value) ? value : (enabled[0]?.value ?? '')
 	);
@@ -53,14 +57,14 @@
 		choose(next);
 		(e.currentTarget as HTMLElement).parentElement!
 			.querySelectorAll<HTMLElement>('[role="radio"]')
-			[options.indexOf(next)]?.focus();
+			[drawn.indexOf(next)]?.focus();
 	}
 
 	const groupClass = $derived(
 		kind === 'swatches' ? 't-swatches' : kind === 'tiles' ? 't-tiles' : 't-seg'
 	);
 	const uid = $props.id();
-	const shown = $derived(options.findIndex((o) => o.value === value));
+	const shown = $derived(drawn.findIndex((o) => o.value === value));
 
 	// Which way the indicator travels, set before --shown changes so its leading edge is the one that leaves first.
 	let last = -1;
@@ -83,13 +87,15 @@
 			</label>
 		{/each}
 	</div>
+{:else if kind === 'segmented' && segments.length < 2}
+	<!-- Nothing to choose -->
 {:else}
 <div class={groupClass} role="radiogroup" aria-label={label} data-dir={kind === 'segmented' ? dir : undefined}
-	style={kind === 'segmented' && shown >= 0 ? `--segs:${options.length};--shown:${shown}` : undefined}
+	style={kind === 'segmented' && shown >= 0 ? `--segs:${drawn.length};--shown:${shown}` : undefined}
 >
 	{#if kind === 'segmented' && shown >= 0}<span class="t-seg-ind" aria-hidden="true"></span>{/if}
 	{#if name}<input type="hidden" {name} {value} />{/if}
-	{#each options as o, i (o.value)}
+	{#each drawn as o (o.value)}
 		<button
 			type="button"
 			class={itemClass || undefined}
@@ -100,7 +106,7 @@
 			tabindex={o.value === stop ? 0 : -1}
 			style={kind === 'swatches' && o.color ? `background:${o.color}` : undefined}
 			onclick={() => choose(o)}
-			onkeydown={(e) => onkeydown(e, i)}
+			onkeydown={(e) => onkeydown(e, options.indexOf(o))}
 		>
 			{#if kind === 'tiles'}
 				<b style={o.font ? `font-family:${o.font}` : undefined}>{o.sample}</b><span>{o.label}</span>

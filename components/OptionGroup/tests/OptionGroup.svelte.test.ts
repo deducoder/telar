@@ -227,3 +227,17 @@ describe('OptionGroup kind="rows" with an option that is not available', () => {
 		expect(off.querySelector('.x')!.textContent).toBe('Cerrado hoy');
 	});
 });
+
+describe('OptionGroup kind="segmented" and what is available', () => {
+	it('leaves out an option that is not available', () => {
+		render({ options: [options[0], { ...options[1], disabled: true }, options[2]], value: 'a' });
+		expect(radios().map((r) => r.textContent!.trim())).toEqual(['Alpha', 'Gamma']);
+		expect(document.querySelector<HTMLElement>('.t-seg')!.style.getPropertyValue('--segs')).toBe('2');
+	});
+
+	it('does not draw with fewer than two options available', () => {
+		render({ options: [options[0], { ...options[1], disabled: true }, { ...options[2], disabled: true }], value: 'a' });
+		expect(document.querySelector('.t-seg')).toBeNull();
+		expect(document.querySelector('[role="radiogroup"]')).toBeNull();
+	});
+});
