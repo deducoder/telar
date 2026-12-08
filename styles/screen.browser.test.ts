@@ -90,5 +90,27 @@ for (const theme of behaviorThemes) {
 				await page.close();
 			}
 		});
+
+		it('compacts an empty list without its icon and with less air on a phone too short for it, its message and button in view with no scroll', async () => {
+			const page = await openFixture('TabScreenFixture', { width: 375, height: 548, touch: true, theme, props: { empty: 'yes' } });
+			try {
+				expect((await page.style('#empty > .t-ico', ['display'])).display).toBe('none');
+				expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(548);
+				const filters = await page.rect('#filters');
+				const empty = await page.rect('#empty');
+				const button = await page.rect('#empty .t-btn');
+				const bar = await page.rect('.t-tabbar-wrap');
+				expect(bar.top - button.bottom).toBeGreaterThanOrEqual(24);
+				expect(Math.abs(empty.top - filters.bottom - (bar.top - empty.bottom))).toBeLessThanOrEqual(1);
+			} finally {
+				await page.close();
+			}
+			const tall = await openFixture('TabScreenFixture', { ...phone, theme, props: { empty: 'yes' } });
+			try {
+				expect((await tall.style('#empty > .t-ico', ['display'])).display).not.toBe('none');
+			} finally {
+				await tall.close();
+			}
+		});
 	});
 }
