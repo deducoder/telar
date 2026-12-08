@@ -116,7 +116,18 @@ export const docs: Docs = {
 				{ type: 'text', text: "<b>Al mantenerlo presionado.</b> Si no lleva a otra dirección, es un botón. Un control de la app (botones y botones de ícono, pestañas, navegación, índice, filas de ajustes, seguimiento, avisos con acción y opciones de menú) no abre el menú del navegador. Lo que se querría copiar, compartir o abrir aparte lo conserva: un enlace de texto, del pie o a una sección, la fila o tarjeta de un elemento, y un teléfono, correo o dirección web con forma de botón de texto. Para cambiar un enlace, <code>data-hold=\"menu\"</code> lo conserva y <code>data-hold=\"none\"</code> lo quita; en un componente es la propiedad <code>hold</code>." },
 			]
 		},
+		{
+			id: "add-button",
+			level: 2,
+			title: "Add button",
+			blocks: [
+				{ type: 'text', text: "Para agregar a una lista o a un grupo que crece: «Agregar…» como terciaria chica con el «+», debajo de lo que crece. Con <code>AddButton</code>, o con <code>t-add</code> alrededor del botón." },
+				{ type: 'demo', id: "add-under-a-list", piece: "Button", caption: "Bajo una lista." },
+				{ type: 'demo', id: "add-under-a-group", piece: "Button", caption: "Bajo un grupo." },
+				{ type: 'rules', items: ["Va centrado en todas partes.", "No es la primaria de la pantalla: agrega, no completa la pantalla.", "Nunca una secundaria a todo el ancho para agregar: compite con la primaria.", "Nunca el «+» alineado al borde del contenido, corrido hacia fuera.", "Una etiqueta larga baja de línea y sigue centrada."] },
+			]
+		},
 	],
-	which: { head: ["Need", "Use", "Not"], rows: [["La acción que completa la pantalla", "Primary, una sola por pantalla", "Dos primarias juntas"], ["Una acción de apoyo que se ve sin competir con la principal", "Tonal", "Una segunda primaria"], ["Una salida o alternativa a la principal", "Secondary", "Primary en gris"], ["Una acción menor o repetida en una lista", "Tertiary (Text o icono sin relleno) o Small", "Primary en cada fila"], ["Quitar algo", "Text danger que abre una confirmación; Destructive dentro de ella", "Destructive suelto en la pantalla"], ["Ir a otra página", "Link", "Botón que solo navega"], ["Crear desde una lista larga", "Floating action", "Un botón al final de la lista"]] },
+	which: { head: ["Need", "Use", "Not"], rows: [["La acción que completa la pantalla", "Primary, una sola por pantalla", "Dos primarias juntas"], ["Una acción de apoyo que se ve sin competir con la principal", "Tonal", "Una segunda primaria"], ["Una salida o alternativa a la principal", "Secondary", "Primary en gris"], ["Una acción menor o repetida en una lista", "Tertiary (Text o icono sin relleno) o Small", "Primary en cada fila"], ["Quitar algo", "Text danger que abre una confirmación; Destructive dentro de ella", "Destructive suelto en la pantalla"], ["Ir a otra página", "Link", "Botón que solo navega"], ["Crear desde una lista larga", "Floating action", "Un botón al final de la lista"], ["Agregar a una lista o a un grupo que crece", "Add button, centrado debajo", "Una secundaria a todo el ancho"]] },
 	rules: ["Una pantalla tiene una sola primaria: es su camino principal (One main path).", "La etiqueta es un verbo con lo que hace: Guardar, Crear, Eliminar. Nada de \"Aceptar\" o \"Sí\".", "Dos botones juntos como respuestas de una decisión son el par de decisiones: la primaria a la derecha y arriba cuando se apilan.", "Un botón desactivado explica por qué cerca de él; si no se puede explicar, mejor no mostrarlo.", "El botón flotante es el único botón con sombra fuera de una barra: sube porque tapa la lista.", "Un enlace dentro de texto corrido siempre lleva su línea: el acento no llega a 3:1 contra el texto en ningún acento y modo (WCAG 1.4.1). Suelto la omite porque su posición ya dice que es un enlace."]
 };
