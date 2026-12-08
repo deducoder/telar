@@ -258,6 +258,10 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 .t-place .t-btn>.t-ico{width:20px;height:20px}
 .t-btn--icon{padding:0 24px 0 20px}
 .t-btn--small{min-height:44px;padding:0 20px}
+/* The add button: «Agregar…» as a small tertiary with its «+», centered under what grows; a long label breaks into centered lines and the «+» stays on the first, right before its first word */
+.t-add{display:flex;justify-content:center}
+.t-add>.t-btn{display:inline-block;max-width:100%;white-space:normal;text-align:center;padding-block:9px}
+.t-add>.t-btn>.t-ico{vertical-align:top;margin-right:8px}
 /* Icon button variants */
 .t-iconbtn--plain{background:none;color:var(--text)}
 .t-iconbtn--plain.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-iconbtn--plain:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 6%,transparent)}}

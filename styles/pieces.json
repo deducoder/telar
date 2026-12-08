@@ -1,5 +1,6 @@
 {
 	"t-actsheet": "public",
+	"t-add": "public",
 	"t-affix": "public",
 	"t-affix--end": "public",
 	"t-area": "internal",
