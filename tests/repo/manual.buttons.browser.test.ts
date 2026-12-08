@@ -25,3 +25,22 @@ describe('the sheet of «How many» in Buttons of the manual', () => {
 		}
 	}, 60000);
 });
+
+describe('the bottom action in Buttons of the manual', () => {
+	it('rests at the foot of each of its four screens, 24 from the bottom, and only the waiting one turns into its wait', async () => {
+		const page = await openManual('components/buttons', PHONE);
+		try {
+			for (const id of ['bottom-action', 'bottom-action-quiet', 'bottom-action-busy', 'bottom-action-disabled']) {
+				const stage = page.raw.locator(`[data-demo="${id}"] [data-stage]`);
+				await stage.scrollIntoViewIfNeeded();
+				const [box, action] = await Promise.all([stage.boundingBox(), stage.locator('.t-actionbar > .t-btn').boundingBox()]);
+				expect(Math.round(box!.y + box!.height - (action!.y + action!.height)), id).toBe(24);
+			}
+			await page.raw.waitForSelector('[data-demo="bottom-action-busy"] .t-actionbar > .t-btn.is-busy .t-spin');
+			expect(await page.raw.locator('[data-demo="bottom-action-quiet"] .t-actionbar > a.is-quiet[href]').count()).toBe(1);
+			expect(await page.raw.locator('[data-demo="bottom-action-disabled"] .t-actionbar > button:disabled').count()).toBe(1);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});

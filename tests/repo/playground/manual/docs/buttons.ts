@@ -93,6 +93,19 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "bottom-action",
+			level: 2,
+			title: "Bottom action",
+			blocks: [
+				{ type: 'text', text: "La única primaria de una pantalla pública, fija al pie (<code>t-actionbar</code>, <code>BottomAction</code>): primaria de bloque centrada hasta 432, con su sombra, a 24 del fondo o del área segura, en la misma línea que la barra de pestañas. La pantalla deja el último elemento de la lista 24 arriba de ella." },
+				{ type: 'demo', id: "bottom-action", piece: "Button", screen: 360, caption: "Normal: lleva a su destino, también sin JavaScript." },
+				{ type: 'demo', id: "bottom-action-quiet", piece: "Button", screen: 360, caption: "Quieta: a la mitad y sin sombra, pero responde; un lugar cerrado que aún deja ver lo elegido." },
+				{ type: 'demo', id: "bottom-action-busy", piece: "Button", screen: 360, caption: "Esperando: no acepta otro toque y, pasados 300 ms, muestra el indicador; con menos movimiento, sin girar." },
+				{ type: 'demo', id: "bottom-action-disabled", piece: "Button", screen: 360, caption: "Deshabilitada: a la mitad, sin sombra, y no responde." },
+				{ type: 'rules', items: ["Es la única primaria de la pantalla: ninguna otra primaria la acompaña.", "Nunca a 16 del fondo: quedaría más abajo que las otras barras de Telar.", "Nunca sobre una franja que llega al borde: tiñe la barra de Safari y tapa contenido."] },
+			]
+		},
+		{
 			id: "decision-pair",
 			level: 2,
 			title: "Decision pair",
@@ -128,6 +141,6 @@ export const docs: Docs = {
 			]
 		},
 	],
-	which: { head: ["Need", "Use", "Not"], rows: [["La acción que completa la pantalla", "Primary, una sola por pantalla", "Dos primarias juntas"], ["Una acción de apoyo que se ve sin competir con la principal", "Tonal", "Una segunda primaria"], ["Una salida o alternativa a la principal", "Secondary", "Primary en gris"], ["Una acción menor o repetida en una lista", "Tertiary (Text o icono sin relleno) o Small", "Primary en cada fila"], ["Quitar algo", "Text danger que abre una confirmación; Destructive dentro de ella", "Destructive suelto en la pantalla"], ["Ir a otra página", "Link", "Botón que solo navega"], ["Crear desde una lista larga", "Floating action", "Un botón al final de la lista"], ["Agregar a una lista o a un grupo que crece", "Add button, centrado debajo", "Una secundaria a todo el ancho"]] },
+	which: { head: ["Need", "Use", "Not"], rows: [["La acción que completa la pantalla", "Primary, una sola por pantalla", "Dos primarias juntas"], ["Una acción de apoyo que se ve sin competir con la principal", "Tonal", "Una segunda primaria"], ["Una salida o alternativa a la principal", "Secondary", "Primary en gris"], ["Una acción menor o repetida en una lista", "Tertiary (Text o icono sin relleno) o Small", "Primary en cada fila"], ["Quitar algo", "Text danger que abre una confirmación; Destructive dentro de ella", "Destructive suelto en la pantalla"], ["Ir a otra página", "Link", "Botón que solo navega"], ["Crear desde una lista larga", "Floating action", "Un botón al final de la lista"], ["La acción principal de una pantalla pública", "Bottom action, fija al pie", "Un botón propio al final del contenido"], ["Agregar a una lista o a un grupo que crece", "Add button, centrado debajo", "Una secundaria a todo el ancho"]] },
 	rules: ["Una pantalla tiene una sola primaria: es su camino principal (One main path).", "La etiqueta es un verbo con lo que hace: Guardar, Crear, Eliminar. Nada de \"Aceptar\" o \"Sí\".", "Dos botones juntos como respuestas de una decisión son el par de decisiones: la primaria a la derecha y arriba cuando se apilan.", "Un botón desactivado explica por qué cerca de él; si no se puede explicar, mejor no mostrarlo.", "El botón flotante es el único botón con sombra fuera de una barra: sube porque tapa la lista.", "Un enlace dentro de texto corrido siempre lleva su línea: el acento no llega a 3:1 contra el texto en ningún acento y modo (WCAG 1.4.1). Suelto la omite porque su posición ya dice que es un enlace."]
 };
