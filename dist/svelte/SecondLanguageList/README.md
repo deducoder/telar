@@ -7,6 +7,7 @@ Los nombres de una lista editable en un segundo idioma: un campo por fila de la 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `source` | `{ id: string; name: string }[]` | obligatorio | |
+| `values` | `Record<string, string>` | obligatorio | enlazable |
 | `label` | `string` | obligatorio | |
 | `help` | `string` | | |
 
@@ -18,4 +19,4 @@ Los nombres de una lista editable en un segundo idioma: un campo por fila de la 
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/SecondLanguageList.svelte.test.ts` | un campo por fila de la lista principal en su orden, con el nombre principal de ejemplo, y sin agregar, quitar ni mover (jsdom) |
+| `tests/SecondLanguageList.svelte.test.ts` | un campo por fila de la lista principal en su orden, con el nombre principal de ejemplo, sin agregar, quitar ni mover, y cómo sigue a la lista principal sin perder lo escrito en cada fila (jsdom) |

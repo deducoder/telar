@@ -42,3 +42,72 @@ describe('a list in a second language', () => {
 		expect(document.querySelectorAll('button, .t-grip, .t-add')).toHaveLength(0);
 	});
 });
+
+describe('a list in a second language next to its main list', () => {
+	const type = (field: HTMLInputElement, text: string) => {
+		field.value = text;
+		field.dispatchEvent(new Event('input', { bubbles: true }));
+		flushSync();
+	};
+
+	it('follows the rows that are added, removed and moved in the main list, and keeps what was written in each row', async () => {
+		const { default: EditableList } = await import('../../EditableList/EditableList.svelte');
+		const state = $state({ rows: source.map((row) => ({ ...row })), values: {} as Record<string, string> });
+		const main = document.createElement('div');
+		const second = document.createElement('div');
+		document.body.append(main, second);
+		const texts = { nameLabel: 'Nombre', moveLabel: 'Mover', removeLabel: 'Quitar', addLabel: 'Agregar', help: '', announce: () => '' };
+		const one = mount(EditableList, {
+			target: main,
+			props: {
+				...texts,
+				get rows() {
+					return state.rows;
+				},
+				set rows(rows) {
+					state.rows = rows;
+				}
+			} as never
+		});
+		cmp = mount(SecondLanguageList, {
+			target: second,
+			props: {
+				label: 'Nombre en inglés',
+				get source() {
+					return state.rows;
+				},
+				get values() {
+					return state.values;
+				},
+				set values(values) {
+					state.values = values;
+				}
+			} as never
+		});
+		flushSync();
+		const translated = () => [...second.querySelectorAll<HTMLInputElement>('input.t-input')];
+		const shown = () => translated().map((field) => `${field.placeholder}:${field.value}`);
+
+		type(translated()[0], 'Small');
+		type(translated()[2], 'Large');
+		expect(state.values).toEqual({ a: 'Small', c: 'Large' });
+
+		main.querySelector<HTMLButtonElement>('.t-add > .t-btn')!.click();
+		flushSync();
+		expect(shown()).toEqual(['Chico:Small', 'Mediano:', 'Grande:Large', ':']);
+
+		main.querySelectorAll<HTMLButtonElement>('.t-rep-row > .t-iconbtn')[1].click();
+		flushSync();
+		expect(shown()).toEqual(['Chico:Small', 'Grande:Large', ':']);
+
+		state.rows = [state.rows[1], state.rows[0], state.rows[2]];
+		flushSync();
+		expect(shown()).toEqual(['Grande:Large', 'Chico:Small', ':']);
+		unmount(one);
+	});
+
+	it('shows what is already written for each row', () => {
+		render({ values: { b: 'Medium' } });
+		expect(fields().map((field) => field.value)).toEqual(['', 'Medium', '']);
+	});
+});
