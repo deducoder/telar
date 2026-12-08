@@ -14,6 +14,10 @@
 		error: string;
 		/** The product sets it when the form is sent, so the error shows even if the second field was never left. */
 		submitted?: boolean;
+		/** The name the start is sent with in its form, also without JavaScript. */
+		startName?: string;
+		/** The name the end is sent with in its form, also without JavaScript. */
+		endName?: string;
 		type?: HTMLInputAttributes['type'];
 		/** Optional icon drawn inside both fields. */
 		icon?: Snippet;
@@ -27,6 +31,8 @@
 		separator,
 		error,
 		submitted = false,
+		startName,
+		endName,
 		type = 'text',
 		icon
 	}: Props = $props();
@@ -59,6 +65,7 @@
 					class="t-input"
 					class:is-error={shown}
 					{type}
+					name={startName}
 					bind:value={start}
 					aria-label={startLabel}
 					aria-invalid={shown ? 'true' : undefined}
@@ -69,6 +76,7 @@
 					class="t-input"
 					class:is-error={shown}
 					{type}
+					name={endName}
 					bind:value={end}
 					aria-label={endLabel}
 					aria-invalid={shown ? 'true' : undefined}

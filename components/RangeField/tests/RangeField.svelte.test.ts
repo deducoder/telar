@@ -141,3 +141,13 @@ describe('RangeField', () => {
 		expect(help()).toHaveLength(0);
 	});
 });
+
+describe('RangeField in a form', () => {
+	it('sends the start and the end with their names in the form that holds it', () => {
+		const form = document.createElement('form');
+		document.body.append(form);
+		cmp = mount(RangeField, { target: form, props: { startLabel: 'Desde', endLabel: 'Hasta', separator: 'a', error: 'x', start: '09:00', end: '11:00', startName: 'desde', endName: 'hasta' } });
+		const data = new FormData(form);
+		expect([data.get('desde'), data.get('hasta')]).toEqual(['09:00', '11:00']);
+	});
+});

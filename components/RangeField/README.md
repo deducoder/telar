@@ -13,6 +13,8 @@ Dos campos para un inicio y un final, con un solo error cuando el final va antes
 | `separator` | `string` | obligatorio | |
 | `error` | `string` | obligatorio | |
 | `submitted` | `boolean` | `false` | |
+| `startName` | `string` | | |
+| `endName` | `string` | | |
 | `type` | `HTMLInputAttributes['type']` | `'text'` | |
 
 ## Snippets
@@ -29,5 +31,6 @@ Dos campos para un inicio y un final, con un solo error cuando el final va antes
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/RangeField.svelte.test.ts` | los dos campos y cuándo aparece o se quita el error (jsdom) |
+| `tests/RangeField.svelte.test.ts` | los dos campos, cuándo aparece o se quita el error y que viajan con su formulario (jsdom) |
+| `tests/RangeField.server.test.ts` | dibujado en el servidor, el inicio y el final llevan su nombre y su valor, para enviarse sin JavaScript |
 | `tests/RangeField.browser.test.ts` | a 320 px, la hora de un campo sin ícono se ve completa y uno con ícono conserva su espacio (navegador real) |
