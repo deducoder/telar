@@ -865,6 +865,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Switch, check, radio | `t-switch`, `t-check`, `t-radio` |
 | Check with its text | `t-checkline` |
 | Choice row | `t-choice` |
+| Card that opens fields | `t-opens`, `t-opens-fields` |
 | Legal text | `t-legal`, `t-legal-date` |
 | Pill | `t-pill`, `t-pills--scroll`, `t-pills--follow` |
 | Row that sells | `t-row--sell`, `t-row-b`, `t-row-n`, `t-row-tags`, `t-row-price`, `t-thumb-empty`, `t-iconbtn--primary` |
