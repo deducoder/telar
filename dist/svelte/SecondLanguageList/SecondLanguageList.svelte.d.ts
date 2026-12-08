@@ -10,6 +10,8 @@ interface Props {
     values: Record<string, string>;
     /** The label of every field, e.g. «Nombre en inglés». */
     label: string;
+    /** The name each field is sent with in its form, also without JavaScript: once per row, in the order of the main list. */
+    name?: string;
     /** An error of the product on a row, by its id: its field turns red and the text goes in a line under it. */
     errors?: Record<string, string>;
     /** The line under a row with an error, from its position (1 is the first) and the text of its error, like «Fila 2: falta el
