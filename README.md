@@ -360,6 +360,8 @@ La fila que se arrastra se levanta como un marco redondeado de 8 alrededor de su
 import Fab from "telar/components/Fab.svelte";
 ```
 
+Obsoleto: crear va en la cabecera de la pestaña (`TabScreen` con `actions`, solo o en `t-headpill`). Sigue funcionando igual hasta v0.12.0, que lo quita; en desarrollo avisa en la consola una vez.
+
 Textos del producto: `label` (nombre accesible) e `icon` (el path del icono, de la iconografía de los tokens).
 
 Acepta los atributos de un `button`. Con `href` (y `target`, opcional) es un enlace `<a>` con el mismo aspecto y el mismo pliegue, para abrir otra pantalla sin script. Se pliega al bajar y se extiende al subir: su forma son tres piezas (`t-fab-l`, `t-fab-m`, `t-fab-r`) que solo se mueven con `transform`, el botón no lleva borde, así que las piezas cubren toda su caja: plegado es un círculo de 56 por 56 con el ícono al centro, y extendido conserva su alto de 56; el botón conserva su ancho en el layout y el componente fija `--t-fold` y `--t-span` con sus propias medidas. `withTabBar` lo sube sobre la barra de pestañas y `hidden` lo quita mientras se ve la barra de resumen.
