@@ -312,7 +312,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 .t-switch:checked:disabled::after{background:var(--surface)}
 .t-switch.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-switch:checked.is-focus{outline-color:var(--accent)}
-.t-choice.is-off{cursor:default;color:var(--text-muted)}
+.t-choice.is-off{cursor:default;opacity:.5}
 .t-swatches{display:grid;grid-template-columns:repeat(5,44px);justify-content:space-between;gap:12px 0}
 .t-swatch{width:44px;height:44px;padding:0;border:0;border-radius:999px;cursor:pointer}
 /* The ring uses the Secondary outline (line-strong) so it marks the choice without outweighing the color inside */

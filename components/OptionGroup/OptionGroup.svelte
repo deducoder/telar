@@ -12,6 +12,8 @@
 		font?: string;
 		/** Rows: the text at the right, like a price or "14 días". */
 		trailing?: string;
+		/** Rows: why a disabled option cannot be chosen, said at the right instead of its trailing text. */
+		reason?: string;
 	}
 
 	interface Props {
@@ -77,7 +79,7 @@
 			<label class="t-choice" class:is-off={o.disabled}>
 				<input type="radio" class="t-radio" name={name ?? uid} value={o.value} checked={o.value === value} disabled={o.disabled} onchange={() => choose(o)} />
 				<span>{o.label}</span>
-				{#if o.trailing}<span class="x">{o.trailing}</span>{/if}
+				{#if o.disabled && o.reason}<span class="x">{o.reason}</span>{:else if o.trailing}<span class="x">{o.trailing}</span>{/if}
 			</label>
 		{/each}
 	</div>

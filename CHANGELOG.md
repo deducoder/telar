@@ -12,6 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- `OptionGroup` con `reason` en cada opción de `rows`: una opción con `disabled` dice por qué no se puede elegir, a la derecha, en lugar de su `trailing`.
 - El botón de agregar (`t-add`): «Agregar…» como terciaria chica con el «+», centrada debajo de una lista o de un grupo que crece; una etiqueta larga baja de línea y sigue centrada.
 - `AddButton`: el botón de agregar como componente. Recibe `label`, agrega con `onclick` o lleva a agregar con `href`, también sin JavaScript, y no agrega con `disabled`.
 - `FlowScreen` con `notice`: el aviso del producto va en la cabecera, 8 debajo del título, o 8 debajo de la frase si la hay, y los campos siguen 20 debajo del aviso; sin `title` no se dibuja. Su lugar (`t-flow-notice`) es público: un producto que usa solo las clases lo escribe dentro de `div.t-flow-head`, después del `h1` y de la `p`.
@@ -42,6 +43,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- Una opción que no está disponible en una elección en filas (`t-choice.is-off`) va a la mitad.
+  - Antes: su texto pasaba a gris (`--text-muted`) y la fila conservaba su fondo.
+  - Después: toda la fila, con su radio y su detalle, va a media intensidad, como los demás controles deshabilitados.
+  - Revisa: nada, si el producto no pinta su propia fila apagada encima de `is-off`.
 - `Identity` sin foto muestra solo el nombre y la línea.
   - Antes: sin `image` ni `upload` dibujaba una imagen vacía de 120 arriba del nombre.
   - Después: no dibuja círculo ni imagen; el nombre queda arriba y la línea 8 debajo. Con foto, o con `upload` donde el dueño la cambia, se ve igual.

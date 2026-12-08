@@ -219,3 +219,11 @@ describe('OptionGroup tiles with typefaces', () => {
 		expect(document.querySelectorAll<HTMLElement>('.t-tile b')[2].hasAttribute('style')).toBe(false);
 	});
 });
+
+describe('OptionGroup kind="rows" with an option that is not available', () => {
+	it('says why at the right of its row', () => {
+		render({ kind: 'rows', options: [{ value: 'a', label: 'Envío', trailing: '$50' }, { value: 'b', label: 'Recoger', disabled: true, reason: 'Cerrado hoy', trailing: '$0' }], value: 'a' });
+		const off = document.querySelector('.t-choice.is-off')!;
+		expect(off.querySelector('.x')!.textContent).toBe('Cerrado hoy');
+	});
+});
