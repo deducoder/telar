@@ -356,6 +356,16 @@ Agregar mete una fila al final con el foco en su nombre (`onadd`). Quitar es al 
 
 La fila que se arrastra se levanta como un marco redondeado de 8 alrededor de sus campos (`.is-lifted`): fondo de la página, contorno de 1 px en `--line` y radio de 24, con la sombra de `--elevation` en claro y solo el contorno en oscuro. Los campos conservan su propio relleno, así que se distinguen en los dos modos; el marco no mueve a las demás filas y, si la fila tiene un error, lo envuelve también.
 
+### SecondLanguageList
+
+```js
+import SecondLanguageList from "telar/components/SecondLanguageList.svelte";
+```
+
+Textos del producto: `label` (el nombre de cada campo, como "Nombre en inglés") y `help` (opcional; la ayuda bajo la lista).
+
+Son los nombres de una `EditableList` en un segundo idioma: `source` recibe las filas de la lista principal y hay un campo de nombre por cada una, en su orden, con el nombre principal como texto de ejemplo mientras está vacío. No tiene agregar, quitar ni mover: el orden, cuántas filas hay y lo demás de cada fila los manda la lista principal. El selector de idioma lo pone el producto.
+
 ### Fab
 
 ```js
