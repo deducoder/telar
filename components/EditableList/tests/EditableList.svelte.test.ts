@@ -37,7 +37,7 @@ function render(props: Record<string, unknown> = {}) {
 
 const rows = () => [...document.querySelectorAll<HTMLElement>('.t-rep > .t-rep-row')];
 const names = () => rows().map((row) => row.querySelector<HTMLInputElement>('input.t-input')!.value);
-const add = () => document.querySelector<HTMLButtonElement>('.t-rep > .t-btn')!;
+const add = () => document.querySelector<HTMLButtonElement>('.t-rep > .t-add > .t-btn')!;
 const live = () => document.querySelector<HTMLElement>('[aria-live="polite"]')!;
 const key = (el: Element, name: string) => {
 	el.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
@@ -60,14 +60,15 @@ describe('EditableList', () => {
 		expect(remove.getAttribute('aria-label')).toBe('Remove');
 	});
 
-	it('ends with the add button, secondary small with icon, and the help under the list', () => {
+	it('ends with the add button of Telar (t-add), tertiary small with icon, and the help under the list', () => {
 		render();
 		const button = add();
-		expect(button.classList.contains('t-btn--secondary')).toBe(true);
+		expect(button.closest('.t-add')).not.toBeNull();
+		expect(button.classList.contains('t-btn--text')).toBe(true);
 		expect(button.classList.contains('t-btn--small')).toBe(true);
 		expect(button.classList.contains('t-btn--icon')).toBe(true);
 		expect(button.textContent).toContain('Add answer');
-		expect(document.querySelector('.t-rep')!.lastElementChild).toBe(button);
+		expect(document.querySelector('.t-rep')!.lastElementChild).toBe(button.closest('.t-add'));
 		expect(document.querySelector('.t-rep + .t-help')!.textContent).toBe('The first one is chosen. Up to 12.');
 	});
 

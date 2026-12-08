@@ -11,8 +11,8 @@
 		checks: {
 			'With items': '.t-rep > .t-rep-row .t-affix > .pre',
 			'With error': '.t-rep .t-help--error',
-			'Empty': '.t-rep > button.t-btn--icon:only-child',
-			'At maximum': '.t-rep > button.t-btn--icon:disabled, .t-rep > button.t-btn--icon[aria-disabled="true"]'
+			'Empty': '.t-rep > .t-add:only-child',
+			'At maximum': '.t-rep > .t-add > button:disabled'
 		}
 	};
 </script>

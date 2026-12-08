@@ -43,6 +43,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- El botón de agregar de `EditableList` va centrado bajo la lista.
+  - Antes: era un botón secundario chico con «+» a todo el ancho de la lista.
+  - Después: es el botón de agregar de Telar (`AddButton`, `t-add`): terciario chico con «+», centrado debajo de la última fila; al llegar a `max` sigue deshabilitado.
+  - Revisa: nada, si el producto no buscaba el botón como `.t-rep > .t-btn`; ahora está en `.t-rep > .t-add`.
 - `Identity` sin foto muestra solo el nombre y la línea.
   - Antes: sin `image` ni `upload` dibujaba una imagen vacía de 120 arriba del nombre.
   - Después: no dibuja círculo ni imagen; el nombre queda arriba y la línea 8 debajo. Con foto, o con `upload` donde el dueño la cambia, se ve igual.

@@ -31,6 +31,7 @@ Lista de filas de campos que se agregan, se quitan y se ordenan: un nombre y, si
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Grip`: el asa para ordenar
+- `AddButton`: el botón de agregar, centrado bajo la lista
 - `shared/drag-bounds`: mantiene la fila arrastrada dentro de su lista
 
 ## Tests
@@ -39,4 +40,4 @@ Lista de filas de campos que se agregan, se quitan y se ordenan: un nombre y, si
 |---|---|
 | `tests/EditableList.svelte.test.ts` | las filas, agregar, quitar, ordenar, la variante sin monto y el envío con su formulario (jsdom) |
 | `tests/EditableList.server.test.ts` | dibujada en el servidor, cada campo con su nombre y su valor, para enviarse sin JavaScript |
-| `tests/EditableList.browser.test.ts` | el arrastre y qué pasa si la lista desaparece durante uno |
+| `tests/EditableList.browser.test.ts` | el botón de agregar centrado bajo la lista, el arrastre y qué pasa si la lista desaparece durante uno |

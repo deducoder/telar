@@ -4,16 +4,19 @@ import { closeHarness, openFixture, behaviorThemes } from '../../../tests/repo/b
 afterAll(closeHarness);
 
 describe('EditableList in a real browser', () => {
-	it('keeps the amount at 96 on the phone and in the panel of 560, and the add button at the width of the list', async () => {
+	it('keeps the amount at 96 on the phone and in the panel of 560, and the add button centered under the list', async () => {
 		for (const panel of ['328', '560']) {
 			for (const theme of behaviorThemes) {
 				const page = await openFixture('EditableListFixture', { theme, props: { panel } });
 				try {
 					const amount = await page.rect('.t-rep-row:nth-of-type(1) .t-affix');
 					const list = await page.rect('.t-rep');
-					const add = await page.rect('.t-rep > .t-btn');
+					const add = await page.rect('.t-rep > .t-add > .t-btn');
 					expect(amount.width, `${panel} ${theme}`).toBe(96);
-					expect(Math.round(add.width), `${panel} ${theme}`).toBe(Math.round(list.width));
+					expect(add.width, `${panel} ${theme}`).toBeLessThan(list.width);
+					expect(Math.abs(add.left + add.width / 2 - (list.left + list.width / 2)), `${panel} ${theme}`).toBeLessThan(1);
+					const last = await page.evaluate<number>(`[...document.querySelectorAll('.t-rep > .t-rep-row')].pop().getBoundingClientRect().bottom`);
+					expect(add.top, `${panel} ${theme}`).toBeGreaterThanOrEqual(last);
 					const grip = await page.rect('.t-rep-row .t-grip');
 					expect([grip.width, grip.height]).toEqual([44, 44]);
 				} finally {
@@ -81,7 +84,7 @@ describe('EditableList in a real browser', () => {
 			page.raw.evaluate(() => {
 				const row = [...document.querySelectorAll<HTMLElement>('.t-rep-row')].find((r) => r.style.transform)!;
 				const error = row.nextElementSibling?.classList.contains('t-help--error') ? (row.nextElementSibling as HTMLElement) : null;
-				const add = document.querySelector<HTMLElement>('.t-rep > .t-btn')!;
+				const add = document.querySelector<HTMLElement>('.t-rep > .t-add')!;
 				const box = row.getBoundingClientRect();
 				const errorBox = error?.getBoundingClientRect();
 				return { top: box.top, bottom: box.bottom, errorTop: errorBox?.top ?? null, errorBottom: errorBox?.bottom ?? null, addTop: add.getBoundingClientRect().top };
@@ -124,7 +127,7 @@ describe('EditableList in a real browser', () => {
 			it(`lifts the dragged row as a rounded frame of 8 around its fields, in ${theme}, held by ${touch ? 'a finger' : 'the pointer'}`, async () => {
 				const page = await openFixture('EditableListFixture', { theme, touch, props: { errorOn: 'r2' } });
 				try {
-					const before = await page.raw.evaluate(() => [...document.querySelectorAll('.t-rep-row, .t-rep > .t-help--error, .t-rep > .t-btn')].map((n) => n.getBoundingClientRect().top));
+					const before = await page.raw.evaluate(() => [...document.querySelectorAll('.t-rep-row, .t-rep > .t-help--error, .t-rep > .t-add')].map((n) => n.getBoundingClientRect().top));
 					const grip = await page.rect('.t-rep-row:nth-of-type(2) .t-grip');
 					const at = { x: grip.left + grip.width / 2, y: grip.top + grip.height / 2 };
 					const ys = [at.y - 4, at.y - 8, at.y - 12];
@@ -180,7 +183,7 @@ describe('EditableList in a real browser', () => {
 								probe.remove();
 								return c;
 							})(),
-							tops: [...document.querySelectorAll('.t-rep-row, .t-rep > .t-help--error, .t-rep > .t-btn')].map((n) => n.getBoundingClientRect().top)
+							tops: [...document.querySelectorAll('.t-rep-row, .t-rep > .t-help--error, .t-rep > .t-add')].map((n) => n.getBoundingClientRect().top)
 						};
 					});
 					expect(held.rowBg).toBe('rgba(0, 0, 0, 0)');
