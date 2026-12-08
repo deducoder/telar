@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 function render(props: Record<string, unknown> = {}) {
-	const state = $state({ start: '09:00', end: '08:00', submitted: false, ...props });
+	const state = $state({ start: '09:00', end: '08:00', submitted: false, invalid: undefined as string | undefined, ...props });
 	cmp = mount(RangeField, {
 		target: document.body,
 		props: {
@@ -34,6 +34,9 @@ function render(props: Record<string, unknown> = {}) {
 			},
 			get submitted() {
 				return state.submitted as boolean;
+			},
+			get invalid() {
+				return state.invalid;
 			}
 		} as never
 	});
@@ -140,6 +143,35 @@ describe('RangeField', () => {
 		leave(1);
 		expect(help()).toHaveLength(0);
 	});
+});
+
+describe('RangeField marked wrong by the product', () => {
+	const OVERLAP = 'Se encima con el turno de 10:00 a 14:00';
+
+	it('turns both fields red and puts the message of the product in one line under them', () => {
+		render({ start: '09:00', end: '11:00', invalid: OVERLAP });
+		expect(inputs().map((i) => i.classList.contains('is-error'))).toEqual([true, true]);
+		expect(inputs().map((i) => i.getAttribute('aria-invalid'))).toEqual(['true', 'true']);
+		expect(help()).toHaveLength(1);
+		expect(help()[0].textContent).toBe(OVERLAP);
+		expect(inputs().map((i) => i.getAttribute('aria-describedby'))).toEqual([help()[0].id, help()[0].id]);
+	});
+
+	it('says the message of the product when the range is also inverted', () => {
+		render({ start: '09:00', end: '08:00', invalid: OVERLAP, submitted: true });
+		expect(help()).toHaveLength(1);
+		expect(help()[0].textContent).toBe(OVERLAP);
+	});
+
+	it('goes back to normal when the product stops marking it', () => {
+		const state = render({ start: '09:00', end: '11:00', invalid: OVERLAP });
+		state.invalid = undefined;
+		flushSync();
+		expect(inputs().map((i) => i.classList.contains('is-error'))).toEqual([false, false]);
+		expect(inputs().map((i) => i.getAttribute('aria-invalid'))).toEqual([null, null]);
+		expect(help()).toHaveLength(0);
+	});
+
 });
 
 describe('RangeField in a form', () => {

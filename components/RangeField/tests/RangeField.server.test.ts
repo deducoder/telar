@@ -9,4 +9,9 @@ describe('RangeField rendered on the server', () => {
 		expect(body).toMatch(/<input[^>]*name="hasta"[^>]*value="11:00"|<input[^>]*value="11:00"[^>]*name="hasta"/);
 	});
 
+	it('draws the error of the product already marked', () => {
+		const body = render(RangeField, { props: { startLabel: 'Desde', endLabel: 'Hasta', separator: 'a', error: 'x', start: '09:00', end: '11:00', invalid: 'Se encima con otro turno' } }).body;
+		expect(body.match(/aria-invalid="true"/g)).toHaveLength(2);
+		expect(body).toContain('Se encima con otro turno');
+	});
 });

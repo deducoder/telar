@@ -14,6 +14,8 @@
 		error: string;
 		/** The product sets it when the form is sent, so the error shows even if the second field was never left. */
 		submitted?: boolean;
+		/** What is wrong for a reason only the product knows, such as two shifts that overlap. While it is set, both fields are red and it is the message under them, over `error`. */
+		invalid?: string;
 		/** The name the start is sent with in its form, also without JavaScript. */
 		startName?: string;
 		/** The name the end is sent with in its form, also without JavaScript. */
@@ -31,6 +33,7 @@
 		separator,
 		error,
 		submitted = false,
+		invalid,
 		startName,
 		endName,
 		type = 'text',
@@ -52,7 +55,8 @@
 
 	// Only an end before the start is wrong: an end equal to the start is a range of one day or one amount, and any other rule is the product's
 	const wrong = $derived(!!start && !!end && after(start, end));
-	const shown = $derived(wrong && (left || submitted));
+	const shown = $derived(!!invalid || (wrong && (left || submitted)));
+	const message = $derived(invalid || error);
 </script>
 
 <div class="t-range">
@@ -89,6 +93,6 @@
 </div>
 {#if shown}
 	<span class="t-help t-help--error" id="{uid}-error">
-		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CANCEL} /></svg>{error}
+		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CANCEL} /></svg>{message}
 	</span>
 {/if}
