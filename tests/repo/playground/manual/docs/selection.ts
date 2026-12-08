@@ -81,6 +81,17 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "fields-that-open",
+			level: 2,
+			title: "Fields that open",
+			blocks: [
+				{ type: 'text', text: "Cuando una opción o un interruptor pide más datos, va en su propia tarjeta (<code>t-opens</code>) y sus campos viven dentro, debajo de su línea, en un <code>fieldset</code> dentro de <code>t-opens-fields</code>. La opción elegida crece con un solo borde del acento, el de la tarjeta. Al elegir otra opción o apagar el interruptor, los campos se van de inmediato y no se envían. Al abrirse, la tarjeta toma su tamaño de una vez y los campos entran con el movimiento de Telar, sin animación con movimiento reducido: Telar no anima el tamaño. Las tarjetas seguidas dentro de un campo (<code>t-field</code>) van a 8 entre sí. Para que los campos cerrados no se envíen, la página carga <code>hold.js</code>: sin JavaScript se ocultan igual, pero el navegador los envía." },
+				{ type: 'demo', id: "fields-that-open-option", piece: "Choice", caption: "Una opción elegida con sus campos; otra con los suyos, cerrada; y una sin campos." },
+				{ type: 'demo', id: "fields-that-open-switch", piece: "Switch", caption: "Un interruptor con campos en su tarjeta y, aparte, el grupo de los que solo se encienden o apagan." },
+				{ type: 'rules', items: ["Lo que abre campos va en su propia tarjeta, y sus campos viven dentro de ella.", "Los interruptores que solo se encienden o apagan pueden compartir grupo.", "Nunca dos bordes del acento uno dentro de otro.", "Nunca los campos debajo de toda la lista de opciones: no se sabe cuál opción los pidió.", "Nunca un interruptor con campos dentro del grupo de otros interruptores."] },
+			]
+		},
+		{
 			id: "swatch",
 			level: 2,
 			title: "Swatch",

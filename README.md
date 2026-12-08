@@ -114,6 +114,8 @@ En Safari del iPhone basta con `telar.css` para el menú. Chrome en Android nece
 
 Cópialo desde `node_modules/telar/dist/svelte/shared/hold.js`, o impórtalo con `telar/hold.js` desde tu empaquetador. Firefox para Android no está cubierto.
 
+`hold.js` también deja fuera del formulario los campos cerrados de una tarjeta que abre campos (`t-opens`): deshabilita su `fieldset` mientras su opción o su interruptor está apagado. Sin JavaScript los campos se ocultan igual, pero el navegador los envía.
+
 ## Components
 
 Importa cada componente por su ruta pública, como se muestra en cada entrada. Lo que se lee llega del producto por una prop o un snippet, así que el producto lo escribe en su idioma. Solo tres traen algún texto por omisión, en español, que el producto puede cambiar: `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`) y `Stepper` (`removeLabel`). Cada entrada nombra los textos que hay que pasar; lo demás es opcional. Las piezas solo CSS no tienen componente: se usan con sus clases `t-*`, como dice la sección de piezas solo CSS al final, que nombra las excepciones.
@@ -865,6 +867,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Switch, check, radio | `t-switch`, `t-check`, `t-radio` |
 | Check with its text | `t-checkline` |
 | Choice row | `t-choice` |
+| Card that opens fields | `t-opens`, `t-opens-fields` |
 | Legal text | `t-legal`, `t-legal-date` |
 | Pill | `t-pill`, `t-pills--scroll`, `t-pills--follow` |
 | Row that sells | `t-row--sell`, `t-row-b`, `t-row-n`, `t-row-tags`, `t-row-price`, `t-thumb-empty`, `t-iconbtn--primary` |

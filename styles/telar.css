@@ -224,6 +224,20 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 .t-choice>span{flex:1;min-width:0}
 .t-choice .x{flex:none;font:400 15px/20px var(--font-text);color:var(--text-muted)}
 
+/* A card that opens fields (t-opens): an option (t-choice) or a switch (t-line) with the fields it opens inside its own card, under its
+   line. A chosen option grows with one accent border, the card's, never the row's too. Closed, its fields take no room and, with
+   hold.js, their fieldset is disabled so the form does not send them. The card takes its new size at once and the fields come in with
+   the motion of Telar, only opacity and transform (12 Motion) */
+.t-opens{display:flex;flex-direction:column;border-radius:var(--radius-card);background:var(--surface-alt);transition:box-shadow var(--motion-fast) var(--ease-out)}
+.t-opens>.t-choice,.t-opens>.t-choice:has(input:checked){background:none;box-shadow:none}
+.t-opens>.t-line{padding:0 16px}
+.t-opens:has(>.t-choice input:checked){box-shadow:inset 0 0 0 1.5px var(--accent)}
+.t-opens-fields{transition:opacity var(--motion-base) var(--ease-out),transform var(--motion-base) var(--ease-out)}
+@starting-style{.t-opens-fields{opacity:0;transform:translateY(-8px)}}
+.t-opens-fields>fieldset{margin:0;padding:0 16px 16px;border:0;display:flex;flex-direction:column;gap:16px}
+.t-opens:not(:has(>:is(.t-choice,.t-line) input:checked))>.t-opens-fields{display:none}
+@media (prefers-reduced-motion:reduce){.t-opens,.t-opens-fields{transition:none}}
+
 /* Link */
 .t-link{appearance:none;margin:0;padding:0;border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--accent);font:400 16px/24px var(--font-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:transparent;border-radius:4px;transition:color var(--motion-fast) var(--ease-out),text-decoration-color var(--motion-fast) var(--ease-out)}
 .t-link--inline{display:inline;min-height:0;font:inherit;color:var(--text);text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}

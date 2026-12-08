@@ -6,7 +6,7 @@ afterAll(closeHarness);
 type Page = Awaited<ReturnType<typeof openManual>>;
 const texts = (page: Page, selector: string) => page.raw.locator(selector).allTextContents().then((all) => all.map((one) => one.replace(/\s+/g, ' ').trim()));
 
-const SECTIONS = ['Pill and segmented', 'Common choices', 'Segmented in a form', 'Scrolling pills', 'Switch', 'Check and radio', 'Choice row', 'With a second line', 'Swatch', 'Days of the week', 'Which one', 'Rules'];
+const SECTIONS = ['Pill and segmented', 'Common choices', 'Segmented in a form', 'Scrolling pills', 'Switch', 'Check and radio', 'Choice row', 'With a second line', 'Fields that open', 'Swatch', 'Days of the week', 'Which one', 'Rules'];
 
 for (const theme of behaviorThemes) {
 	describe(`a page of components as the canvas documents it: Selection (${theme})`, () => {
@@ -32,7 +32,7 @@ for (const theme of behaviorThemes) {
 			try {
 				expect((await texts(page, 'main h2, main h3')).map((one) => one.replace(/ ?#$/, ''))).toEqual(SECTIONS);
 				const levels = await page.raw.locator('main h2, main h3').evaluateAll((all) => all.map((one) => one.tagName));
-				expect(levels).toEqual(['H2', 'H3', 'H3', 'H3', 'H2', 'H2', 'H2', 'H3', 'H2', 'H2', 'H2', 'H2']);
+				expect(levels).toEqual(['H2', 'H3', 'H3', 'H3', 'H2', 'H2', 'H2', 'H3', 'H2', 'H2', 'H2', 'H2', 'H2']);
 				const ids = await page.raw.locator('main h2, main h3').evaluateAll((all) => all.map((one) => one.id));
 				expect(ids[0]).toBe('pill-and-segmented');
 				expect(new Set(ids).size).toBe(ids.length);
@@ -48,8 +48,8 @@ for (const theme of behaviorThemes) {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme });
 			try {
 				const demos = page.raw.locator('[data-demo]');
-				expect(await demos.count()).toBe(10);
-				for (let index = 0; index < 10; index++) {
+				expect(await demos.count()).toBe(12);
+				for (let index = 0; index < 12; index++) {
 					const demo = demos.nth(index);
 					expect(await demo.locator('[data-stage]').count(), `demo ${index}`).toBe(1);
 					expect(await demo.locator('[data-bar] button', { hasText: 'Ver código' }).count(), `demo ${index}`).toBe(1);
@@ -60,6 +60,8 @@ for (const theme of behaviorThemes) {
 					'Pill filtra o elige entre opciones sueltas. Segmented cambia la vista entre dos a cuatro opciones fijas.',
 					'Dos y tres opciones en un formulario.',
 					'Al inicio, deslizada hasta el final y como filtro debajo de un segmentado.',
+					'Una opción elegida con sus campos; otra con los suyos, cerrada; y una sin campos.',
+					'Un interruptor con campos en su tarjeta y, aparte, el grupo de los que solo se encienden o apagan.',
 					'Elige un color de un conjunto cerrado. El anillo, en el contorno del botón Secondary, marca el elegido sin pesar más que el color; el nombre va al lado o en su etiqueta.'
 				]);
 			} finally {
