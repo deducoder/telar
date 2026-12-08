@@ -36,7 +36,7 @@
 
 	const ADD = 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z';
 	const featured = [
-		{ name: 'Elemento destacado uno', desc: 'Descripción breve del elemento', price: '$48', tag: 'Nuevo' },
+		{ name: 'Elemento destacado uno', desc: 'Descripción breve del elemento', price: '$48', tag: '−20%' },
 		{ name: 'Elemento destacado dos', desc: 'Descripción breve del elemento', price: '$52' },
 		{ name: 'Elemento tres', desc: 'Descripción breve', price: '$40' },
 		{ name: 'Elemento cuatro', desc: 'Descripción breve', price: '$36' }

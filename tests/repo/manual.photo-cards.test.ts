@@ -33,7 +33,7 @@ const texts = (id: string) => docs.sections.find((one) => one.id === id)!.blocks
 
 describe('the Photo cards page of the manual shows the five sizes of the selling cards', () => {
 	it('goes from the grid to the large card, the horizontals, the dots and then when to use each, the screen and the text limits', () => {
-		expect(docs.sections.map((one) => one.id)).toEqual(['grid', 'featured-row', 'large-card', 'small-horizontal', 'featured-horizontal', 'position-dots', 'shapes-and-families', 'in-a-screen', 'text-limits']);
+		expect(docs.sections.map((one) => one.id)).toEqual(['grid', 'featured-row', 'large-card', 'small-horizontal', 'featured-horizontal', 'position-dots', 'marks', 'shapes-and-families', 'in-a-screen', 'text-limits']);
 	});
 
 	it('draws each size with its classes', () => {
@@ -82,5 +82,35 @@ describe('the Photo cards page of the manual shows the five sizes of the selling
 			'Nunca una descripción que pasa por encima de la acción: deja un espacio negativo extraño junto al botón.'
 		])
 			expect(docs.rules).toContain(rule);
+	});
+});
+
+describe('the Photo cards page of the manual shows the one mark over the photo', () => {
+	it('draws the five marks: before it starts, running, near the end, ended and with a discount', () => {
+		expect(demos('marks')).toEqual(['marks']);
+		const code = example('marks');
+		expect(code).toMatch(/<Badge status="scheduled" label="[^"]*\d{1,2}:\d{2}"/);
+		expect(code.match(/<TimeLeft /g)?.length).toBe(3);
+		expect(code).toMatch(/minutes=\{0\}/);
+		expect(code).toMatch(/<Badge tone="accent" label="[^"]+"/);
+		expect(code.match(/class="t-card-tag"/g)?.length).toBe(5);
+		expect(code.match(/t-card-price is-off/g)?.length).toBe(2);
+		expect(code.match(/class="t-iconbtn t-iconbtn--primary"/g)?.length).toBe(3);
+	});
+
+	it('says what is marked and what is not', () => {
+		const text = texts('marks');
+		expect(text).toMatch(/el tiempo que le queda y su descuento/);
+		expect(text).toMatch(/destacados, favoritos, temporada, nuevos/);
+		for (const rule of [
+			'Una marca por tarjeta como máximo.',
+			'Nunca el descuento en lugar del tiempo cuando hay los dos: nada avisaría que se acaba.',
+			'Nunca una pieza nueva ni colores fuera de los tokens para las marcas; nunca el descuento en verde, que ya dice «Hecho», ni el tiempo en añil, que se confunde con la acción.'
+		])
+			expect(docs.rules).toContain(rule);
+	});
+
+	it('never marks the time in the accent in any example', () => {
+		for (const id of docs.sections.flatMap((one) => demos(one.id))) expect(example(id), id).not.toMatch(/t-badge--accent">Hasta/);
 	});
 });
