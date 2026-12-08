@@ -25,6 +25,15 @@ interface Props {
     progressLabel: string;
     /** Said when the chosen file is not of an accepted type or is too big. */
     rejectedText: string;
+    /** The name the photo is sent with in its form, also without JavaScript. With it the box is the label of its file field and,
+     * with a photo, a tap chooses another instead of opening the menu. */
+    name?: string;
+    /** The label of its field in a form, above the box; it names the file field too. */
+    label?: string;
+    /** In a form, the photo cannot be changed for now. */
+    disabled?: boolean;
+    /** In a form, why it cannot be changed: it takes the place of the help. */
+    disabledReason?: string;
     onselect?: (file: File) => void;
     onremove?: () => void;
 }

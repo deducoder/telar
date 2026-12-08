@@ -28,6 +28,15 @@
 		progressLabel: string;
 		/** Said when the chosen file is not of an accepted type or is too big. */
 		rejectedText: string;
+		/** The name the photo is sent with in its form, also without JavaScript. With it the box is the label of its file field and,
+		 * with a photo, a tap chooses another instead of opening the menu. */
+		name?: string;
+		/** The label of its field in a form, above the box; it names the file field too. */
+		label?: string;
+		/** In a form, the photo cannot be changed for now. */
+		disabled?: boolean;
+		/** In a form, why it cannot be changed: it takes the place of the help. */
+		disabledReason?: string;
 		onselect?: (file: File) => void;
 		onremove?: () => void;
 	}
@@ -49,22 +58,54 @@
 		removeLabel,
 		progressLabel,
 		rejectedText,
+		name,
+		label,
+		disabled = false,
+		disabledReason,
 		onselect,
 		onremove
 	}: Props = $props();
 
 	const uid = $props.id();
-	const centered = $derived(centeredProp || round);
+	/** In a form the file stays in its field, so it travels with the form. */
+	const form = $derived(name !== undefined);
+	// A photo is uploaded centered, like the logo: in a form too
+	const centered = $derived(centeredProp || round || form);
+	// A camera with no plus, so it looks centered in its badge
+	const CAMERA = 'M480-260q75 0 127.5-52.5T660-440q0-75-52.5-127.5T480-620q-75 0-127.5 52.5T300-440q0 75 52.5 127.5T480-260Zm0-80q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29ZM160-120q-33 0-56.5-23.5T80-200v-480q0-33 23.5-56.5T160-760h126l74-80h240l74 80h126q33 0 56.5 23.5T880-680v480q0 33-23.5 56.5T800-120H160Zm0-80h640v-480H638l-73-80H395l-73 80H160v480Zm320-240Z';
 	const ADD = 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z';
 	const EDIT = 'M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z';
 	const PHOTO = 'M440-440ZM120-120q-33 0-56.5-23.5T40-200v-480q0-33 23.5-56.5T120-760h126l74-80h240v80H355l-73 80H120v480h640v-360h80v360q0 33-23.5 56.5T760-120H120Zm640-560v-80h-80v-80h80v-80h80v80h80v80h-80v80h-80ZM440-260q75 0 127.5-52.5T620-440q0-75-52.5-127.5T440-620q-75 0-127.5 52.5T260-440q0 75 52.5 127.5T440-260Zm0-80q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29Z';
 	const WARNING = 'm40-120 440-760 440 760H40Zm138-80h604L480-720 178-200Zm330.5-51.5Q520-263 520-280t-11.5-28.5Q497-320 480-320t-28.5 11.5Q440-297 440-280t11.5 28.5Q463-240 480-240t28.5-11.5ZM440-360h80v-200h-80v200Zm40-100Z';
 
 	let rejected = $state(false);
+	/** In a form, the last photo it accepted: a rejected file gives its place back to it. */
+	let kept: File | undefined;
+
+	function giveBack(input: HTMLInputElement) {
+		if (!kept) {
+			input.value = '';
+			return;
+		}
+		const back = new DataTransfer();
+		back.items.add(kept);
+		input.files = back.files;
+	}
+
+	// An upload the product says failed does not travel, and the same photo can be chosen again
+	$effect(() => {
+		if (!form || !error) return;
+		kept = undefined;
+		const input = picker();
+		if (input) input.value = '';
+	});
 
 	const message = $derived(rejected ? rejectedText : error);
 	const failed = $derived(!!message);
-	const helped = $derived(failed || !!hint);
+	const off = $derived(form && disabled);
+	// What goes under the box: what failed, why it cannot be changed, or the types and size it takes
+	const help = $derived(message || (off && disabledReason) || hint);
+	const helped = $derived(!!help);
 	const items = $derived([
 		{ value: 'again', label: chooseAnotherLabel },
 		{ value: 'remove', label: removeLabel, danger: true, separated: true }
@@ -83,17 +124,36 @@
 		return type && file.size <= maxBytes;
 	}
 
+	// While it uploads, its field opens no picker: not from its label, nor from the keyboard
+	function onclick(e: MouseEvent) {
+		if (progress !== undefined) e.preventDefault();
+	}
+
 	function onchange(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
-		input.value = '';
-		if (!file) return;
+		// Outside a form the field is emptied, so the same file can be chosen again; in a form only a rejected file leaves it
+		if (!form) input.value = '';
+		// A cancelled picker can empty the field: the photo it shows goes back to it
+		if (!file) {
+			if (form) giveBack(input);
+			return;
+		}
 		rejected = !accepted(file);
-		if (!rejected) onselect?.(file);
+		if (rejected) {
+			if (form) giveBack(input);
+			return;
+		}
+		if (form) kept = file;
+		onselect?.(file);
+	}
+
+	function picker() {
+		return document.getElementById(`${uid}-file`) as HTMLInputElement | null;
 	}
 
 	function choose() {
-		document.getElementById(`${uid}-file`)?.click();
+		picker()?.click();
 	}
 
 	function onmenu(value: string) {
@@ -102,7 +162,15 @@
 	}
 </script>
 
-<input id="{uid}-file" type="file" {accept} hidden {onchange} />
+<input id="{uid}-file" type="file" {accept} {name} disabled={off} aria-label={form && image && !label ? editAriaLabel : undefined} hidden={!form} class={form ? 't-vh' : undefined} aria-describedby={form && helped ? `${uid}-help` : undefined} {onclick} {onchange} />
+{#snippet empty()}
+	<span class="in">
+		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"
+			><path d={failed ? WARNING : round ? PHOTO : ADD} /></svg
+		>{failed ? (retryLabel ?? chooseAnotherLabel) : emptyLabel}
+	</span>
+{/snippet}
+{#snippet field()}
 <div class:t-upload-wrap--center={centered}>
 {#if progress !== undefined}
 	<div
@@ -117,6 +185,23 @@
 		{#if image}<img class="img t-img" src={image} alt="" />{/if}
 		<span class="bar"><i style:width="{progress}%"></i></span>
 	</div>
+{:else if form}
+	<span class="t-upload-wrap">
+	<label
+		for="{uid}-file"
+		class={['t-upload', round && 't-upload--round', !image && failed && 'is-error', off && 'is-disabled']}
+	>
+		{#if image}
+			<img class="img t-img" src={image} alt="" />
+		{:else}
+			{@render empty()}
+		{/if}
+	</label>
+	{#if image && !off}
+		<!-- Only a sign: tapping the box already chooses another -->
+		<span class="t-iconbtn t-iconbtn--float t-upload-cam" aria-hidden="true"><svg class="t-ico" viewBox="0 -960 960 960"><path d={CAMERA} /></svg></span>
+	{/if}
+	</span>
 {:else if image}
 	<Menu {items} label={editAriaLabel} triggerClass={round ? 't-upload t-upload--round' : 't-upload'} center={centered} onselect={onmenu}>
 		{#snippet trigger()}
@@ -135,18 +220,22 @@
 		aria-describedby={helped ? `${uid}-help` : undefined}
 		onclick={choose}
 	>
-		<span class="in">
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"
-				><path d={failed ? WARNING : round ? PHOTO : ADD} /></svg
-			>{failed ? (retryLabel ?? chooseAnotherLabel) : emptyLabel}
-		</span>
+		{@render empty()}
 	</button>
 {/if}
 </div>
 {#if helped}
 <span class="t-help" class:t-help--error={failed} id="{uid}-help" style:justify-content={centered ? 'center' : undefined}>
-	{#if failed}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={WARNING} /></svg>{/if}{failed
-		? message
-		: hint}
+	{#if failed}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={WARNING} /></svg>{/if}{help}
 </span>
+{/if}
+{/snippet}
+
+{#if form}
+	<div class="t-field" style:align-items="center">
+		{#if label}<label class="t-label" for="{uid}-file">{label}</label>{/if}
+		{@render field()}
+	</div>
+{:else}
+	{@render field()}
 {/if}
