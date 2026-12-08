@@ -25,6 +25,16 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "segmented-in-a-form",
+			level: 3,
+			title: "Segmented in a form",
+			blocks: [
+				{ type: 'text', text: "Con <code>name</code>, el segmentado (<code>OptionGroup</code>) es un campo del formulario: cada segmento lleva un radio real y el formulario manda la opción elegida, también sin JavaScript. Al tocar otra opción la marca se desliza hasta ella; sin JavaScript cambia sin deslizarse. Con el teclado, las flechas cambian la elegida y se ve el anillo de foco de Telar. Una opción que no está disponible no aparece, y con menos de dos el segmentado no se dibuja. Si una opción necesita decir por qué no se puede elegir, la elección va en filas (<code>kind=\"rows\"</code>): la fila va a la mitad, no responde y dice por qué (<code>reason</code>)." },
+				{ type: 'demo', id: "segmented-in-a-form", piece: "Pill", caption: "Dos y tres opciones en un formulario." },
+				{ type: 'rules', items: ["El segmentado es un control: muestra solo lo que se puede elegir.", "Si una opción necesita explicar por qué no se puede, va en filas y no en un segmentado.", "Si la opción elegida deja de estar disponible, el producto elige otra antes de dibujar.", "Nunca un segmento deshabilitado a la mitad."] },
+			]
+		},
+		{
 			id: "scrolling-pills",
 			level: 3,
 			title: "Scrolling pills",
