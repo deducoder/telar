@@ -36,9 +36,11 @@
 		onreorder?: (rows: Row[]) => void;
 		/** A field of the row was left, the moment to validate it. */
 		onvalidate?: (row: Row) => void;
+		/** The names the fields of each row are sent with in their form, also without JavaScript: once per row, in the order of the rows. */
+		names?: { name: string; amount?: string };
 	}
 
-	let { rows = $bindable(), nameLabel, amountLabel, moveLabel, removeLabel, addLabel, prefix = '', help, announce, max = Infinity, onadd, onremove, onreorder, onvalidate }: Props = $props();
+	let { rows = $bindable(), nameLabel, amountLabel, moveLabel, removeLabel, addLabel, prefix = '', help, announce, max = Infinity, onadd, onremove, onreorder, onvalidate, names }: Props = $props();
 
 	const uid = $props.id();
 	const PLUS = 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z';
@@ -203,6 +205,7 @@
 			<input
 				class="t-input"
 				class:is-error={row.error?.field === 'name'}
+				name={names?.name}
 				aria-label={nameLabel}
 				placeholder={nameLabel}
 				aria-invalid={row.error?.field === 'name' ? 'true' : undefined}
@@ -217,6 +220,7 @@
 					class="t-input"
 					class:is-error={row.error?.field === 'amount'}
 					inputmode="decimal"
+					name={names?.amount}
 					aria-label={amountLabel}
 					aria-invalid={row.error?.field === 'amount' ? 'true' : undefined}
 					aria-describedby={row.error?.field === 'amount' ? `${uid}-${row.id}-error` : undefined}

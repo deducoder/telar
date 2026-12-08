@@ -212,3 +212,17 @@ describe('EditableList', () => {
 		});
 	});
 });
+
+describe('EditableList in a form', () => {
+	it('sends each field of each row with its name, in the order of the rows', () => {
+		const form = document.body.appendChild(document.createElement('form'));
+		cmp = mount(EditableList, {
+			target: form,
+			props: { rows: make(2), names: { name: 'option', amount: 'price' }, nameLabel: 'Name', amountLabel: 'Price', moveLabel: 'Move', removeLabel: 'Remove', addLabel: 'Add', help: 'Up to 12.', announce: () => '' } as never
+		});
+		flushSync();
+		const data = new FormData(form);
+		expect(data.getAll('option')).toEqual(['Option 1', 'Option 2']);
+		expect(data.getAll('price')).toEqual(['0', '10']);
+	});
+});
