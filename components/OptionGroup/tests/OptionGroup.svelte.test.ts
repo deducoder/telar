@@ -184,7 +184,7 @@ describe('OptionGroup kind="rows"', () => {
 });
 
 describe('OptionGroup in a form without script', () => {
-	it.each(['segmented', 'swatches', 'tiles'])('puts the current value of %s in a hidden input with its name', (kind) => {
+	it.each(['swatches', 'tiles'])('puts the current value of %s in a hidden input with its name', (kind) => {
 		const form = document.body.appendChild(document.createElement('form'));
 		cmp = mount(OptionGroup, { target: form, props: { label: 'Pick one', options, value: 'b', kind, name: 'plan' } as never });
 		flushSync();
@@ -220,11 +220,21 @@ describe('OptionGroup tiles with typefaces', () => {
 	});
 });
 
-describe('OptionGroup kind="rows" with an option that is not available', () => {
-	it('says why at the right of its row', () => {
-		render({ kind: 'rows', options: [{ value: 'a', label: 'Envío', trailing: '$50' }, { value: 'b', label: 'Recoger', disabled: true, reason: 'Cerrado hoy', trailing: '$0' }], value: 'a' });
-		const off = document.querySelector('.t-choice.is-off')!;
-		expect(off.querySelector('.x')!.textContent).toBe('Cerrado hoy');
+describe('OptionGroup kind="segmented" in a form', () => {
+	const form = () => document.body.appendChild(document.createElement('form'));
+
+	it('sends the option chosen through its radios, named by name, with no hidden input', () => {
+		const f = form();
+		cmp = mount(OptionGroup, { target: f, props: { label: 'Pick one', options, value: 'b', name: 'plan' } as never });
+		flushSync();
+		const inputs = [...f.querySelectorAll<HTMLInputElement>('.t-seg > label > input[type="radio"]')];
+		expect(inputs.map((i) => i.value)).toEqual(['a', 'b', 'c']);
+		expect(new Set(inputs.map((i) => i.name))).toEqual(new Set(['plan']));
+		expect(f.querySelectorAll('input[type="hidden"]')).toHaveLength(0);
+		expect(new FormData(f).get('plan')).toBe('b');
+		inputs[2].click();
+		flushSync();
+		expect(new FormData(f).get('plan')).toBe('c');
 	});
 });
 
@@ -239,5 +249,13 @@ describe('OptionGroup kind="segmented" and what is available', () => {
 		render({ options: [options[0], { ...options[1], disabled: true }, { ...options[2], disabled: true }], value: 'a' });
 		expect(document.querySelector('.t-seg')).toBeNull();
 		expect(document.querySelector('[role="radiogroup"]')).toBeNull();
+	});
+});
+
+describe('OptionGroup kind="rows" with an option that is not available', () => {
+	it('says why at the right of its row', () => {
+		render({ kind: 'rows', options: [{ value: 'a', label: 'Envío', trailing: '$50' }, { value: 'b', label: 'Recoger', disabled: true, reason: 'Cerrado hoy', trailing: '$0' }], value: 'a' });
+		const off = document.querySelector('.t-choice.is-off')!;
+		expect(off.querySelector('.x')!.textContent).toBe('Cerrado hoy');
 	});
 });

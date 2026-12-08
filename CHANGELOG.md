@@ -12,6 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- `OptionGroup` segmentado con `name` como campo de un formulario: cada segmento es un `label` con un radio real, así el formulario manda la opción elegida también sin JavaScript. La marca se desliza hasta la elegida y, sin JavaScript, cambia sin deslizarse; las flechas cambian la elegida con el anillo de foco de Telar.
 - `OptionGroup` con `reason` en cada opción de `rows`: una opción con `disabled` dice por qué no se puede elegir, a la derecha, en lugar de su `trailing`.
 - El botón de agregar (`t-add`): «Agregar…» como terciaria chica con el «+», centrada debajo de una lista o de un grupo que crece; una etiqueta larga baja de línea y sigue centrada.
 - `AddButton`: el botón de agregar como componente. Recibe `label`, agrega con `onclick` o lleva a agregar con `href`, también sin JavaScript, y no agrega con `disabled`.

@@ -30,5 +30,6 @@ Cada opción de `options` lleva `value`, `label` y, si aplica, `disabled`; `colo
 |---|---|
 | `tests/OptionGroup.svelte.test.ts` | las formas, el teclado, el envío sin script y la letra de cada muestra en `tiles` (jsdom) |
 | `tests/OptionGroup.server.test.ts` | la muestra de cada mosaico en la letra de su opción y sin estilo cuando no la trae, dibujada en el servidor |
-| `tests/OptionGroupForm.browser.test.ts` | el renglón que no está disponible, a la mitad y con su razón |
+| `tests/OptionGroupForm.server.test.ts` | el segmentado con `name` dibujado en el servidor, con un radio real por opción |
+| `tests/OptionGroupForm.browser.test.ts` | el segmentado en un formulario con y sin JavaScript, su marca, el teclado y el anillo de foco, y el renglón que no está disponible, a la mitad y con su razón |
 | `tests/OptionGroup.browser.test.ts` | cada muestra en su propia letra y el nombre en la de Telar; sin `font`, la muestra como antes |

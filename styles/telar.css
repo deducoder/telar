@@ -298,6 +298,20 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 .t-seg{position:relative}
 .t-seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--segs));border-radius:var(--radius-pill);background:color-mix(in srgb,var(--accent) 12%,transparent);transform:translateX(calc(var(--shown) * 100%));transition:transform var(--motion-slide) var(--ease-out);pointer-events:none}
 .t-seg:has(>.t-seg-ind)>:is(button,a){position:relative;background:none}
+/* A segmented control in a form: a real radio in each segment, hidden under its label, so the form sends the one chosen also without
+   JavaScript. The radios place the mark with CSS; it slides only once the component runs (data-live), and without it the mark jumps */
+.t-seg>label{position:relative;display:grid;place-items:center;flex:1;height:44px;border-radius:var(--radius-pill);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;-webkit-user-select:none;user-select:none}
+.t-seg>label>input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.t-seg>label:has(>input:checked){color:var(--accent);font-weight:500}
+@media (hover:hover){.t-seg>label:not(:has(>input:checked)):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+.t-seg>label:has(>input:focus-visible){outline:1.5px solid var(--accent);outline-offset:2px}
+.t-seg:has(>label:nth-of-type(1)>input:checked){--shown:0}
+.t-seg:has(>label:nth-of-type(2)>input:checked){--shown:1}
+.t-seg:has(>label:nth-of-type(3)>input:checked){--shown:2}
+.t-seg:has(>label:nth-of-type(4)>input:checked){--shown:3}
+.t-seg:has(>label:nth-of-type(5)>input:checked){--shown:4}
+.t-seg:has(>label:nth-of-type(6)>input:checked){--shown:5}
+.t-seg:has(>label):not([data-live])>.t-seg-ind{transition:none}
 /* A link selector scrolls sideways when its labels do not fit: every segment is as wide as the longest label, so the indicator still
    shares the width as --segs and --shown say, and each label is read whole on one line */
 .t-seg-scroll{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.t-seg-scroll::-webkit-scrollbar{display:none}

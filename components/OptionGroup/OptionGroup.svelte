@@ -12,7 +12,8 @@
 		font?: string;
 		/** Rows: the text at the right, like a price or "14 días". */
 		trailing?: string;
-		/** Rows: why a disabled option cannot be chosen, said at the right instead of its trailing text. */
+		/** Rows: why a disabled option cannot be chosen, said at the right instead of its trailing text. A segmented control has no place
+		 * for it: it leaves out what is not available. */
 		reason?: string;
 	}
 
@@ -22,7 +23,8 @@
 		label: string;
 		kind?: 'segmented' | 'swatches' | 'tiles' | 'rows';
 		onchange?: (value: string) => void;
-		/** Sends the value in a form without script. Rows name their radios; the other kinds add a hidden input. */
+		/** Sends the value in a form, also without script. Rows and the segmented control name their radios; swatches and tiles add a
+		 * hidden input. */
 		name?: string;
 	}
 
@@ -65,6 +67,11 @@
 	);
 	const uid = $props.id();
 	const shown = $derived(drawn.findIndex((o) => o.value === value));
+	// The mark slides only once the page runs: without JavaScript the radios move it with CSS alone, and it jumps
+	let live = $state(false);
+	$effect(() => {
+		live = true;
+	});
 
 	// Which way the indicator travels, set before --shown changes so its leading edge is the one that leaves first.
 	let last = -1;
@@ -89,6 +96,13 @@
 	</div>
 {:else if kind === 'segmented' && segments.length < 2}
 	<!-- Nothing to choose -->
+{:else if kind === 'segmented' && name}
+	<div class="t-seg" role="radiogroup" aria-label={label} data-dir={dir} data-live={live ? '' : undefined} style="--segs:{segments.length}">
+		<span class="t-seg-ind" aria-hidden="true"></span>
+		{#each segments as o (o.value)}
+			<label><input type="radio" {name} value={o.value} checked={o.value === value} onchange={() => choose(o)} /><span>{o.label}</span></label>
+		{/each}
+	</div>
 {:else}
 <div class={groupClass} role="radiogroup" aria-label={label} data-dir={kind === 'segmented' ? dir : undefined}
 	style={kind === 'segmented' && shown >= 0 ? `--segs:${drawn.length};--shown:${shown}` : undefined}
