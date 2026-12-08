@@ -132,13 +132,14 @@ const newer = (a: string, b: string) => {
  * Where a release would break a product without saying so: what it removes or changes and the changelog of the version does not list under
  * Breaking, and what it removes and no earlier version listed under Deprecated. `released` is the version of the tag it is compared with:
  * the Breaking list that counts is the one of `unreleased` and of every version after it, and the Deprecated lists that count are the ones of
- * the versions up to it.
+ * the versions up to it. A component listed by its name (`Fab`) stands for every one of its props (`Fab.label`).
  */
 export function unannounced(changes: Change[], changelog: Entry[], released: string): string[] {
 	const breaking = new Set(changelog.filter((one) => one.version === 'unreleased' || newer(one.version, released) > 0).flatMap((one) => one.breaking));
 	const deprecated = new Set(changelog.filter((one) => one.version !== 'unreleased' && newer(one.version, released) <= 0).flatMap((one) => one.deprecated));
+	const listed = (list: Set<string>, name: string) => list.has(name) || list.has(name.split('.')[0]);
 	return changes.flatMap(({ name, kind }) => [
-		...(breaking.has(name) ? [] : [`\`${name}\` is ${kind} and the changelog does not list it under Breaking`]),
-		...(kind === 'removed' && !deprecated.has(name) ? [`\`${name}\` is removed and no earlier version listed it under Deprecated`] : [])
+		...(listed(breaking, name) ? [] : [`\`${name}\` is ${kind} and the changelog does not list it under Breaking`]),
+		...(kind === 'removed' && !listed(deprecated, name) ? [`\`${name}\` is removed and no earlier version listed it under Deprecated`] : [])
 	]);
 }

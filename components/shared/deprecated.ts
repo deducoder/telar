@@ -5,6 +5,8 @@ export interface Deprecation {
 	name: string;
 	/** What to use instead. */
 	replacement: string;
+	/** A word more than the name of the replacement, when the change needs it: `create lives in the header`. */
+	note?: string;
 	/** The version that removes it, `0.10.0`: the next one after the version that deprecates it. */
 	removedIn: string;
 }
@@ -15,12 +17,12 @@ const told = new Set<string>();
 export const mode = { development: Boolean((import.meta as { env?: { DEV?: boolean } }).env?.DEV) };
 
 /** Warns, once and only in development, that a prop is deprecated. The component keeps working with the old name. */
-export function deprecated({ component, name, replacement, removedIn }: Deprecation): void {
+export function deprecated({ component, name, replacement, note, removedIn }: Deprecation): void {
 	if (!mode.development) return;
 	const key = `${component}.${name}`;
 	if (told.has(key)) return;
 	told.add(key);
-	console.warn(`${component}: \`${name}\` is deprecated, use \`${replacement}\`; it is removed in v${removedIn}.`);
+	console.warn(`${component}: \`${name}\` is deprecated, use \`${replacement}\`${note ? `: ${note}` : ''}; it is removed in v${removedIn}.`);
 }
 
 /** Lets a prop warn again: for the tests, which share one page. */

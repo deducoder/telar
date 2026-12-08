@@ -140,6 +140,12 @@ describe('the changelog of a version', () => {
 		expect(unannounced([{ name: 't-x', kind: 'removed' }], same, '0.8.0')).toEqual(['`t-x` is removed and no earlier version listed it under Deprecated']);
 	});
 
+	it('takes a component listed by its name for every one of its props, so removing it does not ask for each prop', () => {
+		const removed = readChangelog('## Unreleased\n### Breaking\n- `Fab`\n## v0.8.0\n### Deprecated\n- `Fab`: usa crear en la cabecera\n');
+		expect(unannounced([{ name: 'Fab.label', kind: 'removed' }, { name: 'Fab.href', kind: 'removed' }], removed, '0.8.0')).toEqual([]);
+		expect(unannounced([{ name: 'Sheet.size', kind: 'removed' }], removed, '0.8.0')).toHaveLength(2);
+	});
+
 	it('asks a changed type for Breaking only, because the name stays', () => {
 		expect(unannounced([{ name: 'Sheet.size', kind: 'retyped' }], readChangelog('## Unreleased\n### Breaking\n- `Sheet.size`\n'), '0.8.0')).toEqual([]);
 		expect(unannounced([{ name: 'Sheet.size', kind: 'retyped' }], log, '0.8.0')).toEqual(['`Sheet.size` is retyped and the changelog does not list it under Breaking']);
