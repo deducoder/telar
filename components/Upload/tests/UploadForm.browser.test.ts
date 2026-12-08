@@ -111,3 +111,21 @@ describe('a photo chosen in Upload in a form', () => {
 		}
 	}
 });
+
+describe('Upload disabled in a form', () => {
+	for (const theme of ['light', 'dark']) {
+		it(`is drawn at half and a tap opens no picker (${theme})`, async () => {
+			const page = await openFixture('UploadFormFixture', { theme, props: { disabled: '1' } });
+			try {
+				expect(await page.evaluate(() => getComputedStyle(document.querySelector('#form .t-upload')!).opacity)).toBe('0.5');
+				let opened = false;
+				page.raw.on('filechooser', () => (opened = true));
+				await page.raw.click('#form .t-upload', { force: true });
+				await page.raw.waitForTimeout(300);
+				expect(opened).toBe(false);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+});

@@ -33,6 +33,10 @@
 		name?: string;
 		/** The label of its field in a form, above the box; it names the file field too. */
 		label?: string;
+		/** In a form, the photo cannot be changed for now. */
+		disabled?: boolean;
+		/** In a form, why it cannot be changed: it takes the place of the help. */
+		disabledReason?: string;
 		onselect?: (file: File) => void;
 		onremove?: () => void;
 	}
@@ -56,6 +60,8 @@
 		rejectedText,
 		name,
 		label,
+		disabled = false,
+		disabledReason,
 		onselect,
 		onremove
 	}: Props = $props();
@@ -76,7 +82,8 @@
 
 	const message = $derived(rejected ? rejectedText : error);
 	const failed = $derived(!!message);
-	const helped = $derived(failed || !!hint);
+	const off = $derived(form && disabled);
+	const helped = $derived(failed || !!hint || (off && !!disabledReason));
 	const items = $derived([
 		{ value: 'again', label: chooseAnotherLabel },
 		{ value: 'remove', label: removeLabel, danger: true, separated: true }
@@ -116,7 +123,7 @@
 	}
 </script>
 
-<input id="{uid}-file" type="file" {accept} {name} aria-label={form && image && !label ? editAriaLabel : undefined} hidden={!form} class={form ? 't-vh' : undefined} aria-describedby={form && helped ? `${uid}-help` : undefined} {onchange} />
+<input id="{uid}-file" type="file" {accept} {name} disabled={off} aria-label={form && image && !label ? editAriaLabel : undefined} hidden={!form} class={form ? 't-vh' : undefined} aria-describedby={form && helped ? `${uid}-help` : undefined} {onchange} />
 {#snippet field()}
 <div class:t-upload-wrap--center={centered}>
 {#if progress !== undefined}
@@ -136,7 +143,7 @@
 	<span class="t-upload-wrap">
 	<label
 		for="{uid}-file"
-		class={['t-upload', round && 't-upload--round', !image && failed && 'is-error']}
+		class={['t-upload', round && 't-upload--round', !image && failed && 'is-error', off && 'is-disabled']}
 	>
 		{#if image}
 			<img class="img t-img" src={image} alt="" />
@@ -148,7 +155,7 @@
 			</span>
 		{/if}
 	</label>
-	{#if image}
+	{#if image && !off}
 		<!-- Only a sign: tapping the box already chooses another -->
 		<span class="t-upload-cam" aria-hidden="true"><svg class="t-ico" viewBox="0 -960 960 960"><path d={CAMERA} /></svg></span>
 	{/if}
@@ -183,7 +190,9 @@
 <span class="t-help" class:t-help--error={failed} id="{uid}-help" style:justify-content={centered ? 'center' : undefined}>
 	{#if failed}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={WARNING} /></svg>{/if}{failed
 		? message
-		: hint}
+		: off && disabledReason
+			? disabledReason
+			: hint}
 </span>
 {/if}
 {/snippet}

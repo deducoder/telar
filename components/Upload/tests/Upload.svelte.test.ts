@@ -224,4 +224,15 @@ describe('Upload round', () => {
 		expect(help().textContent).toBe('Failed');
 		expect(box().getAttribute('aria-describedby')).toBe(help().id);
 	});
+
+	it('disabled in a form: its field cannot be chosen, and the help says why', () => {
+		render({ name: 'foto', image: 'a.jpg', disabled: true, disabledReason: 'It changes when the dish is back' });
+		const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+		const help = document.querySelector('.t-help')!;
+		expect(input.disabled).toBe(true);
+		expect(help.textContent?.trim()).toBe('It changes when the dish is back');
+		expect(input.getAttribute('aria-describedby')).toBe(help.id);
+		expect(document.querySelector('.t-upload')!.classList).toContain('is-disabled');
+		expect(document.querySelector('.t-upload-cam')).toBeNull();
+	});
 });

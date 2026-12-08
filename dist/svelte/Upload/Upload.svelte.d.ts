@@ -30,6 +30,10 @@ interface Props {
     name?: string;
     /** The label of its field in a form, above the box; it names the file field too. */
     label?: string;
+    /** In a form, the photo cannot be changed for now. */
+    disabled?: boolean;
+    /** In a form, why it cannot be changed: it takes the place of the help. */
+    disabledReason?: string;
     onselect?: (file: File) => void;
     onremove?: () => void;
 }
