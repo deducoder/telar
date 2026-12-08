@@ -70,6 +70,20 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "upload-form",
+			level: 2,
+			title: "Upload in a form",
+			blocks: [
+				{ type: 'text', text: "Con <code>name</code>, <code>Upload</code> es un campo de su formulario: la foto elegida viaja con él, también sin JavaScript, y un archivo rechazado no. Va centrado, con su etiqueta (<code>label</code>) arriba y su ayuda abajo, como el logotipo. Vacío, subiendo o con error, el cuadro es el mismo que fuera de un formulario." },
+				{ type: 'demo', id: "upload-form", piece: "Upload", caption: "Vacío, subiendo y con error." },
+				{ type: 'text', text: "Con foto no hay menú: tocar el cuadro elige otra. Una cámara sobre el contorno de su esquina, a 45°, lo dice; es solo una señal, no un botón aparte, y no tapa la ayuda. Es igual en el cuadro cuadrado y en el redondo." },
+				{ type: 'demo', id: "upload-form-photo", piece: "Upload", caption: "La foto del platillo y la foto de perfil." },
+				{ type: 'text', text: "Deshabilitado (<code>disabled</code>), va a la mitad, no abre el selector y la ayuda dice por qué (<code>disabledReason</code>)." },
+				{ type: 'demo', id: "upload-form-disabled", piece: "Upload", caption: "Una foto que todavía no se puede cambiar." },
+				{ type: 'rules', items: ["En un formulario la foto se reemplaza y no se quita; quitarla es del menú de la foto de perfil fuera de un formulario.", "No hay un botón de Cambiar foto debajo del cuadro: el cuadro es el que se toca."] },
+			]
+		},
+		{
 			id: "code-field",
 			level: 2,
 			title: "Code field",
