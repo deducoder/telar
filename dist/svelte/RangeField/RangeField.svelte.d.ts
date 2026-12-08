@@ -12,6 +12,12 @@ interface Props {
     error: string;
     /** The product sets it when the form is sent, so the error shows even if the second field was never left. */
     submitted?: boolean;
+    /** What is wrong for a reason only the product knows, such as two shifts that overlap. While it is set, both fields are red and it is the message under them, over `error`. */
+    invalid?: string;
+    /** The name the start is sent with in its form, also without JavaScript. */
+    startName?: string;
+    /** The name the end is sent with in its form, also without JavaScript. */
+    endName?: string;
     type?: HTMLInputAttributes['type'];
     /** Optional icon drawn inside both fields. */
     icon?: Snippet;
