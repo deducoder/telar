@@ -17,6 +17,7 @@ Lista de filas de campos que se agregan, se quitan y se ordenan: un nombre y, si
 | `announce` | `(row: Row, position: number, total: number) => string` | obligatorio | |
 | `max` | `number` | `Infinity` | |
 | `names` | `{ name: string; amount?: string }` | | |
+| `headers` | `boolean` | `false` | |
 
 ## Events
 
@@ -40,4 +41,4 @@ Lista de filas de campos que se agregan, se quitan y se ordenan: un nombre y, si
 |---|---|
 | `tests/EditableList.svelte.test.ts` | las filas, agregar, quitar, ordenar, la variante sin monto y el envío con su formulario (jsdom) |
 | `tests/EditableList.server.test.ts` | dibujada en el servidor, cada campo con su nombre y su valor, para enviarse sin JavaScript |
-| `tests/EditableList.browser.test.ts` | el botón de agregar centrado bajo la lista, el arrastre y qué pasa si la lista desaparece durante uno |
+| `tests/EditableList.browser.test.ts` | los encabezados alineados con sus campos, el botón de agregar centrado bajo la lista, el arrastre y qué pasa si la lista desaparece durante uno |

@@ -299,3 +299,32 @@ describe('EditableList when its list goes away during a drag', () => {
 		}
 	});
 });
+
+describe('EditableList with headers', () => {
+	for (const count of ['1', '3']) {
+		it(`starts each header where its field starts and ends the amount one where its field ends (${count} rows)`, async () => {
+			const page = await openFixture('EditableListFixture', { props: { headers: '1', count } });
+			try {
+				const name = await page.rect('.t-rep-head > .name');
+				const amount = await page.rect('.t-rep-head > .amount');
+				const field = await page.rect('.t-rep > .t-rep-row > .t-input');
+				const affix = await page.rect('.t-rep > .t-rep-row > .t-affix');
+				expect(Math.round(name.left)).toBe(Math.round(field.left));
+				expect(Math.round(amount.right)).toBe(Math.round(affix.right));
+				expect(name.bottom).toBeLessThanOrEqual(field.top);
+				expect(await page.evaluate<string | null>(`document.querySelector('.t-rep-head').getAttribute('aria-hidden')`)).toBe('true');
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	it('names only the name when the list has no amount', async () => {
+		const page = await openFixture('EditableListFixture', { props: { headers: '1', nameOnly: '1' } });
+		try {
+			expect(await page.evaluate<string[]>(`[...document.querySelectorAll('.t-rep-head > span:not(:empty)')].map((one) => one.textContent)`)).toEqual(['Name']);
+		} finally {
+			await page.close();
+		}
+	});
+});

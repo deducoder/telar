@@ -441,6 +441,12 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-rep-row>.t-affix>.pre{left:14px}
 .t-rep-row>.t-affix .t-input{padding-left:40px;font-variant-numeric:tabular-nums}
 .t-rep>.t-help--error{margin:-4px 0 0 36px}
+/* Column headers of an editable list: each starts where its field starts, past the grip (44 - 12) when the rows have one, and the
+   amount one ends where its field ends, before the remove button (44 + 4) */
+.t-rep-head{display:flex;align-items:flex-end;gap:4px;margin-bottom:8px;padding-right:48px;font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-rep-head.has-grip{padding-left:36px}
+.t-rep-head>.name{flex:1;min-width:0}
+.t-rep-head>.amount{flex:none;width:96px;text-align:right}
 
 .t-sechead{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:8px -8px 8px 0}
 .t-sechead h3{margin:0;font:400 28px/36px var(--font-title)}

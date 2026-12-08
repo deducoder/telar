@@ -39,9 +39,12 @@
 		onvalidate?: (row: Row) => void;
 		/** The names the fields of each row are sent with in their form, also without JavaScript: once per row, in the order of the rows. */
 		names?: { name: string; amount?: string };
+		/** Column headers above the rows, with `nameLabel` and `amountLabel`: each starts where its field starts, and the amount one ends
+		 * where its field ends. */
+		headers?: boolean;
 	}
 
-	let { rows = $bindable(), nameLabel, amountLabel, moveLabel, removeLabel, addLabel, prefix = '', help, announce, max = Infinity, onadd, onremove, onreorder, onvalidate, names }: Props = $props();
+	let { rows = $bindable(), nameLabel, amountLabel, moveLabel, removeLabel, addLabel, prefix = '', help, announce, max = Infinity, onadd, onremove, onreorder, onvalidate, names, headers = false }: Props = $props();
 
 	const uid = $props.id();
 	const TRASH =
@@ -183,6 +186,13 @@
 </script>
 
 <span class="t-vh" aria-live="polite">{spoken}</span>
+{#if headers}
+	<!-- The fields carry their own labels: the headers are only seen -->
+	<div class="t-rep-head" class:has-grip={several} aria-hidden="true">
+		<span class="name">{nameLabel}</span>
+		{#if amountLabel !== undefined}<span class="amount">{amountLabel}</span>{/if}
+	</div>
+{/if}
 <div class="t-rep" bind:this={list}>
 	{#each rows as row (row.id)}
 		<div
