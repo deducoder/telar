@@ -30,7 +30,7 @@ describe('Upload with a name rendered on the server', () => {
 
 	it('marks a chosen photo with a camera that is only seen', () => {
 		const body = render(Upload, { props: { ...texts, name: 'foto', image: 'a.jpg' } }).body;
-		expect(body).toMatch(/<span class="t-upload-cam" aria-hidden="true">/);
+		expect(body).toMatch(/<span class="t-iconbtn t-iconbtn--float t-upload-cam" aria-hidden="true">/);
 		expect(render(Upload, { props: { ...texts, name: 'foto' } }).body).not.toContain('t-upload-cam');
 	});
 });

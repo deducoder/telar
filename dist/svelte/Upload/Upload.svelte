@@ -81,10 +81,12 @@
 	let rejected = $state(false);
 	/** In a form, the last photo it accepted: a rejected file gives its place back to it. */
 	let kept: File | undefined;
-	let fileInput: HTMLInputElement | undefined;
 
 	function giveBack(input: HTMLInputElement) {
-		if (!kept) return (input.value = '');
+		if (!kept) {
+			input.value = '';
+			return;
+		}
 		const back = new DataTransfer();
 		back.items.add(kept);
 		input.files = back.files;
@@ -92,15 +94,18 @@
 
 	// An upload the product says failed does not travel, and the same photo can be chosen again
 	$effect(() => {
-		if (!form || !error || !fileInput) return;
+		if (!form || !error) return;
 		kept = undefined;
-		fileInput.value = '';
+		const input = picker();
+		if (input) input.value = '';
 	});
 
 	const message = $derived(rejected ? rejectedText : error);
 	const failed = $derived(!!message);
 	const off = $derived(form && disabled);
-	const helped = $derived(failed || !!hint || (off && !!disabledReason));
+	// What goes under the box: what failed, why it cannot be changed, or the types and size it takes
+	const help = $derived(message || (off && disabledReason) || hint);
+	const helped = $derived(!!help);
 	const items = $derived([
 		{ value: 'again', label: chooseAnotherLabel },
 		{ value: 'remove', label: removeLabel, danger: true, separated: true }
@@ -119,21 +124,36 @@
 		return type && file.size <= maxBytes;
 	}
 
+	// While it uploads, its field opens no picker: not from its label, nor from the keyboard
+	function onclick(e: MouseEvent) {
+		if (progress !== undefined) e.preventDefault();
+	}
+
 	function onchange(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
 		// Outside a form the field is emptied, so the same file can be chosen again; in a form only a rejected file leaves it
 		if (!form) input.value = '';
 		// A cancelled picker can empty the field: the photo it shows goes back to it
-		if (!file) return form && giveBack(input);
+		if (!file) {
+			if (form) giveBack(input);
+			return;
+		}
 		rejected = !accepted(file);
-		if (rejected && form) giveBack(input);
-		if (!rejected && form) kept = file;
-		if (!rejected) onselect?.(file);
+		if (rejected) {
+			if (form) giveBack(input);
+			return;
+		}
+		if (form) kept = file;
+		onselect?.(file);
+	}
+
+	function picker() {
+		return document.getElementById(`${uid}-file`) as HTMLInputElement | null;
 	}
 
 	function choose() {
-		document.getElementById(`${uid}-file`)?.click();
+		picker()?.click();
 	}
 
 	function onmenu(value: string) {
@@ -142,7 +162,14 @@
 	}
 </script>
 
-<input bind:this={fileInput} id="{uid}-file" type="file" {accept} {name} disabled={off} aria-label={form && image && !label ? editAriaLabel : undefined} hidden={!form} class={form ? 't-vh' : undefined} aria-describedby={form && helped ? `${uid}-help` : undefined} {onchange} />
+<input id="{uid}-file" type="file" {accept} {name} disabled={off} aria-label={form && image && !label ? editAriaLabel : undefined} hidden={!form} class={form ? 't-vh' : undefined} aria-describedby={form && helped ? `${uid}-help` : undefined} {onclick} {onchange} />
+{#snippet empty()}
+	<span class="in">
+		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"
+			><path d={failed ? WARNING : round ? PHOTO : ADD} /></svg
+		>{failed ? (retryLabel ?? chooseAnotherLabel) : emptyLabel}
+	</span>
+{/snippet}
 {#snippet field()}
 <div class:t-upload-wrap--center={centered}>
 {#if progress !== undefined}
@@ -167,16 +194,12 @@
 		{#if image}
 			<img class="img t-img" src={image} alt="" />
 		{:else}
-			<span class="in">
-				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"
-					><path d={failed ? WARNING : round ? PHOTO : ADD} /></svg
-				>{failed ? (retryLabel ?? chooseAnotherLabel) : emptyLabel}
-			</span>
+			{@render empty()}
 		{/if}
 	</label>
 	{#if image && !off}
 		<!-- Only a sign: tapping the box already chooses another -->
-		<span class="t-upload-cam" aria-hidden="true"><svg class="t-ico" viewBox="0 -960 960 960"><path d={CAMERA} /></svg></span>
+		<span class="t-iconbtn t-iconbtn--float t-upload-cam" aria-hidden="true"><svg class="t-ico" viewBox="0 -960 960 960"><path d={CAMERA} /></svg></span>
 	{/if}
 	</span>
 {:else if image}
@@ -197,28 +220,20 @@
 		aria-describedby={helped ? `${uid}-help` : undefined}
 		onclick={choose}
 	>
-		<span class="in">
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"
-				><path d={failed ? WARNING : round ? PHOTO : ADD} /></svg
-			>{failed ? (retryLabel ?? chooseAnotherLabel) : emptyLabel}
-		</span>
+		{@render empty()}
 	</button>
 {/if}
 </div>
 {#if helped}
 <span class="t-help" class:t-help--error={failed} id="{uid}-help" style:justify-content={centered ? 'center' : undefined}>
-	{#if failed}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={WARNING} /></svg>{/if}{failed
-		? message
-		: off && disabledReason
-			? disabledReason
-			: hint}
+	{#if failed}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={WARNING} /></svg>{/if}{help}
 </span>
 {/if}
 {/snippet}
 
 {#if form}
 	<div class="t-field" style:align-items="center">
-		{#if label}<label class="t-label" for={progress === undefined ? `${uid}-file` : undefined}>{label}</label>{/if}
+		{#if label}<label class="t-label" for="{uid}-file">{label}</label>{/if}
 		{@render field()}
 	</div>
 {:else}

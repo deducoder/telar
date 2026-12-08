@@ -236,8 +236,10 @@ describe('Upload round', () => {
 		expect(document.querySelector('.t-upload-cam')).toBeNull();
 	});
 
-	it('uploading in a form: its label does not open the picker', () => {
+	it('uploading in a form: its field opens no picker, from its label or the keyboard', () => {
 		render({ name: 'foto', label: 'Photo', progress: 40 });
-		expect(document.querySelector('.t-label')!.hasAttribute('for')).toBe(false);
+		const tap = new MouseEvent('click', { bubbles: true, cancelable: true });
+		picker().dispatchEvent(tap);
+		expect(tap.defaultPrevented).toBe(true);
 	});
 });

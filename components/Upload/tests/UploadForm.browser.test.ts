@@ -159,7 +159,7 @@ describe('Upload disabled in a form', () => {
 				await page.raw.click('#form .t-upload', { force: true });
 				await page.raw.waitForTimeout(300);
 				expect(opened).toBe(false);
-				expect(await page.evaluate(() => getComputedStyle(document.querySelector('#form .t-upload')!).pointerEvents)).toBe('none');
+				expect(await page.evaluate(() => getComputedStyle(document.querySelector('#form .t-upload')!).cursor)).toBe('not-allowed');
 			} finally {
 				await page.close();
 			}
