@@ -17,6 +17,12 @@ export const docs: Docs = {
 				{ type: 'demo', id: "nothing-to-save", piece: "Sheet" },
 				{ type: 'text', text: "Una hoja de consulta no tiene nada que guardar: sin check, a la derecha puede llevar una acción sobre lo que muestra, como Compartir. El producto la da con headAction, con su ícono, su nombre accesible y lo que hace." },
 				{ type: 'demo', id: "head-action", piece: "Sheet" },
+				{ type: 'text', text: "Una hoja que guarda es un formulario nativo completo. Con formaction y formmethod=\"post\" envía todo lo escrito y la foto (Upload con name) en un solo envío, también sin JavaScript: el check es su botón de enviar. Con JavaScript, el producto mejora ese mismo envío con onsubmit y lee el mismo formulario, sin un segundo botón ni marcadores propios." },
+				{ type: 'demo', id: "save-photo", piece: "Sheet" },
+				{ type: 'text', text: "Mientras guarda, el producto pasa busy: el check muestra que guarda y no envía una segunda vez, ni al tocarlo ni con Enter." },
+				{ type: 'demo', id: "save-photo-busy", piece: "Sheet" },
+				{ type: 'text', text: "Si el servidor rechaza el envío, la hoja o la sección se queda abierta, el error va bajo su campo, el foco vuelve a él y el check responde otra vez. El producto marca el campo con aria-invalid o t-input is-error y quita busy." },
+				{ type: 'demo', id: "save-photo-rejected", piece: "Sheet" },
 			]
 		},
 		{
