@@ -1,5 +1,12 @@
+<script lang="ts">
+	/** Opens at the end of the list, as a person who scrolled down to it sees it. */
+	const atEnd = (box: HTMLElement) => {
+		box.scrollTop = box.scrollHeight;
+	};
+</script>
+
 <div class="box">
-	<div class="scroll">
+	<div class="scroll" {@attach atEnd}>
 		<div class="t-screen">
 			<div class="t-screen-body">
 				<header class="t-pagehead t-pagehead--tab">
@@ -54,8 +61,6 @@
 	/* The box of the manual is the screen: what is fixed in the screen stays in the box, and the box scrolls like the page. */
 	.box{ transform:translateZ(0);position:relative;width:100%;max-width:390px;height:640px;margin:0 auto;border-radius:var(--radius-block);overflow:hidden;background:var(--surface);box-shadow:0 0 0 1px var(--line);color:var(--text)}
 	.scroll{ height:100%;overflow:auto}
-	/* Opens at the end of the list: a reversed column starts its scroll at the bottom. */
-	.scroll{ display:flex;flex-direction:column-reverse}
 	.scroll>.t-screen{ min-height:100%;flex:none}
 	.pills{ display:flex;gap:8px}
 	.list{ display:flex;flex-direction:column;gap:8px}

@@ -81,8 +81,9 @@ describe('the Buttons page of the manual shows the bottom action', () => {
 		expect(ids[ids.indexOf('floating-action') + 1]).toBe('bottom-action');
 		expect(section('bottom-action')).toMatchObject({ level: 2, title: 'Bottom action' });
 		const demos = section('bottom-action')!.blocks.flatMap((block) => (block.type === 'demo' ? [block] : []));
-		expect(demos.map((one) => one.id)).toEqual(states);
-		for (const demo of demos) {
+		// After its four states, the list that passes under it with the fade and the same list at its end, with the fade off (TELAR-354)
+		expect(demos.map((one) => one.id)).toEqual([...states, 'bottom-action-scroll', 'bottom-action-end']);
+		for (const demo of demos.filter((one) => states.includes(one.id))) {
 			expect(demo.screen).toBeGreaterThan(0);
 			const code = readFileSync(file(demo.id), 'utf8');
 			expect(code).toContain('<BottomAction');

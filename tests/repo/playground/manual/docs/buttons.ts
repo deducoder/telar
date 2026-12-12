@@ -104,7 +104,11 @@ export const docs: Docs = {
 				{ type: 'demo', id: "bottom-action-quiet", piece: "Button", screen: 360, caption: "Quieta: a la mitad y sin sombra, pero responde; un lugar cerrado que aún deja ver lo elegido." },
 				{ type: 'demo', id: "bottom-action-busy", piece: "Button", screen: 360, caption: "Esperando: no acepta otro toque y, pasados 300 ms, muestra el indicador; con menos movimiento, sin girar." },
 				{ type: 'demo', id: "bottom-action-disabled", piece: "Button", screen: 360, caption: "Deshabilitada: a la mitad, sin sombra, y no responde." },
-				{ type: 'rules', items: ["Es la única primaria de la pantalla: ninguna otra primaria la acompaña.", "Nunca a 16 del fondo: quedaría más abajo que las otras barras de Telar.", "Nunca sobre una franja que llega al borde: tiñe la barra de Safari y tapa contenido."] },
+				{ type: 'text', text: "Lo que pasa por debajo se difumina y se desvanece hacia el fondo de la página mientras se desplaza, así la acción nunca se confunde con el contenido." },
+				{ type: 'demo', id: "bottom-action-scroll", piece: "Button", flush: true },
+				{ type: 'text', text: "Al final de la lista, el último elemento se detiene 24 arriba de ella y el desvanecido se apaga: se ve completo y nítido." },
+				{ type: 'demo', id: "bottom-action-end", piece: "Button", flush: true },
+				{ type: 'rules', items: ["Es la única primaria de la pantalla: ninguna otra primaria la acompaña.", "Lo que pasa por debajo lleva el desvanecido detrás: nunca pasa nítido bajo la acción.", "Nunca a 16 del fondo: quedaría más abajo que las otras barras de Telar.", "Nunca sobre una franja que llega al borde: tiñe la barra de Safari y tapa contenido."] },
 			]
 		},
 		{
