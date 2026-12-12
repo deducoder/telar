@@ -12,6 +12,16 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- `Upload` con `name` como campo de un formulario: la foto elegida viaja con él, también sin JavaScript; con JavaScript, un archivo rechazado no viaja y la foto que se ve se queda. Sin JavaScript solo filtra `accept`. Va centrado con su `label` arriba y su ayuda abajo. Con foto no hay menú: tocar el cuadro elige otra y una cámara sobre el contorno de su esquina, a 45°, lo dice (`t-upload-cam`), en el cuadro cuadrado y en el redondo. Con `disabled` va a la mitad, no abre el selector y `disabledReason` dice por qué. En un formulario la foto se reemplaza, no se quita.
+- `SecondLanguageList`: los nombres de una `EditableList` en un segundo idioma. Un campo por fila de la lista principal, en su orden, con el nombre principal de ejemplo; sigue a la principal cuando agrega, quita o mueve una fila y lo escrito se queda con su fila (`values`, por `id`). Sin agregar, quitar ni mover. Con `errors` y `errorLine`, una fila con error dice cuál y por qué; con `name`, los nombres viajan con su formulario, también sin JavaScript.
+- `RangeField` con `invalid`: el producto marca el rango como inválido por una razón que solo él sabe, como dos turnos que se enciman; los dos campos quedan en rojo y su mensaje va en una línea debajo, también sobre el de un rango invertido. Al quitarlo, los campos vuelven a la normalidad.
+- `RangeField` con `startName` y `endName`: el inicio y el final viajan con sus nombres en el formulario que lo contiene, también sin JavaScript.
+- `EditableList` con `errorLine`: la línea bajo una fila con error dice cuál fila y por qué, a partir de su posición y del texto de su error («Fila 2: el monto no es un número»).
+- `EditableList` con `headers`: encabezados de columna sobre las filas, con `nameLabel` y `amountLabel`; cada uno empieza donde empieza su campo y el del monto termina donde termina el suyo (`t-rep-head`).
+- `EditableList` con `names`: el nombre y el monto de cada fila viajan con su formulario, también sin JavaScript, una vez por fila y en el orden de las filas.
+- `OptionGroup` segmentado con `name` como campo de un formulario: cada segmento es un `label` con un radio real, así el formulario manda la opción elegida también sin JavaScript. La marca se desliza hasta la elegida y, sin JavaScript, cambia sin deslizarse; las flechas cambian la elegida con el anillo de foco de Telar.
+- `OptionGroup` con `reason` en cada opción de `rows`: una opción con `disabled` dice por qué no se puede elegir, a la derecha, en lugar de su `trailing`.
+- La tarjeta que abre campos (`t-opens`, `t-opens-fields`): una opción (`t-choice`) o un interruptor (`t-line`) en su propia tarjeta, con los campos que abre dentro, debajo de su línea, en un `fieldset`. La opción elegida crece con un solo borde del acento, el de la tarjeta; la tarjeta toma su tamaño de una vez y los campos entran con el movimiento de Telar (opacidad y desplazamiento), sin animación con movimiento reducido; al cerrarse se van de inmediato. Con `hold.js`, los campos cerrados no se envían.
 - El botón de agregar (`t-add`): «Agregar…» como terciaria chica con el «+», centrada debajo de una lista o de un grupo que crece; una etiqueta larga baja de línea y sigue centrada.
 - `AddButton`: el botón de agregar como componente. Recibe `label`, agrega con `onclick` o lleva a agregar con `href`, también sin JavaScript, y no agrega con `disabled`.
 - `FlowScreen` con `notice`: el aviso del producto va en la cabecera, 8 debajo del título, o 8 debajo de la frase si la hay, y los campos siguen 20 debajo del aviso; sin `title` no se dibuja. Su lugar (`t-flow-notice`) es público: un producto que usa solo las clases lo escribe dentro de `div.t-flow-head`, después del `h1` y de la `p`.
@@ -42,6 +52,22 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `EditableList` sin filas muestra una fila en blanco.
+  - Antes: sin filas dibujaba solo el botón de agregar.
+  - Después: muestra una fila en blanco lista para escribir, con su botón de quitar, y debajo el botón de agregar; con `headers`, los encabezados arriba. Al quitar la última fila aparece otra en blanco. La fila en blanco está en `rows`, como la que agrega el botón, y se dibuja también en el servidor.
+  - Revisa: que el producto ignore o valide al guardar una fila sin nombre.
+- El botón de agregar de `EditableList` va centrado bajo la lista.
+  - Antes: era un botón secundario chico con «+» a todo el ancho de la lista.
+  - Después: es el botón de agregar de Telar (`AddButton`, `t-add`): terciario chico con «+», centrado debajo de la última fila; al llegar a `max` sigue deshabilitado.
+  - Revisa: nada, si el producto no buscaba el botón como `.t-rep > .t-btn`; ahora está en `.t-rep > .t-add`.
+- `OptionGroup` segmentado no dibuja lo que no se puede elegir.
+  - Antes: una opción con `disabled` se dibujaba como un segmento a la mitad que no respondía.
+  - Después: el segmentado deja fuera esa opción y reparte el ancho entre las demás; con menos de dos opciones disponibles no se dibuja.
+  - Revisa: que el producto elija otra opción antes de dibujar si la elegida deja de estar disponible, y que una opción que necesita decir por qué no se puede vaya en `rows`.
+- Una opción que no está disponible en una elección en filas (`t-choice.is-off`) va a la mitad.
+  - Antes: su texto pasaba a gris (`--text-muted`) y la fila conservaba su fondo.
+  - Después: toda la fila, con su radio y su detalle, va a media intensidad, como los demás controles deshabilitados.
+  - Revisa: nada, si el producto no pinta su propia fila apagada encima de `is-off`.
 - `Identity` sin foto muestra solo el nombre y la línea.
   - Antes: sin `image` ni `upload` dibujaba una imagen vacía de 120 arriba del nombre.
   - Después: no dibuja círculo ni imagen; el nombre queda arriba y la línea 8 debajo. Con foto, o con `upload` donde el dueño la cambia, se ve igual.

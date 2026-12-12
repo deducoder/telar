@@ -3,6 +3,7 @@
 // The right click of a computer and the keyboard are left as they were. It also listens to `touchstart` on the whole document, passive:
 // Safari of an iPhone shows `:active`, the pressed state of every control, only under an element that listens to it. Telar's components
 // import it; a product that uses only the styles loads it once: <script src="…/hold.js" defer></script>
+// It also keeps the closed fields of a card that opens them (t-opens) out of its form.
 (function () {
 	if (typeof document === 'undefined' || document.__telarHold) return;
 	document.__telarHold = true;
@@ -10,6 +11,20 @@
 	document.addEventListener('pointerdown', function (event) { pointer = event.pointerType; }, true);
 	document.addEventListener('keydown', function () { pointer = ''; }, true);
 	document.addEventListener('touchstart', function () {}, { passive: true });
+	// The fields of a card that opens them (t-opens) go only while its option or its switch is on: a disabled fieldset is not sent
+	var opens = function () {
+		document.querySelectorAll('.t-opens').forEach(function (card) {
+			var control = card.querySelector(':scope > :is(.t-choice, .t-line) input');
+			var fields = card.querySelector(':scope > .t-opens-fields > fieldset');
+			if (control && fields) fields.disabled = !control.checked;
+		});
+	};
+	document.addEventListener('change', opens, true);
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', opens);
+	else opens();
+	new MutationObserver(function (records) {
+		for (var i = 0; i < records.length; i++) if (records[i].addedNodes.length) return opens();
+	}).observe(document.documentElement, { childList: true, subtree: true });
 	document.addEventListener(
 		'contextmenu',
 		function (event) {

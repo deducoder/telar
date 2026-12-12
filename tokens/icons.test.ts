@@ -17,6 +17,10 @@ describe('icon set', () => {
 		expect(base.map((icon) => icon.name)).toContain('redeem');
 	});
 
+	it('has the camera that marks that a chosen photo can be changed, with no plus that weighs it to a side', () => {
+		expect(base.map((icon) => icon.name)).toContain('photo_camera');
+	});
+
 	it('has no icon twice and every icon has a path', () => {
 		const names = base.map((icon) => icon.name);
 		expect(new Set(names).size).toBe(names.length);

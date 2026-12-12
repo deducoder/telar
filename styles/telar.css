@@ -224,6 +224,20 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 .t-choice>span{flex:1;min-width:0}
 .t-choice .x{flex:none;font:400 15px/20px var(--font-text);color:var(--text-muted)}
 
+/* A card that opens fields (t-opens): an option (t-choice) or a switch (t-line) with the fields it opens inside its own card, under its
+   line. A chosen option grows with one accent border, the card's, never the row's too. Closed, its fields take no room and, with
+   hold.js, their fieldset is disabled so the form does not send them. The card takes its new size at once and the fields come in with
+   the motion of Telar, only opacity and transform (12 Motion) */
+.t-opens{display:flex;flex-direction:column;border-radius:var(--radius-card);background:var(--surface-alt);transition:box-shadow var(--motion-fast) var(--ease-out)}
+.t-opens>.t-choice,.t-opens>.t-choice:has(input:checked){background:none;box-shadow:none}
+.t-opens>.t-line{padding:0 16px}
+.t-opens:has(>.t-choice input:checked){box-shadow:inset 0 0 0 1.5px var(--accent)}
+.t-opens-fields{transition:opacity var(--motion-base) var(--ease-out),transform var(--motion-base) var(--ease-out)}
+@starting-style{.t-opens-fields{opacity:0;transform:translateY(-8px)}}
+.t-opens-fields>fieldset{margin:0;padding:0 16px 16px;border:0;display:flex;flex-direction:column;gap:16px}
+.t-opens:not(:has(>:is(.t-choice,.t-line) input:checked))>.t-opens-fields{display:none}
+@media (prefers-reduced-motion:reduce){.t-opens,.t-opens-fields{transition:none}}
+
 /* Link */
 .t-link{appearance:none;margin:0;padding:0;border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--accent);font:400 16px/24px var(--font-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:transparent;border-radius:4px;transition:color var(--motion-fast) var(--ease-out),text-decoration-color var(--motion-fast) var(--ease-out)}
 .t-link--inline{display:inline;min-height:0;font:inherit;color:var(--text);text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
@@ -298,6 +312,20 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 .t-seg{position:relative}
 .t-seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--segs));border-radius:var(--radius-pill);background:color-mix(in srgb,var(--accent) 12%,transparent);transform:translateX(calc(var(--shown) * 100%));transition:transform var(--motion-slide) var(--ease-out);pointer-events:none}
 .t-seg:has(>.t-seg-ind)>:is(button,a){position:relative;background:none}
+/* A segmented control in a form: a real radio in each segment, hidden under its label, so the form sends the one chosen also without
+   JavaScript. The radios place the mark with CSS; it slides only once the component runs (data-live), and without it the mark jumps */
+.t-seg>label{position:relative;display:grid;place-items:center;flex:1;height:44px;border-radius:var(--radius-pill);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;-webkit-user-select:none;user-select:none}
+.t-seg>label>input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.t-seg>label:has(>input:checked){color:var(--accent);font-weight:500}
+@media (hover:hover){.t-seg>label:not(:has(>input:checked)):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+.t-seg>label:has(>input:focus-visible){outline:1.5px solid var(--accent);outline-offset:2px}
+.t-seg:has(>label:nth-of-type(1)>input:checked){--shown:0}
+.t-seg:has(>label:nth-of-type(2)>input:checked){--shown:1}
+.t-seg:has(>label:nth-of-type(3)>input:checked){--shown:2}
+.t-seg:has(>label:nth-of-type(4)>input:checked){--shown:3}
+.t-seg:has(>label:nth-of-type(5)>input:checked){--shown:4}
+.t-seg:has(>label:nth-of-type(6)>input:checked){--shown:5}
+.t-seg:has(>label):not([data-live])>.t-seg-ind{transition:none}
 /* A link selector scrolls sideways when its labels do not fit: every segment is as wide as the longest label, so the indicator still
    shares the width as --segs and --shown say, and each label is read whole on one line */
 .t-seg-scroll{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.t-seg-scroll::-webkit-scrollbar{display:none}
@@ -312,7 +340,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 .t-switch:checked:disabled::after{background:var(--surface)}
 .t-switch.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-switch:checked.is-focus{outline-color:var(--accent)}
-.t-choice.is-off{cursor:default;color:var(--text-muted)}
+.t-choice.is-off{cursor:default;opacity:.5}
 .t-swatches{display:grid;grid-template-columns:repeat(5,44px);justify-content:space-between;gap:12px 0}
 .t-swatch{width:44px;height:44px;padding:0;border:0;border-radius:999px;cursor:pointer}
 /* The ring uses the Secondary outline (line-strong) so it marks the choice without outweighing the color inside */
@@ -358,15 +386,16 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-affix:has(>.t-ico)>.t-input:is([type="date"],[type="time"])::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;opacity:0;cursor:pointer}
 .t-affix:has(>.t-input:is([type="date"],[type="time"]))>.t-ico{pointer-events:none}
 .t-upload{position:relative;display:grid;place-items:center;width:120px;aspect-ratio:1;padding:0;border:0;border-radius:var(--radius-card);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text-muted);cursor:pointer;overflow:hidden;font:400 13px/18px var(--font-text)}
-@media (hover:hover){.t-upload:hover{background:color-mix(in srgb,var(--text) 11%,transparent)}}
+@media (hover:hover){.t-upload:hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) 11%,transparent)}}
 .t-upload .in{display:flex;flex-direction:column;align-items:center;gap:6px}
 .t-upload .img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 /* Filled: the whole tile is the picker. The icon button is only a cue (aria-hidden), so the photo carries no extra control */
 .t-upload>.t-iconbtn{position:absolute;right:8px;bottom:8px;width:36px;height:36px;pointer-events:none}
-@media (hover:hover){.t-upload:has(.img):hover .img{filter:brightness(.92)}}
+@media (hover:hover){.t-upload:has(.img):hover:where(:not(.is-disabled)) .img{filter:brightness(.92)}}
 .t-upload .bar{position:absolute;left:12px;right:12px;bottom:12px;height:4px;border-radius:999px;background:color-mix(in srgb,var(--surface) 70%,transparent);overflow:hidden}
 .t-upload .bar i{display:block;height:100%;width:60%;border-radius:999px;background:var(--accent)}
 .t-upload.is-busy .img{opacity:.5}
+.t-upload.is-disabled{opacity:.5;cursor:not-allowed}
 .t-upload.is-error{box-shadow:inset 0 0 0 1px var(--danger);color:var(--danger)}
 
 /* Lists: row parts, line, group, description list, section, sortable */
@@ -441,7 +470,14 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-rep-row>.t-affix>.pre{left:14px}
 .t-rep-row>.t-affix .t-input{padding-left:40px;font-variant-numeric:tabular-nums}
 .t-rep>.t-help--error{margin:-4px 0 0 36px}
-.t-rep>.t-btn{width:100%;margin:0}
+.t-rep--follow>.t-help--error{margin-left:0}
+/* Column headers of an editable list: each starts where its field starts, past the grip (44 - 12) when the rows have one, and the
+   amount one ends where its field ends, before the remove button (44 + 4) */
+.t-rep-head{display:flex;align-items:flex-end;gap:4px;margin-bottom:8px;padding-right:48px;font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-rep-head.has-grip{padding-left:36px}
+.t-rep-head>.name{flex:1;min-width:0}
+.t-rep-head>.amount{flex:none;width:96px;text-align:right}
+
 .t-sechead{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:8px -8px 8px 0}
 .t-sechead h3{margin:0;font:400 28px/36px var(--font-title)}
 .t-sechead>span{margin-right:8px;font:400 13px/18px var(--font-text);color:var(--text-muted)}
@@ -734,6 +770,12 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-upload-wrap{position:relative;display:inline-flex}
 .t-upload-wrap>.t-menu{position:absolute;left:0;top:calc(100% + 8px);z-index:3}
 .t-upload-wrap--center{display:flex;justify-content:center}
+.t-upload-cam{--at:calc(120px - var(--radius-card) * .2929 - 18px);position:absolute;left:var(--at);top:var(--at);width:36px;height:36px;pointer-events:none}
+.t-upload-cam>.t-ico{width:20px;height:20px}
+.t-upload--round+.t-upload-cam{--at:84.4px}
+.t-upload-wrap:has(>.t-upload-cam){margin-bottom:calc(var(--radius-card) * -.2929 + 18.5px)}
+input.t-vh:focus-visible+.t-field .t-upload{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-upload-wrap:has(>.t-upload--round+.t-upload-cam){margin-bottom:1px}
 .t-upload-wrap--center>.t-menu{left:50%;transform:translateX(-50%)}
 .t-tabbar-badge{position:absolute;top:6px;left:calc(50% + 2px);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--accent);color:var(--on-accent);font:500 12px/18px var(--font-text);text-align:center;font-variant-numeric:tabular-nums}
 .t-tabbar--wide{max-width:480px;margin-inline:auto}
@@ -748,7 +790,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 a.t-row,a.t-card--photo{color:var(--text);text-decoration:none;outline:none;transition:background-color var(--motion-fast) var(--ease-out)}
 a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){a.t-row:hover,a.t-card--photo:hover,.t-tile:hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
 :is(a.t-row,a.t-card--photo,.t-choice,.t-tile):is(:active,.is-active){background-color:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
-.t-upload:is(:active,.is-active),.t-pill:not([aria-pressed="true"],.is-on):is(:active,.is-active){background-color:color-mix(in srgb,var(--text) 17%,transparent)}
+.t-upload:is(:active,.is-active):where(:not(.is-disabled)),.t-pill:not([aria-pressed="true"],.is-on):is(:active,.is-active){background-color:color-mix(in srgb,var(--text) 17%,transparent)}
 .t-iconbtn--float:is(:active,.is-active):where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--surface-raised) 88%,var(--state-to))}
 :is(a.t-row,a.t-card--photo):is(:focus-visible,.is-focus){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 /* Row that opens its item (05b Sheets, 04 Lists): the whole row is the area of the name button; the options button on its end is above it */

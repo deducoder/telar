@@ -63,6 +63,16 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "marks",
+			level: 2,
+			title: "Marks",
+			blocks: [
+				{ type: 'text', text: "Sobre la foto va, en la esquina de arriba al inicio y a 8 en todos los tamaños, una sola marca (t-card-tag): lo que cambia de un elemento a otro y no merece su propia sección, que es el tiempo que le queda y su descuento. Antes de empezar, el estado Programado (Badge con status scheduled) con su reloj y su hora de inicio, sin agregar y con el precio apagado (is-off). En curso, TimeLeft: una insignia neutral con reloj que dice hasta cuándo y que el lector de pantalla trata como temporizador; al llegar al umbral del producto pasa a aviso y se anuncia una sola vez. Terminado, la insignia queda apagada y sin ícono, sin agregar y con el precio apagado. Con descuento, una insignia de acento sin ícono con su valor, y el precio anterior tachado (s) cuando lo hay. Con tiempo y descuento a la vez se marca el tiempo, y el descuento se lee en el precio tachado. Toda marca es sólida sobre la foto y su texto tiene contraste AA sobre su fondo, en tema claro y oscuro." },
+				{ type: 'demo', id: "marks", piece: "CardSell" },
+				{ type: 'text', text: "No se marca lo que puede nombrarse como sección, apartado o pantalla: destacados, favoritos, temporada, nuevos. Va en su propia sección, con su título." },
+			]
+		},
+		{
 			id: "shapes-and-families",
 			level: 2,
 			title: "Shapes and families",
@@ -90,5 +100,5 @@ export const docs: Docs = {
 			]
 		},
 	],
-	rules: ["Nunca el punto actual del mismo tamaño, solo más oscuro: depende solo del color y casi no se nota el movimiento. El actual cambia de forma.", "Una sola familia: 8 de margen dentro de la tarjeta de 28, foto concéntrica de radio 20, texto a 20 del borde, nombre en la letra del texto (500 16/24), dato a la izquierda y acción a la derecha.", "La acción de toda tarjeta es el botón de ícono primario de 44.", "Lo que no está disponible pierde su acción y su dato pasa a muted; la insignia lo dice sobre la foto.", "Ninguna tarjeta ni fila avanza sola.", "Nunca una horizontal chica de 120 con foto de 104: casi no se distingue de la destacada.", "Nunca una horizontal chica con el nombre en dos líneas: deja más aire abajo que arriba.", "Nunca una horizontal chica sin descripción: la descripción cabe en su tamaño.", "Nunca una horizontal destacada angostada para que asome la siguiente: de la descripción solo se ve la primera palabra.", "Nunca la acción con texto en la destacada o en la grande: se amontona y agrupa la descripción en un bloque.", "Nunca una descripción que pasa por encima de la acción: deja un espacio negativo extraño junto al botón."]
+	rules: ["Nunca el punto actual del mismo tamaño, solo más oscuro: depende solo del color y casi no se nota el movimiento. El actual cambia de forma.", "Una sola familia: 8 de margen dentro de la tarjeta de 28, foto concéntrica de radio 20, texto a 20 del borde, nombre en la letra del texto (500 16/24), dato a la izquierda y acción a la derecha.", "La acción de toda tarjeta es el botón de ícono primario de 44.", "Lo que no está disponible pierde su acción y su dato pasa a muted; la insignia lo dice sobre la foto.", "Ninguna tarjeta ni fila avanza sola.", "Una marca por tarjeta como máximo.", "Nunca el descuento en lugar del tiempo cuando hay los dos: nada avisaría que se acaba.", "Nunca una pieza nueva ni colores fuera de los tokens para las marcas; nunca el descuento en verde, que ya dice «Hecho», ni el tiempo en añil, que se confunde con la acción.", "Nunca una horizontal chica de 120 con foto de 104: casi no se distingue de la destacada.", "Nunca una horizontal chica con el nombre en dos líneas: deja más aire abajo que arriba.", "Nunca una horizontal chica sin descripción: la descripción cabe en su tamaño.", "Nunca una horizontal destacada angostada para que asome la siguiente: de la descripción solo se ve la primera palabra.", "Nunca la acción con texto en la destacada o en la grande: se amontona y agrupa la descripción en un bloque.", "Nunca una descripción que pasa por encima de la acción: deja un espacio negativo extraño junto al botón."]
 };

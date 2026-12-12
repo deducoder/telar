@@ -33,6 +33,17 @@ interface Props {
     onreorder?: (rows: Row[]) => void;
     /** A field of the row was left, the moment to validate it. */
     onvalidate?: (row: Row) => void;
+    /** The names the fields of each row are sent with in their form, also without JavaScript: once per row, in the order of the rows. */
+    names?: {
+        name: string;
+        amount?: string;
+    };
+    /** Column headers above the rows, with `nameLabel` and `amountLabel`: each starts where its field starts, and the amount one ends
+     * where its field ends. */
+    headers?: boolean;
+    /** The line under a row with an error, from its position (1 is the first) and the text of its error: it says which row and why,
+     * like «Fila 2: el monto no es un número». Without it the line is the text alone. */
+    errorLine?: (position: number, text: string) => string;
 }
 declare const EditableList: import("svelte").Component<Props, {}, "rows">;
 type EditableList = ReturnType<typeof EditableList>;

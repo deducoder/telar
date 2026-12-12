@@ -22,6 +22,10 @@ Carga de una imagen, cuadrada o redonda, con vista previa, avance y error.
 | `removeLabel` | `string` | obligatorio | |
 | `progressLabel` | `string` | obligatorio | |
 | `rejectedText` | `string` | obligatorio | |
+| `name` | `string` | | |
+| `label` | `string` | | |
+| `disabled` | `boolean` | `false` | |
+| `disabledReason` | `string` | | |
 
 ## Events
 
@@ -39,6 +43,8 @@ Carga de una imagen, cuadrada o redonda, con vista previa, avance y error.
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Upload.svelte.test.ts` | los estados, los archivos rechazados, el menú y la variante redonda (jsdom) |
+| `tests/Upload.svelte.test.ts` | los estados, los archivos rechazados, el menú, la variante redonda y, en un formulario, deshabilitado con su razón (jsdom) |
 | `tests/Upload.browser.test.ts` | la posición de la foto de perfil |
+| `tests/Upload.server.test.ts` | con `name`, dibujado en el servidor: su campo de archivo con el nombre, el cuadro y `label` como sus etiquetas |
+| `tests/UploadForm.browser.test.ts` | dentro de un formulario, la foto viaja con él, también sin JavaScript, y con JavaScript un archivo rechazado no, ni una subida fallida; cancelar el selector no la pierde; el foco del teclado dibuja el anillo en el cuadro; el campo va centrado con su etiqueta y su ayuda; la cámara va sobre el contorno sin tapar la ayuda; deshabilitado va a la mitad y no abre el selector |
 | `tests/UploadRound.browser.test.ts` | el dibujo de la carga redonda y de la barra de avance |
