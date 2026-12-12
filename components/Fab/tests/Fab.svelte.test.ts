@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mount, unmount, flushSync } from 'svelte';
 import Fab from '../Fab.svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 
 let cmp: ReturnType<typeof mount> | undefined;
 afterEach(() => {
@@ -182,5 +183,31 @@ describe('Fab', () => {
 		expect(folded()).toBe(true);
 		scrollTo(40);
 		expect(folded()).toBe(false);
+	});
+});
+
+describe('Fab, deprecated', () => {
+	const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	beforeEach(() => {
+		forgetDeprecations();
+		warn.mockClear();
+	});
+	afterEach(() => {
+		mode.development = true;
+	});
+
+	it('warns once in development that it is deprecated, that create lives in the header and when it is removed', () => {
+		render();
+		unmount(cmp!);
+		render();
+		expect(warn).toHaveBeenCalledTimes(1);
+		expect(warn.mock.calls[0][0]).toBe('Fab: `Fab` is deprecated, use `TabScreen.actions`: create lives in the header; it is removed in v0.12.0.');
+		expect(document.querySelector('.t-fab')).not.toBeNull();
+	});
+
+	it('does not warn in production', () => {
+		mode.development = false;
+		render();
+		expect(warn).not.toHaveBeenCalled();
 	});
 });

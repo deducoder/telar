@@ -130,7 +130,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Deprecated
 
-- Nada todavía.
+- `Fab`: usa crear en la cabecera de la pestaña (`TabScreen` con `actions`, solo o en `t-headpill`); se quita en v0.12.0.
 
 ## v0.10.0
 
