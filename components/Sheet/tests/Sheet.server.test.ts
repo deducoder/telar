@@ -19,4 +19,14 @@ describe('Sheet rendered on the server', () => {
 		expect(drawn).not.toMatch(/\sdisabled/);
 		expect(drawn).toBe(check({}));
 	});
+
+	it('sends a POST as multipart, so a photo of its body travels with the other fields; a GET stays as it is', () => {
+		const form = (formmethod: string) => {
+			const { body } = render(Sheet, { props: { open: true, title: 'Details', closeLabel: 'Close', doneLabel: 'Save', formaction: '/save', formmethod, children } });
+			return body.match(/<form[^>]*>/)![0];
+		};
+		expect(form('post')).toContain('enctype="multipart/form-data"');
+		expect(form('POST')).toContain('enctype="multipart/form-data"');
+		expect(form('get')).not.toContain('enctype');
+	});
 });

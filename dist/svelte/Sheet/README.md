@@ -22,7 +22,7 @@ Hoja que sube desde abajo en el teléfono y es un panel centrado de 560 desde 10
 | `doneLabel` | `string` | | |
 | `doneDisabled` | `boolean` | `false` | |
 | `formaction` | `string` | | |
-| `formmethod` | `string` | | |
+| `formmethod` | `string` | | con `post` el formulario va como `multipart/form-data`: una foto del cuerpo (`Upload` con `name`) viaja con los demás campos, también sin JavaScript |
 | `headAction` | `{ icon: string; label: string; onclick: () => void }` | | |
 
 ## Snippets
@@ -63,7 +63,8 @@ No son API pública.
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Sheet.server.test.ts` | el check desactivado dibujado en el servidor |
+| `tests/Sheet.server.test.ts` | el check desactivado dibujado en el servidor y el formulario POST como `multipart/form-data` |
+| `tests/Sheet.form.browser.test.ts` | sin JavaScript, la foto y los demás campos viajan en un solo envío; con JavaScript, `onsubmit` lee la foto del mismo formulario |
 | `tests/Sheet.svelte.test.ts` | cabecera, check, cierre, secciones, teclado, `busy` y el botón del cuerpo con su propio `formaction` (jsdom) |
 | `tests/Sheet.browser.test.ts` | superficie, gestos táctiles, alto en escritorio, check y acción de cabecera |
 | `tests/Sheet.content.browser.test.ts` | el contenido que se va sale antes de que entre el nuevo, título y subtítulo en secuencia, un toque a medio camino y menos movimiento |

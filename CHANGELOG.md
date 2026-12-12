@@ -55,6 +55,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `Sheet` con `formmethod="post"` envía su formulario como `multipart/form-data`.
+  - Antes: sin JavaScript iba como `application/x-www-form-urlencoded`, y una foto del cuerpo (`Upload` con `name`) viajaba solo como su nombre de archivo.
+  - Después: la foto viaja con los demás campos en un solo envío, también sin JavaScript. Con `onsubmit`, `new FormData(event.currentTarget, event.submitter)` lee el mismo formulario, con la foto. Un GET no cambia.
+  - Revisa: que la acción del servidor que recibe la hoja lea `multipart/form-data` (por ejemplo, `request.formData()`).
 - `EditableList` sin filas muestra una fila en blanco.
   - Antes: sin filas dibujaba solo el botón de agregar.
   - Después: muestra una fila en blanco lista para escribir, con su botón de quitar, y debajo el botón de agregar; con `headers`, los encabezados arriba. Al quitar la última fila aparece otra en blanco. La fila en blanco está en `rows`, como la que agrega el botón, y se dibuja también en el servidor.

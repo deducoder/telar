@@ -341,6 +341,9 @@
 		scripted = true;
 	});
 	const off = $derived(doneDisabled && scripted);
+	// A POST goes as multipart, so a photo of the body (an Upload with `name`) travels in the same submit as the other fields,
+	// also without script; a GET cannot carry a file and stays as the browser sends it.
+	const enctype = $derived(formmethod?.toLowerCase() === 'post' ? 'multipart/form-data' : undefined);
 
 	let confirming = $state(false);
 	// A sheet on a phone is always as tall as an expanded one (24 from the top) and moves only with `transform`: medium
@@ -1142,6 +1145,7 @@
 			style="display:none"
 			action={formaction}
 			method={formmethod}
+			{enctype}
 			{@attach teleport}
 			out:keep|global
 			onsubmit={(event) => {
@@ -1225,6 +1229,7 @@
 			style="display:contents"
 			action={formaction}
 			method={formmethod}
+			{enctype}
 			onsubmit={(event) => {
 				// A sheet drawn inside another one (or inside a form of the page) sits in its form: this submit is only this sheet's.
 				event.stopPropagation();
