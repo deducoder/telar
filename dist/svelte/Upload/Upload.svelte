@@ -162,7 +162,7 @@
 	}
 </script>
 
-<input id="{uid}-file" type="file" {accept} {name} disabled={off} aria-label={form && image && !label ? editAriaLabel : undefined} hidden={!form} class={form ? 't-vh' : undefined} aria-describedby={form && helped ? `${uid}-help` : undefined} {onclick} {onchange} />
+<input id="{uid}-file" type="file" {accept} {name} disabled={off} aria-label={form && image && !label ? editAriaLabel : undefined} hidden={!form} class={form ? 't-vh' : undefined} aria-describedby={form && helped ? `${uid}-help` : undefined} aria-invalid={form && error ? 'true' : undefined} {onclick} {onchange} />
 {#snippet empty()}
 	<span class="in">
 		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"

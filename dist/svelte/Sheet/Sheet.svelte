@@ -582,15 +582,57 @@
 		if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) console.warn('Sheet: `doneLabel` needs `onsubmit` or `formaction`; without them the check submits the page natively.');
 	});
 
-	// A section that was ended with its check goes back once the saving that the check started, if any, is over.
+	/** The first field of this sheet's form that the product marked with an error, as it does when the server rejects a save. */
+	const rejectedField = () =>
+		document.getElementById(`${uid}-form`)?.querySelector<HTMLElement>('[aria-invalid="true"],.t-input.is-error') ?? null;
+
+	/** Gives the focus to the field with an error, if there is one, as `focusField` gives it: Safari moves neither the page behind
+	 * nor the sheet. */
+	function focusRejected() {
+		const field = rejectedField();
+		if (field) focusField(field);
+		return !!field;
+	}
+
+	// A save the server rejected: when the saving is over and a field shows an error, the sheet (or the section, which does not
+	// go back) stays, the field takes the focus and the check answers again. The product may put the error after it stops being
+	// busy (SvelteKit's `update()` after `busy = false`), so the sheet decides a frame later. A sheet that opens with an error
+	// is the page the server sent back after a native submit: the field takes the focus once the sheet has given it to its
+	// first control.
+	let saving = false;
+	let settling = $state(false);
+	$effect(() => {
+		const now = busy;
+		const ended = saving && !now && untrack(() => open);
+		saving = now;
+		if (!ended) return;
+		settling = true;
+		const frame = requestAnimationFrame(() => {
+			settling = false;
+			untrack(settleSave);
+		});
+		return () => cancelAnimationFrame(frame);
+	});
+	$effect(() => {
+		if (!open || !doneLabel) return;
+		const frame = requestAnimationFrame(() => untrack(focusRejected));
+		return () => cancelAnimationFrame(frame);
+	});
+
+	// A section that was ended with its check goes back once the saving that the check started, if any, is over, unless its
+	// save was rejected.
 	let leaving = $state(false);
 	$effect(() => {
 		if (!open) leaving = false;
-		else if (leaving && !busy) {
-			leaving = false;
-			untrack(finish);
-		}
+		else if (leaving && !busy && !settling) untrack(settleSave);
 	});
+	function settleSave() {
+		if (!open) return;
+		const stays = focusRejected();
+		if (!leaving) return;
+		leaving = false;
+		if (!stays) finish();
+	}
 
 	/** The arrow, the veil and Escape: with a section on top they go back one step, otherwise the sheet closes. */
 	function dismiss() {
