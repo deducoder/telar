@@ -12,7 +12,7 @@ Grupo para elegir una opción, como control segmentado, muestras de color, mosai
 | `kind` | `'segmented' \| 'swatches' \| 'tiles' \| 'rows'` | `'segmented'` | |
 | `name` | `string` | | |
 
-Cada opción de `options` lleva `value`, `label` y, si aplica, `disabled`; `color` en `swatches`; `sample` (la muestra sobre el nombre) y `font` (la familia CSS en que se escribe esa muestra, como `Georgia, serif`) en `tiles`; y `trailing` en `rows`.
+Cada opción de `options` lleva `value`, `label` y, si aplica, `disabled`; `color` en `swatches`; `sample` (la muestra sobre el nombre) y `font` (la familia CSS en que se escribe esa muestra, como `Georgia, serif`) en `tiles`; y `trailing` y `reason` (por qué una opción con `disabled` no se puede elegir) en `rows`.
 
 ## Events
 
@@ -30,4 +30,6 @@ Cada opción de `options` lleva `value`, `label` y, si aplica, `disabled`; `colo
 |---|---|
 | `tests/OptionGroup.svelte.test.ts` | las formas, el teclado, el envío sin script y la letra de cada muestra en `tiles` (jsdom) |
 | `tests/OptionGroup.server.test.ts` | la muestra de cada mosaico en la letra de su opción y sin estilo cuando no la trae, dibujada en el servidor |
+| `tests/OptionGroupForm.server.test.ts` | el segmentado con `name` dibujado en el servidor, con un radio real por opción |
+| `tests/OptionGroupForm.browser.test.ts` | el segmentado en un formulario con y sin JavaScript, su marca, el teclado y el anillo de foco, y el renglón que no está disponible, a la mitad y con su razón |
 | `tests/OptionGroup.browser.test.ts` | cada muestra en su propia letra y el nombre en la de Telar; sin `font`, la muestra como antes |
