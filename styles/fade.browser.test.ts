@@ -46,9 +46,9 @@ const fade = (page: Awaited<ReturnType<typeof openFixture>>) =>
 	});
 
 const screens = [
-	{ name: 'the tab bar', fixture: 'TabScreenFixture', props: { lines: '30' }, height: 144 },
-	{ name: 'the summary bar over the tabs', fixture: 'TabScreenFixture', props: { lines: '30', summary: 'yes' }, height: 224 },
-	{ name: 'the bottom action', fixture: 'ActionBarFixture', props: { lines: '30' }, height: 136 }
+	{ name: 'the tab bar', fixture: 'TabScreenFixture', props: { lines: '30' }, height: 144, bar: '.t-tabbar-wrap' },
+	{ name: 'the summary bar over the tabs', fixture: 'TabScreenFixture', props: { lines: '30', summary: 'yes' }, height: 224, bar: '.t-sumbar-wrap' },
+	{ name: 'the bottom action', fixture: 'ActionBarFixture', props: { lines: '30' }, height: 136, bar: '#action' }
 ];
 
 for (const theme of ['light', 'dark'] as const) {
@@ -73,6 +73,31 @@ for (const theme of ['light', 'dark'] as const) {
 				}
 			});
 		}
+
+		for (const screen of screens) {
+			it(`turns the fade off at the end of the list under ${screen.name}, so the last element, 24 above the bar, shows whole and sharp`, async () => {
+				const page = await openFixture(screen.fixture, { ...phone, theme, props: screen.props });
+				try {
+					await page.scrollTo(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight));
+					// WebKit stops a few millionths short of 0 at the end of the range, which no screen draws
+					expect((await fade(page)).opacity).toBeCloseTo(0, 3);
+					const bar = await page.rect(screen.bar);
+					const last = await page.rect('#list > :last-child');
+					expect(Math.round(bar.top - last.bottom)).toBe(24);
+				} finally {
+					await page.close();
+				}
+			});
+		}
+
+		it('draws no fade where the content does not reach the bar', async () => {
+			const page = await openFixture('TabScreenFixture', { ...phone, theme, props: { short: 'yes' } });
+			try {
+				expect((await fade(page)).opacity).toBe(0);
+			} finally {
+				await page.close();
+			}
+		});
 
 		it('draws no fade on a screen with no bar at the bottom', async () => {
 			const page = await openFixture('ActionBarFixture', { ...phone, theme, props: { lines: '30' } });
