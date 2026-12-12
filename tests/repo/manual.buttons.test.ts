@@ -73,6 +73,35 @@ describe('the Buttons page of the manual shows the add button', () => {
 	});
 });
 
+describe('the Buttons page of the manual shows the bottom action', () => {
+	const states = ['bottom-action', 'bottom-action-quiet', 'bottom-action-busy', 'bottom-action-disabled'];
+
+	it('draws it normal, quiet, waiting and disabled over a list, in a section of its own after the floating action', () => {
+		const ids = docs.sections.filter((one) => one.level === 2).map((one) => one.id);
+		expect(ids[ids.indexOf('floating-action') + 1]).toBe('bottom-action');
+		expect(section('bottom-action')).toMatchObject({ level: 2, title: 'Bottom action' });
+		const demos = section('bottom-action')!.blocks.flatMap((block) => (block.type === 'demo' ? [block] : []));
+		expect(demos.map((one) => one.id)).toEqual(states);
+		for (const demo of demos) {
+			expect(demo.screen).toBeGreaterThan(0);
+			const code = readFileSync(file(demo.id), 'utf8');
+			expect(code).toContain('<BottomAction');
+			expect(code).toContain('class="t-row"');
+		}
+		expect(readFileSync(file('bottom-action-quiet'), 'utf8')).toContain(' quiet');
+		expect(readFileSync(file('bottom-action-busy'), 'utf8')).toContain(' busy');
+		expect(readFileSync(file('bottom-action-disabled'), 'utf8')).toContain(' disabled');
+	});
+
+	it('says that it is the one primary of the screen, never 16 from the bottom and never on a band to the edge', () => {
+		const text = JSON.stringify(section('bottom-action')!.blocks);
+		expect(text).toContain('Es la única primaria de la pantalla');
+		expect(text).toContain('Nunca a 16 del fondo');
+		expect(text).toContain('Nunca sobre una franja que llega al borde');
+		expect(docs.which!.rows.some((row) => row[1].includes('Bottom action'))).toBe(true);
+	});
+});
+
 describe('the Buttons page of the manual marks the floating action as deprecated', () => {
 	it('says first that it is deprecated and when it is removed, and shows create in the header that replaces it', () => {
 		const [first, second] = section('floating-action')!.blocks;

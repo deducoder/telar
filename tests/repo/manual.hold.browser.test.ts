@@ -4,7 +4,7 @@ import { closeHarness, openManual } from './browser/harness';
 afterAll(closeHarness);
 
 /** The links of an example that are controls of the app; every other one an example draws keeps its menu. */
-const CONTROLS = '.t-tabbar a, .t-seg a, .t-sidenav a, .t-header a, a.t-dl-row, a.t-row--locked, a.t-tracker, a.t-notice--action';
+const CONTROLS = '.t-tabbar a, .t-actionbar > a, .t-seg a, .t-sidenav a, .t-header a, a.t-dl-row, a.t-row--locked, a.t-tracker, a.t-notice--action';
 
 const links = (page: Awaited<ReturnType<typeof openManual>>) =>
 	page.raw.locator('[data-stage] a[href]').evaluateAll(

@@ -272,6 +272,16 @@ Textos del producto: `label` ("Agregar elemento").
 
 Agregar a una lista o a un grupo que crece (`t-add`): va debajo de lo que crece, como terciaria chica (`t-btn--text t-btn--small t-btn--icon`) con el «+», centrada. No es la primaria de la pantalla, y nunca es una secundaria a todo el ancho, que competiría con ella. Con `onclick` agrega ahí mismo; con `href` es un enlace que lleva a agregar, también sin JavaScript. Una etiqueta larga baja de línea y sigue centrada, con el «+» en la primera línea y dentro del botón, nunca corrido hacia fuera del contenido. Con `disabled` no agrega.
 
+### BottomAction
+
+```js
+import BottomAction from "telar/components/BottomAction.svelte";
+```
+
+Textos del producto: `label` ("Ver selección") y `busyLabel` ("Enviando").
+
+La única primaria de una pantalla pública, fija al pie (`t-actionbar`): una primaria de bloque centrada hasta 432, con su sombra, a 24 del fondo, o del área segura si es mayor, en la misma línea que la barra de pestañas (en Safari del iPhone, unos 24 arriba de su barra). La pantalla (`t-screen`) deja el último elemento 24 arriba del botón, sin que el producto escriba ese espacio. Con `href` es un enlace que lleva a su destino, también sin JavaScript; con `onclick` actúa ahí mismo. `quiet` la deja a la mitad y sin sombra, pero responde: un lugar cerrado que aún deja ver lo elegido. `busy` no acepta otro toque y, si la espera pasa de 300 ms, muestra el indicador (sin girar con movimiento reducido) y `busyLabel`. `disabled` la deja a la mitad, sin sombra y sin responder, también con `href`. `icon` pone un ícono antes de la etiqueta. Nunca va a 16 del fondo ni sobre una franja que llega al borde: tiñe la barra de Safari y tapa contenido.
+
 ### SheetDelete
 
 ```js
@@ -841,13 +851,14 @@ await edit.closed();
 
 ## CSS-only pieces
 
-Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` y el producto decide qué pasa al tocarlas. No tienen componente, salvo Button (`Button`), Add button (`AddButton`), Public page header (`PubHead`), Card with actions (`Card`), Overview card (`OverviewCard`) y Delete at the end of a sheet (`SheetDelete`); de esas seis, aquí van sus clases.
+Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` y el producto decide qué pasa al tocarlas. No tienen componente, salvo Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Public page header (`PubHead`), Card with actions (`Card`), Overview card (`OverviewCard`) y Delete at the end of a sheet (`SheetDelete`); de esas siete, aquí van sus clases.
 
 | Pieza | Clases |
 | --- | --- |
 | Icon | `t-ico`, `t-ico--20`, `t-ico--brand` |
 | Button | `t-btn`, `t-btn--primary`, `t-btn--tonal`, `t-btn--secondary`, `t-btn--destructive`, `t-btn--text`, `t-btn--danger`, `t-btn--icon`, `t-btn--small`, `t-btn--block`, `t-btn--float` |
 | Add button | `t-add` |
+| Bottom action | `t-actionbar` |
 | Decision pair | `t-decide` |
 | Delete at the end of a sheet | `t-sheet-delete` |
 | Place | `t-place`, `t-place-text` |

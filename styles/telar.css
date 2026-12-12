@@ -762,6 +762,16 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(24px,env(safe-area-inset-bottom,0px)))}
 /* Safari on the iPhone keeps its own toolbar about 16 below the page: 8 leaves the bars about 24 above it, with the toolbar open or collapsed */
 @supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-tabbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}.t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(8px,env(safe-area-inset-bottom,0px)))}.t-screen-body{padding-bottom:calc(var(--t-clear) + max(8px,env(safe-area-inset-bottom,0px)))}}}
+/* The bottom action: the one primary of a screen, fixed at its foot on the line of the tab bar (24 from the bottom, or the safe
+   area), a block primary centered up to 432 with its shadow. Never 16 from the bottom, never on a band that reaches the edge, which
+   tints the bar of Safari. Quiet looks disabled and still responds: a closed place that still lets see what was chosen. The screen
+   keeps the last element 24 above it (56 + 24) */
+.t-actionbar{position:fixed;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom,0px));z-index:var(--z-bar);padding:0 16px;pointer-events:none}
+.t-actionbar>.t-btn{pointer-events:auto;box-shadow:var(--elevation)}
+.t-actionbar>.t-btn:is(:disabled,.is-disabled,.is-quiet){box-shadow:none}
+.t-actionbar>.t-btn.is-quiet{opacity:.5}
+.t-screen:has(>.t-actionbar){--t-clear:80px}
+@supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-actionbar{bottom:max(8px,env(safe-area-inset-bottom,0px))}}}
 /* Visually hidden, still read by screen readers */
 .t-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .t-actsheet .t-sheet-head{margin:-4px 0 8px}
