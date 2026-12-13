@@ -12,14 +12,15 @@ interface Seen {
 	delay: number;
 	easing: string;
 	keyframes: Record<string, unknown>[];
-	at: number;
+	/** When it started, on the clock of the animations, from the moment `act` ran: not when a frame first showed it. */
+	start: number;
 	/** What was still running of the animations seen before this one, when it appeared. */
 	earlier: string[];
 }
 
 /**
- * Runs `act` in the page and watches every frame for `ms`: each animation on the inside of a sheet (never the sheet or its
- * veil) is written down the first time it is seen, with whatever was still running at that moment.
+ * Runs `act` in the page for `ms`: each animation on the inside of a sheet (never the sheet or its veil) is written down as it
+ * is made, with whatever was still running at that moment. Waiting for a frame to show it, a slow machine misses the short ones.
  */
 const watch = (page: Page, act: string, ms = 700) =>
 	page.raw.evaluate(
@@ -38,30 +39,41 @@ const watch = (page: Page, act: string, ms = 700) =>
 									: node.tagName.toLowerCase();
 			const seen = new Map<Animation, Seen & { name: string }>();
 			const start = performance.now();
-			const read = () => {
-				for (const animation of document.getAnimations()) {
-					const node = (animation.effect as KeyframeEffect | null)?.target;
-					if (!node || !node.closest('.t-sheet') || node.matches('.t-sheet, .t-veil') || seen.has(animation)) continue;
-					const timing = animation.effect!.getTiming();
-					seen.set(animation, {
-						name: label(node),
-						target: label(node),
-						duration: Number(timing.duration),
-						delay: Number(timing.delay),
-						easing: String(timing.easing),
-						keyframes: (animation.effect as KeyframeEffect).getKeyframes() as unknown as Record<string, unknown>[],
-						at: performance.now() - start,
-						earlier: [...seen.entries()]
-							.filter(([one]) => one.playState === 'running' && one.effect!.getTiming().delay === 0)
-							.map(([, value]) => value.name)
-					});
-				}
+			const note = (animation: Animation) => {
+				const node = (animation.effect as KeyframeEffect | null)?.target;
+				if (!node || !node.closest('.t-sheet') || node.matches('.t-sheet, .t-veil') || seen.has(animation)) return;
+				const timing = animation.effect!.getTiming();
+				seen.set(animation, {
+					name: label(node),
+					target: label(node),
+					duration: Number(timing.duration),
+					delay: Number(timing.delay),
+					easing: String(timing.easing),
+					keyframes: (animation.effect as KeyframeEffect).getKeyframes() as unknown as Record<string, unknown>[],
+					start: NaN,
+					earlier: [...seen.entries()]
+						.filter(([one]) => one.playState === 'running' && one.effect!.getTiming().delay === 0)
+						.map(([, value]) => value.name)
+				});
 			};
-			(0, eval)(`(${act})()`);
-			while (performance.now() - start < ms) {
-				read();
-				await new Promise((resolve) => requestAnimationFrame(resolve));
+			// What the sheet animates by script is written down as it is made; what CSS animates, on the frames that show it
+			const animate = Element.prototype.animate;
+			Element.prototype.animate = function (...args: Parameters<Element['animate']>) {
+				const animation = animate.apply(this, args);
+				note(animation);
+				return animation;
+			};
+			const zero = Number(document.timeline.currentTime);
+			try {
+				(0, eval)(`(${act})()`);
+				while (performance.now() - start < ms) {
+					for (const animation of document.getAnimations()) note(animation);
+					await new Promise((resolve) => requestAnimationFrame(resolve));
+				}
+			} finally {
+				Element.prototype.animate = animate;
 			}
+			for (const [animation, one] of seen) one.start = Number(animation.startTime) - zero;
 			return [...seen.values()].map(({ name: _name, ...rest }) => rest);
 		},
 		{ act, ms }
@@ -105,7 +117,7 @@ describe('the content of a sheet that changes with a section', () => {
 			expect(into!.keyframes.map((frame) => frame.opacity)).toEqual(['0', '1']);
 			// It never comes in while the old content is still leaving.
 			expect(into!.earlier).not.toContain(out!.target);
-			expect(into!.at).toBeGreaterThan(out!.at + 100);
+			expect(into!.start).toBeGreaterThanOrEqual(out!.start + out!.duration);
 			for (const one of all) expect(JSON.stringify(one.keyframes)).not.toMatch(/scale/);
 			expect(await page.raw.evaluate(() => getComputedStyle(document.querySelector('.t-sheet-head h4')!).fontSize)).toBe(size);
 			expect(await text(page, '.t-sheet-head h4')).toBe('First');
@@ -143,11 +155,11 @@ describe('the content of a sheet that changes with a section', () => {
 			const [titleIn, subtitleIn] = [title[title.length - 1], subtitle[subtitle.length - 1]];
 			expect(titleIn.delay).toBe(0);
 			expect(subtitleIn.delay).toBe(80);
-			expect({ ...subtitleIn, delay: 0, at: 0, earlier: [] }).toEqual({
+			expect({ ...subtitleIn, delay: 0, start: 0, earlier: [] }).toEqual({
 				...titleIn,
 				target: 'subtitle',
 				delay: 0,
-				at: 0,
+				start: 0,
 				earlier: []
 			});
 			expect(titleIn).toMatchObject({

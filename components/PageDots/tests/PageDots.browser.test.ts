@@ -19,23 +19,30 @@ for (const theme of behaviorThemes) {
 			try {
 				await page.raw.waitForSelector('.t-dots');
 				expect(await page.evaluate(current)).toBe(0);
-				await page.evaluate(() => {
-					const row = document.querySelector('.t-cardrow') as HTMLElement;
-					row.scrollTo({ left: row.scrollWidth, behavior: 'instant' });
-				});
-				await page.raw.waitForFunction(() => document.querySelectorAll('.t-dots > span[aria-current="true"]')[0] === document.querySelectorAll('.t-dots > span:not([id])')[2]);
-				// Halfway through the change both are between their two sizes. Read in the frame where the shrink of the one before has run
-				// 40 ms: a fixed wait can end before the browser draws a frame, and the change only starts on that frame.
+				// Halfway through the change both are between their two sizes. The change is caught as the long dot moves, before any
+				// frame, and held at 40 ms to be read: watched frame by frame, a slow machine can draw it whole before the first look.
 				const midway = await page.evaluate<number[]>(`new Promise((done) => {
 					const widths = ${widths};
-					const before = document.querySelector('.t-dots > span:not([id])');
-					const look = () => {
-						const shrink = before.getAnimations().find((one) => one.transitionProperty === 'clip-path');
-						if (shrink && shrink.currentTime >= 40) done(widths());
-						else requestAnimationFrame(look);
-					};
-					look();
+					const dots = [...document.querySelectorAll('.t-dots > span:not([id])')];
+					const moved = new MutationObserver(() => {
+						if (dots[2].getAttribute('aria-current') !== 'true') return;
+						moved.disconnect();
+						// Reading the style starts the transitions it is due
+						for (const dot of dots) void getComputedStyle(dot).clipPath;
+						const changes = dots.flatMap((dot) => dot.getAnimations());
+						for (const change of changes) {
+							change.pause();
+							change.currentTime = 40;
+						}
+						const seen = widths();
+						for (const change of changes) change.play();
+						done(seen);
+					});
+					moved.observe(document.querySelector('.t-dots'), { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
+					const row = document.querySelector('.t-cardrow');
+					row.scrollTo({ left: row.scrollWidth, behavior: 'instant' });
 				})`);
+				expect(await page.evaluate(current)).toBe(2);
 				expect(midway[0]).toBeGreaterThan(8);
 				expect(midway[0]).toBeLessThan(20);
 				expect(midway[2]).toBeGreaterThan(8);
