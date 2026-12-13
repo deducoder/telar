@@ -318,7 +318,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 .t-seg>label>input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .t-seg>label:has(>input:checked){color:var(--accent);font-weight:500}
 @media (hover:hover){.t-seg>label:not(:has(>input:checked)):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-seg>label:has(>input:focus-visible){outline:1.5px solid var(--accent);outline-offset:2px}
+.t-seg>label:has(>input:is(:focus-visible,.is-focus)){outline:1.5px solid var(--accent);outline-offset:2px}
 .t-seg:has(>label:nth-of-type(1)>input:checked){--shown:0}
 .t-seg:has(>label:nth-of-type(2)>input:checked){--shown:1}
 .t-seg:has(>label:nth-of-type(3)>input:checked){--shown:2}

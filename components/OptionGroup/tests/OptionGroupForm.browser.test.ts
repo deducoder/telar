@@ -60,6 +60,16 @@ describe('a segmented control in a form with JavaScript', () => {
 		}
 	});
 
+	it('draws no focus ring on the segment a finger or the mouse chooses', async () => {
+		const page = await openFixture('SegmentedFormFixture');
+		try {
+			await page.raw.click('#seg label:has-text("Único")');
+			expect((await page.style('#seg label:has(> input[value="c"])', ['outlineStyle'])).outlineStyle).toBe('none');
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('changes the option chosen with the arrows and shows the focus ring of Telar', async () => {
 		const page = await openFixture('SegmentedFormFixture');
 		try {

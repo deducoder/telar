@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../shared/hold.js';
+	import { byKeyboard } from '../Layer/Layer.svelte';
 	interface Option {
 		value: string;
 		label: string;
@@ -81,6 +82,9 @@
 		if (last >= 0 && shown >= 0) dir = shown > last ? 'r' : 'l';
 		last = shown;
 	});
+	// The radio the keyboard brought the focus to. Safari does not take the one the arrows reach as `:focus-visible`, so it
+	// would draw no ring: this marks it instead.
+	let keyed = $state<string>();
 	const itemClass = $derived(kind === 'swatches' ? 't-swatch' : kind === 'tiles' ? 't-tile' : '');
 </script>
 
@@ -100,7 +104,7 @@
 	<div class="t-seg" role="radiogroup" aria-label={label} data-dir={dir} data-live={live ? '' : undefined} style="--segs:{segments.length}">
 		<span class="t-seg-ind" aria-hidden="true"></span>
 		{#each segments as o (o.value)}
-			<label><input type="radio" {name} value={o.value} checked={o.value === value} onchange={() => choose(o)} /><span>{o.label}</span></label>
+			<label><input type="radio" {name} value={o.value} checked={o.value === value} class:is-focus={keyed === o.value} onchange={() => choose(o)} onfocus={() => (keyed = byKeyboard() ? o.value : undefined)} onblur={() => (keyed = undefined)} /><span>{o.label}</span></label>
 		{/each}
 	</div>
 {:else}
