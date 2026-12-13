@@ -131,6 +131,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Breaking
 
+- `t-iconbtn--solid`: se quita, como anunció v0.10.0.
+  - Antes: deprecado, se veía como `t-iconbtn--primary t-iconbtn--large`.
+  - Después: ya no existe; un botón que la lleve queda como el botón de ícono base, de 44 y sin relleno.
+  - Revisa: cambia cada uso por `t-iconbtn--primary t-iconbtn--large`; `telar-check` dice el archivo y la línea de cada uno.
 - `RangeField`: un final igual al inicio ya no es un error.
   - Antes: el error salía cuando el final no iba después del inicio, también cuando eran iguales.
   - Después: el error sale solo cuando el final va antes del inicio; un rango de un solo día, o con el mismo mínimo y máximo, es válido.

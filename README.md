@@ -862,7 +862,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Decision pair | `t-decide` |
 | Delete at the end of a sheet | `t-sheet-delete` |
 | Place | `t-place`, `t-place-text` |
-| Icon button | `t-iconbtn`, `t-iconbtn--primary`, `t-iconbtn--secondary`, `t-iconbtn--solid`, `t-iconbtn--plain`, `t-iconbtn--danger`, `t-iconbtn--float`, `t-iconbtn--large` |
+| Icon button | `t-iconbtn`, `t-iconbtn--primary`, `t-iconbtn--secondary`, `t-iconbtn--plain`, `t-iconbtn--danger`, `t-iconbtn--float`, `t-iconbtn--large` |
 | Link | `t-link`, `t-link--inline` |
 | Field and input | `t-field`, `t-input` |
 | Public page header | `t-pubhead` |

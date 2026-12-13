@@ -18,7 +18,7 @@ const pieces: Piece[] = [
 		html: `<button class="t-btn${modifier}">Label</button>`,
 		touched: '.t-btn',
 	})),
-	...['', ' t-iconbtn--plain', ' t-iconbtn--solid', ' t-iconbtn--danger', ' t-iconbtn--float'].map((modifier) => ({
+	...['', ' t-iconbtn--plain', ' t-iconbtn--danger', ' t-iconbtn--float'].map((modifier) => ({
 		name: `t-iconbtn${modifier}`,
 		html: `<button class="t-iconbtn${modifier}" aria-label="Action"></button>`,
 		touched: '.t-iconbtn',

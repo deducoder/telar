@@ -203,11 +203,11 @@ describe('telar-check finds fields inside a group', () => {
 	});
 });
 
-describe('telar-check finds the solid icon button of a product', () => {
+describe('telar-check finds the solid icon button of a product, removed in v0.11.0', () => {
 	it('says the file and the line of each use, and to use a large primary icon button instead', async () => {
 		const telar = loadNames(join(import.meta.dirname, '..'));
 		expect(await found({ 'src/a.svelte': '<p>Nuevo</p>\n<button class="t-iconbtn t-iconbtn--solid" aria-label="Agregar"></button>\n' }, telar)).toEqual([
-			'src/a.svelte:2 t-iconbtn--solid is deprecated and removed in v0.11.0: use t-iconbtn--primary t-iconbtn--large'
+			'src/a.svelte:2 t-iconbtn--solid is removed in v0.11.0: use t-iconbtn--primary t-iconbtn--large'
 		]);
 	});
 });

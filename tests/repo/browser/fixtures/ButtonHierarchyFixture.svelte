@@ -47,7 +47,6 @@
 	{#each ['t-menu', 't-header--float', 't-tabbar'] as lift (lift)}
 		<div class={lift} style="position:static;display:flex;flex-wrap:wrap;gap:8px;align-items:center;height:auto;margin-bottom:16px">
 			<button type="button" id="{lift}-primary-icon" class="t-iconbtn t-iconbtn--primary t-iconbtn--large" aria-label="Agregar">+</button>
-			<button type="button" id="{lift}-solid-icon" class="t-iconbtn t-iconbtn--solid" aria-label="Agregar">+</button>
 			<button type="button" id="{lift}-tertiary-icon" class="t-iconbtn t-iconbtn--plain" aria-label="Agregar">+</button>
 			{#each Object.entries(STATES) as [state, modifier] (state)}
 				<button type="button" id="{lift}-tonal-text-{state}" class="t-btn t-btn--tonal {modifier}">Guardar</button>
