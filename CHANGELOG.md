@@ -56,6 +56,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- Mientras hay una capa abierta (`Sheet`, `ActionSheet`, `Dialog`, `CommandPalette` o cualquier `Layer`), la página de atrás queda fija donde estaba.
+  - Antes: la capa solo ponía `overflow: hidden` en el `body`. En el iPhone, la página de atrás se movía al arrastrar sobre el velo o la cabeza, y con el teclado abierto.
+  - Después: el `body` se fija donde estaba la página (`position: fixed` con `top` y `left` en menos lo desplazado) y, al cerrar la última capa, la página vuelve al mismo lugar. Mientras tanto `scrollY` y `scrollX` valen 0.
+  - Revisa: que el producto no lea `scrollY` ni escuche `scroll` mientras hay una capa abierta; para saber dónde está la página, que lea el `body` (`-document.body.getBoundingClientRect().top`). Quita el parche propio que fijaba la página.
 - `Sheet` con `formmethod="post"` envía su formulario como `multipart/form-data`.
   - Antes: sin JavaScript iba como `application/x-www-form-urlencoded`, y una foto del cuerpo (`Upload` con `name`) viajaba solo como su nombre de archivo.
   - Después: la foto viaja con los demás campos en un solo envío, también sin JavaScript. Con `onsubmit`, `new FormData(event.currentTarget, event.submitter)` lee el mismo formulario, con la foto. Un GET no cambia.

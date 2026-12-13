@@ -2,6 +2,8 @@
 
 Base de las capas sobre la página: las apila, atrapa el foco, cierra con Escape y regresa el foco a quien la abrió.
 
+Mientras hay una capa abierta, la página de atrás queda quieta: el `body` se fija donde estaba (`position: fixed` con `top` y `left` en menos lo desplazado), así Safari del iPhone tampoco la mueve con el teclado abierto. Al cerrar la última capa, la página vuelve al mismo lugar, o al ancla a la que la llevó un enlace de la capa, como un atajo de la paleta. Mientras tanto `scrollY` y `scrollX` valen 0: lo que mida dónde está la página lee el `body`.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
@@ -41,8 +43,8 @@ Base de las capas sobre la página: las apila, atrapa el foco, cierra con Escape
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Layer.svelte.test.ts` | abrir, cerrar, el foco, el bloqueo del scroll y su rol (jsdom) |
-| `tests/Layer.browser.test.ts` | las capas en una página desplazada y unas sobre otras |
+| `tests/Layer.svelte.test.ts` | abrir, cerrar, el foco, el bloqueo del scroll, la página fija donde estaba hasta que cierra la última capa y su rol (jsdom) |
+| `tests/Layer.browser.test.ts` | las capas en una página desplazada, que queda en su lugar al abrir y al cerrar, y unas sobre otras |
 | `tests/Layer.focus.browser.test.ts` | el foco y su anillo según cómo se abrió |
 | `tests/Layer.motion.browser.test.ts` | el movimiento de cada tipo de capa y la preferencia de menos movimiento |
 | `tests/Layer.mount.browser.test.ts` | las capas que ya están abiertas al montar la página |

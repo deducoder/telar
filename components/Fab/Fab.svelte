@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import { deprecated } from '../shared/deprecated';
+	import { layerIsOpen } from '../Layer/Layer.svelte';
 	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 
 	interface Props extends Omit<HTMLButtonAttributes, 'class' | 'type' | 'hidden' | 'children'> {
@@ -49,6 +50,8 @@
 		const top = () => Math.min(Math.max(scroller ? scroller.scrollTop : window.scrollY, 0), max());
 		let last = top();
 		const onscroll = () => {
+			// An open layer fixes the page where it was: the window says 0 and the document is as tall as the screen
+			if (layerIsOpen()) return;
 			const y = top();
 			// The end can move up by itself (the bar goes away, the list gets shorter): that is not scrolling up either.
 			last = Math.min(last, max());

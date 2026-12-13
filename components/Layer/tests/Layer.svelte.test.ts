@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, tick, unmount } from 'svelte';
 import Layer from '../Layer.svelte';
 
@@ -113,6 +113,100 @@ describe('Layer', () => {
 		flushSync();
 		await tick();
 		expect(document.body.style.overflow).toBe('');
+	});
+
+	describe('the page behind it', () => {
+		let scrollTo: ReturnType<typeof vi.fn>;
+		beforeEach(() => {
+			Object.defineProperty(window, 'scrollY', { configurable: true, value: 330 });
+			Object.defineProperty(window, 'scrollX', { configurable: true, value: 0 });
+			scrollTo = vi.fn();
+			window.scrollTo = scrollTo as unknown as typeof window.scrollTo;
+		});
+		afterEach(() => {
+			delete (window as { scrollY?: number }).scrollY;
+			delete (window as { scrollX?: number }).scrollX;
+			document.body.removeAttribute('style');
+		});
+
+		it('is fixed where it was while open and returned there on close', async () => {
+			document.body.style.position = 'relative';
+			const state = setup({ open: true });
+			await tick();
+			expect(document.body.style.position).toBe('fixed');
+			expect(document.body.style.top).toBe('-330px');
+			state.open = false;
+			flushSync();
+			await tick();
+			expect(document.body.style.position).toBe('relative');
+			expect(document.body.style.top).toBe('');
+			expect(scrollTo).toHaveBeenCalledWith({ left: 0, top: 330, behavior: 'instant' });
+		});
+
+		it('keeps a page scrolled sideways where it was too', async () => {
+			Object.defineProperty(window, 'scrollX', { configurable: true, value: 40 });
+			const state = setup({ open: true });
+			await tick();
+			expect(document.body.style.left).toBe('-40px');
+			state.open = false;
+			flushSync();
+			await tick();
+			expect(scrollTo).toHaveBeenCalledWith({ left: 40, top: 330, behavior: 'instant' });
+		});
+
+		it('returns the page where it was when the address it was left at is not a place it can read', async () => {
+			const state = setup({ open: true });
+			await tick();
+			location.hash = '#%E0%A4%A';
+			state.open = false;
+			expect(() => flushSync()).not.toThrow();
+			await tick();
+			expect(scrollTo).toHaveBeenCalledWith({ left: 0, top: 330, behavior: 'instant' });
+			history.replaceState(null, '', location.pathname);
+		});
+
+		it('goes to the place of the page a link of the layer went to while it was open', async () => {
+			document.body.insertAdjacentHTML('beforeend', '<h2 id="far">Far</h2>');
+			const far = document.getElementById('far')!;
+			far.scrollIntoView = vi.fn();
+			const state = setup({ open: true });
+			await tick();
+			location.hash = '#far';
+			state.open = false;
+			flushSync();
+			await tick();
+			expect(far.scrollIntoView).toHaveBeenCalledWith({ behavior: 'instant' });
+			expect(scrollTo).not.toHaveBeenCalled();
+			history.replaceState(null, '', location.pathname);
+		});
+
+		it('stays fixed until the last of two layers closes', async () => {
+			const lower = setup({ open: true });
+			const upper = $state({ open: true });
+			const second = mount(Layer, {
+				target: document.body,
+				props: {
+					get open() {
+						return upper.open;
+					},
+					label: 'Upper',
+					children: content
+				}
+			});
+			flushSync();
+			await tick();
+			upper.open = false;
+			flushSync();
+			await tick();
+			expect(document.body.style.position).toBe('fixed');
+			expect(scrollTo).not.toHaveBeenCalled();
+			lower.open = false;
+			flushSync();
+			await tick();
+			expect(document.body.style.position).toBe('');
+			expect(scrollTo).toHaveBeenCalledWith({ left: 0, top: 330, behavior: 'instant' });
+			unmount(second);
+		});
 	});
 
 	it('exposes the role and label of the layer', () => {

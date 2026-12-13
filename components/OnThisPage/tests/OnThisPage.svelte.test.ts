@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { flushSync, mount, tick, unmount } from 'svelte';
+import { createRawSnippet, flushSync, mount, tick, unmount } from 'svelte';
 import OnThisPage from '../OnThisPage.svelte';
+import Layer from '../../Layer/Layer.svelte';
 
 const sections = [
 	{ id: 'uno', title: 'Uno' },
@@ -224,6 +225,30 @@ describe('OnThisPage as a bar with progress', () => {
 			flushSync();
 			expect(named()).toEqual(['Uno', '1 de 3']);
 		} finally {
+			Object.defineProperty(window, 'innerHeight', { value: tall, configurable: true });
+			delete (window as unknown as Record<string, unknown>).scrollY;
+			delete (document.documentElement as unknown as Record<string, unknown>).scrollHeight;
+		}
+	});
+
+	it('keeps the last section marked at the end of the page while a layer is open, which fixes the page where it was', () => {
+		const tall = window.innerHeight;
+		Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+		Object.defineProperty(window, 'scrollY', { value: 100, configurable: true });
+		Object.defineProperty(document.documentElement, 'scrollHeight', { value: 900, configurable: true });
+		const tops = [-100, 200, 400];
+		sections.forEach((section, index) => (document.getElementById(section.id)!.getBoundingClientRect = () => ({ top: tops[index] }) as DOMRect));
+		const layer = mount(Layer, { target: document.body, props: { open: true, label: 'Layer', children: createRawSnippet(() => ({ render: () => '<p>In</p>' })) } });
+		try {
+			show(asBar);
+			flushSync();
+			// The body fixed where the page was says the window is at its top; the headings stay where they were on screen
+			Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+			window.dispatchEvent(new Event('scroll'));
+			flushSync();
+			expect(named()).toEqual(['Dos', '3 de 3']);
+		} finally {
+			unmount(layer);
 			Object.defineProperty(window, 'innerHeight', { value: tall, configurable: true });
 			delete (window as unknown as Record<string, unknown>).scrollY;
 			delete (document.documentElement as unknown as Record<string, unknown>).scrollHeight;

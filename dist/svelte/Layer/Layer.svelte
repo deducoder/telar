@@ -1,17 +1,43 @@
 <script module lang="ts">
 	let locks = 0;
-	let saved = '';
 	const stack: symbol[] = [];
 
+	// While a layer is open the body is fixed where the page was. `overflow: hidden` alone does not stop Safari of an iPhone:
+	// a drag on the veil still moves the page, and with the keyboard open it pans the screen over the page to show the field.
+	// With nothing to scroll there is nothing to pan. When the last layer closes the page returns to the same place.
+	const PINNED = ['overflow', 'position', 'top', 'left', 'right'] as const;
+	let saved: Record<(typeof PINNED)[number], string> | undefined;
+	let pinnedAt = { left: 0, top: 0 };
+	let pinnedHref = '';
+
 	function lock() {
-		if (locks++ === 0) {
-			saved = document.body.style.overflow;
-			document.body.style.overflow = 'hidden';
-		}
+		if (locks++ > 0) return;
+		const style = document.body.style;
+		saved = Object.fromEntries(PINNED.map((name) => [name, style[name]])) as typeof saved;
+		pinnedAt = { left: window.scrollX, top: window.scrollY };
+		pinnedHref = location.href;
+		Object.assign(style, { overflow: 'hidden', position: 'fixed', top: `-${pinnedAt.top}px`, left: `-${pinnedAt.left}px`, right: '0px' });
 	}
 
 	function unlock() {
-		if (--locks === 0) document.body.style.overflow = saved;
+		if (--locks > 0 || !saved) return;
+		Object.assign(document.body.style, saved);
+		saved = undefined;
+		// A link of the layer to a place of the page (a shortcut of the palette) went there while the body was fixed: the page
+		// goes to that place. Otherwise it returns where it was; `instant`, or a page with `scroll-behavior: smooth` shows the trip.
+		const went = location.href !== pinnedHref ? placeOf(location.hash) : null;
+		if (went) went.scrollIntoView({ behavior: 'instant' });
+		else window.scrollTo({ ...pinnedAt, behavior: 'instant' });
+	}
+
+	/** The element an address's `#hash` names, if it names one; a hash that is not well written names none. */
+	function placeOf(hash: string): HTMLElement | null {
+		if (!hash) return null;
+		try {
+			return document.getElementById(decodeURIComponent(hash.slice(1)));
+		} catch {
+			return null;
+		}
 	}
 
 	// Whether the last thing a person did was press a key. A layer opens with its first control focused by script, and a

@@ -22,13 +22,14 @@
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Sheet`: la lista en la forma compacta
+- `Layer`: si hay una capa abierta, que fija la página y mientras tanto no se mide
 - `on-this-page`: decide cuál es la sección a la vista
 
 ## Tests
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/OnThisPage.svelte.test.ts` | las cuatro formas, su teclado y qué toma como página (jsdom) |
+| `tests/OnThisPage.svelte.test.ts` | las cuatro formas, su teclado, qué toma como página y que no la mide mientras hay una capa abierta (jsdom) |
 | `tests/OnThisPage.server.test.ts` | las pastillas sin JavaScript: ninguna marcada y cada una con su enlace |
 | `tests/on-this-page.test.ts` | cuál es la sección a la vista |
 | `tests/OnThisPage.browser.test.ts` | su comportamiento en teléfono, escritorio y cajas con scroll propio |

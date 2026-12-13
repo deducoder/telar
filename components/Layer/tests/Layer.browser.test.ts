@@ -13,12 +13,15 @@ async function scrolledThenOpen(button: string) {
 	return page;
 }
 
+/** Where the top of the page is on the screen: an open layer fixes the body there, so `scrollY` says nothing while it is open. */
+const pageTop = (page: Awaited<ReturnType<typeof openFixture>>) => page.evaluate(() => Math.round(document.body.getBoundingClientRect().top));
+
 describe('layers on a scrolled page', () => {
 	it('the sheet opens without moving the page and sits on the bottom edge of the screen', async () => {
 		const page = await scrolledThenOpen('#open-sheet');
 		try {
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
-			expect(await page.evaluate(() => window.scrollY)).toBe(1200);
+			expect(await pageTop(page)).toBe(-1200);
 			const sheet = await page.rect('.t-sheet');
 			// Medium is the expanded sheet sitting lower: its top is at a third of the screen and its bottom is below it.
 			expect(sheet.top).toBeCloseTo(760 / 3, 0);
@@ -33,7 +36,7 @@ describe('layers on a scrolled page', () => {
 		const page = await scrolledThenOpen('#open-actions');
 		try {
 			await page.raw.waitForFunction(() => document.querySelector('.t-actsheet')?.getAnimations().length === 0);
-			expect(await page.evaluate(() => window.scrollY)).toBe(1200);
+			expect(await pageTop(page)).toBe(-1200);
 			expect((await page.rect('.t-actsheet')).bottom).toBeCloseTo(760, 0);
 		} finally {
 			await page.close();
@@ -44,9 +47,22 @@ describe('layers on a scrolled page', () => {
 		const page = await scrolledThenOpen('#open-dialog');
 		try {
 			await page.raw.waitForFunction(() => document.querySelector('.t-dialog')?.getAnimations().length === 0);
-			expect(await page.evaluate(() => window.scrollY)).toBe(1200);
+			expect(await pageTop(page)).toBe(-1200);
 			const dialog = await page.rect('.t-dialog');
 			expect((dialog.top + dialog.bottom) / 2).toBeCloseTo(380, 0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('the page is where it was once the sheet closes', async () => {
+		const page = await scrolledThenOpen('#open-sheet');
+		try {
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
+			await page.raw.keyboard.press('Escape');
+			await page.raw.waitForFunction(() => !document.querySelector('.t-sheet'));
+			expect(await page.evaluate(() => window.scrollY)).toBe(1200);
+			expect(await pageTop(page)).toBe(-1200);
 		} finally {
 			await page.close();
 		}

@@ -72,6 +72,8 @@ describe('a tap on an element of an example of the manual', () => {
 				await page.raw.waitForSelector('[data-stage]');
 				const found = await page.raw.evaluate(async (tappable) => {
 					const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+					// Where the page is on the screen: an open layer fixes the body there, and `scrollY` reads 0 meanwhile
+					const at = () => Math.round(-document.body.getBoundingClientRect().top);
 					const found: string[] = [];
 					let count = 0;
 					for (const stage of document.querySelectorAll<HTMLElement>('[data-stage]')) {
@@ -80,11 +82,11 @@ describe('a tap on an element of an example of the manual', () => {
 							count++;
 							element.scrollIntoView({ block: 'center' });
 							await frame();
-							const y = Math.round(scrollY);
+							const y = at();
 							const href = location.href;
 							element.click();
 							await frame();
-							if (Math.round(scrollY) !== y || location.href !== href) found.push(`${demo}: ${element.outerHTML.slice(0, 80)} ${y} → ${Math.round(scrollY)} ${location.href.replace(href, '…')}`);
+							if (at() !== y || location.href !== href) found.push(`${demo}: ${element.outerHTML.slice(0, 80)} ${y} → ${at()} ${location.href.replace(href, '…')}`);
 							if (location.href !== href) history.replaceState(history.state, '', href);
 							// A layer the element opened is closed again before the next one
 							document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
