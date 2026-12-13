@@ -66,7 +66,7 @@
 
 	<section data-section="tones">
 		<h2>Status in its tone</h2>
-		<p>Las pantallas de estado son FlowScreen, en la línea baja: el contenido arranca en la misma línea y la acción principal se queda fija abajo, así que entre estados solo cambian el círculo y sus textos. El círculo lleva el mismo símbolo y el mismo tono que su badge, para saber de un vistazo si espera, si algo falta, si salió bien o si falló: en espera es tenue (<code>t-statehead--muted</code>), requiere atención va en advertencia (<code>t-statehead--warning</code>), hecho en éxito (<code>t-statehead--success</code>) y falló en peligro (<code>t-statehead--danger</code>).</p>
+		<p>Las pantallas de estado son FlowScreen, en la línea baja: el contenido arranca en la misma línea y la acción principal se queda al pie, así que entre estados solo cambian el círculo y sus textos. El círculo lleva el mismo símbolo y el mismo tono que su badge, para saber de un vistazo si espera, si algo falta, si salió bien o si falló: en espera es tenue (<code>t-statehead--muted</code>), requiere atención va en advertencia (<code>t-statehead--warning</code>), hecho en éxito (<code>t-statehead--success</code>) y falló en peligro (<code>t-statehead--danger</code>).</p>
 		{#each tones as tone (tone.screen)}
 			<h3>{tone.title}</h3>
 			<Modes>
@@ -106,7 +106,7 @@
 			<li><b>El aviso, bajo el título</b><span>Un aviso de la pantalla (bloqueado) va bajo el título, o bajo la frase si la hay, y no entre los campos, para que el contenido no crezca hasta la zona de abajo.</span></li>
 			<li><b>Estados con state head</b><span>Un estado (enviado, vencido, desactivado, sin conexión) usa el state head (Feedback): el título en la línea y el icono arriba (línea − 64). La línea la pone el state head: si la pantalla empieza con él, va en la baja sola (icono de 176 a 224, título en 240), así la flecha de regresar y el icono nunca se encuentran. Con teclado abierto manda la alta. La acción va en la zona de abajo.</span></li>
 			<li><b>Estados en su tono</b><span>El círculo de un estado lleva el símbolo y el tono del badge de ese estado, nunca el acento. Una pantalla de estado es FlowScreen, nunca centrada.</span></li>
-			<li><b>Sombra solo al tapar</b><span>Sin sombra mientras nada pase por debajo. Si el contenido se desplaza bajo la zona de abajo, la principal toma la elevación, como en Sheets.</span></li>
+			<li><b>La acción, tras el contenido</b><span>La acción va al pie, sobre el área segura de abajo, cuando el contenido cabe; si no cabe, va 20 debajo de él y se llega a ella desplazando. Nunca tapa el contenido, así que no lleva sombra.</span></li>
 			<li><b>Aceptar términos</b><span>Aceptar términos: check de 20 con su etiqueta en 16/24, la medida del enlace suelto, en un renglón; los enlaces van dentro del texto. No es una choice row.</span></li>
 			<li><b>Términos y privacidad</b><span>Términos y privacidad son pantalla, con regresar: títulos de apartado en serif 20/28 (como <code>t-section</code>) y el texto en la letra de interfaz, 15/24, con 24 entre apartados. Desde la casilla, al regresar, el formulario conserva lo escrito.</span></li>
 		</ol>
