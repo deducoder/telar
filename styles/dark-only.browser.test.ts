@@ -4,7 +4,7 @@ import { closeHarness, openFixture } from '../tests/repo/browser/harness';
 afterAll(closeHarness);
 
 const desktop = { width: 1440, height: 900 } as const;
-const PIECES = ['.t-qrtile', '.t-dialog', '.t-sheet', '.t-flow-bottom > .t-btn--primary'];
+const PIECES = ['.t-qrtile', '.t-dialog', '.t-sheet'];
 
 /** The shadow of each piece that changes in dark apart from its tokens, in the .telar of a place. */
 const shadows = `(id) => ${JSON.stringify(PIECES)}.map((piece) => getComputedStyle(document.getElementById(id).querySelector(piece)).boxShadow)`;

@@ -5,14 +5,14 @@
    Hover and pressed are not tokens: they come from the Interaction states rule (color-mix toward --state-to). */
 
 /* ---- Root: surface, text and color scheme of each theme ---- */
-.telar{background:var(--surface);color:var(--text);color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none;--t-flow-lift:var(--elevation)}
-.telar[data-theme="dark"]{color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line);--t-flow-lift:0 0 0 1px var(--line)}
-.telar[data-theme="light"]{color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none;--t-flow-lift:var(--elevation)}
+.telar{background:var(--surface);color:var(--text);color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none}
+.telar[data-theme="dark"]{color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line)}
+.telar[data-theme="light"]{color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none}
 /* Without a data-theme of its own, the color scheme follows the same places as the colors of tokens.css: the nearest ancestor with a mode, else the system.
    With it go the values that change in dark apart from the tokens: the outline of the QR tile (light only), the outline of dialog and sheets (dark only) and the lift of the primary at the bottom of a flow */
-[data-theme="dark"] .telar:not([data-theme]){color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line);--t-flow-lift:0 0 0 1px var(--line)}
-@media (prefers-color-scheme:dark){.telar:not([data-theme]):not([data-theme] *){color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line);--t-flow-lift:0 0 0 1px var(--line)}}
-[data-theme="dark"] [data-theme="light"] .telar:not([data-theme]){color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none;--t-flow-lift:var(--elevation)}
+[data-theme="dark"] .telar:not([data-theme]){color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line)}
+@media (prefers-color-scheme:dark){.telar:not([data-theme]):not([data-theme] *){color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line)}}
+[data-theme="dark"] [data-theme="light"] .telar:not([data-theme]){color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none}
 :where(.telar,.telar *,.telar *::before,.telar *::after){box-sizing:border-box}
 
 /* ---- Components (layer 2 tokens only) ---- */
@@ -933,23 +933,22 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-stamp--gift.is-on{box-shadow:none;color:var(--surface)}
 
 /* Screen flows (canvas v135). The title line is --flow-line: the canvas names it --line, which is also the color of the lines of the theme. */
-.t-flowscreen{position:relative;min-height:100dvh;--flow-line:112px}
+.t-flowscreen{position:relative;min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;--flow-line:112px}
 .t-flowscreen[data-line="mid"]{--flow-line:176px}
 .t-flowscreen[data-line="short"]{--flow-line:240px}
 .t-flowscreen.is-keyboard{--flow-line:112px}
 .t-flow-top{position:absolute;top:calc(8px + env(safe-area-inset-top,32px));left:8px;right:8px;height:48px;display:flex;justify-content:space-between;align-items:center}
-.t-flow-content{position:absolute;left:16px;right:16px;top:var(--flow-line);display:flex;flex-direction:column;gap:20px}
-.t-flow-content:has(>.t-statehead:first-child){top:calc(var(--flow-line) - 64px)}
+.t-flow-content{margin:var(--flow-line) 16px 20px;display:flex;flex-direction:column;gap:20px}
+.t-flow-content:has(>.t-statehead:first-child){margin-top:calc(var(--flow-line) - 64px)}
 .t-flowscreen:not(.is-keyboard):has(>.t-flow-content>.t-statehead:first-child){--flow-line:240px}
 .t-flow-content>.t-link{align-self:flex-start;margin:-12px 0 -8px}
-.t-flow-bottom{position:fixed;left:16px;right:16px;bottom:calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.t-flow-bottom{margin:auto 16px 0;padding:0 0 calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:stretch;gap:8px}
 .t-flow-bottom>.slot{display:block;height:56px}
 .t-flow-bottom>.t-btn--text{align-self:center}
 .t-flow-bottom>.t-decide{padding-top:0}
 .t-flow-bottom>.t-minifoot{padding:8px 0 0}
 .t-flow-bottom>.t-minifoot a{position:relative;min-height:24px}
 .t-flow-bottom>.t-minifoot a::before{content:"";position:absolute;inset:-10px -8px}
-.t-flowscreen.is-scrolled .t-flow-bottom>.t-btn--primary,.t-flowscreen.is-scrolled .t-flow-bottom>.t-decide>.t-btn--primary{box-shadow:var(--t-flow-lift)}
 .t-flow-head h1{margin:0;font:400 28px/36px var(--font-title);color:var(--text)}
 .t-flow-head>p{margin:8px 0 0;font:400 16px/24px var(--font-title);color:var(--text-muted)}
 .t-flow-notice{margin-top:8px}

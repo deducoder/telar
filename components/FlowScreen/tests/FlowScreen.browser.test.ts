@@ -92,31 +92,26 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('gives the primary of the pair the elevation when content passes under the zone below', async () => {
-			const page = await openFixture('FlowFixture', { theme, props: { pair: 'yes', tall: 'yes' }, ...phone });
+		it('keeps the main action at the foot of a screen its content fits, 28 over its bottom edge', async () => {
+			const page = await openFixture('FlowFixture', { theme, ...phone });
 			try {
-				await page.raw.waitForFunction(() => document.querySelector('.t-flowscreen')!.classList.contains('is-scrolled'));
-				expect((await page.style('#primary', ['boxShadow'])).boxShadow).not.toBe('none');
+				expect(Math.round(760 - (await page.rect('#foot')).bottom)).toBe(28);
+				expect(await page.evaluate(() => document.scrollingElement!.scrollHeight)).toBe(760);
 			} finally {
 				await page.close();
 			}
 		});
 
-		it('shows the elevation only when content passes under the zone below', async () => {
-			const still = await openFixture('FlowFixture', { theme, ...phone });
+		it('puts the main action under a content that does not fit, without covering it, and reaches it by scrolling', async () => {
+			const page = await openFixture('FlowFixture', { theme, props: { tall: 'yes' }, ...phone });
 			try {
-				await still.raw.waitForTimeout(100);
-				expect(await still.evaluate<boolean>(`document.querySelector('.t-flowscreen').classList.contains('is-scrolled')`)).toBe(false);
-				expect((await still.style('#primary', ['boxShadow'])).boxShadow).toBe('none');
+				const content = await page.rect('.t-flow-content');
+				const zone = await page.rect('.t-flow-bottom');
+				expect(Math.round(zone.top - content.bottom)).toBeGreaterThanOrEqual(20);
+				await page.scrollTo(await page.evaluate(() => document.scrollingElement!.scrollHeight - innerHeight));
+				expect(Math.round(760 - (await page.rect('#foot')).bottom)).toBe(28);
 			} finally {
-				await still.close();
-			}
-			const long = await openFixture('FlowFixture', { theme, props: { tall: 'yes' }, ...phone });
-			try {
-				await long.raw.waitForFunction(() => document.querySelector('.t-flowscreen')!.classList.contains('is-scrolled'));
-				expect((await long.style('#primary', ['boxShadow'])).boxShadow).not.toBe('none');
-			} finally {
-				await long.close();
+				await page.close();
 			}
 		});
 
