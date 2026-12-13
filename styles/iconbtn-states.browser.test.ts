@@ -38,7 +38,13 @@ async function held(page: Page, id: string) {
 	const box = await page.rect(`#${id}`);
 	await page.raw.mouse.move(box.left + box.width / 2, box.top + box.height / 2);
 	await page.raw.mouse.down();
-	await page.raw.waitForTimeout(250);
+	// Read once it is held and its shrink has ended: a fixed wait can end before a slow machine draws it. Reading the style first
+	// starts the transition it is due, so an empty list of animations means it ended, not that it did not start
+	await page.raw.waitForFunction((id) => {
+		const button = document.getElementById(id)!;
+		void getComputedStyle(button).transform;
+		return button.matches(':active') && button.getAnimations().length === 0;
+	}, id);
 	const found = await look(page, id);
 	await page.raw.mouse.move(1, 1);
 	await page.raw.mouse.up();
