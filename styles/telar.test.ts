@@ -11,6 +11,14 @@ describe('telar.css pieces from the canvas', () => {
 	const expected = Object.keys(scopes);
 	const found = [...new Set([...css.matchAll(/\.(t-[a-z0-9_-]*[a-z0-9])/g)].map((match) => match[1]))].sort();
 
+	it('has no solid icon button, removed in v0.11.0: a large primary icon button is the one', () => {
+		expect(css).not.toContain('t-iconbtn--solid');
+	});
+
+	it('gives a field inside a group no style of its own, removed in v0.11.0: a field goes loose or in a card', () => {
+		expect(css).not.toContain('.t-group>.t-field');
+	});
+
 	it('has the same .t-* pieces as the canvas', () => {
 		expect(found).toEqual(expected);
 	});

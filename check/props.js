@@ -83,8 +83,8 @@ function children(fragment) {
 
 /**
  * Each field inside a group (`t-group`): an element with `t-field` or a component of Telar that draws one, as its class or
- * its component with its line. Only a child of the group counts, through the blocks of Svelte, as the deprecated style
- * paints it: an element or a component between them (a `Sheet`, a `t-card`) takes the field out of the group.
+ * its component with its line. Only a child of the group counts, through the blocks of Svelte, as the style removed in
+ * v0.11.0 painted it: an element or a component between them (a `Sheet`, a `t-card`) takes the field out of the group.
  * A group is a box for lines; a field is a box already and goes loose or in a `Card`.
  * @param {Svelte} svelte
  * @returns {{ name: string, line: number }[]}

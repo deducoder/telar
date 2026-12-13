@@ -60,7 +60,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Icon button",
 			blocks: [
-				{ type: 'text', text: "Un icono solo, 44 de toque, y 56 con <code>t-iconbtn--large</code>. Lleva siempre nombre accesible (aria-label). <code>t-iconbtn--solid</code> está deprecado: usa <code>t-iconbtn--primary t-iconbtn--large</code>." },
+				{ type: 'text', text: "Un icono solo, 44 de toque, y 56 con <code>t-iconbtn--large</code>. Lleva siempre nombre accesible (aria-label)." },
 				{ type: 'demo', id: "icon-button", piece: "Button" },
 			]
 		},

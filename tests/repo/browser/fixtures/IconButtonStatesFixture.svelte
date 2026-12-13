@@ -5,7 +5,6 @@
 		plain: 't-iconbtn--plain',
 		'plain-danger': 't-iconbtn--plain t-iconbtn--danger',
 		danger: 't-iconbtn--danger',
-		solid: 't-iconbtn--solid',
 		float: 't-iconbtn--float',
 		primary: 't-iconbtn--primary'
 	};

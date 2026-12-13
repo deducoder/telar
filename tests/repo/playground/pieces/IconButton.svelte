@@ -16,9 +16,6 @@
 			'Plain hover',
 			'Plain pressed',
 			'Danger default',
-			'Solid default',
-			'Solid hover',
-			'Solid pressed',
 			'Float default',
 			'Float hover',
 			'Hierarchies'
@@ -37,9 +34,6 @@
 			'Plain hover': 'button.t-iconbtn--plain.is-hover',
 			'Plain pressed': 'button.t-iconbtn--plain.is-active',
 			'Danger default': 'button.t-iconbtn--danger',
-			'Solid default': 'button.t-iconbtn--solid',
-			'Solid hover': 'button.t-iconbtn--solid.is-hover',
-			'Solid pressed': 'button.t-iconbtn--solid.is-active',
 			'Float default': 'button.t-iconbtn--float',
 			'Float hover': 'button.t-iconbtn--float.is-hover',
 			'Hierarchies': '[data-hierarchy="tertiary"]'
@@ -66,9 +60,6 @@
 <State name="Plain hover"><button type="button" class="t-iconbtn t-iconbtn--plain is-hover" aria-label="Plain hover"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
 <State name="Plain pressed"><button type="button" class="t-iconbtn t-iconbtn--plain is-active" aria-label="Plain pressed"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
 <State name="Danger default"><button type="button" class="t-iconbtn t-iconbtn--danger" aria-label="Danger default"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360Z" /></svg></button></State>
-<State name="Solid default"><button type="button" class="t-iconbtn t-iconbtn--solid" aria-label="Solid default"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
-<State name="Solid hover"><button type="button" class="t-iconbtn t-iconbtn--solid is-hover" aria-label="Solid hover"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
-<State name="Solid pressed"><button type="button" class="t-iconbtn t-iconbtn--solid is-active" aria-label="Solid pressed"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
 <State name="Float default"><button type="button" class="t-iconbtn t-iconbtn--float" aria-label="Float default"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
 <State name="Float hover"><button type="button" class="t-iconbtn t-iconbtn--float is-hover" aria-label="Float hover"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button></State>
 <State name="Hierarchies">
