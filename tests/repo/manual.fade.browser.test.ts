@@ -52,3 +52,31 @@ describe('the fade under the bars at the bottom in the manual', () => {
 		}
 	}, 60000);
 });
+
+describe('the examples of the manual that open at the end of a list', () => {
+	/** Grows the list of an example once it is drawn, as a late font or image does, and says how far its end is from the bottom of its box. */
+	const grown = async (page: Manual, demo: string) => {
+		const box = page.raw.locator(`[data-demo="${demo}"] .scroll`).first();
+		await box.scrollIntoViewIfNeeded();
+		await box.evaluate((one) => {
+			const last = one.querySelector('.t-screen-body .t-row:last-child')!;
+			last.after(last.cloneNode(true), last.cloneNode(true), last.cloneNode(true));
+		});
+		await page.raw.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+		return box.evaluate((one) => Math.round(one.scrollHeight - one.clientHeight - one.scrollTop));
+	};
+
+	it('stay at the end when their list grows after they are drawn', async () => {
+		for (const [path, demo] of [
+			['components/navigation', 'tab-screen-end'],
+			['components/buttons', 'bottom-action-end']
+		]) {
+			const page = await openManual(path, PHONE);
+			try {
+				expect(await grown(page, demo), demo).toBe(0);
+			} finally {
+				await page.close();
+			}
+		}
+	}, 60000);
+});
