@@ -127,7 +127,7 @@ describe('telar-check finds the internal pieces a product uses', () => {
 });
 
 describe('telar-check finds fields inside a group', () => {
-	const GROUPED = 'is a field inside a group: put it loose or in a Card (t-card); a field inside a group is deprecated and removed in v0.11.0';
+	const GROUPED = 'is a field inside a group: put it loose or in a Card (t-card); a field inside a group is removed in v0.11.0';
 	const none = { gone: [], internal: [] as string[] };
 
 	it('lists each field inside a group, of the classes or of a component, with its file and line', async () => {

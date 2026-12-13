@@ -15,6 +15,10 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).not.toContain('t-iconbtn--solid');
 	});
 
+	it('gives a field inside a group no style of its own, removed in v0.11.0: a field goes loose or in a card', () => {
+		expect(css).not.toContain('.t-group>.t-field');
+	});
+
 	it('has the same .t-* pieces as the canvas', () => {
 		expect(found).toEqual(expected);
 	});
