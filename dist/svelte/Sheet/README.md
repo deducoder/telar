@@ -2,6 +2,8 @@
 
 Hoja que sube desde abajo en el teléfono y es un panel centrado de 560 desde 1024 de ancho. Tiene un título, un cuerpo y, si el producto lo pide, un check en la cabecera que lo envía como formulario.
 
+Mientras está abierta, la página de atrás queda quieta, también en el iPhone y con el teclado abierto, y al cerrarla queda donde estaba. Eso lo hace `Layer` para toda capa.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |

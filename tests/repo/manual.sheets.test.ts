@@ -106,4 +106,9 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(code('save-photo-rejected')).toMatch(/aria-invalid=\{error \? 'true'/);
 		expect(code('save-photo-rejected')).toMatch(/t-help t-help--error/);
 	});
+
+	it('says that the page behind an open layer stays still and is where it was once it closes', () => {
+		expect(rules.join('\n')).toMatch(/Mientras hay una capa abierta, la página de atrás queda quieta/);
+		expect(rules.join('\n')).toMatch(/Al cerrar la última capa, la página queda donde estaba/);
+	});
 });
