@@ -27,6 +27,24 @@ const paths = (page: Page, act: string, ms = 700) =>
 		{ act, ms }
 	);
 
+/**
+ * The same as `paths`, on a stopped clock moved 16 ms at a time: a slow machine sees every frame of the turn, as a person does,
+ * and not only the few it could draw.
+ */
+const steps = async (page: Page, act: string, ms = 700) => {
+	// Installed, the clock still runs on its own: it is stopped before the turn starts, and only the loop below moves it
+	await page.raw.clock.install({ time: 0 });
+	await page.raw.clock.pauseAt(1000);
+	await page.raw.evaluate((act) => (0, eval)(`(${act})()`), act);
+	const seen: string[] = [];
+	for (let time = 0; time <= ms; time += 16) {
+		const now = await page.raw.evaluate(() => document.querySelector('.t-sheet-head > button:first-child path')?.getAttribute('d'));
+		if (now && seen[seen.length - 1] !== now) seen.push(now);
+		await page.raw.clock.runFor(16);
+	}
+	return seen;
+};
+
 const fading = (page: Page, act: string) =>
 	page.raw.evaluate(async (act) => {
 		(0, eval)(`(${act})()`);
@@ -66,7 +84,7 @@ describe('the close of a sheet that turns into back', () => {
 		const page = await openFixture('SheetContentFixture', phone);
 		try {
 			await opened(page);
-			const seen = await paths(page, enter);
+			const seen = await steps(page, enter);
 			expect(seen[0]).toBe(CLOSE);
 			expect(seen[seen.length - 1]).toBe(BACK);
 			const between = seen.slice(1, -1);
@@ -82,8 +100,8 @@ describe('the close of a sheet that turns into back', () => {
 		try {
 			await opened(page);
 			await page.raw.evaluate(`(${enter})()`);
-			await page.raw.waitForTimeout(700);
-			const seen = await paths(page, back);
+			await page.raw.waitForFunction((back) => document.querySelector('.t-sheet-head > button:first-child path')?.getAttribute('d') === back, BACK);
+			const seen = await steps(page, back);
 			expect(seen[0]).toBe(BACK);
 			expect(seen[seen.length - 1]).toBe(CLOSE);
 			expect(seen.slice(1, -1).length).toBeGreaterThan(3);
