@@ -24,9 +24,18 @@ for (const theme of behaviorThemes) {
 					row.scrollTo({ left: row.scrollWidth, behavior: 'instant' });
 				});
 				await page.raw.waitForFunction(() => document.querySelectorAll('.t-dots > span[aria-current="true"]')[0] === document.querySelectorAll('.t-dots > span:not([id])')[2]);
-				// Halfway through the change both are between their two sizes
-				await page.raw.waitForTimeout(60);
-				const midway = await page.evaluate(widths);
+				// Halfway through the change both are between their two sizes. Read in the frame where the shrink of the one before has run
+				// 40 ms: a fixed wait can end before the browser draws a frame, and the change only starts on that frame.
+				const midway = await page.evaluate<number[]>(`new Promise((done) => {
+					const widths = ${widths};
+					const before = document.querySelector('.t-dots > span:not([id])');
+					const look = () => {
+						const shrink = before.getAnimations().find((one) => one.transitionProperty === 'clip-path');
+						if (shrink && shrink.currentTime >= 40) done(widths());
+						else requestAnimationFrame(look);
+					};
+					look();
+				})`);
 				expect(midway[0]).toBeGreaterThan(8);
 				expect(midway[0]).toBeLessThan(20);
 				expect(midway[2]).toBeGreaterThan(8);
