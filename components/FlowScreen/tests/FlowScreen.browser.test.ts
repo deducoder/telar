@@ -129,6 +129,18 @@ for (const theme of behaviorThemes) {
 				await page.close();
 			}
 		});
+		it('keeps the main action where it was under a content that does not fit when the keyboard lifts the content', async () => {
+			const page = await openFixture('FlowFixture', { theme, props: { line: 'short', tall: 'yes' }, ...phone });
+			try {
+				const before = Math.round((await page.rect('#primary')).bottom);
+				await page.evaluate(() => document.querySelector('.t-flowscreen')!.classList.add('is-keyboard'));
+				expect(Math.round((await page.rect('.t-flow-content')).top)).toBe(112);
+				expect(Math.round((await page.rect('#primary')).bottom)).toBe(before);
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('does not take over the --line color of the theme with the title line', async () => {
 			const page = await openFixture('FlowFixture', { theme, props: { line: 'mid' }, ...phone });
 			try {

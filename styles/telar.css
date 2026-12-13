@@ -936,11 +936,11 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-flowscreen{position:relative;min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;--flow-line:112px}
 .t-flowscreen[data-line="mid"]{--flow-line:176px}
 .t-flowscreen[data-line="short"]{--flow-line:240px}
-.t-flowscreen.is-keyboard{--flow-line:112px}
 .t-flow-top{position:absolute;top:calc(8px + env(safe-area-inset-top,32px));left:8px;right:8px;height:48px;display:flex;justify-content:space-between;align-items:center}
 .t-flow-content{margin:var(--flow-line) 16px 20px;display:flex;flex-direction:column;gap:20px}
 .t-flow-content:has(>.t-statehead:first-child){margin-top:calc(var(--flow-line) - 64px)}
-.t-flowscreen:not(.is-keyboard):has(>.t-flow-content>.t-statehead:first-child){--flow-line:240px}
+.t-flowscreen:has(>.t-flow-content>.t-statehead:first-child){--flow-line:240px}
+.t-flowscreen.is-keyboard>.t-flow-content{translate:0 calc(112px - var(--flow-line))}
 .t-flow-content>.t-link{align-self:flex-start;margin:-12px 0 -8px}
 .t-flow-bottom{margin:auto 16px 0;padding:0 0 calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:stretch;gap:8px}
 .t-flow-bottom>.slot{display:block;height:56px}
