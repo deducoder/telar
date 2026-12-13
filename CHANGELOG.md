@@ -147,6 +147,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: todo diálogo llevaba dos respuestas.
   - Después: sin `cancelLabel` lleva una sola, a todo el ancho; Escape y el velo siguen cancelando.
   - Revisa: nada si el producto ya la pasa; solo un tipo propio que lea `cancelLabel` de las props de `Dialog` como `string` ahora recibe `string | undefined`.
+- `FlowScreen` (`t-flowscreen`): la acción va debajo del contenido, ya no fija al pie.
+  - Antes: la zona de abajo (`t-flow-bottom`) iba con `position: fixed` al pie y el contenido con `position: absolute` en la línea; un contenido más alto que el espacio libre quedaba bajo la acción, y la principal tomaba la elevación (`is-scrolled`, `--t-flow-lift`) al pasar contenido por debajo.
+  - Después: la pantalla es una columna; el contenido arranca en la línea y la acción queda al pie, 28 sobre el área segura de abajo, cuando cabe, o 20 debajo del contenido, al que se llega desplazando, cuando no. Nada pasa bajo la acción, así que ya no hay elevación: se quitan `is-scrolled` y `--t-flow-lift`.
+  - Revisa: una pantalla escrita a mano con `t-flowscreen` dentro de un marco más bajo que la pantalla le da `min-height: 100%`; quita el estilo propio que leía `is-scrolled` o `--t-flow-lift`.
 
 ### Deprecated
 

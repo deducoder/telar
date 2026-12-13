@@ -38,7 +38,7 @@ const framed: Record<string, { title: string; rules: Record<string, string[]> }>
 		title: 'Screen flows',
 		rules: {
 			zones: ['Arriba', 'Contenido', 'Abajo'],
-			rules: ['La línea es de la pantalla', 'Una acción principal', 'La acción de texto', 'El enlace, junto al campo', 'El aviso, bajo el título', 'Estados con state head', 'Estados en su tono', 'Sombra solo al tapar', 'Aceptar términos', 'Términos y privacidad']
+			rules: ['La línea es de la pantalla', 'Una acción principal', 'La acción de texto', 'El enlace, junto al campo', 'El aviso, bajo el título', 'Estados con state head', 'Estados en su tono', 'La acción, tras el contenido', 'Aceptar términos', 'Términos y privacidad']
 		}
 	},
 	'desktop-screens': {

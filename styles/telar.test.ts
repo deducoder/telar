@@ -62,9 +62,9 @@ describe('telar.css pieces from the canvas', () => {
 
 	// The tests of behavior run in one theme, so what dark draws apart from its tokens is checked here, rule by rule: it is set
 	// in each of the four places of a mode, beside the color scheme, and the pieces read it from there
-	it('draws in dark apart from the tokens only its color scheme, the QR tile without its outline, the outlines of dialog and sheets and the lift of the bottom button of a flow', () => {
-		const light = 'color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none;--t-flow-lift:var(--elevation)}';
-		const dark = 'color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line);--t-flow-lift:0 0 0 1px var(--line)}';
+	it('draws in dark apart from the tokens only its color scheme, the QR tile without its outline and the outlines of dialog and sheets', () => {
+		const light = 'color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none}';
+		const dark = 'color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line)}';
 		expect(css).toContain(`.telar{background:var(--surface);color:var(--text);${light}`);
 		expect(css).toContain(`.telar[data-theme="dark"]{${dark}`);
 		expect(css).toContain(`.telar[data-theme="light"]{${light}`);
@@ -75,7 +75,6 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-qrtile{box-shadow:var(--t-qr-outline)}');
 		expect(css).toContain('.t-dialog{box-shadow:var(--t-dark-outline)}');
 		expect(css).toContain('@media (min-width:1024px){:is(.t-sheet,.t-actsheet){box-shadow:var(--t-dark-outline)}}');
-		expect(css).toContain('.t-flowscreen.is-scrolled .t-flow-bottom>.t-btn--primary,.t-flowscreen.is-scrolled .t-flow-bottom>.t-decide>.t-btn--primary{box-shadow:var(--t-flow-lift)}');
 	});
 
 	it('gives a .telar with no data-theme of its own the color scheme of the nearest ancestor with a mode, else of the system, in the places of tokens.css', () => {
