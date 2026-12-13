@@ -22,7 +22,7 @@ Hoja que sube desde abajo en el teléfono y es un panel centrado de 560 desde 10
 | `doneLabel` | `string` | | |
 | `doneDisabled` | `boolean` | `false` | |
 | `formaction` | `string` | | |
-| `formmethod` | `string` | | |
+| `formmethod` | `string` | | con `post` el formulario va como `multipart/form-data`: una foto del cuerpo (`Upload` con `name`) viaja con los demás campos, también sin JavaScript |
 | `headAction` | `{ icon: string; label: string; onclick: () => void }` | | |
 
 ## Snippets
@@ -37,6 +37,8 @@ Hoja que sube desde abajo en el teléfono y es un panel centrado de 560 desde 10
 |---|---|
 | `onclose` | `() => void` |
 | `onsubmit` | `(event: SubmitEvent) => void` |
+
+Un guardado que el servidor rechaza: cuando `busy` vuelve a `false` y, un cuadro después (el producto puede poner el error justo después, como `update()` de SvelteKit), un campo del formulario lleva `aria-invalid="true"` o `t-input is-error`, la hoja o la sección se queda abierta y ese campo toma el foco; el check responde otra vez. Una hoja que abre con un campo así, como la página que el servidor devuelve tras un envío sin JavaScript, le da el foco al cargar.
 
 ## Internal props
 
@@ -63,8 +65,9 @@ No son API pública.
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Sheet.server.test.ts` | el check desactivado dibujado en el servidor |
-| `tests/Sheet.svelte.test.ts` | cabecera, check, cierre, secciones, teclado, `busy` y el botón del cuerpo con su propio `formaction` (jsdom) |
+| `tests/Sheet.server.test.ts` | el check desactivado dibujado en el servidor y el formulario POST como `multipart/form-data` |
+| `tests/Sheet.form.browser.test.ts` | sin JavaScript, la foto y los demás campos viajan en un solo envío; con JavaScript, `onsubmit` lee la foto del mismo formulario |
+| `tests/Sheet.svelte.test.ts` | cabecera, check, cierre, secciones, teclado, `busy`, el botón del cuerpo con su propio `formaction` y un guardado que el servidor rechaza: la hoja o la sección se queda y el campo con el error toma el foco (jsdom) |
 | `tests/Sheet.browser.test.ts` | superficie, gestos táctiles, alto en escritorio, check y acción de cabecera |
 | `tests/Sheet.content.browser.test.ts` | el contenido que se va sale antes de que entre el nuevo, título y subtítulo en secuencia, un toque a medio camino y menos movimiento |
 | `tests/Sheet.icon.browser.test.ts` | la X se vuelve flecha y la flecha X sin deformarse, y cada una termina como su icono de Material Symbols |

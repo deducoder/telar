@@ -12,6 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- Un guardado de `Sheet` que el servidor rechaza: cuando `busy` vuelve a `false` y, un cuadro después, un campo lleva `aria-invalid="true"` o `t-input is-error`, la hoja o la sección se queda abierta, ese campo toma el foco y el check responde otra vez. Al abrir con un campo así, como la página que devuelve un envío sin JavaScript, la hoja le da el foco. `Upload` en un formulario marca su campo con `aria-invalid` cuando el producto le pasa `error`; un archivo que rechaza él mismo no viaja y no lo marca.
 - El desvanecido bajo las barras de abajo (`t-screen-body`): lo que pasa bajo la barra de pestañas, la de resumen sobre ellas o la acción al pie se difumina y se desvanece hacia el fondo de la página mientras se desplaza, desde 56 arriba de la barra más alta hasta el borde, en el color de la página. Al final de la lista, o si el contenido no llega a la barra, se apaga. Solo CSS; un navegador sin líneas de tiempo de vista no lo dibuja.
 - La acción al pie (`t-actionbar`): la única primaria de una pantalla, fija al pie como primaria de bloque centrada hasta 432 con su sombra, a 24 del fondo o del área segura, en la línea de la barra de pestañas; la pantalla (`t-screen`) deja el último elemento 24 arriba de ella. Quieta (`is-quiet`) se ve a la mitad y sin sombra, pero responde.
 - `BottomAction`: la acción al pie como componente. Recibe `label` e `icon`, actúa con `onclick` o lleva a su destino con `href`, también sin JavaScript, y tiene `quiet`, `busy` con `busyLabel` (el indicador aparece pasados 300 ms) y `disabled`.
@@ -55,6 +56,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `Sheet` con `formmethod="post"` envía su formulario como `multipart/form-data`.
+  - Antes: sin JavaScript iba como `application/x-www-form-urlencoded`, y una foto del cuerpo (`Upload` con `name`) viajaba solo como su nombre de archivo.
+  - Después: la foto viaja con los demás campos en un solo envío, también sin JavaScript. Con `onsubmit`, `new FormData(event.currentTarget, event.submitter)` lee el mismo formulario, con la foto. Un GET no cambia.
+  - Revisa: que la acción del servidor que recibe la hoja lea `multipart/form-data` (por ejemplo, `request.formData()`).
 - `EditableList` sin filas muestra una fila en blanco.
   - Antes: sin filas dibujaba solo el botón de agregar.
   - Después: muestra una fila en blanco lista para escribir, con su botón de quitar, y debajo el botón de agregar; con `headers`, los encabezados arriba. Al quitar la última fila aparece otra en blanco. La fila en blanco está en `rows`, como la que agrega el botón, y se dibuja también en el servidor.
