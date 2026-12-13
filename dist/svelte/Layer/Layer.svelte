@@ -17,10 +17,64 @@
 		pinnedAt = { left: window.scrollX, top: window.scrollY };
 		pinnedHref = location.href;
 		Object.assign(style, { overflow: 'hidden', position: 'fixed', top: `-${pinnedAt.top}px`, left: `-${pinnedAt.left}px`, right: '0px' });
+		document.addEventListener('touchstart', press, { passive: true });
+		document.addEventListener('touchmove', drag, { passive: false });
+		document.addEventListener('touchend', press, { passive: true });
+	}
+
+	// A drag of one finger moves only what can scroll inside an open layer in that direction. Anywhere else (the veil, a
+	// head, a list already at its end) it is cancelled, or Safari of an iPhone would carry it on to the page. The axis is
+	// taken from the first step, so a row that slides sideways keeps sliding at the top of its sheet. A pinch is left alone,
+	// and the finger left when it ends is read from where it is.
+	let last = { x: 0, y: 0 };
+	let axis: 'x' | 'y' | undefined;
+
+	function press(event: TouchEvent) {
+		const touch = event.touches[0];
+		if (!touch) return;
+		last = { x: touch.clientX, y: touch.clientY };
+		axis = undefined;
+	}
+
+	function drag(event: TouchEvent) {
+		if (event.touches.length !== 1) return;
+		const touch = event.touches[0];
+		const step = { x: touch.clientX - last.x, y: touch.clientY - last.y };
+		last = { x: touch.clientX, y: touch.clientY };
+		axis ??= Math.abs(step.x) > Math.abs(step.y) ? 'x' : 'y';
+		// Once the browser scrolls, its moves cannot be cancelled: there is nothing to decide
+		if (event.cancelable && !scrollsInside(event.target, axis, step[axis])) event.preventDefault();
+	}
+
+	/** Whether a finger going `step` px along `axis` scrolls something inside an open layer that can still go that way. */
+	function scrollsInside(target: EventTarget | null, axis: 'x' | 'y', step: number): boolean {
+		const start = target instanceof Element ? target : null;
+		// A layer of Telar, or one of the product's own (a palette) that says it is a dialog
+		const layer = start?.closest('[aria-modal="true"],[role="dialog"],[role="alertdialog"]');
+		if (!layer) return false;
+		// Sideways on a field the finger moves its caret, its selection or the thumb of a range
+		if (axis === 'x' && start?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return true;
+		const [overflow, size, view, at] =
+			axis === 'y' ? (['overflowY', 'scrollHeight', 'clientHeight', 'scrollTop'] as const) : (['overflowX', 'scrollWidth', 'clientWidth', 'scrollLeft'] as const);
+		for (let element: Element | null = start; element; element = element.parentElement) {
+			const style = getComputedStyle(element);
+			const scrolls = /auto|scroll/.test(style[overflow]) && element[size] > element[view];
+			// Right to left a row scrolls from 0 at its start, on the right, to minus its room: read as from its start
+			const backwards = axis === 'x' && style.direction === 'rtl';
+			const [gone, toward] = backwards ? [-element[at], -step] : [element[at], step];
+			// A finger going down shows what is above: it needs room before; going up needs room after.
+			const room = toward > 0 ? gone > 0 : toward === 0 || gone + element[view] < element[size] - 1;
+			if (scrolls && room) return true;
+			if (element === layer) return false;
+		}
+		return false;
 	}
 
 	function unlock() {
 		if (--locks > 0 || !saved) return;
+		document.removeEventListener('touchstart', press);
+		document.removeEventListener('touchmove', drag);
+		document.removeEventListener('touchend', press);
 		Object.assign(document.body.style, saved);
 		saved = undefined;
 		// A link of the layer to a place of the page (a shortcut of the palette) went there while the body was fixed: the page

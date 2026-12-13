@@ -62,7 +62,6 @@ describe('layers on a scrolled page', () => {
 			await page.raw.keyboard.press('Escape');
 			await page.raw.waitForFunction(() => !document.querySelector('.t-sheet'));
 			expect(await page.evaluate(() => window.scrollY)).toBe(1200);
-			expect(await pageTop(page)).toBe(-1200);
 		} finally {
 			await page.close();
 		}

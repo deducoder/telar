@@ -823,22 +823,6 @@
 		};
 	});
 
-	// From the tap on a field, and while the keyboard is open, a finger that moves outside the body moves nothing: not the sheet's head, and not the page.
-	// A layer opened over the sheet (a palette, an action sheet, a dialog) is its own: its fingers are left to it.
-	$effect(() => {
-		const panel = sheetPanel;
-		if (!panel || !(keyed || tappedField)) return;
-		const hold = (event: TouchEvent) => {
-			const target = event.target instanceof Element ? event.target : null;
-			const layer = target?.closest('[role="dialog"],[role="alertdialog"]');
-			if (layer && layer !== panel) return;
-			const body = target?.closest('.body');
-			if (!body || !panel.contains(body)) event.preventDefault();
-		};
-		document.addEventListener('touchmove', hold, { passive: false });
-		return () => document.removeEventListener('touchmove', hold);
-	});
-
 	// A finger on the content scrolls it, also up on a medium sheet: scrolling never grows a sheet, only its handle and its head
 	// do. Only when the content is already at the top does pulling down take the gesture, and that has to cancel the scroll,
 	// which a passive listener cannot do.

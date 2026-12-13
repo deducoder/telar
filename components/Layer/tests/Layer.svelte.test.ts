@@ -127,6 +127,7 @@ describe('Layer', () => {
 			delete (window as { scrollY?: number }).scrollY;
 			delete (window as { scrollX?: number }).scrollX;
 			document.body.removeAttribute('style');
+			history.replaceState(null, '', location.pathname);
 		});
 
 		it('is fixed where it was while open and returned there on close', async () => {
@@ -162,7 +163,6 @@ describe('Layer', () => {
 			expect(() => flushSync()).not.toThrow();
 			await tick();
 			expect(scrollTo).toHaveBeenCalledWith({ left: 0, top: 330, behavior: 'instant' });
-			history.replaceState(null, '', location.pathname);
 		});
 
 		it('goes to the place of the page a link of the layer went to while it was open', async () => {
@@ -177,7 +177,6 @@ describe('Layer', () => {
 			await tick();
 			expect(far.scrollIntoView).toHaveBeenCalledWith({ behavior: 'instant' });
 			expect(scrollTo).not.toHaveBeenCalled();
-			history.replaceState(null, '', location.pathname);
 		});
 
 		it('stays fixed until the last of two layers closes', async () => {
@@ -206,6 +205,116 @@ describe('Layer', () => {
 			expect(document.body.style.position).toBe('');
 			expect(scrollTo).toHaveBeenCalledWith({ left: 0, top: 330, behavior: 'instant' });
 			unmount(second);
+		});
+	});
+
+	describe('a finger on it', () => {
+		const scrolling = createRawSnippet(() => ({
+			render: () =>
+				'<div><div class="head" id="head">Head</div><div class="body" id="body" style="overflow:auto"><div class="row" id="row" style="overflow-x:auto"><span id="pill">Pill</span></div><div class="row" id="rtl" style="overflow-x:auto;direction:rtl"><span id="rtl-pill">Pill</span></div><p id="text">Text</p><input id="field" value="A long value" /></div></div>'
+		}));
+
+		function open() {
+			mounted = mount(Layer, { target: document.body, props: { open: true, label: 'Layer', children: scrolling } });
+			flushSync();
+		}
+
+		/** A box that can scroll `size` beyond what it shows, along one axis, scrolled to `at`. */
+		function scrollable(id: string, axis: 'x' | 'y', size: number, at: number) {
+			const box = document.getElementById(id)!;
+			const [scroll, client, position] = axis === 'y' ? ['scrollHeight', 'clientHeight', 'scrollTop'] : ['scrollWidth', 'clientWidth', 'scrollLeft'];
+			Object.defineProperty(box, scroll, { configurable: true, value: 100 + size });
+			Object.defineProperty(box, client, { configurable: true, value: 100 });
+			Object.defineProperty(box, position, { configurable: true, value: at });
+		}
+
+		const point = (x: number, y: number) => ({ clientX: x, clientY: y });
+
+		/** A touch event of `type` on `target` with a finger at each point; the event, to read whether it was cancelled. */
+		function touch(target: Element, type: string, ...points: [number, number][]) {
+			const event = new Event(type, { bubbles: true, cancelable: true });
+			Object.defineProperty(event, 'touches', { value: points.map(([x, y]) => point(x, y)) });
+			target.dispatchEvent(event);
+			return event;
+		}
+
+		/** A drag from (0, 0) to (dx, dy) with `fingers` on `target`; whether its move was cancelled. */
+		function drag(target: Element, dx: number, dy: number, fingers = 1) {
+			const at = (x: number, y: number) => Array.from({ length: fingers }, (_, i): [number, number] => [x + i * 40, y]);
+			touch(target, 'touchstart', ...at(0, 0));
+			return touch(target, 'touchmove', ...at(dx, dy)).defaultPrevented;
+		}
+
+		const byId = (id: string) => document.getElementById(id)!;
+
+		it('does not move the page from the veil or the head', () => {
+			open();
+			scrollable('body', 'y', 400, 100);
+			expect(drag(document.querySelector('.t-veil')!, 0, -30)).toBe(true);
+			expect(drag(byId('head'), 0, 30)).toBe(true);
+		});
+
+		it('scrolls the content of the layer while it can go that way, and not past its ends', () => {
+			open();
+			scrollable('body', 'y', 400, 100);
+			expect(drag(byId('text'), 0, -30)).toBe(false);
+			expect(drag(byId('text'), 0, 30)).toBe(false);
+			scrollable('body', 'y', 400, 400);
+			expect(drag(byId('text'), 0, -30)).toBe(true);
+			scrollable('body', 'y', 400, 0);
+			expect(drag(byId('text'), 0, 30)).toBe(true);
+		});
+
+		it('lets a row that slides sideways slide, with its layer at the top', () => {
+			open();
+			scrollable('body', 'y', 400, 0);
+			scrollable('row', 'x', 300, 0);
+			expect(drag(byId('pill'), -40, 4)).toBe(false);
+		});
+
+		it('lets a row of a right-to-left page slide back to its start and not past its ends', () => {
+			open();
+			scrollable('body', 'y', 400, 0);
+			// Right to left a box scrolls from 0 at its start, on the right, down to minus what it can scroll
+			scrollable('rtl', 'x', 300, -100);
+			expect(drag(byId('rtl-pill'), 40, 4)).toBe(false);
+			expect(drag(byId('rtl-pill'), -40, 4)).toBe(false);
+			scrollable('rtl', 'x', 300, 0);
+			expect(drag(byId('rtl-pill'), -40, 4)).toBe(true);
+			scrollable('rtl', 'x', 300, -300);
+			expect(drag(byId('rtl-pill'), 40, 4)).toBe(true);
+		});
+
+		it('leaves a finger that goes sideways on a field alone, to move its caret, its selection or its thumb', () => {
+			open();
+			scrollable('body', 'y', 400, 0);
+			expect(drag(byId('field'), 30, 2)).toBe(false);
+			expect(drag(byId('field'), -30, 2)).toBe(false);
+			// Down, with its content at the top, it would only carry on to the page
+			expect(drag(byId('field'), 0, 30)).toBe(true);
+		});
+
+		it('reads a finger left after a pinch from where it is, not from where the pinch began', () => {
+			open();
+			scrollable('body', 'y', 400, 0);
+			const text = byId('text');
+			touch(text, 'touchstart', [0, 0], [40, 0]);
+			touch(text, 'touchmove', [0, 0], [40, 100]);
+			touch(text, 'touchend', [40, 100]);
+			// The finger left goes up: the content, at its top, has room below
+			expect(touch(text, 'touchmove', [40, 90]).defaultPrevented).toBe(false);
+		});
+
+		it('leaves a pinch alone', () => {
+			open();
+			expect(drag(document.querySelector('.t-veil')!, 0, 30, 2)).toBe(false);
+		});
+
+		it('lets the page move again once it closes', () => {
+			const state = setup({ open: true });
+			state.open = false;
+			flushSync();
+			expect(drag(document.body, 0, 30)).toBe(false);
 		});
 	});
 
