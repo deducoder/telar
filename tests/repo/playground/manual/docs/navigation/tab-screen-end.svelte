@@ -1,8 +1,5 @@
 <script lang="ts">
-	/** Opens at the end of the list, as a person who scrolled down to it sees it. */
-	const atEnd = (box: HTMLElement) => {
-		box.scrollTop = box.scrollHeight;
-	};
+	import { atEnd } from '../../scroll';
 </script>
 
 <div class="box">
