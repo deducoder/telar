@@ -334,7 +334,8 @@ async function openPage(query: Record<string, string>, options: OpenOptions): Pr
 	const base = vite.url;
 	const params = new URLSearchParams({ ...props, ...query, ...(askTheme ? { theme } : {}) });
 	await page.goto(`${base}?${params}`);
-	await page.waitForSelector('html[data-ready="1"]');
+	// Attached, not visible: an open layer fixes the body, and an `html` with nothing in its flow has no height
+	await page.waitForSelector('html[data-ready="1"]', { state: 'attached' });
 	// A layer a fixture mounts open plays its entrance: the page is at rest once those animations end.
 	await page.waitForFunction(atRest);
 	// The families load when the page first draws their text

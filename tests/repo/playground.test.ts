@@ -225,7 +225,8 @@ describe('the root of the playground, on a phone', () => {
 			];
 			for (const [query, shown] of opens) {
 				await page.goto(`${base}${query}`);
-				await page.waitForSelector('html[data-ready="1"]');
+				// Attached, not visible: the layers of LongPageLayers fix the body, and that leaves `html` with no height
+				await page.waitForSelector('html[data-ready="1"]', { state: 'attached' });
 				expect(await page.locator(shown).count(), query).toBeGreaterThan(0);
 				expect(await page.locator('h1:text-is("Start")').count(), query).toBe(0);
 			}

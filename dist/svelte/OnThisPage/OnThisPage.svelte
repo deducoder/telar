@@ -12,6 +12,7 @@
 	import '../shared/hold.js';
 	import { tick } from 'svelte';
 	import Sheet from '../Sheet/Sheet.svelte';
+	import { layerIsOpen } from '../Layer/Layer.svelte';
 	import { TOLERANCE, visibleIndex } from './on-this-page';
 
 	interface Props {
@@ -210,15 +211,20 @@
 		follow();
 		// Another box that scrolls, a side menu or the list of the bar, says nothing about these sections
 		const onscroll = (event: Event) => {
+			// An open layer fixes the page where it was: the window says 0 and the document is as tall as the screen
+			if (layerIsOpen()) return;
 			const first = sections.map((one) => target(one.id)).find((node) => node !== null);
 			if (!(event.target instanceof Node) || !first || event.target.contains(first)) follow();
 		};
 		// Captured: the scroll of a box does not reach the window on its way up
 		window.addEventListener('scroll', onscroll, { passive: true, capture: true });
-		window.addEventListener('resize', follow);
+		const onresize = () => {
+			if (!layerIsOpen()) follow();
+		};
+		window.addEventListener('resize', onresize);
 		return () => {
 			window.removeEventListener('scroll', onscroll, { capture: true });
-			window.removeEventListener('resize', follow);
+			window.removeEventListener('resize', onresize);
 		};
 	});
 

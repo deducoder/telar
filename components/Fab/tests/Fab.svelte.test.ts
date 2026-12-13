@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mount, unmount, flushSync } from 'svelte';
+import { mount, unmount, flushSync, createRawSnippet } from 'svelte';
 import Fab from '../Fab.svelte';
+import Layer from '../../Layer/Layer.svelte';
 import { forgetDeprecations, mode } from '../../shared/deprecated';
 
 let cmp: ReturnType<typeof mount> | undefined;
@@ -83,6 +84,20 @@ describe('Fab', () => {
 		expect(folded()).toBe(true);
 		scrollTo(190);
 		expect(folded()).toBe(false);
+	});
+
+	it('stays as it was while a layer is open, which fixes the page where it was, and after it closes', () => {
+		render();
+		scrollTo(200);
+		const layer = mount(Layer, { target: document.body, props: { open: true, label: 'Layer', children: createRawSnippet(() => ({ render: () => '<p>In</p>' })) } });
+		flushSync();
+		// The body is fixed 200 up: the window says 0
+		scrollTo(0);
+		expect(folded()).toBe(true);
+		unmount(layer);
+		flushSync();
+		scrollTo(200);
+		expect(folded()).toBe(true);
 	});
 
 	it('extends again when it gets to the top', () => {

@@ -20,6 +20,7 @@ Además acepta los atributos de `<button>`, menos `class`, `type`, `hidden`, `ch
 
 ## Internal pieces
 
+- `Layer`: si hay una capa abierta, que fija la página y mientras tanto no se mide
 - `shared/deprecated`: avisa una vez, solo en desarrollo, que el componente es obsoleto y con qué se reemplaza
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 
@@ -27,5 +28,5 @@ Además acepta los atributos de `<button>`, menos `class`, `type`, `hidden`, `ch
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Fab.svelte.test.ts` | cuándo se pliega y se extiende, su nombre accesible y el aviso de obsoleto, solo en desarrollo (jsdom) |
+| `tests/Fab.svelte.test.ts` | cuándo se pliega y se extiende, que se queda como estaba mientras hay una capa abierta, su nombre accesible y el aviso de obsoleto, solo en desarrollo (jsdom) |
 | `tests/Fab.browser.test.ts` | la geometría del plegado, lo que anima y su sombra |
