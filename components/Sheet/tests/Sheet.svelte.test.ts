@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, tick, unmount } from 'svelte';
 import Sheet from '../Sheet.svelte';
 
@@ -739,14 +739,11 @@ describe('The action in the head of a sheet', () => {
 });
 
 describe('A save the server rejects', () => {
-	// jsdom does not scroll: the focus goes as `focusField` gives it, which scrolls the field into view
-	beforeEach(() => {
+	// jsdom does not scroll: the focus goes as `focusField` gives it, which scrolls the field into view. The sheet still scrolls
+	// the field a frame, or half a second, after a test ends, so they are set once and stay: each file has its own jsdom
+	beforeAll(() => {
 		Element.prototype.scrollIntoView = () => {};
 		Element.prototype.scrollBy = () => {};
-	});
-	afterEach(() => {
-		delete (Element.prototype as Partial<Element>).scrollIntoView;
-		delete (Element.prototype as Partial<Element>).scrollBy;
 	});
 
 	const frame = () => new Promise((done) => requestAnimationFrame(done));
