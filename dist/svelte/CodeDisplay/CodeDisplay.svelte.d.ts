@@ -6,6 +6,8 @@ interface Props {
     /** The caption under the code, like "Your code". */
     label: string;
     qrLabel: string;
+    /** The error correction the product prints its QR at, so the QR on screen is the same one printed. `H` reads even scratched or folded. */
+    qrCorrection?: 'L' | 'M' | 'Q' | 'H';
     copyLabel: string;
     compact?: boolean;
     /** A code that is downloaded or printed and has no short code to dictate: only the QR, and `label` says where it leads. */

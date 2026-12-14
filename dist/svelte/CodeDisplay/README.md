@@ -10,6 +10,7 @@ Muestra un código con su QR, dibujado en el navegador, para leerlo o copiarlo. 
 | `qrValue` | `string` | | lo que lleva el QR cuando no es el código que se ve; sin él, el QR lleva `value` |
 | `label` | `string` | obligatorio | |
 | `qrLabel` | `string` | obligatorio | |
+| `qrCorrection` | `'L' \| 'M' \| 'Q' \| 'H'` | `'M'` | la corrección con que el producto imprime su QR, para que el de la pantalla sea el mismo; `H` se lee aunque esté rayado o doblado |
 | `copyLabel` | `string` | obligatorio | |
 | `compact` | `boolean` | `false` | |
 | `qrOnly` | `boolean` | `false` | |
@@ -34,6 +35,6 @@ Muestra un código con su QR, dibujado en el navegador, para leerlo o copiarlo. 
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/CodeDisplay.svelte.test.ts` | el código, el QR (con o sin un valor aparte), copiar y la tarjeta de recompensa (jsdom) |
-| `tests/CodeDisplay.browser.test.ts` | la variante de solo QR |
+| `tests/CodeDisplay.svelte.test.ts` | el código, el QR (con o sin un valor aparte, y con la corrección que se le da), copiar y la tarjeta de recompensa (jsdom) |
+| `tests/CodeDisplay.browser.test.ts` | la variante de solo QR, y que un QR con corrección alta se lee como su valor |
 | `tests/RewardCard.browser.test.ts` | el dibujo de la tarjeta de recompensa y sus sellos |
