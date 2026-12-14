@@ -229,7 +229,7 @@
 {/if}
 </div>
 {#if helped}
-<span class="t-help" class:t-help--error={failed} id="{uid}-help" style:justify-content={centered ? 'center' : undefined}>
+<span class="t-help" class:t-help--error={failed} class:t-help--center={centered} id="{uid}-help">
 	{#if failed}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={WARNING} /></svg>{/if}{help}
 </span>
 {/if}

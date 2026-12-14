@@ -1,7 +1,8 @@
 <script lang="ts">
 	import Upload from '../../../../components/Upload/Upload.svelte';
 
-	let { theme = 'light', centered = '', round = '', large = '', state = 'filled' }: { theme?: string; centered?: string; round?: string; large?: string; state?: string } = $props();
+	// `long` gives a help and an error of two lines
+	let { theme = 'light', centered = '', round = '', large = '', state = 'filled', long = '' }: { theme?: string; centered?: string; round?: string; large?: string; state?: string; long?: string } = $props();
 	const photo = 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2740%27 height=%2740%27%3E%3Crect width=%2740%27 height=%2740%27 fill=%27%23888%27/%3E%3C/svg%3E';
 </script>
 
@@ -10,12 +11,12 @@
 		<Upload
 			image={state === 'empty' || state === 'error' ? undefined : photo}
 			progress={state === 'busy' ? 40 : undefined}
-			error={state === 'error' ? 'No cargó' : ''}
+			error={state === 'error' ? (long ? 'No se pudo subir la foto porque la conexión se cortó. Intenta de nuevo.' : 'No cargó') : ''}
 			round={round === '1'}
 			large={large === '1'}
 			retryLabel="Reintentar"
 			centered={centered === '1'}
-			hint="PNG up to 2 MB"
+			hint={long ? 'PNG o JPG, hasta 2 MB. Se ve en tu carta, en tus pedidos y al compartir el producto.' : 'PNG up to 2 MB'}
 			accept="image/*"
 			emptyLabel="Add"
 			editLabel="Edit"
