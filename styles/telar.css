@@ -330,7 +330,8 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 .t-seg:has(>label):not([data-live])>.t-seg-ind{transition:none}
 /* A link selector scrolls sideways when its labels do not fit: every segment is as wide as the longest label, so the indicator still
    shares the width as --segs and --shown say, and each label is read whole on one line */
-.t-seg-scroll{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.t-seg-scroll::-webkit-scrollbar{display:none}
+/* flex-shrink:0: a box that scrolls sideways has no minimum height, so in a column that scrolls (a sheet) it would shrink to nothing */
+.t-seg-scroll{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;flex-shrink:0}.t-seg-scroll::-webkit-scrollbar{display:none}
 .t-seg-scroll>.t-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;box-sizing:border-box;width:max-content;min-width:100%}
 /* 12 on each side: three short pages, the longest of up to about 92, fill a 390 phone without sliding */
 .t-seg-scroll>.t-seg>a{white-space:nowrap;padding-inline:12px}

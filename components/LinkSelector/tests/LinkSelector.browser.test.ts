@@ -87,3 +87,32 @@ describe('a link selector of three short pages on a 390 phone', () => {
 		}
 	});
 });
+
+describe('a link selector straight in the body of a sheet whose content does not fit', () => {
+	it('keeps its full height and its links can be tapped', async () => {
+		const page = await openFixture('LinkSelectorFixture', { width: 390, height: 844, touch: true, props: { sheet: '1' } });
+		try {
+			await page.raw.waitForSelector('.t-sheet nav.t-seg-scroll', { state: 'attached' });
+			// The body of the sheet scrolls to the selector, the way a finger would bring it into view
+			await page.raw.evaluate(() => document.querySelector('.t-sheet nav')!.scrollIntoView({ block: 'center' }));
+			await page.raw.waitForTimeout(400);
+			const seen = await page.raw.evaluate(() => {
+				const nav = document.querySelector('.t-sheet nav')!;
+				const links = [...nav.querySelectorAll<HTMLAnchorElement>('.t-seg > a')];
+				return {
+					height: Math.round(nav.getBoundingClientRect().height),
+					whole: Math.round(nav.getBoundingClientRect().height) >= Math.round(nav.scrollHeight),
+					hit: links.map((link) => {
+						const box = link.getBoundingClientRect();
+						return document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.closest('a') === link;
+					})
+				};
+			});
+			expect(seen.height).toBeGreaterThanOrEqual(40);
+			expect(seen.whole).toBe(true);
+			expect(seen.hit).toEqual([true, true]);
+		} finally {
+			await page.close();
+		}
+	});
+});

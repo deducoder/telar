@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import LinkSelector from '../../../../components/LinkSelector/LinkSelector.svelte';
+	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 
 	// `words` long gives labels that do not fit a narrow phone; `current` is the index of the page, empty for none.
 	// With `pages` each link opens this fixture again as the page of that link, so every page makes its own selector; `bare` is a
 	// page with no selector, with a link to the second page; `vt` turns on the transitions between pages of the browser.
+	// `sheet` puts the selector straight in the body of an open sheet, under a block taller than the sheet.
 	let {
 		theme = 'light',
 		words = 'short',
@@ -12,8 +14,9 @@
 		pages = '',
 		bare = '',
 		vt = '',
-		spa = ''
-	}: { theme?: string; words?: string; current?: string; pages?: string; bare?: string; vt?: string; spa?: string } = $props();
+		spa = '',
+		sheet = ''
+	}: { theme?: string; words?: string; current?: string; pages?: string; bare?: string; vt?: string; spa?: string; sheet?: string } = $props();
 
 	// With `spa` a link changes the page without loading the document again, as the router of a product does: the page that comes
 	// makes its own selector, and nothing of the page before is kept
@@ -52,6 +55,14 @@
 
 <svelte:window onpopstate={() => spa && (at = new URLSearchParams(location.search).get('current') ?? '')} />
 
+{#if sheet}
+	<div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);min-height:100vh">
+		<Sheet open title="Hoja" closeLabel="Cerrar">
+			<div id="tall" style="height:900px;flex:none;background:var(--surface-2)"></div>
+			<LinkSelector label="Formato" links={labels.slice(0, 2).map((label, i) => ({ href: `#page-${i}`, label }))} current={0} />
+		</Sheet>
+	</div>
+{:else}
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);padding:16px" onclick={route}>
 {#key at}
@@ -73,3 +84,4 @@
 	{/if}
 {/key}
 </div>
+{/if}
