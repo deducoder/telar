@@ -128,7 +128,7 @@ describe('Stepper', () => {
 });
 
 describe('small Stepper', () => {
-	it('turns less into remove at 1 and removes on the spot, without repeating', () => {
+	it('turns less into remove at 1 when it has a remove action, and removes on the spot without repeating', () => {
 		const onremove = vi.fn();
 		setup({ variant: 'small', value: 1, onremove });
 		expect(stepper().classList.contains('t-stepper--small')).toBe(true);
