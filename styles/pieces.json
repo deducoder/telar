@@ -199,6 +199,7 @@
 	"t-pubhead": "public",
 	"t-qr": "public",
 	"t-qrtile": "public",
+	"t-qrtile--small": "public",
 	"t-radio": "public",
 	"t-range": "public",
 	"t-rep": "internal",
