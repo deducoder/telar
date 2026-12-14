@@ -880,6 +880,9 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 /* Pills that follow the content: the row stays at the top of a long page, over the surface of the page so nothing shows under it. Its pills are links to the sections, marked with is-on */
 .t-pills--follow{position:sticky;top:0;z-index:1;padding-block:8px;background:var(--surface)}
 .t-pills--follow>.t-pill{text-decoration:none}
+/* A jump to what comes after the row leaves it under the row, 60 tall (8 + 44 + 8), not behind it. On what is jumped to, not on the page
+   (scroll-padding), which would move the page each time a pill takes the focus; and with no weight, so a margin of the product wins */
+:where(.t-pills--follow~*,.t-pills--follow~* [id]){scroll-margin-top:60px}
 /* Usage in a group (canvas v134, 07 Feedback) */
 .t-group:has(>.t-meters){padding:4px 8px 8px}
 .t-meters{display:flex;flex-direction:column;gap:16px}
