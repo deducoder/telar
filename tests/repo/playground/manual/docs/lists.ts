@@ -111,6 +111,7 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "La sección abre con su título y, si hace falta, una acción de texto a la derecha." },
 				{ type: 'demo', id: "section-head", piece: "SectionHead" },
+				{ type: 'rules', items: ["El título va en <code>h3</code> cuando abre una parte de la página (28/36) y en <code>h4</code> cuando la cabecera está dentro de una sección (20/28, como el título de <code>t-section</code>). Lo de la derecha queda centrado con el título en los dos."] },
 			]
 		},
 		{

@@ -12,6 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- Una cabecera de sección (`t-sechead`) con `h4` titula al tamaño de una sección (20/28, como `t-section>h4`), con lo de su derecha centrado con el título. Con `h3` sigue en 28/36. Quita tu regla para `.t-sechead h4`.
 - `Upload` acepta `emptyAriaLabel`: vacía, la caja se nombra para el lector de pantalla con lo que agrega (Agregar logotipo), con o sin `name`, mientras en pantalla sigue diciendo `emptyLabel` (Agregar).
 - Una fila de datos (`t-dl-row`) que no es enlace acepta un botón de ícono (`t-iconbtn`) al final, como el de quitar lo elegido: su ícono va donde la flecha de una fila enlace, la fila no crece ni se marca al pasar sobre ella y un nombre largo pasa a otra línea. Quita el CSS propio que acomodaba ese botón.
 - `CodeDisplay` acepta `qrCorrection` (`'L'`, `'M'`, `'Q'` o `'H'`, por omisión `'M'`): el QR de la pantalla es el mismo, módulo por módulo, que el que el producto imprime con esa corrección.
