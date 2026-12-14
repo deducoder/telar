@@ -23,6 +23,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `LinkSelector` (`.t-seg-scroll`) no se encoge en una columna flex, como el cuerpo de una hoja.
+  - Antes: directo en el cuerpo de una `Sheet` cuyo contenido no cabía, medía 0 de alto, lo de arriba lo tapaba y sus enlaces no se podían tocar.
+  - Después: conserva su alto completo y lo que no cabe se desplaza en la hoja.
+  - Revisa: si el producto envolvía el selector en un elemento propio para que no se encogiera, quita la envoltura.
 - `Stepper` chico (`variant="small"`) en su mínimo sin `onremove`.
   - Antes: cambiaba el menos por el bote de basura aunque no hubiera nada que quitar, y el bote no hacía nada.
   - Después: el menos se queda con su ícono y se apaga, como en el stepper normal. Con `onremove`, el bote sale como siempre.
