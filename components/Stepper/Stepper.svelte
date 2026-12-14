@@ -11,7 +11,7 @@
 		variant?: 'default' | 'small' | 'field';
 		decreaseLabel: string;
 		increaseLabel: string;
-		/** Label of the button that replaces "less" at the minimum of a small stepper. */
+		/** Label of the button that replaces "less" at the minimum of a small stepper with `onremove`. */
 		removeLabel?: string;
 		/** What a small stepper says when it reaches its max, e.g. "Max 2"; it is read aloud, not shown. */
 		maxText?: string;
@@ -61,7 +61,8 @@
 	const sorted = $derived(values?.length ? [...values].sort((a, b) => a - b) : undefined);
 	const lo = $derived(sorted ? sorted[0] : min);
 	const hi = $derived(sorted ? sorted[sorted.length - 1] : max);
-	const removing = $derived(small && lo > 0 && value <= lo);
+	// Without a remove action there is nothing to remove: less stops at the minimum, as in the default stepper
+	const removing = $derived(small && lo > 0 && value <= lo && onremove !== undefined);
 	const atMax = $derived(value >= hi);
 	const atMin = $derived(value <= lo);
 

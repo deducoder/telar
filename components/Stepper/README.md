@@ -1,6 +1,6 @@
 # Stepper
 
-Control para subir o bajar un número, en sus variantes normal, chica y de campo.
+Control para subir o bajar un número, en sus variantes normal, chica y de campo. El chico cambia el menos por el bote de basura en su mínimo solo si recibe `onremove`; sin él, el menos se apaga como en el normal.
 
 ## Props
 
@@ -14,7 +14,7 @@ Control para subir o bajar un número, en sus variantes normal, chica y de campo
 | `variant` | `'default' \| 'small' \| 'field'` | `'default'` | |
 | `decreaseLabel` | `string` | obligatorio | |
 | `increaseLabel` | `string` | obligatorio | |
-| `removeLabel` | `string` | `'Quitar'` | |
+| `removeLabel` | `string` | `'Quitar'` | solo con `onremove` |
 | `maxText` | `string` | `''` | |
 | `label` | `string` | `''` | |
 | `rangeText` | `string` | `''` | |
@@ -34,5 +34,5 @@ Control para subir o bajar un número, en sus variantes normal, chica y de campo
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Stepper.svelte.test.ts` | las variantes, los límites, los pasos y el envío sin script (jsdom) |
+| `tests/Stepper.svelte.test.ts` | las variantes, los límites (con y sin acción de quitar), los pasos y el envío sin script (jsdom) |
 | `tests/Stepper.browser.test.ts` | la variante chica que empieza en 0 dentro de un renglón |

@@ -10,7 +10,7 @@ interface Props {
     variant?: 'default' | 'small' | 'field';
     decreaseLabel: string;
     increaseLabel: string;
-    /** Label of the button that replaces "less" at the minimum of a small stepper. */
+    /** Label of the button that replaces "less" at the minimum of a small stepper with `onremove`. */
     removeLabel?: string;
     /** What a small stepper says when it reaches its max, e.g. "Max 2"; it is read aloud, not shown. */
     maxText?: string;

@@ -18,7 +18,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
-- Nada todavía.
+- `Stepper` chico (`variant="small"`) en su mínimo sin `onremove`.
+  - Antes: cambiaba el menos por el bote de basura aunque no hubiera nada que quitar, y el bote no hacía nada.
+  - Después: el menos se queda con su ícono y se apaga, como en el stepper normal. Con `onremove`, el bote sale como siempre.
+  - Revisa: que el producto que quiere el bote pase `onremove`; si lo parchaba ocultando el bote, quita el parche.
 
 ### Breaking
 
