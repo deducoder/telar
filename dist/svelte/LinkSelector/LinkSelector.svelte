@@ -137,7 +137,7 @@
 	<div class="t-seg" bind:this={seg} data-dir={dir} style="--segs:{links.length}{shown !== undefined ? `;--shown:${shown}` : ''}">
 		{#if shown !== undefined}<span class="t-seg-ind"></span>{/if}
 		{#each links as link, i}
-			<a href={link.href} aria-current={i === marked ? 'page' : undefined} onclick={(event) => tap(event, i)}>{link.label}</a>
+			<a href={link.href} data-label={link.label} aria-current={i === marked ? 'page' : undefined} onclick={(event) => tap(event, i)}>{link.label}</a>
 		{/each}
 	</div>
 </nav>
