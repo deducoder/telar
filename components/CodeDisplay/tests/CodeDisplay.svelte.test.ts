@@ -68,6 +68,15 @@ describe('CodeDisplay', () => {
 		expect(q('.t-qr').innerHTML).toBe(alone);
 	});
 
+	it('encodes its code when it has no QR value apart', () => {
+		render({ value: 'ZZ99', qrValue: 'ZZ99' });
+		const same = q('.t-qr').innerHTML;
+		unmount(cmp!);
+		document.body.innerHTML = '';
+		render({ value: 'ZZ99' });
+		expect(q('.t-qr').innerHTML).toBe(same);
+	});
+
 	it('shows the code and announces it letter by letter', () => {
 		render();
 		expect(q('.val').textContent).toBe('7F3K');
