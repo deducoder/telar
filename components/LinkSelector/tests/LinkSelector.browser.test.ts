@@ -53,3 +53,37 @@ describe('a link selector on a narrow phone', () => {
 		}
 	});
 });
+
+describe('a link selector of three short pages on a 390 phone', () => {
+	it('fills the width with three equal parts and does not scroll when the longest name fits a third with 12 on each side', async () => {
+		const page = await openFixture('LinkSelectorFixture', { width: 390, height: 844, touch: true, props: { words: 'three', current: '0' } });
+		try {
+			const seen = await page.raw.evaluate(() => {
+				const nav = document.querySelector('nav')!;
+				const seg = nav.querySelector<HTMLElement>('.t-seg')!;
+				const links = [...seg.querySelectorAll<HTMLAnchorElement>(':scope > a')];
+				const range = document.createRange();
+				const text = Math.max(
+					...links.map((link) => {
+						range.selectNodeContents(link);
+						return range.getBoundingClientRect().width;
+					})
+				);
+				return {
+					text,
+					third: (nav.clientWidth - 8) / 3,
+					nav: nav.getBoundingClientRect().width,
+					column: nav.parentElement!.clientWidth - 32,
+					scrolls: nav.scrollWidth > nav.clientWidth,
+					widths: links.map((link) => Math.round(link.getBoundingClientRect().width))
+				};
+			});
+			expect(seen.text + 24).toBeLessThanOrEqual(seen.third);
+			expect(Math.round(seen.nav)).toBe(Math.round(seen.column));
+			expect(seen.scrolls).toBe(false);
+			expect(new Set(seen.widths).size).toBe(1);
+		} finally {
+			await page.close();
+		}
+	});
+});

@@ -28,7 +28,14 @@
 		scrollTo(0, 0);
 	}
 
-	const labels = $derived(words === 'long' ? ['Resumen general', 'Actividad reciente', 'Configuración avanzada', 'Historial completo'] : ['Resumen', 'Actividad', 'Ajustes']);
+	// `three` gives three short labels whose longest one, about 85, fits a third of a 390 phone with 12 on each side
+	const labels = $derived(
+		words === 'long'
+			? ['Resumen general', 'Actividad reciente', 'Configuración avanzada', 'Historial completo']
+			: words === 'three'
+				? ['Elementos', 'Grupos', 'Comentarios']
+				: ['Resumen', 'Actividad', 'Ajustes']
+	);
 	const page = (i: number) => `?${new URLSearchParams({ fixture: 'LinkSelectorFixture', theme, words, current: String(i), pages: '1', vt, spa })}`;
 	const links = $derived(labels.map((label, i) => ({ href: pages ? page(i) : `#page-${i}`, label })));
 </script>
