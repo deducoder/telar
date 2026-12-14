@@ -1,7 +1,7 @@
 <script lang="ts">
 	import DesktopShell from '../../../../components/DesktopShell/DesktopShell.svelte';
 
-	let { theme = 'light', panel = '' }: { theme?: string; panel?: string } = $props();
+	let { theme = 'light', panel = '', back = '' }: { theme?: string; panel?: string; back?: string } = $props();
 </script>
 
 {#snippet nav()}
@@ -15,7 +15,7 @@
 {/snippet}
 
 <div class="telar" data-theme={theme} style="width:100vw;height:100vh">
-	<DesktopShell title="Page title" {nav} {actions} panel={panel === '1' ? side : undefined}>
+	<DesktopShell title="Page title" back={back ? { href: '#origen', label: 'Regresar' } : undefined} {nav} {actions} panel={panel === '1' ? side : undefined}>
 		<div class="t-board" style="height:300px"></div>
 	</DesktopShell>
 </div>

@@ -57,4 +57,18 @@ describe('DesktopShell', () => {
 		setup({ panel: part('aside', 'Detail', 't-sidepanel') });
 		expect(Array.from(document.querySelector('.t-desk')!.children).map((c) => c.className)).toEqual(['t-sidenav', 't-desk-main', 't-sidepanel']);
 	});
+
+	it('puts the back arrow at the left of the title when the page was opened from another one', () => {
+		setup({ back: { href: '/negocio', label: 'Regresar' } });
+		const head = document.querySelector('.t-desk-head')!;
+		expect(Array.from(head.children).map((child) => child.tagName.toLowerCase())).toEqual(['a', 'h1', 'button']);
+		const arrow = head.querySelector<HTMLAnchorElement>(':scope > a.t-iconbtn')!;
+		expect(arrow.getAttribute('aria-label')).toBe('Regresar');
+		expect(arrow.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
+	});
+
+	it('has no arrow when no page opened it', () => {
+		setup();
+		expect(document.querySelector('.t-desk-head a')).toBeNull();
+	});
 });
