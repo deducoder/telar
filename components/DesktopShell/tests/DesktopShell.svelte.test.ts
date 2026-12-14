@@ -66,4 +66,9 @@ describe('DesktopShell', () => {
 		expect(arrow.getAttribute('aria-label')).toBe('Regresar');
 		expect(arrow.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
 	});
+
+	it('has no arrow when no page opened it', () => {
+		setup();
+		expect(document.querySelector('.t-desk-head a')).toBeNull();
+	});
 });

@@ -58,4 +58,10 @@ describe('TabScreen', () => {
 		expect(head.querySelector('.t-pagehead--tab > h1 + [aria-label="Crear"]')).not.toBeNull();
 		expect(screen().querySelector('.t-tabbar [aria-current="page"]')!.textContent).toContain('Elementos');
 	});
+
+	it('has no arrow when no page opened it, with the head of a tab as before', () => {
+		setup();
+		expect(screen().querySelector('a.t-iconbtn, .t-pagehead > .t-pagehead')).toBeNull();
+		expect(screen().querySelector('.t-screen-body > header')!.className).toBe('t-pagehead t-pagehead--tab');
+	});
 });
