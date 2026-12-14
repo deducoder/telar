@@ -117,11 +117,12 @@ describe('the body of a sheet with the keyboard open', () => {
 		try {
 			const body = '.t-sheet .body';
 			const pad = async () => parseFloat((await page.style(body, ['paddingBottom'])).paddingBottom);
-			expect(await pad()).toBe(0);
+			// The body ends with its own 20, and the keyboard adds what it covers
+			expect(await pad()).toBe(20);
 			const scrolled = await page.evaluate(() => window.scrollY);
 			await page.raw.focus('#k-number');
 			await page.cutViewport({ height: 760 - KEYS });
-			expect(await pad()).toBe(KEYS);
+			expect(await pad()).toBe(KEYS + 20);
 			await inSight(page, '#k-number', scrolled);
 			// The arrows of the keyboard move the focus to another field: it shows too
 			await page.raw.focus('#k-text');
@@ -135,7 +136,7 @@ describe('the body of a sheet with the keyboard open', () => {
 			});
 			expect((await page.rect('#open-section')).bottom).toBeLessThanOrEqual(760 - KEYS);
 			await page.cutViewport();
-			expect(await pad()).toBe(0);
+			expect(await pad()).toBe(20);
 		} finally {
 			await page.close();
 		}

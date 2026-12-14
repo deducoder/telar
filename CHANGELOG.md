@@ -29,6 +29,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- El contenido de una hoja (`t-sheet`, `Sheet`) en teléfono se ve hasta el borde de abajo.
+  - Antes: lo que se desplaza terminaba 20 antes del borde, sobre una franja vacía del color de la hoja, y el contenido se cortaba ahí.
+  - Después: el cuerpo (`.body`) llega al borde y lleva adentro su final: 20, o el área del indicador de inicio (`env(safe-area-inset-bottom)`) si es mayor. En escritorio no cambia.
+  - Revisa: quita el relleno propio que el producto haya puesto al final del cuerpo de una hoja para librar el indicador de inicio.
 - Un botón de ícono (`a.t-iconbtn`) o una pastilla (`a.t-pill`) escritos como enlace.
   - Antes: salían subrayados; solo la pastilla que sigue la página (`t-pills--follow`) no lo estaba.
   - Después: no llevan subrayado en reposo, al pasar encima ni con el foco, igual que los escritos con `button`.
