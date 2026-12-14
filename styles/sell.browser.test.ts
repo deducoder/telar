@@ -221,3 +221,43 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+describe('a small selling card in a row', () => {
+	it('shows its photo or the image icon, its name in two lines at most and its price, with no add button and nothing past its 144', async () => {
+		const page = await openFixture('CardRowFixture', { width: 390, height: 844, props: { small: '1' } });
+		try {
+			const seen = await page.raw.evaluate(() =>
+				['#c1', '#c2'].map((id) => {
+					const card = document.querySelector<HTMLElement>(id)!;
+					const box = card.getBoundingClientRect();
+					const ph = card.querySelector<HTMLElement>('.t-card-ph > .ph')!.getBoundingClientRect();
+					const name = card.querySelector<HTMLElement>('h4')!;
+					const price = card.querySelector<HTMLElement>('.t-card-price')!.getBoundingClientRect();
+					const inside = [...card.querySelectorAll<HTMLElement>('*')].every((el) => {
+						const r = el.getBoundingClientRect();
+						return r.width === 0 || (r.left >= box.left - 0.5 && r.right <= box.right + 0.5);
+					});
+					return {
+						photo: Math.round(ph.width) === Math.round(ph.height),
+						icon: !!card.querySelector('.ph.t-img--empty > .t-ico'),
+						lines: Math.round(name.getBoundingClientRect().height / parseFloat(getComputedStyle(name).lineHeight)),
+						price: price.left - box.left,
+						add: card.querySelectorAll('button').length,
+						inside
+					};
+				})
+			);
+			expect(seen.map((card) => card.photo)).toEqual([true, true]);
+			expect(seen.map((card) => card.icon)).toEqual([false, true]);
+			expect(seen[0].lines).toBeLessThanOrEqual(2);
+			expect(seen[1].lines).toBeLessThanOrEqual(2);
+			for (const card of seen) {
+				expect(Math.round(card.price)).toBe(20);
+				expect(card.add).toBe(0);
+				expect(card.inside).toBe(true);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+});
