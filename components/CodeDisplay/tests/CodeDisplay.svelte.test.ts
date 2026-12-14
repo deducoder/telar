@@ -95,6 +95,17 @@ describe('CodeDisplay', () => {
 		expect(oncopy).toHaveBeenCalledWith('7F3K');
 	});
 
+	it('copies the code it shows, not its QR value', async () => {
+		const write = clipboard(async () => {});
+		const oncopy = vi.fn();
+		render({ qrValue: 'mesa-order:n1:7F3K', oncopy });
+		q<HTMLButtonElement>('.t-code-v button').click();
+		await Promise.resolve();
+		await Promise.resolve();
+		expect(write).toHaveBeenCalledWith('7F3K');
+		expect(oncopy).toHaveBeenCalledWith('7F3K');
+	});
+
 	it('tells the product when the copy fails and does not say it copied', async () => {
 		clipboard(async () => {
 			throw new Error('denied');
