@@ -805,7 +805,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-upload-wrap{position:relative;display:inline-flex}
 .t-upload-wrap>.t-menu{position:absolute;left:0;top:calc(100% + 8px);z-index:3}
 .t-upload-wrap--center{display:flex;justify-content:center}
-.t-upload-cam{--at:calc(120px - var(--radius-card) * .2929 - 18px);position:absolute;left:var(--at);top:var(--at);width:36px;height:36px;pointer-events:none}
+.t-upload-cam{--at:calc(var(--upload-size,120px) - var(--radius-card) * .2929 - 18px);position:absolute;left:var(--at);top:var(--at);width:36px;height:36px;pointer-events:none}
 .t-upload-cam>.t-ico{width:20px;height:20px}
 .t-upload--round+.t-upload-cam{--at:84.4px}
 .t-upload-wrap:has(>.t-upload-cam){margin-bottom:calc(var(--radius-card) * -.2929 + 18.5px)}
@@ -1069,6 +1069,9 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-btn.is-busy,.t-iconbtn.is-busy{cursor:default;pointer-events:none}
 /* Round upload (canvas v147) */
 .t-upload--round{border-radius:999px}
+/* The main photo of something that sells: a square of 160, 1:1 as its cards show it; its camera keeps the same place at its corner */
+.t-upload--large{width:160px}
+.t-upload-wrap:has(>.t-upload--large){--upload-size:160px}
 .t-upload--round .bar{left:28px;right:28px;bottom:22px}
 /* Identity (canvas v147) */
 .t-ident{display:flex;flex-direction:column;align-items:center;text-align:center}

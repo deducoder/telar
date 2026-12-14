@@ -7,14 +7,16 @@
 			'Uploading',
 			'With image',
 			'With error',
-			'Round'
+			'Round',
+			'Large'
 		],
 		checks: {
 			'Empty': 'button.t-upload ~ *, .t-upload .in',
 			'Uploading': '.t-upload.is-busy[role="progressbar"][aria-valuenow="45"] .bar > i',
 			'With image': 'button.t-upload[aria-haspopup="menu"] > img.t-img',
 			'With error': 'button.t-upload.is-error',
-			'Round': '.t-upload-wrap--center .t-upload--round'
+			'Round': '.t-upload-wrap--center .t-upload--round',
+			'Large': '.t-upload-wrap--center .t-upload--large'
 		}
 	};
 </script>
@@ -29,3 +31,4 @@
 <State name="With image"><Upload accept="image/*" emptyLabel="Agregar foto" editLabel="Cambiar" editAriaLabel="Cambiar foto" chooseAnotherLabel="Elegir otra" removeLabel="Quitar foto" progressLabel="Subiendo foto" rejectedText="Ese archivo no es una imagen" image="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='%23d8b9a8'/%3E%3C/svg%3E" /></State>
 <State name="With error"><Upload accept="image/*" emptyLabel="Agregar foto" editLabel="Cambiar" editAriaLabel="Cambiar foto" chooseAnotherLabel="Elegir otra" removeLabel="Quitar foto" progressLabel="Subiendo foto" rejectedText="Ese archivo no es una imagen" error="No se pudo subir la foto" retryLabel="Reintentar" /></State>
 <State name="Round"><Upload accept="image/*" emptyLabel="Agregar foto" editLabel="Cambiar" editAriaLabel="Cambiar foto" chooseAnotherLabel="Elegir otra" removeLabel="Quitar foto" progressLabel="Subiendo foto" rejectedText="Ese archivo no es una imagen" round centered image="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='%23d8b9a8'/%3E%3C/svg%3E" /></State>
+<State name="Large"><div style="display:flex;flex-direction:column;gap:24px"><Upload accept="image/*" emptyLabel="Agregar foto" editLabel="Cambiar" editAriaLabel="Cambiar foto" chooseAnotherLabel="Elegir otra" removeLabel="Quitar foto" progressLabel="Subiendo foto" rejectedText="Ese archivo no es una imagen" hint="PNG o JPG, hasta 2 MB" large /><Upload accept="image/*" emptyLabel="Agregar foto" editLabel="Cambiar" editAriaLabel="Cambiar foto" chooseAnotherLabel="Elegir otra" removeLabel="Quitar foto" progressLabel="Subiendo foto" rejectedText="Ese archivo no es una imagen" hint="PNG o JPG, hasta 2 MB" large image="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='%23d8b9a8'/%3E%3C/svg%3E" /></div></State>

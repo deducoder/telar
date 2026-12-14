@@ -13,6 +13,8 @@
 		centered?: boolean;
 		/** The profile photo: a circle with the same states as the square box. It is centered too. */
 		round?: boolean;
+		/** The main photo of something that sells, as a product: a square of 160, 1:1 as its cards show it, centered with its help under it. */
+		large?: boolean;
 		/** The text of the retry action of a failed upload; without it the box says Choose another. */
 		retryLabel?: string;
 		/** Help of the empty box: the types and size the product accepts. A round upload draws none without it. */
@@ -47,6 +49,7 @@
 		error = '',
 		centered: centeredProp = false,
 		round = false,
+		large = false,
 		retryLabel,
 		hint,
 		accept,
@@ -70,7 +73,7 @@
 	/** In a form the file stays in its field, so it travels with the form. */
 	const form = $derived(name !== undefined);
 	// A photo is uploaded centered, like the logo: in a form too
-	const centered = $derived(centeredProp || round || form);
+	const centered = $derived(centeredProp || round || large || form);
 	// A camera with no plus, so it looks centered in its badge
 	const CAMERA = 'M480-260q75 0 127.5-52.5T660-440q0-75-52.5-127.5T480-620q-75 0-127.5 52.5T300-440q0 75 52.5 127.5T480-260Zm0-80q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29ZM160-120q-33 0-56.5-23.5T80-200v-480q0-33 23.5-56.5T160-760h126l74-80h240l74 80h126q33 0 56.5 23.5T880-680v480q0 33-23.5 56.5T800-120H160Zm0-80h640v-480H638l-73-80H395l-73 80H160v480Zm320-240Z';
 	const ADD = 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z';
@@ -174,7 +177,7 @@
 <div class:t-upload-wrap--center={centered}>
 {#if progress !== undefined}
 	<div
-		class={['t-upload', 'is-busy', round && 't-upload--round']}
+		class={['t-upload', 'is-busy', round && 't-upload--round', large && !round && 't-upload--large']}
 		role="progressbar"
 		aria-label={progressLabel}
 		aria-valuemin="0"
@@ -189,7 +192,7 @@
 	<span class="t-upload-wrap">
 	<label
 		for="{uid}-file"
-		class={['t-upload', round && 't-upload--round', !image && failed && 'is-error', off && 'is-disabled']}
+		class={['t-upload', round && 't-upload--round', large && !round && 't-upload--large', !image && failed && 'is-error', off && 'is-disabled']}
 	>
 		{#if image}
 			<img class="img t-img" src={image} alt="" />
@@ -203,7 +206,7 @@
 	{/if}
 	</span>
 {:else if image}
-	<Menu {items} label={editAriaLabel} triggerClass={round ? 't-upload t-upload--round' : 't-upload'} center={centered} onselect={onmenu}>
+	<Menu {items} label={editAriaLabel} triggerClass={round ? 't-upload t-upload--round' : large ? 't-upload t-upload--large' : 't-upload'} center={centered} onselect={onmenu}>
 		{#snippet trigger()}
 			<img class="img t-img" src={image} alt="" />
 			<span class="t-upload-ov" aria-hidden="true">
@@ -216,6 +219,7 @@
 		type="button"
 		class="t-upload"
 		class:t-upload--round={round}
+		class:t-upload--large={large && !round}
 		class:is-error={failed}
 		aria-describedby={helped ? `${uid}-help` : undefined}
 		onclick={choose}

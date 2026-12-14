@@ -18,6 +18,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - La placa chica de QR (`t-qrtile--small`): 160 por fuera con 12 adentro, el mismo radio y contorno que la de 200, para una rejilla de varios QR con dos por renglón en un teléfono.
 - `TabScreen` con `back` (`{ href, label }`): una página abierta desde otra, como las secciones de un negocio, lleva la flecha atrás sobre su título y conserva la barra de pestañas con su pestaña marcada. Es un enlace: regresa también sin JavaScript.
 - `DesktopShell` con `back` (`{ href, label }`): la flecha atrás de una página abierta desde otra, a 12 a la izquierda del título.
+- `Upload` con `large` (`t-upload--large`): la foto principal de algo que se vende, como un producto, se carga en un cuadro de 160, en 1:1 como la muestran sus tarjetas, centrado y con su ayuda debajo. Lleva el mismo menú, la misma barra de avance y los mismos errores; la carga redonda se queda en 120.
 
 ### Changed
 

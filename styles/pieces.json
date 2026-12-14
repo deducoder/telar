@@ -313,6 +313,7 @@
 	"t-tracker-r": "public",
 	"t-tracker-t": "public",
 	"t-upload": "public",
+	"t-upload--large": "public",
 	"t-upload--round": "public",
 	"t-upload-cam": "internal",
 	"t-upload-ov": "public",
