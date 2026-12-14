@@ -1,4 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import jsQR from 'jsqr';
+import { PNG } from 'pngjs';
 import { closeHarness, openFixture, behaviorThemes } from '../../../tests/repo/browser/harness';
 
 afterAll(closeHarness);
@@ -45,3 +47,17 @@ describe('CodeDisplay as a QR only', () => {
 		});
 	}
 });
+
+describe('CodeDisplay with the high correction the product prints', () => {
+	it('is read by a camera as its value', async () => {
+		const page = await openFixture('QrOnlyFixture', { ...phone, props: { correction: 'H' } });
+		try {
+			expect(await page.evaluate<string>(`document.querySelector('.t-qr').getAttribute('viewBox')`)).toBe('0 0 33 33');
+			const png = PNG.sync.read(await page.raw.locator('.t-qrtile').screenshot());
+			expect(jsQR(new Uint8ClampedArray(png.data), png.width, png.height)?.data).toBe('https://negocio.ejemplo/pagina');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
