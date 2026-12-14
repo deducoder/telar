@@ -54,6 +54,7 @@
 	"t-cardgrid": "public",
 	"t-cardrow": "public",
 	"t-cardrow--full": "public",
+	"t-cardrow--small": "public",
 	"t-check": "public",
 	"t-checkline": "public",
 	"t-choice": "public",

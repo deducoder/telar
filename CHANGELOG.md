@@ -18,6 +18,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - La placa chica de QR (`t-qrtile--small`): 160 por fuera con 12 adentro, el mismo radio y contorno que la de 200, para una rejilla de varios QR con dos por renglón en un teléfono.
 - `TabScreen` con `back` (`{ href, label }`): una página abierta desde otra, como las secciones de un negocio, lleva la flecha atrás sobre su título y conserva la barra de pestañas con su pestaña marcada. Es un enlace: regresa también sin JavaScript.
 - `DesktopShell` con `back` (`{ href, label }`): la flecha atrás de una página abierta desde otra, a 12 a la izquierda del título.
+- `CardRow` con `small` (`t-cardrow--small`): una fila de tarjetas chicas que venden, de 144, de borde a borde de la pantalla y asomando la siguiente, como otros de su sección bajo el detalle de un producto. Cada tarjeta lleva su foto o el ícono de imagen, su nombre y su precio, sin botón de agregar, y lleva a su producto.
 
 ### Changed
 

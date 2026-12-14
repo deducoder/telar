@@ -106,3 +106,20 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+describe('a row of small selling cards', () => {
+	it('makes every card 144 wide and runs edge to edge of a 390 phone with the next card peeking', async () => {
+		const page = await openFixture('CardRowFixture', { width: 390, height: 844, props: { small: '1' } });
+		try {
+			const row = await page.rect('.t-cardrow');
+			expect([Math.round(row.left), Math.round(row.right)]).toEqual([0, 390]);
+			for (const id of ['#c1', '#c2', '#c3']) expect(Math.round((await page.rect(id)).width)).toBe(144);
+			expect(Math.round((await page.rect('#c1')).left)).toBe(16);
+			const third = await page.rect('#c3');
+			expect(third.left, 'the third card starts on the screen').toBeLessThan(390);
+			expect(third.right, 'and goes on past its edge').toBeGreaterThan(390);
+		} finally {
+			await page.close();
+		}
+	});
+});
