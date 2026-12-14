@@ -27,6 +27,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- El texto al final de una opción (`t-choice .x`), como la nota de una forma de pago.
+  - Antes: no se encogía; si el nombre y ese texto no cabían juntos, el nombre se apretaba y el texto le quedaba encima.
+  - Después: el nombre se ve entero y el texto del final se parte en líneas a su derecha, alineado a la derecha. Si caben, se ve como antes.
+  - Revisa: quita el CSS propio que acortaba o movía esa nota.
 - Una fila de datos (`t-dl-row`) escrita como `div`, la que no es enlace.
   - Antes: tomaba también la regla de las filas de término y valor, y llevaba dos líneas arriba, la de arriba doblada en sus esquinas.
   - Después: lleva una sola línea recta, como las filas enlace. Las filas de término y valor y las que se reordenan no cambian.
