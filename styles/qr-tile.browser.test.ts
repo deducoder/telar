@@ -22,5 +22,20 @@ for (const theme of behaviorThemes) {
 				await page.close();
 			}
 		});
+
+		it('fits two in a row of a 390 phone, 16 apart and inside its width', async () => {
+			const page = await openFixture('QrTileFixture', { ...phone, theme });
+			try {
+				const a = await page.rect('#s1');
+				const b = await page.rect('#s2');
+				expect(Math.round(a.top)).toBe(Math.round(b.top));
+				expect(Math.round(b.left - a.right)).toBe(16);
+				expect(a.left).toBeGreaterThanOrEqual(16);
+				expect(b.right).toBeLessThanOrEqual(390 - 16);
+				expect(await page.evaluate<number>('document.documentElement.scrollWidth')).toBeLessThanOrEqual(390);
+			} finally {
+				await page.close();
+			}
+		});
 	});
 }
