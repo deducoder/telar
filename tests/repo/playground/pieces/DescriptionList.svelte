@@ -9,7 +9,8 @@
 			'Row pressed',
 			'Row focus',
 			'Row disabled',
-			'Two-line row'
+			'Two-line row',
+			'Row with a button'
 		],
 		checks: {
 			'Terms and values': '.t-dl > div > dt + dd',
@@ -18,7 +19,8 @@
 			'Row pressed': '.t-dl-row.is-active',
 			'Row focus': '.t-dl-row.is-focus',
 			'Row disabled': '.t-dl-row.is-off',
-			'Two-line row': '.t-dl-row--2 > span > small'
+			'Two-line row': '.t-dl-row--2 > span > small',
+			'Row with a button': 'div.t-dl-row > span + button.t-iconbtn[aria-label]'
 		}
 	};
 </script>
@@ -34,3 +36,4 @@
 <State name="Row focus"><div class="t-group"><div class="t-dl"><a class="t-dl-row is-focus" href="#datos"><span>Datos de acceso</span><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" /></svg></a></div></div></State>
 <State name="Row disabled"><div class="t-group"><div class="t-dl"><a class="t-dl-row is-off" href="#datos"><span>No disponible</span><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" /></svg></a></div></div></State>
 <State name="Two-line row"><div class="t-group"><div class="t-dl"><a class="t-dl-row t-dl-row--2" href="#datos"><span><b>Datos de acceso</b><small>Detalle breve</small></span><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" /></svg></a></div></div></State>
+<State name="Row with a button"><div class="t-group"><div class="t-dl"><div class="t-dl-row t-dl-row--2"><span><b>Detalle uno</b><small>$45</small></span><button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Quitar Detalle uno"><svg class="t-ico" width="24" height="24" viewBox="0 -960 960 960" aria-hidden="true"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" /></svg></button></div><div class="t-dl-row t-dl-row--2"><span><b>Detalle dos</b><small>$35</small></span><button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Quitar Detalle dos"><svg class="t-ico" width="24" height="24" viewBox="0 -960 960 960" aria-hidden="true"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" /></svg></button></div></div></div></State>
