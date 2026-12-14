@@ -33,7 +33,7 @@ const texts = (id: string) => docs.sections.find((one) => one.id === id)!.blocks
 
 describe('the Photo cards page of the manual shows the five sizes of the selling cards', () => {
 	it('goes from the grid to the large card, the horizontals, the dots and then when to use each, the screen and the text limits', () => {
-		expect(docs.sections.map((one) => one.id)).toEqual(['grid', 'featured-row', 'large-card', 'small-horizontal', 'featured-horizontal', 'position-dots', 'marks', 'shapes-and-families', 'in-a-screen', 'text-limits']);
+		expect(docs.sections.map((one) => one.id)).toEqual(['grid', 'featured-row', 'large-card', 'small-horizontal', 'featured-horizontal', 'position-dots', 'small-row', 'marks', 'shapes-and-families', 'in-a-screen', 'text-limits']);
 	});
 
 	it('draws each size with its classes', () => {
@@ -42,7 +42,8 @@ describe('the Photo cards page of the manual shows the five sizes of the selling
 			'featured-row': [/<CardRow label="[^"]+">/, /t-card--feature/],
 			'large-card': [/t-card--wide/, /class="t-card-plate"/],
 			'small-horizontal': [/t-card--side t-card--side-sm/, /class="t-card-b"/],
-			'featured-horizontal': [/<CardRow label="[^"]+" full>/, /t-card--side"/, /<PageDots count=/]
+			'featured-horizontal': [/<CardRow label="[^"]+" full>/, /t-card--side"/, /<PageDots count=/],
+			'small-row': [/<CardRow label="[^"]+" small>/, /t-card--sell/, /t-img--empty/, /class="t-card-price"/]
 		};
 		for (const [id, patterns] of Object.entries(draws)) {
 			expect(demos(id).length, id).toBeGreaterThan(0);
@@ -51,11 +52,17 @@ describe('the Photo cards page of the manual shows the five sizes of the selling
 	});
 
 	it('gives every card an icon button as its action, never a button with text', () => {
-		for (const id of docs.sections.flatMap((one) => demos(one.id))) {
+		for (const id of docs.sections.filter((one) => one.id !== 'small-row').flatMap((one) => demos(one.id))) {
 			const code = example(id);
 			expect(code, id).toMatch(/class="t-iconbtn t-iconbtn--primary"/);
 			expect(code, id).not.toMatch(/class="t-btn[ "]/);
 		}
+	});
+
+	it('leaves the small cards of a row with no action: they take to their item', () => {
+		const code = demos('small-row').map(example).join('\n');
+		expect(code).not.toMatch(/<button/);
+		expect(code).toMatch(/<a class="t-card-ph" href=/);
 	});
 
 	it('says when to use each shape and each family, and the order of the screen', () => {

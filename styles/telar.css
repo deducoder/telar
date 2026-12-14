@@ -1052,6 +1052,8 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 /* A row that slides one card at a time: each card is as wide as the row, and the row stops at every one */
 .t-cardrow.t-cardrow--full{gap:32px;scroll-snap-stop:always}
 .t-cardrow--full>*{flex:none;width:100%}
+/* A row of small selling cards, as others of its section under the detail of something that sells: each 144, so at 390 two and the start of a third are seen */
+.t-cardrow--small>*{flex:none;width:144px}
 /* Position dots (PageDots) under a full-width row: one per card; the current one is longer and in the color of the text, so it changes shape, not only color */
 .t-dots{display:flex;justify-content:center;gap:8px;margin-top:12px;padding-inline-end:12px}
 /* Every dot keeps a box of 20 and steps 16 from the one before; what is seen is clipped to 8, and the dots after the current one move 12 to leave it its 20. Only the clip and the place animate, never the size (12 Motion) */
