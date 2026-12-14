@@ -21,4 +21,10 @@
 		<div class="t-card t-card--photo t-card--sell" id="c2"><span class="t-card-ph"><span class="ph t-img"></span><span class="t-card-tag"><span class="t-badge t-badge--accent" id="promo">2x1</span></span></span><h4 id="c2h">Corto</h4><div class="t-card-foot-sell"><span class="t-card-price"><b>$45</b><s>$60</s></span>{@render add()}</div></div>
 		<div class="t-card t-card--photo t-card--sell" id="c3"><span class="t-card-ph"><span class="ph t-img"></span><span class="t-card-tag"><span class="t-badge t-badge--muted" id="c-off">No disponible</span></span></span><h4>Elemento cuatro</h4><div class="t-card-foot-sell"><span class="t-card-price is-off" id="c-off-price"><b>$25</b></span></div></div>
 	</div>
+	<div style="display:flex;flex-direction:column;gap:8px">
+		<div class="t-row t-row--sell" id="l1"><span class="ph t-img t-img--thumb"></span><a class="t-row-b" href="#p1"><span class="t-row-n">Elemento uno</span><small>Descripción breve</small></a><span class="t-row-price"><b>$18</b></span>{@render add()}</div>
+	</div>
+	<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+		<div class="t-card t-card--photo t-card--sell" id="l2"><a class="t-card-ph" href="#p2"><span class="ph t-img"></span></a><h4><a href="#p2" id="l2h">Corto</a></h4><div class="t-card-foot-sell"><span class="t-card-price"><b>$45</b></span>{@render add()}</div></div>
+	</div>
 </div>

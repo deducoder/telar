@@ -65,6 +65,33 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('links the name and photo of a row or card to its item with the look of plain text, the ring of Telar, and an add that does not open it', async () => {
+			const page = await openFixture('SellFixture', { theme });
+			try {
+				const look = ['color', 'fontSize', 'fontWeight', 'lineHeight'];
+				expect(await page.style('#l1 .t-row-n', look)).toEqual(await page.style('#r1 .t-row-n', look));
+				expect(await page.style('#l2h', look)).toEqual(await page.style('#c2h', look));
+				for (const link of ['#l1 a.t-row-b', '#l2 a.t-card-ph', '#l2h']) {
+					expect((await page.style(link, ['textDecorationLine'])).textDecorationLine, link).toBe('none');
+				}
+				const ring = await page.evaluate<string>(`(() => { const e = document.querySelector('.telar').appendChild(document.createElement('i')); e.style.cssText = 'outline:1.5px solid var(--line-strong);outline-offset:2px'; const c = getComputedStyle(e); const r = [c.outlineStyle, c.outlineWidth, c.outlineOffset, c.outlineColor].join(' '); e.remove(); return r; })()`);
+				const key = page.engine === 'webkit' ? 'Alt+Tab' : 'Tab';
+				const rings: Record<string, string> = {};
+				for (let i = 0; i < 40 && Object.keys(rings).length < 2; i++) {
+					await page.raw.keyboard.press(key);
+					const at = await page.evaluate<{ id: string; ring: string }>(`(() => { const a = document.activeElement; const c = getComputedStyle(a); return { id: a.matches('#l1 a.t-row-b') ? 'row' : a.matches('#l2 a.t-card-ph') ? 'card' : '', ring: [c.outlineStyle, c.outlineWidth, c.outlineOffset, c.outlineColor].join(' ') }; })()`);
+					if (at.id) rings[at.id] = at.ring;
+				}
+				expect(rings).toEqual({ row: ring, card: ring });
+				for (const add of ['#l1 .t-iconbtn', '#l2 .t-iconbtn']) {
+					await page.raw.click(add);
+					expect(await page.evaluate<string>('location.hash'), add).toBe('');
+				}
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('reserves two lines for the card name, aligns the foot across the grid and puts tags over the photo at 8', async () => {
 			const page = await openFixture('SellFixture', { theme });
 			try {

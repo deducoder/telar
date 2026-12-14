@@ -978,6 +978,11 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-thumb-empty>.t-ico{width:20px;height:20px}
 .t-row--sell>.t-row-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .t-row--sell .t-row-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-row--sell>a.t-row-b,.t-card--sell a.t-card-ph,.t-card--sell h4>a{color:inherit;text-decoration:none;outline:0;-webkit-tap-highlight-color:transparent}
+.t-row--sell>a.t-row-b{border-radius:var(--radius-photo)}
+.t-card--sell a.t-card-ph{border-radius:calc(var(--radius-block) - 8px)}
+.t-card--sell h4>a{border-radius:4px}
+:is(.t-row--sell>a.t-row-b,.t-card--sell a.t-card-ph,.t-card--sell h4>a):focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-row--sell .t-row-tags{display:flex;align-items:center;gap:8px;min-height:24px}
 .t-row>.t-row-price{flex:0 0 auto!important;display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
 .t-row-price b{font:500 17px/24px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text)}
