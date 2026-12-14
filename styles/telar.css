@@ -1102,7 +1102,8 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-veil,.t-sheet,.t-actsheet{z-index:var(--z-sheet)}
 .t-scanner,.t-scanner-denied{z-index:var(--z-sheet)}
 .t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}
-.t-dl-row--2 small,.t-foot .brand,.t-foot .about{overflow-wrap:anywhere}
+.t-dl-row--2 small,.t-foot .brand,.t-foot .about,.t-foot .strip>span{overflow-wrap:anywhere}
+.t-foot .strip>span{max-width:100%}
 .t-pubhead{display:flex;justify-content:space-between;align-items:center;margin-inline:-8px}
 /* Sheet: its surface goes on below its edge, so pulling it up or the bounce of its release never shows a straight cut. Only for the sheet that rises from the bottom. */
 @media (max-width:1023px){
