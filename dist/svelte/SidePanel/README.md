@@ -53,5 +53,5 @@ Detalle de un elemento: panel lateral en escritorio, que puede pasar a diálogo 
 | `tests/SidePanel.browser.test.ts` | las medidas del panel y la hoja por debajo de 1024, y el estado sin relleno bajo el título |
 | `tests/SidePanel.confirm.browser.test.ts` | la confirmación sobre el panel, la hoja y el diálogo |
 | `tests/SidePanel.head.browser.test.ts` | la cabecera de la hoja y del escritorio |
-| `tests/SidePanel.sheet.browser.test.ts` | las decisiones en la hoja, también mientras una corre |
+| `tests/SidePanel.sheet.browser.test.ts` | las decisiones en la hoja, también mientras una corre, y la línea de su cabeza solo con la hora, sin el punto, cuando su estado no dibuja nada |
 | `tests/SidePanel.view.browser.test.ts` | el diálogo de vista |
