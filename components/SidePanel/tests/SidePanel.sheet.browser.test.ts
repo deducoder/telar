@@ -90,6 +90,16 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('shows only the time in the head, with no separator dot, when its status draws nothing', async () => {
+			const page = await openFixture('SidePanelFixture', { ...phone, theme, props: { badge: 'no' } });
+			try {
+				await page.raw.waitForSelector('.t-sheet .t-sidepanel-acts');
+				expect(await page.evaluate(() => (document.querySelector('.t-sheet-head .t-sheet-sub') as HTMLElement).innerText.trim())).toBe('10:43');
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('ends the content with no buttons when there are no decisions', async () => {
 			const page = await openFixture('SidePanelFixture', { ...phone, theme, props: { acts: 'none' } });
 			try {
