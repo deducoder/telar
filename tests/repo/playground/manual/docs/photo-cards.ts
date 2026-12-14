@@ -78,7 +78,7 @@ export const docs: Docs = {
 			title: "Shapes and families",
 			blocks: [
 				{ type: 'text', text: "La forma la elige el contenido y el tamaño, cuánto se quiere empujar." },
-				{ type: 'table', head: ["Forma", "Cuándo"], rows: [["Vertical", "Cuando la foto decide."], ["Horizontal", "Cuando el texto decide y las fotos son irregulares."], ["Sin foto", "Ya no es tarjeta: es una fila (t-row)."]] },
+				{ type: 'table', head: ["Forma", "Cuándo"], rows: [["Vertical", "Cuando la foto decide."], ["Horizontal", "Cuando el texto decide y las fotos son irregulares."], ["Sin foto", "Una tarjeta a la que le falta su foto guarda su lugar con el ícono de imagen (t-img--empty), del tamaño y el radio de la foto. Una sección donde ningún elemento tiene foto usa filas (t-row)."]] },
 				{ type: 'table', head: ["Familia", "Tamaños", "Cuántas"], rows: [["Base", "Cuadrícula y horizontal chica", "Sin límite"], ["Destacadas", "Destacada y horizontal destacada", "De 2 a 6, en su propia sección antes de la base"], ["Grande", "Grande", "Una por pantalla"]] },
 			]
 		},
