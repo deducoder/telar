@@ -21,7 +21,7 @@ Carga de una imagen, cuadrada o redonda, con vista previa, avance y error.
 | `editLabel` | `string` | obligatorio | |
 | `editAriaLabel` | `string` | obligatorio | |
 | `chooseAnotherLabel` | `string` | obligatorio | |
-| `removeLabel` | `string` | obligatorio | |
+| `removeLabel` | `string` | obligatorio | se usa solo con `onremove`: sin él, el menú de la foto solo ofrece elegir otra |
 | `progressLabel` | `string` | obligatorio | |
 | `rejectedText` | `string` | obligatorio | |
 | `name` | `string` | | |

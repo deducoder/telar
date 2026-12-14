@@ -141,6 +141,13 @@ describe('Upload', () => {
 		expect(onremove).toHaveBeenCalled();
 	});
 
+	it('filled with no way to remove it: its menu offers only Choose another', () => {
+		render({ image: 'a.jpg' });
+		document.querySelector<HTMLElement>('button.t-upload')!.click();
+		flushSync();
+		expect([...document.querySelectorAll('[role="menuitem"]')].map((i) => i.textContent)).toEqual(['Choose another']);
+	});
+
 	it('filled: Choose another opens the file picker', () => {
 		render({ image: 'a.jpg' });
 		const click = vi.spyOn(picker(), 'click');

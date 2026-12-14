@@ -23,6 +23,7 @@ interface Props {
     editLabel: string;
     editAriaLabel: string;
     chooseAnotherLabel: string;
+    /** Used only with `onremove`: without it the menu offers only choosing another. */
     removeLabel: string;
     progressLabel: string;
     /** Said when the chosen file is not of an accepted type or is too big. */

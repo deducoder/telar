@@ -26,6 +26,7 @@
 		editLabel: string;
 		editAriaLabel: string;
 		chooseAnotherLabel: string;
+		/** Used only with `onremove`: without it the menu offers only choosing another. */
 		removeLabel: string;
 		progressLabel: string;
 		/** Said when the chosen file is not of an accepted type or is too big. */
@@ -113,9 +114,10 @@
 	// What goes under the box: what failed, why it cannot be changed, or the types and size it takes
 	const help = $derived(message || (off && disabledReason) || hint);
 	const helped = $derived(!!help);
+	// Remove is offered only when the product can remove the photo
 	const items = $derived([
 		{ value: 'again', label: chooseAnotherLabel },
-		{ value: 'remove', label: removeLabel, danger: true, separated: true }
+		...(onremove ? [{ value: 'remove', label: removeLabel, danger: true, separated: true }] : [])
 	]);
 
 	function accepted(file: File) {
