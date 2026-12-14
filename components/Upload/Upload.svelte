@@ -26,6 +26,7 @@
 		editLabel: string;
 		editAriaLabel: string;
 		chooseAnotherLabel: string;
+		/** Used only with `onremove`: without it the menu offers only choosing another. */
 		removeLabel: string;
 		progressLabel: string;
 		/** Said when the chosen file is not of an accepted type or is too big. */
@@ -39,6 +40,9 @@
 		disabled?: boolean;
 		/** In a form, why it cannot be changed: it takes the place of the help. */
 		disabledReason?: string;
+		/** With a photo, the page of the product where it is changed, as when it asks before replacing it: the box is a link to it,
+		 * also without JavaScript, instead of opening a menu. An empty box still opens the file picker. */
+		href?: string;
 		onselect?: (file: File) => void;
 		onremove?: () => void;
 	}
@@ -65,6 +69,7 @@
 		label,
 		disabled = false,
 		disabledReason,
+		href,
 		onselect,
 		onremove
 	}: Props = $props();
@@ -109,9 +114,10 @@
 	// What goes under the box: what failed, why it cannot be changed, or the types and size it takes
 	const help = $derived(message || (off && disabledReason) || hint);
 	const helped = $derived(!!help);
+	// Remove is offered only when the product can remove the photo
 	const items = $derived([
 		{ value: 'again', label: chooseAnotherLabel },
-		{ value: 'remove', label: removeLabel, danger: true, separated: true }
+		...(onremove ? [{ value: 'remove', label: removeLabel, danger: true, separated: true }] : [])
 	]);
 
 	function accepted(file: File) {
@@ -205,6 +211,13 @@
 		<span class="t-iconbtn t-iconbtn--float t-upload-cam" aria-hidden="true"><svg class="t-ico" viewBox="0 -960 960 960"><path d={CAMERA} /></svg></span>
 	{/if}
 	</span>
+{:else if image && href}
+	<a {href} class={['t-upload', round && 't-upload--round', large && !round && 't-upload--large']} aria-label={editAriaLabel}>
+		<img class="img t-img" src={image} alt="" />
+		<span class="t-upload-ov" aria-hidden="true">
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={EDIT} /></svg>{editLabel}
+		</span>
+	</a>
 {:else if image}
 	<Menu {items} label={editAriaLabel} triggerClass={round ? 't-upload t-upload--round' : large ? 't-upload t-upload--large' : 't-upload'} center={centered} onselect={onmenu}>
 		{#snippet trigger()}

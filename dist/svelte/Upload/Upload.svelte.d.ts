@@ -23,6 +23,7 @@ interface Props {
     editLabel: string;
     editAriaLabel: string;
     chooseAnotherLabel: string;
+    /** Used only with `onremove`: without it the menu offers only choosing another. */
     removeLabel: string;
     progressLabel: string;
     /** Said when the chosen file is not of an accepted type or is too big. */
@@ -36,6 +37,9 @@ interface Props {
     disabled?: boolean;
     /** In a form, why it cannot be changed: it takes the place of the help. */
     disabledReason?: string;
+    /** With a photo, the page of the product where it is changed, as when it asks before replacing it: the box is a link to it,
+     * also without JavaScript, instead of opening a menu. An empty box still opens the file picker. */
+    href?: string;
     onselect?: (file: File) => void;
     onremove?: () => void;
 }

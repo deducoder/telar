@@ -142,3 +142,24 @@ describe('the help of a centered upload', () => {
 	});
 });
 
+describe('Upload with a photo changed in a page of the product', () => {
+	it('opens that page on a tap, and its box measures what the box with a menu measures, square, round and large', async () => {
+		for (const shape of [{}, { round: '1' }, { large: '1' }]) {
+			const menu = await openFixture('UploadFixture', { props: { centered: '1', ...shape } });
+			const link = await openFixture('UploadFixture', { props: { centered: '1', href: '#logo', ...shape } });
+			try {
+				const a = await menu.rect('.t-upload');
+				const b = await link.rect('a.t-upload');
+				expect([b.width, b.height, b.left, b.top]).toEqual([a.width, a.height, a.left, a.top]);
+				expect(await link.raw.evaluate(() => getComputedStyle(document.querySelector('a.t-upload .t-upload-ov')!).textDecorationLine)).toBe('none');
+				await link.raw.click('a.t-upload');
+				await link.raw.waitForFunction(() => location.hash === '#logo');
+				expect(await link.raw.$('.t-menu')).toBeNull();
+			} finally {
+				await menu.close();
+				await link.close();
+			}
+		}
+	});
+});
+
