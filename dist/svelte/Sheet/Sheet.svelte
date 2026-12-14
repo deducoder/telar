@@ -136,9 +136,16 @@
 		back: () => attempt(),
 		close: () => finish(true)
 	};
+	// What takes this section out of the sheet that shows it.
+	let leave: (() => void) | undefined;
 	$effect(() => {
 		if (!open || !handed) return;
-		return deck.add(hand);
+		const drop = deck.add(hand);
+		leave = drop;
+		return () => {
+			drop();
+			if (leave === drop) leave = undefined;
+		};
 	});
 	// What this sheet shows: only a sheet that is open holds sections, and only its own.
 	const held = $derived(section || !open ? [] : deck.handsOf(uid));
@@ -573,6 +580,9 @@
 	function finish(force = false) {
 		if (busy && !force) return;
 		open = false;
+		// A product that draws a section only while it is open takes it away in `onclose`, and what is taken away no longer
+		// answers to `open`: the sheet under it is told here, while the content that leaves is still there to move.
+		leave?.();
 		onclose?.();
 	}
 

@@ -122,7 +122,8 @@ export const deck = {
 		untrack(() => version++);
 		return () => {
 			const at = entries.indexOf(entry);
-			if (at >= 0) entries.splice(at, 1);
+			if (at < 0) return;
+			entries.splice(at, 1);
 			untrack(() => version++);
 		};
 	}

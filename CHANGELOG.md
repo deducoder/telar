@@ -29,6 +29,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- Regresar de una sección de `Sheet` que el producto desmonta al cerrarla se anima como la ida.
+  - Antes: con `{#if abierta}<Sheet section … onclose={() => (abierta = false)} />{/if}`, la sección se quedaba quieta lo que dura su salida y la hoja de abajo aparecía de un cuadro al siguiente. Solo se animaba el regreso de una sección que seguía montada y se cerraba con `open`.
+  - Después: la sección avisa a la hoja de abajo antes de llamar `onclose`, así que su contenido y su título salen y los de abajo entran, con la flecha, la palomita, Escape o el velo.
+  - Revisa: nada que cambiar; quita el retraso propio que el producto haya puesto antes de desmontar la sección para dejar ver la animación.
 - Un botón de ícono (`a.t-iconbtn`) o una pastilla (`a.t-pill`) escritos como enlace.
   - Antes: salían subrayados; solo la pastilla que sigue la página (`t-pills--follow`) no lo estaba.
   - Después: no llevan subrayado en reposo, al pasar encima ni con el foco, igual que los escritos con `button`.
