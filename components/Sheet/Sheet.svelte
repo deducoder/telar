@@ -1222,7 +1222,7 @@
 		<div bind:this={titles}>
 			<h4>{head.title}</h4>
 			{#if internalHeadStatus && !seen}
-				<span class="t-sheet-sub">{@render internalHeadStatus()}{#if head.subtitle}<span>· {head.subtitle}</span>{/if}</span>
+				<span class="t-sheet-sub">{@render internalHeadStatus()}{#if head.subtitle}<span><span aria-hidden="true">{'· '}</span>{head.subtitle}</span>{/if}</span>
 			{:else if head.subtitle}<span>{head.subtitle}</span>{/if}
 		</div>
 		{#if head.doneLabel}

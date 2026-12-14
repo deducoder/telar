@@ -560,6 +560,8 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-sheet-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 /* The status of a detail sheet goes in its head: under the title, first in the detail line and centered with it, in its tone */
 .t-sheet-sub{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+/* The dot separates the status from the time: with no status drawn before it, the time is the first and goes alone */
+.t-sheet-sub>span:first-child:not(.t-badge)>[aria-hidden]{display:none}
 /* A detail sheet frames its content with the same space above and below it: 24 under the head, as the action sheet, and 24 before its decisions */
 .t-sheet--detail>.t-sheet-head{margin-bottom:8px}
 .t-sheet-head .t-iconbtn .t-spin{color:inherit}
