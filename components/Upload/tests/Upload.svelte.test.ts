@@ -272,4 +272,31 @@ describe('Upload of a large main photo', () => {
 		render({ large: true, image: 'data:image/png;base64,AA' });
 		expect(document.querySelector('.t-upload-wrap--center .t-upload.t-upload--large > .img')).not.toBeNull();
 	});
+
+	it('opens the same menu, shows the same bar and the same errors as the upload of today', () => {
+		const onremove = vi.fn();
+		const s = render({ large: true, image: 'a.jpg', onremove });
+		document.querySelector<HTMLElement>('button.t-upload.t-upload--large')!.click();
+		flushSync();
+		const items = [...document.querySelectorAll('[role="menuitem"]')];
+		expect(items.map((i) => i.textContent)).toEqual(['Choose another', 'Remove']);
+		(items[1] as HTMLElement).click();
+		flushSync();
+		expect(onremove).toHaveBeenCalled();
+		s.progress = 40;
+		flushSync();
+		expect(document.querySelector<HTMLElement>('.t-upload--large .bar i')!.style.width).toBe('40%');
+		expect(document.querySelector('[role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('40');
+		s.progress = undefined;
+		s.error = 'The upload failed';
+		flushSync();
+		expect(help().textContent).toContain('The upload failed');
+		expect(help().classList.contains('t-help--error')).toBe(true);
+		unmount(cmp!);
+		cmp = undefined;
+		document.body.innerHTML = '';
+		render({ large: true, error: 'The upload failed' });
+		expect(document.querySelector('.t-upload--large')!.classList.contains('is-error')).toBe(true);
+		expect(document.querySelector('.t-upload--large')!.textContent).toContain('Choose another');
+	});
 });
