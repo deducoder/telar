@@ -65,6 +65,49 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('fills the photo slot of a card without photo with the image icon, at the size and corner of the photo', async () => {
+			const page = await openFixture('SellFixture', { theme });
+			try {
+				for (const [empty, full] of [['#n2', '#n1'], ['#n3', '#n4'], ['#n5', '#n6']]) {
+					const a = await page.rect(`${empty} .ph`);
+					const b = await page.rect(`${full} .ph`);
+					expect([Math.round(a.width), Math.round(a.height)], empty).toEqual([Math.round(b.width), Math.round(b.height)]);
+					expect((await page.style(`${empty} .ph`, ['borderTopLeftRadius'])).borderTopLeftRadius, empty).toBe((await page.style(`${full} .ph`, ['borderTopLeftRadius'])).borderTopLeftRadius);
+					const icon = await page.rect(`${empty} .ph .t-ico`);
+					expect(Math.round(icon.width), empty).toBe(32);
+					expect(Math.abs(icon.left + icon.width / 2 - (a.left + a.width / 2)), empty).toBeLessThan(1);
+					expect(Math.abs(icon.top + icon.height / 2 - (a.top + a.height / 2)), empty).toBeLessThan(1);
+					expect(Math.round((await page.rect(empty)).height), empty).toBe(Math.round((await page.rect(full)).height));
+				}
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('centers the icon of a large card without photo between the top of the photo and its plate, with the plate where the photo puts it', async () => {
+			const page = await openFixture('SellFixture', { theme });
+			try {
+				const card = await page.rect('#n7');
+				const plate = await page.rect('#n7 .t-card-plate');
+				const empty = await page.rect('#n8');
+				expect(Math.round(empty.height)).toBe(Math.round(card.height));
+				for (const id of ['#n8', '#n9']) {
+					const box = await page.rect(id);
+					const ph = await page.rect(`${id} .ph`);
+					const own = await page.rect(`${id} .t-card-plate`);
+					const icon = await page.rect(`${id} .ph .t-ico`);
+					expect([Math.round(ph.width), Math.round(ph.height)], id).toEqual([342, 342]);
+					expect([Math.round(own.left - box.left), Math.round(box.bottom - own.bottom), Math.round(own.width)], id).toEqual([Math.round(plate.left - card.left), Math.round(card.bottom - plate.bottom), Math.round(plate.width)]);
+					expect(Math.abs(icon.top + icon.height / 2 - (ph.top + own.top) / 2), id).toBeLessThan(1);
+					expect(Math.abs(icon.left + icon.width / 2 - (ph.left + ph.width / 2)), id).toBeLessThan(1);
+					const onTop = await page.evaluate<boolean>(`(() => { const p = document.querySelector('${id} .t-card-plate'); p.scrollIntoView({ block: 'center' }); const r = p.getBoundingClientRect(); return p.contains(document.elementFromPoint(r.left + r.width / 2, r.top + 4)); })()`);
+					expect(onTop, `${id} plate over the photo`).toBe(true);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('reserves two lines for the card name, aligns the foot across the grid and puts tags over the photo at 8', async () => {
 			const page = await openFixture('SellFixture', { theme });
 			try {
