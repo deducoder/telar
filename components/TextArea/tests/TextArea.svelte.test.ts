@@ -73,4 +73,22 @@ describe('TextArea', () => {
 		flushSync();
 		expect(area().style.height).toBe('150px');
 	});
+
+	it('marks itself invalid with the error the product gives: the error border and the message under it', () => {
+		setup({ invalid: 'Escribe una dirección' });
+		expect(area().classList.contains('is-error')).toBe(true);
+		const help = area().nextElementSibling as HTMLElement;
+		expect(help.matches('span.t-help.t-help--error')).toBe(true);
+		expect(help.textContent?.trim()).toBe('Escribe una dirección');
+		expect(help.querySelector('svg.t-ico[aria-hidden="true"]')).not.toBeNull();
+	});
+
+	it('tells a screen reader it is invalid and reads the error as its description, after any help of the product', () => {
+		document.body.innerHTML = '<span id="hint">Calle y número</span>';
+		setup({ invalid: 'Escribe una dirección', 'aria-describedby': 'hint' });
+		expect(area().getAttribute('aria-invalid')).toBe('true');
+		const ids = area().getAttribute('aria-describedby')!.split(' ');
+		const description = ids.map((id) => document.getElementById(id)?.textContent?.trim()).join(' ');
+		expect(description).toBe('Escribe una dirección Calle y número');
+	});
 });

@@ -9,6 +9,7 @@ Además acepta los atributos de `<textarea>`, menos `value`, `class`.
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `value` | `string` | `''` | enlazable |
+| `invalid` | `string` | | lo que está mal, dicho por el producto: el borde de error y el mensaje debajo como su descripción |
 
 ## Internal pieces
 
@@ -18,4 +19,4 @@ Además acepta los atributos de `<textarea>`, menos `value`, `class`.
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/TextArea.svelte.test.ts` | que crezca y se encoja con su texto (jsdom) |
+| `tests/TextArea.svelte.test.ts` | que crezca y se encoja con su texto, y que con `invalid` lleve el borde de error, el mensaje debajo y lo diga a un lector de pantalla (jsdom) |
