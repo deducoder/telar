@@ -492,6 +492,8 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 
 .t-sechead{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:8px -8px 8px 0}
 .t-sechead h3{margin:0;font:400 28px/36px var(--font-title)}
+/* Inside a section the head is titled as the section is: with h4 */
+.t-sechead h4{margin:0;font:400 20px/28px var(--font-title)}
 .t-sechead>span{margin-right:8px;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-section{display:flex;flex-direction:column;gap:16px}
 .t-section>h4{margin:0;font:400 20px/28px var(--font-title)}
