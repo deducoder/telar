@@ -6,6 +6,8 @@
 
 /* ---- Root: surface, text and color scheme of each theme ---- */
 .telar{background:var(--surface);color:var(--text);color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none}
+/* The body of a document that is Telar has no margin; with no weight, so the margin a product gives its body wins */
+:where(html.telar>body,body.telar){margin:0}
 .telar[data-theme="dark"]{color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line)}
 .telar[data-theme="light"]{color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none}
 /* Without a data-theme of its own, the color scheme follows the same places as the colors of tokens.css: the nearest ancestor with a mode, else the system.
