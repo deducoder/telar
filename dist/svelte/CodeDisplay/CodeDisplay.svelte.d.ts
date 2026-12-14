@@ -1,6 +1,8 @@
 import '../shared/hold.js';
 interface Props {
     value: string;
+    /** What the QR carries when it is not the code shown, like the code with the business it belongs to. Without it, the QR carries `value`. */
+    qrValue?: string;
     /** The caption under the code, like "Your code". */
     label: string;
     qrLabel: string;

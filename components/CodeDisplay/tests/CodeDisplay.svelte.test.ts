@@ -58,6 +58,25 @@ describe('CodeDisplay', () => {
 		expect(q('.t-qr').innerHTML).not.toBe(a);
 	});
 
+	it('encodes a QR value apart from the code it shows', () => {
+		render({ value: 'mesa-order:n1:7F3K' });
+		const alone = q('.t-qr').innerHTML;
+		unmount(cmp!);
+		document.body.innerHTML = '';
+		render({ qrValue: 'mesa-order:n1:7F3K' });
+		expect(q('.val').textContent).toBe('7F3K');
+		expect(q('.t-qr').innerHTML).toBe(alone);
+	});
+
+	it('encodes its code when it has no QR value apart', () => {
+		render({ value: 'ZZ99', qrValue: 'ZZ99' });
+		const same = q('.t-qr').innerHTML;
+		unmount(cmp!);
+		document.body.innerHTML = '';
+		render({ value: 'ZZ99' });
+		expect(q('.t-qr').innerHTML).toBe(same);
+	});
+
 	it('shows the code and announces it letter by letter', () => {
 		render();
 		expect(q('.val').textContent).toBe('7F3K');
@@ -69,6 +88,17 @@ describe('CodeDisplay', () => {
 		const write = clipboard(async () => {});
 		const oncopy = vi.fn();
 		render({ oncopy });
+		q<HTMLButtonElement>('.t-code-v button').click();
+		await Promise.resolve();
+		await Promise.resolve();
+		expect(write).toHaveBeenCalledWith('7F3K');
+		expect(oncopy).toHaveBeenCalledWith('7F3K');
+	});
+
+	it('copies the code it shows, not its QR value', async () => {
+		const write = clipboard(async () => {});
+		const oncopy = vi.fn();
+		render({ qrValue: 'mesa-order:n1:7F3K', oncopy });
 		q<HTMLButtonElement>('.t-code-v button').click();
 		await Promise.resolve();
 		await Promise.resolve();
