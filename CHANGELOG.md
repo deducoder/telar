@@ -12,6 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- `Upload` con `href`: con foto, el cuadro es un enlace a la página del producto donde se cambia, como cuando confirma antes de reemplazarla, también sin JavaScript. Se ve igual que el cuadro con menú y dice Editar. Vacío, sigue abriendo el selector de archivos.
 - La tarjeta que vende sin foto (`t-card--sell`): su hueco lleva `<span class="ph t-img t-img--empty">` con el ícono de imagen, centrado, del tamaño y el radio de la foto, así la tarjeta no cambia de alto junto a las que sí tienen foto. Vale en la rejilla y en las horizontales.
 - El nombre o la foto que llevan a su elemento en lo que vende (`a.t-row-b` en `t-row--sell`; `a.t-card-ph` y `h4>a` en `t-card--sell`): se ven como el texto y la foto de siempre, sin el color ni el subrayado del navegador, y con el anillo de Telar al llegar con el teclado.
 - `CodeDisplay` con `qrValue`: el QR lleva ese valor y el código que se ve y se copia sigue siendo `value`, como un código corto cuyo QR también dice de qué negocio es. Sin `qrValue`, el QR lleva `value`, como hasta ahora.

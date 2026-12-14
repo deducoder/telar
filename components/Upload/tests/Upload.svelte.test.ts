@@ -300,3 +300,45 @@ describe('Upload of a large main photo', () => {
 		expect(document.querySelector('.t-upload--large')!.textContent).toContain('Choose another');
 	});
 });
+
+describe('Upload with a photo changed in a page of the product', () => {
+	it('is a link to that page: a tap opens it, also without JavaScript, with no menu', () => {
+		render({ image: 'a.jpg', href: '/logo' });
+		const link = document.querySelector<HTMLAnchorElement>('a.t-upload')!;
+		expect(link.getAttribute('href')).toBe('/logo');
+		expect(document.querySelector('button.t-upload')).toBeNull();
+		expect(document.querySelector('[aria-haspopup]')).toBeNull();
+		link.click();
+		flushSync();
+		expect(document.querySelector('[role="menu"], [role="menuitem"]')).toBeNull();
+	});
+
+	it('looks as the upload with a photo of today and says it can be changed', () => {
+		render({ image: 'a.jpg', href: '/logo' });
+		const link = document.querySelector<HTMLAnchorElement>('a.t-upload')!;
+		expect(link.getAttribute('aria-label')).toBe('Edit image');
+		expect(link.querySelector('img.img.t-img')!.getAttribute('src')).toBe('a.jpg');
+		const ov = link.querySelector('.t-upload-ov')!;
+		expect(ov.textContent).toContain('Edit');
+		expect(ov.getAttribute('aria-hidden')).toBe('true');
+	});
+
+	it('keeps the shape of a round and of a large upload', () => {
+		render({ image: 'a.jpg', href: '/logo', round: true });
+		expect(document.querySelector('a.t-upload.t-upload--round')).not.toBeNull();
+		unmount(cmp!);
+		document.body.innerHTML = '';
+		render({ image: 'a.jpg', href: '/logo', large: true });
+		expect(document.querySelector('a.t-upload.t-upload--large')).not.toBeNull();
+	});
+
+	it('empty, it still opens the file picker: the page is for changing a photo already uploaded', () => {
+		render({ href: '/logo' });
+		expect(document.querySelector('a.t-upload')).toBeNull();
+		const click = vi.spyOn(picker(), 'click');
+		box().click();
+		flushSync();
+		expect(click).toHaveBeenCalled();
+	});
+});
+

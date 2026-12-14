@@ -36,6 +36,9 @@ interface Props {
     disabled?: boolean;
     /** In a form, why it cannot be changed: it takes the place of the help. */
     disabledReason?: string;
+    /** With a photo, the page of the product where it is changed, as when it asks before replacing it: the box is a link to it,
+     * also without JavaScript, instead of opening a menu. An empty box still opens the file picker. */
+    href?: string;
     onselect?: (file: File) => void;
     onremove?: () => void;
 }
