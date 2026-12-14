@@ -94,6 +94,8 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 .t-qrtile{background:#fff;border-radius:var(--radius-card);padding:16px;width:200px;flex:none}
 .t-qrtile{box-shadow:var(--t-qr-outline)}
 .t-qr{display:block;width:100%;height:auto}
+/* Small: 160 on the outside with 12 inside, so two fit in a row of a phone 16 apart; same corner and outline */
+.t-qrtile--small{box-sizing:border-box;width:160px;padding:12px}
 .t-code-v{display:flex;align-items:center;gap:8px;margin:4px 0 0 48px}
 .t-code .val{font:500 32px/40px var(--font-mono);letter-spacing:.2em;color:var(--text)}
 .t-code-v>.t-iconbtn{position:relative;width:40px;height:40px}
