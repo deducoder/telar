@@ -117,6 +117,7 @@
 	"t-header--float": "public",
 	"t-headpill": "public",
 	"t-help": "public",
+	"t-help--center": "internal",
 	"t-help--error": "public",
 	"t-icircle": "public",
 	"t-ico": "public",

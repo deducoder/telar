@@ -18,7 +18,7 @@
 		accept="image/jpeg,image/png"
 		maxBytes={5_000_000}
 		hint="JPG o PNG, hasta 5 MB."
-		emptyLabel="Agregar foto"
+		emptyLabel="Agregar"
 		editLabel="Cambiar"
 		editAriaLabel="Cambiar foto"
 		chooseAnotherLabel="Elegir otra"

@@ -25,6 +25,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- La ayuda y el error de un `Upload` centrado (grande, redondo o con `centered`).
+  - Antes: en dos o más líneas medía lo que la columna y su texto empezaba en el borde de la columna, no bajo la foto.
+  - Después: es un bloque centrado bajo la foto, de 280 como máximo, con su texto alineado a la izquierda y el ícono del error al inicio de la primera línea. En una línea queda centrada como antes.
+  - Revisa: si el producto acomodaba la ayuda bajo la foto con CSS propio, quítalo.
 - `LinkSelector` (`.t-seg-scroll`) no se encoge en una columna flex, como el cuerpo de una hoja.
   - Antes: directo en el cuerpo de una `Sheet` cuyo contenido no cabía, medía 0 de alto, lo de arriba lo tapaba y sus enlaces no se podían tocar.
   - Después: conserva su alto completo y lo que no cabe se desplaza en la hoja.
