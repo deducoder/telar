@@ -8,6 +8,24 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 `tests/repo/api.test.ts` compara lo público con el último tag y falla si algo se quitó o cambió de tipo sin estar en Breaking, o si se quitó sin haber estado antes en Deprecated.
 
+## Unreleased
+
+### Added
+
+- `CodeDisplay` con `qrValue`: el QR lleva ese valor y el código que se ve y se copia sigue siendo `value`, como un código corto cuyo QR también dice de qué negocio es. Sin `qrValue`, el QR lleva `value`, como hasta ahora.
+
+### Changed
+
+- Nada todavía.
+
+### Breaking
+
+- Nada todavía.
+
+### Deprecated
+
+- Nada todavía.
+
 ## v0.11.0
 
 ### Added

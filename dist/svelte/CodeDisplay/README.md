@@ -7,6 +7,7 @@ Muestra un código con su QR, dibujado en el navegador, para leerlo o copiarlo. 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `value` | `string` | obligatorio | |
+| `qrValue` | `string` | | lo que lleva el QR cuando no es el código que se ve; sin él, el QR lleva `value` |
 | `label` | `string` | obligatorio | |
 | `qrLabel` | `string` | obligatorio | |
 | `copyLabel` | `string` | obligatorio | |
@@ -33,6 +34,6 @@ Muestra un código con su QR, dibujado en el navegador, para leerlo o copiarlo. 
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/CodeDisplay.svelte.test.ts` | el código, el QR, copiar y la tarjeta de recompensa (jsdom) |
+| `tests/CodeDisplay.svelte.test.ts` | el código, el QR (con o sin un valor aparte), copiar y la tarjeta de recompensa (jsdom) |
 | `tests/CodeDisplay.browser.test.ts` | la variante de solo QR |
 | `tests/RewardCard.browser.test.ts` | el dibujo de la tarjeta de recompensa y sus sellos |

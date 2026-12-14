@@ -58,6 +58,16 @@ describe('CodeDisplay', () => {
 		expect(q('.t-qr').innerHTML).not.toBe(a);
 	});
 
+	it('encodes a QR value apart from the code it shows', () => {
+		render({ value: 'mesa-order:n1:7F3K' });
+		const alone = q('.t-qr').innerHTML;
+		unmount(cmp!);
+		document.body.innerHTML = '';
+		render({ qrValue: 'mesa-order:n1:7F3K' });
+		expect(q('.val').textContent).toBe('7F3K');
+		expect(q('.t-qr').innerHTML).toBe(alone);
+	});
+
 	it('shows the code and announces it letter by letter', () => {
 		render();
 		expect(q('.val').textContent).toBe('7F3K');
