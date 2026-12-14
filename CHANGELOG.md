@@ -37,6 +37,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: quedaba el del navegador (8) y cada producto lo quitaba a mano.
   - Después: es 0. La regla no tiene peso, así que el margen que el producto le ponga a su `body` gana.
   - Revisa: quita tu `body{margin:0}`.
+- Un salto a una sección que va después de las pastillas que siguen la página (`t-pills--follow`, `OnThisPage` con `pills`).
+  - Antes: el título de la sección quedaba tapado por la fila, y cada producto le ponía su `scroll-margin-top`.
+  - Después: lo que sigue a la fila, y lo que lleva `id` dentro, tiene `scroll-margin-top` de 60, el alto de la fila; el título queda justo debajo. La regla no tiene peso: el margen que el producto ponga gana.
+  - Revisa: quita el `scroll-margin-top` que ponías en tus secciones, salvo que la fila vaya bajo una barra tuya.
 - El texto al final de una opción (`t-choice .x`), como la nota de una forma de pago.
   - Antes: no se encogía; si el nombre y ese texto no cabían juntos, el nombre se apretaba y el texto le quedaba encima.
   - Después: el nombre se ve entero y el texto del final se parte en líneas a su derecha, alineado a la derecha. Si caben, se ve como antes.

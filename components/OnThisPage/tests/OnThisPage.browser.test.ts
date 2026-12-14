@@ -496,6 +496,20 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('takes a box that scrolls on its own to the section of the pill that is tapped, just under the row that sticks to it', async () => {
+			const page = await openFixture('OnThisPageFixture', { ...pills, props: { pills: '1', boxed: '1' }, reducedMotion: true });
+			try {
+				await page.raw.locator('nav.t-pills--follow a', { hasText: 'Sección tres' }).tap();
+				const under = () => document.getElementById('tres')!.getBoundingClientRect().top - document.querySelector('nav.t-pills--follow')!.getBoundingClientRect().bottom;
+				await page.raw.waitForFunction(`Math.abs((${under})()) < 1`);
+				expect(Math.round((await page.rect('nav.t-pills--follow')).top)).toBe(Math.round((await page.rect('[data-box]')).top));
+				expect((await pillsMarked(page)).titles).toEqual(['Sección tres']);
+				expect(await page.evaluate(() => window.scrollY)).toBe(0);
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('takes the page to the section of the pill that is tapped, just under the row, and marks it', async () => {
 			const page = await openFixture('OnThisPageFixture', { ...pills, reducedMotion: true });
 			try {

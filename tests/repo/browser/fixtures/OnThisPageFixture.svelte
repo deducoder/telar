@@ -34,13 +34,23 @@
 </script>
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text)">
-	{#if pills === '1'}
+	{#if pills === '1' && boxed === '1'}
+		<!-- The row and its sections in a box that scrolls on its own: the row sticks to the top of that box -->
+		<div style="height:120px"></div>
+		<div data-box style="height:420px;overflow-y:auto;padding:0 16px">
+			<OnThisPage sections={long} label="En esta página" closeLabel="Cerrar" pills />
+			{#each long as one, index (one.id)}
+				<svelte:element this={one.sub ? 'h3' : 'h2'} id={one.id} style="margin:0">{one.title}</svelte:element>
+				<div style="height:{index === long.length - 1 ? 200 : 600}px"></div>
+			{/each}
+		</div>
+	{:else if pills === '1'}
 		<!-- The row goes in the flow of the page, not in a box of its own, or it would stick only inside that box -->
 		<main style="padding:0 16px">
 			<h1 style="margin:0;padding:24px 0">Colección</h1>
 			<OnThisPage sections={long} label="En esta página" closeLabel="Cerrar" pills />
 			{#each long as one, index (one.id)}
-				<svelte:element this={one.sub ? 'h3' : 'h2'} id={one.id} style="margin:0;scroll-margin-top:60px">{one.title}</svelte:element>
+				<svelte:element this={one.sub ? 'h3' : 'h2'} id={one.id} style="margin:0">{one.title}</svelte:element>
 				<div style="height:{index === long.length - 1 ? 200 : 600}px"></div>
 			{/each}
 		</main>
