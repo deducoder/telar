@@ -27,6 +27,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- La línea de derechos del pie (`t-foot .strip>span`).
+  - Antes: con un nombre largo de una sola palabra se salía del pie y la página se desplazaba de lado.
+  - Después: se parte donde haga falta, como el nombre de la marca, y se queda dentro del pie.
+  - Revisa: quita la excepción o el CSS propio que tenía el producto para esa línea.
 - Una fila de datos (`t-dl-row`) escrita como `div`, la que no es enlace.
   - Antes: tomaba también la regla de las filas de término y valor, y llevaba dos líneas arriba, la de arriba doblada en sus esquinas.
   - Después: lleva una sola línea recta, como las filas enlace. Las filas de término y valor y las que se reordenan no cambian.
