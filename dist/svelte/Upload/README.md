@@ -18,6 +18,7 @@ Carga de una imagen, cuadrada o redonda, con vista previa, avance y error.
 | `accept` | `string` | obligatorio | |
 | `maxBytes` | `number` | `Infinity` | |
 | `emptyLabel` | `string` | obligatorio | |
+| `emptyAriaLabel` | `string` | | lo que dice el lector de pantalla de la caja vacía, como «Agregar logotipo», cuando la caja dice solo `emptyLabel` |
 | `editLabel` | `string` | obligatorio | |
 | `editAriaLabel` | `string` | obligatorio | |
 | `chooseAnotherLabel` | `string` | obligatorio | |
@@ -45,7 +46,7 @@ Carga de una imagen, cuadrada o redonda, con vista previa, avance y error.
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Upload.svelte.test.ts` | los estados, los archivos rechazados, el menú, la variante redonda, la grande, la foto que se cambia en una página del producto (`href`) y, en un formulario, deshabilitado con su razón y su campo marcado inválido con el `error` del producto, no con un archivo que rechaza él mismo (jsdom) |
+| `tests/Upload.svelte.test.ts` | los estados, los archivos rechazados, el menú, la variante redonda, la grande, la foto que se cambia en una página del producto (`href`), el nombre para el lector de la caja vacía (`emptyAriaLabel`) y, en un formulario, deshabilitado con su razón y su campo marcado inválido con el `error` del producto, no con un archivo que rechaza él mismo (jsdom) |
 | `tests/Upload.browser.test.ts` | la posición de la foto de perfil, la carga grande de 160 centrada con su ayuda debajo y su cámara en la esquina, y la foto con `href` que abre su página y mide lo mismo que la del menú |
 | `tests/Upload.server.test.ts` | con `name`, dibujado en el servidor: su campo de archivo con el nombre, el cuadro y `label` como sus etiquetas |
 | `tests/UploadForm.browser.test.ts` | dentro de un formulario, la foto viaja con él, también sin JavaScript, y con JavaScript un archivo rechazado no, ni una subida fallida; cancelar el selector no la pierde; el foco del teclado dibuja el anillo en el cuadro; el campo va centrado con su etiqueta y su ayuda; la cámara va sobre el contorno sin tapar la ayuda; deshabilitado va a la mitad y no abre el selector |

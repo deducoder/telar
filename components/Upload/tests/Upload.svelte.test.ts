@@ -349,3 +349,28 @@ describe('Upload with a photo changed in a page of the product', () => {
 	});
 });
 
+
+describe('Upload empty, named for a screen reader apart from what it shows', () => {
+	it('names its box with what it adds and still shows only Agregar', () => {
+		render({ emptyLabel: 'Agregar', emptyAriaLabel: 'Agregar logotipo' });
+		const box = document.querySelector<HTMLButtonElement>('button.t-upload')!;
+		expect(box.getAttribute('aria-label')).toBe('Agregar logotipo');
+		expect(box.textContent!.trim()).toBe('Agregar');
+	});
+
+	it('names its file field with the same words when it sends its photo in a form', () => {
+		render({ name: 'logo', emptyLabel: 'Agregar', emptyAriaLabel: 'Agregar logotipo' });
+		expect(document.querySelector('input[type="file"]')!.getAttribute('aria-label')).toBe('Agregar logotipo');
+		expect(document.querySelector('label.t-upload')!.textContent!.trim()).toBe('Agregar');
+	});
+
+	it('is named by what it shows when the product gives no name for the reader, as before', () => {
+		render({ emptyLabel: 'Agregar' });
+		expect(document.querySelector('button.t-upload')!.hasAttribute('aria-label')).toBe(false);
+		cmp && unmount(cmp);
+		cmp = undefined;
+		document.body.innerHTML = '';
+		render({ name: 'logo', emptyLabel: 'Agregar' });
+		expect(document.querySelector('input[type="file"]')!.hasAttribute('aria-label')).toBe(false);
+	});
+});

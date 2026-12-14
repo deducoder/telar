@@ -20,6 +20,8 @@ interface Props {
     accept: string;
     maxBytes?: number;
     emptyLabel: string;
+    /** What a screen reader says of the empty box, like "Agregar logotipo", when the box shows only `emptyLabel` and the sheet or the field says what is added. */
+    emptyAriaLabel?: string;
     editLabel: string;
     editAriaLabel: string;
     chooseAnotherLabel: string;
