@@ -100,7 +100,7 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-pills--scroll{display:flex;gap:8px;margin-inline:-16px;padding-inline:16px;overflow-x:auto;scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}');
 		expect(css).toContain('.t-pills--scroll>.t-pill{flex:none}');
 		expect(css).toContain('.t-pills--follow{position:sticky;top:0;z-index:1;padding-block:8px;background:var(--surface)}');
-		expect(css).toContain('.t-pills--follow>.t-pill{text-decoration:none}');
+		expect(css).toContain('a:is(.t-iconbtn,.t-pill){text-decoration:none}');
 	});
 
 	it('puts the two actions of a page in one pill, each half answering on its own over its veil, and cuts a long title before it', () => {
