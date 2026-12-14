@@ -608,6 +608,8 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-pagehead--tab>.t-iconbtn{flex:none}
 /* A long title is cut with «…» before the actions at its right move or shrink */
 .t-pagehead--tab>h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* A tab screen opened from another page: the arrow back over the title, whose row takes the whole width so its actions stay at the right */
+.t-pagehead>.t-pagehead--tab{align-self:stretch}
 /* The two actions of a page in one pill with no line between them: at the left the one of most value (what repeats most or what creates),
    at the right the alternative (⋮ with the options of the page, search or the settings of the page). One action alone goes with no pill.
    The pill draws the veil; each half is a plain icon button (`t-iconbtn--plain`), so it answers on its own over it the way a lone icon

@@ -15,6 +15,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - La tarjeta que vende sin foto (`t-card--sell`): su hueco lleva `<span class="ph t-img t-img--empty">` con el ícono de imagen, centrado, del tamaño y el radio de la foto, así la tarjeta no cambia de alto junto a las que sí tienen foto. Vale en la rejilla y en las horizontales.
 - El nombre o la foto que llevan a su elemento en lo que vende (`a.t-row-b` en `t-row--sell`; `a.t-card-ph` y `h4>a` en `t-card--sell`): se ven como el texto y la foto de siempre, sin el color ni el subrayado del navegador, y con el anillo de Telar al llegar con el teclado.
 - `CodeDisplay` con `qrValue`: el QR lleva ese valor y el código que se ve y se copia sigue siendo `value`, como un código corto cuyo QR también dice de qué negocio es. Sin `qrValue`, el QR lleva `value`, como hasta ahora.
+- `TabScreen` con `back` (`{ href, label }`): una página abierta desde otra, como las secciones de un negocio, lleva la flecha atrás sobre su título y conserva la barra de pestañas con su pestaña marcada. Es un enlace: regresa también sin JavaScript.
 
 ### Changed
 

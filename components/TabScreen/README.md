@@ -7,6 +7,7 @@ El marco de una pantalla de pestaña: la cabecera arriba, el contenido en una co
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `title` | `string` | obligatorio | |
+| `back` | `{ href: string; label: string }` | | la flecha atrás de una página abierta desde otra, sobre el título; la barra sigue con su pestaña marcada |
 | `tabs` | `Tab[]` | obligatorio | |
 | `current` | `number` | obligatorio | |
 | `label` | `string` | obligatorio | |
@@ -35,5 +36,5 @@ El marco de una pantalla de pestaña: la cabecera arriba, el contenido en una co
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/TabScreen.svelte.test.ts` | el cuerpo con la cabecera, la barra de resumen y la barra de pestañas, en ese orden, y crear en la cabecera (jsdom) |
-| `tests/TabScreen.browser.test.ts` | el mismo marco y el mismo espacio de abajo que las clases solas, con lista larga, barra de resumen y una sola cosa |
+| `tests/TabScreen.svelte.test.ts` | el cuerpo con la cabecera, la barra de resumen y la barra de pestañas, en ese orden, crear en la cabecera y la flecha atrás sobre el título (jsdom) |
+| `tests/TabScreen.browser.test.ts` | el mismo marco y el mismo espacio de abajo que las clases solas, con lista larga, barra de resumen y una sola cosa, y la flecha atrás arriba con el título 12 debajo a 390 |

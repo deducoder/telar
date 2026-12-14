@@ -5,6 +5,11 @@ type Bar = ComponentProps<typeof TabBar>;
 interface Props {
     /** The name of the tab, the title of its header. */
     title: string;
+    /** A page opened from another one, as the sections of a business from its tab: the arrow back over the title, to `href`, read as `label`. The tab bar stays, with its tab marked. */
+    back?: {
+        href: string;
+        label: string;
+    };
     /** The right of the header: create alone, or as the left half of the pill (`t-headpill`) with the alternative at its right. A tab screen has no floating button. */
     actions?: Snippet;
     /** The content, under the header: 16 from the sides and 24 between blocks. */
