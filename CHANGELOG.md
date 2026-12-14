@@ -28,6 +28,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- Un botón de ícono (`a.t-iconbtn`) o una pastilla (`a.t-pill`) escritos como enlace.
+  - Antes: salían subrayados; solo la pastilla que sigue la página (`t-pills--follow`) no lo estaba.
+  - Después: no llevan subrayado en reposo, al pasar encima ni con el foco, igual que los escritos con `button`.
+  - Revisa: quita tu `a.t-pill{text-decoration:none}` o el de `a.t-iconbtn`.
 - El texto al final de una opción (`t-choice .x`), como la nota de una forma de pago.
   - Antes: no se encogía; si el nombre y ese texto no cabían juntos, el nombre se apretaba y el texto le quedaba encima.
   - Después: el nombre se ve entero y el texto del final se parte en líneas a su derecha, alineado a la derecha. Si caben, se ve como antes.
