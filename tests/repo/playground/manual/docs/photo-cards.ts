@@ -63,6 +63,15 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "small-row",
+			level: 2,
+			title: "Small row",
+			blocks: [
+				{ type: 'text', text: "Otros de su sección, debajo del detalle de algo que se vende, van en una fila de tarjetas chicas (CardRow con small): cada una mide 144, la fila va de borde a borde de la pantalla y asoma la siguiente. Cada tarjeta lleva su foto o el ícono de imagen, su nombre hasta en dos líneas y su precio, sin botón de agregar: se agrega desde su detalle, y la foto y el nombre llevan ahí." },
+				{ type: 'demo', id: "small-row", piece: "CardSell" },
+			]
+		},
+		{
 			id: "marks",
 			level: 2,
 			title: "Marks",
