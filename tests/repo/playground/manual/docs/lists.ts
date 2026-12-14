@@ -79,6 +79,7 @@ export const docs: Docs = {
 			title: "Rows that open another sheet",
 			blocks: [
 				{ type: 'text', text: "Una fila de datos que abre otra hoja lleva su flecha al final. La flecha mide siempre 20, con valor y sin él; el valor va a la derecha, junto a la flecha." },
+				{ type: 'text', text: "Para quitar algo de una lista de lo elegido, la fila lleva al final un botón de ícono que dice qué quita (Quitar Detalle dos). Su ícono va donde iría la flecha y la fila no se marca al pasar sobre ella: solo actúa el botón." },
 				{ type: 'text', text: "En una fila con estado, el estado va con su símbolo y su nombre antes de la flecha (<code>Badge</code> con <code>plain</code>): en una hoja se lee, no se escanea. Una fila de dos renglones lleva solo la flecha, sin valor." },
 				{ type: 'demo', id: "rows-that-open-another-sheet", piece: "DescriptionList" },
 			]

@@ -12,6 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- Una fila de datos (`t-dl-row`) que no es enlace acepta un botón de ícono (`t-iconbtn`) al final, como el de quitar lo elegido: su ícono va donde la flecha de una fila enlace, la fila no crece ni se marca al pasar sobre ella y un nombre largo pasa a otra línea. Quita el CSS propio que acomodaba ese botón.
 - `CodeDisplay` acepta `qrCorrection` (`'L'`, `'M'`, `'Q'` o `'H'`, por omisión `'M'`): el QR de la pantalla es el mismo, módulo por módulo, que el que el producto imprime con esa corrección.
 - `TextArea` acepta `invalid`, el error que da el producto: lleva el borde de error de los campos, el mensaje debajo y `aria-invalid`, y un lector de pantalla lee el mensaje como su descripción.
 - `Upload` con `href`: con foto, el cuadro es un enlace a la página del producto donde se cambia, como cuando confirma antes de reemplazarla, también sin JavaScript. Se ve igual que el cuadro con menú y dice Editar. Vacío, sigue abriendo el selector de archivos.
