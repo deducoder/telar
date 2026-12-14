@@ -65,4 +65,15 @@ describe('TabScreen', () => {
 			await page.close();
 		}
 	});
+
+	it('takes the back arrow to the page it came from, as a link that needs no script', async () => {
+		const page = await openFixture('TabScreenFixture', { ...phone, theme: behaviorThemes[0], props: { component: 'yes', back: 'yes' } });
+		try {
+			expect(await page.attribute('.t-pagehead > a.t-iconbtn', 'href')).toBe('#origen');
+			await page.raw.click('.t-pagehead > a.t-iconbtn');
+			expect(await page.evaluate<string>('location.hash')).toBe('#origen');
+		} finally {
+			await page.close();
+		}
+	});
 });

@@ -61,5 +61,16 @@ for (const theme of behaviorThemes) {
 				await page.close();
 			}
 		});
+
+		it('takes the back arrow to the page it came from, as a link that needs no script', async () => {
+			const page = await openFixture('DesktopShellFixture', { theme, width: 1440, height: 900, props: { back: '1' } });
+			try {
+				expect(await page.attribute('.t-desk-head > a.t-iconbtn', 'href')).toBe('#origen');
+				await page.raw.click('.t-desk-head > a.t-iconbtn');
+				expect(await page.evaluate<string>('location.hash')).toBe('#origen');
+			} finally {
+				await page.close();
+			}
+		});
 	});
 }
