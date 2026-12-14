@@ -26,6 +26,17 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "overview-card",
+			level: 2,
+			title: "Overview card",
+			blocks: [
+				{ type: 'text', text: "Dice cómo va algo que la persona tiene funcionando (<code>OverviewCard</code>, o las clases <code>t-card--overview</code> y <code>t-figs</code>): en la cabeza, su nombre y, en la línea de detalle, su estado con símbolo y nombre y su regla; al final de la cabeza, sus ajustes; abajo, tres cifras de cómo va, cada una con su etiqueta." },
+				{ type: 'demo', id: "overview-card", piece: "CardAct" },
+				{ type: 'text', text: "En pausa, las cifras se quedan y el estado lo dice. Programada, no hay cifras: una línea dice cuándo empieza. Terminada, las cifras finales se quedan como resultado. Un nombre largo baja a dos líneas sin chocar con los ajustes." },
+				{ type: 'rules', items: ["Los ajustes de la cosa van dentro de su tarjeta, al final de la cabeza, en terciaria y solo con el ícono, también cuando hay una sola: así nada cambia de lugar cuando llega la segunda. La cabecera de la página es para lo de la página.", "Una tarjeta lleva un solo botón de ícono: los ajustes de la cosa misma.", "El estado va con símbolo y nombre, sin relleno, en la línea de detalle, antes de la regla."] },
+			]
+		},
+		{
 			id: "menu",
 			level: 2,
 			title: "Menu",
@@ -48,8 +59,12 @@ export const docs: Docs = {
 			level: 2,
 			title: "Dialog",
 			blocks: [
-				{ type: 'text', text: "Una pregunta que hay que contestar antes de seguir. Centrado porque es un bloque solo en su eje (10 Layout)." },
+				{ type: 'text', text: "Una pregunta que hay que contestar antes de seguir. Centrado porque es un bloque solo en su eje (10 Layout). Sus respuestas son el par de decisiones: del mismo ancho, la otra a la izquierda y la que confirma a la derecha; si es destructivo, la que confirma va en el color de peligro y la otra es de texto. Así responde todo diálogo de Telar, también la confirmación de una hoja y la de un panel." },
 				{ type: 'demo', id: "dialog", piece: "Dialog" },
+				{ type: 'text', text: "Si una etiqueta no cabe en media fila, las dos se apilan a todo el ancho con la que confirma arriba." },
+				{ type: 'demo', id: "dialog-stacked", piece: "Dialog" },
+				{ type: 'text', text: "Con una sola respuesta, va a todo el ancho. Escape y el velo siguen cancelando." },
+				{ type: 'demo', id: "dialog-one", piece: "Dialog" },
 			]
 		},
 	],

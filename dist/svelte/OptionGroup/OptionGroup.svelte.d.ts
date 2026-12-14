@@ -7,8 +7,13 @@ interface Option {
     color?: string;
     /** Tiles: the sample shown above the label. */
     sample?: string;
+    /** Tiles: the CSS font family the sample is written in, like `Georgia, serif`. The label stays in Telar's. */
+    font?: string;
     /** Rows: the text at the right, like a price or "14 días". */
     trailing?: string;
+    /** Rows: why a disabled option cannot be chosen, said at the right instead of its trailing text. A segmented control has no place
+     * for it: it leaves out what is not available. */
+    reason?: string;
 }
 interface Props {
     options: Option[];
@@ -16,7 +21,8 @@ interface Props {
     label: string;
     kind?: 'segmented' | 'swatches' | 'tiles' | 'rows';
     onchange?: (value: string) => void;
-    /** Sends the value in a form without script. Rows name their radios; the other kinds add a hidden input. */
+    /** Sends the value in a form, also without script. Rows and the segmented control name their radios; swatches and tiles add a
+     * hidden input. */
     name?: string;
 }
 declare const OptionGroup: import("svelte").Component<Props, {}, "value">;

@@ -28,7 +28,10 @@ for (const theme of behaviorThemes) {
 				expect(await page.evaluate(() => document.querySelector('.t-sheet .t-sheet-head h4')!.textContent)).toBe('Solicitud 7F3K');
 				expect(await page.evaluate(() => [...document.querySelectorAll('.t-sheet .t-sheet-head button')].map((button) => button.getAttribute('aria-label')))).toEqual(['Cerrar']);
 				const text = await page.evaluate(() => document.querySelector('.t-sheet .body')!.textContent!);
-				for (const part of ['Quedan 12 min', 'Elemento uno', 'Sin cebolla', 'Elemento dos', '$145.00', 'Rechazar', 'Aceptar']) expect(text).toContain(part);
+				// The status is in the head, first in its detail line; the body starts with what the element carries.
+				expect(await page.evaluate(() => document.querySelector('.t-sheet .t-sheet-head .t-sheet-sub > .t-badge')!.textContent!.trim())).toBe('Quedan 12 min');
+				expect(text).not.toContain('Quedan 12 min');
+				for (const part of ['Elemento uno', 'Sin cebolla', 'Elemento dos', '$145.00', 'Rechazar', 'Aceptar']) expect(text).toContain(part);
 				// The card marks the one that is open and keeps the same two decisions.
 				expect(await card(page, '7F3K').getAttribute('aria-current')).toBe('true');
 				expect(await card(page, '7F3K').locator('.t-card-foot .t-btn').allTextContents()).toEqual(['Rechazar', 'Aceptar']);

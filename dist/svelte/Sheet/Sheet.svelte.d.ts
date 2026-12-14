@@ -17,7 +17,7 @@ interface Props {
     discardLabel?: string;
     keepLabel?: string;
     onclose?: () => void;
-    /** The verb that ends the sheet ("Guardar", "Crear"): it is the name of the check in the head. With it, the body and the check are one form: Enter in a single-line field submits it. When `onsubmit` is set, the sheet cancels the native submit and calls it. */
+    /** The verb that ends the sheet ("Guardar", "Crear"): it is the name of the check in the head. With it, the body and the check are one form: Enter in a single-line field submits it. When `onsubmit` is set, the sheet cancels the native submit and calls it, except for a button of the body with its own `formaction`, which submits natively. */
     doneLabel?: string;
     /** There is nothing to save yet: neither a tap on the check nor Enter in a single-line field submits. The other submit buttons of the body, and closing or going back, work as always. Without script the check stays enabled. */
     doneDisabled?: boolean;
@@ -34,6 +34,10 @@ interface Props {
     };
     /** @internal Only for SidePanel, whose tablet sheet has the view mode at the right of the head (15c Desktop screens, Modo de vista): not public API. */
     internalHeadEnd?: Snippet;
+    /** @internal Only for SidePanel: the status of a detail sheet, first in the detail line of its head (09b Detail sheet): not public API. */
+    internalHeadStatus?: Snippet;
+    /** @internal Only for SidePanel: a detail sheet, 24 under its head (`t-sheet--detail`): not public API. */
+    internalDetail?: boolean;
     children: Snippet;
 }
 declare const Sheet: import("svelte").Component<Props, {}, "open" | "size">;

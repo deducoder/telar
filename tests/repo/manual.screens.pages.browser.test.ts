@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openManual } from './browser/harness';
+import { closeHarness, openFixture, openManual } from './browser/harness';
 import { tokens as colors } from './playground/manual/color/color';
 import { tokens, type Mode } from './playground/manual/foundations/foundations';
 
@@ -38,7 +38,7 @@ const framed: Record<string, { title: string; rules: Record<string, string[]> }>
 		title: 'Screen flows',
 		rules: {
 			zones: ['Arriba', 'Contenido', 'Abajo'],
-			rules: ['La línea es de la pantalla', 'Una acción principal', 'La acción de texto', 'El enlace, junto al campo', 'El aviso, bajo el título', 'Estados con state head', 'Sombra solo al tapar', 'Aceptar términos', 'Términos y privacidad']
+			rules: ['La línea es de la pantalla', 'Una acción principal', 'La acción de texto', 'El enlace, junto al campo', 'El aviso, bajo el título', 'Estados con state head', 'Estados en su tono', 'La acción, tras el contenido', 'Aceptar términos', 'Términos y privacidad']
 		}
 	},
 	'desktop-screens': {
@@ -207,6 +207,43 @@ describe('the zones and the rules of Screen flows (TELAR-281)', () => {
 			await page.close();
 		}
 	}, 60000);
+});
+
+describe('the status screens in their tone of Screen flows', () => {
+	const tones = [
+		['status-waiting', 'muted'],
+		['status-attention', 'warning'],
+		['status-done', 'success'],
+		['status-failed', 'danger']
+	] as const;
+
+	it('shows the four tones, each screen in its section, and tells the rule', async () => {
+		const page = await read('screen-flows', 'light', 1440);
+		try {
+			const screens = await page.raw.$$eval('section[data-section="tones"] iframe', (nodes) => nodes.map((node) => new URL((node as HTMLIFrameElement).src).searchParams.get('screen')));
+			for (const [screen] of tones) expect(screens, screen).toContain(screen);
+			expect(await textOf(page, 'section[data-section="tones"]')).toContain('el mismo símbolo y el mismo tono que su badge');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('changes only the circle and its texts from one status to another: the title starts on the same line and the main action stays at the foot', async () => {
+		const places: number[][] = [];
+		for (const [screen, tone] of tones) {
+			const page = await openFixture('ManualScreen', { width: 390, height: 844, touch: true, props: { screen } });
+			try {
+				expect(await page.evaluate(() => [...document.querySelector('.t-flow-content > .t-statehead')!.classList].filter((one) => one.startsWith('t-statehead'))), screen).toEqual(['t-statehead', `t-statehead--${tone}`]);
+				const title = await page.rect('.t-statehead h1');
+				const action = await page.rect('.t-flow-bottom .t-btn--primary');
+				places.push([Math.round(title.top), Math.round(action.bottom)]);
+			} finally {
+				await page.close();
+			}
+		}
+		expect(places.map(String), JSON.stringify(places)).toEqual(places.map(() => String(places[0])));
+		expect(places[0][0]).toBe(240);
+	}, 120000);
 });
 
 describe('the rules of Desktop screens (TELAR-281)', () => {

@@ -27,7 +27,7 @@
 		discardLabel?: string;
 		keepLabel?: string;
 		onclose?: () => void;
-		/** The verb that ends the sheet ("Guardar", "Crear"): it is the name of the check in the head. With it, the body and the check are one form: Enter in a single-line field submits it. When `onsubmit` is set, the sheet cancels the native submit and calls it. */
+		/** The verb that ends the sheet ("Guardar", "Crear"): it is the name of the check in the head. With it, the body and the check are one form: Enter in a single-line field submits it. When `onsubmit` is set, the sheet cancels the native submit and calls it, except for a button of the body with its own `formaction`, which submits natively. */
 		doneLabel?: string;
 		/** There is nothing to save yet: neither a tap on the check nor Enter in a single-line field submits. The other submit buttons of the body, and closing or going back, work as always. Without script the check stays enabled. */
 		doneDisabled?: boolean;
@@ -40,6 +40,10 @@
 		headAction?: { icon: string; label: string; onclick: () => void };
 		/** @internal Only for SidePanel, whose tablet sheet has the view mode at the right of the head (15c Desktop screens, Modo de vista): not public API. */
 		internalHeadEnd?: Snippet;
+		/** @internal Only for SidePanel: the status of a detail sheet, first in the detail line of its head (09b Detail sheet): not public API. */
+		internalHeadStatus?: Snippet;
+		/** @internal Only for SidePanel: a detail sheet, 24 under its head (`t-sheet--detail`): not public API. */
+		internalDetail?: boolean;
 		children: Snippet;
 	}
 
@@ -63,6 +67,8 @@
 		formmethod,
 		headAction,
 		internalHeadEnd,
+		internalHeadStatus,
+		internalDetail = false,
 		doneLabel,
 		doneDisabled = false,
 		children
@@ -335,6 +341,9 @@
 		scripted = true;
 	});
 	const off = $derived(doneDisabled && scripted);
+	// A POST goes as multipart, so a photo of the body (an Upload with `name`) travels in the same submit as the other fields,
+	// also without script; a GET cannot carry a file and stays as the browser sends it.
+	const enctype = $derived(formmethod?.toLowerCase() === 'post' ? 'multipart/form-data' : undefined);
 
 	let confirming = $state(false);
 	// A sheet on a phone is always as tall as an expanded one (24 from the top) and moves only with `transform`: medium
@@ -573,15 +582,57 @@
 		if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) console.warn('Sheet: `doneLabel` needs `onsubmit` or `formaction`; without them the check submits the page natively.');
 	});
 
-	// A section that was ended with its check goes back once the saving that the check started, if any, is over.
+	/** The first field of this sheet's form that the product marked with an error, as it does when the server rejects a save. */
+	const rejectedField = () =>
+		document.getElementById(`${uid}-form`)?.querySelector<HTMLElement>('[aria-invalid="true"],.t-input.is-error') ?? null;
+
+	/** Gives the focus to the field with an error, if there is one, as `focusField` gives it: Safari moves neither the page behind
+	 * nor the sheet. */
+	function focusRejected() {
+		const field = rejectedField();
+		if (field) focusField(field);
+		return !!field;
+	}
+
+	// A save the server rejected: when the saving is over and a field shows an error, the sheet (or the section, which does not
+	// go back) stays, the field takes the focus and the check answers again. The product may put the error after it stops being
+	// busy (SvelteKit's `update()` after `busy = false`), so the sheet decides a frame later. A sheet that opens with an error
+	// is the page the server sent back after a native submit: the field takes the focus once the sheet has given it to its
+	// first control.
+	let saving = false;
+	let settling = $state(false);
+	$effect(() => {
+		const now = busy;
+		const ended = saving && !now && untrack(() => open);
+		saving = now;
+		if (!ended) return;
+		settling = true;
+		const frame = requestAnimationFrame(() => {
+			settling = false;
+			untrack(settleSave);
+		});
+		return () => cancelAnimationFrame(frame);
+	});
+	$effect(() => {
+		if (!open || !doneLabel) return;
+		const frame = requestAnimationFrame(() => untrack(focusRejected));
+		return () => cancelAnimationFrame(frame);
+	});
+
+	// A section that was ended with its check goes back once the saving that the check started, if any, is over, unless its
+	// save was rejected.
 	let leaving = $state(false);
 	$effect(() => {
 		if (!open) leaving = false;
-		else if (leaving && !busy) {
-			leaving = false;
-			untrack(finish);
-		}
+		else if (leaving && !busy && !settling) untrack(settleSave);
 	});
+	function settleSave() {
+		if (!open) return;
+		const stays = focusRejected();
+		if (!leaving) return;
+		leaving = false;
+		if (!stays) finish();
+	}
 
 	/** The arrow, the veil and Escape: with a section on top they go back one step, otherwise the sheet closes. */
 	function dismiss() {
@@ -770,22 +821,6 @@
 			panel.removeEventListener('focusout', leave);
 			forget();
 		};
-	});
-
-	// From the tap on a field, and while the keyboard is open, a finger that moves outside the body moves nothing: not the sheet's head, and not the page.
-	// A layer opened over the sheet (a palette, an action sheet, a dialog) is its own: its fingers are left to it.
-	$effect(() => {
-		const panel = sheetPanel;
-		if (!panel || !(keyed || tappedField)) return;
-		const hold = (event: TouchEvent) => {
-			const target = event.target instanceof Element ? event.target : null;
-			const layer = target?.closest('[role="dialog"],[role="alertdialog"]');
-			if (layer && layer !== panel) return;
-			const body = target?.closest('.body');
-			if (!body || !panel.contains(body)) event.preventDefault();
-		};
-		document.addEventListener('touchmove', hold, { passive: false });
-		return () => document.removeEventListener('touchmove', hold);
 	});
 
 	// A finger on the content scrolls it, also up on a medium sheet: scrolling never grows a sheet, only its handle and its head
@@ -1136,6 +1171,7 @@
 			style="display:none"
 			action={formaction}
 			method={formmethod}
+			{enctype}
 			{@attach teleport}
 			out:keep|global
 			onsubmit={(event) => {
@@ -1156,7 +1192,7 @@
 {:else}
 <Layer
 	bind:open
-	class={['t-sheet', stage && 't-sheet--stage', size === 'full' && !desktop && 't-sheet--full'].filter(Boolean).join(' ')}
+	class={['t-sheet', stage && 't-sheet--stage', size === 'full' && !desktop && 't-sheet--full', internalDetail && 't-sheet--detail'].filter(Boolean).join(' ')}
 	label={head.title}
 	motion="sheet"
 	style={layout}
@@ -1185,7 +1221,9 @@
 		</button>
 		<div bind:this={titles}>
 			<h4>{head.title}</h4>
-			{#if head.subtitle}<span>{head.subtitle}</span>{/if}
+			{#if internalHeadStatus && !seen}
+				<span class="t-sheet-sub">{@render internalHeadStatus()}{#if head.subtitle}<span><span aria-hidden="true">{'· '}</span>{head.subtitle}</span>{/if}</span>
+			{:else if head.subtitle}<span>{head.subtitle}</span>{/if}
 		</div>
 		{#if head.doneLabel}
 			<button
@@ -1217,6 +1255,7 @@
 			style="display:contents"
 			action={formaction}
 			method={formmethod}
+			{enctype}
 			onsubmit={(event) => {
 				// A sheet drawn inside another one (or inside a form of the page) sits in its form: this submit is only this sheet's.
 				event.stopPropagation();
@@ -1229,7 +1268,8 @@
 					leaving = true;
 					return;
 				}
-				if (!onsubmit) return;
+				// A button of the body with its own formaction (delete) goes where it says, natively: onsubmit is the check's.
+				if (!onsubmit || event.submitter?.hasAttribute('formaction')) return;
 				event.preventDefault();
 				onsubmit(event);
 			}}

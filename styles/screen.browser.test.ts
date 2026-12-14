@@ -1,0 +1,116 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
+
+afterAll(closeHarness);
+
+const phone = { width: 390, height: 844, touch: true } as const;
+
+/** Scrolls the page to its end and lets it settle. */
+const toEnd = async (page: Awaited<ReturnType<typeof openFixture>>) => {
+	await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+	await page.raw.waitForTimeout(100);
+};
+
+for (const theme of behaviorThemes) {
+	describe(`the frame of a tab screen (${theme})`, () => {
+		it('puts the content in a column up to 480, centered, with the tab header on top and the tab bar fixed 24 from the bottom and 16 from the sides', async () => {
+			for (const width of [390, 1024]) {
+				const page = await openFixture('TabScreenFixture', { ...phone, width, theme, props: { lines: '30' } });
+				try {
+					const screen = await page.rect('.t-screen');
+					const head = await page.rect('.t-pagehead');
+					const bar = await page.rect('.t-tabbar-wrap');
+					expect(Math.round(screen.width)).toBe(Math.min(width, 480));
+					expect(Math.round(screen.left)).toBe(Math.round((width - screen.width) / 2));
+					expect(Math.round(head.top)).toBe(24);
+					expect(Math.round(head.left - screen.left)).toBe(16);
+					expect(Math.round(bar.left - screen.left)).toBe(16);
+					expect(Math.round(screen.right - bar.right)).toBe(16);
+					expect(Math.round(844 - bar.bottom)).toBe(24);
+					await toEnd(page);
+					expect(Math.round(844 - (await page.rect('.t-tabbar-wrap')).bottom)).toBe(24);
+				} finally {
+					await page.close();
+				}
+			}
+		});
+
+		it('stops the last element of a long list 24 above the tab bar, the same air as between the filters and the list', async () => {
+			const page = await openFixture('TabScreenFixture', { ...phone, theme, props: { lines: '30' } });
+			try {
+				await toEnd(page);
+				const last = await page.rect('#list > :last-child');
+				const bar = await page.rect('.t-tabbar-wrap');
+				const filters = await page.rect('#filters');
+				const list = await page.rect('#list');
+				expect(Math.round(list.top - filters.bottom)).toBe(24);
+				expect(Math.round(bar.top - last.bottom)).toBe(24);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('stops the last element 24 above a summary bar over the tabs, which sits 16 above them', async () => {
+			const page = await openFixture('TabScreenFixture', { ...phone, theme, props: { lines: '30', summary: 'yes' } });
+			try {
+				await toEnd(page);
+				const last = await page.rect('#list > :last-child');
+				const summary = await page.rect('.t-sumbar-wrap');
+				const bar = await page.rect('.t-tabbar-wrap');
+				expect(Math.round(bar.top - summary.bottom)).toBe(16);
+				expect(Math.round(summary.top - last.bottom)).toBe(24);
+				expect(Math.round(summary.left)).toBe(Math.round(bar.left));
+				expect(Math.round(summary.width)).toBe(Math.round(bar.width));
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('covers nothing and adds no scroll when a single thing does not fill the height', async () => {
+			const page = await openFixture('TabScreenFixture', { ...phone, theme, props: { short: 'yes' } });
+			try {
+				expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(844);
+				const only = await page.rect('#only');
+				const bar = await page.rect('.t-tabbar-wrap');
+				expect(only.bottom).toBeLessThan(bar.top);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('centers an empty list with its action in the space between the filters and the tab bar, its button the only primary', async () => {
+			const page = await openFixture('TabScreenFixture', { ...phone, theme, props: { empty: 'yes' } });
+			try {
+				const filters = await page.rect('#filters');
+				const empty = await page.rect('#empty');
+				const bar = await page.rect('.t-tabbar-wrap');
+				expect(Math.abs(empty.top - filters.bottom - (bar.top - empty.bottom))).toBeLessThanOrEqual(1);
+				expect(await page.evaluate(() => [...document.querySelectorAll('.t-btn--primary')].map((one) => one.closest('#empty') !== null))).toEqual([true]);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('compacts an empty list without its icon and with less air on a phone too short for it, its message and button in view with no scroll', async () => {
+			const page = await openFixture('TabScreenFixture', { width: 375, height: 548, touch: true, theme, props: { empty: 'yes' } });
+			try {
+				expect((await page.style('#empty > .t-ico', ['display'])).display).toBe('none');
+				expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(548);
+				const filters = await page.rect('#filters');
+				const empty = await page.rect('#empty');
+				const button = await page.rect('#empty .t-btn');
+				const bar = await page.rect('.t-tabbar-wrap');
+				expect(bar.top - button.bottom).toBeGreaterThanOrEqual(24);
+				expect(Math.abs(empty.top - filters.bottom - (bar.top - empty.bottom))).toBeLessThanOrEqual(1);
+			} finally {
+				await page.close();
+			}
+			const tall = await openFixture('TabScreenFixture', { ...phone, theme, props: { empty: 'yes' } });
+			try {
+				expect((await tall.style('#empty > .t-ico', ['display'])).display).not.toBe('none');
+			} finally {
+				await tall.close();
+			}
+		});
+	});
+}

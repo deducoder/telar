@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
-import { forgetDeprecations, mode } from '../deprecated';
+import { deprecated, forgetDeprecations, mode } from '../deprecated';
 import Example from './Example.test.svelte';
 
 let mounted: Record<string, unknown> | undefined;
@@ -43,5 +43,10 @@ describe('a deprecated prop', () => {
 		mode.development = false;
 		expect(draw({ text: 'Hola' })).toBe('Hola');
 		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it('adds a note after the replacement when the change needs a word more than a name', () => {
+		deprecated({ component: 'Example', name: 'Example', replacement: 'Other.actions', note: 'it lives in the header', removedIn: '0.12.0' });
+		expect(warn.mock.calls[0][0]).toBe('Example: `Example` is deprecated, use `Other.actions`: it lives in the header; it is removed in v0.12.0.');
 	});
 });

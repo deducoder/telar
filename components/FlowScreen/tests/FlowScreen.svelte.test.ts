@@ -81,4 +81,54 @@ describe('FlowScreen', () => {
 		expect(screen().classList.contains('is-keyboard')).toBe(true);
 		expect(screen().querySelector<HTMLElement>('.t-flow-bottom')!.style.transform).toBe('');
 	});
+
+	it('puts the title and the subtitle of the product first in the content', () => {
+		setup({ title: 'Entra a tu cuenta', subtitle: 'Sigue donde te quedaste.' });
+		const head = screen().querySelector('.t-flow-content')!.firstElementChild!;
+		expect(head.className).toBe('t-flow-head');
+		expect(head.querySelector('h1')!.textContent).toBe('Entra a tu cuenta');
+		expect(head.querySelector('p')!.textContent).toBe('Sigue donde te quedaste.');
+		expect(head.nextElementSibling!.textContent).toBe('contenido');
+	});
+
+	it('draws only the title when there is no subtitle', () => {
+		setup({ title: 'Entra a tu cuenta' });
+		const head = screen().querySelector('.t-flow-content > .t-flow-head')!;
+		expect(head.children).toHaveLength(1);
+		expect(head.querySelector('h1')!.textContent).toBe('Entra a tu cuenta');
+	});
+
+	it('puts the notice of the product right under the title, in the head', () => {
+		const notice = createRawSnippet(() => ({ render: () => '<div class="t-notice t-notice--info">Aviso del producto</div>' }));
+		setup({ title: 'Entra a tu cuenta', notice });
+		const head = screen().querySelector('.t-flow-content > .t-flow-head')!;
+		expect([...head.children].map((one) => one.tagName.toLowerCase() + (one.className ? `.${one.className}` : ''))).toEqual(['h1', 'div.t-flow-notice']);
+		expect(head.querySelector('.t-flow-notice > .t-notice')!.textContent).toBe('Aviso del producto');
+		expect(head.nextElementSibling!.textContent).toBe('contenido');
+	});
+
+	it('puts the notice under the subtitle when there are both', () => {
+		const notice = createRawSnippet(() => ({ render: () => '<div class="t-notice t-notice--info">Aviso del producto</div>' }));
+		setup({ title: 'Entra a tu cuenta', subtitle: 'Sigue donde te quedaste.', notice });
+		const head = screen().querySelector('.t-flow-content > .t-flow-head')!;
+		expect([...head.children].map((one) => one.tagName.toLowerCase())).toEqual(['h1', 'p', 'div']);
+		expect(head.children[1].textContent).toBe('Sigue donde te quedaste.');
+		expect(head.children[2].className).toBe('t-flow-notice');
+	});
+
+	it('draws neither head nor notice without a title', () => {
+		const notice = createRawSnippet(() => ({ render: () => '<div class="t-notice t-notice--info">Aviso del producto</div>' }));
+		setup({ notice });
+		expect(screen().querySelector('.t-flow-head')).toBeNull();
+		expect(screen().querySelector('.t-flow-notice')).toBeNull();
+		expect(screen().textContent).not.toContain('Aviso del producto');
+	});
+
+	it('draws no head without a title, so a status screen keeps the title it brings', () => {
+		const state = createRawSnippet(() => ({ render: () => '<div class="t-statehead"><h1>Revisa tu correo</h1></div>' }));
+		setup({ children: state, subtitle: 'Sin título no se dibuja.' });
+		expect(screen().querySelector('.t-flow-head')).toBeNull();
+		expect(screen().querySelector('.t-flow-content')!.firstElementChild!.className).toBe('t-statehead');
+		expect(screen().querySelectorAll('h1')).toHaveLength(1);
+	});
 });

@@ -30,6 +30,25 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('stacks two decisions at full width with the primary on top when a label does not fit in half the row', async () => {
+			const page = await openFixture('SidePanelFixture', { ...phone, theme, props: { labels: 'long' } });
+			try {
+				await page.raw.waitForSelector('.t-sheet .t-sidepanel-acts');
+				const secondary = await page.rect('.t-sidepanel-acts > .t-btn--secondary');
+				const primary = await page.rect('.t-sidepanel-acts > .t-btn--primary');
+				const body = await page.rect('.t-sheet .body');
+				for (const decision of [secondary, primary]) {
+					expect(Math.round(decision.left - body.left)).toBe(16);
+					expect(Math.round(body.right - decision.right)).toBe(16);
+				}
+				expect(Math.round(secondary.top - primary.bottom)).toBe(8);
+				// Each label is whole: nothing is cut.
+				expect(await page.evaluate(() => [...document.querySelectorAll('.t-sidepanel-acts > .t-btn')].every((b) => b.scrollWidth <= b.clientWidth))).toBe(true);
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('puts a single decision at the end of the content across the whole width', async () => {
 			const page = await openFixture('SidePanelFixture', { ...phone, theme, props: { acts: 'one' } });
 			try {
@@ -38,6 +57,44 @@ for (const theme of behaviorThemes) {
 				const body = await page.rect('.t-sheet .body');
 				expect(Math.round(only.width)).toBe(Math.round(body.width - 32));
 				expect(Math.round(only.left - body.left)).toBe(16);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('puts its status in the head, under the title and before the time, and frames its content with 24 above and before the decisions', async () => {
+			const page = await openFixture('SidePanelFixture', { ...phone, theme });
+			try {
+				await page.raw.waitForSelector('.t-sheet .t-sidepanel-acts');
+				const read = await page.evaluate(() => {
+					const sheet = document.querySelector('.t-sheet')!;
+					const sub = sheet.querySelector('.t-sheet-head .t-sheet-sub');
+					const head = sheet.querySelector('.t-sheet-head')!.getBoundingClientRect();
+					// The blocks of the product keep their own margins: the space is measured from their margin box.
+					const margin = (one: Element, side: 'marginTop' | 'marginBottom') => parseFloat(getComputedStyle(one)[side]);
+					const firstBlock = sheet.querySelector('.body')!.firstElementChild!;
+					const first = firstBlock.getBoundingClientRect().top - margin(firstBlock, 'marginTop');
+					const acts = sheet.querySelector('.t-sidepanel-acts')!;
+					const last = acts.previousElementSibling!;
+					return {
+						detail: sheet.classList.contains('t-sheet--detail'),
+						line: sub ? [...sub.children].map((one) => one.textContent!.trim()) : [],
+						inBody: sheet.querySelectorAll('.body .t-badge').length,
+						head: Math.round(first - head.bottom),
+						decide: Math.round(acts.querySelector('.t-btn')!.getBoundingClientRect().top - last.getBoundingClientRect().bottom - margin(last, 'marginBottom'))
+					};
+				});
+				expect(read).toEqual({ detail: true, line: ['Needs attention', '· 10:43'], inBody: 0, head: 24, decide: 24 });
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('shows only the time in the head, with no separator dot, when its status draws nothing', async () => {
+			const page = await openFixture('SidePanelFixture', { ...phone, theme, props: { badge: 'no' } });
+			try {
+				await page.raw.waitForSelector('.t-sheet .t-sidepanel-acts');
+				expect(await page.evaluate(() => (document.querySelector('.t-sheet-head .t-sheet-sub') as HTMLElement).innerText.trim())).toBe('10:43');
 			} finally {
 				await page.close();
 			}

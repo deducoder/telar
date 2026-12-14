@@ -74,6 +74,16 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "rows-that-open-another-sheet",
+			level: 3,
+			title: "Rows that open another sheet",
+			blocks: [
+				{ type: 'text', text: "Una fila de datos que abre otra hoja lleva su flecha al final. La flecha mide siempre 20, con valor y sin él; el valor va a la derecha, junto a la flecha." },
+				{ type: 'text', text: "En una fila con estado, el estado va con su símbolo y su nombre antes de la flecha (<code>Badge</code> con <code>plain</code>): en una hoja se lee, no se escanea. Una fila de dos renglones lleva solo la flecha, sin valor." },
+				{ type: 'demo', id: "rows-that-open-another-sheet", piece: "DescriptionList" },
+			]
+		},
+		{
 			id: "link-row-states",
 			level: 3,
 			title: "Link row states",
@@ -112,5 +122,5 @@ export const docs: Docs = {
 			]
 		},
 	],
-	rules: ["Voz o interfaz (07 Typography): el título de una sección o de un grupo va en la letra de títulos. Todo lo que va dentro de la lista, también el nombre de cada elemento, va en la de interfaz: se escanea, no se lee.", "Una fila es nivel 1: no lleva sombra aunque se toque (06 Elevation).", "Toda la fila es el área de toque cuando lleva a otra pantalla; si tiene una acción propia, la acción es un botón de icono plain.", "El chevron solo aparece cuando la fila navega.", "Una lista de más de siete elementos parecidos usa filas; menos de siete ajustes, un grupo.", "El asa de ordenar también responde al teclado: flechas arriba y abajo.", "Con un solo elemento no hay asa ni ayuda de arrastre: la fila alinea su texto a 16 como cualquier fila (<code>.d-sort .it.no-grip</code>). Al llegar el segundo, aparecen a la vez las asas de todas las filas y la ayuda."]
+	rules: ["Voz o interfaz (07 Typography): el título de una sección o de un grupo va en la letra de títulos. Todo lo que va dentro de la lista, también el nombre de cada elemento, va en la de interfaz: se escanea, no se lee.", "Una fila es nivel 1: no lleva sombra aunque se toque (06 Elevation).", "Toda la fila es el área de toque cuando lleva a otra pantalla; si tiene una acción propia, la acción es un botón de icono plain.", "El chevron solo aparece cuando la fila navega.", "Nunca «Editar» como valor de una fila: la flecha ya dice que se abre.", "Una lista de más de siete elementos parecidos usa filas; menos de siete ajustes, un grupo.", "El asa de ordenar también responde al teclado: flechas arriba y abajo.", "Con un solo elemento no hay asa ni ayuda de arrastre: la fila alinea su texto a 16 como cualquier fila (<code>.d-sort .it.no-grip</code>). Al llegar el segundo, aparecen a la vez las asas de todas las filas y la ayuda."]
 };

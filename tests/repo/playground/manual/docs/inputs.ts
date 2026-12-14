@@ -33,12 +33,54 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "range-field",
+			level: 2,
+			title: "Range field",
+			blocks: [
+				{ type: 'text', text: "Pide un inicio y un fin (<code>RangeField</code>): un horario, una vigencia de fechas o una cantidad. Es el mismo componente para los tres; el producto elige el tipo de dato (<code>type</code>: <code>time</code>, <code>date</code> o <code>number</code>) y el ícono. La fecha y la hora se ven como las escribe el sistema y, al tocarlas, abren su selector. Si el fin va antes del inicio, el mismo error, sin importar el tipo; un fin igual al inicio es válido." },
+				{ type: 'demo', id: "range-field", piece: "RangeField", caption: "Horario, vigencia, vigencia invertida, cantidad, una fecha sola y, en el ancho de un teléfono de 320, la vigencia sin ícono." },
+				{ type: 'text', text: "Una regla que solo el producto sabe, como dos turnos que se enciman, la marca él con <code>invalid</code> y su mensaje: los dos campos quedan en rojo y el mensaje va en una línea debajo, con el mismo aspecto que el rango invertido, y gana sobre él. Al quitarlo, los campos vuelven a la normalidad. Con <code>startName</code> y <code>endName</code>, el inicio y el final viajan con su formulario, también sin JavaScript." },
+				{ type: 'demo', id: "range-field-overlap", piece: "RangeField", caption: "Dos turnos que se enciman: el producto marca el segundo." },
+				{ type: 'rules', items: ["El producto elige el tipo de dato y el ícono; <code>RangeField</code> no cambia.", "En un teléfono de 320 de ancho, el rango de fechas o de horas va sin ícono: con él la fecha no cabe.", "Una fecha sola no necesita componente: es el campo de Telar con tipo fecha y su ícono. No hay DateField.", "<code>RangeField</code> solo marca un fin antes del inicio. Si el producto necesita otra regla, como un fin estrictamente después del inicio, la valida él y la marca con <code>invalid</code>."] },
+			]
+		},
+		{
+			id: "editable-list",
+			level: 2,
+			title: "Editable list",
+			blocks: [
+				{ type: 'text', text: "Una lista de filas de campos que se agregan, se quitan y se ordenan (<code>EditableList</code>): un nombre y, si se pide, un monto. Con <code>names</code>, cada campo de cada fila viaja con su formulario, también sin JavaScript, una vez por fila y en el orden de las filas. Con <code>headers</code> lleva encabezados de columna: cada uno empieza donde empieza su campo y el del monto termina donde termina el suyo. El botón de agregar va centrado bajo la lista." },
+				{ type: 'demo', id: "editable-list", piece: "EditableList", caption: "Con encabezados, dentro de un formulario." },
+				{ type: 'text', text: "Una fila con error pone su campo en rojo y, debajo, una línea dice cuál fila y por qué; el producto la arma con <code>errorLine</code>." },
+				{ type: 'demo', id: "editable-list-error", piece: "EditableList", caption: "La segunda fila con su precio mal escrito." },
+				{ type: 'text', text: "Sin filas, la lista muestra sus encabezados, una fila en blanco lista para escribir, que se puede quitar, y debajo el botón de agregar." },
+				{ type: 'demo', id: "editable-list-empty", piece: "EditableList", caption: "Sin filas." },
+				{ type: 'text', text: "Los nombres en un segundo idioma van en su propia lista (<code>SecondLanguageList</code>): un campo por fila de la lista principal, en su orden, con el nombre principal de ejemplo mientras está vacío. Sigue a la principal cuando agrega, quita o mueve una fila, y lo escrito se queda con su fila. No tiene agregar, quitar ni mover. Con <code>name</code> sus nombres viajan con el mismo formulario, también sin JavaScript. El selector de idioma lo pone el producto." },
+				{ type: 'demo', id: "editable-list-second-language", piece: "EditableList", caption: "Los tamaños y sus nombres en inglés." },
+				{ type: 'rules', items: ["Nunca solo encabezados sobre nada, ni solo el botón de agregar, cuando no hay filas."] },
+			]
+		},
+		{
 			id: "upload-menu",
 			level: 2,
 			title: "Upload menu",
 			blocks: [
 				{ type: 'text', text: "Con imagen, tocar la pieza abre un menú: Elegir otra y Quitar. Nada vive fuera de la caja. En un perfil la foto va centrada (identidad, 10 Layout) y su menú se centra bajo ella; en cualquier otro lugar la foto va a la izquierda y el menú se alinea con su borde." },
 				{ type: 'demo', id: "upload-menu", piece: "CodeInput" },
+			]
+		},
+		{
+			id: "upload-form",
+			level: 2,
+			title: "Upload in a form",
+			blocks: [
+				{ type: 'text', text: "Con <code>name</code>, <code>Upload</code> es un campo de su formulario: la foto elegida viaja con él, también sin JavaScript. Con JavaScript, un archivo rechazado no viaja y la foto que se ve se queda; sin JavaScript solo filtra <code>accept</code> y el tamaño lo revisa el servidor. Va centrado, con su etiqueta (<code>label</code>) arriba y su ayuda abajo, como el logotipo. Vacío, subiendo o con error, el cuadro es el mismo que fuera de un formulario." },
+				{ type: 'demo', id: "upload-form", piece: "Upload", caption: "Vacío, subiendo y con error." },
+				{ type: 'text', text: "Con foto no hay menú: tocar el cuadro elige otra. Una cámara sobre el contorno de su esquina, a 45°, lo dice; es solo una señal, no un botón aparte, y no tapa la ayuda. Es igual en el cuadro cuadrado y en el redondo." },
+				{ type: 'demo', id: "upload-form-photo", piece: "Upload", caption: "La foto del platillo y la foto de perfil." },
+				{ type: 'text', text: "Deshabilitado (<code>disabled</code>), va a la mitad, no abre el selector y la ayuda dice por qué (<code>disabledReason</code>)." },
+				{ type: 'demo', id: "upload-form-disabled", piece: "Upload", caption: "Una foto que todavía no se puede cambiar." },
+				{ type: 'rules', items: ["En un formulario la foto se reemplaza y no se quita; quitarla es del menú de la foto de perfil fuera de un formulario.", "No hay un botón de Cambiar foto debajo del cuadro: el cuadro es el que se toca."] },
 			]
 		},
 		{

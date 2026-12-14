@@ -225,7 +225,8 @@ describe('the root of the playground, on a phone', () => {
 			];
 			for (const [query, shown] of opens) {
 				await page.goto(`${base}${query}`);
-				await page.waitForSelector('html[data-ready="1"]');
+				// Attached, not visible: the layers of LongPageLayers fix the body, and that leaves `html` with no height
+				await page.waitForSelector('html[data-ready="1"]', { state: 'attached' });
 				expect(await page.locator(shown).count(), query).toBeGreaterThan(0);
 				expect(await page.locator('h1:text-is("Start")').count(), query).toBe(0);
 			}
@@ -331,7 +332,7 @@ describe('the pieces of the playground, with every state named', () => {
 		const drawn = [
 			'Switch', 'CheckRadio', 'Choice', 'Button', 'IconButton', 'Pill', 'Field',
 			'Icon', 'Link', 'Badge', 'Skeleton', 'Meter', 'Steps', 'Empty', 'Notice',
-			'Card', 'CardAct', 'CardSell', 'Row', 'RowSell', 'GroupLine', 'DescriptionList', 'LineItems', 'SectionHead', 'PageHead', 'Footer',
+			'Card', 'CardAct', 'CardSell', 'Row', 'RowSell', 'GroupLine', 'DescriptionList', 'LineItems', 'SectionHead', 'PageHead', 'Footer', 'Place', 'PageDots',
 			'TextArea', 'PasswordField', 'Stepper', 'NumberPair', 'RangeField', 'CodeInput', 'CodeDisplay', 'MultiChoice', 'OptionGroup', 'Days', 'Upload', 'Disclosure',
 			'Identity', 'LazyImage', 'TimeLeft', 'Tracker', 'WalletButton', 'PubHead', 'ScrollBack', 'Fab', 'TabBar', 'LinkSelector', 'SummaryBar', 'WeekView',
 			'Tooltip', 'Toast', 'Dialog', 'Menu', 'ActionSheet', 'Sheet',

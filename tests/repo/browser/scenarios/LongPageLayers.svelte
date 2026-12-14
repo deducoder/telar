@@ -3,9 +3,8 @@
 		title: 'Long page with layers',
 		note: 'Barras de Safari',
 		steps: [
-			'La pantalla Mis elementos abre con la hoja Editar elemento, una pregunta encima y un aviso: desplaza la página de fondo hacia arriba y hacia abajo.',
-			'Mira las barras de Safari ocultarse y mostrarse.',
-			'La hoja, la pregunta y el aviso se quedan en la pantalla visible, sin saltos.',
+			'La pantalla Mis elementos abre bajada, con la hoja Editar elemento, una pregunta encima y un aviso: arrastra sobre el velo hacia arriba y hacia abajo.',
+			'La página de fondo no se mueve, y la hoja, la pregunta y el aviso se quedan en la pantalla visible, sin saltos.',
 			'Toca Cancelar en la pregunta: queda la hoja, con su velo, sobre la página.'
 		]
 	};
@@ -15,11 +14,18 @@
 	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 	import Dialog from '../../../../components/Dialog/Dialog.svelte';
 	import Toast from '../../../../components/Toast/Toast.svelte';
+	import { onMount } from 'svelte';
 
-	// A long page of items, scrolled down: the sheet that edits one, a question over it and a notice.
+	// A long page of items, scrolled down: the sheet that edits one, a question over it and a notice. The page is scrolled
+	// before they open, since an open layer keeps the page behind it still.
 	let { theme = 'light' }: { theme?: string } = $props();
-	let sheet = $state(true);
-	let question = $state(true);
+	let sheet = $state(false);
+	let question = $state(false);
+	onMount(() => {
+		window.scrollTo(0, 1500);
+		sheet = true;
+		question = true;
+	});
 	const toast = { id: 1, tone: 'ok' as const, text: 'Elemento guardado' };
 	const tints = ['--tint-anil', '--tint-teja', '--tint-encino'];
 	const names = ['Elemento uno', 'Elemento dos', 'Elemento tres', 'Elemento cuatro', 'Elemento cinco', 'Elemento seis', 'Elemento siete', 'Elemento ocho'];

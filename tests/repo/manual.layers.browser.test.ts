@@ -78,6 +78,49 @@ for (const theme of behaviorThemes) {
 			}, 90000);
 		}
 
+		it('shows the answers of a dialog side by side, stacked and alone, and says that every dialog of Telar answers so', async () => {
+			const page = await openManual('components/surfaces', { width: 390, height: 844, touch: true, theme });
+			try {
+				const text = await page.raw.locator('[data-demo="dialog"]').evaluate((demo) => demo.previousElementSibling?.textContent ?? '');
+				expect(text).toContain('todo diálogo de Telar');
+				const found: Record<string, string> = {};
+				for (const id of ['dialog', 'dialog-stacked', 'dialog-one']) {
+					const demo = await openLayer(page.raw, id);
+					found[id] = await demo.locator('.t-dialog .t-decide').evaluate((pair) => {
+						const boxes = [...pair.querySelectorAll('button')].map((button) => button.getBoundingClientRect());
+						const full = Math.round(pair.getBoundingClientRect().width);
+						if (boxes.length === 1) return Math.round(boxes[0].width) === full ? 'alone at full width' : 'alone, narrow';
+						const [other, confirm] = boxes;
+						if (Math.round(other.width) !== Math.round(confirm.width)) return 'of two widths';
+						return Math.round(other.top) === Math.round(confirm.top) ? 'side by side' : confirm.top < other.top ? 'stacked, confirm on top' : 'stacked, confirm below';
+					});
+					await page.raw.keyboard.press('Escape');
+					await demo.locator('.t-dialog').waitFor({ state: 'detached' });
+				}
+				expect(found).toEqual({ dialog: 'side by side', 'dialog-stacked': 'stacked, confirm on top', 'dialog-one': 'alone at full width' });
+			} finally {
+				await page.close();
+			}
+		}, 90000);
+
+		it('shows deleting from a sheet available, disabled with its reason and its confirmation', async () => {
+			const page = await openManual('components/sheets', { width: 390, height: 844, touch: true, theme });
+			try {
+				const demo = await openLayer(page.raw, 'delete');
+				expect(await demo.locator('.t-sheet .body > .t-sheet-delete > .t-btn--danger').isEnabled()).toBe(true);
+				await page.raw.keyboard.press('Escape');
+				await demo.locator('.t-sheet').waitFor({ state: 'detached' });
+				const off = await openLayer(page.raw, 'delete-disabled');
+				expect(await off.locator('.t-sheet-delete > .t-btn--danger').isDisabled()).toBe(true);
+				expect(await off.locator('.t-sheet-delete > .t-help').textContent()).toContain('Muévelos');
+				await page.raw.keyboard.press('Escape');
+				await off.locator('.t-sheet').waitFor({ state: 'detached' });
+				expect(await page.raw.locator('[data-demo="delete-confirm"] .t-dialog .t-decide > .t-btn--destructive').textContent()).toBe('Eliminar');
+			} finally {
+				await page.close();
+			}
+		}, 90000);
+
 		it('draws the whole page and its bars under a sheet, also when a finger takes it up', async () => {
 			const page = await openManual('components/sheets', { width: 390, height: 750, touch: true, theme });
 			try {

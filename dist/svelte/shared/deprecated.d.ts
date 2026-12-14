@@ -5,6 +5,8 @@ export interface Deprecation {
     name: string;
     /** What to use instead. */
     replacement: string;
+    /** A word more than the name of the replacement, when the change needs it: `create lives in the header`. */
+    note?: string;
     /** The version that removes it, `0.10.0`: the next one after the version that deprecates it. */
     removedIn: string;
 }
@@ -13,6 +15,6 @@ export declare const mode: {
     development: boolean;
 };
 /** Warns, once and only in development, that a prop is deprecated. The component keeps working with the old name. */
-export declare function deprecated({ component, name, replacement, removedIn }: Deprecation): void;
+export declare function deprecated({ component, name, replacement, note, removedIn }: Deprecation): void;
 /** Lets a prop warn again: for the tests, which share one page. */
 export declare const forgetDeprecations: () => void;

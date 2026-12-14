@@ -8,6 +8,154 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 `tests/repo/api.test.ts` compara lo público con el último tag y falla si algo se quitó o cambió de tipo sin estar en Breaking, o si se quitó sin haber estado antes en Deprecated.
 
+## v0.11.0
+
+### Added
+
+- Un guardado de `Sheet` que el servidor rechaza: cuando `busy` vuelve a `false` y, un cuadro después, un campo lleva `aria-invalid="true"` o `t-input is-error`, la hoja o la sección se queda abierta, ese campo toma el foco y el check responde otra vez. Al abrir con un campo así, como la página que devuelve un envío sin JavaScript, la hoja le da el foco. `Upload` en un formulario marca su campo con `aria-invalid` cuando el producto le pasa `error`; un archivo que rechaza él mismo no viaja y no lo marca.
+- El desvanecido bajo las barras de abajo (`t-screen-body`): lo que pasa bajo la barra de pestañas, la de resumen sobre ellas o la acción al pie se difumina y se desvanece hacia el fondo de la página mientras se desplaza, desde 56 arriba de la barra más alta hasta el borde, en el color de la página. Al final de la lista, o si el contenido no llega a la barra, se apaga. Solo CSS; un navegador sin líneas de tiempo de vista no lo dibuja.
+- La acción al pie (`t-actionbar`): la única primaria de una pantalla, fija al pie como primaria de bloque centrada hasta 432 con su sombra, a 24 del fondo o del área segura, en la línea de la barra de pestañas; la pantalla (`t-screen`) deja el último elemento 24 arriba de ella. Quieta (`is-quiet`) se ve a la mitad y sin sombra, pero responde.
+- `BottomAction`: la acción al pie como componente. Recibe `label` e `icon`, actúa con `onclick` o lleva a su destino con `href`, también sin JavaScript, y tiene `quiet`, `busy` con `busyLabel` (el indicador aparece pasados 300 ms) y `disabled`.
+- `Upload` con `name` como campo de un formulario: la foto elegida viaja con él, también sin JavaScript; con JavaScript, un archivo rechazado no viaja y la foto que se ve se queda. Sin JavaScript solo filtra `accept`. Va centrado con su `label` arriba y su ayuda abajo. Con foto no hay menú: tocar el cuadro elige otra y una cámara sobre el contorno de su esquina, a 45°, lo dice (`t-upload-cam`), en el cuadro cuadrado y en el redondo. Con `disabled` va a la mitad, no abre el selector y `disabledReason` dice por qué. En un formulario la foto se reemplaza, no se quita.
+- `SecondLanguageList`: los nombres de una `EditableList` en un segundo idioma. Un campo por fila de la lista principal, en su orden, con el nombre principal de ejemplo; sigue a la principal cuando agrega, quita o mueve una fila y lo escrito se queda con su fila (`values`, por `id`). Sin agregar, quitar ni mover. Con `errors` y `errorLine`, una fila con error dice cuál y por qué; con `name`, los nombres viajan con su formulario, también sin JavaScript.
+- `RangeField` con `invalid`: el producto marca el rango como inválido por una razón que solo él sabe, como dos turnos que se enciman; los dos campos quedan en rojo y su mensaje va en una línea debajo, también sobre el de un rango invertido. Al quitarlo, los campos vuelven a la normalidad.
+- `RangeField` con `startName` y `endName`: el inicio y el final viajan con sus nombres en el formulario que lo contiene, también sin JavaScript.
+- `EditableList` con `errorLine`: la línea bajo una fila con error dice cuál fila y por qué, a partir de su posición y del texto de su error («Fila 2: el monto no es un número»).
+- `EditableList` con `headers`: encabezados de columna sobre las filas, con `nameLabel` y `amountLabel`; cada uno empieza donde empieza su campo y el del monto termina donde termina el suyo (`t-rep-head`).
+- `EditableList` con `names`: el nombre y el monto de cada fila viajan con su formulario, también sin JavaScript, una vez por fila y en el orden de las filas.
+- `OptionGroup` segmentado con `name` como campo de un formulario: cada segmento es un `label` con un radio real, así el formulario manda la opción elegida también sin JavaScript. La marca se desliza hasta la elegida y, sin JavaScript, cambia sin deslizarse; las flechas cambian la elegida con el anillo de foco de Telar.
+- `OptionGroup` con `reason` en cada opción de `rows`: una opción con `disabled` dice por qué no se puede elegir, a la derecha, en lugar de su `trailing`.
+- La tarjeta que abre campos (`t-opens`, `t-opens-fields`): una opción (`t-choice`) o un interruptor (`t-line`) en su propia tarjeta, con los campos que abre dentro, debajo de su línea, en un `fieldset`. La opción elegida crece con un solo borde del acento, el de la tarjeta; la tarjeta toma su tamaño de una vez y los campos entran con el movimiento de Telar (opacidad y desplazamiento), sin animación con movimiento reducido; al cerrarse se van de inmediato. Con `hold.js`, los campos cerrados no se envían.
+- El botón de agregar (`t-add`): «Agregar…» como terciaria chica con el «+», centrada debajo de una lista o de un grupo que crece; una etiqueta larga baja de línea y sigue centrada.
+- `AddButton`: el botón de agregar como componente. Recibe `label`, agrega con `onclick` o lleva a agregar con `href`, también sin JavaScript, y no agrega con `disabled`.
+- `FlowScreen` con `notice`: el aviso del producto va en la cabecera, 8 debajo del título, o 8 debajo de la frase si la hay, y los campos siguen 20 debajo del aviso; sin `title` no se dibuja. Su lugar (`t-flow-notice`) es público: un producto que usa solo las clases lo escribe dentro de `div.t-flow-head`, después del `h1` y de la `p`.
+- `OptionGroup` con `font` en cada opción de `tiles`: la muestra de cada mosaico se escribe en la familia de su opción y el nombre sigue en la letra de Telar, para elegir una tipografía viéndola. Una opción sin `font` se ve como antes.
+- `FlowScreen` con `title` y `subtitle`: el título del producto arranca en la línea de la pantalla, en la letra de títulos, y la frase va 8 debajo, en gris; los campos siguen 20 debajo. Sin `title` no dibuja cabecera. La cabecera de flujo (`t-flow-head`) es pública: un producto que usa solo las clases obtiene el mismo aspecto con un `div.t-flow-head` con su `h1` y su `p`.
+- El par de decisiones (`t-decide`): dos respuestas que pesan lo mismo, lado a lado en columnas iguales o apiladas con el siguiente paso arriba cuando una etiqueta no cabe en media fila; las dos miden lo mismo, sea cual sea su jerarquía.
+- `FlowScreen` lleva dos respuestas en su zona de abajo con el par de decisiones: `action` recibe un `t-decide` con las dos, arriba de la zona sin aire extra, y su primaria toma la elevación como la acción sola.
+- El marco de una pantalla de pestaña (`t-screen`, `t-screen-body`, `t-tabbar-wrap`): una columna de hasta 480, centrada, con la barra de pestañas fija a 24 del fondo, o justo arriba de la rayita de inicio en un iPhone que la tiene (en Safari del iPhone, unos 24 arriba de la barra de Safari), y el contenido que se detiene 24 arriba de la barra, o de la barra de resumen cuando está sobre las pestañas. Telar calcula ese espacio por lo que la pantalla contiene.
+- `TabScreen`: el marco de una pantalla de pestaña como componente. Lleva el título y crear en la cabecera, el contenido, la barra de resumen opcional y `TabBar` fija abajo, con el mismo marcado y el mismo espacio de abajo que `t-screen`.
+- La tarjeta de resumen (`t-card--overview`, `t-figs`): cómo va algo que la persona tiene funcionando. En la cabeza, su nombre en sans, su estado (símbolo y nombre, sin relleno) y su regla en la línea de detalle y, al final, sus ajustes como terciaria de solo ícono; abajo, tres cifras con su etiqueta, o una línea que dice cuándo empieza si está programada.
+- La fila de pastillas que se desliza (`t-pills--scroll`): para secciones o filtros que pueden no caber. Llega a los dos bordes de la pantalla y se corta en el derecho, sin flechas ni sombras; la primera y la última respetan el margen de 16 de la página. Si caben, quedan juntas desde el margen, de su ancho, y la fila no se desliza. Va también debajo de un segmentado, como filtro.
+- `OverviewCard`: la tarjeta de resumen como componente. Recibe el nombre, el estado (`status`, un `Badge plain`), la regla, las tres cifras (`figures`) o la línea de cuándo empieza (`note`), y abre los ajustes de la cosa con `onsettings` desde su único botón de ícono.
+- La fila de pastillas que sigue al contenido (`t-pills--follow`, sobre `t-pills--scroll`): se queda pegada arriba de una página larga con la superficie detrás, y sus pastillas son enlaces a cada sección.
+- `OnThisPage` con `pills`: la forma de «En esta página» para el teléfono. Marca sola la pastilla de la sección en pantalla y desliza la fila hasta verla; tocar una lleva a su sección. Sin JavaScript no marca ninguna.
+- La pastilla de la cabecera (`t-headpill`): las dos acciones de una página en una sola pastilla a la derecha de su título, sin línea en medio, con lo de más valor a la izquierda y la alternativa a la derecha; cada mitad responde sola. El título de la cabecera de pestaña (`t-pagehead--tab`) se corta con «…» antes de mover sus acciones.
+- Eliminar al final de una hoja (`t-sheet-delete`): lo último del cuerpo, una acción de texto de peligro a todo el ancho, 24 debajo de lo de arriba; deshabilitada, a la mitad con su razón centrada debajo.
+- Un diálogo de confirmación que abre sin JavaScript (`t-dialog` con `popover`): con la caja del diálogo, sobre el velo, y Escape o tocar fuera lo cierran.
+- `SheetDelete`: eliminar desde el final de una hoja con su confirmación. Recibe `label`, `confirm` (`title`, `message`, `confirmLabel`, `cancelLabel`), `disabled` con `disabledReason`, y elimina con `onconfirm` o enviando la hoja a `formaction`, también sin JavaScript.
+- El lugar (`t-place`, `t-place-text`): la dirección, su referencia y su número en pequeño, como información y sin enlaces, y debajo «Llamar» y «Ver ubicación» como un par de terciarias chicas del mismo ancho; con una sola acción, a todo el ancho, y sin ninguna, solo la información.
+- La hoja de detalle (`t-sheet--detail`, `t-sheet-sub`): su estado va en la cabeza, bajo el título y centrado con la línea de detalle, en su tono y sin relleno, y su contenido lleva 24 bajo la cabeza, 16 entre bloques y 24 antes de las decisiones.
+- El tono de una pantalla de estado (`t-statehead--muted`, `--warning`, `--success`, `--danger`): el círculo lleva el símbolo y el tono del badge de su estado, con contraste AA en claro y oscuro.
+- La fila completa (`t-cardrow--full`), que se desliza de una en una, y sus puntos de posición (`t-dots`): uno por tarjeta, y el de la tarjeta en pantalla más largo y del color del texto.
+- `PageDots`: los puntos de posición bajo una `CardRow` con `full`, que siguen solos a la tarjeta en pantalla. Recibe `count` y `position`, el texto de la posición de cada tarjeta para un lector de pantalla.
+- `CardRow` con `full`: la fila que se desliza de una en una, cada tarjeta a todo el ancho.
+- La rejilla de tarjetas que venden (`t-cardgrid`): dos columnas iguales que pueden encoger, con 16 entre tarjetas en los dos sentidos; las tarjetas de una fila miden lo mismo y la última de un número impar queda sola en su columna.
+- Las tarjetas horizontales que venden (`t-card--side` con su texto en `t-card-b`): la destacada, con foto 1:1 de 136 y 152 de alto, y la chica (`t-card--side-sm`), con foto de 88 y 104 de alto. Varias destacadas van en `CardRow` con `full` y `PageDots`.
+- `Identity` con `logo`: el logotipo cabe completo dentro del círculo, a 16 del borde y sobre el fondo de las tarjetas (`t-ident--logo`), y se ve igual en la carga redonda del dueño. Sin `logo`, la foto sigue llenando el círculo.
+
+### Changed
+
+- Mientras hay una capa abierta (`Sheet`, `ActionSheet`, `Dialog`, `CommandPalette` o cualquier `Layer`), la página de atrás queda fija donde estaba.
+  - Antes: la capa solo ponía `overflow: hidden` en el `body`. En el iPhone, la página de atrás se movía al arrastrar sobre el velo o la cabeza, y con el teclado abierto.
+  - Después: el `body` se fija donde estaba la página (`position: fixed` con `top` y `left` en menos lo desplazado) y, al cerrar la última capa, la página vuelve al mismo lugar. Mientras tanto `scrollY` y `scrollX` valen 0. Un arrastre de un dedo solo desplaza lo que puede moverse dentro de la capa en esa dirección; en el velo, en la cabeza o al final de una lista se cancela.
+  - Revisa: que el producto no lea `scrollY` ni escuche `scroll` mientras hay una capa abierta; para saber dónde está la página, que lea el `body` (`-document.body.getBoundingClientRect().top`). Quita el parche propio que fijaba la página o cancelaba el `touchmove`.
+- `Sheet` con `formmethod="post"` envía su formulario como `multipart/form-data`.
+  - Antes: sin JavaScript iba como `application/x-www-form-urlencoded`, y una foto del cuerpo (`Upload` con `name`) viajaba solo como su nombre de archivo.
+  - Después: la foto viaja con los demás campos en un solo envío, también sin JavaScript. Con `onsubmit`, `new FormData(event.currentTarget, event.submitter)` lee el mismo formulario, con la foto. Un GET no cambia.
+  - Revisa: que la acción del servidor que recibe la hoja lea `multipart/form-data` (por ejemplo, `request.formData()`).
+- `EditableList` sin filas muestra una fila en blanco.
+  - Antes: sin filas dibujaba solo el botón de agregar.
+  - Después: muestra una fila en blanco lista para escribir, con su botón de quitar, y debajo el botón de agregar; con `headers`, los encabezados arriba. Al quitar la última fila aparece otra en blanco. La fila en blanco está en `rows`, como la que agrega el botón, y se dibuja también en el servidor.
+  - Revisa: que el producto ignore o valide al guardar una fila sin nombre.
+- El botón de agregar de `EditableList` va centrado bajo la lista.
+  - Antes: era un botón secundario chico con «+» a todo el ancho de la lista.
+  - Después: es el botón de agregar de Telar (`AddButton`, `t-add`): terciario chico con «+», centrado debajo de la última fila; al llegar a `max` sigue deshabilitado.
+  - Revisa: nada, si el producto no buscaba el botón como `.t-rep > .t-btn`; ahora está en `.t-rep > .t-add`.
+- `OptionGroup` segmentado no dibuja lo que no se puede elegir.
+  - Antes: una opción con `disabled` se dibujaba como un segmento a la mitad que no respondía.
+  - Después: el segmentado deja fuera esa opción y reparte el ancho entre las demás; con menos de dos opciones disponibles no se dibuja.
+  - Revisa: que el producto elija otra opción antes de dibujar si la elegida deja de estar disponible, y que una opción que necesita decir por qué no se puede vaya en `rows`.
+- Una opción que no está disponible en una elección en filas (`t-choice.is-off`) va a la mitad.
+  - Antes: su texto pasaba a gris (`--text-muted`) y la fila conservaba su fondo.
+  - Después: toda la fila, con su radio y su detalle, va a media intensidad, como los demás controles deshabilitados.
+  - Revisa: nada, si el producto no pinta su propia fila apagada encima de `is-off`.
+- `Identity` sin foto muestra solo el nombre y la línea.
+  - Antes: sin `image` ni `upload` dibujaba una imagen vacía de 120 arriba del nombre.
+  - Después: no dibuja círculo ni imagen; el nombre queda arriba y la línea 8 debajo. Con foto, o con `upload` donde el dueño la cambia, se ve igual.
+  - Revisa: nada, si el producto siempre pasa `image`.
+- La flecha de una fila de datos que abre otra hoja (`t-dl-row`) mide siempre 20.
+  - Antes: la flecha medía 24, salvo que cada lugar le pusiera `t-ico--20`.
+  - Después: mide 20 con valor y sin él, en una fila con estado (`t-badge--plain` antes de la flecha) y en una de dos renglones (`t-dl-row--2`).
+  - Revisa: nada; quitar `t-ico--20` de esas flechas ya no cambia su tamaño.
+- Una fecha en `RangeField` (`type="date"`) se ve como la hora.
+  - Antes: en Safari del iPhone, un campo de fecha dentro de un rango podía ensancharse más que su columna.
+  - Después: la fecha en un rango (`t-range`) se dibuja como la hora, a lo ancho de su columna, con la fecha a la izquierda, en el iPhone y en el escritorio.
+  - Revisa: nada, si el producto no dibuja su propio campo de fecha.
+- Las acciones de `SidePanel` (`t-sidepanel-acts`) son el par de decisiones.
+  - Antes: dos acciones iban siempre en dos columnas iguales, y una etiqueta larga se cortaba.
+  - Después: llevan también `t-decide`: dos columnas iguales mientras cada etiqueta cabe en media fila, y si alguna no cabe se apilan a todo el ancho con la principal arriba. El panel de escritorio y el diálogo de vista conservan su aire y su lugar.
+  - Revisa: una prueba o un estilo propio que espera que `t-sidepanel-acts` sea una rejilla de dos columnas.
+- Las respuestas de `Dialog` son el par de decisiones.
+  - Antes: la que confirma iba arriba a todo el ancho y Cancelar debajo, del ancho de su texto.
+  - Después: van en `t-decide`, del mismo ancho, la otra a la izquierda y la que confirma a la derecha, y si sus etiquetas no caben se apilan a todo el ancho con la que confirma arriba. Si es destructivo, la que confirma va en el color de peligro y la otra es de texto. Todo diálogo de Telar cambia así, también la confirmación de `Sheet` y la de `SidePanel`.
+  - Revisa: una prueba propia que lea las respuestas del diálogo por su orden: ahora la que confirma es la última.
+- Un botón del cuerpo de `Sheet` con su propio `formaction` se envía a donde dice.
+  - Antes: en una hoja que guarda con `onsubmit`, ese botón también llamaba a `onsubmit` y guardaba.
+  - Después: la hoja deja salir su envío nativo a su `formaction`; `onsubmit` sigue siendo solo del check y de Enter.
+  - Revisa: un botón del cuerpo con `formaction` que contaba con llamar a `onsubmit`.
+- El estado de `SidePanel` en el teléfono y la tablet va en la cabeza de su hoja.
+  - Antes: la insignia de `status` iba suelta, como el primer bloque del cuerpo de la hoja, y la cabeza quedaba a 16 del contenido.
+  - Después: va primero en la línea de detalle de la cabeza, antes de la hora y centrada con ella (`t-sheet-sub`), y la hoja es de detalle (`t-sheet--detail`): 24 bajo la cabeza y 24 antes de las decisiones.
+  - Revisa: nada, si el producto pasa en `status` un `Badge` con `plain`.
+- Un `.telar` sin `data-theme` toma el `color-scheme` de su modo.
+  - Antes: tomaba los colores del ancestro con modo o del sistema, pero su `color-scheme` quedaba en `light`; dentro de una página oscura, `light-dark()` daba el valor claro y los controles nativos se dibujaban en claro.
+  - Después: su `color-scheme` sigue los mismos casos que sus colores: el ancestro más cercano con `data-theme`, y sin ninguno, `prefers-color-scheme`; un `data-theme` propio siempre gana.
+  - Revisa: nada, salvo un estilo propio que fijaba `color-scheme` en un `.telar` para corregir esto.
+- Un `.telar` que toma el oscuro de un ancestro o del sistema recibe lo que el oscuro dibuja aparte de sus tokens.
+  - Antes: solo un `.telar` con `data-theme="dark"` propio quitaba el contorno del `t-qrtile`, ponía el contorno de `t-dialog` y, en escritorio, de `t-sheet` y `t-actsheet`, y cambiaba la sombra del primario de abajo de un flujo desplazado por una línea; uno que heredaba el oscuro se veía como en claro en esos puntos.
+  - Después: esos valores siguen los mismos casos que los colores y el `color-scheme`: el ancestro más cercano con `data-theme` y, sin ninguno, el sistema; un `data-theme` propio siempre gana.
+  - Revisa: nada, salvo un estilo propio que repetía esas reglas para un `.telar` que hereda el oscuro.
+- Las tarjetas con foto llevan el nombre en la letra del texto y las que venden, 8 de margen interno.
+  - Antes: el nombre iba en la letra de títulos (400 20/28); la tarjeta que vende tenía 6 de margen, la foto con radio 22 y el texto a 20 del borde.
+  - Después: el nombre va en 500 16/24 de la letra del texto, en la retícula de 4; la tarjeta que vende tiene 8 de margen, la foto concéntrica con radio 20 y el texto sigue a 20 del borde.
+  - Revisa: un estilo propio que dependía del alto del nombre o del margen de la tarjeta.
+- La tarjeta de destacados (`t-card--feature`) mide una vez y media la de la rejilla, con foto 1:1.
+  - Antes: medía 272 de ancho, con foto 4:3 y el nombre en un renglón.
+  - Después: mide `(100% - 16) / 2 × 1.5` de la fila, con foto 1:1, y el nombre y la descripción llegan hasta dos renglones.
+  - Revisa: una fila de destacados con un ancho propio en sus tarjetas.
+- La tarjeta ancha (`t-card--wide`) pasa a ser la grande: foto 1:1 con su texto en una placa dentro de la foto.
+  - Antes: foto 3:2 con el nombre, la descripción y un botón de texto debajo de la foto.
+  - Después: ocupa toda la columna con foto 1:1; el nombre, la descripción y el pie van en `t-card-plate`, una placa de la superficie a 16 de los bordes, y la acción es un botón de icono.
+  - Revisa: el marcado de la tarjeta ancha, que ahora envuelve su texto en `div.t-card-plate`, y su acción, que pasa de `t-btn t-btn--primary t-btn--small` a `t-iconbtn t-iconbtn--primary`.
+
+### Breaking
+
+- `t-iconbtn--solid`: se quita, como anunció v0.10.0.
+  - Antes: deprecado, se veía como `t-iconbtn--primary t-iconbtn--large`.
+  - Después: ya no existe; un botón que la lleve queda como el botón de ícono base, de 44 y sin relleno.
+  - Revisa: cambia cada uso por `t-iconbtn--primary t-iconbtn--large`; `telar-check` dice el archivo y la línea de cada uno.
+- `t-group > t-field`, un campo dentro de un grupo: se quita su estilo, como anunció v0.10.0.
+  - Antes: deprecado, un campo hijo de `t-group` llevaba 16 arriba y abajo y una línea entre uno y el siguiente.
+  - Después: un campo dentro de un grupo no tiene estilo propio; un grupo es para líneas (`t-line`).
+  - Revisa: pon cada campo suelto o en una tarjeta (`t-card`, `t-card--compact` si el conjunto se repite); `telar-check` dice el archivo y la línea de cada uno.
+- `RangeField`: un final igual al inicio ya no es un error.
+  - Antes: el error salía cuando el final no iba después del inicio, también cuando eran iguales.
+  - Después: el error sale solo cuando el final va antes del inicio; un rango de un solo día, o con el mismo mínimo y máximo, es válido.
+  - Revisa: si el producto necesita que el final vaya estrictamente después del inicio, como un horario de 9:00 a 9:00, que lo valide él; y que su texto de `error` no diga «después» si ya no aplica.
+- `Dialog.cancelLabel` ya no es obligatoria.
+  - Antes: todo diálogo llevaba dos respuestas.
+  - Después: sin `cancelLabel` lleva una sola, a todo el ancho; Escape y el velo siguen cancelando.
+  - Revisa: nada si el producto ya la pasa; solo un tipo propio que lea `cancelLabel` de las props de `Dialog` como `string` ahora recibe `string | undefined`.
+- `FlowScreen` (`t-flowscreen`): la acción va debajo del contenido, ya no fija al pie.
+  - Antes: la zona de abajo (`t-flow-bottom`) iba con `position: fixed` al pie y el contenido con `position: absolute` en la línea; un contenido más alto que el espacio libre quedaba bajo la acción, y la principal tomaba la elevación (`is-scrolled`, `--t-flow-lift`) al pasar contenido por debajo.
+  - Después: la pantalla es una columna; el contenido arranca en la línea y la acción queda al pie, 28 sobre el área segura de abajo, cuando cabe, o 20 debajo del contenido, al que se llega desplazando, cuando no. Nada pasa bajo la acción, así que ya no hay elevación: se quitan `is-scrolled` y `--t-flow-lift`.
+  - Revisa: una pantalla escrita a mano con `t-flowscreen` dentro de un marco más bajo que la pantalla le da `min-height: 100%`; quita el estilo propio que leía `is-scrolled` o `--t-flow-lift`.
+
+### Deprecated
+
+- `Fab`: usa crear en la cabecera de la pestaña (`TabScreen` con `actions`, solo o en `t-headpill`); se quita en v0.12.0.
+
 ## v0.10.0
 
 ### Added

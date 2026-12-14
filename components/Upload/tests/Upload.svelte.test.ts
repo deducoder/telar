@@ -224,4 +224,39 @@ describe('Upload round', () => {
 		expect(help().textContent).toBe('Failed');
 		expect(box().getAttribute('aria-describedby')).toBe(help().id);
 	});
+
+	it('disabled in a form: its field cannot be chosen, and the help says why', () => {
+		render({ name: 'foto', image: 'a.jpg', disabled: true, disabledReason: 'It changes when the dish is back' });
+		const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+		const help = document.querySelector('.t-help')!;
+		expect(input.disabled).toBe(true);
+		expect(help.textContent?.trim()).toBe('It changes when the dish is back');
+		expect(input.getAttribute('aria-describedby')).toBe(help.id);
+		expect(document.querySelector('.t-upload')!.classList).toContain('is-disabled');
+		expect(document.querySelector('.t-upload-cam')).toBeNull();
+	});
+
+	it('uploading in a form: its field opens no picker, from its label or the keyboard', () => {
+		render({ name: 'foto', label: 'Photo', progress: 40 });
+		const tap = new MouseEvent('click', { bubbles: true, cancelable: true });
+		picker().dispatchEvent(tap);
+		expect(tap.defaultPrevented).toBe(true);
+	});
+});
+
+describe('Upload in a form with an error', () => {
+	it('marks its file field invalid, so a sheet the server sent back with the error gives it the focus', () => {
+		const state = render({ name: 'foto', label: 'Foto', error: 'La foto no se pudo guardar' });
+		expect(picker().getAttribute('aria-invalid')).toBe('true');
+		state.error = '';
+		flushSync();
+		expect(picker().hasAttribute('aria-invalid')).toBe(false);
+	});
+
+	it('does not mark a file it rejected itself: that file does not travel, so it cannot make a save look rejected', () => {
+		render({ name: 'foto', label: 'Foto' });
+		pick(file('image/gif'));
+		expect(help().classList.contains('t-help--error')).toBe(true);
+		expect(picker().hasAttribute('aria-invalid')).toBe(false);
+	});
 });

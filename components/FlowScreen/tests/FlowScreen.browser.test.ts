@@ -61,7 +61,7 @@ for (const theme of behaviorThemes) {
 			expect(tops[0]).toBe(tops[1]);
 		});
 
-		it('takes the notice in the place of the subtitle', async () => {
+		it('puts a paragraph written by hand 8 under the title, in the place of the subtitle', async () => {
 			const page = await openFixture('FlowFixture', { theme, props: { variant: 'notice' }, ...phone });
 			try {
 				const title = await page.rect('#title');
@@ -72,21 +72,46 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('shows the elevation only when content passes under the zone below', async () => {
-			const still = await openFixture('FlowFixture', { theme, ...phone });
+		it('carries two answers in the zone below as the decision pair, at its top with no extra air and of the same size', async () => {
+			const page = await openFixture('FlowFixture', { theme, props: { pair: 'yes' }, ...phone });
 			try {
-				await still.raw.waitForTimeout(100);
-				expect(await still.evaluate<boolean>(`document.querySelector('.t-flowscreen').classList.contains('is-scrolled')`)).toBe(false);
-				expect((await still.style('#primary', ['boxShadow'])).boxShadow).toBe('none');
+				const zone = await page.rect('.t-flow-bottom');
+				const pair = await page.rect('#pair');
+				const other = await page.rect('#other');
+				const primary = await page.rect('#primary');
+				expect(Math.round(pair.top)).toBe(Math.round(zone.top));
+				expect(Math.round(primary.top)).toBe(Math.round(zone.top));
+				expect(Math.round(other.top)).toBe(Math.round(primary.top));
+				expect(Math.round(other.left)).toBe(16);
+				expect(Math.round(360 - primary.right)).toBe(16);
+				expect(Math.round(other.width)).toBe(Math.round(primary.width));
+				expect(Math.round(other.height)).toBe(56);
+				expect(Math.round(primary.height)).toBe(56);
 			} finally {
-				await still.close();
+				await page.close();
 			}
-			const long = await openFixture('FlowFixture', { theme, props: { tall: 'yes' }, ...phone });
+		});
+
+		it('keeps the main action at the foot of a screen its content fits, 28 over its bottom edge', async () => {
+			const page = await openFixture('FlowFixture', { theme, ...phone });
 			try {
-				await long.raw.waitForFunction(() => document.querySelector('.t-flowscreen')!.classList.contains('is-scrolled'));
-				expect((await long.style('#primary', ['boxShadow'])).boxShadow).not.toBe('none');
+				expect(Math.round(760 - (await page.rect('#foot')).bottom)).toBe(28);
+				expect(await page.evaluate(() => document.scrollingElement!.scrollHeight)).toBe(760);
 			} finally {
-				await long.close();
+				await page.close();
+			}
+		});
+
+		it('puts the main action under a content that does not fit, without covering it, and reaches it by scrolling', async () => {
+			const page = await openFixture('FlowFixture', { theme, props: { tall: 'yes' }, ...phone });
+			try {
+				const content = await page.rect('.t-flow-content');
+				const zone = await page.rect('.t-flow-bottom');
+				expect(Math.round(zone.top - content.bottom)).toBeGreaterThanOrEqual(20);
+				await page.scrollTo(await page.evaluate(() => document.scrollingElement!.scrollHeight - innerHeight));
+				expect(Math.round(760 - (await page.rect('#foot')).bottom)).toBe(28);
+			} finally {
+				await page.close();
 			}
 		});
 
@@ -104,6 +129,18 @@ for (const theme of behaviorThemes) {
 				await page.close();
 			}
 		});
+		it('keeps the main action where it was under a content that does not fit when the keyboard lifts the content', async () => {
+			const page = await openFixture('FlowFixture', { theme, props: { line: 'short', tall: 'yes' }, ...phone });
+			try {
+				const before = Math.round((await page.rect('#primary')).bottom);
+				await page.evaluate(() => document.querySelector('.t-flowscreen')!.classList.add('is-keyboard'));
+				expect(Math.round((await page.rect('.t-flow-content')).top)).toBe(112);
+				expect(Math.round((await page.rect('#primary')).bottom)).toBe(before);
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('does not take over the --line color of the theme with the title line', async () => {
 			const page = await openFixture('FlowFixture', { theme, props: { line: 'mid' }, ...phone });
 			try {
@@ -134,6 +171,112 @@ for (const theme of behaviorThemes) {
 				expect(Math.round((await page.rect('.t-statehead .ico')).top)).toBe(48);
 			} finally {
 				await page.close();
+			}
+		});
+
+		it('starts the title of the product on the line of the screen, in the letter of titles', async () => {
+			const page = await openFixture('FlowHeadFixture', { theme, ...phone });
+			try {
+				const title = await page.rect('.t-flow-head h1');
+				expect(Math.round(title.top)).toBe(112);
+				const [family, titles] = await page.evaluate<string[]>(`[getComputedStyle(document.querySelector('.t-flow-head h1')).fontFamily, getComputedStyle(document.querySelector('.telar')).getPropertyValue('--font-title')].map((one) => one.replace(/["'\\s]/g, ''))`);
+				expect(family).toBe(titles);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('puts the subtitle 8 under the title, in gray, and the fields 20 under it', async () => {
+			const page = await openFixture('FlowHeadFixture', { theme, ...phone });
+			try {
+				const title = await page.rect('.t-flow-head h1');
+				const subtitle = await page.rect('.t-flow-head p');
+				expect(Math.round(subtitle.top - title.bottom)).toBe(8);
+				expect((await page.style('.t-flow-head p', ['color'])).color).toBe((await page.style('#muted', ['color'])).color);
+				expect(Math.round((await page.rect('#field')).top - (await page.rect('.t-flow-head')).bottom)).toBe(20);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('puts the fields 20 under the title when there is no subtitle, with no gap', async () => {
+			const page = await openFixture('FlowHeadFixture', { theme, props: { subtitle: '' }, ...phone });
+			try {
+				expect(await page.evaluate<number>(`document.querySelectorAll('.t-flow-head p').length`)).toBe(0);
+				const title = await page.rect('.t-flow-head h1');
+				expect(Math.round((await page.rect('.t-flow-head')).bottom)).toBe(Math.round(title.bottom));
+				expect(Math.round((await page.rect('#field')).top - title.bottom)).toBe(20);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('puts the notice of the product 8 under the title and the fields 20 under the notice', async () => {
+			const page = await openFixture('FlowHeadFixture', { theme, props: { subtitle: '', notice: 'yes' }, ...phone });
+			try {
+				const title = await page.rect('.t-flow-head h1');
+				const notice = await page.rect('#notice');
+				expect(Math.round(notice.top - title.bottom)).toBe(8);
+				expect(Math.round((await page.rect('.t-flow-head')).bottom)).toBe(Math.round(notice.bottom));
+				expect(Math.round((await page.rect('#field')).top - notice.bottom)).toBe(20);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('puts the subtitle 8 under the title, the notice 8 under the subtitle and the fields 20 under the notice', async () => {
+			const page = await openFixture('FlowHeadFixture', { theme, props: { notice: 'yes' }, ...phone });
+			try {
+				const title = await page.rect('.t-flow-head h1');
+				const subtitle = await page.rect('.t-flow-head > p');
+				const notice = await page.rect('#notice');
+				expect(Math.round(subtitle.top - title.bottom)).toBe(8);
+				expect(Math.round(notice.top - subtitle.bottom)).toBe(8);
+				expect(Math.round((await page.rect('#field')).top - notice.bottom)).toBe(20);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('leaves the notice in its own letter, not in the letter of the subtitle', async () => {
+			const page = await openFixture('FlowHeadFixture', { theme, props: { notice: 'yes' }, ...phone });
+			try {
+				const text = await page.style('#notice-text', ['fontFamily', 'fontSize', 'lineHeight', 'color']);
+				const own = await page.style('#notice', ['fontFamily', 'fontSize', 'lineHeight', 'color']);
+				expect(text).toEqual(own);
+				expect(text.color).not.toBe((await page.style('#muted', ['color'])).color);
+				expect(Math.round((await page.rect('#notice-text')).top)).toBe(Math.round((await page.rect('#notice b')).bottom));
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('gives a head written with its public class the same look as the head of the component', async () => {
+			const measure = async (props: Record<string, string>) => {
+				const page = await openFixture('FlowHeadFixture', { theme, props, ...phone });
+				try {
+					const look = ['top', 'bottom', 'left', 'right'] as const;
+					const box = async (selector: string) => {
+						const rect = await page.rect(selector);
+						return look.map((side) => Math.round(rect[side]));
+					};
+					return {
+						title: await box('.t-flow-head h1'),
+						subtitle: props.subtitle === '' ? null : await box('.t-flow-head > p'),
+						notice: props.notice ? await box('#notice') : null,
+						field: await box('#field'),
+						font: await page.style('.t-flow-head h1', ['fontFamily', 'fontSize', 'lineHeight', 'fontWeight', 'color']),
+						lede: props.subtitle === '' ? null : await page.style('.t-flow-head > p', ['fontFamily', 'fontSize', 'lineHeight', 'color'])
+					};
+				} finally {
+					await page.close();
+				}
+			};
+			for (const subtitle of ['yes', '']) {
+				for (const notice of ['', 'yes']) {
+					const name = `${subtitle ? 'subtitle' : 'no subtitle'}${notice ? ' and notice' : ''}`;
+					expect(await measure({ head: 'classes', subtitle, notice }), name).toEqual(await measure({ head: 'props', subtitle, notice }));
+				}
 			}
 		});
 	});

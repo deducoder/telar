@@ -54,7 +54,8 @@ describe('a list of requests whose detail opens in a sheet by route', () => {
 			expect(text).toContain(`Solicitud #${id}`);
 			expect(text).toContain(name!);
 			expect(await page.evaluate(() => location.hash)).toBe('#sheet');
-			const scrolled = await page.evaluate(() => window.scrollY);
+			// The body is fixed where the page was while the sheet is open: that place is how far up the body went
+			const scrolled = await page.evaluate(() => Math.round(-document.body.getBoundingClientRect().top));
 			expect(scrolled).toBeGreaterThan(0);
 			await page.raw.goBack();
 			await page.raw.waitForFunction(() => !document.querySelector('.t-sheet') && !document.querySelector('.t-veil'));
@@ -82,7 +83,6 @@ describe('a long page scrolled down with a sheet, a dialog and a toast', () => {
 	it('keeps every layer on the screen the person sees, in its order, without moving the page', async () => {
 		const page = await openFixture('LongPageLayers', phone);
 		try {
-			await page.scrollTo(1500);
 			const view = await page.evaluate(() => [innerWidth, innerHeight]);
 			const inView = async (selector: string) => {
 				const box = await page.rect(selector);
@@ -101,7 +101,8 @@ describe('a long page scrolled down with a sheet, a dialog and a toast', () => {
 			expect(sheet.right).toBe(view[0]);
 			const dialog = await inView('.t-dialog');
 			await inView('[role="status"], [role="alert"]');
-			expect(await page.evaluate(() => window.scrollY)).toBe(1500);
+			// The page opened scrolled to 1500 and the layers keep it there: the body is fixed that far up
+			expect(await page.evaluate(() => Math.round(-document.body.getBoundingClientRect().top))).toBe(1500);
 			// The dialog is the one on top at its center, and the sheet is under it.
 			expect(await page.raw.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.t-dialog'), [dialog.left + dialog.width / 2, dialog.top + dialog.height / 2])).toBe(true);
 			const veils = await page.evaluate(() => [...document.querySelectorAll('.t-veil')].map((one) => { const { top, bottom } = one.getBoundingClientRect(); return [top, bottom]; }));

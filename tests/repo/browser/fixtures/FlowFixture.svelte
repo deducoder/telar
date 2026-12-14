@@ -6,8 +6,9 @@
 		line = 'high',
 		variant = 'plain',
 		secondary = '',
-		tall = ''
-	}: { theme?: string; line?: string; variant?: string; secondary?: string; tall?: string } = $props();
+		tall = '',
+		pair = ''
+	}: { theme?: string; line?: string; variant?: string; secondary?: string; tall?: string; pair?: string } = $props();
 </script>
 
 {#snippet back()}<button type="button" class="t-iconbtn" id="back" aria-label="Regresar">‹</button>{/snippet}
@@ -24,7 +25,10 @@
 	<div class="t-field"><label class="t-label" for="f">Campo</label><input class="t-input" id="f" /></div>
 	{#if tall}<div style="height:1200px">Contenido largo</div>{/if}
 {/snippet}
-{#snippet action()}<button type="button" class="t-btn t-btn--primary t-btn--block" id="primary">Continuar</button>{/snippet}
+{#snippet action()}
+	{#if pair}<div class="t-decide" id="pair"><button type="button" class="t-btn t-btn--text" id="other">Ahora no</button><button type="button" class="t-btn t-btn--primary" id="primary">Continuar</button></div>
+	{:else}<button type="button" class="t-btn t-btn--primary t-btn--block" id="primary">Continuar</button>{/if}
+{/snippet}
 {#snippet textAction()}<button type="button" class="t-btn t-btn--text" id="text">Salir</button>{/snippet}
 {#snippet foot()}<div class="t-minifoot" id="foot"><div class="fl"><a href="#a" id="foot-link">Términos</a><a href="#b">Privacidad</a></div></div>{/snippet}
 

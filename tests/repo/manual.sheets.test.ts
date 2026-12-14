@@ -35,9 +35,10 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(inRow).toMatch(/class="t-actsheet"[\s\S]*Duplicar[\s\S]*Compartir[\s\S]*Ocultar[\s\S]*<hr \/>[\s\S]*class="danger"[\s\S]*Eliminar/);
 	});
 
-	it('says deleting is chosen in the menu of the row and confirmed with a dialog', () => {
-		expect(rules.join('\n')).toMatch(/Eliminar se elige en el menú de la fila y se confirma con un diálogo/);
-		expect(rows.find((row) => row[0] === 'Encima, diálogo')?.[1]).toMatch(/después de elegirlo en el menú de la fila/);
+	it('says deleting is in the menu of the row and at the end of its edit sheet, and both confirm with the same dialog', () => {
+		expect(rules.join('\n')).toMatch(/Eliminar está en el menú de la fila y, si el elemento tiene hoja de edición, también al final de ella\. En los dos lugares se confirma con el mismo diálogo/);
+		expect(rows.find((row) => row[0] === 'Encima, diálogo')?.[1]).toMatch(/después de elegirlo en el menú de la fila o al final de la hoja/);
+		for (const one of said) expect(one).not.toMatch(/Eliminar se elige en el menú de la fila/);
 	});
 
 	it('says in the states of a sheet that scrolling its content does not expand it, and when its height changes', () => {
@@ -84,5 +85,30 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(code).toMatch(/components\/Sheet\/Sheet\.svelte/);
 		expect(code).toMatch(/headAction=\{/);
 		expect(code).not.toMatch(/doneLabel|navigator\./);
+	});
+
+	it('shows a sheet that saves a photo, saving and rejected by the server, and says how it sends without JavaScript', () => {
+		const sheet = docs.sections.find((section) => section.id === 'sheet')!.blocks;
+		const ids = sheet.flatMap((block) => (block.type === 'demo' ? [block.id] : []));
+		expect(ids).toEqual(expect.arrayContaining(['save-photo', 'save-photo-busy', 'save-photo-rejected']));
+		const text = sheet.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+		expect(text).toMatch(/formulario nativo completo/);
+		expect(text).toMatch(/en un solo envío, también sin JavaScript/);
+		expect(text).toMatch(/mejora ese mismo envío con onsubmit/);
+		expect(text).toMatch(/la hoja o la sección se queda abierta, el error va bajo su campo, el foco vuelve a él y el check responde otra vez/);
+		const code = (id: string) => examples.find((one) => one.id === id)!.code;
+		for (const id of ['save-photo', 'save-photo-busy', 'save-photo-rejected']) {
+			expect(code(id), id).toMatch(/formaction="[^"]+"\s+formmethod="post"/);
+			expect(code(id), id).toMatch(/<Upload[\s\S]*name="foto"/);
+		}
+		expect(code('save-photo')).toMatch(/new FormData\(event\.currentTarget/);
+		expect(code('save-photo-busy')).toMatch(/\sbusy\s/);
+		expect(code('save-photo-rejected')).toMatch(/aria-invalid=\{error \? 'true'/);
+		expect(code('save-photo-rejected')).toMatch(/t-help t-help--error/);
+	});
+
+	it('says that the page behind an open layer stays still and is where it was once it closes', () => {
+		expect(rules.join('\n')).toMatch(/Mientras hay una capa abierta, la página de atrás queda quieta/);
+		expect(rules.join('\n')).toMatch(/Al cerrar la última capa, la página queda donde estaba/);
 	});
 });

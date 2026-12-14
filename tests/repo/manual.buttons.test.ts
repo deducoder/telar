@@ -1,0 +1,124 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { docs } from './playground/manual/docs/buttons';
+
+const file = (id: string) => fileURLToPath(new URL(`./playground/manual/docs/buttons/${id}.svelte`, import.meta.url));
+
+const section = (id: string) => docs.sections.find((one) => one.id === id);
+
+describe('the Buttons page of the manual says how many buttons of each hierarchy a screen or sheet carries', () => {
+	it('has a section «How many» right after «Hierarchies»', () => {
+		const ids = docs.sections.map((one) => one.id);
+		expect(ids[ids.indexOf('hierarchies') + 1]).toBe('how-many');
+		expect(section('how-many')).toMatchObject({ level: 2, title: 'How many' });
+	});
+
+	it('tells, for each type, how many go in a screen or sheet and what for', () => {
+		const table = section('how-many')!.blocks.find((block) => block.type === 'table');
+		expect(table).toEqual({
+			type: 'table',
+			head: ['Tipo', 'Cuántos, por pantalla u hoja', 'Para qué'],
+			rows: [
+				['Primaria', 'Una, como máximo', 'El siguiente paso. Si no hay uno claro, no hay primaria.'],
+				['Secundaria', 'Una, como máximo, y solo junto a la primaria', 'La otra respuesta de la misma decisión: forman el par.'],
+				['Terciaria', 'Las que hagan falta, de dos en dos como máximo por fila', 'Acciones sobre un dato (llamar, ver ubicación) o la otra respuesta cuando ya hay una secundaria en pantalla. Con más de dos juntas, una lista de acciones o un menú.'],
+				['De ícono, en la cabecera', 'Una sola, o una pastilla de dos', 'A la izquierda, lo de más valor; a la derecha, la alternativa.'],
+				['De ícono, en una tarjeta', 'Una', 'Los ajustes de la cosa misma (tarjeta de resumen).']
+			]
+		});
+	});
+
+	it('says that without a clear next step there is no primary, and that more than two tertiaries together are a list of actions or a menu', () => {
+		const text = JSON.stringify(section('how-many')!.blocks);
+		expect(text).toContain('Si no hay uno claro, no hay primaria.');
+		expect(text).toContain('Con más de dos juntas, una lista de acciones o un menú.');
+	});
+});
+
+describe('the Buttons page of the manual shows a sheet that follows the rule of how many buttons', () => {
+	it('draws the sheet in the section «How many» and says that buttons shown together measure the same', () => {
+		const blocks = section('how-many')!.blocks;
+		expect(blocks.some((block) => block.type === 'demo' && block.id === 'how-many' && block.piece === 'Button')).toBe(true);
+		expect(JSON.stringify(blocks)).toContain('Botones juntos siempre miden lo mismo.');
+	});
+
+	it('carries one primary, one secondary and a pair of small tertiaries', () => {
+		expect(existsSync(file('how-many'))).toBe(true);
+		const code = readFileSync(file('how-many'), 'utf8');
+		expect(code).toMatch(/<div class="t-sheet t-sheet--detail">/);
+		expect(code.match(/class="t-btn t-btn--primary/g)).toHaveLength(1);
+		expect(code.match(/class="t-btn t-btn--secondary/g)).toHaveLength(1);
+		expect(code.match(/class="t-btn t-btn--text t-btn--small"/g)).toHaveLength(2);
+		expect(code.match(/class="t-btn /g)).toHaveLength(4);
+	});
+});
+
+describe('the Buttons page of the manual shows the add button', () => {
+	it('draws it under a list and under a group, in a section of its own after the link', () => {
+		const ids = docs.sections.map((one) => one.id);
+		expect(ids[ids.indexOf('link') + 1]).toBe('add-button');
+		expect(section('add-button')).toMatchObject({ level: 2, title: 'Add button' });
+		const demos = section('add-button')!.blocks.flatMap((block) => (block.type === 'demo' ? [block.id] : []));
+		expect(demos).toEqual(['add-under-a-list', 'add-under-a-group']);
+		for (const id of demos) expect(readFileSync(file(id), 'utf8')).toContain('<div class="t-add">');
+	});
+
+	it('says that it goes centered everywhere and that it is not the primary of the screen', () => {
+		const text = JSON.stringify(section('add-button')!.blocks);
+		expect(text).toContain('Va centrado en todas partes.');
+		expect(text).toContain('No es la primaria de la pantalla');
+		expect(text).toContain('Nunca una secundaria a todo el ancho para agregar');
+		expect(text).toContain('Nunca el «+» alineado al borde del contenido');
+	});
+});
+
+describe('the Buttons page of the manual shows the bottom action', () => {
+	const states = ['bottom-action', 'bottom-action-quiet', 'bottom-action-busy', 'bottom-action-disabled'];
+
+	it('draws it normal, quiet, waiting and disabled over a list, in a section of its own after the floating action', () => {
+		const ids = docs.sections.filter((one) => one.level === 2).map((one) => one.id);
+		expect(ids[ids.indexOf('floating-action') + 1]).toBe('bottom-action');
+		expect(section('bottom-action')).toMatchObject({ level: 2, title: 'Bottom action' });
+		const demos = section('bottom-action')!.blocks.flatMap((block) => (block.type === 'demo' ? [block] : []));
+		// After its four states, the list that passes under it with the fade and the same list at its end, with the fade off (TELAR-354)
+		expect(demos.map((one) => one.id)).toEqual([...states, 'bottom-action-scroll', 'bottom-action-end']);
+		for (const demo of demos.filter((one) => states.includes(one.id))) {
+			expect(demo.screen).toBeGreaterThan(0);
+			const code = readFileSync(file(demo.id), 'utf8');
+			expect(code).toContain('<BottomAction');
+			expect(code).toContain('class="t-row"');
+		}
+		expect(readFileSync(file('bottom-action-quiet'), 'utf8')).toContain(' quiet');
+		expect(readFileSync(file('bottom-action-busy'), 'utf8')).toContain(' busy');
+		expect(readFileSync(file('bottom-action-disabled'), 'utf8')).toContain(' disabled');
+	});
+
+	it('says that it is the one primary of the screen, never 16 from the bottom and never on a band to the edge', () => {
+		const text = JSON.stringify(section('bottom-action')!.blocks);
+		expect(text).toContain('Es la única primaria de la pantalla');
+		expect(text).toContain('Nunca a 16 del fondo');
+		expect(text).toContain('Nunca sobre una franja que llega al borde');
+		expect(docs.which!.rows.some((row) => row[1].includes('Bottom action'))).toBe(true);
+	});
+});
+
+describe('the Buttons page of the manual marks the floating action as deprecated', () => {
+	it('says first that it is deprecated and when it is removed, and shows create in the header that replaces it', () => {
+		const [first, second] = section('floating-action')!.blocks;
+		expect(first).toMatchObject({ type: 'text' });
+		expect(JSON.stringify(first)).toContain('Obsoleto');
+		expect(JSON.stringify(first)).toContain('v0.12.0');
+		expect(second).toMatchObject({ type: 'demo', id: 'create-in-the-header' });
+		const code = readFileSync(file('create-in-the-header'), 'utf8');
+		expect(code).toMatch(/<header class="t-pagehead t-pagehead--tab">[\s\S]*<div class="t-headpill"[\s\S]*aria-label="Crear elemento"/);
+		expect(code).not.toContain('t-fab');
+	});
+
+	it('no longer gives it as what to use to create, and its rule says it is deprecated', () => {
+		const create = docs.which!.rows.find((row) => row[0].startsWith('Crear'))!;
+		expect(create[1]).toContain('cabecera');
+		expect(create[2]).toContain('Floating action');
+		expect(docs.rules!.find((rule) => rule.includes('flotante'))).toContain('obsoleto');
+	});
+});

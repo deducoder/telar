@@ -7,21 +7,12 @@ export const docs: Docs = {
 	layer: "Layer 2 · System",
 	sections: [
 		{
-			id: "photo-card-with-action",
+			id: "grid",
 			level: 2,
-			title: "Photo card with action",
+			title: "Grid",
 			blocks: [
-				{ type: 'text', text: "La de la cuadrícula, en dos columnas. Foto 1:1 para que la foto llame; el nombre reserva dos renglones para que el pie quede a la misma altura en toda la cuadrícula; el dato (como un precio) a la izquierda y la acción a la derecha. Las insignias van sobre la foto. Nunca tres columnas: el nombre no cabe y la acción se sale de la tarjeta." },
-				{ type: 'demo', id: "photo-card-with-action", piece: "CardSell" },
-			]
-		},
-		{
-			id: "wide-card",
-			level: 2,
-			title: "Wide card",
-			blocks: [
-				{ type: 'text', text: "Un elemento que vale por sí solo, como algo por tiempo limitado, arriba de las secciones. A todo el ancho, foto 3:2, nombre en un renglón y descripción hasta dos. Su acción va con texto (primario pequeño, 44) para que invite más que la de la cuadrícula. El encabezado de su sección puede decir hasta cuándo vale. Si son dos o más, pasan a la fila de destacados." },
-				{ type: 'demo', id: "wide-card", piece: "CardSell" },
+				{ type: 'text', text: "La base de un catálogo, sin límite de tarjetas (t-cardgrid): dos columnas iguales que pueden encoger, con 16 entre tarjetas en los dos sentidos, también en un teléfono de 320. Foto 1:1, nombre en la letra del texto hasta en dos líneas y descripción hasta en dos; las tarjetas de una fila miden lo mismo y lo que sobra queda sobre el precio. Con un número impar, la última queda sola en su columna, sin estirarse." },
+				{ type: 'demo', id: "grid", piece: "CardSell" },
 			]
 		},
 		{
@@ -29,8 +20,66 @@ export const docs: Docs = {
 			level: 2,
 			title: "Featured row",
 			blocks: [
-				{ type: 'text', text: "De 2 a 6 elementos que el producto quiere destacar, en una fila que se desliza bajo la tarjeta ancha. Tarjeta de 272, foto 4:3, nombre y descripción en un renglón cada uno, el pie de la cuadrícula. La siguiente tarjeta asoma para decir que hay más; se detiene en cada tarjeta y no avanza sola." },
+				{ type: 'text', text: "De 2 a 6 elementos que el negocio quiere empujar, en su propia sección antes de la base. La tarjeta destacada mide una vez y media la de la cuadrícula, con foto 1:1, y va en una fila que se desliza: la siguiente asoma para decir que hay más, se detiene en cada tarjeta y no avanza sola." },
 				{ type: 'demo', id: "featured-row", piece: "CardSell" },
+			]
+		},
+		{
+			id: "large-card",
+			level: 2,
+			title: "Large card",
+			blocks: [
+				{ type: 'text', text: "Un elemento que vale por sí solo, como el del día: una por pantalla, arriba de todo. Ocupa toda la columna con foto 1:1, y su texto va en una placa de la superficie dentro de la foto: el nombre, una descripción de hasta dos líneas que termina antes del botón, el precio y la acción de ícono." },
+				{ type: 'demo', id: "large-card", piece: "CardSell" },
+			]
+		},
+		{
+			id: "small-horizontal",
+			level: 2,
+			title: "Small horizontal",
+			blocks: [
+				{ type: 'text', text: "La de la cuadrícula cuando el texto decide y las fotos son irregulares, en una lista: foto cuadrada de 88 y 104 de alto. El nombre y la descripción van en una línea cada uno y, con el precio y la acción, ocupan el alto de la foto; los dos se cortan con «…» antes de la columna del botón." },
+				{ type: 'demo', id: "small-horizontal", piece: "CardSell" },
+			]
+		},
+		{
+			id: "featured-horizontal",
+			level: 2,
+			title: "Featured horizontal",
+			blocks: [
+				{ type: 'text', text: "La destacada cuando el texto decide: foto cuadrada de 136 y 152 de alto, nombre hasta en dos líneas y descripción en una. Varias van a todo el ancho en una fila que se desliza de una en una (CardRow con full): la tarjeta se detiene entera y debajo van los puntos (PageDots) que dicen en cuál se está." },
+				{ type: 'demo', id: "featured-horizontal", piece: "CardSell" },
+			]
+		},
+		{
+			id: "position-dots",
+			level: 2,
+			title: "Position dots",
+			blocks: [
+				{ type: 'text', text: "Solo en una fila que se desliza de una en una a todo el ancho (CardRow con full), como la de las horizontales destacadas: una fila así no deja ver cuántas hay ni en cuál se está. Debajo, centrados, van los puntos (PageDots): uno por tarjeta, y el de la tarjeta en pantalla es más largo y del color del texto. Siguen a la fila solos; no son botones, se cambia deslizando. Con una sola tarjeta no hay puntos, y la fila de destacados, donde asoma la siguiente, no los lleva." },
+				{ type: 'demo', id: "position-dots-first", piece: "PageDots" },
+				{ type: 'text', text: "En la última tarjeta, el punto largo es el último." },
+				{ type: 'demo', id: "position-dots-last", piece: "PageDots" },
+			]
+		},
+		{
+			id: "marks",
+			level: 2,
+			title: "Marks",
+			blocks: [
+				{ type: 'text', text: "Sobre la foto va, en la esquina de arriba al inicio y a 8 en todos los tamaños, una sola marca (t-card-tag): lo que cambia de un elemento a otro y no merece su propia sección, que es el tiempo que le queda y su descuento. Antes de empezar, el estado Programado (Badge con status scheduled) con su reloj y su hora de inicio, sin agregar y con el precio apagado (is-off). En curso, TimeLeft: una insignia neutral con reloj que dice hasta cuándo y que el lector de pantalla trata como temporizador; al llegar al umbral del producto pasa a aviso y se anuncia una sola vez. Terminado, la insignia queda apagada y sin ícono, sin agregar y con el precio apagado. Con descuento, una insignia de acento sin ícono con su valor, y el precio anterior tachado (s) cuando lo hay. Con tiempo y descuento a la vez se marca el tiempo, y el descuento se lee en el precio tachado. Toda marca es sólida sobre la foto y su texto tiene contraste AA sobre su fondo, en tema claro y oscuro." },
+				{ type: 'demo', id: "marks", piece: "CardSell" },
+				{ type: 'text', text: "No se marca lo que puede nombrarse como sección, apartado o pantalla: destacados, favoritos, temporada, nuevos. Va en su propia sección, con su título." },
+			]
+		},
+		{
+			id: "shapes-and-families",
+			level: 2,
+			title: "Shapes and families",
+			blocks: [
+				{ type: 'text', text: "La forma la elige el contenido y el tamaño, cuánto se quiere empujar." },
+				{ type: 'table', head: ["Forma", "Cuándo"], rows: [["Vertical", "Cuando la foto decide."], ["Horizontal", "Cuando el texto decide y las fotos son irregulares."], ["Sin foto", "Ya no es tarjeta: es una fila (t-row)."]] },
+				{ type: 'table', head: ["Familia", "Tamaños", "Cuántas"], rows: [["Base", "Cuadrícula y horizontal chica", "Sin límite"], ["Destacadas", "Destacada y horizontal destacada", "De 2 a 6, en su propia sección antes de la base"], ["Grande", "Grande", "Una por pantalla"]] },
 			]
 		},
 		{
@@ -38,9 +87,18 @@ export const docs: Docs = {
 			level: 2,
 			title: "In a screen",
 			blocks: [
-				{ type: 'text', text: "Orden de una pantalla que destaca elementos: la tarjeta ancha, los destacados y después las secciones en cuadrícula." },
+				{ type: 'text', text: "Orden de una pantalla que empuja elementos: grande, destacadas y base. Cada nivel es opcional. Una sección usa una sola forma y un solo tamaño." },
+			]
+		},
+		{
+			id: "text-limits",
+			level: 2,
+			title: "Text limits",
+			blocks: [
+				{ type: 'text', text: "Para el producto: el nombre hasta 30 caracteres para leerse entero y 40 como máximo; la descripción hasta 28 y 75 como máximo. Lo que no cabe se corta con «…» al final de sus líneas." },
+				{ type: 'table', head: ["Tamaño", "Nombre", "Descripción"], rows: [["Cuadrícula", "2 líneas", "2 líneas"], ["Destacada", "2 líneas", "2 líneas"], ["Grande", "2 líneas", "2 líneas, antes del botón"], ["Horizontal chica", "1 línea, antes del botón", "1 línea, antes del botón"], ["Horizontal destacada", "2 líneas", "1 línea, antes del botón"]] },
 			]
 		},
 	],
-	rules: ["En la cuadrícula (t-card--sell) el nombre reserva dos renglones y se corta con puntos suspensivos al tercero; el pie queda a la misma altura en toda la cuadrícula.", "Una sola familia: foto con 6 de margen y radio 22 dentro de la tarjeta de 28, nombre 20/28 en voz de título, dato a la izquierda y acción a la derecha.", "Proporción por forma: cuadrícula 1:1, ancha 3:2, destacados 4:3.", "La acción es el botón de icono primario de 44; solo la tarjeta ancha la lleva con texto.", "Lo que no está disponible pierde su acción y su dato pasa a muted; la insignia lo dice sobre la foto.", "Ninguna tarjeta ni fila avanza sola."]
+	rules: ["Nunca el punto actual del mismo tamaño, solo más oscuro: depende solo del color y casi no se nota el movimiento. El actual cambia de forma.", "Una sola familia: 8 de margen dentro de la tarjeta de 28, foto concéntrica de radio 20, texto a 20 del borde, nombre en la letra del texto (500 16/24), dato a la izquierda y acción a la derecha.", "La acción de toda tarjeta es el botón de ícono primario de 44.", "Lo que no está disponible pierde su acción y su dato pasa a muted; la insignia lo dice sobre la foto.", "Ninguna tarjeta ni fila avanza sola.", "Una marca por tarjeta como máximo.", "Nunca el descuento en lugar del tiempo cuando hay los dos: nada avisaría que se acaba.", "Nunca una pieza nueva ni colores fuera de los tokens para las marcas; nunca el descuento en verde, que ya dice «Hecho», ni el tiempo en añil, que se confunde con la acción.", "Nunca una horizontal chica de 120 con foto de 104: casi no se distingue de la destacada.", "Nunca una horizontal chica con el nombre en dos líneas: deja más aire abajo que arriba.", "Nunca una horizontal chica sin descripción: la descripción cabe en su tamaño.", "Nunca una horizontal destacada angostada para que asome la siguiente: de la descripción solo se ve la primera palabra.", "Nunca la acción con texto en la destacada o en la grande: se amontona y agrupa la descripción en un bloque.", "Nunca una descripción que pasa por encima de la acción: deja un espacio negativo extraño junto al botón."]
 };

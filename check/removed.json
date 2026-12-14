@@ -1,4 +1,9 @@
 {
 	"Sheet.action": { "replacedBy": "doneLabel (with onsubmit or formaction)", "removedIn": "0.7.0" },
-	"Sheet.headerEnd": { "replacedBy": "the body of the sheet or the menu of the row of the item", "removedIn": "0.7.0" }
+	"Sheet.headerEnd": { "replacedBy": "the body of the sheet or the menu of the row of the item", "removedIn": "0.7.0" },
+	"t-iconbtn--solid": { "replacedBy": "t-iconbtn--primary t-iconbtn--large", "removedIn": "0.11.0" },
+	"t-group > t-field": { "replacedBy": "the field loose or in a card (t-card)", "removedIn": "0.11.0" },
+	"RangeField": { "changed": "0.11.0" },
+	"FlowScreen": { "changed": "0.11.0" },
+	"Dialog.cancelLabel": { "retyped": true }
 }

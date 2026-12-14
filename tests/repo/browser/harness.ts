@@ -41,8 +41,12 @@ export const refuseCamera = (target: Page | BrowserContext): Promise<void> =>
 		MediaDevices.prototype.getUserMedia = () => Promise.reject(new DOMException('The person said no', 'NotAllowedError'));
 	});
 
-/** Whether the animations that end, those of a layer that enters among them, have ended. It runs in the page. */
-export const atRest = () => document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== 'running');
+/**
+ * Whether the animations that end, those of a layer that enters among them, have ended. It runs in the page. One that follows the scroll
+ * instead of the clock, as the fade under the bars at the bottom, runs as long as its page and is at rest whenever the page does not move.
+ */
+export const atRest = () =>
+	document.getAnimations().every((one) => one.timeline !== document.timeline || one.effect?.getTiming().iterations === Infinity || one.playState !== 'running');
 
 function startBrowser(engine: Engine): Promise<Browser> {
 	browsers[engine] ??=
@@ -165,6 +169,8 @@ export class FixturePage {
 	async scrollTo(y: number): Promise<void> {
 		await this.raw.evaluate((to) => window.scrollTo(0, to), y);
 		await this.raw.waitForFunction((to) => Math.abs(window.scrollY - to) < 1, y);
+		// What follows the scroll, as the fade under the bars at the bottom, takes it in the frames the page draws after it
+		await this.raw.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 	}
 
 	/**
@@ -328,7 +334,8 @@ async function openPage(query: Record<string, string>, options: OpenOptions): Pr
 	const base = vite.url;
 	const params = new URLSearchParams({ ...props, ...query, ...(askTheme ? { theme } : {}) });
 	await page.goto(`${base}?${params}`);
-	await page.waitForSelector('html[data-ready="1"]');
+	// Attached, not visible: an open layer fixes the body, and an `html` with nothing in its flow has no height
+	await page.waitForSelector('html[data-ready="1"]', { state: 'attached' });
 	// A layer a fixture mounts open plays its entrance: the page is at rest once those animations end.
 	await page.waitForFunction(atRest);
 	// The families load when the page first draws their text

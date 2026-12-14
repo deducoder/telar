@@ -1,0 +1,75 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { afterAll, describe, expect, it } from 'vitest';
+import { chromium, devices, webkit, type Browser } from 'playwright';
+import { currentEngine } from '../tests/repo/browser/harness';
+
+const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
+const css = read('../dist/tokens.css') + read('./telar.css');
+
+let browser: Browser | undefined;
+afterAll(() => browser?.close());
+
+/** A page with no script at all: what a product's server sends before, or without, its JavaScript. */
+async function open(theme: 'light' | 'dark') {
+	const engine = currentEngine();
+	browser ??= await (engine === 'webkit' ? webkit : chromium).launch();
+	const context = await browser.newContext({ ...(engine === 'webkit' ? devices['iPhone 13'] : {}), viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+	const page = await context.newPage();
+	await page.route('http://telar.test/**', (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: `<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>${css}</style></head><body style="margin:0">
+<div class="telar" data-theme="${theme}" style="height:100vh;background:var(--surface)">
+	<button type="button" id="ask" popovertarget="confirm">Eliminar</button>
+	<div class="t-veil" id="veil" style="display:none"></div>
+	<div popover id="confirm" class="t-dialog" role="alertdialog">
+		<h4>¿Eliminar Sección uno?</h4>
+		<p>Se elimina para siempre.</p>
+		<div class="t-decide">
+			<button type="button" class="t-btn t-btn--text" popovertarget="confirm" popovertargetaction="hide">Cancelar</button>
+			<button type="button" class="t-btn t-btn--destructive">Eliminar</button>
+		</div>
+	</div>
+</div></body></html>`
+		})
+	);
+	await page.goto('http://telar.test/sheet');
+	return { page, context };
+}
+
+describe('a confirmation dialog as a popover, without JavaScript', () => {
+	for (const theme of ['light', 'dark'] as const) {
+		it(`is hidden until its button opens it, then is the dialog of Telar over its veil, and Cancel and Escape close it (${theme})`, async () => {
+			const { page, context } = await open(theme);
+			try {
+				const shown = () => page.locator('#confirm').evaluate((dialog) => dialog.getBoundingClientRect().width > 0);
+				expect(await shown()).toBe(false);
+				await page.click('#ask');
+				const found = await page.locator('#confirm').evaluate((dialog) => {
+					const box = dialog.getBoundingClientRect();
+					const style = getComputedStyle(dialog);
+					const veil = getComputedStyle(document.getElementById('veil')!).backgroundColor;
+					const answers = [...dialog.querySelectorAll('.t-decide > button')].map((one) => Math.round(one.getBoundingClientRect().width));
+					return {
+						width: Math.round(box.width),
+						left: Math.round(box.left),
+						middle: Math.round(box.top + box.height / 2),
+						frame: [style.borderTopWidth, style.backgroundColor === getComputedStyle(dialog.parentElement!).backgroundColor, style.color === getComputedStyle(dialog.parentElement!).color],
+						backdrop: getComputedStyle(dialog, '::backdrop').backgroundColor === veil,
+						same: answers[0] === answers[1]
+					};
+				});
+				expect(found).toEqual({ width: 342, left: 24, middle: 422, frame: ['0px', true, true], backdrop: true, same: true });
+				await page.click('#confirm .t-btn--text');
+				expect(await shown()).toBe(false);
+				await page.click('#ask');
+				expect(await shown()).toBe(true);
+				await page.keyboard.press('Escape');
+				expect(await shown()).toBe(false);
+			} finally {
+				await context.close();
+			}
+		}, 60000);
+	}
+});

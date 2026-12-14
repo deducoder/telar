@@ -11,6 +11,14 @@ describe('telar.css pieces from the canvas', () => {
 	const expected = Object.keys(scopes);
 	const found = [...new Set([...css.matchAll(/\.(t-[a-z0-9_-]*[a-z0-9])/g)].map((match) => match[1]))].sort();
 
+	it('has no solid icon button, removed in v0.11.0: a large primary icon button is the one', () => {
+		expect(css).not.toContain('t-iconbtn--solid');
+	});
+
+	it('gives a field inside a group no style of its own, removed in v0.11.0: a field goes loose or in a card', () => {
+		expect(css).not.toContain('.t-group>.t-field');
+	});
+
 	it('has the same .t-* pieces as the canvas', () => {
 		expect(found).toEqual(expected);
 	});
@@ -52,27 +60,113 @@ describe('telar.css pieces from the canvas', () => {
 		);
 	});
 
-	// The tests of behavior run in one theme, so what dark draws apart from its tokens is checked here, rule by rule
-	it('draws in dark apart from the tokens only its color scheme, the QR tile without shadow and the outlines of dialog, sheets and the bottom button of a flow', () => {
-		expect(css.match(/\.telar\[data-theme="dark"\][^{]*\{[^}]*\}/g)).toEqual([
-			'.telar[data-theme="dark"]{color-scheme:dark}',
-			'.telar[data-theme="dark"] .t-qrtile{box-shadow:none}',
-			'.telar[data-theme="dark"] .t-dialog{box-shadow:inset 0 0 0 1px var(--line)}',
-			'.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet){box-shadow:inset 0 0 0 1px var(--line)}',
-			'.telar[data-theme="dark"] .t-flowscreen.is-scrolled .t-flow-bottom>.t-btn--primary{box-shadow:0 0 0 1px var(--line)}'
-		]);
+	// The tests of behavior run in one theme, so what dark draws apart from its tokens is checked here, rule by rule: it is set
+	// in each of the four places of a mode, beside the color scheme, and the pieces read it from there
+	it('draws in dark apart from the tokens only its color scheme, the QR tile without its outline and the outlines of dialog and sheets', () => {
+		const light = 'color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none}';
+		const dark = 'color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line)}';
+		expect(css).toContain(`.telar{background:var(--surface);color:var(--text);${light}`);
+		expect(css).toContain(`.telar[data-theme="dark"]{${dark}`);
+		expect(css).toContain(`.telar[data-theme="light"]{${light}`);
+		expect(css).toContain(`[data-theme="dark"] .telar:not([data-theme]){${dark}`);
+		expect(css).toContain(`@media (prefers-color-scheme:dark){.telar:not([data-theme]):not([data-theme] *){${dark}}`);
+		expect(css).toContain(`[data-theme="dark"] [data-theme="light"] .telar:not([data-theme]){${light}`);
+		expect(css.match(/\.telar\[data-theme="dark"\][^{]*\{[^}]*\}/g)).toEqual([`.telar[data-theme="dark"]{${dark}`]);
+		expect(css).toContain('.t-qrtile{box-shadow:var(--t-qr-outline)}');
+		expect(css).toContain('.t-dialog{box-shadow:var(--t-dark-outline)}');
+		expect(css).toContain('@media (min-width:1024px){:is(.t-sheet,.t-actsheet){box-shadow:var(--t-dark-outline)}}');
+	});
+
+	it('gives a .telar with no data-theme of its own the color scheme of the nearest ancestor with a mode, else of the system, in the places of tokens.css', () => {
+		expect(css).toContain('[data-theme="dark"] .telar:not([data-theme]){color-scheme:dark;');
+		expect(css).toContain('@media (prefers-color-scheme:dark){.telar:not([data-theme]):not([data-theme] *){color-scheme:dark;');
+		expect(css).toContain('[data-theme="dark"] [data-theme="light"] .telar:not([data-theme]){color-scheme:light;');
 	});
 
 	it('keeps the dark outline only on the dialog and on the sheets of desktop', () => {
-		expect(css).toContain('.telar[data-theme="dark"] .t-dialog{box-shadow:inset 0 0 0 1px var(--line)}');
-		expect(css).toContain('@media (min-width:1024px){.telar[data-theme="dark"] :is(.t-sheet,.t-actsheet){box-shadow:inset 0 0 0 1px var(--line)}}');
+		expect(css).toContain('.t-dialog{box-shadow:var(--t-dark-outline)}');
+		expect(css).toContain('@media (min-width:1024px){:is(.t-sheet,.t-actsheet){box-shadow:var(--t-dark-outline)}}');
 		expect(css).not.toContain('::after{box-shadow');
+	});
+
+	it('keeps the bars of a tab screen 24 from the bottom, just above the home bar of an iPhone, and 24 above the toolbar of Safari on the iPhone', () => {
+		expect(css).toContain('.t-tabbar-wrap{position:fixed;left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:max(24px,env(safe-area-inset-bottom,0px));');
+		expect(css).toContain('.t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(24px,env(safe-area-inset-bottom,0px)))}');
+		expect(css).toContain('calc(var(--t-clear) + max(24px,env(safe-area-inset-bottom,0px)))');
+		expect(css).toContain('@supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-tabbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}.t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(8px,env(safe-area-inset-bottom,0px)))}.t-screen-body{padding-bottom:calc(var(--t-clear) + max(8px,env(safe-area-inset-bottom,0px)))}}}');
+	});
+
+	it('slides a row of pills that do not fit from edge to edge, keeping the margin of the page for its first and last pills', () => {
+		expect(css).toContain('.t-pills--scroll{display:flex;gap:8px;margin-inline:-16px;padding-inline:16px;overflow-x:auto;scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}');
+		expect(css).toContain('.t-pills--scroll>.t-pill{flex:none}');
+		expect(css).toContain('.t-pills--follow{position:sticky;top:0;z-index:1;padding-block:8px;background:var(--surface)}');
+		expect(css).toContain('.t-pills--follow>.t-pill{text-decoration:none}');
+	});
+
+	it('puts the two actions of a page in one pill, each half answering on its own over its veil, and cuts a long title before it', () => {
+		expect(css).toContain('.t-pagehead--tab>h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}');
+		expect(css).toContain('.t-headpill{display:flex;align-items:center;flex:none;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent)}');
+		expect(css).toContain('.t-headpill>.t-iconbtn,.t-headpill>*>.t-iconbtn{width:48px}');
+		expect(css).toContain('.t-headpill>.t-iconbtn:first-child,.t-headpill>:first-child>.t-iconbtn{padding-left:4px}');
+		expect(css).toContain('.t-headpill>.t-iconbtn:not(:first-child),.t-headpill>:not(:first-child)>.t-iconbtn{padding-right:4px}');
+	});
+
+	it('lays selling cards in a grid of two equal columns 16 apart, with the name in the sans of the text', () => {
+		expect(css).toContain('.t-cardgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}');
+		expect(css).toContain('.t-card--photo>h4{margin:14px 14px 0;font:500 16px/24px var(--font-text)}');
+		expect(css).toContain('.t-card--sell{padding:8px}');
+		expect(css).toContain('.t-card--feature{flex:none;width:calc((100% - 16px) / 2 * 1.5)}');
+		expect(css).toContain('.t-card--side>.t-card-ph{flex:none;width:136px}');
+		expect(css).toContain('.t-card--side-sm>.t-card-ph{width:88px}');
+		expect(css).toContain('.t-card-plate{position:absolute;left:16px;right:16px;bottom:16px;padding:8px;border-radius:calc(var(--radius-block) - 16px);background:var(--surface-alt)}');
+	});
+
+	it('slides a full-width row one card at a time and draws its position dots under it', () => {
+		expect(css).toContain('.t-cardrow.t-cardrow--full{gap:32px;scroll-snap-stop:always}');
+		expect(css).toContain('.t-dots>span[aria-current="true"]{background:var(--text);clip-path:inset(0 0 0 0 round 4px)}');
+		expect(css).toContain('.t-dots>span[aria-current="true"]~span{translate:12px 0}');
+		expect(css).toContain('@media (prefers-reduced-motion:reduce){.t-dots>span{transition:none}}');
+	});
+
+	it('tints the circle of a status screen with the tone of its status', () => {
+		expect(css).toContain('.t-statehead--muted>.ico{background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text-muted)}');
+		for (const tone of ['warning', 'success', 'danger']) expect(css).toContain(`.t-statehead--${tone}>.ico{background:color-mix(in srgb,var(--${tone}) 12%,transparent);color:var(--${tone})}`);
+	});
+
+	it('puts the status of a detail sheet in its head and frames its content with 24 above and below', () => {
+		expect(css).toContain('.t-sheet-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}');
+		expect(css).toContain('.t-sheet-sub{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}');
+		expect(css).toContain('.t-sheet--detail>.t-sheet-head{margin-bottom:8px}');
+	});
+
+	it('reads a place small and puts its two actions under it as a pair of small tertiaries, 12 below', () => {
+		expect(css).toContain('.t-place{display:flex;flex-direction:column;gap:12px}');
+		expect(css).toContain('.t-place-text{display:flex;flex-direction:column;font:400 15px/22px var(--font-text)}');
+		expect(css).toContain('.t-place-text>small{font:400 13px/18px var(--font-text);color:var(--text-muted)}');
+		expect(css).toContain('.t-place>.t-decide{padding-top:0}');
+	});
+
+	it('opens a confirmation dialog as a popover without JavaScript, with the box of the dialog over the veil', () => {
+		expect(css).toContain('.t-dialog[popover]{bottom:auto;width:auto;height:auto;border:0;overflow:visible;color:inherit}');
+		expect(css).toContain('.t-dialog[popover]:not(:popover-open){display:none}');
+		expect(css).toContain('.t-dialog[popover]::backdrop{background:var(--veil)}');
+	});
+
+	it('puts delete at the end of a sheet, 24 under what is above it, with its reason centered under it', () => {
+		expect(css).toContain('.t-sheet-delete{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}');
+		expect(css).toContain('.t-sheet-delete>.t-help{text-align:center;justify-content:center}');
+	});
+
+	it('draws the overview card with its name in sans and its three figures in equal columns, each under its label', () => {
+		expect(css).toContain(':is(.t-card--compact,.t-card--overview) .t-card-head h4{font:500 16px/22px var(--font-text)}');
+		expect(css).toContain('.t-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0}');
+		expect(css).toContain('.t-figs dd{margin:0;font:500 24px/32px var(--font-text);color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}');
 	});
 
 	it('draws the date and the time fields like any other input, which Safari on the iPhone does not do on its own', () => {
 		expect(css).toContain('.t-input[type="date"]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;text-align:left}');
 		expect(css).toContain('.t-input[type="date"]::-webkit-date-and-time-value{text-align:left;min-height:24px}');
-		expect(css).toContain('.t-range input[type="time"]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;max-width:100%;text-align:left}');
+		expect(css).toContain('.t-range input:is([type="time"],[type="date"]){-webkit-appearance:none;appearance:none;display:flex;align-items:center;max-width:100%;text-align:left}');
 		expect(css).toContain('.t-range input[type="time"]::-webkit-date-and-time-value{text-align:left;min-height:24px}');
 	});
 
@@ -162,9 +256,19 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toMatch(/\.t-grip\{[^}]*width:44px;height:44px;[^}]*color:var\(--text-muted\)/);
 		expect(css).toContain('.t-dl>.t-srow{');
 		expect(css).toContain('.t-srow>.t-dl-row{flex:1;');
+		expect(css).toContain('.t-dl-row>.t-ico{width:20px;height:20px;margin-left:auto;');
+		expect(css).toContain('.t-ident--logo :is(.t-ident-img,.t-upload .img){object-fit:contain;padding:16px;background:var(--surface-alt)}');
 		expect(css).toMatch(/\.t-rep-row>\.t-affix\{[^}]*width:96px/);
 		expect(css).toContain('.t-rep>.t-help--error{');
-		expect(css).toContain('.t-rep>.t-btn{width:100%;');
+		// Its add button is no longer a full-width secondary: it is the add button of Telar (t-add), centered under the list
+		expect(css).not.toContain('.t-rep>.t-btn{width:100%;');
+	});
+
+	it('has the place of the notice under the title of a flow screen, 8 under what is above it, apart from the letter of the subtitle', () => {
+		expect(scopes['t-flow-notice']).toBe('public');
+		expect(css).toContain('.t-flow-notice{margin-top:8px}');
+		expect(css).toContain('.t-flow-head>p{margin:8px 0 0;');
+		expect(css).not.toMatch(/\.t-flow-head p\{/);
 	});
 
 });

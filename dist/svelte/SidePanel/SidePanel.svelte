@@ -178,7 +178,7 @@
 	</div>
 	{#if status}{@render status()}{/if}
 	<div class="t-sidepanel-body">{@render children()}</div>
-	{#if actions}<div class="t-sidepanel-acts">{@render actions()}</div>{/if}
+	{#if actions}<div class="t-sidepanel-acts t-decide">{@render actions()}</div>{/if}
 {/snippet}
 
 {#snippet confirmDialog()}
@@ -219,8 +219,11 @@
 		{#if confirmation}
 			<h4 id="{uid}-ctitle">{confirmation.title}</h4>
 			<p id="{uid}-cmessage">{confirmation.message}</p>
-			<button type="button" class="t-btn t-btn--block {confirmation.destructive ? 't-btn--destructive' : 't-btn--primary'}" data-initial={confirmation.destructive ? undefined : ''} onclick={confirmIt}>{confirmation.confirmLabel}</button>
-			<button type="button" class="t-btn t-btn--text" data-initial={confirmation.destructive ? '' : undefined} onclick={cancelConfirmation}>{confirmation.cancelLabel}</button>
+			<!-- The answers of Dialog: the decision pair, Back first and the one that confirms last -->
+			<div class="t-decide">
+				<button type="button" class="t-btn t-btn--text" data-initial={confirmation.destructive ? '' : undefined} onclick={cancelConfirmation}>{confirmation.cancelLabel}</button>
+				<button type="button" class="t-btn {confirmation.destructive ? 't-btn--destructive' : 't-btn--primary'}" data-initial={confirmation.destructive ? undefined : ''} onclick={confirmIt}>{confirmation.confirmLabel}</button>
+			</div>
 		{/if}
 	</Layer>
 {:else if wide.current}
@@ -229,10 +232,10 @@
 	</aside>
 	{@render confirmDialog()}
 {:else}
-	<Sheet bind:open {title} subtitle={time} {closeLabel} {busy} {onclose} internalHeadEnd={tablet.current ? viewButton : undefined}>
-		{#if status}{@render status()}{/if}
+	<!-- A detail sheet: its status goes first in the detail line of its head, and its content is framed with 24 above and below -->
+	<Sheet bind:open {title} subtitle={time} {closeLabel} {busy} {onclose} internalHeadEnd={tablet.current ? viewButton : undefined} internalHeadStatus={status} internalDetail>
 		{@render children()}
-		{#if actions}<div class="t-sidepanel-acts">{@render actions()}</div>{/if}
+		{#if actions}<div class="t-sidepanel-acts t-decide">{@render actions()}</div>{/if}
 	</Sheet>
 	{@render confirmDialog()}
 {/if}

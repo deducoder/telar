@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, tick, unmount } from 'svelte';
 import Sheet from '../Sheet.svelte';
 
@@ -140,6 +140,23 @@ describe('Sheet', () => {
 		expect(onsubmit).toHaveBeenCalledTimes(1);
 	});
 
+	it('lets a button of the body with its own formaction submit natively, and keeps onsubmit for the check', () => {
+		const onsubmit = vi.fn();
+		const own = createRawSnippet(() => ({ render: () => '<button type="submit" class="own" formaction="/remove">Remove</button>' }));
+		show({ doneLabel: 'Save', onsubmit, children: own });
+		const form = sheet().querySelector('form')!;
+		let prevented: boolean | undefined;
+		form.addEventListener('submit', (event) => {
+			prevented = event.defaultPrevented;
+			event.preventDefault();
+		});
+		form.requestSubmit(sheet().querySelector('.own') as HTMLButtonElement);
+		expect([onsubmit.mock.calls.length, prevented]).toEqual([0, false]);
+		(sheet().querySelector('.t-iconbtn--primary') as HTMLButtonElement).click();
+		flushSync();
+		expect(onsubmit).toHaveBeenCalledTimes(1);
+	});
+
 	it('closes with the X and with Escape', () => {
 		const { onclose } = show();
 		(sheet().querySelector('.t-sheet-head button') as HTMLElement).click();
@@ -190,14 +207,14 @@ describe('Sheet', () => {
 		expect(dialog.querySelector('h4')?.textContent).toBe('Discard changes?');
 		expect(dialog.style.zIndex).toBe('');
 		expect(sheet().style.zIndex).toBe('');
-		const [discard, keep] = Array.from(dialog.querySelectorAll<HTMLElement>('button'));
+		const [keep, discard] = Array.from(dialog.querySelectorAll<HTMLElement>('button'));
 		keep.click();
 		flushSync();
 		expect(onclose).not.toHaveBeenCalled();
 		expect(sheets()).toHaveLength(1);
 		escape();
 		await tick();
-		(document.querySelector('[role="alertdialog"] button') as HTMLElement).click();
+		(document.querySelector('[role="alertdialog"] .t-decide > button:last-child') as HTMLElement).click();
 		flushSync();
 		void discard;
 		expect(onclose).toHaveBeenCalledTimes(1);
@@ -379,7 +396,7 @@ describe('Sheet', () => {
 		const dialog = document.querySelector('[role="alertdialog"]') as HTMLElement;
 		expect(dialog.querySelector('h4')?.textContent).toBe('¿Descartar los cambios?');
 		expect(dialog.querySelector('p')?.textContent).toBe('Los cambios que no guardaste se perderán.');
-		expect(Array.from(dialog.querySelectorAll('button')).map((button) => button.textContent?.trim())).toEqual(['Descartar', 'Seguir editando']);
+		expect(Array.from(dialog.querySelectorAll('button')).map((button) => button.textContent?.trim())).toEqual(['Seguir editando', 'Descartar']);
 	});
 
 	it('is a centered panel of 560 from 1024 up', () => {
@@ -718,5 +735,83 @@ describe('The action in the head of a sheet', () => {
 		expect(button.getAttribute('aria-disabled')).toBeNull();
 		button.click();
 		expect(share.onclick).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe('A save the server rejects', () => {
+	// jsdom does not scroll: the focus goes as `focusField` gives it, which scrolls the field into view. The sheet still scrolls
+	// the field a frame, or half a second, after a test ends, so they are set once and stay: each file has its own jsdom
+	beforeAll(() => {
+		Element.prototype.scrollIntoView = () => {};
+		Element.prototype.scrollBy = () => {};
+	});
+
+	const frame = () => new Promise((done) => requestAnimationFrame(done));
+	const field = (id: string, mark = '') =>
+		createRawSnippet(() => ({ render: () => `<div class="t-field"><input id="${id}" class="t-input${mark}" name="${id}" aria-label="${id}" /></div>` }));
+	const open = (props: Record<string, unknown>) => {
+		const state = $state<Record<string, unknown>>({ open: true, closeLabel: 'Close', doneLabel: 'Save', onsubmit: () => {}, ...props });
+		mounted.push(mount(Sheet, { target: document.body, props: state }));
+		flushSync();
+		return state;
+	};
+	const section = (id: string) => {
+		show({ title: 'Base', doneLabel: 'Save', onsubmit: () => {} });
+		return open({ section: true, title: 'Hours', doneLabel: 'Ready', children: field(id) });
+	};
+	const checkOf = () => head().querySelector('.t-iconbtn--primary') as HTMLButtonElement;
+	/** The product saves: the sheet is busy, then not, and the server's error goes under the field while it saves (`during`),
+	 * right after (`after`, as SvelteKit's `update()` does) or not at all (`never`). The sheet decides a frame later. */
+	const save = async (state: Record<string, unknown>, id: string, mark: 'during' | 'after' | 'never' = 'during') => {
+		// The sheet has opened and given the focus to its first control before anyone saves
+		await tick();
+		await frame();
+		const reject = () => document.getElementById(id)!.setAttribute('aria-invalid', 'true');
+		checkOf().click();
+		state.busy = true;
+		flushSync();
+		if (mark === 'during') reject();
+		state.busy = false;
+		await Promise.resolve();
+		if (mark === 'after') reject();
+		flushSync();
+		await frame();
+		flushSync();
+	};
+
+	it('keeps the sheet open, gives the focus to the field with the error and lets the check answer again', async () => {
+		const state = open({ title: 'Dish', children: field('dish') });
+		await save(state, 'dish');
+		expect(sheets()).toHaveLength(1);
+		expect(document.activeElement?.id).toBe('dish');
+		expect(checkOf().getAttribute('aria-disabled')).toBeNull();
+	});
+
+	it('keeps a section open instead of going back to its sheet, with the focus on the field with the error', async () => {
+		const state = section('hours');
+		await save(state, 'hours');
+		expect(title()).toBe('Hours');
+		expect(document.activeElement?.id).toBe('hours');
+		expect(checkOf().getAttribute('aria-disabled')).toBeNull();
+	});
+
+	it('goes back from a section whose save is not rejected, as before', async () => {
+		const state = section('hours');
+		await save(state, 'hours', 'never');
+		expect(title()).toBe('Base');
+	});
+
+	it('keeps a section open when the product puts the error after it stops being busy, as SvelteKit does with `update()`', async () => {
+		const state = section('hours');
+		await save(state, 'hours', 'after');
+		expect(title()).toBe('Hours');
+		expect(document.activeElement?.id).toBe('hours');
+	});
+
+	it('gives the focus to the field with the error of a sheet that opens with it, as a page the server sent back', async () => {
+		open({ title: 'Dish', children: field('dish', ' is-error') });
+		await tick();
+		await frame();
+		expect(document.activeElement?.id).toBe('dish');
 	});
 });

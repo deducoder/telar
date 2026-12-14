@@ -85,7 +85,7 @@ describe('README says how a product installs and uses Telar', () => {
 	});
 
 	it('shows the install of the tag that is current and how a CI loads the deploy key before npm ci', () => {
-		expect(install).toContain('telar.git#v0.10.0');
+		expect(install).toContain('telar.git#v0.11.0');
 		expect(install).toMatch(/webfactory\/ssh-agent@/);
 		expect(install).toContain('ssh-private-key: ${{ secrets.TELAR_DEPLOY_KEY }}');
 		const workflow = install.slice(install.indexOf('webfactory/ssh-agent@'));
@@ -461,11 +461,12 @@ describe('README says how a sheet ends and where the actions of its item go', ()
 describe('README says how the wide photo card works', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 
-	it('names its classes, its photo, its lines and its text button', () => {
+	it('names its classes, its photo, its plate, its lines and its icon button', () => {
 		expect(readme).toContain('`t-card--wide`');
 		expect(readme).toContain('`t-card-desc`');
-		expect(readme).toContain('foto 3:2');
-		expect(readme).toContain('`t-btn t-btn--primary t-btn--small`');
+		expect(readme).toContain('ocupa toda la columna con foto 1:1');
+		expect(readme).toContain('`t-card-plate`, a 16 de los bordes');
+		expect(readme).toContain('el botón de icono de su acción');
 	});
 
 	it('says that with two or more items to highlight the product uses the featured row instead', () => {
@@ -483,9 +484,8 @@ describe('README says how the featured photo card works', () => {
 
 	it('names its class, its width, its photo, its lines and the foot of the grid', () => {
 		expect(readme).toContain('`t-card--feature`');
-		expect(readme).toContain('mide 272 de ancho');
-		expect(readme).toContain('foto 4:3');
-		expect(readme).toContain('nombre y descripción en un renglón cada uno');
+		expect(readme).toContain('mide una vez y media la de la rejilla');
+		expect(readme).toContain('foto 1:1, nombre hasta en dos renglones y descripción hasta en dos');
 		expect(readme).toContain('el pie de la cuadrícula');
 	});
 });
@@ -525,7 +525,7 @@ describe('README says where the decisions of the detail sheet go', () => {
 
 	it('puts the actions at the end of the content, in two columns or full width, scrolling with it and never fixed', () => {
 		expect(panel).toContain('`actions` cierra el contenido de la hoja');
-		expect(panel).toContain('dos acciones van en dos columnas, la secundaria a la izquierda y la principal a la derecha');
+		expect(panel).toContain('las acciones son el par de decisiones (`t-decide`): dos van en dos columnas iguales, la secundaria a la izquierda y la principal a la derecha, y si alguna etiqueta no cabe en media fila se apilan a todo el ancho con la principal arriba');
 		expect(panel).toContain('una sola va a todo el ancho');
 		expect(panel).toContain('nunca fijo abajo');
 	});
@@ -780,7 +780,7 @@ describe('README lists the CSS-only pieces and points to the manual for their ma
 
 	it('has a row for the icon button, the field, the check with its text and the legal text', () => {
 		const rows = {
-			'Icon button': ['t-iconbtn', 't-iconbtn--primary', 't-iconbtn--secondary', 't-iconbtn--solid', 't-iconbtn--plain', 't-iconbtn--danger', 't-iconbtn--float', 't-iconbtn--large'],
+			'Icon button': ['t-iconbtn', 't-iconbtn--primary', 't-iconbtn--secondary', 't-iconbtn--plain', 't-iconbtn--danger', 't-iconbtn--float', 't-iconbtn--large'],
 			'Field and input': ['t-field', 't-input'],
 			'Check with its text': ['t-checkline'],
 			'Legal text': ['t-legal', 't-legal-date']
@@ -796,9 +796,9 @@ describe('README lists the CSS-only pieces and points to the manual for their ma
 	});
 
 	it('names the pieces of the table that also have a component, which exists', () => {
-		expect(pieces).toContain('No tienen componente, salvo Button (`Button`), Public page header (`PubHead`) y Card with actions (`Card`); de esas tres, aquí van sus clases.');
+		expect(pieces).toContain('No tienen componente, salvo Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Public page header (`PubHead`), Card with actions (`Card`), Overview card (`OverviewCard`) y Delete at the end of a sheet (`SheetDelete`); de esas siete, aquí van sus clases.');
 		expect(pieces).not.toContain('contenedores: no tienen componente');
-		expect(componentSources(root).map(({ name }) => name)).toEqual(expect.arrayContaining(['Button.svelte', 'PubHead.svelte', 'Card.svelte']));
+		expect(componentSources(root).map(({ name }) => name)).toEqual(expect.arrayContaining(['Button.svelte', 'AddButton.svelte', 'PubHead.svelte', 'Card.svelte', 'OverviewCard.svelte', 'SheetDelete.svelte']));
 	});
 
 	it('draws every class of the table in one of those places', () => {

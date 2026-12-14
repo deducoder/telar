@@ -289,7 +289,7 @@ describe('the busy sheet example of Detail sheet in the manual', () => {
 		it(`does not slide sideways at ${width}, with its two decisions whole in equal columns`, async () => {
 			const page = await openManual('components/detail-sheet', { ...PHONE, width });
 			try {
-				const acts = page.raw.locator('[data-demo="3-busy"] .det-acts');
+				const acts = page.raw.locator('[data-demo="3-busy"] .body > .t-decide');
 				await acts.scrollIntoViewIfNeeded();
 				const read = await acts.evaluate((acts) => {
 					const body = acts.closest('.body')!;
@@ -310,6 +310,279 @@ describe('the busy sheet example of Detail sheet in the manual', () => {
 			}
 		}, 60000);
 	}
+});
+
+describe('the Decision pair of Buttons in the manual', () => {
+	it('shows the pair side by side, stacked and with one answer, in a sheet and in a flow screen, the two answers of each of the same size', async () => {
+		const page = await openManual('components/buttons', PHONE);
+		try {
+			const pairs = (demo: string) =>
+				page.raw.locator(`[data-demo="${demo}"] .t-decide`).evaluateAll((all) =>
+					all.map((pair) => {
+						const row = pair.getBoundingClientRect();
+						const boxes = [...pair.children].map((button) => button.getBoundingClientRect());
+						return {
+							count: boxes.length,
+							side: boxes.length === 2 && Math.abs(boxes[0].top - boxes[1].top) < 0.5,
+							same: boxes.every((box) => Math.abs(box.width - boxes[0].width) < 0.5 && Math.abs(box.height - boxes[0].height) < 0.5),
+							full: boxes.length === 1 || boxes.every((box) => Math.abs(box.width - row.width) < 0.5) ? boxes.every((box) => Math.abs(box.width - row.width) < 0.5) : false
+						};
+					})
+				);
+			await page.raw.locator('[data-demo="decision-pair"]').scrollIntoViewIfNeeded();
+			expect(await pairs('decision-pair')).toEqual([
+				{ count: 2, side: true, same: true, full: false },
+				{ count: 2, side: false, same: true, full: true },
+				{ count: 1, side: false, same: true, full: true }
+			]);
+			expect(await pairs('decision-pair-in-a-sheet')).toEqual([{ count: 2, side: true, same: true, full: false }]);
+			expect(await pairs('decision-pair-in-a-flow')).toEqual([{ count: 2, side: true, same: true, full: false }]);
+			const text = await page.raw.locator('#decision-pair').evaluate((heading) => heading.closest('section')?.textContent ?? heading.parentElement!.textContent!);
+			expect(text).toContain('se apilan a todo el ancho con el siguiente paso arriba');
+			expect(text).toContain('miden lo mismo');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('the Tab screen of Navigation in the manual', () => {
+	it('shows the screen with a list, with a summary bar and at the end of a long list, and says that create lives in the header', async () => {
+		const page = await openManual('components/navigation', PHONE);
+		try {
+			const read = (demo: string) =>
+				page.raw.locator(`[data-demo="${demo}"] .t-screen`).evaluate((screen) => {
+					const bar = screen.querySelector('.t-tabbar-wrap')!.getBoundingClientRect();
+					const summary = screen.querySelector('.t-sumbar-wrap')?.getBoundingClientRect();
+					const last = screen.querySelector('.t-row:last-child')!.getBoundingClientRect();
+					return {
+						summary: !!summary,
+						fab: screen.querySelectorAll('.t-fab').length,
+						head: !!screen.querySelector('.t-pagehead--tab [aria-label="Crear elemento"]'),
+						clear: Math.round((summary ?? bar).top - last.bottom)
+					};
+				});
+			await page.raw.locator('[data-demo="tab-screen"]').scrollIntoViewIfNeeded();
+			expect(await read('tab-screen')).toMatchObject({ summary: false, fab: 0, head: true });
+			expect(await read('tab-screen-summary')).toMatchObject({ summary: true, fab: 0, head: true });
+			expect(await read('tab-screen-end')).toEqual({ summary: false, fab: 0, head: true, clear: 24 });
+			const text = await page.raw.locator('#tab-screen').evaluate((heading) => heading.closest('section')?.textContent ?? heading.parentElement!.textContent!);
+			expect(text).toContain('Crear vive en la cabecera');
+			expect(text).toContain('no lleva botón flotante');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('the Scrolling pills of Selection in the manual', () => {
+	it('shows the row at the start, slid to its end and as a filter under a segmented control, and says when to use it instead of the row that shares the width', async () => {
+		const page = await openManual('components/selection', PHONE);
+		try {
+			await page.raw.locator('[data-demo="scrolling-pills"]').scrollIntoViewIfNeeded();
+			const rows = await page.raw.locator('[data-demo="scrolling-pills"] .t-pills--scroll').evaluateAll((all) =>
+				all.map((row) => ({
+					scrolls: row.scrollWidth > row.clientWidth,
+					slid: row.scrollLeft > 0,
+					filter: !!row.previousElementSibling?.matches('.t-seg')
+				}))
+			);
+			expect(rows).toEqual([
+				{ scrolls: true, slid: false, filter: false },
+				{ scrolls: true, slid: true, filter: false },
+				{ scrolls: true, slid: false, filter: true }
+			]);
+			const text = await page.raw.locator('#scrolling-pills').evaluate((heading) => heading.closest('section')?.textContent ?? heading.parentElement!.textContent!);
+			expect(text).toContain('t-pills--fill');
+			expect(text).toContain('reparte el ancho');
+			expect(text).toContain('Nunca estirar las pastillas');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('the Scrolling pills of Selection in the manual, before its styles lay the row out', () => {
+	// Until <html> has .laid-out, the row does not overflow: as it is when it mounts before its styles or its fonts
+	const openUnlaid = (rule: string) =>
+		openManual('components/selection', {
+			...PHONE,
+			prepare: (raw) =>
+				raw.addInitScript((css) => {
+					const style = document.createElement('style');
+					style.textContent = css;
+					new MutationObserver((_, watch) => {
+						if (!document.head) return;
+						document.head.append(style);
+						watch.disconnect();
+					}).observe(document, { childList: true, subtree: true });
+				}, rule)
+		});
+	const middle = (page: Awaited<ReturnType<typeof openManual>>) => page.raw.locator('[data-demo="scrolling-pills"] .t-pills--scroll').nth(1);
+	const atEnd = (row: ReturnType<typeof middle>) => row.evaluate((one) => one.scrollLeft > 0 && one.scrollLeft + one.clientWidth >= one.scrollWidth - 1);
+
+	it('slides the middle row to its end once it overflows, and leaves it where the finger puts it after that', async () => {
+		const page = await openUnlaid('html:not(.laid-out) [data-demo="scrolling-pills"] .t-pills--scroll{width:2000px!important}');
+		try {
+			const row = middle(page);
+			await row.scrollIntoViewIfNeeded();
+			expect(await row.evaluate((one) => one.scrollWidth > one.clientWidth)).toBe(false);
+			await page.raw.evaluate(() => document.documentElement.classList.add('laid-out'));
+			await page.fontsDrawn();
+			expect(await atEnd(row)).toBe(true);
+			await row.evaluate((one) => (one.scrollLeft = 0));
+			await page.raw.setViewportSize({ width: PHONE.width - 20, height: PHONE.height });
+			await page.fontsDrawn();
+			expect(await row.evaluate((one) => one.scrollLeft)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('slides it too when only its pills grow, as when their font arrives, and the row keeps its size', async () => {
+		const page = await openUnlaid('html:not(.laid-out) [data-demo="scrolling-pills"] .t-pills--scroll>.t-pill{width:8px!important;padding:0!important;overflow:hidden!important}');
+		try {
+			const row = middle(page);
+			await row.scrollIntoViewIfNeeded();
+			const before = await row.evaluate((one) => ({ overflows: one.scrollWidth > one.clientWidth, width: one.clientWidth, height: one.clientHeight }));
+			expect(before.overflows).toBe(false);
+			await page.raw.evaluate(() => document.documentElement.classList.add('laid-out'));
+			await page.fontsDrawn();
+			expect(await row.evaluate((one) => ({ width: one.clientWidth, height: one.clientHeight }))).toEqual({ width: before.width, height: before.height });
+			expect(await atEnd(row)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('the Header actions of Navigation in the manual', () => {
+	it('shows the pill, one action alone, ⋮ that opens the action sheet from below and a long title cut, and says the rule of the halves and where the settings go', async () => {
+		const page = await openManual('components/navigation', { ...PHONE, reducedMotion: true });
+		try {
+			const demo = (id: string) => page.raw.locator(`[data-demo="${id}"]`);
+			expect(await demo('header-pill').locator('.t-pagehead--tab > .t-headpill > .t-iconbtn + .t-iconbtn').count()).toBe(2);
+			expect(await demo('header-one').locator('.t-pagehead--tab > .t-iconbtn').count()).toBe(1);
+			expect(await demo('header-one').locator('.t-headpill').count()).toBe(0);
+			const open = demo('header-open');
+			await open.scrollIntoViewIfNeeded();
+			await open.getByRole('button', { name: 'Más opciones de solicitudes' }).tap();
+			const sheet = page.raw.locator('.t-actsheet', { hasText: 'Pausar solicitudes' });
+			await sheet.waitFor();
+			await expect.poll(async () => Math.round((await sheet.boundingBox())!.y + (await sheet.boundingBox())!.height)).toBe(PHONE.height);
+			expect(await sheet.locator('button', { hasText: /^(Pausar solicitudes|Horario de atención|Ajustes de solicitudes)$/ }).count()).toBe(3);
+			await sheet.getByRole('button', { name: 'Cerrar' }).tap();
+			const long = await demo('header-long').locator('h1').evaluate((title) => ({ cut: title.scrollWidth > title.clientWidth, ellipsis: getComputedStyle(title).textOverflow }));
+			expect(long).toEqual({ cut: true, ellipsis: 'ellipsis' });
+			const text = (await page.raw.locator('[data-section="header-actions"]').textContent())!;
+			for (const said of ['a la izquierda, lo de más valor', 'a la derecha, la alternativa', 'Dónde van los ajustes', 'desde la primera']) expect(text, said).toContain(said);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('the Pills of On this page in the manual', () => {
+	it('has a row of pills that stays at the top of its box, marks the section that reaches the top and takes the box to the one tapped', async () => {
+		const page = await openManual('components/on-this-page', { ...PHONE, reducedMotion: true });
+		try {
+			const demo = page.raw.locator('[data-demo="pills"]');
+			await demo.scrollIntoViewIfNeeded();
+			const on = () => demo.locator('nav.t-pills--follow a.is-on').textContent();
+			expect(await demo.locator('nav.t-pills--follow > a.t-pill').count()).toBe(5);
+			expect(await on()).toBe('Destacados');
+			const stood = await page.raw.evaluate(() => window.scrollY);
+			await demo.locator('.panel').evaluate((box) => box.scrollTo({ top: box.scrollHeight, behavior: 'instant' }));
+			await page.raw.waitForFunction(() => document.querySelector('[data-demo="pills"] nav a.is-on')?.textContent === 'Sección cuatro');
+			await demo.locator('nav.t-pills--follow a', { hasText: 'Sección uno' }).tap();
+			await page.raw.waitForFunction(() => document.querySelector('[data-demo="pills"] nav a.is-on')?.textContent === 'Sección uno');
+			const gap = await demo.evaluate((box) => {
+				const row = box.querySelector('nav.t-pills--follow')!.getBoundingClientRect();
+				return Math.round(box.querySelector('#pastillas-uno')!.getBoundingClientRect().top - row.bottom);
+			});
+			expect(gap).toBe(0);
+			// The example moves inside its own box: the page of the manual stays
+			expect(await page.raw.evaluate(() => window.scrollY)).toBe(stood);
+			const text = await page.raw.locator('#pills').evaluate((heading) => heading.closest('section')?.textContent ?? heading.parentElement!.textContent!);
+			expect(text).toContain('En esta página');
+			expect(text).toContain('teléfono');
+			expect(text).toContain('pills');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('the Range field of Inputs in the manual', () => {
+	it('shows a schedule, a range of dates, the same error reversed, an amount, a date alone and, at 320, the dates without the icon', async () => {
+		const page = await openManual('components/inputs', PHONE);
+		try {
+			await page.raw.locator('[data-demo="range-field"]').scrollIntoViewIfNeeded();
+			const ranges = await page.raw.locator('[data-demo="range-field"] [data-range]').evaluateAll((all) =>
+				all.map((field) => ({
+					range: field.getAttribute('data-range'),
+					type: field.querySelector('.t-range input')!.getAttribute('type'),
+					icons: field.querySelectorAll('.t-range .t-ico').length,
+					error: !!field.querySelector('.t-help--error')
+				}))
+			);
+			expect(ranges).toEqual([
+				{ range: 'time', type: 'time', icons: 2, error: false },
+				{ range: 'date', type: 'date', icons: 2, error: false },
+				{ range: 'reversed', type: 'date', icons: 2, error: true },
+				{ range: 'number', type: 'number', icons: 0, error: false },
+				{ range: 'narrow', type: 'date', icons: 0, error: false }
+			]);
+			expect(await page.raw.locator('[data-demo="range-field"] [data-single] .t-affix > .t-ico + input.t-input[type="date"]').count()).toBe(1);
+			// In the width of a 320 phone, both ends of the dates without the icon stay inside the range
+			const narrow = await page.raw.locator('[data-demo="range-field"] [data-narrow] .t-range').evaluate((range) => {
+				const box = range.getBoundingClientRect();
+				return { width: box.width, inside: [...range.querySelectorAll('input')].every((input) => input.getBoundingClientRect().right <= box.right + 0.5) };
+			});
+			expect(narrow.width).toBeLessThanOrEqual(288);
+			expect(narrow.inside).toBe(true);
+			const text = await page.raw.locator('#range-field').evaluate((heading) => heading.closest('section')?.textContent ?? heading.parentElement!.textContent!);
+			expect(text).toContain('RangeField');
+			expect(text).toContain('320');
+			expect(text).toContain('No hay DateField');
+			expect(text).toContain('solo marca un fin antes del inicio');
+			expect(text).toContain('la valida él');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('the Overview card of Surfaces in the manual', () => {
+	it('shows a thing active, paused, scheduled, finished and with a long name, each with its settings in its head, and says the settings go in the card', async () => {
+		const page = await openManual('components/surfaces', PHONE);
+		try {
+			await page.raw.locator('[data-demo="overview-card"]').scrollIntoViewIfNeeded();
+			const cards = await page.raw.locator('[data-demo="overview-card"] .t-card--overview').evaluateAll((all) =>
+				all.map((card) => ({
+					status: card.querySelector('.t-card-head .t-badge--plain')!.textContent!.trim(),
+					figures: card.querySelectorAll(':scope > .t-figs dd').length,
+					line: !!card.querySelector(':scope > .t-card-sum'),
+					buttons: card.querySelectorAll('button').length,
+					settings: !!card.querySelector('.t-card-head > .t-iconbtn--plain:last-child[aria-label="Ajustes"]'),
+					lines: Math.round(card.querySelector('h4')!.getBoundingClientRect().height / 22)
+				}))
+			);
+			expect(cards).toEqual([
+				{ status: 'Activo', figures: 3, line: false, buttons: 1, settings: true, lines: 1 },
+				{ status: 'En pausa', figures: 3, line: false, buttons: 1, settings: true, lines: 1 },
+				{ status: 'Programado', figures: 0, line: true, buttons: 1, settings: true, lines: 1 },
+				{ status: 'Terminado', figures: 3, line: false, buttons: 1, settings: true, lines: 1 },
+				{ status: 'Activo', figures: 3, line: false, buttons: 1, settings: true, lines: 2 }
+			]);
+			const text = await page.raw.locator('#overview-card').evaluate((heading) => heading.closest('section')?.textContent ?? heading.parentElement!.textContent!);
+			expect(text).toContain('OverviewCard');
+			expect(text).toContain('van dentro de su tarjeta');
+			expect(text).toContain('un solo botón de ícono');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });
 
 describe('the Code display example of Feedback in the manual', () => {

@@ -85,10 +85,9 @@ for (const theme of ['light', 'dark'] as const) {
 
 describe('a button inside a menu, a floating header or a tab bar', () => {
 	for (const lift of ['t-menu', 't-header--float', 't-tabbar']) {
-		it(`draws the primary icon button as the solid one and the tertiary one as on the page, and the tonal ones answer the pointer and the press (${lift})`, () => {
+		it(`draws the primary and the tertiary icon buttons as on the page, and the tonal ones answer the pointer and the press (${lift})`, () => {
 			const { looks } = drawn.light!;
-			// Its replacement looks like the deprecated solid one wherever it goes; a menu draws every button as one of its options
-			expect(looks[`${lift}-primary-icon`], 'primary and solid').toEqual(looks[`${lift}-solid-icon`]);
+			// A menu draws every button as one of its options
 			if (lift !== 't-menu') {
 				expect(looks[`${lift}-primary-icon`].fill, 'primary').toBe(looks['page-primary-icon-rest'].fill);
 				expect(looks[`${lift}-tertiary-icon`].fill, 'tertiary').toBe(looks['page-tertiary-icon-rest'].fill);
@@ -109,18 +108,6 @@ describe('the sizes of a button', () => {
 			expect(sizes[`page-${hierarchy}-text-small`][1], `${hierarchy} text small`).toBe(44);
 			expect(sizes[`page-${hierarchy}-icon-rest`], `${hierarchy} icon`).toEqual([44, 44]);
 			expect(sizes[`page-${hierarchy}-icon-large`], `${hierarchy} icon large`).toEqual([56, 56]);
-		}
-	});
-});
-
-describe('the solid icon button, deprecated', () => {
-	// Until v0.11.0 removes it, it looks as it did: 56 and filled with the accent
-	it('keeps its 56 and its accent fill', async () => {
-		const page = await openFixture('IconButtonStatesFixture');
-		try {
-			expect(await page.style('#solid', ['width', 'height', 'backgroundColor'])).toEqual({ width: '56px', height: '56px', backgroundColor: drawn.light!.colors.accent });
-		} finally {
-			await page.close();
 		}
 	});
 });

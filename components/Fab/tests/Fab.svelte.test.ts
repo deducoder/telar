@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mount, unmount, flushSync } from 'svelte';
+import { mount, unmount, flushSync, createRawSnippet } from 'svelte';
 import Fab from '../Fab.svelte';
+import Layer from '../../Layer/Layer.svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 
 let cmp: ReturnType<typeof mount> | undefined;
 afterEach(() => {
@@ -82,6 +84,20 @@ describe('Fab', () => {
 		expect(folded()).toBe(true);
 		scrollTo(190);
 		expect(folded()).toBe(false);
+	});
+
+	it('stays as it was while a layer is open, which fixes the page where it was, and after it closes', () => {
+		render();
+		scrollTo(200);
+		const layer = mount(Layer, { target: document.body, props: { open: true, label: 'Layer', children: createRawSnippet(() => ({ render: () => '<p>In</p>' })) } });
+		flushSync();
+		// The body is fixed 200 up: the window says 0
+		scrollTo(0);
+		expect(folded()).toBe(true);
+		unmount(layer);
+		flushSync();
+		scrollTo(200);
+		expect(folded()).toBe(true);
 	});
 
 	it('extends again when it gets to the top', () => {
@@ -182,5 +198,31 @@ describe('Fab', () => {
 		expect(folded()).toBe(true);
 		scrollTo(40);
 		expect(folded()).toBe(false);
+	});
+});
+
+describe('Fab, deprecated', () => {
+	const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	beforeEach(() => {
+		forgetDeprecations();
+		warn.mockClear();
+	});
+	afterEach(() => {
+		mode.development = true;
+	});
+
+	it('warns once in development that it is deprecated, that create lives in the header and when it is removed', () => {
+		render();
+		unmount(cmp!);
+		render();
+		expect(warn).toHaveBeenCalledTimes(1);
+		expect(warn.mock.calls[0][0]).toBe('Fab: `Fab` is deprecated, use `TabScreen.actions`: create lives in the header; it is removed in v0.12.0.');
+		expect(document.querySelector('.t-fab')).not.toBeNull();
+	});
+
+	it('does not warn in production', () => {
+		mode.development = false;
+		render();
+		expect(warn).not.toHaveBeenCalled();
 	});
 });

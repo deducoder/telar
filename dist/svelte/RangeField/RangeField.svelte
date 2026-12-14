@@ -10,10 +10,16 @@
 		endLabel: string;
 		/** The word between the two fields, e.g. "to". */
 		separator: string;
-		/** What is wrong, said by the product: the end does not go after the start. */
+		/** What is wrong, said by the product: the end goes before the start. */
 		error: string;
 		/** The product sets it when the form is sent, so the error shows even if the second field was never left. */
 		submitted?: boolean;
+		/** What is wrong for a reason only the product knows, such as two shifts that overlap. While it is set, both fields are red and it is the message under them, over `error`. */
+		invalid?: string;
+		/** The name the start is sent with in its form, also without JavaScript. */
+		startName?: string;
+		/** The name the end is sent with in its form, also without JavaScript. */
+		endName?: string;
 		type?: HTMLInputAttributes['type'];
 		/** Optional icon drawn inside both fields. */
 		icon?: Snippet;
@@ -27,6 +33,9 @@
 		separator,
 		error,
 		submitted = false,
+		invalid,
+		startName,
+		endName,
 		type = 'text',
 		icon
 	}: Props = $props();
@@ -44,8 +53,10 @@
 		return Number.isNaN(x) || Number.isNaN(y) ? a > b : x > y;
 	}
 
-	const wrong = $derived(!!start && !!end && !after(end, start));
-	const shown = $derived(wrong && (left || submitted));
+	// Only an end before the start is wrong: an end equal to the start is a range of one day or one amount, and any other rule is the product's
+	const wrong = $derived(!!start && !!end && after(start, end));
+	const shown = $derived(!!invalid || (wrong && (left || submitted)));
+	const message = $derived(invalid || error);
 </script>
 
 <div class="t-range">
@@ -58,6 +69,7 @@
 					class="t-input"
 					class:is-error={shown}
 					{type}
+					name={startName}
 					bind:value={start}
 					aria-label={startLabel}
 					aria-invalid={shown ? 'true' : undefined}
@@ -68,6 +80,7 @@
 					class="t-input"
 					class:is-error={shown}
 					{type}
+					name={endName}
 					bind:value={end}
 					aria-label={endLabel}
 					aria-invalid={shown ? 'true' : undefined}
@@ -80,6 +93,6 @@
 </div>
 {#if shown}
 	<span class="t-help t-help--error" id="{uid}-error">
-		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CANCEL} /></svg>{error}
+		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CANCEL} /></svg>{message}
 	</span>
 {/if}

@@ -65,7 +65,7 @@ const PROP = /^[A-Z]\w*\.\w+$/;
 
 const INTERNAL = 'is an internal piece of Telar: take it out of your markup, CSS and tests';
 
-const GROUPED = 'is a field inside a group: put it loose or in a Card (t-card); a field inside a group is deprecated and removed in v0.11.0';
+const GROUPED = 'is a field inside a group: put it loose or in a Card (t-card); a field inside a group is removed in v0.11.0';
 
 const reasonOf = ({ state, removedIn, replacedBy }) => `${state === 'removed' ? 'is removed' : 'is deprecated and removed'} in v${removedIn}: use ${replacedBy}`;
 

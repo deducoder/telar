@@ -109,13 +109,14 @@ describe('the layout of the pieces in the playground, the way a product puts the
 		}
 	}, 60000);
 
-	it('draws the empty Editable list as wide as the one with rows', async () => {
+	it('draws the empty Editable list as wide as the one with rows, with its add button centered', async () => {
 		const list = await openPiece('EditableList');
 		try {
 			const width = (state: string, selector: string) => list.raw.$eval(`[data-state="${state}"] ${selector}`, (el) => el.getBoundingClientRect().width);
 			const withRows = await width('With items', '.t-rep');
 			expect(await width('Empty', '.t-rep')).toBeCloseTo(withRows, 0);
-			expect(await width('Empty', '.t-rep > button.t-btn--icon')).toBeCloseTo(withRows, 0);
+			expect(await width('Empty', '.t-rep > .t-add')).toBeCloseTo(withRows, 0);
+			expect(await width('Empty', '.t-rep > .t-add > .t-btn')).toBeLessThan(withRows);
 		} finally {
 			await list.close();
 		}

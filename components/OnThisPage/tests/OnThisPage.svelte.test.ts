@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { flushSync, mount, tick, unmount } from 'svelte';
+import { createRawSnippet, flushSync, mount, tick, unmount } from 'svelte';
 import OnThisPage from '../OnThisPage.svelte';
+import Layer from '../../Layer/Layer.svelte';
 
 const sections = [
 	{ id: 'uno', title: 'Uno' },
@@ -224,6 +225,30 @@ describe('OnThisPage as a bar with progress', () => {
 			flushSync();
 			expect(named()).toEqual(['Uno', '1 de 3']);
 		} finally {
+			Object.defineProperty(window, 'innerHeight', { value: tall, configurable: true });
+			delete (window as unknown as Record<string, unknown>).scrollY;
+			delete (document.documentElement as unknown as Record<string, unknown>).scrollHeight;
+		}
+	});
+
+	it('keeps the last section marked at the end of the page while a layer is open, which fixes the page where it was', () => {
+		const tall = window.innerHeight;
+		Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+		Object.defineProperty(window, 'scrollY', { value: 100, configurable: true });
+		Object.defineProperty(document.documentElement, 'scrollHeight', { value: 900, configurable: true });
+		const tops = [-100, 200, 400];
+		sections.forEach((section, index) => (document.getElementById(section.id)!.getBoundingClientRect = () => ({ top: tops[index] }) as DOMRect));
+		const layer = mount(Layer, { target: document.body, props: { open: true, label: 'Layer', children: createRawSnippet(() => ({ render: () => '<p>In</p>' })) } });
+		try {
+			show(asBar);
+			flushSync();
+			// The body fixed where the page was says the window is at its top; the headings stay where they were on screen
+			Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+			window.dispatchEvent(new Event('scroll'));
+			flushSync();
+			expect(named()).toEqual(['Dos', '3 de 3']);
+		} finally {
+			unmount(layer);
 			Object.defineProperty(window, 'innerHeight', { value: tall, configurable: true });
 			delete (window as unknown as Record<string, unknown>).scrollY;
 			delete (document.documentElement as unknown as Record<string, unknown>).scrollHeight;
@@ -454,5 +479,36 @@ describe('OnThisPage and what it takes for the page or for a box of its own', ()
 		links()[2].click();
 		expect(box.scrollTo).toHaveBeenCalled();
 		expect(scrollIntoView).not.toHaveBeenCalled();
+	});
+});
+
+describe('OnThisPage as pills', () => {
+	it('draws a pill that is a link for each section, none for a section inside another, and marks the one on screen once it runs', () => {
+		show({ pills: true });
+		const row = document.querySelector('nav.t-pills--scroll.t-pills--follow')!;
+		expect(row.getAttribute('aria-label')).toBe('En esta página');
+		const pills = Array.from(row.querySelectorAll<HTMLAnchorElement>('a.t-pill'));
+		expect(pills.map((one) => [one.textContent, one.getAttribute('href')])).toEqual([
+			['Uno', '#uno'],
+			['Dos', '#dos']
+		]);
+		expect(pills.map((one) => one.classList.contains('is-on'))).toEqual([true, false]);
+		expect(pills.map((one) => one.getAttribute('aria-current'))).toEqual(['true', null]);
+	});
+
+	it('marks the pill of the section a section inside it belongs to', () => {
+		show({ pills: true, current: 'uno-a' });
+		const on = Array.from(document.querySelectorAll('nav.t-pills--follow a.is-on')).map((one) => one.textContent);
+		expect(on).toEqual(['Uno']);
+	});
+
+	it('draws no row while there are no sections, so no empty band sits at the top', () => {
+		show({ pills: true, sections: [] });
+		expect(document.querySelector('nav.t-pills--follow')).toBeNull();
+	});
+
+	it('marks the first pill while a section inside another, with none before it, is on screen', () => {
+		show({ pills: true, sections: [{ id: 'cero', title: 'Cero', sub: true }, { id: 'uno', title: 'Uno' }], current: 'cero' });
+		expect(Array.from(document.querySelectorAll('nav.t-pills--follow a.is-on')).map((one) => one.textContent)).toEqual(['Uno']);
 	});
 });

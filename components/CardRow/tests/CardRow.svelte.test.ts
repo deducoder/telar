@@ -27,6 +27,14 @@ describe('CardRow', () => {
 		expect(Array.from(row.children).map((c) => c.id)).toEqual(['one']);
 	});
 
+	it('slides one card at a time with full, and keeps the featured row without it', () => {
+		setup({ full: true });
+		expect(document.querySelector('.t-cardrow')!.className).toBe('t-cardrow t-cardrow--full');
+		unmount(mounted!);
+		setup();
+		expect(document.querySelector('.t-cardrow')!.className).toBe('t-cardrow');
+	});
+
 	it('is a group named by the label of the product that the keyboard can reach', () => {
 		setup({ label: 'Más pedidos' });
 		const row = document.querySelector('.t-cardrow')!;

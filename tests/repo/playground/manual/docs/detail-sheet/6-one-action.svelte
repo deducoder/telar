@@ -1,7 +1,7 @@
 <div class="box">
 	<div class="in">
 		<div class="t-veil"></div>
-		<div class="t-sheet">
+		<div class="t-sheet t-sheet--detail">
 			<span class="grab"></span>
 			<div class="t-sheet-head">
 				<button class="t-iconbtn" aria-label="Cerrar">
@@ -16,13 +16,15 @@
 				<span></span>
 			</div>
 			<div class="body">
-				<div class="det-place">
-					<span>Calle Uno 210, Centro</span>
-					<small>Referencia breve del lugar</small>
-					<span class="acts">
-						<a class="t-btn t-btn--text">55 1234 5678</a>
-						<a class="t-btn t-btn--text">Ver ubicación</a>
-					</span>
+				<div class="t-place">
+					<div class="t-place-text">
+						<span>Calle Uno 210, Centro</span>
+						<small>Portón verde, junto a la esquina</small>
+						<small>55 1234 5678</small>
+					</div>
+					<div class="t-decide">
+						<a class="t-btn t-btn--text t-btn--small" href="#"><svg aria-hidden="true" class="t-ico" viewBox="0 -960 960 960"><path d="M480-480q33 0 56.5-23.5T560-560q0-33-23.5-56.5T480-640q-33 0-56.5 23.5T400-560q0 33 23.5 56.5T480-480Zm0 294q122-112 181-203.5T720-552q0-109-69.5-178.5T480-800q-101 0-170.5 69.5T240-552q0 71 59 162.5T480-186Zm0 106Q319-217 239.5-334.5T160-552q0-150 96.5-239T480-880q127 0 223.5 89T800-552q0 100-79.5 217.5T480-80Zm0-480Z"></path></svg>Ver ubicación</a>
+					</div>
 				</div>
 				<div class="t-items">
 					<div class="t-item">
@@ -41,7 +43,7 @@
 					</div>
 					<span>$160.00</span>
 				</div>
-				<div class="det-acts">
+				<div class="t-decide">
 					<button class="t-btn t-btn--primary">Lista</button>
 				</div>
 			</div>
@@ -59,11 +61,4 @@
 	.box .t-actsheet{ position:absolute;z-index:5;left:0;right:0;bottom:0;padding-bottom:32px}
 	.box :is(.t-sheet,.t-actsheet){ box-shadow:none}
 	.box .toastpos{ position:absolute;z-index:8;left:16px;right:16px;top:16px}
-	.det-place{ display:flex;flex-direction:column;font:400 15px/22px var(--font-text)}
-	.det-place small{ font:400 13px/18px var(--font-text);color:var(--text-muted)}
-	.det-place .acts{ display:flex;gap:8px;margin-left:-12px}
-	.det-place .acts .t-btn{ min-height:44px;padding:0 12px}
-	.det-acts{ display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:8px}
-	.det-acts:has(>:only-child){ grid-template-columns:1fr}
-	.det-acts>.t-btn{ width:100%;margin:0}
 </style>

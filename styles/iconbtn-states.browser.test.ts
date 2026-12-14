@@ -3,7 +3,7 @@ import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser
 
 afterAll(closeHarness);
 
-const VARIANTS = ['base', 'plain', 'plain-danger', 'danger', 'solid', 'float', 'primary'];
+const VARIANTS = ['base', 'plain', 'plain-danger', 'danger', 'float', 'primary'];
 
 type Page = Awaited<ReturnType<typeof openFixture>>;
 
@@ -38,7 +38,13 @@ async function held(page: Page, id: string) {
 	const box = await page.rect(`#${id}`);
 	await page.raw.mouse.move(box.left + box.width / 2, box.top + box.height / 2);
 	await page.raw.mouse.down();
-	await page.raw.waitForTimeout(250);
+	// Read once it is held and its shrink has ended: a fixed wait can end before a slow machine draws it. Reading the style first
+	// starts the transition it is due, so an empty list of animations means it ended, not that it did not start
+	await page.raw.waitForFunction((id) => {
+		const button = document.getElementById(id)!;
+		void getComputedStyle(button).transform;
+		return button.matches(':active') && button.getAnimations().length === 0;
+	}, id);
 	const found = await look(page, id);
 	await page.raw.mouse.move(1, 1);
 	await page.raw.mouse.up();
@@ -77,16 +83,6 @@ describe.each(behaviorThemes)('the states of an icon button in the %s theme', (t
 			const over = await under(page, 'plain-danger');
 			expect(over).toMatchObject({ color: red, backgroundColor: await tint(8) });
 			expect(await held(page, 'plain-danger')).toMatchObject({ color: red, backgroundColor: await tint(16) });
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
-	it('draws a disabled solid one as a disabled primary button', async () => {
-		const page = await open(theme);
-		try {
-			const { backgroundColor, color } = await look(page, 'text-primary-off');
-			for (const one of ['solid-off', 'solid-offc']) expect(await look(page, one), one).toMatchObject({ backgroundColor, color });
 		} finally {
 			await page.close();
 		}
@@ -137,7 +133,7 @@ describe.each(behaviorThemes)('the states of an icon button in the %s theme', (t
 				await page.raw.evaluate((id) => document.getElementById(id)!.classList.add('is-focus'), id);
 				return (await page.style(`#${id}`, ['outlineColor'])).outlineColor;
 			};
-			for (const one of ['solid', 'primary']) expect(await ring(one), one).toBe(accent);
+			expect(await ring('primary')).toBe(accent);
 		} finally {
 			await page.close();
 		}
