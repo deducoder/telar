@@ -987,6 +987,7 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-card--sell{padding:8px}
 .t-card--sell .t-card-ph{position:relative;display:block}
 .t-card--sell .t-card-ph>.ph{display:block;aspect-ratio:1/1;border-radius:calc(var(--radius-block) - 8px)}
+.t-card--sell .t-card-ph>.ph.t-img--empty{display:grid}
 .t-card--sell .t-card-tag{position:absolute;left:8px;top:8px}
 .t-card--sell .t-card-tag .t-badge--muted{background:var(--surface-raised)}
 /* Over a photo a badge stays solid: a veil would let the photo through */
@@ -1011,6 +1012,12 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-card-plate>h4{margin:4px 8px 0;font:500 16px/24px var(--font-text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .t-card-plate>.t-card-desc{margin:0 52px 0 8px;-webkit-line-clamp:2;text-wrap:pretty}
 .t-card-plate>.t-card-foot-sell{margin:4px 0 0 8px}
+/* Large without photo: the plate leaves the photo's flow for a row of its own under the space that shows, and the icon centers in that space */
+.t-card--wide:has(>.t-card-ph>.ph.t-img--empty){display:grid;grid-template-rows:1fr auto;aspect-ratio:1/1}
+.t-card--wide>.t-card-ph:has(>.ph.t-img--empty){grid-area:1/1/3/2;display:grid;grid-template-rows:subgrid}
+.t-card--wide>.t-card-ph>.ph.t-img--empty{grid-row:1/3;grid-template-rows:subgrid}
+.t-card--wide>.t-card-ph>.ph.t-img--empty>.t-ico{grid-row:1;align-self:center}
+.t-card--wide:has(>.t-card-ph>.ph.t-img--empty)>.t-card-plate{position:relative;inset:auto;grid-area:2/1/3/2;margin:0 8px 8px}
 /* Horizontal featured: a square photo of 136 at the left, 8 inside, so it is 152 tall; the name up to two lines, the description one,
    both ending before the column of the button, and the foot at the bottom of the photo */
 .t-card--side{flex-direction:row;gap:0}

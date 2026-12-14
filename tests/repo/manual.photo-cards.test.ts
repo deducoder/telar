@@ -61,6 +61,7 @@ describe('the Photo cards page of the manual shows the five sizes of the selling
 	it('says when to use each shape and each family, and the order of the screen', () => {
 		const [shapes, families] = tables('shapes-and-families');
 		expect(shapes.rows.map((row) => row[0])).toEqual(['Vertical', 'Horizontal', 'Sin foto']);
+		expect(shapes.rows[2][1]).toMatch(/guarda su lugar con el ícono de imagen \(t-img--empty\).*ningún elemento tiene foto usa filas \(t-row\)/);
 		expect(families.rows.map((row) => row[0])).toEqual(['Base', 'Destacadas', 'Grande']);
 		expect(families.rows.map((row) => row[2])).toEqual(['Sin límite', 'De 2 a 6, en su propia sección antes de la base', 'Una por pantalla']);
 		expect(texts('in-a-screen')).toMatch(/grande, destacadas y base\. Cada nivel es opcional\. Una sección usa una sola forma y un solo tamaño/);
