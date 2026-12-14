@@ -10,6 +10,8 @@ interface Props {
     centered?: boolean;
     /** The profile photo: a circle with the same states as the square box. It is centered too. */
     round?: boolean;
+    /** The main photo of something that sells, as a product: a square of 160, 1:1 as its cards show it, centered with its help under it. */
+    large?: boolean;
     /** The text of the retry action of a failed upload; without it the box says Choose another. */
     retryLabel?: string;
     /** Help of the empty box: the types and size the product accepts. A round upload draws none without it. */

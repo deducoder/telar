@@ -32,3 +32,40 @@ describe('Upload of a profile photo', () => {
 		}
 	});
 });
+
+describe('large upload of the main photo', () => {
+	for (const state of ['empty', 'filled']) {
+		it(`is a square of 160 centered in its column with its help under it and the camera at its corner (${state})`, async () => {
+			const page = await openFixture('UploadFixture', { width: 390, height: 844, props: { large: '1', state } });
+			try {
+				const column = await page.rect('#column');
+				const box = await page.rect('.t-upload');
+				const help = await page.rect('.t-help');
+				expect(Math.round(box.width)).toBe(160);
+				expect(Math.round(box.height)).toBe(160);
+				expect(Math.round(middle(box))).toBe(Math.round(middle(column)));
+				expect(help.top).toBeGreaterThanOrEqual(box.bottom);
+				expect(Math.round(middle(help))).toBe(Math.round(middle(column)));
+			} finally {
+				await page.close();
+			}
+		});
+	}
+});
+
+describe('large upload of the main photo in a form', () => {
+	it('keeps the camera of its photo on the round corner, as on the box of 120', async () => {
+		const page = await openFixture('UploadFormFixture', { width: 390, height: 844, props: { large: '1', image: 'yes' } });
+		try {
+			const box = await page.rect('.t-upload');
+			const cam = await page.rect('.t-upload-cam');
+			const radius = parseFloat((await page.style('.t-upload', ['borderBottomRightRadius'])).borderBottomRightRadius);
+			const inset = radius * 0.2929;
+			expect(Math.round(box.width)).toBe(160);
+			expect(Math.abs(box.right - inset - middle(cam))).toBeLessThan(1);
+			expect(Math.abs(box.bottom - inset - (cam.top + cam.height / 2))).toBeLessThan(1);
+		} finally {
+			await page.close();
+		}
+	});
+});

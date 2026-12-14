@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Upload from '../../../../components/Upload/Upload.svelte';
 
-	let { theme = 'light', centered = '', round = '', state = 'filled' }: { theme?: string; centered?: string; round?: string; state?: string } = $props();
+	let { theme = 'light', centered = '', round = '', large = '', state = 'filled' }: { theme?: string; centered?: string; round?: string; large?: string; state?: string } = $props();
 	const photo = 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2740%27 height=%2740%27%3E%3Crect width=%2740%27 height=%2740%27 fill=%27%23888%27/%3E%3C/svg%3E';
 </script>
 
@@ -12,6 +12,7 @@
 			progress={state === 'busy' ? 40 : undefined}
 			error={state === 'error' ? 'No cargó' : ''}
 			round={round === '1'}
+			large={large === '1'}
 			retryLabel="Reintentar"
 			centered={centered === '1'}
 			hint="PNG up to 2 MB"

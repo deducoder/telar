@@ -260,3 +260,16 @@ describe('Upload in a form with an error', () => {
 		expect(picker().hasAttribute('aria-invalid')).toBe(false);
 	});
 });
+
+describe('Upload of a large main photo', () => {
+	it('draws the large upload as its own square box, centered, empty and with a photo', () => {
+		render({ large: true });
+		expect(document.querySelector('.t-upload-wrap--center .t-upload.t-upload--large')).not.toBeNull();
+		expect(document.querySelector('.t-help')!.getAttribute('style')).toContain('justify-content: center');
+		unmount(cmp!);
+		cmp = undefined;
+		document.body.innerHTML = '';
+		render({ large: true, image: 'data:image/png;base64,AA' });
+		expect(document.querySelector('.t-upload-wrap--center .t-upload.t-upload--large > .img')).not.toBeNull();
+	});
+});
