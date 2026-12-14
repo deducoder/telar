@@ -1,4 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import jsQR from 'jsqr';
+import { PNG } from 'pngjs';
 import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
@@ -33,6 +35,20 @@ for (const theme of behaviorThemes) {
 				expect(a.left).toBeGreaterThanOrEqual(16);
 				expect(b.right).toBeLessThanOrEqual(390 - 16);
 				expect(await page.evaluate<number>('document.documentElement.scrollWidth')).toBeLessThanOrEqual(390);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('is read by a camera: the QR of a small tile gives back its value', async () => {
+			const page = await openFixture('QrTileFixture', { ...phone, theme });
+			try {
+				for (const id of ['#s1', '#s2']) {
+					// What a camera sees: the tile as the screen draws it, at the density of a phone
+					const png = PNG.sync.read(await page.raw.locator(id).screenshot());
+					const read = jsQR(new Uint8ClampedArray(png.data), png.width, png.height);
+					expect(read?.data, id).toBe(await page.attribute(id, 'data-value'));
+				}
 			} finally {
 				await page.close();
 			}
