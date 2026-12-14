@@ -91,4 +91,13 @@ describe('TextArea', () => {
 		const description = ids.map((id) => document.getElementById(id)?.textContent?.trim()).join(' ');
 		expect(description).toBe('Escribe una dirección Calle y número');
 	});
+
+	it('looks as today without an error: no error border, no message and nothing said to a screen reader', () => {
+		setup({ id: 'desc' });
+		expect(area().classList.contains('is-error')).toBe(false);
+		expect(area().hasAttribute('aria-invalid')).toBe(false);
+		expect(area().hasAttribute('aria-describedby')).toBe(false);
+		expect(document.querySelector('.t-help')).toBeNull();
+		expect(area().nextElementSibling).toBeNull();
+	});
 });
