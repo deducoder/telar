@@ -261,3 +261,19 @@ describe('a small selling card in a row', () => {
 		}
 	});
 });
+
+describe('a small selling card in a row that is touched', () => {
+	it('takes to its product from its photo and from its name', async () => {
+		const page = await openFixture('CardRowFixture', { width: 390, height: 844, touch: true, props: { small: '1' } });
+		try {
+			expect(await page.attribute('#c2 a.t-card-ph', 'href')).toBe('#p2');
+			expect(await page.attribute('#c2 h4 > a', 'href')).toBe('#p2');
+			await page.raw.click('#c2 a.t-card-ph');
+			expect(await page.evaluate<string>('location.hash')).toBe('#p2');
+			await page.raw.click('#c1 h4 > a');
+			expect(await page.evaluate<string>('location.hash')).toBe('#p1');
+		} finally {
+			await page.close();
+		}
+	});
+});
