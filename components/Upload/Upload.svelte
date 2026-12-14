@@ -23,6 +23,8 @@
 		accept: string;
 		maxBytes?: number;
 		emptyLabel: string;
+		/** What a screen reader says of the empty box, like "Agregar logotipo", when the box shows only `emptyLabel` and the sheet or the field says what is added. */
+		emptyAriaLabel?: string;
 		editLabel: string;
 		editAriaLabel: string;
 		chooseAnotherLabel: string;
@@ -59,6 +61,7 @@
 		accept,
 		maxBytes = Infinity,
 		emptyLabel,
+		emptyAriaLabel,
 		editLabel,
 		editAriaLabel,
 		chooseAnotherLabel,
@@ -171,7 +174,7 @@
 	}
 </script>
 
-<input id="{uid}-file" type="file" {accept} {name} disabled={off} aria-label={form && image && !label ? editAriaLabel : undefined} hidden={!form} class={form ? 't-vh' : undefined} aria-describedby={form && helped ? `${uid}-help` : undefined} aria-invalid={form && error ? 'true' : undefined} {onclick} {onchange} />
+<input id="{uid}-file" type="file" {accept} {name} disabled={off} aria-label={form && !label ? (image ? editAriaLabel : emptyAriaLabel) : undefined} hidden={!form} class={form ? 't-vh' : undefined} aria-describedby={form && helped ? `${uid}-help` : undefined} aria-invalid={form && error ? 'true' : undefined} {onclick} {onchange} />
 {#snippet empty()}
 	<span class="in">
 		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"
@@ -234,6 +237,7 @@
 		class:t-upload--round={round}
 		class:t-upload--large={large && !round}
 		class:is-error={failed}
+		aria-label={failed ? undefined : emptyAriaLabel}
 		aria-describedby={helped ? `${uid}-help` : undefined}
 		onclick={choose}
 	>
