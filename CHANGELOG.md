@@ -25,6 +25,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- Una fila de datos (`t-dl-row`) escrita como `div`, la que no es enlace.
+  - Antes: tomaba también la regla de las filas de término y valor, y llevaba dos líneas arriba, la de arriba doblada en sus esquinas.
+  - Después: lleva una sola línea recta, como las filas enlace. Las filas de término y valor y las que se reordenan no cambian.
+  - Revisa: quita el CSS propio que borraba esa segunda línea.
 - La ayuda y el error de un `Upload` centrado (grande, redondo o con `centered`).
   - Antes: en dos o más líneas medía lo que la columna y su texto empezaba en el borde de la columna, no bajo la foto.
   - Después: es un bloque centrado bajo la foto, de 280 como máximo, con su texto alineado a la izquierda y el ícono del error al inicio de la primera línea. En una línea queda centrada como antes.
