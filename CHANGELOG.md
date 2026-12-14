@@ -25,6 +25,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: cambiaba el menos por el bote de basura aunque no hubiera nada que quitar, y el bote no hacía nada.
   - Después: el menos se queda con su ícono y se apaga, como en el stepper normal. Con `onremove`, el bote sale como siempre.
   - Revisa: que el producto que quiere el bote pase `onremove`; si lo parchaba ocultando el bote, quita el parche.
+- `LinkSelector` (`.t-seg-scroll`): cada enlace lleva 12 de cada lado, no 16.
+  - Antes: tres páginas de nombre corto, como Productos, Combos y Promociones, se salían 10 de una columna de 358 y el selector se deslizaba.
+  - Después: mientras el nombre más largo quepa en un tercio con 12 de cada lado, las tres partes llenan el ancho, iguales, sin deslizarse. Con nombres que no caben, se sigue deslizando.
+  - Revisa: quita el CSS propio que achicaba la letra o el espacio del selector para que cupiera.
 
 ### Breaking
 
