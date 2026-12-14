@@ -128,7 +128,7 @@ describe('Stepper', () => {
 });
 
 describe('small Stepper', () => {
-	it('turns less into remove at 1 and removes on the spot, without repeating', () => {
+	it('turns less into remove at 1 when it has a remove action, and removes on the spot without repeating', () => {
 		const onremove = vi.fn();
 		setup({ variant: 'small', value: 1, onremove });
 		expect(stepper().classList.contains('t-stepper--small')).toBe(true);
@@ -141,6 +141,13 @@ describe('small Stepper', () => {
 		expect(onremove).toHaveBeenCalledTimes(1);
 	});
 
+	it('stops at its minimum with less turned off when it has no remove action', () => {
+		setup({ variant: 'small', value: 1, min: 1 });
+		expect(less().getAttribute('aria-label')).toBe('Less');
+		expect(less().disabled).toBe(true);
+		expect(less().querySelector('path')!.getAttribute('d')).toBe('M200-440v-80h560v80H200Z');
+	});
+
 	it('keeps less as less above 1 and has no typed number', () => {
 		setup({ variant: 'small', value: 3 });
 		expect(less().getAttribute('aria-label')).toBe('Less');
@@ -150,7 +157,7 @@ describe('small Stepper', () => {
 
 describe('small Stepper that starts at 0', () => {
 	it('names the remove action in Spanish when the product passes no text', () => {
-		setup({ variant: 'small', value: 1, removeLabel: undefined });
+		setup({ variant: 'small', value: 1, removeLabel: undefined, onremove: vi.fn() });
 		expect(document.querySelector('button')?.getAttribute('aria-label')).toBe('Quitar');
 	});
 
@@ -201,7 +208,7 @@ describe('small Stepper that starts at 0', () => {
 	});
 
 	it('still starts at 1 and removes there when it has no min, as before', () => {
-		setup({ variant: 'small', value: 1 });
+		setup({ variant: 'small', value: 1, onremove: vi.fn() });
 		expect(less().getAttribute('aria-label')).toBe('Remove');
 	});
 });
