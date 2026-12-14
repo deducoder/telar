@@ -28,6 +28,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- El margen del `body` de un documento con `telar` en su `html` o en su `body`.
+  - Antes: quedaba el del navegador (8) y cada producto lo quitaba a mano.
+  - Después: es 0. La regla no tiene peso, así que el margen que el producto le ponga a su `body` gana.
+  - Revisa: quita tu `body{margin:0}`.
 - El texto al final de una opción (`t-choice .x`), como la nota de una forma de pago.
   - Antes: no se encogía; si el nombre y ese texto no cabían juntos, el nombre se apretaba y el texto le quedaba encima.
   - Después: el nombre se ve entero y el texto del final se parte en líneas a su derecha, alineado a la derecha. Si caben, se ve como antes.
