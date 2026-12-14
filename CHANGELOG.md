@@ -13,6 +13,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 ### Added
 
 - `TextArea` acepta `invalid`, el error que da el producto: lleva el borde de error de los campos, el mensaje debajo y `aria-invalid`, y un lector de pantalla lee el mensaje como su descripción.
+- `Upload` con `href`: con foto, el cuadro es un enlace a la página del producto donde se cambia, como cuando confirma antes de reemplazarla, también sin JavaScript. Se ve igual que el cuadro con menú y dice Editar. Vacío, sigue abriendo el selector de archivos.
 - La tarjeta que vende sin foto (`t-card--sell`): su hueco lleva `<span class="ph t-img t-img--empty">` con el ícono de imagen, centrado, del tamaño y el radio de la foto, así la tarjeta no cambia de alto junto a las que sí tienen foto. Vale en la rejilla y en las horizontales.
 - El nombre o la foto que llevan a su elemento en lo que vende (`a.t-row-b` en `t-row--sell`; `a.t-card-ph` y `h4>a` en `t-card--sell`): se ven como el texto y la foto de siempre, sin el color ni el subrayado del navegador, y con el anillo de Telar al llegar con el teclado.
 - `CodeDisplay` con `qrValue`: el QR lleva ese valor y el código que se ve y se copia sigue siendo `value`, como un código corto cuyo QR también dice de qué negocio es. Sin `qrValue`, el QR lleva `value`, como hasta ahora.
@@ -28,6 +29,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: directo en el cuerpo de una `Sheet` cuyo contenido no cabía, medía 0 de alto, lo de arriba lo tapaba y sus enlaces no se podían tocar.
   - Después: conserva su alto completo y lo que no cabe se desplaza en la hoja.
   - Revisa: si el producto envolvía el selector en un elemento propio para que no se encogiera, quita la envoltura.
+- `Upload` con foto sin `onremove`: su menú solo ofrece elegir otra.
+  - Antes: el menú siempre ofrecía Quitar, y sin `onremove` no hacía nada.
+  - Después: Quitar sale solo con `onremove`.
+  - Revisa: que el producto que deja quitar la foto pase `onremove`; si ocultaba Quitar con un parche, quítalo.
 - `Stepper` chico (`variant="small"`) en su mínimo sin `onremove`.
   - Antes: cambiaba el menos por el bote de basura aunque no hubiera nada que quitar, y el bote no hacía nada.
   - Después: el menos se queda con su ícono y se apaga, como en el stepper normal. Con `onremove`, el bote sale como siempre.

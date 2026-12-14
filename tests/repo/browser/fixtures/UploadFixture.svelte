@@ -1,7 +1,8 @@
 <script lang="ts">
 	import Upload from '../../../../components/Upload/Upload.svelte';
 
-	let { theme = 'light', centered = '', round = '', large = '', state = 'filled' }: { theme?: string; centered?: string; round?: string; large?: string; state?: string } = $props();
+	// `href` takes the box with a photo to a page of the product to change it
+	let { theme = 'light', centered = '', round = '', large = '', state = 'filled', href = '' }: { theme?: string; centered?: string; round?: string; large?: string; state?: string; href?: string } = $props();
 	const photo = 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2740%27 height=%2740%27%3E%3Crect width=%2740%27 height=%2740%27 fill=%27%23888%27/%3E%3C/svg%3E';
 </script>
 
@@ -15,6 +16,7 @@
 			large={large === '1'}
 			retryLabel="Reintentar"
 			centered={centered === '1'}
+			href={href || undefined}
 			hint="PNG up to 2 MB"
 			accept="image/*"
 			emptyLabel="Add"
