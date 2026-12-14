@@ -66,6 +66,10 @@ describe('the Photo cards page of the manual shows the five sizes of the selling
 		expect(texts('in-a-screen')).toMatch(/grande, destacadas y base\. Cada nivel es opcional\. Una sección usa una sola forma y un solo tamaño/);
 	});
 
+	it('says that the name or the photo can link to its item without looking like a link', () => {
+		expect(docs.rules.join(' ')).toMatch(/El nombre o la foto pueden ser el enlace a su elemento.*sin el color ni el subrayado de un enlace.*La acción agrega sin abrir el elemento/);
+	});
+
 	it('says how many characters fit in each size', () => {
 		const [limits] = tables('text-limits');
 		expect(limits.rows.map((row) => row[0])).toEqual(['Cuadrícula', 'Destacada', 'Grande', 'Horizontal chica', 'Horizontal destacada']);
