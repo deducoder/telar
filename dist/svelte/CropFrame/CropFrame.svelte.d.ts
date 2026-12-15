@@ -12,7 +12,7 @@ interface Props {
     onerror?: () => void;
 }
 declare const CropFrame: import("svelte").Component<Props, {
-    crop: () => Promise<File>;
+    crop: (maxBytes?: number) => Promise<File>;
 }, "ready">;
 type CropFrame = ReturnType<typeof CropFrame>;
 export default CropFrame;

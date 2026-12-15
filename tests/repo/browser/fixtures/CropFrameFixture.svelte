@@ -22,12 +22,12 @@
 		}
 		canvas.toBlob((blob) => (file = new File([blob!], 'foto.jpeg', { type })), type, 1);
 	});
-	let frame = $state<{ crop: () => Promise<File> }>();
+	let frame = $state<{ crop: (maxBytes?: number) => Promise<File> }>();
 	let ready = $state(false);
 
 	/** The file the frame gives, read back: its size, its type and the color at the middle of each quarter. */
-	async function read() {
-		const out = await frame!.crop();
+	async function read(maxBytes?: number) {
+		const out = await frame!.crop(maxBytes);
 		const bitmap = await createImageBitmap(out);
 		const canvas = document.createElement('canvas');
 		canvas.width = bitmap.width;
@@ -38,7 +38,7 @@
 			const data = [...pen.getImageData(Math.round(bitmap.width * x), Math.round(bitmap.height * y), 1, 1).data];
 			return data[3] === 0 ? 'clear' : data.slice(0, 3).join(',');
 		};
-		return { name: out.name, type: out.type, width: bitmap.width, height: bitmap.height, colors: [color(0.25, 0.25), color(0.75, 0.25), color(0.25, 0.75), color(0.75, 0.75)] };
+		return { name: out.name, type: out.type, bytes: out.size, width: bitmap.width, height: bitmap.height, colors: [color(0.25, 0.25), color(0.75, 0.25), color(0.25, 0.75), color(0.75, 0.75)] };
 	}
 	$effect(() => {
 		(window as unknown as { read: typeof read }).read = read;

@@ -9,7 +9,7 @@ const BLUE = '0,0,255';
 const YELLOW = '255,255,0';
 
 interface Read {
-	name: string;
+	name: string; bytes: number;
 	type: string;
 	width: number;
 	height: number;
@@ -32,7 +32,7 @@ const round = (value: number) => Math.round(value * 10) / 10;
 /** A JPEG does not keep a color to the unit. */
 const near = (colors: string[], to: string[]) => colors.map((color, i) => color.split(',').every((part, at) => Math.abs(Number(part) - Number(to[i].split(',')[at])) < 12));
 const ALL = [true, true, true, true];
-const read = (page: FixturePage) => page.evaluate<Read>('window.read()' as never);
+const read = (page: FixturePage, maxBytes?: number) => page.evaluate<Read>(`window.read(${maxBytes ?? ''})` as never);
 const zoomIn = '.t-crop-zoom button[aria-label="Acercar"]';
 const zoomOut = '.t-crop-zoom button[aria-label="Alejar"]';
 
@@ -282,6 +282,23 @@ describe('CropFrame', () => {
 			at = await over(page);
 			expect([round(at.left), round(at.right), round(at.top), round(at.bottom)]).toEqual([0, 200, 0, 0]);
 			expect(near((await read(page)).colors, [RED, RED, BLUE, BLUE])).toEqual(ALL);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('makes the file lighter to fit the bytes it is given: less quality first, then a smaller side, and at its smallest gives what there is', async () => {
+		const page = await open('wide');
+		try {
+			const whole = await read(page);
+			const lighter = await read(page, whole.bytes - 1);
+			expect(lighter.bytes).toBeLessThan(whole.bytes);
+			expect([lighter.type, lighter.width === lighter.height]).toEqual(['image/jpeg', true]);
+			expect(near(lighter.colors, [RED, GREEN, BLUE, YELLOW])).toEqual(ALL);
+			const least = await read(page, 1);
+			expect(least.width).toBeLessThanOrEqual(64);
+			expect(least.width).toBe(least.height);
+			expect(least.bytes).toBeGreaterThan(1);
 		} finally {
 			await page.close();
 		}

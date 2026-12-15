@@ -27,4 +27,4 @@ Marco para encuadrar una imagen dentro del círculo en que se va a mostrar: la p
 | Archivo | Qué prueba |
 |---|---|
 | `tests/CropFrame.server.test.ts` | el marco vacío en el HTML del servidor, con su nombre y sus dos botones deshabilitados |
-| `tests/CropFrame.browser.test.ts` | el marco con su círculo y su velo; la imagen centrada y llenando el círculo; el arrastre, los botones, el pellizco y las flechas, sin dejar nunca un hueco, tampoco cuando el marco cambia de tamaño; los botones deshabilitados en sus extremos; el cambio sin animación con movimiento reducido, y el archivo cuadrado que entrega, en PNG si algo es transparente y en JPEG si no |
+| `tests/CropFrame.browser.test.ts` | el marco con su círculo y su velo; la imagen centrada y llenando el círculo; el arrastre, los botones, el pellizco y las flechas, sin dejar nunca un hueco, tampoco cuando el marco cambia de tamaño; los botones deshabilitados en sus extremos; el cambio sin animación con movimiento reducido, y el archivo cuadrado que entrega, en PNG si algo es transparente y en JPEG si no, más ligero cuando se le da un límite de bytes |

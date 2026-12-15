@@ -166,9 +166,6 @@
 		// A round photo is framed first: its file is given when the person confirms
 		if (round && crop) {
 			framing = file;
-			framed = false;
-			// Inside a sheet the frame is one more screen of it; opened as a sheet of its own it would close that one
-			nested = !!input.closest('.t-sheet');
 			sheet = true;
 			return;
 		}
@@ -179,34 +176,22 @@
 	/** The image being framed in the sheet, until the sheet is gone. */
 	let framing = $state<File>();
 	let sheet = $state(false);
-	let frame = $state<{ crop: () => Promise<File> }>();
+	let frame = $state<{ crop: (maxBytes?: number) => Promise<File> }>();
 	let frameReady = $state(false);
-	/** The frame opened inside another sheet, as a section of it. */
-	let nested = $state(false);
 	/** The file is being made: the check answers once and the sheet waits. */
 	let cutting = $state(false);
-	/** The person confirmed: closing the sheet does not give the photo before back. */
-	let framed = false;
 
 	async function confirm() {
 		if (!frame || cutting) return;
 		cutting = true;
-		framed = true;
-		let file: File | undefined;
-		try {
-			file = await frame.crop();
-		} catch {
-			file = undefined;
-		}
+		const file = await frame.crop(maxBytes).catch(() => undefined);
 		cutting = false;
-		// What cannot be drawn, or weighs more than the product takes once framed, is a file that is not accepted
+		// What cannot be drawn, or weighs more than the product takes even at its smallest, is a file that is not accepted
 		if (!file || file.size > maxBytes) return unfit();
 		const input = picker();
 		if (form && input) {
-			const cut = new DataTransfer();
-			cut.items.add(file);
-			input.files = cut.files;
 			kept = file;
+			giveBack(input);
 		}
 		sheet = false;
 		onselect?.(file);
@@ -214,17 +199,17 @@
 
 	/** The chosen file cannot be framed: the sheet closes and the box says that it is not accepted. */
 	function unfit() {
-		framed = false;
 		rejected = true;
+		// The sheet may not be open yet, and then it does not say that it closed
 		const input = picker();
 		if (form && input) giveBack(input);
 		sheet = false;
 	}
 
-	// Closed without confirming, the field of a form goes back to the photo it had
+	// The sheet is gone: the field of a form holds the last photo accepted, the framed one when the person confirmed and the one it had when not
 	function unframe() {
 		const input = picker();
-		if (!framed && form && input) giveBack(input);
+		if (form && input) giveBack(input);
 		framing = undefined;
 	}
 
@@ -330,7 +315,7 @@
 {/snippet}
 
 {#if framing && crop}
-	<Sheet bind:open={sheet} size="full" section={nested} busy={cutting} title={crop.title} closeLabel={crop.closeLabel} doneLabel={crop.doneLabel} doneDisabled={!frameReady} onsubmit={confirm} onclose={unframe}>
+	<Sheet bind:open={sheet} size="full" busy={cutting} title={crop.title} closeLabel={crop.closeLabel} doneLabel={crop.doneLabel} doneDisabled={!frameReady} onsubmit={confirm} onclose={unframe}>
 		<CropFrame bind:this={frame} bind:ready={frameReady} file={framing} label={crop.frameLabel} zoomInLabel={crop.zoomInLabel} zoomOutLabel={crop.zoomOutLabel} onerror={unfit} />
 	</Sheet>
 {/if}

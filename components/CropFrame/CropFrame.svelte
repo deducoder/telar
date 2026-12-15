@@ -26,6 +26,9 @@
 	const NUDGE = 16;
 	/** The longest side of the file it gives, in px. */
 	const LIMIT = 1024;
+	// What `crop()` tries to fit a file in the bytes it is given: these qualities of JPEG, and sides down to this one
+	const QUALITIES = [0.92, 0.8, 0.6];
+	const SMALLEST = 64;
 
 	let view = $state<HTMLElement>();
 	let img = $state<HTMLImageElement>();
@@ -145,48 +148,40 @@
 	}
 
 	/** What is inside the circle, as a square file: a PNG when any of it is transparent, so it stays so, and a JPEG otherwise, which weighs much less. */
-	export function crop(): Promise<File> {
-		return new Promise((resolve, reject) => {
-			if (!img || !ready) return reject(new Error('CropFrame: the image is not ready'));
-			const scale = fill * zoom;
-			const side = circle / scale;
-			const out = Math.max(1, Math.min(LIMIT, Math.round(side)));
-			const canvas = document.createElement('canvas');
+	export async function crop(maxBytes = Infinity): Promise<File> {
+		if (!img || !ready) throw new Error('CropFrame: the image is not ready');
+		const scale = fill * zoom;
+		const side = circle / scale;
+		const left = natural.width / 2 - at.x / scale - side / 2;
+		const top = natural.height / 2 - at.y / scale - side / 2;
+		const canvas = document.createElement('canvas');
+		const pen = canvas.getContext('2d')!;
+		const name = file.name.replace(/\.[^.]*$/, '') || 'image';
+		let jpeg: boolean | undefined;
+		// A file that weighs more than `maxBytes` is made again lighter: a JPEG with less quality, then at half the side
+		for (let out = Math.max(1, Math.min(LIMIT, Math.round(side))); ; out = Math.round(out / 2)) {
 			canvas.width = canvas.height = out;
-			const left = natural.width / 2 - at.x / scale - side / 2;
-			const top = natural.height / 2 - at.y / scale - side / 2;
 			// The whole image is drawn moved and sized, with no source rectangle: WebKit ignores one on an SVG image
 			const k = out / side;
-			const pen = canvas.getContext('2d')!;
 			pen.drawImage(img, -left * k, -top * k, natural.width * k, natural.height * k);
-			let jpeg: boolean;
-			try {
-				const pixels = pen.getImageData(0, 0, out, out).data;
-				jpeg = true;
-				for (let i = 3; i < pixels.length; i += 4) {
-					if (pixels[i] < 255) {
-						jpeg = false;
-						break;
-					}
-				}
-			} catch (error) {
-				// A canvas the browser does not let read, as with some SVG in Safari: nothing can be given
-				return reject(error);
+			// A JPEG has nothing transparent; of any other image the pixels say it. A canvas the browser does not let read,
+			// as with some SVG in Safari, throws here: nothing can be given
+			jpeg ??= file.type === 'image/jpeg' || opaque(pen.getImageData(0, 0, out, out).data);
+			let made: File | undefined;
+			for (const quality of jpeg ? QUALITIES : [undefined]) {
+				const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, jpeg ? 'image/jpeg' : 'image/png', quality));
+				if (!blob) throw new Error('CropFrame: the image could not be drawn');
+				made = new File([blob], `${name}.${jpeg ? 'jpg' : 'png'}`, { type: blob.type });
+				if (made.size <= maxBytes) return made;
 			}
-			try {
-				canvas.toBlob(
-					(blob) => {
-						if (!blob) return reject(new Error('CropFrame: the image could not be drawn'));
-						const name = file.name.replace(/\.[^.]*$/, '') || 'image';
-						resolve(new File([blob], `${name}.${jpeg ? 'jpg' : 'png'}`, { type: blob.type }));
-					},
-					jpeg ? 'image/jpeg' : 'image/png',
-					0.92
-				);
-			} catch (error) {
-				reject(error);
-			}
-		});
+			// As small as it gets: who asked decides what to do with a file that still weighs more
+			if (out <= SMALLEST) return made!;
+		}
+	}
+
+	function opaque(pixels: Uint8ClampedArray) {
+		for (let i = 3; i < pixels.length; i += 4) if (pixels[i] < 255) return false;
+		return true;
 	}
 </script>
 
