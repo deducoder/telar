@@ -45,13 +45,15 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('shows a logo whole inside the circle, 16 from its edge, over the background of the cards', async () => {
+		it('fills the circle with a logo, edge to edge and centered, over the background of the cards where it is transparent', async () => {
 			const page = await openFixture('IdentityFixture', { theme, width: 360, height: 600, props: { logo: '1' } });
 			try {
-				const img = await page.style('.t-ident-img', ['objectFit', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'backgroundColor']);
-				expect(img.objectFit).toBe('contain');
-				expect([img.paddingTop, img.paddingRight, img.paddingBottom, img.paddingLeft]).toEqual(['16px', '16px', '16px', '16px']);
+				const img = await page.style('.t-ident-img', ['objectFit', 'objectPosition', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'backgroundColor', 'backgroundImage']);
+				expect(img.objectFit).toBe('cover');
+				expect(img.objectPosition).toBe('50% 50%');
+				expect([img.paddingTop, img.paddingRight, img.paddingBottom, img.paddingLeft]).toEqual(['0px', '0px', '0px', '0px']);
 				expect(img.backgroundColor).toBe(await page.evaluate<string>(probe('--surface-alt', 'backgroundColor')));
+				expect(img.backgroundImage).toBe('none');
 				const box = await page.rect('.t-ident-img');
 				expect([Math.round(box.width), Math.round(box.height)]).toEqual([120, 120]);
 			} finally {
@@ -73,7 +75,7 @@ for (const theme of behaviorThemes) {
 			const pub = await openFixture('IdentityFixture', { theme, width: 360, height: 600, props: { logo: '1' } });
 			const owner = await openFixture('IdentityFixture', { theme, width: 360, height: 600, props: { owner: '1', logo: '1' } });
 			try {
-				const keys = ['objectFit', 'paddingTop', 'paddingLeft', 'backgroundColor', 'width', 'height'];
+				const keys = ['objectFit', 'objectPosition', 'paddingTop', 'paddingLeft', 'backgroundColor', 'backgroundImage', 'width', 'height'];
 				const a = await pub.style('.t-ident-img', keys);
 				const b = await owner.style('.t-upload .img', keys);
 				expect(b).toEqual(a);
