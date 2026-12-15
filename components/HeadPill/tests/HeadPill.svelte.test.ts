@@ -87,4 +87,31 @@ describe('HeadPill', () => {
 		expect(first.getAttribute('aria-label')).toBe('Leer código');
 		expect(first.disabled).toBe(true);
 	});
+
+	it('opens the menu of an action that has options, and tells the product which one was chosen', async () => {
+		window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+		const onselect = vi.fn();
+		show([
+			{ label: 'Crear', icon: CODE, menu: { title: 'Crear', closeLabel: 'Cerrar', actions: [{ value: 'product', label: 'Producto' }, { value: 'combo', label: 'Combo' }], onselect } },
+			{ label: 'Secciones', icon: MORE, href: '/secciones' }
+		]);
+		const pill = document.querySelector('.t-headpill')!;
+		const [first, second] = pill.querySelectorAll(':scope > .t-iconbtn');
+		// A half like the others, announced by its name and as what opens a menu
+		expect(first.tagName).toBe('BUTTON');
+		expect([...first.classList]).toEqual(['t-iconbtn', 't-iconbtn--plain']);
+		expect(first.getAttribute('aria-label')).toBe('Crear');
+		expect(first.getAttribute('aria-haspopup')).toBeTruthy();
+		expect(first.querySelector('path')!.getAttribute('d')).toBe(CODE);
+		expect(second.tagName).toBe('A');
+		expect(pill.querySelectorAll(':scope > .t-iconbtn')).toHaveLength(2);
+		(first as HTMLButtonElement).click();
+		flushSync();
+		const option = [...document.querySelectorAll<HTMLElement>('button, [role="menuitem"]')].find((one) => one.textContent?.trim() === 'Combo')!;
+		expect(option).toBeDefined();
+		option.click();
+		flushSync();
+		await new Promise((done) => setTimeout(done, 400));
+		expect(onselect).toHaveBeenCalledWith('combo');
+	});
 });

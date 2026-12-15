@@ -518,7 +518,7 @@ import HeadPill from "telar/components/HeadPill.svelte";
 
 Textos del producto: `label` ("Acciones de la página"), el nombre del grupo, y el `label` de cada acción ("Más opciones").
 
-Las acciones de ícono de la cabecera de una página, dos o más, juntas en la pastilla (`t-headpill`): va dentro de la cabecera (`t-pagehead`), a la derecha de su título, o en `actions` de `TabScreen`. `label` es el nombre accesible del grupo y `actions`, sus acciones de izquierda a derecha: cada una con `label`, su nombre accesible, e `icon`, el `d` del trazo de su ícono (960 unidades). Con `onclick` es un botón que actúa ahí mismo; con `href` es un enlace que lleva a su página, también sin JavaScript. Con `disabled` es un botón deshabilitado, también con `href`. Con una sola acción no se usa: el botón de ícono va solo, sin pastilla.
+Las acciones de ícono de la cabecera de una página, dos o más, juntas en la pastilla (`t-headpill`): va dentro de la cabecera (`t-pagehead`), a la derecha de su título, o en `actions` de `TabScreen`. `label` es el nombre accesible del grupo y `actions`, sus acciones de izquierda a derecha: cada una con `label`, su nombre accesible, e `icon`, el `d` del trazo de su ícono (960 unidades). Con `menu` (`{ title, closeLabel, actions, onselect }`, las opciones como las de `ActionSheet`) es un botón que abre sus opciones, una hoja en teléfono y un menú desde 1024, como el ⋮ de la página o un botón que crea una de varias cosas, y `onselect` dice cuál se eligió. Con `onclick` es un botón que actúa ahí mismo; con `href` es un enlace que lleva a su página, también sin JavaScript. Con `disabled` es un botón deshabilitado, también con `href`. Con una sola acción no se usa: el botón de ícono va solo, sin pastilla.
 
 ### PubHead
 

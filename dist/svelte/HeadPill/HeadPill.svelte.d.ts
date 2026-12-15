@@ -8,6 +8,21 @@ interface Action {
     href?: string;
     /** Acts here: the action of the button. */
     onclick?: () => void;
+    /** Opens a menu of options here, a sheet on a phone: the ⋮ of the page, or a button that creates one of several things. */
+    menu?: {
+        /** The title of the sheet of options. */
+        title: string;
+        closeLabel: string;
+        actions: {
+            value: string;
+            label: string;
+            icon?: string;
+            danger?: boolean;
+            off?: boolean;
+            reason?: string;
+        }[];
+        onselect?: (value: string) => void;
+    };
     /** It cannot be used now: it is a disabled button, also when it has `href`. */
     disabled?: boolean;
 }

@@ -25,5 +25,19 @@ for (const theme of behaviorThemes) {
 				await page.close();
 			}
 		});
+
+		it('draws an action that opens a menu as one more half, and tells which option was chosen', async () => {
+			const page = await openFixture('HeadPillComponentFixture', { ...phone, theme });
+			try {
+				expect(size(await page.rect('#menu .t-headpill'))).toEqual({ width: 96, height: 44 });
+				expect(size(await page.rect('#menu .t-headpill > button.t-iconbtn'))).toEqual({ width: 48, height: 44 });
+				expect(Math.round((await page.rect('#menu .t-headpill')).right)).toBe(Math.round((await page.rect('#byhand .t-headpill')).right));
+				await page.raw.getByRole('button', { name: 'Más opciones' }).nth(1).tap();
+				await page.raw.getByText('Archivar').tap();
+				await page.raw.waitForFunction(() => document.querySelector('#chosen')!.textContent === 'archive');
+			} finally {
+				await page.close();
+			}
+		});
 	});
 }
