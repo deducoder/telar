@@ -17,4 +17,9 @@ describe('LinkSelector rendered on the server', () => {
 		expect(body).toContain('t-seg-ind');
 		expect(body).toMatch(/--shown:\s*1/);
 	});
+
+	it('does not ask the router to replace the step without that option', () => {
+		const { body } = render(LinkSelector, { props: { label: 'Sections', links, current: 1 } });
+		expect(body).not.toContain('data-sveltekit-replacestate');
+	});
 });

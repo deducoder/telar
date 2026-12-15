@@ -136,3 +136,17 @@ describe('a link selector between pages', () => {
 		}
 	});
 });
+
+describe('a link selector that does not ask to replace the step', () => {
+	it('adds a step to the history with each page that is chosen', async () => {
+		const page = await openFixture('LinkSelectorFixture', { props: { pages: '1', current: '0' } });
+		try {
+			const before = await page.raw.evaluate(() => history.length);
+			await go(page, '.t-seg a:nth-of-type(2)');
+			expect(await page.raw.evaluate(() => history.length)).toBe(before + 1);
+			expect(await page.raw.locator('.t-seg a[data-sveltekit-replacestate]').count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+});
