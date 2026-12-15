@@ -12,6 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- La rejilla de QR (`t-qrgrid`): las placas chicas (`t-qrtile--small`) van dos por renglón en un teléfono, a 16 entre ellas y centradas, cada una en un `figure` con su nombre debajo en un `figcaption` (15/22, a 8 de la placa). La que queda sola en el último renglón va al centro. Quita tu rejilla propia de códigos QR.
 - `HeadPill`: agrupa dos o más acciones de ícono de la cabecera de una página en la pastilla (`t-headpill`), con el nombre accesible del grupo (`label`). Cada acción lleva su nombre (`label`) y su ícono (`icon`); una con `href` es un enlace de verdad, que lleva a su página también sin JavaScript, y una con `onclick` es un botón. Quita el marcado a mano de la pastilla.
 - `LinkSelector` acepta `replace`: elegir otra página reemplaza el paso del historial en lugar de sumar uno, para las vistas de una misma página, y regresar sale de ella. Cada enlace lleva `data-sveltekit-replacestate` para el router del producto; sin router, el selector usa `location.replace`, y sin JavaScript cada enlace sigue llevando a su página. Quita el selector escrito a mano para no ensuciar el historial.
 - La pila (`t-stack`): las filas (`t-row`) y tarjetas (`t-card`) seguidas van dentro de ella una debajo de otra, a 8 entre ellas y al ancho de la columna. No trae margen propio: el cuerpo de la pantalla o la sección la separa como a cualquier bloque. Quita tu clase propia que apilaba filas a 8.

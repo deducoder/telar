@@ -200,6 +200,7 @@
 	"t-place-text": "public",
 	"t-pubhead": "public",
 	"t-qr": "public",
+	"t-qrgrid": "public",
 	"t-qrtile": "public",
 	"t-qrtile--small": "public",
 	"t-radio": "public",
