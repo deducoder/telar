@@ -29,6 +29,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `Stepper` de campo (`variant="field"`) con `name` envía el número escrito cuando Enter envía su formulario.
+  - Antes: lo escrito se tomaba solo al salir del campo; con Enter el formulario enviaba el valor anterior.
+  - Después: Enter toma primero lo escrito y el formulario lo envía. Si el número está fuera de su rango, el formulario no se envía y el campo queda marcado con su error.
+  - Revisa: quita el parche propio que leía el campo del stepper antes de enviar.
 - El contenido de una hoja (`t-sheet`, `Sheet`) en teléfono se ve hasta el borde de abajo.
   - Antes: lo que se desplaza terminaba 20 antes del borde, sobre una franja vacía del color de la hoja, y el contenido se cortaba ahí.
   - Después: el cuerpo (`.body`) llega al borde y deja un espacio después de su último elemento: 20, o el área del indicador de inicio (`env(safe-area-inset-bottom)`) si es mayor. En escritorio no cambia.
