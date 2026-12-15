@@ -31,12 +31,15 @@
 		scrollTo(0, 0);
 	}
 
-	// `three` gives three short labels whose longest one, about 85, fits a third of a 390 phone with 12 on each side
+	// `three` gives three short labels whose longest one, about 85, fits a third of a 390 phone with 12 on each side;
+	// `tight` gives three whose longest one fills that third almost whole, so the weight of the chosen one counts
 	const labels = $derived(
 		words === 'long'
 			? ['Resumen general', 'Actividad reciente', 'Configuración avanzada', 'Historial completo']
 			: words === 'three'
 				? ['Elementos', 'Grupos', 'Comentarios']
+				: words === 'tight'
+					? ['Productos', 'Combos', 'Promociones']
 				: ['Resumen', 'Actividad', 'Ajustes']
 	);
 	const page = (i: number) => `?${new URLSearchParams({ fixture: 'LinkSelectorFixture', theme, words, current: String(i), pages: '1', vt, spa })}`;

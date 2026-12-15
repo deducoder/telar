@@ -116,3 +116,75 @@ describe('a link selector straight in the body of a sheet whose content does not
 		}
 	});
 });
+
+describe('a link selector whose longest page is the chosen one', () => {
+	const measure = async (words: string, current: string, width = 390) => {
+		const page = await openFixture('LinkSelectorFixture', { width, height: 844, touch: true, props: { words, current } });
+		try {
+			await page.raw.evaluate(() => document.fonts.ready);
+			return await page.raw.evaluate(() => {
+				const nav = document.querySelector('nav')!;
+				const seg = nav.querySelector<HTMLElement>('.t-seg')!;
+				const range = document.createRange();
+				return {
+					scrolls: nav.scrollWidth > nav.clientWidth,
+					scrolled: nav.scrollLeft,
+					bar: [seg.getBoundingClientRect().left, seg.getBoundingClientRect().width].map(Math.round),
+					links: [...seg.querySelectorAll<HTMLAnchorElement>(':scope > a')].map((link) => [link.getBoundingClientRect().left, link.getBoundingClientRect().width].map(Math.round)),
+					// Where the middle of each name is: the name itself is wider in the weight of the chosen one
+					names: [...seg.querySelectorAll<HTMLAnchorElement>(':scope > a')].map((link) => {
+						range.selectNodeContents(link.firstChild!);
+						const box = range.getBoundingClientRect();
+						return Math.round(box.left + box.width / 2);
+					})
+				};
+			});
+		} finally {
+			await page.close();
+		}
+	};
+
+	// At 378 a third leaves 88.7 for a name with 12 on each side: the longest one measures 88 in the weight of the others and
+	// 89.5 in the weight of the chosen one, so only its own weight made it not fit.
+	for (const width of [390, 378]) {
+		it(`measures the same and keeps each name in its place with any of its three pages chosen, and does not slide (${width})`, async () => {
+			const [first, second, third] = [await measure('tight', '0', width), await measure('tight', '1', width), await measure('tight', '2', width)];
+			for (const one of [first, second, third]) {
+				expect(one.scrolls).toBe(false);
+				expect(one.scrolled).toBe(0);
+				expect(one.bar).toEqual([16, width - 32]);
+			}
+			expect(second.links).toEqual(first.links);
+			expect(third.links).toEqual(first.links);
+			expect(second.names).toEqual(first.names);
+			expect(third.names).toEqual(first.names);
+		});
+	}
+
+	it('still slides when its pages do not fit, and measures the same with its longest page chosen or another', async () => {
+		const [first, longest] = [await measure('long', '0'), await measure('long', '2')];
+		expect(first.scrolls).toBe(true);
+		expect(longest.scrolls).toBe(true);
+		expect(longest.bar[1]).toBe(first.bar[1]);
+		expect(longest.links.map(([, width]) => width)).toEqual(first.links.map(([, width]) => width));
+	});
+
+	it('names each link once: the room kept for the weight of the chosen one is not read', async () => {
+		const page = await openFixture('LinkSelectorFixture', { width: 390, height: 844, touch: true, props: { words: 'tight', current: '0' } });
+		try {
+			expect(await page.raw.getByRole('link', { name: 'Promociones', exact: true }).count()).toBe(1);
+			expect(await page.raw.locator('.t-seg > a').last().innerText()).toBe('Promociones');
+			// The name stays in the middle of its 44
+			const link = await page.rect('.t-seg > a:last-of-type');
+			const name = await page.raw.evaluate(() => {
+				const range = document.createRange();
+				range.selectNodeContents(document.querySelector('.t-seg > a:last-of-type')!.firstChild!);
+				const box = range.getBoundingClientRect();
+				return box.top + box.height / 2;
+			});
+			expect(Math.abs(name - (link.top + link.height / 2))).toBeLessThanOrEqual(1);
+		} finally {
+			await page.close();
+		}
+	});
+});
