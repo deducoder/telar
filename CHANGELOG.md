@@ -20,6 +20,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: la única señal de que la foto se puede cambiar era el aviso sobre ella, que solo aparece bajo un cursor o con el foco del teclado; en un teléfono se veía como una imagen cualquiera. La cámara solo se dibujaba con `name`.
   - Después: la cámara del formulario va también en esos dos modos, en el cuadro cuadrado, el redondo y el grande: es solo una señal, y tocarla es tocar la foto. El aviso bajo el cursor sigue igual. Mientras sube no hay cámara. Dentro de `Identity` el nombre sigue a 16 de la foto.
   - Revisa: la cámara sobresale de la esquina del cuadro, así que la ayuda de debajo baja lo mismo que en un formulario; quita la señal propia (un lápiz, un texto «Cambiar») que el producto haya puesto junto a la foto.
+- Los días de `Days` (`t-days`) van centrados en un contenedor más ancho que la fila.
+  - Antes: la fila mide 328 como máximo y, en un contenedor más ancho, lo que sobraba quedaba todo a la derecha: los días se veían pegados a la izquierda.
+  - Después: lo que sobra se reparte igual a los dos lados. Cada día conserva su tamaño y su separación; el título y la ayuda siguen a la izquierda. En 328 o menos no cambia nada.
+  - Revisa: quita el `justify-content` o el ancho fijo que el producto le haya puesto a `t-days` para centrarla.
 
 ### Breaking
 

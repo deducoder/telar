@@ -895,7 +895,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-swatch:is(:active,.is-active){transform:scale(.92)}
 /* Badge inside a filled piece (canvas v133, 07 Feedback) */
 /* Days of the week (canvas v132, 02 Selection) */
-.t-days{display:flex;gap:clamp(4px,calc((100% - 280px) / 6),8px)}
+.t-days{display:flex;justify-content:center;gap:clamp(4px,calc((100% - 280px) / 6),8px)}
 .t-days>button{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;flex:1 1 0;min-width:0;max-width:40px;width:auto;height:auto;aspect-ratio:1;border-radius:999px;background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
 .t-days>button::before{content:"";position:absolute;inset:calc((44px - 100%) / -2)}
 .t-days>button:not([aria-pressed="true"]).is-hover{background:color-mix(in srgb,var(--text) 11%,transparent)}@media (hover:hover){.t-days>button:not([aria-pressed="true"]):hover{background:color-mix(in srgb,var(--text) 11%,transparent)}}
