@@ -182,6 +182,10 @@
 		>{failed ? (retryLabel ?? chooseAnotherLabel) : emptyLabel}
 	</span>
 {/snippet}
+<!-- Only a sign that the photo can be changed, seen without a cursor too: tapping the box already does it -->
+{#snippet camera()}
+	<span class="t-iconbtn t-iconbtn--float t-upload-cam" aria-hidden="true"><svg class="t-ico" viewBox="0 -960 960 960"><path d={CAMERA} /></svg></span>
+{/snippet}
 {#snippet field()}
 <div class:t-upload-wrap--center={centered}>
 {#if progress !== undefined}
@@ -210,18 +214,21 @@
 		{/if}
 	</label>
 	{#if image && !off}
-		<!-- Only a sign: tapping the box already chooses another -->
-		<span class="t-iconbtn t-iconbtn--float t-upload-cam" aria-hidden="true"><svg class="t-ico" viewBox="0 -960 960 960"><path d={CAMERA} /></svg></span>
+		{@render camera()}
 	{/if}
 	</span>
 {:else if image && href}
+	<span class="t-upload-wrap">
 	<a {href} class={['t-upload', round && 't-upload--round', large && !round && 't-upload--large']} aria-label={editAriaLabel}>
 		<img class="img t-img" src={image} alt="" />
 		<span class="t-upload-ov" aria-hidden="true">
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={EDIT} /></svg>{editLabel}
 		</span>
 	</a>
+	{@render camera()}
+	</span>
 {:else if image}
+	<span class="t-upload-wrap">
 	<Menu {items} label={editAriaLabel} triggerClass={round ? 't-upload t-upload--round' : large ? 't-upload t-upload--large' : 't-upload'} center={centered} onselect={onmenu}>
 		{#snippet trigger()}
 			<img class="img t-img" src={image} alt="" />
@@ -230,6 +237,8 @@
 			</span>
 		{/snippet}
 	</Menu>
+	{@render camera()}
+	</span>
 {:else}
 	<button
 		type="button"
