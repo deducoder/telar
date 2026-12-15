@@ -1,6 +1,6 @@
 # DesktopShell
 
-Marco de una pantalla de escritorio, desde 1024 de ancho: navegación, bloque principal y panel lateral opcional.
+Marco de una pantalla de escritorio, desde 1024 de ancho: navegación, bloque principal y panel lateral opcional. Una pantalla que también va en teléfono usa `AppShell`: se escribe una vez y el CSS elige el marco por el ancho, de modo que el servidor ya manda el escritorio desde 1024 y el teléfono abajo, sin esperar a JavaScript y sin parpadear; elegir entre `DesktopShell` y `TabScreen` con `matchMedia` hace que el primer dibujo sea siempre el de teléfono.
 
 ## Props
 
