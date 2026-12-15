@@ -7,7 +7,7 @@
 		image?: string;
 		/** What the photo shows: it has meaning, so it is never empty. */
 		alt?: string;
-		/** The picture is a logo: it is shown whole inside the circle, 16 from its edge and over the background of the cards, also in the round upload of the owner. Never cropped to fill the circle. */
+		/** The picture is a logo: it fills the circle edge to edge, centered, and where it is transparent the background of the cards shows. One that is not square is cropped at its sides. A round upload shows it the same. */
 		logo?: boolean;
 		name: string;
 		/** The line that describes the business; without it nothing is drawn. */

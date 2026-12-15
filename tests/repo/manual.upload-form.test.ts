@@ -34,4 +34,12 @@ describe('the Inputs page of the manual shows Upload in a form', () => {
 		expect(text).toMatch(/cámara/);
 		expect(text).toMatch(/no se quita/);
 	});
+
+	it('says that a logo fills the round box, over the background of the cards, as in Identity', () => {
+		const text = section!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+		expect(text).toMatch(/llena el círculo, centrada/);
+		expect(text).toMatch(/donde es transparente se ve el fondo de las tarjetas/);
+		expect(text).toMatch(/<code>Identity<\/code> con <code>logo<\/code>/);
+		expect(JSON.stringify(docs)).not.toMatch(/Nunca un logotipo recortado/);
+	});
 });

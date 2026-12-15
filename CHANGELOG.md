@@ -33,6 +33,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: el estado y la regla eran dos cajas en una fila que envuelve; una regla que no cabía junto al estado bajaba entera a su propia línea, y esa línea empezaba con el separador «·».
   - Después: la regla empieza siempre junto al estado, a 6, y ocupa ahí las líneas que necesite, alineadas con su primera línea. Con una regla corta no cambia nada.
   - Revisa: quita el `flex` o el `white-space` que el producto le haya puesto a esa línea, y no acortes la regla solo para que quepa.
+- `Identity` con `logo` llena su círculo con el logotipo, y una carga redonda (`Upload` con `round`) lo muestra igual dentro o fuera de `Identity`.
+  - Antes: con `logo` la imagen cabía completa dentro del círculo, a 16 del borde, y eso solo valía dentro de `Identity`. En una carga redonda suelta la misma imagen llenaba el círculo y, donde era transparente, dejaba ver el degradado de relleno de las imágenes.
+  - Después: el logotipo llena el círculo de borde a borde, centrado; una imagen que no es cuadrada se recorta por sus lados. Donde es transparente se ve el fondo de las tarjetas, en `Identity` con `logo` y en toda carga redonda. Una foto sin `logo` no cambia.
+  - Revisa: que los logotipos que el producto muestra con `logo` sean cuadrados o aguanten el recorte; uno apaisado ya solo muestra su centro. Quita la regla propia que hacía llenar el círculo o que ponía un fondo detrás de una carga redonda.
 
 ### Breaking
 
