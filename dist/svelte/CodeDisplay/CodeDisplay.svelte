@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import qrcode from 'qrcode-generator';
+	import StampCard from '../StampCard/StampCard.svelte';
 
 	interface Props {
 		value: string;
@@ -32,8 +33,6 @@
 
 	let { value, qrValue, label, qrLabel, qrCorrection = 'M', copyLabel, compact = false, qrOnly = false, title, progress, paused = false, stamps, oncopy, oncopyerror, onopen }: Props = $props();
 
-	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
-	const GIFT = 'M160-280v80h640v-80H160Zm0-440h88q-5-9-6.5-19t-1.5-21q0-50 35-85t85-35q30 0 55.5 15.5T460-826l20 26 20-26q18-24 44-39t56-15q50 0 85 35t35 85q0 11-1.5 21t-6.5 19h88q33 0 56.5 23.5T880-640v440q0 33-23.5 56.5T800-120H160q-33 0-56.5-23.5T80-200v-440q0-33 23.5-56.5T160-720Zm0 320h640v-240H596l84 114-64 46-136-184-136 184-64-46 82-114H160v240Zm200-320q17 0 28.5-11.5T400-760q0-17-11.5-28.5T360-800q-17 0-28.5 11.5T320-760q0 17 11.5 28.5T360-720Zm240 0q17 0 28.5-11.5T640-760q0-17-11.5-28.5T600-800q-17 0-28.5 11.5T560-760q0 17 11.5 28.5T600-720Z';
 	const COPY = 'M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z';
 
 	const qr = $derived.by(() => {
@@ -82,33 +81,15 @@
 	</button>
 {/snippet}
 
-{#snippet icon(path: string)}
-	<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>
-{/snippet}
-
 {#if title !== undefined}
-	<div class={paused ? 't-code t-code--card is-paused' : 't-code t-code--card'}>
-		<div class="t-code-head">
-			<h3>{title}</h3>
-			{#if progress}<p>{progress}</p>{/if}
-		</div>
-		{#if stamps}
-			<div class="t-stamps" role="img" aria-label={stamps.label}>
-				{#each Array.from({ length: stamps.total }, (_, i) => i) as i (i)}
-					{@const gift = i === stamps.total - 1}
-					<span class={['t-stamp', gift && 't-stamp--gift', i < stamps.earned && 'is-on']}>
-						{#if gift}{@render icon(GIFT)}{:else if i < stamps.earned}{@render icon(CHECK)}{:else}{i + 1}{/if}
-					</span>
-				{/each}
-			</div>
-		{/if}
+	<StampCard {title} {progress} {paused} {stamps}>
 		{@render tile()}
 		<div class="t-code-v">
 			<span class="val" aria-label={spoken}>{value}</span>
 			{@render copyButton()}
 		</div>
 		<span class="t-code-l">{label}</span>
-	</div>
+	</StampCard>
 {:else if qrOnly}
 	<div class="t-code t-code--qr">
 		{@render tile()}

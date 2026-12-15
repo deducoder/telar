@@ -29,6 +29,7 @@ Muestra un código con su QR, dibujado en el navegador, para leerlo o copiarlo. 
 
 ## Internal pieces
 
+- `StampCard`: dibuja la caja de la tarjeta de recompensa con su título, su avance y sus sellos
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 
 ## Tests
