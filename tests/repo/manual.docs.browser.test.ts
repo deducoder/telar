@@ -48,8 +48,8 @@ for (const theme of behaviorThemes) {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme });
 			try {
 				const demos = page.raw.locator('[data-demo]');
-				expect(await demos.count()).toBe(12);
-				for (let index = 0; index < 12; index++) {
+				expect(await demos.count()).toBe(13);
+				for (let index = 0; index < 13; index++) {
 					const demo = demos.nth(index);
 					expect(await demo.locator('[data-stage]').count(), `demo ${index}`).toBe(1);
 					expect(await demo.locator('[data-bar] button', { hasText: 'Ver código' }).count(), `demo ${index}`).toBe(1);
@@ -61,7 +61,8 @@ for (const theme of behaviorThemes) {
 					'Dos y tres opciones en un formulario.',
 					'Al inicio, deslizada hasta el final y como filtro debajo de un segmentado.',
 					'Una opción elegida con sus campos; otra con los suyos, cerrada; y una sin campos.',
-					'Un interruptor con campos en su tarjeta y, aparte, el grupo de los que solo se encienden o apagan.',
+					'Una casilla marcada con sus campos, que se guardan con el check de la hoja.',
+					'Un interruptor con su campo suelto debajo y, aparte, el grupo de los que solo se encienden o apagan.',
 					'Elige un color de un conjunto cerrado. El anillo, en el contorno del botón Secondary, marca el elegido sin pesar más que el color; el nombre va al lado o en su etiqueta.'
 				]);
 			} finally {

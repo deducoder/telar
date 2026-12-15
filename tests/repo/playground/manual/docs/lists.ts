@@ -86,6 +86,17 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "what-turns-on-and-has-a-detail",
+			level: 3,
+			title: "What turns on and has a detail",
+			blocks: [
+				{ type: 'text', text: "Cuando varias cosas se activan y cada una puede tener sus datos, la lista solo ordena y lleva al detalle: cada cosa es una fila con flecha, las activas arriba y las inactivas abajo. El renglón chico de una activa dice lo que tiene guardado; el de una inactiva, qué es. Encender y apagar vive en el detalle, hasta arriba, igual para todas, tengan campos o no." },
+				{ type: 'demo', id: "what-turns-on-list", piece: "Row", caption: "La lista: activas arriba, inactivas abajo, todas con flecha." },
+				{ type: 'demo', id: "what-turns-on-detail", piece: "Switch", caption: "El detalle: el interruptor en su grupo y, debajo, sus campos sueltos." },
+				{ type: 'rules', items: ["Cada cosa es una fila con flecha que abre su detalle; la lista no lleva interruptores.", "Las activas van arriba y las inactivas abajo, cada grupo con su título; un grupo vacío no se dibuja.", "En el detalle, el interruptor va hasta arriba, en su grupo, y aplica al tocarlo.", "Sus campos van sueltos debajo y se guardan con el check; sin campos, el detalle no lleva check.", "Encender algo que aún no tiene sus datos muestra sus campos; queda activo al guardarlos.", "El menú de tres puntos de una fila es solo para opciones generales, nunca para encender o apagar."] },
+			]
+		},
+		{
 			id: "link-row-states",
 			level: 3,
 			title: "Link row states",
