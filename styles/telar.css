@@ -569,6 +569,12 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-sheet--stage{--sheet-medium:calc(33.333dvh - 24px);top:auto;height:calc(100dvh - 24px)}
 .t-sheet--stage>.body,.t-sheet--stage>form>.body{padding-bottom:var(--sheet-pad,0px)}
 .t-sheet>.body,.t-sheet>form>.body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px;margin-inline:-16px;padding-inline:16px}
+/* On a phone the content is seen down to the bottom edge: the body takes the 20 of the sheet's end as its own padding, so what
+   scrolls is not cut 20 above the edge, and it ends above the home indicator where there is one. */
+@media (max-width:1023px){
+.t-sheet>.body,.t-sheet>form>.body{margin-bottom:-20px;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+.t-sheet--stage>.body,.t-sheet--stage>form>.body{padding-bottom:calc(var(--sheet-pad,0px) + max(20px,env(safe-area-inset-bottom)))}
+}
 /* Delete at the end of a sheet: the last of its body, 24 under what is above it, with its reason centered under it */
 .t-sheet-delete{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}
 .t-sheet-delete>.t-help{text-align:center;justify-content:center}
