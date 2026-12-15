@@ -16,5 +16,9 @@
 				<p class="about" id="about">{LONG}</p>
 			</div>
 		</div>
+		<div class="strip">
+			<div class="fl"><a href="#t">Términos</a></div>
+			<span id="rights">© 2026 {LONG}</span>
+		</div>
 	</footer>
 </div>

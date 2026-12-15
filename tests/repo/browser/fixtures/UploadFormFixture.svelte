@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Upload from '../../../../components/Upload/Upload.svelte';
 
-	let { theme = 'light', round = '', image = '', disabled = '', error = '', progress = '' }: { theme?: string; round?: string; image?: string; disabled?: string; error?: string; progress?: string } = $props();
+	let { theme = 'light', round = '', large = '', image = '', disabled = '', error = '', progress = '' }: { theme?: string; round?: string; large?: string; image?: string; disabled?: string; error?: string; progress?: string } = $props();
 	let shown = $state(image);
 	// With `error`, the product says the upload failed once a photo is chosen
 	let failure = $state('');
@@ -14,6 +14,7 @@
 			label="Foto del platillo"
 			image={shown || undefined}
 			round={!!round}
+			large={!!large}
 			disabled={!!disabled}
 			error={failure}
 			progress={progress === '' ? undefined : Number(progress)}

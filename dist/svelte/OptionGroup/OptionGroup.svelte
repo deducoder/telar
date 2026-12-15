@@ -24,8 +24,8 @@
 		label: string;
 		kind?: 'segmented' | 'swatches' | 'tiles' | 'rows';
 		onchange?: (value: string) => void;
-		/** Sends the value in a form, also without script. Rows and the segmented control name their radios; swatches and tiles add a
-		 * hidden input. */
+		/** Sends the value in a form, also without script. Every kind draws real radios named by it, so the option is chosen and sent
+		 * with no script; without a name, swatches, tiles and the segmented control are buttons. */
 		name?: string;
 	}
 
@@ -107,12 +107,21 @@
 			<label><input type="radio" {name} value={o.value} checked={o.value === value} class:is-focus={keyed === o.value} onchange={() => choose(o)} onfocus={() => (keyed = byKeyboard() ? o.value : undefined)} onblur={() => (keyed = undefined)} /><span>{o.label}</span></label>
 		{/each}
 	</div>
+{:else if name && kind !== 'segmented'}
+	<!-- With a name each swatch or tile is a real radio under its label, so it is chosen and sent without JavaScript too -->
+	<div class={groupClass} role="radiogroup" aria-label={label}>
+		{#each options as o (o.value)}
+			<label class={itemClass} style={kind === 'swatches' && o.color ? `background:${o.color}` : undefined}>
+				<input type="radio" {name} value={o.value} checked={o.value === value} disabled={o.disabled} aria-label={kind === 'swatches' ? o.label : undefined} class:is-focus={keyed === o.value} onchange={() => choose(o)} onfocus={() => (keyed = byKeyboard() ? o.value : undefined)} onblur={() => (keyed = undefined)} />
+				{#if kind === 'tiles'}<b style={o.font ? `font-family:${o.font}` : undefined}>{o.sample}</b><span>{o.label}</span>{/if}
+			</label>
+		{/each}
+	</div>
 {:else}
 <div class={groupClass} role="radiogroup" aria-label={label} data-dir={kind === 'segmented' ? dir : undefined}
 	style={kind === 'segmented' && shown >= 0 ? `--segs:${drawn.length};--shown:${shown}` : undefined}
 >
 	{#if kind === 'segmented' && shown >= 0}<span class="t-seg-ind" aria-hidden="true"></span>{/if}
-	{#if name}<input type="hidden" {name} {value} />{/if}
 	{#each drawn as o (o.value)}
 		<button
 			type="button"

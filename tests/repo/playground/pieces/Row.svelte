@@ -10,7 +10,8 @@
 			'With link',
 			'With link, hover',
 			'With link, pressed',
-			'Locked'
+			'Locked',
+			'Stacked'
 		],
 		checks: {
 			'Default': '.t-row > .ph + span > small',
@@ -20,7 +21,8 @@
 			'With link': 'a.t-row > .t-ico',
 			'With link, hover': 'a.t-row.is-hover',
 			'With link, pressed': 'a.t-row.is-active',
-			'Locked': 'a.t-row--locked > .t-lock'
+			'Locked': 'a.t-row--locked > .t-lock',
+			'Stacked': '.t-stack > .t-row + .t-row'
 		}
 	};
 </script>
@@ -40,3 +42,4 @@
 <State name="With link, hover"><a class="t-row is-hover" href="#perfil"><span>Mi perfil<small>Nombre, correo y teléfono</small></span><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" /></svg></a></State>
 <State name="With link, pressed"><a class="t-row is-active" href="#perfil"><span>Mi perfil<small>Nombre, correo y teléfono</small></span><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" /></svg></a></State>
 <State name="Locked"><a class="t-row t-row--locked" href="#plan"><div class="t-lock"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm0-80h480v-400H240v400Zm296.5-143.5Q560-327 560-360t-23.5-56.5Q513-440 480-440t-56.5 23.5Q400-393 400-360t23.5 56.5Q447-280 480-280t56.5-23.5ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80ZM240-160v-400 400Z" /></svg></div><span>Más elementos<small>Disponible con Plus</small></span><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" /></svg></a></State>
+<State name="Stacked"><div class="t-stack" style="width:100%"><div class="t-row"><span>Elemento uno<small>Detalle breve</small></span></div><div class="t-row"><span>Elemento dos<small>Detalle breve</small></span></div><div class="t-row"><span>Elemento tres<small>Detalle breve</small></span></div></div></State>

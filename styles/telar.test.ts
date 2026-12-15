@@ -19,6 +19,20 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).not.toContain('.t-group>.t-field');
 	});
 
+	it('stacks rows and cards 8 apart with a class, at the full width of the column and with no margin of its own', () => {
+		expect(css).toContain('.t-stack{display:flex;flex-direction:column;gap:8px;margin:0;min-width:0}');
+	});
+
+	it('keeps the second line of a row in one line that ends in an ellipsis with a class', () => {
+		expect(css).toContain('.t-row--fixed small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}');
+	});
+
+	it('lays small QR tiles two per row, centered and 16 apart, each with its name 8 under it, with a class', () => {
+		expect(css).toContain('.t-qrgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:0;padding:0}');
+		expect(css).toContain('.t-qrgrid>figure{display:flex;flex-direction:column;align-items:center;gap:8px;width:160px;margin:0}');
+		expect(css).toContain('.t-qrgrid figcaption{max-width:100%;font:400 15px/22px var(--font-text);color:var(--text);text-align:center;overflow-wrap:anywhere}');
+	});
+
 	it('has the same .t-* pieces as the canvas', () => {
 		expect(found).toEqual(expected);
 	});
@@ -100,7 +114,7 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-pills--scroll{display:flex;gap:8px;margin-inline:-16px;padding-inline:16px;overflow-x:auto;scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}');
 		expect(css).toContain('.t-pills--scroll>.t-pill{flex:none}');
 		expect(css).toContain('.t-pills--follow{position:sticky;top:0;z-index:1;padding-block:8px;background:var(--surface)}');
-		expect(css).toContain('.t-pills--follow>.t-pill{text-decoration:none}');
+		expect(css).toContain('a:is(.t-iconbtn,.t-pill){text-decoration:none}');
 	});
 
 	it('puts the two actions of a page in one pill, each half answering on its own over its veil, and cuts a long title before it', () => {

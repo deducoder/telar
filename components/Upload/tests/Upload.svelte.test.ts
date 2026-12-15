@@ -141,6 +141,13 @@ describe('Upload', () => {
 		expect(onremove).toHaveBeenCalled();
 	});
 
+	it('filled with no way to remove it: its menu offers only Choose another', () => {
+		render({ image: 'a.jpg' });
+		document.querySelector<HTMLElement>('button.t-upload')!.click();
+		flushSync();
+		expect([...document.querySelectorAll('[role="menuitem"]')].map((i) => i.textContent)).toEqual(['Choose another']);
+	});
+
 	it('filled: Choose another opens the file picker', () => {
 		render({ image: 'a.jpg' });
 		const click = vi.spyOn(picker(), 'click');
@@ -258,5 +265,112 @@ describe('Upload in a form with an error', () => {
 		pick(file('image/gif'));
 		expect(help().classList.contains('t-help--error')).toBe(true);
 		expect(picker().hasAttribute('aria-invalid')).toBe(false);
+	});
+});
+
+describe('Upload of a large main photo', () => {
+	it('draws the large upload as its own square box, centered, empty and with a photo', () => {
+		render({ large: true });
+		expect(document.querySelector('.t-upload-wrap--center .t-upload.t-upload--large')).not.toBeNull();
+		expect(document.querySelector('.t-help')!.classList.contains('t-help--center')).toBe(true);
+		unmount(cmp!);
+		cmp = undefined;
+		document.body.innerHTML = '';
+		render({ large: true, image: 'data:image/png;base64,AA' });
+		expect(document.querySelector('.t-upload-wrap--center .t-upload.t-upload--large > .img')).not.toBeNull();
+	});
+
+	it('opens the same menu, shows the same bar and the same errors as the upload of today', () => {
+		const onremove = vi.fn();
+		const s = render({ large: true, image: 'a.jpg', onremove });
+		document.querySelector<HTMLElement>('button.t-upload.t-upload--large')!.click();
+		flushSync();
+		const items = [...document.querySelectorAll('[role="menuitem"]')];
+		expect(items.map((i) => i.textContent)).toEqual(['Choose another', 'Remove']);
+		(items[1] as HTMLElement).click();
+		flushSync();
+		expect(onremove).toHaveBeenCalled();
+		s.progress = 40;
+		flushSync();
+		expect(document.querySelector<HTMLElement>('.t-upload--large .bar i')!.style.width).toBe('40%');
+		expect(document.querySelector('[role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('40');
+		s.progress = undefined;
+		s.error = 'The upload failed';
+		flushSync();
+		expect(help().textContent).toContain('The upload failed');
+		expect(help().classList.contains('t-help--error')).toBe(true);
+		unmount(cmp!);
+		cmp = undefined;
+		document.body.innerHTML = '';
+		render({ large: true, error: 'The upload failed' });
+		expect(document.querySelector('.t-upload--large')!.classList.contains('is-error')).toBe(true);
+		expect(document.querySelector('.t-upload--large')!.textContent).toContain('Choose another');
+	});
+});
+
+describe('Upload with a photo changed in a page of the product', () => {
+	it('is a link to that page: a tap opens it, also without JavaScript, with no menu', () => {
+		render({ image: 'a.jpg', href: '/logo' });
+		const link = document.querySelector<HTMLAnchorElement>('a.t-upload')!;
+		expect(link.getAttribute('href')).toBe('/logo');
+		expect(document.querySelector('button.t-upload')).toBeNull();
+		expect(document.querySelector('[aria-haspopup]')).toBeNull();
+		link.click();
+		flushSync();
+		expect(document.querySelector('[role="menu"], [role="menuitem"]')).toBeNull();
+	});
+
+	it('looks as the upload with a photo of today and says it can be changed', () => {
+		render({ image: 'a.jpg', href: '/logo' });
+		const link = document.querySelector<HTMLAnchorElement>('a.t-upload')!;
+		expect(link.getAttribute('aria-label')).toBe('Edit image');
+		expect(link.querySelector('img.img.t-img')!.getAttribute('src')).toBe('a.jpg');
+		const ov = link.querySelector('.t-upload-ov')!;
+		expect(ov.textContent).toContain('Edit');
+		expect(ov.getAttribute('aria-hidden')).toBe('true');
+	});
+
+	it('keeps the shape of a round and of a large upload', () => {
+		render({ image: 'a.jpg', href: '/logo', round: true });
+		expect(document.querySelector('a.t-upload.t-upload--round')).not.toBeNull();
+		unmount(cmp!);
+		document.body.innerHTML = '';
+		render({ image: 'a.jpg', href: '/logo', large: true });
+		expect(document.querySelector('a.t-upload.t-upload--large')).not.toBeNull();
+	});
+
+	it('empty, it still opens the file picker: the page is for changing a photo already uploaded', () => {
+		render({ href: '/logo' });
+		expect(document.querySelector('a.t-upload')).toBeNull();
+		const click = vi.spyOn(picker(), 'click');
+		box().click();
+		flushSync();
+		expect(click).toHaveBeenCalled();
+	});
+});
+
+
+describe('Upload empty, named for a screen reader apart from what it shows', () => {
+	it('names its box with what it adds and still shows only Agregar', () => {
+		render({ emptyLabel: 'Agregar', emptyAriaLabel: 'Agregar logotipo' });
+		const box = document.querySelector<HTMLButtonElement>('button.t-upload')!;
+		expect(box.getAttribute('aria-label')).toBe('Agregar logotipo');
+		expect(box.textContent!.trim()).toBe('Agregar');
+	});
+
+	it('names its file field with the same words when it sends its photo in a form', () => {
+		render({ name: 'logo', emptyLabel: 'Agregar', emptyAriaLabel: 'Agregar logotipo' });
+		expect(document.querySelector('input[type="file"]')!.getAttribute('aria-label')).toBe('Agregar logotipo');
+		expect(document.querySelector('label.t-upload')!.textContent!.trim()).toBe('Agregar');
+	});
+
+	it('is named by what it shows when the product gives no name for the reader, as before', () => {
+		render({ emptyLabel: 'Agregar' });
+		expect(document.querySelector('button.t-upload')!.hasAttribute('aria-label')).toBe(false);
+		cmp && unmount(cmp);
+		cmp = undefined;
+		document.body.innerHTML = '';
+		render({ name: 'logo', emptyLabel: 'Agregar' });
+		expect(document.querySelector('input[type="file"]')!.hasAttribute('aria-label')).toBe(false);
 	});
 });

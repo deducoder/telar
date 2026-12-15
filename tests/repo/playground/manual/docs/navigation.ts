@@ -20,7 +20,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "Header actions",
 			blocks: [
-				{ type: 'text', text: "Las dos acciones de una página van en una sola pastilla a la derecha de su cabecera (<code>t-headpill</code>), sin línea en medio. Regla de hemisferios: a la izquierda, lo de más valor de la página, lo que más se repite o lo que crea; a la derecha, la alternativa: ⋮ con las opciones de la página, buscar o los ajustes de la página. Cada mitad es un botón de ícono sin fondo (<code>t-iconbtn t-iconbtn--plain</code>) y responde sola." },
+				{ type: 'text', text: "Las dos acciones de una página van en una sola pastilla a la derecha de su cabecera (<code>t-headpill</code>), sin línea en medio. Regla de hemisferios: a la izquierda, lo de más valor de la página, lo que más se repite o lo que crea; a la derecha, la alternativa: ⋮ con las opciones de la página, buscar o los ajustes de la página. Cada mitad es un botón de ícono sin fondo (<code>t-iconbtn t-iconbtn--plain</code>) y responde sola. El componente <code>HeadPill</code> la dibuja: recibe el nombre del grupo y sus acciones, y una acción con <code>href</code> es un enlace que funciona sin JavaScript. Una acción con <code>menu</code>, como el ⋮, abre sus opciones." },
 				{ type: 'demo', id: "header-pill", piece: "PageHead", caption: "Leer código y ⋮; crear y buscar." },
 				{ type: 'text', text: "Si no hay alternativa, la acción va sola, sin pastilla." },
 				{ type: 'demo', id: "header-one", piece: "PageHead" },
@@ -48,7 +48,7 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Cambia entre páginas hermanas de una misma sección con un control segmentado de enlaces. El indicador marca la página que se ve y se desliza al elegir otra, aunque cada página tenga su propio selector. Si los textos no caben, se leen completos y el selector se desplaza de lado." },
 				{ type: 'demo', id: "link-selector", piece: "LinkSelector" },
-				{ type: 'rules', items: ["Úsalo para páginas hermanas; los destinos principales van en la tab bar.", "Tocar el enlace marcado sube al inicio; desde una página por debajo, regresa a la página del enlace.", "En una página que no es de ninguno de sus enlaces no hay indicador."] },
+				{ type: 'rules', items: ["Úsalo para páginas hermanas; los destinos principales van en la tab bar.", "Tocar el enlace marcado sube al inicio; desde una página por debajo, regresa a la página del enlace.", "En una página que no es de ninguno de sus enlaces no hay indicador.", "Si sus enlaces son vistas de una misma página, usa <code>replace</code>: regresar sale de la página en lugar de recorrer las elecciones."] },
 			]
 		},
 		{
@@ -71,7 +71,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Tab screen",
 			blocks: [
-				{ type: 'text', text: "El marco de cada pestaña (<code>TabScreen</code>, o las clases <code>t-screen</code>, <code>t-screen-body</code> y <code>t-tabbar-wrap</code>): la cabecera de pestaña arriba, el contenido en una columna de hasta 480, centrada, y la barra de pestañas fija a 24 del fondo, a 16 de los lados. En un iPhone con rayita de inicio, la barra baja hasta justo arriba de ella, sin sumar los 24; en Safari del iPhone queda unos 24 arriba de la barra de Safari. Crear vive en la cabecera, en la mitad izquierda de la pastilla (<code>t-headpill</code>): la pantalla de pestaña no lleva botón flotante. Lo que pasa bajo la barra se difumina y se desvanece hacia el fondo de la página mientras se desplaza, así la barra nunca se confunde con el contenido." },
+				{ type: 'text', text: "El marco de cada pestaña (<code>TabScreen</code>, o las clases <code>t-screen</code>, <code>t-screen-body</code> y <code>t-tabbar-wrap</code>): la cabecera de pestaña arriba, el contenido en una columna de hasta 480, centrada, y la barra de pestañas fija a 24 del fondo, a 16 de los lados. En un iPhone con rayita de inicio, la barra baja hasta justo arriba de ella, sin sumar los 24; en Safari del iPhone queda unos 24 arriba de la barra de Safari. Crear vive en la cabecera, en la mitad izquierda de la pastilla (<code>t-headpill</code>): la pantalla de pestaña no lleva botón flotante. Una página que se abre desde una pestaña, como las secciones de un negocio, sigue siendo pantalla de pestaña: con <code>back</code> lleva la flecha atrás arriba, el título y sus acciones debajo, y la barra con su pestaña marcada; dentro del marco de escritorio (<code>DesktopShell</code> con <code>back</code>), la flecha va a la izquierda del título. La flecha es un enlace a la página de la que se abrió. Lo que pasa bajo la barra se difumina y se desvanece hacia el fondo de la página mientras se desplaza, así la barra nunca se confunde con el contenido." },
 				{ type: 'demo', id: "tab-screen", piece: "TabBar", flush: true },
 				{ type: 'text', text: "Con algo elegido aparece la barra de resumen, 16 arriba de las pestañas, y el desvanecido sube para cubrir las dos. Telar calcula el espacio de abajo por lo que está fijo: ningún producto lo escribe a mano." },
 				{ type: 'demo', id: "tab-screen-summary", piece: "SummaryBar", flush: true },

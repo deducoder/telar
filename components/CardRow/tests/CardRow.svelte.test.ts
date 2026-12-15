@@ -35,6 +35,11 @@ describe('CardRow', () => {
 		expect(document.querySelector('.t-cardrow')!.className).toBe('t-cardrow');
 	});
 
+	it('holds small selling cards of 144 with small', () => {
+		setup({ small: true });
+		expect(document.querySelector('.t-cardrow')!.className).toBe('t-cardrow t-cardrow--small');
+	});
+
 	it('is a group named by the label of the product that the keyboard can reach', () => {
 		setup({ label: 'Más pedidos' });
 		const row = document.querySelector('.t-cardrow')!;

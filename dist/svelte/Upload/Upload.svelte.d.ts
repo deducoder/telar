@@ -10,6 +10,8 @@ interface Props {
     centered?: boolean;
     /** The profile photo: a circle with the same states as the square box. It is centered too. */
     round?: boolean;
+    /** The main photo of something that sells, as a product: a square of 160, 1:1 as its cards show it, centered with its help under it. */
+    large?: boolean;
     /** The text of the retry action of a failed upload; without it the box says Choose another. */
     retryLabel?: string;
     /** Help of the empty box: the types and size the product accepts. A round upload draws none without it. */
@@ -18,9 +20,12 @@ interface Props {
     accept: string;
     maxBytes?: number;
     emptyLabel: string;
+    /** What a screen reader says of the empty box, like "Agregar logotipo", when the box shows only `emptyLabel` and the sheet or the field says what is added. */
+    emptyAriaLabel?: string;
     editLabel: string;
     editAriaLabel: string;
     chooseAnotherLabel: string;
+    /** Used only with `onremove`: without it the menu offers only choosing another. */
     removeLabel: string;
     progressLabel: string;
     /** Said when the chosen file is not of an accepted type or is too big. */
@@ -34,6 +39,9 @@ interface Props {
     disabled?: boolean;
     /** In a form, why it cannot be changed: it takes the place of the help. */
     disabledReason?: string;
+    /** With a photo, the page of the product where it is changed, as when it asks before replacing it: the box is a link to it,
+     * also without JavaScript, instead of opening a menu. An empty box still opens the file picker. */
+    href?: string;
     onselect?: (file: File) => void;
     onremove?: () => void;
 }

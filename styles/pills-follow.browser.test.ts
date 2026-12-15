@@ -68,5 +68,43 @@ for (const theme of behaviorThemes) {
 				await page.close();
 			}
 		});
+
+		it('lands the section of a pill that is chosen just under the row, with nothing asked of the sections', async () => {
+			const page = await openFixture('FollowPillsFixture', { ...phone, theme, reducedMotion: true });
+			try {
+				await page.raw.locator('.t-pills--follow > a.t-pill').nth(2).click();
+				await page.raw.waitForFunction(() => window.scrollY > 0);
+				const row = await page.rect('.t-pills--follow');
+				const section = await page.rect('#s2');
+				expect(Math.round(row.top)).toBe(0);
+				expect(Math.abs(section.top - row.bottom)).toBeLessThanOrEqual(1);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('does not move the page when a pill takes the focus', async () => {
+			const page = await openFixture('FollowPillsFixture', { ...phone, theme, reducedMotion: true });
+			try {
+				await page.scrollTo(1500);
+				await page.raw.locator('.t-pills--follow > a.t-pill').first().focus();
+				expect(await page.evaluate(() => window.scrollY)).toBe(1500);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('leaves the margin a product gives its sections, and gives none in a page with no pills that follow it', async () => {
+			const page = await openFixture('FollowPillsFixture', { ...phone, theme });
+			const plain = await openFixture('WrapFixture', { ...phone, theme });
+			try {
+				await page.raw.addStyleTag({ content: 'section{scroll-margin-top:80px}' });
+				expect((await page.style('#s1', ['scrollMarginTop'])).scrollMarginTop).toBe('80px');
+				expect((await plain.style('#foot', ['scrollMarginTop'])).scrollMarginTop).toBe('0px');
+			} finally {
+				await page.close();
+				await plain.close();
+			}
+		});
 	});
 }

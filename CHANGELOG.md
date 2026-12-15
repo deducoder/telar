@@ -8,6 +8,105 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 `tests/repo/api.test.ts` compara lo público con el último tag y falla si algo se quitó o cambió de tipo sin estar en Breaking, o si se quitó sin haber estado antes en Deprecated.
 
+## v0.12.0
+
+### Added
+
+- La rejilla de QR (`t-qrgrid`): las placas chicas (`t-qrtile--small`) van dos por renglón en un teléfono, a 16 entre ellas y centradas, cada una en un `figure` con su nombre debajo en un `figcaption` (15/22, a 8 de la placa). La que queda sola en el último renglón va al centro. Quita tu rejilla propia de códigos QR.
+- La fila fija (`t-row--fixed`): la segunda línea de la fila (`small`) se queda en una sola línea y termina en puntos suspensivos, así todas las filas de una lista miden lo mismo. Vale también en la fila que abre (`t-row--open`). Quita tu regla propia que cortaba el detalle de una fila.
+- `HeadPill`: agrupa dos o más acciones de ícono de la cabecera de una página en la pastilla (`t-headpill`), con el nombre accesible del grupo (`label`). Cada acción lleva su nombre (`label`) y su ícono (`icon`); una con `href` es un enlace de verdad, que lleva a su página también sin JavaScript, y una con `onclick` es un botón; una con `menu` abre sus opciones (`ActionSheet`), como el ⋮ de la página, y `onselect` dice cuál se eligió. Quita el marcado a mano de la pastilla.
+- `LinkSelector` acepta `replace`: elegir otra página reemplaza el paso del historial en lugar de sumar uno, para las vistas de una misma página, y regresar sale de ella. Cada enlace lleva `data-sveltekit-replacestate` para el router del producto; sin router, el selector usa `location.replace`, y sin JavaScript cada enlace sigue llevando a su página. Quita el selector escrito a mano para no ensuciar el historial.
+- La pila (`t-stack`): las filas (`t-row`) y tarjetas (`t-card`) seguidas van dentro de ella una debajo de otra, a 8 entre ellas y al ancho de la columna. No trae margen propio: el cuerpo de la pantalla o la sección la separa como a cualquier bloque. Quita tu clase propia que apilaba filas a 8.
+- Una cabecera de sección (`t-sechead`) con `h4` titula al tamaño de una sección (20/28, como `t-section>h4`), con lo de su derecha centrado con el título. Con `h3` sigue en 28/36. Quita tu regla para `.t-sechead h4`.
+- `Upload` acepta `emptyAriaLabel`: vacía, la caja se nombra para el lector de pantalla con lo que agrega (Agregar logotipo), con o sin `name`, mientras en pantalla sigue diciendo `emptyLabel` (Agregar).
+- Una fila de datos (`t-dl-row`) que no es enlace acepta un botón de ícono (`t-iconbtn`) al final, como el de quitar lo elegido: su ícono va donde la flecha de una fila enlace, la fila no crece ni se marca al pasar sobre ella y un nombre largo pasa a otra línea. Quita el CSS propio que acomodaba ese botón.
+- `CodeDisplay` acepta `qrCorrection` (`'L'`, `'M'`, `'Q'` o `'H'`, por omisión `'M'`): el QR de la pantalla es el mismo, módulo por módulo, que el que el producto imprime con esa corrección.
+- `TextArea` acepta `invalid`, el error que da el producto: lleva el borde de error de los campos, el mensaje debajo y `aria-invalid`, y un lector de pantalla lee el mensaje como su descripción.
+- `Upload` con `href`: con foto, el cuadro es un enlace a la página del producto donde se cambia, como cuando confirma antes de reemplazarla, también sin JavaScript. Se ve igual que el cuadro con menú y dice Editar. Vacío, sigue abriendo el selector de archivos.
+- La tarjeta que vende sin foto (`t-card--sell`): su hueco lleva `<span class="ph t-img t-img--empty">` con el ícono de imagen, centrado, del tamaño y el radio de la foto, así la tarjeta no cambia de alto junto a las que sí tienen foto. Vale en la rejilla y en las horizontales.
+- El nombre o la foto que llevan a su elemento en lo que vende (`a.t-row-b` en `t-row--sell`; `a.t-card-ph` y `h4>a` en `t-card--sell`): se ven como el texto y la foto de siempre, sin el color ni el subrayado del navegador, y con el anillo de Telar al llegar con el teclado.
+- `CodeDisplay` con `qrValue`: el QR lleva ese valor y el código que se ve y se copia sigue siendo `value`, como un código corto cuyo QR también dice de qué negocio es. Sin `qrValue`, el QR lleva `value`, como hasta ahora.
+- La placa chica de QR (`t-qrtile--small`): 160 por fuera con 12 adentro, el mismo radio y contorno que la de 200, para una rejilla de varios QR con dos por renglón en un teléfono.
+- `TabScreen` con `back` (`{ href, label }`): una página abierta desde otra, como las secciones de un negocio, lleva la flecha atrás sobre su título y conserva la barra de pestañas con su pestaña marcada. Es un enlace: regresa también sin JavaScript.
+- `DesktopShell` con `back` (`{ href, label }`): la flecha atrás de una página abierta desde otra, a 12 a la izquierda del título.
+- `Upload` con `large` (`t-upload--large`): la foto principal de algo que se vende, como un producto, se carga en un cuadro de 160, en 1:1 como la muestran sus tarjetas, centrado y con su ayuda debajo. Lleva el mismo menú, la misma barra de avance y los mismos errores; la carga redonda se queda en 120.
+- `CardRow` con `small` (`t-cardrow--small`): una fila de tarjetas chicas que venden, de 144, de borde a borde de la pantalla y asomando la siguiente, como otros de su sección bajo el detalle de un producto. Cada tarjeta lleva su foto o el ícono de imagen, su nombre y su precio, sin botón de agregar, y lleva a su producto.
+
+### Changed
+
+- `OptionGroup` de muestras (`kind="swatches"`) o de mosaicos (`kind="tiles"`) con `name` se elige también sin JavaScript.
+  - Antes: cada opción era un botón y el valor viajaba en un input oculto; sin JavaScript no se podía elegir otra.
+  - Después: con `name`, cada muestra o mosaico es un `<label>` con un radio real, como ya hacían las filas y el segmentado: se marca y se envía sin JavaScript, y con JavaScript se ve y se anuncia igual. Sin `name` siguen siendo botones.
+  - Revisa: si tu CSS o tus pruebas buscaban `button.t-swatch`, `button.t-tile` o el `input[type="hidden"]` del grupo, ahora son `label.t-swatch`, `label.t-tile` y sus radios.
+- `Stepper` de campo (`variant="field"`) con `name` envía el número escrito cuando Enter envía su formulario.
+  - Antes: lo escrito se tomaba solo al salir del campo; con Enter el formulario enviaba el valor anterior.
+  - Después: Enter toma primero lo escrito y el formulario lo envía. Si el número está fuera de su rango, el formulario no se envía y el campo queda marcado con su error.
+  - Revisa: quita el parche propio que leía el campo del stepper antes de enviar.
+- El contenido de una hoja (`t-sheet`, `Sheet`) en teléfono se ve hasta el borde de abajo.
+  - Antes: lo que se desplaza terminaba 20 antes del borde, sobre una franja vacía del color de la hoja, y el contenido se cortaba ahí.
+  - Después: el cuerpo (`.body`) llega al borde y deja un espacio después de su último elemento: 20, o el área del indicador de inicio (`env(safe-area-inset-bottom)`) si es mayor. En escritorio no cambia.
+  - Revisa: quita el relleno propio que el producto haya puesto al final del cuerpo de una hoja para librar el indicador de inicio. Lo que el producto pega abajo del cuerpo (`position: sticky; bottom: 0`) ahora llega al borde de la pantalla, 20 más abajo: si lleva botones o texto, dale su propio relleno de abajo.
+- `LinkSelector` mide lo mismo con cualquiera de sus páginas elegida.
+  - Antes: el nombre de la página elegida va en peso 500 y mide más; con el nombre más largo elegido, un selector que cabía justo se ensanchaba, se deslizaba y cortaba su borde izquierdo, y al elegir otra página volvía a su tamaño.
+  - Después: cada enlace lleva su nombre en `data-label` y guarda siempre el lugar de ese nombre en peso 500, así que la barra y sus nombres no se mueven al cambiar de página. El relleno de cada enlace baja de 12 a 8 por lado: tres páginas cuyo nombre más largo mide hasta unos 100 en peso 500 llenan un teléfono de 390 sin deslizarse.
+  - Revisa: quien escriba el marcado a mano (`t-seg-scroll > t-seg > a`) pone `data-label` con el mismo texto del enlace; sin él se ve como antes.
+- Regresar de una sección de `Sheet` que el producto desmonta al cerrarla se anima como la ida.
+  - Antes: con `{#if abierta}<Sheet section … onclose={() => (abierta = false)} />{/if}`, la sección se quedaba quieta lo que dura su salida y la hoja de abajo aparecía de un cuadro al siguiente. Solo se animaba el regreso de una sección que seguía montada y se cerraba con `open`.
+  - Después: la sección avisa a la hoja de abajo antes de llamar `onclose`, así que su contenido y su título salen y los de abajo entran, con la flecha, la palomita, Escape o el velo.
+  - Revisa: nada que cambiar; quita el retraso propio que el producto haya puesto antes de desmontar la sección para dejar ver la animación.
+- Un botón de ícono (`a.t-iconbtn`) o una pastilla (`a.t-pill`) escritos como enlace.
+  - Antes: salían subrayados; solo la pastilla que sigue la página (`t-pills--follow`) no lo estaba.
+  - Después: no llevan subrayado en reposo, al pasar encima ni con el foco, igual que los escritos con `button`.
+  - Revisa: quita tu `a.t-pill{text-decoration:none}` o el de `a.t-iconbtn`.
+- El margen del `body` de un documento con `telar` en su `html` o en su `body`.
+  - Antes: quedaba el del navegador (8) y cada producto lo quitaba a mano.
+  - Después: es 0. La regla no tiene peso, así que el margen que el producto le ponga a su `body` gana.
+  - Revisa: quita tu `body{margin:0}`.
+- Un salto a una sección que va después de las pastillas que siguen la página (`t-pills--follow`, `OnThisPage` con `pills`).
+  - Antes: el título de la sección quedaba tapado por la fila, y cada producto le ponía su `scroll-margin-top`.
+  - Después: lo que sigue a la fila, y lo que lleva `id` dentro, tiene `scroll-margin-top` de 60, el alto de la fila; el título queda justo debajo. La regla no tiene peso: el margen que el producto ponga gana.
+  - Revisa: quita el `scroll-margin-top` que ponías en tus secciones, salvo que la fila vaya bajo una barra tuya.
+- El texto al final de una opción (`t-choice .x`), como la nota de una forma de pago.
+  - Antes: no se encogía; si el nombre y ese texto no cabían juntos, el nombre se apretaba y el texto le quedaba encima.
+  - Después: el nombre se ve entero y el texto del final se parte en líneas a su derecha, alineado a la derecha. Si caben, se ve como antes.
+  - Revisa: quita el CSS propio que acortaba o movía esa nota.
+- La línea de derechos del pie (`t-foot .strip>span`).
+  - Antes: con un nombre largo de una sola palabra se salía del pie y la página se desplazaba de lado.
+  - Después: se parte donde haga falta, como el nombre de la marca, y se queda dentro del pie.
+  - Revisa: quita la excepción o el CSS propio que tenía el producto para esa línea.
+- Una fila de datos (`t-dl-row`) escrita como `div`, la que no es enlace.
+  - Antes: tomaba también la regla de las filas de término y valor, y llevaba dos líneas arriba, la de arriba doblada en sus esquinas.
+  - Después: lleva una sola línea recta, como las filas enlace. Las filas de término y valor y las que se reordenan no cambian.
+  - Revisa: quita el CSS propio que borraba esa segunda línea.
+- La ayuda y el error de un `Upload` centrado (grande, redondo o con `centered`).
+  - Antes: en dos o más líneas medía lo que la columna y su texto empezaba en el borde de la columna, no bajo la foto.
+  - Después: es un bloque centrado bajo la foto, de 280 como máximo, con su texto alineado a la izquierda y el ícono del error al inicio de la primera línea. En una línea queda centrada como antes.
+  - Revisa: si el producto acomodaba la ayuda bajo la foto con CSS propio, quítalo.
+- `LinkSelector` (`.t-seg-scroll`) no se encoge en una columna flex, como el cuerpo de una hoja.
+  - Antes: directo en el cuerpo de una `Sheet` cuyo contenido no cabía, medía 0 de alto, lo de arriba lo tapaba y sus enlaces no se podían tocar.
+  - Después: conserva su alto completo y lo que no cabe se desplaza en la hoja.
+  - Revisa: si el producto envolvía el selector en un elemento propio para que no se encogiera, quita la envoltura.
+- `Upload` con foto sin `onremove`: su menú solo ofrece elegir otra.
+  - Antes: el menú siempre ofrecía Quitar, y sin `onremove` no hacía nada.
+  - Después: Quitar sale solo con `onremove`.
+  - Revisa: que el producto que deja quitar la foto pase `onremove`; si ocultaba Quitar con un parche, quítalo.
+- `Stepper` chico (`variant="small"`) en su mínimo sin `onremove`.
+  - Antes: cambiaba el menos por el bote de basura aunque no hubiera nada que quitar, y el bote no hacía nada.
+  - Después: el menos se queda con su ícono y se apaga, como en el stepper normal. Con `onremove`, el bote sale como siempre.
+  - Revisa: que el producto que quiere el bote pase `onremove`; si lo parchaba ocultando el bote, quita el parche.
+- `LinkSelector` (`.t-seg-scroll`): cada enlace lleva 12 de cada lado, no 16.
+  - Antes: tres páginas de nombre corto, como Productos, Combos y Promociones, se salían 10 de una columna de 358 y el selector se deslizaba.
+  - Después: mientras el nombre más largo quepa en un tercio con 12 de cada lado, las tres partes llenan el ancho, iguales, sin deslizarse. Con nombres que no caben, se sigue deslizando.
+  - Revisa: quita el CSS propio que achicaba la letra o el espacio del selector para que cupiera.
+
+### Breaking
+
+- Nada todavía.
+
+### Deprecated
+
+- `.t-opens>.t-line`, la tarjeta que abre campos con un interruptor arriba: un interruptor aplica al tocarlo y esa tarjeta espera al check. La reemplaza un grupo (`t-group`) con la línea del interruptor y, debajo, sus campos sueltos (`t-field`), que el producto muestra mientras está encendido. Sigue funcionando en v0.12.0 y se quita en v0.13.0. La tarjeta con una opción o una casilla (`.t-opens>.t-choice`) no cambia.
+
 ## v0.11.0
 
 ### Added

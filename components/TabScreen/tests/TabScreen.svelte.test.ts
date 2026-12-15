@@ -46,4 +46,22 @@ describe('TabScreen', () => {
 		setup({ summary: html('<div class="t-sumbar-wrap"></div>') });
 		expect(Array.from(screen().children).map((child) => child.className)).toEqual(['t-screen-body', 't-sumbar-wrap', 't-tabbar-wrap']);
 	});
+
+	it('puts the back arrow over the title and its actions when it was opened from another page, and keeps its tab marked', () => {
+		setup({ back: { href: '/negocio', label: 'Regresar' }, actions: html('<button class="t-iconbtn" aria-label="Crear"></button>') });
+		const head = screen().querySelector('.t-screen-body > header.t-pagehead')!;
+		expect(head.classList.contains('t-pagehead--tab')).toBe(false);
+		expect(Array.from(head.children).map((child) => child.tagName.toLowerCase() + '.' + child.className.split(' ').join('.'))).toEqual(['a.t-iconbtn', 'div.t-pagehead.t-pagehead--tab']);
+		const arrow = head.querySelector<HTMLAnchorElement>(':scope > a.t-iconbtn')!;
+		expect(arrow.getAttribute('aria-label')).toBe('Regresar');
+		expect(arrow.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
+		expect(head.querySelector('.t-pagehead--tab > h1 + [aria-label="Crear"]')).not.toBeNull();
+		expect(screen().querySelector('.t-tabbar [aria-current="page"]')!.textContent).toContain('Elementos');
+	});
+
+	it('has no arrow when no page opened it, with the head of a tab as before', () => {
+		setup();
+		expect(screen().querySelector('a.t-iconbtn, .t-pagehead > .t-pagehead')).toBeNull();
+		expect(screen().querySelector('.t-screen-body > header')!.className).toBe('t-pagehead t-pagehead--tab');
+	});
 });

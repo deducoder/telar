@@ -63,6 +63,15 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "small-row",
+			level: 2,
+			title: "Small row",
+			blocks: [
+				{ type: 'text', text: "Otros de su sección, debajo del detalle de algo que se vende, van en una fila de tarjetas chicas (CardRow con small): cada una mide 144, la fila va de borde a borde de la pantalla y asoma la siguiente. Cada tarjeta lleva su foto o el ícono de imagen, su nombre hasta en dos líneas y su precio, sin botón de agregar: se agrega desde su detalle, y la foto y el nombre llevan ahí." },
+				{ type: 'demo', id: "small-row", piece: "CardSell" },
+			]
+		},
+		{
 			id: "marks",
 			level: 2,
 			title: "Marks",
@@ -78,7 +87,7 @@ export const docs: Docs = {
 			title: "Shapes and families",
 			blocks: [
 				{ type: 'text', text: "La forma la elige el contenido y el tamaño, cuánto se quiere empujar." },
-				{ type: 'table', head: ["Forma", "Cuándo"], rows: [["Vertical", "Cuando la foto decide."], ["Horizontal", "Cuando el texto decide y las fotos son irregulares."], ["Sin foto", "Ya no es tarjeta: es una fila (t-row)."]] },
+				{ type: 'table', head: ["Forma", "Cuándo"], rows: [["Vertical", "Cuando la foto decide."], ["Horizontal", "Cuando el texto decide y las fotos son irregulares."], ["Sin foto", "Una tarjeta a la que le falta su foto guarda su lugar con el ícono de imagen (t-img--empty), del tamaño y el radio de la foto. Una sección donde ningún elemento tiene foto usa filas (t-row)."]] },
 				{ type: 'table', head: ["Familia", "Tamaños", "Cuántas"], rows: [["Base", "Cuadrícula y horizontal chica", "Sin límite"], ["Destacadas", "Destacada y horizontal destacada", "De 2 a 6, en su propia sección antes de la base"], ["Grande", "Grande", "Una por pantalla"]] },
 			]
 		},
@@ -100,5 +109,5 @@ export const docs: Docs = {
 			]
 		},
 	],
-	rules: ["Nunca el punto actual del mismo tamaño, solo más oscuro: depende solo del color y casi no se nota el movimiento. El actual cambia de forma.", "Una sola familia: 8 de margen dentro de la tarjeta de 28, foto concéntrica de radio 20, texto a 20 del borde, nombre en la letra del texto (500 16/24), dato a la izquierda y acción a la derecha.", "La acción de toda tarjeta es el botón de ícono primario de 44.", "Lo que no está disponible pierde su acción y su dato pasa a muted; la insignia lo dice sobre la foto.", "Ninguna tarjeta ni fila avanza sola.", "Una marca por tarjeta como máximo.", "Nunca el descuento en lugar del tiempo cuando hay los dos: nada avisaría que se acaba.", "Nunca una pieza nueva ni colores fuera de los tokens para las marcas; nunca el descuento en verde, que ya dice «Hecho», ni el tiempo en añil, que se confunde con la acción.", "Nunca una horizontal chica de 120 con foto de 104: casi no se distingue de la destacada.", "Nunca una horizontal chica con el nombre en dos líneas: deja más aire abajo que arriba.", "Nunca una horizontal chica sin descripción: la descripción cabe en su tamaño.", "Nunca una horizontal destacada angostada para que asome la siguiente: de la descripción solo se ve la primera palabra.", "Nunca la acción con texto en la destacada o en la grande: se amontona y agrupa la descripción en un bloque.", "Nunca una descripción que pasa por encima de la acción: deja un espacio negativo extraño junto al botón."]
+	rules: ["Nunca el punto actual del mismo tamaño, solo más oscuro: depende solo del color y casi no se nota el movimiento. El actual cambia de forma.", "Una sola familia: 8 de margen dentro de la tarjeta de 28, foto concéntrica de radio 20, texto a 20 del borde, nombre en la letra del texto (500 16/24), dato a la izquierda y acción a la derecha.", "La acción de toda tarjeta es el botón de ícono primario de 44.", "El nombre o la foto pueden ser el enlace a su elemento, en la tarjeta y en la fila: se ven como texto y foto, sin el color ni el subrayado de un enlace, con el anillo de Telar al llegar con el teclado. La acción agrega sin abrir el elemento.", "Lo que no está disponible pierde su acción y su dato pasa a muted; la insignia lo dice sobre la foto.", "Ninguna tarjeta ni fila avanza sola.", "Una marca por tarjeta como máximo.", "Nunca el descuento en lugar del tiempo cuando hay los dos: nada avisaría que se acaba.", "Nunca una pieza nueva ni colores fuera de los tokens para las marcas; nunca el descuento en verde, que ya dice «Hecho», ni el tiempo en añil, que se confunde con la acción.", "Nunca una horizontal chica de 120 con foto de 104: casi no se distingue de la destacada.", "Nunca una horizontal chica con el nombre en dos líneas: deja más aire abajo que arriba.", "Nunca una horizontal chica sin descripción: la descripción cabe en su tamaño.", "Nunca una horizontal destacada angostada para que asome la siguiente: de la descripción solo se ve la primera palabra.", "Nunca la acción con texto en la destacada o en la grande: se amontona y agrupa la descripción en un bloque.", "Nunca una descripción que pasa por encima de la acción: deja un espacio negativo extraño junto al botón."]
 };

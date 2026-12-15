@@ -65,6 +65,76 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('fills the photo slot of a card without photo with the image icon, at the size and corner of the photo', async () => {
+			const page = await openFixture('SellFixture', { theme });
+			try {
+				for (const [empty, full] of [['#n2', '#n1'], ['#n3', '#n4'], ['#n5', '#n6']]) {
+					const a = await page.rect(`${empty} .ph`);
+					const b = await page.rect(`${full} .ph`);
+					expect([Math.round(a.width), Math.round(a.height)], empty).toEqual([Math.round(b.width), Math.round(b.height)]);
+					expect((await page.style(`${empty} .ph`, ['borderTopLeftRadius'])).borderTopLeftRadius, empty).toBe((await page.style(`${full} .ph`, ['borderTopLeftRadius'])).borderTopLeftRadius);
+					const icon = await page.rect(`${empty} .ph .t-ico`);
+					expect(Math.round(icon.width), empty).toBe(32);
+					expect(Math.abs(icon.left + icon.width / 2 - (a.left + a.width / 2)), empty).toBeLessThan(1);
+					expect(Math.abs(icon.top + icon.height / 2 - (a.top + a.height / 2)), empty).toBeLessThan(1);
+					expect(Math.round((await page.rect(empty)).height), empty).toBe(Math.round((await page.rect(full)).height));
+				}
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('centers the icon of a large card without photo between the top of the photo and its plate, with the plate where the photo puts it', async () => {
+			const page = await openFixture('SellFixture', { theme });
+			try {
+				const card = await page.rect('#n7');
+				const plate = await page.rect('#n7 .t-card-plate');
+				const empty = await page.rect('#n8');
+				expect(Math.round(empty.height)).toBe(Math.round(card.height));
+				for (const id of ['#n8', '#n9']) {
+					const box = await page.rect(id);
+					const ph = await page.rect(`${id} .ph`);
+					const own = await page.rect(`${id} .t-card-plate`);
+					const icon = await page.rect(`${id} .ph .t-ico`);
+					expect([Math.round(ph.width), Math.round(ph.height)], id).toEqual([342, 342]);
+					expect([Math.round(own.left - box.left), Math.round(box.bottom - own.bottom), Math.round(own.width)], id).toEqual([Math.round(plate.left - card.left), Math.round(card.bottom - plate.bottom), Math.round(plate.width)]);
+					expect(Math.abs(icon.top + icon.height / 2 - (ph.top + own.top) / 2), id).toBeLessThan(1);
+					expect(Math.abs(icon.left + icon.width / 2 - (ph.left + ph.width / 2)), id).toBeLessThan(1);
+					const onTop = await page.evaluate<boolean>(`(() => { const p = document.querySelector('${id} .t-card-plate'); p.scrollIntoView({ block: 'center' }); const r = p.getBoundingClientRect(); return p.contains(document.elementFromPoint(r.left + r.width / 2, r.top + 4)); })()`);
+					expect(onTop, `${id} plate over the photo`).toBe(true);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('links the name and photo of a row or card to its item with the look of plain text, the ring of Telar, and an add that does not open it', async () => {
+			const page = await openFixture('SellFixture', { theme });
+			try {
+				const look = ['color', 'fontSize', 'fontWeight', 'lineHeight'];
+				expect(await page.style('#l1 .t-row-n', look)).toEqual(await page.style('#r1 .t-row-n', look));
+				expect(await page.style('#l2h', look)).toEqual(await page.style('#c2h', look));
+				for (const link of ['#l1 a.t-row-b', '#l2 a.t-card-ph', '#l2h']) {
+					expect((await page.style(link, ['textDecorationLine'])).textDecorationLine, link).toBe('none');
+				}
+				const ring = await page.evaluate<string>(`(() => { const e = document.querySelector('.telar').appendChild(document.createElement('i')); e.style.cssText = 'outline:1.5px solid var(--line-strong);outline-offset:2px'; const c = getComputedStyle(e); const r = [c.outlineStyle, c.outlineWidth, c.outlineOffset, c.outlineColor].join(' '); e.remove(); return r; })()`);
+				const key = page.engine === 'webkit' ? 'Alt+Tab' : 'Tab';
+				const rings: Record<string, string> = {};
+				for (let i = 0; i < 40 && Object.keys(rings).length < 2; i++) {
+					await page.raw.keyboard.press(key);
+					const at = await page.evaluate<{ id: string; ring: string }>(`(() => { const a = document.activeElement; const c = getComputedStyle(a); return { id: a.matches('#l1 a.t-row-b') ? 'row' : a.matches('#l2 a.t-card-ph') ? 'card' : '', ring: [c.outlineStyle, c.outlineWidth, c.outlineOffset, c.outlineColor].join(' ') }; })()`);
+					if (at.id) rings[at.id] = at.ring;
+				}
+				expect(rings).toEqual({ row: ring, card: ring });
+				for (const add of ['#l1 .t-iconbtn', '#l2 .t-iconbtn']) {
+					await page.raw.click(add);
+					expect(await page.evaluate<string>('location.hash'), add).toBe('');
+				}
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('reserves two lines for the card name, aligns the foot across the grid and puts tags over the photo at 8', async () => {
 			const page = await openFixture('SellFixture', { theme });
 			try {
@@ -151,3 +221,59 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+describe('a small selling card in a row', () => {
+	it('shows its photo or the image icon, its name in two lines at most and its price, with no add button and nothing past its 144', async () => {
+		const page = await openFixture('CardRowFixture', { width: 390, height: 844, props: { small: '1' } });
+		try {
+			const seen = await page.raw.evaluate(() =>
+				['#c1', '#c2'].map((id) => {
+					const card = document.querySelector<HTMLElement>(id)!;
+					const box = card.getBoundingClientRect();
+					const ph = card.querySelector<HTMLElement>('.t-card-ph > .ph')!.getBoundingClientRect();
+					const name = card.querySelector<HTMLElement>('h4')!;
+					const price = card.querySelector<HTMLElement>('.t-card-price')!.getBoundingClientRect();
+					const inside = [...card.querySelectorAll<HTMLElement>('*')].every((el) => {
+						const r = el.getBoundingClientRect();
+						return r.width === 0 || (r.left >= box.left - 0.5 && r.right <= box.right + 0.5);
+					});
+					return {
+						photo: Math.round(ph.width) === Math.round(ph.height),
+						icon: !!card.querySelector('.ph.t-img--empty > .t-ico'),
+						lines: Math.round(name.getBoundingClientRect().height / parseFloat(getComputedStyle(name).lineHeight)),
+						price: price.left - box.left,
+						add: card.querySelectorAll('button').length,
+						inside
+					};
+				})
+			);
+			expect(seen.map((card) => card.photo)).toEqual([true, true]);
+			expect(seen.map((card) => card.icon)).toEqual([false, true]);
+			expect(seen[0].lines).toBeLessThanOrEqual(2);
+			expect(seen[1].lines).toBeLessThanOrEqual(2);
+			for (const card of seen) {
+				expect(Math.round(card.price)).toBe(20);
+				expect(card.add).toBe(0);
+				expect(card.inside).toBe(true);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a small selling card in a row that is touched', () => {
+	it('takes to its product from its photo and from its name', async () => {
+		const page = await openFixture('CardRowFixture', { width: 390, height: 844, touch: true, props: { small: '1' } });
+		try {
+			expect(await page.attribute('#c2 a.t-card-ph', 'href')).toBe('#p2');
+			expect(await page.attribute('#c2 h4 > a', 'href')).toBe('#p2');
+			await page.raw.click('#c2 a.t-card-ph');
+			expect(await page.evaluate<string>('location.hash')).toBe('#p2');
+			await page.raw.click('#c1 h4 > a');
+			expect(await page.evaluate<string>('location.hash')).toBe('#p1');
+		} finally {
+			await page.close();
+		}
+	});
+});

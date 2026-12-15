@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../shared/hold.js';
+	import { flushSync } from 'svelte';
 	interface Props {
 		value: number;
 		min?: number;
@@ -11,7 +12,7 @@
 		variant?: 'default' | 'small' | 'field';
 		decreaseLabel: string;
 		increaseLabel: string;
-		/** Label of the button that replaces "less" at the minimum of a small stepper. */
+		/** Label of the button that replaces "less" at the minimum of a small stepper with `onremove`. */
 		removeLabel?: string;
 		/** What a small stepper says when it reaches its max, e.g. "Max 2"; it is read aloud, not shown. */
 		maxText?: string;
@@ -61,7 +62,8 @@
 	const sorted = $derived(values?.length ? [...values].sort((a, b) => a - b) : undefined);
 	const lo = $derived(sorted ? sorted[0] : min);
 	const hi = $derived(sorted ? sorted[sorted.length - 1] : max);
-	const removing = $derived(small && lo > 0 && value <= lo);
+	// Without a remove action there is nothing to remove: less stops at the minimum, as in the default stepper
+	const removing = $derived(small && lo > 0 && value <= lo && onremove !== undefined);
 	const atMax = $derived(value >= hi);
 	const atMin = $derived(value <= lo);
 
@@ -121,6 +123,14 @@
 		invalid = false;
 	}
 
+	// Enter submits the form before the field loses the focus: what was typed is taken first, and the hidden input carries it
+	// when the form reads its fields. A number out of the range does not leave: the field is marked, as when it loses the focus.
+	function enter(event: KeyboardEvent) {
+		if (event.key !== 'Enter' || event.isComposing || draft === undefined) return;
+		flushSync(commit);
+		if (invalid) event.preventDefault();
+	}
+
 	$effect(() => {
 		if (atMax || atMin) stop();
 	});
@@ -173,6 +183,7 @@
 				aria-describedby={rangeText && (invalid || atMax) ? `${uid}-help` : undefined}
 				oninput={(event) => (draft = event.currentTarget.value)}
 				onblur={commit}
+				onkeydown={enter}
 			/>
 			{@render plus()}
 		</div>

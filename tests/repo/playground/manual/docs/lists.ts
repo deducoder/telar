@@ -13,6 +13,8 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Una cosa de una lista: imagen opcional, nombre, detalle y una acción o un chevron al final. Todo en la letra de interfaz." },
 				{ type: 'demo', id: "row", piece: "Row" },
+				{ type: 'text', text: "Varias filas o tarjetas seguidas van en una pila (<code>t-stack</code>): una debajo de otra, a 8 entre ellas y al ancho de la columna. La pila no trae margen: el cuerpo de la pantalla o la sección la separa de los demás bloques como a cualquier otro." },
+				{ type: 'text', text: "Cuando el detalle puede ser largo y todas las filas deben medir lo mismo, la fila lleva <code>t-row--fixed</code>: su segunda línea se queda en una sola y termina en puntos suspensivos. Vale igual en la fila que abre (<code>t-row--open</code>)." },
 			]
 		},
 		{
@@ -79,8 +81,20 @@ export const docs: Docs = {
 			title: "Rows that open another sheet",
 			blocks: [
 				{ type: 'text', text: "Una fila de datos que abre otra hoja lleva su flecha al final. La flecha mide siempre 20, con valor y sin él; el valor va a la derecha, junto a la flecha." },
+				{ type: 'text', text: "Para quitar algo de una lista de lo elegido, la fila lleva al final un botón de ícono que dice qué quita (Quitar Detalle dos). Su ícono va donde iría la flecha y la fila no se marca al pasar sobre ella: solo actúa el botón." },
 				{ type: 'text', text: "En una fila con estado, el estado va con su símbolo y su nombre antes de la flecha (<code>Badge</code> con <code>plain</code>): en una hoja se lee, no se escanea. Una fila de dos renglones lleva solo la flecha, sin valor." },
 				{ type: 'demo', id: "rows-that-open-another-sheet", piece: "DescriptionList" },
+			]
+		},
+		{
+			id: "what-turns-on-and-has-a-detail",
+			level: 3,
+			title: "What turns on and has a detail",
+			blocks: [
+				{ type: 'text', text: "Cuando varias cosas se activan y cada una puede tener sus datos, la lista solo ordena y lleva al detalle: cada cosa es una fila con flecha, las activas arriba y las inactivas abajo. El renglón chico de una activa dice lo que tiene guardado; el de una inactiva, qué es. Encender y apagar vive en el detalle, hasta arriba, igual para todas, tengan campos o no." },
+				{ type: 'demo', id: "what-turns-on-list", piece: "Row", caption: "La lista: activas arriba, inactivas abajo, todas con flecha." },
+				{ type: 'demo', id: "what-turns-on-detail", piece: "Switch", caption: "El detalle: el interruptor en su grupo y, debajo, sus campos sueltos." },
+				{ type: 'rules', items: ["Cada cosa es una fila con flecha que abre su detalle; la lista no lleva interruptores.", "Las activas van arriba y las inactivas abajo, cada grupo con su título; un grupo vacío no se dibuja.", "En el detalle, el interruptor va hasta arriba, en su grupo, y aplica al tocarlo.", "Sus campos van sueltos debajo y se guardan con el check; sin campos, el detalle no lleva check.", "Encender algo que aún no tiene sus datos muestra sus campos; queda activo al guardarlos.", "El menú de tres puntos de una fila es solo para opciones generales, nunca para encender o apagar."] },
 			]
 		},
 		{
@@ -110,6 +124,7 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "La sección abre con su título y, si hace falta, una acción de texto a la derecha." },
 				{ type: 'demo', id: "section-head", piece: "SectionHead" },
+				{ type: 'rules', items: ["El título va en <code>h3</code> cuando abre una parte de la página (28/36) y en <code>h4</code> cuando la cabecera está dentro de una sección (20/28, como el título de <code>t-section</code>). Lo de la derecha queda centrado con el título en los dos."] },
 			]
 		},
 		{

@@ -7,6 +7,7 @@ Marco de una pantalla de escritorio, desde 1024 de ancho: navegación, bloque pr
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `title` | `string` | obligatorio | |
+| `back` | `{ href: string; label: string }` | | la flecha atrás de una página abierta desde otra, a la izquierda del título |
 
 ## Snippets
 
@@ -25,5 +26,5 @@ Marco de una pantalla de escritorio, desde 1024 de ancho: navegación, bloque pr
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/DesktopShell.svelte.test.ts` | los bloques y el encabezado (jsdom) |
-| `tests/DesktopShell.browser.test.ts` | los márgenes, la separación entre bloques y el título |
+| `tests/DesktopShell.svelte.test.ts` | los bloques y el encabezado, con y sin flecha atrás (jsdom) |
+| `tests/DesktopShell.browser.test.ts` | los márgenes, la separación entre bloques, el título y la flecha atrás a su izquierda |

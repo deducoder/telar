@@ -38,3 +38,33 @@ describe('small Stepper from 0 in a line', () => {
 		}
 	});
 });
+
+describe('a field Stepper with a name in a form', () => {
+	it('sends the number that was typed when Enter submits the form', async () => {
+		const page = await openFixture('StepperFormFixture');
+		try {
+			const input = page.raw.locator('.t-stepper input[type="text"]');
+			await input.fill('7');
+			await input.press('Enter');
+			await page.raw.waitForFunction(() => document.querySelector('#times')!.textContent === '1');
+			expect(await page.raw.locator('#sent').textContent()).toBe('7');
+			expect(await input.inputValue()).toBe('7');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('does not send the form when Enter is pressed on a number out of its range, and marks the field', async () => {
+		const page = await openFixture('StepperFormFixture');
+		try {
+			const input = page.raw.locator('.t-stepper input[type="text"]');
+			await input.fill('40');
+			await input.press('Enter');
+			await page.raw.waitForSelector('.t-stepper.is-error');
+			expect(await page.raw.locator('#times').textContent()).toBe('0');
+			expect(await input.getAttribute('aria-invalid')).toBe('true');
+		} finally {
+			await page.close();
+		}
+	});
+});

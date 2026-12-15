@@ -13,6 +13,8 @@
 		centered?: boolean;
 		/** The profile photo: a circle with the same states as the square box. It is centered too. */
 		round?: boolean;
+		/** The main photo of something that sells, as a product: a square of 160, 1:1 as its cards show it, centered with its help under it. */
+		large?: boolean;
 		/** The text of the retry action of a failed upload; without it the box says Choose another. */
 		retryLabel?: string;
 		/** Help of the empty box: the types and size the product accepts. A round upload draws none without it. */
@@ -21,9 +23,12 @@
 		accept: string;
 		maxBytes?: number;
 		emptyLabel: string;
+		/** What a screen reader says of the empty box, like "Agregar logotipo", when the box shows only `emptyLabel` and the sheet or the field says what is added. */
+		emptyAriaLabel?: string;
 		editLabel: string;
 		editAriaLabel: string;
 		chooseAnotherLabel: string;
+		/** Used only with `onremove`: without it the menu offers only choosing another. */
 		removeLabel: string;
 		progressLabel: string;
 		/** Said when the chosen file is not of an accepted type or is too big. */
@@ -37,6 +42,9 @@
 		disabled?: boolean;
 		/** In a form, why it cannot be changed: it takes the place of the help. */
 		disabledReason?: string;
+		/** With a photo, the page of the product where it is changed, as when it asks before replacing it: the box is a link to it,
+		 * also without JavaScript, instead of opening a menu. An empty box still opens the file picker. */
+		href?: string;
 		onselect?: (file: File) => void;
 		onremove?: () => void;
 	}
@@ -47,11 +55,13 @@
 		error = '',
 		centered: centeredProp = false,
 		round = false,
+		large = false,
 		retryLabel,
 		hint,
 		accept,
 		maxBytes = Infinity,
 		emptyLabel,
+		emptyAriaLabel,
 		editLabel,
 		editAriaLabel,
 		chooseAnotherLabel,
@@ -62,6 +72,7 @@
 		label,
 		disabled = false,
 		disabledReason,
+		href,
 		onselect,
 		onremove
 	}: Props = $props();
@@ -70,7 +81,7 @@
 	/** In a form the file stays in its field, so it travels with the form. */
 	const form = $derived(name !== undefined);
 	// A photo is uploaded centered, like the logo: in a form too
-	const centered = $derived(centeredProp || round || form);
+	const centered = $derived(centeredProp || round || large || form);
 	// A camera with no plus, so it looks centered in its badge
 	const CAMERA = 'M480-260q75 0 127.5-52.5T660-440q0-75-52.5-127.5T480-620q-75 0-127.5 52.5T300-440q0 75 52.5 127.5T480-260Zm0-80q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29ZM160-120q-33 0-56.5-23.5T80-200v-480q0-33 23.5-56.5T160-760h126l74-80h240l74 80h126q33 0 56.5 23.5T880-680v480q0 33-23.5 56.5T800-120H160Zm0-80h640v-480H638l-73-80H395l-73 80H160v480Zm320-240Z';
 	const ADD = 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z';
@@ -106,9 +117,10 @@
 	// What goes under the box: what failed, why it cannot be changed, or the types and size it takes
 	const help = $derived(message || (off && disabledReason) || hint);
 	const helped = $derived(!!help);
+	// Remove is offered only when the product can remove the photo
 	const items = $derived([
 		{ value: 'again', label: chooseAnotherLabel },
-		{ value: 'remove', label: removeLabel, danger: true, separated: true }
+		...(onremove ? [{ value: 'remove', label: removeLabel, danger: true, separated: true }] : [])
 	]);
 
 	function accepted(file: File) {
@@ -162,7 +174,7 @@
 	}
 </script>
 
-<input id="{uid}-file" type="file" {accept} {name} disabled={off} aria-label={form && image && !label ? editAriaLabel : undefined} hidden={!form} class={form ? 't-vh' : undefined} aria-describedby={form && helped ? `${uid}-help` : undefined} aria-invalid={form && error ? 'true' : undefined} {onclick} {onchange} />
+<input id="{uid}-file" type="file" {accept} {name} disabled={off} aria-label={form && !label ? (image ? editAriaLabel : emptyAriaLabel) : undefined} hidden={!form} class={form ? 't-vh' : undefined} aria-describedby={form && helped ? `${uid}-help` : undefined} aria-invalid={form && error ? 'true' : undefined} {onclick} {onchange} />
 {#snippet empty()}
 	<span class="in">
 		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"
@@ -174,7 +186,7 @@
 <div class:t-upload-wrap--center={centered}>
 {#if progress !== undefined}
 	<div
-		class={['t-upload', 'is-busy', round && 't-upload--round']}
+		class={['t-upload', 'is-busy', round && 't-upload--round', large && !round && 't-upload--large']}
 		role="progressbar"
 		aria-label={progressLabel}
 		aria-valuemin="0"
@@ -189,7 +201,7 @@
 	<span class="t-upload-wrap">
 	<label
 		for="{uid}-file"
-		class={['t-upload', round && 't-upload--round', !image && failed && 'is-error', off && 'is-disabled']}
+		class={['t-upload', round && 't-upload--round', large && !round && 't-upload--large', !image && failed && 'is-error', off && 'is-disabled']}
 	>
 		{#if image}
 			<img class="img t-img" src={image} alt="" />
@@ -202,8 +214,15 @@
 		<span class="t-iconbtn t-iconbtn--float t-upload-cam" aria-hidden="true"><svg class="t-ico" viewBox="0 -960 960 960"><path d={CAMERA} /></svg></span>
 	{/if}
 	</span>
+{:else if image && href}
+	<a {href} class={['t-upload', round && 't-upload--round', large && !round && 't-upload--large']} aria-label={editAriaLabel}>
+		<img class="img t-img" src={image} alt="" />
+		<span class="t-upload-ov" aria-hidden="true">
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={EDIT} /></svg>{editLabel}
+		</span>
+	</a>
 {:else if image}
-	<Menu {items} label={editAriaLabel} triggerClass={round ? 't-upload t-upload--round' : 't-upload'} center={centered} onselect={onmenu}>
+	<Menu {items} label={editAriaLabel} triggerClass={round ? 't-upload t-upload--round' : large ? 't-upload t-upload--large' : 't-upload'} center={centered} onselect={onmenu}>
 		{#snippet trigger()}
 			<img class="img t-img" src={image} alt="" />
 			<span class="t-upload-ov" aria-hidden="true">
@@ -216,7 +235,9 @@
 		type="button"
 		class="t-upload"
 		class:t-upload--round={round}
+		class:t-upload--large={large && !round}
 		class:is-error={failed}
+		aria-label={failed ? undefined : emptyAriaLabel}
 		aria-describedby={helped ? `${uid}-help` : undefined}
 		onclick={choose}
 	>
@@ -225,7 +246,7 @@
 {/if}
 </div>
 {#if helped}
-<span class="t-help" class:t-help--error={failed} id="{uid}-help" style:justify-content={centered ? 'center' : undefined}>
+<span class="t-help" class:t-help--error={failed} class:t-help--center={centered} id="{uid}-help">
 	{#if failed}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={WARNING} /></svg>{/if}{help}
 </span>
 {/if}

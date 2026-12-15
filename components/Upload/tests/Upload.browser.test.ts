@@ -32,3 +32,134 @@ describe('Upload of a profile photo', () => {
 		}
 	});
 });
+
+describe('large upload of the main photo', () => {
+	for (const state of ['empty', 'filled']) {
+		it(`is a square of 160 centered in its column with its help under it and the camera at its corner (${state})`, async () => {
+			const page = await openFixture('UploadFixture', { width: 390, height: 844, props: { large: '1', state } });
+			try {
+				const column = await page.rect('#column');
+				const box = await page.rect('.t-upload');
+				const help = await page.rect('.t-help');
+				expect(Math.round(box.width)).toBe(160);
+				expect(Math.round(box.height)).toBe(160);
+				expect(Math.round(middle(box))).toBe(Math.round(middle(column)));
+				expect(help.top).toBeGreaterThanOrEqual(box.bottom);
+				expect(Math.round(middle(help))).toBe(Math.round(middle(column)));
+			} finally {
+				await page.close();
+			}
+		});
+	}
+});
+
+describe('large upload of the main photo in a form', () => {
+	it('keeps the camera of its photo on the round corner, as on the box of 120', async () => {
+		const page = await openFixture('UploadFormFixture', { width: 390, height: 844, props: { large: '1', image: 'yes' } });
+		try {
+			const box = await page.rect('.t-upload');
+			const cam = await page.rect('.t-upload-cam');
+			const radius = parseFloat((await page.style('.t-upload', ['borderBottomRightRadius'])).borderBottomRightRadius);
+			const inset = radius * 0.2929;
+			expect(Math.round(box.width)).toBe(160);
+			expect(Math.abs(box.right - inset - middle(cam))).toBeLessThan(1);
+			expect(Math.abs(box.bottom - inset - (cam.top + cam.height / 2))).toBeLessThan(1);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('the help of a centered upload', () => {
+	// The box of the help and the left edge of each of its lines
+	const measure = () => {
+		const help = document.querySelector<HTMLElement>('.t-help')!;
+		const text = [...help.childNodes].find((n) => n.nodeType === 3 && n.textContent!.trim())!;
+		const range = document.createRange();
+		range.selectNodeContents(text);
+		const lines = [...range.getClientRects()].map((r) => Math.round(r.left));
+		const box = help.getBoundingClientRect();
+		const photo = document.querySelector('.t-upload')!.getBoundingClientRect();
+		const icon = help.querySelector('.t-ico')?.getBoundingClientRect();
+		return {
+			width: box.width,
+			centerOff: Math.abs(box.left + box.width / 2 - (photo.left + photo.width / 2)),
+			lines: [...new Set(lines)],
+			boxLeft: Math.round(box.left),
+			photoLeft: Math.round(photo.left),
+			icon: icon && { left: Math.round(icon.left), top: Math.round(icon.top), textTop: Math.round(range.getClientRects()[0].top) }
+		};
+	};
+
+	for (const shape of [{ large: '1' }, { round: '1' }]) {
+		it(`is a block of up to 280 centered under the photo, its lines to the left (${Object.keys(shape)[0]})`, async () => {
+			const page = await openFixture('UploadFixture', { width: 390, height: 844, props: { state: 'empty', long: '1', ...shape } });
+			try {
+				const seen = await page.raw.evaluate(measure);
+				expect(seen.width).toBeLessThanOrEqual(280);
+				expect(seen.centerOff).toBeLessThanOrEqual(1);
+				expect(seen.lines.length).toBe(1);
+				expect(seen.lines[0]).toBeGreaterThanOrEqual(seen.boxLeft);
+				expect(seen.lines[0] - seen.boxLeft).toBeLessThanOrEqual(1);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	it('puts the icon of an error at the start of its first line, the lines to the left', async () => {
+		const page = await openFixture('UploadFixture', { width: 390, height: 844, props: { state: 'error', long: '1', large: '1' } });
+		try {
+			const seen = await page.raw.evaluate(measure);
+			expect(seen.width).toBeLessThanOrEqual(280);
+			expect(seen.centerOff).toBeLessThanOrEqual(1);
+			expect(seen.icon!.left - seen.boxLeft).toBeLessThanOrEqual(1);
+			expect(Math.abs(seen.icon!.top - seen.icon!.textTop)).toBeLessThanOrEqual(4);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is as wide as its text and centered when it takes one line', async () => {
+		const page = await openFixture('UploadFixture', { width: 390, height: 844, props: { state: 'empty', large: '1' } });
+		try {
+			const seen = await page.raw.evaluate(measure);
+			expect(seen.width).toBeLessThan(160);
+			expect(seen.centerOff).toBeLessThanOrEqual(1);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stays at the left edge of a box on the left', async () => {
+		const page = await openFixture('UploadFixture', { width: 390, height: 844, props: { state: 'empty', long: '1' } });
+		try {
+			const seen = await page.raw.evaluate(measure);
+			expect(seen.boxLeft).toBe(seen.photoLeft);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('Upload with a photo changed in a page of the product', () => {
+	it('opens that page on a tap, and its box measures what the box with a menu measures, square, round and large', async () => {
+		for (const shape of [{}, { round: '1' }, { large: '1' }]) {
+			const menu = await openFixture('UploadFixture', { props: { centered: '1', ...shape } });
+			const link = await openFixture('UploadFixture', { props: { centered: '1', href: '#logo', ...shape } });
+			try {
+				const a = await menu.rect('.t-upload');
+				const b = await link.rect('a.t-upload');
+				expect([b.width, b.height, b.left, b.top]).toEqual([a.width, a.height, a.left, a.top]);
+				expect(await link.raw.evaluate(() => getComputedStyle(document.querySelector('a.t-upload .t-upload-ov')!).textDecorationLine)).toBe('none');
+				await link.raw.click('a.t-upload');
+				await link.raw.waitForFunction(() => location.hash === '#logo');
+				expect(await link.raw.$('.t-menu')).toBeNull();
+			} finally {
+				await menu.close();
+				await link.close();
+			}
+		}
+	});
+});
+

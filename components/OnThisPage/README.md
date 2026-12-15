@@ -11,7 +11,7 @@
 | `closeLabel` | `string` | obligatorio | |
 | `compact` | `boolean` | `false` | |
 | `progress` | `boolean` | `false` | |
-| `pills` | `boolean` | `false` | |
+| `pills` | `boolean` | `false` | una fila de pastillas que se queda arriba; las secciones que van después de ella quedan justo debajo al elegir una pastilla, sin `scroll-margin-top` propio |
 | `position` | `(n: number, total: number) => string` | | |
 | `previousLabel` | `string` | | |
 | `nextLabel` | `string` | | |

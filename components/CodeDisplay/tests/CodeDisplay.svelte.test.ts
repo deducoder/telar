@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { mount, unmount, flushSync } from 'svelte';
+import qrcode from 'qrcode-generator';
 import CodeDisplay from '../CodeDisplay.svelte';
 
 let cmp: ReturnType<typeof mount> | undefined;
@@ -58,6 +59,50 @@ describe('CodeDisplay', () => {
 		expect(q('.t-qr').innerHTML).not.toBe(a);
 	});
 
+	it('encodes a QR value apart from the code it shows', () => {
+		render({ value: 'mesa-order:n1:7F3K' });
+		const alone = q('.t-qr').innerHTML;
+		unmount(cmp!);
+		document.body.innerHTML = '';
+		render({ qrValue: 'mesa-order:n1:7F3K' });
+		expect(q('.val').textContent).toBe('7F3K');
+		expect(q('.t-qr').innerHTML).toBe(alone);
+	});
+
+	it('encodes its code when it has no QR value apart', () => {
+		render({ value: 'ZZ99', qrValue: 'ZZ99' });
+		const same = q('.t-qr').innerHTML;
+		unmount(cmp!);
+		document.body.innerHTML = '';
+		render({ value: 'ZZ99' });
+		expect(q('.t-qr').innerHTML).toBe(same);
+	});
+
+	// The modules the library draws for a value at a level of correction, as the product would draw them
+	const modules = (value: string, level: 'L' | 'M' | 'Q' | 'H') => {
+		const code = qrcode(0, level);
+		code.addData(value);
+		code.make();
+		const size = code.getModuleCount();
+		let d = '';
+		for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (code.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+		return { viewBox: `0 0 ${size} ${size}`, d };
+	};
+
+	it('draws the QR at the high correction the product prints, module by module', () => {
+		render({ qrValue: 'https://mesa.example/n1', qrCorrection: 'H' });
+		const want = modules('https://mesa.example/n1', 'H');
+		expect(q('.t-qr').getAttribute('viewBox')).toBe(want.viewBox);
+		expect(q('.t-qr path').getAttribute('d')).toBe(want.d);
+	});
+
+	it('draws the QR at the medium correction when the product gives none, as before', () => {
+		render({ qrValue: 'https://mesa.example/n1' });
+		const want = modules('https://mesa.example/n1', 'M');
+		expect(q('.t-qr').getAttribute('viewBox')).toBe(want.viewBox);
+		expect(q('.t-qr path').getAttribute('d')).toBe(want.d);
+	});
+
 	it('shows the code and announces it letter by letter', () => {
 		render();
 		expect(q('.val').textContent).toBe('7F3K');
@@ -69,6 +114,17 @@ describe('CodeDisplay', () => {
 		const write = clipboard(async () => {});
 		const oncopy = vi.fn();
 		render({ oncopy });
+		q<HTMLButtonElement>('.t-code-v button').click();
+		await Promise.resolve();
+		await Promise.resolve();
+		expect(write).toHaveBeenCalledWith('7F3K');
+		expect(oncopy).toHaveBeenCalledWith('7F3K');
+	});
+
+	it('copies the code it shows, not its QR value', async () => {
+		const write = clipboard(async () => {});
+		const oncopy = vi.fn();
+		render({ qrValue: 'mesa-order:n1:7F3K', oncopy });
 		q<HTMLButtonElement>('.t-code-v button').click();
 		await Promise.resolve();
 		await Promise.resolve();

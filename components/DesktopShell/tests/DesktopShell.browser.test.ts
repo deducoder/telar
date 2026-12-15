@@ -48,5 +48,29 @@ for (const theme of behaviorThemes) {
 				await page.close();
 			}
 		});
+
+		it('puts the back arrow at the left of the title, 12 apart and on its line', async () => {
+			const page = await openFixture('DesktopShellFixture', { theme, width: 1440, height: 900, props: { back: '1' } });
+			try {
+				const arrow = await page.rect('.t-desk-head > a.t-iconbtn');
+				const title = await page.rect('.t-desk-head > h1');
+				expect(Math.round(arrow.left)).toBe(Math.round((await page.rect('.t-desk-head')).left));
+				expect(Math.round(title.left - arrow.right)).toBe(12);
+				expect(Math.abs(arrow.top + arrow.height / 2 - (title.top + title.height / 2))).toBeLessThan(2);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('takes the back arrow to the page it came from, as a link that needs no script', async () => {
+			const page = await openFixture('DesktopShellFixture', { theme, width: 1440, height: 900, props: { back: '1' } });
+			try {
+				expect(await page.attribute('.t-desk-head > a.t-iconbtn', 'href')).toBe('#origen');
+				await page.raw.click('.t-desk-head > a.t-iconbtn');
+				expect(await page.evaluate<string>('location.hash')).toBe('#origen');
+			} finally {
+				await page.close();
+			}
+		});
 	});
 }
