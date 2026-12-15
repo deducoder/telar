@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../shared/hold.js';
+	import { flushSync } from 'svelte';
 	interface Props {
 		value: number;
 		min?: number;
@@ -122,6 +123,14 @@
 		invalid = false;
 	}
 
+	// Enter submits the form before the field loses the focus: what was typed is taken first, and the hidden input carries it
+	// when the form reads its fields. A number out of the range does not leave: the field is marked, as when it loses the focus.
+	function enter(event: KeyboardEvent) {
+		if (event.key !== 'Enter' || event.isComposing || draft === undefined) return;
+		flushSync(commit);
+		if (invalid) event.preventDefault();
+	}
+
 	$effect(() => {
 		if (atMax || atMin) stop();
 	});
@@ -174,6 +183,7 @@
 				aria-describedby={rangeText && (invalid || atMax) ? `${uid}-help` : undefined}
 				oninput={(event) => (draft = event.currentTarget.value)}
 				onblur={commit}
+				onkeydown={enter}
 			/>
 			{@render plus()}
 		</div>
