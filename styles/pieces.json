@@ -66,6 +66,7 @@
 	"t-code-head": "public",
 	"t-code-input": "public",
 	"t-code-l": "public",
+	"t-code-logo": "public",
 	"t-code-t": "public",
 	"t-code-v": "public",
 	"t-codeblock": "public",

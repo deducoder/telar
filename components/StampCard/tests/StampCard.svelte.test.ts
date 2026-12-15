@@ -27,6 +27,21 @@ describe('StampCard', () => {
 		expect(card.querySelector('.t-qrtile, .t-qr, .t-code-v, .val, .t-code-l, button, a')).toBeNull();
 	});
 
+	it('with a logo shows it first in its head, before the title, with the name a screen reader says', () => {
+		const card = show({ title: 'Tu tarjeta', progress: '4 de 10', logo: { src: '/logo.png', alt: 'Café La Esquina' } });
+		const head = card.querySelector('.t-code-head')!;
+		const logo = head.firstElementChild as HTMLImageElement;
+		expect(logo.tagName).toBe('IMG');
+		expect(logo.classList.contains('t-code-logo')).toBe(true);
+		expect(logo.getAttribute('src')).toBe('/logo.png');
+		expect(logo.getAttribute('alt')).toBe('Café La Esquina');
+		expect(logo.nextElementSibling!.tagName).toBe('H3');
+	});
+
+	it('with no logo has no image', () => {
+		expect(show({ title: 'Tu tarjeta', progress: '4 de 10' }).querySelector('img')).toBeNull();
+	});
+
 	it('names the group of stamps for a screen reader, as one image', () => {
 		const stamps = show({ title: 'Tu tarjeta', stamps: { total: 10, earned: 4, label: '4 de 10 sellos' } }).querySelector('.t-stamps')!;
 		expect(stamps.getAttribute('role')).toBe('img');

@@ -250,9 +250,11 @@ Es el marco donde la persona encuadra una imagen que se va a mostrar en un círc
 import StampCard from "telar/components/StampCard.svelte";
 ```
 
-Textos del producto: `title`, `progress` (la línea de avance) y `stamps.label`, la frase con la que el lector de pantalla anuncia todo el grupo de sellos.
+Textos del producto: `title`, `progress` (la línea de avance), `stamps.label`, la frase con la que el lector de pantalla anuncia todo el grupo de sellos, y `logo.alt`, el nombre del negocio.
 
 Es la tarjeta de recompensa donde no hay nada que escanear: la página que muestra cómo va una tarjeta, o cómo será antes de tenerla. Una sola caja sobre `--surface-alt` con el título, la línea de avance y los sellos, igual que la de `CodeDisplay` con `title`, sin QR, sin código y sin botón de copiar; la caja cierra a 24 de los sellos. `stamps` lleva `total` (cuenta el último, que es el regalo), `earned` y `label`. Con `paused` la línea de avance va en el color del texto. Donde la persona muestra su código para que se lo escaneen, va `CodeDisplay` con `title`, no las dos piezas juntas. `children` es lo que va bajo los sellos dentro de la misma caja.
+
+Con `logo` (`{ src, alt }`), el logotipo del negocio va arriba del título, centrado, en un círculo de 48 que llena (`t-code-logo`): lo que sobra se recorta y, donde es transparente, se ve el fondo de la página (`--surface`), así el círculo se lee sobre la tarjeta. A 24 del borde de arriba y a 12 del título. Sin `logo`, la tarjeta va igual.
 
 ### CodeInput
 
