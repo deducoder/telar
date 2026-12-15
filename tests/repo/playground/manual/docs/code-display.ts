@@ -44,6 +44,7 @@ export const docs: Docs = {
 			title: "Without a code",
 			blocks: [
 				{ type: 'text', text: "Donde no hay nada que escanear, la misma caja va sin QR y sin código (<code>StampCard</code>): el título, el avance y los sellos, para leer cómo va la tarjeta, o cómo será antes de tenerla. Se ve igual que la otra y cierra a 24 de los sellos. Donde la persona muestra su código, va la tarjeta con el QR y el código; nunca las dos juntas." },
+				{ type: 'text', text: "El logotipo del negocio va arriba del título, en un círculo de 48 que llena; sin él, la tarjeta va igual. Donde el logotipo es transparente se ve el fondo de la página, así el círculo se lee sobre la tarjeta. <code>alt</code> es el nombre del negocio: el título es el del premio, y sin él un lector de pantalla no diría de quién es la tarjeta. La tarjeta con código (<code>CodeDisplay</code>) lo lleva igual." },
 				{ type: 'demo', id: "without-a-code", piece: "CodeDisplay" },
 			]
 		},
