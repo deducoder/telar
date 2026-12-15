@@ -18,6 +18,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `CropFrame`: el marco donde la persona encuadra una imagen que se muestra en un círculo. La mueve arrastrando o con las flechas y la acerca con dos dedos o con sus botones, entre llenar el círculo y cuatro veces ese tamaño, sin dejar un hueco. `crop()` entrega lo de adentro como un archivo cuadrado de hasta 1024, PNG si algo es transparente y JPEG si no; `crop(maxBytes)` lo hace más ligero hasta caber en esos bytes.
 - `Upload` acepta `crop` en una foto redonda (`round`): al elegir una imagen se abre una hoja donde la persona la encuadra dentro del círculo, y `onselect` recibe lo de adentro como un archivo cuadrado al confirmar. Cerrar la hoja conserva lo que había. En un formulario viaja el archivo encuadrado; sin JavaScript, la foto entera. `crop` lleva los textos de la hoja. El archivo es JPEG, o PNG si tiene algo transparente, y se hace más ligero hasta caber en `maxBytes`. Dentro de una `Sheet` el marco es una pantalla más de ella.
 - `StampCard` acepta `logo` (`{ src, alt }`): el logotipo del negocio arriba del título, centrado, en un círculo de 48 que llena, a 12 del título. Donde es transparente se ve el fondo de la página, así el círculo se lee sobre la tarjeta. `alt` es el nombre del negocio para un lector de pantalla. Sin `logo`, la tarjeta va igual.
+- `CodeDisplay` acepta `logo` (`{ src, alt }`) en la tarjeta de recompensa (`title`): el logotipo del negocio arriba del título, en el mismo lugar y tamaño que en `StampCard`.
 
 ### Changed
 

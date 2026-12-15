@@ -24,6 +24,8 @@
 		paused?: boolean;
 		/** `total` includes the last stamp, which is the gift. `label` is what screen readers hear for the whole group. */
 		stamps?: { total: number; earned: number; label: string };
+		/** On a reward card, the logo of the business over the title in a circle it fills. `alt` names the business for a screen reader. */
+		logo?: { src: string; alt: string };
 		/** Runs after the code is copied: the product shows its toast. */
 		oncopy?: (value: string) => void;
 		oncopyerror?: (value: string) => void;
@@ -31,7 +33,7 @@
 		onopen?: () => void;
 	}
 
-	let { value, qrValue, label, qrLabel, qrCorrection = 'M', copyLabel, compact = false, qrOnly = false, title, progress, paused = false, stamps, oncopy, oncopyerror, onopen }: Props = $props();
+	let { value, qrValue, label, qrLabel, qrCorrection = 'M', copyLabel, compact = false, qrOnly = false, title, progress, paused = false, stamps, logo, oncopy, oncopyerror, onopen }: Props = $props();
 
 	const COPY = 'M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z';
 
@@ -82,7 +84,7 @@
 {/snippet}
 
 {#if title !== undefined}
-	<StampCard {title} {progress} {paused} {stamps}>
+	<StampCard {title} {progress} {paused} {stamps} {logo}>
 		{@render tile()}
 		<div class="t-code-v">
 			<span class="val" aria-label={spoken}>{value}</span>

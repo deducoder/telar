@@ -230,6 +230,8 @@ Dibuja el QR como SVG en el navegador, sin red. `oncopy` corre después de copia
 
 Con `title` es una tarjeta de recompensa: una sola caja sobre `--surface-alt` con el título (`title`), la línea de avance (`progress`, texto del producto), los sellos (`stamps`) y después el QR de 200 y el código de 32 sin cambios. `stamps` lleva `total` (cuenta el último, que es el regalo), `earned` y `label`, la frase con la que el lector de pantalla anuncia todo el grupo ("4 de 10 sellos"): se lee como un todo, no sello por sello. Van en 5 columnas iguales con 16 entre ellas y ninguno baja de 44; el ganado lleva acento y check, el pendiente su número en tono apagado, y el de regalo se llena cuando la tarjeta está completa. Con `paused` la línea de avance va en el color de texto, peso 500; sin aviso ni acción debajo, que el producto no pone.
 
+Con `logo` (`{ src, alt }`), la tarjeta de recompensa lleva el logotipo del negocio arriba del título, en el mismo lugar y tamaño que `StampCard`.
+
 Con `qrOnly` dibuja solo el QR de 200 y, como pie, `label` (a dónde lleva, por ejemplo la dirección de la página): sin renglón de código ni botón de copiar, para un QR que se descarga o se imprime y no tiene código corto que dictar. Para descargarlo, el producto pone debajo el formato en `t-pills--fill` (PNG, SVG) con una ayuda de para qué sirve cada uno, y Descargar como el check de la hoja (`doneLabel` de Sheet); qué formato queda elegido y qué archivo se genera es del producto. En modo oscuro el QR sigue oscuro sobre su mosaico claro.
 
 ### CropFrame

@@ -18,6 +18,7 @@ Muestra un código con su QR, dibujado en el navegador, para leerlo o copiarlo. 
 | `progress` | `string` | | |
 | `paused` | `boolean` | `false` | |
 | `stamps` | `{ total: number; earned: number; label: string }` | | |
+| `logo` | `{ src: string; alt: string }` | | en la tarjeta de recompensa, el logotipo del negocio arriba del título, igual que en `StampCard` |
 
 ## Events
 
@@ -38,4 +39,4 @@ Muestra un código con su QR, dibujado en el navegador, para leerlo o copiarlo. 
 |---|---|
 | `tests/CodeDisplay.svelte.test.ts` | el código, el QR (con o sin un valor aparte, y con la corrección que se le da), copiar y la tarjeta de recompensa (jsdom) |
 | `tests/CodeDisplay.browser.test.ts` | la variante de solo QR, y que un QR con corrección alta se lee como su valor |
-| `tests/RewardCard.browser.test.ts` | el dibujo de la tarjeta de recompensa y sus sellos |
+| `tests/RewardCard.browser.test.ts` | el dibujo de la tarjeta de recompensa, sus sellos y su logotipo, en el mismo lugar y tamaño que en `StampCard` |
