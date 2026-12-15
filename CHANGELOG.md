@@ -98,7 +98,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Deprecated
 
-- Nada todavía.
+- `.t-opens>.t-line`, la tarjeta que abre campos con un interruptor arriba: un interruptor aplica al tocarlo y esa tarjeta espera al check. La reemplaza un grupo (`t-group`) con la línea del interruptor y, debajo, sus campos sueltos (`t-field`), que el producto muestra mientras está encendido. Sigue funcionando en v0.12.0 y se quita en v0.13.0. La tarjeta con una opción o una casilla (`.t-opens>.t-choice`) no cambia.
 
 ## v0.11.0
 
