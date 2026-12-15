@@ -746,8 +746,16 @@
 		if (open) untrack(() => (shift = undefined));
 	});
 
+	/** What the pointer is on, inside the content, moves by itself (`touch-action: none`), as an image being framed: its drag is not the sheet's. */
+	function taken(target: EventTarget | null, content: Element) {
+		for (let one = target instanceof Element ? target : null; one && one !== content; one = one.parentElement) {
+			if (getComputedStyle(one).touchAction === 'none') return true;
+		}
+		return false;
+	}
+
 	function down(event: PointerEvent, fromBody = false) {
-		if (desktop || section) return;
+		if (desktop || section || (fromBody && taken(event.target, event.currentTarget as Element))) return;
 		sprung = false;
 		const target = event.currentTarget as HTMLElement;
 		if (fromBody && target.scrollTop > 0) return;
@@ -859,7 +867,8 @@
 		node.addEventListener('touchmove', slide, { passive: true });
 		node.addEventListener('touchend', release);
 		const start = (event: TouchEvent) => {
-			if (desktop || section) return;
+			// With several fingers down, one that is on such a piece is enough: the gesture is that piece's
+			if (desktop || section || [...event.touches].some((finger) => taken(finger.target, node))) return;
 			sprung = false;
 			touch = { startY: event.touches[0].clientY, startAt: performance.now(), dragging: false, delta: 0 };
 		};

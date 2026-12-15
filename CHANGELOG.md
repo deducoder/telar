@@ -16,6 +16,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Badge` acepta `role` (`'status'` o `'timer'`): una insignia cuyo texto cambia mientras la persona está en la página se anuncia a un lector de pantalla, `status` para un estado que cambia solo y `timer` para una cuenta que corre. Se ve igual que sin él; la compacta sigue siendo una imagen con su nombre.
 - `StampCard`: la tarjeta de recompensa donde no hay nada que escanear. Una caja con el título, la línea de avance (`progress`, `paused`) y los sellos (`stamps`), igual que la de `CodeDisplay` con `title`, sin QR, sin código y sin botón de copiar. Sirve para mostrar cómo va una tarjeta, o cómo será antes de tenerla. `CodeDisplay` no cambia: dibuja su tarjeta con la misma pieza.
 - `CropFrame`: el marco donde la persona encuadra una imagen que se muestra en un círculo. La mueve arrastrando o con las flechas y la acerca con dos dedos o con sus botones, entre llenar el círculo y cuatro veces ese tamaño, sin dejar un hueco. `crop()` entrega lo de adentro como un archivo cuadrado de hasta 1024, PNG si algo es transparente y JPEG si no.
+- `Upload` acepta `crop` en una foto redonda (`round`): al elegir una imagen se abre una hoja donde la persona la encuadra dentro del círculo, y `onselect` recibe lo de adentro como un archivo cuadrado al confirmar. Cerrar la hoja conserva lo que había. En un formulario viaja el archivo encuadrado; sin JavaScript, la foto entera. `crop` lleva los textos de la hoja. El archivo es JPEG, o PNG si tiene algo transparente. Dentro de una `Sheet` el marco es una pantalla más de ella.
 
 ### Changed
 
@@ -39,6 +40,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: con `logo` la imagen cabía completa dentro del círculo, a 16 del borde, y eso solo valía dentro de `Identity`. En una carga redonda suelta la misma imagen llenaba el círculo y, donde era transparente, dejaba ver el degradado de relleno de las imágenes.
   - Después: el logotipo llena el círculo de borde a borde, centrado; una imagen que no es cuadrada se recorta por sus lados. Donde es transparente se ve el fondo de las tarjetas, en `Identity` con `logo` y en toda carga redonda. Una foto sin `logo` no cambia.
   - Revisa: que los logotipos que el producto muestra con `logo` sean cuadrados o aguanten el recorte; uno apaisado ya solo muestra su centro. Quita la regla propia que hacía llenar el círculo o que ponía un fondo detrás de una carga redonda.
+- `Sheet` no sigue un arrastre que empieza sobre algo que se mueve por su cuenta.
+  - Antes: en un teléfono, un dedo que bajaba sobre cualquier parte del cuerpo de la hoja la arrastraba, también sobre una pieza con `touch-action: none`.
+  - Después: si el dedo empieza sobre un elemento con `touch-action: none` dentro del cuerpo, el arrastre es de ese elemento y la hoja se queda donde está. La cabeza y el asa de la hoja siguen arrastrándola.
+  - Revisa: una pieza propia que se arrastra dentro de una hoja y que detenía el `touchstart` para que la hoja no se moviera ya no lo necesita si lleva `touch-action: none`.
 
 ### Breaking
 
