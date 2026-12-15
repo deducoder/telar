@@ -115,10 +115,19 @@ describe('the Deploy workflow', () => {
 		inOrder(job('test'), ['npm ci', seed, 'npx vitest run']);
 	});
 
-	it('publishes the playground to Cloudflare Pages with the secrets of the repository', () => {
+	it('publishes the manual as the Worker telar with the secrets of the repository, and no longer to Pages', () => {
 		expect(workflow).toContain('apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}');
 		expect(workflow).toContain('accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}');
-		expect(workflow).toMatch(/command: pages deploy playground-dist --project-name=telar-playground/);
+		expect(workflow).toMatch(/^ {10}command: deploy$/m);
+		expect(workflow).not.toMatch(/pages deploy|telar-playground/);
+	});
+
+	it('has the Worker telar serve what the playground build writes, on telar.deducoder.com as its own domain', () => {
+		const worker = readFileSync(join(root, 'wrangler.jsonc'), 'utf8');
+		expect(worker).toMatch(/"name": "telar"/);
+		expect(worker).toMatch(/"routes": \[\{ "pattern": "telar\.deducoder\.com", "custom_domain": true \}\]/);
+		expect(worker).toMatch(/"directory": "\.\/playground-dist"/);
+		expect(scripts['build:playground']).toMatch(/ playground-dist$/);
 	});
 
 	it('has the script that runs the browser tests in WebKit', () => {
