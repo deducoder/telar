@@ -19,6 +19,10 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).not.toContain('.t-group>.t-field');
 	});
 
+	it('stacks rows and cards 8 apart with a class, at the full width of the column and with no margin of its own', () => {
+		expect(css).toContain('.t-stack{display:flex;flex-direction:column;gap:8px;margin:0;min-width:0}');
+	});
+
 	it('has the same .t-* pieces as the canvas', () => {
 		expect(found).toEqual(expected);
 	});

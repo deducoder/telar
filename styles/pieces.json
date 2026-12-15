@@ -253,6 +253,7 @@
 	"t-sort": "public",
 	"t-spin": "public",
 	"t-srow": "internal",
+	"t-stack": "public",
 	"t-stamp": "public",
 	"t-stamp--gift": "public",
 	"t-stamps": "public",

@@ -13,6 +13,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 ### Added
 
 - `LinkSelector` acepta `replace`: elegir otra página reemplaza el paso del historial en lugar de sumar uno, para las vistas de una misma página, y regresar sale de ella. Cada enlace lleva `data-sveltekit-replacestate` para el router del producto; sin router, el selector usa `location.replace`, y sin JavaScript cada enlace sigue llevando a su página. Quita el selector escrito a mano para no ensuciar el historial.
+- La pila (`t-stack`): las filas (`t-row`) y tarjetas (`t-card`) seguidas van dentro de ella una debajo de otra, a 8 entre ellas y al ancho de la columna. No trae margen propio: el cuerpo de la pantalla o la sección la separa como a cualquier bloque. Quita tu clase propia que apilaba filas a 8.
 - Una cabecera de sección (`t-sechead`) con `h4` titula al tamaño de una sección (20/28, como `t-section>h4`), con lo de su derecha centrado con el título. Con `h3` sigue en 28/36. Quita tu regla para `.t-sechead h4`.
 - `Upload` acepta `emptyAriaLabel`: vacía, la caja se nombra para el lector de pantalla con lo que agrega (Agregar logotipo), con o sin `name`, mientras en pantalla sigue diciendo `emptyLabel` (Agregar).
 - Una fila de datos (`t-dl-row`) que no es enlace acepta un botón de ícono (`t-iconbtn`) al final, como el de quitar lo elegido: su ícono va donde la flecha de una fila enlace, la fila no crece ni se marca al pasar sobre ella y un nombre largo pasa a otra línea. Quita el CSS propio que acomodaba ese botón.
