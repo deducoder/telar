@@ -274,6 +274,16 @@ Texto del producto: `title`.
 
 El marco de una pantalla de escritorio, de 1024 en adelante (`t-desk`): tres bloques en una fila, con 16 de margen de la página y 24 entre ellos, y nada flota sobre el tablero. `nav` es la navegación, `children` es el bloque principal (`t-desk-main`) con su encabezado (`t-desk-head`: el `title` como h1 de 32/40 y, al final, los botones del snippet `actions`) y `panel`, si hay uno, es el panel lateral, el tercer bloque, dentro del flujo de la página. Por debajo de 1024 el marco no se usa: la pantalla conserva la barra de pestañas de 06 Navigation, y el producto decide cuál dibuja.
 
+### AppShell
+
+```js
+import AppShell from "telar/components/AppShell.svelte";
+```
+
+Textos del producto: `title`, `label` y los de `tabs`; `current` es el índice de la pestaña donde está la persona.
+
+El marco de una pantalla que va en teléfono y en escritorio. El producto escribe la pantalla una vez y el CSS elige el marco por el ancho: con menos de 1024 es la pantalla de pestaña de `TabScreen` (cabecera, contenido en una columna de hasta 480 y barra de pestañas abajo) y desde 1024 es el escritorio de `DesktopShell` (`nav`, el bloque principal con su encabezado y `panel`). Como la elección es del CSS, el servidor ya manda el marco del ancho: no hay un primer dibujo de teléfono que luego cambie, y al cruzar 1024 la página cambia de marco sin recargar, con lo escrito en sus campos intacto. `nav` (la `SideNav`) y `panel` solo se dibujan desde 1024; la barra de pestañas, solo abajo. Un producto que usa un solo marco sigue con `TabScreen` o `DesktopShell`.
+
 ### Dialog
 
 ```js

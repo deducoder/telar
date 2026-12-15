@@ -1,0 +1,33 @@
+import type { ComponentProps, Snippet } from 'svelte';
+import TabBar from '../TabBar/TabBar.svelte';
+import '../shared/hold.js';
+type Bar = ComponentProps<typeof TabBar>;
+interface Props {
+    /** The title of the screen, in its header. */
+    title: string;
+    /** A page opened from another one: the arrow back to `href`, read as `label`. Over the title on a phone, at its left on a desktop. */
+    back?: {
+        href: string;
+        label: string;
+    };
+    /** The buttons at the end of the header. */
+    actions?: Snippet;
+    /** The content, written once: under the header on a phone, in the main block on a desktop. */
+    children: Snippet;
+    /** The side navigation (`SideNav`): the first block from 1024. Under 1024 it is not drawn and the tab bar takes its place. */
+    nav: Snippet;
+    /** The side panel (`SidePanel`): the third block from 1024. Under 1024 it is not drawn. */
+    panel?: Snippet;
+    /** The summary bar of a selection in course (`SummaryBar`). */
+    summary?: Snippet;
+    tabs: Bar['tabs'];
+    /** Index of the tab where the person is. */
+    current: number;
+    /** The name of the tab bar for a screen reader. */
+    label: string;
+    onselect?: Bar['onselect'];
+    onreselect?: Bar['onreselect'];
+}
+declare const AppShell: import("svelte").Component<Props, {}, "">;
+type AppShell = ReturnType<typeof AppShell>;
+export default AppShell;

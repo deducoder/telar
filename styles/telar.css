@@ -1226,6 +1226,21 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-desk-head{display:flex;align-items:center;gap:12px;min-height:48px}
 .t-desk-head>h1{flex:1;margin:0;font:400 32px/40px var(--font-title)}
 .t-desk-head .t-btn>.t-ico{margin-left:-4px}
+/* App shell: one markup for the two frames, so the server sends the frame of the width and the content is written once. Under 1024 it is the
+   tab screen (t-screen) with no side navigation or panel; from 1024 the same blocks are drawn as the desktop (t-desk) and the tab bar goes away. */
+.t-app>:is(.t-app-nav,.t-app-panel){display:contents}
+@media (max-width:1023px){.t-app>:is(.t-app-nav,.t-app-panel){display:none}}
+@media (min-width:1024px){
+.t-screen.t-app{flex-direction:row;gap:24px;max-width:none;height:100dvh;min-height:0;margin:0;padding:16px;background:var(--surface);color:var(--text)}
+.t-app>.t-screen-body{flex:1;min-width:0;gap:20px;padding:16px 0 0 8px;overflow:hidden}
+.t-app>.t-tabbar-wrap{display:none}
+.t-app>.t-screen-body>.t-pagehead{flex-direction:row;align-items:center;gap:12px;min-height:48px}
+.t-app>.t-screen-body>.t-pagehead>.t-pagehead--tab{flex:1;min-width:0}
+.t-app>.t-screen-body>.t-pagehead h1{flex:1;font:400 32px/40px var(--font-title)}
+.t-app>.t-screen-body>.t-pagehead .t-btn>.t-ico{margin-left:-4px}
+.t-screen.t-app>.t-sumbar-wrap{left:48px;right:48px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.t-screen.t-app>.t-sumbar-wrap::before,.t-screen.t-app>.t-sumbar-wrap::after{content:none}
+}
 .t-sidenav{flex:none;width:248px;box-sizing:border-box;padding:12px;border-radius:var(--radius-block);background:var(--surface-alt);display:flex;flex-direction:column;gap:2px;overflow:hidden;white-space:nowrap}
 .t-sidenav.is-collapsed{width:72px}
 .t-sidenav-id{display:flex;align-items:center;gap:8px;height:56px;margin-bottom:4px}
