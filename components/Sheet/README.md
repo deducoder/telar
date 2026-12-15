@@ -14,7 +14,7 @@ Mientras está abierta, la página de atrás queda quieta, también en el iPhone
 | `subtitle` | `string` | | |
 | `closeLabel` | `string` | obligatorio | |
 | `backLabel` | `string` | `'Regresar'` | |
-| `section` | `boolean` | `false` | con una hoja abierta se muestra dentro de ella; en el teléfono toma su altura y su `size` se ignora; en escritorio el panel sigue a su contenido |
+| `section` | `boolean` | `true` escrita dentro de otra hoja, `false` si no | con una hoja abierta se muestra dentro de ella; en el teléfono toma su altura y su `size` se ignora; en escritorio el panel sigue a su contenido |
 | `dirty` | `boolean` | `false` | |
 | `busy` | `boolean` | `false` | |
 | `discardTitle` | `string` | `'¿Descartar los cambios?'` | |
@@ -78,7 +78,7 @@ No son API pública.
 | `tests/Sheet.action.browser.test.ts` | la acción de arriba a la derecha aparece y se va con una transición corta, la que permanece no se mueve y una deshabilitada sigue tenue mientras aparece o se va |
 | `tests/Sheet.grow.browser.test.ts` | el cambio de tamaño con recorte |
 | `tests/Sheet.motion.browser.test.ts` | entrada, salida, rebote y menos movimiento |
-| `tests/Sheet.section.browser.test.ts` | una sección dentro de la hoja: mismo lugar y altura al entrar y al regresar, y su check |
+| `tests/Sheet.section.browser.test.ts` | una sección dentro de la hoja: mismo lugar y altura al entrar y al regresar, y su check; una hoja escrita dentro de otra es una sección sin pedirlo, y abierta desde la segunda sección va después de ella |
 | `tests/Sheet.keep.browser.test.ts` | la hoja conserva contenido, escrito, desplazamiento y foco mientras se muestra una sección |
 | `tests/Sheet.back.browser.test.ts` | regresar un paso con flecha, velo y Escape, hasta dos secciones, `dirty`, `busy` y cierre en orden |
 | `tests/Sheet.drag.browser.test.ts` | una sección toma la altura de su hoja; arrastrarla hacia abajo a media altura cierra la hoja desde cualquier sección, y pregunta antes si ella o una sección tienen cambios sin guardar; extendida la baja a media altura |

@@ -84,6 +84,16 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "upload-crop",
+			level: 2,
+			title: "Framing a round photo",
+			blocks: [
+				{ type: 'text', text: "Una foto redonda se recorta por sus lados para llenar el círculo. Con <code>round</code> y <code>crop</code>, la persona elige qué parte queda: al elegir una imagen se abre una hoja con el marco, donde la imagen llega centrada y llenando el círculo y lo que queda fuera se ve bajo el velo. La mueve arrastrándola, o con las flechas, y la acerca con dos dedos o con los botones, entre llenar el círculo y cuatro veces ese tamaño. Nunca queda un hueco dentro del círculo." },
+				{ type: 'demo', id: "upload-crop", piece: "Upload", caption: "El marco de la hoja: el círculo es lo que se usa." },
+				{ type: 'rules', items: ["El check de la hoja usa la foto como se ve; cerrar la hoja conserva la que había.", "En el tamaño mínimo el botón de alejar está deshabilitado, y en el máximo el de acercar.", "Sin JavaScript la foto viaja entera con su formulario y se muestra recortada al centro.", "Dentro de una hoja, el marco es una pantalla más de ella: se regresa con la flecha y la hoja conserva lo escrito.", "Un archivo que el navegador no puede dibujar no se encuadra: la carga dice que no se acepta.", "Solo para una foto que se muestra en un círculo: un cuadro que no es redondo no se encuadra."] },
+			]
+		},
+		{
 			id: "code-field",
 			level: 2,
 			title: "Code field",

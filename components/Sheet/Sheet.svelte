@@ -1,6 +1,6 @@
 <script lang="ts">
 	import '../shared/hold.js';
-	import { tick, untrack, type Snippet } from 'svelte';
+	import { getContext, setContext, tick, untrack, type Snippet } from 'svelte';
 	import Layer, { byKeyboard } from '../Layer/Layer.svelte';
 	import { deck, register, sections, type Hand } from './sections.svelte';
 	import Dialog from '../Dialog/Dialog.svelte';
@@ -18,6 +18,7 @@
 		closeLabel: string;
 		/** The name of the back arrow of a section. */
 		backLabel?: string;
+		/** One more screen of the sheet that is open. A sheet written in the content of another is one by default. */
 		section?: boolean;
 		dirty?: boolean;
 		/** The action is saving: the sheet does not close until it ends. */
@@ -54,7 +55,7 @@
 		subtitle,
 		closeLabel,
 		backLabel = 'Regresar',
-		section = false,
+		section: asked,
 		dirty = false,
 		busy = false,
 		discardTitle = '¿Descartar los cambios?',
@@ -73,6 +74,14 @@
 		doneDisabled = false,
 		children
 	}: Props = $props();
+
+	// A sheet written in the content of another is one more screen of it, a section, unless `section` says otherwise:
+	// opened as a sheet of its own it would close the one it lives in, and itself with it.
+	// What it is written in says which screen it is, when that one is a section: a screen opened from it goes after it.
+	const WITHIN = 'telar-sheet';
+	const host = getContext<{ hand: () => Hand | undefined } | undefined>(WITHIN);
+	setContext(WITHIN, { hand: () => (section && handed ? hand : undefined) });
+	const section = $derived(asked ?? host !== undefined);
 
 	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
 
@@ -140,7 +149,7 @@
 	let leave: (() => void) | undefined;
 	$effect(() => {
 		if (!open || !handed) return;
-		const drop = deck.add(hand);
+		const drop = deck.add(hand, host?.hand());
 		leave = drop;
 		return () => {
 			drop();
@@ -746,8 +755,16 @@
 		if (open) untrack(() => (shift = undefined));
 	});
 
+	/** What the pointer is on, inside the content, moves by itself (`touch-action: none`), as an image being framed: its drag is not the sheet's. */
+	function taken(target: EventTarget | null, content: Element) {
+		for (let one = target instanceof Element ? target : null; one && one !== content; one = one.parentElement) {
+			if (getComputedStyle(one).touchAction === 'none') return true;
+		}
+		return false;
+	}
+
 	function down(event: PointerEvent, fromBody = false) {
-		if (desktop || section) return;
+		if (desktop || section || (fromBody && taken(event.target, event.currentTarget as Element))) return;
 		sprung = false;
 		const target = event.currentTarget as HTMLElement;
 		if (fromBody && target.scrollTop > 0) return;
@@ -859,7 +876,8 @@
 		node.addEventListener('touchmove', slide, { passive: true });
 		node.addEventListener('touchend', release);
 		const start = (event: TouchEvent) => {
-			if (desktop || section) return;
+			// With several fingers down, one that is on such a piece is enough: the gesture is that piece's
+			if (desktop || section || [...event.touches].some((finger) => taken(finger.target, node))) return;
 			sprung = false;
 			touch = { startY: event.touches[0].clientY, startAt: performance.now(), dragging: false, delta: 0 };
 		};

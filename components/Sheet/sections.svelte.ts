@@ -112,11 +112,11 @@ export const deck = {
 			}
 		};
 	},
-	add(hand: Hand) {
+	add(hand: Hand, host?: Hand) {
 		const mine = untrack(() => owner);
-		// A third section takes the place of the second.
+		// A third section takes the place of the second, unless it is written in it: closing that one would take this one with it.
 		const held = entries.filter((one) => one.owner === mine);
-		if (held.length >= MAX_SECTIONS) held[held.length - 1].hand.close();
+		if (held.length >= MAX_SECTIONS && held[held.length - 1].hand !== host) held[held.length - 1].hand.close();
 		const entry = { hand, owner: mine };
 		entries.push(entry);
 		untrack(() => version++);

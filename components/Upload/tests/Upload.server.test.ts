@@ -41,4 +41,14 @@ describe('Upload with a name rendered on the server', () => {
 		expect(render(Upload, { props: { ...texts } }).body).not.toContain('t-upload-cam');
 		expect(render(Upload, { props: { ...texts, image: 'a.jpg', progress: 40 } }).body).not.toContain('t-upload-cam');
 	});
+
+describe('a round Upload with crop rendered on the server', () => {
+	it('draws no sheet and no frame, and its file field stays in its form: without JavaScript the photo is sent whole', () => {
+		const crop = { title: 'Encuadra la foto', doneLabel: 'Usar foto', closeLabel: 'Cerrar', frameLabel: 'Mueve la foto', zoomInLabel: 'Acercar', zoomOutLabel: 'Alejar' };
+		const body = render(Upload, { props: { ...texts, name: 'foto', round: true, crop } }).body;
+		expect(body).not.toMatch(/t-sheet|t-crop|Encuadra la foto/);
+		expect(body.match(/<input[^>]*type="file"[^>]*>/)![0]).toContain('name="foto"');
+		expect(body).toBe(render(Upload, { props: { ...texts, name: 'foto', round: true } }).body);
+	});
+});
 });

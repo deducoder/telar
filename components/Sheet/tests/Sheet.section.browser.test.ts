@@ -146,4 +146,59 @@ describe('the check of a section', () => {
 			await page.close();
 		}
 	});
+
+	it('opens a sheet written in the content of another as one more screen of it, with no `section`, and that sheet keeps what was typed', async () => {
+		const page = await openFixture('SheetInsideFixture', { width: 390, height: 760 });
+		try {
+			await page.raw.waitForSelector('#more');
+			await page.raw.fill('#name', 'Ana');
+			await page.raw.click('#more');
+			await page.raw.waitForSelector('#detail');
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Detalle');
+			expect(await page.raw.locator('.t-sheet').count()).toBe(1);
+			expect(await page.raw.locator('.t-sheet-head button[aria-label="Regresar"]').count()).toBe(1);
+			await page.raw.click('.t-sheet-head button[aria-label="Regresar"]');
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Perfil');
+			expect(await page.raw.inputValue('#name')).toBe('Ana');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('opens it as a sheet of its own, which closes the other, when `section` is false', async () => {
+		const page = await openFixture('SheetInsideFixture', { props: { apart: '1' }, width: 390, height: 760 });
+		try {
+			await page.raw.waitForSelector('#more');
+			await page.raw.click('#more');
+			await page.raw.waitForFunction(() => !document.querySelector('#more'));
+			expect(await page.raw.locator('.t-sheet-head button[aria-label="Regresar"]').count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('keeps the screen a sheet is written in when that sheet opens from the second section: it goes one deeper and comes back to it', async () => {
+		const page = await openFixture('SheetInsideFixture', { width: 390, height: 760 });
+		const title = (text: string) => page.raw.waitForFunction((want) => document.querySelector('.t-sheet-head h4')?.textContent === want, text);
+		try {
+			await page.raw.waitForSelector('#more');
+			await page.raw.click('#more');
+			await title('Detalle');
+			await page.raw.click('#deeper');
+			await title('Foto');
+			await page.raw.fill('#note', 'Hola');
+			await page.raw.click('#deepest');
+			await title('Encuadre');
+			await page.raw.waitForSelector('#frame');
+			await page.raw.click('.t-sheet-head button[aria-label="Regresar"]');
+			await title('Foto');
+			expect(await page.raw.inputValue('#note')).toBe('Hola');
+			await page.raw.click('.t-sheet-head button[aria-label="Regresar"]');
+			await title('Detalle');
+			await page.raw.click('.t-sheet-head button[aria-label="Regresar"]');
+			await title('Perfil');
+		} finally {
+			await page.close();
+		}
+	});
 });
