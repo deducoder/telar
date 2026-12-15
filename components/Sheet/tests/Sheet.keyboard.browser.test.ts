@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../../../tests/repo/browser/harness';
+import { closeHarness, openFixture, still } from '../../../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -149,7 +149,7 @@ describe('the body of a sheet with the keyboard open', () => {
 			await page.cutViewport({ height: 760 - KEYS });
 			await inSight(page, '#k-number', scrolled);
 			// Once the body has finished bringing the field, the person scrolls it up, to the image, and the field is out of sight
-			await new Promise((resolve) => setTimeout(resolve, 700));
+			await still(page.raw, '#k-number');
 			await page.raw.evaluate(() => (document.querySelector('.t-sheet .body')!.scrollTop = 0));
 			// The view moves with the same keyboard: nothing to bring
 			await page.cutViewport({ height: 760 - KEYS });
@@ -220,7 +220,8 @@ describe('the page behind a sheet while typing', () => {
 			await page.raw.focus('#k-text');
 			// Being typed in: the keyboard is open
 			await page.cutViewport({ height: 760 - KEYS });
-			await frame(page);
+			// The body brings the field into sight: the tap goes where the field ends
+			await still(page.raw, '#k-text');
 			await listen(page);
 			await tap(page, '#k-text');
 			expect(await heard(page)).toEqual([['touchend', false]]);
@@ -234,6 +235,7 @@ describe('the page behind a sheet while typing', () => {
 		try {
 			await page.raw.focus('#k-text');
 			await page.cutViewport({ height: 760 - KEYS });
+			await still(page.raw, '#k-area');
 			await listen(page);
 			// Up, so the finger in the body scrolls it and does not pull the sheet down
 			const drag = async (selector: string) => {
@@ -283,6 +285,7 @@ describe('the page behind a sheet while typing', () => {
 			await page.cutViewport({ height: 760 - KEYS });
 			const scrolled = await page.evaluate(() => window.scrollY);
 			await inSight(page, '#k-text', scrolled);
+			await still(page.raw, '#k-number');
 			await page.raw.evaluate(() => {
 				const asked = ((window as unknown as { __asked: number[] }).__asked = []);
 				const scrollBy = Element.prototype.scrollBy;
