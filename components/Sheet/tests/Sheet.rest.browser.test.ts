@@ -51,8 +51,8 @@ async function expectAtRest(page: Page) {
 	expect(at.transform).toBe('none');
 	expect(at.top).toBeCloseTo(MEDIUM, 0);
 	expect(at.bottom).toBeCloseTo(760, 0);
-	// Nothing of it is below the screen, so the body leaves no room for a hidden part: only the 20 of its own end.
-	expect(at.pad).toBe(20);
+	// Nothing of it is below the screen, so the body leaves no room for a hidden part.
+	expect(at.pad).toBe(0);
 }
 
 async function dragHead(page: Page, by: number) {

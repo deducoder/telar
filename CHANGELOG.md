@@ -31,8 +31,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 - El contenido de una hoja (`t-sheet`, `Sheet`) en teléfono se ve hasta el borde de abajo.
   - Antes: lo que se desplaza terminaba 20 antes del borde, sobre una franja vacía del color de la hoja, y el contenido se cortaba ahí.
-  - Después: el cuerpo (`.body`) llega al borde y lleva adentro su final: 20, o el área del indicador de inicio (`env(safe-area-inset-bottom)`) si es mayor. En escritorio no cambia.
-  - Revisa: quita el relleno propio que el producto haya puesto al final del cuerpo de una hoja para librar el indicador de inicio.
+  - Después: el cuerpo (`.body`) llega al borde y deja un espacio después de su último elemento: 20, o el área del indicador de inicio (`env(safe-area-inset-bottom)`) si es mayor. En escritorio no cambia.
+  - Revisa: quita el relleno propio que el producto haya puesto al final del cuerpo de una hoja para librar el indicador de inicio. Lo que el producto pega abajo del cuerpo (`position: sticky; bottom: 0`) ahora llega al borde de la pantalla, 20 más abajo: si lleva botones o texto, dale su propio relleno de abajo.
 - `LinkSelector` mide lo mismo con cualquiera de sus páginas elegida.
   - Antes: el nombre de la página elegida va en peso 500 y mide más; con el nombre más largo elegido, un selector que cabía justo se ensanchaba, se deslizaba y cortaba su borde izquierdo, y al elegir otra página volvía a su tamaño.
   - Después: cada enlace lleva su nombre en `data-label` y guarda siempre el lugar de ese nombre en peso 500, así que la barra y sus nombres no se mueven al cambiar de página. El relleno de cada enlace baja de 12 a 8 por lado: tres páginas cuyo nombre más largo mide hasta unos 100 en peso 500 llenan un teléfono de 390 sin deslizarse.
