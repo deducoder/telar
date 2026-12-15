@@ -14,6 +14,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 - `OverviewCard` acepta `settingsHref`: los ajustes son un enlace a su página, con el mismo aspecto, lugar y nombre que el botón, y abren también sin JavaScript. Con `settingsHref` y `onsettings`, el clic llama a `onsettings` con su evento y el enlace sigue su dirección, salvo que el producto lo cancele (`event.preventDefault()`).
 - `Badge` acepta `role` (`'status'` o `'timer'`): una insignia cuyo texto cambia mientras la persona está en la página se anuncia a un lector de pantalla, `status` para un estado que cambia solo y `timer` para una cuenta que corre. Se ve igual que sin él; la compacta sigue siendo una imagen con su nombre.
+- `StampCard`: la tarjeta de recompensa donde no hay nada que escanear. Una caja con el título, la línea de avance (`progress`, `paused`) y los sellos (`stamps`), igual que la de `CodeDisplay` con `title`, sin QR, sin código y sin botón de copiar. Sirve para mostrar cómo va una tarjeta, o cómo será antes de tenerla. `CodeDisplay` no cambia: dibuja su tarjeta con la misma pieza.
 
 ### Changed
 

@@ -232,6 +232,16 @@ Con `title` es una tarjeta de recompensa: una sola caja sobre `--surface-alt` co
 
 Con `qrOnly` dibuja solo el QR de 200 y, como pie, `label` (a dónde lleva, por ejemplo la dirección de la página): sin renglón de código ni botón de copiar, para un QR que se descarga o se imprime y no tiene código corto que dictar. Para descargarlo, el producto pone debajo el formato en `t-pills--fill` (PNG, SVG) con una ayuda de para qué sirve cada uno, y Descargar como el check de la hoja (`doneLabel` de Sheet); qué formato queda elegido y qué archivo se genera es del producto. En modo oscuro el QR sigue oscuro sobre su mosaico claro.
 
+### StampCard
+
+```js
+import StampCard from "telar/components/StampCard.svelte";
+```
+
+Textos del producto: `title`, `progress` (la línea de avance) y `stamps.label`, la frase con la que el lector de pantalla anuncia todo el grupo de sellos.
+
+Es la tarjeta de recompensa donde no hay nada que escanear: la página que muestra cómo va una tarjeta, o cómo será antes de tenerla. Una sola caja sobre `--surface-alt` con el título, la línea de avance y los sellos, igual que la de `CodeDisplay` con `title`, sin QR, sin código y sin botón de copiar; la caja cierra a 24 de los sellos. `stamps` lleva `total` (cuenta el último, que es el regalo), `earned` y `label`. Con `paused` la línea de avance va en el color del texto. Donde la persona muestra su código para que se lo escaneen, va `CodeDisplay` con `title`, no las dos piezas juntas. `children` es lo que va bajo los sellos dentro de la misma caja.
+
 ### CodeInput
 
 ```js
