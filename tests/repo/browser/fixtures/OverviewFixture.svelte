@@ -4,7 +4,13 @@
 	import type { Status } from '../../../../components/shared/status';
 
 	// `href` makes the settings of every card a link to that address
-	let { theme = 'light', href = '' }: { theme?: string; href?: string } = $props();
+	let { theme = 'light', href = '', cancel = '' }: { theme?: string; href?: string; cancel?: string } = $props();
+	// What the product heard, and whether it kept the link from going to its page
+	let heard = $state(0);
+	const settings = (event?: MouseEvent) => {
+		heard += 1;
+		if (cancel) event?.preventDefault();
+	};
 
 	const figures = (people: string, today: string, complete: string) => [
 		{ label: 'Personas', value: people },
@@ -22,10 +28,11 @@
 	];
 </script>
 
+<output id="heard" hidden>{heard}</output>
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);padding:16px;display:flex;flex-direction:column;gap:16px">
 	{#each cards as card (card.id)}
 		<div id={card.id}>
-			<OverviewCard title={card.title} rule={card.rule} figures={card.figures} note={card.note} settingsHref={href || undefined} onsettings={href ? undefined : () => {}}>
+			<OverviewCard title={card.title} rule={card.rule} figures={card.figures} note={card.note} settingsHref={href || undefined} onsettings={settings}>
 				{#snippet status()}<Badge plain status={card.status} label={card.label} />{/snippet}
 			</OverviewCard>
 		</div>

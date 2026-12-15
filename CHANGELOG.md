@@ -12,7 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
-- `OverviewCard` acepta `settingsHref`: los ajustes son un enlace a su página, con el mismo aspecto, lugar y nombre que el botón, y abren también sin JavaScript.
+- `OverviewCard` acepta `settingsHref`: los ajustes son un enlace a su página, con el mismo aspecto, lugar y nombre que el botón, y abren también sin JavaScript. Con `settingsHref` y `onsettings`, el clic llama a `onsettings` con su evento y el enlace sigue su dirección, salvo que el producto lo cancele (`event.preventDefault()`).
 
 ### Changed
 
@@ -35,7 +35,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Breaking
 
-- Nada todavía.
+- `OverviewCard.onsettings` recibe el evento del clic: su tipo pasa de `() => void` a `(event: MouseEvent) => void`.
+  - Antes: `onsettings` no recibía nada.
+  - Después: recibe el clic, para que el producto pueda cancelar el enlace de `settingsHref` (`event.preventDefault()`). En el botón recibe el mismo evento.
+  - Revisa: nada que cambiar. Una función sin parámetros sigue sirviendo y compila igual; se lista aquí porque el tipo de la prop cambió.
 
 ### Deprecated
 

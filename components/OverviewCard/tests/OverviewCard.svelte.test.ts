@@ -84,6 +84,21 @@ describe('OverviewCard', () => {
 		expect(link.textContent!.trim()).toBe('');
 	});
 
+	it('calls `onsettings` with the click on the link, which goes on to its page unless the product cancels it', () => {
+		const onsettings = vi.fn();
+		setup({ settingsHref: '#ajustes', onsettings });
+		const link = card().querySelector<HTMLAnchorElement>('.t-card-head > a.t-iconbtn')!;
+		const first = new MouseEvent('click', { bubbles: true, cancelable: true });
+		link.dispatchEvent(first);
+		expect(onsettings).toHaveBeenCalledTimes(1);
+		expect(onsettings.mock.calls[0][0]).toBe(first);
+		expect(first.defaultPrevented).toBe(false);
+		onsettings.mockImplementation((event: MouseEvent) => event.preventDefault());
+		const second = new MouseEvent('click', { bubbles: true, cancelable: true });
+		link.dispatchEvent(second);
+		expect(second.defaultPrevented).toBe(true);
+	});
+
 	it('names the settings Ajustes when the product gives no label', () => {
 		setup({ onsettings: () => {} });
 		expect(card().querySelector('button')!.getAttribute('aria-label')).toBe('Ajustes');

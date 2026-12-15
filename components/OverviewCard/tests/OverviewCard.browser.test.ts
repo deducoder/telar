@@ -110,4 +110,18 @@ describe('OverviewCard', () => {
 			await link.close();
 		}
 	});
+
+	it('tells the product of the click on its settings link, which goes to its page unless the product cancels it', async () => {
+		for (const cancel of ['', '1']) {
+			const page = await openFixture('OverviewFixture', { width: 390, height: 1600, props: { href: '#ajustes', cancel } });
+			try {
+				await page.raw.click('#active .t-card-head > a.t-iconbtn');
+				await page.raw.waitForFunction(() => document.querySelector('#heard')!.textContent === '1');
+				if (cancel) expect(await page.raw.evaluate(() => location.hash)).toBe('');
+				else await page.raw.waitForFunction(() => location.hash === '#ajustes');
+			} finally {
+				await page.close();
+			}
+		}
+	});
 });

@@ -22,8 +22,8 @@
 		settingsLabel?: string;
 		/** The page of the settings of this thing: with it they are a link there, which opens without JavaScript too, in place of the button. */
 		settingsHref?: string;
-		/** Opens the settings of this thing: its only icon button, at the end of the head, also when the page shows one card alone. */
-		onsettings?: () => void;
+		/** Opens the settings of this thing: its only icon button, at the end of the head, also when the page shows one card alone. On the link of `settingsHref` it hears the click, and the link goes on to its page unless the click is cancelled (`event.preventDefault()`). */
+		onsettings?: (event: MouseEvent) => void;
 	}
 
 	let { title, status, rule, figures, note, settingsLabel = 'Ajustes', settingsHref, onsettings }: Props = $props();
@@ -38,7 +38,7 @@
 			{#if status}<span>{@render status()}{#if rule}<span>· {rule}</span>{/if}</span>{:else if rule}<span>{rule}</span>{/if}
 		</div>
 		{#if settingsHref}
-			<a class="t-iconbtn t-iconbtn--plain" href={settingsHref} aria-label={settingsLabel}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={TUNE} /></svg></a>
+			<a class="t-iconbtn t-iconbtn--plain" href={settingsHref} aria-label={settingsLabel} onclick={onsettings}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={TUNE} /></svg></a>
 		{:else if onsettings}
 			<button class="t-iconbtn t-iconbtn--plain" type="button" aria-label={settingsLabel} onclick={onsettings}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={TUNE} /></svg></button>
 		{/if}
