@@ -3,7 +3,8 @@
 	import OverviewCard from '../../../../components/OverviewCard/OverviewCard.svelte';
 	import type { Status } from '../../../../components/shared/status';
 
-	let { theme = 'light' }: { theme?: string } = $props();
+	// `href` makes the settings of every card a link to that address
+	let { theme = 'light', href = '' }: { theme?: string; href?: string } = $props();
 
 	const figures = (people: string, today: string, complete: string) => [
 		{ label: 'Personas', value: people },
@@ -24,7 +25,7 @@
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);padding:16px;display:flex;flex-direction:column;gap:16px">
 	{#each cards as card (card.id)}
 		<div id={card.id}>
-			<OverviewCard title={card.title} rule={card.rule} figures={card.figures} note={card.note} onsettings={() => {}}>
+			<OverviewCard title={card.title} rule={card.rule} figures={card.figures} note={card.note} settingsHref={href || undefined} onsettings={href ? undefined : () => {}}>
 				{#snippet status()}<Badge plain status={card.status} label={card.label} />{/snippet}
 			</OverviewCard>
 		</div>

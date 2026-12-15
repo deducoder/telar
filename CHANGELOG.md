@@ -12,7 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
-- Nada todavía.
+- `OverviewCard` acepta `settingsHref`: los ajustes son un enlace a su página, con el mismo aspecto, lugar y nombre que el botón, y abren también sin JavaScript.
 
 ### Changed
 

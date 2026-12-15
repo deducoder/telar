@@ -17,6 +17,8 @@ interface Props {
     note?: string;
     /** The name of the settings button for a screen reader. */
     settingsLabel?: string;
+    /** The page of the settings of this thing: with it they are a link there, which opens without JavaScript too, in place of the button. */
+    settingsHref?: string;
     /** Opens the settings of this thing: its only icon button, at the end of the head, also when the page shows one card alone. */
     onsettings?: () => void;
 }

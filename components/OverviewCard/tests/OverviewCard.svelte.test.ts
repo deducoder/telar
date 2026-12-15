@@ -74,6 +74,16 @@ describe('OverviewCard', () => {
 		expect(card().querySelectorAll('button')).toHaveLength(0);
 	});
 
+	it('makes its settings a link to their page when the product gives one, in place of the button', () => {
+		setup({ settingsLabel: 'Ajustes de Proyecto uno', settingsHref: '/proyectos/uno/ajustes' });
+		expect(card().querySelectorAll('button')).toHaveLength(0);
+		const link = card().querySelector<HTMLAnchorElement>('.t-card-head > a.t-iconbtn.t-iconbtn--plain:last-child')!;
+		expect(link.getAttribute('href')).toBe('/proyectos/uno/ajustes');
+		expect(link.getAttribute('aria-label')).toBe('Ajustes de Proyecto uno');
+		expect(link.querySelector('svg.t-ico[aria-hidden="true"]')).not.toBeNull();
+		expect(link.textContent!.trim()).toBe('');
+	});
+
 	it('names the settings Ajustes when the product gives no label', () => {
 		setup({ onsettings: () => {} });
 		expect(card().querySelector('button')!.getAttribute('aria-label')).toBe('Ajustes');
