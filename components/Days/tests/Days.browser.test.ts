@@ -30,6 +30,28 @@ describe('Days in a real browser', () => {
 		});
 	}
 
+	it('centers its days in a field wider than the row, with its label and its help on the left', async () => {
+		const page = await openFixture('DaysFixture', { width: 420, height: 600, props: { width: '370' } });
+		try {
+			const row = await page.rect('.t-days');
+			const days = await page.raw.evaluate(() => [...document.querySelectorAll('.t-days > button')].map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+			expect(Math.round(row.width)).toBe(370);
+			for (const day of days) expect(day.width).toBe(40);
+			for (let i = 1; i < days.length; i++) expect(days[i].left - days[i - 1].right).toBeCloseTo(8, 1);
+			expect(days[0].left - row.left).toBeCloseTo(row.right - days[6].right, 1);
+			expect(days[0].left - row.left).toBeCloseTo(21, 1);
+			expect((await page.rect('.t-label')).left).toBeCloseTo(row.left, 1);
+			const help = await page.raw.evaluate(() => {
+				const range = document.createRange();
+				range.selectNodeContents(document.querySelector('.t-help')!);
+				return range.getBoundingClientRect().left;
+			});
+			expect(help).toBeCloseTo(row.left, 1);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('fits in one row of 328', async () => {
 		const page = await openFixture('DaysFixture');
 		try {
