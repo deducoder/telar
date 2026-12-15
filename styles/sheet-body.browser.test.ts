@@ -35,4 +35,38 @@ describe('scrolling body of a sheet', () => {
 			await page.close();
 		}
 	});
+
+	it.each(['SheetFixture', 'SheetFormFixture'])('%s: leaves room above its first piece for a focus outline, which reaches 3.5 out, and keeps it 16 under the head', async (fixture) => {
+		const page = await openFixture(fixture, phone);
+		try {
+			const body = await page.rect('.t-sheet .body');
+			const head = await page.rect('.t-sheet .t-sheet-head');
+			const first = await page.raw.evaluate(() => document.querySelector('.t-sheet .body')!.firstElementChild!.getBoundingClientRect().top);
+			expect(first - 3.5 - body.top).toBeGreaterThanOrEqual(0);
+			expect(first - head.bottom).toBeCloseTo(16, 0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('keeps a piece stuck to the top of the body at its very top edge, with nothing showing above it, once the body scrolls', async () => {
+		const page = await openFixture('SheetFormFixture', phone);
+		try {
+			const gap = await page.raw.evaluate(async () => {
+				const body = document.querySelector('.t-sheet .body') as HTMLElement;
+				const stuck = document.createElement('div');
+				stuck.style.cssText = 'position:sticky;top:0;height:20px;flex:none';
+				const tall = document.createElement('div');
+				tall.style.cssText = 'height:2000px;flex:none';
+				body.prepend(stuck);
+				body.append(tall);
+				body.scrollTop = 200;
+				await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+				return stuck.getBoundingClientRect().top - body.getBoundingClientRect().top;
+			});
+			expect(gap).toBeCloseTo(0, 0);
+		} finally {
+			await page.close();
+		}
+	});
 });
