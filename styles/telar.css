@@ -1132,7 +1132,8 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-ident-img{display:block;width:120px;height:120px;border-radius:999px;flex:none}
 /* The camera of its upload takes no room: the name stays at 16 from the photo */
 .t-ident .t-upload-wrap:has(>.t-upload-cam){margin-bottom:0}
-.t-ident--logo :is(.t-ident-img,.t-upload .img){background:var(--surface-alt)}
+/* A logo, and what a round upload holds, fill their circle; where the image is transparent the background of the cards shows */
+.t-ident--logo .t-ident-img,.t-upload--round .img{background:var(--surface-alt)}
 .t-ident h2{margin:16px 0 0;font:400 28px/36px var(--font-title);color:var(--text)}
 .t-ident>h2:first-child{margin-top:0}
 .t-ident p{margin:8px 0 0;font:400 16px/24px var(--font-title);color:var(--text-muted)}
