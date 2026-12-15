@@ -138,6 +138,40 @@ describe('the camera of a saved photo outside a form', () => {
 	}
 });
 
+describe('what a saved photo outside a form keeps with its camera', () => {
+	const notice = (page: Awaited<ReturnType<typeof openFixture>>) => page.raw.evaluate(() => getComputedStyle(document.querySelector('.t-upload-ov')!).opacity);
+
+	for (const mode of [{}, { href: '#logo' }]) {
+		it(`shows its notice over the photo under a cursor, and not at rest (${'href' in mode ? 'page' : 'menu'})`, async () => {
+			const page = await openFixture('UploadFixture', { width: 390, height: 844, props: { ...mode } });
+			try {
+				expect(await notice(page)).toBe('0');
+				const box = await page.rect('.t-upload');
+				await page.raw.mouse.move(middle(box), box.top + box.height / 2);
+				await page.raw.waitForFunction(() => getComputedStyle(document.querySelector('.t-upload-ov')!).opacity === '1');
+				expect(await page.raw.locator('.t-upload-cam').count()).toBe(1);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	it('has no camera while it uploads, and its bar shows whole inside the box', async () => {
+		const page = await openFixture('UploadFixture', { width: 390, height: 844, touch: true, props: { state: 'busy' } });
+		try {
+			expect(await page.raw.locator('.t-upload-cam').count()).toBe(0);
+			const box = await page.rect('.t-upload');
+			const bar = await page.rect('.t-upload .bar');
+			expect(bar.width).toBeGreaterThan(0);
+			expect(bar.left).toBeGreaterThanOrEqual(box.left);
+			expect(bar.right).toBeLessThanOrEqual(box.right);
+			expect(bar.bottom).toBeLessThanOrEqual(box.bottom);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('the help of a centered upload', () => {
 	// The box of the help and the left edge of each of its lines
 	const measure = () => {
