@@ -14,9 +14,11 @@
 		label: string;
 		/** The container that scrolls the content; the window when it is not given. */
 		scroller?: HTMLElement;
+		/** Choosing a page replaces the step of the history instead of adding one, for the views of one same page. */
+		replace?: boolean;
 	}
 
-	let { links, current, label, scroller: content }: Props = $props();
+	let { links, current, label, scroller: content, replace = false }: Props = $props();
 
 	const marked = $derived(current !== undefined && current >= 0 && current < links.length ? current : undefined);
 
@@ -49,6 +51,7 @@
 		// With a modifier or another button the browser opens the link somewhere else: that is not a tap here.
 		if (!plain(event)) return;
 		if (index !== marked) {
+			if (replace) swap(event);
 			if (marked === undefined) return;
 			try {
 				sessionStorage.setItem(KEY, JSON.stringify({ links: among(), from: marked, at: Date.now() }));
@@ -61,6 +64,21 @@
 		if (!here(links[index].href)) return;
 		event.preventDefault();
 		(content ?? window).scrollTo({ top: 0, behavior: 'smooth' });
+	}
+
+	// A router of the product that takes the click reads `data-sveltekit-replacestate` and replaces the step by itself. It listens
+	// above the link, so the selector waits for the click to reach the window: only a click nobody took is opened here, over the
+	// step of the page that is seen.
+	function swap(event: MouseEvent) {
+		const href = (event.currentTarget as HTMLAnchorElement).href;
+		const last = (reached: MouseEvent) => {
+			if (reached !== event || reached.defaultPrevented) return;
+			reached.preventDefault();
+			location.replace(href);
+		};
+		addEventListener('click', last, { once: true });
+		// A click that something stopped on its way never reaches the window
+		setTimeout(() => removeEventListener('click', last));
 	}
 
 	// A plain tap or click of the primary button opens the page here; with a modifier the link opens it somewhere else.
@@ -137,7 +155,7 @@
 	<div class="t-seg" bind:this={seg} data-dir={dir} style="--segs:{links.length}{shown !== undefined ? `;--shown:${shown}` : ''}">
 		{#if shown !== undefined}<span class="t-seg-ind"></span>{/if}
 		{#each links as link, i}
-			<a href={link.href} data-label={link.label} aria-current={i === marked ? 'page' : undefined} onclick={(event) => tap(event, i)}>{link.label}</a>
+			<a href={link.href} data-label={link.label} data-sveltekit-replacestate={replace ? '' : undefined} aria-current={i === marked ? 'page' : undefined} onclick={(event) => tap(event, i)}>{link.label}</a>
 		{/each}
 	</div>
 </nav>

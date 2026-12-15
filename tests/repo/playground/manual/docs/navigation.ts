@@ -48,7 +48,7 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Cambia entre páginas hermanas de una misma sección con un control segmentado de enlaces. El indicador marca la página que se ve y se desliza al elegir otra, aunque cada página tenga su propio selector. Si los textos no caben, se leen completos y el selector se desplaza de lado." },
 				{ type: 'demo', id: "link-selector", piece: "LinkSelector" },
-				{ type: 'rules', items: ["Úsalo para páginas hermanas; los destinos principales van en la tab bar.", "Tocar el enlace marcado sube al inicio; desde una página por debajo, regresa a la página del enlace.", "En una página que no es de ninguno de sus enlaces no hay indicador."] },
+				{ type: 'rules', items: ["Úsalo para páginas hermanas; los destinos principales van en la tab bar.", "Tocar el enlace marcado sube al inicio; desde una página por debajo, regresa a la página del enlace.", "En una página que no es de ninguno de sus enlaces no hay indicador.", "Si sus enlaces son vistas de una misma página, usa <code>replace</code>: regresar sale de la página en lugar de recorrer las elecciones."] },
 			]
 		},
 		{
