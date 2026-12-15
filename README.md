@@ -232,6 +232,18 @@ Con `title` es una tarjeta de recompensa: una sola caja sobre `--surface-alt` co
 
 Con `qrOnly` dibuja solo el QR de 200 y, como pie, `label` (a dónde lleva, por ejemplo la dirección de la página): sin renglón de código ni botón de copiar, para un QR que se descarga o se imprime y no tiene código corto que dictar. Para descargarlo, el producto pone debajo el formato en `t-pills--fill` (PNG, SVG) con una ayuda de para qué sirve cada uno, y Descargar como el check de la hoja (`doneLabel` de Sheet); qué formato queda elegido y qué archivo se genera es del producto. En modo oscuro el QR sigue oscuro sobre su mosaico claro.
 
+### CropFrame
+
+```js
+import CropFrame from "telar/components/CropFrame.svelte";
+```
+
+Textos del producto: `label` (lo que un lector de pantalla dice del marco, como "Mueve la foto"), `zoomInLabel` y `zoomOutLabel`.
+
+Es el marco donde la persona encuadra una imagen que se va a mostrar en un círculo. `file` es la imagen que eligió. Es un cuadro de hasta 328 con el círculo a 24 de su borde y el velo (`--veil`) sobre lo que queda fuera. La imagen llega centrada y llenando el círculo; se mueve arrastrándola o, con el foco en el marco, con las flechas, y cambia de tamaño con dos dedos o con los botones de alejar y acercar, entre llenar el círculo y cuatro veces ese tamaño. Nunca queda un hueco dentro del círculo. En el tamaño mínimo el botón de alejar está deshabilitado, y en el máximo el de acercar. Los botones cambian el tamaño con una transición, que no hay con movimiento reducido.
+
+`ready` (enlazable) es verdadero cuando la imagen ya se dibujó. Con `bind:this`, `crop()` devuelve una promesa con lo que se ve dentro del círculo como un archivo cuadrado: de hasta 1024 de lado, PNG si algo de lo que quedó dentro es transparente, para que lo siga siendo, y JPEG si no, que pesa mucho menos. Si el navegador no puede dibujar el archivo como imagen llama `onerror`, y `crop()` rechaza su promesa si no puede entregarlo. Cuando el marco cambia de tamaño la imagen conserva su lugar en él. `Upload` con `round` y `crop` lo abre en una hoja por su cuenta; se usa suelto solo cuando el producto arma su propio paso.
+
 ### StampCard
 
 ```js
