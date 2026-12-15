@@ -33,8 +33,9 @@ const settled = (page: Fixture) =>
 		return document.readyState === 'complete' && (!ind || ind.getAnimations().length === 0);
 	});
 const shown = (page: Fixture) => page.raw.evaluate(() => getComputedStyle(document.querySelector('.t-seg')!).getPropertyValue('--shown').trim());
+// The page the click opens, not the one it leaves: the address of the page before may already look like the one awaited
 const go = async (page: Fixture, selector: string) => {
-	await Promise.all([page.raw.waitForURL(/current=/), page.raw.click(selector)]);
+	await Promise.all([page.raw.waitForEvent('load'), page.raw.click(selector)]);
 	await page.raw.waitForSelector('html[data-ready="1"]');
 };
 

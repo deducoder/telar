@@ -101,6 +101,37 @@ export async function heldAt(page: Page, parts: number[]): Promise<number[]> {
 	}, parts);
 }
 
+/**
+ * Waits for an element to be still: in the same place for longer than anything a component waits for before it moves it again
+ * (the look a sheet takes at its field once more comes after half a second at most). A test that measures where an element is
+ * and then touches it there depends on the element not moving in between, and a smooth scroll takes as long as the machine lets it:
+ * on a slow one this only waits longer.
+ */
+export async function still(page: Page, selector: string, quiet = 600): Promise<void> {
+	await page.evaluate(
+		({ selector, quiet }) =>
+			new Promise<void>((resolve) => {
+				const one = document.querySelector(selector)!;
+				const place = () => {
+					const { left, top, width, height } = one.getBoundingClientRect();
+					return [left, top, width, height].join(' ');
+				};
+				let last = place();
+				let since = performance.now();
+				let frames = 0;
+				const look = () => {
+					const now = place();
+					if (now === last) frames++;
+					else [last, since, frames] = [now, performance.now(), 0];
+					if (frames >= 2 && performance.now() - since >= quiet) resolve();
+					else requestAnimationFrame(look);
+				};
+				requestAnimationFrame(look);
+			}),
+		{ selector, quiet }
+	);
+}
+
 /** Where the Vite server of this harness keeps its pre-bundled dependencies. */
 export async function serverCacheDir(): Promise<string> {
 	return (await startServer()).cacheDir;
