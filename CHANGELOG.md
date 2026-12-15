@@ -8,6 +8,27 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 `tests/repo/api.test.ts` compara lo público con el último tag y falla si algo se quitó o cambió de tipo sin estar en Breaking, o si se quitó sin haber estado antes en Deprecated.
 
+## Unreleased
+
+### Added
+
+- Nada todavía.
+
+### Changed
+
+- `Upload` con una foto guardada fuera de un formulario, la que abre su menú o su página (`href`), muestra la cámara en su esquina.
+  - Antes: la única señal de que la foto se puede cambiar era el aviso sobre ella, que solo aparece bajo un cursor o con el foco del teclado; en un teléfono se veía como una imagen cualquiera. La cámara solo se dibujaba con `name`.
+  - Después: la cámara del formulario va también en esos dos modos, en el cuadro cuadrado, el redondo y el grande: es solo una señal, y tocarla es tocar la foto. El aviso bajo el cursor sigue igual. Mientras sube no hay cámara. Dentro de `Identity` el nombre sigue a 16 de la foto.
+  - Revisa: la cámara sobresale de la esquina del cuadro, así que la ayuda de debajo baja lo mismo que en un formulario; quita la señal propia (un lápiz, un texto «Cambiar») que el producto haya puesto junto a la foto.
+
+### Breaking
+
+- Nada todavía.
+
+### Deprecated
+
+- Nada todavía.
+
 ## v0.12.0
 
 ### Added

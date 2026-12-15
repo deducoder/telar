@@ -33,4 +33,12 @@ describe('Upload with a name rendered on the server', () => {
 		expect(body).toMatch(/<span class="t-iconbtn t-iconbtn--float t-upload-cam" aria-hidden="true">/);
 		expect(render(Upload, { props: { ...texts, name: 'foto' } }).body).not.toContain('t-upload-cam');
 	});
+
+	it('marks a saved photo that opens a page or a menu with the same camera, also without JavaScript', () => {
+		const camera = /<span class="t-iconbtn t-iconbtn--float t-upload-cam" aria-hidden="true">/;
+		expect(render(Upload, { props: { ...texts, image: 'a.jpg', href: '/logo' } }).body).toMatch(camera);
+		expect(render(Upload, { props: { ...texts, image: 'a.jpg' } }).body).toMatch(camera);
+		expect(render(Upload, { props: { ...texts } }).body).not.toContain('t-upload-cam');
+		expect(render(Upload, { props: { ...texts, image: 'a.jpg', progress: 40 } }).body).not.toContain('t-upload-cam');
+	});
 });
