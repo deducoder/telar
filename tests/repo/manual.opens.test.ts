@@ -73,8 +73,9 @@ describe('the Lists page of the manual says how to list what turns on and has a 
 
 describe('the changelog deprecates the switch in a card that opens fields', () => {
 	it('says what replaces it and when it is removed', () => {
-		const unreleased = read('../../CHANGELOG.md').split('\n## ')[1];
-		const deprecated = unreleased.slice(unreleased.indexOf('### Deprecated'));
+		// The version that deprecated it, wherever later versions put it in the file
+		const version = read('../../CHANGELOG.md').split('\n## ').find((one) => one.startsWith('v0.12.0\n'))!;
+		const deprecated = version.slice(version.indexOf('### Deprecated'));
 		expect(deprecated).toMatch(/`\.t-opens>\.t-line`[^\n]*v0\.13\.0/);
 	});
 });
