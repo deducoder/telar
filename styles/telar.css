@@ -852,10 +852,10 @@ a.t-upload{text-decoration:none}}
 .t-upload-wrap--center{display:flex;justify-content:center}
 .t-upload-cam{--at:calc(var(--upload-size,120px) - var(--radius-card) * .2929 - 18px);position:absolute;left:var(--at);top:var(--at);width:36px;height:36px;pointer-events:none}
 .t-upload-cam>.t-ico{width:20px;height:20px}
-.t-upload--round+.t-upload-cam{--at:84.4px}
+.t-upload-wrap:has(.t-upload--round)>.t-upload-cam{--at:84.4px}
 .t-upload-wrap:has(>.t-upload-cam){margin-bottom:calc(var(--radius-card) * -.2929 + 18.5px)}
 input.t-vh:focus-visible+.t-field .t-upload{outline:1.5px solid var(--line-strong);outline-offset:2px}
-.t-upload-wrap:has(>.t-upload--round+.t-upload-cam){margin-bottom:1px}
+.t-upload-wrap:has(.t-upload--round):has(>.t-upload-cam){margin-bottom:1px}
 .t-upload-wrap--center>.t-menu{left:50%;transform:translateX(-50%)}
 .t-tabbar-badge{position:absolute;top:6px;left:calc(50% + 2px);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--accent);color:var(--on-accent);font:500 12px/18px var(--font-text);text-align:center;font-variant-numeric:tabular-nums}
 .t-tabbar--wide{max-width:480px;margin-inline:auto}
@@ -1122,7 +1122,7 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-upload--round{border-radius:999px}
 /* The main photo of something that sells: a square of 160, 1:1 as its cards show it; its camera keeps the same place at its corner */
 .t-upload--large{width:160px}
-.t-upload-wrap:has(>.t-upload--large){--upload-size:160px}
+.t-upload-wrap:has(.t-upload--large){--upload-size:160px}
 .t-upload--round .bar{left:28px;right:28px;bottom:22px}
 /* Identity (canvas v147) */
 .t-ident{display:flex;flex-direction:column;align-items:center;text-align:center}
