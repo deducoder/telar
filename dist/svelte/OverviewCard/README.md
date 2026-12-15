@@ -33,4 +33,4 @@ Tarjeta de resumen de algo que la persona tiene funcionando: su nombre, su estad
 | Archivo | Qué prueba |
 |---|---|
 | `tests/OverviewCard.svelte.test.ts` | la cabeza con el nombre, el estado y la regla, las cifras con su etiqueta o la línea de cuándo empieza, y su único botón, los ajustes (jsdom) |
-| `tests/OverviewCard.browser.test.ts` | el nombre largo en dos líneas antes de los ajustes, que quedan en el mismo lugar en cada estado |
+| `tests/OverviewCard.browser.test.ts` | el nombre largo en dos líneas antes de los ajustes, que quedan en el mismo lugar en cada estado, y los tres valores a la misma altura cuando una etiqueta ocupa dos líneas |
