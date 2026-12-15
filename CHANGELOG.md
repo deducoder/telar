@@ -31,6 +31,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `OptionGroup` de muestras (`kind="swatches"`) o de mosaicos (`kind="tiles"`) con `name` se elige también sin JavaScript.
+  - Antes: cada opción era un botón y el valor viajaba en un input oculto; sin JavaScript no se podía elegir otra.
+  - Después: con `name`, cada muestra o mosaico es un `<label>` con un radio real, como ya hacían las filas y el segmentado: se marca y se envía sin JavaScript, y con JavaScript se ve y se anuncia igual. Sin `name` siguen siendo botones.
+  - Revisa: si tu CSS o tus pruebas buscaban `button.t-swatch`, `button.t-tile` o el `input[type="hidden"]` del grupo, ahora son `label.t-swatch`, `label.t-tile` y sus radios.
 - `Stepper` de campo (`variant="field"`) con `name` envía el número escrito cuando Enter envía su formulario.
   - Antes: lo escrito se tomaba solo al salir del campo; con Enter el formulario enviaba el valor anterior.
   - Después: Enter toma primero lo escrito y el formulario lo envía. Si el número está fuera de su rango, el formulario no se envía y el campo queda marcado con su error.

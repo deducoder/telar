@@ -5,6 +5,7 @@ import { render } from 'svelte/server';
 import { chromium, type Browser } from 'playwright';
 import { closeHarness, openFixture } from '../../../tests/repo/browser/harness';
 import SegmentedFormFixture from '../../../tests/repo/browser/fixtures/SegmentedFormFixture.svelte';
+import SwatchFormFixture from '../../../tests/repo/browser/fixtures/SwatchFormFixture.svelte';
 
 let bare: Browser | undefined;
 afterAll(async () => {
@@ -96,6 +97,76 @@ describe('a row that is not available', () => {
 			expect(await page.evaluate<string>(`document.querySelector('${off} .x').textContent`)).toBe('Cerrado hoy');
 			await page.raw.click(off, { force: true });
 			expect(await page.evaluate<string>(`new FormData(document.getElementById('form')).get('how')`)).toBe('a');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('swatches and tiles in a form without JavaScript', () => {
+	it('mark the option touched and send it with the form', async () => {
+		bare ??= await chromium.launch();
+		const context = await bare.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+		const css = read('../../../dist/tokens.css') + read('../../../styles/telar.css');
+		const { body } = render(SwatchFormFixture);
+		const posts: string[] = [];
+		const page = await context.newPage();
+		await page.route('http://telar.test/**', (route) => {
+			if (route.request().method() === 'POST') posts.push(route.request().postData() ?? '');
+			return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html><head><style>${css}</style></head><body style="margin:0">${body}</body></html>` });
+		});
+		try {
+			page.setDefaultTimeout(5000);
+			await page.goto('http://telar.test/look');
+			const ring = (selector: string) => page.locator(selector).evaluate((one) => getComputedStyle(one).boxShadow);
+			const swatch = (value: string) => `#colors .t-swatch:has(> input[value="${value}"])`;
+			const tile = (value: string) => `#fonts .t-tile:has(> input[value="${value}"])`;
+			expect(await ring(swatch('green'))).not.toBe('none');
+			expect(await ring(swatch('blue'))).toBe('none');
+			await page.click(swatch('blue'));
+			await page.click(tile('mono'));
+			expect(await ring(swatch('blue'))).not.toBe('none');
+			expect(await ring(swatch('green'))).toBe('none');
+			expect(await ring(tile('mono'))).not.toBe('none');
+			expect(await ring(tile('serif'))).toBe('none');
+			// Each swatch is still a circle of 44 and each tile a box of 88, as the buttons were
+			const size = await page.locator(swatch('blue')).evaluate((one) => [one.getBoundingClientRect().width, one.getBoundingClientRect().height]);
+			expect(size).toEqual([44, 44]);
+			expect(await page.locator(tile('mono')).evaluate((one) => one.getBoundingClientRect().height)).toBe(88);
+			await page.click('#send');
+			await page.waitForTimeout(200);
+			expect(posts).toHaveLength(1);
+			expect(new URLSearchParams(posts[0]).get('color')).toBe('blue');
+			expect(new URLSearchParams(posts[0]).get('font')).toBe('mono');
+		} finally {
+			await context.close();
+		}
+	});
+});
+
+describe('swatches and tiles with a name in a form with JavaScript', () => {
+	it('choose the option touched, tell the product and say it as a radio with its name', async () => {
+		const page = await openFixture('SwatchFormFixture', { touch: true });
+		try {
+			await page.raw.getByRole('radio', { name: 'Azul' }).tap({ force: true });
+			await page.raw.waitForFunction(() => document.querySelector('#color')!.textContent === 'blue');
+			expect(await page.raw.getByRole('radio', { name: 'Azul' }).isChecked()).toBe(true);
+			expect(await page.raw.getByRole('radiogroup', { name: 'Color' }).count()).toBe(1);
+			await page.raw.getByRole('radio', { name: /Mono/ }).tap({ force: true });
+			expect(await page.evaluate<string>(`new FormData(document.getElementById('form')).get('font')`)).toBe('mono');
+			expect(await page.evaluate<string>(`new FormData(document.getElementById('form')).get('color')`)).toBe('blue');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('change the option chosen with the arrows and show a focus ring on it', async () => {
+		const page = await openFixture('SwatchFormFixture');
+		try {
+			await page.raw.focus('#fonts input[value="serif"]');
+			await page.raw.keyboard.press('ArrowRight');
+			expect(await page.evaluate<string>(`new FormData(document.getElementById('form')).get('font')`)).toBe('sans');
+			expect((await page.style('#fonts .t-tile:has(> input[value="sans"])', ['outlineStyle'])).outlineStyle).toBe('solid');
 		} finally {
 			await page.close();
 		}

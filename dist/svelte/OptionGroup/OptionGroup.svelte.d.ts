@@ -21,8 +21,8 @@ interface Props {
     label: string;
     kind?: 'segmented' | 'swatches' | 'tiles' | 'rows';
     onchange?: (value: string) => void;
-    /** Sends the value in a form, also without script. Rows and the segmented control name their radios; swatches and tiles add a
-     * hidden input. */
+    /** Sends the value in a form, also without script. Every kind draws real radios named by it, so the option is chosen and sent
+     * with no script; without a name, swatches, tiles and the segmented control are buttons. */
     name?: string;
 }
 declare const OptionGroup: import("svelte").Component<Props, {}, "value">;
