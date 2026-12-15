@@ -11,6 +11,8 @@ interface Props {
     compact?: boolean;
     /** Symbol and name in the tone of the status, with no fill, as tall as a detail line: for where the item is read (a detail view, a card, a row that opens nothing). */
     plain?: boolean;
+    /** For a badge whose text changes while the person is on the page, so a screen reader says it: `status` for a state that changes by itself, `timer` for a count that runs. A compact one stays an image with its name. */
+    role?: 'status' | 'timer';
 }
 declare const Badge: import("svelte").Component<Props, {}, "">;
 type Badge = ReturnType<typeof Badge>;

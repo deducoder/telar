@@ -13,6 +13,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 ### Added
 
 - `OverviewCard` acepta `settingsHref`: los ajustes son un enlace a su página, con el mismo aspecto, lugar y nombre que el botón, y abren también sin JavaScript. Con `settingsHref` y `onsettings`, el clic llama a `onsettings` con su evento y el enlace sigue su dirección, salvo que el producto lo cancele (`event.preventDefault()`).
+- `Badge` acepta `role` (`'status'` o `'timer'`): una insignia cuyo texto cambia mientras la persona está en la página se anuncia a un lector de pantalla, `status` para un estado que cambia solo y `timer` para una cuenta que corre. Se ve igual que sin él; la compacta sigue siendo una imagen con su nombre.
 
 ### Changed
 
