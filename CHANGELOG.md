@@ -24,6 +24,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: la fila mide 328 como máximo y, en un contenedor más ancho, lo que sobraba quedaba todo a la derecha: los días se veían pegados a la izquierda.
   - Después: lo que sobra se reparte igual a los dos lados. Cada día conserva su tamaño y su separación; el título y la ayuda siguen a la izquierda. En 328 o menos no cambia nada.
   - Revisa: quita el `justify-content` o el ancho fijo que el producto le haya puesto a `t-days` para centrarla.
+- Las cifras de una tarjeta de resumen (`t-figs`, `OverviewCard`) quedan a la misma altura cuando una etiqueta ocupa dos líneas.
+  - Antes: cada cifra apilaba su etiqueta y su valor desde arriba, así que el valor de una etiqueta de dos líneas quedaba una línea más abajo que los otros.
+  - Después: el valor va al fondo de su columna y los tres quedan sobre la misma línea; las etiquetas siguen empezando arriba. Con etiquetas de una línea no cambia nada.
+  - Revisa: quita el alto fijo o el `align-self` que el producto le haya puesto a las cifras, y no acortes una etiqueta solo para que quepa en una línea.
 
 ### Breaking
 

@@ -22,4 +22,32 @@ describe('OverviewCard', () => {
 			await page.close();
 		}
 	});
+
+	it('keeps its three values on one line when a label takes two lines, each label starting on the same line', async () => {
+		const page = await openFixture('OverviewFixture', { width: 390, height: 1400 });
+		try {
+			const figures = (card: string) =>
+				page.raw.evaluate((card) => {
+					const box = (el: Element) => el.getBoundingClientRect();
+					return [...document.querySelectorAll(`#${card} .t-figs > div`)].map((one) => {
+						const [label, value] = [box(one.querySelector('dt')!), box(one.querySelector('dd')!)];
+						return { labelTop: label.top, labelHeight: label.height, valueTop: value.top, gap: value.top - label.bottom };
+					});
+				}, card);
+			const wrapped = await figures('wrap');
+			expect(wrapped).toHaveLength(3);
+			// The third label does not fit in one line of 18
+			expect(wrapped[2].labelHeight).toBe(36);
+			expect(wrapped[0].labelHeight).toBe(18);
+			for (const one of wrapped) {
+				expect(one.valueTop).toBe(wrapped[0].valueTop);
+				expect(one.labelTop).toBe(wrapped[0].labelTop);
+			}
+			// With labels of one line each, the value stays at 4 from its label
+			for (const one of await figures('active')) expect(one.gap).toBe(4);
+			expect(wrapped[2].gap).toBe(4);
+		} finally {
+			await page.close();
+		}
+	});
 });

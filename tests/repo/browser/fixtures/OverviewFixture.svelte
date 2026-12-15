@@ -15,6 +15,7 @@
 		{ id: 'paused', title: 'Proyecto uno', status: 'paused', label: 'En pausa', rule: 'Revisión semanal', figures: figures('128', '0', '9') },
 		{ id: 'scheduled', title: 'Proyecto uno', status: 'scheduled', label: 'Programado', rule: 'Revisión semanal', note: 'Empieza el lunes 15 de diciembre.' },
 		{ id: 'finished', title: 'Proyecto uno', status: 'done', label: 'Terminado', rule: 'Revisión semanal', figures: figures('128', '0', '96') },
+		{ id: 'wrap', title: 'Proyecto uno', status: 'done', label: 'Activo', rule: 'Revisión semanal', figures: [{ label: 'Personas', value: '128' }, { label: 'Vistas hoy', value: '14' }, { label: 'Completas esta semana', value: '9' }] },
 		{ id: 'long', title: 'Proyecto uno con un nombre que ocupa dos líneas', status: 'done', label: 'Activo', rule: 'Revisión cada lunes, una por semana', figures: figures('1,204', '86', '311') }
 	];
 </script>
