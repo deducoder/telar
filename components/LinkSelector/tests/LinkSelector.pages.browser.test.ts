@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
-import { closeHarness, openFixture } from '../../../tests/repo/browser/harness';
+import { closeHarness, heldAt, holdTransition, openFixture } from '../../../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -20,19 +20,12 @@ const slow = async (page: Page) => {
 		await new Promise((done) => setTimeout(done, 700));
 		await route.continue();
 	});
-	// From the first frame the indicator is drawn, where its leading edge is on each frame, as a share of the selector
-	await page.addInitScript(() => {
-		const edges: number[] = [];
-		(window as unknown as { __edges: number[] }).__edges = edges;
-		const frame = () => {
-			const ind = document.querySelector('.t-seg-ind');
-			if (ind) edges.push(parseFloat(getComputedStyle(ind).getPropertyValue('--t-l')));
-			if (edges.length < 120) requestAnimationFrame(frame);
-		};
-		requestAnimationFrame(frame);
-	});
 };
-const edges = (page: Fixture) => page.raw.evaluate(() => (window as unknown as { __edges: number[] }).__edges);
+// The same page, with the slide of the leading edge of the indicator held, so the test reads it at the times it chooses
+const slowAndHeld = async (page: Page) => {
+	await slow(page);
+	await holdTransition(page, '.t-seg-ind', '--t-l');
+};
 const runs = (page: Fixture) => page.raw.evaluate(() => (window as unknown as { __runs: string[] }).__runs);
 const settled = (page: Fixture) =>
 	page.raw.waitForFunction(() => {
@@ -47,12 +40,12 @@ const go = async (page: Fixture, selector: string) => {
 
 describe('a link selector between pages', () => {
 	it('slides its indicator from the link of the page before to the new one, although each page makes its own selector', async () => {
-		const page = await openFixture('LinkSelectorFixture', { props: { pages: '1', current: '0' }, prepare: slow, touch: true });
+		const page = await openFixture('LinkSelectorFixture', { props: { pages: '1', current: '0' }, prepare: slowAndHeld, touch: true });
 		try {
 			await settled(page);
 			await go(page, '.t-seg > a:nth-child(4)');
-			await page.raw.waitForFunction(() => (window as unknown as { __edges: number[] }).__edges.length >= 60);
-			const seen = await edges(page);
+			// Where the leading edge is, as a share of the selector, at eleven even times of its slide, from its start to its end
+			const seen = await heldAt(page.raw, Array.from({ length: 11 }, (_, i) => i / 10));
 			// Drawn first on the link it left (the first of three), then it travels to the third without going back until it gets
 			// there; the spring may carry it a little past and back, as in any slide of the indicator
 			const arrived = seen.findIndex((edge) => edge >= 200 / 3 - 0.5);
