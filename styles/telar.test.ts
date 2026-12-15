@@ -27,6 +27,12 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-row--fixed small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}');
 	});
 
+	it('lays small QR tiles two per row, centered and 16 apart, each with its name 8 under it, with a class', () => {
+		expect(css).toContain('.t-qrgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:0;padding:0}');
+		expect(css).toContain('.t-qrgrid>figure{display:flex;flex-direction:column;align-items:center;gap:8px;width:160px;margin:0}');
+		expect(css).toContain('.t-qrgrid figcaption{max-width:100%;font:400 15px/22px var(--font-text);color:var(--text);text-align:center;overflow-wrap:anywhere}');
+	});
+
 	it('has the same .t-* pieces as the canvas', () => {
 		expect(found).toEqual(expected);
 	});

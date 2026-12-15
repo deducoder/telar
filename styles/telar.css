@@ -101,6 +101,10 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 .t-qr{display:block;width:100%;height:auto}
 /* Small: 160 on the outside with 12 inside, so two fit in a row of a phone 16 apart; same corner and outline */
 .t-qrtile--small{box-sizing:border-box;width:160px;padding:12px}
+/* A grid of QR (t-qrgrid): small tiles two per row on a phone, 16 apart and centered, each in a figure with its name 8 under it */
+.t-qrgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:0;padding:0}
+.t-qrgrid>figure{display:flex;flex-direction:column;align-items:center;gap:8px;width:160px;margin:0}
+.t-qrgrid figcaption{max-width:100%;font:400 15px/22px var(--font-text);color:var(--text);text-align:center;overflow-wrap:anywhere}
 .t-code-v{display:flex;align-items:center;gap:8px;margin:4px 0 0 48px}
 .t-code .val{font:500 32px/40px var(--font-mono);letter-spacing:.2em;color:var(--text)}
 .t-code-v>.t-iconbtn{position:relative;width:40px;height:40px}
