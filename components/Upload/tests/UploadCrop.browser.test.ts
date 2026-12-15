@@ -220,6 +220,26 @@ describe('a round Upload with crop', () => {
 		}
 	});
 
+	it('inside a sheet shows the whole focus outline of the frame, which the body of the sheet does not cut at the top', async () => {
+		const page = await open({ inside: '1' });
+		try {
+			await page.raw.waitForSelector('#profile .t-upload');
+			await page.raw.waitForFunction(atRest);
+			await page.raw.setInputFiles('input[type="file"]', photo);
+			await page.raw.waitForSelector('.t-crop-img');
+			await page.raw.waitForFunction(atRest);
+			await page.raw.waitForTimeout(500);
+			await page.raw.focus('.t-crop-view');
+			const view = await page.rect('.t-crop-view');
+			const body = await page.raw.evaluate(() => document.querySelector('.t-crop-view')!.closest('.body')!.getBoundingClientRect().top);
+			const head = await page.raw.evaluate(() => document.querySelector('.t-crop-view')!.closest('.t-sheet')!.querySelector('.t-sheet-head')!.getBoundingClientRect().bottom);
+			expect(view.top - 3.5 - body).toBeGreaterThanOrEqual(0);
+			expect(view.top - head).toBeCloseTo(16, 0);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('inside a sheet opens as one more screen of it: that sheet stays open, with what was typed, and the photo comes back to it', async () => {
 		const page = await open({ inside: '1' });
 		try {

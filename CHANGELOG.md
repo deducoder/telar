@@ -48,6 +48,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: sin `section` se abría como hoja aparte y cerraba la hoja donde estaba escrita, y con ella a sí misma; con `section`, abierta desde la segunda sección, cerraba la sección que la contenía.
   - Después: se muestra dentro de la hoja abierta, con su flecha de regresar, y esa hoja conserva lo escrito; desde la segunda sección va un paso más adentro y regresa a ella. `section={false}` la abre aparte.
   - Revisa: una `Sheet` escrita dentro de otra `Sheet` sin `section`.
+- El cuerpo de una hoja (`t-sheet`, `Sheet`) deja ver completo el contorno de foco de su primera pieza.
+  - Antes: el cuerpo empezaba justo donde empieza su primera pieza y recorta lo que sale de él, así que el contorno de foco de esa pieza (un botón, una carga, el marco de `CropFrame`) se cortaba arriba.
+  - Después: el cuerpo deja un espacio de 4 antes de su primera pieza y sube 4 con su margen. El contorno se ve entero y nada se mueve: la primera pieza sigue a 16 de la cabeza. Es un espacio y no un relleno, como el de su final: lo que el producto pega arriba del cuerpo (`position: sticky; top: 0`) se queda en su mismo borde.
+  - Revisa: quita el margen o el `padding` de arriba que el producto le haya puesto a la primera pieza de una hoja para que su contorno no se cortara.
 
 ### Breaking
 

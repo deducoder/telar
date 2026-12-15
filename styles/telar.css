@@ -589,7 +589,11 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 /* A sheet on a phone: as tall as an expanded one, and medium is the same sheet sitting lower (only transform moves it). The body leaves room for what the screen hides. */
 .t-sheet--stage{--sheet-medium:calc(33.333dvh - 24px);top:auto;height:calc(100dvh - 24px)}
 .t-sheet--stage>.body,.t-sheet--stage>form>.body{padding-bottom:var(--sheet-pad,0px)}
-.t-sheet>.body,.t-sheet>form>.body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px;margin-inline:-16px;padding-inline:16px}
+.t-sheet>.body,.t-sheet>form>.body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px;margin-inline:-16px;padding-inline:16px;margin-top:-4px}
+/* The body cuts what leaves it, so it keeps room for the focus outline of its first piece (3.5 out): a space of 4 before it, taken back
+   with the margin, so nothing moves. A space and not a padding, as at its end: what a product sticks to the top of the body stays at its
+   very edge. -16: the gap of the body after it. */
+.t-sheet>.body::before,.t-sheet>form>.body::before{content:"";display:block;flex:none;height:4px;margin-bottom:-16px;pointer-events:none}
 /* On a phone the content is seen down to the bottom edge: the body takes the 20 of the sheet's end as a space after its last
    element, so what scrolls is not cut 20 above the edge, and it ends above the home indicator where there is one. A space, not a
    padding: what a product sticks to the bottom of the body stays at its very edge. -16: the gap of the body before it. */
