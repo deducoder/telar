@@ -5,5 +5,6 @@
 	"t-group > t-field": { "replacedBy": "the field loose or in a card (t-card)", "removedIn": "0.11.0" },
 	"RangeField": { "changed": "0.11.0" },
 	"FlowScreen": { "changed": "0.11.0" },
-	"Dialog.cancelLabel": { "retyped": true }
+	"Dialog.cancelLabel": { "retyped": true },
+	"OverviewCard.onsettings": { "retyped": true }
 }
