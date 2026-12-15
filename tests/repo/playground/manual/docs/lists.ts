@@ -13,6 +13,7 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Una cosa de una lista: imagen opcional, nombre, detalle y una acción o un chevron al final. Todo en la letra de interfaz." },
 				{ type: 'demo', id: "row", piece: "Row" },
+				{ type: 'text', text: "Varias filas o tarjetas seguidas van en una pila (<code>t-stack</code>): una debajo de otra, a 8 entre ellas y al ancho de la columna. La pila no trae margen: el cuerpo de la pantalla o la sección la separa de los demás bloques como a cualquier otro." },
 			]
 		},
 		{

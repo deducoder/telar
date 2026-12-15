@@ -195,6 +195,9 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 .t-card h4{margin:0;font:400 24px/34px var(--font-title)}
 .t-card p{margin:0;font:400 16px/26px var(--font-title);color:var(--text-muted)}
 .t-row{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 16px;border-radius:var(--radius-card);background:var(--surface-alt);font:400 16px/24px var(--font-text)}
+/* A stack (t-stack): rows and cards that follow one another go 8 apart, each as wide as the column. No margin of its own: the
+   body of the screen or the section spaces it as any other block. */
+.t-stack{display:flex;flex-direction:column;gap:8px;margin:0;min-width:0}
 
 /* Overlays (drawn in a frame) */
 .t-veil{position:fixed;inset:0;background:var(--veil)}
