@@ -44,6 +44,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: en un teléfono, un dedo que bajaba sobre cualquier parte del cuerpo de la hoja la arrastraba, también sobre una pieza con `touch-action: none`.
   - Después: si el dedo empieza sobre un elemento con `touch-action: none` dentro del cuerpo, el arrastre es de ese elemento y la hoja se queda donde está. La cabeza y el asa de la hoja siguen arrastrándola.
   - Revisa: una pieza propia que se arrastra dentro de una hoja y que detenía el `touchstart` para que la hoja no se moviera ya no lo necesita si lleva `touch-action: none`.
+- `Sheet`: una hoja escrita dentro del contenido de otra es una sección aunque no se pase `section`, y una abierta desde la segunda sección va después de ella.
+  - Antes: sin `section` se abría como hoja aparte y cerraba la hoja donde estaba escrita, y con ella a sí misma; con `section`, abierta desde la segunda sección, cerraba la sección que la contenía.
+  - Después: se muestra dentro de la hoja abierta, con su flecha de regresar, y esa hoja conserva lo escrito; desde la segunda sección va un paso más adentro y regresa a ella. `section={false}` la abre aparte.
+  - Revisa: una `Sheet` escrita dentro de otra `Sheet` sin `section`.
 
 ### Breaking
 

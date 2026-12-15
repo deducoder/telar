@@ -8,6 +8,7 @@ interface Props {
     closeLabel: string;
     /** The name of the back arrow of a section. */
     backLabel?: string;
+    /** One more screen of the sheet that is open. A sheet written in the content of another is one by default. */
     section?: boolean;
     dirty?: boolean;
     /** The action is saving: the sheet does not close until it ends. */

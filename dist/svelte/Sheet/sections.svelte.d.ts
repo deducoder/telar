@@ -50,5 +50,5 @@ export declare const deck: {
     resume(): void;
     /** An open sheet takes the sections. Returns what lets go of them: the sections it holds close, deepest first, and a sheet that opened later keeps what it took. */
     claim(sheet: string, dialog: HTMLElement, keepEditing: () => void): () => void;
-    add(hand: Hand): () => void;
+    add(hand: Hand, host?: Hand): () => void;
 };
