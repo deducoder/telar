@@ -6,6 +6,7 @@
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);width:360px;padding:16px;display:flex;flex-direction:column;gap:12px">
 	<div style="display:flex;gap:12px;align-items:center"><span id="compact"><Badge status="done" label="Hecho" compact /></span><span id="full"><Badge status="done" label="Hecho" /></span></div>
+	<div style="display:flex;gap:12px;align-items:center"><span id="said"><Badge status="running" label="Abierto" role="status" /></span><span id="silent"><Badge status="running" label="Abierto" /></span><span id="timed"><Badge tone="neutral" label="04:59" role="timer" /></span><span id="untimed"><Badge tone="neutral" label="04:59" /></span></div>
 	<div id="strokes" style="display:flex;flex-wrap:wrap;gap:8px">
 		{#each STATUSES as status (status)}<Badge {status} label={status} />{/each}
 	</div>

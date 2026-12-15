@@ -126,3 +126,25 @@ describe('plain Badge', () => {
 		expect(badge.getAttribute('aria-label')).toBe('Hecho');
 	});
 });
+
+describe('a Badge whose text changes', () => {
+	for (const role of ['status', 'timer'] as const) {
+		it(`takes the role of a ${role} on its element, with the same classes and content as without it`, () => {
+			const plain = show({ status: 'running', label: 'Abierto' });
+			const [classes, content] = [plain.className, plain.innerHTML];
+			unmount(mounted!);
+			mounted = undefined;
+			const badge = show({ status: 'running', label: 'Abierto', role });
+			expect(badge.getAttribute('role')).toBe(role);
+			expect(badge.getAttribute('aria-label')).toBeNull();
+			expect(badge.className).toBe(classes);
+			expect(badge.innerHTML).toBe(content);
+		});
+	}
+
+	it('keeps the role of an image with its name when it is compact, because it shows only the symbol', () => {
+		const badge = show({ status: 'paused', label: 'En pausa', compact: true, role: 'status' });
+		expect(badge.getAttribute('role')).toBe('img');
+		expect(badge.getAttribute('aria-label')).toBe('En pausa');
+	});
+});

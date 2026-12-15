@@ -113,3 +113,20 @@ describe('plain Badge', () => {
 		}
 	});
 });
+
+describe('a Badge with the role of a status or a timer', () => {
+	it('looks the same as one without it', async () => {
+		const page = await openFixture('BadgeStatusFixture');
+		try {
+			const look = ['color', 'backgroundColor', 'font', 'padding', 'borderRadius'];
+			for (const [told, quiet, role] of [['#said', '#silent', 'status'], ['#timed', '#untimed', 'timer']]) {
+				expect(await page.raw.getAttribute(`${told} .t-badge`, 'role')).toBe(role);
+				const [a, b] = [await page.rect(`${told} .t-badge`), await page.rect(`${quiet} .t-badge`)];
+				expect([a.width, a.height]).toEqual([b.width, b.height]);
+				expect(await page.style(`${told} .t-badge`, look)).toEqual(await page.style(`${quiet} .t-badge`, look));
+			}
+		} finally {
+			await page.close();
+		}
+	});
+});
