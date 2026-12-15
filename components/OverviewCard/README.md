@@ -7,7 +7,7 @@ Tarjeta de resumen de algo que la persona tiene funcionando: su nombre, su estad
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `title` | `string` | obligatorio | |
-| `rule` | `string` | | |
+| `rule` | `string` | | va después del estado, separada por «·»; una larga ocupa las líneas que necesita junto al estado. Un «·» dentro de tu texto es tuyo: pégalo a la palabra anterior con un espacio que no se parte si no debe abrir una línea |
 | `figures` | `Figure[]` | | |
 | `note` | `string` | | |
 | `settingsLabel` | `string` | `'Ajustes'` | |
@@ -33,4 +33,4 @@ Tarjeta de resumen de algo que la persona tiene funcionando: su nombre, su estad
 | Archivo | Qué prueba |
 |---|---|
 | `tests/OverviewCard.svelte.test.ts` | la cabeza con el nombre, el estado y la regla, las cifras con su etiqueta o la línea de cuándo empieza, y su único botón, los ajustes (jsdom) |
-| `tests/OverviewCard.browser.test.ts` | el nombre largo en dos líneas antes de los ajustes, que quedan en el mismo lugar en cada estado, y los tres valores a la misma altura cuando una etiqueta ocupa dos líneas |
+| `tests/OverviewCard.browser.test.ts` | el nombre largo en dos líneas antes de los ajustes, que quedan en el mismo lugar en cada estado, los tres valores a la misma altura cuando una etiqueta ocupa dos líneas, y una regla larga que sigue en la línea del estado y ocupa ahí las líneas que necesita, sin que su separador abra una |

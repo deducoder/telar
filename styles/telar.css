@@ -688,6 +688,9 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-badge.t-badge--plain,:is(.t-row,.t-group,.t-card,.t-choice,.t-sidepanel,.t-dialog--view) .t-badge.t-badge--plain{height:18px;padding:0;gap:4px;background:none}
 .t-badge--plain>.t-ico,:is(.t-sidepanel,.t-dialog--view) .t-badge--plain>.t-ico{width:16px;height:16px;margin-left:0}
 :is(.t-card-head>div>span,.t-row small,.t-line small):has(>.t-badge--plain){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+/* What follows the status in the head of a card stays on its line and takes the lines it needs there: its separator never starts a line */
+.t-card-head>div>span:has(>.t-badge--plain){align-items:flex-start}
+.t-card-head>div>span:has(>.t-badge--plain)>span:not(.t-badge){flex:1 1 0;min-width:0}
 .t-sidepanel-head+.t-badge--plain{margin-top:-8px}
 /* A symbol alone in a row that opens something: with a cursor it names its status over itself; on a touch screen there is nothing to reveal. */
 :is(.t-dl-row,.t-row,.t-line)>.t-badge--compact{position:relative}

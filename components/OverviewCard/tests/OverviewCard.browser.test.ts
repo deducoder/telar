@@ -50,4 +50,47 @@ describe('OverviewCard', () => {
 			await page.close();
 		}
 	});
+
+	it('keeps the separator of a long rule on the line of the status, and the rule whole in the lines it needs', async () => {
+		const page = await openFixture('OverviewFixture', { width: 390, height: 1600 });
+		try {
+			const detail = (card: string) =>
+				page.raw.evaluate((card) => {
+					const line = document.querySelector(`#${card} .t-card-head > div > span`)!;
+					const rule = line.querySelector(':scope > span:not(.t-badge)')!;
+					const range = document.createRange();
+					range.selectNodeContents(rule);
+					// The first character of each line of the rule
+					const starts: string[] = [];
+					let top = -1;
+					for (const text of [...rule.childNodes].filter((one): one is Text => one.nodeType === 3)) {
+						for (let i = 0; i < text.length; i++) {
+							range.setStart(text, i);
+							range.setEnd(text, i + 1);
+							const box = range.getBoundingClientRect();
+							if (box.width && Math.abs(box.top - top) > 4) {
+								starts.push(text.data[i]);
+								top = box.top;
+							}
+						}
+					}
+					const [badge, box, head] = [line.querySelector('.t-badge')!, rule, line.parentElement!].map((one) => one.getBoundingClientRect());
+					return { starts, sameLine: Math.abs(badge.top - box.top) < 4, afterBadge: box.left - badge.right, right: box.right, headRight: head.right, cut: rule.scrollWidth > rule.clientWidth + 1 };
+				}, card);
+			const long = await detail('rule');
+			expect(long.sameLine).toBe(true);
+			expect(long.starts.length).toBeGreaterThan(1);
+			expect(long.starts[0]).toBe('·');
+			expect(long.starts.slice(1)).not.toContain('·');
+			expect(long.right).toBeLessThanOrEqual(long.headRight + 0.5);
+			expect(long.cut).toBe(false);
+			// A short rule stays on the line of the status, at 6 from it
+			const short = await detail('active');
+			expect(short.starts).toEqual(['·']);
+			expect(short.sameLine).toBe(true);
+			expect(short.afterBadge).toBeCloseTo(6, 0);
+		} finally {
+			await page.close();
+		}
+	});
 });
