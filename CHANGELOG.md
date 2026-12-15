@@ -28,6 +28,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: cada cifra apilaba su etiqueta y su valor desde arriba, así que el valor de una etiqueta de dos líneas quedaba una línea más abajo que los otros.
   - Después: el valor va al fondo de su columna y los tres quedan sobre la misma línea; las etiquetas siguen empezando arriba. Con etiquetas de una línea no cambia nada.
   - Revisa: quita el alto fijo o el `align-self` que el producto le haya puesto a las cifras, y no acortes una etiqueta solo para que quepa en una línea.
+- Lo que sigue al estado en la cabeza de una tarjeta (`t-card-head`, como la regla de `OverviewCard`) se queda en la línea del estado.
+  - Antes: el estado y la regla eran dos cajas en una fila que envuelve; una regla que no cabía junto al estado bajaba entera a su propia línea, y esa línea empezaba con el separador «·».
+  - Después: la regla empieza siempre junto al estado, a 6, y ocupa ahí las líneas que necesite, alineadas con su primera línea. Con una regla corta no cambia nada.
+  - Revisa: quita el `flex` o el `white-space` que el producto le haya puesto a esa línea, y no acortes la regla solo para que quepa.
 
 ### Breaking
 
