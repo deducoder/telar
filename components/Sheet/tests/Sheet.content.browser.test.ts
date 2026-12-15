@@ -145,6 +145,48 @@ describe('the content of a sheet that changes with a section', () => {
 		}
 	});
 
+	for (const [way, act] of [
+		['the arrow', `() => document.querySelector('.t-sheet-head button').click()`],
+		['the check', `() => document.querySelector('.t-sheet-head button[type="submit"]').click()`],
+		['Escape', `() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))`]
+	] as const) {
+		it(`moves the content back from a section that the product takes away when it closes, with ${way}`, async () => {
+			const page = await openFixture('SheetUnmountFixture', phone);
+			try {
+				await opened(page);
+				await watch(page, `() => document.querySelector('#open-first').click()`);
+				const back = await watch(page, act);
+				const goes = back.find((one) => one.target.startsWith('body:First'))!;
+				const returns = back.find((one) => one.target.startsWith('body:Root'))!;
+				expect(goes?.keyframes.map((frame) => frame.transform)).toEqual(['none', 'translateX(16px)']);
+				expect(returns?.keyframes.map((frame) => frame.transform)).toEqual(['translateX(-16px)', 'none']);
+				const title = back.filter((one) => one.target === 'title');
+				expect(title.map((one) => one.keyframes.map((frame) => frame.opacity))).toEqual([['1', '0'], ['0', '1']]);
+				expect(await text(page, '.t-sheet-head h4')).toBe('Root');
+				expect(await page.raw.locator('.t-sheet .body:visible').count()).toBe(1);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	it('moves the content back from a second section that the product takes away to the first', async () => {
+		const page = await openFixture('SheetUnmountFixture', phone);
+		try {
+			await opened(page);
+			await watch(page, `() => document.querySelector('#open-first').click()`);
+			await watch(page, `() => document.querySelector('#open-second').click()`);
+			const back = await watch(page, `() => document.querySelector('.t-sheet-head button').click()`);
+			const goes = back.find((one) => one.target.startsWith('body:Second'))!;
+			const returns = back.find((one) => one.target.startsWith('body:First'))!;
+			expect(goes?.keyframes.map((frame) => frame.transform)).toEqual(['none', 'translateX(16px)']);
+			expect(returns?.keyframes.map((frame) => frame.transform)).toEqual(['translateX(-16px)', 'none']);
+			expect(await text(page, '.t-sheet-head h4')).toBe('First');
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('brings the title in first and the subtitle 80 ms later, with the same movement', async () => {
 		const page = await openFixture('SheetContentFixture', phone);
 		try {
