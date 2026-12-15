@@ -271,7 +271,7 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-dl>.t-srow{');
 		expect(css).toContain('.t-srow>.t-dl-row{flex:1;');
 		expect(css).toContain('.t-dl-row>.t-ico{width:20px;height:20px;margin-left:auto;');
-		expect(css).toContain('.t-ident--logo :is(.t-ident-img,.t-upload .img){object-fit:contain;padding:16px;background:var(--surface-alt)}');
+		expect(css).toContain('.t-ident--logo .t-ident-img,.t-upload--round .img{background:var(--surface-alt)}');
 		expect(css).toMatch(/\.t-rep-row>\.t-affix\{[^}]*width:96px/);
 		expect(css).toContain('.t-rep>.t-help--error{');
 		// Its add button is no longer a full-width secondary: it is the add button of Telar (t-add), centered under the list

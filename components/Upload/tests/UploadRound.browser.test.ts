@@ -74,3 +74,17 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+describe('a round upload outside Identity', () => {
+	it('shows the same image as the logo of Identity: it fills the circle, over the background of the cards where it is transparent', async () => {
+		const loose = await openFixture('UploadFixture', { props: { round: '1' }, ...phone });
+		const inside = await openFixture('IdentityFixture', { props: { logo: '1' }, ...phone });
+		try {
+			const keys = ['objectFit', 'objectPosition', 'paddingTop', 'paddingLeft', 'backgroundColor', 'backgroundImage', 'width', 'height'];
+			expect(await loose.style('.t-upload .img', keys)).toEqual(await inside.style('.t-ident-img', keys));
+		} finally {
+			await loose.close();
+			await inside.close();
+		}
+	});
+});

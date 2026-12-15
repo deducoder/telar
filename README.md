@@ -436,7 +436,7 @@ La identidad de un negocio, centrada: foto redonda de 120 (`t-ident-img`), el no
 
 Sin `image` ni `upload` no dibuja círculo ni imagen: el nombre queda arriba y la línea debajo. Nunca un círculo con el degradado, ni la inicial del nombre, en lugar de la foto.
 
-Con `logo`, la imagen es un logotipo: cabe completo dentro del círculo, a 16 del borde y sobre el fondo de las tarjetas (`t-ident--logo`), y en la carga redonda del dueño se ve igual. Nunca un logotipo recortado para llenar el círculo.
+Con `logo`, la imagen es un logotipo: llena el círculo de borde a borde, centrada, y donde es transparente se ve el fondo de las tarjetas (`t-ident--logo`). Una imagen que no es cuadrada se recorta por sus lados. En la carga redonda (`Upload` con `round`), dentro o fuera de `Identity`, se ve igual.
 
 ### LazyImage
 
