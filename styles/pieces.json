@@ -209,6 +209,7 @@
 	"t-rep-head": "internal",
 	"t-rep-row": "internal",
 	"t-row": "public",
+	"t-row--fixed": "public",
 	"t-row--locked": "public",
 	"t-row--open": "public",
 	"t-row--sell": "public",

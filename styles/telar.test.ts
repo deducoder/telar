@@ -23,6 +23,10 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-stack{display:flex;flex-direction:column;gap:8px;margin:0;min-width:0}');
 	});
 
+	it('keeps the second line of a row in one line that ends in an ellipsis with a class', () => {
+		expect(css).toContain('.t-row--fixed small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}');
+	});
+
 	it('has the same .t-* pieces as the canvas', () => {
 		expect(found).toEqual(expected);
 	});
