@@ -10,6 +10,8 @@ interface Props {
     label: string;
     /** The container that scrolls the content; the window when it is not given. */
     scroller?: HTMLElement;
+    /** Choosing a page replaces the step of the history instead of adding one, for the views of one same page. */
+    replace?: boolean;
 }
 declare const LinkSelector: import("svelte").Component<Props, {}, "">;
 type LinkSelector = ReturnType<typeof LinkSelector>;

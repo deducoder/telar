@@ -18,6 +18,13 @@ describe('LinkSelector rendered on the server', () => {
 		expect(body).toMatch(/--shown:\s*1/);
 	});
 
+	// Without script nothing replaces the step: each link is still a link to its page, and it says so to the router of the product
+	it('keeps each link to its page when it replaces the step of the history', () => {
+		const { body } = render(LinkSelector, { props: { label: 'Sections', links, current: 1, replace: true } });
+		expect(body).toMatch(/<a[^>]*href="\/summary"[^>]*data-sveltekit-replacestate/);
+		expect(body).toMatch(/<a[^>]*href="\/activity"[^>]*data-sveltekit-replacestate/);
+	});
+
 	it('does not ask the router to replace the step without that option', () => {
 		const { body } = render(LinkSelector, { props: { label: 'Sections', links, current: 1 } });
 		expect(body).not.toContain('data-sveltekit-replacestate');
