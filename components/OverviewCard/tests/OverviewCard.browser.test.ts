@@ -93,4 +93,35 @@ describe('OverviewCard', () => {
 			await page.close();
 		}
 	});
+
+	it('draws its settings as a link of the size and in the place of the button, which opens their page', async () => {
+		const button = await openFixture('OverviewFixture', { width: 390, height: 1600 });
+		const link = await openFixture('OverviewFixture', { width: 390, height: 1600, props: { href: '#ajustes' } });
+		try {
+			const round = ({ left, top, width, height }: { left: number; top: number; width: number; height: number }) => [left, top, width, height].map(Math.round);
+			expect(await link.raw.locator('#active button').count()).toBe(0);
+			expect(round(await link.rect('#active .t-card-head > a.t-iconbtn'))).toEqual(round(await button.rect('#active .t-card-head > button.t-iconbtn')));
+			const look = ['color', 'backgroundColor', 'textDecorationLine', 'borderRadius'];
+			expect(await link.style('#active .t-card-head > a.t-iconbtn', look)).toEqual(await button.style('#active .t-card-head > button.t-iconbtn', look));
+			await link.raw.click('#active .t-card-head > a.t-iconbtn');
+			await link.raw.waitForFunction(() => location.hash === '#ajustes');
+		} finally {
+			await button.close();
+			await link.close();
+		}
+	});
+
+	it('tells the product of the click on its settings link, which goes to its page unless the product cancels it', async () => {
+		for (const cancel of ['', '1']) {
+			const page = await openFixture('OverviewFixture', { width: 390, height: 1600, props: { href: '#ajustes', cancel } });
+			try {
+				await page.raw.click('#active .t-card-head > a.t-iconbtn');
+				await page.raw.waitForFunction(() => document.querySelector('#heard')!.textContent === '1');
+				if (cancel) expect(await page.raw.evaluate(() => location.hash)).toBe('');
+				else await page.raw.waitForFunction(() => location.hash === '#ajustes');
+			} finally {
+				await page.close();
+			}
+		}
+	});
 });
