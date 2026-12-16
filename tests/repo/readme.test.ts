@@ -85,7 +85,7 @@ describe('README says how a product installs and uses Telar', () => {
 	});
 
 	it('shows the install of the tag that is current and how a CI loads the deploy key before npm ci', () => {
-		expect(install).toContain('telar.git#v0.12.0');
+		expect(install).toContain('telar.git#v0.12.1');
 		expect(install).toMatch(/webfactory\/ssh-agent@/);
 		expect(install).toContain('ssh-private-key: ${{ secrets.TELAR_DEPLOY_KEY }}');
 		const workflow = install.slice(install.indexOf('webfactory/ssh-agent@'));
@@ -353,12 +353,12 @@ describe('README says how to open the playground and the harness on a phone', ()
 		expect(playground).not.toBe('');
 	});
 
-	it('says the Deploy workflow is launched by hand to publish it and that it opens only with an authorized email', () => {
+	it('says the Deploy workflow is launched by hand to publish it at telar.deducoder.com and that it is public', () => {
 		expect(playground).toMatch(/a mano el workflow `Deploy`/);
 		expect(playground).not.toMatch(/cada push a `develop`/i);
-		expect(playground).toContain('telar-playground.pages.dev');
-		expect(playground).toMatch(/Cloudflare Access/);
-		expect(playground).toMatch(/correo autorizado/i);
+		expect(playground).toContain('https://telar.deducoder.com');
+		expect(playground).toMatch(/Es público/);
+		expect(playground).not.toMatch(/pages\.dev|Cloudflare Access/);
 	});
 
 	it('says that each state fills the width, except the inline pieces it names', () => {
@@ -395,8 +395,9 @@ describe('README says how to open the playground and the harness on a phone', ()
 		expect(playground).toContain('playground.names.test.ts');
 	});
 
-	it('says what is set up by hand once: the Pages project, the two secrets and Access', () => {
-		expect(playground).toContain('wrangler pages project create telar-playground --production-branch=develop');
+	it('says what is set up by hand once: the two secrets and what the token may do', () => {
+		expect(playground).toContain('Edit Cloudflare Workers');
+		expect(playground).toContain('`wrangler.jsonc`');
 		expect(playground).toContain('CLOUDFLARE_API_TOKEN');
 		expect(playground).toContain('CLOUDFLARE_ACCOUNT_ID');
 		expect(playground).toMatch(/antes del primer lanzamiento/i);

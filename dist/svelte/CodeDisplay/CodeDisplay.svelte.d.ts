@@ -24,6 +24,11 @@ interface Props {
         earned: number;
         label: string;
     };
+    /** On a reward card, the logo of the business over the title in a circle it fills. `alt` names the business for a screen reader. */
+    logo?: {
+        src: string;
+        alt: string;
+    };
     /** Runs after the code is copied: the product shows its toast. */
     oncopy?: (value: string) => void;
     oncopyerror?: (value: string) => void;

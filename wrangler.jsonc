@@ -1,0 +1,11 @@
+{
+	// The manual, built by `npm run build:playground`, served as the static files of a Worker. The Deploy workflow publishes it
+	// with `wrangler deploy` after the tests.
+	"name": "telar",
+	"compatibility_date": "2026-12-15",
+	// Its own domain: Cloudflare makes the DNS record and the certificate.
+	"routes": [{ "pattern": "telar.deducoder.com", "custom_domain": true }],
+	"assets": {
+		"directory": "./playground-dist"
+	}
+}

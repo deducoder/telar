@@ -174,7 +174,7 @@ describe('telar.css pieces from the canvas', () => {
 	it('draws the overview card with its name in sans and its three figures in equal columns, each under its label', () => {
 		expect(css).toContain(':is(.t-card--compact,.t-card--overview) .t-card-head h4{font:500 16px/22px var(--font-text)}');
 		expect(css).toContain('.t-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0}');
-		expect(css).toContain('.t-figs dd{margin:0;font:500 24px/32px var(--font-text);color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}');
+		expect(css).toContain('.t-figs dd{margin:auto 0 0;font:500 24px/32px var(--font-text);color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}');
 	});
 
 	it('draws the date and the time fields like any other input, which Safari on the iPhone does not do on its own', () => {
@@ -271,7 +271,7 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-dl>.t-srow{');
 		expect(css).toContain('.t-srow>.t-dl-row{flex:1;');
 		expect(css).toContain('.t-dl-row>.t-ico{width:20px;height:20px;margin-left:auto;');
-		expect(css).toContain('.t-ident--logo :is(.t-ident-img,.t-upload .img){object-fit:contain;padding:16px;background:var(--surface-alt)}');
+		expect(css).toContain('.t-ident--logo .t-ident-img,.t-upload--round .img{background:var(--surface-alt)}');
 		expect(css).toMatch(/\.t-rep-row>\.t-affix\{[^}]*width:96px/);
 		expect(css).toContain('.t-rep>.t-help--error{');
 		// Its add button is no longer a full-width secondary: it is the add button of Telar (t-add), centered under the list

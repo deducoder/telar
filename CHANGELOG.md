@@ -8,6 +8,77 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 `tests/repo/api.test.ts` compara lo público con el último tag y falla si algo se quitó o cambió de tipo sin estar en Breaking, o si se quitó sin haber estado antes en Deprecated.
 
+## v0.12.1
+
+### Added
+
+- `OverviewCard` acepta `settingsHref`: los ajustes son un enlace a su página, con el mismo aspecto, lugar y nombre que el botón, y abren también sin JavaScript. Con `settingsHref` y `onsettings`, el clic llama a `onsettings` con su evento y el enlace sigue su dirección, salvo que el producto lo cancele (`event.preventDefault()`).
+- `Badge` acepta `role` (`'status'` o `'timer'`): una insignia cuyo texto cambia mientras la persona está en la página se anuncia a un lector de pantalla, `status` para un estado que cambia solo y `timer` para una cuenta que corre. Se ve igual que sin él; la compacta sigue siendo una imagen con su nombre.
+- `StampCard`: la tarjeta de recompensa donde no hay nada que escanear. Una caja con el título, la línea de avance (`progress`, `paused`) y los sellos (`stamps`), igual que la de `CodeDisplay` con `title`, sin QR, sin código y sin botón de copiar. Sirve para mostrar cómo va una tarjeta, o cómo será antes de tenerla. `CodeDisplay` no cambia: dibuja su tarjeta con la misma pieza.
+- `CropFrame`: el marco donde la persona encuadra una imagen que se muestra en un círculo. La mueve arrastrando o con las flechas y la acerca con dos dedos o con sus botones, entre llenar el círculo y cuatro veces ese tamaño, sin dejar un hueco. `crop()` entrega lo de adentro como un archivo cuadrado de hasta 1024, PNG si algo es transparente y JPEG si no; `crop(maxBytes)` lo hace más ligero hasta caber en esos bytes.
+- `Upload` acepta `crop` en una foto redonda (`round`): al elegir una imagen se abre una hoja donde la persona la encuadra dentro del círculo, y `onselect` recibe lo de adentro como un archivo cuadrado al confirmar. Cerrar la hoja conserva lo que había. En un formulario viaja el archivo encuadrado; sin JavaScript, la foto entera. `crop` lleva los textos de la hoja. El archivo es JPEG, o PNG si tiene algo transparente, y se hace más ligero hasta caber en `maxBytes`. Dentro de una `Sheet` el marco es una pantalla más de ella.
+- `StampCard` acepta `logo` (`{ src, alt }`): el logotipo del negocio arriba del título, centrado, en un círculo de 48 que llena, a 12 del título. Donde es transparente se ve el fondo de la página, así el círculo se lee sobre la tarjeta. `alt` es el nombre del negocio para un lector de pantalla. Sin `logo`, la tarjeta va igual.
+- `CodeDisplay` acepta `logo` (`{ src, alt }`) en la tarjeta de recompensa (`title`): el logotipo del negocio arriba del título, en el mismo lugar y tamaño que en `StampCard`.
+- `AppShell`: el marco de una pantalla que va en teléfono y en escritorio, escrita una vez. Con menos de 1024 se dibuja como `TabScreen` y desde 1024 como `DesktopShell`, con las mismas medidas; lo elige el CSS, así que el servidor ya manda el marco del ancho y una pantalla ancha no muestra primero el de teléfono. Al cruzar 1024 cambia de marco sin recargar. Lleva los props de los dos: `title`, `back`, `actions`, `children`, `summary`, los de la barra de pestañas, `nav` (la `SideNav`) y `panel`, que solo se dibujan desde 1024.
+
+### Changed
+
+- `Upload` con una foto guardada fuera de un formulario, la que abre su menú o su página (`href`), muestra la cámara en su esquina.
+  - Antes: la única señal de que la foto se puede cambiar era el aviso sobre ella, que solo aparece bajo un cursor o con el foco del teclado; en un teléfono se veía como una imagen cualquiera. La cámara solo se dibujaba con `name`.
+  - Después: la cámara del formulario va también en esos dos modos, en el cuadro cuadrado, el redondo y el grande: es solo una señal, y tocarla es tocar la foto. El aviso bajo el cursor sigue igual. Mientras sube no hay cámara. Dentro de `Identity` el nombre sigue a 16 de la foto.
+  - Revisa: la cámara sobresale de la esquina del cuadro, así que la ayuda de debajo baja lo mismo que en un formulario; quita la señal propia (un lápiz, un texto «Cambiar») que el producto haya puesto junto a la foto.
+- Los días de `Days` (`t-days`) van centrados en un contenedor más ancho que la fila.
+  - Antes: la fila mide 328 como máximo y, en un contenedor más ancho, lo que sobraba quedaba todo a la derecha: los días se veían pegados a la izquierda.
+  - Después: lo que sobra se reparte igual a los dos lados. Cada día conserva su tamaño y su separación; el título y la ayuda siguen a la izquierda. En 328 o menos no cambia nada.
+  - Revisa: quita el `justify-content` o el ancho fijo que el producto le haya puesto a `t-days` para centrarla.
+- Las cifras de una tarjeta de resumen (`t-figs`, `OverviewCard`) quedan a la misma altura cuando una etiqueta ocupa dos líneas.
+  - Antes: cada cifra apilaba su etiqueta y su valor desde arriba, así que el valor de una etiqueta de dos líneas quedaba una línea más abajo que los otros.
+  - Después: el valor va al fondo de su columna y los tres quedan sobre la misma línea; las etiquetas siguen empezando arriba. Con etiquetas de una línea no cambia nada.
+  - Revisa: quita el alto fijo o el `align-self` que el producto le haya puesto a las cifras, y no acortes una etiqueta solo para que quepa en una línea.
+- Lo que sigue al estado en la cabeza de una tarjeta (`t-card-head`, como la regla de `OverviewCard`) se queda en la línea del estado.
+  - Antes: el estado y la regla eran dos cajas en una fila que envuelve; una regla que no cabía junto al estado bajaba entera a su propia línea, y esa línea empezaba con el separador «·».
+  - Después: la regla empieza siempre junto al estado, a 6, y ocupa ahí las líneas que necesite, alineadas con su primera línea. Con una regla corta no cambia nada.
+  - Revisa: quita el `flex` o el `white-space` que el producto le haya puesto a esa línea, y no acortes la regla solo para que quepa.
+- `Identity` con `logo` llena su círculo con el logotipo, y una carga redonda (`Upload` con `round`) lo muestra igual dentro o fuera de `Identity`.
+  - Antes: con `logo` la imagen cabía completa dentro del círculo, a 16 del borde, y eso solo valía dentro de `Identity`. En una carga redonda suelta la misma imagen llenaba el círculo y, donde era transparente, dejaba ver el degradado de relleno de las imágenes.
+  - Después: el logotipo llena el círculo de borde a borde, centrado; una imagen que no es cuadrada se recorta por sus lados. Donde es transparente se ve el fondo de las tarjetas, en `Identity` con `logo` y en toda carga redonda. Una foto sin `logo` no cambia.
+  - Revisa: que los logotipos que el producto muestra con `logo` sean cuadrados o aguanten el recorte; uno apaisado ya solo muestra su centro. Quita la regla propia que hacía llenar el círculo o que ponía un fondo detrás de una carga redonda.
+- `Sheet` no sigue un arrastre que empieza sobre algo que se mueve por su cuenta.
+  - Antes: en un teléfono, un dedo que bajaba sobre cualquier parte del cuerpo de la hoja la arrastraba, también sobre una pieza con `touch-action: none`.
+  - Después: si el dedo empieza sobre un elemento con `touch-action: none` dentro del cuerpo, el arrastre es de ese elemento y la hoja se queda donde está. La cabeza y el asa de la hoja siguen arrastrándola.
+  - Revisa: una pieza propia que se arrastra dentro de una hoja y que detenía el `touchstart` para que la hoja no se moviera ya no lo necesita si lleva `touch-action: none`.
+- `Sheet`: una hoja escrita dentro del contenido de otra es una sección aunque no se pase `section`, y una abierta desde la segunda sección va después de ella.
+  - Antes: sin `section` se abría como hoja aparte y cerraba la hoja donde estaba escrita, y con ella a sí misma; con `section`, abierta desde la segunda sección, cerraba la sección que la contenía.
+  - Después: se muestra dentro de la hoja abierta, con su flecha de regresar, y esa hoja conserva lo escrito; desde la segunda sección va un paso más adentro y regresa a ella. `section={false}` la abre aparte.
+  - Revisa: una `Sheet` escrita dentro de otra `Sheet` sin `section`.
+- El cuerpo de una hoja (`t-sheet`, `Sheet`) deja ver completo el contorno de foco de su primera pieza.
+  - Antes: el cuerpo empezaba justo donde empieza su primera pieza y recorta lo que sale de él, así que el contorno de foco de esa pieza (un botón, una carga, el marco de `CropFrame`) se cortaba arriba.
+  - Después: el cuerpo deja un espacio de 4 antes de su primera pieza y sube 4 con su margen. El contorno se ve entero y nada se mueve: la primera pieza sigue a 16 de la cabeza. Es un espacio y no un relleno, como el de su final: lo que el producto pega arriba del cuerpo (`position: sticky; top: 0`) se queda en su mismo borde.
+  - Revisa: quita el margen o el `padding` de arriba que el producto le haya puesto a la primera pieza de una hoja para que su contorno no se cortara.
+- `Scanner` muestra la cámara solo cuando ya llena la pantalla.
+  - Antes: en un iPhone, la imagen de la cámara se veía unos 0.3 segundos entera, con barras oscuras arriba y abajo, y luego saltaba a llenar la pantalla.
+  - Después: mientras la cámara no manda su primer cuadro se ve el fondo del escáner con el marco y los botones; la imagen aparece ya llenando la pantalla, con un fundido corto (sin él con movimiento reducido), en una caja de la forma de la cámara que cubre el escáner, centrada.
+  - Revisa: si el producto pone algo propio sobre el video del escáner o le cambia el tamaño, que siga en su lugar con la caja nueva, que puede ser más grande que la pantalla.
+- `Toast` se dibuja con una línea de 1 px y ya no con sombra.
+  - Antes: en reposo llevaba `--shadow-float` (`0 8px 24px`), que subía 16 px sobre su borde de arriba y llegaba a la barra de estado; en un iPhone, Safari tomaba de ahí su color y lo pintaba como una mancha difusa sobre el toast, con el borde de arriba borroso.
+  - Después: lleva una línea de 1 px del color `--line`, en sus tres tonos y en claro y oscuro, y nada sube de su borde. Queda en el mismo lugar y se arrastra igual. `--shadow-float` sigue para la etiqueta de un botón de icono.
+  - Revisa: si el producto le puso al toast una sombra propia que sube, quítala; si le puso un borde, que no se sume a la línea.
+- `telar/testing`: `opened()`, `shown()` y `open()` esperan a ver la pieza en el mismo lugar en dos cuadros seguidos que dibuja la página.
+  - Antes: bastaban dos lecturas seguidas iguales, con 50 ms entre ellas. En una máquina lenta, como un CI, las dos podían caer dentro de un mismo cuadro y la ayuda regresaba antes de que la pieza se asentara: una hoja que crece quedaba a 24.0012 en vez de 24.
+  - Después: cuenta solo una lectura de un cuadro posterior, también con el reloj de la página detenido (`page.clock`). En una máquina rápida no cambia nada; en una lenta espera lo que tarde un cuadro más.
+  - Revisa: quita la pausa (`waitForTimeout`) que una prueba del producto haya puesto después de una de estas esperas para que la pieza terminara de asentarse.
+
+### Breaking
+
+- `OverviewCard.onsettings` recibe el evento del clic: su tipo pasa de `() => void` a `(event: MouseEvent) => void`.
+  - Antes: `onsettings` no recibía nada.
+  - Después: recibe el clic, para que el producto pueda cancelar el enlace de `settingsHref` (`event.preventDefault()`). En el botón recibe el mismo evento.
+  - Revisa: nada que cambiar. Una función sin parámetros sigue sirviendo y compila igual; se lista aquí porque el tipo de la prop cambió.
+
+### Deprecated
+
+- Nada todavía.
+
 ## v0.12.0
 
 ### Added

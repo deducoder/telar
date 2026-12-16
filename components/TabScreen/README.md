@@ -1,6 +1,6 @@
 # TabScreen
 
-El marco de una pantalla de pestaña: la cabecera arriba, el contenido en una columna de hasta 480 y la barra de pestañas fija abajo, con el espacio de abajo ya calculado.
+El marco de una pantalla de pestaña: la cabecera arriba, el contenido en una columna de hasta 480 y la barra de pestañas fija abajo, con el espacio de abajo ya calculado. Una pantalla que también va en escritorio usa `AppShell`, que desde 1024 la dibuja como `DesktopShell` sin esperar a JavaScript.
 
 ## Props
 

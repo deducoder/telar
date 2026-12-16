@@ -8,6 +8,7 @@
 			'QR only',
 			'Card with stamps',
 			'Card paused',
+			'Card without a code',
 			'Small tiles'
 		],
 		checks: {
@@ -16,6 +17,7 @@
 			'QR only': '.t-code--qr > .t-qrtile',
 			'Card with stamps': '.t-code--card > .t-stamps[role="img"]',
 			'Card paused': '.t-code--card.is-paused',
+			'Card without a code': '.t-code--card > .t-stamps[role="img"]:last-child',
 			'Small tiles': '.t-qrtile--small + .t-qrtile--small'
 		}
 	};
@@ -24,6 +26,7 @@
 <script lang="ts">
 	import State from '../State.svelte';
 	import CodeDisplay from '../../../../components/CodeDisplay/CodeDisplay.svelte';
+	import StampCard from '../../../../components/StampCard/StampCard.svelte';
 	import qrcode from 'qrcode-generator';
 
 	/** A QR drawn as CodeDisplay draws it, for the tiles that a grid of many QR shows without their code. */
@@ -44,4 +47,5 @@
 <State name="QR only"><CodeDisplay qrOnly value="TELAR-4821" label="Tu código" qrLabel="Código QR" copyLabel="Copiar código" /></State>
 <State name="Card with stamps"><CodeDisplay value="TELAR-4821" label="Tu código" qrLabel="Código QR" copyLabel="Copiar código" title="Tu tarjeta" progress="5 de 8" stamps={{ total: 8, earned: 5, label: "5 de 8 sellos" }} /></State>
 <State name="Card paused"><CodeDisplay paused value="TELAR-4821" label="Tu código" qrLabel="Código QR" copyLabel="Copiar código" title="Tu tarjeta" progress="Pausada" /></State>
+<State name="Card without a code"><StampCard title="Tu tarjeta" progress="5 de 8" stamps={{ total: 8, earned: 5, label: "5 de 8 sellos" }} /></State>
 <State name="Small tiles"><div style="display:flex;gap:16px">{#each items as item (item.name)}<div class="t-qrtile t-qrtile--small"><svg class="t-qr" viewBox="0 0 {item.qr.size} {item.qr.size}" shape-rendering="crispEdges" role="img" aria-label="Código QR de {item.name}"><g style="fill:var(--tinta)"><path d={item.qr.d} /></g></svg></div>{/each}</div></State>

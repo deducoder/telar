@@ -1,6 +1,8 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import Menu from '../Menu/Menu.svelte';
+	import Sheet from '../Sheet/Sheet.svelte';
+	import CropFrame from '../CropFrame/CropFrame.svelte';
 
 	interface Props {
 		/** The url of the chosen image. */
@@ -45,6 +47,10 @@
 		/** With a photo, the page of the product where it is changed, as when it asks before replacing it: the box is a link to it,
 		 * also without JavaScript, instead of opening a menu. An empty box still opens the file picker. */
 		href?: string;
+		/** For a round photo: once an image is chosen, a sheet opens where the person frames it inside the circle, and `onselect` gets
+		 * what was inside as a square file when they confirm; closing the sheet keeps what there was. These are its texts. Without
+		 * JavaScript the photo is sent whole. It does nothing in a box that is not round. */
+		crop?: { title: string; doneLabel: string; closeLabel: string; frameLabel: string; zoomInLabel: string; zoomOutLabel: string };
 		onselect?: (file: File) => void;
 		onremove?: () => void;
 	}
@@ -73,6 +79,7 @@
 		disabled = false,
 		disabledReason,
 		href,
+		crop,
 		onselect,
 		onremove
 	}: Props = $props();
@@ -156,8 +163,54 @@
 			if (form) giveBack(input);
 			return;
 		}
+		// A round photo is framed first: its file is given when the person confirms
+		if (round && crop) {
+			framing = file;
+			sheet = true;
+			return;
+		}
 		if (form) kept = file;
 		onselect?.(file);
+	}
+
+	/** The image being framed in the sheet, until the sheet is gone. */
+	let framing = $state<File>();
+	let sheet = $state(false);
+	let frame = $state<{ crop: (maxBytes?: number) => Promise<File> }>();
+	let frameReady = $state(false);
+	/** The file is being made: the check answers once and the sheet waits. */
+	let cutting = $state(false);
+
+	async function confirm() {
+		if (!frame || cutting) return;
+		cutting = true;
+		const file = await frame.crop(maxBytes).catch(() => undefined);
+		cutting = false;
+		// What cannot be drawn, or weighs more than the product takes even at its smallest, is a file that is not accepted
+		if (!file || file.size > maxBytes) return unfit();
+		const input = picker();
+		if (form && input) {
+			kept = file;
+			giveBack(input);
+		}
+		sheet = false;
+		onselect?.(file);
+	}
+
+	/** The chosen file cannot be framed: the sheet closes and the box says that it is not accepted. */
+	function unfit() {
+		rejected = true;
+		// The sheet may not be open yet, and then it does not say that it closed
+		const input = picker();
+		if (form && input) giveBack(input);
+		sheet = false;
+	}
+
+	// The sheet is gone: the field of a form holds the last photo accepted, the framed one when the person confirmed and the one it had when not
+	function unframe() {
+		const input = picker();
+		if (form && input) giveBack(input);
+		framing = undefined;
 	}
 
 	function picker() {
@@ -181,6 +234,10 @@
 			><path d={failed ? WARNING : round ? PHOTO : ADD} /></svg
 		>{failed ? (retryLabel ?? chooseAnotherLabel) : emptyLabel}
 	</span>
+{/snippet}
+<!-- Only a sign that the photo can be changed, seen without a cursor too: tapping the box already does it -->
+{#snippet camera()}
+	<span class="t-iconbtn t-iconbtn--float t-upload-cam" aria-hidden="true"><svg class="t-ico" viewBox="0 -960 960 960"><path d={CAMERA} /></svg></span>
 {/snippet}
 {#snippet field()}
 <div class:t-upload-wrap--center={centered}>
@@ -210,18 +267,21 @@
 		{/if}
 	</label>
 	{#if image && !off}
-		<!-- Only a sign: tapping the box already chooses another -->
-		<span class="t-iconbtn t-iconbtn--float t-upload-cam" aria-hidden="true"><svg class="t-ico" viewBox="0 -960 960 960"><path d={CAMERA} /></svg></span>
+		{@render camera()}
 	{/if}
 	</span>
 {:else if image && href}
+	<span class="t-upload-wrap">
 	<a {href} class={['t-upload', round && 't-upload--round', large && !round && 't-upload--large']} aria-label={editAriaLabel}>
 		<img class="img t-img" src={image} alt="" />
 		<span class="t-upload-ov" aria-hidden="true">
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={EDIT} /></svg>{editLabel}
 		</span>
 	</a>
+	{@render camera()}
+	</span>
 {:else if image}
+	<span class="t-upload-wrap">
 	<Menu {items} label={editAriaLabel} triggerClass={round ? 't-upload t-upload--round' : large ? 't-upload t-upload--large' : 't-upload'} center={centered} onselect={onmenu}>
 		{#snippet trigger()}
 			<img class="img t-img" src={image} alt="" />
@@ -230,6 +290,8 @@
 			</span>
 		{/snippet}
 	</Menu>
+	{@render camera()}
+	</span>
 {:else}
 	<button
 		type="button"
@@ -252,6 +314,11 @@
 {/if}
 {/snippet}
 
+{#if framing && crop}
+	<Sheet bind:open={sheet} size="full" busy={cutting} title={crop.title} closeLabel={crop.closeLabel} doneLabel={crop.doneLabel} doneDisabled={!frameReady} onsubmit={confirm} onclose={unframe}>
+		<CropFrame bind:this={frame} bind:ready={frameReady} file={framing} label={crop.frameLabel} zoomInLabel={crop.zoomInLabel} zoomOutLabel={crop.zoomOutLabel} onerror={unfit} />
+	</Sheet>
+{/if}
 {#if form}
 	<div class="t-field" style:align-items="center">
 		{#if label}<label class="t-label" for="{uid}-file">{label}</label>{/if}

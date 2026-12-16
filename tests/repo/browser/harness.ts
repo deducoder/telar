@@ -56,6 +56,82 @@ function startBrowser(engine: Engine): Promise<Browser> {
 	return browsers[engine]!;
 }
 
+/**
+ * Holds the transition of one property of an element from the moment it starts, on every page the document opens: the test, not
+ * the machine, moves its clock. A test of a slide that samples the frames the browser draws depends on how many it gets to draw,
+ * and on a slow machine it gets to draw too few. Call it in `prepare`, then read the transition with `heldAt`.
+ */
+export async function holdTransition(page: Page, selector: string, property: string): Promise<void> {
+	await page.addInitScript(
+		([selector, property]) => {
+			addEventListener(
+				'transitionrun',
+				(event) => {
+					const target = event.target as Element;
+					const win = window as unknown as { __held?: { slide: Animation; target: Element; property: string } };
+					if (win.__held || event.propertyName !== property || !target.matches?.(selector)) return;
+					const slide = target.getAnimations().find((one) => (one as CSSTransition).transitionProperty === property);
+					if (!slide) return;
+					slide.pause();
+					win.__held = { slide, target, property };
+				},
+				true
+			);
+		},
+		[selector, property] as const
+	);
+}
+
+/**
+ * The value of the held property at each part of the time of its transition (0 is its start and 1 its end), as numbers. Waits
+ * for the transition to start, and lets it end when it has been read.
+ */
+export async function heldAt(page: Page, parts: number[]): Promise<number[]> {
+	// A transition that never starts is a failure of the test, said soon
+	await page.waitForFunction(() => (window as unknown as { __held?: unknown }).__held !== undefined, undefined, { timeout: 5000 });
+	return page.evaluate((parts) => {
+		const { slide, target, property } = (window as unknown as { __held: { slide: Animation; target: Element; property: string } }).__held;
+		const timing = slide.effect!.getComputedTiming();
+		const values = parts.map((part) => {
+			slide.currentTime = (timing.delay ?? 0) + Number(timing.duration) * part;
+			return parseFloat(getComputedStyle(target).getPropertyValue(property));
+		});
+		slide.finish();
+		return values;
+	}, parts);
+}
+
+/**
+ * Waits for an element to be still: in the same place for longer than anything a component waits for before it moves it again
+ * (the look a sheet takes at its field once more comes after half a second at most). A test that measures where an element is
+ * and then touches it there depends on the element not moving in between, and a smooth scroll takes as long as the machine lets it:
+ * on a slow one this only waits longer.
+ */
+export async function still(page: Page, selector: string, quiet = 600): Promise<void> {
+	await page.evaluate(
+		({ selector, quiet }) =>
+			new Promise<void>((resolve) => {
+				const one = document.querySelector(selector)!;
+				const place = () => {
+					const { left, top, width, height } = one.getBoundingClientRect();
+					return [left, top, width, height].join(' ');
+				};
+				let last = place();
+				let since = performance.now();
+				let frames = 0;
+				const look = () => {
+					const now = place();
+					if (now === last) frames++;
+					else [last, since, frames] = [now, performance.now(), 0];
+					if (frames >= 2 && performance.now() - since >= quiet) resolve();
+					else requestAnimationFrame(look);
+				};
+				requestAnimationFrame(look);
+			}),
+		{ selector, quiet }
+	);
+}
+
 /** Where the Vite server of this harness keeps its pre-bundled dependencies. */
 export async function serverCacheDir(): Promise<string> {
 	return (await startServer()).cacheDir;

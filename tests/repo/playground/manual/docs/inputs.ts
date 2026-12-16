@@ -65,7 +65,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Upload menu",
 			blocks: [
-				{ type: 'text', text: "Con imagen, tocar la pieza abre un menú: Elegir otra y Quitar. Nada vive fuera de la caja. En un perfil la foto va centrada (identidad, 10 Layout) y su menú se centra bajo ella; en cualquier otro lugar la foto va a la izquierda y el menú se alinea con su borde." },
+				{ type: 'text', text: "Con imagen, tocar la pieza abre un menú: Elegir otra y Quitar. Una cámara sobre el contorno de su esquina dice que la imagen se puede cambiar, también en un teléfono, donde no hay cursor que muestre el aviso; es solo una señal, no un botón aparte. Va igual cuando la imagen se cambia en una página del producto (<code>href</code>). En un perfil la foto va centrada (identidad, 10 Layout) y su menú se centra bajo ella; en cualquier otro lugar la foto va a la izquierda y el menú se alinea con su borde." },
 				{ type: 'demo', id: "upload-menu", piece: "CodeInput" },
 			]
 		},
@@ -76,11 +76,21 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Con <code>name</code>, <code>Upload</code> es un campo de su formulario: la foto elegida viaja con él, también sin JavaScript. Con JavaScript, un archivo rechazado no viaja y la foto que se ve se queda; sin JavaScript solo filtra <code>accept</code> y el tamaño lo revisa el servidor. Va centrado, con su etiqueta (<code>label</code>) arriba y su ayuda abajo, como el logotipo. Vacío, subiendo o con error, el cuadro es el mismo que fuera de un formulario." },
 				{ type: 'demo', id: "upload-form", piece: "Upload", caption: "Vacío, subiendo y con error." },
-				{ type: 'text', text: "Con foto no hay menú: tocar el cuadro elige otra. Una cámara sobre el contorno de su esquina, a 45°, lo dice; es solo una señal, no un botón aparte, y no tapa la ayuda. Es igual en el cuadro cuadrado y en el redondo. La foto principal de algo que se vende, como un producto, va grande (<code>large</code>): un cuadro de 160, en 1:1 como la muestran sus tarjetas, centrado y con su ayuda debajo; el menú, la barra y los errores son los mismos. La foto de perfil se queda redonda, en 120." },
+				{ type: 'text', text: "Con foto no hay menú: tocar el cuadro elige otra. La misma cámara, sobre el contorno de su esquina, a 45°, lo dice; es solo una señal, no un botón aparte, y no tapa la ayuda. Es igual en el cuadro cuadrado y en el redondo. La foto principal de algo que se vende, como un producto, va grande (<code>large</code>): un cuadro de 160, en 1:1 como la muestran sus tarjetas, centrado y con su ayuda debajo; el menú, la barra y los errores son los mismos. La foto de perfil se queda redonda, en 120. En el cuadro redondo la imagen llena el círculo, centrada, y donde es transparente se ve el fondo de las tarjetas: un logotipo se ve igual que en la identidad de quien lo sube (<code>Identity</code> con <code>logo</code>), y uno que no es cuadrado se recorta por sus lados." },
 				{ type: 'demo', id: "upload-form-photo", piece: "Upload", caption: "La foto del platillo y la foto de perfil." },
 				{ type: 'text', text: "Deshabilitado (<code>disabled</code>), va a la mitad, no abre el selector y la ayuda dice por qué (<code>disabledReason</code>)." },
 				{ type: 'demo', id: "upload-form-disabled", piece: "Upload", caption: "Una foto que todavía no se puede cambiar." },
 				{ type: 'rules', items: ["En un formulario la foto se reemplaza y no se quita; quitarla es del menú de la foto de perfil fuera de un formulario.", "No hay un botón de Cambiar foto debajo del cuadro: el cuadro es el que se toca."] },
+			]
+		},
+		{
+			id: "upload-crop",
+			level: 2,
+			title: "Framing a round photo",
+			blocks: [
+				{ type: 'text', text: "Una foto redonda se recorta por sus lados para llenar el círculo. Con <code>round</code> y <code>crop</code>, la persona elige qué parte queda: al elegir una imagen se abre una hoja con el marco, donde la imagen llega centrada y llenando el círculo y lo que queda fuera se ve bajo el velo. La mueve arrastrándola, o con las flechas, y la acerca con dos dedos o con los botones, entre llenar el círculo y cuatro veces ese tamaño. Nunca queda un hueco dentro del círculo." },
+				{ type: 'demo', id: "upload-crop", piece: "Upload", caption: "El marco de la hoja: el círculo es lo que se usa." },
+				{ type: 'rules', items: ["El check de la hoja usa la foto como se ve; cerrar la hoja conserva la que había.", "En el tamaño mínimo el botón de alejar está deshabilitado, y en el máximo el de acercar.", "Sin JavaScript la foto viaja entera con su formulario y se muestra recortada al centro.", "Dentro de una hoja, el marco es una pantalla más de ella: se regresa con la flecha y la hoja conserva lo escrito.", "Un archivo que el navegador no puede dibujar no se encuadra: la carga dice que no se acepta.", "Solo para una foto que se muestra en un círculo: un cuadro que no es redondo no se encuadra."] },
 			]
 		},
 		{

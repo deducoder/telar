@@ -11,6 +11,7 @@ Insignia de estado: con un `status` lleva el símbolo de ese estado en contorno 
 | `tone` | `'neutral' \| 'accent' \| 'draft'` | `'neutral'` | |
 | `compact` | `boolean` | `false` | |
 | `plain` | `boolean` | `false` | |
+| `role` | `'status' \| 'timer'` | | para una insignia cuyo texto cambia mientras la persona está en la página, así un lector de pantalla lo dice: `status` para un estado que cambia solo, como abierto y cerrado; `timer` para una cuenta que corre. Una insignia que no cambia no lo lleva. La compacta sigue siendo una imagen con su nombre |
 
 ## Internal pieces
 
@@ -21,5 +22,5 @@ Insignia de estado: con un `status` lleva el símbolo de ese estado en contorno 
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Badge.svelte.test.ts` | el símbolo y el tono de cada estado, la insignia sin icono, el nombre accesible de la compacta y la clase de la que no lleva relleno (jsdom) |
-| `tests/Badge.browser.test.ts` | el tamaño y el tono de la compacta y su lugar en una fila, y la insignia sin relleno: su tono, su altura, su contraste AA en claro y en oscuro y su lugar en la línea de detalle de una fila |
+| `tests/Badge.svelte.test.ts` | el símbolo y el tono de cada estado, la insignia sin icono, el nombre accesible de la compacta, la clase de la que no lleva relleno y el rol de estado o de cuenta, que la compacta no toma (jsdom) |
+| `tests/Badge.browser.test.ts` | el tamaño y el tono de la compacta y su lugar en una fila, y la insignia sin relleno: su tono, su altura, su contraste AA en claro y en oscuro y su lugar en la línea de detalle de una fila, y la insignia con rol, que se ve igual que sin él |

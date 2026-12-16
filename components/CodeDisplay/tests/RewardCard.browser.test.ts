@@ -8,6 +8,20 @@ const probe = (variable: string, prop: string) =>
 
 describe('CodeDisplay as a reward card', () => {
 	for (const theme of behaviorThemes) {
+		it(`with a logo draws it where and as large as StampCard does, with the same name (${theme})`, async () => {
+			const page = await openFixture('StampCardFixture', { theme, props: { logo: 'opaque' }, width: 392, height: 900 });
+			try {
+				const [plain, coded] = [await page.rect('#plain .t-code--card'), await page.rect('#coded .t-code--card')];
+				const [a, b] = [await page.rect('#plain .t-code-logo'), await page.rect('#coded .t-code-logo')];
+				expect([b.left - coded.left, b.top - coded.top, b.width, b.height]).toEqual([a.left - plain.left, a.top - plain.top, a.width, a.height]);
+				expect(await page.raw.getAttribute('#coded .t-code-logo', 'alt')).toBe('Café La Esquina');
+				const [ha, hb] = [await page.rect('#plain h3'), await page.rect('#coded h3')];
+				expect(hb.top - coded.top).toBe(ha.top - plain.top);
+			} finally {
+				await page.close();
+			}
+		});
+
 		it(`is a box on surface-alt with 24/16 padding, a serif 20/28 title and a muted progress line (${theme})`, async () => {
 			const page = await openFixture('RewardCardFixture', { theme });
 			try {

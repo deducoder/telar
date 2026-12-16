@@ -76,4 +76,6 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy playground-dist --project-name=telar-playground
+          # Fixed: on its own the action installs Wrangler 3.90, which asks a Worker of static files for an entry point
+          wranglerVersion: '4.174.0'
+          command: deploy

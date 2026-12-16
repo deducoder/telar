@@ -12,7 +12,7 @@ Carga de una imagen, cuadrada o redonda, con vista previa, avance y error.
 | `centered` | `boolean` | `false` | |
 | `round` | `boolean` | `false` | |
 | `large` | `boolean` | `false` | la foto principal de algo que se vende: un cuadro de 160, centrado, con su ayuda debajo |
-| `href` | `string` | | con foto, la página del producto donde se cambia: el cuadro es un enlace a ella, también sin JavaScript, en vez de abrir el menú |
+| `href` | `string` | | con foto, la página del producto donde se cambia: el cuadro es un enlace a ella, también sin JavaScript, en vez de abrir el menú. Con foto, fuera de un formulario y dentro de él, una cámara en la esquina del cuadro dice que se puede cambiar: es solo una señal |
 | `retryLabel` | `string` | | |
 | `hint` | `string` | | |
 | `accept` | `string` | obligatorio | |
@@ -29,6 +29,7 @@ Carga de una imagen, cuadrada o redonda, con vista previa, avance y error.
 | `label` | `string` | | |
 | `disabled` | `boolean` | `false` | |
 | `disabledReason` | `string` | | |
+| `crop` | `{ title: string; doneLabel: string; closeLabel: string; frameLabel: string; zoomInLabel: string; zoomOutLabel: string }` | | para una foto redonda: al elegir una imagen se abre una hoja donde la persona la encuadra dentro del círculo, y `onselect` recibe lo de adentro como un archivo cuadrado al confirmar. Son los textos de esa hoja. El archivo es JPEG, o PNG si tiene algo transparente, sea cual sea `accept`. Sin JavaScript la foto viaja entera; en un cuadro que no es redondo no hace nada |
 
 ## Events
 
@@ -41,13 +42,16 @@ Carga de una imagen, cuadrada o redonda, con vista previa, avance y error.
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Menu`: las acciones sobre la imagen
+- `Sheet`: la hoja donde se encuadra una foto redonda
+- `CropFrame`: el marco donde la persona mueve y acerca la foto dentro del círculo
 
 ## Tests
 
 | Archivo | Qué prueba |
 |---|---|
 | `tests/Upload.svelte.test.ts` | los estados, los archivos rechazados, el menú, la variante redonda, la grande, la foto que se cambia en una página del producto (`href`), el nombre para el lector de la caja vacía (`emptyAriaLabel`) y, en un formulario, deshabilitado con su razón y su campo marcado inválido con el `error` del producto, no con un archivo que rechaza él mismo (jsdom) |
-| `tests/Upload.browser.test.ts` | la posición de la foto de perfil, la carga grande de 160 centrada con su ayuda debajo y su cámara en la esquina, y la foto con `href` que abre su página y mide lo mismo que la del menú |
-| `tests/Upload.server.test.ts` | con `name`, dibujado en el servidor: su campo de archivo con el nombre, el cuadro y `label` como sus etiquetas |
+| `tests/Upload.browser.test.ts` | la posición de la foto de perfil, la carga grande de 160 centrada con su ayuda debajo y su cámara en la esquina, la foto con `href` que abre su página y mide lo mismo que la del menú, la cámara de la foto que abre su menú o su página, en la esquina del cuadro cuadrado, el redondo y el grande y bajo el menú abierto, el aviso bajo el cursor que sigue igual y la barra entera y sin cámara mientras sube |
+| `tests/Upload.server.test.ts` | con `name`, dibujado en el servidor: su campo de archivo con el nombre, el cuadro y `label` como sus etiquetas, y que con `crop` no dibuja hoja ni marco |
 | `tests/UploadForm.browser.test.ts` | dentro de un formulario, la foto viaja con él, también sin JavaScript, y con JavaScript un archivo rechazado no, ni una subida fallida; cancelar el selector no la pierde; el foco del teclado dibuja el anillo en el cuadro; el campo va centrado con su etiqueta y su ayuda; la cámara va sobre el contorno sin tapar la ayuda; deshabilitado va a la mitad y no abre el selector |
-| `tests/UploadRound.browser.test.ts` | el dibujo de la carga redonda y de la barra de avance |
+| `tests/UploadRound.browser.test.ts` | el dibujo de la carga redonda y de la barra de avance, y la carga redonda suelta, que muestra la imagen igual que el logotipo de `Identity` |
+| `tests/UploadCrop.browser.test.ts` | la foto redonda con `crop`: la hoja que se abre al elegirla, el archivo cuadrado al confirmar, lo que se conserva al cerrar, el recorte en el campo de un formulario sin enviar el formulario de la página, que sin `crop` o sin `round` nada cambia; que un dedo o el ratón mueven la imagen sin arrastrar la hoja, tampoco con un segundo dedo fuera del marco; la hoja entera en una pantalla corta; un solo archivo con dos toques en el check; el archivo que no se puede dibujar o que pesa de más al encuadrarlo, y el marco como una pantalla más de la hoja donde está la carga |

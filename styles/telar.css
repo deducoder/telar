@@ -119,6 +119,17 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 .t-scanner{position:relative;overflow:hidden;background:var(--tinta)}
 .t-scanner>.cam{position:absolute;inset:0}
 .t-scanner>.cam>video{display:block;width:100%;height:100%;object-fit:cover}
+/* The video takes the shape of the camera (--t-cam, width over height) and covers the scanner, centered: a browser that draws the image whole
+   inside it still fills the screen. It is not seen until it has a frame of that size. */
+.t-scanner>.cam{overflow:hidden;container-type:size}
+.t-scanner>.cam>video{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:0;transition:opacity var(--motion-base) ease-out}
+/* Until its frames tell the shape of the camera the video is a point: a point keeps it drawn, so every browser loads the camera, and whatever
+   Safari on an iPhone draws there is not seen. Then it leaves the page for a moment, so its layer is born again in its final box */
+.t-scanner:not([style*="--t-cam"])>.cam>video{width:1px;height:1px}
+.t-scanner.is-rebuilding>.cam>video{display:none}
+.t-scanner[style*="--t-cam"]>.cam>video{width:max(100cqw,100cqh * var(--t-cam,1));height:max(100cqh,100cqw / var(--t-cam,1))}
+.t-scanner.is-live>.cam>video{opacity:1}
+@media (prefers-reduced-motion:reduce){.t-scanner>.cam>video{transition:none}}
 .t-scanner.is-dim>.cam::after{content:"";position:absolute;inset:0;background:rgba(20,18,16,.45)}
 .t-scanner-top{position:absolute;left:16px;right:16px;top:16px;display:flex;justify-content:space-between;z-index:2}
 .t-scanner-top>.t-iconbtn{width:44px;height:44px}
@@ -199,7 +210,7 @@ label:is(.t-swatch,.t-tile)>input{position:absolute;inset:0;width:100%;height:10
 .t-notice--warning>.t-ico,.t-notice--warning b{color:var(--warning)}
 .t-notice--error{background:color-mix(in srgb,var(--danger) 10%,transparent)}
 .t-notice--error>.t-ico,.t-notice--error b{color:var(--danger)}
-.t-toast{height:68px;align-items:center;padding:0 24px 0 20px;border-radius:var(--radius-pill);box-shadow:var(--shadow-float);overflow:hidden}
+.t-toast{height:68px;align-items:center;padding:0 24px 0 20px;border-radius:var(--radius-pill);box-shadow:0 0 0 1px var(--line);overflow:hidden}
 .t-toast.t-notice--ok{background:color-mix(in srgb,var(--success) 10%,var(--surface))}
 
 /* Card and row */
@@ -553,7 +564,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0}
 .t-figs>div{display:flex;flex-direction:column;gap:4px;min-width:0}
 .t-figs dt{font:400 13px/18px var(--font-text);color:var(--text-muted)}
-.t-figs dd{margin:0;font:500 24px/32px var(--font-text);color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.t-figs dd{margin:auto 0 0;font:500 24px/32px var(--font-text);color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
 .t-items{display:flex;flex-direction:column;gap:10px}
 .t-item{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;font:400 15px/22px var(--font-text)}
 .t-item>i{font-style:normal;color:var(--text-muted)}
@@ -589,7 +600,11 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 /* A sheet on a phone: as tall as an expanded one, and medium is the same sheet sitting lower (only transform moves it). The body leaves room for what the screen hides. */
 .t-sheet--stage{--sheet-medium:calc(33.333dvh - 24px);top:auto;height:calc(100dvh - 24px)}
 .t-sheet--stage>.body,.t-sheet--stage>form>.body{padding-bottom:var(--sheet-pad,0px)}
-.t-sheet>.body,.t-sheet>form>.body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px;margin-inline:-16px;padding-inline:16px}
+.t-sheet>.body,.t-sheet>form>.body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px;margin-inline:-16px;padding-inline:16px;margin-top:-4px}
+/* The body cuts what leaves it, so it keeps room for the focus outline of its first piece (3.5 out): a space of 4 before it, taken back
+   with the margin, so nothing moves. A space and not a padding, as at its end: what a product sticks to the top of the body stays at its
+   very edge. -16: the gap of the body after it. */
+.t-sheet>.body::before,.t-sheet>form>.body::before{content:"";display:block;flex:none;height:4px;margin-bottom:-16px;pointer-events:none}
 /* On a phone the content is seen down to the bottom edge: the body takes the 20 of the sheet's end as a space after its last
    element, so what scrolls is not cut 20 above the edge, and it ends above the home indicator where there is one. A space, not a
    padding: what a product sticks to the bottom of the body stays at its very edge. -16: the gap of the body before it. */
@@ -688,6 +703,9 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-badge.t-badge--plain,:is(.t-row,.t-group,.t-card,.t-choice,.t-sidepanel,.t-dialog--view) .t-badge.t-badge--plain{height:18px;padding:0;gap:4px;background:none}
 .t-badge--plain>.t-ico,:is(.t-sidepanel,.t-dialog--view) .t-badge--plain>.t-ico{width:16px;height:16px;margin-left:0}
 :is(.t-card-head>div>span,.t-row small,.t-line small):has(>.t-badge--plain){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+/* What follows the status in the head of a card stays on its line and takes the lines it needs there: its separator never starts a line */
+.t-card-head>div>span:has(>.t-badge--plain){align-items:flex-start}
+.t-card-head>div>span:has(>.t-badge--plain)>span:not(.t-badge){flex:1 1 0;min-width:0}
 .t-sidepanel-head+.t-badge--plain{margin-top:-8px}
 /* A symbol alone in a row that opens something: with a cursor it names its status over itself; on a touch screen there is nothing to reveal. */
 :is(.t-dl-row,.t-row,.t-line)>.t-badge--compact{position:relative}
@@ -852,10 +870,10 @@ a.t-upload{text-decoration:none}}
 .t-upload-wrap--center{display:flex;justify-content:center}
 .t-upload-cam{--at:calc(var(--upload-size,120px) - var(--radius-card) * .2929 - 18px);position:absolute;left:var(--at);top:var(--at);width:36px;height:36px;pointer-events:none}
 .t-upload-cam>.t-ico{width:20px;height:20px}
-.t-upload--round+.t-upload-cam{--at:84.4px}
+.t-upload-wrap:has(.t-upload--round)>.t-upload-cam{--at:84.4px}
 .t-upload-wrap:has(>.t-upload-cam){margin-bottom:calc(var(--radius-card) * -.2929 + 18.5px)}
 input.t-vh:focus-visible+.t-field .t-upload{outline:1.5px solid var(--line-strong);outline-offset:2px}
-.t-upload-wrap:has(>.t-upload--round+.t-upload-cam){margin-bottom:1px}
+.t-upload-wrap:has(.t-upload--round):has(>.t-upload-cam){margin-bottom:1px}
 .t-upload-wrap--center>.t-menu{left:50%;transform:translateX(-50%)}
 .t-tabbar-badge{position:absolute;top:6px;left:calc(50% + 2px);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--accent);color:var(--on-accent);font:500 12px/18px var(--font-text);text-align:center;font-variant-numeric:tabular-nums}
 .t-tabbar--wide{max-width:480px;margin-inline:auto}
@@ -895,7 +913,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-swatch:is(:active,.is-active){transform:scale(.92)}
 /* Badge inside a filled piece (canvas v133, 07 Feedback) */
 /* Days of the week (canvas v132, 02 Selection) */
-.t-days{display:flex;gap:clamp(4px,calc((100% - 280px) / 6),8px)}
+.t-days{display:flex;justify-content:center;gap:clamp(4px,calc((100% - 280px) / 6),8px)}
 .t-days>button{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;flex:1 1 0;min-width:0;max-width:40px;width:auto;height:auto;aspect-ratio:1;border-radius:999px;background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
 .t-days>button::before{content:"";position:absolute;inset:calc((44px - 100%) / -2)}
 .t-days>button:not([aria-pressed="true"]).is-hover{background:color-mix(in srgb,var(--text) 11%,transparent)}@media (hover:hover){.t-days>button:not([aria-pressed="true"]):hover{background:color-mix(in srgb,var(--text) 11%,transparent)}}
@@ -976,10 +994,14 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 /* Code display in a box, stamps (canvas v136) */
 .t-code--card{padding:24px 16px;border-radius:var(--radius-card);background:var(--surface-alt);gap:12px}
 .t-code--card>.t-code-head{display:flex;flex-direction:column;align-items:center;gap:4px}
+/* The logo of the business over the title: a circle of 48 it fills, on the page background so a transparent one still reads as a circle on the card; 4 + 8 = 12 to the title */
+.t-code--card .t-code-logo{width:48px;height:48px;border-radius:999px;background:var(--surface);margin-bottom:8px;flex:none}
 .t-code--card>.t-code-head h3{margin:0;font:400 20px/28px var(--font-title);color:var(--text)}
 .t-code--card>.t-code-head p{margin:0;font:400 15px/22px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
 .t-code--card.is-paused>.t-code-head p{color:var(--text);font-weight:500}
 .t-code--card>.t-stamps{align-self:stretch;margin:12px 0}
+/* With nothing under them, the box ends with its own padding */
+.t-code--card>.t-stamps:last-child{margin-bottom:0}
 .t-code--card>.t-qrtile{width:200px;padding:16px}
 .t-stamps{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:16px}
 .t-stamp{display:grid;place-items:center;aspect-ratio:1;border-radius:999px;background:var(--surface);color:var(--text-muted);font:400 15px/22px var(--font-text);font-variant-numeric:tabular-nums}
@@ -1122,12 +1144,26 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-upload--round{border-radius:999px}
 /* The main photo of something that sells: a square of 160, 1:1 as its cards show it; its camera keeps the same place at its corner */
 .t-upload--large{width:160px}
-.t-upload-wrap:has(>.t-upload--large){--upload-size:160px}
+.t-upload-wrap:has(.t-upload--large){--upload-size:160px}
 .t-upload--round .bar{left:28px;right:28px;bottom:22px}
 /* Identity (canvas v147) */
 .t-ident{display:flex;flex-direction:column;align-items:center;text-align:center}
 .t-ident-img{display:block;width:120px;height:120px;border-radius:999px;flex:none}
-.t-ident--logo :is(.t-ident-img,.t-upload .img){object-fit:contain;padding:16px;background:var(--surface-alt)}
+/* The camera of its upload takes no room: the name stays at 16 from the photo */
+.t-ident .t-upload-wrap:has(>.t-upload-cam){margin-bottom:0}
+
+/* Crop frame: an image moved and sized inside the circle that will be kept; the veil covers what stays out */
+.t-crop{display:flex;flex-direction:column;align-items:center;gap:16px}
+.t-crop-view{position:relative;width:100%;max-width:328px;aspect-ratio:1;border-radius:var(--radius-card);background:var(--surface-alt);overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.t-crop-view:active{cursor:grabbing}
+.t-crop-view:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
+.t-crop-img{position:absolute;top:50%;left:50%;max-width:none;pointer-events:none}
+.t-crop-img.is-eased{transition:transform var(--motion-base) var(--ease-out)}
+.t-crop-ring{position:absolute;inset:24px;border-radius:999px;box-shadow:0 0 0 999px var(--veil);pointer-events:none}
+.t-crop-zoom{display:flex;gap:16px}
+@media (prefers-reduced-motion:reduce){.t-crop-img.is-eased{transition:none}}
+/* A logo, and what a round upload holds, fill their circle; where the image is transparent the background of the cards shows */
+.t-ident--logo .t-ident-img,.t-upload--round .img{background:var(--surface-alt)}
 .t-ident h2{margin:16px 0 0;font:400 28px/36px var(--font-title);color:var(--text)}
 .t-ident>h2:first-child{margin-top:0}
 .t-ident p{margin:8px 0 0;font:400 16px/24px var(--font-title);color:var(--text-muted)}
@@ -1203,6 +1239,21 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-desk-head{display:flex;align-items:center;gap:12px;min-height:48px}
 .t-desk-head>h1{flex:1;margin:0;font:400 32px/40px var(--font-title)}
 .t-desk-head .t-btn>.t-ico{margin-left:-4px}
+/* App shell: one markup for the two frames, so the server sends the frame of the width and the content is written once. Under 1024 it is the
+   tab screen (t-screen) with no side navigation or panel; from 1024 the same blocks are drawn as the desktop (t-desk) and the tab bar goes away. */
+.t-app>:is(.t-app-nav,.t-app-panel){display:contents}
+@media (max-width:1023px){.t-app>:is(.t-app-nav,.t-app-panel){display:none}}
+@media (min-width:1024px){
+.t-screen.t-app{flex-direction:row;gap:24px;max-width:none;height:100dvh;min-height:0;margin:0;padding:16px;background:var(--surface);color:var(--text)}
+.t-app>.t-screen-body{flex:1;min-width:0;gap:20px;padding:16px 0 0 8px;overflow:hidden}
+.t-app>.t-tabbar-wrap{display:none}
+.t-app>.t-screen-body>.t-pagehead{flex-direction:row;align-items:center;gap:12px;min-height:48px}
+.t-app>.t-screen-body>.t-pagehead>.t-pagehead--tab{flex:1;min-width:0}
+.t-app>.t-screen-body>.t-pagehead h1{flex:1;font:400 32px/40px var(--font-title)}
+.t-app>.t-screen-body>.t-pagehead .t-btn>.t-ico{margin-left:-4px}
+.t-screen.t-app>.t-sumbar-wrap{left:48px;right:48px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.t-screen.t-app>.t-sumbar-wrap::before,.t-screen.t-app>.t-sumbar-wrap::after{content:none}
+}
 .t-sidenav{flex:none;width:248px;box-sizing:border-box;padding:12px;border-radius:var(--radius-block);background:var(--surface-alt);display:flex;flex-direction:column;gap:2px;overflow:hidden;white-space:nowrap}
 .t-sidenav.is-collapsed{width:72px}
 .t-sidenav-id{display:flex;align-items:center;gap:8px;height:56px;margin-bottom:4px}
