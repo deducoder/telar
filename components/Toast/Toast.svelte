@@ -28,6 +28,12 @@
 
 	const wide = new MediaQuery('min-width: 1024px');
 	const calm = new MediaQuery('prefers-reduced-motion: reduce');
+	// An app installed on the home screen of an iPhone blurs a band at the top of its page, under the status bar: at rest the toast goes
+	// below it, at 40, and at 16 in the browser. Without a manifest the app is not `standalone` for the query, and iOS marks it with
+	// `navigator.standalone`
+	const installed = new MediaQuery('display-mode: standalone');
+	const homeScreen = typeof navigator !== 'undefined' && (navigator as Navigator & { standalone?: boolean }).standalone === true;
+	const gap = $derived(installed.current || homeScreen ? 40 : 16);
 
 	// Taken away with the finger it keeps going up from where it was let go, and fades with the exit of 12 Motion.
 	let swiped: { from: number } | undefined;
@@ -279,8 +285,8 @@
 		lifted
 			? `position:absolute;left:${lifted.left}px;top:${lifted.top}px;width:${lifted.width}px`
 			: wide.current
-			? 'position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));width:calc(100% - 32px);max-width:432px'
-			: 'position:fixed;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top,0px))'
+			? `position:fixed;left:50%;transform:translateX(-50%);top:calc(${gap}px + env(safe-area-inset-top,0px));width:calc(100% - 32px);max-width:432px`
+			: `position:fixed;left:16px;right:16px;top:calc(${gap}px + env(safe-area-inset-top,0px))`
 	);
 </script>
 

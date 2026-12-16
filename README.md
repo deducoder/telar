@@ -21,7 +21,7 @@ Después entra en una versión nueva de Telar: para pasarlo a código se declara
 Telar se instala por tag de Git, no por npm. Cada versión es un tag `vX.Y.Z` del repositorio privado `deducoder/telar`.
 
 ```sh
-npm install "git+ssh://git@github.com/deducoder/telar.git#v0.12.1"
+npm install "git+ssh://git@github.com/deducoder/telar.git#v0.12.2"
 ```
 
 En tu máquina basta con tu llave SSH de GitHub con acceso a `deducoder/telar`.
@@ -49,7 +49,7 @@ Si no usas esa acción, carga la llave a mano con `ssh-agent`, también antes de
     npm ci
 ```
 
-La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.12.1"`.
+La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.12.2"`.
 
 El paquete publica solo seis entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js`, `telar/hold.js`, `telar/testing` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
 
@@ -764,7 +764,7 @@ import Toast from "telar/components/Toast.svelte";
 
 Texto del producto: `toast`, un objeto con `id`, `tone` (`ok`, `info` o `error`), `text` y, si ofrece deshacer, `undoLabel` y `onundo`.
 
-Se cierra solo a los 4 s, o a los 6 s si tiene Deshacer. Se pausa con el puntero o el foco encima. `ondismiss` recibe el `id`; el producto tiene un solo `toast` a la vez, o `null`.
+Va arriba, a 16 del área segura; en una app instalada en la pantalla de inicio (`display-mode: standalone`, o `navigator.standalone` en un iPhone, con o sin manifest), a 40, fuera de la franja que iOS desenfoca arriba de la página, bajo la barra de estado. Se cierra solo a los 4 s, o a los 6 s si tiene Deshacer. Se pausa con el puntero o el foco encima. `ondismiss` recibe el `id`; el producto tiene un solo `toast` a la vez, o `null`.
 
 En el teléfono se maneja con el dedo (07c Toast, Gestures). Mantener presionado el toast detiene su tiempo y muestra el estado presionado (`is-held`, el de 05 Interaction states); al soltarlo vuelve a contar lo que le quedaba, con un mínimo de 2 s. Deslizarlo hacia arriba lo quita: el gesto empieza tras 8 px de movimiento, así que tocar Deshacer con un poco de temblor sigue siendo un toque; luego sigue al dedo 1:1 hacia arriba y hacia abajo se resiste (avanza un tercio, 12 px como máximo). Se quita si sube 32 px o si se suelta a más de 0.5 px/ms hacia arriba: sigue subiendo y se desvanece con `--motion-exit` y `--ease-exit`. Si no llega, regresa a su lugar con `--spring` y vuelve a contar, con un mínimo de 2 s; se puede volver a tomar mientras regresa. Quitarlo con el gesto es aceptar lo hecho, igual que dejar que se acabe el tiempo: llama a `ondismiss` y nunca a `onundo`; solo el botón Deshacer deshace. Con movimiento reducido sigue al dedo, porque lo mueve la persona; al quitarse solo se desvanece (120 ms) y al regresar no rebota. Mientras el dedo lo tiene, regresa o se va, el toast no es `position:fixed`: queda en el mismo punto de la pantalla, colocado en lo que lo contiene (la página o una caja del producto), y vuelve a ser fijo al quedar en su lugar. Así Safari del iPhone no pinta su barra de estado con el color del toast al llegar arriba.
 
