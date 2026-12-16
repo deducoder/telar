@@ -12,6 +12,11 @@ interface Props {
         earned: number;
         label: string;
     };
+    /** The logo of the business, over the title in a circle it fills. `alt` names the business for a screen reader. */
+    logo?: {
+        src: string;
+        alt: string;
+    };
     /** What goes under the stamps, inside the same box. */
     children?: Snippet;
 }

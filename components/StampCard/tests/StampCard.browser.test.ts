@@ -33,6 +33,29 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('with a logo draws it in a circle of 48, centered, 24 under the top of the box and 12 over the title, filling it over the page background', async () => {
+			for (const logo of ['opaque', 'clear']) {
+				const page = await openFixture('StampCardFixture', { theme, props: { logo }, ...phone });
+				try {
+					const box = await page.rect('#plain .t-code--card');
+					const img = await page.rect('#plain .t-code-logo');
+					const title = await page.rect('#plain h3');
+					expect([img.width, img.height], logo).toEqual([48, 48]);
+					expect(img.left + img.width / 2, logo).toBeCloseTo(box.left + box.width / 2, 0);
+					expect(Math.round(img.top - box.top), logo).toBe(24);
+					expect(Math.round(title.top - img.bottom), logo).toBe(12);
+					const look = await page.style('#plain .t-code-logo', ['objectFit', 'borderTopLeftRadius', 'backgroundColor', 'backgroundImage']);
+					expect(look.objectFit, logo).toBe('cover');
+					expect(parseFloat(look.borderTopLeftRadius), logo).toBeGreaterThanOrEqual(24);
+					expect(look.backgroundImage, logo).toBe('none');
+					expect(look.backgroundColor, logo).toBe((await page.style('.telar', ['backgroundColor'])).backgroundColor);
+					expect(look.backgroundColor, logo).not.toBe((await page.style('#plain .t-code--card', ['backgroundColor'])).backgroundColor);
+				} finally {
+					await page.close();
+				}
+			}
+		});
+
 		it('ends the box 24 under the stamps, as it starts 24 over the title', async () => {
 			const page = await openFixture('StampCardFixture', { theme, ...phone });
 			try {

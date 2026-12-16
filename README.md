@@ -230,6 +230,8 @@ Dibuja el QR como SVG en el navegador, sin red. `oncopy` corre después de copia
 
 Con `title` es una tarjeta de recompensa: una sola caja sobre `--surface-alt` con el título (`title`), la línea de avance (`progress`, texto del producto), los sellos (`stamps`) y después el QR de 200 y el código de 32 sin cambios. `stamps` lleva `total` (cuenta el último, que es el regalo), `earned` y `label`, la frase con la que el lector de pantalla anuncia todo el grupo ("4 de 10 sellos"): se lee como un todo, no sello por sello. Van en 5 columnas iguales con 16 entre ellas y ninguno baja de 44; el ganado lleva acento y check, el pendiente su número en tono apagado, y el de regalo se llena cuando la tarjeta está completa. Con `paused` la línea de avance va en el color de texto, peso 500; sin aviso ni acción debajo, que el producto no pone.
 
+Con `logo` (`{ src, alt }`), la tarjeta de recompensa lleva el logotipo del negocio arriba del título, en el mismo lugar y tamaño que `StampCard`.
+
 Con `qrOnly` dibuja solo el QR de 200 y, como pie, `label` (a dónde lleva, por ejemplo la dirección de la página): sin renglón de código ni botón de copiar, para un QR que se descarga o se imprime y no tiene código corto que dictar. Para descargarlo, el producto pone debajo el formato en `t-pills--fill` (PNG, SVG) con una ayuda de para qué sirve cada uno, y Descargar como el check de la hoja (`doneLabel` de Sheet); qué formato queda elegido y qué archivo se genera es del producto. En modo oscuro el QR sigue oscuro sobre su mosaico claro.
 
 ### CropFrame
@@ -250,9 +252,11 @@ Es el marco donde la persona encuadra una imagen que se va a mostrar en un círc
 import StampCard from "telar/components/StampCard.svelte";
 ```
 
-Textos del producto: `title`, `progress` (la línea de avance) y `stamps.label`, la frase con la que el lector de pantalla anuncia todo el grupo de sellos.
+Textos del producto: `title`, `progress` (la línea de avance), `stamps.label`, la frase con la que el lector de pantalla anuncia todo el grupo de sellos, y `logo.alt`, el nombre del negocio.
 
 Es la tarjeta de recompensa donde no hay nada que escanear: la página que muestra cómo va una tarjeta, o cómo será antes de tenerla. Una sola caja sobre `--surface-alt` con el título, la línea de avance y los sellos, igual que la de `CodeDisplay` con `title`, sin QR, sin código y sin botón de copiar; la caja cierra a 24 de los sellos. `stamps` lleva `total` (cuenta el último, que es el regalo), `earned` y `label`. Con `paused` la línea de avance va en el color del texto. Donde la persona muestra su código para que se lo escaneen, va `CodeDisplay` con `title`, no las dos piezas juntas. `children` es lo que va bajo los sellos dentro de la misma caja.
+
+Con `logo` (`{ src, alt }`), el logotipo del negocio va arriba del título, centrado, en un círculo de 48 que llena (`t-code-logo`): lo que sobra se recorta y, donde es transparente, se ve el fondo de la página (`--surface`), así el círculo se lee sobre la tarjeta. A 24 del borde de arriba y a 12 del título. Sin `logo`, la tarjeta va igual.
 
 ### CodeInput
 
