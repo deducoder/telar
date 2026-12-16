@@ -130,4 +130,21 @@ describe('the sheet helper of telar/testing', () => {
 		await expect(still(late(0), { timeout: 600, what: 'the piece' })).rejects.toThrow('locator.evaluate: Timeout 1ms exceeded');
 		await page.close();
 	});
+
+	it('waits for the frame after a slide, where a sheet settles, although it looks twice inside one frame of a slow machine', async () => {
+		// A piece as a sheet is at the end of its slide: nothing runs, its box is the one of the last frame, and in the next frame it
+		// settles 0.0012 higher. The machine is slow: the page draws a new frame every two looks
+		let looks = 0;
+		const frame = () => Math.floor(looks / 2);
+		let seen = 0;
+		const piece = {
+			isConnected: true,
+			ownerDocument: { timeline: { get currentTime() { return frame() * 100; } } },
+			getAnimations: () => [],
+			getBoundingClientRect: () => ((seen = frame() < 1 ? 24.0012 : 24), { x: 0, y: seen, width: 360, height: 736 })
+		};
+		const locator = { evaluate: async (run: (el: unknown) => unknown) => { const box = run(piece); looks++; return box; } } as unknown as Parameters<typeof still>[0];
+		await still(locator, { timeout: 2000, what: 'the piece' });
+		expect(seen).toBe(24);
+	});
 });

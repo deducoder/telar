@@ -901,7 +901,7 @@ await edit.closed();
 | `actionSheet(page, trigger)` | lo mismo que `menu`: una hoja en el teléfono y un menú desde 1024 px |
 | `tabBar(page, label)` | `root`, `tab(label)`, `go(label)`, `current()` |
 
-`opened()`, `shown()` y `open()` regresan cuando la pieza dejó de moverse: sin animaciones con final y en el mismo lugar en dos lecturas seguidas. Cada espera de una ayuda dura hasta 5 segundos y `{ timeout }`, como último argumento, cambia ese límite; con 0 no hay límite. Sin título, `sheet` toma la única hoja de la página: con más de una, como una sección sobre su hoja, dale el título. Ninguna contesta el diálogo de descartar cambios de una hoja. El manual lo cuenta en Foundations, Testing.
+`opened()`, `shown()` y `open()` regresan cuando la pieza dejó de moverse: sin animaciones con final y en el mismo lugar en dos cuadros seguidos que dibuja la página, no solo en dos lecturas. Cada espera de una ayuda dura hasta 5 segundos y `{ timeout }`, como último argumento, cambia ese límite; con 0 no hay límite. Sin título, `sheet` toma la única hoja de la página: con más de una, como una sección sobre su hoja, dale el título. Ninguna contesta el diálogo de descartar cambios de una hoja. El manual lo cuenta en Foundations, Testing.
 
 ## CSS-only pieces
 
