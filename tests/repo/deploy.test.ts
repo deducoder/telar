@@ -122,6 +122,12 @@ describe('the Deploy workflow', () => {
 		expect(workflow).not.toMatch(/pages deploy|telar-playground/);
 	});
 
+	it('publishes with a fixed Wrangler of 4 or later, since the 3.90 the action installs on its own asks a Worker of static files for an entry point', () => {
+		const version = workflow.match(/^ {10}wranglerVersion: '(\d+)\.(\d+)\.(\d+)'$/m);
+		expect(version, 'wranglerVersion').not.toBeNull();
+		expect(Number(version![1])).toBeGreaterThanOrEqual(4);
+	});
+
 	it('has the Worker telar serve what the playground build writes, on telar.deducoder.com as its own domain', () => {
 		const worker = readFileSync(join(root, 'wrangler.jsonc'), 'utf8');
 		expect(worker).toMatch(/"name": "telar"/);
