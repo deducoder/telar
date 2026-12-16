@@ -21,7 +21,7 @@ Después entra en una versión nueva de Telar: para pasarlo a código se declara
 Telar se instala por tag de Git, no por npm. Cada versión es un tag `vX.Y.Z` del repositorio privado `deducoder/telar`.
 
 ```sh
-npm install "git+ssh://git@github.com/deducoder/telar.git#v0.12.0"
+npm install "git+ssh://git@github.com/deducoder/telar.git#v0.12.1"
 ```
 
 En tu máquina basta con tu llave SSH de GitHub con acceso a `deducoder/telar`.
@@ -49,7 +49,7 @@ Si no usas esa acción, carga la llave a mano con `ssh-agent`, también antes de
     npm ci
 ```
 
-La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.12.0"`.
+La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.12.1"`.
 
 El paquete publica solo seis entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js`, `telar/hold.js`, `telar/testing` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
 
