@@ -8,6 +8,27 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 `tests/repo/api.test.ts` compara lo público con el último tag y falla si algo se quitó o cambió de tipo sin estar en Breaking, o si se quitó sin haber estado antes en Deprecated.
 
+## Unreleased
+
+### Added
+
+- Nada todavía.
+
+### Changed
+
+- `Toast` en reposo, en una app instalada en la pantalla de inicio, queda a 40 del área segura y ya no a 16.
+  - Antes: en un iPhone, instalado, quedaba a 16 bajo el área segura, dentro de la franja que iOS desenfoca arriba de la página bajo la barra de estado, y su borde de arriba se veía borroso.
+  - Después: instalado (`display-mode: standalone`, o `navigator.standalone` en un iPhone, con o sin manifest) queda a 40 y su borde se ve nítido. En el navegador, donde Safari no dibuja esa franja sobre la página, sigue a 16, igual que en escritorio. Se arrastra igual.
+  - Revisa: lo que el producto ponga arriba de la pantalla instalada y que contaba con el toast a 16 del área segura.
+
+### Breaking
+
+- Nada todavía.
+
+### Deprecated
+
+- Nada todavía.
+
 ## v0.12.1
 
 ### Added
