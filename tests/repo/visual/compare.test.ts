@@ -1,9 +1,9 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PNG } from 'pngjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { approveCapture, captureName, compareCapture, orphanCaptures, removeOrphans } from './compare';
+import { scratchDir } from '../scratch';
 
 /** A white image, with the pixels of `dots` painted black. */
 const image = (width: number, height: number, dots: [number, number][] = []) => {
@@ -19,7 +19,7 @@ const name = captureName('Button', 'dark', 390);
 const left = (kind: string) => join(folders.differences, name.replace('.png', `.${kind}.png`));
 
 beforeEach(() => {
-	root = mkdtempSync(join(tmpdir(), 'telar-captures-'));
+	root = scratchDir('captures');
 	folders = { approved: root, differences: join(root, 'differences') };
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));

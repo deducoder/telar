@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { scratchDir } from './scratch';
 
 const here = new URL('../../', import.meta.url).pathname;
 
@@ -21,7 +21,7 @@ function filesOf(dir: string): Record<string, string> {
 
 /** A scratch copy of what the package needs to build and pack: the manifest, the compiler options, the stylesheets and `components/`, with Telar's own `node_modules`. */
 export function scratchCopy(root: string, extra: Record<string, string> = {}): string {
-	const copy = mkdtempSync(join(tmpdir(), 'telar-svelte-'));
+	const copy = scratchDir('svelte');
 	for (const path of ['package.json', 'tsconfig.json', 'README.md', 'dist/tokens.css', 'styles/telar.css', 'components', 'dist/svelte']) {
 		if (!existsSync(join(root, path))) continue;
 		mkdirSync(dirname(join(copy, path)), { recursive: true });

@@ -1,5 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, webkit, type Browser } from 'playwright';
@@ -7,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createServer, type ViteDevServer } from 'vite';
 import { currentEngine } from './browser/harness';
 import { THEME_KEY } from './playground/theme.svelte';
+import { scratchDir } from './scratch';
 
 const root = fileURLToPath(new URL('./browser/', import.meta.url));
 const tokens = JSON.parse(readFileSync(fileURLToPath(new URL('../../tokens/tokens.json', import.meta.url)), 'utf8'));
@@ -20,7 +20,7 @@ let browser: Browser;
 let cache: string;
 
 beforeAll(async () => {
-	cache = mkdtempSync(join(tmpdir(), 'telar-boot-'));
+	cache = scratchDir('boot');
 	server = await createServer({ root, configFile: join(root, 'vite.config.ts'), logLevel: 'silent', cacheDir: cache, server: { port: 0, host: '127.0.0.1' } });
 	await server.listen();
 	browser = await (currentEngine() === 'webkit' ? webkit : chromium).launch();

@@ -1,10 +1,10 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { components, relativeImports } from './components';
 import { listed, PROP_SECTIONS, propDifferences } from './components-readme';
+import { scratchDir } from './scratch';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const SECTIONS = [...PROP_SECTIONS, 'Internal pieces', 'Tests'];
@@ -69,7 +69,7 @@ afterEach(() => {
 
 /** A scratch repository with one component, `Probe`, and its README. */
 function probe(props: string, text: string): string {
-	const dir = mkdtempSync(join(tmpdir(), 'telar-readme-'));
+	const dir = scratchDir('readme');
 	temporary.push(dir);
 	const files = { 'components/Probe/Probe.svelte': `<script lang="ts">\n\tinterface Props {\n${props}\n\t}\n\tlet {}: Props = $props();\n</script>\n`, 'components/Probe/README.md': text };
 	for (const [path, content] of Object.entries(files)) {
