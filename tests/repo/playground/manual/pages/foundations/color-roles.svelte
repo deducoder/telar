@@ -38,7 +38,7 @@
 		'code-string': 'Textos entre comillas del código.',
 		elevation: 'Nivel 2. En oscuro la profundidad la dan superficie y borde.',
 		'elevation-filter': 'La sombra de elevation como filtro, para lo que cambia de forma.',
-		'shadow-float': 'Nivel 4: solo el toast.',
+		'shadow-float': 'Nivel 4: la etiqueta de un botón de icono.',
 		veil: 'Velo detrás de hojas y diálogos. Nivel 3.',
 		'state-to': 'Hacia dónde se mezclan hover y presionado. No se pinta: solo lo usa la regla de Interaction states.'
 	};

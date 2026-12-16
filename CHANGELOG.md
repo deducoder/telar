@@ -59,6 +59,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: en un iPhone, la imagen de la cámara se veía unos 0.3 segundos entera, con barras oscuras arriba y abajo, y luego saltaba a llenar la pantalla.
   - Después: mientras la cámara no manda su primer cuadro se ve el fondo del escáner con el marco y los botones; la imagen aparece ya llenando la pantalla, con un fundido corto (sin él con movimiento reducido), en una caja de la forma de la cámara que cubre el escáner, centrada.
   - Revisa: si el producto pone algo propio sobre el video del escáner o le cambia el tamaño, que siga en su lugar con la caja nueva, que puede ser más grande que la pantalla.
+- `Toast` se dibuja con una línea de 1 px y ya no con sombra.
+  - Antes: en reposo llevaba `--shadow-float` (`0 8px 24px`), que subía 16 px sobre su borde de arriba y llegaba a la barra de estado; en un iPhone, Safari tomaba de ahí su color y lo pintaba como una mancha difusa sobre el toast, con el borde de arriba borroso.
+  - Después: lleva una línea de 1 px del color `--line`, en sus tres tonos y en claro y oscuro, y nada sube de su borde. Queda en el mismo lugar y se arrastra igual. `--shadow-float` sigue para la etiqueta de un botón de icono.
+  - Revisa: si el producto le puso al toast una sombra propia que sube, quítala; si le puso un borde, que no se sume a la línea.
 
 ### Breaking
 
