@@ -47,13 +47,18 @@ export function buildSvelte(dir: string, outDir = 'dist/svelte'): void {
 /** Differences between the `dist/svelte` of `root` and what `svelte-package` generates now from its `components/`; none when they match. */
 export function svelteBuildDifferences(root: string): string[] {
 	const copy = scratchCopy(root);
-	const committed = filesOf(join(copy, 'dist/svelte'));
-	buildSvelte(copy, 'generated');
-	const generated = filesOf(join(copy, 'generated'));
-	const names = [...new Set([...Object.keys(committed), ...Object.keys(generated)])].sort();
-	return names.flatMap((name) => {
-		if (!(name in generated)) return [`extra: ${name}`];
-		if (!(name in committed)) return [`missing: ${name}`];
-		return committed[name] === generated[name] ? [] : [`changed: ${name}`];
-	});
+	try {
+		const committed = filesOf(join(copy, 'dist/svelte'));
+		buildSvelte(copy, 'generated');
+		const generated = filesOf(join(copy, 'generated'));
+		const names = [...new Set([...Object.keys(committed), ...Object.keys(generated)])].sort();
+		return names.flatMap((name) => {
+			if (!(name in generated)) return [`extra: ${name}`];
+			if (!(name in committed)) return [`missing: ${name}`];
+			return committed[name] === generated[name] ? [] : [`changed: ${name}`];
+		});
+	} finally {
+		// The copy weighs as much as components/ and dist/svelte together, and the temporary folder may live in memory
+		rmSync(copy, { recursive: true, force: true });
+	}
 }

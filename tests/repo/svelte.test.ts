@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -70,6 +70,17 @@ describe('dist/svelte is what svelte-package generates from components/', () => 
 		rmSync(join(copy, 'components/Probe/Probe.svelte'));
 		expect(svelteBuildDifferences(copy)).toEqual(['extra: Probe/Probe.svelte', 'extra: Probe/Probe.svelte.d.ts']);
 	});
+
+	it('leaves no copy of its own behind, also when the build fails', () => {
+		const copies = () => readdirSync(tmpdir()).filter((name) => name.startsWith('telar-svelte-')).length;
+		const broken = scratchCopy(root, { 'components/Probe/Probe.svelte': '{#if open}<p>' });
+		temporary.push(broken);
+		const before = copies();
+		svelteBuildDifferences(root);
+		expect(copies()).toBe(before);
+		expect(() => svelteBuildDifferences(broken)).toThrow();
+		expect(copies()).toBe(before);
+	}, 90000);
 
 	it('publishes no component of the tests', () => {
 		expect(existsSync(join(root, 'components', 'Probe'))).toBe(false);
