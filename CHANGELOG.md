@@ -63,6 +63,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: en reposo llevaba `--shadow-float` (`0 8px 24px`), que subía 16 px sobre su borde de arriba y llegaba a la barra de estado; en un iPhone, Safari tomaba de ahí su color y lo pintaba como una mancha difusa sobre el toast, con el borde de arriba borroso.
   - Después: lleva una línea de 1 px del color `--line`, en sus tres tonos y en claro y oscuro, y nada sube de su borde. Queda en el mismo lugar y se arrastra igual. `--shadow-float` sigue para la etiqueta de un botón de icono.
   - Revisa: si el producto le puso al toast una sombra propia que sube, quítala; si le puso un borde, que no se sume a la línea.
+- `telar/testing`: `opened()`, `shown()` y `open()` esperan a ver la pieza en el mismo lugar en dos cuadros seguidos que dibuja la página.
+  - Antes: bastaban dos lecturas seguidas iguales, con 50 ms entre ellas. En una máquina lenta, como un CI, las dos podían caer dentro de un mismo cuadro y la ayuda regresaba antes de que la pieza se asentara: una hoja que crece quedaba a 24.0012 en vez de 24.
+  - Después: cuenta solo una lectura de un cuadro posterior, también con el reloj de la página detenido (`page.clock`). En una máquina rápida no cambia nada; en una lenta espera lo que tarde un cuadro más.
+  - Revisa: quita la pausa (`waitForTimeout`) que una prueba del producto haya puesto después de una de estas esperas para que la pieza terminara de asentarse.
 
 ### Breaking
 
