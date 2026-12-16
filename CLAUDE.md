@@ -25,3 +25,9 @@ Reglas:
 - Un dominio depende de otro solo por su entrada pública y en una sola dirección.
 
 Validator: `npm test`
+
+## Release
+
+- Version: `version` in `package.json` and `package-lock.json`, the install tag in `README.md`, the checks of `tests/repo/layout.test.ts` and `tests/repo/readme.test.ts`, and the heading `## Unreleased` of `CHANGELOG.md`.
+- Tag: `vX.Y.Z`.
+- Deploy: none on `main`; the manual is published from `develop` by hand with `.github/workflows/deploy.yml`.
