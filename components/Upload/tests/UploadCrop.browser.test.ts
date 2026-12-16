@@ -20,6 +20,12 @@ async function choose(page: FixturePage) {
 	await still(page.raw, '.t-crop-view', 300);
 }
 
+/** Waits until the image has no transition running and stays in the same box: a zoom with the buttons and the clamp after a drag ease it. */
+async function settled(page: FixturePage) {
+	await page.raw.waitForFunction(atRest);
+	await still(page.raw, '.t-crop-img', 200);
+}
+
 const selected = (page: FixturePage) => page.attribute('#stage', 'data-selected');
 const sheets = (page: FixturePage) => page.raw.locator('.t-sheet').count();
 
@@ -118,7 +124,7 @@ describe('a round Upload with crop', () => {
 		try {
 			await choose(page);
 			await page.raw.click('.t-sheet button[aria-label="Acercar"]');
-			await page.raw.waitForTimeout(350);
+			await settled(page);
 			const sheet = await page.rect('.t-sheet');
 			const before = await page.rect('.t-crop-img');
 			const view = await page.rect('.t-crop-view');
@@ -129,7 +135,7 @@ describe('a round Upload with crop', () => {
 			// With the finger still down the sheet has not followed it
 			expect(Math.round((await page.rect('.t-sheet')).top)).toBe(Math.round(sheet.top));
 			await finger.up();
-			await page.raw.waitForTimeout(400);
+			await settled(page);
 			expect(await sheets(page)).toBe(1);
 			expect(Math.round((await page.rect('.t-sheet')).top)).toBe(Math.round(sheet.top));
 			expect(Math.round((await page.rect('.t-crop-img')).top - before.top)).toBe(60);
@@ -143,7 +149,7 @@ describe('a round Upload with crop', () => {
 		try {
 			await choose(page);
 			await page.raw.click('.t-sheet button[aria-label="Acercar"]');
-			await page.raw.waitForTimeout(350);
+			await settled(page);
 			const sheet = await page.rect('.t-sheet');
 			const before = await page.rect('.t-crop-img');
 			const view = await page.rect('.t-crop-view');
@@ -153,7 +159,7 @@ describe('a round Upload with crop', () => {
 			for (let step = 1; step <= 6; step++) await page.raw.mouse.move(from.x, from.y + step * 10);
 			expect(Math.round((await page.rect('.t-sheet')).top)).toBe(Math.round(sheet.top));
 			await page.raw.mouse.up();
-			await page.raw.waitForTimeout(400);
+			await settled(page);
 			expect(await sheets(page)).toBe(1);
 			expect(Math.round((await page.rect('.t-crop-img')).top - before.top)).toBe(60);
 		} finally {
