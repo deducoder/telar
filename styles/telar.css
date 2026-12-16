@@ -119,6 +119,17 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 .t-scanner{position:relative;overflow:hidden;background:var(--tinta)}
 .t-scanner>.cam{position:absolute;inset:0}
 .t-scanner>.cam>video{display:block;width:100%;height:100%;object-fit:cover}
+/* The video takes the shape of the camera (--t-cam, width over height) and covers the scanner, centered: a browser that draws the image whole
+   inside it still fills the screen. It is not seen until it has a frame of that size. */
+.t-scanner>.cam{overflow:hidden;container-type:size}
+.t-scanner>.cam>video{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:0;transition:opacity var(--motion-base) ease-out}
+/* Until its frames tell the shape of the camera the video is a point: a point keeps it drawn, so every browser loads the camera, and whatever
+   Safari on an iPhone draws there is not seen. Then it leaves the page for a moment, so its layer is born again in its final box */
+.t-scanner:not([style*="--t-cam"])>.cam>video{width:1px;height:1px}
+.t-scanner.is-rebuilding>.cam>video{display:none}
+.t-scanner[style*="--t-cam"]>.cam>video{width:max(100cqw,100cqh * var(--t-cam,1));height:max(100cqh,100cqw / var(--t-cam,1))}
+.t-scanner.is-live>.cam>video{opacity:1}
+@media (prefers-reduced-motion:reduce){.t-scanner>.cam>video{transition:none}}
 .t-scanner.is-dim>.cam::after{content:"";position:absolute;inset:0;background:rgba(20,18,16,.45)}
 .t-scanner-top{position:absolute;left:16px;right:16px;top:16px;display:flex;justify-content:space-between;z-index:2}
 .t-scanner-top>.t-iconbtn{width:44px;height:44px}

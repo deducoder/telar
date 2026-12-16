@@ -1,6 +1,6 @@
 <script lang="ts">
 	import '../shared/hold.js';
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import Layer from '../Layer/Layer.svelte';
 	import { createDetector, type Detector } from './scanner-detect';
 
@@ -65,6 +65,12 @@
 	let video = $state<HTMLVideoElement>();
 	let stream: MediaStream | undefined;
 	let track: MediaStreamTrack | undefined;
+	// The image is shown in a box of the camera's shape that covers the scanner, once it has a frame. Safari on an iPhone draws the video in a layer
+	// of its own that shows its first frames unrotated and keeps for a moment the box it was born with: the video starts as a point, and once its
+	// frames tell the shape of the camera it leaves the page for a moment (`rebuilding`), so its layer is born again in the final box with turned frames
+	let live = $state(false);
+	let ratio = $state<number>();
+	let rebuilding = $state(false);
 
 	function stop() {
 		stream?.getTracks().forEach((t) => t.stop());
@@ -97,10 +103,33 @@
 		};
 	});
 
+
 	$effect(() => {
 		if (status === 'ready' && video && stream) {
-			video.srcObject = stream;
-			video.play?.().catch(() => {});
+			const shown = video;
+			let gone = false;
+			// Shown once the video knows the size of the camera and has a frame of it, painted in the box of its shape before it is seen
+			const frames = (count: number, then: () => void) => (count ? requestAnimationFrame(() => !gone && frames(count - 1, then)) : then());
+			const check = () => {
+				if (gone || live || rebuilding || shown.videoWidth === 0 || shown.videoHeight === 0 || shown.readyState < 2) return;
+				ratio = shown.videoWidth / shown.videoHeight;
+				rebuilding = true;
+				// Out of the page for two frames, back in its box, and seen once it has drawn there
+				frames(2, () => {
+					rebuilding = false;
+					frames(2, () => (live = true));
+				});
+			};
+			const events = ['loadedmetadata', 'loadeddata', 'resize', 'playing'];
+			events.forEach((name) => shown.addEventListener(name, check));
+			// The same stream again loads nothing new: what the video already knows is read now, outside what the effect follows
+			if (shown.srcObject !== stream) shown.srcObject = stream;
+			shown.play?.().catch(() => {});
+			untrack(check);
+			return () => {
+				gone = true;
+				events.forEach((name) => shown.removeEventListener(name, check));
+			};
 		}
 	});
 
@@ -199,7 +228,7 @@
 		{@render children?.()}
 	</Layer>
 {:else}
-	<Layer open {label} {onclose} class="t-scanner{paused ? ' is-dim' : ''}" style="position:fixed;inset:0;touch-action:none">
+	<Layer open {label} {onclose} class="t-scanner{paused ? ' is-dim' : ''}{rebuilding ? ' is-rebuilding' : ''}{live ? ' is-live' : ''}" style="position:fixed;inset:0;touch-action:none{ratio ? `;--t-cam:${ratio}` : ''}">
 		<div class="cam"><video bind:this={video} playsinline muted></video></div>
 		<div class="t-scanner-top">
 			{@render closer('t-iconbtn t-iconbtn--float')}

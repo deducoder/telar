@@ -240,3 +240,49 @@ describe('Scanner', () => {
 		expect(q('.t-empty')).not.toBeNull();
 	});
 });
+
+describe('Scanner camera size', () => {
+	/** What every video knows of its camera: its size and a frame (2), or nothing yet (0). */
+	function sized(readyState: number) {
+		const proto = HTMLVideoElement.prototype as unknown as Record<string, unknown>;
+		const known = readyState >= 1;
+		for (const [key, value] of Object.entries({ readyState, videoWidth: known ? 640 : 0, videoHeight: known ? 480 : 0 })) Object.defineProperty(proto, key, { configurable: true, get: () => value });
+		return () => ['readyState', 'videoWidth', 'videoHeight'].forEach((key) => delete proto[key]);
+	}
+	const scanner = () => q<HTMLElement>('.t-scanner')!;
+
+	it('measures a video that already knows the size of its camera when it gets the stream, with no event to come, and shows it', async () => {
+		const restore = sized(2);
+		try {
+			render();
+			await settle();
+			expect(scanner().style.getPropertyValue('--t-cam')).toBe(String(640 / 480));
+			await vi.advanceTimersByTimeAsync(100);
+			flushSync();
+			expect(scanner().classList.contains('is-live')).toBe(true);
+		} finally {
+			restore();
+		}
+	});
+
+	it('waits for the size of the camera and its first frame before it shows the video', async () => {
+		let restore = sized(0);
+		try {
+			render();
+			await settle();
+			await vi.advanceTimersByTimeAsync(100);
+			flushSync();
+			expect(scanner().style.getPropertyValue('--t-cam')).toBe('');
+			expect(scanner().classList.contains('is-live')).toBe(false);
+			restore();
+			restore = sized(2);
+			video().dispatchEvent(new Event('loadeddata'));
+			await vi.advanceTimersByTimeAsync(100);
+			flushSync();
+			expect(scanner().style.getPropertyValue('--t-cam')).toBe(String(640 / 480));
+			expect(scanner().classList.contains('is-live')).toBe(true);
+		} finally {
+			restore();
+		}
+	});
+});

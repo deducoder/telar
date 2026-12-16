@@ -55,6 +55,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: el cuerpo empezaba justo donde empieza su primera pieza y recorta lo que sale de él, así que el contorno de foco de esa pieza (un botón, una carga, el marco de `CropFrame`) se cortaba arriba.
   - Después: el cuerpo deja un espacio de 4 antes de su primera pieza y sube 4 con su margen. El contorno se ve entero y nada se mueve: la primera pieza sigue a 16 de la cabeza. Es un espacio y no un relleno, como el de su final: lo que el producto pega arriba del cuerpo (`position: sticky; top: 0`) se queda en su mismo borde.
   - Revisa: quita el margen o el `padding` de arriba que el producto le haya puesto a la primera pieza de una hoja para que su contorno no se cortara.
+- `Scanner` muestra la cámara solo cuando ya llena la pantalla.
+  - Antes: en un iPhone, la imagen de la cámara se veía unos 0.3 segundos entera, con barras oscuras arriba y abajo, y luego saltaba a llenar la pantalla.
+  - Después: mientras la cámara no manda su primer cuadro se ve el fondo del escáner con el marco y los botones; la imagen aparece ya llenando la pantalla, con un fundido corto (sin él con movimiento reducido), en una caja de la forma de la cámara que cubre el escáner, centrada.
+  - Revisa: si el producto pone algo propio sobre el video del escáner o le cambia el tamaño, que siga en su lugar con la caja nueva, que puede ser más grande que la pantalla.
 
 ### Breaking
 

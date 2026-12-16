@@ -42,6 +42,7 @@ Pantalla completa que lee un QR con la cámara trasera, con una salida para escr
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Scanner.svelte.test.ts` | la cámara, la lectura, la pausa, la linterna y el cierre (jsdom) |
+| `tests/Scanner.svelte.test.ts` | la cámara, su tamaño antes de mostrarla, la lectura, la pausa, la linterna y el cierre (jsdom) |
 | `tests/scanner-detect.test.ts` | la detección con y sin `BarcodeDetector` |
-| `tests/Scanner.browser.test.ts` | cerrar deslizando con el dedo |
+| `tests/Scanner.browser.test.ts` | cerrar deslizando con el dedo y, mientras la cámara no manda cuadros, el fondo con el marco y los botones, con el video como un punto que no se ve |
+| `tests/ScannerCamera.browser.test.ts` | el video, que pasa de un punto a salir de la página un momento y volver en una caja de la forma de la cámara que cubre el escáner, centrada, donde aparece con un fundido (de golpe con movimiento reducido) y ya no cambia |
