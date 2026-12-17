@@ -129,7 +129,10 @@ export function valuesWrittenByHand(root: string): string[] {
 /** Variables that the markup of a product sets inline, so no stylesheet defines them. */
 const INLINE_VARIABLES = ['--tabs', '--segs', '--shown', '--t-cols'];
 
-/** Variables that a stylesheet of `styles/` uses with no fallback and that neither `dist/tokens.css` nor the stylesheets define. */
+/**
+ * Variables that a stylesheet of `styles/` uses with no fallback and that neither `dist/tokens.css` nor the stylesheets define, by a
+ * declaration or by registering it with `@property`, which gives it its initial value.
+ */
 export function undefinedVariables(root: string): string[] {
 	const stylesheets = filesUnder(join(root, 'styles'))
 		.filter((file) => file.endsWith('.css'))
@@ -137,7 +140,7 @@ export function undefinedVariables(root: string): string[] {
 		.join('\n');
 	const tokensPath = join(root, 'dist', 'tokens.css');
 	const tokens = existsSync(tokensPath) ? readFileSync(tokensPath, 'utf8') : '';
-	const defined = new Set([...`${tokens}\n${stylesheets}`.matchAll(/(?:^|[;{\s])(--[a-z0-9-]+)\s*:/gi)].map((match) => match[1]));
+	const defined = new Set([...`${tokens}\n${stylesheets}`.matchAll(/(?:^|[;{\s])(--[a-z0-9-]+)\s*:|@property\s+(--[a-z0-9-]+)/gi)].map((match) => match[1] ?? match[2]));
 	const used = [...stylesheets.matchAll(/var\(\s*(--[a-z0-9-]+)\s*\)/gi)].map((match) => match[1]);
 	return [...new Set(used)].filter((name) => !defined.has(name) && !INLINE_VARIABLES.includes(name)).sort();
 }

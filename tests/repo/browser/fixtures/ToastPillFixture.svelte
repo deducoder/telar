@@ -14,6 +14,7 @@
 		<div class="t-notice t-notice--{tone} t-toast" id="toast-{tone}" role="status">
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={check} /></svg>
 			<span>{text}</span>
+			<i class="t-toast-end" aria-hidden="true"></i><i class="t-toast-mid" aria-hidden="true"></i><i class="t-toast-end" aria-hidden="true"></i>
 		</div>
 	{/each}
 </div>
