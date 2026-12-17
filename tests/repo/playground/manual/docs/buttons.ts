@@ -60,7 +60,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Text button placement",
 			blocks: [
-				{ type: 'text', text: "Un botón de texto va donde dice sobre qué actúa. Alineado, con <code>t-btn--flush</code>: corre su caja 12 hacia fuera, así su letra o su ícono empiezan donde empieza el texto, y el toque sigue midiendo 44. Centrado, con <code>t-btn--center</code>, en un bloque o en una columna." },
+				{ type: 'text', text: "Un botón de texto va donde dice sobre qué actúa. Alineado, con <code>t-btn--flush</code>: su caja, la que pinta al presionarlo, empieza donde empieza el texto, y el toque mide 44; su letra o su ícono quedan adentro, nunca su fondo afuera. Centrado, con <code>t-btn--center</code>, en un bloque o en una columna." },
 				{ type: 'demo', id: "text-button-aligned", piece: "Button", caption: "Alineado: actúa sobre la dirección de arriba." },
 				{ type: 'demo', id: "text-button-centered", piece: "Button", caption: "Centrado: va solo al final y actúa sobre todo el detalle." },
 				{ type: 'rules', items: ["Si actúa sobre lo que tiene arriba, se alinea con ese texto: «Ver ubicación» bajo una dirección, «Quitar» bajo el campo que quita.", "Si va solo al final y actúa sobre toda la pantalla, va centrado, como la acción de cierre de una hoja.", "Nunca la letra corrida hacia dentro del texto sobre el que actúa.", "Nunca un botón de texto suelto alineado a la izquierda al final de una pantalla."] },
