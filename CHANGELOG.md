@@ -36,6 +36,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: subía 6 y se corría 10 hacia fuera, y su fondo al presionarlo se salía del contenido de la tarjeta.
   - Después: su caja, la que pinta al presionarlo, empieza arriba y termina a la derecha del contenido; su ícono queda 10 más adentro y 6 más abajo.
   - Revisa: las cabeceras de tarjeta del producto que alineaban algo con ese ícono.
+- El botón de ícono al final de una fila de datos (`t-dl-row`), como el que quita lo que se eligió, queda dentro de la fila.
+  - Antes: se corría 12 hacia fuera para que su ícono quedara en la columna de las flechas de las filas de enlace, y su fondo al presionarlo se salía de la fila.
+  - Después: su caja, la que pinta al presionarlo, termina en el borde del contenido de la fila; su ícono queda 12 más adentro que esas flechas.
+  - Revisa: las filas del producto que alineaban algo con ese ícono.
 
 ### Breaking
 
