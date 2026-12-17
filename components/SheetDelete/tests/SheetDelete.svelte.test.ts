@@ -45,7 +45,7 @@ describe('SheetDelete', () => {
 		expect(dialog()!.querySelector('h4')!.textContent).toBe('Delete Section one?');
 		expect(dialog()!.querySelector('p')!.textContent).toBe('It is gone for good.');
 		expect([...dialog()!.querySelectorAll('.t-decide > button')].map((b) => [b.textContent, b.className])).toEqual([
-			['Cancelar', 't-btn t-btn--text'],
+			['Cancelar', 't-btn t-btn--secondary'],
 			['Delete', 't-btn t-btn--destructive']
 		]);
 	});
@@ -59,7 +59,7 @@ describe('SheetDelete', () => {
 	it('closes with Cancel and deletes nothing', () => {
 		const { onconfirm } = show();
 		tap(action());
-		tap(dialog()!.querySelector<HTMLElement>('.t-decide > .t-btn--text')!);
+		tap(dialog()!.querySelector<HTMLElement>('.t-decide > .t-btn--secondary')!);
 		expect(dialog()).toBeNull();
 		expect(onconfirm).not.toHaveBeenCalled();
 	});

@@ -6,7 +6,7 @@ afterAll(closeHarness);
 const layers = [
 	{ name: 'sheet', open: '#open-sheet', first: '.t-sheet-head button' },
 	{ name: 'dialog', open: '#open-dialog', first: '.t-dialog .t-btn--primary' },
-	{ name: 'destructive dialog', open: '#open-destructive', first: '.t-dialog .t-btn--text' },
+	{ name: 'destructive dialog', open: '#open-destructive', first: '.t-dialog .t-btn--secondary' },
 	{ name: 'action sheet', open: '#open-actions', first: '.t-actsheet [data-initial]' }
 ];
 
@@ -81,12 +81,12 @@ describe('a sheet that is open when the page loads', () => {
 });
 
 describe('the destructive dialog', () => {
-	it('keeps Cancel focused as a text button, with no ring until the keyboard is used', async () => {
+	it('keeps Cancel focused as a secondary button, with no ring until the keyboard is used', async () => {
 		const page = await openFixture('FocusFixture', { touch: true });
 		try {
-			await open(page, 'tap', '#open-destructive', '.t-dialog .t-btn--text');
+			await open(page, 'tap', '#open-destructive', '.t-dialog .t-btn--secondary');
 			const before = await ring(page);
-			expect(before.is).toContain('t-btn--text');
+			expect(before.is).toContain('t-btn--secondary');
 			expect(before.drawn).toBe(false);
 			await page.raw.keyboard.press('Shift');
 			expect((await ring(page)).drawn).toBe(true);

@@ -8,7 +8,7 @@
 	</div>
 	<div style="display:flex;flex-direction:column;gap:8px">
 		<div class="t-decide">
-			<button class="t-btn t-btn--text">Prefiero hacerlo después</button>
+			<button class="t-btn t-btn--secondary">Entrar con otra cuenta</button>
 			<button class="t-btn t-btn--primary">Continuar con mi cuenta</button>
 		</div>
 		<span class="t-help">Apiladas · una etiqueta no cabe, el siguiente paso arriba</span>

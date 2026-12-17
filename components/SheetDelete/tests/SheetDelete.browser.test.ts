@@ -32,7 +32,7 @@ for (const theme of behaviorThemes) {
 				expect(found.onTop).toBe(true);
 				expect(found.answers.map(([text]) => text)).toEqual(['Cancelar', 'Eliminar']);
 				expect(found.answers[0][1]).toBe(found.answers[1][1]);
-				await page.raw.click('.t-dialog:not([popover]) .t-decide > .t-btn--text');
+				await page.raw.click('.t-dialog:not([popover]) .t-decide > .t-btn--secondary');
 				await page.raw.locator('.t-dialog:not([popover])').waitFor({ state: 'detached' });
 				expect(await page.raw.locator('.t-sheet').count()).toBe(1);
 				expect(await page.raw.inputValue('#name')).toBe('Sección uno');
@@ -97,7 +97,7 @@ describe('SheetDelete on a page without JavaScript', () => {
 			expect(await shown()).toBe(true);
 			const found = await page.evaluate(confirmation);
 			expect([found.onTop, found.answers[0][1] === found.answers[1][1]]).toEqual([true, true]);
-			await page.click('[popover] .t-btn--text');
+			await page.click('[popover] .t-btn--secondary');
 			expect(await shown()).toBe(false);
 			await page.click('.t-sheet-delete > button');
 			await Promise.all([page.waitForNavigation(), page.click('[popover] .t-btn--destructive')]);

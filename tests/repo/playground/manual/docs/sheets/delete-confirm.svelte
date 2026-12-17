@@ -28,7 +28,7 @@
 			<h4>¿Eliminar Sección uno?</h4>
 			<p>Se elimina para siempre. Los elementos que tenga se quedan sin sección.</p>
 			<div class="t-decide">
-				<button class="t-btn t-btn--text">Cancelar</button>
+				<button class="t-btn t-btn--secondary">Cancelar</button>
 				<button class="t-btn t-btn--destructive">Eliminar</button>
 			</div>
 		</div>

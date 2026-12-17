@@ -69,7 +69,7 @@
 			<p id="{uid}-pmessage">{confirm.message}</p>
 			<div class="t-decide">
 				<!-- svelte-ignore a11y_autofocus -->
-				<button type="button" class="t-btn t-btn--text" popovertarget="{uid}-confirm" popovertargetaction="hide" autofocus>{cancelLabel}</button>
+				<button type="button" class="t-btn t-btn--secondary" popovertarget="{uid}-confirm" popovertargetaction="hide" autofocus>{cancelLabel}</button>
 				<button bind:this={answer} type="submit" class="t-btn t-btn--destructive" {formaction} {formmethod} formnovalidate>{confirm.confirmLabel}</button>
 			</div>
 		</div>

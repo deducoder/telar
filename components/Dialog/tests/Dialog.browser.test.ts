@@ -31,16 +31,16 @@ describe('the answers of a Dialog', () => {
 	it('go side by side with the same width: the other answer at the left, the one that confirms at the right', async () => {
 		const { content, buttons } = await read('pair');
 		const [other, confirm] = buttons;
-		expect([other.text, other.kind, confirm.text, confirm.kind]).toEqual(['Ahora no', 't-btn--text', 'Publicar', 't-btn--primary']);
+		expect([other.text, other.kind, confirm.text, confirm.kind]).toEqual(['Ahora no', 't-btn--secondary', 'Publicar', 't-btn--primary']);
 		expect(other.width).toBe(confirm.width);
 		expect(Math.round(other.top)).toBe(Math.round(confirm.top));
 		expect(other.right).toBeLessThan(confirm.left);
 		expect([Math.round(other.left), Math.round(confirm.right)]).toEqual([Math.round(content.left), Math.round(content.right)]);
 	});
 
-	it('confirm something destructive in the danger color with the other as text, both of the same width', async () => {
+	it('confirm something destructive in the danger color with the other as secondary, both of the same width', async () => {
 		const [other, confirm] = (await read('destructive')).buttons;
-		expect([other.kind, confirm.kind]).toEqual(['t-btn--text', 't-btn--destructive']);
+		expect([other.kind, confirm.kind]).toEqual(['t-btn--secondary', 't-btn--destructive']);
 		expect(other.width).toBe(confirm.width);
 	});
 

@@ -36,7 +36,7 @@ describe('dialog movement of the canvas', () => {
 		try {
 			await page.raw.click('#open-dialog');
 			await settle(page, '.t-dialog');
-			const all = (await page.raw.evaluate(playing(`() => document.querySelector('.t-dialog .t-btn--text').click()`))) as Playing[];
+			const all = (await page.raw.evaluate(playing(`() => document.querySelector('.t-dialog .t-btn--secondary').click()`))) as Playing[];
 			expect(panelOf(all, 't-dialog')?.duration).toBe(200);
 			expect(transforms(panelOf(all, 't-dialog'))).not.toContain('translate');
 			expect(panelOf(all, 't-veil')?.duration).toBe(200);

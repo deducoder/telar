@@ -23,6 +23,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: cada opción era una caja suelta (`t-choice`) con el cuadro a la izquierda, 52 de alto y 8 entre cajas; la elegida llevaba un anillo del acento.
   - Después: las opciones son filas (`t-line`) de un grupo (`t-group`), de 48 de alto y separadas por una línea, con el nombre a la izquierda y el cuadro a la derecha. La hoja que se abre con más de seis opciones las muestra igual. El `detail` de una opción va en una segunda línea, debajo de su nombre, y ya no a la derecha.
   - Revisa: lo que el producto busque en las opciones de `MultiChoice` por `t-choice` o por `.x`, el largo de cada `detail`, que ahora puede partirse en dos renglones, y el espacio de las pantallas que lo usan.
+- El par de decisiones responde con una primaria, o destructiva, y una secundaria.
+  - Antes: «Cancelar» de `Dialog`, de la confirmación de `SheetDelete` y de la de `SidePanel` era un botón de texto (`t-btn--text`), y el manual dejaba una terciaria como la otra respuesta.
+  - Después: esa respuesta es una secundaria (`t-btn--secondary`), con su contorno, lado a lado y apilada. Posponer o saltar no es una respuesta del par: va como botón de texto centrado (`t-btn--center`) debajo de una sola primaria.
+  - Revisa: lo que el producto busque en esas confirmaciones por `t-btn--text`, y sus propios pares de decisiones que respondan con un botón de texto.
 
 ### Breaking
 

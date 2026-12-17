@@ -10,9 +10,9 @@
 			'Long message'
 		],
 		checks: {
-			'Confirmation': '.t-dialog[role="alertdialog"] .t-decide > .t-btn--text + .t-btn--primary[data-initial]',
-			'Destructive': '.t-dialog .t-decide > .t-btn--text[data-initial] + .t-btn--destructive:not([data-initial])',
-			'Stacked': '.t-dialog .t-decide > .t-btn--text + .t-btn--destructive',
+			'Confirmation': '.t-dialog[role="alertdialog"] .t-decide > .t-btn--secondary + .t-btn--primary[data-initial]',
+			'Destructive': '.t-dialog .t-decide > .t-btn--secondary[data-initial] + .t-btn--destructive:not([data-initial])',
+			'Stacked': '.t-dialog .t-decide > .t-btn--secondary + .t-btn--destructive',
 			'One answer': '.t-dialog .t-decide > .t-btn--primary:only-child',
 			'Long message': '.t-dialog p'
 		},

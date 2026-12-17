@@ -56,7 +56,7 @@
 		{#if cancelLabel}
 			<button
 				type="button"
-				class="t-btn t-btn--text"
+				class="t-btn t-btn--secondary"
 				data-initial={destructive ? '' : undefined}
 				onclick={() => {
 					open = false;
