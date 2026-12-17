@@ -143,3 +143,28 @@ describe('the Buttons page of the manual says when a text button lines up with i
 		expect(readFileSync(file('text-button-centered'), 'utf8')).toMatch(/class="t-btn t-btn--text[^"]*t-btn--center"/);
 	});
 });
+
+describe('the decision pair of the Buttons manual answers with a primary and a secondary', () => {
+	const section = docs.sections.find((one) => one.id === 'decision-pair')!;
+	const rules = section.blocks.flatMap((block) => (block.type === 'rules' ? block.items : []));
+	const text = section.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+
+	it('says its answers are a primary, or a destructive, and a secondary, and never a tertiary', () => {
+		expect(text).toMatch(/como secundaria con su contorno, y al final el siguiente paso, como primaria, o destructiva/);
+		expect(rules.join('\n')).toMatch(/son una primaria, o destructiva, y una secundaria/);
+		expect([text, ...rules].join('\n')).not.toMatch(/terciaria/);
+	});
+
+	it('shows its stacked example with a secondary under the primary', () => {
+		const code = readFileSync(fileURLToPath(new URL('./playground/manual/docs/buttons/decision-pair.svelte', import.meta.url)), 'utf8');
+		const stacked = code.slice(code.indexOf('Entrar con otra cuenta') - 200, code.indexOf('Apiladas'));
+		expect(stacked).toMatch(/<button class="t-btn t-btn--secondary">Entrar con otra cuenta<\/button>\s*<button class="t-btn t-btn--primary">Continuar con mi cuenta<\/button>/);
+	});
+
+	it('says as a Not this that postponing is not an answer of the pair, but a centered text button under one primary', () => {
+		const not = rules.find((rule) => rule.startsWith('Not this'));
+		expect(not).toMatch(/posponer o saltar/);
+		expect(not).toMatch(/centrado \(<code>t-btn--center<\/code>\) debajo de una sola primaria/);
+	});
+});
+
