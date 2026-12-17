@@ -233,14 +233,15 @@ describe('README says how to import each component and which texts the product p
 		for (const name of classes) expect(pieces, name).toContain(name);
 	});
 
-	it('explains the small Stepper removal with Undo and the Toast durations', () => {
+	it('explains the small Stepper removal with the place it leaves, and a Toast that only confirms in 4 s', () => {
 		expect(entry('Stepper')).toMatch(/onremove/);
-		expect(entry('Stepper')).toMatch(/Deshacer|undo/i);
-		expect(entry('Toast')).toMatch(/4 s/);
-		expect(entry('Toast')).toMatch(/6 s/);
+		expect(entry('Stepper')).toMatch(/RemovedPlace/);
+		expect(entry('Toast')).toMatch(/4 s, siempre/);
+		expect(entry('Toast')).toMatch(/no lleva acción/);
+		expect(entry('Toast')).not.toMatch(/undoLabel|onundo|6 s/);
 	});
 
-	it('explains the Toast gestures of the phone: hold, drag up, accept and reduced motion', () => {
+	it('explains the Toast gestures of the phone: hold, drag up, dismiss and reduced motion', () => {
 		const toast = entry('Toast');
 		expect(toast).toMatch(/mantener presionado/i);
 		expect(toast).toMatch(/is-held/);
@@ -251,7 +252,7 @@ describe('README says how to import each component and which texts the product p
 		expect(toast).toMatch(/0\.5 px\/ms/);
 		expect(toast).toMatch(/--spring/);
 		expect(toast).toMatch(/--motion-exit/);
-		expect(toast).toMatch(/aceptar lo hecho/);
+		expect(toast).toMatch(/Quitarlo con el gesto llama a `ondismiss`/);
 		expect(toast).toMatch(/movimiento reducido/i);
 	});
 

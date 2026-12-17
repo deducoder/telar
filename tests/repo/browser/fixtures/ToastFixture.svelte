@@ -2,7 +2,7 @@
 	import Toast from '../../../../components/Toast/Toast.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
-	const toast = { id: 1, tone: 'info' as const, text: 'Item removed', undoLabel: 'Undo', onundo: () => {} };
+	const toast = { id: 1, tone: 'info' as const, text: 'Item removed' };
 </script>
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:400px">

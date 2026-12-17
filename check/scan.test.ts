@@ -211,3 +211,30 @@ describe('telar-check finds the solid icon button of a product, removed in v0.11
 		]);
 	});
 });
+
+describe('telar-check finds the undo of a toast, removed in v0.13.0', () => {
+	const telar = () => loadNames(join(import.meta.dirname, '..'));
+
+	it('finds undoLabel and onundo in the message of a toast, on one line or on several, and not in RemovedPlace', async () => {
+		const uses = await found(
+			{
+				'src/a.svelte':
+					"<script>\n\tlet toast = $state(null);\n\tconst undo = () => (toast = { id: 1, tone: 'ok', text: 'Quitado', undoLabel: 'Deshacer', onundo: () => { back(); } });\n\tconst other = () => {\n\t\ttoast = {\n\t\t\tid: 2,\n\t\t\ttone: 'info',\n\t\t\ttext: 'Archivado',\n\t\t\tonundo: restore\n\t\t};\n\t};\n</script>\n<RemovedPlace name=\"Uno\" undoLabel=\"Deshacer\" undoName=\"Deshacer quitar Uno\" removedLabel=\"Quitado\" onundo={restore} />\n"
+			},
+			telar()
+		);
+		expect(uses.map((use) => use.split(' ').slice(0, 2).join(' '))).toEqual(['src/a.svelte:3 Toast.undoLabel', 'src/a.svelte:3 Toast.onundo', 'src/a.svelte:9 Toast.onundo']);
+		expect(uses[0]).toMatch(/is removed in v0\.13\.0: use RemovedPlace/);
+	});
+
+	it('finds the action of the toast helper in the tests of a product, and not an action of its own', async () => {
+		const uses = await found(
+			{
+				'tests/a.test.ts': "import { toast } from 'telar/testing';\nconst told = toast(page);\nawait told.shown();\nawait told.action();\nawait toast(page).action();\n",
+				'tests/b.test.ts': "import { menu } from './menu';\nawait menu(page).action();\n"
+			},
+			telar()
+		);
+		expect(uses.map((use) => use.split(' ').slice(0, 2).join(' '))).toEqual(['tests/a.test.ts:4 ToastHelper.action', 'tests/a.test.ts:5 ToastHelper.action']);
+	});
+});

@@ -1,32 +1,8 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
-import { atRest, closeHarness, openFixture, behaviorThemes } from '../../../tests/repo/browser/harness';
+import { atRest, closeHarness, openFixture } from '../../../tests/repo/browser/harness';
 
 afterAll(closeHarness);
-
-for (const theme of behaviorThemes) {
-	describe(`Toast with Deshacer (${theme})`, () => {
-		it('draws the action as an underlined text button with the rule of 07 Feedback', async () => {
-			const page = await openFixture('ToastFixture', { theme, width: 360, height: 400 });
-			try {
-				await page.raw.waitForSelector('.t-toast button');
-				const undo = await page.style('.t-toast button', ['paddingLeft', 'paddingRight', 'marginRight', 'textDecorationLine', 'textDecorationThickness', 'textUnderlineOffset']);
-				expect(undo).toEqual({
-					paddingLeft: '12px',
-					paddingRight: '12px',
-					marginRight: '0px',
-					textDecorationLine: 'underline',
-					textDecorationThickness: '1px',
-					textUnderlineOffset: '4px'
-				});
-				expect(await page.raw.locator('.t-toast button.t-btn.t-btn--text').count()).toBe(1);
-				expect(Math.round((await page.rect('.t-toast button')).height)).toBe(44);
-			} finally {
-				await page.close();
-			}
-		});
-	});
-}
 
 describe('Toast at rest', () => {
 	// What the toast paints above its top edge, in px: the most any of its shadows rises (blur + spread - offset down). At 16 under the safe area,
