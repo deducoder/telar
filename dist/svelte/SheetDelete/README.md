@@ -7,6 +7,7 @@ Eliminar desde el final de una hoja: la acción de texto de peligro a todo el an
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `label` | `string` | obligatorio | |
+| `name` | `string` | | lo que oye un lector de pantalla cuando `label` dice solo la acción porque la hoja ya dice qué elimina: "Eliminar sección" para "Eliminar" |
 | `confirm` | `{ title, message, confirmLabel, cancelLabel? }` | obligatorio | `cancelLabel` es "Cancelar" por omisión |
 | `disabled` | `boolean` | `false` | |
 | `disabledReason` | `string` | | |

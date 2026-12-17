@@ -56,3 +56,20 @@ describe('AddButton', () => {
 		expect(document.querySelector<HTMLButtonElement>('.t-add > button')!.disabled).toBe(true);
 	});
 });
+
+describe('AddButton with a name for screen readers', () => {
+	it('shows only its action and gives screen readers the name that says what it adds, as a button and as a link', () => {
+		for (const href of [undefined, '/new']) {
+			show({ label: 'Agregar', name: 'Agregar elemento', href });
+			const add = document.querySelector('.t-add > :is(a, button)')!;
+			expect(add.textContent).toBe('Agregar');
+			expect(add.getAttribute('aria-label')).toBe('Agregar elemento');
+			document.body.innerHTML = '';
+		}
+	});
+
+	it('has no name of its own without it', () => {
+		show();
+		expect(document.querySelector('.t-add > button')!.hasAttribute('aria-label')).toBe(false);
+	});
+});

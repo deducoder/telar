@@ -18,7 +18,8 @@
 			nameLabel="Nombre"
 			moveLabel="Mover"
 			removeLabel="Quitar"
-			addLabel="Agregar tamaño"
+			addLabel="Agregar"
+			addName="Agregar tamaño"
 			help="Hasta 6."
 			max={6}
 			announce={(row, position, total) => `${row.name}, posición ${position} de ${total}`}

@@ -12,6 +12,7 @@ Lista de filas de campos que se agregan, se quitan y se ordenan: un nombre y, si
 | `moveLabel` | `string` | obligatorio | |
 | `removeLabel` | `string` | obligatorio | |
 | `addLabel` | `string` | obligatorio | |
+| `addName` | `string` | | lo que oye un lector de pantalla del botón de agregar cuando `addLabel` dice solo la acción: "Agregar tamaño" para "Agregar" |
 | `prefix` | `string` | `''` | |
 | `help` | `string` | obligatorio | |
 | `announce` | `(row: Row, position: number, total: number) => string` | obligatorio | |

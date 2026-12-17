@@ -168,3 +168,20 @@ describe('the decision pair of the Buttons manual answers with a primary and a s
 	});
 });
 
+
+describe('the Buttons page of the manual says a button does not repeat what its place already names', () => {
+	const rule = docs.rules!.find((one) => one.includes('nombra solo la acción'));
+
+	it('names only the action when its title, its section or its row already name what it acts on, with what to do and what not', () => {
+		expect(rule).toMatch(/su título, su sección o su fila ya nombran sobre qué actúa/);
+		expect(rule).toMatch(/«Quitar» en una sección de turnos, no «Quitar turno»/);
+	});
+
+	it('says a screen reader still hears what it acts on', () => {
+		expect(rule).toMatch(/lector de pantalla sí dice sobre qué actúa/);
+	});
+
+	it('says a button left alone, far from what it names, does name it', () => {
+		expect(rule).toMatch(/solo, lejos de lo que nombra, sí lo dice/);
+	});
+});
