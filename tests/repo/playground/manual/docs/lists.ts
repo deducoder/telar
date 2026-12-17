@@ -120,6 +120,16 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "removed-place",
+			level: 2,
+			title: "Removed place",
+			blocks: [
+				{ type: 'text', text: "Lo que se quita de una lista o de una cuadrícula deja su lugar, del mismo tamaño y forma, con lo quitado atenuado y Deshacer, para que la persona vea qué quitó y lo regrese ahí mismo. Con <code>RemovedPlace</code>." },
+				{ type: 'demo', id: "removed-place", piece: "RemovedPlace", caption: "Quita una fila o una tarjeta desde su menú: queda su lugar con Deshacer 8 s, o hasta que quitas otra de su lista o sales de la pantalla; entonces lo que sigue se desliza a su lugar." },
+				{ type: 'rules', items: ["Lo que se quita de una lista o de una cuadrícula deja su lugar con Deshacer (<code>RemovedPlace</code>), nunca un aviso con acción: el lugar se cierra solo a los 8 s, con el tiempo detenido mientras el dedo o el foco están en la lista, y también cuando se quita otra cosa o se sale de la pantalla.", "Hay un lugar a la vez en cada lista, el de lo último que se quitó: quitar otra cosa de la lista cierra el anterior, y lo demás se reacomoda llevando consigo el lugar nuevo.", "El lugar conserva la estructura de lo quitado, sea fila o tarjeta: solo cambian el relleno, que se va, y la línea, que se vuelve punteada; todo lo quitado queda atenuado, también la foto, sin ocultar nada.", "Deshacer es una terciaria chica con su caja en el borde del contenido; en una tarjeta, centrada sobre la foto. El lector de pantalla oye «Deshacer quitar» con el nombre de lo quitado.", "Lo que se quita deslizando ya confirma con su gesto y no deja lugar; lo que cambia sin irse, como un interruptor, se regresa con su mismo control."] },
+			]
+		},
+		{
 			id: "section-head",
 			level: 2,
 			title: "Section head",

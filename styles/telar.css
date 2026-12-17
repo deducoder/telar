@@ -1093,6 +1093,13 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
    description stays under the name, two lines at most, and what is left goes above the price */
 .t-cardgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .t-cardgrid>.t-card--sell>h4{min-height:0}
+/* The place a removed row or card leaves (RemovedPlace): its own size, shape and structure, only its fill and its line change; what was removed dimmed and Deshacer. In a row Deshacer takes more room than a menu: what was removed stays on one line and is cut, so the place keeps the height of its row */
+.t-removed{position:relative;background:transparent;outline:1.5px dashed var(--line-strong);outline-offset:-1.5px}
+.t-removed>:not(.t-removed-undo,.t-removed-over,.t-removed-said){opacity:.4}
+.t-row.t-removed>.t-removed-undo{flex:none}
+.t-row.t-removed>span:not([class]){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-row.t-removed>span:not([class])>small{display:block;overflow:hidden;text-overflow:ellipsis}
+.t-removed-over{position:absolute;inset:8px 8px auto;aspect-ratio:1;display:grid;place-items:center}
 :is(.t-cardgrid,.t-cardrow)>.t-card--sell>.t-card-desc{-webkit-line-clamp:2}
 :is(.t-cardgrid,.t-cardrow)>.t-card--sell>.t-card-foot-sell{margin-top:auto}
 :is(.t-cardgrid,.t-cardrow)>.t-card--sell>:is(h4,.t-card-desc):nth-last-child(2){margin-bottom:8px}
