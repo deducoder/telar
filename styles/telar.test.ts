@@ -153,6 +153,10 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-sheet--detail>.t-sheet-head{margin-bottom:8px}');
 	});
 
+	it('shows the price of a detail large in the text type with tabular figures', () => {
+		expect(css).toContain('.t-detail-price b{font:500 24px/32px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text)}');
+	});
+
 	it('reads a place small and puts its two actions under it as a pair of small tertiaries, 12 below', () => {
 		expect(css).toContain('.t-place{display:flex;flex-direction:column;gap:12px}');
 		expect(css).toContain('.t-place-text{display:flex;flex-direction:column;font:400 15px/22px var(--font-text)}');

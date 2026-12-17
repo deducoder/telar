@@ -90,6 +90,7 @@
 	"t-desk": "public",
 	"t-desk-head": "public",
 	"t-desk-main": "public",
+	"t-detail-price": "public",
 	"t-dialog": "public",
 	"t-dialog--view": "public",
 	"t-disc": "public",

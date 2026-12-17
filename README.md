@@ -949,6 +949,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Pill | `t-pill`, `t-pills--scroll`, `t-pills--follow` |
 | Row that sells | `t-row--sell`, `t-row-b`, `t-row-n`, `t-row-tags`, `t-row-price`, `t-thumb-empty`, `t-iconbtn--primary` |
 | Photo card that sells | `t-card--sell`, `t-card-ph`, `t-card-tag`, `t-card-foot-sell`, `t-card-price`, `t-card-desc` |
+| Price of a detail | `t-detail-price` |
 | Grid of selling cards | `t-cardgrid` |
 | Large photo card | `t-card--wide`, `t-card-plate` |
 | Featured photo card | `t-card--feature` |
@@ -966,6 +967,8 @@ El marco de una pantalla de pestaña (`t-screen`, 06 Navigation, "Tab screen") e
 Las dos acciones de una página van en una sola pastilla a la derecha de su cabecera (`t-headpill`, 06 Navigation, "Header actions"): un `div.t-headpill` con `role="group"` y sus dos `button.t-iconbtn.t-iconbtn--plain`, sin línea en medio: la pastilla pone el fondo y cada mitad, sin fondo propio, mide 48 × 44. A la izquierda va lo de más valor de la página, lo que más se repite o lo que crea; a la derecha, la alternativa: ⋮ con las opciones de la página (el disparador de `ActionSheet`, con `triggerClass="t-iconbtn t-iconbtn--plain"`: en el teléfono abre la hoja desde abajo y en una pantalla ancha, un menú), buscar o los ajustes de la página. Cada mitad responde sola al pasar y al tocar, como un botón de ícono suelto. El componente `HeadPill` dibuja este marcado con el nombre del grupo y sus acciones. Con una sola acción, el botón va solo, sin pastilla. Dónde van los ajustes se decide al diseñar la página: si la cosa puede ser varias, sus ajustes van en cada una desde la primera, y la cabecera es para lo de la página. Un título largo se corta con «…» antes de que la pastilla se mueva o se encoja.
 
 Eliminar va al final del cuerpo de una hoja (`t-sheet-delete`, 05b Sheets, "Delete at the end"): un `div.t-sheet-delete` como lo último del cuerpo, con un `t-btn t-btn--text t-btn--danger t-btn--block` 24 debajo de lo de arriba, y que abre la confirmación. Si no se puede eliminar, el botón lleva `disabled`, queda a la mitad, y debajo va su razón en una `t-help` centrada, ligada con `aria-describedby`.
+
+El precio del detalle de un elemento (`t-detail-price`) se lee grande: un `p.t-detail-price` con el precio en un `b`, en la letra del texto a 24 y con números tabulares. Sin descuento va solo.
 
 El lugar a donde va algo (`t-place`, 09b Detail sheet, "Place") se lee como información: un `div.t-place` con un `div.t-place-text` que lleva la dirección en un `span` (15/22) y, en `small` (13/18, muted), su referencia y su número, sin enlaces. Debajo, a 12, «Llamar» y «Ver ubicación» van en un `t-decide` como `a.t-btn.t-btn--text.t-btn--small` con su ícono a 20: terciarias del mismo ancho y de 44 de alto, porque la hoja ya tiene su primaria y su secundaria en sus decisiones. Si falta el teléfono o la ubicación, el botón que queda va a todo el ancho; sin los dos, no se escribe el `t-decide`. Sin referencia no se escribe su línea: nunca «Sin referencia». Nunca la dirección como enlace a la ubicación, ni las dos acciones cargadas a la izquierda, ni llamar y ubicación como botones de ícono.
 

@@ -12,7 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
-- Nada todavía.
+- `t-detail-price`: el precio del detalle de un elemento se lee grande, a 24 y con números tabulares.
 
 ### Changed
 
