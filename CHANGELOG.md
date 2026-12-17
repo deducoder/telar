@@ -48,6 +48,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: se corrían 10 hacia fuera para que el primer ícono quedara en la columna, y su fondo al presionarlo se salía.
   - Después: la caja del primero, la que pinta al presionarlo, empieza en el borde de la columna; los íconos quedan 10 más adentro.
   - Revisa: lo que el producto alinee con esos íconos.
+- El pie ancho (`t-foot--wide`) en un teléfono.
+  - Antes: a 390 repartía sus columnas como en escritorio, partía el nombre y la frase casi letra por letra, cortaba el horario y encogía las redes a 24.
+  - Después: debajo de 1024 se apila como el pie de una columna; en escritorio no cambia.
+  - Revisa: nada, si el pie ancho solo se usaba en escritorio.
 
 ### Breaking
 
