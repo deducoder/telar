@@ -24,6 +24,7 @@
 	"t-btn--danger": "public",
 	"t-btn--destructive": "public",
 	"t-btn--float": "public",
+	"t-btn--flush": "public",
 	"t-btn--icon": "public",
 	"t-btn--primary": "public",
 	"t-btn--secondary": "public",

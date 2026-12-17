@@ -32,6 +32,7 @@
 			'Primary block',
 			'Small',
 			'With icon',
+			'Text aligned',
 			'Hierarchies'
 		],
 		checks: {
@@ -64,6 +65,7 @@
 			'Primary block': 'button.t-btn--block',
 			'Small': 'button.t-btn--small',
 			'With icon': 'button.t-btn--icon .t-ico',
+			'Text aligned': 'button.t-btn--text.t-btn--flush',
 			'Hierarchies': '[data-hierarchy="tertiary"]'
 		}
 	};
@@ -104,6 +106,7 @@
 <State name="Primary block"><button type="button" class="t-btn t-btn--primary t-btn--block">Guardar cambios</button></State>
 <State name="Small"><button type="button" class="t-btn t-btn--secondary t-btn--small">Ver detalle</button></State>
 <State name="With icon"><button type="button" class="t-btn t-btn--primary t-btn--icon"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg>Agregar elemento</button></State>
+<State name="Text aligned"><div><p style="margin:0">Calle Uno 210, Centro</p><button type="button" class="t-btn t-btn--text t-btn--flush">Quitar</button></div></State>
 <State name="Hierarchies">
 	<div style="display:flex;flex-direction:column;gap:12px">
 		{#each Object.entries(HIERARCHIES) as [name, modifier] (name)}
