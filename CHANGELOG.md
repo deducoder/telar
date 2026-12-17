@@ -8,6 +8,27 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 `tests/repo/api.test.ts` compara lo público con el último tag y falla si algo se quitó o cambió de tipo sin estar en Breaking, o si se quitó sin haber estado antes en Deprecated.
 
+## Unreleased
+
+### Added
+
+- Nada todavía.
+
+### Changed
+
+- `MultiChoice` muestra sus opciones como filas de un mismo grupo, con el cuadro a la derecha.
+  - Antes: cada opción era una caja suelta (`t-choice`) con el cuadro a la izquierda, 52 de alto y 8 entre cajas; la elegida llevaba un anillo del acento.
+  - Después: las opciones son filas (`t-line`) de un grupo (`t-group`), de 48 de alto y separadas por una línea, con el nombre a la izquierda y el cuadro a la derecha. La hoja que se abre con más de seis opciones las muestra igual. El `detail` de una opción va en una segunda línea, debajo de su nombre, y ya no a la derecha.
+  - Revisa: lo que el producto busque en las opciones de `MultiChoice` por `t-choice` o por `.x`, el largo de cada `detail`, que ahora puede partirse en dos renglones, y el espacio de las pantallas que lo usan.
+
+### Breaking
+
+- Nada todavía.
+
+### Deprecated
+
+- Nada todavía.
+
 ## v0.12.2
 
 ### Added

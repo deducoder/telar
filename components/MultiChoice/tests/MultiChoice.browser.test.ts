@@ -22,10 +22,10 @@ describe('MultiChoice in a real browser', () => {
 		const page = await openFixture('MultiChoiceFixture', { touch: true });
 		try {
 			await page.raw.locator('.t-dl-row').tap();
-			await page.raw.locator('.t-sheet label.t-choice').first().waitFor();
-			expect(await page.raw.locator('.t-sheet label.t-choice').count()).toBe(9);
+			await page.raw.locator('.t-sheet label.t-line').first().waitFor();
+			expect(await page.raw.locator('.t-sheet .t-group[role="group"] > label.t-line:has(> input.t-check:last-child)').count()).toBe(9);
 			expect(await page.raw.locator('.t-sheet input:checked').count()).toBe(2);
-			await page.raw.locator('.t-sheet label.t-choice').nth(6).tap();
+			await page.raw.locator('.t-sheet label.t-line').nth(6).tap();
 			expect(await page.raw.locator('#value').textContent()).toBe('v2,v5,v7');
 			await page.raw.getByRole('button', { name: 'Done' }).tap();
 			await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
@@ -72,7 +72,7 @@ describe('MultiChoice in a real browser', () => {
 		try {
 			await page.raw.focus('.t-dl-row');
 			await page.raw.keyboard.press(key);
-			await page.raw.locator('.t-sheet label.t-choice').first().waitFor();
+			await page.raw.locator('.t-sheet label.t-line').first().waitFor();
 			await page.raw.waitForTimeout(400);
 			expect(await page.raw.locator('.t-sheet').count()).toBe(1);
 			expect(await page.raw.locator('.t-sheet input:checked').count()).toBe(2);
@@ -81,13 +81,139 @@ describe('MultiChoice in a real browser', () => {
 		}
 	});
 
-	it('shows plain choice rows with six options', async () => {
-		const page = await openFixture('MultiChoiceFixture', { props: { count: '6' } });
+	it('shows six options as rows of one group, the check on the right of the name and a line between rows, in light and dark', async () => {
+		for (const theme of behaviorThemes) {
+			const page = await openFixture('MultiChoiceFixture', { theme, props: { count: '6' } });
+			try {
+				expect(await page.raw.locator('.t-group > label.t-line').count(), theme).toBe(6);
+				expect(await page.raw.locator('.t-dl-row').count(), theme).toBe(0);
+				const rows = await page.raw.locator('.t-group > label.t-line').evaluateAll((all) =>
+					all.map((row) => {
+						const box = row.getBoundingClientRect();
+						const name = row.querySelector('span')!.getBoundingClientRect();
+						const check = row.querySelector('input')!.getBoundingClientRect();
+						return { height: box.height, checkRight: check.left >= name.right, checkAtEnd: Math.round(box.right - check.right), line: getComputedStyle(row).backgroundImage !== 'none' };
+					})
+				);
+				for (const [i, row] of rows.entries()) {
+					expect(row.height, `${theme} ${i}`).toBeGreaterThanOrEqual(48);
+					expect(row.checkRight, `${theme} ${i}`).toBe(true);
+					expect(row.checkAtEnd, `${theme} ${i}`).toBe(8);
+					expect(row.line, `${theme} ${i}`).toBe(i > 0);
+				}
+			} finally {
+				await page.close();
+			}
+		}
+	});
+
+	it('changes an option with a tap on its name, and draws the shape of a link row while its row is under the finger or the pointer', async () => {
+		const page = await openFixture('MultiChoiceFixture', { touch: true, props: { count: '6' } });
 		try {
-			expect(await page.raw.locator('label.t-choice').count()).toBe(6);
-			expect(await page.raw.locator('.t-dl-row').count()).toBe(0);
-			const row = await page.rect('label.t-choice');
-			expect(row.height).toBeGreaterThanOrEqual(52);
+			await page.raw.locator('label.t-line span').first().tap();
+			expect(await page.raw.locator('#value').textContent()).toBe('v1,v2,v5');
+			const looks = await page.raw.locator('.t-group').evaluate(async (group) => {
+				const [row, next] = [...group.querySelectorAll<HTMLElement>(':scope > label.t-line')].slice(1, 3);
+				const tint = (share: number) => {
+					const probe = document.createElement('i');
+					probe.style.backgroundColor = `color-mix(in srgb, var(--text) ${share}%, transparent)`;
+					group.append(probe);
+					const color = getComputedStyle(probe).backgroundColor;
+					probe.remove();
+					return color;
+				};
+				const radius = getComputedStyle(document.querySelector('.telar')!).getPropertyValue('--radius-photo').trim();
+				// The color is read once its transition ends, as the person sees it
+				const look = async (state: string) => {
+					row.classList.add(state);
+					getComputedStyle(row).backgroundColor;
+					await Promise.all(row.getAnimations().map((animation) => animation.finished));
+					const style = getComputedStyle(row);
+					const result = { background: style.backgroundColor, radius: style.borderTopLeftRadius, line: style.backgroundImage, nextLine: getComputedStyle(next).backgroundImage };
+					row.classList.remove(state);
+					return result;
+				};
+				return { cursor: getComputedStyle(row).cursor, hover: await look('is-hover'), active: await look('is-active'), tints: [tint(6), tint(12)], radius };
+			});
+			expect(looks.cursor).toBe('pointer');
+			expect(looks.hover).toEqual({ background: looks.tints[0], radius: looks.radius, line: 'none', nextLine: 'none' });
+			expect(looks.active).toEqual({ background: looks.tints[1], radius: looks.radius, line: 'none', nextLine: 'none' });
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('shows the detail of an option as a second line under its name, both from the same left edge', async () => {
+		const page = await openFixture('MultiChoiceFixture', { props: { count: '3', detail: 'Elige hasta dos' } });
+		try {
+			const [name, detail] = await page.raw.locator('label.t-line').first().evaluate((row) => {
+				const span = row.querySelector('span')!;
+				const box = (node: Node) => {
+					const range = document.createRange();
+					range.selectNodeContents(node);
+					const rect = range.getBoundingClientRect();
+					return { left: Math.round(rect.left), top: Math.round(rect.top), bottom: Math.round(rect.bottom) };
+				};
+				return [box(span.firstChild!), box(span.querySelector('small')!)];
+			});
+			expect(detail.left).toBe(name.left);
+			expect(detail.top).toBeGreaterThanOrEqual(name.bottom);
+			// A screen reader says the name and its second line as two words, not one run together
+			expect(await page.raw.getByRole('checkbox', { name: 'Uno Elige hasta dos', exact: true }).count()).toBe(1);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('turns off the row of an option that cannot be chosen: muted, with no hand and no pressed shape, a tap leaves it as it was and its second line says why', async () => {
+		const page = await openFixture('MultiChoiceFixture', { touch: true, props: { count: '3', detail: 'Ya tienes 8', off: 'true' } });
+		try {
+			const row = page.raw.locator('label.t-line').first();
+			// A finger, not the locator, which waits for a label whose control is disabled
+			const before = await page.raw.locator('#value').textContent();
+			const at = (await row.boundingBox())!;
+			await page.raw.touchscreen.tap(at.x + at.width / 2, at.y + at.height / 2);
+			expect(await page.raw.locator('#value').textContent()).toBe(before);
+			expect(await row.locator('input').isChecked()).toBe(false);
+			expect(await row.locator('small').textContent()).toBe('Ya tienes 8');
+			const look = await row.evaluate(async (row) => {
+				const muted = getComputedStyle(document.querySelector('.telar')!).getPropertyValue('--text-muted').trim();
+				const probe = document.createElement('i');
+				probe.style.color = muted;
+				row.append(probe);
+				const mutedColor = getComputedStyle(probe).color;
+				probe.remove();
+				row.classList.add('is-active');
+				getComputedStyle(row).backgroundColor;
+				await Promise.all(row.getAnimations().map((animation) => animation.finished));
+				const style = getComputedStyle(row);
+				return { color: style.color, mutedColor, cursor: style.cursor, background: style.backgroundColor };
+			});
+			expect(look.color).toBe(look.mutedColor);
+			expect(look.cursor).toBe('default');
+			expect(look.background).toBe('rgba(0, 0, 0, 0)');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('rings the whole row, and not its check alone, when the keyboard reaches an option', async () => {
+		const page = await openFixture('MultiChoiceFixture', { props: { count: '3' } });
+		try {
+			await page.raw.keyboard.press('Tab');
+			const look = await page.raw.evaluate(() => {
+				const check = document.activeElement as HTMLElement;
+				const row = check.closest('label')!;
+				const probe = document.createElement('i');
+				probe.style.boxShadow = 'inset 0 0 0 1.5px var(--line-strong)';
+				row.append(probe);
+				const ring = getComputedStyle(probe).boxShadow;
+				probe.remove();
+				return { focused: check.classList.contains('t-check'), row: getComputedStyle(row).boxShadow, ring, outline: getComputedStyle(check).outlineStyle };
+			});
+			expect(look.focused).toBe(true);
+			expect(look.row).toBe(look.ring);
+			expect(look.outline).toBe('none');
 		} finally {
 			await page.close();
 		}
@@ -113,7 +239,7 @@ describe('the section of a MultiChoice inside a sheet', () => {
 			expect(box.width).toBe(360);
 			expect(box.y).toBe(24);
 			expect(box.y + box.height).toBe(760);
-			const option = sheet.locator('label.t-choice').nth(6);
+			const option = sheet.locator('label.t-line').nth(6);
 			const done = page.raw.getByRole('button', { name: 'Done' });
 			for (const target of [option, done]) {
 				const at = (await target.boundingBox())!;
@@ -173,7 +299,7 @@ describe('the check of a section inside a form', () => {
 		const page = await openFixture('PageFormChoiceFixture', { touch: true });
 		try {
 			await page.raw.locator('.t-dl-row').tap();
-			await page.raw.locator('.t-sheet label.t-choice').first().waitFor();
+			await page.raw.locator('.t-sheet label.t-line').first().waitFor();
 			await page.raw.getByRole('button', { name: 'Done' }).tap();
 			await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
 			expect(await page.evaluate<number>(`window.__page`)).toBe(0);

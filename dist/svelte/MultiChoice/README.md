@@ -1,6 +1,6 @@
 # MultiChoice
 
-Selección de varias opciones: filas en línea con seis o menos y, con más, un resumen que abre una hoja.
+Selección de varias opciones: con seis o menos, filas de un grupo con el cuadro a la derecha y, con más, un resumen que abre una hoja con las mismas filas.
 
 ## Props
 
@@ -31,4 +31,4 @@ Selección de varias opciones: filas en línea con seis o menos y, con más, un 
 | Archivo | Qué prueba |
 |---|---|
 | `tests/MultiChoice.svelte.test.ts` | las dos formas según cuántas opciones hay (jsdom) |
-| `tests/MultiChoice.browser.test.ts` | su sección en una hoja y el check dentro de un formulario |
+| `tests/MultiChoice.browser.test.ts` | sus filas de un grupo con el cuadro a la derecha, su sección en una hoja y el check dentro de un formulario |

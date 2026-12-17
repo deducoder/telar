@@ -17,19 +17,4 @@
 			<span class="x">No disponible</span>
 		</label>
 	</div>
-	<div style="display:flex;flex-direction:column;gap:8px">
-		<span class="t-help">Several · check</span>
-		<label class="t-choice">
-			<input type="checkbox" class="t-check" checked />
-			<span>Opción uno</span>
-		</label>
-		<label class="t-choice">
-			<input type="checkbox" class="t-check" checked />
-			<span>Opción dos</span>
-		</label>
-		<label class="t-choice">
-			<input type="checkbox" class="t-check" />
-			<span>Opción tres</span>
-		</label>
-	</div>
 </div>
