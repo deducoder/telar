@@ -45,12 +45,14 @@
 </script>
 
 {#snippet rows()}
-	{#each options as option (option.value)}
-		<label class="t-line" class:is-off={option.disabled}>
-			<span>{option.label}{#if option.detail}{' '}<small>{option.detail}</small>{/if}</span>
-			<input type="checkbox" class="t-check" checked={value.includes(option.value)} disabled={option.disabled} onchange={() => toggle(option)} />
-		</label>
-	{/each}
+	<div class="t-group" role="group" aria-label={label}>
+		{#each options as option (option.value)}
+			<label class="t-line" class:is-off={option.disabled}>
+				<span>{option.label}{#if option.detail}{' '}<small>{option.detail}</small>{/if}</span>
+				<input type="checkbox" class="t-check" checked={value.includes(option.value)} disabled={option.disabled} onchange={() => toggle(option)} />
+			</label>
+		{/each}
+	</div>
 {/snippet}
 
 {#if many}
@@ -63,8 +65,8 @@
 		</div>
 	</div>
 	<Sheet bind:open {section} size="full" title={label} {closeLabel} {doneLabel} onsubmit={() => (open = false)}>
-		<div class="t-group" role="group" aria-label={label}>{@render rows()}</div>
+		{@render rows()}
 	</Sheet>
 {:else}
-	<div class="t-group" role="group" aria-label={label}>{@render rows()}</div>
+	{@render rows()}
 {/if}

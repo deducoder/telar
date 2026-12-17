@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { docs } from './playground/manual/docs/selection';
@@ -29,6 +29,5 @@ describe('the Selection page of the manual shows how to choose several options i
 	it('leaves the loose choice row for one option only', () => {
 		const code = readFileSync(example('choice-row'), 'utf8');
 		expect(code).not.toMatch(/t-check/);
-		expect(existsSync(example('choice-row'))).toBe(true);
 	});
 });

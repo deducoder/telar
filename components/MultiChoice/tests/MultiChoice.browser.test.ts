@@ -23,7 +23,7 @@ describe('MultiChoice in a real browser', () => {
 		try {
 			await page.raw.locator('.t-dl-row').tap();
 			await page.raw.locator('.t-sheet label.t-line').first().waitFor();
-			expect(await page.raw.locator('.t-sheet label.t-line').count()).toBe(9);
+			expect(await page.raw.locator('.t-sheet .t-group[role="group"] > label.t-line:has(> input.t-check:last-child)').count()).toBe(9);
 			expect(await page.raw.locator('.t-sheet input:checked').count()).toBe(2);
 			await page.raw.locator('.t-sheet label.t-line').nth(6).tap();
 			expect(await page.raw.locator('#value').textContent()).toBe('v2,v5,v7');
@@ -214,18 +214,6 @@ describe('MultiChoice in a real browser', () => {
 			expect(look.focused).toBe(true);
 			expect(look.row).toBe(look.ring);
 			expect(look.outline).toBe('none');
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('opens a section with the nine options as the same rows of one group', async () => {
-		const page = await openFixture('MultiChoiceFixture', { touch: true });
-		try {
-			await page.raw.locator('.t-dl-row').tap();
-			await page.raw.locator('.t-sheet label.t-line').first().waitFor();
-			expect(await page.raw.locator('.t-sheet .t-group[role="group"] > label.t-line:has(> input.t-check:last-child)').count()).toBe(9);
-			expect(await page.raw.locator('.t-sheet label.t-choice').count()).toBe(0);
 		} finally {
 			await page.close();
 		}

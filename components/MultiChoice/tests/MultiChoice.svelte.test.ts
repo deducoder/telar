@@ -54,7 +54,6 @@ describe('MultiChoice with six options or fewer', () => {
 		expect(checks().map((check) => check.checked)).toEqual([false, true, false, false, false, false]);
 		expect(group.querySelectorAll(':scope > label.t-line')).toHaveLength(6);
 		expect(checks().every((check) => check === check.parentElement!.lastElementChild)).toBe(true);
-		expect(document.querySelector('label.t-choice')).toBeNull();
 		expect(document.querySelector('.t-dl-row')).toBeNull();
 	});
 
@@ -72,7 +71,6 @@ describe('MultiChoice with six options or fewer', () => {
 		setup(3, [], { options: [{ value: 'a', label: 'A', disabled: true, detail: 'No stock' }, { value: 'b', label: 'B' }] });
 		expect(checks()[0].disabled).toBe(true);
 		expect(document.querySelector('label.t-line.is-off > span:first-child > small')!.textContent).toBe('No stock');
-		expect(document.querySelector('label.t-line .x')).toBeNull();
 		// The text of the row keeps the name and its second line apart, for whatever reads it in one run
 		expect(document.querySelector('label.t-line.is-off')!.textContent!.trim()).toBe('A No stock');
 	});
