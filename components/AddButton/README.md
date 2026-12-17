@@ -7,6 +7,7 @@ Agregar a lo que crece: «Agregar…» como terciaria chica con el «+», centra
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `label` | `string` | obligatorio | |
+| `name` | `string` | | lo que oye un lector de pantalla cuando `label` dice solo la acción porque su lugar ya dice qué agrega: "Agregar elemento" para "Agregar" |
 | `href` | `string` | | lleva a agregar en otra pantalla con un enlace, también sin JavaScript |
 | `disabled` | `boolean` | `false` | es un botón deshabilitado, también con `href` |
 

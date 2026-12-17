@@ -87,3 +87,16 @@ describe('SheetDelete', () => {
 		expect(document.querySelector('[popover]')).toBeNull();
 	});
 });
+
+describe('SheetDelete with a name for screen readers', () => {
+	it('shows only its action and gives screen readers the name that says what it deletes', () => {
+		show({ label: 'Delete', name: 'Delete section' });
+		expect(action().textContent).toBe('Delete');
+		expect(action().getAttribute('aria-label')).toBe('Delete section');
+	});
+
+	it('has no name of its own without it, so screen readers hear its text', () => {
+		show();
+		expect(action().hasAttribute('aria-label')).toBe(false);
+	});
+});

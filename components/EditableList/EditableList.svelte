@@ -23,6 +23,8 @@
 		moveLabel: string;
 		removeLabel: string;
 		addLabel: string;
+		/** What a screen reader hears of the add button when `addLabel` leaves out what is added: «Agregar tamaño». */
+		addName?: string;
 		/** The text before the amount, e.g. "+$". */
 		prefix?: string;
 		/** The help under the list; the product says the max in it. */
@@ -47,7 +49,7 @@
 		errorLine?: (position: number, text: string) => string;
 	}
 
-	let { rows = $bindable(), nameLabel, amountLabel, moveLabel, removeLabel, addLabel, prefix = '', help, announce, max = Infinity, onadd, onremove, onreorder, onvalidate, names, headers = false, errorLine }: Props = $props();
+	let { rows = $bindable(), nameLabel, amountLabel, moveLabel, removeLabel, addLabel, addName, prefix = '', help, announce, max = Infinity, onadd, onremove, onreorder, onvalidate, names, headers = false, errorLine }: Props = $props();
 
 	const uid = $props.id();
 	const TRASH =
@@ -260,6 +262,6 @@
 			</span>
 		{/if}
 	{/each}
-	<AddButton label={addLabel} disabled={full} onclick={addRow} />
+	<AddButton label={addLabel} name={addName} disabled={full} onclick={addRow} />
 </div>
 <span class="t-help">{help}</span>

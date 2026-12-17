@@ -304,7 +304,7 @@ Pregunta que bloquea. `message` es un texto, o un snippet cuando el mensaje nece
 import AddButton from "telar/components/AddButton.svelte";
 ```
 
-Textos del producto: `label` ("Agregar elemento").
+Textos del producto: `label` ("Agregar", o "Agregar elemento" si su lugar no dice qué agrega) y `name` (lo que oye un lector de pantalla cuando `label` dice solo la acción: "Agregar elemento").
 
 Agregar a una lista o a un grupo que crece (`t-add`): va debajo de lo que crece, como terciaria chica (`t-btn--text t-btn--small t-btn--icon`) con el «+», centrada. No es la primaria de la pantalla, y nunca es una secundaria a todo el ancho, que competiría con ella. Con `onclick` agrega ahí mismo; con `href` es un enlace que lleva a agregar, también sin JavaScript. Una etiqueta larga baja de línea y sigue centrada, con el «+» en la primera línea y dentro del botón, nunca corrido hacia fuera del contenido. Con `disabled` no agrega.
 
@@ -324,7 +324,7 @@ La única primaria de una pantalla pública, fija al pie (`t-actionbar`): una pr
 import SheetDelete from "telar/components/SheetDelete.svelte";
 ```
 
-Textos del producto: `label` ("Eliminar sección"), `disabledReason` y, en `confirm`, `title`, `message`, `confirmLabel` y `cancelLabel` (por omisión "Cancelar").
+Textos del producto: `label` ("Eliminar", porque la hoja ya dice qué elimina), `name` (lo que oye un lector de pantalla: "Eliminar sección"), `disabledReason` y, en `confirm`, `title`, `message`, `confirmLabel` y `cancelLabel` (por omisión "Cancelar").
 
 Eliminar desde una hoja (`t-sheet-delete`): va como lo último del cuerpo de la `Sheet`, una acción de texto de peligro a todo el ancho, 24 debajo de lo de arriba. Al tocarla se abre sobre la hoja la confirmación, un `Dialog` destructivo: Cancelar la cierra y la hoja queda como estaba; la respuesta que elimina llama a `onconfirm`. Con `formaction` (y `formmethod`, `post` por omisión) y sin `onconfirm`, confirmar envía el formulario de la hoja a esa dirección sin revisar sus campos, y así elimina también en una página sin JavaScript, donde la confirmación es un popover con la misma caja. Con `disabled` la acción queda a la mitad, no responde y debajo dice `disabledReason`.
 
@@ -394,7 +394,7 @@ Es la cabecera de `Disclosure` para una lista opcional al final de una hoja: lo 
 import EditableList from "telar/components/EditableList.svelte";
 ```
 
-Textos del producto: `nameLabel`, `amountLabel` (opcional), `moveLabel`, `removeLabel`, `addLabel`, `prefix` (opcional; lo que va antes del monto, como "+$"), `help` (la ayuda bajo la lista, donde el producto dice el máximo), `announce` (una función que recibe la fila, su posición y el total y arma la frase que se lee tras moverla) y el `text` del error de cada fila.
+Textos del producto: `nameLabel`, `amountLabel` (opcional), `moveLabel`, `removeLabel`, `addLabel`, `addName` (opcional; lo que oye un lector de pantalla del botón de agregar cuando `addLabel` dice solo la acción), `prefix` (opcional; lo que va antes del monto, como "+$"), `help` (la ayuda bajo la lista, donde el producto dice el máximo), `announce` (una función que recibe la fila, su posición y el total y arma la frase que se lee tras moverla) y el `text` del error de cada fila.
 
 Es una lista de filas de campos en un solo nivel: asa, nombre que crece, monto de 96 con su prefijo y quitar. Sin `amountLabel` la lista es solo de nombres: no hay campo de monto y el nombre crece hasta el botón de quitar; todo lo demás funciona igual. `rows` se liga con `bind:rows`; cada fila es `{ id, name, amount?, error? }` (`amount` solo si hay monto), y `error` es `{ field: "name" | "amount", text }` para que el campo tome el borde de peligro y el texto salga bajo su fila. El producto valida cuando recibe `onvalidate(row)` (al salir de un campo) y al guardar. El botón de agregar es el de Telar (`AddButton`), centrado bajo la lista. Con `headers`, la lista lleva encabezados de columna con `nameLabel` y `amountLabel`, alineados con sus campos. Sin filas nunca quedan solos los encabezados ni el botón de agregar: hay una fila en blanco lista para escribir, que se puede quitar. `errorLine` (una función que recibe la posición y el texto del error) arma la línea bajo una fila con error para que diga cuál fila y por qué. Con `names` (`{ name, amount? }`) cada campo de cada fila viaja con su formulario, también sin JavaScript.
 

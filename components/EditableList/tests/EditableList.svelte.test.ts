@@ -267,3 +267,11 @@ describe('EditableList with an error on a row', () => {
 		expect(document.querySelector('.t-rep > .t-help--error')!.textContent).toBe('Falta el nombre');
 	});
 });
+
+describe('EditableList with a name for its add button', () => {
+	it('shows only the action and gives screen readers the name that says what it adds', () => {
+		render({ addLabel: 'Add', addName: 'Add answer' });
+		expect(add().textContent).toBe('Add');
+		expect(add().getAttribute('aria-label')).toBe('Add answer');
+	});
+});

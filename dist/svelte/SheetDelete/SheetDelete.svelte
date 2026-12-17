@@ -12,8 +12,10 @@
 	}
 
 	interface Props {
-		/** The action at the end of the sheet: "Eliminar sección". */
+		/** The action at the end of the sheet: "Eliminar", when the sheet already says what it deletes. */
 		label: string;
+		/** What a screen reader hears when `label` leaves out what is deleted: "Eliminar sección". */
+		name?: string;
 		confirm: Confirm;
 		/** It cannot be deleted: the action is at half and does not answer. */
 		disabled?: boolean;
@@ -26,7 +28,7 @@
 		formmethod?: 'get' | 'post';
 	}
 
-	let { label, confirm, disabled = false, disabledReason, onconfirm, formaction, formmethod = 'post' }: Props = $props();
+	let { label, name, confirm, disabled = false, disabledReason, onconfirm, formaction, formmethod = 'post' }: Props = $props();
 
 	const uid = $props.id();
 	const cancelLabel = $derived(confirm.cancelLabel ?? 'Cancelar');
@@ -58,6 +60,7 @@
 		class="t-btn t-btn--text t-btn--danger t-btn--block"
 		popovertarget={formaction ? `${uid}-confirm` : undefined}
 		{disabled}
+		aria-label={name}
 		aria-describedby={disabled && disabledReason ? `${uid}-why` : undefined}
 		onclick={ask}>{label}</button
 	>
