@@ -1141,9 +1141,10 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 @media (prefers-reduced-motion:reduce){.t-dots>span{transition:none}}
 .t-card-price{display:inline-flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
 .t-card-price b{font:500 15px/20px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text)}
-/* The price of a detail: large, and alone when there is no discount */
-.t-detail-price{display:flex;margin:0;font-variant-numeric:tabular-nums}
+/* The price of a detail: large, alone when there is no discount; with one, the former price struck and then its discount, in one row */
+.t-detail-price{display:flex;align-items:center;gap:8px;margin:0;font-variant-numeric:tabular-nums}
 .t-detail-price b{font:500 24px/32px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text)}
+.t-detail-price s{font:400 15px/22px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text-muted);text-decoration:line-through}
 /* Busy button (canvas v147) */
 .t-spin{width:20px;height:20px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:t-spin .8s linear infinite}
 @keyframes t-spin{to{transform:rotate(360deg)}}

@@ -157,6 +157,10 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-detail-price b{font:500 24px/32px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text)}');
 	});
 
+	it('strikes the former price beside the price of a detail, smaller and secondary, with its discount after it', () => {
+		expect(css).toContain('.t-detail-price s{font:400 15px/22px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text-muted);text-decoration:line-through}');
+	});
+
 	it('reads a place small and puts its two actions under it as a pair of small tertiaries, 12 below', () => {
 		expect(css).toContain('.t-place{display:flex;flex-direction:column;gap:12px}');
 		expect(css).toContain('.t-place-text{display:flex;flex-direction:column;font:400 15px/22px var(--font-text)}');

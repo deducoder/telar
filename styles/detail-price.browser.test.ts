@@ -31,4 +31,31 @@ for (const theme of behaviorThemes) {
 			}
 		});
 	});
+
+	describe(`the price of a detail with a discount (${theme})`, () => {
+		it('has the former price struck, smaller and secondary, then the discount, centered in one row', async () => {
+			const page = await openFixture('DetailPriceFixture', { ...phone, theme });
+			try {
+				const [price, former, tag] = await page.raw.evaluate(read, 'discount');
+				expect([price.tag, former.tag, tag.tag]).toEqual(['b', 's', 'span']);
+				expect(former.line).toBe('line-through');
+				expect(former.size).toBeLessThan(price.size);
+				const muted = await page.raw.evaluate(() => {
+					const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
+					probe.style.color = 'var(--text-muted)';
+					const color = getComputedStyle(probe).color;
+					probe.remove();
+					return color;
+				});
+				expect(former.color).toBe(muted);
+				expect(former.numbers).toContain('tabular-nums');
+				expect(Math.abs(former.middle - price.middle)).toBeLessThanOrEqual(0.5);
+				expect(Math.abs(tag.middle - price.middle)).toBeLessThanOrEqual(0.5);
+				expect(Math.round(former.left - price.right)).toBe(8);
+				expect(Math.round(tag.left - former.right)).toBe(8);
+			} finally {
+				await page.close();
+			}
+		});
+	});
 }
