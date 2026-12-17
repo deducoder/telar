@@ -26,7 +26,7 @@
 	{#if tall}<div style="height:1200px">Contenido largo</div>{/if}
 {/snippet}
 {#snippet action()}
-	{#if pair}<div class="t-decide" id="pair"><button type="button" class="t-btn t-btn--text" id="other">Ahora no</button><button type="button" class="t-btn t-btn--primary" id="primary">Continuar</button></div>
+	{#if pair}<div class="t-decide" id="pair"><button type="button" class="t-btn t-btn--secondary" id="other">Cambiar</button><button type="button" class="t-btn t-btn--primary" id="primary">Continuar</button></div>
 	{:else}<button type="button" class="t-btn t-btn--primary t-btn--block" id="primary">Continuar</button>{/if}
 {/snippet}
 {#snippet textAction()}<button type="button" class="t-btn t-btn--text" id="text">Salir</button>{/snippet}
