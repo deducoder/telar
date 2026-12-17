@@ -3,8 +3,6 @@ interface Message {
     id: string | number;
     tone: 'ok' | 'info' | 'error';
     text: string;
-    undoLabel?: string;
-    onundo?: () => void;
 }
 interface Props {
     toast: Message | null;

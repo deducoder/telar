@@ -1,9 +1,9 @@
 import { openFixture, type Finger, type FixturePage } from './harness';
 
 /** A phone with a toast on it and a clock of the page that only moves when the test says so. */
-export async function phone(options: { undo?: string; tone?: string; reducedMotion?: boolean; theme?: 'light' | 'dark'; touch?: boolean; width?: number; tall?: boolean; keep?: boolean; frame?: boolean; sheet?: boolean } = {}) {
-	const { undo, tone, tall, keep, frame, sheet, ...rest } = options;
-	const page = await openFixture('ToastGestureFixture', { touch: true, width: 360, height: 640, ...rest, props: { ...(undo && { undo }), ...(tone && { tone }), ...(tall && { tall: '1' }), ...(keep && { keep: '1' }), ...(frame && { frame: '1' }), ...(sheet && { sheet: '1' }) } });
+export async function phone(options: { tone?: string; reducedMotion?: boolean; theme?: 'light' | 'dark'; touch?: boolean; width?: number; tall?: boolean; keep?: boolean; frame?: boolean; sheet?: boolean } = {}) {
+	const { tone, tall, keep, frame, sheet, ...rest } = options;
+	const page = await openFixture('ToastGestureFixture', { touch: true, width: 360, height: 640, ...rest, props: { ...(tone && { tone }), ...(tall && { tall: '1' }), ...(keep && { keep: '1' }), ...(frame && { frame: '1' }), ...(sheet && { sheet: '1' }) } });
 	await page.raw.clock.install({ time: 0 });
 	await page.raw.clock.pauseAt(1000);
 	// The browser hands a touch to the page with the next frame, which the page clock holds back: the page counts what it gets.
@@ -29,7 +29,7 @@ export async function slide(page: FixturePage, finger: Finger, to: { x: number; 
 	await page.raw.waitForFunction((count) => (window as unknown as { __moves: number }).__moves > count, before, { polling: 20 });
 }
 
-export const log = (page: FixturePage) => page.raw.evaluate(() => (window as unknown as { __toast: { dismissed: number[]; undone: number } }).__toast);
+export const log = (page: FixturePage) => page.raw.evaluate(() => (window as unknown as { __toast: { dismissed: number[] } }).__toast);
 export const center = async (page: FixturePage, selector = '.t-toast > span') => {
 	const box = await page.rect(selector);
 	return { x: box.left + box.width / 2, y: box.top + box.height / 2 };

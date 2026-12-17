@@ -11,8 +11,6 @@
 		id: string | number;
 		tone: 'ok' | 'info' | 'error';
 		text: string;
-		undoLabel?: string;
-		onundo?: () => void;
 	}
 
 	interface Props {
@@ -92,10 +90,10 @@
 		resume();
 	}
 
-	// A finger on the toast (a phone only: the mouse and the keyboard pause it as before) stops its time while it stays there.
+	// A finger on the toast (a phone only: the mouse pauses it as before) stops its time while it stays there.
 	let held = $state(false);
 
-	// A finger has to move this far to drag the toast: less is a touch, so Deshacer is still pressed (07c Toast, Gestures).
+	// A finger has to move this far to drag the toast: less is a touch that holds it (07c Toast, Gestures).
 	const SLOP = 8;
 	const RESISTANCE = 3;
 	const MAX_PULL = 12;
@@ -104,11 +102,6 @@
 	// Let go short of the way out, the toast goes back with the spring; a finger may catch it on the way and go on from there.
 	let returning: Animation | undefined;
 	let base = 0;
-	// A browser still sends the click of a short drag to what the finger was put on: after a drag it is not a press of Deshacer.
-	let dragged = false;
-	let liftedAt = 0;
-	// ...and only the click that comes with the lift: a key or a screen reader later is a real press.
-	const AFTER_DRAG = 500;
 	// How far the toast is from its place while a finger drags it, in px (up is negative).
 	let offset = $state(0);
 	// Safari of an iPhone paints its status bar with what a fixed piece draws when it reaches the top edge, and keeps it while the
@@ -132,7 +125,6 @@
 		// One finger at a time: a second one is not the hold.
 		if (event.pointerType !== 'touch' || drag) return;
 		held = true;
-		dragged = false;
 		base = 0;
 		if (returning) {
 			const node = event.currentTarget as HTMLElement;
@@ -154,7 +146,7 @@
 		if (!drag.captured) {
 			if (Math.abs(delta) <= SLOP) return;
 			drag.captured = true;
-			// From here the toast keeps the finger, and what it was on (Deshacer) no longer gets the touch.
+			// From here the toast keeps the finger.
 			try {
 				(event.currentTarget as Element).setPointerCapture(event.pointerId);
 			} catch {
@@ -200,8 +192,6 @@
 	function letGo(event: PointerEvent) {
 		if (!held || event.pointerId !== drag?.pointer) return;
 		held = false;
-		dragged = drag?.captured ?? false;
-		liftedAt = event.timeStamp;
 		const gone = event.type === 'pointerup' && drag?.captured && leaves(offset, upwardSpeed(trail, event.clientY, performance.now()));
 		drag = undefined;
 		const node = event.currentTarget as HTMLElement;
@@ -223,14 +213,14 @@
 		const from = offset;
 		offset = 0;
 		base = 0;
-		// The focus may still be on Deshacer, and that pauses it too. The time goes on before anything that may fail.
-		if (!node.matches(':focus-within')) resumeAfterHand();
+		// The time goes on before anything that may fail.
+		resumeAfterHand();
 		comeBack(node, from);
 	}
 
 	// iOS Safari scrolls the page behind a finger that drags the toast even with `touch-action:none`, and then cancels its pointer
 	// events. Its touch events can stop that: a move of a finger put down on the toast cancels the scroll from its first move. The
-	// start is never cancelled, or the tap on Deshacer would die. The gesture itself stays on the pointer events, which carry
+	// start is never cancelled, so a touch is still a touch for the browser. The gesture itself stays on the pointer events, which carry
 	// the same finger in every engine and are the ones the mouse and the pen already use.
 	function keepPage(node: HTMLElement) {
 		let down = false;
@@ -262,13 +252,13 @@
 		const id = toast.id;
 		// Nothing of the toast before is left in the shared state.
 		held = false;
-		dragged = false;
 		drag = undefined;
 		offset = 0;
 		base = 0;
 		swiped = undefined;
 		lifted = undefined;
-		remaining = toast.undoLabel ? 6000 : 4000;
+		// It only confirms, so it lasts the same in every case (07c Toast).
+		remaining = 4000;
 		run(id);
 		return () => {
 			clearTimeout(timer);
@@ -281,12 +271,11 @@
 		};
 	});
 
+	// At the top center and as wide as what it says (07c Toast), up to the screen less 16 on each side, 432 on a desktop
 	const place = $derived(
 		lifted
 			? `position:absolute;left:${lifted.left}px;top:${lifted.top}px;width:${lifted.width}px`
-			: wide.current
-			? `position:fixed;left:50%;transform:translateX(-50%);top:calc(${gap}px + env(safe-area-inset-top,0px));width:calc(100% - 32px);max-width:432px`
-			: `position:fixed;left:16px;right:16px;top:calc(${gap}px + env(safe-area-inset-top,0px))`
+			: `position:fixed;left:50%;transform:translateX(-50%);top:calc(${gap}px + env(safe-area-inset-top,0px));max-width:${wide.current ? '432px' : 'calc(100% - 32px)'}`
 	);
 </script>
 
@@ -303,32 +292,13 @@
 			out:leave|global
 			onpointerenter={(event) => live(id) && rest(pause)(event)}
 			onpointerleave={(event) => live(id) && rest(resume)(event)}
-			onclickcapture={(event) => {
-				const after = dragged && event.detail > 0 && event.timeStamp - liftedAt < AFTER_DRAG;
-				dragged = false;
-				if (!after) return;
-				event.stopPropagation();
-				event.preventDefault();
-			}}
 			onpointerdown={(event) => live(id) && press(event)}
 			onpointermove={(event) => live(id) && move(event)}
 			onpointerup={(event) => live(id) && letGo(event)}
 			onpointercancel={(event) => live(id) && letGo(event)}
-			onfocusin={() => live(id) && pause()}
-			onfocusout={() => live(id) && resume()}
 		>
 			{#if toast.tone === 'info'}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={INFO} /></svg>{:else}<svg class="t-ico" viewBox={STATUS_SYMBOLS[STATUS_OF[toast.tone]].viewBox} aria-hidden="true">{@html symbolMarkup(STATUS_OF[toast.tone])}</svg>{/if}
 			<span>{toast.text}</span>
-			{#if toast.undoLabel}
-				<button
-					type="button"
-					class="t-btn t-btn--text"
-					onclick={() => {
-						toast?.onundo?.();
-						if (toast) dismiss(toast.id);
-					}}>{toast.undoLabel}</button
-				>
-			{/if}
 		</div>
 	{/key}
 {/if}

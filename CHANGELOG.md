@@ -29,10 +29,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: «Cancelar» de `Dialog`, de la confirmación de `SheetDelete` y de la de `SidePanel` era un botón de texto (`t-btn--text`), y el manual dejaba una terciaria como la otra respuesta.
   - Después: esa respuesta es una secundaria (`t-btn--secondary`), con su contorno, lado a lado y apilada. Posponer o saltar no es una respuesta del par: va como botón de texto centrado (`t-btn--center`) debajo de una sola primaria.
   - Revisa: lo que el producto busque en esas confirmaciones por `t-btn--text`, y sus propios pares de decisiones que respondan con un botón de texto.
-- La acción de un `Toast` («Deshacer») queda dentro del toast.
-  - Antes: se corría 12 hacia fuera (`margin-right:-12px`) para que su letra terminara en el borde del contenido, y su fondo al presionarla se salía.
-  - Después: su caja, la que pinta al presionarla, termina en el borde del contenido del toast; el texto tiene 12 menos.
-  - Revisa: los textos de toast largos que antes cabían en una línea.
+- `Toast` (`t-toast`) es una píldora compacta del ancho de su texto.
+  - Antes: medía 68 de alto y todo el ancho disponible (432 en escritorio), con el fondo tintado del tono y la letra en el color del texto.
+  - Después: mide 48 de alto, es del ancho de su ícono y su texto y va centrado, hasta la pantalla menos 16 de cada lado (432 en escritorio). Va sobre la superficie elevada con su línea de 1, sin sombra; el ícono, de 20, y la letra van en el color del tono, con un contraste de 4.5:1 o más en claro y en oscuro.
+  - Revisa: lo que el producto alinee con el toast o mida de él.
 - El botón de ícono de la cabecera de una tarjeta (`t-card-head`), como los ajustes de `OverviewCard` o el menú de una tarjeta con acciones, queda dentro de la tarjeta.
   - Antes: subía 6 y se corría 10 hacia fuera, y su fondo al presionarlo se salía del contenido de la tarjeta.
   - Después: su caja, la que pinta al presionarlo, empieza arriba y termina a la derecha del contenido; su ícono queda 10 más adentro y 6 más abajo.
@@ -56,7 +56,14 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Breaking
 
-- Nada todavía.
+- `Toast.undoLabel` y `Toast.onundo`: un toast ya no lleva acción; solo confirma lo que la persona acaba de hacer.
+  - Antes: con `undoLabel` y `onundo` mostraba Deshacer como botón de texto y duraba 6 s.
+  - Después: no tiene botón y dura 4 s siempre. Lo que se quita de una lista o de una cuadrícula se deshace en su lugar, con `RemovedPlace`; lo que solo cambia se regresa con su mismo control.
+  - Revisa: cada toast del producto que pase `undoLabel` u `onundo`; pon `RemovedPlace` donde estaba lo quitado.
+- `ToastHelper.action` de `telar/testing`: el toast ya no tiene botón que tocar.
+  - Antes: `toast(page).action()` tocaba Deshacer.
+  - Después: no existe; `toast(page).gone()` espera a que se vaya solo.
+  - Revisa: las pruebas del producto que llamen `action()` de un toast; deshaz desde `RemovedPlace`.
 
 ### Deprecated
 

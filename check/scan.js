@@ -63,6 +63,43 @@ function written(name) {
 
 const PROP = /^[A-Z]\w*\.\w+$/;
 
+/** A helper of `telar/testing` and its method: `ToastHelper.action` is the `action()` of what `toast(page)` gives. */
+const HELPER = /^([A-Z]\w*)Helper\.(\w+)$/;
+
+/** A component that takes its texts in one object, and the key that tells that object apart: a Toast gets `{ id, tone, text }`. */
+const MESSAGE = { Toast: 'tone' };
+
+/** The line of a place in a source. */
+const lineAt = (source, index) => source.slice(0, index).split('\n').length;
+
+/** The object literal around a place in a source, or nothing when the place is not inside braces. */
+function around(source, index) {
+	let start = index;
+	for (let depth = 0; start-- > 0; ) {
+		if (source[start] === '}') depth++;
+		else if (source[start] === '{' && depth-- === 0) break;
+	}
+	if (start < 0) return undefined;
+	let end = index;
+	for (let depth = 0; end < source.length; end++) {
+		if (source[end] === '{') depth++;
+		else if (source[end] === '}' && depth-- === 0) break;
+	}
+	return source.slice(start, end + 1);
+}
+
+/** How a field of the message of a component is written: as a key of an object that has the key of that message. */
+function fieldOf(component, field) {
+	return { mark: new RegExp(`(?<![\\w$.])${MESSAGE[component]}\\s*:`), key: new RegExp(`(?<![\\w$.'"-])${literal(field)}\\s*:(?!:)`, 'g') };
+}
+
+/** How a method of a helper of `telar/testing` is called: the function that makes the helper, and the method. */
+function callOf(helper, method) {
+	return { factory: new RegExp(`(?<![\\w$.])${helper[0].toLowerCase() + helper.slice(1)}\\(`), call: new RegExp(`\\.${literal(method)}\\(`, 'g') };
+}
+
+const TESTING = /from\s*['"]telar\/testing['"]/;
+
 const INTERNAL = 'is an internal piece of Telar: take it out of your markup, CSS and tests';
 
 const GROUPED = 'is a field inside a group: put it loose or in a Card (t-card); a field inside a group is removed in v0.11.0';
@@ -84,7 +121,17 @@ export async function scan(paths, names) {
 		...names.gone.filter((one) => !PROP.test(one.name)).map((one) => ({ name: one.name, reason: reasonOf(one) })),
 		...names.internal.filter((name) => !going.has(name)).map((name) => ({ name, reason: INTERNAL }))
 	].map((one) => ({ ...one, pattern: written(one.name) }));
-	const props = new Map(names.gone.filter((one) => PROP.test(one.name)).map((one) => [one.name, reasonOf(one)]));
+	// A field of the message of a component, and a method of a helper of the tests: written in code, not passed as a prop
+	const fields = [];
+	const helpers = [];
+	const props = new Map();
+	for (const one of names.gone.filter((one) => PROP.test(one.name))) {
+		const [component, part] = one.name.split('.');
+		const helper = HELPER.exec(one.name);
+		if (helper) helpers.push({ name: one.name, reason: reasonOf(one), ...callOf(helper[1], helper[2]) });
+		else if (component in MESSAGE) fields.push({ name: one.name, reason: reasonOf(one), ...fieldOf(component, part) });
+		else props.set(one.name, reasonOf(one));
+	}
 	/** @type {Use[]} */
 	const uses = [];
 	/** @type {Unreadable[]} */
@@ -96,6 +143,11 @@ export async function scan(paths, names) {
 		source.split('\n').forEach((text, at) => {
 			for (const { name, reason, pattern } of wanted) if (pattern.test(text)) here.push({ file, line: at + 1, name, reason });
 		});
+		for (const { name, reason, mark, key } of fields)
+			for (const one of source.matchAll(key)) if (mark.test(around(source, one.index) ?? '')) here.push({ file, line: lineAt(source, one.index), name, reason });
+		if (TESTING.test(source))
+			for (const { name, reason, factory, call } of helpers)
+				if (factory.test(source)) for (const one of source.matchAll(call)) here.push({ file, line: lineAt(source, one.index), name, reason });
 		// Markup is read as Svelte once, for the props it passes and for the fields it puts inside a group. A file read for its
 		// props that Svelte cannot read is unreadable; one read only for its groups (a template of another tool) is not checked
 		// for fields, and what it is read for by line is checked all the same

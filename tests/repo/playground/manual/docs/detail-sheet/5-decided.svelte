@@ -20,5 +20,5 @@
 	.box .t-dialog{ position:absolute;z-index:7}
 	.box .t-actsheet{ position:absolute;z-index:5;left:0;right:0;bottom:0;padding-bottom:32px}
 	.box :is(.t-sheet,.t-actsheet){ box-shadow:none}
-	.box .toastpos{ position:absolute;z-index:8;left:16px;right:16px;top:16px}
+	.box .toastpos{ position:absolute;z-index:8;left:16px;right:16px;top:16px;display:flex;justify-content:center}
 </style>

@@ -42,9 +42,7 @@ export interface ToastHelper {
 	/** Waits until it shows and has stopped moving. */
 	shown(): Promise<void>;
 	text(): Promise<string>;
-	/** Its button, as the one that undoes. */
-	action(): Promise<void>;
-	/** Waits until no toast is left in the page. */
+	/** Waits until no toast is left in the page: its 4 s and its exit, then the time of the helper. A mouse left on it, which stops its time, is moved to the corner first. */
 	gone(): Promise<void>;
 }
 

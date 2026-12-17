@@ -17,15 +17,25 @@ describe('the toast helper of telar/testing', () => {
 		await page.close();
 	});
 
-	it('runs its action and waits until it is gone', async () => {
+	it('waits until it is gone by itself', async () => {
 		const page = await openFixture('ToastHelperFixture');
 		const told = toast(page.raw);
 		await page.raw.click('#save');
 		await told.shown();
-		await told.action();
 		await told.gone();
-		expect(await page.raw.locator('#undone').count()).toBe(1);
 		expect(await page.raw.getByRole('status').count()).toBe(0);
 		await page.close();
-	});
+	}, 20000);
+
+	it('waits the life of the toast and its exit, also when the mouse was left on it', async () => {
+		const page = await openFixture('ToastHelperFixture');
+		const told = toast(page.raw);
+		await page.raw.click('#save');
+		await told.shown();
+		const box = (await told.root.boundingBox())!;
+		await page.raw.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+		await told.gone();
+		expect(await page.raw.locator('.t-toast').count()).toBe(0);
+		await page.close();
+	}, 20000);
 });

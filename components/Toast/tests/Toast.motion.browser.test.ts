@@ -193,9 +193,9 @@ describe('a toast let go before it is taken away', () => {
 	});
 
 	it('counts again with what it had left, 2 s at least', async () => {
-		const page = await phone({ undo: '0' });
+		const page = await phone();
 		try {
-			// 4 s without Deshacer; 3.9 s gone, so 100 ms were left.
+			// 4 s; 3.9 s gone, so 100 ms were left.
 			await page.raw.clock.runFor(3900);
 			const finger = await drag(page, [10, 20]);
 			await page.raw.clock.runFor(300);
@@ -316,7 +316,7 @@ describe('a toast taken away that the page keeps', () => {
 	it('does not stay shifted with its time stopped: it goes back to its place and counts again', async () => {
 		const page = await phone({ keep: true });
 		try {
-			await page.raw.clock.runFor(5800);
+			await page.raw.clock.runFor(3800);
 			const finger = await drag(page, [20, 50]);
 			await finger.up();
 			expect((await log(page)).dismissed).toEqual([1]);
@@ -347,7 +347,7 @@ describe('a browser that cannot animate with linear()', () => {
 					return animate.call(this, frames, options);
 				};
 			});
-			await page.raw.clock.runFor(5800);
+			await page.raw.clock.runFor(3800);
 			const finger = await drag(page, [10, 20]);
 			await page.raw.clock.runFor(300);
 			await finger.up();
@@ -405,9 +405,9 @@ describe('a toast taken away inside a box that is transformed', () => {
 			await finger.up();
 			const start = await hold(page, 0);
 			const end = await hold(page, 259.9);
-			// Its place is 16 below the top of the box and it is 68 tall: it leaves the box and no more.
+			// Its place is 16 below the top of the box and it is 48 tall: it leaves the box and no more.
 			expect(start.translate).toBeCloseTo(-40, 1);
-			expect(end.translate).toBeCloseTo(-(16 + 68), 0);
+			expect(end.translate).toBeCloseTo(-(16 + 48), 0);
 		} finally {
 			await page.close();
 		}
