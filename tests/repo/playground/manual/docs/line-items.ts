@@ -33,6 +33,15 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "not-available",
+			level: 3,
+			title: "Not available",
+			blocks: [
+				{ type: 'text', text: "Lo que ya no se puede pedir va en su propia sección, debajo de las líneas que sí, y solo aparece si hay alguna. Cada línea (<code>is-off</code>) se ve a la mitad, con su stepper y la cantidad que tenía, sin etiqueta: su sección ya dice que no está disponible y que no se cobra. Sus botones llevan <code>disabled</code>, así que nadie cambia la cantidad y, cuando vuelve a haber, regresa con ella. Se quita deslizando, como cualquier línea. Mide lo mismo que una línea con stepper." },
+				{ type: 'demo', id: "not-available", piece: "LineItems" },
+			]
+		},
+		{
 			id: "line-items-rules",
 			level: 3,
 			title: "Line items rules",
