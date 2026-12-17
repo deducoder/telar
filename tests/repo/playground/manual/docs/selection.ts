@@ -67,7 +67,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Choice row",
 			blocks: [
-				{ type: 'text', text: "Una opción con su etiqueta en una fila de 52. El anillo de 1.5 en acento marca la elegida, así se ve aunque la fila tenga detalle." },
+				{ type: 'text', text: "Para elegir una opción: la opción con su etiqueta en una fila de 52. El anillo de 1.5 en acento marca la elegida, así se ve aunque la fila tenga detalle. Para elegir varias, MultiChoice (Several in a group)." },
 				{ type: 'demo', id: "choice-row", piece: "Choice" },
 			]
 		},
@@ -94,6 +94,15 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "several-in-a-group",
+			level: 2,
+			title: "Several in a group",
+			blocks: [
+				{ type: 'text', text: "Para elegir varias opciones que se guardan con el formulario, MultiChoice: las opciones son filas de un grupo, separadas por una línea, con el nombre a la izquierda y el cuadro a la derecha. Toda la fila se toca y toma la forma de una fila de enlace; el foco del teclado rodea la fila. La segunda línea (<code>detail</code>) dice qué hace la opción o por qué no se puede elegir. Con más de seis opciones, una fila con las elegidas abre su sección con las mismas filas." },
+				{ type: 'demo', id: "several-in-a-group", piece: "MultiChoice" },
+			]
+		},
+		{
 			id: "swatch",
 			level: 2,
 			title: "Swatch",
@@ -111,6 +120,6 @@ export const docs: Docs = {
 			]
 		},
 	],
-	which: { head: ["Need", "Use"], rows: [["Prender o apagar algo que aplica ya", "Switch"], ["Elegir varias opciones en un formulario que se guarda", "Check o Choice row · several"], ["Elegir una opción entre dos a seis", "Radio o Choice row · one"], ["Más de seis opciones de una", "Una hoja de selección (05 Surfaces)"], ["Elegir varias de más de seis en un formulario", "Una fila con las elegidas (\"Dos, Cinco\" · \"2 de 9\") que abre su sección con choice rows · several"], ["Elegir días de la semana", "Days"], ["Elegir un valor entre dos a cuatro opciones comunes", "Pills a todo el ancho (Common choices)"], ["Filtrar una lista", "Pill"], ["Cambiar entre vistas fijas", "Segmented"]] },
-	rules: ["Elegido en una fila (choice row) es anillo; elegido en una píldora o segmento es tinte. Así lo elegido se ve aunque la fila tenga detalle o fondo.", "Un switch nunca espera a un botón Guardar; si el cambio necesita guardarse, es un check.", "Fuera de un formulario, elegir entre dos y cuatro opciones que aplican ya (como el tema: Automático, Claro, Oscuro) va en pills a todo el ancho (Common choices) y aplica al tocar, igual que el switch. Dentro de un formulario, la misma elección espera a Guardar.", "Toda la fila responde al toque, no solo la pieza de 20.", "Una opción que no se puede elegir se queda visible, apagada y con la razón en su detalle.", "Días: dos letras (Lu, Ma, Mi, Ju, Vi, Sá, Do) con el nombre completo en aria-label; una sola letra no sirve (Martes y Miércoles serían M). Lo elegido es tinte, como la pill. Debajo, la ayuda dice en palabras lo que quedó (\"Martes y jueves\", \"De lunes a viernes\", \"Todos los días\").", "Las opciones comunes (de dos a cuatro, cortas, fijas y de una sola elección) van a todo el ancho, en partes iguales con 8 entre ellas y el texto centrado, para no dejar hueco. Filtros que se suman, listas que cambian o textos largos siguen a su ancho. Si cambia lo que se ve debajo, es Segmented.", "Choice row con segunda línea (t-choice--2): nombre en 16 y debajo, en 13/18 muted, lo que distingue la opción (dirección, horario, tiempo). Puede partirse en dos renglones; más que eso va en lo que abre la opción. El detalle corto (precio) sigue a la derecha y el control se centra con el bloque. Apagada: is-off con la insignia muted en lugar del detalle."]
+	which: { head: ["Need", "Use"], rows: [["Prender o apagar algo que aplica ya", "Switch"], ["Elegir varias opciones en un formulario que se guarda", "MultiChoice: filas de un grupo con el cuadro a la derecha"], ["Elegir una opción entre dos a seis", "Radio o Choice row · one"], ["Más de seis opciones de una", "Una hoja de selección (05 Surfaces)"], ["Elegir varias de más de seis en un formulario", "Una fila con las elegidas (\"Dos, Cinco\" · \"2 de 9\") que abre su sección con las mismas filas"], ["Elegir días de la semana", "Days"], ["Elegir un valor entre dos a cuatro opciones comunes", "Pills a todo el ancho (Common choices)"], ["Filtrar una lista", "Pill"], ["Cambiar entre vistas fijas", "Segmented"]] },
+	rules: ["Elegido en una fila de una opción (choice row) es anillo; en una fila de varias, el cuadro marcado; en una píldora o segmento, tinte. Así lo elegido se ve aunque la fila tenga detalle o fondo.", "Un switch nunca espera a un botón Guardar; si el cambio necesita guardarse, es un check.", "Fuera de un formulario, elegir entre dos y cuatro opciones que aplican ya (como el tema: Automático, Claro, Oscuro) va en pills a todo el ancho (Common choices) y aplica al tocar, igual que el switch. Dentro de un formulario, la misma elección espera a Guardar.", "Toda la fila responde al toque, no solo la pieza de 20.", "Una opción que no se puede elegir se queda visible, apagada y con la razón en su detalle.", "Días: dos letras (Lu, Ma, Mi, Ju, Vi, Sá, Do) con el nombre completo en aria-label; una sola letra no sirve (Martes y Miércoles serían M). Lo elegido es tinte, como la pill. Debajo, la ayuda dice en palabras lo que quedó (\"Martes y jueves\", \"De lunes a viernes\", \"Todos los días\").", "Las opciones comunes (de dos a cuatro, cortas, fijas y de una sola elección) van a todo el ancho, en partes iguales con 8 entre ellas y el texto centrado, para no dejar hueco. Filtros que se suman, listas que cambian o textos largos siguen a su ancho. Si cambia lo que se ve debajo, es Segmented.", "Choice row con segunda línea (t-choice--2): nombre en 16 y debajo, en 13/18 muted, lo que distingue la opción (dirección, horario, tiempo). Puede partirse en dos renglones; más que eso va en lo que abre la opción. El detalle corto (precio) sigue a la derecha y el control se centra con el bloque. Apagada: is-off con la insignia muted en lugar del detalle."]
 };
