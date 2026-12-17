@@ -107,6 +107,42 @@ describe('MultiChoice in a real browser', () => {
 		}
 	});
 
+	it('changes an option with a tap on its name, and draws the shape of a link row while its row is under the finger or the pointer', async () => {
+		const page = await openFixture('MultiChoiceFixture', { touch: true, props: { count: '6' } });
+		try {
+			await page.raw.locator('label.t-line span').first().tap();
+			expect(await page.raw.locator('#value').textContent()).toBe('v1,v2,v5');
+			const looks = await page.raw.locator('.t-group').evaluate(async (group) => {
+				const [row, next] = [...group.querySelectorAll<HTMLElement>(':scope > label.t-line')].slice(1, 3);
+				const tint = (share: number) => {
+					const probe = document.createElement('i');
+					probe.style.backgroundColor = `color-mix(in srgb, var(--text) ${share}%, transparent)`;
+					group.append(probe);
+					const color = getComputedStyle(probe).backgroundColor;
+					probe.remove();
+					return color;
+				};
+				const radius = getComputedStyle(document.querySelector('.telar')!).getPropertyValue('--radius-photo').trim();
+				// The color is read once its transition ends, as the person sees it
+				const look = async (state: string) => {
+					row.classList.add(state);
+					getComputedStyle(row).backgroundColor;
+					await Promise.all(row.getAnimations().map((animation) => animation.finished));
+					const style = getComputedStyle(row);
+					const result = { background: style.backgroundColor, radius: style.borderTopLeftRadius, line: style.backgroundImage, nextLine: getComputedStyle(next).backgroundImage };
+					row.classList.remove(state);
+					return result;
+				};
+				return { cursor: getComputedStyle(row).cursor, hover: await look('is-hover'), active: await look('is-active'), tints: [tint(6), tint(12)], radius };
+			});
+			expect(looks.cursor).toBe('pointer');
+			expect(looks.hover).toEqual({ background: looks.tints[0], radius: looks.radius, line: 'none', nextLine: 'none' });
+			expect(looks.active).toEqual({ background: looks.tints[1], radius: looks.radius, line: 'none', nextLine: 'none' });
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('opens a section with the nine options as the same rows of one group', async () => {
 		const page = await openFixture('MultiChoiceFixture', { touch: true });
 		try {
