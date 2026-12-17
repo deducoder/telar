@@ -12,7 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
-- `t-btn--flush`: un botón de texto que actúa sobre el bloque de arriba se alinea con su texto, con su área de toque de 44.
+- `t-btn--flush`: un botón de texto que actúa sobre el bloque de arriba alinea su caja, la que pinta al presionarlo, con su texto, con su área de toque de 44.
 - `t-btn--center`: un botón de texto que va solo al final del contenido y actúa sobre toda la pantalla va centrado, en un bloque o en una columna.
 - `t-detail-price`: el precio del detalle de un elemento se lee grande, a 24 y con números tabulares; con descuento, el precio anterior va tachado a su lado y la etiqueta del descuento al final.
 - `t-li.is-off`: una línea de un pedido que ya no se puede pedir se ve apagada con su stepper deshabilitado y la cantidad que tenía, sin etiqueta, y mide lo mismo que una línea que se puede pedir.
@@ -28,6 +28,26 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: «Cancelar» de `Dialog`, de la confirmación de `SheetDelete` y de la de `SidePanel` era un botón de texto (`t-btn--text`), y el manual dejaba una terciaria como la otra respuesta.
   - Después: esa respuesta es una secundaria (`t-btn--secondary`), con su contorno, lado a lado y apilada. Posponer o saltar no es una respuesta del par: va como botón de texto centrado (`t-btn--center`) debajo de una sola primaria.
   - Revisa: lo que el producto busque en esas confirmaciones por `t-btn--text`, y sus propios pares de decisiones que respondan con un botón de texto.
+- La acción de un `Toast` («Deshacer») queda dentro del toast.
+  - Antes: se corría 12 hacia fuera (`margin-right:-12px`) para que su letra terminara en el borde del contenido, y su fondo al presionarla se salía.
+  - Después: su caja, la que pinta al presionarla, termina en el borde del contenido del toast; el texto tiene 12 menos.
+  - Revisa: los textos de toast largos que antes cabían en una línea.
+- El botón de ícono de la cabecera de una tarjeta (`t-card-head`), como los ajustes de `OverviewCard` o el menú de una tarjeta con acciones, queda dentro de la tarjeta.
+  - Antes: subía 6 y se corría 10 hacia fuera, y su fondo al presionarlo se salía del contenido de la tarjeta.
+  - Después: su caja, la que pinta al presionarlo, empieza arriba y termina a la derecha del contenido; su ícono queda 10 más adentro y 6 más abajo.
+  - Revisa: las cabeceras de tarjeta del producto que alineaban algo con ese ícono.
+- El botón de ícono al final de una fila de datos (`t-dl-row`), como el que quita lo que se eligió, queda dentro de la fila.
+  - Antes: se corría 12 hacia fuera para que su ícono quedara en la columna de las flechas de las filas de enlace, y su fondo al presionarlo se salía de la fila.
+  - Después: su caja, la que pinta al presionarlo, termina en el borde del contenido de la fila; su ícono queda 12 más adentro que esas flechas.
+  - Revisa: las filas del producto que alineaban algo con ese ícono.
+- Los botones de ícono de `PubHead` (`t-pubhead`), el idioma y el historial, quedan dentro de la columna.
+  - Antes: se corrían 8 hacia fuera a cada lado para que sus íconos quedaran en la columna, y su fondo al presionarlos se salía.
+  - Después: su caja, la que pintan al presionarlos, empieza y termina en el borde de la columna; sus íconos quedan 8 más adentro.
+  - Revisa: lo que el producto alinee con esos íconos.
+- Las redes del pie de página (`.t-foot .social`) quedan dentro de su columna.
+  - Antes: se corrían 10 hacia fuera para que el primer ícono quedara en la columna, y su fondo al presionarlo se salía.
+  - Después: la caja del primero, la que pinta al presionarlo, empieza en el borde de la columna; los íconos quedan 10 más adentro.
+  - Revisa: lo que el producto alinee con esos íconos.
 
 ### Breaking
 

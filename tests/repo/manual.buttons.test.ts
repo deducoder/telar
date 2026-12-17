@@ -185,3 +185,14 @@ describe('the Buttons page of the manual says a button does not repeat what its 
 		expect(rule).toMatch(/solo, lejos de lo que nombra, sí lo dice/);
 	});
 });
+
+describe('the Buttons page of the manual says a button lines up its pressed area with the edge of its block', () => {
+	const rule = docs.rules!.find((one) => one.includes('lo que se alinea con el borde'));
+
+	it('says the box it paints when pressed lines up with the edge, never its letters or its icon, with what to do and what not', () => {
+		expect(rule).toMatch(/la caja del botón, la que pinta al presionarlo o al pasar el puntero, nunca su letra o su ícono/);
+		expect(rule).toMatch(/su fondo nunca se sale del bloque/);
+		expect(rule).toMatch(/Sí: «Quitar» con su caja en el borde del campo y su letra adentro\. No: la letra en el borde y el fondo afuera\./);
+	});
+});
+

@@ -173,7 +173,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 .t-stepper.t-stepper--small .t-ico{width:20px;height:20px}
 .t-stepper.t-stepper--small output{min-width:20px;font:500 15px/22px var(--font-text)}
 /* Disclosure: a section head that folds */
-.t-disc{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin-right:-8px;cursor:pointer;color:var(--text)}
+.t-disc{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:44px;cursor:pointer;color:var(--text)}
 .t-disc-t{flex:1;min-width:0;font:400 20px/28px var(--font-title)}
 .t-disc-t i{font-style:normal;color:var(--text-muted)}
 .t-disc-i{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;color:var(--text-muted);flex:none}
@@ -313,7 +313,7 @@ label:is(.t-swatch,.t-tile)>input{position:absolute;inset:0;width:100%;height:10
 .t-place .t-btn>.t-ico{width:20px;height:20px}
 .t-btn--icon{padding:0 24px 0 20px}
 .t-btn--small{min-height:44px;padding:0 20px}
-.t-btn--flush{width:fit-content;min-height:44px;padding-inline:11px;margin-inline-start:-12px;align-self:flex-start}
+.t-btn--flush{width:fit-content;min-height:44px;padding-inline:20px;align-self:flex-start}
 .t-btn--center{display:flex;width:fit-content;margin-inline:auto;align-self:center}
 /* The add button: «Agregar…» as a small tertiary with its «+», centered under what grows; a long label breaks into centered lines and the «+» stays on the first, right before its first word */
 .t-add{display:flex;justify-content:center}
@@ -489,7 +489,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-dl-row>.t-badge+.t-ico{margin-left:0}
 .t-dl-row>span:not(.t-badge){min-width:0}
 /* A row with a button at its end, like removing what was chosen: the icon sits where the arrow of a link row sits, centered, and the 44 button does not make the row taller. Only the button acts, so the row shows no hover or press */
-.t-dl-row>.t-iconbtn{margin:-10px -12px -10px auto;flex:none}
+.t-dl-row>.t-iconbtn{margin:-10px 0 -10px auto;flex:none}
 .t-dl-row:has(>.t-iconbtn)>span{flex:1;overflow-wrap:anywhere}
 div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-dl-row.is-hover,.t-line:has(>.t-check):not(.is-off).is-hover{background-color:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-dl-row:hover,.t-line:has(>.t-check):not(.is-off):hover{background-color:color-mix(in srgb,var(--text) 6%,transparent)}}
@@ -570,7 +570,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 :is(.t-card--compact,.t-card--overview) .t-card-head h4{font:500 16px/22px var(--font-text)}
 .t-card-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-card-head>.t-iconbtn,.t-card-head>div:not(:first-child)>.t-iconbtn{width:40px;height:40px;flex:none}
-.t-card-head>.t-iconbtn{margin:-6px -10px 0 0}
+.t-card-head>.t-iconbtn{margin:0}
 .t-card-head>div:not(:first-child){flex:none;margin:-6px -10px 0 0}
 .t-card-head>.t-badge{margin-top:2px}
 /* The overview card says how something running is going: its name in sans, its status and rule in the detail line, its settings at the end of the head, and three figures under it, or the line that says when it starts. */
@@ -730,7 +730,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-notice--action>.chev{display:flex;align-self:center;margin-left:auto;color:var(--text-muted)}
 @media (hover:hover){.t-notice--action:hover{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--state-to) 6%,transparent)}}
 .t-toast>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.t-toast>.t-btn--text{min-height:44px;padding:0 12px;margin-right:-12px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.t-toast>.t-btn--text{min-height:44px;padding:0 12px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .t-toast.t-notice--info{background:color-mix(in srgb,var(--info) 10%,var(--surface))}
 .t-toast.t-notice--error{background:color-mix(in srgb,var(--danger) 10%,var(--surface))}
 .t-toast{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -803,7 +803,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-foot .cols>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .t-foot .cols .wide{grid-column:1/-1}
 .t-foot .hrs{display:flex;justify-content:space-between;gap:12px}
-.t-foot .social{display:flex;gap:4px;margin-left:-10px}
+.t-foot .social{display:flex;gap:4px}
 .t-foot .social a{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;color:var(--text)}
 @media (hover:hover){.t-foot .social a:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
 .t-foot .social .t-ico{width:24px;height:24px}
@@ -1196,7 +1196,7 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}
 .t-dl-row--2 small,.t-foot .brand,.t-foot .about,.t-foot .strip>span{overflow-wrap:anywhere}
 .t-foot .strip>span{max-width:100%}
-.t-pubhead{display:flex;justify-content:space-between;align-items:center;margin-inline:-8px}
+.t-pubhead{display:flex;justify-content:space-between;align-items:center}
 /* Sheet: its surface goes on below its edge, so pulling it up or the bounce of its release never shows a straight cut. Only for the sheet that rises from the bottom. */
 @media (max-width:1023px){
 .t-sheet::after,.t-actsheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}

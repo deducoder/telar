@@ -154,7 +154,7 @@ describe('telar.css pieces from the canvas', () => {
 	});
 
 	it('lines up a text button with the text of the block it acts on, with a touch area 44 high', () => {
-		expect(css).toContain('.t-btn--flush{width:fit-content;min-height:44px;padding-inline:11px;margin-inline-start:-12px;align-self:flex-start}');
+		expect(css).toContain('.t-btn--flush{width:fit-content;min-height:44px;padding-inline:20px;align-self:flex-start}');
 	});
 
 	it('centers a text button that stands alone at the end of the content, in a block or in a column', () => {
@@ -183,6 +183,10 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-label-row{display:flex;align-items:center;justify-content:space-between;gap:8px}');
 		expect(css).toContain('.t-label-row>.t-btn--text{min-height:36px;margin-block:-8px}');
 		expect(css).toContain('.t-field:has(>.t-label-row>.t-btn){gap:12px}');
+	});
+
+	it('keeps the icon button of a card head inside the card', () => {
+		expect(css).toContain('.t-card-head>.t-iconbtn{margin:0}');
 	});
 
 	it('reads a place small and puts its two actions under it as a pair of small tertiaries, 12 below', () => {

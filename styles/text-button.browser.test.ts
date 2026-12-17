@@ -41,15 +41,15 @@ const read = (id: string) => {
 
 for (const theme of behaviorThemes) {
 	describe(`a text button that acts on the block above it (${theme})`, () => {
-		it('starts its letters or its icon where the text of the block starts, with a touch area 44 high that starts 12 before them and ends 12 after them, in a block or in a column', async () => {
+		it('starts its whole box, the one it paints when pressed, where the text of the block starts, 44 high, with its letters or its icon 21 inside it at each side, in a block or in a column', async () => {
 			const page = await openFixture('TextButtonFixture', { ...phone, theme });
 			try {
 				for (const id of ['aligned', 'aligned-icon', 'aligned-small', 'aligned-column']) {
 					const one = await page.raw.evaluate(read, id);
-					expect(Math.abs(one.start - one.text), id).toBeLessThanOrEqual(0.5);
+					expect(Math.abs(one.left - one.text), id).toBeLessThanOrEqual(0.5);
 					expect(one.height, id).toBeGreaterThanOrEqual(44);
-					expect(Math.round(one.start - one.left), id).toBe(12);
-					expect(Math.round(one.right - one.lettersEnd), id).toBe(12);
+					expect(Math.round(one.start - one.left), id).toBe(21);
+					expect(Math.round(one.right - one.lettersEnd), id).toBe(21);
 				}
 			} finally {
 				await page.close();

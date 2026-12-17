@@ -23,6 +23,25 @@ describe('OverviewCard', () => {
 		}
 	});
 
+	it('keeps its settings button, the whole area it paints when pressed, inside the card, at the top and the right of its content', async () => {
+		const page = await openFixture('OverviewFixture', { width: 390, height: 1200, theme: behaviorThemes[0] });
+		try {
+			for (const id of ['active', 'long']) {
+				const one = await page.raw.evaluate((id) => {
+					const card = document.getElementById(id)!.querySelector('.t-card')!;
+					const style = getComputedStyle(card);
+					const box = card.getBoundingClientRect();
+					const button = card.querySelector('.t-card-head > .t-iconbtn')!.getBoundingClientRect();
+					return { top: button.top - (box.top + parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop)), right: box.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight) - button.right };
+				}, id);
+				expect(Math.abs(one.top), id).toBeLessThanOrEqual(0.5);
+				expect(Math.abs(one.right), id).toBeLessThanOrEqual(0.5);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('keeps its three values on one line when a label takes two lines, each label starting on the same line', async () => {
 		const page = await openFixture('OverviewFixture', { width: 390, height: 1400 });
 		try {

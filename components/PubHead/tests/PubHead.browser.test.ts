@@ -11,8 +11,8 @@ for (const theme of behaviorThemes) {
 				const body = await page.rect('#body');
 				const lang = await page.rect('.t-pubhead > :first-child');
 				const history = await page.rect('.t-pubhead > :last-child');
-				expect(Math.round(lang.left)).toBe(Math.round(body.left - 8));
-				expect(Math.round(history.right)).toBe(Math.round(body.right + 8));
+				expect(Math.round(lang.left)).toBe(Math.round(body.left));
+				expect(Math.round(history.right)).toBe(Math.round(body.right));
 				const boxes = await page.evaluate(() =>
 					Array.from(document.querySelectorAll<SVGPathElement>('.t-pubhead path')).map((p) => p.getBBox().width)
 				);

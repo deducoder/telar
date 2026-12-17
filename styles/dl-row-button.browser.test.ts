@@ -9,16 +9,20 @@ for (const theme of behaviorThemes) {
 	describe(`a data row with a button at its end (${theme})`, () => {
 		const open = () => openFixture('DataRowButtonFixture', { theme, width: 390, height: 844 });
 
-		it('puts the button at the right edge like the arrow of a link row, centered in its height, the text ending before it', async () => {
+		it('ends the button, the whole area it paints when pressed, at the right edge of the content of the row, centered in its height, the text ending before it', async () => {
 			const page = await open();
 			try {
-				const arrow = await page.rect('#link > .t-ico');
 				for (const id of ['one', 'two']) {
 					const row = await page.rect(`#${id}`);
 					const icon = await page.rect(`#${id}-x .t-ico`);
 					const text = await page.rect(`#${id} > span`);
 					const button = await page.rect(`#${id}-x`);
-					expect(Math.abs(icon.left + icon.width / 2 - (arrow.left + arrow.width / 2)), id).toBeLessThanOrEqual(1);
+					const edge = await page.raw.evaluate((id) => {
+						const row = document.getElementById(id)!;
+						return row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight) - parseFloat(getComputedStyle(row).borderRightWidth);
+					}, id);
+					expect(Math.abs(button.right - edge), id).toBeLessThanOrEqual(0.5);
+					expect(icon.right, id).toBeLessThan(button.right);
 					expect(Math.abs(button.top + button.height / 2 - (row.top + row.height / 2)), id).toBeLessThanOrEqual(1);
 					expect(text.right, id).toBeLessThanOrEqual(button.left);
 				}
@@ -37,9 +41,9 @@ for (const theme of behaviorThemes) {
 				expect(text.height).toBeGreaterThan(30);
 				expect(text.right).toBeLessThanOrEqual(button.left);
 				expect(button.left).toBe(short.left);
-				// The icon stays inside the row; its 44 touch area reaches into the padding of the group, as the arrow of a link row
+				// The whole button stays inside the row
 				expect((await page.rect('#long-x .t-ico')).right).toBeLessThanOrEqual(row.right);
-				expect(button.right).toBeLessThanOrEqual((await page.rect('.t-group')).right);
+				expect(button.right).toBeLessThanOrEqual(row.right);
 				expect(await page.evaluate<boolean>(`document.documentElement.scrollWidth <= innerWidth`)).toBe(true);
 			} finally {
 				await page.close();

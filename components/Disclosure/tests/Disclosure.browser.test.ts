@@ -440,3 +440,21 @@ describe('Disclosure fold geometry and robustness', () => {
 		}
 	});
 });
+
+describe('Disclosure, the arrow at its end', () => {
+	it('keeps the whole circle it paints on hover inside its section, ending at the right edge of the column', async () => {
+		const page = await openFixture('DisclosureFixture');
+		try {
+			const one = await page.raw.evaluate(() => {
+				const column = document.getElementById('group')!.getBoundingClientRect();
+				const button = document.querySelector('.t-disc')!.getBoundingClientRect();
+				const arrow = document.querySelector('.t-disc-i')!.getBoundingClientRect();
+				return { column: column.right, button: button.right, arrow: arrow.right };
+			});
+			expect(Math.abs(one.arrow - one.column)).toBeLessThanOrEqual(0.5);
+			expect(one.button).toBeLessThanOrEqual(one.column + 0.5);
+		} finally {
+			await page.close();
+		}
+	});
+});
