@@ -2,7 +2,7 @@ import '../shared/hold.js';
 interface Option {
     value: string;
     label: string;
-    /** A second text on the right of the row, such as the reason it cannot be chosen. */
+    /** A second line under the name, such as what the option does or the reason it cannot be chosen. */
     detail?: string;
     disabled?: boolean;
 }

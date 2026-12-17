@@ -68,10 +68,13 @@ describe('MultiChoice with six options or fewer', () => {
 		expect(state.value).toEqual(['v1']);
 	});
 
-	it('keeps an option that cannot be chosen visible and off', () => {
+	it('keeps an option that cannot be chosen visible and off, with its detail as a second line under its name', () => {
 		setup(3, [], { options: [{ value: 'a', label: 'A', disabled: true, detail: 'No stock' }, { value: 'b', label: 'B' }] });
 		expect(checks()[0].disabled).toBe(true);
-		expect(document.querySelector('label.t-line.is-off .x')!.textContent).toBe('No stock');
+		expect(document.querySelector('label.t-line.is-off > span:first-child > small')!.textContent).toBe('No stock');
+		expect(document.querySelector('label.t-line .x')).toBeNull();
+		// The text of the row keeps the name and its second line apart, for whatever reads it in one run
+		expect(document.querySelector('label.t-line.is-off')!.textContent!.trim()).toBe('A No stock');
 	});
 });
 

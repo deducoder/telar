@@ -9,7 +9,7 @@
 			'Many, some chosen'
 		],
 		checks: {
-			'Few, none chosen': '.t-group[role="group"]:has(> .t-line > .t-check:not(:checked)):has(> .t-line.is-off > .t-check:disabled):has(.x)',
+			'Few, none chosen': '.t-group[role="group"]:has(> .t-line > .t-check:not(:checked)):has(> .t-line.is-off > .t-check:disabled):has(> .t-line > span > small)',
 			'Few, some chosen': '.t-group[role="group"] > .t-line > .t-check:checked',
 			'Many, none chosen': '.t-group button.t-dl-row--2[aria-haspopup="dialog"] small',
 			'Many, some chosen': '.t-group .t-dl-row--2 b'

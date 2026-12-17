@@ -5,7 +5,7 @@
 	interface Option {
 		value: string;
 		label: string;
-		/** A second text on the right of the row, such as the reason it cannot be chosen. */
+		/** A second line under the name, such as what the option does or the reason it cannot be chosen. */
 		detail?: string;
 		disabled?: boolean;
 	}
@@ -47,8 +47,7 @@
 {#snippet rows()}
 	{#each options as option (option.value)}
 		<label class="t-line" class:is-off={option.disabled}>
-			<span>{option.label}</span>
-			{#if option.detail}<span class="x">{option.detail}</span>{/if}
+			<span>{option.label}{#if option.detail}{' '}<small>{option.detail}</small>{/if}</span>
 			<input type="checkbox" class="t-check" checked={value.includes(option.value)} disabled={option.disabled} onchange={() => toggle(option)} />
 		</label>
 	{/each}

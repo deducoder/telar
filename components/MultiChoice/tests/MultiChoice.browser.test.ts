@@ -143,6 +143,28 @@ describe('MultiChoice in a real browser', () => {
 		}
 	});
 
+	it('shows the detail of an option as a second line under its name, both from the same left edge', async () => {
+		const page = await openFixture('MultiChoiceFixture', { props: { count: '3', detail: 'Elige hasta dos' } });
+		try {
+			const [name, detail] = await page.raw.locator('label.t-line').first().evaluate((row) => {
+				const span = row.querySelector('span')!;
+				const box = (node: Node) => {
+					const range = document.createRange();
+					range.selectNodeContents(node);
+					const rect = range.getBoundingClientRect();
+					return { left: Math.round(rect.left), top: Math.round(rect.top), bottom: Math.round(rect.bottom) };
+				};
+				return [box(span.firstChild!), box(span.querySelector('small')!)];
+			});
+			expect(detail.left).toBe(name.left);
+			expect(detail.top).toBeGreaterThanOrEqual(name.bottom);
+			// A screen reader says the name and its second line as two words, not one run together
+			expect(await page.raw.getByRole('checkbox', { name: 'Uno Elige hasta dos', exact: true }).count()).toBe(1);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('opens a section with the nine options as the same rows of one group', async () => {
 		const page = await openFixture('MultiChoiceFixture', { touch: true });
 		try {
