@@ -103,7 +103,7 @@
 	// Taken away with the finger it keeps going up from where it was let go, and fades with the exit of 12 Motion.
 	let swiped: { from: number } | undefined;
 
-	function leave(node: Element) {
+	function leave(node: HTMLElement) {
 		if (swiped) {
 			const { from } = swiped;
 			swiped = undefined;
@@ -118,9 +118,31 @@
 				css: (t: number, u: number) => (calm.current ? `opacity:${t}` : `translate:0 ${from + (to - from) * u}px;opacity:${t}`)
 			};
 		}
-		// By itself it leaves fading in 200 base with --ease-in (12 Motion): it starts slowly and accelerates. Less motion is 120.
-		const duration = calm.current ? 120 : milliseconds(token(node, '--motion-base'));
-		return { duration, easing: easing(token(node, '--ease-in')), css: (t: number) => `opacity:${t}` };
+		// By itself it folds back into its icon (07c Toast, Motion): its text goes in 120, and from 80 the pill closes into the circle
+		// of its icon in 300 with --ease-out, while over the whole 380 with --ease-exit it stays seen until 55 % and fades in the rest.
+		// The steps overlap, so it never stops on the way. With less motion it only fades, in 120.
+		if (still(node)) return { duration: 0 };
+		if (calm.current) return { duration: 120, css: (t: number) => `opacity:${t}` };
+		// Replaced while it still opens, it folds from where its opening was, and its text goes from as seen as it was: both are read
+		// before what is left of that opening stops, which also puts its icon back where it measures it. Its icon goes on bouncing.
+		const text = node.querySelector('span')!;
+		const seen = getComputedStyle(text).opacity;
+		const at = parseFloat(getComputedStyle(node).getPropertyValue('--t-toast-fold')) || 0;
+		for (const animation of node.getAnimations({ subtree: true })) {
+			const effect = animation.effect as KeyframeEffect | null;
+			if (effect?.target === text || effect?.getKeyframes().some((frame) => '--t-toast-fold' in frame)) animation.cancel();
+		}
+		node.classList.add('is-moving');
+		text.animate([{ opacity: seen }, { opacity: 0 }], { duration: 120, fill: 'forwards' });
+		folding(node, at, 1, { duration: 300, delay: 80, easing: token(node, '--ease-out'), fill: 'both' });
+		const exit = easing(token(node, '--ease-exit'));
+		return {
+			duration: 380,
+			css: (t: number) => {
+				const done = exit(1 - t);
+				return `opacity:${done <= 0.55 ? 1 : 1 - (done - 0.55) / 0.45}`;
+			}
+		};
 	}
 
 	let remaining = 0;

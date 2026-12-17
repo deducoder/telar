@@ -618,6 +618,35 @@ describe('a toast that arrives', () => {
 	});
 });
 
+describe('a toast cut short while it opens', () => {
+	/** Holds every animation of the page at `ms` of the entry of the toast. */
+	const opening = async (page: FixturePage, ms: number) => {
+		await look(page, ms);
+		return page.raw.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.t-toast')!).getPropertyValue('--t-toast-fold')));
+	};
+
+	it('folds from where it was when the next toast takes its place, with its text as unseen as it was, into its icon', async () => {
+		const page = await phone({ entering: true });
+		try {
+			const at = await opening(page, 150);
+			expect(at).toBeGreaterThan(0.2);
+			await page.raw.evaluate(() => (document.querySelector('#show') as HTMLElement).click());
+			await page.raw.waitForFunction(() => document.querySelectorAll('.t-toast').length === 2, undefined, { polling: 20 });
+			// The one that leaves is the first: it does not open before it folds, and its text does not flash.
+			const start = await look(page, 0);
+			expect(start.text).toBeLessThan(0.05);
+			expect(start.seen).toBeCloseTo(start.width + 2 - (start.width - 48) * at, 0);
+			const shut = await look(page, 379.9);
+			expect(shut.seen).toBeCloseTo(50, 0);
+			closed(shut);
+			expect(Math.abs(shut.off)).toBeLessThan(1);
+		} finally {
+			await page.close();
+		}
+	});
+
+});
+
 describe('a toast with no tokens of Telar around it yet', () => {
 	it('is just there, drawn as at rest, with nothing thrown', async () => {
 		const page = await phone({ entering: true, bare: true });
@@ -631,6 +660,84 @@ describe('a toast with no tokens of Telar around it yet', () => {
 			});
 			expect(rest).toEqual({ moving: false, line: true, opacity: '1' });
 			expect(thrown).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is just gone when its time runs out, with nothing thrown', async () => {
+		const page = await phone({ bare: true });
+		try {
+			const thrown: string[] = [];
+			page.raw.on('pageerror', (error) => thrown.push(error.message));
+			await page.raw.clock.runFor(4000);
+			await page.raw.waitForFunction(() => !document.querySelector('.t-toast'), undefined, { polling: 20 });
+			expect((await log(page)).dismissed).toEqual([1]);
+			expect(thrown).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a toast that leaves by itself', () => {
+	it('loses its text in 120, and from 80 closes into the circle of its icon in 300 with --ease-out', async () => {
+		const page = await phone();
+		try {
+			await page.raw.clock.runFor(4000);
+			const start = await look(page, 0);
+			expect(start.duration).toBe(380);
+			const width = start.width;
+			expect(start.seen).toBeCloseTo(width + 2, 0);
+			expect(start.text).toBe(1);
+			// The text goes first, with the pill whole.
+			const going = await look(page, 60);
+			expect(going.text).toBeCloseTo(0.5, 1);
+			expect(going.seen).toBeCloseTo(width + 2, 0);
+			// It starts closing before the text is gone: it never stops on the way.
+			const out = easing(await page.variable('.telar', '--ease-out'));
+			const closing = await look(page, 100);
+			expect(closing.text).toBeGreaterThan(0);
+			expect(closing.seen).toBeCloseTo(width + 2 - (width - 48) * out(20 / 300), 0);
+			closed(closing);
+			const half = await look(page, 230);
+			expect(half.text).toBe(0);
+			expect(half.seen).toBeCloseTo(width + 2 - (width - 48) * out(0.5), 0);
+			closed(half);
+			const shut = await look(page, 379.9);
+			expect(shut.seen).toBeCloseTo(50, 0);
+			closed(shut);
+			expect(Math.abs(shut.off)).toBeLessThan(1);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stays seen over 380 with --ease-exit until 55 % and fades in the rest', async () => {
+		const page = await phone();
+		try {
+			await page.raw.clock.runFor(4000);
+			const exit = easing(await page.variable('.telar', '--ease-exit'));
+			const at = (ms: number) => {
+				const done = exit(ms / 380);
+				return done <= 0.55 ? 1 : 1 - (done - 0.55) / 0.45;
+			};
+			for (const ms of [100, 250, 330]) expect((await look(page, ms)).opacity, `${ms}`).toBeCloseTo(at(ms), 1);
+			expect((await look(page, 379.9)).opacity).toBeLessThan(0.02);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('only fades, in 120, with less motion', async () => {
+		const page = await phone({ reducedMotion: true });
+		try {
+			await page.raw.clock.runFor(4000);
+			const half = await look(page, 60);
+			expect(half.duration).toBe(120);
+			expect(half.opacity).toBeCloseTo(0.5, 1);
+			expect(half.seen).toBeCloseTo(half.width + 2, 0);
+			expect(half.text).toBe(1);
 		} finally {
 			await page.close();
 		}

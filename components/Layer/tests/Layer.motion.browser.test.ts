@@ -97,7 +97,7 @@ describe('less motion', () => {
 		}
 	});
 
-	it('the toast fades out in 200 ms accelerating, instead of vanishing', async () => {
+	it('the toast folds into its icon and fades over 380 ms, instead of vanishing', async () => {
 		const page = await openFixture('LayersFixture', phone);
 		try {
 			await page.raw.click('#show-toast');
@@ -112,12 +112,12 @@ describe('less motion', () => {
 				const opacity = animation.effect.getKeyframes().map((frame) => Number(frame.opacity));
 				return { duration: animation.effect.getTiming().duration, opacity };
 			})()`)) as { duration: number; opacity: number[] } | null;
-			expect(leaving?.duration).toBe(200);
+			expect(leaving?.duration).toBe(380);
 			const { opacity } = leaving!;
 			expect(opacity[0]).toBe(1);
-			expect(opacity[opacity.length - 1]).toBe(0);
-			// ease-in: after a quarter of the time it has barely faded.
-			expect(opacity[Math.round((opacity.length - 1) / 4)]).toBeGreaterThan(0.9);
+			expect(opacity[opacity.length - 1]).toBeLessThan(0.02);
+			// It stays seen while it folds, and fades at the end.
+			expect(opacity[Math.round((opacity.length - 1) / 4)]).toBe(1);
 		} finally {
 			await page.close();
 		}
