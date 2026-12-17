@@ -918,7 +918,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Place | `t-place`, `t-place-text` |
 | Icon button | `t-iconbtn`, `t-iconbtn--primary`, `t-iconbtn--secondary`, `t-iconbtn--plain`, `t-iconbtn--danger`, `t-iconbtn--float`, `t-iconbtn--large` |
 | Link | `t-link`, `t-link--inline` |
-| Field and input | `t-field`, `t-input` |
+| Field and input | `t-field`, `t-input`, `t-label-row` |
 | Public page header | `t-pubhead` |
 | Docs top bar | `t-topbar`, `t-topbar-brand`, `t-topbar--compact`, `t-search` |
 | Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--success`, `t-badge--warning`, `t-badge--muted`, `t-badge--compact`, `t-badge--plain` |
@@ -973,6 +973,8 @@ Un botón de texto que actúa sobre el bloque de arriba (`t-btn--flush`, 01 Butt
 El precio del detalle de un elemento (`t-detail-price`) se lee grande: un `p.t-detail-price` con el precio en un `b`, en la letra del texto a 24 y con números tabulares. Sin descuento va solo. Con descuento, a su lado va el precio anterior en un `s`, tachado, a 15 y en el color secundario, y al final la etiqueta del descuento (`Badge` de acento), los tres centrados en una fila a 8. Si no caben, la etiqueta baja a la línea siguiente, a 4, y ningún precio se corta.
 
 Una línea de un pedido que ya no se puede pedir (`t-li t-li--edit is-off`) se ve apagada: su foto, su nombre, su precio y su stepper con la cantidad que tenía a la mitad, sin etiqueta, porque su lugar ya dice que no está disponible. Los botones del stepper llevan `disabled`: nadie cambia la cantidad y, cuando vuelve a haber, la línea regresa con ella; guardarla es del producto. Se quita deslizando, como cualquier línea. Mide exactamente lo mismo que una línea que se puede pedir, con detalle o sin él.
+
+Una acción de un campo, o de un par de campos como un rango, va en la línea de su etiqueta (`t-label-row`, 03 Inputs, "Range field"): un `div.t-label-row` con la `t-label` a la izquierda y un `t-btn t-btn--text t-btn--small` a la derecha, como «Quitar». Es una terciaria de 36, centrada con la etiqueta, y su caja, la de su fondo al presionar, termina en el borde derecho del campo. La línea mide lo mismo que sin la acción; el campo baja 4 (`gap` de 12 en el `t-field`), así el fondo nunca lo toca, y conserva todo su ancho.
 
 El lugar a donde va algo (`t-place`, 09b Detail sheet, "Place") se lee como información: un `div.t-place` con un `div.t-place-text` que lleva la dirección en un `span` (15/22) y, en `small` (13/18, muted), su referencia y su número, sin enlaces. Debajo, a 12, «Llamar» y «Ver ubicación» van en un `t-decide` como `a.t-btn.t-btn--text.t-btn--small` con su ícono a 20: terciarias del mismo ancho y de 44 de alto, porque la hoja ya tiene su primaria y su secundaria en sus decisiones. Si falta el teléfono o la ubicación, el botón que queda va a todo el ancho; sin los dos, no se escribe el `t-decide`. Sin referencia no se escribe su línea: nunca «Sin referencia». Nunca la dirección como enlace a la ubicación, ni las dos acciones cargadas a la izquierda, ni llamar y ubicación como botones de ícono.
 

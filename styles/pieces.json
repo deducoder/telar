@@ -158,6 +158,7 @@
 	"t-item": "public",
 	"t-items": "public",
 	"t-label": "public",
+	"t-label-row": "public",
 	"t-legal": "public",
 	"t-legal-date": "public",
 	"t-li": "public",
