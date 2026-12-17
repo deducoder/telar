@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -8,6 +8,7 @@ import { compile } from 'svelte/compiler';
 import ts from 'typescript';
 import { afterAll, describe, expect, it } from 'vitest';
 import { components } from './components';
+import { scratchDir } from './scratch';
 import { buildSvelte, scratchCopy, svelteBuildDifferences } from './svelte-build';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -71,6 +72,16 @@ describe('dist/svelte is what svelte-package generates from components/', () => 
 		expect(svelteBuildDifferences(copy)).toEqual(['extra: Probe/Probe.svelte', 'extra: Probe/Probe.svelte.d.ts']);
 	});
 
+	it('leaves no copy of its own behind, even when the build fails', () => {
+		const copies = () => readdirSync(tmpdir()).filter((name) => name.startsWith('telar-svelte-')).length;
+		const broken = scratchCopy(root, { 'components/Probe/Probe.svelte': '{#if open}<p>' });
+		temporary.push(broken);
+		const before = copies();
+		// The copy goes in a finally: the build that fails proves it for the one that passes too
+		expect(() => svelteBuildDifferences(broken)).toThrow();
+		expect(copies()).toBe(before);
+	}, 90000);
+
 	it('publishes no component of the tests', () => {
 		expect(existsSync(join(root, 'components', 'Probe'))).toBe(false);
 		expect(existsSync(join(root, 'dist', 'svelte', 'Probe'))).toBe(false);
@@ -79,7 +90,7 @@ describe('dist/svelte is what svelte-package generates from components/', () => 
 
 describe('a product that installs a Telar package with a component packaged like the tag does', () => {
 	const copy = packed({ 'Probe.svelte': probe });
-	const consumer = mkdtempSync(join(tmpdir(), 'telar-consumer-'));
+	const consumer = scratchDir('consumer');
 	temporary.push(consumer);
 	writeFileSync(join(consumer, 'package.json'), JSON.stringify({ name: 'product', version: '1.0.0', private: true }));
 	const out = join(consumer, 'packed');

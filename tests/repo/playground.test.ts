@@ -1,12 +1,12 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
-import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createServer as createViteServer } from 'vite';
 import { buildPlayground } from './playground/build';
+import { scratchDir } from './scratch';
 
 const here = fileURLToPath(new URL('./browser/', import.meta.url));
 const names = (dir: string) => readdirSync(join(here, dir)).filter((file) => file.endsWith('.svelte')).map((file) => file.replace('.svelte', ''));
@@ -19,7 +19,7 @@ let browser: Browser;
 let base: string;
 
 beforeAll(async () => {
-	out = mkdtempSync(join(tmpdir(), 'telar-playground-'));
+	out = scratchDir('playground');
 	await buildPlayground(out);
 	// A static server that knows nothing of Vite, the way Cloudflare Pages serves the folder.
 	server = createServer((request, response) => {

@@ -1,6 +1,6 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { relative } from 'node:path';
+import { basename, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, inject, it } from 'vitest';
 import { closeHarness, currentEngine, nativeTouch, openFixture, serverCacheDir } from './harness';
@@ -260,6 +260,16 @@ describe('the vite cache of the harness', () => {
 		const own = await startHarnessServer();
 		expect(existsSync(own.cacheDir)).toBe(true);
 		await own.close();
+		expect(existsSync(own.cacheDir)).toBe(false);
+	});
+
+	it('names its cache after its process and starts once it is bundled, so closing it right away leaves nothing behind', async () => {
+		const own = await startHarnessServer();
+		const entries = readdirSync(own.cacheDir);
+		await own.close();
+		expect(basename(own.cacheDir).startsWith(`telar-vite-${process.pid}-`)).toBe(true);
+		expect(entries.filter((name) => name.startsWith('deps_temp'))).toEqual([]);
+		expect(entries).toContain('deps');
 		expect(existsSync(own.cacheDir)).toBe(false);
 	});
 });
