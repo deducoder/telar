@@ -64,4 +64,41 @@ for (const theme of behaviorThemes) {
 			}
 		});
 	});
+
+	describe(`the focus ring of an aligned or a centered text button (${theme})`, () => {
+		it('is the 1.5 line of Telar, 2 away, around the whole touch area', async () => {
+			const page = await openFixture('TextButtonFixture', { ...phone, theme });
+			try {
+				const expected = await page.raw.evaluate(() => {
+					const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
+					probe.style.cssText = 'outline:1.5px solid var(--line-strong);outline-offset:2px';
+					const style = getComputedStyle(probe);
+					const ring = [style.outlineStyle, style.outlineWidth, style.outlineOffset, style.outlineColor].join(' ');
+					probe.remove();
+					return ring;
+				});
+				for (const id of ['aligned', 'aligned-icon', 'aligned-small', 'centered-block', 'centered-column']) {
+					await page.raw.focus(`#${id} .t-btn`);
+					await page.raw.keyboard.press('Shift');
+					const one = await page.raw.evaluate((id) => {
+						const button = document.querySelector(`#${id} .t-btn`) as HTMLElement;
+						const style = getComputedStyle(button);
+						const range = document.createRange();
+						const text = [...button.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim())!;
+						range.selectNodeContents(text);
+						const box = button.getBoundingClientRect();
+						const letters = range.getBoundingClientRect();
+						return { focused: button.matches(':focus-visible'), ring: [style.outlineStyle, style.outlineWidth, style.outlineOffset, style.outlineColor].join(' '), height: box.height, before: letters.left - box.left, after: box.right - letters.right };
+					}, id);
+					expect(one.focused, id).toBe(true);
+					expect(one.ring, id).toBe(expected);
+					expect(one.height, id).toBeGreaterThanOrEqual(44);
+					expect(one.before, id).toBeGreaterThanOrEqual(12);
+					expect(one.after, id).toBeGreaterThanOrEqual(12);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+	});
 }
