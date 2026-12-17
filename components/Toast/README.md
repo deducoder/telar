@@ -27,7 +27,7 @@ Aviso breve que confirma lo que la persona acaba de hacer y se va solo a los 4 s
 |---|---|
 | `tests/Toast.svelte.test.ts` | los tonos, que no tiene botón y dura 4 s siempre, la pausa y el reemplazo (jsdom) |
 | `tests/toast-drag.test.ts` | cuándo se va un toast arrastrado |
-| `tests/Toast.browser.test.ts` | su lugar en reposo (a 40 del área segura en una app instalada y a 16 en el navegador), su línea de 1 px sin nada que suba hacia la barra de estado (en sus tres tonos y en claro y oscuro) y su nivel entre las capas |
+| `tests/Toast.browser.test.ts` | su ancho, el de su texto y centrado, hasta la pantalla menos 16 de cada lado (432 en escritorio), su lugar en reposo (a 40 del área segura en una app instalada y a 16 en el navegador), su línea de 1 px sin nada que suba hacia la barra de estado (en sus tres tonos y en claro y oscuro) y su nivel entre las capas |
 | `tests/Toast.motion.browser.test.ts` | su movimiento al soltarlo y al irse |
 | `tests/Toast.touch.browser.test.ts` | los gestos con el dedo |
 | `tests/Toast.drag.browser.test.ts` | que no sea fijo mientras el dedo lo tiene, en el mismo punto de la pantalla |

@@ -55,6 +55,25 @@ describe('Toast at rest', () => {
 		}
 	});
 
+	for (const width of [390, 1280]) {
+		it(`is as wide as its content and centered, and never wider than the screen less 16 on each side (${width})`, async () => {
+			const page = await openFixture('ToastFixture', { width, height: 844 });
+			try {
+				await page.raw.waitForSelector('.t-toast');
+				await page.raw.waitForFunction(atRest);
+				const short = await page.rect('.t-toast');
+				expect(short.width).toBeLessThan(300);
+				expect(Math.abs(short.left + short.width / 2 - width / 2)).toBeLessThanOrEqual(0.5);
+				await page.raw.evaluate(() => (document.querySelector('.t-toast span')!.textContent = 'Un aviso tan largo que no cabe en el ancho de la pantalla de un teléfono'));
+				const long = await page.rect('.t-toast');
+				expect(long.width).toBe(Math.min(width - 32, 432));
+				expect(Math.abs(long.left + long.width / 2 - width / 2)).toBeLessThanOrEqual(0.5);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
 	it('rests at 16 under the safe area in the browser, where Safari draws no band over the page', async () => {
 		const page = await openFixture('ToastFixture', { width: 390, height: 844 });
 		try {

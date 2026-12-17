@@ -271,12 +271,11 @@
 		};
 	});
 
+	// At the top center and as wide as what it says (07c Toast), up to the screen less 16 on each side, 432 on a desktop
 	const place = $derived(
 		lifted
 			? `position:absolute;left:${lifted.left}px;top:${lifted.top}px;width:${lifted.width}px`
-			: wide.current
-			? `position:fixed;left:50%;transform:translateX(-50%);top:calc(${gap}px + env(safe-area-inset-top,0px));width:calc(100% - 32px);max-width:432px`
-			: `position:fixed;left:16px;right:16px;top:calc(${gap}px + env(safe-area-inset-top,0px))`
+			: `position:fixed;left:50%;transform:translateX(-50%);top:calc(${gap}px + env(safe-area-inset-top,0px));max-width:${wide.current ? '432px' : 'calc(100% - 32px)'}`
 	);
 </script>
 

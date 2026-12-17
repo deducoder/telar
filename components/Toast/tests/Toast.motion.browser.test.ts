@@ -405,9 +405,9 @@ describe('a toast taken away inside a box that is transformed', () => {
 			await finger.up();
 			const start = await hold(page, 0);
 			const end = await hold(page, 259.9);
-			// Its place is 16 below the top of the box and it is 68 tall: it leaves the box and no more.
+			// Its place is 16 below the top of the box and it is 48 tall: it leaves the box and no more.
 			expect(start.translate).toBeCloseTo(-40, 1);
-			expect(end.translate).toBeCloseTo(-(16 + 68), 0);
+			expect(end.translate).toBeCloseTo(-(16 + 48), 0);
 		} finally {
 			await page.close();
 		}
