@@ -949,6 +949,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Pill | `t-pill`, `t-pills--scroll`, `t-pills--follow` |
 | Row that sells | `t-row--sell`, `t-row-b`, `t-row-n`, `t-row-tags`, `t-row-price`, `t-thumb-empty`, `t-iconbtn--primary` |
 | Photo card that sells | `t-card--sell`, `t-card-ph`, `t-card-tag`, `t-card-foot-sell`, `t-card-price`, `t-card-desc` |
+| Price of a detail | `t-detail-price` |
 | Grid of selling cards | `t-cardgrid` |
 | Large photo card | `t-card--wide`, `t-card-plate` |
 | Featured photo card | `t-card--feature` |
@@ -968,6 +969,8 @@ Las dos acciones de una página van en una sola pastilla a la derecha de su cabe
 Eliminar va al final del cuerpo de una hoja (`t-sheet-delete`, 05b Sheets, "Delete at the end"): un `div.t-sheet-delete` como lo último del cuerpo, con un `t-btn t-btn--text t-btn--danger t-btn--block` 24 debajo de lo de arriba, y que abre la confirmación. Si no se puede eliminar, el botón lleva `disabled`, queda a la mitad, y debajo va su razón en una `t-help` centrada, ligada con `aria-describedby`.
 
 Un botón de texto que actúa sobre el bloque de arriba (`t-btn--flush`, 01 Buttons, "Text button placement") se alinea con su texto: `t-btn t-btn--text t-btn--flush` corre su caja 12 hacia fuera, así su letra o su ícono empiezan donde empieza el texto del bloque, y el área que se toca sigue midiendo 44. Va así, por ejemplo, «Quitar» bajo el campo que quita o «Ver ubicación» bajo una dirección. Un botón de texto que va solo al final del contenido y actúa sobre toda la pantalla va centrado (`t-btn--center`), en un bloque o en una columna: por ejemplo, «Preguntar» al final del detalle de un elemento.
+
+El precio del detalle de un elemento (`t-detail-price`) se lee grande: un `p.t-detail-price` con el precio en un `b`, en la letra del texto a 24 y con números tabulares. Sin descuento va solo. Con descuento, a su lado va el precio anterior en un `s`, tachado, a 15 y en el color secundario, y al final la etiqueta del descuento (`Badge` de acento), los tres centrados en una fila a 8. Si no caben, la etiqueta baja a la línea siguiente, a 4, y ningún precio se corta.
 
 El lugar a donde va algo (`t-place`, 09b Detail sheet, "Place") se lee como información: un `div.t-place` con un `div.t-place-text` que lleva la dirección en un `span` (15/22) y, en `small` (13/18, muted), su referencia y su número, sin enlaces. Debajo, a 12, «Llamar» y «Ver ubicación» van en un `t-decide` como `a.t-btn.t-btn--text.t-btn--small` con su ícono a 20: terciarias del mismo ancho y de 44 de alto, porque la hoja ya tiene su primaria y su secundaria en sus decisiones. Si falta el teléfono o la ubicación, el botón que queda va a todo el ancho; sin los dos, no se escribe el `t-decide`. Sin referencia no se escribe su línea: nunca «Sin referencia». Nunca la dirección como enlace a la ubicación, ni las dos acciones cargadas a la izquierda, ni llamar y ubicación como botones de ícono.
 

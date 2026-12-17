@@ -161,6 +161,19 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-btn--center{display:flex;width:fit-content;margin-inline:auto;align-self:center}');
 	});
 
+	it('shows the price of a detail large in the text type with tabular figures', () => {
+		expect(css).toContain('.t-detail-price b{font:500 24px/32px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text)}');
+	});
+
+	it('strikes the former price beside the price of a detail, smaller and secondary, with its discount after it', () => {
+		expect(css).toContain('.t-detail-price s{font:400 15px/22px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text-muted);text-decoration:line-through}');
+	});
+
+	it('drops the discount of a detail price below when the row is narrow, never cutting a price', () => {
+		expect(css).toContain('.t-detail-price{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0;font-variant-numeric:tabular-nums}');
+		expect(css).toContain('.t-detail-price>*{white-space:nowrap}');
+	});
+
 	it('reads a place small and puts its two actions under it as a pair of small tertiaries, 12 below', () => {
 		expect(css).toContain('.t-place{display:flex;flex-direction:column;gap:12px}');
 		expect(css).toContain('.t-place-text{display:flex;flex-direction:column;font:400 15px/22px var(--font-text)}');
