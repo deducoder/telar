@@ -58,4 +58,20 @@ for (const theme of behaviorThemes) {
 			}
 		});
 	});
+
+	describe(`the price of a detail in a narrow place (${theme})`, () => {
+		it('drops the discount below and never cuts a price', async () => {
+			const page = await openFixture('DetailPriceFixture', { ...phone, theme });
+			try {
+				const [price, former, tag] = await page.raw.evaluate(read, 'narrow');
+				expect(price.lines).toBe(1);
+				expect(former.lines).toBe(1);
+				expect(tag.top).toBeGreaterThanOrEqual(Math.max(price.bottom, former.bottom));
+				const width = await page.raw.evaluate(() => document.getElementById('narrow')!.getBoundingClientRect().right);
+				expect(Math.max(price.right, former.right, tag.right)).toBeLessThanOrEqual(width + 0.5);
+			} finally {
+				await page.close();
+			}
+		});
+	});
 }
