@@ -122,3 +122,24 @@ describe('the Buttons page of the manual marks the floating action as deprecated
 		expect(docs.rules!.find((rule) => rule.includes('flotante'))).toContain('obsoleto');
 	});
 });
+
+describe('the Buttons page of the manual says when a text button lines up with its text and when it is centered', () => {
+	it('has a section «Text button placement» right after «Sizes»', () => {
+		const ids = docs.sections.map((one) => one.id);
+		expect(ids[ids.indexOf('sizes') + 1]).toBe('text-button-placement');
+		expect(section('text-button-placement')).toMatchObject({ level: 2, title: 'Text button placement' });
+	});
+
+	it('says that it lines up when it acts on the block above it and is centered when it stands alone at the end', () => {
+		const text = JSON.stringify(section('text-button-placement')!.blocks);
+		expect(text).toContain('Si actúa sobre lo que tiene arriba, se alinea con ese texto');
+		expect(text).toContain('Si va solo al final y actúa sobre toda la pantalla, va centrado');
+	});
+
+	it('shows one example of each, with its class', () => {
+		const blocks = section('text-button-placement')!.blocks;
+		for (const id of ['text-button-aligned', 'text-button-centered']) expect(blocks.some((block) => block.type === 'demo' && block.id === id && block.piece === 'Button'), id).toBe(true);
+		expect(readFileSync(file('text-button-aligned'), 'utf8')).toMatch(/class="t-btn t-btn--text[^"]*t-btn--flush"/);
+		expect(readFileSync(file('text-button-centered'), 'utf8')).toMatch(/class="t-btn t-btn--text[^"]*t-btn--center"/);
+	});
+});
