@@ -12,7 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
-- Nada todavía.
+- `t-li.is-off`: una línea de un pedido que ya no se puede pedir se ve apagada con su stepper deshabilitado y la cantidad que tenía, sin etiqueta, y mide lo mismo que una línea que se puede pedir.
 
 ### Changed
 

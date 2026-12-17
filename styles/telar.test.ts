@@ -153,6 +153,11 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-sheet--detail>.t-sheet-head{margin-bottom:8px}');
 	});
 
+	it('dims a line item that ran out with its stepper', () => {
+		expect(css).toContain('.t-li.is-off>.t-img,.t-li.is-off .t-li-r,.t-li.is-off .t-stepper{opacity:.5}');
+		expect(css).toContain('.t-li.is-off .t-stepper button:disabled{color:var(--text-muted)}');
+	});
+
 	it('reads a place small and puts its two actions under it as a pair of small tertiaries, 12 below', () => {
 		expect(css).toContain('.t-place{display:flex;flex-direction:column;gap:12px}');
 		expect(css).toContain('.t-place-text{display:flex;flex-direction:column;font:400 15px/22px var(--font-text)}');

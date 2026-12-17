@@ -159,6 +159,9 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 .t-li-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
 .t-li-r{display:flex;gap:16px;align-items:flex-start}
 .t-li--edit .t-stepper{align-self:flex-start;margin-left:-2px}
+/* A line that ran out: its photo, name and price at half, with nothing to change, and as tall as a line with its small stepper (32), which keeps its place */
+.t-li.is-off>.t-img,.t-li.is-off .t-li-r,.t-li.is-off .t-stepper{opacity:.5}
+.t-li.is-off .t-stepper button:disabled{color:var(--text-muted)}
 .t-li-total{display:flex;align-items:flex-start;gap:16px;padding:0 16px;font:400 16px/24px var(--font-text);color:var(--text)}
 .t-li-total .t-li-p{font-weight:500}
 /* Small stepper: inside a line item; looks 32, answers in 44 */
