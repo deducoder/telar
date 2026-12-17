@@ -181,7 +181,7 @@ describe('telar.css pieces from the canvas', () => {
 
 	it('puts an action of a field on the line of its label with its letters at the edge of the field', () => {
 		expect(css).toContain('.t-label-row{display:flex;align-items:center;justify-content:space-between;gap:8px}');
-		expect(css).toContain('.t-label-row>.t-btn--text{padding-inline:11px;margin-inline-end:-12px}');
+		expect(css).toContain('.t-label-row>.t-btn--text{padding-inline:11px;margin:-16px -12px -8px 0}');
 	});
 
 	it('reads a place small and puts its two actions under it as a pair of small tertiaries, 12 below', () => {

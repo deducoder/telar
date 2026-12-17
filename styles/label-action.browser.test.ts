@@ -41,6 +41,21 @@ for (const theme of behaviorThemes) {
 					await page.close();
 				}
 			});
+
+			it('keeps the label line as tall as without the action, and the field its whole width', async () => {
+				const page = await openFixture('LabelActionFixture', { width, height: 900, theme });
+				try {
+					const plain = await page.raw.evaluate(read, 'plain');
+					for (const id of ['single', 'range']) {
+						const one = await page.raw.evaluate(read, id);
+						expect(one.row, id).toBe(plain.row);
+						expect(one.control.top - one.label.top, id).toBe(plain.control.top - plain.label.top);
+						expect(one.control.width, id).toBe(one.field);
+					}
+				} finally {
+					await page.close();
+				}
+			});
 		});
 	}
 }
