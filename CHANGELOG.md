@@ -28,6 +28,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: «Cancelar» de `Dialog`, de la confirmación de `SheetDelete` y de la de `SidePanel` era un botón de texto (`t-btn--text`), y el manual dejaba una terciaria como la otra respuesta.
   - Después: esa respuesta es una secundaria (`t-btn--secondary`), con su contorno, lado a lado y apilada. Posponer o saltar no es una respuesta del par: va como botón de texto centrado (`t-btn--center`) debajo de una sola primaria.
   - Revisa: lo que el producto busque en esas confirmaciones por `t-btn--text`, y sus propios pares de decisiones que respondan con un botón de texto.
+- La acción de un `Toast` («Deshacer») queda dentro del toast.
+  - Antes: se corría 12 hacia fuera (`margin-right:-12px`) para que su letra terminara en el borde del contenido, y su fondo al presionarla se salía.
+  - Después: su caja, la que pinta al presionarla, termina en el borde del contenido del toast; el texto tiene 12 menos.
+  - Revisa: los textos de toast largos que antes cabían en una línea.
 
 ### Breaking
 

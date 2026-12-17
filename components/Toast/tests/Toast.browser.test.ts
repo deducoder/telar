@@ -14,7 +14,7 @@ for (const theme of behaviorThemes) {
 				expect(undo).toEqual({
 					paddingLeft: '12px',
 					paddingRight: '12px',
-					marginRight: '-12px',
+					marginRight: '0px',
 					textDecorationLine: 'underline',
 					textDecorationThickness: '1px',
 					textUnderlineOffset: '4px'
