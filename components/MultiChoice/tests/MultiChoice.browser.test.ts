@@ -165,6 +165,38 @@ describe('MultiChoice in a real browser', () => {
 		}
 	});
 
+	it('turns off the row of an option that cannot be chosen: muted, with no hand and no pressed shape, a tap leaves it as it was and its second line says why', async () => {
+		const page = await openFixture('MultiChoiceFixture', { touch: true, props: { count: '3', detail: 'Ya tienes 8', off: 'true' } });
+		try {
+			const row = page.raw.locator('label.t-line').first();
+			// A finger, not the locator, which waits for a label whose control is disabled
+			const before = await page.raw.locator('#value').textContent();
+			const at = (await row.boundingBox())!;
+			await page.raw.touchscreen.tap(at.x + at.width / 2, at.y + at.height / 2);
+			expect(await page.raw.locator('#value').textContent()).toBe(before);
+			expect(await row.locator('input').isChecked()).toBe(false);
+			expect(await row.locator('small').textContent()).toBe('Ya tienes 8');
+			const look = await row.evaluate(async (row) => {
+				const muted = getComputedStyle(document.querySelector('.telar')!).getPropertyValue('--text-muted').trim();
+				const probe = document.createElement('i');
+				probe.style.color = muted;
+				row.append(probe);
+				const mutedColor = getComputedStyle(probe).color;
+				probe.remove();
+				row.classList.add('is-active');
+				getComputedStyle(row).backgroundColor;
+				await Promise.all(row.getAnimations().map((animation) => animation.finished));
+				const style = getComputedStyle(row);
+				return { color: style.color, mutedColor, cursor: style.cursor, background: style.backgroundColor };
+			});
+			expect(look.color).toBe(look.mutedColor);
+			expect(look.cursor).toBe('default');
+			expect(look.background).toBe('rgba(0, 0, 0, 0)');
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('opens a section with the nine options as the same rows of one group', async () => {
 		const page = await openFixture('MultiChoiceFixture', { touch: true });
 		try {
