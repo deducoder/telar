@@ -197,6 +197,28 @@ describe('MultiChoice in a real browser', () => {
 		}
 	});
 
+	it('rings the whole row, and not its check alone, when the keyboard reaches an option', async () => {
+		const page = await openFixture('MultiChoiceFixture', { props: { count: '3' } });
+		try {
+			await page.raw.keyboard.press('Tab');
+			const look = await page.raw.evaluate(() => {
+				const check = document.activeElement as HTMLElement;
+				const row = check.closest('label')!;
+				const probe = document.createElement('i');
+				probe.style.boxShadow = 'inset 0 0 0 1.5px var(--line-strong)';
+				row.append(probe);
+				const ring = getComputedStyle(probe).boxShadow;
+				probe.remove();
+				return { focused: check.classList.contains('t-check'), row: getComputedStyle(row).boxShadow, ring, outline: getComputedStyle(check).outlineStyle };
+			});
+			expect(look.focused).toBe(true);
+			expect(look.row).toBe(look.ring);
+			expect(look.outline).toBe('none');
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('opens a section with the nine options as the same rows of one group', async () => {
 		const page = await openFixture('MultiChoiceFixture', { touch: true });
 		try {
