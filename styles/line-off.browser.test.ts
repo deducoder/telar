@@ -61,4 +61,17 @@ for (const theme of behaviorThemes) {
 		});
 	});
 
+	describe(`a line item that ran out beside one with its stepper (${theme})`, () => {
+		it('is exactly as tall, with its detail or without it', async () => {
+			const page = await openFixture('LineOffFixture', { ...phone, theme });
+			try {
+				for (const [off, on] of [['off', 'on'], ['off-detail', 'on-detail']]) {
+					const [a, b] = [await page.raw.evaluate(read, off), await page.raw.evaluate(read, on)];
+					expect(Math.abs(a.height - b.height), off).toBeLessThanOrEqual(0.5);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+	});
 }
