@@ -11,5 +11,5 @@
 	<div class="t-group">
 		<label class="t-line"><span>Visible<small>Se muestra en la lista</small></span><input class="t-switch" type="checkbox" role="switch" checked /></label>
 	</div>
-	<SheetDelete label="Eliminar sección" {confirm} onconfirm={() => (open = false)} />
+	<SheetDelete label="Eliminar" name="Eliminar sección" {confirm} onconfirm={() => (open = false)} />
 </Sheet>
