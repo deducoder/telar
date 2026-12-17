@@ -811,13 +811,8 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-foot .strip a{display:inline-flex;align-items:center;min-height:44px}
 .t-foot .strip .fl{display:flex;flex-wrap:wrap;gap:4px 16px}
 .t-foot .strip>span:last-child{padding-top:8px}
-.t-foot--wide{padding:40px 40px 16px}
-.t-foot--wide .top{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
-.t-foot--wide .who{grid-column:1/span 4}
-.t-foot--wide .cols{grid-column:6/-1;grid-template-columns:3fr 2fr 4fr;column-gap:24px;align-content:start}
-.t-foot--wide .cols .wide{grid-column:auto}
-.t-foot--wide .strip{flex-direction:row;align-items:center;gap:24px}
-.t-foot--wide .strip>span:last-child{margin-left:auto;padding-top:0}
+/* The wide footer is the one of a desktop: on a phone it stacks like the footer of one column */
+@media (min-width:1024px){.t-foot--wide{padding:40px 40px 16px}.t-foot--wide .top{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}.t-foot--wide .who{grid-column:1/span 4}.t-foot--wide .cols{grid-column:6/-1;grid-template-columns:3fr 2fr 4fr;column-gap:24px;align-content:start}.t-foot--wide .cols .wide{grid-column:auto}.t-foot--wide .strip{flex-direction:row;align-items:center;gap:24px}.t-foot--wide .strip>span:last-child{margin-left:auto;padding-top:0}}
 
 /* Summary bar: running selection over a list, level 2 */
 .t-sumbar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px;box-sizing:border-box;padding:8px 8px 8px 20px;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--surface-raised);box-shadow:var(--elevation);color:var(--text)}

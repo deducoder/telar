@@ -11,11 +11,10 @@ const pages = readdirSync(fileURLToPath(new URL('./playground/manual/docs/', imp
 
 /**
  * What a button paints when pressed stays inside the content of the block it sits in. Left out: what floats over a corner on
- * purpose (the camera of a photo), what paints nothing when pressed (a grip), what sits in a row that scrolls sideways, and
- * the wide footer, a piece of a desktop that does not fit at 390.
+ * purpose (the camera of a photo), what paints nothing when pressed (a grip), and what sits in a row that scrolls sideways.
  */
 const PRESSED = '.t-btn, .t-iconbtn, .t-foot .social a';
-const APART = '.t-upload-cam, .t-grip, .t-foot--wide *';
+const APART = '.t-upload-cam, .t-grip';
 
 describe('the pressed area of a button in the manual', () => {
 	for (const name of pages) {
