@@ -185,6 +185,10 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-field:has(>.t-label-row>.t-btn){gap:12px}');
 	});
 
+	it('keeps the icon button of a card head inside the card', () => {
+		expect(css).toContain('.t-card-head>.t-iconbtn{margin:0}');
+	});
+
 	it('reads a place small and puts its two actions under it as a pair of small tertiaries, 12 below', () => {
 		expect(css).toContain('.t-place{display:flex;flex-direction:column;gap:12px}');
 		expect(css).toContain('.t-place-text{display:flex;flex-direction:column;font:400 15px/22px var(--font-text)}');

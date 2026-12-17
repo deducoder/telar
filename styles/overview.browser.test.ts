@@ -46,7 +46,7 @@ for (const theme of behaviorThemes) {
 					const head = await page.rect(`#${id} .t-card-head`);
 					const button = await page.rect(`#${id} .t-card-head > .t-iconbtn`);
 					expect([Math.round(button.width), Math.round(button.height)], id).toEqual([40, 40]);
-					expect(Math.round(head.right - button.right), id).toBe(-10);
+					expect(Math.round(head.right - button.right), id).toBe(0);
 				}
 				expect(await page.raw.locator('#scheduled .t-figs').count()).toBe(0);
 				const line = await page.style('#scheduled .t-card-sum', ['fontSize', 'lineHeight', 'color']);

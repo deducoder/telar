@@ -570,7 +570,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 :is(.t-card--compact,.t-card--overview) .t-card-head h4{font:500 16px/22px var(--font-text)}
 .t-card-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-card-head>.t-iconbtn,.t-card-head>div:not(:first-child)>.t-iconbtn{width:40px;height:40px;flex:none}
-.t-card-head>.t-iconbtn{margin:-6px -10px 0 0}
+.t-card-head>.t-iconbtn{margin:0}
 .t-card-head>div:not(:first-child){flex:none;margin:-6px -10px 0 0}
 .t-card-head>.t-badge{margin-top:2px}
 /* The overview card says how something running is going: its name in sans, its status and rule in the detail line, its settings at the end of the head, and three figures under it, or the line that says when it starts. */

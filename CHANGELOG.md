@@ -32,6 +32,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: se corría 12 hacia fuera (`margin-right:-12px`) para que su letra terminara en el borde del contenido, y su fondo al presionarla se salía.
   - Después: su caja, la que pinta al presionarla, termina en el borde del contenido del toast; el texto tiene 12 menos.
   - Revisa: los textos de toast largos que antes cabían en una línea.
+- El botón de ícono de la cabecera de una tarjeta (`t-card-head`), como los ajustes de `OverviewCard` o el menú de una tarjeta con acciones, queda dentro de la tarjeta.
+  - Antes: subía 6 y se corría 10 hacia fuera, y su fondo al presionarlo se salía del contenido de la tarjeta.
+  - Después: su caja, la que pinta al presionarlo, empieza arriba y termina a la derecha del contenido; su ícono queda 10 más adentro y 6 más abajo.
+  - Revisa: las cabeceras de tarjeta del producto que alineaban algo con ese ícono.
 
 ### Breaking
 
