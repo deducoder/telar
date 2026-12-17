@@ -16,7 +16,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-btn--center`: un botón de texto que va solo al final del contenido y actúa sobre toda la pantalla va centrado, en un bloque o en una columna.
 - `t-detail-price`: el precio del detalle de un elemento se lee grande, a 24 y con números tabulares; con descuento, el precio anterior va tachado a su lado y la etiqueta del descuento al final.
 - `t-li.is-off`: una línea de un pedido que ya no se puede pedir se ve apagada con su stepper deshabilitado y la cantidad que tenía, sin etiqueta, y mide lo mismo que una línea que se puede pedir.
-- `t-label-row`: una acción de un campo o de un rango va en la línea de su etiqueta, a la derecha, con su letra en el borde del campo.
+- `t-label-row`: una acción de un campo o de un rango va en la línea de su etiqueta, a la derecha, como una terciaria de 36 cuya caja termina en el borde del campo.
 
 ### Changed
 
