@@ -69,6 +69,34 @@ for (const theme of behaviorThemes) {
 					await page.close();
 				}
 			});
+
+			it('rings the whole touch area of the action when the keyboard reaches it', async () => {
+				const page = await openFixture('LabelActionFixture', { width, height: 900, theme });
+				try {
+					const expected = await page.raw.evaluate(() => {
+						const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
+						probe.style.cssText = 'outline:1.5px solid var(--line-strong);outline-offset:2px';
+						const style = getComputedStyle(probe);
+						const ring = [style.outlineStyle, style.outlineWidth, style.outlineOffset, style.outlineColor].join(' ');
+						probe.remove();
+						return ring;
+					});
+					for (const id of ['single', 'range']) {
+						await page.raw.focus(`#${id} .t-label-row > .t-btn`);
+						await page.raw.keyboard.press('Shift');
+						const one = await page.raw.evaluate((id) => {
+							const button = document.querySelector(`#${id} .t-label-row > .t-btn`) as HTMLElement;
+							const style = getComputedStyle(button);
+							return { focused: button.matches(':focus-visible'), ring: [style.outlineStyle, style.outlineWidth, style.outlineOffset, style.outlineColor].join(' '), height: button.getBoundingClientRect().height };
+						}, id);
+						expect(one.focused, id).toBe(true);
+						expect(one.ring, id).toBe(expected);
+						expect(one.height, id).toBeGreaterThanOrEqual(44);
+					}
+				} finally {
+					await page.close();
+				}
+			});
 		});
 	}
 }
