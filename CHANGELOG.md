@@ -44,6 +44,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: se corrían 8 hacia fuera a cada lado para que sus íconos quedaran en la columna, y su fondo al presionarlos se salía.
   - Después: su caja, la que pintan al presionarlos, empieza y termina en el borde de la columna; sus íconos quedan 8 más adentro.
   - Revisa: lo que el producto alinee con esos íconos.
+- Las redes del pie de página (`.t-foot .social`) quedan dentro de su columna.
+  - Antes: se corrían 10 hacia fuera para que el primer ícono quedara en la columna, y su fondo al presionarlo se salía.
+  - Después: la caja del primero, la que pinta al presionarlo, empieza en el borde de la columna; los íconos quedan 10 más adentro.
+  - Revisa: lo que el producto alinee con esos íconos.
 
 ### Breaking
 

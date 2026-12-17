@@ -71,3 +71,20 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+describe('the social links of the footer', () => {
+	it('keep the whole circle they paint when pressed inside the column of the footer, the first starting at its edge', async () => {
+		const page = await openFixture('TransparentStatesFixture', { theme: behaviorThemes[0] });
+		try {
+			const one = await page.raw.evaluate(() => {
+				const foot = document.querySelector('.t-foot')!;
+				const style = getComputedStyle(foot);
+				const edge = foot.getBoundingClientRect().left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+				return { edge, first: document.querySelector('.t-foot .social a')!.getBoundingClientRect().left };
+			});
+			expect(Math.abs(one.first - one.edge)).toBeLessThanOrEqual(0.5);
+		} finally {
+			await page.close();
+		}
+	});
+});

@@ -803,7 +803,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-foot .cols>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .t-foot .cols .wide{grid-column:1/-1}
 .t-foot .hrs{display:flex;justify-content:space-between;gap:12px}
-.t-foot .social{display:flex;gap:4px;margin-left:-10px}
+.t-foot .social{display:flex;gap:4px}
 .t-foot .social a{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;color:var(--text)}
 @media (hover:hover){.t-foot .social a:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
 .t-foot .social .t-ico{width:24px;height:24px}
