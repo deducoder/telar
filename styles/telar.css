@@ -61,6 +61,8 @@
 /* Field */
 .t-field{display:flex;flex-direction:column;gap:8px;min-width:0}
 .t-label{font:400 14px/20px var(--font-text);color:var(--text)}
+.t-label-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.t-label-row>.t-btn--text{padding-inline:11px;margin-inline-end:-12px}
 .t-input{width:100%;height:52px;padding:0 16px;border:1px solid transparent;border-radius:var(--radius-card);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 16px/24px var(--font-text);outline:none}
 .t-input::placeholder{color:var(--text-muted)}
 .t-input.is-focus,.t-input:focus{border-color:var(--accent)}

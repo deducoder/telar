@@ -179,6 +179,11 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-li.is-off .t-stepper button:disabled{color:var(--text-muted)}');
 	});
 
+	it('puts an action of a field on the line of its label with its letters at the edge of the field', () => {
+		expect(css).toContain('.t-label-row{display:flex;align-items:center;justify-content:space-between;gap:8px}');
+		expect(css).toContain('.t-label-row>.t-btn--text{padding-inline:11px;margin-inline-end:-12px}');
+	});
+
 	it('reads a place small and puts its two actions under it as a pair of small tertiaries, 12 below', () => {
 		expect(css).toContain('.t-place{display:flex;flex-direction:column;gap:12px}');
 		expect(css).toContain('.t-place-text{display:flex;flex-direction:column;font:400 15px/22px var(--font-text)}');
