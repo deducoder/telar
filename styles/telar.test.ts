@@ -157,6 +157,10 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-btn--flush{min-height:44px;padding-inline:11px;margin-inline-start:-12px;justify-content:flex-start}');
 	});
 
+	it('centers a text button that stands alone at the end of the content, in a block or in a column', () => {
+		expect(css).toContain('.t-btn--center{display:flex;width:fit-content;margin-inline:auto;align-self:center}');
+	});
+
 	it('reads a place small and puts its two actions under it as a pair of small tertiaries, 12 below', () => {
 		expect(css).toContain('.t-place{display:flex;flex-direction:column;gap:12px}');
 		expect(css).toContain('.t-place-text{display:flex;flex-direction:column;font:400 15px/22px var(--font-text)}');

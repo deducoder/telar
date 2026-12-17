@@ -13,6 +13,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 ### Added
 
 - `t-btn--flush`: un botón de texto que actúa sobre el bloque de arriba se alinea con su texto, con su área de toque de 44.
+- `t-btn--center`: un botón de texto que va solo al final del contenido y actúa sobre toda la pantalla va centrado, en un bloque o en una columna.
 
 ### Changed
 

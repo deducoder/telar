@@ -49,4 +49,19 @@ for (const theme of behaviorThemes) {
 			}
 		});
 	});
+
+	describe(`a text button that stands alone at the end of the content (${theme})`, () => {
+		it('is centered, in a block and in a column', async () => {
+			const page = await openFixture('TextButtonFixture', { ...phone, theme });
+			try {
+				for (const id of ['centered-block', 'centered-column']) {
+					const one = await page.raw.evaluate(read, id);
+					expect(one.before, id).toBeGreaterThan(40);
+					expect(Math.abs(one.before - one.after), id).toBeLessThanOrEqual(1);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+	});
 }

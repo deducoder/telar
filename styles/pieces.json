@@ -21,6 +21,7 @@
 	"t-board-col": "public",
 	"t-btn": "public",
 	"t-btn--block": "public",
+	"t-btn--center": "public",
 	"t-btn--danger": "public",
 	"t-btn--destructive": "public",
 	"t-btn--float": "public",
