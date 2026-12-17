@@ -413,3 +413,41 @@ describe('a toast taken away inside a box that is transformed', () => {
 		}
 	});
 });
+
+/** Holds every animation of the page at `ms` and reads the box of the toast and of what is around it there. */
+async function around(page: FixturePage, ms: number) {
+	return page.raw.evaluate((at) => {
+		for (const animation of document.getAnimations()) {
+			animation.pause();
+			animation.currentTime = at;
+		}
+		const toast = document.querySelector('.t-toast') as HTMLElement;
+		const show = document.querySelector('#show')!.getBoundingClientRect();
+		return { width: toast.offsetWidth, height: toast.offsetHeight, show: { top: show.top, left: show.left } };
+	}, ms);
+}
+
+/** Waits until the toast runs an animation of some length: Svelte starts it after a first one of none. */
+const moving = (page: FixturePage) =>
+	page.raw.waitForFunction(() => document.querySelector('.t-toast')?.getAnimations({ subtree: true }).some((animation) => Number((animation.effect as KeyframeEffect).getTiming().duration) > 0), undefined, { polling: 20 });
+
+describe('what is around a toast', () => {
+	it('does not move, and the toast keeps its size, while it leaves by itself and while it arrives', async () => {
+		const page = await phone();
+		try {
+			const rest = await around(page, 0);
+			// Its 4 s end and it leaves by itself.
+			await page.raw.clock.runFor(4000);
+			await moving(page);
+			for (const ms of [0, 60, 120, 200, 280, 379]) expect(await around(page, ms)).toEqual(rest);
+			await page.raw.evaluate(() => document.getAnimations().forEach((animation) => animation.finish()));
+			await page.raw.waitForFunction(() => !document.querySelector('.t-toast'), undefined, { polling: 20 });
+			// The next one arrives.
+			await page.raw.evaluate(() => (document.querySelector('#show') as HTMLElement).click());
+			await page.raw.waitForSelector('.t-toast');
+			for (const ms of [0, 75, 150, 250, 349]) expect(await around(page, ms)).toEqual(rest);
+		} finally {
+			await page.close();
+		}
+	});
+});
