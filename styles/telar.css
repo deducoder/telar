@@ -307,6 +307,8 @@ label:is(.t-swatch,.t-tile)>input{position:absolute;inset:0;width:100%;height:10
 .t-place .t-btn>.t-ico{width:20px;height:20px}
 .t-btn--icon{padding:0 24px 0 20px}
 .t-btn--small{min-height:44px;padding:0 20px}
+.t-btn--flush{width:fit-content;min-height:44px;padding-inline:11px;margin-inline-start:-12px;align-self:flex-start}
+.t-btn--center{display:flex;width:fit-content;margin-inline:auto;align-self:center}
 /* The add button: «Agregar…» as a small tertiary with its «+», centered under what grows; a long label breaks into centered lines and the «+» stays on the first, right before its first word */
 .t-add{display:flex;justify-content:center}
 .t-add>.t-btn{display:inline-block;max-width:100%;white-space:normal;text-align:center;padding-block:9px}
