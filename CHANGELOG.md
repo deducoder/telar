@@ -33,6 +33,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: medía 68 de alto y todo el ancho disponible (432 en escritorio), con el fondo tintado del tono y la letra en el color del texto.
   - Después: mide 48 de alto, es del ancho de su ícono y su texto y va centrado, hasta la pantalla menos 16 de cada lado (432 en escritorio). Va sobre la superficie elevada con su línea de 1, sin sombra; el ícono, de 20, y la letra van en el color del tono, con un contraste de 4.5:1 o más en claro y en oscuro.
   - Revisa: lo que el producto alinee con el toast o mida de él.
+- Un `Toast` nace de su ícono, se cierra en él al irse solo y se encoge al deslizarlo.
+  - Antes: entraba bajando 8 (150) y solo cuando reemplazaba a otro; se iba desvaneciéndose (200), y quitado con el dedo seguía subiendo hasta salir de su caja (260).
+  - Después: llega como un círculo de 48 con su ícono, que rebota, y se abre a su ancho (380 en total); se va cerrándose en su ícono y desvaneciéndose (380). Al deslizarlo hacia arriba sube la mitad de lo que sube el dedo y se encoge completo, y al quitarse sigue encogiéndose y se desvanece 8 más arriba de donde se soltó (200). Con movimiento reducido solo aparece y se desvanece (120). Su caja mide lo mismo en todo el movimiento.
+  - Revisa: las pruebas del producto que esperen la salida del toast con tiempos fijos.
 - El botón de ícono de la cabecera de una tarjeta (`t-card-head`), como los ajustes de `OverviewCard` o el menú de una tarjeta con acciones, queda dentro de la tarjeta.
   - Antes: subía 6 y se corría 10 hacia fuera, y su fondo al presionarlo se salía del contenido de la tarjeta.
   - Después: su caja, la que pinta al presionarlo, empieza arriba y termina a la derecha del contenido; su ícono queda 10 más adentro y 6 más abajo.
