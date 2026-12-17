@@ -100,6 +100,15 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "price-in-the-detail",
+			level: 2,
+			title: "Price in the detail",
+			blocks: [
+				{ type: 'text', text: "En el detalle de un elemento, bajo su foto, el precio se lee grande (<code>t-detail-price</code>): en la letra del texto a 24 y con números tabulares. Sin descuento va solo. Con descuento, a su lado va el precio anterior tachado, más chico y en el color secundario, y al final la etiqueta del descuento, centrados en una fila. Si no caben, la etiqueta baja a la línea siguiente y ningún precio se corta." },
+				{ type: 'demo', id: "detail-price", piece: "DetailPrice", caption: "Sin descuento y con descuento." },
+			]
+		},
+		{
 			id: "text-limits",
 			level: 2,
 			title: "Text limits",
