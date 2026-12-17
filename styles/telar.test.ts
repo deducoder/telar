@@ -154,7 +154,7 @@ describe('telar.css pieces from the canvas', () => {
 	});
 
 	it('lines up a text button with the text of the block it acts on, with a touch area 44 high', () => {
-		expect(css).toContain('.t-btn--flush{min-height:44px;padding-inline:11px;margin-inline-start:-12px;justify-content:flex-start}');
+		expect(css).toContain('.t-btn--flush{width:fit-content;min-height:44px;padding-inline:11px;margin-inline-start:-12px;align-self:flex-start}');
 	});
 
 	it('centers a text button that stands alone at the end of the content, in a block or in a column', () => {

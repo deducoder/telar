@@ -26,6 +26,12 @@ const read = (id: string) => {
 		text: glyph(firstText(block.querySelector('.text')!)),
 		start: icon ? icon.getBoundingClientRect().left : glyph(firstText(button)),
 		letters: glyph(firstText(button)),
+		lettersEnd: (() => {
+			const range = document.createRange();
+			range.selectNodeContents(firstText(button));
+			return range.getBoundingClientRect().right;
+		})(),
+		right: box.right,
 		left: box.left,
 		height: box.height,
 		before: box.left - parent.left,
@@ -35,14 +41,15 @@ const read = (id: string) => {
 
 for (const theme of behaviorThemes) {
 	describe(`a text button that acts on the block above it (${theme})`, () => {
-		it('starts its letters or its icon where the text of the block starts, with a touch area 44 high that starts 12 before them', async () => {
+		it('starts its letters or its icon where the text of the block starts, with a touch area 44 high that starts 12 before them and ends 12 after them, in a block or in a column', async () => {
 			const page = await openFixture('TextButtonFixture', { ...phone, theme });
 			try {
-				for (const id of ['aligned', 'aligned-icon', 'aligned-small']) {
+				for (const id of ['aligned', 'aligned-icon', 'aligned-small', 'aligned-column']) {
 					const one = await page.raw.evaluate(read, id);
 					expect(Math.abs(one.start - one.text), id).toBeLessThanOrEqual(0.5);
 					expect(one.height, id).toBeGreaterThanOrEqual(44);
 					expect(Math.round(one.start - one.left), id).toBe(12);
+					expect(Math.round(one.right - one.lettersEnd), id).toBe(12);
 				}
 			} finally {
 				await page.close();
@@ -77,7 +84,7 @@ for (const theme of behaviorThemes) {
 					probe.remove();
 					return ring;
 				});
-				for (const id of ['aligned', 'aligned-icon', 'aligned-small', 'centered-block', 'centered-column']) {
+				for (const id of ['aligned', 'aligned-icon', 'aligned-small', 'aligned-column', 'centered-block', 'centered-column']) {
 					await page.raw.focus(`#${id} .t-btn`);
 					await page.raw.keyboard.press('Shift');
 					const one = await page.raw.evaluate((id) => {

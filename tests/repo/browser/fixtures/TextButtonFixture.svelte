@@ -17,6 +17,10 @@
 		<p class="text">Calle Uno 210, Centro</p>
 		<button type="button" class="t-btn t-btn--text t-btn--small t-btn--flush">Quitar</button>
 	</div>
+	<div id="aligned-column" style="display:flex;flex-direction:column">
+		<p class="text">Calle Uno 210, Centro</p>
+		<button type="button" class="t-btn t-btn--text t-btn--flush">Quitar</button>
+	</div>
 	<div id="centered-block">
 		<p class="text">Pan suave con costra de vainilla, horneado cada mañana.</p>
 		<button type="button" class="t-btn t-btn--text t-btn--center">Preguntar</button>
