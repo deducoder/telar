@@ -56,6 +56,19 @@ for (const theme of behaviorThemes) {
 					await page.close();
 				}
 			});
+
+			it('gives the action a touch area of 44 that never covers its field', async () => {
+				const page = await openFixture('LabelActionFixture', { width, height: 900, theme });
+				try {
+					for (const id of ['single', 'range']) {
+						const one = await page.raw.evaluate(read, id);
+						expect(one.action!.height, id).toBeGreaterThanOrEqual(44);
+						expect(one.action!.bottom, id).toBeLessThanOrEqual(one.control.top);
+					}
+				} finally {
+					await page.close();
+				}
+			});
 		});
 	}
 }
