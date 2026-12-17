@@ -47,7 +47,7 @@ describe('a layer opened inside another layer', () => {
 			const box = (await page.raw.locator('.t-sheet').boundingBox())!;
 			expect(box.x).toBe(0);
 			expect(box.width).toBe(360);
-			const pane = page.raw.locator('.t-sheet .body:has(label.t-choice)');
+			const pane = page.raw.locator('.t-sheet .body:has(label.t-line)');
 			const theme = await pane.evaluate((el) => ({ theme: el.closest('[data-theme]')?.getAttribute('data-theme'), accent: getComputedStyle(el).getPropertyValue('--accent').trim() }));
 			expect(theme).toEqual({ theme: 'dark', accent: '#a33' });
 			const done = (await page.raw.getByRole('button', { name: 'Done' }).boundingBox())!;

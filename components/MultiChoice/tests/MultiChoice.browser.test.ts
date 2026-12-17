@@ -22,10 +22,10 @@ describe('MultiChoice in a real browser', () => {
 		const page = await openFixture('MultiChoiceFixture', { touch: true });
 		try {
 			await page.raw.locator('.t-dl-row').tap();
-			await page.raw.locator('.t-sheet label.t-choice').first().waitFor();
-			expect(await page.raw.locator('.t-sheet label.t-choice').count()).toBe(9);
+			await page.raw.locator('.t-sheet label.t-line').first().waitFor();
+			expect(await page.raw.locator('.t-sheet label.t-line').count()).toBe(9);
 			expect(await page.raw.locator('.t-sheet input:checked').count()).toBe(2);
-			await page.raw.locator('.t-sheet label.t-choice').nth(6).tap();
+			await page.raw.locator('.t-sheet label.t-line').nth(6).tap();
 			expect(await page.raw.locator('#value').textContent()).toBe('v2,v5,v7');
 			await page.raw.getByRole('button', { name: 'Done' }).tap();
 			await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
@@ -72,7 +72,7 @@ describe('MultiChoice in a real browser', () => {
 		try {
 			await page.raw.focus('.t-dl-row');
 			await page.raw.keyboard.press(key);
-			await page.raw.locator('.t-sheet label.t-choice').first().waitFor();
+			await page.raw.locator('.t-sheet label.t-line').first().waitFor();
 			await page.raw.waitForTimeout(400);
 			expect(await page.raw.locator('.t-sheet').count()).toBe(1);
 			expect(await page.raw.locator('.t-sheet input:checked').count()).toBe(2);
@@ -81,13 +81,39 @@ describe('MultiChoice in a real browser', () => {
 		}
 	});
 
-	it('shows plain choice rows with six options', async () => {
-		const page = await openFixture('MultiChoiceFixture', { props: { count: '6' } });
+	it('shows six options as rows of one group, the check on the right of the name and a line between rows, in light and dark', async () => {
+		for (const theme of behaviorThemes) {
+			const page = await openFixture('MultiChoiceFixture', { theme, props: { count: '6' } });
+			try {
+				expect(await page.raw.locator('.t-group > label.t-line').count(), theme).toBe(6);
+				expect(await page.raw.locator('.t-dl-row').count(), theme).toBe(0);
+				const rows = await page.raw.locator('.t-group > label.t-line').evaluateAll((all) =>
+					all.map((row) => {
+						const box = row.getBoundingClientRect();
+						const name = row.querySelector('span')!.getBoundingClientRect();
+						const check = row.querySelector('input')!.getBoundingClientRect();
+						return { height: box.height, checkRight: check.left >= name.right, checkAtEnd: Math.round(box.right - check.right), line: getComputedStyle(row).backgroundImage !== 'none' };
+					})
+				);
+				for (const [i, row] of rows.entries()) {
+					expect(row.height, `${theme} ${i}`).toBeGreaterThanOrEqual(48);
+					expect(row.checkRight, `${theme} ${i}`).toBe(true);
+					expect(row.checkAtEnd, `${theme} ${i}`).toBe(8);
+					expect(row.line, `${theme} ${i}`).toBe(i > 0);
+				}
+			} finally {
+				await page.close();
+			}
+		}
+	});
+
+	it('opens a section with the nine options as the same rows of one group', async () => {
+		const page = await openFixture('MultiChoiceFixture', { touch: true });
 		try {
-			expect(await page.raw.locator('label.t-choice').count()).toBe(6);
-			expect(await page.raw.locator('.t-dl-row').count()).toBe(0);
-			const row = await page.rect('label.t-choice');
-			expect(row.height).toBeGreaterThanOrEqual(52);
+			await page.raw.locator('.t-dl-row').tap();
+			await page.raw.locator('.t-sheet label.t-line').first().waitFor();
+			expect(await page.raw.locator('.t-sheet .t-group[role="group"] > label.t-line:has(> input.t-check:last-child)').count()).toBe(9);
+			expect(await page.raw.locator('.t-sheet label.t-choice').count()).toBe(0);
 		} finally {
 			await page.close();
 		}
@@ -113,7 +139,7 @@ describe('the section of a MultiChoice inside a sheet', () => {
 			expect(box.width).toBe(360);
 			expect(box.y).toBe(24);
 			expect(box.y + box.height).toBe(760);
-			const option = sheet.locator('label.t-choice').nth(6);
+			const option = sheet.locator('label.t-line').nth(6);
 			const done = page.raw.getByRole('button', { name: 'Done' });
 			for (const target of [option, done]) {
 				const at = (await target.boundingBox())!;
@@ -173,7 +199,7 @@ describe('the check of a section inside a form', () => {
 		const page = await openFixture('PageFormChoiceFixture', { touch: true });
 		try {
 			await page.raw.locator('.t-dl-row').tap();
-			await page.raw.locator('.t-sheet label.t-choice').first().waitFor();
+			await page.raw.locator('.t-sheet label.t-line').first().waitFor();
 			await page.raw.getByRole('button', { name: 'Done' }).tap();
 			await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
 			expect(await page.evaluate<number>(`window.__page`)).toBe(0);
