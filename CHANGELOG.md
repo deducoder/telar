@@ -40,6 +40,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: se corría 12 hacia fuera para que su ícono quedara en la columna de las flechas de las filas de enlace, y su fondo al presionarlo se salía de la fila.
   - Después: su caja, la que pinta al presionarlo, termina en el borde del contenido de la fila; su ícono queda 12 más adentro que esas flechas.
   - Revisa: las filas del producto que alineaban algo con ese ícono.
+- Los botones de ícono de `PubHead` (`t-pubhead`), el idioma y el historial, quedan dentro de la columna.
+  - Antes: se corrían 8 hacia fuera a cada lado para que sus íconos quedaran en la columna, y su fondo al presionarlos se salía.
+  - Después: su caja, la que pintan al presionarlos, empieza y termina en el borde de la columna; sus íconos quedan 8 más adentro.
+  - Revisa: lo que el producto alinee con esos íconos.
 
 ### Breaking
 
