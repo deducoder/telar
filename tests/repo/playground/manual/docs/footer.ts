@@ -12,7 +12,6 @@ export const docs: Docs = {
 			title: "Mini footer",
 			blocks: [
 				{ type: 'demo', id: "mini-footer", piece: "Footer" },
-				{ type: 'demo', id: "mini-footer-2", piece: "Footer" },
 			]
 		},
 		{
@@ -21,7 +20,6 @@ export const docs: Docs = {
 			title: "Content footer",
 			blocks: [
 				{ type: 'demo', id: "content-footer", piece: "Footer" },
-				{ type: 'demo', id: "content-footer-2", piece: "Footer" },
 			]
 		},
 	],

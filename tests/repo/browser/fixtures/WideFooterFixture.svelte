@@ -1,6 +1,6 @@
 <script lang="ts">
 	// The wide footer of the manual, as a product puts it on its page
-	import Footer from '../../playground/manual/docs/footer/content-footer-2.svelte';
+	import Footer from '../../playground/manual/docs/footer/content-footer.svelte';
 	let { theme = 'light' }: { theme?: string } = $props();
 </script>
 
