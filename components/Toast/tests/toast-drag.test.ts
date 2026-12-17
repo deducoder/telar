@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { leaves, remember, upwardSpeed } from '../toast-drag';
+import { fold, leaves, remember, upwardSpeed } from '../toast-drag';
 
 describe('leaves', () => {
 	it('takes the toast away when it goes up 32 px', () => {
@@ -41,5 +41,23 @@ describe('upwardSpeed', () => {
 
 	it('is negative when the finger goes down', () => {
 		expect(upwardSpeed([{ y: 10, at: 0 }], 30, 10)).toBe(-2);
+	});
+});
+
+describe('fold', () => {
+	it('leaves the toast whole when it is open', () => {
+		expect(fold(328, 26, 0)).toEqual({ end: 0, shift: 0 });
+	});
+
+	it('closes it into its circle of 48, with the icon at the center', () => {
+		const { end, shift } = fold(328, 26, 1);
+		// Each half goes in by what the pill has beyond the circle on its side.
+		expect(end).toBe(140);
+		expect(328 - 2 * end).toBe(48);
+		expect(26 + shift).toBe(328 / 2);
+	});
+
+	it('closes it from both sides toward the center as it goes', () => {
+		expect(fold(120, 26, 0.5)).toEqual({ end: 18, shift: 17 });
 	});
 });

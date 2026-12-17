@@ -12,3 +12,15 @@ export declare function remember(trail: Sample[], sample: Sample): Sample[];
 export declare function upwardSpeed(trail: Sample[], y: number, now: number): number;
 /** Whether letting go of a toast that was dragged `dy` px (up is negative) at `speed` px/ms upward takes it away. */
 export declare function leaves(dy: number, speed: number): boolean;
+/** The circle a toast is born from and folds back into, in px (07c Toast, Motion). */
+export declare const CIRCLE = 48;
+/**
+ * How a toast `width` px wide, whose icon has its center `icon` px from its left edge, is drawn folded by `p` (0 open, 1 its circle
+ * of 48): how far each half of its circle (`t-toast-end`) goes toward its center, and how far its icon goes toward that center;
+ * the stretch between the halves (`t-toast-mid`) narrows by `p` itself. Only transforms: its box keeps its size, so what is around
+ * it never moves.
+ */
+export declare function fold(width: number, icon: number, p: number): {
+    end: number;
+    shift: number;
+};

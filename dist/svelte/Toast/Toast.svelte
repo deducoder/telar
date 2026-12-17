@@ -1,11 +1,10 @@
 <script lang="ts">
 	import '../shared/hold.js';
-	import { fly } from 'svelte/transition';
 	import { flushSync, tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { STATUS_SYMBOLS, symbolMarkup } from '../shared/status';
 	import { easing, milliseconds, token } from '../shared/motion';
-	import { leaves, remember, upwardSpeed, type Sample } from './toast-drag';
+	import { fold, leaves, remember, upwardSpeed, type Sample } from './toast-drag';
 
 	interface Message {
 		id: string | number;
@@ -32,6 +31,74 @@
 	const installed = new MediaQuery('display-mode: standalone');
 	const homeScreen = typeof navigator !== 'undefined' && (navigator as Navigator & { standalone?: boolean }).standalone === true;
 	const gap = $derived(installed.current || homeScreen ? 40 : 16);
+
+	// Where the center of the icon is from the left edge of the toast: the point it folds toward is the center of the toast.
+	// Read on the screen and brought to the toast's own size, so a scale it has at that moment does not change it.
+	const iconCenter = (node: HTMLElement) => {
+		const box = node.getBoundingClientRect();
+		const icon = (node.querySelector('.t-ico') as SVGElement).getBoundingClientRect();
+		return ((icon.left + icon.width / 2 - box.left) / box.width) * node.offsetWidth;
+	};
+
+	// Its surface while it opens or folds (`is-moving`): the two halves of its circle and the stretch between them, and its icon,
+	// from folded by `from` to folded by `to` (0 open, 1 its circle).
+	// One animation, of `--t-toast-fold` on the toast, moves them all: each piece turns it into its own transform (07c Toast, Motion), so
+	// Safari, which draws what it moves on its own clock for each piece, never draws one ahead of another. They are told here how far
+	// each goes when it is folded.
+	function folding(node: HTMLElement, from: number, to: number, timing: KeyframeAnimationOptions) {
+		const { end, shift } = fold(node.offsetWidth, iconCenter(node), 1);
+		// On each piece, not on the toast, whose style Svelte writes whole when it is lifted.
+		for (const piece of node.querySelectorAll<HTMLElement>('.t-toast-end, .t-toast-mid')) piece.style.setProperty('--t-end', `${end}px`);
+		(node.querySelector('.t-ico') as SVGElement).style.setProperty('--t-shift', `${shift}px`);
+		return node.animate([{ '--t-toast-fold': from }, { '--t-toast-fold': to }], timing);
+	}
+
+	// Nothing can be animated where the browser has no Web Animations on what is drawn in SVG (jsdom), or where the tokens of Telar
+	// are not around the toast yet (a page whose styles have not loaded): there it is just there, and just gone.
+	const still = (node: HTMLElement) => typeof (node.querySelector('.t-ico') as SVGElement).animate !== 'function' || !token(node, '--ease-out');
+
+	// The icon bounces with --spring; a browser that cannot draw it (linear() came with Safari 17.2) gets the curve of what enters.
+	function bounce(node: HTMLElement, icon: Element) {
+		for (const curve of ['--spring', '--ease-out']) {
+			try {
+				icon.animate([{ scale: 0.4 }, { scale: 1 }], { duration: milliseconds(token(node, '--motion-slide')), easing: token(node, curve) });
+				return;
+			} catch {
+				// The next curve.
+			}
+		}
+	}
+
+	// It is born from its icon (07c Toast, Motion): its circle of 48 grows from 80 % and appears in 200 with --ease-out while the icon
+	// bounces; from 100 it opens to its width in 280 with --ease-out, and its text appears while it finishes opening, in 160 from 220.
+	// The steps overlap, so it never stops on the way. Only transforms: its box has its width from the first frame, so nothing around
+	// it moves. With less motion it only appears, in 120.
+	function arrive(node: HTMLElement) {
+		if (still(node)) return { duration: 0 };
+		if (calm.current) return { duration: 120, css: (t: number) => `opacity:${t}` };
+		const icon = node.querySelector('.t-ico') as SVGElement;
+		const curve = token(node, '--ease-out');
+		const out = easing(curve);
+		node.classList.add('is-moving');
+		bounce(node, icon);
+		const moving = [
+			folding(node, 1, 0, { duration: 280, delay: 100, easing: curve, fill: 'backwards' }),
+			node.querySelector('span')!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 220, easing: curve, fill: 'backwards' })
+		];
+		// Open, it draws its own surface again; one that leaves first is still moving.
+		Promise.all(moving.map((animation) => animation.finished)).then(
+			() => node.classList.remove('is-moving'),
+			() => {}
+		);
+		return {
+			duration: 380,
+			css: (t: number) => {
+				const shown = out(Math.min((t * 380) / 200, 1));
+				return `opacity:${shown};scale:${0.8 + 0.2 * shown}`;
+			}
+		};
+	}
+
 
 	// Taken away with the finger it keeps going up from where it was let go, and fades with the exit of 12 Motion.
 	let swiped: { from: number } | undefined;
@@ -288,7 +355,7 @@
 			role={toast.tone === 'error' ? 'alert' : 'status'}
 			{@attach keepPage}
 			style={offset ? `${place};translate:0 ${offset}px` : place}
-			in:fly={{ y: -8, duration: calm.current ? 0 : 150 }}
+			in:arrive|global
 			out:leave|global
 			onpointerenter={(event) => live(id) && rest(pause)(event)}
 			onpointerleave={(event) => live(id) && rest(resume)(event)}
@@ -299,6 +366,7 @@
 		>
 			{#if toast.tone === 'info'}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={INFO} /></svg>{:else}<svg class="t-ico" viewBox={STATUS_SYMBOLS[STATUS_OF[toast.tone]].viewBox} aria-hidden="true">{@html symbolMarkup(STATUS_OF[toast.tone])}</svg>{/if}
 			<span>{toast.text}</span>
+			<i class="t-toast-end" aria-hidden="true"></i><i class="t-toast-mid" aria-hidden="true"></i><i class="t-toast-end" aria-hidden="true"></i>
 		</div>
 	{/key}
 {/if}

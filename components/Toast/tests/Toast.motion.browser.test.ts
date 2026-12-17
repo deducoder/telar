@@ -451,3 +451,188 @@ describe('what is around a toast', () => {
 		}
 	});
 });
+
+interface Look {
+	/** How wide it is seen, its line included, in its own size (its scale aside): from the outer edge of one half of its circle to
+	 * the other while it moves, its whole box and line at rest. */
+	seen: number;
+	width: number;
+	opacity: number;
+	scale: number;
+	/** How far the center of the icon is from the center of the toast. */
+	off: number;
+	iconScale: number;
+	text: number;
+	duration: number;
+	/** How far in each half of its circle has gone, as its translate puts it. */
+	ends: number[];
+	/** The share of its stretch between the halves that is left. */
+	stretch: number;
+	moving: boolean;
+}
+
+/** Holds every animation of the toast and of what is in it at `ms` of each, and reads how much of it is seen there. */
+async function look(page: FixturePage, ms: number): Promise<Look> {
+	// Svelte starts its transition after a first animation of no length; the fold is there from the start.
+	await page.raw.waitForFunction(
+		() =>
+			document
+				.querySelector('.t-toast')!
+				.getAnimations()
+				.some((animation) => Number((animation.effect as KeyframeEffect).getTiming().duration) > 0 && !(animation.effect as KeyframeEffect).getKeyframes().some((frame) => '--t-toast-fold' in frame)),
+		undefined,
+		{ polling: 20 }
+	);
+	return page.raw.evaluate((at) => {
+		const toast = document.querySelector('.t-toast') as HTMLElement;
+		for (const animation of toast.getAnimations({ subtree: true })) {
+			animation.pause();
+			animation.currentTime = at;
+		}
+		const style = getComputedStyle(toast);
+		const width = toast.offsetWidth;
+		const box = toast.getBoundingClientRect();
+		const own = (x: number) => (x / box.width) * width;
+		const moving = toast.classList.contains('is-moving');
+		const [start, mid, last] = [...toast.querySelectorAll('.t-toast-end, .t-toast-mid')] as HTMLElement[];
+		const icon = toast.querySelector('.t-ico') as SVGElement;
+		const mark = icon.getBoundingClientRect();
+		// How long it lasts: the longest of what runs on it, its fold being one of them.
+		const lasts = Math.max(0, ...toast.getAnimations().map((animation) => Number((animation.effect as KeyframeEffect).getTiming().duration)));
+		const moved = (one: Element) => parseFloat(getComputedStyle(one).translate.split(' ')[0]) || 0;
+		// What is cut from each side of the stretch: inset(0px <cut>).
+		const cut = parseFloat(getComputedStyle(mid).clipPath.match(/inset\(\S+ ([\d.]+)px/)?.[1] ?? '0');
+		return {
+			seen: moving ? own(last.getBoundingClientRect().right - start.getBoundingClientRect().left) : width + 2,
+			width,
+			opacity: Number(style.opacity),
+			scale: style.scale === 'none' ? 1 : parseFloat(style.scale),
+			off: own(mark.left + mark.width / 2 - (box.left + box.width / 2)),
+			iconScale: getComputedStyle(icon).scale === 'none' ? 1 : parseFloat(getComputedStyle(icon).scale),
+			text: Number(getComputedStyle(toast.querySelector('span')!).opacity),
+			duration: lasts,
+			ends: [moved(start), -moved(last)],
+			stretch: (width - 46 - 2 * cut) / (width - 46),
+			moving
+		};
+	}, ms);
+}
+
+/** Its surface is whole around what is seen: both halves went in alike, and the stretch between them goes 1 px under each one. */
+function closed(one: Look) {
+	one.ends.forEach((end) => expect(end).toBeCloseTo((one.width + 2 - one.seen) / 2, 0));
+	expect(one.stretch * (one.width - 46)).toBeCloseTo(one.seen - 48, 0);
+}
+
+describe('a toast that arrives', () => {
+	it('is first its icon in a circle of 48 that grows from 80 % and appears in 200 with --ease-out, and the icon bounces with --spring', async () => {
+		const page = await phone({ entering: true });
+		try {
+			const out = easing(await page.variable('.telar', '--ease-out'));
+			const early = await look(page, 50);
+			expect(early.duration).toBe(380);
+			// A circle with its line of 1 px all around, the icon at its center and no text.
+			expect(early.moving).toBe(true);
+			expect(early.seen).toBeCloseTo(50, 0);
+			closed(early);
+			expect(Math.abs(early.off)).toBeLessThan(1);
+			expect(early.text).toBe(0);
+			expect(early.opacity).toBeCloseTo(out(0.25), 1);
+			expect(early.scale).toBeCloseTo(0.8 + 0.2 * out(0.25), 2);
+			expect(early.iconScale).toBeLessThan(1);
+			// It starts to open while it still grows, without stopping as a circle.
+			const grown = await look(page, 99);
+			expect(grown.seen).toBeCloseTo(50, 0);
+			expect(grown.opacity).toBeCloseTo(out(99 / 200), 1);
+			// The spring takes the icon past its size and back.
+			expect((await look(page, 200)).iconScale).toBeGreaterThan(1);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('moves its halves, its stretch and its icon on one clock: one animation of --t-toast-fold on the toast, none of their own', async () => {
+		const page = await phone({ entering: true });
+		try {
+			await look(page, 0);
+			const clocks = await page.raw.evaluate(() => {
+				const toast = document.querySelector('.t-toast') as HTMLElement;
+				const own = (one: Element) => one.getAnimations().flatMap((animation) => (animation.effect as KeyframeEffect).getKeyframes().flatMap((frame) => Object.keys(frame).filter((key) => ['translate', 'scale', '--t-toast-fold'].includes(key))));
+				return {
+					toast: own(toast).filter((key) => key === '--t-toast-fold').length,
+					pieces: [...toast.querySelectorAll('.t-toast-end, .t-toast-mid')].flatMap(own),
+					// The icon only bounces on its own; where it goes comes from the fold.
+					icon: own(toast.querySelector('.t-ico')!).filter((key) => key !== 'scale')
+				};
+			});
+			expect(clocks).toEqual({ toast: 2, pieces: [], icon: [] });
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('opens to its width from 100 in 280 with --ease-out, and its text appears while it finishes opening', async () => {
+		const page = await phone({ entering: true });
+		try {
+			const out = easing(await page.variable('.telar', '--ease-out'));
+			const opening = await look(page, 240);
+			const width = opening.width;
+			expect(opening.seen).toBeCloseTo(50 + (width + 2 - 50) * out(0.5), 0);
+			closed(opening);
+			expect(opening.off).toBeLessThan(-1);
+			expect(opening.text).toBeCloseTo(out(20 / 160), 1);
+			const open = await look(page, 379.9);
+			expect(open.seen).toBeCloseTo(width + 2, 0);
+			closed(open);
+			expect(open.text).toBeGreaterThan(0.95);
+			await page.raw.evaluate(() => document.querySelector('.t-toast')!.getAnimations({ subtree: true }).forEach((animation) => animation.finish()));
+			await settled(page);
+			// Open, it draws its own surface again.
+			const rest = await page.raw.evaluate(() => {
+				const toast = document.querySelector('.t-toast') as HTMLElement;
+				return {
+					moving: toast.classList.contains('is-moving'),
+					fill: getComputedStyle(toast).backgroundColor !== 'rgba(0, 0, 0, 0)',
+					text: getComputedStyle(toast.querySelector('span')!).opacity,
+					icon: getComputedStyle(toast.querySelector('.t-ico')!).translate
+				};
+			});
+			expect(rest).toEqual({ moving: false, fill: true, text: '1', icon: 'none' });
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('only appears, in 120, with less motion', async () => {
+		const page = await phone({ entering: true, reducedMotion: true });
+		try {
+			const half = await look(page, 60);
+			expect(half.duration).toBe(120);
+			expect(half.opacity).toBeCloseTo(0.5, 1);
+			expect(half.moving).toBe(false);
+			expect(half.scale).toBe(1);
+			expect(half.text).toBe(1);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a toast with no tokens of Telar around it yet', () => {
+	it('is just there, drawn as at rest, with nothing thrown', async () => {
+		const page = await phone({ entering: true, bare: true });
+		try {
+			const thrown: string[] = [];
+			page.raw.on('pageerror', (error) => thrown.push(error.message));
+			await settled(page);
+			const rest = await page.raw.evaluate(() => {
+				const toast = document.querySelector('.t-toast') as HTMLElement;
+				return { moving: toast.classList.contains('is-moving'), line: getComputedStyle(toast).boxShadow !== 'none', opacity: getComputedStyle(toast).opacity };
+			});
+			expect(rest).toEqual({ moving: false, line: true, opacity: '1' });
+			expect(thrown).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
+});
