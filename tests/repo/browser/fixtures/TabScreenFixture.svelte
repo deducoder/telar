@@ -2,7 +2,7 @@
 	import TabScreen from '../../../../components/TabScreen/TabScreen.svelte';
 	import SummaryBar from '../../../../components/SummaryBar/SummaryBar.svelte';
 
-	let { theme = 'light', lines = '3', summary = '', short = '', empty = '', component = '', back = '' }: { theme?: string; lines?: string; summary?: string; short?: string; empty?: string; component?: string; back?: string } = $props();
+	let { theme = 'light', lines = '3', summary = '', short = '', empty = '', component = '', back = '', field = '' }: { theme?: string; lines?: string; summary?: string; short?: string; empty?: string; component?: string; back?: string; field?: string } = $props();
 	const rows = $derived(Array.from({ length: Number(lines) }, (_, at) => at + 1));
 	const icon = 'M200-200h560v-560H200v560Z';
 	const tabs = ['Inicio', 'Elementos', 'Cuenta'].map((label) => ({ href: `#${label}`, label, icon }));
@@ -25,6 +25,14 @@
 			<div id="list" style="display:flex;flex-direction:column;gap:8px">
 				{#each rows as row (row)}<a class="t-row" href="#{row}">Elemento {row}</a>{/each}
 			</div>
+			{#if field}
+				<!-- A field at the foot of the content, with its error line under it -->
+				<div style="display:flex;flex-direction:column;gap:8px">
+					<label class="t-label" for="foot">Nota</label>
+					<input class="t-input is-error" id="foot" aria-invalid="true" aria-describedby="foot-error" />
+					<p class="t-help t-help--error" id="foot-error">Escribe una nota.</p>
+				</div>
+			{/if}
 		{/if}
 	{/if}
 {/snippet}

@@ -856,11 +856,16 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 .t-screen:has(>.t-tabbar-wrap):has(>.t-sumbar-wrap){--t-clear:168px}
 .t-screen-body{flex:1;display:flex;flex-direction:column;gap:24px;padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(var(--t-clear) + max(24px,env(safe-area-inset-bottom,0px)))}
 .t-screen-body>*{flex-shrink:0}
+/* The page scrolls, so what takes the focus at the foot (with Tab, or the field that failed) stops above the bars: the room the
+   body leaves under its last element and 32 more for the error line under a field, which the browser does not bring with it */
+html:has(.t-screen>.t-tabbar-wrap){scroll-padding-bottom:calc(120px + max(24px,env(safe-area-inset-bottom,0px)))}
+html:has(.t-screen>.t-tabbar-wrap):has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(200px + max(24px,env(safe-area-inset-bottom,0px)))}
 .t-tabbar-wrap{position:fixed;left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:max(24px,env(safe-area-inset-bottom,0px));z-index:var(--z-bar)}
 .t-screen>.t-sumbar-wrap{left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px))}
 .t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(24px,env(safe-area-inset-bottom,0px)))}
 /* Safari on the iPhone keeps its own toolbar about 16 below the page: 8 leaves the bars about 24 above it, with the toolbar open or collapsed */
 @supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-tabbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}.t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(8px,env(safe-area-inset-bottom,0px)))}.t-screen-body{padding-bottom:calc(var(--t-clear) + max(8px,env(safe-area-inset-bottom,0px)))}}}
+@supports (-webkit-touch-callout:none){@media (display-mode:browser){html:has(.t-screen>.t-tabbar-wrap){scroll-padding-bottom:calc(120px + max(8px,env(safe-area-inset-bottom,0px)))}html:has(.t-screen>.t-tabbar-wrap):has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(200px + max(8px,env(safe-area-inset-bottom,0px)))}}}
 /* The bottom action: the one primary of a screen, fixed at its foot on the line of the tab bar (24 from the bottom, or the safe
    area), a block primary centered up to 432 with its shadow. Never 16 from the bottom, never on a band that reaches the edge, which
    tints the bar of Safari. Quiet looks disabled and still responds: a closed place that still lets see what was chosen. The screen
@@ -887,7 +892,7 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 /* It follows the end of the body, not the page: at the end of the list, or where the content does not reach the bar, nothing passes under
    it and it turns off, so the last element shows whole and sharp. The manual scrolls its own box, and the body follows it there too. The
    screen lends the body's timeline to the bar it hangs from */
-.t-screen:has(>.t-tabbar-wrap,>.t-actionbar)>.t-screen-body{view-timeline:--t-end block}
+.t-screen:has(>.t-tabbar-wrap,>.t-actionbar)>.t-screen-body{view-timeline:--t-end block;view-timeline-inset:0px}
 @keyframes t-fade-end{from{opacity:1}to{opacity:0}}
 @supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-screen:has(>.t-tabbar-wrap,>.t-actionbar){--t-fade-foot:max(8px,env(safe-area-inset-bottom,0px))}}}
 }

@@ -77,3 +77,33 @@ describe('TabScreen', () => {
 		}
 	});
 });
+
+describe('the focus at the foot of a tab screen (TELAR-465)', () => {
+	for (const [name, props, over] of [
+		['the tab bar', { lines: '30', field: 'yes' }, '.t-tabbar-wrap'],
+		['a summary bar over the tabs', { lines: '30', field: 'yes', summary: 'yes' }, '.t-sumbar-wrap']
+	] as const) {
+		for (const component of ['', 'yes']) {
+			it(`brings the field that takes the focus above ${name}, with its error line in view${component ? ' (component)' : ''}`, async () => {
+				const page = await openFixture('TabScreenFixture', { ...phone, theme: behaviorThemes[0], props: { ...props, component } });
+				try {
+					await page.evaluate(() => window.scrollTo(0, 0));
+					// With the page at the top, Tab from the last row brings the field into view as the browser does
+					await page.evaluate(() => document.querySelector<HTMLElement>('#list > :last-child')!.focus({ preventScroll: true }));
+					await page.raw.keyboard.press('Tab');
+					await page.raw.waitForFunction(() => document.activeElement?.id === 'foot');
+					// What the browser scrolls to bring it into view has stopped
+					await page.raw.waitForFunction(() => new Promise((done) => { const at = scrollY; requestAnimationFrame(() => requestAnimationFrame(() => done(scrollY === at))); }));
+					await page.raw.waitForTimeout(200);
+					const seen = await page.raw.evaluate((bar) => ({
+						error: Math.round(document.querySelector('#foot-error')!.getBoundingClientRect().bottom),
+						bar: Math.round(document.querySelector(bar)!.getBoundingClientRect().top)
+					}), over);
+					expect(seen.error, JSON.stringify(seen)).toBeLessThanOrEqual(seen.bar);
+				} finally {
+					await page.close();
+				}
+			});
+		}
+	}
+});

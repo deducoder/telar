@@ -22,6 +22,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- En una pantalla con pestañas, lo que toma el foco al pie del contenido queda arriba de la barra.
+  - Antes: con Tab, o cuando el formulario lleva el foco al campo que falló, el navegador lo traía hasta el borde de abajo de la ventana, debajo de la barra de pestañas o de la de resumen.
+  - Después: la página deja abajo el lugar de las barras y 32 más para la línea de error (`scroll-padding-bottom` en `html`), con la barra en su altura más baja y en la más alta.
+  - Revisa: un `scroll-padding` propio del producto en `html` en una pantalla con pestañas, que ahora pesa más.
 - La flecha al final de una fila suelta (`t-row`) mide 20, como la de una fila de un grupo.
   - Antes: medía 24, y sobre un grupo de filas las dos flechas se veían distintas.
   - Después: mide 20 × 20 y queda en la misma columna que las flechas de un grupo.
