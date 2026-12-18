@@ -153,6 +153,7 @@
 	"t-img--empty": "public",
 	"t-img--failed": "internal",
 	"t-img--thumb": "public",
+	"t-img-name": "public",
 	"t-imgwrap": "public",
 	"t-input": "public",
 	"t-item": "public",

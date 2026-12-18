@@ -99,4 +99,24 @@ describe('LazyImage', () => {
 		expect(img()!.getAttribute('srcset')).toBe('a.jpg 1x, b.jpg 2x');
 		expect(img()!.getAttribute('sizes')).toBe('100vw');
 	});
+
+	it('shows the name of what it shows in the place of a missing photo, hidden from a screen reader, instead of the icon (TELAR-468)', () => {
+		render({ src: undefined, name: 'Café de olla' });
+		const name = empty()!.querySelector('.t-img-name');
+		expect(name?.textContent).toBe('Café de olla');
+		expect(name?.getAttribute('aria-hidden')).toBe('true');
+		expect(empty()!.querySelector('.t-ico')).toBeNull();
+	});
+
+	it('keeps the icon of a missing photo with no name', () => {
+		render({ src: undefined });
+		expect(empty()!.querySelector('.t-ico')).not.toBeNull();
+		expect(empty()!.querySelector('.t-img-name')).toBeNull();
+	});
+
+	it('shows the name also when the photo fails to load', () => {
+		render({ name: 'Café de olla' });
+		fire('error');
+		expect(empty()!.querySelector('.t-img-name')?.textContent).toBe('Café de olla');
+	});
 });

@@ -500,7 +500,7 @@ import LazyImage from "telar/components/LazyImage.svelte";
 
 Texto del producto: `alt`.
 
-`src` es la imagen y `ratio` la proporción (`1x1`, `4x3`, `16x9`, `3x4`). Muestra un esqueleto mientras carga y un estado vacío si falla o no hay `src`. `eager` apaga la carga diferida para lo que está arriba del pliegue.
+`src` es la imagen y `ratio` la proporción (`1x1`, `4x3`, `16x9`, `3x4`). Muestra un esqueleto mientras carga y un estado vacío si falla o no hay `src`. `eager` apaga la carga diferida para lo que está arriba del pliegue. En una tarjeta con foto, `name` es el nombre de lo que muestra: el estado vacío lo lleva en vez del ícono de imagen, centrado, en la letra de texto y el color de texto secundario, hasta tres líneas (`t-img-name`), oculto al lector de pantalla porque la tarjeta ya lo dice.
 
 ### Menu
 

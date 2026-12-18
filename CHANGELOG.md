@@ -22,6 +22,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- Una tarjeta con foto a la que le falta la foto muestra su nombre en el lugar de la foto, en vez del ícono de imagen.
+  - Antes: el lugar de la foto (`t-img--empty`) llevaba el ícono de imagen.
+  - Después: lleva el nombre (`t-img-name`, o `name` de `LazyImage`), centrado, en la letra de texto y el color de texto secundario, hasta tres líneas que terminan en puntos suspensivos, sobre el mismo fondo y con el tamaño y el radio de la foto. El resto de la tarjeta queda igual. Las filas con foto chica conservan el ícono.
+  - Revisa: las tarjetas con foto (`t-card--photo`) sin foto del producto, que pasan su nombre a `LazyImage` o escriben `t-img-name` en lugar del ícono.
 - La flecha al final de una fila suelta (`t-row`) mide 20, como la de una fila de un grupo.
   - Antes: medía 24, y sobre un grupo de filas las dos flechas se veían distintas.
   - Después: mide 20 × 20 y queda en la misma columna que las flechas de un grupo.
