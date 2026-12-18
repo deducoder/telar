@@ -1,0 +1,32 @@
+# SwipeRemove
+
+Una tarjeta que se desliza a la izquierda para dejar ver su acción de quitar, del alto de la tarjeta y con sus esquinas, con solo el ícono del bote: cada línea de un pedido que se ajusta.
+
+## Props
+
+| Prop | Tipo | Por omisión | |
+|---|---|---|---|
+| `removeName` | `string` | obligatorio | lo que oye un lector de pantalla de la acción, que solo muestra su ícono, con lo que quita: "Quitar Elemento dos" |
+
+## Snippets
+
+| Snippet | |
+|---|---|
+| `children` | obligatorio |
+
+## Events
+
+| Evento | Firma |
+|---|---|
+| `onremove` | `() => void` |
+
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+
+## Tests
+
+| Archivo | Qué prueba |
+|---|---|
+| `tests/SwipeRemove.svelte.test.ts` | la tarjeta con lo que da el producto, la acción detrás como botón con solo su ícono, cuyo nombre dice qué quita, y que llama a `onremove`, y la tarjeta que se abre con el foco en la acción (jsdom) |
+| `tests/SwipeRemove.browser.test.ts` | la acción, que no se ve en reposo y crece en el espacio que la tarjeta deja, con su ícono que entra chico y tenue; la resistencia pasada la acción y a la derecha; el ícono que sigue en medio de lo que se ve al estirarse y regresa con ella; la tarjeta entera que se recorre y deja ver la acción del alto de la tarjeta, con sus esquinas y solo su ícono; regresar antes de la mitad de la acción, quedarse abierta a 8 de ella y quitarse pasada la mitad de la tarjeta; quitar al tocar el bote; regresar con un toque fuera que no hace nada más o al deslizar otra; la línea que ya no se puede pedir; la página que se desplaza con un dedo que va hacia abajo; el cambio inmediato con menos movimiento; la tarjeta que se abre cuando el teclado llega a la acción y lo suelta cuando otra línea la cierra; el toque que sigue a un desplazamiento, que no se pierde; la tarjeta angosta, que se queda abierta antes de quitarse, y la tarjeta que queda bajo lo fijo de la página |

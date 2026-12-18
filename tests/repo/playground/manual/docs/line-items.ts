@@ -28,7 +28,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "Edit",
 			blocks: [
-				{ type: 'text', text: "Stepper chico debajo del nombre; en 1, el menos se vuelve quitar." },
+				{ type: 'text', text: "Cada línea es su propia tarjeta, a 8 de la siguiente. Stepper chico debajo del nombre; en 1, el menos se vuelve quitar. Cualquier línea se quita también deslizándola." },
 				{ type: 'demo', id: "edit", piece: "LineItems" },
 			]
 		},
@@ -42,11 +42,20 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "slide-to-remove",
+			level: 3,
+			title: "Slide to remove",
+			blocks: [
+				{ type: 'text', text: "Al deslizar una línea a la izquierda (<code>SwipeRemove</code>), la tarjeta entera se recorre y la acción de quitar crece a su lado en el espacio que deja, del alto de la tarjeta y con sus esquinas, a 8 de ella: solo el ícono del bote, sin texto, que entra chico y tenue; las demás líneas no se mueven. Pasada la acción la tarjeta sigue al dedo con resistencia. Al soltarla antes de la mitad de la acción regresa; pasada esa mitad se queda abierta, para tocar el bote; y más allá de la mitad de la tarjeta se quita. Las que ya no se pueden pedir se deslizan igual." },
+				{ type: 'demo', id: "slide-to-remove", piece: "SwipeRemove" },
+			]
+		},
+		{
 			id: "line-items-rules",
 			level: 3,
 			title: "Line items rules",
 			blocks: [
-				{ type: 'rules', items: ["Una línea lleva cantidad, nombre, detalle opcional y precio. El precio es el de la línea (cantidad × unitario), a la derecha, en cifras tabulares y en 400.", "Las líneas van en un grupo, separadas por una línea (Group or loose). El total va fuera y debajo, alineado con el texto de adentro; solo su importe va en 500.", "Para leer, la cantidad va en muted antes del nombre (\"2 × Elemento uno\"). Para ajustar, vive en el stepper chico debajo del nombre.", "El stepper chico mide 32 de alto con iconos de 20 y el número en 15; cada botón responde en 44 × 44. En 1, el menos se vuelve quitar, en muted.", "Quitar en 1 es al instante, sin diálogo: la línea deja su lugar con Deshacer (<code>RemovedPlace</code>). Volver a agregar cuesta un toque, así que confirmar sería fricción.", "Dentro de una tarjeta se usa la forma corta de Card with actions (05 Surfaces), sin precio por línea."] },
+				{ type: 'rules', items: ["Una línea lleva cantidad, nombre, detalle opcional y precio. El precio es el de la línea (cantidad × unitario), a la derecha, en cifras tabulares y en 400.", "Para leer, las líneas van en un grupo, separadas por una línea (Group or loose). Para ajustar, cada línea es su propia tarjeta (<code>t-li-cards</code>), a 8 de la siguiente y sin línea entre ellas. El total va fuera y debajo, alineado con el texto de adentro; solo su importe va en 500.", "Para leer, la cantidad va en muted antes del nombre (\"2 × Elemento uno\"). Para ajustar, vive en el stepper chico debajo del nombre.", "El stepper chico mide 32 de alto con iconos de 20 y el número en 15; cada botón responde en 44 × 44. En 1, el menos se vuelve quitar, en muted.", "Quitar en 1 es al instante, sin diálogo: la línea deja su lugar con Deshacer (<code>RemovedPlace</code>). Volver a agregar cuesta un toque, así que confirmar sería fricción.", "Una línea que se ajusta se quita deslizándola (<code>SwipeRemove</code>). Una sola queda abierta a la vez: deslizar otra o tocar fuera la regresa, y ese toque no hace nada más. Solo se desliza de lado; un dedo que va hacia abajo desplaza la página. La acción, con su nombre para el lector de pantalla, está en el orden del teclado y abre la tarjeta al llegarle el foco. Deslizar ya confirma: no pregunta ni deja lugar.", "Dentro de una tarjeta se usa la forma corta de Card with actions (05 Surfaces), sin precio por línea."] },
 			]
 		},
 	],

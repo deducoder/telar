@@ -165,6 +165,20 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 /* A line that ran out: its photo, name and price at half, with nothing to change, and as tall as a line with its small stepper (32), which keeps its place */
 .t-li.is-off>.t-img,.t-li.is-off .t-li-r,.t-li.is-off .t-stepper{opacity:.5}
 .t-li.is-off .t-stepper button:disabled{color:var(--text-muted)}
+/* Lines of an order that is adjusted: each one a card of its own, 8 apart, with no line between them; a line in a card that slides is that card */
+.t-li-cards{display:flex;flex-direction:column;gap:8px;min-width:0}
+.t-li-cards .t-li{padding:12px 16px;border-radius:var(--radius-card);background:var(--surface-alt)}
+/* A card that slides to the left to show its remove action (SwipeRemove): the action, only its icon, as tall as the card and with its corners, grows from the right in the room the card leaves, 88 when it rests open; at rest it is cut whole, so nothing of it is seen. Letting go springs (--spring) */
+.t-swipe{position:relative;isolation:isolate;min-width:0;overflow-x:clip}
+.t-swipe-card{position:relative;z-index:1;touch-action:pan-y;transition:translate var(--motion-slide) var(--spring)}
+.t-swipe-act{all:unset;box-sizing:border-box;position:absolute;inset:0;display:flex;justify-content:flex-end;border-radius:var(--radius-card);background:var(--danger);color:var(--on-accent);cursor:pointer;clip-path:inset(0 0 0 100%);transition:clip-path var(--motion-slide) var(--spring)}
+/* Its icon, the only thing it shows, in the middle of what is seen: it comes in small and faint, follows the stretch and goes back with the spring of the action */
+.t-swipe-in{width:88px;flex:none;display:flex;align-items:center;justify-content:center;transition:translate var(--motion-slide) var(--spring),opacity var(--motion-fast) var(--ease-out),scale var(--motion-fast) var(--ease-out)}
+.t-swipe-in .t-ico{width:24px;height:24px}
+.t-swipe-card.is-held,.t-swipe-act.is-held,.t-swipe-in.is-held{transition:none}
+@media (prefers-reduced-motion:reduce){.t-swipe-card,.t-swipe-act,.t-swipe-in{transition:none}}
+/* Its ring goes inside: the card that slides is cut at the edge of the list, and so would a ring outside */
+.t-swipe-act:focus-visible{outline:1.5px solid var(--on-accent);outline-offset:-4px}
 .t-li-total{display:flex;align-items:flex-start;gap:16px;padding:0 16px;font:400 16px/24px var(--font-text);color:var(--text)}
 .t-li-total .t-li-p{font-weight:500}
 /* Small stepper: inside a line item; looks 32, answers in 44 */

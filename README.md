@@ -712,6 +712,16 @@ Textos del producto: `decreaseLabel` e `increaseLabel`, y `maxText` (opcional, c
 
 Para extras opcionales que empiezan en 0, pon el pequeño con `min={0}` dentro de una `t-line` con el nombre y el detalle del producto (como "+$12 · hasta 2"), sin precio de línea. En 0 el menos queda visible y apagado: nunca se vuelve quitar y nunca emite `onremove`. En el máximo el más se apaga y, si el producto da `maxText`, una región `aria-live` cortés lo anuncia. Una línea de pedido sin `min` sigue empezando en 1 y quitando en el mínimo.
 
+### SwipeRemove
+
+```js
+import SwipeRemove from "telar/components/SwipeRemove.svelte";
+```
+
+Texto del producto: `removeName` (lo que oye un lector de pantalla de la acción, con lo que quita: "Quitar Elemento dos"). La acción no muestra texto: solo el ícono del bote.
+
+Una tarjeta que se desliza a la izquierda para dejar ver su acción de quitar (`t-swipe`): cada línea de un pedido que se ajusta (`t-li` en `t-li-cards`) va dentro, como `children`. Al deslizarla, la tarjeta entera se recorre y la acción (`t-swipe-act`) crece desde la derecha en el espacio que la tarjeta deja, a 8 de ella; en reposo no se ve nada de ella. Es del alto de la tarjeta y con sus esquinas, en el color de peligro, y mide 88 cuando se queda abierta; su ícono del bote entra chico y tenue, en medio de lo que se ve, y llega entero a los 88; al estirarse sigue en medio. Pasada la acción la tarjeta sigue al dedo con resistencia, y a la derecha cede un poco y regresa; las demás líneas no se mueven. Al soltarla antes de la mitad de la acción regresa; pasada esa mitad se queda abierta con el bote a la vista, y más allá de la mitad de la tarjeta se quita (`onremove`), igual que al tocar el bote. Una sola queda abierta a la vez: deslizar otra o tocar fuera la regresa, y ese toque no hace nada más. Solo un dedo o una pluma la deslizan, y solo de lado: un dedo que va hacia abajo desplaza la página. La acción está en el orden del teclado: al llegarle el foco la tarjeta se abre, así que una línea que ya no se puede pedir, con su stepper deshabilitado, también se quita sin dedo. Al soltar, regresa o se abre con el resorte (`--motion-slide`, `--spring`); con menos movimiento, al momento. Deslizar ya confirma, así que lo quitado no deja lugar (`RemovedPlace`): el producto lo saca de la lista.
+
 ### SummaryBar
 
 ```js
@@ -975,7 +985,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Description list | `t-dl`, `t-dl-2`, `t-dl-1`, `t-dl-row`, `t-dl-row--2` |
 | Section and section head | `t-section`, `t-sechead` |
 | Group of options | `t-fieldset` |
-| Line items | `t-li`, `t-li-t`, `t-li-b`, `t-li-p`, `t-li-r`, `t-li-total`, `t-total`, `t-item`, `t-items` |
+| Line items | `t-li`, `t-li-cards`, `t-li-t`, `t-li-b`, `t-li-p`, `t-li-r`, `t-li-total`, `t-total`, `t-item`, `t-items` |
 | Empty state | `t-empty` |
 | Notice | `t-notice`, `t-notice--info`, `t-notice--ok`, `t-notice--warning`, `t-notice--error`, `t-notice--action` |
 | Steps | `t-steps`, `t-steps--compact` |
