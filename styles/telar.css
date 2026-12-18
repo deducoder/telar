@@ -515,9 +515,9 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-dl-row.is-hover,.t-line:has(>.t-check):not(.is-off).is-hover{background-color:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-dl-row:hover,.t-line:has(>.t-check):not(.is-off):hover{background-color:color-mix(in srgb,var(--text) 6%,transparent)}}
 .t-dl-row:active,.t-dl-row.is-active,.t-line:has(>.t-check):not(.is-off):is(:active,.is-active){background-color:color-mix(in srgb,var(--text) 12%,transparent)}
-.t-dl-row:focus-visible,.t-dl-row.is-focus,.t-line:has(>.t-check:is(:focus-visible,.is-focus)){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.t-dl-row:focus-visible:not([data-quiet]),.t-dl-row.is-focus,.t-line:has(>.t-check:is(:focus-visible:not([data-quiet]),.is-focus)){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 /* The separator hides next to a touched row, so its shape reads whole. :hover counts only where a pointer hovers: iOS leaves it on the row after the finger lifts */
-.t-dl-row:is(:active,:focus-visible,.is-hover,.is-active,.is-focus),.t-dl-row:is(:active,:focus-visible,.is-hover,.is-active,.is-focus)+.t-dl-row,.t-line:has(>.t-check):not(.is-off):is(:active,.is-hover,.is-active),.t-line:has(>.t-check):not(.is-off):is(:active,.is-hover,.is-active)+.t-line,.t-line:has(>.t-check:is(:focus-visible,.is-focus)),.t-line:has(>.t-check:is(:focus-visible,.is-focus))+.t-line{background-image:none}@media (hover:hover){.t-dl-row:hover,.t-dl-row:hover+.t-dl-row,.t-line:has(>.t-check):not(.is-off):hover,.t-line:has(>.t-check):not(.is-off):hover+.t-line{background-image:none}}
+.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus),.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus)+.t-dl-row,.t-line:has(>.t-check):not(.is-off):is(:active,.is-hover,.is-active),.t-line:has(>.t-check):not(.is-off):is(:active,.is-hover,.is-active)+.t-line,.t-line:has(>.t-check:is(:focus-visible:not([data-quiet]),.is-focus)),.t-line:has(>.t-check:is(:focus-visible:not([data-quiet]),.is-focus))+.t-line{background-image:none}@media (hover:hover){.t-dl-row:hover,.t-dl-row:hover+.t-dl-row,.t-line:has(>.t-check):not(.is-off):hover,.t-line:has(>.t-check):not(.is-off):hover+.t-line{background-image:none}}
 .t-dl-row.is-off{color:var(--text-muted);pointer-events:none}
 .t-dl-row.is-off>.t-ico{color:var(--line)}
 .t-dl-row--2>span:not(.t-badge){display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -533,13 +533,13 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-srow>.t-dl-row{flex:1;min-width:0;background-image:none}
 /* The row that sorts is what looks marked, grip included; its link paints nothing of its own */
 .t-dl>.t-srow{transition:background-color var(--motion-fast) var(--ease-out)}
-.t-dl>.t-srow:has(>.t-dl-row:is(:active,:focus-visible,.is-hover,.is-active,.is-focus)){border-radius:var(--radius-photo)}
+.t-dl>.t-srow:has(>.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus)){border-radius:var(--radius-photo)}
 .t-dl>.t-srow:has(>.t-dl-row.is-hover){background-color:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-dl>.t-srow:has(>.t-dl-row:hover){border-radius:var(--radius-photo);background-color:color-mix(in srgb,var(--text) 6%,transparent)}}
 .t-dl>.t-srow:has(>.t-dl-row:is(:active,.is-active)){background-color:color-mix(in srgb,var(--text) 12%,transparent)}
-.t-dl>.t-srow:has(>.t-dl-row:is(:focus-visible,.is-focus)){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
-.t-srow>.t-dl-row:is(:active,:focus-visible,.is-hover,.is-active,.is-focus){background-color:transparent;box-shadow:none}@media (hover:hover){.t-srow>.t-dl-row:hover{background-color:transparent;box-shadow:none}}
+.t-dl>.t-srow:has(>.t-dl-row:is(:focus-visible:not([data-quiet]),.is-focus)){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.t-srow>.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus){background-color:transparent;box-shadow:none}@media (hover:hover){.t-srow>.t-dl-row:hover{background-color:transparent;box-shadow:none}}
 /* A row that sorts draws the line, so it is the one that hides it next to its touched link */
-.t-dl>.t-srow:has(>.t-dl-row:is(:active,:focus-visible,.is-hover,.is-active,.is-focus)),.t-dl>.t-srow:has(>.t-dl-row:is(:active,:focus-visible,.is-hover,.is-active,.is-focus))+.t-srow{background-image:none}@media (hover:hover){.t-dl>.t-srow:has(>.t-dl-row:hover),.t-dl>.t-srow:has(>.t-dl-row:hover)+.t-srow{background-image:none}}
+.t-dl>.t-srow:has(>.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus)),.t-dl>.t-srow:has(>.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus))+.t-srow{background-image:none}@media (hover:hover){.t-dl>.t-srow:has(>.t-dl-row:hover),.t-dl>.t-srow:has(>.t-dl-row:hover)+.t-srow{background-image:none}}
 /* Editable list: rows of loose fields, delete in the row, add at the end */
 .t-rep{display:flex;flex-direction:column;gap:8px}
 .t-rep-row{display:flex;align-items:center;gap:4px}
@@ -923,7 +923,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 :is(a.t-row,a.t-card--photo,.t-choice,.t-tile):is(:active,.is-active){background-color:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
 .t-upload:is(:active,.is-active):where(:not(.is-disabled)),.t-pill:not([aria-pressed="true"],.is-on):is(:active,.is-active){background-color:color-mix(in srgb,var(--text) 17%,transparent)}
 .t-iconbtn--float:is(:active,.is-active):where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--surface-raised) 88%,var(--state-to))}
-:is(a.t-row,a.t-card--photo):is(:focus-visible,.is-focus){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+:is(a.t-row,a.t-card--photo):is(:focus-visible:not([data-quiet]),.is-focus){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 /* Row that opens its item (05b Sheets, 04 Lists): the whole row is the area of the name button; the options button on its end is above it */
 .t-row--open{position:relative;transition:background-color var(--motion-fast) var(--ease-out)}
 .t-row--open>.t-row-open{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;margin:0;padding:0;border:0;background:none;color:inherit;font:400 16px/24px var(--font-text);cursor:pointer;outline:none}
@@ -932,7 +932,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-row--open>:is(button,a,input,select,textarea,label,[role="button"],.t-iconbtn):not(.t-row-open),.t-row--open>:has(>[aria-haspopup])>[aria-haspopup]{position:relative;z-index:1}
 .t-row--open.is-hover,.t-row--open:has(>.t-row-open.is-hover){background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){.t-row--open:has(>.t-row-open:hover){background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
 .t-row--open:has(>.t-row-open:active),.t-row--open:has(>.t-row-open.is-active),.t-row--open.is-active{background-color:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
-.t-row--open:has(>.t-row-open:focus-visible),.t-row--open:has(>.t-row-open.is-focus){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.t-row--open:has(>.t-row-open:focus-visible:not([data-quiet])),.t-row--open:has(>.t-row-open.is-focus){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 /* The ring of an icon or neutral piece, for the ones with no fill of their own to color it. :where keeps it lighter than the data-quiet of a layer */
 :where(.t-stepper button,.t-fieldbtn,.t-upload,.t-notice--action,.t-foot .social a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-disc:is(:active,.is-active) .t-disc-i,.t-fieldbtn:is(:active,.is-active):not(:disabled),.t-stepper button:is(:active,.is-active):not(:disabled),.t-foot .social a:is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent);color:var(--text)}
@@ -1093,7 +1093,7 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-row--sell>a.t-row-b{border-radius:var(--radius-photo)}
 .t-card--sell a.t-card-ph{border-radius:calc(var(--radius-block) - 8px)}
 .t-card--sell h4>a{border-radius:4px}
-:is(.t-row--sell>a.t-row-b,.t-card--sell a.t-card-ph,.t-card--sell h4>a):focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
+:is(.t-row--sell>a.t-row-b,.t-card--sell a.t-card-ph,.t-card--sell h4>a):focus-visible:not([data-quiet]){outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-row--sell .t-row-tags{display:flex;align-items:center;gap:8px;min-height:24px}
 .t-row>.t-row-price{flex:0 0 auto!important;display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
 .t-row-price b{font:500 17px/24px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text)}
@@ -1398,7 +1398,8 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
 .t-week-ev small{display:block;font:400 12px/16px var(--font-text);color:var(--text-muted)}
 .t-week-now{position:absolute;left:-4px;right:0;height:2px;background:var(--accent);z-index:1}
 .t-week-now::before{content:"";position:absolute;left:-1px;top:-4px;width:10px;height:10px;border-radius:999px;background:var(--accent)}
-/* The first control a layer focuses by script has no ring until a key is pressed, as 03 Interaction states sets it */
+/* The first control a layer or a section focuses by script has no ring until a key is pressed, as 03 Interaction states sets
+   it. A row draws its ring as a shadow, so its own rules leave out [data-quiet] */
 :is(a,button,input,select,textarea,[tabindex])[data-quiet]:focus-visible{outline:0}
 /* ---- Docs (10 Docs): the top bar and the search of a documentation site such as the playground ---- */
 /* Top bar: brand and version on the left, search and icon buttons on the right. Compact under 720: menu first, search becomes an icon button */
