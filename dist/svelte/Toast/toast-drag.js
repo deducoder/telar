@@ -33,7 +33,7 @@ export function leaves(dy, speed) {
     return dy <= -DISMISS_DISTANCE || (dy < 0 && speed > CLOSE_SPEED);
 }
 /** The circle a toast is born from and folds back into, in px (07c Toast, Motion). */
-export const CIRCLE = 48;
+const CIRCLE = 48;
 /**
  * How a toast `width` px wide, whose icon has its center `icon` px from its left edge, is drawn folded by `p` (0 open, 1 its circle
  * of 48): how far each half of its circle (`t-toast-end`) goes toward its center, and how far its icon goes toward that center;

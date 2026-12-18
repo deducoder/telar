@@ -57,17 +57,20 @@
 	// are not around the toast yet (a page whose styles have not loaded): there it is just there, and just gone.
 	const still = (node: HTMLElement) => typeof (node.querySelector('.t-ico') as SVGElement).animate !== 'function' || !token(node, '--ease-out');
 
-	// The icon bounces with --spring; a browser that cannot draw it (linear() came with Safari 17.2) gets the curve of what enters.
-	function bounce(node: HTMLElement, icon: Element) {
-		for (const curve of ['--spring', '--ease-out']) {
+	// Moves `target` with `curve`, --spring unless said otherwise; a browser that cannot draw the spring (linear() came with Safari
+	// 17.2) gets the curve of what enters.
+	function springing(node: HTMLElement, target: Element, frames: Keyframe[], duration: number, curve = '--spring') {
+		for (const one of [curve, '--ease-out']) {
 			try {
-				icon.animate([{ scale: 0.4 }, { scale: 1 }], { duration: milliseconds(token(node, '--motion-slide')), easing: token(node, curve) });
-				return;
+				return target.animate(frames, { duration, easing: token(node, one) });
 			} catch {
 				// The next curve.
 			}
 		}
 	}
+
+	// The animations of its entry that are its own, so an exit that comes before they end can stop them.
+	const entries = new WeakMap<HTMLElement, Animation[]>();
 
 	// It is born from its icon (07c Toast, Motion): its circle of 48 grows from 80 % and appears in 200 with --ease-out while the icon
 	// bounces; from 100 it opens to its width in 280 with --ease-out, and its text appears while it finishes opening, in 160 from 220.
@@ -80,11 +83,12 @@
 		const curve = token(node, '--ease-out');
 		const out = easing(curve);
 		node.classList.add('is-moving');
-		bounce(node, icon);
+		springing(node, icon, [{ scale: 0.4 }, { scale: 1 }], milliseconds(token(node, '--motion-slide')));
 		const moving = [
 			folding(node, 1, 0, { duration: 280, delay: 100, easing: curve, fill: 'backwards' }),
 			node.querySelector('span')!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 220, easing: curve, fill: 'backwards' })
 		];
+		entries.set(node, moving);
 		// Open, it draws its own surface again; one that leaves first is still moving.
 		Promise.all(moving.map((animation) => animation.finished)).then(
 			() => node.classList.remove('is-moving'),
@@ -98,7 +102,6 @@
 			}
 		};
 	}
-
 
 	// Taken away with the finger, from where it was let go and as far as it had shrunk.
 	let swiped: { from: number; shrunk: number } | undefined;
@@ -130,10 +133,7 @@
 		const text = node.querySelector('span')!;
 		const seen = getComputedStyle(text).opacity;
 		const at = parseFloat(getComputedStyle(node).getPropertyValue('--t-toast-fold')) || 0;
-		for (const animation of node.getAnimations({ subtree: true })) {
-			const effect = animation.effect as KeyframeEffect | null;
-			if (effect?.target === text || effect?.getKeyframes().some((frame) => '--t-toast-fold' in frame)) animation.cancel();
-		}
+		for (const animation of entries.get(node) ?? []) animation.cancel();
 		node.classList.add('is-moving');
 		text.animate([{ opacity: seen }, { opacity: 0 }], { duration: 120, fill: 'forwards' });
 		folding(node, at, 1, { duration: 300, delay: 80, easing: token(node, '--ease-out'), fill: 'both' });
@@ -284,17 +284,8 @@
 				]
 			: [{ translate: `0 ${from}px` }, { translate: '0 0' }];
 		const duration = milliseconds(token(node, '--motion-slide'));
-		// With less motion it comes back without the rebound; the duration is already the 120 of the tokens. A browser that cannot
-		// draw the spring (linear() came with Safari 17.2) gets the curve of what enters.
-		const curves = [calm.current ? '--ease-out' : '--spring', '--ease-out'];
-		for (const curve of curves) {
-			try {
-				returning = node.animate(frames, { duration, easing: token(node, curve) });
-				break;
-			} catch {
-				returning = undefined;
-			}
-		}
+		// With less motion it comes back without the rebound; the duration is already the 120 of the tokens.
+		returning = springing(node, node, frames, duration, calm.current ? '--ease-out' : '--spring');
 		const animation = returning;
 		if (!animation) {
 			lifted = undefined;
