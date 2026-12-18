@@ -111,3 +111,97 @@ describe('a link that leaves the app held with a finger', () => {
 		}
 	});
 });
+
+describe('the options of the menu of a held link', () => {
+	/** A phone whose clipboard and share sheet write down what they are given; `copy: 'fails'` makes the clipboard refuse. */
+	const withPhone = async (options: { share?: boolean; copy?: 'fails' } = {}) => {
+		const page = await phone();
+		await page.evaluate(`(() => {
+			window.__copied = []; window.__shared = [];
+			Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (text) => ${options.copy === 'fails' ? "Promise.reject(new Error('no'))" : '(window.__copied.push(text), Promise.resolve())'} } });
+			${options.share === false ? 'delete Navigator.prototype.share; delete navigator.share;' : "Object.defineProperty(navigator, 'share', { configurable: true, value: (data) => (window.__shared.push(data), Promise.resolve()) });"}
+		})()`);
+		return page;
+	};
+	const choose = (page: Page, name: string) => page.raw.locator('.t-holdmenu [role="menuitem"]', { hasText: name }).click();
+
+	it('goes where the link leads with Open', async () => {
+		const page = await withPhone();
+		try {
+			await hold(page, '#row-out');
+			await choose(page, 'Open');
+			// The link itself is followed, with its target and whatever the product listens to on it
+			expect(await went(page)).toEqual(['https://example.com/item']);
+			expect(await menu(page).count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('goes there with Open also on a phone that sends no click when the finger lifts from the held link', async () => {
+		const page = await withPhone();
+		try {
+			// Safari of an iPhone may end a long touch without a click: the one the menu waited to stop never comes
+			await page.evaluate(`window.addEventListener('click', (event) => { if (!window.__lifted) { window.__lifted = true; event.preventDefault(); event.stopImmediatePropagation(); } }, true)`);
+			const at = await middle(page, '#row-out');
+			const finger = await page.finger();
+			await finger.down(at);
+			await page.raw.waitForTimeout(700);
+			await page.evaluate(`window.__lifted = false`);
+			await finger.up();
+			// Only the click of that lift is taken away, where there is one (the finger of WebKit sends none)
+			await page.evaluate(`window.__lifted = true`);
+			await choose(page, 'Open');
+			expect(await went(page)).toEqual(['https://example.com/item']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('copies the address with Copy link and says so, and copies the number of a phone', async () => {
+		const page = await withPhone();
+		try {
+			await hold(page, '#row-out');
+			await choose(page, 'Copy link');
+			await expect.poll(() => page.raw.locator('.t-toast').innerText()).toContain('Link copied');
+			await hold(page, '#phone');
+			await choose(page, 'Copy link');
+			expect(await page.evaluate<string[]>('window.__copied')).toEqual(['https://example.com/item', '+52 555 000 0000']);
+			expect(await menu(page).count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('says so when the address could not be copied', async () => {
+		const page = await withPhone({ copy: 'fails' });
+		try {
+			await hold(page, '#row-out');
+			await choose(page, 'Copy link');
+			await expect.poll(() => page.raw.locator('.t-toast').innerText()).toContain('Could not copy');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('opens the share sheet of the phone with Share', async () => {
+		const page = await withPhone();
+		try {
+			await hold(page, '#text-out');
+			await choose(page, 'Share');
+			expect(await page.evaluate<unknown[]>('window.__shared')).toEqual([{ url: 'https://example.com/terms' }]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('does not show Share on a phone without a share sheet', async () => {
+		const page = await withPhone({ share: false });
+		try {
+			await hold(page, '#row-out');
+			expect(await menu(page).locator('[role="menuitem"]').allInnerTexts()).toEqual(['Open', 'Copy link']);
+		} finally {
+			await page.close();
+		}
+	});
+});

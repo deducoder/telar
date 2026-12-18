@@ -19,5 +19,5 @@
 	<a id="row-app-full" class="t-row" href="/item"><span>An item of the app by its path</span></a>
 	<a id="kept" class="t-row" href="https://example.com/kept" data-hold="menu"><span>Kept by the product</span></a>
 	<button id="other" type="button" class="t-btn t-btn--secondary" onclick={() => pressed++}>Other {pressed}</button>
-	<HoldMenu label="Link" openLabel="Open" copyLabel="Copy link" shareLabel="Share" />
+	<HoldMenu label="Link" openLabel="Open" copyLabel="Copy link" shareLabel="Share" copiedLabel="Link copied" copyFailedLabel="Could not copy the link" />
 </div>

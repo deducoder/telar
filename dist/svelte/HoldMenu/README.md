@@ -10,9 +10,12 @@ El menú de Telar que se abre al mantener con el dedo un enlace que sale de la a
 | `copyLabel` | `string` | obligatorio | La opción que copia la dirección del enlace. |
 | `shareLabel` | `string` | obligatorio | La opción que abre la hoja de compartir del teléfono; no se muestra en uno que no la tiene. |
 | `label` | `string` | obligatorio | El nombre del menú para el lector de pantalla. |
+| `copiedLabel` | `string` | obligatorio | Lo que dice el aviso cuando la dirección quedó copiada. |
+| `copyFailedLabel` | `string` | obligatorio | Lo que dice el aviso cuando el teléfono no dejó copiarla. |
 
 ## Internal pieces
 
+- `Toast`: avisa que la dirección quedó copiada, o que no se pudo
 - `hold-menu`: decide qué enlace sale de la app, qué se copia de él y cuánto se mantiene el dedo antes de abrir el menú
 - `shared/floor`: mide el lugar que queda bajo la pieza hasta la primera barra fija de la pantalla
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
@@ -22,4 +25,4 @@ El menú de Telar que se abre al mantener con el dedo un enlace que sale de la a
 | Archivo | Qué prueba |
 |---|---|
 | `tests/hold-menu.test.ts` | qué enlace sale de la app y qué se copia de un enlace, un teléfono y un correo (jsdom) |
-| `tests/HoldMenu.browser.test.ts` | que se abre junto a una fila, una tarjeta, un botón y un enlace de texto que salen de la app, con la pieza presionada, y que un toque corto, un dedo que se mueve, un enlace de la app, uno que el producto dejó con el menú del navegador y el clic derecho no lo abren |
+| `tests/HoldMenu.browser.test.ts` | que se abre junto a una fila, una tarjeta, un botón y un enlace de texto que salen de la app, con la pieza presionada, y que un toque corto, un dedo que se mueve, un enlace de la app, uno que el producto dejó con el menú del navegador y el clic derecho no lo abren; que Abrir sigue el enlace, también si el teléfono no manda clic al soltar el dedo, que Copiar enlace copia y avisa, o avisa que no pudo, y que Compartir abre la hoja de compartir y no aparece sin ella |

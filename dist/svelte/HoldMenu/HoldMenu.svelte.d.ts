@@ -8,6 +8,10 @@ interface Props {
     shareLabel: string;
     /** The name of the menu for a screen reader. */
     label: string;
+    /** What the toast says once the address is copied. */
+    copiedLabel: string;
+    /** What the toast says when the phone did not let it be copied. */
+    copyFailedLabel: string;
 }
 declare const HoldMenu: import("svelte").Component<Props, {}, "">;
 type HoldMenu = ReturnType<typeof HoldMenu>;

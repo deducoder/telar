@@ -2,7 +2,8 @@
 	import '../shared/hold.js';
 	import { tick } from 'svelte';
 	import { floor } from '../shared/floor';
-	import { HOLD, SLOP, leavesApp } from './hold-menu';
+	import Toast from '../Toast/Toast.svelte';
+	import { HOLD, SLOP, copyText, leavesApp } from './hold-menu';
 
 	interface Props {
 		/** The option that goes where the link leads. */
@@ -13,9 +14,13 @@
 		shareLabel: string;
 		/** The name of the menu for a screen reader. */
 		label: string;
+		/** What the toast says once the address is copied. */
+		copiedLabel: string;
+		/** What the toast says when the phone did not let it be copied. */
+		copyFailedLabel: string;
 	}
 
-	let { openLabel, copyLabel, shareLabel, label }: Props = $props();
+	let { openLabel, copyLabel, shareLabel, label, copiedLabel, copyFailedLabel }: Props = $props();
 
 	const GAP = 8;
 	const EDGE = 16;
@@ -28,7 +33,8 @@
 
 	// The finger on a link that leaves the app, until it is held long enough, moves away or lifts
 	let held: { link: HTMLAnchorElement; x: number; y: number; timer: ReturnType<typeof setTimeout> } | null = null;
-	// The click that comes when the finger lifts from a link whose menu opened does not go there
+	// The click that comes when the finger lifts from a link whose menu opened does not go there; any other click, as the one on an
+	// option of the menu, forgets it, so a phone that sends none at that lift loses nothing
 	let swallow: HTMLAnchorElement | null = null;
 
 	function letGo() {
@@ -47,6 +53,32 @@
 	function close() {
 		link?.classList.remove('is-active');
 		link = null;
+	}
+
+	let toast = $state<{ id: number; tone: 'ok' | 'error'; text: string } | null>(null);
+	let said = 0;
+
+	// Each option closes the menu first; the clipboard and the share sheet are asked for in the same touch that chooses them,
+	// the only moment a browser gives them
+	function go(target: HTMLAnchorElement) {
+		close();
+		target.click();
+	}
+
+	async function copy(target: HTMLAnchorElement) {
+		close();
+		try {
+			await navigator.clipboard.writeText(copyText(target.href));
+			toast = { id: ++said, tone: 'ok', text: copiedLabel };
+		} catch {
+			toast = { id: ++said, tone: 'error', text: copyFailedLabel };
+		}
+	}
+
+	function share(target: HTMLAnchorElement) {
+		close();
+		// Closing the share sheet without choosing rejects it: nothing else happens
+		navigator.share({ url: target.href }).catch(() => {});
 	}
 
 	$effect(() => {
@@ -109,9 +141,11 @@
 		<span class="t-menu-shadow"></span>
 		<div bind:this={panel} class="t-menu" role="menu" aria-label={label}>
 			<span class="t-menu-fill"></span>
-			<button type="button" role="menuitem" tabindex="-1" data-hold-open>{openLabel}</button>
-			<button type="button" role="menuitem" tabindex="-1" data-hold-copy>{copyLabel}</button>
-			{#if canShare}<button type="button" role="menuitem" tabindex="-1" data-hold-share>{shareLabel}</button>{/if}
+			<button type="button" role="menuitem" tabindex="-1" onclick={() => go(link!)}>{openLabel}</button>
+			<button type="button" role="menuitem" tabindex="-1" onclick={() => copy(link!)}>{copyLabel}</button>
+			{#if canShare}<button type="button" role="menuitem" tabindex="-1" onclick={() => share(link!)}>{shareLabel}</button>{/if}
 		</div>
 	</div>
 {/if}
+
+<Toast {toast} ondismiss={(id) => toast?.id === id && (toast = null)} />
