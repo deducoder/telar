@@ -15,7 +15,7 @@
 	<div class="top">
 		<div class="who">
 			<span class="brand">Telar</span>
-			<p class="about">Telar es un sistema de diseño hecho en San Cristóbal de las Casas, Chiapas: tokens, estilos y componentes de Svelte en modo claro y oscuro.</p>
+			<p class="about">Telar es un sistema de diseño hecho en Chiapas, pensado para que usar una app se sienta tan sencillo como abrir un cuaderno que ya conoces.</p>
 		</div>
 		<div class="cols">
 			<div>
