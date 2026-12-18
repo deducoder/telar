@@ -3,8 +3,9 @@ import { closeHarness, openManual } from './browser/harness';
 
 afterAll(closeHarness);
 
-/** The links of an example that leave the app, and the ones a product chose to keep: only they keep their menu. */
-const LEAVES = 'a:is([href^="http:"], [href^="https:"], [href^="//"], [href^="tel:"], [href^="mailto:"], [data-hold="menu"]):not([data-hold="none"])';
+/** The links of words of an example that leave the app, and the ones a product chose to keep: only they keep their menu. A piece with a shape never does. */
+const SHAPES = '.t-btn, .t-iconbtn, .t-row, .t-card--photo, .t-card a, .t-wrow, .t-dl-row, .t-notice--action, .t-tracker, .t-tabbar > a, .t-sidenav a, .t-header a, .t-topbar-brand, .t-menu > a, .t-palette-item, .t-wallet > a, .t-seg > a';
+const LEAVES = `a:is([href^="http:"], [href^="https:"], [href^="//"], [href^="tel:"], [href^="mailto:"]):not(${SHAPES}, [data-hold="none"]), a[data-hold="menu"]`;
 
 const links = (page: Awaited<ReturnType<typeof openManual>>) =>
 	page.raw.locator('[data-stage] a[href]').evaluateAll(

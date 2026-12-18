@@ -30,7 +30,7 @@ describe.each(behaviorThemes)('holding a control in %s', (theme) => {
 	it('selects no text of a link that is a control, even one that keeps its menu', async () => {
 		const page = await openFixture('HoldLinksFixture', { theme });
 		try {
-			// A link made of words is held without its menu too, but its text is read and selected as always
+			// A link made of words, or one inside a card, is held without its menu too, but its text is selected as it was
 			const links = await selectable(page, '[data-control]:not([data-words]) a, a[data-hold="menu"]');
 			expect(links.length).toBeGreaterThan(15);
 			expect(links.filter((one) => one.select !== 'none')).toEqual([]);

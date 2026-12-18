@@ -104,9 +104,10 @@ Al mantener presionado un enlace, el navegador abre su menú y, en el iPhone, un
 
 1. **Si no lleva a otra dirección, es un botón**, no un enlace.
 2. **Nada de la app abre ese menú:** ningún enlace que lleve a otra pantalla de la misma app, sea un control (botones, pestañas, navegación, opciones de menú, avisos con acción), una fila o tarjeta de un elemento (`a.t-row`, `a.t-card--photo`), una fila ancha de escritorio (`a.t-wrow`), un enlace de texto o uno dentro de un párrafo. Sigue siendo un enlace y al tocarlo lleva a su destino. Lo que se tenga que copiar o compartir se ofrece con un botón.
-3. **Solo lo que sale de la app lo conserva:** un enlace a otro sitio (`http:`, `https:` o `//`), a `tel:` o a `mailto:`, con cualquier forma: un aviso o un botón que lleva a un chat también. Un enlace con la dirección completa de la misma app se toma como si saliera de ella: el producto le pone `data-hold="none"`.
+3. **Una pieza con forma tampoco, aunque salga de la app:** una fila, una tarjeta, un botón o un aviso que lleva a otro sitio, a un chat o a `tel:` no abre el menú. Lo que Safari marca al mantener un enlace son los renglones de su texto con sus propias esquinas, nunca la forma de la pieza, y ningún estilo lo cambia.
+4. **Solo un enlace de texto que sale de la app lo conserva:** uno a otro sitio (`http:`, `https:` o `//`), a `tel:` o a `mailto:`, en un párrafo, en el pie o suelto. Uno con la dirección completa de la misma app se toma como si saliera de ella: el producto le pone `data-hold="none"`.
 
-Un control con forma de botón, de pestaña o de opción tampoco se arrastra con el ratón en Chrome y Safari; una fila o una tarjeta sí, a otra pestaña.
+Un control con forma de botón, de pestaña o de opción tampoco se arrastra con el ratón en Chrome y Safari; una fila o una tarjeta sí, a otra pestaña. En una pantalla táctil, ningún enlace que se mantiene sin menú se arrastra: Safari lo levantaría con una placa propia.
 
 En una computadora el clic derecho abre el menú de cualquier enlace, y el menú pedido con el teclado también.
 

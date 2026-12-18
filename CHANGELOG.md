@@ -31,10 +31,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
-- Mantener presionado un enlace: nada de la app abre el menú ni la vista previa del navegador; solo lo que sale de la app (otro sitio, `tel:` o `mailto:`) lo conserva, con cualquier forma.
-  - Antes: los controles de la app no abrían el menú, pero sí la fila o tarjeta de un elemento, la fila ancha y los enlaces de texto, aunque llevaran a otra pantalla de la app; un aviso o un botón que llevaba a otro sitio no lo abría.
-  - Después: decide el destino del enlace, no su forma: `a.t-row`, `a.t-card--photo`, `a.t-wrow` y los enlaces de texto a una ruta de la app van sin menú, y un aviso o un botón a otro sitio lo abren.
-  - Revisa: los enlaces con la dirección completa de tu propia app (`https://…`), que ahora abren el menú; ponles `data-hold="none"`. Lo que se querría copiar o compartir, ofrécelo con un botón.
+- Mantener presionado un enlace: nada de la app abre el menú ni la vista previa del navegador, ninguna pieza con forma tampoco aunque salga de la app, y solo un enlace de texto que sale de la app (otro sitio, `tel:` o `mailto:`) lo conserva.
+  - Antes: los controles de la app no abrían el menú, pero sí la fila o tarjeta de un elemento, la fila ancha, los enlaces de texto aunque llevaran a otra pantalla de la app, y un botón de texto a `tel:`, `mailto:` u otro sitio.
+  - Después: `a.t-row`, `a.t-card--photo`, los enlaces de una tarjeta, `a.t-wrow` y los enlaces de texto a una ruta de la app van sin menú; una fila, tarjeta, botón o aviso que sale de la app también; un enlace de texto que sale lo conserva. En una pantalla táctil ninguno de los que van sin menú se arrastra, para que Safari no los levante con su placa; con el ratón una fila o una tarjeta se sigue arrastrando a otra pestaña.
+  - Revisa: lo que se querría copiar o compartir, ofrécelo con un botón. Los enlaces de texto con la dirección completa de tu propia app (`https://…`) ahora abren el menú: ponles `data-hold="none"`.
 - Una sección abierta sin el teclado enfoca su primer control sin anillo, como una capa, y el anillo aparece con la primera tecla.
   - Antes: abierta desde código, por ejemplo desde la dirección de la página, su primera fila o botón mostraba el anillo de foco; y las filas (`t-dl-row`, `a.t-row`, `t-row--open`, `t-line` con casilla) lo mostraban aunque llevaran `data-quiet`, porque su anillo es una sombra y `data-quiet` solo quitaba el contorno.
   - Después: el primer control lleva `data-quiet` mientras no se presione una tecla, y las filas no dibujan su anillo con `data-quiet`.

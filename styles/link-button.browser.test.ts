@@ -26,11 +26,21 @@ describe.each(behaviorThemes)('a link with the shape of a button in %s', (theme)
 		}
 	});
 
-	it('leaves buttons as they were, holds a row or a text link of the app without its plate but still drags it, and leaves one that leaves the app as it was', async () => {
+	it('leaves buttons as they were, holds a row, also one that leaves the app, or a text link of the app without its plate, and leaves a text link that leaves the app as it was', async () => {
 		const page = await openFixture('LinkButtonFixture', { theme, width: 390, height: 700, touch: true });
 		try {
-			for (const one of ['#button', '#icon-button', '#row-out']) expect(await off(page, one), one).toEqual({ drag: false, callout: false });
-			for (const one of ['#row', '#text-link', '#plain']) expect(await off(page, one), one).toEqual({ drag: false, callout: true });
+			for (const one of ['#button', '#icon-button', '#text-link-out']) expect(await off(page, one), one).toEqual({ drag: false, callout: false });
+			// On a touch screen Safari lifts a link that can be dragged, so a row is held without that plate too
+			for (const one of ['#row', '#row-out', '#text-link', '#plain']) expect(await off(page, one), one).toEqual({ drag: true, callout: true });
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('still lets a row or a text link of the app be dragged with a mouse to another tab', async () => {
+		const page = await openFixture('LinkButtonFixture', { theme, width: 390, height: 700 });
+		try {
+			for (const one of ['#row', '#row-out', '#text-link', '#plain']) expect((await off(page, one)).drag, one).toBe(false);
 		} finally {
 			await page.close();
 		}

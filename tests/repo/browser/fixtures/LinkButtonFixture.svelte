@@ -12,4 +12,5 @@
 	<a id="text-link" class="t-link" href="#text-link">Terms</a>
 	<a id="plain" href="#plain">Plain</a>
 	<a id="row-out" class="t-row" href="https://example.com/row">Row elsewhere</a>
+	<a id="text-link-out" class="t-link" href="https://example.com/terms">Terms elsewhere</a>
 </div>
