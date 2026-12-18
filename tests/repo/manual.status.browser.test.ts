@@ -99,6 +99,21 @@ describe('the manual shows every status with its symbol (TELAR-322)', () => {
 		for (const status of ['done', 'attention', 'failed'] as const) expect(notice, status).toContain(STATUS_SYMBOLS[status].shapes[0].d);
 	});
 
+	it('Notice shows the notice that does something in the page, and how it waits while it does it', async () => {
+		expect(feedback.rules).toContainEqual(expect.stringContaining('Un notice con acción que hace algo ahí mismo, como pedir un permiso, es un botón'));
+		const page = await openManual('components/feedback', { width: 1440, height: 900 });
+		try {
+			const button = page.raw.locator('[data-demo="notice"] button.t-notice--action');
+			expect(await button.count()).toBe(1);
+			expect(await page.raw.locator('[data-demo="notice"] a.t-notice--action').count()).toBe(1);
+			await button.click();
+			const waiting = await button.evaluate((one) => ({ disabled: one.getAttribute('aria-disabled'), busy: one.getAttribute('aria-busy') }));
+			expect(waiting).toEqual({ disabled: 'true', busy: 'true' });
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
 	it('Lists gives the principle and examples of one element and of several', async () => {
 		const section = lists.sections.find((one) => one.id === 'row-or-card');
 		expect(section?.blocks.map((block) => (block.type === 'text' ? block.text : '')).join(' ')).toContain('lo que se abre en otro lugar es una fila dentro de un grupo; lo que se trabaja ahí mismo es su propia tarjeta');
