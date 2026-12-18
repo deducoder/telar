@@ -22,6 +22,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- Lo que se abre desde una sección que se abrió junto con su hoja se queda encima de esa sección.
+  - Antes: una `Sheet` con `section` que se abre a la vez que la hoja de abajo, como cuando la página carga en su dirección, se dibuja como una capa propia; lo que se abría desde ella, como el marco de recorte de un `Upload` con `crop`, se mostraba en la hoja de abajo, que se corría fuera de la pantalla, a la izquierda, y su check no se podía tocar mientras la sección seguía a la vista.
+  - Después: se abre encima de esa sección, a lo ancho de la pantalla, y al confirmar o cerrar vuelve a ella. Abierta desde una fila de la hoja, la sección sigue mostrándose dentro de ella, con lo que se abre después de ella.
+  - Revisa: las páginas que abren una sección sobre una hoja desde su dirección, con una carga de foto que encuadra.
 - La flecha al final de una fila suelta (`t-row`) mide 20, como la de una fila de un grupo.
   - Antes: medía 24, y sobre un grupo de filas las dos flechas se veían distintas.
   - Después: mide 20 × 20 y queda en la misma columna que las flechas de un grupo.
