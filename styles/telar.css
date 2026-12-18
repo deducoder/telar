@@ -578,6 +578,11 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-section{display:flex;flex-direction:column;gap:16px}
 .t-section>h4{margin:0;font:400 20px/28px var(--font-title)}
 .t-section>.t-help{margin:-4px 0 0}
+/* A group of options of a form, titled as a section: its name in the type of titles, its help under it and its options below.
+   The browser draws the legend above the column of the options, not in it, so its 16 to them is its own margin */
+.t-fieldset{margin:0;padding:0;border:0;min-width:0;display:flex;flex-direction:column;gap:16px}
+.t-fieldset>legend{margin:0 0 16px;padding:0;font:400 20px/28px var(--font-title);color:var(--text)}
+.t-fieldset>legend+.t-help{margin:-4px 0 0}
 .t-sort{display:flex;flex-direction:column;gap:8px}
 .t-sort .it{display:flex;align-items:center;gap:4px;min-height:56px;padding:0 8px 0 0;border-radius:var(--radius-card);background:var(--surface-alt);font:400 16px/24px var(--font-text)}
 .t-sort .it>span{flex:1;min-width:0}

@@ -115,6 +115,7 @@
 	"t-fab-wrap--tabs": "internal",
 	"t-field": "public",
 	"t-fieldbtn": "public",
+	"t-fieldset": "public",
 	"t-figs": "public",
 	"t-float-in": "internal",
 	"t-flow-bottom": "internal",
