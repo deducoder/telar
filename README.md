@@ -368,6 +368,16 @@ Con `id` recuerda abierto o cerrado mientras la persona siga en la pantalla. `co
 
 Abre y cierra sin animar alto, margen ni rejilla: el cuerpo se descubre con un recorte (`clip-path`) y lo que sigue a la sección dentro de su mismo contenedor (sus hermanos siguientes) se desliza con `transform`, cada uno lo que de verdad se mueve (no se desliza lo que queda a su lado ni lo que es `fixed` o `absolute`), todo en 200 ms con `--ease-fold`; al terminar no queda ningún `transform` ni animación. Lo que está fuera de ese contenedor no se desliza: cambia de lugar de golpe. Con `prefers-reduced-motion` el cuerpo solo se desvanece en 120 ms y nada se desplaza. Si se toca otra vez a media animación, invierte desde donde va.
 
+### Notice
+
+```js
+import Notice from "telar/components/Notice.svelte";
+```
+
+Textos del producto: `title` (lo que pasó) y `text` (qué hacer), o sus hijos.
+
+Es el mismo aviso `t-notice`, no una pieza nueva. `tone` es `info`, `ok`, `warning` o `error`; ok, warning y error llevan el símbolo del badge de ese estado e info, el suyo. Sin acción es un `div` con `role="status"`, o `role="alert"` en error. Con una acción, todo el aviso la lleva, con la flecha al final (`t-notice--action`): con `href` es un enlace que lleva a otra página, y con `onactivate`, un botón que hace algo ahí mismo, como pedir un permiso. Los dos se ven igual, de ancho completo y con el texto a la izquierda, y toman el mismo presionado y el mismo anillo de foco. Mientras el botón espera (`busy`) o no se puede usar (`disabled`), se ve a la mitad con el cursor de espera y un toque no hace nada; `busy` lleva `aria-busy` y `aria-disabled`, en lugar de `disabled`, para que el foco no se pierda mientras espera. Cuándo deja de mostrarse después de su acción lo decide el producto.
+
 ### NumberPair
 
 ```js

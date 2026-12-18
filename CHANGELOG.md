@@ -12,6 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- `Notice`: el aviso como componente, con su tono, su título y su texto. Su acción es un enlace (`href`) cuando lleva a otra página y un botón (`onactivate`) cuando hace algo ahí mismo, como pedir un permiso; los dos se ven igual (`button.t-notice--action`), y mientras el botón espera (`busy`) o no se puede usar (`disabled`) se ve a la mitad con el cursor de espera y un toque no hace nada.
 - `t-btn--flush`: un botón de texto que actúa sobre el bloque de arriba alinea su caja, la que pinta al presionarlo, con su texto, con su área de toque de 44.
 - `t-btn--center`: un botón de texto que va solo al final del contenido y actúa sobre toda la pantalla va centrado, en un bloque o en una columna.
 - `t-detail-price`: el precio del detalle de un elemento se lee grande, a 24 y con números tabulares; con descuento, el precio anterior va tachado a su lado y la etiqueta del descuento al final.
