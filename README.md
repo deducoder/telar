@@ -962,7 +962,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Row that opens its item | `t-row--open`, `t-row-open` |
 | Locked row | `t-row--locked`, `t-lock` |
 | Group and line | `t-group`, `t-line` |
-| Description list | `t-dl`, `t-dl-row`, `t-dl-row--2` |
+| Description list | `t-dl`, `t-dl-2`, `t-dl-1`, `t-dl-row`, `t-dl-row--2` |
 | Section and section head | `t-section`, `t-sechead` |
 | Line items | `t-li`, `t-li-t`, `t-li-b`, `t-li-p`, `t-li-r`, `t-li-total`, `t-total`, `t-item`, `t-items` |
 | Empty state | `t-empty` |

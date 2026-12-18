@@ -75,6 +75,7 @@ export const docs: Docs = {
 			title: "Description list and link rows",
 			blocks: [
 				{ type: 'text', text: "Pares de etiqueta y valor, y filas que llevan a otra pantalla. Los números van tabulares." },
+				{ type: 'text', text: "Dos filas que solo se leen: la de dos líneas (<code>t-dl-2</code>) lleva el detalle bajo el nombre y un dato breve al final, en el color de texto secundario; la de una línea (<code>t-dl-1</code>) deja el nombre completo y corta su valor con puntos suspensivos. No abren nada, así que no cambian al tocarlas." },
 				{ type: 'demo', id: "description-list-and-link-rows", piece: "DescriptionList" },
 			]
 		},

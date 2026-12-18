@@ -12,7 +12,8 @@ const here = fileURLToPath(new URL('.', import.meta.url));
  * row with the tabs and the copy button on a phone; and the title of the head of a tab screen (v0.11.0), which is cut before the
  * actions at its right move or shrink; and the second line of a fixed row (v0.12.0), which the product asks for with its class
  * so that the rows of a list have the same height, as the fixed card does; and what was removed in the place it leaves in a row
- * (v0.13.0), where Deshacer takes more room than its menu and the place keeps the height of its row.
+ * (v0.13.0), where Deshacer takes more room than its menu and the place keeps the height of its row; and the value of a pair of
+ * a description list marked of one line (v0.13.0), which the product asks for with its class so its name stays whole.
  */
 const toastText = new RegExp(
 	'^(' +
@@ -27,7 +28,8 @@ const toastText = new RegExp(
 			'\\.t-codeblock--compact\\s+\\.t-codeblock-file',
 			'\\.t-pagehead--tab\\s*>\\s*h1',
 			'\\.t-row--fixed\\s+small',
-			'\\.t-row\\.t-removed\\s*>\\s*span:not\\(\\[class\\]\\)(\\s*>\\s*small)?'
+			'\\.t-row\\.t-removed\\s*>\\s*span:not\\(\\[class\\]\\)(\\s*>\\s*small)?',
+			'\\.t-dl-1\\s*>\\s*dd'
 		].join('|') +
 		')$'
 );
