@@ -15,7 +15,8 @@ describe('the Lists page of the manual shows the place a removed row or card lea
 		expect(rules).toMatch(/Hay un lugar a la vez en cada lista, el de lo último que se quitó/);
 		expect(rules).toMatch(/Deshacer es una terciaria chica/);
 		expect(rules).toMatch(/El lugar conserva la estructura de lo quitado, sea fila o tarjeta: solo cambian el relleno, que se va, y la línea, que se vuelve punteada; todo lo quitado queda atenuado, también la foto, sin ocultar nada/);
-		expect(rules).toMatch(/Lo que se quita deslizando ya confirma con su gesto y no deja lugar; lo que cambia sin irse, como un interruptor, se regresa con su mismo control/);
+		expect(rules).toMatch(/Lo que se quita deslizando ya confirma con su gesto, sin preguntar, y también deja su lugar con Deshacer; lo que cambia sin irse, como un interruptor, se regresa con su mismo control/);
+		expect(rules).not.toMatch(/no deja lugar/);
 	});
 
 	it('shows a row and a card removed from their menu with RemovedPlace', () => {

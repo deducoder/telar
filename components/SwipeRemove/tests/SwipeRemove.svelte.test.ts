@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
 import SwipeRemove from '../SwipeRemove.svelte';
 
 let mounted: Record<string, unknown> | undefined;
+
+// jsdom has no media queries: a person who did not ask for less motion
+window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
 
 const line = createRawSnippet(() => ({ render: () => '<div class="t-li" id="line">Elemento dos</div>' }));
 
@@ -21,6 +24,7 @@ afterEach(() => {
 	if (mounted) unmount(mounted);
 	mounted = undefined;
 	document.body.innerHTML = '';
+	vi.useRealTimers();
 });
 
 describe('SwipeRemove', () => {
@@ -35,9 +39,16 @@ describe('SwipeRemove', () => {
 		expect(document.querySelector('.t-swipe > .t-swipe-card > #line')).not.toBeNull();
 	});
 
-	it('calls onremove when its action is pressed', () => {
+	it('calls onremove when its action is pressed, once the line has left', () => {
+		vi.useFakeTimers();
 		const removed = setup();
 		(document.querySelector('.t-swipe-act') as HTMLButtonElement).click();
+		flushSync();
+		expect(removed).toEqual([]);
+		vi.runOnlyPendingTimers();
+		flushSync();
+		expect(document.querySelector('.t-swipe-act')!.classList.contains('is-gone')).toBe(true);
+		vi.runOnlyPendingTimers();
 		expect(removed).toEqual([1]);
 	});
 

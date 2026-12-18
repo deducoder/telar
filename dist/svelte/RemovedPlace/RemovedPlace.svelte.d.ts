@@ -1,8 +1,10 @@
 import '../shared/hold.js';
 import type { Snippet } from 'svelte';
 interface Props {
-    /** What a row or a card that was removed was: a row (`t-row`) or a card of a grid (`t-card--sell`). */
-    shape?: 'row' | 'card';
+    /** What a row or a card that was removed was: a row (`t-row`), a card of a grid (`t-card--sell`) or a line of an order that is adjusted (`t-li--edit` in `t-li-cards`). */
+    shape?: 'row' | 'card' | 'line';
+    /** It comes from a line slid away (`SwipeRemove`), which already turned into a dashed line with no fill where it was: it does not lose a fill nor sink. */
+    swiped?: boolean;
     /** The button that brings it back, as the product says it: «Deshacer». */
     undoLabel: string;
     /** What a screen reader hears of the button, with what was removed: «Deshacer quitar Elemento dos». */

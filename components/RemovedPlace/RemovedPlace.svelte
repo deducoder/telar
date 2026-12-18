@@ -6,8 +6,10 @@
 	import { easing, milliseconds, token } from '../shared/motion';
 
 	interface Props {
-		/** What a row or a card that was removed was: a row (`t-row`) or a card of a grid (`t-card--sell`). */
-		shape?: 'row' | 'card';
+		/** What a row or a card that was removed was: a row (`t-row`), a card of a grid (`t-card--sell`) or a line of an order that is adjusted (`t-li--edit` in `t-li-cards`). */
+		shape?: 'row' | 'card' | 'line';
+		/** It comes from a line slid away (`SwipeRemove`), which already turned into a dashed line with no fill where it was: it does not lose a fill nor sink. */
+		swiped?: boolean;
 		/** The button that brings it back, as the product says it: «Deshacer». */
 		undoLabel: string;
 		/** What a screen reader hears of the button, with what was removed: «Deshacer quitar Elemento dos». */
@@ -22,7 +24,7 @@
 		children: Snippet;
 	}
 
-	let { shape = 'row', undoLabel, undoName, removedLabel, onundo, onclose, children }: Props = $props();
+	let { shape = 'row', swiped = false, undoLabel, undoName, removedLabel, onundo, onclose, children }: Props = $props();
 
 	const calm = new MediaQuery('prefers-reduced-motion: reduce');
 
@@ -60,8 +62,17 @@
 	const parts = (node: Element) => [...node.children].filter((child): child is HTMLElement => child instanceof HTMLElement && !child.matches('.t-removed-undo, .t-removed-over, .t-removed-said'));
 	const action = (node: Element) => node.querySelector<HTMLElement>(':scope > .t-removed-over, :scope > .t-removed-undo');
 
+	/** Each text of a line keeps the lines it had in the line: they are counted with the width it had there, and then it is cut to them. */
+	function keepLines(node: HTMLElement) {
+		node.classList.add('is-counting');
+		const texts = [...node.querySelectorAll<HTMLElement>('.t-li-t > *')].map((text) => [text, Math.max(1, Math.round(text.getBoundingClientRect().height / parseFloat(getComputedStyle(text).lineHeight)))] as const);
+		node.classList.remove('is-counting');
+		for (const [text, lines] of texts) text.style.setProperty('--t-lines', String(lines));
+	}
+
 	// What was removed is only seen: out of the reach of a finger, the keyboard and a screen reader.
 	function ghost(node: HTMLElement) {
+		if (shape === 'line') keepLines(node);
 		for (const child of parts(node)) {
 			child.setAttribute('aria-hidden', 'true');
 			child.setAttribute('inert', '');
@@ -143,12 +154,25 @@
 	function appear(node: HTMLElement) {
 		if (calm.current) return { duration: 120, css: (t: number) => `opacity:${t}` };
 		const out = token(node, '--ease-out');
+		// A line slid away is already a dashed line with no fill where it was: what was removed comes back into it dimmed, and Deshacer
+		// comes in with the spring
+		if (swiped) {
+			const base = milliseconds(token(node, '--motion-base'));
+			for (const part of parts(node)) part.animate([{ opacity: 0 }, { opacity: 0.4 }], { duration: base, easing: out, fill: 'backwards' });
+			undoIn(node, 40);
+			return { duration: 0 };
+		}
 		const { fill, line } = looks(node);
 		node.animate([{ backgroundColor: fill, outlineColor: 'transparent' }, { backgroundColor: 'transparent', outlineColor: line }], { duration: 200, easing: out });
 		node.animate([{ transform: 'scale(1)' }, { transform: 'scale(.96)', offset: 0.4 }, { transform: 'scale(1)' }], { id: 'sink', duration: MORPH, easing: out });
 		for (const part of parts(node)) part.animate([{ opacity: 1 }, { opacity: 0.4 }], { duration: 200, easing: out });
-		action(node)?.animate([{ opacity: 0, transform: shape === 'card' ? 'scale(.92)' : 'translateX(8px)' }, { opacity: 1, transform: 'none' }], { id: 'undo-in', duration: 400, delay: 80, easing: token(node, '--spring'), fill: 'backwards' });
+		undoIn(node, 80);
 		return { duration: 0 };
+	}
+
+	/** Deshacer comes in with the spring: from the side, or growing in a card. */
+	function undoIn(node: HTMLElement, delay: number) {
+		action(node)?.animate([{ opacity: 0, transform: shape === 'card' ? 'scale(.92)' : 'translateX(8px)' }, { opacity: 1, transform: 'none' }], { id: 'undo-in', duration: 400, delay, easing: token(node, '--spring'), fill: 'backwards' });
 	}
 
 	// What comes back with Deshacer lights up again where it is: its fill comes back and the line goes while it brightens (200),
@@ -156,14 +180,16 @@
 	let undone = false;
 	function lightUp(node: HTMLElement, back: HTMLElement, { fill, line }: { fill: string; line: string }) {
 		const out = token(node, '--ease-out');
+		// A line that slides has its fill on the card inside it
+		const face = back.querySelector<HTMLElement>(':scope > .t-swipe-card > *') ?? back;
 		// Its dashed line stays while its color goes, and leaves with it
-		Object.assign(back.style, { outline: '1.5px dashed transparent', outlineOffset: '-1.5px' });
-		back.animate([{ backgroundColor: 'transparent', outlineColor: line }, { backgroundColor: fill, outlineColor: 'transparent' }], { duration: 200, easing: out }).finished.then(
-			() => Object.assign(back.style, { outline: '', outlineOffset: '' }),
-			() => Object.assign(back.style, { outline: '', outlineOffset: '' })
+		Object.assign(face.style, { outline: '1.5px dashed transparent', outlineOffset: '-1.5px' });
+		face.animate([{ backgroundColor: 'transparent', outlineColor: line }, { backgroundColor: fill, outlineColor: 'transparent' }], { duration: 200, easing: out }).finished.then(
+			() => Object.assign(face.style, { outline: '', outlineOffset: '' }),
+			() => Object.assign(face.style, { outline: '', outlineOffset: '' })
 		);
 		back.animate([{ transform: 'scale(.94)' }, { transform: 'none' }], { duration: 400, easing: token(node, '--spring') });
-		for (const part of back.children) part.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 200, easing: out });
+		for (const part of face.children) part.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 200, easing: out });
 		for (const part of parts(node)) part.style.opacity = '0';
 		Object.assign(node.style, { background: 'transparent', outlineColor: 'transparent' });
 		action(node)?.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.6)' }], { duration: 160, easing: token(node, '--ease-in'), fill: 'forwards' });
@@ -269,7 +295,7 @@
 {#snippet undo()}<button type="button" class="t-btn t-btn--text t-btn--small t-removed-undo" aria-label={undoName} onclick={() => ((undone = true), onundo?.())}>{undoLabel}</button>{/snippet}
 
 <div
-	class={shape === 'card' ? 't-card t-card--photo t-card--sell t-removed' : 't-row t-removed'}
+	class={{ card: 't-card t-card--photo t-card--sell t-removed', line: 't-li t-li--edit t-removed', row: 't-row t-removed' }[shape]}
 	role="status"
 	{@attach ghost}
 	in:appear

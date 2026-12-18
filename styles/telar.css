@@ -171,7 +171,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 /* A card that slides to the left to show its remove action (SwipeRemove): the action, only its icon, as tall as the card and with its corners, grows from the right in the room the card leaves, 88 when it rests open; at rest it is cut whole, so nothing of it is seen. Letting go springs (--spring) */
 .t-swipe{position:relative;isolation:isolate;min-width:0;overflow-x:clip}
 .t-swipe-card{position:relative;z-index:1;touch-action:pan-y;transition:translate var(--motion-slide) var(--spring)}
-.t-swipe-act{all:unset;box-sizing:border-box;position:absolute;inset:0;display:flex;justify-content:flex-end;border-radius:var(--radius-card);background:var(--danger);color:var(--on-accent);cursor:pointer;clip-path:inset(0 0 0 100%);transition:clip-path var(--motion-slide) var(--spring)}
+.t-swipe-act{all:unset;box-sizing:border-box;position:absolute;inset:0;display:flex;justify-content:flex-end;border-radius:var(--radius-card);background:var(--danger);color:var(--on-accent);cursor:pointer;outline:1.5px dashed transparent;outline-offset:-1.5px;clip-path:inset(0 0 0 100%);transition:clip-path var(--motion-slide) var(--spring),background-color var(--motion-base) var(--ease-out),outline-color var(--motion-base) var(--ease-out)}
 /* Its icon, the only thing it shows, in the middle of what is seen: it comes in small and faint, follows the stretch and goes back with the spring of the action */
 .t-swipe-in{width:88px;flex:none;display:flex;align-items:center;justify-content:center;transition:translate var(--motion-slide) var(--spring),opacity var(--motion-fast) var(--ease-out),scale var(--motion-fast) var(--ease-out)}
 .t-swipe-in .t-ico{width:24px;height:24px}
@@ -179,6 +179,8 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-t
 @media (prefers-reduced-motion:reduce){.t-swipe-card,.t-swipe-act,.t-swipe-in{transition:none}}
 /* Its ring goes inside: the card that slides is cut at the edge of the list, and so would a ring outside */
 .t-swipe-act:focus-visible{outline:1.5px solid var(--on-accent);outline-offset:-4px}
+/* When the line has left, the action that fills it loses its color where it is and keeps its line, dashed: the removed place starts there */
+.t-swipe-act.is-gone{background-color:transparent;outline-color:var(--line-strong)}
 .t-li-total{display:flex;align-items:flex-start;gap:16px;padding:0 16px;font:400 16px/24px var(--font-text);color:var(--text)}
 .t-li-total .t-li-p{font-weight:500}
 /* Small stepper: inside a line item; looks 32, answers in 44 */
@@ -1176,6 +1178,17 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-row.t-removed>span:not([class]){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-row.t-removed>span:not([class])>small{display:block;overflow:hidden;text-overflow:ellipsis}
 .t-removed-over{position:absolute;inset:8px 8px auto;aspect-ratio:1;display:grid;place-items:center}
+/* The place of a line of an order: Deshacer at the right, centered on its height, as in a row it takes the place of ⋮. Its text leaves it
+   room and is cut, never the place: each text keeps the lines it had in the line (RemovedPlace counts them in --t-lines), the price goes,
+   and the thumbnail stays where it was, so the place is as tall as its line */
+.t-li-cards .t-li.t-removed{background:transparent}
+.t-li.t-removed{align-items:center}
+.t-li.t-removed>.t-img{align-self:flex-start}
+.t-li.t-removed>.t-removed-undo{flex:none}
+.t-li.t-removed:not(.is-counting) .t-li-p{display:none}
+.t-li.t-removed:not(.is-counting) .t-li-t>*{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--t-lines,1);overflow:hidden}
+/* While its lines are counted, each text has the width it had in the line */
+.t-li.t-removed.is-counting>.t-removed-undo{display:none}
 :is(.t-cardgrid,.t-cardrow)>.t-card--sell>.t-card-desc{-webkit-line-clamp:2}
 :is(.t-cardgrid,.t-cardrow)>.t-card--sell>.t-card-foot-sell{margin-top:auto}
 :is(.t-cardgrid,.t-cardrow)>.t-card--sell>:is(h4,.t-card-desc):nth-last-child(2){margin-bottom:8px}

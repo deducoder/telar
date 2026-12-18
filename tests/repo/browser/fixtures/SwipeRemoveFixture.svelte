@@ -1,7 +1,8 @@
 <script lang="ts">
 	import SwipeRemove from '../../../../components/SwipeRemove/SwipeRemove.svelte';
 
-	let { theme = 'light' }: { theme?: string } = $props();
+	// With remove=keep the product does not take the line away, as when the server refuses it
+	let { theme = 'light', remove = 'take' }: { theme?: string; remove?: string } = $props();
 
 	const w = window as unknown as { __removed: string[]; __taps: number };
 	w.__removed = [];
@@ -25,7 +26,7 @@
 		{#each lines as line (line.id)}
 			<SwipeRemove removeName={`Quitar ${line.name}`} onremove={() => {
 					w.__removed.push(line.id);
-					lines = lines.filter((one) => one.id !== line.id);
+					if (remove === 'take') lines = lines.filter((one) => one.id !== line.id);
 				}}>
 				<div class="t-li t-li--edit" class:is-off={line.off} id={line.id}>
 					<span class="t-img t-img--thumb"></span>

@@ -47,6 +47,16 @@ describe('RemovedPlace', () => {
 		expect(place.querySelector('.t-removed-over > button.t-removed-undo')).not.toBeNull();
 	});
 
+	it('is a line of an order with what was removed out of reach and Deshacer at its end, also after a swipe', () => {
+		for (const swiped of [false, true]) {
+			const place = show({ shape: 'line', swiped });
+			expect([...place.classList]).toEqual(['t-li', 't-li--edit', 't-removed']);
+			expect(place.querySelector(':scope > span:first-child')!.hasAttribute('inert')).toBe(true);
+			expect(place.querySelector(':scope > button.t-removed-undo')!.getAttribute('aria-label')).toBe('Deshacer quitar Elemento dos');
+			for (const m of mounted.splice(0)) unmount(m);
+		}
+	});
+
 	it('brings back what was removed when Deshacer is touched', () => {
 		const onundo = vi.fn();
 		show({ onundo }).querySelector('button')!.click();
