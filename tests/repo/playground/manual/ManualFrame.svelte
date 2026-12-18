@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack, type Snippet } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
+	import HoldMenu from '../../../../components/HoldMenu/HoldMenu.svelte';
 	import OnThisPage, { type PageSection } from '../../../../components/OnThisPage/OnThisPage.svelte';
 	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 	import Theme from '../../../../components/Theme/Theme.svelte';
@@ -105,6 +106,7 @@
 			<ManualMenu {current} view={theme.view} class="sheetmenu" />
 		</Sheet>
 	{/if}
+	<HoldMenu label="Enlace" openLabel="Abrir" copyLabel="Copiar enlace" shareLabel="Compartir" copiedLabel="Enlace copiado" copyFailedLabel="No se pudo copiar el enlace" />
 </Theme>
 
 <style>

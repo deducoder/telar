@@ -59,3 +59,39 @@ describe('holding the links of the manual', () => {
 		}
 	});
 });
+
+describe('the menu of Telar on a link of the manual that leaves it', () => {
+	it('opens on the example of the page of buttons held with a finger, with the piece pressed, and Escape closes it', async () => {
+		const page = await openManual('components/buttons', { width: 390, height: 844, touch: true });
+		try {
+			const row = page.raw.locator('[data-stage] a.t-row[href^="https://"]').first();
+			await row.scrollIntoViewIfNeeded();
+			const box = (await row.boundingBox())!;
+			const finger = await page.finger();
+			await finger.down({ x: box.x + 24, y: box.y + box.height / 2 });
+			await page.raw.waitForTimeout(700);
+			await finger.up();
+			const menu = page.raw.locator('.t-holdmenu [role="menu"]');
+			await expect.poll(() => menu.count()).toBe(1);
+			expect(await menu.locator('[role="menuitem"]').allInnerTexts()).toEqual(expect.arrayContaining(['Abrir', 'Copiar enlace']));
+			expect(await row.getAttribute('class')).toContain('is-active');
+			await page.raw.keyboard.press('Escape');
+			await expect.poll(() => menu.count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('says in the page of buttons that what leaves the app opens it', async () => {
+		const page = await openManual('components/buttons', { width: 390, height: 844, touch: true });
+		try {
+			await page.raw.waitForSelector('#link');
+			const text = await page.raw.locator('body').innerText();
+			expect(text).toContain('lo que sale de la app abre el menú de Telar al mantenerlo con el dedo');
+			expect(text).toContain('Abrir, Copiar enlace y Compartir');
+			expect(text).not.toContain('Lo que se tenga que copiar o compartir se ofrece con un botón');
+		} finally {
+			await page.close();
+		}
+	});
+});
