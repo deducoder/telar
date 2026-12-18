@@ -43,4 +43,10 @@ export const center = async (page: FixturePage, selector = '.t-toast > span') =>
 };
 export const held = (page: FixturePage) => page.raw.evaluate(() => document.querySelector('.t-toast')!.classList.contains('is-held'));
 
-export const top = async (page: FixturePage) => (await page.rect('.t-toast')).top;
+/** Where the top of the box of the toast is on the screen, its scale aside: a toast shrinks around its center while it is swiped. */
+export const top = (page: FixturePage) =>
+	page.raw.evaluate(() => {
+		const toast = document.querySelector<HTMLElement>('.t-toast')!;
+		const box = toast.getBoundingClientRect();
+		return box.top + box.height / 2 - toast.offsetHeight / 2;
+	});

@@ -4,7 +4,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { STATUS_SYMBOLS, symbolMarkup } from '../shared/status';
 	import { easing, milliseconds, token } from '../shared/motion';
-	import { fold, leaves, remember, upwardSpeed, type Sample } from './toast-drag';
+	import { FOLLOW, LAST_RISE, SHRINK_DISTANCE, fold, leaves, remember, shrink, upwardSpeed, type Sample } from './toast-drag';
 
 	interface Message {
 		id: string | number;
@@ -100,22 +100,24 @@
 	}
 
 
-	// Taken away with the finger it keeps going up from where it was let go, and fades with the exit of 12 Motion.
-	let swiped: { from: number } | undefined;
+	// Taken away with the finger, from where it was let go and as far as it had shrunk.
+	let swiped: { from: number; shrunk: number } | undefined;
 
 	function leave(node: HTMLElement) {
 		if (swiped) {
-			const { from } = swiped;
+			const { from, shrunk } = swiped;
 			swiped = undefined;
-			// Up to where its bottom is at the top of what holds it. Its own place and height, so a box with a transform (the frame of a
-			// playground) does not make it fly the distance of the screen.
-			const place = node as HTMLElement;
-			const to = -((lifted?.rest ?? place.offsetTop) + place.offsetHeight);
+			// With less motion it does not travel or shrink: it fades where it was let go, with the exit of 12 Motion.
+			if (calm.current) {
+				return { duration: milliseconds(token(node, '--motion-exit')), easing: easing(token(node, '--ease-exit')), css: (t: number) => `opacity:${t}` };
+			}
+			// It keeps shrinking, all of it, to 40 %, and fades while it goes 8 more, in 200 with --ease-out (07c Toast, Motion): it is
+			// gone near where it was let go, short of the band an app installed on an iPhone blurs at the top.
+			const was = shrink(shrunk);
 			return {
-				duration: milliseconds(token(node, '--motion-exit')),
-				easing: easing(token(node, '--ease-exit')),
-				// With less motion it does not travel: it fades where it was let go.
-				css: (t: number, u: number) => (calm.current ? `opacity:${t}` : `translate:0 ${from + (to - from) * u}px;opacity:${t}`)
+				duration: milliseconds(token(node, '--motion-base')),
+				easing: easing(token(node, '--ease-out')),
+				css: (t: number, u: number) => `translate:0 ${from - LAST_RISE * u}px;scale:${was.scale + (0.4 - was.scale) * u};opacity:${was.opacity * t}`
 			};
 		}
 		// By itself it folds back into its icon (07c Toast, Motion): its text goes in 120, and from 80 the pill closes into the circle
@@ -191,23 +193,42 @@
 	// Let go short of the way out, the toast goes back with the spring; a finger may catch it on the way and go on from there.
 	let returning: Animation | undefined;
 	let base = 0;
-	// How far the toast is from its place while a finger drags it, in px (up is negative).
-	let offset = $state(0);
+	// How far the finger has taken the toast from its place, in px (up is negative): up the toast goes half of it, down a third,
+	// 12 px at most (12 Motion, Rules).
+	let pull = $state(0);
+	const offset = $derived(pull < 0 ? pull * FOLLOW : pull);
 	// Safari of an iPhone paints its status bar with what a fixed piece draws when it reaches the top edge, and keeps it while the
 	// piece is on the screen. From the moment a finger has the toast until it is back at rest or gone, it is not fixed: it is
-	// placed in what holds it at the same point of the screen, so it looks and moves the same. `rest` is its place as a fixed
-	// piece, the one its exit is measured from.
-	let lifted = $state<{ top: number; left: number; width: number; rest: number }>();
+	// placed in what holds it at the same point of the screen, so it looks and moves the same. It stays as wide as its text: `most`
+	// only keeps it from growing past the width it had, as the screen did.
+	let lifted = $state<{ top: number; left: number; most: number }>();
+	// How far up it has been taken, from 0 to 1: it shrinks going up, never going down, and not with less motion.
+	const shrunk = $derived(lifted && !calm.current && pull < 0 ? Math.min(-pull / SHRINK_DISTANCE, 1) : 0);
+	const smaller = $derived(shrunk ? shrink(shrunk) : undefined);
+
+	// Where its box is on the screen, its scale aside: it may still be growing in, or be shrunk by a finger that caught it.
+	function corner(node: HTMLElement) {
+		const box = node.getBoundingClientRect();
+		return { top: box.top + box.height / 2 - node.offsetHeight / 2, left: box.left + box.width / 2 - node.offsetWidth / 2 };
+	}
 
 	function lift(node: HTMLElement) {
 		if (lifted) return;
-		const rest = node.offsetTop;
-		const before = node.getBoundingClientRect();
-		lifted = { top: before.top, left: before.left, width: before.width, rest };
+		const before = corner(node);
+		// A width measured on the screen can be a fraction of a pixel short of its text, which would show it cut: 1 px over.
+		lifted = { ...before, most: node.offsetWidth + 1 };
 		flushSync();
 		// What holds it may be the page or a box of the product (positioned, transformed or scrolled): the difference puts it back.
-		const after = node.getBoundingClientRect();
+		const after = corner(node);
 		lifted = { ...lifted, top: lifted.top + before.top - after.top, left: lifted.left + before.left - after.left };
+	}
+
+	// Taken by a finger while it still opens, it is open at once: what the hand does to it, its tint and its shrinking, is drawn on
+	// the toast itself and not under what is left of its entry.
+	function open(node: HTMLElement) {
+		if (!node.classList.contains('is-moving')) return;
+		for (const animation of node.getAnimations({ subtree: true })) animation.finish();
+		node.classList.remove('is-moving');
 	}
 
 	function press(event: PointerEvent) {
@@ -217,11 +238,14 @@
 		base = 0;
 		if (returning) {
 			const node = event.currentTarget as HTMLElement;
-			base = parseFloat(getComputedStyle(node).translate.split(' ')[1] ?? '0') || 0;
+			// Caught on its way back: the finger goes on from where the toast is.
+			const at = parseFloat(getComputedStyle(node).translate.split(' ')[1] ?? '0') || 0;
+			base = at < 0 ? at / FOLLOW : at;
 			returning.cancel();
 			returning = undefined;
-			offset = base;
+			pull = base;
 		}
+		open(event.currentTarget as HTMLElement);
 		lift(event.currentTarget as HTMLElement);
 		drag = { startY: event.clientY, captured: false, pointer: event.pointerId };
 		trail = [{ y: event.clientY, at: performance.now() }];
@@ -242,18 +266,23 @@
 				// The pointer is already gone.
 			}
 		}
-		// Up it goes with the finger; down it resists (12 Motion, Rules): a third of the way, 12 px at most.
 		trail = remember(trail, { y: event.clientY, at: performance.now() });
-		offset = base + (delta < 0 ? delta : Math.min(delta / RESISTANCE, MAX_PULL));
+		pull = base + (delta < 0 ? delta : Math.min(delta / RESISTANCE, MAX_PULL));
 	}
 
-	// Back at its place, or with nothing to come back from: fixed again.
-	function comeBack(node: HTMLElement, from: number) {
+	// Back at its place and its size, or with nothing to come back from: fixed again. `was` is how far up it had been taken.
+	function comeBack(node: HTMLElement, from: number, was: number) {
 		if (!from) {
 			lifted = undefined;
 			return;
 		}
-		const frames = [{ translate: `0 ${from}px` }, { translate: '0 0' }];
+		const small = was ? shrink(was) : undefined;
+		const frames = small
+			? [
+					{ translate: `0 ${from}px`, scale: `${small.scale}`, opacity: small.opacity },
+					{ translate: '0 0', scale: '1', opacity: 1 }
+				]
+			: [{ translate: `0 ${from}px` }, { translate: '0 0' }];
 		const duration = milliseconds(token(node, '--motion-slide'));
 		// With less motion it comes back without the rebound; the duration is already the 120 of the tokens. A browser that cannot
 		// draw the spring (linear() came with Safari 17.2) gets the curve of what enters.
@@ -281,30 +310,30 @@
 	function letGo(event: PointerEvent) {
 		if (!held || event.pointerId !== drag?.pointer) return;
 		held = false;
-		const gone = event.type === 'pointerup' && drag?.captured && leaves(offset, upwardSpeed(trail, event.clientY, performance.now()));
+		const gone = event.type === 'pointerup' && drag?.captured && leaves(pull, upwardSpeed(trail, event.clientY, performance.now()));
 		drag = undefined;
 		const node = event.currentTarget as HTMLElement;
 		if (gone && toast) {
 			const id = toast.id;
-			swiped = { from: offset };
+			swiped = { from: offset, shrunk };
 			dismiss(id);
 			// The page may do nothing with it. A toast that is leaving has used `swiped` by then; one that stays comes back.
 			void tick().then(() => {
 				if (!swiped || toast?.id !== id) return;
 				swiped = undefined;
-				const from = offset;
-				offset = 0;
-				comeBack(node, from);
+				const [from, was] = [offset, shrunk];
+				pull = 0;
+				comeBack(node, from, was);
 				resumeAfterHand();
 			});
 			return;
 		}
-		const from = offset;
-		offset = 0;
+		const [from, was] = [offset, shrunk];
+		pull = 0;
 		base = 0;
 		// The time goes on before anything that may fail.
 		resumeAfterHand();
-		comeBack(node, from);
+		comeBack(node, from, was);
 	}
 
 	// iOS Safari scrolls the page behind a finger that drags the toast even with `touch-action:none`, and then cancels its pointer
@@ -342,7 +371,7 @@
 		// Nothing of the toast before is left in the shared state.
 		held = false;
 		drag = undefined;
-		offset = 0;
+		pull = 0;
 		base = 0;
 		swiped = undefined;
 		lifted = undefined;
@@ -354,7 +383,7 @@
 			timer = undefined;
 			held = false;
 			drag = undefined;
-			offset = 0;
+			pull = 0;
 			returning?.cancel();
 			returning = undefined;
 		};
@@ -363,7 +392,7 @@
 	// At the top center and as wide as what it says (07c Toast), up to the screen less 16 on each side, 432 on a desktop
 	const place = $derived(
 		lifted
-			? `position:absolute;left:${lifted.left}px;top:${lifted.top}px;width:${lifted.width}px`
+			? `position:absolute;left:${lifted.left}px;top:${lifted.top}px;max-width:${lifted.most}px`
 			: `position:fixed;left:50%;transform:translateX(-50%);top:calc(${gap}px + env(safe-area-inset-top,0px));max-width:${wide.current ? '432px' : 'calc(100% - 32px)'}`
 	);
 </script>
@@ -376,7 +405,7 @@
 			class:is-held={held}
 			role={toast.tone === 'error' ? 'alert' : 'status'}
 			{@attach keepPage}
-			style={offset ? `${place};translate:0 ${offset}px` : place}
+			style={`${place}${offset ? `;translate:0 ${offset}px` : ''}${smaller ? `;scale:${smaller.scale};opacity:${smaller.opacity}` : ''}`}
 			in:arrive|global
 			out:leave|global
 			onpointerenter={(event) => live(id) && rest(pause)(event)}

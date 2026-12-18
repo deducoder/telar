@@ -18,6 +18,16 @@ export function upwardSpeed(trail, y, now) {
         return 0;
     return (first.y - y) / Math.max(now - Math.max(first.at, now - SPEED_WINDOW), 1);
 }
+/** How far a toast goes for each px the finger goes up: half, so it is still on the screen to be seen leaving when it is let go (07c Toast, Gestures). */
+export const FOLLOW = 0.5;
+/** How far up the finger goes for the toast to be as small as it gets while it is held, in px (07c Toast, Motion). */
+export const SHRINK_DISTANCE = 96;
+/** How much farther up a toast goes while it leaves from where it was let go, in px. */
+export const LAST_RISE = 8;
+/** How a toast is drawn while a finger has taken it up `p` of the way (0 none, 1 all of it): smaller, to 60 %, and fainter, to 50 %, all of it, icon and text alike. */
+export function shrink(p) {
+    return { scale: 1 - 0.4 * p, opacity: 1 - 0.5 * p };
+}
 /** Whether letting go of a toast that was dragged `dy` px (up is negative) at `speed` px/ms upward takes it away. */
 export function leaves(dy, speed) {
     return dy <= -DISMISS_DISTANCE || (dy < 0 && speed > CLOSE_SPEED);

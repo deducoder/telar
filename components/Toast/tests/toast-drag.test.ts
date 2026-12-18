@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fold, leaves, remember, upwardSpeed } from '../toast-drag';
+import { fold, leaves, remember, shrink, upwardSpeed } from '../toast-drag';
 
 describe('leaves', () => {
 	it('takes the toast away when it goes up 32 px', () => {
@@ -59,5 +59,21 @@ describe('fold', () => {
 
 	it('closes it from both sides toward the center as it goes', () => {
 		expect(fold(120, 26, 0.5)).toEqual({ end: 18, shift: 17 });
+	});
+});
+
+describe('shrink', () => {
+	it('leaves a toast as it is when the finger has not taken it up', () => {
+		expect(shrink(0)).toEqual({ scale: 1, opacity: 1 });
+	});
+
+	it('makes all of it smaller, to 60 %, and fainter, to 50 %, when the finger has taken it all the way', () => {
+		expect(shrink(1)).toEqual({ scale: 0.6, opacity: 0.5 });
+	});
+
+	it('goes there in proportion to how far the finger went', () => {
+		const half = shrink(0.5);
+		expect(half.scale).toBeCloseTo(0.8, 10);
+		expect(half.opacity).toBeCloseTo(0.75, 10);
 	});
 });
