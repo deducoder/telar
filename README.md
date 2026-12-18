@@ -976,6 +976,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Choice row | `t-choice` |
 | Card that opens fields | `t-opens`, `t-opens-fields` |
 | Legal text | `t-legal`, `t-legal-date` |
+| Page for reading | `t-read` |
 | Pill | `t-pill`, `t-pills--scroll`, `t-pills--follow` |
 | Row that sells | `t-row--sell`, `t-row-b`, `t-row-n`, `t-row-tags`, `t-row-price`, `t-thumb-empty`, `t-iconbtn--primary` |
 | Photo card that sells | `t-card--sell`, `t-card-ph`, `t-card-tag`, `t-card-foot-sell`, `t-card-price`, `t-card-desc` |

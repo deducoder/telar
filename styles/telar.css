@@ -1010,6 +1010,14 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-legal h3{margin:0 0 4px;font:400 20px/28px var(--font-title);color:var(--text)}
 .t-legal p{margin:0;font:400 15px/24px var(--font-text);color:var(--text)}
 .t-legal-date{margin:-4px 0 0;font:400 13px/18px var(--font-text);color:var(--text-muted)}
+/* A list of the legal text reads as its paragraphs: indented, at their size and line, with 8 between its points */
+.t-legal :is(ul,ol){margin:8px 0 0;padding:0 0 0 24px;font:400 15px/24px var(--font-text);color:var(--text)}
+.t-legal li+li{margin-top:8px}
+.t-legal :is(ul,ol)+p{margin-top:8px}
+/* A page for reading, such as a privacy notice or terms: a centered column no wider than 640, with the margin of the other pages
+   on a phone, whose head, sections and foot are 24 apart, as the sections of its legal text */
+.t-read{box-sizing:content-box;display:flex;flex-direction:column;gap:24px;max-width:640px;margin-inline:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.t-read>*{margin-block:0}
 
 /* Choice row with a second line (canvas v139) */
 .t-choice--2{padding-block:12px}
