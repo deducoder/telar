@@ -232,6 +232,7 @@
 	"t-row--open": "public",
 	"t-row--sell": "public",
 	"t-row-b": "public",
+	"t-row-cut": "public",
 	"t-row-n": "public",
 	"t-row-open": "public",
 	"t-row-price": "public",

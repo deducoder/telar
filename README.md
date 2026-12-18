@@ -959,7 +959,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Overview card | `t-card--overview`, `t-figs` |
 | Compact card | `t-card--compact` |
 | Row | `t-row` |
-| Row that opens its item | `t-row--open`, `t-row-open` |
+| Row that opens its item | `t-row--open`, `t-row-open`, `t-row-cut` |
 | Locked row | `t-row--locked`, `t-lock` |
 | Group and line | `t-group`, `t-line` |
 | Description list | `t-dl`, `t-dl-row`, `t-dl-row--2` |
