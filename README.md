@@ -522,6 +522,16 @@ Textos del producto: `label`, el `label` (y el `detail`, si lo hay) de cada opci
 
 Con seis opciones o menos son filas de elección con su check en línea. Con más de seis es una fila de dos líneas con la forma de una fila de enlace, que es un botón, con lo elegido y la cuenta; al tocarla abre una sección de hoja (`section`, por defecto) con las filas de elección y el check Listo (`doneLabel`) en su cabecera; cada cambio se aplica al marcarlo y Listo regresa a la fila con la selección nueva. `onchange` recibe la lista nueva.
 
+### OneChoice
+
+```js
+import OneChoice from "telar/components/OneChoice.svelte";
+```
+
+Textos del producto: `label`, el `label` (y el `detail`, si lo hay) de cada opción en `options`, `placeholder` (lo que dice la fila mientras no hay nada elegido, como "Elige una"), `doneLabel` y `closeLabel`. `value` es el `value` elegido y se liga con `bind:value`.
+
+Es la pareja de `MultiChoice` para elegir una sola opción, y se ve y responde igual. Con seis opciones o menos son filas de un mismo grupo (`role="radiogroup"`), separadas por una línea, con el nombre a la izquierda y el círculo (`t-radio`) a la derecha; toda la fila se toca, toma la misma forma que una fila de varias opciones y el foco del teclado rodea la fila. Elegir una deja de elegir la que estaba. `detail` va en una segunda línea; una opción con `disabled` se ve apagada, no cambia al tocarla y su `detail` dice por qué. Con más de seis es una fila con la forma de una fila de enlace, que es un botón, con la elegida (o `placeholder`); al tocarla abre una sección de hoja (`section`, por defecto) con las mismas filas y el check `doneLabel` en su cabecera; cada cambio se aplica al tocarlo y el check regresa a la fila con la nueva. `onchange` recibe el `value` nuevo.
+
 ### OptionGroup
 
 ```js
