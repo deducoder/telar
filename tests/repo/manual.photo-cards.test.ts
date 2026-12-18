@@ -43,7 +43,7 @@ describe('the Photo cards page of the manual shows the five sizes of the selling
 			'large-card': [/t-card--wide/, /class="t-card-plate"/],
 			'small-horizontal': [/t-card--side t-card--side-sm/, /class="t-card-b"/],
 			'featured-horizontal': [/<CardRow label="[^"]+" full>/, /t-card--side"/, /<PageDots count=/],
-			'small-row': [/<CardRow label="[^"]+" small>/, /t-card--sell/, /t-img--empty/, /class="t-card-price"/]
+			'small-row': [/<CardRow label="[^"]+" small>/, /t-card--sell/, /t-img--empty"><span class="t-img-name" aria-hidden="true">/, /class="t-card-price"/]
 		};
 		for (const [id, patterns] of Object.entries(draws)) {
 			expect(demos(id).length, id).toBeGreaterThan(0);
@@ -69,7 +69,8 @@ describe('the Photo cards page of the manual shows the five sizes of the selling
 	it('says when to use each shape and each family, and the order of the screen', () => {
 		const [shapes, families] = tables('shapes-and-families');
 		expect(shapes.rows.map((row) => row[0])).toEqual(['Vertical', 'Horizontal', 'Sin foto']);
-		expect(shapes.rows[2][1]).toMatch(/guarda su lugar con el ícono de imagen \(t-img--empty\).*ningún elemento tiene foto usa filas \(t-row\)/);
+		expect(shapes.rows[2][1]).toMatch(/guarda su lugar \(t-img--empty\), del tamaño, el radio y el fondo de la foto, con su nombre en la letra de texto \(t-img-name, o name de LazyImage\).*ningún elemento tiene foto usa filas \(t-row\)/);
+		expect(shapes.rows[2][1]).not.toMatch(/ícono de imagen/);
 		expect(families.rows.map((row) => row[0])).toEqual(['Base', 'Destacadas', 'Grande']);
 		expect(families.rows.map((row) => row[2])).toEqual(['Sin límite', 'De 2 a 6, en su propia sección antes de la base', 'Una por pantalla']);
 		expect(texts('in-a-screen')).toMatch(/grande, destacadas y base\. Cada nivel es opcional\. Una sección usa una sola forma y un solo tamaño/);

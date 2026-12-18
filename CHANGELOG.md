@@ -34,6 +34,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: con Tab, o cuando el formulario lleva el foco al campo que falló, el navegador lo traía hasta el borde de abajo de la ventana, debajo de la barra de pestañas o de la de resumen.
   - Después: la página deja abajo el lugar de las barras y 32 más para la línea de error (`scroll-padding-bottom` en `html`), con la barra en su altura más baja y en la más alta.
   - Revisa: un `scroll-padding` propio del producto en `html` en una pantalla con pestañas, que ahora pesa más.
+- Una tarjeta con foto a la que le falta la foto muestra su nombre en el lugar de la foto, en vez del ícono de imagen.
+  - Antes: el lugar de la foto (`t-img--empty`) llevaba el ícono de imagen.
+  - Después: lleva el nombre (`t-img-name`, o `name` de `LazyImage`), centrado, en la letra de texto y el color de texto secundario, hasta tres líneas que terminan en puntos suspensivos, sobre el mismo fondo y con el tamaño y el radio de la foto. El resto de la tarjeta queda igual. Las filas con foto chica conservan el ícono.
+  - Revisa: las tarjetas con foto (`t-card--photo`) sin foto del producto, que pasan su nombre a `LazyImage` o escriben `t-img-name` en lugar del ícono.
 - La flecha al final de una fila suelta (`t-row`) mide 20, como la de una fila de un grupo.
   - Antes: medía 24, y sobre un grupo de filas las dos flechas se veían distintas.
   - Después: mide 20 × 20 y queda en la misma columna que las flechas de un grupo.
