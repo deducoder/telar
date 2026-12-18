@@ -948,6 +948,12 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-row--open{position:relative;transition:background-color var(--motion-fast) var(--ease-out)}
 .t-row--open>.t-row-open{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;margin:0;padding:0;border:0;background:none;color:inherit;font:400 16px/24px var(--font-text);cursor:pointer;outline:none}
 .t-row--open>.t-row-open::after{content:"";position:absolute;inset:0;border-radius:inherit}
+/* It opens with a link as well, which works with no script and looks the same */
+.t-row--open>a.t-row-open{text-decoration:none}
+/* A second line with a part that is cut and one that stays, as a description and its price: only the first ends in an ellipsis */
+.t-row small:has(>.t-row-cut){display:flex;gap:4px;max-width:100%;min-width:0;white-space:nowrap}
+.t-row small>.t-row-cut{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.t-row small:has(>.t-row-cut)>:not(.t-row-cut){flex:none}
 /* A trigger inside its own wrapper, as the one of Menu, is raised alone: a raised wrapper would keep its menu under the rows that follow */
 .t-row--open>:is(button,a,input,select,textarea,label,[role="button"],.t-iconbtn):not(.t-row-open),.t-row--open>:has(>[aria-haspopup])>[aria-haspopup]{position:relative;z-index:1}
 .t-row--open.is-hover,.t-row--open:has(>.t-row-open.is-hover){background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){.t-row--open:has(>.t-row-open:hover){background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}

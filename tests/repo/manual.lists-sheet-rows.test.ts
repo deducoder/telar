@@ -41,3 +41,14 @@ describe('the Lists page of the manual shows the rows of a description list that
 		expect(code).toMatch(/<div class="t-dl-1">\s*<dt>[^<]+<\/dt>\s*<dd>[^<]+<\/dd>/);
 	});
 });
+
+describe('the Row section of the manual shows the row that opens with a link and its second line cut (TELAR-476)', () => {
+	it('shows a row that opens with a link, with its arrow, whose description is cut before its price', () => {
+		const row = docs.sections.find((one) => one.id === 'row')!;
+		const text = row.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+		expect(text).toMatch(/puede hacerlo con un enlace \(<code>a\.t-row-open<\/code>\), que funciona sin scripts y se ve y responde igual que la que abre con un botón/);
+		expect(text).toMatch(/la descripción va en <code>t-row-cut<\/code>: termina en puntos suspensivos y el precio se ve completo/);
+		expect(row.blocks.flatMap((block) => (block.type === 'demo' ? [block.id] : []))).toContain('row-open-link');
+		expect(example('row-open-link')).toMatch(/<a class="t-row-open" href="[^"]+">[^<]+<small><span class="t-row-cut">[^<]+<\/span><span>\$[^<]+<\/span><\/small><\/a>\s*<svg class="t-ico"/);
+	});
+});

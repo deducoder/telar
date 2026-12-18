@@ -15,6 +15,8 @@ export const docs: Docs = {
 				{ type: 'demo', id: "row", piece: "Row" },
 				{ type: 'text', text: "Varias filas o tarjetas seguidas van en una pila (<code>t-stack</code>): una debajo de otra, a 8 entre ellas y al ancho de la columna. La pila no trae margen: el cuerpo de la pantalla o la sección la separa de los demás bloques como a cualquier otro." },
 				{ type: 'text', text: "Cuando el detalle puede ser largo y todas las filas deben medir lo mismo, la fila lleva <code>t-row--fixed</code>: su segunda línea se queda en una sola y termina en puntos suspensivos. Vale igual en la fila que abre (<code>t-row--open</code>)." },
+				{ type: 'text', text: "La fila que abre su detalle puede hacerlo con un enlace (<code>a.t-row-open</code>), que funciona sin scripts y se ve y responde igual que la que abre con un botón, con su flecha al final. Cuando su segunda línea junta una descripción y un precio, la descripción va en <code>t-row-cut</code>: termina en puntos suspensivos y el precio se ve completo, en una sola línea también en una pantalla angosta." },
+				{ type: 'demo', id: "row-open-link", piece: "Row", caption: "Dos filas que abren con enlace: la descripción se corta y el precio se queda." },
 			]
 		},
 		{
