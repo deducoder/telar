@@ -1,6 +1,6 @@
 <div class="t-section">
 	<h4>Elementos</h4>
-	<div class="t-group">
+	<div class="t-li-cards">
 		<div class="t-li t-li--edit">
 			<span class="t-img t-img--thumb"></span>
 			<div class="t-li-b">

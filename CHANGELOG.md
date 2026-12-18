@@ -12,6 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- `t-li-cards`: las líneas de un pedido que se ajusta van cada una en su propia tarjeta, con su fondo y sus esquinas, a 8 una de otra y sin línea entre ellas; también las que ya no se pueden pedir. Las líneas para leer siguen en un grupo.
 - `t-dl-2` y `t-dl-1`: filas de una lista de datos que solo se leen. La de dos líneas lleva el detalle bajo el nombre y un dato breve al final, en el color de texto secundario y con números tabulares; la de una línea deja el nombre completo y corta su valor con puntos suspensivos sin partir la fila. No cambian al tocarlas ni al pasar el puntero.
 - `t-fieldset`: un grupo de opciones de un formulario (`fieldset` con su `legend`) lleva su nombre en la letra de títulos, sin el borde ni el relleno del navegador, su ayuda debajo (`t-help`) y sus opciones después; dos grupos seguidos quedan separados como dos secciones.
 - `t-read`: una página para leer, como un aviso de privacidad o unos términos, en una columna centrada que no pasa de 640 de ancho, con el margen de las demás páginas en el teléfono y su cabeza, sus secciones y su pie a 24. Las listas de `t-legal` llevan sangría, el tamaño y el alto de línea de sus párrafos y 8 entre puntos.

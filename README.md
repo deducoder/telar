@@ -975,7 +975,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Description list | `t-dl`, `t-dl-2`, `t-dl-1`, `t-dl-row`, `t-dl-row--2` |
 | Section and section head | `t-section`, `t-sechead` |
 | Group of options | `t-fieldset` |
-| Line items | `t-li`, `t-li-t`, `t-li-b`, `t-li-p`, `t-li-r`, `t-li-total`, `t-total`, `t-item`, `t-items` |
+| Line items | `t-li`, `t-li-cards`, `t-li-t`, `t-li-b`, `t-li-p`, `t-li-r`, `t-li-total`, `t-total`, `t-item`, `t-items` |
 | Empty state | `t-empty` |
 | Notice | `t-notice`, `t-notice--info`, `t-notice--ok`, `t-notice--warning`, `t-notice--error`, `t-notice--action` |
 | Steps | `t-steps`, `t-steps--compact` |

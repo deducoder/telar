@@ -1,7 +1,7 @@
 <div style="display:flex;flex-direction:column;gap:24px">
 <div class="t-section">
 	<h4>Elementos</h4>
-	<div class="t-group">
+	<div class="t-li-cards">
 		<div class="t-li t-li--edit">
 			<span class="t-img t-img--thumb"></span>
 			<div class="t-li-b">
@@ -54,7 +54,7 @@
 </div>
 <div class="t-section">
 	<h4>No disponible</h4>
-	<div class="t-group">
+	<div class="t-li-cards">
 		<div class="t-li t-li--edit is-off">
 			<span class="t-img t-img--thumb"></span>
 			<div class="t-li-b">

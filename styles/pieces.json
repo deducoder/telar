@@ -168,6 +168,7 @@
 	"t-li": "public",
 	"t-li--edit": "public",
 	"t-li-b": "public",
+	"t-li-cards": "public",
 	"t-li-p": "public",
 	"t-li-r": "public",
 	"t-li-t": "public",
