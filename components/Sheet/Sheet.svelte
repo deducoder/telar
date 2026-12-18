@@ -79,8 +79,10 @@
 	// opened as a sheet of its own it would close the one it lives in, and itself with it.
 	// What it is written in says which screen it is, when that one is a section: a screen opened from it goes after it.
 	const WITHIN = 'telar-sheet';
-	const host = getContext<{ hand: () => Hand | undefined } | undefined>(WITHIN);
-	setContext(WITHIN, { hand: () => (section && handed ? hand : undefined) });
+	// A screen opened from a section goes where that section went: handed with it to the sheet under it, or, when the section
+	// drew a layer of its own (it opened with that sheet, as a page loads at its address), as one more layer over it.
+	const host = getContext<{ hand: () => Hand | undefined; alone: () => boolean } | undefined>(WITHIN);
+	setContext(WITHIN, { hand: () => (section && handed ? hand : undefined), alone: () => section && open && !handed });
 	const section = $derived(asked ?? host !== undefined);
 
 	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
@@ -94,7 +96,7 @@
 	$effect.pre(() => {
 		if (open && !latched) {
 			latched = true;
-			handed = section && untrack(() => deck.rooted);
+			handed = section && untrack(() => deck.rooted && !host?.alone());
 		} else if (!open && latched) {
 			latched = false;
 		}
