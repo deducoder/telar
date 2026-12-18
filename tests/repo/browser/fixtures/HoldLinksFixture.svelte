@@ -23,15 +23,26 @@
 	<div data-control="the wallet button"><div class="t-wallet"><a href="#a">Wallet</a></div></div>
 	<div data-control="a link of a link selector"><nav class="t-seg-scroll"><div class="t-seg"><a href="#a" aria-current="page">Page</a><a href="#b">Other</a></div></nav></div>
 
-	<!-- What can be wanted somewhere else -->
-	<div data-content="the row of an item"><a class="t-row" href="#a">Item</a></div>
-	<div data-content="the card of an item"><a class="t-card--photo" href="#a">Card</a></div>
-	<div data-content="a wide row"><a class="t-wrow" href="#a">Record</a></div>
-	<div data-content="a text link"><a class="t-link" href="#a">Details</a></div>
-	<div data-content="a link inside a paragraph"><p>Read the <a class="t-link t-link--inline" href="#a">terms</a>.</p></div>
-	<div data-content="a plain link"><a href="#a">Plain</a></div>
-	<div data-content="a link of the footer"><footer class="t-foot"><a href="#a">Site</a></footer></div>
-	<div data-content="a link of the small footer"><footer class="t-minifoot"><a href="#a">Privacy</a></footer></div>
+	<!-- What leads to another screen of the same app: a control too -->
+	<div data-control="the row of an item"><a class="t-row" href="/item">Item</a></div>
+	<div data-control="the card of an item"><a class="t-card--photo" href="/item">Card</a></div>
+	<div data-control="a wide row"><a class="t-wrow" href="/record">Record</a></div>
+	<div data-words data-control="a text link"><a class="t-link" href="#a">Details</a></div>
+	<div data-words data-control="a link inside a paragraph"><p>Read the <a class="t-link t-link--inline" href="/terms">terms</a>.</p></div>
+	<div data-words data-control="a plain link"><a href="#a">Plain</a></div>
+	<div data-words data-control="a link of the footer"><footer class="t-foot"><a href="/site">Site</a></footer></div>
+	<div data-words data-control="a link of the small footer"><footer class="t-minifoot"><a href="/privacy">Privacy</a></footer></div>
+	<div data-control="a text button to a route"><a class="t-btn t-btn--text" href="/place">Place</a></div>
+
+	<!-- What leaves the app keeps its menu, whatever its shape -->
+	<div data-content="the row of an item on another site"><a class="t-row" href="https://example.com/item">Item</a></div>
+	<div data-content="the card of an item on another site"><a class="t-card--photo" href="https://example.com/item">Card</a></div>
+	<div data-content="a wide row on another site"><a class="t-wrow" href="https://example.com/record">Record</a></div>
+	<div data-content="a link inside a paragraph to another site"><p>Read the <a class="t-link t-link--inline" href="https://example.com/terms">terms</a>.</p></div>
+	<div data-content="a link of the footer to another site"><footer class="t-foot"><a href="//example.com">Site</a></footer></div>
+	<div data-content="a notice with an action to a chat"><a class="t-notice t-notice--info t-notice--action" href="https://wa.me/520000000000">Write us</a></div>
+	<div data-content="a button to a chat"><a class="t-btn t-btn--primary" href="https://wa.me/520000000000">Send</a></div>
+	<div data-content="a plain link to another site"><a href="http://example.com">Plain</a></div>
 	<div data-content="a phone with the shape of a text button"><a class="t-btn t-btn--text" href="tel:+520000000000">Call</a></div>
 	<div data-content="a mail with the shape of a text button"><a class="t-btn t-btn--text" href="mailto:a@example.com">Write</a></div>
 	<div data-content="a place with the shape of a text button"><a class="t-btn t-btn--text" href="https://example.com/place">Map</a></div>

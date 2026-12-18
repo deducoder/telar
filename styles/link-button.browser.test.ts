@@ -26,10 +26,11 @@ describe.each(behaviorThemes)('a link with the shape of a button in %s', (theme)
 		}
 	});
 
-	it('leaves buttons, rows, text links and plain links as they were', async () => {
+	it('leaves buttons as they were, holds a row or a text link of the app without its plate but still drags it, and leaves one that leaves the app as it was', async () => {
 		const page = await openFixture('LinkButtonFixture', { theme, width: 390, height: 700, touch: true });
 		try {
-			for (const one of ['#button', '#icon-button', '#row', '#text-link', '#plain']) expect(await off(page, one), one).toEqual({ drag: false, callout: false });
+			for (const one of ['#button', '#icon-button', '#row-out']) expect(await off(page, one), one).toEqual({ drag: false, callout: false });
+			for (const one of ['#row', '#text-link', '#plain']) expect(await off(page, one), one).toEqual({ drag: false, callout: true });
 		} finally {
 			await page.close();
 		}

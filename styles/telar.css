@@ -952,11 +952,13 @@ input.t-vh:focus-visible+.t-field .t-upload{outline:1.5px solid var(--line-stron
 
 /* Pressed for every tappable piece (canvas v130): the piece shows its own shape, the browser paints nothing */
 .telar,.telar *{-webkit-tap-highlight-color:transparent}
-/* A control of the app is held without the menu or the preview of a link. Held and scrolled, iOS also paints a plate around the text of
-   a link: both are needed to stop it, one alone does not (checked on an iPhone). `--t-hold` is what telar/hold.js reads for the browsers
-   that have no such property. What can be wanted elsewhere keeps its menu, a contact written as a text button too; `data-hold` (`menu`
-   or `none`) is the choice of a product for one link */
-a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-toc a,.t-dl-row,.t-row--locked,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item,.t-wallet>a,.t-seg>a):not([data-hold="menu"],.t-btn--text:is([href^="tel:"],[href^="mailto:"],[href^="http:"],[href^="https:"])),a[data-hold="none"]{--t-hold:none;-webkit-touch-callout:none;-webkit-user-drag:none}
+/* A link of the app is held without the menu or the preview of the browser: only what leaves the app keeps them, another site, a phone
+   or a mail, whatever its shape. Held and scrolled, iOS also paints a plate around the text of a link: both are needed to stop it, one
+   alone does not (checked on an iPhone). `--t-hold` is what telar/hold.js reads for the browsers that have no such property; `data-hold`
+   (`menu` or `none`) is the choice of a product for one link */
+a[href]:not([data-hold="menu"],[href^="http:"],[href^="https:"],[href^="//"],[href^="tel:"],[href^="mailto:"]),a[data-hold="none"]{--t-hold:none;-webkit-touch-callout:none}
+/* A control is not dragged with a mouse either; a row or a card still is, to another tab */
+a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-toc a,.t-dl-row,.t-row--locked,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item,.t-wallet>a,.t-seg>a):not([data-hold="menu"]){-webkit-user-drag:none}
 a.t-row,a.t-card--photo{color:var(--text);text-decoration:none;outline:none;transition:background-color var(--motion-fast) var(--ease-out)}
 a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){a.t-row:hover,a.t-card--photo:hover,.t-tile:hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
 :is(a.t-row,a.t-card--photo,.t-choice,.t-tile):is(:active,.is-active){background-color:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}

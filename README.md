@@ -103,8 +103,10 @@ Cópialo desde `node_modules/telar/dist/svelte/shared/theme-boot.js` al servir t
 Al mantener presionado un enlace, el navegador abre su menú y, en el iPhone, una vista previa. La regla:
 
 1. **Si no lleva a otra dirección, es un botón**, no un enlace.
-2. **Un control de la app no abre ese menú:** botones y botones de ícono con dirección (el flotante también), pestañas, navegación lateral y del encabezado, la marca que lleva al inicio, el índice de una página, filas de enlace (`a.t-dl-row`) y bloqueadas (`a.t-row--locked`), `a.t-tracker`, avisos con acción, opciones de menú y de la paleta y el botón de Google Wallet. Sigue siendo un enlace y al tocarlo lleva a su destino. En esos enlaces tampoco se arrastra con el ratón en Chrome y Safari.
-3. **Lo que se querría copiar, compartir o abrir aparte lo conserva:** enlaces de texto, del pie y a una sección, la fila o tarjeta de un elemento (`a.t-row`, `a.t-card--photo`), las filas anchas de escritorio (`a.t-wrow`) y un botón de texto (`a.t-btn--text`) que va a `tel:`, `mailto:`, `http:` o `https:`. Uno con una ruta interna es un control: si es una ubicación u otra cosa que se copia, pide el menú.
+2. **Nada de la app abre ese menú:** ningún enlace que lleve a otra pantalla de la misma app, sea un control (botones, pestañas, navegación, opciones de menú, avisos con acción), una fila o tarjeta de un elemento (`a.t-row`, `a.t-card--photo`), una fila ancha de escritorio (`a.t-wrow`), un enlace de texto o uno dentro de un párrafo. Sigue siendo un enlace y al tocarlo lleva a su destino. Lo que se tenga que copiar o compartir se ofrece con un botón.
+3. **Solo lo que sale de la app lo conserva:** un enlace a otro sitio (`http:`, `https:` o `//`), a `tel:` o a `mailto:`, con cualquier forma: un aviso o un botón que lleva a un chat también. Un enlace con la dirección completa de la misma app se toma como si saliera de ella: el producto le pone `data-hold="none"`.
+
+Un control con forma de botón, de pestaña o de opción tampoco se arrastra con el ratón en Chrome y Safari; una fila o una tarjeta sí, a otra pestaña.
 
 En una computadora el clic derecho abre el menú de cualquier enlace, y el menú pedido con el teclado también.
 
@@ -112,7 +114,7 @@ Ningún control que se toca selecciona su texto al mantenerlo presionado: un bot
 
 Para cambiar un enlace, sin tocar los demás: `data-hold="menu"` conserva el menú y `data-hold="none"` lo quita. En los componentes es `hold` (`'menu'` o `'none'`) en cada elemento de `TabBar`, `SideNav` (la cuenta también), `SortableLinks`, `WideRows`, `CommandPalette` y `Menu`; `hold` en `Tracker` y `WalletButton`; `triggerHold` en `Menu`; `langHold` y `historyHold` en `PubHead`, y `closeHold` en `Scanner`. `Fab` pasa `data-hold` a su enlace. Los enlaces de `OnThisPage` no se cambian.
 
-En Safari del iPhone basta con `telar.css` para el menú. Chrome en Android necesita además `telar/hold.js`, un script sin dependencias que cancela ese menú solo cuando se pide con el dedo sobre un control. `hold.js` también hace que el iPhone muestre el estado presionado de cada control: Safari solo pinta `:active` bajo un elemento que escucha `touchstart`, y el script lo escucha en todo el documento, sin frenar el desplazamiento. Cada componente ya lo trae. Un producto que usa solo las clases lo carga una vez, como `theme-boot.js`:
+En Safari del iPhone basta con `telar.css` para el menú. Chrome en Android necesita además `telar/hold.js`, un script sin dependencias que cancela ese menú solo cuando se pide con el dedo sobre un enlace de la app. `hold.js` también hace que el iPhone muestre el estado presionado de cada control: Safari solo pinta `:active` bajo un elemento que escucha `touchstart`, y el script lo escucha en todo el documento, sin frenar el desplazamiento. Cada componente ya lo trae. Un producto que usa solo las clases lo carga una vez, como `theme-boot.js`:
 
 ```html
 <script src="/hold.js" defer></script>
