@@ -31,6 +31,11 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `t-card--sell`: una tarjeta que vende, cuyo nombre es un enlace, se presiona completa.
+  - Antes: solo su nombre y su foto llevaban a su elemento, cada uno con su propia área; el resto de la tarjeta no respondía.
+  - Después: tocarla en cualquier parte menos en su botón lleva a su elemento, y toda la tarjeta muestra su presionado, como una fila; al mantenerla no selecciona su texto.
+  - Revisa: que no haya otro enlace o control dentro de la tarjeta además de su foto y su botón; si lo hay, ponle `position:relative;z-index:1`.
+
 - Mantener presionado un enlace: nada de la app abre el menú ni la vista previa del navegador, ninguna pieza con forma tampoco aunque salga de la app, y solo un enlace de texto que sale de la app (otro sitio, `tel:` o `mailto:`) lo conserva.
   - Antes: los controles de la app no abrían el menú, pero sí la fila o tarjeta de un elemento, la fila ancha, los enlaces de texto aunque llevaran a otra pantalla de la app, y un botón de texto a `tel:`, `mailto:` u otro sitio.
   - Después: `a.t-row`, `a.t-card--photo`, los enlaces de una tarjeta, `a.t-wrow` y los enlaces de texto a una ruta de la app van sin menú; una fila, tarjeta, botón o aviso que sale de la app también; un enlace de texto que sale lo conserva. En una pantalla táctil ninguno de los que van sin menú se arrastra, para que Safari no los levante con su placa; con el ratón una fila o una tarjeta se sigue arrastrando a otra pestaña.

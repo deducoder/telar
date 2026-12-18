@@ -1153,6 +1153,15 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-card--sell a.t-card-ph{border-radius:calc(var(--radius-block) - 8px)}
 .t-card--sell h4>a{border-radius:4px}
 :is(.t-row--sell>a.t-row-b,.t-card--sell a.t-card-ph,.t-card--sell h4>a):focus-visible:not([data-quiet]){outline:1.5px solid var(--line-strong);outline-offset:2px}
+/* A card that sells is pressed whole: its name reaches over all of it, so a touch anywhere but its add opens its item, and the whole card
+   shows its pressed state, as a row does, also from its photo, which leads to the same item. Its photo and its add stay over the name */
+.t-card--sell:has(h4>a[href]){position:relative;transition:background-color var(--motion-fast) var(--ease-out)}
+/* Held anywhere, it selects no text, as a row; WebKit does not pass it down, so it goes on all that is inside too */
+.t-card--sell:has(h4>a[href]),.t-card--sell:has(h4>a[href]) *{-webkit-user-select:none;user-select:none}
+.t-card--sell h4>a[href]::after{content:"";position:absolute;inset:0;border-radius:var(--radius-block)}
+.t-card--sell:has(h4>a[href]) :is(button,.t-iconbtn,.t-btn,.t-card-tag,a.t-card-ph){position:relative;z-index:1}
+.t-card--sell:has(:is(h4>a,a.t-card-ph)[href].is-hover){background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){.t-card--sell:has(:is(h4>a,a.t-card-ph)[href]:hover){background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
+.t-card--sell:has(:is(h4>a,a.t-card-ph)[href]:is(:active,.is-active)){background-color:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
 .t-row--sell .t-row-tags{display:flex;align-items:center;gap:8px;min-height:24px}
 .t-row>.t-row-price{flex:0 0 auto!important;display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
 .t-row-price b{font:500 17px/24px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text)}
