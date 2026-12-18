@@ -27,4 +27,12 @@
 		</div>
 		<span class="t-help">Grupo, al tocar</span>
 	</div>
+	<div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+		<div class="t-group">
+			<div class="t-dl">
+				<a class="t-dl-row" href="#">Elemento<svg aria-hidden="true" class="t-ico" viewBox="0 -960 960 960"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"></path></svg></a>
+			</div>
+		</div>
+		<span class="t-help">Lista con un elemento</span>
+	</div>
 </div>
