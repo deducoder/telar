@@ -111,4 +111,29 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(rules.join('\n')).toMatch(/Mientras hay una capa abierta, la página de atrás queda quieta/);
 		expect(rules.join('\n')).toMatch(/Al cerrar la última capa, la página queda donde estaba/);
 	});
+
+	it('says a sheet has two heights chosen by its content, a section keeps the height of its sheet, and no longer that it opens to its content', () => {
+		const text = said.join('\n');
+		expect(text).not.toMatch(/altura de su contenido/);
+		expect(text).toMatch(/Una hoja tiene dos alturas: dos tercios de la pantalla y completa/);
+		expect(text).toMatch(/lo corto abre a dos tercios aunque quede espacio, y un formulario largo abre a altura completa/);
+		expect(text).toMatch(/Una sección conserva la altura de su hoja, salvo que la persona la cambie: entonces se queda como la dejó/);
+	});
+
+	it('says a row always opens a sheet, with up to two levels of sections and a confirmation on top, and that a sheet may have its own address', () => {
+		const section = docs.sections.find((one) => one.id === 'a-row-opens-a-sheet');
+		expect(section).toBeDefined();
+		const text = section!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : block.type === 'rules' ? block.items : [])).join('\n');
+		expect(text).toMatch(/Una fila siempre abre una hoja, nunca una página/);
+		expect(text).toMatch(/hasta dos niveles debajo de la hoja, con una confirmación encima si hace falta/);
+		expect(text).toMatch(/puede tener su propia dirección y abrirse desde varios lugares sin dejar de ser hoja/);
+		const demos = section!.blocks.flatMap((block) => (block.type === 'demo' ? [block.id] : []));
+		expect(demos).toEqual(['three-levels-settings', 'three-levels-list', 'three-levels-item']);
+		const [settings, list, item] = demos.map((id) => examples.find((one) => one.id === id)!.code);
+		expect(settings, 'the sheet closes with its X').toMatch(/aria-label="Cerrar"/);
+		expect(list, 'a section goes back with its arrow and says where it comes from').toMatch(/aria-label="Regresar"[\s\S]*<h4>Avisos<\/h4>\s*<span>Ajustes<\/span>/);
+		expect(item).toMatch(/aria-label="Regresar"[\s\S]*<span>Avisos<\/span>/);
+		// Settings are short: two thirds, and its sections keep that height.
+		for (const code of [settings, list, item]) expect(code).toMatch(/<div class="t-sheet">/);
+	});
 });

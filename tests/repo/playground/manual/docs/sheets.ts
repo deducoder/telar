@@ -38,7 +38,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "1 · Medium",
 			blocks: [
-				{ type: 'text', text: "Abre a la altura de su contenido, hasta dos tercios de la pantalla. Se sigue viendo la pantalla de abajo, que es el contexto." },
+				{ type: 'text', text: "Una hoja tiene dos alturas: dos tercios de la pantalla y completa (<code>size</code> <code>half</code> o <code>full</code>). Se elige por cuánto contenido lleva: lo corto abre a dos tercios aunque quede espacio, y un formulario largo abre a altura completa. A dos tercios se sigue viendo la pantalla de abajo, que es el contexto." },
 				{ type: 'demo', id: "1-medium", piece: "ActionSheet", screen: 600 },
 			]
 		},
@@ -56,8 +56,20 @@ export const docs: Docs = {
 			level: 3,
 			title: "3 · Section",
 			blocks: [
-				{ type: 'text', text: "Una sección no abre otra hoja ni desliza una sobre otra: es la misma hoja, en el mismo lugar y con la misma altura en el teléfono (en escritorio el panel sigue a su contenido, como siempre), y solo cambian la cabecera y el contenido. La X pasa a ser flecha de regresar, el título dice la sección y el subtítulo dice de dónde viene. La sección toma la altura de la hoja (su `size` se ignora) y la hoja conserva lo que tenía escrito y su desplazamiento mientras la sección se muestra. El check de la sección, Listo, vuelve a la hoja con lo elegido; el check de la hoja, Guardar, guarda todo." },
+				{ type: 'text', text: "Una sección no abre otra hoja ni desliza una sobre otra: es la misma hoja, en el mismo lugar y con la misma altura en el teléfono (en escritorio el panel sigue a su contenido, como siempre), y solo cambian la cabecera y el contenido. La X pasa a ser flecha de regresar, el título dice la sección y el subtítulo dice de dónde viene. Una sección conserva la altura de su hoja, salvo que la persona la cambie: entonces se queda como la dejó (el `size` de la sección se ignora). La hoja conserva lo que tenía escrito y su desplazamiento mientras la sección se muestra. El check de la sección, Listo, vuelve a la hoja con lo elegido; el check de la hoja, Guardar, guarda todo." },
 				{ type: 'demo', id: "3-section", piece: "ActionSheet", screen: 600 },
+			]
+		},
+		{
+			id: "a-row-opens-a-sheet",
+			level: 3,
+			title: "A row opens a sheet",
+			blocks: [
+				{ type: 'text', text: "Una fila siempre abre una hoja, nunca una página: la página es un lugar principal, y lo que se abre desde una fila es una tarea sobre ese lugar. Lo que sigue dentro de la hoja son secciones, hasta dos niveles debajo de la hoja, con una confirmación encima si hace falta. Una hoja puede tener su propia dirección y abrirse desde varios lugares sin dejar de ser hoja." },
+				{ type: 'text', text: "Tres niveles: unos ajustes, una lista dentro de ellos y un elemento de esa lista. Los tres tienen la altura de la hoja." },
+				{ type: 'demo', id: "three-levels-settings", piece: "Sheet", screen: 600, caption: "La hoja: los ajustes, con su X." },
+				{ type: 'demo', id: "three-levels-list", piece: "Sheet", screen: 600, caption: "Primer nivel: la lista de avisos, con su flecha; el subtítulo dice de dónde viene." },
+				{ type: 'demo', id: "three-levels-item", piece: "Sheet", screen: 600, caption: "Segundo nivel: un aviso de esa lista." },
 			]
 		},
 		{
