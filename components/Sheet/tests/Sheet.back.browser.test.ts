@@ -24,7 +24,6 @@ async function into(page: Page, ...sections: string[]) {
 describe('going back one step from a section', () => {
 	for (const [how, press] of [
 		['Escape', (page: Page) => page.raw.keyboard.press('Escape')],
-		['the veil', (page: Page) => page.raw.evaluate(() => document.querySelector<HTMLElement>('.t-veil')!.click())],
 		['the arrow', (page: Page) => page.raw.getByRole('button', { name: 'Back' }).click()]
 	] as const) {
 		it(`goes back to the sheet with ${how}, calls onclose of the section and does not close the sheet`, async () => {
@@ -93,7 +92,7 @@ describe('going back one step from a section', () => {
 		}
 	});
 
-	it('does not go back with Escape or the veil while the section is busy', async () => {
+	it('does not go back with Escape nor close with the veil while the section is busy', async () => {
 		const page = await openFixture('SheetChooseFixture', { ...phone, props: { slow: true } });
 		try {
 			await settle(page);
@@ -122,4 +121,49 @@ describe('going back one step from a section', () => {
 			await page.close();
 		}
 	});
+});
+
+describe('closing the whole sheet with its veil from a section (TELAR-455)', () => {
+	const veil = (page: Page) => page.raw.evaluate(() => document.querySelector<HTMLElement>('.t-veil')!.click());
+
+	for (const sections of [['One'], ['One', 'Two']]) {
+		it(`closes the sheet with its ${sections.length === 1 ? 'section' : 'two sections'} in one tap when nothing is unsaved: the sheet says it closed, then its sections, deepest first`, async () => {
+			const page = await openFixture('SheetKeepFixture', phone);
+			try {
+				await into(page, ...sections);
+				await veil(page);
+				await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
+				expect(await page.raw.getByRole('alertdialog').count()).toBe(0);
+				expect(await log(page)).toEqual(['root', ...sections.map((name) => name.toLowerCase()).reverse()]);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	for (const [whose, props, sections] of [
+		['a section', { dirty: true }, ['One', 'Two']],
+		['the sheet', { rootDirty: true }, ['One']]
+	] as const) {
+		it(`asks first when ${whose} has unsaved changes, as a pull down does: keep editing stays where it was, discard closes it all`, async () => {
+			const page = await openFixture('SheetKeepFixture', { ...phone, props });
+			try {
+				await into(page, ...sections);
+				await veil(page);
+				await page.raw.getByRole('alertdialog').waitFor();
+				await page.raw.getByRole('button', { name: 'Seguir editando' }).click();
+				await page.raw.getByRole('alertdialog').waitFor({ state: 'detached' });
+				await settle(page);
+				expect(await page.raw.locator('.t-sheet').count()).toBe(1);
+				expect(await log(page)).toEqual([]);
+				await veil(page);
+				await page.raw.getByRole('alertdialog').waitFor();
+				await page.raw.getByRole('button', { name: 'Descartar' }).click();
+				await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
+				expect(await log(page)).toEqual(['root', ...sections.map((name) => name.toLowerCase()).reverse()]);
+			} finally {
+				await page.close();
+			}
+		});
+	}
 });

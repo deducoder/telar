@@ -19,7 +19,7 @@ Un arrastre de un dedo solo mueve lo que se desplaza dentro de una capa abierta 
 | `style` | `string` | | |
 | `veilStyle` | `string` | | |
 | `floor` | `boolean` | `false` | |
-| `beforeclose` | `() => boolean` | | |
+| `beforeclose` | `(by: 'veil' \| 'escape') => boolean` | | dice si el cierre viene de tocar el velo o de Escape; `false` deja la capa abierta |
 | `from` | `'right'` | | |
 | `motion` | `'sheet' \| 'panel'` | | |
 

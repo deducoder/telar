@@ -78,14 +78,38 @@ function options(type: string): Set<string> | undefined {
 	return parts.every((part) => /^'[^']*'$/.test(part)) ? new Set(parts) : undefined;
 }
 
-/** A prop is still what it was when it keeps its optionality and every option it had: a product that passed one still can. */
+/** The arguments and the result of a callback type (`(a: string) => void`); none when it is not one. */
+function callback(type: string): { args: string[]; returns: string } | undefined {
+	const found = /^\((.*)\)\s*=>\s*(.+)$/s.exec(type.trim());
+	if (!found) return undefined;
+	const args: string[] = [];
+	let depth = 0;
+	let part = '';
+	for (const char of found[1]) {
+		if ('([{<'.includes(char)) depth++;
+		if (')]}>'.includes(char)) depth--;
+		if (char === ',' && depth === 0) {
+			args.push(part.trim());
+			part = '';
+		} else part += char;
+	}
+	if (part.trim()) args.push(part.trim());
+	return { args, returns: found[2].trim() };
+}
+
+/** A prop is still what it was when it keeps its optionality and every option it had, or, a callback, its result and its arguments with
+ * only new ones after them: a product that passed one still can. */
 function keeps(before: string, after: string | undefined): boolean {
 	if (after === undefined || before === after) return before === after;
 	const optional = (kind: string) => kind.startsWith('prop:?');
 	const type = (kind: string) => kind.replace(/^prop:\??/, '');
+	if (optional(before) !== optional(after)) return false;
+	const was = callback(type(before));
+	const is = callback(type(after));
+	if (was && is) return was.returns === is.returns && was.args.length <= is.args.length && was.args.every((arg, at) => arg === is.args[at]);
 	const had = options(type(before));
 	const has = options(type(after));
-	return optional(before) === optional(after) && !!had && !!has && [...had].every((option) => has.has(option));
+	return !!had && !!has && [...had].every((option) => has.has(option));
 }
 
 /** What a product could have relied on and no longer can: a name that is gone, or a prop that is another type. */

@@ -146,8 +146,8 @@
 		 * the bar would take the veil.
 		 */
 		floor?: boolean;
-		/** Return `false` to keep the layer open when someone tries to close it. */
-		beforeclose?: () => boolean;
+		/** Return `false` to keep the layer open when someone tries to close it: with a tap on the veil or with Escape. */
+		beforeclose?: (by: 'veil' | 'escape') => boolean;
 		from?: 'right';
 		/**
 		 * `sheet` rises from below on a phone and fades up on desktop, as 05b Sheets sets it; `panel` always fades up,
@@ -247,8 +247,8 @@
 		return () => node.remove();
 	}
 
-	function close() {
-		if (beforeclose && beforeclose() === false) return;
+	function close(by: 'veil' | 'escape') {
+		if (beforeclose && beforeclose(by) === false) return;
 		open = false;
 		onclose?.();
 	}
@@ -261,7 +261,7 @@
 		if (stack[stack.length - 1] !== id) return;
 		if (event.key === 'Escape') {
 			event.preventDefault();
-			close();
+			close('escape');
 			return;
 		}
 		if (event.key !== 'Tab') return;
@@ -328,7 +328,7 @@
 
 {#snippet layer()}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div class="t-veil" style={veilStyle} in:veilIn|global out:veilOut|global onclick={close}></div>
+	<div class="t-veil" style={veilStyle} in:veilIn|global out:veilOut|global onclick={() => close('veil')}></div>
 	{#if floor}<div aria-hidden="true" style={FLOOR}></div>{/if}
 	<div
 		bind:this={panel}
