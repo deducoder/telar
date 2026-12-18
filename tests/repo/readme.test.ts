@@ -65,10 +65,15 @@ describe('README says where a layer focuses a field', () => {
 describe('README presents Telar by its origin', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 
-	it('says where it is made, what its principles are abstracted from, and that it takes the method and not the form', () => {
-		expect(readme).toContain('Sistema de diseño hecho en San Cristóbal de las Casas, Chiapas: tokens, estilos y componentes de Svelte que cada producto consume por tag de Git.');
+	it('says in its first line that it is made in Chiapas and what it wants using an app to feel like', () => {
+		expect(readme.split('\n').filter((line) => line.trim() && !line.startsWith('#'))[0]).toBe('Telar es un sistema de diseño hecho en Chiapas, pensado para que usar una app se sienta tan sencillo como abrir un cuaderno que ya conoces.');
 		expect(section(readme, 'What it is')).toContain('(tokens, estilos y componentes de Svelte, en modo claro y oscuro)');
-		expect(readme).toContain('Sus principios se abstraen del telar de cintura y de la traza de San Cristóbal de las Casas. Se toma el método, no la forma: ningún motivo, figura ni color de las comunidades entra en Telar.');
+	});
+
+	it('tells its origin by the warp of a loom and what it wants to feel like, and names no city and no communities', () => {
+		const origin = section(readme, 'Origin');
+		for (const paragraph of ['Un telar empieza con hilos tensos que no se mueven: la urdimbre. En la tela terminada casi no se ven, pero sostienen todo lo que se teje encima.', 'Telar hace ese trabajo en nuestras pantallas. Pone debajo los mismos colores, las mismas letras y las mismas piezas, siempre en su lugar, para que cada app teja encima lo suyo sin empezar de cero.', 'Así, quien abre una pantalla por primera vez ya sabe dónde mirar y qué tocar. Esa es la idea: que se sienta tranquilo, ordenado y de confianza, también para quien casi no usa el teléfono. Por eso Telar prefiere lo que la gente ya conoce a lo que sorprende, y lo claro al adorno.']) expect(origin).toContain(paragraph);
+		expect(readme).not.toMatch(/San Cristóbal|comunidades/);
 	});
 });
 

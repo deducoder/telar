@@ -36,10 +36,11 @@ describe('the address of a page of the manual', () => {
 		const start = await openManual('', { width: 1440, height: 900 });
 		try {
 			expect(await start.raw.textContent('h1')).toBe('Start');
-			// Telar presents itself by where it comes from
+			// Telar presents itself by the logic of a loom and what it wants to feel like
 			const told = (await start.raw.textContent('main'))!;
-			expect(told).toContain('Telar es un sistema de diseño hecho en San Cristóbal de las Casas, Chiapas: tokens y estilos que cada producto consume por tag de Git, en modo claro y oscuro.');
-			expect(told).toContain('Sus principios se abstraen del telar de cintura y de la traza de San Cristóbal de las Casas. Se toma el método, no la forma: ningún motivo, figura ni color de las comunidades entra en Telar.');
+			expect(await start.raw.textContent('main .lead')).toBe('Telar es un sistema de diseño hecho en Chiapas, pensado para que usar una app se sienta tan sencillo como abrir un cuaderno que ya conoces.');
+			for (const paragraph of ['Un telar empieza con hilos tensos que no se mueven: la urdimbre. En la tela terminada casi no se ven, pero sostienen todo lo que se teje encima.', 'Telar hace ese trabajo en nuestras pantallas. Pone debajo los mismos colores, las mismas letras y las mismas piezas, siempre en su lugar, para que cada app teja encima lo suyo sin empezar de cero.', 'Así, quien abre una pantalla por primera vez ya sabe dónde mirar y qué tocar. Esa es la idea: que se sienta tranquilo, ordenado y de confianza, también para quien casi no usa el teléfono. Por eso Telar prefiere lo que la gente ya conoce a lo que sorprende, y lo claro al adorno.']) expect(told).toContain(paragraph);
+			expect(told).not.toMatch(/San Cristóbal|comunidades/);
 		} finally {
 			await start.close();
 		}

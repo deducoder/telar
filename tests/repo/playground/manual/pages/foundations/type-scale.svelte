@@ -25,7 +25,7 @@
 		heading: 'Nombre de tarjeta',
 		subtitle: 'Título de tarjeta',
 		body: 'Cuéntanos qué necesitas y te respondemos hoy.',
-		small: 'Hecho en San Cristóbal',
+		small: 'Hecho en Chiapas',
 		table: 'Servicio mensual',
 		'table-head': 'Columna',
 		code: 'npm run build'
