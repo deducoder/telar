@@ -135,6 +135,37 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('presses a card whole: a touch anywhere but its add opens its item, and the whole card shows its pressed state', async () => {
+			const page = await openFixture('SellFixture', { theme, width: 390, height: 844, touch: true });
+			try {
+				await page.raw.locator('#l2').scrollIntoViewIfNeeded();
+				const card = await page.rect('#l2');
+				const add = await page.rect('#l2 .t-iconbtn');
+				// The foot, beside the add and under the name, is not a link by itself
+				await page.raw.touchscreen.tap(card.left + 16, add.top + add.height / 2);
+				await expect.poll(() => page.evaluate<string>('location.hash')).toBe('#p2');
+				const fill = () => page.evaluate<string>(`getComputedStyle(document.querySelector('#l2')).backgroundColor`);
+				const rest = await fill();
+				await page.raw.mouse.move(card.left + 16, add.top + add.height / 2);
+				await page.raw.mouse.down();
+				await page.raw.waitForTimeout(250);
+				const pressed = await fill();
+				await page.raw.mouse.up();
+				const want = await page.evaluate<string>(`(() => { const e = document.querySelector('.telar').appendChild(document.createElement('i')); e.style.cssText = 'display:block;background:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))'; const c = getComputedStyle(e).backgroundColor; e.remove(); return c; })()`);
+				expect(pressed).not.toBe(rest);
+				expect(pressed).toBe(want);
+				// From its photo too, which leads to the same item
+				const photo = await page.rect('#l2 a.t-card-ph');
+				await page.raw.mouse.move(photo.left + photo.width / 2, photo.top + photo.height / 2);
+				await page.raw.mouse.down();
+				await page.raw.waitForTimeout(250);
+				expect(await fill()).toBe(want);
+				await page.raw.mouse.up();
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('reserves two lines for the card name, aligns the foot across the grid and puts tags over the photo at 8', async () => {
 			const page = await openFixture('SellFixture', { theme });
 			try {

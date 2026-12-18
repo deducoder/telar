@@ -29,22 +29,22 @@ const held = (page: Page, mark: 'data-control' | 'data-content') =>
 describe.each(behaviorThemes)('holding a link in %s', (theme) => {
 	const open = () => openFixture('HoldLinksFixture', { theme, width: 390, height: 700, touch: true });
 
-	it('opens no menu on a control of the app', async () => {
+	it('opens no menu on any link, of the app or one that leaves it, with a shape or of words', async () => {
 		const page = await open();
 		try {
 			const all = await held(page, 'data-control');
-			expect(all.length).toBeGreaterThan(18);
+			expect(all.length).toBeGreaterThan(41);
 			expect(all.filter((one) => !one.ios || !one.read)).toEqual([]);
 		} finally {
 			await page.close();
 		}
 	});
 
-	it('keeps the menu of what can be wanted somewhere else', async () => {
+	it('keeps the menu only of a link the product chose to keep it', async () => {
 		const page = await open();
 		try {
 			const all = await held(page, 'data-content');
-			expect(all.length).toBeGreaterThan(12);
+			expect(all.length).toBe(2);
 			expect(all.filter((one) => one.ios || one.read)).toEqual([]);
 		} finally {
 			await page.close();

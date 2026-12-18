@@ -31,6 +31,15 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `t-card--sell`: una tarjeta que vende, cuyo nombre es un enlace, se presiona completa.
+  - Antes: solo su nombre y su foto llevaban a su elemento, cada uno con su propia área; el resto de la tarjeta no respondía.
+  - Después: tocarla en cualquier parte menos en su botón lleva a su elemento, y toda la tarjeta muestra su presionado, como una fila; al mantenerla no selecciona su texto.
+  - Revisa: que no haya otro enlace o control dentro de la tarjeta además de su foto y su botón; si lo hay, ponle `position:relative;z-index:1`.
+
+- Mantener presionado un enlace: ningún enlace abre el menú ni la vista previa del navegador, de la app o uno que sale de ella, con forma o de texto.
+  - Antes: los controles de la app no abrían el menú, pero sí la fila o tarjeta de un elemento, la fila ancha, los enlaces de texto, y un botón de texto a `tel:`, `mailto:` u otro sitio.
+  - Después: todo enlace va sin menú, salvo el que lleva `data-hold="menu"`. En una pantalla táctil ninguno se arrastra, para que Safari no lo levante con su placa; con el ratón una fila, una tarjeta o un enlace de texto se sigue arrastrando a otra pestaña.
+  - Revisa: lo que se querría copiar o compartir, ofrécelo con un botón; el enlace que de verdad necesite el menú del navegador lleva `data-hold="menu"`.
 - Una sección abierta sin el teclado enfoca su primer control sin anillo, como una capa, y el anillo aparece con la primera tecla.
   - Antes: abierta desde código, por ejemplo desde la dirección de la página, su primera fila o botón mostraba el anillo de foco; y las filas (`t-dl-row`, `a.t-row`, `t-row--open`, `t-line` con casilla) lo mostraban aunque llevaran `data-quiet`, porque su anillo es una sombra y `data-quiet` solo quitaba el contorno.
   - Después: el primer control lleva `data-quiet` mientras no se presione una tecla, y las filas no dibujan su anillo con `data-quiet`.
