@@ -1050,7 +1050,9 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-flow-content:has(>.t-statehead:first-child){margin-top:calc(var(--flow-line) - 64px)}
 .t-flowscreen:has(>.t-flow-content>.t-statehead:first-child){--flow-line:240px}
 .t-flowscreen.is-keyboard>.t-flow-content{translate:0 calc(112px - var(--flow-line))}
-.t-flow-content>.t-link{align-self:flex-start;margin:-12px 0 -8px}
+/* The fields of a flow screen may sit in a form: it is the same column, with the same 20 between blocks */
+.t-flow-content>form{display:flex;flex-direction:column;gap:20px;margin:0}
+:is(.t-flow-content,.t-flow-content>form)>.t-link{align-self:flex-start;margin:-12px 0 -8px}
 .t-flow-bottom{margin:auto 16px 0;padding:0 0 calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:stretch;gap:8px}
 .t-flow-bottom>.slot{display:block;height:56px}
 .t-flow-bottom>.t-btn--text{align-self:center}
