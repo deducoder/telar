@@ -221,6 +221,7 @@
 	"t-qrtile--small": "public",
 	"t-radio": "public",
 	"t-range": "public",
+	"t-read": "public",
 	"t-removed": "public",
 	"t-removed-over": "public",
 	"t-removed-said": "public",
