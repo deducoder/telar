@@ -6,8 +6,9 @@ import { componentSources } from './components';
 /**
  * What a transition or an animation of Telar may change (12 Motion: only transform, opacity or a clip; never height, width,
  * padding, margin, gap, a grid or a position). Besides those, the colour, shadow and outline properties that give a control
- * its states (05 Interaction states), `visibility`, which only holds a faded layer in place until it has gone, and the two
- * registered percentages `--t-l` and `--t-r`, which are the edges of the clip of an indicator.
+ * its states (05 Interaction states), `visibility`, which only holds a faded layer in place until it has gone, the two
+ * registered percentages `--t-l` and `--t-r`, which are the edges of the clip of an indicator, and the registered number
+ * `--t-toast-fold`, which the pieces of a toast turn into their transforms so they move on one clock.
  */
 export const ALLOWED = [
 	'transform',
@@ -24,11 +25,12 @@ export const ALLOWED = [
 	'outline-color',
 	'text-decoration-color',
 	'--t-l',
-	'--t-r'
+	'--t-r',
+	'--t-toast-fold'
 ];
 
-/** The same names as the keyframes of `Element.animate` write them: `clipPath`, `backgroundColor`. */
-export const ALLOWED_KEYFRAME = ALLOWED.filter((name) => !name.startsWith('--')).map((name) => name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase()));
+/** The same names as the keyframes of `Element.animate` write them: `clipPath`, `backgroundColor`; a custom property as it is. */
+export const ALLOWED_KEYFRAME = ALLOWED.map((name) => (name.startsWith('--') ? name : name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())));
 
 /** What Svelte's own transitions write: only `fly`, `fade` and `scale` stay within transform and opacity. */
 const TRANSITIONS = ['fly', 'fade', 'scale'];

@@ -22,6 +22,31 @@ describe('the Toast page of the manual says a toast only confirms', () => {
 	});
 });
 
+describe('the Toast page of the manual shows how a toast moves', () => {
+	it('lets a toast of each tone arrive, leave by itself and be swiped, with the real component', () => {
+		const code = example('motion');
+		expect(docs.sections.find((one) => one.id === 'motion')?.blocks).toContainEqual({ type: 'demo', id: 'motion', piece: 'Toast' });
+		expect(code).toMatch(/import Toast from '[./]+components\/Toast\/Toast.svelte'/);
+		for (const text of ['Guardado', 'Copiado', 'Sin conexión']) expect(code).toContain(text);
+		for (const tone of ['ok', 'info', 'error']) expect(code).toContain(`tone: '${tone}'`);
+		expect(code).not.toMatch(/data-theme/);
+	});
+
+	it('says it is born from its icon and folds back into it, with the times of each step', () => {
+		const motion = docs.sections.find((one) => one.id === 'motion')!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+		expect(motion).toMatch(/un círculo de 48 que crece desde 80 % \(200, ease-out\) y rebota con --spring/);
+		expect(motion).toMatch(/desde los 100 la píldora se abre a su ancho \(280, ease-out\) y el texto aparece mientras termina de abrirse \(160\)/);
+		expect(motion).toMatch(/el texto se va \(120\) y desde los 80 la píldora se cierra en su círculo \(300, ease-out\), que se desvanece al final \(380, ease-exit\)/);
+		expect(motion).toMatch(/siempre empieza siendo un círculo/);
+		expect(motion).toMatch(/nada alrededor se mueve/);
+		expect(all).toMatch(/sube la mitad de lo que sube el dedo/);
+		expect(all).toMatch(/se encoge completo, ícono y texto, y se aclara: cuando el dedo ha subido 96 queda al 60 % y al 50 %/);
+		expect(all).toMatch(/sigue encogiéndose hasta 40 % y se desvanece mientras sube 8 más \(200, ease-out\)/);
+		expect(all).toMatch(/Con movimiento reducido solo aparece y se desvanece \(120\)/);
+		expect(all).not.toMatch(/sigue subiendo y se desvanece con la salida/);
+	});
+});
+
 describe('the rest of the manual', () => {
 	it('never gives a toast an action or another time: what is removed is undone in its place', () => {
 		const folder = fileURLToPath(new URL('./playground/manual/docs/', import.meta.url));

@@ -314,6 +314,8 @@
 	"t-tip--start": "internal",
 	"t-tipwrap": "internal",
 	"t-toast": "public",
+	"t-toast-end": "internal",
+	"t-toast-mid": "internal",
 	"t-toc": "public",
 	"t-toc--sheet": "public",
 	"t-toc-h": "public",

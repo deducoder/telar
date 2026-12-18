@@ -190,6 +190,14 @@ describe('every variable that styles use is defined', () => {
 		expect(undefinedVariables(dir)).toEqual([]);
 	});
 
+	it('accepts a variable registered with @property, which has its initial value', () => {
+		const dir = repository({
+			'dist/tokens.css': '.telar {}\n',
+			'styles/telar.css': "@property --fold{syntax:'<number>';inherits:true;initial-value:0}\n.t-toast>i { scale: calc(1 - var(--fold)) 1; }\n",
+		});
+		expect(undefinedVariables(dir)).toEqual([]);
+	});
+
 	it('accepts the variables that the markup sets inline', () => {
 		const dir = repository({
 			'dist/tokens.css': '.telar {}\n',

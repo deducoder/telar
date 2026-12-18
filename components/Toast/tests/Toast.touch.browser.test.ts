@@ -80,7 +80,7 @@ describe('a finger on a toast: a touch or a drag', () => {
 			const drag = await page.finger();
 			await drag.down(at);
 			await slide(page, drag, { x: at.x, y: at.y - 12 });
-			expect(await top(page)).toBeCloseTo(rest - 12, 1);
+			expect(await top(page)).toBeCloseTo(rest - 6, 1);
 			await page.raw.clock.runFor(300);
 			await drag.up();
 			await settled(page);
@@ -98,7 +98,7 @@ describe('a finger on a toast: a touch or a drag', () => {
 		}
 	});
 
-	it('follows the finger one to one upward once it has moved more than 8 px', async () => {
+	it('goes up half of what the finger goes once it has moved more than 8 px, so it is still on the screen when it is let go', async () => {
 		const page = await phone();
 		try {
 			const rest = await top(page);
@@ -108,11 +108,11 @@ describe('a finger on a toast: a touch or a drag', () => {
 			await slide(page, finger, { x: at.x, y: at.y - 8 });
 			expect(await top(page)).toBe(rest);
 			await slide(page, finger, { x: at.x, y: at.y - 9 });
-			expect(await top(page)).toBeCloseTo(rest - 9, 1);
+			expect(await top(page)).toBeCloseTo(rest - 4.5, 1);
 			await slide(page, finger, { x: at.x, y: at.y - 31 });
-			expect(await top(page)).toBeCloseTo(rest - 31, 1);
+			expect(await top(page)).toBeCloseTo(rest - 15.5, 1);
 			await slide(page, finger, { x: at.x, y: at.y - 9 });
-			expect(await top(page)).toBeCloseTo(rest - 9, 1);
+			expect(await top(page)).toBeCloseTo(rest - 4.5, 1);
 			await finger.up();
 		} finally {
 			await page.close();
@@ -136,9 +136,9 @@ describe('a toast dragged down', () => {
 			expect(await top(page)).toBeCloseTo(rest + 12, 1);
 			await slide(page, finger, { x: at.x, y: at.y + 120 });
 			expect(await top(page)).toBeCloseTo(rest + 12, 1);
-			// Back up past where it was put down, it goes one to one again.
+			// Back up past where it was put down, it goes half of the finger again.
 			await slide(page, finger, { x: at.x, y: at.y - 40 });
-			expect(await top(page)).toBeCloseTo(rest - 40, 1);
+			expect(await top(page)).toBeCloseTo(rest - 20, 1);
 			await finger.up();
 		} finally {
 			await page.close();
@@ -242,12 +242,12 @@ describe('a second finger on a toast', () => {
 				);
 			await other('pointerdown', at.y + 100);
 			await other('pointermove', at.y + 300);
-			expect(await top(page)).toBeCloseTo(rest - 20, 1);
+			expect(await top(page)).toBeCloseTo(rest - 10, 1);
 			await other('pointerup', at.y + 300);
 			expect(await held(page)).toBe(true);
-			expect(await top(page)).toBeCloseTo(rest - 20, 1);
+			expect(await top(page)).toBeCloseTo(rest - 10, 1);
 			await slide(page, finger, { x: at.x, y: at.y - 25 });
-			await expect.poll(() => top(page)).toBeCloseTo(rest - 25, 1);
+			await expect.poll(() => top(page)).toBeCloseTo(rest - 12.5, 1);
 			await page.raw.clock.runFor(300);
 			await finger.up();
 			await expect.poll(() => held(page)).toBe(false);

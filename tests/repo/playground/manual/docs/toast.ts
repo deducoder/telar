@@ -16,11 +16,20 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "motion",
+			level: 2,
+			title: "Motion",
+			blocks: [
+				{ type: 'text', text: "Nace de su ícono y se abre hacia su texto; al irse solo, se cierra en su ícono y se desvanece. Al llegar, su ícono aparece en un círculo de 48 que crece desde 80 % (200, ease-out) y rebota con --spring; desde los 100 la píldora se abre a su ancho (280, ease-out) y el texto aparece mientras termina de abrirse (160). Al irse solo, el texto se va (120) y desde los 80 la píldora se cierra en su círculo (300, ease-out), que se desvanece al final (380, ease-exit). Los pasos se enciman, así que nunca se detiene a medio camino. Su fondo lo dibujan dos medios círculos y el tramo entre ellos, que solo se mueven con transform: siempre empieza siendo un círculo, la caja mide lo mismo de principio a fin y nada alrededor se mueve." },
+				{ type: 'demo', id: "motion", piece: "Toast" },
+			]
+		},
+		{
 			id: "gestures",
 			level: 2,
 			title: "Gestures",
 			blocks: [
-				{ type: 'text', text: "Mantener presionado lo detiene y toma el presionado de 05 Interaction states, para que se note; al soltarlo vuelve a contar lo que le quedaba, con mínimo 2 s. Deslizar hacia arriba lo quita: empieza tras 8 de movimiento, para que un toque con temblor solo lo detenga, y sigue al dedo 1:1; hacia abajo se resiste (un tercio, máximo 12). Se quita si sube 32 o si se suelta a más de 0.5 px/ms hacia arriba: sigue subiendo y se desvanece con la salida (260, ease-exit). Si no llega, regresa con --spring (12 Motion) y vuelve a contar, con mínimo 2 s." },
+				{ type: 'text', text: "Mantener presionado lo detiene y toma el presionado de 05 Interaction states, para que se note; al soltarlo vuelve a contar lo que le quedaba, con mínimo 2 s. Deslizar hacia arriba lo quita: empieza tras 8 de movimiento, para que un toque con temblor solo lo detenga, y sube la mitad de lo que sube el dedo, para que al soltarlo siga en la pantalla y se vea irse; hacia abajo se resiste (un tercio, máximo 12). Mientras sube se encoge completo, ícono y texto, y se aclara: cuando el dedo ha subido 96 queda al 60 % y al 50 %. Se quita si el dedo sube 32 o si se suelta a más de 0.5 px/ms hacia arriba: sigue encogiéndose hasta 40 % y se desvanece mientras sube 8 más (200, ease-out), así se va cerca de donde se soltó. Si no llega, regresa a su tamaño con --spring (12 Motion) y vuelve a contar, con mínimo 2 s." },
 			]
 		},
 		{
@@ -45,7 +54,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "Drag up",
 			blocks: [
-				{ type: 'text', text: "Sigue al dedo hacia arriba." },
+				{ type: 'text', text: "Sube la mitad de lo que sube el dedo y se encoge." },
 			]
 		},
 		{
@@ -57,5 +66,5 @@ export const docs: Docs = {
 			]
 		},
 	],
-	rules: ["Un toast solo confirma lo que la persona acaba de hacer: ya sabe qué tocó y dónde, así que solo dice que salió. Una línea, de dos a cuatro palabras, con el verbo en participio (\"Quitado\", \"Pasó a Sección dos\"); el objeto solo si puede confundirse. No repite lo que ya se ve. Caben unas 30 letras a 328 de ancho: si no cabe, el texto está mal, no el toast.", "Un toast nunca lleva lo único que la persona necesita leer: si es importante, es un notice.", "Un solo toast a la vez; el nuevo reemplaza al anterior.", "Un toast no lleva acción y dura 4 s siempre. Lo que se quita de una lista se deshace en su lugar, con <code>RemovedPlace</code>; lo que solo cambia se regresa con su mismo control.", "Va arriba al centro y mide lo que su texto; en desktop, 432 de ancho como máximo.", "Quitarlo con el dedo es lo mismo que dejar que se acabe su tiempo.", "Con movimiento reducido sigue al dedo, porque lo mueve la persona; al quitarse solo se desvanece (120) y al regresar vuelve sin rebote.", "En escritorio no hay gestos: se detiene con el puntero encima, como siempre.", "El gesto es un atajo: el lector de pantalla lo anuncia con role=\"status\" (alert si es de error); como no tiene nada que tocar, el foco no pasa por él."]
+	rules: ["Un toast solo confirma lo que la persona acaba de hacer: ya sabe qué tocó y dónde, así que solo dice que salió. Una línea, de dos a cuatro palabras, con el verbo en participio (\"Quitado\", \"Pasó a Sección dos\"); el objeto solo si puede confundirse. No repite lo que ya se ve. Caben unas 30 letras a 328 de ancho: si no cabe, el texto está mal, no el toast.", "Un toast nunca lleva lo único que la persona necesita leer: si es importante, es un notice.", "Un solo toast a la vez; el nuevo reemplaza al anterior.", "Un toast no lleva acción y dura 4 s siempre. Lo que se quita de una lista se deshace en su lugar, con <code>RemovedPlace</code>; lo que solo cambia se regresa con su mismo control.", "Va arriba al centro y mide lo que su texto; en desktop, 432 de ancho como máximo.", "Quitarlo con el dedo es lo mismo que dejar que se acabe su tiempo.", "Con movimiento reducido solo aparece y se desvanece (120), sin abrirse ni rebotar. Al deslizarlo sube con el dedo sin encogerse, porque lo mueve la persona; al quitarse se desvanece donde se soltó y al regresar vuelve sin rebote.", "En escritorio no hay gestos: se detiene con el puntero encima, como siempre.", "El gesto es un atajo: el lector de pantalla lo anuncia con role=\"status\" (alert si es de error); como no tiene nada que tocar, el foco no pasa por él."]
 };
