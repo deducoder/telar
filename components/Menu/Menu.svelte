@@ -2,7 +2,7 @@
 	import '../shared/hold.js';
 	import type { Snippet } from 'svelte';
 	import { tick } from 'svelte';
-	import { floor } from '../shared/floor';
+	import { opensUp } from '../shared/floor';
 
 	interface Item {
 		value: string;
@@ -111,12 +111,11 @@
 
 	$effect(() => {
 		if (!open || !panel || !button) return;
-		const below = floor(button.getBoundingClientRect().bottom) - button.getBoundingClientRect().bottom - GAP;
-		const above = button.getBoundingClientRect().top - GAP;
-		const height = panel.getBoundingClientRect().height;
-		up = height > below && above > below;
+		const trigger = button.getBoundingClientRect();
+		const size = panel.getBoundingClientRect();
+		up = opensUp(trigger, size.height, GAP);
 		// Aligned to the trigger's right edge; to its left edge when that would leave the screen.
-		start = !center && button.getBoundingClientRect().right - panel.getBoundingClientRect().width < 0;
+		start = !center && trigger.right - size.width < 0;
 		options()[0]?.focus();
 	});
 

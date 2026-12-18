@@ -12,3 +12,8 @@ export function floor(from) {
     }
     return line;
 }
+// A menu opens over its piece only when it does not fit under it and there is more room above than below
+export function opensUp(piece, height, gap) {
+    const below = floor(piece.bottom) - piece.bottom - gap;
+    return height > below && piece.top - gap > below;
+}

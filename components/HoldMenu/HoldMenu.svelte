@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import { tick } from 'svelte';
-	import { floor } from '../shared/floor';
+	import { opensUp } from '../shared/floor';
 	import Toast from '../Toast/Toast.svelte';
 	import { HOLD, SLOP, copyText, leavesApp } from './hold-menu';
 
@@ -24,18 +24,27 @@
 
 	const GAP = 8;
 	const EDGE = 16;
+	// The icons of the options, 960 units as `t-ico`: a box with an arrow out of it, two sheets and a box with an arrow up
+	const OPEN = 'M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h560v-280h80v280q0 33-23.5 56.5T760-120H200Zm188-212-56-56 372-372H560v-80h280v280h-80v-144L388-332Z';
+	const COPY = 'M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z';
+	const SHARE = 'M240-40q-33 0-56.5-23.5T160-120v-440q0-33 23.5-56.5T240-640h120v80H240v440h480v-440H600v-80h120q33 0 56.5 23.5T800-560v440q0 33-23.5 56.5T720-40H240Zm200-280v-447l-64 64-56-57 160-160 160 160-56 57-64-64v447h-80Z';
 	let link = $state<HTMLAnchorElement | null>(null);
 	let canShare = $state(false);
 	let panel = $state<HTMLElement>();
 	let left = $state(0);
-	let top = $state<number | undefined>();
-	let bottom = $state<number | undefined>();
+	let top = $state<string | undefined>();
+	let bottom = $state<string | undefined>();
+	// Over every layer that is open: a dialog or a sheet, and one opened from another, sits a tier above the one it came from
+	let tier = $state<number | undefined>();
 
 	// The finger on a link that leaves the app, until it is held long enough, moves away or lifts
-	let held: { link: HTMLAnchorElement; x: number; y: number; timer: ReturnType<typeof setTimeout> } | null = null;
+	let held: { x: number; y: number; timer: ReturnType<typeof setTimeout> } | null = null;
 	// The click that comes when the finger lifts from a link whose menu opened does not go there; any other click, as the one on an
 	// option of the menu, forgets it, so a phone that sends none at that lift loses nothing
 	let swallow: HTMLAnchorElement | null = null;
+	// The link under a finger that is still down, from the touch until it lifts, also once its menu opened: the phone starts the
+	// selection of its text a moment after the menu, and the finger keeps no selection on it
+	let pressed: HTMLAnchorElement | null = null;
 
 	function letGo() {
 		if (held) clearTimeout(held.timer);
@@ -46,13 +55,19 @@
 		held = null;
 		swallow = target;
 		canShare = typeof navigator.share === 'function';
+		const tiers = Array.from(document.querySelectorAll('[aria-modal="true"]'), (layer) => Number.parseInt(getComputedStyle(layer).zIndex, 10)).filter((one) => !Number.isNaN(one));
+		tier = tiers.length ? Math.max(...tiers) + 1 : undefined;
 		target.classList.add('is-active');
 		link = target;
 	}
 
+	// A touch that starts outside the open menu
+	let outside = false;
+
 	function close() {
 		link?.classList.remove('is-active');
 		link = null;
+		outside = false;
 	}
 
 	let toast = $state<{ id: number; tone: 'ok' | 'error'; text: string } | null>(null);
@@ -82,12 +97,21 @@
 	}
 
 	$effect(() => {
-		const down = (event: PointerEvent) => {
+		const lift = () => {
 			letGo();
+			pressed?.classList.remove('is-held');
+			pressed = null;
+		};
+		const down = (event: PointerEvent) => {
+			lift();
+			// A new touch: the click of the lift of a hold never comes after it, so a phone that sent none at that lift keeps this touch
+			swallow = null;
 			if (event.pointerType !== 'touch' || link) return;
 			const target = (event.target as Element | null)?.closest?.('a[href]');
 			if (!(target instanceof HTMLAnchorElement) || !leavesApp(target, location.origin)) return;
-			held = { link: target, x: event.clientX, y: event.clientY, timer: setTimeout(() => open(target), HOLD) };
+			pressed = target;
+			target.classList.add('is-held');
+			held = { x: event.clientX, y: event.clientY, timer: setTimeout(() => open(target), HOLD) };
 		};
 		const move = (event: PointerEvent) => {
 			if (held && Math.hypot(event.clientX - held.x, event.clientY - held.y) > SLOP) letGo();
@@ -100,24 +124,45 @@
 			}
 			swallow = null;
 		};
-		// While the finger holds the link, the phone starts no selection of its text
+		// While the finger is on the link or its menu is open, the phone starts no selection of text: it may cancel the finger as its own
+		// gesture begins, and the menu is still there
 		const select = (event: Event) => {
-			if (held) event.preventDefault();
+			if (pressed || link) event.preventDefault();
 		};
 		document.addEventListener('pointerdown', down, true);
 		document.addEventListener('pointermove', move, true);
-		document.addEventListener('pointerup', letGo, true);
-		document.addEventListener('pointercancel', letGo, true);
+		document.addEventListener('pointerup', lift, true);
+		document.addEventListener('pointercancel', lift, true);
 		document.addEventListener('click', click, true);
 		document.addEventListener('selectstart', select, true);
 		return () => {
-			letGo();
+			lift();
 			document.removeEventListener('pointerdown', down, true);
 			document.removeEventListener('pointermove', move, true);
-			document.removeEventListener('pointerup', letGo, true);
-			document.removeEventListener('pointercancel', letGo, true);
+			document.removeEventListener('pointerup', lift, true);
+			document.removeEventListener('pointercancel', lift, true);
 			document.removeEventListener('click', click, true);
 			document.removeEventListener('selectstart', select, true);
+		};
+	});
+
+	$effect(() => {
+		if (!link) return;
+		// Before a sheet or a dialog under it hears it: Escape closes the menu alone. On the whole page, not on the menu as in Menu:
+		// the finger that lifts from the link gives it the focus back
+		const escape = (event: KeyboardEvent) => {
+			if (event.key !== 'Escape') return;
+			event.preventDefault();
+			event.stopPropagation();
+			close();
+		};
+		// The menu is fixed next to its piece: when the page or a box inside it scrolls, the piece goes away from it, so it closes
+		const scroll = () => close();
+		document.addEventListener('keydown', escape, true);
+		document.addEventListener('scroll', scroll, { capture: true, passive: true });
+		return () => {
+			document.removeEventListener('keydown', escape, true);
+			document.removeEventListener('scroll', scroll, { capture: true });
 		};
 	});
 
@@ -126,26 +171,41 @@
 		if (!link || !panel) return;
 		const piece = link.getBoundingClientRect();
 		const size = panel.getBoundingClientRect();
-		const below = floor(piece.bottom) - piece.bottom - GAP;
-		const above = piece.top - GAP;
-		const up = size.height > below && above > below;
-		top = up ? undefined : piece.bottom + GAP;
-		bottom = up ? window.innerHeight - piece.top + GAP : undefined;
+		const up = opensUp(piece, size.height, GAP);
+		top = up ? undefined : `${piece.bottom + GAP}px`;
+		bottom = up ? `${window.innerHeight - piece.top + GAP}px` : undefined;
 		left = Math.max(EDGE, Math.min(piece.left, window.innerWidth - EDGE - size.width));
 		tick().then(() => panel?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true }));
 	});
 </script>
 
+{#snippet icon(path: string)}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>{/snippet}
+
+<!-- Over every layer that is open, the toast of the copied link too -->
+<div style="display:contents" style:--z-dialog={tier}>
 {#if link}
-	<div class="t-menu-wrap t-holdmenu" style:left="{left}px" style:top={top === undefined ? undefined : `${top}px`} style:bottom={bottom === undefined ? undefined : `${bottom}px`}>
+	<!-- A touch outside the menu lands here: it closes the menu and nothing under it hears it. The click of the finger that held the
+	     link and lifts over it is not one: only a touch that also starts here closes -->
+	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+	<div
+		class="t-holdmenu-catch"
+		onpointerdown={(event) => {
+			event.preventDefault();
+			outside = true;
+		}}
+		ontouchstart={() => (outside = true)}
+		onclick={() => outside && close()}
+	></div>
+	<div class="t-menu-wrap t-holdmenu" style:left="{left}px" style:top style:bottom>
 		<span class="t-menu-shadow"></span>
 		<div bind:this={panel} class="t-menu" role="menu" aria-label={label}>
 			<span class="t-menu-fill"></span>
-			<button type="button" role="menuitem" tabindex="-1" onclick={() => go(link!)}>{openLabel}</button>
-			<button type="button" role="menuitem" tabindex="-1" onclick={() => copy(link!)}>{copyLabel}</button>
-			{#if canShare}<button type="button" role="menuitem" tabindex="-1" onclick={() => share(link!)}>{shareLabel}</button>{/if}
+			<button type="button" role="menuitem" tabindex="-1" onclick={() => go(link!)}>{@render icon(OPEN)}{openLabel}</button>
+			<button type="button" role="menuitem" tabindex="-1" onclick={() => copy(link!)}>{@render icon(COPY)}{copyLabel}</button>
+			{#if canShare}<button type="button" role="menuitem" tabindex="-1" onclick={() => share(link!)}>{@render icon(SHARE)}{shareLabel}</button>{/if}
 		</div>
 	</div>
 {/if}
 
 <Toast {toast} ondismiss={(id) => toast?.id === id && (toast = null)} />
+</div>

@@ -1338,8 +1338,14 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 /* Menu that opens from its trigger: the menu is its outline color with its fill 1 px inside, both cut by the same growing shape, so the
    outline follows the shape while it grows. The shadow is its own layer and arrives once the menu is whole. Text never scales. */
 .t-menu-wrap{position:absolute;z-index:4}
-/* The menu of a held link that leaves the app (HoldMenu) is the same menu, fixed next to the piece and over every layer but the toast */
-.t-menu-wrap.t-holdmenu{position:fixed;width:max-content;z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}
+/* The menu of a held link that leaves the app (HoldMenu) is the same menu, fixed next to the piece and over every layer but the toast,
+   with what catches a touch outside it under it; a finger that drags over the menu moves nothing behind it */
+.t-menu-wrap.t-holdmenu,.t-holdmenu-catch{position:fixed;z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}
+.t-menu-wrap.t-holdmenu{width:max-content;touch-action:none}
+.t-holdmenu-catch{inset:0;-webkit-touch-callout:none}
+/* What catches a touch outside it, and the link still under the finger that held it, give the phone nothing to select: the finger is
+   still down when the menu opens, and the phone would select the whole page under it */
+.t-holdmenu-catch,a[href].is-held{-webkit-user-select:none;user-select:none}
 .t-menu-wrap>.t-menu{position:relative;border:0;padding:9px;background:var(--line);box-shadow:none;isolation:isolate;clip-path:inset(0 round var(--radius-card));transition:clip-path var(--motion-base) var(--ease-out)}
 .t-menu-fill{position:absolute;inset:1px;border-radius:calc(var(--radius-card) - 1px);background:var(--surface-raised);z-index:-1;clip-path:inset(0 round calc(var(--radius-card) - 1px));transition:clip-path var(--motion-base) var(--ease-out)}
 .t-menu-shadow{position:absolute;inset:0;border-radius:var(--radius-card);box-shadow:var(--elevation);transition:opacity var(--motion-fast) var(--ease-out) var(--motion-fast)}
