@@ -101,6 +101,8 @@
 	"t-disc-s": "internal",
 	"t-disc-t": "internal",
 	"t-dl": "public",
+	"t-dl-1": "public",
+	"t-dl-2": "public",
 	"t-dl-row": "public",
 	"t-dl-row--2": "public",
 	"t-dots": "public",
