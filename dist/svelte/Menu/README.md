@@ -28,6 +28,7 @@ Menú anclado al botón que lo abre, con acciones y enlaces.
 
 ## Internal pieces
 
+- `shared/floor`: mide el lugar que queda bajo el botón hasta la primera barra fija de la pantalla
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 
 ## Tests

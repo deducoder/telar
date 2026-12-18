@@ -2,6 +2,7 @@
 	import '../shared/hold.js';
 	import type { Snippet } from 'svelte';
 	import { tick } from 'svelte';
+	import { opensUp } from '../shared/floor';
 
 	interface Item {
 		value: string;
@@ -46,17 +47,6 @@
 	let start = $state(false);
 
 	const GAP = 8;
-	// A bar fixed to the bottom of the screen ends the room below the button just as the screen does.
-	const BARS = '.t-tabbar,.t-sumbar-wrap,.t-fab-wrap';
-	function floor(from: number) {
-		let line = window.innerHeight;
-		for (const bar of document.querySelectorAll(BARS)) {
-			if (getComputedStyle(bar).position !== 'fixed') continue;
-			const top = bar.getBoundingClientRect().top;
-			if (top >= from && top < line) line = top;
-		}
-		return line;
-	}
 	const options = () => (panel ? Array.from(panel.querySelectorAll<HTMLElement>('[role="menuitem"]')) : []);
 
 	function close(returnFocus = true) {
@@ -121,12 +111,11 @@
 
 	$effect(() => {
 		if (!open || !panel || !button) return;
-		const below = floor(button.getBoundingClientRect().bottom) - button.getBoundingClientRect().bottom - GAP;
-		const above = button.getBoundingClientRect().top - GAP;
-		const height = panel.getBoundingClientRect().height;
-		up = height > below && above > below;
+		const trigger = button.getBoundingClientRect();
+		const size = panel.getBoundingClientRect();
+		up = opensUp(trigger, size.height, GAP);
 		// Aligned to the trigger's right edge; to its left edge when that would leave the screen.
-		start = !center && button.getBoundingClientRect().right - panel.getBoundingClientRect().width < 0;
+		start = !center && trigger.right - size.width < 0;
 		options()[0]?.focus();
 	});
 
