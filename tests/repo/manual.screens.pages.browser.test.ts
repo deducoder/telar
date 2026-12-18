@@ -28,7 +28,7 @@ const framed: Record<string, { title: string; rules: Record<string, string[]> }>
 	'screens-and-order': {
 		title: 'Screens and order',
 		rules: {
-			kinds: ['¿Regresas o vuelves?', 'Máximo dos niveles', 'La dirección no decide'],
+			kinds: ['¿Regresas o vuelves?', 'Una fila abre una hoja', 'La dirección no decide', 'Cambiar de pestaña', 'Una tarea encima', 'Un paso más adentro'],
 			notices: ['Según su alcance', 'Los controles no se mueven', 'El aviso no repite', 'Un aviso nunca flota', 'Un tema, un lugar'],
 			order: ['Order by work', 'Group by object', 'Declared order', 'Tabs', 'What configures a place'],
 			settings: ['Donde cambia algo', 'Un solo renglón', 'Listas como sección', 'Solo switches, sin Guardar']
@@ -135,11 +135,11 @@ describe('the minimums and the labels of Accessibility (TELAR-281)', () => {
 
 describe('the kinds of surface and the order of Screens and order (TELAR-281)', () => {
 	for (const mode of ['light', 'dark'] as Mode[]) {
-		it(`shows a screen, a sheet and a dialog on a block each, with its drawing in the colors of the theme (${mode})`, async () => {
+		it(`shows a page, a sheet, a section and a dialog on a block each, with its drawing in the colors of the theme (${mode})`, async () => {
 			const page = await read('screens-and-order', mode);
 			try {
 				const found = await blocks(page, 'article[data-kind]');
-				expect(found.map((one) => one.title)).toEqual(['Screen', 'Sheet', 'Dialog']);
+				expect(found.map((one) => one.title)).toEqual(['Page', 'Sheet', 'Section', 'Dialog']);
 				for (const one of found) expect(one.text.length, one.title).toBeGreaterThan(60);
 				// The main action of each drawing is painted in the accent of the theme the page is open in
 				const actions = await page.raw.$$eval('article[data-kind] svg .action', (nodes) =>
@@ -152,12 +152,35 @@ describe('the kinds of surface and the order of Screens and order (TELAR-281)', 
 						return getComputedStyle(node).fill === accent;
 					})
 				);
-				expect(actions).toEqual([true, true, true]);
+				expect(actions).toEqual([true, true, true, true]);
 			} finally {
 				await page.close();
 			}
 		}, 60000);
 	}
+
+	it('defines each piece for the person who uses the app and what each of the three movements means (TELAR-459)', async () => {
+		const page = await read('screens-and-order');
+		try {
+			const kinds = Object.fromEntries((await blocks(page, 'article[data-kind]')).map((one) => [one.title, one.text]));
+			expect(kinds.Page).toContain('Un lugar principal de la app');
+			expect(kinds.Page).toContain('desde la barra de pestañas en el teléfono o desde la navegación lateral en la computadora');
+			expect(kinds.Sheet).toContain('Una tarea sobre el lugar donde estás');
+			expect(kinds.Sheet).toContain('el lugar se sigue viendo detrás y, al cerrarla, sigues donde estabas');
+			expect(kinds.Section).toContain('Un paso dentro de la tarea de una hoja');
+			expect(kinds.Dialog).toContain('Una pregunta que detiene todo');
+			const rules = Object.fromEntries((await blocks(page, 'section[data-section="kinds"] ol.rules > li')).map((one) => [one.title, one.text]));
+			expect(rules['Una fila abre una hoja']).toContain('Una fila nunca abre una página: abre una hoja');
+			expect(rules['Cambiar de pestaña']).toContain('un paso corto de lado');
+			expect(rules['Una tarea encima']).toContain('sube desde abajo');
+			expect(rules['Un paso más adentro']).toContain('desliza desde la derecha');
+			// The rule of three levels that made a page of a deep sheet no longer stands
+			expect(await textOf(page, 'section[data-section="kinds"]')).not.toContain('ya es pantalla');
+			expect(await page.raw.textContent('section[data-section="kinds"] > h2')).toBe('Page, sheet, section or dialog');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 
 	it('tells once what the rules said twice, and links to Screen flows', async () => {
 		const page = await read('screens-and-order');

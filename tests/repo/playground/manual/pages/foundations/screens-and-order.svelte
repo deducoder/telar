@@ -9,9 +9,10 @@
 	import Modes from '../../Modes.svelte';
 
 	const kinds = [
-		{ key: 'screen', name: 'Screen', text: 'Un lugar. A él se vuelve y lo que guarda sigue ahí. Va en la tab bar o cuelga de un lugar con regresar.' },
-		{ key: 'sheet', name: 'Sheet', text: 'Una tarea encima de un lugar. Termina y te deja donde estabas. Una sola acción principal; nunca otra hoja encima.' },
-		{ key: 'dialog', name: 'Dialog', text: 'Una pregunta que hay que contestar antes de seguir, como confirmar algo que no se deshace.' }
+		{ key: 'page', name: 'Page', text: 'Un lugar principal de la app. Se llega a él desde la barra de pestañas en el teléfono o desde la navegación lateral en la computadora. A él se vuelve y lo que guarda sigue ahí.' },
+		{ key: 'sheet', name: 'Sheet', text: 'Una tarea sobre el lugar donde estás: el lugar se sigue viendo detrás y, al cerrarla, sigues donde estabas. Una sola acción principal; nunca otra hoja encima.' },
+		{ key: 'section', name: 'Section', text: 'Un paso dentro de la tarea de una hoja. Ocupa la misma hoja y su flecha regresa al paso anterior, sin cerrar la tarea.' },
+		{ key: 'dialog', name: 'Dialog', text: 'Una pregunta que detiene todo y hay que contestar antes de seguir, como confirmar algo que no se deshace.' }
 	];
 	const order = [
 		{ rule: 'Order by work', text: 'Primero lo que espera una acción ahora, luego lo que se usa seguido, luego la configuración y, al final y plegado, lo que se consulta poco (04c Disclosure). Lo destructivo vive en el menú.' },
@@ -26,8 +27,8 @@
 {#snippet drawing(kind: string)}
 	<svg class="mini" viewBox="0 0 120 90" aria-hidden="true">
 		<!-- Under a sheet or a dialog, the rest of the phone is behind the veil -->
-		<rect class={kind === 'screen' ? 'surface' : 'veil'} x="38" y="6" width="44" height="78" rx="9" />
-		{#if kind === 'screen'}
+		<rect class={kind === 'page' ? 'surface' : 'veil'} x="38" y="6" width="44" height="78" rx="9" />
+		{#if kind === 'page'}
 			<rect class="title" x="45" y="16" width="22" height="5" rx="2.5" />
 			<rect class="row" x="45" y="28" width="30" height="12" rx="4" />
 			<rect class="row" x="45" y="44" width="30" height="12" rx="4" />
@@ -35,6 +36,13 @@
 		{:else if kind === 'sheet'}
 			<path class="surface" d="M38 46a9 9 0 0 1 9-9h26a9 9 0 0 1 9 9v29a9 9 0 0 1-9 9H47a9 9 0 0 1-9-9z" />
 			<rect class="title" x="45" y="47" width="22" height="5" rx="2.5" />
+			<rect class="action" x="45" y="72" width="30" height="6" rx="3" />
+		{:else if kind === 'section'}
+			<!-- The same sheet, a step further in: its arrow back stands before its title -->
+			<path class="surface" d="M38 46a9 9 0 0 1 9-9h26a9 9 0 0 1 9 9v29a9 9 0 0 1-9 9H47a9 9 0 0 1-9-9z" />
+			<path class="back" d="M48 46l-3 3 3 3" />
+			<rect class="title" x="52" y="47" width="18" height="5" rx="2.5" />
+			<rect class="row" x="45" y="57" width="30" height="8" rx="3" />
 			<rect class="action" x="45" y="72" width="30" height="6" rx="3" />
 		{:else}
 			<rect class="surface" x="43" y="29" width="34" height="32" rx="8" />
@@ -44,9 +52,9 @@
 	</svg>
 {/snippet}
 
-<FoundationPage lede="Qué es cada pieza de un producto (pantalla, hoja o diálogo), dónde van sus avisos y en qué orden va lo que muestra una pantalla. Las reglas se probaron contra las pantallas de un producto real antes de decidirlas.">
+<FoundationPage lede="Qué es cada pieza de un producto para quien lo usa (página, hoja, sección o diálogo), dónde van sus avisos y en qué orden va lo que muestra una pantalla. Las reglas se probaron contra las pantallas de un producto real antes de decidirlas.">
 	<section data-section="kinds">
-		<h2>Screen, sheet or dialog</h2>
+		<h2>Page, sheet, section or dialog</h2>
 		<div class="grid">
 			{#each kinds as one (one.key)}
 				<article class="card" data-kind={one.key}>
@@ -56,9 +64,12 @@
 			{/each}
 		</div>
 		<ol class="rules">
-			<li><b>¿Regresas o vuelves?</b><span>Si al terminar regresas a donde estabas, es hoja. Si es un lugar al que se vuelve, es pantalla.</span></li>
-			<li><b>Máximo dos niveles</b><span>Más de dos niveles de profundidad (una hoja que abre algo que abre algo más) ya es pantalla, con sus partes como hojas desde ella.</span></li>
-			<li><b>La dirección no decide</b><span>La dirección no decide: una hoja también puede tener su propia dirección, para el botón de atrás y para compartir.</span></li>
+			<li><b>¿Regresas o vuelves?</b><span>Si al terminar regresas a donde estabas, es hoja. Si es un lugar principal al que se vuelve, es página.</span></li>
+			<li><b>Una fila abre una hoja</b><span>Una fila nunca abre una página: abre una hoja. Lo que sigue dentro de ella son secciones, hasta dos niveles debajo de la hoja, con una confirmación encima si hace falta (Sheets, A row opens a sheet).</span></li>
+			<li><b>La dirección no decide</b><span>La dirección no decide: una hoja también puede tener su propia dirección, para el botón de atrás y para compartir, y abrirse desde varios lugares sin dejar de ser hoja.</span></li>
+			<li><b>Cambiar de pestaña</b><span>Cambiar de pestaña es un paso corto de lado: vas a otro lugar del mismo nivel, y la barra se queda donde está.</span></li>
+			<li><b>Una tarea encima</b><span>Una tarea encima sube desde abajo: la hoja llega sobre el lugar, que se sigue viendo detrás, y al cerrarla baja por donde llegó.</span></li>
+			<li><b>Un paso más adentro</b><span>Un paso más adentro de la tarea desliza desde la derecha, dentro de la misma hoja; al regresar, sale por la derecha.</span></li>
 		</ol>
 		<See items={[{ what: 'Las pantallas de un mismo flujo', path: 'foundations/screen-flows', where: 'Screen flows' }]} />
 	</section>
@@ -122,6 +133,13 @@
 	}
 	.row {
 		fill: var(--line);
+	}
+	.back {
+		fill: none;
+		stroke: var(--text);
+		stroke-width: 1.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 	.action {
 		fill: var(--accent);
