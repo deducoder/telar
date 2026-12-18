@@ -78,3 +78,43 @@ describe('the sheet while a section shows', () => {
 		}
 	});
 });
+
+describe('the focus of a section opened without the keyboard (TELAR-460)', () => {
+	const ring = (page: Page) =>
+		page.raw.evaluate(() => {
+			const active = document.activeElement as HTMLElement;
+			const style = getComputedStyle(active);
+			// A row draws its ring inside it, as a shadow; a button draws it as an outline
+			return { id: active.id, ring: (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0) || style.boxShadow !== 'none' };
+		});
+
+	it('focuses the first row of a section opened from code with no ring, and the ring shows with the first key', async () => {
+		const page = await openFixture('SectionFocusFixture', { ...phone, props: { load: 'yes' } });
+		try {
+			await goes(page, 'Avisos');
+			await settle(page);
+			await page.raw.waitForFunction(() => document.activeElement?.id === 'first');
+			expect(await ring(page)).toEqual({ id: 'first', ring: false });
+			await page.raw.keyboard.press('Shift');
+			expect(await ring(page)).toEqual({ id: 'first', ring: true });
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('shows the ring from the start on a section opened with the keyboard', async () => {
+		const page = await openFixture('SectionFocusFixture', { width: 360, height: 760 });
+		try {
+			await page.raw.click('#open');
+			await settle(page);
+			await page.raw.focus('#open-section');
+			await page.raw.keyboard.press('Enter');
+			await goes(page, 'Avisos');
+			await settle(page);
+			await page.raw.waitForFunction(() => document.activeElement?.id === 'first');
+			expect(await ring(page)).toEqual({ id: 'first', ring: true });
+		} finally {
+			await page.close();
+		}
+	});
+});

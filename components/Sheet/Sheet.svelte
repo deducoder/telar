@@ -416,7 +416,11 @@
 						body.tabIndex = -1;
 						body.setAttribute('data-quiet', '');
 						body.focus({ preventScroll: true });
-					} else first?.focus({ preventScroll: true });
+					} else if (first) {
+						first.focus({ preventScroll: true });
+						// As in a layer: a control focused by script shows no ring until a key is pressed.
+						if (!byKeyboard()) first.setAttribute('data-quiet', '');
+					}
 				}
 			});
 		});

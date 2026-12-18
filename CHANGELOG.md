@@ -22,6 +22,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- Una sección abierta sin el teclado enfoca su primer control sin anillo, como una capa, y el anillo aparece con la primera tecla.
+  - Antes: abierta desde código, por ejemplo desde la dirección de la página, su primera fila o botón mostraba el anillo de foco; y las filas (`t-dl-row`, `a.t-row`, `t-row--open`, `t-line` con casilla) lo mostraban aunque llevaran `data-quiet`, porque su anillo es una sombra y `data-quiet` solo quitaba el contorno.
+  - Después: el primer control lleva `data-quiet` mientras no se presione una tecla, y las filas no dibujan su anillo con `data-quiet`.
+  - Revisa: una fila o botón del producto con su propio anillo como sombra que deba callarse igual cuando lo enfoca una capa.
 - La flecha al final de una fila suelta (`t-row`) mide 20, como la de una fila de un grupo.
   - Antes: medía 24, y sobre un grupo de filas las dos flechas se veían distintas.
   - Después: mide 20 × 20 y queda en la misma columna que las flechas de un grupo.
