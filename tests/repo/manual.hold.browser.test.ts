@@ -51,6 +51,10 @@ describe('holding the links of the manual', () => {
 			expect(text).toContain('data-hold="menu"');
 			expect(text).toContain('data-hold="none"');
 			expect(text).toContain('Si no lleva a otra dirección, es un botón');
+			expect(text).toContain('Nada de la app abre el menú del navegador');
+			expect(text).toContain('ninguna pieza con forma lo abre, aunque salga de la app');
+			expect(text).toContain('Solo un enlace de texto que sale de la app lo conserva');
+			expect(text).not.toContain('Lo que se querría copiar, compartir o abrir aparte lo conserva');
 		} finally {
 			await page.close();
 		}
