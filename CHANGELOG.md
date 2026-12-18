@@ -26,6 +26,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: abierta desde código, por ejemplo desde la dirección de la página, su primera fila o botón mostraba el anillo de foco; y las filas (`t-dl-row`, `a.t-row`, `t-row--open`, `t-line` con casilla) lo mostraban aunque llevaran `data-quiet`, porque su anillo es una sombra y `data-quiet` solo quitaba el contorno.
   - Después: el primer control lleva `data-quiet` mientras no se presione una tecla, y las filas no dibujan su anillo con `data-quiet`.
   - Revisa: una fila o botón del producto con su propio anillo como sombra que deba callarse igual cuando lo enfoca una capa.
+- En una pantalla con pestañas, lo que toma el foco al pie del contenido queda arriba de la barra.
+  - Antes: con Tab, o cuando el formulario lleva el foco al campo que falló, el navegador lo traía hasta el borde de abajo de la ventana, debajo de la barra de pestañas o de la de resumen.
+  - Después: la página deja abajo el lugar de las barras y 32 más para la línea de error (`scroll-padding-bottom` en `html`), con la barra en su altura más baja y en la más alta.
+  - Revisa: un `scroll-padding` propio del producto en `html` en una pantalla con pestañas, que ahora pesa más.
 - La flecha al final de una fila suelta (`t-row`) mide 20, como la de una fila de un grupo.
   - Antes: medía 24, y sobre un grupo de filas las dos flechas se veían distintas.
   - Después: mide 20 × 20 y queda en la misma columna que las flechas de un grupo.
