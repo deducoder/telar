@@ -22,6 +22,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- Tocar el velo de una hoja cierra la hoja completa desde cualquier sección.
+  - Antes: con una sección abierta, el velo regresaba un paso, como la flecha y Escape, y salir de una hoja con dos secciones pedía tocarlo tres veces.
+  - Después: cierra la hoja con sus secciones, como jalarla hacia abajo: pregunta antes si ella o una sección tienen cambios sin guardar, y no cierra mientras guarda. La flecha y Escape siguen regresando un paso. `beforeclose` de `Layer` recibe de dónde viene el cierre (`veil` o `escape`).
+  - Revisa: las hojas con secciones del producto, sobre todo lo que su `onclose` hace al cerrar desde una sección.
 - La flecha al final de una fila suelta (`t-row`) mide 20, como la de una fila de un grupo.
   - Antes: medía 24, y sobre un grupo de filas las dos flechas se veían distintas.
   - Después: mide 20 × 20 y queda en la misma columna que las flechas de un grupo.

@@ -21,8 +21,8 @@ interface Props {
      * the bar would take the veil.
      */
     floor?: boolean;
-    /** Return `false` to keep the layer open when someone tries to close it. */
-    beforeclose?: () => boolean;
+    /** Return `false` to keep the layer open when someone tries to close it: with a tap on the veil or with Escape. */
+    beforeclose?: (by: 'veil' | 'escape') => boolean;
     from?: 'right';
     /**
      * `sheet` rises from below on a phone and fades up on desktop, as 05b Sheets sets it; `panel` always fades up,

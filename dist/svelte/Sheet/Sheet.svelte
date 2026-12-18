@@ -653,14 +653,14 @@
 		if (!stays) finish();
 	}
 
-	/** The arrow, the veil and Escape: with a section on top they go back one step, otherwise the sheet closes. */
+	/** The arrow and Escape: with a section on top they go back one step, otherwise the sheet closes. */
 	function dismiss() {
 		if (top) top.back();
 		else attempt();
 	}
 
-	/** A pull down hides: the whole sheet closes from any section, unless it or a section is busy, and asks first when it or a
-	 * section has unsaved changes. */
+	/** A pull down and the veil hide: the whole sheet closes from any section, unless it or a section is busy, and asks first when
+	 * it or a section has unsaved changes. */
 	const sectionBusy = () => held.some((one) => one.busy);
 	const unsaved = $derived(dirty || held.some((one) => one.dirty));
 	function hide() {
@@ -1227,10 +1227,12 @@
 	veilStyle={lift && !desktop ? `bottom:${lift}px` : undefined}
 	floor={stage && !settled && shift === undefined}
 	from={section ? 'right' : undefined}
-	beforeclose={() => {
-		// The veil and Escape do what the arrow does: with a section on top they go back one step, they do not close the sheet.
+	beforeclose={(by) => {
+		// With a section on top, Escape does what the arrow does and goes back one step; the veil closes the whole sheet, as a pull
+		// down does: it asks first when something is unsaved and waits while something is saved.
 		if (top) {
-			dismiss();
+			if (by === 'veil') hide();
+			else dismiss();
 			return false;
 		}
 		if (busy) return false;
