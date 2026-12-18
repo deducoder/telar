@@ -50,6 +50,34 @@ const inside = (page: FixturePage, id: string) =>
 		return { left, right, middle: (left + right) / 2, opacity: Number(style.opacity), scale: style.scale };
 	}, id);
 
+/** Watches the action of a line while it leaves: what the line looked like when the action lost its fill, and whether it was removed by then. */
+const watchLeave = (page: FixturePage, id: string) =>
+	page.raw.evaluate((id) => {
+		const act = document.getElementById(id)!.closest('.t-swipe')!.querySelector<HTMLElement>('.t-swipe-act')!;
+		const w = window as unknown as { __removed: string[]; __leave?: unknown };
+		const root = act.closest('.t-swipe')!;
+		new MutationObserver((_, watch) => {
+			if (!act.classList.contains('is-gone')) return;
+			watch.disconnect();
+			// What is seen when it starts to lose its color
+			const box = root.getBoundingClientRect();
+			const cut = /calc\(100% - ([\d.]+)px\)/.exec(getComputedStyle(act).clipPath);
+			const icon = act.querySelector('.t-swipe-in')!.getBoundingClientRect();
+			const atGone = { card: root.querySelector('.t-swipe-card')!.getBoundingClientRect().right - box.left, seen: cut ? Math.min(Number(cut[1]), box.width) : 0, width: box.width, icon: (icon.left + icon.right) / 2, middle: box.left + box.width / 2 };
+			const removedWhenGone = w.__removed.length;
+			// Where it goes: a line read with no transition, before the product takes its place
+			const inner = act.querySelector<HTMLElement>('.t-swipe-in')!;
+			for (const one of [act, inner]) one.style.transition = 'none';
+			const style = getComputedStyle(act);
+			w.__leave = { atGone, removedWhenGone, background: style.backgroundColor, outline: style.outlineStyle, icon: getComputedStyle(inner).opacity };
+			for (const one of [act, inner]) one.style.transition = '';
+		}).observe(act, { attributes: true, attributeFilter: ['class'] });
+	}, id);
+const leaveOf = (page: FixturePage) => page.raw.waitForFunction(() => (window as unknown as { __leave?: unknown }).__leave).then((handle) => handle.jsonValue());
+
+/** Waits until the line has left and the product was told. */
+const gone = (page: FixturePage, count = 1) => page.raw.waitForFunction((count) => (window as unknown as { __removed: string[] }).__removed.length >= count, count, { polling: 20 });
+
 /** Lets what follows the finger in a short slide of its own reach it. */
 const breathe = (page: FixturePage) => page.raw.waitForTimeout(300);
 
@@ -126,6 +154,7 @@ describe('a line of an order slid aside to remove it', () => {
 			expect(wide).toBeGreaterThan(160);
 			expect(Math.round((await inside(page, 'one')).middle)).toBe(Math.round(one.box.right - wide / 2));
 			await finger.up();
+			await gone(page);
 			expect(await removed(page)).toEqual(['one']);
 			// Let go of a stretch that does not remove: it goes back to the middle of the 88 with it
 			await settle(page);
@@ -179,10 +208,19 @@ describe('a line of an order slid aside to remove it', () => {
 		}
 	});
 
-	it('is removed when let go past half of its card', async () => {
+	it('leaves when let go past half of its card: the card goes out whole, the action fills the line with the trash in its middle, then loses its fill for a dashed line, and only then the line is removed', async () => {
 		const page = await open();
 		try {
+			await watchLeave(page, 'one');
 			await slide(page, 'one', -320);
+			expect(await removed(page)).toEqual([]);
+			await gone(page);
+			const leave = (await leaveOf(page)) as { atGone: { card: number; seen: number; width: number; icon: number; middle: number } };
+			// When it starts to lose its color the card is out and the action fills the line, with the trash in its middle
+			expect(leave.atGone.card).toBeLessThanOrEqual(0);
+			expect(Math.abs(leave.atGone.seen - leave.atGone.width)).toBeLessThanOrEqual(1);
+			expect(Math.abs(leave.atGone.icon - leave.atGone.middle)).toBeLessThanOrEqual(2);
+			expect(leave).toMatchObject({ removedWhenGone: 0, background: 'rgba(0, 0, 0, 0)', outline: 'dashed', icon: '0' });
 			expect(await removed(page)).toEqual(['one']);
 		} finally {
 			await page.close();
@@ -196,7 +234,11 @@ describe('a line of an order slid aside to remove it', () => {
 			await settle(page);
 			const act = await inside(page, 'two');
 			const line = await page.rect('#two');
+			await watchLeave(page, 'two');
 			await page.raw.touchscreen.tap(act.middle, line.top + line.height / 2);
+			expect(await removed(page)).toEqual([]);
+			await gone(page);
+			expect(await leaveOf(page)).toMatchObject({ removedWhenGone: 0, background: 'rgba(0, 0, 0, 0)', outline: 'dashed', icon: '0' });
 			expect(await removed(page)).toEqual(['two']);
 		} finally {
 			await page.close();
@@ -268,6 +310,7 @@ describe('a line of an order slid aside to remove it', () => {
 			await settle(page);
 			expect((await place(page, 'three')).shift).toBe(-96);
 			await page.raw.keyboard.press('Enter');
+			await gone(page);
 			expect(await removed(page)).toEqual(['three']);
 		} finally {
 			await page.close();
@@ -338,6 +381,61 @@ describe('a line of an order slid aside to remove it', () => {
 				return document.elementFromPoint(left + 50, top + 20)?.id;
 			}, line);
 			expect(over).toBe('bar');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('keeps leaving when its action takes the focus or a finger while it leaves', async () => {
+		const page = await open();
+		try {
+			const box = await page.rect('#cards > .t-swipe:first-child');
+			await watchLeave(page, 'one');
+			await slide(page, 'one', -320);
+			await page.raw.evaluate(() => (document.querySelector('#cards > .t-swipe:first-child .t-swipe-act') as HTMLElement).focus());
+			await page.raw.touchscreen.tap(box.left + box.width / 2, box.top + box.height / 2);
+			await gone(page);
+			// When it loses its color the card is still out, not back half open
+			const leave = (await leaveOf(page)) as { atGone: { card: number } };
+			expect(leave.atGone.card).toBeLessThanOrEqual(0);
+			expect(await removed(page)).toEqual(['one']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('comes back to its place when the product does not take the line away', async () => {
+		const page = await openFixture('SwipeRemoveFixture', { ...phone, props: { remove: 'keep' } });
+		try {
+			await slide(page, 'one', -320);
+			await gone(page);
+			await page.raw.waitForFunction(() => !document.querySelector('#cards .t-swipe-act.is-gone'), undefined, { polling: 20 });
+			await settle(page);
+			expect((await place(page, 'one')).shift).toBe(0);
+			expect(await seen(page, 'one')).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is removed at once with less motion', async () => {
+		const page = await open({ reducedMotion: true });
+		try {
+			await slide(page, 'one', -320);
+			expect(await removed(page)).toEqual(['one']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('hands its place to the removed place of the line where the action was seen last, as tall and in the same place', async () => {
+		const page = await openFixture('SwipeToPlaceFixture', phone);
+		try {
+			const box = await page.rect('#cards > .t-swipe:first-child');
+			await slide(page, 'one', -320);
+			await page.raw.waitForSelector('#cards .t-removed');
+			const place = await page.rect('#cards .t-removed');
+			expect([place.left, place.top, place.width, place.height]).toEqual([box.left, box.top, box.width, box.height]);
 		} finally {
 			await page.close();
 		}

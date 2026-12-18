@@ -285,6 +285,27 @@ describe('RemovedPlace', () => {
 			for (let i = 1; i <= 12; i++) await finger.move({ x: from.x - (320 * i) / 12, y: from.y });
 			await finger.up();
 		}
+		/** What runs on the place of a line in the frame it appears: its own transforms and fills, what was removed and Deshacer. */
+		const whenItAppears = (page: FixturePage) =>
+			page.raw.evaluate(() => {
+				const w = window as unknown as { __appear?: unknown };
+				const list = document.getElementById('cards')!;
+				new MutationObserver((_, watch) => {
+					const place = list.querySelector('.t-removed');
+					if (!place) return;
+					watch.disconnect();
+					requestAnimationFrame(() => {
+						const frames = (el: Element) => el.getAnimations().map((a) => (a.effect as KeyframeEffect).getKeyframes());
+						w.__appear = {
+							place: frames(place).map((keys) => keys.map((k) => k.transform ?? (k.backgroundColor ? 'fill' : `opacity ${k.opacity}`))),
+							parts: [...place.querySelectorAll(':scope > .t-img, :scope > .t-li-b')].map((part) => frames(part).map((keys) => keys.map((k) => k.opacity))),
+							undo: frames(place.querySelector('.t-removed-undo')!).map((keys) => keys.map((k) => k.transform)),
+							undoEasing: place.querySelector('.t-removed-undo')!.getAnimations().map((a) => a.effect!.getTiming().easing)
+						};
+					});
+				}).observe(list, { childList: true });
+			});
+		const appeared = (page: FixturePage) => page.raw.waitForFunction(() => (window as unknown as { __appear?: unknown }).__appear).then((handle) => handle.jsonValue());
 		const height = (page: FixturePage, selector: string) => page.raw.evaluate((selector) => document.querySelector(selector)!.getBoundingClientRect().height, selector);
 		const linesOf = (page: FixturePage, selector: string) =>
 			page.raw.evaluate((selector) => [...document.querySelectorAll(`${selector} .t-li-t > *`)].map((text) => Math.round(text.getBoundingClientRect().height / parseFloat(getComputedStyle(text).lineHeight))), selector);
@@ -309,13 +330,9 @@ describe('RemovedPlace', () => {
 		it('does not sink nor lose a fill after a swipe: what was removed comes in dimmed and Deshacer comes in with the spring', async () => {
 			const page = await openFixture('SwipeToPlaceFixture', phone);
 			try {
+				await whenItAppears(page);
 				await slideAway(page, 'one');
-				await page.raw.waitForSelector('#cards .t-removed');
-				expect(await transforms(page, '#cards .t-removed')).toEqual([]);
-				expect(await page.raw.evaluate(() => document.querySelector('#cards .t-removed')!.getAnimations().some((a) => (a.effect as KeyframeEffect).getKeyframes().some((k) => k.backgroundColor)))).toBe(false);
-				const parts = await page.raw.evaluate(() => [...document.querySelectorAll('#cards .t-removed > .t-img, #cards .t-removed > .t-li-b')].map((part) => part.getAnimations().map((a) => (a.effect as KeyframeEffect).getKeyframes().map((k) => k.opacity))));
-				expect(parts).toEqual([[['0', '0.4']], [['0', '0.4']]]);
-				expect(await transforms(page, '#cards .t-removed-undo')).toEqual([{ frames: ['translateX(8px)', 'none'], easing: expect.stringMatching(/^linear\(/) }]);
+				expect(await appeared(page)).toEqual({ place: [], parts: [[['0', '0.4']], [['0', '0.4']]], undo: [['translateX(8px)', 'none']], undoEasing: [expect.stringMatching(/^linear\(/)] });
 			} finally {
 				await page.close();
 			}
@@ -375,10 +392,11 @@ describe('RemovedPlace', () => {
 		it('only fades with less motion', async () => {
 			const page = await openFixture('SwipeToPlaceFixture', { ...phone, reducedMotion: true });
 			try {
+				await whenItAppears(page);
 				await slideAway(page, 'one');
-				await page.raw.waitForSelector('#cards .t-removed');
-				expect(await transforms(page, '#cards .t-removed')).toEqual([]);
-				expect(await transforms(page, '#cards .t-removed-undo')).toEqual([]);
+				const seen = (await appeared(page)) as { place: string[][]; undo: string[][] };
+				expect(seen.place.flat().filter((frame) => !frame.startsWith('opacity'))).toEqual([]);
+				expect(seen.undo).toEqual([]);
 			} finally {
 				await page.close();
 			}
