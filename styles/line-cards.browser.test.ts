@@ -58,5 +58,55 @@ for (const theme of ['light', 'dark'] as const) {
 				await page.close();
 			}
 		});
+
+		it('leaves in the place of a removed line its same height, with Deshacer at the right and its text cut to the lines it had', async () => {
+			const page = await openFixture('LineCardsFixture', { ...phone, theme });
+			try {
+				const read = await page.raw.evaluate(() =>
+					['a', 'b', 'c'].map((id) => {
+						const line = document.getElementById(id)!;
+						const place = document.getElementById(`${id}-place`)!;
+						const lines = (name: Element) => Math.round(name.getBoundingClientRect().height / parseFloat(getComputedStyle(name).lineHeight));
+						// What RemovedPlace does when it appears: it counts the lines of each text with the width it had in the line
+						place.classList.add('is-counting');
+						const texts = [...place.querySelectorAll<HTMLElement>('.t-li-t > *')].map((text) => [text, lines(text)] as const);
+						place.classList.remove('is-counting');
+						for (const [text, count] of texts) text.style.setProperty('--t-lines', String(count));
+						const counted = texts[0][1];
+						const box = place.getBoundingClientRect();
+						const undo = place.querySelector('.t-removed-undo')!.getBoundingClientRect();
+						const small = place.querySelector('.t-li-t > small');
+						return {
+							line: line.getBoundingClientRect().height,
+							place: box.height,
+							background: getComputedStyle(place).backgroundColor,
+							undoRight: box.right - undo.right,
+							undoMiddle: (undo.top + undo.bottom) / 2 - (box.top + box.bottom) / 2,
+							textToUndo: undo.left - place.querySelector('.t-li-b')!.getBoundingClientRect().right,
+							price: getComputedStyle(place.querySelector('.t-li-p')!).display,
+							nameLines: [lines(line.querySelector('.t-li-t > span')!), counted, lines(place.querySelector('.t-li-t > span')!)],
+							smallLines: small ? [lines(line.querySelector('.t-li-t > small')!), lines(small)] : [1, 1],
+							thumb: [line.querySelector('.t-img')!.getBoundingClientRect().top - line.getBoundingClientRect().top, place.querySelector('.t-img')!.getBoundingClientRect().top - box.top]
+						};
+					})
+				);
+				// The long name and the long detail really take more than one line in their line
+				expect(read[2].nameLines[0]).toBeGreaterThan(1);
+				expect(read[2].smallLines[0]).toBeGreaterThan(1);
+				for (const one of read) {
+					expect(Math.abs(one.place - one.line)).toBeLessThanOrEqual(0.5);
+					expect(one.background).toBe('rgba(0, 0, 0, 0)');
+					expect(one.undoRight).toBe(16);
+					expect(Math.abs(one.undoMiddle)).toBeLessThanOrEqual(0.5);
+					expect(one.textToUndo).toBe(12);
+					expect(one.price).toBe('none');
+					expect(new Set(one.nameLines).size).toBe(1);
+					expect(one.smallLines[1]).toBe(one.smallLines[0]);
+					expect(one.thumb[1]).toBe(one.thumb[0]);
+				}
+			} finally {
+				await page.close();
+			}
+		});
 	});
 }
