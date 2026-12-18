@@ -134,6 +134,7 @@
 	"t-help": "public",
 	"t-help--center": "internal",
 	"t-help--error": "public",
+	"t-holdmenu": "internal",
 	"t-icircle": "public",
 	"t-ico": "public",
 	"t-ico--20": "public",

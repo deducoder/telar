@@ -1,0 +1,25 @@
+# HoldMenu
+
+El menú de Telar que se abre al mantener con el dedo un enlace que sale de la app (otro sitio, un teléfono o un correo): marca la pieza con su presionado y abre junto a ella, abajo o arriba según quepa, Abrir, Copiar enlace y Compartir. El producto lo pone una sola vez en la raíz de su app y atiende todos los enlaces de la página; los de la app, los que el producto deja con `data-hold="menu"` y el clic derecho de una computadora no lo abren.
+
+## Props
+
+| Prop | Tipo | Por omisión | |
+|---|---|---|---|
+| `openLabel` | `string` | obligatorio | La opción que lleva a donde va el enlace. |
+| `copyLabel` | `string` | obligatorio | La opción que copia la dirección del enlace. |
+| `shareLabel` | `string` | obligatorio | La opción que abre la hoja de compartir del teléfono; no se muestra en uno que no la tiene. |
+| `label` | `string` | obligatorio | El nombre del menú para el lector de pantalla. |
+
+## Internal pieces
+
+- `hold-menu`: decide qué enlace sale de la app, qué se copia de él y cuánto se mantiene el dedo antes de abrir el menú
+- `shared/floor`: mide el lugar que queda bajo la pieza hasta la primera barra fija de la pantalla
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+
+## Tests
+
+| Archivo | Qué prueba |
+|---|---|
+| `tests/hold-menu.test.ts` | qué enlace sale de la app y qué se copia de un enlace, un teléfono y un correo (jsdom) |
+| `tests/HoldMenu.browser.test.ts` | que se abre junto a una fila, una tarjeta, un botón y un enlace de texto que salen de la app, con la pieza presionada, y que un toque corto, un dedo que se mueve, un enlace de la app, uno que el producto dejó con el menú del navegador y el clic derecho no lo abren |

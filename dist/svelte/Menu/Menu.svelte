@@ -2,6 +2,7 @@
 	import '../shared/hold.js';
 	import type { Snippet } from 'svelte';
 	import { tick } from 'svelte';
+	import { floor } from '../shared/floor';
 
 	interface Item {
 		value: string;
@@ -46,17 +47,6 @@
 	let start = $state(false);
 
 	const GAP = 8;
-	// A bar fixed to the bottom of the screen ends the room below the button just as the screen does.
-	const BARS = '.t-tabbar,.t-sumbar-wrap,.t-fab-wrap';
-	function floor(from: number) {
-		let line = window.innerHeight;
-		for (const bar of document.querySelectorAll(BARS)) {
-			if (getComputedStyle(bar).position !== 'fixed') continue;
-			const top = bar.getBoundingClientRect().top;
-			if (top >= from && top < line) line = top;
-		}
-		return line;
-	}
 	const options = () => (panel ? Array.from(panel.querySelectorAll<HTMLElement>('[role="menuitem"]')) : []);
 
 	function close(returnFocus = true) {
