@@ -952,15 +952,14 @@ input.t-vh:focus-visible+.t-field .t-upload{outline:1.5px solid var(--line-stron
 
 /* Pressed for every tappable piece (canvas v130): the piece shows its own shape, the browser paints nothing */
 .telar,.telar *{-webkit-tap-highlight-color:transparent}
-/* A link of the app is held without the menu or the preview of the browser. Only a link of words that leaves the app keeps them: another
-   site, a phone or a mail. A piece with a shape never does, wherever it leads: what the browser marks is the lines of its text with corners
-   of its own, never the shape of the piece (checked on an iPhone). Held and scrolled, iOS also paints a plate around the text of a link:
-   both are needed to stop it, one alone does not. `--t-hold` is what telar/hold.js reads for the browsers that have no such property;
-   `data-hold` (`menu` or `none`) is the choice of a product for one link */
-a[href]:not([data-hold="menu"],[href^="http:"],[href^="https:"],[href^="//"],[href^="tel:"],[href^="mailto:"]),a:is(.t-btn,.t-iconbtn,.t-row,.t-card--photo,.t-card a,.t-wrow,.t-dl-row,.t-notice--action,.t-tracker,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-menu>a,.t-palette-item,.t-wallet>a,.t-seg>a):not([data-hold="menu"]),a[data-hold="none"]{--t-hold:none;-webkit-touch-callout:none}
+/* No link is held with the menu or the preview of the browser, of the app or one that leaves it: what the browser marks is the lines of its
+   text with corners of its own, never the shape of a piece, and its preview is not of Telar (checked on an iPhone). Held and scrolled, iOS
+   also paints a plate around the text of a link: both are needed to stop it, one alone does not. `--t-hold` is what telar/hold.js reads
+   for the browsers that have no such property; `data-hold="menu"` is the choice of a product to keep them on one link */
+a[href]:not([data-hold="menu"]){--t-hold:none;-webkit-touch-callout:none}
 /* On a touch screen Safari lifts a link that can be dragged with a plate of its own when it is held, so a link held without its menu is not
-   dragged there; with a mouse a row or a card is still dragged to another tab */
-@media (hover:none){a[href]:not([data-hold="menu"],[href^="http:"],[href^="https:"],[href^="//"],[href^="tel:"],[href^="mailto:"]),a:is(.t-btn,.t-iconbtn,.t-row,.t-card--photo,.t-card a,.t-wrow,.t-dl-row,.t-notice--action,.t-tracker,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-menu>a,.t-palette-item,.t-wallet>a,.t-seg>a):not([data-hold="menu"]),a[data-hold="none"]{-webkit-user-drag:none}}
+   dragged there; with a mouse a row, a card or a text link is still dragged to another tab */
+@media (hover:none){a[href]:not([data-hold="menu"]){-webkit-user-drag:none}}
 /* A control is not dragged with a mouse either; a row or a card still is, to another tab */
 a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-header a,.t-topbar-brand,.t-toc a,.t-dl-row,.t-row--locked,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item,.t-wallet>a,.t-seg>a):not([data-hold="menu"]){-webkit-user-drag:none}
 a.t-row,a.t-card--photo{color:var(--text);text-decoration:none;outline:none;transition:background-color var(--motion-fast) var(--ease-out)}

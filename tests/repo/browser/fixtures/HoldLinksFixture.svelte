@@ -47,12 +47,12 @@
 	<div data-control="a mail with the shape of a text button"><a class="t-btn t-btn--text" href="mailto:a@example.com">Write</a></div>
 
 	<!-- A link of words that leaves the app keeps its menu -->
-	<div data-content="a text link to another site"><a class="t-link" href="https://example.com/terms">Terms</a></div>
-	<div data-content="a link inside a paragraph to another site"><p>Read the <a class="t-link t-link--inline" href="https://example.com/terms">terms</a>.</p></div>
-	<div data-content="a link of the footer to another site"><footer class="t-foot"><a href="//example.com">Site</a></footer></div>
-	<div data-content="a link of the small footer to a mail"><footer class="t-minifoot"><a href="mailto:a@example.com">Write</a></footer></div>
-	<div data-content="a plain link to another site"><a href="http://example.com">Plain</a></div>
-	<div data-content="a plain link to a phone"><a href="tel:+520000000000">Phone</a></div>
+	<div data-words data-control="a text link to another site"><a class="t-link" href="https://example.com/terms">Terms</a></div>
+	<div data-words data-control="a link inside a paragraph to another site"><p>Read the <a class="t-link t-link--inline" href="https://example.com/terms">terms</a>.</p></div>
+	<div data-words data-control="a link of the footer to another site"><footer class="t-foot"><a href="//example.com">Site</a></footer></div>
+	<div data-words data-control="a link of the small footer to a mail"><footer class="t-minifoot"><a href="mailto:a@example.com">Write</a></footer></div>
+	<div data-words data-control="a plain link to another site"><a href="http://example.com">Plain</a></div>
+	<div data-words data-control="a plain link to a phone"><a href="tel:+520000000000">Phone</a></div>
 
 	<!-- What the product chose for one link -->
 	<div data-content="a tab that keeps its menu"><div class="t-tabbar" style="--tabs:2"><a href="#a" data-hold="menu">Kept</a><a id="tab-beside" href="#a">Beside</a></div></div>
