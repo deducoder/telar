@@ -79,3 +79,27 @@ describe('the Line items page of the manual shows each adjusted line as a card t
 		expect(rules).not.toMatch(/Las líneas van en un grupo, separadas por una línea/);
 	});
 });
+
+describe('the Line items page of the manual shows a line slid away that leaves its removed place', () => {
+	const section = docs.sections.find((one) => one.id === 'slide-to-remove')!;
+	const words = section.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+	const rules = docs.sections.find((one) => one.id === 'line-items-rules')!.blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])).join('\n');
+
+	it('shows lines that slide away and leave their place with Deshacer, one at a time', () => {
+		expect(section.blocks.some((block) => block.type === 'demo' && block.id === 'removed-line' && block.piece === 'RemovedPlace')).toBe(true);
+		const code = example('removed-line');
+		expect(code).toMatch(/<SwipeRemove removeName="Quitar \{line\.name\}" onremove=/);
+		expect(code).toMatch(/<RemovedPlace shape="line" swiped undoLabel="Deshacer" undoName="Deshacer quitar \{line\.name\}" removedLabel="Quitado"/);
+		expect(code).toMatch(/onundo=/);
+		expect(code).toMatch(/onclose=/);
+	});
+
+	it('says how a line leaves and becomes its place, and where Deshacer goes', () => {
+		expect(words).toMatch(/la tarjeta termina de irse a la izquierda y la acción llena la línea, con el bote en medio/);
+		expect(words).toMatch(/pierde su color y se queda su línea punteada/);
+		expect(words).toMatch(/Deshacer va a la derecha, centrado en su alto, como en el lugar de una fila/);
+		expect(words).toMatch(/cada texto se corta a los renglones que tenía en la línea/);
+		expect(rules).toMatch(/Deslizar ya confirma: no pregunta, y la línea deja su lugar con Deshacer \(<code>RemovedPlace<\/code>\)/);
+		expect(rules).not.toMatch(/ni deja lugar/);
+	});
+});
