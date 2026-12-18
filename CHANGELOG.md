@@ -26,6 +26,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: medía 24, y sobre un grupo de filas las dos flechas se veían distintas.
   - Después: mide 20 × 20 y queda en la misma columna que las flechas de un grupo.
   - Revisa: un ícono al final de una fila suelta que no sea su flecha, que también pasa a 20.
+- El enlace bajo el último campo de `FlowScreen` conserva su lugar cuando los campos van dentro de un `<form>`.
+  - Antes: dentro de un formulario el enlace perdía su margen y quedaba pegado al campo, o a 20 de él y a todo el ancho.
+  - Después: el formulario es la misma columna del contenido, con 20 entre bloques, y el enlace ocupa solo su texto a 8 del último campo, con o sin formulario.
+  - Revisa: un `<form>` dentro del contenido de una pantalla de flujo que el producto haya acomodado con su propio CSS.
 - `MultiChoice` muestra sus opciones como filas de un mismo grupo, con el cuadro a la derecha.
   - Antes: cada opción era una caja suelta (`t-choice`) con el cuadro a la izquierda, 52 de alto y 8 entre cajas; la elegida llevaba un anillo del acento.
   - Después: las opciones son filas (`t-line`) de un grupo (`t-group`), de 48 de alto y separadas por una línea, con el nombre a la izquierda y el cuadro a la derecha. La hoja que se abre con más de seis opciones las muestra igual. El `detail` de una opción va en una segunda línea, debajo de su nombre, y ya no a la derecha.
