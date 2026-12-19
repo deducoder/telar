@@ -8,9 +8,17 @@
 	import Modes from '../../foundations/Modes.svelte';
 	import Moves from '../../foundations/Moves.svelte';
 	import TokenValue from '../../foundations/TokenValue.svelte';
-	import { curves, durations, motionRows, reduced, tokens } from '../../foundations/foundations';
+	import { curves, durations, motionFamilies, motionRows, reduced, tokens } from '../../foundations/foundations';
+	import { inline } from '../../changelog';
+	import Button from '../../../../../../components/Button/Button.svelte';
+	import Menu from '../../../../../../components/Menu/Menu.svelte';
+	import Disclosure from '../../../../../../components/Disclosure/Disclosure.svelte';
+	import OptionGroup from '../../../../../../components/OptionGroup/OptionGroup.svelte';
 
 	const less = new MediaQuery('prefers-reduced-motion: reduce');
+	// The live example of Señala: a group whose indicator travels when the choice changes
+	let size = $state('m');
+	const MORE = 'M240-400q-33 0-56.5-23.5T160-480q0-33 23.5-56.5T240-560q33 0 56.5 23.5T320-480q0 33-23.5 56.5T240-400Zm240 0q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm240 0q-33 0-56.5-23.5T640-480q0-33 23.5-56.5T720-560q33 0 56.5 23.5T800-480q0 33-23.5 56.5T720-400Z';
 	const rule = reduced(tokens);
 	// The principles are the canvas'; the curves, the durations and the limits are read from the tokens
 	const principles: [string, string][] = [
@@ -45,7 +53,52 @@
 	];
 </script>
 
+{#snippet say(text: string)}{#each inline(text) as piece, i (i)}{#if 'code' in piece}<code>{piece.code}</code>{:else}{piece.text}{/if}{/each}{/snippet}
+
 <FoundationPage lede="El movimiento guía la mirada hacia la acción y mejora lo que ya está visible. Nunca agrega contenido ni se exhibe. En productos nada pasa de {tokens.motion.maxProduct.replace('ms', ' ms')}. Lo que llega frena, lo que se va acelera, y solo lo que mueve la mano rebota.">
+	<section data-families>
+		<h2>Families</h2>
+		<p>Cada pieza está en una sola familia, según cómo aparece: la familia dice cómo entra y cómo sale. Lo que hace bajo el dedo son sus momentos, que se leen después y valen igual en todas las familias.</p>
+		{#each motionFamilies as family (family.id)}
+			<section class="family" data-family={family.id}>
+				<h3>{family.n} · {family.name}</h3>
+				<p>{family.what}</p>
+				<ol class="rules" data-rules>
+					{#each family.rules as rule (rule)}
+						<li><span>{@render say(rule)}</span></li>
+					{/each}
+				</ol>
+				<div class="example" data-example>
+					{#if family.id === 'already-there'}
+						<Button variant="secondary">Presiona y mantén</Button>
+						<button type="button" class="t-swatch" style="background:var(--accent)" aria-label="Color de la marca"></button>
+					{:else if family.id === 'appears'}
+						<Menu label="Más opciones" triggerClass="t-iconbtn" items={[{ value: 'edit', label: 'Editar' }, { value: 'share', label: 'Compartir' }]}>
+							{#snippet trigger()}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={MORE} /></svg>{/snippet}
+						</Menu>
+					{:else if family.id === 'transforms'}
+						<Disclosure title="Ábrela y ciérrala">
+							<p>Lo de adentro llega entero cuando el borde ya pasó.</p>
+						</Disclosure>
+					{:else if family.id === 'points'}
+						<OptionGroup label="Tamaño" bind:value={size} options={[{ value: 's', label: 'Chico' }, { value: 'm', label: 'Mediano' }, { value: 'l', label: 'Grande' }]} />
+					{:else}
+						<span class="t-skel t-skel--line" style="width:160px"></span>
+						<Button busy busyLabel="Guardando">Guardar</Button>
+					{/if}
+				</div>
+				<table class="pieces" data-pieces>
+					<thead><tr><th>Pieza</th><th>Componente o clase</th><th>Momentos</th></tr></thead>
+					<tbody>
+						{#each family.pieces as one (one.piece)}
+							<tr><td>{one.name}{#if one.note}<small> {one.note}</small>{/if}</td><td><code>{one.piece}</code></td><td>{one.moments.length ? one.moments.join(' y ') : 'Ninguno'}</td></tr>
+						{/each}
+					</tbody>
+				</table>
+			</section>
+		{/each}
+	</section>
+
 	<section>
 		<h2>Curves</h2>
 		<p>Presiona Mover para comparar las cuatro curvas con la misma duración (<code>--motion-slide</code>, {slide.value}).</p>
@@ -125,6 +178,46 @@
 </FoundationPage>
 
 <style>
+	.family {
+		display: grid;
+		gap: 12px;
+		margin-top: 24px;
+	}
+	.family h3 {
+		margin: 0;
+		font: 400 20px/28px var(--font-title);
+	}
+	.family > p {
+		margin: 0;
+		color: var(--text-muted);
+	}
+	.example {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 16px;
+		padding: 16px;
+		border-radius: var(--radius-card);
+		background: var(--surface-2, var(--surface));
+	}
+	.example > :global(.t-disc-s) {
+		flex: 1;
+		min-width: min(100%, 280px);
+	}
+	.pieces {
+		width: 100%;
+		border-collapse: collapse;
+		font: 400 14px/20px var(--font-text);
+	}
+	.pieces :is(th, td) {
+		padding: 8px 12px 8px 0;
+		text-align: left;
+		border-bottom: 1px solid var(--line);
+		vertical-align: top;
+	}
+	.pieces small {
+		color: var(--text-muted);
+	}
 	.tokens span {
 		color: var(--text-muted);
 	}

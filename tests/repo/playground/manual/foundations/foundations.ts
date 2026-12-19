@@ -221,3 +221,133 @@ export const durations = (input: FoundationTokens) => durationNames.map((name) =
 
 /** What `prefers-reduced-motion` asks: the displacement goes to 0 and every duration to 120 ms, and the bounce goes away. */
 export const reduced = (input: FoundationTokens) => ({ move: parseFloat(input.motion.reduced.move), ms: milliseconds(input.motion.reduced.duration) });
+
+/** A shared moment of motion: what a piece does while a finger is on it, the same in every family. */
+export type MotionMoment = 'Toque' | 'Arrastre';
+
+/** A piece of Telar that moves: its name in the manual, the component or the class that draws it, and the moments it has. */
+export type MotionPiece = { name: string; piece: string; moments: MotionMoment[]; note?: string };
+
+/** A family of motion: how a piece appears. Each piece is in one family; its moments are told apart, once for all. */
+export type MotionFamily = { id: string; n: number; name: string; what: string; rules: string[]; pieces: MotionPiece[] };
+
+// The families and the moments decided for Telar (12 Motion): a family says how a piece enters and leaves, a moment what it does under a finger
+export const motionFamilies: MotionFamily[] = [
+	{
+		id: 'already-there',
+		n: 0,
+		name: 'Ya está',
+		what: 'No aparece: ya está en la pantalla. Solo se mueve en sus momentos de toque y de arrastre.',
+		rules: ['No tiene entrada ni salida propias: lo que hace lo dicen sus momentos.'],
+		pieces: [
+			{ name: 'Botón', piece: 'Button', moments: ['Toque'] },
+			{ name: 'Botón de ícono', piece: 't-iconbtn', moments: ['Toque'] },
+			{ name: 'Color de la marca', piece: 't-swatch', moments: ['Toque'] },
+			{ name: 'Fila', piece: 't-row', moments: ['Toque'] },
+			{ name: 'Opción', piece: 't-choice', moments: ['Toque'] },
+			{ name: 'Enlace', piece: 't-link', moments: ['Toque'] },
+			{ name: 'Interruptor', piece: 't-switch', moments: ['Toque'] },
+			{ name: 'Quitar deslizando', piece: 'SwipeRemove', moments: ['Toque', 'Arrastre'] },
+			{ name: 'Ordenar', piece: 'Sortable', moments: ['Toque', 'Arrastre'] },
+			{ name: 'Ordenar enlaces', piece: 'SortableLinks', moments: ['Toque', 'Arrastre'] },
+			{ name: 'Recortar foto', piece: 'CropFrame', moments: ['Arrastre'] }
+		]
+	},
+	{
+		id: 'appears',
+		n: 1,
+		name: 'Aparece',
+		what: 'Aparece de la nada, aunque esté anclado como el menú a su botón: llega entero desde donde vive y se va por el mismo camino, más rápido.',
+		rules: [
+			'Entra con `--ease-out` en `--motion-base`; lo que cruza la pantalla, como la hoja, en `--motion-slide`.',
+			'Se desplaza 8 px alejándose de lo que lo ancla, o desde su borde si vive pegado a uno.',
+			'Sale por donde entró, acelerando y más rápido: `--motion-fast` con `--ease-in`, o `--motion-exit` si cruza la pantalla.',
+			'Nunca rebota al aparecer, y lo que entra animado sale animado.'
+		],
+		pieces: [
+			{ name: 'Menú', piece: 'Menu', moments: ['Toque'] },
+			{ name: 'Menú al mantener', piece: 'HoldMenu', moments: ['Toque'] },
+			{ name: 'Diálogo', piece: 'Dialog', moments: ['Toque'] },
+			{ name: 'Paleta de comandos', piece: 'CommandPalette', moments: ['Toque'] },
+			{ name: 'Hoja', piece: 'Sheet', moments: ['Toque', 'Arrastre'], note: 'Sus secciones cambian con los patrones de abajo.' },
+			{ name: 'Hoja de acciones', piece: 'ActionSheet', moments: ['Toque', 'Arrastre'] },
+			{ name: 'Panel de escritorio', piece: 'Layer', moments: ['Toque'] },
+			{ name: 'Barra de resumen', piece: 'SummaryBar', moments: ['Toque'] },
+			{ name: 'Campos que abre una opción', piece: 't-opens', moments: [] },
+			{ name: 'Aviso de ayuda', piece: 'Tooltip', moments: [] },
+			{ name: 'Regreso flotante', piece: 'ScrollBack', moments: ['Toque'] }
+		]
+	},
+	{
+		id: 'transforms',
+		n: 2,
+		name: 'Se transforma',
+		what: 'Nace de una pieza que se ve y es parte de ella: su forma crece desde ella con sus esquinas, como el aviso desde su ícono, y lo de adentro llega entero cuando el borde ya pasó.',
+		rules: [
+			'La forma crece desde su origen con sus esquinas, nunca escalando.',
+			'Lo de adentro llega entero 60 ms después; nada se ve cortado por el borde.',
+			'Entra en `--motion-base` con `--ease-out`; sale primero lo de adentro y luego la forma, en `--motion-fast` con `--ease-in`.',
+			'Nunca rebota y nunca escala texto.'
+		],
+		pieces: [
+			{ name: 'Aviso', piece: 'Toast', moments: ['Toque', 'Arrastre'] },
+			{ name: 'Lugar de lo quitado', piece: 'RemovedPlace', moments: ['Toque'] },
+			{ name: 'Sección que se pliega', piece: 'Disclosure', moments: ['Toque'] },
+			{ name: 'Navegación lateral que se pliega', piece: 'SideNav', moments: ['Toque'] },
+			{ name: 'Puntos de posición', piece: 'PageDots', moments: [] },
+			{ name: 'Botón flotante', piece: 'Fab', moments: ['Toque'], note: 'Obsoleto.' }
+		]
+	},
+	{
+		id: 'points',
+		n: 3,
+		name: 'Señala',
+		what: 'Ya está en la pantalla, pero tiene un momento propio: viaja a la nueva opción estirándose, con el borde de adelante primero, y llega con un rebote corto porque lo empujó tu toque.',
+		rules: ['El borde de adelante sale primero y el de atrás 60 ms después.', 'Llega con `--spring` en `--motion-slide`.', 'Con movimiento reducido salta sin estirarse.'],
+		pieces: [
+			{ name: 'Pestañas', piece: 'TabBar', moments: ['Toque'] },
+			{ name: 'Grupo de opciones', piece: 'OptionGroup', moments: ['Toque'] },
+			{ name: 'Selector de enlaces', piece: 'LinkSelector', moments: ['Toque'] }
+		]
+	},
+	{
+		id: 'waits',
+		n: 4,
+		name: 'Espera',
+		what: 'Aparece mientras algo carga y se repite mientras dura.',
+		rules: ['Solo mientras dura la espera: el esqueleto late en `--motion-pulse` y el indicador da una vuelta en `--motion-spin`.', 'Con movimiento reducido no se repite nada.'],
+		pieces: [
+			{ name: 'Esqueleto', piece: 't-skel', moments: [] },
+			{ name: 'Indicador de carga', piece: 't-spin', moments: [] }
+		]
+	}
+];
+
+/** The shared moments, each with its rules, which hold the same in every family. */
+export const motionMoments: { id: string; name: MotionMoment; what: string; rules: string[] }[] = [
+	{
+		id: 'touch',
+		name: 'Toque',
+		what: 'Mientras el dedo está encima. Le pasa a todo lo que se toca, de cualquier familia.',
+		rules: [
+			'Cambia color o fondo en `--motion-fast` con `--ease-out`.',
+			'Todo botón, de cualquier nivel, y todo ícono que se presiona se hunde a `--press-scale` (0.97) y regresa sin rebote.',
+			'Filas, opciones y enlaces solo cambian de color.'
+		]
+	},
+	{
+		id: 'drag',
+		name: 'Arrastre',
+		what: 'Mientras el dedo arrastra y cuando lo suelta. Le pasa a la pieza que se puede arrastrar, sea de la familia que sea: la hoja aparece, el aviso se transforma, la línea ya está, y las tres se arrastran igual.',
+		rules: [
+			'Con el dedo abajo va 1:1 con él, sin transición.',
+			'Donde puede ir más allá se resiste a un cuarto; donde no tiene a dónde ir, como la hoja de acciones hacia arriba, no se mueve.',
+			'Al soltarla, si regresa o se queda, llega con `--spring` en `--motion-slide`; si se va, acelera, y su salida es la de su familia.',
+			'Lo que le abre espacio se mueve con `--ease-out` en `--motion-base`.',
+			'Solo rebota la posición, nunca el color, la opacidad ni el tamaño del texto. Es el único momento en que algo rebota al soltarse.'
+		]
+	}
+];
+
+/** The pieces that have a moment, in the order of their families. */
+export const piecesWith = (moment: MotionMoment) => motionFamilies.flatMap((family) => family.pieces.filter((one) => one.moments.includes(moment)));

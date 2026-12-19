@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
-import { breakpoints, curves, durations, milliseconds, reduced, motionRows, modes, nested, radii, scales, sizeOf, steps, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
+import { breakpoints, curves, durations, milliseconds, motionFamilies, reduced, motionRows, modes, nested, radii, scales, sizeOf, steps, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
 
 afterAll(closeHarness);
 
@@ -579,3 +579,52 @@ describe('Motion', () => {
 		}
 	}, 60000);
 });
+
+describe('Motion families', () => {
+	it('tells the five families in their order, each with what it is, its rules to enter and leave, its pieces and a live example', async () => {
+		const page = await read('motion', 'light');
+		try {
+			const families = await page.raw.$$eval('main [data-family]', (nodes) =>
+				nodes.map((node) => ({
+					id: (node as HTMLElement).dataset.family!,
+					title: node.querySelector('h3')!.textContent!.trim(),
+					rules: node.querySelectorAll('[data-rules] > li').length,
+					pieces: [...node.querySelectorAll('[data-pieces] tbody tr')].map((row) => row.querySelector('code')!.textContent!.trim()),
+					example: (node.querySelector('[data-example]')?.children.length ?? 0) > 0
+				}))
+			);
+			expect(families.map((one) => one.title)).toEqual(motionFamilies.map((one) => `${one.n} · ${one.name}`));
+			for (const [i, one] of families.entries()) {
+				expect(one.rules, one.title).toBe(motionFamilies[i].rules.length);
+				expect(one.pieces, one.title).toEqual(motionFamilies[i].pieces.map((piece) => piece.piece));
+				expect(one.example, one.title).toBe(true);
+			}
+			// Each example is the real piece of its family
+			for (const [id, selector] of [['already-there', '.t-btn'], ['already-there', '.t-swatch'], ['appears', '.t-menu-trigger, [aria-haspopup="menu"]'], ['transforms', '.t-disc, details, [aria-expanded]'], ['points', '.t-seg'], ['waits', '.t-skel'], ['waits', '.t-spin']])
+				expect(await page.raw.locator(`[data-family="${id}"] [data-example] :is(${selector})`).count(), `${id} ${selector}`).toBeGreaterThan(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('opens the menu of Aparece whole, 8 px from its button', async () => {
+		const page = await read('motion', 'light');
+		try {
+			await page.raw.locator('[data-family="appears"] [data-example] [aria-haspopup="menu"]').click();
+			const travel = await page.raw.evaluate(() => {
+				const wrap = document.querySelector<HTMLElement>('[data-family="appears"] .t-menu-wrap')!;
+				const runs = wrap.getAnimations();
+				runs.forEach((run) => run.pause());
+				runs.forEach((run) => (run.currentTime = 0));
+				const start = wrap.getBoundingClientRect().top;
+				runs.forEach((run) => run.finish());
+				return { count: runs.length, by: wrap.getBoundingClientRect().top - start };
+			});
+			expect(travel.count).toBeGreaterThan(0);
+			expect(travel.by).toBeCloseTo(8, 0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+

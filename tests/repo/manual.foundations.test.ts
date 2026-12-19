@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { breakpointOf, breakpoints, curves, durations, milliseconds, motionRows, reduced, familyName, modes, proximity, nested, radii, phoneMax, sample, scales, sizeOf, steps, tokens, voices, type FoundationTokens } from './playground/manual/foundations/foundations';
+import { breakpointOf, breakpoints, curves, durations, milliseconds, motionFamilies, motionRows, reduced, familyName, modes, proximity, nested, radii, phoneMax, sample, scales, sizeOf, steps, tokens, voices, type FoundationTokens } from './playground/manual/foundations/foundations';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const copy = (): FoundationTokens => JSON.parse(JSON.stringify(tokens));
@@ -163,3 +163,24 @@ describe('the motion of the manual is the tokens of the repository', () => {
 		}
 	});
 });
+
+describe('the motion families of the manual', () => {
+	it('are the five decided, in their order, by how a piece appears', () => {
+		expect(motionFamilies.map((one) => [one.n, one.name])).toEqual([[0, 'Ya está'], [1, 'Aparece'], [2, 'Se transforma'], [3, 'Señala'], [4, 'Espera']]);
+	});
+
+	it('each says what it is, how it enters and leaves, and which pieces are in it', () => {
+		for (const family of motionFamilies) {
+			expect(family.what, family.name).not.toBe('');
+			expect(family.rules.length, family.name).toBeGreaterThan(0);
+			expect(family.pieces.length, family.name).toBeGreaterThan(0);
+		}
+		// Aparece and Se transforma say how they enter and how they leave, with the motion tokens
+		const appears = motionFamilies.find((one) => one.id === 'appears')!.rules.join(' ');
+		expect(appears).toMatch(/Entra con `--ease-out` en `--motion-base`/);
+		expect(appears).toMatch(/Sale por donde entró, acelerando y más rápido: `--motion-fast` con `--ease-in`/);
+		const transforms = motionFamilies.find((one) => one.id === 'transforms')!.rules.join(' ');
+		expect(transforms).toMatch(/sale primero lo de adentro y luego la forma/);
+	});
+});
+
