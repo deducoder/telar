@@ -149,8 +149,8 @@
 	// slides in 8 from the right after --motion-stagger, in a row and over the photo of a card alike. With less motion it only
 	// fades in (--motion-fast, 120 there).
 	function appear(node: HTMLElement) {
-		const base = milliseconds(token(node, '--motion-base'));
 		if (calm.current) return { duration: milliseconds(token(node, '--motion-fast')), css: (t: number) => `opacity:${t}` };
+		const base = milliseconds(token(node, '--motion-base'));
 		const out = token(node, '--ease-out');
 		// A line slid away is already a dashed line with no fill where it was: what was removed comes back into it dimmed, and Deshacer
 		// slides in

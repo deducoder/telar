@@ -75,6 +75,8 @@ const tops = (page: FixturePage) =>
 	}));
 const run = (page: FixturePage, clicks: number[] = [], ms = 400) => page.raw.evaluate(sample(clicks, ms)) as Promise<Run>;
 const allowed = new Set(['transform', 'clipPath', 'opacity']);
+/** A curve as the token writes it: no spaces and no leading zeros. */
+const curveOf = (easing: string) => easing.replace(/\s/g, '').replaceAll('0.', '.');
 /** How many things the body holds: each one comes in on its own once the edge has passed. */
 const held = (page: FixturePage) => page.raw.evaluate(() => document.querySelector('.t-disc-body')!.children.length);
 /** What runs on each thing the body holds: its keyframes, its length, its delay and its curve. */
@@ -195,7 +197,7 @@ describe('Disclosure folds with transform and clip in a real browser', () => {
 			for (const animation of animations) {
 				expect(animation.duration).toBe(200);
 				expect(animation.properties.every((property) => allowed.has(property))).toBe(true);
-				expect(animation.easing.replace(/\s/g, '').replaceAll('0.', '.')).toBe(ease);
+				expect(curveOf(animation.easing)).toBe(ease);
 			}
 			expect(animations.find((animation) => animation.target === 'after-one')?.properties).toContain('transform');
 			expect(animations.find((animation) => animation.target === 'body')?.properties).toContain('clipPath');
@@ -244,7 +246,7 @@ describe('Disclosure folds with transform and clip in a real browser', () => {
 			for (const one of runs) {
 				expect(one.frames).toEqual([{ opacity: 0, translate: '0px -8px' }, { opacity: 1, translate: 'none' }]);
 				expect([one.duration, one.delay]).toEqual([200, 80]);
-				expect(one.easing.replace(/\s/g, '').replaceAll('0.', '.')).toBe(ease);
+				expect(curveOf(one.easing)).toBe(ease);
 			}
 		} finally {
 			await page.close();
@@ -259,7 +261,7 @@ describe('Disclosure folds with transform and clip in a real browser', () => {
 			await clock.toggle();
 			for (const animation of await clock.describe()) {
 				expect(animation.duration).toBe(150);
-				expect(animation.easing.replace(/\s/g, '').replaceAll('0.', '.')).toBe(ease);
+				expect(curveOf(animation.easing)).toBe(ease);
 			}
 			const runs = await content(page);
 			expect(runs).toHaveLength(await held(page));

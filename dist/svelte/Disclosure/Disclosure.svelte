@@ -88,7 +88,7 @@
 			// It opens in --motion-base with --ease-out and closes faster, in --motion-fast with --ease-in, as 12 Motion sets it; with
 			// less motion both are a fade in --motion-fast, 120 there
 			const fast = milliseconds(token(body, '--motion-fast')) || 150;
-			const duration = reduced ? fast : to ? milliseconds(token(body, '--motion-base')) || 200 : fast;
+			const duration = !reduced && to ? milliseconds(token(body, '--motion-base')) || 200 : fast;
 			const curve = token(body, to ? '--ease-out' : '--ease-in');
 			const easing = reduced ? 'linear' : curve && CSS.supports('transition-timing-function', curve) ? curve : 'ease';
 			const timing = { duration, easing, fill: 'forwards' } as const;
