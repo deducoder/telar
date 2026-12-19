@@ -9,6 +9,8 @@ export interface ContentsGroup {
 }
 export interface ContentsSection {
     title: string;
+    /** The page of the section itself: its name leads to it, and only its arrow folds. */
+    href?: string;
     groups: ContentsGroup[];
 }
 /** A page on its own, as the start of the site, or a section that folds. */
@@ -21,6 +23,8 @@ interface Props {
     items: ContentsItem[];
     /** The `href` of the page that is open: it is marked, and its section is open. */
     current?: string;
+    /** The name of the arrow of a section that has its own page: "Páginas de Instalar". */
+    openLabel?: (section: string) => string;
 }
 declare const Contents: import("svelte").Component<Props, {}, "">;
 type Contents = ReturnType<typeof Contents>;

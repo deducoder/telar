@@ -7,8 +7,9 @@ La lista de contenido de un sitio de documentación junto a su página (`t-conte
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `label` | `string` | obligatorio | el nombre de la navegación |
-| `items` | `({ title: string; href: string } \| { title: string; groups: { label?: string; pages: { title: string; href: string }[] }[] })[]` | obligatorio | las páginas sueltas y las secciones, en su orden; un grupo sin `label` va sin etiqueta |
+| `items` | `({ title: string; href: string } \| { title: string; href?: string; groups: { label?: string; pages: { title: string; href: string }[] }[] })[]` | obligatorio | las páginas sueltas y las secciones, en su orden; una sección con `href` tiene su propia página; un grupo sin `label` va sin etiqueta |
 | `current` | `string` | | el `href` de la página abierta |
+| `openLabel` | `(section: string) => string` | el nombre de la sección | el nombre de la flecha de una sección con su propia página: "Páginas de Instalar" |
 
 ## Internal pieces
 
@@ -18,5 +19,5 @@ La lista de contenido de un sitio de documentación junto a su página (`t-conte
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Contents.svelte.test.ts` | las páginas sueltas, cada sección con su número y sus páginas bajo su familia, la página abierta marcada con su sección abierta, la primera abierta cuando la página no está en ninguna, y una sola sección abierta a la vez (jsdom) |
+| `tests/Contents.svelte.test.ts` | las páginas sueltas, cada sección con su número y sus páginas bajo su familia, la página abierta marcada con su sección abierta, la primera abierta cuando la página no está en ninguna, una sola sección abierta a la vez, y la sección con su propia página, que lleva a ella con su nombre y se pliega solo con su flecha (jsdom) |
 | `tests/Contents.server.test.ts` | los enlaces que llevan a su página sin JavaScript y la sección de la página abierta, abierta |

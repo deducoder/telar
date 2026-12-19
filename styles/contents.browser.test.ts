@@ -55,6 +55,12 @@ describe('a list of contents beside a page', () => {
 			);
 			expect(new Set(rows[0])).toEqual(new Set([36]));
 			expect(new Set(rows[1])).toEqual(new Set([44]));
+			// The name of a section with its own page is a link in the weight and the colour of a header
+			const name = await page.raw.evaluate(() => {
+				const style = getComputedStyle(document.querySelector('#page .t-contents-head > a')!);
+				return [style.fontWeight, style.color === getComputedStyle(document.querySelector('#page button.t-contents-head')!).color];
+			});
+			expect(name).toEqual(['500', true]);
 		} finally {
 			await page.close();
 		}

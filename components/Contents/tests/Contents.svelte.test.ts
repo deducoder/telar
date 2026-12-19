@@ -72,4 +72,29 @@ describe('Contents', () => {
 		// Each header says which pages it opens
 		expect(document.getElementById(head(0).getAttribute('aria-controls')!)!.matches('.t-contents-level')).toBe(true);
 	});
+
+	it('opens the page of a section that has one from its name, and folds it only from its arrow', () => {
+		const withPage = [{ title: 'Instalar', href: '/instalar', groups: [{ pages: [{ title: 'Linux', href: '/linux' }, { title: 'Mac', href: '/mac' }] }] }, items[2]];
+		mounted.push(mount(Contents, { target: document.body, props: { label: 'Documentación', items: withPage, current: '/instalar', openLabel: (title: string) => `Páginas de ${title}` } }));
+		flushSync();
+		const name = document.querySelector<HTMLAnchorElement>('.t-contents-head > a')!;
+		const arrow = document.querySelector<HTMLButtonElement>('.t-contents-head > button')!;
+		expect(name.getAttribute('href')).toBe('/instalar');
+		expect(name.textContent!.replace(/\s+/g, ' ').trim()).toBe('Instalar 2');
+		expect(name.getAttribute('aria-current')).toBe('page');
+		expect(arrow.getAttribute('aria-label')).toBe('Páginas de Instalar');
+		// Its own page is open, so the section is open
+		expect(arrow.getAttribute('aria-expanded')).toBe('true');
+		expect(document.getElementById(arrow.getAttribute('aria-controls')!)!.matches('.t-contents-level')).toBe(true);
+		// The name leads to its page and does not fold
+		name.addEventListener('click', (event) => event.preventDefault(), { once: true });
+		name.click();
+		flushSync();
+		expect(arrow.getAttribute('aria-expanded')).toBe('true');
+		arrow.click();
+		flushSync();
+		expect(arrow.getAttribute('aria-expanded')).toBe('false');
+		// Folded, only the name of the section is left, still a link
+		expect(seen()).toEqual(['Instalar 2']);
+	});
 });
