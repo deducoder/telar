@@ -100,6 +100,8 @@
 
 	function toggle() {
 		if (open) return close(false);
+		// Tapped before the menu is in the page: it opens as the product opens it, placed once it is there
+		if (!panel) return void (open = true);
 		placeClosed(panel!.parentElement!, () => {
 			place();
 			flushSync();
