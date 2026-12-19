@@ -1,5 +1,12 @@
+/** The element an address's `#hash` names, if it names one; a hash that is not well written names none. */
+export declare function placeOf(hash: string): HTMLElement | null;
 /** Whether the last thing the person did was press a key, not touch or click. */
 export declare const byKeyboard: () => boolean;
+/** Where the page is scrolled to, also while an open layer pins the body and `scrollY` reads 0. */
+export declare const pagePlace: () => {
+    left: number;
+    top: number;
+};
 /** Whether a layer is open: what a shortcut of the page checks before opening another one under or over it. */
 export declare const layerIsOpen: () => boolean;
 import '../shared/hold.js';

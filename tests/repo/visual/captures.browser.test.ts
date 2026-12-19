@@ -58,6 +58,7 @@ inChromium('the states a gallery opens with a tap', () => {
 		['Menu', 'with-actions'],
 		['Menu', 'disabled-option-with-reason'],
 		['Menu', 'with-danger-and-separator'],
+		['OnThisPage', 'bar'],
 		['OnThisPage', 'row'],
 		['Scanner', 'no-camera-access'],
 		['Sheet', 'half-sheet'],

@@ -659,12 +659,17 @@ describe('README says every page of the manual has its On this page, made of the
 		expect(text).toContain('`?doc=ruta#id`');
 	});
 
-	it('says it is the rail from 1024 and below it the bar with progress of the component, with what each shows of a short page', () => {
-		expect(text).toContain('De 1024 en adelante es el riel fijo a la derecha; debajo, teléfono incluido');
-		expect(text).toContain('es la barra con avance (`progress`) del mismo componente');
-		expect(text).toContain('se queda pegada bajo la barra superior mientras la página baja');
+	it('says it is the rail from 1024 and the bar with progress at every size, with what each shows of a short page', () => {
+		expect(text).toContain('De 1024 en adelante es el riel fijo a la derecha; en todos los tamaños va además la barra con avance (`progress`) del mismo componente');
+		expect(text).toContain('se queda pegada bajo la barra superior mientras la página baja y, cuando el título se va, dice las migas de la página');
+		expect(text).toContain('Junto al riel (`rail`) pasa de sección con sus flechas; sin él, teléfono incluido, toda la barra abre las secciones en una hoja');
 		expect(text).toContain('El riel pide al menos dos secciones; con una, la barra muestra solo su nombre, y sin secciones no sale nada');
-		expect(text).not.toContain('abre una hoja con las secciones');
+		expect(text).not.toContain('abre la lista ahí mismo, sin hoja');
+	});
+
+	it('says the menu of the manual opens behind the page on a phone', () => {
+		expect(text).toContain('el botón Menú abre el menú detrás de la página (`Drawer`)');
+		expect(text).not.toContain('el menú se abre como una hoja (`Sheet`) con el botón Menú');
 	});
 });
 

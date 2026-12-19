@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import Contents from '../Contents.svelte';
 
@@ -16,6 +16,11 @@ const items = [
 ];
 
 let mounted: Record<string, unknown>[] = [];
+
+// jsdom draws nothing, so it has no `scrollIntoView`: a section that opens asks for it to bring its first pages into view
+beforeEach(() => {
+	Element.prototype.scrollIntoView = vi.fn();
+});
 
 function show(current?: string) {
 	mounted.push(mount(Contents, { target: document.body, props: { label: 'Documentación', items, current } }));

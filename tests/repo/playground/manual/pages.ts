@@ -1,5 +1,6 @@
 import type { Component } from 'svelte';
 import { pages as declaredPages } from 'virtual:manual-facts';
+export { version } from 'virtual:manual-facts';
 import { families, groups, home, type Group } from './routes';
 
 /** What every page file of `pages/` exports as `page`: the menu and the search read it, so a page is added with one file. */
