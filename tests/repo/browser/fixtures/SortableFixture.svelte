@@ -1,13 +1,13 @@
 <script lang="ts">
 	import Sortable from '../../../../components/Sortable/Sortable.svelte';
 
-	let { theme = 'light' }: { theme?: string } = $props();
+	let { theme = 'light', detail = '' }: { theme?: string; detail?: string } = $props();
 	const w = window as unknown as { __order: string[] };
 	w.__order = ['a', 'b', 'c'];
 	let items = $state([
 		{ id: 'a', label: 'Item a' },
 		{ id: 'b', label: 'Item b' },
-		{ id: 'c', label: 'Item c' }
+		{ id: 'c', label: 'Item c', ...(detail ? { detail } : {}) }
 	]);
 	let shown = $state(true);
 	(window as unknown as { __hide: () => void }).__hide = () => (shown = false);

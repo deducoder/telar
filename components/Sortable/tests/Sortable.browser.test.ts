@@ -69,6 +69,46 @@ describe('Sortable makes room for the row being dragged', () => {
 	});
 });
 
+describe('Sortable makes room as tall as the row being dragged', () => {
+	it('moves the others by the height of that row and the gap, when it is taller than the first', async () => {
+		const page = await openFixture('SortableFixture', { width: 360, height: 760, props: { detail: 'A detail long enough to take three lines under its label in a list as narrow as a phone' } });
+		try {
+			const [two, three] = [await page.rect('.t-sort .it:nth-of-type(2)'), await page.rect('.t-sort .it:nth-of-type(3)')];
+			const first = await page.rect('.t-sort .it:nth-of-type(1)');
+			expect(three.height).toBeGreaterThan(first.height);
+			const grip = await page.rect('.t-sort .it:nth-of-type(3) .t-grip');
+			const at = { x: grip.left + grip.width / 2, y: grip.top + grip.height / 2 };
+			await page.raw.mouse.move(at.x, at.y);
+			await page.raw.mouse.down();
+			// Up past the middle of the second row: it goes down by the height of the third and the gap between them.
+			await page.raw.mouse.move(at.x, two.top + two.height / 2 - 4, { steps: 12 });
+			const room = three.height + (three.top - (two.top + two.height));
+			expect((await rows(page))[1].transform).toBe(`translateY(${room}px)`);
+			await page.raw.mouse.up();
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('knows where it drops after the page scrolls under the finger', async () => {
+		const page = await openFixture('SortableFixture', { width: 360, height: 760 });
+		try {
+			const [one, two] = [await page.rect('.t-sort .it:nth-of-type(1)'), await page.rect('.t-sort .it:nth-of-type(2)')];
+			const pitch = two.top - one.top;
+			await take(page, pitch * 0.3);
+			expect((await rows(page))[1].transform).toBe('');
+			// The page goes up a row under a finger that stays: the finger is now past the middle of the second row.
+			await page.raw.evaluate((by) => window.scrollBy(0, by), pitch);
+			const grip = await page.rect('.t-sort .it.is-lifted .t-grip');
+			await page.raw.mouse.move(grip.left + grip.width / 2, one.top + one.height / 2 + pitch * 0.3 + 1);
+			expect((await rows(page))[1].transform).toBe(`translateY(${-pitch}px)`);
+			await page.raw.mouse.up();
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('Sortable lets go of the row being dragged', () => {
 	/** The animations on each row, as their keyframes of transform, length and curve. */
 	const moving = (page: Page) =>

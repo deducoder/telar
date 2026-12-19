@@ -43,7 +43,8 @@
 
 	const several = $derived(items.length > 1);
 
-	/** While a row is dragged: where it started, how far apart two rows are, and the middle of each other row before anything moved. */
+	/** While a row is dragged: where it started, the room it takes (its height and the gap after it), and the middle of each other row
+	 * from the top of the list, before anything moved. */
 	let from = $state(0);
 	let pitch = $state(0);
 	let centers: number[] = [];
@@ -126,12 +127,14 @@
 		const startY = e.clientY;
 		const row = (e.currentTarget as HTMLElement).closest<HTMLElement>('.it')!;
 		const box = list!;
-		// Measured once, before anything moves: where it drops is how many of the others have their middle above the finger, so the
-		// rows that slide to make room never change it while they move.
+		// Measured once, before anything moves, from the top of the list: where it drops is how many of the others have their middle
+		// above the finger, so the rows that slide to make room never change it while they move, and a list that scrolls under the
+		// finger keeps it right.
 		const boxes = [...box.querySelectorAll<HTMLElement>('.it')].map((one) => one.getBoundingClientRect());
+		const top = box.getBoundingClientRect().top;
 		from = items.indexOf(item);
-		pitch = boxes.length > 1 ? boxes[1].top - boxes[0].top : 0;
-		centers = boxes.filter((_, j) => j !== from).map((one) => one.top + one.height / 2);
+		pitch = boxes[from].height + (boxes.length > 1 ? boxes[1].top - boxes[0].bottom : 0);
+		centers = boxes.filter((_, j) => j !== from).map((one) => one.top - top + one.height / 2);
 		dragId = item.id;
 		dy = 0;
 		target = from;
@@ -139,7 +142,8 @@
 			const at = row.getBoundingClientRect();
 			const bounds = box.getBoundingClientRect();
 			dy = keepInside(m.clientY - startY, at.top - dy, at.height, bounds.top, bounds.bottom);
-			target = centers.filter((center) => center < m.clientY).length;
+			const finger = m.clientY - box.getBoundingClientRect().top;
+			target = centers.filter((center) => center < finger).length;
 			autoscroll(nearEdge(m.clientY));
 		};
 		stopDrag = () => {
