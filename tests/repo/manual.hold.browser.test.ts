@@ -71,7 +71,7 @@ describe('the menu of Telar on a link of the manual that leaves it', () => {
 			await finger.down({ x: box.x + 24, y: box.y + box.height / 2 });
 			await page.raw.waitForTimeout(700);
 			await finger.up();
-			const menu = page.raw.locator('.t-holdmenu [role="menu"]');
+			const menu = page.raw.locator('.t-holdmenu:not(.is-closed) [role="menu"]');
 			await expect.poll(() => menu.count()).toBe(1);
 			expect(await menu.locator('[role="menuitem"]').allInnerTexts()).toEqual(expect.arrayContaining(['Abrir', 'Copiar enlace']));
 			expect(await row.getAttribute('class')).toContain('is-active');

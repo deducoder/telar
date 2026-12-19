@@ -1,6 +1,6 @@
 <script lang="ts">
 	import '../shared/hold.js';
-	import { tick } from 'svelte';
+	import { flushSync, tick } from 'svelte';
 	import { opensUp } from '../shared/floor';
 	import { moveInMenu } from '../shared/menu';
 	import Toast from '../Toast/Toast.svelte';
@@ -35,6 +35,7 @@
 	let left = $state(0);
 	let top = $state<string | undefined>();
 	let bottom = $state<string | undefined>();
+	let up = $state(false);
 	// Over every layer that is open: a dialog or a sheet, and one opened from another, sits a tier above the one it came from
 	let tier = $state<number | undefined>();
 
@@ -59,7 +60,23 @@
 		const tiers = Array.from(document.querySelectorAll('[aria-modal="true"]'), (layer) => Number.parseInt(getComputedStyle(layer).zIndex, 10)).filter((one) => !Number.isNaN(one));
 		tier = tiers.length ? Math.max(...tiers) + 1 : undefined;
 		target.classList.add('is-active');
+		// Placed while it is still closed, so it arrives from its own side of the piece
+		flushSync();
+		place(target);
+		flushSync();
+		getComputedStyle(panel!).translate;
 		link = target;
+		tick().then(first);
+	}
+
+	// Next to the piece: under it when it fits above the bars of the screen, otherwise over it, from its left edge and inside the screen
+	function place(target: HTMLAnchorElement) {
+		const piece = target.getBoundingClientRect();
+		const size = panel!.getBoundingClientRect();
+		up = opensUp(piece, size.height, GAP);
+		top = up ? undefined : `${piece.bottom + GAP}px`;
+		bottom = up ? `${window.innerHeight - piece.top + GAP}px` : undefined;
+		left = Math.max(EDGE, Math.min(piece.left, window.innerWidth - EDGE - size.width));
 	}
 
 	const first = () => {
@@ -170,18 +187,6 @@
 			document.removeEventListener('scroll', scroll, { capture: true });
 		};
 	});
-
-	// Next to the piece: under it when it fits above the bars of the screen, otherwise over it, from its left edge and inside the screen
-	$effect(() => {
-		if (!link || !panel) return;
-		const piece = link.getBoundingClientRect();
-		const size = panel.getBoundingClientRect();
-		const up = opensUp(piece, size.height, GAP);
-		top = up ? undefined : `${piece.bottom + GAP}px`;
-		bottom = up ? `${window.innerHeight - piece.top + GAP}px` : undefined;
-		left = Math.max(EDGE, Math.min(piece.left, window.innerWidth - EDGE - size.width));
-		tick().then(first);
-	});
 </script>
 
 {#snippet icon(path: string)}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>{/snippet}
@@ -202,17 +207,18 @@
 		onmousedown={(event) => event.preventDefault()}
 		onclick={() => outside && close()}
 	></div>
-	<div class="t-menu-wrap t-holdmenu" style:left="{left}px" style:top style:bottom>
+{/if}
+	<!-- The menu stays in the page, closed, so it can arrive and go back the way it came -->
+	<div class="t-menu-wrap t-holdmenu" class:t-menu-wrap--up={up} class:is-closed={!link} inert={!link} style:left="{left}px" style:top style:bottom>
 		<span class="t-menu-shadow"></span>
 		<!-- svelte-ignore a11y_interactive_supports_focus -->
 		<div bind:this={panel} class="t-menu" role="menu" aria-label={label} onkeydown={(event) => moveInMenu(event, Array.from(panel!.querySelectorAll<HTMLElement>('[role="menuitem"]')))}>
 			<span class="t-menu-fill"></span>
-			<button type="button" role="menuitem" tabindex="-1" onclick={() => go(link!)}>{@render icon(OPEN)}{openLabel}</button>
-			<button type="button" role="menuitem" tabindex="-1" onclick={() => copy(link!)}>{@render icon(COPY)}{copyLabel}</button>
-			{#if canShare}<button type="button" role="menuitem" tabindex="-1" onclick={() => share(link!)}>{@render icon(SHARE)}{shareLabel}</button>{/if}
+			<button type="button" role="menuitem" tabindex="-1" onclick={() => link && go(link)}>{@render icon(OPEN)}{openLabel}</button>
+			<button type="button" role="menuitem" tabindex="-1" onclick={() => link && copy(link)}>{@render icon(COPY)}{copyLabel}</button>
+			{#if canShare}<button type="button" role="menuitem" tabindex="-1" onclick={() => link && share(link)}>{@render icon(SHARE)}{shareLabel}</button>{/if}
 		</div>
 	</div>
-{/if}
 
 <Toast {toast} ondismiss={(id) => toast?.id === id && (toast = null)} />
 </div>
