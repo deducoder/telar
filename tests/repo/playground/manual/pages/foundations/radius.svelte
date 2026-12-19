@@ -4,7 +4,6 @@
 
 <script lang="ts">
 	import FoundationPage from '../../foundations/FoundationPage.svelte';
-	import Modes from '../../foundations/Modes.svelte';
 	import { nested, radii, tokens } from '../../foundations/foundations';
 
 	// What each radius is for is the canvas'; the radii, their values and the nested ones are read from the tokens
@@ -20,7 +19,7 @@
 	const inside: { outer: string; margin: number; says: string }[] = [
 		{ outer: 'radius-block', margin: 6, says: 'tarjeta con foto' },
 		{ outer: 'radius-card', margin: 8, says: 'fila con miniatura' },
-		{ outer: 'radius-block', margin: 16, says: 'no existe el que sale: se usa el más cercano hacia arriba' }
+		{ outer: 'radius-block', margin: 16, says: '' }
 	];
 	const scale = radii(tokens);
 	const number = (name: string) => scale.find((one) => one.name === name)!.px;
@@ -48,17 +47,20 @@
 	<section>
 		<h2>Nesting</h2>
 		<p>Una pieza dentro de otra no repite el radio: radio de adentro = radio de afuera − margen. Así las dos curvas quedan paralelas. Si el resultado no está en la escala, se usa el valor más cercano hacia arriba. El checkbox, una pieza de 20 px, lleva 6.</p>
-		<Modes name="nesting">
-			{#snippet children()}
-				{#each inside as one (one.outer + one.margin)}
-					{@const inner = nested(tokens, one.outer, one.margin)}
-					<div class="outer" data-outer={one.outer} style:border-radius="var(--{one.outer})" style:padding="{one.margin}px">
+		<div class="radii">
+			{#each inside as one (one.outer + one.margin)}
+				{@const inner = nested(tokens, one.outer, one.margin)}
+				{@const left = number(one.outer) - one.margin}
+				<!-- The piece outside and the one inside, gray as the figures of Motion, with the subtraction and what it gives -->
+				<article class="radius" data-nest>
+					<div class="outer" data-outer={one.outer} style:border-radius="var(--{one.outer})" style:padding="{one.margin}px" aria-hidden="true">
 						<div class="inner" data-inner={inner.name} style:border-radius="var(--{inner.name})"></div>
 					</div>
-					<span class="sum">{number(one.outer)} − {one.margin} = {number(one.outer) - one.margin}{#if number(one.outer) - one.margin !== inner.px}: {one.says} ({inner.px}){:else}{' '}· {one.says}{/if}</span>
-				{/each}
-			{/snippet}
-		</Modes>
+					<span class="number" data-sum>{number(one.outer)} − {one.margin}</span>
+					<span class="means" data-result>{left === inner.px ? `${left} · ${one.says}` : `${left} no existe: se usa ${inner.px}`}</span>
+				</article>
+			{/each}
+		</div>
 	</section>
 
 	<section>
@@ -107,17 +109,16 @@
 		font: 400 15px/20px var(--font-text);
 		color: var(--text-muted);
 	}
+	/* What stays outside in --line and the piece inside in --line-strong, as the figures of Motion */
 	.outer {
-		background: var(--surface-alt);
+		display: flex;
 		box-sizing: border-box;
+		height: 72px;
+		margin-bottom: 8px;
+		background: var(--line);
 	}
 	.inner {
-		height: 72px;
-		background: var(--accent-tint);
-		box-shadow: inset 0 0 0 1px var(--accent);
-	}
-	.sum {
-		font: 400 13px/18px var(--font-text);
-		color: var(--text-muted);
+		flex: 1;
+		background: var(--line-strong);
 	}
 </style>
