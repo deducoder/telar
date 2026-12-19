@@ -1358,11 +1358,11 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}
 /* Drawer (TELAR-503): what is behind the page, the contents of a site on a phone. The page moves aside and leaves 64 of it in view, with the
    corners of a block and its shadow, over the list; there is no veil. Closed, the page is the page: no position, no transform, no layer */
-.t-drawer{position:fixed;z-index:var(--z-sheet,3);top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);left:0;right:0;background:var(--surface-alt);outline:none}
+.t-drawer{--t-contents-ground:var(--surface-alt);position:fixed;z-index:var(--z-sheet,3);top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);left:0;right:0;background:var(--surface-alt);outline:none}
 .t-drawer-list{box-sizing:border-box;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:0 72px 0 8px}
 .t-drawer-edge{all:unset;position:fixed;top:0;bottom:0;right:0;width:64px;cursor:pointer}
 .t-drawer-page.is-held{position:fixed;inset:0;z-index:calc(var(--z-sheet,3) + 1);overflow:hidden;background:var(--surface);transition:translate var(--motion-slide) var(--ease-out),border-radius var(--motion-slide) var(--ease-out),box-shadow var(--motion-slide) var(--ease-out)}
-.t-drawer-page.is-aside{translate:calc(100% - 64px) 0;border-radius:var(--radius-block);box-shadow:var(--shadow-float)}
+.t-drawer-page.is-aside{pointer-events:none;translate:calc(100% - 64px) 0;border-radius:var(--radius-block);box-shadow:var(--shadow-float)}
 .t-drawer-page:focus{outline:none}
 @media (prefers-reduced-motion:reduce){.t-drawer-page.is-held{transition:none}}
 .t-dl-row--2 small,.t-foot .brand,.t-foot .about,.t-foot .strip>span{overflow-wrap:anywhere}
@@ -1591,9 +1591,7 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
 /* The headers stay in view while the list scrolls: each one sticks under those before it at the top, and above those after it at the
    bottom while its place is further down, painted as the ground of the page over the pages that pass. It takes its place from `--i` and
    how many there are from `--n`, which the component writes. A link brought into view, as the one that takes the focus, is left clear */
-.t-contents-head{position:sticky;z-index:1;top:calc(var(--i,0) * var(--t-contents-row));bottom:calc((var(--n,1) - 1 - var(--i,0)) * var(--t-contents-row));background:var(--surface)}
-/* Behind the page of a drawer the ground is the other surface, and the headers are painted with it */
-.t-drawer .t-contents-head{background:var(--surface-alt)}
+.t-contents-head{position:sticky;z-index:1;top:calc(var(--i,0) * var(--t-contents-row));bottom:calc((var(--n,1) - 1 - var(--i,0)) * var(--t-contents-row));background:var(--t-contents-ground,var(--surface))}
 .t-contents-level>*{scroll-margin:calc((var(--i,0) + 1) * var(--t-contents-row)) 0 calc((var(--n,1) - 1 - var(--i,0)) * var(--t-contents-row))}
 .t-contents-head>span,.t-contents-head>a{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .t-contents-head i{font-style:normal;font-weight:400;color:var(--text-muted)}

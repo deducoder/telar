@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack, type Snippet } from 'svelte';
-	import Layer from '../Layer/Layer.svelte';
+	import Layer, { pagePlace, placeOf } from '../Layer/Layer.svelte';
 
 	interface Props {
 		open?: boolean;
@@ -17,12 +17,14 @@
 	let { open = $bindable(false), label, closeLabel, behind, children }: Props = $props();
 
 	let page = $state<HTMLElement>();
-	/** The page has left the flow of the document and is a still screen, from the moment it opens until it is back in place. */
-	let held = $state(false);
 	/** The page is aside, or on its way there. */
 	let aside = $state(false);
 	/** The height the page leaves in the document while it is held, so the document keeps where it was read and goes back to it. */
 	let room = $state<number>();
+	/** The page has left the flow of the document and is a still screen, from the moment it opens until it is back in place. */
+	const held = $derived(room !== undefined);
+	/** The address when it opened: a link of the drawer that changes only its `#hash` goes to a place of this same page. */
+	let address = '';
 
 	// Opening: the page becomes a screen that shows where it was, and then moves aside. Closing: it comes back and then returns
 	// to the flow of the document, where the page was left. Closed it is the page as it would be with no drawer: no position, no
@@ -32,11 +34,10 @@
 		const node = page;
 		if (open) {
 			if (untrack(() => aside)) return;
-			// The open layer fixes the body where the page was, and then the page is read from the body
-			const at = window.scrollY || -parseFloat(document.body.style.top || '0') || 0;
+			const at = pagePlace().top;
 			// A page still held, opened again on its way back, is the height of the screen: the room it left is kept
-			if (!untrack(() => held)) room = node.offsetHeight;
-			held = true;
+			untrack(() => (room ??= node.offsetHeight));
+			address = location.href;
 			let frame = requestAnimationFrame(() => {
 				node.scrollTop = at;
 				frame = requestAnimationFrame(() => (aside = true));
@@ -48,12 +49,11 @@
 		const moved = untrack(() => aside);
 		aside = false;
 		const done = () => {
-			held = false;
 			room = undefined;
-			// A place of this same page that a link chose is reached once the page is back in the document
-			const place = anchor;
-			anchor = undefined;
-			if (place) requestAnimationFrame(() => document.getElementById(place)?.scrollIntoView());
+			// A place of this same page that a link chose is reached once the page is back in the document: the layer, which
+			// would go there when it closes, finds the page still held
+			const place = location.href !== address ? placeOf(location.hash) : null;
+			if (place) requestAnimationFrame(() => place.scrollIntoView());
 		};
 		if (!moved || parseFloat(getComputedStyle(node).transitionDuration) === 0) {
 			const frame = requestAnimationFrame(done);
@@ -66,14 +66,9 @@
 		return () => node.removeEventListener('transitionend', end);
 	});
 
-	/** The `id` of a place of this same page that a link of the drawer chose. */
-	let anchor: string | undefined;
-
 	// A page chosen in the list is where the person goes: the focus does not go back to the button that opened the drawer
 	function choose(event: MouseEvent) {
-		const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
-		if (!link) return;
-		if (link.hash && link.origin + link.pathname + link.search === location.origin + location.pathname + location.search) anchor = decodeURIComponent(link.hash.slice(1));
+		if (!(event.target instanceof Element) || !event.target.closest('a[href]')) return;
 		if (page) {
 			page.inert = false;
 			page.focus({ preventScroll: true });
