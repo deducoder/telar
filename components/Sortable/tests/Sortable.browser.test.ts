@@ -69,6 +69,57 @@ describe('Sortable makes room for the row being dragged', () => {
 	});
 });
 
+describe('Sortable lets go of the row being dragged', () => {
+	/** The animations on each row, as their keyframes of transform, length and curve. */
+	const moving = (page: Page) =>
+		page.evaluate<{ label: string; frames: string[]; duration: number; easing: string }[]>(
+			`[...document.querySelectorAll('.t-sort .it')].flatMap((row) => row.getAnimations().filter((a) => !(a instanceof CSSTransition)).map((a) => ({ label: row.textContent.trim(), frames: a.effect.getKeyframes().map((f) => f.transform), duration: a.effect.getTiming().duration, easing: a.effect.getTiming().easing })))`
+		);
+
+	for (const [where, by, order] of [
+		['in its room', 1.25, ['b', 'a', 'c']],
+		['where it was', 0.3, ['a', 'b', 'c']]
+	] as const) {
+		it(`brings it ${where} with the spring in --motion-slide, from where it was let go, and the others stay`, async () => {
+			const page = await openFixture('SortableFixture', { width: 360, height: 760 });
+			try {
+				const [one, two] = [await page.rect('.t-sort .it:nth-of-type(1)'), await page.rect('.t-sort .it:nth-of-type(2)')];
+				const pitch = two.top - one.top;
+				await take(page, pitch * by);
+				// The others have finished making room.
+				await page.raw.waitForTimeout(300);
+				const held = await page.rect('.t-sort .it.is-lifted');
+				const others = await page.evaluate<number[]>(`[...document.querySelectorAll('.t-sort .it:not(.is-lifted)')].map((row) => row.getBoundingClientRect().top)`);
+				await page.raw.mouse.up();
+				expect(await page.evaluate(() => (window as unknown as { __order: string[] }).__order)).toEqual(order);
+				const runs = await moving(page);
+				expect(runs).toHaveLength(1);
+				const [run] = runs;
+				expect(run.label).toContain('Item a');
+				expect(run.duration).toBe(400);
+				// WebKit writes the heights of a linear() back with two decimals.
+				const heights = (written: string) => curve(written).replace(/^linear\(|\)$/g, '').split(',').map(Number);
+				const spring = heights(await page.variable('.telar', '--spring'));
+				expect(heights(run.easing)).toHaveLength(spring.length);
+				heights(run.easing).forEach((height, i) => expect(height).toBeCloseTo(spring[i], 1));
+				expect(run.frames[1]).toBe('none');
+				// It starts where the hand left it.
+				await page.raw.evaluate(() => document.querySelectorAll('.t-sort .it').forEach((row) => row.getAnimations().forEach((a) => {
+						a.pause();
+						a.currentTime = 0;
+					})));
+				const index = order.indexOf('a') + 1;
+				expect(Math.abs((await page.rect(`.t-sort .it:nth-of-type(${index})`)).top - held.top)).toBeLessThan(1);
+				// The others are where they made room: nothing jumps when the order is kept.
+				const now = await page.evaluate<number[]>(`[...document.querySelectorAll('.t-sort .it')].filter((_, i) => i !== ${index - 1}).map((row) => row.getBoundingClientRect().top)`);
+				expect(now.map(Math.round)).toEqual(others.map(Math.round));
+			} finally {
+				await page.close();
+			}
+		});
+	}
+});
+
 describe('Sortable keeps a dragged row inside its list', () => {
 	for (const touch of [true, false]) {
 		it(`stops the row at the top of the first row and the bottom of the last, dragged with ${touch ? 'a finger' : 'the pointer'}`, async () => {

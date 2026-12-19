@@ -1,7 +1,9 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import Grip from '../Grip/Grip.svelte';
+	import { tick } from 'svelte';
 	import { keepInside } from '../shared/drag-bounds';
+	import { milliseconds, token } from '../shared/motion';
 
 	interface Item {
 		id: string;
@@ -130,6 +132,8 @@
 		const up = () => {
 			stopDrag?.();
 			autoscroll(0);
+			// Where the hand left it, to bring it from there into its room.
+			const left = row.getBoundingClientRect().top;
 			const from = items.indexOf(item);
 			const rest = items.filter((i) => i !== item);
 			dragId = null;
@@ -139,10 +143,27 @@
 				next.splice(target, 0, item);
 				commit(next, item);
 			}
+			void tick().then(() => land(row, left));
 		};
 		window.addEventListener('pointermove', move);
 		window.addEventListener('pointerup', up);
 		window.addEventListener('pointercancel', up);
+	}
+
+	/** Brings a row let go `left` px from the top of the screen into its place with the spring, as what the hand moved does (12 Motion,
+	 * Arrastre), also when it is its own place; a browser that cannot draw the spring (linear() came with Safari 17.2) gets the
+	 * curve of what enters. */
+	function land(row: HTMLElement, left: number) {
+		const from = left - row.getBoundingClientRect().top;
+		const frames = [{ transform: `translate(6px, ${from}px)` }, { transform: 'none' }];
+		const duration = milliseconds(token(row, '--motion-slide'));
+		for (const curve of ['--spring', '--ease-out']) {
+			try {
+				return void row.animate(frames, { duration, easing: token(row, curve) });
+			} catch {
+				// The next curve.
+			}
+		}
 	}
 
 	$effect(() => () => {
