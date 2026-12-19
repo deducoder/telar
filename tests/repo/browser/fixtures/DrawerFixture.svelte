@@ -11,6 +11,7 @@
 		{#snippet behind()}
 			<nav aria-label="Documentación" style="display:flex;flex-direction:column;padding:8px 0">
 				{#each Array.from({ length: 30 }, (_, i) => i + 1) as n (n)}<a href="#pagina-{n}" style="display:block;padding:12px">Página {n}</a>{/each}
+				<a href="#parrafo-30" style="display:block;padding:12px">Párrafo 30</a>
 			</nav>
 		{/snippet}
 		<header class="t-topbar t-topbar--compact" style="position:sticky;top:0;z-index:var(--z-bar)">

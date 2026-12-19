@@ -34,7 +34,8 @@
 			if (untrack(() => aside)) return;
 			// The open layer fixes the body where the page was, and then the page is read from the body
 			const at = window.scrollY || -parseFloat(document.body.style.top || '0') || 0;
-			room = node.offsetHeight;
+			// A page still held, opened again on its way back, is the height of the screen: the room it left is kept
+			if (!untrack(() => held)) room = node.offsetHeight;
 			held = true;
 			let frame = requestAnimationFrame(() => {
 				node.scrollTop = at;
@@ -43,12 +44,18 @@
 			return () => cancelAnimationFrame(frame);
 		}
 		if (!untrack(() => held)) return;
+		// Closed before it moved aside, the page has nowhere to come back from: nothing slides and nothing ends
+		const moved = untrack(() => aside);
 		aside = false;
 		const done = () => {
 			held = false;
 			room = undefined;
+			// A place of this same page that a link chose is reached once the page is back in the document
+			const place = anchor;
+			anchor = undefined;
+			if (place) requestAnimationFrame(() => document.getElementById(place)?.scrollIntoView());
 		};
-		if (parseFloat(getComputedStyle(node).transitionDuration) === 0) {
+		if (!moved || parseFloat(getComputedStyle(node).transitionDuration) === 0) {
 			const frame = requestAnimationFrame(done);
 			return () => cancelAnimationFrame(frame);
 		}
@@ -59,9 +66,14 @@
 		return () => node.removeEventListener('transitionend', end);
 	});
 
+	/** The `id` of a place of this same page that a link of the drawer chose. */
+	let anchor: string | undefined;
+
 	// A page chosen in the list is where the person goes: the focus does not go back to the button that opened the drawer
 	function choose(event: MouseEvent) {
-		if (!(event.target instanceof Element) || !event.target.closest('a[href]')) return;
+		const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+		if (!link) return;
+		if (link.hash && link.origin + link.pathname + link.search === location.origin + location.pathname + location.search) anchor = decodeURIComponent(link.hash.slice(1));
 		if (page) {
 			page.inert = false;
 			page.focus({ preventScroll: true });

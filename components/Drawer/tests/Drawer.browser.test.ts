@@ -189,3 +189,51 @@ describe('a closed Drawer', () => {
 		}
 	});
 });
+
+describe('a Drawer used in a hurry', () => {
+	it('gives the page back, still scrolling, when it closes before the page has moved aside', async () => {
+		const page = await openFixture('DrawerFixture', { ...PHONE, theme: behaviorThemes[0] });
+		try {
+			await page.scrollTo(600);
+			await page.raw.evaluate(async () => {
+				document.querySelector<HTMLButtonElement>('button[aria-label="Menú"]')!.click();
+				await new Promise((done) => setTimeout(done, 0));
+				document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+			});
+			await page.raw.waitForTimeout(800);
+			expect(await page.raw.evaluate(() => [document.querySelector('.t-drawer-page')!.className, Math.round(scrollY)])).toEqual(['t-drawer-page', 600]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('keeps the place it was read when it opens again while the page is coming back', async () => {
+		const page = await opened();
+		try {
+			await page.raw.keyboard.press('Escape');
+			await page.raw.waitForTimeout(100);
+			await page.raw.locator('button[aria-label="Menú"]').click();
+			await page.raw.waitForTimeout(700);
+			await page.raw.keyboard.press('Escape');
+			await page.raw.waitForFunction(() => !document.querySelector('.t-drawer') && document.querySelector('.t-drawer-page')!.className === 't-drawer-page');
+			expect(await page.raw.evaluate(() => Math.round(scrollY))).toBe(600);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('leaves the window at a place of the same page that a link of the drawer chooses', async () => {
+		const page = await opened();
+		try {
+			await page.raw.getByRole('link', { name: 'Párrafo 30', exact: true }).tap();
+			await page.raw.waitForFunction(() => !document.querySelector('.t-drawer') && document.querySelector('.t-drawer-page')!.className === 't-drawer-page');
+			// The window may glide there: it is read once it stops
+			await page.raw.waitForFunction(() => new Promise((done) => { const at = scrollY; setTimeout(() => done(scrollY === at), 200); }));
+			const top = await page.raw.evaluate(() => document.getElementById('parrafo-30')!.getBoundingClientRect().top);
+			expect(top).toBeGreaterThanOrEqual(0);
+			expect(top).toBeLessThan(100);
+		} finally {
+			await page.close();
+		}
+	});
+});
