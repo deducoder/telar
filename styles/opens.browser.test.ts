@@ -17,7 +17,7 @@ const frames = (option: string, card: string) => `(async () => {
 		await new Promise((resolve) => requestAnimationFrame(resolve));
 		const outer = box.getBoundingClientRect();
 		const inner = fields.getBoundingClientRect();
-		seen.push({ height: outer.height, fieldsTop: inner.top, fieldsBottom: inner.bottom, top: outer.top, bottom: outer.bottom, opacity: Number(getComputedStyle(fields.firstElementChild).opacity) * Number(getComputedStyle(fields).opacity) * Number(getComputedStyle(fields.parentElement).opacity) });
+		seen.push({ height: outer.height, fieldsTop: inner.top, fieldsBottom: inner.bottom, top: outer.top, bottom: outer.bottom, opacity: getComputedStyle(fields).visibility === 'hidden' ? 0 : Number(getComputedStyle(fields.firstElementChild).opacity) * Number(getComputedStyle(fields).opacity) * Number(getComputedStyle(fields.parentElement).opacity) });
 	}
 	return seen;
 })()`;
@@ -107,6 +107,32 @@ describe('cards that open fields', () => {
 		}
 	});
 
+	it('fade first when another option is chosen, and then their room closes without a jump, never outside the card', async () => {
+		const page = await openFixture('OpensFixture');
+		try {
+			await page.raw.click('#transfer .t-choice');
+			await page.raw.waitForTimeout(600);
+			const open = (await page.rect('#transfer')).height;
+			const seen = (await page.raw.evaluate(frames('#card .t-choice', '#transfer'))) as Frame[];
+			const closed = seen.at(-1)!.height;
+			expect(open).toBeGreaterThan(closed + 40);
+			// The fields are still seen, fading, while the card keeps its height
+			const fading = seen.findIndex((one) => one.opacity > 0 && one.opacity < 1);
+			expect(fading).toBeGreaterThanOrEqual(0);
+			expect(seen[fading].height).toBeCloseTo(open, 0);
+			// Then the room closes through the frames, no step bigger than half of it
+			expect(seen.some((one) => one.height < open - 4 && one.height > closed + 4)).toBe(true);
+			for (let at = 1; at < seen.length; at++) expect(seen[at - 1].height - seen[at].height).toBeLessThan((open - closed) / 2);
+			for (const one of seen) {
+				expect(one.fieldsTop).toBeGreaterThanOrEqual(one.top - 0.5);
+				expect(one.fieldsBottom).toBeLessThanOrEqual(one.bottom + 0.5);
+			}
+			expect(seen.at(-1)!.opacity).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('go 8 apart from the next card of options or switches', async () => {
 		const page = await openFixture('OpensFixture');
 		try {
@@ -124,6 +150,8 @@ describe('cards that open fields', () => {
 		const moving = await openFixture('OpensFixture');
 		const still = await openFixture('OpensFixture', { reducedMotion: true });
 		try {
+			// Read with the option chosen: the fields of a closed card carry the motion they close with
+			for (const page of [moving, still]) await page.raw.click('#card .t-choice');
 			const duration = (page: typeof moving) => page.evaluate<string>(`getComputedStyle(document.querySelector('#card .t-opens-fields')).transitionDuration`);
 			const base = await moving.evaluate<string>(`(() => { const e = document.createElement('i'); e.style.transitionDuration = 'var(--motion-base)'; document.querySelector('.telar').append(e); const d = getComputedStyle(e).transitionDuration; e.remove(); return d; })()`);
 			expect((await duration(moving)).split(', ')).toContain(base);
