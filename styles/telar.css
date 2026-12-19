@@ -929,6 +929,17 @@ html[data-t-change=fade]::view-transition-old(t-page){animation:t-page-out 90ms 
 html[data-t-change=step-r]::view-transition-new(t-page){animation:t-page-in-r 210ms var(--ease-out) 90ms both}
 html[data-t-change=step-l]::view-transition-new(t-page){animation:t-page-in-l 210ms var(--ease-out) 90ms both}
 html[data-t-change=fade]::view-transition-new(t-page){animation:t-page-in 210ms var(--ease-out) 90ms both}
+/* The action pill of the head stays in its place: with a pill on both pages it takes the width of the new one with the spring of the mark
+   of the tab bar, drawn with its veil so its round ends never stretch; the icon on both slides to its place, the one that goes shrinks
+   and fades, and the one that arrives grows after the stagger */
+html[data-t-change]:not([data-t-pill-away]) .t-pagehead--tab>:is(.t-headpill,.t-iconbtn){view-transition-name:t-headpill}
+html[data-t-pill=morph]::view-transition-group(t-headpill){animation-duration:var(--motion-slide);animation-timing-function:var(--spring);border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent)}
+html[data-t-pill=morph]::view-transition-old(t-headpill),html[data-t-pill=morph]::view-transition-new(t-headpill){display:none}
+html[data-t-pill=morph]::view-transition-group(*.t-act){animation-duration:var(--motion-slide);animation-timing-function:var(--spring)}
+@keyframes t-act-out{from{opacity:1;transform:none}to{opacity:0;transform:scale(.6)}}
+@keyframes t-act-in{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+html[data-t-pill=morph]::view-transition-old(*.t-act):only-child{animation:t-act-out 120ms var(--ease-in) both}
+html[data-t-pill=morph]::view-transition-new(*.t-act):only-child{animation:t-act-in var(--motion-base) var(--ease-out) var(--motion-stagger) both}
 .t-screen>.t-sumbar-wrap{left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px))}
 .t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(24px,env(safe-area-inset-bottom,0px)))}
 /* Safari on the iPhone keeps its own toolbar about 16 below the page: 8 leaves the bars about 24 above it, with the toolbar open or collapsed */

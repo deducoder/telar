@@ -788,7 +788,7 @@ El marco de una pantalla de pestaña, con el marcado de `t-screen`: `title` en l
 
 Telar calcula el espacio de abajo por lo que está fijo: al final de la lista, el último elemento se detiene 24 arriba de la barra de pestañas, o de la barra de resumen cuando está. Una pantalla que no llena el alto no se desplaza. Se desplaza la página, no un contenedor propio.
 
-Al cambiar de pestaña, la página que se va se desvanece hacia el lado contrario y la nueva llega 24 desde el lado de la pestaña tocada, sin verse nunca encimadas, mientras la barra de abajo se queda quieta y su marca se desliza. Lo hace `changePage` de `telar/page-change.js` con una transición de vista, y el producto la llama desde su navegación, antes de que cambie la página:
+Al cambiar de pestaña, la página que se va se desvanece hacia el lado contrario y la nueva llega 24 desde el lado de la pestaña tocada, sin verse nunca encimadas, mientras la barra de abajo se queda quieta y su marca se desliza. Las acciones de la cabecera (la pastilla `t-headpill` o una acción sola) se quedan en su lugar y toman el ancho de las de la nueva página con el mismo resorte que la marca: los íconos que se van se encogen, los nuevos crecen y uno que está en las dos se desliza a su lugar. Lo hace `changePage` de `telar/page-change.js` con una transición de vista, y el producto la llama desde su navegación, antes de que cambie la página:
 
 ```js
 import { onNavigate } from "$app/navigation";

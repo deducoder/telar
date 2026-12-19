@@ -9,7 +9,9 @@ describe('telar.css pieces from the canvas', () => {
 	const css = readFileSync(join(here, 'telar.css'), 'utf8');
 	const scopes: Record<string, unknown> = JSON.parse(readFileSync(join(here, 'pieces.json'), 'utf8'));
 	const expected = Object.keys(scopes);
-	const found = [...new Set([...css.matchAll(/\.(t-[a-z0-9_-]*[a-z0-9])/g)].map((match) => match[1]))].sort();
+	// What goes between the parentheses of a view transition pseudo-element names a transition and its classes, not a class of the page
+	const pieces = css.replace(/::view-transition-[a-z-]+\([^)]*\)/g, '');
+	const found = [...new Set([...pieces.matchAll(/\.(t-[a-z0-9_-]*[a-z0-9])/g)].map((match) => match[1]))].sort();
 
 	it('has no solid icon button, removed in v0.11.0: a large primary icon button is the one', () => {
 		expect(css).not.toContain('t-iconbtn--solid');

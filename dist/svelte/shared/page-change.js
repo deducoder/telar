@@ -13,7 +13,31 @@ let changes = 0;
  * The tokens the change is drawn with. A view transition is drawn on `<html>`, above the `.telar` that holds the tokens when a product
  * puts it on `<body>`, so they are carried to `<html>` from the screen while the change lasts.
  */
-const CARRIED = ['--ease-in', '--ease-out', '--spring', '--motion-fast', '--motion-base', '--motion-slide', '--motion-stagger', '--text'];
+const CARRIED = ['--ease-in', '--ease-out', '--spring', '--motion-fast', '--motion-base', '--motion-slide', '--motion-stagger', '--text', '--radius-pill'];
+/** The action pill of the head of a tab: a `t-headpill`, or one action alone, a round `t-iconbtn`. */
+const PILL = '.t-pagehead--tab>:is(.t-headpill,.t-iconbtn)';
+/** Whether the pill of the head is on screen: one scrolled away neither reshapes nor fades, the new one only appears. */
+function pillInView() {
+    const pill = document.querySelector(PILL)?.getBoundingClientRect();
+    return !!pill && pill.bottom > 0 && pill.top < innerHeight;
+}
+/** A name of its own for each icon of the pill, the same on both pages for the same drawing, so an icon on both slides to its place. */
+function nameIcons() {
+    const taken = new Set();
+    return [...document.querySelectorAll(`${PILL} svg`)].map((icon) => {
+        const drawing = icon.querySelector('path')?.getAttribute('d') ?? '';
+        let hash = 0;
+        for (let at = 0; at < drawing.length; at++)
+            hash = (hash * 31 + drawing.charCodeAt(at)) | 0;
+        let name = `t-act-${(hash >>> 0).toString(36)}`;
+        while (taken.has(name))
+            name += '-';
+        taken.add(name);
+        icon.style.setProperty('view-transition-name', name);
+        icon.style.setProperty('view-transition-class', 't-act');
+        return icon;
+    });
+}
 /** Called by TabBar when a tab other than the current one is tapped: the next change steps toward its side. */
 export function markTabStep(from, to, href) {
     step = { side: to > from ? 'r' : 'l', to: place(new URL(href, location.href)) };
@@ -33,10 +57,14 @@ export function changePage(navigation) {
     const mine = ++changes;
     // Read before any write, so the page is laid out once. The old page is seen where it was scrolled to, above the new one wherever that is
     const top = document.querySelector('.t-screen-body')?.getBoundingClientRect().top ?? 0;
+    const before = pillInView();
     const tokens = getComputedStyle(document.querySelector('.t-screen') ?? root);
     for (const name of CARRIED)
         root.style.setProperty(name, tokens.getPropertyValue(name));
     root.dataset.tChange = tapped ? `step-${tapped}` : 'fade';
+    if (!before)
+        root.dataset.tPillAway = '';
+    const named = before ? nameIcons() : [];
     return new Promise((resolve) => {
         const transition = document.startViewTransition(async () => {
             resolve();
@@ -48,11 +76,22 @@ export function changePage(navigation) {
                 return;
             }
             root.style.setProperty('--t-page-from', `${top - (document.querySelector('.t-screen-body')?.getBoundingClientRect().top ?? 0)}px`);
+            delete root.dataset.tPillAway;
+            // With a pill on both pages it reshapes, and its icons pair by their drawing
+            if (before && document.querySelector(PILL)) {
+                root.dataset.tPill = 'morph';
+                named.push(...nameIcons());
+            }
         });
         const end = () => {
+            for (const icon of named)
+                for (const property of ['view-transition-name', 'view-transition-class'])
+                    icon.style.removeProperty(property);
             if (mine !== changes)
                 return;
             delete root.dataset.tChange;
+            delete root.dataset.tPill;
+            delete root.dataset.tPillAway;
             for (const name of [...CARRIED, '--t-page-from'])
                 root.style.removeProperty(name);
         };

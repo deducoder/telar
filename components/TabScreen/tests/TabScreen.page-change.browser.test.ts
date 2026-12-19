@@ -82,12 +82,13 @@ describe('the change between tabs of TabScreen', () => {
 		}
 	}, 60000);
 
-	it('draws the old page where it was scrolled to', async () => {
+	it('draws the old page where it was scrolled to, and does not move the pill when the old one was scrolled away', async () => {
 		const page = await open('Inicio', { props: { long: 'yes' } });
 		try {
 			await page.raw.evaluate(() => scrollTo(0, 2000));
-			const { from } = await moves(page, tapTab('Elementos'));
+			const { moves: all, from } = await moves(page, tapTab('Elementos'));
 			expect(from).toBe('0px -2000px');
+			expect(all.filter((one) => /\((t-headpill|t-act-)/.test(one.pseudo) && !one.pseudo.startsWith('::view-transition-new(t-headpill)'))).toEqual([]);
 		} finally {
 			await page.close();
 		}
@@ -139,6 +140,61 @@ describe('the change between tabs of TabScreen', () => {
 					.sort()
 			);
 			expect(sliding).toEqual(['--t-l', '--t-r']);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('reshapes the action pill in its place with the spring of the tab bar, from two actions to one', async () => {
+		const page = await open('Inicio');
+		try {
+			const { moves: all, tokens } = await moves(page, tapTab('Elementos'));
+			// The pill stays in its place and goes from its two buttons to the round one with the spring, drawn with its veil
+			const [pill] = all.filter((one) => one.pseudo === '::view-transition-group(t-headpill)');
+			expect([pill.frames[0].width, pill.frames.at(-1)!.width, pill.duration]).toEqual(['96px', '44px', 400]);
+			expect(curve(pill.easing)).toBe(curve(tokens['--spring']));
+			const drawn = await page.raw.evaluate(() => {
+				const of = (pseudo: string) => getComputedStyle(document.documentElement, pseudo);
+				return { veil: of('::view-transition-group(t-headpill)').backgroundColor, old: of('::view-transition-old(t-headpill)').display, next: of('::view-transition-new(t-headpill)').display };
+			});
+			expect(drawn.veil).not.toBe('rgba(0, 0, 0, 0)');
+			expect([drawn.old, drawn.next]).toEqual(['none', 'none']);
+			// The icon that is on both pages slides to its place with the same spring; the one that goes shrinks and fades
+			const icons = all.filter((one) => /\(t-act-/.test(one.pseudo));
+			const slides = icons.filter((one) => one.pseudo.startsWith('::view-transition-group('));
+			const kept = slides.find((one) => one.frames.some((frame) => frame.transform && frame.transform !== 'none'))!;
+			expect(kept.duration).toBe(400);
+			expect(curve(kept.easing)).toBe(curve(tokens['--spring']));
+			const gone = of(icons, icons.find((one) => one.pseudo.startsWith('::view-transition-old(') && one.duration === 120)?.pseudo ?? '');
+			expect(gone.map((one) => one.frames.map((frame) => [frame.transform, frame.opacity]))).toEqual([
+				[
+					['none', '1'],
+					['scale(0.6)', '0']
+				]
+			]);
+			expect(curve(gone[0].easing)).toBe(curve(tokens['--ease-in']));
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('grows the icon that arrives in the pill after the stagger, from one action to two', async () => {
+		const page = await open('Elementos');
+		try {
+			const { moves: all, tokens } = await moves(page, tapTab('Inicio'));
+			const [pill] = all.filter((one) => one.pseudo === '::view-transition-group(t-headpill)');
+			expect([pill.frames[0].width, pill.frames.at(-1)!.width]).toEqual(['44px', '96px']);
+			const arriving = all.filter((one) => /^::view-transition-new\(t-act-/.test(one.pseudo) && one.delay === 80);
+			expect(arriving.map((one) => [one.duration, one.frames.map((frame) => [frame.transform, frame.opacity])])).toEqual([
+				[
+					200,
+					[
+						['scale(0.6)', '0'],
+						['none', '1']
+					]
+				]
+			]);
+			expect(curve(arriving[0].easing)).toBe(curve(tokens['--ease-out']));
 		} finally {
 			await page.close();
 		}
