@@ -85,6 +85,8 @@ Todo vive bajo un elemento con la clase `telar`, que lleva tres atributos:
 
 Los tres cambian solo variables, así que se pueden alternar en caliente desde JavaScript sobre el mismo elemento.
 
+Una caja dentro de `.telar` que se desplaza dibuja una barra delgada con la parte que se mueve en `--line-strong` y el carril transparente, así que sigue al tema; una fila que esconde su barra la sigue escondiendo.
+
 ### Mode before the first paint
 
 `Theme` guarda la elección en `localStorage`, pero el producto no la conoce hasta que carga Svelte, y hasta entonces se vería el modo del sistema. `telar/theme-boot.js` es un script común, sin dependencias, que la lee antes del primer pintado: si el valor guardado es claro u oscuro, pone ese `data-theme` en `<html>`; con cualquier otro valor, sin valor o sin `localStorage`, no pone nada y no lanza error. Va en el `<head>`, antes de las hojas de estilo, y su `data-storage-key` debe ser la misma `storageKey` que se le pasa a `Theme`:
