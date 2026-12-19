@@ -616,7 +616,8 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-sort .it small{display:block;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-sort .grip{display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:var(--text-muted);cursor:grab;border-radius:999px}
 .t-sort .it.is-lifted{background:var(--surface-raised);box-shadow:var(--elevation);outline:1px solid var(--line);transform:translateX(6px)}
-.t-sort .drop{height:2px;margin:-5px 8px;border-radius:2px;background:var(--accent)}
+/* While a row is dragged the others move to make room for it where it will drop (12 Motion, Arrastre) */
+.t-sort.is-sorting .it:not(.is-lifted){transition:transform var(--motion-base) var(--ease-out)}
 .t-sort .it.is-ghost{background:none;outline:1px dashed var(--line-strong)}
 .t-sort .it.is-ghost *{visibility:hidden}
 

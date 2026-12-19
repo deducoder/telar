@@ -37,7 +37,20 @@
 	let stopDrag: (() => void) | undefined;
 
 	const several = $derived(items.length > 1);
-	const others = $derived(items.filter((i) => i.id !== dragId));
+
+	/** While a row is dragged: where it started, how far apart two rows are, and the middle of each other row before anything moved. */
+	let from = $state(0);
+	let pitch = $state(0);
+	let centers: number[] = [];
+
+	/** How far a row that is not dragged moves to make room for the one that is, where it will drop (12 Motion, Arrastre). */
+	function room(j: number) {
+		if (!dragId || j === from) return 0;
+		const k = j < from ? j : j - 1;
+		if (j > from && k < target) return -pitch;
+		if (j < from && k >= target) return pitch;
+		return 0;
+	}
 
 	function commit(next: Item[], moved: Item) {
 		items = next;
@@ -87,27 +100,25 @@
 		scrolling = setInterval(() => (scroller ?? window).scrollBy({ top: dir * STEP }), 16);
 	}
 
-	function dropIndex(y: number) {
-		const rows = [...(list?.querySelectorAll<HTMLElement>('.it:not(.is-lifted)') ?? [])];
-		return rows.filter((r) => {
-			const b = r.getBoundingClientRect();
-			return b.top + b.height / 2 < y;
-		}).length;
-	}
-
 	function down(e: PointerEvent, item: Item) {
 		e.preventDefault();
 		const startY = e.clientY;
 		const row = (e.currentTarget as HTMLElement).closest<HTMLElement>('.it')!;
 		const box = list!;
+		// Measured once, before anything moves: where it drops is how many of the others have their middle above the finger, so the
+		// rows that slide to make room never change it while they move.
+		const boxes = [...box.querySelectorAll<HTMLElement>('.it')].map((one) => one.getBoundingClientRect());
+		from = items.indexOf(item);
+		pitch = boxes.length > 1 ? boxes[1].top - boxes[0].top : 0;
+		centers = boxes.filter((_, j) => j !== from).map((one) => one.top + one.height / 2);
 		dragId = item.id;
 		dy = 0;
-		target = items.indexOf(item);
+		target = from;
 		const move = (m: PointerEvent) => {
 			const at = row.getBoundingClientRect();
 			const bounds = box.getBoundingClientRect();
 			dy = keepInside(m.clientY - startY, at.top - dy, at.height, bounds.top, bounds.bottom);
-			target = dropIndex(m.clientY);
+			target = centers.filter((center) => center < m.clientY).length;
 			autoscroll(nearEdge(m.clientY));
 		};
 		stopDrag = () => {
@@ -141,14 +152,13 @@
 </script>
 
 <span class="t-vh" aria-live="polite">{spoken}</span>
-<div class="t-sort" bind:this={list}>
+<div class={['t-sort', dragId && 'is-sorting']} bind:this={list}>
 	{#each items as item, i (item.id)}
-		{#if dragId && others[target]?.id === item.id}<div class="drop"></div>{/if}
 		<div
 			class="it"
 			class:no-grip={!several}
 			class:is-lifted={dragId === item.id || lifted?.id === item.id}
-			style:transform={dragId === item.id ? `translate(6px, ${dy}px)` : undefined}
+			style:transform={dragId === item.id ? `translate(6px, ${dy}px)` : room(i) ? `translateY(${room(i)}px)` : undefined}
 		>
 			{#if several}
 				<Grip
@@ -164,6 +174,5 @@
 			<span>{item.label}{#if item.detail}<small>{item.detail}</small>{/if}</span>
 		</div>
 	{/each}
-	{#if dragId && target >= others.length}<div class="drop"></div>{/if}
 </div>
 {#if several}<span class="t-help">{help}</span>{/if}

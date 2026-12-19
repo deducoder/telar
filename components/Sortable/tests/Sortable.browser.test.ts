@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture } from '../../../tests/repo/browser/harness';
+import { curve } from '../../../tests/repo/browser/motion';
 
 afterAll(closeHarness);
 
@@ -13,6 +14,55 @@ describe('Sortable with a finger', () => {
 			await page.swipe(at, { x: at.x, y: second.top + second.height + 8 }, 12);
 			expect(await page.evaluate(() => (window as unknown as { __order: string[] }).__order)).toEqual(['b', 'a', 'c']);
 			expect(await page.evaluate(() => window.scrollY)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+type Page = Awaited<ReturnType<typeof openFixture>>;
+
+/** Takes the first row by its handle with the pointer and holds it `by` px lower, without letting it go. */
+async function take(page: Page, by: number) {
+	const grip = await page.rect('.t-sort .it:nth-of-type(1) .t-grip');
+	const at = { x: grip.left + grip.width / 2, y: grip.top + grip.height / 2 };
+	await page.raw.mouse.move(at.x, at.y);
+	await page.raw.mouse.down();
+	await page.raw.mouse.move(at.x, at.y + by, { steps: 12 });
+}
+
+/** Each row as it is meant to be drawn: the transform asked for, and the transition that takes it there. */
+const rows = (page: Page) =>
+	page.evaluate<{ transform: string; duration: string; easing: string; property: string }[]>(
+		`[...document.querySelectorAll('.t-sort .it')].map((row) => { const style = getComputedStyle(row); return { transform: row.style.transform, duration: style.transitionDuration, easing: style.transitionTimingFunction, property: style.transitionProperty }; })`
+	);
+
+describe('Sortable makes room for the row being dragged', () => {
+	it('moves the others up a row as it passes them, with --ease-out in --motion-base, and draws no line', async () => {
+		const page = await openFixture('SortableFixture', { width: 360, height: 760 });
+		try {
+			const [one, two] = [await page.rect('.t-sort .it:nth-of-type(1)'), await page.rect('.t-sort .it:nth-of-type(2)')];
+			const pitch = two.top - one.top;
+			const ease = curve(await page.variable('.telar', '--ease-out'));
+			// Past the middle of the second row only: the second goes up to make room, the third stays.
+			await take(page, pitch * 1.25);
+			let drawn = await rows(page);
+			expect(drawn[1].transform).toBe(`translateY(${-pitch}px)`);
+			expect(drawn[2].transform).toBe('');
+			// Past the third too: both make room.
+			const grip = await page.rect('.t-sort .it:nth-of-type(1) .t-grip');
+			await page.raw.mouse.move(grip.left + grip.width / 2, one.top + one.height / 2 + pitch * 2.25, { steps: 6 });
+			drawn = await rows(page);
+			expect(drawn.slice(1).map((row) => row.transform)).toEqual([`translateY(${-pitch}px)`, `translateY(${-pitch}px)`]);
+			for (const row of drawn.slice(1)) {
+				expect(row.property).toBe('transform');
+				expect(row.duration).toBe('0.2s');
+				expect(curve(row.easing)).toBe(ease);
+			}
+			// The row in the hand follows it with no transition.
+			expect(drawn[0].duration).toBe('0s');
+			expect(await page.raw.locator('.t-sort .drop').count()).toBe(0);
+			await page.raw.mouse.up();
 		} finally {
 			await page.close();
 		}
