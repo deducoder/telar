@@ -578,6 +578,16 @@ Reglas de uso: para una pantalla angosta donde importa avanzar de sección en se
 
 En las tres formas, las secciones pueden estar en un contenedor con desplazamiento propio (un panel, un recuadro): el componente lo reconoce solo, marca por el desplazamiento de ese contenedor y al saltar mueve solo ese contenedor, no la página. Con `address={false}` elegir una sección no deja `#id` en la dirección, para donde la dirección no es de esas secciones.
 
+### Contents
+
+```js
+import Contents from "telar/components/Contents.svelte";
+```
+
+Textos del producto: `label` ("Documentación"), el nombre de la navegación.
+
+La lista de contenido de un sitio de documentación (`t-contents`, ver la pieza): `items` lleva, en su orden, páginas sueltas (`title` y `href`, como el inicio) y secciones (`title` y `groups`, cada grupo con su `label`, la familia, y sus `pages`). `current` es el `href` de la página abierta: va marcada con `aria-current="page"` y su sección está abierta; si no está en ninguna, se abre la primera. Hay a lo más una sección abierta: abrir una cierra la otra y tocar la abierta la cierra, al instante y girando solo su flecha. Cada página es un enlace de verdad, también sin JavaScript. No pone caja ni desplazamiento: el producto la coloca junto a la página, en una columna que se desplaza, o en una hoja (`Sheet`) en el teléfono.
+
 ### PasswordField
 
 ```js
