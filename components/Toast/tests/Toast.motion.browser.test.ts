@@ -64,7 +64,7 @@ async function drag(page: FixturePage, steps: number[]) {
 }
 
 describe('a toast taken away with the finger', () => {
-	it('keeps shrinking, all of it, to 40 %, and fades 8 above where it was let go: 200 ms, --ease-out', async () => {
+	it('fades 8 above where it was let go, accelerating, without shrinking: 200 ms, --ease-in', async () => {
 		const page = await phone();
 		try {
 			const finger = await drag(page, [20, 40]);
@@ -74,28 +74,29 @@ describe('a toast taken away with the finger', () => {
 			expect((await log(page)).dismissed).toEqual([1]);
 			const base = milliseconds(await page.variable('.telar', '--motion-base'));
 			expect(base).toBe(200);
-			// It leaves from where the finger let it go, as small and faint as it was.
+			// It leaves from where the finger let it go, as faint as it was and at its size.
 			const start = await hold(page, 0);
 			expect(start.duration).toEqual([base]);
 			const p = 40 / 96;
 			expect(start.translate).toBeCloseTo(-20, 1);
-			expect(start.scale).toBeCloseTo(1 - 0.4 * p, 2);
+			expect(start.scale).toBe(1);
 			expect(start.opacity).toBeCloseTo(1 - 0.5 * p, 2);
-			// Icon and text shrink with it: nothing inside moves on its own.
+			// Nothing inside moves on its own.
 			expect(start.inner).toBe(0);
 			// Only 8 more: it is gone near where it was let go, short of the band an installed app blurs at the top.
 			const end = await hold(page, base - 0.1);
 			expect(end.translate).toBeCloseTo(-20 - 8, 0);
-			expect(end.scale).toBeCloseTo(0.4, 2);
+			expect(end.scale).toBe(1);
 			expect(end.opacity).toBeLessThan(0.01);
-			// Halfway it is where --ease-out puts it, not where a straight line would.
-			const curve = easing(await page.variable('.telar', '--ease-out'));
+			// Halfway it is where --ease-in puts it: it has gone less than half, because it accelerates.
+			const curve = easing(await page.variable('.telar', '--ease-in'));
+			expect(curve(0.5)).toBeLessThan(0.5);
 			const half = await hold(page, base / 2);
 			expect(half.translate).toBeCloseTo(-20 - 8 * curve(0.5), 0);
-			expect(half.scale).toBeCloseTo(1 - 0.4 * p + (0.4 - (1 - 0.4 * p)) * curve(0.5), 2);
-			// Only transform and opacity.
+			expect(half.scale).toBe(1);
+			// Only translate and opacity: it never shrinks.
 			expect(half.properties.every((name) => ALLOWED_KEYFRAME.includes(name))).toBe(true);
-			expect(half.properties.sort()).toEqual(['opacity', 'scale', 'translate']);
+			expect(half.properties.sort()).toEqual(['opacity', 'translate']);
 		} finally {
 			await page.close();
 		}
@@ -176,7 +177,14 @@ describe('a toast let go before it is taken away', () => {
 			expect(start.top).toBeCloseTo(16 - 10, 1);
 			const slide = milliseconds(await page.variable('.telar', '--motion-slide'));
 			expect(slide).toBe(400);
-			expect(start.duration).toEqual([slide]);
+			// Its place with the spring, and apart, without a bounce, how faint it got: in --motion-fast with --ease-out.
+			const fast = milliseconds(await page.variable('.telar', '--motion-fast'));
+			expect(start.duration).toEqual([slide, fast]);
+			// Only its place bounces: its opacity comes back with --ease-out and never goes past 1, and it never changes size.
+			const out = await page.raw.evaluate(() => (document.querySelector('.t-toast')!.getAnimations()[1].effect as KeyframeEffect).getTiming().easing);
+			expect(out.replace(/\s/g, '').replaceAll('0.', '.')).toBe(await page.variable('.telar', '--ease-out'));
+			expect(start.properties.sort()).toEqual(['opacity', 'translate']);
+			expect(start.scale).toBe(1);
 			const spring = heights(await page.variable('.telar', '--spring'));
 			expect(spring.length).toBeGreaterThan(10);
 			// The easing of the animation is the token.
@@ -191,8 +199,6 @@ describe('a toast let go before it is taken away', () => {
 			}
 			expect(Math.max(...spring)).toBeGreaterThan(1);
 			expect((await hold(page, slide * 0.5)).translate).toBeGreaterThan(0);
-			// It comes back to its size too: what it shrank on the way up grows back with it.
-			expect((await hold(page, 100)).properties.sort()).toEqual(['opacity', 'scale', 'translate']);
 			// Not held at the very end: an animation that has ended is no longer an animation of the page.
 			expect((await hold(page, slide - 0.1)).top).toBeCloseTo(16, 0);
 		} finally {
@@ -360,7 +366,8 @@ describe('a browser that cannot animate with linear()', () => {
 			await page.raw.clock.runFor(300);
 			await finger.up();
 			const start = await hold(page, 0);
-			expect(start.duration).toEqual([400]);
+			// Its place in 400, and how faint it got apart, in 150.
+			expect(start.duration).toEqual([400, 150]);
 			const curve = easing(await page.variable('.telar', '--ease-out'));
 			expect((await hold(page, 200)).translate).toBeCloseTo(-20 * (1 - curve(0.5)), 0);
 			await page.raw.clock.runFor(1999);
@@ -666,7 +673,7 @@ describe('a toast cut short while it opens', () => {
 		}
 	});
 
-	it('is open at once when a finger takes it, and shrinks with the finger from there', async () => {
+	it('is open at once when a finger takes it, and lightens with the finger from there without shrinking', async () => {
 		const page = await phone({ entering: true });
 		try {
 			await opening(page, 150);
@@ -678,7 +685,7 @@ describe('a toast cut short while it opens', () => {
 			await slide(page, finger, { x: from.x, y: from.y - 20 });
 			await slide(page, finger, { x: from.x, y: from.y - 96 });
 			const up = await shape(page);
-			expect(up.scale).toBeCloseTo(0.6, 2);
+			expect(up.scale).toBe(1);
 			expect(up.opacity).toBeCloseTo(0.5, 2);
 			await finger.up();
 		} finally {
@@ -809,7 +816,7 @@ async function shape(page: FixturePage) {
 }
 
 describe('a toast swiped up', () => {
-	it('shrinks all of it, icon and text alike, to 60 % when the finger has gone 96, and lightens to 50 %', async () => {
+	it('does not shrink it or its text, and only lightens it, to 50 % when the finger has gone 96', async () => {
 		const page = await phone();
 		try {
 			const rest = await shape(page);
@@ -819,28 +826,28 @@ describe('a toast swiped up', () => {
 			await finger.down(at);
 			await slide(page, finger, { x: at.x, y: at.y - 20 });
 			await slide(page, finger, { x: at.x, y: at.y - 48 });
-			// Nothing inside it moves on its own: it is the same toast, smaller.
-			expect(await shape(page)).toEqual({ scale: 0.8, opacity: 0.75, text: 1, icon: 'none', moving: false });
+			// Nothing inside it moves on its own: it is the same toast, lighter.
+			expect(await shape(page)).toEqual({ scale: 1, opacity: 0.75, text: 1, icon: 'none', moving: false });
 			await slide(page, finger, { x: at.x, y: at.y - 96 });
-			expect(await shape(page)).toEqual({ scale: 0.6, opacity: 0.5, text: 1, icon: 'none', moving: false });
-			// No smaller than that while it is held.
+			expect(await shape(page)).toEqual({ scale: 1, opacity: 0.5, text: 1, icon: 'none', moving: false });
+			// No lighter than that while it is held.
 			await slide(page, finger, { x: at.x, y: at.y - 140 });
-			expect(await shape(page)).toMatchObject({ scale: 0.6, opacity: 0.5 });
+			expect(await shape(page)).toMatchObject({ scale: 1, opacity: 0.5 });
 			await finger.up();
 		} finally {
 			await page.close();
 		}
 	});
 
-	it('goes back to its size and place when it is let go short of the way out', async () => {
+	it('goes back to its place and its full color when it is let go short of the way out', async () => {
 		const page = await phone();
 		try {
 			const finger = await drag(page, [10, 20]);
 			await page.raw.clock.runFor(300);
 			await finger.up();
 			const start = await hold(page, 0);
-			expect(start.duration).toEqual([400]);
-			expect(start.scale).toBeCloseTo(1 - 0.4 * (20 / 96), 2);
+			expect(start.duration).toEqual([400, 150]);
+			expect(start.scale).toBe(1);
 			expect(start.opacity).toBeCloseTo(1 - 0.5 * (20 / 96), 2);
 			await page.raw.evaluate(() => document.querySelector('.t-toast')!.getAnimations({ subtree: true }).forEach((animation) => animation.finish()));
 			await settled(page);
@@ -850,7 +857,7 @@ describe('a toast swiped up', () => {
 		}
 	});
 
-	it('does not shrink going down', async () => {
+	it('does not lighten going down', async () => {
 		const page = await phone();
 		try {
 			const rest = await shape(page);
@@ -866,7 +873,7 @@ describe('a toast swiped up', () => {
 		}
 	});
 
-	it('goes half of the finger without shrinking with less motion', async () => {
+	it('goes half of the finger without lightening with less motion', async () => {
 		const page = await phone({ reducedMotion: true });
 		try {
 			const rest = await shape(page);
