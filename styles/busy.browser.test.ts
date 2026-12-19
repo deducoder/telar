@@ -35,11 +35,11 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('does not turn with reduced motion: it pulses in opacity', async () => {
+		it('stands still with reduced motion: nothing repeats', async () => {
 			const page = await openFixture('BusyFixture', { theme, reducedMotion: true });
 			try {
 				const spin = await page.style('.t-spin', ['animationName']);
-				expect(spin.animationName).toBe('t-pulse');
+				expect(spin.animationName).toBe('none');
 			} finally {
 				await page.close();
 			}

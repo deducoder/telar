@@ -1277,8 +1277,6 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 /* Busy button (canvas v147) */
 .t-spin{width:20px;height:20px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:t-spin .8s linear infinite}
 @keyframes t-spin{to{transform:rotate(360deg)}}
-/* Not as the canvas: its rule loses to the global animation:none !important of reduced motion, so the spin would stand still. */
-@media (prefers-reduced-motion:reduce){.telar .t-spin{animation:t-pulse 1.6s ease-in-out infinite !important}}
 .t-btn.is-busy,.t-iconbtn.is-busy{cursor:default;pointer-events:none}
 /* Round upload (canvas v147) */
 .t-upload--round{border-radius:999px}

@@ -26,11 +26,11 @@ for (const theme of behaviorThemes) {
 			for (const width of [390, 1024]) expect(await measure('BottomActionFixture', width)).toEqual(await measure('ActionBarFixture', width));
 		});
 
-		it('shows the wait past 300 ms, and without turning with reduced motion', async () => {
+		it('shows the wait past 300 ms, standing still with reduced motion', async () => {
 			const page = await openFixture('BottomActionFixture', { ...phone, theme, reducedMotion: true, props: { busy: 'yes' } });
 			try {
 				await page.raw.waitForSelector('.t-actionbar > .t-btn.is-busy .t-spin');
-				expect((await page.style('.t-actionbar .t-spin', ['animationName'])).animationName).toBe('t-pulse');
+				expect((await page.style('.t-actionbar .t-spin', ['animationName'])).animationName).toBe('none');
 			} finally {
 				await page.close();
 			}
