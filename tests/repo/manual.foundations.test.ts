@@ -1,8 +1,9 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { breakpointOf, breakpoints, curves, durations, milliseconds, motionRows, reduced, familyName, modes, proximity, nested, radii, phoneMax, sample, scales, sizeOf, steps, tokens, voices, type FoundationTokens } from './playground/manual/foundations/foundations';
+import { deprecations, parseChangelog } from './playground/manual/changelog';
+import { breakpointOf, breakpoints, curves, durations, milliseconds, motionFamilies, motionRows, reduced, familyName, modes, proximity, nested, radii, phoneMax, sample, scales, sizeOf, steps, tokens, voices, type FoundationTokens } from './playground/manual/foundations/foundations';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const copy = (): FoundationTokens => JSON.parse(JSON.stringify(tokens));
@@ -163,3 +164,86 @@ describe('the motion of the manual is the tokens of the repository', () => {
 		}
 	});
 });
+
+describe('the motion families of the manual', () => {
+	it('are the five decided, in their order, by how a piece appears, with no number, as no family comes before another', () => {
+		expect(motionFamilies.map((one) => one.name)).toEqual(['Ya está', 'Aparece', 'Se transforma', 'Señala', 'Espera']);
+		expect(motionFamilies.every((one) => !('n' in one))).toBe(true);
+	});
+
+	it('each says what it is, how it enters and leaves, and which pieces are in it', () => {
+		for (const family of motionFamilies) {
+			expect(family.what, family.name).not.toBe('');
+			expect(family.rules.length, family.name).toBeGreaterThan(0);
+			// Every rule, as every rule of the manual, has a short title and its whole explanation
+			for (const [title, text] of family.rules) expect([title.length > 0 && title.length <= 40 && !title.endsWith('.'), text.endsWith('.')], title).toEqual([true, true]);
+			expect(family.pieces.length, family.name).toBeGreaterThan(0);
+		}
+		// Aparece and Se transforma say how they enter and how they leave, with the motion tokens
+		const appears = motionFamilies.find((one) => one.id === 'appears')!.rules.map(([, text]) => text).join(' ');
+		expect(appears).toMatch(/Entra con `--ease-out` en `--motion-base`/);
+		expect(appears).toMatch(/Sale por donde entró, acelerando y más rápido: `--motion-fast` con `--ease-in`/);
+		const transforms = motionFamilies.find((one) => one.id === 'transforms')!.rules.map(([, text]) => text).join(' ');
+		expect(transforms).toMatch(/sale primero lo de adentro y luego la forma/);
+		// What it holds waits the stagger every transforming piece waits (Toast, Disclosure, RemovedPlace), not the 60 ms of an indicator
+		expect(transforms).toMatch(/Lo de adentro llega entero `--motion-stagger` después/);
+		expect(transforms).not.toMatch(/\d+ ms después/);
+	});
+});
+
+describe('every moving piece of Telar in the motion page', () => {
+	const root = join(here, '..', '..');
+	const css = readFileSync(join(root, 'styles', 'telar.css'), 'utf8');
+	const pieces = motionFamilies.flatMap((family) => family.pieces.map((one) => ({ ...one, family: family.name })));
+
+	it('is in a single family', () => {
+		const seen = new Map<string, string>();
+		for (const one of pieces) {
+			expect(seen.get(one.piece), `${one.piece} is in ${seen.get(one.piece)} and ${one.family}`).toBeUndefined();
+			seen.set(one.piece, one.family);
+		}
+	});
+
+	it('includes every component that moves with a script', () => {
+		const moving = readdirSync(join(root, 'components')).filter((name) => {
+			const file = join(root, 'components', name, `${name}.svelte`);
+			return existsSync(file) && /shared\/motion|\.animate\(/.test(readFileSync(file, 'utf8'));
+		});
+		expect(moving.length).toBeGreaterThan(0);
+		for (const name of moving) expect(pieces.map((one) => one.piece), name).toContain(name);
+	});
+
+	it('names a component or a class that exists, with only the moments touch and drag', () => {
+		for (const one of pieces) {
+			const real = /^t-/.test(one.piece) ? css.includes(`.${one.piece}`) : existsSync(join(root, 'components', one.piece, `${one.piece}.svelte`));
+			expect(real, one.piece).toBe(true);
+			for (const moment of one.moments) expect(['Toque', 'Arrastre']).toContain(moment);
+		}
+	});
+
+	it('says that a menu arrives whole from its button and a dialog rising 8 px, no longer growing from a corner or from 96 %', () => {
+		const page = readFileSync(join(here, 'playground', 'manual', 'pages', 'foundations', 'motion.svelte'), 'utf8');
+		const born = page.match(/\['Nace de donde viene', '([^']*)'\]/)![1];
+		expect(born).toMatch(/El menú llega entero, 8 px desde su botón/);
+		expect(born).toMatch(/el diálogo llega subiendo 8 px/);
+		expect(born).toMatch(/se va por el mismo camino, más rápido/);
+		expect(born).not.toMatch(/--ease-fold|96 %|esquina/);
+	});
+});
+
+describe('the motion tokens no piece uses', () => {
+	const unused = ['--motion-menu-in', '--motion-menu-out', '--move-menu', '--motion-reveal', '--move-hero', '--motion-carousel'];
+	const root = join(here, '..', '..');
+
+	it('are used by no component, no style and no page of the manual', () => {
+		const sources = [join(root, 'styles', 'telar.css'), ...readdirSync(join(root, 'components'), { recursive: true }).map(String).filter((name) => /\.(svelte|ts|css)$/.test(name) && !/tests?\//.test(name)).map((name) => join(root, 'components', name))];
+		for (const file of sources) for (const name of unused) expect(readFileSync(file, 'utf8').includes(`var(${name})`), `${file} ${name}`).toBe(false);
+	});
+
+	it('are deprecated in this version and say they are removed in the next one', () => {
+		const { versions } = parseChangelog(readFileSync(join(root, 'CHANGELOG.md'), 'utf8'));
+		const going = deprecations(versions.filter((one) => one.title === 'Unreleased'));
+		for (const name of unused) expect(going.get(name), name).toBe('ninguna pieza lo usa y no tiene reemplazo; se quita en v0.14.0.');
+	});
+});
+

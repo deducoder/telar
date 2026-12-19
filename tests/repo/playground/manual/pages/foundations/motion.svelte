@@ -5,12 +5,33 @@
 <script lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
 	import FoundationPage from '../../foundations/FoundationPage.svelte';
+	import Figure from '../../foundations/Figure.svelte';
 	import Modes from '../../foundations/Modes.svelte';
 	import Moves from '../../foundations/Moves.svelte';
 	import TokenValue from '../../foundations/TokenValue.svelte';
-	import { curves, durations, motionRows, reduced, tokens } from '../../foundations/foundations';
+	import { curves, durations, motionFamilies, motionMoments, motionRows, piecesWith, reduced, tokens, type MotionKind, type MotionRule } from '../../foundations/foundations';
+	import { deprecations, parseChangelog } from '../../changelog';
+	import ChangeLine from '../../ChangeLine.svelte';
+	import log from '../../../../../../CHANGELOG.md?raw';
 
 	const less = new MediaQuery('prefers-reduced-motion: reduce');
+	// The headings of the families and of the moments, written here so the index of the manual reads them (`sections.ts`). They
+	// carry no number: no family comes before another
+	const families = [
+		{ id: 'already-there', title: 'Ya está' },
+		{ id: 'appears', title: 'Aparece' },
+		{ id: 'transforms', title: 'Se transforma' },
+		{ id: 'points', title: 'Señala' },
+		{ id: 'waits', title: 'Espera' }
+	];
+	const moments = [
+		{ id: 'touch', title: 'Toque' },
+		{ id: 'drag', title: 'Arrastre' }
+	];
+	const familyOf = (id: string) => motionFamilies.find((one) => one.id === id)!;
+	const momentOf = (id: string) => motionMoments.find((one) => one.id === id)!;
+	// A token that goes away says so on its card, as its line of the changelog says
+	const going = deprecations(parseChangelog(log).versions);
 	const rule = reduced(tokens);
 	// The principles are the canvas'; the curves, the durations and the limits are read from the tokens
 	const principles: [string, string][] = [
@@ -22,7 +43,7 @@
 		['Estirarse al viajar', 'Un indicador que viaja entre opciones mueve sus dos bordes por separado: el de adelante sale primero y el de atrás lo alcanza 60 ms después, cada uno con --spring.'],
 		['Rebote solo con la mano', 'Lo que la persona mueve directamente llega con --spring: soltar una hoja, el pulgar del switch, los indicadores. Lo que aparece por su cuenta (toast, diálogo, menú) no rebota.'],
 		['Anticipar es presionar', 'Al presionar, el botón se hunde y el pulgar del switch se estira hacia donde va. Nunca se toma impulso antes de actuar, porque hace esperar.'],
-		['Nace de donde viene', 'El menú se descubre con --ease-out desde la esquina de su botón y su contorno sigue la forma mientras crece; se va con --ease-fold, desvaneciéndose y recogiéndose hacia el botón; la hoja sube desde abajo; el toast baja desde arriba; el diálogo crece al centro desde 96 %. La sombra llega cuando la forma está completa.'],
+		['Nace de donde viene', 'El menú llega entero, 8 px desde su botón; el diálogo llega subiendo 8 px; la hoja sube desde abajo; el aviso nace de su ícono. Lo que llega se va por el mismo camino, más rápido. La sombra llega cuando la forma está completa.'],
 		['Se puede interrumpir', 'Lo que puede ir y volver usa transiciones, que se invierten desde donde van. Una hoja arrastrada sale desde donde la soltaste. Si la sueltas cerca, regresa con --motion-slide y --spring. Un patrón al que un toque interrumpe se detiene y la pieza queda en el último estado pedido, sin esperar.']
 	];
 	// The patterns are the ones of a sheet that changes its content; every time and curve they name is a token
@@ -45,7 +66,56 @@
 	];
 </script>
 
+<!-- A family or a moment: its figure in the card of the manual, and its rules with a short title, as every rule of the manual -->
+{#snippet spec(kind: MotionKind, rules: MotionRule[])}
+	<div class="grid">
+		<article class="card"><Figure {kind} /></article>
+	</div>
+	<ol class="rules" data-rules>
+		{#each rules as [title, text] (title)}
+			<li><b>{title}</b><span><ChangeLine line={text} /></span></li>
+		{/each}
+	</ol>
+{/snippet}
+
+
 <FoundationPage lede="El movimiento guía la mirada hacia la acción y mejora lo que ya está visible. Nunca agrega contenido ni se exhibe. En productos nada pasa de {tokens.motion.maxProduct.replace('ms', ' ms')}. Lo que llega frena, lo que se va acelera, y solo lo que mueve la mano rebota.">
+	<section data-families>
+		<h2>Families</h2>
+		<p>Cada pieza está en una sola familia, según cómo aparece: la familia dice cómo entra y cómo sale. Lo que hace bajo el dedo son sus momentos, que se leen después y valen igual en todas las familias.</p>
+		{#each families as head, i (head.id)}
+			{@const family = familyOf(head.id)}
+			<section data-family={family.id}>
+				<h3>{families[i].title}</h3>
+				<p>{family.what}</p>
+				{@render spec(family.id, family.rules)}
+				<ul class="tiles" data-pieces>
+					{#each family.pieces as one (one.piece)}
+						<li><b>{one.name}</b><span><code>{one.piece}</code>{' · '}{one.moments.length ? one.moments.join(' y ') : 'Sin momentos'}{#if one.note}{' · '}{one.note}{/if}</span></li>
+					{/each}
+				</ul>
+			</section>
+		{/each}
+	</section>
+
+	<section data-moments>
+		<h2>Moments</h2>
+		<p>Lo que hace una pieza bajo el dedo. Las reglas de cada momento valen igual en todas las familias; cada pieza dice qué momentos tiene.</p>
+		{#each moments as head, i (head.id)}
+			{@const moment = momentOf(head.id)}
+			<section data-moment={moment.id}>
+				<h3>{moments[i].title}</h3>
+				<p>{moment.what}</p>
+				{@render spec(moment.id, moment.rules)}
+				<ul class="tiles" data-moment-pieces>
+					{#each piecesWith(moment.name) as one (one.piece)}
+						<li><b>{one.name}</b><span><code>{one.piece}</code></span></li>
+					{/each}
+				</ul>
+			</section>
+		{/each}
+	</section>
+
 	<section>
 		<h2>Curves</h2>
 		<p>Presiona Mover para comparar las cuatro curvas con la misma duración (<code>--motion-slide</code>, {slide.value}).</p>
@@ -109,6 +179,7 @@
 						<code>{row.token}</code>
 						<TokenValue value={row.value} />
 						{#if row.usage}<span>{row.usage}</span>{/if}
+						{#if going.has(row.token)}<span class="going" data-deprecated>Obsoleto: <ChangeLine line={going.get(row.token)!} /></span>{/if}
 					</li>
 				{/each}
 			</ul>
@@ -125,6 +196,9 @@
 </FoundationPage>
 
 <style>
+	.tokens span.going {
+		color: var(--text);
+	}
 	.tokens span {
 		color: var(--text-muted);
 	}

@@ -23,8 +23,9 @@ async function openMenu(path: string, place: Place, options: Parameters<typeof o
 	return page;
 }
 
-/** Every fold and the entrance of the sheet are over. */
-const still = (page: FixturePage) => page.raw.waitForFunction((menu) => document.querySelector(menu) !== null && document.getAnimations().length === 0, menu);
+/** Every fold and the entrance of the sheet are over; the live examples of the page (the figures of Motion) go on moving under it. */
+const still = (page: FixturePage) =>
+	page.raw.waitForFunction((menu) => document.querySelector(menu) !== null && document.getAnimations().every((one) => ((one.effect as KeyframeEffect).target as Element | null)?.closest('main') !== null), menu);
 
 const header = (page: FixturePage, section: Section) => page.raw.locator(`${menu} button.t-disc`, { hasText: section });
 
