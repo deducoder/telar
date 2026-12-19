@@ -148,9 +148,7 @@
 		class:is-closed={!open}
 		inert={!open}
 		style:width="max-content"
-		style:left={center ? '50%' : start ? '0' : undefined}
 		style:right={center || start ? undefined : '0'}
-		style:transform={center ? 'translateX(-50%)' : undefined}
 		style:top={up ? undefined : `calc(100% + ${GAP}px)`}
 		style:bottom={up ? `calc(100% + ${GAP}px)` : undefined}
 	>

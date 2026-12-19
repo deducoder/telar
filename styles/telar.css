@@ -1335,8 +1335,9 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-tabbar-ind{--t-n:var(--tabs)}.t-seg-ind{--t-n:var(--segs)}
 [data-dir="l"]>:is(.t-tabbar-ind,.t-seg-ind){transition:--t-l var(--motion-slide) var(--spring),--t-r var(--motion-slide) var(--spring) 60ms}
 @media (prefers-reduced-motion:reduce){.t-tabbar-ind,.t-seg-ind{transition:none}}
-/* Menu that opens from its trigger: the menu is its outline color with its fill 1 px inside, both cut by the same growing shape, so the
-   outline follows the shape while it grows. The shadow is its own layer and arrives once the menu is whole. Text never scales. */
+/* Every menu, the one of a button and the one of a held piece, appears as a dialog does: whole, never cut by an edge, coming 8 px from
+   what opens it and going back the same way, faster and accelerating. The menu is its outline color with its fill 1 px inside, and
+   its shadow is its own layer, all of them there from the start. Text never scales. */
 .t-menu-wrap{position:absolute;z-index:4}
 /* The menu of a held link that leaves the app (HoldMenu) is the same menu, fixed next to the piece and over every layer but the toast,
    with what catches a touch outside it under it; a finger that drags over the menu moves nothing behind it */
@@ -1346,25 +1347,15 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 /* What catches a touch outside it, and the link still under the finger that held it, give the phone nothing to select: the finger is
    still down when the menu opens, and the phone would select the whole page under it */
 .t-holdmenu-catch,a[href].is-held{-webkit-user-select:none;user-select:none}
-.t-menu-wrap>.t-menu{position:relative;border:0;padding:9px;background:var(--line);box-shadow:none;isolation:isolate;clip-path:inset(0 round var(--radius-card));transition:clip-path var(--motion-base) var(--ease-out)}
-.t-menu-fill{position:absolute;inset:1px;border-radius:calc(var(--radius-card) - 1px);background:var(--surface-raised);z-index:-1;clip-path:inset(0 round calc(var(--radius-card) - 1px));transition:clip-path var(--motion-base) var(--ease-out)}
-.t-menu-shadow{position:absolute;inset:0;border-radius:var(--radius-card);box-shadow:var(--elevation);transition:opacity var(--motion-fast) var(--ease-out) var(--motion-fast)}
-.t-menu-wrap{transition:opacity var(--motion-fast) var(--ease-out)}
-.t-menu-wrap.is-closed{opacity:0;visibility:hidden;transition:opacity var(--motion-base) var(--ease-fold),visibility 0s linear var(--motion-base)}
-.t-menu-wrap.is-closed>.t-menu{clip-path:inset(0 0 calc(100% - 44px) calc(100% - 44px) round var(--radius-card));transition:clip-path var(--motion-base) var(--ease-fold)}
-.t-menu-wrap.is-closed .t-menu-fill{clip-path:inset(0 0 calc(100% - 42px) calc(100% - 42px) round calc(var(--radius-card) - 1px));transition:clip-path var(--motion-base) var(--ease-fold)}
-.t-menu-wrap--start.is-closed>.t-menu{clip-path:inset(0 calc(100% - 44px) calc(100% - 44px) 0 round var(--radius-card))}
-.t-menu-wrap--start.is-closed .t-menu-fill{clip-path:inset(0 calc(100% - 42px) calc(100% - 42px) 0 round calc(var(--radius-card) - 1px))}
-/* It folds into the corner of its button that it touches: the bottom one when it opens upward, the middle of that side when it is centered. */
-.t-menu-wrap--up.is-closed>.t-menu{clip-path:inset(calc(100% - 44px) 0 0 calc(100% - 44px) round var(--radius-card))}
-.t-menu-wrap--up.is-closed .t-menu-fill{clip-path:inset(calc(100% - 42px) 0 0 calc(100% - 42px) round calc(var(--radius-card) - 1px))}
-.t-menu-wrap--up.t-menu-wrap--start.is-closed>.t-menu{clip-path:inset(calc(100% - 44px) calc(100% - 44px) 0 0 round var(--radius-card))}
-.t-menu-wrap--up.t-menu-wrap--start.is-closed .t-menu-fill{clip-path:inset(calc(100% - 42px) calc(100% - 42px) 0 0 round calc(var(--radius-card) - 1px))}
-.t-menu-wrap--center.is-closed>.t-menu{clip-path:inset(0 calc(50% - 22px) calc(100% - 44px) calc(50% - 22px) round var(--radius-card))}
-.t-menu-wrap--center.is-closed .t-menu-fill{clip-path:inset(0 calc(50% - 21px) calc(100% - 42px) calc(50% - 21px) round calc(var(--radius-card) - 1px))}
-.t-menu-wrap--center.t-menu-wrap--up.is-closed>.t-menu{clip-path:inset(calc(100% - 44px) calc(50% - 22px) 0 calc(50% - 22px) round var(--radius-card))}
-.t-menu-wrap--center.t-menu-wrap--up.is-closed .t-menu-fill{clip-path:inset(calc(100% - 42px) calc(50% - 21px) 0 calc(50% - 21px) round calc(var(--radius-card) - 1px))}
-.t-menu-wrap.is-closed>.t-menu-shadow{opacity:0;transition:opacity 80ms var(--ease-in)}
+.t-menu-wrap>.t-menu{position:relative;border:0;padding:9px;background:var(--line);box-shadow:none;isolation:isolate}
+.t-menu-fill{position:absolute;inset:1px;border-radius:calc(var(--radius-card) - 1px);background:var(--surface-raised);z-index:-1}
+.t-menu-shadow{position:absolute;inset:0;border-radius:var(--radius-card);box-shadow:var(--elevation)}
+.t-menu-wrap{transition:opacity var(--motion-base) var(--ease-out),translate var(--motion-base) var(--ease-out)}
+.t-menu-wrap.is-closed{opacity:0;translate:0 -8px;visibility:hidden;transition:opacity var(--motion-fast) var(--ease-in),translate var(--motion-fast) var(--ease-in),visibility 0s linear var(--motion-fast)}
+.t-menu-wrap--up.is-closed{translate:0 8px}
+/* Next to what opens it: at its right edge, at its left edge when the menu does not fit, or centered under a button alone in the middle */
+.t-menu-wrap--start{left:0;right:auto}
+.t-menu-wrap--center{left:50%;right:auto;transform:translateX(-50%)}
 
 /* Desktop: shell, side navigation, side panel, view dialog, board, fixed card, toolbar, wide rows, week view */
 .t-desk{display:flex;gap:24px;height:100%;box-sizing:border-box;padding:16px;background:var(--surface);color:var(--text)}
