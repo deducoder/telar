@@ -26,7 +26,7 @@ export function lowerDomainsUsingComponents(root: string): string[] {
 		.sort();
 }
 
-export const ENTRIES = ['./tokens.css', './telar.css', './theme-boot.js', './hold.js', './testing', './components/*.svelte'];
+export const ENTRIES = ['./tokens.css', './telar.css', './theme-boot.js', './hold.js', './page-change.js', './testing', './components/*.svelte'];
 
 /** Keys of `exports` that publish anything other than the public entries. */
 export function exportsOutsideEntries(pkg: { exports?: Record<string, unknown> }): string[] {
@@ -36,7 +36,7 @@ export function exportsOutsideEntries(pkg: { exports?: Record<string, unknown> }
 }
 
 /** The helpers a product imports by a path of their own. */
-export const PUBLIC_HELPERS = ['hold.js', 'theme-boot.js'];
+export const PUBLIC_HELPERS = ['hold.js', 'theme-boot.js', 'page-change.ts'];
 
 /** The helpers that any component may use, so they live in `shared/` before the first one does. */
 export const FOR_EVERY_COMPONENT = ['deprecated.ts'];

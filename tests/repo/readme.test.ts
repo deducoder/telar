@@ -895,7 +895,7 @@ describe('README says how a product tests its screens with telar/testing', () =>
 
 	it('counts telar/testing among what the package publishes', () => {
 		const readme = readFileSync(join(root, 'README.md'), 'utf8');
-		expect(readme.split('\n').find((line) => line.startsWith('El paquete publica solo'))).toMatch(/seis entradas.*`telar\/testing`/);
+		expect(readme.split('\n').find((line) => line.startsWith('El paquete publica solo'))).toMatch(/siete entradas.*`telar\/page-change.js`.*`telar\/testing`/);
 	});
 
 	it('shows the import and names every helper', () => {

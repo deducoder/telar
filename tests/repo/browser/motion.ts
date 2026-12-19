@@ -42,3 +42,10 @@ export async function collapsedWidth(nav: Element): Promise<number> {
 
 /** A curve as its token writes it, to compare it with what a browser computes: without the stops it adds to a linear(), spaces or leading zeros. */
 export const curve = (written: string) => written.replace(/\s[\d.]+%/g, '').replace(/\s/g, '').replaceAll('0.', '.');
+
+/** Whether two curves are the same by their numbers, within the two decimals WebKit keeps of the stops of a linear() it computes. */
+export const sameCurve = (a: string, b: string): boolean => {
+	const numbers = (text: string) => (curve(text).match(/-?\d*\.?\d+/g) ?? []).map(Number);
+	const [first, second] = [numbers(a), numbers(b)];
+	return first.length === second.length && first.every((one, at) => Math.abs(one - second[at]) <= 0.006);
+};

@@ -909,6 +909,44 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 html:has(.t-screen>.t-tabbar-wrap){scroll-padding-bottom:calc(120px + max(24px,env(safe-area-inset-bottom,0px)))}
 html:has(.t-screen>.t-tabbar-wrap):has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(200px + max(24px,env(safe-area-inset-bottom,0px)))}
 .t-tabbar-wrap{position:fixed;left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:max(24px,env(safe-area-inset-bottom,0px));z-index:var(--z-bar)}
+/* The change between tabs (telar/page-change.js), only while data-t-change is on <html>: the body of the screen steps to the side of the
+   tapped tab or only fades, never over the old one; the tab bar stays and its mark slides live; the rest of the page does not move */
+html[data-t-change] .t-screen-body{view-transition-name:t-page}
+html[data-t-change] .t-tabbar-wrap{view-transition-name:t-tabbar}
+html[data-t-change]::view-transition-old(root){display:none}
+html[data-t-change]::view-transition-new(root),html[data-t-change]::view-transition-group(root),html[data-t-change]::view-transition-group(t-page){animation:none}
+html[data-t-change]::view-transition-group(t-tabbar){animation-duration:0s}
+html[data-t-change]::view-transition-old(t-page){translate:0 var(--t-page-from,0px)}
+@keyframes t-page-out-r{from{opacity:1;transform:none}to{opacity:0;transform:translateX(-12px)}}
+@keyframes t-page-out-l{from{opacity:1;transform:none}to{opacity:0;transform:translateX(12px)}}
+@keyframes t-page-out{from{opacity:1}to{opacity:0}}
+@keyframes t-page-in-r{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes t-page-in-l{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+@keyframes t-page-in{from{opacity:0}to{opacity:1}}
+html[data-t-change=step-r]::view-transition-old(t-page){animation:t-page-out-r 90ms var(--ease-in) both}
+html[data-t-change=step-l]::view-transition-old(t-page){animation:t-page-out-l 90ms var(--ease-in) both}
+html[data-t-change=fade]::view-transition-old(t-page){animation:t-page-out 90ms var(--ease-in) both}
+html[data-t-change=step-r]::view-transition-new(t-page){animation:t-page-in-r 210ms var(--ease-out) 90ms both}
+html[data-t-change=step-l]::view-transition-new(t-page){animation:t-page-in-l 210ms var(--ease-out) 90ms both}
+html[data-t-change=fade]::view-transition-new(t-page){animation:t-page-in 210ms var(--ease-out) 90ms both}
+/* The action pill of the head stays in its place: with a pill on both pages it takes the width of the new one with the spring of the mark
+   of the tab bar, drawn with its veil so its round ends never stretch; the icon on both slides to its place, the one that goes shrinks
+   and fades, and the one that arrives grows after the stagger */
+html[data-t-change]:not([data-t-pill-away]) .t-pagehead--tab>:is(.t-headpill,.t-iconbtn){view-transition-name:t-headpill}
+html[data-t-pill=morph]::view-transition-group(t-headpill){animation-duration:var(--motion-slide);animation-timing-function:var(--spring);border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent)}
+html[data-t-pill=morph]::view-transition-old(t-headpill),html[data-t-pill=morph]::view-transition-new(t-headpill){display:none}
+html[data-t-pill=morph]::view-transition-group(*.t-act){animation-duration:var(--motion-slide);animation-timing-function:var(--spring)}
+@keyframes t-act-out{from{opacity:1;transform:none}to{opacity:0;transform:scale(.6)}}
+@keyframes t-act-in{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+html[data-t-pill=morph]::view-transition-old(*.t-act):only-child{animation:t-act-out 120ms var(--ease-in) both}
+html[data-t-pill=morph]::view-transition-new(*.t-act):only-child{animation:t-act-in var(--motion-base) var(--ease-out) var(--motion-stagger) both}
+/* On one page only, the pill fades where it is with its size, its icons with it: it goes faster than the page, and it comes as the page does */
+html[data-t-pill=out]::view-transition-old(t-headpill){animation:t-page-out 120ms var(--ease-in) both}
+html[data-t-pill=out]::view-transition-old(*.t-act){animation:t-page-out 120ms var(--ease-in) both}
+html[data-t-pill=out]::view-transition-group(*.t-act){animation:none}
+html[data-t-pill=in]::view-transition-new(t-headpill){animation:t-page-in var(--motion-base) var(--ease-out) 90ms both}
+/* With less motion the page only fades, shortly, and the pill and its icons are the new ones at once, with no spring */
+@media (prefers-reduced-motion:reduce){html[data-t-change]::view-transition-old(t-page){animation:t-page-out var(--motion-fast) var(--ease-in) both}html[data-t-change]::view-transition-new(t-page){animation:t-page-in var(--motion-fast) var(--ease-out) both}html[data-t-change]::view-transition-group(t-headpill),html[data-t-change]::view-transition-old(t-headpill),html[data-t-change]::view-transition-new(t-headpill){animation-duration:0s;animation-delay:0s}html[data-t-change]::view-transition-group(*.t-act),html[data-t-change]::view-transition-old(*.t-act),html[data-t-change]::view-transition-new(*.t-act),html[data-t-change]::view-transition-old(*.t-act):only-child,html[data-t-change]::view-transition-new(*.t-act):only-child{animation-duration:0s;animation-delay:0s}}
 .t-screen>.t-sumbar-wrap{left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px))}
 .t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(24px,env(safe-area-inset-bottom,0px)))}
 /* Safari on the iPhone keeps its own toolbar about 16 below the page: 8 leaves the bars about 24 above it, with the toolbar open or collapsed */
