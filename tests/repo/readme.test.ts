@@ -903,3 +903,14 @@ describe('README says how a product tests its screens with telar/testing', () =>
 		for (const one of ['sheet(', 'fab(', 'toast(', 'menu(', 'actionSheet(', 'tabBar(']) expect(text(), one).toContain(`\`${one}`);
 	});
 });
+
+describe('the Sortable entry', () => {
+	it('says the others make room for the row being dragged and it lands with the spring, with no line', () => {
+		const text = readFileSync(new URL('../../README.md', import.meta.url), 'utf8');
+		const entry = text.slice(text.indexOf('### Sortable\n'), text.indexOf('\n### ', text.indexOf('### Sortable\n') + 5));
+		expect(entry).toMatch(/los demás elementos se recorren para abrirle espacio donde caerá/);
+		expect(entry).toMatch(/llega a ese espacio con `--spring` en `--motion-slide`, también si se suelta en su mismo lugar/);
+		expect(entry).toMatch(/Con movimiento reducido cambian de lugar sin deslizarse/);
+		expect(entry).not.toMatch(/línea de acento/);
+	});
+});
