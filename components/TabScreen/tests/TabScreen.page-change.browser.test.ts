@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture, type FixturePage } from '../../../tests/repo/browser/harness';
-import { curve } from '../../../tests/repo/browser/motion';
+import { atRest, closeHarness, openFixture, type FixturePage } from '../../../tests/repo/browser/harness';
+import { curve, sameCurve } from '../../../tests/repo/browser/motion';
 
 afterAll(closeHarness);
 
@@ -20,12 +20,15 @@ const open = (start: string, options: { reducedMotion?: boolean; props?: Record<
  * Does `act` in the page (a tap on a tab, Atrás or a link) and tells every animation of the view transition it starts, and the
  * curves of the tokens to compare them with.
  */
+// WebKit keeps the finished animations of an earlier change among those of the document, so only those started after the act count
 const moves = (page: FixturePage, act: string) =>
 	page.raw.evaluate(async (act) => {
+		const since = Number(document.timeline.currentTime);
 		new Function(act)();
 		for (let tries = 0; tries < 300; tries++) {
-			const found = document.getAnimations().filter((one) => (one.effect as KeyframeEffect).pseudoElement?.startsWith('::view-transition'));
-			if (found.length)
+			const found = document.getAnimations().filter((one) => (one.effect as KeyframeEffect).pseudoElement?.startsWith('::view-transition') && (one.startTime === null || Number(one.startTime) >= since));
+			// Only those of the change this act starts, once it has started
+			if (found.length && document.documentElement.hasAttribute('data-t-change'))
 				return {
 					moves: found.map((one) => {
 						const effect = one.effect as KeyframeEffect;
@@ -174,7 +177,7 @@ describe('the change between tabs of TabScreen', () => {
 			// The pill stays in its place and goes from its two buttons to the round one with the spring, drawn with its veil
 			const [pill] = all.filter((one) => one.pseudo === '::view-transition-group(t-headpill)');
 			expect([pill.frames[0].width, pill.frames.at(-1)!.width, pill.duration]).toEqual(['96px', '44px', 400]);
-			expect(curve(pill.easing)).toBe(curve(tokens['--spring']));
+			expect(sameCurve(pill.easing, tokens['--spring'])).toBe(true);
 			const drawn = await page.raw.evaluate(() => {
 				const of = (pseudo: string) => getComputedStyle(document.documentElement, pseudo);
 				return { veil: of('::view-transition-group(t-headpill)').backgroundColor, old: of('::view-transition-old(t-headpill)').display, next: of('::view-transition-new(t-headpill)').display };
@@ -186,7 +189,7 @@ describe('the change between tabs of TabScreen', () => {
 			const slides = icons.filter((one) => one.pseudo.startsWith('::view-transition-group('));
 			const kept = slides.find((one) => one.frames.some((frame) => frame.transform && frame.transform !== 'none'))!;
 			expect(kept.duration).toBe(400);
-			expect(curve(kept.easing)).toBe(curve(tokens['--spring']));
+			expect(sameCurve(kept.easing, tokens['--spring'])).toBe(true);
 			const gone = of(icons, icons.find((one) => one.pseudo.startsWith('::view-transition-old(') && one.duration === 120)?.pseudo ?? '');
 			expect(gone.map((one) => one.frames.map((frame) => [frame.transform, frame.opacity]))).toEqual([
 				[
@@ -277,7 +280,8 @@ describe('the change between tabs of TabScreen', () => {
 			try {
 				// First to Elementos with a tap, which the next change must not take as its own
 				await moves(page, tapTab('Elementos'));
-				await page.raw.waitForFunction(() => !document.documentElement.hasAttribute('data-t-change'));
+				await page.raw.waitForFunction(atRest);
+				expect(await page.raw.evaluate(() => document.documentElement.hasAttribute('data-t-change'))).toBe(false);
 				const { moves: all } = await moves(page, act);
 				const [old] = of(all, '::view-transition-old(t-page)');
 				const [next] = of(all, '::view-transition-new(t-page)');
