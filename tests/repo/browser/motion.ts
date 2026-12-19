@@ -39,3 +39,6 @@ export async function collapsedWidth(nav: Element): Promise<number> {
 	}
 	return Math.round(nav.getBoundingClientRect().width);
 }
+
+/** A curve as its token writes it, to compare it with what a browser computes: without the stops it adds to a linear(), spaces or leading zeros. */
+export const curve = (written: string) => written.replace(/\s[\d.]+%/g, '').replace(/\s/g, '').replaceAll('0.', '.');

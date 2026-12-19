@@ -26,7 +26,7 @@ export const FAINT_DISTANCE = 96;
 export const LAST_RISE = 8;
 /** How a toast is drawn while a finger has taken it up `p` of the way (0 none, 1 all of it): fainter, to 50 %, all of it, and never smaller: text is not scaled (12 Motion). */
 export function faint(p) {
-    return { opacity: 1 - 0.5 * p };
+    return 1 - 0.5 * p;
 }
 /** Whether letting go of a toast that was dragged `dy` px (up is negative) at `speed` px/ms upward takes it away. */
 export function leaves(dy, speed) {

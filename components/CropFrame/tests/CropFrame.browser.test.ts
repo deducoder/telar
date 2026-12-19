@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture, type FixturePage } from '../../../tests/repo/browser/harness';
+import { curve } from '../../../tests/repo/browser/motion';
 
 afterAll(closeHarness);
 
@@ -59,8 +60,6 @@ async function drag(page: FixturePage, dx: number, dy: number) {
 	await page.raw.waitForFunction(() => !document.querySelector('.t-crop-img.is-settling'));
 }
 
-/** A curve as the token writes it: the browser writes the stops of a linear() it computes, and spaces and leading zeros. */
-const flat = (curve: string) => curve.replace(/\s[\d.]+%/g, '').replace(/\s/g, '').replaceAll('0.', '.');
 
 describe('CropFrame', () => {
 	it('is a square with a circle 24 inside it and the veil over what stays out', async () => {
@@ -124,7 +123,7 @@ describe('CropFrame', () => {
 			const style = await page.style('.t-crop-img', ['transitionProperty', 'transitionDuration', 'transitionTimingFunction']);
 			expect(style.transitionProperty).toBe('transform');
 			expect(style.transitionDuration).toBe('0.4s');
-			expect(flat(style.transitionTimingFunction)).toBe(flat(await page.variable('.telar', '--spring')));
+			expect(curve(style.transitionTimingFunction)).toBe(curve(await page.variable('.telar', '--spring')));
 			await page.raw.waitForFunction(() => !document.querySelector('.t-crop-img.is-settling'));
 			at = await over(page);
 			expect([at.left, at.right, at.top, at.bottom].map(round)).toEqual([0, 280, 0, 0]);
@@ -140,7 +139,7 @@ describe('CropFrame', () => {
 			await page.raw.mouse.up();
 			await page.raw.evaluate(() => new Promise(requestAnimationFrame));
 			const style = await page.style('.t-crop-img', ['transitionTimingFunction']);
-			expect(flat(style.transitionTimingFunction)).toBe(flat(await page.variable('.telar', '--ease-out')));
+			expect(curve(style.transitionTimingFunction)).toBe(curve(await page.variable('.telar', '--ease-out')));
 			await page.raw.waitForFunction(() => !document.querySelector('.t-crop-img.is-settling'));
 			const at = await over(page);
 			expect([at.left, at.right, at.top, at.bottom].map(round)).toEqual([0, 280, 0, 0]);

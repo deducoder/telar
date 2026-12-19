@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, type FixturePage } from '../../../tests/repo/browser/harness';
 import { ALLOWED_KEYFRAME } from '../../../tests/repo/motion';
 import { center, log, phone, settled, slide, top } from '../../../tests/repo/browser/toast';
+import { curve } from '../../../tests/repo/browser/motion';
 import { easing, milliseconds } from '../../shared/motion';
 
 afterAll(closeHarness);
@@ -182,7 +183,7 @@ describe('a toast let go before it is taken away', () => {
 			expect(start.duration).toEqual([slide, fast]);
 			// Only its place bounces: its opacity comes back with --ease-out and never goes past 1, and it never changes size.
 			const out = await page.raw.evaluate(() => (document.querySelector('.t-toast')!.getAnimations()[1].effect as KeyframeEffect).getTiming().easing);
-			expect(out.replace(/\s/g, '').replaceAll('0.', '.')).toBe(await page.variable('.telar', '--ease-out'));
+			expect(curve(out)).toBe(curve(await page.variable('.telar', '--ease-out')));
 			expect(start.properties.sort()).toEqual(['opacity', 'translate']);
 			expect(start.scale).toBe(1);
 			const spring = heights(await page.variable('.telar', '--spring'));

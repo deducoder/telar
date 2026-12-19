@@ -64,14 +64,14 @@ describe('fold', () => {
 
 describe('faint', () => {
 	it('leaves a toast as it is when the finger has not taken it up', () => {
-		expect(faint(0)).toEqual({ opacity: 1 });
+		expect(faint(0)).toBe(1);
 	});
 
 	it('only lightens it, to 50 %, when the finger has taken it all the way: it does not shrink', () => {
-		expect(faint(1)).toEqual({ opacity: 0.5 });
+		expect(faint(1)).toBe(0.5);
 	});
 
 	it('goes there in proportion to how far the finger went', () => {
-		expect(faint(0.5).opacity).toBeCloseTo(0.75, 10);
+		expect(faint(0.5)).toBeCloseTo(0.75, 10);
 	});
 });

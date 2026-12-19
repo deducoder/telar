@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture } from '../../../tests/repo/browser/harness';
+import { curve } from '../../../tests/repo/browser/motion';
 
 afterAll(closeHarness);
 
@@ -41,14 +42,12 @@ describe('the action sheet let go', () => {
 		})()`);
 		return { page, held, back };
 	}
-	/** A curve as the token writes it: the browser writes the stops of a linear() it computes, and spaces and leading zeros. */
-	const flat = (curve: string) => curve.replace(/\s[\d.]+%/g, '').replace(/\s/g, '').replaceAll('0.', '.');
 
 	it('goes back with the spring in --motion-slide when it does not close, as a sheet', async () => {
 		const { page, held, back } = await letGo(false);
 		try {
 			expect(held).not.toBe('none');
-			expect(flat(back.easing)).toBe(flat(back.spring));
+			expect(curve(back.easing)).toBe(curve(back.spring));
 			expect(back.duration).toBe(back.slide.endsWith('ms') ? `${parseFloat(back.slide) / 1000}s` : back.slide);
 			expect(await page.evaluate(() => !!document.querySelector('[role="dialog"]'))).toBe(true);
 		} finally {
@@ -68,7 +67,7 @@ describe('the action sheet let go', () => {
 	it('goes back without a bounce with less motion', async () => {
 		const { page, back } = await letGo(true);
 		try {
-			expect(flat(back.easing)).toBe(flat(back.out));
+			expect(curve(back.easing)).toBe(curve(back.out));
 		} finally {
 			await page.close();
 		}

@@ -119,7 +119,7 @@
 			return {
 				duration: milliseconds(token(node, '--motion-base')),
 				easing: easing(token(node, '--ease-in')),
-				css: (t: number, u: number) => `translate:0 ${from - LAST_RISE * u}px;opacity:${was.opacity * t}`
+				css: (t: number, u: number) => `translate:0 ${from - LAST_RISE * u}px;opacity:${was * t}`
 			};
 		}
 		// By itself it leaves the way it came, faster (07c Toast, Motion): its text goes in --motion-stagger, then the pill closes into
@@ -207,7 +207,6 @@
 	let lifted = $state<{ top: number; left: number; most: number }>();
 	// How far up it has been taken, from 0 to 1: it lightens going up, never going down, and not with less motion.
 	const fainted = $derived(lifted && !calm.current && pull < 0 ? Math.min(-pull / FAINT_DISTANCE, 1) : 0);
-	const lighter = $derived(fainted ? faint(fainted) : undefined);
 
 	// Where its box is on the screen, its scale aside: it may still be growing in.
 	function corner(node: HTMLElement) {
@@ -285,7 +284,7 @@
 		returning = springing(node, node, frames, duration, calm.current ? '--ease-out' : '--spring');
 		// Only its place bounces (12 Motion, Arrastre): how faint it got comes back apart, in --motion-fast with --ease-out.
 		if (was) {
-			node.animate([{ opacity: faint(was).opacity }, { opacity: 1 }], { duration: milliseconds(token(node, '--motion-fast')), easing: token(node, '--ease-out') });
+			node.animate([{ opacity: faint(was) }, { opacity: 1 }], { duration: milliseconds(token(node, '--motion-fast')), easing: token(node, '--ease-out') });
 		}
 		const animation = returning;
 		if (!animation) {
@@ -397,7 +396,7 @@
 			class:is-held={held}
 			role={toast.tone === 'error' ? 'alert' : 'status'}
 			{@attach keepPage}
-			style={`${place}${offset ? `;translate:0 ${offset}px` : ''}${lighter ? `;opacity:${lighter.opacity}` : ''}`}
+			style={`${place}${offset ? `;translate:0 ${offset}px` : ''}${fainted ? `;opacity:${faint(fainted)}` : ''}`}
 			in:arrive|global
 			out:leave|global
 			onpointerenter={(event) => live(id) && rest(pause)(event)}
