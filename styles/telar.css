@@ -1353,6 +1353,7 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-menu-wrap{transition:opacity var(--motion-base) var(--ease-out),translate var(--motion-base) var(--ease-out)}
 .t-menu-wrap.is-closed{opacity:0;translate:0 -8px;visibility:hidden;transition:opacity var(--motion-fast) var(--ease-in),translate var(--motion-fast) var(--ease-in),visibility 0s linear var(--motion-fast)}
 .t-menu-wrap--up.is-closed{translate:0 8px}
+@media (prefers-reduced-motion:reduce){.t-menu-wrap.is-closed{translate:none}}
 /* Next to what opens it: at its right edge, at its left edge when the menu does not fit, or centered under a button alone in the middle */
 .t-menu-wrap--start{left:0;right:auto}
 .t-menu-wrap--center{left:50%;right:auto;transform:translateX(-50%)}

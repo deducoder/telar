@@ -138,6 +138,21 @@ describe('a link that leaves the app held with a finger', () => {
 	});
 });
 
+describe('the menu of a held link on a phone that asks for less motion', () => {
+	it('only appears and disappears in 120 ms, without moving', async () => {
+		const page = await openFixture('HoldMenuFixture', { width: 390, height: 844, touch: true, reducedMotion: true });
+		try {
+			const read = () => page.evaluate<{ translate: string; duration: string }>(`(() => { const wrap = getComputedStyle(document.querySelector('.t-holdmenu')); return { translate: wrap.translate, duration: wrap.transitionDuration }; })()`);
+			expect(await read()).toEqual({ translate: 'none', duration: '0.12s, 0.12s, 0s' });
+			await hold(page, '#row-out');
+			await expect.poll(() => menu(page).count()).toBe(1);
+			expect(await read()).toEqual({ translate: 'none', duration: '0.12s, 0.12s' });
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('the options of the menu of a held link', () => {
 	/** A phone whose clipboard and share sheet write down what they are given; `copy: 'fails'` makes the clipboard refuse. */
 	const withPhone = async (options: { share?: boolean; copy?: 'fails' } = {}) => {

@@ -205,6 +205,22 @@ describe('menu that opens from its trigger', () => {
 	});
 });
 
+describe('menu on a phone that asks for less motion', () => {
+	const read = `(() => { const wrap = getComputedStyle(document.querySelector('.t-menu-wrap')); return { translate: wrap.translate, duration: wrap.transitionDuration }; })()`;
+
+	it('only appears and disappears in 120 ms, without moving', async () => {
+		const page = await openFixture('MenuFixture', { width: 360, height: 760, reducedMotion: true });
+		try {
+			expect(await page.raw.evaluate(read)).toEqual({ translate: 'none', duration: '0.12s, 0.12s, 0s' });
+			await page.raw.click('button[aria-haspopup="menu"]');
+			await page.raw.waitForTimeout(20);
+			expect(await page.raw.evaluate(read)).toEqual({ translate: 'none', duration: '0.12s, 0.12s' });
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 const closed = (page: Awaited<ReturnType<typeof openFixture>>) => page.evaluate(() => (window as unknown as { __closed: boolean }).__closed);
 const expanded = (page: Awaited<ReturnType<typeof openFixture>>) => page.attribute('[aria-haspopup="menu"]', 'aria-expanded');
 
