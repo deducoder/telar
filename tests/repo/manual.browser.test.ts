@@ -91,15 +91,16 @@ describe('the top bar and the menu of the manual on a desktop', () => {
 	it('shows the side menu with the foundations and the components, every page a real link', async () => {
 		const page = await openManual('start', { width: 1440, height: 900 });
 		try {
-			const menu = page.raw.locator('nav.t-sidenav[aria-label="Documentación"]');
+			const menu = page.raw.locator('nav.t-contents[aria-label="Documentación"]');
 			expect(await menu.isVisible()).toBe(true);
-			expect(await menu.locator('.t-sidenav-group').allTextContents()).toEqual([...familiesOf.Foundations, ...familiesOf.Components]);
+			expect(await menu.locator('.t-contents-group').allTextContents()).toEqual([...familiesOf.Foundations, ...familiesOf.Components]);
 			const hrefs = await menu.locator('a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
 			expect(hrefs.length).toBeGreaterThan(20);
 			expect(hrefs[0]).toMatch(/^\?doc=start&theme=light$/);
 			expect(hrefs).toContain('?doc=components/selection&theme=light');
 			expect(hrefs).toContain('?doc=foundations/color-roles&theme=light');
-			expect((await menu.boundingBox())!.width).toBe(272);
+			// The column the list scrolls in, the box of the menu has none
+			expect((await menu.locator('xpath=..').boundingBox())!.width).toBe(272);
 		} finally {
 			await page.close();
 		}
@@ -110,7 +111,7 @@ describe('the top bar and the menu of the manual on a desktop', () => {
 		try {
 			expect(await page.raw.locator('button.t-iconbtn[aria-label="Usar tema claro"]').count()).toBe(1);
 			expect(await page.raw.locator('.telar').getAttribute('data-theme')).toBe('dark');
-			expect(await page.raw.locator('nav.t-sidenav a').first().getAttribute('href')).toBe('?doc=start&theme=dark');
+			expect(await page.raw.locator('nav.t-contents a').first().getAttribute('href')).toBe('?doc=start&theme=dark');
 		} finally {
 			await page.close();
 		}
@@ -127,7 +128,7 @@ describe('the compact bar and the menu as a sheet, under 720', () => {
 			expect(controls).toEqual(['Menú', 'brand', 'Buscar', 'Usar tema oscuro', 'Repositorio en GitHub']);
 			expect(await bar.locator('.t-search').count()).toBe(0);
 			expect(await bar.locator('.t-iconbtn--plain').count()).toBe(4);
-			expect(await page.raw.locator('nav.t-sidenav').count()).toBe(0);
+			expect(await page.raw.locator('nav.t-contents').count()).toBe(0);
 			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 			expect(await page.raw.locator('h1').isVisible()).toBe(true);
 		} finally {
@@ -141,12 +142,12 @@ describe('the compact bar and the menu as a sheet, under 720', () => {
 			await page.raw.locator('button[aria-label="Menú"]').tap();
 			const sheet = page.raw.locator('.t-sheet');
 			await sheet.waitFor();
-			const menu = sheet.locator('nav.t-sidenav[aria-label="Documentación"]');
+			const menu = sheet.locator('nav.t-contents[aria-label="Documentación"]');
 			expect(await menu.locator('a').count()).toBeGreaterThan(20);
-			expect(await menu.locator('.t-sidenav-group').allTextContents()).toEqual([...familiesOf.Foundations, ...familiesOf.Components]);
+			expect(await menu.locator('.t-contents-group').allTextContents()).toEqual([...familiesOf.Foundations, ...familiesOf.Components]);
 			await sheet.locator('button[aria-label="Cerrar"]').tap();
 			await sheet.waitFor({ state: 'detached' });
-			expect(await page.raw.locator('nav.t-sidenav').count()).toBe(0);
+			expect(await page.raw.locator('nav.t-contents').count()).toBe(0);
 		} finally {
 			await page.close();
 		}
@@ -171,7 +172,7 @@ describe('the compact bar and the menu as a sheet, under 720', () => {
 			const page = await openManual('start', { width, height: 800 });
 			try {
 				expect(await page.raw.locator('.t-topbar--compact').count(), `${width}`).toBe(compact ? 1 : 0);
-				expect(await page.raw.locator('nav.t-sidenav').count(), `${width}`).toBe(compact ? 0 : 1);
+				expect(await page.raw.locator('nav.t-contents').count(), `${width}`).toBe(compact ? 0 : 1);
 				expect((await page.raw.locator('header.t-topbar').boundingBox())!.height, `${width}`).toBe(compact ? 56 : 64);
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width}`).toBe(true);
 			} finally {
@@ -185,18 +186,18 @@ describe('the page that is open, marked in the menu', () => {
 	it('marks only the current page with aria-current and the tint of the accent, and none when the page does not exist', async () => {
 		const page = await openManual('components/selection', { width: 1440, height: 900 });
 		try {
-			const current = page.raw.locator('nav.t-sidenav a[aria-current="page"]');
+			const current = page.raw.locator('nav.t-contents a[aria-current="page"]');
 			expect(await current.allTextContents()).toEqual(['Selection']);
 			expect(await current.getAttribute('href')).toBe('?doc=components/selection&theme=light');
 			const [tint, plain] = await page.raw.evaluate(() => {
 				const back = (el: Element | null) => getComputedStyle(el!).backgroundColor;
-				return [back(document.querySelector('nav.t-sidenav a[aria-current]')), back(document.querySelector('nav.t-sidenav a:not([aria-current])'))];
+				return [back(document.querySelector('nav.t-contents a[aria-current]')), back(document.querySelector('nav.t-contents a:not([aria-current])'))];
 			});
 			expect(tint).not.toBe(plain);
 			const missing = await page.raw.context().newPage();
 			await missing.goto(`${page.raw.url().replace(/\?.*/, '')}?doc=components/nothing`);
 			await missing.waitForSelector('html[data-ready="1"]');
-			expect(await missing.locator('nav.t-sidenav a[aria-current]').count()).toBe(0);
+			expect(await missing.locator('nav.t-contents a[aria-current]').count()).toBe(0);
 		} finally {
 			await page.close();
 		}
@@ -205,11 +206,11 @@ describe('the page that is open, marked in the menu', () => {
 	it('opens the page a click on the menu chooses and marks it there, keeping the theme', async () => {
 		const page = await openManual('start', { width: 1440, height: 900, theme: 'dark' });
 		try {
-			await page.raw.locator('nav.t-sidenav a', { hasText: 'Space' }).click();
+			await page.raw.locator('nav.t-contents a', { hasText: 'Space' }).click();
 			await page.raw.waitForURL(/doc=foundations\/space/);
 			await page.raw.waitForSelector('html[data-ready="1"]');
 			expect(await page.raw.textContent('h1')).toBe('Space');
-			expect(await page.raw.locator('nav.t-sidenav a[aria-current="page"]').allTextContents()).toEqual(['Space']);
+			expect(await page.raw.locator('nav.t-contents a[aria-current="page"]').allTextContents()).toEqual(['Space']);
 			expect(await page.raw.locator('.telar').first().getAttribute('data-theme')).toBe('dark');
 		} finally {
 			await page.close();
@@ -253,7 +254,7 @@ describe('the manual on every width, in both themes, made only of Telar pieces',
 		const wide = await openManual('start', { width: 1440, height: 900, theme: 'dark' });
 		const phone = await openManual('start', { width: 390, height: 844, theme: 'dark', touch: true });
 		try {
-			const side = await wide.raw.locator('nav.t-sidenav a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+			const side = await wide.raw.locator('nav.t-contents a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
 			await phone.raw.locator('button[aria-label="Menú"]').tap();
 			const sheet = await phone.raw.locator('.t-sheet nav a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
 			expect(sheet).toEqual(side);
@@ -298,7 +299,7 @@ describe('the theme of the manual', () => {
 				expect(await button(page, system).count()).toBe(1);
 				expect(await saved(page)).toBeNull();
 				// The links do not carry a mode: the next page follows the system the same way
-				expect(await page.raw.locator('nav.t-sidenav a').first().getAttribute('href')).toBe('?doc=start');
+				expect(await page.raw.locator('nav.t-contents a').first().getAttribute('href')).toBe('?doc=start');
 			} finally {
 				await page.close();
 			}
@@ -336,7 +337,7 @@ describe('the theme of the manual', () => {
 			await other.goto(page.raw.url().replace(/\?.*/, '?doc=components/selection'));
 			await other.waitForSelector('html[data-ready="1"]');
 			expect(await mode({ raw: other })).toBe('dark');
-			expect(await other.locator('nav.t-sidenav a').first().getAttribute('href')).toBe('?doc=start');
+			expect(await other.locator('nav.t-contents a').first().getAttribute('href')).toBe('?doc=start');
 		} finally {
 			await page.close();
 		}
@@ -386,9 +387,9 @@ describe('the theme of the manual', () => {
 			expect(await mode(page)).toBe('light');
 			expect(await saved(page)).toBe('dark');
 			// The links keep the view, so reading the manual goes on in the mode the address asked for
-			expect(await page.raw.locator('nav.t-sidenav a').first().getAttribute('href')).toBe('?doc=start&theme=light');
-			await page.raw.locator('nav.t-sidenav button.t-disc', { hasText: 'Components' }).click();
-			await page.raw.click('nav.t-sidenav a[href^="?doc=components/selection"]');
+			expect(await page.raw.locator('nav.t-contents a').first().getAttribute('href')).toBe('?doc=start&theme=light');
+			await page.raw.locator('nav.t-contents button.t-contents-head', { hasText: 'Components' }).click();
+			await page.raw.click('nav.t-contents a[href^="?doc=components/selection"]');
 			await page.raw.waitForURL(/components\/selection&theme=light/);
 			await page.raw.waitForSelector('html[data-ready="1"]');
 			expect(await mode(page)).toBe('light');
@@ -410,7 +411,7 @@ describe('the theme of the manual', () => {
 			await page.raw.click('button[aria-label="Usar tema oscuro"]');
 			expect(await mode(page)).toBe('dark');
 			expect(await saved(page)).toBe('dark');
-			expect(await page.raw.locator('nav.t-sidenav a').first().getAttribute('href')).toBe('?doc=start');
+			expect(await page.raw.locator('nav.t-contents a').first().getAttribute('href')).toBe('?doc=start');
 			await reload(page);
 			expect(await mode(page)).toBe('dark');
 			expect(await saved(page)).toBe('dark');
@@ -422,8 +423,8 @@ describe('the theme of the manual', () => {
 	it('does not pin the system of a first visit by following a link: the dark of the system is not saved', async () => {
 		const page = await open({ theme: 'dark' });
 		try {
-			await page.raw.locator('nav.t-sidenav button.t-disc', { hasText: 'Components' }).click();
-			await page.raw.click('nav.t-sidenav a[href^="?doc=components/selection"]');
+			await page.raw.locator('nav.t-contents button.t-contents-head', { hasText: 'Components' }).click();
+			await page.raw.click('nav.t-contents a[href^="?doc=components/selection"]');
 			await page.raw.waitForURL(/components\/selection/);
 			await page.raw.waitForSelector('html[data-ready="1"]');
 			expect(await saved(page)).toBeNull();

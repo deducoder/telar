@@ -720,12 +720,13 @@ describe('README says how the menu of the manual is made', () => {
 	it('says the two sections fold, one open at a time, and how the menu opens', () => {
 		expect(readme).toContain('Start es un enlace suelto arriba de dos secciones plegables, Foundations y Components, cada una con su número de páginas');
 		expect(readme).toContain('Al abrir el menú está abierta solo la sección de la página actual (Foundations en Start), y hay a lo más una abierta: abrir una cierra la otra, y tocar la abierta la cierra');
-		expect(readme).toContain('no usa el componente `Disclosure`');
+		expect(readme).toContain('Es la lista de contenido de Telar (`Contents`, con la pieza `t-contents`), sin caja');
 	});
 
 	it('says both headers stay in view', () => {
 		expect(readme).toContain('Los dos encabezados siguen a la vista en cualquier posición del menú: Foundations se pega arriba y Components, debajo de él, y mientras no se llega a su lugar se queda al fondo');
-		expect(readme).toContain('desde la orilla izquierda hasta 8 antes de la derecha, que quedan libres para la barra de desplazamiento');
+		expect(readme).toContain('en el escritorio va en una columna de 272 que se desplaza sola y deja sus 8 de la derecha a la barra de desplazamiento');
+		expect(readme).toContain('cada uno se pinta con el fondo de la página (`surface`) a todo el ancho de la lista');
 	});
 });
 

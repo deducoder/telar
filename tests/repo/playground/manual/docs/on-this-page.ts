@@ -25,6 +25,15 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "contents",
+			level: 2,
+			title: "Contents",
+			blocks: [
+				{ type: 'text', text: "La lista de contenido de un sitio de documentación, ayuda o legales largos, junto a la página: <code>Contents</code> con la pieza <code>t-contents</code>. No lleva caja, para no competir con lo que se lee. Cada sección pliega sus páginas, que cuelgan de una línea guía bajo la etiqueta de su familia, y sus encabezados siguen a la vista mientras la lista se desplaza. La página abierta va en una píldora del acento y su sección está abierta. Una sección con su propia página lleva a ella con su nombre y se pliega con su flecha. No es la navegación de una app: para eso está la navegación lateral de Desktop." },
+				{ type: 'demo', id: "contents", piece: "Contents", caption: "Desplaza la lista, pliega una sección o abre Instalar con su flecha." },
+			]
+		},
+		{
 			id: "rail-and-row",
 			level: 2,
 			title: "Rail and row",
@@ -33,7 +42,7 @@ export const docs: Docs = {
 			]
 		},
 	],
-	which: { head: ["Necesidad", "Uso"], rows: [["Una columna libre junto a la página", "El riel, sin más opciones"], ["Una pantalla angosta donde importa avanzar de sección en sección", "La barra: progress"], ["Una pantalla angosta donde la lista se consulta poco", "La fila: compact"], ["Un teléfono con una página larga de pocas secciones que se recorren de lado", "Las pastillas: pills"]] },
+	which: { head: ["Necesidad", "Uso"], rows: [["Una columna libre junto a la página", "El riel, sin más opciones"], ["Una pantalla angosta donde importa avanzar de sección en sección", "La barra: progress"], ["Una pantalla angosta donde la lista se consulta poco", "La fila: compact"], ["Un teléfono con una página larga de pocas secciones que se recorren de lado", "Las pastillas: pills"], ["Las páginas de todo el sitio, junto a la página", "La lista de contenido: Contents"]] },
 	rules: [
 		"La lista sale de los encabezados de la página, nunca se escribe a mano. Las subsecciones también cuentan en la posición y en el avance.",
 		"La barra no se queda fija por sí sola: el producto la pega bajo su barra superior con <code>position: sticky</code> y da a cada encabezado un <code>scroll-margin-top</code> que sume las dos alturas.",
@@ -42,6 +51,8 @@ export const docs: Docs = {
 		"La lista se cierra al elegir, al tocar otra vez el nombre, al tocar fuera o con Escape.",
 		"Un nombre largo pasa a dos líneas y no se corta.",
 		"Con una sola sección queda solo su nombre; sin secciones, la barra no se dibuja.",
-		"Una variante por pantalla: riel, fila, barra o pastillas, nunca dos a la vez."
+		"Una variante por pantalla: riel, fila, barra o pastillas, nunca dos a la vez.",
+		"La lista de contenido va junto a la página en una columna que se desplaza, o en una hoja en el teléfono, donde sus filas miden 44; junto a la página miden 36.",
+		"Una sola sección abierta a la vez: abrir una cierra la otra."
 	]
 };

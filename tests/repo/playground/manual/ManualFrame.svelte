@@ -152,6 +152,19 @@
 		gap: 48px;
 		padding: 24px;
 	}
+	/* On a desktop the column of the menu is the box that scrolls, as high as the screen under the top bar, and it stays while the page
+	   goes by. Its right 8 are left to the scrollbar. Its rule is here, with the grid, and not in the menu: a style of its own would be one
+	   more file to ask for on every page */
+	.body > :global(.menu) {
+		position: sticky;
+		top: 88px;
+		align-self: start;
+		width: 272px;
+		height: calc(100dvh - 112px);
+		box-sizing: border-box;
+		padding-right: 8px;
+		overflow-y: auto;
+	}
 	.foot {
 		padding: 0 24px 24px;
 	}
