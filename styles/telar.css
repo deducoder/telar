@@ -1338,7 +1338,7 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 /* Every menu, the one of a button and the one of a held piece, appears as a dialog does: whole, never cut by an edge, coming 8 px from
    what opens it and going back the same way, faster and accelerating. The menu is its outline color with its fill 1 px inside, and
    its shadow is its own layer, all of them there from the start. Text never scales. */
-.t-menu-wrap{position:absolute;z-index:4}
+.t-menu-wrap{position:absolute;right:0;z-index:4}
 /* The menu of a held link that leaves the app (HoldMenu) is the same menu, fixed next to the piece and over every layer but the toast,
    with what catches a touch outside it under it; a finger that drags over the menu moves nothing behind it */
 .t-menu-wrap.t-holdmenu,.t-holdmenu-catch{position:fixed;z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}
@@ -1355,7 +1355,7 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-menu-wrap--up.is-closed{translate:0 8px}
 @media (prefers-reduced-motion:reduce){.t-menu-wrap.is-closed{translate:none}}
 /* Next to what opens it: at its right edge, at its left edge when the menu does not fit, or centered under a button alone in the middle */
-.t-menu-wrap--start{left:0;right:auto}
+.t-menu-wrap--start{right:auto}
 .t-menu-wrap--center{left:50%;right:auto;transform:translateX(-50%)}
 
 /* Desktop: shell, side navigation, side panel, view dialog, board, fixed card, toolbar, wide rows, week view */

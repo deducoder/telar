@@ -1,5 +1,6 @@
-// The margin of the screen a menu never crosses
+// The margin of the screen a menu never crosses, and how far a menu sits from what opens it
 export const EDGE = 16;
+export const GAP = 8;
 
 // Every menu of Telar sits at the right edge of what opens it, so the options are always where the hand looks for them; only when it
 // would cross the left margin of the screen from there does it sit at that margin instead
