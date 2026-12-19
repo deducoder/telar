@@ -73,6 +73,9 @@
 		if (open) marked?.classList.remove('is-active');
 	});
 
+	// Let go without closing, it goes back with the spring, as a sheet does (12 Motion, Arrastre); with less motion, without a bounce.
+	const calm = new MediaQuery('prefers-reduced-motion: reduce');
+
 	function down(event: PointerEvent) {
 		dragging = true;
 		startY = event.clientY;
@@ -107,7 +110,7 @@
 	>
 		{@render trigger()}
 	</button>
-	<Layer bind:open class="t-actsheet" {label} motion="sheet" style={dy ? `transform:translateY(${dy}px);transition:none` : 'transition:transform var(--motion-slide) var(--ease-out)'}>
+	<Layer bind:open class="t-actsheet" {label} motion="sheet" style={dy ? `transform:translateY(${dy}px);transition:none` : `transition:transform var(--motion-slide) var(${calm.current ? '--ease-out' : '--spring'})`}>
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<span class="grab" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
 		<!-- svelte-ignore a11y_no_static_element_interactions -->

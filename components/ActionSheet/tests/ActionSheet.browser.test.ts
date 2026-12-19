@@ -19,6 +19,62 @@ describe('ActionSheet with a finger', () => {
 	});
 });
 
+describe('the action sheet let go', () => {
+	/** Drags its head down `by` px and lets go, and says how it goes back: the curve and length of its transform. */
+	async function letGo(reducedMotion: boolean, by = 40) {
+		const page = await openFixture('ActionSheetFixture', { width: 360, height: 760, reducedMotion });
+		await page.raw.waitForTimeout(500);
+		const head = await page.rect('.t-actsheet .t-sheet-head');
+		const x = head.left + head.width / 2;
+		await page.raw.mouse.move(x, head.top + 4);
+		await page.raw.mouse.down();
+		await page.raw.mouse.move(x, head.top + 4 + by, { steps: 4 });
+		// Held still for a moment, so letting go is slow and short: it stays open.
+		await page.raw.waitForTimeout(300);
+		const held = await page.evaluate<string>(`getComputedStyle(document.querySelector('.t-actsheet')).transform`);
+		await page.raw.mouse.up();
+		await page.raw.evaluate(() => new Promise(requestAnimationFrame));
+		const back = await page.evaluate<{ easing: string; duration: string; spring: string; out: string; slide: string }>(`(() => {
+			const sheet = getComputedStyle(document.querySelector('.t-actsheet'));
+			const root = getComputedStyle(document.querySelector('.telar'));
+			return { easing: sheet.transitionTimingFunction, duration: sheet.transitionDuration, spring: root.getPropertyValue('--spring').trim(), out: root.getPropertyValue('--ease-out').trim(), slide: root.getPropertyValue('--motion-slide').trim() };
+		})()`);
+		return { page, held, back };
+	}
+	/** A curve as the token writes it: the browser writes the stops of a linear() it computes, and spaces and leading zeros. */
+	const flat = (curve: string) => curve.replace(/\s[\d.]+%/g, '').replace(/\s/g, '').replaceAll('0.', '.');
+
+	it('goes back with the spring in --motion-slide when it does not close, as a sheet', async () => {
+		const { page, held, back } = await letGo(false);
+		try {
+			expect(held).not.toBe('none');
+			expect(flat(back.easing)).toBe(flat(back.spring));
+			expect(back.duration).toBe(back.slide.endsWith('ms') ? `${parseFloat(back.slide) / 1000}s` : back.slide);
+			expect(await page.evaluate(() => !!document.querySelector('[role="dialog"]'))).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('does not move dragged up', async () => {
+		const { page, held } = await letGo(false, -40);
+		try {
+			expect(held).toBe('none');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('goes back without a bounce with less motion', async () => {
+		const { page, back } = await letGo(true);
+		try {
+			expect(flat(back.easing)).toBe(flat(back.out));
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('the option chosen in the action sheet', () => {
 	const SECOND = '.t-actsheet>button:nth-of-type(2)';
 	type Page = Awaited<ReturnType<typeof openFixture>>;
