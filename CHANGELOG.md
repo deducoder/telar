@@ -32,6 +32,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `t-swatch`, `t-spin` y `t-skel`: el color de la marca se hunde como un botón y lo que espera no se repite con menos movimiento.
+  - Antes: el color de la marca se hundía a 0.92 al presionarlo; con menos movimiento el `t-spin` seguía latiendo en opacidad, y el giro y el latido tenían sus tiempos escritos a mano (800 ms y 1.6 s).
+  - Después: el color de la marca se hunde a `--press-scale` (0.97), como un botón, y con menos movimiento no se hunde; con menos movimiento el `t-spin` queda quieto; el giro toma `--motion-spin` (800 ms) y el latido del esqueleto `--motion-pulse` (1600 ms), tokens nuevos.
+  - Revisa: el CSS propio que cuente con el latido del `t-spin` con movimiento reducido.
 - `Sortable`: los demás elementos abren espacio al que se arrastra.
   - Antes: una línea de acento (`.drop`) marcaba dónde caería, y al soltar o al moverlo con las flechas todo cambiaba de lugar de golpe.
   - Después: mientras se arrastra, los demás se recorren para abrirle espacio donde caerá (`is-sorting`, `--motion-base`, `--ease-out`); al soltarlo llega a ese espacio con `--spring`, también si se suelta en su mismo lugar. Con el teclado las filas también se deslizan. Con movimiento reducido cambian de lugar sin deslizarse.
