@@ -1,0 +1,117 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { behaviorThemes, closeHarness, openFixture } from '../../../tests/repo/browser/harness';
+
+afterAll(closeHarness);
+
+const PHONE = { width: 390, height: 844, touch: true } as const;
+
+/** The drawer of a page read 600 down, opened with a tap on its menu button and with its slide over. */
+async function opened(reducedMotion = false) {
+	const page = await openFixture('DrawerFixture', { ...PHONE, theme: behaviorThemes[0], reducedMotion });
+	await page.scrollTo(600);
+	await page.raw.locator('button[aria-label="Menú"]').tap();
+	await page.raw.waitForSelector('.t-drawer');
+	await page.raw.waitForTimeout(700);
+	return page;
+}
+
+/** How the page looks while it is aside: where it is, its corners, its shadow, and what shows at its top. */
+function readPage() {
+	const node = document.querySelector<HTMLElement>('.t-drawer-page')!;
+	const style = getComputedStyle(node);
+	const box = node.getBoundingClientRect();
+	const bar = node.querySelector('.t-topbar')!.getBoundingClientRect();
+	const first = [...node.querySelectorAll('p')].find((one) => one.getBoundingClientRect().bottom > bar.bottom)!;
+	return {
+		left: Math.round(box.left),
+		top: Math.round(box.top),
+		height: Math.round(box.height),
+		radius: style.borderTopLeftRadius,
+		shadow: style.boxShadow,
+		bar: Math.round(bar.top - box.top),
+		first: first.textContent,
+		inert: node.inert
+	};
+}
+
+describe('a Drawer on a phone', () => {
+	it('moves the whole page aside with its top bar, as it was read, and leaves 64 of it in view over what is behind', async () => {
+		const page = await opened();
+		try {
+			const seen = await page.raw.evaluate(readPage);
+			expect(seen.left).toBe(390 - 64);
+			expect([seen.top, seen.height]).toEqual([0, 844]);
+			expect(seen.bar).toBe(0);
+			// The page shows where it was read: the paragraph under its bar is the one that was there before it opened
+			expect(seen.first).not.toBe('Párrafo 1 de la página.');
+			const list = await page.raw.locator('.t-drawer a').first().boundingBox();
+			expect(list!.x).toBeLessThan(390 - 64);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('gives the page the corners of a block and a shadow, with no veil over what is behind', async () => {
+		const page = await opened();
+		try {
+			const seen = await page.raw.evaluate(readPage);
+			expect(seen.radius).toBe('28px');
+			expect(seen.shadow).not.toBe('none');
+			// What is behind is painted with the other surface: it is the ground of the list, not a veil that darkens it
+			const veil = await page.raw.evaluate(() => {
+				const probe = document.createElement('i');
+				probe.style.background = 'var(--surface-alt)';
+				document.querySelector('.telar')!.append(probe);
+				const color = getComputedStyle(probe).backgroundColor;
+				probe.remove();
+				return [color, getComputedStyle(document.querySelector('.t-veil')!).backgroundColor];
+			});
+			expect(veil[1]).toBe(veil[0]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('leaves the page still and out of reach, and gives the focus to what is behind', async () => {
+		const page = await opened();
+		try {
+			expect((await page.raw.evaluate(readPage)).inert).toBe(true);
+			expect(await page.raw.evaluate(() => document.activeElement?.textContent)).toBe('Página 1');
+			const before = await page.raw.evaluate(() => document.querySelector('.t-drawer-page')!.scrollTop);
+			await page.raw.mouse.wheel(0, 400);
+			await page.raw.waitForTimeout(300);
+			expect(await page.raw.evaluate(() => document.querySelector('.t-drawer-page')!.scrollTop)).toBe(before);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('slides the page in --motion-slide with --ease-out, and with less motion changes without sliding', async () => {
+		const page = await opened();
+		try {
+			const [duration, curve, slide, ease] = await page.raw.evaluate(() => {
+				const node = document.querySelector<HTMLElement>('.t-drawer-page')!;
+				const style = getComputedStyle(node);
+				const root = getComputedStyle(document.querySelector('.telar')!);
+				// A list of the transition, split by its commas but not by those inside a curve
+				const list = (value: string) => value.split(/,(?![^(]*\))/).map((one) => one.trim());
+				const index = list(style.transitionProperty).indexOf('translate');
+				return [list(style.transitionDuration)[index], list(style.transitionTimingFunction)[index], root.getPropertyValue('--motion-slide').trim(), root.getPropertyValue('--ease-out').trim()];
+			});
+			const ms = (value: string) => (value.endsWith('ms') ? parseFloat(value) : parseFloat(value) * 1000);
+			expect(ms(duration)).toBe(ms(slide));
+			// The same curve, written by the browser with its zeros and spaces
+			const points = (value: string) => value.match(/-?[\d.]+/g)!.map(Number);
+			expect(points(curve)).toEqual(points(ease));
+		} finally {
+			await page.close();
+		}
+		const calm = await opened(true);
+		try {
+			expect(await calm.raw.evaluate(() => getComputedStyle(document.querySelector('.t-drawer-page')!).transitionDuration)).toBe('0s');
+			expect((await calm.raw.evaluate(readPage)).left).toBe(390 - 64);
+		} finally {
+			await calm.close();
+		}
+	});
+});

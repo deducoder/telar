@@ -1356,6 +1356,15 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-veil,.t-sheet,.t-actsheet{z-index:var(--z-sheet)}
 .t-scanner,.t-scanner-denied{z-index:var(--z-sheet)}
 .t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}
+/* Drawer (TELAR-503): what is behind the page, the contents of a site on a phone. The page moves aside and leaves 64 of it in view, with the
+   corners of a block and its shadow, over the list; there is no veil. Closed, the page is the page: no position, no transform, no layer */
+.t-drawer{position:fixed;z-index:var(--z-sheet,3);top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);left:0;right:0;background:var(--surface-alt);outline:none}
+.t-drawer-list{box-sizing:border-box;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:0 72px 0 8px}
+.t-drawer-edge{all:unset;position:fixed;top:0;bottom:0;right:0;width:64px;cursor:pointer}
+.t-drawer-page.is-held{position:fixed;inset:0;z-index:calc(var(--z-sheet,3) + 1);overflow:hidden;background:var(--surface);transition:translate var(--motion-slide) var(--ease-out),border-radius var(--motion-slide) var(--ease-out),box-shadow var(--motion-slide) var(--ease-out)}
+.t-drawer-page.is-aside{translate:calc(100% - 64px) 0;border-radius:var(--radius-block);box-shadow:var(--shadow-float)}
+.t-drawer-page:focus{outline:none}
+@media (prefers-reduced-motion:reduce){.t-drawer-page.is-held{transition:none}}
 .t-dl-row--2 small,.t-foot .brand,.t-foot .about,.t-foot .strip>span{overflow-wrap:anywhere}
 .t-foot .strip>span{max-width:100%}
 .t-pubhead{display:flex;justify-content:space-between;align-items:center}
@@ -1574,7 +1583,7 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
    competes with what is read. Each section heads its pages in the sans of the text, and its level hangs from a guide line, as the rail */
 /* A row is 36 beside a page, read with a pointer, and 44 in a sheet, where a phone shows the list and a finger touches it */
 .t-contents{--t-contents-row:36px;display:flex;flex-direction:column;gap:2px}
-.t-sheet .t-contents{--t-contents-row:44px}
+.t-sheet .t-contents,.t-drawer .t-contents{--t-contents-row:44px}
 .t-contents a{display:flex;align-items:center;box-sizing:border-box;min-height:var(--t-contents-row);padding:calc((var(--t-contents-row) - 22px) / 2) 12px;border-radius:var(--radius-pill);color:var(--text-muted);font:400 15px/22px var(--font-text);text-decoration:none}
 /* The page that is open goes in a pill of the accent and any other takes the veil of the text under the pointer and pressed: the rules of
    the side nav of an app, which it shares. A long name goes on to a second line, never cut */
@@ -1583,6 +1592,8 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
    bottom while its place is further down, painted as the ground of the page over the pages that pass. It takes its place from `--i` and
    how many there are from `--n`, which the component writes. A link brought into view, as the one that takes the focus, is left clear */
 .t-contents-head{position:sticky;z-index:1;top:calc(var(--i,0) * var(--t-contents-row));bottom:calc((var(--n,1) - 1 - var(--i,0)) * var(--t-contents-row));background:var(--surface)}
+/* Behind the page of a drawer the ground is the other surface, and the headers are painted with it */
+.t-drawer .t-contents-head{background:var(--surface-alt)}
 .t-contents-level>*{scroll-margin:calc((var(--i,0) + 1) * var(--t-contents-row)) 0 calc((var(--n,1) - 1 - var(--i,0)) * var(--t-contents-row))}
 .t-contents-head>span,.t-contents-head>a{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .t-contents-head i{font-style:normal;font-weight:400;color:var(--text-muted)}
