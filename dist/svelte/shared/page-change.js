@@ -77,11 +77,14 @@ export function changePage(navigation) {
             }
             root.style.setProperty('--t-page-from', `${top - (document.querySelector('.t-screen-body')?.getBoundingClientRect().top ?? 0)}px`);
             delete root.dataset.tPillAway;
-            // With a pill on both pages it reshapes, and its icons pair by their drawing
-            if (before && document.querySelector(PILL)) {
+            // With a pill on both pages it reshapes, and its icons pair by their drawing; on one page only, it fades in its place whole
+            const after = !!document.querySelector(PILL);
+            if (before && after) {
                 root.dataset.tPill = 'morph';
                 named.push(...nameIcons());
             }
+            else if (before || after)
+                root.dataset.tPill = before ? 'out' : 'in';
         });
         const end = () => {
             for (const icon of named)
