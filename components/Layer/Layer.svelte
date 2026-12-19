@@ -184,26 +184,22 @@
 
 	type Part = 'veil' | 'panel';
 
-	// Less motion is 120 ms in 12 Motion and in the stylesheet's own rule for CSS transitions; it has no token.
-	const CALM = 120;
-
-	// The Movement table of 05b Sheets, with its values read from the motion tokens of the page.
-	// On a phone a sheet rises from below (400 slide, --ease-out) and goes back down; a section enters from the
-	// right and leaves the same way, and its veil does not move. On desktop, and for a dialog always, the panel
-	// fades in while it rises 8 (200 base) and fades out. A sheet of a phone leaves in 260 (--motion-exit) with --ease-exit, which
-	// keeps accelerating; whatever else leaves does it in 200 base with --ease-in, as 12 Motion sets it. Less motion is a fade of 120.
+	// The Movement table of 05b Sheets, with its values read from the motion tokens of the page, which are 120 ms with less motion.
+	// On a phone a sheet rises from below (400 slide, --ease-out) and goes back down in 260 (--motion-exit) with --ease-exit, which
+	// keeps accelerating; a section enters from the right and leaves the same way, and its veil does not move. On desktop, and for
+	// a dialog always, the panel fades in while it rises 8 (200 base, --ease-out) and leaves the way it came, going back down 8
+	// while it fades, faster (150 fast, --ease-in), as 12 Motion sets it. Less motion is only a fade.
 	function play(node: Element, part: Part, entering: boolean) {
 		if (!motion && !from) return { duration: 0 };
 		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 		const wide = window.matchMedia?.('(min-width: 1024px)').matches;
 		if (part === 'veil' && from) return { duration: 0 };
 		const rises = !from && (motion === 'panel' || wide);
-		// A sheet of a phone leaves in 260 with --ease-exit, which keeps accelerating; the rest leaves in 200 with --ease-in.
 		const sheetExit = !entering && !from && !rises;
-		const name = sheetExit ? 'exit' : !entering ? 'base' : from ? 'slide' : rises ? 'base' : 'slide';
-		const duration = calm ? CALM : milliseconds(token(node, `--motion-${name}`));
+		const name = sheetExit ? 'exit' : rises ? (entering ? 'base' : 'fast') : !entering ? 'base' : 'slide';
+		const duration = milliseconds(token(node, `--motion-${name}`));
 		const curve = easing(token(node, entering ? '--ease-out' : sheetExit ? '--ease-exit' : '--ease-in'));
-		if (calm || part === 'veil' || (rises && !entering)) {
+		if (calm || part === 'veil') {
 			return { duration, easing: curve, css: (t: number) => `opacity:${t}` };
 		}
 		// The panel moves with the `translate` property, which stacks on the transform it rests in (a centered panel has

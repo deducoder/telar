@@ -87,6 +87,28 @@ describe.each(sizes)('CommandPalette on $name', (size) => {
 		}
 	});
 
+	it('goes back down 8 the way it came while it fades, faster, in 150 ms', async () => {
+		const page = await openFixture('CommandPaletteFixture', size);
+		try {
+			await opened(page);
+			const leaving = await page.raw.evaluate(async (selector) => {
+				(document.querySelector(selector) as HTMLElement).click();
+				await new Promise((resolve) => requestAnimationFrame(resolve));
+				return document.querySelector('.t-palette')!.getAnimations().map((one) => ({
+					duration: one.effect!.getTiming().duration,
+					translate: (one.effect as KeyframeEffect).getKeyframes().map((frame) => String(frame.translate ?? '')),
+					opacity: (one.effect as KeyframeEffect).getKeyframes().map((frame) => Number(frame.opacity ?? 1))
+				}));
+			}, '.t-palette button[aria-label="Cerrar"]');
+			expect(leaving).toHaveLength(1);
+			expect(leaving[0].duration).toBe(150);
+			expect(leaving[0].translate.join(' ')).toContain('8px');
+			expect(leaving[0].opacity.at(-1)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('closes with a touch outside', async () => {
 		const page = await openFixture('CommandPaletteFixture', size);
 		try {
