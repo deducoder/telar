@@ -46,47 +46,17 @@
 	const CHEVRON = 'M480-345 240-585l56-56 184 184 184-184 56 56-240 240Z';
 	const CHEVRON_UP = 'M480-528 296-344l-56-56 240-240 240 240-56 56-184-184Z';
 
-	const uid = $props.id();
 	let open = $state(false);
 	let nameButton = $state<HTMLButtonElement>();
-	let panel = $state<HTMLElement>();
 	let bar = $state<HTMLElement>();
 
-	/** Escape with the list open, from the name or from inside it, closes only the list: the layer under the bar never hears it. */
-	function onescape(event: KeyboardEvent) {
-		if (event.key !== 'Escape' || !open) return;
-		event.preventDefault();
-		event.stopPropagation();
-		open = false;
-		nameButton?.focus({ preventScroll: true });
-	}
-
-	/** The focus going on to something out of the bar closes the list, which would be left over it. A tap that focuses nothing is not that. */
-	function onleave(event: FocusEvent) {
-		if (event.relatedTarget && !bar?.contains(event.relatedTarget as Node)) open = false;
-	}
-
 	// What was open belongs to the variant and to the list it was opened with: another one starts closed
-	const shape = $derived(`${progress} ${compact} ${sections.length > 1}`);
+	const shape = $derived(`${progress} ${rail} ${compact} ${sections.length > 1}`);
 	$effect.pre(() => {
 		void shape;
 		open = false;
 	});
 
-	$effect(() => {
-		if (!progress || !open) return;
-		const outside = (event: Event) => {
-			if (!bar?.contains(event.target as Node)) open = false;
-		};
-		document.addEventListener('pointerdown', outside);
-		return () => document.removeEventListener('pointerdown', outside);
-	});
-
-	// A long list opens with the current section in sight, moving only the list
-	$effect(() => {
-		const item = panel?.querySelector<HTMLElement>('[aria-current]');
-		if (panel && item) panel.scrollTop = item.offsetTop - (panel.clientHeight - item.offsetHeight) / 2;
-	});
 	const marked = $derived(sections.find((one) => one.id === current) ?? sections[0]);
 
 	/** The pills: one per section that is not inside another. */
@@ -183,13 +153,7 @@
 			chosen = id;
 			nearest = Infinity;
 		}
-		if (progress) {
-			if (open) {
-				open = false;
-				nameButton?.focus({ preventScroll: true });
-			}
-		}
-		if (compact) {
+		if (compact || (progress && !rail)) {
 			// The sheet leaves and gives the focus back to the row before the page moves, or that focus would pull the page back
 			open = false;
 			await tick();
@@ -199,14 +163,12 @@
 		if (address) history.replaceState(history.state, '', `#${encodeURIComponent(id)}`);
 	}
 
-	/** An arrow of the bar. One that is left with nowhere to go is disabled and would drop the focus it has: the name takes it, or beside a rail, where the name is not a button, the other arrow. */
+	/** An arrow of the bar. One that is left with nowhere to go is disabled and would drop the focus it has: the other arrow takes it. */
 	async function step(id: string, pressed: HTMLButtonElement) {
 		const held = document.activeElement === pressed;
 		jump(id);
 		await tick();
-		if (!held || !pressed.disabled) return;
-		const other = Array.from(bar?.querySelectorAll<HTMLButtonElement>('.t-tocbar-line > button.t-iconbtn') ?? []).find((one) => one !== pressed);
-		(rail ? other : nameButton)?.focus({ preventScroll: true });
+		if (held && pressed.disabled) Array.from(bar?.querySelectorAll<HTMLButtonElement>('.t-tocbar-line > button.t-iconbtn') ?? []).find((one) => one !== pressed)?.focus({ preventScroll: true });
 	}
 
 	$effect(() => {
@@ -274,31 +236,38 @@
 	{/if}
 {:else if progress}
 	{#if sections.length > 1}
-		<!-- svelte-ignore a11y_no_noninteractive_element_interactions (it only closes the list with Escape) -->
-		<nav class="t-tocbar" aria-label={label} bind:this={bar} onkeydown={onescape} onfocusout={onleave}>
+		<nav class="t-tocbar" aria-label={label} bind:this={bar}>
 			<div class="t-tocbar-line">
 				{#if rail}
 					<div class="t-tocbar-name"><span><b>{marked.title}</b><small>{position?.(at + 1, sections.length)}</small></span></div>
+					{@render arrow(CHEVRON_UP, previousLabel, sections[at - 1])}
+					{@render arrow(CHEVRON, nextLabel, sections[at + 1])}
 				{:else}
-				<button type="button" class="t-tocbar-name" aria-expanded={open} aria-controls={open ? `${uid}-list` : undefined} bind:this={nameButton} onclick={(event) => {
-					// Safari does not focus a button that is clicked, and Escape has to reach the bar
-					event.currentTarget.focus({ preventScroll: true });
-					open = !open;
-				}}>
-					<span><b>{marked.title}</b><small>{position?.(at + 1, sections.length)}</small></span>
-					<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHEVRON} /></svg>
-				</button>
+					<!-- The whole bar is this one button: it opens the sections in a sheet -->
+					<button
+						type="button"
+						class="t-tocbar-name"
+						aria-haspopup="dialog"
+						bind:this={nameButton}
+						onclick={(event) => {
+							// Safari does not focus a button that is clicked, and the sheet gives the focus back to it
+							event.currentTarget.focus({ preventScroll: true });
+							open = true;
+						}}
+					>
+						<span><b>{marked.title}</b><small>{position?.(at + 1, sections.length)}</small></span>
+					</button>
 				{/if}
-				{@render arrow(CHEVRON_UP, previousLabel, sections[at - 1])}
-				{@render arrow(CHEVRON, nextLabel, sections[at + 1])}
 			</div>
 			<div class="t-tocbar-segs" aria-hidden="true">
 				{#each sections as one, index (one.id)}<i class:is-on={index <= at}></i>{/each}
 			</div>
-			{#if open}
-				<div class="t-toc t-tocbar-list" id="{uid}-list" bind:this={panel}>{@render links()}</div>
-			{/if}
 		</nav>
+		{#if !rail}
+			<Sheet bind:open title={label} {closeLabel}>
+				{@render list(true)}
+			</Sheet>
+		{/if}
 	{:else if marked}
 		<!-- With one section there is nowhere to go: only its name -->
 		<nav class="t-tocbar" aria-label={label}>

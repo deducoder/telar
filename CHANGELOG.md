@@ -36,6 +36,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `OnThisPage` con `progress` (`t-tocbar`): toda la barra es un solo botón que abre las secciones en una hoja.
+  - Antes: el nombre llevaba una flecha y desplegaba la lista bajo la barra (`t-tocbar-list`), y a la derecha iban las flechas de sección anterior y siguiente.
+  - Después: un toque en cualquier punto de la barra abre una `Sheet` con las secciones y la actual marcada; elegir una la cierra y lleva a ella. Sin flecha de despliegue ni flechas de sección; esas quedan solo con `rail`.
+  - Revisa: si el producto necesita las flechas, que la barra vaya junto al riel con `rail`; `previousLabel` y `nextLabel` solo se usan ahí.
 - `.telar`: una caja que se desplaza dibuja una barra delgada en los tonos de su tema.
   - Antes: la barra de desplazamiento de un menú, un panel lateral o un bloque de código era la del navegador, gris y en Windows con flechas, igual en claro y en oscuro.
   - Después: toda caja dentro de `.telar` tiene `scrollbar-width: thin` y `scrollbar-color: var(--line-strong) transparent`, sin peso, así que una fila que esconde su barra (`t-pills--scroll`, `t-cardrow`, `t-seg-scroll`) la sigue escondiendo.

@@ -3,10 +3,10 @@
 	import OnThisPage from '../../../../components/OnThisPage/OnThisPage.svelte';
 
 	// `compact` is the row of a phone; `late` gives the list when the headings arrive, as the manual does once it has read them
-	// `bar` is the variant with progress, under the same header as the row
+	// `bar` is the variant with progress, under the same header as the row; with `rail` it is the bar beside the rail, with its arrows
 	// `boxed` puts the sections in a box of 300 that scrolls on its own, with the bar over it, in a page that scrolls too
 	// `pills` is the row of pills that stays at the top of the page, with names long enough for the row to slide
-	let { theme = 'light', compact = '', late = '', bar = '', boxed = '', pills = '' }: { theme?: string; compact?: string; late?: string; bar?: string; boxed?: string; pills?: string } = $props();
+	let { theme = 'light', compact = '', late = '', bar = '', rail = '', boxed = '', pills = '' }: { theme?: string; compact?: string; late?: string; bar?: string; rail?: string; boxed?: string; pills?: string } = $props();
 	const long = [
 		{ id: 'destacados', title: 'Destacados' },
 		{ id: 'uno', title: 'Sección uno' },
@@ -58,7 +58,7 @@
 	<header style="position:sticky;top:0;height:64px;background:var(--surface-alt);z-index:2">Barra</header>
 	{#if boxed === '1'}
 		<div style="height:200px"></div>
-		<OnThisPage {sections} label="En esta página" closeLabel="Cerrar" progress {position} previousLabel="Sección anterior" nextLabel="Sección siguiente" />
+		<OnThisPage {sections} label="En esta página" closeLabel="Cerrar" progress rail {position} previousLabel="Sección anterior" nextLabel="Sección siguiente" />
 		<div data-box style="height:300px;overflow-y:auto;padding:0 16px">
 			{#each sections as one (one.id)}
 				<h2 id={one.id} style="margin:0;scroll-margin-top:8px">{one.title}</h2>
@@ -67,7 +67,7 @@
 		</div>
 		<div style="height:900px"></div>
 	{:else if bar === '1'}
-		<div style="position:sticky;top:64px;z-index:1"><OnThisPage sections={drawn ? sections : []} label="En esta página" closeLabel="Cerrar" progress {position} previousLabel="Sección anterior" nextLabel="Sección siguiente" /></div>
+		<div style="position:sticky;top:64px;z-index:1"><OnThisPage sections={drawn ? sections : []} label="En esta página" closeLabel="Cerrar" progress rail={rail === '1'} {position} previousLabel="Sección anterior" nextLabel="Sección siguiente" /></div>
 	{:else if compact === '1'}
 		<div style="position:sticky;top:64px;z-index:1;padding:8px 16px;background:var(--surface)"><OnThisPage sections={drawn ? sections : []} label="En esta página" closeLabel="Cerrar" compact /></div>
 	{:else}

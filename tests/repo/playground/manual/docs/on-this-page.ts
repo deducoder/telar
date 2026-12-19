@@ -11,8 +11,8 @@ export const docs: Docs = {
 			level: 2,
 			title: "Bar with progress",
 			blocks: [
-				{ type: 'text', text: "Para un teléfono: la sección en pantalla, su posición entre el total y el avance. Las flechas van a la anterior y a la siguiente; tocar el nombre abre la lista ahí mismo, sin hoja. Se elige con <code>progress</code> y necesita <code>position</code>, <code>previousLabel</code> y <code>nextLabel</code>." },
-				{ type: 'demo', id: "bar", piece: "OnThisPage", flush: true, caption: "Desplaza el recuadro, usa las flechas o toca el nombre." },
+				{ type: 'text', text: "La sección en pantalla, su posición entre el total y el avance, pegada bajo la barra de arriba. Se elige con <code>progress</code> y necesita <code>position</code>. En el teléfono toda la barra es un solo botón, sin flechas, que abre las secciones en una hoja. Con <code>rail</code>, junto al riel que ya las lista, el nombre no abre nada y quedan las flechas a la anterior y a la siguiente, nombradas con <code>previousLabel</code> y <code>nextLabel</code>." },
+				{ type: 'demo', id: "bar", piece: "OnThisPage", flush: true, caption: "Desplaza el recuadro o toca la barra para elegir una sección." },
 			]
 		},
 		{
@@ -47,8 +47,8 @@ export const docs: Docs = {
 		"La lista sale de los encabezados de la página, nunca se escribe a mano. Las subsecciones también cuentan en la posición y en el avance.",
 		"La barra no se queda fija por sí sola: el producto la pega bajo su barra superior con <code>position: sticky</code> y da a cada encabezado un <code>scroll-margin-top</code> que sume las dos alturas.",
 		"Las pastillas sí se quedan arriba solas, en <code>top: 0</code>: el producto pone la fila en el flujo de la página, no dentro de otra caja, y las secciones después de ella. Al elegir una pastilla, el título de su sección queda justo debajo de la fila sin que el producto haga nada: lo que sigue a la fila ya lleva su <code>scroll-margin-top</code> de 60. Solo si tiene una barra superior, el producto ajusta <code>top</code> y da a cada encabezado un <code>scroll-margin-top</code> que sume lo que queda encima.",
-		"En la primera sección la flecha de anterior está deshabilitada, y en la última la de siguiente.",
-		"La lista se cierra al elegir, al tocar otra vez el nombre, al tocar fuera o con Escape.",
+		"Junto al riel, en la primera sección la flecha de anterior está deshabilitada, y en la última la de siguiente.",
+		"La hoja se cierra al elegir una sección, con su botón de cerrar o con Escape, y el foco vuelve a la barra.",
 		"Un nombre largo pasa a dos líneas y no se corta.",
 		"Con una sola sección queda solo su nombre; sin secciones, la barra no se dibuja.",
 		"Una variante por pantalla: riel, fila, barra o pastillas, nunca dos a la vez.",

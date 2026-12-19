@@ -126,41 +126,20 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('goes through its sections with the arrows, leaving each heading under the two bars, with the address keeping it', async () => {
+		it('opens its sections in a sheet, with no arrows, and goes to the section chosen there, leaving its heading under the two bars, with the address keeping it', async () => {
 			const page = await openManual('components/selection', { width: 390, height: 844, theme, touch: true, reducedMotion: true });
 			try {
 				const headings = await own(page);
-				for (const one of headings.slice(1, 4)) {
-					await page.raw.locator('.tocrow').getByRole('button', { name: 'Sección siguiente' }).tap();
-					await says(page, one.title);
-					await page.raw.waitForFunction((id) => Math.abs(document.getElementById(id)!.getBoundingClientRect().top - 136) < 1, one.id);
-					expect((await page.rect('.t-tocbar')).bottom).toBeLessThanOrEqual(await topOf(page, one.id));
-					expect(new URL(page.raw.url()).hash).toBe(`#${one.id}`);
-				}
-				await page.raw.locator('.tocrow').getByRole('button', { name: 'Sección anterior' }).tap();
-				await says(page, headings[2].title);
-			} finally {
-				await page.close();
-			}
-		});
-
-		it('opens the list under the bar, over the page and under the top bar, with no sheet, and goes to the section chosen in it', async () => {
-			const page = await openManual('components/selection', { width: 390, height: 844, theme, touch: true, reducedMotion: true });
-			try {
-				const headings = await own(page);
+				expect(await page.raw.locator('.tocrow button').count()).toBe(1);
 				await page.raw.locator('.tocrow .t-tocbar-name').tap();
-				await page.raw.waitForSelector('.t-tocbar-list');
-				expect(await page.raw.locator('.t-sheet, .t-veil').count()).toBe(0);
-				expect(await page.raw.$$eval('.t-tocbar-list a', (links) => links.map((link) => link.textContent))).toEqual(headings.map((one) => one.title));
-				expect(await page.raw.evaluate(() => {
-					const box = document.querySelector('.t-tocbar-list')!.getBoundingClientRect();
-					return [20, box.height - 20].every((y) => document.elementFromPoint(box.left + box.width / 2, box.top + y)?.closest('.t-tocbar-list') !== null);
-				})).toBe(true);
+				await page.raw.waitForSelector('.t-sheet nav.t-toc--sheet a');
+				expect(await page.raw.$$eval('.t-sheet nav a', (links) => links.map((link) => link.textContent))).toEqual(headings.map((one) => one.title));
 				const target = headings[4];
-				await page.raw.locator('.t-tocbar-list a', { hasText: target.title }).tap();
-				await page.raw.waitForSelector('.t-tocbar-list', { state: 'detached' });
+				await page.raw.locator('.t-sheet nav a', { hasText: target.title }).tap();
+				await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
 				await page.raw.waitForFunction((id) => Math.abs(document.getElementById(id)!.getBoundingClientRect().top - 136) < 1, target.id);
 				await says(page, target.title);
+				expect((await page.rect('.t-tocbar')).bottom).toBeLessThanOrEqual(await topOf(page, target.id));
 				expect(new URL(page.raw.url()).hash).toBe(`#${target.id}`);
 			} finally {
 				await page.close();
@@ -194,8 +173,8 @@ describe('On this page between the phone and the wide screen', () => {
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 				const target = (await own(page))[3];
 				await page.raw.locator('.t-tocbar-name').click();
-				await page.raw.locator('.t-tocbar-list a', { hasText: target.title }).click();
-				await page.raw.waitForSelector('.t-tocbar-list', { state: 'detached' });
+				await page.raw.locator('.t-sheet nav a', { hasText: target.title }).click();
+				await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
 				await page.raw.waitForFunction((id) => Math.abs(document.getElementById(id)!.getBoundingClientRect().top - 144) < 1, target.id);
 				expect(Math.round((await page.rect('.t-tocbar')).top - (await page.rect('header.t-topbar')).bottom)).toBe(0);
 			} finally {

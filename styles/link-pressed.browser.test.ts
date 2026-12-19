@@ -120,9 +120,6 @@ describe.each(behaviorThemes)('the link being pressed in %s', (theme) => {
 				// The line at the left stays straight and the mark is rounded away from it
 				expect(pressed.size[2], one).toBe('0px 8px 8px 0px');
 			}
-			for (const [one, base] of [['#bar', 'var(--surface-raised)'], ['#bar-current', 'color-mix(in srgb, var(--accent) 12%, var(--surface-raised))']]) {
-				expect((await held(page, one)).color, one).toBe(await paint(page, mark(12, base)));
-			}
 		} finally {
 			await page.close();
 		}

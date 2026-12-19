@@ -734,12 +734,12 @@ describe('README says how a product uses the bar with progress of OnThisPage', (
 	const section = readFileSync(join(root, 'README.md'), 'utf8').split('### OnThisPage')[1].split(/\n##+ /)[0];
 
 	it('says how the variant is chosen, the texts of the product it takes and what it shows and does', () => {
-		for (const said of ['`progress`', '`position`', '`previousLabel`', '`nextLabel`', '`t-tocbar`', '`address={false}`']) expect(section, said).toContain(said);
+		for (const said of ['`progress`', '`rail`', '`position`', '`previousLabel`', '`nextLabel`', '`t-tocbar`', '`address={false}`']) expect(section, said).toContain(said);
 		expect(section).toContain('la sección en pantalla, su posición entre el total (las subsecciones también cuentan) y un segmento de avance por sección');
 		expect(section).toContain('la flecha que no lleva a ninguna parte queda deshabilitada');
 		expect(section).toContain('la barra dice la elegida y no las que pasan');
-		expect(section).toContain('abre la lista bajo la barra, sin hoja');
-		expect(section).toContain('se cierra al elegir, al tocar otra vez el nombre, al tocar fuera o con `Escape`');
+		expect(section).toContain('Toda la barra es un solo botón, sin flechas: un toque en cualquier punto, sus segmentos incluidos, abre las secciones en una `Sheet`');
+		expect(section).toContain('elegir una cierra la hoja y lleva a ella; al cerrarla, el foco vuelve a la barra');
 		expect(section).toContain('Con una sola sección muestra solo su nombre y sin secciones no se dibuja');
 	});
 

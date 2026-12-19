@@ -341,7 +341,6 @@
 	"t-toc-sub": "public",
 	"t-tocbar": "public",
 	"t-tocbar-line": "internal",
-	"t-tocbar-list": "internal",
 	"t-tocbar-name": "internal",
 	"t-tocbar-segs": "internal",
 	"t-tocrow": "public",
