@@ -1,8 +1,9 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import type { Snippet } from 'svelte';
-	import { tick } from 'svelte';
+	import { flushSync, tick } from 'svelte';
 	import { opensUp } from '../shared/floor';
+	import { EDGE, GAP, fitsAtRight, moveInMenu, placeClosed } from '../shared/menu';
 
 	interface Item {
 		value: string;
@@ -45,8 +46,9 @@
 	let panel = $state<HTMLElement>();
 	let up = $state(false);
 	let start = $state(false);
+	// Where the left margin of the screen is from the trigger, for a menu that sits there
+	let margin = $state(0);
 
-	const GAP = 8;
 	const options = () => (panel ? Array.from(panel.querySelectorAll<HTMLElement>('[role="menuitem"]')) : []);
 
 	function close(returnFocus = true) {
@@ -60,27 +62,11 @@
 		onselect?.(value);
 	}
 
-	function move(to: number) {
-		const all = options();
-		if (all.length) all[(to + all.length) % all.length].focus();
-	}
-
 	function onkeydown(event: KeyboardEvent) {
 		const all = options();
+		if (moveInMenu(event, all)) return;
 		const current = all.indexOf(document.activeElement as HTMLElement);
 		switch (event.key) {
-			case 'ArrowDown':
-				event.preventDefault();
-				return move(current + 1);
-			case 'ArrowUp':
-				event.preventDefault();
-				return move(current < 0 ? -1 : current - 1);
-			case 'Home':
-				event.preventDefault();
-				return move(0);
-			case 'End':
-				event.preventDefault();
-				return move(-1);
 			case 'Tab':
 				event.preventDefault();
 				return close();
@@ -90,14 +76,6 @@
 				if (current < 0) return;
 				if (items[current].href && !items[current].off) all[current].click();
 				else choose(items[current].value);
-				return;
-		}
-		if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-			const letter = event.key.toLowerCase();
-			for (let step = 1; step <= items.length; step++) {
-				const index = (current + step) % items.length;
-				if (items[index].label.toLowerCase().startsWith(letter)) return move(index);
-			}
 		}
 	}
 
@@ -109,14 +87,45 @@
 		close();
 	}
 
-	$effect(() => {
-		if (!open || !panel || !button) return;
-		const trigger = button.getBoundingClientRect();
-		const size = panel.getBoundingClientRect();
+	// Placed while it is still closed, and shown only once its closed place is on its own side: it arrives from there, never over its button
+	let shown = $state(false);
+
+	function place() {
+		const trigger = button!.getBoundingClientRect();
+		const size = panel!.getBoundingClientRect();
 		up = opensUp(trigger, size.height, GAP);
-		// Aligned to the trigger's right edge; to its left edge when that would leave the screen.
-		start = !center && trigger.right - size.width < 0;
-		options()[0]?.focus();
+		start = !center && !fitsAtRight(trigger, size.width);
+		margin = EDGE - wrap!.getBoundingClientRect().left;
+	}
+
+	function toggle() {
+		if (open) return close(false);
+		// Tapped before the menu is in the page: it opens as the product opens it, placed once it is there
+		if (!panel) return void (open = true);
+		placeClosed(panel!.parentElement!, () => {
+			place();
+			flushSync();
+		});
+		open = shown = true;
+	}
+
+	// Opened by the product through `open`: placed first, shown on the next frame
+	$effect(() => {
+		if (!open) {
+			shown = false;
+			return;
+		}
+		if (shown || !panel || !button) return;
+		place();
+		const frame = requestAnimationFrame(() => {
+			placeClosed(panel!.parentElement!, () => {});
+			shown = true;
+		});
+		return () => cancelAnimationFrame(frame);
+	});
+
+	$effect(() => {
+		if (shown) options()[0]?.focus();
 	});
 
 	$effect(() => {
@@ -144,7 +153,7 @@
 			aria-label={label}
 			onclick={(event) => {
 				event.preventDefault();
-				open = !open;
+				toggle();
 			}}
 		>
 			{@render trigger()}
@@ -157,7 +166,7 @@
 			aria-haspopup="menu"
 			aria-expanded={open}
 			aria-label={label}
-			onclick={() => (open = !open)}
+			onclick={toggle}
 		>
 			{@render trigger()}
 		</button>
@@ -168,12 +177,10 @@
 		class:t-menu-wrap--start={start}
 		class:t-menu-wrap--up={up}
 		class:t-menu-wrap--center={center}
-		class:is-closed={!open}
-		inert={!open}
+		class:is-closed={!shown}
+		inert={!shown}
 		style:width="max-content"
-		style:left={center ? '50%' : start ? '0' : undefined}
-		style:right={center || start ? undefined : '0'}
-		style:transform={center ? 'translateX(-50%)' : undefined}
+		style:left={start ? `${margin}px` : undefined}
 		style:top={up ? undefined : `calc(100% + ${GAP}px)`}
 		style:bottom={up ? `calc(100% + ${GAP}px)` : undefined}
 	>

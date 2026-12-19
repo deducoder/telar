@@ -18,7 +18,10 @@ const phone = async (height = 844) => {
 	return page;
 };
 const went = (page: Page) => page.evaluate<string[]>('window.__went');
-const menu = (page: Page) => page.raw.locator('.t-holdmenu [role="menu"]');
+// The menu stays in the page, closed, between one hold and the next: the open one is the one that counts
+const menu = (page: Page) => page.raw.locator('.t-holdmenu:not(.is-closed) [role="menu"]');
+// Its place is read once it arrived: it comes 8 px from the piece
+const arrived = (page: Page) => page.raw.waitForFunction(() => document.querySelector('.t-holdmenu')!.getAnimations({ subtree: true }).length === 0);
 const middle = async (page: Page, selector: string) => {
 	await page.raw.locator(selector).scrollIntoViewIfNeeded();
 	const box = await page.rect(selector);
@@ -56,12 +59,35 @@ describe('a link that leaves the app held with a finger', () => {
 				expect(now, `${piece} pressed`).not.toBe(rest);
 				// Next to the piece: under it or over it, 8 away
 				const box = await page.rect(piece);
+				await arrived(page);
 				const panel = await page.rect('.t-holdmenu');
 				expect(Math.min(Math.abs(panel.top - box.bottom - 8), Math.abs(box.top - panel.bottom - 8)), piece).toBeLessThan(1);
 				expect(await went(page), `${piece} did not go`).toEqual([]);
 			} finally {
 				await page.close();
 			}
+		}
+	});
+
+	it('opens at the right edge of the piece, or at the left margin of the screen when it does not fit there', async () => {
+		const page = await phone();
+		try {
+			await hold(page, '#row-out');
+			await expect.poll(() => menu(page).count()).toBe(1);
+			await arrived(page);
+			const row = await page.rect('#row-out');
+			expect((await page.rect('.t-holdmenu')).right).toBeCloseTo(row.right, 0);
+			await page.raw.keyboard.press('Escape');
+			await expect.poll(() => menu(page).count()).toBe(0);
+			await hold(page, '#text-out');
+			await expect.poll(() => menu(page).count()).toBe(1);
+			await arrived(page);
+			const panel = await page.rect('.t-holdmenu');
+			const text = await page.rect('#text-out');
+			expect(text.right - panel.width).toBeLessThan(16);
+			expect(panel.left).toBeCloseTo(16, 0);
+		} finally {
+			await page.close();
 		}
 	});
 
@@ -106,6 +132,21 @@ describe('a link that leaves the app held with a finger', () => {
 		try {
 			await page.raw.click('#row-out', { button: 'right', delay: 700 });
 			expect(await menu(page).count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('the menu of a held link on a phone that asks for less motion', () => {
+	it('only appears and disappears in 120 ms, without moving', async () => {
+		const page = await openFixture('HoldMenuFixture', { width: 390, height: 844, touch: true, reducedMotion: true });
+		try {
+			const read = () => page.evaluate<{ translate: string; duration: string }>(`(() => { const wrap = getComputedStyle(document.querySelector('.t-holdmenu')); return { translate: wrap.translate, duration: wrap.transitionDuration }; })()`);
+			expect(await read()).toEqual({ translate: 'none', duration: '0.12s, 0.12s, 0s' });
+			await hold(page, '#row-out');
+			await expect.poll(() => menu(page).count()).toBe(1);
+			expect(await read()).toEqual({ translate: 'none', duration: '0.12s, 0.12s' });
 		} finally {
 			await page.close();
 		}
@@ -227,6 +268,60 @@ describe('the menu of a held link, open', () => {
 		}
 	});
 
+	it('moves between its options with the arrows, Home and End of a keyboard, as the menu of a button', async () => {
+		const page = await phone();
+		try {
+			await hold(page, '#row-out');
+			await expect.poll(() => menu(page).count()).toBe(1);
+			const focused = () => page.evaluate<string>('document.activeElement.textContent');
+			await expect.poll(focused).toBe('Open');
+			await page.raw.keyboard.press('ArrowDown');
+			expect(await focused()).toBe('Copy link');
+			await page.raw.keyboard.press('End');
+			const last = await focused();
+			expect(['Copy link', 'Share']).toContain(last);
+			await page.raw.keyboard.press('ArrowDown');
+			expect(await focused()).toBe('Open');
+			await page.raw.keyboard.press('ArrowUp');
+			expect(await focused()).toBe(last);
+			await page.raw.keyboard.press('Home');
+			expect(await focused()).toBe('Open');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('arrives whole 8 px from the piece and goes back the same way, faster, when it closes', async () => {
+		const page = await phone();
+		try {
+			const look = () => page.evaluate<{ translate: string; duration: string; clip: string; visibility: string }>(`(() => {
+				const wrap = getComputedStyle(document.querySelector('.t-holdmenu'));
+				return { translate: wrap.translate, duration: wrap.transitionDuration, clip: getComputedStyle(document.querySelector('.t-holdmenu .t-menu')).clipPath, visibility: wrap.visibility };
+			})()`);
+			const closed = await look();
+			expect(closed.visibility).toBe('hidden');
+			expect(closed.translate).toBe('0px -8px');
+			await hold(page, '#row-out');
+			await expect.poll(() => menu(page).count()).toBe(1);
+			const opening = await look();
+			expect(opening.duration).toBe('0.2s, 0.2s');
+			expect(opening.clip).toBe('none');
+			await arrived(page);
+			expect(['none', '0px']).toContain((await look()).translate);
+			await page.raw.keyboard.press('Escape');
+			await expect.poll(() => menu(page).count()).toBe(0);
+			const leaving = await look();
+			expect(leaving.duration).toBe('0.15s, 0.15s, 0s');
+			await arrived(page);
+			const gone = await look();
+			expect(gone.translate).toBe('0px -8px');
+			expect(gone.visibility).toBe('hidden');
+			expect(await page.evaluate<boolean>(`document.querySelector('.t-holdmenu').inert`)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('closes with Escape', async () => {
 		const page = await phone();
 		try {
@@ -312,6 +407,7 @@ describe('the gestures of the phone over an open menu of a held link', () => {
 			// Only a real finger scrolls a page
 			if (!nativeTouch()) return;
 			const before = await page.evaluate<number>('scrollY');
+			await arrived(page);
 			const box = await page.rect('.t-holdmenu');
 			await page.swipe({ x: box.left + 40, y: box.bottom - 12 }, { x: box.left + 40, y: box.top + 4 }, 8);
 			await page.raw.waitForTimeout(200);
@@ -373,6 +469,7 @@ describe('the menu of a held link among the rest of the page', () => {
 			await page.evaluate(`(() => { const layer = document.createElement('div'); layer.setAttribute('aria-modal', 'true'); layer.style.cssText = 'position:fixed;inset:0;z-index:5;padding:16px;background:white'; layer.append(document.querySelector('#row-out')); document.body.append(layer); })()`);
 			await hold(page, '#row-out');
 			await expect.poll(() => menu(page).count()).toBe(1);
+			await arrived(page);
 			const box = await page.rect('.t-holdmenu');
 			const top = await page.evaluate<boolean>(`!!document.elementFromPoint(${box.left + box.width / 2}, ${box.top + box.height / 2})?.closest('.t-holdmenu')`);
 			expect(top).toBe(true);

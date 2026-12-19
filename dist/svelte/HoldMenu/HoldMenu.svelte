@@ -1,7 +1,8 @@
 <script lang="ts">
 	import '../shared/hold.js';
-	import { tick } from 'svelte';
+	import { flushSync, tick } from 'svelte';
 	import { opensUp } from '../shared/floor';
+	import { EDGE, GAP, fitsAtRight, moveInMenu, placeClosed } from '../shared/menu';
 	import Toast from '../Toast/Toast.svelte';
 	import { HOLD, SLOP, copyText, leavesApp } from './hold-menu';
 
@@ -22,8 +23,6 @@
 
 	let { openLabel, copyLabel, shareLabel, label, copiedLabel, copyFailedLabel }: Props = $props();
 
-	const GAP = 8;
-	const EDGE = 16;
 	// The icons of the options, 960 units as `t-ico`: a box with an arrow out of it, two sheets and a box with an arrow up
 	const OPEN = 'M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h560v-280h80v280q0 33-23.5 56.5T760-120H200Zm188-212-56-56 372-372H560v-80h280v280h-80v-144L388-332Z';
 	const COPY = 'M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z';
@@ -34,6 +33,7 @@
 	let left = $state(0);
 	let top = $state<string | undefined>();
 	let bottom = $state<string | undefined>();
+	let up = $state(false);
 	// Over every layer that is open: a dialog or a sheet, and one opened from another, sits a tier above the one it came from
 	let tier = $state<number | undefined>();
 
@@ -58,8 +58,28 @@
 		const tiers = Array.from(document.querySelectorAll('[aria-modal="true"]'), (layer) => Number.parseInt(getComputedStyle(layer).zIndex, 10)).filter((one) => !Number.isNaN(one));
 		tier = tiers.length ? Math.max(...tiers) + 1 : undefined;
 		target.classList.add('is-active');
+		// Placed while it is still closed, so it arrives from its own side of the piece
+		placeClosed(panel!.parentElement!, () => {
+			place(target);
+			flushSync();
+		});
 		link = target;
+		tick().then(first);
 	}
+
+	// Next to the piece: under it when it fits above the bars of the screen, otherwise over it; at its right edge, as every menu
+	function place(target: HTMLAnchorElement) {
+		const piece = target.getBoundingClientRect();
+		const size = panel!.getBoundingClientRect();
+		up = opensUp(piece, size.height, GAP);
+		top = up ? undefined : `${piece.bottom + GAP}px`;
+		bottom = up ? `${window.innerHeight - piece.top + GAP}px` : undefined;
+		left = fitsAtRight(piece, size.width) ? Math.min(piece.right, window.innerWidth - EDGE) - size.width : EDGE;
+	}
+
+	const first = () => {
+		if (!panel?.contains(document.activeElement)) panel?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true });
+	};
 
 	// A touch that starts outside the open menu
 	let outside = false;
@@ -165,18 +185,6 @@
 			document.removeEventListener('scroll', scroll, { capture: true });
 		};
 	});
-
-	// Next to the piece: under it when it fits above the bars of the screen, otherwise over it, from its left edge and inside the screen
-	$effect(() => {
-		if (!link || !panel) return;
-		const piece = link.getBoundingClientRect();
-		const size = panel.getBoundingClientRect();
-		const up = opensUp(piece, size.height, GAP);
-		top = up ? undefined : `${piece.bottom + GAP}px`;
-		bottom = up ? `${window.innerHeight - piece.top + GAP}px` : undefined;
-		left = Math.max(EDGE, Math.min(piece.left, window.innerWidth - EDGE - size.width));
-		tick().then(() => panel?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true }));
-	});
 </script>
 
 {#snippet icon(path: string)}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>{/snippet}
@@ -184,7 +192,7 @@
 <!-- Over every layer that is open, the toast of the copied link too -->
 <div style="display:contents" style:--z-dialog={tier}>
 {#if link}
-	<!-- A touch outside the menu lands here: it closes the menu and nothing under it hears it. The click of the finger that held the
+	<!-- A touch outside the menu lands here: it closes the menu and nothing under it hears it, nor takes the focus from the menu. The click of the finger that held the
 	     link and lifts over it is not one: only a touch that also starts here closes -->
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div
@@ -194,18 +202,21 @@
 			outside = true;
 		}}
 		ontouchstart={() => (outside = true)}
+		onmousedown={(event) => event.preventDefault()}
 		onclick={() => outside && close()}
 	></div>
-	<div class="t-menu-wrap t-holdmenu" style:left="{left}px" style:top style:bottom>
+{/if}
+	<!-- The menu stays in the page, closed, so it can arrive and go back the way it came -->
+	<div class="t-menu-wrap t-holdmenu" class:t-menu-wrap--up={up} class:is-closed={!link} inert={!link} style:left="{left}px" style:top style:bottom>
 		<span class="t-menu-shadow"></span>
-		<div bind:this={panel} class="t-menu" role="menu" aria-label={label}>
+		<!-- svelte-ignore a11y_interactive_supports_focus -->
+		<div bind:this={panel} class="t-menu" role="menu" aria-label={label} onkeydown={(event) => moveInMenu(event, Array.from(panel!.querySelectorAll<HTMLElement>('[role="menuitem"]')))}>
 			<span class="t-menu-fill"></span>
-			<button type="button" role="menuitem" tabindex="-1" onclick={() => go(link!)}>{@render icon(OPEN)}{openLabel}</button>
-			<button type="button" role="menuitem" tabindex="-1" onclick={() => copy(link!)}>{@render icon(COPY)}{copyLabel}</button>
-			{#if canShare}<button type="button" role="menuitem" tabindex="-1" onclick={() => share(link!)}>{@render icon(SHARE)}{shareLabel}</button>{/if}
+			<button type="button" role="menuitem" tabindex="-1" onclick={() => link && go(link)}>{@render icon(OPEN)}{openLabel}</button>
+			<button type="button" role="menuitem" tabindex="-1" onclick={() => link && copy(link)}>{@render icon(COPY)}{copyLabel}</button>
+			{#if canShare}<button type="button" role="menuitem" tabindex="-1" onclick={() => link && share(link)}>{@render icon(SHARE)}{shareLabel}</button>{/if}
 		</div>
 	</div>
-{/if}
 
 <Toast {toast} ondismiss={(id) => toast?.id === id && (toast = null)} />
 </div>

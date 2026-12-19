@@ -71,56 +71,69 @@ describe('menu direction', () => {
 	});
 });
 
-describe('menu folding back into its button', () => {
-	const FULL = 'calc(100% - 44px)';
-	const HALF = 'calc(50% - 22px)';
-	// The browser writes the same left and right once.
-	const fold = (top: string, right: string, bottom: string, left: string) => `inset(${top} ${right} ${bottom} ${left === right ? '' : left + ' '}round 16px)`;
+describe('menu going back the way it came', () => {
+	const away = async (page: Page) => (await page.style('.t-menu-wrap', ['translate'])).translate;
 
-	it('folds to the top corner when it opens downward, as it does today', async () => {
+	it('goes up 8 px when it opens downward', async () => {
 		const page = await openFixture('MenuFixture', { width: 360, height: 700 });
 		try {
-			expect(await clip(page)).toBe(fold('0px', '0px', FULL, FULL));
+			await open(page);
+			await close(page);
+			expect(await away(page)).toBe('0px -8px');
 		} finally {
 			await page.close();
 		}
 	});
 
-	it('folds to the bottom corner when it opens upward, and to the bottom left one with its start', async () => {
-		const right = await openFixture('MenuFixture', { width: 360, height: 700, props: { place: 'bottom' } });
+	it('rises from below its place the first time it opens upward, never passing over its button', async () => {
+		const page = await openFixture('MenuFixture', { width: 360, height: 700, props: { place: 'bottom' } });
 		try {
-			await open(right);
-			await close(right);
-			expect(await clip(right)).toBe(fold(FULL, '0px', '0px', FULL));
+			const ys = await page.raw.evaluate(() => new Promise<number[]>((resolve) => {
+				const wrap = document.querySelector<HTMLElement>('.t-menu-wrap')!;
+				const seen: number[] = [];
+				document.querySelector<HTMLElement>('button[aria-haspopup="menu"]')!.click();
+				const frame = () => {
+					if (!wrap.classList.contains('is-closed')) seen.push(Number(getComputedStyle(wrap).translate.split(' ')[1]?.replace('px', '') ?? 0));
+					if (seen.length < 6) requestAnimationFrame(frame);
+					else resolve(seen);
+				};
+				requestAnimationFrame(frame);
+			}));
+			expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
+			expect(Math.max(...ys)).toBeGreaterThan(0);
 		} finally {
-			await right.close();
-		}
-		const left = await openFixture('MenuFixture', { width: 360, height: 700, props: { place: 'bottom', side: 'left' } });
-		try {
-			await open(left);
-			await close(left);
-			expect(await classes(left)).toContain('t-menu-wrap--start');
-			expect(await clip(left)).toBe(fold(FULL, FULL, '0px', '0px'));
-		} finally {
-			await left.close();
+			await page.close();
 		}
 	});
 
-	it('folds to the middle of the side its button touches when it is centered', async () => {
-		const down = await openFixture('MenuFixture', { width: 360, height: 700, props: { center: '1' } });
-		try {
-			expect(await classes(down)).toContain('t-menu-wrap--center');
-			expect(await clip(down)).toBe(fold('0px', HALF, FULL, HALF));
-		} finally {
-			await down.close();
+	it('goes down 8 px when it opens upward, at either side', async () => {
+		for (const side of ['right', 'left']) {
+			const page = await openFixture('MenuFixture', { width: 360, height: 700, props: { place: 'bottom', side } });
+			try {
+				await open(page);
+				expect(await classes(page), side).toContain('t-menu-wrap--up');
+				await close(page);
+				expect(await away(page), side).toBe('0px 8px');
+			} finally {
+				await page.close();
+			}
 		}
-		const up = await openFixture('MenuFixture', { width: 360, height: 700, props: { center: '1', place: 'bottom' } });
-		try {
-			await open(up);
-			await close(up);
-			expect(await clip(up)).toBe(fold(FULL, HALF, '0px', HALF));
-		} finally {
-			await up.close();
+	});
+
+	it('keeps its place under its button when it is centered, and goes up and down the same', async () => {
+		for (const place of ['top', 'bottom']) {
+			const page = await openFixture('MenuFixture', { width: 360, height: 700, props: { center: '1', place } });
+			try {
+				await open(page);
+				const button = await page.rect('button[aria-haspopup="menu"]');
+				const menu = await page.rect('.t-menu');
+				expect(menu.left + menu.width / 2, place).toBeCloseTo(button.left + button.width / 2, 0);
+				await close(page);
+				expect(await away(page), place).toBe(place === 'top' ? '0px -8px' : '0px 8px');
+				expect(await clip(page), place).toBe('none');
+			} finally {
+				await page.close();
+			}
 		}
 	});
 });
