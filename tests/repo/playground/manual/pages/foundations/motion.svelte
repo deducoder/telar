@@ -10,13 +10,16 @@
 	import TokenValue from '../../foundations/TokenValue.svelte';
 	import { curves, durations, motionFamilies, motionMoments, motionRows, piecesWith, reduced, tokens } from '../../foundations/foundations';
 	import Sortable from '../../../../../../components/Sortable/Sortable.svelte';
-	import { inline } from '../../changelog';
+	import { deprecations, inline, parseChangelog } from '../../changelog';
+	import log from '../../../../../../CHANGELOG.md?raw';
 	import Button from '../../../../../../components/Button/Button.svelte';
 	import Menu from '../../../../../../components/Menu/Menu.svelte';
 	import Disclosure from '../../../../../../components/Disclosure/Disclosure.svelte';
 	import OptionGroup from '../../../../../../components/OptionGroup/OptionGroup.svelte';
 
 	const less = new MediaQuery('prefers-reduced-motion: reduce');
+	// A token that goes away says so on its card, as its line of the changelog says
+	const going = deprecations(parseChangelog(log).versions);
 	// The live example of Señala: a group whose indicator travels when the choice changes
 	let size = $state('m');
 	// The live example of Arrastre: a list that makes room for the row being dragged
@@ -198,6 +201,7 @@
 						<code>{row.token}</code>
 						<TokenValue value={row.value} />
 						{#if row.usage}<span>{row.usage}</span>{/if}
+						{#if going.has(row.token)}<span class="going" data-deprecated>Obsoleto: {@render say(going.get(row.token)!)}</span>{/if}
 					</li>
 				{/each}
 			</ul>
@@ -243,6 +247,9 @@
 	.sortable {
 		flex: 1;
 		min-width: min(100%, 280px);
+	}
+	.tokens span.going {
+		color: var(--text);
 	}
 	.who {
 		margin: 0;

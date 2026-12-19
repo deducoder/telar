@@ -670,3 +670,17 @@ describe('Motion moments', () => {
 	}, 60000);
 });
 
+describe('Motion tokens that go away', () => {
+	it('marks each token no piece uses as deprecated, with when it is removed, and no other', async () => {
+		const page = await read('motion', 'light');
+		try {
+			const marked = await page.raw.$$eval('main [data-motion]', (rows) => rows.map((row) => [(row as HTMLElement).dataset.motion!, row.querySelector('[data-deprecated]')?.textContent?.trim() ?? '']));
+			const gone = marked.filter(([, says]) => says);
+			expect(gone.map(([name]) => name).sort()).toEqual(['--motion-carousel', '--motion-menu-in', '--motion-menu-out', '--motion-reveal', '--move-hero', '--move-menu']);
+			for (const [name, says] of gone) expect(says, name).toMatch(/^Obsoleto: ninguna pieza lo usa y no tiene reemplazo; se quita en v0\.14\.0\.$/);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+

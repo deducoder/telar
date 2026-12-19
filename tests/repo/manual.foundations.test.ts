@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { deprecations, parseChangelog } from './playground/manual/changelog';
 import { breakpointOf, breakpoints, curves, durations, milliseconds, motionFamilies, motionRows, reduced, familyName, modes, proximity, nested, radii, phoneMax, sample, scales, sizeOf, steps, tokens, voices, type FoundationTokens } from './playground/manual/foundations/foundations';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -221,6 +222,23 @@ describe('every moving piece of Telar in the motion page', () => {
 		expect(born).toMatch(/el diálogo llega subiendo 8 px/);
 		expect(born).toMatch(/se va por el mismo camino, más rápido/);
 		expect(born).not.toMatch(/--ease-fold|96 %|esquina/);
+	});
+});
+
+describe('the motion tokens no piece uses', () => {
+	const unused = ['--motion-menu-in', '--motion-menu-out', '--move-menu', '--motion-reveal', '--move-hero', '--motion-carousel'];
+	const root = join(here, '..', '..');
+
+	it('are used by no component, no style and no page of the manual', () => {
+		const sources = [join(root, 'styles', 'telar.css'), ...readdirSync(join(root, 'components'), { recursive: true }).map(String).filter((name) => /\.(svelte|ts|css)$/.test(name) && !/tests?\//.test(name)).map((name) => join(root, 'components', name))];
+		for (const file of sources) for (const name of unused) expect(readFileSync(file, 'utf8').includes(`var(${name})`), `${file} ${name}`).toBe(false);
+	});
+
+	it('are deprecated in this version and say they are removed in the next one', () => {
+		const { versions } = parseChangelog(readFileSync(join(root, 'CHANGELOG.md'), 'utf8'));
+		const deprecated = versions.find((one) => one.title === 'Unreleased')!.lists.find((list) => list.title === 'Deprecated')!.items.map((item) => item.text);
+		for (const name of unused) expect(deprecated.find((line) => line.startsWith(`\`${name}\``)), name).toMatch(/ninguna pieza lo usa y no tiene reemplazo; se quita en v0\.14\.0\.$/);
+		expect(deprecations(versions).get('--motion-carousel')).toMatch(/se quita en v0\.14\.0/);
 	});
 });
 

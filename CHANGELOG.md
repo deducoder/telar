@@ -149,7 +149,12 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Deprecated
 
-- Nada todavía.
+- `--motion-menu-in`: ninguna pieza lo usa y no tiene reemplazo; se quita en v0.14.0.
+- `--motion-menu-out`: ninguna pieza lo usa y no tiene reemplazo; se quita en v0.14.0.
+- `--move-menu`: ninguna pieza lo usa y no tiene reemplazo; se quita en v0.14.0.
+- `--motion-reveal`: ninguna pieza lo usa y no tiene reemplazo; se quita en v0.14.0.
+- `--move-hero`: ninguna pieza lo usa y no tiene reemplazo; se quita en v0.14.0.
+- `--motion-carousel`: ninguna pieza lo usa y no tiene reemplazo; se quita en v0.14.0.
 
 ## v0.12.2
 
