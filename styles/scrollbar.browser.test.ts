@@ -32,4 +32,15 @@ describe('the scrollbar of a box of Telar', () => {
 			await page.close();
 		}
 	});
+
+	it('stays hidden in a row that hides it, as the pills that scroll', async () => {
+		const page = await openFixture('ScrollbarFixture');
+		try {
+			const pills = (await page.raw.evaluate(bar('pills'))) as Bar;
+			expect(pills.overflows).toBe(true);
+			expect(pills.width).toBe('none');
+		} finally {
+			await page.close();
+		}
+	});
 });
