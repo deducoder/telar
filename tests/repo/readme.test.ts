@@ -257,6 +257,8 @@ describe('README says how to import each component and which texts the product p
 		expect(toast).toMatch(/0\.5 px\/ms/);
 		expect(toast).toMatch(/--spring/);
 		expect(toast).toMatch(/--motion-exit/);
+		expect(toast).toMatch(/sube 8 más y se desvanece acelerando, en `--motion-base` con `--ease-in`/);
+		expect(toast).toMatch(/no se encoge, ni su texto: solo se aclara/);
 		expect(toast).toMatch(/Quitarlo con el gesto llama a `ondismiss`/);
 		expect(toast).toMatch(/movimiento reducido/i);
 	});

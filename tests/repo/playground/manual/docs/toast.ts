@@ -29,7 +29,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Gestures",
 			blocks: [
-				{ type: 'text', text: "Mantener presionado lo detiene y toma el presionado de 05 Interaction states, para que se note; al soltarlo vuelve a contar lo que le quedaba, con mínimo 2 s. Deslizar hacia arriba lo quita: empieza tras 8 de movimiento, para que un toque con temblor solo lo detenga, y sube la mitad de lo que sube el dedo, para que al soltarlo siga en la pantalla y se vea irse; hacia abajo se resiste (un tercio, máximo 12). Mientras sube se encoge completo, ícono y texto, y se aclara: cuando el dedo ha subido 96 queda al 60 % y al 50 %. Se quita si el dedo sube 32 o si se suelta a más de 0.5 px/ms hacia arriba: sigue encogiéndose hasta 40 % y se desvanece mientras sube 8 más (200, ease-out), así se va cerca de donde se soltó. Si no llega, regresa a su tamaño con --spring (12 Motion) y vuelve a contar, con mínimo 2 s." },
+				{ type: 'text', text: "Mantener presionado lo detiene y toma el presionado de 05 Interaction states, para que se note; al soltarlo vuelve a contar lo que le quedaba, con mínimo 2 s. Deslizar hacia arriba lo quita: empieza tras 8 de movimiento, para que un toque con temblor solo lo detenga, y sube la mitad de lo que sube el dedo, para que al soltarlo siga en la pantalla y se vea irse; hacia abajo se resiste (un tercio, máximo 12). Mientras sube no se encoge, ni su texto: solo se aclara, y cuando el dedo ha subido 96 queda al 50 %. Se quita si el dedo sube 32 o si se suelta a más de 0.5 px/ms hacia arriba: se desvanece mientras sube 8 más, acelerando (--motion-base, ease-in), así se va cerca de donde se soltó. Si no llega, regresa a su lugar con --spring (12 Motion), su color vuelve sin rebote (--motion-fast, ease-out) y vuelve a contar, con mínimo 2 s." },
 			]
 		},
 		{
@@ -54,7 +54,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "Drag up",
 			blocks: [
-				{ type: 'text', text: "Sube la mitad de lo que sube el dedo y se encoge." },
+				{ type: 'text', text: "Sube la mitad de lo que sube el dedo y se aclara, sin encogerse." },
 			]
 		},
 		{
