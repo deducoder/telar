@@ -6,6 +6,7 @@
 	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 	import Theme from '../../../../components/Theme/Theme.svelte';
 	import { icons } from '../icons';
+	import ManualFoot from './ManualFoot.svelte';
 	import ManualMenu from './ManualMenu.svelte';
 	import ManualSearch from './ManualSearch.svelte';
 	import { REPOSITORY } from './install';
@@ -99,6 +100,8 @@
 				<aside class="toc"><OnThisPage {sections} label="En esta página" closeLabel="Cerrar" /></aside>
 			{/if}
 		</div>
+		<!-- The footer closes the whole page, under the menu, the page and On this page, inside the same margins -->
+		<div class="foot"><ManualFoot view={theme.view} /></div>
 	</div>
 	<ManualSearch bind:open={searching} view={theme.view} {version} ontheme={() => theme.toggle()} />
 	{#if narrow.current}
@@ -147,7 +150,13 @@
 		display: grid;
 		grid-template-columns: 272px minmax(0, 1fr);
 		gap: 48px;
-		padding: 24px 24px 96px;
+		padding: 24px;
+	}
+	.foot {
+		padding: 0 24px 24px;
+	}
+	.narrow .foot {
+		padding: 0 16px 16px;
 	}
 	.main {
 		min-width: 0;
@@ -185,7 +194,7 @@
 	}
 	.narrow .body {
 		display: block;
-		padding: 0 16px 40px;
+		padding: 0 16px;
 	}
 	@media (min-width: 1024px) {
 		.body {

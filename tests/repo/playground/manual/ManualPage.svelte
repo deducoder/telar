@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
 	import ComponentPage from './ComponentPage.svelte';
-	import ManualFoot from './ManualFoot.svelte';
 	import ManualFrame from './ManualFrame.svelte';
 	import type { ManualPage } from './pages';
 	import type { LoadedDocs } from './documents';
@@ -25,7 +24,6 @@
 				<p>No hay una página llamada {path}. <a class="t-link" href={address(home, view)}>Volver al inicio</a></p>
 			{/if}
 		</main>
-		<ManualFoot {view} />
 	{/snippet}
 </ManualFrame>
 
