@@ -5,30 +5,33 @@
 <script lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
 	import FoundationPage from '../../foundations/FoundationPage.svelte';
+	import Figure from '../../foundations/Figure.svelte';
 	import Modes from '../../foundations/Modes.svelte';
 	import Moves from '../../foundations/Moves.svelte';
 	import TokenValue from '../../foundations/TokenValue.svelte';
-	import { curves, durations, motionFamilies, motionMoments, motionRows, piecesWith, reduced, tokens } from '../../foundations/foundations';
-	import Sortable from '../../../../../../components/Sortable/Sortable.svelte';
-	import { deprecations, inline, parseChangelog } from '../../changelog';
+	import { curves, durations, motionFamilies, motionMoments, motionRows, piecesWith, reduced, tokens, type MotionKind, type MotionRule } from '../../foundations/foundations';
+	import { deprecations, parseChangelog } from '../../changelog';
+	import ChangeLine from '../../ChangeLine.svelte';
 	import log from '../../../../../../CHANGELOG.md?raw';
-	import Button from '../../../../../../components/Button/Button.svelte';
-	import Menu from '../../../../../../components/Menu/Menu.svelte';
-	import Disclosure from '../../../../../../components/Disclosure/Disclosure.svelte';
-	import OptionGroup from '../../../../../../components/OptionGroup/OptionGroup.svelte';
 
 	const less = new MediaQuery('prefers-reduced-motion: reduce');
+	// The headings of the families and of the moments, written here so the index of the manual reads them (`sections.ts`). They
+	// carry no number: no family comes before another
+	const families = [
+		{ id: 'already-there', title: 'Ya está' },
+		{ id: 'appears', title: 'Aparece' },
+		{ id: 'transforms', title: 'Se transforma' },
+		{ id: 'points', title: 'Señala' },
+		{ id: 'waits', title: 'Espera' }
+	];
+	const moments = [
+		{ id: 'touch', title: 'Toque' },
+		{ id: 'drag', title: 'Arrastre' }
+	];
+	const familyOf = (id: string) => motionFamilies.find((one) => one.id === id)!;
+	const momentOf = (id: string) => motionMoments.find((one) => one.id === id)!;
 	// A token that goes away says so on its card, as its line of the changelog says
 	const going = deprecations(parseChangelog(log).versions);
-	// The live example of Señala: a group whose indicator travels when the choice changes
-	let size = $state('m');
-	// The live example of Arrastre: a list that makes room for the row being dragged
-	let order = $state([
-		{ id: 'one', label: 'Elemento uno' },
-		{ id: 'two', label: 'Elemento dos' },
-		{ id: 'three', label: 'Elemento tres' }
-	]);
-	const MORE = 'M240-400q-33 0-56.5-23.5T160-480q0-33 23.5-56.5T240-560q33 0 56.5 23.5T320-480q0 33-23.5 56.5T240-400Zm240 0q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm240 0q-33 0-56.5-23.5T640-480q0-33 23.5-56.5T720-560q33 0 56.5 23.5T800-480q0 33-23.5 56.5T720-400Z';
 	const rule = reduced(tokens);
 	// The principles are the canvas'; the curves, the durations and the limits are read from the tokens
 	const principles: [string, string][] = [
@@ -63,48 +66,34 @@
 	];
 </script>
 
-{#snippet say(text: string)}{#each inline(text) as piece, i (i)}{#if 'code' in piece}<code>{piece.code}</code>{:else}{piece.text}{/if}{/each}{/snippet}
+<!-- A family or a moment: its figure in the card of the manual, and its rules with a short title, as every rule of the manual -->
+{#snippet spec(kind: MotionKind, rules: MotionRule[])}
+	<div class="grid">
+		<article class="card"><Figure {kind} /></article>
+	</div>
+	<ol class="rules" data-rules>
+		{#each rules as [title, text] (title)}
+			<li><b>{title}</b><span><ChangeLine line={text} /></span></li>
+		{/each}
+	</ol>
+{/snippet}
+
 
 <FoundationPage lede="El movimiento guía la mirada hacia la acción y mejora lo que ya está visible. Nunca agrega contenido ni se exhibe. En productos nada pasa de {tokens.motion.maxProduct.replace('ms', ' ms')}. Lo que llega frena, lo que se va acelera, y solo lo que mueve la mano rebota.">
 	<section data-families>
 		<h2>Families</h2>
 		<p>Cada pieza está en una sola familia, según cómo aparece: la familia dice cómo entra y cómo sale. Lo que hace bajo el dedo son sus momentos, que se leen después y valen igual en todas las familias.</p>
-		{#each motionFamilies as family (family.id)}
-			<section class="family" data-family={family.id}>
-				<h3>{family.n} · {family.name}</h3>
+		{#each families as head, i (head.id)}
+			{@const family = familyOf(head.id)}
+			<section data-family={family.id}>
+				<h3>{families[i].title}</h3>
 				<p>{family.what}</p>
-				<ol class="rules" data-rules>
-					{#each family.rules as rule (rule)}
-						<li><span>{@render say(rule)}</span></li>
+				{@render spec(family.id, family.rules)}
+				<ul class="tiles" data-pieces>
+					{#each family.pieces as one (one.piece)}
+						<li><b>{one.name}</b><span><code>{one.piece}</code>{' · '}{one.moments.length ? one.moments.join(' y ') : 'Sin momentos'}{#if one.note}{' · '}{one.note}{/if}</span></li>
 					{/each}
-				</ol>
-				<div class="example" data-example>
-					{#if family.id === 'already-there'}
-						<Button variant="secondary">Presiona y mantén</Button>
-						<button type="button" class="t-swatch" style="background:var(--accent)" aria-label="Color de la marca"></button>
-					{:else if family.id === 'appears'}
-						<Menu label="Más opciones" triggerClass="t-iconbtn" items={[{ value: 'edit', label: 'Editar' }, { value: 'share', label: 'Compartir' }]}>
-							{#snippet trigger()}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={MORE} /></svg>{/snippet}
-						</Menu>
-					{:else if family.id === 'transforms'}
-						<Disclosure title="Ábrela y ciérrala">
-							<p>Lo de adentro llega entero cuando el borde ya pasó.</p>
-						</Disclosure>
-					{:else if family.id === 'points'}
-						<OptionGroup label="Tamaño" bind:value={size} options={[{ value: 's', label: 'Chico' }, { value: 'm', label: 'Mediano' }, { value: 'l', label: 'Grande' }]} />
-					{:else}
-						<span class="t-skel t-skel--line" style="width:160px"></span>
-						<Button busy busyLabel="Guardando">Guardar</Button>
-					{/if}
-				</div>
-				<table class="pieces" data-pieces>
-					<thead><tr><th>Pieza</th><th>Componente o clase</th><th>Momentos</th></tr></thead>
-					<tbody>
-						{#each family.pieces as one (one.piece)}
-							<tr><td>{one.name}{#if one.note}<small> {one.note}</small>{/if}</td><td><code>{one.piece}</code></td><td>{one.moments.length ? one.moments.join(' y ') : 'Ninguno'}</td></tr>
-						{/each}
-					</tbody>
-				</table>
+				</ul>
 			</section>
 		{/each}
 	</section>
@@ -112,28 +101,17 @@
 	<section data-moments>
 		<h2>Moments</h2>
 		<p>Lo que hace una pieza bajo el dedo. Las reglas de cada momento valen igual en todas las familias; cada pieza dice qué momentos tiene.</p>
-		{#each motionMoments as moment, i (moment.id)}
-			<section class="family" data-moment={moment.id}>
-				<h3>{'AB'[i]} · {moment.name}</h3>
+		{#each moments as head, i (head.id)}
+			{@const moment = momentOf(head.id)}
+			<section data-moment={moment.id}>
+				<h3>{moments[i].title}</h3>
 				<p>{moment.what}</p>
-				<ol class="rules" data-rules>
-					{#each moment.rules as rule (rule)}
-						<li><span>{@render say(rule)}</span></li>
+				{@render spec(moment.id, moment.rules)}
+				<ul class="tiles" data-moment-pieces>
+					{#each piecesWith(moment.name) as one (one.piece)}
+						<li><b>{one.name}</b><span><code>{one.piece}</code></span></li>
 					{/each}
-				</ol>
-				<div class="example" data-example>
-					{#if moment.id === 'touch'}
-						<Button>Presiona y mantén</Button>
-						<Button variant="secondary">Secundario</Button>
-					{:else}
-						<div class="sortable">
-							<Sortable items={order} moveLabel="Mover" help="Arrastra por el asa para ordenar" announce={(item, position, total) => `${item.label}, posición ${position} de ${total}`} onreorder={(next) => (order = next)} />
-						</div>
-					{/if}
-				</div>
-				<p class="who" data-moment-pieces>
-					{#each piecesWith(moment.name) as one, j (one.piece)}{j ? ', ' : ''}<code>{one.piece}</code>{/each}
-				</p>
+				</ul>
 			</section>
 		{/each}
 	</section>
@@ -201,7 +179,7 @@
 						<code>{row.token}</code>
 						<TokenValue value={row.value} />
 						{#if row.usage}<span>{row.usage}</span>{/if}
-						{#if going.has(row.token)}<span class="going" data-deprecated>Obsoleto: {@render say(going.get(row.token)!)}</span>{/if}
+						{#if going.has(row.token)}<span class="going" data-deprecated>Obsoleto: <ChangeLine line={going.get(row.token)!} /></span>{/if}
 					</li>
 				{/each}
 			</ul>
@@ -218,56 +196,8 @@
 </FoundationPage>
 
 <style>
-	.family {
-		display: grid;
-		gap: 12px;
-		margin-top: 24px;
-	}
-	.family h3 {
-		margin: 0;
-		font: 400 20px/28px var(--font-title);
-	}
-	.family > p {
-		margin: 0;
-		color: var(--text-muted);
-	}
-	.example {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 16px;
-		padding: 16px;
-		border-radius: var(--radius-card);
-		background: var(--surface-2, var(--surface));
-	}
-	.example > :global(.t-disc-s) {
-		flex: 1;
-		min-width: min(100%, 280px);
-	}
-	.sortable {
-		flex: 1;
-		min-width: min(100%, 280px);
-	}
 	.tokens span.going {
 		color: var(--text);
-	}
-	.who {
-		margin: 0;
-		color: var(--text-muted);
-	}
-	.pieces {
-		width: 100%;
-		border-collapse: collapse;
-		font: 400 14px/20px var(--font-text);
-	}
-	.pieces :is(th, td) {
-		padding: 8px 12px 8px 0;
-		text-align: left;
-		border-bottom: 1px solid var(--line);
-		vertical-align: top;
-	}
-	.pieces small {
-		color: var(--text-muted);
 	}
 	.tokens span {
 		color: var(--text-muted);

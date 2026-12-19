@@ -23,7 +23,8 @@ describe('the frame of the shape and motion pages (TELAR-280)', () => {
 			try {
 				expect((await page.raw.textContent('[data-crumb]', { timeout: 5000 }))!.trim()).toBe(`Foundations / ${expected.title}`);
 				expect(await page.raw.textContent('main h1')).toBe(expected.title);
-				const headings = await page.raw.$$eval('main section > h2', (nodes) => nodes.filter((node) => !node.closest('[data-example]')).map((node) => node.textContent!.trim()));
+				// The families and the moments of Motion are told under their section, so "En esta página" lists them too
+				const headings = await page.raw.$$eval('main section > :is(h2, h3)', (nodes) => nodes.filter((node) => !node.closest('[data-example]')).map((node) => node.textContent!.trim()));
 				expect(await page.raw.$$eval('aside.toc a', (nodes) => nodes.map((node) => node.textContent!.trim()))).toEqual(headings);
 			} finally {
 				await page.close();
@@ -257,8 +258,8 @@ describe('the movement of Motion (TELAR-280)', () => {
 			const principles = await page.raw.$$eval('main [data-principles] > li', (nodes) => Object.fromEntries(nodes.map((node) => [node.querySelector('b')!.textContent!, node.querySelector('span')!.textContent!.replace(/\s+/g, ' ').trim()])));
 			expect(Object.keys(principles)).toHaveLength(10);
 			expect(principles['Entra frenando, sale acelerando']).toContain('sale con --motion-exit y --ease-exit');
-			expect(principles['Nace de donde viene']).toContain('El menú se descubre con --ease-out desde la esquina de su botón');
-			expect(principles['Nace de donde viene']).toContain('se va con --ease-fold, desvaneciéndose y recogiéndose hacia el botón');
+			expect(principles['Nace de donde viene']).toContain('El menú llega entero, 8 px desde su botón');
+			expect(principles['Nace de donde viene']).toContain('Lo que llega se va por el mismo camino, más rápido.');
 			expect(principles['Se puede interrumpir']).toContain('Si la sueltas cerca, regresa con --motion-slide y --spring.');
 			const text = await textOf(page);
 			expect(text).not.toContain('Salidas: la hoja baja');

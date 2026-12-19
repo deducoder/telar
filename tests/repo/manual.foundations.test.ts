@@ -166,22 +166,28 @@ describe('the motion of the manual is the tokens of the repository', () => {
 });
 
 describe('the motion families of the manual', () => {
-	it('are the five decided, in their order, by how a piece appears', () => {
-		expect(motionFamilies.map((one) => [one.n, one.name])).toEqual([[0, 'Ya está'], [1, 'Aparece'], [2, 'Se transforma'], [3, 'Señala'], [4, 'Espera']]);
+	it('are the five decided, in their order, by how a piece appears, with no number, as no family comes before another', () => {
+		expect(motionFamilies.map((one) => one.name)).toEqual(['Ya está', 'Aparece', 'Se transforma', 'Señala', 'Espera']);
+		expect(motionFamilies.every((one) => !('n' in one))).toBe(true);
 	});
 
 	it('each says what it is, how it enters and leaves, and which pieces are in it', () => {
 		for (const family of motionFamilies) {
 			expect(family.what, family.name).not.toBe('');
 			expect(family.rules.length, family.name).toBeGreaterThan(0);
+			// Every rule, as every rule of the manual, has a short title and its whole explanation
+			for (const [title, text] of family.rules) expect([title.length > 0 && title.length <= 40 && !title.endsWith('.'), text.endsWith('.')], title).toEqual([true, true]);
 			expect(family.pieces.length, family.name).toBeGreaterThan(0);
 		}
 		// Aparece and Se transforma say how they enter and how they leave, with the motion tokens
-		const appears = motionFamilies.find((one) => one.id === 'appears')!.rules.join(' ');
+		const appears = motionFamilies.find((one) => one.id === 'appears')!.rules.map(([, text]) => text).join(' ');
 		expect(appears).toMatch(/Entra con `--ease-out` en `--motion-base`/);
 		expect(appears).toMatch(/Sale por donde entró, acelerando y más rápido: `--motion-fast` con `--ease-in`/);
-		const transforms = motionFamilies.find((one) => one.id === 'transforms')!.rules.join(' ');
+		const transforms = motionFamilies.find((one) => one.id === 'transforms')!.rules.map(([, text]) => text).join(' ');
 		expect(transforms).toMatch(/sale primero lo de adentro y luego la forma/);
+		// What it holds waits the stagger every transforming piece waits (Toast, Disclosure, RemovedPlace), not the 60 ms of an indicator
+		expect(transforms).toMatch(/Lo de adentro llega entero `--motion-stagger` después/);
+		expect(transforms).not.toMatch(/\d+ ms después/);
 	});
 });
 
@@ -236,9 +242,8 @@ describe('the motion tokens no piece uses', () => {
 
 	it('are deprecated in this version and say they are removed in the next one', () => {
 		const { versions } = parseChangelog(readFileSync(join(root, 'CHANGELOG.md'), 'utf8'));
-		const deprecated = versions.find((one) => one.title === 'Unreleased')!.lists.find((list) => list.title === 'Deprecated')!.items.map((item) => item.text);
-		for (const name of unused) expect(deprecated.find((line) => line.startsWith(`\`${name}\``)), name).toMatch(/ninguna pieza lo usa y no tiene reemplazo; se quita en v0\.14\.0\.$/);
-		expect(deprecations(versions).get('--motion-carousel')).toMatch(/se quita en v0\.14\.0/);
+		const going = deprecations(versions.filter((one) => one.title === 'Unreleased'));
+		for (const name of unused) expect(going.get(name), name).toBe('ninguna pieza lo usa y no tiene reemplazo; se quita en v0.14.0.');
 	});
 });
 

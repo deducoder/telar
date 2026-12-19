@@ -228,17 +228,22 @@ export type MotionMoment = 'Toque' | 'Arrastre';
 /** A piece of Telar that moves: its name in the manual, the component or the class that draws it, and the moments it has. */
 export type MotionPiece = { name: string; piece: string; moments: MotionMoment[]; note?: string };
 
+/** A rule is a short title and its whole explanation, as every rule of the manual. */
+export type MotionRule = [title: string, text: string];
+
+/** The id of a family or a moment, which names its section and the figure that shows it. */
+export type MotionKind = 'already-there' | 'appears' | 'transforms' | 'points' | 'waits' | 'touch' | 'drag';
+
 /** A family of motion: how a piece appears. Each piece is in one family; its moments are told apart, once for all. */
-export type MotionFamily = { id: string; n: number; name: string; what: string; rules: string[]; pieces: MotionPiece[] };
+export type MotionFamily = { id: MotionKind; name: string; what: string; rules: MotionRule[]; pieces: MotionPiece[] };
 
 // The families and the moments decided for Telar (12 Motion): a family says how a piece enters and leaves, a moment what it does under a finger
 export const motionFamilies: MotionFamily[] = [
 	{
 		id: 'already-there',
-		n: 0,
 		name: 'Ya está',
 		what: 'No aparece: ya está en la pantalla. Solo se mueve en sus momentos de toque y de arrastre.',
-		rules: ['No tiene entrada ni salida propias: lo que hace lo dicen sus momentos.'],
+		rules: [['Sin entrada ni salida', 'No tiene entrada ni salida propias: lo que hace lo dicen sus momentos.']],
 		pieces: [
 			{ name: 'Botón', piece: 'Button', moments: ['Toque'] },
 			{ name: 'Botón de ícono', piece: 't-iconbtn', moments: ['Toque'] },
@@ -255,14 +260,13 @@ export const motionFamilies: MotionFamily[] = [
 	},
 	{
 		id: 'appears',
-		n: 1,
 		name: 'Aparece',
 		what: 'Aparece de la nada, aunque esté anclado como el menú a su botón: llega entero desde donde vive y se va por el mismo camino, más rápido.',
 		rules: [
-			'Entra con `--ease-out` en `--motion-base`; lo que cruza la pantalla, como la hoja, en `--motion-slide`.',
-			'Se desplaza 8 px alejándose de lo que lo ancla, o desde su borde si vive pegado a uno.',
-			'Sale por donde entró, acelerando y más rápido: `--motion-fast` con `--ease-in`, o `--motion-exit` si cruza la pantalla.',
-			'Nunca rebota al aparecer, y lo que entra animado sale animado.'
+			['Entra frenando', 'Entra con `--ease-out` en `--motion-base`; lo que cruza la pantalla, como la hoja, en `--motion-slide`.'],
+			['Llega 8 px desde lo que lo ancla', 'Se desplaza 8 px alejándose de lo que lo ancla, o desde su borde si vive pegado a uno.'],
+			['Sale por donde entró', 'Sale por donde entró, acelerando y más rápido: `--motion-fast` con `--ease-in`, o `--motion-exit` si cruza la pantalla.'],
+			['Sin rebote', 'Nunca rebota al aparecer, y lo que entra animado sale animado.']
 		],
 		pieces: [
 			{ name: 'Menú', piece: 'Menu', moments: ['Toque'] },
@@ -280,14 +284,13 @@ export const motionFamilies: MotionFamily[] = [
 	},
 	{
 		id: 'transforms',
-		n: 2,
 		name: 'Se transforma',
 		what: 'Nace de una pieza que se ve y es parte de ella: su forma crece desde ella con sus esquinas, como el aviso desde su ícono, y lo de adentro llega entero cuando el borde ya pasó.',
 		rules: [
-			'La forma crece desde su origen con sus esquinas, nunca escalando.',
-			'Lo de adentro llega entero 60 ms después; nada se ve cortado por el borde.',
-			'Entra en `--motion-base` con `--ease-out`; sale primero lo de adentro y luego la forma, en `--motion-fast` con `--ease-in`.',
-			'Nunca rebota y nunca escala texto.'
+			['Crece desde su origen', 'La forma crece desde su origen con sus esquinas, nunca escalando.'],
+			['Lo de adentro llega entero', 'Lo de adentro llega entero `--motion-stagger` después; nada se ve cortado por el borde.'],
+			['Sale primero lo de adentro', 'Entra en `--motion-base` con `--ease-out`; sale primero lo de adentro y luego la forma, en `--motion-fast` con `--ease-in`.'],
+			['Sin rebote ni texto escalado', 'Nunca rebota y nunca escala texto.']
 		],
 		pieces: [
 			{ name: 'Aviso', piece: 'Toast', moments: ['Toque', 'Arrastre'] },
@@ -300,10 +303,9 @@ export const motionFamilies: MotionFamily[] = [
 	},
 	{
 		id: 'points',
-		n: 3,
 		name: 'Señala',
 		what: 'Ya está en la pantalla, pero tiene un momento propio: viaja a la nueva opción estirándose, con el borde de adelante primero, y llega con un rebote corto porque lo empujó tu toque.',
-		rules: ['El borde de adelante sale primero y el de atrás 60 ms después.', 'Llega con `--spring` en `--motion-slide`.', 'Con movimiento reducido salta sin estirarse.'],
+		rules: [['Se estira al viajar', 'El borde de adelante sale primero y el de atrás 60 ms después.'], ['Llega con el resorte', 'Llega con `--spring` en `--motion-slide`.'], ['Con menos movimiento, salta', 'Con movimiento reducido salta sin estirarse.']],
 		pieces: [
 			{ name: 'Pestañas', piece: 'TabBar', moments: ['Toque'] },
 			{ name: 'Grupo de opciones', piece: 'OptionGroup', moments: ['Toque'] },
@@ -312,10 +314,9 @@ export const motionFamilies: MotionFamily[] = [
 	},
 	{
 		id: 'waits',
-		n: 4,
 		name: 'Espera',
 		what: 'Aparece mientras algo carga y se repite mientras dura.',
-		rules: ['Solo mientras dura la espera: el esqueleto late en `--motion-pulse` y el indicador da una vuelta en `--motion-spin`.', 'Con movimiento reducido no se repite nada.'],
+		rules: [['Solo mientras espera', 'Solo mientras dura la espera: el esqueleto late en `--motion-pulse` y el indicador da una vuelta en `--motion-spin`.'], ['Con menos movimiento, quieto', 'Con movimiento reducido no se repite nada.']],
 		pieces: [
 			{ name: 'Esqueleto', piece: 't-skel', moments: [] },
 			{ name: 'Indicador de carga', piece: 't-spin', moments: [] }
@@ -324,15 +325,15 @@ export const motionFamilies: MotionFamily[] = [
 ];
 
 /** The shared moments, each with its rules, which hold the same in every family. */
-export const motionMoments: { id: string; name: MotionMoment; what: string; rules: string[] }[] = [
+export const motionMoments: { id: MotionKind; name: MotionMoment; what: string; rules: MotionRule[] }[] = [
 	{
 		id: 'touch',
 		name: 'Toque',
 		what: 'Mientras el dedo está encima. Le pasa a todo lo que se toca, de cualquier familia.',
 		rules: [
-			'Cambia color o fondo en `--motion-fast` con `--ease-out`.',
-			'Todo botón, de cualquier nivel, y todo ícono que se presiona se hunde a `--press-scale` (0.97) y regresa sin rebote.',
-			'Filas, opciones y enlaces solo cambian de color.'
+			['Cambia su fondo', 'Cambia color o fondo en `--motion-fast` con `--ease-out`.'],
+			['Se hunde al presionar', 'Todo botón, de cualquier nivel, y todo ícono que se presiona se hunde a `--press-scale` (0.97) y regresa sin rebote.'],
+			['Filas y enlaces, solo color', 'Filas, opciones y enlaces solo cambian de color.']
 		]
 	},
 	{
@@ -340,11 +341,11 @@ export const motionMoments: { id: string; name: MotionMoment; what: string; rule
 		name: 'Arrastre',
 		what: 'Mientras el dedo arrastra y cuando lo suelta. Le pasa a la pieza que se puede arrastrar, sea de la familia que sea: la hoja aparece, el aviso se transforma, la línea ya está, y las tres se arrastran igual.',
 		rules: [
-			'Con el dedo abajo va 1:1 con él, sin transición.',
-			'Donde puede ir más allá se resiste a un cuarto; donde no tiene a dónde ir, como la hoja de acciones hacia arriba, no se mueve.',
-			'Al soltarla, si regresa o se queda, llega con `--spring` en `--motion-slide`; si se va, acelera, y su salida es la de su familia.',
-			'Lo que le abre espacio se mueve con `--ease-out` en `--motion-base`.',
-			'Solo rebota la posición, nunca el color, la opacidad ni el tamaño del texto. Es el único momento en que algo rebota al soltarse.'
+			['Va con el dedo', 'Con el dedo abajo va 1:1 con él, sin transición.'],
+			['Se resiste en el límite', 'Donde puede ir más allá se resiste a un cuarto; donde no tiene a dónde ir, como la hoja de acciones hacia arriba, no se mueve.'],
+			['Al soltarla, el resorte', 'Al soltarla, si regresa o se queda, llega con `--spring` en `--motion-slide`; si se va, acelera, y su salida es la de su familia.'],
+			['Lo demás le abre espacio', 'Lo que le abre espacio se mueve con `--ease-out` en `--motion-base`.'],
+			['Solo rebota la posición', 'Solo rebota la posición, nunca el color, la opacidad ni el tamaño del texto. Es el único momento en que algo rebota al soltarse.']
 		]
 	}
 ];
