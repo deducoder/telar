@@ -46,15 +46,14 @@
 	/** While a row is dragged: where it started, the room it takes (its height and the gap after it), and the middle of each other row
 	 * from the top of the list, before anything moved. */
 	let from = $state(0);
-	let pitch = $state(0);
+	let span = $state(0);
 	let centers: number[] = [];
 
 	/** How far a row that is not dragged moves to make room for the one that is, where it will drop (12 Motion, Arrastre). */
 	function room(j: number) {
 		if (!dragId || j === from) return 0;
-		const k = j < from ? j : j - 1;
-		if (j > from && k < target) return -pitch;
-		if (j < from && k >= target) return pitch;
+		if (j > from && j <= target) return -span;
+		if (j < from && j >= target) return span;
 		return 0;
 	}
 
@@ -133,7 +132,7 @@
 		const boxes = [...box.querySelectorAll<HTMLElement>('.it')].map((one) => one.getBoundingClientRect());
 		const top = box.getBoundingClientRect().top;
 		from = items.indexOf(item);
-		pitch = boxes[from].height + (boxes.length > 1 ? boxes[1].top - boxes[0].bottom : 0);
+		span = boxes[from].height + (boxes.length > 1 ? boxes[1].top - boxes[0].bottom : 0);
 		centers = boxes.filter((_, j) => j !== from).map((one) => one.top - top + one.height / 2);
 		dragId = item.id;
 		dy = 0;
@@ -142,7 +141,7 @@
 			const at = row.getBoundingClientRect();
 			const bounds = box.getBoundingClientRect();
 			dy = keepInside(m.clientY - startY, at.top - dy, at.height, bounds.top, bounds.bottom);
-			const finger = m.clientY - box.getBoundingClientRect().top;
+			const finger = m.clientY - bounds.top;
 			target = centers.filter((center) => center < finger).length;
 			autoscroll(nearEdge(m.clientY));
 		};
@@ -157,11 +156,10 @@
 			autoscroll(0);
 			// Where the hand left it, to bring it from there into its room.
 			const left = row.getBoundingClientRect().top;
-			const from = items.indexOf(item);
 			const rest = items.filter((i) => i !== item);
 			dragId = null;
 			dy = 0;
-			if (target !== from) {
+			if (target !== items.indexOf(item)) {
 				const next = [...rest];
 				next.splice(target, 0, item);
 				commit(next, item);
