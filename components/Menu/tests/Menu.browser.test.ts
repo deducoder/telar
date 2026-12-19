@@ -24,6 +24,21 @@ describe('menu placement', () => {
 		}
 	});
 
+	it('aligns to the left margin of the screen when the right edge would leave less than that margin', async () => {
+		const page = await openFixture('MenuFixture', { width: 360, height: 760, props: { side: 'near' } });
+		try {
+			await page.raw.click('button[aria-haspopup="menu"]');
+			await page.raw.waitForFunction(() => document.querySelector('.t-menu-wrap')!.getAnimations({ subtree: true }).length === 0);
+			const trigger = await page.rect('button[aria-haspopup="menu"]');
+			const menu = await page.rect('.t-menu');
+			expect(trigger.right - menu.width).toBeGreaterThanOrEqual(0);
+			expect(trigger.right - menu.width).toBeLessThan(16);
+			expect(menu.left).toBeCloseTo(16, 0);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('aligns to the left edge when the right edge would leave the screen', async () => {
 		const page = await opened('left');
 		try {

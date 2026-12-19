@@ -69,6 +69,28 @@ describe('a link that leaves the app held with a finger', () => {
 		}
 	});
 
+	it('opens at the right edge of the piece, or at the left margin of the screen when it does not fit there', async () => {
+		const page = await phone();
+		try {
+			await hold(page, '#row-out');
+			await expect.poll(() => menu(page).count()).toBe(1);
+			await arrived(page);
+			const row = await page.rect('#row-out');
+			expect((await page.rect('.t-holdmenu')).right).toBeCloseTo(row.right, 0);
+			await page.raw.keyboard.press('Escape');
+			await expect.poll(() => menu(page).count()).toBe(0);
+			await hold(page, '#text-out');
+			await expect.poll(() => menu(page).count()).toBe(1);
+			await arrived(page);
+			const panel = await page.rect('.t-holdmenu');
+			const text = await page.rect('#text-out');
+			expect(text.right - panel.width).toBeLessThan(16);
+			expect(panel.left).toBeCloseTo(16, 0);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('goes where it leads on a short touch, and opens nothing', async () => {
 		const page = await phone();
 		try {

@@ -2,7 +2,7 @@
 	import '../shared/hold.js';
 	import { flushSync, tick } from 'svelte';
 	import { opensUp } from '../shared/floor';
-	import { moveInMenu } from '../shared/menu';
+	import { EDGE, fitsAtRight, moveInMenu } from '../shared/menu';
 	import Toast from '../Toast/Toast.svelte';
 	import { HOLD, SLOP, copyText, leavesApp } from './hold-menu';
 
@@ -24,7 +24,6 @@
 	let { openLabel, copyLabel, shareLabel, label, copiedLabel, copyFailedLabel }: Props = $props();
 
 	const GAP = 8;
-	const EDGE = 16;
 	// The icons of the options, 960 units as `t-ico`: a box with an arrow out of it, two sheets and a box with an arrow up
 	const OPEN = 'M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h560v-280h80v280q0 33-23.5 56.5T760-120H200Zm188-212-56-56 372-372H560v-80h280v280h-80v-144L388-332Z';
 	const COPY = 'M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z';
@@ -69,14 +68,14 @@
 		tick().then(first);
 	}
 
-	// Next to the piece: under it when it fits above the bars of the screen, otherwise over it, from its left edge and inside the screen
+	// Next to the piece: under it when it fits above the bars of the screen, otherwise over it; at its right edge, as every menu
 	function place(target: HTMLAnchorElement) {
 		const piece = target.getBoundingClientRect();
 		const size = panel!.getBoundingClientRect();
 		up = opensUp(piece, size.height, GAP);
 		top = up ? undefined : `${piece.bottom + GAP}px`;
 		bottom = up ? `${window.innerHeight - piece.top + GAP}px` : undefined;
-		left = Math.max(EDGE, Math.min(piece.left, window.innerWidth - EDGE - size.width));
+		left = fitsAtRight(piece, size.width) ? Math.min(piece.right, window.innerWidth - EDGE) - size.width : EDGE;
 	}
 
 	const first = () => {

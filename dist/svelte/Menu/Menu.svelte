@@ -3,7 +3,7 @@
 	import type { Snippet } from 'svelte';
 	import { tick } from 'svelte';
 	import { opensUp } from '../shared/floor';
-	import { moveInMenu } from '../shared/menu';
+	import { EDGE, fitsAtRight, moveInMenu } from '../shared/menu';
 
 	interface Item {
 		value: string;
@@ -46,6 +46,8 @@
 	let panel = $state<HTMLElement>();
 	let up = $state(false);
 	let start = $state(false);
+	// Where the left margin of the screen is from the trigger, for a menu that sits there
+	let margin = $state(0);
 
 	const GAP = 8;
 	const options = () => (panel ? Array.from(panel.querySelectorAll<HTMLElement>('[role="menuitem"]')) : []);
@@ -91,8 +93,8 @@
 		const trigger = button.getBoundingClientRect();
 		const size = panel.getBoundingClientRect();
 		up = opensUp(trigger, size.height, GAP);
-		// Aligned to the trigger's right edge; to its left edge when that would leave the screen.
-		start = !center && trigger.right - size.width < 0;
+		start = !center && !fitsAtRight(trigger, size.width);
+		margin = EDGE - wrap!.getBoundingClientRect().left;
 		options()[0]?.focus();
 	});
 
@@ -148,6 +150,7 @@
 		class:is-closed={!open}
 		inert={!open}
 		style:width="max-content"
+		style:left={start ? `${margin}px` : undefined}
 		style:right={center || start ? undefined : '0'}
 		style:top={up ? undefined : `calc(100% + ${GAP}px)`}
 		style:bottom={up ? `calc(100% + ${GAP}px)` : undefined}

@@ -1,3 +1,12 @@
+// The margin of the screen a menu never crosses
+export const EDGE = 16;
+
+// Every menu of Telar sits at the right edge of what opens it, so the options are always where the hand looks for them; only when it
+// would cross the left margin of the screen from there does it sit at that margin instead
+export function fitsAtRight(piece: DOMRect, width: number): boolean {
+	return piece.right - width >= EDGE;
+}
+
 // The keys of a menu with the focus inside it, the same in every menu of Telar: the arrows go to the next or the previous option and
 // wrap at the ends, Home and End go to the first and the last, and a letter goes to the next option whose name starts with it.
 // Says whether it moved, so the menu leaves every other key alone.
