@@ -18,6 +18,7 @@ El menú de Telar que se abre al mantener con el dedo un enlace que sale de la a
 - `Toast`: avisa que la dirección quedó copiada, o que no se pudo
 - `hold-menu`: decide qué enlace sale de la app, qué se copia de él y cuánto se mantiene el dedo antes de abrir el menú
 - `shared/floor`: mide el lugar que queda bajo la pieza hasta la primera barra fija de la pantalla
+- `shared/menu`: mueve el foco entre las opciones con las flechas, Inicio, Fin y la primera letra, igual en los dos menús
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 
 ## Tests

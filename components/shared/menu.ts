@@ -1,0 +1,29 @@
+// The keys of a menu with the focus inside it, the same in every menu of Telar: the arrows go to the next or the previous option and
+// wrap at the ends, Home and End go to the first and the last, and a letter goes to the next option whose name starts with it.
+// Says whether it moved, so the menu leaves every other key alone.
+export function moveInMenu(event: KeyboardEvent, options: HTMLElement[]): boolean {
+	if (!options.length) return false;
+	const current = options.indexOf(document.activeElement as HTMLElement);
+	const go = (to: number) => {
+		event.preventDefault();
+		options[(to + options.length) % options.length].focus();
+		return true;
+	};
+	switch (event.key) {
+		case 'ArrowDown':
+			return go(current + 1);
+		case 'ArrowUp':
+			return go(current < 0 ? -1 : current - 1);
+		case 'Home':
+			return go(0);
+		case 'End':
+			return go(-1);
+	}
+	if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return false;
+	const letter = event.key.toLowerCase();
+	for (let step = 1; step <= options.length; step++) {
+		const index = (current + step) % options.length;
+		if (options[index].textContent!.trim().toLowerCase().startsWith(letter)) return go(index);
+	}
+	return false;
+}

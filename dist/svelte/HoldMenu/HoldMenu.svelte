@@ -2,6 +2,7 @@
 	import '../shared/hold.js';
 	import { tick } from 'svelte';
 	import { opensUp } from '../shared/floor';
+	import { moveInMenu } from '../shared/menu';
 	import Toast from '../Toast/Toast.svelte';
 	import { HOLD, SLOP, copyText, leavesApp } from './hold-menu';
 
@@ -60,6 +61,10 @@
 		target.classList.add('is-active');
 		link = target;
 	}
+
+	const first = () => {
+		if (!panel?.contains(document.activeElement)) panel?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true });
+	};
 
 	// A touch that starts outside the open menu
 	let outside = false;
@@ -175,7 +180,7 @@
 		top = up ? undefined : `${piece.bottom + GAP}px`;
 		bottom = up ? `${window.innerHeight - piece.top + GAP}px` : undefined;
 		left = Math.max(EDGE, Math.min(piece.left, window.innerWidth - EDGE - size.width));
-		tick().then(() => panel?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true }));
+		tick().then(first);
 	});
 </script>
 
@@ -184,7 +189,7 @@
 <!-- Over every layer that is open, the toast of the copied link too -->
 <div style="display:contents" style:--z-dialog={tier}>
 {#if link}
-	<!-- A touch outside the menu lands here: it closes the menu and nothing under it hears it. The click of the finger that held the
+	<!-- A touch outside the menu lands here: it closes the menu and nothing under it hears it, nor takes the focus from the menu. The click of the finger that held the
 	     link and lifts over it is not one: only a touch that also starts here closes -->
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div
@@ -194,11 +199,13 @@
 			outside = true;
 		}}
 		ontouchstart={() => (outside = true)}
+		onmousedown={(event) => event.preventDefault()}
 		onclick={() => outside && close()}
 	></div>
 	<div class="t-menu-wrap t-holdmenu" style:left="{left}px" style:top style:bottom>
 		<span class="t-menu-shadow"></span>
-		<div bind:this={panel} class="t-menu" role="menu" aria-label={label}>
+		<!-- svelte-ignore a11y_interactive_supports_focus -->
+		<div bind:this={panel} class="t-menu" role="menu" aria-label={label} onkeydown={(event) => moveInMenu(event, Array.from(panel!.querySelectorAll<HTMLElement>('[role="menuitem"]')))}>
 			<span class="t-menu-fill"></span>
 			<button type="button" role="menuitem" tabindex="-1" onclick={() => go(link!)}>{@render icon(OPEN)}{openLabel}</button>
 			<button type="button" role="menuitem" tabindex="-1" onclick={() => copy(link!)}>{@render icon(COPY)}{copyLabel}</button>

@@ -3,6 +3,7 @@
 	import type { Snippet } from 'svelte';
 	import { tick } from 'svelte';
 	import { opensUp } from '../shared/floor';
+	import { moveInMenu } from '../shared/menu';
 
 	interface Item {
 		value: string;
@@ -60,27 +61,11 @@
 		onselect?.(value);
 	}
 
-	function move(to: number) {
-		const all = options();
-		if (all.length) all[(to + all.length) % all.length].focus();
-	}
-
 	function onkeydown(event: KeyboardEvent) {
 		const all = options();
+		if (moveInMenu(event, all)) return;
 		const current = all.indexOf(document.activeElement as HTMLElement);
 		switch (event.key) {
-			case 'ArrowDown':
-				event.preventDefault();
-				return move(current + 1);
-			case 'ArrowUp':
-				event.preventDefault();
-				return move(current < 0 ? -1 : current - 1);
-			case 'Home':
-				event.preventDefault();
-				return move(0);
-			case 'End':
-				event.preventDefault();
-				return move(-1);
 			case 'Tab':
 				event.preventDefault();
 				return close();
@@ -90,14 +75,6 @@
 				if (current < 0) return;
 				if (items[current].href && !items[current].off) all[current].click();
 				else choose(items[current].value);
-				return;
-		}
-		if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-			const letter = event.key.toLowerCase();
-			for (let step = 1; step <= items.length; step++) {
-				const index = (current + step) % items.length;
-				if (items[index].label.toLowerCase().startsWith(letter)) return move(index);
-			}
 		}
 	}
 

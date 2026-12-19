@@ -227,6 +227,29 @@ describe('the menu of a held link, open', () => {
 		}
 	});
 
+	it('moves between its options with the arrows, Home and End of a keyboard, as the menu of a button', async () => {
+		const page = await phone();
+		try {
+			await hold(page, '#row-out');
+			await expect.poll(() => menu(page).count()).toBe(1);
+			const focused = () => page.evaluate<string>('document.activeElement.textContent');
+			await expect.poll(focused).toBe('Open');
+			await page.raw.keyboard.press('ArrowDown');
+			expect(await focused()).toBe('Copy link');
+			await page.raw.keyboard.press('End');
+			const last = await focused();
+			expect(['Copy link', 'Share']).toContain(last);
+			await page.raw.keyboard.press('ArrowDown');
+			expect(await focused()).toBe('Open');
+			await page.raw.keyboard.press('ArrowUp');
+			expect(await focused()).toBe(last);
+			await page.raw.keyboard.press('Home');
+			expect(await focused()).toBe('Open');
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('closes with Escape', async () => {
 		const page = await phone();
 		try {
