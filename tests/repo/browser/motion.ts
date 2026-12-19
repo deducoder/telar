@@ -5,7 +5,7 @@ export interface Playing {
 	opacities: number[];
 }
 
-/** Runs `act` in the page, lets one frame pass and reads every animation playing on the veils and sheets. */
+/** Runs `act` in the page, lets one frame pass and reads every animation playing on the veils, the sheets, the dialogs and the command palette. */
 export const playing = (act: string) => `(async () => {
 	(${act})();
 	await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -15,7 +15,7 @@ export const playing = (act: string) => `(async () => {
 		const [x, y = '0px'] = value.split(' ');
 		return parseFloat(x) ? 'translateX(' + x + ')' : 'translateY(' + y + ')';
 	};
-	return [...document.querySelectorAll('.t-veil, .t-sheet, .t-dialog, .t-actsheet')].flatMap((node) =>
+	return [...document.querySelectorAll('.t-veil, .t-sheet, .t-dialog, .t-actsheet, .t-palette')].flatMap((node) =>
 		node.getAnimations().map((animation) => ({
 			layer: node.className + (node.getAttribute('data-from') ? ' from-' + node.getAttribute('data-from') : ''),
 			duration: animation.effect.getTiming().duration,

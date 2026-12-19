@@ -32,6 +32,15 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `Dialog`, `CommandPalette` y `Layer` con `motion="panel"`: lo que llega subiendo se va por el mismo camino.
+  - Antes: el diálogo, la paleta de comandos y la hoja de escritorio llegaban subiendo 8 px, pero se iban solo desvaneciéndose, en 200 ms, igual que su velo.
+  - Después: se van bajando 8 px mientras se desvanecen, más rápido que al llegar, en 150 ms con `--ease-in`, y su velo sale en el mismo tiempo; con menos movimiento siguen siendo un fundido de 120 ms.
+  - Revisa: una prueba propia que espere 200 ms al cerrar un diálogo o la paleta.
+- `t-opens`: los campos que abre una opción o un interruptor crecen y se cierran con su espacio.
+  - Antes: al abrirse, la tarjeta tomaba su tamaño de una vez y los campos entraban encima con su movimiento; al cerrarse desaparecían de golpe con `display:none`.
+  - Después: al abrirse, primero crece su espacio en la tarjeta, empujando lo de abajo, y los campos llegan enteros cuando ya hay lugar; al cerrarse, primero se desvanecen subiendo 8 y después su espacio se cierra más rápido. Con menos movimiento el espacio cambia de una vez y los campos solo aparecen y desaparecen en 120 ms. Es el único tamaño que Telar anima.
+  - Revisa: el CSS propio que cuente con el `display:none` de `t-opens-fields` cerrado: ahora queda en la página sin alto y oculto con `visibility:hidden`; y el espacio de abajo de su `fieldset` es el margen de su último hijo.
+
 - `Menu` y `HoldMenu`: todo menú aparece como un diálogo, entero y junto a lo que lo abre.
   - Antes: el menú de un botón crecía desde la esquina de su botón con `clip-path`, y el borde cortaba sus opciones mientras crecía; se plegaba de vuelta en 200 ms con `--ease-fold`. Se pegaba al borde izquierdo de su botón solo si cruzaba el borde de la pantalla. El menú de una pieza que se mantiene aparecía y desaparecía de golpe, empezaba en el borde izquierdo de la pieza y no se recorría con las flechas.
   - Después: los dos llegan enteros desplazándose 8 px desde lo que los abre, en 200 ms con `--ease-out`, con su sombra desde el principio, y se van por el mismo camino en 150 ms con `--ease-in`; con menos movimiento solo aparecen y desaparecen en 120 ms. Los dos se pegan al borde derecho de lo que los abre, y al margen izquierdo de la pantalla (16) cuando desde ahí lo cruzarían; el de un botón solo en medio, con `center`, sigue centrado. El menú de una pieza que se mantiene se recorre con las flechas, Inicio, Fin y la primera letra, como el de un botón.

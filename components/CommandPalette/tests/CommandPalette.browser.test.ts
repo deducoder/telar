@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture, type FixturePage } from '../../../tests/repo/browser/harness';
+import { playing, type Playing } from '../../../tests/repo/browser/motion';
 
 afterAll(closeHarness);
 
@@ -82,6 +83,21 @@ describe.each(sizes)('CommandPalette on $name', (size) => {
 			await palette.locator('button[aria-label="Cerrar"]').click();
 			await gone(page);
 			expect(await page.raw.evaluate(() => document.activeElement?.id)).toBe('opener');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('goes back down 8 the way it came while it fades, faster, in 150 ms', async () => {
+		const page = await openFixture('CommandPaletteFixture', size);
+		try {
+			await opened(page);
+			const all = (await page.raw.evaluate(playing(`() => document.querySelector('.t-palette button[aria-label="Cerrar"]').click()`))) as Playing[];
+			const palette = all.filter((one) => one.layer.includes('t-palette'));
+			expect(palette).toHaveLength(1);
+			expect(palette[0].duration).toBe(150);
+			expect(palette[0].frames.join(' ')).toContain('translateY(8px)');
+			expect(palette[0].opacities.at(-1)).toBe(0);
 		} finally {
 			await page.close();
 		}
