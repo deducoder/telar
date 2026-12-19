@@ -66,6 +66,8 @@
 .t-field:has(>.t-label-row>.t-btn){gap:12px}
 .t-input{width:100%;height:52px;padding:0 16px;border:1px solid transparent;border-radius:var(--radius-card);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 16px/24px var(--font-text);outline:none}
 .t-input::placeholder{color:var(--text-muted)}
+/* The dots that hide a password are drawn only from the font of the field, with no fallback on an iPhone: the text type of a product may lack them and show empty boxes, so they come from the font of the system while the field holds hidden text */
+.t-input[type=password]:not(:placeholder-shown){font-family:system-ui,sans-serif}
 .t-input.is-focus,.t-input:focus{border-color:var(--accent)}
 .t-input.is-error{border-color:var(--danger)}
 .t-help{display:flex;gap:6px;align-items:flex-start;font:400 13px/18px var(--font-text);color:var(--text-muted)}
