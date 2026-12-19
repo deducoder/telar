@@ -7,6 +7,15 @@ export function fitsAtRight(piece: DOMRect, width: number): boolean {
 	return piece.right - width >= EDGE;
 }
 
+// A closed menu takes the side of what opens it at once, without moving there, so it arrives from that side: `place` puts it and
+// updates the page, and the menu keeps no transition until the browser has its new closed place
+export function placeClosed(wrap: HTMLElement, place: () => void): void {
+	wrap.style.transition = 'none';
+	place();
+	getComputedStyle(wrap).translate;
+	wrap.style.transition = '';
+}
+
 // The keys of a menu with the focus inside it, the same in every menu of Telar: the arrows go to the next or the previous option and
 // wrap at the ends, Home and End go to the first and the last, and a letter goes to the next option whose name starts with it.
 // Says whether it moved, so the menu leaves every other key alone.

@@ -2,7 +2,7 @@
 	import '../shared/hold.js';
 	import { flushSync, tick } from 'svelte';
 	import { opensUp } from '../shared/floor';
-	import { EDGE, fitsAtRight, moveInMenu } from '../shared/menu';
+	import { EDGE, fitsAtRight, moveInMenu, placeClosed } from '../shared/menu';
 	import Toast from '../Toast/Toast.svelte';
 	import { HOLD, SLOP, copyText, leavesApp } from './hold-menu';
 
@@ -61,9 +61,10 @@
 		target.classList.add('is-active');
 		// Placed while it is still closed, so it arrives from its own side of the piece
 		flushSync();
-		place(target);
-		flushSync();
-		getComputedStyle(panel!).translate;
+		placeClosed(panel!.parentElement!, () => {
+			place(target);
+			flushSync();
+		});
 		link = target;
 		tick().then(first);
 	}

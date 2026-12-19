@@ -1,9 +1,9 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import type { Snippet } from 'svelte';
-	import { tick } from 'svelte';
+	import { flushSync, tick } from 'svelte';
 	import { opensUp } from '../shared/floor';
-	import { EDGE, fitsAtRight, moveInMenu } from '../shared/menu';
+	import { EDGE, fitsAtRight, moveInMenu, placeClosed } from '../shared/menu';
 
 	interface Item {
 		value: string;
@@ -88,14 +88,43 @@
 		close();
 	}
 
-	$effect(() => {
-		if (!open || !panel || !button) return;
-		const trigger = button.getBoundingClientRect();
-		const size = panel.getBoundingClientRect();
+	// Placed while it is still closed, and shown only once its closed place is on its own side: it arrives from there, never over its button
+	let shown = $state(false);
+
+	function place() {
+		const trigger = button!.getBoundingClientRect();
+		const size = panel!.getBoundingClientRect();
 		up = opensUp(trigger, size.height, GAP);
 		start = !center && !fitsAtRight(trigger, size.width);
 		margin = EDGE - wrap!.getBoundingClientRect().left;
-		options()[0]?.focus();
+	}
+
+	function toggle() {
+		if (open) return close(false);
+		placeClosed(panel!.parentElement!, () => {
+			place();
+			flushSync();
+		});
+		open = shown = true;
+	}
+
+	// Opened by the product through `open`: placed first, shown on the next frame
+	$effect(() => {
+		if (!open) {
+			shown = false;
+			return;
+		}
+		if (shown || !panel || !button) return;
+		place();
+		const frame = requestAnimationFrame(() => {
+			placeClosed(panel!.parentElement!, () => {});
+			shown = true;
+		});
+		return () => cancelAnimationFrame(frame);
+	});
+
+	$effect(() => {
+		if (shown) options()[0]?.focus();
 	});
 
 	$effect(() => {
@@ -123,7 +152,7 @@
 			aria-label={label}
 			onclick={(event) => {
 				event.preventDefault();
-				open = !open;
+				toggle();
 			}}
 		>
 			{@render trigger()}
@@ -136,7 +165,7 @@
 			aria-haspopup="menu"
 			aria-expanded={open}
 			aria-label={label}
-			onclick={() => (open = !open)}
+			onclick={toggle}
 		>
 			{@render trigger()}
 		</button>
@@ -147,8 +176,8 @@
 		class:t-menu-wrap--start={start}
 		class:t-menu-wrap--up={up}
 		class:t-menu-wrap--center={center}
-		class:is-closed={!open}
-		inert={!open}
+		class:is-closed={!shown}
+		inert={!shown}
 		style:width="max-content"
 		style:left={start ? `${margin}px` : undefined}
 		style:right={center || start ? undefined : '0'}
