@@ -32,6 +32,11 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `Menu` y `HoldMenu`: todo menú aparece como un diálogo, entero y junto a lo que lo abre.
+  - Antes: el menú de un botón crecía desde la esquina de su botón con `clip-path`, y el borde cortaba sus opciones mientras crecía; se plegaba de vuelta en 200 ms con `--ease-fold`. Se pegaba al borde izquierdo de su botón solo si cruzaba el borde de la pantalla. El menú de una pieza que se mantiene aparecía y desaparecía de golpe, empezaba en el borde izquierdo de la pieza y no se recorría con las flechas.
+  - Después: los dos llegan enteros desplazándose 8 px desde lo que los abre, en 200 ms con `--ease-out`, con su sombra desde el principio, y se van por el mismo camino en 150 ms con `--ease-in`; con menos movimiento solo aparecen y desaparecen en 120 ms. Los dos se pegan al borde derecho de lo que los abre, y al margen izquierdo de la pantalla (16) cuando desde ahí lo cruzarían; el de un botón solo en medio, con `center`, sigue centrado. El menú de una pieza que se mantiene se recorre con las flechas, Inicio, Fin y la primera letra, como el de un botón.
+  - Revisa: el CSS propio sobre el `clip-path` o la transición de `t-menu`, `t-menu-fill` o `t-menu-shadow` ya no aplica; y un botón de menú a menos del ancho del menú más 16 del borde izquierdo ahora lo abre pegado al margen.
+
 - `t-card--sell`: una tarjeta que vende, cuyo nombre es un enlace, se presiona completa.
   - Antes: solo su nombre y su foto llevaban a su elemento, cada uno con su propia área; el resto de la tarjeta no respondía.
   - Después: tocarla en cualquier parte menos en su botón lleva a su elemento, y toda la tarjeta muestra su presionado, como una fila; al mantenerla no selecciona su texto.
