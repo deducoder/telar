@@ -26,4 +26,4 @@ Lo que está detrás de la página en un teléfono, como el contenido de un siti
 | Archivo | Qué prueba |
 |---|---|
 | `tests/Drawer.svelte.test.ts` | cerrado, la página es la página sin nada más; abierto, lo de detrás con su nombre (jsdom) |
-| `tests/Drawer.browser.test.ts` | la página a un lado con su barra y donde se leía, 64 a la vista con esquinas de bloque y sombra, sin velo, quieta y fuera del alcance, el foco detrás, y su movimiento con y sin menos movimiento |
+| `tests/Drawer.browser.test.ts` | la página a un lado con su barra y donde se leía, 64 a la vista con esquinas de bloque y sombra, sin velo, quieta y fuera del alcance, el foco detrás, su movimiento con y sin menos movimiento; se cierra desde la orilla, su botón o Escape con el foco de vuelta y la página donde se leía, al elegir una página sin regresar el foco, y no se abre deslizando desde la orilla |

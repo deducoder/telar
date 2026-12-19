@@ -115,3 +115,53 @@ describe('a Drawer on a phone', () => {
 		}
 	});
 });
+
+describe('closing a Drawer', () => {
+	/** Waits for the page to be back in the flow of the document, and reads where it is and who has the focus. */
+	async function back(page: Awaited<ReturnType<typeof opened>>) {
+		await page.raw.waitForFunction(() => document.querySelector('.t-drawer-page')!.className === 't-drawer-page' && !document.querySelector('.t-drawer'));
+		await page.raw.waitForTimeout(100);
+		return page.raw.evaluate(() => ({ scroll: Math.round(scrollY), focus: document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.className }));
+	}
+
+	for (const [how, act] of [
+		['a tap on the edge of the page', (page: Awaited<ReturnType<typeof opened>>) => page.raw.touchscreen.tap(390 - 32, 400)],
+		['the menu button again, from the keyboard through the edge', (page: Awaited<ReturnType<typeof opened>>) => page.raw.locator('button.t-drawer-edge').press('Enter')],
+		['Escape', (page: Awaited<ReturnType<typeof opened>>) => page.raw.keyboard.press('Escape')]
+	] as const) {
+		it(`closes with ${how}, with the page where it was read and the focus back on the menu button`, async () => {
+			const page = await opened();
+			try {
+				await act(page);
+				expect(await back(page)).toEqual({ scroll: 600, focus: 'Menú' });
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	it('closes when a page is chosen, and the focus does not go back to the menu button', async () => {
+		const page = await opened();
+		try {
+			await page.raw.getByRole('link', { name: 'Página 3', exact: true }).tap();
+			const seen = await back(page);
+			expect(seen.focus).not.toBe('Menú');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('does not open with a finger that slides in from the edge of the screen', async () => {
+		const page = await openFixture('DrawerFixture', { ...PHONE, theme: behaviorThemes[0] });
+		try {
+			const finger = await page.finger();
+			await finger.down({ x: 2, y: 400 });
+			for (let x = 20; x <= 300; x += 40) await finger.move({ x, y: 400 });
+			await finger.up();
+			await page.raw.waitForTimeout(500);
+			expect(await page.raw.evaluate(() => [document.querySelector('.t-drawer-page')!.className, !!document.querySelector('.t-drawer')])).toEqual(['t-drawer-page', false]);
+		} finally {
+			await page.close();
+		}
+	});
+});

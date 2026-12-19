@@ -21,6 +21,8 @@
 	let held = $state(false);
 	/** The page is aside, or on its way there. */
 	let aside = $state(false);
+	/** The height the page leaves in the document while it is held, so the document keeps where it was read and goes back to it. */
+	let room = $state<number>();
 
 	// Opening: the page becomes a screen that shows where it was, and then moves aside. Closing: it comes back and then returns
 	// to the flow of the document, where the page was left. Closed it is the page as it would be with no drawer: no position, no
@@ -32,6 +34,7 @@
 			if (untrack(() => aside)) return;
 			// The open layer fixes the body where the page was, and then the page is read from the body
 			const at = window.scrollY || -parseFloat(document.body.style.top || '0') || 0;
+			room = node.offsetHeight;
 			held = true;
 			let frame = requestAnimationFrame(() => {
 				node.scrollTop = at;
@@ -41,7 +44,10 @@
 		}
 		if (!untrack(() => held)) return;
 		aside = false;
-		const done = () => (held = false);
+		const done = () => {
+			held = false;
+			room = undefined;
+		};
 		if (parseFloat(getComputedStyle(node).transitionDuration) === 0) {
 			const frame = requestAnimationFrame(done);
 			return () => cancelAnimationFrame(frame);
@@ -64,8 +70,11 @@
 	}
 </script>
 
-<div class="t-drawer-page" class:is-held={held} class:is-aside={aside} inert={held} tabindex="-1" bind:this={page}>
-	{@render children()}
+<div style:height={room === undefined ? undefined : `${room}px`}>
+	<!-- Out of reach only while it is open: as it comes back the focus goes back to the button that opened it -->
+	<div class="t-drawer-page" class:is-held={held} class:is-aside={aside} inert={open} tabindex="-1" bind:this={page}>
+		{@render children()}
+	</div>
 </div>
 <Layer bind:open {label} class="t-drawer" veilStyle="background:var(--surface-alt)">
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
