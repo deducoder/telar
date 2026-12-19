@@ -15,6 +15,9 @@ const read = (id: string) => {
 	});
 };
 
+/** The families of a font list, each without the quotes and spaces around it, since WebKit writes a computed family without its quotes and Chromium keeps them. */
+const families = (list: string) => list.split(',').map((family) => family.trim().replace(/^(["'])(.*)\1$/, '$2'));
+
 for (const theme of behaviorThemes) {
 	describe(`the price of a detail (${theme})`, () => {
 		it('is 24 in the text type with tabular figures, and alone when there is no discount', async () => {
@@ -25,7 +28,7 @@ for (const theme of behaviorThemes) {
 				expect(parts[0].size).toBe(24);
 				expect(parts[0].numbers).toContain('tabular-nums');
 				const font = await page.raw.evaluate(() => [getComputedStyle(document.querySelector('#alone b')!).fontFamily, getComputedStyle(document.querySelector('.telar')!).getPropertyValue('--font-text')]);
-				expect(font[0].replace(/\s/g, '')).toBe(font[1].replace(/\s/g, ''));
+				expect(families(font[0])).toEqual(families(font[1]));
 			} finally {
 				await page.close();
 			}
