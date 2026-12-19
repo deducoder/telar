@@ -11,7 +11,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Bar with progress",
 			blocks: [
-				{ type: 'text', text: "La sección en pantalla, su posición entre el total y el avance, pegada bajo la barra de arriba. Se elige con <code>progress</code> y necesita <code>position</code>. En el teléfono toda la barra es un solo botón, sin flechas, que abre las secciones en una hoja. Con <code>rail</code>, junto al riel que ya las lista, el nombre no abre nada y quedan las flechas a la anterior y a la siguiente, nombradas con <code>previousLabel</code> y <code>nextLabel</code>." },
+				{ type: 'text', text: "La sección en pantalla, su posición entre el total y el avance, pegada bajo la barra de arriba. Se elige con <code>progress</code> y necesita <code>position</code>. En el teléfono toda la barra es un solo botón, sin flechas, que abre las secciones en una hoja. Con <code>rail</code>, junto al riel que ya las lista, el nombre no abre nada y quedan las flechas a la anterior y a la siguiente, nombradas con <code>previousLabel</code> y <code>nextLabel</code>. Con <code>where</code>, las migas de la página, y <code>title</code>, el <code>id</code> de su título, la barra dice las migas antes de la posición cuando el título pasa bajo la barra de arriba, como en este manual." },
 				{ type: 'demo', id: "bar", piece: "OnThisPage", flush: true, caption: "Desplaza el recuadro o toca la barra para elegir una sección." },
 			]
 		},
@@ -38,7 +38,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Rail and row",
 			blocks: [
-				{ type: 'text', text: "Sin <code>progress</code> es el riel de las pantallas anchas: este manual lo muestra a la derecha desde 1024. Con <code>compact</code> es una fila que dice la sección y abre la lista en una hoja." },
+				{ type: 'text', text: "Sin <code>progress</code> es el riel de las pantallas anchas: este manual lo muestra a la derecha desde 1024, con la barra de <code>progress</code> y <code>rail</code> en la columna de la página. Con <code>compact</code> es una fila que dice la sección y abre la lista en una hoja." },
 			]
 		},
 	],

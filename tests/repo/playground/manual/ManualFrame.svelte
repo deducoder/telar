@@ -1,3 +1,8 @@
+<script module lang="ts">
+	/** The `id` of the title of a page of the manual: its leaving brings the crumbs to the bar of the sections. */
+	export const PAGE_TITLE = 'page-title';
+</script>
+
 <script lang="ts">
 	import { untrack, type Snippet } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
@@ -19,8 +24,8 @@
 		version: string;
 		/** The page that is open; none when the address names a page that does not exist. */
 		current?: ManualPage;
-		/** `toc` draws the bar of "En esta página" where the page wants it (under its title) on a phone; on a wide screen it draws nothing, the frame keeps the rail. */
-		children: Snippet<[mode: 'light' | 'dark', view: 'light' | 'dark' | undefined, toc: Snippet]>;
+		/** `toc` draws the bar of "En esta página" where the page wants it (under its title), with the crumbs of the page; on a wide screen it goes beside the rail. */
+		children: Snippet<[mode: 'light' | 'dark', view: 'light' | 'dark' | undefined, toc: Snippet<[where?: string]>]>;
 	}
 
 	let { version, current, children }: Props = $props();
@@ -60,9 +65,10 @@
 	<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>
 {/snippet}
 
-{#snippet tocRow()}
-	{#if !wide.current && sections.length}
-		<div class="tocrow"><OnThisPage {sections} label="En esta página" closeLabel="Cerrar" progress {position} previousLabel="Sección anterior" nextLabel="Sección siguiente" /></div>
+<!-- The bar of the sections goes in the column of the page at every size: on a phone it opens them in a sheet, beside the rail it keeps its arrows. Once the title of the page has gone, it says its crumbs -->
+{#snippet tocRow(where?: string)}
+	{#if sections.length}
+		<div class="tocrow"><OnThisPage {sections} label="En esta página" closeLabel="Cerrar" progress rail={wide.current} {where} title={PAGE_TITLE} {position} previousLabel="Sección anterior" nextLabel="Sección siguiente" /></div>
 	{/if}
 {/snippet}
 
@@ -79,7 +85,7 @@
 {/snippet}
 
 <Theme storageKey={THEME_KEY} bind:choice={theme.choice} {...theme.attrs} {@attach theme.canvas}>
-	<div class="dx" class:narrow={narrow.current} class:withrow={!wide.current}>
+	<div class="dx" class:narrow={narrow.current} class:withrow={sections.length > 0}>
 		<header class="t-topbar" class:t-topbar--compact={narrow.current}>
 			{#if narrow.current}
 				<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Menú" aria-haspopup="dialog" aria-expanded={menuOpen} onclick={() => (menuOpen = true)}>{@render icon(icons.menu)}</button>
@@ -194,7 +200,7 @@
 	.narrow .main :global(h3) {
 		scroll-margin-top: 136px;
 	}
-	/* The bar stays right under the top bar while the page goes by, so it always says where the person is; its list opens over the page */
+	/* The bar stays right under the top bar while the page goes by, so it always says where the person is */
 	.tocrow {
 		position: sticky;
 		top: 64px;

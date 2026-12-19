@@ -29,7 +29,7 @@ for (const theme of behaviorThemes) {
 				expect(await page.raw.textContent('aside.toc .t-toc-h')).toBe('En esta página');
 				const box = await page.rect('aside.toc nav');
 				expect([Math.round(box.width), Math.round(box.right)]).toEqual([224, 1440 - 24]);
-				expect(await page.raw.locator('.t-tocrow, .t-tocbar:not([data-demo] *)').count()).toBe(0);
+				expect(await page.raw.locator('.t-tocrow').count()).toBe(0);
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 				// Every heading has a stable id, made of its text
 				expect(headings.every((one) => /^[a-z0-9-]+$/.test(one.id))).toBe(true);
@@ -60,18 +60,18 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('takes the page to the section that is chosen, under the bar, and keeps it in the address', async () => {
+		it('takes the page to the section that is chosen, under the top bar and the bar of the sections, and keeps it in the address', async () => {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme, reducedMotion: true });
 			try {
 				const target = (await own(page))[4];
 				await page.raw.locator('aside.toc a', { hasText: target.title }).click();
-				await page.raw.waitForFunction((id) => Math.abs(document.getElementById(id)!.getBoundingClientRect().top - 80) < 1, target.id);
+				await page.raw.waitForFunction((id) => Math.abs(document.getElementById(id)!.getBoundingClientRect().top - 144) < 1, target.id);
 				expect(await marked(page)).toEqual([target.title]);
 				const address = new URL(page.raw.url());
 				expect(address.hash).toBe(`#${target.id}`);
 				expect(address.search).toContain('doc=components%2Fselection');
-				// The bar stays above the heading
-				expect((await page.rect('header.t-topbar')).bottom).toBeLessThanOrEqual(await topOf(page, target.id));
+				// The two bars stay above the heading
+				expect((await page.rect('.tocrow .t-tocbar')).bottom).toBeLessThanOrEqual(await topOf(page, target.id));
 			} finally {
 				await page.close();
 			}
@@ -84,7 +84,7 @@ for (const theme of behaviorThemes) {
 				await first.raw.goto(`${first.raw.url().replace(/#.*/, '')}#${target.id}`);
 				await first.raw.reload();
 				await first.raw.waitForSelector('html[data-ready="1"]');
-				await first.raw.waitForFunction((id) => Math.abs((document.getElementById(id)?.getBoundingClientRect().top ?? 1e9) - 80) < 1, target.id);
+				await first.raw.waitForFunction((id) => Math.abs((document.getElementById(id)?.getBoundingClientRect().top ?? 1e9) - 144) < 1, target.id);
 				expect(await marked(first)).toEqual([target.title]);
 			} finally {
 				await first.close();
@@ -95,6 +95,57 @@ for (const theme of behaviorThemes) {
 			const page = await openPiece('SidePanel', { width: 1440, height: 900, theme });
 			try {
 				expect(await page.raw.locator('aside.toc, .t-tocrow, .tocrow').count()).toBe(0);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+
+	describe(`The bar of the sections in the manual (${theme})`, () => {
+		const line = (page: FixturePage) => page.raw.evaluate(() => document.querySelector('.tocrow .t-tocbar small')?.textContent);
+		const passTitle = async (page: FixturePage) => scrollTo(page, await page.raw.evaluate(() => document.querySelector('h1')!.getBoundingClientRect().bottom + window.scrollY));
+
+		it('goes in the column of the page beside the rail on a desktop, its name still and its arrows taking each heading under the two bars, and says the crumbs once the title has gone', async () => {
+			const page = await openManual('components/selection', { width: 1440, height: 900, theme, reducedMotion: true });
+			try {
+				const headings = await own(page);
+				const column = await page.rect('.main');
+				const bar = await page.rect('.tocrow .t-tocbar');
+				expect(bar.left).toBeGreaterThanOrEqual(column.left - 0.5);
+				expect(bar.right).toBeLessThanOrEqual(column.right + 0.5);
+				expect(await page.raw.locator('.tocrow button.t-tocbar-name').count()).toBe(0);
+				expect(await line(page)).toBe(`1 de ${headings.length}`);
+				await passTitle(page);
+				const crumb = (await page.raw.textContent('[data-crumb]'))!.trim();
+				await page.raw.waitForFunction((expected) => document.querySelector('.tocrow .t-tocbar small')?.textContent === expected, `${crumb} · 1 de ${headings.length}`);
+				const stuck = await page.rect('.tocrow .t-tocbar');
+				expect(Math.round(stuck.top - (await page.rect('header.t-topbar')).bottom)).toBe(0);
+				for (const one of headings.slice(1, 3)) {
+					await page.raw.locator('.tocrow').getByRole('button', { name: 'Sección siguiente' }).click();
+					await page.raw.waitForFunction((id) => Math.abs(document.getElementById(id)!.getBoundingClientRect().top - 144) < 1, one.id);
+					expect((await page.rect('.tocrow .t-tocbar')).bottom).toBeLessThanOrEqual(await topOf(page, one.id));
+				}
+				// The person takes the page back up: the title returns and the crumbs go
+				await page.raw.mouse.move(700, 500);
+				await page.raw.mouse.wheel(0, -100000);
+				await page.raw.waitForFunction((expected) => document.querySelector('.tocrow .t-tocbar small')?.textContent === expected, `1 de ${headings.length}`);
+				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('says the crumbs on a phone once the title has gone, and names the sheet with them', async () => {
+			const page = await openManual('components/selection', { width: 390, height: 844, theme, touch: true, reducedMotion: true });
+			try {
+				const headings = await own(page);
+				const crumb = (await page.raw.textContent('[data-crumb]'))!.trim();
+				expect(await line(page)).toBe(`1 de ${headings.length}`);
+				await passTitle(page);
+				await page.raw.waitForFunction((expected) => document.querySelector('.tocrow .t-tocbar small')?.textContent === expected, `${crumb} · 1 de ${headings.length}`);
+				await page.raw.locator('.tocrow .t-tocbar-name').tap();
+				await page.raw.waitForSelector('.t-sheet nav a');
+				expect((await page.raw.textContent('.t-sheet-head span'))?.trim()).toBe(crumb);
 			} finally {
 				await page.close();
 			}
@@ -116,7 +167,8 @@ for (const theme of behaviorThemes) {
 				const second = headings[2];
 				await scrollTo(page, await yOf(page, second.id, 136));
 				await says(page, second.title);
-				expect(await named(page)).toEqual([second.title, `3 de ${headings.length}`]);
+				const crumb = (await page.raw.textContent('[data-crumb]'))!.trim();
+				expect(await named(page)).toEqual([second.title, `${crumb} · 3 de ${headings.length}`]);
 				const bar = await page.rect('header.t-topbar');
 				const stuck = await page.rect('.t-tocbar');
 				expect([Math.round(stuck.top - bar.bottom), Math.round(stuck.left), Math.round(stuck.width)]).toEqual([0, 0, 390]);
@@ -183,11 +235,12 @@ describe('On this page between the phone and the wide screen', () => {
 		}, 60000);
 	}
 
-	it('is the rail from 1024', async () => {
+	it('is the rail from 1024, with the bar beside it in the column of the page', async () => {
 		const page = await openManual('components/selection', { width: 1024, height: 844 });
 		try {
 			expect(await page.raw.locator('aside.toc nav a').count()).toBeGreaterThan(1);
-			expect(await page.raw.locator('.t-tocrow, .tocrow').count()).toBe(0);
+			expect(await page.raw.locator('.t-tocrow').count()).toBe(0);
+			expect(await page.raw.locator('.main .tocrow .t-tocbar').count()).toBe(1);
 			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 		} finally {
 			await page.close();
