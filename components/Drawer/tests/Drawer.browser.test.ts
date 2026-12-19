@@ -26,8 +26,9 @@ function readPage() {
 		left: Math.round(box.left),
 		top: Math.round(box.top),
 		height: Math.round(box.height),
-		radius: style.borderTopLeftRadius,
-		shadow: style.boxShadow,
+		// The corners are a clip of the page, and its shadow is the shade that goes with it
+		radius: style.clipPath,
+		shadow: getComputedStyle(document.querySelector('.t-drawer-shade')!).boxShadow,
 		bar: Math.round(bar.top - box.top),
 		first: first.textContent,
 		inert: node.inert
@@ -55,7 +56,7 @@ describe('a Drawer on a phone', () => {
 		const page = await opened();
 		try {
 			const seen = await page.raw.evaluate(readPage);
-			expect(seen.radius).toBe('28px');
+			expect(seen.radius).toBe('inset(0px round 28px)');
 			expect(seen.shadow).not.toBe('none');
 			// What is behind is painted with the other surface: it is the ground of the list, not a veil that darkens it
 			const veil = await page.raw.evaluate(() => {

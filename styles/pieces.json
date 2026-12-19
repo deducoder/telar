@@ -116,6 +116,7 @@
 	"t-drawer-edge": "internal",
 	"t-drawer-list": "internal",
 	"t-drawer-page": "public",
+	"t-drawer-shade": "internal",
 	"t-empty": "public",
 	"t-fab": "public",
 	"t-fab-l": "public",

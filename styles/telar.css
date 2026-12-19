@@ -1361,10 +1361,13 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-drawer{--t-contents-ground:var(--surface-alt);position:fixed;z-index:var(--z-sheet,3);top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);left:0;right:0;background:var(--surface-alt);outline:none}
 .t-drawer-list{box-sizing:border-box;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:0 72px 0 8px}
 .t-drawer-edge{all:unset;position:fixed;top:0;bottom:0;right:0;width:64px;cursor:pointer}
-.t-drawer-page.is-held{position:fixed;inset:0;z-index:calc(var(--z-sheet,3) + 1);overflow:hidden;background:var(--surface);transition:translate var(--motion-slide) var(--ease-out),border-radius var(--motion-slide) var(--ease-out),box-shadow var(--motion-slide) var(--ease-out)}
-.t-drawer-page.is-aside{pointer-events:none;translate:calc(100% - 64px) 0;border-radius:var(--radius-block);box-shadow:var(--shadow-float)}
+/* Its corners round as it goes with a clip, which only cuts what is drawn; its shadow is a shade that goes with it, under it, since a clip would cut it */
+.t-drawer-page.is-held{position:fixed;inset:0;z-index:calc(var(--z-sheet,3) + 1);overflow:hidden;background:var(--surface);clip-path:inset(0 round 0);transition:translate var(--motion-slide) var(--ease-out),clip-path var(--motion-slide) var(--ease-out)}
+.t-drawer-page.is-aside{pointer-events:none;translate:calc(100% - 64px) 0;clip-path:inset(0 round var(--radius-block))}
+.t-drawer-shade{position:fixed;inset:0;z-index:calc(var(--z-sheet,3) + 1);border-radius:var(--radius-block);pointer-events:none;transition:translate var(--motion-slide) var(--ease-out),box-shadow var(--motion-slide) var(--ease-out)}
+.t-drawer-shade.is-aside{translate:calc(100% - 64px) 0;box-shadow:var(--shadow-float)}
 .t-drawer-page:focus{outline:none}
-@media (prefers-reduced-motion:reduce){.t-drawer-page.is-held{transition:none}}
+@media (prefers-reduced-motion:reduce){.t-drawer-page.is-held,.t-drawer-shade{transition:none}}
 .t-dl-row--2 small,.t-foot .brand,.t-foot .about,.t-foot .strip>span{overflow-wrap:anywhere}
 .t-foot .strip>span{max-width:100%}
 .t-pubhead{display:flex;justify-content:space-between;align-items:center}

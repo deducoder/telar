@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../shared/hold.js';
 	import { untrack, type Snippet } from 'svelte';
 	import Layer, { pagePlace, placeOf } from '../Layer/Layer.svelte';
 
@@ -78,6 +79,7 @@
 </script>
 
 <div style:height={room === undefined ? undefined : `${room}px`}>
+	{#if held}<div class="t-drawer-shade" class:is-aside={aside} aria-hidden="true"></div>{/if}
 	<!-- Out of reach only while it is open: as it comes back the focus goes back to the button that opened it -->
 	<div class="t-drawer-page" class:is-held={held} class:is-aside={aside} inert={open} tabindex="-1" bind:this={page}>
 		{@render children()}
