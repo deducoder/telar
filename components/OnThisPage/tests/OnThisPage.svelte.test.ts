@@ -345,6 +345,33 @@ describe('OnThisPage as a bar with progress', () => {
 	});
 });
 
+describe('OnThisPage as a bar beside a rail', () => {
+	const arrows = () => Array.from(document.querySelectorAll<HTMLButtonElement>('.t-tocbar-line > button.t-iconbtn'));
+
+	it('leaves the name still, with no arrow that unfolds anything, and keeps the arrows to the section before and after', () => {
+		show({ ...asBar, rail: true });
+		expect(bar()?.querySelector('.t-tocbar-name')?.tagName).toBe('DIV');
+		expect(bar()?.querySelector('.t-tocbar-name .t-ico, [aria-expanded], [aria-haspopup]')).toBeNull();
+		expect(arrows().map((one) => [one.getAttribute('aria-label'), one.disabled])).toEqual([['Sección anterior', true], ['Sección siguiente', false]]);
+		arrows()[1].click();
+		flushSync();
+		expect(named()).toEqual(['Uno A', '2 de 3']);
+		expect(scrollIntoView.mock.contexts.at(-1)).toBe(document.getElementById('uno-a'));
+	});
+
+	it('gives the focus to the other arrow when the one that has it is left with nowhere to go', async () => {
+		show({ ...asBar, rail: true });
+		arrows()[1].focus();
+		arrows()[1].click();
+		flushSync();
+		await tick();
+		arrows()[1].click();
+		flushSync();
+		await tick();
+		expect(document.activeElement).toBe(arrows()[0]);
+	});
+});
+
 describe('OnThisPage as a bar, with the keyboard on an arrow', () => {
 	const asBar = { progress: true, position: (n: number, total: number) => `${n} de ${total}`, previousLabel: 'Sección anterior', nextLabel: 'Sección siguiente' };
 	const name = () => document.querySelector<HTMLButtonElement>('button.t-tocbar-name')!;

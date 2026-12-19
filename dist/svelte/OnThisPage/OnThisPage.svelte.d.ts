@@ -18,6 +18,8 @@ interface Props {
     progress?: boolean;
     /** A phone: a row of pills that stays at the top of the page, marks the section on screen and takes the page to the one tapped. A section inside another one has no pill of its own. */
     pills?: boolean;
+    /** The bar with the rail of the sections beside it, which already lists them: its name opens nothing and its arrows go from one section to the next. */
+    rail?: boolean;
     /** The position among the sections, sub-sections counted ("5 de 10"). The bar needs it. */
     position?: (n: number, total: number) => string;
     /** The names of the arrows of the bar. */

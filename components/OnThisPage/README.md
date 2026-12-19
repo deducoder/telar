@@ -11,6 +11,7 @@
 | `closeLabel` | `string` | obligatorio | |
 | `compact` | `boolean` | `false` | |
 | `progress` | `boolean` | `false` | |
+| `rail` | `boolean` | `false` | la barra con el riel de las secciones al lado: su nombre no abre nada y quedan las flechas |
 | `pills` | `boolean` | `false` | una fila de pastillas que se queda arriba; las secciones que van después de ella quedan justo debajo al elegir una pastilla, sin `scroll-margin-top` propio |
 | `position` | `(n: number, total: number) => string` | | |
 | `previousLabel` | `string` | | |
