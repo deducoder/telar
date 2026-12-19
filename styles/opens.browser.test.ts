@@ -133,6 +133,30 @@ describe('cards that open fields', () => {
 		}
 	});
 
+	it('take every time they move in, the delays too, from the motion tokens', async () => {
+		const page = await openFixture('OpensFixture');
+		try {
+			await page.raw.click('#card .t-choice');
+			const read = await page.evaluate<{ tokens: number[]; times: number[] }>(`(() => {
+				const seconds = (value) => value.split(', ').map((one) => parseFloat(one) * (one.endsWith('ms') ? 1 : 1000));
+				const probe = document.createElement('i');
+				document.querySelector('.telar').append(probe);
+				const tokens = ['fast', 'base', 'slide', 'exit', 'stagger'].map((name) => { probe.style.transitionDuration = 'var(--motion-' + name + ')'; return seconds(getComputedStyle(probe).transitionDuration)[0]; });
+				probe.remove();
+				const times = ['#card', '#transfer'].flatMap((card) => [card + ' .t-opens-fields', card + ' .t-opens-fields > fieldset']).flatMap((selector) => {
+					const style = getComputedStyle(document.querySelector(selector));
+					return [...seconds(style.transitionDuration), ...seconds(style.transitionDelay)];
+				});
+				return { tokens, times };
+			})()`);
+			// A time is a token, or a token after another one
+			const allowed = new Set([0, ...read.tokens, ...read.tokens.flatMap((one) => read.tokens.map((other) => one + other))]);
+			for (const time of read.times) expect(allowed).toContain(time);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('go 8 apart from the next card of options or switches', async () => {
 		const page = await openFixture('OpensFixture');
 		try {

@@ -311,12 +311,12 @@ in bands; `--t-shift` its icon */
 .t-opens>.t-line{padding:0 16px}
 .t-opens:has(>.t-choice input:checked){box-shadow:inset 0 0 0 1.5px var(--accent)}
 .t-opens-fields{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--motion-base) var(--ease-out),visibility 0s}
-.t-opens-fields>fieldset{min-width:0;min-height:0;overflow:hidden;margin:0;padding:0 16px;border:0;display:flex;flex-direction:column;gap:16px;transition:opacity var(--motion-base) var(--ease-out) 60ms,translate var(--motion-base) var(--ease-out) 60ms}
+.t-opens-fields>fieldset{min-width:0;min-height:0;overflow:hidden;margin:0;padding:0 16px;border:0;display:flex;flex-direction:column;gap:16px;transition:opacity var(--motion-base) var(--ease-out) var(--motion-stagger),translate var(--motion-base) var(--ease-out) var(--motion-stagger)}
 .t-opens-fields>fieldset>:last-child{margin-bottom:16px}
-/* Closing, the fields go first, going back up 8 while they fade in 80, and then the room closes faster, with --ease-in; they are
+/* Closing, the fields go first, going back up 8 while they fade in --motion-stagger, and then the room closes faster, with --ease-in; they are
    hidden once it has closed */
-.t-opens:not(:has(>:is(.t-choice,.t-line) input:checked))>.t-opens-fields{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows var(--motion-fast) var(--ease-in) 80ms,visibility 0s linear calc(var(--motion-fast) + 80ms)}
-.t-opens:not(:has(>:is(.t-choice,.t-line) input:checked))>.t-opens-fields>fieldset{opacity:0;translate:0 -8px;transition:opacity 80ms var(--ease-in),translate 80ms var(--ease-in)}
+.t-opens:not(:has(>:is(.t-choice,.t-line) input:checked))>.t-opens-fields{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows var(--motion-fast) var(--ease-in) var(--motion-stagger),visibility 0s linear calc(var(--motion-fast) + var(--motion-stagger))}
+.t-opens:not(:has(>:is(.t-choice,.t-line) input:checked))>.t-opens-fields>fieldset{opacity:0;translate:0 -8px;transition:opacity var(--motion-stagger) var(--ease-in),translate var(--motion-stagger) var(--ease-in)}
 /* With less motion the room changes at once and the fields only fade, in 120; closed, they are hidden once they have faded */
 @media (prefers-reduced-motion:reduce){
 .t-opens,.t-opens-fields{transition:none}
