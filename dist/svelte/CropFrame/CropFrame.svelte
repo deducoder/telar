@@ -39,6 +39,10 @@
 	let at = $state({ x: 0, y: 0 });
 	/** A button changes the size with a transition; a finger does not. */
 	let eased = $state(false);
+	/** Let go past the edge of its circle, it settles in its place with the spring, as what the hand moved does (12 Motion, Arrastre). */
+	let settling = $state(false);
+	/** Where the finger has taken the image, past the edge of its circle too: it goes only a quarter of that part. */
+	let wanted = { x: 0, y: 0 };
 
 	/** The address of the image, made in the browser only: the server draws the frame empty. */
 	let src = $state<string>();
@@ -86,6 +90,12 @@
 		at = inside(x, y, zoom);
 	}
 
+	/** Past the edge of its circle the image resists at a quarter of what the finger goes, as what can go beyond its place does (12 Motion, Arrastre). */
+	function resist(x: number, y: number) {
+		const edge = inside(x, y, zoom);
+		at = { x: edge.x + (x - edge.x) / 4, y: edge.y + (y - edge.y) / 4 };
+	}
+
 	/** Changes the size around the center of the circle: what is in the middle stays there. */
 	function size(next: number) {
 		const to = Math.min(MAX, Math.max(1, next));
@@ -118,7 +128,9 @@
 	function down(e: PointerEvent) {
 		if (!ready || (e.pointerType === 'mouse' && e.button !== 0)) return;
 		eased = false;
+		settling = false;
 		fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+		wanted = { ...at };
 		view?.setPointerCapture(e.pointerId);
 		pinch = fingers.size === 2 ? { gap: gap(), zoom } : undefined;
 	}
@@ -127,13 +139,23 @@
 		const last = fingers.get(e.pointerId);
 		if (!last) return;
 		fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-		if (fingers.size === 1) move(at.x + e.clientX - last.x, at.y + e.clientY - last.y);
+		if (fingers.size === 1) {
+			wanted = { x: wanted.x + e.clientX - last.x, y: wanted.y + e.clientY - last.y };
+			resist(wanted.x, wanted.y);
+		}
 		else if (pinch && pinch.gap > 0) size((pinch.zoom * gap()) / pinch.gap);
 	}
 
 	function up(e: PointerEvent) {
 		fingers.delete(e.pointerId);
 		pinch = undefined;
+		// The finger left on it after a pinch goes on from where the pinch left the image.
+		if (fingers.size) return void (wanted = { ...at });
+		// Let go past the edge, it settles where it leaves no gap, with the spring in --motion-slide; with less motion, without a bounce.
+		const place = inside(at.x, at.y, zoom);
+		if (place.x === at.x && place.y === at.y) return;
+		settling = true;
+		at = place;
 	}
 
 	const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -152,8 +174,10 @@
 		if (!img || !ready) throw new Error('CropFrame: the image is not ready');
 		const scale = fill * zoom;
 		const side = circle / scale;
-		const left = natural.width / 2 - at.x / scale - side / 2;
-		const top = natural.height / 2 - at.y / scale - side / 2;
+		// Where it settles, even while a finger holds it past the edge of its circle: the file never has a gap.
+		const place = inside(at.x, at.y, zoom);
+		const left = natural.width / 2 - place.x / scale - side / 2;
+		const top = natural.height / 2 - place.y / scale - side / 2;
 		const canvas = document.createElement('canvas');
 		const pen = canvas.getContext('2d')!;
 		const name = file.name.replace(/\.[^.]*$/, '') || 'image';
@@ -200,7 +224,8 @@
 		onkeydown={key}
 	>
 		<img
-			class={['t-crop-img', eased && 'is-eased']}
+			class={['t-crop-img', eased && 'is-eased', settling && 'is-settling']}
+			ontransitionend={() => (settling = false)}
 			bind:this={img}
 			{src}
 			alt=""

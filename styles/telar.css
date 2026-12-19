@@ -703,7 +703,9 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 /* A detail sheet frames its content with the same space above and below it: 24 under the head, as the action sheet, and 24 before its decisions */
 .t-sheet--detail>.t-sheet-head{margin-bottom:8px}
 .t-sheet-head .t-iconbtn .t-spin{color:inherit}
-.t-actsheet{position:fixed;left:0;right:0;bottom:0;border-radius:var(--radius-block) var(--radius-block) 0 0;background:var(--surface);padding:8px 16px 16px;display:flex;flex-direction:column}
+.t-actsheet{position:fixed;left:0;right:0;bottom:0;border-radius:var(--radius-block) var(--radius-block) 0 0;background:var(--surface);padding:8px 16px 16px;display:flex;flex-direction:column;transition:transform var(--motion-slide) var(--spring)}
+/* Let go without closing, it goes back with the spring, as a sheet does (12 Motion, Arrastre); with less motion, without a bounce */
+@media (prefers-reduced-motion:reduce){.t-actsheet{transition-timing-function:var(--ease-out)}}
 .t-actsheet .grab{align-self:center;width:36px;height:4px;border-radius:999px;background:var(--line);margin:4px 0 12px}
 .t-actsheet>button{display:flex;align-items:center;gap:16px;min-height:52px;padding:0 8px;border:0;border-radius:var(--radius-card);background:none;color:var(--text);font:400 16px/24px var(--font-text);text-align:left}
 .t-actsheet>button .t-ico{color:var(--text-muted)}
@@ -1294,9 +1296,10 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-crop-view:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
 .t-crop-img{position:absolute;top:50%;left:50%;max-width:none;pointer-events:none}
 .t-crop-img.is-eased{transition:transform var(--motion-base) var(--ease-out)}
+.t-crop-img.is-settling{transition:transform var(--motion-slide) var(--spring)}
 .t-crop-ring{position:absolute;inset:24px;border-radius:999px;box-shadow:0 0 0 999px var(--veil);pointer-events:none}
 .t-crop-zoom{display:flex;gap:16px}
-@media (prefers-reduced-motion:reduce){.t-crop-img.is-eased{transition:none}}
+@media (prefers-reduced-motion:reduce){.t-crop-img.is-eased{transition:none}.t-crop-img.is-settling{transition-timing-function:var(--ease-out)}}
 /* A logo, and what a round upload holds, fill their circle; where the image is transparent the background of the cards shows */
 .t-ident--logo .t-ident-img,.t-upload--round .img{background:var(--surface-alt)}
 .t-ident h2{margin:16px 0 0;font:400 28px/36px var(--font-title);color:var(--text)}

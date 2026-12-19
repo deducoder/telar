@@ -32,6 +32,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `ActionSheet`, `Toast` y `CropFrame`: se sueltan como la hoja.
+  - Antes: la hoja de acciones soltada sin cerrarse regresaba con `--ease-out`; el toast arrastrado hacia arriba se encogía con su texto hasta 60 %, al quitarse seguía encogiéndose hasta 40 % con `--ease-out`, y al regresar crecía con el resorte; la foto que se encuadra no pasaba del borde de su círculo.
+  - Después: la hoja de acciones regresa con `--spring` en `--motion-slide`. El toast no se encoge, solo se aclara hasta 50 %; al quitarse se va acelerando, con `--ease-in`, y al regresar solo su lugar usa el resorte: su color vuelve con `--ease-out`. La foto que se encuadra se resiste a un cuarto más allá del borde y, al soltarla, se acomoda con `--spring` (`is-settling`). Con movimiento reducido ninguno rebota.
+  - Revisa: una prueba propia que espere el encogido del toast (`scale`) o una foto que no pasa del borde mientras se arrastra.
 - `Toast`, `RemovedPlace` y `Disclosure`: se transforman sin rebote y sin escalar ni cortar su texto.
   - Antes: el ícono del toast rebotaba con `--spring` y el toast crecía desde 80 %; el lugar de lo quitado se hundía a 0.96, Deshacer entraba con `--spring` (en una tarjeta crecía desde 0.92) y lo que regresaba subía con rebote; el borde de una sección que se pliega cortaba lo que guarda y se cerraba en el mismo tiempo y curva con que se abría. Varios de sus tiempos estaban escritos a mano.
   - Después: el ícono del toast crece a su tamaño sin rebote y nada del toast se escala; al irse solo se va por donde llegó, más rápido. El lugar de lo quitado ya no se hunde, Deshacer entra y se va deslizándose 8, también en una tarjeta, y lo que regresa solo se enciende. Lo que guarda una sección que se pliega llega entero cuando el borde ya pasó, bajando 8, y se cierra en 150 ms con `--ease-in`, desvaneciéndose primero. Todos sus tiempos son tokens de movimiento.

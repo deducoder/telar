@@ -40,8 +40,10 @@ describe('the Toast page of the manual shows how a toast moves', () => {
 		expect(motion).toMatch(/siempre empieza siendo un círculo/);
 		expect(motion).toMatch(/nada alrededor se mueve/);
 		expect(all).toMatch(/sube la mitad de lo que sube el dedo/);
-		expect(all).toMatch(/se encoge completo, ícono y texto, y se aclara: cuando el dedo ha subido 96 queda al 60 % y al 50 %/);
-		expect(all).toMatch(/sigue encogiéndose hasta 40 % y se desvanece mientras sube 8 más \(200, ease-out\)/);
+		expect(all).toMatch(/Mientras sube no se encoge, ni su texto: solo se aclara, y cuando el dedo ha subido 96 queda al 50 %/);
+		expect(all).toMatch(/se desvanece mientras sube 8 más, acelerando \(--motion-base, ease-in\)/);
+		expect(all).toMatch(/su color vuelve sin rebote \(--motion-fast, ease-out\)/);
+		expect(all).not.toMatch(/encogiéndose|60 %/);
 		expect(all).toMatch(/Con movimiento reducido solo aparece y se desvanece \(120\)/);
 		expect(all).not.toMatch(/sigue subiendo y se desvanece con la salida/);
 	});

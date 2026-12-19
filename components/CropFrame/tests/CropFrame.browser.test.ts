@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture, type FixturePage } from '../../../tests/repo/browser/harness';
+import { curve } from '../../../tests/repo/browser/motion';
 
 afterAll(closeHarness);
 
@@ -42,15 +43,23 @@ async function tap(page: FixturePage, selector: string) {
 	await page.raw.waitForTimeout(350);
 }
 
-async function drag(page: FixturePage, dx: number, dy: number) {
+/** Drags the image by `dx`, `dy` without letting it go. */
+async function hold(page: FixturePage, dx: number, dy: number) {
 	const view = await page.rect('.t-crop-view');
 	const from = { x: view.left + view.width / 2, y: view.top + view.height / 2 };
 	await page.raw.mouse.move(from.x, from.y);
 	await page.raw.mouse.down();
 	await page.raw.mouse.move(from.x + dx / 2, from.y + dy / 2);
 	await page.raw.mouse.move(from.x + dx, from.y + dy);
-	await page.raw.mouse.up();
 }
+
+/** Drags the image by `dx`, `dy`, lets it go and waits for it to settle in its place. */
+async function drag(page: FixturePage, dx: number, dy: number) {
+	await hold(page, dx, dy);
+	await page.raw.mouse.up();
+	await page.raw.waitForFunction(() => !document.querySelector('.t-crop-img.is-settling'));
+}
+
 
 describe('CropFrame', () => {
 	it('is a square with a circle 24 inside it and the veil over what stays out', async () => {
@@ -96,6 +105,44 @@ describe('CropFrame', () => {
 			await drag(page, -900, -90);
 			at = await over(page);
 			expect([at.left, at.right, at.top, at.bottom].map(round)).toEqual([280, 0, 0, 0]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('resists at a quarter past the edge of its circle while it is dragged, and settles with the spring in --motion-slide when it is let go', async () => {
+		const page = await open('wide');
+		try {
+			// The wide image reaches 140 to each side; 40 past that it goes only 10, following the finger with no transition.
+			await hold(page, 180, 0);
+			let at = await over(page);
+			expect(round(at.left)).toBe(-10);
+			expect((await page.style('.t-crop-img', ['transitionDuration'])).transitionDuration).toBe('0s');
+			await page.raw.mouse.up();
+			await page.raw.evaluate(() => new Promise(requestAnimationFrame));
+			const style = await page.style('.t-crop-img', ['transitionProperty', 'transitionDuration', 'transitionTimingFunction']);
+			expect(style.transitionProperty).toBe('transform');
+			expect(style.transitionDuration).toBe('0.4s');
+			expect(curve(style.transitionTimingFunction)).toBe(curve(await page.variable('.telar', '--spring')));
+			await page.raw.waitForFunction(() => !document.querySelector('.t-crop-img.is-settling'));
+			at = await over(page);
+			expect([at.left, at.right, at.top, at.bottom].map(round)).toEqual([0, 280, 0, 0]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('settles without a bounce with less motion', async () => {
+		const page = await open('wide', { reducedMotion: true });
+		try {
+			await hold(page, 180, 0);
+			await page.raw.mouse.up();
+			await page.raw.evaluate(() => new Promise(requestAnimationFrame));
+			const style = await page.style('.t-crop-img', ['transitionTimingFunction']);
+			expect(curve(style.transitionTimingFunction)).toBe(curve(await page.variable('.telar', '--ease-out')));
+			await page.raw.waitForFunction(() => !document.querySelector('.t-crop-img.is-settling'));
+			const at = await over(page);
+			expect([at.left, at.right, at.top, at.bottom].map(round)).toEqual([0, 280, 0, 0]);
 		} finally {
 			await page.close();
 		}
@@ -165,6 +212,37 @@ describe('CropFrame', () => {
 		}
 	});
 
+	it('keeps following the finger left on it after a pinch, from where the pinch left it', async () => {
+		const page = await open('square');
+		try {
+			const view = await page.rect('.t-crop-view');
+			const [cx, cy] = [view.left + 164, view.top + 164];
+			const fire = (type: string, id: number, x: number) =>
+				page.raw.dispatchEvent('.t-crop-view', type, { pointerId: id, pointerType: 'touch', isPrimary: id === 11, clientX: x, clientY: cy, bubbles: true, button: 0 });
+			await page.raw.evaluate(() => {
+				const view = document.querySelector('.t-crop-view')!;
+				view.setPointerCapture = () => {};
+			});
+			// Twice its size, then moved 40 to the right with one finger.
+			await fire('pointerdown', 11, cx - 20);
+			await fire('pointerdown', 12, cx + 20);
+			await fire('pointermove', 12, cx + 60);
+			await fire('pointerup', 12, cx + 60);
+			await fire('pointermove', 11, cx + 20);
+			// A pinch to four times its size takes it to 80 from the middle of the circle.
+			await fire('pointerdown', 12, cx + 60);
+			await fire('pointermove', 12, cx + 100);
+			expect(round((await page.rect('.t-crop-img')).width / 280)).toBe(4);
+			await fire('pointerup', 12, cx + 100);
+			// The finger left on it goes 10 more, and so does the image, from 80: the reach at four times is 420 to each side.
+			await fire('pointermove', 11, cx + 30);
+			expect(round((await over(page)).left)).toBe(420 - 90);
+			await fire('pointerup', 11, cx + 30);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('is named for a screen reader, takes the focus and moves with the arrows; its buttons have the names the product gives', async () => {
 		const page = await open('wide');
 		try {
@@ -198,8 +276,9 @@ describe('CropFrame', () => {
 			await page.raw.click(zoomIn);
 			expect((await page.style('.t-crop-img', ['transitionProperty', 'transitionDuration']))).toEqual({ transitionProperty: 'transform', transitionDuration: '0.2s' });
 			await page.raw.waitForTimeout(350);
-			await drag(page, 10, 0);
+			await hold(page, 10, 0);
 			expect((await page.style('.t-crop-img', ['transitionDuration'])).transitionDuration).toBe('0s');
+			await page.raw.mouse.up();
 		} finally {
 			await page.close();
 		}

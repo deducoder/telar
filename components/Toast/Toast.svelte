@@ -4,7 +4,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { STATUS_SYMBOLS, symbolMarkup } from '../shared/status';
 	import { easing, milliseconds, token } from '../shared/motion';
-	import { FOLLOW, LAST_RISE, SHRINK_DISTANCE, fold, leaves, remember, shrink, upwardSpeed, type Sample } from './toast-drag';
+	import { FAINT_DISTANCE, FOLLOW, LAST_RISE, faint, fold, leaves, remember, upwardSpeed, type Sample } from './toast-drag';
 
 	interface Message {
 		id: string | number;
@@ -101,24 +101,25 @@
 		return { duration: total, css: (t: number) => `opacity:${out(Math.min((t * total) / base, 1))}` };
 	}
 
-	// Taken away with the finger, from where it was let go and as far as it had shrunk.
-	let swiped: { from: number; shrunk: number } | undefined;
+	// Taken away with the finger, from where it was let go and as far as it had fainted.
+	let swiped: { from: number; fainted: number } | undefined;
 
 	function leave(node: HTMLElement) {
 		if (swiped) {
-			const { from, shrunk } = swiped;
+			const { from, fainted } = swiped;
 			swiped = undefined;
-			// With less motion it does not travel or shrink: it fades where it was let go, with the exit of 12 Motion.
+			// With less motion it does not travel or lighten: it fades where it was let go, with the exit of 12 Motion.
 			if (calm.current) {
 				return { duration: milliseconds(token(node, '--motion-exit')), easing: easing(token(node, '--ease-exit')), css: (t: number) => `opacity:${t}` };
 			}
-			// It keeps shrinking, all of it, to 40 %, and fades while it goes 8 more, in 200 with --ease-out (07c Toast, Motion): it is
-			// gone near where it was let go, short of the band an app installed on an iPhone blurs at the top.
-			const was = shrink(shrunk);
+			// It fades from how faint it was while it goes 8 more, accelerating, as what leaves does when it is let go (12 Motion,
+			// Arrastre): in --motion-base with --ease-in, at its size. It is gone near where it was let go, short of the band an app
+			// installed on an iPhone blurs at the top.
+			const was = faint(fainted);
 			return {
 				duration: milliseconds(token(node, '--motion-base')),
-				easing: easing(token(node, '--ease-out')),
-				css: (t: number, u: number) => `translate:0 ${from - LAST_RISE * u}px;scale:${was.scale + (0.4 - was.scale) * u};opacity:${was.opacity * t}`
+				easing: easing(token(node, '--ease-in')),
+				css: (t: number, u: number) => `translate:0 ${from - LAST_RISE * u}px;opacity:${was * t}`
 			};
 		}
 		// By itself it leaves the way it came, faster (07c Toast, Motion): its text goes in --motion-stagger, then the pill closes into
@@ -204,11 +205,10 @@
 	// placed in what holds it at the same point of the screen, so it looks and moves the same. It stays as wide as its text: `most`
 	// only keeps it from growing past the width it had, as the screen did.
 	let lifted = $state<{ top: number; left: number; most: number }>();
-	// How far up it has been taken, from 0 to 1: it shrinks going up, never going down, and not with less motion.
-	const shrunk = $derived(lifted && !calm.current && pull < 0 ? Math.min(-pull / SHRINK_DISTANCE, 1) : 0);
-	const smaller = $derived(shrunk ? shrink(shrunk) : undefined);
+	// How far up it has been taken, from 0 to 1: it lightens going up, never going down, and not with less motion.
+	const fainted = $derived(lifted && !calm.current && pull < 0 ? Math.min(-pull / FAINT_DISTANCE, 1) : 0);
 
-	// Where its box is on the screen, its scale aside: it may still be growing in, or be shrunk by a finger that caught it.
+	// Where its box is on the screen, its scale aside: it may still be growing in.
 	function corner(node: HTMLElement) {
 		const box = node.getBoundingClientRect();
 		return { top: box.top + box.height / 2 - node.offsetHeight / 2, left: box.left + box.width / 2 - node.offsetWidth / 2 };
@@ -225,7 +225,7 @@
 		lifted = { ...lifted, top: lifted.top + before.top - after.top, left: lifted.left + before.left - after.left };
 	}
 
-	// Taken by a finger while it still opens, it is open at once: what the hand does to it, its tint and its shrinking, is drawn on
+	// Taken by a finger while it still opens, it is open at once: what the hand does to it, its tint and how faint it gets, is drawn on
 	// the toast itself and not under what is left of its entry.
 	function open(node: HTMLElement) {
 		if (!node.classList.contains('is-moving')) return;
@@ -278,16 +278,14 @@
 			lifted = undefined;
 			return;
 		}
-		const small = was ? shrink(was) : undefined;
-		const frames = small
-			? [
-					{ translate: `0 ${from}px`, scale: `${small.scale}`, opacity: small.opacity },
-					{ translate: '0 0', scale: '1', opacity: 1 }
-				]
-			: [{ translate: `0 ${from}px` }, { translate: '0 0' }];
 		const duration = milliseconds(token(node, '--motion-slide'));
 		// With less motion it comes back without the rebound; the duration is already the 120 of the tokens.
+		const frames = [{ translate: `0 ${from}px` }, { translate: '0 0' }];
 		returning = springing(node, node, frames, duration, calm.current ? '--ease-out' : '--spring');
+		// Only its place bounces (12 Motion, Arrastre): how faint it got comes back apart, in --motion-fast with --ease-out.
+		if (was) {
+			node.animate([{ opacity: faint(was) }, { opacity: 1 }], { duration: milliseconds(token(node, '--motion-fast')), easing: token(node, '--ease-out') });
+		}
 		const animation = returning;
 		if (!animation) {
 			lifted = undefined;
@@ -308,20 +306,20 @@
 		const node = event.currentTarget as HTMLElement;
 		if (gone && toast) {
 			const id = toast.id;
-			swiped = { from: offset, shrunk };
+			swiped = { from: offset, fainted };
 			dismiss(id);
 			// The page may do nothing with it. A toast that is leaving has used `swiped` by then; one that stays comes back.
 			void tick().then(() => {
 				if (!swiped || toast?.id !== id) return;
 				swiped = undefined;
-				const [from, was] = [offset, shrunk];
+				const [from, was] = [offset, fainted];
 				pull = 0;
 				comeBack(node, from, was);
 				resumeAfterHand();
 			});
 			return;
 		}
-		const [from, was] = [offset, shrunk];
+		const [from, was] = [offset, fainted];
 		pull = 0;
 		base = 0;
 		// The time goes on before anything that may fail.
@@ -398,7 +396,7 @@
 			class:is-held={held}
 			role={toast.tone === 'error' ? 'alert' : 'status'}
 			{@attach keepPage}
-			style={`${place}${offset ? `;translate:0 ${offset}px` : ''}${smaller ? `;scale:${smaller.scale};opacity:${smaller.opacity}` : ''}`}
+			style={`${place}${offset ? `;translate:0 ${offset}px` : ''}${fainted ? `;opacity:${faint(fainted)}` : ''}`}
 			in:arrive|global
 			out:leave|global
 			onpointerenter={(event) => live(id) && rest(pause)(event)}

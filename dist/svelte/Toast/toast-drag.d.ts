@@ -12,15 +12,12 @@ export declare function remember(trail: Sample[], sample: Sample): Sample[];
 export declare function upwardSpeed(trail: Sample[], y: number, now: number): number;
 /** How far a toast goes for each px the finger goes up: half, so it is still on the screen to be seen leaving when it is let go (07c Toast, Gestures). */
 export declare const FOLLOW = 0.5;
-/** How far up the finger goes for the toast to be as small as it gets while it is held, in px (07c Toast, Motion). */
-export declare const SHRINK_DISTANCE = 96;
+/** How far up the finger goes for the toast to be as faint as it gets while it is held, in px (07c Toast, Motion). */
+export declare const FAINT_DISTANCE = 96;
 /** How much farther up a toast goes while it leaves from where it was let go, in px. */
 export declare const LAST_RISE = 8;
-/** How a toast is drawn while a finger has taken it up `p` of the way (0 none, 1 all of it): smaller, to 60 %, and fainter, to 50 %, all of it, icon and text alike. */
-export declare function shrink(p: number): {
-    scale: number;
-    opacity: number;
-};
+/** How a toast is drawn while a finger has taken it up `p` of the way (0 none, 1 all of it): fainter, to 50 %, all of it, and never smaller: text is not scaled (12 Motion). */
+export declare function faint(p: number): number;
 /** Whether letting go of a toast that was dragged `dy` px (up is negative) at `speed` px/ms upward takes it away. */
 export declare function leaves(dy: number, speed: number): boolean;
 /**
