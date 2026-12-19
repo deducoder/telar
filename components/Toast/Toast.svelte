@@ -72,21 +72,24 @@
 	// The animations of its entry that are its own, so an exit that comes before they end can stop them.
 	const entries = new WeakMap<HTMLElement, Animation[]>();
 
-	// It is born from its icon (07c Toast, Motion): its circle of 48 grows from 80 % and appears in 200 with --ease-out while the icon
-	// bounces; from 100 it opens to its width in 280 with --ease-out, and its text appears while it finishes opening, in 160 from 220.
-	// The steps overlap, so it never stops on the way. Only transforms: its box has its width from the first frame, so nothing around
-	// it moves. With less motion it only appears, in 120.
+	// It is born from its icon (07c Toast, Motion), as what transforms does in 12 Motion, with no bounce and nothing scaled: its circle
+	// of 48 appears in --motion-base with --ease-out while its icon grows to its size; after --motion-stagger it opens from its icon to
+	// its width in --motion-base, and its text comes in once it is open, in --motion-fast. Only transforms and opacity: its box has its
+	// width from the first frame, so nothing around it moves. With less motion it only appears, in --motion-fast (120 there).
 	function arrive(node: HTMLElement) {
 		if (still(node)) return { duration: 0 };
-		if (calm.current) return { duration: 120, css: (t: number) => `opacity:${t}` };
+		const fast = milliseconds(token(node, '--motion-fast'));
+		if (calm.current) return { duration: fast, css: (t: number) => `opacity:${t}` };
 		const icon = node.querySelector('.t-ico') as SVGElement;
 		const curve = token(node, '--ease-out');
 		const out = easing(curve);
+		const base = milliseconds(token(node, '--motion-base'));
+		const stagger = milliseconds(token(node, '--motion-stagger'));
 		node.classList.add('is-moving');
-		springing(node, icon, [{ scale: 0.4 }, { scale: 1 }], milliseconds(token(node, '--motion-slide')));
+		icon.animate([{ scale: 0.4 }, { scale: 1 }], { duration: base, easing: curve });
 		const moving = [
-			folding(node, 1, 0, { duration: 280, delay: 100, easing: curve, fill: 'backwards' }),
-			node.querySelector('span')!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 220, easing: curve, fill: 'backwards' })
+			folding(node, 1, 0, { duration: base, delay: stagger, easing: curve, fill: 'backwards' }),
+			node.querySelector('span')!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: fast, delay: stagger + base, easing: curve, fill: 'backwards' })
 		];
 		entries.set(node, moving);
 		// Open, it draws its own surface again; one that leaves first is still moving.
@@ -94,13 +97,8 @@
 			() => node.classList.remove('is-moving'),
 			() => {}
 		);
-		return {
-			duration: 380,
-			css: (t: number) => {
-				const shown = out(Math.min((t * 380) / 200, 1));
-				return `opacity:${shown};scale:${0.8 + 0.2 * shown}`;
-			}
-		};
+		const total = stagger + base + fast;
+		return { duration: total, css: (t: number) => `opacity:${out(Math.min((t * total) / base, 1))}` };
 	}
 
 	// Taken away with the finger, from where it was let go and as far as it had shrunk.
@@ -123,26 +121,30 @@
 				css: (t: number, u: number) => `translate:0 ${from - LAST_RISE * u}px;scale:${was.scale + (0.4 - was.scale) * u};opacity:${was.opacity * t}`
 			};
 		}
-		// By itself it folds back into its icon (07c Toast, Motion): its text goes in 120, and from 80 the pill closes into the circle
-		// of its icon in 300 with --ease-out, while over the whole 380 with --ease-exit it stays seen until 55 % and fades in the rest.
-		// The steps overlap, so it never stops on the way. With less motion it only fades, in 120.
+		// By itself it leaves the way it came, faster (07c Toast, Motion): its text goes in --motion-stagger, then the pill closes into
+		// the circle of its icon in --motion-fast with --ease-in, and the circle fades in --motion-fast with --ease-in. The steps
+		// follow one another without a stop. With less motion it only fades, in --motion-fast (120 there).
 		if (still(node)) return { duration: 0 };
-		if (calm.current) return { duration: 120, css: (t: number) => `opacity:${t}` };
+		const fast = milliseconds(token(node, '--motion-fast'));
+		if (calm.current) return { duration: fast, css: (t: number) => `opacity:${t}` };
+		const stagger = milliseconds(token(node, '--motion-stagger'));
+		const curve = token(node, '--ease-in');
 		// Replaced while it still opens, it folds from where its opening was, and its text goes from as seen as it was: both are read
-		// before what is left of that opening stops, which also puts its icon back where it measures it. Its icon goes on bouncing.
+		// before what is left of that opening stops, which also puts its icon back where it measures it.
 		const text = node.querySelector('span')!;
 		const seen = getComputedStyle(text).opacity;
 		const at = parseFloat(getComputedStyle(node).getPropertyValue('--t-toast-fold')) || 0;
 		for (const animation of entries.get(node) ?? []) animation.cancel();
 		node.classList.add('is-moving');
-		text.animate([{ opacity: seen }, { opacity: 0 }], { duration: 120, fill: 'forwards' });
-		folding(node, at, 1, { duration: 300, delay: 80, easing: token(node, '--ease-out'), fill: 'both' });
-		const exit = easing(token(node, '--ease-exit'));
+		text.animate([{ opacity: seen }, { opacity: 0 }], { duration: stagger, easing: curve, fill: 'forwards' });
+		folding(node, at, 1, { duration: fast, delay: stagger, easing: curve, fill: 'both' });
+		const fade = easing(curve);
+		const total = stagger + fast + fast;
 		return {
-			duration: 380,
+			duration: total,
 			css: (t: number) => {
-				const done = exit(1 - t);
-				return `opacity:${done <= 0.55 ? 1 : 1 - (done - 0.55) / 0.45}`;
+				const gone = ((1 - t) * total - stagger - fast) / fast;
+				return `opacity:${gone <= 0 ? 1 : 1 - fade(gone)}`;
 			}
 		};
 	}
