@@ -70,8 +70,23 @@
 		const next = [...items];
 		next.splice(i, 1);
 		next.splice(to, 0, moved);
-		commit(next, moved);
+		slide(() => commit(next, moved));
 		refocus(to);
+	}
+
+	/** Changes the order with `change` and slides each row that changed place from where it was, in --motion-base with --ease-out,
+	 * as what makes room for a row that is dragged does (12 Motion, Arrastre): with the keyboard no hand moves them, so nothing bounces. */
+	function slide(change: () => void) {
+		const rows = [...(list?.querySelectorAll<HTMLElement>('.it') ?? [])];
+		const was = new Map(rows.map((row) => [row, row.getBoundingClientRect().top]));
+		change();
+		void tick().then(() => {
+			for (const [row, top] of was) {
+				const by = top - row.getBoundingClientRect().top;
+				if (!by || !row.isConnected) continue;
+				row.animate([{ translate: `0 ${by}px` }, { translate: 'none' }], { duration: milliseconds(token(row, '--motion-base')), easing: token(row, '--ease-out') });
+			}
+		});
 	}
 
 	function cancel(item: Item) {
@@ -80,7 +95,7 @@
 		if (items.findIndex((i) => i.id === item.id) === from) return;
 		const next = items.filter((i) => i.id !== item.id);
 		next.splice(from, 0, item);
-		commit(next, item);
+		slide(() => commit(next, item));
 		refocus(from);
 	}
 

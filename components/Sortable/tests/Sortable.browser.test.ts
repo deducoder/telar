@@ -177,6 +177,44 @@ describe('Sortable with the keyboard', () => {
 		}
 	});
 
+	/** What each row runs after a key: from how far it slides, in how long and with which curve. */
+	const slides = (page: Page) =>
+		page.evaluate<{ label: string; from: string; to: string; duration: number; easing: string }[]>(
+			`[...document.querySelectorAll('.t-sort .it')].flatMap((row) => row.getAnimations().filter((a) => !(a instanceof CSSTransition)).map((a) => { const frames = a.effect.getKeyframes(); return { label: row.querySelector('span').textContent, from: frames[0].translate, to: frames[1].translate, duration: a.effect.getTiming().duration, easing: a.effect.getTiming().easing }; }))`
+		);
+
+	for (const key of ['ArrowDown', 'Escape'] as const) {
+		it(`slides the rows that change place with ${key === 'Escape' ? 'Escape' : 'an arrow'}, in --motion-base with --ease-out, instead of swapping them at once`, async () => {
+			const page = await openFixture('SortableFixture');
+			try {
+				const [one, two] = [await page.rect('.t-sort .it:nth-of-type(1)'), await page.rect('.t-sort .it:nth-of-type(2)')];
+				const pitch = two.top - one.top;
+				await page.raw.locator('.t-grip').first().focus();
+				await page.raw.keyboard.press('Space');
+				await page.raw.keyboard.press('ArrowDown');
+				if (key === 'Escape') {
+					await page.raw.evaluate(() => document.querySelectorAll('.t-sort .it').forEach((row) => row.getAnimations().forEach((a) => a.finish())));
+					await page.raw.keyboard.press('Escape');
+				}
+				const runs = await slides(page);
+				const ease = curve(await page.variable('.telar', '--ease-out'));
+				// The one that moved comes from a row above, the one it passed from a row below; back with Escape, the other way.
+				const sign = key === 'Escape' ? -1 : 1;
+				expect(runs.map((run) => [run.label, run.from]).sort()).toEqual([
+					['Item a', `0px ${-pitch * sign}px`],
+					['Item b', `0px ${pitch * sign}px`]
+				]);
+				for (const run of runs) {
+					expect(run.to).toBe('none');
+					expect(run.duration).toBe(200);
+					expect(curve(run.easing)).toBe(ease);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
 	it('puts the item back with Escape', async () => {
 		const page = await openFixture('SortableFixture');
 		try {
