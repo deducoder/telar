@@ -14,6 +14,17 @@ const rest = (id: string) => `(() => {
 		transform: style.transform, shadow: style.boxShadow };
 })()`;
 
+/** The transform of a piece held down with the mouse, once its press has settled. */
+const pressed = async (page: Awaited<ReturnType<typeof openFixture>>, id: string) => {
+	const box = await page.rect(`#${id}`);
+	await page.raw.mouse.move(box.left + box.width / 2, box.top + box.height / 2);
+	await page.raw.mouse.down();
+	await page.raw.waitForTimeout(260);
+	const { transform } = await page.evaluate<{ transform: string }>(rest(id));
+	await page.raw.mouse.up();
+	return transform;
+};
+
 describe('pressed state of every tappable piece', () => {
 	for (const theme of behaviorThemes) {
 		it(`shows link rows and photo cards in the text color with no underline (${theme})`, async () => {
@@ -58,16 +69,12 @@ describe('pressed state of every tappable piece', () => {
 			}
 		});
 
-		it(`shrinks the swatch to .92 and marks the transparent pieces when pressed (${theme})`, async () => {
+		it(`sinks the swatch to press-scale like a button and marks the transparent pieces when pressed (${theme})`, async () => {
 			const page = await openFixture('PressedFixture', { theme });
 			try {
-				const box = await page.rect('#swatch');
-				await page.raw.mouse.move(box.left + box.width / 2, box.top + box.height / 2);
-				await page.raw.mouse.down();
-				await page.raw.waitForTimeout(260);
-				const swatch = await page.evaluate<{ transform: string }>(rest('swatch'));
-				await page.raw.mouse.up();
-				expect(swatch.transform).toBe('matrix(0.92, 0, 0, 0.92, 0, 0)');
+				const scale = (await page.variable('.telar', '--press-scale')).trim();
+				expect(await pressed(page, 'swatch')).toBe(`matrix(${scale}, 0, 0, ${scale}, 0, 0)`);
+				expect(await pressed(page, 'swatch')).toBe(await pressed(page, 'iconbtn'));
 
 				const notice = await page.rect('#notice');
 				const before = (await page.evaluate<{ shadow: string }>(rest('notice'))).shadow;
@@ -104,4 +111,16 @@ describe('pressed state of every tappable piece', () => {
 			}
 		});
 	}
+});
+
+describe('pressed state with reduced motion', () => {
+	it('does not sink the swatch, like a button', async () => {
+		const page = await openFixture('PressedFixture', { reducedMotion: true });
+		try {
+			expect(await pressed(page, 'swatch')).toBe('none');
+			expect(await pressed(page, 'iconbtn')).toBe('none');
+		} finally {
+			await page.close();
+		}
+	});
 });
