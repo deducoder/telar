@@ -44,4 +44,19 @@ describe('a list of contents beside a page', () => {
 			}
 		});
 	}
+
+	it('has rows of 36 beside the page and of 44 in a sheet, where a phone shows it', async () => {
+		const page = await openFixture('ContentsFixture');
+		try {
+			const rows = await page.raw.evaluate(() =>
+				['page', 'sheet'].map((id) =>
+					[...document.querySelectorAll(`#${id} a:not([href="#long"]), #${id} .t-contents-head`)].map((one) => Math.round(one.getBoundingClientRect().height))
+				)
+			);
+			expect(new Set(rows[0])).toEqual(new Set([36]));
+			expect(new Set(rows[1])).toEqual(new Set([44]));
+		} finally {
+			await page.close();
+		}
+	});
 });
