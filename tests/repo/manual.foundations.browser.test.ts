@@ -203,11 +203,11 @@ describe('Space', () => {
 describe('Radius', () => {
 	const corner = (name: string) => `getComputedStyle(${name}).borderTopLeftRadius`;
 
-	it('lists every radius with its token, its value and the live value of that token', async () => {
+	it('lists every radius with its value and the live value of its token', async () => {
 		const page = await read('radius', 'dark');
 		try {
-			const rows = await page.raw.$$eval('article[data-radius]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.radius!, token: row.querySelector('code')!.textContent!, value: row.querySelector('[data-value]')!.textContent!.trim() })));
-			expect(rows.map((row) => row.name)).toEqual(radii(tokens).map((one) => one.name));
+			const rows = await page.raw.$$eval('article[data-radius]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.radius!, value: row.querySelector('[data-value]')!.textContent!.trim() })));
+			expect(rows.map((row) => row.name)).toEqual([...radii(tokens).map((one) => one.name), 'bleed']);
 			const live = await page.raw.evaluate((names) => {
 				const probe = document.createElement('i');
 				document.querySelector('.telar')!.append(probe);
@@ -220,10 +220,9 @@ describe('Radius', () => {
 				}
 				probe.remove();
 				return out;
-			}, rows.map((row) => row.name));
+			}, radii(tokens).map((one) => one.name));
 			for (const one of radii(tokens)) {
 				const row = rows.find((found) => found.name === one.name)!;
-				expect(row.token).toBe(`--${one.name}`);
 				expect(row.value).toBe(String(one.px));
 				expect(live[one.name]).toBe(one.value);
 			}

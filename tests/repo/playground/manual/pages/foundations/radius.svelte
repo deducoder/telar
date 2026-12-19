@@ -8,14 +8,14 @@
 	import { nested, radii, tokens } from '../../foundations/foundations';
 
 	// What each radius is for is the canvas'; the radii, their values and the nested ones are read from the tokens
-	const rows: Record<string, { means: string; use: string; never: string }> = {
-		'radius-pill': { means: 'Se toca, o es una barra de una sola altura.', use: 'Botones, botones de icono, pastillas, segmentos, switch, barra de pestañas, cabecera flotante, toast, riel de una barra de progreso.', never: 'Contenedores con texto largo.' },
-		'radius-block': { means: 'Es un bloque que agrupa otras piezas: foto, texto, acciones.', use: 'Hojas (solo arriba), diálogos, tarjetas con foto, tarjetas de página.', never: 'Campos y filas: se verían inflados.' },
-		'radius-inner': { means: 'Va dentro de un 28.', use: 'Foto o bloque dentro de una tarjeta de 28 con 6 de margen.', never: 'Nada que no esté anidado en un 28.' },
-		'radius-card': { means: 'Es una pieza simple: una línea, o un grupo de líneas.', use: 'Campos, filas, grupos, mensajes en línea, menús.', never: 'Un bloque con foto o con varias piezas: eso es 28.' },
-		'radius-photo': { means: 'Va dentro de otra pieza.', use: 'Fotos de fila, miniaturas, muestras de color, bloque de código.', never: 'Nada que se toque solo.' }
+	const means: Record<string, string> = {
+		'radius-pill': 'Se toca, o es una barra de una sola altura.',
+		'radius-block': 'Es un bloque que agrupa otras piezas: foto, texto, acciones.',
+		'radius-inner': 'Va dentro de un 28.',
+		'radius-card': 'Es una pieza simple: una línea, o un grupo de líneas.',
+		'radius-photo': 'Va dentro de otra pieza.'
 	};
-	const bleed = { means: 'Llega a la orilla de la pantalla.', use: 'Bloques de color a todo el ancho.', never: 'Cualquier cosa con margen alrededor.' };
+	const bleed = 'Llega a la orilla de la pantalla.';
 	// A piece inside another: the outside, the margin it leaves and what the canvas says of it
 	const inside: { outer: string; margin: number; says: string }[] = [
 		{ outer: 'radius-block', margin: 6, says: 'tarjeta con foto' },
@@ -27,25 +27,21 @@
 </script>
 
 <FoundationPage lede="La esquina dice para qué es la pieza: lo que se toca es una píldora, un bloque que agrupa piezas es 28 y una pieza simple es 16. La redondez no dice altura: eso lo dice Elevation. Son cinco radios, más el 0 de los bloques a todo el ancho, y no hay otros.">
-	{#snippet card(name: string | undefined, radius: string, px: number, row: { means: string; use: string; never: string })}
-		<article class="card" data-radius={name} data-bleed={name ? undefined : ''}>
-			<div class="well shape"><i style:border-radius={radius}></i><span data-value>{px}</span></div>
-			<div class="about">
-				<span class="token"><code>{name ? `--${name}` : '0'}</code></span>
-				<p data-means><b>{row.means}</b></p>
-				<p class="use yes" data-yes><span aria-hidden="true">✓</span><span><em>Úsalo en</em> {row.use}</span></p>
-				<p class="use" data-no><span aria-hidden="true">✕</span><span><em>Nunca en</em> {row.never}</span></p>
-			</div>
+	<!-- A radius: its number, what it is for, and its corner at its real size in the gray of the figures of Motion -->
+	{#snippet card(name: string, radius: string, px: number, text: string)}
+		<article class="radius" data-radius={name}>
+			<div class="top"><span class="number" data-value>{px}</span><i class="corner" data-corner style:border-top-left-radius={radius} aria-hidden="true"></i></div>
+			<span class="means" data-means>{text}</span>
 		</article>
 	{/snippet}
 
 	<section>
 		<h2>Meaning</h2>
-		<div class="grid">
+		<div class="radii">
 			{#each scale as one (one.name)}
-				{@render card(one.name, `var(--${one.name})`, one.px, rows[one.name])}
+				{@render card(one.name, `var(--${one.name})`, one.px, means[one.name])}
 			{/each}
-			{@render card(undefined, '0', 0, bleed)}
+			{@render card('bleed', '0', 0, bleed)}
 		</div>
 	</section>
 
@@ -76,33 +72,40 @@
 </FoundationPage>
 
 <style>
-	.shape {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 16px;
-		padding: 18px;
-		font: 400 28px/32px var(--font-title);
-	}
-	.shape i {
-		width: 112px;
-		height: 64px;
-		background: var(--accent);
-	}
-	.use {
+	/* Two to a row on a phone, and as many as fit beyond it */
+	.radii {
 		display: grid;
-		grid-template-columns: 16px minmax(0, 1fr);
+		grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - 6px), 200px), 1fr));
+		gap: 12px;
+	}
+	.radius {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		min-width: 0;
+		padding: 16px;
+		border-radius: var(--radius-block);
+		background: var(--surface-alt);
+	}
+	.top {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
 		gap: 8px;
+	}
+	.number {
+		font: 400 28px/36px var(--font-title);
+	}
+	/* A square of 56 draws 28, 22, 16 and 8 as they are, and the pill as a quarter of a circle: gray, as the figures of Motion */
+	.corner {
+		flex: none;
+		width: 56px;
+		height: 56px;
+		background: var(--line-strong);
+	}
+	.means {
+		font: 400 15px/20px var(--font-text);
 		color: var(--text-muted);
-	}
-	.use em {
-		display: block;
-		font-style: normal;
-		font-size: 13px;
-		line-height: 18px;
-	}
-	.use.yes {
-		color: var(--text);
 	}
 	.outer {
 		background: var(--surface-alt);
