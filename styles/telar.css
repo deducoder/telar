@@ -618,6 +618,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-sort .it.is-lifted{background:var(--surface-raised);box-shadow:var(--elevation);outline:1px solid var(--line);transform:translateX(6px)}
 /* While a row is dragged the others move to make room for it where it will drop (12 Motion, Arrastre) */
 .t-sort.is-sorting .it:not(.is-lifted){transition:transform var(--motion-base) var(--ease-out)}
+@media (prefers-reduced-motion:reduce){.t-sort.is-sorting .it:not(.is-lifted){transition:none}}
 .t-sort .it.is-ghost{background:none;outline:1px dashed var(--line-strong)}
 .t-sort .it.is-ghost *{visibility:hidden}
 

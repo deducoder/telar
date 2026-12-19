@@ -27,6 +27,9 @@
 	let { items = $bindable(), moveLabel, help, announce, scroller, onreorder }: Props = $props();
 
 	const EDGE = 48;
+	// With less motion the rows change places without sliding, and a row let go is just in its place. Read when it moves: where
+	// there is no matchMedia (a server, jsdom) nothing slides either.
+	const calm = () => typeof matchMedia !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const STEP = 8;
 
 	let dragId = $state<string | null>(null);
@@ -80,6 +83,7 @@
 		const rows = [...(list?.querySelectorAll<HTMLElement>('.it') ?? [])];
 		const was = new Map(rows.map((row) => [row, row.getBoundingClientRect().top]));
 		change();
+		if (calm()) return;
 		void tick().then(() => {
 			for (const [row, top] of was) {
 				const by = top - row.getBoundingClientRect().top;
@@ -158,7 +162,7 @@
 				next.splice(target, 0, item);
 				commit(next, item);
 			}
-			void tick().then(() => land(row, left));
+			if (!calm()) void tick().then(() => land(row, left));
 		};
 		window.addEventListener('pointermove', move);
 		window.addEventListener('pointerup', up);

@@ -120,6 +120,39 @@ describe('Sortable lets go of the row being dragged', () => {
 	}
 });
 
+describe('Sortable with less motion', () => {
+	const animated = (page: Page) => page.evaluate<number>(`[...document.querySelectorAll('.t-sort .it')].flatMap((row) => row.getAnimations()).length`);
+
+	it('changes the places of the others without sliding them, and lets go of a row with no spring', async () => {
+		const page = await openFixture('SortableFixture', { width: 360, height: 760, reducedMotion: true });
+		try {
+			const [one, two] = [await page.rect('.t-sort .it:nth-of-type(1)'), await page.rect('.t-sort .it:nth-of-type(2)')];
+			await take(page, (two.top - one.top) * 1.25);
+			const drawn = await rows(page);
+			expect(drawn[1].transform).not.toBe('');
+			expect(drawn.map((row) => row.duration)).toEqual(['0s', '0s', '0s']);
+			await page.raw.mouse.up();
+			expect(await animated(page)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('moves a row with the keyboard without sliding the rows', async () => {
+		const page = await openFixture('SortableFixture', { reducedMotion: true });
+		try {
+			await page.raw.locator('.t-grip').first().focus();
+			await page.raw.keyboard.press('Space');
+			await page.raw.keyboard.press('ArrowDown');
+			expect(await animated(page)).toBe(0);
+			await page.raw.keyboard.press('Escape');
+			expect(await animated(page)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('Sortable keeps a dragged row inside its list', () => {
 	for (const touch of [true, false]) {
 		it(`stops the row at the top of the first row and the bottom of the last, dragged with ${touch ? 'a finger' : 'the pointer'}`, async () => {
