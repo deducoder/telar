@@ -331,4 +331,15 @@ describe('the change between tabs of TabScreen', () => {
 			await page.close();
 		}
 	}, 60000);
+
+	it('changes the page with no animation in a browser without view transitions', async () => {
+		const page = await open('Inicio', { props: { novt: 'yes' } });
+		try {
+			const { moves: all } = await moves(page, tapTab('Elementos'));
+			expect(all).toEqual([]);
+			expect(await page.raw.evaluate(() => [document.querySelector('#here')!.textContent, document.documentElement.hasAttribute('data-t-change'), document.documentElement.getAttribute('style')])).toEqual(['Estás en Elementos.', false, null]);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });
