@@ -83,7 +83,8 @@ describe('the footer at the end of each page of the manual', () => {
 					const own = document.querySelector('footer[data-manual-foot]')!.getBoundingClientRect();
 					const nav = document.querySelector('nav[aria-label="Documentación"]')!;
 					// The menu, the page and On this page are the columns of one grid: its right edge, inside its margin, is the one of the last
-					const grid = nav.parentElement!;
+					let grid = nav.parentElement!;
+					while (getComputedStyle(grid).display !== 'grid') grid = grid.parentElement!;
 					const right = grid.getBoundingClientRect().right - parseFloat(getComputedStyle(grid).paddingRight);
 					const columns = [...grid.children].map((one) => one.getBoundingClientRect());
 					return { left: Math.round(own.left - nav.getBoundingClientRect().left), right: Math.round(own.right - right), under: columns.every((one) => own.top >= one.bottom) };

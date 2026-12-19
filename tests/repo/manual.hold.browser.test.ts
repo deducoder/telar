@@ -33,7 +33,7 @@ describe('holding the links of the manual', () => {
 		const page = await openManual('components/buttons', { width: 1280, height: 844 });
 		try {
 			const of = (selector: string) => page.raw.locator(selector).evaluateAll((links) => [...new Set(links.map((link) => getComputedStyle(link).getPropertyValue('--t-hold').trim() || 'menu'))]);
-			expect(await of('.t-sidenav a'), 'the menu').toEqual(['none']);
+			expect(await of('.t-contents a'), 'the menu').toEqual(['none']);
 			expect(await of('a.t-topbar-brand'), 'the brand').toEqual(['none']);
 			expect(await of('a.anchor'), 'the link to a section').toEqual(['none']);
 		} finally {
