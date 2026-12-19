@@ -72,6 +72,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: los controles de la app no abrían el menú, pero sí la fila o tarjeta de un elemento, la fila ancha, los enlaces de texto, y un botón de texto a `tel:`, `mailto:` u otro sitio.
   - Después: todo enlace va sin menú, salvo el que lleva `data-hold="menu"`. En una pantalla táctil ninguno se arrastra, para que Safari no lo levante con su placa; con el ratón una fila, una tarjeta o un enlace de texto se sigue arrastrando a otra pestaña.
   - Revisa: lo que se querría copiar o compartir, ofrécelo con un botón; el enlace que de verdad necesite el menú del navegador lleva `data-hold="menu"`.
+- `t-input` de contraseña: los caracteres ocultos se ven como puntos en un iPhone.
+  - Antes: Safari del iPhone toma el punto que oculta cada carácter solo de la fuente del campo; con una que no lo trae, como IBM Plex Sans de Google Fonts, se veían cuadros vacíos.
+  - Después: mientras el campo tiene texto oculto, se escribe en la fuente del sistema, que trae el punto; el placeholder y la contraseña visible siguen en la del texto.
+  - Revisa: nada; si el producto escribe sus campos de contraseña sin `t-input`, dales la misma fuente mientras tienen texto oculto.
 - Una sección abierta sin el teclado enfoca su primer control sin anillo, como una capa, y el anillo aparece con la primera tecla.
   - Antes: abierta desde código, por ejemplo desde la dirección de la página, su primera fila o botón mostraba el anillo de foco; y las filas (`t-dl-row`, `a.t-row`, `t-row--open`, `t-line` con casilla) lo mostraban aunque llevaran `data-quiet`, porque su anillo es una sombra y `data-quiet` solo quitaba el contorno.
   - Después: el primer control lleva `data-quiet` mientras no se presione una tecla, y las filas no dibujan su anillo con `data-quiet`.

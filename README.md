@@ -586,6 +586,8 @@ Textos del producto: `showLabel` y `hideLabel` (el botón de mostrar u ocultar).
 
 Acepta los atributos de un `input`, y `value` se liga con `bind:value`. `error` es lo que está mal, dicho por el producto; se muestra al salir del campo o cuando `submitted` es verdadero.
 
+Los caracteres ocultos se escriben en la fuente del sistema, que trae su punto: Safari del iPhone lo toma solo de la fuente del campo, y la del texto puede no traerlo. El placeholder y la contraseña visible van en la del texto.
+
 ### HeadPill
 
 ```js
