@@ -146,6 +146,27 @@ describe('cards that open fields', () => {
 		}
 	});
 
+	it('with less motion only fade in and out in 120 ms, without moving, and their room changes at once', async () => {
+		const page = await openFixture('OpensFixture', { reducedMotion: true });
+		try {
+			const read = (card: string) =>
+				page.evaluate<{ translate: string; property: string; duration: string; room: string }>(`(() => {
+					const room = getComputedStyle(document.querySelector('${card} .t-opens-fields'));
+					const fields = getComputedStyle(document.querySelector('${card} .t-opens-fields > fieldset'));
+					return { translate: fields.translate, property: fields.transitionProperty, duration: fields.transitionDuration, room: room.transitionDuration };
+				})()`);
+			await page.raw.click('#card .t-choice');
+			for (const one of [await read('#card'), await read('#transfer')]) {
+				expect(one.translate).toBe('none');
+				expect(one.property).toBe('opacity');
+				expect(one.duration).toBe('0.12s');
+				expect(one.room.split(', ').every((part) => part === '0s')).toBe(true);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('open with the motion of Telar, and without it when motion is reduced', async () => {
 		const moving = await openFixture('OpensFixture');
 		const still = await openFixture('OpensFixture', { reducedMotion: true });

@@ -317,7 +317,12 @@ in bands; `--t-shift` its icon */
    hidden once it has closed */
 .t-opens:not(:has(>:is(.t-choice,.t-line) input:checked))>.t-opens-fields{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows var(--motion-fast) var(--ease-in) 80ms,visibility 0s linear calc(var(--motion-fast) + 80ms)}
 .t-opens:not(:has(>:is(.t-choice,.t-line) input:checked))>.t-opens-fields>fieldset{opacity:0;translate:0 -8px;transition:opacity 80ms var(--ease-in),translate 80ms var(--ease-in)}
-@media (prefers-reduced-motion:reduce){.t-opens,.t-opens-fields{transition:none}}
+/* With less motion the room changes at once and the fields only fade, in 120; closed, they are hidden once they have faded */
+@media (prefers-reduced-motion:reduce){
+.t-opens,.t-opens-fields{transition:none}
+.t-opens:not(:has(>:is(.t-choice,.t-line) input:checked))>.t-opens-fields{transition:visibility 0s linear var(--motion-fast)}
+.t-opens-fields>fieldset,.t-opens:not(:has(>:is(.t-choice,.t-line) input:checked))>.t-opens-fields>fieldset{translate:none;transition:opacity var(--motion-fast) linear}
+}
 
 /* Link */
 .t-link{appearance:none;margin:0;padding:0;border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--accent);font:400 16px/24px var(--font-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:transparent;border-radius:4px;transition:color var(--motion-fast) var(--ease-out),text-decoration-color var(--motion-fast) var(--ease-out)}
