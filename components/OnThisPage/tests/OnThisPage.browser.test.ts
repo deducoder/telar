@@ -201,6 +201,49 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		for (const beside of ['', '1']) {
+			it(`says the crumbs of the page before the position once its title is under the top bar, and only the position when it comes back${beside ? ', beside a rail' : ''}`, async () => {
+				const page = await open({ props: { bar: '1', rail: beside, crumbs: '1' } });
+				try {
+					const line = () => page.evaluate<string>(`document.querySelector('.t-tocbar small').textContent`);
+					expect(await line()).toBe('1 de 5');
+					const title = await page.rect('#titulo');
+					// The title is half under the top bar: still in sight
+					await scrollTo(page, title.top - 64 + title.height / 2);
+					await page.raw.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+					expect(await line()).toBe('1 de 5');
+					await scrollTo(page, title.bottom - 64 + 1);
+					await page.raw.waitForFunction(() => document.querySelector('.t-tocbar small')?.textContent === 'Foundations / Radius · 1 de 5');
+					// The crumbs fade in, in the time of the base motion
+					const fade = await page.raw.evaluate(() => {
+						const where = document.querySelector('.t-tocbar small > span')!;
+						const style = getComputedStyle(where);
+						const ms = (time: string) => parseFloat(time) * (time.trim().endsWith('ms') ? 1 : 1000);
+						return [style.animationName !== 'none', ms(style.animationDuration) === ms(getComputedStyle(document.querySelector('.telar')!).getPropertyValue('--motion-base'))];
+					});
+					expect(fade).toEqual([true, true]);
+					await scrollTo(page, 0);
+					await page.raw.waitForFunction(() => document.querySelector('.t-tocbar small')?.textContent === '1 de 5');
+				} finally {
+					await page.close();
+				}
+			});
+		}
+
+		it('brings the crumbs with no fade when the person asks for less motion, and names the sheet with them', async () => {
+			const page = await open({ reducedMotion: true, props: { bar: '1', crumbs: '1' } });
+			try {
+				await scrollTo(page, (await page.rect('#titulo')).bottom);
+				await page.raw.waitForFunction(() => document.querySelector('.t-tocbar small')?.textContent === 'Foundations / Radius · 1 de 5');
+				expect(await page.raw.evaluate(() => getComputedStyle(document.querySelector('.t-tocbar small > span')!).animationName)).toBe('none');
+				await page.raw.locator('.t-tocbar-name').tap();
+				await page.raw.waitForSelector('.t-sheet nav a');
+				expect(await page.raw.textContent('.t-sheet-head span')).toBe('Foundations / Radius');
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('says only the section chosen while the page is on its way to it, forward and back', async () => {
 			const page = await open({ props: { bar: '1', rail: '1' } });
 			try {

@@ -29,6 +29,10 @@
 		pills?: boolean;
 		/** The bar with the rail of the sections beside it, which already lists them: its name opens nothing and its arrows go from one section to the next. */
 		rail?: boolean;
+		/** The crumbs of the page ("Foundations / Radius"): the bar says them before the position once the title of the page has gone under the top bar, and the sheet under its title. */
+		where?: string;
+		/** The `id` of the title of the page, whose leaving brings the crumbs. */
+		title?: string;
 		/** The position among the sections, sub-sections counted ("5 de 10"). The bar needs it. */
 		position?: (n: number, total: number) => string;
 		/** The names of the arrows of the bar. */
@@ -40,15 +44,16 @@
 		current?: string;
 	}
 
-	let { sections, label, closeLabel, compact = false, progress = false, rail = false, pills = false, position, previousLabel, nextLabel, address = true, current = $bindable() }: Props = $props();
+	let { sections, label, closeLabel, compact = false, progress = false, rail = false, where, title, pills = false, position, previousLabel, nextLabel, address = true, current = $bindable() }: Props = $props();
 
 	const LIST = 'M120-200v-80h720v80H120Zm0-240v-80h720v80H120Zm0-240v-80h720v80H120Z';
 	const CHEVRON = 'M480-345 240-585l56-56 184 184 184-184 56 56-240 240Z';
 	const CHEVRON_UP = 'M480-528 296-344l-56-56 240-240 240 240-56 56-184-184Z';
 
 	let open = $state(false);
-	let nameButton = $state<HTMLButtonElement>();
 	let bar = $state<HTMLElement>();
+	/** The variant opens its sections in a sheet: the row, and the bar with no rail beside it. */
+	const sheeted = $derived(!pills && (progress ? !rail && sections.length > 1 : compact));
 
 	// What was open belongs to the variant and to the list it was opened with: another one starts closed
 	const shape = $derived(`${progress} ${rail} ${compact} ${sections.length > 1}`);
@@ -104,11 +109,30 @@
 	let nearest = Infinity;
 	const AWAY = 48;
 
+	/** Whether the title of the page has gone under what covers the top of the page, the bar that the bar of the sections sticks under. */
+	let away = $state(false);
+	function measureTitle(box: HTMLElement | undefined) {
+		// Only the bar with crumbs says anything about the title: nothing else measures it
+		const head = progress && where && title ? target(title) : null;
+		if (!head || !bar) return void (away = false);
+		// What covers the top is where the bar sticks: the `top` of the first of it or its wrappers that sticks
+		let covered = 0;
+		for (let one: HTMLElement | null = bar; one && one !== box; one = one.parentElement) {
+			const style = getComputedStyle(one);
+			if (style.position === 'sticky') {
+				covered = parseFloat(style.top) || 0;
+				break;
+			}
+		}
+		away = head.getBoundingClientRect().bottom <= edge(box) + covered;
+	}
+
 	/** Marks the section that is on screen, from where the headings are now. */
 	function follow() {
 		const found = sections.map((one) => ({ one, node: target(one.id) })).filter((entry): entry is { one: PageSection; node: HTMLElement } => entry.node !== null);
 		if (found.length === 0) return;
 		const box = boxOf(found[0].node);
+		measureTitle(box);
 		const starts = found.map(({ node }) => start(node, box));
 		const [gone, shown, whole] = box ? [box.scrollTop, box.clientHeight, box.scrollHeight] : [window.scrollY, window.innerHeight, document.documentElement.scrollHeight];
 		const atEnd = gone > 0 && shown + gone >= whole - 1;
@@ -153,7 +177,7 @@
 			chosen = id;
 			nearest = Infinity;
 		}
-		if (compact || (progress && !rail)) {
+		if (sheeted) {
 			// The sheet leaves and gives the focus back to the row before the page moves, or that focus would pull the page back
 			open = false;
 			await tick();
@@ -168,7 +192,7 @@
 		const held = document.activeElement === pressed;
 		jump(id);
 		await tick();
-		if (held && pressed.disabled) Array.from(bar?.querySelectorAll<HTMLButtonElement>('.t-tocbar-line > button.t-iconbtn') ?? []).find((one) => one !== pressed)?.focus({ preventScroll: true });
+		if (held && pressed.disabled) pressed.parentElement?.querySelector<HTMLButtonElement>('button.t-iconbtn:not(:disabled)')?.focus({ preventScroll: true });
 	}
 
 	$effect(() => {
@@ -219,6 +243,11 @@
 	</nav>
 {/snippet}
 
+<!-- The section on screen and where it is: its crumbs once the title of the page has gone, and its position -->
+{#snippet name()}
+	<span><b>{marked.title}</b><small>{#if where && away}<span>{where}{' · '}</span>{/if}{position?.(at + 1, sections.length)}</small></span>
+{/snippet}
+
 {#snippet arrow(path: string, name: string | undefined, to: PageSection | undefined)}
 	<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label={name} disabled={!to} onclick={(event) => to && step(to.id, event.currentTarget)}>
 		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>
@@ -239,7 +268,7 @@
 		<nav class="t-tocbar" aria-label={label} bind:this={bar}>
 			<div class="t-tocbar-line">
 				{#if rail}
-					<div class="t-tocbar-name"><span><b>{marked.title}</b><small>{position?.(at + 1, sections.length)}</small></span></div>
+					<div class="t-tocbar-name">{@render name()}</div>
 					{@render arrow(CHEVRON_UP, previousLabel, sections[at - 1])}
 					{@render arrow(CHEVRON, nextLabel, sections[at + 1])}
 				{:else}
@@ -248,14 +277,13 @@
 						type="button"
 						class="t-tocbar-name"
 						aria-haspopup="dialog"
-						bind:this={nameButton}
 						onclick={(event) => {
 							// Safari does not focus a button that is clicked, and the sheet gives the focus back to it
 							event.currentTarget.focus({ preventScroll: true });
 							open = true;
 						}}
 					>
-						<span><b>{marked.title}</b><small>{position?.(at + 1, sections.length)}</small></span>
+						{@render name()}
 					</button>
 				{/if}
 			</div>
@@ -263,11 +291,6 @@
 				{#each sections as one, index (one.id)}<i class:is-on={index <= at}></i>{/each}
 			</div>
 		</nav>
-		{#if !rail}
-			<Sheet bind:open title={label} {closeLabel}>
-				{@render list(true)}
-			</Sheet>
-		{/if}
 	{:else if marked}
 		<!-- With one section there is nowhere to go: only its name -->
 		<nav class="t-tocbar" aria-label={label}>
@@ -280,9 +303,11 @@
 		<span>{label}{#if marked}<b>{marked.title}</b>{/if}</span>
 		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHEVRON} /></svg>
 	</button>
-	<Sheet bind:open title={label} {closeLabel}>
-		{@render list(true)}
-	</Sheet>
 {:else}
 	{@render list(false)}
+{/if}
+{#if sheeted}
+	<Sheet bind:open title={label} subtitle={progress ? where : undefined} {closeLabel}>
+		{@render list(true)}
+	</Sheet>
 {/if}

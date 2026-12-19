@@ -20,6 +20,10 @@ interface Props {
     pills?: boolean;
     /** The bar with the rail of the sections beside it, which already lists them: its name opens nothing and its arrows go from one section to the next. */
     rail?: boolean;
+    /** The crumbs of the page ("Foundations / Radius"): the bar says them before the position once the title of the page has gone under the top bar, and the sheet under its title. */
+    where?: string;
+    /** The `id` of the title of the page, whose leaving brings the crumbs. */
+    title?: string;
     /** The position among the sections, sub-sections counted ("5 de 10"). The bar needs it. */
     position?: (n: number, total: number) => string;
     /** The names of the arrows of the bar. */

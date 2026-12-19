@@ -1630,9 +1630,11 @@ button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) 12%,transpa
 .t-tocbar-segs{display:flex;gap:3px;padding:0 16px 6px}
 .t-tocbar-segs>i{flex:1;height:3px;border-radius:var(--radius-pill);background:var(--line)}
 .t-tocbar-segs>i.is-on{background:var(--accent)}
+/* The crumbs of the page come in once its title has gone under the top bar, with no motion for whoever asks for less */
+.t-tocbar-name small>span{animation:t-page-in var(--motion-base) var(--ease-out)}
+@media (prefers-reduced-motion:reduce){.t-tocbar-name small>span{animation:none}}
 /* The button of the name stands for the whole bar: a tap anywhere on it, its segments too, opens the sections */
 button.t-tocbar-name::after{content:"";position:absolute;inset:0}
-/* Its list opens right under it, over the page, with no sheet and no veil */
 
 /* Command palette: its field and its results are two pieces that float at the top of the dimmed page. What holds them draws
    nothing and takes no touch, so a touch around them, between them too, is a touch on the veil */

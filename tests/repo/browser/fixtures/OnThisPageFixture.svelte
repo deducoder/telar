@@ -4,9 +4,10 @@
 
 	// `compact` is the row of a phone; `late` gives the list when the headings arrive, as the manual does once it has read them
 	// `bar` is the variant with progress, under the same header as the row; with `rail` it is the bar beside the rail, with its arrows
+	// `crumbs` puts the title of the page over the bar and gives the bar its crumbs and that title
 	// `boxed` puts the sections in a box of 300 that scrolls on its own, with the bar over it, in a page that scrolls too
 	// `pills` is the row of pills that stays at the top of the page, with names long enough for the row to slide
-	let { theme = 'light', compact = '', late = '', bar = '', rail = '', boxed = '', pills = '' }: { theme?: string; compact?: string; late?: string; bar?: string; rail?: string; boxed?: string; pills?: string } = $props();
+	let { theme = 'light', compact = '', late = '', bar = '', rail = '', crumbs = '', boxed = '', pills = '' }: { theme?: string; compact?: string; late?: string; bar?: string; rail?: string; crumbs?: string; boxed?: string; pills?: string } = $props();
 	const long = [
 		{ id: 'destacados', title: 'Destacados' },
 		{ id: 'uno', title: 'Sección uno' },
@@ -67,7 +68,8 @@
 		</div>
 		<div style="height:900px"></div>
 	{:else if bar === '1'}
-		<div style="position:sticky;top:64px;z-index:1"><OnThisPage sections={drawn ? sections : []} label="En esta página" closeLabel="Cerrar" progress rail={rail === '1'} {position} previousLabel="Sección anterior" nextLabel="Sección siguiente" /></div>
+		{#if crumbs === '1'}<h1 id="titulo" style="margin:0;padding:16px;font:400 36px/44px var(--font-title)">Radius</h1>{/if}
+		<div style="position:sticky;top:64px;z-index:1"><OnThisPage sections={drawn ? sections : []} label="En esta página" closeLabel="Cerrar" progress rail={rail === '1'} where={crumbs === '1' ? 'Foundations / Radius' : undefined} title={crumbs === '1' ? 'titulo' : undefined} {position} previousLabel="Sección anterior" nextLabel="Sección siguiente" /></div>
 	{:else if compact === '1'}
 		<div style="position:sticky;top:64px;z-index:1;padding:8px 16px;background:var(--surface)"><OnThisPage sections={drawn ? sections : []} label="En esta página" closeLabel="Cerrar" compact /></div>
 	{:else}
