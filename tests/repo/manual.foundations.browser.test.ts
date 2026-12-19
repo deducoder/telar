@@ -203,11 +203,11 @@ describe('Space', () => {
 describe('Radius', () => {
 	const corner = (name: string) => `getComputedStyle(${name}).borderTopLeftRadius`;
 
-	it('lists every radius with its token, its value and the live value of that token', async () => {
+	it('lists every radius with its value and the live value of its token', async () => {
 		const page = await read('radius', 'dark');
 		try {
-			const rows = await page.raw.$$eval('article[data-radius]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.radius!, token: row.querySelector('code')!.textContent!, value: row.querySelector('[data-value]')!.textContent!.trim() })));
-			expect(rows.map((row) => row.name)).toEqual(radii(tokens).map((one) => one.name));
+			const rows = await page.raw.$$eval('article[data-radius]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.radius!, value: row.querySelector('[data-value]')!.textContent!.trim() })));
+			expect(rows.map((row) => row.name)).toEqual([...radii(tokens).map((one) => one.name), 'bleed']);
 			const live = await page.raw.evaluate((names) => {
 				const probe = document.createElement('i');
 				document.querySelector('.telar')!.append(probe);
@@ -220,10 +220,9 @@ describe('Radius', () => {
 				}
 				probe.remove();
 				return out;
-			}, rows.map((row) => row.name));
+			}, radii(tokens).map((one) => one.name));
 			for (const one of radii(tokens)) {
 				const row = rows.find((found) => found.name === one.name)!;
-				expect(row.token).toBe(`--${one.name}`);
 				expect(row.value).toBe(String(one.px));
 				expect(live[one.name]).toBe(one.value);
 			}
@@ -233,22 +232,39 @@ describe('Radius', () => {
 	}, 60000);
 
 	for (const mode of modes) {
-		it(`nests a piece in another with the radius outside minus the margin, opened in ${mode}`, async () => {
+		it(`nests a piece in another with the radius outside minus the margin, on cards drawn in gray, opened in ${mode}`, async () => {
 			const page = await read('radius', mode);
 			try {
-				const found = await page.raw.$$eval('[data-example="nesting"][data-panel] [data-outer]', (nodes) =>
-					nodes.map((node) => {
+				const found = await page.raw.$$eval('main article[data-nest]', (nodes) => {
+					// The grays of the figures of Motion, as this mode paints them
+					const paint = (value: string) => {
+						const probe = document.createElement('i');
+						probe.style.background = value;
+						nodes[0].append(probe);
+						const color = getComputedStyle(probe).backgroundColor;
+						probe.remove();
+						return color;
+					};
+					const [line, strong] = [paint('var(--line)'), paint('var(--line-strong)')];
+					return nodes.map((node) => {
+						const outer = node.querySelector('[data-outer]')!;
 						const inner = node.querySelector('[data-inner]')!;
-						return { mode: (node.closest('[data-panel]') as HTMLElement).dataset.panel!, outer: parseFloat(getComputedStyle(node).borderTopLeftRadius), inner: parseFloat(getComputedStyle(inner).borderTopLeftRadius), margin: parseFloat(getComputedStyle(node).paddingTop), asked: (node as HTMLElement).dataset.outer! };
-					})
-				);
-				expect(found.map((one) => one.mode)).toEqual([mode, mode, mode]);
-				for (const one of found) {
-					const expected = nested(tokens, one.asked, one.margin);
-					expect(one.inner, `${one.mode} ${one.asked} ${one.margin}`).toBe(expected.px);
-				}
+						return {
+							asked: (outer as HTMLElement).dataset.outer!,
+							outer: parseFloat(getComputedStyle(outer).borderTopLeftRadius),
+							inner: parseFloat(getComputedStyle(inner).borderTopLeftRadius),
+							margin: parseFloat(getComputedStyle(outer).paddingTop),
+							gray: getComputedStyle(outer).backgroundColor === line && getComputedStyle(inner).backgroundColor === strong,
+							sum: node.querySelector('[data-sum]')!.textContent!.trim(),
+							result: node.querySelector('[data-result]')!.textContent!.trim(),
+							framed: node.closest('[data-example]') !== null
+						};
+					});
+				});
+				for (const one of found) expect(one.inner, `${one.asked} ${one.margin}`).toBe(nested(tokens, one.asked, one.margin).px);
 				// 28 - 6 = 22 and 16 - 8 = 8 run parallel; 28 - 16 = 12 is not in the scale and takes 16
-				expect(found.slice(0, 3).map((one) => [one.outer, one.margin, one.inner])).toEqual([[28, 6, 22], [16, 8, 8], [28, 16, 16]]);
+				expect(found.map((one) => [one.outer, one.margin, one.inner, one.gray, one.framed])).toEqual([[28, 6, 22, true, false], [16, 8, 8, true, false], [28, 16, 16, true, false]]);
+				expect(found.map((one) => [one.sum, one.result])).toEqual([['28 − 6', '22 · tarjeta con foto'], ['16 − 8', '8 · fila con miniatura'], ['28 − 16', '12 no existe: se usa 16']]);
 			} finally {
 				await page.close();
 			}

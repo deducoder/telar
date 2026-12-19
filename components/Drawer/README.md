@@ -20,6 +20,7 @@ Lo que está detrás de la página en un teléfono, como el contenido de un siti
 ## Internal pieces
 
 - `Layer`: fija la página donde estaba, atrapa el foco, cierra con Escape y regresa el foco a quien la abrió
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 
 ## Tests
 

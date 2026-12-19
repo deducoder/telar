@@ -176,27 +176,43 @@ describe('the breakpoints and the centered cases of Layout (TELAR-280)', () => {
 
 describe('the radii of Radius (TELAR-280)', () => {
 	for (const mode of modes) {
-		it(`shows each radius and the 0 on one card, with its shape, its number, what it means and where yes and where not (${mode})`, async () => {
+		it(`shows each radius and the 0 on one card with its number, what it is for and its corner at its real size in gray, and nothing more (${mode})`, async () => {
 			const page = await read('radius', mode);
 			try {
-				const cards = await page.raw.$$eval('main article[data-radius], main article[data-bleed]', (nodes) =>
-					nodes.map((node) => ({
-						token: node.querySelector('code')!.textContent!.trim(),
-						shape: getComputedStyle(node.querySelector('.shape i')!).borderTopLeftRadius,
-						number: node.querySelector('[data-value]')!.textContent!.trim(),
-						means: node.querySelector('[data-means]')!.textContent!.trim().length,
-						yes: node.querySelector('[data-yes]')!.textContent!.trim(),
-						no: node.querySelector('[data-no]')!.textContent!.trim()
-					}))
-				);
+				const cards = await page.raw.$$eval('main article[data-radius]', (nodes) => {
+					// The gray of the figures of Motion, as this mode paints it
+					const probe = document.createElement('i');
+					probe.style.background = 'var(--line-strong)';
+					nodes[0].append(probe);
+					const gray = getComputedStyle(probe).backgroundColor;
+					probe.remove();
+					return nodes.map((node) => {
+						const corner = node.querySelector('[data-corner]')!;
+						const box = node.getBoundingClientRect();
+						return {
+							number: node.querySelector('[data-value]')!.textContent!.trim(),
+							means: node.querySelector('[data-means]')!.textContent!.trim(),
+							text: node.textContent!.replace(/\s+/g, ' ').trim(),
+							corner: [getComputedStyle(corner).borderTopLeftRadius, corner.getBoundingClientRect().width, corner.getBoundingClientRect().height],
+							gray: getComputedStyle(corner).backgroundColor === gray,
+							row: Math.round(box.top),
+							code: node.querySelectorAll('code').length
+						};
+					});
+				});
 				const wanted = radii(tokens);
-				expect(cards.map((card) => [card.token, card.shape, card.number])).toEqual([...wanted.map((one) => [`--${one.name}`, one.value, String(one.px)]), ['0', '0px', '0']]);
+				expect(cards.map((card) => card.number)).toEqual([...wanted.map((one) => String(one.px)), '0']);
+				expect(cards.map((card) => card.corner)).toEqual([...wanted.map((one) => [one.value, 56, 56]), ['0px', 56, 56]]);
 				for (const card of cards) {
-					expect(Math.min(card.means, card.yes.length, card.no.length), card.token).toBeGreaterThan(10);
-					expect(card.yes).toMatch(/^✓Úsalo en /);
-					expect(card.no).toMatch(/^✕Nunca en /);
+					expect(card.gray, card.number).toBe(true);
+					expect(card.means.length, card.number).toBeGreaterThan(10);
+					// Its number and what it is for, and nothing more: no token, no use and no never
+					expect(card.text, card.number).toBe(`${card.number} ${card.means}`);
+					expect(card.code, card.number).toBe(0);
 				}
-				expect(cards[0].yes).toContain('botones de icono, pastillas, segmentos, switch');
+				expect(cards[0].means).toBe('Se toca, o es una barra de una sola altura.');
+				// Two to a row on a phone
+				expect(cards.map((card) => card.row).filter((row, index, all) => all.indexOf(row) === index)).toHaveLength(3);
 				expect(await page.raw.locator('main table, main [data-example="five"]').count()).toBe(0);
 			} finally {
 				await page.close();

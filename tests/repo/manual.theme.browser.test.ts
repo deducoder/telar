@@ -18,7 +18,6 @@ const framed = [
 	['iconography', 1],
 	['layout', 3],
 	['motion', 2],
-	['radius', 1],
 	['screen-flows', 13],
 	['screens-and-order', 2],
 	['space', 2],
