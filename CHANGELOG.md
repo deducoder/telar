@@ -32,6 +32,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `Toast`, `RemovedPlace` y `Disclosure`: se transforman sin rebote y sin escalar ni cortar su texto.
+  - Antes: el ícono del toast rebotaba con `--spring` y el toast crecía desde 80 %; el lugar de lo quitado se hundía a 0.96, Deshacer entraba con `--spring` (en una tarjeta crecía desde 0.92) y lo que regresaba subía con rebote; el borde de una sección que se pliega cortaba lo que guarda y se cerraba en el mismo tiempo y curva con que se abría. Varios de sus tiempos estaban escritos a mano.
+  - Después: el ícono del toast crece a su tamaño sin rebote y nada del toast se escala; al irse solo se va por donde llegó, más rápido. El lugar de lo quitado ya no se hunde, Deshacer entra y se va deslizándose 8, también en una tarjeta, y lo que regresa solo se enciende. Lo que guarda una sección que se pliega llega entero cuando el borde ya pasó, bajando 8, y se cierra en 150 ms con `--ease-in`, desvaneciéndose primero. Todos sus tiempos son tokens de movimiento.
+  - Revisa: una prueba propia que espere el rebote, el escalado o los tiempos de antes de estas piezas.
 - `Dialog`, `CommandPalette` y `Layer` con `motion="panel"`: lo que llega subiendo se va por el mismo camino.
   - Antes: el diálogo, la paleta de comandos y la hoja de escritorio llegaban subiendo 8 px, pero se iban solo desvaneciéndose, en 200 ms, igual que su velo.
   - Después: se van bajando 8 px mientras se desvanecen, más rápido que al llegar, en 150 ms con `--ease-in`, y su velo sale en el mismo tiempo; con menos movimiento siguen siendo un fundido de 120 ms.
