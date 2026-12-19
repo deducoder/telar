@@ -59,4 +59,53 @@ describe('a list of contents beside a page', () => {
 			await page.close();
 		}
 	});
+
+	it('marks the open page in a pill of the accent, veils a page under the pointer and pressed, and wraps a long name', async () => {
+		const page = await openFixture('ContentsFixture');
+		try {
+			const seen = await page.raw.evaluate(() => {
+				const tone = (value: string) => {
+					const probe = document.getElementById('page')!.appendChild(document.createElement('i'));
+					probe.style.color = value;
+					const color = getComputedStyle(probe).color;
+					probe.remove();
+					return color;
+				};
+				const current = document.querySelector<HTMLElement>('#page a[aria-current="page"]')!;
+				const other = document.querySelector<HTMLElement>('#page a[href="#neutrals"]')!;
+				const long = document.querySelector<HTMLElement>('#page a[href="#long"]')!;
+				const look = getComputedStyle(current);
+				const back = () => getComputedStyle(other).backgroundColor;
+				const rest = back();
+				other.classList.add('is-hover');
+				const hover = back();
+				other.classList.replace('is-hover', 'is-active');
+				const pressed = back();
+				const veil = (n: number) => {
+					const probe = document.getElementById('page')!.appendChild(document.createElement('i'));
+					probe.style.backgroundColor = `color-mix(in srgb,var(--text) ${n}%,transparent)`;
+					const color = getComputedStyle(probe).backgroundColor;
+					probe.remove();
+					return color;
+				};
+				return {
+					current: [look.backgroundColor, look.color, look.borderTopLeftRadius],
+					wanted: [getComputedStyle(Object.assign(document.getElementById('page')!.appendChild(document.createElement('i')), { style: 'background:var(--accent-tint)' })).backgroundColor, tone('var(--accent)')],
+					rest,
+					hover,
+					pressed,
+					veils: [veil(6), veil(12)],
+					long: [Math.round(long.getBoundingClientRect().height), getComputedStyle(long).whiteSpace, getComputedStyle(long).textOverflow]
+				};
+			});
+			expect(seen.current.slice(0, 2)).toEqual(seen.wanted);
+			expect(parseFloat(seen.current[2])).toBeGreaterThanOrEqual(999);
+			expect(seen.rest).toBe('rgba(0, 0, 0, 0)');
+			expect([seen.hover, seen.pressed]).toEqual(seen.veils);
+			expect(seen.long[0]).toBeGreaterThanOrEqual(36 + 22 - 1);
+			expect(seen.long.slice(1)).toEqual(['normal', 'clip']);
+		} finally {
+			await page.close();
+		}
+	});
 });
