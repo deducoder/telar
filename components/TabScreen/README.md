@@ -38,4 +38,4 @@ El marco de una pantalla de pestaña: la cabecera arriba, el contenido en una co
 |---|---|
 | `tests/TabScreen.svelte.test.ts` | el cuerpo con la cabecera, la barra de resumen y la barra de pestañas, en ese orden, crear en la cabecera y la flecha atrás sobre el título (jsdom) |
 | `tests/TabScreen.browser.test.ts` | el mismo marco y el mismo espacio de abajo que las clases solas, con lista larga, barra de resumen y una sola cosa, y la flecha atrás arriba con el título 12 debajo a 390; lo que toma el foco al pie queda arriba de la barra de pestañas o de la de resumen, con su línea de error a la vista |
-| `tests/TabScreen.page-change.browser.test.ts` | el cambio de pestaña con `changePage`: la página sale hacia el lado contrario y la nueva llega 24 desde el lado de la pestaña tocada, sin encimarse |
+| `tests/TabScreen.page-change.browser.test.ts` | el cambio de pestaña con `changePage`: la página sale hacia el lado contrario y la nueva llega 24 desde el lado de la pestaña tocada, sin encimarse; la barra se queda quieta y su marca se desliza |

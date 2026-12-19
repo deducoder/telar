@@ -122,4 +122,25 @@ describe('the change between tabs of TabScreen', () => {
 			}
 		}, 60000);
 	}
+
+	it('keeps the tab bar still while its mark slides to the new tab, as when the page does not change', async () => {
+		const page = await open('Inicio');
+		try {
+			const { moves: all } = await moves(page, tapTab('Cuenta'));
+			// The bar is the new one from the first frame: no move, no fade
+			expect(all.filter((one) => one.pseudo.endsWith('(t-tabbar)')).map((one) => one.duration)).toEqual(expect.arrayContaining([0]));
+			expect(all.filter((one) => one.pseudo.endsWith('(t-tabbar)') && one.duration > 0)).toEqual([]);
+			// Its mark slides live, both edges toward the new tab
+			const sliding = await page.raw.evaluate(() =>
+				document
+					.querySelector('.t-tabbar-ind')!
+					.getAnimations()
+					.map((one) => (one as CSSTransition).transitionProperty)
+					.sort()
+			);
+			expect(sliding).toEqual(['--t-l', '--t-r']);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });
