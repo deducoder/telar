@@ -702,6 +702,8 @@ Textos del producto: `moveLabel`, `help`, `announce` (una función que arma la f
 
 Arrastre con el puntero en el asa (`Grip`), o con el teclado: Espacio levanta la fila, las flechas la mueven, Espacio o Enter la sueltan y Escape la devuelve a su lugar. `onreorder` recibe la lista nueva. Con un solo elemento no hay manija ni ayuda.
 
+Mientras se arrastra, los demás elementos se recorren para abrirle espacio donde caerá (`is-sorting` en `t-sort`, `--motion-base` con `--ease-out`), sin línea; al soltarlo llega a ese espacio con `--spring` en `--motion-slide`, también si se suelta en su mismo lugar. Con el teclado, las filas que cambian de lugar se deslizan igual, sin resorte. Con movimiento reducido cambian de lugar sin deslizarse.
+
 ### SortableLinks
 
 ```js

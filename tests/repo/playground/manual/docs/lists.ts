@@ -148,7 +148,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Sortable",
 			blocks: [
-				{ type: 'text', text: "Se ordena con el asa. El elemento que se arrastra sube al nivel 2 y una línea de acento marca dónde cae." },
+				{ type: 'text', text: "Se ordena con el asa. El elemento que se arrastra sube al nivel 2 y los demás se recorren para abrirle espacio donde caerá (--motion-base, ease-out); al soltarlo llega a ese espacio con --spring. Con el teclado las filas también se deslizan; con menos movimiento cambian de lugar sin deslizarse." },
 				{ type: 'demo', id: "sortable", piece: "Sortable" },
 			]
 		},

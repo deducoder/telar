@@ -32,6 +32,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `Sortable`: los demás elementos abren espacio al que se arrastra.
+  - Antes: una línea de acento (`.drop`) marcaba dónde caería, y al soltar o al moverlo con las flechas todo cambiaba de lugar de golpe.
+  - Después: mientras se arrastra, los demás se recorren para abrirle espacio donde caerá (`is-sorting`, `--motion-base`, `--ease-out`); al soltarlo llega a ese espacio con `--spring`, también si se suelta en su mismo lugar. Con el teclado las filas también se deslizan. Con movimiento reducido cambian de lugar sin deslizarse.
+  - Revisa: el CSS propio sobre `.t-sort .drop`, que ya no se dibuja.
 - `ActionSheet`, `Toast` y `CropFrame`: se sueltan como la hoja.
   - Antes: la hoja de acciones soltada sin cerrarse regresaba con `--ease-out`; el toast arrastrado hacia arriba se encogía con su texto hasta 60 %, al quitarse seguía encogiéndose hasta 40 % con `--ease-out`, y al regresar crecía con el resorte; la foto que se encuadra no pasaba del borde de su círculo.
   - Después: la hoja de acciones regresa con `--spring` en `--motion-slide`. El toast no se encoge, solo se aclara hasta 50 %; al quitarse se va acelerando, con `--ease-in`, y al regresar solo su lugar usa el resorte: su color vuelve con `--ease-out`. La foto que se encuadra se resiste a un cuarto más allá del borde y, al soltarla, se acomoda con `--spring` (`is-settling`). Con movimiento reducido ninguno rebota.
