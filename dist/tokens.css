@@ -79,6 +79,8 @@
   --toast-info:4s;
   --toast-error:5s;
   --press-scale:0.97;
+  --motion-pulse:1600ms;
+  --motion-spin:800ms;
   --ease-slide:cubic-bezier(.45,0,.4,1);
   --motion-carousel:800ms;
   --motion-menu-in:440ms;

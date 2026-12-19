@@ -811,7 +811,7 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 .t-screen-body>.t-empty:last-child{margin-block:auto}
 @media (max-height:551px){.t-screen-body>.t-empty{padding-block:16px}.t-screen-body>.t-empty>.t-ico{display:none}}
 @keyframes t-pulse{0%,100%{opacity:1}50%{opacity:.55}}
-.t-skel{display:block;background:color-mix(in srgb,var(--text) 5%,transparent);border-radius:var(--radius-card);animation:t-pulse 1.6s var(--ease-fold) infinite}
+.t-skel{display:block;background:color-mix(in srgb,var(--text) 5%,transparent);border-radius:var(--radius-card);animation:t-pulse var(--motion-pulse) var(--ease-fold) infinite}
 .t-skel--line{height:12px;border-radius:999px}
 .t-meter{display:flex;flex-direction:column;gap:8px;font:400 14px/20px var(--font-text)}
 .t-meter>span:first-child{display:flex;justify-content:space-between}
@@ -1275,7 +1275,7 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-detail-price b{font:500 24px/32px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text)}
 .t-detail-price s{font:400 15px/22px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text-muted);text-decoration:line-through}
 /* Busy button (canvas v147) */
-.t-spin{width:20px;height:20px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:t-spin .8s linear infinite}
+.t-spin{width:20px;height:20px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:t-spin var(--motion-spin) linear infinite}
 @keyframes t-spin{to{transform:rotate(360deg)}}
 .t-btn.is-busy,.t-iconbtn.is-busy{cursor:default;pointer-events:none}
 /* Round upload (canvas v147) */
