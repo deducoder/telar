@@ -196,7 +196,7 @@
 		if (part === 'veil' && from) return { duration: 0 };
 		const rises = !from && (motion === 'panel' || wide);
 		const sheetExit = !entering && !from && !rises;
-		const name = sheetExit ? 'exit' : rises ? (entering ? 'base' : 'fast') : !entering ? 'base' : 'slide';
+		const name = entering ? (rises ? 'base' : 'slide') : sheetExit ? 'exit' : rises ? 'fast' : 'base';
 		const duration = milliseconds(token(node, `--motion-${name}`));
 		const curve = easing(token(node, entering ? '--ease-out' : sheetExit ? '--ease-exit' : '--ease-in'));
 		if (calm || part === 'veil') {

@@ -22,8 +22,13 @@ const frames = (option: string, card: string) => `(async () => {
 	return seen;
 })()`;
 type Frame = { height: number; fieldsTop: number; fieldsBottom: number; top: number; bottom: number; opacity: number };
-const hidden = (card: string) => `(() => { const f = document.querySelector('${card} .t-opens-fields'); const s = getComputedStyle(f); return (s.display === 'none' || s.visibility === 'hidden') && f.getBoundingClientRect().height === 0; })()`;
-const accent = `(() => { const e = document.createElement('i'); e.style.color = 'var(--accent)'; document.querySelector('.telar').append(e); const c = getComputedStyle(e).color; e.remove(); return c; })()`;
+const hidden = (card: string) => `(() => { const f = document.querySelector('${card} .t-opens-fields'); const s = getComputedStyle(f); return s.visibility === 'hidden' && f.getBoundingClientRect().height === 0; })()`;
+// Reads a value of the page as the browser computes it, on a probe inside .telar
+const computed = (property: string, value: string) =>
+	`(() => { const e = document.createElement('i'); e.style.${property} = '${value}'; document.querySelector('.telar').append(e); const c = getComputedStyle(e).${property}; e.remove(); return c; })()`;
+const accent = computed('color', 'var(--accent)');
+// Waits until nothing of the page is moving
+const settled = (page: Awaited<ReturnType<typeof openFixture>>) => page.raw.waitForFunction(() => document.querySelector('.telar')!.getAnimations({ subtree: true }).length === 0);
 
 describe('the fields a chosen option opens', () => {
 	it('stay closed and unsent until the option is chosen, then show inside its card, which grows with one accent border', async () => {
@@ -33,7 +38,7 @@ describe('the fields a chosen option opens', () => {
 			expect(await page.evaluate<boolean>(hidden('#card'))).toBe(true);
 			expect(await page.evaluate<string[]>(sent)).not.toContain('number');
 			await page.raw.click('#card .t-choice');
-			await page.raw.waitForTimeout(600);
+			await settled(page);
 			const card = await page.rect('#card');
 			expect(card.height).toBeGreaterThan(closed.height + 40);
 			expect(inside(card, await page.rect('#number'))).toBe(true);
@@ -51,7 +56,7 @@ describe('the fields a chosen option opens', () => {
 		try {
 			await page.raw.click('#card .t-choice');
 			await page.raw.click('#transfer .t-choice');
-			await page.raw.waitForTimeout(600);
+			await settled(page);
 			expect(await page.evaluate<boolean>(hidden('#card'))).toBe(true);
 			expect(inside(await page.rect('#transfer'), await page.rect('#clabe'))).toBe(true);
 			const keys = await page.evaluate<string[]>(sent);
@@ -71,7 +76,7 @@ describe('the fields a switch opens', () => {
 		try {
 			expect(await page.evaluate<string[]>(sent)).not.toContain('rfc');
 			await page.raw.click('#invoice .t-switch');
-			await page.raw.waitForTimeout(600);
+			await settled(page);
 			const line = await page.rect('#invoice > .t-line');
 			const field = await page.rect('#rfc');
 			expect(inside(await page.rect('#invoice'), field)).toBe(true);
@@ -111,7 +116,7 @@ describe('cards that open fields', () => {
 		const page = await openFixture('OpensFixture');
 		try {
 			await page.raw.click('#transfer .t-choice');
-			await page.raw.waitForTimeout(600);
+			await settled(page);
 			const open = (await page.rect('#transfer')).height;
 			const seen = (await page.raw.evaluate(frames('#card .t-choice', '#transfer'))) as Frame[];
 			const closed = seen.at(-1)!.height;
@@ -161,7 +166,7 @@ describe('cards that open fields', () => {
 		const page = await openFixture('OpensFixture');
 		try {
 			await page.raw.click('#card .t-choice');
-			await page.raw.waitForTimeout(600);
+			await settled(page);
 			const gaps = await page.evaluate<number[]>(`(() => {
 				const fields = document.querySelector('#card .t-opens-fields > fieldset');
 				const outer = fields.getBoundingClientRect();
@@ -215,7 +220,7 @@ describe('cards that open fields', () => {
 			// Read with the option chosen: the fields of a closed card carry the motion they close with
 			for (const page of [moving, still]) await page.raw.click('#card .t-choice');
 			const duration = (page: typeof moving) => page.evaluate<string>(`getComputedStyle(document.querySelector('#card .t-opens-fields')).transitionDuration`);
-			const base = await moving.evaluate<string>(`(() => { const e = document.createElement('i'); e.style.transitionDuration = 'var(--motion-base)'; document.querySelector('.telar').append(e); const d = getComputedStyle(e).transitionDuration; e.remove(); return d; })()`);
+			const base = await moving.evaluate<string>(computed('transitionDuration', 'var(--motion-base)'));
 			expect((await duration(moving)).split(', ')).toContain(base);
 			expect((await duration(still)).split(', ').every((one) => one === '0s')).toBe(true);
 		} finally {
