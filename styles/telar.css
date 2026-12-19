@@ -305,13 +305,13 @@ in bands; `--t-shift` its icon */
    hold.js, their fieldset is disabled so the form does not send them. Their room grows in the card first, with its one row going from
    0fr to 1fr, and the fields come in whole once it is open, fading while they come down 8: the one place Telar animates a size (12
    Motion), named in tests/repo/motion.ts. The space under the fields is the margin of the last one, inside what is clipped, so the
-   room closes to nothing */
+   room closes to nothing; 4 more on top, taken back with its margin, keep the focus ring of the first field inside what is clipped */
 .t-opens{display:flex;flex-direction:column;border-radius:var(--radius-card);background:var(--surface-alt);transition:box-shadow var(--motion-fast) var(--ease-out)}
 .t-opens>.t-choice,.t-opens>.t-choice:has(input:checked){background:none;box-shadow:none}
 .t-opens>.t-line{padding:0 16px}
 .t-opens:has(>.t-choice input:checked){box-shadow:inset 0 0 0 1.5px var(--accent)}
 .t-opens-fields{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--motion-base) var(--ease-out),visibility 0s}
-.t-opens-fields>fieldset{min-width:0;min-height:0;overflow:hidden;margin:0;padding:0 16px;border:0;display:flex;flex-direction:column;gap:16px;transition:opacity var(--motion-base) var(--ease-out) var(--motion-stagger),translate var(--motion-base) var(--ease-out) var(--motion-stagger)}
+.t-opens-fields>fieldset{min-width:0;min-height:0;overflow:hidden;margin:-4px 0 0;padding:4px 16px 0;border:0;display:flex;flex-direction:column;gap:16px;transition:opacity var(--motion-base) var(--ease-out) var(--motion-stagger),translate var(--motion-base) var(--ease-out) var(--motion-stagger)}
 .t-opens-fields>fieldset>:last-child{margin-bottom:16px}
 /* Closing, the fields go first, going back up 8 while they fade in --motion-stagger, and then the room closes faster, with --ease-in; they are
    hidden once it has closed */

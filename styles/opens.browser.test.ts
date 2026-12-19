@@ -157,6 +157,23 @@ describe('cards that open fields', () => {
 		}
 	});
 
+	it('leave room for the focus ring of every field inside what they clip, once open', async () => {
+		const page = await openFixture('OpensFixture');
+		try {
+			await page.raw.click('#card .t-choice');
+			await page.raw.waitForTimeout(600);
+			const gaps = await page.evaluate<number[]>(`(() => {
+				const fields = document.querySelector('#card .t-opens-fields > fieldset');
+				const outer = fields.getBoundingClientRect();
+				return [...fields.children].flatMap((child) => { const inner = child.getBoundingClientRect(); return [inner.top - outer.top, outer.right - inner.right, outer.bottom - inner.bottom, inner.left - outer.left]; });
+			})()`);
+			// A ring is drawn 2 out of its control and is 1.5 thick
+			for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(4);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('go 8 apart from the next card of options or switches', async () => {
 		const page = await openFixture('OpensFixture');
 		try {
