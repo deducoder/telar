@@ -909,6 +909,26 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 html:has(.t-screen>.t-tabbar-wrap){scroll-padding-bottom:calc(120px + max(24px,env(safe-area-inset-bottom,0px)))}
 html:has(.t-screen>.t-tabbar-wrap):has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(200px + max(24px,env(safe-area-inset-bottom,0px)))}
 .t-tabbar-wrap{position:fixed;left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:max(24px,env(safe-area-inset-bottom,0px));z-index:var(--z-bar)}
+/* The change between tabs (telar/page-change.js), only while data-t-change is on <html>: the body of the screen steps to the side of the
+   tapped tab or only fades, never over the old one; the tab bar stays and its mark slides live; the rest of the page does not move */
+html[data-t-change] .t-screen-body{view-transition-name:t-page}
+html[data-t-change] .t-tabbar-wrap{view-transition-name:t-tabbar}
+html[data-t-change]::view-transition-old(root){display:none}
+html[data-t-change]::view-transition-new(root),html[data-t-change]::view-transition-group(root),html[data-t-change]::view-transition-group(t-page){animation:none}
+html[data-t-change]::view-transition-group(t-tabbar){animation-duration:0s}
+html[data-t-change]::view-transition-old(t-page){translate:0 var(--t-page-from,0px)}
+@keyframes t-page-out-r{from{opacity:1;transform:none}to{opacity:0;transform:translateX(-12px)}}
+@keyframes t-page-out-l{from{opacity:1;transform:none}to{opacity:0;transform:translateX(12px)}}
+@keyframes t-page-out{from{opacity:1}to{opacity:0}}
+@keyframes t-page-in-r{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes t-page-in-l{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+@keyframes t-page-in{from{opacity:0}to{opacity:1}}
+html[data-t-change=step-r]::view-transition-old(t-page){animation:t-page-out-r 90ms var(--ease-in) both}
+html[data-t-change=step-l]::view-transition-old(t-page){animation:t-page-out-l 90ms var(--ease-in) both}
+html[data-t-change=fade]::view-transition-old(t-page){animation:t-page-out 90ms var(--ease-in) both}
+html[data-t-change=step-r]::view-transition-new(t-page){animation:t-page-in-r 210ms var(--ease-out) 90ms both}
+html[data-t-change=step-l]::view-transition-new(t-page){animation:t-page-in-l 210ms var(--ease-out) 90ms both}
+html[data-t-change=fade]::view-transition-new(t-page){animation:t-page-in 210ms var(--ease-out) 90ms both}
 .t-screen>.t-sumbar-wrap{left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px))}
 .t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(24px,env(safe-area-inset-bottom,0px)))}
 /* Safari on the iPhone keeps its own toolbar about 16 below the page: 8 leaves the bars about 24 above it, with the toolbar open or collapsed */

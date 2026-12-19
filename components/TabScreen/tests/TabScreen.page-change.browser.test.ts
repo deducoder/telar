@@ -1,0 +1,125 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openFixture, type FixturePage } from '../../../tests/repo/browser/harness';
+import { curve } from '../../../tests/repo/browser/motion';
+
+afterAll(closeHarness);
+
+const phone = { width: 390, height: 844, touch: true } as const;
+
+/** One animation of the view transition: the pseudo-element it moves and what it does. */
+type Move = { pseudo: string; duration: number; delay: number; easing: string; frames: { transform?: string; opacity?: string; width?: string }[] };
+
+/** The fixture of a tab screen whose router changes the page inside `changePage`, open on the tab `hash`. */
+const open = (start: string, options: { reducedMotion?: boolean; props?: Record<string, string> } = {}) =>
+	openFixture('PageChangeFixture', { ...phone, ...options, props: { start, ...options.props } }).then(async (page) => {
+		await page.raw.waitForFunction((start) => document.querySelector('#here')?.textContent?.includes(start), start);
+		return page;
+	});
+
+/**
+ * Does `act` in the page (a tap on a tab, Atrás or a link) and tells every animation of the view transition it starts, and the
+ * curves of the tokens to compare them with.
+ */
+const moves = (page: FixturePage, act: string) =>
+	page.raw.evaluate(async (act) => {
+		new Function(act)();
+		for (let tries = 0; tries < 300; tries++) {
+			const found = document.getAnimations().filter((one) => (one.effect as KeyframeEffect).pseudoElement?.startsWith('::view-transition'));
+			if (found.length)
+				return {
+					moves: found.map((one) => {
+						const effect = one.effect as KeyframeEffect;
+						const frames = effect.getKeyframes();
+						return {
+							pseudo: effect.pseudoElement!,
+							duration: Number(effect.getTiming().duration),
+							delay: effect.getTiming().delay ?? 0,
+							easing: String(frames[0].easing),
+							frames: frames.map(({ transform, opacity, width }) => ({ transform: transform as string | undefined, opacity: opacity as string | undefined, width: width as string | undefined }))
+						};
+					}),
+					// How far the old page is drawn from the new one: where it was scrolled to
+					from: getComputedStyle(document.documentElement, '::view-transition-old(t-page)').translate,
+					tokens: Object.fromEntries(['--ease-in', '--ease-out', '--spring'].map((name) => [name, getComputedStyle(document.documentElement).getPropertyValue(name).trim()]))
+				};
+			await new Promise((done) => setTimeout(done, 10));
+		}
+		return { moves: [] as Move[], from: '', tokens: {} as Record<string, string> };
+	}, act);
+
+/** The animations of one pseudo-element, without the blending the browser adds to every image. */
+const of = (all: Move[], pseudo: string) => all.filter((one) => one.pseudo === pseudo && one.frames.some((frame) => frame.transform || frame.opacity || frame.width));
+
+const tapTab = (label: string) => `document.querySelector('.t-tabbar a[href="#${label}"]').click()`;
+
+describe('the change between tabs of TabScreen', () => {
+	it('steps to the side of the tapped tab even when its page takes long to load', async () => {
+		const page = await open('Inicio', { props: { wait: '1500' } });
+		try {
+			const { moves: all } = await moves(page, tapTab('Elementos'));
+			expect(of(all, '::view-transition-new(t-page)')[0].frames[0].transform).toBe('translateX(24px)');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('leaves the page as it was, with no error and no name left on it, when the navigation does not complete', async () => {
+		const page = await open('Inicio', { props: { fail: 'yes' } });
+		try {
+			const left = await page.raw.evaluate(async () => {
+				const errors: string[] = [];
+				addEventListener('unhandledrejection', (event) => errors.push(String(event.reason)));
+				document.querySelector<HTMLElement>('.t-tabbar a[href="#Elementos"]')!.click();
+				await new Promise((done) => setTimeout(done, 100));
+				while (document.documentElement.hasAttribute('data-t-change')) await new Promise((done) => setTimeout(done, 20));
+				await new Promise((done) => setTimeout(done, 100));
+				const named = [...document.querySelectorAll<HTMLElement | SVGElement>('*')].filter((one) => one.style?.getPropertyValue('view-transition-name'));
+				return { errors, named: named.length, here: document.querySelector('#here')!.textContent, style: document.documentElement.getAttribute('style') };
+			});
+			expect(left).toEqual({ errors: [], named: 0, here: 'Estás en Inicio.', style: '' });
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('draws the old page where it was scrolled to', async () => {
+		const page = await open('Inicio', { props: { long: 'yes' } });
+		try {
+			await page.raw.evaluate(() => scrollTo(0, 2000));
+			const { from } = await moves(page, tapTab('Elementos'));
+			expect(from).toBe('0px -2000px');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	for (const [from, to, side] of [
+		['Inicio', 'Elementos', 1],
+		['Cuenta', 'Elementos', -1]
+	] as const) {
+		it(`fades the page out to the other side and brings the new one 24 from the side of its tab, never over each other, from ${from} to ${to}`, async () => {
+			const page = await open(from);
+			try {
+				const { moves: all, tokens } = await moves(page, tapTab(to));
+				const [old] = of(all, '::view-transition-old(t-page)');
+				const [next] = of(all, '::view-transition-new(t-page)');
+				expect(old.frames.map((frame) => [frame.transform, frame.opacity])).toEqual([
+					['none', '1'],
+					[`translateX(${-side * 12}px)`, '0']
+				]);
+				expect([old.duration, old.delay]).toEqual([90, 0]);
+				expect(curve(old.easing)).toBe(curve(tokens['--ease-in']));
+				expect(next.frames.map((frame) => [frame.transform, frame.opacity])).toEqual([
+					[`translateX(${side * 24}px)`, '0'],
+					['none', '1']
+				]);
+				// It starts when the old one is gone
+				expect([next.duration, next.delay]).toEqual([210, 90]);
+				expect(curve(next.easing)).toBe(curve(tokens['--ease-out']));
+				await page.raw.waitForFunction((to) => document.querySelector('#here')!.textContent!.includes(to), to);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+});

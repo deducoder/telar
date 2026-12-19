@@ -23,6 +23,7 @@
 		"./telar.css": "./styles/telar.css",
 		"./theme-boot.js": "./dist/svelte/shared/theme-boot.js",
 		"./hold.js": "./dist/svelte/shared/hold.js",
+		"./page-change.js": "./dist/svelte/shared/page-change.js",
 		"./testing": {
 			"types": "./testing/index.d.ts",
 			"default": "./testing/index.js"

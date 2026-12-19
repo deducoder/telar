@@ -57,7 +57,7 @@ Si no usas esa acción, carga la llave a mano con `ssh-agent`, también antes de
 
 La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.12.2"`.
 
-El paquete publica solo seis entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js`, `telar/hold.js`, `telar/testing` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
+El paquete publica solo siete entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js`, `telar/hold.js`, `telar/page-change.js`, `telar/testing` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
 
 Telar trae dos dependencias de ejecución, ambas con versión exacta y sin acción tuya: `qrcode-generator` (MIT), que usa solo `CodeDisplay` para dibujar el QR como SVG en el navegador, sin red; y `jsqr` (Apache-2.0), que usa solo `Scanner` y se carga únicamente cuando el navegador no tiene `BarcodeDetector`.
 
@@ -787,6 +787,17 @@ import TabScreen from "telar/components/TabScreen.svelte";
 El marco de una pantalla de pestaña, con el marcado de `t-screen`: `title` en la cabecera (`t-pagehead--tab`), `actions` a su derecha (crear, en la mitad izquierda de la pastilla `t-headpill`, o solo si no hay alternativa; la pantalla de pestaña no lleva botón flotante), `children` debajo, en una columna de hasta 480, centrada, a 16 de los lados y 24 entre bloques, y la barra de pestañas (`TabBar`, con sus `tabs`, `current`, `label`, `onselect` y `onreselect`) fija a 24 del fondo, o justo arriba de la rayita de inicio en un iPhone que la tiene; en Safari del iPhone, unos 24 arriba de la barra de Safari. `summary` recibe la barra de resumen (`SummaryBar`), que se coloca sola 16 arriba de las pestañas, sin `withTabBar`.
 
 Telar calcula el espacio de abajo por lo que está fijo: al final de la lista, el último elemento se detiene 24 arriba de la barra de pestañas, o de la barra de resumen cuando está. Una pantalla que no llena el alto no se desplaza. Se desplaza la página, no un contenedor propio.
+
+Al cambiar de pestaña, la página que se va se desvanece hacia el lado contrario y la nueva llega 24 desde el lado de la pestaña tocada, sin verse nunca encimadas, mientras la barra de abajo se queda quieta y su marca se desliza. Lo hace `changePage` de `telar/page-change.js` con una transición de vista, y el producto la llama desde su navegación, antes de que cambie la página:
+
+```js
+import { onNavigate } from "$app/navigation";
+import { changePage } from "telar/page-change.js";
+
+onNavigate((navigation) => changePage(navigation));
+```
+
+Un navegador sin transiciones de vista cambia la página sin animación.
 
 ### TextArea
 
