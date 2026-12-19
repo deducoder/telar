@@ -85,8 +85,11 @@
 			await tick();
 			if (mine !== turn) return;
 			const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-			const duration = reduced ? 120 : milliseconds(token(body, '--motion-base')) || 200;
-			const curve = token(body, '--ease-fold');
+			// It opens in --motion-base with --ease-out and closes faster, in --motion-fast with --ease-in, as 12 Motion sets it; with
+			// less motion both are a fade in --motion-fast, 120 there
+			const fast = milliseconds(token(body, '--motion-fast')) || 150;
+			const duration = !reduced && to ? milliseconds(token(body, '--motion-base')) || 200 : fast;
+			const curve = token(body, to ? '--ease-out' : '--ease-in');
 			const easing = reduced ? 'linear' : curve && CSS.supports('transition-timing-function', curve) ? curve : 'ease';
 			const timing = { duration, easing, fill: 'forwards' } as const;
 			if (reduced) {
@@ -101,6 +104,16 @@
 				if (from !== target && (kink - from) * (kink - target) < 0) frames.push({ offset: (kink - from) / (target - from), clipPath: inset(kink) });
 				frames.push({ offset: 1, clipPath: inset(target) });
 				running = [body.animate(frames, timing)];
+				// What it holds arrives whole once the edge has passed, coming down 8 while it fades in after --motion-stagger, and goes
+				// first when it closes, fading in the first half
+				const stagger = milliseconds(token(body, '--motion-stagger')) || 80;
+				for (const child of body.children) {
+					running.push(
+						to
+							? child.animate([{ opacity: 0, translate: '0 -8px' }, { opacity: 1, translate: 'none' }], { duration, delay: stagger, easing, fill: 'backwards' })
+							: child.animate([{ opacity: 1 }, { opacity: 0, offset: 0.5 }, { opacity: 0 }], { duration, easing, fill: 'forwards' })
+					);
+				}
 				for (const { node, distance: travel } of followers()) {
 					const slide = (part: number) => `translateY(${-(1 - part) * travel}px)`;
 					running.push(node.animate([{ transform: slide(from) }, { transform: slide(target) }], timing));

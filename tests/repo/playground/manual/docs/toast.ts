@@ -20,7 +20,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Motion",
 			blocks: [
-				{ type: 'text', text: "Nace de su ícono y se abre hacia su texto; al irse solo, se cierra en su ícono y se desvanece. Al llegar, su ícono aparece en un círculo de 48 que crece desde 80 % (200, ease-out) y rebota con --spring; desde los 100 la píldora se abre a su ancho (280, ease-out) y el texto aparece mientras termina de abrirse (160). Al irse solo, el texto se va (120) y desde los 80 la píldora se cierra en su círculo (300, ease-out), que se desvanece al final (380, ease-exit). Los pasos se enciman, así que nunca se detiene a medio camino. Su fondo lo dibujan dos medios círculos y el tramo entre ellos, que solo se mueven con transform: siempre empieza siendo un círculo, la caja mide lo mismo de principio a fin y nada alrededor se mueve." },
+				{ type: 'text', text: "Nace de su ícono y se abre hacia su texto; al irse solo, se cierra en su ícono y se desvanece. Al llegar, su ícono aparece en un círculo de 48 (--motion-base, ease-out) y crece a su tamaño sin rebote, y nada del toast se escala; tras --motion-stagger la píldora se abre a su ancho (--motion-base, ease-out) y el texto llega cuando ya está abierta (--motion-fast). Al irse solo se va por donde llegó, más rápido: el texto se va (--motion-stagger), la píldora se cierra en su círculo (--motion-fast, ease-in) y el círculo se desvanece (--motion-fast, ease-in). Los pasos se siguen sin detenerse. Su fondo lo dibujan dos medios círculos y el tramo entre ellos, que solo se mueven con transform: siempre empieza siendo un círculo, la caja mide lo mismo de principio a fin y nada alrededor se mueve." },
 				{ type: 'demo', id: "motion", piece: "Toast" },
 			]
 		},

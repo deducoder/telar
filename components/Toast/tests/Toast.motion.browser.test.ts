@@ -532,27 +532,30 @@ function closed(one: Look) {
 }
 
 describe('a toast that arrives', () => {
-	it('is first its icon in a circle of 48 that grows from 80 % and appears in 200 with --ease-out, and the icon bounces with --spring', async () => {
+	it('is first its icon in a circle of 48 that appears in 200 with --ease-out, the icon growing without a bounce and nothing scaled', async () => {
 		const page = await phone({ entering: true });
 		try {
 			const out = easing(await page.variable('.telar', '--ease-out'));
 			const early = await look(page, 50);
-			expect(early.duration).toBe(380);
+			// It opens after --motion-stagger in --motion-base, and its text comes in once it is open, in --motion-fast
+			expect(early.duration).toBe(80 + 200 + 150);
 			// A circle with its line of 1 px all around, the icon at its center and no text.
 			expect(early.moving).toBe(true);
 			expect(early.seen).toBeCloseTo(50, 0);
 			closed(early);
 			expect(Math.abs(early.off)).toBeLessThan(1);
 			expect(early.text).toBe(0);
-			expect(early.opacity).toBeCloseTo(out(0.25), 1);
-			expect(early.scale).toBeCloseTo(0.8 + 0.2 * out(0.25), 2);
+			expect(early.opacity).toBeCloseTo(out(50 / 200), 1);
+			expect(early.scale).toBe(1);
 			expect(early.iconScale).toBeLessThan(1);
-			// It starts to open while it still grows, without stopping as a circle.
-			const grown = await look(page, 99);
-			expect(grown.seen).toBeCloseTo(50, 0);
-			expect(grown.opacity).toBeCloseTo(out(99 / 200), 1);
-			// The spring takes the icon past its size and back.
-			expect((await look(page, 200)).iconScale).toBeGreaterThan(1);
+			// Still a circle until --motion-stagger has passed.
+			expect((await look(page, 79)).seen).toBeCloseTo(50, 0);
+			// The icon grows to its size and never past it.
+			for (const ms of [120, 160, 199, 260]) {
+				const one = await look(page, ms);
+				expect(one.iconScale, `${ms}`).toBeLessThanOrEqual(1.0001);
+				expect(one.scale, `${ms}`).toBe(1);
+			}
 		} finally {
 			await page.close();
 		}
@@ -578,20 +581,20 @@ describe('a toast that arrives', () => {
 		}
 	});
 
-	it('opens to its width from 100 in 280 with --ease-out, and its text appears while it finishes opening', async () => {
+	it('opens to its width from 80 in 200 with --ease-out, and its text comes in once it is open, in 150', async () => {
 		const page = await phone({ entering: true });
 		try {
 			const out = easing(await page.variable('.telar', '--ease-out'));
-			const opening = await look(page, 240);
+			const opening = await look(page, 180);
 			const width = opening.width;
 			expect(opening.seen).toBeCloseTo(50 + (width + 2 - 50) * out(0.5), 0);
 			closed(opening);
 			expect(opening.off).toBeLessThan(-1);
-			expect(opening.text).toBeCloseTo(out(20 / 160), 1);
-			const open = await look(page, 379.9);
+			expect(opening.text).toBe(0);
+			const open = await look(page, 279.9);
 			expect(open.seen).toBeCloseTo(width + 2, 0);
 			closed(open);
-			expect(open.text).toBeGreaterThan(0.95);
+			expect(open.text).toBeLessThan(0.02);
 			await page.raw.evaluate(() => document.querySelector('.t-toast')!.getAnimations({ subtree: true }).forEach((animation) => animation.finish()));
 			await settled(page);
 			// Open, it draws its own surface again.
@@ -605,6 +608,17 @@ describe('a toast that arrives', () => {
 				};
 			});
 			expect(rest).toEqual({ moving: false, fill: true, text: '1', icon: 'none' });
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('shows its text once it is open, in 150 with --ease-out', async () => {
+		const page = await phone({ entering: true });
+		try {
+			const out = easing(await page.variable('.telar', '--ease-out'));
+			expect((await look(page, 355)).text).toBeCloseTo(out(0.5), 1);
+			expect((await look(page, 429.9)).text).toBeGreaterThan(0.95);
 		} finally {
 			await page.close();
 		}
@@ -635,7 +649,7 @@ describe('a toast cut short while it opens', () => {
 	it('folds from where it was when the next toast takes its place, with its text as unseen as it was, into its icon', async () => {
 		const page = await phone({ entering: true });
 		try {
-			const at = await opening(page, 150);
+			const at = await opening(page, 110);
 			expect(at).toBeGreaterThan(0.2);
 			await page.raw.evaluate(() => (document.querySelector('#show') as HTMLElement).click());
 			await page.raw.waitForFunction(() => document.querySelectorAll('.t-toast').length === 2, undefined, { polling: 20 });
@@ -722,30 +736,26 @@ describe('a toast with no tokens of Telar around it yet', () => {
 });
 
 describe('a toast that leaves by itself', () => {
-	it('loses its text in 120, and from 80 closes into the circle of its icon in 300 with --ease-out', async () => {
+	it('loses its text in 80, and then closes into the circle of its icon in 150 with --ease-in, faster than it opened', async () => {
 		const page = await phone();
 		try {
 			await page.raw.clock.runFor(4000);
 			const start = await look(page, 0);
-			expect(start.duration).toBe(380);
+			expect(start.duration).toBe(80 + 150 + 150);
 			const width = start.width;
 			expect(start.seen).toBeCloseTo(width + 2, 0);
 			expect(start.text).toBe(1);
 			// The text goes first, with the pill whole.
-			const going = await look(page, 60);
-			expect(going.text).toBeCloseTo(0.5, 1);
+			const going = await look(page, 40);
+			expect(going.text).toBeGreaterThan(0);
+			expect(going.text).toBeLessThan(1);
 			expect(going.seen).toBeCloseTo(width + 2, 0);
-			// It starts closing before the text is gone: it never stops on the way.
-			const out = easing(await page.variable('.telar', '--ease-out'));
-			const closing = await look(page, 100);
-			expect(closing.text).toBeGreaterThan(0);
-			expect(closing.seen).toBeCloseTo(width + 2 - (width - 48) * out(20 / 300), 0);
-			closed(closing);
-			const half = await look(page, 230);
+			const ease = easing(await page.variable('.telar', '--ease-in'));
+			const half = await look(page, 155);
 			expect(half.text).toBe(0);
-			expect(half.seen).toBeCloseTo(width + 2 - (width - 48) * out(0.5), 0);
+			expect(half.seen).toBeCloseTo(width + 2 - (width - 48) * ease(0.5), 0);
 			closed(half);
-			const shut = await look(page, 379.9);
+			const shut = await look(page, 230.1);
 			expect(shut.seen).toBeCloseTo(50, 0);
 			closed(shut);
 			expect(Math.abs(shut.off)).toBeLessThan(1);
@@ -754,16 +764,14 @@ describe('a toast that leaves by itself', () => {
 		}
 	});
 
-	it('stays seen over 380 with --ease-exit until 55 % and fades in the rest', async () => {
+	it('stays seen until it is its circle, and then fades in 150 with --ease-in', async () => {
 		const page = await phone();
 		try {
 			await page.raw.clock.runFor(4000);
-			const exit = easing(await page.variable('.telar', '--ease-exit'));
-			const at = (ms: number) => {
-				const done = exit(ms / 380);
-				return done <= 0.55 ? 1 : 1 - (done - 0.55) / 0.45;
-			};
-			for (const ms of [100, 250, 330]) expect((await look(page, ms)).opacity, `${ms}`).toBeCloseTo(at(ms), 1);
+			const ease = easing(await page.variable('.telar', '--ease-in'));
+			for (const ms of [100, 229]) expect((await look(page, ms)).opacity, `${ms}`).toBeCloseTo(1, 3);
+			// Svelte draws its transition in frames of its own, so it is read within 0.015
+			for (const ms of [260, 305, 350]) expect(Math.abs((await look(page, ms)).opacity - (1 - ease((ms - 230) / 150))), `${ms}`).toBeLessThan(0.015);
 			expect((await look(page, 379.9)).opacity).toBeLessThan(0.02);
 		} finally {
 			await page.close();

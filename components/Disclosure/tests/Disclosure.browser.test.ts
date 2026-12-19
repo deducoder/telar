@@ -75,6 +75,21 @@ const tops = (page: FixturePage) =>
 	}));
 const run = (page: FixturePage, clicks: number[] = [], ms = 400) => page.raw.evaluate(sample(clicks, ms)) as Promise<Run>;
 const allowed = new Set(['transform', 'clipPath', 'opacity']);
+/** A curve as the token writes it: no spaces and no leading zeros. */
+const curveOf = (easing: string) => easing.replace(/\s/g, '').replaceAll('0.', '.');
+/** How many things the body holds: each one comes in on its own once the edge has passed. */
+const held = (page: FixturePage) => page.raw.evaluate(() => document.querySelector('.t-disc-body')!.children.length);
+/** What runs on each thing the body holds: its keyframes, its length, its delay and its curve. */
+const content = (page: FixturePage) =>
+	page.raw.evaluate(() =>
+		[...document.querySelector('.t-disc-body')!.children].flatMap((child) =>
+			child.getAnimations().map((animation) => {
+				const effect = animation.effect as KeyframeEffect;
+				const timing = effect.getTiming();
+				return { frames: effect.getKeyframes().map((frame) => ({ opacity: Number(frame.opacity), translate: frame.translate ?? 'none' })), duration: timing.duration, delay: timing.delay, easing: timing.easing };
+			})
+		)
+	);
 
 /** A clock of our own: the fold is held at an exact time and its geometry is read there, so no frame arrives late. */
 const LAB = `window.lab = (() => {
@@ -151,13 +166,14 @@ const lab = async (page: FixturePage) => {
 describe('Disclosure folds with transform and clip in a real browser', () => {
 	// A loaded runner can give the first frame after the 200 ms of the fold have passed: the stall is that runner. So
 	// the fold is read at held times, never at the frames that happen to arrive
-	it.each([0, 300])('opens without moving anything at the first frame, then slides what follows in 200 ms with the fold curve, with the page busy for %i ms after the click', async (stall) => {
+	it.each([0, 300])('opens without moving anything at the first frame, then slides what follows in 200 ms with --ease-out, with the page busy for %i ms after the click', async (stall) => {
 		const page = await openFixture('DisclosureFixture');
 		try {
 			const before = await tops(page);
-			const ease = await page.variable('.telar', '--ease-fold');
+			const ease = await page.variable('.telar', '--ease-out');
+			const kids = await held(page);
 			const clock = await lab(page);
-			expect(await clock.toggle(stall)).toBe(3);
+			expect(await clock.toggle(stall)).toBe(3 + kids);
 			const animations = await clock.describe();
 			// Held at 0: nothing has moved
 			const tracks = [(await clock.read()).top];
@@ -181,7 +197,7 @@ describe('Disclosure folds with transform and clip in a real browser', () => {
 			for (const animation of animations) {
 				expect(animation.duration).toBe(200);
 				expect(animation.properties.every((property) => allowed.has(property))).toBe(true);
-				expect(animation.easing.replace(/\s/g, '').replaceAll('0.', '.')).toBe(ease);
+				expect(curveOf(animation.easing)).toBe(ease);
 			}
 			expect(animations.find((animation) => animation.target === 'after-one')?.properties).toContain('transform');
 			expect(animations.find((animation) => animation.target === 'body')?.properties).toContain('clipPath');
@@ -194,8 +210,9 @@ describe('Disclosure folds with transform and clip in a real browser', () => {
 		const page = await openFixture('DisclosureFixture', { props: { open: '1' } });
 		try {
 			const before = await tops(page);
+			const kids = await held(page);
 			const clock = await lab(page);
-			expect(await clock.toggle()).toBe(3);
+			expect(await clock.toggle()).toBe(3 + kids);
 			// Held at 0: nothing has moved
 			expect(Math.abs((await clock.read()).top - before.after)).toBeLessThan(1);
 			// It only rises, until the last frame
@@ -213,6 +230,45 @@ describe('Disclosure folds with transform and clip in a real browser', () => {
 			expect(before.after - end.after).toBeCloseTo(196, 0);
 			expect(await page.attribute('.t-disc', 'aria-expanded')).toBe('false');
 			expect(await page.attribute('.t-disc-body', 'style')).toContain('display: none');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('brings what it holds whole once its edge has passed: fading while it comes down 8, after --motion-stagger', async () => {
+		const page = await openFixture('DisclosureFixture');
+		try {
+			const ease = await page.variable('.telar', '--ease-out');
+			const clock = await lab(page);
+			await clock.toggle();
+			const runs = await content(page);
+			expect(runs).toHaveLength(await held(page));
+			for (const one of runs) {
+				expect(one.frames).toEqual([{ opacity: 0, translate: '0px -8px' }, { opacity: 1, translate: 'none' }]);
+				expect([one.duration, one.delay]).toEqual([200, 80]);
+				expect(curveOf(one.easing)).toBe(ease);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('closes faster than it opens, in 150 with --ease-in, and what it holds fades first', async () => {
+		const page = await openFixture('DisclosureFixture', { props: { open: '1' } });
+		try {
+			const ease = await page.variable('.telar', '--ease-in');
+			const clock = await lab(page);
+			await clock.toggle();
+			for (const animation of await clock.describe()) {
+				expect(animation.duration).toBe(150);
+				expect(curveOf(animation.easing)).toBe(ease);
+			}
+			const runs = await content(page);
+			expect(runs).toHaveLength(await held(page));
+			for (const one of runs) {
+				expect(one.frames.map((frame) => frame.opacity)).toEqual([1, 0, 0]);
+				expect(one.duration).toBe(150);
+			}
 		} finally {
 			await page.close();
 		}

@@ -425,12 +425,13 @@ describe('README says how Disclosure folds', () => {
 	const start = readme.indexOf('### Disclosure');
 	const text = readme.slice(start, readme.indexOf('\n### ', start + 5));
 
-	it('reveals the body with a clip and slides its following siblings with transform in 200 ms', () => {
+	it('reveals the body with a clip and slides its following siblings with transform, opening in 200 ms and closing faster', () => {
 		expect(text).toMatch(/sin animar alto, margen ni rejilla/);
 		expect(text).toMatch(/recorte/);
 		expect(text).toMatch(/hermanos siguientes/);
 		expect(text).toMatch(/`transform`/);
-		expect(text).toMatch(/200 ms con `--ease-fold`/);
+		expect(text).toMatch(/se abre en 200 ms con `--ease-out` y lo que guarda llega entero cuando el borde ya pasó/);
+		expect(text).toMatch(/se cierra más rápido, en 150 ms con `--ease-in`/);
 	});
 
 	it('says what is outside its container jumps and what reduced motion does', () => {

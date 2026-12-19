@@ -34,9 +34,9 @@ describe('the Toast page of the manual shows how a toast moves', () => {
 
 	it('says it is born from its icon and folds back into it, with the times of each step', () => {
 		const motion = docs.sections.find((one) => one.id === 'motion')!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
-		expect(motion).toMatch(/un círculo de 48 que crece desde 80 % \(200, ease-out\) y rebota con --spring/);
-		expect(motion).toMatch(/desde los 100 la píldora se abre a su ancho \(280, ease-out\) y el texto aparece mientras termina de abrirse \(160\)/);
-		expect(motion).toMatch(/el texto se va \(120\) y desde los 80 la píldora se cierra en su círculo \(300, ease-out\), que se desvanece al final \(380, ease-exit\)/);
+		expect(motion).toMatch(/crece a su tamaño sin rebote, y nada del toast se escala/);
+		expect(motion).toMatch(/tras --motion-stagger la píldora se abre a su ancho \(--motion-base, ease-out\) y el texto llega cuando ya está abierta \(--motion-fast\)/);
+		expect(motion).toMatch(/el texto se va \(--motion-stagger\), la píldora se cierra en su círculo \(--motion-fast, ease-in\) y el círculo se desvanece \(--motion-fast, ease-in\)/);
 		expect(motion).toMatch(/siempre empieza siendo un círculo/);
 		expect(motion).toMatch(/nada alrededor se mueve/);
 		expect(all).toMatch(/sube la mitad de lo que sube el dedo/);

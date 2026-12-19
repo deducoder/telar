@@ -18,6 +18,9 @@ const delays = (page: FixturePage, selector: string) =>
 		const slide = document.querySelector(selector)!.getAnimations().find((a) => (a.effect as KeyframeEffect).getKeyframes().some((k) => String(k.transform).startsWith('translate')));
 		return Number(slide?.effect?.getTiming().delay);
 	}, selector);
+/** The length and delay of each animation the piece runs on the first element of a selector, in ms: not the CSS transitions of its states. */
+const times = (page: FixturePage, selector: string) =>
+	page.raw.evaluate((selector) => document.querySelector(selector)!.getAnimations().filter((a) => !(a instanceof CSSTransition)).map((a) => { const timing = a.effect!.getTiming(); return [Number(timing.duration), Number(timing.delay)]; }), selector);
 const settle = (page: FixturePage) => page.raw.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
 
 describe('RemovedPlace', () => {
@@ -39,23 +42,26 @@ describe('RemovedPlace', () => {
 		}
 	});
 
-	it('becomes its place where it is: it sinks a little and comes back to its size, and Deshacer comes in from the right with the spring', async () => {
+	it('becomes its place where it is without sinking, and Deshacer slides in 8 from the right with --ease-out, after --motion-stagger', async () => {
 		const page = await openFixture('RemovedPlaceFixture', { width: 390, height: 1400 });
 		try {
 			await page.raw.click('#rm-row-dos');
-			const place = await transforms(page, '#rows .t-removed');
-			expect(place.map(({ frames }) => frames)).toEqual([['scale(1)', 'scale(0.96)', 'scale(1)']]);
+			expect(await transforms(page, '#rows .t-removed')).toEqual([]);
+			// Its fill and line go in --motion-base
+			expect((await times(page, '#rows .t-removed')).every(([duration]) => duration === 200)).toBe(true);
 			const undo = await transforms(page, '#rows .t-removed-undo');
-			expect(undo).toEqual([{ frames: ['translateX(8px)', 'none'], easing: expect.stringMatching(/^linear\(/) }]);
+			expect(undo).toEqual([{ frames: ['translateX(8px)', 'none'], easing: expect.stringMatching(/^cubic-bezier\(/) }]);
+			expect(await times(page, '#rows .t-removed-undo')).toEqual([[200, 80]]);
 			expect(await page.raw.evaluate(() => document.querySelector('#rows .t-removed')!.getAnimations().some((a) => (a.effect as KeyframeEffect).getKeyframes().some((k) => k.backgroundColor)))).toBe(true);
 			await page.raw.click('#rm-card-dos');
-			expect((await transforms(page, '#cards .t-removed-over')).map(({ frames }) => frames)).toEqual([['scale(0.92)', 'none']]);
+			// Over the photo of a card it slides in too, never grows
+			expect((await transforms(page, '#cards .t-removed-over')).map(({ frames }) => frames)).toEqual([['translateX(8px)', 'none']]);
 		} finally {
 			await page.close();
 		}
 	});
 
-	it('brings what was removed back to its same place with Deshacer: it comes up with the spring, Deshacer shrinks and nothing else moves', async () => {
+	it('brings what was removed back to its same place with Deshacer: it only lights up, Deshacer slides away 8 faster, and nothing else moves', async () => {
 		const page = await openFixture('RemovedPlaceFixture', { width: 390, height: 1400 });
 		try {
 			const before = await rects(page, '#rows > *');
@@ -64,8 +70,9 @@ describe('RemovedPlace', () => {
 			await page.raw.getByRole('button', { name: 'Deshacer quitar Elemento dos' }).click();
 			const running = await motion(page, '#rows > :not(.t-removed, #row-dos)');
 			expect(Object.values(running).flat()).toEqual([]);
-			expect(await transforms(page, '#row-dos')).toEqual([{ frames: ['scale(0.94)', 'none'], easing: expect.stringMatching(/^linear\(/) }]);
-			expect((await transforms(page, '#rows .t-removed-undo')).map(({ frames }) => frames)).toEqual([['none', 'scale(0.6)']]);
+			expect(await transforms(page, '#row-dos')).toEqual([]);
+			expect(await transforms(page, '#rows .t-removed-undo')).toEqual([{ frames: ['none', 'translateX(8px)'], easing: expect.stringMatching(/^cubic-bezier\(/) }]);
+			expect(await times(page, '#rows .t-removed-undo')).toEqual([[150, 0]]);
 			await page.raw.waitForFunction(() => !document.querySelector('#rows .t-removed'));
 			await settle(page);
 			expect(await rects(page, '#rows > *')).toEqual(before);
@@ -327,23 +334,23 @@ describe('RemovedPlace', () => {
 			}
 		});
 
-		it('does not sink nor lose a fill after a swipe: what was removed comes in dimmed and Deshacer comes in with the spring', async () => {
+		it('does not sink nor lose a fill after a swipe: what was removed comes in dimmed and Deshacer slides in with --ease-out', async () => {
 			const page = await openFixture('SwipeToPlaceFixture', phone);
 			try {
 				await whenItAppears(page);
 				await slideAway(page, 'one');
-				expect(await appeared(page)).toEqual({ place: [], parts: [[['0', '0.4']], [['0', '0.4']]], undo: [['translateX(8px)', 'none']], undoEasing: [expect.stringMatching(/^linear\(/)] });
+				expect(await appeared(page)).toEqual({ place: [], parts: [[['0', '0.4']], [['0', '0.4']]], undo: [['translateX(8px)', 'none']], undoEasing: [expect.stringMatching(/^cubic-bezier\(/)] });
 			} finally {
 				await page.close();
 			}
 		});
 
-		it('becomes the place of a line removed without a swipe as a row does: its fill goes and it sinks a little', async () => {
+		it('becomes the place of a line removed without a swipe as a row does: its fill goes, without sinking', async () => {
 			const page = await openFixture('SwipeToPlaceFixture', phone);
 			try {
 				const tall = await height(page, '#three');
 				await page.raw.click('#rm-three');
-				expect((await transforms(page, '#cards .t-removed')).map(({ frames }) => frames)).toEqual([['scale(1)', 'scale(0.96)', 'scale(1)']]);
+				expect(await transforms(page, '#cards .t-removed')).toEqual([]);
 				expect(await page.raw.evaluate(() => document.querySelector('#cards .t-removed')!.getAnimations().some((a) => (a.effect as KeyframeEffect).getKeyframes().some((k) => k.backgroundColor)))).toBe(true);
 				await settle(page);
 				expect(Math.abs((await height(page, '#cards .t-removed')) - tall)).toBeLessThanOrEqual(0.5);
@@ -352,7 +359,7 @@ describe('RemovedPlace', () => {
 			}
 		});
 
-		it('brings the line back with Deshacer: its card lights up with its fill and comes up with the spring, and nothing else moves', async () => {
+		it('brings the line back with Deshacer: its card only lights up with its fill, and nothing else moves', async () => {
 			const page = await openFixture('SwipeToPlaceFixture', phone);
 			try {
 				const before = await rects(page, '#cards > *');
@@ -364,7 +371,7 @@ describe('RemovedPlace', () => {
 				const fill = await page.raw.evaluate(() => document.getElementById('one')!.getAnimations().flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().map((k) => k.backgroundColor)));
 				expect(fill[0]).toBe('transparent');
 				expect(fill.at(-1)).toBe(await page.raw.evaluate(() => getComputedStyle(document.getElementById('two')!).backgroundColor));
-				expect((await transforms(page, '#cards > .t-swipe:has(#one)')).map(({ frames }) => frames)).toEqual([['scale(0.94)', 'none']]);
+				expect(await transforms(page, '#cards > .t-swipe:has(#one)')).toEqual([]);
 				await page.raw.waitForFunction(() => !document.querySelector('#cards .t-removed'));
 				await settle(page);
 				expect((await rects(page, '#cards > *')).map(({ top, height }) => [top, height])).toEqual(before.map(({ top, height }) => [top, height]));
