@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
-import { breakpoints, curves, durations, milliseconds, motionFamilies, reduced, motionRows, modes, nested, radii, scales, sizeOf, steps, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
+import { breakpoints, curves, durations, milliseconds, motionFamilies, motionMoments, piecesWith, reduced, motionRows, modes, nested, radii, scales, sizeOf, steps, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
 
 afterAll(closeHarness);
 
@@ -622,6 +622,48 @@ describe('Motion families', () => {
 			});
 			expect(travel.count).toBeGreaterThan(0);
 			expect(travel.by).toBeCloseTo(8, 0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('Motion moments', () => {
+	it('tells touch and drag after the families, each with its rules, the pieces that have it and a live example', async () => {
+		const page = await read('motion', 'light');
+		try {
+			const order = await page.raw.$$eval('main h2', (nodes) => nodes.map((node) => node.textContent!.trim()));
+			expect(order.slice(0, 2)).toEqual(['Families', 'Moments']);
+			const moments = await page.raw.$$eval('main [data-moment]', (nodes) =>
+				nodes.map((node) => ({
+					title: node.querySelector('h3')!.textContent!.trim(),
+					rules: node.querySelectorAll('[data-rules] > li').length,
+					pieces: [...node.querySelectorAll('[data-moment-pieces] code')].map((one) => one.textContent!.trim())
+				}))
+			);
+			expect(moments.map((one) => one.title)).toEqual(['A · Toque', 'B · Arrastre']);
+			for (const [i, one] of moments.entries()) {
+				expect(one.rules, one.title).toBe(motionMoments[i].rules.length);
+				expect(one.pieces, one.title).toEqual(piecesWith(motionMoments[i].name).map((piece) => piece.piece));
+			}
+			expect(await page.raw.locator('[data-moment="touch"] [data-example] .t-btn').count()).toBeGreaterThan(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('makes room in the sortable list of the drag example while a row is dragged', async () => {
+		const page = await read('motion', 'light');
+		try {
+			const rows = page.raw.locator('[data-moment="drag"] [data-example] .t-sort .it');
+			await rows.nth(1).scrollIntoViewIfNeeded();
+			const [one, two] = [await rows.nth(0).boundingBox(), await rows.nth(1).boundingBox()];
+			const grip = (await rows.nth(0).locator('.t-grip').boundingBox())!;
+			await page.raw.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+			await page.raw.mouse.down();
+			await page.raw.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2 + (two!.y - one!.y) * 1.25, { steps: 12 });
+			expect(await rows.nth(1).evaluate((row) => (row as HTMLElement).style.transform)).toMatch(/^translateY\(-\d+(\.\d+)?px\)$/);
+			await page.raw.mouse.up();
 		} finally {
 			await page.close();
 		}

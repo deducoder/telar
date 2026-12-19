@@ -8,7 +8,8 @@
 	import Modes from '../../foundations/Modes.svelte';
 	import Moves from '../../foundations/Moves.svelte';
 	import TokenValue from '../../foundations/TokenValue.svelte';
-	import { curves, durations, motionFamilies, motionRows, reduced, tokens } from '../../foundations/foundations';
+	import { curves, durations, motionFamilies, motionMoments, motionRows, piecesWith, reduced, tokens } from '../../foundations/foundations';
+	import Sortable from '../../../../../../components/Sortable/Sortable.svelte';
 	import { inline } from '../../changelog';
 	import Button from '../../../../../../components/Button/Button.svelte';
 	import Menu from '../../../../../../components/Menu/Menu.svelte';
@@ -18,6 +19,12 @@
 	const less = new MediaQuery('prefers-reduced-motion: reduce');
 	// The live example of Señala: a group whose indicator travels when the choice changes
 	let size = $state('m');
+	// The live example of Arrastre: a list that makes room for the row being dragged
+	let order = $state([
+		{ id: 'one', label: 'Elemento uno' },
+		{ id: 'two', label: 'Elemento dos' },
+		{ id: 'three', label: 'Elemento tres' }
+	]);
 	const MORE = 'M240-400q-33 0-56.5-23.5T160-480q0-33 23.5-56.5T240-560q33 0 56.5 23.5T320-480q0 33-23.5 56.5T240-400Zm240 0q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm240 0q-33 0-56.5-23.5T640-480q0-33 23.5-56.5T720-560q33 0 56.5 23.5T800-480q0 33-23.5 56.5T720-400Z';
 	const rule = reduced(tokens);
 	// The principles are the canvas'; the curves, the durations and the limits are read from the tokens
@@ -95,6 +102,35 @@
 						{/each}
 					</tbody>
 				</table>
+			</section>
+		{/each}
+	</section>
+
+	<section data-moments>
+		<h2>Moments</h2>
+		<p>Lo que hace una pieza bajo el dedo. Las reglas de cada momento valen igual en todas las familias; cada pieza dice qué momentos tiene.</p>
+		{#each motionMoments as moment, i (moment.id)}
+			<section class="family" data-moment={moment.id}>
+				<h3>{'AB'[i]} · {moment.name}</h3>
+				<p>{moment.what}</p>
+				<ol class="rules" data-rules>
+					{#each moment.rules as rule (rule)}
+						<li><span>{@render say(rule)}</span></li>
+					{/each}
+				</ol>
+				<div class="example" data-example>
+					{#if moment.id === 'touch'}
+						<Button>Presiona y mantén</Button>
+						<Button variant="secondary">Secundario</Button>
+					{:else}
+						<div class="sortable">
+							<Sortable items={order} moveLabel="Mover" help="Arrastra por el asa para ordenar" announce={(item, position, total) => `${item.label}, posición ${position} de ${total}`} onreorder={(next) => (order = next)} />
+						</div>
+					{/if}
+				</div>
+				<p class="who" data-moment-pieces>
+					{#each piecesWith(moment.name) as one, j (one.piece)}{j ? ', ' : ''}<code>{one.piece}</code>{/each}
+				</p>
 			</section>
 		{/each}
 	</section>
@@ -203,6 +239,14 @@
 	.example > :global(.t-disc-s) {
 		flex: 1;
 		min-width: min(100%, 280px);
+	}
+	.sortable {
+		flex: 1;
+		min-width: min(100%, 280px);
+	}
+	.who {
+		margin: 0;
+		color: var(--text-muted);
 	}
 	.pieces {
 		width: 100%;
