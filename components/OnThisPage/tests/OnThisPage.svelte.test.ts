@@ -143,6 +143,7 @@ describe('OnThisPage as a row', () => {
 
 const position = (n: number, total: number) => `${n} de ${total}`;
 const asBar = { progress: true, position, previousLabel: 'Sección anterior', nextLabel: 'Sección siguiente' };
+const asRail = { ...asBar, rail: true };
 const bar = () => document.querySelector('.t-tocbar');
 const named = () => [bar()?.querySelector('b')?.textContent, bar()?.querySelector('small')?.textContent];
 const segments = () => Array.from(document.querySelectorAll('.t-tocbar-segs i'), (one) => one.classList.contains('is-on'));
@@ -164,7 +165,7 @@ describe('OnThisPage as a bar with progress', () => {
 	const arrows = () => Array.from(document.querySelectorAll<HTMLButtonElement>('.t-tocbar-line > button.t-iconbtn'));
 
 	it('takes the page to the next and to the previous section with its arrows, named by the product, and disables the one that leads nowhere', () => {
-		show(asBar);
+		show(asRail);
 		expect(arrows().map((one) => [one.getAttribute('aria-label'), one.disabled])).toEqual([['Sección anterior', true], ['Sección siguiente', false]]);
 		arrows()[1].click();
 		flushSync();
@@ -183,7 +184,7 @@ describe('OnThisPage as a bar with progress', () => {
 	});
 
 	it('keeps the chosen section while the page is on its way, and follows the page again as soon as the person takes it over', () => {
-		show(asBar);
+		show(asRail);
 		arrows()[1].click();
 		flushSync();
 		// On the way: the heading chosen has not reached its place yet
@@ -214,7 +215,7 @@ describe('OnThisPage as a bar with progress', () => {
 		const tops = [-100, 200, 400];
 		sections.forEach((section, index) => (document.getElementById(section.id)!.getBoundingClientRect = () => ({ top: tops[index] }) as DOMRect));
 		try {
-			show(asBar);
+			show(asRail);
 			expect(named()).toEqual(['Dos', '3 de 3']);
 			arrows()[0].click();
 			flushSync();
@@ -256,22 +257,28 @@ describe('OnThisPage as a bar with progress', () => {
 	});
 
 	const nameButton = () => document.querySelector<HTMLButtonElement>('button.t-tocbar-name')!;
-	const list = () => document.querySelector<HTMLElement>('.t-tocbar-list');
-	async function openList() {
+	const sheet = () => document.querySelector<HTMLElement>('.t-sheet');
+	async function openSheet() {
 		nameButton().click();
 		await tick();
 		flushSync();
 	}
 
-	it('opens the sections beside the bar, with no sheet, the sub-sections apart and the current one marked, when the name is tapped', async () => {
+	it('is one button that opens a sheet, with no arrow that unfolds and no arrows to the section before or after', () => {
 		show(asBar);
-		expect(list()).toBeNull();
-		expect(nameButton().getAttribute('aria-expanded')).toBe('false');
-		await openList();
-		expect(nameButton().getAttribute('aria-expanded')).toBe('true');
-		expect(nameButton().getAttribute('aria-controls')).toBe(list()!.id);
-		expect(document.querySelector('.t-tocbar > .t-tocbar-list')).not.toBeNull();
-		expect(document.querySelector('.t-sheet, .t-veil')).toBeNull();
+		expect(bar()?.querySelectorAll('button').length).toBe(1);
+		expect(nameButton().getAttribute('aria-haspopup')).toBe('dialog');
+		expect(nameButton().querySelector('.t-ico')).toBeNull();
+		expect(arrows()).toEqual([]);
+		expect(sheet()).toBeNull();
+	});
+
+	it('opens the sections in a sheet named by the label, the sub-sections apart and the current one marked', async () => {
+		show(asBar);
+		await openSheet();
+		expect(document.querySelector('.t-sheet nav.t-toc--sheet')).not.toBeNull();
+		expect(document.querySelector('.t-sheet-head h4')?.textContent).toBe('En esta página');
+		expect(document.querySelector('.t-tocbar-list')).toBeNull();
 		expect(links().map((link) => [link.textContent, link.getAttribute('href'), link.classList.contains('t-toc-sub'), link.getAttribute('aria-current')])).toEqual([
 			['Uno', '#uno', false, 'true'],
 			['Uno A', '#uno-a', true, null],
@@ -279,43 +286,17 @@ describe('OnThisPage as a bar with progress', () => {
 		]);
 	});
 
-	it('closes the list and takes the page to the section that is chosen, with the focus back on the name', async () => {
+	it('closes the sheet and takes the page to the section that is chosen', async () => {
 		show(asBar);
-		await openList();
-		links()[2].focus();
+		await openSheet();
 		links()[2].click();
+		await tick();
+		await tick();
 		flushSync();
-		expect(list()).toBeNull();
+		expect(sheet()).toBeNull();
 		expect(named()).toEqual(['Dos', '3 de 3']);
 		expect(scrollIntoView.mock.contexts.at(-1)).toBe(document.getElementById('dos'));
 		expect(location.hash).toBe('#dos');
-		expect(document.activeElement).toBe(nameButton());
-	});
-
-	it('closes the list with another tap on the name, a touch outside the bar or Escape, which no layer under it hears, and not with a touch inside', async () => {
-		show(asBar);
-		await openList();
-		nameButton().click();
-		flushSync();
-		expect(list()).toBeNull();
-		await openList();
-		list()!.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-		flushSync();
-		expect(list()).not.toBeNull();
-		document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-		flushSync();
-		expect(list()).toBeNull();
-		await openList();
-		const heard = vi.fn();
-		window.addEventListener('keydown', heard);
-		links()[1].focus();
-		const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
-		links()[1].dispatchEvent(escape);
-		flushSync();
-		window.removeEventListener('keydown', heard);
-		expect(list()).toBeNull();
-		expect([escape.defaultPrevented, heard.mock.calls.length]).toEqual([true, 0]);
-		expect(document.activeElement).toBe(nameButton());
 	});
 
 	it('shows only the name of a page with one section: no position, arrows, progress or list to open', () => {
@@ -345,49 +326,41 @@ describe('OnThisPage as a bar with progress', () => {
 	});
 });
 
-describe('OnThisPage as a bar, with the keyboard on an arrow', () => {
-	const asBar = { progress: true, position: (n: number, total: number) => `${n} de ${total}`, previousLabel: 'Sección anterior', nextLabel: 'Sección siguiente' };
-	const name = () => document.querySelector<HTMLButtonElement>('button.t-tocbar-name')!;
-	const arrow = (index: number) => document.querySelectorAll<HTMLButtonElement>('.t-tocbar-line > button.t-iconbtn')[index];
+describe('OnThisPage as a bar beside a rail', () => {
+	const arrows = () => Array.from(document.querySelectorAll<HTMLButtonElement>('.t-tocbar-line > button.t-iconbtn'));
 
-	it('keeps the focus in the bar when the arrow that has it is left with nowhere to go', async () => {
-		show(asBar);
-		arrow(1).focus();
-		arrow(1).click();
+	it('leaves the name still, with no arrow that unfolds anything, and keeps the arrows to the section before and after', () => {
+		show({ ...asBar, rail: true });
+		expect(bar()?.querySelector('.t-tocbar-name')?.tagName).toBe('DIV');
+		expect(bar()?.querySelector('.t-tocbar-name .t-ico, [aria-expanded], [aria-haspopup]')).toBeNull();
+		expect(arrows().map((one) => [one.getAttribute('aria-label'), one.disabled])).toEqual([['Sección anterior', true], ['Sección siguiente', false]]);
+		arrows()[1].click();
+		flushSync();
+		expect(named()).toEqual(['Uno A', '2 de 3']);
+		expect(scrollIntoView.mock.contexts.at(-1)).toBe(document.getElementById('uno-a'));
+	});
+
+	it('gives the focus to the other arrow when the one that has it is left with nowhere to go', async () => {
+		show({ ...asBar, rail: true });
+		arrows()[1].focus();
+		arrows()[1].click();
 		flushSync();
 		await tick();
-		expect(document.activeElement).toBe(arrow(1));
-		arrow(1).click();
+		arrows()[1].click();
 		flushSync();
 		await tick();
-		expect(document.activeElement).toBe(name());
+		expect(document.activeElement).toBe(arrows()[0]);
 	});
 });
 
-describe('OnThisPage as a bar, what keeps its list open', () => {
-	const asBar = { progress: true, position: (n: number, total: number) => `${n} de ${total}`, previousLabel: 'Sección anterior', nextLabel: 'Sección siguiente' };
+describe('OnThisPage as a bar, its sheet and the focus', () => {
 	const name = () => document.querySelector<HTMLButtonElement>('button.t-tocbar-name')!;
-	const arrow = (index: number) => document.querySelectorAll<HTMLButtonElement>('.t-tocbar-line > button.t-iconbtn')[index];
-	const list = () => document.querySelector('.t-tocbar-list');
 
-	it('takes the focus to the name when it is tapped, which Safari does not do, so Escape reaches the list', () => {
+	it('takes the focus to the bar when it is tapped, which Safari does not do, so the sheet gives it back there', () => {
 		show(asBar);
 		name().click();
 		flushSync();
 		expect(document.activeElement).toBe(name());
-	});
-
-	it('closes the list when the focus leaves the bar, and not while it goes through it', () => {
-		show(asBar);
-		const outside = document.body.appendChild(document.createElement('button'));
-		name().click();
-		flushSync();
-		links()[0].focus();
-		flushSync();
-		expect(list()).not.toBeNull();
-		outside.focus();
-		flushSync();
-		expect(list()).toBeNull();
 	});
 
 	it('does not open anything by itself after the variant changes or the page is left with one section', async () => {
@@ -410,13 +383,14 @@ describe('OnThisPage as a bar, what keeps its list open', () => {
 		flushSync();
 		props.sections = sections;
 		flushSync();
-		expect(list()).toBeNull();
+		await tick();
+		expect(document.querySelector('.t-sheet')).toBeNull();
 	});
 });
 
 describe('OnThisPage and what it takes for the page or for a box of its own', () => {
-	const asBar = { progress: true, position: (n: number, total: number) => `${n} de ${total}`, previousLabel: 'Sección anterior', nextLabel: 'Sección siguiente' };
-	const name = () => document.querySelector<HTMLButtonElement>('button.t-tocbar-name')!;
+	const asBar = { progress: true, rail: true, position: (n: number, total: number) => `${n} de ${total}`, previousLabel: 'Sección anterior', nextLabel: 'Sección siguiente' };
+	const name = () => document.querySelector<HTMLElement>('.t-tocbar-name')!;
 	const arrow = (index: number) => document.querySelectorAll<HTMLButtonElement>('.t-tocbar-line > button.t-iconbtn')[index];
 	const says = () => document.querySelector('.t-tocbar b')?.textContent;
 	const place = (...tops: number[]) => sections.forEach((section, index) => (document.getElementById(section.id)!.getBoundingClientRect = () => ({ top: tops[index] }) as DOMRect));

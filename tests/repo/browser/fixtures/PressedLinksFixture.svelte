@@ -17,12 +17,6 @@
 		<a id="sheet" href="#sheet">Variants</a>
 		<a id="sheet-current" href="#sheet-current" aria-current="true">States</a>
 	</nav>
-	<nav class="t-tocbar" aria-label="Bar">
-		<div class="t-toc t-tocbar-list" style="position:static">
-			<a id="bar" href="#bar">Variants</a>
-			<a id="bar-current" href="#bar-current" aria-current="true">States</a>
-		</div>
-	</nav>
 	<a id="tracker" class="t-tracker" href="#tracker">In progress</a>
 	<a id="tracker-ready" class="t-tracker is-ready" href="#tracker-ready">Ready</a>
 	<a id="tracker-quiet" class="t-tracker" href="#tracker-quiet" data-quiet>Quiet</a>
