@@ -37,7 +37,7 @@
 		['Estirarse al viajar', 'Un indicador que viaja entre opciones mueve sus dos bordes por separado: el de adelante sale primero y el de atrás lo alcanza 60 ms después, cada uno con --spring.'],
 		['Rebote solo con la mano', 'Lo que la persona mueve directamente llega con --spring: soltar una hoja, el pulgar del switch, los indicadores. Lo que aparece por su cuenta (toast, diálogo, menú) no rebota.'],
 		['Anticipar es presionar', 'Al presionar, el botón se hunde y el pulgar del switch se estira hacia donde va. Nunca se toma impulso antes de actuar, porque hace esperar.'],
-		['Nace de donde viene', 'El menú se descubre con --ease-out desde la esquina de su botón y su contorno sigue la forma mientras crece; se va con --ease-fold, desvaneciéndose y recogiéndose hacia el botón; la hoja sube desde abajo; el toast baja desde arriba; el diálogo crece al centro desde 96 %. La sombra llega cuando la forma está completa.'],
+		['Nace de donde viene', 'El menú llega entero, 8 px desde su botón; el diálogo llega subiendo 8 px; la hoja sube desde abajo; el aviso nace de su ícono. Lo que llega se va por el mismo camino, más rápido. La sombra llega cuando la forma está completa.'],
 		['Se puede interrumpir', 'Lo que puede ir y volver usa transiciones, que se invierten desde donde van. Una hoja arrastrada sale desde donde la soltaste. Si la sueltas cerca, regresa con --motion-slide y --spring. Un patrón al que un toque interrumpe se detiene y la pieza queda en el último estado pedido, sin esperar.']
 	];
 	// The patterns are the ones of a sheet that changes its content; every time and curve they name is a token

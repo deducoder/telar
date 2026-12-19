@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -181,6 +181,46 @@ describe('the motion families of the manual', () => {
 		expect(appears).toMatch(/Sale por donde entró, acelerando y más rápido: `--motion-fast` con `--ease-in`/);
 		const transforms = motionFamilies.find((one) => one.id === 'transforms')!.rules.join(' ');
 		expect(transforms).toMatch(/sale primero lo de adentro y luego la forma/);
+	});
+});
+
+describe('every moving piece of Telar in the motion page', () => {
+	const root = join(here, '..', '..');
+	const css = readFileSync(join(root, 'styles', 'telar.css'), 'utf8');
+	const pieces = motionFamilies.flatMap((family) => family.pieces.map((one) => ({ ...one, family: family.name })));
+
+	it('is in a single family', () => {
+		const seen = new Map<string, string>();
+		for (const one of pieces) {
+			expect(seen.get(one.piece), `${one.piece} is in ${seen.get(one.piece)} and ${one.family}`).toBeUndefined();
+			seen.set(one.piece, one.family);
+		}
+	});
+
+	it('includes every component that moves with a script', () => {
+		const moving = readdirSync(join(root, 'components')).filter((name) => {
+			const file = join(root, 'components', name, `${name}.svelte`);
+			return existsSync(file) && /shared\/motion|\.animate\(/.test(readFileSync(file, 'utf8'));
+		});
+		expect(moving.length).toBeGreaterThan(0);
+		for (const name of moving) expect(pieces.map((one) => one.piece), name).toContain(name);
+	});
+
+	it('names a component or a class that exists, with only the moments touch and drag', () => {
+		for (const one of pieces) {
+			const real = /^t-/.test(one.piece) ? css.includes(`.${one.piece}`) : existsSync(join(root, 'components', one.piece, `${one.piece}.svelte`));
+			expect(real, one.piece).toBe(true);
+			for (const moment of one.moments) expect(['Toque', 'Arrastre']).toContain(moment);
+		}
+	});
+
+	it('says that a menu arrives whole from its button and a dialog rising 8 px, no longer growing from a corner or from 96 %', () => {
+		const page = readFileSync(join(here, 'playground', 'manual', 'pages', 'foundations', 'motion.svelte'), 'utf8');
+		const born = page.match(/\['Nace de donde viene', '([^']*)'\]/)![1];
+		expect(born).toMatch(/El menú llega entero, 8 px desde su botón/);
+		expect(born).toMatch(/el diálogo llega subiendo 8 px/);
+		expect(born).toMatch(/se va por el mismo camino, más rápido/);
+		expect(born).not.toMatch(/--ease-fold|96 %|esquina/);
 	});
 });
 
