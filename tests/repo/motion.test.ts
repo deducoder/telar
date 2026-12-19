@@ -2,7 +2,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { animatedLayout, transitioned } from './motion';
+import { EXCEPTIONS, animatedLayout, transitioned } from './motion';
 import { scratchDir } from './scratch';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -28,7 +28,11 @@ afterEach(() => {
 
 describe('what Telar animates', () => {
 	it('is only transform, opacity, a clip and the colours of a state: nothing that changes the size, the space or the place', () => {
-		expect(animatedLayout(root)).toEqual([]);
+		expect(animatedLayout(root).filter((one) => !EXCEPTIONS.includes(one))).toEqual([]);
+	});
+
+	it('animates a size only in the places named as exceptions, and each one is still there', () => {
+		expect(animatedLayout(root).filter((one) => EXCEPTIONS.includes(one))).toEqual(EXCEPTIONS);
 	});
 });
 

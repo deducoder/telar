@@ -5,6 +5,24 @@ afterAll(closeHarness);
 
 const sent = `[...new FormData(document.getElementById('form')).keys()]`;
 const inside = (outer: DOMRect, inner: DOMRect) => inner.left >= outer.left - 0.5 && inner.right <= outer.right + 0.5 && inner.top >= outer.top - 0.5 && inner.bottom <= outer.bottom + 0.5;
+// Clicks `option` and reads, frame by frame for half a second, the height of `card`, the box of its fieldset and the opacity of
+// what is inside it.
+const frames = (option: string, card: string) => `(async () => {
+	const fields = document.querySelector('${card} .t-opens-fields > fieldset');
+	const box = document.querySelector('${card}');
+	document.querySelector('${option}').click();
+	const seen = [];
+	const end = performance.now() + 500;
+	while (performance.now() < end) {
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+		const outer = box.getBoundingClientRect();
+		const inner = fields.getBoundingClientRect();
+		seen.push({ height: outer.height, fieldsTop: inner.top, fieldsBottom: inner.bottom, top: outer.top, bottom: outer.bottom, opacity: Number(getComputedStyle(fields.firstElementChild).opacity) * Number(getComputedStyle(fields).opacity) * Number(getComputedStyle(fields.parentElement).opacity) });
+	}
+	return seen;
+})()`;
+type Frame = { height: number; fieldsTop: number; fieldsBottom: number; top: number; bottom: number; opacity: number };
+const hidden = (card: string) => `(() => { const f = document.querySelector('${card} .t-opens-fields'); const s = getComputedStyle(f); return (s.display === 'none' || s.visibility === 'hidden') && f.getBoundingClientRect().height === 0; })()`;
 const accent = `(() => { const e = document.createElement('i'); e.style.color = 'var(--accent)'; document.querySelector('.telar').append(e); const c = getComputedStyle(e).color; e.remove(); return c; })()`;
 
 describe('the fields a chosen option opens', () => {
@@ -12,7 +30,7 @@ describe('the fields a chosen option opens', () => {
 		const page = await openFixture('OpensFixture');
 		try {
 			const closed = await page.rect('#card');
-			expect(await page.evaluate<boolean>(`getComputedStyle(document.querySelector('#card .t-opens-fields')).display === 'none'`)).toBe(true);
+			expect(await page.evaluate<boolean>(hidden('#card'))).toBe(true);
 			expect(await page.evaluate<string[]>(sent)).not.toContain('number');
 			await page.raw.click('#card .t-choice');
 			await page.raw.waitForTimeout(600);
@@ -34,7 +52,7 @@ describe('the fields a chosen option opens', () => {
 			await page.raw.click('#card .t-choice');
 			await page.raw.click('#transfer .t-choice');
 			await page.raw.waitForTimeout(600);
-			expect(await page.evaluate<boolean>(`getComputedStyle(document.querySelector('#card .t-opens-fields')).display === 'none'`)).toBe(true);
+			expect(await page.evaluate<boolean>(hidden('#card'))).toBe(true);
 			expect(inside(await page.rect('#transfer'), await page.rect('#clabe'))).toBe(true);
 			const keys = await page.evaluate<string[]>(sent);
 			expect(keys).toContain('clabe');
@@ -68,6 +86,27 @@ describe('the fields a switch opens', () => {
 });
 
 describe('cards that open fields', () => {
+	it('grow their room in its card and come in whole once it is open, never outside the card', async () => {
+		const page = await openFixture('OpensFixture');
+		try {
+			const closed = (await page.rect('#card')).height;
+			const seen = (await page.raw.evaluate(frames('#card .t-choice', '#card'))) as Frame[];
+			const open = seen.at(-1)!.height;
+			expect(open).toBeGreaterThan(closed + 40);
+			// The card grows through the frames between both heights, without jumping to its size
+			expect(seen.some((one) => one.height > closed + 4 && one.height < open - 4)).toBe(true);
+			// The fields come in after their room starts growing: faint while it grows, whole at the end
+			expect(seen[0].opacity).toBeLessThan(1);
+			expect(seen.at(-1)!.opacity).toBe(1);
+			for (const one of seen) {
+				expect(one.fieldsTop).toBeGreaterThanOrEqual(one.top - 0.5);
+				expect(one.fieldsBottom).toBeLessThanOrEqual(one.bottom + 0.5);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('go 8 apart from the next card of options or switches', async () => {
 		const page = await openFixture('OpensFixture');
 		try {
