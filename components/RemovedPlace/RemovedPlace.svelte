@@ -32,10 +32,6 @@
 	// is in it or the page is hidden, and what it gives back is what was left, but at least 2 s, as a toast does.
 	const LIFE = 8000;
 	const AFTER_HAND = 2000;
-	/** What an item takes to become its place. */
-	const MORPH = 240;
-	/** What a place takes to fade when it closes, while the list starts to move. */
-	const FADE = 120;
 
 	// Its live region is in the page before it says anything: one that comes already filled is not heard
 	let said = $state('');
@@ -148,54 +144,55 @@
 		return { fill, line };
 	}
 
-	// The item becomes its place where it is (04 Lists, Removed place): its fill goes and its dashed line comes while what was
-	// removed dims (200, --ease-out), it sinks a little and comes back to its size (MORPH), and Deshacer comes in with the spring of
-	// Telar, from the right in a row and growing over the photo of a card. With less motion it only fades in (120).
+	// The item becomes its place where it is (04 Lists, Removed place), as what transforms does in 12 Motion, without a bounce or
+	// anything scaled: its fill goes and its dashed line comes while what was removed dims (--motion-base, --ease-out), and Deshacer
+	// slides in 8 from the right after --motion-stagger, in a row and over the photo of a card alike. With less motion it only
+	// fades in (--motion-fast, 120 there).
 	function appear(node: HTMLElement) {
-		if (calm.current) return { duration: 120, css: (t: number) => `opacity:${t}` };
+		const base = milliseconds(token(node, '--motion-base'));
+		if (calm.current) return { duration: milliseconds(token(node, '--motion-fast')), css: (t: number) => `opacity:${t}` };
 		const out = token(node, '--ease-out');
 		// A line slid away is already a dashed line with no fill where it was: what was removed comes back into it dimmed, and Deshacer
-		// comes in with the spring
+		// slides in
 		if (swiped) {
-			const base = milliseconds(token(node, '--motion-base'));
 			for (const part of parts(node)) part.animate([{ opacity: 0 }, { opacity: 0.4 }], { duration: base, easing: out, fill: 'backwards' });
-			undoIn(node, 40);
+			undoIn(node);
 			return { duration: 0 };
 		}
 		const { fill, line } = looks(node);
-		node.animate([{ backgroundColor: fill, outlineColor: 'transparent' }, { backgroundColor: 'transparent', outlineColor: line }], { duration: 200, easing: out });
-		node.animate([{ transform: 'scale(1)' }, { transform: 'scale(.96)', offset: 0.4 }, { transform: 'scale(1)' }], { id: 'sink', duration: MORPH, easing: out });
-		for (const part of parts(node)) part.animate([{ opacity: 1 }, { opacity: 0.4 }], { duration: 200, easing: out });
-		undoIn(node, 80);
+		node.animate([{ backgroundColor: fill, outlineColor: 'transparent' }, { backgroundColor: 'transparent', outlineColor: line }], { duration: base, easing: out });
+		for (const part of parts(node)) part.animate([{ opacity: 1 }, { opacity: 0.4 }], { duration: base, easing: out });
+		undoIn(node);
 		return { duration: 0 };
 	}
 
-	/** Deshacer comes in with the spring: from the side, or growing in a card. */
-	function undoIn(node: HTMLElement, delay: number) {
-		action(node)?.animate([{ opacity: 0, transform: shape === 'card' ? 'scale(.92)' : 'translateX(8px)' }, { opacity: 1, transform: 'none' }], { id: 'undo-in', duration: 400, delay, easing: token(node, '--spring'), fill: 'backwards' });
+	/** Deshacer slides in 8 from the right, after --motion-stagger, in --motion-base with --ease-out. */
+	function undoIn(node: HTMLElement) {
+		const timing = { duration: milliseconds(token(node, '--motion-base')), delay: milliseconds(token(node, '--motion-stagger')), easing: token(node, '--ease-out'), fill: 'backwards' } as const;
+		action(node)?.animate([{ opacity: 0, transform: 'translateX(8px)' }, { opacity: 1, transform: 'none' }], { id: 'undo-in', ...timing });
 	}
 
-	// What comes back with Deshacer lights up again where it is: its fill comes back and the line goes while it brightens (200),
-	// and it comes up from a little smaller with the spring (400), while Deshacer shrinks and goes (160). Nothing else moves.
+	// What comes back with Deshacer only lights up again where it is: its fill comes back and the line goes while it brightens
+	// (--motion-base), and Deshacer leaves the way it came, faster, sliding 8 to the right (--motion-fast, --ease-in). Nothing moves.
 	let undone = false;
 	function lightUp(node: HTMLElement, back: HTMLElement, { fill, line }: { fill: string; line: string }) {
 		const out = token(node, '--ease-out');
+		const base = milliseconds(token(node, '--motion-base'));
 		// A line that slides has its fill on the card inside it
 		const face = back.querySelector<HTMLElement>(':scope > .t-swipe-card > *') ?? back;
 		// Its dashed line stays while its color goes, and leaves with it
 		Object.assign(face.style, { outline: '1.5px dashed transparent', outlineOffset: '-1.5px' });
-		face.animate([{ backgroundColor: 'transparent', outlineColor: line }, { backgroundColor: fill, outlineColor: 'transparent' }], { duration: 200, easing: out }).finished.then(
+		face.animate([{ backgroundColor: 'transparent', outlineColor: line }, { backgroundColor: fill, outlineColor: 'transparent' }], { duration: base, easing: out }).finished.then(
 			() => Object.assign(face.style, { outline: '', outlineOffset: '' }),
 			() => Object.assign(face.style, { outline: '', outlineOffset: '' })
 		);
-		back.animate([{ transform: 'scale(.94)' }, { transform: 'none' }], { duration: 400, easing: token(node, '--spring') });
-		for (const part of face.children) part.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 200, easing: out });
+		for (const part of face.children) part.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: base, easing: out });
 		for (const part of parts(node)) part.style.opacity = '0';
 		Object.assign(node.style, { background: 'transparent', outlineColor: 'transparent' });
-		action(node)?.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.6)' }], { duration: 160, easing: token(node, '--ease-in'), fill: 'forwards' });
+		action(node)?.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(8px)' }], { duration: milliseconds(token(node, '--motion-fast')), easing: token(node, '--ease-in'), fill: 'forwards' });
 	}
 
-	// When it closes it leaves the flow at once, where it was, and fades fast at first (FADE, --ease-out), so it is gone before
+	// When it closes it leaves the flow at once, where it was, and fades fast at first (--motion-fast, --ease-out), so it is gone before
 	// anything reaches its place: what follows slides from its old place to the new one with a transform only (400, --ease-slide,
 	// slow at first), also from one column to another, and what is after the list on the page comes up with it instead of
 	// jumping (what is fixed or sticky stays). When another removal closes it, that item becomes its place at once and moves with
@@ -223,15 +220,16 @@
 		for (const box of following) lift(box, pins, shift, { duration, easing: curve });
 	}
 
-	/** Takes from a place that moves what it would do on its own: its sinking, and Deshacer coming from the side or growing. */
+	/** Takes from a place that moves what it would do on its own: Deshacer coming from the side. */
 	function settle(place: HTMLElement) {
-		for (const animation of place.getAnimations({ subtree: true })) if (animation.id === 'sink' || animation.id === 'undo-in') animation.cancel();
-		action(place)?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: token(place, '--ease-out') });
+		for (const animation of place.getAnimations({ subtree: true })) if (animation.id === 'undo-in') animation.cancel();
+		action(place)?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: milliseconds(token(place, '--motion-base')), easing: token(place, '--ease-out') });
 	}
 
 	function close(node: HTMLElement) {
 		const parent = node.parentElement;
-		if (!parent) return { duration: 120, css: (t: number) => `opacity:${t}` };
+		const fast = milliseconds(token(node, '--motion-fast'));
+		if (!parent) return { duration: fast, css: (t: number) => `opacity:${t}` };
 		const known = [...where.keys()].filter((child) => child !== node);
 		// Where things were before this update: what the same update brings may already be in the page
 		// plus where a slide still running draws it, so a new one carries on from there
@@ -276,7 +274,7 @@
 			const shrink = tall - parent.getBoundingClientRect().height;
 			for (const [child, x, y] of moves) {
 				if (calm.current) {
-					if (before.has(child)) child.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: 120, fill: 'backwards' });
+					if (before.has(child)) child.animate([{ opacity: 0 }, { opacity: 1 }], { duration: fast, delay: fast, fill: 'backwards' });
 					continue;
 				}
 				// The place of another removal moves with the rest: it does not sink, and its Deshacer fades in with its fill where it
@@ -286,8 +284,8 @@
 			}
 			// What is after the list comes up with it, at each level up to what scrolls
 			if (!calm.current && !lit && Math.abs(shrink) >= 0.5) after(parent, shrink, slide, curve);
-			if (lit) return { duration: 160 };
-			return { duration: FADE, easing: easing(token(node, calm.current ? '--ease-in' : '--ease-out')), css: (t: number) => `opacity:${t}` };
+			if (lit) return { duration: fast };
+			return { duration: fast, easing: easing(token(node, calm.current ? '--ease-in' : '--ease-out')), css: (t: number) => `opacity:${t}` };
 		};
 	}
 </script>
