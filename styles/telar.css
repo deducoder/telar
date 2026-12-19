@@ -16,6 +16,9 @@
 @media (prefers-color-scheme:dark){.telar:not([data-theme]):not([data-theme] *){color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line)}}
 [data-theme="dark"] [data-theme="light"] .telar:not([data-theme]){color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none}
 :where(.telar,.telar *,.telar *::before,.telar *::after){box-sizing:border-box}
+/* A box that scrolls draws a thin bar in the tones of its theme, not the grey one of the browser with its arrows. With no weight, so a row
+   that hides its bar (pills, cards in a row) keeps it hidden. The width is not inherited: it goes on every box */
+:where(.telar,.telar *){scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
 
 /* ---- Components (layer 2 tokens only) ---- */
 .t-ico{width:24px;height:24px;flex:none;fill:currentColor}

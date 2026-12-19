@@ -33,6 +33,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `.telar`: una caja que se desplaza dibuja una barra delgada en los tonos de su tema.
+  - Antes: la barra de desplazamiento de un menú, un panel lateral o un bloque de código era la del navegador, gris y en Windows con flechas, igual en claro y en oscuro.
+  - Después: toda caja dentro de `.telar` tiene `scrollbar-width: thin` y `scrollbar-color: var(--line-strong) transparent`, sin peso, así que una fila que esconde su barra (`t-pills--scroll`, `t-cardrow`, `t-seg-scroll`) la sigue escondiendo.
+  - Revisa: una caja propia que deba conservar la barra del navegador, o una que la esconda sin `scrollbar-width: none`.
 - `t-swatch`, `t-spin` y `t-skel`: el color de la marca se hunde como un botón y lo que espera no se repite con menos movimiento.
   - Antes: el color de la marca se hundía a 0.92 al presionarlo; con menos movimiento el `t-spin` seguía latiendo en opacidad, y el giro y el latido tenían sus tiempos escritos a mano (800 ms y 1.6 s).
   - Después: el color de la marca se hunde a `--press-scale` (0.97), como un botón, y con menos movimiento no se hunde; con menos movimiento el `t-spin` queda quieto; el giro toma `--motion-spin` (800 ms) y el latido del esqueleto `--motion-pulse` (1600 ms), tokens nuevos.
