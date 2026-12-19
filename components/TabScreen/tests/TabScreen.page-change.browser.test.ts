@@ -267,4 +267,49 @@ describe('the change between tabs of TabScreen', () => {
 			await page.close();
 		}
 	}, 60000);
+
+	for (const [way, act, to] of [
+		['Atrás of the browser', 'history.back()', 'Inicio'],
+		['a link in the page', "document.querySelector('#link').click()", 'Cuenta']
+	] as const) {
+		it(`only fades the page, with no step to a side, when a tab is reached with ${way}, while the pill and the mark move as with a tap`, async () => {
+			const page = await open('Inicio');
+			try {
+				// First to Elementos with a tap, which the next change must not take as its own
+				await moves(page, tapTab('Elementos'));
+				await page.raw.waitForFunction(() => !document.documentElement.hasAttribute('data-t-change'));
+				const { moves: all } = await moves(page, act);
+				const [old] = of(all, '::view-transition-old(t-page)');
+				const [next] = of(all, '::view-transition-new(t-page)');
+				expect(old.frames.map((frame) => [frame.transform, frame.opacity])).toEqual([
+					[undefined, '1'],
+					[undefined, '0']
+				]);
+				expect(next.frames.map((frame) => [frame.transform, frame.opacity])).toEqual([
+					[undefined, '0'],
+					[undefined, '1']
+				]);
+				expect([old.duration, next.duration, next.delay]).toEqual([90, 210, 90]);
+				// The pill does what it does with a tap: it reshapes to Inicio, it fades on its way to Cuenta
+				if (to === 'Inicio') expect(all.some((one) => one.pseudo === '::view-transition-group(t-headpill)' && one.duration === 400)).toBe(true);
+				else expect(of(all, '::view-transition-old(t-headpill)').map((one) => one.duration)).toEqual([120]);
+				expect(await page.raw.evaluate(() => document.querySelector('.t-tabbar-ind')!.getAnimations().length)).toBe(2);
+				await page.raw.waitForFunction((to) => document.querySelector('#here')!.textContent!.includes(to), to);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+
+		it(`only fades the page when ${way} comes right after a tap on the current tab`, async () => {
+			const page = await open('Elementos');
+			try {
+				// A tap on the tab that is already open starts no change, so the next one is not a step
+				await page.raw.evaluate(() => (document.querySelector('.t-tabbar a[aria-current="page"]') as HTMLElement).click());
+				const { moves: all } = await moves(page, act === 'history.back()' ? "location.hash = '#Inicio'" : act);
+				expect(of(all, '::view-transition-new(t-page)')[0].frames[0].transform).toBeUndefined();
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
 });
