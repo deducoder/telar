@@ -797,7 +797,7 @@ import { changePage } from "telar/page-change.js";
 onNavigate((navigation) => changePage(navigation));
 ```
 
-Un navegador sin transiciones de vista cambia la página sin animación.
+Con movimiento reducido la página solo hace un fundido corto y las acciones toman su tamaño sin animación. Un navegador sin transiciones de vista cambia la página sin animación.
 
 ### TextArea
 

@@ -945,6 +945,8 @@ html[data-t-pill=out]::view-transition-old(t-headpill){animation:t-page-out 120m
 html[data-t-pill=out]::view-transition-old(*.t-act){animation:t-page-out 120ms var(--ease-in) both}
 html[data-t-pill=out]::view-transition-group(*.t-act){animation:none}
 html[data-t-pill=in]::view-transition-new(t-headpill){animation:t-page-in var(--motion-base) var(--ease-out) 90ms both}
+/* With less motion the page only fades, shortly, and the pill and its icons are the new ones at once, with no spring */
+@media (prefers-reduced-motion:reduce){html[data-t-change]::view-transition-old(t-page){animation:t-page-out var(--motion-fast) var(--ease-in) both}html[data-t-change]::view-transition-new(t-page){animation:t-page-in var(--motion-fast) var(--ease-out) both}html[data-t-change]::view-transition-group(t-headpill),html[data-t-change]::view-transition-old(t-headpill),html[data-t-change]::view-transition-new(t-headpill){animation-duration:0s;animation-delay:0s}html[data-t-change]::view-transition-group(*.t-act),html[data-t-change]::view-transition-old(*.t-act),html[data-t-change]::view-transition-new(*.t-act),html[data-t-change]::view-transition-old(*.t-act):only-child,html[data-t-change]::view-transition-new(*.t-act):only-child{animation-duration:0s;animation-delay:0s}}
 .t-screen>.t-sumbar-wrap{left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px))}
 .t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(24px,env(safe-area-inset-bottom,0px)))}
 /* Safari on the iPhone keeps its own toolbar about 16 below the page: 8 leaves the bars about 24 above it, with the toolbar open or collapsed */

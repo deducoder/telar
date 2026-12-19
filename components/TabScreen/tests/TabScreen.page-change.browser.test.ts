@@ -312,4 +312,23 @@ describe('the change between tabs of TabScreen', () => {
 			}
 		}, 60000);
 	}
+
+	it('with less motion, only fades the page shortly and gives the pill its size at once', async () => {
+		const page = await open('Inicio', { reducedMotion: true });
+		try {
+			const fast = await page.raw.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.t-screen')!).getPropertyValue('--motion-fast')));
+			const { moves: all } = await moves(page, tapTab('Elementos'));
+			const page_ = ['::view-transition-old(t-page)', '::view-transition-new(t-page)'].map((pseudo) => of(all, pseudo)[0]);
+			for (const one of page_) {
+				expect(one.frames.every((frame) => frame.transform === undefined), one.pseudo).toBe(true);
+				expect([one.duration, one.delay], one.pseudo).toEqual([fast, 0]);
+			}
+			// No spring and no growing: the pill and its icons are the new ones at once
+			const pill = all.filter((one) => one.pseudo.includes('(t-headpill)') || one.pseudo.includes('(t-act-'));
+			expect(pill.length).toBeGreaterThan(0);
+			for (const one of pill) expect([one.duration, one.delay], one.pseudo).toEqual([0, 0]);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });
