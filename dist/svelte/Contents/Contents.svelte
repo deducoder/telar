@@ -20,7 +20,7 @@
 
 <script lang="ts">
 	import '../shared/hold.js';
-	import { untrack } from 'svelte';
+	import { tick, untrack } from 'svelte';
 
 	interface Props {
 		/** The name of the nav: "Documentación". */
@@ -40,47 +40,55 @@
 	const isSection = (one: ContentsItem): one is ContentsSection => 'groups' in one;
 	const pagesOf = (section: ContentsSection) => section.groups.flatMap((group) => group.pages);
 	// Each section has its place among the sections, which its id and its header take
-	const entries = $derived.by(() => {
-		let n = 0;
-		return items.map((item) => ({ item, place: isSection(item) ? n++ : -1 }));
-	});
 	const sections = $derived(items.filter(isSection));
 
-	// One section is open at most: the one of the open page, and the first while the open page is in none
-	let shown = $state<number | undefined>(
-		untrack(() => {
-			const found = sections.findIndex((section) => section.href === current || pagesOf(section).some((page) => page.href === current));
-			return found >= 0 ? found : sections.length ? 0 : undefined;
-		})
-	);
-	function toggle(place: number) {
-		shown = shown === place ? undefined : place;
+	// One section is open at most, kept by its name, so a section the product adds or moves does not take its place: the one of the open
+	// page, and the first while the open page is in none
+	const sectionOf = (page: string | undefined) => (sections.find((section) => section.href === page || pagesOf(section).some((one) => one.href === page)) ?? sections[0])?.title;
+	let shown = $state<string | undefined>(untrack(() => sectionOf(current)));
+	// A product that opens another page without drawing the list again opens its section; what the person folded stays until then
+	$effect.pre(() => {
+		const page = current;
+		untrack(() => (shown = sectionOf(page)));
+	});
+	async function toggle(title: string, head: HTMLElement) {
+		shown = shown === title ? undefined : title;
+		if (shown !== title) return;
+		await tick();
+		// Opened while the other was read far down, its first pages would start behind the headers: they are brought into view under
+		// them, which their scroll-margin leaves clear, in the box the list scrolls in or in the page
+		head.nextElementSibling!.firstElementChild?.scrollIntoView({ block: 'nearest' });
 	}
 </script>
+
+{#snippet chevron()}
+	<svg class="t-ico t-contents-i" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHEVRON} /></svg>
+{/snippet}
 
 {#snippet link(page: ContentsPage)}
 	<a href={page.href} aria-current={page.href === current ? 'page' : undefined}>{page.title}</a>
 {/snippet}
 
-<nav class="t-contents" aria-label={label}>
-	{#each entries as { item, place } (item)}
+<nav class="t-contents" aria-label={label} style="--n:{sections.length}">
+	{#each items as item (item)}
 		{#if isSection(item)}
+			{@const place = sections.indexOf(item)}
 			{#if item.href}
 				<!-- A section with its own page: the name leads to it, and the arrow beside it only folds -->
-				<div class="t-contents-head" style="--i:{place};--n:{sections.length}">
+				<div class="t-contents-head" style="--i:{place}">
 					<a href={item.href} aria-current={item.href === current ? 'page' : undefined}>{item.title}{' '}<i>{pagesOf(item).length}</i></a>
-					<button type="button" class="t-contents-fold" aria-label={openLabel(item.title)} aria-expanded={shown === place} aria-controls="{uid}-{place}" onclick={() => toggle(place)}>
-						<svg class="t-ico t-contents-i" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHEVRON} /></svg>
+					<button type="button" class="t-contents-fold" aria-label={openLabel(item.title)} aria-expanded={shown === item.title} aria-controls="{uid}-{place}" onclick={(event) => toggle(item.title, event.currentTarget.parentElement!)}>
+						{@render chevron()}
 					</button>
 				</div>
 			{:else}
-				<button type="button" class="t-contents-head" aria-expanded={shown === place} aria-controls="{uid}-{place}" style="--i:{place};--n:{sections.length}" onclick={() => toggle(place)}>
+				<button type="button" class="t-contents-head" aria-expanded={shown === item.title} aria-controls="{uid}-{place}" style="--i:{place}" onclick={(event) => toggle(item.title, event.currentTarget)}>
 					<span>{item.title}{' '}<i>{pagesOf(item).length}</i></span>
-					<svg class="t-ico t-contents-i" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHEVRON} /></svg>
+					{@render chevron()}
 				</button>
 			{/if}
 			<!-- A section opens and closes at once: only its arrow turns -->
-			<div id="{uid}-{place}" class="t-contents-level" style:display={shown === place ? undefined : 'none'}>
+			<div id="{uid}-{place}" class="t-contents-level" style="--i:{place}" style:display={shown === item.title ? undefined : 'none'}>
 				{#each item.groups as group, g (g)}
 					{#if group.label}<span class="t-contents-group">{group.label}</span>{/if}
 					{#each group.pages as page (page.href)}{@render link(page)}{/each}

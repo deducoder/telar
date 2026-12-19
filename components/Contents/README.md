@@ -20,4 +20,5 @@ La lista de contenido de un sitio de documentación junto a su página (`t-conte
 | Archivo | Qué prueba |
 |---|---|
 | `tests/Contents.svelte.test.ts` | las páginas sueltas, cada sección con su número y sus páginas bajo su familia, la página abierta marcada con su sección abierta, la primera abierta cuando la página no está en ninguna, una sola sección abierta a la vez, y la sección con su propia página, que lleva a ella con su nombre y se pliega solo con su flecha (jsdom) |
+| `tests/Contents.browser.test.ts` | en una caja que se desplaza, los encabezados enteros y a la vista en cada punto, la sección abierta tras leer la otra hasta el final que empieza en su primera familia, y el enlace con foco que no queda detrás de un encabezado |
 | `tests/Contents.server.test.ts` | los enlaces que llevan a su página sin JavaScript y la sección de la página abierta, abierta |

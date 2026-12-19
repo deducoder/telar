@@ -66,6 +66,23 @@ describe('a list of contents beside a page', () => {
 		}
 	});
 
+	it('keeps a long name of a section in one row, cut with an ellipsis, so each header keeps its place while the list scrolls', async () => {
+		const page = await openFixture('ContentsFixture');
+		try {
+			const seen = await page.raw.evaluate(() => {
+				const long = 'A section with a name far too long for its column';
+				const [fold, own] = [...document.querySelectorAll<HTMLElement>('#page .t-contents-head')].slice(1);
+				fold.querySelector('span')!.firstChild!.textContent = `${long} `;
+				own.querySelector('a')!.firstChild!.textContent = `${long} `;
+				const name = (one: HTMLElement) => getComputedStyle(one).textOverflow;
+				return [Math.round(fold.getBoundingClientRect().height), Math.round(own.getBoundingClientRect().height), name(fold.querySelector('span')!), name(own.querySelector('a')!)];
+			});
+			expect(seen).toEqual([36, 36, 'ellipsis', 'ellipsis']);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('marks the open page in a pill of the accent, veils a page under the pointer and pressed, and wraps a long name', async () => {
 		const page = await openFixture('ContentsFixture');
 		try {
