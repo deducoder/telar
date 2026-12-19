@@ -165,3 +165,27 @@ describe('closing a Drawer', () => {
 		}
 	});
 });
+
+describe('a closed Drawer', () => {
+	/** What would make Safari of an iPhone paint its bars with the page: a position of its own, a transform, a layer. */
+	const bare = () => {
+		const page = document.querySelector<HTMLElement>('.t-drawer-page')!;
+		const style = getComputedStyle(page);
+		return { position: style.position, transform: style.transform, translate: style.translate, zIndex: style.zIndex, shadow: style.boxShadow };
+	};
+	const plain = { position: 'static', transform: 'none', translate: 'none', zIndex: 'auto', shadow: 'none' };
+
+	it('leaves the page as a page with no drawer, before it opens and once it has closed', async () => {
+		const page = await openFixture('DrawerFixture', { ...PHONE, theme: behaviorThemes[0] });
+		try {
+			expect(await page.raw.evaluate(bare)).toEqual(plain);
+			await page.raw.locator('button[aria-label="Menú"]').tap();
+			await page.raw.waitForTimeout(700);
+			await page.raw.keyboard.press('Escape');
+			await page.raw.waitForFunction(() => !document.querySelector('.t-drawer') && document.querySelector('.t-drawer-page')!.className === 't-drawer-page');
+			expect(await page.raw.evaluate(bare)).toEqual(plain);
+		} finally {
+			await page.close();
+		}
+	});
+});
