@@ -3,7 +3,7 @@ import { closeHarness, openManual, type FixturePage, behaviorThemes } from './br
 
 afterAll(closeHarness);
 
-// The menu of the manual, in the sheet of a phone and beside the page of a desktop: two sections that fold, one open at a time
+// The menu of the manual, in the drawer behind the page of a phone and beside the page of a desktop: two sections that fold, one open at a time
 const places = {
 	phone: { width: 390, height: 844, touch: true },
 	desktop: { width: 1440, height: 900, touch: false }
@@ -13,7 +13,7 @@ type Section = 'Foundations' | 'Components';
 
 const menu = 'nav[aria-label="Documentación"]';
 
-/** The page `path` in `place`, with its menu on the screen: on a phone its sheet is opened with a tap. */
+/** The page `path` in `place`, with its menu on the screen: on a phone its drawer is opened with a tap. */
 async function openMenu(path: string, place: Place, options: Parameters<typeof openManual>[1] = {}): Promise<FixturePage> {
 	const page = await openManual(path, { ...places[place], ...options });
 	if (place === 'phone') {
@@ -23,7 +23,7 @@ async function openMenu(path: string, place: Place, options: Parameters<typeof o
 	return page;
 }
 
-/** Every fold and the entrance of the sheet are over; the live examples of the page (the figures of Motion) go on moving under it. */
+/** Every fold and the slide of the page aside are over; the live examples of the page (the figures of Motion) go on moving under it. */
 const still = (page: FixturePage) =>
 	page.raw.waitForFunction((menu) => document.querySelector(menu) !== null && document.getAnimations().every((one) => ((one.effect as KeyframeEffect).target as Element | null)?.closest('main') !== null), menu);
 
@@ -96,13 +96,13 @@ for (const place of ['phone', 'desktop'] as const) {
 	});
 }
 
-describe('the sheet of the menu, opened again', () => {
+describe('the drawer of the menu, opened again', () => {
 	it('opens on the section of the page, whatever was left open', async () => {
 		const page = await openMenu('components/selection', 'phone');
 		try {
 			await press(page, 'phone', 'Foundations');
-			await page.raw.locator('.t-sheet button[aria-label="Cerrar"]').tap();
-			await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
+			await page.raw.locator('.t-drawer button[aria-label="Cerrar"]').tap();
+			await page.raw.waitForSelector('.t-drawer', { state: 'detached' });
 			await page.raw.locator('button[aria-label="Menú"]').tap();
 			await still(page);
 			expect(await headers(page)).toEqual([['Foundations 19', false], ['Components 22', true]]);
@@ -168,12 +168,12 @@ const walk = (page: FixturePage, step = 24) =>
 		{ menu, step, strip: BAR }
 	);
 
-/** The colour each header is painted with and the one of what is behind the menu: the page of a desktop, the sheet of a phone. */
+/** The colour each header is painted with and the one of what is behind the menu: the page of a desktop, the ground behind the page of a phone. */
 const backgrounds = (page: FixturePage) =>
 	page.raw.evaluate((menu) => {
 		const nav = document.querySelector(menu)!;
-		// The list has no box: what is behind it is the sheet of a phone, or the ground of the page on a desktop
-		const behind = getComputedStyle(nav.closest('.t-sheet') ?? document.documentElement).backgroundColor;
+		// The list has no box: what is behind it is the ground the page of a phone moves aside from, or the ground of the page on a desktop
+		const behind = getComputedStyle(nav.closest('.t-drawer') ?? document.documentElement).backgroundColor;
 		return { behind, heads: [...nav.querySelectorAll('button.t-contents-head')].map((one) => getComputedStyle(one).backgroundColor) };
 	}, menu);
 
