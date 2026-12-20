@@ -380,6 +380,17 @@ export class FixturePage {
 		});
 	}
 
+	/**
+	 * Comes back when the page has drawn two frames since the last event and has no transition left. A state comes a frame after
+	 * its event (a hover, the end of a press) and the transition it starts, a frame after that: reading before is reading the state
+	 * of before, and a pause of a fixed time reads a transition half way when a busy page starts it late. Counted in frames of the
+	 * page and not in time, so a page too busy to draw them quickly only makes it wait longer.
+	 */
+	async settled(): Promise<void> {
+		await this.raw.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+		await this.raw.waitForFunction(atRest);
+	}
+
 	close(): Promise<void> {
 		return this.context.close();
 	}

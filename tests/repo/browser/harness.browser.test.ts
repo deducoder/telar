@@ -79,6 +79,23 @@ describe('the real browser harness', () => {
 		}
 	});
 
+	it('settles when the state an event brings has come and its transition has ended, however busy the page is', async () => {
+		const page = await openFixture('Probe', { busy: 150 });
+		try {
+			await page.raw.evaluate(() => {
+				const probe = document.getElementById('probe-button')!;
+				probe.style.transition = 'opacity 200ms';
+				// The state comes two frames after its event, and its transition starts when it does
+				requestAnimationFrame(() => requestAnimationFrame(() => (probe.style.opacity = '0.25')));
+			});
+			await page.settled();
+			const seen = await page.raw.evaluate(() => [document.getAnimations().length, getComputedStyle(document.getElementById('probe-button')!).opacity]);
+			expect(seen).toEqual([0, '0.25']);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('sends the pointer events of a finger', async () => {
 		const page = await openFixture('Probe', { width: 360, height: 760, touch: true });
 		try {
