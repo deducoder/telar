@@ -1,19 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { atRest, closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
 type Page = Awaited<ReturnType<typeof openFixture>>;
-
-/**
- * Comes back when the page has drawn two frames since the last event and has no transition left: a state comes a frame after its
- * event and what it changes starts a frame after that. Counted in frames of the page and not in time, so a page too busy to draw
- * them quickly only makes it wait longer.
- */
-const settled = async (page: Page) => {
-	await page.raw.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
-	await page.raw.waitForFunction(atRest);
-};
 
 const PLAIN = '#links';
 const SORTABLE = '.t-group:has(.t-srow)';
@@ -139,13 +129,13 @@ for (const theme of behaviorThemes) {
 				await page.raw.waitForSelector(SROW(3));
 				expect(await lines(page)).toEqual([false, true, true]);
 				await page.raw.tap(ROW(2));
-				await settled(page);
+				await page.settled();
 				expect(await lines(page), 'after a tap on the second row').toEqual([false, true, true]);
 				await page.raw.tap(ROW(1));
-				await settled(page);
+				await page.settled();
 				expect(await lines(page), 'after a tap on the first row').toEqual([false, true, true]);
 				await page.raw.tap(SROW(2));
-				await settled(page);
+				await page.settled();
 				expect(await slines(page), 'after a tap on a row that sorts').toEqual([false, true, true]);
 			} finally {
 				await page.close();
@@ -214,7 +204,7 @@ for (const [theme, busy] of behaviorThemes.flatMap((theme) => [0, 250].map((busy
 			await expect
 				.poll(
 					async () => {
-						await settled(page);
+						await page.settled();
 						return (await seen(page)).row;
 					},
 					// Only when to give up: each look takes the frames of a page that may be busy
@@ -288,7 +278,7 @@ for (const [theme, busy] of behaviorThemes.flatMap((theme) => [0, 250].map((busy
 			try {
 				await page.raw.keyboard.press('Shift');
 				await page.evaluate(`document.querySelector('${LINK}').focus({ focusVisible: true })`);
-				await settled(page);
+				await page.settled();
 				const s = await seen(page);
 				expect(s.rowShadow).not.toBe('none');
 				expect(s.linkShadow).toBe('none');

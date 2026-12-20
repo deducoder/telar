@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { atRest, closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
 
@@ -151,7 +151,7 @@ for (const theme of behaviorThemes) {
 				const fill = () => page.evaluate<string>(`getComputedStyle(document.querySelector('#l2')).backgroundColor`);
 				// The state of a press comes a frame after the press and its transition starts a frame later: what is read is the end of it
 				const settledFill = async () => {
-					await page.raw.waitForFunction(atRest);
+					await page.settled();
 					return fill();
 				};
 				const rest = await fill();
