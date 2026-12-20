@@ -111,23 +111,49 @@ describe('Sortable makes room as tall as the row being dragged', () => {
 
 describe('Sortable lets go of the row being dragged', () => {
 	/** The animations on each row, as their keyframes of transform, length and curve. */
+	/** From now on, every animation a row is given is written down as it is made: a machine that paints few frames may end it before it is read. */
+	const record = (page: Page) =>
+		page.raw.evaluate(() => {
+			const made: Animation[] = ((window as unknown as { __made: Animation[] }).__made = []);
+			const animate = Element.prototype.animate;
+			Element.prototype.animate = function (...args: Parameters<Element['animate']>) {
+				const animation = animate.apply(this, args);
+				if (this.matches('.t-sort .it')) made.push(animation);
+				return animation;
+			};
+		});
 	const moving = (page: Page) =>
 		page.evaluate<{ label: string; frames: string[]; duration: number; easing: string }[]>(
-			`[...document.querySelectorAll('.t-sort .it')].flatMap((row) => row.getAnimations().filter((a) => !(a instanceof CSSTransition)).map((a) => ({ label: row.textContent.trim(), frames: a.effect.getKeyframes().map((f) => f.transform), duration: a.effect.getTiming().duration, easing: a.effect.getTiming().easing })))`
+			`window.__made.map((a) => ({ label: a.effect.target.textContent.trim(), frames: a.effect.getKeyframes().map((f) => f.transform), duration: a.effect.getTiming().duration, easing: a.effect.getTiming().easing }))`
 		);
+	/** Waits until the row in the hand has caught up with it: the same place two frames in a row. */
+	const caughtUp = (page: Page) =>
+		page.raw.evaluate(async () => {
+			const top = () => document.querySelector('.t-sort .it.is-lifted')!.getBoundingClientRect().top;
+			let [last, still] = [top(), 0];
+			while (still < 2) {
+				await new Promise((resolve) => requestAnimationFrame(resolve));
+				const now = top();
+				still = now === last ? still + 1 : 0;
+				last = now;
+			}
+		});
 
 	for (const [where, by, order] of [
 		['in its room', 1.25, ['b', 'a', 'c']],
 		['where it was', 0.3, ['a', 'b', 'c']]
 	] as const) {
-		it(`brings it ${where} with the spring in --motion-slide, from where it was let go, and the others stay`, async () => {
-			const page = await openFixture('SortableFixture', { width: 360, height: 760 });
+		// A loaded machine paints few frames, far apart: the others are read once they have made room, not after a fixed time
+		it.each([0, 250])(`brings it ${where} with the spring in --motion-slide, from where it was let go, and the others stay, busy %i ms a frame`, async (busy) => {
+			const page = await openFixture('SortableFixture', { width: 360, height: 760, busy });
 			try {
 				const [one, two] = [await page.rect('.t-sort .it:nth-of-type(1)'), await page.rect('.t-sort .it:nth-of-type(2)')];
 				const pitch = two.top - one.top;
 				await take(page, pitch * by);
 				// The others have finished making room.
-				await page.raw.waitForTimeout(300);
+				await page.raw.waitForFunction(() => [...document.querySelectorAll('.t-sort .it:not(.is-lifted)')].every((row) => row.getAnimations().length === 0));
+				await caughtUp(page);
+				await record(page);
 				const held = await page.rect('.t-sort .it.is-lifted');
 				const others = await page.evaluate<number[]>(`[...document.querySelectorAll('.t-sort .it:not(.is-lifted)')].map((row) => row.getBoundingClientRect().top)`);
 				await page.raw.mouse.up();
@@ -144,10 +170,10 @@ describe('Sortable lets go of the row being dragged', () => {
 				heights(run.easing).forEach((height, i) => expect(height).toBeCloseTo(spring[i], 1));
 				expect(run.frames[1]).toBe('none');
 				// It starts where the hand left it.
-				await page.raw.evaluate(() => document.querySelectorAll('.t-sort .it').forEach((row) => row.getAnimations().forEach((a) => {
+				await page.raw.evaluate(() => (window as unknown as { __made: Animation[] }).__made.forEach((a) => {
 						a.pause();
 						a.currentTime = 0;
-					})));
+					}));
 				const index = order.indexOf('a') + 1;
 				expect(Math.abs((await page.rect(`.t-sort .it:nth-of-type(${index})`)).top - held.top)).toBeLessThan(1);
 				// The others are where they made room: nothing jumps when the order is kept.

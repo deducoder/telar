@@ -199,22 +199,29 @@ describe('RemovedPlace', () => {
 		}
 	});
 
-	it('carries on from where a row is seen when another removal comes while the list still moves', async () => {
-		const page = await openFixture('RemovedPlaceFixture', { width: 390, height: 1400 });
+	// A loaded machine paints few frames, far apart: the second removal comes while the list moves, and the row is read at the
+	// start of its new motion, not one frame later, which on such a machine is far along
+	it.each([0, 250])('carries on from where a row is seen when another removal comes while the list still moves, busy %i ms a frame', async (busy) => {
+		const page = await openFixture('RemovedPlaceFixture', { width: 390, height: 1400, busy });
 		try {
 			await page.raw.click('#rm-row-dos');
 			await settle(page);
-			await page.raw.click('#rm-row-tres');
-			await page.raw.waitForTimeout(150);
 			const jump = await page.raw.evaluate(async () => {
-				const top = () => document.getElementById('row-cinco')!.getBoundingClientRect().top;
+				const row = document.getElementById('row-cinco')!;
+				const top = () => row.getBoundingClientRect().top;
+				document.getElementById('rm-row-tres')!.click();
+				while (!row.getAnimations().some((one) => one.playState === 'running')) await new Promise((resolve) => requestAnimationFrame(resolve));
 				const before = top();
 				document.getElementById('rm-row-cuatro')!.click();
 				await new Promise((resolve) => requestAnimationFrame(resolve));
+				for (const one of row.getAnimations()) {
+					one.pause();
+					one.currentTime = 0;
+				}
 				return Math.abs(top() - before);
 			});
-			// One frame of motion at most, never back to where the first slide began
-			expect(jump).toBeLessThan(8);
+			// It starts where it was seen, never back to where the first slide began
+			expect(jump).toBeLessThan(1);
 		} finally {
 			await page.close();
 		}

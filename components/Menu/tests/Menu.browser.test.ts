@@ -136,16 +136,22 @@ describe('menu that opens from its trigger', () => {
 		}
 	});
 
-	// A loaded runner plays the transitions slower than the clock of the test: the rate plays them at half, as that runner does
-	it.each([1, 0.5])('arrives whole in 200 ms coming down 8 px, with its shadow from the start, with its transitions played at %s', async (rate) => {
-		const page = await openFixture('MenuFixture', { width: 360, height: 760, props: { side: 'right' } });
+	// A loaded machine paints few frames, far apart: the arrival is held at 40 ms of its own time, which no machine can miss
+	it.each([0, 250])('arrives whole in 200 ms coming down 8 px, with its shadow from the start, busy %i ms a frame', async (busy) => {
+		const page = await openFixture('MenuFixture', { width: 360, height: 760, props: { side: 'right' }, busy });
 		try {
-			await page.raw.click('button[aria-haspopup="menu"]');
-			await page.raw.evaluate((playbackRate) => new Promise<void>((resolve) => requestAnimationFrame(() => {
-				for (const animation of document.querySelector('.t-menu-wrap')!.getAnimations({ subtree: true })) animation.playbackRate = playbackRate;
-				resolve();
-			})), rate);
-			await page.raw.waitForTimeout(40);
+			await page.raw.evaluate(async () => {
+				document.querySelector<HTMLElement>('button[aria-haspopup="menu"]')!.click();
+				let moving: Animation[] = [];
+				while (moving.length === 0) {
+					await new Promise((resolve) => requestAnimationFrame(resolve));
+					moving = document.querySelector('.t-menu-wrap')!.getAnimations({ subtree: true });
+				}
+				for (const animation of moving) {
+					animation.pause();
+					animation.currentTime = 40;
+				}
+			});
 			const wrap = (await page.raw.evaluate(read('.t-menu-wrap'))) as Read;
 			expect(wrap.property).toBe('opacity, translate');
 			expect(wrap.duration).toBe('0.2s, 0.2s');
@@ -155,6 +161,7 @@ describe('menu that opens from its trigger', () => {
 			expect(y).toBeGreaterThan(-8);
 			await whole(page);
 			expect(((await page.raw.evaluate(read('.t-menu-shadow'))) as Read).opacity).toBe('1');
+			await page.raw.evaluate(() => document.querySelector('.t-menu-wrap')!.getAnimations({ subtree: true }).forEach((animation) => animation.play()));
 			// Its end is read once nothing in it moves, not after a fixed time the runner may not keep
 			await page.raw.waitForFunction(() => document.querySelector('.t-menu-wrap')!.getAnimations({ subtree: true }).length === 0, undefined, { polling: 50 });
 			const done = (await page.raw.evaluate(read('.t-menu-wrap'))) as Read;
