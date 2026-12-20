@@ -85,7 +85,7 @@
 	}
 
 	/** The element an address's `#hash` names, if it names one; a hash that is not well written names none. */
-	export function placeOf(hash: string): HTMLElement | null {
+	function placeOf(hash: string): HTMLElement | null {
 		if (!hash) return null;
 		try {
 			return document.getElementById(decodeURIComponent(hash.slice(1)));
@@ -112,9 +112,6 @@
 
 	/** Whether the last thing the person did was press a key, not touch or click. */
 	export const byKeyboard = (): boolean => keyboard;
-
-	/** Where the page is scrolled to, also while an open layer pins the body and `scrollY` reads 0. */
-	export const pagePlace = (): { left: number; top: number } => (saved ? { ...pinnedAt } : { left: window.scrollX, top: window.scrollY });
 
 	/** Whether a layer is open: what a shortcut of the page checks before opening another one under or over it. */
 	export const layerIsOpen = (): boolean => stack.length > 0;

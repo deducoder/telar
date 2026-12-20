@@ -308,16 +308,6 @@ Textos del producto: `title`, `message`, `confirmLabel` y `cancelLabel`.
 
 Pregunta que bloquea. `message` es un texto, o un snippet cuando el mensaje necesita más que texto: se dibuja en el lugar del mensaje y sigue siendo la descripción del diálogo. Sus respuestas son el par de decisiones (`t-decide`): del mismo ancho, la otra a la izquierda y la que confirma a la derecha, apiladas a todo el ancho con la que confirma arriba si sus etiquetas no caben lado a lado. Sin `cancelLabel` lleva una sola respuesta, a todo el ancho; Escape y el velo siguen cancelando. `destructive` pone la que confirma en el color de peligro, con la otra como secundaria; `onconfirm` y `oncancel` resuelven la pregunta. Así cambian también las confirmaciones de `Sheet` y `SidePanel`, que usan `Dialog`.
 
-### Drawer
-
-```js
-import Drawer from "telar/components/Drawer.svelte";
-```
-
-Textos del producto: `label` y `closeLabel`.
-
-Lo que está detrás de la página en un teléfono, como el contenido de un sitio de documentación. `children` es la página entera, con su barra de arriba, y `behind` lo que deja a la vista. Al abrir (`open`), la página se hace a un lado como se estaba leyendo, con su barra, y deja 64 de ella a la vista con las esquinas de un bloque y su sombra, sobre lo de detrás, pintado con `surface-alt` y sin velo. Se desliza en `--motion-slide` con `--ease-out`; con menos movimiento cambia sin desplazarse. Mientras está abierto, la página no responde ni se desplaza y el foco pasa a lo de detrás, que se nombra con `label`. Cerrada, la página es la página: sin posición, sin transformación y sin capa propia, así que la barra de Safari se ve igual que sin cajón. Se cierra al tocar la orilla de la página (un botón nombrado con `closeLabel`), con Escape o al elegir un enlace de lo de detrás, y la página vuelve a donde se leía; el foco regresa al botón que lo abrió, salvo cuando se eligió un enlace, que lleva el foco a la página. No se abre deslizando desde la orilla de la pantalla. Una app con barra de pestañas sigue navegando con ella, y en el escritorio la lista de contenido va al lado de la página.
-
 ### AddButton
 
 ```js
