@@ -8,7 +8,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 `tests/repo/api.test.ts` compara lo público con el último tag y falla si algo se quitó o cambió de tipo sin estar en Breaking, o si se quitó sin haber estado antes en Deprecated.
 
-## Unreleased
+## v0.13.0
 
 ### Added
 
@@ -165,6 +165,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Deprecated
 
+- `.t-opens>.t-line`: la tarjeta que abre campos con un interruptor arriba sigue funcionando; la reemplaza un grupo (`t-group`) con la línea del interruptor y, debajo, sus campos sueltos (`t-field`); se quita en v0.14.0.
 - `--motion-menu-in`: ninguna pieza lo usa y no tiene reemplazo; se quita en v0.14.0.
 - `--motion-menu-out`: ninguna pieza lo usa y no tiene reemplazo; se quita en v0.14.0.
 - `--move-menu`: ninguna pieza lo usa y no tiene reemplazo; se quita en v0.14.0.

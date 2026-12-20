@@ -242,7 +242,9 @@ describe('the motion tokens no piece uses', () => {
 
 	it('are deprecated in this version and say they are removed in the next one', () => {
 		const { versions } = parseChangelog(readFileSync(join(root, 'CHANGELOG.md'), 'utf8'));
-		const going = deprecations(versions.filter((one) => one.title === 'Unreleased'));
+		// The section in development, or the one the bump of the release renamed after the version of the package
+		const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+		const going = deprecations(versions.filter((one) => one.title === 'Unreleased' || one.title === `v${version}`));
 		for (const name of unused) expect(going.get(name), name).toBe('ninguna pieza lo usa y no tiene reemplazo; se quita en v0.14.0.');
 	});
 });
