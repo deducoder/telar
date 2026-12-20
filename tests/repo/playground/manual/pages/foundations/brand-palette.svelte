@@ -16,9 +16,12 @@
 	};
 	const light = palette(tokens, 'light');
 	const names = tokens.color.brand.map((color) => color.name);
-	// The pairs the rule allows, by the ground they go on
+	// The pairs the rule allows: the four over Papel, and Papel over the other four
 	const allowed = overprint(tokens).filter((pair) => pair.allowed);
-	const grounds = names.map((ground) => ({ ground, pairs: allowed.filter((pair) => pair.ground === ground) }));
+	const groups = [
+		{ title: 'Sobre Papel', pairs: names.flatMap((text) => allowed.filter((pair) => pair.ground === 'papel' && pair.text === text)), says: (pair: { text: string }) => label(pair.text) },
+		{ title: 'Papel encima', pairs: names.flatMap((ground) => allowed.filter((pair) => pair.ground === ground && pair.text === 'papel')), says: (pair: { ground: string }) => `Sobre ${label(pair.ground)}` }
+	];
 	/** What is written over a brand color, which the rule says: Tinta over Papel, and Papel over any other. */
 	const over = (ground: string) => (ground === 'papel' ? light.tinta : light.papel);
 	const blocks = [
@@ -26,7 +29,6 @@
 		{ name: 'encino', title: 'Construir' },
 		{ name: 'anil', title: 'Sostener' }
 	];
-	const STAR = 'm233-80 65-281L80-550l288-25 112-265 112 265 288 25-218 189 65 281-247-149L233-80Z';
 </script>
 
 <FoundationPage lede="Cinco colores: Papel, Tinta, Añil, Teja y Encino. Son la marca, en pantalla y en impreso. Todo lo demás (grises, estados, tema oscuro, tintes) es de interfaz y vive en UI neutrals.">
@@ -65,22 +67,20 @@
 	<section>
 		<h2>Overprint matrix</h2>
 		<p>Sobre Papel se usan Tinta, Añil, Teja y Encino. Sobre Tinta, Añil, Teja y Encino se usa solo Papel. Vale para texto, iconos y figuras: no hay otras combinaciones. Los estados de la interfaz conservan sus reglas.</p>
-		<div class="grid">
-			{#each grounds as { ground, pairs } (ground)}
-				<div class="ground" data-ground={ground} style:background={light[ground]} style:color={over(ground)}>
-					<span class="on">Sobre {label(ground)}</span>
-					{#each pairs as pair (pair.text)}
-						<div class="pair" data-text={pair.text}>
-							<span class="word" data-part="word" style:color={light[pair.text]}>Aa</span>
-							<svg data-part="icon" viewBox="0 -960 960 960" aria-hidden="true" style:fill={light[pair.text]}><path d={STAR} /></svg>
-							<i data-part="figure" aria-hidden="true" style:background={light[pair.text]}></i>
-							<span>{label(pair.text)}</span>
+		{#each groups as group (group.title)}
+			<div class="group" data-group={group.title}>
+				<p class="title">{group.title}</p>
+				<div class="pairs">
+					{#each group.pairs as pair (`${pair.text}-${pair.ground}`)}
+						<div class="pair" data-ground={pair.ground} data-text={pair.text} style:background={light[pair.ground]} style:color={light[pair.text]}>
+							<span class="word" data-part="word">Aa</span>
+							<span class="said">{group.says(pair)}</span>
 							<span class="ratio">{show(pair.ratio)} : 1</span>
 						</div>
 					{/each}
 				</div>
-			{/each}
-		</div>
+			</div>
+		{/each}
 	</section>
 
 	<section>
@@ -117,42 +117,42 @@
 	.block strong {
 		font: 400 26px/32px var(--font-title);
 	}
-	.ground {
+	.group + .group {
+		margin-top: 20px;
+	}
+	/* A label, not a heading: "En esta página" lists only the sections */
+	.group .title {
+		margin: 0 0 8px;
+		font: 500 14px/20px var(--font-text);
+		color: var(--text-muted);
+	}
+	/* Two to a row on a phone, and as many as fit beyond it, as the cards of Radius */
+	.pairs {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - 6px), 200px), 1fr));
+		gap: 12px;
+	}
+	/* The line of the theme on every card: Papel shows in light and Tinta in dark */
+	.pair {
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
 		min-width: 0;
-		padding: 10px 16px;
+		padding: 16px;
 		border: 1px solid var(--line);
-		border-radius: 22px;
-	}
-	.on {
-		font-weight: 500;
-		font-size: 14px;
-		line-height: 20px;
-	}
-	.pair {
-		display: grid;
-		grid-template-columns: 40px 20px 16px minmax(0, 1fr) auto;
-		align-items: center;
-		gap: 8px;
-		font-size: 14px;
-		line-height: 20px;
+		border-radius: var(--radius-block);
 	}
 	.word {
-		font: 400 22px/32px var(--font-title);
+		margin-bottom: 6px;
+		font: 400 28px/36px var(--font-title);
 	}
-	.pair svg {
-		width: 20px;
-		height: 20px;
-	}
-	.pair i {
-		width: 16px;
-		height: 16px;
-		border-radius: 999px;
+	.said {
+		font: 500 15px/20px var(--font-text);
 	}
 	.ratio {
+		font: 400 14px/20px var(--font-text);
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
+		opacity: 0.8;
 	}
 </style>
