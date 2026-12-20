@@ -58,24 +58,61 @@ const brandValue = (name: string) => String(tokens.color.brand.find((one) => one
 
 describe('the brand rule (TELAR-278)', () => {
 	for (const mode of ['light', 'dark'] as Mode[]) {
-		it(`shows, over each of the five grounds, only the allowed pairs in text, icon and figure, opened in ${mode}`, async () => {
+		it(`shows each allowed pair as a card with its letters, its name and its contrast, two by two, opened in ${mode}`, async () => {
 			const page = await openManual('foundations/brand-palette', { width: 390, height: 844, touch: true, theme: mode });
 			try {
-				const pairs = await page.raw.$$eval('[data-ground] [data-text]', (nodes) =>
-					nodes.map((node) => {
-						const card = node.closest<HTMLElement>('[data-ground]')!;
-						const of = (part: string, style: 'color' | 'backgroundColor' | 'fill') => getComputedStyle(node.querySelector(`[data-part="${part}"]`)!)[style];
-						return { ground: card.dataset.ground!, text: (node as HTMLElement).dataset.text!, said: node.textContent!, painted: getComputedStyle(card).backgroundColor, word: of('word', 'color'), icon: of('icon', 'fill'), figure: of('figure', 'backgroundColor') };
-					})
-				);
+				const section = page.raw.locator('main section', { has: page.raw.locator('h2', { hasText: 'Overprint matrix' }) });
+				const seen = await section.evaluate((node) => {
+					// The line of the theme, read from a probe as the page paints it
+					const probe = document.createElement('i');
+					node.append(probe);
+					probe.style.borderTop = '1px solid var(--line)';
+					const line = getComputedStyle(probe).borderTopColor;
+					probe.remove();
+					const cards = [...node.querySelectorAll<HTMLElement>('[data-ground][data-text]')].map((card) => ({
+						ground: card.dataset.ground!,
+						text: card.dataset.text!,
+						said: card.textContent!,
+						painted: getComputedStyle(card).backgroundColor,
+						word: getComputedStyle(card.querySelector('[data-part="word"]')!).color,
+						border: getComputedStyle(card).borderTopColor,
+						width: getComputedStyle(card).borderTopWidth
+					}));
+					// Each group is its heading and its cards, in order
+					const groups = [...node.querySelectorAll<HTMLElement>('[data-group]')].map((group) => ({
+						title: group.querySelector(':scope > .title')!.textContent!.trim(),
+						pairs: [...group.querySelectorAll<HTMLElement>('[data-ground][data-text]')].map((card) => `${card.dataset.text} over ${card.dataset.ground}`),
+						tops: [...group.querySelectorAll<HTMLElement>('[data-ground][data-text]')].map((card) => card.getBoundingClientRect().top),
+						lefts: [...group.querySelectorAll<HTMLElement>('[data-ground][data-text]')].map((card) => card.getBoundingClientRect().left)
+					}));
+					return { line, cards, groups, drawn: node.querySelectorAll('[data-part="icon"], [data-part="figure"], svg').length, wide: document.documentElement.scrollWidth };
+				});
 				const allowed = overprint(tokens).filter((one) => one.allowed);
-				expect(pairs.map((one) => `${one.text} over ${one.ground}`).sort()).toEqual(allowed.map((one) => `${one.text} over ${one.ground}`).sort());
-				for (const one of pairs) {
+				expect(allowed).toHaveLength(8);
+				expect(seen.cards.map((one) => `${one.text} over ${one.ground}`).sort()).toEqual(allowed.map((one) => `${one.text} over ${one.ground}`).sort());
+				for (const one of seen.cards) {
 					const name = `${one.text} over ${one.ground}`;
 					expect(one.painted, name).toBe(rgbOf(brandValue(one.ground)));
-					for (const part of [one.word, one.icon, one.figure]) expect(part, name).toBe(rgbOf(brandValue(one.text)));
+					expect(one.word, name).toBe(rgbOf(brandValue(one.text)));
+					expect(one.said, name).toContain('Aa');
 					expect(one.said, name).toContain(`${show(allowed.find((pair) => pair.text === one.text && pair.ground === one.ground)!.ratio)} : 1`);
+					// Every card is drawn with the line of the theme, so Papel shows in light and Tinta in dark
+					expect([one.border, one.width], name).toEqual([seen.line, '1px']);
 				}
+				// Only letters: no star and no dot
+				expect(seen.drawn).toBe(0);
+				expect(seen.groups.map((group) => group.title)).toEqual(['Sobre Papel', 'Papel encima']);
+				expect(seen.groups[0].pairs).toEqual(['tinta', 'anil', 'teja', 'encino'].map((text) => `${text} over papel`));
+				expect(seen.groups[1].pairs).toEqual(['tinta', 'anil', 'teja', 'encino'].map((ground) => `papel over ${ground}`));
+				for (const group of seen.groups) {
+					expect(group.tops, group.title).toHaveLength(4);
+					// Two to a row on a phone
+					expect(group.tops[1], group.title).toBe(group.tops[0]);
+					expect(group.lefts[1], group.title).toBeGreaterThan(group.lefts[0]);
+					expect(group.tops[2], group.title).toBeGreaterThan(group.tops[0]);
+				}
+				expect(seen.groups[0].tops[0]).toBeLessThan(seen.groups[1].tops[0]);
+				expect(seen.wide).toBe(390);
 				const said = await page.raw.textContent('main');
 				expect(said).toContain('Sobre Papel se usan Tinta, Añil, Teja y Encino. Sobre Tinta, Añil, Teja y Encino se usa solo Papel.');
 				expect(said).toContain('Vale para texto, iconos y figuras');
