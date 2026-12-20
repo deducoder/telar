@@ -65,6 +65,20 @@ describe('the real browser harness', () => {
 		}
 	});
 
+	it('keeps the page busy every frame when asked, as a loaded machine does: it paints few frames, far apart', async () => {
+		const page = await openFixture('Probe', { busy: 200 });
+		try {
+			const gaps = await page.raw.evaluate(async () => {
+				const times: number[] = [];
+				for (let at = 0; at < 4; at++) times.push(await new Promise<number>((resolve) => requestAnimationFrame(resolve)));
+				return times.slice(1).map((one, at) => one - times[at]);
+			});
+			for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(190);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('sends the pointer events of a finger', async () => {
 		const page = await openFixture('Probe', { width: 360, height: 760, touch: true });
 		try {

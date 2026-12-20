@@ -19,10 +19,10 @@ interface Seen {
 }
 
 /**
- * Runs `act` in the page for `ms`: each animation on the inside of a sheet (never the sheet or its veil) is written down as it
+ * Runs `act` in the page until the sheet is still, and for `ms` at least: each animation on the inside of a sheet (never the sheet or its veil) is written down as it
  * is made, with whatever was still running at that moment. Waiting for a frame to show it, a slow machine misses the short ones.
  */
-const watch = (page: Page, act: string, ms = 700) =>
+const watch = (page: Page, act: string, ms = 0) =>
 	page.raw.evaluate(
 		async ({ act, ms }) => {
 			const label = (node: Element) =>
@@ -66,9 +66,15 @@ const watch = (page: Page, act: string, ms = 700) =>
 			const zero = Number(document.timeline.currentTime);
 			try {
 				(0, eval)(`(${act})()`);
-				while (performance.now() - start < ms) {
+				// Until nothing in the sheet moves for two frames in a row, at least `ms`: the second frame catches what the
+				// script chains when an animation ends, and a machine that paints few frames still sees the whole change
+				let still = 0;
+				while (still < 2 || performance.now() - start < ms) {
+					if (performance.now() - start > 10000) throw new Error('The sheet did not settle in 10 s');
 					for (const animation of document.getAnimations()) note(animation);
 					await new Promise((resolve) => requestAnimationFrame(resolve));
+					const moving = document.getAnimations().some((one) => one.playState === 'running' && (one.effect as KeyframeEffect | null)?.target?.closest('.t-sheet, .t-veil'));
+					still = moving ? 0 : still + 1;
 				}
 			} finally {
 				Element.prototype.animate = animate;
@@ -170,8 +176,9 @@ describe('the content of a sheet that changes with a section', () => {
 		});
 	}
 
-	it('moves the content back from a second section that the product takes away to the first', async () => {
-		const page = await openFixture('SheetUnmountFixture', phone);
+	// A loaded machine paints few frames, far apart: the test reads the same with the page busy every frame
+	it.each([0, 250])('moves the content back from a second section that the product takes away to the first, busy %i ms a frame', async (busy) => {
+		const page = await openFixture('SheetUnmountFixture', { ...phone, busy });
 		try {
 			await opened(page);
 			await watch(page, `() => document.querySelector('#open-first').click()`);

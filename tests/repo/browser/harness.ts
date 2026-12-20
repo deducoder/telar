@@ -161,6 +161,16 @@ export interface Box {
 	height: number;
 }
 
+/** Runs in the page from its first frame on: each frame it holds the page for `ms` before it lets it paint. */
+function keepBusy(ms: number) {
+	const spin = () => {
+		const until = performance.now() + ms;
+		while (performance.now() < until);
+		requestAnimationFrame(spin);
+	};
+	requestAnimationFrame(spin);
+}
+
 export interface OpenOptions {
 	/** `chromium` or `webkit`. Defaults to the engine of the run (`TELAR_ENGINE`). WebKit opens as an iPhone 13. */
 	engine?: Engine;
@@ -180,6 +190,8 @@ export interface OpenOptions {
 	props?: Record<string, string>;
 	/** Runs on the new page before it goes to its address, to answer its requests from the first one. */
 	prepare?: (page: Page) => Promise<void>;
+	/** Keeps the page busy this many ms every frame, as a loaded machine does: it paints few frames, far apart. */
+	busy?: number;
 }
 
 export interface Finger {
@@ -390,7 +402,7 @@ function fakeCamera(): void {
 }
 
 async function openPage(query: Record<string, string>, options: OpenOptions): Promise<FixturePage> {
-	const { engine = currentEngine(), width = 360, height = 760, theme = 'light', askTheme = true, touch = false, reducedMotion = false, props = {} } = options;
+	const { engine = currentEngine(), width = 360, height = 760, theme = 'light', askTheme = true, touch = false, reducedMotion = false, props = {}, busy = 0 } = options;
 	const vite = await startServer();
 	const browser = await startBrowser(engine);
 	// WebKit opens as an iPhone 13 (its user agent and pixel ratio); the touch and the size are the ones asked for, because
@@ -405,6 +417,7 @@ async function openPage(query: Record<string, string>, options: OpenOptions): Pr
 		...(engine === 'chromium' ? { permissions: ['camera' as const] } : {})
 	});
 	if (engine === 'webkit') await context.addInitScript(fakeCamera);
+	if (busy) await context.addInitScript(keepBusy, busy);
 	const page = await context.newPage();
 	await options.prepare?.(page);
 	const base = vite.url;
