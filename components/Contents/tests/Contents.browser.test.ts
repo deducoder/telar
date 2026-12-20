@@ -108,4 +108,33 @@ describe('Contents in a box that scrolls', () => {
 			await page.close();
 		}
 	});
+
+	it('brings the open page into view in the box it scrolls in, clear of its headers', async () => {
+		for (const current of ['#forma-6', '#capa-8']) {
+			const page = await openFixture('ContentsComponentFixture', { props: { current } });
+			try {
+				const seen = await page.raw.evaluate(() => {
+					const box = document.getElementById('box')!.getBoundingClientRect();
+					const link = document.querySelector('a[aria-current="page"]')!.getBoundingClientRect();
+					const heads = [...document.querySelectorAll('.t-contents-head')].map((head) => head.getBoundingClientRect());
+					const above = Math.max(box.top, ...heads.filter((head) => head.top < link.top).map((head) => head.bottom));
+					const below = Math.min(box.bottom, ...heads.filter((head) => head.top > link.top).map((head) => head.top));
+					return { top: link.top - above, bottom: below - link.bottom };
+				});
+				expect(seen.top, current).toBeGreaterThanOrEqual(0);
+				expect(seen.bottom, current).toBeGreaterThanOrEqual(0);
+			} finally {
+				await page.close();
+			}
+		}
+	});
+
+	it('does not move the page to show the open page when the list goes by with the page', async () => {
+		const page = await openFixture('ContentsComponentFixture', { props: { scroll: 'page', current: '#capa-8' }, height: 600 });
+		try {
+			expect(await page.raw.evaluate(() => window.scrollY)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
 });

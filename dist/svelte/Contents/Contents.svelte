@@ -51,6 +51,34 @@
 		const page = current;
 		untrack(() => (shown = sectionOf(page)));
 	});
+	let nav = $state<HTMLElement>();
+	// The open page is brought into view in the box the list scrolls in, as it is drawn and when the product opens another page: clear
+	// of the headers (its scroll-margin) and of what the box leaves out at its ends (its scroll-padding, as the part of a sheet the
+	// screen hides). Only that box moves: a list that goes by with the page never moves the page. A font that arrives later can move
+	// the list by a pixel, so it is looked at again once the fonts are in.
+	$effect(() => {
+		void current;
+		const list = nav;
+		if (!list) return;
+		tick()
+			.then(() => reveal(list))
+			.then(() => document.fonts?.ready)
+			.then(() => reveal(list));
+	});
+	function reveal(list: HTMLElement) {
+		const page = list.querySelector<HTMLElement>('a[aria-current="page"]');
+		let box = list.parentElement;
+		while (box && box !== document.body && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+		if (!page || !box || box === document.body) return;
+		const room = getComputedStyle(box);
+		const margin = getComputedStyle(page);
+		const from = box.getBoundingClientRect().top + box.clientTop;
+		const own = page.getBoundingClientRect();
+		const above = own.top - parseFloat(margin.scrollMarginTop) - (from + (parseFloat(room.scrollPaddingTop) || 0));
+		const below = own.bottom + parseFloat(margin.scrollMarginBottom) - (from + box.clientHeight - (parseFloat(room.scrollPaddingBottom) || 0));
+		if (above < 0) box.scrollTop += Math.floor(above);
+		else if (below > 0) box.scrollTop += Math.ceil(Math.min(below, above));
+	}
 	async function toggle(title: string, head: HTMLElement) {
 		shown = shown === title ? undefined : title;
 		if (shown !== title) return;
@@ -69,7 +97,7 @@
 	<a href={page.href} aria-current={page.href === current ? 'page' : undefined}>{page.title}</a>
 {/snippet}
 
-<nav class="t-contents" aria-label={label} style="--n:{sections.length}">
+<nav bind:this={nav} class="t-contents" aria-label={label} style="--n:{sections.length}">
 	{#each items as item (item)}
 		{#if isSection(item)}
 			{@const place = sections.indexOf(item)}

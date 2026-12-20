@@ -667,8 +667,11 @@ describe('README says every page of the manual has its On this page, made of the
 		expect(text).not.toContain('abre la lista ahí mismo, sin hoja');
 	});
 
-	it('says the menu of the manual opens in a full sheet on a phone', () => {
-		expect(text).toContain('el menú se abre como una hoja completa (`Sheet`) con el botón Menú');
+	it('says the menu of the manual opens in a sheet at half height on a phone, which grows to full when dragged up', () => {
+		expect(text).toContain('el menú se abre como una hoja a media altura (`Sheet`) con el botón Menú');
+		expect(text).toContain('arrastrada hacia arriba queda completa y hacia abajo se cierra');
+		expect(text).toContain('La página abierta va marcada y a la vista en la lista');
+		expect(text).not.toContain('el menú se abre como una hoja completa (`Sheet`)');
 		expect(text).toContain('en el menú lateral del escritorio y en la hoja del teléfono');
 		expect(text).not.toContain('detrás de la página (`Drawer`)');
 	});
@@ -937,5 +940,18 @@ describe('README says how a list of contents draws the name of a group and its p
 		expect(text).toContain('cada familia lleva su etiqueta (`t-contents-group`, 12/16, 500 y gris, con 16 arriba) dentro del nivel');
 		expect(text).toContain('y sus páginas entran 12 más que ella, con la píldora de la abierta; un nivel sin etiqueta deja sus páginas donde estaban');
 		expect(text).not.toContain('`t-contents-group`, 13 y gris');
+	});
+});
+
+describe('README says a list of contents brings the open page into view', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says the open page is brought into view in the box the list scrolls in, and that the page itself never moves for it', () => {
+		expect(text).toContain('La página abierta se trae a la vista en la caja en que se desplaza la lista');
+		expect(text).toContain('una lista que pasa con la página nunca mueve la página');
+	});
+
+	it('says what a sheet of a phone brings into view stays above the bottom of the screen', () => {
+		expect(text).toContain('lo que se trae a la vista dentro de ella queda sobre el borde de la pantalla');
 	});
 });
