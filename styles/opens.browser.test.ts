@@ -5,20 +5,35 @@ afterAll(closeHarness);
 
 const sent = `[...new FormData(document.getElementById('form')).keys()]`;
 const inside = (outer: DOMRect, inner: DOMRect) => inner.left >= outer.left - 0.5 && inner.right <= outer.right + 0.5 && inner.top >= outer.top - 0.5 && inner.bottom <= outer.bottom + 0.5;
-// Clicks `option` and reads, frame by frame for half a second, the height of `card`, the box of its fieldset and the opacity of
-// what is inside it.
-const frames = (option: string, card: string) => `(async () => {
+/**
+ * Chooses `option` and reads the height of `card`, the box of its fieldset and the opacity of what is inside it through the
+ * transitions it starts, at fixed moments of their time and not of the clock: every transition is paused and taken 16 ms at a time
+ * to its end, then finished, so a machine that paints few frames reads the same.
+ * `busy` keeps the page busy that long at each moment, as a loaded machine does.
+ */
+const frames = (option: string, card: string, busy = 0) => `(async () => {
 	const fields = document.querySelector('${card} .t-opens-fields > fieldset');
 	const box = document.querySelector('${card}');
-	document.querySelector('${option}').click();
-	const seen = [];
-	const end = performance.now() + 500;
-	while (performance.now() < end) {
-		await new Promise((resolve) => requestAnimationFrame(resolve));
+	const read = () => {
+		const until = performance.now() + ${busy};
+		while (performance.now() < until);
 		const outer = box.getBoundingClientRect();
 		const inner = fields.getBoundingClientRect();
-		seen.push({ height: outer.height, fieldsTop: inner.top, fieldsBottom: inner.bottom, top: outer.top, bottom: outer.bottom, opacity: getComputedStyle(fields).visibility === 'hidden' ? 0 : Number(getComputedStyle(fields.firstElementChild).opacity) * Number(getComputedStyle(fields).opacity) * Number(getComputedStyle(fields.parentElement).opacity) });
+		return { height: outer.height, fieldsTop: inner.top, fieldsBottom: inner.bottom, top: outer.top, bottom: outer.bottom, opacity: getComputedStyle(fields).visibility === 'hidden' ? 0 : Number(getComputedStyle(fields.firstElementChild).opacity) * Number(getComputedStyle(fields).opacity) * Number(getComputedStyle(fields.parentElement).opacity) };
+	};
+	document.querySelector('${option}').click();
+	await new Promise((resolve) => requestAnimationFrame(resolve));
+	const moving = document.querySelector('.telar').getAnimations({ subtree: true });
+	moving.forEach((one) => one.pause());
+	const end = Math.max(0, ...moving.map((one) => one.effect.getComputedTiming().endTime));
+	const seen = [];
+	for (let at = 0; at < end; at += 16) {
+		moving.forEach((one) => (one.currentTime = at));
+		seen.push(read());
 	}
+	moving.forEach((one) => one.finish());
+	await new Promise((resolve) => requestAnimationFrame(resolve));
+	seen.push(read());
 	return seen;
 })()`;
 type Frame = { height: number; fieldsTop: number; fieldsBottom: number; top: number; bottom: number; opacity: number };
@@ -107,6 +122,21 @@ describe('cards that open fields', () => {
 				expect(one.fieldsTop).toBeGreaterThanOrEqual(one.top - 0.5);
 				expect(one.fieldsBottom).toBeLessThanOrEqual(one.bottom + 0.5);
 			}
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('reads the same motion when the page is too busy to paint every frame', async () => {
+		const page = await openFixture('OpensFixture');
+		try {
+			const closed = (await page.rect('#card')).height;
+			// Each frame the page is busy for 100 ms, as a loaded machine leaves it: the card still goes through its heights
+			const seen = (await page.raw.evaluate(frames('#card .t-choice', '#card', 100))) as Frame[];
+			const open = seen.at(-1)!.height;
+			expect(open).toBeGreaterThan(closed + 40);
+			expect(seen.some((one) => one.height > closed + 4 && one.height < open - 4)).toBe(true);
+			for (let at = 1; at < seen.length; at++) expect(seen[at].height - seen[at - 1].height).toBeLessThan((open - closed) / 2);
 		} finally {
 			await page.close();
 		}
