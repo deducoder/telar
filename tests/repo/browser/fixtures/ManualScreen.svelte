@@ -175,11 +175,18 @@
 			</div>
 		</TabScreen>
 	{:else if screen === 'terms'}
-		<main class="read">
+		<main class="t-read read">
 			<header class="t-pagehead">{@render back()}<h1>Términos</h1></header>
 			<p class="t-legal-date">Vigentes desde el 17 de noviembre de 2026</p>
 			<div class="t-legal">
-				<section><h3>Lo que publicas</h3><p>Eres responsable de los textos, fotos y datos que publicas.</p></section>
+				<section>
+					<h3>Lo que publicas</h3>
+					<p>Eres responsable de lo que publicas:</p>
+					<ul>
+						<li>Los textos y las fotos de tus elementos.</li>
+						<li>Los datos de contacto que muestras.</li>
+					</ul>
+				</section>
 				<section><h3>Lo que hace el producto</h3><p>Muestra tu información y te ayuda a organizarla. No vende ni cobra por ti.</p></section>
 				<section><h3>El servicio</h3><p>Se ofrece tal como está: puede tener pausas o fallas.</p></section>
 				<section><h3>Cambios</h3><p>Si cambiamos estos términos, te lo decimos al entrar y te pedimos aceptarlos.</p></section>
@@ -213,15 +220,15 @@
 		min-height: 100vh;
 		overflow: hidden;
 	}
-	.tab,
-	.read {
+	.tab {
 		display: grid;
 		gap: 16px;
 		align-content: start;
 		padding: 56px 16px 120px;
 	}
+	/* The page for reading keeps its own column and gaps (t-read): only the room of the status bar of the frame is added */
 	.read {
-		gap: 12px;
+		padding-top: 56px;
 	}
 	.pills {
 		display: flex;

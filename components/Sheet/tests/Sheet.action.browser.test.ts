@@ -12,24 +12,43 @@ interface Seen {
 	keyframes: Record<string, unknown>[];
 }
 
-/** Runs `act` in the page and writes down every animation of the action at the right of the head, the first time it is seen. */
+/**
+ * Runs `act` in the page until the sheet is still and writes down every animation of the action at the right of the head as it is
+ * made: waiting for a frame to show it, a machine that paints few frames misses the short ones.
+ */
 const onAction = (page: Page, act: string) =>
 	page.raw.evaluate(async (act) => {
 		const seen = new Map<Animation, Seen>();
+		const note = (animation: Animation) => {
+			const node = (animation.effect as KeyframeEffect | null)?.target;
+			if (!node || seen.has(animation) || !node.closest('.t-sheet-head > :last-child')) return;
+			const timing = animation.effect!.getTiming();
+			seen.set(animation, {
+				duration: Number(timing.duration),
+				easing: String(timing.easing),
+				keyframes: (animation.effect as KeyframeEffect).getKeyframes() as unknown as Record<string, unknown>[]
+			});
+		};
+		const animate = Element.prototype.animate;
+		Element.prototype.animate = function (...args: Parameters<Element['animate']>) {
+			const animation = animate.apply(this, args);
+			note(animation);
+			return animation;
+		};
 		const start = performance.now();
-		(0, eval)(`(${act})()`);
-		while (performance.now() - start < 700) {
-			for (const animation of document.getAnimations()) {
-				const node = (animation.effect as KeyframeEffect | null)?.target;
-				if (!node || seen.has(animation) || !node.closest('.t-sheet-head > :last-child')) continue;
-				const timing = animation.effect!.getTiming();
-				seen.set(animation, {
-					duration: Number(timing.duration),
-					easing: String(timing.easing),
-					keyframes: (animation.effect as KeyframeEffect).getKeyframes() as unknown as Record<string, unknown>[]
-				});
+		try {
+			(0, eval)(`(${act})()`);
+			// Until nothing in the sheet moves for two frames in a row: the second one catches what the script chains when an animation ends
+			let still = 0;
+			while (still < 2) {
+				if (performance.now() - start > 10000) throw new Error('The sheet did not settle in 10 s');
+				for (const animation of document.getAnimations()) note(animation);
+				await new Promise((resolve) => requestAnimationFrame(resolve));
+				const moving = document.getAnimations().some((one) => one.playState === 'running' && (one.effect as KeyframeEffect | null)?.target?.closest('.t-sheet, .t-veil'));
+				still = moving ? 0 : still + 1;
 			}
-			await new Promise((resolve) => requestAnimationFrame(resolve));
+		} finally {
+			Element.prototype.animate = animate;
 		}
 		return [...seen.values()];
 	}, act);
@@ -112,8 +131,9 @@ describe('the action at the top right of a sheet', () => {
 		}
 	});
 
-	it('with less motion only fades', async () => {
-		const page = await openFixture('SheetContentFixture', { ...phone, reducedMotion: true });
+	// A loaded machine paints few frames, far apart: the test reads the same with the page busy every frame
+	it.each([0, 250])('with less motion only fades, busy %i ms a frame', async (busy) => {
+		const page = await openFixture('SheetContentFixture', { ...phone, reducedMotion: true, busy });
 		try {
 			await inFirst(page);
 			const all = await onAction(page, second);
@@ -126,8 +146,8 @@ describe('the action at the top right of a sheet', () => {
 		}
 	});
 
-	it('stays faint while it goes away and comes back when it is off', async () => {
-		const page = await openFixture('SheetKeyboardFixture', { ...phone, props: { size: 'half' } });
+	it.each([0, 250])('stays faint while it goes away and comes back when it is off, busy %i ms a frame', async (busy) => {
+		const page = await openFixture('SheetKeyboardFixture', { ...phone, props: { size: 'half' }, busy });
 		try {
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')?.getAnimations().length === 0);
 			await page.raw.waitForTimeout(300);

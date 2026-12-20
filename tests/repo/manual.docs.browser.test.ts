@@ -6,7 +6,7 @@ afterAll(closeHarness);
 type Page = Awaited<ReturnType<typeof openManual>>;
 const texts = (page: Page, selector: string) => page.raw.locator(selector).allTextContents().then((all) => all.map((one) => one.replace(/\s+/g, ' ').trim()));
 
-const SECTIONS = ['Pill and segmented', 'Common choices', 'Segmented in a form', 'Scrolling pills', 'Switch', 'Check and radio', 'Choice row', 'With a second line', 'Fields that open', 'Swatch', 'Days of the week', 'Which one', 'Rules'];
+const SECTIONS = ['Pill and segmented', 'Common choices', 'Segmented in a form', 'Scrolling pills', 'Switch', 'Check and radio', 'Choice row', 'With a second line', 'Fields that open', 'Several in a group', 'One in a group', 'Group of options', 'Swatch', 'Days of the week', 'Which one', 'Rules'];
 
 for (const theme of behaviorThemes) {
 	describe(`a page of components as the canvas documents it: Selection (${theme})`, () => {
@@ -32,7 +32,7 @@ for (const theme of behaviorThemes) {
 			try {
 				expect((await texts(page, 'main h2, main h3')).map((one) => one.replace(/ ?#$/, ''))).toEqual(SECTIONS);
 				const levels = await page.raw.locator('main h2, main h3').evaluateAll((all) => all.map((one) => one.tagName));
-				expect(levels).toEqual(['H2', 'H3', 'H3', 'H3', 'H2', 'H2', 'H2', 'H3', 'H2', 'H2', 'H2', 'H2', 'H2']);
+				expect(levels).toEqual(['H2', 'H3', 'H3', 'H3', 'H2', 'H2', 'H2', 'H3', 'H2', 'H2', 'H2', 'H2', 'H2', 'H2', 'H2', 'H2']);
 				const ids = await page.raw.locator('main h2, main h3').evaluateAll((all) => all.map((one) => one.id));
 				expect(ids[0]).toBe('pill-and-segmented');
 				expect(new Set(ids).size).toBe(ids.length);
@@ -48,8 +48,8 @@ for (const theme of behaviorThemes) {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme });
 			try {
 				const demos = page.raw.locator('[data-demo]');
-				expect(await demos.count()).toBe(13);
-				for (let index = 0; index < 13; index++) {
+				expect(await demos.count()).toBe(16);
+				for (let index = 0; index < 14; index++) {
 					const demo = demos.nth(index);
 					expect(await demo.locator('[data-stage]').count(), `demo ${index}`).toBe(1);
 					expect(await demo.locator('[data-bar] button', { hasText: 'Ver código' }).count(), `demo ${index}`).toBe(1);
@@ -93,12 +93,12 @@ for (const theme of behaviorThemes) {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme });
 			try {
 				expect(await texts(page, '[data-which] th')).toEqual(['Need', 'Use']);
-				expect(await page.raw.locator('[data-which] tbody tr').count()).toBe(9);
+				expect(await page.raw.locator('[data-which] tbody tr').count()).toBe(10);
 				expect((await texts(page, '[data-which] tbody tr'))[0].replace(/\s+/g, '')).toBe('Prender o apagar algo que aplica ya Switch'.replace(/\s+/g, ''));
 				// The Rules of the board are the last list of rules: a section may carry its own before them
 				const rules = page.raw.locator('[data-rules]').last().locator('li');
 				expect(await rules.count()).toBe(8);
-				expect(await rules.first().textContent()).toContain('Elegido en una fila (choice row) es anillo');
+				expect(await rules.first().textContent()).toContain('Elegido en una fila de una opción (choice row) es anillo');
 				const order = await page.raw.locator('main h2').evaluateAll((all) => all.slice(-2).map((one) => one.textContent?.replace(/ ?#$/, '')));
 				expect(order).toEqual(['Which one', 'Rules']);
 			} finally {

@@ -87,7 +87,7 @@ export const docs: Docs = {
 			title: "Shapes and families",
 			blocks: [
 				{ type: 'text', text: "La forma la elige el contenido y el tamaño, cuánto se quiere empujar." },
-				{ type: 'table', head: ["Forma", "Cuándo"], rows: [["Vertical", "Cuando la foto decide."], ["Horizontal", "Cuando el texto decide y las fotos son irregulares."], ["Sin foto", "Una tarjeta a la que le falta su foto guarda su lugar con el ícono de imagen (t-img--empty), del tamaño y el radio de la foto. Una sección donde ningún elemento tiene foto usa filas (t-row)."]] },
+				{ type: 'table', head: ["Forma", "Cuándo"], rows: [["Vertical", "Cuando la foto decide."], ["Horizontal", "Cuando el texto decide y las fotos son irregulares."], ["Sin foto", "Una tarjeta a la que le falta su foto guarda su lugar (t-img--empty), del tamaño, el radio y el fondo de la foto, con su nombre en la letra de texto (t-img-name, o name de LazyImage): centrado, en el color de texto secundario y hasta tres líneas. El resto de la tarjeta queda igual. Una sección donde ningún elemento tiene foto usa filas (t-row)."]] },
 				{ type: 'table', head: ["Familia", "Tamaños", "Cuántas"], rows: [["Base", "Cuadrícula y horizontal chica", "Sin límite"], ["Destacadas", "Destacada y horizontal destacada", "De 2 a 6, en su propia sección antes de la base"], ["Grande", "Grande", "Una por pantalla"]] },
 			]
 		},
@@ -97,6 +97,15 @@ export const docs: Docs = {
 			title: "In a screen",
 			blocks: [
 				{ type: 'text', text: "Orden de una pantalla que empuja elementos: grande, destacadas y base. Cada nivel es opcional. Una sección usa una sola forma y un solo tamaño." },
+			]
+		},
+		{
+			id: "price-in-the-detail",
+			level: 2,
+			title: "Price in the detail",
+			blocks: [
+				{ type: 'text', text: "En el detalle de un elemento, bajo su foto, el precio se lee grande (<code>t-detail-price</code>): en la letra del texto a 24 y con números tabulares. Sin descuento va solo. Con descuento, a su lado va el precio anterior tachado, más chico y en el color secundario, y al final la etiqueta del descuento, centrados en una fila. Si no caben, la etiqueta baja a la línea siguiente y ningún precio se corta." },
+				{ type: 'demo', id: "detail-price", piece: "DetailPrice", caption: "Sin descuento y con descuento." },
 			]
 		},
 		{

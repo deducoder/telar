@@ -19,6 +19,8 @@ interface Props {
     moveLabel: string;
     removeLabel: string;
     addLabel: string;
+    /** What a screen reader hears of the add button when `addLabel` leaves out what is added: «Agregar tamaño». */
+    addName?: string;
     /** The text before the amount, e.g. "+$". */
     prefix?: string;
     /** The help under the list; the product says the max in it. */

@@ -55,6 +55,17 @@ export function changesBetween(versions: ChangeVersion[], from: string, to: stri
 	});
 }
 
+/** What every version deprecates, by the name its line starts with (`--motion-carousel`, `t-old`), with what that line says. */
+export function deprecations(versions: ChangeVersion[]): Map<string, string> {
+	const found = new Map<string, string>();
+	for (const version of versions)
+		for (const item of version.lists.find((list) => list.title === 'Deprecated')?.items ?? []) {
+			const name = /^`([^`]+)`: (.+)$/.exec(item.text);
+			if (name) found.set(name[1], name[2]);
+		}
+	return found;
+}
+
 export type Piece = { text: string; href?: string } | { code: string };
 
 /** A line cut into its plain text, its code (between one or two backticks) and its links. */

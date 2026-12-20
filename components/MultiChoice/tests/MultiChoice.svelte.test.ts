@@ -43,15 +43,17 @@ afterEach(() => {
 });
 
 const row = () => document.querySelector<HTMLElement>('.t-dl-row')!;
-const checks = (root: ParentNode = document) => [...root.querySelectorAll<HTMLInputElement>('label.t-choice input.t-check')];
+const checks = (root: ParentNode = document) => [...root.querySelectorAll<HTMLInputElement>('.t-group > label.t-line > input.t-check')];
 const sheet = () => document.querySelector<HTMLElement>('.t-sheet');
 
 describe('MultiChoice with six options or fewer', () => {
-	it('shows choice rows with their check inline, the chosen ones checked', () => {
+	it('shows its options as rows of one group, each with its check last, the chosen ones checked', () => {
 		setup(6, ['v2']);
-		expect(document.querySelector('[role="group"]')!.getAttribute('aria-label')).toBe('Categories');
+		const group = document.querySelector('.t-group[role="group"]')!;
+		expect(group.getAttribute('aria-label')).toBe('Categories');
 		expect(checks().map((check) => check.checked)).toEqual([false, true, false, false, false, false]);
-		expect(document.querySelectorAll('label.t-choice')).toHaveLength(6);
+		expect(group.querySelectorAll(':scope > label.t-line')).toHaveLength(6);
+		expect(checks().every((check) => check === check.parentElement!.lastElementChild)).toBe(true);
 		expect(document.querySelector('.t-dl-row')).toBeNull();
 	});
 
@@ -65,17 +67,19 @@ describe('MultiChoice with six options or fewer', () => {
 		expect(state.value).toEqual(['v1']);
 	});
 
-	it('keeps an option that cannot be chosen visible and off', () => {
+	it('keeps an option that cannot be chosen visible and off, with its detail as a second line under its name', () => {
 		setup(3, [], { options: [{ value: 'a', label: 'A', disabled: true, detail: 'No stock' }, { value: 'b', label: 'B' }] });
 		expect(checks()[0].disabled).toBe(true);
-		expect(document.querySelector('label.t-choice.is-off .x')!.textContent).toBe('No stock');
+		expect(document.querySelector('label.t-line.is-off > span:first-child > small')!.textContent).toBe('No stock');
+		// The text of the row keeps the name and its second line apart, for whatever reads it in one run
+		expect(document.querySelector('label.t-line.is-off')!.textContent!.trim()).toBe('A No stock');
 	});
 });
 
 describe('MultiChoice with more than six options', () => {
 	it('shows one two-line link row with the chosen names and the count, from the texts of the product', () => {
 		setup(9, ['v2', 'v5']);
-		expect(document.querySelectorAll('label.t-choice')).toHaveLength(0);
+		expect(document.querySelectorAll('label.t-line')).toHaveLength(0);
 		expect(row().classList.contains('t-dl-row--2')).toBe(true);
 		expect(row().querySelector('b')!.textContent).toBe('Dos, Cinco');
 		expect(row().querySelector('small')!.textContent).toBe('2 of 9');
@@ -90,7 +94,7 @@ describe('MultiChoice with more than six options', () => {
 		expect(row().querySelector('small')!.textContent).toBe('0 of 9');
 	});
 
-	it('opens a sheet section with a choice row with a check for each option when the row is tapped', async () => {
+	it('opens a sheet section with the same rows of a group, one for each option, when the row is tapped', async () => {
 		setup(9, ['v2', 'v5']);
 		row().click();
 		flushSync();

@@ -3,6 +3,9 @@ import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser
 
 afterAll(closeHarness);
 
+/** The most a test of a page kept busy may take: each look waits for frames that a busy page draws far apart. */
+const LOADED = 120_000;
+
 const LINKS = ['row', 'photo'];
 const NEUTRAL_FILLS = ['row', 'photo', 'choice', 'pill', 'tile', 'upload', 'iconbtn'];
 
@@ -13,6 +16,17 @@ const rest = (id: string) => `(() => {
 		tap: style.getPropertyValue('-webkit-tap-highlight-color'),
 		transform: style.transform, shadow: style.boxShadow };
 })()`;
+
+/** The transform of a piece held down with the mouse, once its press has settled. */
+const pressed = async (page: Awaited<ReturnType<typeof openFixture>>, id: string) => {
+	const box = await page.rect(`#${id}`);
+	await page.raw.mouse.move(box.left + box.width / 2, box.top + box.height / 2);
+	await page.raw.mouse.down();
+	await page.settled();
+	const { transform } = await page.evaluate<{ transform: string }>(rest(id));
+	await page.raw.mouse.up();
+	return transform;
+};
 
 describe('pressed state of every tappable piece', () => {
 	for (const theme of behaviorThemes) {
@@ -40,15 +54,16 @@ describe('pressed state of every tappable piece', () => {
 			}
 		});
 
-		it(`changes the fill when a tappable piece is pressed (${theme})`, async () => {
-			const page = await openFixture('PressedFixture', { theme });
+		// The page is also kept busy at each frame, as a loaded machine does: its transitions start late and its frames come far apart
+		it.each([0, 250])(`changes the fill when a tappable piece is pressed (${theme}, page busy %i ms)`, { timeout: LOADED }, async (busy) => {
+			const page = await openFixture('PressedFixture', { theme, busy });
 			try {
 				for (const id of NEUTRAL_FILLS) {
 					const before = (await page.evaluate<{ background: string }>(rest(id))).background;
 					const box = await page.rect(`#${id}`);
 					await page.raw.mouse.move(box.left + box.width / 2, box.top + box.height / 2);
 					await page.raw.mouse.down();
-					await page.raw.waitForTimeout(260);
+					await page.settled();
 					const pressed = (await page.evaluate<{ background: string }>(rest(id))).background;
 					await page.raw.mouse.up();
 					expect(pressed, `${id} pressed`).not.toBe(before);
@@ -58,22 +73,18 @@ describe('pressed state of every tappable piece', () => {
 			}
 		});
 
-		it(`shrinks the swatch to .92 and marks the transparent pieces when pressed (${theme})`, async () => {
+		it(`sinks the swatch to press-scale like a button and marks the transparent pieces when pressed (${theme})`, async () => {
 			const page = await openFixture('PressedFixture', { theme });
 			try {
-				const box = await page.rect('#swatch');
-				await page.raw.mouse.move(box.left + box.width / 2, box.top + box.height / 2);
-				await page.raw.mouse.down();
-				await page.raw.waitForTimeout(260);
-				const swatch = await page.evaluate<{ transform: string }>(rest('swatch'));
-				await page.raw.mouse.up();
-				expect(swatch.transform).toBe('matrix(0.92, 0, 0, 0.92, 0, 0)');
+				const scale = (await page.variable('.telar', '--press-scale')).trim();
+				expect(await pressed(page, 'swatch')).toBe(`matrix(${scale}, 0, 0, ${scale}, 0, 0)`);
+				expect(await pressed(page, 'swatch')).toBe(await pressed(page, 'iconbtn'));
 
 				const notice = await page.rect('#notice');
 				const before = (await page.evaluate<{ shadow: string }>(rest('notice'))).shadow;
 				await page.raw.mouse.move(notice.left + notice.width / 2, notice.top + notice.height / 2);
 				await page.raw.mouse.down();
-				await page.raw.waitForTimeout(260);
+				await page.settled();
 				const after = (await page.evaluate<{ shadow: string }>(rest('notice'))).shadow;
 				await page.raw.mouse.up();
 				expect(after).not.toBe(before);
@@ -104,4 +115,16 @@ describe('pressed state of every tappable piece', () => {
 			}
 		});
 	}
+});
+
+describe('pressed state with reduced motion', () => {
+	it('does not sink the swatch, like a button', async () => {
+		const page = await openFixture('PressedFixture', { reducedMotion: true });
+		try {
+			expect(await pressed(page, 'swatch')).toBe('none');
+			expect(await pressed(page, 'iconbtn')).toBe('none');
+		} finally {
+			await page.close();
+		}
+	});
 });

@@ -34,6 +34,6 @@
 	.box{ transform:translateZ(0);position:relative;width:100%;max-width:360px;height:520px;margin:0 auto;border-radius:var(--radius-block);overflow:hidden;box-shadow:0 0 0 1px var(--line);color:var(--text)}
 	.box .cam{ position:absolute;inset:0;background:radial-gradient(60% 40% at 30% 35%,#5b4a3a 0%,transparent 70%),radial-gradient(50% 35% at 75% 70%,#2f3a40 0%,transparent 70%),radial-gradient(40% 30% at 60% 20%,#6a6157 0%,transparent 70%),#1d1a17}
 	.box .t-scanner-top{ top:16px}
-	.box .tw{ position:absolute;left:16px;right:16px;top:72px;z-index:5}
+	.box .tw{ position:absolute;left:16px;right:16px;top:72px;z-index:5;display:flex;justify-content:center}
 	.box .t-sheet{ z-index:5}
 </style>

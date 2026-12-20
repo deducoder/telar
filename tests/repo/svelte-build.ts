@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { scratchDir } from './scratch';
 
 const here = new URL('../../', import.meta.url).pathname;
 
@@ -21,7 +21,7 @@ function filesOf(dir: string): Record<string, string> {
 
 /** A scratch copy of what the package needs to build and pack: the manifest, the compiler options, the stylesheets and `components/`, with Telar's own `node_modules`. */
 export function scratchCopy(root: string, extra: Record<string, string> = {}): string {
-	const copy = mkdtempSync(join(tmpdir(), 'telar-svelte-'));
+	const copy = scratchDir('svelte');
 	for (const path of ['package.json', 'tsconfig.json', 'README.md', 'dist/tokens.css', 'styles/telar.css', 'components', 'dist/svelte']) {
 		if (!existsSync(join(root, path))) continue;
 		mkdirSync(dirname(join(copy, path)), { recursive: true });
@@ -47,13 +47,18 @@ export function buildSvelte(dir: string, outDir = 'dist/svelte'): void {
 /** Differences between the `dist/svelte` of `root` and what `svelte-package` generates now from its `components/`; none when they match. */
 export function svelteBuildDifferences(root: string): string[] {
 	const copy = scratchCopy(root);
-	const committed = filesOf(join(copy, 'dist/svelte'));
-	buildSvelte(copy, 'generated');
-	const generated = filesOf(join(copy, 'generated'));
-	const names = [...new Set([...Object.keys(committed), ...Object.keys(generated)])].sort();
-	return names.flatMap((name) => {
-		if (!(name in generated)) return [`extra: ${name}`];
-		if (!(name in committed)) return [`missing: ${name}`];
-		return committed[name] === generated[name] ? [] : [`changed: ${name}`];
-	});
+	try {
+		const committed = filesOf(join(copy, 'dist/svelte'));
+		buildSvelte(copy, 'generated');
+		const generated = filesOf(join(copy, 'generated'));
+		const names = [...new Set([...Object.keys(committed), ...Object.keys(generated)])].sort();
+		return names.flatMap((name) => {
+			if (!(name in generated)) return [`extra: ${name}`];
+			if (!(name in committed)) return [`missing: ${name}`];
+			return committed[name] === generated[name] ? [] : [`changed: ${name}`];
+		});
+	} finally {
+		// The copy weighs as much as components/ and dist/svelte together, and the temporary folder may live in memory
+		rmSync(copy, { recursive: true, force: true });
+	}
 }

@@ -65,10 +65,15 @@ describe('README says where a layer focuses a field', () => {
 describe('README presents Telar by its origin', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 
-	it('says where it is made, what its principles are abstracted from, and that it takes the method and not the form', () => {
-		expect(readme).toContain('Sistema de diseño hecho en San Cristóbal de las Casas, Chiapas: tokens, estilos y componentes de Svelte que cada producto consume por tag de Git.');
+	it('says in its first line that it is made in Chiapas and what it wants using an app to feel like', () => {
+		expect(readme.split('\n').filter((line) => line.trim() && !line.startsWith('#'))[0]).toBe('Telar es un sistema de diseño hecho en Chiapas, pensado para que usar una app se sienta tan sencillo como abrir un cuaderno que ya conoces.');
 		expect(section(readme, 'What it is')).toContain('(tokens, estilos y componentes de Svelte, en modo claro y oscuro)');
-		expect(readme).toContain('Sus principios se abstraen del telar de cintura y de la traza de San Cristóbal de las Casas. Se toma el método, no la forma: ningún motivo, figura ni color de las comunidades entra en Telar.');
+	});
+
+	it('tells its origin by the warp of a loom and what it wants to feel like, and names no city and no communities', () => {
+		const origin = section(readme, 'Origin');
+		for (const paragraph of ['Un telar empieza con hilos tensos que no se mueven: la urdimbre. En la tela terminada casi no se ven, pero sostienen todo lo que se teje encima.', 'Telar hace ese trabajo en nuestras pantallas. Pone debajo los mismos colores, las mismas letras y las mismas piezas, siempre en su lugar, para que cada app teja encima lo suyo sin empezar de cero.', 'Así, quien abre una pantalla por primera vez ya sabe dónde mirar y qué tocar. Esa es la idea: que se sienta tranquilo, ordenado y de confianza, también para quien casi no usa el teléfono. Por eso Telar prefiere lo que la gente ya conoce a lo que sorprende, y lo claro al adorno.']) expect(origin).toContain(paragraph);
+		expect(readme).not.toMatch(/San Cristóbal|comunidades/);
 	});
 });
 
@@ -85,7 +90,7 @@ describe('README says how a product installs and uses Telar', () => {
 	});
 
 	it('shows the install of the tag that is current and how a CI loads the deploy key before npm ci', () => {
-		expect(install).toContain('telar.git#v0.12.2');
+		expect(install).toContain('telar.git#v0.13.0');
 		expect(install).toMatch(/webfactory\/ssh-agent@/);
 		expect(install).toContain('ssh-private-key: ${{ secrets.TELAR_DEPLOY_KEY }}');
 		const workflow = install.slice(install.indexOf('webfactory/ssh-agent@'));
@@ -233,14 +238,15 @@ describe('README says how to import each component and which texts the product p
 		for (const name of classes) expect(pieces, name).toContain(name);
 	});
 
-	it('explains the small Stepper removal with Undo and the Toast durations', () => {
+	it('explains the small Stepper removal with the place it leaves, and a Toast that only confirms in 4 s', () => {
 		expect(entry('Stepper')).toMatch(/onremove/);
-		expect(entry('Stepper')).toMatch(/Deshacer|undo/i);
-		expect(entry('Toast')).toMatch(/4 s/);
-		expect(entry('Toast')).toMatch(/6 s/);
+		expect(entry('Stepper')).toMatch(/RemovedPlace/);
+		expect(entry('Toast')).toMatch(/4 s, siempre/);
+		expect(entry('Toast')).toMatch(/no lleva acción/);
+		expect(entry('Toast')).not.toMatch(/undoLabel|onundo|6 s/);
 	});
 
-	it('explains the Toast gestures of the phone: hold, drag up, accept and reduced motion', () => {
+	it('explains the Toast gestures of the phone: hold, drag up, dismiss and reduced motion', () => {
 		const toast = entry('Toast');
 		expect(toast).toMatch(/mantener presionado/i);
 		expect(toast).toMatch(/is-held/);
@@ -251,7 +257,9 @@ describe('README says how to import each component and which texts the product p
 		expect(toast).toMatch(/0\.5 px\/ms/);
 		expect(toast).toMatch(/--spring/);
 		expect(toast).toMatch(/--motion-exit/);
-		expect(toast).toMatch(/aceptar lo hecho/);
+		expect(toast).toMatch(/sube 8 más y se desvanece acelerando, en `--motion-base` con `--ease-in`/);
+		expect(toast).toMatch(/no se encoge, ni su texto: solo se aclara/);
+		expect(toast).toMatch(/Quitarlo con el gesto llama a `ondismiss`/);
 		expect(toast).toMatch(/movimiento reducido/i);
 	});
 
@@ -419,12 +427,13 @@ describe('README says how Disclosure folds', () => {
 	const start = readme.indexOf('### Disclosure');
 	const text = readme.slice(start, readme.indexOf('\n### ', start + 5));
 
-	it('reveals the body with a clip and slides its following siblings with transform in 200 ms', () => {
+	it('reveals the body with a clip and slides its following siblings with transform, opening in 200 ms and closing faster', () => {
 		expect(text).toMatch(/sin animar alto, margen ni rejilla/);
 		expect(text).toMatch(/recorte/);
 		expect(text).toMatch(/hermanos siguientes/);
 		expect(text).toMatch(/`transform`/);
-		expect(text).toMatch(/200 ms con `--ease-fold`/);
+		expect(text).toMatch(/se abre en 200 ms con `--ease-out` y lo que guarda llega entero cuando el borde ya pasó/);
+		expect(text).toMatch(/se cierra más rápido, en 150 ms con `--ease-in`/);
 	});
 
 	it('says what is outside its container jumps and what reduced motion does', () => {
@@ -650,12 +659,22 @@ describe('README says every page of the manual has its On this page, made of the
 		expect(text).toContain('`?doc=ruta#id`');
 	});
 
-	it('says it is the rail from 1024 and below it the bar with progress of the component, with what each shows of a short page', () => {
-		expect(text).toContain('De 1024 en adelante es el riel fijo a la derecha; debajo, teléfono incluido');
-		expect(text).toContain('es la barra con avance (`progress`) del mismo componente');
-		expect(text).toContain('se queda pegada bajo la barra superior mientras la página baja');
+	it('says it is the rail from 1024 and the bar with progress at every size, with what each shows of a short page', () => {
+		expect(text).toContain('De 1024 en adelante es el riel fijo a la derecha; en todos los tamaños va además la barra con avance (`progress`) del mismo componente');
+		expect(text).toContain('se queda pegada bajo la barra superior mientras la página baja y, cuando el título se va, dice las migas de la página');
+		expect(text).toContain('La barra solo dice dónde va la página y no abre nada: las secciones se eligen en el riel');
+		expect(text).not.toContain('toda la barra abre las secciones en una hoja');
 		expect(text).toContain('El riel pide al menos dos secciones; con una, la barra muestra solo su nombre, y sin secciones no sale nada');
-		expect(text).not.toContain('abre una hoja con las secciones');
+		expect(text).not.toContain('abre la lista ahí mismo, sin hoja');
+	});
+
+	it('says the menu of the manual opens in a sheet at half height on a phone, which grows to full when dragged up', () => {
+		expect(text).toContain('el menú se abre como una hoja a media altura (`Sheet`) con el botón Menú');
+		expect(text).toContain('arrastrada hacia arriba queda completa y hacia abajo se cierra');
+		expect(text).toContain('La página abierta va marcada y a la vista en la lista');
+		expect(text).not.toContain('el menú se abre como una hoja completa (`Sheet`)');
+		expect(text).toContain('en el menú lateral del escritorio y en la hoja del teléfono');
+		expect(text).not.toContain('detrás de la página (`Drawer`)');
 	});
 });
 
@@ -711,12 +730,13 @@ describe('README says how the menu of the manual is made', () => {
 	it('says the two sections fold, one open at a time, and how the menu opens', () => {
 		expect(readme).toContain('Start es un enlace suelto arriba de dos secciones plegables, Foundations y Components, cada una con su número de páginas');
 		expect(readme).toContain('Al abrir el menú está abierta solo la sección de la página actual (Foundations en Start), y hay a lo más una abierta: abrir una cierra la otra, y tocar la abierta la cierra');
-		expect(readme).toContain('no usa el componente `Disclosure`');
+		expect(readme).toContain('Es la lista de contenido de Telar (`Contents`, con la pieza `t-contents`), sin caja');
 	});
 
 	it('says both headers stay in view', () => {
 		expect(readme).toContain('Los dos encabezados siguen a la vista en cualquier posición del menú: Foundations se pega arriba y Components, debajo de él, y mientras no se llega a su lugar se queda al fondo');
-		expect(readme).toContain('desde la orilla izquierda hasta 8 antes de la derecha, que quedan libres para la barra de desplazamiento');
+		expect(readme).toContain('en el escritorio va en una columna de 272 que se desplaza sola y deja sus 8 de la derecha a la barra de desplazamiento');
+		expect(readme).toContain('cada uno se pinta con el fondo de la página (`surface`) a todo el ancho de la lista');
 	});
 });
 
@@ -724,18 +744,19 @@ describe('README says how a product uses the bar with progress of OnThisPage', (
 	const section = readFileSync(join(root, 'README.md'), 'utf8').split('### OnThisPage')[1].split(/\n##+ /)[0];
 
 	it('says how the variant is chosen, the texts of the product it takes and what it shows and does', () => {
-		for (const said of ['`progress`', '`position`', '`previousLabel`', '`nextLabel`', '`t-tocbar`', '`address={false}`']) expect(section, said).toContain(said);
+		for (const said of ['`progress`', '`where`', '`title`', '`position`', '`t-tocbar`', '`address={false}`']) expect(section, said).toContain(said);
+		expect(section).not.toContain('`rail`');
 		expect(section).toContain('la sección en pantalla, su posición entre el total (las subsecciones también cuentan) y un segmento de avance por sección');
-		expect(section).toContain('la flecha que no lleva a ninguna parte queda deshabilitada');
-		expect(section).toContain('la barra dice la elegida y no las que pasan');
-		expect(section).toContain('abre la lista bajo la barra, sin hoja');
-		expect(section).toContain('se cierra al elegir, al tocar otra vez el nombre, al tocar fuera o con `Escape`');
+		expect(section).toContain('La barra solo dice dónde va la página: no es un botón, no abre lista ni hoja y no lleva flechas; las secciones se eligen en el riel o en la fila');
+		expect(section).toContain('`previousLabel` y `nextLabel` ya no hacen nada: la barra no lleva flechas desde v0.13.0');
+		expect(section).not.toContain('abre las secciones en una `Sheet`');
 		expect(section).toContain('Con una sola sección muestra solo su nombre y sin secciones no se dibuja');
 	});
 
 	it('says its rules of use, and that the sections may scroll in a box of their own', () => {
 		expect(section).toContain('Un nombre largo pasa a dos líneas y no se corta');
 		expect(section).toContain('La barra no se queda fija por sí sola');
+		expect(section).toContain('junto al riel, que es donde se eligen las secciones');
 		expect(section).toContain('un contenedor con desplazamiento propio');
 		expect(section).toContain('Sin `progress`, el riel y la fila se ven y funcionan igual');
 	});
@@ -782,7 +803,7 @@ describe('README lists the CSS-only pieces and points to the manual for their ma
 	it('has a row for the icon button, the field, the check with its text and the legal text', () => {
 		const rows = {
 			'Icon button': ['t-iconbtn', 't-iconbtn--primary', 't-iconbtn--secondary', 't-iconbtn--plain', 't-iconbtn--danger', 't-iconbtn--float', 't-iconbtn--large'],
-			'Field and input': ['t-field', 't-input'],
+			'Field and input': ['t-field', 't-input', 't-label-row'],
 			'Check with its text': ['t-checkline'],
 			'Legal text': ['t-legal', 't-legal-date']
 		};
@@ -886,11 +907,53 @@ describe('README says how a product tests its screens with telar/testing', () =>
 
 	it('counts telar/testing among what the package publishes', () => {
 		const readme = readFileSync(join(root, 'README.md'), 'utf8');
-		expect(readme.split('\n').find((line) => line.startsWith('El paquete publica solo'))).toMatch(/seis entradas.*`telar\/testing`/);
+		expect(readme.split('\n').find((line) => line.startsWith('El paquete publica solo'))).toMatch(/siete entradas.*`telar\/page-change.js`.*`telar\/testing`/);
 	});
 
 	it('shows the import and names every helper', () => {
 		expect(text()).toContain("from 'telar/testing'");
 		for (const one of ['sheet(', 'fab(', 'toast(', 'menu(', 'actionSheet(', 'tabBar(']) expect(text(), one).toContain(`\`${one}`);
+	});
+});
+
+describe('the Sortable entry', () => {
+	it('says the others make room for the row being dragged and it lands with the spring, with no line', () => {
+		const text = readFileSync(new URL('../../README.md', import.meta.url), 'utf8');
+		const entry = text.slice(text.indexOf('### Sortable\n'), text.indexOf('\n### ', text.indexOf('### Sortable\n') + 5));
+		expect(entry).toMatch(/los demás elementos se recorren para abrirle espacio donde caerá/);
+		expect(entry).toMatch(/llega a ese espacio con `--spring` en `--motion-slide`, también si se suelta en su mismo lugar/);
+		expect(entry).toMatch(/Con movimiento reducido cambian de lugar sin deslizarse/);
+		expect(entry).not.toMatch(/línea de acento/);
+	});
+});
+
+describe('the busy button entry', () => {
+	it('says the spin and the skeleton take their times from tokens and stand still with less motion', () => {
+		const text = readFileSync(new URL('../../README.md', import.meta.url), 'utf8');
+		expect(text).toMatch(/El `t-spin` da una vuelta en `--motion-spin` \(800 ms\) y el esqueleto `t-skel` late en `--motion-pulse` \(1600 ms\); con menos movimiento los dos quedan quietos/);
+		expect(text).not.toMatch(/pulsa en opacidad/);
+	});
+});
+
+describe('README says how a list of contents draws the name of a group and its pages', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says the name of a group is smaller with more air above, and its pages go one step further in than it', () => {
+		expect(text).toContain('cada familia lleva su etiqueta (`t-contents-group`, 12/16, 500 y gris, con 16 arriba) dentro del nivel');
+		expect(text).toContain('y sus páginas entran 12 más que ella, con la píldora de la abierta; un nivel sin etiqueta deja sus páginas donde estaban');
+		expect(text).not.toContain('`t-contents-group`, 13 y gris');
+	});
+});
+
+describe('README says a list of contents brings the open page into view', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says the open page is brought into view in the box the list scrolls in, and that the page itself never moves for it', () => {
+		expect(text).toContain('La página abierta se trae a la vista en la caja en que se desplaza la lista');
+		expect(text).toContain('una lista que pasa con la página nunca mueve la página');
+	});
+
+	it('says what a sheet of a phone brings into view stays above the bottom of the screen', () => {
+		expect(text).toContain('lo que se trae a la vista dentro de ella queda sobre el borde de la pantalla');
 	});
 });

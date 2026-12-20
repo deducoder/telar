@@ -11,7 +11,7 @@ const panelOf = (all: Playing[], cls: string) => all.find((one) => one.layer.inc
 // and 12 Motion: they do not depend on the layer's own `open` changing.
 const cases = [
 	{ name: 'sheet', mount: '#mount-sheet', panel: 't-sheet', enter: 400, exit: 260, close: '.t-sheet-head button' },
-	{ name: 'dialog', mount: '#mount-dialog', panel: 't-dialog', enter: 200, exit: 200, close: '.t-dialog .t-btn--text' },
+	{ name: 'dialog', mount: '#mount-dialog', panel: 't-dialog', enter: 200, exit: 150, close: '.t-dialog .t-btn--secondary' },
 	{ name: 'action sheet', mount: '#mount-actions', panel: 't-actsheet', enter: 400, exit: 260, close: '.t-actsheet .t-sheet-head button' }
 ];
 

@@ -14,7 +14,7 @@ describe('a toast held with a finger', () => {
 			const finger = await page.finger();
 			await finger.down(await center(page));
 			expect(await held(page)).toBe(true);
-			// Far past its 6 s with Deshacer: it is still here.
+			// Far past its 4 s: it is still here.
 			await page.raw.clock.runFor(20_000);
 			expect((await log(page)).dismissed).toEqual([]);
 			expect(await page.raw.locator('.t-toast').count()).toBe(1);
@@ -33,8 +33,8 @@ describe('a toast held with a finger', () => {
 			await finger.down(await center(page));
 			await page.raw.clock.runFor(30_000);
 			await finger.up();
-			// 6 s with Deshacer, 1 s gone: 5 s are left.
-			await page.raw.clock.runFor(4999);
+			// 4 s, 1 s gone: 3 s are left.
+			await page.raw.clock.runFor(2999);
 			expect((await log(page)).dismissed).toEqual([]);
 			await page.raw.clock.runFor(1);
 			expect((await log(page)).dismissed).toEqual([1]);
@@ -46,7 +46,7 @@ describe('a toast held with a finger', () => {
 	it('never counts less than 2 s after it is let go, even if it had less left', async () => {
 		const page = await phone();
 		try {
-			await page.raw.clock.runFor(5800);
+			await page.raw.clock.runFor(3800);
 			const finger = await page.finger();
 			await finger.down(await center(page));
 			await finger.up();
@@ -71,38 +71,34 @@ describe('a finger on a toast: a touch or a drag', () => {
 		}
 	});
 
-	it('is a touch below 8 px, so Deshacer still works, and a drag from there on', async () => {
+	it('is a touch below 8 px, which only holds it, and a drag from there on', async () => {
 		const page = await phone();
 		try {
 			const rest = await top(page);
-			const undo = await center(page, '.t-toast button');
-			// 12 px is a drag: it moves the toast and Deshacer is not pressed.
+			const at = await center(page);
+			// 12 px is a drag: it moves the toast.
 			const drag = await page.finger();
-			await drag.down(undo);
-			await slide(page, drag, { x: undo.x, y: undo.y - 12 });
-			expect(await top(page)).toBeCloseTo(rest - 12, 1);
+			await drag.down(at);
+			await slide(page, drag, { x: at.x, y: at.y - 12 });
+			expect(await top(page)).toBeCloseTo(rest - 6, 1);
 			await page.raw.clock.runFor(300);
 			await drag.up();
 			await settled(page);
-			expect((await log(page)).undone).toBe(0);
 			expect(await top(page)).toBe(rest);
-			// 5 px is a hand that did not stay still: a touch.
+			// 5 px is a hand that did not stay still: a touch, which holds it where it is.
 			const finger = await page.finger();
-			await finger.down(undo);
-			await slide(page, finger, { x: undo.x, y: undo.y - 5 });
+			await finger.down(at);
+			await slide(page, finger, { x: at.x, y: at.y - 5 });
 			expect(await top(page)).toBe(rest);
+			expect(await held(page)).toBe(true);
 			await finger.up();
-			// WebKit cannot send the tap a real finger makes after lifting; the touch itself is what it shows.
-			if (nativeTouch()) {
-				expect((await log(page)).undone).toBe(1);
-				expect((await log(page)).dismissed).toEqual([1]);
-			}
+			expect((await log(page)).dismissed).toEqual([]);
 		} finally {
 			await page.close();
 		}
 	});
 
-	it('follows the finger one to one upward once it has moved more than 8 px', async () => {
+	it('goes up half of what the finger goes once it has moved more than 8 px, so it is still on the screen when it is let go', async () => {
 		const page = await phone();
 		try {
 			const rest = await top(page);
@@ -112,11 +108,11 @@ describe('a finger on a toast: a touch or a drag', () => {
 			await slide(page, finger, { x: at.x, y: at.y - 8 });
 			expect(await top(page)).toBe(rest);
 			await slide(page, finger, { x: at.x, y: at.y - 9 });
-			expect(await top(page)).toBeCloseTo(rest - 9, 1);
+			expect(await top(page)).toBeCloseTo(rest - 4.5, 1);
 			await slide(page, finger, { x: at.x, y: at.y - 31 });
-			expect(await top(page)).toBeCloseTo(rest - 31, 1);
+			expect(await top(page)).toBeCloseTo(rest - 15.5, 1);
 			await slide(page, finger, { x: at.x, y: at.y - 9 });
-			expect(await top(page)).toBeCloseTo(rest - 9, 1);
+			expect(await top(page)).toBeCloseTo(rest - 4.5, 1);
 			await finger.up();
 		} finally {
 			await page.close();
@@ -140,9 +136,9 @@ describe('a toast dragged down', () => {
 			expect(await top(page)).toBeCloseTo(rest + 12, 1);
 			await slide(page, finger, { x: at.x, y: at.y + 120 });
 			expect(await top(page)).toBeCloseTo(rest + 12, 1);
-			// Back up past where it was put down, it goes one to one again.
+			// Back up past where it was put down, it goes half of the finger again.
 			await slide(page, finger, { x: at.x, y: at.y - 40 });
-			expect(await top(page)).toBeCloseTo(rest - 40, 1);
+			expect(await top(page)).toBeCloseTo(rest - 20, 1);
 			await finger.up();
 		} finally {
 			await page.close();
@@ -150,8 +146,8 @@ describe('a toast dragged down', () => {
 	});
 });
 
-describe('a toast with Deshacer taken away with the finger', () => {
-	it('accepts what was done, like its time running out: only its button undoes', async () => {
+describe('a toast taken away with the finger', () => {
+	it('tells the page it was dismissed, like its time running out', async () => {
 		const page = await phone();
 		try {
 			const at = await center(page);
@@ -160,7 +156,7 @@ describe('a toast with Deshacer taken away with the finger', () => {
 			await slide(page, finger, { x: at.x, y: at.y - 20 });
 			await slide(page, finger, { x: at.x, y: at.y - 50 });
 			await finger.up();
-			expect(await log(page)).toEqual({ dismissed: [1], undone: 0 });
+			expect(await log(page)).toEqual({ dismissed: [1] });
 		} finally {
 			await page.close();
 		}
@@ -169,8 +165,8 @@ describe('a toast with Deshacer taken away with the finger', () => {
 	it('gives the same answer as its time running out', async () => {
 		const page = await phone();
 		try {
-			await page.raw.clock.runFor(6000);
-			expect(await log(page)).toEqual({ dismissed: [1], undone: 0 });
+			await page.raw.clock.runFor(4000);
+			expect(await log(page)).toEqual({ dismissed: [1] });
 		} finally {
 			await page.close();
 		}
@@ -189,7 +185,7 @@ describe('a toast on a desktop or with a screen reader', () => {
 			await page.raw.mouse.move(at.x, at.y - 60, { steps: 6 });
 			expect(await top(page)).toBe(rest);
 			await page.raw.mouse.up();
-			expect(await log(page)).toEqual({ dismissed: [], undone: 0 });
+			expect(await log(page)).toEqual({ dismissed: [] });
 			expect(await page.raw.locator('.t-toast').count()).toBe(1);
 		} finally {
 			await page.close();
@@ -200,7 +196,7 @@ describe('a toast on a desktop or with a screen reader', () => {
 		const page = await phone({ touch: false, width: 1280 });
 		try {
 			const at = await center(page);
-			await page.raw.clock.runFor(5800);
+			await page.raw.clock.runFor(3800);
 			await page.raw.mouse.move(at.x, at.y);
 			await page.raw.clock.runFor(30_000);
 			expect((await log(page)).dismissed).toEqual([]);
@@ -214,39 +210,13 @@ describe('a toast on a desktop or with a screen reader', () => {
 		}
 	});
 
-	it('stops with the focus on it, is announced as a status and reaches Deshacer with the keyboard', async () => {
+	it('is announced as a status and keeps out of the way of the keyboard: it has nothing to reach', async () => {
 		const page = await phone({ touch: false, width: 1280 });
 		try {
 			expect(await page.attribute('.t-toast', 'role')).toBe('status');
-			// The toast is the first thing of the page, so the first Tab goes to Deshacer.
+			// The toast is the first thing of the page: the first Tab goes past it, to the first control of the page.
 			await page.raw.keyboard.press('Tab');
-			expect(await page.raw.evaluate(() => document.activeElement?.textContent)).toBe('Deshacer');
-			await page.raw.clock.runFor(30_000);
-			expect((await log(page)).dismissed).toEqual([]);
-			await page.raw.keyboard.press('Enter');
-			expect(await log(page)).toEqual({ dismissed: [1], undone: 1 });
-		} finally {
-			await page.close();
-		}
-	});
-});
-
-describe('after a drag', () => {
-	it('lets the next click on Deshacer through: the cancelled one is only the click the drag leaves', async () => {
-		const page = await phone();
-		try {
-			const undo = await center(page, '.t-toast button');
-			const finger = await page.finger();
-			await finger.down(undo);
-			await slide(page, finger, { x: undo.x, y: undo.y - 20 });
-			await page.raw.clock.runFor(300);
-			await finger.up();
-			await settled(page);
-			expect((await log(page)).undone).toBe(0);
-			// The browser sent no click for that drag; the keyboard does press Deshacer.
-			await page.raw.keyboard.press('Tab');
-			await page.raw.keyboard.press('Enter');
-			expect(await log(page)).toEqual({ dismissed: [1], undone: 1 });
+			expect(await page.raw.evaluate(() => document.activeElement?.id)).toBe('show');
 		} finally {
 			await page.close();
 		}
@@ -272,12 +242,12 @@ describe('a second finger on a toast', () => {
 				);
 			await other('pointerdown', at.y + 100);
 			await other('pointermove', at.y + 300);
-			expect(await top(page)).toBeCloseTo(rest - 20, 1);
+			expect(await top(page)).toBeCloseTo(rest - 10, 1);
 			await other('pointerup', at.y + 300);
 			expect(await held(page)).toBe(true);
-			expect(await top(page)).toBeCloseTo(rest - 20, 1);
+			expect(await top(page)).toBeCloseTo(rest - 10, 1);
 			await slide(page, finger, { x: at.x, y: at.y - 25 });
-			await expect.poll(() => top(page)).toBeCloseTo(rest - 25, 1);
+			await expect.poll(() => top(page)).toBeCloseTo(rest - 12.5, 1);
 			await page.raw.clock.runFor(300);
 			await finger.up();
 			await expect.poll(() => held(page)).toBe(false);
@@ -302,7 +272,7 @@ describe('on a page that scrolls', () => {
 	it('cancels the scroll of the page from the first move of a finger put down on the toast, not its start', async () => {
 		const page = await phone({ tall: true });
 		try {
-			// touchstart is not cancelled: that would kill the tap on Deshacer.
+			// touchstart is not cancelled: a touch is still a touch for the browser.
 			expect(await events(page, ['touchstart', 'touchmove', 'touchmove', 'touchend'])).toEqual([false, true, true, false]);
 			// A move of a finger that was not put down on the toast is the page's.
 			expect(await events(page, ['touchmove'])).toEqual([false]);
@@ -311,7 +281,7 @@ describe('on a page that scrolls', () => {
 		}
 	});
 
-	it.skipIf(!nativeTouch())('does not scroll the page behind when the toast is dragged up, and Deshacer still takes a tap', async () => {
+	it.skipIf(!nativeTouch())('does not scroll the page behind when the toast is dragged up, and a touch still holds the next one', async () => {
 		const page = await phone({ tall: true });
 		try {
 			const at = await center(page);
@@ -320,11 +290,10 @@ describe('on a page that scrolls', () => {
 			await page.raw.evaluate(() => (document.querySelector('#show') as HTMLElement).click());
 			await page.raw.waitForSelector('.t-toast');
 			await settled(page);
-			const undo = await center(page, '.t-toast button');
 			const finger = await page.finger();
-			await finger.down(undo);
+			await finger.down(await center(page));
+			expect(await held(page)).toBe(true);
 			await finger.up();
-			expect((await log(page)).undone).toBe(1);
 		} finally {
 			await page.close();
 		}
@@ -332,7 +301,7 @@ describe('on a page that scrolls', () => {
 });
 
 describe('a long press on a phone', () => {
-	it('does not select the text or open the callout of iOS, and Deshacer still takes its touch', async () => {
+	it('does not select the text or open the callout of iOS', async () => {
 		const page = await phone();
 		try {
 			const style = await page.style('.t-toast', ['userSelect', 'webkitUserSelect']);
@@ -350,7 +319,7 @@ describe('a long press on a phone', () => {
 		const page = await phone();
 		try {
 			const at = await center(page);
-			await page.raw.clock.runFor(5900);
+			await page.raw.clock.runFor(3900);
 			await page.raw.evaluate(() => document.addEventListener('pointerdown', (event) => ((window as unknown as { __id: number }).__id = event.pointerId), true));
 			const finger = await page.finger();
 			await finger.down(at);

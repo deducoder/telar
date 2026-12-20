@@ -270,6 +270,44 @@ describe('a round Upload with crop', () => {
 		}
 	});
 
+	for (const [how, end, button] of [['opened from a row', 'confirms', 'Usar foto'], ['opened from a row', 'closes', 'Regresar'], ['open with the sheet as the page loads', 'confirms', 'Usar foto'], ['open with the sheet as the page loads', 'closes', 'Regresar']] as const) {
+		it(`in a section ${how} over a sheet opens its frame in the frame of the sheet, across the screen, and comes back to the section when the person ${end} (TELAR-464)`, async () => {
+			const page = await openFixture('UploadCropFixture', { props: { deep: how === 'opened from a row' ? 'row' : 'load' }, width: 390, height: 844, touch: true });
+			const errors: string[] = [];
+			// What the code throws; WebKit also reports a resize observer that waits for the next frame, which is a notice of the browser
+			page.raw.on('pageerror', (error) => error.message.startsWith('ResizeObserver loop') || errors.push(error.message));
+			try {
+				await page.raw.waitForFunction(atRest);
+				if (how === 'opened from a row') await page.raw.click('#open-profile');
+				await page.raw.waitForSelector('#profile .t-upload');
+				await page.raw.waitForFunction(atRest);
+				await page.raw.setInputFiles('input[type="file"]', photo);
+				await page.raw.waitForSelector('.t-crop-img');
+				await page.raw.waitForFunction(atRest);
+				await page.raw.waitForTimeout(500);
+				const seen = await page.raw.evaluate(() => {
+					const view = document.querySelector('.t-crop-view')!.getBoundingClientRect();
+					const check = document.querySelector('.t-sheet-head button[aria-label="Usar foto"]')!.getBoundingClientRect();
+					const sheet = document.querySelector('.t-crop-view')!.closest('.t-sheet')!.getBoundingClientRect();
+					return { view: [view.left >= 0, view.right <= innerWidth], check: [check.left >= 0, check.right <= innerWidth], sheet: [Math.round(sheet.left), Math.round(sheet.width)] };
+				});
+				expect(seen).toEqual({ view: [true, true], check: [true, true], sheet: [0, 390] });
+				// The head of the screen on top: the sheet under it keeps its own when the section drew a layer of its own
+				expect(await page.raw.locator('.t-sheet-head h4').last().textContent()).toBe('Encuadra la foto');
+				await page.raw.locator(`.t-sheet-head button[aria-label="${button}"]`).last().click();
+				await page.raw.waitForFunction(() => !document.querySelector('.t-crop-img'));
+				await page.raw.waitForFunction(atRest);
+				await page.raw.waitForTimeout(300);
+				expect(await page.raw.locator('.t-sheet-head h4').last().textContent()).toBe('Perfil');
+				expect(await selected(page)).toBe(end === 'confirms' ? 'foto.jpg|image/jpeg' : '');
+				expect(await page.raw.locator('#profile .t-upload .img').count()).toBe(end === 'confirms' ? 1 : 0);
+				expect(errors, errors.join('\n')).toEqual([]);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
 	it('does not let a second finger outside the frame hand the drag of the image to the sheet', async () => {
 		const page = await open({}, { touch: true });
 		try {

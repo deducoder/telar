@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from './browser/harness';
-import { breakpoints, curves, durations, milliseconds, reduced, motionRows, modes, nested, radii, scales, sizeOf, steps, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
+import { curve } from './browser/motion';
+import { breakpoints, curves, durations, milliseconds, motionFamilies, motionMoments, piecesWith, reduced, motionRows, modes, nested, radii, scales, sizeOf, steps, tokens, voices, type Mode } from './playground/manual/foundations/foundations';
 
 afterAll(closeHarness);
 
@@ -202,11 +203,11 @@ describe('Space', () => {
 describe('Radius', () => {
 	const corner = (name: string) => `getComputedStyle(${name}).borderTopLeftRadius`;
 
-	it('lists every radius with its token, its value and the live value of that token', async () => {
+	it('lists every radius with its value and the live value of its token', async () => {
 		const page = await read('radius', 'dark');
 		try {
-			const rows = await page.raw.$$eval('article[data-radius]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.radius!, token: row.querySelector('code')!.textContent!, value: row.querySelector('[data-value]')!.textContent!.trim() })));
-			expect(rows.map((row) => row.name)).toEqual(radii(tokens).map((one) => one.name));
+			const rows = await page.raw.$$eval('article[data-radius]', (nodes) => nodes.map((row) => ({ name: (row as HTMLElement).dataset.radius!, value: row.querySelector('[data-value]')!.textContent!.trim() })));
+			expect(rows.map((row) => row.name)).toEqual([...radii(tokens).map((one) => one.name), 'bleed']);
 			const live = await page.raw.evaluate((names) => {
 				const probe = document.createElement('i');
 				document.querySelector('.telar')!.append(probe);
@@ -219,10 +220,9 @@ describe('Radius', () => {
 				}
 				probe.remove();
 				return out;
-			}, rows.map((row) => row.name));
+			}, radii(tokens).map((one) => one.name));
 			for (const one of radii(tokens)) {
 				const row = rows.find((found) => found.name === one.name)!;
-				expect(row.token).toBe(`--${one.name}`);
 				expect(row.value).toBe(String(one.px));
 				expect(live[one.name]).toBe(one.value);
 			}
@@ -232,22 +232,39 @@ describe('Radius', () => {
 	}, 60000);
 
 	for (const mode of modes) {
-		it(`nests a piece in another with the radius outside minus the margin, opened in ${mode}`, async () => {
+		it(`nests a piece in another with the radius outside minus the margin, on cards drawn in gray, opened in ${mode}`, async () => {
 			const page = await read('radius', mode);
 			try {
-				const found = await page.raw.$$eval('[data-example="nesting"][data-panel] [data-outer]', (nodes) =>
-					nodes.map((node) => {
+				const found = await page.raw.$$eval('main article[data-nest]', (nodes) => {
+					// The grays of the figures of Motion, as this mode paints them
+					const paint = (value: string) => {
+						const probe = document.createElement('i');
+						probe.style.background = value;
+						nodes[0].append(probe);
+						const color = getComputedStyle(probe).backgroundColor;
+						probe.remove();
+						return color;
+					};
+					const [line, strong] = [paint('var(--line)'), paint('var(--line-strong)')];
+					return nodes.map((node) => {
+						const outer = node.querySelector('[data-outer]')!;
 						const inner = node.querySelector('[data-inner]')!;
-						return { mode: (node.closest('[data-panel]') as HTMLElement).dataset.panel!, outer: parseFloat(getComputedStyle(node).borderTopLeftRadius), inner: parseFloat(getComputedStyle(inner).borderTopLeftRadius), margin: parseFloat(getComputedStyle(node).paddingTop), asked: (node as HTMLElement).dataset.outer! };
-					})
-				);
-				expect(found.map((one) => one.mode)).toEqual([mode, mode, mode]);
-				for (const one of found) {
-					const expected = nested(tokens, one.asked, one.margin);
-					expect(one.inner, `${one.mode} ${one.asked} ${one.margin}`).toBe(expected.px);
-				}
+						return {
+							asked: (outer as HTMLElement).dataset.outer!,
+							outer: parseFloat(getComputedStyle(outer).borderTopLeftRadius),
+							inner: parseFloat(getComputedStyle(inner).borderTopLeftRadius),
+							margin: parseFloat(getComputedStyle(outer).paddingTop),
+							gray: getComputedStyle(outer).backgroundColor === line && getComputedStyle(inner).backgroundColor === strong,
+							sum: node.querySelector('[data-sum]')!.textContent!.trim(),
+							result: node.querySelector('[data-result]')!.textContent!.trim(),
+							framed: node.closest('[data-example]') !== null
+						};
+					});
+				});
+				for (const one of found) expect(one.inner, `${one.asked} ${one.margin}`).toBe(nested(tokens, one.asked, one.margin).px);
 				// 28 - 6 = 22 and 16 - 8 = 8 run parallel; 28 - 16 = 12 is not in the scale and takes 16
-				expect(found.slice(0, 3).map((one) => [one.outer, one.margin, one.inner])).toEqual([[28, 6, 22], [16, 8, 8], [28, 16, 16]]);
+				expect(found.map((one) => [one.outer, one.margin, one.inner, one.gray, one.framed])).toEqual([[28, 6, 22, true, false], [16, 8, 8, true, false], [28, 16, 16, true, false]]);
+				expect(found.map((one) => [one.sum, one.result])).toEqual([['28 − 6', '22 · tarjeta con foto'], ['16 − 8', '8 · fila con miniatura'], ['28 − 16', '12 no existe: se usa 16']]);
 			} finally {
 				await page.close();
 			}
@@ -579,3 +596,184 @@ describe('Motion', () => {
 		}
 	}, 60000);
 });
+
+/**
+ * Waits, in the page, for the figure `kind` to play an animation on its piece `piece` that lasts `duration`, and tells its curve
+ * and its first and last transform: the figures play on their own, so their motion is caught as it starts.
+ */
+const caught = (page: Awaited<ReturnType<typeof read>>, kind: string, piece: string, duration: number) =>
+	page.raw.evaluate(
+		async ([kind, piece, duration]) => {
+			const card = document.querySelector(`main [data-figure="${kind}"]`)!;
+			card.scrollIntoView({ block: 'center' });
+			const node = card.querySelector(`[data-s="${piece}"]`)!;
+			const ease = (token: string) => getComputedStyle(card).getPropertyValue(token).trim();
+			for (let tries = 0; tries < 200; tries++) {
+				const found = node.getAnimations().find((one) => (one.effect as KeyframeEffect).getTiming().duration === duration);
+				if (found) {
+					const effect = found.effect as KeyframeEffect;
+					const frames = effect.getKeyframes();
+					return { easing: String(effect.getTiming().easing), from: String(frames[0].transform), to: String(frames.at(-1)!.transform), tokens: { out: ease('--ease-out'), in: ease('--ease-in'), spring: ease('--spring') } };
+				}
+				await new Promise((done) => setTimeout(done, 25));
+			}
+			return undefined;
+		},
+		[kind, piece, duration] as const
+	);
+
+describe('Motion families', () => {
+	it('tells the five families in their order, with no number, each under its heading with its figure, its rules and its pieces, as every page of Foundations', async () => {
+		const page = await read('motion', 'light');
+		try {
+			const families = await page.raw.$$eval('main [data-family]', (nodes) =>
+				nodes.map((node) => ({
+					title: node.querySelector('h3')!.textContent!.trim(),
+					rules: [...node.querySelectorAll('[data-rules] > li')].map((rule) => rule.querySelector(':scope > b')!.textContent!.trim()),
+					pieces: [...node.querySelectorAll('ul.tiles[data-pieces] > li')].map((row) => row.querySelector('code')!.textContent!.trim()),
+					figure: (node.querySelector('article.card > [data-figure]') as HTMLElement | null)?.dataset.figure,
+					folded: node.querySelectorAll('.t-disc').length
+				}))
+			);
+			expect(families.map((one) => one.title)).toEqual(motionFamilies.map((one) => one.name));
+			expect(families.map((one) => [one.figure, one.folded])).toEqual(motionFamilies.map((one) => [one.id, 0]));
+			for (const [i, one] of families.entries()) {
+				// Each rule with its short title, as every rule of the manual
+				expect(one.rules, one.title).toEqual(motionFamilies[i].rules.map(([title]) => title));
+				expect(one.pieces, one.title).toEqual(motionFamilies[i].pieces.map((piece) => piece.piece));
+			}
+			// The figure is a figure, not a real piece of Telar
+			expect(await page.raw.locator('main [data-figure] :is(.t-menu, .t-toast, .t-seg, .t-btn, .t-swipe, .t-skel)').count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('draws every figure as its piece at its real size, on one scale for all the cards', async () => {
+		const page = await openManual('foundations/motion', { width: 1440, height: 900, theme: 'light', reducedMotion: true });
+		try {
+			const drawn = await page.raw.$$eval('main [data-figure]', (nodes) =>
+				nodes.map((node) => {
+					const scale = new DOMMatrix(getComputedStyle(node.querySelector('.canvas')!).transform).a;
+					return { kind: (node as HTMLElement).dataset.figure!, scale, width: Math.round(node.querySelector('.fig')!.getBoundingClientRect().width / scale) };
+				})
+			);
+			expect(new Set(drawn.map((one) => one.scale.toFixed(4))).size).toBe(1);
+			expect(Object.fromEntries(drawn.map((one) => [one.kind, one.width]))).toEqual({ 'already-there': 160, appears: 220, transforms: 198, points: 324, waits: 244, touch: 44, drag: 324 });
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('keeps every figure still and whole with less motion', async () => {
+		const page = await openManual('foundations/motion', { width: 1440, height: 900, theme: 'light', reducedMotion: true });
+		try {
+			await page.raw.waitForTimeout(1200);
+			const still = await page.raw.$$eval('main [data-figure]', (nodes) => nodes.map((node) => node.getAnimations({ subtree: true }).length));
+			expect(still).toEqual([0, 0, 0, 0, 0, 0, 0]);
+			// The toast is open with its text, as its piece rests
+			const toast = await page.raw.$eval('[data-figure="transforms"] [data-s="b"]', (node) => ({ clip: getComputedStyle(node.parentElement!).clipPath, seen: Number(getComputedStyle(node).opacity) }));
+			expect(toast).toEqual({ clip: 'none', seen: 0.85 });
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('shows Aparece as a menu that arrives whole 8 px from its button with --ease-out in --motion-base, and leaves the same way faster', async () => {
+		const page = await read('motion', 'light');
+		try {
+			const arriving = (await caught(page, 'appears', 'a', 200))!;
+			expect(arriving.from).toBe('translateY(-8px)');
+			expect(arriving.to).toBe('none');
+			expect(curve(arriving.easing)).toBe(curve(arriving.tokens.out));
+			const leaving = (await caught(page, 'appears', 'a', 150))!;
+			expect(leaving.to).toBe('translateY(-8px)');
+			expect(curve(leaving.easing)).toBe(curve(leaving.tokens.in));
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('shows Señala as the indicator of a selector whose front edge leaves first and its back edge 60 ms later, with --spring in --motion-slide', async () => {
+		const page = await read('motion', 'light');
+		try {
+			// Its two edges are the ones of the real indicator, --t-l and --t-r, each an animation of its own
+			const edges = await page.raw.evaluate(async () => {
+				const card = document.querySelector('main [data-figure="points"]')!;
+				card.scrollIntoView({ block: 'center' });
+				const node = card.querySelector('[data-s="a"]')!;
+				for (let tries = 0; tries < 200; tries++) {
+					const playing = node.getAnimations().map((one) => one.effect as KeyframeEffect);
+					if (playing.length === 2)
+						return {
+							spring: getComputedStyle(card).getPropertyValue('--spring').trim(),
+							edges: Object.fromEntries(playing.map((one) => [Object.keys(one.getKeyframes()[0]).find((key) => key.startsWith('--'))!, { delay: one.getTiming().delay, duration: one.getTiming().duration, easing: String(one.getTiming().easing), to: String(Object.values(one.getKeyframes().at(-1)!).find((value) => String(value).endsWith('%'))) }]))
+						};
+					await new Promise((done) => setTimeout(done, 25));
+				}
+				return undefined;
+			});
+			// Toward the last option the right edge is the front one
+			expect(edges!.edges['--t-r']).toMatchObject({ delay: 0, duration: 400, to: '100%' });
+			expect(edges!.edges['--t-l']).toMatchObject({ delay: 60, duration: 400, to: '66.667%' });
+			for (const one of Object.values(edges!.edges)) expect(curve(one.easing)).toBe(curve(edges!.spring));
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('Motion moments', () => {
+	it('tells touch and drag after the families, each with its figure, its rules and the pieces that have it', async () => {
+		const page = await read('motion', 'light');
+		try {
+			const order = await page.raw.$$eval('main h2', (nodes) => nodes.map((node) => node.textContent!.trim()));
+			expect(order.slice(0, 2)).toEqual(['Families', 'Moments']);
+			const moments = await page.raw.$$eval('main [data-moment]', (nodes) =>
+				nodes.map((node) => ({
+					title: node.querySelector('h3')!.textContent!.trim(),
+					rules: node.querySelectorAll('[data-rules] > li').length,
+					pieces: [...node.querySelectorAll('[data-moment-pieces] code')].map((one) => one.textContent!.trim()),
+					figure: (node.querySelector('article.card > [data-figure]') as HTMLElement).dataset.figure
+				}))
+			);
+			expect(moments.map((one) => one.title)).toEqual(['Toque', 'Arrastre']);
+			for (const [i, one] of moments.entries()) {
+				expect(one.rules, one.title).toBe(motionMoments[i].rules.length);
+				expect(one.pieces, one.title).toEqual(piecesWith(motionMoments[i].name).map((piece) => piece.piece));
+			}
+			expect(moments.map((one) => one.figure)).toEqual(['touch', 'drag']);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('shows Arrastre as a line of SwipeRemove that goes 96 with the finger, with no curve, and comes back with --spring, cut by its list', async () => {
+		const page = await read('motion', 'light');
+		try {
+			const going = (await caught(page, 'drag', 'a', 600))!;
+			expect([going.easing, going.from, going.to]).toEqual(['linear', 'none', 'translateX(-96px)']);
+			const back = (await caught(page, 'drag', 'a', 400))!;
+			expect(back.to).toBe('none');
+			expect(curve(back.easing)).toBe(curve(back.tokens.spring));
+			expect(await page.raw.$eval('[data-figure="drag"] .fig', (node) => getComputedStyle(node).overflowX)).toBe('clip');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('Motion tokens that go away', () => {
+	it('marks each token no piece uses as deprecated, with when it is removed, and no other', async () => {
+		const page = await read('motion', 'light');
+		try {
+			const marked = await page.raw.$$eval('main [data-motion]', (rows) => rows.map((row) => [(row as HTMLElement).dataset.motion!, row.querySelector('[data-deprecated]')?.textContent?.trim() ?? '']));
+			const gone = marked.filter(([, says]) => says);
+			expect(gone.map(([name]) => name).sort()).toEqual(['--motion-carousel', '--motion-menu-in', '--motion-menu-out', '--motion-reveal', '--move-hero', '--move-menu']);
+			for (const [name, says] of gone) expect(says, name).toMatch(/^Obsoleto: ninguna pieza lo usa y no tiene reemplazo; se quita en v0\.14\.0\.$/);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+

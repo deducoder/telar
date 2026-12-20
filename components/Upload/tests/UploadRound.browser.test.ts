@@ -64,6 +64,8 @@ for (const theme of behaviorThemes) {
 			try {
 				await page.raw.click('button.t-upload');
 				await page.raw.waitForSelector('.t-menu');
+				// Its place is read once it arrived: it comes 8 px from the photo
+				await page.raw.waitForFunction(() => document.querySelector('.t-menu-wrap')!.getAnimations({ subtree: true }).length === 0);
 				const box = await page.rect('.t-upload');
 				const menu = await page.rect('.t-menu');
 				expect(Math.round(menu.left + menu.width / 2)).toBe(Math.round(box.left + box.width / 2));

@@ -23,14 +23,15 @@ async function openMenu(path: string, place: Place, options: Parameters<typeof o
 	return page;
 }
 
-/** Every fold and the entrance of the sheet are over. */
-const still = (page: FixturePage) => page.raw.waitForFunction((menu) => document.querySelector(menu) !== null && document.getAnimations().length === 0, menu);
+/** Every fold and the entrance of the sheet are over; the live examples of the page (the figures of Motion) go on moving under it. */
+const still = (page: FixturePage) =>
+	page.raw.waitForFunction((menu) => document.querySelector(menu) !== null && document.getAnimations().every((one) => ((one.effect as KeyframeEffect).target as Element | null)?.closest('main') !== null), menu);
 
-const header = (page: FixturePage, section: Section) => page.raw.locator(`${menu} button.t-disc`, { hasText: section });
+const header = (page: FixturePage, section: Section) => page.raw.locator(`${menu} button.t-contents-head`, { hasText: section });
 
 /** What each header says and whether its section is open. */
 const headers = (page: FixturePage) =>
-	page.raw.locator(`${menu} button.t-disc`).evaluateAll((all) => all.map((one) => [one.textContent!.replace(/\s+/g, ' ').trim(), one.getAttribute('aria-expanded') === 'true']));
+	page.raw.locator(`${menu} button.t-contents-head`).evaluateAll((all) => all.map((one) => [one.textContent!.replace(/\s+/g, ' ').trim(), one.getAttribute('aria-expanded') === 'true']));
 
 /** The links a person sees, by what they say. */
 const seen = (page: FixturePage) =>
@@ -116,8 +117,8 @@ const BAR = 8;
 
 /**
  * The menu is scrolled from end to end by `step` and, at every stop, both headers are looked at: each whole inside what scrolls and on
- * the screen, nothing drawn over any part of it, from the left side of the box that scrolls to the strip of its scrollbar, at the right,
- * which no header reaches and no link either. What it returns is what fails (nothing, if all is well) and where the headers were at the
+ * the screen, as wide as the list, which has no box, and nothing drawn over any part of it; no link passes it at a side, and none
+ * reaches the strip of the scrollbar, at the right of what scrolls. What it returns is what fails (nothing, if all is well) and where the headers were at the
  * first and at the last stop, counted from the top and the bottom of the box.
  */
 const walk = (page: FixturePage, step = 24) =>
@@ -126,7 +127,7 @@ const walk = (page: FixturePage, step = 24) =>
 			const nav = document.querySelector<HTMLElement>(menu)!;
 			let box: HTMLElement = nav;
 			while (!/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement!;
-			const heads = [...nav.querySelectorAll<HTMLElement>('button.t-disc')];
+			const heads = [...nav.querySelectorAll<HTMLElement>('button.t-contents-head')];
 			const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 			const end = box.scrollHeight - box.clientHeight;
 			const wrong: string[] = [];
@@ -144,11 +145,13 @@ const walk = (page: FixturePage, step = 24) =>
 					const name = head.textContent!.replace(/\s+/g, ' ').trim();
 					if (own.top < around.top - 0.5 || own.bottom > bottom + 0.5) wrong.push(`${at}: ${name} is out of view (${own.top} to ${own.bottom} of ${around.top} to ${bottom})`);
 					if (own.right > edge - strip + 0.5) wrong.push(`${at}: ${name} reaches the strip of the scrollbar (${own.right} of ${edge})`);
-					// A link that passed the header at the right would show beside it
-					const beside = [...nav.querySelectorAll('a')].find((link) => link.checkVisibility() && link.getBoundingClientRect().right > own.right + 0.5);
-					if (beside) wrong.push(`${at}: ${beside.textContent?.trim()} passes ${name} at the right`);
-					// From the left side of the box to the strip: the corners of a rounded box are not part of it
-					for (const x of [around.left + 1, around.left + around.width / 2, edge - strip - 1]) {
+					// A link that passed the header at either side would show beside it
+					const beside = [...nav.querySelectorAll('a')].find((link) => link.checkVisibility() && (link.getBoundingClientRect().right > own.right + 0.5 || link.getBoundingClientRect().left < own.left - 0.5));
+					if (beside) wrong.push(`${at}: ${beside.textContent?.trim()} passes ${name} at a side`);
+					// The list has no box: from its left side to its right one, which is short of the strip, the header is all there is
+					const list = nav.getBoundingClientRect();
+					if (own.left > list.left + 0.5 || own.right < list.right - 0.5) wrong.push(`${at}: ${name} is narrower than the list`);
+					for (const x of [list.left + 1, list.left + list.width / 2, list.right - 1]) {
 						for (const y of [own.top + 1, own.top + own.height / 2, own.bottom - 1]) {
 							const corner = (x < around.left + 24 || x > around.right - 24) && (y < around.top + 24 || y > around.bottom - 24);
 							if (corner && parseFloat(getComputedStyle(box).borderTopLeftRadius) > 0) continue;
@@ -165,12 +168,13 @@ const walk = (page: FixturePage, step = 24) =>
 		{ menu, step, strip: BAR }
 	);
 
-/** The colour each header is painted with and the one of what is behind the menu: the box of a desktop, the sheet of a phone. */
+/** The colour each header is painted with and the one of what is behind the menu: the page of a desktop, the sheet of a phone. */
 const backgrounds = (page: FixturePage) =>
 	page.raw.evaluate((menu) => {
 		const nav = document.querySelector(menu)!;
-		const behind = getComputedStyle(nav.closest('.t-sheet') ?? nav).backgroundColor;
-		return { behind, heads: [...nav.querySelectorAll('button.t-disc')].map((one) => getComputedStyle(one).backgroundColor) };
+		// The list has no box: what is behind it is the sheet of a phone, or the ground of the page on a desktop
+		const behind = getComputedStyle(nav.closest('.t-sheet') ?? document.documentElement).backgroundColor;
+		return { behind, heads: [...nav.querySelectorAll('button.t-contents-head')].map((one) => getComputedStyle(one).backgroundColor) };
 	}, menu);
 
 const screens = [
@@ -219,7 +223,7 @@ describe('the headers of the two sections, always in view', () => {
 const underHeaders = (page: FixturePage, section: Section) =>
 	page.raw.evaluate(
 		({ menu, section }) => {
-			const head = [...document.querySelectorAll(`${menu} button.t-disc`)].find((one) => one.textContent!.includes(section))!;
+			const head = [...document.querySelectorAll(`${menu} button.t-contents-head`)].find((one) => one.textContent!.includes(section))!;
 			return head.nextElementSibling!.firstElementChild!.getBoundingClientRect().top - head.getBoundingClientRect().bottom;
 		},
 		{ menu, section }
@@ -308,7 +312,7 @@ describe('the open section of the menu, read', () => {
 						[...head.nextElementSibling!.children].map((one) => {
 							const style = getComputedStyle(one);
 							const boxed = parseFloat(style.borderTopWidth) > 0 || style.boxShadow !== 'none' || (!one.hasAttribute('aria-current') && style.backgroundColor !== 'rgba(0, 0, 0, 0)');
-							return `${one.matches('.t-sidenav-group') ? '# ' : one.matches('a') ? '' : `${one.tagName} `}${one.textContent!.trim()}${boxed ? ' (boxed)' : ''}`;
+							return `${one.matches('.t-contents-group') ? '# ' : one.matches('a') ? '' : `${one.tagName} `}${one.textContent!.trim()}${boxed ? ' (boxed)' : ''}`;
 						})
 					);
 					expect(read, section).toEqual(wanted[section]);

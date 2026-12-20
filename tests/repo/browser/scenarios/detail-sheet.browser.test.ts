@@ -246,29 +246,54 @@ describe('a list of elements with a detail open beside it', () => {
 });
 
 describe('the detail sheet when its element is decided', () => {
-	it('leaves with its exit instead of vanishing', async () => {
-		const page = await openFixture('DetailSheet', { ...phone, props: { wait: '300' } });
+	// The page is also kept busy at each frame, as a loaded machine does: the exit starts a frame after the decision and a late frame
+	// finds it ended, so it is held as it is created and read at fixed moments of its time.
+	it.each([0, 250])('leaves with its exit instead of vanishing (page busy %i ms)', { timeout: 120_000 }, async (busy) => {
+		const page = await openFixture('DetailSheet', { ...phone, busy, props: { wait: '300' } });
 		try {
 			await card(page, '7F3K').locator('h4').tap();
 			await page.raw.waitForSelector('.t-sheet .t-sidepanel-acts');
 			await settled(page);
-			// What the sheet is doing the moment the toast appears: it is leaving, not gone.
+			// Once the toast is there, the animation with time that the sheet is given is its exit: it is held as it is created, so the
+			// frame that comes late cannot find it ended
 			await page.evaluate(() => {
-				const seen = new Promise<{ present: boolean; moving: boolean }>((resolve) => {
-					const watch = new MutationObserver(() => {
-						if (!document.querySelector('.t-toast')) return;
-						watch.disconnect();
-						requestAnimationFrame(() => {
-							const sheet = document.querySelector('.t-sheet');
-							resolve({ present: !!sheet, moving: !!sheet && sheet.getAnimations().length > 0 });
-						});
-					});
-					watch.observe(document.body, { childList: true, subtree: true });
+				const win = window as unknown as { __exit?: { sheet: Element; moving: Animation[] } };
+				const animate = Element.prototype.animate;
+				const watch = new MutationObserver(() => {
+					if (!document.querySelector('.t-toast')) return;
+					watch.disconnect();
+					Element.prototype.animate = function (this: Element, ...args: Parameters<Element['animate']>) {
+						const one = animate.apply(this, args);
+						// The one with no time only holds the sheet where it is, and what answers to it must be left to run
+						if (this.matches('.t-sheet') && Number(one.effect?.getComputedTiming().endTime) > 0) {
+							one.pause();
+							win.__exit ??= { sheet: this, moving: [] };
+							win.__exit.moving.push(one);
+						}
+						return one;
+					};
 				});
-				(window as unknown as { __seen: typeof seen }).__seen = seen;
+				watch.observe(document.body, { childList: true, subtree: true });
 			});
 			await page.raw.locator('.t-sheet .t-sidepanel-acts .t-btn--primary').tap();
-			expect(await page.evaluate(() => (window as unknown as { __seen: Promise<unknown> }).__seen)).toEqual({ present: true, moving: true });
+			// An exit that never starts is a failure of the test, said soon
+			await page.raw.waitForFunction(() => (window as unknown as { __exit?: unknown }).__exit !== undefined, undefined, { timeout: 15_000 });
+			// What the sheet does through its exit, read at its start, its middle and its end: it is leaving, not gone
+			const tops = await page.evaluate(() => {
+				const { moving, sheet } = (window as unknown as { __exit: { moving: Animation[]; sheet: Element } }).__exit;
+				const end = Math.max(0, ...moving.map((one) => Number(one.effect!.getComputedTiming().endTime)));
+				const seen = [0, 0.5, 1].map((part) => {
+					moving.forEach((one) => (one.currentTime = end * part));
+					return sheet.getBoundingClientRect().top;
+				});
+				moving.forEach((one) => one.finish());
+				return seen;
+			});
+			// It starts where a medium sheet rests, goes down through the middle of its exit and ends below the screen
+			const [start, middle, end] = tops;
+			expect(Math.abs(start - 844 / 3)).toBeLessThan(2);
+			expect(middle).toBeGreaterThan(start + 20);
+			expect(end).toBeGreaterThanOrEqual(844);
 			await gone(page, '.t-sheet');
 		} finally {
 			await page.close();

@@ -29,10 +29,11 @@ describe('an example of the manual wider than the phone', () => {
 						stage.scrollIntoView({ block: 'center' });
 						stage.scrollLeft = 0;
 						await frame();
-						/** What the example draws loose in its box: not what a piece inside it clips or slides on its own, nor a layer over the screen. */
+						/** What the example draws loose in its box: not what a piece inside it clips or slides on its own, nor a layer over the screen,
+						 * nor what is hidden, as a closed menu that waits where it opens. */
 						const loose = [...stage.querySelectorAll<Element>('*')].filter((el) => {
 							const box = el.getBoundingClientRect();
-							if (!box.width || !box.height) return false;
+							if (!box.width || !box.height || getComputedStyle(el).visibility === 'hidden') return false;
 							for (let up: Element | null = el; up && up !== stage; up = up.parentElement) {
 								const style = getComputedStyle(up);
 								if (style.position === 'fixed' || (up !== el && style.overflowX !== 'visible')) return false;

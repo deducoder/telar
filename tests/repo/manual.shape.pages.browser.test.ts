@@ -23,7 +23,8 @@ describe('the frame of the shape and motion pages (TELAR-280)', () => {
 			try {
 				expect((await page.raw.textContent('[data-crumb]', { timeout: 5000 }))!.trim()).toBe(`Foundations / ${expected.title}`);
 				expect(await page.raw.textContent('main h1')).toBe(expected.title);
-				const headings = await page.raw.$$eval('main section > h2', (nodes) => nodes.filter((node) => !node.closest('[data-example]')).map((node) => node.textContent!.trim()));
+				// The families and the moments of Motion are told under their section, so "En esta página" lists them too
+				const headings = await page.raw.$$eval('main section > :is(h2, h3)', (nodes) => nodes.filter((node) => !node.closest('[data-example]')).map((node) => node.textContent!.trim()));
 				expect(await page.raw.$$eval('aside.toc a', (nodes) => nodes.map((node) => node.textContent!.trim()))).toEqual(headings);
 			} finally {
 				await page.close();
@@ -175,27 +176,43 @@ describe('the breakpoints and the centered cases of Layout (TELAR-280)', () => {
 
 describe('the radii of Radius (TELAR-280)', () => {
 	for (const mode of modes) {
-		it(`shows each radius and the 0 on one card, with its shape, its number, what it means and where yes and where not (${mode})`, async () => {
+		it(`shows each radius and the 0 on one card with its number, what it is for and its corner at its real size in gray, and nothing more (${mode})`, async () => {
 			const page = await read('radius', mode);
 			try {
-				const cards = await page.raw.$$eval('main article[data-radius], main article[data-bleed]', (nodes) =>
-					nodes.map((node) => ({
-						token: node.querySelector('code')!.textContent!.trim(),
-						shape: getComputedStyle(node.querySelector('.shape i')!).borderTopLeftRadius,
-						number: node.querySelector('[data-value]')!.textContent!.trim(),
-						means: node.querySelector('[data-means]')!.textContent!.trim().length,
-						yes: node.querySelector('[data-yes]')!.textContent!.trim(),
-						no: node.querySelector('[data-no]')!.textContent!.trim()
-					}))
-				);
+				const cards = await page.raw.$$eval('main article[data-radius]', (nodes) => {
+					// The gray of the figures of Motion, as this mode paints it
+					const probe = document.createElement('i');
+					probe.style.background = 'var(--line-strong)';
+					nodes[0].append(probe);
+					const gray = getComputedStyle(probe).backgroundColor;
+					probe.remove();
+					return nodes.map((node) => {
+						const corner = node.querySelector('[data-corner]')!;
+						const box = node.getBoundingClientRect();
+						return {
+							number: node.querySelector('[data-value]')!.textContent!.trim(),
+							means: node.querySelector('[data-means]')!.textContent!.trim(),
+							text: node.textContent!.replace(/\s+/g, ' ').trim(),
+							corner: [getComputedStyle(corner).borderTopLeftRadius, corner.getBoundingClientRect().width, corner.getBoundingClientRect().height],
+							gray: getComputedStyle(corner).backgroundColor === gray,
+							row: Math.round(box.top),
+							code: node.querySelectorAll('code').length
+						};
+					});
+				});
 				const wanted = radii(tokens);
-				expect(cards.map((card) => [card.token, card.shape, card.number])).toEqual([...wanted.map((one) => [`--${one.name}`, one.value, String(one.px)]), ['0', '0px', '0']]);
+				expect(cards.map((card) => card.number)).toEqual([...wanted.map((one) => String(one.px)), '0']);
+				expect(cards.map((card) => card.corner)).toEqual([...wanted.map((one) => [one.value, 56, 56]), ['0px', 56, 56]]);
 				for (const card of cards) {
-					expect(Math.min(card.means, card.yes.length, card.no.length), card.token).toBeGreaterThan(10);
-					expect(card.yes).toMatch(/^✓Úsalo en /);
-					expect(card.no).toMatch(/^✕Nunca en /);
+					expect(card.gray, card.number).toBe(true);
+					expect(card.means.length, card.number).toBeGreaterThan(10);
+					// Its number and what it is for, and nothing more: no token, no use and no never
+					expect(card.text, card.number).toBe(`${card.number} ${card.means}`);
+					expect(card.code, card.number).toBe(0);
 				}
-				expect(cards[0].yes).toContain('botones de icono, pastillas, segmentos, switch');
+				expect(cards[0].means).toBe('Se toca, o es una barra de una sola altura.');
+				// Two to a row on a phone
+				expect(cards.map((card) => card.row).filter((row, index, all) => all.indexOf(row) === index)).toHaveLength(3);
 				expect(await page.raw.locator('main table, main [data-example="five"]').count()).toBe(0);
 			} finally {
 				await page.close();
@@ -257,8 +274,8 @@ describe('the movement of Motion (TELAR-280)', () => {
 			const principles = await page.raw.$$eval('main [data-principles] > li', (nodes) => Object.fromEntries(nodes.map((node) => [node.querySelector('b')!.textContent!, node.querySelector('span')!.textContent!.replace(/\s+/g, ' ').trim()])));
 			expect(Object.keys(principles)).toHaveLength(10);
 			expect(principles['Entra frenando, sale acelerando']).toContain('sale con --motion-exit y --ease-exit');
-			expect(principles['Nace de donde viene']).toContain('El menú se descubre con --ease-out desde la esquina de su botón');
-			expect(principles['Nace de donde viene']).toContain('se va con --ease-fold, desvaneciéndose y recogiéndose hacia el botón');
+			expect(principles['Nace de donde viene']).toContain('El menú llega entero, 8 px desde su botón');
+			expect(principles['Nace de donde viene']).toContain('Lo que llega se va por el mismo camino, más rápido.');
 			expect(principles['Se puede interrumpir']).toContain('Si la sueltas cerca, regresa con --motion-slide y --spring.');
 			const text = await textOf(page);
 			expect(text).not.toContain('Salidas: la hoja baja');

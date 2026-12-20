@@ -1,15 +1,15 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ENTRIES, componentsOutOfPlace, exportsOutsideEntries, helpersOutOfPlace, lowerDomainsUsingComponents, tokensUsingStyles, undefinedVariables, valuesWrittenByHand } from './layout';
+import { scratchDir } from './scratch';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const temporary: string[] = [];
 
 function repository(files: Record<string, string>): string {
-	const dir = mkdtempSync(join(tmpdir(), 'telar-layout-'));
+	const dir = scratchDir('layout');
 	temporary.push(dir);
 	for (const [path, content] of Object.entries(files)) {
 		mkdirSync(dirname(join(dir, path)), { recursive: true });
@@ -25,12 +25,39 @@ afterEach(() => {
 describe('package manifest', () => {
 	const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
-	it('declares version 0.12.2', () => {
-		expect(pkg.version).toBe('0.12.2');
+	it('declares version 0.13.0', () => {
+		expect(pkg.version).toBe('0.13.0');
 	});
 
 	it('exports only tokens.css, telar.css, the theme boot script and the Svelte components', () => {
 		expect(Object.keys(pkg.exports ?? {}).sort()).toEqual([...ENTRIES].sort());
+	});
+});
+
+describe('Drawer, which was never released, is not in Telar', () => {
+	const read = (path: string) => readFileSync(join(root, path), 'utf8');
+
+	it('has no piece, no build and no fixture', () => {
+		for (const path of ['components/Drawer', 'dist/svelte/Drawer', 'tests/repo/browser/fixtures/DrawerFixture.svelte']) expect(existsSync(join(root, path)), path).toBe(false);
+	});
+
+	it('has no class in the stylesheet or among the pieces, and no line in the CHANGELOG, the README or the manual', () => {
+		expect(read('styles/telar.css')).not.toMatch(/t-drawer/);
+		expect(Object.keys(JSON.parse(read('styles/pieces.json'))).filter((name) => name.startsWith('t-drawer'))).toEqual([]);
+		for (const path of ['CHANGELOG.md', 'README.md', 'tests/repo/playground/manual/docs/on-this-page.ts', 'tests/repo/playground/manual/ManualFrame.svelte']) expect(read(path), path).not.toMatch(/\bDrawer\b/);
+	});
+});
+
+describe('OnThisPage has no rail, which was never released', () => {
+	const read = (path: string) => readFileSync(join(root, path), 'utf8');
+
+	it('does not take it, in its source or in its build', () => {
+		for (const path of ['components/OnThisPage/OnThisPage.svelte', 'dist/svelte/OnThisPage/OnThisPage.svelte.d.ts']) expect(read(path), path).not.toMatch(/^\s*rail\?:/m);
+	});
+
+	it('names it nowhere in the CHANGELOG, its README, its section of the README or the manual', () => {
+		const section = read('README.md').split('### OnThisPage')[1].split(/\n##+ /)[0];
+		for (const [path, text] of [['CHANGELOG.md', read('CHANGELOG.md')], ['components/OnThisPage/README.md', read('components/OnThisPage/README.md')], ['README.md ### OnThisPage', section], ['docs/on-this-page.ts', read('tests/repo/playground/manual/docs/on-this-page.ts')]]) expect(text, path).not.toMatch(/`rail`|<code>rail<\/code>/);
 	});
 });
 
@@ -186,6 +213,14 @@ describe('every variable that styles use is defined', () => {
 		const dir = repository({
 			'dist/tokens.css': '.telar {\n  --text:#000;\n}\n',
 			'styles/telar.css': '.telar { --own: 1px; }\n.t-btn { color: var(--text); width: var(--own); order: var(--n, 4); }\n',
+		});
+		expect(undefinedVariables(dir)).toEqual([]);
+	});
+
+	it('accepts a variable registered with @property, which has its initial value', () => {
+		const dir = repository({
+			'dist/tokens.css': '.telar {}\n',
+			'styles/telar.css': "@property --fold{syntax:'<number>';inherits:true;initial-value:0}\n.t-toast>i { scale: calc(1 - var(--fold)) 1; }\n",
 		});
 		expect(undefinedVariables(dir)).toEqual([]);
 	});

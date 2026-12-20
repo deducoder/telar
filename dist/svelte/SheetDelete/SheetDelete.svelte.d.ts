@@ -8,8 +8,10 @@ interface Confirm {
     cancelLabel?: string;
 }
 interface Props {
-    /** The action at the end of the sheet: "Eliminar sección". */
+    /** The action at the end of the sheet: "Eliminar", when the sheet already says what it deletes. */
     label: string;
+    /** What a screen reader hears when `label` leaves out what is deleted: "Eliminar sección". */
+    name?: string;
     confirm: Confirm;
     /** It cannot be deleted: the action is at half and does not answer. */
     disabled?: boolean;

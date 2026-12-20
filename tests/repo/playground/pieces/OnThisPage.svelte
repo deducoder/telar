@@ -11,7 +11,7 @@
 		checks: {
 			'Rail': 'nav.t-toc > .t-toc-h ~ a[aria-current="true"]',
 			'Row': '.t-sheet nav.t-toc--sheet a[aria-current="true"]',
-			'Bar': 'nav.t-tocbar .t-tocbar-line > button.t-tocbar-name + .t-iconbtn + .t-iconbtn',
+			'Bar': 'nav.t-tocbar .t-tocbar-line > div.t-tocbar-name b',
 			'Pills': 'nav.t-pills--follow > a.t-pill.is-on[aria-current="true"]'
 		},
 		opens: {
@@ -57,7 +57,7 @@
 	{#each row as one (one.id)}<p class="t-help" id={one.id}>{one.title}</p>{/each}
 </State>
 <State name="Bar">
-	<OnThisPage sections={bar} label="En esta página" closeLabel="Cerrar" progress {position} previousLabel="Sección anterior" nextLabel="Sección siguiente" />
+	<OnThisPage sections={bar} label="En esta página" closeLabel="Cerrar" progress {position} />
 	{#each bar as one (one.id)}<p class="t-help" id={one.id}>{one.title}</p>{/each}
 </State>
 <State name="Pills">

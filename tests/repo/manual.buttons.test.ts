@@ -122,3 +122,77 @@ describe('the Buttons page of the manual marks the floating action as deprecated
 		expect(docs.rules!.find((rule) => rule.includes('flotante'))).toContain('obsoleto');
 	});
 });
+
+describe('the Buttons page of the manual says when a text button lines up with its text and when it is centered', () => {
+	it('has a section «Text button placement» right after «Sizes»', () => {
+		const ids = docs.sections.map((one) => one.id);
+		expect(ids[ids.indexOf('sizes') + 1]).toBe('text-button-placement');
+		expect(section('text-button-placement')).toMatchObject({ level: 2, title: 'Text button placement' });
+	});
+
+	it('says that it lines up when it acts on the block above it and is centered when it stands alone at the end', () => {
+		const text = JSON.stringify(section('text-button-placement')!.blocks);
+		expect(text).toContain('Si actúa sobre lo que tiene arriba, se alinea con ese texto');
+		expect(text).toContain('Si va solo al final y actúa sobre toda la pantalla, va centrado');
+	});
+
+	it('shows one example of each, with its class', () => {
+		const blocks = section('text-button-placement')!.blocks;
+		for (const id of ['text-button-aligned', 'text-button-centered']) expect(blocks.some((block) => block.type === 'demo' && block.id === id && block.piece === 'Button'), id).toBe(true);
+		expect(readFileSync(file('text-button-aligned'), 'utf8')).toMatch(/class="t-btn t-btn--text[^"]*t-btn--flush"/);
+		expect(readFileSync(file('text-button-centered'), 'utf8')).toMatch(/class="t-btn t-btn--text[^"]*t-btn--center"/);
+	});
+});
+
+describe('the decision pair of the Buttons manual answers with a primary and a secondary', () => {
+	const section = docs.sections.find((one) => one.id === 'decision-pair')!;
+	const rules = section.blocks.flatMap((block) => (block.type === 'rules' ? block.items : []));
+	const text = section.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+
+	it('says its answers are a primary, or a destructive, and a secondary, and never a tertiary', () => {
+		expect(text).toMatch(/como secundaria con su contorno, y al final el siguiente paso, como primaria, o destructiva/);
+		expect(rules.join('\n')).toMatch(/son una primaria, o destructiva, y una secundaria/);
+		expect([text, ...rules].join('\n')).not.toMatch(/terciaria/);
+	});
+
+	it('shows its stacked example with a secondary under the primary', () => {
+		const code = readFileSync(fileURLToPath(new URL('./playground/manual/docs/buttons/decision-pair.svelte', import.meta.url)), 'utf8');
+		const stacked = code.slice(code.indexOf('Entrar con otra cuenta') - 200, code.indexOf('Apiladas'));
+		expect(stacked).toMatch(/<button class="t-btn t-btn--secondary">Entrar con otra cuenta<\/button>\s*<button class="t-btn t-btn--primary">Continuar con mi cuenta<\/button>/);
+	});
+
+	it('says as a Not this that postponing is not an answer of the pair, but a centered text button under one primary', () => {
+		const not = rules.find((rule) => rule.startsWith('Not this'));
+		expect(not).toMatch(/posponer o saltar/);
+		expect(not).toMatch(/centrado \(<code>t-btn--center<\/code>\) debajo de una sola primaria/);
+	});
+});
+
+
+describe('the Buttons page of the manual says a button does not repeat what its place already names', () => {
+	const rule = docs.rules!.find((one) => one.includes('nombra solo la acción'));
+
+	it('names only the action when its title, its section or its row already name what it acts on, with what to do and what not', () => {
+		expect(rule).toMatch(/su título, su sección o su fila ya nombran sobre qué actúa/);
+		expect(rule).toMatch(/«Quitar» en una sección de turnos, no «Quitar turno»/);
+	});
+
+	it('says a screen reader still hears what it acts on', () => {
+		expect(rule).toMatch(/lector de pantalla sí dice sobre qué actúa/);
+	});
+
+	it('says a button left alone, far from what it names, does name it', () => {
+		expect(rule).toMatch(/solo, lejos de lo que nombra, sí lo dice/);
+	});
+});
+
+describe('the Buttons page of the manual says a button lines up its pressed area with the edge of its block', () => {
+	const rule = docs.rules!.find((one) => one.includes('lo que se alinea con el borde'));
+
+	it('says the box it paints when pressed lines up with the edge, never its letters or its icon, with what to do and what not', () => {
+		expect(rule).toMatch(/la caja del botón, la que pinta al presionarlo o al pasar el puntero, nunca su letra o su ícono/);
+		expect(rule).toMatch(/su fondo nunca se sale del bloque/);
+		expect(rule).toMatch(/Sí: «Quitar» con su caja en el borde del campo y su letra adentro\. No: la letra en el borde y el fondo afuera\./);
+	});
+});
+

@@ -85,7 +85,7 @@
 
 	<section data-section="legal">
 		<h2>Legal and what's new</h2>
-		<p>Los términos son una pantalla de lectura. Términos actualizados es un paso para entrar: pantalla con las tres zonas, sin ayuda ni regresar; cerrar sesión es su acción de texto. Lo nuevo es una hoja que sale una vez y te deja donde estabas: cada novedad es una línea con su icono en un círculo de 40 con el tinte del acento (<code>t-icircle</code>), que dice qué se agregó. Entendido la cierra.</p>
+		<p>Los términos son una página para leer (<code>t-read</code>): una columna centrada que no pasa de 640 de ancho, con el margen de las demás páginas en el teléfono y su cabeza, sus secciones y su pie a 24. Sus listas (<code>t-legal</code>) llevan sangría, la letra de los párrafos y 8 entre puntos. Términos actualizados es un paso para entrar: pantalla con las tres zonas, sin ayuda ni regresar; cerrar sesión es su acción de texto. Lo nuevo es una hoja que sale una vez y te deja donde estabas: cada novedad es una línea con su icono en un círculo de 40 con el tinte del acento (<code>t-icircle</code>), que dice qué se agregó. Entendido la cierra.</p>
 		<h3>Terms · screen</h3>
 		<Modes>
 			{#snippet children(mode)}<Device fixture="ManualScreen" screen="terms" {mode} title="Términos" />{/snippet}

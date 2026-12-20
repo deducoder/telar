@@ -79,8 +79,10 @@
 	// opened as a sheet of its own it would close the one it lives in, and itself with it.
 	// What it is written in says which screen it is, when that one is a section: a screen opened from it goes after it.
 	const WITHIN = 'telar-sheet';
-	const host = getContext<{ hand: () => Hand | undefined } | undefined>(WITHIN);
-	setContext(WITHIN, { hand: () => (section && handed ? hand : undefined) });
+	// A screen opened from a section goes where that section went: handed with it to the sheet under it, or, when the section
+	// drew a layer of its own (it opened with that sheet, as a page loads at its address), as one more layer over it.
+	const host = getContext<{ hand: () => Hand | undefined; alone: () => boolean } | undefined>(WITHIN);
+	setContext(WITHIN, { hand: () => (section && handed ? hand : undefined), alone: () => section && open && !handed });
 	const section = $derived(asked ?? host !== undefined);
 
 	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
@@ -94,7 +96,7 @@
 	$effect.pre(() => {
 		if (open && !latched) {
 			latched = true;
-			handed = section && untrack(() => deck.rooted);
+			handed = section && untrack(() => deck.rooted && !host?.alone());
 		} else if (!open && latched) {
 			latched = false;
 		}
@@ -368,7 +370,8 @@
 	// How far down it sits, in px, while a hand holds it.
 	let shift = $state<number>();
 	let drag: { startY: number; startAt: number; fromBody: boolean; base: number; target: HTMLElement; pointer: number; captured: boolean } | undefined;
-	const mediumShift = () => window.innerHeight / 3 - EXTENDED_TOP;
+	// A whole pixel: on a fraction, Safari of an iPhone draws what sticks to the top of the body a sliver apart from what scrolls under it.
+	const mediumShift = () => Math.round(window.innerHeight / 3) - EXTENDED_TOP;
 	const level = $derived(section ? sections.under : size);
 
 	$effect(() => {
@@ -416,7 +419,11 @@
 						body.tabIndex = -1;
 						body.setAttribute('data-quiet', '');
 						body.focus({ preventScroll: true });
-					} else first?.focus({ preventScroll: true });
+					} else if (first) {
+						first.focus({ preventScroll: true });
+						// As in a layer: a control focused by script shows no ring until a key is pressed.
+						if (!byKeyboard()) first.setAttribute('data-quiet', '');
+					}
 				}
 			});
 		});
@@ -653,14 +660,14 @@
 		if (!stays) finish();
 	}
 
-	/** The arrow, the veil and Escape: with a section on top they go back one step, otherwise the sheet closes. */
+	/** The arrow and Escape: with a section on top they go back one step, otherwise the sheet closes. */
 	function dismiss() {
 		if (top) top.back();
 		else attempt();
 	}
 
-	/** A pull down hides: the whole sheet closes from any section, unless it or a section is busy, and asks first when it or a
-	 * section has unsaved changes. */
+	/** A pull down and the veil hide: the whole sheet closes from any section, unless it or a section is busy, and asks first when
+	 * it or a section has unsaved changes. */
 	const sectionBusy = () => held.some((one) => one.busy);
 	const unsaved = $derived(dirty || held.some((one) => one.dirty));
 	function hide() {
@@ -1227,10 +1234,12 @@
 	veilStyle={lift && !desktop ? `bottom:${lift}px` : undefined}
 	floor={stage && !settled && shift === undefined}
 	from={section ? 'right' : undefined}
-	beforeclose={() => {
-		// The veil and Escape do what the arrow does: with a section on top they go back one step, they do not close the sheet.
+	beforeclose={(by) => {
+		// With a section on top, Escape does what the arrow does and goes back one step; the veil closes the whole sheet, as a pull
+		// down does: it asks first when something is unsaved and waits while something is saved.
 		if (top) {
-			dismiss();
+			if (by === 'veil') hide();
+			else dismiss();
 			return false;
 		}
 		if (busy) return false;

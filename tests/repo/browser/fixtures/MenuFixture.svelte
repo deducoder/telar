@@ -10,6 +10,8 @@
 	data-theme={theme}
 	style="background:var(--surface);color:var(--text);height:700px;display:flex;justify-content:{center ? 'center' : side === 'right' ? 'flex-end' : 'flex-start'};align-items:{place === 'top' ? 'flex-start' : 'flex-end'};padding:16px 16px {place === 'above-bar' ? 160 : 16}px;box-sizing:border-box"
 >
+	<!-- Near the left edge: the right edge of its button leaves a bit less room than the menu and the margin of the screen -->
+	{#if side === 'near'}<span style="flex:none;width:168px"></span>{/if}
 	<Menu
 		label="More"
 		center={!!center}

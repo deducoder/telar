@@ -1,6 +1,6 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { relative } from 'node:path';
+import { basename, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, inject, it } from 'vitest';
 import { closeHarness, currentEngine, nativeTouch, openFixture, serverCacheDir } from './harness';
@@ -60,6 +60,37 @@ describe('the real browser harness', () => {
 			expect(after.top).toBeGreaterThanOrEqual(0);
 			expect(after.bottom).toBeLessThanOrEqual(760);
 			expect(after.top).toBeCloseTo(before.top - 1000, 0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('keeps the page busy every frame when asked, as a loaded machine does: it paints few frames, far apart', async () => {
+		const page = await openFixture('Probe', { busy: 200 });
+		try {
+			const gaps = await page.raw.evaluate(async () => {
+				const times: number[] = [];
+				for (let at = 0; at < 4; at++) times.push(await new Promise<number>((resolve) => requestAnimationFrame(resolve)));
+				return times.slice(1).map((one, at) => one - times[at]);
+			});
+			for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(190);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('settles when the state an event brings has come and its transition has ended, however busy the page is', async () => {
+		const page = await openFixture('Probe', { busy: 150 });
+		try {
+			await page.raw.evaluate(() => {
+				const probe = document.getElementById('probe-button')!;
+				probe.style.transition = 'opacity 200ms';
+				// The state comes two frames after its event, and its transition starts when it does
+				requestAnimationFrame(() => requestAnimationFrame(() => (probe.style.opacity = '0.25')));
+			});
+			await page.settled();
+			const seen = await page.raw.evaluate(() => [document.getAnimations().length, getComputedStyle(document.getElementById('probe-button')!).opacity]);
+			expect(seen).toEqual([0, '0.25']);
 		} finally {
 			await page.close();
 		}
@@ -260,6 +291,16 @@ describe('the vite cache of the harness', () => {
 		const own = await startHarnessServer();
 		expect(existsSync(own.cacheDir)).toBe(true);
 		await own.close();
+		expect(existsSync(own.cacheDir)).toBe(false);
+	});
+
+	it('names its cache after its process and starts once it is bundled, so closing it right away leaves nothing behind', async () => {
+		const own = await startHarnessServer();
+		const entries = readdirSync(own.cacheDir);
+		await own.close();
+		expect(basename(own.cacheDir).startsWith(`telar-vite-${process.pid}-`)).toBe(true);
+		expect(entries.filter((name) => name.startsWith('deps_temp'))).toEqual([]);
+		expect(entries).toContain('deps');
 		expect(existsSync(own.cacheDir)).toBe(false);
 	});
 });

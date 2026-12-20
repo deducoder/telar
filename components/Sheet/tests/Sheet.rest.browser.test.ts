@@ -77,6 +77,28 @@ describe('a half-height sheet at rest on a phone', () => {
 		}
 	});
 
+	// A third of the screen is rarely a whole pixel (760 / 3 is 253.33): Safari of an iPhone then draws what sticks to the
+	// top of the body a sliver apart from what scrolls under it, and that sliver shows above it.
+	it('rests on a whole pixel, at rest and while it moves to its place', async () => {
+		const page = await openFixture('SheetMotionFixture', phone);
+		try {
+			await page.raw.click('#open');
+			await settle(page);
+			await expectAtRest(page);
+			const at = await rest(page);
+			expect(at.top).toBe(Math.round(at.top));
+			await dragHead(page, 40);
+			await settleAt(page, MEDIUM);
+			const moved = await page.evaluate(() => {
+				const sheets = document.querySelectorAll<HTMLElement>('.t-sheet');
+				return sheets[sheets.length - 1].getBoundingClientRect().top;
+			});
+			expect(moved).toBe(Math.round(moved));
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('reaches it again when it goes back to half height from expanded', async () => {
 		const page = await openFixture('SheetMotionFixture', phone);
 		try {
@@ -155,8 +177,9 @@ describe('a half-height sheet at rest on a phone', () => {
 });
 
 describe("Safari's bottom bar while a sheet rises on a phone", () => {
-	it('takes the color of the sheet from the first frame: the last still fixed piece on the bottom edge has it', async () => {
-		const page = await openFixture('SheetMotionFixture', phone);
+	// A loaded machine paints few frames, far apart: the test reads the same with the page busy every frame
+	it.each([0, 250])('takes the color of the sheet from the first frame: the last still fixed piece on the bottom edge has it, busy %i ms a frame', async (busy) => {
+		const page = await openFixture('SheetMotionFixture', { ...phone, busy });
 		try {
 			const colors = await page.evaluate(async () => {
 				// Safari paints the bar with the last fixed piece on the bottom edge that nothing moves with `transform`.
@@ -170,12 +193,19 @@ describe("Safari's bottom bar while a sheet rises on a phone", () => {
 					return last ? getComputedStyle(last).backgroundColor : 'none';
 				};
 				(document.querySelector('#open') as HTMLElement).click();
+				await new Promise((resolve) => requestAnimationFrame(resolve));
+				// The rise is read at fixed moments of its time, 16 ms apart, and not on the frames a machine manages to paint
+				const moving = document.getAnimations();
+				moving.forEach((one) => one.pause());
+				const end = Math.max(0, ...moving.map((one) => Number(one.effect!.getComputedTiming().endTime)));
 				const seen: string[] = [];
-				const start = performance.now();
-				while (performance.now() - start < 700) {
-					await new Promise((resolve) => requestAnimationFrame(resolve));
-					if (document.querySelector('.t-sheet')) seen.push(edge());
+				for (let at = 0; at < end; at += 16) {
+					moving.forEach((one) => (one.currentTime = at));
+					seen.push(edge());
 				}
+				moving.forEach((one) => one.finish());
+				await new Promise((resolve) => requestAnimationFrame(resolve));
+				seen.push(edge());
 				return { seen, sheet: getComputedStyle(document.querySelector('.t-sheet')!).backgroundColor };
 			});
 			expect(colors.seen.length).toBeGreaterThan(5);

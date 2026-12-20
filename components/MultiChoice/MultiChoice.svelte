@@ -5,7 +5,7 @@
 	interface Option {
 		value: string;
 		label: string;
-		/** A second text on the right of the choice row, such as the reason it cannot be chosen. */
+		/** A second line under the name, such as what the option does or the reason it cannot be chosen. */
 		detail?: string;
 		disabled?: boolean;
 	}
@@ -45,13 +45,14 @@
 </script>
 
 {#snippet rows()}
-	{#each options as option (option.value)}
-		<label class="t-choice" class:is-off={option.disabled}>
-			<input type="checkbox" class="t-check" checked={value.includes(option.value)} disabled={option.disabled} onchange={() => toggle(option)} />
-			<span>{option.label}</span>
-			{#if option.detail}<span class="x">{option.detail}</span>{/if}
-		</label>
-	{/each}
+	<div class="t-group" role="group" aria-label={label}>
+		{#each options as option (option.value)}
+			<label class="t-line" class:is-off={option.disabled}>
+				<span>{option.label}{#if option.detail}{' '}<small>{option.detail}</small>{/if}</span>
+				<input type="checkbox" class="t-check" checked={value.includes(option.value)} disabled={option.disabled} onchange={() => toggle(option)} />
+			</label>
+		{/each}
+	</div>
 {/snippet}
 
 {#if many}
@@ -64,8 +65,8 @@
 		</div>
 	</div>
 	<Sheet bind:open {section} size="full" title={label} {closeLabel} {doneLabel} onsubmit={() => (open = false)}>
-		<div class="t-field">{@render rows()}</div>
+		{@render rows()}
 	</Sheet>
 {:else}
-	<div class="t-field" role="group" aria-label={label}>{@render rows()}</div>
+	{@render rows()}
 {/if}

@@ -15,7 +15,6 @@
 		</button>
 		<span>Elemento dos<small>Lifted · nivel 2 mientras se arrastra</small></span>
 	</div>
-	<div class="drop"></div>
 	<div class="it is-ghost">
 		<button class="grip">
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true">

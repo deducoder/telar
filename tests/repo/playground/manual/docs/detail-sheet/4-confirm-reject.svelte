@@ -55,7 +55,7 @@
 			<h4>¿Rechazar la solicitud 7F3K?</h4>
 			<p>Le avisamos a quien la envió.</p>
 			<div class="t-decide">
-				<button class="t-btn t-btn--text">Volver</button>
+				<button class="t-btn t-btn--secondary">Volver</button>
 				<button class="t-btn t-btn--destructive">Rechazar</button>
 			</div>
 		</div>

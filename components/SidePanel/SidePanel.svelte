@@ -221,7 +221,7 @@
 			<p id="{uid}-cmessage">{confirmation.message}</p>
 			<!-- The answers of Dialog: the decision pair, Back first and the one that confirms last -->
 			<div class="t-decide">
-				<button type="button" class="t-btn t-btn--text" data-initial={confirmation.destructive ? '' : undefined} onclick={cancelConfirmation}>{confirmation.cancelLabel}</button>
+				<button type="button" class="t-btn t-btn--secondary" data-initial={confirmation.destructive ? '' : undefined} onclick={cancelConfirmation}>{confirmation.cancelLabel}</button>
 				<button type="button" class="t-btn {confirmation.destructive ? 't-btn--destructive' : 't-btn--primary'}" data-initial={confirmation.destructive ? undefined : ''} onclick={confirmIt}>{confirmation.confirmLabel}</button>
 			</div>
 		{/if}

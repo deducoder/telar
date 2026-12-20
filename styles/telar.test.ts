@@ -9,7 +9,9 @@ describe('telar.css pieces from the canvas', () => {
 	const css = readFileSync(join(here, 'telar.css'), 'utf8');
 	const scopes: Record<string, unknown> = JSON.parse(readFileSync(join(here, 'pieces.json'), 'utf8'));
 	const expected = Object.keys(scopes);
-	const found = [...new Set([...css.matchAll(/\.(t-[a-z0-9_-]*[a-z0-9])/g)].map((match) => match[1]))].sort();
+	// What goes between the parentheses of a view transition pseudo-element names a transition and its classes, not a class of the page
+	const pieces = css.replace(/::view-transition-[a-z-]+\([^)]*\)/g, '');
+	const found = [...new Set([...pieces.matchAll(/\.(t-[a-z0-9_-]*[a-z0-9])/g)].map((match) => match[1]))].sort();
 
 	it('has no solid icon button, removed in v0.11.0: a large primary icon button is the one', () => {
 		expect(css).not.toContain('t-iconbtn--solid');
@@ -151,6 +153,42 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-sheet-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}');
 		expect(css).toContain('.t-sheet-sub{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}');
 		expect(css).toContain('.t-sheet--detail>.t-sheet-head{margin-bottom:8px}');
+	});
+
+	it('lines up a text button with the text of the block it acts on, with a touch area 44 high', () => {
+		expect(css).toContain('.t-btn--flush{width:fit-content;min-height:44px;padding-inline:20px;align-self:flex-start}');
+	});
+
+	it('centers a text button that stands alone at the end of the content, in a block or in a column', () => {
+		expect(css).toContain('.t-btn--center{display:flex;width:fit-content;margin-inline:auto;align-self:center}');
+	});
+
+	it('shows the price of a detail large in the text type with tabular figures', () => {
+		expect(css).toContain('.t-detail-price b{font:500 24px/32px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text)}');
+	});
+
+	it('strikes the former price beside the price of a detail, smaller and secondary, with its discount after it', () => {
+		expect(css).toContain('.t-detail-price s{font:400 15px/22px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text-muted);text-decoration:line-through}');
+	});
+
+	it('drops the discount of a detail price below when the row is narrow, never cutting a price', () => {
+		expect(css).toContain('.t-detail-price{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0;font-variant-numeric:tabular-nums}');
+		expect(css).toContain('.t-detail-price>*{white-space:nowrap}');
+	});
+
+	it('dims a line item that ran out with its stepper', () => {
+		expect(css).toContain('.t-li.is-off>.t-img,.t-li.is-off .t-li-r,.t-li.is-off .t-stepper{opacity:.5}');
+		expect(css).toContain('.t-li.is-off .t-stepper button:disabled{color:var(--text-muted)}');
+	});
+
+	it('puts an action of a field on the line of its label with its letters at the edge of the field', () => {
+		expect(css).toContain('.t-label-row{display:flex;align-items:center;justify-content:space-between;gap:8px}');
+		expect(css).toContain('.t-label-row>.t-btn--text{min-height:36px;margin-block:-8px}');
+		expect(css).toContain('.t-field:has(>.t-label-row>.t-btn){gap:12px}');
+	});
+
+	it('keeps the icon button of a card head inside the card', () => {
+		expect(css).toContain('.t-card-head>.t-iconbtn{margin:0}');
 	});
 
 	it('reads a place small and puts its two actions under it as a pair of small tertiaries, 12 below', () => {

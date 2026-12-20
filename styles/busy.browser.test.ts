@@ -35,11 +35,11 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('does not turn with reduced motion: it pulses in opacity', async () => {
+		it('stands still with reduced motion: nothing repeats', async () => {
 			const page = await openFixture('BusyFixture', { theme, reducedMotion: true });
 			try {
 				const spin = await page.style('.t-spin', ['animationName']);
-				expect(spin.animationName).toBe('t-pulse');
+				expect(spin.animationName).toBe('none');
 			} finally {
 				await page.close();
 			}
@@ -56,3 +56,22 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+describe('the times of the loading pieces', () => {
+	it('come from the motion tokens: a beat of the skeleton in --motion-pulse and a turn of the spin in --motion-spin', async () => {
+		const page = await openFixture('BusyFixture');
+		try {
+			expect(await page.variable('.telar', '--motion-pulse')).toBe('1600ms');
+			expect(await page.variable('.telar', '--motion-spin')).toBe('800ms');
+			await page.raw.evaluate(() => {
+				const telar = document.querySelector<HTMLElement>('.telar')!;
+				telar.style.setProperty('--motion-pulse', '2s');
+				telar.style.setProperty('--motion-spin', '1s');
+			});
+			expect((await page.style('#skel', ['animationDuration'])).animationDuration).toBe('2s');
+			expect((await page.style('.t-spin', ['animationDuration'])).animationDuration).toBe('1s');
+		} finally {
+			await page.close();
+		}
+	});
+});

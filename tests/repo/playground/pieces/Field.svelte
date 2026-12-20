@@ -12,7 +12,8 @@
 			'With icon',
 			'With end button',
 			'Text area',
-			'With help'
+			'With help',
+			'With an action on its label'
 		],
 		checks: {
 			'Default': '.t-field label.t-label + input.t-input:not(.is-focus):not(.is-error):not(:disabled)',
@@ -24,7 +25,8 @@
 			'With icon': '.t-affix > .t-ico + input.t-input',
 			'With end button': '.t-affix--end input.t-input ~ button.t-fieldbtn[aria-label]',
 			'Text area': 'textarea.t-input.t-area',
-			'With help': '.t-help:not(.t-help--error)'
+			'With help': '.t-help:not(.t-help--error)',
+			'With an action on its label': '.t-field > .t-label-row > .t-label + .t-btn--text[aria-label]'
 		}
 	};
 </script>
@@ -43,3 +45,4 @@
 <State name="With end button"><div class="t-field"><label class="t-label" for="f-end">Contraseña</label><div class="t-affix t-affix--end"><input id="f-end" class="t-input" type="password" value="secreto" /><button type="button" class="t-fieldbtn" aria-label="Mostrar contraseña">Ver</button></div></div></State>
 <State name="Text area"><div class="t-field"><label class="t-label" for="f-area">Descripción</label><textarea id="f-area" class="t-input t-area" placeholder="Descripción breve"></textarea></div></State>
 <State name="With help"><div class="t-field"><label class="t-label" for="f-help">Notas internas</label><input id="f-help" class="t-input" /><p class="t-help">Solo las ve tu equipo.</p></div></State>
+<State name="With an action on its label"><div class="t-field" style="width:100%"><div class="t-label-row"><label class="t-label" for="f-action">Correo</label><button type="button" class="t-btn t-btn--text t-btn--small" aria-label="Quitar correo">Quitar</button></div><input id="f-action" class="t-input" type="email" value="hola@ejemplo.com" /></div></State>

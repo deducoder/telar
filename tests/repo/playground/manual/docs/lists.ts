@@ -15,6 +15,8 @@ export const docs: Docs = {
 				{ type: 'demo', id: "row", piece: "Row" },
 				{ type: 'text', text: "Varias filas o tarjetas seguidas van en una pila (<code>t-stack</code>): una debajo de otra, a 8 entre ellas y al ancho de la columna. La pila no trae margen: el cuerpo de la pantalla o la sección la separa de los demás bloques como a cualquier otro." },
 				{ type: 'text', text: "Cuando el detalle puede ser largo y todas las filas deben medir lo mismo, la fila lleva <code>t-row--fixed</code>: su segunda línea se queda en una sola y termina en puntos suspensivos. Vale igual en la fila que abre (<code>t-row--open</code>)." },
+				{ type: 'text', text: "La fila que abre su detalle puede hacerlo con un enlace (<code>a.t-row-open</code>), que funciona sin scripts y se ve y responde igual que la que abre con un botón, con su flecha al final. Cuando su segunda línea junta una descripción y un precio, la descripción va en <code>t-row-cut</code>: termina en puntos suspensivos y el precio se ve completo, en una sola línea también en una pantalla angosta." },
+				{ type: 'demo', id: "row-open-link", piece: "Row", caption: "Dos filas que abren con enlace: la descripción se corta y el precio se queda." },
 			]
 		},
 		{
@@ -43,9 +45,10 @@ export const docs: Docs = {
 			title: "Group or loose",
 			blocks: [
 				{ type: 'text', text: "Se decide por la pieza, no por el tema: si la pieza ya es una caja, va suelta; si no tiene relleno propio, necesita un grupo que le dé uno." },
-				{ type: 'table', head: ["Piece", "Goes", "Why"], rows: [["Campo, área de texto, campo con prefijo", "Suelta", "Ya es una caja con relleno."], ["Fila, choice row, tarjeta", "Suelta", "Ya es una caja; entre ellas van 8."], ["Línea con switch o con valor", "En grupo", "No tiene relleno; el grupo le da área y la separa con una línea."], ["Lista de datos, filas que navegan", "En grupo", "Igual que la línea."], ["Una sola línea suelta entre campos", "En un grupo de una", "Así se lee como pieza y su área de toque se ve."], ["Una sola fila que se toca", "Suelta, como fila", "Un grupo de una no dice cuál fila se toca: al tocarla el relleno del grupo queda como marco de una pieza que ya es una caja."], ["Campos y líneas en una misma sección", "Campos sueltos arriba, grupo de líneas abajo", "Una sección no mezcla los dos dentro de una caja."], ["Un botón de agregar al final de un grupo", "Fuera del grupo, debajo, en el margen", "Es una acción sobre la lista, no una línea de ella."]] },
+				{ type: 'table', head: ["Piece", "Goes", "Why"], rows: [["Campo, área de texto, campo con prefijo", "Suelta", "Ya es una caja con relleno."], ["Fila, choice row, tarjeta", "Suelta", "Ya es una caja; entre ellas van 8."], ["Línea con switch o con valor", "En grupo", "No tiene relleno; el grupo le da área y la separa con una línea."], ["Lista de datos, filas que navegan", "En grupo", "Igual que la línea."], ["Una sola línea suelta entre campos", "En un grupo de una", "Así se lee como pieza y su área de toque se ve."], ["Una sola fila que se toca", "Suelta, como fila", "Un grupo de una no dice cuál fila se toca: al tocarla el relleno del grupo queda como marco de una pieza que ya es una caja."], ["Una lista que hoy tiene un elemento", "En su grupo", "Una lista crece: si cambiara de pieza al llegar el segundo elemento, la pantalla saltaría."], ["Campos y líneas en una misma sección", "Campos sueltos arriba, grupo de líneas abajo", "Una sección no mezcla los dos dentro de una caja."], ["Un botón de agregar al final de un grupo", "Fuera del grupo, debajo, en el margen", "Es una acción sobre la lista, no una línea de ella."]] },
 				{ type: 'text', text: "Un grupo con una sola fila que se toca no es un grupo: va como fila suelta (<code>t-row</code>) y se enciende completa. El marco al tocar queda solo en los grupos de varias filas, donde dice cuál se toca. Una línea con switch o con valor que no se toca sigue en su grupo de una." },
-				{ type: 'demo', id: "group-or-loose", piece: "Row", caption: "Arriba, una sola fila que se toca: suelta, se enciende completa. Abajo, varias filas en un grupo: se enciende la que se toca y el relleno del grupo la enmarca." },
+				{ type: 'text', text: "La fila suelta es para un grupo que, por su naturaleza, siempre tiene una sola fila que se toca, como los datos de acceso de una cuenta. Una lista que puede tener uno o más elementos se queda en su grupo aunque hoy tenga uno: si cambiara de pieza al llegar el segundo, la pantalla saltaría." },
+				{ type: 'demo', id: "group-or-loose", piece: "Row", caption: "Arriba, una sola fila que se toca: suelta, se enciende completa. En medio, varias filas en un grupo: se enciende la que se toca y el relleno del grupo la enmarca. Abajo, una lista que hoy tiene un elemento: sigue en su grupo." },
 			]
 		},
 		{
@@ -74,6 +77,7 @@ export const docs: Docs = {
 			title: "Description list and link rows",
 			blocks: [
 				{ type: 'text', text: "Pares de etiqueta y valor, y filas que llevan a otra pantalla. Los números van tabulares." },
+				{ type: 'text', text: "Dos filas que solo se leen: la de dos líneas (<code>t-dl-2</code>) lleva el detalle bajo el nombre y un dato breve al final, en el color de texto secundario; la de una línea (<code>t-dl-1</code>) deja el nombre completo y corta su valor con puntos suspensivos. No abren nada, así que no cambian al tocarlas." },
 				{ type: 'demo', id: "description-list-and-link-rows", piece: "DescriptionList" },
 			]
 		},
@@ -120,6 +124,16 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "removed-place",
+			level: 2,
+			title: "Removed place",
+			blocks: [
+				{ type: 'text', text: "Lo que se quita de una lista o de una cuadrícula deja su lugar, del mismo tamaño y forma, con lo quitado atenuado y Deshacer, para que la persona vea qué quitó y lo regrese ahí mismo. Con <code>RemovedPlace</code>." },
+				{ type: 'demo', id: "removed-place", piece: "RemovedPlace", caption: "Quita una fila o una tarjeta desde su menú: queda su lugar con Deshacer 8 s, o hasta que quitas otra de su lista o sales de la pantalla; entonces lo que sigue se desliza a su lugar." },
+				{ type: 'rules', items: ["Lo que se quita de una lista o de una cuadrícula deja su lugar con Deshacer (<code>RemovedPlace</code>), nunca un aviso con acción: el lugar se cierra solo a los 8 s, con el tiempo detenido mientras el dedo o el foco están en la lista, y también cuando se quita otra cosa o se sale de la pantalla.", "Hay un lugar a la vez en cada lista, el de lo último que se quitó: quitar otra cosa de la lista cierra el anterior, y lo demás se reacomoda llevando consigo el lugar nuevo.", "El lugar conserva la estructura de lo quitado, sea fila o tarjeta: solo cambian el relleno, que se va, y la línea, que se vuelve punteada; todo lo quitado queda atenuado, también la foto, sin ocultar nada.", "Deshacer es una terciaria chica con su caja en el borde del contenido; en una tarjeta, centrada sobre la foto. El lector de pantalla oye «Deshacer quitar» con el nombre de lo quitado.", "Lo que se quita deslizando ya confirma con su gesto, sin preguntar, y también deja su lugar con Deshacer; lo que cambia sin irse, como un interruptor, se regresa con su mismo control."] },
+			]
+		},
+		{
 			id: "section-head",
 			level: 2,
 			title: "Section head",
@@ -134,7 +148,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Sortable",
 			blocks: [
-				{ type: 'text', text: "Se ordena con el asa. El elemento que se arrastra sube al nivel 2 y una línea de acento marca dónde cae." },
+				{ type: 'text', text: "Se ordena con el asa. El elemento que se arrastra sube al nivel 2 y los demás se recorren para abrirle espacio donde caerá (--motion-base, ease-out); al soltarlo llega a ese espacio con --spring. Con el teclado las filas también se deslizan; con menos movimiento cambian de lugar sin deslizarse." },
 				{ type: 'demo', id: "sortable", piece: "Sortable" },
 			]
 		},

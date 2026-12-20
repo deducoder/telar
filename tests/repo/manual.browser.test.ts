@@ -15,6 +15,9 @@ const familiesOf = {
 
 afterAll(closeHarness);
 
+// What a sheet plays when it opens or moves has ended
+const settle = (raw: Page) => raw.waitForFunction(() => Array.from(document.querySelectorAll('.t-sheet')).every((s) => s.getAnimations().length === 0));
+
 describe('the address of a page of the manual', () => {
 	it('opens the page the address names, and the same address opened again arrives at the same page', async () => {
 		const page = await openManual('components/selection', { width: 1440, height: 900 });
@@ -36,10 +39,11 @@ describe('the address of a page of the manual', () => {
 		const start = await openManual('', { width: 1440, height: 900 });
 		try {
 			expect(await start.raw.textContent('h1')).toBe('Start');
-			// Telar presents itself by where it comes from
+			// Telar presents itself by the logic of a loom and what it wants to feel like
 			const told = (await start.raw.textContent('main'))!;
-			expect(told).toContain('Telar es un sistema de diseño hecho en San Cristóbal de las Casas, Chiapas: tokens y estilos que cada producto consume por tag de Git, en modo claro y oscuro.');
-			expect(told).toContain('Sus principios se abstraen del telar de cintura y de la traza de San Cristóbal de las Casas. Se toma el método, no la forma: ningún motivo, figura ni color de las comunidades entra en Telar.');
+			expect(await start.raw.textContent('main .lead')).toBe('Telar es un sistema de diseño hecho en Chiapas, pensado para que usar una app se sienta tan sencillo como abrir un cuaderno que ya conoces.');
+			for (const paragraph of ['Un telar empieza con hilos tensos que no se mueven: la urdimbre. En la tela terminada casi no se ven, pero sostienen todo lo que se teje encima.', 'Telar hace ese trabajo en nuestras pantallas. Pone debajo los mismos colores, las mismas letras y las mismas piezas, siempre en su lugar, para que cada app teja encima lo suyo sin empezar de cero.', 'Así, quien abre una pantalla por primera vez ya sabe dónde mirar y qué tocar. Esa es la idea: que se sienta tranquilo, ordenado y de confianza, también para quien casi no usa el teléfono. Por eso Telar prefiere lo que la gente ya conoce a lo que sorprende, y lo claro al adorno.']) expect(told).toContain(paragraph);
+			expect(told).not.toMatch(/San Cristóbal|comunidades/);
 		} finally {
 			await start.close();
 		}
@@ -90,15 +94,16 @@ describe('the top bar and the menu of the manual on a desktop', () => {
 	it('shows the side menu with the foundations and the components, every page a real link', async () => {
 		const page = await openManual('start', { width: 1440, height: 900 });
 		try {
-			const menu = page.raw.locator('nav.t-sidenav[aria-label="Documentación"]');
+			const menu = page.raw.locator('nav.t-contents[aria-label="Documentación"]');
 			expect(await menu.isVisible()).toBe(true);
-			expect(await menu.locator('.t-sidenav-group').allTextContents()).toEqual([...familiesOf.Foundations, ...familiesOf.Components]);
+			expect(await menu.locator('.t-contents-group').allTextContents()).toEqual([...familiesOf.Foundations, ...familiesOf.Components]);
 			const hrefs = await menu.locator('a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
 			expect(hrefs.length).toBeGreaterThan(20);
 			expect(hrefs[0]).toMatch(/^\?doc=start&theme=light$/);
 			expect(hrefs).toContain('?doc=components/selection&theme=light');
 			expect(hrefs).toContain('?doc=foundations/color-roles&theme=light');
-			expect((await menu.boundingBox())!.width).toBe(272);
+			// The column the list scrolls in, the box of the menu has none
+			expect((await menu.locator('xpath=..').boundingBox())!.width).toBe(272);
 		} finally {
 			await page.close();
 		}
@@ -109,7 +114,7 @@ describe('the top bar and the menu of the manual on a desktop', () => {
 		try {
 			expect(await page.raw.locator('button.t-iconbtn[aria-label="Usar tema claro"]').count()).toBe(1);
 			expect(await page.raw.locator('.telar').getAttribute('data-theme')).toBe('dark');
-			expect(await page.raw.locator('nav.t-sidenav a').first().getAttribute('href')).toBe('?doc=start&theme=dark');
+			expect(await page.raw.locator('nav.t-contents a').first().getAttribute('href')).toBe('?doc=start&theme=dark');
 		} finally {
 			await page.close();
 		}
@@ -126,7 +131,7 @@ describe('the compact bar and the menu as a sheet, under 720', () => {
 			expect(controls).toEqual(['Menú', 'brand', 'Buscar', 'Usar tema oscuro', 'Repositorio en GitHub']);
 			expect(await bar.locator('.t-search').count()).toBe(0);
 			expect(await bar.locator('.t-iconbtn--plain').count()).toBe(4);
-			expect(await page.raw.locator('nav.t-sidenav').count()).toBe(0);
+			expect(await page.raw.locator('nav.t-contents').count()).toBe(0);
 			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 			expect(await page.raw.locator('h1').isVisible()).toBe(true);
 		} finally {
@@ -134,32 +139,113 @@ describe('the compact bar and the menu as a sheet, under 720', () => {
 		}
 	}, 60000);
 
-	it('opens the menu as a sheet with a tap and closes it with its cross', async () => {
+	it('opens the menu as a sheet at half height named Telar with a tap, the open page marked and in view, and closes it with its cross', async () => {
+		for (const [path, title] of [
+			['components/selection', 'Selection'],
+			['foundations/brand-palette', 'Brand palette'],
+			['components/on-this-page', 'On this page']
+		] as const) {
+			const page = await openManual(path, { width: 390, height: 844, touch: true });
+			try {
+				// A page can show lists of contents of its own: the menu is the one the sheet adds
+				const lists = await page.raw.locator('nav.t-contents').count();
+				await page.raw.locator('button[aria-label="Menú"]').tap();
+				const sheet = page.raw.locator('.t-sheet');
+				await sheet.waitFor();
+				await settle(page.raw);
+				// A sheet at half height (not `t-sheet--full`: its top a third down the screen), named Telar, with its cross
+				expect(await sheet.evaluate((node) => [node.classList.contains('t-sheet--full'), Math.round(node.getBoundingClientRect().top) === Math.round(innerHeight / 3), node.getAttribute('aria-label'), node.querySelector('h4')?.textContent]), path).toEqual([false, true, 'Telar', 'Telar']);
+				const menu = sheet.locator('nav.t-contents[aria-label="Documentación"]');
+				expect(await menu.locator('a').count(), path).toBeGreaterThan(20);
+				expect(await menu.locator('.t-contents-group').allTextContents(), path).toEqual([...familiesOf.Foundations, ...familiesOf.Components]);
+				expect(await menu.locator('a[aria-current="page"]').allTextContents(), path).toEqual([title]);
+				// The open page is in the part of the sheet the screen shows, between the top of the sheet and the bottom of the screen
+				const [sheetTop, box, screen] = await sheet.evaluate((node) => {
+					const current = node.querySelector('a[aria-current="page"]')!.getBoundingClientRect();
+					return [node.getBoundingClientRect().top, { top: current.top, bottom: current.bottom }, innerHeight];
+				});
+				expect(box.top, path).toBeGreaterThanOrEqual(sheetTop);
+				expect(box.bottom, path).toBeLessThanOrEqual(screen);
+				await sheet.locator('button[aria-label="Cerrar"]').tap();
+				await sheet.waitFor({ state: 'detached' });
+				expect(await page.raw.locator('nav.t-contents').count(), path).toBe(lists);
+			} finally {
+				await page.close();
+			}
+		}
+	}, 120000);
+
+	it('grows the sheet of the menu to full when its head is dragged up, and closes it when it is dragged down from half', async () => {
 		const page = await openManual('components/selection', { width: 390, height: 844, touch: true });
 		try {
+			const top = () => page.raw.evaluate(() => Math.round(document.querySelector('.t-sheet')!.getBoundingClientRect().top));
+			const head = async () => {
+				const box = (await page.raw.locator('.t-sheet-head h4').boundingBox())!;
+				return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+			};
+			const drag = async (by: number) => {
+				const from = await head();
+				const finger = await page.finger();
+				await finger.down(from);
+				for (const step of [0.25, 0.5, 0.75, 1]) await finger.move({ x: from.x, y: from.y + by * step });
+				await finger.up();
+				await settle(page.raw);
+			};
 			await page.raw.locator('button[aria-label="Menú"]').tap();
-			const sheet = page.raw.locator('.t-sheet');
-			await sheet.waitFor();
-			const menu = sheet.locator('nav.t-sidenav[aria-label="Documentación"]');
-			expect(await menu.locator('a').count()).toBeGreaterThan(20);
-			expect(await menu.locator('.t-sidenav-group').allTextContents()).toEqual([...familiesOf.Foundations, ...familiesOf.Components]);
-			await sheet.locator('button[aria-label="Cerrar"]').tap();
-			await sheet.waitFor({ state: 'detached' });
-			expect(await page.raw.locator('nav.t-sidenav').count()).toBe(0);
+			await page.raw.locator('.t-sheet').waitFor();
+			await settle(page.raw);
+			await drag(-300);
+			expect(await top()).toBe(24);
+			await page.raw.locator('.t-sheet button[aria-label="Cerrar"]').tap();
+			await page.raw.locator('.t-sheet').waitFor({ state: 'detached' });
+			await page.raw.locator('button[aria-label="Menú"]').tap();
+			await page.raw.locator('.t-sheet').waitFor();
+			await settle(page.raw);
+			expect(await top()).toBe(await page.raw.evaluate(() => Math.round(innerHeight / 3)));
+			await drag(300);
+			await page.raw.locator('.t-sheet').waitFor({ state: 'detached' });
+			expect(await page.raw.locator('nav.t-contents').count()).toBe(0);
 		} finally {
 			await page.close();
 		}
 	}, 60000);
 
-	it('goes to the page a tap on the sheet chooses', async () => {
+	it('keeps the sticky heads of the menu clear while it scrolls at half height: nothing shows above them', async () => {
 		const page = await openManual('start', { width: 390, height: 844, touch: true });
 		try {
+			await page.raw.locator('button[aria-label="Menú"]').tap();
+			await page.raw.locator('.t-sheet').waitFor();
+			await settle(page.raw);
+			const seen = await page.raw.evaluate(async () => {
+				const sheet = document.querySelector<HTMLElement>('.t-sheet')!;
+				const body = sheet.querySelector<HTMLElement>('.body')!;
+				const head = [...sheet.querySelectorAll<HTMLElement>('.t-contents-head')].find((one) => one.textContent!.includes('Foundations'))!;
+				const natural = head.getBoundingClientRect().top - body.getBoundingClientRect().top;
+				body.scrollTop = natural + 200;
+				await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+				return { top: sheet.getBoundingClientRect().top, scrolled: body.scrollTop, gap: head.getBoundingClientRect().top - body.getBoundingClientRect().top };
+			});
+			// At half height, on a whole pixel
+			expect(seen.top).toBe(Math.round(844 / 3));
+			expect(seen.scrolled).toBeGreaterThan(200);
+			// The head of Foundations stuck to the very top of the body that scrolls
+			expect(seen.gap).toBe(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('closes the sheet and opens at its top the page a tap on the sheet chooses, also from far down a page', async () => {
+		const page = await openManual('foundations/motion', { width: 390, height: 844, touch: true });
+		try {
+			await page.scrollTo(1500);
 			await page.raw.locator('button[aria-label="Menú"]').tap();
 			await page.raw.locator('.t-sheet nav a', { hasText: 'Radius' }).tap();
 			await page.raw.waitForURL(/doc=foundations\/radius/);
 			await page.raw.waitForSelector('html[data-ready="1"]');
 			expect(await page.raw.textContent('h1')).toBe('Radius');
 			expect(await page.raw.locator('.t-sheet').count()).toBe(0);
+			expect(await page.raw.evaluate(() => [Math.round(window.scrollY), document.body.style.position])).toEqual([0, '']);
 		} finally {
 			await page.close();
 		}
@@ -170,7 +256,7 @@ describe('the compact bar and the menu as a sheet, under 720', () => {
 			const page = await openManual('start', { width, height: 800 });
 			try {
 				expect(await page.raw.locator('.t-topbar--compact').count(), `${width}`).toBe(compact ? 1 : 0);
-				expect(await page.raw.locator('nav.t-sidenav').count(), `${width}`).toBe(compact ? 0 : 1);
+				expect(await page.raw.locator('nav.t-contents').count(), `${width}`).toBe(compact ? 0 : 1);
 				expect((await page.raw.locator('header.t-topbar').boundingBox())!.height, `${width}`).toBe(compact ? 56 : 64);
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width}`).toBe(true);
 			} finally {
@@ -184,18 +270,18 @@ describe('the page that is open, marked in the menu', () => {
 	it('marks only the current page with aria-current and the tint of the accent, and none when the page does not exist', async () => {
 		const page = await openManual('components/selection', { width: 1440, height: 900 });
 		try {
-			const current = page.raw.locator('nav.t-sidenav a[aria-current="page"]');
+			const current = page.raw.locator('nav.t-contents a[aria-current="page"]');
 			expect(await current.allTextContents()).toEqual(['Selection']);
 			expect(await current.getAttribute('href')).toBe('?doc=components/selection&theme=light');
 			const [tint, plain] = await page.raw.evaluate(() => {
 				const back = (el: Element | null) => getComputedStyle(el!).backgroundColor;
-				return [back(document.querySelector('nav.t-sidenav a[aria-current]')), back(document.querySelector('nav.t-sidenav a:not([aria-current])'))];
+				return [back(document.querySelector('nav.t-contents a[aria-current]')), back(document.querySelector('nav.t-contents a:not([aria-current])'))];
 			});
 			expect(tint).not.toBe(plain);
 			const missing = await page.raw.context().newPage();
 			await missing.goto(`${page.raw.url().replace(/\?.*/, '')}?doc=components/nothing`);
 			await missing.waitForSelector('html[data-ready="1"]');
-			expect(await missing.locator('nav.t-sidenav a[aria-current]').count()).toBe(0);
+			expect(await missing.locator('nav.t-contents a[aria-current]').count()).toBe(0);
 		} finally {
 			await page.close();
 		}
@@ -204,11 +290,11 @@ describe('the page that is open, marked in the menu', () => {
 	it('opens the page a click on the menu chooses and marks it there, keeping the theme', async () => {
 		const page = await openManual('start', { width: 1440, height: 900, theme: 'dark' });
 		try {
-			await page.raw.locator('nav.t-sidenav a', { hasText: 'Space' }).click();
+			await page.raw.locator('nav.t-contents a', { hasText: 'Space' }).click();
 			await page.raw.waitForURL(/doc=foundations\/space/);
 			await page.raw.waitForSelector('html[data-ready="1"]');
 			expect(await page.raw.textContent('h1')).toBe('Space');
-			expect(await page.raw.locator('nav.t-sidenav a[aria-current="page"]').allTextContents()).toEqual(['Space']);
+			expect(await page.raw.locator('nav.t-contents a[aria-current="page"]').allTextContents()).toEqual(['Space']);
 			expect(await page.raw.locator('.telar').first().getAttribute('data-theme')).toBe('dark');
 		} finally {
 			await page.close();
@@ -252,7 +338,7 @@ describe('the manual on every width, in both themes, made only of Telar pieces',
 		const wide = await openManual('start', { width: 1440, height: 900, theme: 'dark' });
 		const phone = await openManual('start', { width: 390, height: 844, theme: 'dark', touch: true });
 		try {
-			const side = await wide.raw.locator('nav.t-sidenav a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+			const side = await wide.raw.locator('nav.t-contents a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
 			await phone.raw.locator('button[aria-label="Menú"]').tap();
 			const sheet = await phone.raw.locator('.t-sheet nav a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
 			expect(sheet).toEqual(side);
@@ -297,7 +383,7 @@ describe('the theme of the manual', () => {
 				expect(await button(page, system).count()).toBe(1);
 				expect(await saved(page)).toBeNull();
 				// The links do not carry a mode: the next page follows the system the same way
-				expect(await page.raw.locator('nav.t-sidenav a').first().getAttribute('href')).toBe('?doc=start');
+				expect(await page.raw.locator('nav.t-contents a').first().getAttribute('href')).toBe('?doc=start');
 			} finally {
 				await page.close();
 			}
@@ -335,7 +421,7 @@ describe('the theme of the manual', () => {
 			await other.goto(page.raw.url().replace(/\?.*/, '?doc=components/selection'));
 			await other.waitForSelector('html[data-ready="1"]');
 			expect(await mode({ raw: other })).toBe('dark');
-			expect(await other.locator('nav.t-sidenav a').first().getAttribute('href')).toBe('?doc=start');
+			expect(await other.locator('nav.t-contents a').first().getAttribute('href')).toBe('?doc=start');
 		} finally {
 			await page.close();
 		}
@@ -385,9 +471,9 @@ describe('the theme of the manual', () => {
 			expect(await mode(page)).toBe('light');
 			expect(await saved(page)).toBe('dark');
 			// The links keep the view, so reading the manual goes on in the mode the address asked for
-			expect(await page.raw.locator('nav.t-sidenav a').first().getAttribute('href')).toBe('?doc=start&theme=light');
-			await page.raw.locator('nav.t-sidenav button.t-disc', { hasText: 'Components' }).click();
-			await page.raw.click('nav.t-sidenav a[href^="?doc=components/selection"]');
+			expect(await page.raw.locator('nav.t-contents a').first().getAttribute('href')).toBe('?doc=start&theme=light');
+			await page.raw.locator('nav.t-contents button.t-contents-head', { hasText: 'Components' }).click();
+			await page.raw.click('nav.t-contents a[href^="?doc=components/selection"]');
 			await page.raw.waitForURL(/components\/selection&theme=light/);
 			await page.raw.waitForSelector('html[data-ready="1"]');
 			expect(await mode(page)).toBe('light');
@@ -409,7 +495,7 @@ describe('the theme of the manual', () => {
 			await page.raw.click('button[aria-label="Usar tema oscuro"]');
 			expect(await mode(page)).toBe('dark');
 			expect(await saved(page)).toBe('dark');
-			expect(await page.raw.locator('nav.t-sidenav a').first().getAttribute('href')).toBe('?doc=start');
+			expect(await page.raw.locator('nav.t-contents a').first().getAttribute('href')).toBe('?doc=start');
 			await reload(page);
 			expect(await mode(page)).toBe('dark');
 			expect(await saved(page)).toBe('dark');
@@ -421,8 +507,8 @@ describe('the theme of the manual', () => {
 	it('does not pin the system of a first visit by following a link: the dark of the system is not saved', async () => {
 		const page = await open({ theme: 'dark' });
 		try {
-			await page.raw.locator('nav.t-sidenav button.t-disc', { hasText: 'Components' }).click();
-			await page.raw.click('nav.t-sidenav a[href^="?doc=components/selection"]');
+			await page.raw.locator('nav.t-contents button.t-contents-head', { hasText: 'Components' }).click();
+			await page.raw.click('nav.t-contents a[href^="?doc=components/selection"]');
 			await page.raw.waitForURL(/components\/selection/);
 			await page.raw.waitForSelector('html[data-ready="1"]');
 			expect(await saved(page)).toBeNull();

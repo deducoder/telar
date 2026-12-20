@@ -20,7 +20,7 @@
 				<div class="t-group">
 					<label class="t-line"><span>Visible<small>Se muestra en la lista</small></span><input class="t-switch" type="checkbox" role="switch" checked /></label>
 				</div>
-				<div class="t-sheet-delete"><button type="button" class="t-btn t-btn--text t-btn--danger t-btn--block">Eliminar sección</button></div>
+				<div class="t-sheet-delete"><button type="button" class="t-btn t-btn--text t-btn--danger t-btn--block" aria-label="Eliminar sección">Eliminar</button></div>
 			</div>
 		</div>
 		<div class="t-veil v2"></div>
@@ -28,7 +28,7 @@
 			<h4>¿Eliminar Sección uno?</h4>
 			<p>Se elimina para siempre. Los elementos que tenga se quedan sin sección.</p>
 			<div class="t-decide">
-				<button class="t-btn t-btn--text">Cancelar</button>
+				<button class="t-btn t-btn--secondary">Cancelar</button>
 				<button class="t-btn t-btn--destructive">Eliminar</button>
 			</div>
 		</div>

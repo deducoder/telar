@@ -1,0 +1,125 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { behaviorThemes, closeHarness, openFixture } from '../tests/repo/browser/harness';
+
+afterAll(closeHarness);
+
+/** What a notice with an action looks like: its box, its letters and where its content and its arrow go. */
+const look = (id: string) => {
+	const one = document.getElementById(id)!;
+	const style = getComputedStyle(one);
+	const box = one.getBoundingClientRect();
+	const at = (selector: string) => {
+		const inner = one.querySelector(selector)!.getBoundingClientRect();
+		return [Math.round(inner.left - box.left), Math.round(inner.top - box.top)];
+	};
+	return {
+		width: box.width,
+		height: box.height,
+		padding: style.padding,
+		font: [style.fontFamily, style.fontSize, style.fontWeight, style.lineHeight],
+		color: style.color,
+		align: style.textAlign,
+		background: style.backgroundColor,
+		border: [style.borderTopWidth, style.borderTopStyle],
+		radius: style.borderRadius,
+		icon: at('.t-ico'),
+		text: at('span'),
+		arrow: at('.chev')
+	};
+};
+
+for (const theme of ['light', 'dark'] as const) {
+	describe(`a notice that acts in the page (${theme})`, () => {
+		const open = () => openFixture('NoticeActionFixture', { theme, width: 390, height: 700 });
+
+		it('is a button that looks like the notice that is a link: full width, its text on the left, the arrow at the end and nothing of the browser', async () => {
+			const page = await open();
+			try {
+				const [link, button] = await page.raw.evaluate(`[(${look})('link'), (${look})('button')]`) as ReturnType<typeof look>[];
+				expect(button).toEqual(link);
+				// As wide as the column it is in, without its padding.
+				expect(button.width).toBe(await page.raw.evaluate(() => {
+					const column = document.getElementById('button')!.parentElement!;
+					const style = getComputedStyle(column);
+					return column.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+				}));
+				expect(button.align).toBe('start');
+				expect(button.border[0]).toBe('0px');
+			} finally {
+				await page.close();
+			}
+		});
+
+	});
+}
+
+for (const theme of behaviorThemes) {
+	describe(`a notice that acts in the page, as it is used (${theme})`, () => {
+		const open = () => openFixture('NoticeActionFixture', { theme, width: 390, height: 700 });
+
+		it('takes the same hover and pressed as the notice that is a link', async () => {
+			const page = await open();
+			try {
+				const shade = (id: string, state: string) =>
+					page.raw.evaluate(
+						([id, state]) => {
+							const one = document.getElementById(id)!;
+							one.classList.add(state);
+							const shadow = getComputedStyle(one).boxShadow;
+							one.classList.remove(state);
+							return shadow;
+						},
+						[id, state]
+					);
+				for (const state of ['is-hover', 'is-active']) {
+					expect(await shade('button', state), state).toBe(await shade('link', state));
+					expect(await shade('button', state), state).not.toBe('none');
+				}
+				await page.raw.hover('#button');
+				const hovered = await page.style('#button', ['boxShadow']);
+				await page.raw.hover('#link');
+				expect(hovered).toEqual(await page.style('#link', ['boxShadow']));
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('is seen at half, with the wait cursor and no hover, while it is disabled or busy, and a touch on the disabled one does nothing', async () => {
+			const page = await open();
+			try {
+				for (const id of ['disabled', 'busy']) {
+					const style = await page.style(`#${id}`, ['opacity', 'cursor']);
+					expect(style, id).toEqual({ opacity: '0.5', cursor: 'wait' });
+					await page.raw.hover(`#${id}`);
+					expect((await page.style(`#${id}`, ['boxShadow'])).boxShadow, id).toBe('none');
+				}
+				await page.raw.click('#disabled', { force: true });
+				expect(await page.raw.evaluate(() => (window as unknown as { __clicks: string[] }).__clicks)).toEqual([]);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('shows its focus ring when the keyboard reaches it, as the notice that is a link', async () => {
+			const page = await open();
+			try {
+				// From the start of the page, the keyboard reaches the link first and then the button.
+				const ring = async () => {
+					await page.raw.keyboard.press('Tab');
+					return page.raw.evaluate(() => {
+						const style = getComputedStyle(document.activeElement!);
+						return { id: document.activeElement!.id, outline: [style.outlineStyle, style.outlineWidth, style.outlineColor, style.outlineOffset] };
+					});
+				};
+				const link = await ring();
+				const button = await ring();
+				expect(link.id).toBe('link');
+				expect(button.id).toBe('button');
+				expect(button.outline).toEqual(link.outline);
+				expect(button.outline[0]).toBe('solid');
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}

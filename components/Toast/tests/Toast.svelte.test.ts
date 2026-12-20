@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import Toast from '../Toast.svelte';
 
-type Message = { id: number; tone: 'ok' | 'info' | 'error'; text: string; undoLabel?: string; onundo?: () => void };
+type Message = { id: number; tone: 'ok' | 'info' | 'error'; text: string };
 
 let mounted: Record<string, unknown> | undefined;
 
@@ -78,47 +78,28 @@ describe('Toast', () => {
 		expect(ondismiss).toHaveBeenCalledWith(1);
 	});
 
-	it('lasts 6 s when it carries Undo, and Undo is the only action, as an underlined text button', () => {
-		const onundo = vi.fn();
-		const { ondismiss } = show({ ...ok, undoLabel: 'Undo', onundo });
-		const buttons = toast()!.querySelectorAll('button');
-		expect(buttons).toHaveLength(1);
-		expect(buttons[0].classList.contains('t-btn')).toBe(true);
-		expect(buttons[0].classList.contains('t-btn--text')).toBe(true);
-		vi.advanceTimersByTime(5999);
-		expect(ondismiss).not.toHaveBeenCalled();
-		vi.advanceTimersByTime(1);
-		expect(ondismiss).toHaveBeenCalledTimes(1);
+	it('only confirms: it has no button and lasts 4 s whatever it says', () => {
+		const view = show(null);
+		for (const [id, tone] of [[1, 'ok'], [2, 'info'], [3, 'error']] as const) {
+			view.set({ id, tone, text: 'Algo pasó' });
+			expect(toast()!.querySelectorAll('button, a, [tabindex]')).toHaveLength(0);
+			vi.advanceTimersByTime(3999);
+			expect(view.ondismiss).not.toHaveBeenCalledWith(id);
+			vi.advanceTimersByTime(1);
+			expect(view.ondismiss).toHaveBeenCalledWith(id);
+		}
 	});
 
-	it('runs onundo and dismisses when Undo is pressed', () => {
-		const onundo = vi.fn();
-		const { ondismiss } = show({ ...ok, undoLabel: 'Undo', onundo });
-		(toast()!.querySelector('button') as HTMLElement).click();
-		expect(onundo).toHaveBeenCalledTimes(1);
-		expect(ondismiss).toHaveBeenCalledWith(1);
-	});
-
-	it('pauses its time while the pointer or the focus is on it', () => {
-		const { ondismiss } = show({ ...ok, undoLabel: 'Undo' });
+	it('pauses its time while the pointer is on it', () => {
+		const { ondismiss } = show(ok);
 		vi.advanceTimersByTime(3000);
 		toast()!.dispatchEvent(new MouseEvent('pointerenter'));
 		vi.advanceTimersByTime(60000);
 		expect(ondismiss).not.toHaveBeenCalled();
 		toast()!.dispatchEvent(new MouseEvent('pointerleave'));
-		vi.advanceTimersByTime(2999);
+		vi.advanceTimersByTime(999);
 		expect(ondismiss).not.toHaveBeenCalled();
 		vi.advanceTimersByTime(1);
-		expect(ondismiss).toHaveBeenCalledTimes(1);
-	});
-
-	it('pauses its time while the focus is on it', () => {
-		const { ondismiss } = show(ok);
-		toast()!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
-		vi.advanceTimersByTime(60000);
-		expect(ondismiss).not.toHaveBeenCalled();
-		toast()!.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
-		vi.advanceTimersByTime(4000);
 		expect(ondismiss).toHaveBeenCalledTimes(1);
 	});
 

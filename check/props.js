@@ -62,7 +62,7 @@ export function passedProps({ ast, imported, lineOf }) {
 /** @typedef {Awaited<ReturnType<typeof readSvelte>>} Svelte */
 
 /** The components of Telar that draw a field (`t-field`). */
-const FIELDS = new Set(['Days', 'MultiChoice', 'NumberPair', 'OptionGroup', 'PasswordField', 'Stepper']);
+const FIELDS = new Set(['Days', 'MultiChoice', 'NumberPair', 'OneChoice', 'OptionGroup', 'PasswordField', 'Stepper']);
 
 /** The words of the static part of a `class` attribute; what an expression gives is not known. */
 function classes(node) {

@@ -43,7 +43,7 @@ describe('the footer at the end of each page of the manual', () => {
 		const page = await openManual('components/selection', PHONE);
 		try {
 			expect(await foot(page).locator('.brand').textContent()).toBe('Telar');
-			expect(await foot(page).locator('.about').textContent()).toBe('Telar es un sistema de diseño hecho en San Cristóbal de las Casas, Chiapas: tokens, estilos y componentes de Svelte en modo claro y oscuro.');
+			expect(await foot(page).locator('.about').textContent()).toBe('Telar es un sistema de diseño hecho en Chiapas, pensado para que usar una app se sienta tan sencillo como abrir un cuaderno que ya conoces.');
 			expect(await foot(page).locator('.strip span').allTextContents()).toEqual(['Hecho en Chiapas', '© 2026 DEDU']);
 			const links = await foot(page).getByRole('link').evaluateAll((all) => all.map((one) => [one.textContent!.trim(), one.getAttribute('href')]));
 			expect(links).toEqual([
@@ -74,20 +74,41 @@ describe('the footer at the end of each page of the manual', () => {
 		}
 	}, 60000);
 
-	it('lays identity, data and strip in a row where its column is wide, and stacks them where it is not, whatever the window', async () => {
-		// The column of the manual is 358 on a phone, 384 at 1024 (menu and On this page beside it), 640 at 1280, 760 at 1400 and 800 from 1440
+	it('closes the whole page on a desktop, under the menu, the page and On this page, from the left edge of the menu to the right edge of the last column', async () => {
+		// With On this page beside the page from 1024, and without it below
+		for (const [width, path] of [[1440, 'foundations/motion'], [1280, 'components/selection'], [1024, 'foundations/space'], [800, 'start']] as const) {
+			const page = await openManual(path, { ...DESKTOP, width });
+			try {
+				const seen = await page.raw.evaluate(() => {
+					const own = document.querySelector('footer[data-manual-foot]')!.getBoundingClientRect();
+					const nav = document.querySelector('nav[aria-label="Documentación"]')!;
+					// The menu, the page and On this page are the columns of one grid: its right edge, inside its margin, is the one of the last
+					let grid = nav.parentElement!;
+					while (getComputedStyle(grid).display !== 'grid') grid = grid.parentElement!;
+					const right = grid.getBoundingClientRect().right - parseFloat(getComputedStyle(grid).paddingRight);
+					const columns = [...grid.children].map((one) => one.getBoundingClientRect());
+					return { left: Math.round(own.left - nav.getBoundingClientRect().left), right: Math.round(own.right - right), under: columns.every((one) => own.top >= one.bottom) };
+				});
+				expect(seen, `${path} at ${width}`).toEqual({ left: 0, right: 0, under: true });
+			} finally {
+				await page.close();
+			}
+		}
+	}, 120000);
+
+	it('lays identity, data and strip in a row on a desktop, and stacks them below 1024, as the content footer of Telar does', async () => {
+		// The footer is as wide as the page and not as its column: its form is the one the rule of Telar gives to each window
 		const page = await openManual('start', DESKTOP);
 		try {
-			for (const [width, wide] of [[1440, true], [1400, true], [1399, false], [1280, false], [1024, false], [720, false], [390, false], [1440, true]] as const) {
+			for (const [width, wide] of [[1440, true], [1280, true], [1024, true], [1023, false], [720, false], [390, false], [1440, true]] as const) {
 				await page.raw.setViewportSize({ width, height: 900 });
-				await page.raw.waitForFunction((wide) => document.querySelector('footer[data-manual-foot]')!.classList.contains('t-foot--wide') === wide, wide, { timeout: 5000 }).catch(() => {});
 				await page.fontsDrawn();
 				const seen = await page.raw.evaluate(() => {
 					const own = document.querySelector('footer[data-manual-foot]')!;
 					const top = (selector: string) => Math.round(own.querySelector(selector)!.getBoundingClientRect().top);
 					const strip = [...own.querySelectorAll('.strip > *')].map((one) => one.getBoundingClientRect());
 					return {
-						wide: own.classList.contains('t-foot--wide'),
+						wide: getComputedStyle(own.querySelector('.top')!).display === 'grid',
 						beside: top('.cols') === top('.who'),
 						stripInARow: strip[1].left >= strip[0].right,
 						// A data wider than its column would run into the next one

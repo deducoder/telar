@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import { MediaQuery } from 'svelte/reactivity';
+	import { markTabStep } from '../shared/page-change';
 
 	interface Tab {
 		href: string;
@@ -47,6 +48,8 @@
 
 	function tap(e: MouseEvent, index: number) {
 		if (index !== current) {
+			// The change of page that this tap starts steps toward the side of the tab
+			markTabStep(current, index, tabs[index].href);
 			onselect?.(index);
 			return;
 		}

@@ -64,7 +64,7 @@ describe('SidePanel one dialog at a time', () => {
 		show({ view: 'dialog' });
 		const answers = [...document.querySelectorAll('.t-dialog[role="alertdialog"] > .t-decide > button')];
 		expect(answers.map((b) => [b.textContent, [...b.classList].filter((name) => name.startsWith('t-btn--'))])).toEqual([
-			['Back', ['t-btn--text']],
+			['Back', ['t-btn--secondary']],
 			['Reject', ['t-btn--destructive']]
 		]);
 	});

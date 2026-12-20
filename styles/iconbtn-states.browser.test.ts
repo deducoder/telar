@@ -3,11 +3,14 @@ import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser
 
 afterAll(closeHarness);
 
+/** The most a test of a page kept busy may take: each look waits for frames that a busy page draws far apart. */
+const LOADED = 120_000;
+
 const VARIANTS = ['base', 'plain', 'plain-danger', 'danger', 'float', 'primary'];
 
 type Page = Awaited<ReturnType<typeof openFixture>>;
 
-const open = (theme: (typeof behaviorThemes)[number]) => openFixture('IconButtonStatesFixture', { theme });
+const open = (theme: (typeof behaviorThemes)[number], busy = 0) => openFixture('IconButtonStatesFixture', { theme, busy });
 
 /** What a state of a button can change: its fill, the color of its icon and its size. */
 const look = (page: Page, id: string) => page.style(`#${id}`, ['backgroundColor', 'color', 'transform']);
@@ -26,10 +29,10 @@ const paint = (page: Page, value: string) =>
 /** Reads a button with the pointer over it, and takes the pointer away. */
 async function under(page: Page, id: string) {
 	await page.raw.hover(`#${id}`, { force: true });
-	await page.raw.waitForTimeout(250);
+	await page.settled();
 	const found = await look(page, id);
 	await page.raw.mouse.move(1, 1);
-	await page.raw.waitForTimeout(250);
+	await page.settled();
 	return found;
 }
 
@@ -48,13 +51,14 @@ async function held(page: Page, id: string) {
 	const found = await look(page, id);
 	await page.raw.mouse.move(1, 1);
 	await page.raw.mouse.up();
-	await page.raw.waitForTimeout(250);
+	await page.settled();
 	return found;
 }
 
 describe.each(behaviorThemes)('the states of an icon button in the %s theme', (theme) => {
-	it('shrinks when pressed as a text button does', async () => {
-		const page = await open(theme);
+	// The page is also kept busy at each frame, as a loaded machine does: its transitions start late and its frames come far apart
+	it.each([0, 250])('shrinks when pressed as a text button does (page busy %i ms)', { timeout: LOADED }, async (busy) => {
+		const page = await open(theme, busy);
 		try {
 			const text = (await held(page, 'text')).transform;
 			expect(text).toBe('matrix(0.97, 0, 0, 0.97, 0, 0)');
@@ -110,10 +114,10 @@ describe.each(behaviorThemes)('the states of an icon button in the %s theme', (t
 			for (const name of VARIANTS) {
 				const one = `${name}-busy`;
 				await page.raw.focus(`#${one}`);
-				await page.raw.waitForTimeout(250);
+				await page.settled();
 				const rest = JSON.stringify(await look(page, one));
 				await page.raw.keyboard.down('Space');
-				await page.raw.waitForTimeout(250);
+				await page.settled();
 				// The key does press it: without this, a browser that ignores the key would pass without showing anything
 				expect(await page.raw.evaluate((id) => document.getElementById(id)!.matches(':active'), one), one).toBe(true);
 				if (JSON.stringify(await look(page, one)) !== rest) changed.push(one);

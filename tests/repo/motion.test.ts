@@ -1,15 +1,15 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { animatedLayout, transitioned } from './motion';
+import { EXCEPTIONS, animatedLayout, transitioned } from './motion';
+import { scratchDir } from './scratch';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const temporary: string[] = [];
 
 function repository(files: Record<string, string>): string {
-	const dir = mkdtempSync(join(tmpdir(), 'telar-motion-'));
+	const dir = scratchDir('motion');
 	temporary.push(dir);
 	for (const [path, content] of Object.entries({ 'styles/telar.css': '', ...files })) {
 		mkdirSync(dirname(join(dir, path)), { recursive: true });
@@ -27,8 +27,14 @@ afterEach(() => {
 });
 
 describe('what Telar animates', () => {
+	const animated = animatedLayout(root);
+
 	it('is only transform, opacity, a clip and the colours of a state: nothing that changes the size, the space or the place', () => {
-		expect(animatedLayout(root)).toEqual([]);
+		expect(animated.filter((one) => !EXCEPTIONS.includes(one))).toEqual([]);
+	});
+
+	it('animates a size only in the places named as exceptions, and each one is still there', () => {
+		expect(animated.filter((one) => EXCEPTIONS.includes(one))).toEqual(EXCEPTIONS);
 	});
 });
 

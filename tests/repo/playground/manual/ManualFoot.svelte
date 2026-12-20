@@ -4,18 +4,14 @@
 
 	/** The end of every page of the manual: the content footer of Telar (page Footer), with what Telar is and its main links. */
 	let { view }: { view?: 'light' | 'dark' } = $props();
-
-	// The desktop form goes by the width of the footer and not of the window: beside the menu and On this page, the column at 1024 is as narrow
-	// as a phone. From 760 each data of the three columns of that form fits in its own
-	const WIDE = 760;
-	let width = $state(0);
 </script>
 
-<footer class="t-foot" class:t-foot--wide={width >= WIDE} data-manual-foot bind:clientWidth={width}>
+<!-- As wide as the page, it takes the desktop form of Telar from 1024 and stacks below it -->
+<footer class="t-foot t-foot--wide" data-manual-foot>
 	<div class="top">
 		<div class="who">
 			<span class="brand">Telar</span>
-			<p class="about">Telar es un sistema de diseño hecho en San Cristóbal de las Casas, Chiapas: tokens, estilos y componentes de Svelte en modo claro y oscuro.</p>
+			<p class="about">Telar es un sistema de diseño hecho en Chiapas, pensado para que usar una app se sienta tan sencillo como abrir un cuaderno que ya conoces.</p>
 		</div>
 		<div class="cols">
 			<div>

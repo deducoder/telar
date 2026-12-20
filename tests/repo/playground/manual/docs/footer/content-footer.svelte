@@ -1,4 +1,4 @@
-<footer class="t-foot">
+<footer class="t-foot t-foot--wide">
 	<div class="top">
 		<div class="who">
 			<span class="brand">Espacio Uno</span>

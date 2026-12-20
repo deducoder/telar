@@ -1,0 +1,79 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { flushSync, mount, unmount } from 'svelte';
+import Notice from '../Notice.svelte';
+import { STATUS_SYMBOLS } from '../../shared/status';
+
+let mounted: Record<string, unknown> | undefined;
+
+function show(props: Record<string, unknown>) {
+	mounted = mount(Notice, { target: document.body, props: props as never });
+	flushSync();
+	return document.querySelector<HTMLElement>('.t-notice')!;
+}
+
+afterEach(() => {
+	if (mounted) unmount(mounted);
+	mounted = undefined;
+	document.body.innerHTML = '';
+});
+
+describe('Notice with no action', () => {
+	it('says its title and its text, as a status, and as an alert when it is an error', () => {
+		const notice = show({ tone: 'info', title: 'Solicitud en revisión', text: 'Te avisamos cuando esté lista.' });
+		expect(notice.tagName).toBe('DIV');
+		expect(notice.className).toBe('t-notice t-notice--info');
+		expect(notice.getAttribute('role')).toBe('status');
+		expect(notice.querySelector('b')!.textContent).toBe('Solicitud en revisión');
+		expect(notice.textContent).toContain('Te avisamos cuando esté lista.');
+		expect(notice.querySelector('.chev')).toBeNull();
+		unmount(mounted!);
+		mounted = undefined;
+		expect(show({ tone: 'error', title: 'No se pudo guardar' }).getAttribute('role')).toBe('alert');
+	});
+
+	for (const [tone, status] of [['ok', 'done'], ['warning', 'attention'], ['error', 'failed']] as const) {
+		it(`${tone} carries the symbol of the badge of ${status}`, () => {
+			const notice = show({ tone, title: 'Texto' });
+			expect(notice.querySelector('svg.t-ico')!.innerHTML).toContain(STATUS_SYMBOLS[status].shapes[0].d);
+		});
+	}
+});
+
+describe('Notice with an action', () => {
+	it('is a link that goes to its page, with the arrow at the end, when the action is a link', () => {
+		const notice = show({ tone: 'info', title: 'Hay una versión nueva', text: 'Toca para actualizar.', href: '/actualizar' });
+		expect(notice.tagName).toBe('A');
+		expect(notice.getAttribute('href')).toBe('/actualizar');
+		expect(notice.classList.contains('t-notice--action')).toBe(true);
+		expect(notice.getAttribute('role')).toBeNull();
+		expect(notice.querySelector('.chev svg')).not.toBeNull();
+	});
+
+	it('is a button that does it in the page when the action is not a link', () => {
+		const onactivate = vi.fn();
+		const notice = show({ tone: 'info', title: 'Activa las notificaciones', onactivate });
+		expect(notice.tagName).toBe('BUTTON');
+		expect(notice.getAttribute('type')).toBe('button');
+		expect(notice.className).toBe('t-notice t-notice--info t-notice--action');
+		expect(notice.querySelector('.chev svg')).not.toBeNull();
+		notice.click();
+		expect(onactivate).toHaveBeenCalledTimes(1);
+	});
+
+	it('cannot be used while it is busy or disabled: busy keeps the focus where it was and says so to a screen reader', () => {
+		const onactivate = vi.fn();
+		const waiting = show({ tone: 'info', title: 'Activa las notificaciones', onactivate, busy: true });
+		expect(waiting.hasAttribute('disabled'), 'a disabled button would drop the focus').toBe(false);
+		expect(waiting.getAttribute('aria-disabled')).toBe('true');
+		expect(waiting.getAttribute('aria-busy')).toBe('true');
+		waiting.click();
+		unmount(mounted!);
+		mounted = undefined;
+		const disabled = show({ tone: 'info', title: 'Activa las notificaciones', onactivate, disabled: true });
+		expect(disabled.hasAttribute('disabled')).toBe(true);
+		expect(disabled.getAttribute('aria-busy')).toBeNull();
+		disabled.click();
+		expect(onactivate).not.toHaveBeenCalled();
+	});
+});

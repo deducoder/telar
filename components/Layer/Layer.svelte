@@ -146,8 +146,8 @@
 		 * the bar would take the veil.
 		 */
 		floor?: boolean;
-		/** Return `false` to keep the layer open when someone tries to close it. */
-		beforeclose?: () => boolean;
+		/** Return `false` to keep the layer open when someone tries to close it: with a tap on the veil or with Escape. */
+		beforeclose?: (by: 'veil' | 'escape') => boolean;
 		from?: 'right';
 		/**
 		 * `sheet` rises from below on a phone and fades up on desktop, as 05b Sheets sets it; `panel` always fades up,
@@ -184,26 +184,22 @@
 
 	type Part = 'veil' | 'panel';
 
-	// Less motion is 120 ms in 12 Motion and in the stylesheet's own rule for CSS transitions; it has no token.
-	const CALM = 120;
-
-	// The Movement table of 05b Sheets, with its values read from the motion tokens of the page.
-	// On a phone a sheet rises from below (400 slide, --ease-out) and goes back down; a section enters from the
-	// right and leaves the same way, and its veil does not move. On desktop, and for a dialog always, the panel
-	// fades in while it rises 8 (200 base) and fades out. A sheet of a phone leaves in 260 (--motion-exit) with --ease-exit, which
-	// keeps accelerating; whatever else leaves does it in 200 base with --ease-in, as 12 Motion sets it. Less motion is a fade of 120.
+	// The Movement table of 05b Sheets, with its values read from the motion tokens of the page, which are 120 ms with less motion.
+	// On a phone a sheet rises from below (400 slide, --ease-out) and goes back down in 260 (--motion-exit) with --ease-exit, which
+	// keeps accelerating; a section enters from the right and leaves the same way, and its veil does not move. On desktop, and for
+	// a dialog always, the panel fades in while it rises 8 (200 base, --ease-out) and leaves the way it came, going back down 8
+	// while it fades, faster (150 fast, --ease-in), as 12 Motion sets it. Less motion is only a fade.
 	function play(node: Element, part: Part, entering: boolean) {
 		if (!motion && !from) return { duration: 0 };
 		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 		const wide = window.matchMedia?.('(min-width: 1024px)').matches;
 		if (part === 'veil' && from) return { duration: 0 };
 		const rises = !from && (motion === 'panel' || wide);
-		// A sheet of a phone leaves in 260 with --ease-exit, which keeps accelerating; the rest leaves in 200 with --ease-in.
 		const sheetExit = !entering && !from && !rises;
-		const name = sheetExit ? 'exit' : !entering ? 'base' : from ? 'slide' : rises ? 'base' : 'slide';
-		const duration = calm ? CALM : milliseconds(token(node, `--motion-${name}`));
+		const name = entering ? (rises ? 'base' : 'slide') : sheetExit ? 'exit' : rises ? 'fast' : 'base';
+		const duration = milliseconds(token(node, `--motion-${name}`));
 		const curve = easing(token(node, entering ? '--ease-out' : sheetExit ? '--ease-exit' : '--ease-in'));
-		if (calm || part === 'veil' || (rises && !entering)) {
+		if (calm || part === 'veil') {
 			return { duration, easing: curve, css: (t: number) => `opacity:${t}` };
 		}
 		// The panel moves with the `translate` property, which stacks on the transform it rests in (a centered panel has
@@ -247,8 +243,8 @@
 		return () => node.remove();
 	}
 
-	function close() {
-		if (beforeclose && beforeclose() === false) return;
+	function close(by: 'veil' | 'escape') {
+		if (beforeclose && beforeclose(by) === false) return;
 		open = false;
 		onclose?.();
 	}
@@ -261,7 +257,7 @@
 		if (stack[stack.length - 1] !== id) return;
 		if (event.key === 'Escape') {
 			event.preventDefault();
-			close();
+			close('escape');
 			return;
 		}
 		if (event.key !== 'Tab') return;
@@ -328,7 +324,7 @@
 
 {#snippet layer()}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div class="t-veil" style={veilStyle} in:veilIn|global out:veilOut|global onclick={close}></div>
+	<div class="t-veil" style={veilStyle} in:veilIn|global out:veilOut|global onclick={() => close('veil')}></div>
 	{#if floor}<div aria-hidden="true" style={FLOOR}></div>{/if}
 	<div
 		bind:this={panel}

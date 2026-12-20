@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+import { tick } from 'svelte';
 import { mount, unmount, flushSync } from 'svelte';
 import Sortable from '../Sortable.svelte';
 
@@ -84,14 +85,15 @@ describe('Sortable', () => {
 		expect(rows()[1].classList.contains('is-lifted')).toBe(true);
 	});
 
-	it('marks with an accent line where it will drop and reorders on release', () => {
+	it('moves the rows it passes to make room where it will drop, with no line, and reorders on release', async () => {
 		const onreorder = render();
 		pointer('pointerdown', grips()[0], 28);
 		pointer('pointermove', window, 170);
-		const drop = document.querySelector('.t-sort .drop')!;
-		expect(drop).toBeTruthy();
-		const kids = [...document.querySelector('.t-sort')!.children];
-		expect(kids.indexOf(drop)).toBeGreaterThan(kids.indexOf(rows()[1]));
+		await tick();
+		expect(document.querySelector('.t-sort .drop')).toBeNull();
+		expect(document.querySelector('.t-sort')!.classList.contains('is-sorting')).toBe(true);
+		// The two rows it passed go up a row; the last stays.
+		expect(rows().slice(1).map((row) => row.style.transform)).toEqual(['translateY(-64px)', 'translateY(-64px)', '']);
 		pointer('pointerup', window, 170);
 		expect(document.querySelector('.drop')).toBeNull();
 		expect(rows().some((r) => r.classList.contains('is-lifted'))).toBe(false);

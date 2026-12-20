@@ -142,10 +142,34 @@ describe('OnThisPage as a row', () => {
 });
 
 const position = (n: number, total: number) => `${n} de ${total}`;
-const asBar = { progress: true, position, previousLabel: 'Sección anterior', nextLabel: 'Sección siguiente' };
+const asBar = { progress: true, position };
 const bar = () => document.querySelector('.t-tocbar');
 const named = () => [bar()?.querySelector('b')?.textContent, bar()?.querySelector('small')?.textContent];
 const segments = () => Array.from(document.querySelectorAll('.t-tocbar-segs i'), (one) => one.classList.contains('is-on'));
+
+describe('OnThisPage as a row, when the variant changes', () => {
+	it('does not open its sheet by itself after the variant changes or the page is left with one section', async () => {
+		const props = $state({ sections, label: 'En esta página', closeLabel: 'Cerrar', compact: true, progress: false, position });
+		mounted = mount(OnThisPage, { target: document.body, props });
+		flushSync();
+		document.querySelector<HTMLButtonElement>('button.t-tocrow')!.click();
+		flushSync();
+		props.progress = true;
+		flushSync();
+		props.progress = false;
+		flushSync();
+		await tick();
+		expect(document.querySelector('.t-sheet')).toBeNull();
+		document.querySelector<HTMLButtonElement>('button.t-tocrow')!.click();
+		flushSync();
+		props.sections = sections.slice(0, 1);
+		flushSync();
+		props.sections = sections;
+		flushSync();
+		await tick();
+		expect(document.querySelector('.t-sheet')).toBeNull();
+	});
+});
 
 describe('OnThisPage as a bar with progress', () => {
 	it('shows the section, its position among all of them, sub-sections counted, and a segment for each one up to it', () => {
@@ -159,76 +183,6 @@ describe('OnThisPage as a bar with progress', () => {
 		flushSync();
 		expect(named()).toEqual(['Uno A', '2 de 3']);
 		expect(segments()).toEqual([true, true, false]);
-	});
-
-	const arrows = () => Array.from(document.querySelectorAll<HTMLButtonElement>('.t-tocbar-line > button.t-iconbtn'));
-
-	it('takes the page to the next and to the previous section with its arrows, named by the product, and disables the one that leads nowhere', () => {
-		show(asBar);
-		expect(arrows().map((one) => [one.getAttribute('aria-label'), one.disabled])).toEqual([['Sección anterior', true], ['Sección siguiente', false]]);
-		arrows()[1].click();
-		flushSync();
-		expect(named()).toEqual(['Uno A', '2 de 3']);
-		expect(location.hash).toBe('#uno-a');
-		expect(scrollIntoView).toHaveBeenLastCalledWith({ block: 'start', behavior: 'smooth' });
-		expect(scrollIntoView.mock.contexts.at(-1)).toBe(document.getElementById('uno-a'));
-		expect(arrows().map((one) => one.disabled)).toEqual([false, false]);
-		arrows()[1].click();
-		flushSync();
-		expect(named()).toEqual(['Dos', '3 de 3']);
-		expect(arrows().map((one) => one.disabled)).toEqual([false, true]);
-		arrows()[0].click();
-		flushSync();
-		expect(named()).toEqual(['Uno A', '2 de 3']);
-	});
-
-	it('keeps the chosen section while the page is on its way, and follows the page again as soon as the person takes it over', () => {
-		show(asBar);
-		arrows()[1].click();
-		flushSync();
-		// On the way: the heading chosen has not reached its place yet
-		window.dispatchEvent(new Event('scroll'));
-		flushSync();
-		expect(named()).toEqual(['Uno A', '2 de 3']);
-		// A touch of the bar is not the page being taken over
-		document.querySelector('.t-tocbar-name')!.dispatchEvent(new Event('touchstart', { bubbles: true }));
-		window.dispatchEvent(new Event('scroll'));
-		flushSync();
-		expect(named()).toEqual(['Uno A', '2 de 3']);
-		for (const type of ['touchstart', 'wheel', 'keydown', 'pointerdown']) {
-			document.body.dispatchEvent(new Event(type, { bubbles: true }));
-			window.dispatchEvent(new Event('scroll'));
-			flushSync();
-			expect(named(), type).toEqual(['Uno', '1 de 3']);
-			arrows()[1].click();
-			flushSync();
-		}
-	});
-
-	it('keeps the section an arrow chose at the end of the page when it is too short to reach its place, so the arrows still move', () => {
-		// The whole page fits but 100: the end comes before the last two headings reach the top
-		const tall = window.innerHeight;
-		Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
-		Object.defineProperty(window, 'scrollY', { value: 100, configurable: true });
-		Object.defineProperty(document.documentElement, 'scrollHeight', { value: 900, configurable: true });
-		const tops = [-100, 200, 400];
-		sections.forEach((section, index) => (document.getElementById(section.id)!.getBoundingClientRect = () => ({ top: tops[index] }) as DOMRect));
-		try {
-			show(asBar);
-			expect(named()).toEqual(['Dos', '3 de 3']);
-			arrows()[0].click();
-			flushSync();
-			window.dispatchEvent(new Event('scroll'));
-			flushSync();
-			expect(named()).toEqual(['Uno A', '2 de 3']);
-			arrows()[0].click();
-			flushSync();
-			expect(named()).toEqual(['Uno', '1 de 3']);
-		} finally {
-			Object.defineProperty(window, 'innerHeight', { value: tall, configurable: true });
-			delete (window as unknown as Record<string, unknown>).scrollY;
-			delete (document.documentElement as unknown as Record<string, unknown>).scrollHeight;
-		}
 	});
 
 	it('keeps the last section marked at the end of the page while a layer is open, which fixes the page where it was', () => {
@@ -255,67 +209,15 @@ describe('OnThisPage as a bar with progress', () => {
 		}
 	});
 
-	const nameButton = () => document.querySelector<HTMLButtonElement>('button.t-tocbar-name')!;
-	const list = () => document.querySelector<HTMLElement>('.t-tocbar-list');
-	async function openList() {
-		nameButton().click();
+	it('is a line that only says where the page is: no button, sheet or arrows, and a tap opens nothing', async () => {
+		show(asBar);
+		expect(bar()?.querySelector('button, a, [aria-haspopup], [aria-expanded], .t-ico')).toBeNull();
+		expect(bar()?.querySelector('.t-tocbar-name')?.tagName).toBe('DIV');
+		bar()!.querySelector<HTMLElement>('.t-tocbar-name')!.click();
 		await tick();
 		flushSync();
-	}
-
-	it('opens the sections beside the bar, with no sheet, the sub-sections apart and the current one marked, when the name is tapped', async () => {
-		show(asBar);
-		expect(list()).toBeNull();
-		expect(nameButton().getAttribute('aria-expanded')).toBe('false');
-		await openList();
-		expect(nameButton().getAttribute('aria-expanded')).toBe('true');
-		expect(nameButton().getAttribute('aria-controls')).toBe(list()!.id);
-		expect(document.querySelector('.t-tocbar > .t-tocbar-list')).not.toBeNull();
-		expect(document.querySelector('.t-sheet, .t-veil')).toBeNull();
-		expect(links().map((link) => [link.textContent, link.getAttribute('href'), link.classList.contains('t-toc-sub'), link.getAttribute('aria-current')])).toEqual([
-			['Uno', '#uno', false, 'true'],
-			['Uno A', '#uno-a', true, null],
-			['Dos', '#dos', false, null]
-		]);
-	});
-
-	it('closes the list and takes the page to the section that is chosen, with the focus back on the name', async () => {
-		show(asBar);
-		await openList();
-		links()[2].focus();
-		links()[2].click();
-		flushSync();
-		expect(list()).toBeNull();
-		expect(named()).toEqual(['Dos', '3 de 3']);
-		expect(scrollIntoView.mock.contexts.at(-1)).toBe(document.getElementById('dos'));
-		expect(location.hash).toBe('#dos');
-		expect(document.activeElement).toBe(nameButton());
-	});
-
-	it('closes the list with another tap on the name, a touch outside the bar or Escape, which no layer under it hears, and not with a touch inside', async () => {
-		show(asBar);
-		await openList();
-		nameButton().click();
-		flushSync();
-		expect(list()).toBeNull();
-		await openList();
-		list()!.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-		flushSync();
-		expect(list()).not.toBeNull();
-		document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-		flushSync();
-		expect(list()).toBeNull();
-		await openList();
-		const heard = vi.fn();
-		window.addEventListener('keydown', heard);
-		links()[1].focus();
-		const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
-		links()[1].dispatchEvent(escape);
-		flushSync();
-		window.removeEventListener('keydown', heard);
-		expect(list()).toBeNull();
-		expect([escape.defaultPrevented, heard.mock.calls.length]).toEqual([true, 0]);
-		expect(document.activeElement).toBe(nameButton());
+		expect(document.querySelector('.t-sheet')).toBeNull();
+		expect(named()).toEqual(['Uno', '1 de 3']);
 	});
 
 	it('shows only the name of a page with one section: no position, arrows, progress or list to open', () => {
@@ -345,85 +247,7 @@ describe('OnThisPage as a bar with progress', () => {
 	});
 });
 
-describe('OnThisPage as a bar, with the keyboard on an arrow', () => {
-	const asBar = { progress: true, position: (n: number, total: number) => `${n} de ${total}`, previousLabel: 'Sección anterior', nextLabel: 'Sección siguiente' };
-	const name = () => document.querySelector<HTMLButtonElement>('button.t-tocbar-name')!;
-	const arrow = (index: number) => document.querySelectorAll<HTMLButtonElement>('.t-tocbar-line > button.t-iconbtn')[index];
-
-	it('keeps the focus in the bar when the arrow that has it is left with nowhere to go', async () => {
-		show(asBar);
-		arrow(1).focus();
-		arrow(1).click();
-		flushSync();
-		await tick();
-		expect(document.activeElement).toBe(arrow(1));
-		arrow(1).click();
-		flushSync();
-		await tick();
-		expect(document.activeElement).toBe(name());
-	});
-});
-
-describe('OnThisPage as a bar, what keeps its list open', () => {
-	const asBar = { progress: true, position: (n: number, total: number) => `${n} de ${total}`, previousLabel: 'Sección anterior', nextLabel: 'Sección siguiente' };
-	const name = () => document.querySelector<HTMLButtonElement>('button.t-tocbar-name')!;
-	const arrow = (index: number) => document.querySelectorAll<HTMLButtonElement>('.t-tocbar-line > button.t-iconbtn')[index];
-	const list = () => document.querySelector('.t-tocbar-list');
-
-	it('takes the focus to the name when it is tapped, which Safari does not do, so Escape reaches the list', () => {
-		show(asBar);
-		name().click();
-		flushSync();
-		expect(document.activeElement).toBe(name());
-	});
-
-	it('closes the list when the focus leaves the bar, and not while it goes through it', () => {
-		show(asBar);
-		const outside = document.body.appendChild(document.createElement('button'));
-		name().click();
-		flushSync();
-		links()[0].focus();
-		flushSync();
-		expect(list()).not.toBeNull();
-		outside.focus();
-		flushSync();
-		expect(list()).toBeNull();
-	});
-
-	it('does not open anything by itself after the variant changes or the page is left with one section', async () => {
-		const props = $state({ sections, label: 'En esta página', closeLabel: 'Cerrar', compact: false, ...asBar });
-		mounted = mount(OnThisPage, { target: document.body, props });
-		flushSync();
-		name().click();
-		flushSync();
-		props.progress = false;
-		props.compact = true;
-		flushSync();
-		await tick();
-		expect(document.querySelector('.t-sheet')).toBeNull();
-		props.compact = false;
-		props.progress = true;
-		flushSync();
-		name().click();
-		flushSync();
-		props.sections = sections.slice(0, 1);
-		flushSync();
-		props.sections = sections;
-		flushSync();
-		expect(list()).toBeNull();
-	});
-});
-
 describe('OnThisPage and what it takes for the page or for a box of its own', () => {
-	const asBar = { progress: true, position: (n: number, total: number) => `${n} de ${total}`, previousLabel: 'Sección anterior', nextLabel: 'Sección siguiente' };
-	const name = () => document.querySelector<HTMLButtonElement>('button.t-tocbar-name')!;
-	const arrow = (index: number) => document.querySelectorAll<HTMLButtonElement>('.t-tocbar-line > button.t-iconbtn')[index];
-	const says = () => document.querySelector('.t-tocbar b')?.textContent;
-	const place = (...tops: number[]) => sections.forEach((section, index) => (document.getElementById(section.id)!.getBoundingClientRect = () => ({ top: tops[index] }) as DOMRect));
-	const scrolled = () => {
-		window.dispatchEvent(new Event('scroll'));
-		flushSync();
-	};
 	/** A box around some headings, `tall` on the screen with `whole` of content. */
 	function around(ids: string[], tall: number, whole: number) {
 		const box = document.createElement('div');
@@ -435,27 +259,6 @@ describe('OnThisPage and what it takes for the page or for a box of its own', ()
 		for (const id of ids) box.append(document.getElementById(id)!);
 		return box;
 	}
-
-	it('lets the chosen section go when the page moves away from it, as a drag of the scrollbar does, which sends no event of its own', () => {
-		show(asBar);
-		arrow(1).click();
-		flushSync();
-		place(-200, 100, 400);
-		scrolled();
-		expect(says()).toBe('Uno A');
-		place(0, 300, 600);
-		scrolled();
-		expect(says()).toBe('Uno');
-	});
-
-	it('lets it go with a drag that starts on the bar, which moves the page too', () => {
-		show(asBar);
-		arrow(1).click();
-		flushSync();
-		name().dispatchEvent(new Event('touchmove', { bubbles: true }));
-		scrolled();
-		expect(says()).toBe('Uno');
-	});
 
 	it('goes on with the page when a wrapper taller than the window only looks like it scrolls', () => {
 		const box = around(sections.map((one) => one.id), 4000, 4006);

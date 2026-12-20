@@ -85,6 +85,16 @@ describe('a change that breaks a product', () => {
 		expect(breaks(before, narrower)).toEqual([{ name: 'Sheet.size', kind: 'retyped' }]);
 	});
 
+	it('is not a callback that only gains a last argument, as a product that passes one without it still works', () => {
+		const at = (action: string) => after({ 'components/Sheet.svelte': component(`\t\taction?: ${action};\n\t\tsize: "medium" | "full";`) });
+		const was = at('() => boolean');
+		expect(breaks(was, at("(by: 'veil' | 'escape') => boolean"))).toEqual([]);
+		expect(breaks(at('(a: string) => void'), at('(a: string, b: number) => void'))).toEqual([]);
+		expect(breaks(was, at('() => string'))).toEqual([{ name: 'Sheet.action', kind: 'retyped' }]);
+		expect(breaks(at('(a: string) => void'), at('(a: number) => void'))).toEqual([{ name: 'Sheet.action', kind: 'retyped' }]);
+		expect(breaks(at('(a: string, b: number) => void'), at('(a: string) => void'))).toEqual([{ name: 'Sheet.action', kind: 'retyped' }]);
+	});
+
 	it('is not an addition, nor a change to something internal', () => {
 		const added = after({
 			'styles/pieces.json': JSON.stringify({ 't-old': 'public', 't-kept': 'public', 't-new': 'public' }),

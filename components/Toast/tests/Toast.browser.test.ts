@@ -1,32 +1,8 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
-import { atRest, closeHarness, openFixture, behaviorThemes } from '../../../tests/repo/browser/harness';
+import { atRest, closeHarness, openFixture } from '../../../tests/repo/browser/harness';
 
 afterAll(closeHarness);
-
-for (const theme of behaviorThemes) {
-	describe(`Toast with Deshacer (${theme})`, () => {
-		it('draws the action as an underlined text button with the rule of 07 Feedback', async () => {
-			const page = await openFixture('ToastFixture', { theme, width: 360, height: 400 });
-			try {
-				await page.raw.waitForSelector('.t-toast button');
-				const undo = await page.style('.t-toast button', ['paddingLeft', 'paddingRight', 'marginRight', 'textDecorationLine', 'textDecorationThickness', 'textUnderlineOffset']);
-				expect(undo).toEqual({
-					paddingLeft: '12px',
-					paddingRight: '12px',
-					marginRight: '-12px',
-					textDecorationLine: 'underline',
-					textDecorationThickness: '1px',
-					textUnderlineOffset: '4px'
-				});
-				expect(await page.raw.locator('.t-toast button.t-btn.t-btn--text').count()).toBe(1);
-				expect(Math.round((await page.rect('.t-toast button')).height)).toBe(44);
-			} finally {
-				await page.close();
-			}
-		});
-	});
-}
 
 describe('Toast at rest', () => {
 	// What the toast paints above its top edge, in px: the most any of its shadows rises (blur + spread - offset down). At 16 under the safe area,
@@ -78,6 +54,25 @@ describe('Toast at rest', () => {
 			await page.close();
 		}
 	});
+
+	for (const width of [390, 1280]) {
+		it(`is as wide as its content and centered, and never wider than the screen less 16 on each side (${width})`, async () => {
+			const page = await openFixture('ToastFixture', { width, height: 844 });
+			try {
+				await page.raw.waitForSelector('.t-toast');
+				await page.raw.waitForFunction(atRest);
+				const short = await page.rect('.t-toast');
+				expect(short.width).toBeLessThan(300);
+				expect(Math.abs(short.left + short.width / 2 - width / 2)).toBeLessThanOrEqual(0.5);
+				await page.raw.evaluate(() => (document.querySelector('.t-toast span')!.textContent = 'Un aviso tan largo que no cabe en el ancho de la pantalla de un teléfono'));
+				const long = await page.rect('.t-toast');
+				expect(long.width).toBe(Math.min(width - 32, 432));
+				expect(Math.abs(long.left + long.width / 2 - width / 2)).toBeLessThanOrEqual(0.5);
+			} finally {
+				await page.close();
+			}
+		});
+	}
 
 	it('rests at 16 under the safe area in the browser, where Safari draws no band over the page', async () => {
 		const page = await openFixture('ToastFixture', { width: 390, height: 844 });

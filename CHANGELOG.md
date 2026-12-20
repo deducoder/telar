@@ -8,6 +8,173 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 `tests/repo/api.test.ts` compara lo público con el último tag y falla si algo se quitó o cambió de tipo sin estar en Breaking, o si se quitó sin haber estado antes en Deprecated.
 
+## v0.13.0
+
+### Added
+
+- `OnThisPage` con `progress`, `where` y `title`: cuando el título de la página pasa bajo la barra de arriba, la barra dice las migas de la página antes de la posición («Foundations / Radius · 1 de 3»), con un fundido, y se van cuando el título regresa.
+- `Contents`: dibuja la lista de contenido (`t-contents`) desde sus páginas sueltas y sus secciones, con cada página bajo la etiqueta de su familia. Marca la página abierta (`current`) y abre su sección, también cuando el producto cambia de página sin dibujarla de nuevo; hay a lo más una sección abierta. Una sección con `href` tiene su propia página: su nombre lleva a ella y su flecha (`t-contents-fold`, nombrada con `openLabel`) solo la pliega. Sus encabezados siguen a la vista mientras la lista se desplaza, arriba y abajo, y un enlace que toma el foco no queda detrás de ellos. Cada página es un enlace que lleva a su página también sin JavaScript.
+- La lista de contenido (`t-contents`): el contenido de un sitio de documentación junto a la página, sin caja y sobre su fondo. Cada sección (`t-contents-head`) va en el sans del texto con su número de páginas y su flecha, y sus páginas cuelgan de una línea guía (`t-contents-level`), bajo la etiqueta de su familia (`t-contents-group`), más chica que una página y con más aire arriba, y entran un paso más que ella. Cada fila mide 36 junto a la página y 44 dentro de una hoja. La página abierta va en una píldora del acento, las demás toman el velo del texto al pasar y al presionar, y un nombre largo de página pasa a dos líneas; el de una sección se corta con «…» en una línea. Es aparte de `t-sidenav`, que sigue siendo la navegación de una app.
+- `telar/page-change.js`: `changePage` cambia de pestaña con una transición de vista. La página que se va se desvanece hacia el lado contrario y la nueva llega 24 desde el lado de la pestaña tocada, sin verse nunca encimadas; la barra de abajo se queda quieta y su marca se desliza. Las acciones de la cabecera se quedan en su lugar y toman el ancho de las nuevas con el resorte de la marca: los íconos que se van se encogen, los nuevos crecen y el que está en las dos páginas se desliza a su lugar; si solo una página tiene acciones, se desvanecen o aparecen en su lugar con su tamaño. Con Atrás o un enlace la página solo se funde, y con movimiento reducido hace un fundido corto sin resorte. El producto la llama desde su navegación (`onNavigate` en SvelteKit). Sin transiciones de vista, la página cambia sin animación.
+- `HoldMenu`: al mantener con el dedo un enlace que sale de la app (otro sitio, un teléfono o un correo), la pieza se queda presionada y junto a ella se abre el menú de Telar con Abrir, Copiar enlace y Compartir, cada una con su ícono, sin que el teléfono seleccione texto. Copiar enlace lo avisa con un `Toast`, y Compartir solo aparece si el teléfono tiene su hoja de compartir. Un toque fuera solo cierra el menú, sin llegar a lo de abajo, y desplazar la página también lo cierra; un dedo que arrastra sobre el menú no mueve la página de atrás. Un toque corto lleva al enlace y un dedo que se mueve desplaza la página. Los enlaces de la app, los que llevan `data-hold="menu"` y el clic derecho de una computadora no lo abren. Va una sola vez en la raíz de la app.
+- `SwipeRemove` (`t-swipe`): una línea de un pedido que se ajusta se desliza a la izquierda y su acción de quitar crece a su lado, del alto de la tarjeta y con sus esquinas: solo el ícono del bote, sin texto, con su nombre para el lector de pantalla. Pasada la acción la tarjeta sigue al dedo con resistencia; al soltarla antes de la mitad de la acción regresa, pasada esa mitad se queda abierta y más allá de la mitad de la tarjeta se quita, con el resorte. Al quitarse, la tarjeta termina de irse y la acción llena la línea con el bote en medio; luego pierde su color y se queda su línea punteada, y solo entonces llama a `onremove`, para que el producto ponga ahí `RemovedPlace` con `shape="line"` y `swiped`. Si el producto no la quita, regresa; con menos movimiento, `onremove` llega al momento. Una sola queda abierta a la vez, un toque fuera la regresa, un dedo que va hacia abajo desplaza la página y el teclado la abre al llegar a la acción. También las líneas que ya no se pueden pedir.
+- `RemovedPlace`: `shape="line"` deja el lugar de una línea de un pedido que se ajusta, con cada texto en los renglones que tenía; `swiped` dice que viene de una línea quitada deslizando, que ya dejó su línea punteada: no pierde un relleno ni se hunde, lo quitado entra atenuado y Deshacer con el resorte. Al deshacer, la tarjeta de la línea se enciende de nuevo.
+- `t-removed` en una línea de un pedido (`t-li`): el hueco de una línea quitada mide lo mismo que su línea. Deshacer va a la derecha, centrado en su alto, como en una fila; el precio se va, la miniatura queda donde estaba y cada texto se corta a los renglones que tenía en la línea (`--t-lines`).
+- `t-li-cards`: las líneas de un pedido que se ajusta van cada una en su propia tarjeta, con su fondo y sus esquinas, a 8 una de otra y sin línea entre ellas; también las que ya no se pueden pedir. Las líneas para leer siguen en un grupo.
+- `t-dl-2` y `t-dl-1`: filas de una lista de datos que solo se leen. La de dos líneas lleva el detalle bajo el nombre y un dato breve al final, en el color de texto secundario y con números tabulares; la de una línea deja el nombre completo y corta su valor con puntos suspensivos sin partir la fila. No cambian al tocarlas ni al pasar el puntero.
+- `t-fieldset`: un grupo de opciones de un formulario (`fieldset` con su `legend`) lleva su nombre en la letra de títulos, sin el borde ni el relleno del navegador, su ayuda debajo (`t-help`) y sus opciones después; dos grupos seguidos quedan separados como dos secciones.
+- `t-read`: una página para leer, como un aviso de privacidad o unos términos, en una columna centrada que no pasa de 640 de ancho, con el margen de las demás páginas en el teléfono y su cabeza, sus secciones y su pie a 24. Las listas de `t-legal` llevan sangría, el tamaño y el alto de línea de sus párrafos y 8 entre puntos.
+- La fila que abre su detalle (`t-row--open`) puede hacerlo con un enlace (`a.t-row-open`), que funciona sin scripts y se ve y responde igual que la que abre con un botón. `t-row-cut` marca la parte de la segunda línea que se corta con puntos suspensivos, para que lo que le sigue, como un precio, se vea completo en una sola línea.
+- `OneChoice`: elegir una opción de una lista en un formulario que se guarda, la pareja de `MultiChoice` para una sola opción. Sus opciones son filas de un grupo con el nombre a la izquierda y el círculo a la derecha, y toda la fila responde al toque con la misma forma que una fila de varias opciones; con más de seis, una fila con la elegida abre su sección con las mismas filas. Las filas de un grupo (`t-line`) con un círculo (`t-radio`) se ven y responden como las que llevan cuadro.
+- `Notice`: el aviso como componente, con su tono, su título y su texto. Su acción es un enlace (`href`) cuando lleva a otra página y un botón (`onactivate`) cuando hace algo ahí mismo, como pedir un permiso; los dos se ven igual (`button.t-notice--action`), y mientras el botón espera (`busy`) o no se puede usar (`disabled`) se ve a la mitad con el cursor de espera y un toque no hace nada.
+- `t-btn--flush`: un botón de texto que actúa sobre el bloque de arriba alinea su caja, la que pinta al presionarlo, con su texto, con su área de toque de 44.
+- `t-btn--center`: un botón de texto que va solo al final del contenido y actúa sobre toda la pantalla va centrado, en un bloque o en una columna.
+- `t-detail-price`: el precio del detalle de un elemento se lee grande, a 24 y con números tabulares; con descuento, el precio anterior va tachado a su lado y la etiqueta del descuento al final.
+- `t-li.is-off`: una línea de un pedido que ya no se puede pedir se ve apagada con su stepper deshabilitado y la cantidad que tenía, sin etiqueta, y mide lo mismo que una línea que se puede pedir.
+- `t-label-row`: una acción de un campo o de un rango va en la línea de su etiqueta, a la derecha, como una terciaria de 36 cuya caja termina en el borde del campo.
+- `RemovedPlace` (`t-removed`): lo que se quita de una lista o de una cuadrícula deja su lugar con su mismo tamaño, forma y estructura: solo cambian el relleno y la línea, que se vuelve punteada, con lo quitado atenuado y Deshacer como terciaria chica. Se vuelve lugar hundiéndose un poco y regresa con el resorte de Telar. Se cierra solo a los 8 s, con el tiempo detenido mientras se toca la lista; al cerrarse, lo que sigue se desliza a su lugar nuevo, también de una columna a otra; con menos movimiento, solo fundidos.
+
+### Changed
+
+- `OnThisPage` con `progress` (`t-tocbar`): la barra solo dice dónde va la página y no abre nada.
+  - Antes: el nombre llevaba una flecha y desplegaba la lista bajo la barra (`t-tocbar-list`), y a la derecha iban las flechas de sección anterior y siguiente.
+  - Después: dice la sección en pantalla, su posición, el avance y, con `where`, las migas; no es un botón, no abre lista ni hoja y no lleva flechas.
+  - Revisa: para elegir una sección, el riel junto a la página o la fila (`compact`) en el teléfono; `previousLabel` y `nextLabel` ya no hacen nada.
+- `.telar`: una caja que se desplaza dibuja una barra delgada en los tonos de su tema.
+  - Antes: la barra de desplazamiento de un menú, un panel lateral o un bloque de código era la del navegador, gris y en Windows con flechas, igual en claro y en oscuro.
+  - Después: toda caja dentro de `.telar` tiene `scrollbar-width: thin` y `scrollbar-color: var(--line-strong) transparent`, sin peso, así que una fila que esconde su barra (`t-pills--scroll`, `t-cardrow`, `t-seg-scroll`) la sigue escondiendo.
+  - Revisa: una caja propia que deba conservar la barra del navegador, o una que la esconda sin `scrollbar-width: none`.
+- `t-swatch`, `t-spin` y `t-skel`: el color de la marca se hunde como un botón y lo que espera no se repite con menos movimiento.
+  - Antes: el color de la marca se hundía a 0.92 al presionarlo; con menos movimiento el `t-spin` seguía latiendo en opacidad, y el giro y el latido tenían sus tiempos escritos a mano (800 ms y 1.6 s).
+  - Después: el color de la marca se hunde a `--press-scale` (0.97), como un botón, y con menos movimiento no se hunde; con menos movimiento el `t-spin` queda quieto; el giro toma `--motion-spin` (800 ms) y el latido del esqueleto `--motion-pulse` (1600 ms), tokens nuevos.
+  - Revisa: el CSS propio que cuente con el latido del `t-spin` con movimiento reducido.
+- `Sortable`: los demás elementos abren espacio al que se arrastra.
+  - Antes: una línea de acento (`.drop`) marcaba dónde caería, y al soltar o al moverlo con las flechas todo cambiaba de lugar de golpe.
+  - Después: mientras se arrastra, los demás se recorren para abrirle espacio donde caerá (`is-sorting`, `--motion-base`, `--ease-out`); al soltarlo llega a ese espacio con `--spring`, también si se suelta en su mismo lugar. Con el teclado las filas también se deslizan. Con movimiento reducido cambian de lugar sin deslizarse.
+  - Revisa: el CSS propio sobre `.t-sort .drop`, que ya no se dibuja.
+- `ActionSheet`, `Toast` y `CropFrame`: se sueltan como la hoja.
+  - Antes: la hoja de acciones soltada sin cerrarse regresaba con `--ease-out`; el toast arrastrado hacia arriba se encogía con su texto hasta 60 %, al quitarse seguía encogiéndose hasta 40 % con `--ease-out`, y al regresar crecía con el resorte; la foto que se encuadra no pasaba del borde de su círculo.
+  - Después: la hoja de acciones regresa con `--spring` en `--motion-slide`. El toast no se encoge, solo se aclara hasta 50 %; al quitarse se va acelerando, con `--ease-in`, y al regresar solo su lugar usa el resorte: su color vuelve con `--ease-out`. La foto que se encuadra se resiste a un cuarto más allá del borde y, al soltarla, se acomoda con `--spring` (`is-settling`). Con movimiento reducido ninguno rebota.
+  - Revisa: una prueba propia que espere el encogido del toast (`scale`) o una foto que no pasa del borde mientras se arrastra.
+- `Toast`, `RemovedPlace` y `Disclosure`: se transforman sin rebote y sin escalar ni cortar su texto.
+  - Antes: el ícono del toast rebotaba con `--spring` y el toast crecía desde 80 %; el lugar de lo quitado se hundía a 0.96, Deshacer entraba con `--spring` (en una tarjeta crecía desde 0.92) y lo que regresaba subía con rebote; el borde de una sección que se pliega cortaba lo que guarda y se cerraba en el mismo tiempo y curva con que se abría. Varios de sus tiempos estaban escritos a mano.
+  - Después: el ícono del toast crece a su tamaño sin rebote y nada del toast se escala; al irse solo se va por donde llegó, más rápido. El lugar de lo quitado ya no se hunde, Deshacer entra y se va deslizándose 8, también en una tarjeta, y lo que regresa solo se enciende. Lo que guarda una sección que se pliega llega entero cuando el borde ya pasó, bajando 8, y se cierra en 150 ms con `--ease-in`, desvaneciéndose primero. Todos sus tiempos son tokens de movimiento.
+  - Revisa: una prueba propia que espere el rebote, el escalado o los tiempos de antes de estas piezas.
+- `Dialog`, `CommandPalette` y `Layer` con `motion="panel"`: lo que llega subiendo se va por el mismo camino.
+  - Antes: el diálogo, la paleta de comandos y la hoja de escritorio llegaban subiendo 8 px, pero se iban solo desvaneciéndose, en 200 ms, igual que su velo.
+  - Después: se van bajando 8 px mientras se desvanecen, más rápido que al llegar, en 150 ms con `--ease-in`, y su velo sale en el mismo tiempo; con menos movimiento siguen siendo un fundido de 120 ms.
+  - Revisa: una prueba propia que espere 200 ms al cerrar un diálogo o la paleta.
+- `t-opens`: los campos que abre una opción o un interruptor crecen y se cierran con su espacio.
+  - Antes: al abrirse, la tarjeta tomaba su tamaño de una vez y los campos entraban encima con su movimiento; al cerrarse desaparecían de golpe con `display:none`.
+  - Después: al abrirse, primero crece su espacio en la tarjeta, empujando lo de abajo, y los campos llegan enteros cuando ya hay lugar; al cerrarse, primero se desvanecen subiendo 8 y después su espacio se cierra más rápido. Con menos movimiento el espacio cambia de una vez y los campos solo aparecen y desaparecen en 120 ms. Es el único tamaño que Telar anima.
+  - Revisa: el CSS propio que cuente con el `display:none` de `t-opens-fields` cerrado: ahora queda en la página sin alto y oculto con `visibility:hidden`; y el espacio de abajo de su `fieldset` es el margen de su último hijo.
+
+- `Menu` y `HoldMenu`: todo menú aparece como un diálogo, entero y junto a lo que lo abre.
+  - Antes: el menú de un botón crecía desde la esquina de su botón con `clip-path`, y el borde cortaba sus opciones mientras crecía; se plegaba de vuelta en 200 ms con `--ease-fold`. Se pegaba al borde izquierdo de su botón solo si cruzaba el borde de la pantalla. El menú de una pieza que se mantiene aparecía y desaparecía de golpe, empezaba en el borde izquierdo de la pieza y no se recorría con las flechas.
+  - Después: los dos llegan enteros desplazándose 8 px desde lo que los abre, en 200 ms con `--ease-out`, con su sombra desde el principio, y se van por el mismo camino en 150 ms con `--ease-in`; con menos movimiento solo aparecen y desaparecen en 120 ms. Los dos se pegan al borde derecho de lo que los abre, y al margen izquierdo de la pantalla (16) cuando desde ahí lo cruzarían; el de un botón solo en medio, con `center`, sigue centrado. El menú de una pieza que se mantiene se recorre con las flechas, Inicio, Fin y la primera letra, como el de un botón.
+  - Revisa: el CSS propio sobre el `clip-path` o la transición de `t-menu`, `t-menu-fill` o `t-menu-shadow` ya no aplica; y un botón de menú a menos del ancho del menú más 16 del borde izquierdo ahora lo abre pegado al margen.
+
+- `t-card--sell`: una tarjeta que vende, cuyo nombre es un enlace, se presiona completa.
+  - Antes: solo su nombre y su foto llevaban a su elemento, cada uno con su propia área; el resto de la tarjeta no respondía.
+  - Después: tocarla en cualquier parte menos en su botón lleva a su elemento, y toda la tarjeta muestra su presionado, como una fila; al mantenerla no selecciona su texto.
+  - Revisa: que no haya otro enlace o control dentro de la tarjeta además de su foto y su botón; si lo hay, ponle `position:relative;z-index:1`.
+
+- Mantener presionado un enlace: ningún enlace abre el menú ni la vista previa del navegador, de la app o uno que sale de ella, con forma o de texto.
+  - Antes: los controles de la app no abrían el menú, pero sí la fila o tarjeta de un elemento, la fila ancha, los enlaces de texto, y un botón de texto a `tel:`, `mailto:` u otro sitio.
+  - Después: todo enlace va sin menú, salvo el que lleva `data-hold="menu"`. En una pantalla táctil ninguno se arrastra, para que Safari no lo levante con su placa; con el ratón una fila, una tarjeta o un enlace de texto se sigue arrastrando a otra pestaña.
+  - Revisa: lo que se querría copiar o compartir, ofrécelo con un botón; el enlace que de verdad necesite el menú del navegador lleva `data-hold="menu"`.
+- `t-input` de contraseña: los caracteres ocultos se ven como puntos en un iPhone.
+  - Antes: Safari del iPhone toma el punto que oculta cada carácter solo de la fuente del campo; con una que no lo trae, como IBM Plex Sans de Google Fonts, se veían cuadros vacíos.
+  - Después: mientras el campo tiene texto oculto, se escribe en la fuente del sistema, que trae el punto; el placeholder y la contraseña visible siguen en la del texto.
+  - Revisa: nada; si el producto escribe sus campos de contraseña sin `t-input`, dales la misma fuente mientras tienen texto oculto.
+- Una sección abierta sin el teclado enfoca su primer control sin anillo, como una capa, y el anillo aparece con la primera tecla.
+  - Antes: abierta desde código, por ejemplo desde la dirección de la página, su primera fila o botón mostraba el anillo de foco; y las filas (`t-dl-row`, `a.t-row`, `t-row--open`, `t-line` con casilla) lo mostraban aunque llevaran `data-quiet`, porque su anillo es una sombra y `data-quiet` solo quitaba el contorno.
+  - Después: el primer control lleva `data-quiet` mientras no se presione una tecla, y las filas no dibujan su anillo con `data-quiet`.
+  - Revisa: una fila o botón del producto con su propio anillo como sombra que deba callarse igual cuando lo enfoca una capa.
+- En una pantalla con pestañas, lo que toma el foco al pie del contenido queda arriba de la barra.
+  - Antes: con Tab, o cuando el formulario lleva el foco al campo que falló, el navegador lo traía hasta el borde de abajo de la ventana, debajo de la barra de pestañas o de la de resumen.
+  - Después: la página deja abajo el lugar de las barras y 32 más para la línea de error (`scroll-padding-bottom` en `html`), con la barra en su altura más baja y en la más alta.
+  - Revisa: un `scroll-padding` propio del producto en `html` en una pantalla con pestañas, que ahora pesa más.
+- Una tarjeta con foto a la que le falta la foto muestra su nombre en el lugar de la foto, en vez del ícono de imagen.
+  - Antes: el lugar de la foto (`t-img--empty`) llevaba el ícono de imagen.
+  - Después: lleva el nombre (`t-img-name`, o `name` de `LazyImage`), centrado, en la letra de texto y el color de texto secundario, hasta tres líneas que terminan en puntos suspensivos, sobre el mismo fondo y con el tamaño y el radio de la foto. El resto de la tarjeta queda igual. Las filas con foto chica conservan el ícono.
+  - Revisa: las tarjetas con foto (`t-card--photo`) sin foto del producto, que pasan su nombre a `LazyImage` o escriben `t-img-name` en lugar del ícono.
+- Lo que se abre desde una sección que se abrió junto con su hoja se queda encima de esa sección.
+  - Antes: una `Sheet` con `section` que se abre a la vez que la hoja de abajo, como cuando la página carga en su dirección, se dibuja como una capa propia; lo que se abría desde ella, como el marco de recorte de un `Upload` con `crop`, se mostraba en la hoja de abajo, que se corría fuera de la pantalla, a la izquierda, y su check no se podía tocar mientras la sección seguía a la vista.
+  - Después: se abre encima de esa sección, a lo ancho de la pantalla, y al confirmar o cerrar vuelve a ella. Abierta desde una fila de la hoja, la sección sigue mostrándose dentro de ella, con lo que se abre después de ella.
+  - Revisa: las páginas que abren una sección sobre una hoja desde su dirección, con una carga de foto que encuadra.
+- Tocar el velo de una hoja cierra la hoja completa desde cualquier sección.
+  - Antes: con una sección abierta, el velo regresaba un paso, como la flecha y Escape, y salir de una hoja con dos secciones pedía tocarlo tres veces.
+  - Después: cierra la hoja con sus secciones, como jalarla hacia abajo: pregunta antes si ella o una sección tienen cambios sin guardar, y no cierra mientras guarda. La flecha y Escape siguen regresando un paso. `beforeclose` de `Layer` recibe de dónde viene el cierre (`veil` o `escape`).
+  - Revisa: las hojas con secciones del producto, sobre todo lo que su `onclose` hace al cerrar desde una sección.
+- La flecha al final de una fila suelta (`t-row`) mide 20, como la de una fila de un grupo.
+  - Antes: medía 24, y sobre un grupo de filas las dos flechas se veían distintas.
+  - Después: mide 20 × 20 y queda en la misma columna que las flechas de un grupo.
+  - Revisa: un ícono al final de una fila suelta que no sea su flecha, que también pasa a 20.
+- El enlace bajo el último campo de `FlowScreen` conserva su lugar cuando los campos van dentro de un `<form>`.
+  - Antes: dentro de un formulario el enlace perdía su margen y quedaba pegado al campo, o a 20 de él y a todo el ancho.
+  - Después: el formulario es la misma columna del contenido, con 20 entre bloques, y el enlace ocupa solo su texto a 8 del último campo, con o sin formulario.
+  - Revisa: un `<form>` dentro del contenido de una pantalla de flujo que el producto haya acomodado con su propio CSS.
+- `MultiChoice` muestra sus opciones como filas de un mismo grupo, con el cuadro a la derecha.
+  - Antes: cada opción era una caja suelta (`t-choice`) con el cuadro a la izquierda, 52 de alto y 8 entre cajas; la elegida llevaba un anillo del acento.
+  - Después: las opciones son filas (`t-line`) de un grupo (`t-group`), de 48 de alto y separadas por una línea, con el nombre a la izquierda y el cuadro a la derecha. La hoja que se abre con más de seis opciones las muestra igual. El `detail` de una opción va en una segunda línea, debajo de su nombre, y ya no a la derecha.
+  - Revisa: lo que el producto busque en las opciones de `MultiChoice` por `t-choice` o por `.x`, el largo de cada `detail`, que ahora puede partirse en dos renglones, y el espacio de las pantallas que lo usan.
+- El par de decisiones responde con una primaria, o destructiva, y una secundaria.
+  - Antes: «Cancelar» de `Dialog`, de la confirmación de `SheetDelete` y de la de `SidePanel` era un botón de texto (`t-btn--text`), y el manual dejaba una terciaria como la otra respuesta.
+  - Después: esa respuesta es una secundaria (`t-btn--secondary`), con su contorno, lado a lado y apilada. Posponer o saltar no es una respuesta del par: va como botón de texto centrado (`t-btn--center`) debajo de una sola primaria.
+  - Revisa: lo que el producto busque en esas confirmaciones por `t-btn--text`, y sus propios pares de decisiones que respondan con un botón de texto.
+- `Toast` (`t-toast`) es una píldora compacta del ancho de su texto.
+  - Antes: medía 68 de alto y todo el ancho disponible (432 en escritorio), con el fondo tintado del tono y la letra en el color del texto.
+  - Después: mide 48 de alto, es del ancho de su ícono y su texto y va centrado, hasta la pantalla menos 16 de cada lado (432 en escritorio). Va sobre la superficie elevada con su línea de 1, sin sombra; el ícono, de 20, y la letra van en el color del tono, con un contraste de 4.5:1 o más en claro y en oscuro.
+  - Revisa: lo que el producto alinee con el toast o mida de él.
+- Un `Toast` nace de su ícono, se cierra en él al irse solo y se encoge al deslizarlo.
+  - Antes: entraba bajando 8 (150) y solo cuando reemplazaba a otro; se iba desvaneciéndose (200), y quitado con el dedo seguía subiendo hasta salir de su caja (260).
+  - Después: llega como un círculo de 48 con su ícono, que rebota, y se abre a su ancho (380 en total); se va cerrándose en su ícono y desvaneciéndose (380). Al deslizarlo hacia arriba sube la mitad de lo que sube el dedo y se encoge completo, y al quitarse sigue encogiéndose y se desvanece 8 más arriba de donde se soltó (200). Con movimiento reducido solo aparece y se desvanece (120). Su caja mide lo mismo en todo el movimiento.
+  - Revisa: las pruebas del producto que esperen la salida del toast con tiempos fijos.
+- El botón de ícono de la cabecera de una tarjeta (`t-card-head`), como los ajustes de `OverviewCard` o el menú de una tarjeta con acciones, queda dentro de la tarjeta.
+  - Antes: subía 6 y se corría 10 hacia fuera, y su fondo al presionarlo se salía del contenido de la tarjeta.
+  - Después: su caja, la que pinta al presionarlo, empieza arriba y termina a la derecha del contenido; su ícono queda 10 más adentro y 6 más abajo.
+  - Revisa: las cabeceras de tarjeta del producto que alineaban algo con ese ícono.
+- El botón de ícono al final de una fila de datos (`t-dl-row`), como el que quita lo que se eligió, queda dentro de la fila.
+  - Antes: se corría 12 hacia fuera para que su ícono quedara en la columna de las flechas de las filas de enlace, y su fondo al presionarlo se salía de la fila.
+  - Después: su caja, la que pinta al presionarlo, termina en el borde del contenido de la fila; su ícono queda 12 más adentro que esas flechas.
+  - Revisa: las filas del producto que alineaban algo con ese ícono.
+- Los botones de ícono de `PubHead` (`t-pubhead`), el idioma y el historial, quedan dentro de la columna.
+  - Antes: se corrían 8 hacia fuera a cada lado para que sus íconos quedaran en la columna, y su fondo al presionarlos se salía.
+  - Después: su caja, la que pintan al presionarlos, empieza y termina en el borde de la columna; sus íconos quedan 8 más adentro.
+  - Revisa: lo que el producto alinee con esos íconos.
+- Las redes del pie de página (`.t-foot .social`) quedan dentro de su columna.
+  - Antes: se corrían 10 hacia fuera para que el primer ícono quedara en la columna, y su fondo al presionarlo se salía.
+  - Después: la caja del primero, la que pinta al presionarlo, empieza en el borde de la columna; los íconos quedan 10 más adentro.
+  - Revisa: lo que el producto alinee con esos íconos.
+- El pie ancho (`t-foot--wide`) en un teléfono.
+  - Antes: a 390 repartía sus columnas como en escritorio, partía el nombre y la frase casi letra por letra, cortaba el horario y encogía las redes a 24.
+  - Después: debajo de 1024 se apila como el pie de una columna; en escritorio no cambia.
+  - Revisa: nada, si el pie ancho solo se usaba en escritorio.
+
+### Breaking
+
+- `Toast.undoLabel` y `Toast.onundo`: un toast ya no lleva acción; solo confirma lo que la persona acaba de hacer.
+  - Antes: con `undoLabel` y `onundo` mostraba Deshacer como botón de texto y duraba 6 s.
+  - Después: no tiene botón y dura 4 s siempre. Lo que se quita de una lista o de una cuadrícula se deshace en su lugar, con `RemovedPlace`; lo que solo cambia se regresa con su mismo control.
+  - Revisa: cada toast del producto que pase `undoLabel` u `onundo`; pon `RemovedPlace` donde estaba lo quitado.
+- `ToastHelper.action` de `telar/testing`: el toast ya no tiene botón que tocar.
+  - Antes: `toast(page).action()` tocaba Deshacer.
+  - Después: no existe; `toast(page).gone()` espera a que se vaya solo.
+  - Revisa: las pruebas del producto que llamen `action()` de un toast; deshaz desde `RemovedPlace`.
+
+### Deprecated
+
+- `.t-opens>.t-line`: la tarjeta que abre campos con un interruptor arriba sigue funcionando; la reemplaza un grupo (`t-group`) con la línea del interruptor y, debajo, sus campos sueltos (`t-field`); se quita en v0.14.0.
+- `--motion-menu-in`: ninguna pieza lo usa y no tiene reemplazo; se quita en v0.14.0.
+- `--motion-menu-out`: ninguna pieza lo usa y no tiene reemplazo; se quita en v0.14.0.
+- `--move-menu`: ninguna pieza lo usa y no tiene reemplazo; se quita en v0.14.0.
+- `--motion-reveal`: ninguna pieza lo usa y no tiene reemplazo; se quita en v0.14.0.
+- `--move-hero`: ninguna pieza lo usa y no tiene reemplazo; se quita en v0.14.0.
+- `--motion-carousel`: ninguna pieza lo usa y no tiene reemplazo; se quita en v0.14.0.
+- `OnThisPage.previousLabel`: la barra ya no lleva flechas y no tiene reemplazo; se quita en v0.14.0.
+- `OnThisPage.nextLabel`: la barra ya no lleva flechas y no tiene reemplazo; se quita en v0.14.0.
+
 ## v0.12.2
 
 ### Added
@@ -84,9 +251,9 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: en reposo llevaba `--shadow-float` (`0 8px 24px`), que subía 16 px sobre su borde de arriba y llegaba a la barra de estado; en un iPhone, Safari tomaba de ahí su color y lo pintaba como una mancha difusa sobre el toast, con el borde de arriba borroso.
   - Después: lleva una línea de 1 px del color `--line`, en sus tres tonos y en claro y oscuro, y nada sube de su borde. Queda en el mismo lugar y se arrastra igual. `--shadow-float` sigue para la etiqueta de un botón de icono.
   - Revisa: si el producto le puso al toast una sombra propia que sube, quítala; si le puso un borde, que no se sume a la línea.
-- `telar/testing`: `opened()`, `shown()` y `open()` esperan a ver la pieza en el mismo lugar en dos cuadros seguidos que dibuja la página.
+- `telar/testing`: `opened()`, `shown()` y `open()` esperan a ver la pieza en el mismo lugar en seis cuadros seguidos que dibuja la página.
   - Antes: bastaban dos lecturas seguidas iguales, con 50 ms entre ellas. En una máquina lenta, como un CI, las dos podían caer dentro de un mismo cuadro y la ayuda regresaba antes de que la pieza se asentara: una hoja que crece quedaba a 24.0012 en vez de 24.
-  - Después: cuenta solo una lectura de un cuadro posterior, también con el reloj de la página detenido (`page.clock`). En una máquina rápida no cambia nada; en una lenta espera lo que tarde un cuadro más.
+  - Después: cuenta solo las lecturas de cuadros distintos, también con el reloj de la página detenido (`page.clock`), y pide seis: así espera también un cambio que la página empieza hasta cinco cuadros después, como el de una hoja que crece cuando llegan sus datos. Cada espera dura unos 250 ms más en una máquina rápida; en una lenta, lo que tarden seis cuadros.
   - Revisa: quita la pausa (`waitForTimeout`) que una prueba del producto haya puesto después de una de estas esperas para que la pieza terminara de asentarse.
 
 ### Breaking

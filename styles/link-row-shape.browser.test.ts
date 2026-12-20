@@ -129,13 +129,13 @@ for (const theme of behaviorThemes) {
 				await page.raw.waitForSelector(SROW(3));
 				expect(await lines(page)).toEqual([false, true, true]);
 				await page.raw.tap(ROW(2));
-				await page.raw.waitForTimeout(250);
+				await page.settled();
 				expect(await lines(page), 'after a tap on the second row').toEqual([false, true, true]);
 				await page.raw.tap(ROW(1));
-				await page.raw.waitForTimeout(250);
+				await page.settled();
 				expect(await lines(page), 'after a tap on the first row').toEqual([false, true, true]);
 				await page.raw.tap(SROW(2));
-				await page.raw.waitForTimeout(250);
+				await page.settled();
 				expect(await slines(page), 'after a tap on a row that sorts').toEqual([false, true, true]);
 			} finally {
 				await page.close();
@@ -162,9 +162,10 @@ for (const theme of behaviorThemes) {
 	});
 }
 
-for (const theme of behaviorThemes) {
-	describe(`the mark of a pressed sortable row (${theme})`, () => {
-		const open = (touch = false) => openFixture('SortableLinksFixture', { theme, touch, width: 360, height: 760, props: { plain: true } });
+// The page is also kept busy at each frame, as a loaded machine does: its transitions start late and its frames come far apart
+for (const [theme, busy] of behaviorThemes.flatMap((theme) => [0, 250].map((busy) => [theme, busy] as const))) {
+	describe(`the mark of a pressed sortable row (${theme}, page busy ${busy} ms)`, () => {
+		const open = (touch = false) => openFixture('SortableLinksFixture', { theme, touch, width: 360, height: 760, props: { plain: true }, busy });
 		const SROW = '.t-srow:nth-of-type(2)';
 		const LINK = `${SROW} .t-dl-row`;
 		const GRIP = `${SROW} .t-grip`;
@@ -198,15 +199,27 @@ for (const theme of behaviorThemes) {
 				},
 				[SROW, LINK, GRIP],
 			);
+		/** What the row and its link paint once the row paints `row` and its transition has ended: the state itself can come a frame after its event, and a transition starts a frame after the state. */
+		const seenAs = async (page: Page, row: string) => {
+			await expect
+				.poll(
+					async () => {
+						await page.settled();
+						return (await seen(page)).row;
+					},
+					// Only when to give up: each look takes the frames of a page that may be busy
+					{ timeout: 15_000 }
+				)
+				.toBe(row);
+			return seen(page);
+		};
 		const plainRadius = (page: Page) => page.raw.evaluate(() => getComputedStyle(document.querySelector('#links .t-dl-row')!).borderTopLeftRadius);
 
 		it('paints the 12 % on the whole row while its link looks pressed, grip included', async () => {
 			const page = await open();
 			try {
 				await page.evaluate(`document.querySelector('${LINK}').classList.add('is-active')`);
-				await page.raw.waitForTimeout(250);
-				const s = await seen(page);
-				expect(s.row).toBe(await paint(page, mark(12)));
+				const s = await seenAs(page, await paint(page, mark(12)));
 				expect(s.holdsGrip).toBe(true);
 				expect(s.radius).toBe(await plainRadius(page));
 				expect(s.link).toBe(CLEAR);
@@ -220,11 +233,9 @@ for (const theme of behaviorThemes) {
 			try {
 				await page.raw.hover(LINK);
 				await page.raw.mouse.down();
-				await page.raw.waitForTimeout(250);
-				const s = await seen(page);
+				const s = await seenAs(page, await paint(page, mark(12)));
 				await page.raw.mouse.move(1, 1);
 				await page.raw.mouse.up();
-				expect(s.row).toBe(await paint(page, mark(12)));
 				expect(s.holdsGrip).toBe(true);
 				expect(s.radius).toBe(await plainRadius(page));
 				expect(s.link).toBe(CLEAR);
@@ -238,15 +249,12 @@ for (const theme of behaviorThemes) {
 			const page = await open(true);
 			try {
 				await page.evaluate(`document.querySelector('${LINK}').classList.add('is-active')`);
-				await page.raw.waitForTimeout(250);
-				const s = await seen(page);
-				expect(s.row).toBe(await paint(page, mark(12)));
+				const s = await seenAs(page, await paint(page, mark(12)));
 				expect(s.holdsGrip).toBe(true);
 				expect(s.link).toBe(CLEAR);
 				await page.evaluate(`document.querySelector('${LINK}').classList.remove('is-active')`);
 				await page.raw.tap(LINK);
-				await page.raw.waitForTimeout(600);
-				const after = await seen(page);
+				const after = await seenAs(page, CLEAR);
 				expect([after.row, after.link, after.rowShadow]).toEqual([CLEAR, CLEAR, 'none']);
 			} finally {
 				await page.close();
@@ -257,9 +265,7 @@ for (const theme of behaviorThemes) {
 			const page = await open();
 			try {
 				await page.raw.hover(LINK);
-				await page.raw.waitForTimeout(250);
-				const s = await seen(page);
-				expect(s.row).toBe(await paint(page, mark(6)));
+				const s = await seenAs(page, await paint(page, mark(6)));
 				expect(s.holdsGrip).toBe(true);
 				expect(s.link).toBe(CLEAR);
 			} finally {
@@ -272,7 +278,7 @@ for (const theme of behaviorThemes) {
 			try {
 				await page.raw.keyboard.press('Shift');
 				await page.evaluate(`document.querySelector('${LINK}').focus({ focusVisible: true })`);
-				await page.raw.waitForTimeout(250);
+				await page.settled();
 				const s = await seen(page);
 				expect(s.rowShadow).not.toBe('none');
 				expect(s.linkShadow).toBe('none');

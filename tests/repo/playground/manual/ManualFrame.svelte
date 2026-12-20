@@ -1,10 +1,17 @@
+<script module lang="ts">
+	/** The `id` of the title of a page of the manual: its leaving brings the crumbs to the bar of the sections. */
+	export const PAGE_TITLE = 'page-title';
+</script>
+
 <script lang="ts">
 	import { untrack, type Snippet } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
+	import HoldMenu from '../../../../components/HoldMenu/HoldMenu.svelte';
 	import OnThisPage, { type PageSection } from '../../../../components/OnThisPage/OnThisPage.svelte';
 	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 	import Theme from '../../../../components/Theme/Theme.svelte';
 	import { icons } from '../icons';
+	import ManualFoot from './ManualFoot.svelte';
 	import ManualMenu from './ManualMenu.svelte';
 	import ManualSearch from './ManualSearch.svelte';
 	import { REPOSITORY } from './install';
@@ -17,8 +24,8 @@
 		version: string;
 		/** The page that is open; none when the address names a page that does not exist. */
 		current?: ManualPage;
-		/** `toc` draws the bar of "En esta página" where the page wants it (under its title) on a phone; on a wide screen it draws nothing, the frame keeps the rail. */
-		children: Snippet<[mode: 'light' | 'dark', view: 'light' | 'dark' | undefined, toc: Snippet]>;
+		/** `toc` draws the bar of "En esta página" where the page wants it (under its title), with the crumbs of the page; on a wide screen it goes beside the rail. */
+		children: Snippet<[mode: 'light' | 'dark', view: 'light' | 'dark' | undefined, toc: Snippet<[where?: string]>]>;
 	}
 
 	let { version, current, children }: Props = $props();
@@ -28,6 +35,12 @@
 	// The manual is compact under 720: it is the breakpoint of this site and not one of the system, which are 1024 and 1280
 	const narrow = new MediaQuery('max-width: 719px');
 	let menuOpen = $state(false);
+	// The menu opens at half height each time: a hand grows it to full, and that height ends when it closes
+	let menuSize = $state<'half' | 'full'>('half');
+	function openMenu() {
+		menuSize = 'half';
+		menuOpen = true;
+	}
 	$effect(() => {
 		if (!narrow.current) menuOpen = false;
 	});
@@ -58,9 +71,10 @@
 	<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>
 {/snippet}
 
-{#snippet tocRow()}
-	{#if !wide.current && sections.length}
-		<div class="tocrow"><OnThisPage {sections} label="En esta página" closeLabel="Cerrar" progress {position} previousLabel="Sección anterior" nextLabel="Sección siguiente" /></div>
+<!-- The bar of the sections goes in the column of the page at every size and only says where the page is: it opens nothing, and the rail is where a section is chosen. Once the title of the page has gone, it says its crumbs -->
+{#snippet tocRow(where?: string)}
+	{#if sections.length}
+		<div class="tocrow"><OnThisPage {sections} label="En esta página" closeLabel="Cerrar" progress {where} title={PAGE_TITLE} {position} /></div>
 	{/if}
 {/snippet}
 
@@ -77,10 +91,10 @@
 {/snippet}
 
 <Theme storageKey={THEME_KEY} bind:choice={theme.choice} {...theme.attrs} {@attach theme.canvas}>
-	<div class="dx" class:narrow={narrow.current} class:withrow={!wide.current}>
+	<div class="dx" class:narrow={narrow.current} class:withrow={sections.length > 0}>
 		<header class="t-topbar" class:t-topbar--compact={narrow.current}>
 			{#if narrow.current}
-				<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Menú" aria-haspopup="dialog" aria-expanded={menuOpen} onclick={() => (menuOpen = true)}>{@render icon(icons.menu)}</button>
+				<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Menú" aria-haspopup="dialog" aria-expanded={menuOpen} onclick={openMenu}>{@render icon(icons.menu)}</button>
 			{/if}
 			<a class="t-topbar-brand" href={address(home)}>Telar<span class="t-badge">v{version}</span></a>
 			{#if narrow.current}
@@ -98,13 +112,16 @@
 				<aside class="toc"><OnThisPage {sections} label="En esta página" closeLabel="Cerrar" /></aside>
 			{/if}
 		</div>
+		<!-- The footer closes the whole page, under the menu, the page and On this page, inside the same margins -->
+		<div class="foot"><ManualFoot view={theme.view} /></div>
 	</div>
 	<ManualSearch bind:open={searching} view={theme.view} {version} ontheme={() => theme.toggle()} />
 	{#if narrow.current}
-		<Sheet bind:open={menuOpen} size="full" title="Telar" closeLabel="Cerrar">
+		<Sheet bind:open={menuOpen} bind:size={menuSize} title="Telar" closeLabel="Cerrar">
 			<ManualMenu {current} view={theme.view} class="sheetmenu" />
 		</Sheet>
 	{/if}
+	<HoldMenu label="Enlace" openLabel="Abrir" copyLabel="Copiar enlace" shareLabel="Compartir" copiedLabel="Enlace copiado" copyFailedLabel="No se pudo copiar el enlace" />
 </Theme>
 
 <style>
@@ -145,7 +162,26 @@
 		display: grid;
 		grid-template-columns: 272px minmax(0, 1fr);
 		gap: 48px;
-		padding: 24px 24px 96px;
+		padding: 24px;
+	}
+	/* On a desktop the column of the menu is the box that scrolls, as high as the screen under the top bar, and it stays while the page
+	   goes by. Its right 8 are left to the scrollbar. Its rule is here, with the grid, and not in the menu: a style of its own would be one
+	   more file to ask for on every page */
+	.body > :global(.menu) {
+		position: sticky;
+		top: 88px;
+		align-self: start;
+		width: 272px;
+		height: calc(100dvh - 112px);
+		box-sizing: border-box;
+		padding-right: 8px;
+		overflow-y: auto;
+	}
+	.foot {
+		padding: 0 24px 24px;
+	}
+	.narrow .foot {
+		padding: 0 16px 16px;
 	}
 	.main {
 		min-width: 0;
@@ -170,7 +206,7 @@
 	.narrow .main :global(h3) {
 		scroll-margin-top: 136px;
 	}
-	/* The bar stays right under the top bar while the page goes by, so it always says where the person is; its list opens over the page */
+	/* The bar stays right under the top bar while the page goes by, so it always says where the person is */
 	.tocrow {
 		position: sticky;
 		top: 64px;
@@ -183,7 +219,7 @@
 	}
 	.narrow .body {
 		display: block;
-		padding: 0 16px 40px;
+		padding: 0 16px;
 	}
 	@media (min-width: 1024px) {
 		.body {

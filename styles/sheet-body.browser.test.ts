@@ -69,4 +69,19 @@ describe('scrolling body of a sheet', () => {
 			await page.close();
 		}
 	});
+
+	it('brings nothing into view in the room its body leaves at the end for what the screen hides of a sheet that moves', async () => {
+		const page = await openFixture('SheetFixture', phone);
+		try {
+			const room = await page.raw.evaluate(() => {
+				const sheet = document.querySelector('.t-sheet.t-sheet--stage') as HTMLElement;
+				sheet.style.setProperty('--sheet-pad', '200px');
+				const body = sheet.querySelector('.body') as HTMLElement;
+				return [getComputedStyle(body).paddingBottom, getComputedStyle(body).scrollPaddingBottom];
+			});
+			expect(room).toEqual(['200px', '200px']);
+		} finally {
+			await page.close();
+		}
+	});
 });

@@ -74,7 +74,7 @@ describe('Dialog', () => {
 		await tick();
 		expect(document.activeElement?.textContent).toBe('Cancel');
 		expect(buttons()[1].classList.contains('t-btn--destructive')).toBe(true);
-		expect(buttons()[0].classList.contains('t-btn--text')).toBe(true);
+		expect(buttons()[0].classList.contains('t-btn--secondary')).toBe(true);
 	});
 
 	it('starts the focus on the action when it is not destructive', async () => {

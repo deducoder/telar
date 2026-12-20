@@ -1,3 +1,14 @@
+<script lang="ts">
+	import Notice from '../../../../../../components/Notice/Notice.svelte';
+
+	// A notice that does something in the page, like asking for a permission, waits while it does it.
+	let waiting = $state(false);
+	function ask() {
+		waiting = true;
+		setTimeout(() => (waiting = false), 2000);
+	}
+</script>
+
 <div style="display:flex;flex-direction:column;gap:8px">
 	<div class="t-notice t-notice--info">
 		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true">
@@ -34,4 +45,5 @@
 			</svg>
 		</span>
 	</a>
+	<Notice tone="info" title="Activa las notificaciones" text="Te avisamos cuando tu pedido esté listo." onactivate={ask} busy={waiting} />
 </div>

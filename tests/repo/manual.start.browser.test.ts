@@ -21,7 +21,7 @@ describe('the home of the manual (TELAR-277)', () => {
 			);
 			expect(topics.map(([title]) => title)).toEqual(['Origin', 'Purpose', 'Install', 'Use']);
 			const [origin, purpose, install, use] = topics.map(([, told]) => told);
-			expect(origin).toContain('telar de cintura');
+			expect(origin).toContain('la urdimbre');
 			expect(purpose).toContain('Telar reúne las piezas y reglas ya decididas');
 			expect(install).toContain('Telar se instala por tag de Git');
 			expect(use).toContain('@import "telar/telar.css";');

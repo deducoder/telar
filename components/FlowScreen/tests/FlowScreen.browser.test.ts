@@ -30,6 +30,23 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('keeps the link under the last field to its text, 8 below the field, with the fields loose or in a form', async () => {
+			const place = async (props: Record<string, string>) => {
+				const page = await openFixture('FlowFixture', { theme, props, ...phone });
+				try {
+					const [title, field, link, content] = await Promise.all(['#title', '#field', '#forgot', '.t-flow-content'].map((one) => page.rect(one)));
+					return { title: Math.round(title.top), field: Math.round(field.top), gap: Math.round(link.top - field.bottom), left: Math.round(link.left - content.left), narrow: link.width < content.width - 40 };
+				} finally {
+					await page.close();
+				}
+			};
+			const loose = await place({ link: 'yes' });
+			const inForm = await place({ form: 'yes' });
+			expect(loose.gap).toBe(8);
+			expect(loose.narrow).toBe(true);
+			expect(inForm).toEqual(loose);
+		});
+
 		for (const [line, at] of [['high', 112], ['mid', 176], ['short', 240]] as const) {
 			it(`starts the title on line ${at} in every variant of a ${line} screen`, async () => {
 				const tops: number[] = [];

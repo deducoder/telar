@@ -56,6 +56,17 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "text-button-placement",
+			level: 2,
+			title: "Text button placement",
+			blocks: [
+				{ type: 'text', text: "Un botón de texto va donde dice sobre qué actúa. Alineado, con <code>t-btn--flush</code>: su caja, la que pinta al presionarlo, empieza donde empieza el texto, y el toque mide 44; su letra o su ícono quedan adentro, nunca su fondo afuera. Centrado, con <code>t-btn--center</code>, en un bloque o en una columna." },
+				{ type: 'demo', id: "text-button-aligned", piece: "Button", caption: "Alineado: actúa sobre la dirección de arriba." },
+				{ type: 'demo', id: "text-button-centered", piece: "Button", caption: "Centrado: va solo al final y actúa sobre todo el detalle." },
+				{ type: 'rules', items: ["Si actúa sobre lo que tiene arriba, se alinea con ese texto: «Ver ubicación» bajo una dirección, «Quitar» bajo el campo que quita.", "Si va solo al final y actúa sobre toda la pantalla, va centrado, como la acción de cierre de una hoja.", "Nunca la letra corrida hacia dentro del texto sobre el que actúa.", "Nunca un botón de texto suelto alineado a la izquierda al final de una pantalla."] },
+			]
+		},
+		{
 			id: "icon-button",
 			level: 2,
 			title: "Icon button",
@@ -116,13 +127,13 @@ export const docs: Docs = {
 			level: 2,
 			title: "Decision pair",
 			blocks: [
-				{ type: 'text', text: "Dos respuestas que pesan lo mismo cierran una hoja o una pantalla de flujo (<code>t-decide</code>): primero la otra respuesta y al final el siguiente paso. Van lado a lado en columnas iguales, a 8, mientras cada etiqueta con 16 de cada lado cabe en media fila; si alguna no cabe, se apilan a todo el ancho con el siguiente paso arriba. Lo decide lo que dice cada botón, no el ancho de la pantalla. Una sola respuesta ocupa toda la fila." },
+				{ type: 'text', text: "Dos respuestas que pesan lo mismo cierran una hoja o una pantalla de flujo (<code>t-decide</code>): primero la otra respuesta, como secundaria con su contorno, y al final el siguiente paso, como primaria, o destructiva si quita algo. Van lado a lado en columnas iguales, a 8, mientras cada etiqueta con 16 de cada lado cabe en media fila; si alguna no cabe, se apilan a todo el ancho con el siguiente paso arriba. Lo decide lo que dice cada botón, no el ancho de la pantalla. Una sola respuesta ocupa toda la fila." },
 				{ type: 'demo', id: "decision-pair", piece: "Button" },
 				{ type: 'text', text: "En una hoja de detalle, el par cierra el contenido y se desplaza con él; nada queda fijo abajo." },
 				{ type: 'demo', id: "decision-pair-in-a-sheet", piece: "Button", screen: 420 },
 				{ type: 'text', text: "En una pantalla de flujo, el par va en la zona de abajo, en el lugar de la acción principal." },
 				{ type: 'demo', id: "decision-pair-in-a-flow", piece: "FlowScreen", flush: true },
-				{ type: 'rules', items: ["Dos botones juntos como respuestas de una decisión miden lo mismo, sea cual sea su jerarquía: primaria con secundaria o con terciaria, lado a lado o apiladas, y su fondo al pasar o tocar también.", "Nunca la principal a todo el ancho y la de texto debajo del ancho de su etiqueta: se leen como dos importancias y no como dos respuestas.", "Se apilan por lo que dicen sus botones, nunca por un ancho de pantalla."] },
+				{ type: 'rules', items: ["Las respuestas de una decisión son una primaria, o destructiva, y una secundaria: así se ven igual lado a lado y apiladas, miden lo mismo, también su fondo al pasar o tocar, y la otra respuesta nunca se lee como una salida.", "Nunca la principal a todo el ancho y la de texto debajo del ancho de su etiqueta: se leen como dos importancias y no como dos respuestas.", "Se apilan por lo que dicen sus botones, nunca por un ancho de pantalla.", "Not this: posponer o saltar («Ahora no», «Hacerlo después») no es una respuesta del par. Va como botón de texto centrado (<code>t-btn--center</code>) debajo de una sola primaria."] },
 			]
 		},
 		{
@@ -132,7 +143,9 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Navega a otro lugar; no hace una acción. Si cambia datos, es un botón. Un solo enlace, y el contexto decide la línea: suelto (su propia línea, una fila, un pie) va en acento y la línea aparece en hover; dentro de un párrafo (<code>d-link--inline</code>) va en el color del texto con la línea al 40 % y toma el acento en hover." },
 				{ type: 'demo', id: "link", piece: "Link" },
-				{ type: 'text', text: "<b>Al mantenerlo presionado.</b> Si no lleva a otra dirección, es un botón. Un control de la app (botones y botones de ícono, pestañas, navegación, índice, filas de ajustes, seguimiento, avisos con acción y opciones de menú) no abre el menú del navegador. Lo que se querría copiar, compartir o abrir aparte lo conserva: un enlace de texto, del pie o a una sección, la fila o tarjeta de un elemento, y un teléfono, correo o dirección web con forma de botón de texto. Para cambiar un enlace, <code>data-hold=\"menu\"</code> lo conserva y <code>data-hold=\"none\"</code> lo quita; en un componente es la propiedad <code>hold</code>." },
+				{ type: 'text', text: "<b>Al mantenerlo presionado.</b> Si no lleva a otra dirección, es un botón. Ningún enlace abre el menú del navegador: ni un control ni un enlace a otra pantalla de la app, y tampoco una pieza con forma o un enlace de texto que sale de la app, como uno a otro sitio, a un teléfono o a un correo. Lo que el iPhone marca al mantenerlo son los renglones de su texto con sus propias esquinas, y su vista previa no es de Telar. En su lugar, lo que sale de la app abre el menú de Telar al mantenerlo con el dedo (<code>HoldMenu</code>, una sola vez en la raíz de la app): la pieza se queda presionada y junto a ella salen Abrir, Copiar enlace y Compartir; un toque fuera solo lo cierra." },
+				{ type: 'demo', id: "link-held", piece: "Link", caption: "En el teléfono, mantén presionada la fila o el enlace." },
+				{ type: 'text', text: "Lo que se tenga que copiar o compartir de algo que no es un enlace se ofrece con un botón. Para cambiar un enlace, <code>data-hold=\"menu\"</code> lo conserva y <code>data-hold=\"none\"</code> lo quita; en un componente es la propiedad <code>hold</code>." },
 			]
 		},
 		{
@@ -148,5 +161,5 @@ export const docs: Docs = {
 		},
 	],
 	which: { head: ["Need", "Use", "Not"], rows: [["La acción que completa la pantalla", "Primary, una sola por pantalla", "Dos primarias juntas"], ["Una acción de apoyo que se ve sin competir con la principal", "Tonal", "Una segunda primaria"], ["Una salida o alternativa a la principal", "Secondary", "Primary en gris"], ["Una acción menor o repetida en una lista", "Tertiary (Text o icono sin relleno) o Small", "Primary en cada fila"], ["Quitar algo", "Text danger que abre una confirmación; Destructive dentro de ella", "Destructive suelto en la pantalla"], ["Ir a otra página", "Link", "Botón que solo navega"], ["Crear desde una lista larga", "Crear en la cabecera, a la izquierda de la pastilla", "Floating action, obsoleto"], ["La acción principal de una pantalla pública", "Bottom action, fija al pie", "Un botón propio al final del contenido"], ["Agregar a una lista o a un grupo que crece", "Add button, centrado debajo", "Una secundaria a todo el ancho"]] },
-	rules: ["Una pantalla tiene una sola primaria: es su camino principal (One main path).", "La etiqueta es un verbo con lo que hace: Guardar, Crear, Eliminar. Nada de \"Aceptar\" o \"Sí\".", "Dos botones juntos como respuestas de una decisión son el par de decisiones: la primaria a la derecha y arriba cuando se apilan.", "Un botón desactivado explica por qué cerca de él; si no se puede explicar, mejor no mostrarlo.", "El botón flotante, obsoleto desde v0.11.0, es el único botón con sombra fuera de una barra: sube porque tapa la lista.", "Un enlace dentro de texto corrido siempre lleva su línea: el acento no llega a 3:1 contra el texto en ningún acento y modo (WCAG 1.4.1). Suelto la omite porque su posición ya dice que es un enlace."]
+	rules: ["Una pantalla tiene una sola primaria: es su camino principal (One main path).", "La etiqueta es un verbo con lo que hace: Guardar, Crear, Eliminar. Nada de \"Aceptar\" o \"Sí\".", "Un botón nombra solo la acción cuando su título, su sección o su fila ya nombran sobre qué actúa: «Quitar» en una sección de turnos, no «Quitar turno»; «Agregar» en la página de productos, no «Agregar nuevo producto». El nombre que oye un lector de pantalla sí dice sobre qué actúa (<code>aria-label=\"Quitar turno de la mañana\"</code>). Un botón que queda solo, lejos de lo que nombra, sí lo dice en pantalla.", "Al borde de un bloque, lo que se alinea con el borde es la caja del botón, la que pinta al presionarlo o al pasar el puntero, nunca su letra o su ícono: su fondo nunca se sale del bloque. Sí: «Quitar» con su caja en el borde del campo y su letra adentro. No: la letra en el borde y el fondo afuera.", "Dos botones juntos como respuestas de una decisión son el par de decisiones: una secundaria y una primaria, la primaria a la derecha y arriba cuando se apilan.", "Un botón desactivado explica por qué cerca de él; si no se puede explicar, mejor no mostrarlo.", "El botón flotante, obsoleto desde v0.11.0, es el único botón con sombra fuera de una barra: sube porque tapa la lista.", "Un enlace dentro de texto corrido siempre lleva su línea: el acento no llega a 3:1 contra el texto en ningún acento y modo (WCAG 1.4.1). Suelto la omite porque su posición ya dice que es un enlace."]
 };

@@ -6,7 +6,7 @@ afterAll(closeHarness);
 describe('the held state of a toast', () => {
 	for (const theme of behaviorThemes) {
 		it(`tints the toast with 12 % of --state-to, the pressed of 05 Interaction states, and keeps its tone (${theme})`, async () => {
-			const page = await openFixture('ToastActionFixture', { theme, width: 360, height: 400 });
+			const page = await openFixture('ToastPillFixture', { theme, width: 390, height: 400 });
 			try {
 				const rest = await page.style('.t-toast', ['backgroundImage', 'backgroundColor']);
 				expect(rest.backgroundImage).toBe('none');

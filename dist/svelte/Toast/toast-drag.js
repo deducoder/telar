@@ -18,7 +18,28 @@ export function upwardSpeed(trail, y, now) {
         return 0;
     return (first.y - y) / Math.max(now - Math.max(first.at, now - SPEED_WINDOW), 1);
 }
+/** How far a toast goes for each px the finger goes up: half, so it is still on the screen to be seen leaving when it is let go (07c Toast, Gestures). */
+export const FOLLOW = 0.5;
+/** How far up the finger goes for the toast to be as faint as it gets while it is held, in px (07c Toast, Motion). */
+export const FAINT_DISTANCE = 96;
+/** How much farther up a toast goes while it leaves from where it was let go, in px. */
+export const LAST_RISE = 8;
+/** How a toast is drawn while a finger has taken it up `p` of the way (0 none, 1 all of it): fainter, to 50 %, all of it, and never smaller: text is not scaled (12 Motion). */
+export function faint(p) {
+    return 1 - 0.5 * p;
+}
 /** Whether letting go of a toast that was dragged `dy` px (up is negative) at `speed` px/ms upward takes it away. */
 export function leaves(dy, speed) {
     return dy <= -DISMISS_DISTANCE || (dy < 0 && speed > CLOSE_SPEED);
+}
+/** The circle a toast is born from and folds back into, in px (07c Toast, Motion). */
+const CIRCLE = 48;
+/**
+ * How a toast `width` px wide, whose icon has its center `icon` px from its left edge, is drawn folded by `p` (0 open, 1 its circle
+ * of 48): how far each half of its circle (`t-toast-end`) goes toward its center, and how far its icon goes toward that center;
+ * the stretch between the halves (`t-toast-mid`) narrows by `p` itself. Only transforms: its box keeps its size, so what is around
+ * it never moves.
+ */
+export function fold(width, icon, p) {
+    return { end: ((width - CIRCLE) / 2) * p, shift: (width / 2 - icon) * p };
 }
