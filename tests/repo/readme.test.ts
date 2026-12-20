@@ -929,3 +929,13 @@ describe('the busy button entry', () => {
 		expect(text).not.toMatch(/pulsa en opacidad/);
 	});
 });
+
+describe('README says how a list of contents draws the name of a group and its pages', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says the name of a group is smaller with more air above, and its pages go one step further in than it', () => {
+		expect(text).toContain('cada familia lleva su etiqueta (`t-contents-group`, 12/16, 500 y gris, con 16 arriba) dentro del nivel');
+		expect(text).toContain('y sus páginas entran 12 más que ella, con la píldora de la abierta; un nivel sin etiqueta deja sus páginas donde estaban');
+		expect(text).not.toContain('`t-contents-group`, 13 y gris');
+	});
+});

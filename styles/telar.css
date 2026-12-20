@@ -1598,7 +1598,10 @@ div.t-contents-head{cursor:auto;padding:0 6px 0 0}
 .t-contents-fold:is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
 :is(.t-contents-head,.t-contents-fold):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:-1.5px}
 .t-contents-level{display:flex;flex-direction:column;gap:2px;margin:2px 0 8px 12px;padding-left:8px;border-left:1px solid var(--line)}
-.t-contents-group{display:block;padding:12px 12px 4px;font:500 13px/18px var(--font-text);color:var(--text-muted)}
+/* The name of a group is smaller than a page, with more air above it, and its pages go one step (12) further in than it, the pill of the
+   open page with them; a level with no group keeps its pages where they were */
+.t-contents-group{display:block;padding:16px 12px 4px;font:500 12px/16px var(--font-text);color:var(--text-muted)}
+.t-contents-group~a{margin-left:12px}
 .t-toc{display:flex;flex-direction:column;gap:2px}
 .t-toc-h{font:500 13px/18px var(--font-text);color:var(--text-muted);margin-bottom:8px}
 .t-toc a{display:block;padding:6px 12px;border-left:2px solid var(--line);color:var(--text-muted);text-decoration:none;font:400 14px/20px var(--font-text)}
