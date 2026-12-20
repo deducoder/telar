@@ -1,7 +1,10 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
+import { atRest, closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser/harness';
 
 afterAll(closeHarness);
+
+/** The most a test of a page kept busy may take: each look waits for frames that a busy page draws far apart. */
+const LOADED = 120_000;
 
 const paint = (value: string, prop: string) =>
 	`(() => { const e = document.createElement('i'); e.style.${prop} = '${value}'; document.querySelector('.telar').append(e); const c = getComputedStyle(e).${prop}; e.remove(); return c; })()`;
@@ -135,8 +138,9 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('presses a card whole: a touch anywhere but its add opens its item, and the whole card shows its pressed state', async () => {
-			const page = await openFixture('SellFixture', { theme, width: 390, height: 844, touch: true });
+		// The page is also kept busy at each frame, as a loaded machine does: its transitions start late
+		it.each([0, 250])('presses a card whole: a touch anywhere but its add opens its item, and the whole card shows its pressed state (page busy %i ms)', { timeout: LOADED }, async (busy) => {
+			const page = await openFixture('SellFixture', { theme, width: 390, height: 844, touch: true, busy });
 			try {
 				await page.raw.locator('#l2').scrollIntoViewIfNeeded();
 				const card = await page.rect('#l2');
@@ -145,21 +149,23 @@ for (const theme of behaviorThemes) {
 				await page.raw.touchscreen.tap(card.left + 16, add.top + add.height / 2);
 				await expect.poll(() => page.evaluate<string>('location.hash')).toBe('#p2');
 				const fill = () => page.evaluate<string>(`getComputedStyle(document.querySelector('#l2')).backgroundColor`);
+				// The state of a press comes a frame after the press and its transition starts a frame later: what is read is the end of it
+				const settledFill = async () => {
+					await page.raw.waitForFunction(atRest);
+					return fill();
+				};
 				const rest = await fill();
+				const want = await page.evaluate<string>(`(() => { const e = document.querySelector('.telar').appendChild(document.createElement('i')); e.style.cssText = 'display:block;background:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))'; const c = getComputedStyle(e).backgroundColor; e.remove(); return c; })()`);
+				expect(want).not.toBe(rest);
 				await page.raw.mouse.move(card.left + 16, add.top + add.height / 2);
 				await page.raw.mouse.down();
-				await page.raw.waitForTimeout(250);
-				const pressed = await fill();
+				await expect.poll(settledFill, { timeout: 15_000 }).toBe(want);
 				await page.raw.mouse.up();
-				const want = await page.evaluate<string>(`(() => { const e = document.querySelector('.telar').appendChild(document.createElement('i')); e.style.cssText = 'display:block;background:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))'; const c = getComputedStyle(e).backgroundColor; e.remove(); return c; })()`);
-				expect(pressed).not.toBe(rest);
-				expect(pressed).toBe(want);
 				// From its photo too, which leads to the same item
 				const photo = await page.rect('#l2 a.t-card-ph');
 				await page.raw.mouse.move(photo.left + photo.width / 2, photo.top + photo.height / 2);
 				await page.raw.mouse.down();
-				await page.raw.waitForTimeout(250);
-				expect(await fill()).toBe(want);
+				await expect.poll(settledFill, { timeout: 15_000 }).toBe(want);
 				await page.raw.mouse.up();
 			} finally {
 				await page.close();
