@@ -15,7 +15,10 @@ El código se agrupa en tres dominios con dependencia en una sola dirección: `c
 - `components`, domain, `components/`
 - `package`, technical, `package.json`
 - `docs`, technical, `README.md`
-- `repo`, technical, `tests/repo/`
+- `manual`, technical, `tests/playground/`
+- `harness`, technical, `tests/browser/`
+- `visual`, technical, `tests/visual/`
+- `guard`, technical, `tests/guard/`
 - `testing`, technical, `testing/`
 - `check`, technical, `check/`
 
