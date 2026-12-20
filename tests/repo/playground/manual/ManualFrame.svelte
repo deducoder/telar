@@ -35,6 +35,12 @@
 	// The manual is compact under 720: it is the breakpoint of this site and not one of the system, which are 1024 and 1280
 	const narrow = new MediaQuery('max-width: 719px');
 	let menuOpen = $state(false);
+	// The menu opens at half height each time: a hand grows it to full, and that height ends when it closes
+	let menuSize = $state<'half' | 'full'>('half');
+	function openMenu() {
+		menuSize = 'half';
+		menuOpen = true;
+	}
 	$effect(() => {
 		if (!narrow.current) menuOpen = false;
 	});
@@ -88,7 +94,7 @@
 	<div class="dx" class:narrow={narrow.current} class:withrow={sections.length > 0}>
 		<header class="t-topbar" class:t-topbar--compact={narrow.current}>
 			{#if narrow.current}
-				<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Menú" aria-haspopup="dialog" aria-expanded={menuOpen} onclick={() => (menuOpen = true)}>{@render icon(icons.menu)}</button>
+				<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Menú" aria-haspopup="dialog" aria-expanded={menuOpen} onclick={openMenu}>{@render icon(icons.menu)}</button>
 			{/if}
 			<a class="t-topbar-brand" href={address(home)}>Telar<span class="t-badge">v{version}</span></a>
 			{#if narrow.current}
@@ -111,7 +117,7 @@
 	</div>
 	<ManualSearch bind:open={searching} view={theme.view} {version} ontheme={() => theme.toggle()} />
 	{#if narrow.current}
-		<Sheet bind:open={menuOpen} size="full" title="Telar" closeLabel="Cerrar">
+		<Sheet bind:open={menuOpen} bind:size={menuSize} title="Telar" closeLabel="Cerrar">
 			<ManualMenu {current} view={theme.view} class="sheetmenu" />
 		</Sheet>
 	{/if}

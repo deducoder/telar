@@ -15,6 +15,9 @@ const familiesOf = {
 
 afterAll(closeHarness);
 
+// What a sheet plays when it opens or moves has ended
+const settle = (raw: Page) => raw.waitForFunction(() => Array.from(document.querySelectorAll('.t-sheet')).every((s) => s.getAnimations().length === 0));
+
 describe('the address of a page of the manual', () => {
 	it('opens the page the address names, and the same address opened again arrives at the same page', async () => {
 		const page = await openManual('components/selection', { width: 1440, height: 900 });
@@ -136,21 +139,97 @@ describe('the compact bar and the menu as a sheet, under 720', () => {
 		}
 	}, 60000);
 
-	it('opens the menu as a full sheet named Telar with a tap, the open page marked, and closes it with its cross', async () => {
+	it('opens the menu as a sheet at half height named Telar with a tap, the open page marked and in view, and closes it with its cross', async () => {
+		for (const [path, title] of [
+			['components/selection', 'Selection'],
+			['foundations/brand-palette', 'Brand palette'],
+			['components/on-this-page', 'On this page']
+		] as const) {
+			const page = await openManual(path, { width: 390, height: 844, touch: true });
+			try {
+				// A page can show lists of contents of its own: the menu is the one the sheet adds
+				const lists = await page.raw.locator('nav.t-contents').count();
+				await page.raw.locator('button[aria-label="Menú"]').tap();
+				const sheet = page.raw.locator('.t-sheet');
+				await sheet.waitFor();
+				await settle(page.raw);
+				// A sheet at half height (not `t-sheet--full`: its top a third down the screen), named Telar, with its cross
+				expect(await sheet.evaluate((node) => [node.classList.contains('t-sheet--full'), Math.round(node.getBoundingClientRect().top) === Math.round(innerHeight / 3), node.getAttribute('aria-label'), node.querySelector('h4')?.textContent]), path).toEqual([false, true, 'Telar', 'Telar']);
+				const menu = sheet.locator('nav.t-contents[aria-label="Documentación"]');
+				expect(await menu.locator('a').count(), path).toBeGreaterThan(20);
+				expect(await menu.locator('.t-contents-group').allTextContents(), path).toEqual([...familiesOf.Foundations, ...familiesOf.Components]);
+				expect(await menu.locator('a[aria-current="page"]').allTextContents(), path).toEqual([title]);
+				// The open page is in the part of the sheet the screen shows, between the top of the sheet and the bottom of the screen
+				const [sheetTop, box, screen] = await sheet.evaluate((node) => {
+					const current = node.querySelector('a[aria-current="page"]')!.getBoundingClientRect();
+					return [node.getBoundingClientRect().top, { top: current.top, bottom: current.bottom }, innerHeight];
+				});
+				expect(box.top, path).toBeGreaterThanOrEqual(sheetTop);
+				expect(box.bottom, path).toBeLessThanOrEqual(screen);
+				await sheet.locator('button[aria-label="Cerrar"]').tap();
+				await sheet.waitFor({ state: 'detached' });
+				expect(await page.raw.locator('nav.t-contents').count(), path).toBe(lists);
+			} finally {
+				await page.close();
+			}
+		}
+	}, 120000);
+
+	it('grows the sheet of the menu to full when its head is dragged up, and closes it when it is dragged down from half', async () => {
 		const page = await openManual('components/selection', { width: 390, height: 844, touch: true });
 		try {
+			const top = () => page.raw.evaluate(() => Math.round(document.querySelector('.t-sheet')!.getBoundingClientRect().top));
+			const head = async () => {
+				const box = (await page.raw.locator('.t-sheet-head h4').boundingBox())!;
+				return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+			};
+			const drag = async (by: number) => {
+				const from = await head();
+				const finger = await page.finger();
+				await finger.down(from);
+				for (const step of [0.25, 0.5, 0.75, 1]) await finger.move({ x: from.x, y: from.y + by * step });
+				await finger.up();
+				await settle(page.raw);
+			};
 			await page.raw.locator('button[aria-label="Menú"]').tap();
-			const sheet = page.raw.locator('.t-sheet');
-			await sheet.waitFor();
-			// A full sheet (`t-sheet--full`, 24 under the top of the screen), named Telar, with its cross
-			expect(await sheet.evaluate((node) => [node.classList.contains('t-sheet--full'), Math.round(node.getBoundingClientRect().height), node.getAttribute('aria-label'), node.querySelector('h4')?.textContent])).toEqual([true, 844 - 24, 'Telar', 'Telar']);
-			const menu = sheet.locator('nav.t-contents[aria-label="Documentación"]');
-			expect(await menu.locator('a').count()).toBeGreaterThan(20);
-			expect(await menu.locator('.t-contents-group').allTextContents()).toEqual([...familiesOf.Foundations, ...familiesOf.Components]);
-			expect(await menu.locator('a[aria-current="page"]').allTextContents()).toEqual(['Selection']);
-			await sheet.locator('button[aria-label="Cerrar"]').tap();
-			await sheet.waitFor({ state: 'detached' });
+			await page.raw.locator('.t-sheet').waitFor();
+			await settle(page.raw);
+			await drag(-300);
+			expect(await top()).toBe(24);
+			await page.raw.locator('.t-sheet button[aria-label="Cerrar"]').tap();
+			await page.raw.locator('.t-sheet').waitFor({ state: 'detached' });
+			await page.raw.locator('button[aria-label="Menú"]').tap();
+			await page.raw.locator('.t-sheet').waitFor();
+			await settle(page.raw);
+			expect(await top()).toBe(await page.raw.evaluate(() => Math.round(innerHeight / 3)));
+			await drag(300);
+			await page.raw.locator('.t-sheet').waitFor({ state: 'detached' });
 			expect(await page.raw.locator('nav.t-contents').count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('keeps the sticky heads of the menu clear while it scrolls at half height: nothing shows above them', async () => {
+		const page = await openManual('start', { width: 390, height: 844, touch: true });
+		try {
+			await page.raw.locator('button[aria-label="Menú"]').tap();
+			await page.raw.locator('.t-sheet').waitFor();
+			await settle(page.raw);
+			const seen = await page.raw.evaluate(async () => {
+				const sheet = document.querySelector<HTMLElement>('.t-sheet')!;
+				const body = sheet.querySelector<HTMLElement>('.body')!;
+				const head = [...sheet.querySelectorAll<HTMLElement>('.t-contents-head')].find((one) => one.textContent!.includes('Foundations'))!;
+				const natural = head.getBoundingClientRect().top - body.getBoundingClientRect().top;
+				body.scrollTop = natural + 200;
+				await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+				return { top: sheet.getBoundingClientRect().top, scrolled: body.scrollTop, gap: head.getBoundingClientRect().top - body.getBoundingClientRect().top };
+			});
+			// At half height, on a whole pixel
+			expect(seen.top).toBe(Math.round(844 / 3));
+			expect(seen.scrolled).toBeGreaterThan(200);
+			// The head of Foundations stuck to the very top of the body that scrolls
+			expect(seen.gap).toBe(0);
 		} finally {
 			await page.close();
 		}
