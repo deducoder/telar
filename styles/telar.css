@@ -682,7 +682,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-sheet>.grab{align-self:center;width:36px;height:4px;border-radius:999px;background:var(--line);margin:-6px 0 -4px;flex:none}
 .t-sheet--full{top:24px}
 /* A sheet on a phone: as tall as an expanded one, and medium is the same sheet sitting lower (only transform moves it). The body leaves room for what the screen hides. */
-.t-sheet--stage{--sheet-medium:calc(33.333dvh - 24px);top:auto;height:calc(100dvh - 24px)}
+.t-sheet--stage{--sheet-medium:calc(round(100dvh / 3, 1px) - 24px);top:auto;height:calc(100dvh - 24px)}
 .t-sheet--stage>.body,.t-sheet--stage>form>.body{padding-bottom:var(--sheet-pad,0px)}
 .t-sheet>.body,.t-sheet>form>.body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px;margin-inline:-16px;padding-inline:16px;margin-top:-4px}
 /* The body cuts what leaves it, so it keeps room for the focus outline of its first piece (3.5 out): a space of 4 before it, taken back

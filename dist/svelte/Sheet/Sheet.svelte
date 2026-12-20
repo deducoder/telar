@@ -370,7 +370,8 @@
 	// How far down it sits, in px, while a hand holds it.
 	let shift = $state<number>();
 	let drag: { startY: number; startAt: number; fromBody: boolean; base: number; target: HTMLElement; pointer: number; captured: boolean } | undefined;
-	const mediumShift = () => window.innerHeight / 3 - EXTENDED_TOP;
+	// A whole pixel: on a fraction, Safari of an iPhone draws what sticks to the top of the body a sliver apart from what scrolls under it.
+	const mediumShift = () => Math.round(window.innerHeight / 3) - EXTENDED_TOP;
 	const level = $derived(section ? sections.under : size);
 
 	$effect(() => {
