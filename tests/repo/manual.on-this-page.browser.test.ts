@@ -10,7 +10,8 @@ describe('the page of OnThisPage in the manual', () => {
 			try {
 				expect(await page.raw.textContent('h1')).toBe('On this page');
 				const text = (await page.raw.textContent('main'))!;
-				for (const said of ['progress', 'rail', 'previousLabel', 'nextLabel', 'position', 'Rules']) expect(text, said).toContain(said);
+				for (const said of ['progress', 'position', 'where', 'Rules']) expect(text, said).toContain(said);
+				for (const gone of ['rail', 'previousLabel', 'nextLabel']) expect(text, gone).not.toContain(gone);
 				// What a cell of a table says is text: no tag of it is read as words
 				expect(await page.raw.$$eval('main td', (cells) => cells.filter((cell) => !cell.closest('[data-demo]') && /<\/?\w+>/.test(cell.textContent!)).map((cell) => cell.textContent))).toEqual([]);
 				const demo = page.raw.locator('[data-demo="bar"]');
@@ -18,8 +19,10 @@ describe('the page of OnThisPage in the manual', () => {
 				const says = (position: string) => page.raw.waitForFunction((expected) => document.querySelector('[data-demo="bar"] .t-tocbar small')?.textContent === expected, position);
 				await says('1 de 5');
 				const stood = await page.raw.evaluate(() => window.scrollY);
+				// The bar only says where the box is: a tap opens nothing, and the box going down moves it
 				await demo.locator('.t-tocbar-name').click();
-				await page.raw.locator('.t-sheet nav a').nth(3).click();
+				expect(await page.raw.locator('.t-sheet').count()).toBe(0);
+				await demo.locator('#ejemplo-reglas').evaluate((heading) => heading.closest('.text')!.scrollTo({ top: (heading as HTMLElement).offsetTop - (heading.closest('.text') as HTMLElement).offsetTop, behavior: 'instant' }));
 				await says('4 de 5');
 				// The example moves inside its own box: the page of the manual stays
 				expect(await page.raw.evaluate(() => window.scrollY)).toBe(stood);

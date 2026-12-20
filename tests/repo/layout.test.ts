@@ -48,6 +48,19 @@ describe('Drawer, which was never released, is not in Telar', () => {
 	});
 });
 
+describe('OnThisPage has no rail, which was never released', () => {
+	const read = (path: string) => readFileSync(join(root, path), 'utf8');
+
+	it('does not take it, in its source or in its build', () => {
+		for (const path of ['components/OnThisPage/OnThisPage.svelte', 'dist/svelte/OnThisPage/OnThisPage.svelte.d.ts']) expect(read(path), path).not.toMatch(/^\s*rail\?:/m);
+	});
+
+	it('names it nowhere in the CHANGELOG, its README, its section of the README or the manual', () => {
+		const section = read('README.md').split('### OnThisPage')[1].split(/\n##+ /)[0];
+		for (const [path, text] of [['CHANGELOG.md', read('CHANGELOG.md')], ['components/OnThisPage/README.md', read('components/OnThisPage/README.md')], ['README.md ### OnThisPage', section], ['docs/on-this-page.ts', read('tests/repo/playground/manual/docs/on-this-page.ts')]]) expect(text, path).not.toMatch(/`rail`|<code>rail<\/code>/);
+	});
+});
+
 describe('components/shared keeps what several components use', () => {
 	it('holds every public helper, the ones for every component and every one that several files use, and no other', () => {
 		expect(helpersOutOfPlace(root)).toEqual([]);
