@@ -990,7 +990,7 @@ await edit.closed();
 | `actionSheet(page, trigger)` | lo mismo que `menu`: una hoja en el teléfono y un menú desde 1024 px |
 | `tabBar(page, label)` | `root`, `tab(label)`, `go(label)`, `current()` |
 
-`opened()`, `shown()` y `open()` regresan cuando la pieza dejó de moverse: sin animaciones con final y en el mismo lugar en dos cuadros seguidos que dibuja la página, no solo en dos lecturas. Cada espera de una ayuda dura hasta 5 segundos y `{ timeout }`, como último argumento, cambia ese límite; con 0 no hay límite. Sin título, `sheet` toma la única hoja de la página: con más de una, como una sección sobre su hoja, dale el título. Ninguna contesta el diálogo de descartar cambios de una hoja. El manual lo cuenta en Foundations, Testing.
+`opened()`, `shown()` y `open()` regresan cuando la pieza dejó de moverse: sin animaciones con final y en el mismo lugar en seis cuadros seguidos que dibuja la página, no solo en unas lecturas: un cambio que la página empieza hasta cinco cuadros tarde también se espera. Cada espera de una ayuda dura hasta 5 segundos y `{ timeout }`, como último argumento, cambia ese límite; con 0 no hay límite. Sin título, `sheet` toma la única hoja de la página: con más de una, como una sección sobre su hoja, dale el título. Ninguna contesta el diálogo de descartar cambios de una hoja. El manual lo cuenta en Foundations, Testing.
 
 `toast(page).gone()` espera la vida del toast, 4 s y su salida, antes de esos 5 segundos. Si el mouse quedó sobre el toast, que detiene su tiempo, primero lo lleva a la esquina de la página.
 

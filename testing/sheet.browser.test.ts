@@ -44,6 +44,23 @@ describe('the sheet helper of telar/testing', () => {
 		await page.close();
 	});
 
+	// The page is also kept busy at each frame, as a loaded machine does: it draws few frames, far apart
+	it.each([0, 250])('waits for a sheet that starts to grow some frames after it was asked to (page busy %i ms)', { timeout: 60_000 }, async (busy) => {
+		const page = await openFixture('SheetMotionFixture', { busy });
+		// Six frames of a page that draws one every 250 ms do not fit in the 5 seconds a wait has by default
+		const panel = sheet(page.raw, 'Title', { timeout: 30_000 });
+		await page.raw.click('#open');
+		await panel.opened();
+		const before = await drawn(page);
+		await page.raw.click('#grow-late');
+		await panel.opened();
+		const at = await drawn(page);
+		expect(at.height, 'it grew before the helper came back').toBeGreaterThan(before.height);
+		await page.raw.waitForTimeout(700);
+		expect(await drawn(page)).toEqual(at);
+		await page.close();
+	});
+
 	it('closes it with the button of its head, and waits until it is gone', async () => {
 		const page = await openFixture('SheetMotionFixture');
 		const panel = sheet(page.raw);
