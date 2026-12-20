@@ -14,6 +14,6 @@ export default defineConfig({
 		maxWorkers: 4,
 		// First the scratch folders a stopped run left behind go; then one Vite server for the fixtures, the pieces and the
 		// manual, shared by every file of the run
-		globalSetup: ['tests/repo/scratch.ts', 'tests/repo/browser/global-server.ts']
+		globalSetup: ['tests/guard/scratch.ts', 'tests/browser/global-server.ts']
 	}
 });

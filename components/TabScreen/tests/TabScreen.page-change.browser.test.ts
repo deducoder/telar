@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { atRest, closeHarness, openFixture, type FixturePage } from '../../../tests/repo/browser/harness';
-import { curve, sameCurve } from '../../../tests/repo/browser/motion';
+import { atRest, closeHarness, openFixture, type FixturePage } from '../../../tests/browser/harness';
+import { curve, sameCurve } from '../../../tests/browser/motion';
 
 afterAll(closeHarness);
 

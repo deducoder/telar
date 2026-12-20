@@ -24,4 +24,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: differences
-          path: tests/repo/visual/differences/
+          path: tests/visual/differences/

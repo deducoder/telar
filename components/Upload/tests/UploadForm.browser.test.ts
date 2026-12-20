@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { render } from 'svelte/server';
 import { chromium, type Browser } from 'playwright';
-import { closeHarness, openFixture } from '../../../tests/repo/browser/harness';
-import UploadFormFixture from '../../../tests/repo/browser/fixtures/UploadFormFixture.svelte';
+import { closeHarness, openFixture } from '../../../tests/browser/harness';
+import UploadFormFixture from '../../../tests/browser/fixtures/UploadFormFixture.svelte';
 
 let bare: Browser | undefined;
 afterAll(async () => {

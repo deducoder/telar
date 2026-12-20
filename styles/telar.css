@@ -309,7 +309,7 @@ in bands; `--t-shift` its icon */
    line. A chosen option grows with one accent border, the card's, never the row's too. Closed, its fields take no room and, with
    hold.js, their fieldset is disabled so the form does not send them. Their room grows in the card first, with its one row going from
    0fr to 1fr, and the fields come in whole once it is open, fading while they come down 8: the one place Telar animates a size (12
-   Motion), named in tests/repo/motion.ts. The space under the fields is the margin of the last one, inside what is clipped, so the
+   Motion), named in tests/guard/motion.ts. The space under the fields is the margin of the last one, inside what is clipped, so the
    room closes to nothing; 4 more on top, taken back with its margin, keep the focus ring of the first field inside what is clipped */
 .t-opens{display:flex;flex-direction:column;border-radius:var(--radius-card);background:var(--surface-alt);transition:box-shadow var(--motion-fast) var(--ease-out)}
 .t-opens>.t-choice,.t-opens>.t-choice:has(input:checked){background:none;box-shadow:none}

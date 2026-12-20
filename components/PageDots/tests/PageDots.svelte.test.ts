@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
-import Fixture from '../../../tests/repo/browser/fixtures/PageDotsFixture.svelte';
+import Fixture from '../../../tests/browser/fixtures/PageDotsFixture.svelte';
 
 const show = (count: number) => {
 	const target = document.body.appendChild(document.createElement('div'));

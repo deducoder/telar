@@ -1,8 +1,8 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { closeHarness, nativeTouch } from '../../../tests/repo/browser/harness';
-import { center, held, log, phone, settled, slide, top } from '../../../tests/repo/browser/toast';
+import { closeHarness, nativeTouch } from '../../../tests/browser/harness';
+import { center, held, log, phone, settled, slide, top } from '../../../tests/browser/toast';
 
 afterAll(closeHarness);
 

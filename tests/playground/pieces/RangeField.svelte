@@ -1,0 +1,28 @@
+<script lang="ts" module>
+	export const piece = {
+		title: 'Range field',
+		board: '03 Inputs',
+		states: [
+			'No values',
+			'With times',
+			'With dates',
+			'With error'
+		],
+		checks: {
+			'No values': '.t-range > .t-affix:first-child input.t-input:not(.is-error)[aria-label="Desde"]',
+			'With times': '.t-range input.t-input:not(.is-error)[aria-label="Hasta"]',
+			'With dates': '.t-range input.t-input[type="date"][aria-label="Fin"]',
+			'With error': '.t-range:has(input.is-error[aria-invalid="true"]) + .t-help--error'
+		}
+	};
+</script>
+
+<script lang="ts">
+	import State from '../State.svelte';
+	import RangeField from '../../../components/RangeField/RangeField.svelte';
+</script>
+
+<State name="No values"><RangeField startLabel="Desde" endLabel="Hasta" separator="a" error="La hora final no puede ir antes de la inicial" type="time" /></State>
+<State name="With times"><RangeField start="09:00" end="18:00" startLabel="Desde" endLabel="Hasta" separator="a" error="La hora final no puede ir antes de la inicial" type="time" /></State>
+<State name="With dates"><RangeField start="2026-12-01" end="2026-12-31" startLabel="Inicio" endLabel="Fin" separator="a" error="El fin no puede ir antes del inicio." type="date" /></State>
+<State name="With error"><RangeField start="18:00" end="09:00" startLabel="Desde" endLabel="Hasta" separator="a" error="La hora final no puede ir antes de la inicial" type="time" submitted /></State>

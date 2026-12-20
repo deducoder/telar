@@ -31,7 +31,7 @@ jobs:
             skip: ''
           - engine: webkit
             filter: .browser.test
-            skip: --exclude 'tests/repo/manual.*' --exclude 'tests/repo/playground.*'
+            skip: --exclude 'tests/playground/manual.*' --exclude 'tests/playground/playground.*'
     env:
       TELAR_ENGINE: ${{ matrix.engine }}
     steps:

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture, type FixturePage, behaviorThemes } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture, type FixturePage, behaviorThemes } from '../tests/browser/harness';
 
 afterAll(closeHarness);
 
