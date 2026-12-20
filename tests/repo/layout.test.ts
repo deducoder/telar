@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -31,6 +31,20 @@ describe('package manifest', () => {
 
 	it('exports only tokens.css, telar.css, the theme boot script and the Svelte components', () => {
 		expect(Object.keys(pkg.exports ?? {}).sort()).toEqual([...ENTRIES].sort());
+	});
+});
+
+describe('Drawer, which was never released, is not in Telar', () => {
+	const read = (path: string) => readFileSync(join(root, path), 'utf8');
+
+	it('has no piece, no build and no fixture', () => {
+		for (const path of ['components/Drawer', 'dist/svelte/Drawer', 'tests/repo/browser/fixtures/DrawerFixture.svelte']) expect(existsSync(join(root, path)), path).toBe(false);
+	});
+
+	it('has no class in the stylesheet or among the pieces, and no line in the CHANGELOG, the README or the manual', () => {
+		expect(read('styles/telar.css')).not.toMatch(/t-drawer/);
+		expect(Object.keys(JSON.parse(read('styles/pieces.json'))).filter((name) => name.startsWith('t-drawer'))).toEqual([]);
+		for (const path of ['CHANGELOG.md', 'README.md', 'tests/repo/playground/manual/docs/on-this-page.ts', 'tests/repo/playground/manual/ManualFrame.svelte']) expect(read(path), path).not.toMatch(/\bDrawer\b/);
 	});
 });
 

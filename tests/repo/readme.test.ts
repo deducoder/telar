@@ -667,9 +667,10 @@ describe('README says every page of the manual has its On this page, made of the
 		expect(text).not.toContain('abre la lista ahí mismo, sin hoja');
 	});
 
-	it('says the menu of the manual opens behind the page on a phone', () => {
-		expect(text).toContain('el botón Menú abre el menú detrás de la página (`Drawer`)');
-		expect(text).not.toContain('el menú se abre como una hoja (`Sheet`) con el botón Menú');
+	it('says the menu of the manual opens in a full sheet on a phone', () => {
+		expect(text).toContain('el menú se abre como una hoja completa (`Sheet`) con el botón Menú');
+		expect(text).toContain('en el menú lateral del escritorio y en la hoja del teléfono');
+		expect(text).not.toContain('detrás de la página (`Drawer`)');
 	});
 });
 
@@ -926,5 +927,15 @@ describe('the busy button entry', () => {
 		const text = readFileSync(new URL('../../README.md', import.meta.url), 'utf8');
 		expect(text).toMatch(/El `t-spin` da una vuelta en `--motion-spin` \(800 ms\) y el esqueleto `t-skel` late en `--motion-pulse` \(1600 ms\); con menos movimiento los dos quedan quietos/);
 		expect(text).not.toMatch(/pulsa en opacidad/);
+	});
+});
+
+describe('README says how a list of contents draws the name of a group and its pages', () => {
+	const text = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('says the name of a group is smaller with more air above, and its pages go one step further in than it', () => {
+		expect(text).toContain('cada familia lleva su etiqueta (`t-contents-group`, 12/16, 500 y gris, con 16 arriba) dentro del nivel');
+		expect(text).toContain('y sus páginas entran 12 más que ella, con la píldora de la abierta; un nivel sin etiqueta deja sus páginas donde estaban');
+		expect(text).not.toContain('`t-contents-group`, 13 y gris');
 	});
 });

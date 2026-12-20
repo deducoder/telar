@@ -7,8 +7,8 @@
 		/** The page that is open; none when the address names a page that does not exist. */
 		current?: ManualPage;
 		view?: 'light' | 'dark';
-		/** Where it is drawn: `menu`, beside the page of a desktop, or `behind`, behind the page of a phone. */
-		class: 'menu' | 'behind';
+		/** Where it is drawn: `menu`, beside the page of a desktop, or `sheetmenu`, in the sheet of a phone. */
+		class: 'menu' | 'sheetmenu';
 	}
 
 	let { current, view, class: place }: Props = $props();
@@ -25,8 +25,8 @@
 	]);
 </script>
 
-<!-- The list of contents of Telar: beside the page of a desktop, in the column of the grid of the frame, which scrolls; behind the page
-     of a phone, in the drawer, which scrolls. The list has no box: it lies on the ground of the page, or on the ground behind it -->
+<!-- The list of contents of Telar: beside the page of a desktop, in the column of the grid of the frame, which scrolls; in the sheet of a
+     phone, whose body scrolls. The list has no box: it lies on the ground of the page -->
 <div class={place}>
 	<Contents label="Documentación" {items} current={current ? address(current.path, view) : undefined} />
 </div>

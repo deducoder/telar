@@ -38,7 +38,7 @@ describe('a list of contents beside a page', () => {
 				expect(look.count).toBe(await page.raw.evaluate(token('--text-muted')));
 				expect(look.guide).toEqual(['1px', 'solid', await page.raw.evaluate(token('--line'))]);
 				expect(look.indent).toBe(12);
-				expect(look.group).toEqual(['13px', await page.raw.evaluate(token('--text-muted'))]);
+				expect(look.group).toEqual(['12px', await page.raw.evaluate(token('--text-muted'))]);
 			} finally {
 				await page.close();
 			}
@@ -61,6 +61,38 @@ describe('a list of contents beside a page', () => {
 				return [style.fontWeight, style.color === getComputedStyle(document.querySelector('#page button.t-contents-head')!).color];
 			});
 			expect(name).toEqual(['500', true]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('draws the name of a group smaller with more air above, and its pages one step further in than it, beside the page and in a sheet', async () => {
+		const page = await openFixture('ContentsFixture');
+		try {
+			const seen = await page.raw.evaluate(() =>
+				['page', 'sheet'].map((id) => {
+					const level = document.querySelector<HTMLElement>(`#${id} .t-contents-level`)!;
+					const group = level.querySelector<HTMLElement>('.t-contents-group')!;
+					const look = getComputedStyle(group);
+					const left = (one: Element) => Math.round(one.getBoundingClientRect().left);
+					const pages = [...level.querySelectorAll('a')];
+					const under = pages.map((one) => left(one) - left(group));
+					const pill = left(level.querySelector('a[aria-current="page"]')!) - left(group);
+					// The same level with no group: its pages stay where the name of a group starts
+					group.remove();
+					const alone = pages.map((one) => left(one) - left(level) - parseFloat(getComputedStyle(level).paddingLeft) - parseFloat(getComputedStyle(level).borderLeftWidth));
+					level.prepend(group);
+					return { font: [look.fontSize, look.lineHeight, look.fontWeight], pad: [look.paddingTop, look.paddingLeft, look.paddingBottom], under, pill, alone };
+				})
+			);
+			for (const [index, one] of seen.entries()) {
+				const where = ['page', 'sheet'][index];
+				expect(one.font, where).toEqual(['12px', '16px', '500']);
+				expect(one.pad, where).toEqual(['16px', '12px', '4px']);
+				expect(new Set(one.under), where).toEqual(new Set([12]));
+				expect(one.pill, where).toBe(12);
+				expect(new Set(one.alone), where).toEqual(new Set([0]));
+			}
 		} finally {
 			await page.close();
 		}

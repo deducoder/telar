@@ -682,7 +682,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-sheet>.grab{align-self:center;width:36px;height:4px;border-radius:999px;background:var(--line);margin:-6px 0 -4px;flex:none}
 .t-sheet--full{top:24px}
 /* A sheet on a phone: as tall as an expanded one, and medium is the same sheet sitting lower (only transform moves it). The body leaves room for what the screen hides. */
-.t-sheet--stage{--sheet-medium:calc(33.333dvh - 24px);top:auto;height:calc(100dvh - 24px)}
+.t-sheet--stage{--sheet-medium:calc(round(100dvh / 3, 1px) - 24px);top:auto;height:calc(100dvh - 24px)}
 .t-sheet--stage>.body,.t-sheet--stage>form>.body{padding-bottom:var(--sheet-pad,0px)}
 .t-sheet>.body,.t-sheet>form>.body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px;margin-inline:-16px;padding-inline:16px;margin-top:-4px}
 /* The body cuts what leaves it, so it keeps room for the focus outline of its first piece (3.5 out): a space of 4 before it, taken back
@@ -1356,18 +1356,6 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-veil,.t-sheet,.t-actsheet{z-index:var(--z-sheet)}
 .t-scanner,.t-scanner-denied{z-index:var(--z-sheet)}
 .t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}
-/* Drawer (TELAR-503): what is behind the page, the contents of a site on a phone. The page moves aside and leaves 64 of it in view, with the
-   corners of a block and its shadow, over the list; there is no veil. Closed, the page is the page: no position, no transform, no layer */
-.t-drawer{--t-contents-ground:var(--surface-alt);position:fixed;z-index:var(--z-sheet,3);top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);left:0;right:0;background:var(--surface-alt);outline:none}
-.t-drawer-list{box-sizing:border-box;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:0 72px 0 8px}
-.t-drawer-edge{all:unset;position:fixed;top:0;bottom:0;right:0;width:64px;cursor:pointer}
-/* Its corners round as it goes with a clip, which only cuts what is drawn; its shadow is a shade that goes with it, under it, since a clip would cut it */
-.t-drawer-page.is-held{position:fixed;inset:0;z-index:calc(var(--z-sheet,3) + 1);overflow:hidden;background:var(--surface);clip-path:inset(0 round 0);transition:translate var(--motion-slide) var(--ease-out),clip-path var(--motion-slide) var(--ease-out)}
-.t-drawer-page.is-aside{pointer-events:none;translate:calc(100% - 64px) 0;clip-path:inset(0 round var(--radius-block))}
-.t-drawer-shade{position:fixed;inset:0;z-index:calc(var(--z-sheet,3) + 1);border-radius:var(--radius-block);pointer-events:none;transition:translate var(--motion-slide) var(--ease-out),box-shadow var(--motion-slide) var(--ease-out)}
-.t-drawer-shade.is-aside{translate:calc(100% - 64px) 0;box-shadow:var(--shadow-float)}
-.t-drawer-page:focus{outline:none}
-@media (prefers-reduced-motion:reduce){.t-drawer-page.is-held,.t-drawer-shade{transition:none}}
 .t-dl-row--2 small,.t-foot .brand,.t-foot .about,.t-foot .strip>span{overflow-wrap:anywhere}
 .t-foot .strip>span{max-width:100%}
 .t-pubhead{display:flex;justify-content:space-between;align-items:center}
@@ -1586,7 +1574,7 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
    competes with what is read. Each section heads its pages in the sans of the text, and its level hangs from a guide line, as the rail */
 /* A row is 36 beside a page, read with a pointer, and 44 in a sheet, where a phone shows the list and a finger touches it */
 .t-contents{--t-contents-row:36px;display:flex;flex-direction:column;gap:2px}
-.t-sheet .t-contents,.t-drawer .t-contents{--t-contents-row:44px}
+.t-sheet .t-contents{--t-contents-row:44px}
 .t-contents a{display:flex;align-items:center;box-sizing:border-box;min-height:var(--t-contents-row);padding:calc((var(--t-contents-row) - 22px) / 2) 12px;border-radius:var(--radius-pill);color:var(--text-muted);font:400 15px/22px var(--font-text);text-decoration:none}
 /* The page that is open goes in a pill of the accent and any other takes the veil of the text under the pointer and pressed: the rules of
    the side nav of an app, which it shares. A long name goes on to a second line, never cut */
@@ -1594,7 +1582,7 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
 /* The headers stay in view while the list scrolls: each one sticks under those before it at the top, and above those after it at the
    bottom while its place is further down, painted as the ground of the page over the pages that pass. It takes its place from `--i` and
    how many there are from `--n`, which the component writes. A link brought into view, as the one that takes the focus, is left clear */
-.t-contents-head{position:sticky;z-index:1;top:calc(var(--i,0) * var(--t-contents-row));bottom:calc((var(--n,1) - 1 - var(--i,0)) * var(--t-contents-row));background:var(--t-contents-ground,var(--surface))}
+.t-contents-head{position:sticky;z-index:1;top:calc(var(--i,0) * var(--t-contents-row));bottom:calc((var(--n,1) - 1 - var(--i,0)) * var(--t-contents-row));background:var(--surface)}
 .t-contents-level>*{scroll-margin:calc((var(--i,0) + 1) * var(--t-contents-row)) 0 calc((var(--n,1) - 1 - var(--i,0)) * var(--t-contents-row))}
 .t-contents-head>span,.t-contents-head>a{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .t-contents-head i{font-style:normal;font-weight:400;color:var(--text-muted)}
@@ -1610,7 +1598,10 @@ div.t-contents-head{cursor:auto;padding:0 6px 0 0}
 .t-contents-fold:is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
 :is(.t-contents-head,.t-contents-fold):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:-1.5px}
 .t-contents-level{display:flex;flex-direction:column;gap:2px;margin:2px 0 8px 12px;padding-left:8px;border-left:1px solid var(--line)}
-.t-contents-group{display:block;padding:12px 12px 4px;font:500 13px/18px var(--font-text);color:var(--text-muted)}
+/* The name of a group is smaller than a page, with more air above it, and its pages go one step (12) further in than it, the pill of the
+   open page with them; a level with no group keeps its pages where they were */
+.t-contents-group{display:block;padding:16px 12px 4px;font:500 12px/16px var(--font-text);color:var(--text-muted)}
+.t-contents-group~a{margin-left:12px}
 .t-toc{display:flex;flex-direction:column;gap:2px}
 .t-toc-h{font:500 13px/18px var(--font-text);color:var(--text-muted);margin-bottom:8px}
 .t-toc a{display:block;padding:6px 12px;border-left:2px solid var(--line);color:var(--text-muted);text-decoration:none;font:400 14px/20px var(--font-text)}

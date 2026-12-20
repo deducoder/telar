@@ -77,6 +77,28 @@ describe('a half-height sheet at rest on a phone', () => {
 		}
 	});
 
+	// A third of the screen is rarely a whole pixel (760 / 3 is 253.33): Safari of an iPhone then draws what sticks to the
+	// top of the body a sliver apart from what scrolls under it, and that sliver shows above it.
+	it('rests on a whole pixel, at rest and while it moves to its place', async () => {
+		const page = await openFixture('SheetMotionFixture', phone);
+		try {
+			await page.raw.click('#open');
+			await settle(page);
+			await expectAtRest(page);
+			const at = await rest(page);
+			expect(at.top).toBe(Math.round(at.top));
+			await dragHead(page, 40);
+			await settleAt(page, MEDIUM);
+			const moved = await page.evaluate(() => {
+				const sheets = document.querySelectorAll<HTMLElement>('.t-sheet');
+				return sheets[sheets.length - 1].getBoundingClientRect().top;
+			});
+			expect(moved).toBe(Math.round(moved));
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('reaches it again when it goes back to half height from expanded', async () => {
 		const page = await openFixture('SheetMotionFixture', phone);
 		try {

@@ -136,36 +136,37 @@ describe('the compact bar and the menu as a sheet, under 720', () => {
 		}
 	}, 60000);
 
-	it('opens the menu in the drawer behind the page with a tap, and closes it from the edge of the page', async () => {
+	it('opens the menu as a full sheet named Telar with a tap, the open page marked, and closes it with its cross', async () => {
 		const page = await openManual('components/selection', { width: 390, height: 844, touch: true });
 		try {
 			await page.raw.locator('button[aria-label="Menú"]').tap();
-			const drawer = page.raw.locator('.t-drawer');
-			await drawer.waitFor();
-			expect(await page.raw.locator('.t-sheet').count()).toBe(0);
-			const menu = drawer.locator('nav.t-contents[aria-label="Documentación"]');
+			const sheet = page.raw.locator('.t-sheet');
+			await sheet.waitFor();
+			// A full sheet (`t-sheet--full`, 24 under the top of the screen), named Telar, with its cross
+			expect(await sheet.evaluate((node) => [node.classList.contains('t-sheet--full'), Math.round(node.getBoundingClientRect().height), node.getAttribute('aria-label'), node.querySelector('h4')?.textContent])).toEqual([true, 844 - 24, 'Telar', 'Telar']);
+			const menu = sheet.locator('nav.t-contents[aria-label="Documentación"]');
 			expect(await menu.locator('a').count()).toBeGreaterThan(20);
 			expect(await menu.locator('.t-contents-group').allTextContents()).toEqual([...familiesOf.Foundations, ...familiesOf.Components]);
-			// The whole page, with its top bar, has moved aside and leaves its edge in view
-			await page.raw.waitForFunction(() => Math.round(document.querySelector('.t-drawer-page')!.getBoundingClientRect().left) === innerWidth - 64);
-			expect(await page.raw.evaluate(() => document.querySelector('.t-drawer-page')!.contains(document.querySelector('.t-topbar')))).toBe(true);
-			await page.raw.touchscreen.tap(390 - 32, 600);
-			await drawer.waitFor({ state: 'detached' });
+			expect(await menu.locator('a[aria-current="page"]').allTextContents()).toEqual(['Selection']);
+			await sheet.locator('button[aria-label="Cerrar"]').tap();
+			await sheet.waitFor({ state: 'detached' });
 			expect(await page.raw.locator('nav.t-contents').count()).toBe(0);
 		} finally {
 			await page.close();
 		}
 	}, 60000);
 
-	it('goes to the page a tap in the drawer chooses', async () => {
-		const page = await openManual('start', { width: 390, height: 844, touch: true });
+	it('closes the sheet and opens at its top the page a tap on the sheet chooses, also from far down a page', async () => {
+		const page = await openManual('foundations/motion', { width: 390, height: 844, touch: true });
 		try {
+			await page.scrollTo(1500);
 			await page.raw.locator('button[aria-label="Menú"]').tap();
-			await page.raw.locator('.t-drawer nav a', { hasText: 'Radius' }).tap();
+			await page.raw.locator('.t-sheet nav a', { hasText: 'Radius' }).tap();
 			await page.raw.waitForURL(/doc=foundations\/radius/);
 			await page.raw.waitForSelector('html[data-ready="1"]');
 			expect(await page.raw.textContent('h1')).toBe('Radius');
-			expect(await page.raw.locator('.t-drawer').count()).toBe(0);
+			expect(await page.raw.locator('.t-sheet').count()).toBe(0);
+			expect(await page.raw.evaluate(() => [Math.round(window.scrollY), document.body.style.position])).toEqual([0, '']);
 		} finally {
 			await page.close();
 		}
@@ -221,11 +222,11 @@ describe('the page that is open, marked in the menu', () => {
 		}
 	}, 60000);
 
-	it('marks the current page in the drawer of a phone too', async () => {
+	it('marks the current page in the sheet of a phone too', async () => {
 		const page = await openManual('foundations/motion', { width: 390, height: 844, touch: true });
 		try {
 			await page.raw.locator('button[aria-label="Menú"]').tap();
-			expect(await page.raw.locator('.t-drawer nav a[aria-current="page"]').allTextContents()).toEqual(['Motion']);
+			expect(await page.raw.locator('.t-sheet nav a[aria-current="page"]').allTextContents()).toEqual(['Motion']);
 		} finally {
 			await page.close();
 		}
@@ -254,14 +255,14 @@ describe('the manual on every width, in both themes, made only of Telar pieces',
 		}
 	}, 120000);
 
-	it('opens the drawer of the menu in the dark mode on a phone with the same pages as the side menu', async () => {
+	it('opens the menu sheet in the dark mode on a phone with the same pages as the side menu', async () => {
 		const wide = await openManual('start', { width: 1440, height: 900, theme: 'dark' });
 		const phone = await openManual('start', { width: 390, height: 844, theme: 'dark', touch: true });
 		try {
 			const side = await wide.raw.locator('nav.t-contents a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
 			await phone.raw.locator('button[aria-label="Menú"]').tap();
-			const behind = await phone.raw.locator('.t-drawer nav a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
-			expect(behind).toEqual(side);
+			const sheet = await phone.raw.locator('.t-sheet nav a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+			expect(sheet).toEqual(side);
 			expect(await phone.raw.locator('.telar').getAttribute('data-theme')).toBe('dark');
 		} finally {
 			await wide.close();
