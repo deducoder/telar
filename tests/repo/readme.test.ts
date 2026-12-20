@@ -667,9 +667,10 @@ describe('README says every page of the manual has its On this page, made of the
 		expect(text).not.toContain('abre la lista ahí mismo, sin hoja');
 	});
 
-	it('says the menu of the manual opens behind the page on a phone', () => {
-		expect(text).toContain('el botón Menú abre el menú detrás de la página (`Drawer`)');
-		expect(text).not.toContain('el menú se abre como una hoja (`Sheet`) con el botón Menú');
+	it('says the menu of the manual opens in a full sheet on a phone', () => {
+		expect(text).toContain('el menú se abre como una hoja completa (`Sheet`) con el botón Menú');
+		expect(text).toContain('en el menú lateral del escritorio y en la hoja del teléfono');
+		expect(text).not.toContain('detrás de la página (`Drawer`)');
 	});
 });
 

@@ -8,7 +8,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import HoldMenu from '../../../../components/HoldMenu/HoldMenu.svelte';
 	import OnThisPage, { type PageSection } from '../../../../components/OnThisPage/OnThisPage.svelte';
-	import Drawer from '../../../../components/Drawer/Drawer.svelte';
+	import Sheet from '../../../../components/Sheet/Sheet.svelte';
 	import Theme from '../../../../components/Theme/Theme.svelte';
 	import { icons } from '../icons';
 	import ManualFoot from './ManualFoot.svelte';
@@ -84,39 +84,37 @@
 	</a>
 {/snippet}
 
-<!-- On a phone the contents are behind the page: the menu moves the whole page aside, with its top bar -->
-{#snippet behind()}
-	<ManualMenu {current} view={theme.view} class="behind" />
-{/snippet}
-
 <Theme storageKey={THEME_KEY} bind:choice={theme.choice} {...theme.attrs} {@attach theme.canvas}>
-	<Drawer bind:open={menuOpen} label="Documentación" closeLabel="Cerrar" {behind}>
-		<div class="dx" class:narrow={narrow.current} class:withrow={sections.length > 0}>
-			<header class="t-topbar" class:t-topbar--compact={narrow.current}>
-				{#if narrow.current}
-					<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Menú" aria-haspopup="dialog" aria-expanded={menuOpen} onclick={() => (menuOpen = true)}>{@render icon(icons.menu)}</button>
-				{/if}
-				<a class="t-topbar-brand" href={address(home)}>Telar<span class="t-badge">v{version}</span></a>
-				{#if narrow.current}
-					<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Buscar" aria-haspopup="dialog" onclick={() => (searching = true)}>{@render icon(icons.search)}</button>
-				{:else}
-					<button type="button" class="t-search" aria-label="Buscar" aria-haspopup="dialog" onclick={() => (searching = true)}>{@render icon(icons.search)}<span>Buscar</span><kbd>⌘K</kbd></button>
-				{/if}
-				{@render themeButton(narrow.current)}
-				{@render github(narrow.current)}
-			</header>
-			<div class="body">
-				{#if !narrow.current}<ManualMenu {current} view={theme.view} class="menu" />{/if}
-				<div class="main" bind:this={main}>{@render children(theme.mode, theme.view, tocRow)}</div>
-				{#if wide.current && sections.length >= 2}
-					<aside class="toc"><OnThisPage {sections} label="En esta página" closeLabel="Cerrar" /></aside>
-				{/if}
-			</div>
-			<!-- The footer closes the whole page, under the menu, the page and On this page, inside the same margins -->
-			<div class="foot"><ManualFoot view={theme.view} /></div>
+	<div class="dx" class:narrow={narrow.current} class:withrow={sections.length > 0}>
+		<header class="t-topbar" class:t-topbar--compact={narrow.current}>
+			{#if narrow.current}
+				<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Menú" aria-haspopup="dialog" aria-expanded={menuOpen} onclick={() => (menuOpen = true)}>{@render icon(icons.menu)}</button>
+			{/if}
+			<a class="t-topbar-brand" href={address(home)}>Telar<span class="t-badge">v{version}</span></a>
+			{#if narrow.current}
+				<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Buscar" aria-haspopup="dialog" onclick={() => (searching = true)}>{@render icon(icons.search)}</button>
+			{:else}
+				<button type="button" class="t-search" aria-label="Buscar" aria-haspopup="dialog" onclick={() => (searching = true)}>{@render icon(icons.search)}<span>Buscar</span><kbd>⌘K</kbd></button>
+			{/if}
+			{@render themeButton(narrow.current)}
+			{@render github(narrow.current)}
+		</header>
+		<div class="body">
+			{#if !narrow.current}<ManualMenu {current} view={theme.view} class="menu" />{/if}
+			<div class="main" bind:this={main}>{@render children(theme.mode, theme.view, tocRow)}</div>
+			{#if wide.current && sections.length >= 2}
+				<aside class="toc"><OnThisPage {sections} label="En esta página" closeLabel="Cerrar" /></aside>
+			{/if}
 		</div>
-	</Drawer>
+		<!-- The footer closes the whole page, under the menu, the page and On this page, inside the same margins -->
+		<div class="foot"><ManualFoot view={theme.view} /></div>
+	</div>
 	<ManualSearch bind:open={searching} view={theme.view} {version} ontheme={() => theme.toggle()} />
+	{#if narrow.current}
+		<Sheet bind:open={menuOpen} size="full" title="Telar" closeLabel="Cerrar">
+			<ManualMenu {current} view={theme.view} class="sheetmenu" />
+		</Sheet>
+	{/if}
 	<HoldMenu label="Enlace" openLabel="Abrir" copyLabel="Copiar enlace" shareLabel="Compartir" copiedLabel="Enlace copiado" copyFailedLabel="No se pudo copiar el enlace" />
 </Theme>
 
