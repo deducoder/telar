@@ -17,8 +17,8 @@ interface Read {
 	colors: string[];
 }
 
-async function open(shape: string, options: { reducedMotion?: boolean; type?: string; clear?: boolean } = {}) {
-	const page = await openFixture('CropFrameFixture', { props: { shape, ...(options.type ? { type: options.type } : {}), ...(options.clear ? { clear: '1' } : {}) }, reducedMotion: options.reducedMotion, width: 360, height: 700 });
+async function open(shape: string, options: { reducedMotion?: boolean; type?: string; clear?: boolean; busy?: number } = {}) {
+	const page = await openFixture('CropFrameFixture', { props: { shape, ...(options.type ? { type: options.type } : {}), ...(options.clear ? { clear: '1' } : {}) }, reducedMotion: options.reducedMotion, width: 360, height: 700, busy: options.busy });
 	await page.raw.waitForSelector('#stage[data-ready="1"]');
 	return page;
 }
@@ -110,17 +110,30 @@ describe('CropFrame', () => {
 		}
 	});
 
-	it('resists at a quarter past the edge of its circle while it is dragged, and settles with the spring in --motion-slide when it is let go', async () => {
-		const page = await open('wide');
+	// A loaded machine paints few frames, far apart: the settling is read the moment it starts, which no machine can miss
+	it.each([0, 250])('resists at a quarter past the edge of its circle while it is dragged, and settles with the spring in --motion-slide when it is let go, busy %i ms a frame', async (busy) => {
+		const page = await open('wide', { busy });
 		try {
 			// The wide image reaches 140 to each side; 40 past that it goes only 10, following the finger with no transition.
 			await hold(page, 180, 0);
 			let at = await over(page);
 			expect(round(at.left)).toBe(-10);
 			expect((await page.style('.t-crop-img', ['transitionDuration'])).transitionDuration).toBe('0s');
+			await page.raw.evaluate(() => {
+				const img = document.querySelector('.t-crop-img')!;
+				const watch = window as unknown as { __settling: Promise<Record<string, string>> };
+				watch.__settling = new Promise((resolve) => {
+					const seen = new MutationObserver(() => {
+						if (!img.classList.contains('is-settling')) return;
+						seen.disconnect();
+						const style = getComputedStyle(img);
+						resolve({ transitionProperty: style.transitionProperty, transitionDuration: style.transitionDuration, transitionTimingFunction: style.transitionTimingFunction });
+					});
+					seen.observe(img, { attributes: true, attributeFilter: ['class'] });
+				});
+			});
 			await page.raw.mouse.up();
-			await page.raw.evaluate(() => new Promise(requestAnimationFrame));
-			const style = await page.style('.t-crop-img', ['transitionProperty', 'transitionDuration', 'transitionTimingFunction']);
+			const style = (await page.raw.evaluate(() => (window as unknown as { __settling: Promise<Record<string, string>> }).__settling)) as Record<string, string>;
 			expect(style.transitionProperty).toBe('transform');
 			expect(style.transitionDuration).toBe('0.4s');
 			expect(curve(style.transitionTimingFunction)).toBe(curve(await page.variable('.telar', '--spring')));

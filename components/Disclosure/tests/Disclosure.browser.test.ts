@@ -274,11 +274,13 @@ describe('Disclosure folds with transform and clip in a real browser', () => {
 		}
 	});
 
-	it('animates no height, margin or grid rows and leaves nothing behind when it ends', async () => {
-		const page = await openFixture('DisclosureFixture');
+	// A loaded machine paints few frames, far apart: what is left behind is read once the fold has ended, not after a fixed time
+	it.each([0, 250])('animates no height, margin or grid rows and leaves nothing behind when it ends, busy %i ms a frame', async (busy) => {
+		const page = await openFixture('DisclosureFixture', { busy });
 		try {
 			for (const clicks of [[], []]) {
 				await run(page, clicks, 400);
+				await page.raw.waitForFunction(() => document.getAnimations().length === 0);
 				const left = await page.raw.evaluate(() =>
 					['.t-disc-body', '#after-one', '#after-two', '#group'].map((selector) => {
 						const node = document.querySelector(selector) as HTMLElement;
