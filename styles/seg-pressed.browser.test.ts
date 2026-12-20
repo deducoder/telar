@@ -3,6 +3,9 @@ import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser
 
 afterAll(closeHarness);
 
+/** The most a test of a page kept busy may take: each look waits for frames that a busy page draws far apart. */
+const LOADED = 120_000;
+
 const CLEAR = 'rgba(0, 0, 0, 0)';
 
 /** A share of the text color over nothing, as the browser computes it. */
@@ -12,7 +15,7 @@ const OFF = ['buttons-off', 'links-off', 'slide-off', 'icons-off', 'inside-off']
 
 for (const theme of behaviorThemes) {
 	describe(`an unselected segment (${theme})`, () => {
-		const open = () => openFixture('SegPressedFixture', { theme });
+		const open = (busy = 0) => openFixture('SegPressedFixture', { theme, busy });
 		const fill = async (page: Awaited<ReturnType<typeof open>>, id: string) => (await page.style(`#${id}`, ['backgroundColor'])).backgroundColor;
 		const paint = (page: Awaited<ReturnType<typeof open>>, value: string) =>
 			page.raw.evaluate((value) => {
@@ -38,18 +41,19 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('paints it while the mouse holds the button down, and lets go on release', async () => {
-			const page = await open();
+		// The page is also kept busy at each frame, as a loaded machine does: its transitions start late and its frames come far apart
+		it.each([0, 250])('paints it while the mouse holds the button down, and lets go on release (page busy %i ms)', { timeout: LOADED }, async (busy) => {
+			const page = await open(busy);
 			try {
 				const pressed = await paint(page, mark(12));
 				for (const id of OFF) {
 					await page.raw.hover(`#${id}`);
 					await page.raw.mouse.down();
-					await page.raw.waitForTimeout(250);
+					await page.settled();
 					expect(await fill(page, id), `${id} held`).toBe(pressed);
 					await page.raw.mouse.move(1, 1);
 					await page.raw.mouse.up();
-					await page.raw.waitForTimeout(250);
+					await page.settled();
 					expect(await fill(page, id), `${id} let go`).toBe(CLEAR);
 				}
 			} finally {
@@ -69,7 +73,7 @@ for (const theme of behaviorThemes) {
 				expect(await fill(page, 'buttons-disabled'), 'disabled marked').toBe(CLEAR);
 				expect(await chosen.evaluate((el) => getComputedStyle(el).backgroundColor), 'chosen marked').toBe(tint);
 				await page.raw.hover('#buttons-off');
-				await page.raw.waitForTimeout(250);
+				await page.settled();
 				expect(await fill(page, 'buttons-off'), 'hover').toBe(hover);
 			} finally {
 				await page.close();

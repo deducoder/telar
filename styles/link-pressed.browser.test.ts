@@ -3,6 +3,9 @@ import { closeHarness, openFixture, behaviorThemes } from '../tests/repo/browser
 
 afterAll(closeHarness);
 
+/** The most a test of a page kept busy may take: each look waits for frames that a busy page draws far apart. */
+const LOADED = 120_000;
+
 type Page = Awaited<ReturnType<typeof openFixture>>;
 
 const CLEAR = 'rgba(0, 0, 0, 0)';
@@ -29,20 +32,20 @@ const size = (page: Page, selector: string) => page.raw.locator(selector).evalua
 async function held(page: Page, selector: string) {
 	await page.raw.hover(selector);
 	await page.raw.mouse.down();
-	await page.raw.waitForTimeout(250);
+	await page.settled();
 	const seen = { color: await background(page, selector), size: await size(page, selector), shadow: (await page.style(selector, ['boxShadow'])).boxShadow };
 	await page.raw.mouse.move(1, 1);
 	await page.raw.mouse.up();
-	await page.raw.waitForTimeout(250);
+	await page.settled();
 	return seen;
 }
 
 async function over(page: Page, selector: string) {
 	await page.raw.hover(selector);
-	await page.raw.waitForTimeout(250);
+	await page.settled();
 	const color = await background(page, selector);
 	await page.raw.mouse.move(1, 1);
-	await page.raw.waitForTimeout(250);
+	await page.settled();
 	return color;
 }
 
@@ -71,11 +74,12 @@ const telarRing = (page: Page, offset: '-1.5px' | '2px') =>
 		return { outlineStyle, outlineWidth, outlineOffset };
 	}, offset);
 
-const open = (theme: string, touch = false) => openFixture('PressedLinksFixture', { theme: theme as 'light', touch, width: 390, height: 900 });
+const open = (theme: string, touch = false, busy = 0) => openFixture('PressedLinksFixture', { theme: theme as 'light', touch, width: 390, height: 900, busy });
 
 describe.each(behaviorThemes)('the link being pressed in %s', (theme) => {
-	it('is marked in the side navigation without changing shape, the page that is open too', async () => {
-		const page = await open(theme);
+	// The page is also kept busy at each frame, as a loaded machine does: its transitions start late and its frames come far apart
+	it.each([0, 250])('is marked in the side navigation without changing shape, the page that is open too (page busy %i ms)', { timeout: LOADED }, async (busy) => {
+		const page = await open(theme, false, busy);
 		try {
 			for (const [one, base] of [['#side', 'transparent'], ['#side-current', 'var(--accent-tint)']]) {
 				const rest = await size(page, one);
