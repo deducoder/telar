@@ -12,7 +12,7 @@
 </script>
 
 <div class="panel">
-	<OnThisPage {sections} label="En esta página" closeLabel="Cerrar" progress {position} previousLabel="Sección anterior" nextLabel="Sección siguiente" address={false} />
+	<OnThisPage {sections} label="En esta página" closeLabel="Cerrar" progress {position} address={false} />
 	<div class="text">
 		{#each sections as section (section.id)}
 			<h4 id={section.id}>{section.title}</h4>

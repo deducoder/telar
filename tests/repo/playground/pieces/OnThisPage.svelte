@@ -6,19 +6,16 @@
 			'Rail',
 			'Row',
 			'Bar',
-			'Bar beside a rail',
 			'Pills'
 		],
 		checks: {
 			'Rail': 'nav.t-toc > .t-toc-h ~ a[aria-current="true"]',
 			'Row': '.t-sheet nav.t-toc--sheet a[aria-current="true"]',
-			'Bar': '.t-sheet nav.t-toc--sheet a[aria-current="true"]',
-			'Bar beside a rail': 'nav.t-tocbar .t-tocbar-line > div.t-tocbar-name + .t-iconbtn + .t-iconbtn',
+			'Bar': 'nav.t-tocbar .t-tocbar-line > div.t-tocbar-name b',
 			'Pills': 'nav.t-pills--follow > a.t-pill.is-on[aria-current="true"]'
 		},
 		opens: {
-			'Row': 'button.t-tocrow',
-			'Bar': 'button.t-tocbar-name'
+			'Row': 'button.t-tocrow'
 		}
 	};
 </script>
@@ -37,11 +34,6 @@
 		{ id: 'piece-toc-bar-1', title: 'Introducción' },
 		{ id: 'piece-toc-bar-2', title: 'Uso', sub: true },
 		{ id: 'piece-toc-bar-3', title: 'Reglas' }
-	];
-	const railed = [
-		{ id: 'piece-toc-railed-1', title: 'Introducción' },
-		{ id: 'piece-toc-railed-2', title: 'Uso', sub: true },
-		{ id: 'piece-toc-railed-3', title: 'Reglas' }
 	];
 	const position = (n: number, total: number) => `${n} de ${total}`;
 	const pills = [
@@ -65,12 +57,8 @@
 	{#each row as one (one.id)}<p class="t-help" id={one.id}>{one.title}</p>{/each}
 </State>
 <State name="Bar">
-	<OnThisPage sections={bar} label="En esta página" closeLabel="Cerrar" progress {position} previousLabel="Sección anterior" nextLabel="Sección siguiente" />
+	<OnThisPage sections={bar} label="En esta página" closeLabel="Cerrar" progress {position} />
 	{#each bar as one (one.id)}<p class="t-help" id={one.id}>{one.title}</p>{/each}
-</State>
-<State name="Bar beside a rail">
-	<OnThisPage sections={railed} label="En esta página" closeLabel="Cerrar" progress rail {position} previousLabel="Sección anterior" nextLabel="Sección siguiente" />
-	{#each railed as one (one.id)}<p class="t-help" id={one.id}>{one.title}</p>{/each}
 </State>
 <State name="Pills">
 	<div style="padding:0 16px">

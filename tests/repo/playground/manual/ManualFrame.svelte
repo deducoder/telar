@@ -65,10 +65,10 @@
 	<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>
 {/snippet}
 
-<!-- The bar of the sections goes in the column of the page at every size: on a phone it opens them in a sheet, beside the rail it keeps its arrows. Once the title of the page has gone, it says its crumbs -->
+<!-- The bar of the sections goes in the column of the page at every size and only says where the page is: it opens nothing, and the rail is where a section is chosen. Once the title of the page has gone, it says its crumbs -->
 {#snippet tocRow(where?: string)}
 	{#if sections.length}
-		<div class="tocrow"><OnThisPage {sections} label="En esta página" closeLabel="Cerrar" progress rail={wide.current} {where} title={PAGE_TITLE} {position} previousLabel="Sección anterior" nextLabel="Sección siguiente" /></div>
+		<div class="tocrow"><OnThisPage {sections} label="En esta página" closeLabel="Cerrar" progress {where} title={PAGE_TITLE} {position} /></div>
 	{/if}
 {/snippet}
 

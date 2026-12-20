@@ -23,20 +23,19 @@
 		closeLabel: string;
 		/** A phone: a row that says where you are and opens the list in a sheet, instead of the rail. */
 		compact?: boolean;
-		/** A bar that says the section on screen, which one it is of all of them and how far the person is. It stands for the rail and the row. */
+		/** A bar that says the section on screen, which one it is of all of them and how far the person is. It opens nothing: beside it, the rail or the row are where a section is chosen. */
 		progress?: boolean;
 		/** A phone: a row of pills that stays at the top of the page, marks the section on screen and takes the page to the one tapped. A section inside another one has no pill of its own. */
 		pills?: boolean;
-		/** The bar with the rail of the sections beside it, which already lists them: its name opens nothing and its arrows go from one section to the next. */
-		rail?: boolean;
-		/** The crumbs of the page ("Foundations / Radius"): the bar says them before the position once the title of the page has gone under the top bar, and the sheet under its title. */
+		/** The crumbs of the page ("Foundations / Radius"): the bar says them before the position once the title of the page has gone under the top bar. */
 		where?: string;
 		/** The `id` of the title of the page, whose leaving brings the crumbs. */
 		title?: string;
 		/** The position among the sections, sub-sections counted ("5 de 10"). The bar needs it. */
 		position?: (n: number, total: number) => string;
-		/** The names of the arrows of the bar. */
+		/** @deprecated The bar has no arrows since v0.13.0: it does nothing, and goes in v0.14.0. */
 		previousLabel?: string;
+		/** @deprecated The bar has no arrows since v0.13.0: it does nothing, and goes in v0.14.0. */
 		nextLabel?: string;
 		/** The address is of these sections: choosing one leaves its `#id` there, and an address that names one opens there. Turn it off where it is not: an example, a panel over a screen. */
 		address?: boolean;
@@ -44,19 +43,18 @@
 		current?: string;
 	}
 
-	let { sections, label, closeLabel, compact = false, progress = false, rail = false, where, title, pills = false, position, previousLabel, nextLabel, address = true, current = $bindable() }: Props = $props();
+	let { sections, label, closeLabel, compact = false, progress = false, where, title, pills = false, position, address = true, current = $bindable() }: Props = $props();
 
 	const LIST = 'M120-200v-80h720v80H120Zm0-240v-80h720v80H120Zm0-240v-80h720v80H120Z';
 	const CHEVRON = 'M480-345 240-585l56-56 184 184 184-184 56 56-240 240Z';
-	const CHEVRON_UP = 'M480-528 296-344l-56-56 240-240 240 240-56 56-184-184Z';
 
 	let open = $state(false);
 	let bar = $state<HTMLElement>();
-	/** The variant opens its sections in a sheet: the row, and the bar with no rail beside it. */
-	const sheeted = $derived(!pills && (progress ? !rail && sections.length > 1 : compact));
+	/** The variant opens its sections in a sheet: only the row. The bar only says where the page is. */
+	const sheeted = $derived(!pills && !progress && compact);
 
 	// What was open belongs to the variant and to the list it was opened with: another one starts closed
-	const shape = $derived(`${progress} ${rail} ${compact} ${sections.length > 1}`);
+	const shape = $derived(`${progress} ${compact} ${sections.length > 1}`);
 	$effect.pre(() => {
 		void shape;
 		open = false;
@@ -103,7 +101,7 @@
 	/** How far a heading is from the place a jump leaves it. */
 	const start = (node: HTMLElement, box: HTMLElement | undefined) => node.getBoundingClientRect().top - edge(box) - (parseFloat(getComputedStyle(node).scrollMarginTop) || 0);
 
-	/** The section the person chose in the bar or the pills, while the page is on its way to it. */
+	/** The section the person chose in the pills, while the page is on its way to it. */
 	let chosen: string | undefined;
 	/** The closest the page has been to it. Going back from there by more than this is the page going elsewhere. */
 	let nearest = Infinity;
@@ -136,9 +134,8 @@
 		const starts = found.map(({ node }) => start(node, box));
 		const [gone, shown, whole] = box ? [box.scrollTop, box.clientHeight, box.scrollHeight] : [window.scrollY, window.innerHeight, document.documentElement.scrollHeight];
 		const atEnd = gone > 0 && shown + gone >= whole - 1;
-		// The bar says the section chosen, and none of those the page goes through on its way, until it arrives. One near the end may be too
-		// short to arrive, or arrive with the page at its end, where the last one would be marked: it stays chosen, or the arrows would have
-		// nowhere to go from the last one
+		// The pills mark the section chosen, and none of those the page goes through on its way, until it arrives. One near the end may be
+		// too short to arrive, or arrive with the page at its end, where the last one would be marked: it stays chosen
 		const held = found.findIndex(({ one }) => one.id === chosen);
 		const left = Math.abs(starts[held]);
 		// A drag of the scrollbar sends no event: it shows only in the page going away from the section
@@ -147,12 +144,12 @@
 		current = chosen ?? found[visibleIndex(starts, atEnd)].one.id;
 	}
 
-	// A touch, the wheel or a key out of the bar or the pills is the person taking the page over: they go back to saying what is on screen
+	// A touch, the wheel or a key out of the pills is the person taking the page over: they go back to saying what is on screen
 	$effect(() => {
-		const own = progress ? bar : pills ? row : undefined;
+		const own = pills ? row : undefined;
 		if (!own) return;
 		const release = (event: Event) => {
-			// A drag moves the page wherever it starts, on the bar too; a tap there is the bar being used
+			// A drag moves the page wherever it starts, on the pills too; a tap there is the pills being used
 			if (event.type === 'touchmove' || !own.contains(event.target as Node)) chosen = undefined;
 		};
 		const taken = ['pointerdown', 'touchstart', 'touchmove', 'wheel', 'keydown'];
@@ -173,7 +170,7 @@
 	async function jump(id: string, event?: Event) {
 		event?.preventDefault();
 		current = id;
-		if (progress || pills) {
+		if (pills) {
 			chosen = id;
 			nearest = Infinity;
 		}
@@ -187,13 +184,6 @@
 		if (address) history.replaceState(history.state, '', `#${encodeURIComponent(id)}`);
 	}
 
-	/** An arrow of the bar. One that is left with nowhere to go is disabled and would drop the focus it has: the other arrow takes it. */
-	async function step(id: string, pressed: HTMLButtonElement) {
-		const held = document.activeElement === pressed;
-		jump(id);
-		await tick();
-		if (held && pressed.disabled) pressed.parentElement?.querySelector<HTMLButtonElement>('button.t-iconbtn:not(:disabled)')?.focus({ preventScroll: true });
-	}
 
 	$effect(() => {
 		// The sections are read again when the list changes
@@ -248,12 +238,6 @@
 	<span><b>{marked.title}</b><small>{#if where && away}<span>{where}{' · '}</span>{/if}{position?.(at + 1, sections.length)}</small></span>
 {/snippet}
 
-{#snippet arrow(path: string, name: string | undefined, to: PageSection | undefined)}
-	<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label={name} disabled={!to} onclick={(event) => to && step(to.id, event.currentTarget)}>
-		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>
-	</button>
-{/snippet}
-
 {#if pills}
 	{#if tops.length}
 		<nav class="t-pills--scroll t-pills--follow" aria-label={label} bind:this={row} ontouchstart={() => (touched = true)} ontouchend={() => (touched = false)} ontouchcancel={() => (touched = false)}>
@@ -267,25 +251,8 @@
 	{#if sections.length > 1}
 		<nav class="t-tocbar" aria-label={label} bind:this={bar}>
 			<div class="t-tocbar-line">
-				{#if rail}
-					<div class="t-tocbar-name">{@render name()}</div>
-					{@render arrow(CHEVRON_UP, previousLabel, sections[at - 1])}
-					{@render arrow(CHEVRON, nextLabel, sections[at + 1])}
-				{:else}
-					<!-- The whole bar is this one button: it opens the sections in a sheet -->
-					<button
-						type="button"
-						class="t-tocbar-name"
-						aria-haspopup="dialog"
-						onclick={(event) => {
-							// Safari does not focus a button that is clicked, and the sheet gives the focus back to it
-							event.currentTarget.focus({ preventScroll: true });
-							open = true;
-						}}
-					>
-						{@render name()}
-					</button>
-				{/if}
+				<!-- The bar only says where the page is: the rail or the row are where a section is chosen -->
+				<div class="t-tocbar-name">{@render name()}</div>
 			</div>
 			<div class="t-tocbar-segs" aria-hidden="true">
 				{#each sections as one, index (one.id)}<i class:is-on={index <= at}></i>{/each}
@@ -307,7 +274,7 @@
 	{@render list(false)}
 {/if}
 {#if sheeted}
-	<Sheet bind:open title={label} subtitle={progress ? where : undefined} {closeLabel}>
+	<Sheet bind:open title={label} {closeLabel}>
 		{@render list(true)}
 	</Sheet>
 {/if}

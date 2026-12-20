@@ -105,7 +105,7 @@ for (const theme of behaviorThemes) {
 		const line = (page: FixturePage) => page.raw.evaluate(() => document.querySelector('.tocrow .t-tocbar small')?.textContent);
 		const passTitle = async (page: FixturePage) => scrollTo(page, await page.raw.evaluate(() => document.querySelector('h1')!.getBoundingClientRect().bottom + window.scrollY));
 
-		it('goes in the column of the page beside the rail on a desktop, its name still and its arrows taking each heading under the two bars, and says the crumbs once the title has gone', async () => {
+		it('goes in the column of the page beside the rail on a desktop, with no button or arrows, says the crumbs once the title has gone and follows the sections chosen in the rail', async () => {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme, reducedMotion: true });
 			try {
 				const headings = await own(page);
@@ -113,7 +113,7 @@ for (const theme of behaviorThemes) {
 				const bar = await page.rect('.tocrow .t-tocbar');
 				expect(bar.left).toBeGreaterThanOrEqual(column.left - 0.5);
 				expect(bar.right).toBeLessThanOrEqual(column.right + 0.5);
-				expect(await page.raw.locator('.tocrow button.t-tocbar-name').count()).toBe(0);
+				expect(await page.raw.locator('.tocrow .t-tocbar button, .tocrow .t-tocbar a').count()).toBe(0);
 				expect(await line(page)).toBe(`1 de ${headings.length}`);
 				await passTitle(page);
 				const crumb = (await page.raw.textContent('[data-crumb]'))!.trim();
@@ -121,8 +121,9 @@ for (const theme of behaviorThemes) {
 				const stuck = await page.rect('.tocrow .t-tocbar');
 				expect(Math.round(stuck.top - (await page.rect('header.t-topbar')).bottom)).toBe(0);
 				for (const one of headings.slice(1, 3)) {
-					await page.raw.locator('.tocrow').getByRole('button', { name: 'Sección siguiente' }).click();
+					await page.raw.locator('aside.toc a', { hasText: one.title }).first().click();
 					await page.raw.waitForFunction((id) => Math.abs(document.getElementById(id)!.getBoundingClientRect().top - 144) < 1, one.id);
+					await page.raw.waitForFunction((title) => document.querySelector('.tocrow .t-tocbar b')?.textContent === title, one.title);
 					expect((await page.rect('.tocrow .t-tocbar')).bottom).toBeLessThanOrEqual(await topOf(page, one.id));
 				}
 				// The person takes the page back up: the title returns and the crumbs go
@@ -135,7 +136,7 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('says the crumbs on a phone once the title has gone, and names the sheet with them', async () => {
+		it('says the crumbs on a phone once the title has gone, and a tap on it opens nothing', async () => {
 			const page = await openManual('components/selection', { width: 390, height: 844, theme, touch: true, reducedMotion: true });
 			try {
 				const headings = await own(page);
@@ -144,8 +145,8 @@ for (const theme of behaviorThemes) {
 				await passTitle(page);
 				await page.raw.waitForFunction((expected) => document.querySelector('.tocrow .t-tocbar small')?.textContent === expected, `${crumb} · 1 de ${headings.length}`);
 				await page.raw.locator('.tocrow .t-tocbar-name').tap();
-				await page.raw.waitForSelector('.t-sheet nav a');
-				expect((await page.raw.textContent('.t-sheet-head span'))?.trim()).toBe(crumb);
+				await page.raw.evaluate(() => new Promise((done) => setTimeout(done, 300)));
+				expect(await page.raw.locator('.t-sheet').count()).toBe(0);
 			} finally {
 				await page.close();
 			}
@@ -178,26 +179,6 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('opens its sections in a sheet, with no arrows, and goes to the section chosen there, leaving its heading under the two bars, with the address keeping it', async () => {
-			const page = await openManual('components/selection', { width: 390, height: 844, theme, touch: true, reducedMotion: true });
-			try {
-				const headings = await own(page);
-				expect(await page.raw.locator('.tocrow button').count()).toBe(1);
-				await page.raw.locator('.tocrow .t-tocbar-name').tap();
-				await page.raw.waitForSelector('.t-sheet nav.t-toc--sheet a');
-				expect(await page.raw.$$eval('.t-sheet nav a', (links) => links.map((link) => link.textContent))).toEqual(headings.map((one) => one.title));
-				const target = headings[4];
-				await page.raw.locator('.t-sheet nav a', { hasText: target.title }).tap();
-				await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
-				await page.raw.waitForFunction((id) => Math.abs(document.getElementById(id)!.getBoundingClientRect().top - 136) < 1, target.id);
-				await says(page, target.title);
-				expect((await page.rect('.t-tocbar')).bottom).toBeLessThanOrEqual(await topOf(page, target.id));
-				expect(new URL(page.raw.url()).hash).toBe(`#${target.id}`);
-			} finally {
-				await page.close();
-			}
-		});
-
 		it('leaves only the name of a page with one section, and no bar on a page with none', async () => {
 			const page = await openManual('components/selection', { width: 390, height: 844, theme, touch: true });
 			try {
@@ -217,17 +198,19 @@ for (const theme of behaviorThemes) {
 
 describe('On this page between the phone and the wide screen', () => {
 	for (const width of [720, 800, 1023]) {
-		it(`is the bar with progress, since the rail has no room before 1024, at ${width}`, async () => {
+		it(`is the bar with progress and no rail, since the rail has no room before 1024, and a tap on it opens nothing, at ${width}`, async () => {
 			const page = await openManual('components/selection', { width, height: 844, reducedMotion: true });
 			try {
 				expect(await page.raw.locator('aside.toc, .t-tocrow').count()).toBe(0);
 				expect(await page.raw.locator('.tocrow .t-tocbar').count()).toBe(1);
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-				const target = (await own(page))[3];
+				expect(await page.raw.locator('.t-tocbar button, .t-tocbar a').count()).toBe(0);
 				await page.raw.locator('.t-tocbar-name').click();
-				await page.raw.locator('.t-sheet nav a', { hasText: target.title }).click();
-				await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
-				await page.raw.waitForFunction((id) => Math.abs(document.getElementById(id)!.getBoundingClientRect().top - 144) < 1, target.id);
+				await page.raw.evaluate(() => new Promise((done) => setTimeout(done, 300)));
+				expect(await page.raw.locator('.t-sheet').count()).toBe(0);
+				const target = (await own(page))[3];
+				await scrollTo(page, await yOf(page, target.id, 144));
+				await page.raw.waitForFunction((title) => document.querySelector('.tocrow .t-tocbar b')?.textContent === title, target.title);
 				expect(Math.round((await page.rect('.t-tocbar')).top - (await page.rect('header.t-topbar')).bottom)).toBe(0);
 			} finally {
 				await page.close();
@@ -235,12 +218,13 @@ describe('On this page between the phone and the wide screen', () => {
 		}, 60000);
 	}
 
-	it('is the rail from 1024, with the bar beside it in the column of the page', async () => {
+	it('is the rail from 1024, with the bar beside it in the column of the page and no arrows', async () => {
 		const page = await openManual('components/selection', { width: 1024, height: 844 });
 		try {
 			expect(await page.raw.locator('aside.toc nav a').count()).toBeGreaterThan(1);
 			expect(await page.raw.locator('.t-tocrow').count()).toBe(0);
 			expect(await page.raw.locator('.main .tocrow .t-tocbar').count()).toBe(1);
+			expect(await page.raw.locator('.tocrow .t-iconbtn').count()).toBe(0);
 			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 		} finally {
 			await page.close();

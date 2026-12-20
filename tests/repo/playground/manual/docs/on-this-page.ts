@@ -11,8 +11,8 @@ export const docs: Docs = {
 			level: 2,
 			title: "Bar with progress",
 			blocks: [
-				{ type: 'text', text: "La sección en pantalla, su posición entre el total y el avance, pegada bajo la barra de arriba. Se elige con <code>progress</code> y necesita <code>position</code>. En el teléfono toda la barra es un solo botón, sin flechas, que abre las secciones en una hoja. Con <code>rail</code>, junto al riel que ya las lista, el nombre no abre nada y quedan las flechas a la anterior y a la siguiente, nombradas con <code>previousLabel</code> y <code>nextLabel</code>. Con <code>where</code>, las migas de la página, y <code>title</code>, el <code>id</code> de su título, la barra dice las migas antes de la posición cuando el título pasa bajo la barra de arriba, como en este manual." },
-				{ type: 'demo', id: "bar", piece: "OnThisPage", flush: true, caption: "Desplaza el recuadro o toca la barra para elegir una sección." },
+				{ type: 'text', text: "La sección en pantalla, su posición entre el total y el avance, pegada bajo la barra de arriba. Se elige con <code>progress</code> y necesita <code>position</code>. Solo dice dónde va la página: no es un botón, no abre lista ni hoja y no lleva flechas; las secciones se eligen en el riel o en la fila. Con <code>where</code>, las migas de la página, y <code>title</code>, el <code>id</code> de su título, la barra dice las migas antes de la posición cuando el título pasa bajo la barra de arriba, como en este manual." },
+				{ type: 'demo', id: "bar", piece: "OnThisPage", flush: true, caption: "Desplaza el recuadro: la barra dice en qué sección vas." },
 			]
 		},
 		{
@@ -38,20 +38,19 @@ export const docs: Docs = {
 			level: 2,
 			title: "Rail and row",
 			blocks: [
-				{ type: 'text', text: "Sin <code>progress</code> es el riel de las pantallas anchas: este manual lo muestra a la derecha desde 1024, con la barra de <code>progress</code> y <code>rail</code> en la columna de la página. Con <code>compact</code> es una fila que dice la sección y abre la lista en una hoja." },
+				{ type: 'text', text: "Sin <code>progress</code> es el riel de las pantallas anchas: este manual lo muestra a la derecha desde 1024, con la barra de <code>progress</code> en la columna de la página. Con <code>compact</code> es una fila que dice la sección y abre la lista en una hoja." },
 			]
 		},
 	],
-	which: { head: ["Necesidad", "Uso"], rows: [["Una columna libre junto a la página", "El riel, sin más opciones"], ["Una pantalla angosta donde importa avanzar de sección en sección", "La barra: progress"], ["Una pantalla angosta donde la lista se consulta poco", "La fila: compact"], ["Un teléfono con una página larga de pocas secciones que se recorren de lado", "Las pastillas: pills"], ["Las páginas de todo el sitio, junto a la página", "La lista de contenido: Contents"]] },
+	which: { head: ["Necesidad", "Uso"], rows: [["Una columna libre junto a la página", "El riel, sin más opciones"], ["Decir en qué sección va la página, en cualquier tamaño", "La barra: progress"], ["Una pantalla angosta donde la lista se consulta poco", "La fila: compact"], ["Un teléfono con una página larga de pocas secciones que se recorren de lado", "Las pastillas: pills"], ["Las páginas de todo el sitio, junto a la página", "La lista de contenido: Contents"]] },
 	rules: [
 		"La lista sale de los encabezados de la página, nunca se escribe a mano. Las subsecciones también cuentan en la posición y en el avance.",
 		"La barra no se queda fija por sí sola: el producto la pega bajo su barra superior con <code>position: sticky</code> y da a cada encabezado un <code>scroll-margin-top</code> que sume las dos alturas.",
 		"Las pastillas sí se quedan arriba solas, en <code>top: 0</code>: el producto pone la fila en el flujo de la página, no dentro de otra caja, y las secciones después de ella. Al elegir una pastilla, el título de su sección queda justo debajo de la fila sin que el producto haga nada: lo que sigue a la fila ya lleva su <code>scroll-margin-top</code> de 60. Solo si tiene una barra superior, el producto ajusta <code>top</code> y da a cada encabezado un <code>scroll-margin-top</code> que sume lo que queda encima.",
-		"Junto al riel, en la primera sección la flecha de anterior está deshabilitada, y en la última la de siguiente.",
-		"La hoja se cierra al elegir una sección, con su botón de cerrar o con Escape, y el foco vuelve a la barra.",
+		"La hoja de la fila se cierra al elegir una sección, con su botón de cerrar o con Escape, y el foco vuelve a la fila.",
 		"Un nombre largo pasa a dos líneas y no se corta.",
 		"Con una sola sección queda solo su nombre; sin secciones, la barra no se dibuja.",
-		"Una variante por pantalla: riel, fila, barra o pastillas, nunca dos a la vez.",
+		"La barra puede ir junto al riel, que es donde se eligen las secciones; fuera de eso, una variante por pantalla: riel, fila, barra o pastillas, nunca dos a la vez.",
 		"La lista de contenido va junto a la página en una columna que se desplaza, o en una hoja en el teléfono, donde sus filas miden 44; junto a la página miden 36.",
 		"Una sola sección abierta a la vez: abrir una cierra la otra."
 	]
