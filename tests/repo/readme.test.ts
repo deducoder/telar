@@ -662,7 +662,8 @@ describe('README says every page of the manual has its On this page, made of the
 	it('says it is the rail from 1024 and the bar with progress at every size, with what each shows of a short page', () => {
 		expect(text).toContain('De 1024 en adelante es el riel fijo a la derecha; en todos los tamaños va además la barra con avance (`progress`) del mismo componente');
 		expect(text).toContain('se queda pegada bajo la barra superior mientras la página baja y, cuando el título se va, dice las migas de la página');
-		expect(text).toContain('Junto al riel (`rail`) pasa de sección con sus flechas; sin él, teléfono incluido, toda la barra abre las secciones en una hoja');
+		expect(text).toContain('La barra solo dice dónde va la página y no abre nada: las secciones se eligen en el riel');
+		expect(text).not.toContain('toda la barra abre las secciones en una hoja');
 		expect(text).toContain('El riel pide al menos dos secciones; con una, la barra muestra solo su nombre, y sin secciones no sale nada');
 		expect(text).not.toContain('abre la lista ahí mismo, sin hoja');
 	});
@@ -740,18 +741,19 @@ describe('README says how a product uses the bar with progress of OnThisPage', (
 	const section = readFileSync(join(root, 'README.md'), 'utf8').split('### OnThisPage')[1].split(/\n##+ /)[0];
 
 	it('says how the variant is chosen, the texts of the product it takes and what it shows and does', () => {
-		for (const said of ['`progress`', '`rail`', '`position`', '`previousLabel`', '`nextLabel`', '`t-tocbar`', '`address={false}`']) expect(section, said).toContain(said);
+		for (const said of ['`progress`', '`where`', '`title`', '`position`', '`t-tocbar`', '`address={false}`']) expect(section, said).toContain(said);
+		expect(section).not.toContain('`rail`');
 		expect(section).toContain('la sección en pantalla, su posición entre el total (las subsecciones también cuentan) y un segmento de avance por sección');
-		expect(section).toContain('la flecha que no lleva a ninguna parte queda deshabilitada');
-		expect(section).toContain('la barra dice la elegida y no las que pasan');
-		expect(section).toContain('Toda la barra es un solo botón, sin flechas: un toque en cualquier punto, sus segmentos incluidos, abre las secciones en una `Sheet`');
-		expect(section).toContain('elegir una cierra la hoja y lleva a ella; al cerrarla, el foco vuelve a la barra');
+		expect(section).toContain('La barra solo dice dónde va la página: no es un botón, no abre lista ni hoja y no lleva flechas; las secciones se eligen en el riel o en la fila');
+		expect(section).toContain('`previousLabel` y `nextLabel` ya no hacen nada: la barra no lleva flechas desde v0.13.0');
+		expect(section).not.toContain('abre las secciones en una `Sheet`');
 		expect(section).toContain('Con una sola sección muestra solo su nombre y sin secciones no se dibuja');
 	});
 
 	it('says its rules of use, and that the sections may scroll in a box of their own', () => {
 		expect(section).toContain('Un nombre largo pasa a dos líneas y no se corta');
 		expect(section).toContain('La barra no se queda fija por sí sola');
+		expect(section).toContain('junto al riel, que es donde se eligen las secciones');
 		expect(section).toContain('un contenedor con desplazamiento propio');
 		expect(section).toContain('Sin `progress`, el riel y la fila se ven y funcionan igual');
 	});
