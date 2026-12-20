@@ -210,6 +210,31 @@ describe('the compact bar and the menu as a sheet, under 720', () => {
 		}
 	}, 60000);
 
+	it('keeps the sticky heads of the menu clear while it scrolls at half height: nothing shows above them', async () => {
+		const page = await openManual('start', { width: 390, height: 844, touch: true });
+		try {
+			await page.raw.locator('button[aria-label="Menú"]').tap();
+			await page.raw.locator('.t-sheet').waitFor();
+			await settle(page.raw);
+			const seen = await page.raw.evaluate(async () => {
+				const sheet = document.querySelector<HTMLElement>('.t-sheet')!;
+				const body = sheet.querySelector<HTMLElement>('.body')!;
+				const head = [...sheet.querySelectorAll<HTMLElement>('.t-contents-head')].find((one) => one.textContent!.includes('Foundations'))!;
+				const natural = head.getBoundingClientRect().top - body.getBoundingClientRect().top;
+				body.scrollTop = natural + 200;
+				await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+				return { top: sheet.getBoundingClientRect().top, scrolled: body.scrollTop, gap: head.getBoundingClientRect().top - body.getBoundingClientRect().top };
+			});
+			// At half height, on a whole pixel
+			expect(seen.top).toBe(Math.round(844 / 3));
+			expect(seen.scrolled).toBeGreaterThan(200);
+			// The head of Foundations stuck to the very top of the body that scrolls
+			expect(seen.gap).toBe(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
 	it('closes the sheet and opens at its top the page a tap on the sheet chooses, also from far down a page', async () => {
 		const page = await openManual('foundations/motion', { width: 390, height: 844, touch: true });
 		try {
