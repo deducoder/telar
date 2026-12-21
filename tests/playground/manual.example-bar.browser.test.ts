@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual, type FixturePage } from '../browser/harness';
 
@@ -166,4 +167,20 @@ describe('Reiniciar ejemplo in the bar of an example', () => {
 				await page.close();
 			}
 		}, 60000);
+});
+
+describe('Ver en GitHub in the bar of an example', () => {
+	it('opens in another tab the file of that example at the tag of the version the manual shows', async () => {
+		const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string };
+		const page = await openManual('components/selection', DESKTOP);
+		try {
+			const link = page.raw.locator('[data-demo="switch"] [data-bar]').getByRole('link', { name: 'Ver en GitHub' });
+			expect(await link.getAttribute('href')).toBe(`https://github.com/deducoder/telar/blob/v${version}/tests/playground/manual/docs/selection/switch.svelte`);
+			expect(await link.getAttribute('target')).toBe('_blank');
+			expect(await link.getAttribute('rel')).toContain('noopener');
+			expect(await page.raw.locator('[data-demo]').count()).toBe(await page.raw.locator('[data-bar]').getByRole('link', { name: 'Ver en GitHub' }).count());
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });
