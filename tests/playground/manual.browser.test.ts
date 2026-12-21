@@ -370,6 +370,11 @@ describe('the theme of the manual', () => {
 		});
 	const button = (page: Awaited<ReturnType<typeof open>>, mode: 'light' | 'dark') =>
 		page.raw.locator(`button.t-iconbtn[aria-label="${mode === 'dark' ? 'Usar tema claro' : 'Usar tema oscuro'}"]`);
+	// The change of mode is a view transition: the mode is applied on the next frame, so a click is followed by waiting for the button of the new mode
+	const choose = async (page: Awaited<ReturnType<typeof open>>, to: 'light' | 'dark') => {
+		await page.raw.click(`button[aria-label="${to === 'dark' ? 'Usar tema oscuro' : 'Usar tema claro'}"]`);
+		await button(page, to).waitFor();
+	};
 	const saved = (page: Awaited<ReturnType<typeof open>>) => page.raw.evaluate(() => localStorage.getItem('telar-playground-theme'));
 	const reload = async (page: Awaited<ReturnType<typeof open>>) => {
 		await page.raw.reload();
@@ -397,12 +402,12 @@ describe('the theme of the manual', () => {
 			const surface = () => page.raw.evaluate(() => getComputedStyle(document.querySelector('.telar')!).getPropertyValue('--surface').trim());
 			const light = await surface();
 			expect(await page.raw.locator('button[aria-label="Usar tema oscuro"] path').getAttribute('d')).toBe(icons.moon);
-			await page.raw.click('button[aria-label="Usar tema oscuro"]');
+			await choose(page, 'dark');
 			expect(await mode(page)).toBe('dark');
 			expect(await surface()).not.toBe(light);
 			expect(await page.raw.locator('button[aria-label="Usar tema claro"] path').getAttribute('d')).toBe(icons.sun);
 			expect(await page.raw.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe('rgb(255, 255, 255)');
-			await page.raw.click('button[aria-label="Usar tema claro"]');
+			await choose(page, 'light');
 			expect(await mode(page)).toBe('light');
 			expect(await page.raw.locator('button[aria-label="Usar tema oscuro"] path').getAttribute('d')).toBe(icons.moon);
 		} finally {
@@ -413,7 +418,7 @@ describe('the theme of the manual', () => {
 	it('opens with the mode the person chose when they come back, over the system, after a reload and in another page of the same device', async () => {
 		const page = await open({ theme: 'light' });
 		try {
-			await page.raw.click('button[aria-label="Usar tema oscuro"]');
+			await choose(page, 'dark');
 			expect(await saved(page)).toBe('dark');
 			await reload(page);
 			expect(await mode(page)).toBe('dark');
@@ -431,7 +436,7 @@ describe('the theme of the manual', () => {
 	it('does not carry the choice to another device: a new context is a first visit that follows its system', async () => {
 		const page = await open({ theme: 'light' });
 		try {
-			await page.raw.click('button[aria-label="Usar tema oscuro"]');
+			await choose(page, 'dark');
 			const fresh = await page.raw.context().browser()!.newContext({ colorScheme: 'light', viewport: { width: 1440, height: 900 } });
 			try {
 				const first = await fresh.newPage();
@@ -451,7 +456,7 @@ describe('the theme of the manual', () => {
 		try {
 			await page.raw.emulateMedia({ colorScheme: 'dark' });
 			expect(await mode(page)).toBe('dark');
-			await page.raw.click('button[aria-label="Usar tema claro"]');
+			await choose(page, 'light');
 			expect(await mode(page)).toBe('light');
 			await page.raw.emulateMedia({ colorScheme: 'light' });
 			await page.raw.emulateMedia({ colorScheme: 'dark' });
@@ -464,7 +469,7 @@ describe('the theme of the manual', () => {
 	it('lets a ?theme= of the address decide that view only: it is never saved and does not overwrite the choice', async () => {
 		const page = await open({ theme: 'light' });
 		try {
-			await page.raw.click('button[aria-label="Usar tema oscuro"]');
+			await choose(page, 'dark');
 			expect(await saved(page)).toBe('dark');
 			// A shared address asks for light on a device that chose dark
 			await page.raw.goto(page.raw.url().replace(/\?.*/, '?doc=start&theme=light'));
@@ -493,7 +498,7 @@ describe('the theme of the manual', () => {
 		const page = await open({ theme: 'light', askTheme: true });
 		try {
 			expect(await saved(page)).toBeNull();
-			await page.raw.click('button[aria-label="Usar tema oscuro"]');
+			await choose(page, 'dark');
 			expect(await mode(page)).toBe('dark');
 			expect(await saved(page)).toBe('dark');
 			expect(await page.raw.locator('nav.t-contents a').first().getAttribute('href')).toBe('?doc=start');
