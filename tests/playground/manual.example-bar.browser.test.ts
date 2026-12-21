@@ -184,3 +184,34 @@ describe('Ver en GitHub in the bar of an example', () => {
 		}
 	}, 60000);
 });
+
+/** The controls of the bar of an example, left to right: their name for a screen reader and where they are in the bar. */
+const controlsOf = (demo: ReturnType<FixturePage['raw']['locator']>) =>
+	demo.locator('[data-bar]').evaluate((bar) => {
+		const frame = bar.getBoundingClientRect();
+		return [...bar.querySelectorAll('button, a')]
+			.map((one) => ({ name: one.getAttribute('aria-label') ?? one.textContent!.trim(), box: one.getBoundingClientRect() }))
+			.sort((a, b) => a.box.left - b.box.left)
+			.map(({ name, box }) => ({ name, left: Math.round(box.left - frame.left), right: Math.round(frame.right - box.right), inside: box.left >= frame.left && box.right <= frame.right }));
+	});
+
+describe('the bar of every example', () => {
+	it('has Ver código on the left and, on the right, Copiar código, Reiniciar ejemplo and Ver en GitHub, each with its name', async () => {
+		const page = await openManual('components/buttons', DESKTOP);
+		try {
+			const demos = page.raw.locator('[data-demo]');
+			const count = await demos.count();
+			expect(count).toBeGreaterThan(10);
+			for (let index = 0; index < count; index++) {
+				const controls = await controlsOf(demos.nth(index));
+				expect(controls.map((one) => one.name), `demo ${index}`).toEqual(['Ver código', 'Copiar código', 'Reiniciar ejemplo', 'Ver en GitHub']);
+				// Ver código at the start of the bar, the three actions together at its end
+				expect(controls[0].left, `demo ${index}`).toBeLessThan(16);
+				expect(controls[3].right, `demo ${index}`).toBeLessThan(16);
+				expect(controls[1].left - controls[0].left, `demo ${index}`).toBeGreaterThan(300);
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
