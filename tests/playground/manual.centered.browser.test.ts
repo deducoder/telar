@@ -51,3 +51,21 @@ describe('the manual on a phone', () => {
 		}
 	}, 60000);
 });
+
+const WIDE = { width: 2560, height: 1200 };
+
+describe('a page of the manual without "En esta página", on a wide screen', () => {
+	it('keeps the menu, the brand and the page where a page with it puts them, with that column empty', async () => {
+		const withContents = await openManual('components/buttons', WIDE);
+		const without = await openManual('foundations/no-such-page', WIDE);
+		try {
+			const a = await layout(withContents);
+			const b = await layout(without);
+			expect(b.contents).toBeNull();
+			expect({ menu: b.menu, brand: b.brand, page: b.page![0], lastButton: b.lastButton }).toEqual({ menu: a.menu, brand: a.brand, page: a.page![0], lastButton: a.lastButton });
+		} finally {
+			await withContents.close();
+			await without.close();
+		}
+	}, 60000);
+});
