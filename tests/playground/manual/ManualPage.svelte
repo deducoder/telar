@@ -73,8 +73,33 @@
 		await tick();
 		await frame();
 		if (asked !== href) return;
+		// The page left keeps where it was, for Back to bring it there
+		history.replaceState({ ...history.state, y: scrollY }, '');
 		place(to.hash);
-		history.pushState(null, '', href);
+		history.pushState({ y: 0 }, '', href);
+	}
+
+	/** Back or Forward: the page of the address, at the place it was left, or its section. */
+	async function back() {
+		const href = location.href;
+		asked = href;
+		const doc = new URL(href).searchParams.get('doc') ?? home;
+		let next: OpenPage | undefined;
+		try {
+			next = doc === path ? undefined : await openPage(doc);
+		} catch {
+			// The page of the address could not be loaded here: the browser loads it, so the address and the page say the same
+			if (asked === href) location.reload();
+			return;
+		}
+		if (asked !== href) return;
+		if (next) shown = next;
+		await tick();
+		await frame();
+		if (asked !== href) return;
+		const y = (history.state as { y?: number } | null)?.y;
+		if (y === undefined) place(location.hash);
+		else scrollTo(0, y);
 	}
 
 	$effect(() => {
@@ -84,8 +109,34 @@
 			event.preventDefault();
 			void open(doc, (event.target as Element).closest('a')!.href);
 		};
+		// The manual puts each page where it was itself: the browser would do it before the page has arrived. A reload too: the
+		// place is kept as the page goes, and the page opens there again
+		history.scrollRestoration = 'manual';
+		const PLACE = `telar-manual-place:${location.href}`;
+		try {
+			const left = sessionStorage.getItem(PLACE);
+			sessionStorage.removeItem(PLACE);
+			// After the bar of the sections, which the frame draws once it has read the page, so the place is the one that was left
+			if (left !== null && !location.hash) tick().then(() => scrollTo(0, Number(left)));
+		} catch {
+			// Without storage the page opens at its top
+		}
+		const keep = () => {
+			try {
+				sessionStorage.setItem(`telar-manual-place:${location.href}`, String(Math.round(scrollY)));
+			} catch {
+				// Without storage nothing is kept
+			}
+		};
+		addEventListener('pagehide', keep);
+		const pop = () => void back();
 		document.addEventListener('click', click);
-		return () => document.removeEventListener('click', click);
+		addEventListener('popstate', pop);
+		return () => {
+			document.removeEventListener('click', click);
+			removeEventListener('popstate', pop);
+			removeEventListener('pagehide', keep);
+		};
 	});
 </script>
 

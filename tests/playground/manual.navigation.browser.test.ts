@@ -229,3 +229,64 @@ describe('the tab of the manual', () => {
 		}
 	}, 60000);
 });
+
+describe('back and forward of the browser in the manual', () => {
+	it('go to the page before and after without reloading the site, each at the place it was left', async () => {
+		const page = await openManual('foundations/typography', DESKTOP);
+		try {
+			await mark(page);
+			await page.raw.evaluate(() => scrollTo(0, 400));
+			await page.raw.waitForFunction(() => Math.round(scrollY) === 400);
+			await page.raw.locator('.menu a', { hasText: 'Radius' }).click();
+			await page.raw.waitForURL(/doc=foundations\/radius/);
+			await page.raw.goBack();
+			await shows(page, 'Typography');
+			await page.raw.waitForFunction(() => Math.round(scrollY) === 400);
+			expect(new URL(page.raw.url()).searchParams.get('doc')).toBe('foundations/typography');
+			expect(await page.raw.title()).toBe('Typography · Telar');
+			await page.raw.goForward();
+			await shows(page, 'Radius');
+			await page.raw.waitForFunction(() => scrollY === 0);
+			expect(await page.raw.title()).toBe('Radius · Telar');
+			expect(await kept(page)).toEqual({ window: true, bar: true });
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('a reload of a page of the manual', () => {
+	it('opens the page at the place it was left, as the browser does', async () => {
+		const page = await openManual('foundations/typography', DESKTOP);
+		try {
+			await page.raw.evaluate(() => scrollTo(0, 800));
+			await page.raw.waitForFunction(() => Math.round(scrollY) === 800);
+			await page.raw.reload();
+			await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached' });
+			await page.raw.waitForFunction(() => Math.round(scrollY) === 800, undefined, { timeout: 5000 });
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('back to a page of the manual that cannot be loaded in place', () => {
+	it('is loaded by the browser itself, so the address and the page say the same', async () => {
+		const page = await openManual('foundations/typography', DESKTOP);
+		try {
+			await page.raw.locator('.menu a', { hasText: 'Radius' }).click();
+			await page.raw.waitForURL(/doc=foundations\/radius/);
+			// A new document, where Typography was never loaded: its file fails once, as one of a version that is gone
+			await page.raw.reload();
+			await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached' });
+			await mark(page);
+			let gone = true;
+			await page.raw.route('**/pages/foundations/typography.svelte*', (route) => (gone ? ((gone = false), route.abort()) : route.continue()));
+			await page.raw.goBack();
+			await page.raw.waitForFunction(() => !(window as unknown as { __stay?: number }).__stay && document.querySelector('h1')?.textContent === 'Typography', undefined, { timeout: 15000 });
+			expect(new URL(page.raw.url()).searchParams.get('doc')).toBe('foundations/typography');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
