@@ -215,3 +215,28 @@ describe('the bar of every example', () => {
 		}
 	}, 60000);
 });
+
+describe('the bar of an example on a phone of 390', () => {
+	it('fits its four controls inside the box of the example, with Ver código in words, closed and open', async () => {
+		const page = await openManual('components/buttons', { width: 390, height: 844, touch: true });
+		try {
+			const demos = page.raw.locator('[data-demo]');
+			for (let index = 0; index < (await demos.count()); index++) {
+				const demo = demos.nth(index);
+				for (const open of [false, true]) {
+					if (open) await demo.locator('[data-bar] button[aria-expanded]').tap();
+					const controls = await controlsOf(demo);
+					expect(controls.map((one) => one.name), `demo ${index}`).toEqual([open ? 'Ocultar código' : 'Ver código', 'Copiar código', 'Reiniciar ejemplo', 'Ver en GitHub']);
+					expect(controls.every((one) => one.inside), `demo ${index} ${open ? 'open' : 'closed'}`).toBe(true);
+					// No control is cut or squeezed: each keeps its whole label and its size of 44
+					const sizes = await demo.locator('[data-bar]').evaluate((bar) => [...bar.querySelectorAll('button, a')].map((one) => [one.scrollWidth <= one.clientWidth, Math.round(one.getBoundingClientRect().height)]));
+					expect(sizes.every(([whole]) => whole), `demo ${index}`).toBe(true);
+					expect(sizes.slice(1).map(([, height]) => height), `demo ${index}`).toEqual([44, 44, 44]);
+				}
+			}
+			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 120000);
+});
