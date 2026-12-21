@@ -103,7 +103,8 @@ describe('the theme of a component', () => {
 			const modes = async () => frames.evaluateAll((nodes) => nodes.map((node) => new URL((node as HTMLIFrameElement).src).searchParams.get('theme')));
 			expect(await modes()).toEqual(Array(total).fill('light'));
 			await page.raw.getByRole('button', { name: 'Switch to dark' }).click();
-			expect(await modes()).toEqual(Array(total).fill('dark'));
+			// The change of mode is a view transition: the windows take the new mode on the next frame
+			await expect.poll(modes).toEqual(Array(total).fill('dark'));
 			// What the window draws is the fixture of that mode, not only its address
 			const inside = page.raw.frameLocator('iframe').first().locator('.telar');
 			await inside.waitFor({ state: 'attached', timeout: 20000 });
