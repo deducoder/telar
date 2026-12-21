@@ -96,7 +96,7 @@
 {/snippet}
 
 {#snippet themeButton(plain: boolean)}
-	<button type="button" class="t-iconbtn" class:t-iconbtn--plain={plain} aria-label={theme.mode === 'dark' ? 'Usar tema claro' : 'Usar tema oscuro'} onclick={() => theme.toggle()}>
+	<button type="button" class="t-iconbtn" class:t-iconbtn--plain={plain} aria-label={theme.mode === 'dark' ? 'Usar tema claro' : 'Usar tema oscuro'} onclick={(event) => theme.toggle(event.currentTarget)}>
 		{@render icon(theme.mode === 'dark' ? icons.sun : icons.moon)}
 	</button>
 {/snippet}

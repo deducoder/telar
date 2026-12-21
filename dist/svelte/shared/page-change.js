@@ -3,17 +3,13 @@
  * fades when the tab is reached another way, while the tab bar stays. telar.css draws it from `data-t-change` on `<html>`, set only
  * while the change lasts, so nothing carries a view transition name at rest.
  */
+import { carryTokens, dropTokens } from './view-transition';
 /** The tab the person tapped: the next change steps toward its side if it goes where the tab leads, however long its page takes to load. */
 let step = null;
 /** An address as a tab and a navigation both write it: with no slash at the end of its path. */
 const place = (url) => `${url.origin}${url.pathname.replace(/\/+$/, '') || '/'}${url.search}${url.hash}`;
 /** The changes started, so an older one that ends late does not undo the attributes of a newer one. */
 let changes = 0;
-/**
- * The tokens the change is drawn with. A view transition is drawn on `<html>`, above the `.telar` that holds the tokens when a product
- * puts it on `<body>`, so they are carried to `<html>` from the screen while the change lasts.
- */
-const CARRIED = ['--ease-in', '--ease-out', '--spring', '--motion-fast', '--motion-base', '--motion-slide', '--motion-stagger', '--text', '--radius-pill'];
 /** The action pill of the head of a tab: a `t-headpill`, or one action alone, a round `t-iconbtn`. */
 const PILL = '.t-pagehead--tab>:is(.t-headpill,.t-iconbtn)';
 /** Whether the pill of the head is on screen: one scrolled away neither reshapes nor fades, the new one only appears. */
@@ -58,9 +54,7 @@ export function changePage(navigation) {
     // Read before any write, so the page is laid out once. The old page is seen where it was scrolled to, above the new one wherever that is
     const top = document.querySelector('.t-screen-body')?.getBoundingClientRect().top ?? 0;
     const before = pillInView();
-    const tokens = getComputedStyle(document.querySelector('.t-screen') ?? root);
-    for (const name of CARRIED)
-        root.style.setProperty(name, tokens.getPropertyValue(name));
+    carryTokens(root, document.querySelector('.t-screen') ?? root);
     root.dataset.tChange = tapped ? `step-${tapped}` : 'fade';
     if (!before)
         root.dataset.tPillAway = '';
@@ -95,8 +89,7 @@ export function changePage(navigation) {
             delete root.dataset.tChange;
             delete root.dataset.tPill;
             delete root.dataset.tPillAway;
-            for (const name of [...CARRIED, '--t-page-from'])
-                root.style.removeProperty(name);
+            dropTokens(root, '--t-page-from');
         };
         // Skipped, its animations never start: that is no error
         transition.ready.catch(() => { });

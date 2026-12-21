@@ -1,4 +1,5 @@
-import { createContext } from 'svelte';
+import { createContext, flushSync } from 'svelte';
+import { changeTheme } from '../../components/Theme/Theme.svelte';
 
 /** Where the mode a person chose is kept on this device: the Shell of every page and the manual use the same one. */
 export const THEME_KEY = 'telar-playground-theme';
@@ -26,6 +27,8 @@ export function playgroundTheme() {
 		return () => media.removeEventListener('change', change);
 	});
 	const mode = $derived(view ?? choice ?? (system ? 'dark' : 'light'));
+	// Counts the times the bars of the browser are asked for their colour again, once a change of mode has ended
+	let asked = $state(0);
 	return {
 		get choice() {
 			return choice;
@@ -63,7 +66,10 @@ export function playgroundTheme() {
 			};
 			// Safari gives no colour to the root while a stylesheet of the head is still loading (the families): it is read again once they are in
 			addEventListener('load', paint);
-			$effect(paint);
+			$effect(() => {
+				asked;
+				paint();
+			});
 			return () => {
 				removeEventListener('load', paint);
 				html.style.removeProperty('background-color');
@@ -71,16 +77,24 @@ export function playgroundTheme() {
 				meta.remove();
 			};
 		},
-		/** Chooses the other mode: it is saved, and the address stops deciding. */
-		toggle() {
-			choice = mode === 'dark' ? 'light' : 'dark';
-			view = undefined;
-			// The address stops asking: a reload or a copied address now means what the person chose
-			const next = new URL(location.href);
-			if (next.searchParams.has('theme')) {
-				next.searchParams.delete('theme');
-				history.replaceState(history.state, '', next);
-			}
+		/**
+		 * Chooses the other mode: it is saved, and the address stops deciding. The page changes inside `changeTheme`, so it fades into the new
+		 * one, and `button`, the one that was pressed, changes its icon as those of a pill do. The page is drawn again in the new mode inside
+		 * the change, so the colour of the bars of Safari is asked for as it starts, and it is asked for again when it ends, so the bar of
+		 * the status does not stay with the colour of the mode before.
+		 */
+		toggle(button?: Element | null) {
+			changeTheme(() => {
+				choice = mode === 'dark' ? 'light' : 'dark';
+				view = undefined;
+				// The address stops asking: a reload or a copied address now means what the person chose
+				const next = new URL(location.href);
+				if (next.searchParams.has('theme')) {
+					next.searchParams.delete('theme');
+					history.replaceState(history.state, '', next);
+				}
+				flushSync();
+			}, button).then(() => asked++);
 		}
 	};
 }

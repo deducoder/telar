@@ -31,7 +31,7 @@
 				<small>{eyebrow}</small>
 				{#if back}<h1 class="inner">{title}</h1>{:else}<h1>{title}</h1>{/if}
 			</div>
-			<button type="button" class="t-iconbtn mode" aria-label={theme.mode === 'dark' ? 'Switch to light' : 'Switch to dark'} onclick={() => theme.toggle()}>
+			<button type="button" class="t-iconbtn mode" aria-label={theme.mode === 'dark' ? 'Switch to light' : 'Switch to dark'} onclick={(event) => theme.toggle(event.currentTarget)}>
 				{@render icon(theme.mode === 'dark' ? icons.sun : icons.moon)}
 			</button>
 		</header>

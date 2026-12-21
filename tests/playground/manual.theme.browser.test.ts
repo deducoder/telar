@@ -215,4 +215,36 @@ describe('the examples of the manual follow whatever decides the theme', () => {
 			await page.close();
 		}
 	}, 60000);
+
+	it('changes the mode of the manual in one movement, and asks for the colour of the bars of Safari at the start and again when it ends', async () => {
+		const page = await openManual('foundations/radius', { width: 1440, height: 900, theme: 'light' });
+		try {
+			await page.raw.waitForSelector('button[aria-label="Usar tema oscuro"]');
+			const seen = await page.raw.evaluate(async () => {
+				const html = document.documentElement;
+				const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
+				// Each time the colour of the bars is written, whether the change was still going on
+				const writes: boolean[] = [];
+				new MutationObserver((records) => records.forEach(() => writes.push(html.hasAttribute('data-t-theme')))).observe(meta, { attributes: true });
+				const since = Number(document.timeline.currentTime);
+				document.querySelector<HTMLElement>('button[aria-label="Usar tema oscuro"]')!.click();
+				let going: { page: boolean; icons: boolean; bars: string } | undefined;
+				for (let tries = 0; tries < 300 && !going; tries++) {
+					const moving = document.getAnimations().filter((one) => (one.effect as KeyframeEffect).pseudoElement?.startsWith('::view-transition') && (one.startTime === null || Number(one.startTime) >= since));
+					const named = (pseudo: string) => moving.some((one) => (one.effect as KeyframeEffect).pseudoElement === pseudo);
+					if (moving.length && html.hasAttribute('data-t-theme')) going = { page: named('::view-transition-old(root)'), icons: named('::view-transition-old(t-theme-old)') && named('::view-transition-new(t-theme-new)'), bars: meta.content };
+					else await new Promise((done) => setTimeout(done, 10));
+				}
+				while (html.hasAttribute('data-t-theme')) await new Promise((done) => setTimeout(done, 20));
+				await new Promise((done) => setTimeout(done, 100));
+				return { going, writes, bars: meta.content };
+			});
+			expect(seen.going).toEqual({ page: true, icons: true, bars: 'rgb(20, 18, 16)' });
+			expect(seen.writes).toContain(true);
+			expect(seen.writes.at(-1)).toBe(false);
+			expect(seen.bars).toBe('rgb(20, 18, 16)');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });

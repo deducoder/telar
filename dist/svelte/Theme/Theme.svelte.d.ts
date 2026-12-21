@@ -1,3 +1,4 @@
+export { changeTheme } from './theme-change';
 import '../shared/hold.js';
 import type { Snippet } from 'svelte';
 import type { HTMLAttributes } from 'svelte/elements';

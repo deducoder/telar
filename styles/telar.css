@@ -949,6 +949,14 @@ html[data-t-pill=out]::view-transition-old(t-headpill){animation:t-page-out 120m
 html[data-t-pill=out]::view-transition-old(*.t-act){animation:t-page-out 120ms var(--ease-in) both}
 html[data-t-pill=out]::view-transition-group(*.t-act){animation:none}
 html[data-t-pill=in]::view-transition-new(t-headpill){animation:t-page-in var(--motion-base) var(--ease-out) 90ms both}
+/* The change of mode (changeTheme of Theme.svelte), only while data-t-theme is on <html>: the page of before fades out over the new one, which is
+   already there, with the fade of the change between tabs, and the icon of its button leaves and arrives as those of the pill of a tab. No
+   duration or curve of its own. The rules of the icons go apart, so a browser without classes of view transitions keeps those of the page */
+html[data-t-theme]::view-transition-group(root){animation:none}
+html[data-t-theme]::view-transition-old(root){mix-blend-mode:normal;animation:t-page-out 90ms var(--ease-in) both}
+html[data-t-theme]::view-transition-new(root){mix-blend-mode:normal;animation:none}
+html[data-t-theme]::view-transition-old(*.t-act):only-child{animation:t-act-out 120ms var(--ease-in) both}
+html[data-t-theme]::view-transition-new(*.t-act):only-child{animation:t-act-in var(--motion-base) var(--ease-out) var(--motion-stagger) both}
 /* With less motion the page only fades, shortly, and the pill and its icons are the new ones at once, with no spring */
 @media (prefers-reduced-motion:reduce){html[data-t-change]::view-transition-old(t-page){animation:t-page-out var(--motion-fast) var(--ease-in) both}html[data-t-change]::view-transition-new(t-page){animation:t-page-in var(--motion-fast) var(--ease-out) both}html[data-t-change]::view-transition-group(t-headpill),html[data-t-change]::view-transition-old(t-headpill),html[data-t-change]::view-transition-new(t-headpill){animation-duration:0s;animation-delay:0s}html[data-t-change]::view-transition-group(*.t-act),html[data-t-change]::view-transition-old(*.t-act),html[data-t-change]::view-transition-new(*.t-act),html[data-t-change]::view-transition-old(*.t-act):only-child,html[data-t-change]::view-transition-new(*.t-act):only-child{animation-duration:0s;animation-delay:0s}}
 .t-screen>.t-sumbar-wrap{left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px))}
