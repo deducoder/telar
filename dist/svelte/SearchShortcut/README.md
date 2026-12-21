@@ -1,6 +1,6 @@
 # SearchShortcut
 
-Dice las teclas que abren la búsqueda con el nombre que les da el sistema de quien la usa.
+Dice las teclas que abren la búsqueda con el nombre que les da el sistema de quien la usa, y no dice nada en una pantalla táctil.
 
 ## Internal pieces
 
@@ -10,4 +10,4 @@ Dice las teclas que abren la búsqueda con el nombre que les da el sistema de qu
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/SearchShortcut.svelte.test.ts` | las teclas según el sistema (jsdom) |
+| `tests/SearchShortcut.svelte.test.ts` | las teclas según el sistema y que no se dibuja en una pantalla táctil (jsdom) |
