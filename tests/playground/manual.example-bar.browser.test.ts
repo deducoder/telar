@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openManual } from '../browser/harness';
+import { closeHarness, openManual, type FixturePage } from '../browser/harness';
 
 afterAll(closeHarness);
 
@@ -18,6 +18,108 @@ describe('the bar of an example of the manual', () => {
 			await page.raw.goto(`${base}?piece=Button`);
 			await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached' });
 			expect(await page.raw.locator('.t-btn').count()).toBeGreaterThan(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+/** Records what the page copies. With `refused`, the browser does not give the clipboard and only the old command copies. */
+async function recordClipboard(page: FixturePage, refused = false) {
+	await page.raw.evaluate((refused) => {
+		const holder = window as unknown as { __copied?: string };
+		Object.defineProperty(navigator, 'clipboard', {
+			configurable: true,
+			value: {
+				writeText: async (text: string) => {
+					if (refused) throw new DOMException('Not allowed', 'NotAllowedError');
+					holder.__copied = text;
+				}
+			}
+		});
+		if (refused)
+			Reflect.set(document, 'execCommand', (command: string) => {
+				if (command !== 'copy') return false;
+				holder.__copied = (document.activeElement as HTMLTextAreaElement).value;
+				return true;
+			});
+	}, refused);
+	return () => page.raw.evaluate(() => (window as unknown as { __copied?: string }).__copied ?? '');
+}
+
+/** The code of an example as its open code shows it, line by line. */
+const shownCode = (demo: ReturnType<FixturePage['raw']['locator']>) => demo.locator('[data-code] .ln').evaluateAll((nodes) => nodes.map((node) => node.textContent!.replace(/^\d+/, '')).join('\n'));
+
+describe('Copiar código in the bar of an example', () => {
+	for (const refused of [false, true]) {
+		it(refused ? 'copies with the old command when the browser does not give the clipboard, and answers the same' : 'copies the Svelte of the example without opening its code, turns into a check for 2 s and says "Copiado"', async () => {
+			const page = await openManual('components/selection', DESKTOP);
+			try {
+				const copied = await recordClipboard(page, refused);
+				const demo = page.raw.locator('[data-demo]').nth(1);
+				const button = demo.locator('[data-bar]').getByRole('button', { name: 'Copiar código' });
+				const icon = () => button.locator('path').getAttribute('d');
+				const before = await icon();
+				await button.click();
+				await page.raw.waitForFunction(() => (window as unknown as { __copied?: string }).__copied);
+				expect(await demo.locator('[data-code]').isHidden()).toBe(true);
+				expect(await demo.locator('[data-bar] [role="status"]').textContent()).toBe('Copiado');
+				expect(await icon()).not.toBe(before);
+				const text = await copied();
+				await demo.getByRole('button', { name: 'Ver código' }).click();
+				await demo.locator('[data-code] .ln').first().waitFor();
+				await demo.locator('[role="tab"]', { hasText: 'Svelte' }).click().catch(() => undefined);
+				expect(text).toBe(await shownCode(demo));
+				await page.raw.waitForFunction((d) => document.querySelectorAll('[data-demo]')[1].querySelector('[data-bar] [aria-label="Copiar código"] path')!.getAttribute('d') === d, before, { timeout: 4000 });
+				expect(await demo.locator('[data-bar] [role="status"]').textContent()).toBe('');
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+});
+
+describe('Copiar código in the bar of an example, pressed before its file arrives', () => {
+	it('asks for the clipboard inside the press, so a browser that only lets copy while it lasts (Safari) copies the example', async () => {
+		const page = await openManual('components/selection', DESKTOP);
+		try {
+			// The file of the example takes long to come, as on a phone that touches Copiar without passing the pointer over it first
+			await page.raw.route(/\.svelte\?.*raw/, async (route) => {
+				await new Promise((done) => setTimeout(done, 1500));
+				await route.continue();
+			});
+			await page.raw.evaluate(() => {
+				const holder = window as unknown as { __pressing?: boolean; __asked?: boolean[]; __copied?: string };
+				holder.__asked = [];
+				// The press lasts the task of its click: what the page asks for after it, the browser no longer lets it copy
+				document.addEventListener('click', () => {
+					holder.__pressing = true;
+					setTimeout(() => (holder.__pressing = false));
+				}, true);
+				Object.defineProperty(navigator, 'clipboard', {
+					configurable: true,
+					value: {
+						write: async (items: ClipboardItem[]) => {
+							holder.__asked!.push(!!holder.__pressing);
+							if (!holder.__pressing) throw new DOMException('Not allowed', 'NotAllowedError');
+							holder.__copied = await (await items[0].getType('text/plain')).text();
+						},
+						writeText: async (text: string) => {
+							holder.__asked!.push(!!holder.__pressing);
+							if (!holder.__pressing) throw new DOMException('Not allowed', 'NotAllowedError');
+							holder.__copied = text;
+						}
+					}
+				});
+				Reflect.set(document, 'execCommand', () => !!holder.__pressing);
+			});
+			const demo = page.raw.locator('[data-demo]').nth(1);
+			await demo.locator('[data-bar]').getByRole('button', { name: 'Copiar código' }).click();
+			await page.raw.waitForFunction(() => document.querySelectorAll('[data-demo]')[1].querySelector('[data-bar] [role="status"]')!.textContent === 'Copiado', undefined, { timeout: 8000 });
+			const copied = await page.raw.evaluate(() => (window as unknown as { __copied?: string }).__copied ?? '');
+			await demo.getByRole('button', { name: 'Ver código' }).click();
+			await demo.locator('[data-code] .ln').first().waitFor();
+			expect(copied).toBe(await shownCode(demo));
 		} finally {
 			await page.close();
 		}

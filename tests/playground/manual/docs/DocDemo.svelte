@@ -2,6 +2,7 @@
 	import type { Component } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import CodeBlock from '../../../../components/CodeBlock/CodeBlock.svelte';
+	import { copyText } from '../../../../components/CodeBlock/clipboard';
 	import { exampleOfDemo, htmlOf } from '../code';
 	import { stayInPlace } from '../place';
 
@@ -12,17 +13,38 @@
 	const Demo = $derived(demo.component);
 	const narrow = new MediaQuery('max-width: 719px');
 	let source = $state<string>();
-	const example = $derived(source === undefined ? undefined : exampleOfDemo(source, `${id.replace(/(^|-)(\w)/g, (_, __, letter: string) => letter.toUpperCase())}.svelte`));
+	const file = $derived(`${id.replace(/(^|-)(\w)/g, (_, __, letter: string) => letter.toUpperCase())}.svelte`);
+	const example = $derived(source === undefined ? undefined : exampleOfDemo(source, file));
 	const CHEVRON_DOWN = 'M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z';
 	const CHEVRON_UP = 'm296-345-56-56 240-240 240 240-56 56-184-184-184 184Z';
 
+	const COPY = 'M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z';
+	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
+
 	let open = $state(false);
+	let bar = $state<HTMLElement>();
+	let copied = $state(false);
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	$effect(() => () => clearTimeout(timer));
+
+	/** The file of the example is asked for as the pointer or the focus comes to Copiar, so it is here by the time it is pressed. */
+	const load = () => (source === undefined ? demo.source().then((text) => (source = text)) : Promise.resolve(source));
+
+	/** Copies the Svelte of the example, its code closed, as the copy of the code block does: the clipboard or, when the browser does not give it, the old command. */
+	async function copy() {
+		// Asked for at once, inside the press, even when the file of the example is still on its way
+		const text = source === undefined ? load().then((ready) => exampleOfDemo(ready, file).svelte) : exampleOfDemo(source, file).svelte;
+		if (!(await copyText(text, bar!))) return;
+		copied = true;
+		clearTimeout(timer);
+		timer = setTimeout(() => (copied = false), 2000);
+	}
 	let tab = $state<'svelte' | 'html'>('svelte');
 	let html = $state<string>();
 	let stage = $state<HTMLElement>();
 
 	$effect(() => {
-		if (open && source === undefined) void demo.source().then((text) => (source = text));
+		if (open) void load();
 	});
 
 	$effect(() => {
@@ -36,12 +58,15 @@
 		<Demo />
 		{#if caption}<span class="t-help" data-caption>{caption}</span>{/if}
 	</div>
-	<div class="bar" data-bar>
+	<div class="bar" data-bar bind:this={bar}>
 		<button type="button" class="t-btn t-btn--text t-btn--small" aria-expanded={open} aria-controls="{uid}-code" onclick={() => (open = !open)}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={open ? CHEVRON_UP : CHEVRON_DOWN} /></svg>
 			{open ? 'Ocultar código' : 'Ver código'}
 		</button>
-		<span></span>
+		<span class="said" role="status">{copied ? 'Copiado' : ''}</span>
+		<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Copiar código" onclick={copy} onpointerenter={load} onfocus={load}>
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={copied ? CHECK : COPY} /></svg>
+		</button>
 	</div>
 	<div id="{uid}-code" data-code hidden={!open}>
 		{#if open && example}
@@ -126,8 +151,13 @@
 		padding: 4px 8px 4px 12px;
 		border-top: 1px solid var(--line);
 	}
-	.bar > span {
+	/* The room between View code and the actions; what Copiar says is heard, not seen, so the bar keeps its size */
+	.said {
 		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 	.bar > button {
 		padding: 0 12px;

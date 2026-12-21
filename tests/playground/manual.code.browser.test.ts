@@ -86,12 +86,12 @@ for (const theme of behaviorThemes) {
 					const copied = await recordClipboard(page);
 					const segmented = demo(page, 'pill-and-segmented');
 					await press(segmented.getByRole('button', { name: 'Ver código' }));
-					await press(segmented.getByRole('button', { name: 'Copiar código' }));
+					await press(segmented.locator('[data-code]').getByRole('button', { name: 'Copiar código' }));
 					await segmented.locator('.t-codeblock-copied').waitFor();
 					expect(await segmented.locator('.t-codeblock-copied').textContent()).toBe('Copiado');
 					expect(await copied()).toBe(await lines(segmented));
 					await press(segmented.locator('[role="tab"]', { hasText: 'HTML' }));
-					await press(segmented.getByRole('button', { name: 'Copiar código' }));
+					await press(segmented.locator('[data-code]').getByRole('button', { name: 'Copiar código' }));
 					await page.raw.waitForFunction(() => (window as unknown as { __copied?: string }).__copied?.startsWith('<'));
 					expect(await copied()).toBe(await lines(segmented));
 				} finally {
@@ -184,7 +184,7 @@ for (const theme of behaviorThemes) {
 					const rest = async () => {
 						// Not pressed: on a desktop the mouse leaves it; on the phone the finger already left
 						if (!phone) await page.raw.mouse.move(0, 0);
-						await page.raw.waitForFunction(() => !document.querySelector('[data-demo="sizes"] [data-bar] button:active'), undefined, { timeout: 3000 });
+						await page.raw.waitForFunction(() => !document.querySelector('[data-demo="sizes"] [data-bar] button[aria-expanded]:active'), undefined, { timeout: 3000 });
 						return toggleOf(page, 'sizes');
 					};
 					await sizes.getByRole('button', { name: 'Ver código' }).scrollIntoViewIfNeeded();
@@ -209,7 +209,7 @@ for (const theme of behaviorThemes) {
 					const page = await openManual('components/buttons', { theme, ...size });
 					try {
 						const sizes = demo(page, 'sizes');
-						const button = sizes.locator('[data-bar] button');
+						const button = sizes.locator('[data-bar] button[aria-expanded]');
 						await button.scrollIntoViewIfNeeded();
 						await button.hover();
 						const hovered = await toggleOf(page, 'sizes');
