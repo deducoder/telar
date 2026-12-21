@@ -1,11 +1,10 @@
 <script lang="ts">
 	import type { ManualPage } from './pages';
-	import { boardOf } from './components';
 	import DocDemo from './docs/DocDemo.svelte';
 	import Device from './Device.svelte';
 	import type { LoadedDocs } from './documents';
 
-	/** A page of components written from its board: the header of the canvas (badges and import), its sections with their examples, Which one and Rules. */
+	/** A page of components written from its board: the header of the canvas (its lead and its import), its sections with their examples, Which one and Rules. */
 	let { page, docs, mode }: { page: ManualPage; docs: LoadedDocs; mode: 'light' | 'dark' } = $props();
 
 	const COPY = 'M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z';
@@ -24,11 +23,6 @@
 
 <header>
 	<p class="lead" data-description>{page.description}</p>
-	<div class="meta" data-meta>
-		<span class="t-badge t-badge--success">{docs.status}</span>
-		<span class="t-badge">{docs.layer}</span>
-		{#if boardOf(page.path)}<span class="t-badge" data-board>Canvas {boardOf(page.path)}</span>{/if}
-	</div>
 	<div class="import" data-import>
 		<code>{docs.import}</code>
 		<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label={copied ? 'Copiado' : 'Copiar'} onclick={copy}>
@@ -101,12 +95,6 @@
 		margin: 0;
 		font: 400 18px/28px var(--font-title);
 		color: var(--text-muted);
-	}
-	.meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-		margin: 8px 0;
 	}
 	.import {
 		display: flex;

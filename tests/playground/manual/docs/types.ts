@@ -22,10 +22,6 @@ export interface DocSection {
 export interface Docs {
 	/** The line of import under the title, with its Copy button. */
 	import: string;
-	/** `Decided`: the status badge. */
-	status: string;
-	/** `Layer 2 · System`. */
-	layer: string;
 	sections: DocSection[];
 	/** «Which one»: a table of need and use. A board without it shows none. */
 	which?: { head: string[]; rows: string[][] };

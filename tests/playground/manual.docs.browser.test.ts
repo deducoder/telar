@@ -10,14 +10,14 @@ const SECTIONS = ['Pill and segmented', 'Common choices', 'Segmented in a form',
 
 for (const theme of behaviorThemes) {
 	describe(`a page of components as the canvas documents it: Selection (${theme})`, () => {
-		it('opens with the route, the title, the lead, the badges of the board and the import line with its Copy button', async () => {
+		it('opens with the route, the title, the lead and the import line with its Copy button, with no badges', async () => {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme });
 			try {
 				expect((await texts(page, '[data-crumb]'))[0]).toBe('Components / Selection');
 				expect(await page.raw.textContent('h1')).toBe('Selection');
 				expect((await texts(page, 'p[data-description]'))[0]).toContain('Lo que elige.');
-				expect(await texts(page, '[data-meta] .t-badge')).toEqual(['Decided', 'Layer 2 · System', 'Canvas 02 Selection']);
-				expect(await page.raw.locator('[data-meta] .t-badge--success').textContent()).toBe('Decided');
+				// No badges of status, layer or board of the canvas: the lead and the import line are its whole header
+				expect(await page.raw.locator('main header .t-badge, [data-meta], [data-board]').count()).toBe(0);
 				expect((await texts(page, '[data-import] code'))[0]).toBe("import OptionGroup from 'telar/components/OptionGroup.svelte';");
 				expect(await page.raw.locator('[data-import]').getByRole('button', { name: 'Copiar' }).count()).toBe(1);
 				// What it shows is no longer the gallery of every state of every piece

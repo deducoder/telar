@@ -1,6 +1,5 @@
 <script lang="ts">
 	import type { ManualPage } from './pages';
-	import { boardOf } from './components';
 	import DocPage from './DocPage.svelte';
 	import type { LoadedDocs } from './documents';
 
@@ -12,7 +11,6 @@
 	<DocPage {page} {docs} {mode} />
 {:else}
 	<header>
-		{#if boardOf(page.path)}<span class="t-badge" data-board>Canvas {boardOf(page.path)}</span>{/if}
 		<p class="lead" data-description>{page.description}</p>
 	</header>
 {/if}

@@ -14,11 +14,12 @@ const declared = (path: string) => {
 	return { title: source.match(/title: '([^']*)'/)![1], description: source.match(/description: '([^']*)'/)![1] };
 };
 
-describe('a component of the manual: its name, its board and its description', () => {
-	it('draws the name, the board and the description in dark on a phone without going wider than the screen', async () => {
+describe('a component of the manual: its name and its description', () => {
+	it('draws the name and the description in dark on a phone, with no badge of its board, without going wider than the screen', async () => {
 		const page = await openManual('components/footer', { width: 390, height: 844, theme: 'dark', touch: true });
 		try {
-			expect(await page.raw.textContent('[data-board]')).toContain('06b Footer');
+			expect(await page.raw.textContent('h1')).toBe('Footer');
+			expect(await page.raw.locator('[data-board]').count()).toBe(0);
 			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 			expect(await page.raw.locator('.telar').getAttribute('data-theme')).toBe('dark');
 		} finally {
@@ -29,7 +30,7 @@ describe('a component of the manual: its name, its board and its description', (
 
 describe('a tab that opens the pages of the components one after another', () => {
 	// Each address of the manual asks for the files it shows and no more: a tab that goes through many pages, one after the other, runs out of requests when each one asks for hundreds
-	it('opens the 21 pages in the order of the canvas, and again in the opposite one, in the same tab, each ready, the first time with its name, its board and its description', async () => {
+	it('opens the 21 pages in the order of the canvas, and again in the opposite one, in the same tab, each ready, the first time with its name and its description', async () => {
 		const page = await openManual('components/buttons', { width: 1440, height: 900 });
 		const failed: string[] = [];
 		// A load the page still had running when the tab moves on is cancelled by the move (ERR_ABORTED in Chromium, cancelled in WebKit),
@@ -42,8 +43,7 @@ describe('a tab that opens the pages of the components one after another', () =>
 			for (const [i, one] of [...boards, ...[...boards].reverse()].entries()) {
 				await page.raw.goto(page.raw.url().replace(/doc=[^&]*/, `doc=${one.path}`));
 				await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached', timeout: 30000 });
-				expect(await page.raw.textContent('[data-board]'), one.path).toContain(one.board);
-				// The first time through, each page also shows the name, the board of the canvas and the description of the board
+				// The first time through, each page also shows its name and the description of the board
 				if (i < boards.length) {
 					const { title, description } = declared(one.path);
 					expect(await page.raw.textContent('h1'), one.path).toBe(title);

@@ -3,8 +3,6 @@ import type { Docs } from './types';
 /** The page of OnThisPage, a piece of the board 10 Docs: the variant with progress is not on the canvas, so this is its source. */
 export const docs: Docs = {
 	import: "import OnThisPage from 'telar/components/OnThisPage.svelte';",
-	status: "Decided",
-	layer: "Layer 2 · System",
 	sections: [
 		{
 			id: "progress-bar",
