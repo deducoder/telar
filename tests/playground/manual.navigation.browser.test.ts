@@ -211,3 +211,21 @@ describe('another page of the manual, once it has opened', () => {
 		}
 	}, 60000);
 });
+
+describe('the tab of the manual', () => {
+	it('carries the title of the page that is open, from the first page and after each change', async () => {
+		const page = await openManual('start', DESKTOP);
+		try {
+			expect(await page.raw.title()).toBe('Telar');
+			await page.raw.locator('.menu a', { hasText: 'Typography' }).click();
+			await shows(page, 'Typography');
+			await page.raw.waitForURL(/doc=foundations\/typography/);
+			expect(await page.raw.title()).toBe('Typography · Telar');
+			await page.raw.reload();
+			await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached' });
+			expect(await page.raw.title()).toBe('Typography · Telar');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});

@@ -16,6 +16,11 @@
 	let shown = $state<OpenPage>({ path: props.path, page: props.page, body: props.body, docs: props.docs });
 	const { path, page, body: Body, docs } = $derived(shown);
 
+	// The tab says the page that is open: its title and Telar, and only Telar on the start, which is Telar's own page
+	$effect(() => {
+		document.title = page?.path === home ? 'Telar' : `${page?.title ?? 'Not found'} · Telar`;
+	});
+
 	/** The path of a link that opens a page of the manual here, or nothing when the browser opens it as it would. */
 	function pathOf(event: MouseEvent): string | undefined {
 		if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
