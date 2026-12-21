@@ -169,7 +169,8 @@ describe('the root of the playground, on a phone', () => {
 			expect(await page.evaluate(() => localStorage.getItem('telar-playground-theme'))).toBeNull();
 			expect(await page.getAttribute('a.t-topbar-brand', 'href')).toBe('?doc=start&theme=dark');
 			await page.click('button[aria-label="Usar tema claro"]');
-			expect(await page.evaluate(() => localStorage.getItem('telar-playground-theme'))).toBe('light');
+			// The page changes inside a view transition, a frame after the press
+			await page.waitForFunction(() => localStorage.getItem('telar-playground-theme') === 'light');
 			expect(page.url()).not.toContain('theme=');
 			await page.reload();
 			await page.waitForSelector('html[data-ready="1"]');
@@ -284,6 +285,8 @@ describe('the page of a scenario for the device', () => {
 		const { page, context } = await openScenario('NavigatedSheet');
 		try {
 			await page.click('button[aria-label="Switch to dark"]');
+			// The page changes inside a view transition, a frame after the press
+			await page.waitForSelector('a.t-btn--primary[href="?fixture=NavigatedSheet&theme=dark"]');
 			expect(await page.getAttribute('a.t-btn--primary', 'href')).toBe('?fixture=NavigatedSheet&theme=dark');
 			await page.click('a[aria-label="Back"]');
 			await page.waitForSelector('h1:text-is("Start")');
