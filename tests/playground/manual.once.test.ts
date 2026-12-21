@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { families } from './manual/routes';
 import type { Docs } from './manual/docs/types';
 import { docs as codeDisplay } from './manual/docs/code-display';
 import { docs as badges } from './manual/docs/badges';
@@ -64,5 +65,37 @@ describe('the page Surfaces is split in Cards and Menus and dialogs', () => {
 		expect(rules).toContain('Nunca una hoja sobre otra hoja');
 		expect(rules).toContain('surface-inset');
 		expect((cards.rules ?? []).join(' ')).not.toContain('Nunca una hoja');
+	});
+});
+
+const familyOf = (path: string) => pageFile(path).match(/family: '([^']*)', order: (\d+)/)!;
+const titleOf = (path: string) => pageFile(path).match(/title: '([^']*)'/)![1];
+
+// Components is read in six families, as the Artifact «Orden de los componentes» decided: from the most used to the least used in each
+const TREE: [string, [string, string][]][] = [
+	['Acciones y entrada', [['buttons', 'Buttons'], ['selection', 'Selection'], ['inputs', 'Inputs'], ['scanner', 'Scanner']]],
+	['Contenido', [['lists', 'Lists'], ['line-items', 'Line items'], ['locked-row', 'Locked row'], ['photo-cards', 'Photo cards'], ['images', 'Images'], ['badges', 'Badges'], ['code-display', 'Code display'], ['tracker', 'Tracker compact']]],
+	['Avisos', [['toast', 'Toast'], ['feedback', 'Feedback']]],
+	['Superficies', [['surfaces', 'Cards'], ['menus-and-dialogs', 'Menus and dialogs'], ['sheets', 'Sheets'], ['detail-sheet', 'Detail sheet'], ['disclosure', 'Disclosure'], ['command-palette', 'Command palette']]],
+	['Navegación', [['navigation', 'Navigation'], ['on-this-page', 'On this page']]],
+	['Estructura', [['desktop', 'Desktop'], ['footer', 'Footer']]]
+];
+
+describe('Components is read in six families, each page in the one it belongs to', () => {
+	it('lists the six families in this order', () => {
+		expect(families.Components).toEqual(TREE.map(([family]) => family));
+	});
+
+	it('puts each page in its family and in its place: the most used first', () => {
+		for (const [family, pages] of TREE) {
+			const found = pages.map(([path]) => ({ path, family: familyOf(`components/${path}`)[1], order: Number(familyOf(`components/${path}`)[2]) }));
+			expect(found.map((one) => one.family), family).toEqual(pages.map(() => family));
+			expect(found.map((one) => one.order), family).toEqual([...found.map((one) => one.order)].sort((a, b) => a - b));
+			expect(pages.map(([path]) => titleOf(`components/${path}`)), family).toEqual(pages.map(([, title]) => title));
+		}
+	});
+
+	it('has the 24 pages and no other', () => {
+		expect(TREE.flatMap(([, pages]) => pages).length).toBe(24);
 	});
 });

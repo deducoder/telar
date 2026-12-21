@@ -293,10 +293,12 @@ describe('the open section of the menu, read', () => {
 			'# Contrato', 'Public API', 'Changes', 'Testing', 'Migration'
 		],
 		Components: [
-			'# Acciones y entrada', 'Buttons', 'Selection', 'Inputs',
-			'# Contenido', 'Lists', 'Line items', 'Disclosure', 'Locked row', 'Cards', 'Photo cards', 'Images', 'Code display', 'Tracker compact', 'Badges', 'Menus and dialogs',
-			'# Capas y avisos', 'Sheets', 'Detail sheet', 'Toast', 'Feedback', 'Scanner', 'Command palette',
-			'# Estructura', 'Navigation', 'Footer', 'Desktop', 'On this page'
+			'# Acciones y entrada', 'Buttons', 'Selection', 'Inputs', 'Scanner',
+			'# Contenido', 'Lists', 'Line items', 'Locked row', 'Photo cards', 'Images', 'Badges', 'Code display', 'Tracker compact',
+			'# Avisos', 'Toast', 'Feedback',
+			'# Superficies', 'Cards', 'Menus and dialogs', 'Sheets', 'Detail sheet', 'Disclosure', 'Command palette',
+			'# Navegación', 'Navigation', 'On this page',
+			'# Estructura', 'Desktop', 'Footer'
 		]
 	};
 

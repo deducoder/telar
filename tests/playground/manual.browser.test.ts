@@ -10,7 +10,7 @@ import { icons } from './icons';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const familiesOf = {
 	Foundations: ['Color', 'Tipografía', 'Forma y movimiento', 'Pantallas y accesibilidad', 'Contrato'],
-	Components: ['Acciones y entrada', 'Contenido', 'Capas y avisos', 'Estructura']
+	Components: ['Acciones y entrada', 'Contenido', 'Avisos', 'Superficies', 'Navegación', 'Estructura']
 };
 
 afterAll(closeHarness);

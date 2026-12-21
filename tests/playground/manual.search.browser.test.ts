@@ -199,9 +199,9 @@ describe('the families of the manual in its search', () => {
 		try {
 			await page.raw.locator('button.t-search').click();
 			const palette = page.raw.locator('.t-palette');
-			await palette.locator('input').fill('capas y avisos');
+			await palette.locator('input').fill('superficies');
 			await palette.locator('[role="option"]').first().waitFor();
-			expect(await palette.locator('[role="option"] b').allTextContents()).toEqual(['Sheets', 'Detail sheet', 'Toast', 'Feedback', 'Scanner', 'Command palette']);
+			expect(await palette.locator('[role="option"] b').allTextContents()).toEqual(['Cards', 'Menus and dialogs', 'Sheets', 'Detail sheet', 'Disclosure', 'Command palette']);
 		} finally {
 			await page.close();
 		}
