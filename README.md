@@ -124,7 +124,7 @@ En Safari del iPhone basta con `telar.css` para el menú. Chrome en Android nece
 
 Cópialo desde `node_modules/telar/dist/svelte/shared/hold.js`, o impórtalo con `telar/hold.js` desde tu empaquetador. Firefox para Android no está cubierto.
 
-`hold.js` también deja fuera del formulario los campos cerrados de una tarjeta que abre campos (`t-opens`): deshabilita su `fieldset` mientras su opción o su interruptor está apagado. Sin JavaScript los campos se ocultan igual, pero el navegador los envía.
+`hold.js` también deja fuera del formulario los campos cerrados de una tarjeta que abre campos (`t-opens`): deshabilita su `fieldset` mientras su opción o su casilla está sin elegir. Sin JavaScript los campos se ocultan igual, pero el navegador los envía.
 
 ## Components
 

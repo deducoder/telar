@@ -35,7 +35,7 @@ export const ALLOWED = [
  */
 export const EXCEPTIONS = [
 	'styles/telar.css: .t-opens-fields transition grid-template-rows',
-	'styles/telar.css: .t-opens:not(:has(>:is(.t-choice,.t-line) input:checked))>.t-opens-fields transition grid-template-rows'
+	'styles/telar.css: .t-opens:not(:has(>.t-choice input:checked))>.t-opens-fields transition grid-template-rows'
 ];
 
 /** The same names as the keyframes of `Element.animate` write them: `clipPath`, `backgroundColor`; a custom property as it is. */

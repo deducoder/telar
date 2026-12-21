@@ -11,12 +11,13 @@
 	document.addEventListener('pointerdown', function (event) { pointer = event.pointerType; }, true);
 	document.addEventListener('keydown', function () { pointer = ''; }, true);
 	document.addEventListener('touchstart', function () {}, { passive: true });
-	// The fields of a card that opens them (t-opens) go only while its option or its switch is on: a disabled fieldset is not sent
+	// The fields of a card that opens them (t-opens) go only while its option or its checkbox is on: a disabled fieldset is not sent
 	var opens = function () {
 		document.querySelectorAll('.t-opens').forEach(function (card) {
-			var control = card.querySelector(':scope > :is(.t-choice, .t-line) input');
+			var control = card.querySelector(':scope > .t-choice input');
 			var fields = card.querySelector(':scope > .t-opens-fields > fieldset');
-			if (control && fields) fields.disabled = !control.checked;
+			// As its CSS keeps them closed, with no option chosen (a card with no option, like the switch one removed in v0.14.0, never opens)
+			if (fields) fields.disabled = !(control && control.checked);
 		});
 	};
 	document.addEventListener('change', opens, true);
