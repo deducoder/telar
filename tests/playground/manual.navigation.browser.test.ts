@@ -19,3 +19,22 @@ describe('the address of a page of the manual', () => {
 		}
 	}, 60000);
 });
+
+describe('a link of the manual opened with command or control', () => {
+	// Command on a Mac and Control elsewhere: the key the system of the person opens a new tab with
+	it('opens its page in another tab and leaves this one as it was', async () => {
+		const page = await openManual('start', DESKTOP);
+		try {
+			const before = page.raw.url();
+			const link = page.raw.locator('.menu a', { hasText: 'Typography' });
+			const [tab] = await Promise.all([page.raw.context().waitForEvent('page'), link.click({ modifiers: ['ControlOrMeta'] })]);
+			await tab.waitForSelector('html[data-ready="1"]', { state: 'attached' });
+			expect(await tab.textContent('h1')).toBe('Typography');
+			expect(page.raw.url()).toBe(before);
+			expect(await page.raw.textContent('h1')).toBe('Start');
+			await tab.close();
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
