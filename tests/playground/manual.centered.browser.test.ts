@@ -69,3 +69,18 @@ describe('a page of the manual without "En esta página", on a wide screen', () 
 		}
 	}, 60000);
 });
+
+describe('the manual on a screen wider than its block', () => {
+	it('puts the menu, the page and "En esta página" in one block of 1412, centered with the same room on each side', async () => {
+		const manual = await openManual('components/buttons', WIDE);
+		try {
+			const { menu, page, contents } = await layout(manual);
+			expect(menu).toEqual([574, 846]);
+			expect(page).toEqual([894, 1714]);
+			expect(contents).toEqual([1762, 1986]);
+			expect(menu![0]).toBe(2560 - contents![1]);
+		} finally {
+			await manual.close();
+		}
+	}, 60000);
+});
