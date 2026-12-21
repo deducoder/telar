@@ -2,33 +2,64 @@
 	import type { Component } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import CodeBlock from '../../../../components/CodeBlock/CodeBlock.svelte';
+	import { copyText } from '../../../../components/CodeBlock/clipboard';
 	import { exampleOfDemo, htmlOf } from '../code';
 	import { stayInPlace } from '../place';
-	import { screenAddress } from '../routes';
+	import { icons } from '../../icons';
+	import { REPOSITORY } from '../install';
+	import { version } from '../pages';
 
-	/** An example of a page of components: its stage, its caption and, under it, the bar with its code and the link to its gallery in the playground. */
-	let { id, path, demo, piece, caption, screen, flush, mode, view }: { id: string; path: string; demo: { component: Component; source: () => Promise<string> }; piece: string; caption?: string; screen?: number; flush?: boolean; mode: 'light' | 'dark'; view?: 'light' | 'dark' } = $props();
+	/** An example of a page of components: its stage, its caption and, under it, the bar with its code. */
+	let { id, path, demo, caption, screen, flush }: { id: string; path: string; demo: { component: Component; source: () => Promise<string> }; caption?: string; screen?: number; flush?: boolean } = $props();
 
 	const uid = $props.id();
 	const Demo = $derived(demo.component);
 	const narrow = new MediaQuery('max-width: 719px');
 	let source = $state<string>();
-	const example = $derived(source === undefined ? undefined : exampleOfDemo(source, `${id.replace(/(^|-)(\w)/g, (_, __, letter: string) => letter.toUpperCase())}.svelte`));
+	// The file of the example in the repository, at the tag of the version the manual shows: its folder is the board of the page
+	const onGitHub = $derived(`${REPOSITORY}/blob/v${version}/tests/playground/manual/docs/${path.split('/').pop()}/${id}.svelte`);
+	const file = $derived(`${id.replace(/(^|-)(\w)/g, (_, __, letter: string) => letter.toUpperCase())}.svelte`);
+	const example = $derived(source === undefined ? undefined : exampleOfDemo(source, file));
 	const CHEVRON_DOWN = 'M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z';
 	const CHEVRON_UP = 'm296-345-56-56 240-240 240 240-56 56-184-184-184 184Z';
-	const FULL = 'M120-120v-200h80v120h120v80H120Zm520 0v-80h120v-120h80v200H640ZM120-640v-200h200v80H200v120h-80Zm640 0v-120H640v-80h200v200h-80Z';
-	const OPEN = 'M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h560v-280h80v280q0 33-23.5 56.5T760-120H200Zm188-212-56-56 372-372H560v-80h280v280h-80v-144L388-332Z';
+
+	const COPY = 'M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z';
+	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
+
+	// The arrow turns back, against the clock: the example goes back to how it opened
+	const RESET = 'M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z';
 
 	let open = $state(false);
+	// Each time it is reset the example is born again, as the page opened it: what was chosen, written, removed and opened goes back
+	let turn = $state(0);
+	let bar = $state<HTMLElement>();
+	let copied = $state(false);
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	$effect(() => () => clearTimeout(timer));
+
+	/** The file of the example is asked for as the pointer or the focus comes to Copiar, so it is here by the time it is pressed. */
+	const load = () => (source === undefined ? demo.source().then((text) => (source = text)) : Promise.resolve(source));
+
+	/** Copies the Svelte of the example, its code closed, as the copy of the code block does: the clipboard or, when the browser does not give it, the old command. */
+	async function copy() {
+		// Asked for at once, inside the press, even when the file of the example is still on its way
+		const text = source === undefined ? load().then((ready) => exampleOfDemo(ready, file).svelte) : exampleOfDemo(source, file).svelte;
+		if (!(await copyText(text, bar!))) return;
+		copied = true;
+		clearTimeout(timer);
+		timer = setTimeout(() => (copied = false), 2000);
+	}
 	let tab = $state<'svelte' | 'html'>('svelte');
 	let html = $state<string>();
 	let stage = $state<HTMLElement>();
 
 	$effect(() => {
-		if (open && source === undefined) void demo.source().then((text) => (source = text));
+		if (open) void load();
 	});
 
+	// The HTML is what the example draws: read again when it is born again
 	$effect(() => {
+		void turn;
 		if (open && stage) html = htmlOf(stage);
 	});
 </script>
@@ -36,20 +67,23 @@
 <div class="demo" id="demo-{id}" data-demo={id}>
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (it only keeps the links of the example from leaving the page; the keys of a link reach it as a click) -->
 	<div class="stage" class:screen={screen !== undefined} class:flush style:height={screen === undefined ? undefined : `${screen}px`} data-stage bind:this={stage} onclick={stayInPlace}>
-		<Demo />
+		{#key turn}<Demo />{/key}
 		{#if caption}<span class="t-help" data-caption>{caption}</span>{/if}
 	</div>
-	<div class="bar" data-bar>
+	<div class="bar" data-bar bind:this={bar}>
 		<button type="button" class="t-btn t-btn--text t-btn--small" aria-expanded={open} aria-controls="{uid}-code" onclick={() => (open = !open)}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={open ? CHEVRON_UP : CHEVRON_DOWN} /></svg>
 			{open ? 'Ocultar código' : 'Ver código'}
 		</button>
-		<span></span>
-		<a class="t-iconbtn t-iconbtn--plain" href={screenAddress(path, id, view)} aria-label="Abrir a pantalla completa">
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={FULL} /></svg>
-		</a>
-		<a class="t-iconbtn t-iconbtn--plain" href="?piece={piece}&theme={mode}" aria-label="Abrir en el playground">
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={OPEN} /></svg>
+		<span class="said" role="status">{copied ? 'Copiado' : ''}</span>
+		<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Copiar código" onclick={copy} onpointerenter={load} onfocus={load}>
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={copied ? CHECK : COPY} /></svg>
+		</button>
+		<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Reiniciar ejemplo" onclick={() => turn++}>
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path transform="matrix(-1 0 0 1 960 0)" d={RESET} /></svg>
+		</button>
+		<a class="t-iconbtn t-iconbtn--plain" href={onGitHub} target="_blank" rel="noopener" aria-label="Ver en GitHub">
+			<svg class="t-ico" viewBox="0 0 16 16" aria-hidden="true"><path d={icons.github} /></svg>
 		</a>
 	</div>
 	<div id="{uid}-code" data-code hidden={!open}>
@@ -135,8 +169,13 @@
 		padding: 4px 8px 4px 12px;
 		border-top: 1px solid var(--line);
 	}
-	.bar > span {
+	/* The room between View code and the actions; what Copiar says is heard, not seen, so the bar keeps its size */
+	.said {
 		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 	.bar > button {
 		padding: 0 12px;

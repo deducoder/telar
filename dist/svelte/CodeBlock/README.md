@@ -27,6 +27,7 @@ Bloque de código de un ejemplo, con pestañas de Svelte y HTML, números de lí
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `code-highlight`: separa el código en tokens para pintar su sintaxis
+- `clipboard`: copia un texto con el portapapeles y, si el navegador no lo deja, con el comando viejo
 
 ## Tests
 

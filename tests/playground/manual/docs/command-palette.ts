@@ -3,8 +3,6 @@ import type { Docs } from './types';
 /** The page of CommandPalette. It has no board in the canvas, so this is its source. */
 export const docs: Docs = {
 	import: "import CommandPalette from 'telar/components/CommandPalette.svelte';",
-	status: "Decided",
-	layer: "Layer 2 · System",
 	sections: [
 		{
 			id: "how-to-use",

@@ -16,6 +16,3 @@ export const home = 'start';
  * address of the view asked for one (`view`); otherwise the page opens in the saved choice or the system, as the person left it.
  */
 export const address = (path: string, view?: 'light' | 'dark') => `?doc=${path}${view ? `&theme=${view}` : ''}`;
-
-/** The address of an example of a page of components on a screen of its own (`path` is the page, `id` the example): what the phone opens full screen. */
-export const screenAddress = (path: string, id: string, view?: 'light' | 'dark') => `?screen=${path}/${id}${view ? `&theme=${view}` : ''}`;

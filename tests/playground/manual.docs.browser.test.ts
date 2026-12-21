@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual, behaviorThemes } from '../browser/harness';
 
@@ -10,14 +11,14 @@ const SECTIONS = ['Pill and segmented', 'Common choices', 'Segmented in a form',
 
 for (const theme of behaviorThemes) {
 	describe(`a page of components as the canvas documents it: Selection (${theme})`, () => {
-		it('opens with the route, the title, the lead, the badges of the board and the import line with its Copy button', async () => {
+		it('opens with the route, the title, the lead and the import line with its Copy button, with no badges', async () => {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme });
 			try {
 				expect((await texts(page, '[data-crumb]'))[0]).toBe('Components / Selection');
 				expect(await page.raw.textContent('h1')).toBe('Selection');
 				expect((await texts(page, 'p[data-description]'))[0]).toContain('Lo que elige.');
-				expect(await texts(page, '[data-meta] .t-badge')).toEqual(['Decided', 'Layer 2 · System', 'Canvas 02 Selection']);
-				expect(await page.raw.locator('[data-meta] .t-badge--success').textContent()).toBe('Decided');
+				// No badges of status, layer or board of the canvas: the lead and the import line are its whole header
+				expect(await page.raw.locator('main header .t-badge, [data-meta], [data-board]').count()).toBe(0);
 				expect((await texts(page, '[data-import] code'))[0]).toBe("import OptionGroup from 'telar/components/OptionGroup.svelte';");
 				expect(await page.raw.locator('[data-import]').getByRole('button', { name: 'Copiar' }).count()).toBe(1);
 				// What it shows is no longer the gallery of every state of every piece
@@ -44,7 +45,7 @@ for (const theme of behaviorThemes) {
 			}
 		}, 90000);
 
-		it('frames every demo with its stage and, under it, its bar with View code and Open in the playground', async () => {
+		it('frames every demo with its stage and, under it, its bar with View code', async () => {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme });
 			try {
 				const demos = page.raw.locator('[data-demo]');
@@ -53,8 +54,6 @@ for (const theme of behaviorThemes) {
 					const demo = demos.nth(index);
 					expect(await demo.locator('[data-stage]').count(), `demo ${index}`).toBe(1);
 					expect(await demo.locator('[data-bar] button', { hasText: 'Ver código' }).count(), `demo ${index}`).toBe(1);
-					const open = demo.locator('[data-bar] a[aria-label="Abrir en el playground"]');
-					expect(await open.getAttribute('href'), `demo ${index}`).toMatch(/\?piece=[A-Za-z]+/);
 				}
 				expect(await texts(page, '[data-demo] [data-caption]')).toEqual([
 					'Pill filtra o elige entre opciones sueltas. Segmented cambia la vista entre dos a cuatro opciones fijas.',
@@ -124,4 +123,25 @@ describe('a page of components as the canvas documents it, on a phone', () => {
 			}
 		}
 	}, 120000);
+});
+
+describe('the import line of a page of components', () => {
+	const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string };
+	for (const [path, name, href] of [
+		['components/selection', 'OptionGroup en GitHub', `https://github.com/deducoder/telar/tree/v${version}/components/OptionGroup`],
+		['components/feedback', 'telar.css en GitHub', `https://github.com/deducoder/telar/blob/v${version}/styles/telar.css`]
+	] as const)
+		it(`brings beside Copiar a GitHub icon, "${name}", that opens in another tab what it imports at the tag of the version of the manual`, async () => {
+			const page = await openManual(path, { width: 1440, height: 900 });
+			try {
+				const line = page.raw.locator('[data-import]');
+				expect(await line.locator('button, a').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')))).toEqual(['Copiar', name]);
+				const link = line.getByRole('link', { name });
+				expect(await link.getAttribute('href')).toBe(href);
+				expect(await link.getAttribute('target')).toBe('_blank');
+				expect(await link.getAttribute('rel')).toContain('noopener');
+			} finally {
+				await page.close();
+			}
+		}, 60000);
 });

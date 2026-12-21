@@ -4,16 +4,16 @@
 </script>
 
 <script lang="ts">
-	import { untrack, type Snippet } from 'svelte';
+	import { untrack, type Component, type Snippet } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import HoldMenu from '../../../components/HoldMenu/HoldMenu.svelte';
 	import OnThisPage, { type PageSection } from '../../../components/OnThisPage/OnThisPage.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
+	import { layerIsOpen } from '../../../components/Layer/Layer.svelte';
 	import Theme from '../../../components/Theme/Theme.svelte';
 	import { icons } from '../icons';
 	import ManualFoot from './ManualFoot.svelte';
 	import ManualMenu from './ManualMenu.svelte';
-	import ManualSearch from './ManualSearch.svelte';
 	import { REPOSITORY } from './install';
 	import { playgroundTheme, shareTheme, THEME_KEY } from '../theme.svelte';
 	import { readHeadings } from './contents';
@@ -50,6 +50,17 @@
 		untrack(() => (menuOpen = false));
 	});
 	let searching = $state(false);
+	// The search and its index are asked for when it first opens, not with every page: a page asks only for the files it shows
+	let Search = $state<Component<{ open: boolean; view?: 'light' | 'dark'; version: string; ontheme: () => void }>>();
+	$effect(() => {
+		if (searching && !Search) void import('./ManualSearch.svelte').then((module) => (Search = module.default));
+	});
+	// ⌘K or Control K opens it before it has arrived, as the palette does once it is here
+	function searchKey(event: KeyboardEvent) {
+		if (Search || event.defaultPrevented || event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || layerIsOpen()) return;
+		event.preventDefault();
+		searching = true;
+	}
 	const address = (path: string) => addressOf(path, theme.view);
 
 	// "En esta página" is read from the headings of the page, and read again if the page changes. The rail needs two sections to be worth it.
@@ -95,6 +106,8 @@
 	</a>
 {/snippet}
 
+<svelte:window onkeydown={searchKey} />
+
 <Theme storageKey={THEME_KEY} bind:choice={theme.choice} {...theme.attrs} {@attach theme.canvas}>
 	<div class="dx" class:narrow={narrow.current} class:withrow={sections.length > 0}>
 		<header class="t-topbar" class:t-topbar--compact={narrow.current}>
@@ -120,7 +133,7 @@
 		<!-- The footer closes the whole page, under the menu, the page and On this page, inside the same margins -->
 		<div class="foot"><ManualFoot view={theme.view} /></div>
 	</div>
-	<ManualSearch bind:open={searching} view={theme.view} {version} ontheme={() => theme.toggle()} />
+	{#if Search}<Search bind:open={searching} view={theme.view} {version} ontheme={() => theme.toggle()} />{/if}
 	{#if narrow.current}
 		<Sheet bind:open={menuOpen} bind:size={menuSize} title="Telar" closeLabel="Cerrar">
 			<ManualMenu {current} view={theme.view} class="sheetmenu" />

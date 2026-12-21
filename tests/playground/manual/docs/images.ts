@@ -3,8 +3,6 @@ import type { Docs } from './types';
 /** The page of the board 08 Images: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
 	import: "import LazyImage from 'telar/components/LazyImage.svelte';",
-	status: "Decided",
-	layer: "Layer 2 · System",
 	sections: [
 		{
 			id: "ratios",

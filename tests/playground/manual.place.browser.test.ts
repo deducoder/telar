@@ -45,7 +45,7 @@ describe('a tap on an element of an example of the manual', () => {
 	it('leaves the example full screen where it was and its address as it was', async () => {
 		const page = await openManual('components/footer', PHONE);
 		try {
-			await page.raw.locator('[data-demo="content-footer"]').getByRole('link', { name: 'Abrir a pantalla completa' }).click();
+			await page.raw.goto(`${page.raw.url().split('?')[0]}?screen=components/footer/content-footer`);
 			await page.raw.waitForSelector('[data-screen]');
 			for (const name of ['Abrir mapa', 'Privacidad']) {
 				const link = page.raw.locator('[data-screen]').getByRole('link', { name, exact: true });

@@ -3,8 +3,6 @@ import type { Docs } from './types';
 /** The page of the board 06 Navigation: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
 	import: "import PubHead from 'telar/components/PubHead.svelte';",
-	status: "Decided",
-	layer: "Layer 2 · System",
 	sections: [
 		{
 			id: "header",

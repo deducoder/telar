@@ -65,7 +65,7 @@ describe('the footer at the end of each page of the manual', () => {
 		const page = await openManual('components/selection', PHONE);
 		try {
 			expect(await foot(page).count()).toBe(1);
-			await page.raw.locator('[data-demo="switch"]').getByRole('link', { name: 'Abrir a pantalla completa' }).tap();
+			await page.raw.goto(`${page.raw.url().split('?')[0]}?screen=components/selection/switch`);
 			await page.raw.waitForSelector('[data-screen]');
 			await page.raw.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
 			expect(await page.raw.locator('footer').count()).toBe(0);

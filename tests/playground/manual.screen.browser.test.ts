@@ -3,30 +3,14 @@ import { closeHarness, openManual, behaviorThemes } from '../browser/harness';
 
 afterAll(closeHarness);
 
-const OPEN = 'Abrir a pantalla completa';
 const PHONE = { width: 390, height: 844, touch: true };
 
 for (const theme of behaviorThemes) {
 	describe(`an example of the manual full screen on the phone (${theme})`, () => {
-		it('offers it under each example, on a phone and on a desktop', async () => {
-			for (const size of [PHONE, { width: 1440, height: 900, touch: false }]) {
-				const page = await openManual('components/selection', { ...size, theme });
-				try {
-					const demos = await page.raw.locator('[data-demo]').count();
-					expect(demos).toBeGreaterThan(0);
-					expect(await page.raw.getByRole('link', { name: OPEN }).count()).toBe(demos);
-					const href = await page.raw.locator('[data-demo="switch"]').getByRole('link', { name: OPEN }).getAttribute('href');
-					expect(href).toContain('screen=components/selection/switch');
-				} finally {
-					await page.close();
-				}
-			}
-		}, 90000);
-
 		it('fills the screen with the example, keeps the safe areas of the device and has an address of its own', async () => {
 			const page = await openManual('components/selection', { ...PHONE, theme });
 			try {
-				await page.raw.locator('[data-demo="switch"]').getByRole('link', { name: OPEN }).click();
+				await page.raw.goto(`${page.raw.url().split('?')[0]}?screen=components/selection/switch&theme=${theme}`);
 				await page.raw.waitForSelector('[data-screen]');
 				const url = new URL(page.raw.url());
 				expect(url.searchParams.get('screen')).toBe('components/selection/switch');
@@ -61,13 +45,10 @@ for (const theme of behaviorThemes) {
 			}
 		}, 90000);
 
-		it('goes back to the page of the component where it was', async () => {
+		it('goes back to the page of the component, at the example', async () => {
 			const page = await openManual('components/selection', { ...PHONE, theme });
 			try {
-				const demo = page.raw.locator('[data-demo="switch"]');
-				await demo.scrollIntoViewIfNeeded();
-				expect(await page.raw.evaluate(() => scrollY)).toBeGreaterThan(300);
-				await demo.getByRole('link', { name: OPEN }).click();
+				await page.raw.goto(`${page.raw.url().split('?')[0]}?screen=components/selection/switch&theme=${theme}`);
 				await page.raw.waitForSelector('[data-screen]');
 				await page.raw.getByRole('link', { name: 'Volver' }).click();
 				await page.raw.waitForSelector('[data-demo="switch"]');
