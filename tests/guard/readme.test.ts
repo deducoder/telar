@@ -625,10 +625,10 @@ describe('README says each component page of the manual is one board of the canv
 		expect(text).toContain('La página termina con Which one y Rules cuando el tablero los tiene');
 	});
 
-	it('says there is also a page the canvas does not draw, Command palette, listed apart', () => {
-		expect(text).toContain('Además hay una página que el canvas no dibuja, Command palette (`offCanvas`, en el mismo archivo)');
+	it('says there are also pages the canvas does not draw, listed apart', () => {
+		expect(text).toContain('Además hay dos páginas que el canvas no dibuja, Command palette y Badges (`offCanvas`, en el mismo archivo)');
 		expect(text).not.toContain('sumar un tablero al canvas es sumarlo ahí');
-		expect(offCanvas.map((one) => one.board)).toEqual(['Command palette']);
+		expect(offCanvas.map((one) => one.board)).toEqual(['Command palette', 'Badges']);
 	});
 
 	it('says each example has its code block, with the Svelte of its file and the HTML from what it draws', () => {

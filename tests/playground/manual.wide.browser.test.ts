@@ -73,7 +73,7 @@ describe('an example of the manual wider than the phone', () => {
 			}
 		}
 		// The Badge of Feedback is one of them; the States of Buttons is not, as each of its rows slides on its own
-		expect(wide).toContain('components/feedback badge');
+		expect(wide).toContain('components/badges badge');
 		expect(wide).not.toContain('components/buttons states');
 		expect(failures).toEqual({});
 	}, 300000);
@@ -586,7 +586,7 @@ describe('the Overview card of Surfaces in the manual', () => {
 	}, 60000);
 });
 
-describe('the Code display example of Feedback in the manual', () => {
+describe('the Code display example of its own page in the manual', () => {
 	/** Each code of the example and its card: the compact one is its own card; the others sit in the bordered box around them. */
 	const codes = (page: Awaited<ReturnType<typeof openManual>>) =>
 		page.raw.locator('[data-demo="code-display"] [data-stage] .t-code').evaluateAll((all) =>
@@ -610,7 +610,7 @@ describe('the Code display example of Feedback in the manual', () => {
 
 	for (const width of [320, 360, 390, 430]) {
 		it(`shows every code whole inside its card on a phone at ${width}, with its QR at its size`, async () => {
-			const page = await openManual('components/feedback', { ...PHONE, width });
+			const page = await openManual('components/code-display', { ...PHONE, width });
 			try {
 				const found = await codes(page);
 				expect(found.map((one) => one.parts)).toEqual([5, 5, 5]);
@@ -624,7 +624,7 @@ describe('the Code display example of Feedback in the manual', () => {
 	}
 
 	it('keeps the two codes side by side on a desktop, as the canvas draws them', async () => {
-		const page = await openManual('components/feedback', { width: 1440, height: 900 });
+		const page = await openManual('components/code-display', { width: 1440, height: 900 });
 		try {
 			const [waiting, ready] = await codes(page);
 			expect(ready.top).toBe(waiting.top);
