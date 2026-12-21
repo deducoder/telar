@@ -38,3 +38,18 @@ describe('a link of the manual opened with command or control', () => {
 		}
 	}, 60000);
 });
+
+describe('another page of the manual opened from a page whose address asks for a theme', () => {
+	it('keeps that theme and carries it in its address', async () => {
+		const page = await openManual('start', { ...DESKTOP, theme: 'dark' });
+		try {
+			await page.raw.locator('.menu a', { hasText: 'Typography' }).click();
+			await page.raw.waitForURL(/doc=foundations\/typography/);
+			await page.raw.waitForFunction(() => document.querySelector('h1')?.textContent === 'Typography');
+			expect(new URL(page.raw.url()).searchParams.get('theme')).toBe('dark');
+			expect(await page.raw.locator('.telar').first().getAttribute('data-theme')).toBe('dark');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
