@@ -99,3 +99,17 @@ describe('the top bar of the manual on a screen wider than its block', () => {
 		}
 	}, 60000);
 });
+
+describe('the footer of the manual on a screen wider than its block', () => {
+	it('has the width of the block and lines up with it', async () => {
+		const manual = await openManual('components/buttons', WIDE);
+		try {
+			const { foot, menu, contents } = await layout(manual);
+			const footer = await manual.raw.locator('.foot footer').boundingBox();
+			expect([Math.round(footer!.x), Math.round(footer!.x + footer!.width)]).toEqual([menu![0], contents![1]]);
+			expect(foot).toEqual([550, 2010]);
+		} finally {
+			await manual.close();
+		}
+	}, 60000);
+});

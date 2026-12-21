@@ -241,5 +241,11 @@
 			box-sizing: content-box;
 			margin-inline: auto;
 		}
+		/* The footer closes that same block, with its width */
+		.foot {
+			max-width: 1412px;
+			box-sizing: content-box;
+			margin-inline: auto;
+		}
 	}
 </style>
