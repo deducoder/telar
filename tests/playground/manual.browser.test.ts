@@ -244,7 +244,8 @@ describe('the compact bar and the menu as a sheet, under 720', () => {
 			await page.raw.waitForURL(/doc=foundations\/radius/);
 			await page.raw.waitForSelector('html[data-ready="1"]');
 			expect(await page.raw.textContent('h1')).toBe('Radius');
-			expect(await page.raw.locator('.t-sheet').count()).toBe(0);
+			// The page changes in place, so the sheet leaves with its own motion instead of vanishing with a reload
+			await page.raw.locator('.t-sheet').waitFor({ state: 'detached' });
 			expect(await page.raw.evaluate(() => [Math.round(window.scrollY), document.body.style.position])).toEqual([0, '']);
 		} finally {
 			await page.close();

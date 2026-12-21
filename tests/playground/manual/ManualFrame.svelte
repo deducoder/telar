@@ -44,6 +44,11 @@
 	$effect(() => {
 		if (!narrow.current) menuOpen = false;
 	});
+	// A page chosen in the sheet of the phone is seen at once: the sheet closes as the page changes
+	$effect(() => {
+		void current;
+		untrack(() => (menuOpen = false));
+	});
 	let searching = $state(false);
 	const address = (path: string) => addressOf(path, theme.view);
 
