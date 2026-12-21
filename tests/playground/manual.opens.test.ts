@@ -83,3 +83,14 @@ describe('the changelog deprecates the switch in a card that opens fields', () =
 		expect(deprecated).toMatch(/`\.t-opens>\.t-line`[^\n]*v0\.13\.0/);
 	});
 });
+
+describe('the changelog removes the switch in a card that opens fields', () => {
+	it('lists it under Breaking of the version in development, with what replaces it', () => {
+		const version = read('../../CHANGELOG.md').split('\n## ').find((one) => one.startsWith('Unreleased\n'))!;
+		expect(version).toBeDefined();
+		const breaking = version.slice(version.indexOf('### Breaking'), version.indexOf('### Deprecated'));
+		const item = breaking.slice(breaking.indexOf('- `.t-opens>.t-line`'));
+		expect(item.startsWith('- `.t-opens>.t-line`')).toBe(true);
+		expect(item).toMatch(/Antes:[\s\S]*Después:[\s\S]*`t-group`[\s\S]*`t-field`[\s\S]*Revisa:/);
+	});
+});

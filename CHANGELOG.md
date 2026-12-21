@@ -8,6 +8,27 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 `tests/guard/api.test.ts` compara lo público con el último tag y falla si algo se quitó o cambió de tipo sin estar en Breaking, o si se quitó sin haber estado antes en Deprecated.
 
+## Unreleased
+
+### Added
+
+- Nada todavía.
+
+### Changed
+
+- Nada todavía.
+
+### Breaking
+
+- `.t-opens>.t-line`: la tarjeta que abre campos con un interruptor arriba ya no existe; un interruptor aplica al tocarlo y esa tarjeta espera al check.
+  - Antes: un interruptor (`t-line`) dentro de `t-opens` abría los campos de la tarjeta al encenderse y llevaba su propio relleno de 16 a los lados.
+  - Después: dentro de `t-opens` el interruptor ya no abre los campos, que quedan cerrados y sin enviarse, ni lleva ese relleno. Va en un grupo (`t-group`) con su línea y, debajo, sus campos sueltos (`t-field`), que el producto muestra mientras está encendido. La tarjeta con una opción o una casilla (`.t-opens>.t-choice`) no cambia.
+  - Revisa: cada tarjeta `t-opens` del producto que lleve un interruptor; pásala a un `t-group` con sus campos sueltos debajo.
+
+### Deprecated
+
+- Nada todavía.
+
 ## v0.13.0
 
 ### Added

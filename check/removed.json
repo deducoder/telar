@@ -9,5 +9,6 @@
 	"OverviewCard.onsettings": { "retyped": true },
 	"Toast.undoLabel": { "replacedBy": "RemovedPlace in the place of what was removed", "removedIn": "0.13.0" },
 	"Toast.onundo": { "replacedBy": "RemovedPlace.onundo", "removedIn": "0.13.0" },
-	"ToastHelper.action": { "replacedBy": "toast(page).gone(), and undo from RemovedPlace", "removedIn": "0.13.0" }
+	"ToastHelper.action": { "replacedBy": "toast(page).gone(), and undo from RemovedPlace", "removedIn": "0.13.0" },
+	".t-opens>.t-line": { "replacedBy": "the switch line in a t-group, with its fields loose under it (t-field)", "removedIn": "0.14.0" }
 }
