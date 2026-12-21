@@ -625,10 +625,10 @@ describe('README says each component page of the manual is one board of the canv
 		expect(text).toContain('La página termina con Which one y Rules cuando el tablero los tiene');
 	});
 
-	it('says there is also a page the canvas does not draw, Command palette, listed apart', () => {
-		expect(text).toContain('Además hay una página que el canvas no dibuja, Command palette (`offCanvas`, en el mismo archivo)');
+	it('says there are also pages the canvas does not draw, listed apart', () => {
+		expect(text).toContain('Además hay tres páginas que el canvas no dibuja, Command palette, Badges y Menus and dialogs (`offCanvas`, en el mismo archivo)');
 		expect(text).not.toContain('sumar un tablero al canvas es sumarlo ahí');
-		expect(offCanvas.map((one) => one.board)).toEqual(['Command palette']);
+		expect(offCanvas.map((one) => one.board)).toEqual(['Command palette', 'Badges', 'Menus and dialogs']);
 	});
 
 	it('says each example has its code block, with the Svelte of its file and the HTML from what it draws', () => {
@@ -728,7 +728,7 @@ describe('README says how the menu of the manual is made', () => {
 	it('says each page names its family, where the families are listed and which they are', () => {
 		expect(readme).toContain('exporta `page` con su `title`, su `group` (Start, Foundations o Components), su `family` y su `order` (su lugar en la familia; Start no lleva familia)');
 		expect(readme).toContain('Las familias y su orden están en un solo lugar, `families` de `tests/playground/manual/routes.ts`');
-		expect(readme).toContain('en Foundations, Color, Tipografía, Forma y movimiento, Pantallas y accesibilidad, y Contrato; en Components, Acciones y entrada, Contenido, Capas y avisos, y Estructura');
+		expect(readme).toContain('en Foundations, Color, Tipografía, Forma y movimiento, Pantallas y accesibilidad, y Contrato; en Components, Acciones y entrada, Contenido, Avisos, Superficies, Navegación y Estructura');
 	});
 
 	it('says the two sections fold, one open at a time, and how the menu opens', () => {

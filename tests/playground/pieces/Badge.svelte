@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Badge',
-		board: '07 Feedback',
+		board: 'Badges',
 		states: [
 			'Default',
 			'Accent',

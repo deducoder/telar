@@ -62,7 +62,8 @@ describe('a tab that opens the pages of the components one after another', () =>
 		let asked = 0;
 		page.raw.on('request', () => asked++);
 		try {
-			await page.raw.goto(page.raw.url().replace(/doc=[^&]*/, 'doc=components/feedback'));
+			// A page that opens with a few examples: Feedback opens with a tab screen, which draws TabBar and its screens at once
+			await page.raw.goto(page.raw.url().replace(/doc=[^&]*/, 'doc=components/badges'));
 			await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached', timeout: 30000 });
 			expect(asked).toBeLessThan(100);
 		} finally {

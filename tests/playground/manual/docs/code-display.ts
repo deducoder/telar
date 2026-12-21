@@ -5,6 +5,16 @@ export const docs: Docs = {
 	import: "import CodeDisplay from 'telar/components/CodeDisplay.svelte';",
 	sections: [
 		{
+			id: "code-display",
+			level: 2,
+			title: "Code display",
+			blocks: [
+				{ type: 'text', text: "Un código corto que la persona muestra, dicta, copia o deja escanear para identificar algo. Se ve igual en cualquier etapa: lo que cambia es el título de arriba, no la pieza. El QR es ilustrativo." },
+				{ type: 'demo', id: "code-display", piece: "CodeDisplay" },
+				{ type: 'rules', items: ["Una sola forma en todas las etapas: QR arriba y código debajo, con el mismo tamaño. La persona encuentra su código siempre en el mismo lugar.", "El QR va en una teja clara de 200 con radio 16 y 16 de zona quieta, oscuro sobre claro en los dos modos: un lector no lee un QR invertido. Es la única excepción a la paridad. En claro, la teja lleva un borde de line.", "El código va en mono, 500, 32, con 0.2em entre letras, y a su lado el botón de copiar en plain. Debajo, una línea en muted que dice para qué sirve.", "Códigos de 4 a 6 caracteres, en mayúsculas y sin caracteres que se confunden al dictarlos (0 y O, 1 e I).", "El código siempre está en texto, no solo en el QR, y se anuncia letra por letra. Copiar confirma con un toast.", "Compact para filas y tarjetas: QR de 64 y código en 24, con copiar. No es para escanear de lejos: lleva a la pantalla completa."] },
+			]
+		},
+		{
 			id: "code-display-in-a-box",
 			level: 2,
 			title: "Code display in a box",

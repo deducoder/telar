@@ -32,7 +32,7 @@ for (const theme of behaviorThemes) {
 		}, 90000);
 
 		it('opens the real layer of an example from its button and closes it again', async () => {
-			const page = await openManual('components/surfaces', { width: 390, height: 844, touch: true, theme });
+			const page = await openManual('components/menus-and-dialogs', { width: 390, height: 844, touch: true, theme });
 			try {
 				for (const id of ['dialog', 'action-sheet']) {
 					const demo = page.raw.locator(`[data-demo="${id}"]`);

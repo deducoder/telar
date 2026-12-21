@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Menu',
-		board: '05 Surfaces',
+		board: 'Menus and dialogs',
 		states: [
 			'With actions',
 			'Disabled option with reason',
