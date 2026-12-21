@@ -649,6 +649,22 @@ describe('Motion families', () => {
 		}
 	}, 60000);
 
+	it('puts the change of mode in Ya está, and says that its icon is the pattern Entrada y salida de una acción and its page the fade of the change of tab', async () => {
+		const page = await read('motion', 'light');
+		try {
+			const row = await page.raw.$$eval('main [data-family="already-there"] ul.tiles[data-pieces] > li', (nodes) =>
+				nodes.filter((node) => node.querySelector('code')!.textContent!.trim() === 'Theme').map((node) => ({ name: node.querySelector('b')!.textContent!.trim(), text: node.querySelector('span')!.textContent!.replace(/\s+/g, ' ').trim() }))
+			);
+			expect(row.map((one) => one.name)).toEqual(['Cambio de modo']);
+			expect(row[0].text).toContain('Toque');
+			expect(row[0].text).toContain('Entrada y salida de una acción');
+			expect(row[0].text).toContain('90 ms');
+			expect(row[0].text).toContain('cambio de pestaña');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
 	it('draws every figure as its piece at its real size, on one scale for all the cards', async () => {
 		const page = await openManual('foundations/motion', { width: 1440, height: 900, theme: 'light', reducedMotion: true });
 		try {
