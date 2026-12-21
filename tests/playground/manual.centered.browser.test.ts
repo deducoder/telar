@@ -37,3 +37,17 @@ describe('the manual on a screen up to the width of its block', () => {
 		}, 60000);
 	}
 });
+
+describe('the manual on a phone', () => {
+	it('looks as in v0.13.0: the compact bar, no menu beside the page, and the page and the footer inside 16 of each edge', async () => {
+		const manual = await openManual('components/buttons', { width: 390, height: 844, touch: true });
+		try {
+			expect(await layout(manual)).toEqual({ bar: [0, 390], brand: 60, lastButton: 382, menu: null, page: [16, 374], contents: null, foot: [0, 390] });
+			expect(await manual.raw.evaluate(() => document.querySelector('header.t-topbar')!.getBoundingClientRect().height)).toBe(56);
+			const footer = await manual.raw.locator('.foot footer').boundingBox();
+			expect([Math.round(footer!.x), Math.round(footer!.x + footer!.width)]).toEqual([16, 374]);
+		} finally {
+			await manual.close();
+		}
+	}, 60000);
+});
