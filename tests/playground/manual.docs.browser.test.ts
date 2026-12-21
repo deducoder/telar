@@ -44,7 +44,7 @@ for (const theme of behaviorThemes) {
 			}
 		}, 90000);
 
-		it('frames every demo with its stage and, under it, its bar with View code and Open in the playground', async () => {
+		it('frames every demo with its stage and, under it, its bar with View code', async () => {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme });
 			try {
 				const demos = page.raw.locator('[data-demo]');
@@ -53,8 +53,6 @@ for (const theme of behaviorThemes) {
 					const demo = demos.nth(index);
 					expect(await demo.locator('[data-stage]').count(), `demo ${index}`).toBe(1);
 					expect(await demo.locator('[data-bar] button', { hasText: 'Ver código' }).count(), `demo ${index}`).toBe(1);
-					const open = demo.locator('[data-bar] a[aria-label="Abrir en el playground"]');
-					expect(await open.getAttribute('href'), `demo ${index}`).toMatch(/\?piece=[A-Za-z]+/);
 				}
 				expect(await texts(page, '[data-demo] [data-caption]')).toEqual([
 					'Pill filtra o elige entre opciones sueltas. Segmented cambia la vista entre dos a cuatro opciones fijas.',

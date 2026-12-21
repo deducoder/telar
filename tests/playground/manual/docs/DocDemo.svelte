@@ -4,10 +4,9 @@
 	import CodeBlock from '../../../../components/CodeBlock/CodeBlock.svelte';
 	import { exampleOfDemo, htmlOf } from '../code';
 	import { stayInPlace } from '../place';
-	import { screenAddress } from '../routes';
 
-	/** An example of a page of components: its stage, its caption and, under it, the bar with its code and the link to its gallery in the playground. */
-	let { id, path, demo, piece, caption, screen, flush, mode, view }: { id: string; path: string; demo: { component: Component; source: () => Promise<string> }; piece: string; caption?: string; screen?: number; flush?: boolean; mode: 'light' | 'dark'; view?: 'light' | 'dark' } = $props();
+	/** An example of a page of components: its stage, its caption and, under it, the bar with its code. */
+	let { id, path, demo, caption, screen, flush }: { id: string; path: string; demo: { component: Component; source: () => Promise<string> }; caption?: string; screen?: number; flush?: boolean } = $props();
 
 	const uid = $props.id();
 	const Demo = $derived(demo.component);
@@ -16,8 +15,6 @@
 	const example = $derived(source === undefined ? undefined : exampleOfDemo(source, `${id.replace(/(^|-)(\w)/g, (_, __, letter: string) => letter.toUpperCase())}.svelte`));
 	const CHEVRON_DOWN = 'M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z';
 	const CHEVRON_UP = 'm296-345-56-56 240-240 240 240-56 56-184-184-184 184Z';
-	const FULL = 'M120-120v-200h80v120h120v80H120Zm520 0v-80h120v-120h80v200H640ZM120-640v-200h200v80H200v120h-80Zm640 0v-120H640v-80h200v200h-80Z';
-	const OPEN = 'M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h560v-280h80v280q0 33-23.5 56.5T760-120H200Zm188-212-56-56 372-372H560v-80h280v280h-80v-144L388-332Z';
 
 	let open = $state(false);
 	let tab = $state<'svelte' | 'html'>('svelte');
@@ -45,12 +42,6 @@
 			{open ? 'Ocultar código' : 'Ver código'}
 		</button>
 		<span></span>
-		<a class="t-iconbtn t-iconbtn--plain" href={screenAddress(path, id, view)} aria-label="Abrir a pantalla completa">
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={FULL} /></svg>
-		</a>
-		<a class="t-iconbtn t-iconbtn--plain" href="?piece={piece}&theme={mode}" aria-label="Abrir en el playground">
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={OPEN} /></svg>
-		</a>
 	</div>
 	<div id="{uid}-code" data-code hidden={!open}>
 		{#if open && example}
