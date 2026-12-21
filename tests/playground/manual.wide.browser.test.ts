@@ -554,7 +554,7 @@ describe('the Range field of Inputs in the manual', () => {
 	}, 60000);
 });
 
-describe('the Overview card of Surfaces in the manual', () => {
+describe('the Overview card of Cards in the manual', () => {
 	it('shows a thing active, paused, scheduled, finished and with a long name, each with its settings in its head, and says the settings go in the card', async () => {
 		const page = await openManual('components/surfaces', PHONE);
 		try {

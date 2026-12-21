@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Dialog',
-		board: '05 Surfaces',
+		board: 'Menus and dialogs',
 		states: [
 			'Confirmation',
 			'Destructive',

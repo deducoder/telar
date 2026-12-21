@@ -66,7 +66,7 @@ describe('the page files of the manual', () => {
 				'Components',
 				[
 					['Acciones y entrada', ['Buttons', 'Selection', 'Inputs']],
-					['Contenido', ['Lists', 'Line items', 'Disclosure', 'Locked row', 'Surfaces', 'Photo cards', 'Images', 'Code display', 'Tracker compact', 'Badges']],
+					['Contenido', ['Lists', 'Line items', 'Disclosure', 'Locked row', 'Cards', 'Photo cards', 'Images', 'Code display', 'Tracker compact', 'Badges', 'Menus and dialogs']],
 					['Capas y avisos', ['Sheets', 'Detail sheet', 'Toast', 'Feedback', 'Scanner', 'Command palette']],
 					['Estructura', ['Navigation', 'Footer', 'Desktop', 'On this page']]
 				]

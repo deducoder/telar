@@ -1,8 +1,12 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { Docs } from './manual/docs/types';
 import { docs as codeDisplay } from './manual/docs/code-display';
 import { docs as badges } from './manual/docs/badges';
 import { docs as feedback } from './manual/docs/feedback';
+import { docs as cards } from './manual/docs/surfaces';
+import { docs as menus } from './manual/docs/menus-and-dialogs';
 import { docs as navigation } from './manual/docs/navigation';
 
 const titles = (docs: Docs) => docs.sections.map((section) => section.title);
@@ -39,5 +43,26 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 		expect(steps, 'Navigation has no section Steps').toBeDefined();
 		expect(steps!.blocks.find((block) => block.type === 'demo')).toMatchObject({ id: 'steps' });
 		expect(steps!.blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])).join(' ')).toContain('procesos de 3 a 5 pasos');
+	});
+});
+
+const pageFile = (path: string) => readFileSync(fileURLToPath(new URL(`./manual/pages/${path}.svelte`, import.meta.url)), 'utf8');
+
+// What Surfaces held is told on two pages: what groups content in the page, and what opens over it
+describe('the page Surfaces is split in Cards and Menus and dialogs', () => {
+	it('keeps the address components/surfaces for Cards, with its three cards', () => {
+		expect(pageFile('components/surfaces')).toContain("title: 'Cards'");
+		expect(titles(cards)).toEqual(['Card', 'Card with actions', 'Overview card']);
+		expect(cards.which?.rows.map((row) => row[1])).toEqual(['Card']);
+	});
+
+	it('tells the menu, the action sheet and the dialog on a page of their own, with their rules', () => {
+		expect(pageFile('components/menus-and-dialogs')).toContain("title: 'Menus and dialogs'");
+		expect(titles(menus)).toEqual(['Menu', 'Action sheet', 'Dialog']);
+		expect(menus.which?.rows.map((row) => row[1])).toEqual(['Menu', 'Action sheet', 'Sheet', 'Dialog']);
+		const rules = (menus.rules ?? []).join(' ');
+		expect(rules).toContain('Nunca una hoja sobre otra hoja');
+		expect(rules).toContain('surface-inset');
+		expect((cards.rules ?? []).join(' ')).not.toContain('Nunca una hoja');
 	});
 });
