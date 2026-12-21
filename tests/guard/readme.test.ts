@@ -644,7 +644,9 @@ describe('README says each component page of the manual is one board of the canv
 		expect(text).toContain('En los estados de Buttons es cada fila la que se desliza por su cuenta, hasta Disabled, con el nombre de su variante fijo encima');
 		expect(text).not.toContain('"Abrir a pantalla completa"');
 		expect(text).not.toContain('"Abrir en el playground"');
-		expect(text).toContain('la línea de importación con su botón Copiar, sin insignias de estado, capa ni tablero');
+		expect(text).toContain('la línea de importación con su botón Copiar y el ícono de GitHub');
+		expect(text).toContain('sin insignias de estado, capa ni tablero');
+		expect(text).toContain('Copiar código (copia el Svelte sin abrir el código), Reiniciar ejemplo');
 		expect(text).toContain('`?screen=components/selection/switch`');
 		expect(text).toContain('`env(safe-area-inset-*)`');
 		expect(text).toContain('un botón Volver que regresa a la página del componente en el ejemplo');

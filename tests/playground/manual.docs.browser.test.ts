@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual, behaviorThemes } from '../browser/harness';
 
@@ -122,4 +123,25 @@ describe('a page of components as the canvas documents it, on a phone', () => {
 			}
 		}
 	}, 120000);
+});
+
+describe('the import line of a page of components', () => {
+	const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string };
+	for (const [path, name, href] of [
+		['components/selection', 'OptionGroup en GitHub', `https://github.com/deducoder/telar/tree/v${version}/components/OptionGroup`],
+		['components/feedback', 'telar.css en GitHub', `https://github.com/deducoder/telar/blob/v${version}/styles/telar.css`]
+	] as const)
+		it(`brings beside Copiar a GitHub icon, "${name}", that opens in another tab what it imports at the tag of the version of the manual`, async () => {
+			const page = await openManual(path, { width: 1440, height: 900 });
+			try {
+				const line = page.raw.locator('[data-import]');
+				expect(await line.locator('button, a').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')))).toEqual(['Copiar', name]);
+				const link = line.getByRole('link', { name });
+				expect(await link.getAttribute('href')).toBe(href);
+				expect(await link.getAttribute('target')).toBe('_blank');
+				expect(await link.getAttribute('rel')).toContain('noopener');
+			} finally {
+				await page.close();
+			}
+		}, 60000);
 });
