@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../../../tests/repo/browser/harness';
-import { playing, type Playing } from '../../../tests/repo/browser/motion';
+import { closeHarness, openFixture } from '../../../tests/browser/harness';
+import { playing, type Playing } from '../../../tests/browser/motion';
 
 afterAll(closeHarness);
 

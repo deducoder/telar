@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness } from '../../../tests/repo/browser/harness';
-import { center, phone, settled, slide } from '../../../tests/repo/browser/toast';
+import { closeHarness } from '../../../tests/browser/harness';
+import { center, phone, settled, slide } from '../../../tests/browser/toast';
 
 afterAll(closeHarness);
 

@@ -15,7 +15,10 @@ El código se agrupa en tres dominios con dependencia en una sola dirección: `c
 - `components`, domain, `components/`
 - `package`, technical, `package.json`
 - `docs`, technical, `README.md`
-- `repo`, technical, `tests/repo/`
+- `manual`, technical, `tests/playground/`
+- `harness`, technical, `tests/browser/`
+- `visual`, technical, `tests/visual/`
+- `guard`, technical, `tests/guard/`
 - `testing`, technical, `testing/`
 - `check`, technical, `check/`
 
@@ -28,7 +31,7 @@ Validator: `npm test`
 
 ## Release
 
-- Version: `version` in `package.json` and `package-lock.json`, the install tag in `README.md`, the checks of `tests/repo/layout.test.ts` and `tests/repo/readme.test.ts`, and the heading `## Unreleased` of `CHANGELOG.md`.
+- Version: `version` in `package.json` and `package-lock.json`, the install tag in `README.md`, the checks of `tests/guard/layout.test.ts` and `tests/guard/readme.test.ts`, and the heading `## Unreleased` of `CHANGELOG.md`.
 - Bump: `chore(package): bump telar to vX.Y.Z`.
 - Tag: `vX.Y.Z`.
 - Deploy: none on `main`; the manual is published from `develop` by hand with `.github/workflows/deploy.yml`.

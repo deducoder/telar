@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../../../tests/repo/browser/harness';
-import { ALLOWED_KEYFRAME } from '../../../tests/repo/motion';
+import { closeHarness, openFixture } from '../../../tests/browser/harness';
+import { ALLOWED_KEYFRAME } from '../../../tests/guard/motion';
 
 afterAll(closeHarness);
 

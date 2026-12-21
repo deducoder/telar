@@ -23,4 +23,4 @@ telar_deploy.pub
 .wrangler/
 
 # What a comparison of the captures that fails leaves to look at
-tests/repo/visual/differences/
+tests/visual/differences/

@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import tokens from '../../../tokens/tokens.json';
-import { closeHarness, openFixture } from '../../../tests/repo/browser/harness';
+import { closeHarness, openFixture } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
 

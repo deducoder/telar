@@ -42,9 +42,9 @@
 		"test:webkit": "TELAR_ENGINE=webkit vitest run .browser.test",
 		"test:visual": "docker run --rm --ipc=host --user \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"$PWD\":/telar -w /telar mcr.microsoft.com/playwright:v1.63.0-noble npm run test:visual:image",
 		"test:visual:update": "docker run --rm --ipc=host --user \"$(id -u):$(id -g)\" -e HOME=/tmp -e TELAR_APPROVE=1 -v \"$PWD\":/telar -w /telar mcr.microsoft.com/playwright:v1.63.0-noble npm run test:visual:image",
-		"test:visual:image": "vitest run --config tests/repo/visual/vitest.config.ts",
-		"build:playground": "node tests/repo/playground/build.ts playground-dist",
-		"playground": "vite tests/repo/browser --host"
+		"test:visual:image": "vitest run --config tests/visual/vitest.config.ts",
+		"build:playground": "node tests/playground/build.ts playground-dist",
+		"playground": "vite tests/browser --host"
 	},
 	"peerDependencies": {
 		"svelte": "^5.0.0"

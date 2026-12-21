@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { render } from 'svelte/server';
 import { chromium, type Browser } from 'playwright';
-import { closeHarness, openFixture } from '../../../tests/repo/browser/harness';
-import SegmentedFormFixture from '../../../tests/repo/browser/fixtures/SegmentedFormFixture.svelte';
-import SwatchFormFixture from '../../../tests/repo/browser/fixtures/SwatchFormFixture.svelte';
+import { closeHarness, openFixture } from '../../../tests/browser/harness';
+import SegmentedFormFixture from '../../../tests/browser/fixtures/SegmentedFormFixture.svelte';
+import SwatchFormFixture from '../../../tests/browser/fixtures/SwatchFormFixture.svelte';
 
 let bare: Browser | undefined;
 afterAll(async () => {
