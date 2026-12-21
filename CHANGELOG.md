@@ -12,6 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- `changeTheme`: cambia el modo de un producto dentro de una transición de vista, para que la página de antes se desvanezca sobre la nueva en 90 ms con `--ease-in`, como al cambiar de pestaña, en lugar de un salto. Se importa con `Theme`.
 - `SearchShortcut`: dice las teclas que abren la búsqueda de la barra (`t-search`) con el nombre del sistema de quien la usa, `⌘K` en uno de Apple y `Ctrl K` en cualquier otro, y no dice nada en una pantalla táctil sin ratón ni trackpad, en lugar de un `<kbd>` escrito a mano.
 
 ### Changed
