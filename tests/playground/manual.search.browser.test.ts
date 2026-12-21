@@ -284,3 +284,21 @@ describe('copying the install command from the search of the manual', () => {
 		}, 60000);
 	}
 });
+
+describe('the search of the manual before it opens', () => {
+	it('is not asked for with the page, and arrives when ⌘K opens it', async () => {
+		const page = await openManual('components/buttons', { width: 1440, height: 900 });
+		const asked: string[] = [];
+		page.raw.on('request', (request) => asked.push(request.url()));
+		try {
+			await page.raw.goto(page.raw.url().replace(/doc=[^&]*/, 'doc=components/feedback'));
+			await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached', timeout: 30000 });
+			expect(asked.filter((url) => /ManualSearch|CommandPalette|manual\/search\.ts/.test(url))).toEqual([]);
+			await page.raw.keyboard.press('Control+k');
+			await page.raw.locator('[role="dialog"][aria-label="Buscar"] input[type="search"]').waitFor();
+			expect(await page.raw.evaluate(() => document.activeElement?.matches('input[type="search"]'))).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
