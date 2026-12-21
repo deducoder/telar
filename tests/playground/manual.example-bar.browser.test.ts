@@ -79,6 +79,14 @@ describe('Copiar código in the bar of an example', () => {
 	}
 });
 
+/** What an example shows that a person can change: what is written and chosen in it, what is open, and how many rows and fields it has. */
+const stateOf = (demo: ReturnType<FixturePage['raw']['locator']>) =>
+	demo.locator('[data-stage]').evaluate((stage) => ({
+		values: [...stage.querySelectorAll('input, textarea, select')].map((field) => (field instanceof HTMLInputElement && /checkbox|radio/.test(field.type) ? field.checked : (field as HTMLInputElement).value)),
+		expanded: [...stage.querySelectorAll('[aria-expanded]')].map((one) => one.getAttribute('aria-expanded')),
+		rows: stage.querySelectorAll('.t-row, li, input').length
+	}));
+
 describe('Copiar código in the bar of an example, pressed before its file arrives', () => {
 	it('asks for the clipboard inside the press, so a browser that only lets copy while it lasts (Safari) copies the example', async () => {
 		const page = await openManual('components/selection', DESKTOP);
@@ -124,4 +132,38 @@ describe('Copiar código in the bar of an example, pressed before its file arriv
 			await page.close();
 		}
 	}, 60000);
+});
+
+describe('Reiniciar ejemplo in the bar of an example', () => {
+	const cases: [path: string, id: string, what: string, use: (demo: ReturnType<FixturePage['raw']['locator']>) => Promise<void>][] = [
+		['components/inputs', 'field', 'what is written', (demo) => demo.locator('input').first().fill('Hola')],
+		['components/selection', 'check-and-radio', 'what is chosen', (demo) => demo.locator('input[type="checkbox"]').first().check()],
+		['components/inputs', 'editable-list', 'what is removed', (demo) => demo.getByRole('button', { name: /Quitar/ }).first().click()],
+		['components/disclosure', 'closed', 'what is open', (demo) => demo.locator('[data-stage] [aria-expanded="false"]').first().click()]
+	];
+	for (const [path, id, what, use] of cases)
+		it(`brings back ${what} in ${path} as the page opened it, and the page does not move`, async () => {
+			const page = await openManual(path, DESKTOP);
+			try {
+				const demo = page.raw.locator(`[data-demo="${id}"]`);
+				await demo.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+				const opened = await stateOf(demo);
+				await use(demo);
+				await page.raw.waitForTimeout(400);
+				expect(await stateOf(demo)).not.toEqual(opened);
+				const reset = demo.locator('[data-bar]').getByRole('button', { name: 'Reiniciar ejemplo' });
+				// The page stays where it was and the box of the example with it; the example takes again the height it opened with
+				const place = () => page.raw.evaluate((id) => ({ y: Math.round(scrollY), box: Math.round(document.querySelector(`[data-demo="${id}"]`)!.getBoundingClientRect().top) }), id);
+				// The button in sight first: a click would bring it into sight and move the page by itself
+				await reset.scrollIntoViewIfNeeded();
+				const before = await place();
+				await reset.click();
+				await page.raw.waitForTimeout(400);
+				expect(await stateOf(demo)).toEqual(opened);
+				expect(await place()).toEqual(before);
+				expect(await reset.evaluate((node) => node === document.activeElement)).toBe(true);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
 });

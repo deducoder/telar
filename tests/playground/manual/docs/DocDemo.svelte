@@ -21,7 +21,12 @@
 	const COPY = 'M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z';
 	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
 
+	// The arrow turns back, against the clock: the example goes back to how it opened
+	const RESET = 'M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z';
+
 	let open = $state(false);
+	// Each time it is reset the example is born again, as the page opened it: what was chosen, written, removed and opened goes back
+	let turn = $state(0);
 	let bar = $state<HTMLElement>();
 	let copied = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
@@ -47,7 +52,9 @@
 		if (open) void load();
 	});
 
+	// The HTML is what the example draws: read again when it is born again
 	$effect(() => {
+		void turn;
 		if (open && stage) html = htmlOf(stage);
 	});
 </script>
@@ -55,7 +62,7 @@
 <div class="demo" id="demo-{id}" data-demo={id}>
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (it only keeps the links of the example from leaving the page; the keys of a link reach it as a click) -->
 	<div class="stage" class:screen={screen !== undefined} class:flush style:height={screen === undefined ? undefined : `${screen}px`} data-stage bind:this={stage} onclick={stayInPlace}>
-		<Demo />
+		{#key turn}<Demo />{/key}
 		{#if caption}<span class="t-help" data-caption>{caption}</span>{/if}
 	</div>
 	<div class="bar" data-bar bind:this={bar}>
@@ -66,6 +73,9 @@
 		<span class="said" role="status">{copied ? 'Copiado' : ''}</span>
 		<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Copiar código" onclick={copy} onpointerenter={load} onfocus={load}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={copied ? CHECK : COPY} /></svg>
+		</button>
+		<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Reiniciar ejemplo" onclick={() => turn++}>
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path transform="matrix(-1 0 0 1 960 0)" d={RESET} /></svg>
 		</button>
 	</div>
 	<div id="{uid}-code" data-code hidden={!open}>
