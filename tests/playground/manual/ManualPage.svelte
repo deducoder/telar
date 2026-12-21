@@ -76,6 +76,7 @@
 		// The page left keeps where it was, for Back to bring it there
 		history.replaceState({ ...history.state, y: scrollY }, '');
 		place(to.hash);
+		if (next) start();
 		history.pushState({ y: 0 }, '', href);
 	}
 
@@ -100,7 +101,12 @@
 		const y = (history.state as { y?: number } | null)?.y;
 		if (y === undefined) place(location.hash);
 		else scrollTo(0, y);
+		// Only another page brings the focus to its start: a section of the same page leaves it where the browser put it
+		if (next) start();
 	}
+
+	/** The focus goes to the start of the page that opened, its title, as a reload would start it: a screen reader says the new page. */
+	const start = () => document.getElementById(PAGE_TITLE)?.focus({ preventScroll: true });
 
 	$effect(() => {
 		const click = (event: MouseEvent) => {
@@ -146,14 +152,14 @@
 			{#if page && Body}
 				{@const crumb = docs || page.group === 'Foundations' ? `${page.group} / ${page.title}` : undefined}
 				{#if crumb}<p class="crumb" data-crumb>{crumb}</p>{/if}
-				<h1 id={PAGE_TITLE}>{page.title}</h1>
+				<h1 id={PAGE_TITLE} tabindex="-1">{page.title}</h1>
 				{@render toc(crumb)}
 				{#key path}
 					{#if page.group === 'Components'}<ComponentPage {page} {docs} {mode} {view} />{/if}
 					<Body />
 				{/key}
 			{:else}
-				<h1>Not found</h1>
+				<h1 id={PAGE_TITLE} tabindex="-1">Not found</h1>
 				<p>No hay una página llamada {path}. <a class="t-link" href={address(home, view)}>Volver al inicio</a></p>
 			{/if}
 		</main>

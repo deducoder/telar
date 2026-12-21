@@ -290,3 +290,44 @@ describe('back to a page of the manual that cannot be loaded in place', () => {
 		}
 	}, 60000);
 });
+
+describe('the focus when another page of the manual opens', () => {
+	it('goes to the start of the new page, its title, without moving the page', async () => {
+		const page = await openManual('start', DESKTOP);
+		try {
+			await page.raw.locator('.menu a', { hasText: 'Typography' }).click();
+			await page.raw.waitForURL(/doc=foundations\/typography/);
+			expect(await page.raw.evaluate(() => [document.activeElement?.id, document.activeElement?.textContent, scrollY])).toEqual(['page-title', 'Typography', 0]);
+			// Back brings it to the title of the page before, too
+			await page.raw.goBack();
+			await shows(page, 'Start');
+			await page.raw.waitForFunction(() => document.activeElement?.id === 'page-title');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('the focus when a link goes to a section of the same page', () => {
+	it('stays where the browser leaves it and does not go to the title', async () => {
+		const page = await openManual('components/buttons', DESKTOP);
+		try {
+			// A plain link of the text to a section: the browser goes there itself and says so with `popstate`
+			const hash = await page.raw.evaluate(() => {
+				const id = document.querySelectorAll('main h2[id]')[1].id;
+				const link = document.createElement('a');
+				link.href = `#${id}`;
+				link.id = 'to-section';
+				link.textContent = 'Sección';
+				document.querySelector('main')!.prepend(link);
+				return `#${id}`;
+			});
+			await page.raw.locator('#to-section').click();
+			await page.raw.waitForFunction((hash) => location.hash === hash, hash);
+			await page.raw.waitForTimeout(300);
+			expect(await page.raw.evaluate(() => document.activeElement?.id)).not.toBe('page-title');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
