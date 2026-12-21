@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openManual, behaviorThemes } from '../browser/harness';
+import { closeHarness, onSystem, openManual, behaviorThemes } from '../browser/harness';
 
 afterAll(closeHarness);
 
@@ -58,7 +58,6 @@ describe('the search of the manual on a desktop', () => {
 		const page = await openManual('start', { width: 1440, height: 900 });
 		try {
 			const search = page.raw.locator('[role="dialog"][aria-label="Buscar"]');
-			expect(await page.raw.locator('button.t-search kbd').textContent()).toBe('⌘K');
 			await page.raw.locator('button.t-search').focus();
 			await page.raw.keyboard.press('Control+k');
 			await search.waitFor();
@@ -297,6 +296,32 @@ describe('the search of the manual before it opens', () => {
 			await page.raw.keyboard.press('Control+k');
 			await page.raw.locator('[role="dialog"][aria-label="Buscar"] input[type="search"]').waitFor();
 			expect(await page.raw.evaluate(() => document.activeElement?.matches('input[type="search"]'))).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('the shortcut of the search in the bar of the manual', () => {
+	it.each([
+		['a Mac', 'MacIntel', '⌘K'],
+		['an iPad with a keyboard', 'iPad', '⌘K'],
+		['Windows', 'Win32', 'Ctrl K'],
+		['Linux', 'Linux x86_64', 'Ctrl K']
+	])('says the keys of %s', async (_, platform, keys) => {
+		const page = await openManual('start', { width: 1440, height: 900, prepare: onSystem(platform) });
+		try {
+			expect(await page.raw.locator('button.t-search kbd').textContent()).toBe(keys);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('says no shortcut on a touch screen, where the bar is as wide as a desktop one', async () => {
+		const page = await openManual('start', { width: 1440, height: 900, touch: true, prepare: onSystem('iPad') });
+		try {
+			expect(await page.raw.locator('button.t-search').count()).toBe(1);
+			expect(await page.raw.locator('button.t-search kbd').count()).toBe(0);
 		} finally {
 			await page.close();
 		}
