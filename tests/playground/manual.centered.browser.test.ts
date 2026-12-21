@@ -84,3 +84,18 @@ describe('the manual on a screen wider than its block', () => {
 		}
 	}, 60000);
 });
+
+describe('the top bar of the manual on a screen wider than its block', () => {
+	it('lays its ground and its line from edge to edge, with the brand where the menu starts and the last button where "En esta página" ends', async () => {
+		const manual = await openManual('components/buttons', WIDE);
+		try {
+			const { bar, brand, lastButton, menu, contents } = await layout(manual);
+			expect(bar).toEqual([0, 2560]);
+			expect(await manual.raw.evaluate(() => getComputedStyle(document.querySelector('header.t-topbar')!).borderBottomWidth)).toBe('1px');
+			expect(brand).toBe(menu![0]);
+			expect(lastButton).toBe(contents![1]);
+		} finally {
+			await manual.close();
+		}
+	}, 60000);
+});

@@ -157,6 +157,11 @@
 		top: 0;
 		z-index: var(--z-bar);
 	}
+	/* Its ground and its line go from edge to edge; what it holds lines up with the block of the manual: the brand where the menu
+	   starts, the last button where "En esta página" ends. Up to 1460 that is the 24 of the bar */
+	.dx > :global(.t-topbar:not(.t-topbar--compact)) {
+		padding-inline: max(24px, calc((100% - 1412px) / 2));
+	}
 	/* The brand and four buttons of 44 do not fit under 360 with room between them: the buttons touch, and each keeps its 44 */
 	@media (max-width: 359px) {
 		.dx > :global(.t-topbar--compact) {
