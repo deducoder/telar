@@ -89,6 +89,22 @@ describe('the change of mode with changeTheme', () => {
 		}
 	}, 60000);
 
+	it('changes the mode at once, with no transition, when the person asked for less motion', async () => {
+		const page = await open({}, { reducedMotion: true });
+		try {
+			const changed = await page.raw.evaluate(async () => {
+				document.querySelector<HTMLElement>('#mode')!.click();
+				const now = { theme: document.querySelector('.telar')!.getAttribute('data-theme'), attribute: document.documentElement.hasAttribute('data-t-theme'), applied: document.querySelector('#here')!.getAttribute('data-applied') };
+				await new Promise((done) => setTimeout(done, 100));
+				return { now, moving: document.getAnimations().filter((one) => (one.effect as KeyframeEffect).pseudoElement?.startsWith('::view-transition')).length };
+			});
+			expect(changed).toEqual({ now: { theme: 'dark', attribute: false, applied: '1' }, moving: 0 });
+			await page.raw.waitForFunction(() => localStorage.getItem('theme-change-fixture') === 'dark');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
 	it('changes the mode at once, once and saved, in a browser without view transitions', async () => {
 		const page = await open({ novt: 'yes' });
 		try {

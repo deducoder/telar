@@ -18,10 +18,10 @@ let changes = 0;
  * `changeTheme(() => { choice = 'dark'; flushSync(); })`. `apply` changes the mode and, when it returns, the page is already drawn in the
  * new one (a Svelte product calls `flushSync` inside it), because the transition takes the new page from there. The old page was taken
  * before `apply` runs. `button` is the one that changes the mode: its icon shrinks and fades as it leaves, and the new one grows in its place,
- * like the icons of the pill of a tab; without it only the page fades. It resolves when the change ends. Without view transitions it only calls `apply`, and the mode changes at once.
+ * like the icons of the pill of a tab; without it only the page fades. It resolves when the change ends. Without view transitions, or when the person asked for less motion, it only calls `apply`, and the mode changes at once.
  */
 export function changeTheme(apply: () => void | Promise<void>, button?: Element | null): Promise<void> {
-	if (!document.startViewTransition) return Promise.resolve(apply());
+	if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve(apply());
 	const root = document.documentElement;
 	const mine = ++changes;
 	carryTokens(root, document.querySelector('.telar') ?? root);
