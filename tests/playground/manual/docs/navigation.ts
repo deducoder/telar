@@ -80,6 +80,16 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "steps",
+			level: 2,
+			title: "Steps",
+			blocks: [
+				{ type: 'text', text: "Dónde va un proceso de pocos pasos que avanza solo: lo que ya pasó, lo que pasa ahora y lo que falta. Se mira, no se toca." },
+				{ type: 'demo', id: "steps", piece: "Badge" },
+				{ type: 'rules', items: ["Steps es para procesos de 3 a 5 pasos que avanzan solos. Si la persona llena los pasos, es otra cosa: secciones de una hoja.", "Segmented va bajo el título que dice el estado actual en voz, nunca sola. Tramos de 4 con 4 de separación, radio 999; hechos y actual en acento, pendientes en line. El nombre actual en texto y 500; los demás en muted, 12.", "Compact es la misma barra sin nombres, para un aviso en una pantalla que no es del proceso. El paso va en el texto del aviso (\"En revisión · paso 2 de 4\"), y el aviso lleva al seguimiento.", "Los tramos separados la distinguen del medidor: el medidor es continuo y dice cuánto; Steps es por tramos y dice en qué paso.", "Si el proceso se detiene, el tramo donde paró va en peligro con su nombre (Cancelada); los siguientes quedan vacíos.", "Es una lista ordenada con aria-current=\"step\" en el actual. En compact los nombres siguen en el código, ocultos a la vista."] },
+			]
+		},
+		{
 			id: "by-breakpoint",
 			level: 2,
 			title: "By breakpoint",

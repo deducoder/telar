@@ -3,6 +3,7 @@ import type { Docs } from './manual/docs/types';
 import { docs as codeDisplay } from './manual/docs/code-display';
 import { docs as badges } from './manual/docs/badges';
 import { docs as feedback } from './manual/docs/feedback';
+import { docs as navigation } from './manual/docs/navigation';
 
 const titles = (docs: Docs) => docs.sections.map((section) => section.title);
 
@@ -30,5 +31,13 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 		expect(titles(feedback).filter((title) => title.startsWith('Badge'))).toEqual([]);
 		expect((badges.rules ?? []).join(' ')).toContain('Una forma por lista');
 		expect((feedback.rules ?? []).join(' ')).not.toContain('Una forma por lista');
+	});
+
+	it('puts Steps in Navigation, with its example and its rules, and not in Feedback', () => {
+		expect(titles(feedback)).not.toContain('Steps');
+		const steps = navigation.sections.find((section) => section.title === 'Steps');
+		expect(steps, 'Navigation has no section Steps').toBeDefined();
+		expect(steps!.blocks.find((block) => block.type === 'demo')).toMatchObject({ id: 'steps' });
+		expect(steps!.blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])).join(' ')).toContain('procesos de 3 a 5 pasos');
 	});
 });
