@@ -652,6 +652,14 @@ Textos del producto: `closeLabel`, `torchLabel`, `hint`, `typeLabel`, `deniedTit
 
 Pantalla completa con la cámara trasera. Usa `BarcodeDetector` y, sin él, la librería `jsqr`. `onscan` recibe el texto del QR y no se repite el mismo código en 2 s. Mientras el producto muestra su hoja con el resultado, `paused` es verdadero: no se lee y la cámara se oscurece; la hoja y el Toast del producto van en `children`. Si el código no se encuentra, el producto muestra su Toast de error y la cámara sigue lista. El nivel de las dos ramas sale de `--z-sheet`. Sin permiso de cámara muestra un estado vacío con `typeLabel` como acción principal, y `children` se sigue dibujando para que la captura manual del producto no desaparezca. Con `closeHref`, el botón de cerrar es un enlace a esa dirección y funciona sin script; `onclose` se llama igual. `ontype` y `onclose` los resuelve el producto.
 
+### SearchShortcut
+
+```js
+import SearchShortcut from "telar/components/SearchShortcut.svelte";
+```
+
+Va dentro del botón de búsqueda de la barra (`t-search`), en lugar de escribir el `<kbd>` a mano: dibuja `⌘K` en un sistema de Apple (Mac, iPhone o iPad) y `Ctrl K` en cualquier otro. No lleva props ni texto del producto. Lo dibuja el script, así que lo que sale del servidor, y la primera pintura, no dicen las teclas de otro sistema. Solo cambia lo que dice el atajo: la paleta (`CommandPalette`) responde a `⌘K` y a `Ctrl+K` en cualquier sistema. Un producto que dibuje su `t-search` sin Svelte escribe su `<kbd>`.
+
 ### ScrollBack
 
 ```js

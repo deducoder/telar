@@ -12,7 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
-- Nada todavía.
+- `SearchShortcut`: dice las teclas que abren la búsqueda de la barra (`t-search`) con el nombre del sistema de quien la usa, `⌘K` en uno de Apple y `Ctrl K` en cualquier otro, en lugar de un `<kbd>` escrito a mano.
 
 ### Changed
 
