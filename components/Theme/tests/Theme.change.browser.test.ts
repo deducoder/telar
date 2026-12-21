@@ -23,7 +23,7 @@ const change = (page: Awaited<ReturnType<typeof open>>) =>
 		const html = document.documentElement;
 		const since = Number(document.timeline.currentTime);
 		document.querySelector<HTMLElement>('#mode')!.click();
-		let during: { moves: Move[]; attribute: boolean; easeIn: string; theme: string | null } | undefined;
+		let during: { moves: Move[]; attribute: boolean; easeIn: string; easeOut: string; base: string; stagger: string; theme: string | null } | undefined;
 		for (let tries = 0; tries < 300 && !during; tries++) {
 			// WebKit keeps the finished animations of an earlier change among those of the document, so only those started after the press count
 			const found = document.getAnimations().filter((one) => (one.effect as KeyframeEffect).pseudoElement?.startsWith('::view-transition') && (one.startTime === null || Number(one.startTime) >= since));
@@ -41,6 +41,9 @@ const change = (page: Awaited<ReturnType<typeof open>>) =>
 					}),
 					attribute: true,
 					easeIn: html.style.getPropertyValue('--ease-in').trim(),
+					easeOut: html.style.getPropertyValue('--ease-out').trim(),
+					base: html.style.getPropertyValue('--motion-base').trim(),
+					stagger: html.style.getPropertyValue('--motion-stagger').trim(),
 					theme: document.querySelector('.telar')!.getAttribute('data-theme')
 				};
 			else await new Promise((done) => setTimeout(done, 10));
@@ -48,7 +51,7 @@ const change = (page: Awaited<ReturnType<typeof open>>) =>
 		while (html.hasAttribute('data-t-theme')) await new Promise((done) => setTimeout(done, 20));
 		return {
 			during,
-			after: { style: html.getAttribute('style') ?? '', theme: document.querySelector('.telar')!.getAttribute('data-theme'), applied: document.querySelector('#here')!.getAttribute('data-applied'), saved: localStorage.getItem('theme-change-fixture') }
+			after: { named: [...document.querySelectorAll<SVGElement>('svg')].filter((icon) => icon.style.getPropertyValue('view-transition-name')).length, style: html.getAttribute('style') ?? '', theme: document.querySelector('.telar')!.getAttribute('data-theme'), applied: document.querySelector('#here')!.getAttribute('data-applied'), saved: localStorage.getItem('theme-change-fixture') }
 		};
 	});
 
@@ -63,7 +66,24 @@ describe('the change of mode with changeTheme', () => {
 			// The new page is already there, drawn as it is, and the mode changed inside the transition
 			expect(during!.moves.filter((one) => one.pseudo === '::view-transition-new(root)' && one.opacities.includes('0'))).toEqual([]);
 			expect(during!.theme).toBe('dark');
-			expect(after).toEqual({ style: '', theme: 'dark', applied: '1', saved: 'dark' });
+			expect(after).toEqual({ named: 0, style: '', theme: 'dark', applied: '1', saved: 'dark' });
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('shrinks and fades the icon that leaves the button and grows the one that arrives, as the icons of the pill of a tab', async () => {
+		const page = await open();
+		try {
+			const { during } = await change(page);
+			const move = (pseudo: string) => during!.moves.filter((one) => one.pseudo === pseudo && one.opacities.includes('0'));
+			const [out] = move('::view-transition-old(t-theme-old)');
+			const [arrive] = move('::view-transition-new(t-theme-new)');
+			expect([out.duration, out.delay, out.opacities]).toEqual([120, 0, ['1', '0']]);
+			expect(curve(out.easing)).toBe(curve(during!.easeIn));
+			expect([arrive.duration, arrive.delay, arrive.opacities]).toEqual([parseFloat(during!.base), parseFloat(during!.stagger), ['0', '1']]);
+			expect(curve(arrive.easing)).toBe(curve(during!.easeOut));
+			expect(move('::view-transition-new(t-theme-old)').concat(move('::view-transition-old(t-theme-new)'))).toEqual([]);
 		} finally {
 			await page.close();
 		}
