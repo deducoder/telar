@@ -157,6 +157,11 @@
 		top: 0;
 		z-index: var(--z-bar);
 	}
+	/* Its ground and its line go from edge to edge; what it holds lines up with the block of the manual: the brand where the menu
+	   starts, the last button where "En esta página" ends. Up to 1460 that is the 24 of the bar */
+	.dx > :global(.t-topbar:not(.t-topbar--compact)) {
+		padding-inline: max(24px, calc((100% - 1412px) / 2));
+	}
 	/* The brand and four buttons of 44 do not fit under 360 with room between them: the buttons touch, and each keeps its 44 */
 	@media (max-width: 359px) {
 		.dx > :global(.t-topbar--compact) {
@@ -226,9 +231,21 @@
 		display: block;
 		padding: 0 16px;
 	}
+	/* From 1024 the menu, the page and "En esta página" are one block: 272 + 48 + 820 + 48 + 224 = 1412. Up to 1460 it fills the screen as
+	   it always did; wider, it stops at 1412 and stays in the middle, as the documentation of Docker. A page without "En esta página"
+	   keeps that column empty, so nothing moves between pages */
 	@media (min-width: 1024px) {
 		.body {
 			grid-template-columns: 272px minmax(0, 1fr) 224px;
+			max-width: 1412px;
+			box-sizing: content-box;
+			margin-inline: auto;
+		}
+		/* The footer closes that same block, with its width */
+		.foot {
+			max-width: 1412px;
+			box-sizing: content-box;
+			margin-inline: auto;
 		}
 	}
 </style>
