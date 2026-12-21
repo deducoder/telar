@@ -10,6 +10,7 @@
 	import OnThisPage, { type PageSection } from '../../../components/OnThisPage/OnThisPage.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 	import { layerIsOpen } from '../../../components/Layer/Layer.svelte';
+	import SearchShortcut from '../../../components/SearchShortcut/SearchShortcut.svelte';
 	import Theme from '../../../components/Theme/Theme.svelte';
 	import { icons } from '../icons';
 	import ManualFoot from './ManualFoot.svelte';
@@ -118,7 +119,7 @@
 			{#if narrow.current}
 				<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Buscar" aria-haspopup="dialog" onclick={() => (searching = true)}>{@render icon(icons.search)}</button>
 			{:else}
-				<button type="button" class="t-search" aria-label="Buscar" aria-haspopup="dialog" onclick={() => (searching = true)}>{@render icon(icons.search)}<span>Buscar</span><kbd>⌘K</kbd></button>
+				<button type="button" class="t-search" aria-label="Buscar" aria-haspopup="dialog" onclick={() => (searching = true)}>{@render icon(icons.search)}<span>Buscar</span><SearchShortcut /></button>
 			{/if}
 			{@render themeButton(narrow.current)}
 			{@render github(narrow.current)}

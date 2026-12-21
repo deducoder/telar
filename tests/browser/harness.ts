@@ -444,6 +444,14 @@ async function openPage(query: Record<string, string>, options: OpenOptions): Pr
 	return fixture;
 }
 
+/** For `prepare`: the page opens on a system with that `platform` (`MacIntel`, `Win32`), the way the browser says it and with no client hints. */
+export const onSystem = (platform: string) => async (page: Page) => {
+	await page.addInitScript((value) => {
+		Object.defineProperty(navigator, 'platform', { configurable: true, value });
+		Object.defineProperty(navigator, 'userAgentData', { configurable: true, value: undefined });
+	}, platform);
+};
+
 /** Opens a fixture of `tests/browser/fixtures/` in Chromium, mounted with dist/tokens.css and styles/telar.css. */
 export function openFixture(name: string, options: OpenOptions = {}): Promise<FixturePage> {
 	return openPage({ fixture: name }, options);

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import type { Page } from 'playwright';
 import { afterAll, describe, expect, it } from 'vitest';
 import pkg from '../../package.json';
-import { closeHarness, openManual } from '../browser/harness';
+import { closeHarness, onSystem, openManual } from '../browser/harness';
 import { icons } from './icons';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -71,7 +71,7 @@ describe('the address of a page of the manual', () => {
 
 describe('the top bar and the menu of the manual on a desktop', () => {
 	it('shows the brand with its version, the search, the theme and GitHub, 64 high', async () => {
-		const page = await openManual('start', { width: 1440, height: 900 });
+		const page = await openManual('start', { width: 1440, height: 900, prepare: onSystem('MacIntel') });
 		try {
 			const bar = page.raw.locator('header.t-topbar');
 			expect(await bar.count()).toBe(1);
