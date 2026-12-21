@@ -18,9 +18,8 @@ const piecePath = (name: string) => `../playground/pieces/${name}.svelte`;
 
 // A page of the manual (`?doc=components/selection`); the root opens its start, the same page as `?doc=start`. The manual is loaded only for these addresses
 async function mountManual(path: string) {
-	const [{ default: ManualPage }, { find, version }, { docsOf }] = await Promise.all([import('../playground/manual/ManualPage.svelte'), import('../playground/manual/pages'), import('../playground/manual/documents')]);
-	const page = find(path);
-	mount(ManualPage, { target, props: { path, page, body: await page?.load(), docs: page?.group === 'Components' ? await docsOf(page.path) : undefined, version } });
+	const [{ default: ManualPage }, { version }, { openPage }] = await Promise.all([import('../playground/manual/ManualPage.svelte'), import('../playground/manual/pages'), import('../playground/manual/open')]);
+	mount(ManualPage, { target, props: { ...(await openPage(path)), version } });
 	// The page draws after the address is read, so the browser has no section to jump to yet: the one the address names (`#demo-switch`) is shown now
 	if (location.hash.length > 1) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
 }
