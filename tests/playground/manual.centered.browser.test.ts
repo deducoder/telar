@@ -1,0 +1,39 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openManual, type FixturePage } from '../browser/harness';
+
+afterAll(closeHarness);
+
+/** Where each part of the manual starts and ends across the screen, rounded to the pixel. */
+const layout = (page: FixturePage) =>
+	page.raw.evaluate(() => {
+		const span = (selector: string) => {
+			const box = document.querySelector(selector)?.getBoundingClientRect();
+			return box ? [Math.round(box.left), Math.round(box.right)] : null;
+		};
+		const parts = [...document.querySelectorAll('header.t-topbar > *')];
+		return {
+			bar: span('header.t-topbar'),
+			brand: span('.t-topbar-brand')![0],
+			lastButton: Math.round(parts[parts.length - 1].getBoundingClientRect().right),
+			menu: span('.body > .menu'),
+			page: span('.main'),
+			contents: span('aside.toc'),
+			foot: span('.foot')
+		};
+	});
+
+describe('the manual on a screen up to the width of its block', () => {
+	for (const [width, page, contents] of [
+		[1440, [344, 1144], [1192, 1416]],
+		[1460, [344, 1164], [1212, 1436]]
+	] as const) {
+		it(`looks as in v0.13.0, from edge to edge (${width})`, async () => {
+			const manual = await openManual('components/buttons', { width, height: 900 });
+			try {
+				expect(await layout(manual)).toEqual({ bar: [0, width], brand: 24, lastButton: width - 24, menu: [24, 296], page, contents, foot: [0, width] });
+			} finally {
+				await manual.close();
+			}
+		}, 60000);
+	}
+});
