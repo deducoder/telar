@@ -27,6 +27,10 @@ describe('the Selection page of the manual shows the fields that open', () => {
 		expect(demo).not.toContain('t-opens');
 		expect(demo).toMatch(/class="t-group"[\s\S]*class="t-line"[\s\S]*class="t-switch"[\s\S]*<\/div>\s*<div class="t-field"/);
 		expect(textOf(section)).not.toMatch(/o un interruptor pide/);
+		// The switch card was removed in v0.14.0: the page says so, and the rule of the group with its loose fields stays
+		expect(textOf(section)).toMatch(/<code>\.t-opens&gt;\.t-line<\/code>\) se quitó en v0\.14\.0/);
+		expect(textOf(section)).not.toMatch(/se quita en v0\.13\.0/);
+		expect(textOf(section)).toMatch(/va en su propio grupo y sus campos van sueltos debajo/);
 	});
 
 	it('says the rule', () => {
