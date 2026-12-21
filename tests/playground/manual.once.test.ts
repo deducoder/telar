@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { families } from './manual/routes';
@@ -97,5 +97,28 @@ describe('Components is read in six families, each page in the one it belongs to
 
 	it('has the 24 pages and no other', () => {
 		expect(TREE.flatMap(([, pages]) => pages).length).toBe(24);
+	});
+});
+
+// The lead sentence of a page is read in the manual: it names pages of the manual, never a board of the canvas, which the reader does not see
+describe('the lead sentence of each page of Components', () => {
+	const root = fileURLToPath(new URL('./manual/pages/components/', import.meta.url));
+	const leads = readdirSync(root).map((file) => ({ file, lead: readFileSync(`${root}${file}`, 'utf8').match(/description: '([^']*)'/)![1] }));
+
+	it('names no board of the canvas, with its number, nor its cover', () => {
+		expect(leads.length).toBe(24);
+		for (const { file, lead } of leads) {
+			expect(lead, file).not.toMatch(/\b\d{2}[a-d]?\s+[A-Z]/);
+			expect(lead, file).not.toMatch(/portada/i);
+			expect(lead, file).not.toMatch(/\b\d{2}[a-d]\b/);
+		}
+	});
+
+	it('says where a rule lives by the page that has it', () => {
+		const lead = (name: string) => leads.find((one) => one.file === `${name}.svelte`)!.lead;
+		expect(lead('sheets')).toContain('Menus and dialogs');
+		expect(lead('scanner')).toContain('Sheets');
+		expect(lead('detail-sheet')).toContain('Desktop screens');
+		expect(lead('disclosure')).toContain('Lists');
 	});
 });
