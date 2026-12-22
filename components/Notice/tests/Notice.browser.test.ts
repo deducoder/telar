@@ -27,6 +27,16 @@ describe('Notice with an action that acts in the page', () => {
 });
 
 describe('Notice whose link opens apart', () => {
+	it('tells the product that it was used and goes to its page', async () => {
+		const page = await openFixture('NoticeLinkFixture');
+		try {
+			await page.raw.click('#used .t-notice');
+			expect(await page.raw.evaluate(() => [(window as unknown as { __used: number }).__used, location.hash])).toEqual([1, '#cambio']);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('opens its page in another tab, which gets no hold of this one nor its address, and leaves this one as it was', async () => {
 		const page = await openFixture('NoticeLinkFixture');
 		try {

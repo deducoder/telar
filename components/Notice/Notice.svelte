@@ -23,7 +23,7 @@
 		href?: string;
 		/** Where the link opens. With `_blank` the other page gets no hold of this one, nor its address. */
 		target?: HTMLAnchorAttributes['target'];
-		/** An action that does something in the page, like asking for a permission: the notice is a button. */
+		/** An action that does something in the page, like asking for a permission: the notice is a button. With `href` the notice stays a link, and this is told that it was used before it goes its way. */
 		onactivate?: () => void;
 		/** While the action of the button waits: it is seen at half with the wait cursor and a touch does nothing, but it keeps the focus (`aria-disabled`, not `disabled`). */
 		busy?: boolean;
@@ -44,7 +44,7 @@
 {/snippet}
 
 {#if href !== undefined}
-	<a class={classes} {href} {target} rel={target === '_blank' ? 'noopener noreferrer' : undefined}>{@render body()}</a>
+	<a class={classes} {href} {target} rel={target === '_blank' ? 'noopener noreferrer' : undefined} onclick={() => onactivate?.()}>{@render body()}</a>
 {:else if onactivate}
 	<button type="button" class={classes} {disabled} aria-disabled={busy || undefined} aria-busy={busy || undefined} onclick={() => busy || onactivate()}>{@render body()}</button>
 {:else}
