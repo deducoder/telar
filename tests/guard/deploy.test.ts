@@ -39,6 +39,11 @@ describe('the Deploy workflow', () => {
 		expect(workflow).not.toContain("== 'develop'");
 	});
 
+	it('is the deploy that the release plan of the project names, on push to main', () => {
+		const plan = readFileSync(join(root, 'CLAUDE.md'), 'utf8');
+		expect(plan).toMatch(/^- Deploy: `?\.github\/workflows\/deploy\.yml`?, on push to main\.$/m);
+	});
+
 	it('reads the repository only, never cancels a deploy in progress and gives every job a time limit', () => {
 		expect(workflow).toMatch(/^permissions:\n {2}contents: read$/m);
 		expect(workflow).toMatch(/^concurrency:\n {2}group: deploy\n {2}cancel-in-progress: false$/m);
