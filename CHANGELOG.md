@@ -39,6 +39,38 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: un interruptor (`t-line`) dentro de `t-opens` abría los campos de la tarjeta al encenderse y llevaba su propio relleno de 16 a los lados.
   - Después: dentro de `t-opens` el interruptor ya no abre los campos, que quedan cerrados y sin enviarse, ni lleva ese relleno. Va en un grupo (`t-group`) con su línea y, debajo, sus campos sueltos (`t-field`), que el producto muestra mientras está encendido. La tarjeta con una opción o una casilla (`.t-opens>.t-choice`) no cambia.
   - Revisa: cada tarjeta `t-opens` del producto que lleve un interruptor; pásala a un `t-group` con sus campos sueltos debajo.
+- `--motion-carousel`: la variable ya no existe y no tiene reemplazo.
+  - Antes: `telar/tokens.css` la definía con `800ms` y ninguna pieza de Telar la usaba.
+  - Después: no está definida; lo que la lea con `var(--motion-carousel)` se queda sin valor.
+  - Revisa: busca `--motion-carousel` en los estilos del producto y, si aparece, escribe ahí el valor `800ms` o usa otra variable.
+- `--motion-menu-in`: la variable ya no existe y no tiene reemplazo.
+  - Antes: `telar/tokens.css` la definía con `440ms` y ninguna pieza de Telar la usaba.
+  - Después: no está definida; lo que la lea con `var(--motion-menu-in)` se queda sin valor.
+  - Revisa: busca `--motion-menu-in` en los estilos del producto y, si aparece, escribe ahí el valor `440ms` o usa otra variable.
+- `--motion-menu-out`: la variable ya no existe y no tiene reemplazo.
+  - Antes: `telar/tokens.css` la definía con `280ms` y ninguna pieza de Telar la usaba.
+  - Después: no está definida; lo que la lea con `var(--motion-menu-out)` se queda sin valor.
+  - Revisa: busca `--motion-menu-out` en los estilos del producto y, si aparece, escribe ahí el valor `280ms` o usa otra variable.
+- `--motion-reveal`: la variable ya no existe y no tiene reemplazo.
+  - Antes: `telar/tokens.css` la definía con `480ms` y ninguna pieza de Telar la usaba.
+  - Después: no está definida; lo que la lea con `var(--motion-reveal)` se queda sin valor.
+  - Revisa: busca `--motion-reveal` en los estilos del producto y, si aparece, escribe ahí el valor `480ms` o usa otra variable.
+- `--move-hero`: la variable ya no existe y no tiene reemplazo.
+  - Antes: `telar/tokens.css` la definía con `24px` y ninguna pieza de Telar la usaba.
+  - Después: no está definida; lo que la lea con `var(--move-hero)` se queda sin valor.
+  - Revisa: busca `--move-hero` en los estilos del producto y, si aparece, escribe ahí el valor `24px` o usa otra variable.
+- `--move-menu`: la variable ya no existe y no tiene reemplazo.
+  - Antes: `telar/tokens.css` la definía con `16px` y ninguna pieza de Telar la usaba.
+  - Después: no está definida; lo que la lea con `var(--move-menu)` se queda sin valor.
+  - Revisa: busca `--move-menu` en los estilos del producto y, si aparece, escribe ahí el valor `16px` o usa otra variable.
+- `OnThisPage.previousLabel`: la propiedad ya no existe y no tiene reemplazo.
+  - Antes: se aceptaba y no hacía nada, porque la barra no lleva flechas desde v0.13.0.
+  - Después: no está declarada, así que la comprobación de tipos marca el código que la pasa.
+  - Revisa: busca `previousLabel` donde el producto usa `OnThisPage` y quítala. La de `WeekView` no cambia.
+- `OnThisPage.nextLabel`: la propiedad ya no existe y no tiene reemplazo.
+  - Antes: se aceptaba y no hacía nada, porque la barra no lleva flechas desde v0.13.0.
+  - Después: no está declarada, así que la comprobación de tipos marca el código que la pasa.
+  - Revisa: busca `nextLabel` donde el producto usa `OnThisPage` y quítala. La de `WeekView` no cambia.
 
 ### Deprecated
 

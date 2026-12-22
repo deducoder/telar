@@ -2,7 +2,6 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { deprecations, parseChangelog } from './manual/changelog';
 import { breakpointOf, breakpoints, curves, durations, milliseconds, motionFamilies, motionRows, reduced, familyName, modes, proximity, nested, radii, phoneMax, sample, scales, sizeOf, steps, tokens, voices, type FoundationTokens } from './manual/foundations/foundations';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -142,7 +141,7 @@ describe('the motion of the manual is the tokens of the repository', () => {
 		const product = motionRows(tokens, 'product');
 		expect(product.map((one) => one.token)).toEqual(expect.arrayContaining(['--ease-out', '--spring', '--motion-slide', '--press-scale', 'toast']));
 		expect(product.find((one) => one.token === 'toast')!.value).toBe('4s · 5s');
-		expect(motionRows(tokens, 'editorial').map((one) => one.token)).toContain('--motion-carousel');
+		expect(motionRows(tokens, 'editorial').map((one) => one.token)).toContain('--motion-stagger');
 	});
 
 	it('shows a new duration and a new curve of a token with no copy: the page follows the token', () => {
@@ -231,21 +230,16 @@ describe('every moving piece of Telar in the motion page', () => {
 	});
 });
 
-describe('the motion tokens no piece uses', () => {
-	const unused = ['--motion-menu-in', '--motion-menu-out', '--move-menu', '--motion-reveal', '--move-hero', '--motion-carousel'];
-	const root = join(here, '..', '..');
+describe('the motion tokens deprecated in v0.13.0', () => {
+	const gone = ['--motion-menu-in', '--motion-menu-out', '--move-menu', '--motion-reveal', '--move-hero', '--motion-carousel'];
 
-	it('are used by no component, no style and no page of the manual', () => {
-		const sources = [join(root, 'styles', 'telar.css'), ...readdirSync(join(root, 'components'), { recursive: true }).map(String).filter((name) => /\.(svelte|ts|css)$/.test(name) && !/tests?\//.test(name)).map((name) => join(root, 'components', name))];
-		for (const file of sources) for (const name of unused) expect(readFileSync(file, 'utf8').includes(`var(${name})`), `${file} ${name}`).toBe(false);
-	});
-
-	it('are deprecated in this version and say they are removed in the next one', () => {
-		const { versions } = parseChangelog(readFileSync(join(root, 'CHANGELOG.md'), 'utf8'));
-		// The section in development, or the one the bump of the release renamed after the version of the package
-		const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-		const going = deprecations(versions.filter((one) => one.title === 'Unreleased' || one.title === `v${version}`));
-		for (const name of unused) expect(going.get(name), name).toBe('ninguna pieza lo usa y no tiene reemplazo; se quita en v0.14.0.');
+	it('are no longer defined by the package nor listed by the page of Motion', () => {
+		const css = readFileSync(join(here, '..', '..', 'dist', 'tokens.css'), 'utf8');
+		const rows = [...motionRows(tokens, 'product'), ...motionRows(tokens, 'editorial')].map((one) => one.token);
+		for (const name of gone) {
+			expect(css, name).not.toContain(`${name}:`);
+			expect(rows, name).not.toContain(name);
+		}
 	});
 });
 
