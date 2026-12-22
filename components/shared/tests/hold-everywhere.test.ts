@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { components, relativeImports } from '../../../tests/repo/components';
+import { components, relativeImports } from '../../../tests/guard/components';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 

@@ -9,5 +9,14 @@
 	"OverviewCard.onsettings": { "retyped": true },
 	"Toast.undoLabel": { "replacedBy": "RemovedPlace in the place of what was removed", "removedIn": "0.13.0" },
 	"Toast.onundo": { "replacedBy": "RemovedPlace.onundo", "removedIn": "0.13.0" },
-	"ToastHelper.action": { "replacedBy": "toast(page).gone(), and undo from RemovedPlace", "removedIn": "0.13.0" }
+	"ToastHelper.action": { "replacedBy": "toast(page).gone(), and undo from RemovedPlace", "removedIn": "0.13.0" },
+	".t-opens>.t-line": { "replacedBy": "the switch line in a t-group, with its fields loose under it (t-field)", "removedIn": "0.14.0" },
+	"--motion-carousel": { "replacedBy": "the value 800ms written where you read it, as no piece used it", "removedIn": "0.14.0" },
+	"--motion-menu-in": { "replacedBy": "the value 440ms written where you read it, as no piece used it", "removedIn": "0.14.0" },
+	"--motion-menu-out": { "replacedBy": "the value 280ms written where you read it, as no piece used it", "removedIn": "0.14.0" },
+	"--motion-reveal": { "replacedBy": "the value 480ms written where you read it, as no piece used it", "removedIn": "0.14.0" },
+	"--move-hero": { "replacedBy": "the value 24px written where you read it, as no piece used it", "removedIn": "0.14.0" },
+	"--move-menu": { "replacedBy": "the value 16px written where you read it, as no piece used it", "removedIn": "0.14.0" },
+	"OnThisPage.previousLabel": { "replacedBy": "no prop, as the bar has no arrows: delete it", "removedIn": "0.14.0" },
+	"OnThisPage.nextLabel": { "replacedBy": "no prop, as the bar has no arrows: delete it", "removedIn": "0.14.0" }
 }

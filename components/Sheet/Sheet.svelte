@@ -2,7 +2,7 @@
 	import '../shared/hold.js';
 	import { getContext, setContext, tick, untrack, type Snippet } from 'svelte';
 	import Layer, { byKeyboard } from '../Layer/Layer.svelte';
-	import { deck, register, sections, type Hand } from './sections.svelte';
+	import { deck, full, register, sections, type Hand } from './sections.svelte';
 	import Dialog from '../Dialog/Dialog.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { shape } from './morph';
@@ -30,6 +30,8 @@
 		onclose?: () => void;
 		/** The verb that ends the sheet ("Guardar", "Crear"): it is the name of the check in the head. With it, the body and the check are one form: Enter in a single-line field submits it. When `onsubmit` is set, the sheet cancels the native submit and calls it, except for a button of the body with its own `formaction`, which submits natively. */
 		doneLabel?: string;
+		/** What a screen reader hears on the check when `doneLabel` leaves out what is saved: "Guardar platillo". It is not drawn. */
+		doneName?: string;
 		/** There is nothing to save yet: neither a tap on the check nor Enter in a single-line field submits. The other submit buttons of the body, and closing or going back, work as always. Without script the check stays enabled. */
 		doneDisabled?: boolean;
 		/** Called by the check, and by Enter in a single-line field. */
@@ -71,42 +73,44 @@
 		internalHeadStatus,
 		internalDetail = false,
 		doneLabel,
+		doneName,
 		doneDisabled = false,
 		children
 	}: Props = $props();
 
 	// A sheet written in the content of another is one more screen of it, a section, unless `section` says otherwise:
 	// opened as a sheet of its own it would close the one it lives in, and itself with it.
-	// What it is written in says which screen it is, when that one is a section: a screen opened from it goes after it.
 	const WITHIN = 'telar-sheet';
 	// A screen opened from a section goes where that section went: handed with it to the sheet under it, or, when the section
 	// drew a layer of its own (it opened with that sheet, as a page loads at its address), as one more layer over it.
-	const host = getContext<{ hand: () => Hand | undefined; alone: () => boolean } | undefined>(WITHIN);
-	setContext(WITHIN, { hand: () => (section && handed ? hand : undefined), alone: () => section && open && !handed });
+	const host = getContext<{ hand: () => Hand | undefined; alone: () => boolean; chain: string[] } | undefined>(WITHIN);
+	const uid = $props.id();
+	setContext(WITHIN, { chain: [...(host?.chain ?? []), uid], hand: () => (section ? hand : undefined), alone: () => section && open && !handed });
 	const section = $derived(asked ?? host !== undefined);
 
 	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
 
-	const uid = $props.id();
-
 	// A section that opens while a sheet is open does not draw a layer over it: it hands its head to that sheet and takes its
 	// content to the frame of the sheet, which stays where it is. Decided once, when the section opens.
 	let handed = $state(false);
+	// A section with a layer of its own that seems not to fit is not drawn until it is taken in: one that is refused is never seen,
+	// not even leaving. One that closes as this one opens may still be counted here, so it is decided when it is taken in.
+	let drawn = $state(true);
 	let latched = false;
-	$effect.pre(() => {
-		if (open && !latched) {
-			latched = true;
-			handed = section && untrack(() => deck.rooted && !host?.alone());
-		} else if (!open && latched) {
-			latched = false;
-		}
-	});
 	let pane = $state<HTMLElement>();
 	// The last text field typed in on this screen. A plain variable: it is read only when «keep editing» is chosen.
 	let edited: HTMLElement | undefined;
 	const hear = (event: Event) => (edited = typed(event.target) ?? edited);
 	let scroller = $state<HTMLElement>();
+	// Open and not on its way out: a section that the product stops drawing keeps `open` while its exit plays, and Svelte marks
+	// what it drew as inert from the moment it starts to leave until it is taken out, or comes back.
 	const hand: Hand = {
+		get open() {
+			return open && !(handed ? pane : sheetPanel)?.inert;
+		},
+		get host() {
+			return host?.hand();
+		},
 		get title() {
 			return title;
 		},
@@ -118,6 +122,9 @@
 		},
 		get doneLabel() {
 			return doneLabel;
+		},
+		get doneName() {
+			return doneName;
 		},
 		get headAction() {
 			return headAction;
@@ -147,11 +154,21 @@
 		back: () => attempt(),
 		close: () => finish(true)
 	};
+	$effect.pre(() => {
+		if (open && !latched) {
+			latched = true;
+			handed = section && untrack(() => deck.rooted && !host?.alone());
+			drawn = !section || handed || !untrack(() => full(hand));
+		} else if (!open && latched) {
+			latched = false;
+		}
+	});
 	// What takes this section out of the sheet that shows it.
 	let leave: (() => void) | undefined;
 	$effect(() => {
 		if (!open || !handed) return;
-		const drop = deck.add(hand, host?.hand());
+		const drop = deck.add(hand);
+		if (!drop) return untrack(refuse);
 		leave = drop;
 		return () => {
 			drop();
@@ -593,6 +610,12 @@
 		cancelAnimationFrame(turning);
 	});
 
+	/** A fourth section does not open: the three under it stay as they were, and the product hears that this one is closed. */
+	function refuse() {
+		finish(true);
+		if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) console.warn(`Sheet: «${title}» did not open. A sheet holds up to three sections, one after the other.`);
+	}
+
 	function finish(force = false) {
 		if (busy && !force) return;
 		open = false;
@@ -719,7 +742,10 @@
 	$effect(() => {
 		if (!open) return;
 		if (section && handed) return;
-		return register({ section, close: finish });
+		const drop = register({ section, id: uid, within: host?.chain ?? [], hand, close: finish });
+		if (drop) drawn = true;
+		else untrack(refuse);
+		return drop;
 	});
 
 	// Pulling up has to resist: the sheet moves a quarter of what the finger moves (12 Motion, Rules).
@@ -1224,7 +1250,7 @@
 	{:else}
 		<div class="body" style="display:none" {@attach teleport} out:keep|global>{@render children()}</div>
 	{/if}
-{:else}
+{:else if drawn}
 <Layer
 	bind:open
 	class={['t-sheet', stage && 't-sheet--stage', size === 'full' && !desktop && 't-sheet--full', internalDetail && 't-sheet--detail'].filter(Boolean).join(' ')}
@@ -1267,7 +1293,7 @@
 				type="submit"
 				form={head.formId}
 				class={['t-iconbtn', 't-iconbtn--primary', head.waiting && 'is-busy', head.off && 'is-disabled']}
-				aria-label={head.doneLabel}
+				aria-label={head.doneName ?? head.doneLabel}
 				aria-busy={head.waiting ? 'true' : undefined}
 				aria-disabled={head.busy || head.off ? 'true' : undefined}
 				onclick={(event) => {

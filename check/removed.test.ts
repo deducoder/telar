@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { readChangelog } from '../tests/repo/api';
+import { readChangelog } from '../tests/guard/api';
 import removed from './removed.json';
 
 const root = fileURLToPath(new URL('../', import.meta.url));

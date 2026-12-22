@@ -2,6 +2,7 @@
 	import '../shared/hold.js';
 	import { tick } from 'svelte';
 	import { highlight } from './code-highlight';
+	import { copyText } from './clipboard';
 
 	type Version = 'svelte' | 'html';
 
@@ -44,36 +45,9 @@
 	let copied = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
-	/** Copy with the old command, for a page the browser does not give the clipboard (an address that is not secure). */
-	function legacy(text: string): boolean {
-		const field = document.createElement('textarea');
-		field.value = text;
-		field.readOnly = true;
-		field.setAttribute('aria-hidden', 'true');
-		field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
-		const focused = document.activeElement as HTMLElement | null;
-		root.append(field);
-		try {
-			field.focus();
-			field.select();
-			return document.execCommand('copy');
-		} catch {
-			return false;
-		} finally {
-			field.remove();
-			focused?.focus?.();
-		}
-	}
-
 	async function copy() {
 		const [text, which] = [code, shown];
-		let done = false;
-		try {
-			await navigator.clipboard.writeText(text);
-			done = true;
-		} catch {
-			done = legacy(text);
-		}
+		const done = await copyText(text, root);
 		if (!done) return oncopyerror?.(text, which);
 		copied = true;
 		clearTimeout(timer);

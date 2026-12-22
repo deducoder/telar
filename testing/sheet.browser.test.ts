@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture } from '../tests/browser/harness';
 import { sheet } from './index.js';
 import { still } from './still.js';
 

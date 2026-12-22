@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { render } from 'svelte/server';
 import { chromium, type Browser } from 'playwright';
-import SecondLanguageFormFixture from '../../../tests/repo/browser/fixtures/SecondLanguageFormFixture.svelte';
+import SecondLanguageFormFixture from '../../../tests/browser/fixtures/SecondLanguageFormFixture.svelte';
 
 let bare: Browser | undefined;
 afterAll(async () => {

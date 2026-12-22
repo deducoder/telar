@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, nativeTouch, openFixture, type FixturePage } from '../../../tests/repo/browser/harness';
+import { closeHarness, nativeTouch, openFixture, type FixturePage } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
 

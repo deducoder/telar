@@ -49,5 +49,5 @@ Un arrastre de un dedo solo mueve lo que se desplaza dentro de una capa abierta 
 | `tests/Layer.browser.test.ts` | las capas en una página desplazada, que queda en su lugar al abrir y al cerrar, y unas sobre otras |
 | `tests/Layer.focus.browser.test.ts` | el foco y su anillo según cómo se abrió |
 | `tests/Layer.motion.browser.test.ts` | el movimiento de cada tipo de capa y la preferencia de menos movimiento |
-| `tests/Layer.mount.browser.test.ts` | las capas que ya están abiertas al montar la página |
+| `tests/Layer.mount.browser.test.ts` | las capas que ya están abiertas al montar la página; las escritas una dentro de otra, con la más honda arriba, con el foco y la primera que responde a Escape, y el foco pasa a la de abajo al cerrarla |
 | `tests/Layer.nested.browser.test.ts` | una capa abierta dentro de otra |

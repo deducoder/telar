@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
-import { closeHarness, openFixture } from '../../../tests/repo/browser/harness';
+import { closeHarness, openFixture } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
 

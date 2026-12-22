@@ -1,6 +1,11 @@
 <script module lang="ts">
 	let locks = 0;
-	const stack: symbol[] = [];
+	// The open layers, the one on top last: it is the one that answers to the keyboard and takes the focus
+	// `wants` is what gives it the focus it did not take when it opened, under a layer that opened with it
+	const stack: { id: symbol; within: symbol[]; wants?: () => void }[] = [];
+	// The keys a layer already answered: the one under it may hear the same key with the answering one already gone, as when
+	// layers that opened together started to listen from the inner one
+	const answered = new WeakSet<KeyboardEvent>();
 
 	// While a layer is open the body is fixed where the page was. `overflow: hidden` alone does not stop Safari of an iPhone:
 	// a drag on the veil still moves the page, and with the keyboard open it pans the screen over the page to show the field.
@@ -125,7 +130,7 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import type { Snippet } from 'svelte';
-	import { getContext, setContext, tick } from 'svelte';
+	import { getContext, setContext, tick, untrack } from 'svelte';
 	import { easing, milliseconds, token } from '../shared/motion';
 	import { FOCUSABLE } from '../shared/focusable';
 
@@ -178,9 +183,16 @@
 	const FLOOR = 'position:fixed;left:0;right:0;bottom:0;height:32px;background:var(--surface);pointer-events:none;z-index:var(--z-sheet)';
 	let panel = $state<HTMLElement>();
 	// The layer this one was written inside, if any: what is drawn in `children` is nested in this panel.
-	const parent = getContext<{ panel: () => HTMLElement | undefined } | undefined>(NESTING);
-	setContext(NESTING, { panel: () => panel });
+	const parent = getContext<{ panel: () => HTMLElement | undefined; chain: symbol[]; tier: () => number } | undefined>(NESTING);
 	const id = Symbol('layer');
+	// How high a layer sits: one above the layer it was written in. Read without its panel when it is not drawn yet, as when
+	// both open with the page: the effects of the inner one run first.
+	function tier(): number {
+		if (parent) return parent.tier() + 1;
+		const own = panel ? Number.parseInt(getComputedStyle(panel).zIndex, 10) : NaN;
+		return Number.isNaN(own) ? 3 : own;
+	}
+	setContext(NESTING, { panel: () => panel, chain: [...(parent?.chain ?? []), id], tier });
 
 	type Part = 'veil' | 'panel';
 
@@ -234,10 +246,14 @@
 				if (name.startsWith('--') && !node.style.getPropertyValue(name)) node.style.setProperty(name, (el as HTMLElement).style.getPropertyValue(name));
 			}
 		}
-		const tier = Number.parseInt(getComputedStyle(parent!.panel()!).zIndex, 10);
-		const above = (Number.isNaN(tier) ? 3 : tier) + 1;
-		node.style.setProperty('--z-sheet', String(above));
-		node.style.setProperty('--z-dialog', String(above));
+		const place = () => {
+			const above = untrack(tier);
+			node.style.setProperty('--z-sheet', String(above));
+			node.style.setProperty('--z-dialog', String(above));
+		};
+		place();
+		// The layer under this one may not be drawn yet: once it is, its height is known
+		if (!untrack(() => parent!.panel())) void tick().then(place);
 		(outermost ?? document.body).append(node);
 		// Svelte removes what a layer drew from where it was written; the moved box is removed here, once its exit has played.
 		return () => node.remove();
@@ -254,7 +270,8 @@
 	}
 
 	function onkeydown(event: KeyboardEvent) {
-		if (stack[stack.length - 1] !== id) return;
+		if (stack[stack.length - 1]?.id !== id || answered.has(event)) return;
+		answered.add(event);
 		if (event.key === 'Escape') {
 			event.preventDefault();
 			close('escape');
@@ -296,16 +313,23 @@
 		if (!open) return;
 		const opener = document.activeElement as HTMLElement | null;
 		lock();
-		stack.push(id);
-		tick().then(() => {
+		// A layer written in this one that opened with it is already there: it stays above
+		const inside = stack.findIndex((one) => one.within.includes(id));
+		const entry: (typeof stack)[number] = { id, within: parent?.chain ?? [] };
+		stack.splice(inside < 0 ? stack.length : inside, 0, entry);
+		const enter = () => {
 			const first = panel?.querySelector<HTMLElement>('[data-initial]') ?? focusables()[0] ?? panel;
 			if (first) focusFirst(first);
 			if (!keyboard) first?.setAttribute('data-quiet', '');
+		};
+		tick().then(() => {
+			if (stack.some((one) => one.within.includes(id))) entry.wants = enter;
+			else enter();
 		});
 		document.addEventListener('keydown', onkeydown);
 		return () => {
 			document.removeEventListener('keydown', onkeydown);
-			stack.splice(stack.indexOf(id), 1);
+			stack.splice(stack.findIndex((one) => one.id === id), 1);
 			unlock();
 			const closing = panel;
 			tick().then(() => {
@@ -316,6 +340,13 @@
 				// A focus that code gave to something outside the layer while it closed (a field a dialog takes the person back to) stays.
 				const now = document.activeElement;
 				if (now && now !== document.body && !closing?.contains(now)) return;
+				// A layer that opened under this one has no control that opened this one: it takes the focus now
+				const under = stack[stack.length - 1];
+				if (under?.wants) {
+					under.wants();
+					under.wants = undefined;
+					return;
+				}
 				opener?.focus({ preventScroll: true });
 			});
 		};

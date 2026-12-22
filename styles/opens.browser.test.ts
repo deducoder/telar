@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/repo/browser/harness';
+import { closeHarness, openFixture } from '../tests/browser/harness';
 
 afterAll(closeHarness);
 
@@ -85,20 +85,16 @@ describe('the fields a chosen option opens', () => {
 	});
 });
 
-describe('the fields a switch opens', () => {
-	it('show inside its own card under its line when it is turned on, and are not sent while it is off', async () => {
+describe('a switch in a card that opens fields', () => {
+	it('no longer opens them nor gives the switch its own padding: a switch with fields goes in its group, with its fields loose under it', async () => {
 		const page = await openFixture('OpensFixture');
 		try {
-			expect(await page.evaluate<string[]>(sent)).not.toContain('rfc');
 			await page.raw.click('#invoice .t-switch');
 			await settled(page);
-			const line = await page.rect('#invoice > .t-line');
-			const field = await page.rect('#rfc');
-			expect(inside(await page.rect('#invoice'), field)).toBe(true);
-			expect(field.top).toBeGreaterThan(line.bottom);
-			expect(await page.evaluate<string[]>(sent)).toContain('rfc');
-			await page.raw.click('#invoice .t-switch');
+			expect(await page.evaluate<boolean>(hidden('#invoice'))).toBe(true);
 			expect(await page.evaluate<string[]>(sent)).not.toContain('rfc');
+			const padding = await page.raw.evaluate(() => getComputedStyle(document.querySelector('#invoice > .t-line')!).paddingLeft);
+			expect(padding).toBe('0px');
 		} finally {
 			await page.close();
 		}

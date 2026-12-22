@@ -33,10 +33,6 @@
 		title?: string;
 		/** The position among the sections, sub-sections counted ("5 de 10"). The bar needs it. */
 		position?: (n: number, total: number) => string;
-		/** @deprecated The bar has no arrows since v0.13.0: it does nothing, and goes in v0.14.0. */
-		previousLabel?: string;
-		/** @deprecated The bar has no arrows since v0.13.0: it does nothing, and goes in v0.14.0. */
-		nextLabel?: string;
 		/** The address is of these sections: choosing one leaves its `#id` there, and an address that names one opens there. Turn it off where it is not: an example, a panel over a screen. */
 		address?: boolean;
 		/** The `id` of the section on screen, kept by the component while the page scrolls. */

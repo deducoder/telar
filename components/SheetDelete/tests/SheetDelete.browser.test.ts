@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import { chromium, devices, webkit, type Browser } from 'playwright';
-import { closeHarness, currentEngine, openFixture, behaviorThemes } from '../../../tests/repo/browser/harness';
-import SheetDeleteFixture from '../../../tests/repo/browser/fixtures/SheetDeleteFixture.svelte';
+import { closeHarness, currentEngine, openFixture, behaviorThemes } from '../../../tests/browser/harness';
+import SheetDeleteFixture from '../../../tests/browser/fixtures/SheetDeleteFixture.svelte';
 
 let bare: Browser | undefined;
 afterAll(async () => {

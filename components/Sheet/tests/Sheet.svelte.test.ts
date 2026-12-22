@@ -93,6 +93,11 @@ describe('Sheet', () => {
 		expect(head.children[1].querySelector('h4')?.textContent).toBe('Details');
 	});
 
+	it('names its check for a screen reader with doneName, when the verb alone does not say what it saves', () => {
+		show({ doneLabel: 'Save', doneName: 'Save item' });
+		expect(sheet().querySelector('.t-iconbtn--primary')!.getAttribute('aria-label')).toBe('Save item');
+	});
+
 	it('has no check, and nothing on the right of its head, without doneLabel', () => {
 		show();
 		expect(sheet().querySelector('.t-iconbtn--primary')).toBeNull();
@@ -230,7 +235,7 @@ describe('Sheet', () => {
 	});
 
 
-	it('shows a section inside the sheet that is open, up to two deep: one sheet, one veil, and only the head and the content change', () => {
+	it('shows a section inside the sheet that is open, up to three deep: one sheet, one veil, and only the head and the content change', () => {
 		show({ title: 'Base' });
 		show({ title: 'One', section: true });
 		expect(sheets()).toHaveLength(1);
@@ -244,10 +249,20 @@ describe('Sheet', () => {
 		expect(title()).toBe('Two');
 		expect(panes()).toHaveLength(3);
 		expect(shown()).toHaveLength(1);
-		show({ title: 'Three', section: true });
+		const three = show({ title: 'Three', section: true });
 		expect(sheets()).toHaveLength(1);
 		expect(title()).toBe('Three');
-		expect(panes()).toHaveLength(3);
+		expect(panes()).toHaveLength(4);
+		expect(shown()).toHaveLength(1);
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const four = show({ title: 'Four', section: true });
+		expect(sheets()).toHaveLength(1);
+		expect(title()).toBe('Three');
+		expect(panes()).toHaveLength(4);
+		expect(three.onclose).not.toHaveBeenCalled();
+		expect(four.onclose, 'the product hears that it is not open').toHaveBeenCalledTimes(1);
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('three sections'));
+		warn.mockRestore();
 	});
 
 	it('goes back from a section with an arrow named "Regresar", and keeps the X for a sheet that is not a section', () => {

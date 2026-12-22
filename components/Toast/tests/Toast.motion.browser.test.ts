@@ -1,8 +1,8 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, type FixturePage } from '../../../tests/repo/browser/harness';
-import { ALLOWED_KEYFRAME } from '../../../tests/repo/motion';
-import { center, log, phone, settled, slide, top } from '../../../tests/repo/browser/toast';
-import { curve } from '../../../tests/repo/browser/motion';
+import { closeHarness, type FixturePage } from '../../../tests/browser/harness';
+import { ALLOWED_KEYFRAME } from '../../../tests/guard/motion';
+import { center, log, phone, settled, slide, top } from '../../../tests/browser/toast';
+import { curve } from '../../../tests/browser/motion';
 import { easing, milliseconds } from '../../shared/motion';
 
 afterAll(closeHarness);

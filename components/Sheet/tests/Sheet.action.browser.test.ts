@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../../../tests/repo/browser/harness';
+import { closeHarness, openFixture } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
 
@@ -179,5 +179,25 @@ describe('the action at the top right of a sheet', () => {
 		} finally {
 			await page.close();
 		}
+	});
+});
+
+describe('the check of a sheet with a name for a screen reader (TELAR-527)', () => {
+	it('looks the same as without it: the same box in the same place, and no text', async () => {
+		const look = async (plain: string) => {
+			const page = await openFixture('SheetNamedFixture', { width: 360, height: 760, touch: true, props: { plain } });
+			try {
+				await page.raw.waitForTimeout(700);
+				const check = page.raw.locator('.t-sheet-head .t-iconbtn--primary');
+				return { box: await check.boundingBox(), text: await check.innerText(), image: (await check.screenshot()).toString('base64'), name: await check.getAttribute('aria-label') };
+			} finally {
+				await page.close();
+			}
+		};
+		const named = await look('');
+		const plain = await look('1');
+		expect([named.name, plain.name]).toEqual(['Save item', 'Save']);
+		expect(named.text).toBe('');
+		expect({ ...named, name: '' }).toEqual({ ...plain, name: '' });
 	});
 });

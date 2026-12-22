@@ -1,0 +1,32 @@
+<script lang="ts">
+	import type { ManualPage } from './pages';
+	import DocPage from './DocPage.svelte';
+	import type { LoadedDocs } from './documents';
+
+	/** The page of a component: what its board of the canvas says (`docs/<board>.ts`), with its examples drawn live. A board with no file of its own yet shows only what it is. */
+	let { page, mode, docs }: { page: ManualPage; mode: 'light' | 'dark'; docs?: LoadedDocs } = $props();
+</script>
+
+{#if docs}
+	<DocPage {page} {docs} {mode} />
+{:else}
+	<header>
+		<p class="lead" data-description>{page.description}</p>
+	</header>
+{/if}
+
+<style>
+	/* Only the arrangement of Telar pieces: the lead under the title */
+	header {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 12px;
+		margin-bottom: 24px;
+	}
+	.lead {
+		margin: 0;
+		font: 400 17px/26px var(--font-text);
+		color: var(--text-muted);
+	}
+</style>

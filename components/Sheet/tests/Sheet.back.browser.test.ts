@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../../../tests/repo/browser/harness';
+import { closeHarness, openFixture } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
 
@@ -15,7 +15,7 @@ async function into(page: Page, ...sections: string[]) {
 	await page.raw.click('#open');
 	await settle(page);
 	for (const name of sections) {
-		await page.raw.evaluate((id) => document.querySelector<HTMLElement>(id)!.click(), name === 'One' ? '#open-one' : '#open-two');
+		await page.raw.evaluate((id) => document.querySelector<HTMLElement>(id)!.click(), `#open-${name.toLowerCase()}`);
 		await goes(page, name);
 		await settle(page);
 	}
@@ -51,6 +51,51 @@ describe('going back one step from a section', () => {
 				await press(page);
 				await goes(page, 'Item');
 				expect(await log(page)).toEqual(['two', 'one']);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	for (const [how, press] of [
+		['Escape', (page: Page) => page.raw.keyboard.press('Escape')],
+		['the arrow', (page: Page) => page.raw.getByRole('button', { name: 'Back' }).click()]
+	] as const) {
+		it(`goes back from the third section to the second as it was with ${how} (TELAR-530)`, async () => {
+			const page = await openFixture('SheetKeepFixture', phone);
+			try {
+				await into(page, 'One', 'Two');
+				await page.raw.fill('#kept', 'Hola');
+				await page.raw.click('#open-three');
+				await goes(page, 'Three');
+				await settle(page);
+				await press(page);
+				await goes(page, 'Two');
+				await settle(page);
+				expect(await page.raw.inputValue('#kept')).toBe('Hola');
+				expect(await page.raw.locator('#deep').isVisible()).toBe(true);
+				await page.raw.waitForFunction(() => document.activeElement?.id === 'open-three');
+				expect(await log(page)).toEqual(['three']);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it(`asks before leaving a third section with changes with ${how}: keep editing stays, discard goes back to the second (TELAR-530)`, async () => {
+			const page = await openFixture('SheetKeepFixture', { ...phone, props: { deepDirty: true } });
+			try {
+				await into(page, 'One', 'Two', 'Three');
+				await press(page);
+				await page.raw.getByRole('alertdialog').waitFor();
+				await page.raw.getByRole('button', { name: 'Seguir editando' }).click();
+				await page.raw.getByRole('alertdialog').waitFor({ state: 'detached' });
+				expect(await page.raw.locator('.t-sheet-head h4').textContent()).toBe('Three');
+				expect(await log(page)).toEqual([]);
+				await press(page);
+				await page.raw.getByRole('alertdialog').waitFor();
+				await page.raw.getByRole('button', { name: 'Descartar' }).click();
+				await goes(page, 'Two');
+				expect(await log(page)).toEqual(['three']);
 			} finally {
 				await page.close();
 			}
@@ -126,8 +171,8 @@ describe('going back one step from a section', () => {
 describe('closing the whole sheet with its veil from a section (TELAR-455)', () => {
 	const veil = (page: Page) => page.raw.evaluate(() => document.querySelector<HTMLElement>('.t-veil')!.click());
 
-	for (const sections of [['One'], ['One', 'Two']]) {
-		it(`closes the sheet with its ${sections.length === 1 ? 'section' : 'two sections'} in one tap when nothing is unsaved: the sheet says it closed, then its sections, deepest first`, async () => {
+	for (const sections of [['One'], ['One', 'Two'], ['One', 'Two', 'Three']]) {
+		it(`closes the sheet with its ${['section', 'two sections', 'three sections'][sections.length - 1]} in one tap when nothing is unsaved: the sheet says it closed, then its sections, deepest first`, async () => {
 			const page = await openFixture('SheetKeepFixture', phone);
 			try {
 				await into(page, ...sections);
@@ -143,6 +188,7 @@ describe('closing the whole sheet with its veil from a section (TELAR-455)', () 
 
 	for (const [whose, props, sections] of [
 		['a section', { dirty: true }, ['One', 'Two']],
+		['a third section', { deepDirty: true }, ['One', 'Two', 'Three']],
 		['the sheet', { rootDirty: true }, ['One']]
 	] as const) {
 		it(`asks first when ${whose} has unsaved changes, as a pull down does: keep editing stays where it was, discard closes it all`, async () => {

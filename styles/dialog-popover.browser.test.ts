@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { chromium, devices, webkit, type Browser } from 'playwright';
-import { currentEngine } from '../tests/repo/browser/harness';
+import { currentEngine } from '../tests/browser/harness';
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
 const css = read('../dist/tokens.css') + read('./telar.css');

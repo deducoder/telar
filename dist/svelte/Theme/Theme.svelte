@@ -1,3 +1,7 @@
+<script module lang="ts">
+	export { changeTheme } from './theme-change';
+</script>
+
 <script lang="ts">
 	import '../shared/hold.js';
 	import type { Snippet } from 'svelte';

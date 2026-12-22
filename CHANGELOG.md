@@ -6,7 +6,75 @@ Cada elemento de Changed y de Breaking lleva debajo, en ese orden, `Antes:`, `De
 
 Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`: usa `t-new`; se quita en v0.10.0.``. Un nombre público se depreca en una versión y se quita en la siguiente.
 
-`tests/repo/api.test.ts` compara lo público con el último tag y falla si algo se quitó o cambió de tipo sin estar en Breaking, o si se quitó sin haber estado antes en Deprecated.
+`tests/guard/api.test.ts` compara lo público con el último tag y falla si algo se quitó o cambió de tipo sin estar en Breaking, o si se quitó sin haber estado antes en Deprecated.
+
+## v0.14.0
+
+### Added
+
+- `changeTheme`: cambia el modo de un producto dentro de una transición de vista, para que la página de antes se desvanezca sobre la nueva en 90 ms con `--ease-in`, como al cambiar de pestaña, en lugar de un salto, y el ícono del botón que cambia de modo se encoge y se desvanece al irse mientras el nuevo crece en su lugar. Se importa con `Theme`.
+- `Sheet` con `doneName`: lo que oye el lector de pantalla en la palomita cuando el verbo de `doneLabel` no dice qué se guarda, como «Guardar platillo». No se ve; sin él la palomita sigue diciendo el verbo, y cada sección dice el suyo.
+- `Notice` con `target`: con `_blank`, la acción que lleva a otra página se abre en otra pestaña, sin acceso a la del aviso ni a su dirección, y la del aviso queda como estaba.
+- `Notice` con `href` y `onactivate`: el producto se entera de que se usó el enlace, que sigue su camino. Antes, con `href`, `onactivate` no se llamaba.
+- `SearchShortcut`: dice las teclas que abren la búsqueda de la barra (`t-search`) con el nombre del sistema de quien la usa, `⌘K` en uno de Apple y `Ctrl K` en cualquier otro, y no dice nada en una pantalla táctil sin ratón ni trackpad, en lugar de un `<kbd>` escrito a mano.
+
+### Changed
+
+- `Sheet`: una hoja muestra hasta tres secciones, una después de otra, y una cuarta no se abre.
+  - Antes: se mostraban dos, y una tercera cerraba la segunda y tomaba su lugar, salvo que estuviera escrita dentro de ella; escritas una dentro de otra no había límite.
+  - Después: la tercera va después de la segunda, que queda debajo como estaba, y al regresar se vuelve a ella. Una cuarta no se abre, también si está escrita dentro de la tercera: las tres siguen como estaban, su `open` vuelve a `false` y se llama su `onclose`.
+  - Revisa: una sección que abrías para que tomara el lugar de la segunda; ahora cierra la segunda en el mismo cambio. Y lo que abre su propia sección dentro de una tercera, como un `Upload` con `crop` o un `MultiChoice` u `OneChoice` con más de seis opciones: pásalo, a lo más, a la segunda.
+- `Sheet`: una hoja que se abre a la vez que las secciones escritas dentro de ella, como al cargar la página en su dirección, las deja abiertas.
+  - Antes: la página daba un error al cargar y, con el siguiente cambio, la hoja cerraba esas secciones.
+  - Después: se ven encima de la hoja, cada una con su flecha, y regresan una por una hasta ella. Cualquier capa escrita dentro de otra y abierta a la vez queda arriba, con el foco.
+  - Revisa: un rodeo que hayas puesto para abrir la sección después de la hoja; ya no hace falta.
+- `changePage`: el paso de lado de una pestaña tocada que no llegó a cambiar la página se descarta cuando un enlace lleva al mismo destino.
+  - Antes: si la navegación del toque no pasaba por `changePage` (cancelada, por ejemplo), un enlace posterior a ese destino entraba de lado.
+  - Después: ese enlace funde la página; una pestaña tocada que tarda en cargar sigue entrando de lado.
+  - Revisa: nada.
+
+### Breaking
+
+- `.t-opens>.t-line`: la tarjeta que abre campos con un interruptor arriba ya no existe; un interruptor aplica al tocarlo y esa tarjeta espera al check.
+  - Antes: un interruptor (`t-line`) dentro de `t-opens` abría los campos de la tarjeta al encenderse y llevaba su propio relleno de 16 a los lados.
+  - Después: dentro de `t-opens` el interruptor ya no abre los campos, que quedan cerrados y sin enviarse, ni lleva ese relleno. Va en un grupo (`t-group`) con su línea y, debajo, sus campos sueltos (`t-field`), que el producto muestra mientras está encendido. La tarjeta con una opción o una casilla (`.t-opens>.t-choice`) no cambia.
+  - Revisa: cada tarjeta `t-opens` del producto que lleve un interruptor; pásala a un `t-group` con sus campos sueltos debajo.
+- `--motion-carousel`: la variable ya no existe y no tiene reemplazo.
+  - Antes: `telar/tokens.css` la definía con `800ms` y ninguna pieza de Telar la usaba.
+  - Después: no está definida; lo que la lea con `var(--motion-carousel)` se queda sin valor.
+  - Revisa: busca `--motion-carousel` en los estilos del producto y, si aparece, escribe ahí el valor `800ms` o usa otra variable.
+- `--motion-menu-in`: la variable ya no existe y no tiene reemplazo.
+  - Antes: `telar/tokens.css` la definía con `440ms` y ninguna pieza de Telar la usaba.
+  - Después: no está definida; lo que la lea con `var(--motion-menu-in)` se queda sin valor.
+  - Revisa: busca `--motion-menu-in` en los estilos del producto y, si aparece, escribe ahí el valor `440ms` o usa otra variable.
+- `--motion-menu-out`: la variable ya no existe y no tiene reemplazo.
+  - Antes: `telar/tokens.css` la definía con `280ms` y ninguna pieza de Telar la usaba.
+  - Después: no está definida; lo que la lea con `var(--motion-menu-out)` se queda sin valor.
+  - Revisa: busca `--motion-menu-out` en los estilos del producto y, si aparece, escribe ahí el valor `280ms` o usa otra variable.
+- `--motion-reveal`: la variable ya no existe y no tiene reemplazo.
+  - Antes: `telar/tokens.css` la definía con `480ms` y ninguna pieza de Telar la usaba.
+  - Después: no está definida; lo que la lea con `var(--motion-reveal)` se queda sin valor.
+  - Revisa: busca `--motion-reveal` en los estilos del producto y, si aparece, escribe ahí el valor `480ms` o usa otra variable.
+- `--move-hero`: la variable ya no existe y no tiene reemplazo.
+  - Antes: `telar/tokens.css` la definía con `24px` y ninguna pieza de Telar la usaba.
+  - Después: no está definida; lo que la lea con `var(--move-hero)` se queda sin valor.
+  - Revisa: busca `--move-hero` en los estilos del producto y, si aparece, escribe ahí el valor `24px` o usa otra variable.
+- `--move-menu`: la variable ya no existe y no tiene reemplazo.
+  - Antes: `telar/tokens.css` la definía con `16px` y ninguna pieza de Telar la usaba.
+  - Después: no está definida; lo que la lea con `var(--move-menu)` se queda sin valor.
+  - Revisa: busca `--move-menu` en los estilos del producto y, si aparece, escribe ahí el valor `16px` o usa otra variable.
+- `OnThisPage.previousLabel`: la propiedad ya no existe y no tiene reemplazo.
+  - Antes: se aceptaba y no hacía nada, porque la barra no lleva flechas desde v0.13.0.
+  - Después: no está declarada, así que la comprobación de tipos marca el código que la pasa.
+  - Revisa: busca `previousLabel` donde el producto usa `OnThisPage` y quítala. La de `WeekView` no cambia.
+- `OnThisPage.nextLabel`: la propiedad ya no existe y no tiene reemplazo.
+  - Antes: se aceptaba y no hacía nada, porque la barra no lleva flechas desde v0.13.0.
+  - Después: no está declarada, así que la comprobación de tipos marca el código que la pasa.
+  - Revisa: busca `nextLabel` donde el producto usa `OnThisPage` y quítala. La de `WeekView` no cambia.
+
+### Deprecated
+
+- Nada todavía.
 
 ## v0.13.0
 

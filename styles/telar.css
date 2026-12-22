@@ -305,28 +305,27 @@ in bands; `--t-shift` its icon */
 .t-choice>span:not(.x){min-width:min-content}
 .t-choice .x{flex:0 1 auto;min-width:0;text-align:right;font:400 15px/20px var(--font-text);color:var(--text-muted)}
 
-/* A card that opens fields (t-opens): an option (t-choice) or a switch (t-line) with the fields it opens inside its own card, under its
-   line. A chosen option grows with one accent border, the card's, never the row's too. Closed, its fields take no room and, with
+/* A card that opens fields (t-opens): an option or a checkbox (t-choice) with the fields it opens inside its own card, under its
+   line. A switch never goes in it: it applies when touched, so its fields go loose under it, in its group. A chosen option grows with one accent border, the card's, never the row's too. Closed, its fields take no room and, with
    hold.js, their fieldset is disabled so the form does not send them. Their room grows in the card first, with its one row going from
    0fr to 1fr, and the fields come in whole once it is open, fading while they come down 8: the one place Telar animates a size (12
-   Motion), named in tests/repo/motion.ts. The space under the fields is the margin of the last one, inside what is clipped, so the
+   Motion), named in tests/guard/motion.ts. The space under the fields is the margin of the last one, inside what is clipped, so the
    room closes to nothing; 4 more on top, taken back with its margin, keep the focus ring of the first field inside what is clipped */
 .t-opens{display:flex;flex-direction:column;border-radius:var(--radius-card);background:var(--surface-alt);transition:box-shadow var(--motion-fast) var(--ease-out)}
 .t-opens>.t-choice,.t-opens>.t-choice:has(input:checked){background:none;box-shadow:none}
-.t-opens>.t-line{padding:0 16px}
 .t-opens:has(>.t-choice input:checked){box-shadow:inset 0 0 0 1.5px var(--accent)}
 .t-opens-fields{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--motion-base) var(--ease-out),visibility 0s}
 .t-opens-fields>fieldset{min-width:0;min-height:0;overflow:hidden;margin:-4px 0 0;padding:4px 16px 0;border:0;display:flex;flex-direction:column;gap:16px;transition:opacity var(--motion-base) var(--ease-out) var(--motion-stagger),translate var(--motion-base) var(--ease-out) var(--motion-stagger)}
 .t-opens-fields>fieldset>:last-child{margin-bottom:16px}
 /* Closing, the fields go first, going back up 8 while they fade in --motion-stagger, and then the room closes faster, with --ease-in; they are
    hidden once it has closed */
-.t-opens:not(:has(>:is(.t-choice,.t-line) input:checked))>.t-opens-fields{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows var(--motion-fast) var(--ease-in) var(--motion-stagger),visibility 0s linear calc(var(--motion-fast) + var(--motion-stagger))}
-.t-opens:not(:has(>:is(.t-choice,.t-line) input:checked))>.t-opens-fields>fieldset{opacity:0;translate:0 -8px;transition:opacity var(--motion-stagger) var(--ease-in),translate var(--motion-stagger) var(--ease-in)}
+.t-opens:not(:has(>.t-choice input:checked))>.t-opens-fields{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows var(--motion-fast) var(--ease-in) var(--motion-stagger),visibility 0s linear calc(var(--motion-fast) + var(--motion-stagger))}
+.t-opens:not(:has(>.t-choice input:checked))>.t-opens-fields>fieldset{opacity:0;translate:0 -8px;transition:opacity var(--motion-stagger) var(--ease-in),translate var(--motion-stagger) var(--ease-in)}
 /* With less motion the room changes at once and the fields only fade, in 120; closed, they are hidden once they have faded */
 @media (prefers-reduced-motion:reduce){
 .t-opens,.t-opens-fields{transition:none}
-.t-opens:not(:has(>:is(.t-choice,.t-line) input:checked))>.t-opens-fields{transition:visibility 0s linear var(--motion-fast)}
-.t-opens-fields>fieldset,.t-opens:not(:has(>:is(.t-choice,.t-line) input:checked))>.t-opens-fields>fieldset{translate:none;transition:opacity var(--motion-fast) linear}
+.t-opens:not(:has(>.t-choice input:checked))>.t-opens-fields{transition:visibility 0s linear var(--motion-fast)}
+.t-opens-fields>fieldset,.t-opens:not(:has(>.t-choice input:checked))>.t-opens-fields>fieldset{translate:none;transition:opacity var(--motion-fast) linear}
 }
 
 /* Link */
@@ -950,6 +949,14 @@ html[data-t-pill=out]::view-transition-old(t-headpill){animation:t-page-out 120m
 html[data-t-pill=out]::view-transition-old(*.t-act){animation:t-page-out 120ms var(--ease-in) both}
 html[data-t-pill=out]::view-transition-group(*.t-act){animation:none}
 html[data-t-pill=in]::view-transition-new(t-headpill){animation:t-page-in var(--motion-base) var(--ease-out) 90ms both}
+/* The change of mode (changeTheme of Theme.svelte), only while data-t-theme is on <html>: the page of before fades out over the new one, which is
+   already there, with the fade of the change between tabs, and the icon of its button leaves and arrives as those of the pill of a tab. No
+   duration or curve of its own. The rules of the icons go apart, so a browser without classes of view transitions keeps those of the page */
+html[data-t-theme]::view-transition-group(root){animation:none}
+html[data-t-theme]::view-transition-old(root){mix-blend-mode:normal;animation:t-page-out 90ms var(--ease-in) both}
+html[data-t-theme]::view-transition-new(root){mix-blend-mode:normal;animation:none}
+html[data-t-theme]::view-transition-old(*.t-act):only-child{animation:t-act-out 120ms var(--ease-in) both}
+html[data-t-theme]::view-transition-new(*.t-act):only-child{animation:t-act-in var(--motion-base) var(--ease-out) var(--motion-stagger) both}
 /* With less motion the page only fades, shortly, and the pill and its icons are the new ones at once, with no spring */
 @media (prefers-reduced-motion:reduce){html[data-t-change]::view-transition-old(t-page){animation:t-page-out var(--motion-fast) var(--ease-in) both}html[data-t-change]::view-transition-new(t-page){animation:t-page-in var(--motion-fast) var(--ease-out) both}html[data-t-change]::view-transition-group(t-headpill),html[data-t-change]::view-transition-old(t-headpill),html[data-t-change]::view-transition-new(t-headpill){animation-duration:0s;animation-delay:0s}html[data-t-change]::view-transition-group(*.t-act),html[data-t-change]::view-transition-old(*.t-act),html[data-t-change]::view-transition-new(*.t-act),html[data-t-change]::view-transition-old(*.t-act):only-child,html[data-t-change]::view-transition-new(*.t-act):only-child{animation-duration:0s;animation-delay:0s}}
 .t-screen>.t-sumbar-wrap{left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px))}
