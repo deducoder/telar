@@ -35,11 +35,12 @@ export function full(hand) {
         return [...before].filter((one) => one.open && !within(one, hand)).length >= MAX_SECTIONS;
     });
 }
-/** Takes a sheet in: a sheet that is not a section closes the others, and a section that does not fit is not taken. Returns what takes it out. */
+/** Takes a sheet in: a sheet that is not a section closes the others, but not the sections written in it, which may have opened with it. A section that does not fit is not taken. Returns what takes it out. */
 export function register(entry) {
     if (!entry.section) {
         for (const other of [...live])
-            other.close();
+            if (!other.section || !other.within.includes(entry.id))
+                other.close();
     }
     else if (full(entry.hand))
         return;

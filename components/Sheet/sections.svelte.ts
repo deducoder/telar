@@ -3,6 +3,9 @@ import { untrack } from 'svelte';
 /** What the sheets that are open need to know about each other: which are sections and how many. */
 export interface Live {
 	section: boolean;
+	/** The sheet it is, and the ones it is written in, from the outermost. */
+	readonly id: string;
+	readonly within: readonly string[];
 	/** What it is as a screen: whether it is still open and what it is written in. */
 	readonly hand: Hand;
 	close: () => void;
@@ -47,10 +50,10 @@ export function full(hand: Hand) {
 	});
 }
 
-/** Takes a sheet in: a sheet that is not a section closes the others, and a section that does not fit is not taken. Returns what takes it out. */
+/** Takes a sheet in: a sheet that is not a section closes the others, but not the sections written in it, which may have opened with it. A section that does not fit is not taken. Returns what takes it out. */
 export function register(entry: Live) {
 	if (!entry.section) {
-		for (const other of [...live]) other.close();
+		for (const other of [...live]) if (!other.section || !other.within.includes(entry.id)) other.close();
 	} else if (full(entry.hand)) return;
 	live.push(entry);
 	if (entry.section) untrack(() => count++);

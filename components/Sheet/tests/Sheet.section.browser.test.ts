@@ -351,3 +351,49 @@ describe('three sections open under a sheet (TELAR-530)', () => {
 		}
 	});
 });
+
+describe('sections written in a sheet that opens with them, as at their address (TELAR-531)', () => {
+	/** The titles of the sheets as they are stacked, the one on top last. */
+	const titles = (page: Page) =>
+		page.raw.evaluate(() =>
+			Array.from(document.querySelectorAll<HTMLElement>('.t-sheet'))
+				.sort((a, b) => Number(getComputedStyle(a).zIndex) - Number(getComputedStyle(b).zIndex))
+				.map((one) => one.querySelector('h4')!.textContent)
+		);
+	const rest = async (page: Page) => {
+		await page.raw.waitForTimeout(500);
+		await settle(page);
+	};
+
+	it.each([
+		['one section', '', ['Ajustes', 'Avisos']],
+		['three, one written in the other', '1', ['Ajustes', 'Avisos', 'Aviso', 'Sonido']]
+	] as const)('keeps %s open, with its arrow, and goes back one at a time to the sheet', async (_, deep, names) => {
+		const page = await openFixture('SheetsMountedFixture', { ...phone, props: { deep } });
+		try {
+			await rest(page);
+			expect(await titles(page)).toEqual(names);
+			expect(await page.raw.locator('.t-sheet-head button[aria-label="Regresar"]').count()).toBe(names.length - 1);
+			for (let left = names.length - 1; left > 0; left--) {
+				await page.raw.keyboard.press('Escape');
+				await rest(page);
+				expect(await titles(page)).toEqual(names.slice(0, left));
+			}
+			expect(await page.raw.locator('.t-sheet').evaluate((one) => Math.round(one.getBoundingClientRect().left)), 'the sheet is in view again').toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('keeps it open when something changes after the page loads', async () => {
+		const page = await openFixture('SheetsMountedFixture', phone);
+		try {
+			await rest(page);
+			await page.raw.evaluate(() => document.querySelector<HTMLElement>('#more')!.click());
+			await rest(page);
+			expect(await titles(page)).toEqual(['Ajustes', 'Avisos', 'Aviso']);
+		} finally {
+			await page.close();
+		}
+	});
+});
