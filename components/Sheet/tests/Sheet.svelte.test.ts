@@ -93,6 +93,11 @@ describe('Sheet', () => {
 		expect(head.children[1].querySelector('h4')?.textContent).toBe('Details');
 	});
 
+	it('names its check for a screen reader with doneName, when the verb alone does not say what it saves', () => {
+		show({ doneLabel: 'Save', doneName: 'Save item' });
+		expect(sheet().querySelector('.t-iconbtn--primary')!.getAttribute('aria-label')).toBe('Save item');
+	});
+
 	it('has no check, and nothing on the right of its head, without doneLabel', () => {
 		show();
 		expect(sheet().querySelector('.t-iconbtn--primary')).toBeNull();
