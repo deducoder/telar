@@ -72,7 +72,7 @@ No son API pública.
 | `tests/Sheet.form.browser.test.ts` | sin JavaScript, la foto y los demás campos viajan en un solo envío; con JavaScript, `onsubmit` lee la foto del mismo formulario |
 | `tests/Sheet.svelte.test.ts` | cabecera, check, cierre, secciones, teclado, `busy`, el botón del cuerpo con su propio `formaction` y un guardado que el servidor rechaza: la hoja o la sección se queda y el campo con el error toma el foco (jsdom) |
 | `tests/Sheet.browser.test.ts` | superficie, gestos táctiles, alto en escritorio, check y acción de cabecera |
-| `tests/Sheet.content.browser.test.ts` | el contenido que se va sale antes de que entre el nuevo, título y subtítulo en secuencia, un toque a medio camino y menos movimiento |
+| `tests/Sheet.content.browser.test.ts` | el contenido que se va sale antes de que entre el nuevo, título y subtítulo en secuencia, un toque a medio camino y menos movimiento; la tercera sección entra y se va como la segunda, a la misma altura |
 | `tests/Sheet.icon.browser.test.ts` | la X se vuelve flecha y la flecha X sin deformarse, y cada una termina como su icono de Material Symbols |
 | `tests/morph.test.ts` | los trazados de `morph`: los extremos son los iconos de `tokens.json` y en medio hay tres barras del mismo grosor |
 | `tests/Sheet.action.browser.test.ts` | la acción de arriba a la derecha aparece y se va con una transición corta, la que permanece no se mueve y una deshabilitada sigue tenue mientras aparece o se va |

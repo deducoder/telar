@@ -298,3 +298,44 @@ describe('the content of a sheet that changes with a section', () => {
 		}
 	});
 });
+
+describe('the way in and out of a third section (TELAR-530)', () => {
+	/** What moves in a step, without the words of each screen; the check of One is left out, as Two and Three have none. */
+	const steps = (seen: Seen[]) =>
+		seen
+			.filter((one) => one.target !== 'action')
+			.map(({ target, duration, delay, easing, keyframes }) => ({ target: target.replace(/^body:.*/, 'body'), duration, delay, easing, keyframes }));
+	const box = (page: Page) => page.rect('.t-sheet').then(({ top, left, height }) => ({ top, left, height }));
+	const back = `() => document.querySelector('.t-sheet-head button').click()`;
+	const press = (id: string) => `() => document.querySelector('${id}').click()`;
+
+	for (const size of ['half', 'full'] as const) {
+		it(`moves as the second does and keeps the height of a ${size} sheet, going and coming back`, async () => {
+			const page = await openFixture('SheetKeepFixture', phone);
+			try {
+				await opened(page);
+				if (size === 'full') await watch(page, press('#grow'), 600);
+				const rest = await box(page);
+				await watch(page, press('#open-one'));
+				expect(await box(page)).toEqual(rest);
+				const second = steps(await watch(page, press('#open-two')));
+				expect(await box(page)).toEqual(rest);
+				const third = steps(await watch(page, press('#open-three')));
+				expect(await text(page, '.t-sheet-head h4')).toBe('Three');
+				expect(await box(page)).toEqual(rest);
+				expect(third.length).toBeGreaterThan(0);
+				expect(third).toEqual(second);
+				const fromThird = steps(await watch(page, back));
+				expect(await text(page, '.t-sheet-head h4')).toBe('Two');
+				expect(await box(page)).toEqual(rest);
+				const fromSecond = steps(await watch(page, back));
+				expect(await text(page, '.t-sheet-head h4')).toBe('One');
+				expect(await box(page)).toEqual(rest);
+				expect(fromThird.length).toBeGreaterThan(0);
+				expect(fromThird).toEqual(fromSecond);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+});
