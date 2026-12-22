@@ -2,7 +2,7 @@
 	import '../shared/hold.js';
 	import { getContext, setContext, tick, untrack, type Snippet } from 'svelte';
 	import Layer, { byKeyboard } from '../Layer/Layer.svelte';
-	import { deck, register, sections, type Hand } from './sections.svelte';
+	import { deck, full, register, sections, type Hand } from './sections.svelte';
 	import Dialog from '../Dialog/Dialog.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { shape } from './morph';
@@ -77,12 +77,11 @@
 
 	// A sheet written in the content of another is one more screen of it, a section, unless `section` says otherwise:
 	// opened as a sheet of its own it would close the one it lives in, and itself with it.
-	// What it is written in says which screen it is, when that one is a section: a screen opened from it goes after it.
 	const WITHIN = 'telar-sheet';
 	// A screen opened from a section goes where that section went: handed with it to the sheet under it, or, when the section
 	// drew a layer of its own (it opened with that sheet, as a page loads at its address), as one more layer over it.
 	const host = getContext<{ hand: () => Hand | undefined; alone: () => boolean } | undefined>(WITHIN);
-	setContext(WITHIN, { hand: () => (section && handed ? hand : undefined), alone: () => section && open && !handed });
+	setContext(WITHIN, { hand: () => (section ? hand : undefined), alone: () => section && open && !handed });
 	const section = $derived(asked ?? host !== undefined);
 
 	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
@@ -92,21 +91,24 @@
 	// A section that opens while a sheet is open does not draw a layer over it: it hands its head to that sheet and takes its
 	// content to the frame of the sheet, which stays where it is. Decided once, when the section opens.
 	let handed = $state(false);
+	// A section with a layer of its own that seems not to fit is not drawn until it is taken in: one that is refused is never seen,
+	// not even leaving. One that closes as this one opens may still be counted here, so it is decided when it is taken in.
+	let drawn = $state(true);
 	let latched = false;
-	$effect.pre(() => {
-		if (open && !latched) {
-			latched = true;
-			handed = section && untrack(() => deck.rooted && !host?.alone());
-		} else if (!open && latched) {
-			latched = false;
-		}
-	});
 	let pane = $state<HTMLElement>();
 	// The last text field typed in on this screen. A plain variable: it is read only when «keep editing» is chosen.
 	let edited: HTMLElement | undefined;
 	const hear = (event: Event) => (edited = typed(event.target) ?? edited);
 	let scroller = $state<HTMLElement>();
+	// Open and not on its way out: a section that the product stops drawing keeps `open` while its exit plays, and Svelte marks
+	// what it drew as inert from the moment it starts to leave until it is taken out, or comes back.
 	const hand: Hand = {
+		get open() {
+			return open && !(handed ? pane : sheetPanel)?.inert;
+		},
+		get host() {
+			return host?.hand();
+		},
 		get title() {
 			return title;
 		},
@@ -147,11 +149,21 @@
 		back: () => attempt(),
 		close: () => finish(true)
 	};
+	$effect.pre(() => {
+		if (open && !latched) {
+			latched = true;
+			handed = section && untrack(() => deck.rooted && !host?.alone());
+			drawn = !section || handed || !untrack(() => full(hand));
+		} else if (!open && latched) {
+			latched = false;
+		}
+	});
 	// What takes this section out of the sheet that shows it.
 	let leave: (() => void) | undefined;
 	$effect(() => {
 		if (!open || !handed) return;
-		const drop = deck.add(hand, host?.hand());
+		const drop = deck.add(hand);
+		if (!drop) return untrack(refuse);
 		leave = drop;
 		return () => {
 			drop();
@@ -593,6 +605,12 @@
 		cancelAnimationFrame(turning);
 	});
 
+	/** A fourth section does not open: the three under it stay as they were, and the product hears that this one is closed. */
+	function refuse() {
+		finish(true);
+		if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) console.warn(`Sheet: «${title}» did not open. A sheet holds up to three sections, one after the other.`);
+	}
+
 	function finish(force = false) {
 		if (busy && !force) return;
 		open = false;
@@ -719,7 +737,10 @@
 	$effect(() => {
 		if (!open) return;
 		if (section && handed) return;
-		return register({ section, close: finish });
+		const drop = register({ section, hand, close: finish });
+		if (drop) drawn = true;
+		else untrack(refuse);
+		return drop;
 	});
 
 	// Pulling up has to resist: the sheet moves a quarter of what the finger moves (12 Motion, Rules).
@@ -1224,7 +1245,7 @@
 	{:else}
 		<div class="body" style="display:none" {@attach teleport} out:keep|global>{@render children()}</div>
 	{/if}
-{:else}
+{:else if drawn}
 <Layer
 	bind:open
 	class={['t-sheet', stage && 't-sheet--stage', size === 'full' && !desktop && 't-sheet--full', internalDetail && 't-sheet--detail'].filter(Boolean).join(' ')}

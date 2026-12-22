@@ -3,11 +3,14 @@ import { untrack } from 'svelte';
 /** What the sheets that are open need to know about each other: which are sections and how many. */
 export interface Live {
 	section: boolean;
+	/** What it is as a screen: whether it is still open and what it is written in. */
+	readonly hand: Hand;
 	close: () => void;
 }
 
 const live: Live[] = [];
-const MAX_SECTIONS = 2;
+/** How many sections go under a sheet: one more does not open. */
+const MAX_SECTIONS = 3;
 // How many sections are open: the sheet under them steps aside to the left.
 let count = $state(0);
 // How tall the sheet under a section sits: the section takes the same height and place.
@@ -25,14 +28,30 @@ export const sections = {
 	}
 };
 
-/** Takes a sheet in: a sheet that is not a section closes the others, and a third section closes the second. Returns what takes it out. */
+/** Whether `hand` is written in `other`, at any depth. */
+function within(hand: Hand, other: Hand): boolean {
+	return !!hand.host && (hand.host === other || within(hand.host, other));
+}
+
+/** Whether a section has no place under the open sheet: it holds the sections it shows and the ones drawn as a layer of their own.
+ * Of sections written one in the other that open at once, the deepest asks first: the ones it is written in come before it and
+ * count, and the ones written in it come after it and do not. */
+export function full(hand: Hand) {
+	return untrack(() => {
+		const before = new Set([
+			...entries.filter((one) => one.owner === owner).map((one) => one.hand),
+			...live.filter((one) => one.section).map((one) => one.hand)
+		]);
+		for (let one = hand.host; one; one = one.host) before.add(one);
+		return [...before].filter((one) => one.open && !within(one, hand)).length >= MAX_SECTIONS;
+	});
+}
+
+/** Takes a sheet in: a sheet that is not a section closes the others, and a section that does not fit is not taken. Returns what takes it out. */
 export function register(entry: Live) {
 	if (!entry.section) {
 		for (const other of [...live]) other.close();
-	} else {
-		const open = live.filter((other) => other.section);
-		if (open.length >= MAX_SECTIONS) open[open.length - 1].close();
-	}
+	} else if (full(entry.hand)) return;
 	live.push(entry);
 	if (entry.section) untrack(() => count++);
 	return () => {
@@ -44,6 +63,10 @@ export function register(entry: Live) {
 
 /** What a section hands to the sheet that is open under it, so that sheet shows it in its own frame: one sheet, the content changes. */
 export interface Hand {
+	/** Whether the section is still open: one that leaves in the same change in which another opens no longer counts. */
+	readonly open: boolean;
+	/** The section it is written in, if any. */
+	readonly host?: Hand;
 	readonly title: string;
 	readonly subtitle?: string;
 	readonly backLabel: string;
@@ -65,7 +88,7 @@ export interface Hand {
 	readonly body?: HTMLElement;
 	/** The arrow of the head, the veil and Escape: it asks first when there are unsaved changes. */
 	back: () => void;
-	/** Leaves without asking, even when the section is busy: the sheet under it is closing, or another section takes its place. */
+	/** Leaves without asking, even when the section is busy: the sheet under it is closing. */
 	close: () => void;
 }
 
@@ -112,13 +135,12 @@ export const deck = {
 			}
 		};
 	},
-	add(hand: Hand, host?: Hand) {
-		const mine = untrack(() => owner);
-		// A third section takes the place of the second, unless it is written in it: closing that one would take this one with it.
-		const held = entries.filter((one) => one.owner === mine);
-		if (held.length >= MAX_SECTIONS && held[held.length - 1].hand !== host) held[held.length - 1].hand.close();
-		const entry = { hand, owner: mine };
-		entries.push(entry);
+	/** Hands a section to the open sheet, on top of the others and under the ones written in it, which may have opened with it. Returns what takes it out, or nothing when it does not fit. */
+	add(hand: Hand) {
+		if (full(hand)) return;
+		const entry = { hand, owner };
+		const inside = untrack(() => entries.findIndex((one) => one.owner === owner && within(one.hand, hand)));
+		entries.splice(inside < 0 ? entries.length : inside, 0, entry);
 		untrack(() => version++);
 		return () => {
 			const at = entries.indexOf(entry);

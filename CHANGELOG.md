@@ -17,7 +17,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
-- Nada todavía.
+- `Sheet`: una hoja muestra hasta tres secciones, una después de otra, y una cuarta no se abre.
+  - Antes: se mostraban dos, y una tercera cerraba la segunda y tomaba su lugar, salvo que estuviera escrita dentro de ella; escritas una dentro de otra no había límite.
+  - Después: la tercera va después de la segunda, que queda debajo como estaba, y al regresar se vuelve a ella. Una cuarta no se abre, también si está escrita dentro de la tercera: las tres siguen como estaban, su `open` vuelve a `false` y se llama su `onclose`.
+  - Revisa: una sección que abrías para que tomara el lugar de la segunda; ahora cierra la segunda en el mismo cambio. Y lo que abre su propia sección dentro de una tercera, como un `Upload` con `crop` o un `MultiChoice` u `OneChoice` con más de seis opciones: pásalo, a lo más, a la segunda.
 
 ### Breaking
 
