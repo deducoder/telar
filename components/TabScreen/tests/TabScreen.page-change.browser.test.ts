@@ -317,6 +317,31 @@ describe('the change between tabs of TabScreen', () => {
 		}, 60000);
 	}
 
+	it('keeps the step when something else is tapped while the page of the tab takes long to load', async () => {
+		const page = await open('Inicio', { props: { wait: '1500' } });
+		try {
+			const { moves: all } = await moves(page, `${tapTab('Elementos')}; document.querySelector('#here').click()`);
+			expect(of(all, '::view-transition-new(t-page)')[0].frames[0].transform).toBe('translateX(24px)');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('only fades when a link leads where a tab was tapped that never changed the page', async () => {
+		const page = await open('Inicio');
+		try {
+			// The product stops the navigation of the tap, as one that guards unsaved changes, so that step is never used
+			await page.raw.evaluate(() => {
+				addEventListener('click', (event) => event.preventDefault(), { capture: true, once: true });
+				document.querySelector<HTMLElement>('.t-tabbar a[href="#Cuenta"]')!.click();
+			});
+			const { moves: all } = await moves(page, "document.querySelector('#link').click()");
+			expect(of(all, '::view-transition-new(t-page)')[0].frames[0].transform).toBeUndefined();
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
 	it('with less motion, only fades the page shortly and gives the pill its size at once', async () => {
 		const page = await open('Inicio', { reducedMotion: true });
 		try {
