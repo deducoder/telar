@@ -37,9 +37,17 @@ function nameIcons(): SVGElement[] {
 	});
 }
 
+/** A link that leads where the step leads starts a change of its own: the step still waiting was never used, and is dropped. */
+function drop(event: Event): void {
+	const link = step && (event.target as Element).closest?.('a[href]');
+	if (link && place(new URL(link.getAttribute('href')!, location.href)) === step!.to) step = null;
+}
+
 /** Called by TabBar when a tab other than the current one is tapped: the next change steps toward its side. */
 export function markTabStep(from: number, to: number, href: string): void {
 	step = { side: to > from ? 'r' : 'l', to: place(new URL(href, location.href)) };
+	// Heard before the tap of a tab marks a new step; adding the same listener again does nothing
+	addEventListener('click', drop, true);
 }
 
 /**

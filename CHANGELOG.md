@@ -28,6 +28,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: la página daba un error al cargar y, con el siguiente cambio, la hoja cerraba esas secciones.
   - Después: se ven encima de la hoja, cada una con su flecha, y regresan una por una hasta ella. Cualquier capa escrita dentro de otra y abierta a la vez queda arriba, con el foco.
   - Revisa: un rodeo que hayas puesto para abrir la sección después de la hoja; ya no hace falta.
+- `changePage`: el paso de lado de una pestaña tocada que no llegó a cambiar la página se descarta cuando un enlace lleva al mismo destino.
+  - Antes: si la navegación del toque no pasaba por `changePage` (cancelada, por ejemplo), un enlace posterior a ese destino entraba de lado.
+  - Después: ese enlace funde la página; una pestaña tocada que tarda en cargar sigue entrando de lado.
+  - Revisa: nada.
 
 ### Breaking
 
