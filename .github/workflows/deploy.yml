@@ -2,6 +2,8 @@ name: Deploy
 run-name: Deploy
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +18,7 @@ jobs:
   # Chromium runs every test and WebKit only the tests of the browser, each in three parts of the files.
   # The manual and the playground are pages of docs, so WebKit leaves them to Chromium and tests the pieces
   test:
-    if: github.ref_name == 'develop'
+    if: github.ref_name == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -59,7 +61,7 @@ jobs:
 
   deploy:
     needs: test
-    if: github.ref_name == 'develop'
+    if: github.ref_name == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

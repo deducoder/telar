@@ -361,9 +361,10 @@ describe('README says how to open the playground and the harness on a phone', ()
 		expect(playground).not.toBe('');
 	});
 
-	it('says the Deploy workflow is launched by hand to publish it at telar.deducoder.com and that it is public', () => {
-		expect(playground).toMatch(/a mano el workflow `Deploy`/);
-		expect(playground).not.toMatch(/cada push a `develop`/i);
+	it('says the Deploy workflow publishes it at telar.deducoder.com on every push to main, or by hand from main, and that it is public', () => {
+		expect(playground).toMatch(/en cada push a `main`/);
+		expect(playground).toMatch(/a mano sobre `main`/);
+		expect(playground).not.toMatch(/cada push a `develop`|Se publica al lanzar a mano/i);
 		expect(playground).toContain('https://telar.deducoder.com');
 		expect(playground).toMatch(/Es público/);
 		expect(playground).not.toMatch(/pages\.dev|Cloudflare Access/);
