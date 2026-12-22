@@ -317,6 +317,16 @@ describe('the change between tabs of TabScreen', () => {
 		}, 60000);
 	}
 
+	it('keeps the step when something else is tapped while the page of the tab takes long to load', async () => {
+		const page = await open('Inicio', { props: { wait: '1500' } });
+		try {
+			const { moves: all } = await moves(page, `${tapTab('Elementos')}; document.querySelector('#here').click()`);
+			expect(of(all, '::view-transition-new(t-page)')[0].frames[0].transform).toBe('translateX(24px)');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
 	it('only fades when a link leads where a tab was tapped that never changed the page', async () => {
 		const page = await open('Inicio');
 		try {
