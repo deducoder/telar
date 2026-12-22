@@ -50,6 +50,13 @@ describe('Notice with an action', () => {
 		expect(notice.querySelector('.chev svg')).not.toBeNull();
 	});
 
+	it('keeps a link that asks for nothing as it was: it opens where it is and its tap is not held', () => {
+		const notice = show({ tone: 'info', title: 'Ver el cambio', href: '#cambio' });
+		const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+		notice.dispatchEvent(click);
+		expect([notice.hasAttribute('target'), notice.hasAttribute('rel'), click.defaultPrevented]).toEqual([false, false, false]);
+	});
+
 	it('tells the product that its link was used, and lets it go its way', () => {
 		const onactivate = vi.fn();
 		const notice = show({ tone: 'info', title: 'Ver el cambio', href: '#cambio', onactivate });
