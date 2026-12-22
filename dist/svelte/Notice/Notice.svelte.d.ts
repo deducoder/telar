@@ -1,4 +1,5 @@
 import type { Snippet } from 'svelte';
+import type { HTMLAnchorAttributes } from 'svelte/elements';
 import '../shared/hold.js';
 interface Props {
     /** `info`, `ok`, `warning` or `error`: its tone and its icon. ok, warning and error carry the symbol of the badge of that state. */
@@ -10,6 +11,8 @@ interface Props {
     children?: Snippet;
     /** An action that goes to another page: the notice is a link. */
     href?: string;
+    /** Where the link opens. With `_blank` the other page gets no hold of this one, nor its address. */
+    target?: HTMLAnchorAttributes['target'];
     /** An action that does something in the page, like asking for a permission: the notice is a button. */
     onactivate?: () => void;
     /** While the action of the button waits: it is seen at half with the wait cursor and a touch does nothing, but it keeps the focus (`aria-disabled`, not `disabled`). */

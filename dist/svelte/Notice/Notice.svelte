@@ -7,6 +7,7 @@
 
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import type { HTMLAnchorAttributes } from 'svelte/elements';
 	import '../shared/hold.js';
 	import { STATUS_SYMBOLS, symbolMarkup } from '../shared/status';
 
@@ -20,6 +21,8 @@
 		children?: Snippet;
 		/** An action that goes to another page: the notice is a link. */
 		href?: string;
+		/** Where the link opens. With `_blank` the other page gets no hold of this one, nor its address. */
+		target?: HTMLAnchorAttributes['target'];
 		/** An action that does something in the page, like asking for a permission: the notice is a button. */
 		onactivate?: () => void;
 		/** While the action of the button waits: it is seen at half with the wait cursor and a touch does nothing, but it keeps the focus (`aria-disabled`, not `disabled`). */
@@ -28,7 +31,7 @@
 		disabled?: boolean;
 	}
 
-	let { tone, title, text, children, href, onactivate, busy = false, disabled = false }: Props = $props();
+	let { tone, title, text, children, href, target, onactivate, busy = false, disabled = false }: Props = $props();
 
 	const action = $derived(href !== undefined || onactivate !== undefined);
 	const classes = $derived(['t-notice', `t-notice--${tone}`, action && 't-notice--action']);
@@ -41,7 +44,7 @@
 {/snippet}
 
 {#if href !== undefined}
-	<a class={classes} {href}>{@render body()}</a>
+	<a class={classes} {href} {target} rel={target === '_blank' ? 'noopener noreferrer' : undefined}>{@render body()}</a>
 {:else if onactivate}
 	<button type="button" class={classes} {disabled} aria-disabled={busy || undefined} aria-busy={busy || undefined} onclick={() => busy || onactivate()}>{@render body()}</button>
 {:else}
