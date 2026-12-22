@@ -23,8 +23,8 @@ async function open(page: Page) {
 	await settle(page);
 }
 
-async function into(page: Page, name: 'One' | 'Two') {
-	await page.raw.evaluate((id) => document.querySelector<HTMLElement>(id)!.click(), name === 'One' ? '#open-one' : '#open-two');
+async function into(page: Page, name: 'One' | 'Two' | 'Three') {
+	await page.raw.evaluate((id) => document.querySelector<HTMLElement>(id)!.click(), `#open-${name.toLowerCase()}`);
 	await goes(page, name);
 	await settle(page);
 }
@@ -203,6 +203,46 @@ describe('keeping on editing goes back to the nearest screen with unsaved change
 			await shown(page, 'Item');
 			await page.raw.waitForFunction(() => document.activeElement?.id === 'name');
 			expect(await log(page)).toEqual(['two', 'one']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	for (const [how, ask] of Object.entries(ways)) {
+		it(`focuses the field of a third section that was typed in, with changes under it too, after ${how} (TELAR-530)`, async () => {
+			const page = await openFixture('SheetKeepFixture', { ...phone, props: { dirty: true, deepDirty: true } });
+			try {
+				await open(page);
+				await into(page, 'One');
+				await type(page, '#note', 'Hola');
+				await into(page, 'Two');
+				await into(page, 'Three');
+				await type(page, '#deepest', 'Aqui');
+				await ask(page);
+				await keep(page);
+				expect(await active(page)).toBe('deepest');
+				expect(await page.raw.locator('.t-sheet-head h4').textContent()).toBe('Three');
+				expect(await log(page)).toEqual([]);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	it('goes back from a third section with no changes past the second to the first, whose field takes the focus (TELAR-530)', async () => {
+		const page = await openFixture('SheetKeepFixture', { ...phone, props: { dirty: true } });
+		try {
+			await open(page);
+			await into(page, 'One');
+			await type(page, '#note', 'Hola');
+			await into(page, 'Two');
+			await into(page, 'Three');
+			await ways['pulling it down'](page);
+			await keep(page);
+			await shown(page, 'One');
+			await page.raw.waitForFunction(() => document.activeElement?.id === 'note');
+			expect(await log(page)).toEqual(['three', 'two']);
+			expect(await value(page, '#note')).toBe('Hola');
 		} finally {
 			await page.close();
 		}
