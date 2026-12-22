@@ -15,8 +15,6 @@
 | `title` | `string` | | el `id` del título de la página, cuya salida trae las migas |
 | `pills` | `boolean` | `false` | una fila de pastillas que se queda arriba; las secciones que van después de ella quedan justo debajo al elegir una pastilla, sin `scroll-margin-top` propio |
 | `position` | `(n: number, total: number) => string` | | |
-| `previousLabel` | `string` | | obsoleto: no hace nada desde v0.13.0, se quita en v0.14.0 |
-| `nextLabel` | `string` | | obsoleto: no hace nada desde v0.13.0, se quita en v0.14.0 |
 | `address` | `boolean` | `true` | |
 | `current` | `string` | | enlazable |
 

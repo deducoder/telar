@@ -753,7 +753,7 @@ describe('README says how a product uses the bar with progress of OnThisPage', (
 		expect(section).not.toContain('`rail`');
 		expect(section).toContain('la sección en pantalla, su posición entre el total (las subsecciones también cuentan) y un segmento de avance por sección');
 		expect(section).toContain('La barra solo dice dónde va la página: no es un botón, no abre lista ni hoja y no lleva flechas; las secciones se eligen en el riel o en la fila');
-		expect(section).toContain('`previousLabel` y `nextLabel` ya no hacen nada: la barra no lleva flechas desde v0.13.0');
+		for (const gone of ['`previousLabel`', '`nextLabel`']) expect(section, gone).not.toContain(gone);
 		expect(section).not.toContain('abre las secciones en una `Sheet`');
 		expect(section).toContain('Con una sola sección muestra solo su nombre y sin secciones no se dibuja');
 	});

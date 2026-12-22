@@ -63,6 +63,14 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: `telar/tokens.css` la definía con `16px` y ninguna pieza de Telar la usaba.
   - Después: no está definida; lo que la lea con `var(--move-menu)` se queda sin valor.
   - Revisa: busca `--move-menu` en los estilos del producto y, si aparece, escribe ahí el valor `16px` o usa otra variable.
+- `OnThisPage.previousLabel`: la propiedad ya no existe y no tiene reemplazo.
+  - Antes: se aceptaba y no hacía nada, porque la barra no lleva flechas desde v0.13.0.
+  - Después: no está declarada, así que la comprobación de tipos marca el código que la pasa.
+  - Revisa: busca `previousLabel` donde el producto usa `OnThisPage` y quítala. La de `WeekView` no cambia.
+- `OnThisPage.nextLabel`: la propiedad ya no existe y no tiene reemplazo.
+  - Antes: se aceptaba y no hacía nada, porque la barra no lleva flechas desde v0.13.0.
+  - Después: no está declarada, así que la comprobación de tipos marca el código que la pasa.
+  - Revisa: busca `nextLabel` donde el producto usa `OnThisPage` y quítala. La de `WeekView` no cambia.
 
 ### Deprecated
 
