@@ -65,7 +65,7 @@
 		</div>
 		<ol class="rules">
 			<li><b>¿Regresas o vuelves?</b><span>Si al terminar regresas a donde estabas, es hoja. Si es un lugar principal al que se vuelve, es página.</span></li>
-			<li><b>Una fila abre una hoja</b><span>Una fila nunca abre una página: abre una hoja. Lo que sigue dentro de ella son secciones, hasta dos niveles debajo de la hoja, con una confirmación encima si hace falta (Sheets, A row opens a sheet).</span></li>
+			<li><b>Una fila abre una hoja</b><span>Una fila nunca abre una página: abre una hoja. Lo que sigue dentro de ella son secciones, hasta tres niveles debajo de la hoja, con una confirmación encima si hace falta (Sheets, A row opens a sheet).</span></li>
 			<li><b>La dirección no decide</b><span>La dirección no decide: una hoja también puede tener su propia dirección, para el botón de atrás y para compartir, y abrirse desde varios lugares sin dejar de ser hoja.</span></li>
 			<li><b>Cambiar de pestaña</b><span>Cambiar de pestaña es un paso corto de lado: vas a otro lugar del mismo nivel, y la barra se queda donde está.</span></li>
 			<li><b>Una tarea encima</b><span>Una tarea encima sube desde abajo: la hoja llega sobre el lugar, que se sigue viendo detrás, y al cerrarla baja por donde llegó.</span></li>

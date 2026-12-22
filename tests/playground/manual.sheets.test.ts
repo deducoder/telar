@@ -122,12 +122,14 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(text).toMatch(/Una sección conserva la altura de su hoja, salvo que la persona la cambie: entonces se queda como la dejó/);
 	});
 
-	it('says a row always opens a sheet, with up to two levels of sections and a confirmation on top, and that a sheet may have its own address', () => {
+	it('says a row always opens a sheet, with up to three levels of sections and a confirmation on top, and that a sheet may have its own address', () => {
 		const section = docs.sections.find((one) => one.id === 'a-row-opens-a-sheet');
 		expect(section).toBeDefined();
 		const text = section!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : block.type === 'rules' ? block.items : [])).join('\n');
 		expect(text).toMatch(/Una fila siempre abre una hoja, nunca una página/);
-		expect(text).toMatch(/hasta dos niveles debajo de la hoja, con una confirmación encima si hace falta/);
+		expect(text).toMatch(/hasta tres niveles debajo de la hoja, con una confirmación encima si hace falta/);
+		expect(text).toMatch(/Una cuarta sección no se abre/);
+		expect(text).toMatch(/recortar una foto o una lista de más de seis opciones[^.]*segunda sección/);
 		expect(text).toMatch(/puede tener su propia dirección y abrirse desde varios lugares sin dejar de ser hoja/);
 		const demos = section!.blocks.flatMap((block) => (block.type === 'demo' ? [block.id] : []));
 		expect(demos).toEqual(['three-levels-settings', 'three-levels-list', 'three-levels-item']);

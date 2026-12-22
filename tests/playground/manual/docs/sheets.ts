@@ -63,8 +63,9 @@ export const docs: Docs = {
 			level: 3,
 			title: "A row opens a sheet",
 			blocks: [
-				{ type: 'text', text: "Una fila siempre abre una hoja, nunca una página: la página es un lugar principal, y lo que se abre desde una fila es una tarea sobre ese lugar. Lo que sigue dentro de la hoja son secciones, hasta dos niveles debajo de la hoja, con una confirmación encima si hace falta. Una hoja puede tener su propia dirección y abrirse desde varios lugares sin dejar de ser hoja." },
-				{ type: 'text', text: "Tres niveles: unos ajustes, una lista dentro de ellos y un elemento de esa lista. Los tres tienen la altura de la hoja." },
+				{ type: 'text', text: "Una fila siempre abre una hoja, nunca una página: la página es un lugar principal, y lo que se abre desde una fila es una tarea sobre ese lugar. Lo que sigue dentro de la hoja son secciones, hasta tres niveles debajo de la hoja, con una confirmación encima si hace falta. Una hoja puede tener su propia dirección y abrirse desde varios lugares sin dejar de ser hoja." },
+				{ type: 'text', text: "Una cuarta sección no se abre: las tres siguen como estaban. Lo que abre su propia sección, como recortar una foto o una lista de más de seis opciones, va en la hoja o, a lo más, en su segunda sección." },
+				{ type: 'text', text: "Un ejemplo con dos secciones: unos ajustes, una lista dentro de ellos y un elemento de esa lista. Todas las pantallas tienen la altura de la hoja." },
 				{ type: 'demo', id: "three-levels-settings", piece: "Sheet", screen: 600, caption: "La hoja: los ajustes, con su X." },
 				{ type: 'demo', id: "three-levels-list", piece: "Sheet", screen: 600, caption: "Primer nivel: la lista de avisos, con su flecha; el subtítulo dice de dónde viene." },
 				{ type: 'demo', id: "three-levels-item", piece: "Sheet", screen: 600, caption: "Segundo nivel: un aviso de esa lista." },
