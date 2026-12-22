@@ -30,6 +30,8 @@
 		onclose?: () => void;
 		/** The verb that ends the sheet ("Guardar", "Crear"): it is the name of the check in the head. With it, the body and the check are one form: Enter in a single-line field submits it. When `onsubmit` is set, the sheet cancels the native submit and calls it, except for a button of the body with its own `formaction`, which submits natively. */
 		doneLabel?: string;
+		/** What a screen reader hears on the check when `doneLabel` leaves out what is saved: "Guardar platillo". It is not drawn. */
+		doneName?: string;
 		/** There is nothing to save yet: neither a tap on the check nor Enter in a single-line field submits. The other submit buttons of the body, and closing or going back, work as always. Without script the check stays enabled. */
 		doneDisabled?: boolean;
 		/** Called by the check, and by Enter in a single-line field. */
@@ -71,6 +73,7 @@
 		internalHeadStatus,
 		internalDetail = false,
 		doneLabel,
+		doneName,
 		doneDisabled = false,
 		children
 	}: Props = $props();
@@ -119,6 +122,9 @@
 		},
 		get doneLabel() {
 			return doneLabel;
+		},
+		get doneName() {
+			return doneName;
 		},
 		get headAction() {
 			return headAction;
@@ -1287,7 +1293,7 @@
 				type="submit"
 				form={head.formId}
 				class={['t-iconbtn', 't-iconbtn--primary', head.waiting && 'is-busy', head.off && 'is-disabled']}
-				aria-label={head.doneLabel}
+				aria-label={head.doneName ?? head.doneLabel}
 				aria-busy={head.waiting ? 'true' : undefined}
 				aria-disabled={head.busy || head.off ? 'true' : undefined}
 				onclick={(event) => {

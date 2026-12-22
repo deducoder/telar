@@ -397,3 +397,45 @@ describe('sections written in a sheet that opens with them, as at their address 
 		}
 	});
 });
+
+describe('the name of the check for a screen reader (TELAR-527)', () => {
+	/** The name of the check of the sheet on top, with the title of its head. */
+	const top = (page: Page) =>
+		page.raw.evaluate(() => {
+			const sheet = Array.from(document.querySelectorAll<HTMLElement>('.t-sheet')).sort((a, b) => Number(getComputedStyle(a).zIndex) - Number(getComputedStyle(b).zIndex)).at(-1)!;
+			return [sheet.querySelector('h4')!.textContent, sheet.querySelector('.t-sheet-head .t-iconbtn--primary')!.getAttribute('aria-label')];
+		});
+	const rest = async (page: Page) => {
+		await page.raw.waitForTimeout(500);
+		await settle(page);
+	};
+
+	it.each([
+		['#named', 'Options', 'Confirm options'],
+		['#bare', 'Notes', 'Done']
+	])('is the one of the section that %s opens, never the one of its sheet', async (opener, title, name) => {
+		const page = await openFixture('SheetNamedFixture', phone);
+		try {
+			await rest(page);
+			expect(await top(page)).toEqual(['Item', 'Save item']);
+			await page.raw.click(opener);
+			await rest(page);
+			expect(await top(page)).toEqual([title, name]);
+			await page.raw.getByRole('button', { name: 'Regresar' }).click();
+			await rest(page);
+			expect(await top(page)).toEqual(['Item', 'Save item']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is its own on a section open with the page, drawn over the sheet', async () => {
+		const page = await openFixture('SheetNamedFixture', { ...phone, props: { load: '1' } });
+		try {
+			await rest(page);
+			expect(await top(page)).toEqual(['Options', 'Confirm options']);
+		} finally {
+			await page.close();
+		}
+	});
+});

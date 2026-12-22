@@ -13,6 +13,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 ### Added
 
 - `changeTheme`: cambia el modo de un producto dentro de una transición de vista, para que la página de antes se desvanezca sobre la nueva en 90 ms con `--ease-in`, como al cambiar de pestaña, en lugar de un salto, y el ícono del botón que cambia de modo se encoge y se desvanece al irse mientras el nuevo crece en su lugar. Se importa con `Theme`.
+- `Sheet` con `doneName`: lo que oye el lector de pantalla en la palomita cuando el verbo de `doneLabel` no dice qué se guarda, como «Guardar platillo». No se ve; sin él la palomita sigue diciendo el verbo, y cada sección dice el suyo.
 - `SearchShortcut`: dice las teclas que abren la búsqueda de la barra (`t-search`) con el nombre del sistema de quien la usa, `⌘K` en uno de Apple y `Ctrl K` en cualquier otro, y no dice nada en una pantalla táctil sin ratón ni trackpad, en lugar de un `<kbd>` escrito a mano.
 
 ### Changed

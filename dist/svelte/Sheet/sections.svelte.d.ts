@@ -28,6 +28,7 @@ export interface Hand {
     readonly subtitle?: string;
     readonly backLabel: string;
     readonly doneLabel?: string;
+    readonly doneName?: string;
     /** The one action on the right of the head of a section with no check. */
     readonly headAction?: {
         icon: string;

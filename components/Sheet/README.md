@@ -22,6 +22,7 @@ Mientras está abierta, la página de atrás queda quieta, también en el iPhone
 | `discardLabel` | `string` | `'Descartar'` | |
 | `keepLabel` | `string` | `'Seguir editando'` | |
 | `doneLabel` | `string` | | |
+| `doneName` | `string` | | lo que oye el lector de pantalla en la palomita cuando `doneLabel` no dice qué se guarda, como «Guardar platillo»; lo visible no cambia |
 | `doneDisabled` | `boolean` | `false` | |
 | `formaction` | `string` | | |
 | `formmethod` | `string` | | con `post` el formulario va como `multipart/form-data`: una foto del cuerpo (`Upload` con `name`) viaja con los demás campos, también sin JavaScript |
