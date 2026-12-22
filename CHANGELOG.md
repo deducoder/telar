@@ -21,6 +21,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: se mostraban dos, y una tercera cerraba la segunda y tomaba su lugar, salvo que estuviera escrita dentro de ella; escritas una dentro de otra no había límite.
   - Después: la tercera va después de la segunda, que queda debajo como estaba, y al regresar se vuelve a ella. Una cuarta no se abre, también si está escrita dentro de la tercera: las tres siguen como estaban, su `open` vuelve a `false` y se llama su `onclose`.
   - Revisa: una sección que abrías para que tomara el lugar de la segunda; ahora cierra la segunda en el mismo cambio. Y lo que abre su propia sección dentro de una tercera, como un `Upload` con `crop` o un `MultiChoice` u `OneChoice` con más de seis opciones: pásalo, a lo más, a la segunda.
+- `Sheet`: una hoja que se abre a la vez que las secciones escritas dentro de ella, como al cargar la página en su dirección, las deja abiertas.
+  - Antes: la página daba un error al cargar y, con el siguiente cambio, la hoja cerraba esas secciones.
+  - Después: se ven encima de la hoja, cada una con su flecha, y regresan una por una hasta ella. Cualquier capa escrita dentro de otra y abierta a la vez queda arriba, con el foco.
+  - Revisa: un rodeo que hayas puesto para abrir la sección después de la hoja; ya no hace falta.
 
 ### Breaking
 

@@ -80,13 +80,12 @@
 	const WITHIN = 'telar-sheet';
 	// A screen opened from a section goes where that section went: handed with it to the sheet under it, or, when the section
 	// drew a layer of its own (it opened with that sheet, as a page loads at its address), as one more layer over it.
-	const host = getContext<{ hand: () => Hand | undefined; alone: () => boolean } | undefined>(WITHIN);
-	setContext(WITHIN, { hand: () => (section ? hand : undefined), alone: () => section && open && !handed });
+	const host = getContext<{ hand: () => Hand | undefined; alone: () => boolean; chain: string[] } | undefined>(WITHIN);
+	const uid = $props.id();
+	setContext(WITHIN, { chain: [...(host?.chain ?? []), uid], hand: () => (section ? hand : undefined), alone: () => section && open && !handed });
 	const section = $derived(asked ?? host !== undefined);
 
 	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
-
-	const uid = $props.id();
 
 	// A section that opens while a sheet is open does not draw a layer over it: it hands its head to that sheet and takes its
 	// content to the frame of the sheet, which stays where it is. Decided once, when the section opens.
@@ -737,7 +736,7 @@
 	$effect(() => {
 		if (!open) return;
 		if (section && handed) return;
-		const drop = register({ section, hand, close: finish });
+		const drop = register({ section, id: uid, within: host?.chain ?? [], hand, close: finish });
 		if (drop) drawn = true;
 		else untrack(refuse);
 		return drop;
