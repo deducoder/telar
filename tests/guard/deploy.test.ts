@@ -31,11 +31,17 @@ describe('the Deploy workflow', () => {
 		expect(workflow).toMatch(/^run-name: Deploy$/m);
 	});
 
-	it('runs only by hand and only from develop, never from main', () => {
-		expect(workflow).toMatch(/^on:\n {2}workflow_dispatch:\n\npermissions:/m);
-		expect(workflow).toMatch(/^ {4}if: github\.ref_name == 'develop'$/m);
-		// No other event can start it: not a push, not a pull request, not a schedule
-		expect(workflow).not.toMatch(/^\s*(push|pull_request|pull_request_target|schedule|issue_comment|branches)\b/m);
+	it('runs on every push to main and by hand, and publishes only from main', () => {
+		expect(workflow).toMatch(/^on:\n {2}push:\n {4}branches: \[main\]\n {2}workflow_dispatch:\n\npermissions:/m);
+		expect(workflow).toMatch(/^ {4}if: github\.ref_name == 'main'$/m);
+		// No other event can start it, and no job names another branch: not a pull request, not a schedule, never develop
+		expect(workflow).not.toMatch(/^\s*(pull_request|pull_request_target|schedule|issue_comment)\b/m);
+		expect(workflow).not.toContain("== 'develop'");
+	});
+
+	it('is the deploy that the release plan of the project names, on push to main', () => {
+		const plan = readFileSync(join(root, 'CLAUDE.md'), 'utf8');
+		expect(plan).toMatch(/^- Deploy: `?\.github\/workflows\/deploy\.yml`?, on push to main\.$/m);
 	});
 
 	it('reads the repository only, never cancels a deploy in progress and gives every job a time limit', () => {
@@ -48,9 +54,9 @@ describe('the Deploy workflow', () => {
 		}
 	});
 
-	it('runs the tests in a matrix of the two engines and three shards, and starts only from develop', () => {
+	it('runs the tests in a matrix of the two engines and three shards, and starts only from main', () => {
 		const tests = job('test');
-		expect(tests).toMatch(/^ {4}if: github\.ref_name == 'develop'$/m);
+		expect(tests).toMatch(/^ {4}if: github\.ref_name == 'main'$/m);
 		expect(tests).toMatch(/^ {8}engine: \[chromium, webkit\]$/m);
 		expect(tests).toMatch(/^ {8}shard: \[1, 2, 3\]$/m);
 		// Chromium runs everything, WebKit only the tests of the browser, each one in its own part of the files
@@ -98,7 +104,7 @@ describe('the Deploy workflow', () => {
 	it('builds and publishes only after every part of the tests passed, and only the deploy sees the secrets', () => {
 		const deploy = job('deploy');
 		expect(deploy).toMatch(/^ {4}needs: test$/m);
-		expect(deploy).toMatch(/^ {4}if: github\.ref_name == 'develop'$/m);
+		expect(deploy).toMatch(/^ {4}if: github\.ref_name == 'main'$/m);
 		// The playground reads dist/tokens.css and the components from their folder; dist/svelte comes with the checkout
 		inOrder(deploy, ['npm ci', 'node tokens/build.ts', 'npm run build:playground', 'cloudflare/wrangler-action@v3']);
 		expect(deploy).not.toMatch(/npm run build\n/);
