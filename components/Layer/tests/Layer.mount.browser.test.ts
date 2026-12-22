@@ -54,3 +54,31 @@ describe('entrance first frame', () => {
 		}
 	});
 });
+
+describe('layers written one in the other and mounted open together', () => {
+	it.each([
+		['two', '', ['One', 'Two']],
+		['three', '1', ['One', 'Two', 'Three']]
+	] as const)('draws %s with no error, the deepest on top and with the focus, and Escape closes one at a time from it', async (_, deep, names) => {
+		const page = await openFixture('NestedMountedLayersFixture', { ...phone, props: { deep } });
+		const errors: string[] = [];
+		page.raw.on('pageerror', (error) => errors.push(error.message));
+		const top = () => page.raw.evaluate(() => document.elementFromPoint(180, 380)?.closest('[role="dialog"]')?.getAttribute('aria-label'));
+		try {
+			await page.raw.reload();
+			await page.raw.waitForFunction(() => Array.from(document.querySelectorAll('.t-dialog')).every((one) => one.getAnimations().length === 0));
+			await page.raw.waitForTimeout(100);
+			expect(errors).toEqual([]);
+			expect(await page.raw.locator('.t-dialog').count()).toBe(names.length);
+			for (let left = names.length; left > 0; left--) {
+				expect(await top()).toBe(names[left - 1]);
+				expect(await page.raw.evaluate(() => document.activeElement?.textContent)).toBe(`In ${names[left - 1].toLowerCase()}`);
+				await page.raw.keyboard.press('Escape');
+				await page.raw.waitForFunction((count) => document.querySelectorAll('.t-dialog').length === count, left - 1);
+				await page.raw.waitForTimeout(100);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+});
