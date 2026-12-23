@@ -1038,7 +1038,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Group of options | `t-fieldset` |
 | Line items | `t-li`, `t-li-cards`, `t-li-t`, `t-li-b`, `t-li-p`, `t-li-r`, `t-li-total`, `t-total`, `t-item`, `t-items` |
 | Empty state | `t-empty` |
-| Notice | `t-notice`, `t-notice--info`, `t-notice--ok`, `t-notice--warning`, `t-notice--error`, `t-notice--action` |
+| Notice | `t-notice`, `t-notice--info`, `t-notice--success`, `t-notice--warning`, `t-notice--danger`, `t-notice--action` |
 | Steps | `t-steps`, `t-steps--compact` |
 | Page head | `t-pagehead`, `t-pagehead--tab`, `t-headpill` |
 | Tab screen | `t-screen`, `t-screen-body`, `t-tabbar-wrap` |

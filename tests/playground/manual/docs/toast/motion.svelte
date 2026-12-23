@@ -1,11 +1,12 @@
 <script lang="ts">
 	import Toast from '../../../../../components/Toast/Toast.svelte';
 
-	type Tone = 'ok' | 'info' | 'error';
+	type Tone = 'success' | 'info' | 'warning' | 'danger';
 	const tones: { tone: Tone; text: string }[] = [
-		{ tone: 'ok', text: 'Guardado' },
+		{ tone: 'success', text: 'Guardado' },
 		{ tone: 'info', text: 'Copiado' },
-		{ tone: 'error', text: 'Sin conexión' }
+		{ tone: 'warning', text: 'Guardado sin foto' },
+		{ tone: 'danger', text: 'Sin conexión' }
 	];
 	let toast = $state<{ id: number; tone: Tone; text: string } | null>(null);
 	let count = 0;

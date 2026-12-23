@@ -8,22 +8,22 @@
 
 	interface Message {
 		id: number;
-		tone: 'ok' | 'info' | 'error';
+		tone: 'success' | 'info' | 'danger';
 		text: string;
 	}
 
 	let toast = $state<Message | null>(null);
 	let open = $state(false);
 	let count = 0;
-	const texts = { ok: 'Elemento guardado', info: 'Pasó a Sección dos', error: 'No se pudo guardar' };
+	const texts = { success: 'Elemento guardado', info: 'Pasó a Sección dos', danger: 'No se pudo guardar' };
 	const show = (tone: Message['tone']) => (toast = { id: ++count, tone, text: texts[tone] });
 </script>
 
 {#snippet buttons()}
 	<div style="display:flex;flex-wrap:wrap;gap:8px">
-		<button type="button" class="t-btn t-btn--secondary" onclick={() => show('ok')}>Éxito</button>
+		<button type="button" class="t-btn t-btn--secondary" onclick={() => show('success')}>Éxito</button>
 		<button type="button" class="t-btn t-btn--secondary" onclick={() => show('info')}>Información</button>
-		<button type="button" class="t-btn t-btn--secondary" onclick={() => show('error')}>Error</button>
+		<button type="button" class="t-btn t-btn--secondary" onclick={() => show('danger')}>Error</button>
 	</div>
 {/snippet}
 
