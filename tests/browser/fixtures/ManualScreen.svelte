@@ -55,7 +55,7 @@
 			</div>
 			<!-- The notice goes under the fixed controls and above the content, and its action leads to where the setting changes -->
 			<a href="#ajustes" class="t-notice t-notice--warning t-notice--action" onclick={(event) => { event.preventDefault(); settings = true; }}>
-				{@render glyph('warning')}<span><b>Solicitudes en pausa</b>Nadie puede enviar solicitudes nuevas. Toca para ver los ajustes.</span>{@render glyph('chevron_right')}
+				{@render glyph('error')}<span><b>Solicitudes en pausa</b>Nadie puede enviar solicitudes nuevas. Toca para ver los ajustes.</span>{@render glyph('chevron_right')}
 			</a>
 			<div class="t-sechead"><h3>Grupo uno · 1</h3></div>
 			<div class="t-card">
@@ -106,7 +106,7 @@
 		<!-- The notice given to FlowScreen: the product writes it, and FlowScreen puts it under the title -->
 		<FlowScreen title="Entra a tu cuenta" {back} {foot}>
 			{#snippet notice()}
-				<div class="t-notice t-notice--warning" role="status">{@render glyph('warning')}<div><b>Tu cuenta está en pausa</b>Puedes entrar, pero nadie verá tus cambios.</div></div>
+				<div class="t-notice t-notice--warning" role="status">{@render glyph('error')}<div><b>Tu cuenta está en pausa</b>Puedes entrar, pero nadie verá tus cambios.</div></div>
 			{/snippet}
 			<div class="t-field"><label class="t-label" for="n-mail">Correo</label><input id="n-mail" class="t-input" type="email" /></div>
 			{#snippet action()}{@render primary('Entrar')}{/snippet}

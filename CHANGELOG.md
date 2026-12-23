@@ -8,6 +8,27 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 `tests/guard/api.test.ts` compara lo público con el último tag y falla si algo se quitó o cambió de tipo sin estar en Breaking, o si se quitó sin haber estado antes en Deprecated.
 
+## Unreleased
+
+### Added
+
+- Nada todavía.
+
+### Changed
+
+- `attention`: el símbolo de lo que requiere atención es un círculo con «!», en `Badge` y en `Notice` con `warning`.
+  - Antes: era un triángulo con «!».
+  - Después: es un círculo del tamaño de los demás estados, en el mismo tono de aviso; el error sigue siendo el tache en un círculo.
+  - Revisa: si dibujas el triángulo a mano junto a una clase de Telar (`t-notice--warning`, `t-badge--warning`, `t-statehead--warning`), cámbialo por el círculo, que en Material Symbols se llama `error`.
+
+### Breaking
+
+- Nada todavía.
+
+### Deprecated
+
+- Nada todavía.
+
 ## v0.14.0
 
 ### Added

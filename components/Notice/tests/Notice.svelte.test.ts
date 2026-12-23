@@ -40,6 +40,12 @@ describe('Notice with no action', () => {
 	}
 });
 
+describe('Notice that asks for attention', () => {
+	it('carries a circle with an exclamation mark, not a triangle', () => {
+		expect(show({ tone: 'warning', title: 'Texto' }).querySelector('svg.t-ico path')!.getAttribute('d')).toMatch(/^M508\.5-291\.5.*ZM440-440h80v-240h-80v240Z/);
+	});
+});
+
 describe('Notice with an action', () => {
 	it('is a link that goes to its page, with the arrow at the end, when the action is a link', () => {
 		const notice = show({ tone: 'info', title: 'Hay una versión nueva', text: 'Toca para actualizar.', href: '/actualizar' });

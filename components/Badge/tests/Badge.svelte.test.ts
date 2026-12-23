@@ -52,6 +52,13 @@ describe('Badge with a status', () => {
 		expect(new Set(shapes).size).toBe(8);
 	});
 
+	it('draws attention as a circle with an exclamation mark, not as a triangle nor as the cross of a failure', () => {
+		const drawn = show({ status: 'attention', label: 'x' }).querySelector('path')!.getAttribute('d')!;
+		// The mark, its stroke over its dot, and then the ring that check_circle and cancel draw too
+		expect(drawn).toMatch(/^M508\.5-291\.5.*ZM440-440h80v-240h-80v240Z/);
+		expect(drawn).toContain('m40 360q-83 0-156-31.5T197-197');
+	});
+
 	it('draws the three forms that Material does not have with the same stroke', () => {
 		for (const status of ['running', 'waiting', 'paused']) {
 			const badge = show({ status, label: 'x' });
