@@ -8,6 +8,27 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 `tests/guard/api.test.ts` compara lo público con el último tag y falla si algo se quitó o cambió de tipo sin estar en Breaking, o si se quitó sin haber estado antes en Deprecated.
 
+## Unreleased
+
+### Added
+
+- Nada.
+
+### Changed
+
+- `--size-button-primary`: el alto del botón principal es 48.
+  - Antes: valía 56px.
+  - Después: vale 48px.
+  - Revisa: lo que en tu producto use la variable para reservar el lugar del botón principal.
+
+### Breaking
+
+- Nada.
+
+### Deprecated
+
+- Nada.
+
 ## v0.14.0
 
 ### Added
