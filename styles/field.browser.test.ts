@@ -64,3 +64,27 @@ describe('what goes at the start and at the end of a field', () => {
 		}
 	});
 });
+
+describe('the symbol of what is running', () => {
+	const moving = (page: FixturePage, selector: string) => page.raw.evaluate((one) => [...document.querySelector(one)!.children].map((part) => getComputedStyle(part).animationName), selector);
+
+	it('turns only its arc around its center, one turn in two of --motion-spin', async () => {
+		const page = await openFixture('FieldStyleFixture');
+		try {
+			expect(await moving(page, '#running .t-ico')).toEqual(['none', 't-spin', 'none']);
+			const arc = await page.style('#running .t-ico > path', ['animationDuration', 'animationIterationCount', 'transformOrigin']);
+			expect(arc).toEqual({ animationDuration: '1.6s', animationIterationCount: 'infinite', transformOrigin: '12px 12px' });
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stands still with less motion', async () => {
+		const page = await openFixture('FieldStyleFixture', { reducedMotion: true });
+		try {
+			expect(await moving(page, '#running .t-ico')).toEqual(['none', 'none', 'none']);
+		} finally {
+			await page.close();
+		}
+	});
+});

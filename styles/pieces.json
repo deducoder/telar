@@ -151,6 +151,7 @@
 	"t-ico": "public",
 	"t-ico--20": "public",
 	"t-ico--brand": "public",
+	"t-ico--running": "public",
 	"t-iconbtn": "public",
 	"t-iconbtn--danger": "public",
 	"t-iconbtn--float": "public",

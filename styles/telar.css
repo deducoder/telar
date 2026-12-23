@@ -1352,6 +1352,8 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 /* Busy button (canvas v147) */
 .t-spin{width:20px;height:20px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:t-spin var(--motion-spin) linear infinite}
 @keyframes t-spin{to{transform:rotate(360deg)}}
+/* The symbol of what is running, while a piece waits: only its arc turns, slower than the spin of a button. Field uses it while it checks; the badge stays still */
+.t-ico--running>path{transform-origin:12px 12px;animation:t-spin calc(var(--motion-spin)*2) linear infinite}
 .t-btn.is-busy,.t-iconbtn.is-busy{cursor:default;pointer-events:none}
 /* Round upload (canvas v147) */
 .t-upload--round{border-radius:999px}
