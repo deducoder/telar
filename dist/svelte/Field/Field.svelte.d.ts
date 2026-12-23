@@ -1,14 +1,56 @@
+type Numeric = 'number' | 'money' | 'percent';
+type FieldType = 'text' | 'email' | 'url' | 'tel' | 'password' | 'search' | Numeric;
 import type { HTMLInputAttributes } from 'svelte/elements';
 import '../shared/hold.js';
-interface Props extends Omit<HTMLInputAttributes, 'value' | 'type' | 'class'> {
-    value?: string | null;
-    label: string;
-    help?: string;
-    /** That it can be left empty, in the words of the product: `opcional`. */
-    optional?: string;
-    /** How many characters it has, in the words of the product, from how many are written and its `maxlength`. */
-    count?: (written: number, max: number | undefined) => string;
+declare function $$render<T extends FieldType = 'text'>(): {
+    props: Omit<HTMLInputAttributes, "value" | "class" | "type" | "prefix" | "min" | "max"> & {
+        /** What is written: it brings its keyboard, its format and what goes inside. */
+        type?: T;
+        value?: string | null;
+        label: string;
+        help?: string;
+        /** That it can be left empty, in the words of the product: `opcional`. */
+        optional?: string;
+        /** How many characters it has, in the words of the product, from how many are written and its `maxlength`. */
+        count?: (written: number, max: number | undefined) => string;
+        /** How many decimals a number, an amount or a percentage takes. An amount takes the ones of its currency. */
+        decimals?: number;
+        /** The currency of an amount, like `MXN`: its sign goes at the start. */
+        currency?: string;
+        /** Writes the key of the currency at the end, where there is more than one. */
+        showCurrency?: boolean;
+        /** The drawing of an icon at the start. */
+        icon?: string;
+        /** A text at the start, like `+52`. It goes instead of the icon. */
+        prefix?: string;
+        /** A unit at the end, like `kg`. */
+        suffix?: string;
+        /** One button of the product at the end. It goes instead of the unit. */
+        action?: {
+            icon: string;
+            label: string;
+            onclick: () => void;
+        };
+    };
+    exports: {};
+    bindings: "value";
+    slots: {};
+    events: {};
+};
+declare class __sveltets_Render<T extends FieldType = 'text'> {
+    props(): ReturnType<typeof $$render<T>>['props'];
+    events(): ReturnType<typeof $$render<T>>['events'];
+    slots(): ReturnType<typeof $$render<T>>['slots'];
+    bindings(): "value";
+    exports(): {};
 }
-declare const Field: import("svelte").Component<Props, {}, "value">;
-type Field = ReturnType<typeof Field>;
+interface $$IsomorphicComponent {
+    new <T extends FieldType = 'text'>(options: import('svelte').ComponentConstructorOptions<ReturnType<__sveltets_Render<T>['props']>>): import('svelte').SvelteComponent<ReturnType<__sveltets_Render<T>['props']>, ReturnType<__sveltets_Render<T>['events']>, ReturnType<__sveltets_Render<T>['slots']>> & {
+        $$bindings?: ReturnType<__sveltets_Render<T>['bindings']>;
+    } & ReturnType<__sveltets_Render<T>['exports']>;
+    <T extends FieldType = 'text'>(internal: unknown, props: ReturnType<__sveltets_Render<T>['props']> & {}): ReturnType<__sveltets_Render<T>['exports']>;
+    z_$$bindings?: ReturnType<__sveltets_Render<any>['bindings']>;
+}
+declare const Field: $$IsomorphicComponent;
+type Field<T extends FieldType = 'text'> = InstanceType<typeof Field<T>>;
 export default Field;

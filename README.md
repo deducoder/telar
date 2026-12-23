@@ -464,6 +464,8 @@ Textos del producto: `label` (el nombre, siempre) y, si los lleva, `help`, `opti
 
 El campo para todo lo que se escribe en una línea. Trae su nombre, su ayuda y su respuesta: el producto no escribe `t-field` ni `t-label` alrededor. Acepta los atributos de un `input`, y `value` se liga con `bind:value`; vacío es `null`. Lo que abre un panel o dibuja su propio control es otra pieza: `TextArea`, `CodeInput`, `Stepper`, `RangeField`.
 
+`type` elige el teclado, el formato y lo que va dentro: `text`, `email`, `url`, `tel`, `number`, `money`, `percent`, `password` o `search`. Un monto lleva el signo de su moneda (`currency`, `MXN` por omisión) y, donde hay más de una, su clave al final (`showCurrency`). Al inicio va un ícono (`icon`) o un prefijo (`prefix`, como `+52`), y el espacio se ajusta a su ancho; al final, una unidad (`suffix`) o un solo botón de 44 (`action`, con su `icon`, su `label` y su `onclick`).
+
 ### FieldFrame
 
 ```js

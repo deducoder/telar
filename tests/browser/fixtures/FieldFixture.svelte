@@ -1,0 +1,17 @@
+<script lang="ts">
+	import Field from '../../../components/Field/Field.svelte';
+
+	let { theme = 'light' }: { theme?: string } = $props();
+	let phone = $state<string | null>('55 1234 5678');
+	let amount = $state<string | null>('80.00');
+	let code = $state<string | null>('MURAL-27');
+	const RENEW =
+		'M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z';
+</script>
+
+<!-- Fields as a product writes them, in a phone -->
+<div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);width:328px;padding:16px;display:flex;flex-direction:column;gap:20px">
+	<div id="phone"><Field label="Teléfono" type="tel" prefix="+52" bind:value={phone} /></div>
+	<div id="transfer"><Field label="Transferencia" type="money" currency="USD" showCurrency bind:value={amount} /></div>
+	<div id="code"><Field label="Código" bind:value={code} action={{ icon: RENEW, label: 'Generar otro código', onclick: () => (code = 'MURAL-28') }} /></div>
+</div>

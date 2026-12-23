@@ -2,25 +2,35 @@
 
 El campo para todo lo que se escribe en una línea, con su nombre, su ayuda y su respuesta.
 
-Además acepta los atributos de `<input>`, menos `value`, `type`, `class`.
+Además acepta los atributos de `<input>`, menos `value`, `type`, `class`, `prefix`, `min`, `max`.
 
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
+| `type` | `'text' \| 'email' \| 'url' \| 'tel' \| 'number' \| 'money' \| 'percent' \| 'password' \| 'search'` | `'text'` | trae el teclado, el formato y lo que va dentro |
 | `value` | `string \| null` | `null` | enlazable; vacío es `null` |
 | `label` | `string` | obligatorio | |
 | `help` | `string` | | |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
 | `count` | `(written: number, max: number \| undefined) => string` | | cuántos caracteres van, a partir de los escritos y de `maxlength` |
+| `decimals` | `number` | `0`; en `money`, los de su moneda | |
+| `currency` | `string` | `'MXN'` | |
+| `showCurrency` | `boolean` | `false` | escribe la clave de la moneda al final |
+| `icon` | `string` | | el dibujo de un ícono al inicio |
+| `prefix` | `string` | | un texto al inicio, en lugar del ícono |
+| `suffix` | `string` | | una unidad al final |
+| `action` | `{ icon: string; label: string; onclick: () => void }` | | un solo botón al final, en lugar de la unidad |
 
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `number`: el formato de un número y el signo y los decimales de una moneda
 - `FieldFrame`: el nombre, la ayuda, el contador y la respuesta
 
 ## Tests
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Field.svelte.test.ts` | el nombre, la ayuda, lo opcional y el contador (jsdom) |
+| `tests/Field.svelte.test.ts` | el nombre, la ayuda, lo opcional, el contador y lo que trae cada tipo (jsdom) |
+| `tests/Field.browser.test.ts` | el espacio del prefijo y de la unidad, y el botón de 44 |

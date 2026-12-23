@@ -13,7 +13,7 @@ afterEach(() => {
 
 /** A field as a product writes it: its value is bound, and any prop can change afterwards. */
 function draw(props: Record<string, unknown> = {}, target: Element = document.body) {
-	const state = $state<Record<string, unknown>>({ label: 'Nombre', value: null, ...props });
+	const state = $state<Record<string, unknown>>({ label: 'Nombre', value: null, type: undefined, decimals: undefined, currency: undefined, action: undefined, help: undefined, error: undefined, checking: undefined, success: undefined, submitted: false, ...props });
 	const bound = Object.fromEntries(Object.keys(state).map((key) => [key, undefined]));
 	for (const key of Object.keys(bound)) Object.defineProperty(bound, key, { enumerable: true, get: () => state[key], set: (next) => (state[key] = next) });
 	mounted = mount(Field as never, { target, props: bound as never });
@@ -73,5 +73,62 @@ describe('Field', () => {
 		expect(document.querySelector('.t-help')).toBeNull();
 		expect(described()).toBe('Mío');
 		expect(document.querySelector('label')!.htmlFor).toBe('own');
+	});
+
+	it.each([
+		['text', { type: 'text', inputMode: '' }, ''],
+		['email', { type: 'email', inputMode: '' }, ''],
+		['url', { type: 'url', inputMode: '' }, ''],
+		['tel', { type: 'tel', inputMode: '' }, ''],
+		['number', { type: 'text', inputMode: 'numeric' }, ''],
+		['money', { type: 'text', inputMode: 'decimal' }, '$'],
+		['percent', { type: 'text', inputMode: 'numeric' }, '%'],
+		['password', { type: 'password', inputMode: '' }, ''],
+		['search', { type: 'search', inputMode: '' }, 'icon']
+	])('brings the keyboard and what goes inside of %s', (type, keyboard, inside) => {
+		draw({ type });
+		expect({ type: input().type, inputMode: input().getAttribute('inputmode') ?? '' }).toEqual(keyboard);
+		const start = document.querySelector('.t-affix > :is(.pre, svg.t-ico)');
+		const end = document.querySelector('.t-affix > .suf');
+		expect([start?.matches('svg') ? 'icon' : text(start), text(end)].filter(Boolean).join()).toBe(inside);
+	});
+
+	it('takes the decimal keyboard when a number has decimals, and the whole one for a currency that has none', () => {
+		const state = draw({ type: 'number', decimals: 2 });
+		expect(input().getAttribute('inputmode')).toBe('decimal');
+		state.type = 'money';
+		state.decimals = undefined;
+		state.currency = 'JPY';
+		flushSync();
+		expect(input().getAttribute('inputmode')).toBe('numeric');
+		expect(text(document.querySelector('.pre'))).toBe('¥');
+	});
+
+	it('writes the key of its currency at the end when there is more than one', () => {
+		draw({ type: 'money', currency: 'USD', showCurrency: true });
+		expect(text(document.querySelector('.pre'))).toBe('$');
+		expect(text(document.querySelector('.suf'))).toBe('USD');
+	});
+
+	it('starts with an icon or a prefix, never both', () => {
+		draw({ type: 'tel', prefix: '+52', icon: 'M0 0Z' });
+		expect(text(document.querySelector('.t-affix > .pre'))).toBe('+52');
+		expect(document.querySelector('.t-affix > svg')).toBeNull();
+		unmount(mounted!);
+		draw({ icon: 'M0 0Z' });
+		expect(document.querySelector('.t-affix > svg.t-ico[aria-hidden="true"] > path')!.getAttribute('d')).toBe('M0 0Z');
+	});
+
+	it('ends in a unit or in one button of the product, never both', () => {
+		const pressed: string[] = [];
+		const state = draw({ suffix: 'kg' });
+		expect(text(document.querySelector('.t-affix > .suf'))).toBe('kg');
+		state.action = { icon: 'M0 0Z', label: 'Generar otro código', onclick: () => pressed.push('renew') };
+		flushSync();
+		expect(document.querySelector('.suf')).toBeNull();
+		const buttons = document.querySelectorAll<HTMLButtonElement>('.t-affix--end > button.t-fieldbtn');
+		expect([...buttons].map((one) => [one.type, one.getAttribute('aria-label')])).toEqual([['button', 'Generar otro código']]);
+		buttons[0].click();
+		expect(pressed).toEqual(['renew']);
 	});
 });

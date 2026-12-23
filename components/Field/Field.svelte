@@ -1,9 +1,22 @@
-<script lang="ts">
+<script module lang="ts">
+	type Numeric = 'number' | 'money' | 'percent';
+	type FieldType = 'text' | 'email' | 'url' | 'tel' | 'password' | 'search' | Numeric;
+
+	const SEARCH =
+		'M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z';
+	/** What the browser fills in on its own, unless the product says another thing. */
+	const FILLED: Partial<Record<FieldType, 'email' | 'url' | 'tel' | 'off'>> = { email: 'email', url: 'url', tel: 'tel', search: 'off', number: 'off', money: 'off', percent: 'off' };
+</script>
+
+<script lang="ts" generics="T extends FieldType = 'text'">
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import '../shared/hold.js';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
+	import { decimalsOf, signOf } from './number';
 
-	interface Props extends Omit<HTMLInputAttributes, 'value' | 'type' | 'class'> {
+	interface Props extends Omit<HTMLInputAttributes, 'value' | 'type' | 'class' | 'prefix' | 'min' | 'max'> {
+		/** What is written: it brings its keyboard, its format and what goes inside. */
+		type?: T;
 		value?: string | null;
 		label: string;
 		help?: string;
@@ -11,13 +24,48 @@
 		optional?: string;
 		/** How many characters it has, in the words of the product, from how many are written and its `maxlength`. */
 		count?: (written: number, max: number | undefined) => string;
+		/** How many decimals a number, an amount or a percentage takes. An amount takes the ones of its currency. */
+		decimals?: number;
+		/** The currency of an amount, like `MXN`: its sign goes at the start. */
+		currency?: string;
+		/** Writes the key of the currency at the end, where there is more than one. */
+		showCurrency?: boolean;
+		/** The drawing of an icon at the start. */
+		icon?: string;
+		/** A text at the start, like `+52`. It goes instead of the icon. */
+		prefix?: string;
+		/** A unit at the end, like `kg`. */
+		suffix?: string;
+		/** One button of the product at the end. It goes instead of the unit. */
+		action?: { icon: string; label: string; onclick: () => void };
 	}
 
-	let { value = $bindable(null), label, help, optional, count, ...rest }: Props = $props();
+	let { type = 'text' as T, value = $bindable(null), label, help, optional, count, decimals, currency = 'MXN', showCurrency = false, icon, prefix, suffix, action, ...rest }: Props = $props();
 
 	const uid = $props.id();
 	const id = $derived(rest.id ?? uid);
+	const numeric = $derived(type === 'number' || type === 'money' || type === 'percent');
+	const places = $derived(decimals ?? (type === 'money' ? decimalsOf(currency) : 0));
 	const shown = $derived(value ?? '');
+
+	const start = $derived(prefix ?? (type === 'money' ? signOf(currency) : undefined));
+	const drawing = $derived(start ? undefined : (icon ?? (type === 'search' ? SEARCH : undefined)));
+	const unit = $derived(action ? undefined : (suffix ?? (type === 'percent' ? '%' : type === 'money' && showCurrency ? currency : undefined)));
+
+	let startWidth = $state(0);
+	let endWidth = $state(0);
+	/** The room a text of the field takes. Before it is measured, as in the page the server draws, its letters say about how much. */
+	const room = (text: string | undefined, width: number) => (text ? (width ? `${width}px` : `${text.length}ch`) : undefined);
+
+	/** Measures a text of the field, again when its font arrives or it changes. */
+	function measure(node: HTMLElement, tell: (width: number) => void) {
+		const read = () => tell(node.offsetWidth);
+		read();
+		if (typeof ResizeObserver === 'undefined') return;
+		const watch = new ResizeObserver(read);
+		watch.observe(node);
+		return { destroy: () => watch.disconnect() };
+	}
 
 	function take(text: string) {
 		value = text === '' ? null : text;
@@ -26,13 +74,21 @@
 
 <FieldFrame {label} for={id} {optional} {help} count={count?.(shown.length, rest.maxlength ?? undefined)}>
 	{#snippet children({ describedby })}
-		<input
-			{...rest}
-			{id}
-			class="t-input"
-			type="text"
-			bind:value={() => shown, take}
-			aria-describedby={[describedby, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
-		/>
+		<div class={['t-affix t-affix--fit', action && 't-affix--end']} style:--pre={room(start, startWidth)} style:--suf={room(unit, endWidth)}>
+			{#if start}<span class="pre" use:measure={(width) => (startWidth = width)}>{start}</span>{:else if drawing}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={drawing} /></svg>{/if}
+			<input
+				autocomplete={FILLED[type]}
+				inputmode={numeric ? (places > 0 ? 'decimal' : 'numeric') : undefined}
+				{...rest}
+				{id}
+				class="t-input"
+				type={numeric ? 'text' : type}
+				bind:value={() => shown, take}
+				aria-describedby={[describedby, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
+			/>
+			{#if action}
+				<button type="button" class="t-fieldbtn" aria-label={action.label} disabled={rest.disabled} onclick={action.onclick}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={action.icon} /></svg></button>
+			{:else if unit}<span class="suf" use:measure={(width) => (endWidth = width)}>{unit}</span>{/if}
+		</div>
 	{/snippet}
 </FieldFrame>
