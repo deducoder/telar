@@ -19,7 +19,7 @@ afterEach(() => {
 
 const STATES = [
 	['done', 'success'],
-	['running', 'warning'],
+	['running', 'info'],
 	['waiting', 'muted'],
 	['scheduled', 'muted'],
 	['paused', 'muted'],

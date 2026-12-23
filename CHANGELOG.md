@@ -24,6 +24,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: su círculo medía 18 de 24, y el de los otros, 20.
   - Después: los ocho miden 20 y se distinguen por lo de adentro.
   - Revisa: nada, si usas `Badge`. Si copiaste el trazo de uno de los tres, cópialo de nuevo.
+- `running`: su tono es información, en azul.
+  - Antes: era aviso, en naranja, el mismo de `attention`.
+  - Después: algo que va bien ya no se confunde con algo que alguien tiene que revisar.
+  - Revisa: si pintas a mano algo en curso con `t-badge--warning` o `t-statehead--warning`, pásalo a `--info`.
 
 ### Breaking
 

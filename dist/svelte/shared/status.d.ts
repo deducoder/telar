@@ -1,6 +1,6 @@
 /** The eight statuses and their symbols: one source for the Badge, the Toast and the manual. The shape says the status and the tone reinforces it. */
 export type Status = 'done' | 'running' | 'waiting' | 'scheduled' | 'paused' | 'failed' | 'attention' | 'disabled';
-export type StatusTone = 'success' | 'warning' | 'danger' | 'muted';
+export type StatusTone = 'success' | 'info' | 'warning' | 'danger' | 'muted';
 export interface Shape {
     tag: 'path' | 'circle' | 'rect';
     d?: string;
