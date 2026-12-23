@@ -50,6 +50,7 @@ function write(all: string) {
 }
 
 function leave() {
+	input().focus();
 	input().dispatchEvent(new Event('change', { bubbles: true }));
 	input().blur();
 	flushSync();
@@ -418,5 +419,256 @@ describe('the answer of a Field', () => {
 		state.success = 'Bien';
 		flushSync();
 		expect(status().querySelector('svg')!.classList.contains('t-ico--running')).toBe(false);
+	});
+});
+
+describe('the button a Field brings', () => {
+	const button = () => document.querySelector<HTMLButtonElement>('.t-affix--end > button.t-fieldbtn')!;
+	const away = () => button().classList.contains('is-out');
+
+	it('clears a search, and is there only while it has text', () => {
+		const heard: string[] = [];
+		const state = draw({ type: 'search', oninput: (event: Event) => heard.push((event.currentTarget as HTMLInputElement).value) });
+		expect(button().getAttribute('aria-label')).toBe('Borrar');
+		expect(away()).toBe(true);
+		type(...'mu');
+		expect(away()).toBe(false);
+		button().click();
+		flushSync();
+		expect([state.value, input().value, away()]).toEqual([null, '', true]);
+		expect(document.activeElement).toBe(input());
+		expect(heard).toEqual(['m', 'mu', '']);
+	});
+
+	it('does not clear a search that is off or only read', () => {
+		draw({ type: 'search', value: 'mural', readonly: true });
+		expect(away()).toBe(true);
+	});
+
+	/** The drawing that is seen: the other one waits in its place. */
+	const eye = () => [...button().querySelectorAll('.t-swap > svg')].filter((one) => !one.classList.contains('is-out')).map((one) => one.innerHTML);
+
+	it('shows and hides a password, draws what it will do and keeps the cursor in its place', () => {
+		draw({ type: 'password', value: 'mural-2026' });
+		expect(button().getAttribute('aria-label')).toBe('Mostrar');
+		const show = eye();
+		expect(show).toHaveLength(1);
+		input().focus();
+		input().setSelectionRange(2, 5);
+		button().click();
+		flushSync();
+		expect([input().type, button().getAttribute('aria-label')]).toEqual(['text', 'Ocultar']);
+		expect(eye()).toHaveLength(1);
+		expect(eye()).not.toEqual(show);
+		expect([input().selectionStart, input().selectionEnd]).toEqual([2, 5]);
+		button().click();
+		flushSync();
+		expect([input().type, eye()]).toEqual(['password', show]);
+	});
+
+	it('hides the password again when its form is sent, or the product says so', () => {
+		const form = document.body.appendChild(document.createElement('form'));
+		const state = draw({ type: 'password', value: 'mural-2026' }, form);
+		button().click();
+		flushSync();
+		form.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }));
+		flushSync();
+		expect(input().type).toBe('password');
+		button().click();
+		flushSync();
+		expect(input().type).toBe('text');
+		state.submitted = true;
+		flushSync();
+		expect(input().type).toBe('password');
+	});
+
+	it('takes its names from the product', () => {
+		draw({ type: 'password', showLabel: 'Mostrar NIP', hideLabel: 'Ocultar NIP' });
+		expect(button().getAttribute('aria-label')).toBe('Mostrar NIP');
+		unmount(mounted!);
+		draw({ type: 'search', clearLabel: 'Quitar lo escrito' });
+		expect(button().getAttribute('aria-label')).toBe('Quitar lo escrito');
+	});
+});
+
+describe('Field with a value the product does not have yet, or empties', () => {
+	it.each(['money', 'text', 'search'])('is empty with a bound value that is undefined, in %s', (kind) => {
+		const state = draw({ type: kind, value: undefined });
+		expect(input().value).toBe('');
+		leave();
+		expect(document.querySelector('.t-help--error')).toBeNull();
+		type(...'12');
+		expect(state.value).toBe(kind === 'money' ? 12 : '12');
+	});
+});
+
+describe('Field reads a comma by where it came from, not by the keys it heard', () => {
+	/** A change that comes with no `beforeinput`: an undo, the browser that fills a form, an extension. */
+	const put = (all: string, inputType?: string) => {
+		input().focus();
+		input().value = all;
+		input().dispatchEvent(inputType ? new InputEvent('input', { bubbles: true, inputType }) : new Event('input', { bubbles: true }));
+		flushSync();
+	};
+
+	it.each([[undefined], ['historyUndo'], ['insertReplacementText']])('never reads 12,50 as 1250 when it arrives with no beforeinput (%s)', (inputType) => {
+		const state = draw({ type: 'money', invalidText: (why: string) => why });
+		put('12,50', inputType);
+		expect(state.value).toBeNull();
+		leave();
+		expect([input().value, text(document.querySelector('.t-help--error'))]).toEqual(['12,50', 'format']);
+	});
+
+	it('does not take the comma of what the browser fills over a formatted number as one of its format', () => {
+		const state = draw({ type: 'money', value: 1250 });
+		put('1,25');
+		expect(state.value).toBeNull();
+	});
+
+	it('forgives the commas of the format again once the one that was typed by mistake is deleted', () => {
+		const state = draw({ type: 'money', value: 1250 });
+		put('1,250', 'deleteContentBackward');
+		type(',');
+		expect(state.value).toBeNull();
+		put('1,250', 'deleteContentBackward');
+		put('1,25', 'deleteContentBackward');
+		expect(state.value).toBe(125);
+	});
+
+	it('stays strict with the comma a person wrote, also where the format had one', () => {
+		const state = draw({ type: 'money', value: 1250 });
+		put('1', 'deleteContentBackward');
+		type(...',25');
+		expect(state.value).toBeNull();
+	});
+});
+
+describe('Field that the product empties', () => {
+	it('drops the text that could not be read, its error and what its form sends', () => {
+		const form = document.body.appendChild(document.createElement('form'));
+		const state = draw({ type: 'money', name: 'amount', invalidText: (why: string) => why }, form);
+		type(...'12,50');
+		leave();
+		expect(text(document.querySelector('.t-help--error'))).toBe('format');
+		state.value = undefined;
+		flushSync();
+		expect([input().value, document.querySelector('.t-help--error'), new FormData(form).get('amount')]).toEqual(['', null, '']);
+	});
+
+	it.each([['money', 80, null], ['text', 'Ana', null], ['text', 'Ana', '']])('is as if nobody had touched it: no error for what is missing, in %s', (kind, value, empty) => {
+		const state = draw({ type: kind, value });
+		state.error = 'Escribe este dato.';
+		leave();
+		expect(text(document.querySelector('.t-help--error'))).toBe('Escribe este dato.');
+		state.value = empty;
+		flushSync();
+		expect(document.querySelector('.t-help--error')).toBeNull();
+		input().focus();
+		leave();
+		expect(text(document.querySelector('.t-help--error'))).toBe('Escribe este dato.');
+	});
+
+	it('keeps saying what is missing when it is the person who empties it', () => {
+		const state = draw({ type: 'text', value: 'Ana' });
+		state.error = 'Escribe este dato.';
+		leave();
+		write('');
+		expect(text(document.querySelector('.t-help--error'))).toBe('Escribe este dato.');
+	});
+});
+
+describe('Field of a number that can be under zero', () => {
+	it.each(['number', 'money', 'percent'])('leaves the whole keyboard, since the one of numbers of the iPhone has no minus sign, in %s', (kind) => {
+		draw({ type: kind, min: -20 });
+		expect(input().hasAttribute('inputmode')).toBe(false);
+	});
+});
+
+describe('Field with more digits than a number keeps', () => {
+	it.each([
+		['99999999999999.99', 2, 'format'],
+		['9007199254740991.4', 2, 'format'],
+		['9007199254740993', 2, 'format'],
+		['1.00000000000000001', 2, 'decimals'],
+		['1.00000000000000001', 17, 'format']
+	])('never changes nor rounds %s with %i decimals: it cannot be taken, for its %s', (written, decimals, why) => {
+		const form = document.body.appendChild(document.createElement('form'));
+		const state = draw({ type: 'number', name: 'n', decimals, invalidText: (reason: string) => reason }, form);
+		type(...written);
+		leave();
+		expect([state.value, input().value, new FormData(form).get('n'), text(document.querySelector('.t-help--error'))]).toEqual([null, written, written, why]);
+	});
+
+	it.each([['9999999999999.99', 9999999999999.99], ['0.10', 0.1], ['007', 7], ['9007199254740991', 9007199254740991], ['.5', 0.5], ['12.500', 12.5]])('takes %s, which it keeps whole', (written, number) => {
+		const state = draw({ type: 'number', decimals: 2, invalidText: (reason: string) => reason });
+		type(...written);
+		leave();
+		expect([state.value, document.querySelector('.t-help--error')]).toEqual([number, null]);
+	});
+});
+
+describe('Field with a number that is not one', () => {
+	it.each([NaN, Infinity])('is empty with %s, sends nothing and can be typed in', (value) => {
+		const form = document.body.appendChild(document.createElement('form'));
+		const state = draw({ type: 'number', name: 'n', value }, form);
+		expect([input().value, new FormData(form).get('n')]).toEqual(['', '']);
+		type(...'12');
+		expect([input().value, state.value]).toEqual(['12', 12]);
+	});
+
+	it('sends nothing when only spaces were written', () => {
+		const form = document.body.appendChild(document.createElement('form'));
+		draw({ type: 'number', name: 'n' }, form);
+		type(' ', ' ');
+		expect(new FormData(form).get('n')).toBe('');
+	});
+});
+
+describe('the buttons of a Field are part of it', () => {
+	const button = () => document.querySelector<HTMLButtonElement>('button.t-fieldbtn')!;
+	const wrong = () => text(document.querySelector('.t-help--error'));
+	const outside = () => {
+		const other = document.body.appendChild(document.createElement('button'));
+		other.focus();
+		flushSync();
+	};
+
+	it.each([
+		['password', {}],
+		['text', { action: { icon: 'M0 0Z', label: 'Generar', onclick: () => {} } }]
+	])('says no error while the focus goes from what is typed to its own button, and says it on leaving both, in %s', (kind, more) => {
+		draw({ type: kind, error: 'Usa 8 caracteres.', ...more });
+		type(...'mu');
+		button().focus();
+		button().click();
+		flushSync();
+		expect(wrong()).toBeUndefined();
+		outside();
+		expect(wrong()).toBe('Usa 8 caracteres.');
+	});
+
+	it('keeps the focus in the field while its button is pressed, also where a button takes no focus', () => {
+		draw({ type: 'password' });
+		input().focus();
+		expect(button().dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))).toBe(false);
+	});
+
+	it('starts over when a search is cleared: its error goes with what was written', () => {
+		draw({ type: 'search', error: 'Escribe 3 letras.' });
+		type(...'mu');
+		leave();
+		expect(wrong()).toBe('Escribe 3 letras.');
+		button().click();
+		flushSync();
+		expect(wrong()).toBeUndefined();
+	});
+
+	it('says the error when Enter confirms what is written', () => {
+		draw({ type: 'number', max: 10, invalidText: () => 'Lo más es 10.' });
+		type(...'11');
+		input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		flushSync();
+		expect(wrong()).toBe('Lo más es 10.');
+		expect(input().value).toBe('11');
 	});
 });

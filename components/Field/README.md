@@ -9,7 +9,7 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class`, `pref
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `type` | `'text' \| 'email' \| 'url' \| 'tel' \| 'number' \| 'money' \| 'percent' \| 'password' \| 'search'` | `'text'` | trae el teclado, el formato y lo que va dentro |
-| `value` | `number \| null` en `number`, `money` y `percent`; `string \| null` en los demás | `null` | enlazable; vacío es `null` |
+| `value` | `number \| null` en `number`, `money` y `percent`; `string \| null` en los demás | | enlazable; al vaciarse es `null`, y puede empezar en `undefined` |
 | `label` | `string` | obligatorio | |
 | `help` | `string` | | |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
@@ -28,6 +28,9 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class`, `pref
 | `prefix` | `string` | | un texto al inicio, en lugar del ícono |
 | `suffix` | `string` | | una unidad al final |
 | `action` | `{ icon: string; label: string; onclick: () => void }` | | un solo botón al final, en lugar de la unidad |
+| `clearLabel` | `string` | `'Borrar'` | el nombre del botón que borra una búsqueda |
+| `showLabel` | `string` | `'Mostrar'` | el nombre del ojo de una contraseña oculta |
+| `hideLabel` | `string` | `'Ocultar'` | el nombre del ojo de una contraseña a la vista |
 
 ## Internal pieces
 
@@ -39,5 +42,5 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class`, `pref
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Field.svelte.test.ts` | el nombre, la ayuda, lo opcional, el contador lo que trae cada tipo y cómo se escribe, se lee, se envía y toma su formato un número, qué dice cuando no lo puede tomar, y su respuesta: cuándo sale, cuál gana y cuándo se va (jsdom) |
-| `tests/Field.browser.test.ts` | el espacio del prefijo y de la unidad, el botón de 44 y que un número no toma letras ni cambia con la rueda |
+| `tests/Field.svelte.test.ts` | el nombre, la ayuda, lo opcional, el contador lo que trae cada tipo y cómo se escribe, se lee, se envía y toma su formato un número, qué dice cuando no lo puede tomar, y su respuesta: cuándo sale, cuál gana y cuándo se va, y los botones de borrar y del ojo (jsdom) |
+| `tests/Field.browser.test.ts` | el espacio del prefijo y de la unidad, el botón de 44 y que un número no toma letras ni cambia con la rueda, y cómo entran y salen borrar y el ojo |

@@ -5,11 +5,22 @@ export declare const decimalsOf: (currency: string) => number;
 /** Whether a text, a key or a whole paste, may go in the field: only what a number is written with, and the minus sign where it can be under zero. */
 export declare const goesIn: (text: string, currency: string, negative: boolean) => boolean;
 /**
- * The number a text says, `null` when it says none, and `undefined` when it cannot be read. A comma that the person wrote has to be in
- * the place of the thousands: `12,50` may mean twelve and a half, and it is not read as 1250. One that the format left does not, since
- * the digits around it are being changed.
+ * The new text of a field, with each comma that came into it told apart from the ones that the format left: what is the same at both
+ * ends of the text before stays as it was, and what is between them is new. It only looks at the texts, so an undo or what the browser
+ * fills is read as what it is, whatever keys were heard.
  */
-export declare function readNumber(text: string, currency: string, commaWritten?: boolean): number | null | undefined;
+export declare function follow(before: string, text: string): string;
+/** What a text says: its number, `null` when it says none or it cannot be read whole, and how many decimals were written, which a number may not keep. */
+export interface Read {
+    value: number | null;
+    decimals: number;
+}
+/**
+ * The number a text of `follow` says. With a comma that was written,
+ * they have to be in the place of the thousands: `12,50` may mean twelve and a half, and it is not read as 1250. With only the ones that
+ * the format left they do not, since the digits around them are being changed.
+ */
+export declare function readNumber(followed: string, currency: string): Read;
 /** Why a field of a number cannot take what was written. */
 export type Why = 'format' | 'decimals' | 'min' | 'max';
 /** The decimals a number has, also when it is written with an exponent, like 1e-7. */

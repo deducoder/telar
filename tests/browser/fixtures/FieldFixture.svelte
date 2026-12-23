@@ -6,6 +6,7 @@
 	let amount = $state<number | null>(80);
 	let people = $state<number | null>(12);
 	let code = $state<string | null>('MURAL-27');
+	let failed = $state(false);
 	const RENEW =
 		'M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z';
 </script>
@@ -17,4 +18,8 @@
 	<div id="people"><Field label="Habitantes" type="number" bind:value={people} /></div>
 	<output id="value">{JSON.stringify(people)}</output>
 	<div id="code"><Field label="Código" bind:value={code} action={{ icon: RENEW, label: 'Generar otro código', onclick: () => (code = 'MURAL-28') }} /></div>
+	<div id="search"><Field label="Buscar" type="search" placeholder="Nombre o folio" /></div>
+	<div id="password"><Field label="Contraseña" type="password" value="mural-2026" help="Mínimo 8 caracteres." error={failed ? 'Mínimo 8 caracteres.' : undefined} submitted={failed} /></div>
+	<div id="half"><Field label="Contraseña nueva" type="password" error="Usa 8 caracteres o más." /></div>
+	<button type="button" id="fail" class="t-btn" onclick={() => (failed = true)}>Fallar</button>
 </div>

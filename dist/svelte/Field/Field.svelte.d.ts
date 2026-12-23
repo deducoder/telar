@@ -7,7 +7,7 @@ declare function $$render<T extends FieldType = 'text'>(): {
     props: Omit<HTMLInputAttributes, "value" | "class" | "type" | "prefix" | "min" | "max"> & {
         /** What is written: it brings its keyboard, its format and what goes inside. */
         type?: T;
-        /** A number in `number`, `money` and `percent`, where 15 is 15 %; a text in the others. Empty is `null`. */
+        /** A number in `number`, `money` and `percent`, where 15 is 15 %; a text in the others. Emptied, it is `null`; it can start as `undefined`. */
         value?: (T extends Numeric ? number : string) | null;
         label: string;
         help?: string;
@@ -46,6 +46,10 @@ declare function $$render<T extends FieldType = 'text'>(): {
             label: string;
             onclick: () => void;
         };
+        /** The names of the button that clears a search and of the one that shows and hides a password. */
+        clearLabel?: string;
+        showLabel?: string;
+        hideLabel?: string;
     };
     exports: {};
     bindings: "value";
