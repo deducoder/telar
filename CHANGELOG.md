@@ -57,6 +57,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: medían 56 de alto, con letra de 16.
   - Después: miden 40 de alto, con 16 a cada lado, letra de 15 y 44 de toque. Una etiqueta larga se corta solo a los lados.
   - Revisa: las tarjetas con acciones, que ahora son más bajas.
+- La pastilla (`t-pill`) mide lo mismo que el botón chico.
+  - Antes: medía 44 de alto, con 20 a cada lado.
+  - Después: mide 40 de alto, con 16 a cada lado, y se sigue tocando en 44. La fila que sigue al contenido (`t-pills--follow`) baja de 60 a 56, y las secciones quedan a esa distancia al elegir una pastilla.
+  - Revisa: lo que hayas acomodado contando 44 de la pastilla o 60 de la fila, como un `scroll-margin-top` propio; y que dos filas de pastillas pegadas, sin espacio entre ellas, no se encimen al tocarlas.
 
 ### Breaking
 

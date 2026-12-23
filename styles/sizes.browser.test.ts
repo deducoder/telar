@@ -21,3 +21,71 @@ describe('a loose stepper', () => {
 		}
 	});
 });
+
+/** Whether a touch 1.5 px outside the top and the bottom edge of each element still lands on it, which is inside its 44. */
+async function touched(page: Opened, selector: string): Promise<boolean[]> {
+	await page.raw.locator(selector).scrollIntoViewIfNeeded();
+	const box = await page.rect(selector);
+	return page.raw.evaluate(
+		([selector, x, above, below]) => [above, below].map((y) => document.elementFromPoint(x as number, y as number)?.closest('button, a, label') === document.querySelector(selector as string)),
+		[selector, box.left + box.width / 2, box.top - 1.5, box.bottom + 1.5] as const
+	);
+}
+
+describe('a pill', () => {
+	it('is 40 with 16 at each side and takes a touch within 44', async () => {
+		const page = await open('pills');
+		try {
+			expect((await page.rect('#pill')).height).toBe(40);
+			expect(await page.style('#pill', ['paddingLeft', 'paddingRight'])).toEqual({ paddingLeft: '16px', paddingRight: '16px' });
+			for (const id of ['#pill', '#scroll > :first-child']) expect(await touched(page, id), id).toEqual([true, true]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('keeps the row that scrolls as tall as its pills to what is around it, with nothing to scroll up and down', async () => {
+		const page = await open('pills');
+		try {
+			const row = await page.raw.locator('#scroll').evaluate((el) => ({ scroll: el.scrollHeight, client: el.clientHeight }));
+			expect(row.scroll).toBe(row.client);
+			const [pill, first] = [await page.rect('#pill'), await page.rect('#scroll > :first-child')];
+			// The 8 of the column that holds them, neither more nor less
+			expect(first.top - pill.bottom).toBe(8);
+		} finally {
+			await page.close();
+		}
+	});
+
+	for (const [id, name] of [['#toolbar', 'the pills of a toolbar'], ['#fixed', 'a fixed card'], ['#sidepanel', 'a side panel'], ['#sheet-top', 'the top of the body of a sheet']]) {
+		it(`is still touched in 44 in ${name}, which hides what leaves it, with nothing left out of sight`, async () => {
+			const page = await open('clips');
+			try {
+				expect(await touched(page, `${id} > .t-pill:first-child`)).toEqual([true, true]);
+				// The box that hides or scrolls: the element of the id or the first one around it
+				const box = await page.raw.locator(id).evaluate((el) => {
+					let clips = el as HTMLElement;
+					while (getComputedStyle(clips).overflowY === 'visible') clips = clips.parentElement!;
+					return { scroll: clips.scrollHeight, client: clips.clientHeight };
+				});
+				expect(box.scroll).toBe(box.client);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	for (const [end, name] of [['wrap', 'a row of pills'], ['scroll', 'a row of pills that scrolls']]) {
+		it(`does not make a sheet of a desktop scroll when its content ends in ${name}, and is still touched under its edge`, async () => {
+			const page = await open('sheet-end', { width: 1280, height: 800, touch: false, props: { end } });
+			try {
+				const body = await page.raw.locator('#body').evaluate((el) => ({ scroll: el.scrollHeight, client: el.clientHeight }));
+				expect(body.scroll).toBe(body.client);
+				expect((await page.rect('#last')).height).toBe(40);
+				expect(await touched(page, '#last')).toEqual([true, true]);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+});

@@ -81,7 +81,9 @@
 .t-help .t-ico{width:16px;height:16px;margin-top:1px}
 
 /* Pill */
-.t-pill{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 20px;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;white-space:nowrap}
+.t-pill{display:inline-flex;position:relative;align-items:center;gap:6px;height:40px;padding:0 16px;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;white-space:nowrap}
+/* 40 high, as the small button: the touch still takes 44 */
+.t-pill::before{content:"";position:absolute;inset:-2px 0}
 /* A pill or an option of a segmented control is a control: held, it selects no text and opens no menu of text */
 .t-pill,.t-seg>:is(button,a){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* Any control that is touched selects no text when held: what has to be copied is offered with a button. Its menu is the one of
@@ -702,7 +704,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 /* On a desktop, where the body has no space at its end, one that ends in a small button takes 2 there: its touch area reaches 2
    below its box and would leave a sheet whose content fits with 2 to scroll. The body still ends 20 above the edge of the sheet */
 @media (min-width:1024px){
-:is(.t-sheet>.body,.t-sheet>form>.body):has(>.t-btn--small:last-child,>:last-child .t-btn--small)::after{content:"";display:block;flex:none;height:2px;margin-top:-16px;pointer-events:none}
+:is(.t-sheet>.body,.t-sheet>form>.body):has(>.t-btn--small:last-child,>:last-child .t-btn--small,>.t-pill:last-child,>:last-child .t-pill)::after{content:"";display:block;flex:none;height:2px;margin-top:-16px;pointer-events:none}
 }
 /* Delete at the end of a sheet: the last of its body, 24 under what is above it, with its reason centered under it */
 .t-sheet-delete{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}
@@ -1084,14 +1086,16 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 /* A row of pills that may not fit, for sections or filters: it reaches both edges of the screen and slides sideways, cut at the right edge with no arrows or shadows; its first and last pills keep the margin of the page (16). Pills that fit stay together from the margin, never stretched: the row would change shape when a section comes or goes. */
 .t-pills--scroll{display:flex;gap:8px;margin-inline:-16px;padding-inline:16px;overflow-x:auto;scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}
 .t-pills--scroll::-webkit-scrollbar{display:none}
+/* The 2 px a pill takes above and below to be touched stay inside the row, or the row would scroll up and down */
+.t-pills--scroll:where(:not(.t-pills--follow)){padding-block:2px;margin-block:-2px}
 .t-pills--scroll>.t-pill{flex:none}
 /* Pills that follow the content: the row stays at the top of a long page, over the surface of the page so nothing shows under it. Its pills are links to the sections, marked with is-on */
 .t-pills--follow{position:sticky;top:0;z-index:1;padding-block:8px;background:var(--surface)}
 /* An icon button or a pill written as a link looks as the one written as a button */
 a:is(.t-iconbtn,.t-pill){text-decoration:none}
-/* A jump to what comes after the row leaves it under the row, 60 tall (8 + 44 + 8), not behind it. On what is jumped to, not on the page
+/* A jump to what comes after the row leaves it under the row, 56 tall (8 + 40 + 8), not behind it. On what is jumped to, not on the page
    (scroll-padding), which would move the page each time a pill takes the focus; and with no weight, so a margin of the product wins */
-:where(.t-pills--follow~*,.t-pills--follow~* [id]){scroll-margin-top:60px}
+:where(.t-pills--follow~*,.t-pills--follow~* [id]){scroll-margin-top:56px}
 /* Usage in a group (canvas v134, 07 Feedback) */
 .t-group:has(>.t-meters){padding:4px 8px 8px}
 .t-meters{display:flex;flex-direction:column;gap:16px}
@@ -1514,7 +1518,7 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 .t-card--fixed[aria-current="true"]{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .t-toolbar{display:flex;align-items:center;gap:12px;min-width:0}
 .t-toolbar>.t-affix{flex:1;min-width:0;max-width:360px}
-.t-toolbar-pills{display:flex;gap:8px;min-width:0;overflow:hidden}
+.t-toolbar-pills{display:flex;gap:8px;min-width:0;overflow:hidden;padding-block:2px;margin-block:-2px}
 .t-toolbar-end{margin-left:auto}
 .t-seg--icons{flex:none}.t-seg--icons>button{flex:none;width:56px}
 .t-wrows{display:flex;flex-direction:column;gap:8px}

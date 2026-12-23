@@ -41,9 +41,19 @@
 			<span class="t-help">Paga 999 de cada 1000.</span>
 		</div>
 	{:else if part === 'pills'}
-		<button type="button" class="t-pill" id="pill">Todos</button>
-		<div class="t-pills--scroll" id="scroll" role="group" aria-label="Secciones">
-			{#each sections as section (section)}<button type="button" class="t-pill" aria-pressed="false">{section}</button>{/each}
+		<div style="display:flex;flex-direction:column;align-items:stretch;gap:8px">
+			<div><button type="button" class="t-pill" id="pill">Todos</button></div>
+			<div class="t-pills--scroll" id="scroll" role="group" aria-label="Secciones">
+				{#each sections as section (section)}<button type="button" class="t-pill" aria-pressed="false">{section}</button>{/each}
+			</div>
+		</div>
+	{:else if part === 'clips'}
+		<!-- A pill at the edge of each box of Telar that hides or scrolls what leaves it -->
+		<div style="display:flex;flex-direction:column;gap:24px;padding:16px">
+			<div class="t-toolbar"><div class="t-toolbar-pills" id="toolbar"><button type="button" class="t-pill">Todos</button><button type="button" class="t-pill">Activos</button></div></div>
+			<article class="t-card t-card--act t-card--fixed"><div id="fixed"><button type="button" class="t-pill">Todos</button></div></article>
+			<div class="t-sidepanel"><div id="sidepanel"><button type="button" class="t-pill">Todos</button></div></div>
+			<div class="t-sheet"><div class="t-sheet-head"><span></span><div><h4>Filtros</h4></div><span></span></div><div class="body"><div id="sheet-top"><button type="button" class="t-pill">Todos</button></div><p style="margin:0">Elige lo que quieres ver.</p></div></div>
 		</div>
 	{:else if part === 'sheet-end'}
 		<!-- A sheet whose content fits and ends in pills: a row that wraps or one that scrolls -->
