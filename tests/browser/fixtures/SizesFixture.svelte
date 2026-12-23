@@ -129,7 +129,18 @@
 			<div class="t-card-head"><div><h4 id="title">Mural del centro</h4><span>Empieza el 8 de enero</span></div></div>
 			<dl class="t-dl"><div><dt>Personas</dt><dd>12</dd></div><div id="card-2"><dt id="card-term">Lugar</dt><dd id="card-value">Centro</dd></div></dl>
 		</article>
+		<article class="t-card t-card--act"><div class="t-group"><dl class="t-dl"><div><dt>Turno</dt><dd>Mañana</dd></div><div id="boxed-2"><dt>Cupo</dt><dd>8</dd></div></dl></div></article>
+		<div class="t-card" id="simple"><h4 id="simple-title">Entrega</h4><dl class="t-dl"><div><dt>Personas</dt><dd>12</dd></div><div id="simple-2"><dt id="simple-term">Lugar</dt><dd>Centro</dd></div></dl></div>
+		<!-- A row a product tints with a class of its own -->
+		<dl class="t-dl"><div><dt>Antes</dt><dd>1</dd></div><div id="tinted" class="tint"><dt>Ahora</dt><dd>2</dd></div></dl>
 	{:else if part === 'card'}
 		<div class="t-card" id="plain"><h4 id="heading">Entrega</h4><p>Dónde se recibe el material.</p></div>
 	{/if}
 </div>
+
+<style>
+	/* The color a product gives a row, with one class of weight */
+	:global(.tint) {
+		background-color: rgb(255, 0, 0);
+	}
+</style>

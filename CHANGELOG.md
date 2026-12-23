@@ -71,8 +71,12 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Revisa: lo que hayas acomodado contando 56, como el espacio que reservas bajo un botón de ícono grande.
 - La fila de una sola línea (`t-row`) mide 52, como un campo o una opción.
   - Antes: medía 72, también sin segunda línea ni foto.
-  - Después: mide 52 cuando no tiene `small`, foto ni lugar de foto, precio tachado ni etiquetas, también con un botón, un switch o un menú a un lado, y en el lugar de lo quitado. Las demás filas siguen igual.
-  - Revisa: las listas y pantallas que contaban 72 por fila de una línea, como un alto fijo o un esqueleto de carga dibujado a ese alto.
+  - Después: mide 52 cuando no tiene `small`, foto ni lugar de foto, precio tachado ni etiquetas, también con un control de hasta 52 de alto a un lado, directo o dentro de un contenedor (un botón, un botón de ícono, un switch, un stepper, una pastilla, un control segmentado o un menú), y en el lugar de lo quitado; uno más alto la hace crecer. El aire de arriba y de abajo lo pone ahora el nombre: el primer `span` de la fila, `t-row-open` o `t-row-b`. Las demás filas siguen igual.
+  - Revisa: las listas y pantallas que contaban 72 por fila de una línea, como un alto fijo o un esqueleto de carga dibujado a ese alto; y filas cuyo nombre no va en un `span` (texto suelto o un `div`): si ocupa dos renglones, queda sin el aire de arriba y abajo.
+- La línea entre dos datos de una lista (`t-dl`) empieza donde empieza el texto.
+  - Antes: iba de borde a borde del renglón, 8 antes del texto; en una tarjeta, el texto quedaba 8 adentro del título.
+  - Después: en un grupo se recorta 8 a cada lado, y en una tarjeta va de lado a lado del contenido, con los datos alineados al título. Las filas que se tocan no cambian.
+  - Revisa: estilos propios que contaban con el `border-top` de esas filas o con los 8 de relleno a los lados dentro de una tarjeta.
 
 ### Breaking
 

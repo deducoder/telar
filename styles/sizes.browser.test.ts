@@ -169,3 +169,69 @@ describe('a loose row', () => {
 		}
 	});
 });
+
+/** Where the line above a row starts and ends, and where its text starts, from the left edge of the row. */
+const lineOf = (page: Opened, row: string) =>
+	page.raw.locator(row).evaluate((el) => {
+		const style = getComputedStyle(el);
+		return {
+			border: style.borderTopWidth,
+			drawn: style.backgroundImage.startsWith('linear-gradient('),
+			position: style.backgroundPosition,
+			size: style.backgroundSize,
+			text: el.querySelector('dt')!.getBoundingClientRect().left - el.getBoundingClientRect().left
+		};
+	});
+
+describe('the line between two rows of a data list', () => {
+	it('starts where the text starts in a group', async () => {
+		const page = await open('data');
+		try {
+			expect(await lineOf(page, '#group-2')).toEqual({ border: '0px', drawn: true, position: '8px 0px', size: 'calc(100% - 16px) 1px', text: 8 });
+			expect((await page.style('#group > div:first-child', ['backgroundImage'])).backgroundImage).toBe('none');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('keeps the shape of a group for the list in a group inside a card', async () => {
+		const page = await open('data');
+		try {
+			expect(await lineOf(page, '#boxed-2')).toEqual({ border: '0px', drawn: true, position: '8px 0px', size: 'calc(100% - 16px) 1px', text: 8 });
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('runs across a plain card too, where the data lines up with the title', async () => {
+		const page = await open('data');
+		try {
+			expect(await lineOf(page, '#simple-2')).toEqual({ border: '0px', drawn: true, position: '0px 0px', size: '100% 1px', text: 0 });
+			expect((await page.rect('#simple-term')).left).toBe((await page.rect('#simple-title')).left);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('leaves a row the color a product gives it', async () => {
+		const page = await open('data');
+		try {
+			expect(await page.style('#tinted', ['backgroundColor'])).toEqual({ backgroundColor: 'rgb(255, 0, 0)' });
+			expect((await page.style('#tinted', ['backgroundImage'])).backgroundImage).toContain('linear-gradient(');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('starts where the text starts in a card, where the data lines up with the title', async () => {
+		const page = await open('data');
+		try {
+			expect(await lineOf(page, '#card-2')).toEqual({ border: '0px', drawn: true, position: '0px 0px', size: '100% 1px', text: 0 });
+			expect((await page.rect('#card-term')).left).toBe((await page.rect('#title')).left);
+			expect((await page.rect('#card-value')).right).toBe((await page.rect('#card-2')).right);
+			expect((await page.style('#card dl > div:first-child', ['backgroundImage'])).backgroundImage).toBe('none');
+		} finally {
+			await page.close();
+		}
+	});
+});
