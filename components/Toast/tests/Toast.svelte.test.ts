@@ -2,8 +2,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import Toast from '../Toast.svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 
-type Message = { id: number; tone: 'ok' | 'info' | 'error'; text: string };
+type Message = { id: number; tone: 'success' | 'info' | 'warning' | 'danger' | 'ok' | 'error'; text: string };
 
 let mounted: Record<string, unknown> | undefined;
 
@@ -135,6 +136,46 @@ describe('Toast', () => {
 		expect(ok_).toContain('216q-83 0-156-31.5');
 		view.set({ id: 2, tone: 'info', text: 'Other' });
 		expect(toast()!.querySelector('path')!.getAttribute('d')).not.toBe(ok_);
+	});
+});
+
+describe('the tones of a Toast', () => {
+	for (const [tone, status, role] of [['success', 'done', 'status'], ['warning', 'attention', 'status'], ['danger', 'failed', 'alert']] as const) {
+		it(`${tone} is painted in its tone with the symbol of ${status}, as ${role === 'alert' ? 'an alert' : 'a status'}`, async () => {
+			const { STATUS_SYMBOLS } = await import('../../shared/status');
+			show({ id: 1, tone, text: 'Texto' });
+			expect(toast()!.classList.contains(`t-notice--${tone}`)).toBe(true);
+			expect(toast()!.getAttribute('role')).toBe(role);
+			expect(toast()!.querySelector('path')!.getAttribute('d')).toBe(STATUS_SYMBOLS[status].shapes[0].d);
+		});
+	}
+});
+
+describe('the tones a Toast had before, deprecated', () => {
+	const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	beforeEach(() => {
+		forgetDeprecations();
+		warn.mockClear();
+	});
+	afterEach(() => {
+		mode.development = true;
+	});
+
+	for (const [tone, now] of [['ok', 'success'], ['error', 'danger']] as const) {
+		it(`${tone} looks as before and warns once in development that ${now} replaces it and when it is removed`, () => {
+			const view = show({ id: 1, tone, text: 'Texto' });
+			expect(toast()!.classList.contains(`t-notice--${tone}`)).toBe(true);
+			view.set({ id: 2, tone, text: 'Otro' });
+			expect(warn.mock.calls).toEqual([[`Toast: \`tone.${tone}\` is deprecated, use \`tone.${now}\`; it is removed in v0.16.0.`]]);
+		});
+	}
+
+	it('does not warn in production, nor with the names of today', () => {
+		const view = show(null);
+		for (const [id, tone] of [[1, 'info'], [2, 'success'], [3, 'warning'], [4, 'danger']] as const) view.set({ id, tone, text: 'Texto' });
+		mode.development = false;
+		for (const [id, tone] of [[5, 'ok'], [6, 'error']] as const) view.set({ id, tone, text: 'Texto' });
+		expect(warn).not.toHaveBeenCalled();
 	});
 });
 

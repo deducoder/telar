@@ -14,6 +14,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 - `t-badge--info` y `t-statehead--info`: el tono de información, en azul, para algo que está pasando ahora.
 - `Notice` con `tone` `success` y `danger`, los mismos nombres de tono que un estado.
+- `Toast` con `tone` `success`, `danger` y `warning`. El de aviso es nuevo: dice que algo salió, pero hay que ponerle cuidado.
 - `t-notice--success` y `t-notice--danger`: los tonos de un aviso y de un toast que salió bien o que falló.
 - `t-notice--warning` en un toast (`t-toast`): pinta de aviso también su texto.
 
@@ -40,6 +41,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 - `Notice.tone.ok`: usa `tone.success`, o sea `tone="success"`; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `Notice.tone.error`: usa `tone.danger`, o sea `tone="danger"`; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Toast.tone.ok`: usa `tone.success`, o sea `tone: 'success'` en el mensaje; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Toast.tone.error`: usa `tone.danger`, o sea `tone: 'danger'` en el mensaje; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `t-notice--ok`: usa `t-notice--success`; se quita en v0.16.0. Mientras tanto se ve igual.
 - `t-notice--error`: usa `t-notice--danger`; se quita en v0.16.0. Mientras tanto se ve igual.
 

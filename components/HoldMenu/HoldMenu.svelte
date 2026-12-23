@@ -90,7 +90,7 @@
 		outside = false;
 	}
 
-	let toast = $state<{ id: number; tone: 'ok' | 'error'; text: string } | null>(null);
+	let toast = $state<{ id: number; tone: 'success' | 'danger'; text: string } | null>(null);
 	let said = 0;
 
 	// Each option closes the menu first; the clipboard and the share sheet are asked for in the same touch that chooses them,
@@ -104,9 +104,9 @@
 		close();
 		try {
 			await navigator.clipboard.writeText(copyText(target.href));
-			toast = { id: ++said, tone: 'ok', text: copiedLabel };
+			toast = { id: ++said, tone: 'success', text: copiedLabel };
 		} catch {
-			toast = { id: ++said, tone: 'error', text: copyFailedLabel };
+			toast = { id: ++said, tone: 'danger', text: copyFailedLabel };
 		}
 	}
 

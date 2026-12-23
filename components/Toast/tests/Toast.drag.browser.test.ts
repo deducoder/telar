@@ -50,7 +50,7 @@ async function check(page: Page) {
 }
 
 describe('a toast dragged up on a phone', () => {
-	for (const tone of ['ok', 'info', 'error']) {
+	for (const tone of ['success', 'info', 'warning', 'danger']) {
 		it(`is not fixed while a finger has it and goes where the finger takes it (${tone})`, async () => {
 			const page = await phone({ tone });
 			try {
