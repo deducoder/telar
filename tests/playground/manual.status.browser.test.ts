@@ -175,6 +175,7 @@ describe('the manual shows every status with its symbol (TELAR-322)', () => {
 		expect([icon('success'), icon('warning'), icon('danger')]).toEqual((['done', 'attention', 'failed'] as const).map((status) => STATUS_SYMBOLS[status].shapes[0].d));
 		expect(baseSet.find((one) => one.name === 'error')!.d).toBe(STATUS_SYMBOLS.attention.shapes[0].d);
 		expect(source('pages/foundations/iconography.svelte')).toContain("symbols: ['check_circle', 'info', 'error', 'cancel']");
+		for (const demo of ['images/loading-and-error', 'inputs/number-range-and-upload']) expect(source(`docs/${demo}.svelte`), demo).toContain(STATUS_SYMBOLS.failed.shapes[0].d);
 		expect(source('pages/foundations/accent-palette.svelte')).not.toContain('triángulo');
 	});
 

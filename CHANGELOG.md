@@ -32,6 +32,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: era aviso, en naranja, el mismo de `attention`.
   - Después: algo que va bien ya no se confunde con algo que alguien tiene que revisar.
   - Revisa: si pintas a mano algo en curso con `t-badge--warning` o `t-statehead--warning`, pásalo a `--info`.
+- `Upload`: su error lleva el tache en un círculo, el mismo símbolo de lo que falló.
+  - Antes: llevaba un triángulo con «!», que es de aviso.
+  - Después: el cuadro y su ayuda llevan el tache, en el mismo rojo.
+  - Revisa: nada.
 
 ### Breaking
 
