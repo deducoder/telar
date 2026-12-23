@@ -3,8 +3,11 @@
 	let { theme = 'light' }: { theme?: string } = $props();
 	const check = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
 	const tones = [
-		['ok', 'Guardado'],
+		['success', 'Guardado'],
 		['info', 'Copiado al portapapeles'],
+		['warning', 'Guardado sin foto'],
+		['danger', 'No se pudo guardar'],
+		['ok', 'Guardado'],
 		['error', 'No se pudo guardar']
 	] as const;
 </script>

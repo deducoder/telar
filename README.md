@@ -1022,7 +1022,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Field and input | `t-field`, `t-input`, `t-label-row` |
 | Public page header | `t-pubhead` |
 | Docs top bar | `t-topbar`, `t-topbar-brand`, `t-topbar--compact`, `t-search` |
-| Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--success`, `t-badge--warning`, `t-badge--muted`, `t-badge--compact`, `t-badge--plain` |
+| Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--info`, `t-badge--success`, `t-badge--warning`, `t-badge--muted`, `t-badge--compact`, `t-badge--plain` |
 | Skeleton | `t-skel`, `t-skel--line` |
 | Meter | `t-meter`, `t-meters` |
 | Card | `t-card`, `t-card--anil`, `t-card--teja`, `t-card--encino`, `t-card--photo` |

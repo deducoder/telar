@@ -13,6 +13,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 ### Added
 
 - `t-badge--info` y `t-statehead--info`: el tono de información, en azul, para algo que está pasando ahora.
+- `t-notice--success` y `t-notice--danger`: los tonos de un aviso y de un toast que salió bien o que falló.
+- `t-notice--warning` en un toast (`t-toast`): pinta de aviso también su texto.
 
 ### Changed
 
@@ -35,7 +37,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Deprecated
 
-- Nada todavía.
+- `t-notice--ok`: usa `t-notice--success`; se quita en v0.16.0. Mientras tanto se ve igual.
+- `t-notice--error`: usa `t-notice--danger`; se quita en v0.16.0. Mientras tanto se ve igual.
 
 ## v0.14.0
 
