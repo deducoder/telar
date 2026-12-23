@@ -95,6 +95,24 @@ describe('Field', () => {
 		expect([start?.matches('svg') ? 'icon' : text(start), text(end)].filter(Boolean).join()).toBe(inside);
 	});
 
+	it.each([
+		['text', null],
+		['email', 'email'],
+		['url', 'url'],
+		['tel', 'tel'],
+		['number', 'off'],
+		['money', 'off'],
+		['percent', 'off'],
+		['password', null],
+		['search', 'off']
+	])('asks the phone for what it has saved only where it helps, in %s, and the product can say another thing', (kind, filled) => {
+		draw({ type: kind });
+		expect(input().getAttribute('autocomplete')).toBe(filled);
+		unmount(mounted!);
+		draw({ type: kind, autocomplete: 'one-time-code' });
+		expect(input().getAttribute('autocomplete')).toBe('one-time-code');
+	});
+
 	it('takes the decimal keyboard when a number has decimals, and the whole one for a currency that has none', () => {
 		const state = draw({ type: 'number', decimals: 2 });
 		expect(input().getAttribute('inputmode')).toBe('decimal');
@@ -670,5 +688,63 @@ describe('the buttons of a Field are part of it', () => {
 		flushSync();
 		expect(wrong()).toBe('Lo más es 10.');
 		expect(input().value).toBe('11');
+	});
+});
+
+describe('Field of a form that is drawn after it', () => {
+	it('says its error and hides its password when that form is sent, and starts over when it is reset', () => {
+		draw({ type: 'password', value: 'mural', form: 'late', error: 'Usa 8 caracteres.' });
+		document.querySelector<HTMLButtonElement>('button.t-fieldbtn')!.click();
+		flushSync();
+		const form = document.createElement('form');
+		form.id = 'late';
+		document.body.append(form);
+		form.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }));
+		flushSync();
+		expect([input().type, text(document.querySelector('.t-help--error'))]).toEqual(['password', 'Usa 8 caracteres.']);
+		form.dispatchEvent(new Event('reset', { bubbles: true }));
+		flushSync();
+		expect(document.querySelector('.t-help--error')).toBeNull();
+	});
+
+	it('does not answer to another form', () => {
+		const other = document.body.appendChild(document.createElement('form'));
+		draw({ error: 'Escribe tu nombre.' });
+		other.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }));
+		flushSync();
+		expect(document.querySelector('.t-help--error')).toBeNull();
+	});
+});
+
+describe('Field of a number with maxlength', () => {
+	it('counts what the person writes, without the commas of the format', () => {
+		const state = draw({ type: 'number', maxlength: 5, count: (written: number, max: number) => `${written} de ${max}` });
+		type(...'123456');
+		expect(state.value).toBe(12345);
+		leave();
+		expect(input().value).toBe('12,345');
+		expect(text(document.querySelector('.t-field-foot > .t-help'))).toBe('5 de 5');
+		expect(input().hasAttribute('maxlength')).toBe(false);
+		input().focus();
+		input().value = '12,34';
+		input().dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'deleteContentBackward' }));
+		flushSync();
+		type('9');
+		expect(state.value).toBe(12349);
+	});
+});
+
+describe('the eye of a password', () => {
+	it('draws what it will do: an open eye while it is hidden, and a crossed one while it is seen', () => {
+		draw({ type: 'password', value: 'mural' });
+		/** How each drawing of Material Symbols starts: `visibility` and `visibility_off`. */
+		const drawn = () => {
+			const d = document.querySelector('.t-swap > svg:not(.is-out) > path')!.getAttribute('d')!;
+			return d.startsWith('M607.5-372.5Q660-425') ? 'open' : d.startsWith('m644-428') ? 'crossed' : d;
+		};
+		expect([input().type, drawn()]).toEqual(['password', 'open']);
+		document.querySelector<HTMLButtonElement>('.t-fieldbtn')!.click();
+		flushSync();
+		expect([input().type, drawn()]).toEqual(['text', 'crossed']);
 	});
 });

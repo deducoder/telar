@@ -21,6 +21,8 @@ export interface Read {
  * the format left they do not, since the digits around them are being changed.
  */
 export declare function readNumber(followed: string, currency: string): Read;
+/** How many characters of a number the person wrote: the commas and the zeros at the end that its format brings do not count. */
+export declare function lengthOf(text: string, currency: string): number;
 /** Why a field of a number cannot take what was written. */
 export type Why = 'format' | 'decimals' | 'min' | 'max';
 /** The decimals a number has, also when it is written with an exponent, like 1e-7. */

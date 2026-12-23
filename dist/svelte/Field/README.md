@@ -19,7 +19,7 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class`, `pref
 | `success` | `string` | | se quita al volver a escribir |
 | `submitted` | `boolean` | `false` | |
 | `decimals` | `number` | `0`; en `money`, los de su moneda | |
-| `min` | `number` | | con uno bajo cero, el campo acepta el signo menos |
+| `min` | `number` | | con uno bajo cero, el campo acepta el signo menos y abre el teclado completo |
 | `max` | `number` | | |
 | `invalidText` | `(why: 'format' \| 'decimals' \| 'min' \| 'max') => string` | | qué tiene de malo un número que el campo no puede tomar, dicho por el producto; gana sobre `error` |
 | `currency` | `string` | `'MXN'` | |
@@ -35,6 +35,8 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class`, `pref
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/form`: avisa que el formulario se envía o se reinicia
+- `shared/leave`: dice que se salió del campo al soltar lo que se presiona, para que el error no mueva un botón antes de su clic
 - `number`: el formato de un número y el signo y los decimales de una moneda
 - `FieldFrame`: el nombre, la ayuda, el contador y la respuesta
 
@@ -42,5 +44,5 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class`, `pref
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Field.svelte.test.ts` | el nombre, la ayuda, lo opcional, el contador lo que trae cada tipo y cómo se escribe, se lee, se envía y toma su formato un número, qué dice cuando no lo puede tomar, y su respuesta: cuándo sale, cuál gana y cuándo se va, y los botones de borrar y del ojo (jsdom) |
-| `tests/Field.browser.test.ts` | el espacio del prefijo y de la unidad, el botón de 44 y que un número no toma letras ni cambia con la rueda, y cómo entran y salen borrar y el ojo |
+| `tests/Field.svelte.test.ts` | el nombre, la ayuda, lo opcional, el contador, lo que trae cada tipo y cómo se escribe, se lee, se envía y toma su formato un número, qué dice cuando no lo puede tomar, y su respuesta: cuándo sale, cuál gana y cuándo se va, también cuando el producto vacía el campo, y los botones de borrar y del ojo (jsdom) |
+| `tests/Field.browser.test.ts` | el espacio del prefijo y de la unidad, el botón de 44 y que un número no toma letras, se pega y no cambia con la rueda ni las flechas; el cursor de una contraseña, el tono de cada respuesta, y cómo entran y salen borrar y el ojo |

@@ -17,8 +17,10 @@
 	import { flushSync, untrack } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import '../shared/hold.js';
+	import { onForm } from '../shared/form';
+	import { onLeft } from '../shared/leave';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
-	import { decimalsIn, decimalsOf, follow, goesIn, readNumber, signOf, writeNumber, type Why } from './number';
+	import { decimalsIn, decimalsOf, follow, goesIn, lengthOf, readNumber, signOf, writeNumber, type Why } from './number';
 
 	interface Props extends Omit<HTMLInputAttributes, 'value' | 'type' | 'class' | 'prefix' | 'min' | 'max'> {
 		/** What is written: it brings its keyboard, its format and what goes inside. */
@@ -105,6 +107,14 @@
 		held = problem;
 	}
 
+	/** Leaving the field says what is wrong, once nobody is pressing. */
+	let leaving: ReturnType<typeof onLeft> | undefined;
+	$effect(() => {
+		if (!input) return;
+		const mine = (leaving = onLeft(input, check));
+		return () => mine.stop();
+	});
+
 	/** A password that is seen; it hides again when it is sent. */
 	let visible = $state(false);
 	$effect.pre(() => {
@@ -131,25 +141,19 @@
 		input.focus();
 	}
 
-	$effect(() => {
-		const form = input?.form;
-		if (!form) return;
-		const again = () => {
-			left = false;
-			held = undefined;
-		};
-		const sending = () => {
-			check();
-			visible = false;
-		};
-		// Before the product hears it, whatever it does with the form
-		form.addEventListener('submit', sending, true);
-		form.addEventListener('reset', again);
-		return () => {
-			form.removeEventListener('submit', sending, true);
-			form.removeEventListener('reset', again);
-		};
-	});
+	$effect(() =>
+		onForm(input, {
+			sent() {
+				check();
+				visible = false;
+			},
+			reset() {
+				leaving?.forget();
+				left = false;
+				held = undefined;
+			}
+		})
+	);
 
 	const start = $derived(prefix ?? (type === 'money' ? signOf(currency) : undefined));
 	const drawing = $derived(start ? undefined : (icon ?? (type === 'search' ? SEARCH : undefined)));
@@ -185,16 +189,20 @@
 		given = value;
 		draft = undefined;
 		if (own === null || own === '') {
+			leaving?.forget();
 			left = false;
 			held = undefined;
 		}
 	});
 
+	/** A number over its `maxlength`, unless it is getting shorter: the browser would also count the commas of the format. */
+	const tooLong = (text: string) => rest.maxlength != null && lengthOf(text, currency) > Math.max(rest.maxlength, lengthOf(shown, currency));
+
 	function take(text: string) {
 		frame?.typed();
 		if (!numeric) return set(text === '' ? null : text);
 		// What the browser writes without asking, as when it fills a form: the field goes back to what it had
-		if (!goesIn(text, currency, negative)) return;
+		if (!goesIn(text, currency, negative) || tooLong(text)) return;
 		const before = editing ? (draft && draft.value === value ? draft.followed : shown) : '';
 		const followed = follow(before, text);
 		const { value: number, decimals } = readNumber(followed, currency);
@@ -205,7 +213,7 @@
 
 	/** Leaving the field writes the format of its number; what could not be read stays as it is, to be corrected. */
 	function leave() {
-		check();
+		leaving?.left();
 		if (own === null) return;
 		draft = undefined;
 	}
@@ -219,13 +227,15 @@
 	const stay = (event: MouseEvent) => event.preventDefault();
 
 	/** Refuses what a number is not written with before it goes in, so the cursor does not move. */
-	function ask(event: InputEvent) {
+	function ask(event: InputEvent & { currentTarget: HTMLInputElement }) {
 		if (!numeric || event.data === null) return;
-		if (!goesIn(event.data, currency, negative)) event.preventDefault();
+		const { value: text, selectionStart, selectionEnd } = event.currentTarget;
+		const next = text.slice(0, selectionStart ?? text.length) + event.data + text.slice(selectionEnd ?? text.length);
+		if (!goesIn(event.data, currency, negative) || tooLong(next)) event.preventDefault();
 	}
 </script>
 
-<FieldFrame bind:this={frame} {label} for={id} {optional} {help} count={count?.(shown.length, rest.maxlength ?? undefined)} error={wrong} {checking} {success}>
+<FieldFrame bind:this={frame} {label} for={id} {optional} {help} count={count?.(numeric ? lengthOf(shown, currency) : shown.length, rest.maxlength ?? undefined)} error={wrong} {checking} {success}>
 	{#snippet children({ answer, describedby })}
 		<div class={['t-affix t-affix--fit', button && 't-affix--end']} style:--pre={room(start, startWidth)} style:--suf={room(unit, endWidth)}>
 			{#if start}<span class="pre" use:measure={(width) => (startWidth = width)}>{start}</span>{:else if drawing}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={drawing} /></svg>{/if}
@@ -235,6 +245,7 @@
 				inputmode={numeric && !negative ? (places > 0 ? 'decimal' : 'numeric') : undefined}
 				{...rest}
 				name={numeric ? undefined : rest.name}
+				maxlength={numeric ? undefined : rest.maxlength}
 				{id}
 				class={['t-input', answer === 'error' && 'is-error', answer === 'success' && 'is-ok']}
 				aria-invalid={answer === 'error' ? 'true' : rest['aria-invalid']}

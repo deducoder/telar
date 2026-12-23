@@ -74,8 +74,8 @@
 .t-input.is-focus,.t-input:focus{border-color:var(--accent)}
 .t-input.is-error{border-color:var(--danger)}
 .t-input.is-ok{border-color:var(--success)}
-/* Field brings its own button to clear a search */
-.t-input[type=search]::-webkit-search-cancel-button{display:none}
+/* A search that brings its own button to clear it, as Field does, does not draw the one of the browser */
+.t-affix--end>.t-input[type=search]::-webkit-search-cancel-button{display:none}
 .t-help{display:flex;gap:6px;align-items:flex-start;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-help--error{color:var(--danger)}
 .t-help--info{color:var(--info)}

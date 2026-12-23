@@ -27,6 +27,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Field` con `decimals`, `min`, `max` e `invalidText`: un número con decimales de más, fuera de rango o que no se puede leer sale como error al salir del campo, con el texto del producto. Nunca se redondea.
 - `Field` con `error`, `checking`, `success` y `submitted`: su respuesta ocupa el lugar de la ayuda, con el símbolo y el tono de su estado, y un lector de pantalla la oye. Gana el error, luego lo que revisa y luego el éxito, que se quita al volver a escribir.
 - `Field` de búsqueda con un botón que borra lo escrito, y de contraseña con un ojo que la muestra y la oculta. La contraseña vuelve a ocultarse al enviar. `clearLabel`, `showLabel` y `hideLabel` cambian sus nombres.
+- `TextArea` con `label`, `help`, `optional`, `count`, `error`, `checking`, `success` y `submitted`, que se ven y funcionan como en `Field`.
 
 ### Changed
 
@@ -79,6 +80,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Toast.tone.error`: usa `tone.danger`, o sea `tone: 'danger'` en el mensaje; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `t-notice--ok`: usa `t-notice--success`; se quita en v0.16.0. Mientras tanto se ve igual.
 - `t-notice--error`: usa `t-notice--danger`; se quita en v0.16.0. Mientras tanto se ve igual.
+- `TextArea.invalid`: usa `error`; se quita en v0.16.0. `error` sale al salir del campo, al enviar su formulario o con `submitted`; `invalid` sale de inmediato.
 
 ## v0.14.0
 

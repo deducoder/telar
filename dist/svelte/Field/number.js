@@ -52,6 +52,11 @@ export function readNumber(followed, currency) {
     const kept = number <= Number.MAX_SAFE_INTEGER && number.toFixed(Math.min(100, decimalsIn(number))) === written;
     return { value: !kept ? null : signed === digits ? number : -number, decimals: cents.length };
 }
+/** How many characters of a number the person wrote: the commas and the zeros at the end that its format brings do not count. */
+export function lengthOf(text, currency) {
+    const plain = bare(text, currency).replaceAll(',', '');
+    return (plain.includes('.') ? plain.replace(/\.?0*$/, '') : plain).length;
+}
 /** The decimals a number has, also when it is written with an exponent, like 1e-7. */
 export function decimalsIn(value) {
     const [digits, exponent = '0'] = String(value).split('e');

@@ -63,6 +63,12 @@ export function readNumber(followed: string, currency: string): Read {
 	return { value: !kept ? null : signed === digits ? number : -number, decimals: cents.length };
 }
 
+/** How many characters of a number the person wrote: the commas and the zeros at the end that its format brings do not count. */
+export function lengthOf(text: string, currency: string): number {
+	const plain = bare(text, currency).replaceAll(',', '');
+	return (plain.includes('.') ? plain.replace(/\.?0*$/, '') : plain).length;
+}
+
 /** Why a field of a number cannot take what was written. */
 export type Why = 'format' | 'decimals' | 'min' | 'max';
 

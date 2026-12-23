@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture, behaviorThemes, type FixturePage } from '../tests/browser/harness';
 
@@ -42,11 +40,6 @@ describe('the answer of a field', () => {
 		} finally {
 			await page.close();
 		}
-	});
-
-	it('draws no button of the browser in a search, as Field brings its own', () => {
-		const css = readFileSync(fileURLToPath(new URL('./telar.css', import.meta.url)), 'utf8');
-		expect(css).toContain('.t-input[type=search]::-webkit-search-cancel-button{display:none}');
 	});
 });
 

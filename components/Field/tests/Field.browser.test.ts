@@ -26,12 +26,19 @@ describe('Field in a real browser', () => {
 			expect([button.width, button.height, field.right - button.right, button.top - field.top]).toEqual([44, 44, 4, 4]);
 			await page.raw.click('#code .t-fieldbtn');
 			expect(await page.raw.inputValue('#code input')).toBe('MURAL-28');
+			// The ones Field brings measure the same
+			await page.raw.fill('#search input', 'mural');
+			await page.raw.waitForFunction(() => document.querySelector('#search .t-fieldbtn')!.getAnimations().length === 0);
+			for (const id of ['#search', '#password']) {
+				const own = await page.rect(`${id} .t-fieldbtn`);
+				expect([own.width, own.height], id).toEqual([44, 44]);
+			}
 		} finally {
 			await page.close();
 		}
 	});
 
-	it('takes no letters from the keys nor from a paste, and does not change with the wheel', async () => {
+	it('takes no letters from the keys, and does not change with the wheel', async () => {
 		const page = await openFixture('FieldFixture');
 		try {
 			const field = page.raw.locator('#people input');
@@ -124,7 +131,106 @@ describe('Field in a real browser', () => {
 			expect(await page.raw.getAttribute('#half input', 'type')).toBe('text');
 			expect(await says()).toBe(0);
 			await page.raw.click('#search input');
+			// It is said after the release of the press
+			await page.raw.locator('#half .t-help--error').waitFor();
 			expect(await says()).toBe(1);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('draws only its own button to clear a search, and a search with no button keeps the one of the browser', async () => {
+		const page = await openFixture('FieldFixture');
+		try {
+			/** Presses where the browser draws its button: 16 wide, against the room the field leaves at its end. */
+			const press = async (selector: string) => {
+				const input = page.raw.locator(selector);
+				await input.click({ position: { x: 60, y: 26 } });
+				const box = await page.rect(selector);
+				const end = parseFloat((await page.style(selector, ['paddingRight'])).paddingRight);
+				await page.raw.mouse.click(box.right - 1 - end - 7, box.top + 26);
+				return input.inputValue();
+			};
+			await page.raw.fill('#search input', 'mural');
+			expect(await press('#search input')).toBe('mural');
+			expect(await press('#toolbar input')).toBe('');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([
+		['#transfer', '#amount', '80'],
+		['#off', '#part', '15']
+	])('does not change with the wheel nor the arrows an amount or a percentage (%s)', async (id, output, value) => {
+		const page = await openFixture('FieldFixture');
+		try {
+			await page.raw.click(`${id} input`);
+			await page.raw.mouse.wheel(0, 200);
+			await page.raw.mouse.wheel(0, -200);
+			for (const key of ['ArrowUp', 'ArrowUp', 'ArrowDown']) await page.raw.keyboard.press(key);
+			expect(await page.raw.textContent(output)).toBe(value);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('takes a pasted $1,250, and nothing of a paste with letters', async () => {
+		const page = await openFixture('FieldFixture');
+		try {
+			/** Copies a text from another field, and pastes it over what a field has. */
+			const paste = async (text: string, into: string) => {
+				await page.raw.fill('#code input', text);
+				await page.raw.press('#code input', 'ControlOrMeta+a');
+				await page.raw.press('#code input', 'ControlOrMeta+c');
+				await page.raw.press(into, 'ControlOrMeta+a');
+				await page.raw.press(into, 'ControlOrMeta+v');
+			};
+			await paste('$1,250', '#transfer input');
+			expect(await page.raw.textContent('#amount')).toBe('1250');
+			await paste('12 personas', '#people input');
+			expect([await page.raw.inputValue('#people input'), await page.raw.textContent('#value')]).toEqual(['12', '12']);
+			await paste('34', '#people input');
+			expect(await page.raw.textContent('#value')).toBe('34');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('keeps the cursor in its place when a password is shown and hidden', async () => {
+		const page = await openFixture('FieldFixture');
+		try {
+			const place = () => page.raw.locator('#password input').evaluate((one: HTMLInputElement) => [one.type, one.selectionStart, one.selectionEnd]);
+			await page.raw.click('#password input');
+			await page.raw.keyboard.press('Home');
+			for (let i = 0; i < 3; i++) await page.raw.keyboard.press('ArrowRight');
+			expect(await place()).toEqual(['password', 3, 3]);
+			await page.raw.click('#password .t-fieldbtn');
+			expect(await place()).toEqual(['text', 3, 3]);
+			await page.raw.click('#password .t-fieldbtn');
+			expect(await place()).toEqual(['password', 3, 3]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('draws each answer in the tone of its status, and the arc of what it checks turns', async () => {
+		const page = await openFixture('FieldFixture');
+		try {
+			await page.raw.click('#fail');
+			for (const [id, tone] of [['#password', '--danger'], ['#checking', '--info'], ['#success', '--success']]) {
+				const color = await page.raw.evaluate((name) => {
+					const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
+					probe.style.color = `var(${name})`;
+					const { color } = getComputedStyle(probe);
+					probe.remove();
+					return color;
+				}, tone);
+				expect((await page.style(`${id} [role="status"] .t-help`, ['color'])).color, id).toBe(color);
+				if (id !== '#checking') await page.raw.waitForFunction(([one, tone]) => getComputedStyle(document.querySelector(`${one} .t-input`)!).borderTopColor === tone, [id, color]);
+			}
+			const angle = () => page.raw.evaluate(() => document.querySelector('#checking .t-ico')!.getAnimations({ subtree: true }).map((one) => [(one as CSSAnimation).animationName, one.playState]));
+			expect(await angle()).toEqual([['t-spin', 'running']]);
 		} finally {
 			await page.close();
 		}
