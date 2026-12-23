@@ -15,6 +15,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-badge--info` y `t-statehead--info`: el tono de información, en azul, para algo que está pasando ahora.
 - `Notice` con `tone` `success` y `danger`, los mismos nombres de tono que un estado.
 - `Toast` con `tone` `success`, `danger` y `warning`. El de aviso es nuevo: dice que algo salió, pero hay que ponerle cuidado.
+- `telar-check` encuentra también los valores de un prop que se quitan, como `tone="ok"` en un `Notice` y `tone: 'ok'` en el mensaje de un `Toast`, con su archivo y su línea.
 - `t-notice--success` y `t-notice--danger`: los tonos de un aviso y de un toast que salió bien o que falló.
 - `t-notice--warning` en un toast (`t-toast`): pinta de aviso también su texto.
 
