@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import Notice from '../Notice.svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 import { STATUS_SYMBOLS } from '../../shared/status';
 
 let mounted: Record<string, unknown> | undefined;
@@ -38,6 +39,47 @@ describe('Notice with no action', () => {
 			expect(notice.querySelector('svg.t-ico')!.innerHTML).toContain(STATUS_SYMBOLS[status].shapes[0].d);
 		});
 	}
+});
+
+describe('the tones of a Notice', () => {
+	for (const [tone, status, role] of [['success', 'done', 'status'], ['danger', 'failed', 'alert']] as const) {
+		it(`${tone} is painted in its tone with the symbol of ${status}, as ${role === 'alert' ? 'an alert' : 'a status'}`, () => {
+			const notice = show({ tone, title: 'Texto' });
+			expect(notice.className).toBe(`t-notice t-notice--${tone}`);
+			expect(notice.getAttribute('role')).toBe(role);
+			expect(notice.querySelector('svg.t-ico path')!.getAttribute('d')).toBe(STATUS_SYMBOLS[status].shapes[0].d);
+		});
+	}
+});
+
+describe('the tones a Notice had before, deprecated', () => {
+	const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	const again = (props: Record<string, unknown>) => {
+		if (mounted) unmount(mounted);
+		return show(props);
+	};
+	beforeEach(() => {
+		forgetDeprecations();
+		warn.mockClear();
+	});
+	afterEach(() => {
+		mode.development = true;
+	});
+
+	for (const [tone, now] of [['ok', 'success'], ['error', 'danger']] as const) {
+		it(`${tone} looks as before and warns once in development that ${now} replaces it and when it is removed`, () => {
+			expect(show({ tone, title: 'Texto' }).className).toBe(`t-notice t-notice--${tone}`);
+			again({ tone, title: 'Texto' });
+			expect(warn.mock.calls).toEqual([[`Notice: \`tone.${tone}\` is deprecated, use \`tone.${now}\`; it is removed in v0.16.0.`]]);
+		});
+	}
+
+	it('does not warn in production, nor with the names of today', () => {
+		for (const tone of ['info', 'success', 'warning', 'danger']) again({ tone, title: 'Texto' });
+		mode.development = false;
+		for (const tone of ['ok', 'error']) again({ tone, title: 'Texto' });
+		expect(warn).not.toHaveBeenCalled();
+	});
 });
 
 describe('Notice that asks for attention', () => {
