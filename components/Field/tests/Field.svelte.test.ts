@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
 import { flushSync, mount, tick, unmount } from 'svelte';
+import { symbolMarkup, type Status } from '../../shared/status';
 import Field from '../Field.svelte';
 
 let mounted: Record<string, unknown> | undefined;
@@ -307,5 +308,115 @@ describe('Field with a number it cannot take', () => {
 		expect(cold.value).toBe(-5);
 		leave();
 		expect(wrong()).toEqual(RIGHT);
+	});
+});
+
+describe('the answer of a Field', () => {
+	const answer = () => {
+		const help = status().querySelector('.t-help');
+		return help ? { says: text(help), tone: help.className.replace('t-help', '').trim(), symbol: help.querySelector('svg.t-ico[aria-hidden="true"]')?.innerHTML } : null;
+	};
+	/** The symbol of a status as the browser writes it. */
+	const symbolOf = (one: Status) => {
+		const drawn = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+		drawn.innerHTML = symbolMarkup(one);
+		return drawn.innerHTML;
+	};
+	const send = (form: HTMLFormElement) => {
+		form.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }));
+		flushSync();
+	};
+
+	it('says what is badly written on leaving, never while it is typed', () => {
+		const state = draw({ type: 'email', error: 'Escribe un correo completo.' });
+		type(...'ana@');
+		expect(answer()).toBeNull();
+		leave();
+		expect(answer()!.says).toBe('Escribe un correo completo.');
+		expect([input().classList.contains('is-error'), input().getAttribute('aria-invalid')]).toEqual([true, 'true']);
+		state.error = undefined;
+		flushSync();
+		expect(answer()).toBeNull();
+		expect(input().hasAttribute('aria-invalid')).toBe(false);
+	});
+
+	it('says it when its form is sent, and what a number has wrong too', () => {
+		const form = document.body.appendChild(document.createElement('form'));
+		draw({ type: 'email', error: 'Escribe un correo completo.' }, form);
+		send(form);
+		expect(answer()!.says).toBe('Escribe un correo completo.');
+		unmount(mounted!);
+		draw({ type: 'number', max: 10, invalidText: () => 'Lo más es 10.' }, form);
+		type(...'11');
+		send(form);
+		expect(answer()!.says).toBe('Lo más es 10.');
+	});
+
+	it('says it when the browser does not send the form for this field', () => {
+		draw({ type: 'email', error: 'Escribe un correo completo.' });
+		input().dispatchEvent(new Event('invalid', { cancelable: true }));
+		flushSync();
+		expect(answer()!.says).toBe('Escribe un correo completo.');
+	});
+
+	it('says it with submitted, though nobody touched the field', () => {
+		const state = draw({ error: 'Escribe tu nombre.' });
+		expect(answer()).toBeNull();
+		state.submitted = true;
+		flushSync();
+		expect(answer()!.says).toBe('Escribe tu nombre.');
+		unmount(mounted!);
+		draw({ type: 'number', value: 11, max: 10, invalidText: () => 'Lo más es 10.', submitted: true });
+		expect(answer()!.says).toBe('Lo más es 10.');
+	});
+
+	it.each([
+		['error', 'failed', 't-help--error'],
+		['checking', 'running', 't-help--info'],
+		['success', 'done', 't-help--success']
+	] as const)('puts its %s in the place of the help, with the symbol and the tone of its status, where a screen reader hears it', (prop, one, tone) => {
+		const state = draw({ help: 'Viene en tu invitación.', submitted: true });
+		const region = status();
+		state[prop] = 'La respuesta';
+		flushSync();
+		expect(answer()).toEqual({ says: 'La respuesta', tone, symbol: symbolOf(one) });
+		expect(status()).toBe(region);
+		expect(document.querySelectorAll('.t-help')).toHaveLength(1);
+		expect(described()).toBe('La respuesta');
+	});
+
+	it('lets the error win, then what it checks and then the success', () => {
+		const state = draw({ error: 'Mal', checking: 'Revisando…', success: 'Bien', submitted: true });
+		expect(answer()!.says).toBe('Mal');
+		state.error = undefined;
+		flushSync();
+		expect(answer()!.says).toBe('Revisando…');
+		expect(input().classList.contains('is-ok')).toBe(false);
+		state.checking = undefined;
+		flushSync();
+		expect(answer()!.says).toBe('Bien');
+		expect(input().classList.contains('is-ok')).toBe(true);
+	});
+
+	it('drops the success when it is typed in again, until it is checked once more', () => {
+		const state = draw({ help: 'Viene en tu invitación.', success: 'Tienes 10 %.' });
+		expect(answer()!.says).toBe('Tienes 10 %.');
+		type('X');
+		expect(answer()!.says).toBe('Viene en tu invitación.');
+		expect(input().classList.contains('is-ok')).toBe(false);
+		state.checking = 'Revisando…';
+		flushSync();
+		state.checking = undefined;
+		flushSync();
+		expect(answer()!.says).toBe('Tienes 10 %.');
+	});
+
+	it('turns the symbol of what it checks, and no other', () => {
+		const state = draw({ checking: 'Revisando…' });
+		expect(status().querySelector('svg')!.classList.contains('t-ico--running')).toBe(true);
+		state.checking = undefined;
+		state.success = 'Bien';
+		flushSync();
+		expect(status().querySelector('svg')!.classList.contains('t-ico--running')).toBe(false);
 	});
 });

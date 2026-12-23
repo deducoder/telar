@@ -12,6 +12,8 @@ Base de los campos: lo que va arriba y abajo de un control (su nombre, si es opc
 | `help` | `string` | | |
 | `count` | `string` | | |
 | `error` | `string \| boolean` | | con `true` solo el control dibuja su borde |
+| `checking` | `string` | | |
+| `success` | `string` | | se quita cuando el control avisa con `typed()` que la persona lo cambió |
 
 ## Snippets
 

@@ -15,6 +15,14 @@ declare function $$render<T extends FieldType = 'text'>(): {
         optional?: string;
         /** How many characters it has, in the words of the product, from how many are written and its `maxlength`. */
         count?: (written: number, max: number | undefined) => string;
+        /** What is wrong, in the words of the product. It shows after leaving the field or when its form is sent. */
+        error?: string;
+        /** What it is doing while the product checks what was written: `Revisando el código…`. */
+        checking?: string;
+        /** What the product found when it checked, only when the person could not know. It goes when the field is typed in again. */
+        success?: string;
+        /** The product sets it when the form is sent, so the error shows even if nobody touched the field. */
+        submitted?: boolean;
         /** How many decimals a number, an amount or a percentage takes. An amount takes the ones of its currency. */
         decimals?: number;
         /** The least and the most a number can be. Under zero, the field takes the minus sign. */

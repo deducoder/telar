@@ -470,6 +470,8 @@ En `number`, `money` y `percent`, `value` es un número (15 es 15 %) y el campo 
 
 Un número con más decimales de los que admite (`decimals`), fuera de `min` o `max`, o que no se puede leer, nunca se redondea ni se cambia: al salir, el campo lo dice como error. El texto lo da el producto con `invalidText`, que recibe la razón (`format`, `decimals`, `min` o `max`), y gana sobre `error`. Mientras tanto `value` trae el número como se escribió. El signo menos solo se acepta con un `min` bajo cero.
 
+Lo que responde lo escribe el producto y ocupa el lugar de la ayuda, con el símbolo y el tono de su estado; un lector de pantalla lo oye. Si hay varias respuestas, gana `error`, luego `checking` («Revisando el código…», con el símbolo «En curso» girando) y luego `success`. El error sale al salir del campo, al enviar su formulario o con `submitted`, que el producto activa al enviar. El éxito es solo para lo que se comprobó y la persona no podía saber, como un código que sirve: un campo bien llenado no se pone verde. Se quita al volver a escribir, hasta que el producto revise otra vez.
+
 ### FieldFrame
 
 ```js

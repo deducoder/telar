@@ -23,8 +23,14 @@ interface Props {
     count?: string;
     /** What is wrong, in the words of the product. With `true` the control only draws its border, and the product says it. */
     error?: string | boolean;
+    /** What it is doing while it checks what was written. */
+    checking?: string;
+    /** What it found when it checked, and the person could not know. */
+    success?: string;
     children: Snippet<[Framed]>;
 }
-declare const FieldFrame: import("svelte").Component<Props, {}, "">;
+declare const FieldFrame: import("svelte").Component<Props, {
+    typed: () => void;
+}, "">;
 type FieldFrame = ReturnType<typeof FieldFrame>;
 export default FieldFrame;

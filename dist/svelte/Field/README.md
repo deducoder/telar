@@ -14,6 +14,10 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class`, `pref
 | `help` | `string` | | |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
 | `count` | `(written: number, max: number \| undefined) => string` | | cuántos caracteres van, a partir de los escritos y de `maxlength` |
+| `error` | `string` | | sale al salir del campo o al enviar su formulario |
+| `checking` | `string` | | |
+| `success` | `string` | | se quita al volver a escribir |
+| `submitted` | `boolean` | `false` | |
 | `decimals` | `number` | `0`; en `money`, los de su moneda | |
 | `min` | `number` | | con uno bajo cero, el campo acepta el signo menos |
 | `max` | `number` | | |
@@ -35,5 +39,5 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class`, `pref
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Field.svelte.test.ts` | el nombre, la ayuda, lo opcional, el contador lo que trae cada tipo y cómo se escribe, se lee, se envía y toma su formato un número, y qué dice cuando no lo puede tomar (jsdom) |
+| `tests/Field.svelte.test.ts` | el nombre, la ayuda, lo opcional, el contador lo que trae cada tipo y cómo se escribe, se lee, se envía y toma su formato un número, qué dice cuando no lo puede tomar, y su respuesta: cuándo sale, cuál gana y cuándo se va (jsdom) |
 | `tests/Field.browser.test.ts` | el espacio del prefijo y de la unidad, el botón de 44 y que un número no toma letras ni cambia con la rueda |

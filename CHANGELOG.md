@@ -25,6 +25,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Field` con `type`: `text`, `email`, `url`, `tel`, `number`, `money`, `percent`, `password` o `search`. Cada uno trae su teclado y lo que va dentro, como el signo de la moneda (`currency`, `showCurrency`). Al inicio lleva un ícono (`icon`) o un prefijo (`prefix`), con el espacio que pide su ancho; al final, una unidad (`suffix`) o un solo botón (`action`).
 - `Field` de un número, un monto o un porcentaje: su `value` es un número, no acepta letras ni cambia con la rueda del mouse, y se puede pegar «$1,250». Su formato se pone al salir del campo, nunca mientras se escribe. El formulario recibe el número sin formato.
 - `Field` con `decimals`, `min`, `max` e `invalidText`: un número con decimales de más, fuera de rango o que no se puede leer sale como error al salir del campo, con el texto del producto. Nunca se redondea.
+- `Field` con `error`, `checking`, `success` y `submitted`: su respuesta ocupa el lugar de la ayuda, con el símbolo y el tono de su estado, y un lector de pantalla la oye. Gana el error, luego lo que revisa y luego el éxito, que se quita al volver a escribir.
 
 ### Changed
 

@@ -25,6 +25,14 @@
 		optional?: string;
 		/** How many characters it has, in the words of the product, from how many are written and its `maxlength`. */
 		count?: (written: number, max: number | undefined) => string;
+		/** What is wrong, in the words of the product. It shows after leaving the field or when its form is sent. */
+		error?: string;
+		/** What it is doing while the product checks what was written: `Revisando el código…`. */
+		checking?: string;
+		/** What the product found when it checked, only when the person could not know. It goes when the field is typed in again. */
+		success?: string;
+		/** The product sets it when the form is sent, so the error shows even if nobody touched the field. */
+		submitted?: boolean;
 		/** How many decimals a number, an amount or a percentage takes. An amount takes the ones of its currency. */
 		decimals?: number;
 		/** The least and the most a number can be. Under zero, the field takes the minus sign. */
@@ -46,7 +54,7 @@
 		action?: { icon: string; label: string; onclick: () => void };
 	}
 
-	let { type = 'text' as T, value = $bindable(null), label, help, optional, count, decimals, min, max, invalidText, currency = 'MXN', showCurrency = false, icon, prefix, suffix, action, ...rest }: Props = $props();
+	let { type = 'text' as T, value = $bindable(null), label, help, optional, count, error, checking, success, submitted = false, decimals, min, max, invalidText, currency = 'MXN', showCurrency = false, icon, prefix, suffix, action, ...rest }: Props = $props();
 
 	const uid = $props.id();
 	const id = $derived(rest.id ?? uid);
@@ -71,7 +79,35 @@
 	});
 	/** The problem the field had when it was left: it is said until it is corrected, and another one waits until the field is left again. */
 	let held = $state.raw<Why>();
-	const said = $derived(held === problem ? problem : undefined);
+	/** The field was left, or its form was sent. */
+	let left = $state(false);
+	const said = $derived(submitted || held === problem ? problem : undefined);
+	const wrong = $derived(said ? (invalidText?.(said) ?? true) : left || submitted ? error : undefined);
+
+	let input = $state<HTMLInputElement>();
+	let frame = $state<ReturnType<typeof FieldFrame>>();
+
+	/** From here the field says what is wrong with what is written. */
+	function check() {
+		left = true;
+		held = problem;
+	}
+
+	$effect(() => {
+		const form = input?.form;
+		if (!form) return;
+		const again = () => {
+			left = false;
+			held = undefined;
+		};
+		// Before the product hears it, whatever it does with the form
+		form.addEventListener('submit', check, true);
+		form.addEventListener('reset', again);
+		return () => {
+			form.removeEventListener('submit', check, true);
+			form.removeEventListener('reset', again);
+		};
+	});
 
 	const start = $derived(prefix ?? (type === 'money' ? signOf(currency) : undefined));
 	const drawing = $derived(start ? undefined : (icon ?? (type === 'search' ? SEARCH : undefined)));
@@ -95,6 +131,7 @@
 	const set = (next: number | string | null) => (value = next as typeof value);
 
 	function take(text: string) {
+		frame?.typed();
 		if (!numeric) return set(text === '' ? null : text);
 		// What the browser writes without asking, as when it fills a form: the field goes back to what it had
 		if (!goesIn(text, currency, negative)) return;
@@ -107,7 +144,7 @@
 
 	/** Leaving the field writes the format of its number; what could not be read stays as it is, to be corrected. */
 	function leave() {
-		held = problem;
+		check();
 		if (value == null) return;
 		draft = undefined;
 		comma = false;
@@ -121,7 +158,7 @@
 	}
 </script>
 
-<FieldFrame {label} for={id} {optional} {help} count={count?.(shown.length, rest.maxlength ?? undefined)} error={said && (invalidText?.(said) ?? true)}>
+<FieldFrame bind:this={frame} {label} for={id} {optional} {help} count={count?.(shown.length, rest.maxlength ?? undefined)} error={wrong} {checking} {success}>
 	{#snippet children({ answer, describedby })}
 		<div class={['t-affix t-affix--fit', action && 't-affix--end']} style:--pre={room(start, startWidth)} style:--suf={room(unit, endWidth)}>
 			{#if start}<span class="pre" use:measure={(width) => (startWidth = width)}>{start}</span>{:else if drawing}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={drawing} /></svg>{/if}
@@ -131,21 +168,26 @@
 				{...rest}
 				name={numeric ? undefined : rest.name}
 				{id}
-				class={['t-input', answer === 'error' && 'is-error']}
+				class={['t-input', answer === 'error' && 'is-error', answer === 'success' && 'is-ok']}
 				aria-invalid={answer === 'error' ? 'true' : rest['aria-invalid']}
 				type={numeric ? 'text' : type}
+				bind:this={input}
 				bind:value={() => shown, take}
 				onbeforeinput={(event) => {
 					ask(event);
 					rest.onbeforeinput?.(event);
 				}}
 				onchange={(event) => {
-					held = problem;
+					check();
 					rest.onchange?.(event);
 				}}
 				onblur={(event) => {
 					leave();
 					rest.onblur?.(event);
+				}}
+				oninvalid={(event) => {
+					check();
+					rest.oninvalid?.(event);
 				}}
 				aria-describedby={[describedby, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
 			/>
