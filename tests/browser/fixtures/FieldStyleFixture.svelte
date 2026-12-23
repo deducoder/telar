@@ -32,6 +32,7 @@
 	<div class="t-affix t-affix--fit" id="money" style="--pre:10px"><span class="pre" style="width:10px">$</span><input class="t-input" value="80.00" aria-label="Monto" /></div>
 	<div class="t-affix t-affix--fit" id="phone" style="--pre:30px"><span class="pre" style="width:30px">+52</span><input class="t-input" value="55 1234 5678" aria-label="Teléfono" /></div>
 	<div class="t-affix t-affix--fit" id="usd" style="--pre:10px;--suf:34px"><span class="pre">$</span><input class="t-input" value="80.00" aria-label="Transferencia" /><span class="suf" style="width:34px">USD</span></div>
+	<div class="t-affix t-affix--fit" id="plain"><input class="t-input" value="Ana" aria-label="Nombre" /></div>
 	<div class="t-affix t-affix--end">
 		<input id="search" class="t-input" type="search" value="mural" aria-label="Buscar" />
 		<button type="button" id="clear" class={['t-fieldbtn', gone && 'is-out']} aria-label="Borrar">{@render symbol('failed')}</button>

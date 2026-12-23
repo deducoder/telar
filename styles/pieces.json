@@ -4,6 +4,7 @@
 	"t-add": "public",
 	"t-affix": "public",
 	"t-affix--end": "public",
+	"t-affix--fit": "internal",
 	"t-app": "public",
 	"t-app-nav": "public",
 	"t-app-panel": "public",

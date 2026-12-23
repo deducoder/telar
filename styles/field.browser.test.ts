@@ -49,3 +49,18 @@ describe('the answer of a field', () => {
 		expect(css).toContain('.t-input[type=search]::-webkit-search-cancel-button{display:none}');
 	});
 });
+
+describe('what goes at the start and at the end of a field', () => {
+	it('leaves 12 between a wide prefix or unit and what is typed, a sign keeps the 44 of an icon, and nothing takes no room', async () => {
+		const page = await openFixture('FieldStyleFixture');
+		try {
+			const padding = (id: string) => page.style(`${id} .t-input`, ['paddingLeft', 'paddingRight']);
+			expect(await padding('#plain')).toEqual({ paddingLeft: '16px', paddingRight: '16px' });
+			expect(await padding('#money')).toEqual({ paddingLeft: '44px', paddingRight: '16px' });
+			expect(await padding('#phone')).toEqual({ paddingLeft: '58px', paddingRight: '16px' });
+			expect(await padding('#usd')).toEqual({ paddingLeft: '44px', paddingRight: '62px' });
+		} finally {
+			await page.close();
+		}
+	});
+});
