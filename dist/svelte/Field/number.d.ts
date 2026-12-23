@@ -10,3 +10,5 @@ export declare const goesIn: (text: string, currency: string) => boolean;
  * the digits around it are being changed.
  */
 export declare function readNumber(text: string, currency: string, commaWritten?: boolean): number | null | undefined;
+/** A number with its commas, and with the decimals of its currency when it is an amount. It never rounds: a number with more decimals shows them. */
+export declare function writeNumber(value: number, decimals: number, filled: boolean): string;

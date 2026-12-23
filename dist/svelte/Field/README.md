@@ -32,5 +32,5 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class`, `pref
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Field.svelte.test.ts` | el nombre, la ayuda, lo opcional, el contador lo que trae cada tipo y cómo se escribe, se lee y se envía un número (jsdom) |
+| `tests/Field.svelte.test.ts` | el nombre, la ayuda, lo opcional, el contador lo que trae cada tipo y cómo se escribe, se lee, se envía y toma su formato un número (jsdom) |
 | `tests/Field.browser.test.ts` | el espacio del prefijo y de la unidad, el botón de 44 y que un número no toma letras ni cambia con la rueda |

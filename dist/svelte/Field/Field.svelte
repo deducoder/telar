@@ -12,7 +12,7 @@
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import '../shared/hold.js';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
-	import { decimalsOf, goesIn, readNumber, signOf } from './number';
+	import { decimalsOf, goesIn, readNumber, signOf, writeNumber } from './number';
 
 	interface Props extends Omit<HTMLInputAttributes, 'value' | 'type' | 'class' | 'prefix' | 'min' | 'max'> {
 		/** What is written: it brings its keyboard, its format and what goes inside. */
@@ -52,7 +52,7 @@
 	let draft = $state.raw<{ text: string; value: number | null }>();
 	/** The person wrote a comma, which then has to be in the place of the thousands. */
 	let comma = false;
-	const shown = $derived(draft && draft.value === value ? draft.text : String(value ?? ''));
+	const shown = $derived(draft && draft.value === value ? draft.text : typeof value === 'number' ? writeNumber(value, places, type === 'money') : (value ?? ''));
 	/** What its form sends: the number without its format or, when it cannot be read, what was written, so it does not arrive as an empty field. */
 	const sent = $derived(draft && draft.value === value && draft.value === null ? draft.text : String(value ?? ''));
 
@@ -87,6 +87,13 @@
 		set(number);
 	}
 
+	/** Leaving the field writes the format of its number; what could not be read stays as it is, to be corrected. */
+	function leave() {
+		if (value == null) return;
+		draft = undefined;
+		comma = false;
+	}
+
 	/** Refuses what a number is not written with before it goes in, so the cursor does not move. */
 	function ask(event: InputEvent) {
 		if (!numeric || event.data === null) return;
@@ -111,6 +118,10 @@
 				onbeforeinput={(event) => {
 					ask(event);
 					rest.onbeforeinput?.(event);
+				}}
+				onblur={(event) => {
+					leave();
+					rest.onblur?.(event);
 				}}
 				aria-describedby={[describedby, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
 			/>

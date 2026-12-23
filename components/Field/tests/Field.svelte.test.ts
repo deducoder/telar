@@ -208,4 +208,43 @@ describe('Field of a number, an amount or a percentage', () => {
 		expect(input().value).toBe('');
 		expect(state.value).toBeNull();
 	});
+
+	it.each([
+		['number', '12500', '12,500'],
+		['money', '1250.5', '1,250.50'],
+		['percent', '1500', '1,500']
+	])('writes the format of a %s on leaving, and never while it is typed', (kind, typed, written) => {
+		draw({ type: kind });
+		type(...typed);
+		expect(input().value).toBe(typed);
+		leave();
+		expect(input().value).toBe(written);
+		type('5');
+		expect(input().value).toBe(`${written}5`);
+	});
+
+	it('reads the digits changed inside a format that is still there', () => {
+		const state = draw({ type: 'number', value: 1250 });
+		expect(input().value).toBe('1,250');
+		input().focus();
+		input().value = '1,25';
+		input().dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'deleteContentBackward' }));
+		flushSync();
+		expect(state.value).toBe(125);
+		leave();
+		expect(input().value).toBe('125');
+	});
+
+	it('does not write the format when Enter confirms it, as the person is still in the field', () => {
+		draw({ type: 'number' });
+		type(...'12500');
+		input().dispatchEvent(new Event('change', { bubbles: true }));
+		flushSync();
+		expect(input().value).toBe('12500');
+	});
+
+	it('shows a number of the product with all its decimals, without rounding it', () => {
+		draw({ type: 'money', value: 1012.345 });
+		expect(input().value).toBe('1,012.345');
+	});
 });

@@ -28,3 +28,8 @@ export function readNumber(text, currency, commaWritten = true) {
     // Past this a number loses its last digits
     return number > Number.MAX_SAFE_INTEGER ? undefined : number;
 }
+/** A number with its commas, and with the decimals of its currency when it is an amount. It never rounds: a number with more decimals shows them. */
+export function writeNumber(value, decimals, filled) {
+    const own = Math.min(20, String(value).split('.')[1]?.length ?? 0);
+    return new Intl.NumberFormat(LOCALE, { minimumFractionDigits: filled ? decimals : 0, maximumFractionDigits: Math.max(own, filled ? decimals : 0) }).format(value);
+}
