@@ -778,6 +778,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-badge>.t-ico{width:16px;height:16px;margin-left:-3px}
 .t-badge:has(>.t-ico){gap:4px}
 .t-badge--success{background:color-mix(in srgb,var(--success) 12%,var(--surface));color:var(--success)}
+.t-badge--info{background:color-mix(in srgb,var(--info) 12%,var(--surface));color:var(--info)}
 .t-badge--warning{background:color-mix(in srgb,var(--warning) 12%,var(--surface));color:var(--warning)}
 .t-badge--danger{background:color-mix(in srgb,var(--danger) 12%,var(--surface));color:var(--danger)}
 .t-badge--muted{color:var(--text-muted)}
@@ -1102,6 +1103,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-statehead>.ico>.t-ico{width:24px;height:24px}
 /* A status screen in the tone of its status: the circle takes the symbol and the tone of its badge, so the person knows at a glance whether it waits, needs something, went well or failed */
 .t-statehead--muted>.ico{background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text-muted)}
+.t-statehead--info>.ico{background:color-mix(in srgb,var(--info) 12%,transparent);color:var(--info)}
 .t-statehead--warning>.ico{background:color-mix(in srgb,var(--warning) 12%,transparent);color:var(--warning)}
 .t-statehead--success>.ico{background:color-mix(in srgb,var(--success) 12%,transparent);color:var(--success)}
 .t-statehead--danger>.ico{background:color-mix(in srgb,var(--danger) 12%,transparent);color:var(--danger)}
