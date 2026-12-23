@@ -36,9 +36,38 @@ export async function readSvelte(source) {
 }
 
 /**
- * Each prop passed to a component of Telar, as `Component.prop` with its line.
+ * A file of code read with the same parser, as the script of a page with nothing else.
+ * @param {string} source
+ * @param {boolean} typed
+ * @returns It throws when the file cannot be read.
+ */
+export const readCode = (source, typed) => readSvelte(`<script${typed ? ' lang="ts"' : ''}>${source.replace(/^#!/, '//').replaceAll('</script', '<\\/script')}\n</script>`);
+
+/** What only adds a type to an expression, or parentheses to a type. */
+const WRAPPED = new Set(['TSAsExpression', 'TSSatisfiesExpression', 'TSNonNullExpression', 'TSTypeAssertion', 'TSParenthesizedType', 'ParenthesizedExpression']);
+
+/**
+ * The texts an expression can give, or a type can be: itself, either side of a condition or each one of a union. What it
+ * only compares, or gives to a function, is not one.
+ */
+function textsOf(node) {
+	if (node?.type === 'Literal') return typeof node.value === 'string' ? [node.value] : [];
+	if (node?.type === 'TemplateLiteral') return node.expressions.length ? [] : [node.quasis[0].value.cooked];
+	if (node?.type === 'TSLiteralType') return textsOf(node.literal);
+	if (node?.type === 'TSUnionType') return node.types.flatMap(textsOf);
+	if (WRAPPED.has(node?.type)) return textsOf(node.expression ?? node.typeAnnotation);
+	if (node?.type === 'ConditionalExpression') return [...textsOf(node.consequent), ...textsOf(node.alternate)];
+	if (node?.type === 'LogicalExpression') return [...textsOf(node.left), ...textsOf(node.right)];
+	return [];
+}
+
+/** The texts written in the value of an attribute: `tone="ok"`, `tone={'ok'}` and `tone={done ? 'ok' : 'info'}`. */
+const valuesOf = ({ value }) => (value === true || !value ? [] : [value].flat().flatMap((part) => (part.type === 'Text' ? [part.data] : textsOf(part.expression))));
+
+/**
+ * Each prop passed to a component of Telar, as `Component.prop` with its line and the texts it is given.
  * @param {Svelte} svelte
- * @returns {{ name: string, line: number }[]}
+ * @returns {{ name: string, line: number, values?: string[] }[]}
  */
 export function passedProps({ ast, imported, lineOf }) {
 	const passed = [];
@@ -48,7 +77,7 @@ export function passedProps({ ast, imported, lineOf }) {
 		if (!imported.has(local)) return;
 		const component = imported.get(local);
 		for (const attribute of node.attributes) {
-			if (attribute.type === 'Attribute' || attribute.type === 'BindDirective') passed.push({ name: `${component}.${attribute.name}`, line: lineOf(attribute) });
+			if (attribute.type === 'Attribute' || attribute.type === 'BindDirective') passed.push({ name: `${component}.${attribute.name}`, line: lineOf(attribute), values: attribute.type === 'Attribute' ? valuesOf(attribute) : [] });
 		}
 		const content = node.fragment.nodes.find((child) => child.type !== 'SnippetBlock' && child.type !== 'Comment' && !(child.type === 'Text' && !child.data.trim()));
 		if (content) passed.push({ name: `${component}.children`, line: lineOf(content) });
@@ -57,6 +86,27 @@ export function passedProps({ ast, imported, lineOf }) {
 		}
 	});
 	return passed;
+}
+
+const keyOf = ({ computed, key }) => (computed ? undefined : (key?.name ?? key?.value));
+
+/**
+ * The texts given to a field of each message: of an object with that field and a `text` of its own, or of its type. Nothing
+ * in it says which component it is for.
+ * @param {Svelte} svelte
+ * @param {string} field
+ * @returns {{ value: string, line: number }[]}
+ */
+export function messageValues({ ast, lineOf }, field) {
+	const found = [];
+	walk([ast.module, ast.instance, ast.fragment], (node) => {
+		const parts = node.type === 'ObjectExpression' ? node.properties : node.type === 'TSTypeLiteral' ? node.members : node.type === 'TSInterfaceBody' ? node.body : [];
+		const given = parts.find((one) => keyOf(one) === field);
+		if (!given || !parts.some((one) => keyOf(one) === 'text')) return;
+		const texts = textsOf(node.type === 'ObjectExpression' ? given.value : given.typeAnnotation?.typeAnnotation);
+		for (const value of new Set(texts)) found.push({ value, line: lineOf(given) });
+	});
+	return found;
 }
 
 /** @typedef {Awaited<ReturnType<typeof readSvelte>>} Svelte */

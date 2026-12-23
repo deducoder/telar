@@ -219,7 +219,7 @@ describe('telar-check finds the undo of a toast, removed in v0.13.0', () => {
 		const uses = await found(
 			{
 				'src/a.svelte':
-					"<script>\n\tlet toast = $state(null);\n\tconst undo = () => (toast = { id: 1, tone: 'ok', text: 'Quitado', undoLabel: 'Deshacer', onundo: () => { back(); } });\n\tconst other = () => {\n\t\ttoast = {\n\t\t\tid: 2,\n\t\t\ttone: 'info',\n\t\t\ttext: 'Archivado',\n\t\t\tonundo: restore\n\t\t};\n\t};\n</script>\n<RemovedPlace name=\"Uno\" undoLabel=\"Deshacer\" undoName=\"Deshacer quitar Uno\" removedLabel=\"Quitado\" onundo={restore} />\n"
+					"<script>\n\tlet toast = $state(null);\n\tconst undo = () => (toast = { id: 1, tone: 'success', text: 'Quitado', undoLabel: 'Deshacer', onundo: () => { back(); } });\n\tconst other = () => {\n\t\ttoast = {\n\t\t\tid: 2,\n\t\t\ttone: 'info',\n\t\t\ttext: 'Archivado',\n\t\t\tonundo: restore\n\t\t};\n\t};\n</script>\n<RemovedPlace name=\"Uno\" undoLabel=\"Deshacer\" undoName=\"Deshacer quitar Uno\" removedLabel=\"Quitado\" onundo={restore} />\n"
 			},
 			telar()
 		);
@@ -236,5 +236,92 @@ describe('telar-check finds the undo of a toast, removed in v0.13.0', () => {
 			telar()
 		);
 		expect(uses.map((use) => use.split(' ').slice(0, 2).join(' '))).toEqual(['tests/a.test.ts:4 ToastHelper.action', 'tests/a.test.ts:5 ToastHelper.action']);
+	});
+});
+
+describe('telar-check finds the names that the tones of a notice and a toast had, deprecated in v0.15.0', () => {
+	const telar = () => loadNames(join(import.meta.dirname, '..'));
+	const script = "<script>\n\timport Notice from 'telar/components/Notice.svelte';\n</script>\n";
+
+	it('finds ok and error in the tone of a Notice, written or chosen, with its line, and says what to use', async () => {
+		const page = `${script}<Notice tone="ok" title="x" />\n<Notice\n\ttitle="x"\n\ttone={'error'} />\n<Notice tone={done ? 'ok' : 'info'} title="x" />\n`;
+		expect(await found({ 'src/a.svelte': page }, telar())).toEqual([
+			'src/a.svelte:4 Notice.tone.ok is deprecated and removed in v0.16.0: use tone.success',
+			'src/a.svelte:7 Notice.tone.error is deprecated and removed in v0.16.0: use tone.danger',
+			'src/a.svelte:8 Notice.tone.ok is deprecated and removed in v0.16.0: use tone.success'
+		]);
+	});
+
+	it('finds them in the message of a toast and in its type, in any file of code', async () => {
+		const code = "let toast: { id: number; tone: 'ok' | 'info'; text: string } | null = null;\ntoast = { id: 1, tone: 'ok', text: 'Guardado' };\ntoast = {\n\tid: 2,\n\ttone: failed ? \"error\" : 'info',\n\ttext\n};\n";
+		expect(await found({ 'src/toast.ts': code }, telar())).toEqual([
+			'src/toast.ts:1 Toast.tone.ok is deprecated and removed in v0.16.0: use tone.success',
+			'src/toast.ts:2 Toast.tone.ok is deprecated and removed in v0.16.0: use tone.success',
+			'src/toast.ts:5 Toast.tone.error is deprecated and removed in v0.16.0: use tone.danger'
+		]);
+	});
+
+	it('does not take for them the names of today, a value that is only compared, nor an ok of something else', async () => {
+		const page = `${script}<Notice tone="success" title="ok" />\n<Notice tone={state === 'ok' ? 'success' : 'danger'} title="x" />\n<Meter tone="ok" />\n`;
+		const code = "const toast = { id: 1, tone: state === 'error' ? 'danger' : 'success', text: 'ok' };\nconst row = { tone: 'ok', size: 2 };\nconst answer = { status: 'ok', text: 'x' };\n";
+		expect(await found({ 'src/a.svelte': page, 'src/b.ts': code }, telar())).toEqual([]);
+	});
+
+	const toast = (name: string, line = 1) => `src/a.ts:${line} Toast.tone.${name} is deprecated and removed in v0.16.0: use tone.${name === 'ok' ? 'success' : 'danger'}`;
+
+	it('does not take for the tone of a toast a value that is compared from the left', async () => {
+		expect(await found({ 'src/a.ts': "show({ id: 1, tone: 'ok' === state ? 'success' : 'danger', text });\n" }, telar())).toEqual([]);
+	});
+
+	it('does not take for the tone of a toast a value that is only asked for in a list or given to a function', async () => {
+		expect(await found({ 'src/a.ts': "show({ id: 1, tone: ['ok'].includes(state) ? 'success' : 'danger', text });\nshow({ id: 2, tone: toneOf('error'), text });\n" }, telar())).toEqual([]);
+	});
+
+	it('does not take the end of a condition named tone for the tone of a toast', async () => {
+		expect(await found({ 'src/a.ts': "show({ id: 1, tone: tone ? tone : 'info', text: tone ? tone : 'ok' });\n" }, telar())).toEqual([]);
+	});
+
+	it('finds the tone of a toast after a condition that has commas, braces or strings of its own', async () => {
+		const code = "show({ id: 1, tone: saved(a, b) ? 'ok' : 'info', text });\nshow({ id: 2, tone: same({ a, b }) ? 'info' : 'error', text: 'a }' });\n";
+		expect(await found({ 'src/a.ts': code }, telar())).toEqual([toast('ok'), toast('error', 2)]);
+	});
+
+	it('finds the tone of a toast with its key between quotes', async () => {
+		expect(await found({ 'src/a.ts': "show({ 'id': 1, 'tone': 'ok', 'text': 'Guardado' });\n" }, telar())).toEqual([toast('ok')]);
+	});
+
+	it('finds the tone of a toast written with a type, as a template or in the type of a message', async () => {
+		const code = "show({ id: 1, tone: 'ok' as const, text });\nshow({ id: 2, tone: `error`, text });\ninterface Message {\n\ttone?: 'info' | 'ok';\n\ttext: string;\n}\n";
+		expect(await found({ 'src/a.ts': code }, telar())).toEqual([toast('ok'), toast('error', 2), toast('ok', 4)]);
+	});
+
+	it('finds the tone of a toast in the markup of a page, with its line', async () => {
+		const page = "<script>\n\timport Toast from 'telar/components/Toast.svelte';\n</script>\n\n<Toast toast={{ id: 1, tone: 'ok', text: 'Guardado' }} />\n";
+		expect(await found({ 'src/a.svelte': page }, telar())).toEqual(['src/a.svelte:5 Toast.tone.ok is deprecated and removed in v0.16.0: use tone.success']);
+	});
+
+	/** What `scan` says of one file: its uses and whether it could not read it. */
+	const read = async (name: string, code: string) => {
+		const { uses, unreadable } = await scan([product({ [name]: code })], await telar());
+		return { uses: uses.length, unreadable: unreadable.length };
+	};
+
+	it('does not stop at a script that returns at its top level and only has a word that ends in tone', async () => {
+		expect(await read('src/a.cjs', "const milestone = { label: 'error' };\nif (!milestone) return;\n")).toEqual({ uses: 0, unreadable: 0 });
+	});
+
+	it('does not stop at a file with a syntax the reader does not know and an ok that is not a tone', async () => {
+		expect(await read('src/a.ts', "using file = open();\nconst stone = 'ok';\nconst row = { stone: 'ok', 'data-tone': 'ok', text: '' };\n")).toEqual({ uses: 0, unreadable: 0 });
+	});
+
+	it('still stops at a file it cannot read that gives a tone to a message, with its key plain, between quotes or optional', async () => {
+		for (const key of ['tone', "'tone'", '"tone"', 'tone?', 'tone ']) expect(await read('src/a.ts', `using file = open();\nshow({ ${key}: 'ok', text: 'Guardado' });\n`), key).toEqual({ uses: 0, unreadable: 1 });
+	});
+
+	it('says which file it could not read for the tone of a toast, and reads one that has nothing to do with it by line', async () => {
+		const dir = product({ 'src/a.ts': "show({ tone: 'ok', text: );\n", 'src/b.ts': 'show({ text: );\n' });
+		const { uses, unreadable } = await scan([dir], await telar());
+		expect(uses).toEqual([]);
+		expect(unreadable.map((one) => one.file.slice(dir.length + 1))).toEqual(['src/a.ts']);
 	});
 });

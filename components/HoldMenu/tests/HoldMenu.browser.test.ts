@@ -205,6 +205,7 @@ describe('the options of the menu of a held link', () => {
 			await hold(page, '#row-out');
 			await choose(page, 'Copy link');
 			await expect.poll(() => page.raw.locator('.t-toast').innerText()).toContain('Link copied');
+			expect(await page.raw.locator('.t-toast.t-notice--success').count(), 'with a name of today: the old one would warn the product of what Telar does').toBe(1);
 			await hold(page, '#phone');
 			await choose(page, 'Copy link');
 			expect(await page.evaluate<string[]>('window.__copied')).toEqual(['https://example.com/item', '+52 555 000 0000']);
@@ -220,6 +221,7 @@ describe('the options of the menu of a held link', () => {
 			await hold(page, '#row-out');
 			await choose(page, 'Copy link');
 			await expect.poll(() => page.raw.locator('.t-toast').innerText()).toContain('Could not copy');
+			expect(await page.raw.locator('.t-toast.t-notice--danger').count(), 'with a name of today: the old one would warn the product of what Telar does').toBe(1);
 		} finally {
 			await page.close();
 		}

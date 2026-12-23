@@ -3,6 +3,7 @@
 	import Menu from '../Menu/Menu.svelte';
 	import Sheet from '../Sheet/Sheet.svelte';
 	import CropFrame from '../CropFrame/CropFrame.svelte';
+	import { STATUS_SYMBOLS } from '../shared/status';
 
 	interface Props {
 		/** The url of the chosen image. */
@@ -93,8 +94,8 @@
 	const CAMERA = 'M480-260q75 0 127.5-52.5T660-440q0-75-52.5-127.5T480-620q-75 0-127.5 52.5T300-440q0 75 52.5 127.5T480-260Zm0-80q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29ZM160-120q-33 0-56.5-23.5T80-200v-480q0-33 23.5-56.5T160-760h126l74-80h240l74 80h126q33 0 56.5 23.5T880-680v480q0 33-23.5 56.5T800-120H160Zm0-80h640v-480H638l-73-80H395l-73 80H160v480Zm320-240Z';
 	const ADD = 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z';
 	const EDIT = 'M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z';
+	const FAILED = STATUS_SYMBOLS.failed.shapes[0].d;
 	const PHOTO = 'M440-440ZM120-120q-33 0-56.5-23.5T40-200v-480q0-33 23.5-56.5T120-760h126l74-80h240v80H355l-73 80H120v480h640v-360h80v360q0 33-23.5 56.5T760-120H120Zm640-560v-80h-80v-80h80v-80h80v80h80v80h-80v80h-80ZM440-260q75 0 127.5-52.5T620-440q0-75-52.5-127.5T440-620q-75 0-127.5 52.5T260-440q0 75 52.5 127.5T440-260Zm0-80q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29Z';
-	const WARNING = 'm40-120 440-760 440 760H40Zm138-80h604L480-720 178-200Zm330.5-51.5Q520-263 520-280t-11.5-28.5Q497-320 480-320t-28.5 11.5Q440-297 440-280t11.5 28.5Q463-240 480-240t28.5-11.5ZM440-360h80v-200h-80v200Zm40-100Z';
 
 	let rejected = $state(false);
 	/** In a form, the last photo it accepted: a rejected file gives its place back to it. */
@@ -231,7 +232,7 @@
 {#snippet empty()}
 	<span class="in">
 		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"
-			><path d={failed ? WARNING : round ? PHOTO : ADD} /></svg
+			><path d={failed ? FAILED : round ? PHOTO : ADD} /></svg
 		>{failed ? (retryLabel ?? chooseAnotherLabel) : emptyLabel}
 	</span>
 {/snippet}
@@ -309,7 +310,7 @@
 </div>
 {#if helped}
 <span class="t-help" class:t-help--error={failed} class:t-help--center={centered} id="{uid}-help">
-	{#if failed}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={WARNING} /></svg>{/if}{help}
+	{#if failed}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={FAILED} /></svg>{/if}{help}
 </span>
 {/if}
 {/snippet}

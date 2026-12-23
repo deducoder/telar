@@ -66,7 +66,7 @@
 
 	<section data-section="tones">
 		<h2>Status in its tone</h2>
-		<p>Las pantallas de estado son FlowScreen, en la línea baja: el contenido arranca en la misma línea y la acción principal se queda al pie, así que entre estados solo cambian el círculo y sus textos. El círculo lleva el mismo símbolo y el mismo tono que su badge, para saber de un vistazo si espera, si algo falta, si salió bien o si falló: en espera es tenue (<code>t-statehead--muted</code>), requiere atención va en advertencia (<code>t-statehead--warning</code>), hecho en éxito (<code>t-statehead--success</code>) y falló en peligro (<code>t-statehead--danger</code>).</p>
+		<p>Las pantallas de estado son FlowScreen, en la línea baja: el contenido arranca en la misma línea y la acción principal se queda al pie, así que entre estados solo cambian el círculo y sus textos. El círculo lleva el mismo símbolo y el mismo tono que su badge, para saber de un vistazo si espera, si algo falta, si salió bien o si falló: en espera es tenue (<code>t-statehead--muted</code>), en curso va en información (<code>t-statehead--info</code>), requiere atención va en advertencia (<code>t-statehead--warning</code>), hecho en éxito (<code>t-statehead--success</code>) y falló en peligro (<code>t-statehead--danger</code>).</p>
 		{#each tones as tone (tone.screen)}
 			<h3>{tone.title}</h3>
 			<Modes>

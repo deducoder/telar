@@ -10,5 +10,8 @@
 	<div id="strokes" style="display:flex;flex-wrap:wrap;gap:8px">
 		{#each STATUSES as status (status)}<Badge {status} label={status} />{/each}
 	</div>
+	<div id="labels" style="display:flex;gap:8px">
+		{#each ['neutral', 'accent', 'draft'] as const as tone (tone)}<Badge {tone} label={tone} />{/each}
+	</div>
 	<div class="t-group"><div class="t-dl"><a class="t-dl-row" id="row" href="#"><span>Programa</span><Badge status="paused" label="En pausa" compact /><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" /></svg></a></div></div>
 </div>

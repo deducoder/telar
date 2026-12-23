@@ -9,7 +9,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Badge",
 			blocks: [
-				{ type: 'text', text: "Un estado corto pegado a algo. Con texto, el badge de un estado lleva el símbolo de ese estado, en contorno, y su tono: la señal no depende solo del color. Neutral, acento y borrador van sin icono. Notice y toast ok, warning y error llevan el mismo símbolo que el badge de ese estado; info conserva el suyo." },
+				{ type: 'text', text: "Un estado corto pegado a algo. Con texto, el badge de un estado lleva el símbolo de ese estado, en contorno, y su tono: la señal no depende solo del color. Neutral, acento y borrador van sin icono. Notice y toast success, warning y danger llevan el mismo símbolo que el badge de hecho, requiere atención y falló; info conserva el suyo." },
 				{ type: 'demo', id: "badge", piece: "Badge" },
 			]
 		},

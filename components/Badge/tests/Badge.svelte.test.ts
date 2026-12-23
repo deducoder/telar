@@ -19,7 +19,7 @@ afterEach(() => {
 
 const STATES = [
 	['done', 'success'],
-	['running', 'warning'],
+	['running', 'info'],
 	['waiting', 'muted'],
 	['scheduled', 'muted'],
 	['paused', 'muted'],
@@ -40,6 +40,19 @@ describe('Badge with a status', () => {
 		});
 	}
 
+	it('never leaves a status to its color alone: it carries its symbol, and its name to read or to hear', () => {
+		for (const [status] of STATES) {
+			for (const shape of [{}, { plain: true }, { compact: true }]) {
+				const badge = show({ status, label: 'Texto', ...shape });
+				expect(badge.querySelectorAll('svg.t-ico > *').length, status).toBeGreaterThan(0);
+				expect(badge.textContent!.trim() || badge.getAttribute('aria-label'), status).toBe('Texto');
+				unmount(mounted!);
+				document.body.innerHTML = '';
+			}
+		}
+		mounted = undefined;
+	});
+
 	it('gives every status a symbol of its own', () => {
 		const shapes = STATES.map(([status]) => {
 			const badge = show({ status, label: 'x' });
@@ -50,6 +63,13 @@ describe('Badge with a status', () => {
 		});
 		mounted = undefined;
 		expect(new Set(shapes).size).toBe(8);
+	});
+
+	it('draws attention as a circle with an exclamation mark, not as a triangle nor as the cross of a failure', () => {
+		const drawn = show({ status: 'attention', label: 'x' }).querySelector('path')!.getAttribute('d')!;
+		// The mark, its stroke over its dot, and then the ring that check_circle and cancel draw too
+		expect(drawn).toMatch(/^M508\.5-291\.5.*ZM440-440h80v-240h-80v240Z/);
+		expect(drawn).toContain('m40 360q-83 0-156-31.5T197-197');
 	});
 
 	it('draws the three forms that Material does not have with the same stroke', () => {

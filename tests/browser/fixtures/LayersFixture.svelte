@@ -8,7 +8,7 @@
 	let sheet = $state(false);
 	let dialog = $state(false);
 	let actions = $state(false);
-	let toast = $state<{ id: number; tone: 'ok'; text: string } | null>(null);
+	let toast = $state<{ id: number; tone: 'success'; text: string } | null>(null);
 </script>
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:3000px">
@@ -17,7 +17,7 @@
 		<button type="button" id="open-dialog" onclick={() => (dialog = true)}>Dialog</button>
 		<button type="button" id="open-actions" onclick={() => (actions = true)}>Actions</button>
 		<button type="button" id="hide-toast" onclick={() => (toast = null)}>Hide</button>
-		<button type="button" id="show-toast" onclick={() => (toast = { id: Date.now(), tone: 'ok', text: 'Saved' })}>Toast</button>
+		<button type="button" id="show-toast" onclick={() => (toast = { id: Date.now(), tone: 'success', text: 'Saved' })}>Toast</button>
 	</div>
 
 	<Sheet bind:open={sheet} title="Title" closeLabel="Close"><p>Content</p></Sheet>

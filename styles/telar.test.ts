@@ -146,7 +146,11 @@ describe('telar.css pieces from the canvas', () => {
 
 	it('tints the circle of a status screen with the tone of its status', () => {
 		expect(css).toContain('.t-statehead--muted>.ico{background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text-muted)}');
-		for (const tone of ['warning', 'success', 'danger']) expect(css).toContain(`.t-statehead--${tone}>.ico{background:color-mix(in srgb,var(--${tone}) 12%,transparent);color:var(--${tone})}`);
+		for (const tone of ['info', 'warning', 'success', 'danger']) expect(css).toContain(`.t-statehead--${tone}>.ico{background:color-mix(in srgb,var(--${tone}) 12%,transparent);color:var(--${tone})}`);
+	});
+
+	it('tints the badge of each tone, info too', () => {
+		for (const tone of ['success', 'info', 'warning', 'danger']) expect(css).toContain(`.t-badge--${tone}{background:color-mix(in srgb,var(--${tone}) 12%,var(--surface));color:var(--${tone})}`);
 	});
 
 	it('puts the status of a detail sheet in its head and frames its content with 24 above and below', () => {
