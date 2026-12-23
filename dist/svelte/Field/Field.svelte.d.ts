@@ -2,6 +2,7 @@ type Numeric = 'number' | 'money' | 'percent';
 type FieldType = 'text' | 'email' | 'url' | 'tel' | 'password' | 'search' | Numeric;
 import type { HTMLInputAttributes } from 'svelte/elements';
 import '../shared/hold.js';
+import { type Why } from './number';
 declare function $$render<T extends FieldType = 'text'>(): {
     props: Omit<HTMLInputAttributes, "value" | "class" | "type" | "prefix" | "min" | "max"> & {
         /** What is written: it brings its keyboard, its format and what goes inside. */
@@ -16,6 +17,11 @@ declare function $$render<T extends FieldType = 'text'>(): {
         count?: (written: number, max: number | undefined) => string;
         /** How many decimals a number, an amount or a percentage takes. An amount takes the ones of its currency. */
         decimals?: number;
+        /** The least and the most a number can be. Under zero, the field takes the minus sign. */
+        min?: number;
+        max?: number;
+        /** What is wrong with a number the field cannot take, in the words of the product: it cannot be read, it has more decimals than it takes, or it is under `min` or over `max`. It wins over `error`. */
+        invalidText?: (why: Why) => string;
         /** The currency of an amount, like `MXN`: its sign goes at the start. */
         currency?: string;
         /** Writes the key of the currency at the end, where there is more than one. */

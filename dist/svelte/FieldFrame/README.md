@@ -11,6 +11,7 @@ Base de los campos: lo que va arriba y abajo de un control (su nombre, si es opc
 | `optional` | `string` | | |
 | `help` | `string` | | |
 | `count` | `string` | | |
+| `error` | `string \| boolean` | | con `true` solo el control dibuja su borde |
 
 ## Snippets
 
@@ -21,6 +22,7 @@ Base de los campos: lo que va arriba y abajo de un control (su nombre, si es opc
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/status`: el símbolo de cada respuesta
 
 ## Tests
 

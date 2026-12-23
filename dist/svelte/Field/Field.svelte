@@ -12,7 +12,7 @@
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import '../shared/hold.js';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
-	import { decimalsOf, goesIn, readNumber, signOf, writeNumber } from './number';
+	import { decimalsIn, decimalsOf, goesIn, readNumber, signOf, writeNumber, type Why } from './number';
 
 	interface Props extends Omit<HTMLInputAttributes, 'value' | 'type' | 'class' | 'prefix' | 'min' | 'max'> {
 		/** What is written: it brings its keyboard, its format and what goes inside. */
@@ -27,6 +27,11 @@
 		count?: (written: number, max: number | undefined) => string;
 		/** How many decimals a number, an amount or a percentage takes. An amount takes the ones of its currency. */
 		decimals?: number;
+		/** The least and the most a number can be. Under zero, the field takes the minus sign. */
+		min?: number;
+		max?: number;
+		/** What is wrong with a number the field cannot take, in the words of the product: it cannot be read, it has more decimals than it takes, or it is under `min` or over `max`. It wins over `error`. */
+		invalidText?: (why: Why) => string;
 		/** The currency of an amount, like `MXN`: its sign goes at the start. */
 		currency?: string;
 		/** Writes the key of the currency at the end, where there is more than one. */
@@ -41,11 +46,12 @@
 		action?: { icon: string; label: string; onclick: () => void };
 	}
 
-	let { type = 'text' as T, value = $bindable(null), label, help, optional, count, decimals, currency = 'MXN', showCurrency = false, icon, prefix, suffix, action, ...rest }: Props = $props();
+	let { type = 'text' as T, value = $bindable(null), label, help, optional, count, decimals, min, max, invalidText, currency = 'MXN', showCurrency = false, icon, prefix, suffix, action, ...rest }: Props = $props();
 
 	const uid = $props.id();
 	const id = $derived(rest.id ?? uid);
 	const numeric = $derived(type === 'number' || type === 'money' || type === 'percent');
+	const negative = $derived(min !== undefined && min < 0);
 	const places = $derived(decimals ?? (type === 'money' ? decimalsOf(currency) : 0));
 
 	/** What is written in a field of a number, with the value it gave: it is shown until the product puts another one. */
@@ -55,6 +61,17 @@
 	const shown = $derived(draft && draft.value === value ? draft.text : typeof value === 'number' ? writeNumber(value, places, type === 'money') : (value ?? ''));
 	/** What its form sends: the number without its format or, when it cannot be read, what was written, so it does not arrive as an empty field. */
 	const sent = $derived(draft && draft.value === value && draft.value === null ? draft.text : String(value ?? ''));
+
+	const problem = $derived.by((): Why | undefined => {
+		if (!numeric) return undefined;
+		if (typeof value !== 'number') return shown.trim() ? 'format' : undefined;
+		if (decimalsIn(value) > places) return 'decimals';
+		if (min !== undefined && value < min) return 'min';
+		return max !== undefined && value > max ? 'max' : undefined;
+	});
+	/** The problem the field had when it was left: it is said until it is corrected, and another one waits until the field is left again. */
+	let held = $state.raw<Why>();
+	const said = $derived(held === problem ? problem : undefined);
 
 	const start = $derived(prefix ?? (type === 'money' ? signOf(currency) : undefined));
 	const drawing = $derived(start ? undefined : (icon ?? (type === 'search' ? SEARCH : undefined)));
@@ -80,15 +97,17 @@
 	function take(text: string) {
 		if (!numeric) return set(text === '' ? null : text);
 		// What the browser writes without asking, as when it fills a form: the field goes back to what it had
-		if (!goesIn(text, currency)) return;
+		if (!goesIn(text, currency, negative)) return;
 		if (!text.includes(',')) comma = false;
 		const number = readNumber(text, currency, comma) ?? null;
 		draft = { text, value: number };
 		set(number);
+		if (held !== problem) held = undefined;
 	}
 
 	/** Leaving the field writes the format of its number; what could not be read stays as it is, to be corrected. */
 	function leave() {
+		held = problem;
 		if (value == null) return;
 		draft = undefined;
 		comma = false;
@@ -97,13 +116,13 @@
 	/** Refuses what a number is not written with before it goes in, so the cursor does not move. */
 	function ask(event: InputEvent) {
 		if (!numeric || event.data === null) return;
-		if (!goesIn(event.data, currency)) event.preventDefault();
+		if (!goesIn(event.data, currency, negative)) event.preventDefault();
 		else if (event.data.includes(',')) comma = true;
 	}
 </script>
 
-<FieldFrame {label} for={id} {optional} {help} count={count?.(shown.length, rest.maxlength ?? undefined)}>
-	{#snippet children({ describedby })}
+<FieldFrame {label} for={id} {optional} {help} count={count?.(shown.length, rest.maxlength ?? undefined)} error={said && (invalidText?.(said) ?? true)}>
+	{#snippet children({ answer, describedby })}
 		<div class={['t-affix t-affix--fit', action && 't-affix--end']} style:--pre={room(start, startWidth)} style:--suf={room(unit, endWidth)}>
 			{#if start}<span class="pre" use:measure={(width) => (startWidth = width)}>{start}</span>{:else if drawing}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={drawing} /></svg>{/if}
 			<input
@@ -112,12 +131,17 @@
 				{...rest}
 				name={numeric ? undefined : rest.name}
 				{id}
-				class="t-input"
+				class={['t-input', answer === 'error' && 'is-error']}
+				aria-invalid={answer === 'error' ? 'true' : rest['aria-invalid']}
 				type={numeric ? 'text' : type}
 				bind:value={() => shown, take}
 				onbeforeinput={(event) => {
 					ask(event);
 					rest.onbeforeinput?.(event);
+				}}
+				onchange={(event) => {
+					held = problem;
+					rest.onchange?.(event);
 				}}
 				onblur={(event) => {
 					leave();

@@ -21,6 +21,8 @@ interface Props {
     help?: string;
     /** How many characters it has, in the words of the product. */
     count?: string;
+    /** What is wrong, in the words of the product. With `true` the control only draws its border, and the product says it. */
+    error?: string | boolean;
     children: Snippet<[Framed]>;
 }
 declare const FieldFrame: import("svelte").Component<Props, {}, "">;

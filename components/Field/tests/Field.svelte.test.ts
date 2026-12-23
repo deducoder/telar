@@ -13,7 +13,7 @@ afterEach(() => {
 
 /** A field as a product writes it: its value is bound, and any prop can change afterwards. */
 function draw(props: Record<string, unknown> = {}, target: Element = document.body) {
-	const state = $state<Record<string, unknown>>({ label: 'Nombre', value: null, type: undefined, decimals: undefined, currency: undefined, action: undefined, help: undefined, error: undefined, checking: undefined, success: undefined, submitted: false, ...props });
+	const state = $state<Record<string, unknown>>({ label: 'Nombre', value: null, type: undefined, decimals: undefined, min: undefined, max: undefined, currency: undefined, action: undefined, help: undefined, error: undefined, checking: undefined, success: undefined, submitted: false, ...props });
 	const bound = Object.fromEntries(Object.keys(state).map((key) => [key, undefined]));
 	for (const key of Object.keys(bound)) Object.defineProperty(bound, key, { enumerable: true, get: () => state[key], set: (next) => (state[key] = next) });
 	mounted = mount(Field as never, { target, props: bound as never });
@@ -246,5 +246,66 @@ describe('Field of a number, an amount or a percentage', () => {
 	it('shows a number of the product with all its decimals, without rounding it', () => {
 		draw({ type: 'money', value: 1012.345 });
 		expect(input().value).toBe('1,012.345');
+	});
+});
+
+describe('Field with a number it cannot take', () => {
+	const why = { format: 'Escribe una cantidad, como 1,250.00.', decimals: 'Usa hasta 2 decimales.', min: 'Lo menos es 10.', max: 'Lo más es 100.' };
+	const invalidText = (reason: keyof typeof why) => why[reason];
+	const wrong = () => ({ says: text(document.querySelector('.t-help--error')) ?? null, border: input().classList.contains('is-error'), invalid: input().getAttribute('aria-invalid') });
+	const RIGHT = { says: null, border: false, invalid: null };
+
+	it.each(['number', 'money', 'percent'])('says it when a %s has more decimals than it takes, and does not round', (kind) => {
+		const state = draw({ type: kind, decimals: 2, invalidText });
+		type(...'12.345');
+		expect(wrong()).toEqual(RIGHT);
+		leave();
+		expect(wrong()).toEqual({ says: why.decimals, border: true, invalid: 'true' });
+		expect(input().value).toBe('12.345');
+		expect(state.value).toBe(12.345);
+	});
+
+	it.each(['number', 'money', 'percent'])('says it when a %s is under its min or over its max', (kind) => {
+		const state = draw({ type: kind, min: 10, max: 100, invalidText });
+		type(...'5');
+		leave();
+		expect(wrong().says).toBe(why.min);
+		write('101');
+		leave();
+		expect(wrong().says).toBe(why.max);
+		expect(state.value).toBe(101);
+		write('100');
+		leave();
+		expect(wrong()).toEqual(RIGHT);
+	});
+
+	it('says it when it cannot be read, over the error of the product, and leaves it as it was written', () => {
+		draw({ type: 'money', invalidText, error: 'Falta el monto.' });
+		type(...'1.2.3');
+		leave();
+		expect(wrong().says).toBe(why.format);
+		expect(input().value).toBe('1.2.3');
+	});
+
+	it('takes the error away as soon as it is corrected, and says no other until the field is left', () => {
+		draw({ type: 'number', min: 10, invalidText });
+		type(...'5');
+		leave();
+		type('0');
+		expect(wrong()).toEqual(RIGHT);
+		write('7');
+		expect(wrong()).toEqual(RIGHT);
+	});
+
+	it('takes the minus sign only when its min is under zero', () => {
+		const state = draw({ type: 'number' });
+		type(...'-5');
+		expect(state.value).toBe(5);
+		unmount(mounted!);
+		const cold = draw({ type: 'number', min: -20, invalidText });
+		type(...'-5');
+		expect(cold.value).toBe(-5);
+		leave();
+		expect(wrong()).toEqual(RIGHT);
 	});
 });

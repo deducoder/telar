@@ -16,6 +16,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import '../shared/hold.js';
+	import { STATUS_SYMBOLS, symbolMarkup, type Status } from '../shared/status';
 
 	interface Props {
 		/** The name of the field. Without it the product writes its own around the piece. */
@@ -27,21 +28,26 @@
 		help?: string;
 		/** How many characters it has, in the words of the product. */
 		count?: string;
+		/** What is wrong, in the words of the product. With `true` the control only draws its border, and the product says it. */
+		error?: string | boolean;
 		children: Snippet<[Framed]>;
 	}
 
-	let { label, for: field, optional, help, count, children }: Props = $props();
+	let { label, for: field, optional, help, count, error, children }: Props = $props();
 
 	const uid = $props.id();
-	const describedby = $derived([help && `${uid}-says`, count && `${uid}-count`].filter(Boolean).join(' ') || undefined);
+	const answer = $derived<Answer | undefined>(error ? 'error' : undefined);
+	/** What the field says under it: its answer goes in the place of the help. */
+	const says = $derived(answer === 'error' && error !== true ? { text: error as string, status: 'failed' as Status, tone: 't-help--error' } : undefined);
+	const describedby = $derived([(says || help) && `${uid}-says`, count && `${uid}-count`].filter(Boolean).join(' ') || undefined);
 </script>
 
 {#snippet name()}{label}{#if optional}{' '}<span class="t-label-opt">({optional})</span>{/if}{/snippet}
 
 {#snippet body()}
-	{@render children({ labelledby: label ? `${uid}-label` : undefined, describedby })}
+	{@render children({ answer, labelledby: label ? `${uid}-label` : undefined, describedby })}
 	<div class="t-field-foot">
-		<div role="status" id="{uid}-says">{#if help}<span class="t-help">{help}</span>{/if}</div>
+		<div role="status" id="{uid}-says">{#if says}<span class="t-help {says.tone}"><svg class="t-ico" viewBox={STATUS_SYMBOLS[says.status].viewBox} aria-hidden="true">{@html symbolMarkup(says.status)}</svg>{says.text}</span>{:else if help}<span class="t-help">{help}</span>{/if}</div>
 		{#if count}<span class="t-help" id="{uid}-count">{count}</span>{/if}
 	</div>
 {/snippet}

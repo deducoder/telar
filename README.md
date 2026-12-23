@@ -468,6 +468,8 @@ El campo para todo lo que se escribe en una línea. Trae su nombre, su ayuda y s
 
 En `number`, `money` y `percent`, `value` es un número (15 es 15 %) y el campo no acepta letras ni cambia con la rueda del mouse. Se puede pegar «$1,250». Una coma escrita fuera de los miles, como «12,50», no se lee: `value` es `null`. Con `name`, el formulario recibe el número sin formato, en un campo oculto, o lo escrito si no se pudo leer. Los números van en español de México: comas en los miles y punto en los decimales. El formato se pone al salir del campo, nunca mientras se escribe, y un monto completa sus centavos.
 
+Un número con más decimales de los que admite (`decimals`), fuera de `min` o `max`, o que no se puede leer, nunca se redondea ni se cambia: al salir, el campo lo dice como error. El texto lo da el producto con `invalidText`, que recibe la razón (`format`, `decimals`, `min` o `max`), y gana sobre `error`. Mientras tanto `value` trae el número como se escribió. El signo menos solo se acepta con un `min` bajo cero.
+
 ### FieldFrame
 
 ```js
