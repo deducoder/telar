@@ -33,11 +33,16 @@
 	<div class="t-affix t-affix--fit" id="phone" style="--pre:30px"><span class="pre" style="width:30px">+52</span><input class="t-input" value="55 1234 5678" aria-label="Teléfono" /></div>
 	<div class="t-affix t-affix--fit" id="usd" style="--pre:10px;--suf:34px"><span class="pre">$</span><input class="t-input" value="80.00" aria-label="Transferencia" /><span class="suf" style="width:34px">USD</span></div>
 	<div class="t-affix t-affix--fit" id="plain"><input class="t-input" value="Ana" aria-label="Nombre" /></div>
+	<div class="t-range" id="range">
+		<div class="t-affix t-affix--fit" style="--pre:10px"><span class="pre" style="width:10px">$</span><input class="t-input" value="80" aria-label="Desde" /></div>
+		<span>a</span>
+		<div class="t-affix t-affix--fit" style="--pre:30px"><span class="pre" style="width:30px">+52</span><input class="t-input" value="55" aria-label="Hasta" /></div>
+	</div>
 	<div class="t-affix t-affix--end">
 		<input id="search" class="t-input" type="search" value="mural" aria-label="Buscar" />
 		<button type="button" id="clear" class={['t-fieldbtn', gone && 'is-out']} aria-label="Borrar">{@render symbol('failed')}</button>
 	</div>
-	<span class="t-swap" id="swap">
+	<span class="t-swap" id="swap" style="align-self:flex-start">
 		<svg class={['t-ico', gone && 'is-out']} viewBox="0 -960 960 960" aria-hidden="true"><path d="M200-440v-80h560v80H200Z" /></svg>
 		<svg class={['t-ico', !gone && 'is-out']} viewBox="0 -960 960 960" aria-hidden="true"><path d="M200-440v-80h560v80H200Z" /></svg>
 	</span>

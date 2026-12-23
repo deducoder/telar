@@ -65,6 +65,18 @@ describe('what goes at the start and at the end of a field', () => {
 	});
 });
 
+describe('a prefix in a range', () => {
+	it('keeps its room, so what is typed is never over it', async () => {
+		const page = await openFixture('FieldStyleFixture');
+		try {
+			const padding = await page.raw.locator('#range .t-input').evaluateAll((inputs) => inputs.map((one) => getComputedStyle(one).paddingLeft));
+			expect(padding).toEqual(['44px', '58px']);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('the symbol of what is running', () => {
 	const moving = (page: FixturePage, selector: string) => page.raw.evaluate((one) => [...document.querySelector(one)!.children].map((part) => getComputedStyle(part).animationName), selector);
 
@@ -83,6 +95,42 @@ describe('the symbol of what is running', () => {
 		const page = await openFixture('FieldStyleFixture', { reducedMotion: true });
 		try {
 			expect(await moving(page, '#running .t-ico')).toEqual(['none', 'none', 'none']);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('an action that comes in and out of its place', () => {
+	const look = (page: FixturePage, selector: string) => page.style(selector, ['opacity', 'scale', 'visibility']);
+	const OUT = { opacity: '0', scale: '0.6', visibility: 'hidden' };
+	const IN = { opacity: '1', scale: 'none', visibility: 'visible' };
+	const times = (page: FixturePage, selector: string) => page.style(selector, ['transitionProperty', 'transitionDuration', 'transitionDelay']);
+
+	it('fades with a short scale, faster out than in, and one icon waits for the other to go', async () => {
+		const page = await openFixture('FieldStyleFixture');
+		try {
+			expect(await look(page, '#clear')).toEqual(IN);
+			expect(await times(page, '#clear')).toEqual({ transitionProperty: 'opacity, scale', transitionDuration: '0.2s, 0.2s', transitionDelay: '0s, 0s' });
+			expect(await times(page, '#swap > :first-child')).toEqual({ transitionProperty: 'opacity, scale', transitionDuration: '0.2s, 0.2s', transitionDelay: '0.15s' });
+			await page.raw.click('#change');
+			await page.raw.waitForFunction(() => getComputedStyle(document.querySelector('#swap > :first-child')!).visibility === 'hidden' && document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity));
+			expect(await look(page, '#clear')).toEqual(OUT);
+			expect(await look(page, '#swap > :first-child')).toEqual(OUT);
+			expect(await look(page, '#swap > :last-child')).toEqual(IN);
+			expect((await times(page, '#clear')).transitionDuration).toBe('0.15s, 0.15s, 0s');
+			expect((await page.rect('#swap')).width).toBe(24);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('only fades with less motion', async () => {
+		const page = await openFixture('FieldStyleFixture', { reducedMotion: true });
+		try {
+			await page.raw.click('#change');
+			expect((await page.style('#clear', ['scale'])).scale).toBe('none');
+			expect((await page.style('#swap > :first-child', ['scale'])).scale).toBe('none');
 		} finally {
 			await page.close();
 		}
