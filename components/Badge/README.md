@@ -23,4 +23,4 @@ Insignia de estado: con un `status` lleva el símbolo de ese estado en contorno 
 | Archivo | Qué prueba |
 |---|---|
 | `tests/Badge.svelte.test.ts` | el símbolo y el tono de cada estado, la insignia sin icono, el nombre accesible de la compacta, la clase de la que no lleva relleno y el rol de estado o de cuenta, que la compacta no toma (jsdom) |
-| `tests/Badge.browser.test.ts` | el tamaño y el tono de la compacta y su lugar en una fila, y la insignia sin relleno: su tono, su altura, su contraste AA en claro y en oscuro y su lugar en la línea de detalle de una fila, y la insignia con rol, que se ve igual que sin él |
+| `tests/Badge.browser.test.ts` | el tamaño y el tono de la compacta y su lugar en una fila, que los ocho símbolos son círculos del mismo tamaño, y la insignia sin relleno: su tono, su altura, su contraste AA en claro y en oscuro y su lugar en la línea de detalle de una fila, y la insignia con rol, que se ve igual que sin él |

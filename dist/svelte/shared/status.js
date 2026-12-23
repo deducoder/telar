@@ -1,6 +1,7 @@
 const MATERIAL = '0 -960 960 960';
 const DRAWN = '0 0 24 24';
-const ring = (extra = {}) => ({ tag: 'circle', cx: 12, cy: 12, r: 8, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, ...extra });
+// As large as the circles of Material Symbols: 20 of 24, its stroke included
+const ring = (extra = {}) => ({ tag: 'circle', cx: 12, cy: 12, r: 9, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, ...extra });
 export const STATUS_SYMBOLS = {
     done: {
         tone: 'success',
@@ -16,8 +17,8 @@ export const STATUS_SYMBOLS = {
         form: 'anillo con arco y punto',
         shapes: [
             ring({ 'stroke-opacity': 0.3 }),
-            { tag: 'path', d: 'M12 4a8 8 0 0 1 8 8', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round' },
-            { tag: 'circle', cx: 12, cy: 12, r: 3.5, fill: 'currentColor' }
+            { tag: 'path', d: 'M12 3a9 9 0 0 1 9 9', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round' },
+            { tag: 'circle', cx: 12, cy: 12, r: 4, fill: 'currentColor' }
         ]
     },
     waiting: { tone: 'muted', viewBox: DRAWN, source: 'drawn', form: 'anillo vacío', shapes: [ring()] },
@@ -33,7 +34,7 @@ export const STATUS_SYMBOLS = {
         viewBox: DRAWN,
         source: 'drawn',
         form: 'dos barras en anillo',
-        shapes: [ring(), { tag: 'rect', x: 9, y: 8.5, width: 2, height: 7, fill: 'currentColor' }, { tag: 'rect', x: 13, y: 8.5, width: 2, height: 7, fill: 'currentColor' }]
+        shapes: [ring(), { tag: 'rect', x: 9, y: 8, width: 2, height: 8, fill: 'currentColor' }, { tag: 'rect', x: 13, y: 8, width: 2, height: 8, fill: 'currentColor' }]
     },
     failed: {
         tone: 'danger',

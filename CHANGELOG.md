@@ -20,6 +20,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: era un triángulo con «!».
   - Después: es un círculo del tamaño de los demás estados, en el mismo tono de aviso; el error sigue siendo el tache en un círculo.
   - Revisa: si dibujas el triángulo a mano junto a una clase de Telar (`t-notice--warning`, `t-badge--warning`, `t-statehead--warning`), cámbialo por el círculo, que en Material Symbols se llama `error`.
+- `running`, `waiting` y `paused`: su símbolo mide lo mismo que el de los demás estados.
+  - Antes: su círculo medía 18 de 24, y el de los otros, 20.
+  - Después: los ocho miden 20 y se distinguen por lo de adentro.
+  - Revisa: nada, si usas `Badge`. Si copiaste el trazo de uno de los tres, cópialo de nuevo.
 
 ### Breaking
 

@@ -38,6 +38,32 @@ describe('compact Badge', () => {
 	});
 });
 
+describe('the symbols of the eight statuses', () => {
+	it('are circles of the same size, 20 of 24, in the middle of their box: what is inside tells them apart', async () => {
+		const page = await openFixture('BadgeStatusFixture');
+		try {
+			// The box of what each symbol draws, its stroke included, in the 24 of the icon
+			const drawn = await page.raw.$$eval('#strokes svg', (symbols) =>
+				symbols.map((symbol) => {
+					const { x, y, width } = (symbol as SVGSVGElement).viewBox.baseVal;
+					const boxes = [...symbol.children].map((shape) => {
+						const box = (shape as SVGGraphicsElement).getBBox();
+						const stroke = shape.hasAttribute('stroke') ? Number(shape.getAttribute('stroke-width')) / 2 : 0;
+						return [box.x - stroke, box.y - stroke, box.x + box.width + stroke, box.y + box.height + stroke];
+					});
+					const edge = (at: number, pick: (...all: number[]) => number) => pick(...boxes.map((box) => box[at]));
+					const scale = 24 / width;
+					const box = [edge(0, Math.min) - x, edge(1, Math.min) - y, edge(2, Math.max) - x, edge(3, Math.max) - y].map((one) => Math.round(one * scale * 10) / 10);
+					return { status: symbol.parentElement!.textContent!.trim(), box };
+				})
+			);
+			expect(drawn).toEqual(['done', 'running', 'waiting', 'scheduled', 'paused', 'failed', 'attention', 'disabled'].map((status) => ({ status, box: [2, 2, 22, 22] })));
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 /** The contrast of the text of each badge against the surface it sits on, read from what the page paints. */
 const contrasts = (selector: string) => `(() => {
 	const rgba = (css) => {
