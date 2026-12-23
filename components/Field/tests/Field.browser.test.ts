@@ -30,4 +30,27 @@ describe('Field in a real browser', () => {
 			await page.close();
 		}
 	});
+
+	it('takes no letters from the keys nor from a paste, and does not change with the wheel', async () => {
+		const page = await openFixture('FieldFixture');
+		try {
+			const field = page.raw.locator('#people input');
+			const value = () => page.raw.textContent('#value');
+			await field.click();
+			await page.raw.keyboard.press('End');
+			await page.raw.keyboard.type('e3x-');
+			expect(await field.inputValue()).toBe('123');
+			await page.raw.mouse.wheel(0, 200);
+			await page.raw.keyboard.press('ArrowUp');
+			expect(await value()).toBe('123');
+			// The cursor stays where it was when a letter is refused in the middle
+			await page.raw.keyboard.press('Home');
+			await page.raw.keyboard.press('ArrowRight');
+			await page.raw.keyboard.type('a9');
+			expect(await field.inputValue()).toBe('1923');
+			expect(await value()).toBe('1923');
+		} finally {
+			await page.close();
+		}
+	});
 });

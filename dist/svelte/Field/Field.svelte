@@ -12,12 +12,13 @@
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import '../shared/hold.js';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
-	import { decimalsOf, signOf } from './number';
+	import { decimalsOf, goesIn, readNumber, signOf } from './number';
 
 	interface Props extends Omit<HTMLInputAttributes, 'value' | 'type' | 'class' | 'prefix' | 'min' | 'max'> {
 		/** What is written: it brings its keyboard, its format and what goes inside. */
 		type?: T;
-		value?: string | null;
+		/** A number in `number`, `money` and `percent`, where 15 is 15 %; a text in the others. Empty is `null`. */
+		value?: (T extends Numeric ? number : string) | null;
 		label: string;
 		help?: string;
 		/** That it can be left empty, in the words of the product: `opcional`. */
@@ -46,7 +47,14 @@
 	const id = $derived(rest.id ?? uid);
 	const numeric = $derived(type === 'number' || type === 'money' || type === 'percent');
 	const places = $derived(decimals ?? (type === 'money' ? decimalsOf(currency) : 0));
-	const shown = $derived(value ?? '');
+
+	/** What is written in a field of a number, with the value it gave: it is shown until the product puts another one. */
+	let draft = $state.raw<{ text: string; value: number | null }>();
+	/** The person wrote a comma, which then has to be in the place of the thousands. */
+	let comma = false;
+	const shown = $derived(draft && draft.value === value ? draft.text : String(value ?? ''));
+	/** What its form sends: the number without its format or, when it cannot be read, what was written, so it does not arrive as an empty field. */
+	const sent = $derived(draft && draft.value === value && draft.value === null ? draft.text : String(value ?? ''));
 
 	const start = $derived(prefix ?? (type === 'money' ? signOf(currency) : undefined));
 	const drawing = $derived(start ? undefined : (icon ?? (type === 'search' ? SEARCH : undefined)));
@@ -67,8 +75,23 @@
 		return { destroy: () => watch.disconnect() };
 	}
 
+	const set = (next: number | string | null) => (value = next as typeof value);
+
 	function take(text: string) {
-		value = text === '' ? null : text;
+		if (!numeric) return set(text === '' ? null : text);
+		// What the browser writes without asking, as when it fills a form: the field goes back to what it had
+		if (!goesIn(text, currency)) return;
+		if (!text.includes(',')) comma = false;
+		const number = readNumber(text, currency, comma) ?? null;
+		draft = { text, value: number };
+		set(number);
+	}
+
+	/** Refuses what a number is not written with before it goes in, so the cursor does not move. */
+	function ask(event: InputEvent) {
+		if (!numeric || event.data === null) return;
+		if (!goesIn(event.data, currency)) event.preventDefault();
+		else if (event.data.includes(',')) comma = true;
 	}
 </script>
 
@@ -80,12 +103,18 @@
 				autocomplete={FILLED[type]}
 				inputmode={numeric ? (places > 0 ? 'decimal' : 'numeric') : undefined}
 				{...rest}
+				name={numeric ? undefined : rest.name}
 				{id}
 				class="t-input"
 				type={numeric ? 'text' : type}
 				bind:value={() => shown, take}
+				onbeforeinput={(event) => {
+					ask(event);
+					rest.onbeforeinput?.(event);
+				}}
 				aria-describedby={[describedby, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
 			/>
+			{#if numeric && rest.name}<input type="hidden" name={rest.name} value={sent} form={rest.form} disabled={rest.disabled} />{/if}
 			{#if action}
 				<button type="button" class="t-fieldbtn" aria-label={action.label} disabled={rest.disabled} onclick={action.onclick}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={action.icon} /></svg></button>
 			{:else if unit}<span class="suf" use:measure={(width) => (endWidth = width)}>{unit}</span>{/if}

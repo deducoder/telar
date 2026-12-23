@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { flushSync, mount, unmount } from 'svelte';
+import { flushSync, mount, tick, unmount } from 'svelte';
 import Field from '../Field.svelte';
 
 let mounted: Record<string, unknown> | undefined;
@@ -130,5 +130,82 @@ describe('Field', () => {
 		expect([...buttons].map((one) => [one.type, one.getAttribute('aria-label')])).toEqual([['button', 'Generar otro código']]);
 		buttons[0].click();
 		expect(pressed).toEqual(['renew']);
+	});
+});
+
+describe('Field of a number, an amount or a percentage', () => {
+	it.each(['number', 'money', 'percent'])('takes no letters while a %s is typed', (kind) => {
+		const state = draw({ type: kind });
+		type(...'1e2x');
+		expect(input().value).toBe('12');
+		expect(state.value).toBe(12);
+	});
+
+	it('puts back what was there when the browser writes letters without asking, as it does when it fills a form', async () => {
+		const state = draw({ type: 'number' });
+		type(...'12');
+		input().value = '12 abc';
+		input().dispatchEvent(new InputEvent('input', { bubbles: true }));
+		await tick();
+		expect(input().value).toBe('12');
+		expect(state.value).toBe(12);
+	});
+
+	it('takes a pasted $1,250 with its sign, its commas and its key, and refuses a whole paste with other letters', () => {
+		const state = draw({ type: 'money' });
+		type('$1,250');
+		expect(state.value).toBe(1250);
+		write('');
+		type('MXN 1,250.50 ');
+		expect(state.value).toBe(1250.5);
+		write('');
+		type('12abc3');
+		expect(input().value).toBe('');
+		expect(state.value).toBeNull();
+	});
+
+	it('gives a number, a text in the other types and null when it is empty', () => {
+		const amount = draw({ type: 'money' });
+		type(...'80.5');
+		expect(amount.value).toBe(80.5);
+		write('');
+		expect(amount.value).toBeNull();
+		unmount(mounted!);
+		const phone = draw({ type: 'tel' });
+		type(...'55');
+		expect(phone.value).toBe('55');
+		write('');
+		expect(phone.value).toBeNull();
+	});
+
+	it('never reads a typed comma as nothing: 12,50 is not 1250', () => {
+		const state = draw({ type: 'money' });
+		type(...'12,50');
+		expect(state.value).toBeNull();
+		write('12,500');
+		expect(state.value).toBe(12500);
+	});
+
+	it('sends its number without its format, and what could not be read as it was written', () => {
+		const form = document.body.appendChild(document.createElement('form'));
+		draw({ type: 'money', name: 'amount' }, form);
+		type('$1,250.5');
+		expect(new FormData(form).getAll('amount')).toEqual(['1250.5']);
+		write('1.2.3');
+		expect(new FormData(form).getAll('amount')).toEqual(['1.2.3']);
+	});
+
+	it('shows the number the product puts, and is empty again when its form is reset', async () => {
+		const form = document.body.appendChild(document.createElement('form'));
+		const state = draw({ type: 'number', name: 'people' }, form);
+		type(...'12');
+		state.value = 7;
+		flushSync();
+		expect(input().value).toBe('7');
+		form.reset();
+		await new Promise((done) => setTimeout(done));
+		flushSync();
+		expect(input().value).toBe('');
+		expect(state.value).toBeNull();
 	});
 });

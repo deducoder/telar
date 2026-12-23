@@ -9,7 +9,7 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class`, `pref
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `type` | `'text' \| 'email' \| 'url' \| 'tel' \| 'number' \| 'money' \| 'percent' \| 'password' \| 'search'` | `'text'` | trae el teclado, el formato y lo que va dentro |
-| `value` | `string \| null` | `null` | enlazable; vacío es `null` |
+| `value` | `number \| null` en `number`, `money` y `percent`; `string \| null` en los demás | `null` | enlazable; vacío es `null` |
 | `label` | `string` | obligatorio | |
 | `help` | `string` | | |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
@@ -32,5 +32,5 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class`, `pref
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Field.svelte.test.ts` | el nombre, la ayuda, lo opcional, el contador y lo que trae cada tipo (jsdom) |
-| `tests/Field.browser.test.ts` | el espacio del prefijo y de la unidad, y el botón de 44 |
+| `tests/Field.svelte.test.ts` | el nombre, la ayuda, lo opcional, el contador lo que trae cada tipo y cómo se escribe, se lee y se envía un número (jsdom) |
+| `tests/Field.browser.test.ts` | el espacio del prefijo y de la unidad, el botón de 44 y que un número no toma letras ni cambia con la rueda |

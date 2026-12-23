@@ -466,6 +466,8 @@ El campo para todo lo que se escribe en una línea. Trae su nombre, su ayuda y s
 
 `type` elige el teclado, el formato y lo que va dentro: `text`, `email`, `url`, `tel`, `number`, `money`, `percent`, `password` o `search`. Un monto lleva el signo de su moneda (`currency`, `MXN` por omisión) y, donde hay más de una, su clave al final (`showCurrency`). Al inicio va un ícono (`icon`) o un prefijo (`prefix`, como `+52`), y el espacio se ajusta a su ancho; al final, una unidad (`suffix`) o un solo botón de 44 (`action`, con su `icon`, su `label` y su `onclick`).
 
+En `number`, `money` y `percent`, `value` es un número (15 es 15 %) y el campo no acepta letras ni cambia con la rueda del mouse. Se puede pegar «$1,250». Una coma escrita fuera de los miles, como «12,50», no se lee: `value` es `null`. Con `name`, el formulario recibe el número sin formato, en un campo oculto, o lo escrito si no se pudo leer. Los números van en español de México: comas en los miles y punto en los decimales.
+
 ### FieldFrame
 
 ```js

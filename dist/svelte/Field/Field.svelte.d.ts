@@ -6,7 +6,8 @@ declare function $$render<T extends FieldType = 'text'>(): {
     props: Omit<HTMLInputAttributes, "value" | "class" | "type" | "prefix" | "min" | "max"> & {
         /** What is written: it brings its keyboard, its format and what goes inside. */
         type?: T;
-        value?: string | null;
+        /** A number in `number`, `money` and `percent`, where 15 is 15 %; a text in the others. Empty is `null`. */
+        value?: (T extends Numeric ? number : string) | null;
         label: string;
         help?: string;
         /** That it can be left empty, in the words of the product: `opcional`. */
