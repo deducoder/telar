@@ -31,7 +31,7 @@ for (const theme of behaviorThemes) {
 				expect(look.background).toBe('rgba(0, 0, 0, 0)');
 				expect(look.dimmed).toEqual(['0.4', '0.4']);
 				expect(look.undo).toBe('1');
-				expect(undo.height).toBe(44);
+				expect(undo.height).toBe(40);
 				expect(Math.abs(undo.right - look.edge)).toBeLessThanOrEqual(0.5);
 				expect(Math.abs(undo.top + undo.height / 2 - (gap.top + gap.height / 2))).toBeLessThanOrEqual(1);
 			} finally {

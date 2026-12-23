@@ -37,8 +37,8 @@ for (const theme of behaviorThemes) {
 		it('does not paint a label longer than its button outside of it', async () => {
 			const page = await openFixture('CardFootFixture', { theme, width: 320, height: 600, props: { card: '280', no: 'Posponer entrega', yes: 'Confirmar pedido' } });
 			try {
-				const r = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('.t-card-foot>.t-btn')).map((el) => getComputedStyle(el).overflow));
-				expect(r).toEqual(['hidden', 'hidden']);
+				const r = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('.t-card-foot>.t-btn')).map((el) => getComputedStyle(el).overflowX));
+				expect(r).toEqual(['clip', 'clip']);
 			} finally {
 				await page.close();
 			}

@@ -352,7 +352,7 @@ in bands; `--t-shift` its icon */
    half the row; when one does not, they stack at full width with the next step (the last one) on top. One answer takes the row. */
 .t-decide{display:flex;flex-wrap:wrap-reverse;gap:8px;padding-top:8px}
 .t-decide>.t-btn{flex:1 1 calc((100% - 8px) / 2);width:auto;min-width:max-content;min-height:48px;margin:0;padding:0 16px}
-.t-decide>.t-btn--small{min-height:44px}
+.t-decide>.t-btn--small{min-height:40px}
 /* Place: where something goes, read as small information with no links, and under it Call and See location as a pair of small
    tertiaries of the same width (the sheet already has its primary and secondary). A missing line or button is not written. */
 .t-place{display:flex;flex-direction:column;gap:12px}
@@ -361,12 +361,16 @@ in bands; `--t-shift` its icon */
 .t-place>.t-decide{padding-top:0}
 .t-place .t-btn>.t-ico{width:20px;height:20px}
 .t-btn--icon{padding:0 24px 0 20px}
-.t-btn--small{min-height:44px;padding:0 20px}
+/* The small button, and the one in the foot of a card without asking for it: 40 to the eye and 44 to the finger, which its ::before
+   reaches 3 above and below the box inside its border */
+.t-btn--small,.t-card-foot>.t-btn,.t-card-foot-sell>.t-btn{position:relative;min-height:40px;padding:0 16px;font:400 15px/22px var(--font-text)}
+.t-btn--small::before,.t-card-foot>.t-btn::before,.t-card-foot-sell>.t-btn::before{content:"";position:absolute;inset:-3px 0}
+.t-btn--small>.t-ico{width:20px;height:20px}
 .t-btn--flush{width:fit-content;padding-inline:20px;align-self:flex-start}
 .t-btn--center{display:flex;width:fit-content;margin-inline:auto;align-self:center}
 /* The add button: «Agregar…» as a small tertiary with its «+», centered under what grows; a long label breaks into centered lines and the «+» stays on the first, right before its first word */
 .t-add{display:flex;justify-content:center}
-.t-add>.t-btn{display:inline-block;max-width:100%;white-space:normal;text-align:center;padding-block:9px}
+.t-add>.t-btn{display:inline-block;max-width:100%;white-space:normal;text-align:center;padding-block:8px}
 .t-add>.t-btn>.t-ico{vertical-align:top;margin-right:8px}
 /* Icon button variants */
 .t-iconbtn--plain{background:none;color:var(--text)}
@@ -659,11 +663,10 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-card-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .t-card-foot:has(>:only-child){grid-template-columns:1fr}
 .t-card-foot>.t-btn{margin:0;width:100%;align-self:stretch}
-/* The two decisions share the foot in equal columns that may shrink below their label, which then stays inside its button; in a column of 280 (240 of foot) they also give up 16 of padding each. */
+/* The two decisions share the foot in equal columns that may shrink below their label, which then stays inside its button; only its sides cut it, so the touch area above and below stays. */
 .t-card-foot{container-type:inline-size}
 .t-card-foot:not(:has(>:only-child)){grid-template-columns:repeat(2,minmax(0,1fr))}
-.t-card-foot>.t-btn{min-width:0;overflow:hidden}
-@container (max-width:275px){.t-card-foot:not(:has(>:only-child))>.t-btn{padding:0 16px}}
+.t-card-foot>.t-btn{min-width:0;overflow-x:clip}
 .t-card--photo{padding:6px 6px 16px;gap:0}
 .t-card--photo>.ph{display:block;aspect-ratio:4/3;border-radius:var(--radius-inner)}
 .t-card--photo>h4{margin:14px 14px 0;font:500 16px/24px var(--font-text)}
@@ -694,6 +697,11 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 @media (max-width:1023px){
 .t-sheet>.body,.t-sheet>form>.body{margin-bottom:-20px}
 .t-sheet>.body::after,.t-sheet>form>.body::after{content:"";display:block;flex:none;height:max(20px,env(safe-area-inset-bottom));margin-top:-16px;pointer-events:none}
+}
+/* On a desktop, where the body has no space at its end, one that ends in a small button takes 2 there: its touch area reaches 2
+   below its box and would leave a sheet whose content fits with 2 to scroll. The body still ends 20 above the edge of the sheet */
+@media (min-width:1024px){
+:is(.t-sheet>.body,.t-sheet>form>.body):has(>.t-btn--small:last-child,>:last-child .t-btn--small)::after{content:"";display:block;flex:none;height:2px;margin-top:-16px;pointer-events:none}
 }
 /* Delete at the end of a sheet: the last of its body, 24 under what is above it, with its reason centered under it */
 .t-sheet-delete{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}
@@ -1498,7 +1506,7 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 .t-card--fixed .t-total>div{min-width:0}
 .t-card--fixed .t-total small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-card--fixed .t-total>span{white-space:nowrap}
-.t-card--fixed>.t-card-foot{margin-top:auto;min-height:44px}
+.t-card--fixed>.t-card-foot{margin-top:auto;min-height:40px}
 .t-card--fixed>.t-card-foot>.t-help{grid-column:1/-1;align-self:center}
 .t-card--fixed[aria-current="true"]{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .t-toolbar{display:flex;align-items:center;gap:12px;min-width:0}

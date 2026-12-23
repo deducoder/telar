@@ -28,6 +28,14 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: medía 44 de alto.
   - Después: mide lo que cualquier botón, 48, y con `t-btn--small` la altura del chico.
   - Revisa: los botones alineados con su texto que no llevan `t-btn--small`, que ahora son más altos.
+- `t-btn--small`: el botón chico es más bajo y con letra más chica, y se toca en 44.
+  - Antes: medía 44 de alto, con 20 de relleno a cada lado, letra de 16 e ícono de 24.
+  - Después: mide 40 de alto, con 16 a cada lado, letra de 15 e ícono de 20. Su área de toque sigue en 44.
+  - Revisa: tus alturas propias que contaban con 44, y un `::before` tuyo sobre el botón chico, que ahora usa Telar para su área de toque.
+- `t-card-foot`: sus botones miden lo que el chico sin pedirlo, también los de `t-card-foot-sell`.
+  - Antes: medían 56 de alto, con letra de 16.
+  - Después: miden 40 de alto, con 16 a cada lado, letra de 15 y 44 de toque. Una etiqueta larga se corta solo a los lados.
+  - Revisa: las tarjetas con acciones, que ahora son más bajas.
 
 ### Breaking
 
