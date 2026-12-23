@@ -20,6 +20,11 @@
 		</div>
 	{:else if part === 'menu'}
 		<div class="t-menu" id="menu" style="width:240px"><button type="button" id="option">Editar</button><button type="button">Duplicar</button></div>
+	{:else if part === 'buttons'}
+		<div style="display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:16px">
+			<button type="button" class="t-btn t-btn--primary" id="primary">Guardar</button>
+			<button type="button" class="t-btn t-btn--text t-btn--flush" id="flush">Quitar</button>
+		</div>
 	{:else}
 		<div style="display:flex;flex-direction:column;gap:16px;padding:16px">
 			<div class="t-field"><label class="t-label" for="field">Nombre</label><input class="t-input" id="field" /></div>

@@ -6,6 +6,27 @@ afterAll(closeHarness);
 // Buttons weigh less than what is around them: fields, options, bars and layers keep their own measures
 const phone = { width: 390, height: 844, touch: true } as const;
 
+describe('the height of a button', () => {
+	it('is 48 with 24 at each side for the main action of a view', async () => {
+		const page = await openFixture('ButtonSizeFixture', { ...phone, props: { part: 'buttons' } });
+		try {
+			expect((await page.rect('#primary')).height).toBe(48);
+			expect(await page.style('#primary', ['paddingLeft', 'paddingRight'])).toEqual({ paddingLeft: '24px', paddingRight: '24px' });
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is 48 for a text button lined up with its block', async () => {
+		const page = await openFixture('ButtonSizeFixture', { ...phone, props: { part: 'buttons' } });
+		try {
+			expect((await page.rect('#flush')).height).toBe(48);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('what stays as it is around the buttons', () => {
 	it('keeps a field, an option and a checked option at 52', async () => {
 		const page = await openFixture('ButtonSizeFixture', phone);

@@ -63,14 +63,14 @@ for (const theme of behaviorThemes) {
 			});
 		}
 
-		it('keeps the main action in the same place with or without a text action, and reserves 56 for it', async () => {
+		it('keeps the main action in the same place with or without a text action, and reserves 48 for it', async () => {
 			const tops: number[] = [];
 			for (const secondary of ['', 'yes']) {
 				const page = await openFixture('FlowFixture', { theme, props: { secondary }, ...phone });
 				try {
 					tops.push(Math.round((await page.rect('#primary')).top));
 					const slot = await page.evaluate<number>(`document.querySelector('.t-flow-bottom > .slot, .t-flow-bottom > #text').getBoundingClientRect().height`);
-					expect(Math.round(slot)).toBe(56);
+					expect(Math.round(slot)).toBe(48);
 				} finally {
 					await page.close();
 				}
@@ -102,8 +102,8 @@ for (const theme of behaviorThemes) {
 				expect(Math.round(other.left)).toBe(16);
 				expect(Math.round(360 - primary.right)).toBe(16);
 				expect(Math.round(other.width)).toBe(Math.round(primary.width));
-				expect(Math.round(other.height)).toBe(56);
-				expect(Math.round(primary.height)).toBe(56);
+				expect(Math.round(other.height)).toBe(48);
+				expect(Math.round(primary.height)).toBe(48);
 			} finally {
 				await page.close();
 			}

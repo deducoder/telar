@@ -65,7 +65,7 @@ for (const width of [320, 1024]) {
 				const { other, next } = drawn[width][name];
 				near(other!.width, next.width);
 				near(other!.height, next.height);
-				expect(next.height, name).toBe(56);
+				expect(next.height, name).toBe(48);
 			}
 			near(drawn[width]['text-short'].other!.top, drawn[width]['text-short'].next.top);
 		});

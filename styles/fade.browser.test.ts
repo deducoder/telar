@@ -48,7 +48,7 @@ const fade = (page: Awaited<ReturnType<typeof openFixture>>) =>
 const screens = [
 	{ name: 'the tab bar', fixture: 'TabScreenFixture', props: { lines: '30' }, height: 144, bar: '.t-tabbar-wrap' },
 	{ name: 'the summary bar over the tabs', fixture: 'TabScreenFixture', props: { lines: '30', summary: 'yes' }, height: 224, bar: '.t-sumbar-wrap' },
-	{ name: 'the bottom action', fixture: 'ActionBarFixture', props: { lines: '30' }, height: 136, bar: '#action' }
+	{ name: 'the bottom action', fixture: 'ActionBarFixture', props: { lines: '30' }, height: 128, bar: '#action' }
 ];
 
 for (const theme of ['light', 'dark'] as const) {
