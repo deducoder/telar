@@ -64,6 +64,45 @@ describe('the symbols of the eight statuses', () => {
 	});
 });
 
+describe('a Badge that is a label, not a status', () => {
+	const tint = (color: string, part: number) => `color-mix(in srgb, var(${color}) ${part}%, transparent)`;
+	const LOOK = {
+		neutral: { background: tint('--text', 5), color: 'var(--text)' },
+		accent: { background: tint('--accent', 12), color: 'var(--accent)' },
+		draft: { background: tint('--text', 5), color: 'var(--text-muted)' }
+	};
+	for (const theme of ['light', 'dark'] as const) {
+		it(`neutral, accent and draft keep their tint, the color of their text and their height, with no border and no symbol (${theme})`, async () => {
+			const page = await openFixture('BadgeStatusFixture', { theme });
+			try {
+				for (const [tone, look] of Object.entries(LOOK)) {
+					const { painted, expected } = await page.raw.$$eval(
+						'#labels .t-badge',
+						(all, { tone, look }) => {
+							const badge = all.find((one) => one.textContent!.trim() === tone)!;
+							const has = getComputedStyle(badge);
+							// What the variables of the theme give in the same place, resolved by the browser
+							const probe = document.createElement('i');
+							Object.assign(probe.style, look);
+							badge.parentElement!.append(probe);
+							const { backgroundColor, color } = getComputedStyle(probe);
+							probe.remove();
+							return {
+								painted: { backgroundColor: has.backgroundColor, color: has.color, border: has.borderWidth, shadow: has.boxShadow, height: badge.getBoundingClientRect().height, symbols: badge.children.length, drawn: [getComputedStyle(badge, '::before').content, getComputedStyle(badge, '::after').content] },
+								expected: { backgroundColor, color, border: '0px', shadow: 'none', height: 24, symbols: 0, drawn: ['none', 'none'] }
+							};
+						},
+						{ tone, look }
+					);
+					expect(painted, tone).toEqual(expected);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+	}
+});
+
 describe('a running Badge', () => {
 	it('keeps its symbol still: in a list many would turn at once', async () => {
 		const page = await openFixture('BadgeStatusFixture');
