@@ -259,3 +259,39 @@ describe('the plain card', () => {
 		}
 	});
 });
+
+/** A field stepper has the shape of a field: 52 high with the corners of one, and its less and its more inside, each of 44. */
+async function shapedAsField(page: Opened, box: string, radius: string) {
+	expect((await page.rect(box)).height, box).toBe(52);
+	expect((await page.style(box, ['borderTopLeftRadius'])).borderTopLeftRadius, box).toBe(radius);
+	const outer = await page.rect(box);
+	for (const button of [`${box} > button:first-of-type`, `${box} > button:last-of-type`]) {
+		const inner = await page.rect(button);
+		expect([inner.width, inner.height], button).toEqual([44, 44]);
+		expect(inner.left >= outer.left && inner.right <= outer.right && inner.top >= outer.top && inner.bottom <= outer.bottom, button).toBe(true);
+	}
+}
+
+describe('a field stepper', () => {
+	it('has the shape of a field, with its less and its more inside', async () => {
+		const page = await open('field');
+		try {
+			await shapedAsField(page, '#alone-box', '16px');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('has that shape in both boxes of a pair of numbers, also at 320, with room for the number', async () => {
+		const page = await open('field', { width: 320 });
+		try {
+			for (const box of ['#first-box', '#second-box']) await shapedAsField(page, box, '16px');
+			for (const input of ['#first', '#second']) {
+				const fits = await page.raw.locator(input).evaluate((el) => el.scrollWidth <= el.clientWidth);
+				expect(fits, input).toBe(true);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+});

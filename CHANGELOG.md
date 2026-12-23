@@ -85,6 +85,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: su relleno era de 32.
   - Después: es de 20.
   - Revisa: tarjetas sencillas con algo acomodado contando 32, como un margen negativo que llegue al borde.
+- El `Stepper` con `variant="field"` (`t-stepper--field`), y las dos cajas de `NumberPair`, tienen forma de campo.
+  - Antes: medían 44 de alto, en forma de píldora.
+  - Después: miden 52, con las esquinas de un campo y el menos y el más adentro, de 44 cada uno. El stepper suelto y el chico siguen en píldora.
+  - Revisa: formularios acomodados contando 44 de alto. `NumberPair` a 320 dentro de una tarjeta corta un número de tres cifras (la caja del número mide 24; medía 32), y en un `t-group` a 320 uno de cuatro.
 
 ### Breaking
 

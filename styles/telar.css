@@ -480,7 +480,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-stepper button:disabled{color:var(--line);background:none;cursor:not-allowed}
 .t-stepper output{min-width:24px;text-align:center;font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums}
 /* Field stepper: labelled and alone, full width, the number can be typed */
-.t-stepper--field{display:flex;width:100%}
+.t-stepper--field{display:flex;width:100%;height:52px;padding:4px;border-radius:var(--radius-card)}
 .t-stepper--field input{flex:1;min-width:0;height:44px;padding:0;border:0;background:none;color:var(--text);text-align:center;font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums;outline:none}
 .t-stepper--field:focus-within,.t-stepper--field.is-focus{box-shadow:inset 0 0 0 1px var(--accent)}
 .t-stepper--field.is-error{box-shadow:inset 0 0 0 1px var(--danger)}
