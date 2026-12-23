@@ -187,6 +187,23 @@ describe('telar-check finds fields inside a group', () => {
 		expect(await found({ 'a.svelte': page }, none)).toEqual([`a.svelte:5 PasswordField ${GROUPED}`, `a.svelte:6 t-field ${GROUPED}`, `a.svelte:8 t-field ${GROUPED}`]);
 	});
 
+	it('takes the components that draw their own field, and a TextArea only with its name', async () => {
+		const page = [
+			'<script>',
+			"	import Field from 'telar/components/Field.svelte';",
+			"	import CodeInput from 'telar/components/CodeInput.svelte';",
+			"	import TextArea from 'telar/components/TextArea.svelte';",
+			'</script>',
+			'<div class="t-group">',
+			'	<Field label="Nombre" />',
+			'	<CodeInput label="Código" />',
+			'	<TextArea label="Notas" />',
+			'	<TextArea aria-label="Notas" />',
+			'</div>'
+		].join('\n');
+		expect(await found({ 'a.svelte': page }, none)).toEqual([`a.svelte:7 Field ${GROUPED}`, `a.svelte:8 CodeInput ${GROUPED}`, `a.svelte:9 TextArea ${GROUPED}`]);
+	});
+
 	it('does not call unreadable a file with a group that Svelte cannot read when it looks for no prop, and checks the rest of it', async () => {
 		const dir = product({
 			'a.html': '<div class="t-group">\n\t<div class="t-field">{{ user.name }}</div>\n\t<button class="t-old" onclick="f({a:1})">Ir</button>\n</div>\n',

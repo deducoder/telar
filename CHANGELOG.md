@@ -30,6 +30,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `TextArea` con `label`, `help`, `optional`, `count`, `error`, `checking`, `success` y `submitted`, que se ven y funcionan como en `Field`.
 - `CodeInput` con `help`, `optional`, `checking` y `success`, que se ven como en `Field`. Su respuesta sale de inmediato.
 - `t-code-input is-ok`: las cajas de un código que ya se comprobó.
+- `telar-check` encuentra también `Field`, `CodeInput` y `TextArea` con su nombre dentro de un grupo (`t-group`).
 
 ### Changed
 
