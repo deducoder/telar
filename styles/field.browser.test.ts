@@ -1,0 +1,51 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openFixture, behaviorThemes, type FixturePage } from '../tests/browser/harness';
+
+afterAll(closeHarness);
+
+/** A color role as the browser computes it. */
+const role = (page: FixturePage, name: string) =>
+	page.raw.evaluate((variable) => {
+		const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
+		probe.style.color = `var(${variable})`;
+		const { color } = getComputedStyle(probe);
+		probe.remove();
+		return color;
+	}, name);
+
+describe('the answer of a field', () => {
+	for (const theme of behaviorThemes) {
+		it(`is in the tone of its status, and a checked one has its border too (${theme})`, async () => {
+			const page = await openFixture('FieldStyleFixture', { theme });
+			try {
+				expect((await page.style('#running .t-help', ['color'])).color).toBe(await role(page, '--info'));
+				expect((await page.style('#done .t-help', ['color'])).color).toBe(await role(page, '--success'));
+				expect((await page.style('#done .t-input', ['borderTopColor'])).borderTopColor).toBe(await role(page, '--success'));
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	it('goes 8 under the field with the count at the other end, and takes no room while there is nothing to say', async () => {
+		const page = await openFixture('FieldStyleFixture');
+		try {
+			const field = await page.rect('#help');
+			expect((await page.rect('#help .t-help')).top - (await page.rect('#a')).bottom).toBe(8);
+			expect((await page.rect('#help .t-field-foot > .t-help')).right).toBe(field.right);
+			expect((await page.rect('#help .t-help')).left).toBe(field.left);
+			expect((await page.rect('#bare')).bottom).toBe((await page.rect('#b')).bottom);
+			expect((await page.style('#bare .t-field-foot', ['display'])).display).not.toBe('none');
+			expect((await page.style('#help .t-label-opt', ['color'])).color).toBe(await role(page, '--text-muted'));
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('draws no button of the browser in a search, as Field brings its own', () => {
+		const css = readFileSync(fileURLToPath(new URL('./telar.css', import.meta.url)), 'utf8');
+		expect(css).toContain('.t-input[type=search]::-webkit-search-cancel-button{display:none}');
+	});
+});
