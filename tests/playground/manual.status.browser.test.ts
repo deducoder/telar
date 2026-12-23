@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from '../browser/harness';
 import { STATUS_SYMBOLS, type Status } from '../../components/shared/status';
+import { baseSet } from './manual/icons/icons';
+import { states } from './manual/color/states';
 import { docs as badges } from './manual/docs/badges';
 import { docs as feedback } from './manual/docs/feedback';
 import { docs as lists } from './manual/docs/lists';
@@ -135,6 +137,46 @@ describe('the manual shows every status with its symbol (TELAR-322)', () => {
 			await page.close();
 		}
 	}, 60000);
+
+	it('Iconography shows each status with its symbol, its name and its tone, in the color of that tone, and tells the five tones', async () => {
+		for (const theme of ['light', 'dark'] as const) {
+			const page = await openManual('foundations/iconography', { width: 390, height: 844, theme });
+			try {
+				const read = (selector: string) =>
+					page.raw.$$eval(selector, (items) =>
+						items.map((item) => {
+							const { status, tone } = (item as HTMLElement).dataset;
+							const probe = document.createElement('i');
+							probe.style.color = tone === 'muted' ? 'var(--text-muted)' : `var(--${tone})`;
+							item.append(probe);
+							const color = getComputedStyle(probe).color;
+							probe.remove();
+							return { status, tone, name: item.querySelector('b')!.textContent!.trim(), said: item.querySelector('.note')!.textContent!.trim(), painted: getComputedStyle(item.querySelector('svg')!).color === color };
+						})
+					);
+				const section = 'section[data-section="status-symbols"]';
+				const rows = await read(`${section} li[data-status]`);
+				expect(rows.map(({ status, tone, name, painted }) => ({ status, tone, name, painted }))).toEqual(ORDER.map((status) => ({ status, tone: STATUS_SYMBOLS[status].tone, name: NAMES[status], painted: true })));
+				for (const row of rows) expect(row.said, row.status).toContain(`tono ${row.tone}`);
+				const tones = await read(`${section} li[data-tone]:not([data-status])`);
+				expect(tones.map((one) => [one.tone, one.name, one.painted])).toEqual(['success', 'info', 'warning', 'danger', 'muted'].map((tone) => [tone, tone, true]));
+				const said = (await page.raw.textContent(section))!;
+				expect(said).toMatch(/Si la pieza habla de algo que avanza o cambia, recibe status y el tono sale solo/);
+				expect(said).toMatch(/Si solo da un mensaje, recibe tone/);
+				expect(said).toMatch(/El círculo con «!» siempre es aviso; el error es el tache/);
+			} finally {
+				await page.close();
+			}
+		}
+	}, 60000);
+
+	it('shows a warning with the circle with an exclamation mark and an error with the cross wherever it tells them, never with a triangle', () => {
+		const icon = (name: string) => states.find((one) => one.name === name)!.icon;
+		expect([icon('success'), icon('warning'), icon('danger')]).toEqual((['done', 'attention', 'failed'] as const).map((status) => STATUS_SYMBOLS[status].shapes[0].d));
+		expect(baseSet.find((one) => one.name === 'error')!.d).toBe(STATUS_SYMBOLS.attention.shapes[0].d);
+		expect(source('pages/foundations/iconography.svelte')).toContain("symbols: ['check_circle', 'info', 'error', 'cancel']");
+		expect(source('pages/foundations/accent-palette.svelte')).not.toContain('triángulo');
+	});
 
 	it('Iconography lists the eight symbols and says which are drawn with the same stroke', async () => {
 		const page = await openManual('foundations/iconography', { width: 1440, height: 900 });
