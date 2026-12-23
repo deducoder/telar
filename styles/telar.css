@@ -404,16 +404,18 @@ in bands; `--t-shift` its icon */
 
 /* Segmented control and swatch */
 .t-seg{display:flex;padding:4px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);gap:0}
-.t-seg>:is(button,a){display:grid;place-items:center;text-decoration:none;flex:1;height:44px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer}
+.t-seg>:is(button,a){display:grid;position:relative;place-items:center;text-decoration:none;flex:1;height:40px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer}
 @media (hover:hover){.t-seg>:is(button,a):not([aria-pressed="true"],[aria-checked="true"],[aria-current="page"]):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
 .t-seg>:is(button[aria-pressed="true"],button[aria-checked="true"],a[aria-current="page"]){background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:500}
+/* The control is 48, as the main button: each segment is 40 and takes its touch in 44, inside the 4 around them */
+.t-seg>:is(button,a,label)::before{content:"";position:absolute;inset:-2px 0}
 /* Sliding indicator (12 Motion, motion-slide): segments share the width, so --segs and --shown place it like the tab bar */
 .t-seg{position:relative}
 .t-seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--segs));border-radius:var(--radius-pill);background:color-mix(in srgb,var(--accent) 12%,transparent);transform:translateX(calc(var(--shown) * 100%));transition:transform var(--motion-slide) var(--ease-out);pointer-events:none}
 .t-seg:has(>.t-seg-ind)>:is(button,a){position:relative;background:none}
 /* A segmented control in a form: a real radio in each segment, hidden under its label, so the form sends the one chosen also without
    JavaScript. The radios place the mark with CSS; it slides only once the component runs (data-live), and without it the mark jumps */
-.t-seg>label{position:relative;display:grid;place-items:center;flex:1;height:44px;border-radius:var(--radius-pill);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;-webkit-user-select:none;user-select:none}
+.t-seg>label{position:relative;display:grid;place-items:center;flex:1;height:40px;border-radius:var(--radius-pill);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;-webkit-user-select:none;user-select:none}
 .t-seg>label>input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .t-seg>label:has(>input:checked){color:var(--accent);font-weight:500}
 @media (hover:hover){.t-seg>label:not(:has(>input:checked)):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}

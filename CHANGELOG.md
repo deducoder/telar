@@ -60,7 +60,11 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - La pastilla (`t-pill`) mide lo mismo que el botón chico.
   - Antes: medía 44 de alto, con 20 a cada lado.
   - Después: mide 40 de alto, con 16 a cada lado, y se sigue tocando en 44. La fila que sigue al contenido (`t-pills--follow`) baja de 60 a 56, y las secciones quedan a esa distancia al elegir una pastilla.
-  - Revisa: lo que hayas acomodado contando 44 de la pastilla o 60 de la fila, como un `scroll-margin-top` propio; y que dos filas de pastillas pegadas, sin espacio entre ellas, no se encimen al tocarlas.
+  - Revisa: lo que hayas acomodado contando 44 de la pastilla o 60 de la fila, como un `scroll-margin-top` propio; y que dos filas de pastillas pegadas, sin espacio entre ellas, no se encimen al tocarlas; un contenedor propio del producto con scroll horizontal y pastillas dentro (sin `t-pills--scroll`) ahora se mueve 2 px en vertical.
+- El control segmentado (`t-seg`) mide lo mismo que el botón principal.
+  - Antes: medía 52 de alto, con segmentos de 44. Lo usan también `OptionGroup` con `kind="segmented"`, `LinkSelector` y las vistas de `WeekView` y `Toolbar`.
+  - Después: mide 48 de alto, con segmentos de 40 que se siguen tocando en 44.
+  - Revisa: lo que hayas acomodado contando 52 del control. Junto a un buscador, que sigue en 52, el control queda 4 más bajo.
 
 ### Breaking
 

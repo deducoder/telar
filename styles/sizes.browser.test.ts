@@ -89,3 +89,23 @@ describe('a pill', () => {
 		});
 	}
 });
+
+describe('a segmented control', () => {
+	for (const [name, id, segment] of [
+		['buttons', '#buttons', 'button'],
+		['links', '#links', 'a'],
+		['radios', '#radios', 'label']
+	]) {
+		it(`of ${name} is 48, as the main button, and each segment takes a touch within 44`, async () => {
+			const page = await open('seg');
+			try {
+				expect((await page.rect(id)).height).toBe(48);
+				const one = `${id} > ${segment}:last-of-type`;
+				expect((await page.rect(one)).height).toBe(40);
+				expect(await touched(page, one)).toEqual([true, true]);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+});
