@@ -37,6 +37,26 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: llevaba un triángulo con «!», que es de aviso.
   - Después: el cuadro y su ayuda llevan el tache, en el mismo rojo.
   - Revisa: nada.
+- `--size-button-primary`: el alto del botón principal es 48.
+  - Antes: valía 56px.
+  - Después: vale 48px.
+  - Revisa: lo que en tu producto use la variable para reservar el lugar del botón principal.
+- `t-btn`: el botón normal es más bajo y angosto, también en el par de decisiones.
+  - Antes: medía 56 de alto, con 32 de relleno a cada lado.
+  - Después: mide 48 de alto, con 24 a cada lado. La acción al fondo de la pantalla y el hueco que `t-flow-bottom` reserva bajo la principal bajan igual. El botón flotante (`Fab`) se queda en 56.
+  - Revisa: tus alturas propias que contaban con 56, como un margen o un relleno calculado a partir del botón.
+- `t-btn--flush`: ya no fija su propia altura.
+  - Antes: medía 44 de alto.
+  - Después: mide lo que cualquier botón, 48, y con `t-btn--small` la altura del chico.
+  - Revisa: los botones alineados con su texto que no llevan `t-btn--small`, que ahora son más altos.
+- `t-btn--small`: el botón chico es más bajo y con letra más chica, y se toca en 44.
+  - Antes: medía 44 de alto, con 20 de relleno a cada lado, letra de 16 e ícono de 24.
+  - Después: mide 40 de alto, con 16 a cada lado, letra de 15 e ícono de 20. Su área de toque sigue en 44.
+  - Revisa: tus alturas propias que contaban con 44, y un `::before` tuyo sobre el botón chico, que ahora usa Telar para su área de toque.
+- `t-card-foot`: sus botones miden lo que el chico sin pedirlo, también los de `t-card-foot-sell`.
+  - Antes: medían 56 de alto, con letra de 16.
+  - Después: miden 40 de alto, con 16 a cada lado, letra de 15 y 44 de toque. Una etiqueta larga se corta solo a los lados.
+  - Revisa: las tarjetas con acciones, que ahora son más bajas.
 
 ### Breaking
 

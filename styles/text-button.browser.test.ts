@@ -5,6 +5,9 @@ afterAll(closeHarness);
 
 const phone = { width: 390, height: 1000 } as const;
 
+/** A text button is 48 high; the small one 40, and it is touched in 44 (`button-size.browser.test.ts`). */
+const HEIGHT: Record<string, number> = { 'aligned-small': 40 };
+
 /** Where the text of a block starts, and where the button under it starts, its letters or its icon, and its box. */
 const read = (id: string) => {
 	const block = document.getElementById(id)!;
@@ -41,13 +44,13 @@ const read = (id: string) => {
 
 for (const theme of behaviorThemes) {
 	describe(`a text button that acts on the block above it (${theme})`, () => {
-		it('starts its whole box, the one it paints when pressed, where the text of the block starts, 44 high, with its letters or its icon 21 inside it at each side, in a block or in a column', async () => {
+		it('starts its whole box, the one it paints when pressed, where the text of the block starts, at the height of its button, with its letters or its icon 21 inside it at each side, in a block or in a column', async () => {
 			const page = await openFixture('TextButtonFixture', { ...phone, theme });
 			try {
 				for (const id of ['aligned', 'aligned-icon', 'aligned-small', 'aligned-column']) {
 					const one = await page.raw.evaluate(read, id);
 					expect(Math.abs(one.left - one.text), id).toBeLessThanOrEqual(0.5);
-					expect(one.height, id).toBeGreaterThanOrEqual(44);
+					expect(Math.round(one.height), id).toBe(HEIGHT[id] ?? 48);
 					expect(Math.round(one.start - one.left), id).toBe(21);
 					expect(Math.round(one.right - one.lettersEnd), id).toBe(21);
 				}
@@ -73,7 +76,7 @@ for (const theme of behaviorThemes) {
 	});
 
 	describe(`the focus ring of an aligned or a centered text button (${theme})`, () => {
-		it('is the 1.5 line of Telar, 2 away, around the whole touch area', async () => {
+		it('is the 1.5 line of Telar, 2 away, around the whole box', async () => {
 			const page = await openFixture('TextButtonFixture', { ...phone, theme });
 			try {
 				const expected = await page.raw.evaluate(() => {
@@ -99,7 +102,7 @@ for (const theme of behaviorThemes) {
 					}, id);
 					expect(one.focused, id).toBe(true);
 					expect(one.ring, id).toBe(expected);
-					expect(one.height, id).toBeGreaterThanOrEqual(44);
+					expect(Math.round(one.height), id).toBe(HEIGHT[id] ?? 48);
 					expect(one.before, id).toBeGreaterThanOrEqual(12);
 					expect(one.after, id).toBeGreaterThanOrEqual(12);
 				}

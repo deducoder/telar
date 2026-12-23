@@ -252,7 +252,7 @@ describe('the States example of Buttons in the manual', () => {
 				if (found.past > 0.5) cut.push(`${key} ${found.name}: ${found.past}px`);
 			}
 			expect(new Set(reached).size).toBe(20);
-			expect(slides).toBeGreaterThanOrEqual(8);
+			expect(slides).toBeGreaterThanOrEqual(7);
 			expect(cut).toEqual([]);
 		} finally {
 			await page.close();
@@ -277,8 +277,8 @@ describe('the States example of Buttons in the manual', () => {
 					};
 				});
 			});
-			expect(places).toEqual([0, 88, 176, 264].map((title) => ({ title, left: 0, under: 10, apart: [10] })));
-			expect((await page.rect('[data-demo="states"] [data-stage]')).height).toBe(416);
+			expect(places).toEqual([0, 84, 168, 252].map((title) => ({ title, left: 0, under: 10, apart: [10] })));
+			expect((await page.rect('[data-demo="states"] [data-stage]')).height).toBe(400);
 		} finally {
 			await page.close();
 		}

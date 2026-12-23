@@ -11,7 +11,7 @@ const rows = (inside: string) => `[...document.querySelectorAll('${inside} [data
 	says: row.querySelector('.t-help')?.textContent?.trim() ?? '',
 	shows: [...row.querySelectorAll('button')].map((b) => [
 		b.classList.contains('t-iconbtn') ? 'icon' : 'text',
-		b.classList.contains('t-btn--small') ? 44 : b.classList.contains('t-iconbtn--large') ? 56 : b.classList.contains('t-iconbtn') ? 44 : 56,
+		b.classList.contains('t-btn--small') ? 40 : b.classList.contains('t-iconbtn--large') ? 56 : b.classList.contains('t-iconbtn') ? 44 : 48,
 		b.disabled ? 'off' : 'on'
 	].join(' ')).sort()
 }))`;
@@ -26,7 +26,7 @@ describe('the four hierarchies of a button', () => {
 			expect(found.map((row) => row.name)).toEqual(ORDER);
 			for (const row of found) {
 				expect(row.says.length, row.name).toBeGreaterThan(10);
-				expect(row.shows, row.name).toEqual(['icon 44 off', 'icon 44 on', 'icon 56 on', 'text 44 on', 'text 56 off', 'text 56 on']);
+				expect(row.shows, row.name).toEqual(['icon 44 off', 'icon 44 on', 'icon 56 on', 'text 40 on', 'text 48 off', 'text 48 on']);
 			}
 			expect(await page.raw.locator('main .t-iconbtn--solid').count(), 'the deprecated solid one is not an example').toBe(0);
 		} finally {
@@ -34,7 +34,7 @@ describe('the four hierarchies of a button', () => {
 		}
 	}, 60000);
 
-	for (const [piece, form, sizes] of [['Button', 'text', [56, 44]], ['IconButton', 'icon', [44, 56]]] as const) {
+	for (const [piece, form, sizes] of [['Button', 'text', [48, 40]], ['IconButton', 'icon', [44, 56]]] as const) {
 		it(`are in the gallery of ${piece} in order, in both sizes, on and off`, async () => {
 			const page = await openPiece(piece);
 			try {

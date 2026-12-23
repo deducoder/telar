@@ -17,7 +17,7 @@ describe('the real browser harness', () => {
 			expect(await page.attribute('.telar', 'data-theme')).toBe('light');
 			const style = await page.style('#probe-button', ['backgroundColor', 'minHeight', 'borderRadius']);
 			expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
-			expect(style.minHeight).toBe('56px');
+			expect(style.minHeight).toBe('48px');
 			expect(await page.variable('.telar', '--accent')).not.toBe('');
 		} finally {
 			await page.close();

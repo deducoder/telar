@@ -25,7 +25,7 @@
 .t-ico--20{width:20px;height:20px}
 
 /* Button. States: rule from Interaction states. Hover 75 %, pressed 55 %, mixed toward --state-to */
-.t-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 32px;border:1px solid transparent;border-radius:var(--radius-pill);background:none;color:var(--text);font:400 16px/24px var(--font-text);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color var(--motion-fast) var(--ease-out),color var(--motion-fast) var(--ease-out),border-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
+.t-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:1px solid transparent;border-radius:var(--radius-pill);background:none;color:var(--text);font:400 16px/24px var(--font-text);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color var(--motion-fast) var(--ease-out),color var(--motion-fast) var(--ease-out),border-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
 .t-btn:active{transform:scale(.97)}
 .t-btn:focus-visible,.t-btn.is-focus{outline:1.5px solid var(--accent);outline-offset:2px}
 .t-btn--primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
@@ -352,8 +352,8 @@ in bands; `--t-shift` its icon */
 /* Decision pair: two answers that weigh the same. Side by side in equal columns while each label with 16 on each side fits in
    half the row; when one does not, they stack at full width with the next step (the last one) on top. One answer takes the row. */
 .t-decide{display:flex;flex-wrap:wrap-reverse;gap:8px;padding-top:8px}
-.t-decide>.t-btn{flex:1 1 calc((100% - 8px) / 2);width:auto;min-width:max-content;min-height:56px;margin:0;padding:0 16px}
-.t-decide>.t-btn--small{min-height:44px}
+.t-decide>.t-btn{flex:1 1 calc((100% - 8px) / 2);width:auto;min-width:max-content;min-height:48px;margin:0;padding:0 16px}
+.t-decide>.t-btn--small{min-height:40px}
 /* Place: where something goes, read as small information with no links, and under it Call and See location as a pair of small
    tertiaries of the same width (the sheet already has its primary and secondary). A missing line or button is not written. */
 .t-place{display:flex;flex-direction:column;gap:12px}
@@ -362,12 +362,16 @@ in bands; `--t-shift` its icon */
 .t-place>.t-decide{padding-top:0}
 .t-place .t-btn>.t-ico{width:20px;height:20px}
 .t-btn--icon{padding:0 24px 0 20px}
-.t-btn--small{min-height:44px;padding:0 20px}
-.t-btn--flush{width:fit-content;min-height:44px;padding-inline:20px;align-self:flex-start}
+/* The small button, and the one in the foot of a card without asking for it: 40 to the eye and 44 to the finger, which its ::before
+   reaches 3 above and below the box inside its border */
+.t-btn--small,.t-card-foot>.t-btn,.t-card-foot-sell>.t-btn{position:relative;min-height:40px;padding:0 16px;font:400 15px/22px var(--font-text)}
+.t-btn--small::before,.t-card-foot>.t-btn::before,.t-card-foot-sell>.t-btn::before{content:"";position:absolute;inset:-3px 0}
+.t-btn--small>.t-ico{width:20px;height:20px}
+.t-btn--flush{width:fit-content;padding-inline:20px;align-self:flex-start}
 .t-btn--center{display:flex;width:fit-content;margin-inline:auto;align-self:center}
 /* The add button: «Agregar…» as a small tertiary with its «+», centered under what grows; a long label breaks into centered lines and the «+» stays on the first, right before its first word */
 .t-add{display:flex;justify-content:center}
-.t-add>.t-btn{display:inline-block;max-width:100%;white-space:normal;text-align:center;padding-block:9px}
+.t-add>.t-btn{display:inline-block;max-width:100%;white-space:normal;text-align:center;padding-block:8px}
 .t-add>.t-btn>.t-ico{vertical-align:top;margin-right:8px}
 /* Icon button variants */
 .t-iconbtn--plain{background:none;color:var(--text)}
@@ -386,7 +390,7 @@ in bands; `--t-shift` its icon */
 .t-iconbtn--float{background:var(--surface-raised);border:1px solid var(--line);box-shadow:var(--elevation)}
 .t-iconbtn--float.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}@media (hover:hover){.t-iconbtn--float:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}}
 /* Floating action: a primary button at level 2. The product places it. */
-.t-fab{box-shadow:var(--elevation)}
+.t-fab{min-height:56px;box-shadow:var(--elevation)}
 .t-fab{overflow:hidden;transition:background-color var(--motion-fast) var(--ease-out)}
 .t-fab .lbl{display:inline-block;max-width:200px;overflow:hidden;white-space:nowrap;transition:opacity var(--motion-fast) var(--ease-out)}
 .t-fab.is-collapsed{padding:0 15px;gap:0}
@@ -660,11 +664,10 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-card-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .t-card-foot:has(>:only-child){grid-template-columns:1fr}
 .t-card-foot>.t-btn{margin:0;width:100%;align-self:stretch}
-/* The two decisions share the foot in equal columns that may shrink below their label, which then stays inside its button; in a column of 280 (240 of foot) they also give up 16 of padding each. */
+/* The two decisions share the foot in equal columns that may shrink below their label, which then stays inside its button; only its sides cut it, so the touch area above and below stays. */
 .t-card-foot{container-type:inline-size}
 .t-card-foot:not(:has(>:only-child)){grid-template-columns:repeat(2,minmax(0,1fr))}
-.t-card-foot>.t-btn{min-width:0;overflow:hidden}
-@container (max-width:275px){.t-card-foot:not(:has(>:only-child))>.t-btn{padding:0 16px}}
+.t-card-foot>.t-btn{min-width:0;overflow-x:clip}
 .t-card--photo{padding:6px 6px 16px;gap:0}
 .t-card--photo>.ph{display:block;aspect-ratio:4/3;border-radius:var(--radius-inner)}
 .t-card--photo>h4{margin:14px 14px 0;font:500 16px/24px var(--font-text)}
@@ -695,6 +698,11 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 @media (max-width:1023px){
 .t-sheet>.body,.t-sheet>form>.body{margin-bottom:-20px}
 .t-sheet>.body::after,.t-sheet>form>.body::after{content:"";display:block;flex:none;height:max(20px,env(safe-area-inset-bottom));margin-top:-16px;pointer-events:none}
+}
+/* On a desktop, where the body has no space at its end, one that ends in a small button takes 2 there: its touch area reaches 2
+   below its box and would leave a sheet whose content fits with 2 to scroll. The body still ends 20 above the edge of the sheet */
+@media (min-width:1024px){
+:is(.t-sheet>.body,.t-sheet>form>.body):has(>.t-btn--small:last-child,>:last-child .t-btn--small)::after{content:"";display:block;flex:none;height:2px;margin-top:-16px;pointer-events:none}
 }
 /* Delete at the end of a sheet: the last of its body, 24 under what is above it, with its reason centered under it */
 .t-sheet-delete{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}
@@ -969,12 +977,12 @@ html[data-t-theme]::view-transition-new(*.t-act):only-child{animation:t-act-in v
 /* The bottom action: the one primary of a screen, fixed at its foot on the line of the tab bar (24 from the bottom, or the safe
    area), a block primary centered up to 432 with its shadow. Never 16 from the bottom, never on a band that reaches the edge, which
    tints the bar of Safari. Quiet looks disabled and still responds: a closed place that still lets see what was chosen. The screen
-   keeps the last element 24 above it (56 + 24) */
+   keeps the last element 24 above it (48 + 24) */
 .t-actionbar{position:fixed;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom,0px));z-index:var(--z-bar);padding:0 16px;pointer-events:none}
 .t-actionbar>.t-btn{pointer-events:auto;box-shadow:var(--elevation)}
 .t-actionbar>.t-btn:is(:disabled,.is-disabled,.is-quiet){box-shadow:none}
 .t-actionbar>.t-btn.is-quiet{opacity:.5}
-.t-screen:has(>.t-actionbar){--t-clear:80px}
+.t-screen:has(>.t-actionbar){--t-clear:72px}
 @supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-actionbar{bottom:max(8px,env(safe-area-inset-bottom,0px))}}}
 /* The fade under the bars fixed at the bottom: what passes under the tab bar, the summary bar over the tabs or the bottom action blurs and
    fades to the page before it reaches the bar, so the bar is never mistaken for the content. It rises 56 above the highest bar (--t-fade) and
@@ -1182,7 +1190,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-flow-content>form{display:flex;flex-direction:column;gap:20px;margin:0}
 :is(.t-flow-content,.t-flow-content>form)>.t-link{align-self:flex-start;margin:-12px 0 -8px}
 .t-flow-bottom{margin:auto 16px 0;padding:0 0 calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:stretch;gap:8px}
-.t-flow-bottom>.slot{display:block;height:56px}
+.t-flow-bottom>.slot{display:block;height:48px}
 .t-flow-bottom>.t-btn--text{align-self:center}
 .t-flow-bottom>.t-decide{padding-top:0}
 .t-flow-bottom>.t-minifoot{padding:8px 0 0}
@@ -1501,7 +1509,7 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 .t-card--fixed .t-total>div{min-width:0}
 .t-card--fixed .t-total small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-card--fixed .t-total>span{white-space:nowrap}
-.t-card--fixed>.t-card-foot{margin-top:auto;min-height:44px}
+.t-card--fixed>.t-card-foot{margin-top:auto;min-height:40px}
 .t-card--fixed>.t-card-foot>.t-help{grid-column:1/-1;align-self:center}
 .t-card--fixed[aria-current="true"]{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .t-toolbar{display:flex;align-items:center;gap:12px;min-width:0}

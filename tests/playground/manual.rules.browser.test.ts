@@ -79,7 +79,7 @@ describe('the accessibility of the manual, in light and in dark', () => {
 				expect(focus.find((one) => one.kind === 'name')!.border, pane).not.toBe('rgba(0, 0, 0, 0)');
 				// Touch targets: real boxes of 44, 56 and 52
 				const boxes = await page.raw.$$eval(`[data-pane="${pane}"] [data-example="targets"] [data-target]`, (nodes) => nodes.map((node) => [(node as HTMLElement).dataset.target, Math.round(node.getBoundingClientRect().height)] as const));
-				expect(boxes, pane).toEqual([['minimum', 44], ['primary', 56], ['field', 52]]);
+				expect(boxes, pane).toEqual([['minimum', 44], ['primary', 48], ['field', 52]]);
 				// Icon button labels: the name is the aria-label and the tooltip repeats it
 				const label = await page.raw.$eval(`[data-pane="${pane}"] [data-example="labels"] .t-tipwrap`, (wrap) => [wrap.querySelector('button')!.getAttribute('aria-label'), wrap.querySelector('.t-tip')!.textContent!.trim()]);
 				expect(label[1], pane).toBe(label[0]);

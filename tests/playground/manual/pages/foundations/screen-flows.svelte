@@ -101,7 +101,7 @@
 		<ol class="rules">
 			<li><b>La línea es de la pantalla</b><span>La línea es de la pantalla, no de la variante: el título y la acción principal no cambian de lugar entre variantes (error, bloqueo, estado). Si dos pantallas se siguen (enviar y enviado), comparten línea.</span></li>
 			<li><b>Una acción principal</b><span>Una acción principal por pantalla, primaria y a todo el ancho, siempre en el mismo lugar abajo.</span></li>
-			<li><b>La acción de texto</b><span>La acción de texto (salir, cerrar sesión) va bajo la principal como botón de texto de 56 (Buttons). Su lugar se reserva aunque no haya, para que la principal no suba.</span></li>
+			<li><b>La acción de texto</b><span>La acción de texto (salir, cerrar sesión) va bajo la principal como botón de texto de 48 (Buttons). Su lugar se reserva aunque no haya, para que la principal no suba.</span></li>
 			<li><b>El enlace, junto al campo</b><span>Un enlace a otra pantalla (olvidé mi contraseña) es enlace suelto, bajo el campo al que se refiere.</span></li>
 			<li><b>El aviso, bajo el título</b><span>Un aviso de la pantalla (bloqueado) va bajo el título, o bajo la frase si la hay, y no entre los campos, para que el contenido no crezca hasta la zona de abajo.</span></li>
 			<li><b>Estados con state head</b><span>Un estado (enviado, vencido, desactivado, sin conexión) usa el state head (Feedback): el título en la línea y el icono arriba (línea − 64). La línea la pone el state head: si la pantalla empieza con él, va en la baja sola (icono de 176 a 224, título en 240), así la flecha de regresar y el icono nunca se encuentran. Con teclado abierto manda la alta. La acción va en la zona de abajo.</span></li>
