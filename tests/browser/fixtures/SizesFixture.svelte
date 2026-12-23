@@ -102,6 +102,18 @@
 			<div class="t-row t-row--sell" data-one="sell"><span class="t-row-b"><span class="t-row-n">Elemento uno</span></span><span class="t-row-price"><b>$85</b></span></div>
 			<div class="t-row t-removed" data-one="removed" role="status"><span>Colores</span><button type="button" class="t-btn t-btn--text t-btn--small t-removed-undo">Deshacer</button></div>
 
+			<!-- What a row may hold to the side, directly or in a wrapper, none of it taller than 52 -->
+			<div class="t-row" data-one="button"><span>Cobros</span><button type="button" class="t-btn t-btn--secondary">Ver</button></div>
+			<div class="t-row" data-one="large icon button"><span>Clientes</span><button type="button" class="t-iconbtn t-iconbtn--large" aria-label="Agregar">{@render ico(PLUS)}</button></div>
+			<div class="t-row" data-one="stepper"><span>Piezas</span><div class="t-stepper"><button type="button" aria-label="Menos">{@render ico(MINUS)}</button><output>1</output><button type="button" aria-label="Más">{@render ico(PLUS)}</button></div></div>
+			<div class="t-row" data-one="wrapped in a div"><span>Entregas</span><div><button type="button" class="t-iconbtn" aria-label="Editar">{@render ico(PLUS)}</button></div></div>
+			<div class="t-row" data-one="wrapped in a span"><span>Cupones</span><span><button type="button" class="t-iconbtn" aria-label="Borrar">{@render ico(PLUS)}</button></span></div>
+			<div class="t-row" data-one="pill"><span>Zonas</span><button type="button" class="t-pill">Todas</button></div>
+			<div class="t-row" data-one="segmented control"><span>Vista</span><div class="t-seg"><button type="button" aria-pressed="true">Día</button><button type="button" aria-pressed="false">Mes</button></div></div>
+			<div class="t-row t-removed" data-one="removed with a large button" role="status"><span>Clientes</span><button type="button" class="t-iconbtn t-iconbtn--large" aria-label="Agregar">{@render ico(PLUS)}</button><button type="button" class="t-btn t-btn--text t-btn--small t-removed-undo">Deshacer</button></div>
+			<!-- A menu on a phone is its button and a closed layer beside it -->
+			<div class="t-row" data-one="sheet of actions"><span>Sedes</span><button type="button" class="t-iconbtn" aria-haspopup="dialog" aria-label="Opciones">{@render ico(PLUS)}</button><dialog class="t-actsheet"></dialog></div>
+
 			<div class="t-row" data-more="detail"><span>Ana López<small>Coordinación</small></span></div>
 			<div class="t-row t-row--open" data-more="opens with detail"><button type="button" class="t-row-open">Luis Pérez<small>Pintura</small></button></div>
 			<div class="t-row" data-more="photo"><span class="ph"></span><span>Elemento dos</span></div>

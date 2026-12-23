@@ -122,3 +122,50 @@ describe('the large icon button', () => {
 		}
 	});
 });
+
+const heights = (page: Opened, kind: 'one' | 'more') =>
+	page.raw.locator(`.t-row[data-${kind}]`).evaluateAll((rows, kind) => Object.fromEntries(rows.map((row) => [row.getAttribute(`data-${kind}`), row.getBoundingClientRect().height])), kind);
+
+describe('a loose row', () => {
+	it('of one line is 52, as a field or an option, also with a control, a lock or in the place of what was removed', async () => {
+		const page = await open('rows');
+		try {
+			const names = ['text', 'chevron', 'badge', 'icon button', 'menu', 'switch', 'small button', 'locked', 'opens', 'sell', 'removed'];
+			// Any control up to 52 high, directly or in a wrapper, and the place of what was removed with one
+			names.push('button', 'large icon button', 'stepper', 'wrapped in a div', 'wrapped in a span', 'pill', 'segmented control', 'removed with a large button', 'sheet of actions');
+			expect(await heights(page, 'one')).toEqual(Object.fromEntries(names.map((name) => [name, 52])));
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('keeps the height of its control to be touched when it is 52', async () => {
+		const page = await open('rows');
+		try {
+			expect((await page.rect('[data-one="icon button"] .t-iconbtn')).height).toBe(44);
+			expect((await page.rect('[data-one="small button"] .t-btn')).height).toBe(40);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('with a second line, a photo or its place, a struck price or tags keeps its height', async () => {
+		const page = await open('rows');
+		try {
+			expect(await heights(page, 'more')).toEqual({ detail: 72, 'opens with detail': 72, photo: 72, image: 72, 'place of a photo': 72, 'struck price': 72, tags: 74 });
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('of one line whose name takes two keeps 12 above and below it', async () => {
+		const page = await open('rows');
+		try {
+			const [row, name] = [await page.rect('#long'), await page.rect('#long > span')];
+			expect(name.height).toBe(48);
+			expect([name.top - row.top, row.bottom - name.bottom]).toEqual([12, 12]);
+		} finally {
+			await page.close();
+		}
+	});
+});

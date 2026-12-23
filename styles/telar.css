@@ -267,6 +267,10 @@ in bands; `--t-shift` its icon */
 .t-card h4{margin:0;font:400 24px/34px var(--font-title)}
 .t-card p{margin:0;font:400 16px/26px var(--font-title);color:var(--text-muted)}
 .t-row{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 16px;border-radius:var(--radius-card);background:var(--surface-alt);font:400 16px/24px var(--font-text)}
+/* A row of one line is 52, as a field or an option: the 12 above and below belong to its name, so a name of two lines keeps them
+   and what it holds to the side, up to 52 high, does not make it taller */
+.t-row:not(:has(>span small,>.t-row-open small,>.t-row-b small,>.ph,>a>.ph,>.t-img,>.t-thumb-empty,.t-row-price s,.t-row-tags)){min-height:52px;padding-block:0}
+.t-row:not(:has(>span small,>.t-row-open small,>.t-row-b small,>.ph,>a>.ph,>.t-img,>.t-thumb-empty,.t-row-price s,.t-row-tags))>:is(span:nth-child(1 of span:not(.t-badge,.t-skel,.t-vh)),.t-row-open,.t-row-b){margin-block:12px}
 /* A stack (t-stack): rows and cards that follow one another go 8 apart, each as wide as the column. No margin of its own: the
    body of the screen or the section spaces it as any other block. */
 .t-stack{display:flex;flex-direction:column;gap:8px;margin:0;min-width:0}

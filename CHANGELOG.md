@@ -69,6 +69,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: medía 56 por 56.
   - Después: mide 48 por 48.
   - Revisa: lo que hayas acomodado contando 56, como el espacio que reservas bajo un botón de ícono grande.
+- La fila de una sola línea (`t-row`) mide 52, como un campo o una opción.
+  - Antes: medía 72, también sin segunda línea ni foto.
+  - Después: mide 52 cuando no tiene `small`, foto ni lugar de foto, precio tachado ni etiquetas, también con un botón, un switch o un menú a un lado, y en el lugar de lo quitado. Las demás filas siguen igual.
+  - Revisa: las listas y pantallas que contaban 72 por fila de una línea, como un alto fijo o un esqueleto de carga dibujado a ese alto.
 
 ### Breaking
 
