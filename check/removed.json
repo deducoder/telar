@@ -18,5 +18,7 @@
 	"--move-hero": { "replacedBy": "the value 24px written where you read it, as no piece used it", "removedIn": "0.14.0" },
 	"--move-menu": { "replacedBy": "the value 16px written where you read it, as no piece used it", "removedIn": "0.14.0" },
 	"OnThisPage.previousLabel": { "replacedBy": "no prop, as the bar has no arrows: delete it", "removedIn": "0.14.0" },
-	"OnThisPage.nextLabel": { "replacedBy": "no prop, as the bar has no arrows: delete it", "removedIn": "0.14.0" }
+	"OnThisPage.nextLabel": { "replacedBy": "no prop, as the bar has no arrows: delete it", "removedIn": "0.14.0" },
+	"CodeInput": { "changed": "unreleased" },
+	"CodeInput.error": { "retyped": true }
 }

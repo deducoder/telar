@@ -28,6 +28,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Field` con `error`, `checking`, `success` y `submitted`: su respuesta ocupa el lugar de la ayuda, con el símbolo y el tono de su estado, y un lector de pantalla la oye. Gana el error, luego lo que revisa y luego el éxito, que se quita al volver a escribir.
 - `Field` de búsqueda con un botón que borra lo escrito, y de contraseña con un ojo que la muestra y la oculta. La contraseña vuelve a ocultarse al enviar. `clearLabel`, `showLabel` y `hideLabel` cambian sus nombres.
 - `TextArea` con `label`, `help`, `optional`, `count`, `error`, `checking`, `success` y `submitted`, que se ven y funcionan como en `Field`.
+- `CodeInput` con `help`, `optional`, `checking` y `success`, que se ven como en `Field`. Su respuesta sale de inmediato.
+- `t-code-input is-ok`: las cajas de un código que ya se comprobó.
 
 ### Changed
 
@@ -70,7 +72,14 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Breaking
 
-- Nada todavía.
+- `CodeInput`: su nombre (`label`) se dibuja sobre las cajas.
+  - Antes: `label` solo lo oía un lector de pantalla, y el producto escribía la etiqueta en un `t-field`.
+  - Después: `CodeInput` dibuja su `t-field` con la etiqueta, la ayuda y la respuesta.
+  - Revisa: quita el `t-field`, el `t-label` y la ayuda que escribiste alrededor, o el nombre sale dos veces.
+- `CodeInput.error`: acepta también el texto del error.
+  - Antes: `boolean`, y el producto escribía el texto debajo.
+  - Después: `string | boolean`; con `true` se ve como antes, solo en las cajas.
+  - Revisa: pasa el texto en `error` y quita la ayuda que escribías debajo.
 
 ### Deprecated
 
