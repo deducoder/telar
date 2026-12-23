@@ -18,7 +18,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Hierarchies",
 			blocks: [
-				{ type: 'text', text: "Cuatro jerarquías, de más a menos peso: primaria, tonal, secundaria y terciaria. Cada una existe con texto y con ícono, con el mismo relleno, contorno y color: se elige por importancia, no por forma. El de texto mide 56 y 44 con <code>t-btn--small</code>; el de ícono mide 44 y 56 con <code>t-iconbtn--large</code>. Desactivado, es el mismo botón a la mitad." },
+				{ type: 'text', text: "Cuatro jerarquías, de más a menos peso: primaria, tonal, secundaria y terciaria. Cada una existe con texto y con ícono, con el mismo relleno, contorno y color: se elige por importancia, no por forma. El de texto mide 48, y 40 con <code>t-btn--small</code>; el de ícono mide 44 y 56 con <code>t-iconbtn--large</code>. Desactivado, es el mismo botón a la mitad." },
 				{ type: 'demo', id: "hierarchies", piece: "Button" },
 			]
 		},
@@ -49,7 +49,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Sizes",
 			blocks: [
-				{ type: 'text', text: "Dos alturas y un ancho completo. 44 es el mínimo de toque en cualquier caso." },
+				{ type: 'text', text: "Dos alturas y un ancho completo. 48 es el de la acción principal de una vista. 40 (<code>t-btn--small</code>) va dentro de una tarjeta o de una sección; en el pie de una tarjeta ya mide 40 sin escribir nada. 44 es el mínimo de toque en cualquier caso: el de 40 también se toca en 44." },
 				{ type: 'demo', id: "sizes", piece: "Button" },
 			]
 		},
@@ -58,7 +58,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Text button placement",
 			blocks: [
-				{ type: 'text', text: "Un botón de texto va donde dice sobre qué actúa. Alineado, con <code>t-btn--flush</code>: su caja, la que pinta al presionarlo, empieza donde empieza el texto, y el toque mide 44; su letra o su ícono quedan adentro, nunca su fondo afuera. Centrado, con <code>t-btn--center</code>, en un bloque o en una columna." },
+				{ type: 'text', text: "Un botón de texto va donde dice sobre qué actúa. Alineado, con <code>t-btn--flush</code>: su caja, la que pinta al presionarlo, empieza donde empieza el texto, y mide lo que cualquier botón: 48, o 40 con <code>t-btn--small</code>, que se toca en 44; su letra o su ícono quedan adentro, nunca su fondo afuera. Centrado, con <code>t-btn--center</code>, en un bloque o en una columna." },
 				{ type: 'demo', id: "text-button-aligned", piece: "Button", caption: "Alineado: actúa sobre la dirección de arriba." },
 				{ type: 'demo', id: "text-button-centered", piece: "Button", caption: "Centrado: va solo al final y actúa sobre todo el detalle." },
 				{ type: 'rules', items: ["Si actúa sobre lo que tiene arriba, se alinea con ese texto: «Ver ubicación» bajo una dirección, «Quitar» bajo el campo que quita.", "Si va solo al final y actúa sobre toda la pantalla, va centrado, como la acción de cierre de una hoja.", "Nunca la letra corrida hacia dentro del texto sobre el que actúa.", "Nunca un botón de texto suelto alineado a la izquierda al final de una pantalla."] },

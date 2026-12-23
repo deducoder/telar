@@ -104,7 +104,7 @@
 			{#snippet children()}
 				<div class="targets" data-example="targets">
 					<span class="target"><button type="button" class="t-iconbtn" data-target="minimum" aria-label="Enlace">{@render glyph(link)}</button><small>44 · mínimo</small></span>
-					<span class="target"><button type="button" class="t-btn t-btn--primary" data-target="primary">Guardar</button><small>56 · botón principal</small></span>
+					<span class="target"><button type="button" class="t-btn t-btn--primary" data-target="primary">Guardar</button><small>48 · botón principal</small></span>
 					<span class="target"><input class="t-input" data-target="field" aria-label="Nombre" placeholder="Nombre" /><small>52 · campo</small></span>
 				</div>
 			{/snippet}

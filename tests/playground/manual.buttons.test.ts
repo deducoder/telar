@@ -7,6 +7,19 @@ const file = (id: string) => fileURLToPath(new URL(`./manual/docs/buttons/${id}.
 
 const section = (id: string) => docs.sections.find((one) => one.id === id);
 
+describe('the Buttons page of the manual says when a button is 48 and when 40', () => {
+	it('tells in «Sizes» that the main action of a view is 48 and that inside a card or a section goes the one of 40, touched in 44', () => {
+		const text = section('sizes')!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join(' ');
+		expect(text).toContain('48 es el de la acción principal de una vista.');
+		expect(text).toContain('40 (<code>t-btn--small</code>) va dentro de una tarjeta o de una sección');
+		expect(text).toContain('en el pie de una tarjeta ya mide 40 sin escribir nada');
+		expect(text).toContain('se toca en 44');
+		const demo = readFileSync(file('sizes'), 'utf8');
+		expect(demo).toContain('48 de alto · la acción principal de una vista');
+		expect(demo).toContain('40 de alto · dentro de una tarjeta o de una sección');
+	});
+});
+
 describe('the Buttons page of the manual says how many buttons of each hierarchy a screen or sheet carries', () => {
 	it('has a section «How many» right after «Hierarchies»', () => {
 		const ids = docs.sections.map((one) => one.id);
