@@ -5,6 +5,8 @@ import { families } from './manual/routes';
 import type { Docs } from './manual/docs/types';
 import { docs as codeDisplay } from './manual/docs/code-display';
 import { docs as badges } from './manual/docs/badges';
+import { docs as field } from './manual/docs/field';
+import { docs as inputs } from './manual/docs/inputs';
 import { docs as feedback } from './manual/docs/feedback';
 import { docs as cards } from './manual/docs/surfaces';
 import { docs as menus } from './manual/docs/menus-and-dialogs';
@@ -45,6 +47,17 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 		expect(steps!.blocks.find((block) => block.type === 'demo')).toMatchObject({ id: 'steps' });
 		expect(steps!.blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])).join(' ')).toContain('procesos de 3 a 5 pasos');
 	});
+
+	it('gives Field its own page, with its parts and the rules of what is typed in one line, and takes them out of Inputs', () => {
+		expect(titles(field)).toEqual(['Field', 'Types', 'Start and end', 'Numbers', 'Answers', 'Password and search']);
+		expect(titles(inputs).filter((title) => title.startsWith('Field'))).toEqual([]);
+		for (const rule of ['Toda entrada tiene etiqueta visible', 'El error aparece al salir del campo', 'Izquierda ilustra', 'Derecha actúa']) {
+			expect((field.rules ?? []).join(' ')).toContain(rule);
+			expect((inputs.rules ?? []).join(' ')).not.toContain(rule);
+		}
+		// What is not a field of one line stays in Inputs
+		expect(titles(inputs)).toEqual(expect.arrayContaining(['Text area', 'Code field', 'Range field']));
+	});
 });
 
 const pageFile = (path: string) => readFileSync(fileURLToPath(new URL(`./manual/pages/${path}.svelte`, import.meta.url)), 'utf8');
@@ -73,7 +86,7 @@ const titleOf = (path: string) => pageFile(path).match(/title: '([^']*)'/)![1];
 
 // Components is read in six families, as the Artifact «Orden de los componentes» decided: from the most used to the least used in each
 const TREE: [string, [string, string][]][] = [
-	['Acciones y entrada', [['buttons', 'Buttons'], ['selection', 'Selection'], ['inputs', 'Inputs'], ['scanner', 'Scanner']]],
+	['Acciones y entrada', [['buttons', 'Buttons'], ['selection', 'Selection'], ['field', 'Field'], ['inputs', 'Inputs'], ['scanner', 'Scanner']]],
 	['Contenido', [['lists', 'Lists'], ['line-items', 'Line items'], ['locked-row', 'Locked row'], ['photo-cards', 'Photo cards'], ['images', 'Images'], ['badges', 'Badges'], ['code-display', 'Code display'], ['tracker', 'Tracker compact']]],
 	['Avisos', [['toast', 'Toast'], ['feedback', 'Feedback']]],
 	['Superficies', [['surfaces', 'Cards'], ['menus-and-dialogs', 'Menus and dialogs'], ['sheets', 'Sheets'], ['detail-sheet', 'Detail sheet'], ['disclosure', 'Disclosure'], ['command-palette', 'Command palette']]],
@@ -95,8 +108,8 @@ describe('Components is read in six families, each page in the one it belongs to
 		}
 	});
 
-	it('has the 24 pages and no other', () => {
-		expect(TREE.flatMap(([, pages]) => pages).length).toBe(24);
+	it('has the 25 pages and no other', () => {
+		expect(TREE.flatMap(([, pages]) => pages).length).toBe(25);
 	});
 });
 
@@ -106,7 +119,7 @@ describe('the lead sentence of each page of Components', () => {
 	const leads = readdirSync(root).map((file) => ({ file, lead: readFileSync(`${root}${file}`, 'utf8').match(/description: '([^']*)'/)![1] }));
 
 	it('names no board of the canvas, with its number, nor its cover', () => {
-		expect(leads.length).toBe(24);
+		expect(leads.length).toBe(25);
 		for (const { file, lead } of leads) {
 			expect(lead, file).not.toMatch(/\b\d{2}[a-d]?\s+[A-Z]/);
 			expect(lead, file).not.toMatch(/portada/i);
