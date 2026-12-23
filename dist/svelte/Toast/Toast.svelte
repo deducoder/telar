@@ -2,13 +2,15 @@
 	import '../shared/hold.js';
 	import { flushSync, tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
-	import { STATUS_SYMBOLS, symbolMarkup } from '../shared/status';
+	import { deprecated } from '../shared/deprecated';
+	import { STATUS_SYMBOLS, TONE_STATUS, symbolMarkup } from '../shared/status';
 	import { easing, milliseconds, token } from '../shared/motion';
 	import { FAINT_DISTANCE, FOLLOW, LAST_RISE, faint, fold, leaves, remember, upwardSpeed, type Sample } from './toast-drag';
 
 	interface Message {
 		id: string | number;
-		tone: 'ok' | 'info' | 'error';
+		/** `ok` and `error` are the old names of `success` and `danger`, until v0.16.0. */
+		tone: 'success' | 'info' | 'warning' | 'danger' | 'ok' | 'error';
 		text: string;
 	}
 
@@ -21,7 +23,11 @@
 
 	const INFO =
 		'M440-280h80v-240h-80v240Zm68.5-331.5Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z';
-	const STATUS_OF = { ok: 'done', error: 'failed' } as const;
+
+	$effect(() => {
+		if (toast?.tone === 'ok') deprecated({ component: 'Toast', name: 'tone.ok', replacement: 'tone.success', removedIn: '0.16.0' });
+		if (toast?.tone === 'error') deprecated({ component: 'Toast', name: 'tone.error', replacement: 'tone.danger', removedIn: '0.16.0' });
+	});
 
 	const wide = new MediaQuery('min-width: 1024px');
 	const calm = new MediaQuery('prefers-reduced-motion: reduce');
@@ -394,7 +400,7 @@
 		<div
 			class="t-notice t-notice--{toast.tone} t-toast"
 			class:is-held={held}
-			role={toast.tone === 'error' ? 'alert' : 'status'}
+			role={toast.tone === 'danger' || toast.tone === 'error' ? 'alert' : 'status'}
 			{@attach keepPage}
 			style={`${place}${offset ? `;translate:0 ${offset}px` : ''}${fainted ? `;opacity:${faint(fainted)}` : ''}`}
 			in:arrive|global
@@ -406,7 +412,7 @@
 			onpointerup={(event) => live(id) && letGo(event)}
 			onpointercancel={(event) => live(id) && letGo(event)}
 		>
-			{#if toast.tone === 'info'}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={INFO} /></svg>{:else}<svg class="t-ico" viewBox={STATUS_SYMBOLS[STATUS_OF[toast.tone]].viewBox} aria-hidden="true">{@html symbolMarkup(STATUS_OF[toast.tone])}</svg>{/if}
+			{#if toast.tone === 'info'}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={INFO} /></svg>{:else}<svg class="t-ico" viewBox={STATUS_SYMBOLS[TONE_STATUS[toast.tone]].viewBox} aria-hidden="true">{@html symbolMarkup(TONE_STATUS[toast.tone])}</svg>{/if}
 			<span>{toast.text}</span>
 			<i class="t-toast-end" aria-hidden="true"></i><i class="t-toast-mid" aria-hidden="true"></i><i class="t-toast-end" aria-hidden="true"></i>
 		</div>

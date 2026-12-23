@@ -44,7 +44,7 @@ describe('the iconography of the manual, in light and in dark', () => {
 				}
 				const meanings = await page.raw.$$eval('main li[data-meaning]', (rows) => rows.map((row) => (row as HTMLElement).dataset.meaning));
 				expect(meanings).toEqual(['go', 'back', 'expand', 'close', 'status']);
-				for (const name of ['chevron_right', 'arrow_back', 'expand_more', 'close', 'check_circle', 'info', 'warning', 'cancel']) expect(await page.raw.textContent('main'), name).toContain(name);
+				for (const name of ['chevron_right', 'arrow_back', 'expand_more', 'close', 'check_circle', 'info', 'error', 'cancel']) expect(await page.raw.textContent('main'), name).toContain(name);
 				const rules = await page.raw.$$eval('section[data-section="rules"] .rules > li', (items) => items.length);
 				expect(rules).toBe(6);
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

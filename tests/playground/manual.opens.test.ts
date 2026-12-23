@@ -85,9 +85,9 @@ describe('the changelog deprecates the switch in a card that opens fields', () =
 });
 
 describe('the changelog removes the switch in a card that opens fields', () => {
-	it('lists it under Breaking of the version in development, with what replaces it', () => {
-		// The section in development, or the one the bump of the release renamed: the version that removed it
-		const version = read('../../CHANGELOG.md').split('\n## ').find((one) => /^(Unreleased|v0\.14\.0)\n/.test(one))!;
+	it('lists it under Breaking of the version that removed it, with what replaces it', () => {
+		// The version that removed it, wherever later versions put it in the file
+		const version = read('../../CHANGELOG.md').split('\n## ').find((one) => one.startsWith('v0.14.0\n'))!;
 		expect(version).toBeDefined();
 		const breaking = version.slice(version.indexOf('### Breaking'), version.indexOf('### Deprecated'));
 		const item = breaking.slice(breaking.indexOf('- `.t-opens>.t-line`'));

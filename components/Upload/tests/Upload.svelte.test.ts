@@ -118,6 +118,13 @@ describe('Upload', () => {
 		expect(document.body.textContent).toContain('Choose another');
 	});
 
+	it('draws its error with the cross of what failed, in the box and beside the help, not with the mark of a warning', async () => {
+		const { STATUS_SYMBOLS } = await import('../../shared/status');
+		render({ error: 'The upload failed' });
+		const drawn = [box(), help()].map((one) => one.querySelector('svg.t-ico path')!.getAttribute('d'));
+		expect(drawn).toEqual(Array(2).fill(STATUS_SYMBOLS.failed.shapes[0].d));
+	});
+
 	it('an empty box that failed offers Choose another', () => {
 		render({ error: 'The upload failed' });
 		expect(box().classList.contains('is-error')).toBe(true);

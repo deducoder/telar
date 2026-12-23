@@ -231,12 +231,12 @@ label:is(.t-swatch,.t-tile)>input{position:absolute;inset:0;width:100%;height:10
 .t-notice b{display:block;font-weight:500}
 .t-notice--info{background:color-mix(in srgb,var(--info) 10%,transparent)}
 .t-notice--info>.t-ico,.t-notice--info b{color:var(--info)}
-.t-notice--ok{background:color-mix(in srgb,var(--success) 10%,transparent)}
-.t-notice--ok>.t-ico,.t-notice--ok b{color:var(--success)}
+.t-notice--success,.t-notice--ok{background:color-mix(in srgb,var(--success) 10%,transparent)}
+.t-notice--success>.t-ico,.t-notice--success b,.t-notice--ok>.t-ico,.t-notice--ok b{color:var(--success)}
 .t-notice--warning{background:color-mix(in srgb,var(--warning) 12%,transparent)}
 .t-notice--warning>.t-ico,.t-notice--warning b{color:var(--warning)}
-.t-notice--error{background:color-mix(in srgb,var(--danger) 10%,transparent)}
-.t-notice--error>.t-ico,.t-notice--error b{color:var(--danger)}
+.t-notice--danger,.t-notice--error{background:color-mix(in srgb,var(--danger) 10%,transparent)}
+.t-notice--danger>.t-ico,.t-notice--danger b,.t-notice--error>.t-ico,.t-notice--error b{color:var(--danger)}
 .t-toast{position:relative;width:max-content;max-width:100%;margin-inline:auto;height:48px;align-items:center;padding:0 20px 0 16px;border-radius:var(--radius-pill);background:var(--surface-raised);box-shadow:0 0 0 1px var(--line)}
 /* While it opens from its icon or folds back into it, its surface is drawn by three pieces that only move with transform: two halves
 of a circle of 48 with its line, each 1 px past its middle so no seam shows where they meet, which go toward its center, and the
@@ -255,9 +255,10 @@ in bands; `--t-shift` its icon */
 .t-toast.is-moving>.t-ico{translate:calc(var(--t-toast-fold) * var(--t-shift,0px)) 0}
 /* A compact pill sized to its text: its tone is in its icon and its letters, on the raised surface of every tone */
 .t-toast>.t-ico{width:20px;height:20px;margin-top:0;flex:none}
-.t-toast.t-notice--ok{color:var(--success)}
+.t-toast.t-notice--success,.t-toast.t-notice--ok{color:var(--success)}
 .t-toast.t-notice--info{color:var(--info)}
-.t-toast.t-notice--error{color:var(--danger)}
+.t-toast.t-notice--warning{color:var(--warning)}
+.t-toast.t-notice--danger,.t-toast.t-notice--error{color:var(--danger)}
 
 /* Card and row */
 .t-card{border-radius:var(--radius-block);background:var(--surface-alt);padding:32px;display:flex;flex-direction:column;gap:16px;min-width:0}
@@ -778,6 +779,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-badge>.t-ico{width:16px;height:16px;margin-left:-3px}
 .t-badge:has(>.t-ico){gap:4px}
 .t-badge--success{background:color-mix(in srgb,var(--success) 12%,var(--surface));color:var(--success)}
+.t-badge--info{background:color-mix(in srgb,var(--info) 12%,var(--surface));color:var(--info)}
 .t-badge--warning{background:color-mix(in srgb,var(--warning) 12%,var(--surface));color:var(--warning)}
 .t-badge--danger{background:color-mix(in srgb,var(--danger) 12%,var(--surface));color:var(--danger)}
 .t-badge--muted{color:var(--text-muted)}
@@ -1102,6 +1104,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-statehead>.ico>.t-ico{width:24px;height:24px}
 /* A status screen in the tone of its status: the circle takes the symbol and the tone of its badge, so the person knows at a glance whether it waits, needs something, went well or failed */
 .t-statehead--muted>.ico{background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text-muted)}
+.t-statehead--info>.ico{background:color-mix(in srgb,var(--info) 12%,transparent);color:var(--info)}
 .t-statehead--warning>.ico{background:color-mix(in srgb,var(--warning) 12%,transparent);color:var(--warning)}
 .t-statehead--success>.ico{background:color-mix(in srgb,var(--success) 12%,transparent);color:var(--success)}
 .t-statehead--danger>.ico{background:color-mix(in srgb,var(--danger) 12%,transparent);color:var(--danger)}

@@ -35,7 +35,7 @@
 	];
 
 	const command = $derived(installCommand(version));
-	let toast = $state<{ id: number; tone: 'ok' | 'error'; text: string } | null>(null);
+	let toast = $state<{ id: number; tone: 'success' | 'danger'; text: string } | null>(null);
 	let byHand = $state(false);
 	let said = 0;
 
@@ -43,9 +43,9 @@
 	async function copy() {
 		try {
 			await navigator.clipboard.writeText(command);
-			toast = { id: ++said, tone: 'ok', text: 'Comando de instalación copiado' };
+			toast = { id: ++said, tone: 'success', text: 'Comando de instalación copiado' };
 		} catch {
-			toast = { id: ++said, tone: 'error', text: 'No se pudo copiar el comando' };
+			toast = { id: ++said, tone: 'danger', text: 'No se pudo copiar el comando' };
 			// A toast cuts a long text and leaves by itself: the command stays in a dialog until the person closes it
 			byHand = true;
 		}

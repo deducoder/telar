@@ -1,1 +1,4 @@
-{}
+{
+	"t-notice--ok": { "replacedBy": "t-notice--success", "removedIn": "0.16.0" },
+	"t-notice--error": { "replacedBy": "t-notice--danger", "removedIn": "0.16.0" }
+}

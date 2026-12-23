@@ -2,7 +2,7 @@
 	import Toast from '../../../components/Toast/Toast.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 
-	// `tone` is ok, info or error. Nothing shows until #show is pressed, so a test can
+	// `tone` is success, info, warning or danger. Nothing shows until #show is pressed, so a test can
 	// put its own clock in the page first.
 	let { theme = 'light', tone = 'info', tall = '0', keep = '0', frame = '0', sheet = '0' }: { theme?: string; tone?: string; tall?: string; keep?: string; frame?: string; sheet?: string } = $props();
 	// With `sheet` a sheet is open under the toast.
@@ -10,7 +10,7 @@
 
 	interface Message {
 		id: number;
-		tone: 'ok' | 'info' | 'error';
+		tone: 'success' | 'info' | 'warning' | 'danger';
 		text: string;
 	}
 

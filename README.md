@@ -150,7 +150,7 @@ import Badge from "telar/components/Badge.svelte";
 
 Texto del producto: `label` (el texto de la insignia; en la compacta no se ve y es el nombre que dice el lector de pantalla).
 
-Es la misma insignia `t-badge`, no una pieza nueva. Con `status` (`done`, `running`, `waiting`, `scheduled`, `paused`, `failed`, `attention` o `disabled`) lleva el símbolo de su estado, en contorno, y su tono: la forma dice el estado y el color lo refuerza. Sin `status`, `tone` es `neutral` (por omisión), `accent` o `draft`, y ninguno lleva icono. Con `compact` y un `status` se ve solo el símbolo, en su tono y sin fondo (`t-badge--compact`, 24 × 24), con `role="img"` y el `label` como `aria-label`. En una lista de filas que abren su detalle, la fila muestra solo el símbolo (el compacto), al borde derecho antes del chevron; con un cursor, al pasar sobre el símbolo aparece el nombre del estado, y en el teléfono no hay nada que revelar. Donde el elemento se lee (la vista detallada, una tarjeta que se trabaja ahí mismo y una fila que no abre nada) el estado va con su nombre en la línea de detalle: `plain` lo deja sin relleno, en su tono, de 13/18 (`t-badge--plain`). Una forma por lista, y el badge con relleno es solo para lo suelto, como un estado de acento. Los símbolos viven en `components/shared/status.ts`, que también usa `Toast` para ok y error.
+Es la misma insignia `t-badge`, no una pieza nueva. Con `status` (`done`, `running`, `waiting`, `scheduled`, `paused`, `failed`, `attention` o `disabled`) lleva el símbolo de su estado, en contorno, y su tono: la forma dice el estado y el color lo refuerza. Sin `status`, `tone` es `neutral` (por omisión), `accent` o `draft`, y ninguno lleva icono. Con `compact` y un `status` se ve solo el símbolo, en su tono y sin fondo (`t-badge--compact`, 24 × 24), con `role="img"` y el `label` como `aria-label`. En una lista de filas que abren su detalle, la fila muestra solo el símbolo (el compacto), al borde derecho antes del chevron; con un cursor, al pasar sobre el símbolo aparece el nombre del estado, y en el teléfono no hay nada que revelar. Donde el elemento se lee (la vista detallada, una tarjeta que se trabaja ahí mismo y una fila que no abre nada) el estado va con su nombre en la línea de detalle: `plain` lo deja sin relleno, en su tono, de 13/18 (`t-badge--plain`). Una forma por lista, y el badge con relleno es solo para lo suelto, como un estado de acento. Los símbolos viven en `components/shared/status.ts`, que también usan `Notice` y `Toast` para success, warning y danger. En curso va en azul (info) y lo que requiere atención, en naranja (warning).
 
 ### Board
 
@@ -386,7 +386,7 @@ import Notice from "telar/components/Notice.svelte";
 
 Textos del producto: `title` (lo que pasó) y `text` (qué hacer), o sus hijos.
 
-Es el mismo aviso `t-notice`, no una pieza nueva. `tone` es `info`, `ok`, `warning` o `error`; ok, warning y error llevan el símbolo del badge de ese estado e info, el suyo. Sin acción es un `div` con `role="status"`, o `role="alert"` en error. Con una acción, todo el aviso la lleva, con la flecha al final (`t-notice--action`): con `href` es un enlace que lleva a otra página, y con `onactivate`, un botón que hace algo ahí mismo, como pedir un permiso. Los dos se ven igual, de ancho completo y con el texto a la izquierda, y toman el mismo presionado y el mismo anillo de foco. Mientras el botón espera (`busy`) o no se puede usar (`disabled`), se ve a la mitad con el cursor de espera y un toque no hace nada; `busy` lleva `aria-busy` y `aria-disabled`, en lugar de `disabled`, para que el foco no se pierda mientras espera. Cuándo deja de mostrarse después de su acción lo decide el producto.
+Es el mismo aviso `t-notice`, no una pieza nueva. `tone` es `info`, `success`, `warning` o `danger`; success, warning y danger llevan el símbolo del badge de hecho, requiere atención y falló, e info, el suyo. `ok` y `error`, los nombres de antes de success y danger, funcionan igual y se quitan en v0.16.0. Sin acción es un `div` con `role="status"`, o `role="alert"` en danger. Con una acción, todo el aviso la lleva, con la flecha al final (`t-notice--action`): con `href` es un enlace que lleva a otra página, y con `onactivate`, un botón que hace algo ahí mismo, como pedir un permiso. Los dos se ven igual, de ancho completo y con el texto a la izquierda, y toman el mismo presionado y el mismo anillo de foco. Mientras el botón espera (`busy`) o no se puede usar (`disabled`), se ve a la mitad con el cursor de espera y un toque no hace nada; `busy` lleva `aria-busy` y `aria-disabled`, en lugar de `disabled`, para que el foco no se pierda mientras espera. Cuándo deja de mostrarse después de su acción lo decide el producto.
 
 ### NumberPair
 
@@ -466,7 +466,7 @@ El enlace que va debajo del último campo (`t-link`, como «¿Olvidaste tu contr
 
 `line` es la línea donde empieza el título, desde arriba de la pantalla: `high` 112 (por omisión), `mid` 176 o `short` 240. Es de la pantalla, no de la variante: cada pantalla toma la más baja en la que su variante más alta termina al menos 80 arriba de la acción principal. Sin `textAction` su lugar de 56 se reserva, para que la principal no suba. Con `title`, la cabecera (`t-flow-head`) va primero en el contenido: el título arranca en la línea, en la letra de títulos (28/36), y `subtitle`, la frase, va 8 debajo, en gris (16/24); los campos siguen 20 debajo, sin hueco cuando no hay frase. Telar solo da su lugar y su letra: el texto lo pone el producto. Sin `title` no dibuja cabecera. Con `notice`, el aviso del producto (normalmente un `t-notice`) va dentro de la cabecera, en `t-flow-notice`, 8 debajo del título, o 8 debajo de la frase si la hay, y los campos siguen 20 debajo del aviso; el aviso conserva su propia letra. Sin `title` no se dibuja el aviso. Un producto que usa solo las clases escribe la misma cabecera con un `div.t-flow-head` con su `h1`, su `p` y su `div.t-flow-notice` con el aviso, y obtiene el mismo aspecto. Un estado usa `t-statehead` como primer elemento del contenido: su título queda en la línea y el icono 64 arriba.
 
-Una pantalla de estado lleva en `t-statehead` el círculo con el símbolo y el tono del badge de su estado: `t-statehead--muted` en espera (el anillo sobre el velo del texto), `t-statehead--warning` si requiere atención, `t-statehead--success` hecho y `t-statehead--danger` si falló. Así la persona sabe de un vistazo cómo salió. Entre estados solo cambian el círculo y sus textos: es una `FlowScreen`, nunca centrada, así que el título arranca en la misma línea y la acción principal sigue al pie.
+Una pantalla de estado lleva en `t-statehead` el círculo con el símbolo y el tono del badge de su estado: `t-statehead--muted` en espera (el anillo sobre el velo del texto), `t-statehead--info` en curso, `t-statehead--warning` si requiere atención, `t-statehead--success` hecho y `t-statehead--danger` si falló. Así la persona sabe de un vistazo cómo salió. Entre estados solo cambian el círculo y sus textos: es una `FlowScreen`, nunca centrada, así que el título arranca en la misma línea y la acción principal sigue al pie.
 
 Con el teclado abierto, el contenido sube a la línea 112, y la zona de abajo se queda en su lugar, con el pie y el lugar reservado, aunque el teclado la tape: nunca sube sobre el contenido. El teclado se detecta con `visualViewport`. La acción va al pie, 28 sobre el área segura de abajo, cuando el contenido cabe; si no cabe, va 20 debajo de él y se llega a ella desplazando: nunca lo tapa.
 
@@ -861,7 +861,7 @@ Mientras corre es una insignia neutral con `access_time` y `role="timer"`. Al ll
 import Toast from "telar/components/Toast.svelte";
 ```
 
-Texto del producto: `toast`, un objeto con `id`, `tone` (`ok`, `info` o `error`) y `text`. Solo confirma lo que la persona acaba de hacer: no lleva acción. Lo que se quita de una lista se deshace en su lugar, con `RemovedPlace`.
+Texto del producto: `toast`, un objeto con `id`, `tone` (`success`, `info`, `warning` o `danger`) y `text`. `ok` y `error`, los nombres de antes de success y danger, funcionan igual y se quitan en v0.16.0. Solo confirma lo que la persona acaba de hacer: no lleva acción. Lo que se quita de una lista se deshace en su lugar, con `RemovedPlace`.
 
 Es una píldora de 48 de alto, del ancho de su texto y centrada, sobre la superficie elevada con su línea de 1; el tono va en el ícono y en la letra. Va arriba, a 16 del área segura; en una app instalada en la pantalla de inicio (`display-mode: standalone`, o `navigator.standalone` en un iPhone, con o sin manifest), a 40, fuera de la franja que iOS desenfoca arriba de la página, bajo la barra de estado. Se cierra solo a los 4 s, siempre. Se pausa con el puntero encima. `ondismiss` recibe el `id`; el producto tiene un solo `toast` a la vez, o `null`.
 
@@ -963,7 +963,7 @@ Un nombre público se depreca en una versión y se quita en la siguiente, salvo 
 npx telar-check src tests
 ```
 
-Por cada uso dice el archivo, la línea, el nombre y qué usar en su lugar: clases, tokens, props, ids de acento y de par tipográfico y archivos del paquete que Telar quitó o deprecó, y las piezas internas que el producto usa en su marcado, su CSS o sus pruebas. Una pieza interna no tiene reemplazo: se quita. Lee los archivos `.svelte`, `.html`, `.css`, `.scss`, `.sass`, `.less`, `.pcss`, `.postcss`, `.styl`, `.js`, `.ts`, `.jsx`, `.tsx`, `.vue`, `.astro`, `.svx` y `.mdx`, también en carpetas enlazadas; no entra a `node_modules`, `.svelte-kit` ni `.git`, ni a las carpetas `dist` y `build` que estén junto a un `package.json`; y no cambia ningún archivo.
+Por cada uso dice el archivo, la línea, el nombre y qué usar en su lugar: clases, tokens, props y sus valores, ids de acento y de par tipográfico y archivos del paquete que Telar quitó o deprecó, y las piezas internas que el producto usa en su marcado, su CSS o sus pruebas. Una pieza interna no tiene reemplazo: se quita. Lee los archivos `.svelte`, `.html`, `.css`, `.scss`, `.sass`, `.less`, `.pcss`, `.postcss`, `.styl`, `.js`, `.ts`, `.jsx`, `.tsx`, `.vue`, `.astro`, `.svx` y `.mdx`, también en carpetas enlazadas; no entra a `node_modules`, `.svelte-kit` ni `.git`, ni a las carpetas `dist` y `build` que estén junto a un `package.json`; y no cambia ningún archivo.
 
 También dice cada campo que está dentro de un grupo (`t-field` dentro de `t-group`, o un componente de Telar que dibuja un campo, como `PasswordField`), en los `.svelte` y los `.html`: un campo va suelto o en una tarjeta (`t-card`). Ese estilo se quitó en v0.11.0.
 
@@ -971,9 +971,18 @@ También dice cada campo que está dentro de un grupo (`t-field` dentro de `t-gr
 | --- | --- |
 | `0` | no hay nada que cambiar |
 | `1` | hay usos que cambiar, así que un CI se detiene |
-| `2` | no pudo revisar: no se le dijo qué, una ruta no existe o un `.svelte` no se puede leer |
+| `2` | no pudo revisar: no se le dijo qué, una ruta no existe o no se puede leer un `.svelte`, o un archivo de código que parece llevar un valor quitado en un mensaje |
 
-No ve las props que viajan en `{...props}`, los nombres que el código arma al vuelo (`` `t-btn--${variant}` ``) ni las props que pasan por un componente propio que envuelve al de Telar. Las props solo se buscan en los `.svelte` que importan el componente desde `telar/components/`. Un campo cuenta como agrupado solo si es hijo del grupo, también a través de `{#if}`, `{#each}`, `{#key}` y `{#await}`; no ve el grupo que da una expresión o `class:t-group={x}`, y un archivo con grupo que no se puede leer como Svelte (una plantilla de otra herramienta) no se revisa por campos, aunque sí por lo demás. Como compara texto, un comentario que nombra una clase también aparece. Lo quitado está en `check/removed.json`; una prueba falla si algo de Breaking del `CHANGELOG.md` no está ahí. Un prop que solo cambia de tipo se anota con `{ "retyped": true }`, y un nombre que sigue existiendo y solo cambia lo que hace, con la versión que lo cambió (`{ "changed": "unreleased" }`, que toma su número al publicar): ninguno de los dos se lista, porque sigue ahí, y la marca de un cambio solo vale para el Breaking de su versión.
+No ve las props que viajan en `{...props}`, los nombres que el código arma al vuelo (`` `t-btn--${variant}` ``) ni las props que pasan por un componente propio que envuelve al de Telar. Las props solo se buscan en los `.svelte` que importan el componente desde `telar/components/`. Tampoco ve un valor que se quita, como `ok` en el `tone` de un `Notice` o en el mensaje de un `Toast`, si llega de una variable o de una función: solo si está escrito ahí mismo, también dentro de una condición. En el mensaje de un `Toast` lo busca en los `.svelte`, `.js` y `.ts` (con `.mjs`, `.cjs`, `.mts` y `.cts`), no en los demás archivos. Un mensaje no dice para qué componente es: cualquier objeto o tipo tuyo con `tone` y `text` cuenta como el de un `Toast`, así que uno que no lo es también aparece si su `tone` es `ok` o `error`. Un campo cuenta como agrupado solo si es hijo del grupo, también a través de `{#if}`, `{#each}`, `{#key}` y `{#await}`; no ve el grupo que da una expresión o `class:t-group={x}`, y un archivo con grupo que no se puede leer como Svelte (una plantilla de otra herramienta) no se revisa por campos, aunque sí por lo demás. Como compara texto, un comentario que nombra una clase también aparece. Lo quitado está en `check/removed.json`; una prueba falla si algo de Breaking del `CHANGELOG.md` no está ahí. Un prop que solo cambia de tipo se anota con `{ "retyped": true }`, y un nombre que sigue existiendo y solo cambia lo que hace, con la versión que lo cambió (`{ "changed": "unreleased" }`, que toma su número al publicar): ninguno de los dos se lista, porque sigue ahí, y la marca de un cambio solo vale para el Breaking de su versión.
+
+Del `tone` en el mensaje de un `Toast` tampoco ve:
+
+- el que se asigna después: `message.tone = 'ok'`;
+- el que llega de una constante: `const tone = 'ok'` y luego `{ tone, text }`;
+- el de un alias de tipo: `type Tone = 'ok' | 'info'`;
+- el valor por defecto al desestructurar: `{ tone = 'ok' }`;
+- el de una llave calculada: `{ ['tone']: 'ok' }`;
+- el de un objeto sin `text` propio: `{ ...base, tone: 'ok' }`.
 
 ## Test your product
 
@@ -1022,7 +1031,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Field and input | `t-field`, `t-input`, `t-label-row` |
 | Public page header | `t-pubhead` |
 | Docs top bar | `t-topbar`, `t-topbar-brand`, `t-topbar--compact`, `t-search` |
-| Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--success`, `t-badge--warning`, `t-badge--muted`, `t-badge--compact`, `t-badge--plain` |
+| Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--info`, `t-badge--success`, `t-badge--warning`, `t-badge--muted`, `t-badge--compact`, `t-badge--plain` |
 | Skeleton | `t-skel`, `t-skel--line` |
 | Meter | `t-meter`, `t-meters` |
 | Card | `t-card`, `t-card--anil`, `t-card--teja`, `t-card--encino`, `t-card--photo` |
@@ -1038,7 +1047,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Group of options | `t-fieldset` |
 | Line items | `t-li`, `t-li-cards`, `t-li-t`, `t-li-b`, `t-li-p`, `t-li-r`, `t-li-total`, `t-total`, `t-item`, `t-items` |
 | Empty state | `t-empty` |
-| Notice | `t-notice`, `t-notice--info`, `t-notice--ok`, `t-notice--warning`, `t-notice--error`, `t-notice--action` |
+| Notice | `t-notice`, `t-notice--info`, `t-notice--success`, `t-notice--warning`, `t-notice--danger`, `t-notice--action` |
 | Steps | `t-steps`, `t-steps--compact` |
 | Page head | `t-pagehead`, `t-pagehead--tab`, `t-headpill` |
 | Tab screen | `t-screen`, `t-screen-body`, `t-tabbar-wrap` |

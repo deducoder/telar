@@ -14,9 +14,10 @@ describe('the Toast page of the manual says a toast only confirms', () => {
 		expect(all).not.toMatch(/Deshacer|6 s|seis|20 letras/);
 	});
 
-	it('shows the three tones, without a button, in the theme in use, as every example of the manual', () => {
+	it('shows the four tones, without a button, in the theme in use, as every example of the manual', () => {
 		const code = example('toast');
-		for (const tone of ['ok', 'info', 'error']) expect(code).toContain(`class="t-notice t-toast t-notice--${tone}"`);
+		for (const tone of ['success', 'info', 'warning', 'danger']) expect(code).toContain(`class="t-notice t-toast t-notice--${tone}"`);
+		expect(code, 'the names of before are not an example').not.toMatch(/t-notice--(ok|error)/);
 		expect(code).not.toMatch(/<button|data-theme/);
 		expect(all).toMatch(/en claro y en oscuro/);
 	});
@@ -27,8 +28,8 @@ describe('the Toast page of the manual shows how a toast moves', () => {
 		const code = example('motion');
 		expect(docs.sections.find((one) => one.id === 'motion')?.blocks).toContainEqual({ type: 'demo', id: 'motion', piece: 'Toast' });
 		expect(code).toMatch(/import Toast from '[./]+components\/Toast\/Toast.svelte'/);
-		for (const text of ['Guardado', 'Copiado', 'Sin conexión']) expect(code).toContain(text);
-		for (const tone of ['ok', 'info', 'error']) expect(code).toContain(`tone: '${tone}'`);
+		for (const text of ['Guardado', 'Copiado', 'Guardado sin foto', 'Sin conexión']) expect(code).toContain(text);
+		for (const tone of ['success', 'info', 'warning', 'danger']) expect(code).toContain(`tone: '${tone}'`);
 		expect(code).not.toMatch(/data-theme/);
 	});
 

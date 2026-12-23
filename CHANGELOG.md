@@ -8,6 +8,49 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 `tests/guard/api.test.ts` compara lo público con el último tag y falla si algo se quitó o cambió de tipo sin estar en Breaking, o si se quitó sin haber estado antes en Deprecated.
 
+## Unreleased
+
+### Added
+
+- `t-badge--info` y `t-statehead--info`: el tono de información, en azul, para algo que está pasando ahora.
+- `Notice` con `tone` `success` y `danger`, los mismos nombres de tono que un estado.
+- `Toast` con `tone` `success`, `danger` y `warning`. El de aviso es nuevo: dice que algo salió, pero hay que ponerle cuidado.
+- `telar-check` encuentra también los valores de un prop que se quitan, como `tone="ok"` en un `Notice` y `tone: 'ok'` en el mensaje de un `Toast`, con su archivo y su línea.
+- `t-notice--success` y `t-notice--danger`: los tonos de un aviso y de un toast que salió bien o que falló.
+- `t-notice--warning` en un toast (`t-toast`): pinta de aviso también su texto.
+
+### Changed
+
+- `attention`: el símbolo de lo que requiere atención es un círculo con «!», en `Badge` y en `Notice` con `warning`.
+  - Antes: era un triángulo con «!».
+  - Después: es un círculo del tamaño de los demás estados, en el mismo tono de aviso; el error sigue siendo el tache en un círculo.
+  - Revisa: si dibujas el triángulo a mano junto a una clase de Telar (`t-notice--warning`, `t-badge--warning`, `t-statehead--warning`), cámbialo por el círculo, que en Material Symbols se llama `error`.
+- `running`, `waiting` y `paused`: su símbolo mide lo mismo que el de los demás estados.
+  - Antes: su círculo medía 18 de 24, y el de los otros, 20.
+  - Después: los ocho miden 20 y se distinguen por lo de adentro.
+  - Revisa: nada, si usas `Badge`. Si copiaste el trazo de uno de los tres, cópialo de nuevo.
+- `running`: su tono es información, en azul.
+  - Antes: era aviso, en naranja, el mismo de `attention`.
+  - Después: algo que va bien ya no se confunde con algo que alguien tiene que revisar.
+  - Revisa: si pintas a mano algo en curso con `t-badge--warning` o `t-statehead--warning`, pásalo a `--info`.
+- `Upload`: su error lleva el tache en un círculo, el mismo símbolo de lo que falló.
+  - Antes: llevaba un triángulo con «!», que es de aviso.
+  - Después: el cuadro y su ayuda llevan el tache, en el mismo rojo.
+  - Revisa: nada.
+
+### Breaking
+
+- Nada todavía.
+
+### Deprecated
+
+- `Notice.tone.ok`: usa `tone.success`, o sea `tone="success"`; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Notice.tone.error`: usa `tone.danger`, o sea `tone="danger"`; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Toast.tone.ok`: usa `tone.success`, o sea `tone: 'success'` en el mensaje; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Toast.tone.error`: usa `tone.danger`, o sea `tone: 'danger'` en el mensaje; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `t-notice--ok`: usa `t-notice--success`; se quita en v0.16.0. Mientras tanto se ve igual.
+- `t-notice--error`: usa `t-notice--danger`; se quita en v0.16.0. Mientras tanto se ve igual.
+
 ## v0.14.0
 
 ### Added
