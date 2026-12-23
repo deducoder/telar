@@ -32,6 +32,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-code-input is-ok`: las cajas de un código que ya se comprobó.
 - `telar-check` encuentra también `Field`, `CodeInput` y `TextArea` con su nombre dentro de un grupo (`t-group`).
 - `telar-check` encuentra también un componente que se quita, donde se importa.
+- `Stepper` con `help`, `optional`, `error`, `checking` y `success`, que se ven como en `Field`. Su respuesta sale de inmediato.
+- `t-stepper is-error` y `t-stepper is-ok`: el borde de un `Stepper` con error y el de uno que ya se comprobó.
 
 ### Changed
 
@@ -71,6 +73,18 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: medían 56 de alto, con letra de 16.
   - Después: miden 40 de alto, con 16 a cada lado, letra de 15 y 44 de toque. Una etiqueta larga se corta solo a los lados.
   - Revisa: las tarjetas con acciones, que ahora son más bajas.
+- `Stepper`: el normal dibuja su nombre (`label`).
+  - Antes: solo la variante `field` lo dibujaba; las otras recibían `label` y no lo usaban.
+  - Después: el normal lo dibuja arriba, con su ayuda debajo, y con `rangeText` dice el rango en el máximo. En el chico, `label` solo lo oye un lector de pantalla.
+  - Revisa: si escribiste la etiqueta alrededor de un `Stepper` normal que recibe `label`, quita la tuya, o el nombre sale dos veces.
+- `Stepper`: su error de rango lleva símbolo.
+  - Antes: con un número fuera del rango, `rangeText` salía en rojo sin símbolo.
+  - Después: lleva el tache en un círculo, como el error de cualquier campo.
+  - Revisa: las capturas de tus pruebas con un número fuera del rango.
+- `CodeInput`, `Stepper` en su variante `field` y `NumberPair`: siempre llevan un `role="status"`, donde sale su respuesta.
+  - Antes: no llevaban ninguno.
+  - Después: está desde el principio, vacío mientras no hay nada que decir, para que un lector de pantalla oiga la respuesta.
+  - Revisa: tus pruebas con `getByRole('status')`, que ahora pueden hallar más de uno.
 
 ### Breaking
 

@@ -19,7 +19,7 @@
 	import { STATUS_SYMBOLS, symbolMarkup, type Status } from '../shared/status';
 
 	interface Props {
-		/** The name of the field. Without it the product writes its own around the piece. */
+		/** The name of the field. Without it the product writes its own around the piece; an empty one still draws its field. */
 		label?: string;
 		/** The id of the field of the browser that the name is for. Without it the name is only text, and names its control by its id. */
 		for?: string;
@@ -74,7 +74,7 @@
 	</div>
 {/snippet}
 
-{#if label}
+{#if label !== undefined}
 	<div class="t-field">
 		{#if field}<label class="t-label" id="{uid}-label" for={field}>{@render name()}</label>{:else}<span class="t-label" id="{uid}-label">{@render name()}</span>{/if}
 		{@render body()}

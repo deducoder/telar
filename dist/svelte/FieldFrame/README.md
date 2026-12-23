@@ -6,7 +6,7 @@ Base de los campos: lo que va arriba y abajo de un control (su nombre, si es opc
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `label` | `string` | | sin él no dibuja su `t-field`: el producto ya puso el suyo alrededor |
+| `label` | `string` | | sin él no dibuja su `t-field`: el producto ya puso el suyo alrededor; vacío sí lo dibuja |
 | `for` | `string` | | el `id` del campo del navegador que nombra; sin él, el nombre es solo texto |
 | `optional` | `string` | | |
 | `help` | `string` | | |

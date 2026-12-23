@@ -274,7 +274,7 @@ Con `logo` (`{ src, alt }`), el logotipo del negocio va arriba del título, cent
 import CodeInput from "telar/components/CodeInput.svelte";
 ```
 
-Textos del producto: `label`, que se dibuja sobre las cajas, y, si los lleva, `help`, `optional`, `error`, `checking` y `success`, que se ven como en `Field`. Aquí la respuesta sale de inmediato, porque el código se revisa sin salir del campo.
+Textos del producto: `label`, que se dibuja sobre las cajas, y, si los lleva, `help`, `optional`, `error`, `checking` y `success`, que se ven como en `Field`. Aquí la respuesta sale de inmediato, porque el código se revisa sin salir del campo. Al volver a escribir, el éxito se quita y el producto revisa de nuevo: para darlo otra vez con el mismo texto, pasa antes por `checking` o quita `success`.
 
 Un solo input real sobre las cajas. Las cajas miden 56 × 64 con 8 entre ellas y solo se angostan cuando el código no cabe en el ancho de la pantalla con sus márgenes (seis cajas a 390, o a 320). El cursor marca dónde cae el siguiente carácter: con el código completo ninguna caja lo muestra y la última conserva su contorno de foco. `accept` filtra los caracteres, `length` fija cuántas cajas hay y `oncomplete` avisa al llenarse. Con `name`, un formulario sin script lleva el valor en un campo oculto. `error={true}` solo pinta las cajas: el texto lo escribe el producto y lo enlaza con `describedby`.
 
@@ -460,7 +460,7 @@ Es el asa de 44 × 44 que comparten todas las listas que se ordenan (`.t-grip`).
 import Field from "telar/components/Field.svelte";
 ```
 
-Textos del producto: `label` (el nombre, siempre) y, si los lleva, `help`, `optional` («opcional») y `count`, una función que recibe cuántos caracteres van y el `maxlength`: `count={(n, max) => `${n} de ${max}`}`.
+Textos del producto: `label` (el nombre, siempre) y, si los lleva, `help`, `optional` («opcional») y `count`, una función que recibe cuántos caracteres van y el `maxlength`: `count={(n, max) => `${n} de ${max}`}`. Es un texto corto, como «5 de 20»: uno largo le quita el lugar a la ayuda en un teléfono angosto.
 
 El campo para todo lo que se escribe en una línea. Trae su nombre, su ayuda y su respuesta: el producto no escribe `t-field` ni `t-label` alrededor. Acepta los atributos de un `input`, y `value` se liga con `bind:value`; vacío es `null`. Lo que abre un panel o dibuja su propio control es otra pieza: `TextArea`, `CodeInput`, `Stepper`, `RangeField`.
 
@@ -470,7 +470,7 @@ En `number`, `money` y `percent`, `value` es un número (15 es 15 %) y el campo 
 
 Un número con más decimales de los que admite (`decimals`), fuera de `min` o `max`, o que no se puede leer, nunca se redondea ni se cambia: al salir, el campo lo dice como error. Un valor que el producto calcula, como `0.1 + 0.2`, se muestra con todos sus decimales y da ese mismo error: redondéalo antes de darlo. El texto lo da el producto con `invalidText`, que recibe la razón (`format`, `decimals`, `min` o `max`), y gana sobre `error`. Mientras tanto `value` trae el número como se escribió, o `null` si no se pudo leer o tiene más cifras de las que un número guarda sin cambiarlas (unas 15). El signo menos solo se acepta con un `min` bajo cero, y ese campo abre el teclado completo, porque el de números del iPhone no trae el signo.
 
-Lo que responde lo escribe el producto y ocupa el lugar de la ayuda, con el símbolo y el tono de su estado; un lector de pantalla lo oye. Si hay varias respuestas, gana `error`, luego `checking` («Revisando el código…», con el símbolo «En curso» girando) y luego `success`. El error sale al salir del campo (tocar su botón no es salir), con Enter, al enviar su formulario o con `submitted`, que el producto activa al enviar. El éxito es solo para lo que se comprobó y la persona no podía saber, como un código que sirve: un campo bien llenado no se pone verde. Se quita al volver a escribir, hasta que el producto revise otra vez.
+Lo que responde lo escribe el producto y ocupa el lugar de la ayuda, con el símbolo y el tono de su estado; un lector de pantalla lo oye. Si hay varias respuestas, gana `error`, luego `checking` («Revisando el código…», con el símbolo «En curso» girando) y luego `success`. El error sale al salir del campo (tocar su botón no es salir), con Enter, al enviar su formulario o con `submitted`, que el producto activa al enviar. El éxito es solo para lo que se comprobó y la persona no podía saber, como un código que sirve: un campo bien llenado no se pone verde. Al volver a escribir, el éxito se quita y el producto revisa de nuevo: para darlo otra vez con el mismo texto, pasa antes por `checking` o quita `success`.
 
 Una búsqueda con texto muestra un botón que la borra, y una contraseña trae un ojo que dibuja lo que hará al tocarlo; el cursor conserva su lugar. La contraseña vuelve a ocultarse al enviar el formulario o con `submitted`. Esos botones van en lugar de `action`, y sus nombres se cambian con `clearLabel`, `showLabel` y `hideLabel`.
 
@@ -774,7 +774,7 @@ import Stepper from "telar/components/Stepper.svelte";
 
 Textos del producto: `decreaseLabel` e `increaseLabel`, y `maxText` (opcional, como "Máximo 2"). `value` es el número actual. Con `name`, un formulario sin script lleva el valor en un campo oculto.
 
-`variant` es `default`, `small` o `field`. `min` y `max` los pone el producto; con `step` menos y más van al múltiplo anterior o siguiente (de 5 en 5), y con `values` (como `[7, 14, 30]`) recorren esa lista, cuyos extremos son el mínimo y el máximo; en el máximo el más se apaga. En `field` el número se escribe, y `label` y `rangeText` (como "De 1 a 10.") dan el nombre y la ayuda del rango. El pequeño, en el mínimo, cambia "menos" por quitar (`removeLabel`, "Quitar" si no se pasa) y solo emite `onremove`: quitar la línea es al instante, sin diálogo, y el producto pone `RemovedPlace` en su lugar.
+`variant` es `default`, `small` o `field`. `min` y `max` los pone el producto; con `step` menos y más van al múltiplo anterior o siguiente (de 5 en 5), y con `values` (como `[7, 14, 30]`) recorren esa lista, cuyos extremos son el mínimo y el máximo; en el máximo el más se apaga. En `field` el número se escribe, y `label` y `rangeText` (como "De 1 a 10.") dan el nombre y la ayuda del rango. El normal con `label` también dibuja su nombre arriba; en el pequeño, que vive en una línea con su nombre, solo lo oye un lector de pantalla. `help`, `optional`, `error`, `checking` y `success` se ven como en `Field`, y la respuesta sale de inmediato: primero la respuesta, luego `rangeText` y al final `help`. Al cambiar el número, el éxito se quita y el producto revisa de nuevo: para darlo otra vez con el mismo texto, pasa antes por `checking` o quita `success`. El pequeño, en el mínimo, cambia "menos" por quitar (`removeLabel`, "Quitar" si no se pasa) y solo emite `onremove`: quitar la línea es al instante, sin diálogo, y el producto pone `RemovedPlace` en su lugar.
 
 Para extras opcionales que empiezan en 0, pon el pequeño con `min={0}` dentro de una `t-line` con el nombre y el detalle del producto (como "+$12 · hasta 2"), sin precio de línea. En 0 el menos queda visible y apagado: nunca se vuelve quitar y nunca emite `onremove`. En el máximo el más se apaga y, si el producto da `maxText`, una región `aria-live` cortés lo anuncia. Una línea de pedido sin `min` sigue empezando en 1 y quitando en el mínimo.
 
@@ -861,7 +861,7 @@ import TextArea from "telar/components/TextArea.svelte";
 
 Textos del producto: `label` y, si los lleva, `help`, `optional`, `count`, `error`, `checking` y `success`, que se ven y funcionan como en `Field`. Sin `label`, el producto pone la etiqueta del campo que la rodea o `aria-label`.
 
-Acepta los atributos de un `textarea`; `value` se liga con `bind:value`. Crece con el texto de 104 a 240 y después se desplaza por dentro. `error` sale al salir del campo, al enviar su formulario o con `submitted`. `invalid`, que lo muestra de inmediato, se quita en v0.16.0.
+Acepta los atributos de un `textarea`; `value` se liga con `bind:value`. Crece con el texto de 104 a 240 y después se desplaza por dentro. `error` sale al salir del campo, al enviar su formulario o con `submitted`. Al volver a escribir, el éxito se quita y el producto revisa de nuevo: para darlo otra vez con el mismo texto, pasa antes por `checking` o quita `success`. `invalid`, que lo muestra de inmediato, se quita en v0.16.0.
 
 ### Theme
 

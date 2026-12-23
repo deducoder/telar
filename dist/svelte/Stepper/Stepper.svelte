@@ -1,6 +1,8 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import { flushSync } from 'svelte';
+	import type { ClassValue } from 'svelte/elements';
+	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 	interface Props {
 		value: number;
 		min?: number;
@@ -16,9 +18,19 @@
 		removeLabel?: string;
 		/** What a small stepper says when it reaches its max, e.g. "Max 2"; it is read aloud, not shown. */
 		maxText?: string;
-		/** Label of the field and the range text its help shows, e.g. "From 1 to 10.". */
+		/** The name of the field, over the control. A small stepper lives in a line that has its name: there it is only read aloud. */
 		label?: string;
+		/** What the help says at the maximum or, as an error, with a number out of the range, e.g. "From 1 to 10.". */
 		rangeText?: string;
+		help?: string;
+		/** That it can be left empty, in the words of the product: `opcional`. */
+		optional?: string;
+		/** What is wrong, in the words of the product. It shows at once. */
+		error?: string;
+		/** What it is doing while the product checks the number. */
+		checking?: string;
+		/** What the product found when it checked. It goes when the number changes. */
+		success?: string;
 		onremove?: () => void;
 		/** Sends the value in a form without script, through a hidden input. */
 		name?: string;
@@ -38,8 +50,10 @@
 		label = '',
 		rangeText = '',
 		onremove,
-		name
+		name,
+		...given
 	}: Props = $props();
+	const { help, optional, error, checking, success } = $derived(given);
 
 	const uid = $props.id();
 	const FIRST = 400;
@@ -50,6 +64,7 @@
 	const TRASH =
 		'M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z';
 
+	let frame = $state<ReturnType<typeof FieldFrame>>();
 	let draft = $state<string | undefined>();
 	let invalid = $state(false);
 	let delay: ReturnType<typeof setTimeout> | undefined;
@@ -58,6 +73,8 @@
 
 	const small = $derived(variant === 'small');
 	const field = $derived(variant === 'field');
+	/** It was written with a part of a field, whatever it says now: the control is not drawn again when an answer arrives. */
+	const framed = $derived(field || (!small && !!label) || ['help', 'optional', 'error', 'checking', 'success'].some((part) => part in given));
 	// A stepper that starts at 0 never removes: its less just stops at 0
 	const sorted = $derived(values?.length ? [...values].sort((a, b) => a - b) : undefined);
 	const lo = $derived(sorted ? sorted[0] : min);
@@ -66,6 +83,8 @@
 	const removing = $derived(small && lo > 0 && value <= lo && onremove !== undefined);
 	const atMax = $derived(value >= hi);
 	const atMin = $derived(value <= lo);
+	const wrong = $derived(error || (invalid && (rangeText || true)));
+	const says = $derived(atMax && rangeText ? rangeText : help);
 
 	function target(by: number) {
 		if (sorted) return (by > 0 ? sorted.find((v) => v > value) : sorted.findLast((v) => v < value)) ?? value;
@@ -75,7 +94,10 @@
 
 	function step(by: number) {
 		const next = Math.min(hi, Math.max(lo, target(by)));
-		if (next !== value) value = next;
+		if (next !== value) {
+			frame?.typed();
+			value = next;
+		}
 		draft = undefined;
 		invalid = false;
 	}
@@ -168,34 +190,50 @@
 	</button>
 {/snippet}
 
-{#if name}<input type="hidden" {name} value={value} />{/if}
-{#if field}
-	<div class="t-field">
-		<label class="t-label" for="{uid}-input">{label}</label>
-		<div class="t-stepper t-stepper--field" class:is-error={invalid}>
-			{@render minus()}
-			<input
-				id="{uid}-input"
-				type="text"
-				inputmode="numeric"
-				value={draft ?? String(value)}
-				aria-invalid={invalid}
-				aria-describedby={rangeText && (invalid || atMax) ? `${uid}-help` : undefined}
-				oninput={(event) => (draft = event.currentTarget.value)}
-				onblur={commit}
-				onkeydown={enter}
-			/>
-			{@render plus()}
-		</div>
-		{#if rangeText && (invalid || atMax)}
-			<div id="{uid}-help" class="t-help" class:t-help--error={invalid}>{rangeText}</div>
-		{/if}
-	</div>
-{:else}
-	<div class="t-stepper" class:t-stepper--small={small}>
+{#snippet counter(tone: ClassValue = undefined, labelledby: string | undefined = undefined, describedby: string | undefined = undefined)}
+	<div
+		class={['t-stepper', small && 't-stepper--small', tone]}
+		role={label ? 'group' : undefined}
+		aria-label={labelledby ? undefined : label || undefined}
+		aria-labelledby={labelledby}
+		aria-describedby={label ? describedby : undefined}
+	>
 		{@render minus()}
 		<output aria-live="polite">{value}</output>
 		{@render plus()}
 	</div>
-	{#if maxText}<span class="t-vh" aria-live="polite">{atMax ? maxText : ''}</span>{/if}
+{/snippet}
+
+{#if name}<input type="hidden" {name} value={value} />{/if}
+{#if framed}
+	<FieldFrame bind:this={frame} label={field || (!small && label) ? label : undefined} for={field ? `${uid}-input` : undefined} {optional} help={says} error={wrong} {checking} {success}>
+		{#snippet children({ answer, labelledby, describedby })}
+			{@const tone = [answer === 'error' && 'is-error', answer === 'success' && 'is-ok']}
+			{#if field}
+				<div class={['t-stepper t-stepper--field', tone]}>
+					{@render minus()}
+					<input
+						id="{uid}-input"
+						type="text"
+						inputmode="numeric"
+						value={draft ?? String(value)}
+						aria-invalid={answer === 'error'}
+						aria-describedby={describedby}
+						oninput={(event) => {
+							draft = event.currentTarget.value;
+							frame?.typed();
+						}}
+						onblur={commit}
+						onkeydown={enter}
+					/>
+					{@render plus()}
+				</div>
+			{:else}
+				{@render counter(tone, labelledby, describedby)}
+			{/if}
+		{/snippet}
+	</FieldFrame>
+{:else}
+	{@render counter()}
 {/if}
+{#if !field && maxText}<span class="t-vh" aria-live="polite">{atMax ? maxText : ''}</span>{/if}
