@@ -81,6 +81,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: el nombre y su valor iban a 15 con interlineado de 22.
   - Después: van a 16 con interlineado de 24.
   - Revisa: listas largas o angostas: un nombre o un valor que cabía en un renglón puede tomar dos.
+- La tarjeta sencilla (`t-card`) tiene el mismo margen interior que las demás.
+  - Antes: su relleno era de 32.
+  - Después: es de 20.
+  - Revisa: tarjetas sencillas con algo acomodado contando 32, como un margen negativo que llegue al borde.
 
 ### Breaking
 

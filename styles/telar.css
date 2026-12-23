@@ -263,7 +263,7 @@ in bands; `--t-shift` its icon */
 .t-toast.t-notice--danger,.t-toast.t-notice--error{color:var(--danger)}
 
 /* Card and row */
-.t-card{border-radius:var(--radius-block);background:var(--surface-alt);padding:32px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.t-card{border-radius:var(--radius-block);background:var(--surface-alt);padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
 .t-card h4{margin:0;font:400 24px/34px var(--font-title)}
 .t-card p{margin:0;font:400 16px/26px var(--font-title);color:var(--text-muted)}
 .t-row{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 16px;border-radius:var(--radius-card);background:var(--surface-alt);font:400 16px/24px var(--font-text)}

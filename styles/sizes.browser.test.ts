@@ -248,3 +248,14 @@ describe('a data list', () => {
 		}
 	});
 });
+
+describe('the plain card', () => {
+	it('has a padding of 20, as the other cards', async () => {
+		const page = await open('card');
+		try {
+			expect(await page.style('#plain', ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'])).toEqual({ paddingTop: '20px', paddingRight: '20px', paddingBottom: '20px', paddingLeft: '20px' });
+		} finally {
+			await page.close();
+		}
+	});
+});
