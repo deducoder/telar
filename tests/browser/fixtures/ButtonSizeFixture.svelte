@@ -1,0 +1,34 @@
+<script lang="ts">
+	// The measures of the buttons and of what stays as it is around them, drawn with the classes alone. `part` picks a fixed layer
+	let { theme = 'light', part = '' }: { theme?: string; part?: string } = $props();
+</script>
+
+<div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);min-height:100vh">
+	{#if part === 'dialog'}
+		<div class="t-dialog" id="dialog">
+			<h4>¿Eliminar este proyecto?</h4>
+			<p>No se puede deshacer.</p>
+			<div class="t-decide"><button type="button" class="t-btn t-btn--secondary">Cancelar</button><button type="button" class="t-btn t-btn--destructive">Eliminar</button></div>
+		</div>
+	{:else if part === 'sheet'}
+		<div class="t-sheet" id="sheet">
+			<div class="t-sheet-head" id="sheet-head"><span></span><div><h4>Editar horario</h4></div><span></span></div>
+			<div class="body">
+				<div class="t-field"><label class="t-label" for="sheet-field">Nombre</label><input class="t-input" id="sheet-field" /></div>
+				<button type="button" class="t-btn t-btn--primary t-btn--block">Guardar</button>
+			</div>
+		</div>
+	{:else if part === 'menu'}
+		<div class="t-menu" id="menu" style="width:240px"><button type="button" id="option">Editar</button><button type="button">Duplicar</button></div>
+	{:else}
+		<div style="display:flex;flex-direction:column;gap:16px;padding:16px">
+			<div class="t-field"><label class="t-label" for="field">Nombre</label><input class="t-input" id="field" /></div>
+			<label class="t-choice" id="choice"><input class="t-check" type="checkbox" /><span>Por correo</span></label>
+			<label class="t-choice" id="checked"><input class="t-check" type="checkbox" checked /><span>Por mensaje</span></label>
+			<label class="t-choice" id="radio"><input class="t-radio" type="radio" checked /><span>Por teléfono</span></label>
+			<div class="t-tabbar" id="tabbar" style="--tabs:2"><a href="#uno">Uno</a><a href="#dos">Dos</a></div>
+			<header class="t-header" id="header"><b>Elementos</b><button type="button" class="t-btn t-btn--text">Salir</button></header>
+			<div class="t-sumbar" id="sumbar"><div class="t-sumbar-t"><b>2 elementos</b><small>$95</small></div><button type="button" class="t-btn t-btn--primary">Continuar</button></div>
+		</div>
+	{/if}
+</div>
