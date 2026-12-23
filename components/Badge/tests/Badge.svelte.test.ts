@@ -40,6 +40,19 @@ describe('Badge with a status', () => {
 		});
 	}
 
+	it('never leaves a status to its color alone: it carries its symbol, and its name to read or to hear', () => {
+		for (const [status] of STATES) {
+			for (const shape of [{}, { plain: true }, { compact: true }]) {
+				const badge = show({ status, label: 'Texto', ...shape });
+				expect(badge.querySelectorAll('svg.t-ico > *').length, status).toBeGreaterThan(0);
+				expect(badge.textContent!.trim() || badge.getAttribute('aria-label'), status).toBe('Texto');
+				unmount(mounted!);
+				document.body.innerHTML = '';
+			}
+		}
+		mounted = undefined;
+	});
+
 	it('gives every status a symbol of its own', () => {
 		const shapes = STATES.map(([status]) => {
 			const badge = show({ status, label: 'x' });

@@ -64,6 +64,18 @@ describe('the symbols of the eight statuses', () => {
 	});
 });
 
+describe('a running Badge', () => {
+	it('keeps its symbol still: in a list many would turn at once', async () => {
+		const page = await openFixture('BadgeStatusFixture');
+		try {
+			expect(await page.raw.$$eval('#said, #said *', (all) => all.flatMap((one) => one.getAnimations({ subtree: true })).length)).toBe(0);
+			expect(await page.raw.$$eval('#said .t-badge, #said .t-badge *', (all) => all.map((one) => getComputedStyle(one).animationName))).toEqual(Array(5).fill('none'));
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 /** The contrast of the text of each badge against the surface it sits on, read from what the page paints. */
 const contrasts = (selector: string) => `(() => {
 	const rgba = (css) => {
