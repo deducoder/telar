@@ -77,6 +77,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: iba de borde a borde del renglón, 8 antes del texto; en una tarjeta, el texto quedaba 8 adentro del título.
   - Después: en un grupo se recorta 8 a cada lado, y en una tarjeta va de lado a lado del contenido, con los datos alineados al título. Las filas que se tocan no cambian.
   - Revisa: estilos propios que contaban con el `border-top` de esas filas o con los 8 de relleno a los lados dentro de una tarjeta.
+- Las listas de datos (`t-dl`) usan la letra de las filas que se tocan.
+  - Antes: el nombre y su valor iban a 15 con interlineado de 22.
+  - Después: van a 16 con interlineado de 24.
+  - Revisa: listas largas o angostas: un nombre o un valor que cabía en un renglón puede tomar dos.
 
 ### Breaking
 

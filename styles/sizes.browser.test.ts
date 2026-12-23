@@ -235,3 +235,16 @@ describe('the line between two rows of a data list', () => {
 		}
 	});
 });
+
+describe('a data list', () => {
+	it('is set in the letter of the rows that are touched, 16 with a line of 24', async () => {
+		const page = await open('data');
+		try {
+			for (const id of ['#group dt', '#group dd', '#card-term', '#card-value']) {
+				expect(await page.style(id, ['fontSize', 'lineHeight']), id).toEqual({ fontSize: '16px', lineHeight: '24px' });
+			}
+		} finally {
+			await page.close();
+		}
+	});
+});
