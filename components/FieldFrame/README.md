@@ -1,0 +1,29 @@
+# FieldFrame
+
+Base de los campos: lo que va arriba y abajo de un control (su nombre, si es opcional, su ayuda, su contador y su respuesta). La usan `Field` y las piezas que dibujan su propio control; el producto usa esas piezas y no esta.
+
+## Props
+
+| Prop | Tipo | Por omisión | |
+|---|---|---|---|
+| `label` | `string` | | sin él no dibuja su `t-field`: el producto ya puso el suyo alrededor |
+| `for` | `string` | | el `id` del campo del navegador que nombra; sin él, el nombre es solo texto |
+| `optional` | `string` | | |
+| `help` | `string` | | |
+| `count` | `string` | | |
+
+## Snippets
+
+| Snippet | |
+|---|---|
+| `children` | obligatorio; el control, que recibe `answer`, `labelledby` y `describedby` |
+
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+
+## Tests
+
+| Archivo | Qué prueba |
+|---|---|
+| `tests/FieldFrame.svelte.test.ts` | cómo nombra un control que no es del navegador y qué dibuja sin nombre (jsdom) |

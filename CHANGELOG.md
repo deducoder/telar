@@ -18,6 +18,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `telar-check` encuentra también los valores de un prop que se quitan, como `tone="ok"` en un `Notice` y `tone: 'ok'` en el mensaje de un `Toast`, con su archivo y su línea.
 - `t-notice--success` y `t-notice--danger`: los tonos de un aviso y de un toast que salió bien o que falló.
 - `t-notice--warning` en un toast (`t-toast`): pinta de aviso también su texto.
+- `t-help--info` y `t-help--success`: la ayuda de un campo que revisa y la de uno que ya se comprobó. `t-input is-ok` pinta su borde de éxito.
+- `t-ico--running` en el símbolo «En curso»: su arco gira mientras una pieza espera. Con menos movimiento se queda quieto.
+- `t-label-opt`: lo que dice que un campo es opcional, en gris junto a su nombre.
+- `Field`: el campo para todo lo que se escribe en una línea, con su nombre (`label`), su ayuda (`help`), si se puede dejar vacío (`optional`) y cuántos caracteres van (`count`). `value` se liga con `bind:value` y vacío es `null`.
 
 ### Changed
 

@@ -454,6 +454,24 @@ Texto del producto: `label` (lo que lee un lector de pantalla, como "Mover").
 
 Es el asa de 44 × 44 que comparten todas las listas que se ordenan (`.t-grip`). Con Espacio levanta la fila (`onlift`), con las flechas pide moverla un lugar (`onmove` recibe -1 o 1), con Espacio o Enter la suelta (`ondrop`) y con Escape pide devolverla a su lugar (`oncancel`). El producto mueve la fila y avisa su nueva posición en una región `aria-live`; con una sola fila no se pone asa. `Sortable` ya la usa.
 
+### Field
+
+```js
+import Field from "telar/components/Field.svelte";
+```
+
+Textos del producto: `label` (el nombre, siempre) y, si los lleva, `help`, `optional` («opcional») y `count`, una función que recibe cuántos caracteres van y el `maxlength`: `count={(n, max) => `${n} de ${max}`}`.
+
+El campo para todo lo que se escribe en una línea. Trae su nombre, su ayuda y su respuesta: el producto no escribe `t-field` ni `t-label` alrededor. Acepta los atributos de un `input`, y `value` se liga con `bind:value`; vacío es `null`. Lo que abre un panel o dibuja su propio control es otra pieza: `TextArea`, `CodeInput`, `Stepper`, `RangeField`.
+
+### FieldFrame
+
+```js
+import FieldFrame from "telar/components/FieldFrame.svelte";
+```
+
+Base de `Field` y de las piezas que dibujan su propio control: pone el nombre arriba y la ayuda, el contador y la respuesta abajo. El producto usa esas piezas, no esta.
+
 ### FlowScreen
 
 ```js
