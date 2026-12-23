@@ -18,7 +18,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Hierarchies",
 			blocks: [
-				{ type: 'text', text: "Cuatro jerarquías, de más a menos peso: primaria, tonal, secundaria y terciaria. Cada una existe con texto y con ícono, con el mismo relleno, contorno y color: se elige por importancia, no por forma. El de texto mide 48, y 40 con <code>t-btn--small</code>; el de ícono mide 44 y 56 con <code>t-iconbtn--large</code>. Desactivado, es el mismo botón a la mitad." },
+				{ type: 'text', text: "Cuatro jerarquías, de más a menos peso: primaria, tonal, secundaria y terciaria. Cada una existe con texto y con ícono, con el mismo relleno, contorno y color: se elige por importancia, no por forma. El de texto mide 48, y 40 con <code>t-btn--small</code>; el de ícono mide 44 y 48 con <code>t-iconbtn--large</code>. Desactivado, es el mismo botón a la mitad." },
 				{ type: 'demo', id: "hierarchies", piece: "Button" },
 			]
 		},
@@ -69,7 +69,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Icon button",
 			blocks: [
-				{ type: 'text', text: "Un icono solo, 44 de toque, y 56 con <code>t-iconbtn--large</code>. Lleva siempre nombre accesible (aria-label)." },
+				{ type: 'text', text: "Un icono solo, 44 de toque, y 48 con <code>t-iconbtn--large</code>. Lleva siempre nombre accesible (aria-label)." },
 				{ type: 'demo', id: "icon-button", piece: "Button" },
 			]
 		},

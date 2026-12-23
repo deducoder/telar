@@ -109,3 +109,16 @@ describe('a segmented control', () => {
 		});
 	}
 });
+
+describe('the large icon button', () => {
+	it('is 48 by 48, as the button beside it', async () => {
+		const page = await open('icon');
+		try {
+			const [large, beside] = [await page.rect('#large'), await page.rect('#beside')];
+			expect([large.width, large.height]).toEqual([48, 48]);
+			expect(beside.height).toBe(large.height);
+		} finally {
+			await page.close();
+		}
+	});
+});

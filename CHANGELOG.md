@@ -65,6 +65,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: medía 52 de alto, con segmentos de 44. Lo usan también `OptionGroup` con `kind="segmented"`, `LinkSelector` y las vistas de `WeekView` y `Toolbar`.
   - Después: mide 48 de alto, con segmentos de 40 que se siguen tocando en 44.
   - Revisa: lo que hayas acomodado contando 52 del control. Junto a un buscador, que sigue en 52, el control queda 4 más bajo.
+- El botón de ícono grande (`t-iconbtn--large`) mide lo mismo que el botón de al lado.
+  - Antes: medía 56 por 56.
+  - Después: mide 48 por 48.
+  - Revisa: lo que hayas acomodado contando 56, como el espacio que reservas bajo un botón de ícono grande.
 
 ### Breaking
 
