@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import type { HTMLInputAttributes } from 'svelte/elements';
+	import { deprecated } from '../shared/deprecated';
 
 	interface Props extends Omit<HTMLInputAttributes, 'value' | 'type' | 'class'> {
 		value?: string;
@@ -22,6 +23,8 @@
 		submitted = false,
 		...rest
 	}: Props = $props();
+
+	deprecated({ component: 'PasswordField', name: 'PasswordField', replacement: 'Field', removedIn: '0.16.0' });
 
 	const uid = $props.id();
 	const EYE =

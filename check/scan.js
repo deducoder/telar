@@ -6,7 +6,7 @@ import { groupedFields, messageValues, passedProps, readCode, readSvelte } from 
 
 /**
  * A public name that is gone or is going: `t-x` a class, `--x` a token, `accent:x` and `pair:x` ids, `./x.js` a file of
- * the package, `Component.prop` a prop and `Component.prop.value` one of the values of a prop.
+ * the package, `Component` a component, `Component.prop` a prop and `Component.prop.value` one of the values of a prop.
  * @typedef {{ name: string, replacedBy: string, removedIn: string, state: 'removed' | 'deprecated' }} Gone
  * @typedef {{ gone: Gone[], internal: string[] }} Names
  * @typedef {{ file: string, line: number, name: string, reason: string }} Use
@@ -43,6 +43,9 @@ async function filesOf(path, seen = new Set()) {
 	return found;
 }
 
+/** A whole component, which has the name of its file. */
+const COMPONENT = /^[A-Z]\w*$/;
+
 const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** How a product writes a name: whole, so a class of its own that only contains it does not count. */
@@ -57,6 +60,8 @@ function written(name) {
 		const chosen = `\\s*[=:,]\\s*\\{?[^;,{}\\n]*\\?[^;,}\\n]*["'\`]${value}`;
 		return new RegExp(`${key}["'\\]]*(?:${given}|${chosen})`);
 	}
+	// A component of Telar is used where it is imported; another one with its name is of the product
+	if (COMPONENT.test(name)) return new RegExp(`(?<![\\w-])telar/components/${name}\\.svelte(?![\\w-])`);
 	if (name.startsWith('./')) return new RegExp(`(?<![\\w-])telar/${literal(name.slice(2))}(?![\\w-])`);
 	return new RegExp(`(?<![\\w-])${literal(name)}(?![\\w-])`);
 }

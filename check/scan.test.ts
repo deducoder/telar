@@ -342,3 +342,20 @@ describe('telar-check finds the names that the tones of a notice and a toast had
 		expect(unreadable.map((one) => one.file.slice(dir.length + 1))).toEqual(['src/a.ts']);
 	});
 });
+
+describe('telar-check finds a component that is going, deprecated in v0.15.0', () => {
+	it('lists each file that imports it, of Svelte or of code, with its line and what replaces it', async () => {
+		const telar = loadNames(join(import.meta.dirname, '..'));
+		expect(telar.gone.find((one) => one.name.startsWith('PasswordField'))).toEqual({ name: 'PasswordField', replacedBy: 'Field', removedIn: '0.16.0', state: 'deprecated' });
+		expect(
+			await found(
+				{
+					'src/login.svelte': "<script>\n\timport PasswordField from 'telar/components/PasswordField.svelte';\n</script>\n<PasswordField showLabel=\"Mostrar\" hideLabel=\"Ocultar\" />\n",
+					'src/lazy.ts': "const field = () => import('telar/components/PasswordField.svelte');\n",
+					'src/own.svelte': "<script>\n\timport PasswordField from '$lib/PasswordField.svelte';\n</script>\n<PasswordField />\n"
+				},
+				{ ...telar, internal: [] }
+			)
+		).toEqual(['src/lazy.ts:1 PasswordField is deprecated and removed in v0.16.0: use Field', 'src/login.svelte:2 PasswordField is deprecated and removed in v0.16.0: use Field']);
+	});
+});

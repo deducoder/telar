@@ -5,6 +5,9 @@ import { join } from 'node:path';
 /** How a component deprecates a prop. The tests of the repository read the sources with this same pattern. */
 export const CALL = /deprecated\(\{\s*component: '([^']+)',\s*name: '([^']+)',\s*replacement: '([^']+)',\s*removedIn: '([^']+)'\s*\}\)/g;
 
+/** The public name of what a component deprecates: one of its props, or the whole component when it gives its own name. */
+export const publicName = (component, name) => (name === component ? component : `${component}.${name}`);
+
 /**
  * @param {string} root The folder of the package.
  * @returns {import('./scan.js').Names}
@@ -19,7 +22,7 @@ export function loadNames(root) {
 		.filter((path) => /\.(svelte|js)$/.test(path) && !path.split('/').includes('tests'))
 		.sort()
 		.flatMap((path) => [...readFileSync(join(root, 'dist/svelte', path), 'utf8').matchAll(CALL)])
-		.map(([, component, name, replacedBy, removedIn]) => ({ name: `${component}.${name}`, replacedBy, removedIn, state: /** @type {const} */ ('deprecated') }));
+		.map(([, component, name, replacedBy, removedIn]) => ({ name: publicName(component, name), replacedBy, removedIn, state: /** @type {const} */ ('deprecated') }));
 	return {
 		gone: [...listed('check/removed.json', 'removed'), ...listed('styles/deprecated.json', 'deprecated'), ...listed('tokens/deprecated.json', 'deprecated'), ...props],
 		internal: Object.entries(json('styles/pieces.json'))
