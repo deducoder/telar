@@ -10,7 +10,7 @@ Los pasos de un proceso que avanza solo, cada uno con el símbolo y el tono de s
 | `layout` | `'vertical' \| 'horizontal' \| 'compact'` | `'vertical'` | en horizontal, un solo paso se dibuja como vertical; en compacto trae su propia línea de texto |
 | `label` | `string` | | de qué son los pasos, para un lector de pantalla, si no hay un título junto que lo diga |
 | `statusLabels` | `Partial<Record<Status, string>>` | hecho, en curso, pendiente, programado, en pausa, con error, con aviso y deshabilitado | las palabras de cada estado, que se leen después del nombre del paso |
-| `heldLabel` | `string` | `'En pausa'` | el detalle de los pasos que faltan mientras otro detiene el proceso |
+| `heldLabel` | `string` | `'En pausa'` | el detalle de los pasos que faltan mientras otro detiene el proceso, y lo que oye de ellos un lector de pantalla |
 | `countLabel` | `(step: number, total: number) => string` | `2 de 4` | en compacto, en qué paso va y cuántos son; con un solo paso no sale |
 
 ## Internal pieces

@@ -87,7 +87,7 @@ describe('Steps stops as a whole when one of its steps fails, has a warning or i
 		expect(read(list)).toEqual(['info done', 'info running *', 'muted waiting', 'muted waiting']);
 	});
 
-	it('says in the detail of what is left that it is on hold, and keeps the word of its own status', () => {
+	it('says in the detail of what is left that it is on hold, and not the word of its own status, which is not what is seen', () => {
 		const steps = [
 			{ name: 'Recibido', detail: 'Lunes 14 de diciembre', status: 'done' },
 			{ name: 'Revisión', detail: 'Falta una identificación legible', status: 'failed' },
@@ -99,8 +99,20 @@ describe('Steps stops as a whole when one of its steps fails, has a warning or i
 			mounted = undefined;
 			return found;
 		};
-		expect(details()).toEqual([['Recibido, hecho', 'Lunes 14 de diciembre'], ['Revisión, con error', 'Falta una identificación legible'], ['Firma, pendiente', 'En pausa']]);
-		expect(details({ heldLabel: 'En espera' })[2]).toEqual(['Firma, pendiente', 'En espera']);
+		expect(details()).toEqual([['Recibido, hecho', 'Lunes 14 de diciembre'], ['Revisión, con error', 'Falta una identificación legible'], ['Firma', 'En pausa']]);
+		expect(details({ heldLabel: 'En espera' })[2]).toEqual(['Firma', 'En espera']);
+	});
+});
+
+describe('Steps says of a step the same that it shows, while another one stops the process', () => {
+	const cases: [layout: string, held: string][] = [
+		['vertical', 'En pausa'],
+		['horizontal', ', En pausa'],
+		['compact', ', En pausa']
+	];
+	it.each(cases)('in %s, what was running or waiting is heard on hold', (layout, held) => {
+		const list = show({ steps: process('running', 'failed', 'waiting', 'scheduled'), layout });
+		expect([...list.children].map((step) => step.textContent!.trim())).toEqual([`Recibido${held}`, 'Revisión, con error', `Firma${held}`, `Entrega${held}`]);
 	});
 });
 

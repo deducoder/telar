@@ -38,6 +38,8 @@
 	const named = $derived(current >= 0 ? current : ended ? steps.length - 1 : steps.findIndex((step) => step.status !== 'done'));
 
 	const held = (status: Status) => stopped >= 0 && GOES_ON.includes(status);
+	/** The word a screen reader hears after the name: what is seen, so a step on hold is not said to be running. */
+	const word = (status: Status) => (held(status) ? heldLabel : words[status]);
 	/** A step done is not yet a success: green says that the whole process ended. And only what stopped the process keeps its color. */
 	function tone(status: Status): StatusTone {
 		if (stopped >= 0 && !STOPS.includes(status)) return 'muted';
@@ -49,7 +51,7 @@
 	<span class="t-step-sym"><svg class="t-ico" viewBox={STATUS_SYMBOLS[status].viewBox} aria-hidden="true">{@html symbolMarkup(status)}</svg></span>
 {/snippet}
 
-{#snippet said(status: Status)}<span class="t-vh">, {words[status]}</span>{/snippet}
+{#snippet said(status: Status)}<span class="t-vh">, {word(status)}</span>{/snippet}
 
 {#snippet list()}
 	<ol class={['t-steps', vertical && 't-steps--vertical', layout === 'compact' && 't-steps--compact']} aria-label={label}>
@@ -61,9 +63,9 @@
 			>
 				{#if vertical}
 					{@render symbol(held(step.status) ? 'paused' : step.status)}
-					<span class="t-step-t"><b data-name={step.name}><span>{step.name}</span>{@render said(step.status)}</b><small>{held(step.status) ? heldLabel : step.detail}</small></span>
+					<span class="t-step-t"><b data-name={step.name}><span>{step.name}</span>{#if !held(step.status)}{@render said(step.status)}{/if}</b><small>{held(step.status) ? heldLabel : step.detail}</small></span>
 				{:else if layout === 'compact'}
-					<span>{step.name}, {words[step.status]}</span>
+					<span>{step.name}, {word(step.status)}</span>
 				{:else}
 					<span class="t-step-t"><b data-name={step.name}>{#if stops}{@render symbol(step.status)}{/if}<span>{step.name}</span>{@render said(step.status)}</b></span>
 				{/if}
