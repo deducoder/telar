@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, tick, unmount } from 'svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 import MultiChoice from '../MultiChoice.svelte';
 
 let mounted: Record<string, unknown> | undefined;
@@ -122,5 +123,30 @@ describe('MultiChoice with more than six options', () => {
 		expect(document.querySelector('.t-sheet')).toBeNull();
 		expect(row().querySelector('b')!.textContent).toBe('Dos, Siete');
 		expect(row().querySelector('small')!.textContent).toBe('2 of 9');
+	});
+});
+
+describe('MultiChoice, deprecated', () => {
+	const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	beforeEach(() => {
+		forgetDeprecations();
+		warn.mockClear();
+	});
+	afterEach(() => {
+		mode.development = true;
+	});
+
+	it('warns once in development that Choice replaces it and when it is removed', () => {
+		setup(4, ['v2']);
+		unmount(mounted!);
+		setup(4, ['v2']);
+		expect(warn.mock.calls).toEqual([['MultiChoice: `MultiChoice` is deprecated, use `Choice`; it is removed in v0.16.0.']]);
+	});
+
+	it('does not warn in production', () => {
+		mode.development = false;
+		setup(4, ['v2']);
+		flushSync();
+		expect(warn).not.toHaveBeenCalled();
 	});
 });

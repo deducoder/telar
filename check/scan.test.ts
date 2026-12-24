@@ -359,3 +359,21 @@ describe('telar-check finds a component that is going, deprecated in v0.15.0', (
 		).toEqual(['src/lazy.ts:1 PasswordField is deprecated and removed in v0.16.0: use Field', 'src/login.svelte:2 PasswordField is deprecated and removed in v0.16.0: use Field']);
 	});
 });
+
+describe('telar-check finds the pieces that Choice replaces, deprecated in v0.15.0', () => {
+	it('lists where OneChoice and MultiChoice are imported and where an OptionGroup is drawn in rows, and none of its other kinds', async () => {
+		const telar = loadNames(join(import.meta.dirname, '..'));
+		const page = [
+			'<script>',
+			"\timport MultiChoice from 'telar/components/MultiChoice.svelte';",
+			"\timport OneChoice from 'telar/components/OneChoice.svelte';",
+			"\timport OptionGroup from 'telar/components/OptionGroup.svelte';",
+			'</script>',
+			'<OptionGroup kind="rows" label="Plan" {options} bind:value={plan} />',
+			'<OptionGroup kind="tiles" label="Letra" {options} bind:value={font} />',
+			''
+		].join('\n');
+		const why = 'is deprecated and removed in v0.16.0: use Choice';
+		expect(await found({ 'src/a.svelte': page }, { ...telar, internal: [] })).toEqual([`src/a.svelte:2 MultiChoice ${why}`, `src/a.svelte:3 OneChoice ${why}`, `src/a.svelte:6 OptionGroup.kind.rows ${why}`]);
+	});
+});

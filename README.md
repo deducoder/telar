@@ -580,6 +580,8 @@ Va una sola vez en la raíz de la app, no en cada enlace: atiende cualquier enla
 import MultiChoice from "telar/components/MultiChoice.svelte";
 ```
 
+Deprecado: usa `Choice` con `multiple`; se quita en v0.16.0. Mientras tanto funciona igual.
+
 Textos del producto: `label`, el `label` (y el `detail`, si lo hay) de cada opción en `options`, `doneLabel`, `closeLabel`, `summary` (una función que recibe las opciones elegidas y devuelve el texto de la primera línea, como "Dos, Cinco") y `count` (recibe cuántas hay elegidas y cuántas opciones son, y devuelve la segunda línea, como "2 de 9"). `value` es la lista de `value` elegidos y se liga con `bind:value`.
 
 Con seis opciones o menos son filas de elección con su check en línea. Con más de seis es una fila de dos líneas con la forma de una fila de enlace, que es un botón, con lo elegido y la cuenta; al tocarla abre una sección de hoja (`section`, por defecto) con las filas de elección y el check Listo (`doneLabel`) en su cabecera; cada cambio se aplica al marcarlo y Listo regresa a la fila con la selección nueva. `onchange` recibe la lista nueva.
@@ -589,6 +591,8 @@ Con seis opciones o menos son filas de elección con su check en línea. Con má
 ```js
 import OneChoice from "telar/components/OneChoice.svelte";
 ```
+
+Deprecado: usa `Choice`; se quita en v0.16.0. Mientras tanto funciona igual.
 
 Textos del producto: `label`, el `label` (y el `detail`, si lo hay) de cada opción en `options`, `placeholder` (lo que dice la fila mientras no hay nada elegido, como "Elige una"), `doneLabel` y `closeLabel`. `value` es el `value` elegido y se liga con `bind:value`.
 
@@ -602,7 +606,7 @@ import OptionGroup from "telar/components/OptionGroup.svelte";
 
 Textos del producto: `label` y el `label` de cada opción en `options`. `value` es la opción elegida.
 
-`kind` es `segmented`, `swatches`, `tiles` o `rows`. Con `rows` cada opción es un renglón `t-choice` con un radio real (`t-radio`) y, a la derecha, su `trailing` (un precio, "14 días"); una opción con `disabled` lleva `is-off`, a la mitad, no responde y, si trae `reason`, dice por qué en lugar de su `trailing`. Con `tiles` cada opción es un mosaico `t-tile` con su `sample` arriba y su nombre abajo; si la opción trae `font` (una familia CSS, como `Georgia, serif`), su muestra se escribe en esa letra y el nombre sigue en la de Telar, para elegir una tipografía viéndola. Sin `font` la muestra va como siempre. Con `name`, un formulario lleva el valor también sin script: los propios radios en los cuatro `kind`. En `swatches` y `tiles` cada opción es un `label` (`t-swatch`, `t-tile`) con su radio, así que también se elige otra sin JavaScript; sin `name` son botones. En el segmentado cada segmento es un `label` con su radio; sin JavaScript la marca cambia sin deslizarse, y con él se desliza. Es un grupo de radios: flechas, Inicio y Fin mueven la elección. `onchange` recibe el `value`. El segmentado es un control: deja fuera la opción con `disabled` y, con menos de dos disponibles, no se dibuja; una opción que necesita decir por qué no se puede va en `rows`.
+`kind` es `segmented`, `swatches`, `tiles` o `rows`. `rows` está deprecado: usa `Choice`; se quita en v0.16.0. Mientras tanto funciona igual. Con `rows` cada opción es un renglón `t-choice` con un radio real (`t-radio`) y, a la derecha, su `trailing` (un precio, "14 días"); una opción con `disabled` lleva `is-off`, a la mitad, no responde y, si trae `reason`, dice por qué en lugar de su `trailing`. Con `tiles` cada opción es un mosaico `t-tile` con su `sample` arriba y su nombre abajo; si la opción trae `font` (una familia CSS, como `Georgia, serif`), su muestra se escribe en esa letra y el nombre sigue en la de Telar, para elegir una tipografía viéndola. Sin `font` la muestra va como siempre. Con `name`, un formulario lleva el valor también sin script: los propios radios en los cuatro `kind`. En `swatches` y `tiles` cada opción es un `label` (`t-swatch`, `t-tile`) con su radio, así que también se elige otra sin JavaScript; sin `name` son botones. En el segmentado cada segmento es un `label` con su radio; sin JavaScript la marca cambia sin deslizarse, y con él se desliza. Es un grupo de radios: flechas, Inicio y Fin mueven la elección. `onchange` recibe el `value`. El segmentado es un control: deja fuera la opción con `disabled` y, con menos de dos disponibles, no se dibuja; una opción que necesita decir por qué no se puede va en `rows`.
 
 ### OnThisPage
 
