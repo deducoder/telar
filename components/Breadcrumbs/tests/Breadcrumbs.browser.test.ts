@@ -235,6 +235,20 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('goes in one line at any number of levels, with a name too long for its place too', async () => {
+			for (const [at, names, room] of [['1', undefined, '900'], ['4', undefined, '900'], ['7', undefined, '900'], ['4', 'Inicio|Proyectos|Contratos|Restauración del mural de la fachada norte del mercado', '360']] as const) {
+				const page = await open({ at, room, ...(names && { names }) });
+				try {
+					const tops = await page.raw.$$eval('.t-crumbs li', (all) => all.map((one) => one.getBoundingClientRect().top));
+					expect(tops).toHaveLength(Math.min(Number(at), 4));
+					expect(new Set(tops).size, `${at}`).toBe(1);
+					expect((await page.rect('.t-crumbs')).height, `${at}`).toBe(44);
+				} finally {
+					await page.close();
+				}
+			}
+		});
+
 		it('gives the focus to the first level after going up, and to the page when no level is left', async () => {
 			const page = await open();
 			const focused = () => page.raw.evaluate(() => (document.activeElement === document.body ? 'nothing' : document.activeElement!.textContent));
