@@ -466,6 +466,18 @@ Con `optional`, un botón al final del campo lo deja vacío mientras tiene una h
 
 Con el campo vacío, el panel se abre en la hora actual y el campo sigue vacío hasta mover una columna o tocar un número. Tocar fuera, Tab, Escape y Enter cierran el panel y conservan lo elegido. Con el teclado, la flecha hacia abajo abre el panel desde el campo; dentro, las flechas de arriba y abajo mueven una fila, Re Pág y Av Pág cinco, Inicio y Fin van a los extremos y las de los lados cambian de columna.
 
+### Autocomplete
+
+```js
+import Autocomplete from "telar/components/Autocomplete.svelte";
+```
+
+Texto del producto: `label` (el nombre, siempre).
+
+El campo para elegir una opción entre decenas o cientos: sugiere las que tienen lo que se escribe, sin fijarse en acentos ni mayúsculas, y marca esa parte. `options` son las opciones, cada una con su `value` y su `label`, en el orden del producto. `value` se liga con `bind:value` y sin ninguna elegida es `null`. Mientras se escribe, `value` no cambia.
+
+La lista aparece encima del contenido, a 8 del campo y con su mismo ancho, sin empujar lo demás; si abajo no cabe, va arriba. Muestra cinco opciones enteras y las demás se alcanzan deslizando. Un nombre que no cabe termina en «…». Al volver a un campo que ya tiene algo elegido salen todas, y lo escrito toma el lugar de lo anterior.
+
 ### Calendar
 
 ```js

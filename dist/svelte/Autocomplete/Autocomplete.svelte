@@ -1,0 +1,219 @@
+<script lang="ts">
+	import { flushSync, untrack } from 'svelte';
+	import type { HTMLInputAttributes } from 'svelte/elements';
+	import '../shared/hold.js';
+	import { anchored } from '../shared/anchored.svelte';
+	import { fold, mark } from '../shared/search';
+	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
+
+	interface Option {
+		value: string;
+		label: string;
+	}
+
+	interface Props extends Omit<HTMLInputAttributes, 'value' | 'type' | 'class' | 'list'> {
+		/** What can be chosen. With `onsearch`, what the product found. */
+		options: Option[];
+		/** The `value` of the option chosen; `null` with none. */
+		value?: string | null;
+		/** The name of the field, and of its list. */
+		label: string;
+	}
+
+	let { options, value = $bindable(), label, ...rest }: Props = $props();
+
+	const SEARCH =
+		'M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z';
+
+	const uid = $props.id();
+	const id = $derived(rest.id ?? uid);
+
+	let wrap = $state<HTMLElement>();
+	let input = $state<HTMLInputElement>();
+	let panel = $state<HTMLElement>();
+	let list = $state<HTMLElement>();
+
+	/** What is chosen, as it was last seen among the options: a search leaves it out of them. */
+	let kept = $state.raw<Option>();
+	$effect.pre(() => {
+		const now = options.find((one) => one.value === value);
+		if (now) kept = now;
+	});
+	const name = $derived(options.find((one) => one.value === value)?.label ?? (kept?.value === value ? kept?.label : undefined) ?? '');
+
+	/** What is being typed, which is not a choice yet. */
+	let written = $state<string>();
+	const query = $derived(written?.trim() ?? '');
+
+	/** What the list shows. */
+	const matching = $derived(options.filter((one) => fold(one.label).includes(fold(query))));
+	/** A list that leaves goes as it was: what is chosen or taken back does not change it on its way. */
+	let gone = $state.raw<{ found: Option[]; query: string }>();
+	const found = $derived(gone ? gone.found : matching);
+	const sought = $derived(gone ? gone.query : query);
+	const something = $derived(found.length > 0);
+
+	let open = $state(false);
+	/** The list is in the page only from when it opens to when it has gone. */
+	let drawn = $state(false);
+	/** It is as wide as its field, also over the box that holds it. */
+	let width = $state(0);
+	const measure = () => (width = wrap?.offsetWidth ?? 0);
+	const place = anchored({
+		start: true,
+		over: true,
+		get wrap() {
+			return wrap;
+		},
+		get trigger() {
+			return input;
+		},
+		get panel() {
+			return panel;
+		},
+		get open() {
+			return open;
+		},
+		set open(next) {
+			if (!next && open) gone = { found: matching, query };
+			open = next;
+		}
+	});
+
+	function show() {
+		if (open || rest.readonly || !input || input.matches(':disabled')) return;
+		gone = undefined;
+		if (!something) return;
+		drawn = true;
+		measure();
+		flushSync();
+		place.toggle();
+		// What is typed now takes the place of what is chosen, which is looked for in the whole list
+		if (written !== undefined) return;
+		input.select();
+	}
+
+	// Once it has gone it leaves the page
+	$effect(() => {
+		if (place.shown || !drawn || open) return;
+		const going = panel?.parentElement?.getAnimations?.() ?? [];
+		void Promise.allSettled(going.map((one) => one.finished)).then(() => {
+			if (!open) drawn = false;
+		});
+	});
+
+	// What can no longer change has nothing to choose, and a list with nothing in it is not shown
+	$effect(() => {
+		if (open && (rest.disabled || rest.readonly || !something)) place.close(false);
+	});
+
+	/** The last value this field gave: any other one was put by the product. */
+	let given = untrack(() => value);
+	function take(option: Option | undefined) {
+		if (option) kept = option;
+		value = given = option?.value ?? null;
+	}
+	$effect.pre(() => {
+		if (value === given) return;
+		given = value;
+		written = undefined;
+	});
+
+	function choose(option: Option) {
+		place.close(false);
+		take(option);
+		written = undefined;
+	}
+
+	/** Pressing an option does not take the focus from what is typed. */
+	const stay = (event: MouseEvent) => event.preventDefault();
+
+	const focused = () => !!input && (input.getRootNode() as Document | ShadowRoot).activeElement === input;
+
+	function type(text: string) {
+		written = text;
+		show();
+		if (list) list.scrollTop = 0;
+	}
+
+	/** A finger that taps a field of a sheet gives no click: the sheet takes the tap and gives the field the focus. */
+	let touched = false;
+	/** Looks at every press before anyone: one on the name of the field takes the focus away until its click, which gives it back. */
+	let named = false;
+	function press(event: PointerEvent) {
+		const target = event.target as Node;
+		named = [...(input?.labels ?? [])].some((one) => one.contains(target));
+		touched = event.pointerType === 'touch' && target === input;
+	}
+	function enter() {
+		named = false;
+		// The sheet holds its content away while the focus comes, until the next frame
+		if (touched) requestAnimationFrame(() => setTimeout(() => focused() && show()));
+		touched = false;
+	}
+
+	/** The focus left the field and its button, which are one. */
+	function away(event: FocusEvent) {
+		// The window lost it and not the field
+		if (named || focused() || wrap?.contains(event.relatedTarget as Node | null)) return;
+		if (open) place.close(false);
+	}
+</script>
+
+<svelte:window onpointerdowncapture={press} onresize={() => open && measure()} />
+
+<FieldFrame {label} for={id}>
+	{#snippet children({ labelledby })}
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<div bind:this={wrap} class="t-autocomplete" onkeydown={place.onescape} onfocusout={away}>
+			<div class="t-affix">
+				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={SEARCH} /></svg>
+				<input
+					autocomplete="off"
+					autocapitalize="none"
+					spellcheck="false"
+					{...rest}
+					{id}
+					class="t-input"
+					type="text"
+					role="combobox"
+					aria-autocomplete="list"
+					aria-expanded={open && found.length > 0}
+					aria-controls={open && found.length ? `${uid}-list` : undefined}
+					bind:this={input}
+					bind:value={() => written ?? name, type}
+					onfocus={(event) => {
+						enter();
+						rest.onfocus?.(event);
+					}}
+					onclick={(event) => {
+						show();
+						rest.onclick?.(event);
+					}}
+				/>
+			</div>
+			{#if drawn}
+				<div
+					class={['t-menu-wrap', place.left !== undefined && 't-menu-wrap--start', place.up && 't-menu-wrap--up', !place.shown && 'is-closed']}
+					inert={!place.shown}
+					style:left={place.left === undefined ? undefined : `${place.left}px`}
+					style:top={place.top === undefined ? undefined : `${place.top}px`}
+				>
+					<span class="t-menu-shadow"></span>
+					<!-- svelte-ignore a11y_no_static_element_interactions -->
+					<div bind:this={panel} class="t-menu" style:width="{width}px" onmousedown={stay}>
+						<span class="t-menu-fill"></span>
+						{#if found.length}
+							<div bind:this={list} id="{uid}-list" class="t-autocomplete-list" role="listbox" aria-labelledby={labelledby} tabindex="-1">
+								{#each found as one, at (one.value)}
+									{@const [before, match, after] = mark(one.label, sought)}
+									<button type="button" role="option" tabindex="-1" id="{uid}-{at}" aria-selected={one.value === value} onclick={() => choose(one)}><span>{before}{#if match}<mark>{match}</mark>{/if}{after}</span></button>
+								{/each}
+							</div>
+						{/if}
+					</div>
+				</div>
+			{/if}
+		</div>
+	{/snippet}
+</FieldFrame>
