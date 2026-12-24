@@ -55,8 +55,18 @@ describe('the limits of a time', () => {
 		expect(between('09:00', '18:00', 30)).toEqual(['09:00', '18:00']);
 	});
 
+	it('go past midnight when the last one is before the first one', () => {
+		expect(limitsOf('18:00', '02:00', 1)).toEqual({ first: 1080, last: 1560 });
+		expect(between('18:10', '02:10', 15)).toEqual(['18:15', '02:00']);
+		// With the first one rounded to midnight there is nothing left before it
+		expect(limitsOf('23:50', '02:00', 30)).toEqual({ first: 0, last: 120 });
+	});
+
+	it('are one time alone when both are the same one', () => {
+		expect(between('18:00', '18:00')).toEqual(['18:00', '18:00']);
+	});
+
 	it('are those of the whole day when they leave nothing to choose', () => {
-		expect(between('18:00', '02:00')).toEqual(['00:00', '23:59']);
 		expect(between('10:05', '10:10', 15)).toEqual(['00:00', '23:45']);
 	});
 });

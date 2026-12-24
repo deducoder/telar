@@ -14,7 +14,7 @@ El campo para elegir una sola hora: en un teléfono, con el reloj del dispositiv
 | `submitted` | `boolean` | `false` | |
 | `step` | `1 \| 5 \| 10 \| 15 \| 20 \| 30` | `1` | cada cuántos minutos se puede elegir, contados desde la hora en punto |
 | `min` | `string` | | la primera hora que se puede elegir, `HH:MM` |
-| `max` | `string` | | la última hora que se puede elegir, `HH:MM` |
+| `max` | `string` | | la última hora que se puede elegir, `HH:MM`; antes de `min`, el horario cruza la medianoche |
 | `invalidText` | `(why: 'format' \| 'min' \| 'max' \| 'step') => string` | | lo que dice de una hora que no toma: no es una hora, va antes de `min`, después de `max` o su minuto no se ofrece; gana a `error`. Sin él lo dice Telar: «Los minutos van de 15 en 15» |
 | `hourCycle` | `12 \| 24` | `24` | cómo se ve la hora; no cambia su `value`, y en un teléfono la muestra el dispositivo a su manera |
 | `name` | `string` | | el nombre con que la envía su formulario, también sin JavaScript |

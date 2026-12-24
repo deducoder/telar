@@ -6,10 +6,12 @@ export function readTime(value) {
     return read ? Number(read[1]) * 60 + Number(read[2]) : undefined;
 }
 export const hourOf = (time) => Math.floor(time / 60);
-export const timeOf = (time) => `${two(hourOf(time))}:${two(time % 60)}`;
-const half = (hour) => (hour < 12 ? 'am' : 'pm');
+/** The hour that is read, from 0 to 23. */
+export const clockHour = (hour) => hour % 24;
+export const timeOf = (time) => `${two(clockHour(hourOf(time)))}:${two(time % 60)}`;
+const half = (hour) => (clockHour(hour) < 12 ? 'am' : 'pm');
 /** An hour alone, as `09` or `9 am`. */
-export const shownHour = (hour, cycle) => (cycle === 12 ? `${hour % 12 || 12} ${half(hour)}` : two(hour));
+export const shownHour = (hour, cycle) => (cycle === 12 ? `${hour % 12 || 12} ${half(hour)}` : two(clockHour(hour)));
 export const shownMinute = two;
 export const shownTime = (time, cycle) => (cycle === 12 ? `${hourOf(time) % 12 || 12}:${two(time % 60)} ${half(hourOf(time))}` : timeOf(time));
 /** The time somebody typed, with or without its colon, its am or its pm. In 12 hours, one that says neither keeps the one of the time `before`. */
@@ -20,18 +22,28 @@ export function typedTime(text, cycle, before) {
     const [hour, minute, said] = [Number(read[1]), Number(read[2] ?? 0), read[3]];
     if (minute > 59 || hour > 23 || (said && (hour > 12 || hour === 0)))
         return undefined;
-    const late = said ? said === 'p' : cycle === 12 && hour > 0 && hour < 13 ? before >= DAY / 2 : undefined;
+    const late = said ? said === 'p' : cycle === 12 && hour > 0 && hour < 13 ? before % DAY >= DAY / 2 : undefined;
     return (late === undefined ? hour : (hour % 12) + (late ? 12 : 0)) * 60 + minute;
 }
-/** The first and the last time that can be chosen between two, going by `step` minutes from the start of each hour. Two that leave nothing to choose limit nothing. */
+/** The first and the last time that can be chosen between two, going by `step` minutes from the start of each hour. With the last one before the first one they cross midnight, and the last one is of the next day. Two that leave nothing to choose limit nothing. */
 export function limitsOf(min, max, step) {
-    const first = Math.ceil((readTime(min) ?? 0) / step) * step;
-    const last = Math.floor((readTime(max) ?? DAY - 1) / step) * step;
+    const [from, to] = [readTime(min) ?? 0, readTime(max) ?? DAY - 1];
+    const first = Math.ceil(from / step) * step;
+    const last = Math.floor((from > to ? to + DAY : to) / step) * step;
+    if (from > to && first >= DAY)
+        return { first: first - DAY, last: last - DAY };
     return first <= last ? { first, last } : { first: 0, last: DAY - step };
 }
 /** The time it is, or the next one that is offered. */
 export function currentTime(first, last, step) {
     const now = new Date();
-    return between(Math.ceil((now.getHours() * 60 + now.getMinutes()) / step) * step, first, last);
+    return nearest(Math.ceil((now.getHours() * 60 + now.getMinutes()) / step) * step, first, last);
 }
 export const between = (time, first, last) => Math.max(first, Math.min(last, time));
+/** The time between two that is nearest to another one, which is itself when it is one of them. */
+export function nearest(time, first, last) {
+    if (last < DAY || time >= first)
+        return between(time, first, last);
+    const next = time + DAY;
+    return next <= last || next - last <= first - time ? Math.min(next, last) : first;
+}

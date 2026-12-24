@@ -11,7 +11,7 @@
 	import { warnOnce } from '../shared/deprecated';
 	import { ownPanel } from '../shared/own-panel.svelte';
 	import { onForm } from '../shared/form';
-	import { DAY, between, currentTime, limitsOf, readTime, shownTime, timeOf, typedTime, type Time } from '../shared/times';
+	import { DAY, currentTime, limitsOf, nearest, readTime, shownTime, timeOf, typedTime, type Time } from '../shared/times';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 	import TimeColumns from '../TimeColumns/TimeColumns.svelte';
 
@@ -28,7 +28,7 @@
 		submitted?: boolean;
 		/** Every how many minutes there is a time to choose, from the start of each hour. */
 		step?: 1 | 5 | 10 | 15 | 20 | 30;
-		/** The first and the last time that can be chosen, as `HH:MM`. */
+		/** The first and the last time that can be chosen, as `HH:MM`. With `max` before `min`, as `18:00` and `02:00`, they cross midnight. */
 		min?: string;
 		max?: string;
 		/** What is wrong with a time the field does not take, in the words of the product. It wins over `error`. */
@@ -105,7 +105,14 @@
 		refused = false;
 		if (text === undefined || typed !== undefined) read = typed;
 	}
-	const why = (time: Time): WhyTime | undefined => (time < limits.first ? 'min' : time > limits.last && limits.last < DAY - step ? 'max' : time % step ? 'step' : undefined);
+	function why(time: Time): WhyTime | undefined {
+		const { first, last } = limits;
+		const near = nearest(time, first, last);
+		// Every time of the day is offered, or the last one is only the last of its step
+		const free = last - first + step === DAY || (near === last && last === DAY - step);
+		if (near % DAY !== time && !free) return near === first && (last >= DAY || time < first) ? 'min' : 'max';
+		return time % step ? 'step' : undefined;
+	}
 	/** Why what is written cannot be the time. */
 	const bad = $derived(!draft?.trim() ? undefined : typed === undefined ? 'format' : why(typed));
 	/** What its form would send now: also what is written, since the product can send it while the person is still in the field. */
@@ -129,10 +136,10 @@
 	function told(why: WhyTime): string {
 		const { first, last } = limits;
 		const say = (time: Time) => shownTime(time, hourCycle);
-		if (why === 'format') return `Escribe una hora, como ${say(between(600 + (step === 1 ? 12 : step), first, last))}`;
+		if (why === 'format') return `Escribe una hora, como ${say(nearest(600 + (step === 1 ? 12 : step), first, last))}`;
 		if (why === 'step') return `Los minutos van de ${step} en ${step}`;
 		if (first === 0) return `Elige ${say(last)} o antes`;
-		return last < DAY - step ? `Elige entre ${say(first)} y ${say(last)}` : `Elige ${say(first)} o más tarde`;
+		return last !== DAY - step ? `Elige entre ${say(first)} y ${say(last)}` : `Elige ${say(first)} o más tarde`;
 	}
 
 	let open = $state(false);

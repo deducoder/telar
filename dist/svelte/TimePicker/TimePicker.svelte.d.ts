@@ -14,7 +14,7 @@ interface Props {
     submitted?: boolean;
     /** Every how many minutes there is a time to choose, from the start of each hour. */
     step?: 1 | 5 | 10 | 15 | 20 | 30;
-    /** The first and the last time that can be chosen, as `HH:MM`. */
+    /** The first and the last time that can be chosen, as `HH:MM`. With `max` before `min`, as `18:00` and `02:00`, they cross midnight. */
     min?: string;
     max?: string;
     /** What is wrong with a time the field does not take, in the words of the product. It wins over `error`. */

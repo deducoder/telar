@@ -28,7 +28,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Step and limits",
 			blocks: [
-				{ type: 'text', text: "<code>step</code> es cada cuántos minutos se puede elegir. Con una primera hora (<code>min</code>) y una última (<code>max</code>), las columnas dan la vuelta entre ellas y los minutos no se pasan. Con menos de cinco horas, la columna tiene principio y fin. Si se escribe una hora que no va, el campo la conserva y dice cuáles van, y su formulario no se envía." },
+				{ type: 'text', text: "<code>step</code> es cada cuántos minutos se puede elegir. Con una primera hora (<code>min</code>) y una última (<code>max</code>), las columnas dan la vuelta entre ellas y los minutos no se pasan. Si la última va antes de la primera, como de 18:00 a 02:00, el horario cruza la medianoche. Con menos de cinco horas, la columna tiene principio y fin. Si se escribe una hora que no va, el campo la conserva y dice cuáles van, y su formulario no se envía." },
 				{ type: 'demo', id: "step-and-limits", piece: "TimePicker", caption: "La primera va de 09:00 a 18:00 cada 15 minutos; la segunda, de 09:00 a 12:00 cada 30." },
 			]
 		},

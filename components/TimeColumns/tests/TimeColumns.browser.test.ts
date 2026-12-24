@@ -401,11 +401,97 @@ describe('a time of the product that the columns do not offer', () => {
 		}
 	});
 
-	it('is not there with a last time before the first one: they offer the whole day', async () => {
-		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800, props: { min: '18:00', max: '02:00', value: '19:00' } });
+});
+
+describe('a schedule that crosses midnight', () => {
+	const night = { min: '18:00', max: '02:00' };
+	const open = (props: Record<string, string>) => openFixture('TimeColumnsFixture', { width: 1280, height: 800, props });
+
+	it('has its hours one after another through midnight, and turns around at its ends', async () => {
+		const page = await open({ ...night, value: '23:30' });
 		try {
-			expect([await rows(page, hour), await rows(page, minute)]).toEqual([['17', '18', '19', '20', '21'], ['58', '59', '00', '01', '02']]);
-			expect(await off(page)).toEqual(Array(5).fill(false));
+			expect(await rows(page, hour)).toEqual(['21', '22', '23', '00', '01']);
+			await page.raw.locator(hour).focus();
+			await page.raw.keyboard.press('ArrowDown');
+			expect(await chosen(page)).toBe('00:30');
+			expect(await page.attribute(hour, 'aria-valuenow')).toBe('0');
+			await page.raw.keyboard.press('ArrowDown');
+			await page.raw.keyboard.press('ArrowDown');
+			expect(await chosen(page)).toBe('02:00');
+			expect(await rows(page, hour)).toEqual(['00', '01', '02', '18', '19']);
+			await page.raw.keyboard.press('ArrowDown');
+			expect(await chosen(page)).toBe('18:00');
+			expect(await rows(page, hour)).toEqual(['01', '02', '18', '19', '20']);
+			await page.raw.keyboard.press('ArrowUp');
+			expect(await chosen(page)).toBe('02:00');
+			expect(await page.raw.textContent('#value')).toBe('02:00');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('has a start and an end with fewer than five hours, counted across midnight', async () => {
+		const page = await open({ min: '22:00', max: '01:00', value: '22:00' });
+		try {
+			expect(await rows(page, hour)).toEqual(['', '', '22', '23', '00']);
+			await page.raw.locator(hour).focus();
+			for (let step = 0; step < 5; step++) await page.raw.keyboard.press('ArrowDown');
+			expect(await chosen(page)).toBe('01:00');
+			expect(await rows(page, hour)).toEqual(['23', '00', '01', '', '']);
+		} finally {
+			await page.close();
+		}
+		const five = await open({ min: '22:00', max: '02:00', value: '22:00' });
+		try {
+			expect(await rows(five, hour)).toEqual(['01', '02', '22', '23', '00']);
+		} finally {
+			await five.close();
+		}
+	});
+
+	it('keeps its minutes inside its two limits', async () => {
+		const page = await open({ ...night, value: '01:58' });
+		const press = async (...keys: string[]) => {
+			for (const key of keys) await page.raw.keyboard.press(key);
+			return chosen(page);
+		};
+		try {
+			await page.raw.locator(minute).focus();
+			expect(await press('PageDown')).toBe('02:00');
+			expect(await off(page)).toEqual([false, false, false, true, true]);
+			expect(await press('ArrowDown', 'PageDown', 'End')).toBe('02:00');
+			expect(await press('ArrowLeft', 'ArrowDown')).toBe('18:00');
+			expect(await press('ArrowRight', 'ArrowUp', 'PageUp', 'Home')).toBe('18:00');
+			expect(await off(page)).toEqual([true, true, false, false, false]);
+			const given = (await page.raw.textContent('#given'))!.split(' ');
+			expect(given.filter((one) => one > '02:00' && one < '18:00')).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('carries its minutes through midnight, and back', async () => {
+		const page = await open({ ...night, value: '23:59' });
+		try {
+			await page.raw.locator(minute).focus();
+			await page.raw.keyboard.press('ArrowDown');
+			expect(await chosen(page)).toBe('00:00');
+			await page.raw.keyboard.press('ArrowUp');
+			expect(await chosen(page)).toBe('23:59');
+			expect(await page.raw.textContent('#given')).toBe('00:00 23:59');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([
+		['03:00', '02:00'],
+		['17:50', '18:00']
+	])('is at its nearest time with one out of it, which is not changed: %s', async (value, near) => {
+		const page = await open({ ...night, value });
+		try {
+			expect(await chosen(page)).toBe(near);
+			expect(await page.raw.textContent('#value')).toBe(value);
 		} finally {
 			await page.close();
 		}

@@ -152,6 +152,10 @@ describe('a time that the field does not take', () => {
 		['una hora después de max', { min: '09:00', max: '18:00' }, '18:15', 'Elige entre 09:00 y 18:00'],
 		['una hora antes del único límite', { min: '09:10' }, '8:00', 'Elige 09:15 o más tarde'],
 		['una hora después del único límite', { max: '18:00' }, '19:00', 'Elige 18:00 o antes'],
+		['una hora después de un horario que cruza la medianoche', { min: '18:00', max: '02:00', step: '1' }, '03:00', 'Elige entre 18:00 y 02:00'],
+		['una hora antes de un horario que cruza la medianoche', { min: '18:00', max: '02:00', step: '1' }, '17:59', 'Elige entre 18:00 y 02:00'],
+		['lo mismo en 12 horas', { min: '18:00', max: '02:00', cycle: '12' }, '3 am', 'Elige entre 6:00 pm y 2:00 am'],
+		['un minuto que no se ofrece en ese horario', { min: '18:00', max: '02:00' }, '01:20', 'Los minutos van de 15 en 15'],
 		['un texto que no es una hora', {}, 'mañana', 'Escribe una hora, como 10:15'],
 		['un texto que no es una hora, con un ejemplo que sí se ofrece', { min: '12:00', step: '30' }, '25', 'Escribe una hora, como 12:00']
 	])('dice por qué al salir: %s', async (_, props, typed, says) => {
@@ -234,6 +238,18 @@ describe('a time that the field does not take', () => {
 			await page.raw.keyboard.press('Escape');
 			await page.raw.click('#send');
 			expect([await sent(page), await text(page)]).toEqual(['17:15 18:15', '6:15 pm']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each(['18:00', '23:45', '00:00', '02:00'])('sends %s of a schedule that crosses midnight', async (typed) => {
+		const page = await openFixture('TimeFormFixture', { width: 1280, height: 800, props: { min: '18:00', max: '02:00', value: '' } });
+		try {
+			await page.raw.waitForSelector(field);
+			await write(page, typed);
+			await page.raw.click('#send');
+			expect([await sent(page), await status(page)]).toEqual([typed, '']);
 		} finally {
 			await page.close();
 		}

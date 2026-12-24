@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import '../shared/hold.js';
-	import { DAY, between, currentTime, hourOf, limitsOf, readTime, shownHour, shownMinute, timeOf, type HourCycle, type Time } from '../shared/times';
+	import { DAY, between, clockHour, currentTime, hourOf, limitsOf, nearest, readTime, shownHour, shownMinute, timeOf, type HourCycle, type Time } from '../shared/times';
 
 	interface Props {
 		/** The time that is chosen, as `HH:MM`. Without one the columns are at the time it is, and nothing is chosen. */
 		value?: string | null;
-		/** The first and the last time that can be chosen, as `HH:MM`. */
+		/** The first and the last time that can be chosen, as `HH:MM`. With the last one before the first one, they cross midnight. */
 		min?: string;
 		max?: string;
 		/** Every how many minutes there is a time to choose, from the start of each hour. */
@@ -28,7 +28,7 @@
 	type Which = typeof HOUR | typeof MINUTE;
 
 	const { first, last } = $derived(limitsOf(min, max, step));
-	/** What each column offers, in its order. */
+	/** What each column offers, in its order. The hours after midnight go on from 24, so none is another one of the same schedule. */
 	const offered = $derived([Array.from({ length: hourOf(last) - hourOf(first) + 1 }, (_, i) => hourOf(first) + i), Array.from({ length: 60 / step }, (_, i) => i * step)]);
 
 	/** How many times a column repeats what it offers, so it goes on past its end: always an odd number, to start in the one of the middle. Fewer hours than the rows that are seen have a start and an end, or one would be seen twice. */
@@ -38,7 +38,7 @@
 
 	/** The time the columns are at. */
 	const chosen = $derived(readTime(value));
-	const near = (time: Time) => between(Math.floor(time / step) * step, first, last);
+	const near = (time: Time) => nearest(Math.floor(time / step) * step, first, last);
 	let at = $state<Time>(0);
 	/** The time the two columns say between them: past a limit while a column slides over it, and then `at` stays in the limit. */
 	let said = $state<Time>(0);
@@ -169,7 +169,7 @@
 
 	function take(time: Time) {
 		at = time;
-		if (time === chosen) return;
+		if (time % DAY === chosen) return;
 		known = timeOf(time);
 		onpick?.(known);
 	}
@@ -186,7 +186,7 @@
 		if (goal?.follows) return;
 		const number = numberAt(which, place);
 		const next = which === HOUR ? number * 60 + modulo(said, 60) : (hourOf(said) + hours) * 60 + number;
-		said = whole ? modulo(next, DAY) : next;
+		said = whole ? first + modulo(next - first, DAY) : next;
 		const time = between(said, first, last);
 		if (time !== at) take(time);
 		if (hours) follow(HOUR, hourOf(time));
@@ -267,7 +267,7 @@
 {#each [hourLabel, minuteLabel] as label, which (which)}
 	<div class="t-times-col">
 		<span aria-hidden="true">{label}</span>
-		<div bind:this={lists[which]} class="t-times-list" role="spinbutton" tabindex="0" aria-label={label} aria-valuenow={partsOf(at)[which]} aria-valuetext={texts[which](partsOf(at)[which])} onscroll={() => slid(which as Which)} ontouchstart={() => hold(which as Which)} ontouchend={release} ontouchcancel={release} onclick={(event) => touched(which as Which, event)} onkeydown={(event) => pressed(which as Which, event)} {@attach wheeled(which as Which)}>
+		<div bind:this={lists[which]} class="t-times-list" role="spinbutton" tabindex="0" aria-label={label} aria-valuenow={which === HOUR ? clockHour(partsOf(at)[which]) : partsOf(at)[which]} aria-valuetext={texts[which](partsOf(at)[which])} onscroll={() => slid(which as Which)} ontouchstart={() => hold(which as Which)} ontouchend={release} ontouchcancel={release} onclick={(event) => touched(which as Which, event)} onkeydown={(event) => pressed(which as Which, event)} {@attach wheeled(which as Which)}>
 			<div class="t-times-rows" aria-hidden="true">
 				{#each { length: rowsIn(which as Which) } as _, row (row)}<div class={[isOff(which as Which, row) && 'is-off']}>{texts[which](numberAt(which as Which, row))}</div>{/each}
 			</div>

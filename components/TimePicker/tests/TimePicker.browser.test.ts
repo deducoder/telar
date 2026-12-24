@@ -109,4 +109,19 @@ describe('a time of the clock of the device that is not offered', () => {
 			await page.close();
 		}
 	});
+	it('takes a time after midnight of a schedule that crosses it, and says why of one out of it', async () => {
+		const page = await openFixture('TimeFormFixture', { width: 390, height: 844, touch: true, props: { min: '18:00', max: '02:00' } });
+		try {
+			const field = page.raw.locator('#time[type="time"]');
+			expect([await field.getAttribute('min'), await field.getAttribute('max')]).toEqual(['18:00', '02:00']);
+			await field.fill('03:00');
+			await page.raw.click('#send');
+			expect([await page.raw.textContent('#sent'), await page.raw.textContent('[role="status"]')]).toEqual(['', 'Elige entre 18:00 y 02:00']);
+			await field.fill('01:00');
+			await page.raw.click('#send');
+			expect([await page.raw.textContent('#sent'), await page.raw.textContent('[role="status"]')]).toEqual(['01:00', '']);
+		} finally {
+			await page.close();
+		}
+	});
 });
