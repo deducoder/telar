@@ -302,7 +302,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `OnThisPage.where`: usa `breadcrumbs`, los niveles de la página con su nombre y su enlace, y `breadcrumbsLabel`; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `OneChoice`: usa `Choice`; se quita en v0.16.0. Mientras tanto funciona igual y avisa una vez en desarrollo. En `Choice` el nombre del grupo se ve encima, sin elegir el valor es `null`, y `placeholder`, `doneLabel` y `closeLabel` son opcionales; `section` ya no existe, porque su hoja siempre es una sección.
 - `MultiChoice`: usa `Choice` con `multiple`; se quita en v0.16.0. Mientras tanto funciona igual y avisa una vez en desarrollo. En `Choice` el nombre del grupo se ve encima, y `summary`, `count`, `doneLabel` y `closeLabel` son opcionales; `section` ya no existe, porque su hoja siempre es una sección.
-- `OptionGroup.kind.rows`: usa `Choice` en lugar de `kind="rows"`; se quita en v0.16.0. Mientras tanto funciona igual y avisa una vez en desarrollo. Los otros `kind` se quedan. En `Choice` lo que decía `reason` va en `detail`.
+- `OptionGroup.kind.rows`: usa `Choice` en lugar de `kind="rows"`; se quita en v0.16.0. Mientras tanto funciona igual y avisa una vez en desarrollo. Los otros `kind` se quedan. En `Choice` nada va a la derecha de una opción más que su círculo: lo que decía `trailing` va en `detail`, su segunda línea, y en una opción que no se puede elegir ahí va lo que decía `reason`.
 
 ## v0.14.0
 

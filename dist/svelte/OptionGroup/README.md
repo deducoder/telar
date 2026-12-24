@@ -12,7 +12,7 @@ Grupo para elegir una opción, como control segmentado, muestras de color, mosai
 | `kind` | `'segmented' \| 'swatches' \| 'tiles' \| 'rows'` | `'segmented'` | |
 | `name` | `string` | | |
 
-Cada opción de `options` lleva `value`, `label` y, si aplica, `disabled`; `color` en `swatches`; `sample` (la muestra sobre el nombre) y `font` (la familia CSS en que se escribe esa muestra, como `Georgia, serif`) en `tiles`; y `trailing` y `reason` (por qué una opción con `disabled` no se puede elegir) en `rows`.
+Cada opción de `options` lleva `value`, `label` y, si aplica, `disabled`; `color` en `swatches`; `sample` (la muestra sobre el nombre) y `font` (la familia CSS en que se escribe esa muestra, como `Georgia, serif`) en `tiles`; y `trailing` y `reason` (por qué una opción con `disabled` no se puede elegir) en `rows`. Al pasar a `Choice`, los dos van en `detail`, la segunda línea de la opción.
 
 ## Events
 
