@@ -1,0 +1,27 @@
+# Pagination
+
+Recorre una lista larga por páginas. Cada página es un enlace.
+
+## Props
+
+| Prop | Tipo | Por omisión | |
+|---|---|---|---|
+| `page` | `number` | obligatorio | la página que está abierta, desde 1; si no existe, se marca la primera o la última |
+| `pages` | `number` | obligatorio | cuántas páginas hay |
+| `href` | `(page: number) => string` | obligatorio | la dirección de cada página |
+| `label` | `string` | obligatorio | de qué son las páginas, para un lector de pantalla |
+| `previousLabel` | `string` | obligatorio | el texto del enlace a la página anterior |
+| `nextLabel` | `string` | obligatorio | el texto del enlace a la página siguiente |
+| `pageLabel` | `(page: number) => string` | obligatorio | lo que oye un lector de pantalla en cada número, como «Página 4» |
+
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+
+## Tests
+
+| Archivo | Qué prueba |
+|---|---|
+| `tests/Pagination.svelte.test.ts` | qué páginas se ven y cuál es la actual, los textos del producto y que en la primera y en la última no se puede seguir (jsdom) |
+| `tests/Pagination.server.test.ts` | que el servidor ya manda cada página como un enlace |
+| `tests/Pagination.browser.test.ts` | la medida y el color de los números y que los enlaces abren su página sin JavaScript |

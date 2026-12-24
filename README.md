@@ -852,6 +852,16 @@ Textos del producto: `label` y el `label` de cada enlace en `links`.
 
 Un control segmentado hecho de enlaces, para cambiar entre páginas hermanas sin escribir CSS. Cada enlace lleva `href` y `label`. `current` es el índice del enlace de la página que se ve: ese enlace lleva `aria-current="page"` y el indicador está sobre él. Sin `current`, en una página que no es de ninguno de sus enlaces, no hay indicador. Sin JavaScript la página la dibuja el servidor y su enlace ya sale marcado. Si sus textos no caben, como en un teléfono de 320 px, cada texto se lee completo en una línea, el selector se desplaza de lado y el enlace marcado queda a la vista. Un producto que usa solo las clases envuelve el `t-seg` en un `<nav class="t-seg-scroll">`. Cada página crea su propio selector y aun así, al elegir otro enlace con un toque o un clic simple, el indicador de la página nueva se desliza desde el enlace de la página anterior: el selector guarda en la sesión el enlace que deja. El deslizamiento entre páginas es el de la navegación del router del producto, dentro del mismo documento. Con una carga completa que dibuja el servidor, el indicador ya viene pintado en su lugar y ahí se queda. Si se llega desde una página sin selector o se abre la página directamente, también aparece ya en su lugar. Un clic con una tecla modificadora abre el enlace en otra pestaña y no se recuerda. Con `replace`, para las vistas de una misma página (como el formato de un código), elegir otra no suma un paso al historial y regresar sale de la página: cada enlace lleva `data-sveltekit-replacestate` para el router del producto y, si ningún router toma el clic, el selector abre la página con `location.replace`. Sin JavaScript cada enlace sigue llevando a su página. Un selector que sigue en pantalla mientras cambia la página (un layout que lo conserva) desliza su indicador él mismo y olvida lo que había guardado. Dos enlaces pueden llevar a la misma dirección. El indicador no lleva `view-transition-name`, así que con las transiciones entre páginas del navegador no se queda sobre una página sin selector. Tocar el enlace marcado en su propia página (la misma ruta y la misma query; el hash no cuenta) sube al inicio (el de `scroller`, si el producto lo da); tocarlo desde una página por debajo de la suya vuelve a la página del enlace. Con una tecla modificadora o con otro botón, el clic se deja al navegador.
 
+### Pagination
+
+```js
+import Pagination from "telar/components/Pagination.svelte";
+```
+
+Textos del producto: `label` (de qué son las páginas, para un lector de pantalla), `previousLabel` y `nextLabel` (como "Anterior" y "Siguiente") y `pageLabel`, una función que recibe el número y devuelve lo que se oye de él, como "Página 4".
+
+Recorre una lista larga por páginas. `page` es la que está abierta, desde 1; `pages`, cuántas hay, y `href`, una función que recibe el número y devuelve la dirección de esa página. Cada número es un enlace: se puede compartir y funciona sin JavaScript. Se ven la primera, la última, la actual (con `aria-current="page"`) y las de sus lados; donde se saltan páginas van puntos suspensivos. En la primera no se puede ir a la anterior ni en la última a la siguiente. Si `page` no existe, se marca la primera o la última: avisarlo le toca al producto, y también decidir cuántas filas lleva cada página.
+
 ### TabBar
 
 ```js

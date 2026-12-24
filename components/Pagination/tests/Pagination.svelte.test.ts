@@ -1,0 +1,78 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it } from 'vitest';
+import { flushSync, mount, unmount } from 'svelte';
+import Pagination from '../Pagination.svelte';
+
+let mounted: Record<string, unknown> | undefined;
+
+const texts = {
+	label: 'Páginas',
+	previousLabel: 'Anterior',
+	nextLabel: 'Siguiente',
+	pageLabel: (page: number) => `Página ${page}`
+};
+
+function setup(props: Record<string, unknown>) {
+	if (mounted) unmount(mounted);
+	mounted = mount(Pagination, { target: document.body, props: { href: (page: number) => `/clientes?pagina=${page}`, ...texts, ...props } as never });
+	flushSync();
+}
+
+/** The numbers and the gaps in order, the open page between brackets. */
+const row = () =>
+	[...document.querySelectorAll('nav [aria-label], nav span[aria-hidden]')]
+		.map((one) => (one.getAttribute('aria-current') === 'page' ? `[${one.textContent}]` : one.textContent))
+		.join(' ');
+
+const step = (text: string) => [...document.querySelectorAll('nav a')].find((one) => one.textContent!.trim() === text)!;
+
+afterEach(() => {
+	if (mounted) unmount(mounted);
+	mounted = undefined;
+	document.body.innerHTML = '';
+});
+
+describe('Pagination', () => {
+	it('says which page is open and links to the first, the last and the ones beside it', () => {
+		for (const [page, pages, expected] of [
+			[1, 12, '[1] 2 … 12'],
+			[2, 12, '1 [2] 3 … 12'],
+			[4, 12, '1 … 3 [4] 5 … 12'],
+			[12, 12, '1 … 11 [12]'],
+			[1, 2, '[1] 2'],
+			[3, 5, '1 2 [3] 4 5'],
+			[600, 1200, '1 … 599 [600] 601 … 1200']
+		] as const) {
+			setup({ page, pages });
+			expect(row(), `${page} of ${pages}`).toBe(expected);
+		}
+		setup({ page: 4, pages: 12 });
+		expect([...document.querySelectorAll('nav a')].map((one) => one.getAttribute('href'))).toEqual([3, 1, 3, 4, 5, 12, 5].map((page) => `/clientes?pagina=${page}`));
+		expect(step('Anterior').getAttribute('rel')).toBe('prev');
+		expect(step('Siguiente').getAttribute('rel')).toBe('next');
+	});
+
+	it('takes every text from the product', () => {
+		setup({ page: 2, pages: 3, label: 'Pages', previousLabel: 'Previous', nextLabel: 'Next', pageLabel: (page: number) => `Page ${page}` });
+		expect(document.querySelector('nav')!.getAttribute('aria-label')).toBe('Pages');
+		expect([...document.querySelectorAll('nav a')].map((one) => one.getAttribute('aria-label') ?? one.textContent!.trim())).toEqual(['Previous', 'Page 1', 'Page 2', 'Page 3', 'Next']);
+	});
+
+	it('leads nowhere before the first page nor after the last', () => {
+		for (const [page, off, on] of [[1, 'Anterior', 'Siguiente'], [12, 'Siguiente', 'Anterior']] as const) {
+			setup({ page, pages: 12 });
+			expect(step(off).hasAttribute('href'), off).toBe(false);
+			expect(step(off).getAttribute('role'), off).toBe('link');
+			expect(step(off).getAttribute('aria-disabled'), off).toBe('true');
+			expect(step(on).hasAttribute('href'), on).toBe(true);
+			expect(step(on).hasAttribute('aria-disabled'), on).toBe(false);
+		}
+	});
+
+	it('marks the first or the last page when the address asks for one that does not exist', () => {
+		setup({ page: 0, pages: 12 });
+		expect(row()).toBe('[1] 2 … 12');
+		setup({ page: 99, pages: 12 });
+		expect(row()).toBe('1 … 11 [12]');
+	});
+});
