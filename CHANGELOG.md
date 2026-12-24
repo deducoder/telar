@@ -35,6 +35,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `telar-check` encuentra también un componente que se quita, donde se importa.
 - `Stepper` con `help`, `optional`, `error`, `checking` y `success`, que se ven como en `Field`. Su respuesta sale de inmediato.
 - `t-stepper is-error` y `t-stepper is-ok`: el borde de un `Stepper` con error y el de uno que ya se comprobó.
+- `QrCode`: un texto o un enlace (`value`) como un QR que lee cualquier cámara, también con acentos, sobre una placa blanca en los dos modos. `label` es lo que oye un lector de pantalla. Solo dibuja el QR: el código escrito y el botón de copiar van aparte.
 
 ### Changed
 

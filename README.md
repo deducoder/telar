@@ -59,7 +59,7 @@ La dependencia del producto es la misma de arriba, con el tag de la versión que
 
 El paquete publica solo siete entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js`, `telar/hold.js`, `telar/page-change.js`, `telar/testing` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
 
-Telar trae dos dependencias de ejecución, ambas con versión exacta y sin acción tuya: `qrcode-generator` (MIT), que usa solo `CodeDisplay` para dibujar el QR como SVG en el navegador, sin red; y `jsqr` (Apache-2.0), que usa solo `Scanner` y se carga únicamente cuando el navegador no tiene `BarcodeDetector`.
+Telar trae dos dependencias de ejecución, ambas con versión exacta y sin acción tuya: `qrcode-generator` (MIT), que usan solo `CodeDisplay` y `QrCode` para dibujar el QR como SVG en el navegador, sin red; y `jsqr` (Apache-2.0), que usa solo `Scanner` y se carga únicamente cuando el navegador no tiene `BarcodeDetector`.
 
 ## Use
 
@@ -649,6 +649,16 @@ import PubHead from "telar/components/PubHead.svelte";
 Textos del producto: `langLabel` y `historyLabel`, los nombres de sus dos botones.
 
 El encabezado de la página pública (`t-pubhead`): el idioma a la izquierda y el historial a la derecha, como botones de icono sueltos (`t-iconbtn`), sin barra ni fondo. El historial solo aparece cuando lo hay: se pasa `historyHref` (enlace) u `onhistory` (botón). `langHref` hace del idioma un enlace que funciona sin script; `onlang` y `onhistory` los resuelve el producto. `langIcon` y `historyIcon` cambian el trazo de los iconos (960 unidades).
+
+### QrCode
+
+```js
+import QrCode from "telar/components/QrCode.svelte";
+```
+
+Textos del producto: `value`, el texto o el enlace que lee la cámara, y `label`, lo que oye un lector de pantalla: a dónde lleva o para qué es, como «Código QR que abre la página del evento».
+
+Solo dibuja el QR, en el navegador y sin red, oscuro sobre una placa blanca (`t-qrtile`) en los dos modos y en alto contraste, para que cualquier cámara lo lea. Lee bien los acentos, la ñ y los emojis. El código escrito, el botón de copiar y la leyenda van aparte: los pone el producto.
 
 ### RangeField
 
