@@ -23,3 +23,38 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+/** The height of a card and the width and height of each of its parts. */
+const boxes = (ids: string[]) =>
+	Object.fromEntries(
+		ids.map((id) => {
+			const card = document.querySelector(`#${id} .t-card`)!;
+			const parts = card.querySelectorAll('h4, p, .t-card-head > div > span, .t-help, .t-total > div');
+			// The label of a total is as wide as its text, so only its height is a measure of the card
+			const size = (one: Element) => (one.matches('.t-total > div') ? [one.getBoundingClientRect().height] : [one.getBoundingClientRect().width, one.getBoundingClientRect().height]).map(Math.round);
+			return [id, [size(card), ...[...parts].map(size)]];
+		})
+	);
+
+for (const theme of behaviorThemes) {
+	describe(`a card whose text fits (${theme})`, () => {
+		it.each([390, 320])('keeps its boxes at %i', async (width) => {
+			const page = await openFixture('CardWrapFixture', { theme, width, height: 760 });
+			try {
+				const found = await page.raw.evaluate(boxes, ['comp', 'hand', 'help', 'total']);
+				// The card is as wide as the screen less its 16 at each side, and what it holds less its 20; the options take 52 of the head
+				const card = width - 32;
+				const inner = card - 40;
+				const head = inner - 52;
+				expect(found).toEqual({
+					comp: [[card, 122], [head, 24], [head, 18], [inner, 24]],
+					hand: [[card, 104], [inner, 24], [inner, 24]],
+					help: [[card, 102], [inner, 24], [inner, 18]],
+					total: [[card, 252], [inner, 24], [inner, 22], [22]]
+				});
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
