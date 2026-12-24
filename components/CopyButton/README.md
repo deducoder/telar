@@ -1,6 +1,6 @@
 # CopyButton
 
-Botón que copia un texto con un toque y dice que se copió.
+Botón que copia un texto con un toque y dice si se copió.
 
 Además acepta los atributos de `<button>`, menos `class`, `disabled`, `children`, `value`, `onclick`, `oncopy`, `aria-label`.
 
@@ -11,6 +11,7 @@ Además acepta los atributos de `<button>`, menos `class`, `disabled`, `children
 | `value` | `string` | obligatorio | el texto que se copia |
 | `label` | `string` | obligatorio | lo que dice el botón y el nombre que oye un lector de pantalla |
 | `copiedLabel` | `string` | `'Copiado'` | lo que dice durante 2 segundos después de copiar |
+| `errorLabel` | `string` | `'No se copió'` | lo que dice durante 2 segundos cuando no pudo copiar, o cuando `value` está vacío |
 | `variant` | `'primary' \| 'tonal' \| 'secondary' \| 'text'` | `'tonal'` | |
 | `small` | `boolean` | `false` | |
 
@@ -19,6 +20,7 @@ Además acepta los atributos de `<button>`, menos `class`, `disabled`, `children
 | Evento | Firma |
 |---|---|
 | `oncopy` | `(value: string) => void` |
+| `oncopyerror` | `(value: string) => void` |
 
 ## Internal pieces
 

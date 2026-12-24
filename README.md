@@ -128,7 +128,7 @@ Cópialo desde `node_modules/telar/dist/svelte/shared/hold.js`, o impórtalo con
 
 ## Components
 
-Importa cada componente por su ruta pública, como se muestra en cada entrada. Lo que se lee llega del producto por una prop o un snippet, así que el producto lo escribe en su idioma. Solo cinco traen algún texto por omisión, en español, que el producto puede cambiar: `CopyButton` (`copiedLabel`), `Field` (`clearLabel`, `showLabel` y `hideLabel`), `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`) y `Stepper` (`removeLabel`). Cada entrada nombra los textos que hay que pasar; lo demás es opcional. Las piezas solo CSS no tienen componente: se usan con sus clases `t-*`, como dice la sección de piezas solo CSS al final, que nombra las excepciones.
+Importa cada componente por su ruta pública, como se muestra en cada entrada. Lo que se lee llega del producto por una prop o un snippet, así que el producto lo escribe en su idioma. Solo cinco traen algún texto por omisión, en español, que el producto puede cambiar: `CopyButton` (`copiedLabel` y `errorLabel`), `Field` (`clearLabel`, `showLabel` y `hideLabel`), `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`) y `Stepper` (`removeLabel`). Cada entrada nombra los textos que hay que pasar; lo demás es opcional. Las piezas solo CSS no tienen componente: se usan con sus clases `t-*`, como dice la sección de piezas solo CSS al final, que nombra las excepciones.
 
 Todos los componentes se pueden usar con los tres atributos de la raíz (`data-accent`, `data-type` y `data-theme`), y son útiles dentro de `Theme`.
 
@@ -234,9 +234,9 @@ El botón de copiar deja en el portapapeles el código de la pestaña elegida, s
 import CopyButton from "telar/components/CopyButton.svelte";
 ```
 
-Textos del producto: `label` (lo que dice el botón, como "Copiar", y el nombre que oye un lector de pantalla). Trae `copiedLabel` ("Copiado").
+Textos del producto: `label` (lo que dice el botón, como "Copiar", y el nombre que oye un lector de pantalla). Trae `copiedLabel` ("Copiado") y `errorLabel` ("No se copió").
 
-Copia `value` con un toque. Al copiar, el ícono pasa a una palomita y el botón dice `copiedLabel` por 2 s, y un lector de pantalla lo oye; después vuelve solo, y copiar otra vez antes empieza los 2 s de nuevo. Es un `Button` por fuera: `variant` es `tonal` si no se dice otra (`primary`, `secondary` o `text`) y mide 48, o 40 con `small`. Donde el navegador no da el portapapeles copia con la orden antigua, como `CodeBlock`. `oncopy` avisa con el texto copiado.
+Copia `value` con un toque. Al copiar, el ícono pasa a una palomita y el botón dice `copiedLabel` por 2 s, y un lector de pantalla lo oye; después vuelve solo, y copiar otra vez antes empieza los 2 s de nuevo. Si no pudo copiar, hace lo mismo con un tache y `errorLabel`; con `value` vacío tampoco copia, para no borrar lo que la persona tenía en el portapapeles. Es un `Button` por fuera: `variant` es `tonal` si no se dice otra (`primary`, `secondary` o `text`) y mide 48, o 40 con `small`. Donde el navegador no da el portapapeles copia con la orden antigua, como `CodeBlock`. `oncopy` y `oncopyerror` avisan con el texto.
 
 ### CodeDisplay
 

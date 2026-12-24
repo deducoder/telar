@@ -133,4 +133,55 @@ describe('CopyButton', () => {
 		await pass(0);
 		expect(vi.getTimerCount()).toBe(0);
 	});
+
+	it('says that it could not copy for 2 s, to the eye and to a screen reader, and tells the product', async () => {
+		clipboard(async () => {
+			throw new Error('denied');
+		});
+		Reflect.set(document, 'execCommand', () => false);
+		const [oncopy, oncopyerror] = [vi.fn(), vi.fn()];
+		setup({ oncopy, oncopyerror });
+		await press();
+		expect(shown()).toEqual(['No se copió']);
+		expect(icons()).toEqual([false, false, true]);
+		expect(said().textContent).toBe('No se copió');
+		expect(oncopyerror.mock.calls).toEqual([['hola@example.com']]);
+		expect(oncopy).not.toHaveBeenCalled();
+		await pass(2000);
+		expect(shown()).toEqual(['Copiar']);
+		expect(icons()).toEqual([true, false, false]);
+		expect(said().textContent).toBe('');
+	});
+
+	it('says it with the words of the product, and what the last press got when one follows another', async () => {
+		Reflect.set(document, 'execCommand', () => false);
+		let refuse = () => {};
+		clipboard(() => new Promise((_, reject) => (refuse = () => reject(new Error('denied')))));
+		setup({ errorLabel: 'Not copied' });
+		await press();
+		const first = refuse;
+		clipboard();
+		await press();
+		first();
+		await pass(0);
+		expect(shown(), 'the older one arrives late').toEqual(['Copiado']);
+		clipboard(async () => {
+			throw new Error('denied');
+		});
+		await press();
+		expect(shown()).toEqual(['Not copied']);
+	});
+
+	it('copies nothing when it has no text, so what the person had in the clipboard stays, and says so', async () => {
+		const write = clipboard();
+		const old = vi.fn(() => true);
+		Reflect.set(document, 'execCommand', old);
+		const oncopyerror = vi.fn();
+		setup({ value: '', oncopyerror });
+		await press();
+		expect(write).not.toHaveBeenCalled();
+		expect(old).not.toHaveBeenCalled();
+		expect(shown()).toEqual(['No se copió']);
+		expect(oncopyerror.mock.calls).toEqual([['']]);
+	});
 });
