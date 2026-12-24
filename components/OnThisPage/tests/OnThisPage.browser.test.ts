@@ -298,6 +298,41 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it.each([['down', 'Inicio|Foundations|Radius|Tarjetas'], ['up', 'Inicio|Foundations']])('changes the levels in the bar at once, as its section and its position, with nothing one over the other, going %s', async (_, next) => {
+			const page = await openFixture('OnThisPageFixture', { ...wide, touch: false, theme, props });
+			try {
+				await passTitle(page);
+				await page.raw.evaluate(() => Promise.all(document.getAnimations().map((one) => one.finished)));
+				const tall = (await page.rect('.t-tocbar')).height;
+				await page.raw.evaluate(async (next) => {
+					(window as unknown as { __route: (next: string) => void }).__route(next);
+					await new Promise<void>((done) => queueMicrotask(done));
+					await new Promise<void>((done) => queueMicrotask(done));
+					for (const one of document.getAnimations()) one.pause();
+				}, next);
+				for (const time of [0, 75, 260]) {
+					const over = await page.raw.evaluate((time) => {
+						for (const one of document.getAnimations()) one.currentTime = time;
+						const seen = [...document.querySelectorAll('.t-tocbar .t-crumbs li a, .t-tocbar .t-crumbs-sep, .t-tocbar [aria-current="page"], .t-tocbar .t-crumbs-gone, .t-tocbar small')]
+							.map((node) => {
+								let opacity = 1;
+								for (let one: Element | null = node; one && !one.matches('.t-tocbar'); one = one.parentElement) opacity *= Number(getComputedStyle(one).opacity);
+								const { left, right } = node.getBoundingClientRect();
+								return { text: node.textContent, left, right, opacity };
+							})
+							.filter((one) => one.opacity > 0.001);
+						return seen.flatMap((a, i) => seen.slice(i + 1).filter((b) => a.left < b.right - 0.5 && b.left < a.right - 0.5).map((b) => `${a.text} over ${b.text}`));
+					}, time);
+					expect(over, `${time}`).toEqual([]);
+					expect((await page.rect('.t-tocbar')).height, `${time}`).toBe(tall);
+				}
+				expect(await page.raw.evaluate(() => [document.getAnimations().length, document.querySelectorAll('.t-crumbs-gone').length])).toEqual([0, 0]);
+				expect(await page.raw.locator('.t-tocbar .t-crumbs li').evaluateAll((all) => all.map((one) => one.querySelector('a, [aria-current]')!.textContent).join('|'))).toBe(next);
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('cuts only the page when the route does not fit, and keeps the position whole', async () => {
 			const long = 'Restauración del mural de la fachada norte del mercado de la ciudad';
 			const page = await openFixture('OnThisPageFixture', { width: 1024, height: 800, theme, reducedMotion: true, props: { bar: '1', route: `Inicio|${long}|${long}|${long}` } });

@@ -10,6 +10,8 @@ interface Props {
     items: Breadcrumb[];
     /** The name of the nav, for a screen reader: "Dónde estás". */
     label: string;
+    /** @internal Only for OnThisPage, whose bar changes its section and its position at once, beside the route: not public API. */
+    internalStill?: boolean;
 }
 declare const Breadcrumbs: import("svelte").Component<Props, {}, "">;
 type Breadcrumbs = ReturnType<typeof Breadcrumbs>;

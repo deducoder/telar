@@ -249,7 +249,7 @@
 		<div>
 			<b>{marked.title}</b>
 			<!-- The levels are links on a wide screen and text on a phone: telar.css shows only one of them, to a screen reader too -->
-			<div class="t-tocbar-where">{#if away}<Breadcrumbs items={breadcrumbs} label={breadcrumbsLabel!} />{/if}{@render place()}</div>
+			<div class="t-tocbar-where">{#if away}<Breadcrumbs items={breadcrumbs} label={breadcrumbsLabel!} internalStill />{/if}{@render place()}</div>
 		</div>
 	{:else}
 		<span><b>{marked.title}</b>{@render place()}</span>

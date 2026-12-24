@@ -18,9 +18,11 @@
 		items: Breadcrumb[];
 		/** The name of the nav, for a screen reader: "Dónde estás". */
 		label: string;
+		/** @internal Only for OnThisPage, whose bar changes its section and its position at once, beside the route: not public API. */
+		internalStill?: boolean;
 	}
 
-	let { items, label }: Props = $props();
+	let { items, label, internalStill = false }: Props = $props();
 
 	/** A level is the same one while it keeps its place in the product and its name: that is what is seen. */
 	const levels = $derived(shownLevels(items.map((one, place) => ({ ...one, key: `${place} ${one.label}` }))));
@@ -112,7 +114,7 @@
 			before = undefined;
 			held = !!nav?.contains(document.activeElement);
 			// Nothing to change from: it is drawn for the first time, it says the same or it is not shown
-			const shown = nav && 'animate' in nav && nav.getClientRects().length > 0;
+			const shown = !internalStill && nav && 'animate' in nav && nav.getClientRects().length > 0;
 			// With no levels the nav goes, and what was leaving with it: the next route starts anew, as the first one did
 			if (!next.length) leaving = [];
 			else if (shown && next.map((one) => one.key).join('\n') !== drawn.join('\n')) look(nav!, next);
