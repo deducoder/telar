@@ -59,6 +59,22 @@ describe('Steps in vertical', () => {
 		}
 	});
 
+	it('keeps the color only in the step that stopped it: danger if it failed, warning if it has one, none if it is paused', async () => {
+		for (const [status, tone, name] of [['failed', 'danger', 'danger'], ['attention', 'warning', 'warning'], ['paused', 'text-muted', 'text']]) {
+			const page = await open({ statuses: `done,${status},waiting,waiting` });
+			try {
+				expect(await read(page), status).toEqual([
+					{ symbol: 'text-muted 24x24', name: 'text 400', line: 'text-muted' },
+					{ symbol: `${tone} 24x24`, name: `${name} 500`, line: 'empty' },
+					{ symbol: 'text-muted 24x24', name: 'text-muted 400', line: 'empty' },
+					{ symbol: 'text-muted 24x24', name: 'text-muted 400', line: undefined }
+				]);
+			} finally {
+				await page.close();
+			}
+		}
+	});
+
 	it('puts the name 12 beside the symbol, its detail under it and the line in the middle of the symbols, 4 apart from them', async () => {
 		const page = await open({ details: 'Lunes 14 de diciembre|Tarda de 2 a 3 días||' });
 		try {

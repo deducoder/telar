@@ -63,6 +63,47 @@ describe('Steps gives each step the symbol and the tone of its status', () => {
 	});
 });
 
+describe('Steps stops as a whole when one of its steps fails, has a warning or is paused', () => {
+	const cases: [what: string, statuses: Status[], steps: string[]][] = [
+		['one failed', ['done', 'failed', 'waiting', 'waiting'], ['muted done', 'danger failed *', 'muted paused', 'muted paused']],
+		['one has a warning', ['done', 'attention', 'waiting', 'waiting'], ['muted done', 'warning attention *', 'muted paused', 'muted paused']],
+		['one is paused', ['done', 'paused', 'waiting', 'waiting'], ['muted done', 'muted paused *', 'muted paused', 'muted paused']],
+		['another one was running', ['running', 'failed', 'waiting', 'waiting'], ['muted paused', 'danger failed *', 'muted paused', 'muted paused']],
+		['others had a date or cannot be used', ['done', 'attention', 'scheduled', 'disabled'], ['muted done', 'warning attention *', 'muted paused', 'muted disabled']],
+		['two of them stop it: the first one is where it is at', ['done', 'attention', 'failed', 'waiting'], ['muted done', 'warning attention *', 'danger failed', 'muted paused']],
+		['it is the last one', ['done', 'done', 'done', 'failed'], ['muted done', 'muted done', 'muted done', 'danger failed *']],
+		['it is the only one', ['failed'], ['danger failed *']]
+	];
+	it.each(cases)('%s', (_, statuses, steps) => {
+		expect(read(show({ steps: process(...statuses) }))).toEqual(steps);
+	});
+
+	it('goes back to info when it is solved', () => {
+		const props = $state({ steps: process('done', 'failed', 'waiting', 'waiting') });
+		const list = show(props);
+		expect(read(list)[0]).toBe('muted done');
+		props.steps = process('done', 'running', 'waiting', 'waiting');
+		flushSync();
+		expect(read(list)).toEqual(['info done', 'info running *', 'muted waiting', 'muted waiting']);
+	});
+
+	it('says in the detail of what is left that it is on hold, and keeps the word of its own status', () => {
+		const steps = [
+			{ name: 'Recibido', detail: 'Lunes 14 de diciembre', status: 'done' },
+			{ name: 'Revisión', detail: 'Falta una identificación legible', status: 'failed' },
+			{ name: 'Firma', detail: 'Te avisamos por correo', status: 'waiting' }
+		];
+		const details = (props = {}) => {
+			const found = [...show({ steps, ...props }).querySelectorAll('.t-step-t')].map((one) => [one.querySelector('b')!.textContent, one.querySelector('small')!.textContent]);
+			unmount(mounted!);
+			mounted = undefined;
+			return found;
+		};
+		expect(details()).toEqual([['Recibido, hecho', 'Lunes 14 de diciembre'], ['Revisión, con error', 'Falta una identificación legible'], ['Firma, pendiente', 'En pausa']]);
+		expect(details({ heldLabel: 'En espera' })[2]).toEqual(['Firma, pendiente', 'En espera']);
+	});
+});
+
 describe('Steps, read', () => {
 	it('is an ordered list where each step says its name, its status in words and its detail', () => {
 		const list = show({
