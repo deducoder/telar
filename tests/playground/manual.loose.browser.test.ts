@@ -31,22 +31,20 @@ for (const theme of behaviorThemes) {
 			}
 		}, 90000);
 
-		it('opens the real layer of an example from its button and closes it again', async () => {
-			const page = await openManual('components/menus-and-dialogs', { width: 390, height: 844, touch: true, theme });
+		it.each([['dialog', 'dialog'], ['menus-and-dialogs', 'action-sheet']])('opens the real layer of an example from its button and closes it again, in %s', async (doc, id) => {
+			const page = await openManual(`components/${doc}`, { width: 390, height: 844, touch: true, theme });
 			try {
-				for (const id of ['dialog', 'action-sheet']) {
-					const demo = page.raw.locator(`[data-demo="${id}"]`);
-					await demo.scrollIntoViewIfNeeded();
-					const trigger = demo.locator('[data-stage] button').first();
-					await trigger.click();
-					const layer = demo.locator('.t-dialog, .t-sheet, .t-actsheet').first();
-					await layer.waitFor({ state: 'visible' });
-					await page.raw.waitForTimeout(500);
-					// A real layer covers the screen as in a product, and the page does not go sideways
-					expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth), id).toBe(true);
-					await page.raw.keyboard.press('Escape');
-					await layer.waitFor({ state: 'detached' });
-				}
+				const demo = page.raw.locator(`[data-demo="${id}"]`);
+				await demo.scrollIntoViewIfNeeded();
+				const trigger = demo.locator('[data-stage] button').first();
+				await trigger.click();
+				const layer = demo.locator('.t-dialog, .t-sheet, .t-actsheet').first();
+				await layer.waitFor({ state: 'visible' });
+				await page.raw.waitForTimeout(500);
+				// A real layer covers the screen as in a product, and the page does not go sideways
+				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth), id).toBe(true);
+				await page.raw.keyboard.press('Escape');
+				await layer.waitFor({ state: 'detached' });
 			} finally {
 				await page.close();
 			}

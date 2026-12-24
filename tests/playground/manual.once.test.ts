@@ -13,6 +13,7 @@ import { docs as figures } from './manual/docs/figures';
 import { docs as inputs } from './manual/docs/inputs';
 import { docs as feedback } from './manual/docs/feedback';
 import { docs as cards } from './manual/docs/surfaces';
+import { docs as dialog } from './manual/docs/dialog';
 import { docs as menus } from './manual/docs/menus-and-dialogs';
 import { docs as navigation } from './manual/docs/navigation';
 import { docs as stepsPage } from './manual/docs/steps';
@@ -147,21 +148,29 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 const pageFile = (path: string) => readFileSync(fileURLToPath(new URL(`./manual/pages/${path}.svelte`, import.meta.url)), 'utf8');
 
 // What Surfaces held is told on two pages: what groups content in the page, and what opens over it
-describe('the page Surfaces is split in Cards and Menus and dialogs', () => {
+describe('the page Surfaces is split in Cards, Menus and Dialog', () => {
 	it('keeps the address components/surfaces for Cards, with its cards', () => {
 		expect(pageFile('components/surfaces')).toContain("title: 'Cards'");
 		expect(titles(cards)).toEqual(['Card', 'Opens its detail', 'Card with actions', 'Brand tints', 'Fixed card', 'Overview card']);
 		expect(cards.which?.rows.map((row) => row[1])).toEqual(['Card']);
 	});
 
-	it('tells the menu, the action sheet and the dialog on a page of their own, with their rules', () => {
-		expect(pageFile('components/menus-and-dialogs')).toContain("title: 'Menus and dialogs'");
-		expect(titles(menus)).toEqual(['Menu', 'Action sheet', 'Dialog']);
-		expect(menus.which?.rows.map((row) => row[1])).toEqual(['Menu', 'Action sheet', 'Sheet', 'Dialog']);
+	it('tells the menu and the action sheet on a page of their own, with their rules', () => {
+		expect(pageFile('components/menus-and-dialogs')).toContain("title: 'Menus'");
+		expect(titles(menus)).toEqual(['Menu', 'Action sheet']);
+		expect(menus.which?.rows.map((row) => row[1])).toEqual(['Menu', 'Action sheet', 'Sheet']);
 		const rules = (menus.rules ?? []).join(' ');
 		expect(rules).toContain('Nunca una hoja sobre otra hoja');
 		expect(rules).toContain('surface-inset');
 		expect((cards.rules ?? []).join(' ')).not.toContain('Nunca una hoja');
+	});
+
+	it('tells the dialog on a page of its own, with its rule', () => {
+		expect(pageFile('components/dialog')).toContain("title: 'Dialog'");
+		expect(titles(dialog)).toEqual(['Dialog']);
+		expect(dialog.which?.rows.map((row) => row[1])).toEqual(['Dialog']);
+		expect((dialog.rules ?? []).join(' ')).toContain('título en pregunta');
+		expect((menus.rules ?? []).join(' ')).not.toContain('título en pregunta');
 	});
 });
 
@@ -173,7 +182,7 @@ const TREE: [string, [string, string][]][] = [
 	['Acciones y entrada', [['buttons', 'Buttons'], ['copy-button', 'Copy button'], ['selection', 'Selection'], ['choice', 'Choice'], ['checkbox', 'Checkbox'], ['switch', 'Switch'], ['field', 'Field'], ['date-picker', 'DatePicker'], ['time-picker', 'TimePicker'], ['inputs', 'Inputs'], ['scanner', 'Scanner']]],
 	['Contenido', [['lists', 'Lists'], ['line-items', 'Line items'], ['locked-row', 'Locked row'], ['photo-cards', 'Photo cards'], ['images', 'Images'], ['badges', 'Badges'], ['code-display', 'Code display'], ['qr-code', 'QR code'], ['tracker', 'Tracker compact'], ['figures', 'Figures'], ['meter', 'Meter']]],
 	['Avisos', [['toast', 'Toast'], ['feedback', 'Feedback'], ['progress', 'Progress']]],
-	['Superficies', [['surfaces', 'Cards'], ['menus-and-dialogs', 'Menus and dialogs'], ['sheets', 'Sheets'], ['detail-sheet', 'Detail sheet'], ['disclosure', 'Disclosure'], ['command-palette', 'Command palette']]],
+	['Superficies', [['surfaces', 'Cards'], ['menus-and-dialogs', 'Menus'], ['dialog', 'Dialog'], ['sheets', 'Sheets'], ['detail-sheet', 'Detail sheet'], ['disclosure', 'Disclosure'], ['command-palette', 'Command palette']]],
 	['Navegación', [['navigation', 'Navigation'], ['tab-screen', 'Tab screen'], ['steps', 'Steps'], ['pagination', 'Pagination'], ['tabs', 'Tabs'], ['breadcrumbs', 'Breadcrumbs'], ['on-this-page', 'On this page']]],
 	['Estructura', [['desktop', 'Desktop'], ['footer', 'Footer']]]
 ];
@@ -192,8 +201,8 @@ describe('Components is read in six families, each page in the one it belongs to
 		}
 	});
 
-	it('has the 40 pages and no other', () => {
-		expect(TREE.flatMap(([, pages]) => pages).length).toBe(40);
+	it('has the 41 pages and no other', () => {
+		expect(TREE.flatMap(([, pages]) => pages).length).toBe(41);
 	});
 });
 
@@ -203,7 +212,7 @@ describe('the lead sentence of each page of Components', () => {
 	const leads = readdirSync(root).map((file) => ({ file, lead: readFileSync(`${root}${file}`, 'utf8').match(/description: '([^']*)'/)![1] }));
 
 	it('names no board of the canvas, with its number, nor its cover', () => {
-		expect(leads.length).toBe(40);
+		expect(leads.length).toBe(41);
 		for (const { file, lead } of leads) {
 			expect(lead, file).not.toMatch(/\b\d{2}[a-d]?\s+[A-Z]/);
 			expect(lead, file).not.toMatch(/portada/i);
@@ -213,7 +222,7 @@ describe('the lead sentence of each page of Components', () => {
 
 	it('says where a rule lives by the page that has it', () => {
 		const lead = (name: string) => leads.find((one) => one.file === `${name}.svelte`)!.lead;
-		expect(lead('sheets')).toContain('Menus and dialogs');
+		expect(lead('sheets')).toContain('Menus');
 		expect(lead('scanner')).toContain('Sheets');
 		expect(lead('detail-sheet')).toContain('Desktop screens');
 		expect(lead('disclosure')).toContain('Lists');

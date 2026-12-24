@@ -1,6 +1,6 @@
 import type { Docs } from './types';
 
-/** The page of Cards: the cards of the board 05 Surfaces, which also held the menu, the action sheet and the dialog of Menus and dialogs: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
+/** The page of Cards: the cards of the board 05 Surfaces, which also held the menu and the action sheet of Menus and the dialog of Dialog: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
 	import: "import Card from 'telar/components/Card.svelte';",
 	sections: [
