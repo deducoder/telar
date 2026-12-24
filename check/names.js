@@ -8,6 +8,9 @@ export const CALL = /deprecated\(\{\s*component: '([^']+)',\s*name: '([^']+)',\s
 /** The names of a replacement as a call writes it: `'Card'`, `['QrCode', 'CopyButton']` or none. */
 export const replacementsOf = (written = '') => [...written.matchAll(/'([^']+)'/g)].map((found) => found[1]);
 
+/** The names one after the other: `A`, `A and B`, `A, B and C`. */
+const listOf = (names) => names.join(', ').replace(/, ([^,]*)$/, ' and $1');
+
 /** The public name of what a component deprecates: one of its props, or the whole component when it gives its own name. */
 export const publicName = (component, name) => (name === component ? component : `${component}.${name}`);
 
@@ -25,7 +28,7 @@ export function loadNames(root) {
 		.filter((path) => /\.(svelte|js)$/.test(path) && !path.split('/').includes('tests'))
 		.sort()
 		.flatMap((path) => [...readFileSync(join(root, 'dist/svelte', path), 'utf8').matchAll(CALL)])
-		.map(([, component, name, written, removedIn]) => ({ name: publicName(component, name), replacedBy: replacementsOf(written).join(' and ') || undefined, removedIn, state: /** @type {const} */ ('deprecated') }));
+		.map(([, component, name, written, removedIn]) => ({ name: publicName(component, name), replacedBy: listOf(replacementsOf(written)) || undefined, removedIn, state: /** @type {const} */ ('deprecated') }));
 	return {
 		gone: [...listed('check/removed.json', 'removed'), ...listed('styles/deprecated.json', 'deprecated'), ...listed('tokens/deprecated.json', 'deprecated'), ...props],
 		internal: Object.entries(json('styles/pieces.json'))

@@ -52,6 +52,8 @@ a:is(.t-tracker,.t-wallet>a){-webkit-user-select:none;user-select:none}
 :is(.t-card--compact,.t-card--overview) .t-card-head h4{font:500 16px/22px var(--font-text)}
 .t-card--overview{gap:20px}
 .t-card--overview>.t-card-sum{margin:0;font:400 15px/22px var(--font-text);color:var(--text)}
+.t-sheet-delete{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}
+.t-sheet-delete>.t-help{text-align:center;justify-content:center}
 .t-card:not(.t-card--overview) .t-card-head>div>span:has(>.t-badge--plain):not(:has(>.t-card-sub-sep))>span:not(.t-badge){min-width:auto;max-width:100%;overflow-wrap:break-word}
 .t-card:not(.t-card--overview) .t-card-head>div>span>.t-badge.t-badge--plain{height:auto;min-height:18px;min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere}
 .t-card:not(.t-card--overview) .t-card-head>div>span>.t-badge.t-badge--plain>.t-ico{flex:none;align-self:flex-start;margin-top:1px}

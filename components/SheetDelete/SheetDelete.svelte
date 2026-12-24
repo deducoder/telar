@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import Dialog from '../Dialog/Dialog.svelte';
+	import { deprecated } from '../shared/deprecated';
 
 	interface Confirm {
 		title: string;
@@ -29,6 +30,8 @@
 	}
 
 	let { label, name, confirm, disabled = false, disabledReason, onconfirm, formaction, formmethod = 'post' }: Props = $props();
+
+	deprecated({ component: 'SheetDelete', name: 'SheetDelete', replacement: ['Sheet', 'Button', 'Dialog'], removedIn: '0.16.0' });
 
 	const uid = $props.id();
 	const cancelLabel = $derived(confirm.cancelLabel ?? 'Cancelar');

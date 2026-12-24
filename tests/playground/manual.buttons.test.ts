@@ -231,3 +231,15 @@ describe('the Buttons page of the manual says a button lines up its pressed area
 	});
 });
 
+
+describe('the Buttons page of the manual shows a button that cannot be used and why', () => {
+	it('in its states, with the prop that says it, and that a pair does not carry one', () => {
+		const states = docs.sections.find((one) => one.id === 'states')!.blocks;
+		expect(states.flatMap((block) => (block.type === 'demo' ? [block.id] : []))).toContain('disabled-with-its-reason');
+		const text = states.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+		expect(text).toMatch(/<code>disabledReason<\/code>/);
+		expect(text).toMatch(/un lector de pantalla/);
+		expect(text).toMatch(/par de decisiones[^.]*no/);
+		expect(readFileSync(file('disabled-with-its-reason'), 'utf8')).toMatch(/<Button block disabled disabledReason="/);
+	});
+});

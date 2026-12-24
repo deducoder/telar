@@ -1,6 +1,7 @@
 {
 	"t-notice--ok": { "replacedBy": "t-notice--success", "removedIn": "0.16.0" },
 	"t-notice--error": { "replacedBy": "t-notice--danger", "removedIn": "0.16.0" },
+	"t-sheet-delete": { "replacedBy": "t-sheet-actions t-btn-reason", "removedIn": "0.16.0" },
 	"t-code": { "removedIn": "0.16.0", "with": "CodeDisplay" },
 	"t-code--compact": { "removedIn": "0.16.0", "with": "CodeDisplay" },
 	"t-code-t": { "removedIn": "0.16.0", "with": "CodeDisplay" },

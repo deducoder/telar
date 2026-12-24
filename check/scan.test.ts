@@ -99,6 +99,11 @@ describe('telar-check finds the props a product passes', () => {
 		expect(await found({ 'a.svelte': "<script>\n\timport Sheet from './Sheet.svelte';\n</script>\n<Sheet action={x} />\n" }, props)).toEqual([]);
 	});
 
+	it('does not take the lower zone of a sheet, `actions`, for the `action` it had', async () => {
+		const page = "<script>\n\timport Sheet from 'telar/components/Sheet.svelte';\n</script>\n<Sheet title=\"x\">\n\t{#snippet actions()}<b>1</b>{/snippet}\n</Sheet>\n<Sheet actions={zone} />\n";
+		expect(await found({ 'a.svelte': page }, loadNames(join(import.meta.dirname, '..')))).toEqual([]);
+	});
+
 	it('names a Svelte file it cannot read, instead of taking it for clean', async () => {
 		const dir = product({ 'bad.svelte': '<div>\n{#if}\n' });
 		expect((await scan([dir], props)).unreadable.map((one) => one.file)).toEqual([join(dir, 'bad.svelte')]);
@@ -413,7 +418,7 @@ describe('telar-check finds the floating button, removed in v0.15.0', () => {
 	});
 });
 
-describe('telar-check reads a deprecation with one replacement, with two or with none', () => {
+describe('telar-check reads a deprecation with one replacement, with several or with none', () => {
 	const call = (name: string, replacement: string) => `\tdeprecated({ component: '${name}', name: '${name}', ${replacement}removedIn: '0.16.0' });\n`;
 	it('says each use with every replacement it has, or with none', async () => {
 		const root = product({
@@ -423,15 +428,17 @@ describe('telar-check reads a deprecation with one replacement, with two or with
 			'styles/pieces.json': '{}',
 			'dist/svelte/One/One.svelte': call('One', "replacement: 'Uno', "),
 			'dist/svelte/Two/Two.svelte': call('Two', "replacement: ['Uno', 'Dos'], "),
+			'dist/svelte/Three/Three.svelte': call('Three', "replacement: ['Uno', 'Dos', 'Tres'], "),
 			'dist/svelte/None/None.svelte': call('None', '')
 		});
-		const page = ['One', 'Two', 'None'].map((name) => `import ${name} from 'telar/components/${name}.svelte';\n`).join('') + '<p class="t-old t-tile"></p>\n';
+		const page = ['One', 'Two', 'Three', 'None'].map((name) => `import ${name} from 'telar/components/${name}.svelte';\n`).join('') + '<p class="t-old t-tile"></p>\n';
 		expect(await found({ 'a.svelte': page }, loadNames(root))).toEqual([
 			'a.svelte:1 One is deprecated and removed in v0.16.0: use Uno',
 			'a.svelte:2 Two is deprecated and removed in v0.16.0: use Uno and Dos',
-			'a.svelte:3 None is deprecated and removed in v0.16.0',
-			'a.svelte:4 t-old is deprecated and removed in v0.16.0',
-			'a.svelte:4 t-tile is deprecated and removed in v0.16.0: use One'
+			'a.svelte:3 Three is deprecated and removed in v0.16.0: use Uno, Dos and Tres',
+			'a.svelte:4 None is deprecated and removed in v0.16.0',
+			'a.svelte:5 t-old is deprecated and removed in v0.16.0',
+			'a.svelte:5 t-tile is deprecated and removed in v0.16.0: use One'
 		]);
 	});
 });
