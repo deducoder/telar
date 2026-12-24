@@ -46,5 +46,6 @@ Una caja para un tema, con tres partes que siempre van en el mismo orden: cabece
 | `tests/Card.svelte.test.ts` | sus tres partes y que cada una sale solo si trae algo, sus textos, el estado en la línea de detalle, cómo se abre su detalle, que con `href` no dibuja `actions` y sin `title` no dibuja el enlace, y las props que se quitan, que se ven igual y avisan una vez (jsdom) |
 | `tests/Card.browser.test.ts` | el alto fijo, el corte del resumen, el contorno de la tarjeta abierta, el título a todo el ancho con el estado bajo él, la letra del título y los botones de 40 que se tocan en 44 |
 | `tests/CardOpen.browser.test.ts` | con `href`, que se abre al tocarla en cualquier parte, que sus opciones se tocan aparte y su menú queda sobre la tarjeta siguiente, que no lleva flecha, línea ni texto de acción, y que es un solo enlace con su título, para el teclado y el lector de pantalla |
+| `tests/CardOptions.browser.test.ts` | las opciones solas o dentro de una caja, un `Tooltip`, un `Button` o un `Menu`: actúan sin abrir el detalle, se ven de 40 y se tocan en 44, y su menú queda sobre la tarjeta siguiente |
 | `tests/Card.server.test.ts` | el enlace en el HTML del servidor |
 | `tests/CardFoot.browser.test.ts` | que dos botones de decisión quepan en el pie de columnas angostas |
