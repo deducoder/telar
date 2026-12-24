@@ -42,6 +42,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Steps`: en qué paso va un proceso, con el nombre, el detalle y el estado de cada paso (`steps`). El producto elige el estado; el símbolo y el color los pone Telar, y el verde solo sale cuando todos están en `done`. Si un paso falla, lleva un aviso o se detiene, los demás pasan a gris. Con `layout` va en vertical, en horizontal o en compacto, que trae su propia línea de texto.
 - `t-card-body`: el contenido de una tarjeta, entre su cabecera y sus acciones. Va en sans de 16, en el color del texto, con 16 entre un bloque y otro.
 - `t-card--open`: una tarjeta que abre su detalle al tocarla en cualquier parte, sin flecha. El enlace va en su título (`t-card-head h4>a`) y cubre toda la tarjeta; el botón de opciones de su cabecera se toca aparte, en 44.
+- `Card` con contenido libre (`children`), una línea de detalle bajo el título (`detail`) y un botón de opciones al final de su cabecera (`options`). Cada parte es opcional y siempre va en el mismo orden: cabecera, contenido y acciones.
 
 ### Changed
 
@@ -161,6 +162,22 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: iban siempre en tres columnas, y un valor largo, como «$128,450.00», se encimaba con el de al lado.
   - Después: van en una línea mientras caben; la que no cabe baja completa a la línea de abajo. Cuatro van de dos en dos hasta que hay espacio para una línea.
   - Revisa: las tarjetas con valores largos, que ahora pueden tomar más de una línea, y las listas de cuatro o más cifras, que ya no van de tres en tres. Una o dos cifras se reparten todo el ancho, en lugar de dejar vacías las columnas que faltan: la segunda queda más a la derecha.
+- `Card`: sin `onopen` ya no recibe el foco del teclado.
+  - Antes: se detenía en ella el teclado aunque tocarla no hiciera nada.
+  - Después: recibe el foco solo si abre algo.
+  - Revisa: nada, salvo una prueba tuya que cuente en cuántos lugares se detiene la tecla Tab.
+- `Card`: el alto fijo ya no viene por omisión cuando la tarjeta lleva contenido propio.
+  - Antes: `fixed` valía `true` en toda tarjeta, y todas medían 252 de alto.
+  - Después: `fixed` vale `true` solo con `summary`, `total` o `totalLabel` y sin contenido; en las demás vale `false` y la tarjeta mide lo que ocupa.
+  - Revisa: al pasar tus tarjetas de `summary` y `total` al contenido, escribe `fixed` en las que deban seguir midiendo lo mismo.
+- `Card`: la clase `t-card--act` sale solo con las props que se quitan.
+  - Antes: toda `Card` llevaba `t-card--act`.
+  - Después: la lleva solo con `summary`, `total` o `totalLabel`; las demás llevan `t-card`.
+  - Revisa: tus estilos y pruebas que buscan una `Card` por `.t-card--act`.
+- El botón de ícono de la cabecera de una tarjeta (`t-card-head`) se toca en 44 y se ve de 40, también dentro de un `Tooltip` o de una caja tuya.
+  - Antes: se tocaba en 40, y dentro de un `Tooltip` se veía de 44.
+  - Después: se ve de 40 en todos los casos, y su área de toque pasa 2 px por cada lado.
+  - Revisa: un `::before` tuyo sobre ese botón, que ahora usa Telar para su área de toque.
 
 ### Breaking
 
@@ -172,6 +189,22 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: `boolean`, y el producto escribía el texto debajo.
   - Después: `string | boolean`; con `true` se ve como antes, solo en las cajas.
   - Revisa: pasa el texto en `error` y quita la ayuda que escribías debajo.
+- `Card.title` ya no es obligatoria.
+  - Antes: toda tarjeta llevaba título.
+  - Después: sin `title` no se dibuja, y una tarjeta puede llevar solo contenido.
+  - Revisa: nada si ya la pasas. Si lees su tipo con `ComponentProps<typeof Card>`, ahora es `string | undefined`: donde esperes un `string`, revisa que haya valor.
+- `Card.summary` ya no es obligatoria.
+  - Antes: toda tarjeta llevaba su línea de resumen.
+  - Después: sin `summary` no se dibuja esa línea; el contenido va dentro de `Card`.
+  - Revisa: nada si ya la pasas. Si lees su tipo con `ComponentProps<typeof Card>`, ahora es `string | undefined`: donde esperes un `string`, revisa que haya valor.
+- `Card.total` ya no es obligatoria.
+  - Antes: toda tarjeta llevaba un total.
+  - Después: sin `total` ni `totalLabel` no se dibuja el total.
+  - Revisa: nada si ya la pasas. Si lees su tipo con `ComponentProps<typeof Card>`, ahora es `string | undefined`: donde esperes un `string`, revisa que haya valor.
+- `Card.totalLabel` ya no es obligatoria.
+  - Antes: toda tarjeta llevaba un total con su etiqueta.
+  - Después: sin `total` ni `totalLabel` no se dibuja el total.
+  - Revisa: nada si ya la pasas. Si lees su tipo con `ComponentProps<typeof Card>`, ahora es `string | undefined`: donde esperes un `string`, revisa que haya valor.
 
 ### Deprecated
 
@@ -183,6 +216,12 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-notice--error`: usa `t-notice--danger`; se quita en v0.16.0. Mientras tanto se ve igual.
 - `TextArea.invalid`: usa `error`; se quita en v0.16.0. `error` sale al salir del campo, al enviar su formulario o con `submitted`; `invalid` sale de inmediato.
 - `PasswordField`: usa `Field`, con `type="password"` y su nombre en `label`; se quita en v0.16.0. Quita el `t-field` y el `t-label` que escribiste alrededor. En `Field` un valor vacío es `null`, y `showLabel` y `hideLabel` son opcionales.
+- `Card.summary`: usa `children`, o sea escríbelo dentro de `Card`; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Card.total`: usa `children`, o sea escríbelo dentro de `Card`, con `t-total` si quieres el mismo dibujo; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Card.totalLabel`: usa `children`, junto con el total; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Card.totalHelp`: usa `children`, junto con el total; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Card.time`: usa `detail`; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Card.end`: usa `options`, o `status` si llevaba una insignia de estado; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
 
 ## v0.14.0
 
