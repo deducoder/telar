@@ -4,13 +4,16 @@ import { describe, expect, it } from 'vitest';
 import { families } from './manual/routes';
 import type { Docs } from './manual/docs/types';
 import { docs as codeDisplay } from './manual/docs/code-display';
+import { docs as qrCode } from './manual/docs/qr-code';
 import { docs as badges } from './manual/docs/badges';
 import { docs as field } from './manual/docs/field';
+import { docs as figures } from './manual/docs/figures';
 import { docs as inputs } from './manual/docs/inputs';
 import { docs as feedback } from './manual/docs/feedback';
 import { docs as cards } from './manual/docs/surfaces';
 import { docs as menus } from './manual/docs/menus-and-dialogs';
 import { docs as navigation } from './manual/docs/navigation';
+import { docs as stepsPage } from './manual/docs/steps';
 
 const titles = (docs: Docs) => docs.sections.map((section) => section.title);
 
@@ -23,14 +26,25 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 		expect((feedback.rules ?? []).filter((rule) => /\bun toast\b|\bsolo toast\b/i.test(rule))).toEqual([]);
 	});
 
-	it('tells what Code display is on its own page, before its variants: the QR, the code, and the rules of the tile and the grid', () => {
+	it('tells what Code display is on its own page, before its variants: the QR, the code, and the rules of the piece', () => {
 		const [first] = codeDisplay.sections;
 		expect([first.title, first.level]).toEqual(['Code display', 2]);
 		const blocks = first.blocks;
 		expect(blocks.find((block) => block.type === 'demo')).toMatchObject({ id: 'code-display', piece: 'CodeDisplay' });
 		const rules = blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])).join(' ');
-		expect(rules).toContain('teja clara de 200');
+		expect(rules).toContain('Una sola forma en todas las etapas');
 		expect(titles(codeDisplay)).toContain('Code display in a box');
+	});
+
+	it('gives QR code its own page, with the rules of its two tiles and of how long its text is, and takes the tiles out of Code display', () => {
+		expect(titles(qrCode)).toEqual(['QR code', 'With a caption', 'Size', 'Long texts']);
+		const all = (docs: Docs) => [...(docs.rules ?? []), ...docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])))].join(' ');
+		for (const rule of ['teja clara de 200', 'la placa chica t-qrtile--small', 'Hasta 180 letras']) {
+			expect(all(qrCode)).toContain(rule);
+			expect(all(codeDisplay)).not.toContain(rule);
+		}
+		// The grid of many tiles stays where it was
+		expect(all(codeDisplay)).toContain('t-qrgrid');
 	});
 
 	it('gives Badge its own page, Badges, with its statuses and its three places, and takes them out of Feedback', () => {
@@ -40,12 +54,12 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 		expect((feedback.rules ?? []).join(' ')).not.toContain('Una forma por lista');
 	});
 
-	it('puts Steps in Navigation, with its example and its rules, and not in Feedback', () => {
+	it('gives Steps its own page, with an example of each drawing and its rules, and takes it out of Navigation and of Feedback', () => {
 		expect(titles(feedback)).not.toContain('Steps');
-		const steps = navigation.sections.find((section) => section.title === 'Steps');
-		expect(steps, 'Navigation has no section Steps').toBeDefined();
-		expect(steps!.blocks.find((block) => block.type === 'demo')).toMatchObject({ id: 'steps' });
-		expect(steps!.blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])).join(' ')).toContain('procesos de 3 a 5 pasos');
+		expect(titles(navigation)).not.toContain('Steps');
+		expect(titles(stepsPage)).toEqual(['Vertical', 'When it stops', 'Horizontal', 'Compact', 'One step']);
+		expect(stepsPage.sections.flatMap((section) => section.blocks).flatMap((block) => (block.type === 'demo' ? [block.id] : []))).toEqual(['vertical', 'horizontal', 'compact', 'one-step']);
+		expect((stepsPage.rules ?? []).join(' ')).toContain('procesos de 3 a 5 pasos');
 	});
 
 	it('gives Field its own page, with its parts and the rules of what is typed in one line, and takes them out of Inputs', () => {
@@ -57,6 +71,12 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 		}
 		// What is not a field of one line stays in Inputs
 		expect(titles(inputs)).toEqual(expect.arrayContaining(['Text area', 'Code field', 'Range field']));
+	});
+
+	it('gives Figures its own page, which says to show up to four, to write a short value and to tell a change in words', () => {
+		expect(titles(figures)).toEqual(['Figures', 'Long values', 'Change']);
+		const rules = figures.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'rules' ? block.items : []))).join(' ');
+		for (const rule of ['Pon hasta cuatro. Con más, ninguna destaca y se lee mejor una lista', 'El valor es corto', 'Dilo con palabras']) expect(rules).toContain(rule);
 	});
 });
 
@@ -81,16 +101,16 @@ describe('the page Surfaces is split in Cards and Menus and dialogs', () => {
 	});
 });
 
-const familyOf = (path: string) => pageFile(path).match(/family: '([^']*)', order: (\d+)/)!;
+const familyOf = (path: string) => pageFile(path).match(/family: '([^']*)', order: (\d+(?:\.\d+)?)/)!;
 const titleOf = (path: string) => pageFile(path).match(/title: '([^']*)'/)![1];
 
 // Components is read in six families, as the Artifact «Orden de los componentes» decided: from the most used to the least used in each
 const TREE: [string, [string, string][]][] = [
-	['Acciones y entrada', [['buttons', 'Buttons'], ['selection', 'Selection'], ['field', 'Field'], ['inputs', 'Inputs'], ['scanner', 'Scanner']]],
-	['Contenido', [['lists', 'Lists'], ['line-items', 'Line items'], ['locked-row', 'Locked row'], ['photo-cards', 'Photo cards'], ['images', 'Images'], ['badges', 'Badges'], ['code-display', 'Code display'], ['tracker', 'Tracker compact']]],
+	['Acciones y entrada', [['buttons', 'Buttons'], ['copy-button', 'Copy button'], ['selection', 'Selection'], ['field', 'Field'], ['inputs', 'Inputs'], ['scanner', 'Scanner']]],
+	['Contenido', [['lists', 'Lists'], ['line-items', 'Line items'], ['locked-row', 'Locked row'], ['photo-cards', 'Photo cards'], ['images', 'Images'], ['badges', 'Badges'], ['code-display', 'Code display'], ['qr-code', 'QR code'], ['tracker', 'Tracker compact'], ['figures', 'Figures']]],
 	['Avisos', [['toast', 'Toast'], ['feedback', 'Feedback']]],
 	['Superficies', [['surfaces', 'Cards'], ['menus-and-dialogs', 'Menus and dialogs'], ['sheets', 'Sheets'], ['detail-sheet', 'Detail sheet'], ['disclosure', 'Disclosure'], ['command-palette', 'Command palette']]],
-	['Navegación', [['navigation', 'Navigation'], ['on-this-page', 'On this page']]],
+	['Navegación', [['navigation', 'Navigation'], ['tab-screen', 'Tab screen'], ['steps', 'Steps'], ['tabs', 'Tabs'], ['on-this-page', 'On this page']]],
 	['Estructura', [['desktop', 'Desktop'], ['footer', 'Footer']]]
 ];
 
@@ -108,8 +128,8 @@ describe('Components is read in six families, each page in the one it belongs to
 		}
 	});
 
-	it('has the 25 pages and no other', () => {
-		expect(TREE.flatMap(([, pages]) => pages).length).toBe(25);
+	it('has the 31 pages and no other', () => {
+		expect(TREE.flatMap(([, pages]) => pages).length).toBe(31);
 	});
 });
 
@@ -119,7 +139,7 @@ describe('the lead sentence of each page of Components', () => {
 	const leads = readdirSync(root).map((file) => ({ file, lead: readFileSync(`${root}${file}`, 'utf8').match(/description: '([^']*)'/)![1] }));
 
 	it('names no board of the canvas, with its number, nor its cover', () => {
-		expect(leads.length).toBe(25);
+		expect(leads.length).toBe(31);
 		for (const { file, lead } of leads) {
 			expect(lead, file).not.toMatch(/\b\d{2}[a-d]?\s+[A-Z]/);
 			expect(lead, file).not.toMatch(/portada/i);

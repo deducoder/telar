@@ -7,7 +7,7 @@ afterAll(closeHarness);
 const BEFORE: [string, string][] = [
 	['buttons', 'Buttons'], ['selection', 'Selection'], ['inputs', 'Inputs'], ['lists', 'Lists'], ['line-items', 'Line items'], ['disclosure', 'Disclosure'],
 	['locked-row', 'Locked row'], ['surfaces', 'Cards'], ['photo-cards', 'Photo cards'], ['images', 'Images'], ['code-display', 'Code display'], ['tracker', 'Tracker compact'],
-	['sheets', 'Sheets'], ['detail-sheet', 'Detail sheet'], ['toast', 'Toast'], ['feedback', 'Feedback'], ['scanner', 'Scanner'], ['navigation', 'Navigation'],
+	['sheets', 'Sheets'], ['detail-sheet', 'Detail sheet'], ['toast', 'Toast'], ['feedback', 'Feedback'], ['scanner', 'Scanner'], ['navigation', 'Navigation'], ['steps', 'Steps'],
 	['footer', 'Footer'], ['desktop', 'Desktop'], ['on-this-page', 'On this page'], ['command-palette', 'Command palette']
 ];
 

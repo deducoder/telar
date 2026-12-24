@@ -17,7 +17,7 @@ const links = (page: Awaited<ReturnType<typeof openManual>>) =>
 	);
 
 describe('holding the links of the manual', () => {
-	it.each(['buttons', 'navigation', 'lists', 'desktop', 'footer', 'tracker', 'feedback', 'locked-row'])('follows the rule in the examples of %s', async (name) => {
+	it.each(['buttons', 'navigation', 'tab-screen', 'lists', 'desktop', 'footer', 'tracker', 'feedback', 'locked-row'])('follows the rule in the examples of %s', async (name) => {
 		const page = await openManual(`components/${name}`, { width: 390, height: 844, touch: true });
 		try {
 			await page.raw.waitForSelector('[data-stage] a[href]');

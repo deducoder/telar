@@ -3,6 +3,13 @@ import { closeHarness, openFixture, behaviorThemes } from '../../../tests/browse
 
 afterAll(closeHarness);
 
+/** The first family of the computed font of `selector` and the first one of `--font-text`, without quotes. */
+const families = (page: Awaited<ReturnType<typeof openFixture>>, selector: string) =>
+	page.raw.evaluate((one) => {
+		const first = (stack: string) => stack.split(',')[0].trim().replace(/^["']|["']$/g, '');
+		return [first(getComputedStyle(document.querySelector(one)!).fontFamily), first(getComputedStyle(document.querySelector('.telar')!).getPropertyValue('--font-text'))];
+	}, selector);
+
 const probe = (variable: string, prop: string) =>
 	`(() => { const e = document.createElement('i'); e.style.${prop} = 'var(${variable})'; document.querySelector('.telar').append(e); const c = getComputedStyle(e).${prop}; e.remove(); return c; })()`;
 
@@ -22,16 +29,17 @@ describe('CodeDisplay as a reward card', () => {
 			}
 		});
 
-		it(`is a box on surface-alt with 24/16 padding, a serif 20/28 title and a muted progress line (${theme})`, async () => {
+		it(`is a box on surface-alt with 24/16 padding, a sans 500 16/24 title and a muted progress line (${theme})`, async () => {
 			const page = await openFixture('RewardCardFixture', { theme });
 			try {
 				const box = await page.style('.t-code--card', ['paddingTop', 'paddingBottom', 'paddingLeft', 'paddingRight', 'backgroundColor', 'alignItems']);
 				expect([box.paddingTop, box.paddingBottom, box.paddingLeft, box.paddingRight]).toEqual(['24px', '24px', '16px', '16px']);
 				expect(box.alignItems).toBe('center');
 				expect(box.backgroundColor).toBe(await page.evaluate<string>(probe('--surface-alt', 'backgroundColor')));
-				const h = await page.style('.t-code-head h3', ['fontSize', 'lineHeight', 'fontFamily']);
-				expect([h.fontSize, h.lineHeight]).toEqual(['20px', '28px']);
-				expect(h.fontFamily).toContain('Serif');
+				const h = await page.style('.t-code-head h3', ['fontSize', 'lineHeight', 'fontFamily', 'fontWeight']);
+				expect([h.fontSize, h.lineHeight, h.fontWeight]).toEqual(['16px', '24px', '500']);
+				const [family, text] = await families(page, '.t-code-head h3');
+				expect(family).toBe(text);
 				const p = await page.style('.t-code-head p', ['color', 'fontSize', 'lineHeight']);
 				expect(p.color).toBe(await page.evaluate<string>(probe('--text-muted', 'color')));
 				expect([p.fontSize, p.lineHeight]).toEqual(['15px', '22px']);

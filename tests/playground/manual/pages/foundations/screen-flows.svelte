@@ -108,7 +108,7 @@
 			<li><b>Estados en su tono</b><span>El círculo de un estado lleva el símbolo y el tono del badge de ese estado, nunca el acento. Una pantalla de estado es FlowScreen, nunca centrada.</span></li>
 			<li><b>La acción, tras el contenido</b><span>La acción va al pie, sobre el área segura de abajo, cuando el contenido cabe; si no cabe, va 20 debajo de él y se llega a ella desplazando. Nunca tapa el contenido, así que no lleva sombra.</span></li>
 			<li><b>Aceptar términos</b><span>Aceptar términos: check de 20 con su etiqueta en 16/24, la medida del enlace suelto, en un renglón; los enlaces van dentro del texto. No es una choice row.</span></li>
-			<li><b>Términos y privacidad</b><span>Términos y privacidad son pantalla, con regresar: títulos de apartado en serif 20/28 (como <code>t-section</code>) y el texto en la letra de interfaz, 15/24, con 24 entre apartados. Desde la casilla, al regresar, el formulario conserva lo escrito.</span></li>
+			<li><b>Términos y privacidad</b><span>Términos y privacidad son pantalla, con regresar: títulos de apartado en sans 18/26, peso 500 (como <code>t-section</code>) y el texto en la letra de interfaz, 15/24, con 24 entre apartados. Desde la casilla, al regresar, el formulario conserva lo escrito.</span></li>
 		</ol>
 	</section>
 </FoundationPage>

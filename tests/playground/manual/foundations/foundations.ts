@@ -247,6 +247,7 @@ export const motionFamilies: MotionFamily[] = [
 		pieces: [
 			{ name: 'Botón', piece: 'Button', moments: ['Toque'] },
 			{ name: 'Botón de ícono', piece: 't-iconbtn', moments: ['Toque'] },
+			{ name: 'Botón que copia', piece: 'CopyButton', moments: ['Toque'], note: 'Su ícono sigue el patrón Entrada y salida de una acción, y su texto solo se desvanece.' },
 			{ name: 'Campo', piece: 'Field', moments: ['Toque'], note: 'Su botón de borrar y su ojo siguen el patrón Entrada y salida de una acción; su ayuda y su error cambian sin animación.' },
 			{ name: 'Color de la marca', piece: 't-swatch', moments: ['Toque'] },
 			{ name: 'Fila', piece: 't-row', moments: ['Toque'] },
@@ -299,6 +300,7 @@ export const motionFamilies: MotionFamily[] = [
 			{ name: 'Lugar de lo quitado', piece: 'RemovedPlace', moments: ['Toque'] },
 			{ name: 'Sección que se pliega', piece: 'Disclosure', moments: ['Toque'] },
 			{ name: 'Navegación lateral que se pliega', piece: 'SideNav', moments: ['Toque'] },
+			{ name: 'Pasos de un proceso', piece: 'Steps', moments: [], note: 'Su símbolo sigue el patrón Entrada y salida de una acción; su línea se llena hacia el siguiente paso y, al terminar, el verde recorre los pasos en orden.' },
 			{ name: 'Puntos de posición', piece: 'PageDots', moments: [] },
 			{ name: 'Botón flotante', piece: 'Fab', moments: ['Toque'], note: 'Obsoleto.' }
 		]
@@ -310,6 +312,7 @@ export const motionFamilies: MotionFamily[] = [
 		rules: [['Se estira al viajar', 'El borde de adelante sale primero y el de atrás 60 ms después.'], ['Llega con el resorte', 'Llega con `--spring` en `--motion-slide`.'], ['Con menos movimiento, salta', 'Con movimiento reducido salta sin estirarse.']],
 		pieces: [
 			{ name: 'Pestañas', piece: 'TabBar', moments: ['Toque'] },
+			{ name: 'Pestañas con contenido', piece: 'Tabs', moments: ['Toque'], note: 'Lo que se ve debajo sigue el patrón Cambio de contenido.' },
 			{ name: 'Grupo de opciones', piece: 'OptionGroup', moments: ['Toque'] },
 			{ name: 'Selector de enlaces', piece: 'LinkSelector', moments: ['Toque'] }
 		]
