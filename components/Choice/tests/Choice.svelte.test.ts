@@ -19,7 +19,7 @@ const options = [
 
 /** A Choice as a product writes it: its value is bound, and any prop can change afterwards. */
 function draw(props: Record<string, unknown> = {}, target: Element = document.body) {
-	const state = $state<Record<string, unknown>>({ label: 'Entrega', options, value: undefined, help: undefined, ...props });
+	const state = $state<Record<string, unknown>>({ label: 'Entrega', options, value: undefined, help: undefined, error: undefined, submitted: false, ...props });
 	const bound = Object.fromEntries(Object.keys(state).map((key) => [key, undefined]));
 	for (const key of Object.keys(bound)) Object.defineProperty(bound, key, { enumerable: true, get: () => state[key], set: (next) => (state[key] = next) });
 	mounted = mount(Choice as never, { target, props: bound as never });
@@ -160,5 +160,68 @@ describe('the row that marks every option of a Choice', () => {
 		state.value = ['a'];
 		flushSync();
 		expect([first().disabled, first().indeterminate, rows()[0].classList.contains('is-off')]).toEqual([true, true, true]);
+	});
+});
+
+describe('the error of a Choice', () => {
+	const error = 'Elige cómo lo recibes.';
+	const wrong = () => text(status().querySelector('.t-help--error'));
+	const looks = () => [group().classList.contains('is-error'), group().getAttribute('aria-invalid'), wrong()];
+	const send = () => {
+		const form = document.createElement('form');
+		form.addEventListener('submit', (event) => event.preventDefault());
+		document.body.append(form);
+		return { form, now: () => (form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })), flushSync()) };
+	};
+
+	it('goes under the group in the place of the help, and a screen reader reads it with the name of the group', () => {
+		draw({ error, help: 'Una sola.', submitted: true });
+		expect(looks()).toEqual([true, 'true', error]);
+		expect([read('aria-labelledby'), read('aria-describedby')]).toEqual(['Entrega', error]);
+		expect(inputs().some((input) => input.hasAttribute('aria-invalid'))).toBe(false);
+	});
+
+	it('comes out on leaving the whole group or on sending its form, not from one option to the next', () => {
+		draw({ error, multiple: true });
+		expect(looks()).toEqual([false, null, undefined]);
+		inputs()[0].focus();
+		inputs()[1].focus();
+		flushSync();
+		expect(wrong()).toBeUndefined();
+		inputs()[1].blur();
+		flushSync();
+		// A group of squares is not a widget that can be invalid: its description says it
+		expect(looks()).toEqual([true, null, error]);
+		unmount(mounted!);
+
+		const { form, now } = send();
+		draw({ error }, form);
+		now();
+		expect(wrong()).toBe(error);
+	});
+
+	it('goes when an option is chosen, and comes back when its form is sent again or the product says another one', () => {
+		const { form, now } = send();
+		const state = draw({ error, submitted: true }, form);
+		tap(0);
+		expect(looks()).toEqual([false, null, undefined]);
+		now();
+		expect(wrong()).toBe(error);
+		tap(1);
+		expect(wrong()).toBeUndefined();
+		state.error = 'Ya no hay entregas a domicilio.';
+		flushSync();
+		expect(wrong()).toBe('Ya no hay entregas a domicilio.');
+	});
+
+	it('comes back with several when the last one is taken off, and goes with the row that marks them all', () => {
+		draw({ error, multiple: true, all: 'Todos', submitted: true });
+		const [every, one] = [0, 1];
+		tap(one);
+		expect(wrong()).toBeUndefined();
+		tap(one);
+		expect(wrong()).toBe(error);
+		tap(every);
+		expect(wrong()).toBeUndefined();
 	});
 });

@@ -17,6 +17,10 @@ declare function $$render<M extends boolean = false>(): {
         /** Only with `multiple`: the text of a first row that marks every option, like `Todos`. It is not an option: it is not sent. */
         all?: string;
         help?: string;
+        /** What is wrong, in the words of the product. It shows after leaving the group or when its form is sent. */
+        error?: string;
+        /** The product sets it when the form is sent, so the error shows even if nobody touched the group. */
+        submitted?: boolean;
         /** Sends what is chosen in a form, also without JavaScript. */
         name?: string;
         onchange?: (value: M extends true ? string[] : string) => void;

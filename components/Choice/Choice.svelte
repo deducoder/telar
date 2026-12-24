@@ -4,6 +4,7 @@
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 	import { byKeyboard } from '../Layer/Layer.svelte';
 	import { onForm } from '../shared/form';
+	import { onLeft } from '../shared/leave';
 
 	interface Option {
 		value: string;
@@ -24,12 +25,16 @@
 		/** Only with `multiple`: the text of a first row that marks every option, like `Todos`. It is not an option: it is not sent. */
 		all?: string;
 		help?: string;
+		/** What is wrong, in the words of the product. It shows after leaving the group or when its form is sent. */
+		error?: string;
+		/** The product sets it when the form is sent, so the error shows even if nobody touched the group. */
+		submitted?: boolean;
 		/** Sends what is chosen in a form, also without JavaScript. */
 		name?: string;
 		onchange?: (value: M extends true ? string[] : string) => void;
 	}
 
-	let { options, multiple, value = $bindable(), label, all, help, name, onchange }: Props = $props();
+	let { options, multiple, value = $bindable(), label, all, help, error, submitted = false, name, onchange }: Props = $props();
 
 	const uid = $props.id();
 
@@ -42,7 +47,19 @@
 	/** What is chosen, one or several. */
 	const chosen = $derived(value == null ? [] : [value as string | string[]].flat());
 
+	/** The group was left, or its form was sent. */
+	let left = $state(false);
+	const check = () => (left = true);
+	/** An option was chosen after its error came out: what was missing is there, until the product says another error or its form is sent again. */
+	let fixed = $state(false);
+	$effect.pre(() => {
+		void error;
+		fixed = false;
+	});
+	const wrong = $derived((left || submitted) && !fixed ? error : undefined);
+
 	function give(next: string[]) {
+		fixed = next.length > 0;
 		value = (multiple ? next : next[0]) as typeof value;
 		onchange?.((multiple ? next : next[0]) as M extends true ? string[] : string);
 	}
@@ -64,13 +81,23 @@
 	}
 
 	/** What it came with: its form goes back to it when it is reset. */
+	let leaving: ReturnType<typeof onLeft> | undefined;
 	const initial = untrack(() => value);
 	$effect(() => {
 		// Its form is looked for from one of its options, which the product can change
 		void options;
-		return onForm(inputs()[0], {
-			sent() {},
+		const first = inputs()[0];
+		if (!first) return;
+		/** Leaving the group says what is wrong, once nobody is pressing. */
+		const mine = (leaving = onLeft(first, check));
+		const forget = onForm(first, {
+			sent() {
+				check();
+				fixed = false;
+			},
 			reset() {
+				mine.forget();
+				left = fixed = false;
 				value = initial;
 				flushSync();
 				// The browser has put its own marks, which the ones of the value can be equal to
@@ -78,12 +105,30 @@
 				if (whole) whole.checked = every;
 			}
 		});
+		return () => {
+			mine.stop();
+			forget?.();
+		};
 	});
+
+	/** From one option to another the group is not left. */
+	function away(event: FocusEvent) {
+		if (!group?.contains(event.relatedTarget as Node | null)) leaving?.left();
+	}
 </script>
 
-<FieldFrame {label} {help}>
-	{#snippet children({ labelledby, describedby })}
-		<div class="t-group" role={multiple ? 'group' : 'radiogroup'} aria-labelledby={labelledby} aria-describedby={describedby} bind:this={group}>
+<FieldFrame {label} {help} error={wrong}>
+	{#snippet children({ answer, labelledby, describedby })}
+		<div
+			class={['t-group', answer === 'error' && 'is-error']}
+			role={multiple ? 'group' : 'radiogroup'}
+			aria-labelledby={labelledby}
+			aria-describedby={describedby}
+			aria-invalid={!multiple && answer === 'error' ? 'true' : undefined}
+			bind:this={group}
+			onfocusin={() => leaving?.forget()}
+			onfocusout={away}
+		>
 			{#if multiple && all}
 				{@const off = touchable.every((option) => option.disabled)}
 				<label class="t-line t-line--all" class:is-off={off}>

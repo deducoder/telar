@@ -166,6 +166,39 @@ describe('the row that marks every option, in a form', () => {
 	});
 });
 
+describe('leaving a Choice with an error', () => {
+	const wrong = (page: Page) => page.raw.locator('#account .t-help--error').count();
+
+	it('says it on leaving the group with the keyboard, and takes it away when an option is chosen', async () => {
+		const page = await openFixture('ChoiceErrorFixture');
+		try {
+			await page.raw.focus('#before');
+			await page.raw.keyboard.press('Tab');
+			expect(await wrong(page)).toBe(0);
+			await page.raw.keyboard.press('Tab');
+			expect(await wrong(page)).toBe(1);
+			await page.raw.getByText('Persona').click();
+			expect(await wrong(page)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('does not take the click from the button under it that is pressed to leave', async () => {
+		const page = await openFixture('ChoiceErrorFixture');
+		try {
+			await page.raw.focus('#account input');
+			const button = await page.rect('#after');
+			// The top edge of the button: the error would move it from under the pointer
+			await page.raw.mouse.click(button.left + 20, button.top + 3);
+			await expect.poll(() => wrong(page)).toBe(1);
+			expect(await page.raw.textContent('#count')).toBe('1');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 for (const theme of behaviorThemes) {
 	describe(`the drawing of a Choice (${theme})`, () => {
 		it('puts its name 8 over the group and its help 8 under it, with the circle at the right edge of each row', async () => {

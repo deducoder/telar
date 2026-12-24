@@ -8,7 +8,8 @@
 			'Several, some chosen',
 			'Every one, some chosen',
 			'Every one, all chosen',
-			'Every one, none can change'
+			'Every one, none can change',
+			'With error'
 		],
 		checks: {
 			'One, none chosen': '.t-field > .t-label + .t-group[role="radiogroup"]:not(:has(:checked)) > .t-line > .t-radio',
@@ -16,7 +17,8 @@
 			'Several, some chosen': '.t-group[role="group"]:has(> .t-line.is-off) > .t-line > .t-check:checked',
 			'Every one, some chosen': '.t-group > .t-line:first-child > .t-check:indeterminate',
 			'Every one, all chosen': '.t-group:not(:has(:not(.is-off) > .t-check:not(:checked))) > .t-line:first-child > .t-check:checked',
-			'Every one, none can change': '.t-group > .t-line.is-off:first-child > .t-check:indeterminate:disabled'
+			'Every one, none can change': '.t-group > .t-line.is-off:first-child > .t-check:indeterminate:disabled',
+			'With error': '.t-group.is-error[aria-invalid="true"] + .t-field-foot .t-help--error > .t-ico'
 		}
 	};
 </script>
@@ -35,3 +37,4 @@
 <State name="Every one, some chosen"><Choice label="Vistas" options={three} multiple all="Todos" value={['uno', 'dos']} /></State>
 <State name="Every one, all chosen"><Choice label="Vistas" options={three} multiple all="Todos" value={['uno', 'dos', 'tres']} /></State>
 <State name="Every one, none can change"><Choice label="Vistas" options={three.map((option) => ({ ...option, disabled: true }))} multiple all="Todos" value={['uno']} /></State>
+<State name="With error"><Choice label="Vista" options={three} error="Elige una vista." submitted /></State>

@@ -12,6 +12,8 @@ Elegir una o varias opciones de una lista, con filas de un grupo que llevan su n
 | `label` | `string` | obligatorio | |
 | `all` | `string` | | solo con `multiple`: el texto de una primera fila que marca todas, como «Todos»; no es una opción ni se envía |
 | `help` | `string` | | |
+| `error` | `string` | | es del grupo: sale debajo al salir de él o al enviar su formulario, y se quita al elegir |
+| `submitted` | `boolean` | `false` | |
 | `name` | `string` | | |
 
 Cada opción de `options` lleva `value`, `label` y, si aplica, `detail` (una segunda línea: qué hace, o por qué no se puede elegir) y `disabled`.
@@ -25,13 +27,14 @@ Cada opción de `options` lleva `value`, `label` y, si aplica, `detail` (una seg
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
-- `shared/form`: avisa que el formulario se reinicia
-- `FieldFrame`: el nombre y la ayuda
+- `shared/form`: avisa que el formulario se envía o se reinicia
+- `shared/leave`: dice que se salió del grupo al soltar lo que se presiona, para que el error no mueva un botón antes de su clic
+- `FieldFrame`: el nombre, la ayuda y el error
 - `Layer`: si el foco llegó con el teclado, para dibujar el anillo en la fila a la que llevan las flechas también en Safari
 
 ## Tests
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Choice.svelte.test.ts` | sus filas y su control, el nombre, la segunda línea y la opción apagada, la ayuda, el valor que da, un texto o una lista, y la fila que marca todas (jsdom) |
-| `tests/Choice.browser.test.ts` | el teclado, con una y con varias, y el anillo de la fila; lo que su formulario envía, también sin JavaScript, y a qué regresa al reiniciarlo; cómo se lee la fila que marca todas, que no se envía ni sale sin JavaScript; el lugar de su nombre, su grupo y su ayuda |
+| `tests/Choice.svelte.test.ts` | sus filas y su control, el nombre, la segunda línea y la opción apagada, la ayuda, el valor que da, un texto o una lista, la fila que marca todas, y su error: cuándo sale, cuándo se quita y cómo se lee (jsdom) |
+| `tests/Choice.browser.test.ts` | el teclado, con una y con varias, y el anillo de la fila; lo que su formulario envía, también sin JavaScript, y a qué regresa al reiniciarlo; cómo se lee la fila que marca todas, que no se envía ni sale sin JavaScript; el error al salir del grupo, que no le quita el clic a un botón; el lugar de su nombre, su grupo y su ayuda |
