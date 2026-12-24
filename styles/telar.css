@@ -372,6 +372,9 @@ in bands; `--t-shift` its icon */
 .t-card-body>p:where(:not([class])){color:var(--text)}
 /* A content with nothing to show leaves no room */
 .t-card-body:empty{display:none}
+/* A word wider than the card breaks inside it, in each of its parts, as in a row of two lines and the footer. The overview card
+   keeps how it was: it leaves Telar in v0.16.0 */
+.t-card:not(.t-card--overview) :is(.t-card-head>div:first-child,.t-card-body),.t-card:not(.t-card--overview)>:is(h4,p),.t-card:not(.t-card--overview)>.t-card-foot>.t-help,.t-card:not(.t-card--overview)>.t-total>div{overflow-wrap:anywhere}
 .t-row{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 16px;border-radius:var(--radius-card);background:var(--surface-alt);font:400 16px/24px var(--font-text)}
 /* A row of one line is 52, as a field or an option: the 12 above and below belong to its name, so a name of two lines keeps them
    and what it holds to the side, up to 52 high, does not make it taller */

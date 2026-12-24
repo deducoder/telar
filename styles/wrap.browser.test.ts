@@ -58,3 +58,62 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+/** Where the text of each part ends, the inner edge of its card and where its options start. A line that ends in an ellipsis ends at its box. */
+const ends = ([ids, parts]: [string[], string]) =>
+	ids.flatMap((id) => {
+		const card = document.querySelector(`#${id} .t-card`)!;
+		const options = card.querySelector('.t-iconbtn');
+		return [...card.querySelectorAll(parts)].map((part) => {
+			const text = document.createRange();
+			text.selectNodeContents(part);
+			const cut = getComputedStyle(part).textOverflow === 'ellipsis';
+			const right = cut ? part.getBoundingClientRect().right : Math.max(...[...text.getClientRects()].map((one) => one.right));
+			// Only the head shares its width with the options
+			const edge = options && part.closest('.t-card-head') ? options.getBoundingClientRect().left : card.getBoundingClientRect().right - 20;
+			return { part: `${id} ${part.tagName}`, right: Math.round(right), edge: Math.round(edge) };
+		});
+	});
+
+for (const theme of behaviorThemes) {
+	describe(`a word wider than its card (${theme})`, () => {
+		const cases = [
+			{ where: 'the title and the content', ids: ['comp', 'hand'], parts: 'h4, .t-card-head span, p' },
+			{ where: 'the detail, the help, the summary and the total', ids: ['detail', 'help', 'summary', 'total'], parts: '.t-card-head span, .t-help, .t-card-sum, .t-total > div > span' }
+		];
+		for (const { where, ids, parts } of cases) {
+			it.each([390, 320])(`breaks in ${where} at %i, so the screen does not widen`, async (width) => {
+				const page = await openFixture('CardWrapFixture', { theme, width, height: 760, props: { long: '1' } });
+				try {
+					const found = await page.raw.evaluate(ends, [ids, parts] as [string[], string]);
+					expect(found.length).toBeGreaterThanOrEqual(ids.length);
+					expect(found.filter(({ right, edge }) => right > edge)).toEqual([]);
+					// The whole page holds every case, so its width is read with only these cards on it
+					const widest = await page.raw.evaluate((shown) => {
+						for (const one of document.querySelectorAll<HTMLElement>('.telar > div')) one.hidden = !shown.includes(one.id);
+						return document.documentElement.scrollWidth;
+					}, ids);
+					expect(widest).toBeLessThanOrEqual(width);
+				} finally {
+					await page.close();
+				}
+			});
+		}
+	});
+}
+
+for (const theme of behaviorThemes) {
+	describe(`the name of a card that sells (${theme})`, () => {
+		it.each([390, 320])('stays in its two lines and inside its card at %i, with a long word or a name that fit', async (width) => {
+			for (const props of [{}, { long: '1' }] as Record<string, string>[]) {
+				const page = await openFixture('CardWrapFixture', { theme, width, height: 900, props });
+				try {
+					const name = await page.raw.locator('#sell h4').evaluate((el) => ({ width: el.clientWidth, height: el.clientHeight, past: el.scrollWidth - el.clientWidth }));
+					expect(name, JSON.stringify(props)).toEqual({ width: 130, height: 48, past: 0 });
+				} finally {
+					await page.close();
+				}
+			}
+		});
+	});
+}
