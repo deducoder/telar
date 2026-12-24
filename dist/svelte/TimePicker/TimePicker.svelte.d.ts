@@ -3,6 +3,13 @@ interface Props {
     /** The time, as `HH:MM`. Emptied, it is `null`. */
     value?: string | null;
     label: string;
+    help?: string;
+    /** That it can be left empty, in the words of the product: `opcional`. */
+    optional?: string;
+    /** What is wrong, in the words of the product. It shows after leaving the field or when its form is sent. */
+    error?: string;
+    /** The product sets it when the form is sent, so the error shows even if nobody touched the field. */
+    submitted?: boolean;
     /** Every how many minutes there is a time to choose, from the start of each hour. */
     step?: 1 | 5 | 10 | 15 | 20 | 30;
     /** The first and the last time that can be chosen, as `HH:MM`. */
