@@ -78,7 +78,7 @@ No son API pública.
 | `tests/Sheet.icon.browser.test.ts` | la X se vuelve flecha y la flecha X sin deformarse, y cada una termina como su icono de Material Symbols |
 | `tests/morph.test.ts` | los trazados de `morph`: los extremos son los iconos de `tokens.json` y en medio hay tres barras del mismo grosor |
 | `tests/Sheet.action.browser.test.ts` | la acción de arriba a la derecha aparece y se va con una transición corta, la que permanece no se mueve y una deshabilitada sigue tenue mientras aparece o se va |
-| `tests/Sheet.actions.browser.test.ts` | la zona baja: al final del contenido y en el orden del producto, se desplaza con él, y la de una sección mientras se muestra |
+| `tests/Sheet.actions.browser.test.ts` | la zona baja: al final del contenido y en el orden del producto, se desplaza con él, y la de una sección mientras se muestra; en una sección, un botón con su propio `formaction` envía a su dirección y no guarda |
 | `tests/Sheet.grow.browser.test.ts` | el cambio de tamaño con recorte |
 | `tests/Sheet.motion.browser.test.ts` | entrada, salida, rebote y menos movimiento |
 | `tests/Sheet.section.browser.test.ts` | una sección dentro de la hoja: mismo lugar y altura al entrar y al regresar, y su check; una hoja escrita dentro de otra es una sección sin pedirlo, y abierta desde la segunda sección va después de ella; hasta tres secciones, y una cuarta no se abre ni cierra otra; las escritas en una hoja que abre con ellas, como en su dirección, quedan abiertas y regresan una por una |

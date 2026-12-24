@@ -1244,6 +1244,8 @@
 				event.stopPropagation();
 				// While it saves the check does not answer, by tap or by Enter: a second submit never goes out.
 				if (busy) return event.preventDefault();
+				// A button with its own formaction (delete) goes where it says, as in the sheet under it.
+				if (event.submitter?.hasAttribute('formaction')) return;
 				// The check of a section goes back to the sheet under it with what was chosen: it never leaves the page.
 				event.preventDefault();
 				onsubmit?.(event);
@@ -1330,7 +1332,7 @@
 				// While it saves the check does not answer, by tap or by Enter: a second submit never goes out.
 				if (busy) return event.preventDefault();
 				// The check of a section goes back to the sheet under it with what was chosen: it never leaves the page.
-				if (section) {
+				if (section && !event.submitter?.hasAttribute('formaction')) {
 					event.preventDefault();
 					onsubmit?.(event);
 					leaving = true;

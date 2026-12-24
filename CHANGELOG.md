@@ -123,6 +123,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: no llevaban ninguno.
   - Después: está desde el principio, vacío mientras no hay nada que decir, para que un lector de pantalla oiga la respuesta.
   - Revisa: tus pruebas con `getByRole('status')`, que ahora pueden hallar más de uno.
+- `Sheet`: en una sección con check, un botón con su propio `formaction` envía a esa dirección.
+  - Antes: la sección detenía ese envío y hacía lo que su check: llamaba a `onsubmit` y regresaba. Un `SheetDelete` con `formaction` guardaba en vez de eliminar.
+  - Después: envía los campos de la sección a su dirección, como ya pasaba en la hoja.
+  - Revisa: los botones con `formaction` dentro de una sección, que ahora sí salen de la página.
 
 ### Breaking
 
