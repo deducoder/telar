@@ -1725,6 +1725,8 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-picker-native{position:absolute;inset:0;opacity:0;pointer-events:none}
 /* A field of a time: its box is as wide as such a short thing asks, and what it says over and under it uses all the room */
 .t-time{position:relative;max-width:176px;outline:none}
+/* In a range it is as wide as its box */
+.t-range .t-time{max-width:none}
 /* What does not fit ends in «…» while nobody writes in it, as the day of a calendar */
 .t-time>.t-affix>.t-input[type="text"]{overflow:hidden;text-overflow:ellipsis}
 .t-time>.t-affix>.t-input[aria-expanded="true"]:not(.is-error){border-color:var(--accent)}

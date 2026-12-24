@@ -46,9 +46,16 @@ declare function $$render<T extends Numeric | (HTMLInputAttributes['type'] & str
         currency?: string;
         /** Writes the key of the currency at the end, where there is more than one. */
         showCurrency?: boolean;
-        /** What a box says without a day. */
+        /** Every how many minutes there is a time to choose: 1, 5, 10, 15, 20 or 30. */
+        step?: number;
+        /** Whether an hour goes from 00 to 23, or has its am or its pm. */
+        hourCycle?: 12 | 24;
+        /** The names of the columns of a time. */
+        hourLabel?: string;
+        minuteLabel?: string;
+        /** What a box says without a day or a time. */
         placeholder?: string;
-        /** The name of the button that leaves a box empty, which only an `optional` period has where the calendar is the one of Telar. */
+        /** The name of the button that leaves a box empty, which only an `optional` period has where the panel is the one of Telar. */
         clearLabel?: string;
         /** The language and the names of the calendar, as in `DatePicker`. */
         locale?: string;

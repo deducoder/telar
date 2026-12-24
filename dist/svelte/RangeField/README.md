@@ -6,7 +6,7 @@ El campo para pedir un periodo: un inicio y un final en dos cajas, con su nombre
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `type` | `'number' \| 'money' \| 'percent' \| 'date' \| HTMLInputAttributes['type']` | `'text'` | el dato de las dos cajas |
+| `type` | `'number' \| 'money' \| 'percent' \| 'date' \| 'time' \| HTMLInputAttributes['type']` | `'text'` | el dato de las dos cajas |
 | `start` | `number \| string \| null` | | enlazable; un número en `number`, `money` y `percent`, donde vacío es `null`; un texto en los demás, donde vacío es `''` |
 | `end` | `number \| string \| null` | | enlazable, como `start` |
 | `label` | `string` | | el nombre del periodo, sobre sus cajas |
@@ -30,8 +30,12 @@ El campo para pedir un periodo: un inicio y un final en dos cajas, con su nombre
 | `decimals` | `number` | | como en `Field` |
 | `currency` | `string` | `'MXN'` | como en `Field` |
 | `showCurrency` | `boolean` | `false` | como en `Field` |
-| `placeholder` | `string` | `'Elige un día'` | lo que dice una caja sin fecha |
-| `clearLabel` | `string` | `'Borrar'` | el nombre del botón que vacía una caja; sale con `optional` donde el calendario es el de Telar |
+| `step` | `number` | `1` | en `time`, cada cuántos minutos se puede elegir: 1, 5, 10, 15, 20 o 30 |
+| `hourCycle` | `12 \| 24` | `24` | como en `TimePicker` |
+| `hourLabel` | `string` | `'Hora'` | como en `TimePicker` |
+| `minuteLabel` | `string` | `'Minuto'` | como en `TimePicker` |
+| `placeholder` | `string` | `'Elige un día'` o `'Elige una hora'` | lo que dice una caja vacía |
+| `clearLabel` | `string` | `'Borrar'` | el nombre del botón que vacía una caja; sale con `optional` donde el calendario o el panel es el de Telar |
 | `locale` | `string` | `'es-MX'` | como en `DatePicker` |
 | `yearsLabel` | `string` | `'Elegir año'` | como en `DatePicker` |
 | `prevLabel` | `(step: 'month' \| 'year' \| 'years') => string` | | como en `DatePicker` |
@@ -48,8 +52,11 @@ El campo para pedir un periodo: un inicio y un final en dos cajas, con su nombre
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/form`: avisa que el formulario se envía o se reinicia
+- `shared/deprecated`: avisa una vez, en desarrollo, de lo que la pieza no puede usar
+- `shared/times`: lee una hora para comparar las dos
 - `shared/dates`: lee un día para comparar los dos
 - `DatePicker`: cada caja de una fecha
+- `TimePicker`: cada caja de una hora
 - `Field`: cada caja de un número, un monto o un porcentaje
 - `FieldFrame`: el nombre, la ayuda y el error, una vez para las dos cajas
 - `RangeBox`: cada caja, y cuándo se sale de ella

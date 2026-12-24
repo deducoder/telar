@@ -9,8 +9,8 @@
 			'With error'
 		],
 		checks: {
-			'No values': '.t-range > div:first-child input.t-input:not(.is-error)[aria-label="Desde"]',
-			'With times': '.t-range input.t-input:not(.is-error)[aria-label="Hasta"]',
+			'No values': '.t-range > div:first-child > label.t-vh ~ div input.t-input:not(.is-error)',
+			'With times': '.t-range .t-affix > .t-ico + input.t-input[type="time"]:not(.is-error)',
 			'With dates': '.t-range label.t-vh ~ div .t-affix > .t-ico + input.t-input[type="date"]',
 			'With error': '.t-range:has(input.is-error[aria-invalid="true"]) + .t-field-foot .t-help--error'
 		}

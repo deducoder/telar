@@ -7,11 +7,14 @@
 	import type { Snippet } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import { readDay } from '../shared/dates';
+	import { warnOnce } from '../shared/deprecated';
 	import { onForm } from '../shared/form';
+	import { readTime } from '../shared/times';
 	import DatePicker from '../DatePicker/DatePicker.svelte';
 	import Field from '../Field/Field.svelte';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 	import RangeBox from '../RangeBox/RangeBox.svelte';
+	import TimePicker from '../TimePicker/TimePicker.svelte';
 
 	type Limit = T extends Numeric ? number : string;
 
@@ -58,9 +61,16 @@
 		currency?: string;
 		/** Writes the key of the currency at the end, where there is more than one. */
 		showCurrency?: boolean;
-		/** What a box says without a day. */
+		/** Every how many minutes there is a time to choose: 1, 5, 10, 15, 20 or 30. */
+		step?: number;
+		/** Whether an hour goes from 00 to 23, or has its am or its pm. */
+		hourCycle?: 12 | 24;
+		/** The names of the columns of a time. */
+		hourLabel?: string;
+		minuteLabel?: string;
+		/** What a box says without a day or a time. */
 		placeholder?: string;
-		/** The name of the button that leaves a box empty, which only an `optional` period has where the calendar is the one of Telar. */
+		/** The name of the button that leaves a box empty, which only an `optional` period has where the panel is the one of Telar. */
 		clearLabel?: string;
 		/** The language and the names of the calendar, as in `DatePicker`. */
 		locale?: string;
@@ -98,6 +108,10 @@
 		decimals,
 		currency,
 		showCurrency,
+		step,
+		hourCycle,
+		hourLabel,
+		minuteLabel,
 		placeholder,
 		clearLabel,
 		locale,
@@ -129,11 +143,21 @@
 			const [from, to] = given.map((day) => readDay(day as string));
 			return !!from && !!to && from > to;
 		}
+		if (type === 'time') {
+			const [from, to] = given.map((time) => readTime(time as string));
+			return from !== undefined && to !== undefined && from > to;
+		}
 		const [from, to] = given;
 		if (from == null || to == null || from === '' || to === '') return false;
 		// Numbers compare as numbers, also when they came as texts
 		const [x, y] = [Number(from), Number(to)];
 		return Number.isNaN(x) || Number.isNaN(y) ? from > to : x > y;
+	});
+
+	$effect(() => {
+		if (type !== 'time') return;
+		const [first, last] = [readTime(min as string), readTime(max as string)];
+		if (first !== undefined && last !== undefined && first > last) warnOnce('RangeField', 'a period of times does not cross midnight, so with `max` before `min` an end after it is an error.');
 	});
 
 	/** What each box says is wrong with it alone. */
@@ -206,6 +230,26 @@
 							{prevLabel}
 							{nextLabel}
 							{refusedText}
+						/>
+					{:else if type === 'time'}
+						<TimePicker
+							label={boxLabel}
+							bind:value={() => (given[at] as string) || null, (next) => set(at, next ?? null)}
+							min={min as string | undefined}
+							max={max as string | undefined}
+							step={step as 1 | undefined}
+							{name}
+							{form}
+							{required}
+							{disabled}
+							{submitted}
+							{optional}
+							{invalidText}
+							{hourCycle}
+							{placeholder}
+							{clearLabel}
+							{hourLabel}
+							{minuteLabel}
 						/>
 					{:else}
 						{@const wrong = !!invalid || reversed}

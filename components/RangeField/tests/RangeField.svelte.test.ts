@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { mount, unmount, flushSync } from 'svelte';
+import { forgetDeprecations } from '../../shared/deprecated';
 import RangeField from '../RangeField.svelte';
 
 let cmp: ReturnType<typeof mount> | undefined;
@@ -299,5 +300,38 @@ describe('RangeField of dates', () => {
 		document.querySelectorAll<HTMLButtonElement>('.t-fieldbtn')[1].click();
 		flushSync();
 		expect([state.start, state.end]).toEqual(['2026-12-14', '']);
+	});
+});
+
+describe('RangeField of times', () => {
+	it('asks for each time with its icon and the panel of Telar, in 12 hours too', () => {
+		const state = render({ type: 'time', start: '09:00', end: '13:00', hourCycle: 12 });
+		expect(document.querySelectorAll('.t-range .t-affix > .t-ico')).toHaveLength(2);
+		expect(inputs().map((one) => [one.getAttribute('role'), one.value])).toEqual([['combobox', '9:00 am'], ['combobox', '1:00 pm']]);
+		expect([state.start, state.end]).toEqual(['09:00', '13:00']);
+	});
+
+	it('is wrong with the end before the start, also between limits that cross midnight, and says so in development', async () => {
+		forgetDeprecations();
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		render({ type: 'time', start: '19:00', end: '01:00', min: '18:00', max: '02:00', label: 'Turno' });
+		expect(says()).toBe('');
+		await leave(1);
+		expect(says()).toBe('The end must come after the start');
+		expect(inputs().map((one) => one.getAttribute('aria-invalid'))).toEqual(['true', 'true']);
+		expect(warn.mock.calls.flat().join()).toContain('does not cross midnight');
+		warn.mockRestore();
+	});
+
+	it('takes its step and its limits in both boxes, and keeps what it does not take as it was written', async () => {
+		const state = render({ type: 'time', start: '09:00', end: '13:00', step: 15, max: '18:00', invalidText: (why: string) => `Fuera: ${why}` });
+		write(0, '9:07');
+		await leave(0);
+		expect([says(), inputs()[0].value, state.start]).toEqual(['Fuera: step', '9:07', '09:00']);
+		write(0, '9:15');
+		await leave(0);
+		write(1, '19:00');
+		await leave(1);
+		expect([says(), inputs()[1].value, state.end]).toEqual(['Fuera: max', '19:00', '13:00']);
 	});
 });

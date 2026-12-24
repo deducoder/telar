@@ -76,3 +76,43 @@ describe('a range of dates on a phone', () => {
 		}
 	});
 });
+
+describe('a range of times on a tablet and a computer', () => {
+	it.each([
+		[1280, 800, false],
+		[834, 1194, true]
+	])('opens the panel of Telar over the content at %i by %i, under each box and as wide as it', async (width, height, touch) => {
+		const page = await openFixture('RangeTypesFixture', { width, height, touch, props: { type: 'time', start: '09:00', end: '13:00', left: '100' } });
+		try {
+			await page.raw.waitForSelector('[role="combobox"]');
+			for (const at of [1, 2]) {
+				const [box, panel] = await open(page, at, touch, '.t-times');
+				expect([panel.top - box.bottom, Math.round(panel.left - box.left), Math.round(panel.width - box.width)]).toEqual([8, 0, 0]);
+				// Half of 440, which is more than what a time alone takes
+				expect(box.width).toBeGreaterThan(200);
+			}
+			// The keyboard of the screen would cover the panel of a tablet
+			expect(await page.attribute('[role="combobox"]', 'inputmode')).toBe(touch ? 'none' : null);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a range of times on a phone', () => {
+	it.each([390, 320])('leaves each touch to the clock of the device at %i, with its icon', async (width) => {
+		const page = await openFixture('RangeTypesFixture', { width, height: 700, touch: true, props: { type: 'time', start: '09:00', end: '13:00' } });
+		try {
+			await page.raw.getByLabel('Hasta').fill('14:30');
+			expect(await page.raw.textContent('#value')).toBe('09:00 14:30');
+			expect(await page.raw.locator('[role="dialog"], [role="combobox"]').count()).toBe(0);
+			expect(await page.raw.locator('.t-range .t-ico').evaluateAll((all) => all.filter((one) => one.getClientRects().length).length)).toBe(2);
+			if (page.engine === 'chromium') {
+				const cut = await page.raw.locator('.t-range input').evaluateAll((all) => all.map((one) => one.scrollWidth - one.clientWidth));
+				expect(cut).toEqual([0, 0]);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+});

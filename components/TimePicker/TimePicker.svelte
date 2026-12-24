@@ -10,6 +10,7 @@
 	import { answers } from '../shared/answers.svelte';
 	import { warnOnce } from '../shared/deprecated';
 	import { ownPanel } from '../shared/own-panel.svelte';
+	import { rangeBox } from '../shared/range-box';
 	import { onForm } from '../shared/form';
 	import { DAY, currentTime, limitsOf, nearest, readTime, shownTime, timeOf, typedTime, type Time } from '../shared/times';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
@@ -59,6 +60,8 @@
 	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
 
 	const uid = $props.id();
+	/** In a box of a range, which is half as wide, the clock of a phone is what empties it. */
+	const box = rangeBox();
 	const id = $derived(given ?? uid);
 
 	const time = $derived(readTime(value));
@@ -84,6 +87,7 @@
 		}
 	});
 	const own = $derived(panels.own);
+	const clears = $derived(!!optional && (!box || own));
 
 	/** On a touch tablet the keyboard of the screen would cover the panel, so it does not come up; one with keys writes in the field all the same. */
 	let quiet = $state(false);
@@ -293,7 +297,7 @@
 		<!-- It takes the focus of a press that lands on no number, so it stays inside -->
 		<!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex -->
 		<div bind:this={wrap} class="t-time" tabindex={own ? -1 : undefined} onkeydown={pressed} onfocusout={away}>
-			<div class={['t-affix', optional && filled && 't-affix--end']}>
+			<div class={['t-affix', clears && filled && 't-affix--end']}>
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOCK} /></svg>
 				<!-- The field of the browser is always what its form sends. On a phone it opens the clock of the device; with the panel of Telar
 				     it stays under the one that is written, where nobody reaches it. The browser counts its steps from `min`, so it is always
@@ -343,7 +347,7 @@
 						onblur={settle}
 					/>
 				{/if}
-				{#if optional}
+				{#if clears}
 					<button type="button" class={['t-fieldbtn', !filled && 'is-out']} aria-label={clearLabel} onclick={clear}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg></button>
 				{/if}
 			</div>
