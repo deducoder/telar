@@ -41,6 +41,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-figs-change`: cómo cambió una cifra de `t-figs`, con palabras y en gris, bajo su valor.
 - `Steps`: en qué paso va un proceso, con el nombre, el detalle y el estado de cada paso (`steps`). El producto elige el estado; el símbolo y el color los pone Telar, y el verde solo sale cuando todos están en `done`. Si un paso falla, lleva un aviso o se detiene, los demás pasan a gris. Con `layout` va en vertical, en horizontal o en compacto, que trae su propia línea de texto.
 - `TabScreen` sin pestañas: `tabs`, `current` y `label` son opcionales. Sin `tabs`, o con la lista vacía, es la misma pantalla sin la barra de abajo; con `tabs` se siguen pasando los tres. Quien lee su tipo con `ComponentProps<typeof TabScreen>` recibe ahora las tres como opcionales: `tabs` y `current` pueden venir `undefined`, y una interfaz ya no puede extender ese tipo.
+- `Tabs`: pestañas que cambian el contenido dentro de la misma página, con el dibujo del control segmentado. Cada pestaña de `tabs` lleva su nombre (`label`) y su contenido (`content`), que un lector de pantalla encuentra conectados. `current` se liga con `bind:current` y `onchange` avisa cuando la persona pasa a otra. Con el teclado, las flechas pasan de una a otra. Lo anterior sale y lo nuevo llega desde el lado de su pestaña. Las que no caben se quedan en una línea que se desplaza de lado.
 
 ### Changed
 
