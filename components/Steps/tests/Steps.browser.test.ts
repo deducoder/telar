@@ -663,6 +663,40 @@ describe('Steps moves only when a step changes in sight', () => {
 			}
 	});
 
+	it('is drawn whole and in its place when its steps arrive after it, and when they leave and come back', async () => {
+		const steps = 'done,failed,waiting,waiting';
+		for (const layout of ['vertical', 'horizontal', 'compact']) {
+			const details = 'Lunes|Falta un dato||';
+			/** What it draws, without the number of each drawing, which only tells one from another. */
+			const drawn = (page: FixturePage) => page.raw.evaluate(() => document.getElementById('piece')!.innerHTML.replace(/ data-face="\d+"|<!--.*?-->/g, ''));
+			const direct = await open({ layout, details, statuses: steps });
+			const wanted = await drawn(direct);
+			await direct.close();
+			const page = await open({ layout, details, statuses: '' });
+			const errors: string[] = [];
+			page.raw.on('pageerror', (error) => errors.push(error.message));
+			try {
+				const moves = async (statuses: string) => {
+					await page.raw.evaluate((next) => (window as unknown as { __go: (next: string) => void }).__go(next), statuses).catch((error) => errors.push(String(error)));
+					return page.raw.evaluate(() => document.getAnimations().filter((one) => one.effect!.getTiming().iterations !== Infinity).length);
+				};
+				for (const when of ['its steps arrive', 'they come back']) {
+					expect(await moves(steps), `${layout}: ${when}`).toBe(0);
+					expect(errors, `${layout}: ${when}`).toEqual([]);
+					expect(await drawn(page), `${layout}: ${when}`).toBe(wanted);
+					await moves('');
+					expect(errors, `${layout}: they leave`).toEqual([]);
+					expect(await page.raw.evaluate(() => document.querySelectorAll('#piece *').length), `${layout}: they leave`).toBe(0);
+				}
+				// All of them done from the start: green is there, it does not run through them
+				expect(await moves('done,done,done,done'), `${layout}: done`).toBe(0);
+				expect((await read(page)).map((one) => one.line), `${layout}: done`).toEqual(['success', 'success', 'success', layout === 'vertical' ? undefined : 'success']);
+			} finally {
+				await page.close();
+			}
+		}
+	});
+
 	it('changes with no movement at all with reduced motion', async () => {
 		for (const layout of ['vertical', 'horizontal', 'compact']) {
 			const page = await openFixture('StepsFixture', { width: 390, theme: behaviorThemes[0], reducedMotion: true, props: { layout, details: 'Lunes|Dos días||' } });

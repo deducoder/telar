@@ -98,12 +98,13 @@
 		const now = `${layout} ${steps.length}`;
 		const done = ended;
 		untrack(() => {
-			if (!root) return;
-			ending = done && now === form && (ending || !wasEnded);
+			// With nothing drawn there is nothing to change from: the steps that arrive are in their place at once
+			const same = !!root && now === form;
+			ending = done && same && (ending || !wasEnded);
 			wasEnded = done;
-			places = now === form ? next.map((one, i) => turnInto(places[i], one)) : still(next);
+			places = same ? next.map((one, i) => turnInto(places[i], one)) : still(next);
 			form = now;
-			change++;
+			if (root) change++;
 		});
 	});
 

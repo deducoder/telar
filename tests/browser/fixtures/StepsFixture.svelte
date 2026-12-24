@@ -6,7 +6,8 @@
 
 	// svelte-ignore state_referenced_locally
 	let now = $state(statuses);
-	const steps = $derived(now.split(',').map((status, i) => ({ name: names.split('|')[i], detail: details.split('|')[i] || undefined, status: status as Status })));
+	// No statuses is a process with no steps yet, as while its data loads
+	const steps = $derived((now ? now.split(',') : []).map((status, i) => ({ name: names.split('|')[i], detail: details.split('|')[i] || undefined, status: status as Status })));
 	let turn = $state(0);
 	// Mounts another one, as a page that opens with the process at that point
 	(window as unknown as { __mount: (next: string) => void }).__mount = (next) => {
