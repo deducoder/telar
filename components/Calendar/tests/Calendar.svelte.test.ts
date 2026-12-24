@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 function draw(props: Record<string, unknown> = {}) {
-	const state = $state<Record<string, unknown>>({ value: '2026-12-22', locale: 'es-MX', yearsLabel: 'Elegir año', min: undefined, max: undefined, ...props });
+	const state = $state<Record<string, unknown>>({ value: '2026-12-22', locale: 'es-MX', yearsLabel: 'Elegir año', prevLabel: (step: string) => `Antes ${step}`, nextLabel: (step: string) => `Después ${step}`, min: undefined, max: undefined, ...props });
 	mounted = mount(Calendar as never, { target: document.body, props: state as never });
 	flushSync();
 	return state;
@@ -154,5 +154,45 @@ describe('the title of a Calendar', () => {
 		expect(document.activeElement!.textContent).toBe('Diciembre');
 		press(cell('Diciembre'));
 		expect(document.activeElement).toBe(day('2028-12-22'));
+	});
+});
+
+describe('the arrows of a Calendar', () => {
+	const arrow = (side: 'Antes' | 'Después') => document.querySelector<HTMLButtonElement>(`button[aria-label^="${side} "]`)!;
+	const names = () => (['Antes', 'Después'] as const).map((side) => arrow(side).getAttribute('aria-label'));
+
+	it('move what the title says: a month, a year or 20 years', () => {
+		draw();
+		expect(names()).toEqual(['Antes month', 'Después month']);
+		press(arrow('Después'));
+		expect(title()).toBe('Enero 2027');
+		press(arrow('Antes'));
+		press(arrow('Antes'));
+		expect(title()).toBe('Noviembre 2026');
+		press(heading());
+		expect(names()).toEqual(['Antes years', 'Después years']);
+		press(arrow('Antes'));
+		expect(title()).toBe('2000 – 2019');
+		press(arrow('Después'));
+		press(cell('2030'));
+		expect(names()).toEqual(['Antes year', 'Después year']);
+		press(arrow('Después'));
+		expect(title()).toBe('2031');
+		press(heading());
+		expect(title()).toBe('Noviembre 2026');
+	});
+
+	it('go as far as there is something to choose, and keep the focus when there is no more', () => {
+		draw({ value: '2026-12-22', min: '2026-11-25', max: '2027-01-05' });
+		arrow('Antes').focus();
+		press(arrow('Antes'));
+		expect(title()).toBe('Noviembre 2026');
+		expect(days().filter((one) => one.tabIndex === 0)).toEqual([day('2026-11-25')]);
+		expect([arrow('Antes').getAttribute('aria-disabled'), arrow('Después').getAttribute('aria-disabled')]).toEqual(['true', null]);
+		press(arrow('Antes'));
+		expect(title()).toBe('Noviembre 2026');
+		expect(document.activeElement).toBe(arrow('Antes'));
+		press(heading());
+		expect([arrow('Antes').getAttribute('aria-disabled'), arrow('Después').getAttribute('aria-disabled')]).toEqual(['true', 'true']);
 	});
 });

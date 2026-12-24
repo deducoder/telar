@@ -28,6 +28,9 @@ interface Props {
     locale?: string;
     /** What touching the month of the calendar does, for a screen reader. */
     yearsLabel?: string;
+    /** The names of the arrows of the calendar, from what they move: a month, a year or 20 years. */
+    prevLabel?: (step: 'month' | 'year' | 'years') => string;
+    nextLabel?: (step: 'month' | 'year' | 'years') => string;
 }
 declare const DatePicker: import("svelte").Component<Props, {}, "value">;
 type DatePicker = ReturnType<typeof DatePicker>;

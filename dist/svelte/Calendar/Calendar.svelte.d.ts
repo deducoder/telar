@@ -1,3 +1,5 @@
+/** What an arrow moves: what the title says. */
+export type Step = 'month' | 'year' | 'years';
 import '../shared/hold.js';
 interface Props {
     /** The day that is chosen, as `YYYY-MM-DD`. */
@@ -9,6 +11,9 @@ interface Props {
     locale: string;
     /** What touching the title does, for a screen reader. */
     yearsLabel: string;
+    /** The names of the arrows, from what they move: a month, a year or 20 years. */
+    prevLabel: (step: Step) => string;
+    nextLabel: (step: Step) => string;
     /** A day was touched, also one of the months next to the one that is seen. */
     onpick?: (day: string) => void;
 }

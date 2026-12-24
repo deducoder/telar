@@ -1,3 +1,8 @@
+<script module lang="ts">
+	/** What an arrow moves: what the title says. */
+	export type Step = 'month' | 'year' | 'years';
+</script>
+
 <script lang="ts">
 	import { flushSync } from 'svelte';
 	import '../shared/hold.js';
@@ -13,12 +18,17 @@
 		locale: string;
 		/** What touching the title does, for a screen reader. */
 		yearsLabel: string;
+		/** The names of the arrows, from what they move: a month, a year or 20 years. */
+		prevLabel: (step: Step) => string;
+		nextLabel: (step: Step) => string;
 		/** A day was touched, also one of the months next to the one that is seen. */
 		onpick?: (day: string) => void;
 	}
 
-	let { value, min, max, locale, yearsLabel, onpick }: Props = $props();
+	let { value, min, max, locale, yearsLabel, prevLabel, nextLabel, onpick }: Props = $props();
 
+	const LEFT = 'M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z';
+	const RIGHT = 'M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z';
 	const DOWN = 'M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z';
 
 	const chosen = $derived(readDay(value));
@@ -67,6 +77,18 @@
 		go({ view: 'years', at: seen.at });
 	}
 
+	const STEPS: Record<Seen['view'], { step: Step; months: number }> = { days: { step: 'month', months: 1 }, months: { step: 'year', months: 12 }, years: { step: 'years', months: YEARS * 12 } };
+	const step = $derived(STEPS[seen.view].step);
+	/** Whether there is a day to choose before or after what is seen. */
+	const more = $derived.by(() => {
+		if (seen.view === 'days') return { before: first < firstOfMonth(seen.at), after: last.slice(0, 7) > seen.at.slice(0, 7) };
+		if (seen.view === 'months') return { before: yearOf(first) < yearOf(seen.at), after: yearOf(last) > yearOf(seen.at) };
+		return { before: pageOf(first) < pageOf(seen.at), after: pageOf(last) > pageOf(seen.at) };
+	});
+	function move(side: 1 | -1) {
+		if (side < 0 ? more.before : more.after) go({ view: seen.view, at: near(side * STEPS[seen.view].months) });
+	}
+
 	const capital = (text: string) => text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 	const month = $derived(writer(locale, { month: 'long' }));
 	const full = $derived(writer(locale, { dateStyle: 'full' }));
@@ -101,6 +123,12 @@
 	const rows = (all: Choice[], wide: number) => Array.from({ length: all.length / wide }, (_, i) => all.slice(i * wide, (i + 1) * wide));
 </script>
 
+{#snippet arrow(on: boolean, label: string, icon: string, side: 1 | -1)}
+	<button type="button" class={['t-iconbtn t-iconbtn--plain', !on && 'is-disabled']} aria-label={label} aria-disabled={on ? undefined : 'true'} onclick={() => move(side)}>
+		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={icon} /></svg>
+	</button>
+{/snippet}
+
 {#snippet choices(all: Choice[], wide: number, name: string, next: Seen['view'])}
 	<div class={['t-cal-choices', wide === 3 && 't-cal-choices--months']} role="grid" aria-label={name}>
 		{#each rows(all, wide) as row, i (i)}
@@ -123,9 +151,11 @@
 {/snippet}
 
 <div class="t-cal-head">
+	{@render arrow(more.before, prevLabel(step), LEFT, -1)}
 	<button type="button" class="t-cal-title" aria-expanded={seen.view !== 'days'} aria-label={seen.view === 'days' ? `${title}, ${yearsLabel}` : undefined} onclick={turn}>
 		<span class="t-cal-name"><span aria-live="polite">{title}</span><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={DOWN} /></svg></span>
 	</button>
+	{@render arrow(more.after, nextLabel(step), RIGHT, 1)}
 </div>
 <div class="t-cal-body" bind:this={body}>
 	{#if seen.view === 'years'}

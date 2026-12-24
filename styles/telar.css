@@ -1486,7 +1486,7 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-cal{box-sizing:border-box;scroll-margin:16px;width:min(340px,calc(100vw - 32px));padding:8px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface-raised);box-shadow:var(--elevation);color:var(--text);overflow:hidden}
 /* The room it keeps under it when it is the last thing of the page or of its sheet, so it can be brought into view */
 .t-menu-wrap:has(>.t-cal)::after{content:"";position:absolute;inset:100% 0 -24px;pointer-events:none}
-.t-cal-head{display:flex;align-items:center;justify-content:center;height:44px}
+.t-cal-head{display:flex;align-items:center;justify-content:space-between;height:44px}
 .t-cal-title{min-height:44px;padding:0 8px 0 14px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text);font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out),scale var(--motion-fast) var(--ease-out)}
 .t-cal-title.is-hover{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-cal-title:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
 .t-cal-title:is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent);scale:.97}

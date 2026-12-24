@@ -11,6 +11,8 @@ Base de los campos de fecha: un mes con su título, sus flechas y sus días. La 
 | `max` | `string` | | el último día que se puede elegir |
 | `locale` | `string` | obligatorio | el idioma de los nombres de los meses y los días |
 | `yearsLabel` | `string` | obligatorio | lo que hace el título al tocarlo, para un lector de pantalla |
+| `prevLabel` | `(step: 'month' \| 'year' \| 'years') => string` | obligatorio | el nombre de la flecha izquierda, según lo que mueve |
+| `nextLabel` | `(step: 'month' \| 'year' \| 'years') => string` | obligatorio | el nombre de la flecha derecha |
 
 ## Events
 
@@ -27,5 +29,5 @@ Base de los campos de fecha: un mes con su título, sus flechas y sus días. La 
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Calendar.svelte.test.ts` | las seis semanas de un mes, desde el lunes, cómo se lee cada día cuáles no se pueden elegir, y cómo se llega a otro año desde el título (jsdom) |
+| `tests/Calendar.svelte.test.ts` | las seis semanas de un mes, desde el lunes, cómo se lee cada día cuáles no se pueden elegir, y cómo se llega a otro año desde el título y con las flechas (jsdom) |
 | `tests/Calendar.browser.test.ts` | el gris de los días del mes de al lado y las medidas |

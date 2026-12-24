@@ -208,7 +208,7 @@ describe('README says how to import each component and which texts the product p
 	it('says that what is read comes from the product, and names the only components that bring a text by default', () => {
 		expect(components).not.toMatch(/ningún componente trae texto propio/i);
 		expect(components).toContain('Lo que se lee llega del producto por una prop o un snippet');
-		expect(components).toContain('Solo cinco traen algún texto por omisión, en español, que el producto puede cambiar: `DatePicker` (`placeholder` y `yearsLabel`), `Field` (`clearLabel`, `showLabel` y `hideLabel`), `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`) y `Stepper` (`removeLabel`).');
+		expect(components).toContain('Solo cinco traen algún texto por omisión, en español, que el producto puede cambiar: `DatePicker` (`placeholder`, `yearsLabel`, `prevLabel` y `nextLabel`), `Field` (`clearLabel`, `showLabel` y `hideLabel`), `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`) y `Stepper` (`removeLabel`).');
 	});
 
 	it('explains the CodeBlock: its tabs, its syntax tokens, the copy of the chosen tab and the 2 s of "Copiado"', () => {

@@ -23,6 +23,8 @@ El campo para elegir un solo día: en un teléfono con el calendario del disposi
 | `placeholder` | `string` | `'Elige un día'` | lo que dice el campo sin un día |
 | `locale` | `string` | `'es-MX'` | el idioma de los nombres de los meses y los días |
 | `yearsLabel` | `string` | `'Elegir año'` | lo que hace el nombre del mes al tocarlo, para un lector de pantalla |
+| `prevLabel` | `(step: 'month' \| 'year' \| 'years') => string` | `'Mes anterior'`, `'Año anterior'` o `'20 años antes'` | el nombre de la flecha izquierda, según lo que mueve |
+| `nextLabel` | `(step: 'month' \| 'year' \| 'years') => string` | `'Mes siguiente'`, `'Año siguiente'` o `'20 años después'` | el nombre de la flecha derecha |
 
 ## Internal pieces
 
