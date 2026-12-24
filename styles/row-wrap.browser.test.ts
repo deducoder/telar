@@ -1,82 +1,40 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture, behaviorThemes } from '../tests/browser/harness';
+import FITS from './row-wrap.boxes.json';
 
 afterAll(closeHarness);
 
-/** The height of each case and the top and height of each of its parts. */
-const boxes = (ids: string[]) =>
+/** The height of each case and the left, top, width and height of each of its parts, its symbols among them. */
+const boxes = () =>
 	Object.fromEntries(
-		ids.map((id) => {
-			const host = document.querySelector(`#${id}`)!;
-			const top = host.getBoundingClientRect().top;
-			const parts = [...host.querySelectorAll('span, small, b, label, button, legend, p, input')].map((part) => {
+		[...document.querySelectorAll('.telar > div')].map((host) => {
+			const at = host.getBoundingClientRect();
+			const parts = [...host.querySelectorAll('span, small, b, label, button, legend, p, input, svg')].map((part) => {
 				const box = part.getBoundingClientRect();
-				return [Math.round(box.top - top), Math.round(box.height)];
+				return [box.left - at.left, box.top - at.top, box.width, box.height].map(Math.round);
 			});
-			return [host.id, [Math.round(host.getBoundingClientRect().height), ...parts]];
+			return [host.id, [[Math.round(at.height)], ...parts]];
 		})
 	);
 
-/** A control beside a text, which the text must give way to: its width and what its own text would take. */
-const beside = () =>
-	['#label-row button', '#count .t-field-foot > .t-help'].map((selector) => {
-		const control = document.querySelector<HTMLElement>(selector)!;
-		const width = control.getBoundingClientRect().width;
-		control.style.width = 'max-content';
-		const natural = control.getBoundingClientRect().width;
-		control.style.width = '';
-		return Math.round(width - natural);
-	});
-
-/** A row, a data row, a line or a field where everything fits: the same at both widths but for the ones named. */
-const FITS = {
-	one: [52, [14, 24]],
-	two: [72, [15, 42], [39, 18]],
-	text: [52],
-	photo: [72, [12, 48], [15, 42], [39, 18]],
-	open: [72, [15, 42], [39, 18]],
-	dl: [64, [20, 24], [20, 24]],
-	'dl-two': [84, [8, 68], [20, 44], [20, 24], [46, 18]],
-	label: [80, [0, 20], [1, 18], [28, 52]],
-	'label-row': [84, [0, 20], [-8, 36], [32, 52]],
-	count: [106, [0, 20], [28, 52], [88, 18], [88, 18]],
-	error: [106, [0, 20], [28, 52], [88, 18]],
-	center: [18, [0, 18]],
-	legend: [56, [0, 26], [38, 18]],
-	rep: [14, [-4, 18]],
-	fill: [52, [14, 24], [14, 24]],
-	plain: [52, [14, 24], [17, 18]],
-	'small-fill': [73, [12, 49], [36, 25], [36, 24]],
-	'small-plain': [72, [15, 42], [39, 18], [39, 18]],
-	'small-date': [72, [15, 42], [39, 18], [39, 18], [39, 18]],
-	'small-text': [72, [15, 42], [39, 18], [39, 18]],
-	'small-word': [72, [15, 42], [39, 18], [39, 18]]
-};
-
-/** What takes more lines in a narrow screen, beside its status. */
-const AT = {
-	390: {
-		'fill-link': [72, [15, 42], [39, 18], [24, 24]],
-		'dl-fill': [64, [20, 24], [20, 24]],
-		'dl-plain': [84, [20, 44], [20, 24], [46, 18], [33, 18]],
-		line: [64, [8, 48], [20, 24], [20, 24], [22, 20]]
-	},
-	320: {
-		'fill-link': [90, [12, 66], [60, 18], [33, 24]],
-		'dl-fill': [88, [20, 48], [32, 24]],
-		'dl-plain': [108, [20, 68], [20, 48], [70, 18], [45, 18]],
-		line: [88, [8, 72], [20, 48], [32, 24], [34, 20]]
-	}
-};
+/** The statuses that are cut, by the id of their case. */
+const cut = () =>
+	[...document.querySelectorAll('.telar > div')].filter((host) => [...host.querySelectorAll('.t-badge')].some((badge) => getComputedStyle(badge).textOverflow === 'ellipsis' && badge.scrollWidth > badge.clientWidth)).map((host) => host.id);
 
 for (const theme of behaviorThemes) {
 	describe(`a row or a field whose text fits (${theme})`, () => {
-		it.each([390, 320] as const)('keeps its boxes at %i', async (width) => {
-			const page = await openFixture('RowWrapFixture', { theme, width, height: 3000 });
+		it.each([390, 320] as const)('keeps its boxes at %i, and no status of it is cut', async (width) => {
+			const page = await openFixture('RowWrapFixture', { theme, width, height: 4000 });
 			try {
-				const expected = { ...FITS, ...AT[width] };
-				expect(await page.raw.evaluate(boxes, Object.keys(expected))).toEqual(expected);
-				expect(await page.raw.evaluate(beside)).toEqual([0, 0]);
+				await page.raw.evaluate(() => document.fonts.ready);
+				const found: Record<string, number[][]> = await page.raw.evaluate(boxes);
+				expect(Object.keys(found)).toEqual(Object.keys(FITS[width]));
+				// WebKit draws a text a pixel wider or narrower than Chromium
+				const moved = Object.entries(FITS[width] as Record<string, number[][]>).flatMap(([id, parts]) =>
+					parts.length === found[id].length && parts.every((part, at) => part.every((one, side) => Math.abs(one - found[id][at][side]) <= 1)) ? [] : [{ id, was: parts, is: found[id] }]
+				);
+				expect(moved).toEqual([]);
+				expect(await page.raw.evaluate(cut)).toEqual([]);
 			} finally {
 				await page.close();
 			}
@@ -132,13 +90,30 @@ for (const theme of behaviorThemes) {
 			expect(await long(width, theme, ['label', 'label-row', 'count', 'error', 'center', 'legend', 'rep'])).toEqual({ past: [], page: width });
 		});
 
-		it.each([390, 320])('gives way to the button beside a name and to the count beside a help at %i', async (width) => {
-			const page = await openFixture('RowWrapFixture', { theme, width, height: 3000, props: { long: '1' } });
-			try {
-				expect(await page.raw.evaluate(beside)).toEqual([0, 0]);
-			} finally {
-				await page.close();
+		it.each([390, 320])('keeps the button beside a name and the count beside a help at %i, and the text gives way', async (width) => {
+			const found = [];
+			for (const props of [{}, { long: '1' }] as Record<string, string>[]) {
+				const page = await openFixture('RowWrapFixture', { theme, width, height: 4000, props });
+				try {
+					found.push(
+						await page.raw.evaluate(() =>
+							[
+								['#label-row .t-label', '#label-row button'],
+								['#count [role=status] > .t-help', '#count .t-field-foot > .t-help']
+							].map(([text, control]) => {
+								const field = document.querySelector(control)!.closest('.t-field')!.getBoundingClientRect();
+								const box = document.querySelector(control)!.getBoundingClientRect();
+								const beside = document.querySelector(text)!.getBoundingClientRect();
+								return { width: Math.round(box.width), past: Math.max(0, Math.round(box.right - field.right)), over: Math.max(0, Math.round(beside.right - box.left)) };
+							})
+						)
+					);
+				} finally {
+					await page.close();
+				}
 			}
+			const [short, long] = found;
+			expect(long).toEqual(short.map((one) => ({ width: one.width, past: 0, over: 0 })));
 		});
 	});
 }
@@ -146,7 +121,7 @@ for (const theme of behaviorThemes) {
 /** A status at the side of a name: its box, what parts them, whether the name keeps its words whole and whether the status is cut. */
 const status = (id: string) => {
 	const host = document.querySelector(`#${id} :is(.t-row, .t-dl-row, .t-line)`)!;
-	const name = host.querySelector<HTMLElement>(':scope > span:not([class])')!;
+	const name = host.querySelector<HTMLElement>(':scope > span:not([class]), :scope > .t-row-open')!;
 	const badge = host.querySelector<HTMLElement>(':scope > .t-badge')!;
 	// Every word of the name is painted in one line
 	const walker = document.createTreeWalker(name, NodeFilter.SHOW_TEXT);
@@ -366,6 +341,88 @@ for (const theme of behaviorThemes) {
 			try {
 				expect(await page.raw.evaluate(dated, 'dl-small-date')).toEqual({ after: true, first: true });
 				expect(await page.raw.evaluate(out, ['dl-small-date', 'dl-small-plain', 'dl-small-fill'])).toEqual({ past: [], page: width });
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
+
+/** Where the symbol of the status of a case sits in it. */
+const symbol = (id: string) => {
+	const badge = document.querySelector(`#${id} .t-badge`)!;
+	const box = badge.getBoundingClientRect();
+	const drawing = badge.querySelector('.t-ico')!.getBoundingClientRect();
+	return { symbol: [Math.round(drawing.left - box.left), Math.round(drawing.top - box.top)], height: box.height };
+};
+
+for (const theme of behaviorThemes) {
+	describe(`a long status or a long word in the other places of a row (${theme})`, () => {
+		it.each([390, 320])('keeps the symbol of a status with fill in its place at %i in a second line', async (width) => {
+			const page = await openFixture('RowWrapFixture', { theme, width, height: 4000, props: { long: '1' } });
+			try {
+				for (const id of ['small-fill', 'fill-date', 'dl-small-fill', 'line-small-fill']) expect(await page.raw.evaluate(symbol, id), id).toEqual({ symbol: [7, 4], height: 24 });
+				expect(await page.raw.evaluate(out, ['small-fill', 'dl-small-fill', 'line-small-fill'])).toEqual({ past: [], page: width });
+			} finally {
+				await page.close();
+			}
+		});
+
+		it.each([390, 320])('keeps the symbol of a status without fill by its first line at %i, wherever it is', async (width) => {
+			const page = await openFixture('RowWrapFixture', { theme, width, height: 4000, props: { long: '1' } });
+			try {
+				const ids = ['plain', 'dl-plain', 'line-plain', 'small-plain', 'small-date', 'dl-small-plain', 'dl-small-date', 'line-small-plain'];
+				for (const id of ids) {
+					const found = await page.raw.evaluate(symbol, id);
+					expect(found.symbol, id).toEqual([0, 1]);
+					expect(found.height, id).toBeGreaterThanOrEqual(36);
+				}
+				expect(await page.raw.evaluate(out, ids)).toEqual({ past: [], page: width });
+			} finally {
+				await page.close();
+			}
+		});
+
+		it.each([390, 320])('leaves the name of a row that opens its words at %i, and cuts the status', async (width) => {
+			const page = await openFixture('RowWrapFixture', { theme, width, height: 4000, props: { long: '1' } });
+			try {
+				const { parted, cut, apart } = await page.raw.evaluate(status, 'open-fill');
+				expect({ parted, cut, apart }).toEqual({ parted: 0, cut: true, apart: 12 });
+				expect(await page.raw.evaluate(out, ['open-fill'])).toEqual({ past: [], page: width });
+			} finally {
+				await page.close();
+			}
+		});
+
+		it.each([390, 320])('breaks a long word in the foot of a field with no name at %i', async (width) => {
+			const page = await openFixture('RowWrapFixture', { theme, width, height: 4000, props: { long: '1' } });
+			try {
+				expect(await page.raw.evaluate(out, ['foot'])).toEqual({ past: [], page: width });
+			} finally {
+				await page.close();
+			}
+		});
+	});
+
+	describe(`a name with a very long word beside a long status (${theme})`, () => {
+		// 128 of it, or, in a screen too narrow for that, what leaves the rest of the row its room
+		it.each([
+			{ width: 390, floor: 128 },
+			{ width: 320, floor: 108 }
+		])('keeps $floor of it at $width, and the status is cut', async ({ width, floor }) => {
+			const page = await openFixture('RowWrapFixture', { theme, width, height: 4000, props: { long: '1' } });
+			try {
+				const found: Record<string, unknown> = {};
+				for (const id of ['word-fill', 'word-dl', 'word-line']) {
+					found[id] = await page.raw.evaluate((id) => {
+						const name = document.querySelector(`#${id} :is(.t-row, .t-dl-row, .t-line) > span:not([class])`)!;
+						const badge = document.querySelector(`#${id} .t-badge`)!;
+						return { name: Math.round(name.getBoundingClientRect().width), cut: badge.scrollWidth > badge.clientWidth };
+					}, id);
+				}
+				const one = { name: floor, cut: true };
+				expect(found).toEqual({ 'word-fill': one, 'word-dl': one, 'word-line': one });
+				expect(await page.raw.evaluate(out, ['word-fill', 'word-dl', 'word-line'])).toEqual({ past: [], page: width });
 			} finally {
 				await page.close();
 			}
