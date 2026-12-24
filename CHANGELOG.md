@@ -300,6 +300,27 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `StampCard`: se quita en v0.16.0, con sus clases `t-code--card`, `t-code-head`, `t-code-logo`, `t-stamps`, `t-stamp` y `t-stamp--gift`. Nada la reemplaza: cópiala a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo. También usa `t-code`, que se quita con `CodeDisplay`.
 - `WalletButton`: se quita en v0.16.0, con su clase `t-wallet`. Nada la reemplaza: cópiala a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `PubHead`: se quita en v0.16.0, con su clase `t-pubhead`. Nada la reemplaza: cópiala a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `t-row--sell`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-row-b`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-row-n`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-row-tags`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-row-price`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-thumb-empty`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card--sell`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card-ph`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card-tag`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card-foot-sell`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card-desc`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card-price`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card--wide`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card-plate`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card--side`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card--side-sm`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card-b`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-cardgrid`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-detail-price`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-qrgrid`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-qrtile`: usa `QrCode` en lugar de escribirla a mano; se quita en v0.16.0. `QrCode` la sigue dibujando y su CSS no cambia.
 
 ## v0.14.0
 
