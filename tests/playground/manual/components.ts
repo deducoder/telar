@@ -35,6 +35,7 @@ export const boards: Board[] = [
 export const offCanvas: Board[] = [
 	{ board: 'Command palette', path: 'components/command-palette' },
 	{ board: 'Field', path: 'components/field' },
+	{ board: 'DatePicker', path: 'components/date-picker' },
 	{ board: 'Badges', path: 'components/badges' },
 	{ board: 'Menus and dialogs', path: 'components/menus-and-dialogs' }
 ];
