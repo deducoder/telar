@@ -279,6 +279,7 @@ export const motionFamilies: MotionFamily[] = [
 			{ name: 'Menú al mantener', piece: 'HoldMenu', moments: ['Toque'] },
 			{ name: 'Fecha', piece: 'DatePicker', moments: ['Toque'], note: 'Su calendario llega como un menú.' },
 			{ name: 'Hora', piece: 'TimePicker', moments: ['Toque', 'Arrastre'], note: 'Su panel llega como un menú. Sus columnas se deslizan con el desplazamiento del dispositivo, sin tokens.' },
+			{ name: 'Lista de un campo', piece: 'Autocomplete', moments: ['Toque'], note: 'Llega como un menú. Cuando cambian sus opciones, la orilla de abajo va a su nuevo lugar en el tiempo de --motion-base; las opciones cambian sin animación.' },
 			{ name: 'Diálogo', piece: 'Dialog', moments: ['Toque'] },
 			{ name: 'Paleta de comandos', piece: 'CommandPalette', moments: ['Toque'] },
 			{ name: 'Hoja', piece: 'Sheet', moments: ['Toque', 'Arrastre'], note: 'Sus secciones cambian con los patrones de abajo.' },

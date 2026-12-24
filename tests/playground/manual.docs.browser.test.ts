@@ -92,7 +92,7 @@ for (const theme of behaviorThemes) {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme });
 			try {
 				expect(await texts(page, '[data-which] th')).toEqual(['Need', 'Use']);
-				expect(await page.raw.locator('[data-which] tbody tr').count()).toBe(12);
+				expect(await page.raw.locator('[data-which] tbody tr').count()).toBe(13);
 				expect((await texts(page, '[data-which] tbody tr'))[0].replace(/\s+/g, '')).toBe('Prender o apagar algo que aplica ya Switch'.replace(/\s+/g, ''));
 				// Segmented chooses a view and Tabs changes the content: the table tells them apart, one row each
 				const uses = await page.raw.locator('[data-which] tbody tr').evaluateAll((all) => all.map((row) => [...row.children].map((cell) => cell.textContent!.trim())));

@@ -51,6 +51,6 @@ export const docs: Docs = {
 			]
 		},
 	],
-	which: { head: ["Need", "Use"], rows: [["Elegir una opción de una lista en un formulario", "Choice"], ["Elegir varias opciones de una lista en un formulario", "Choice con multiple"], ["Aceptar una sola cosa, como unos términos", "Checkbox"], ["Prender o apagar algo que aplica ya", "Switch"], ["Cambiar entre dos a cuatro opciones cortas", "OptionGroup"]] },
+	which: { head: ["Need", "Use"], rows: [["Elegir una opción de una lista en un formulario", "Choice"], ["Elegir varias opciones de una lista en un formulario", "Choice con multiple"], ["Encontrar una opción entre decenas o cientos", "Autocomplete"], ["Aceptar una sola cosa, como unos términos", "Checkbox"], ["Prender o apagar algo que aplica ya", "Switch"], ["Cambiar entre dos a cuatro opciones cortas", "OptionGroup"]] },
 	rules: ["Lo elegido espera a Guardar. Si aplica al tocarlo, es Switch.", "Una opción que no se puede elegir se queda a la vista, apagada, y su segunda línea dice por qué.", "Nada va a la derecha de una opción más que su círculo o su cuadro: un precio o un plazo va en la segunda línea.", "Pon primero la opción que más se elige."]
 };
