@@ -1504,9 +1504,14 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-cal-body button.is-out{color:var(--text-muted)}
 .t-cal-body button.is-hover>span{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-cal-body button:hover>span{background:color-mix(in srgb,var(--text) 6%,transparent)}}
 .t-cal-body button:is(:active,.is-active)>span{background:color-mix(in srgb,var(--text) 12%,transparent)}
-/* The years, 4 by 5, and the months, 3 by 4, fill the place of the six weeks */
+/* The years, 4 by 5, and the months, 3 by 4, fill the place of the six weeks. Every button of one of them measures the same: 64 a year,
+   and a month its column but 4 at each side, or all of it when the longest name needs it, as in a window of 320 */
+.t-cal-choices{display:grid;grid-auto-rows:minmax(0,1fr);height:100%}
 .t-cal-choices>[role="row"]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .t-cal-choices--months>[role="row"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.t-cal-choices button{height:100%}
+.t-cal-choices button>span{width:64px;height:40px;aspect-ratio:auto}
+.t-cal-choices--months button>span{width:max(calc(100% - 8px),min(100%,92px))}
 /* What is out of min and max stays in its place, faint, and answers nothing */
 .t-cal-body button[aria-disabled="true"]{color:var(--text-muted);opacity:.5;cursor:default}
 .t-cal-body button[aria-disabled="true"]:not(.is-on)>span{background:none}
