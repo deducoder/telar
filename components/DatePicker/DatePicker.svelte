@@ -163,6 +163,12 @@
 
 	/** The field was left, or its form was sent. */
 	let left = $state(false);
+	/** It was off at that moment, also for the group it is in: nobody could correct its day. */
+	let off = $state(false);
+	function check() {
+		left = true;
+		off = !!input?.matches(':disabled');
+	}
 	const problem = $derived.by((): 'min' | 'max' | undefined => {
 		// What nobody can change does not keep the form either
 		if (disabled || !day) return undefined;
@@ -172,7 +178,8 @@
 	});
 	/** What the browser says of a required day that is missing: its bubble would point to a field that is not seen. */
 	let missing = $state<string>();
-	const wrong = $derived(!left && !submitted ? undefined : problem ? invalidText?.(problem) || true : error || (day ? undefined : missing));
+	const said = $derived(submitted || (left && !off) ? problem : undefined);
+	const wrong = $derived(said ? invalidText?.(said) || true : left || submitted ? error || (day ? undefined : missing) : undefined);
 
 	// Its form is not sent with a day it cannot take
 	$effect(() => {
@@ -194,7 +201,7 @@
 		if (!input) return;
 		const tried = !!tries?.now();
 		const writing = isWriting(input);
-		if (tried || !writing || !input.matches(':focus')) left = true;
+		if (tried || !writing || !input.matches(':focus')) check();
 		// The field of the device says on its own that it is empty
 		if (!problem && !own) return;
 		event.preventDefault();
@@ -211,7 +218,7 @@
 	$effect(() => {
 		const control = own ? button : input;
 		if (!control) return;
-		const mine = (leaving = onLeft(control, () => (left = true)));
+		const mine = (leaving = onLeft(control, check));
 		return () => mine.stop();
 	});
 
@@ -221,7 +228,7 @@
 		left = false;
 		missing = undefined;
 	}
-	$effect(() => onForm(input, { sent: () => (left = true), reset: fresh }));
+	$effect(() => onForm(input, { sent: check, reset: fresh }));
 
 	/** The last day this field gave: any other one was put by the product. */
 	let picked = untrack(() => value);

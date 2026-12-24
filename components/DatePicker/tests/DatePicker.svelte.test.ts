@@ -212,3 +212,15 @@ describe('the button that empties a DatePicker', () => {
 		expect(document.activeElement).toBe(button());
 	});
 });
+
+describe('a DatePicker in a group that is off', () => {
+	it('says nothing wrong of its day when the form is sent, as Field does', () => {
+		const form = document.createElement('form');
+		form.innerHTML = '<fieldset disabled></fieldset>';
+		document.body.append(form);
+		draw({ id: 'day', min: '2027-01-01', value: '2026-01-01', invalidText: () => 'Muy pronto.' }, DatePicker, form.firstElementChild!);
+		form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+		flushSync();
+		expect([status(), button().classList.contains('is-error')]).toEqual(['', false]);
+	});
+});
