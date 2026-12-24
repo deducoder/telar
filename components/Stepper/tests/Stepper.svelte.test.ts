@@ -344,3 +344,107 @@ describe('Stepper by a step or through a list of values', () => {
 		expect(state.value).toBe(7);
 	});
 });
+
+describe('Stepper with the parts of a Field', () => {
+	/** A stepper whose props can change afterwards, as a product writes it. */
+	function draw(props: Record<string, unknown>) {
+		const state = $state<Record<string, unknown>>({ value: 2, min: 1, max: 10, decreaseLabel: 'Less', increaseLabel: 'More', ...props });
+		const bound = {};
+		for (const key of Object.keys(state)) Object.defineProperty(bound, key, { enumerable: true, get: () => state[key], set: (next) => (state[key] = next) });
+		mounted = mount(Stepper, { target: document.body, props: bound as never });
+		flushSync();
+		return state;
+	}
+	const text = (node: Element | null | undefined) => node?.textContent?.replace(/\s+/g, ' ').trim();
+	const answer = () => {
+		const help = document.querySelector('[role="status"] > .t-help');
+		return { says: text(help), tone: help?.className };
+	};
+	const read = (node: Element, name: string) => (node.getAttribute(name) ?? '').split(' ').filter(Boolean).map((id) => text(document.getElementById(id))).join(' ');
+	const control = () => document.querySelector('.t-stepper input') ?? stepper();
+	const press = (button: HTMLElement) => {
+		button.click();
+		flushSync();
+	};
+
+	it.each([['default'], ['field']])('draws its name over it, whether it can be left empty and its help under it, and a screen reader reads them, in the %s one', (variant) => {
+		draw({ variant, label: 'Personas', optional: 'opcional', help: 'Cuenta a los niños.' });
+		const name = document.querySelector('.t-field > .t-label')!;
+		expect(text(name)).toBe('Personas (opcional)');
+		expect(name.nextElementSibling).toBe(stepper());
+		expect(stepper().nextElementSibling!.contains(document.querySelector('[role="status"]'))).toBe(true);
+		expect(answer()).toEqual({ says: 'Cuenta a los niños.', tone: 't-help' });
+		expect(read(control(), 'aria-describedby')).toBe('Cuenta a los niños.');
+		if (variant === 'field') expect((control() as HTMLInputElement).labels![0]).toBe(name);
+		else expect([stepper().getAttribute('role'), read(stepper(), 'aria-labelledby')]).toEqual(['group', 'Personas (opcional)']);
+	});
+
+	it.each([['default'], ['field']])('says its answer at once in the place of the help, in the %s one: the error wins, then what it checks and then the success', (variant) => {
+		const state = draw({ variant, label: 'Personas', help: 'Cuenta a los niños.', error: 'Solo quedan 2 lugares.', checking: 'Buscando lugar…', success: 'Hay lugar.' });
+		expect(answer()).toEqual({ says: 'Solo quedan 2 lugares.', tone: 't-help t-help--error' });
+		expect(stepper().classList.contains('is-error')).toBe(true);
+		if (variant === 'field') expect(control().getAttribute('aria-invalid')).toBe('true');
+		state.error = undefined;
+		flushSync();
+		expect(answer()).toEqual({ says: 'Buscando lugar…', tone: 't-help t-help--info' });
+		expect(stepper().classList.contains('is-error')).toBe(false);
+		state.checking = undefined;
+		flushSync();
+		expect(answer()).toEqual({ says: 'Hay lugar.', tone: 't-help t-help--success' });
+		expect(stepper().classList.contains('is-ok')).toBe(true);
+		press(more());
+		expect(answer().says).toBe('Cuenta a los niños.');
+		expect(stepper().classList.contains('is-ok')).toBe(false);
+	});
+
+	it('drops the success when another number is typed', () => {
+		draw({ variant: 'field', label: 'Personas', success: 'Hay lugar.' });
+		expect(answer().says).toBe('Hay lugar.');
+		const input = control() as HTMLInputElement;
+		input.value = '3';
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		flushSync();
+		expect(answer().says).toBeUndefined();
+	});
+
+	it('says the range before the help: at the maximum as help, and out of it as an error', () => {
+		const state = draw({ variant: 'field', label: 'Personas', help: 'Cuenta a los niños.', rangeText: 'De 1 a 10.', error: undefined, value: 9 });
+		expect(answer().says).toBe('Cuenta a los niños.');
+		press(more());
+		expect(answer()).toEqual({ says: 'De 1 a 10.', tone: 't-help' });
+		const input = control() as HTMLInputElement;
+		input.value = '40';
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		input.dispatchEvent(new FocusEvent('blur'));
+		flushSync();
+		expect(answer()).toEqual({ says: 'De 1 a 10.', tone: 't-help t-help--error' });
+		state.error = 'Solo quedan 2 lugares.';
+		flushSync();
+		expect(answer().says).toBe('Solo quedan 2 lugares.');
+	});
+
+	it('only takes its name for a screen reader in the small one, which lives in a line, and shows its answer under it', () => {
+		draw({ variant: 'small', label: 'Extra de queso', error: 'Ya no hay.' });
+		expect([stepper().getAttribute('role'), stepper().getAttribute('aria-label')]).toEqual(['group', 'Extra de queso']);
+		expect(document.querySelector('.t-label')).toBeNull();
+		expect(answer()).toEqual({ says: 'Ya no hay.', tone: 't-help t-help--error' });
+	});
+
+	it('keeps the same buttons, with their focus, when an answer arrives and it has no name', () => {
+		const state = draw({ error: undefined });
+		more().focus();
+		const before = more();
+		state.error = 'Solo quedan 2 lugares.';
+		flushSync();
+		expect(more()).toBe(before);
+		expect(document.activeElement).toBe(before);
+		expect(answer().says).toBe('Solo quedan 2 lugares.');
+	});
+
+	it('is only its control without a name nor any part of a field', () => {
+		draw({});
+		expect(stepper().parentElement).toBe(document.body);
+		expect(stepper().hasAttribute('role')).toBe(false);
+		expect(document.querySelector('.t-field, .t-field-foot, [role="status"]')).toBeNull();
+	});
+});

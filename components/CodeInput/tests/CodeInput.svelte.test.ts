@@ -38,9 +38,12 @@ function enter(text: string) {
 }
 
 describe('CodeInput', () => {
-	it('is one labelled input over aria-hidden boxes, ready for the one-time code', () => {
+	it('is one input over aria-hidden boxes, named by the label over them, ready for the one-time code', () => {
 		render();
-		expect(input().getAttribute('aria-label')).toBe('Code');
+		const label = document.querySelector<HTMLLabelElement>('.t-field > label.t-label')!;
+		expect(label.textContent).toBe('Code');
+		expect(input().labels![0]).toBe(label);
+		expect(input().hasAttribute('aria-label')).toBe(false);
 		expect(input().getAttribute('autocomplete')).toBe('one-time-code');
 		expect(input().getAttribute('autocapitalize')).toBe('characters');
 		expect(input().maxLength).toBe(4);
@@ -144,6 +147,51 @@ describe('CodeInput', () => {
 		expect(input().getAttribute('inputmode')).toBe('numeric');
 		enter('12ab34');
 		expect(s.value).toBe('1234');
+	});
+});
+
+describe('CodeInput with the parts of a Field', () => {
+	/** A code whose props can change afterwards, as a product writes it. */
+	function draw(props: Record<string, unknown>) {
+		const state = $state<Record<string, unknown>>({ label: 'Código', value: '', error: undefined, checking: undefined, success: undefined, ...props });
+		const bound = {};
+		for (const key of Object.keys(state)) Object.defineProperty(bound, key, { enumerable: true, get: () => state[key], set: (next) => (state[key] = next) });
+		cmp = mount(CodeInput, { target: document.body, props: bound as never });
+		flushSync();
+		return state;
+	}
+	const text = (node: Element | null | undefined) => node?.textContent?.replace(/\s+/g, ' ').trim();
+	const answer = () => {
+		const help = document.querySelector('[role="status"] > .t-help');
+		return { says: text(help), tone: help?.className };
+	};
+	const code = () => document.querySelector('.t-code-input')!;
+
+	it('carries its help and whether it can be left empty, and reads the help after its name', () => {
+		draw({ help: 'Solo letras y números.', optional: 'opcional' });
+		expect(text(document.querySelector('label'))).toBe('Código (opcional)');
+		expect(answer()).toEqual({ says: 'Solo letras y números.', tone: 't-help' });
+		expect(text(document.getElementById(input().getAttribute('aria-describedby')!))).toBe('Solo letras y números.');
+	});
+
+	it('says its answer at once in the place of the help: the error wins, then what it checks and then the success', () => {
+		const state = draw({ help: 'Solo letras y números.', value: 'AB12', error: 'Ese código no existe.', checking: 'Revisando…', success: 'Tienes 10 %.' });
+		expect(answer()).toEqual({ says: 'Ese código no existe.', tone: 't-help t-help--error' });
+		expect([code().classList.contains('is-error'), input().getAttribute('aria-invalid')]).toEqual([true, 'true']);
+		state.error = undefined;
+		flushSync();
+		expect(answer()).toEqual({ says: 'Revisando…', tone: 't-help t-help--info' });
+		state.checking = undefined;
+		flushSync();
+		expect(answer()).toEqual({ says: 'Tienes 10 %.', tone: 't-help t-help--success' });
+		expect(code().classList.contains('is-ok')).toBe(true);
+	});
+
+	it('drops the success when the code changes', () => {
+		draw({ help: 'Solo letras y números.', value: 'AB12', success: 'Tienes 10 %.' });
+		enter('AB1');
+		expect(answer().says).toBe('Solo letras y números.');
+		expect(code().classList.contains('is-ok')).toBe(false);
 	});
 });
 

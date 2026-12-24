@@ -34,6 +34,7 @@ export const boards: Board[] = [
 /** The pages of components the canvas does not draw: their pieces name them as a board, and their page names none of the canvas. */
 export const offCanvas: Board[] = [
 	{ board: 'Command palette', path: 'components/command-palette' },
+	{ board: 'Field', path: 'components/field' },
 	{ board: 'Badges', path: 'components/badges' },
 	{ board: 'Menus and dialogs', path: 'components/menus-and-dialogs' }
 ];

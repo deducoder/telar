@@ -18,6 +18,23 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `telar-check` encuentra también los valores de un prop que se quitan, como `tone="ok"` en un `Notice` y `tone: 'ok'` en el mensaje de un `Toast`, con su archivo y su línea.
 - `t-notice--success` y `t-notice--danger`: los tonos de un aviso y de un toast que salió bien o que falló.
 - `t-notice--warning` en un toast (`t-toast`): pinta de aviso también su texto.
+- `t-help--info` y `t-help--success`: la ayuda de un campo que revisa y la de uno que ya se comprobó. `t-input is-ok` pinta su borde de éxito.
+- `t-ico--running` en el símbolo «En curso»: su arco gira mientras una pieza espera. Con menos movimiento se queda quieto.
+- `t-label-opt`: lo que dice que un campo es opcional, en gris junto a su nombre.
+- `Field`: el campo para todo lo que se escribe en una línea, con su nombre (`label`), su ayuda (`help`), si se puede dejar vacío (`optional`) y cuántos caracteres van (`count`). `value` se liga con `bind:value` y vacío es `null`.
+- `Field` con `type`: `text`, `email`, `url`, `tel`, `number`, `money`, `percent`, `password` o `search`. Cada uno trae su teclado y lo que va dentro, como el signo de la moneda (`currency`, `showCurrency`). Al inicio lleva un ícono (`icon`) o un prefijo (`prefix`), con el espacio que pide su ancho; al final, una unidad (`suffix`) o un solo botón (`action`).
+- `Field` de un número, un monto o un porcentaje: su `value` es un número, no acepta letras ni cambia con la rueda del mouse, y se puede pegar «$1,250». Su formato se pone al salir del campo, nunca mientras se escribe. El formulario recibe el número sin formato.
+- `Field` con `decimals`, `min`, `max` e `invalidText`: un número con decimales de más, fuera de rango o que no se puede leer sale como error al salir del campo, con el texto del producto. Nunca se redondea.
+- `Field` de un número, un monto o un porcentaje detiene el envío de su formulario mientras no pueda tomar lo escrito: muestra su error, sin la burbuja del navegador, y el foco va al primer campo mal lleno. Con `novalidate` el formulario sale.
+- `Field` con `error`, `checking`, `success` y `submitted`: su respuesta ocupa el lugar de la ayuda, con el símbolo y el tono de su estado, y un lector de pantalla la oye. Gana el error, luego lo que revisa y luego el éxito, que se quita al volver a escribir.
+- `Field` de búsqueda con un botón que borra lo escrito, y de contraseña con un ojo que la muestra y la oculta. La contraseña vuelve a ocultarse al enviar. `clearLabel`, `showLabel` y `hideLabel` cambian sus nombres.
+- `TextArea` con `label`, `help`, `optional`, `count`, `error`, `checking`, `success` y `submitted`, que se ven y funcionan como en `Field`.
+- `CodeInput` con `help`, `optional`, `checking` y `success`, que se ven como en `Field`. Su respuesta sale de inmediato.
+- `t-code-input is-ok`: las cajas de un código que ya se comprobó.
+- `telar-check` encuentra también `Field`, `CodeInput` y `TextArea` con su nombre dentro de un grupo (`t-group`).
+- `telar-check` encuentra también un componente que se quita, donde se importa.
+- `Stepper` con `help`, `optional`, `error`, `checking` y `success`, que se ven como en `Field`. Su respuesta sale de inmediato.
+- `t-stepper is-error` y `t-stepper is-ok`: el borde de un `Stepper` con error y el de uno que ya se comprobó.
 
 ### Changed
 
@@ -89,10 +106,29 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: medían 44 de alto, en forma de píldora.
   - Después: miden 52, con las esquinas de un campo y el menos y el más adentro, de 44 cada uno. El stepper suelto y el chico siguen en píldora.
   - Revisa: formularios acomodados contando 44 de alto. `NumberPair` a 320 dentro de una tarjeta corta un número de tres cifras (la caja del número mide 24; medía 32), y en un `t-group` a 320 uno de cuatro.
+- `Stepper`: el normal dibuja su nombre (`label`).
+  - Antes: solo la variante `field` lo dibujaba; las otras recibían `label` y no lo usaban.
+  - Después: el normal lo dibuja arriba, con su ayuda debajo, y con `rangeText` dice el rango en el máximo. En el chico, `label` solo lo oye un lector de pantalla.
+  - Revisa: si escribiste la etiqueta alrededor de un `Stepper` normal que recibe `label`, quita la tuya, o el nombre sale dos veces.
+- `Stepper`: su error de rango lleva símbolo.
+  - Antes: con un número fuera del rango, `rangeText` salía en rojo sin símbolo.
+  - Después: lleva el tache en un círculo, como el error de cualquier campo.
+  - Revisa: las capturas de tus pruebas con un número fuera del rango.
+- `CodeInput`, `Stepper` en su variante `field` y `NumberPair`: siempre llevan un `role="status"`, donde sale su respuesta.
+  - Antes: no llevaban ninguno.
+  - Después: está desde el principio, vacío mientras no hay nada que decir, para que un lector de pantalla oiga la respuesta.
+  - Revisa: tus pruebas con `getByRole('status')`, que ahora pueden hallar más de uno.
 
 ### Breaking
 
-- Nada todavía.
+- `CodeInput`: su nombre (`label`) se dibuja sobre las cajas.
+  - Antes: `label` solo lo oía un lector de pantalla, y el producto escribía la etiqueta en un `t-field`.
+  - Después: `CodeInput` dibuja su `t-field` con la etiqueta, la ayuda y la respuesta.
+  - Revisa: quita el `t-field`, el `t-label` y la ayuda que escribiste alrededor, o el nombre sale dos veces.
+- `CodeInput.error`: acepta también el texto del error.
+  - Antes: `boolean`, y el producto escribía el texto debajo.
+  - Después: `string | boolean`; con `true` se ve como antes, solo en las cajas.
+  - Revisa: pasa el texto en `error` y quita la ayuda que escribías debajo.
 
 ### Deprecated
 
@@ -102,6 +138,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Toast.tone.error`: usa `tone.danger`, o sea `tone: 'danger'` en el mensaje; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `t-notice--ok`: usa `t-notice--success`; se quita en v0.16.0. Mientras tanto se ve igual.
 - `t-notice--error`: usa `t-notice--danger`; se quita en v0.16.0. Mientras tanto se ve igual.
+- `TextArea.invalid`: usa `error`; se quita en v0.16.0. `error` sale al salir del campo, al enviar su formulario o con `submitted`; `invalid` sale de inmediato.
+- `PasswordField`: usa `Field`, con `type="password"` y su nombre en `label`; se quita en v0.16.0. Quita el `t-field` y el `t-label` que escribiste alrededor. En `Field` un valor vacío es `null`, y `showLabel` y `hideLabel` son opcionales.
 
 ## v0.14.0
 

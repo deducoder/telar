@@ -5,21 +5,12 @@ export const docs: Docs = {
 	import: "import CodeInput from 'telar/components/CodeInput.svelte';",
 	sections: [
 		{
-			id: "field",
+			id: "text-area",
 			level: 2,
-			title: "Field",
+			title: "Text area",
 			blocks: [
-				{ type: 'text', text: "Etiqueta arriba, campo de 52 en surface-alt y ayuda abajo. El error cambia el borde y dice cómo arreglarlo." },
-				{ type: 'demo', id: "field", piece: "Field" },
-			]
-		},
-		{
-			id: "field-parts",
-			level: 2,
-			title: "Field parts",
-			blocks: [
-				{ type: 'text', text: "Al inicio, un icono que ilustra el dato o un prefijo; al final, un botón de icono que hace algo. El texto de varias líneas crece desde 104." },
-				{ type: 'demo', id: "field-parts", piece: "Field" },
+				{ type: 'text', text: "Para un texto de varias líneas (<code>TextArea</code>). Su nombre, su ayuda, su contador y su respuesta son los de Field, y crece solo con lo escrito, desde 104." },
+				{ type: 'demo', id: "text-area", piece: "TextArea" },
 			]
 		},
 		{
@@ -98,11 +89,11 @@ export const docs: Docs = {
 			level: 2,
 			title: "Code field",
 			blocks: [
-				{ type: 'text', text: "Para un código de largo fijo: una caja por carácter, centradas como bloque. La etiqueta y la ayuda se quedan a la izquierda." },
-				{ type: 'demo', id: "code-field", piece: "Field" },
+				{ type: 'text', text: "Para un código de largo fijo: una caja por carácter, centradas como bloque (<code>CodeInput</code>). La etiqueta y la ayuda se quedan a la izquierda. Su respuesta sale de inmediato, porque el código se revisa sin salir del campo." },
+				{ type: 'demo', id: "code-field", piece: "CodeInput" },
 				{ type: 'rules', items: ["Tantas cajas como caracteres tiene el código; la ayuda ya no tiene que decir cuántos son, solo qué se acepta (\"Solo letras y números\").", "Por dentro es un solo campo: pegar funciona, se pasa a mayúsculas, avanza solo de caja en caja y, al llenar la última, busca.", "Cajas de 56 × 64, radio 16, con el código en mono 500 de 28. Las cajas son un bloque solo en su eje: van centradas (10 Layout)."] },
 			]
 		},
 	],
-	rules: ["Stepper o stepper chico: si lleva etiqueta y está solo, es el que tiene forma de campo, de 52 (elegir una cantidad antes de que exista la cosa; en el mínimo, el menos se desactiva). Si vive dentro de una línea con nombre y precio, es el chico (04 Lists, Line items; en 1, el menos se vuelve quitar). Nunca el chico en un formulario para ahorrar espacio, ni el de 44 dentro de una línea.", "El texto de varias líneas crece solo con lo escrito, de 104 a 240; después se desplaza por dentro. No lleva esquina de arrastre. Con el error que da el producto (<code>invalid</code>) lleva el borde de error y el mensaje debajo, como cualquier campo.", "Stepper: mantener presionado repite (tras 400 ms, cada 100 ms). El máximo lo pone el producto: al llegar, el más se apaga y, si lleva etiqueta, la ayuda dice el rango (\"De 1 a 10.\"). El número no se escribe; para cantidades grandes se usa un campo numérico.", "Upload con imagen: hover o foco oscurecen la caja y dicen Editar; en el teléfono no hay hover y la imagen se ve limpia. Tocarla abre el menú Elegir otra · Quitar; Quitar sale solo si el producto deja quitarla (<code>onremove</code>). Si cambiarla pide confirmar o una página propia, el cuadro lleva a esa página (<code>href</code>): se ve igual, dice Editar y funciona sin JavaScript. Vacía, la caja dice solo Agregar: qué se agrega lo dicen el título de la hoja o la etiqueta del campo; para el lector de pantalla, <code>emptyAriaLabel</code> dice qué se agrega (Agregar logotipo). Bajo una foto centrada, la ayuda es un bloque centrado de 280 como máximo, con su texto a la izquierda. La ayuda dice tipos y tamaño (\"JPG, PNG o WebP, hasta 10 MB.\"); un archivo que no cabe es error en la ayuda y la caja dice Elegir otra.", "Toda entrada tiene etiqueta visible. El placeholder da un ejemplo, no reemplaza la etiqueta.", "El error aparece al salir del campo o al enviar, nunca mientras se escribe la primera vez.", "El mensaje de error dice qué falta y cómo seguir, en una línea.", "Dentro de un grupo o tarjeta (nivel 1) el campo pasa a surface; dentro de un nivel 2, a surface-inset.", "El teclado sigue al dato: numérico para montos y cantidades, correo para correos.", "Izquierda ilustra: icono de 20 en <code>text-muted</code>, decorativo y sin toque (buscar, horario, fecha, teléfono), o un prefijo como <code>$</code>. Solo cuando ayuda a reconocer el dato de un vistazo; nombre, correo y notas no llevan.", "Derecha actúa: botón de icono con área de 44 y <code>aria-label</code> (mostrar contraseña, borrar, escanear). Una unidad de texto al final (min, kg) es la única excepción.", "Un elemento por lado como máximo, y nunca cambian de lado. En un rango, ambos extremos llevan el mismo icono."]
+	rules: ["Stepper o stepper chico: si lleva etiqueta y está solo, es el que tiene forma de campo, de 52 (elegir una cantidad antes de que exista la cosa; en el mínimo, el menos se desactiva). Si vive dentro de una línea con nombre y precio, es el chico (04 Lists, Line items; en 1, el menos se vuelve quitar). Nunca el chico en un formulario para ahorrar espacio, ni el de 44 dentro de una línea.", "El texto de varias líneas crece solo con lo escrito, de 104 a 240; después se desplaza por dentro. No lleva esquina de arrastre. Su error (<code>error</code>) sale al salir del campo o al enviar, como en Field.", "Stepper: mantener presionado repite (tras 400 ms, cada 100 ms). El máximo lo pone el producto: al llegar, el más se apaga y, si lleva etiqueta, la ayuda dice el rango (\"De 1 a 10.\"). El número no se escribe; para cantidades grandes se usa un campo numérico.", "Upload con imagen: hover o foco oscurecen la caja y dicen Editar; en el teléfono no hay hover y la imagen se ve limpia. Tocarla abre el menú Elegir otra · Quitar; Quitar sale solo si el producto deja quitarla (<code>onremove</code>). Si cambiarla pide confirmar o una página propia, el cuadro lleva a esa página (<code>href</code>): se ve igual, dice Editar y funciona sin JavaScript. Vacía, la caja dice solo Agregar: qué se agrega lo dicen el título de la hoja o la etiqueta del campo; para el lector de pantalla, <code>emptyAriaLabel</code> dice qué se agrega (Agregar logotipo). Bajo una foto centrada, la ayuda es un bloque centrado de 280 como máximo, con su texto a la izquierda. La ayuda dice tipos y tamaño (\"JPG, PNG o WebP, hasta 10 MB.\"); un archivo que no cabe es error en la ayuda y la caja dice Elegir otra.", "En un rango, ambos extremos llevan el mismo icono."]
 };
