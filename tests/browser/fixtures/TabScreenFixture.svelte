@@ -40,7 +40,7 @@
 
 <div class="telar" data-theme={theme}>
 	{#if component}
-		<TabScreen title="Elementos" back={back ? { href: '#origen', label: 'Regresar' } : undefined} actions={create} summary={summary ? selection : undefined} {tabs} current={1} label="Principal">{@render content()}</TabScreen>
+		<TabScreen title="Elementos" back={back ? { href: '#origen', label: 'Regresar' } : undefined} actions={create} summary={summary ? selection : undefined} {...bare ? {} : { tabs, current: 1, label: 'Principal' }}>{@render content()}</TabScreen>
 	{:else}
 		<!-- A tab screen built with the classes only: what a product without the component writes. -->
 		<div class="t-screen">

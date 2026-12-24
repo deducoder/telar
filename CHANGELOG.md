@@ -35,6 +35,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `telar-check` encuentra también un componente que se quita, donde se importa.
 - `Stepper` con `help`, `optional`, `error`, `checking` y `success`, que se ven como en `Field`. Su respuesta sale de inmediato.
 - `t-stepper is-error` y `t-stepper is-ok`: el borde de un `Stepper` con error y el de uno que ya se comprobó.
+- `TabScreen` sin pestañas: `tabs`, `current` y `label` son opcionales. Sin `tabs`, o con la lista vacía, es la misma pantalla sin la barra de abajo; con `tabs` se siguen pasando los tres. Quien lee su tipo con `ComponentProps<typeof TabScreen>` recibe ahora las tres como opcionales: `tabs` y `current` pueden venir `undefined`, y una interfaz ya no puede extender ese tipo.
 
 ### Changed
 
@@ -118,6 +119,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: no llevaban ninguno.
   - Después: está desde el principio, vacío mientras no hay nada que decir, para que un lector de pantalla oiga la respuesta.
   - Revisa: tus pruebas con `getByRole('status')`, que ahora pueden hallar más de uno.
+- `t-sumbar-wrap` en una pantalla (`t-screen`) sin barra de pestañas: el contenido termina arriba de la barra de resumen.
+  - Antes: la barra tapaba el final del contenido y lo que tomaba el foco al pie, sin desvanecido detrás.
+  - Después: va en la línea de la barra de pestañas (a 24 del fondo, sin sumar la rayita de inicio del iPhone), el cuerpo y el foco dejan su lugar y lleva el desvanecido.
+  - Revisa: las pantallas con barra de resumen y sin pestañas; quita el espacio de abajo o el desvanecido que hayas escrito a mano, y `withTabBar`, que ahí ya no la sube. Una barra de resumen con algo encima (`above` de `SummaryBar`) todavía tapa el final del contenido, con pestañas y sin ellas: ahí conserva tu espacio.
 
 ### Breaking
 
