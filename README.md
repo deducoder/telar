@@ -480,6 +480,8 @@ La lista aparece encima del contenido, a 8 del campo y con su mismo ancho, sin e
 
 Con el teclado, las flechas pasan de una opción a otra y Enter elige la que está marcada; la primera ya lo está al escribir. Escape cierra la lista sin salir del campo.
 
+Lo escrito que no es una opción no se queda: al salir, el campo vuelve a lo elegido. Si es el nombre completo de una sola, la elige. Si se borra todo, `value` queda en `null`.
+
 ### Calendar
 
 ```js

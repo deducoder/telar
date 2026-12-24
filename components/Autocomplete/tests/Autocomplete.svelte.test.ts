@@ -303,3 +303,59 @@ describe('the keyboard of an Autocomplete', () => {
 		expect(seen).toEqual(['ArrowDown true', 'a false']);
 	});
 });
+
+describe('leaving an Autocomplete', () => {
+	function leave() {
+		input().blur();
+		flushSync();
+	}
+
+	it.each(['xyz', 'san', 'Guadalajar'])('with «%s» typed goes back to what was chosen', (text) => {
+		const state = draw({ value: valueOf('Guadalajara') });
+		type(text);
+		leave();
+		expect([input().value, state.value, isOpen()]).toEqual(['Guadalajara', valueOf('Guadalajara'), false]);
+	});
+
+	it('with a text that is no option and nothing chosen leaves the field empty', () => {
+		const state = draw();
+		type('xyz');
+		leave();
+		expect([input().value, state.value]).toEqual(['', null]);
+	});
+
+	it('with the whole name of an option chooses it, however it is written', () => {
+		const state = draw({ value: valueOf('Guadalajara') });
+		type(' ciudad de  mexico ');
+		leave();
+		expect([input().value, state.value]).toEqual(['Ciudad de México', valueOf('Ciudad de México')]);
+	});
+
+	it('with a name that two options share goes back too: nobody said which one', () => {
+		const state = draw({ options: [{ value: 'a', label: 'Santiago' }, { value: 'b', label: 'Santiago' }, { value: 'c', label: 'Comitán' }], value: 'c' });
+		type('santiago');
+		leave();
+		expect([input().value, state.value]).toEqual(['Comitán', 'c']);
+	});
+
+	it('with nothing typed leaves it with none, also with Enter', () => {
+		const state = draw({ value: valueOf('Guadalajara') });
+		type('');
+		expect(names()).toHaveLength(9);
+		leave();
+		expect([input().value, state.value]).toEqual(['', null]);
+		state.value = valueOf('Comitán');
+		flushSync();
+		type('');
+		key('Enter');
+		expect([input().value, state.value, isOpen()]).toEqual(['', null, false]);
+	});
+
+	it('takes what the browser writes on its own, as when it fills a form', () => {
+		const state = draw();
+		input().value = 'Comitán';
+		input().dispatchEvent(new InputEvent('input', { bubbles: true }));
+		flushSync();
+		expect([state.value, isOpen()]).toEqual([valueOf('Comitán'), false]);
+	});
+});

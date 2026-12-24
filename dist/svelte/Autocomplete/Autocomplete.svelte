@@ -159,6 +159,16 @@
 		written = undefined;
 	}
 
+	/** What was typed is over: it chooses an option only when it is the whole name of one. Anything else goes back to what was chosen, and nothing at all leaves the field with none. */
+	function settle() {
+		if (written === undefined) return;
+		const text = fold(written);
+		const same = options.filter((one) => fold(one.label) === text);
+		if (!text) take(undefined);
+		else if (same.length === 1) take(same[0]);
+		written = undefined;
+	}
+
 	/** Pressing an option does not take the focus from what is typed. */
 	const stay = (event: MouseEvent) => event.preventDefault();
 
@@ -167,6 +177,8 @@
 	function type(text: string) {
 		written = text;
 		pointed = undefined;
+		// The browser can write on its own, as when it fills a form: nobody is choosing
+		if (!focused()) return settle();
 		show();
 		if (list) list.scrollTop = 0;
 	}
@@ -192,6 +204,7 @@
 		// The window lost it and not the field
 		if (named || focused() || wrap?.contains(event.relatedTarget as Node | null)) return;
 		if (open) place.close(false);
+		settle();
 	}
 
 	function pressed(event: KeyboardEvent) {
@@ -216,6 +229,10 @@
 			// It is of the list, and its form waits for the next one
 			event.preventDefault();
 			if (found[active]) choose(found[active]);
+			else if (!query) {
+				place.close(false);
+				settle();
+			}
 		}
 	}
 

@@ -185,3 +185,53 @@ describe('the option of an Autocomplete that Enter would choose', () => {
 		}
 	});
 });
+
+describe('leaving an Autocomplete with something typed', () => {
+	const computer = { width: 1280, height: 800 };
+	const phone = { width: 390, height: 844, touch: true };
+	it.each([
+		['Tab', phone, (page: FixturePage) => page.raw.keyboard.press('Tab')],
+		['a tap out of it', phone, (page: FixturePage) => page.raw.touchscreen.tap(200, 700)],
+		['a click out of it', computer, (page: FixturePage) => page.raw.mouse.click(900, 700)]
+	])('goes back to what was chosen with %s, and the list leaves as it was', async (_, size, leave) => {
+		const page = await openFixture('AutocompleteFixture', { ...size, props: { value: 'Guadalajara' } });
+		try {
+			await page.raw.click(field);
+			await page.raw.keyboard.type('san');
+			await shown(page);
+			await page.raw.evaluate(() => {
+				const seen = ((window as unknown as { seen: Set<string> }).seen = new Set());
+				const wrap = document.querySelector('.t-menu-wrap')!;
+				new MutationObserver(() => seen.add([...wrap.querySelectorAll('[role="option"]')].map((one) => one.textContent).join())).observe(wrap, { subtree: true, childList: true, characterData: true, attributes: true });
+			});
+			await leave(page);
+			await gone(page);
+			expect([await page.raw.inputValue(field), await page.raw.textContent('#value')]).toEqual(['Guadalajara', 'Guadalajara']);
+			expect(await page.raw.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen])).toEqual(['San Cristóbal de las Casas,San Juan Chamula,San Luis Potosí,San Miguel de Allende']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([
+		['a tap on', phone],
+		['a click on', computer]
+	])('goes back to what was chosen with %s another field, which takes the focus', async (_, size) => {
+		const page = await openFixture('AutocompleteFixture', { ...size, props: { value: 'Guadalajara' } });
+		try {
+			await page.raw.waitForSelector(field);
+			// Another field of the same product, where the list does not cover it
+			await page.raw.evaluate(() => document.querySelector('#next')!.insertAdjacentHTML('afterend', '<input id="other" aria-label="Otro" style="display:block;margin-top:300px">'));
+			await page.raw.click(field);
+			await page.raw.keyboard.type('san');
+			await shown(page);
+			if ('touch' in size) await page.raw.tap('#other');
+			else await page.raw.click('#other');
+			await gone(page);
+			expect([await page.raw.inputValue(field), await page.raw.textContent('#value')]).toEqual(['Guadalajara', 'Guadalajara']);
+			expect(await page.raw.evaluate(() => document.activeElement!.id)).toBe('other');
+		} finally {
+			await page.close();
+		}
+	});
+});
