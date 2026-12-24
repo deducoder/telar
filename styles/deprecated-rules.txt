@@ -44,7 +44,11 @@ a:is(.t-tracker,.t-wallet>a){-webkit-user-select:none;user-select:none}
 .t-row:not(:has(>.t-row-b small,>.t-thumb-empty,.t-row-price s,.t-row-tags))>:is(.t-row-b){margin-block:12px}
 .t-card-foot-sell>.t-btn{position:relative;min-height:40px;padding:0 16px;font:400 15px/22px var(--font-text)}
 .t-card-foot-sell>.t-btn::before{content:"";position:absolute;inset:-3px 0}
-:is(.t-card--overview) .t-card-head h4{font:500 16px/22px var(--font-text)}
+.t-card--anil{background:var(--tint-anil)}
+.t-card--teja{background:var(--tint-teja)}
+.t-card--encino{background:var(--tint-encino)}
+.t-card--compact{padding:20px;gap:16px}
+:is(.t-card--compact,.t-card--overview) .t-card-head h4{font:500 16px/22px var(--font-text)}
 .t-card--overview{gap:20px}
 .t-card--overview>.t-card-sum{margin:0;font:400 15px/22px var(--font-text);color:var(--text)}
 a:is(.t-tracker,.t-wallet>a):not([data-hold="menu"]){-webkit-user-drag:none}

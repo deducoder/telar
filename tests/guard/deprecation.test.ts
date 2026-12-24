@@ -145,6 +145,9 @@ const WITH_A_PIECE: Record<string, string[]> = {
 	CardRow: ['t-cardrow', 't-cardrow--full', 't-cardrow--small', 't-card--feature']
 };
 
+/** The classes of the cards that leave, each alone: the tints and the compact card. */
+const CARDS = ['t-card--anil', 't-card--teja', 't-card--encino'];
+
 describe('the classes that leave in v0.16.0', () => {
 	it('are all registered, each selling one alone, t-qrtile for QrCode and each one of a piece with it, and no other', () => {
 		const registry = JSON.parse(readFileSync(join(root, 'styles', 'deprecated.json'), 'utf8')) as Record<string, { replacedBy?: string; removedIn: string; with?: string }>;
@@ -152,7 +155,7 @@ describe('the classes that leave in v0.16.0', () => {
 		const registered = Object.entries(registry)
 			.filter(([, { removedIn, replacedBy }]) => removedIn === '0.16.0' && !replacedBy?.startsWith('t-'))
 			.map(([name, entry]) => told(name, entry.replacedBy, entry.with));
-		const leaving = [...SELLING.map((name) => told(name)), told('t-qrtile', 'QrCode'), ...Object.entries(WITH_A_PIECE).flatMap(([component, names]) => names.map((name) => told(name, undefined, component)))];
+		const leaving = [...SELLING.map((name) => told(name)), told('t-qrtile', 'QrCode'), ...CARDS.map((name) => told(name)), told('t-card--compact', 'Card'), ...Object.entries(WITH_A_PIECE).flatMap(([component, names]) => names.map((name) => told(name, undefined, component)))];
 		expect({ missing: leaving.filter((one) => !registered.includes(one)), extra: registered.filter((one) => !leaving.includes(one)) }).toEqual({ missing: [], extra: [] });
 	});
 });

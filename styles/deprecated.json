@@ -48,5 +48,9 @@
 	"t-cardrow": { "removedIn": "0.16.0", "with": "CardRow" },
 	"t-cardrow--full": { "removedIn": "0.16.0", "with": "CardRow" },
 	"t-cardrow--small": { "removedIn": "0.16.0", "with": "CardRow" },
-	"t-card--feature": { "removedIn": "0.16.0", "with": "CardRow" }
+	"t-card--feature": { "removedIn": "0.16.0", "with": "CardRow" },
+	"t-card--anil": { "removedIn": "0.16.0" },
+	"t-card--teja": { "removedIn": "0.16.0" },
+	"t-card--encino": { "removedIn": "0.16.0" },
+	"t-card--compact": { "replacedBy": "Card", "removedIn": "0.16.0" }
 }
