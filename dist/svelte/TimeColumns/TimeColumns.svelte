@@ -42,7 +42,13 @@
 
 	const partsOf = (time: Time) => [hourOf(time), time % 60];
 
-	/** Takes the row of a number to the band. */
+	/** Takes a row of a column to the band: it slides with the scroll of the device, unless the person asked for less motion. */
+	function go(which: Which, row: number) {
+		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		lists[which]?.scrollTo({ top: row * ROW, behavior: calm ? 'instant' : 'smooth' });
+	}
+
+	/** Puts the row of a number in the band at once. */
 	function put(which: Which, number: number) {
 		const list = lists[which];
 		if (list) list.scrollTop = offered[which].indexOf(number) * ROW;
@@ -94,13 +100,24 @@
 		if (time !== at) take(time);
 	}
 
+	/** A number that is touched goes to the band. The one that is there is chosen too when nothing was. */
+	function touched(which: Which, event: MouseEvent) {
+		const row = (event.target as Element).closest('.t-times-rows > *');
+		if (!row) return;
+		const place = [...row.parentElement!.children].indexOf(row);
+		if (place === placeOf(which)) take(at);
+		else go(which, place);
+	}
+
 	const texts = $derived([(hour: number) => shownHour(hour, hourCycle), shownMinute]);
 </script>
 
 {#each [hourLabel, minuteLabel] as label, which (which)}
 	<div class="t-times-col">
 		<span aria-hidden="true">{label}</span>
-		<div bind:this={lists[which]} class="t-times-list" role="spinbutton" tabindex="0" aria-label={label} aria-valuenow={partsOf(at)[which]} aria-valuetext={texts[which](partsOf(at)[which])} onscroll={() => slid(which as Which)}>
+		<!-- Its keys are the ones of the whole column, not of a row -->
+		<!-- svelte-ignore a11y_click_events_have_key_events -->
+		<div bind:this={lists[which]} class="t-times-list" role="spinbutton" tabindex="0" aria-label={label} aria-valuenow={partsOf(at)[which]} aria-valuetext={texts[which](partsOf(at)[which])} onscroll={() => slid(which as Which)} onclick={(event) => touched(which as Which, event)}>
 			<div class="t-times-rows" aria-hidden="true">
 				{#each offered[which] as number (number)}<div>{texts[which](number)}</div>{/each}
 			</div>

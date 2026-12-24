@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture } from '../../../tests/browser/harness';
-import { chosen, hour, minute, rows, slide } from '../../../tests/browser/columns';
+import { chosen, hour, middle, minute, rows, slide } from '../../../tests/browser/columns';
 
 afterAll(closeHarness);
 
@@ -89,6 +89,46 @@ describe('a column that slides', () => {
 			await slide(page, minute, 44);
 			expect(await page.raw.textContent('#value')).toBe(await chosen(page));
 			expect(await page.raw.textContent('#value')).not.toBe('');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a number of the columns that is touched', () => {
+	it.each([
+		['slides', false],
+		['goes at once with less motion', true]
+	])('%s to the band', async (_, reducedMotion) => {
+		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800, reducedMotion });
+		try {
+			await page.raw.evaluate(() => {
+				const places: number[] = ((window as unknown as { places: number[] }).places = []);
+				const list = document.querySelector('.t-times-list')!;
+				list.addEventListener('scroll', () => places.push(list.scrollTop % 44));
+			});
+			const over = await middle(page, hour, 2);
+			await page.raw.mouse.click(over.x, over.y);
+			expect(await chosen(page)).toBe('12:30');
+			const under = await middle(page, minute, -1);
+			await page.raw.mouse.click(under.x, under.y);
+			expect(await chosen(page)).toBe('12:29');
+			expect(await page.raw.textContent('#value')).toBe('12:29');
+			// Between two rows only when it slides
+			expect((await page.raw.evaluate(() => (window as unknown as { places: number[] }).places)).some((one) => one > 1 && one < 43)).toBe(!reducedMotion);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is chosen where it is when it was already in the band and nothing was chosen', async () => {
+		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800, props: { value: '' } });
+		try {
+			const shown = await chosen(page);
+			expect(await page.raw.textContent('#value')).toBe('');
+			const { x, y } = await middle(page, hour);
+			await page.raw.mouse.click(x, y);
+			expect(await page.raw.textContent('#value')).toBe(shown);
 		} finally {
 			await page.close();
 		}

@@ -28,4 +28,4 @@ Base de los campos de hora: dos columnas, hora y minuto, donde lo que queda en l
 | Archivo | Qué prueba |
 |---|---|
 | `tests/TimeColumns.svelte.test.ts` | lo que oye un lector de pantalla y qué horas y minutos se ofrecen (jsdom) |
-| `tests/TimeColumns.browser.test.ts` | las cinco filas de cada columna y sus medidas, y que al deslizar una se detenga en una fila completa y dé en cada momento lo que está en la banda |
+| `tests/TimeColumns.browser.test.ts` | las cinco filas de cada columna y sus medidas, y que al deslizar una se detenga en una fila completa y dé en cada momento lo que está en la banda; y que un número que se toca vaya a la banda |
