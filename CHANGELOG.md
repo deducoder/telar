@@ -279,6 +279,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: se salía de la fila y la página se desplazaba de lado.
   - Después: se parte dentro de la fila. El nombre y la segunda línea son los `span` sin clase de la fila; el valor de una fila de datos (`.v`) conserva su palabra más larga y es el nombre el que cede.
   - Revisa: quita la excepción o el CSS propio que tenía el producto para esas palabras.
+- Una palabra más ancha que un campo (`t-field`), en su nombre (`t-label`), su ayuda o su error (`t-help`), o en el nombre de un grupo de campos (`t-fieldset`).
+  - Antes: se salía del campo, empujaba el botón o el contador que tenía a un lado y la página se desplazaba de lado.
+  - Después: se parte dentro del campo, y el botón y el contador se quedan en su lugar.
+  - Revisa: quita la excepción o el CSS propio que tenía el producto para esas palabras.
 
 ### Breaking
 

@@ -125,5 +125,18 @@ for (const theme of behaviorThemes) {
 		it.each([390, 320])('breaks inside its row or its data row at %i, in the name and in the second line', async (width) => {
 			expect(await long(width, theme, ['one', 'two', 'text', 'photo', 'open', 'dl', 'dl-two'])).toEqual({ past: [], page: width });
 		});
+
+		it.each([390, 320])('breaks inside its field at %i, in the name, the help and the error', async (width) => {
+			expect(await long(width, theme, ['label', 'label-row', 'count', 'error', 'center', 'legend', 'rep'])).toEqual({ past: [], page: width });
+		});
+
+		it.each([390, 320])('gives way to the button beside a name and to the count beside a help at %i', async (width) => {
+			const page = await openFixture('RowWrapFixture', { theme, width, height: 3000, props: { long: '1' } });
+			try {
+				expect(await page.raw.evaluate(beside)).toEqual([0, 0]);
+			} finally {
+				await page.close();
+			}
+		});
 	});
 }

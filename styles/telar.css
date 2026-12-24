@@ -89,6 +89,8 @@
 .t-help--center{display:block;width:fit-content;max-width:min(100%,280px);margin-inline:auto;text-align:left}
 .t-help--center>.t-ico{display:inline-block;vertical-align:-3px;margin:0 6px 0 0}
 .t-help .t-ico{width:16px;height:16px;margin-top:1px}
+/* In the name, the help and the error of a field, and in the name of a group of them */
+.t-field .t-label,.t-field .t-help,.t-field-foot .t-help,.t-rep>.t-help,.t-fieldset>.t-help,.t-fieldset>legend{overflow-wrap:anywhere}
 
 /* Pill */
 .t-pill{display:inline-flex;position:relative;align-items:center;gap:6px;height:40px;padding:0 16px;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;white-space:nowrap}
