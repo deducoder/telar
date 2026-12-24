@@ -35,7 +35,7 @@ export const docs: Docs = {
 				{ type: 'text', text: "Cómo se arma una pantalla de ajustes o de datos." },
 				{ type: 'text', text: "Dos bordes, siempre los mismos: las cajas (campo, grupo, fila) y los títulos van en el margen; el texto dentro de cualquier caja va a 16. Las líneas punteadas marcan esos dos bordes." },
 				{ type: 'demo', id: "sections-and-groups", piece: "DescriptionList" },
-				{ type: 'rules', items: ["El título de una sección va siempre fuera de la caja, en el margen, y nunca dentro de un grupo. Es la misma pieza que Section head.", "Los campos no van dentro de un grupo: cada uno ya es una caja. Se separan 16 entre sí.", "Un grupo junta líneas sin relleno propio: ajustes con switch, lista de datos, filas que navegan. Tiene 8 de margen y cada línea 8 más, así el texto queda a 16, como en un campo o una fila.", "Saltos de 10 Layout: 16 del título a su contenido, 16 entre piezas, 40 entre secciones (48 tablet, 64 desktop)."] },
+				{ type: 'rules', items: ["El título de una sección va siempre fuera de la caja, en el margen, y nunca dentro de un grupo. Es la misma pieza que Section head.", "Los campos no van dentro de un grupo: cada uno ya es una caja. Se separan 16 entre sí. Solo los que abre una opción de <code>Choice</code> van dentro del suyo, debajo de su fila.", "Un grupo junta líneas sin relleno propio: ajustes con switch, lista de datos, filas que navegan. Tiene 8 de margen y cada línea 8 más, así el texto queda a 16, como en un campo o una fila.", "Saltos de 10 Layout: 16 del título a su contenido, 16 entre piezas, 40 entre secciones (48 tablet, 64 desktop)."] },
 			]
 		},
 		{
@@ -60,7 +60,7 @@ export const docs: Docs = {
 				{ type: 'demo', id: "fields-and-cards-part", piece: "Card", caption: "Una parte de la página que pide escribir: sus campos van en una tarjeta con esa parte." },
 				{ type: 'demo', id: "fields-and-cards-repeat", piece: "Card", caption: "Un conjunto de campos que se repite: cada uno en su tarjeta compacta, con el título dentro." },
 				{ type: 'rules', items: [
-					"Una caja lleva campos solo si los separa de otra cosa que está en la misma pantalla u hoja. La única caja que lleva campos es <code>Card</code>; un grupo nunca.",
+					"Una caja lleva campos solo si los separa de otra cosa que está en la misma pantalla u hoja. La única caja que lleva campos es <code>Card</code>; un grupo solo lleva los que abre una opción de <code>Choice</code>, debajo de su fila.",
 					"Cuando una hoja o una pantalla es el formulario, sus campos van sueltos.",
 					"Cuando una parte de una página pide escribir, sus campos van en una tarjeta con esa parte.",
 					"Cuando un conjunto de dos o más campos se repite, o puede repetirse porque se agregan más, cada conjunto va en su propia tarjeta compacta (<code>t-card--compact</code>) con el título dentro, también cuando hay uno solo. La clase se quita en la v0.16.0: en su lugar va <code>Card</code>, con el título en su cabecera y los campos en su contenido.",

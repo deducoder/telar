@@ -13,7 +13,8 @@ const rules: Record<string, { title: string; titles: string[] }> = {
 	layout: { title: 'Layout', titles: [`Todo en múltiplos de ${plain(tokens.layout.baseline)}`, 'Columnas enteras', 'El medianil separa tarjetas', 'Centrado, con eje propio', 'La hoja puede ser diálogo'] },
 	radius: { title: 'Radius', titles: ['Elige por función', 'El foco sigue la forma', 'La forma es de Telar'] },
 	motion: { title: 'Motion', titles: ['Movimiento reducido', 'Solo con tokens'] },
-	iconography: { title: 'Iconography', titles: ['El color del texto', 'Con la primera línea', 'Marcas de redes', 'Sin emoji', 'Estados de flujo', 'Historial y lealtad'] }
+	iconography: { title: 'Iconography', titles: ['El color del texto', 'Con la primera línea', 'Marcas de redes', 'Sin emoji', 'Estados de flujo', 'Historial y lealtad'] },
+	statuses: { title: 'Statuses', titles: ['Estado o tono', 'Nunca solo el color', 'Aviso y error', 'Lo que no es un estado'] }
 };
 
 describe('the frame of the shape and motion pages (TELAR-280)', () => {
@@ -331,7 +332,7 @@ describe('the icons of Iconography (TELAR-280)', () => {
 	it('leaves the name of an icon button to Accessibility, which tells it, and links there', async () => {
 		const page = await read('iconography');
 		try {
-			expect(await links(page)).toEqual(['foundations/accessibility']);
+			expect(await links(page)).toEqual(['foundations/accessibility', 'foundations/statuses']);
 			expect(await textOf(page)).not.toContain('Botón solo de icono: siempre');
 		} finally {
 			await page.close();

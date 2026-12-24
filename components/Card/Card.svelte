@@ -70,6 +70,7 @@
 	/** A card with the props of before keeps the look of before. */
 	const before = $derived(totalled || summary !== undefined);
 	const headed = $derived(named || (before && title !== undefined));
+	const tall = $derived(fixed ?? (before && !children));
 
 	const inside = (event: Event) => (event.target as Element).closest('button, a, input, select, textarea') !== null;
 
@@ -85,17 +86,8 @@
 	}
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_no_noninteractive_tabindex -->
-<article class="t-card" class:t-card--open={linked} class:t-card--act={before} class:t-card--fixed={fixed ?? (before && !children)} aria-current={current ? 'true' : undefined} tabindex={press ? 0 : undefined} onclick={press && tap} onkeydown={press && key}>
-	{#if headed || line || status || corner}
-		<div class="t-card-head">
-			<div>
-				{#if headed}<h4>{#if linked}<a {href}>{title}</a>{:else}{title}{/if}</h4>{/if}
-				{#if status}<span>{@render status()}{#if line}<span>· {line}</span>{/if}</span>{:else if line}<span>{line}</span>{/if}
-			</div>
-			{#if corner}{@render corner()}{/if}
-		</div>
-	{/if}
+<!-- What goes under the head. At a fixed height it goes inside `t-card-clip`, which cuts what does not fit in place of the card, so the menu of its options is seen whole -->
+{#snippet under()}
 	{#if summary !== undefined}<p class="t-card-sum">{summary}</p>{/if}
 	{#if children}<div class="t-card-body">{@render children()}</div>{/if}
 	{#if totalled}
@@ -109,4 +101,18 @@
 			{#if buttons}{@render buttons()}{:else if help}<span class="t-help">{help}</span>{/if}
 		</div>
 	{/if}
+{/snippet}
+
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_no_noninteractive_tabindex -->
+<article class="t-card" class:t-card--open={linked} class:t-card--act={before} class:t-card--fixed={tall} aria-current={current ? 'true' : undefined} tabindex={press ? 0 : undefined} onclick={press && tap} onkeydown={press && key}>
+	{#if headed || line || status || corner}
+		<div class="t-card-head">
+			<div>
+				{#if headed}<h4>{#if linked}<a {href}>{title}</a>{:else}{title}{/if}</h4>{/if}
+				{#if status}<span>{@render status()}{#if line}<span>· {line}</span>{/if}</span>{:else if line}<span>{line}</span>{/if}
+			</div>
+			{#if corner}{@render corner()}{/if}
+		</div>
+	{/if}
+	{#if tall}<div class="t-card-clip">{@render under()}</div>{:else}{@render under()}{/if}
 </article>

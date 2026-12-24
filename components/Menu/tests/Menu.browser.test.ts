@@ -197,9 +197,10 @@ describe('menu that opens from its trigger', () => {
 			await page.raw.keyboard.press('Escape');
 			await page.raw.waitForTimeout(20);
 			const wrap = (await page.raw.evaluate(read('.t-menu-wrap'))) as Read;
-			expect(wrap.property).toBe('opacity, translate, visibility');
-			expect(wrap.duration).toBe('0.15s, 0.15s, 0s');
+			expect(wrap.property).toBe('opacity, translate, visibility, transform');
+			expect(wrap.duration).toBe('0.15s, 0.15s, 0s, 0s');
 			expect(wrap.delay.split(', ')[2]).toBe('0.15s');
+			expect(wrap.delay.split(', ')[3]).toBe(wrap.delay.split(', ')[2]);
 			expect(first(wrap.timing)).toBe(await curve(page, '--ease-in'));
 			await whole(page);
 			await page.raw.waitForTimeout(400);
@@ -218,7 +219,7 @@ describe('menu on a phone that asks for less motion', () => {
 	it('only appears and disappears in 120 ms, without moving', async () => {
 		const page = await openFixture('MenuFixture', { width: 360, height: 760, reducedMotion: true });
 		try {
-			expect(await page.raw.evaluate(read)).toEqual({ translate: 'none', duration: '0.12s, 0.12s, 0s' });
+			expect(await page.raw.evaluate(read)).toEqual({ translate: 'none', duration: '0.12s, 0.12s, 0s, 0s' });
 			await page.raw.click('button[aria-haspopup="menu"]');
 			await page.raw.waitForTimeout(20);
 			expect(await page.raw.evaluate(read)).toEqual({ translate: 'none', duration: '0.12s, 0.12s' });

@@ -1,5 +1,5 @@
 <script module lang="ts">
-	export const page = { title: 'Testing', group: 'Foundations', family: 'Contrato', order: 18 };
+	export const page = { title: 'Testing', group: 'Foundations', family: 'Contrato', order: 19 };
 </script>
 
 <script lang="ts">

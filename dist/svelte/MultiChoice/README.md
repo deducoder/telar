@@ -1,6 +1,6 @@
 # MultiChoice
 
-Selección de varias opciones: con seis o menos, filas de un grupo con el cuadro a la derecha y, con más, un resumen que abre una hoja con las mismas filas.
+Selección de varias opciones: con seis o menos, filas de un grupo con el cuadro a la derecha y, con más, un resumen que abre una hoja con las mismas filas. Deprecado: usa `Choice` con `multiple`; se quita en v0.16.0.
 
 ## Props
 
@@ -24,11 +24,12 @@ Selección de varias opciones: con seis o menos, filas de un grupo con el cuadro
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/deprecated`: el aviso de que se quita
 - `Sheet`: la selección cuando hay más de seis opciones
 
 ## Tests
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/MultiChoice.svelte.test.ts` | las dos formas según cuántas opciones hay (jsdom) |
+| `tests/MultiChoice.svelte.test.ts` | las dos formas según cuántas opciones hay y el aviso de que se quita (jsdom) |
 | `tests/MultiChoice.browser.test.ts` | sus filas de un grupo con el cuadro a la derecha, su sección en una hoja y el check dentro de un formulario |
