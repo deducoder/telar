@@ -99,7 +99,7 @@
 /* Any control that is touched selects no text when held: what has to be copied is offered with a button. Its menu is the one of
    the links of control further down, which keeps `data-hold`. What is typed inside a control or a label is selected as always. */
 :is(button,summary,select,[role="button"],[role="tab"],[role="menuitem"],[role="option"],[role="switch"],label:has(>input:is([type="checkbox"],[type="radio"]))),
-a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-topbar-brand,.t-toc a,.t-dl-row,.t-row,.t-wrow,.t-card--photo,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item,.t-wallet>a){-webkit-user-select:none;user-select:none}
+a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-topbar-brand,.t-toc a,.t-crumbs a,.t-dl-row,.t-row,.t-wrow,.t-card--photo,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item,.t-wallet>a){-webkit-user-select:none;user-select:none}
 :is(button,summary,[role="button"],[role="tab"],[role="menuitem"],[role="option"],label) :is(input,textarea,[contenteditable]:not([contenteditable="false"])){-webkit-user-select:text;user-select:text}
 .t-pill[aria-pressed="true"],.t-pill.is-on{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:500}
 
@@ -1152,7 +1152,7 @@ a[href]:not([data-hold="menu"]){--t-hold:none;-webkit-touch-callout:none}
    dragged there; with a mouse a row, a card or a text link is still dragged to another tab */
 @media (hover:none){a[href]:not([data-hold="menu"]){-webkit-user-drag:none}}
 /* A control is not dragged with a mouse either; a row or a card still is, to another tab */
-a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-topbar-brand,.t-toc a,.t-dl-row,.t-row--locked,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item,.t-wallet>a,.t-seg>a):not([data-hold="menu"]){-webkit-user-drag:none}
+a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-topbar-brand,.t-toc a,.t-crumbs a,.t-dl-row,.t-row--locked,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item,.t-wallet>a,.t-seg>a):not([data-hold="menu"]){-webkit-user-drag:none}
 a.t-row,a.t-card--photo{color:var(--text);text-decoration:none;outline:none;transition:background-color var(--motion-fast) var(--ease-out)}
 a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){a.t-row:hover,a.t-card--photo:hover,.t-tile:hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
 :is(a.t-row,a.t-card--photo,.t-choice,.t-tile):is(:active,.is-active){background-color:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
@@ -1741,6 +1741,21 @@ div.t-contents-head{cursor:auto;padding:0 6px 0 0}
    open page with them; a level with no group keeps its pages where they were */
 .t-contents-group{display:block;padding:16px 12px 4px;font:500 12px/16px var(--font-text);color:var(--text-muted)}
 .t-contents-group~a{margin-left:12px}
+/* The route of a page: its levels in one line, on a wide screen only, since a phone has the arrow of its header. What does not fit is
+   clipped at the edge with 4 of room at each side for the ring of the keyboard, and the page never scrolls sideways */
+.t-crumbs{position:relative;min-width:0;font:400 15px/22px var(--font-text);color:var(--text-muted)}
+.t-crumbs>ol{list-style:none;display:flex;margin:0 -4px;padding:0 4px;overflow-x:clip}
+.t-crumbs li{display:flex;align-items:center;flex:none;min-height:44px;white-space:nowrap}
+.t-crumbs a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;text-underline-offset:4px}
+.t-crumbs a:is(:active,.is-active,.is-hover){color:var(--text);text-decoration-line:underline}@media (hover:hover){.t-crumbs a:hover{color:var(--text);text-decoration-line:underline}}
+a:where(.t-crumbs a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px;border-radius:2px}
+.t-crumbs-sep{margin:0 8px;color:var(--text-muted)}
+/* Only the page itself is cut, down to 48 or to its whole name when it is shorter: its hidden copy, with no height, keeps that room */
+.t-crumbs li:last-child{flex:0 1 auto;flex-direction:column;align-items:stretch;justify-content:center}
+.t-crumbs [aria-current]{display:grid;grid-template-columns:minmax(0,auto);color:var(--text)}
+.t-crumbs [aria-current]>span{overflow:hidden;text-overflow:ellipsis;margin-inline-end:-2px;padding-inline-end:2px}
+.t-crumbs li[data-label]::after{content:attr(data-label);display:block;height:0;max-width:48px;overflow:hidden;visibility:hidden}
+@media (max-width:1023px){.t-crumbs{display:none}}
 .t-toc{display:flex;flex-direction:column;gap:2px}
 .t-toc-h{font:500 13px/18px var(--font-text);color:var(--text-muted);margin-bottom:8px}
 .t-toc a{display:block;padding:6px 12px;border-left:2px solid var(--line);color:var(--text-muted);text-decoration:none;font:400 14px/20px var(--font-text)}

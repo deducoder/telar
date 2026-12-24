@@ -13,6 +13,7 @@
 	<div data-control="the account of the side navigation"><nav class="t-sidenav"><a class="t-sidenav-end" href="#a">Account</a></nav></div>
 	<div data-control="the header navigation"><header class="t-header"><nav><a href="#a">Home</a></nav></header></div>
 	<div data-control="the brand that leads home"><a class="t-topbar-brand" href="#a">Brand</a></div>
+	<div data-control="a level of a route"><nav class="t-crumbs"><ol><li><a href="#a">Section</a></li></ol></nav></div>
 	<div data-control="the contents of a page"><nav class="t-toc"><a href="#a">Section</a></nav></div>
 	<div data-control="a link row"><div class="t-dl"><a class="t-dl-row" href="#a">Access</a></div></div>
 	<div data-control="a row locked by the plan"><a class="t-row t-row--locked" href="#a">Locked</a></div>
