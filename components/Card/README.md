@@ -39,5 +39,5 @@ Tarjeta con acciones de un tablero, con encabezado, una línea de resumen, total
 | Archivo | Qué prueba |
 |---|---|
 | `tests/Card.svelte.test.ts` | su estructura, sus textos, el estado en la línea de detalle de su cabecera y cómo se abre su detalle (jsdom) |
-| `tests/Card.browser.test.ts` | el alto fijo, el corte del resumen, el contorno de la tarjeta abierta y el título a todo el ancho con el estado bajo él |
+| `tests/Card.browser.test.ts` | el alto fijo, el corte del resumen, el contorno de la tarjeta abierta el título a todo el ancho con el estado bajo él, la letra del título y los botones de 40 que se tocan en 44 |
 | `tests/CardFoot.browser.test.ts` | que dos botones de decisión quepan en el pie de columnas angostas |
