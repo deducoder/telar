@@ -68,6 +68,7 @@
 	"t-card-ph": "public",
 	"t-card-plate": "public",
 	"t-card-price": "public",
+	"t-card-sub-sep": "public",
 	"t-card-sum": "public",
 	"t-card-tag": "public",
 	"t-cardgrid": "public",

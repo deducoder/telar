@@ -147,13 +147,13 @@ for (const theme of behaviorThemes) {
 			});
 
 		for (const width of [390, 320]) {
-			it(`cuts a word of its head that does not fit at ${width}, before its options, and the page gets no sideways scroll`, async () => {
-				const page = await headed({}, width);
+			it(`cuts what of its head cannot break at ${width}, before its options, and the page gets no sideways scroll`, async () => {
+				const page = await headed({ stuck: '1' }, width);
 				try {
 					expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 					const under = await page.evaluate(() => {
-						const word = document.querySelector('.t-card-head > div > span')!;
-						const column = word.parentElement!.getBoundingClientRect();
+						const word = document.querySelector('.t-card-head > div > span > .t-badge')!;
+						const column = word.closest('.t-card-head > div')!.getBoundingClientRect();
 						const button = document.querySelector('.t-card-head button')!.getBoundingClientRect();
 						const card = document.querySelector('.t-card')!.getBoundingClientRect();
 						const { top, height } = word.getBoundingClientRect();

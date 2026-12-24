@@ -64,6 +64,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Choice`: elegir de una lista una opción o, con `multiple`, varias, con filas de un grupo que llevan su nombre a la izquierda y, a la derecha, su círculo o su cuadro. El valor es un texto o una lista. `all` agrega una primera fila que marca todas. Una opción con `fields` abre sus campos dentro del grupo, debajo de su línea. Con más de seis opciones, si ninguna lleva campos, es una fila que abre su hoja. Trae su nombre (`label`), su ayuda (`help`) y su error (`error`, `submitted`) como `Field`; cada opción lleva `value`, `label` y, si hace falta, `detail` y `disabled`. `value` se liga con `bind:value` y, con `name`, viaja en un formulario, también sin JavaScript.
 - `Checkbox`: una casilla para aceptar una sola cosa, con su nombre (`label`), una segunda línea (`detail`), su ayuda (`help`) y su error (`error`, `submitted`), que se ven y funcionan como en `Field`. Un texto con enlaces va como contenido. `checked` se liga con `bind:checked` y, con `name`, viaja en un formulario, también sin JavaScript.
 - `Switch`: una línea con su nombre (`label`), una segunda línea (`detail`) y un interruptor que aplica al tocarlo. Si algo salió mal, `error` lo dice de inmediato en esa misma línea. `checked` se liga con `bind:checked` y, con `name`, viaja en un formulario, también sin JavaScript.
+- `t-card-sub-sep`: lo que separa el estado del resto en la línea de detalle de una tarjeta.
 
 ### Changed
 
@@ -73,8 +74,20 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Revisa: si escribes la hoja a mano, pon un `<span class="t-sheet-sub-sep"></span>` justo después del estado y quita el «· » del texto que sigue; sin ese cambio se ve como antes. Si una prueba tuya busca el texto con «·» entre el estado y el resto, ese punto ya no es texto.
 - `Card` con `fixed` (`t-card--fixed`) muestra completo el menú de sus opciones.
   - Antes: la tarjeta recortaba todo en su borde, así que un menú que no cabía dentro de ella se cortaba, y al llegar con el teclado a una opción cortada la tarjeta se desplazaba por dentro.
-  - Después: el menú se ve encima de lo que sigue y el contenido que no cabe se corta donde mismo; en la cabecera, una palabra más larga que su columna ahora se corta ahí, antes del botón de opciones, y no en el borde de la tarjeta. Para eso, todo lo que va bajo la cabecera va dentro de una parte nueva, `t-card-clip`, que `Card` escribe sola; la tarjeta ya no recorta cuando la tiene.
+  - Después: el menú se ve encima de lo que sigue y el contenido que no cabe se corta donde mismo; en la cabecera, lo que no cabe en su columna se corta ahí, antes del botón de opciones, y no en el borde de la tarjeta. Para eso, todo lo que va bajo la cabecera va dentro de una parte nueva, `t-card-clip`, que `Card` escribe sola; la tarjeta ya no recorta cuando la tiene.
   - Revisa: si escribes la tarjeta de alto fijo a mano, agrega `t-card-clip` alrededor de todo lo que va bajo `t-card-head`; sin ella se ve como antes y su menú se sigue cortando. Si tu CSS o tus pruebas buscan las partes de una `Card` con `fixed` como hijas directas de la tarjeta (`.t-card--fixed>.t-card-foot`), ahora están dentro de `t-card-clip`. Decide `fixed` desde el inicio: si cambia con la tarjeta ya en pantalla (también porque le llega `summary` o `total`), lo que va bajo la cabecera se vuelve a montar y pierde lo escrito y el foco; la cabecera y su menú se quedan como están.
+- Un estado con relleno largo al final de la cabecera de una tarjeta (`t-card-head` con `t-badge`).
+  - Antes: quedaba encima del título y se salía de la tarjeta.
+  - Después: un estado que no cabe se queda en una línea y se corta con «…», y el título conserva su palabra más larga, hasta 128 (en una tarjeta demasiado angosta para eso, lo que deje el estado en 44), así que un título corto puede pasar a dos líneas. Donde el estado y el título ya cabían, se ven como antes.
+  - Revisa: que esos estados sean cortos; el texto largo va en la línea de detalle, sin relleno, donde se lee completo.
+- La línea de detalle de una tarjeta con estado (`Card`, `t-card-head`) cuando no cabe en una línea.
+  - Antes: un estado largo se salía de la tarjeta y lo que seguía bajaba empezando con «·», o quedaba aplastado a un lado, una palabra por renglón.
+  - Después: el estado se parte dentro de la tarjeta y lo que sigue baja completo, sin punto. En una línea se ve como antes. El punto lo dibuja el `span.t-card-sub-sep`, que `Card` ya escribe. La tarjeta de resumen (`t-card--overview`, `OverviewCard`) no cambia.
+  - Revisa: si escribes la tarjeta a mano, pon un `<span class="t-card-sub-sep"></span>` justo después del estado y quita el «· » del texto que sigue; sin ese cambio, una tarjeta cuyo texto cabía se ve como antes. Si una prueba tuya busca el texto con «·» entre el estado y el resto, ese punto ya no es texto.
+- Una palabra más ancha que una tarjeta (`t-card`), en su título, su línea de detalle, su contenido, su ayuda, su resumen o su total.
+  - Antes: se salía de la tarjeta, pasaba por debajo del botón de opciones y la página se desplazaba de lado.
+  - Después: se parte dentro de la tarjeta, salvo en el título y el resumen de una tarjeta de alto fijo (`fixed`), que siguen en una línea y se cortan con «…». Con las clases a mano, lo que va suelto en la tarjeta fuera de `h4`, `p` y `t-card-body` no se parte. La tarjeta de resumen (`t-card--overview`, `OverviewCard`) no cambia.
+  - Revisa: quita la excepción o el CSS propio que tenía el producto para esas palabras.
 - `CodeDisplay`: su QR se lee bien cuando el texto lleva acentos, eñe o emoji.
   - Antes: al escanearlo salía un texto vacío u otro texto.
   - Después: sale el mismo texto que recibió, como en `QrCode`. Un texto solo con letras sin acento da el mismo QR de antes.

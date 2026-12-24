@@ -109,7 +109,7 @@
 		<div class="t-card-head">
 			<div>
 				{#if headed}<h4>{#if linked}<a {href}>{title}</a>{:else}{title}{/if}</h4>{/if}
-				{#if status}<span>{@render status()}{#if line}<span>· {line}</span>{/if}</span>{:else if line}<span>{line}</span>{/if}
+				{#if status}<span>{@render status()}{#if line}<span class="t-card-sub-sep"></span><span>{#each line.split(/(\S+ ·)/) as part, at (at)}{#if at % 2}<span>{part}</span>{:else}{part}{/if}{/each}</span>{/if}</span>{:else if line}<span>{line}</span>{/if}
 			</div>
 			{#if corner}{@render corner()}{/if}
 		</div>

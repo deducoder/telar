@@ -40,6 +40,7 @@ a:is(.t-tracker,.t-wallet>a){-webkit-user-select:none;user-select:none}
 .t-notice--error>.t-ico,.t-notice--error b{color:var(--danger)}
 .t-toast.t-notice--ok{color:var(--success)}
 .t-toast.t-notice--error{color:var(--danger)}
+.t-card:not(.t-card--overview) :is(.t-card-head>div:first-child,.t-card-body),.t-card:not(.t-card--overview)>:is(h4,p),.t-card:not(.t-card--overview)>.t-card-clip>p,.t-card:not(.t-card--overview)>.t-card-foot>.t-help,.t-card:not(.t-card--overview)>.t-card-clip>.t-card-foot>.t-help,.t-card:not(.t-card--overview)>.t-total>div,.t-card:not(.t-card--overview)>.t-card-clip>.t-total>div{overflow-wrap:anywhere}
 .t-row:not(:has(>.t-row-b small,>.t-thumb-empty,.t-row-price s,.t-row-tags)){min-height:52px;padding-block:0}
 .t-row:not(:has(>.t-row-b small,>.t-thumb-empty,.t-row-price s,.t-row-tags))>:is(.t-row-b){margin-block:12px}
 .t-card-foot-sell>.t-btn{position:relative;min-height:40px;padding:0 16px;font:400 15px/22px var(--font-text)}
@@ -51,6 +52,12 @@ a:is(.t-tracker,.t-wallet>a){-webkit-user-select:none;user-select:none}
 :is(.t-card--compact,.t-card--overview) .t-card-head h4{font:500 16px/22px var(--font-text)}
 .t-card--overview{gap:20px}
 .t-card--overview>.t-card-sum{margin:0;font:400 15px/22px var(--font-text);color:var(--text)}
+.t-card:not(.t-card--overview) .t-card-head>div>span:has(>.t-badge--plain):not(:has(>.t-card-sub-sep))>span:not(.t-badge){min-width:auto;max-width:100%;overflow-wrap:break-word}
+.t-card:not(.t-card--overview) .t-card-head>div>span>.t-badge.t-badge--plain{height:auto;min-height:18px;min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere}
+.t-card:not(.t-card--overview) .t-card-head>div>span>.t-badge.t-badge--plain>.t-ico{flex:none;align-self:flex-start;margin-top:1px}
+.t-card:not(.t-card--overview) .t-card-head:has(>.t-badge:not(.t-badge--compact):not(.t-badge--plain))>div:first-child{min-width:auto;width:min(128px,100% - 56px);overflow-wrap:break-word}
+.t-card:not(.t-card--overview) .t-card-head>.t-badge:not(.t-badge--compact):not(.t-badge--plain){display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:24px}
+.t-card:not(.t-card--overview) .t-card-head>.t-badge:not(.t-badge--compact):not(.t-badge--plain)>.t-ico{float:left;margin:4px 4px 0 -3px}
 a:is(.t-tracker,.t-wallet>a):not([data-hold="menu"]){-webkit-user-drag:none}
 .t-wallet{display:flex;justify-content:center;margin-top:16px}
 .t-wallet img{display:block;height:48px;width:auto}

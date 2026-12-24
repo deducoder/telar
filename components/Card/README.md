@@ -2,6 +2,8 @@
 
 Una caja para un tema, con tres partes que siempre van en el mismo orden: cabecera, contenido y acciones. Cada una es opcional.
 
+El estado con relleno, al final de la cabecera de una tarjeta escrita a mano (`t-badge`), es para un texto corto. Se corta con «…», en una línea, solo cuando no cabe: cuando dejaría al título menos que su palabra más larga, hasta 128 (en una tarjeta demasiado angosta para eso, lo que deje el estado en 44). El título conserva esa palabra, así que un título corto puede pasar a dos líneas.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
@@ -24,7 +26,7 @@ Decide `fixed` desde el inicio: si cambia con la tarjeta ya en pantalla (tambié
 
 | Snippet | |
 |---|---|
-| `status` | el estado, con `<Badge plain>`, antes de `detail` en su línea |
+| `status` | el estado, con `<Badge plain>`, antes de `detail` en su línea; si no cabe, se parte en varias líneas y `detail` baja completo, sin punto |
 | `options` | el botón de opciones, al final de la cabecera; si también llega `end`, se dibuja `options` |
 | `children` | el contenido |
 | `actions` | uno o dos botones sueltos, al final |

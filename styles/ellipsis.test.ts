@@ -17,6 +17,8 @@ const here = fileURLToPath(new URL('.', import.meta.url));
  * part of the second line of a row that the product marks to cut (v0.13.0), so the part after it, such as a price, stays in view; and
  * the name of a section of a list of contents (v0.13.0), whose headers stack by their place while it scrolls, each one row high; and
  * the current page of a route (v0.15.0), which goes in one line and never cuts the levels over it, and the same page as it leaves; and
+ * a status with fill in the head of a card (v0.15.0), which is for a short text: a longer one is cut, so the badge keeps its shape
+ * and never covers the title or leaves the card; and
  * the day of a date field (v0.15.0), which is chosen and not typed, so a letter cut in half would read as an error.
  */
 const toastText = new RegExp(
@@ -38,6 +40,7 @@ const toastText = new RegExp(
 			'\\.t-contents-head\\s*>\\s*(span|a)',
 			'\\.t-crumbs-gone',
 			'\\.t-crumbs\\s+\\[aria-current\\]\\s*>\\s*span',
+			'\\.t-card:not\\(\\.t-card--overview\\)\\s+\\.t-card-head\\s*>\\s*\\.t-badge:not\\(\\.t-badge--compact\\):not\\(\\.t-badge--plain\\)',
 			'\\.t-date\\s*>\\s*span'
 		].join('|') +
 		')$'
@@ -71,6 +74,10 @@ describe('telar.css cuts no text with an ellipsis outside the toast and the name
 
 	it('passes the one-line name of a row that sells', () => {
 		expect(ellipsisOutsideToast('.t-row--sell .t-row-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}')).toEqual([]);
+	});
+
+	it('passes a status with fill in the head of a card', () => {
+		expect(ellipsisOutsideToast('.t-card:not(.t-card--overview) .t-card-head>.t-badge:not(.t-badge--compact):not(.t-badge--plain){text-overflow:ellipsis}')).toEqual([]);
 	});
 
 	it('passes text-overflow: clip anywhere', () => {

@@ -142,7 +142,9 @@ describe('Card with a status', () => {
 		setup({ status });
 		const line = document.querySelector('.t-card-head h4')!.nextElementSibling!;
 		expect(line.firstElementChild?.className).toBe('t-badge t-badge--plain t-badge--warning');
-		expect(line.textContent).toBe('En curso· 10:41 · 2 min ago');
+		expect(line.children[1].className).toBe('t-card-sub-sep');
+		expect(line.lastElementChild!.textContent).toBe('10:41 · 2 min ago');
+		expect(line.textContent).toBe('En curso10:41 · 2 min ago');
 		expect(document.querySelector('.t-card-head')!.children.length).toBe(1);
 	});
 
@@ -169,7 +171,7 @@ describe('Card with its head, its content and its actions', () => {
 		expect(Array.from(card().children).map((c) => c.className)).toEqual(['t-card-head', 't-card-body', 't-card-foot']);
 		const [head, body, foot] = Array.from(card().children);
 		expect(head.querySelector('h4')?.textContent).toBe('Permiso de obra');
-		expect(head.querySelector('h4')!.nextElementSibling!.textContent).toBe('En curso· Vence el 30');
+		expect(Array.from(head.querySelector('h4')!.nextElementSibling!.children, (c) => [c.className, c.textContent])).toEqual([['t-badge t-badge--plain', 'En curso'], ['t-card-sub-sep', ''], ['', 'Vence el 30']]);
 		expect(head.lastElementChild!.getAttribute('aria-label')).toBe('Opciones');
 		expect(body.innerHTML).toContain('<p>Faltan dos documentos.</p>');
 		expect(foot.querySelectorAll('button')).toHaveLength(2);
