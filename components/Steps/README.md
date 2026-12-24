@@ -23,4 +23,4 @@ Los pasos de un proceso que avanza solo, cada uno con el símbolo y el tono de s
 | Archivo | Qué prueba |
 |---|---|
 | `tests/Steps.svelte.test.ts` | el símbolo y el tono de cada paso según los estados de todos, cuál es el actual, cómo se detiene y se reanuda todo el proceso, y su nombre, su estado en palabras y su detalle, y qué dice la línea del compacto (jsdom) |
-| `tests/Steps.browser.test.ts` | el tamaño y el color de los símbolos, los nombres y la línea, y en horizontal la barra y el lugar del símbolo junto a su nombre, y en compacto su caja y su línea de texto |
+| `tests/Steps.browser.test.ts` | el tamaño y el color de los símbolos, los nombres y la línea, y en horizontal la barra y el lugar del símbolo junto a su nombre, y en compacto su caja y su línea de texto, y que la pieza mide lo mismo de alto en todos sus pasos |

@@ -131,17 +131,27 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-top
 .t-step.is-reached::after{clip-path:inset(0 round 999px)}
 /* Only the step that stopped the process carries a symbol under its bar: its name leaves it room, always the same, so no name wraps when it comes */
 .t-step>.t-step-t{display:flex;justify-content:center;padding:0 10px}
-.t-step-t>b{position:relative;min-width:0}
+.t-step-t>b{position:relative;display:grid;min-width:0}
+/* The name takes from the start the room it has in 500, the weight of the step the process is at: getting there never wraps it */
+.t-step-t>b>span:not([class]),.t-step-t>b::after{grid-area:1/1;min-width:0}
+.t-step-t>b::after{content:attr(data-name);font-weight:500;visibility:hidden}
 .t-step-t>b>.t-step-sym{position:absolute;top:0;right:100%;width:16px;height:16px;margin-right:4px}
 .t-step.is-stopped>.t-step-t>b{translate:10px}
 /* In compact, a box with its own line: the step the process is at and what stopped it, over the bar with no names */
 .t-steps-box{display:flex;flex-direction:column;gap:12px;padding:16px 20px 20px;border-radius:var(--radius-card);background:var(--surface-alt)}
 .t-steps-line{display:flex;align-items:flex-start;gap:8px;font:400 16px/24px var(--font-text);color:var(--text)}
-.t-steps-now{flex:1;min-width:0;overflow-wrap:anywhere}
-.t-steps-now>b{margin-right:4px;font-weight:500}
-.t-steps-now>em{font:400 15px/20px var(--font-text)}
+.t-steps-now{display:grid;flex:1;min-width:0;overflow-wrap:anywhere}
+.t-steps-now>span{grid-area:1/1;min-width:0}
+.t-steps-now b,.t-steps-room::before{margin-right:4px;font-weight:500}
+.t-steps-now em,.t-steps-room::after{font:400 15px/20px var(--font-text)}
+.t-steps-room{visibility:hidden}
+.t-steps-room::before{content:attr(data-name)}
+.t-steps-room::after{content:attr(data-word)}
 .t-steps-line:is(.t-step--danger,.t-step--warning) .t-steps-now{color:var(--t-tone)}
-.t-steps-line>small{flex:none;font:400 13px/24px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text-muted)}
+.t-steps-line>small{display:grid;flex:none;text-align:right;font:400 13px/24px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text-muted)}
+.t-steps-line>small>span{grid-area:1/1}
+.t-steps-line>small>[data-count]{visibility:hidden}
+.t-steps-line>small>[data-count]::before{content:attr(data-count)}
 .t-steps--vertical{display:block}
 .t-steps--vertical>.t-step{flex-direction:row;gap:12px;padding-bottom:20px}
 .t-steps--vertical>.t-step:last-child{padding-bottom:0}

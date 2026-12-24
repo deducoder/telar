@@ -323,6 +323,7 @@
 	"t-steps-box": "internal",
 	"t-steps-line": "internal",
 	"t-steps-now": "internal",
+	"t-steps-room": "internal",
 	"t-sumbar": "public",
 	"t-sumbar--wide": "public",
 	"t-sumbar-t": "public",

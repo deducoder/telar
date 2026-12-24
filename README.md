@@ -943,6 +943,8 @@ Un paso en `failed`, `attention` o `paused` detiene el proceso: solo ese conserv
 
 `layout` lo dibuja en `vertical`, con el detalle de cada paso, o en `horizontal`: una barra con los nombres abajo, para nombres cortos, donde solo el paso que detuvo el proceso lleva símbolo. Ahí un solo paso se dibuja en vertical. En `compact`, para una pantalla que no es la del proceso, es una caja con la barra y su propia línea de texto: el paso actual, qué lo detuvo y cuántos son.
 
+La pieza mide lo mismo de alto en todos sus pasos, para que nada se mueva al avanzar: aparta el lugar de una línea de detalle y el del nombre más largo. Un `detail` de dos líneas sí la hace crecer.
+
 ### Tracker
 
 ```js

@@ -208,3 +208,65 @@ describe('Steps in compact', () => {
 		}
 	});
 });
+
+describe('Steps as the process goes on', () => {
+	it('keeps its height in every step, with short and long names, whatever its width is', async () => {
+		const AHEAD = ['running,waiting,waiting,waiting', 'done,running,waiting,waiting', 'done,done,running,waiting', 'done,done,done,running', 'done,done,done,done', 'done,waiting,waiting,waiting'];
+		const states = [...AHEAD, ...['failed', 'attention', 'paused'].flatMap((status) => AHEAD.filter((one) => one.includes('running')).map((one) => one.replace('running', status)))];
+		for (const layout of ['vertical', 'horizontal', 'compact'])
+			for (const names of ['Recibido|Revisión|Firma|Entrega', LONG, 'Documentos|Verificación|Comprobación de datos|Aprobación'])
+				// With no detail too: what is left says that it is on hold in the same place
+				for (const details of layout === 'vertical' ? ['Lunes 14 de diciembre|Tarda de 2 a 3 días||', ''] : ['']) {
+					const page = await open({ layout, names, details });
+					try {
+						const heights = await page.raw.evaluate(async (states) => {
+							const piece = document.getElementById('piece')!;
+							const found: Record<string, number[]> = {};
+							const go = (window as unknown as { __go: (next: string) => void }).__go;
+							for (const state of states) {
+								go(state);
+								await new Promise((done) => requestAnimationFrame(done));
+								for (let width = 240; width <= 390; width += 3) {
+									piece.style.width = `${width}px`;
+									(found[width] ??= []).push(piece.getBoundingClientRect().height);
+								}
+							}
+							return found;
+						}, states);
+						const changes = Object.entries(heights).filter(([, all]) => new Set(all).size > 1).map(([width, all]) => `${width}: ${[...new Set(all)].join(' ')}`);
+						expect(changes, `${layout} ${names} ${details}`).toEqual([]);
+					} finally {
+						await page.close();
+					}
+				}
+	});
+
+	it('keeps its height in compact also when the count gets wider, with twelve steps', async () => {
+		const names = ['Solicitud recibida', 'Revisión de documentos', 'Firma del contrato', 'Comprobación de datos'];
+		const all = Array.from({ length: 12 }, (_, i) => `${names[i % 4]} ${i + 1}`);
+		const page = await open({ layout: 'compact', names: all.join('|'), statuses: all.map(() => 'waiting').join() }, 480);
+		try {
+			const changes = await page.raw.evaluate(async (count) => {
+				const piece = document.getElementById('piece')!;
+				const go = (window as unknown as { __go: (next: string) => void }).__go;
+				const found: Record<number, Set<number>> = {};
+				for (let at = 0; at <= count; at++)
+					for (const status of at < count ? ['running', 'failed'] : ['done']) {
+						go(Array.from({ length: count }, (_, i) => (i < at ? 'done' : i === at ? status : 'waiting')).join());
+						await new Promise((done) => requestAnimationFrame(done));
+						for (let width = 280; width <= 420; width++) {
+							piece.style.width = `${width}px`;
+							(found[width] ??= new Set()).add(piece.getBoundingClientRect().height);
+						}
+					}
+				return Object.entries(found).filter(([, heights]) => heights.size > 1).map(([width, heights]) => `${width}: ${[...heights].join(' ')}`);
+			}, all.length);
+			expect(changes).toEqual([]);
+			// The count stays at the end of the line, whatever its width is
+			const off = await page.raw.evaluate(() => { const line = document.querySelector('.t-steps-line')!; const range = document.createRange(); range.selectNodeContents(line.querySelector('small > :not([data-count])')!); return line.getBoundingClientRect().right - range.getBoundingClientRect().right; });
+			expect(off).toBeCloseTo(0, 0);
+		} finally {
+			await page.close();
+		}
+	});
+});

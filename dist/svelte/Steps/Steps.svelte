@@ -61,11 +61,11 @@
 			>
 				{#if vertical}
 					{@render symbol(held(step.status) ? 'paused' : step.status)}
-					<span class="t-step-t"><b>{step.name}{@render said(step.status)}</b><small>{held(step.status) ? heldLabel : step.detail}</small></span>
+					<span class="t-step-t"><b data-name={step.name}><span>{step.name}</span>{@render said(step.status)}</b><small>{held(step.status) ? heldLabel : step.detail}</small></span>
 				{:else if layout === 'compact'}
 					<span>{step.name}, {words[step.status]}</span>
 				{:else}
-					<span class="t-step-t"><b>{#if stops}{@render symbol(step.status)}{/if}{step.name}{@render said(step.status)}</b></span>
+					<span class="t-step-t"><b data-name={step.name}>{#if stops}{@render symbol(step.status)}{/if}<span>{step.name}</span>{@render said(step.status)}</b></span>
 				{/if}
 			</li>
 		{/each}
@@ -77,8 +77,15 @@
 	<div class="t-steps-box">
 		<div class={['t-steps-line', `t-step--${tone(status)}`]}>
 			{@render symbol(status)}
-			<span class="t-steps-now"><b>{name}{#if STOPS.includes(status)}<span class="t-vh">,</span>{:else}{@render said(status)}{/if}</b>{#if STOPS.includes(status)}{' '}<em>{words[status]}</em>{/if}</span>
-			{#if steps.length > 1}<small>{countLabel(named + 1, steps.length)}</small>{/if}
+			<span class="t-steps-now">
+				<!-- Room for the longest text it can say, so the piece is as tall in every step -->
+				{#each steps as step, i (i)}{#each STOPS as stop (stop)}<span class="t-steps-room" data-name={step.name} data-word={words[stop]}>{' '}</span>{/each}{/each}
+				<span><b>{name}{#if STOPS.includes(status)}<span class="t-vh">,</span>{:else}{@render said(status)}{/if}</b>{#if STOPS.includes(status)}{' '}<em>{words[status]}</em>{/if}</span>
+			</span>
+			{#if steps.length > 1}
+				<!-- Room for the widest count too: a wider one would leave less for the name -->
+				<small>{#each steps as _, i (i)}<span data-count={countLabel(i + 1, steps.length)}></span>{/each}<span>{countLabel(named + 1, steps.length)}</span></small>
+			{/if}
 		</div>
 		{@render list()}
 	</div>
