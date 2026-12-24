@@ -3,7 +3,7 @@ import { closeHarness, openFixture, behaviorThemes, type FixturePage } from '../
 
 afterAll(closeHarness);
 
-const FOUR = ['short', 'long', 'one', 'names', 'changes', 'digits', 'currency', 'letters'];
+const FOUR = ['short', 'long', 'one', 'names', 'changes', 'digits', 'currency', 'letters', 'level-amounts'];
 
 const open = (props: Record<string, string> = {}) => openFixture('FiguresFixture', { width: 1100, height: 1600, theme: behaviorThemes[0], props });
 
@@ -101,6 +101,103 @@ describe('Figures', () => {
 			await settle();
 			expect(await at('names', 560), 'letters').toBe('2+2');
 			expect(await page.raw.evaluate(() => (window as unknown as { __errors: string[] }).__errors)).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	/** Gives the place each width in turn, a frame each, and says how the figures of each list are laid out and what of a line does not start level: its names, its values or its changes. */
+	const levels = (page: FixturePage, ids: string[], widths: number[]) =>
+		page.raw.evaluate(
+			async ({ ids, widths }) => {
+				const painted = () => new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done)));
+				const found: { id: string; width: number; lines: string; uneven: string[] }[] = [];
+				for (const width of widths) {
+					document.getElementById('place')!.style.width = `${width}px`;
+					await painted();
+					for (const id of ids) {
+						const lines = new Map<number, Element[]>();
+						for (const figure of document.querySelectorAll<HTMLElement>(`#${id} .t-figs > div`)) lines.set(figure.offsetTop, [...(lines.get(figure.offsetTop) ?? []), figure]);
+						const uneven = ['dt', 'dt + dd', '.t-figs-change'].filter((part) =>
+							[...lines.values()].some((line) => {
+								const tops = line.flatMap((figure) => [...figure.querySelectorAll(part)].map((one) => one.getBoundingClientRect().top));
+								return Math.max(...tops) - Math.min(...tops) > 0.05;
+							})
+						);
+						found.push({ id, width, lines: [...lines.values()].map((line) => line.length).join('+'), uneven });
+					}
+				}
+				return found;
+			},
+			{ ids, widths }
+		);
+	const LEVEL = ['level', 'level-three', 'level-four', 'level-one', 'level-amounts'];
+
+	it('starts the names, the values and the changes of a line level, in every layout, where a name or a change takes two lines', async () => {
+		const page = await open();
+		try {
+			const found = await levels(page, LEVEL, range(280, 900, 10));
+			expect(found.filter((one) => one.uneven.length).map((one) => `${one.id} ${one.width} ${one.lines}: ${one.uneven}`)).toEqual([]);
+			expect([...new Set(found.map((one) => one.lines))].sort()).toEqual(['1+2+1', '2+1', '2+2', '3', '4']);
+			// A name of two lines, with the value 4 under it, and the short one leaves its second line free
+			const gaps = await page.raw.evaluate(() => {
+				document.getElementById('place')!.style.width = '326px';
+				return new Promise<number[]>((done) => requestAnimationFrame(() => setTimeout(() => done([...document.querySelectorAll('#level .t-figs > div')].map((one) => one.children[1].getBoundingClientRect().top - one.children[0].getBoundingClientRect().bottom)))));
+			});
+			expect(gaps).toEqual([22, 4, 22]);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('keeps them level when the figures change, when they are shown and when their letters change, with no error of the browser', async () => {
+		const page = await open({ hidden: '1', width: '326' });
+		try {
+			const uneven = async (when: string) => expect((await levels(page, LEVEL, [326])).flatMap((one) => one.uneven.map((part) => `${one.id}: ${part}`)), when).toEqual([]);
+			await page.raw.evaluate(() => {
+				(window as unknown as { __errors: string[] }).__errors = [];
+				addEventListener('error', (event) => (window as unknown as { __errors: string[] }).__errors.push(event.message));
+				document.getElementById('place')!.style.display = 'flex';
+			});
+			await uneven('shown');
+			await page.raw.click('#rename');
+			expect(await page.raw.locator('#level dt').first().textContent()).toBe('Ventas de la semana pasada');
+			await uneven('changed');
+			await page.raw.addStyleTag({ content: '.t-figs dt,.t-figs dd{letter-spacing:2px}' });
+			await uneven('letters');
+			expect(await page.raw.evaluate(() => (window as unknown as { __errors: string[] }).__errors)).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('puts each value back in its place when one figure is left, or when none says how it changed any more', async () => {
+		for (const [button, left] of [['leave-one', 1], ['forget', 3]] as const) {
+			const page = await open({ width: '326' });
+			try {
+				const figures = () =>
+					page.raw.locator('#level .t-figs > div').evaluateAll((all) =>
+						all.map((one) => ({ drop: (one as HTMLElement).style.getPropertyValue('--t-figs-drop'), gap: one.children[1].getBoundingClientRect().top - one.children[0].getBoundingClientRect().bottom }))
+					);
+				await levels(page, ['level'], [326]);
+				expect((await figures())[0], button).toEqual({ drop: '18px', gap: 22 });
+				await page.raw.click(`#${button}`);
+				await levels(page, ['level'], [326]);
+				const after = await figures();
+				expect(after.map((one) => one.drop), button).toEqual(Array(left).fill(''));
+				if (left === 1) expect(after[0].gap).toBe(4);
+			} finally {
+				await page.close();
+			}
+		}
+	});
+
+	it('moves no value where no figure says how it changed', async () => {
+		const page = await open();
+		try {
+			await levels(page, ['names'], [300]);
+			const moved = (id: string) => page.raw.locator(`#${id} .t-figs > div`).evaluateAll((all) => all.filter((one) => (one as HTMLElement).style.getPropertyValue('--t-figs-drop')).length);
+			expect([await moved('names'), await moved('three'), await moved('level')]).toEqual([0, 0, 3]);
 		} finally {
 			await page.close();
 		}
