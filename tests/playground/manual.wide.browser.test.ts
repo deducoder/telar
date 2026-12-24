@@ -542,9 +542,9 @@ describe('the Pills of On this page in the manual', () => {
 	}, 60000);
 });
 
-describe('the Range field of Inputs in the manual', () => {
+describe('the page of RangeField in the manual', () => {
 	it('shows a schedule, a range of dates, the same error reversed, an amount, a date alone and, at 320, the dates without the icon', async () => {
-		const page = await openManual('components/inputs', PHONE);
+		const page = await openManual('components/range-field', PHONE);
 		try {
 			await page.raw.locator('[data-demo="range-field"]').scrollIntoViewIfNeeded();
 			const ranges = await page.raw.locator('[data-demo="range-field"] [data-range]').evaluateAll((all) =>

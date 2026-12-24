@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { docs } from './manual/docs/inputs';
+import { docs } from './manual/docs/range-field';
 
-const example = (id: string) => readFileSync(fileURLToPath(new URL(`./manual/docs/inputs/${id}.svelte`, import.meta.url)), 'utf8');
+const example = (id: string) => readFileSync(fileURLToPath(new URL(`./manual/docs/range-field/${id}.svelte`, import.meta.url)), 'utf8');
 const section = docs.sections.find((one) => one.id === 'range-field')!;
 
 describe('the Range field section of the manual shows a range the product marks wrong', () => {

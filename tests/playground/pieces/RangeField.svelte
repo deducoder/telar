@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
-		title: 'Range field',
-		board: '03 Inputs',
+		title: 'RangeField',
+		board: 'RangeField',
 		states: [
 			'No values',
 			'With times',
