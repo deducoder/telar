@@ -3,8 +3,10 @@
 	import SidePanel from '../../../components/SidePanel/SidePanel.svelte';
 	import DatePicker from '../../../components/DatePicker/DatePicker.svelte';
 
-	// A day inside a box that is not a sheet: the panel of a desktop, the dialog it turns into, or a question
-	let { theme = 'light', box = 'panel' }: { theme?: string; box?: string } = $props();
+	// A day inside a box that is not a sheet: the panel of a desktop with `lines` before it, the dialog it turns into, a question, or a
+	// narrow box of the product that is only `fixed`, with another one over it. `bar` is one of the page, at the bottom of the window
+	let { theme = 'light', box = 'panel', lines = '14', bar }: { theme?: string; box?: string; lines?: string; bar?: string } = $props();
+	let open = $state(true);
 	let day = $state<string | null>('2026-12-22');
 </script>
 
@@ -12,12 +14,17 @@
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:100vh;display:flex;justify-content:flex-end">
 	{#if box === 'dialog'}
-		<Dialog open title="Title" message={field} confirmLabel="Confirm" cancelLabel="Cancel" />
-	{:else}
+		<Dialog bind:open title="Title" message={field} confirmLabel="Confirm" cancelLabel="Cancel" />
+	{:else if box === 'fixed'}
+		<div id="box" style="position:fixed;top:40px;right:24px;width:240px">{@render field()}</div>
+		<div id="cover" style="position:fixed;top:480px;right:24px;width:60px;height:60px"></div>
+	{:else if open}
 		<SidePanel title="Title" label="Detail" optionsLabel="Options" viewLabel="View" closeLabel="Close" view={box === 'view' ? 'dialog' : 'panel'}>
-			{#if box === 'panel'}{#each Array(14) as _, i (i)}<p style="margin:0">Lo de antes</p>{/each}{/if}
+			{#if box === 'panel'}{#each Array(Number(lines)) as _, i (i)}<p style="margin:0">Lo de antes</p>{/each}{/if}
 			{@render field()}
 		</SidePanel>
 	{/if}
+	{#if bar}<nav class="t-tabbar" style="position:fixed;bottom:8px;left:16px;right:16px"></nav>{/if}
+	<button type="button" id="close-box" hidden onclick={() => (open = false)}>Close as a product does</button>
 	<output id="value">{day}</output>
 </div>

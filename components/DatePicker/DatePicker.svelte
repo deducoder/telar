@@ -8,7 +8,7 @@
 <script lang="ts">
 	import { flushSync, tick, untrack } from 'svelte';
 	import '../shared/hold.js';
-	import { GAP, anchored } from '../shared/anchored.svelte';
+	import { anchored } from '../shared/anchored.svelte';
 	import { LAST, readDay, writer } from '../shared/dates';
 	import { firstWrong, isWriting, onForm, onTry } from '../shared/form';
 	import { onLeft } from '../shared/leave';
@@ -139,10 +139,8 @@
 	}
 
 	$effect(() => {
-		if (place.shown) {
-			calendar?.focus();
-			if (place.top === undefined) panel?.scrollIntoView?.({ block: 'nearest' });
-		} else if (drawn && !open) {
+		if (place.shown) calendar?.focus();
+		else if (drawn && !open) {
 			const going = panel?.parentElement?.getAnimations?.() ?? [];
 			void Promise.allSettled(going.map((one) => one.finished)).then(() => {
 				if (!open) drawn = false;
@@ -297,8 +295,7 @@
 					class={['t-menu-wrap', place.left !== undefined && 't-menu-wrap--start', place.up && 't-menu-wrap--up', !place.shown && 'is-closed']}
 					inert={!place.shown}
 					style:left={place.left === undefined ? undefined : `${place.left}px`}
-					style:top={place.top !== undefined ? `${place.top}px` : place.up ? undefined : `calc(100% + ${GAP}px)`}
-					style:bottom={place.top === undefined && place.up ? `calc(100% + ${GAP}px)` : undefined}
+					style:top={place.top === undefined ? undefined : `${place.top}px`}
 				>
 					<div bind:this={panel} class="t-cal" role="dialog" aria-labelledby={labelledby}>
 						<Calendar bind:this={calendar} {value} {min} {max} {locale} {yearsLabel} {prevLabel} {nextLabel} onpick={pick} />

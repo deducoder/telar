@@ -39,7 +39,7 @@ interface Piece {
 	readonly center?: boolean;
 	/** At the left edge of its trigger, as a field, where its text starts; at the right one when it does not fit. */
 	readonly start?: boolean;
-	/** Drawn over the box that holds it (a sheet, a panel, a dialog) instead of inside it, where it would be cut or make it scroll. The page is no such box. */
+	/** Always whole in the window, even over part of its trigger, and drawn over the box that holds it (a sheet, a panel, a dialog), which would cut it or scroll. The page is no such box. */
 	readonly over?: boolean;
 	open: boolean;
 }
@@ -51,9 +51,13 @@ export function anchored(piece: Piece) {
 	let left = $state<number>();
 	// Placed while it is still closed, and shown only once its closed place is on its own side: it arrives from there, never over its button
 	let shown = $state(false);
-	// Where the panel starts in the window when it is drawn over the box that holds it; then `left` is also from the window
+	// Where a panel that asks for `over` starts, from the top of what holds it. When a box would cut it, it is lifted over that box, and
+	// then `top` and `left` are from the window
 	let top = $state<number>();
-	const lifted = $derived(top !== undefined);
+	let lifted = $state(false);
+	// Whether nothing but the window cuts a panel that asks for `over`: false in a box when the browser has no top layer to lift it to. There
+	// it opens as one that does not ask, and its box scrolls to it
+	let free = false;
 
 	/** `still` gives the focus back without bringing what opened it into view. */
 	function close(returnFocus = true, still = false) {
@@ -64,8 +68,9 @@ export function anchored(piece: Piece) {
 	/** Takes the panel to the top layer of the browser, over every other one, without moving it in the document: the focus, the keys and the theme are those of its place. */
 	function lift(): boolean {
 		const wrap = piece.panel!.parentElement!;
-		if (!piece.over || !wrap.showPopover || !boxed(piece.wrap!)) {
-			top = undefined;
+		const box = boxed(piece.wrap!);
+		free = !box || !!wrap.showPopover;
+		if (!box || !free) {
 			wrap.removeAttribute('popover');
 			return false;
 		}
@@ -74,29 +79,46 @@ export function anchored(piece: Piece) {
 		return true;
 	}
 
-	/** The room at each side of what opens it, from its gap to the margin of the window. What is under an open layer leaves it all. */
+	/** Where the window ends for the panel, and the room at each side of what opens it: its gap to it and to the edge are left out. A bar of the page under an open layer takes nothing. */
 	function rooms(trigger: DOMRect) {
 		const end = piece.wrap!.closest('[aria-modal="true"],dialog') ? window.innerHeight : floor(trigger.bottom);
-		return { above: trigger.top - GAP - EDGE, below: end - trigger.bottom - GAP - EDGE };
+		return { above: trigger.top - 2 * GAP, below: end - trigger.bottom - 2 * GAP, end };
 	}
 
-	/** Next to what opens it, from the window. */
-	function follow() {
+	/** Next to what opens it, in its column. With room at neither side it goes over part of it, only as far as it needs to be whole in the window. */
+	function stand() {
 		const trigger = piece.trigger!.getBoundingClientRect();
 		const { width, height } = piece.panel!.getBoundingClientRect();
-		top = up ? trigger.top - GAP - height : trigger.bottom + GAP;
+		const beside = up ? trigger.top - GAP - height : trigger.bottom + GAP;
+		const from = Math.max(GAP, Math.min(beside, rooms(trigger).end - GAP - height));
+		if (!lifted) {
+			top = from - piece.wrap!.getBoundingClientRect().top;
+			return side();
+		}
+		top = from;
 		const right = document.documentElement.clientWidth - EDGE;
-		const from = piece.start && trigger.left + width <= right ? trigger.left : trigger.right - width;
-		left = Math.max(EDGE, Math.min(from, right - width));
+		left = Math.max(EDGE, Math.min(piece.start && trigger.left + width <= right ? trigger.left : trigger.right - width, right - width));
+	}
+
+	/** An open panel changes sides only when it is no longer whole at its own and it is at the other. */
+	function turn() {
+		const { above, below } = rooms(piece.trigger!.getBoundingClientRect());
+		const { height } = piece.panel!.getBoundingClientRect();
+		if (height > (up ? above : below) && height <= (up ? below : above)) up = !up;
+		stand();
 	}
 
 	function place() {
-		if (lift()) {
-			const { above, below } = rooms(piece.trigger!.getBoundingClientRect());
-			up = piece.panel!.getBoundingClientRect().height > below && above > below;
-			return follow();
-		}
 		const trigger = piece.trigger!.getBoundingClientRect();
+		if (piece.over) {
+			lifted = lift();
+			if (free) {
+				const { above, below } = rooms(trigger);
+				up = piece.panel!.getBoundingClientRect().height > below && above > below;
+				return stand();
+			}
+			top = undefined;
+		}
 		up = opensUp(trigger, piece.panel!.getBoundingClientRect().height, GAP, around(piece.wrap!));
 		side();
 	}
@@ -154,8 +176,15 @@ export function anchored(piece: Piece) {
 			// A page that moved between the press and its end would take what is pressed from under it
 			if (!piece.wrap?.contains(event.target as Node)) close(true, true);
 		};
-		// A window that changes does not turn an open panel over, but it could leave it past its side
-		const resized = () => piece.trigger && piece.panel && !lifted && side();
+		// A window that changes could leave an open panel past its side. One that asks for `over` stays whole too, at the other side of its
+		// trigger if it has to, and closes when the window leaves its trigger out of sight. One lifted over its box is looked at in every frame
+		const resized = () => {
+			if (!piece.trigger || !piece.panel || lifted) return;
+			if (!piece.over || !free) return side();
+			const { top, bottom } = piece.trigger.getBoundingClientRect();
+			if (bottom <= 0 || top >= window.innerHeight) return close(true, true);
+			turn();
+		};
 		document.addEventListener('pointerdown', outside);
 		window.addEventListener('resize', resized);
 		return () => {
@@ -181,11 +210,7 @@ export function anchored(piece: Piece) {
 			const box = around(piece.wrap!);
 			// Without what opens it in sight, it would be next to nothing
 			if (trigger.bottom <= box.top || trigger.top >= Math.min(box.bottom, window.innerHeight)) return close(true, true);
-			// It changes sides only when it is no longer whole at its own and it is at the other
-			const { above, below } = rooms(trigger);
-			const { height } = piece.panel.getBoundingClientRect();
-			if (height > (up ? above : below) && height <= (up ? below : above)) up = !up;
-			follow();
+			turn();
 		});
 		return () => cancelAnimationFrame(frame);
 	});

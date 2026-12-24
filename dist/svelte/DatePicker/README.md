@@ -42,8 +42,9 @@ El campo para elegir un solo día: en un teléfono con el calendario del disposi
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/DatePicker.boxes.browser.test.ts` | que dentro de una hoja, un panel o un diálogo el calendario salga encima, entero y junto a su campo, sin mover ni cambiar de tamaño lo que lo contiene |
+| `tests/DatePicker.boxes.browser.test.ts` | que dentro de una hoja, un panel o un diálogo el calendario salga encima, entero y junto a su campo, sin mover ni cambiar de tamaño lo que lo contiene; que se vaya con él, y que en un navegador sin capa superior se quede dentro y se alcance entero |
 | `tests/DatePicker.follow.browser.test.ts` | que el calendario abierto sobre una hoja siga a su campo cuando algo se mueve, y se cierre cuando el campo deja de verse |
+| `tests/DatePicker.edge.browser.test.ts` | que donde no cabe ni abajo ni arriba el calendario salga entero, pegado a la orilla de la ventana y en la columna de su campo, sin mover lo demás; desde qué espacio cabe, y que se cierre si la ventana deja fuera su campo |
 | `tests/DatePicker.places.browser.test.ts` | que el calendario se alcance entero donde no cabe, en una hoja y cerca del inicio de la página |
 | `tests/DatePicker.focus.browser.test.ts` | que el foco nunca quede en el campo del navegador que va debajo, y que Tab siga dentro de la hoja |
 | `tests/DatePicker.changes.browser.test.ts` | lo que pasa con el calendario abierto cuando se teclea rápido, cambia el producto, cambia la ventana o se toca fuera |

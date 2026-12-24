@@ -12,7 +12,7 @@ interface Piece {
     readonly center?: boolean;
     /** At the left edge of its trigger, as a field, where its text starts; at the right one when it does not fit. */
     readonly start?: boolean;
-    /** Drawn over the box that holds it (a sheet, a panel, a dialog) instead of inside it, where it would be cut or make it scroll. The page is no such box. */
+    /** Always whole in the window, even over part of its trigger, and drawn over the box that holds it (a sheet, a panel, a dialog), which would cut it or scroll. The page is no such box. */
     readonly over?: boolean;
     open: boolean;
 }

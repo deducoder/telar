@@ -95,7 +95,27 @@ describe('DatePicker on a tablet and a computer', () => {
 		}
 	});
 
-	it('stays 16 inside a narrow window, and is brought into view when neither side has room', async () => {
+	it('moves nothing of the page when it opens over its field', async () => {
+		const page = await openFixture('DatePickerFixture', { width: 1280, height: 700, props: { top: '560' } });
+		const place = () =>
+			page.raw.evaluate(() => {
+				const { scrollY, scrollX } = window;
+				return { after: document.querySelector('#after')!.getBoundingClientRect().toJSON(), scroll: [scrollX, scrollY, document.documentElement.scrollHeight] };
+			});
+		try {
+			const before = await place();
+			// The page has somewhere to scroll to
+			expect(before.scroll[2]).toBeGreaterThan(700);
+			await page.raw.click('button#day');
+			await shown(page);
+			expect((await page.rect('#day')).top - (await page.rect(dialog)).bottom).toBeCloseTo(8, 1);
+			expect(await place()).toEqual(before);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stays 16 inside a narrow window, and whole in it when neither side has room', async () => {
 		const page = await openFixture('DatePickerFixture', { width: 320, height: 420, props: { top: '100', left: '30', wide: '230' } });
 		try {
 			await page.raw.click('button#day');
