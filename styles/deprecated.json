@@ -1,4 +1,13 @@
 {
 	"t-notice--ok": { "replacedBy": "t-notice--success", "removedIn": "0.16.0" },
-	"t-notice--error": { "replacedBy": "t-notice--danger", "removedIn": "0.16.0" }
+	"t-notice--error": { "replacedBy": "t-notice--danger", "removedIn": "0.16.0" },
+	"t-code": { "removedIn": "0.16.0", "with": "CodeDisplay" },
+	"t-code--compact": { "removedIn": "0.16.0", "with": "CodeDisplay" },
+	"t-code-t": { "removedIn": "0.16.0", "with": "CodeDisplay" },
+	"t-code-v": { "removedIn": "0.16.0", "with": "CodeDisplay" },
+	"t-code-l": { "removedIn": "0.16.0", "with": "CodeDisplay" },
+	"t-tracker": { "removedIn": "0.16.0", "with": "Tracker" },
+	"t-tracker-t": { "removedIn": "0.16.0", "with": "Tracker" },
+	"t-tracker-r": { "removedIn": "0.16.0", "with": "Tracker" },
+	"t-card--overview": { "removedIn": "0.16.0", "with": "OverviewCard" }
 }

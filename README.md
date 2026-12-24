@@ -194,6 +194,8 @@ Con `href`, toda la tarjeta se toca para abrir su detalle, sin flecha ni texto d
 import OverviewCard from "telar/components/OverviewCard.svelte";
 ```
 
+Deprecado: usa `Card` y `Figures`; se quita en v0.16.0. Mientras tanto funciona igual.
+
 Textos del producto: `title`, `rule`, el `label` y el `value` de cada una de las `figures`, `note` y `settingsLabel` (por omisión "Ajustes").
 
 La tarjeta de resumen (`t-card--overview`) dice cómo va algo que la persona tiene funcionando. En la cabeza va el nombre (`title`) y, en su línea de detalle, el estado que da el producto en el snippet `status` (`<Badge plain …>`, símbolo y nombre sin relleno) seguido de «· `rule`». Abajo van sus cifras (`figures`, tres, cada una con su etiqueta, en `t-figs`); una cosa en pausa o terminada las conserva y su estado lo dice. Sin cifras, `note` dice cuándo empieza una cosa programada. Con `onsettings`, el único botón de ícono de la tarjeta, los ajustes de esa cosa, va al final de la cabeza como terciaria de solo ícono; va en la tarjeta desde la primera, también cuando la página muestra una sola, para que nada cambie de lugar cuando llega la segunda. La cabecera de la página es para lo de la página. Un nombre largo baja a dos líneas sin chocar con los ajustes.
@@ -263,6 +265,8 @@ Copia `value` con un toque. Al copiar, el ícono pasa a una palomita y el botón
 ```js
 import CodeDisplay from "telar/components/CodeDisplay.svelte";
 ```
+
+Deprecado: usa `QrCode` y `CopyButton`; se quita en v0.16.0. Mientras tanto funciona igual. La tarjeta de recompensa (con `title`) no tiene reemplazo.
 
 Textos del producto: `value` (el código), `label` (el pie, como "Tu código"), `qrLabel` y `copyLabel`.
 
@@ -457,6 +461,8 @@ La fila que se arrastra se levanta como un marco redondeado de 8 alrededor de su
 ```js
 import SecondLanguageList from "telar/components/SecondLanguageList.svelte";
 ```
+
+Deprecado: usa `Field`; se quita en v0.16.0. Mientras tanto funciona igual.
 
 Textos del producto: `label` (el nombre de cada campo, como "Nombre en inglés"), `help` (opcional; la ayuda bajo la lista) y el texto del error de cada fila.
 
@@ -1034,6 +1040,8 @@ El arco del paso en curso gira mientras el paso avanza. Cuando un paso cambia a 
 ```js
 import Tracker from "telar/components/Tracker.svelte";
 ```
+
+Deprecado: usa `Steps`; se quita en v0.16.0. Mientras tanto funciona igual.
 
 La pastilla que deja seguir un proceso en curso desde otra pantalla. Textos del producto: `label` (el nombre accesible de toda la pastilla), `status` (el estado en palabras), `code` opcional, `steps` (las etiquetas, en orden), `step` (el índice donde va) y `stepsLabel` (lo que oye el lector, como "Paso 2 de 4: En proceso"). `href` es a donde lleva: la pantalla del proceso, o el historial si hay varios.
 
