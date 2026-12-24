@@ -15,6 +15,25 @@ afterAll(async () => {
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
 const open = (props: Record<string, string> = {}, touch = false) => openFixture('PaginationFixture', { width: 1100, height: 600, touch, theme: behaviorThemes[0], props });
 
+type Page = Awaited<ReturnType<typeof open>>;
+
+const CLEAR = 'rgba(0, 0, 0, 0)';
+const ACCENT = 'color-mix(in srgb, var(--accent) 12%, transparent)';
+/** A share of the text color over a base. */
+const mark = (share: number, base = 'transparent') => `color-mix(in srgb, var(--text) ${share}%, ${base})`;
+/** The color the browser computes for a background written with tokens. */
+const paint = (page: Page, value: string) =>
+	page.raw.evaluate((value) => {
+		const probe = document.createElement('i');
+		probe.style.background = value;
+		document.querySelector('.telar')!.append(probe);
+		const color = getComputedStyle(probe).backgroundColor;
+		probe.remove();
+		return color;
+	}, value);
+const background = async (page: Page, selector: string) => (await page.style(selector, ['backgroundColor'])).backgroundColor;
+const number = (one: number) => `nav a[aria-label="Página ${one}"]`;
+
 describe('Pagination', () => {
 	it('draws each number 44 wide at least and 44 high, the open page in the accent', async () => {
 		const page = await open();
@@ -84,6 +103,127 @@ describe('Pagination', () => {
 			expect(await page.raw.locator('nav [aria-live]').textContent()).toBe('Página 2 de 12');
 			await page.raw.getByRole('link', { name: 'Anterior', exact: true }).click();
 			expect(await page.raw.locator('nav [aria-live]').textContent()).toBe('Página 1 de 12');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('answers a touch on a number with its background only, and nothing travels', async () => {
+		const page = await open();
+		try {
+			const places = () => page.raw.locator('nav a').evaluateAll((all) => all.map((one) => JSON.stringify(one.getBoundingClientRect())));
+			const rest = await places();
+			for (const [selector, at, pressed, over] of [
+				[number(3), CLEAR, mark(12), mark(6)],
+				[number(4), ACCENT, mark(12, ACCENT), ACCENT],
+				['nav a[rel="next"]', CLEAR, mark(12), mark(6)]
+			] as const) {
+				expect(await background(page, selector), `${selector} at rest`).toBe(await paint(page, at));
+				await page.raw.hover(selector);
+				await page.settled();
+				expect(await background(page, selector), `${selector} under a pointer`).toBe(await paint(page, over));
+				await page.raw.mouse.down();
+				// Only its color is on its way
+				const moving = await page.raw.evaluate(() => document.getAnimations().map((one) => (one as CSSTransition).transitionProperty));
+				expect([...new Set(moving)], selector).toEqual(['background-color']);
+				await page.settled();
+				expect(await background(page, selector), `${selector} pressed`).toBe(await paint(page, pressed));
+				expect(await places(), selector).toEqual(rest);
+				await page.raw.mouse.move(1, 1);
+				await page.raw.mouse.up();
+				await page.settled();
+			}
+			// A page opened: the open one is marked in its place at once
+			await page.raw.click(number(5));
+			await page.raw.mouse.move(1, 1);
+			await page.settled();
+			expect(await page.raw.locator('nav a[aria-current]').textContent()).toBe('5');
+			expect(await background(page, number(4))).toBe(CLEAR);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('answers on its arrows in the short form as an icon button, and not where there is no page', async () => {
+		const page = await open({ width: '358', page: '1' });
+		try {
+			for (const [selector, over, pressed, scale] of [
+				['nav a[rel="next"]', mark(11), mark(17), 'matrix(0.97, 0, 0, 0.97, 0, 0)'],
+				['nav a[rel="prev"]', mark(5), mark(5), 'none']
+			] as const) {
+				expect(await background(page, selector)).toBe(await paint(page, mark(5)));
+				await page.raw.hover(selector);
+				await page.settled();
+				expect(await background(page, selector), `${selector} under a pointer`).toBe(await paint(page, over));
+				await page.raw.mouse.down();
+				await page.settled();
+				expect(await background(page, selector), `${selector} pressed`).toBe(await paint(page, pressed));
+				expect((await page.style(selector, ['transform'])).transform, selector).toBe(scale);
+				await page.raw.mouse.move(1, 1);
+				await page.raw.mouse.up();
+				await page.settled();
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('does not sink its arrows for who asks for less motion', async () => {
+		const page = await openFixture('PaginationFixture', { width: 390, height: 600, reducedMotion: true, theme: behaviorThemes[0], props: { width: '358' } });
+		try {
+			await page.raw.hover('nav a[rel="next"]');
+			await page.raw.mouse.down();
+			await page.settled();
+			expect((await page.style('nav a[rel="next"]', ['transform'])).transform).toBe('none');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('selects no text of a link when it is held and is not dragged', async () => {
+		const page = await open();
+		try {
+			const held = await page.raw.locator('nav a').evaluateAll((all) => all.map((one) => [getComputedStyle(one).getPropertyValue('-webkit-user-select'), getComputedStyle(one).getPropertyValue('-webkit-user-drag')]));
+			expect(new Set(held.map(([select]) => select))).toEqual(new Set(['none']));
+			expect(new Set(held.map(([, drag]) => drag))).toEqual(new Set(['none']));
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('shows the ring of the keyboard whole and keeps the focus on the link that was used', async () => {
+		const page = await open({ page: '11' });
+		try {
+			const line = await page.raw.evaluate(() => {
+				const probe = document.createElement('i');
+				probe.style.color = 'var(--line-strong)';
+				document.querySelector('.telar')!.append(probe);
+				const { color } = getComputedStyle(probe);
+				probe.remove();
+				return color;
+			});
+			// WebKit skips links with Tab alone
+			const tab = currentEngine() === 'webkit' ? 'Alt+Tab' : 'Tab';
+			await page.raw.keyboard.press(tab);
+			await page.raw.keyboard.press(tab);
+			const focused = () => page.raw.evaluate(() => { const one = document.activeElement!; return one.getAttribute('aria-label') ?? one.textContent!.trim(); });
+			expect(await focused()).toBe('Página 1');
+			expect(await page.style(number(1), ['outlineStyle', 'outlineWidth', 'outlineOffset', 'outlineColor'])).toEqual({ outlineStyle: 'solid', outlineWidth: expect.stringMatching(/^1(\.5)?px$/), outlineOffset: '2px', outlineColor: line });
+			// The number that was used is the open page now, and next is still held at the last page, where it leads nowhere
+			await page.raw.focus(number(10));
+			await page.raw.keyboard.press('Enter');
+			await expect.poll(() => page.raw.locator('nav a[aria-current]').textContent()).toBe('10');
+			expect(await focused()).toBe('Página 10');
+			await page.raw.focus('nav a[rel="next"]');
+			await page.raw.keyboard.press('Enter');
+			await page.raw.keyboard.press('Enter');
+			await expect.poll(() => page.raw.locator('nav a[aria-current]').textContent()).toBe('12');
+			await page.settled();
+			expect(await focused()).toBe('Siguiente');
+			// Tab goes past it
+			await page.raw.focus(number(12));
+			await page.raw.keyboard.press(tab);
+			expect(await focused()).not.toBe('Siguiente');
 		} finally {
 			await page.close();
 		}
