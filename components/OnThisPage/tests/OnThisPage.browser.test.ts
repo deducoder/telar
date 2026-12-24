@@ -234,6 +234,86 @@ for (const theme of behaviorThemes) {
 		});
 	});
 
+	describe(`On this page and the levels of the route of its page (${theme})`, () => {
+		const props = { bar: '1', route: 'Inicio|Foundations|Radius' };
+		const passTitle = async (page: FixturePage) => {
+			await scrollTo(page, (await page.rect('#titulo')).bottom);
+			await page.raw.waitForSelector('.t-tocbar .t-crumbs', { state: 'attached' });
+		};
+		/** What is seen of the second line, and what a screen reader hears of it. */
+		const shown = (page: FixturePage) => page.raw.evaluate(() => (document.querySelector('.t-tocbar-where') as HTMLElement).innerText.replace(/\s+/g, ' ').trim());
+
+		it('says them as links beside the position on a wide screen, in a bar as high as always', async () => {
+			const page = await openFixture('OnThisPageFixture', { ...wide, touch: false, theme, reducedMotion: true, props });
+			try {
+				const tall = (await page.rect('.t-tocbar')).height;
+				await passTitle(page);
+				expect(await page.raw.locator('.t-tocbar a').evaluateAll((all) => all.map((one) => [one.textContent, one.getAttribute('href')]))).toEqual([['Inicio', '#nivel-0'], ['Foundations', '#nivel-1']]);
+				expect(await page.raw.locator('.t-crumbs').isVisible()).toBe(true);
+				expect(await page.raw.locator('.t-tocbar small > span').isVisible()).toBe(false);
+				expect((await page.rect('.t-tocbar')).height).toBe(tall);
+				expect((await page.rect('.t-tocbar-line')).height).toBe(56);
+				expect(await page.style('.t-tocbar .t-crumbs', ['fontSize', 'lineHeight'])).toEqual({ fontSize: '13px', lineHeight: '16px' });
+				// In one line with the position, and 44 to touch each level
+				const [level, place] = [await page.rect('.t-tocbar .t-crumbs [aria-current]'), await page.rect('.t-tocbar small')];
+				expect(Math.abs((level.top + level.bottom) / 2 - (place.top + place.bottom) / 2)).toBeLessThan(1);
+				expect(place.left).toBeGreaterThanOrEqual(level.right);
+				const reach = await page.raw.locator('.t-tocbar a').first().evaluate((link) => {
+					const { left, width, top, bottom } = link.getBoundingClientRect();
+					const hit = (y: number) => document.elementFromPoint(left + width / 2, y) === link;
+					let [from, to] = [Math.round(top), Math.round(bottom) - 1];
+					while (hit(from - 1)) from--;
+					while (hit(to + 1)) to++;
+					return to - from + 1;
+				});
+				expect(reach).toBeGreaterThanOrEqual(43);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('says them as text on a phone, with no link to see or to reach', async () => {
+			const page = await openFixture('OnThisPageFixture', { ...phone, theme, reducedMotion: true, props });
+			try {
+				await passTitle(page);
+				expect(await shown(page)).toBe('Inicio / Foundations / Radius · 1 de 5');
+				expect(await page.raw.locator('.t-tocbar .t-crumbs').isVisible()).toBe(false);
+				expect((await page.rect('.t-tocbar-line')).height).toBe(56);
+				await scrollTo(page, 0);
+				await page.raw.waitForFunction(() => document.querySelector('.t-tocbar small')?.textContent === '1 de 5');
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('brings the levels with the fade of the base motion, and with none for whoever asks for less', async () => {
+			for (const reducedMotion of [false, true]) {
+				const page = await openFixture('OnThisPageFixture', { ...wide, theme, reducedMotion, props });
+				try {
+					await passTitle(page);
+					expect((await page.style('.t-tocbar .t-crumbs', ['animationName'])).animationName !== 'none').toBe(!reducedMotion);
+				} finally {
+					await page.close();
+				}
+			}
+		});
+
+		it('cuts only the page when the route does not fit, and keeps the position whole', async () => {
+			const long = 'Restauración del mural de la fachada norte del mercado de la ciudad';
+			const page = await openFixture('OnThisPageFixture', { width: 1024, height: 800, theme, reducedMotion: true, props: { bar: '1', route: `Inicio|${long}|${long}|${long}` } });
+			try {
+				await passTitle(page);
+				const cut = await page.raw.evaluate(() => [...document.querySelectorAll('.t-tocbar .t-crumbs a, .t-tocbar .t-crumbs [aria-current]>span')].map((one) => one.scrollWidth > one.clientWidth && getComputedStyle(one).overflow === 'hidden'));
+				expect(cut).toEqual([false, false, false, true]);
+				const [place, bar] = [await page.rect('.t-tocbar small'), await page.rect('.t-tocbar')];
+				expect(place.right).toBeLessThanOrEqual(bar.right);
+				expect(place.height).toBe(16);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+
 	describe(`On this page over sections that scroll inside their own box (${theme})`, () => {
 		const open = () => openFixture('OnThisPageFixture', { ...phone, theme, reducedMotion: true, props: { boxed: '1' } });
 		const name = (page: FixturePage) => page.evaluate<string>(`document.querySelector('.t-tocbar b').textContent`);

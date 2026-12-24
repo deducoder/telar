@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, tick, unmount } from 'svelte';
 import OnThisPage from '../OnThisPage.svelte';
+import { forgetDeprecations } from '../../shared/deprecated';
 import Layer from '../../Layer/Layer.svelte';
 
 const sections = [
@@ -313,5 +314,61 @@ describe('OnThisPage as pills', () => {
 	it('marks the first pill while a section inside another, with none before it, is on screen', () => {
 		show({ pills: true, sections: [{ id: 'cero', title: 'Cero', sub: true }, { id: 'uno', title: 'Uno' }], current: 'cero' });
 		expect(Array.from(document.querySelectorAll('nav.t-pills--follow a.is-on')).map((one) => one.textContent)).toEqual(['Uno']);
+	});
+});
+
+describe('OnThisPage and the route of its page', () => {
+	const levels = [{ label: 'Inicio', href: '/' }, { label: 'Foundations', href: '/foundations' }, { label: 'Radius', href: '/radius' }];
+	const asBar = { progress: true, position: (n: number, total: number) => `${n} de ${total}`, title: 'titulo' };
+
+	/** The title of the page, which jsdom draws with no height at the top: it is already gone. */
+	function withTitle(props: Record<string, unknown>) {
+		const heading = document.createElement('h1');
+		heading.id = 'titulo';
+		document.body.append(heading);
+		show({ ...asBar, ...props });
+		flushSync();
+	}
+	const warned = (run: () => void) => {
+		forgetDeprecations();
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		run();
+		const calls = warn.mock.calls.map(([text]) => text);
+		warn.mockRestore();
+		return calls;
+	};
+
+	it('draws its route with Breadcrumbs, its levels as links, and the same names as text for a phone', () => {
+		expect(warned(() => withTitle({ breadcrumbs: levels, breadcrumbsLabel: 'Dónde estás' }))).toEqual([]);
+		const route = document.querySelector('.t-tocbar nav.t-crumbs')!;
+		expect(route.getAttribute('aria-label')).toBe('Dónde estás');
+		expect([...route.querySelectorAll('a')].map((one) => [one.textContent, one.getAttribute('href')])).toEqual([['Inicio', '/'], ['Foundations', '/foundations']]);
+		expect(route.querySelector('[aria-current="page"]')!.textContent).toBe('Radius');
+		expect(document.querySelector('.t-tocbar small')!.textContent).toBe('Inicio / Foundations / Radius · 1 de 3');
+	});
+
+	it('says the last four levels as text too', () => {
+		withTitle({ breadcrumbs: [...levels, { label: 'Esquinas', href: '/e' }, { label: 'Tarjeta', href: '/t' }], breadcrumbsLabel: 'Dónde estás' });
+		expect(document.querySelector('.t-tocbar small')!.textContent).toBe('Foundations / Radius / Esquinas / Tarjeta · 1 de 3');
+	});
+
+	it('keeps where as text and warns once that breadcrumbs replaces it', () => {
+		expect(warned(() => {
+			withTitle({ where: 'Foundations / Radius' });
+			unmount(mounted!);
+			show({ ...asBar, where: 'Foundations / Radius' });
+		})).toEqual(['OnThisPage: `where` is deprecated, use `breadcrumbs`; it is removed in v0.16.0.']);
+		expect(document.querySelector('.t-tocbar small')!.textContent).toBe('Foundations / Radius · 1 de 3');
+		expect(document.querySelector('.t-crumbs')).toBeNull();
+	});
+
+	it('takes breadcrumbs over where when both arrive', () => {
+		warned(() => withTitle({ where: 'Old', breadcrumbs: levels, breadcrumbsLabel: 'Dónde estás' }));
+		expect(document.querySelector('.t-tocbar')!.textContent).not.toContain('Old');
+		expect(document.querySelectorAll('.t-crumbs')).toHaveLength(1);
+	});
+
+	it('warns in development when the levels have no name for a screen reader', () => {
+		expect(warned(() => withTitle({ breadcrumbs: levels }))).toEqual(['OnThisPage: `breadcrumbs` needs `breadcrumbsLabel`, the name of the route for a screen reader.']);
 	});
 });

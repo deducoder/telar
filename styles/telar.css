@@ -1784,7 +1784,8 @@ button.t-tocbar-name{cursor:pointer}
 @media (hover:hover){button.t-tocbar-name:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
 button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) 12%,transparent)}
 .t-tocbar-name:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
-.t-tocbar-name>span{min-width:0;display:flex;flex-direction:column}
+.t-tocbar-name>:is(span,div){min-width:0;display:flex;flex-direction:column}
+.t-tocbar-name>div{flex:1}
 .t-tocbar-name b{font:500 15px/20px var(--font-text)}
 .t-tocbar-name small{font:400 13px/16px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
 .t-tocbar-segs{display:flex;gap:3px;padding:0 16px 6px}
@@ -1792,7 +1793,14 @@ button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) 12%,transpa
 .t-tocbar-segs>i.is-on{background:var(--accent)}
 /* The crumbs of the page come in once its title has gone under the top bar, with no motion for whoever asks for less */
 .t-tocbar-name small>span{animation:t-page-in var(--motion-base) var(--ease-out)}
-@media (prefers-reduced-motion:reduce){.t-tocbar-name small>span{animation:none}}
+/* From 1024 they are the links of a route, as small as the position beside them; each one is touched in 44, over the name and under it */
+.t-tocbar-where{display:flex}
+.t-tocbar .t-crumbs{flex:0 1 auto;min-width:0;font-size:13px;line-height:16px;animation:t-page-in var(--motion-base) var(--ease-out)}
+.t-tocbar .t-crumbs :is(li,a){min-height:0}
+.t-tocbar .t-crumbs a{position:relative}
+.t-tocbar .t-crumbs a::before{content:"";position:absolute;inset:-24px -4px -4px}
+@media (min-width:1024px){.t-tocbar-where>small{flex:none}.t-tocbar-where>.t-crumbs+small>span{display:none}.t-tocbar-where>.t-crumbs+small::before{content:"·";margin-inline:4px}}
+@media (prefers-reduced-motion:reduce){.t-tocbar-name small>span,.t-tocbar .t-crumbs{animation:none}}
 /* The button of the name stands for the whole bar: a tap anywhere on it, its segments too, opens the sections */
 button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 
