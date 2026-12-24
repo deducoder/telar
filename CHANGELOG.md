@@ -334,6 +334,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Tracker`: usa `Steps`; se quita en v0.16.0, con sus clases `t-tracker`, `t-tracker-t` y `t-tracker-r`. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `OverviewCard`: usa `Card` y `Figures`; se quita en v0.16.0, con su clase `t-card--overview`. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `SecondLanguageList`: usa `Field`; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `SheetDelete`: usa `Sheet` con `actions`, `Button` y `Dialog`; se quita en v0.16.0. El botón lleva `block`, `variant="text"`, `danger` y `disabledReason`; la confirmación, `destructive` y, si elimina sin JavaScript, `formaction`. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `t-sheet-delete`: usa `t-sheet-actions t-btn-reason`, la primera en la zona baja de la hoja y la segunda, dentro de ella, en el botón que lleva su razón; se quita en v0.16.0. Mientras tanto se ve igual.
 - `Scanner`: se quita en v0.16.0, con sus clases `t-scanner`, `t-scanner-top`, `t-scanner-mid`, `t-scanner-vf`, `t-scanner-hint` y `t-scanner-bot`. Nada la reemplaza: cópiala a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `StampCard`: se quita en v0.16.0, con sus clases `t-code--card`, `t-code-head`, `t-code-logo`, `t-stamps`, `t-stamp` y `t-stamp--gift`. Nada la reemplaza: cópiala a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo. También usa `t-code`, que se quita con `CodeDisplay`.
 - `WalletButton`: se quita en v0.16.0, con su clase `t-wallet`. Nada la reemplaza: cópiala a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo.
