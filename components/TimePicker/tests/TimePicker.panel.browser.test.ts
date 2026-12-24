@@ -249,3 +249,47 @@ describe('a TimePicker inside a box', () => {
 		}
 	});
 });
+
+describe('the columns of a TimePicker for a screen reader', () => {
+	/** What each column says: by its role and its name and, in Chromium, as the browser itself tells a screen reader. */
+	async function said(page: FixturePage) {
+		const columns = await Promise.all(
+			['Hora', 'Minuto'].map(async (name) => {
+				const column = page.raw.getByRole('spinbutton', { name, exact: true });
+				return [name, await column.getAttribute('aria-valuenow'), await column.getAttribute('aria-valuetext')];
+			})
+		);
+		if ((process.env.TELAR_ENGINE ?? 'chromium') === 'chromium') {
+			const session = await page.raw.context().newCDPSession(page.raw);
+			const { nodes } = await session.send('Accessibility.getFullAXTree');
+			await session.detach();
+			const told = nodes.filter((one) => !one.ignored && one.role?.value === 'spinbutton').map((one) => [one.name?.value, String(one.value?.value)]);
+			// Chromium gives here no text of a value, not even of a plain slider: that one is read from its attribute
+			expect(told).toEqual(columns.map(([name, now]) => [name, now]));
+		}
+		return columns;
+	}
+
+	it.each([
+		['24', ['Hora', '17', '17'], ['Hora', '18', '18']],
+		['12', ['Hora', '17', '5 pm'], ['Hora', '18', '6 pm']]
+	])('say what is chosen as they open, after a key and after a slide, in %s hours', async (cycle, before, after) => {
+		const page = await openFixture('TimePickerFixture', { width: 768, height: 1024, touch: true, props: { cycle, value: '17:30' } });
+		try {
+			await page.raw.tap(field);
+			await shown(page);
+			await chosen(page);
+			expect(await said(page)).toEqual([before, ['Minuto', '30', '30']]);
+			await page.raw.locator(hour).focus();
+			await page.raw.keyboard.press('ArrowDown');
+			await chosen(page);
+			expect(await said(page)).toEqual([after, ['Minuto', '30', '30']]);
+			await slide(page, minute, -150);
+			const last = (await chosen(page)).split(':')[1];
+			expect(last).not.toBe('30');
+			expect(await said(page)).toEqual([after, ['Minuto', String(Number(last)), last]]);
+		} finally {
+			await page.close();
+		}
+	});
+});
