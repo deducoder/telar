@@ -35,7 +35,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `telar-check` encuentra también un componente que se quita, donde se importa.
 - `Stepper` con `help`, `optional`, `error`, `checking` y `success`, que se ven como en `Field`. Su respuesta sale de inmediato.
 - `t-stepper is-error` y `t-stepper is-ok`: el borde de un `Stepper` con error y el de uno que ya se comprobó.
-- `DatePicker`: el campo para elegir un solo día. En un teléfono abre el calendario del dispositivo. `value` es texto `YYYY-MM-DD`, se liga con `bind:value` y vacío es `null`.
+- `DatePicker`: el campo para elegir un solo día. En un teléfono abre el calendario del dispositivo; en una tableta o una computadora, el de Telar, encima del contenido. `value` es texto `YYYY-MM-DD`, se liga con `bind:value` y vacío es `null`.
 
 ### Changed
 

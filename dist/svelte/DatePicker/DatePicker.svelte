@@ -1,8 +1,16 @@
+<script module lang="ts">
+	/** A phone, held either way: it is touched and one of its sides is short. A small tablet is not, nor a narrow window with a mouse. */
+	const PHONE = '(pointer: coarse) and (max-width: 599px), (pointer: coarse) and (max-height: 599px)';
+</script>
+
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { flushSync, untrack } from 'svelte';
 	import '../shared/hold.js';
+	import { GAP, anchored } from '../shared/anchored.svelte';
+	import { readDay, writer } from '../shared/dates';
 	import { onForm } from '../shared/form';
 	import { onLeft } from '../shared/leave';
+	import Calendar from '../Calendar/Calendar.svelte';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 
 	interface Props {
@@ -26,9 +34,13 @@
 		id?: string;
 		required?: boolean;
 		disabled?: boolean;
+		/** What the field says without a day. */
+		placeholder?: string;
+		/** The language of the names of the months and the days. */
+		locale?: string;
 	}
 
-	let { value = $bindable(), label, help, optional, error, submitted = false, min, max, name, form, id: given, required = false, disabled = false }: Props = $props();
+	let { value = $bindable(), label, help, optional, error, submitted = false, min, max, name, form, id: given, required = false, disabled = false, placeholder = 'Elige un día', locale = 'es-MX' }: Props = $props();
 
 	const CALENDAR =
 		'M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Z';
@@ -36,7 +48,77 @@
 	const uid = $props.id();
 	const id = $derived(given ?? uid);
 
+	let wrap = $state<HTMLElement>();
 	let input = $state<HTMLInputElement>();
+	let button = $state<HTMLButtonElement>();
+	let panel = $state<HTMLElement>();
+	let calendar = $state<ReturnType<typeof Calendar>>();
+
+	/** The calendar is the one of Telar and not the one of the device. It is known in the page: the server draws the field of the browser. */
+	let own = $state(false);
+	$effect(() => {
+		const phone = window.matchMedia?.(PHONE);
+		const read = () => (own = !phone?.matches);
+		read();
+		phone?.addEventListener('change', read);
+		return () => phone?.removeEventListener('change', read);
+	});
+
+	const day = $derived(readDay(value));
+	const written = $derived(writer(locale, { dateStyle: 'long' }));
+
+	let open = $state(false);
+	/** The calendar is in the page only from when it opens to when it has gone: closed, it would still make the page longer. */
+	let drawn = $state(false);
+	const place = anchored({
+		start: true,
+		get wrap() {
+			return wrap;
+		},
+		get trigger() {
+			return button;
+		},
+		get panel() {
+			return panel;
+		},
+		get open() {
+			return open;
+		},
+		set open(next) {
+			open = next;
+		}
+	});
+
+	function toggle() {
+		if (!open) {
+			drawn = true;
+			flushSync();
+			calendar?.start();
+		}
+		place.toggle();
+	}
+
+	$effect(() => {
+		if (place.shown) {
+			calendar?.focus();
+			panel?.scrollIntoView?.({ block: 'nearest' });
+		} else if (drawn && !open) {
+			const going = panel?.parentElement?.getAnimations?.() ?? [];
+			void Promise.allSettled(going.map((one) => one.finished)).then(() => {
+				if (!open) drawn = false;
+			});
+		}
+	});
+
+	/** The focus left the field and its calendar, which are one: from one to the other is not leaving. */
+	function away() {
+		// Closing the calendar gives the focus back in another turn
+		setTimeout(() => {
+			if (!wrap || wrap.contains(document.activeElement)) return;
+			if (open) place.close(false);
+			leaving?.left();
+		});
+	}
 
 	/** The field was left, or its form was sent. */
 	let left = $state(false);
@@ -45,8 +127,9 @@
 	/** Leaving the field says what is wrong, once nobody is pressing. */
 	let leaving: ReturnType<typeof onLeft> | undefined;
 	$effect(() => {
-		if (!input) return;
-		const mine = (leaving = onLeft(input, () => (left = true)));
+		const control = own ? button : input;
+		if (!control) return;
+		const mine = (leaving = onLeft(control, () => (left = true)));
 		return () => mine.stop();
 	});
 
@@ -71,26 +154,58 @@
 </script>
 
 <FieldFrame {label} for={id} {optional} {help} error={wrong}>
-	{#snippet children({ answer, describedby })}
-		<div class="t-affix">
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CALENDAR} /></svg>
-			<!-- The field of the browser: on a phone it opens the calendar of the device, and it is what its form sends -->
-			<input
-				bind:this={input}
-				{id}
-				class={['t-input', answer === 'error' && 'is-error']}
-				type="date"
-				{name}
-				{form}
-				{min}
-				{max}
-				{required}
-				{disabled}
-				bind:value={() => value ?? '', take}
-				aria-invalid={answer === 'error' ? 'true' : undefined}
-				aria-describedby={describedby}
-				onblur={() => leaving?.left()}
-			/>
+	{#snippet children({ answer, labelledby, describedby })}
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<div bind:this={wrap} style="position:relative" onkeydown={place.onescape} onfocusout={away}>
+			<div class="t-affix">
+				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CALENDAR} /></svg>
+				<!-- The field of the browser is always what its form sends. On a phone it opens the calendar of the device; with the calendar
+				     of Telar it stays under its button, where nobody reaches it -->
+				<input
+					bind:this={input}
+					id={own ? undefined : id}
+					class={['t-input', own && 't-date-native', answer === 'error' && !own && 'is-error']}
+					type="date"
+					{name}
+					{form}
+					{min}
+					{max}
+					{required}
+					{disabled}
+					bind:value={() => value ?? '', take}
+					tabindex={own ? -1 : undefined}
+					aria-hidden={own ? 'true' : undefined}
+					aria-invalid={answer === 'error' ? 'true' : undefined}
+					aria-describedby={own ? undefined : describedby}
+				/>
+				{#if own}
+					<button
+						bind:this={button}
+						type="button"
+						{id}
+						class={['t-input t-date', !day && 'is-empty', answer === 'error' && 'is-error']}
+						{disabled}
+						aria-haspopup="dialog"
+						aria-expanded={open}
+						aria-labelledby="{labelledby} {uid}-day"
+						aria-describedby={describedby}
+						onclick={toggle}><span id="{uid}-day">{day ? written(day) : placeholder}</span></button
+					>
+				{/if}
+			</div>
+			{#if own && drawn}
+				<div
+					class={['t-menu-wrap', place.left !== undefined && 't-menu-wrap--start', place.up && 't-menu-wrap--up', !place.shown && 'is-closed']}
+					inert={!place.shown}
+					style:left={place.left === undefined ? undefined : `${place.left}px`}
+					style:top={place.up ? undefined : `calc(100% + ${GAP}px)`}
+					style:bottom={place.up ? `calc(100% + ${GAP}px)` : undefined}
+				>
+					<div bind:this={panel} class="t-cal" role="dialog" aria-labelledby={labelledby}>
+						<Calendar bind:this={calendar} {value} {locale} />
+					</div>
+				</div>
+			{/if}
 		</div>
 	{/snippet}
 </FieldFrame>

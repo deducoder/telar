@@ -1475,9 +1475,17 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-menu-wrap--start{right:auto}
 .t-menu-wrap--center{left:50%;right:auto;transform:translateX(-50%)}
 
+/* A field that opens a calendar: a button that says its day, over the field of the browser that its form sends */
+.t-date{cursor:pointer;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-date.is-empty{color:var(--text-muted)}
+.t-date[aria-expanded="true"]:not(.is-error){border-color:var(--accent)}
+.t-date:disabled{cursor:default}
+.t-date-native{position:absolute;inset:0;opacity:0;pointer-events:none}
 /* Calendar: a panel over the content with its month, which always measures the same: 44 of its head and the 316 of its six weeks.
    The day is touched in all its place, and what is drawn inside is a circle of 40 */
-.t-cal{box-sizing:border-box;width:min(340px,calc(100vw - 32px));padding:8px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface-raised);box-shadow:var(--elevation);color:var(--text);overflow:hidden}
+.t-cal{box-sizing:border-box;scroll-margin:16px;width:min(340px,calc(100vw - 32px));padding:8px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface-raised);box-shadow:var(--elevation);color:var(--text);overflow:hidden}
+/* The room it keeps under it when it is the last thing of the page or of its sheet, so it can be brought into view */
+.t-menu-wrap:has(>.t-cal)::after{content:"";position:absolute;inset:100% 0 -24px;pointer-events:none}
 .t-cal-head{display:flex;align-items:center;justify-content:center;height:44px}
 .t-cal-title{font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums}
 .t-cal-body{height:316px}

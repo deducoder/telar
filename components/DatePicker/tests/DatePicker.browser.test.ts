@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../../../tests/browser/harness';
+import { closeHarness, openFixture, still, type Box, type FixturePage } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
 
@@ -43,6 +43,112 @@ describe('DatePicker on a phone', () => {
 			expect(await page.raw.textContent('#value')).toBe('2027-03-05');
 			expect(await page.raw.locator('[role="dialog"]').count()).toBe(0);
 			expect((await page.rect('#day')).height).toBe(52);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+const dialog = '[role="dialog"]';
+const shown = (page: FixturePage) => page.raw.waitForFunction(() => document.querySelector('.t-menu-wrap:not(.is-closed)')?.getAnimations().length === 0);
+/** Every edge of a box, to the pixel. */
+const edges = ({ top, right, bottom, left }: Box) => [top, right, bottom, left].map(Math.round);
+
+describe('DatePicker on a tablet and a computer', () => {
+	it.each([
+		[768, 1024, true],
+		[744, 1133, true],
+		[1280, 800, false]
+	])('shows its calendar over the content at %i by %i, 8 from its field and from its left edge, and moves nothing', async (width, height, touch) => {
+		const page = await openFixture('DatePickerFixture', { width, height, touch });
+		try {
+			await page.raw.waitForSelector('button#day');
+			expect((await page.rect('button#day')).height).toBe(52);
+			expect(await page.raw.textContent('button#day')).toBe('22 de diciembre de 2026');
+			const before = edges(await page.rect('#after'));
+			if (touch) await page.raw.tap('#day');
+			else await page.raw.click('#day');
+			await shown(page);
+			const [field, calendar] = [await page.rect('#day'), await page.rect(dialog)];
+			expect([calendar.top - field.bottom, calendar.left - field.left, calendar.width]).toEqual([8, 0, 340]);
+			expect(edges(await page.rect('#after'))).toEqual(before);
+			// It is over what follows the field
+			expect(await page.raw.evaluate(() => {
+				const { x, y } = document.querySelector('#after')!.getBoundingClientRect();
+				return !!document.elementFromPoint(x + 20, y + 10)!.closest('[role="dialog"]');
+			})).toBe(true);
+			expect(await page.raw.evaluate(() => (document.activeElement as HTMLElement).dataset.day)).toBe('2026-12-22');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('opens over its field when it does not fit under it, and at the side where it fits', async () => {
+		const page = await openFixture('DatePickerFixture', { width: 1280, height: 800, props: { top: '560', left: '1000', wide: '240' } });
+		try {
+			await page.raw.click('button#day');
+			await shown(page);
+			const [field, calendar] = [await page.rect('#day'), await page.rect(dialog)];
+			expect([field.top - calendar.bottom, field.right - calendar.right].map(Math.round)).toEqual([8, 0]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stays 16 inside a narrow window, and is brought into view when neither side has room', async () => {
+		const page = await openFixture('DatePickerFixture', { width: 320, height: 420, props: { top: '100', left: '30', wide: '230' } });
+		try {
+			await page.raw.click('button#day');
+			await shown(page);
+			const calendar = await page.rect(dialog);
+			expect([calendar.left, calendar.right]).toEqual([16, 304]);
+			expect([calendar.top >= 0, calendar.bottom <= 420]).toEqual([true, true]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('closes with Escape and gives the focus back, with a touch out of it, and with Tab goes on to what follows', async () => {
+		const page = await openFixture('DatePickerFixture', { width: 1280, height: 800 });
+		const focused = () => page.raw.evaluate(() => document.activeElement!.id);
+		const closed = () => page.raw.waitForSelector('button#day[aria-expanded="false"]');
+		try {
+			await page.raw.click('button#day');
+			await shown(page);
+			await page.raw.keyboard.press('Escape');
+			await closed();
+			expect(await focused()).toBe('day');
+			await page.raw.keyboard.press('Enter');
+			await shown(page);
+			await page.raw.mouse.click(900, 700);
+			await closed();
+			// Closed, it does not make the page longer
+			await page.raw.waitForFunction(() => !document.querySelector('.t-cal'));
+			await page.raw.click('button#day');
+			await shown(page);
+			await page.raw.keyboard.press('Tab');
+			await closed();
+			expect(await focused()).toBe('next');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('DatePicker inside a sheet', () => {
+	it('is brought into view, and Escape closes only the calendar', async () => {
+		const page = await openFixture('SheetDateFixture', { width: 768, height: 1024 });
+		try {
+			await page.raw.waitForSelector('button#day');
+			await still(page.raw, '.t-sheet');
+			await page.raw.click('button#day');
+			await shown(page);
+			const [calendar, sheet] = [await page.rect('[role="dialog"].t-cal'), await page.rect('.t-sheet')];
+			expect(calendar.bottom).toBeLessThanOrEqual(sheet.bottom);
+			expect(calendar.top).toBeGreaterThanOrEqual(sheet.top);
+			await page.raw.keyboard.press('Escape');
+			await page.raw.waitForSelector('button#day[aria-expanded="false"]');
+			expect(await page.raw.locator('#closed').textContent()).toBe('false');
 		} finally {
 			await page.close();
 		}

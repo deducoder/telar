@@ -101,6 +101,8 @@
 	"t-crop-ring": "internal",
 	"t-crop-view": "internal",
 	"t-crop-zoom": "internal",
+	"t-date": "internal",
+	"t-date-native": "internal",
 	"t-days": "internal",
 	"t-decide": "public",
 	"t-desk": "public",

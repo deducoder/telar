@@ -128,7 +128,7 @@ Cópialo desde `node_modules/telar/dist/svelte/shared/hold.js`, o impórtalo con
 
 ## Components
 
-Importa cada componente por su ruta pública, como se muestra en cada entrada. Lo que se lee llega del producto por una prop o un snippet, así que el producto lo escribe en su idioma. Solo cuatro traen algún texto por omisión, en español, que el producto puede cambiar: `Field` (`clearLabel`, `showLabel` y `hideLabel`), `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`) y `Stepper` (`removeLabel`). Cada entrada nombra los textos que hay que pasar; lo demás es opcional. Las piezas solo CSS no tienen componente: se usan con sus clases `t-*`, como dice la sección de piezas solo CSS al final, que nombra las excepciones.
+Importa cada componente por su ruta pública, como se muestra en cada entrada. Lo que se lee llega del producto por una prop o un snippet, así que el producto lo escribe en su idioma. Solo cinco traen algún texto por omisión, en español, que el producto puede cambiar: `DatePicker` (`placeholder`), `Field` (`clearLabel`, `showLabel` y `hideLabel`), `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`) y `Stepper` (`removeLabel`). Cada entrada nombra los textos que hay que pasar; lo demás es opcional. Las piezas solo CSS no tienen componente: se usan con sus clases `t-*`, como dice la sección de piezas solo CSS al final, que nombra las excepciones.
 
 Todos los componentes se pueden usar con los tres atributos de la raíz (`data-accent`, `data-type` y `data-theme`), y son útiles dentro de `Theme`.
 
@@ -358,7 +358,7 @@ Textos del producto: `label` (el nombre, siempre) y, si los lleva, `help`, `opti
 
 El campo para elegir un solo día; un periodo lo pide `RangeField`. `value`, `min` y `max` son texto `YYYY-MM-DD`; `value` se liga con `bind:value` y vacío es `null`. Con `name` lo envía su formulario, también sin JavaScript.
 
-En un teléfono abre el calendario del dispositivo y la fecha se ve con su formato.
+En un teléfono abre el calendario del dispositivo y la fecha se ve con su formato. En una tableta o una computadora aparece el calendario de Telar encima del contenido, a 8 del campo y desde su borde izquierdo, sin empujar lo demás. `locale` es el idioma de los meses y los días (`es-MX` por omisión) y `placeholder`, lo que dice el campo sin un día.
 
 ### Calendar
 

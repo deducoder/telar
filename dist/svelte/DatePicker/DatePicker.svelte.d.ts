@@ -20,6 +20,10 @@ interface Props {
     id?: string;
     required?: boolean;
     disabled?: boolean;
+    /** What the field says without a day. */
+    placeholder?: string;
+    /** The language of the names of the months and the days. */
+    locale?: string;
 }
 declare const DatePicker: import("svelte").Component<Props, {}, "value">;
 type DatePicker = ReturnType<typeof DatePicker>;

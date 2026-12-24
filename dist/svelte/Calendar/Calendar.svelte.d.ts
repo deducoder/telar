@@ -7,6 +7,7 @@ interface Props {
 }
 declare const Calendar: import("svelte").Component<Props, {
     start: () => void;
+    focus: () => void;
 }, "">;
 type Calendar = ReturnType<typeof Calendar>;
 export default Calendar;

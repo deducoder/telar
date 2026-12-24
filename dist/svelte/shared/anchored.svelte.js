@@ -32,7 +32,11 @@ export function anchored(piece) {
         const trigger = piece.trigger.getBoundingClientRect();
         const size = piece.panel.getBoundingClientRect();
         up = opensUp(trigger, size.height, GAP);
-        left = !piece.center && !fitsAtRight(trigger, size.width) ? EDGE - piece.wrap.getBoundingClientRect().left : undefined;
+        const from = piece.wrap.getBoundingClientRect().left;
+        if (piece.start && trigger.left + size.width <= document.documentElement.clientWidth - EDGE)
+            left = trigger.left - from;
+        else
+            left = !piece.center && !fitsAtRight(trigger, size.width) ? EDGE - from : undefined;
     }
     function toggle() {
         if (piece.open)

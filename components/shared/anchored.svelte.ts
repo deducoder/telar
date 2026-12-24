@@ -28,6 +28,8 @@ interface Piece {
 	readonly panel: HTMLElement | undefined;
 	/** Centered under its trigger, which sits alone in the middle. */
 	readonly center?: boolean;
+	/** At the left edge of its trigger, as a field, where its text starts; at the right one when it does not fit. */
+	readonly start?: boolean;
 	open: boolean;
 }
 
@@ -48,7 +50,9 @@ export function anchored(piece: Piece) {
 		const trigger = piece.trigger!.getBoundingClientRect();
 		const size = piece.panel!.getBoundingClientRect();
 		up = opensUp(trigger, size.height, GAP);
-		left = !piece.center && !fitsAtRight(trigger, size.width) ? EDGE - piece.wrap!.getBoundingClientRect().left : undefined;
+		const from = piece.wrap!.getBoundingClientRect().left;
+		if (piece.start && trigger.left + size.width <= document.documentElement.clientWidth - EDGE) left = trigger.left - from;
+		else left = !piece.center && !fitsAtRight(trigger, size.width) ? EDGE - from : undefined;
 	}
 
 	function toggle() {

@@ -10,6 +10,8 @@ interface Piece {
     readonly panel: HTMLElement | undefined;
     /** Centered under its trigger, which sits alone in the middle. */
     readonly center?: boolean;
+    /** At the left edge of its trigger, as a field, where its text starts; at the right one when it does not fit. */
+    readonly start?: boolean;
     open: boolean;
 }
 /** A panel that appears over the content, next to what opens it: where it goes, when it shows and what closes it. */

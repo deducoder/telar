@@ -28,9 +28,10 @@ const status = () => text(document.querySelector('[role="status"]'));
 const described = () => (control().getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean).map((id) => text(document.getElementById(id))).join(' ');
 
 /** Goes to the field and leaves it. */
-function leave() {
+async function leave() {
 	control().focus();
 	control().blur();
+	await new Promise((done) => setTimeout(done));
 	flushSync();
 }
 
@@ -39,7 +40,7 @@ describe('the name, the help and the answer of a DatePicker', () => {
 	/** What the frame of a field draws around its control, without the ids of each one. */
 	const frame = (target: Element) => {
 		const copy = target.querySelector('.t-field')!.cloneNode(true) as Element;
-		copy.querySelector('.t-affix')!.replaceWith('·');
+		copy.querySelector('.t-label')!.nextElementSibling!.replaceWith('·');
 		return copy.outerHTML.replace(/ (id|for)="[^"]*"/g, '').replace(/<!--.*?-->/g, '');
 	};
 
@@ -52,11 +53,11 @@ describe('the name, the help and the answer of a DatePicker', () => {
 		expect(text(mine.querySelector('.t-help'))).toBe(submitted ? 'Ese día ya está ocupado.' : 'El primer día.');
 	});
 
-	it('says the error after the field is left, in the place of the help, and marks the field', () => {
+	it('says the error after the field is left, in the place of the help, and marks the field', async () => {
 		draw(settings);
 		expect(status()).toBe('El primer día.');
 		expect(document.querySelector('.t-input.is-error')).toBeNull();
-		leave();
+		await leave();
 		expect(status()).toBe('Ese día ya está ocupado.');
 		expect(described()).toBe('Ese día ya está ocupado.');
 		expect(document.querySelector('.t-input.is-error')).not.toBeNull();
@@ -75,12 +76,52 @@ describe('the name, the help and the answer of a DatePicker', () => {
 		expect(status()).toBe('El primer día.');
 	});
 
-	it('starts over when the product empties it', () => {
+	it('starts over when the product empties it', async () => {
 		const state = draw({ ...settings, value: '2026-12-22' });
-		leave();
+		await leave();
 		expect(status()).toBe('Ese día ya está ocupado.');
 		state.value = null;
 		flushSync();
 		expect(status()).toBe('El primer día.');
+	});
+});
+
+const button = () => document.querySelector<HTMLButtonElement>('button#day')!;
+const native = () => document.querySelector<HTMLInputElement>('input[type="date"]')!;
+const calendar = () => document.querySelector<HTMLElement>('[role="dialog"]')!;
+
+describe('the calendar of Telar in a DatePicker', () => {
+	it('opens from a button that says its name and its day, and keeps the field of the browser for its form', () => {
+		const form = document.body.appendChild(document.createElement('form'));
+		draw({ id: 'day', name: 'start', value: '2026-12-22' }, DatePicker, form);
+		const said = button().getAttribute('aria-labelledby')!.split(' ').map((id) => text(document.getElementById(id))).join(' ');
+		expect(said).toBe('Fecha 22 de diciembre de 2026');
+		expect(document.querySelector('label')!.htmlFor).toBe('day');
+		expect([button().getAttribute('aria-haspopup'), button().getAttribute('aria-expanded')]).toEqual(['dialog', 'false']);
+		expect([native().tabIndex, native().getAttribute('aria-hidden')]).toEqual([-1, 'true']);
+		expect(new FormData(form).get('start')).toBe('2026-12-22');
+		button().click();
+		flushSync();
+		expect(button().getAttribute('aria-expanded')).toBe('true');
+		expect(document.getElementById(calendar().getAttribute('aria-labelledby')!)!.textContent).toBe('Fecha');
+	});
+
+	it('asks for a day when it has none, in the words of the product', () => {
+		const state = draw({ id: 'day', placeholder: undefined, locale: undefined });
+		expect(text(button())).toBe('Elige un día');
+		state.placeholder = 'Pick a day';
+		flushSync();
+		expect(text(button())).toBe('Pick a day');
+		state.locale = 'en-US';
+		state.value = '2026-12-22';
+		flushSync();
+		expect(text(button())).toBe('December 22, 2026');
+	});
+
+	it('does not open when it is disabled', () => {
+		draw({ id: 'day', disabled: true });
+		button().click();
+		flushSync();
+		expect(button().getAttribute('aria-expanded')).toBe('false');
 	});
 });

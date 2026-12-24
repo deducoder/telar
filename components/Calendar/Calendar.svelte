@@ -1,6 +1,6 @@
 <script lang="ts">
 	import '../shared/hold.js';
-	import { monthOf, readDay, today, weeksOf, writer, yearOf, type Day } from './dates';
+	import { monthOf, readDay, today, weeksOf, writer, yearOf, type Day } from '../shared/dates';
 
 	interface Props {
 		/** The day that is chosen, as `YYYY-MM-DD`. */
@@ -23,6 +23,12 @@
 	}
 	start();
 
+	let body = $state<HTMLElement>();
+	/** Takes the focus to the day it is at. */
+	export function focus() {
+		body?.querySelector<HTMLElement>('button[tabindex="0"]')?.focus();
+	}
+
 	const capital = (text: string) => text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 	const month = $derived(writer(locale, { month: 'long' }));
 	const full = $derived(writer(locale, { dateStyle: 'full' }));
@@ -36,7 +42,7 @@
 <div class="t-cal-head">
 	<span class="t-cal-title"><span aria-live="polite">{title}</span></span>
 </div>
-<div class="t-cal-body">
+<div class="t-cal-body" bind:this={body}>
 	<div class="t-cal-days" role="grid" aria-label={title}>
 		<div class="t-cal-week" role="row">
 			{#each weeks[0] as day (day)}<span role="columnheader" aria-label={long(day)}>{capital([...short(day)].slice(0, 2).join(''))}</span>{/each}
