@@ -321,3 +321,240 @@ describe('Steps while a step is running', () => {
 		}
 	});
 });
+
+describe('Steps when a step changes', () => {
+	/** Of the symbols that share a place: which way each one goes and how much of it is seen, with everything held at a moment. */
+	const symbolsAt = (page: FixturePage, place: string, at: number) =>
+		page.raw.evaluate(
+			({ place, at }) => {
+				for (const animation of document.getAnimations()) if (animation.effect!.getTiming().iterations !== Infinity) animation.currentTime = at;
+				return [...document.querySelectorAll(`${place} svg`)].map((svg) => ({
+					way: svg.getAnimations().map((animation) => (animation as CSSAnimation).animationName).join() || 'still',
+					opacity: Number(getComputedStyle(svg).opacity)
+				}));
+			},
+			{ place, at }
+		);
+
+	it('takes the old symbol out and only then brings the new one in, in the same place', async () => {
+		for (const [layout, place] of [['vertical', '.t-steps > li:nth-child(2) .t-step-sym'], ['compact', '.t-steps-line .t-step-sym']]) {
+			const page = await open({ layout });
+			try {
+				const fast = await motion(page, '--motion-fast');
+				const base = await motion(page, '--motion-base');
+				await go(page, 'done,failed,waiting,waiting');
+				const [first, before, turn, after] = [await symbolsAt(page, place, 0), await symbolsAt(page, place, fast / 2), await symbolsAt(page, place, fast), await symbolsAt(page, place, fast + base / 2)];
+				expect(first, layout).toEqual([{ way: 't-act-out', opacity: 1 }, { way: 't-act-in', opacity: 0 }]);
+				expect(before[0].opacity, layout).toBeGreaterThan(0);
+				expect(before[0].opacity, layout).toBeLessThan(1);
+				expect(before[1].opacity, layout).toBe(0);
+				expect(turn.map((one) => one.opacity), layout).toEqual([0, 0]);
+				expect(after[0].opacity, layout).toBe(0);
+				expect(after[1].opacity, layout).toBeGreaterThan(0);
+				const timing = await page.raw.evaluate((place) => [...document.querySelectorAll(`${place} svg`)].flatMap((svg) => svg.getAnimations().map((one) => { const { duration, delay } = one.effect!.getTiming(); return [duration, delay]; })), place);
+				expect(timing, layout).toEqual([[fast, 0], [base, fast]]);
+				const same = await page.raw.evaluate((place) => { const [a, b] = [...document.querySelectorAll<SVGElement>(`${place} svg`)].map((svg) => { svg.style.animation = 'none'; return svg.getBoundingClientRect(); }); return [a.left - b.left, a.top - b.top]; }, place);
+				expect(same, layout).toEqual([0, 0]);
+			} finally {
+				await page.close();
+			}
+		}
+	});
+
+	it('keeps only the new symbol when it ends, and changes nothing in the steps that stay the same', async () => {
+		const page = await open();
+		try {
+			await go(page, 'done,done,running,waiting');
+			const ways = await page.raw.evaluate(() => [...document.querySelectorAll('.t-steps > li')].map((step) => step.querySelectorAll('svg').length));
+			expect(ways).toEqual([1, 2, 2, 1]);
+			await finish(page);
+			expect(await page.raw.evaluate(() => [...document.querySelectorAll('.t-steps > li')].map((step) => step.querySelectorAll('svg').length))).toEqual([1, 1, 1, 1]);
+			expect(await page.raw.evaluate(() => document.querySelectorAll('.is-leaving, .is-arriving').length)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('changes its color in --motion-fast with --ease-out', async () => {
+		for (const layout of ['vertical', 'horizontal', 'compact']) {
+			const page = await open({ layout });
+			try {
+				const fast = await motion(page, '--motion-fast');
+				const curve = await page.raw.evaluate(() => { const probe = document.createElement('i'); probe.style.transitionTimingFunction = 'var(--ease-out)'; document.querySelector('.telar')!.append(probe); const { transitionTimingFunction } = getComputedStyle(probe); probe.remove(); return transitionTimingFunction; });
+				await go(page, 'done,failed,waiting,waiting');
+				const colors = await page.raw.evaluate(() => {
+					const found = document.getAnimations().filter((one) => /color/.test((one as CSSTransition).transitionProperty ?? '')).map((one) => {
+						const effect = one.effect as KeyframeEffect;
+						return { on: `${(effect.target as Element).className || effect.target!.tagName}${effect.pseudoElement ?? ''}`, duration: effect.getTiming().duration, delay: effect.getTiming().delay, easing: effect.getTiming().easing };
+					});
+					return found;
+				});
+				expect(colors.length, layout).toBeGreaterThan(1);
+				for (const one of colors) expect(one, `${layout} ${one.on}`).toMatchObject({ duration: fast, delay: 0, easing: curve });
+				expect(colors.some((one) => one.on.endsWith('::after')), `${layout}: the line`).toBe(true);
+			} finally {
+				await page.close();
+			}
+		}
+	});
+
+	it('slides the name in horizontal to make room for the symbol of the step that stopped it, and back', async () => {
+		const page = await open({ layout: 'horizontal' });
+		try {
+			const base = await motion(page, '--motion-base');
+			const slide = () => page.raw.evaluate(() => document.getAnimations().filter((one) => (one as CSSTransition).transitionProperty === 'translate').map((one) => [((one.effect as KeyframeEffect).target as Element).textContent!.split(',')[0], one.effect!.getTiming().duration]));
+			await go(page, 'done,failed,waiting,waiting');
+			expect(await slide()).toEqual([['Revisión', base]]);
+			// Nothing had to leave first
+			expect(await symbolsAt(page, '.t-steps > li:nth-child(2)', 0)).toEqual([{ way: 't-act-in', opacity: 0 }]);
+			expect((await symbolsAt(page, '.t-steps > li:nth-child(2)', base / 2))[0].opacity).toBeGreaterThan(0);
+			await finish(page);
+			await go(page, 'done,running,waiting,waiting');
+			expect(await slide()).toEqual([['Revisión', base]]);
+			expect(await symbolsAt(page, '.t-steps > li:nth-child(2)', 0)).toEqual([{ way: 't-act-out', opacity: 1 }]);
+			await finish(page);
+			expect(await page.raw.evaluate(() => document.querySelectorAll('svg').length)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('fades a text out and then the new one in: the detail in vertical and the line in compact', async () => {
+		for (const [layout, place, texts] of [['vertical', 'li:nth-child(3) small', ['Te avisamos', 'En pausa']], ['compact', '.t-steps-now', ['Revisión, en curso', 'Revisión, con error']]] as const) {
+			const page = await open({ layout, details: 'Lunes|Dos días|Te avisamos|' });
+			try {
+				const fast = await motion(page, '--motion-fast');
+				const base = await motion(page, '--motion-base');
+				await go(page, 'done,failed,waiting,waiting');
+				const found = await page.raw.evaluate((place) => [...document.querySelectorAll(`${place} > :is(.is-leaving, .is-arriving)`)].map((text) => ({ text: text.textContent, hidden: text.getAttribute('aria-hidden'), moves: text.getAnimations().map((one) => [(one as CSSAnimation).animationName, one.effect!.getTiming().duration, one.effect!.getTiming().delay]) })), place);
+				expect(found, layout).toEqual([
+					{ text: texts[0], hidden: 'true', moves: [['t-page-out', fast, 0]] },
+					{ text: texts[1], hidden: null, moves: [['t-page-in', base, fast]] }
+				]);
+			} finally {
+				await page.close();
+			}
+		}
+	});
+
+	it('goes on from what is seen when it changes again before it ends', async () => {
+		const page = await open();
+		try {
+			const place = '.t-steps > li:nth-child(2) .t-step-sym';
+			const fast = await motion(page, '--motion-fast');
+			await go(page, 'done,failed,waiting,waiting');
+			const half = await symbolsAt(page, place, fast / 2);
+			// The cross was not seen yet: it never comes, and the arc keeps leaving from where it was
+			await go(page, 'done,paused,waiting,waiting');
+			const now = await page.raw.evaluate((place) => [...document.querySelectorAll(`${place} svg`)].map((svg) => ({ way: svg.getAnimations().map((one) => (one as CSSAnimation).animationName).join(), opacity: Number(getComputedStyle(svg).opacity), shapes: svg.children.length })), place);
+			expect(now.map((one) => one.way)).toEqual(['t-act-out', 't-act-in']);
+			expect(now[0].opacity).toBeCloseTo(half[0].opacity, 1);
+			expect(now.map((one) => one.shapes)).toEqual([3, 3]);
+			await finish(page);
+			expect(await page.raw.evaluate((place) => document.querySelectorAll(`${place} svg`).length, place)).toBe(1);
+			expect((await read(page))[1].name).toBe('text 500');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('Steps keeps its height and never bounces while it changes', () => {
+	const RUNS = ['done,failed,waiting,waiting', 'done,done,running,waiting', 'done,done,done,done', 'running,waiting,waiting,waiting'];
+
+	it.each(['vertical', 'horizontal', 'compact'])('at every moment of a change, in %s', async (layout) => {
+		const page = await open({ layout, details: 'Lunes|Dos días|Te avisamos|' });
+		try {
+			// Where each movement starts, goes by its middle and ends, read from the tokens
+			const [fast, base, slide, stagger] = [await motion(page, '--motion-fast'), await motion(page, '--motion-base'), await motion(page, '--motion-slide'), await motion(page, '--motion-stagger')];
+			const last = Math.max(fast + base, slide + 3 * stagger);
+			const moments = [0, stagger / 2, fast / 2, fast, base, fast + base / 2, fast + base, slide, last].sort((a, b) => a - b);
+			const height = () => page.raw.evaluate(() => document.getElementById('piece')!.getBoundingClientRect().height);
+			const before = await height();
+			for (const statuses of RUNS) {
+				await go(page, statuses);
+				for (const at of moments) {
+					const now = await page.raw.evaluate((at) => {
+						for (const animation of document.getAnimations()) if (animation.effect!.getTiming().iterations !== Infinity) animation.currentTime = at;
+						const scales = [...document.querySelectorAll('.t-step-sym svg')].map((svg) => new DOMMatrix(getComputedStyle(svg).transform).a);
+						return { height: document.getElementById('piece')!.getBoundingClientRect().height, over: scales.filter((scale) => scale > 1.0001) };
+					}, at);
+					expect(now, `${statuses} at ${at}`).toEqual({ height: before, over: [] });
+				}
+				await finish(page);
+				expect(await height(), `${statuses} after`).toBe(before);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('slides the name in horizontal with --ease-out straight to its place, never past it', async () => {
+		const page = await open({ layout: 'horizontal' });
+		try {
+			const base = await motion(page, '--motion-base');
+			const curve = await page.raw.evaluate(() => { const probe = document.createElement('i'); probe.style.transitionTimingFunction = 'var(--ease-out)'; document.querySelector('.telar')!.append(probe); const { transitionTimingFunction } = getComputedStyle(probe); probe.remove(); return transitionTimingFunction; });
+			const place = () => page.raw.evaluate(() => { const { translate } = getComputedStyle(document.querySelector('.t-steps > li:nth-child(2) b')!); return translate === 'none' ? 0 : parseFloat(translate); });
+			for (const statuses of ['done,failed,waiting,waiting', 'done,running,waiting,waiting']) {
+				const from = await place();
+				await go(page, statuses);
+				const easing = await page.raw.evaluate(() => document.getAnimations().filter((one) => (one as CSSTransition).transitionProperty === 'translate').map((one) => one.effect!.getTiming().easing));
+				expect(easing, statuses).toEqual([curve]);
+				const places = [];
+				for (let part = 0; part <= 20; part++) {
+					await page.raw.evaluate((at) => { for (const one of document.getAnimations()) if (one.effect!.getTiming().iterations !== Infinity) one.currentTime = at; }, (base * part) / 20);
+					places.push(await place());
+				}
+				await finish(page);
+				const to = await place();
+				expect(Math.abs(to - from), statuses).toBe(10);
+				expect(places[0], statuses).toBeCloseTo(from, 1);
+				// Each moment is as near of its place as the one before or nearer, and on the same side
+				const left = places.map((at) => (to - at) * Math.sign(to - from));
+				expect(left, statuses).toEqual([...left].sort((a, b) => b - a));
+				expect(Math.min(...left), statuses).toBeGreaterThanOrEqual(0);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('Steps moves only when a step changes in sight', () => {
+	it('is in its place when the page opens and when it is shown, and when it changed while hidden', async () => {
+		for (const layout of ['vertical', 'horizontal', 'compact'])
+			for (const statuses of ['done,failed,waiting,waiting', 'done,done,done,done']) {
+				const page = await open({ layout, statuses: 'done,running,waiting,waiting' });
+				try {
+					const moving = () => page.raw.evaluate(async () => { await Promise.resolve(); return document.getAnimations().filter((one) => one.effect!.getTiming().iterations !== Infinity).length; });
+					await page.raw.evaluate((statuses) => (window as unknown as { __mount: (statuses: string) => void }).__mount(statuses), statuses);
+					expect(await moving(), `${layout} mounted`).toBe(0);
+					expect(await page.raw.evaluate(() => document.querySelectorAll('.t-steps').length)).toBe(1);
+					await page.raw.evaluate(async () => {
+						document.getElementById('piece')!.style.display = 'none';
+						(window as unknown as { __go: (next: string) => void }).__go('running,waiting,waiting,waiting');
+						await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+						document.getElementById('piece')!.style.display = '';
+					});
+					expect(await moving(), `${layout} shown`).toBe(0);
+				} finally {
+					await page.close();
+				}
+			}
+	});
+
+	it('changes with no movement at all with reduced motion', async () => {
+		for (const layout of ['vertical', 'horizontal', 'compact']) {
+			const page = await openFixture('StepsFixture', { width: 390, theme: behaviorThemes[0], reducedMotion: true, props: { layout, details: 'Lunes|Dos días||' } });
+			try {
+				for (const statuses of ['done,failed,waiting,waiting', 'done,done,running,waiting', 'done,done,done,done']) {
+					await go(page, statuses);
+					expect(await page.raw.evaluate(() => ({ moving: document.getAnimations().length, left: document.querySelectorAll('.is-leaving, .is-arriving').length })), `${layout} ${statuses}`).toEqual({ moving: 0, left: 0 });
+				}
+				expect((await read(page)).map((one) => one.line)).toEqual(['success', 'success', 'success', layout === 'vertical' ? undefined : 'success']);
+			} finally {
+				await page.close();
+			}
+		}
+	});
+});

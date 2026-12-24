@@ -121,13 +121,13 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-top
 .t-step--danger{--t-tone:var(--danger)}
 .t-step--muted{--t-tone:var(--text-muted)}
 .t-step{position:relative}
-:is(.t-step,.t-steps-line) .t-step-sym{display:grid;flex:none;width:24px;height:24px;color:var(--t-tone)}
+:is(.t-step,.t-steps-line) .t-step-sym{display:grid;flex:none;width:24px;height:24px;color:var(--t-tone);transition:color var(--motion-fast) var(--ease-out)}
 .t-step-sym>.t-ico{grid-area:1/1;width:100%;height:100%}
-.t-step b{font-weight:400}
+.t-step b{font-weight:400;transition:color var(--motion-fast) var(--ease-out),translate var(--motion-base) var(--ease-out)}
 :where(.t-steps--vertical)>.t-step.is-reached b{color:var(--text)}
 .t-step.is-current b{font-weight:500;color:var(--text)}
 .t-step:is(.t-step--danger,.t-step--warning) b{color:var(--t-tone)}
-.t-step::after{content:"";position:absolute;top:0;left:0;right:0;height:4px;border-radius:999px;background:var(--t-tone);clip-path:inset(0 100% 0 0 round 999px)}
+.t-step::after{content:"";position:absolute;top:0;left:0;right:0;height:4px;border-radius:999px;background:var(--t-tone);clip-path:inset(0 100% 0 0 round 999px);transition:background-color var(--motion-fast) var(--ease-out)}
 .t-step.is-reached::after{clip-path:inset(0 round 999px)}
 /* Only the step that stopped the process carries a symbol under its bar: its name leaves it room, always the same, so no name wraps when it comes */
 .t-step>.t-step-t{display:flex;justify-content:center;padding:0 10px}
@@ -140,7 +140,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-top
 /* In compact, a box with its own line: the step the process is at and what stopped it, over the bar with no names */
 .t-steps-box{display:flex;flex-direction:column;gap:12px;padding:16px 20px 20px;border-radius:var(--radius-card);background:var(--surface-alt)}
 .t-steps-line{display:flex;align-items:flex-start;gap:8px;font:400 16px/24px var(--font-text);color:var(--text)}
-.t-steps-now{display:grid;flex:1;min-width:0;overflow-wrap:anywhere}
+.t-steps-now{display:grid;flex:1;min-width:0;overflow-wrap:anywhere;transition:color var(--motion-fast) var(--ease-out)}
 .t-steps-now>span{grid-area:1/1;min-width:0}
 .t-steps-now b,.t-steps-room::before{margin-right:4px;font-weight:500}
 .t-steps-now em,.t-steps-room::after{font:400 15px/20px var(--font-text)}
@@ -160,7 +160,15 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-top
 .t-steps--vertical>.t-step.is-done::after{clip-path:inset(0 round 2px)}
 .t-steps--vertical>.t-step:last-child::before,.t-steps--vertical>.t-step:last-child::after{display:none}
 .t-steps--vertical .t-step-t{display:flex;flex-direction:column;min-width:0;padding:0;font:400 16px/24px var(--font-text);text-align:left}
-.t-steps--vertical .t-step-t small{min-height:18px;font:400 13px/18px var(--font-text)}
+.t-steps--vertical .t-step-t small{display:grid;min-height:18px;font:400 13px/18px var(--font-text)}
+.t-step-t small>span{grid-area:1/1;min-width:0}
+/* A step changes in its place: the symbol or the text of before goes out and only then the new one comes in, as an action does (12 Motion). With nothing to take out, it comes at once */
+.t-step-sym>.is-leaving{animation:t-act-out var(--motion-fast) var(--ease-in) both}
+.t-step-sym>.is-arriving{animation:t-act-in var(--motion-base) var(--ease-out) both}
+:is(.t-steps-now,.t-step-t small)>.is-leaving{animation:t-page-out var(--motion-fast) var(--ease-in) both}
+:is(.t-steps-now,.t-step-t small)>.is-arriving{animation:t-page-in var(--motion-base) var(--ease-out) both}
+:is(.t-step-sym,.t-steps-now,.t-step-t small)>.is-leaving~.is-arriving{animation-delay:var(--motion-fast)}
+@media (prefers-reduced-motion:reduce){:is(.t-step,.t-steps-line) .t-step-sym,.t-step b,.t-step::after,.t-steps-now{transition:none}}
 /* Code display */
 .t-code{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .t-qrtile{background:#fff;border-radius:var(--radius-card);padding:16px;width:200px;flex:none}

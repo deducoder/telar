@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import '../shared/hold.js';
 	import { STATUS_SYMBOLS, symbolMarkup, type Status, type StatusTone } from '../shared/status';
 
@@ -39,22 +40,94 @@
 
 	const held = (status: Status) => stopped >= 0 && GOES_ON.includes(status);
 	/** The word a screen reader hears after the name: what is seen, so a step on hold is not said to be running. */
-	const word = (status: Status) => (held(status) ? heldLabel : words[status]);
+	const wordOf = (status: Status) => (held(status) ? heldLabel : words[status]);
 	/** A step done is not yet a success: green says that the whole process ended. And only what stopped the process keeps its color. */
 	function tone(status: Status): StatusTone {
 		if (stopped >= 0 && !STOPS.includes(status)) return 'muted';
 		return status === 'done' && !ended ? 'info' : STATUS_SYMBOLS[status].tone;
 	}
+
+	/** What a place shows: a symbol, the detail of a step or the text of the line of compact. Another `key` is another thing to show. */
+	type Shown = { key: string; status?: Status; turns?: boolean; text?: string; word?: string; stops?: boolean };
+	/** One of them drawn. While a place changes it holds two: the one that leaves and the one that arrives after it. */
+	type Face = Shown & { id: number; goes?: 'leaving' | 'arriving' };
+
+	const symbolOf = (step: Props['steps'][number], turns: boolean): Shown => {
+		const status = held(step.status) ? 'paused' : step.status;
+		return { key: status, status, turns: turns && status === 'running' };
+	};
+	/** What each place shows now, in the order of the steps: two places a step in vertical, one in horizontal, and the two of the line in compact. */
+	const shown = $derived.by((): (Shown | undefined)[] => {
+		if (!steps.length) return [];
+		if (vertical) return steps.flatMap((step, i) => {
+			const text = held(step.status) ? heldLabel : step.detail;
+			return [symbolOf(step, i === current), text ? { key: text, text } : undefined];
+		});
+		if (layout === 'horizontal') return steps.map((step) => (STOPS.includes(step.status) ? symbolOf(step, false) : undefined));
+		const { name: text, status } = steps[named];
+		const stops = STOPS.includes(status);
+		return [symbolOf(steps[named], true), { key: `${named} ${text} ${stops ? words[status] : ''}`, text, word: words[status], stops }];
+	});
+
+	let ids = 0;
+	const still = (all: (Shown | undefined)[]): Face[][] => all.map((one) => (one ? [{ ...one, id: ids++ }] : []));
+	let box = $state<HTMLElement>();
+	let bars = $state<HTMLElement>();
+	const root = $derived(box ?? bars);
+	let places = $state.raw(untrack(() => still(shown)));
+	/** The drawing the places belong to: with another one, or with more or fewer steps, nothing is the same step that changed. */
+	let form = untrack(() => `${layout} ${steps.length}`);
+	/** The last change: an older one that ends says nothing. */
+	let change = $state(0);
+
+	/** Whether it can be seen yet: what waits for another one to leave cannot. */
+	const seen = (face: Face) => face.goes !== 'arriving' || Number(getComputedStyle(root!.querySelector(`[data-face="${face.id}"]`)!).opacity) > 0;
+
+	function turnInto(faces: Face[], next: Shown | undefined): Face[] {
+		const last = faces.find((face) => face.goes !== 'leaving');
+		if (last?.key === next?.key) return faces.map((face) => (face === last ? { ...face, ...next } : face));
+		const left = faces.filter((face) => face.goes === 'leaving' || seen(face)).map((face): Face => ({ ...face, goes: 'leaving' }));
+		return next ? [...left, { ...next, id: ids++, goes: 'arriving' }] : left;
+	}
+
+	$effect.pre(() => {
+		const next = shown;
+		const now = `${layout} ${steps.length}`;
+		untrack(() => {
+			if (!root) return;
+			places = now === form ? next.map((one, i) => turnInto(places[i], one)) : still(next);
+			form = now;
+			change++;
+		});
+	});
+
+	// What left goes when its movement ends: at once when there is none, with less motion or while the piece is not shown, so it does not
+	// play when the piece is shown again
+	$effect(() => {
+		const mine = change;
+		if (!mine || !root) return;
+		const moving = root.getAnimations?.({ subtree: true }).filter((one) => one.effect?.getTiming().iterations !== Infinity) ?? [];
+		const settle = () => {
+			if (mine !== change) return;
+			places = places.map((faces) => faces.filter((face) => face.goes !== 'leaving').map((face) => ({ ...face, goes: undefined })));
+		};
+		if (moving.length) Promise.allSettled(moving.map((one) => one.finished)).then(settle);
+		else untrack(settle);
+	});
 </script>
 
-{#snippet symbol(status: Status, turns = false)}
-	<span class="t-step-sym"><svg class={['t-ico', turns && 't-ico--running']} viewBox={STATUS_SYMBOLS[status].viewBox} aria-hidden="true">{@html symbolMarkup(status)}</svg></span>
+{#snippet symbols(faces: Face[])}
+	<span class="t-step-sym">
+		{#each faces as { id, goes, status, turns } (id)}
+			<svg class={['t-ico', turns && 't-ico--running', goes && `is-${goes}`]} data-face={id} viewBox={STATUS_SYMBOLS[status!].viewBox} aria-hidden="true">{@html symbolMarkup(status!)}</svg>
+		{/each}
+	</span>
 {/snippet}
 
-{#snippet said(status: Status)}<span class="t-vh">, {word(status)}</span>{/snippet}
+{#snippet said(status: Status)}<span class="t-vh">, {wordOf(status)}</span>{/snippet}
 
 {#snippet list()}
-	<ol class={['t-steps', vertical && 't-steps--vertical', layout === 'compact' && 't-steps--compact']} aria-label={label}>
+	<ol bind:this={bars} class={['t-steps', vertical && 't-steps--vertical', layout === 'compact' && 't-steps--compact']} aria-label={label}>
 		{#each steps as step, i (i)}
 			{@const stops = STOPS.includes(step.status)}
 			<li
@@ -62,12 +135,12 @@
 				aria-current={i === current ? 'step' : undefined}
 			>
 				{#if vertical}
-					{@render symbol(held(step.status) ? 'paused' : step.status, i === current && step.status === 'running')}
-					<span class="t-step-t"><b data-name={step.name}><span>{step.name}</span>{#if !held(step.status)}{@render said(step.status)}{/if}</b><small>{held(step.status) ? heldLabel : step.detail}</small></span>
+					{@render symbols(places[2 * i])}
+					<span class="t-step-t"><b data-name={step.name}><span>{step.name}</span>{#if !held(step.status)}{@render said(step.status)}{/if}</b><small>{#each places[2 * i + 1] as { id, goes, text } (id)}<span class={goes && `is-${goes}`} data-face={id} aria-hidden={goes === 'leaving' || undefined}>{text}</span>{/each}</small></span>
 				{:else if layout === 'compact'}
-					<span>{step.name}, {word(step.status)}</span>
+					<span>{step.name}, {wordOf(step.status)}</span>
 				{:else}
-					<span class="t-step-t"><b data-name={step.name}>{#if stops}{@render symbol(step.status)}{/if}<span>{step.name}</span>{@render said(step.status)}</b></span>
+					<span class="t-step-t"><b data-name={step.name}>{#if places[i].length}{@render symbols(places[i])}{/if}<span>{step.name}</span>{@render said(step.status)}</b></span>
 				{/if}
 			</li>
 		{/each}
@@ -75,14 +148,16 @@
 {/snippet}
 
 {#if steps.length && layout === 'compact'}
-	{@const { name, status } = steps[named]}
-	<div class="t-steps-box">
+	{@const { status } = steps[named]}
+	<div class="t-steps-box" bind:this={box}>
 		<div class={['t-steps-line', `t-step--${tone(status)}`]}>
-			{@render symbol(status, status === 'running')}
+			{@render symbols(places[0])}
 			<span class="t-steps-now">
 				<!-- Room for the longest text it can say, so the piece is as tall in every step -->
 				{#each steps as step, i (i)}{#each STOPS as stop (stop)}<span class="t-steps-room" data-name={step.name} data-word={words[stop]}>{' '}</span>{/each}{/each}
-				<span><b>{name}{#if STOPS.includes(status)}<span class="t-vh">,</span>{:else}{@render said(status)}{/if}</b>{#if STOPS.includes(status)}{' '}<em>{words[status]}</em>{/if}</span>
+				{#each places[1] as { id, goes, text, word, stops } (id)}
+					<span class={goes && `is-${goes}`} data-face={id} aria-hidden={goes === 'leaving' || undefined}><b>{text}<span class="t-vh">,{#if !stops}{' '}{word}{/if}</span></b>{#if stops}{' '}<em>{word}</em>{/if}</span>
+				{/each}
 			</span>
 			{#if steps.length > 1}
 				<!-- Room for the widest count too: a wider one would leave less for the name -->

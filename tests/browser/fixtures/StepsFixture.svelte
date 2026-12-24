@@ -7,10 +7,16 @@
 	// svelte-ignore state_referenced_locally
 	let now = $state(statuses);
 	const steps = $derived(now.split(',').map((status, i) => ({ name: names.split('|')[i], detail: details.split('|')[i] || undefined, status: status as Status })));
+	let turn = $state(0);
+	// Mounts another one, as a page that opens with the process at that point
+	(window as unknown as { __mount: (next: string) => void }).__mount = (next) => {
+		now = next;
+		turn++;
+	};
 	// The test moves the process on, as a product does
 	(window as unknown as { __go: (next: string) => void }).__go = (next) => (now = next);
 </script>
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);min-height:100vh;padding:16px;box-sizing:border-box">
-	<div id="piece"><Steps {steps} {layout} /></div>
+	<div id="piece">{#key turn}<Steps {steps} {layout} />{/key}</div>
 </div>
