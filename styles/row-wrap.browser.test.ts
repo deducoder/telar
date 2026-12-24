@@ -140,3 +140,52 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+/** A status at the side of a name: its box, what parts them, whether the name keeps its words whole and whether the status is cut. */
+const status = (id: string) => {
+	const host = document.querySelector(`#${id} :is(.t-row, .t-dl-row, .t-line)`)!;
+	const name = host.querySelector<HTMLElement>(':scope > span:not([class])')!;
+	const badge = host.querySelector<HTMLElement>(':scope > .t-badge')!;
+	// Every word of the name is painted in one line
+	const walker = document.createTreeWalker(name, NodeFilter.SHOW_TEXT);
+	const range = document.createRange();
+	let parted = 0;
+	for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+		for (const word of node.data.matchAll(/\S+/g)) {
+			range.setStart(node, word.index);
+			range.setEnd(node, word.index + word[0].length);
+			if (range.getClientRects().length > 1) parted++;
+		}
+	}
+	const symbol = badge.querySelector('.t-ico')!.getBoundingClientRect();
+	const box = badge.getBoundingClientRect();
+	return {
+		height: box.height,
+		apart: Math.round(box.left - name.getBoundingClientRect().right),
+		parted,
+		cut: getComputedStyle(badge).textOverflow === 'ellipsis' && badge.scrollWidth > badge.clientWidth,
+		symbol: [Math.round(symbol.left - box.left), Math.round(symbol.top - box.top)]
+	};
+};
+
+for (const theme of behaviorThemes) {
+	describe(`a status with fill too long for its row (${theme})`, () => {
+		it.each([390, 320])('is cut with an ellipsis at %i, keeps its shape and leaves the name its words', async (width) => {
+			const page = await openFixture('RowWrapFixture', { theme, width, height: 3000, props: { long: '1' } });
+			try {
+				// A row parts its name and its status by 12, a data row and a line by 16
+				for (const [id, apart] of [['fill', 12], ['fill-link', 12], ['dl-fill', 16], ['line', 16]] as const) {
+					expect(await page.raw.evaluate(status, id), id).toEqual({ height: 24, apart, parted: 0, cut: true, symbol: [7, 4] });
+				}
+				expect(await page.raw.evaluate(out, ['fill', 'fill-link', 'dl-fill', 'line', 'small-fill'])).toEqual({ past: [], page: width });
+				const second = await page.raw.locator('#small-fill .t-badge').evaluate((el) => ({ height: el.getBoundingClientRect().height, cut: getComputedStyle(el).textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth }));
+				expect(second).toEqual({ height: 24, cut: true });
+				// What is cut is still read whole
+				await page.raw.locator('.telar > div').evaluateAll((all) => all.forEach((one) => ((one as HTMLElement).hidden = false)));
+				expect(await page.raw.locator('#fill-link a').ariaSnapshot()).toContain('Esperando la confirmación del restaurante y del pago');
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
