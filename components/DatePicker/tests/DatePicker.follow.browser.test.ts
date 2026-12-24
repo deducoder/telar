@@ -94,3 +94,57 @@ describe('an open calendar over the box of its DatePicker', () => {
 		}
 	});
 });
+
+describe('a drag that starts on the calendar of a DatePicker in a sheet', () => {
+	/** How far the sheet of a tablet went while `selector` was dragged 80 down. */
+	const dragged = async (page: FixturePage, selector: string) => {
+		const from = await page.rect('.t-sheet');
+		const { x, y } = await page.raw.locator(selector).first().evaluate((node) => {
+			const box = node.getBoundingClientRect();
+			return { x: box.left + 20, y: box.top + 10 };
+		});
+		await page.raw.mouse.move(x, y);
+		await page.raw.mouse.down();
+		await page.raw.mouse.move(x, y + 80, { steps: 4 });
+		const by = (await page.rect('.t-sheet')).top - from.top;
+		// Back where it started, so letting it go asks for nothing
+		await page.raw.mouse.move(x, y, { steps: 4 });
+		await page.raw.mouse.up();
+		return by;
+	};
+
+	it('does not move the sheet, which its content still does, with a mouse', async () => {
+		const page = await openFixture('SheetDateFixture', { width: 768, height: 1024, touch: true });
+		try {
+			await page.raw.waitForSelector('button#day');
+			await still(page.raw, '.t-sheet');
+			expect(await dragged(page, '.t-sheet .body p')).toBe(80);
+			await still(page.raw, '.t-sheet');
+			await open(page);
+			expect(await dragged(page, '.t-cal-week')).toBe(0);
+			expect(await page.attribute('button#day', 'aria-expanded')).toBe('true');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('does not move the sheet with a finger', async () => {
+		const page = await openFixture('SheetDateFixture', { width: 768, height: 1024, touch: true });
+		try {
+			await page.raw.waitForSelector('button#day');
+			await still(page.raw, '.t-sheet');
+			await open(page);
+			const [sheet, week] = [await page.rect('.t-sheet'), await page.rect('.t-cal-week')];
+			const [x, y] = [week.left + 20, week.top + 10];
+			const finger = await page.finger();
+			await finger.down({ x, y });
+			for (const by of [10, 40, 80]) await finger.move({ x, y: y + by });
+			await frames(page);
+			expect((await page.rect('.t-sheet')).top).toBe(sheet.top);
+			await finger.move({ x, y });
+			await finger.up();
+		} finally {
+			await page.close();
+		}
+	});
+});
