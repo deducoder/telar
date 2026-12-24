@@ -25,4 +25,4 @@ Recorre una lista larga por páginas. Cada página es un enlace.
 |---|---|
 | `tests/Pagination.svelte.test.ts` | qué páginas se ven y cuál es la actual, los textos del producto y que en la primera y en la última no se puede seguir, y que con una sola página no se dibuja (jsdom) |
 | `tests/Pagination.server.test.ts` | que el servidor ya manda cada página como un enlace |
-| `tests/Pagination.browser.test.ts` | la medida y el color de los números, que las flechas no cambian de lugar de una página a otra, que donde no caben solo quedan las flechas y la cuenta, cómo responden al apuntador, al toque y al teclado, y que los enlaces abren su página sin JavaScript |
+| `tests/Pagination.browser.test.ts` | la medida y el color de los números, que las flechas no cambian de lugar de una página a otra, que donde no caben, o donde el lugar mide lo que mide su contenido, solo quedan las flechas y la cuenta, cómo responden al apuntador, al toque y al teclado, y que los enlaces abren su página sin JavaScript |

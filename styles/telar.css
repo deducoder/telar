@@ -178,7 +178,8 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-steps.is-ending>.t-step::after,.t-steps.is-ending .t-step-sym{transition-delay:calc(var(--motion-stagger)*var(--i))}
 @media (prefers-reduced-motion:reduce){:is(.t-step,.t-steps-line) .t-step-sym,.t-step b,.t-step::after,.t-steps-now{transition:none}}
 /* Pagination: the pages of a long list, each one a link. Its numbers change place from one page to the next, so no mark travels between them */
-.t-pagination{width:100%;container-type:inline-size}
+/* A place as wide as what it holds cannot ask the piece for its width: there it is 280, what the short form takes in one line with four figures */
+.t-pagination{width:100%;container-type:inline-size;contain-intrinsic-inline-size:280px}
 .t-pagination-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .t-pagination-row>:is(a,span){display:inline-grid;place-items:center;box-sizing:border-box;min-width:44px;height:44px;border-radius:var(--radius-pill);color:var(--text);font:400 16px/24px var(--font-text);font-variant-numeric:tabular-nums;text-decoration:none;transition:background-color var(--motion-fast) var(--ease-out)}
 .t-pagination-row>a[aria-current]{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:500}
