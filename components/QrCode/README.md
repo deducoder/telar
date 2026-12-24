@@ -8,6 +8,8 @@ Un texto o un enlace como un QR, para escanearlo con cualquier cámara. Solo dib
 |---|---|---|---|
 | `value` | `string` | obligatorio | el texto o el enlace que lee la cámara, también con acentos |
 | `label` | `string` | obligatorio | lo que oye un lector de pantalla: a dónde lleva el QR o para qué es |
+| `correction` | `'L' \| 'M' \| 'Q' \| 'H'` | `'M'` | cuánto del QR puede estar rayado o tapado sin dejar de leerse, de `L` a `H`; con más, sus cuadritos son más chicos |
+| `size` | `'normal' \| 'small'` | `'normal'` | 200 por fuera, o 160 con `small` |
 
 ## Internal pieces
 
@@ -17,5 +19,5 @@ Un texto o un enlace como un QR, para escanearlo con cualquier cámara. Solo dib
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/QrCode.svelte.test.ts` | que solo dibuja el QR (jsdom) |
-| `tests/QrCode.browser.test.ts` | que la pantalla se lee como su valor, con acentos y otras escrituras; el QR oscuro sobre blanco en los dos modos y en alto contraste, y su nombre para un lector de pantalla |
+| `tests/QrCode.svelte.test.ts` | que solo dibuja el QR, y con la corrección que se le da (jsdom) |
+| `tests/QrCode.browser.test.ts` | que la pantalla se lee como su valor, con acentos y otras escrituras; el QR oscuro sobre blanco en los dos modos y en alto contraste, sus dos tamaños y su nombre para un lector de pantalla |

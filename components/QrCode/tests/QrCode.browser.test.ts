@@ -53,4 +53,31 @@ describe('QrCode', () => {
 			await page.close();
 		}
 	});
+
+	it.each([
+		['normal', 200, 16],
+		['small', 160, 12]
+	])('measures its size on the outside, with its white margin inside, and is read: %s', async (size, side, margin) => {
+		const value = 'https://ejemplo.com/evento';
+		const page = await open(size === 'normal' ? { value } : { value, size });
+		try {
+			const tile = await page.rect('.t-qrtile');
+			const qr = await page.rect('.t-qr');
+			expect([tile.width, tile.height, qr.left - tile.left, qr.top - tile.top, qr.width]).toEqual([side, side, margin, margin, side - 2 * margin]);
+			expect(await read(page)).toBe(value);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stays square next to a text taller than it', async () => {
+		const page = await open({ value: 'https://ejemplo.com', size: 'small', beside: 'Escanéalo para ver el evento y guárdalo para entrar. '.repeat(6) });
+		try {
+			expect((await page.rect('p')).height).toBeGreaterThan(200);
+			const { width, height } = await page.rect('.t-qrtile');
+			expect([width, height]).toEqual([160, 160]);
+		} finally {
+			await page.close();
+		}
+	});
 });

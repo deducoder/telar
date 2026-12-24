@@ -658,7 +658,7 @@ import QrCode from "telar/components/QrCode.svelte";
 
 Textos del producto: `value`, el texto o el enlace que lee la cámara, y `label`, lo que oye un lector de pantalla: a dónde lleva o para qué es, como «Código QR que abre la página del evento».
 
-Solo dibuja el QR, en el navegador y sin red, oscuro sobre una placa blanca (`t-qrtile`) en los dos modos y en alto contraste, para que cualquier cámara lo lea. Lee bien los acentos, la ñ y los emojis. El código escrito, el botón de copiar y la leyenda van aparte: los pone el producto.
+Solo dibuja el QR, en el navegador y sin red, oscuro sobre una placa blanca (`t-qrtile`) en los dos modos y en alto contraste, para que cualquier cámara lo lea. Lee bien los acentos, la ñ y los emojis. `correction` (`'L'`, `'M'`, `'Q'` o `'H'`, por omisión `'M'`) dice cuánto puede estar rayado o tapado sin dejar de leerse, y `size="small"` lo dibuja en 160 en lugar de 200. El código escrito, el botón de copiar y la leyenda van aparte: los pone el producto.
 
 ### RangeField
 
