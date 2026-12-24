@@ -123,6 +123,11 @@ export function anchored(piece) {
         });
         piece.open = shown = true;
     }
+    /** The panel changed its size: it is put where it goes with the new one. */
+    function look() {
+        if (piece.open && piece.over && free && piece.trigger && piece.panel)
+            flushSync(turn);
+    }
     // Escape with the panel open, from its trigger or from inside it, closes only the panel: the layer under it never hears it.
     function onescape(event) {
         if (event.key !== 'Escape' || !piece.open)
@@ -216,6 +221,7 @@ export function anchored(piece) {
         },
         close,
         toggle,
+        look,
         onescape
     };
 }

@@ -24,6 +24,7 @@ export declare function anchored(piece: Piece): {
     readonly top: number | undefined;
     close: (returnFocus?: boolean, still?: boolean) => void;
     toggle: () => void;
+    look: () => void;
     onescape: (event: KeyboardEvent) => void;
 };
 export {};

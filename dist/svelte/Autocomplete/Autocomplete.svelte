@@ -5,6 +5,7 @@
 	import { anchored } from '../shared/anchored.svelte';
 	import { answers } from '../shared/answers.svelte';
 	import { onForm, onTry } from '../shared/form';
+	import { milliseconds, token } from '../shared/motion';
 	import { fold, mark } from '../shared/search';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 
@@ -130,9 +131,11 @@
 		pointed = undefined;
 		if (!something) return;
 		drawn = true;
+		still();
 		measure();
 		flushSync();
 		place.toggle();
+		tall = panel?.offsetHeight ?? 0;
 		// What is typed now takes the place of what is chosen, which is looked for in the whole list
 		if (written !== undefined) return;
 		input.select();
@@ -335,6 +338,55 @@
 		if (!input) return;
 		const tries = onTry(input, () => open || flushSync(settle));
 		return () => tries.stop();
+	});
+
+	/** How tall the list is at rest, and the change of height it is in. */
+	let tall = 0;
+	let moving: { from: number; to: number; all: Animation[] } | undefined;
+	function still() {
+		for (const one of moving?.all ?? []) one.cancel();
+		moving = undefined;
+		if (panel) panel.style.height = '';
+	}
+	/**
+	 * The edge of the list away from its field goes from one height to the other, with its corners, its line and its shadow, from where
+	 * it is if it was on its way. The height itself is never animated: the list is as tall as the taller of the two, and a clip shows
+	 * as much of it as there is.
+	 */
+	function stretch() {
+		if (!panel || !place.shown) return;
+		const before = moving ? moving.from + (moving.to - moving.from) * Number(moving.all[0].effect?.getComputedTiming().progress ?? 1) : tall;
+		const side = place.up;
+		still();
+		place.look();
+		const now = (tall = panel.offsetHeight);
+		if (!before || Math.abs(before - now) < 1 || side !== place.up || !panel.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const whole = Math.max(before, now);
+		panel.style.height = `${whole}px`;
+		place.look();
+		const radius = parseFloat(getComputedStyle(panel).borderRadius) || 0;
+		const cut = (height: number, line = 0) => `inset(${side ? whole - height : 0}px 0px ${side ? 0 : whole - height}px 0px round ${radius - line}px)`;
+		const timing = { duration: milliseconds(token(panel, '--motion-base')), easing: token(panel, '--ease-out') || 'ease', fill: 'forwards' } as const;
+		const [shadow, fill] = [panel.previousElementSibling as HTMLElement, panel.firstElementChild!];
+		shadow.style.transformOrigin = side ? '50% 100%' : '50% 0';
+		moving = {
+			from: before,
+			to: now,
+			all: [
+				panel.animate([{ clipPath: cut(before) }, { clipPath: cut(now) }], timing),
+				fill.animate([{ clipPath: cut(before, 1) }, { clipPath: cut(now, 1) }], timing),
+				shadow.animate([{ transform: `scaleY(${before / whole})` }, { transform: `scaleY(${now / whole})` }], timing)
+			]
+		};
+		moving.all[0].onfinish = () => {
+			still();
+			place.look();
+		};
+	}
+	$effect(() => {
+		void found;
+		void says;
+		if (open) untrack(stretch);
 	});
 </script>
 
