@@ -14,6 +14,7 @@ import { docs as cards } from './manual/docs/surfaces';
 import { docs as menus } from './manual/docs/menus-and-dialogs';
 import { docs as navigation } from './manual/docs/navigation';
 import { docs as stepsPage } from './manual/docs/steps';
+import { docs as breadcrumbs } from './manual/docs/breadcrumbs';
 
 const titles = (docs: Docs) => docs.sections.map((section) => section.title);
 
@@ -52,6 +53,12 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 		expect(titles(feedback).filter((title) => title.startsWith('Badge'))).toEqual([]);
 		expect((badges.rules ?? []).join(' ')).toContain('Una forma por lista');
 		expect((feedback.rules ?? []).join(' ')).not.toContain('Una forma por lista');
+	});
+
+	it('gives Breadcrumbs its own page, with a route to go through, a long name and how the bar of On this page takes it', () => {
+		expect(titles(breadcrumbs)).toEqual(['Route', 'Long name', 'On this page']);
+		expect(breadcrumbs.sections.flatMap((section) => section.blocks).flatMap((block) => (block.type === 'demo' ? [block.id] : []))).toEqual(['route', 'long-name']);
+		expect((breadcrumbs.rules ?? []).join(' ')).toContain('nunca el camino que siguió la persona');
 	});
 
 	it('gives Steps its own page, with an example of each drawing and its rules, and takes it out of Navigation and of Feedback', () => {
@@ -110,7 +117,7 @@ const TREE: [string, [string, string][]][] = [
 	['Contenido', [['lists', 'Lists'], ['line-items', 'Line items'], ['locked-row', 'Locked row'], ['photo-cards', 'Photo cards'], ['images', 'Images'], ['badges', 'Badges'], ['code-display', 'Code display'], ['qr-code', 'QR code'], ['tracker', 'Tracker compact'], ['figures', 'Figures']]],
 	['Avisos', [['toast', 'Toast'], ['feedback', 'Feedback']]],
 	['Superficies', [['surfaces', 'Cards'], ['menus-and-dialogs', 'Menus and dialogs'], ['sheets', 'Sheets'], ['detail-sheet', 'Detail sheet'], ['disclosure', 'Disclosure'], ['command-palette', 'Command palette']]],
-	['Navegación', [['navigation', 'Navigation'], ['steps', 'Steps'], ['on-this-page', 'On this page']]],
+	['Navegación', [['navigation', 'Navigation'], ['steps', 'Steps'], ['breadcrumbs', 'Breadcrumbs'], ['on-this-page', 'On this page']]],
 	['Estructura', [['desktop', 'Desktop'], ['footer', 'Footer']]]
 ];
 
@@ -128,8 +135,8 @@ describe('Components is read in six families, each page in the one it belongs to
 		}
 	});
 
-	it('has the 29 pages and no other', () => {
-		expect(TREE.flatMap(([, pages]) => pages).length).toBe(29);
+	it('has the 30 pages and no other', () => {
+		expect(TREE.flatMap(([, pages]) => pages).length).toBe(30);
 	});
 });
 
@@ -139,7 +146,7 @@ describe('the lead sentence of each page of Components', () => {
 	const leads = readdirSync(root).map((file) => ({ file, lead: readFileSync(`${root}${file}`, 'utf8').match(/description: '([^']*)'/)![1] }));
 
 	it('names no board of the canvas, with its number, nor its cover', () => {
-		expect(leads.length).toBe(29);
+		expect(leads.length).toBe(30);
 		for (const { file, lead } of leads) {
 			expect(lead, file).not.toMatch(/\b\d{2}[a-d]?\s+[A-Z]/);
 			expect(lead, file).not.toMatch(/portada/i);
