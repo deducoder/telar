@@ -4,6 +4,7 @@
 	import '../shared/hold.js';
 	import { anchored } from '../shared/anchored.svelte';
 	import { answers } from '../shared/answers.svelte';
+	import { onForm, onTry } from '../shared/form';
 	import { fold, mark } from '../shared/search';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 
@@ -58,6 +59,9 @@
 	let panel = $state<HTMLElement>();
 	let list = $state<HTMLElement>();
 	let frame = $state<ReturnType<typeof FieldFrame>>();
+	/** The component runs. What the server draws works without it, with the `select` of the browser. */
+	let live = $state(false);
+	$effect(() => void (live = true));
 
 	/** What is chosen, as it was last seen among the options: a search leaves it out of them. */
 	let kept = $state.raw<Option>();
@@ -314,6 +318,24 @@
 		},
 		problem: undefined
 	});
+
+	const first = untrack(() => value);
+	$effect(() =>
+		onForm(input, {
+			// The product reads its form in this same turn
+			sent: () => flushSync(settle),
+			reset() {
+				written = undefined;
+				value = given = first;
+			}
+		})
+	);
+	// Before the browser checks its form, what was only typed is no choice. Enter in an open list is of the list
+	$effect(() => {
+		if (!input) return;
+		const tries = onTry(input, () => open || flushSync(settle));
+		return () => tries.stop();
+	});
 </script>
 
 <svelte:window onpointerdowncapture={press} onresize={() => open && measure()} />
@@ -324,11 +346,21 @@
 		<div bind:this={wrap} class="t-autocomplete" onkeydown={place.onescape} onfocusout={away}>
 			<div class="t-affix t-affix--end">
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={SEARCH} /></svg>
+				<!-- Without JavaScript its form sends the one of the browser, which only then is seen; with it, a field that no one sees. Never both -->
+				{#if !live}
+					<select class={['t-input t-autocomplete-native', said === 'error' && 'is-error']} name={rest.name} form={rest.form} required={rest.required} disabled={rest.disabled} aria-labelledby={labelledby} aria-invalid={said === 'error' ? 'true' : rest['aria-invalid']} aria-describedby={describedby} value={value ?? ''}>
+						<option value="">{rest.placeholder}</option>
+						{#if value != null && !options.some((one) => one.value === value)}<option {value}>{name}</option>{/if}
+						{#each options as one (one.value)}<option value={one.value}>{one.label}</option>{/each}
+					</select>
+				{:else if rest.name}<input type="hidden" name={rest.name} value={value ?? ''} form={rest.form} disabled={rest.disabled} />{/if}
 				<input
 					autocomplete="off"
 					autocapitalize="none"
 					spellcheck="false"
 					{...rest}
+					name={undefined}
+					required={live && rest.required}
 					{id}
 					class={['t-input', said === 'error' && 'is-error', said === 'success' && 'is-ok']}
 					type="text"

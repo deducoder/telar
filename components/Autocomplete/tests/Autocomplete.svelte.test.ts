@@ -553,3 +553,40 @@ describe('the name, the help and the answer of an Autocomplete', () => {
 		expect([answer(), input().classList.contains('is-ok')]).toEqual(['', false]);
 	});
 });
+
+describe('what the form of an Autocomplete is sent with', () => {
+	const form = (id = 'order') => {
+		const one = document.body.appendChild(document.createElement('form'));
+		one.id = id;
+		return one;
+	};
+	const sent = (one: HTMLFormElement) => [...new FormData(one)];
+
+	it('is the value of the option, not its name, and an empty one with none', () => {
+		const order = form();
+		const state = draw({ name: 'city' }, Autocomplete, order);
+		expect(sent(order)).toEqual([['city', '']]);
+		type('potosi');
+		expect(sent(order)).toEqual([['city', '']]);
+		key('Enter');
+		expect(input().value).toBe('San Luis Potosí');
+		expect(sent(order)).toEqual([['city', 'san l15']]);
+		expect(state.value).toBe('san l15');
+	});
+
+	it('is nothing of a field that is off', () => {
+		const order = form();
+		const state = draw({ name: 'city', value: valueOf('Comitán'), disabled: true }, Autocomplete, order);
+		expect(sent(order)).toEqual([]);
+		state.disabled = false;
+		flushSync();
+		expect(sent(order)).toEqual([['city', valueOf('Comitán')]]);
+	});
+
+	it('goes with the form that the field names, out of it', () => {
+		const [order, holder] = [form(), form('other')];
+		draw({ name: 'city', value: valueOf('Comitán'), form: 'order' }, Autocomplete, holder);
+		expect([sent(order), sent(holder)]).toEqual([[['city', valueOf('Comitán')]], []]);
+		expect(input().form).toBe(order);
+	});
+});

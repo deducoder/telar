@@ -34,6 +34,7 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class` y `lis
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/anchored`: la lista sobre el contenido, junto a su campo: dónde va, cuándo se ve y qué la cierra
 - `shared/answers`: dice lo que está mal al salir del campo o al enviar su formulario, como `Field`
+- `shared/form`: toma o deja lo escrito antes de enviar su formulario, y vuelve al inicio cuando se reinicia
 - `shared/search`: compara un texto sin acentos ni mayúsculas y dice qué parte de un nombre se marca
 - `FieldFrame`: el nombre, la ayuda y la respuesta
 
@@ -41,5 +42,6 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class` y `lis
 
 | Archivo | Qué prueba |
 |---|---|
+| `tests/Autocomplete.server.test.ts` | que sin JavaScript funcione con el `select` del navegador |
 | `tests/Autocomplete.svelte.test.ts` | qué opciones salen con lo escrito, cómo se elige y qué queda en el campo y en su formulario (jsdom) |
 | `tests/Autocomplete.browser.test.ts` | dónde aparece la lista, también sobre una hoja, un panel lateral y un diálogo, y cómo se abre y se cierra |

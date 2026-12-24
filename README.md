@@ -484,6 +484,8 @@ Lo escrito que no es una opción no se queda: al salir, el campo vuelve a lo ele
 
 Con `onsearch`, las opciones llegan de un servidor: la pieza avisa lo que se escribe en cada cambio y muestra `options` tal como llegan, sin filtrarlas. El producto decide cuánto esperar entre una búsqueda y otra, y descarta la respuesta que llega tarde para un texto anterior: la lista muestra lo último que recibe. `searching` es lo que dice la lista mientras busca y todavía no hay nada que mostrar, y `valueLabel`, el nombre de lo elegido cuando no está en `options`.
 
+Con `name` lo envía su formulario: viaja el `value` de la opción, nunca lo escrito. Sin JavaScript es la lista del navegador, con las mismas opciones, en un campo con la flecha de Telar. Si el producto envía el formulario con `requestSubmit()` mientras alguien escribe en un campo con `required`, el navegador revisa lo que se ve escrito.
+
 ### Calendar
 
 ```js

@@ -323,3 +323,71 @@ describe('the button that empties an Autocomplete', () => {
 		}
 	});
 });
+
+describe('an Autocomplete in the form of a product', () => {
+	it.each(['a press on its button', 'Enter with the list closed'])('sends the option and never what was typed, with %s', async (how) => {
+		const page = await openFixture('AutocompleteFormFixture', { width: 390, height: 844, touch: true, props: { value: 'Comitán' } });
+		try {
+			await page.raw.tap(field);
+			await page.raw.keyboard.type('guadalajara');
+			await shown(page);
+			if (how.startsWith('Enter')) {
+				await page.raw.keyboard.press('Escape');
+				await page.raw.keyboard.press('Enter');
+			} else await page.raw.tap('#send');
+			await expect.poll(() => page.raw.textContent('#sent')).toBe('[["city","Guadalajara"]]');
+			await page.raw.fill(field, 'xyz');
+			await page.raw.tap('#send');
+			await expect.poll(() => page.raw.textContent('#sent')).toBe('[["city","Guadalajara"]] [["city","Guadalajara"]]');
+			expect(await page.raw.inputValue(field)).toBe('Guadalajara');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is not sent with Enter in its open list, which chooses', async () => {
+		const page = await openFixture('AutocompleteFormFixture', { width: 1280, height: 800 });
+		try {
+			await page.raw.click(field);
+			await page.raw.keyboard.type('chamula');
+			await page.raw.keyboard.press('Enter');
+			await gone(page);
+			expect([await page.raw.inputValue(field), await page.raw.textContent('#sent')]).toEqual(['San Juan Chamula', '']);
+			await page.raw.keyboard.press('Enter');
+			await expect.poll(() => page.raw.textContent('#sent')).toBe('[["city","San Juan Chamula"]]');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is not sent without a required one, also when what was typed is no option', async () => {
+		const page = await openFixture('AutocompleteFormFixture', { width: 1280, height: 800, props: { required: 'true' } });
+		try {
+			await page.raw.click(field);
+			await page.raw.keyboard.type('xyz');
+			await page.raw.click('#send');
+			await page.raw.waitForTimeout(100);
+			expect([await page.raw.textContent('#sent'), await page.raw.inputValue(field), await page.raw.evaluate(() => document.activeElement!.id)]).toEqual(['', '', 'city']);
+			await page.raw.keyboard.type('comitan');
+			await page.raw.click('#send');
+			await expect.poll(() => page.raw.textContent('#sent')).toBe('[["city","Comitán"]]');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('goes back to what it had at the start when the form is reset', async () => {
+		const page = await openFixture('AutocompleteFormFixture', { width: 1280, height: 800, props: { value: 'Comitán' } });
+		try {
+			await page.raw.click(field);
+			await page.raw.keyboard.type('chamula');
+			await page.raw.keyboard.press('Enter');
+			await page.raw.click('#reset');
+			await expect.poll(() => page.raw.textContent('#value')).toBe('Comitán');
+			expect(await page.raw.inputValue(field)).toBe('Comitán');
+			expect(await page.raw.evaluate(() => [...new FormData(document.querySelector('form')!)])).toEqual([['city', 'Comitán']]);
+		} finally {
+			await page.close();
+		}
+	});
+});

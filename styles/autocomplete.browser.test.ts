@@ -106,18 +106,20 @@ describe('the list of the browser that stands for a field', () => {
 		['dark', ''],
 		['light', 'disabled'],
 		['dark', 'disabled'],
-		['light', 'class="t-input t-autocomplete-native is-error"']
+		['light', 'class="t-input t-autocomplete-native is-error"'],
+		['dark', 'class="t-input t-autocomplete-native is-error"']
 	])('has the arrow of Telar and not that of the browser, as far from its edge as the magnifier from the other: %s %s', async (theme, state) => {
 		const browser = await engine.launch();
 		try {
 			const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 400 } });
 			const select = `<select ${state.startsWith('class') ? state : `class="t-input t-autocomplete-native" ${state}`} aria-label="Ciudad"><option>Dolores Hidalgo Cuna de la Independencia Nacional</option></select>`;
-			await page.setContent(`<style>${css}</style><div class="telar" data-theme="${theme}"><div class="t-affix t-affix--end"><svg class="t-ico" viewBox="0 -960 960 960"></svg>${select}<input class="t-input"></div></div>`);
+			await page.setContent(`<style>${css}</style><div class="telar" data-theme="${theme}"><div class="t-affix t-affix--end"><svg class="t-ico" viewBox="0 -960 960 960"></svg>${select}<input class="t-input"></div><input class="t-input ${state.includes('is-error') ? 'is-error' : ''}" id="plain" ${state === 'disabled' ? state : ''}></div>`);
 			const drawn = await page.locator('.t-affix').evaluate((affix) => {
 				const [icon, field] = [affix.querySelector('svg')!, affix.querySelector('select')!];
 				const [arrow, own, whole, box] = [getComputedStyle(affix, '::after'), getComputedStyle(field), affix.getBoundingClientRect(), icon.getBoundingClientRect()];
 				return {
 					appearance: own.appearance,
+					border: own.borderColor === getComputedStyle(document.querySelector('#plain')!).borderColor,
 					glyph: (arrow.maskImage || arrow.webkitMaskImage).includes('M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z'),
 					arrow: [arrow.right, arrow.top, arrow.width, arrow.height],
 					icon: [box.left - whole.left, box.top - whole.top, box.width, box.height].map((one) => `${one}px`),
@@ -128,7 +130,7 @@ describe('the list of the browser that stands for a field', () => {
 					ends: [parseFloat(own.paddingRight) - parseFloat(arrow.right) - parseFloat(arrow.width) >= 12, own.textOverflow]
 				};
 			});
-			expect(drawn).toEqual({ appearance: 'none', glyph: true, arrow: drawn.icon, icon: ['16px', '16px', '20px', '20px'], sameColor: true, taps: 'none', ends: [true, 'ellipsis'] });
+			expect(drawn).toEqual({ appearance: 'none', border: true, glyph: true, arrow: drawn.icon, icon: ['16px', '16px', '20px', '20px'], sameColor: true, taps: 'none', ends: [true, 'ellipsis'] });
 		} finally {
 			await browser.close();
 		}
