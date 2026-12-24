@@ -1082,6 +1082,10 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 :is(.t-row,.t-dl-row,.t-line)>.t-badge.t-badge--plain:not(.t-badge--compact)>.t-ico,:is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small>.t-badge.t-badge--plain:not(.t-badge--compact)>.t-ico{flex:none;align-self:flex-start;margin-top:1px}
 /* What follows the status in a second line stays at its side, however it is written, so its dot never starts a line */
 :is(.t-row:not(.t-row--fixed),.t-line) small:has(>.t-badge--plain:first-child){display:grid;grid-auto-flow:column;grid-auto-columns:auto;justify-content:start;align-items:start}
+/* A data row writes its second line as text: there only a span of its own stays beside, at the height it had */
+.t-dl-row small:has(>.t-badge--plain+span){display:flex;align-items:flex-start;gap:0}
+.t-dl-row small>.t-badge--plain:has(+span){margin-bottom:4px}
+.t-dl-row small>.t-badge--plain+span{flex-shrink:.001;margin-top:4px}
 /* A symbol alone in a row that opens something: with a cursor it names its status over itself; on a touch screen there is nothing to reveal. */
 :is(.t-dl-row,.t-row,.t-line)>.t-badge--compact{position:relative}
 @media (hover:hover){:is(.t-dl-row,.t-row,.t-line)>.t-badge--compact:hover::after{content:attr(aria-label);position:absolute;right:0;bottom:calc(100% + 4px);padding:2px 8px;border-radius:var(--radius-photo);background:var(--surface-raised);color:var(--text);box-shadow:var(--elevation),inset 0 0 0 1px var(--line);font:400 13px/18px var(--font-text);white-space:nowrap;pointer-events:none}}

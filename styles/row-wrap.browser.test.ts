@@ -358,3 +358,17 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+for (const theme of behaviorThemes) {
+	describe(`a date after a status without fill in a data row (${theme})`, () => {
+		it.each([390, 320])('stays beside it at %i, inside the row', async (width) => {
+			const page = await openFixture('RowWrapFixture', { theme, width, height: 4000, props: { long: '1' } });
+			try {
+				expect(await page.raw.evaluate(dated, 'dl-small-date')).toEqual({ after: true, first: true });
+				expect(await page.raw.evaluate(out, ['dl-small-date', 'dl-small-plain', 'dl-small-fill'])).toEqual({ past: [], page: width });
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
