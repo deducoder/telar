@@ -1,7 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture, behaviorThemes, type FixturePage } from '../tests/browser/harness';
 
 afterAll(closeHarness);
+
+/** The interface scale of the manual, as `tokens/tokens.json` writes it. */
+const scale: { name: string; family: string; fontSize: string; lineHeight: string; fontWeight: number }[] = JSON.parse(readFileSync(new URL('../tokens/tokens.json', import.meta.url), 'utf8')).type.interface;
 
 /** The voice each element is set in: which of the two font variables its first family is, its weight and its size over its line. */
 const voices = (page: FixturePage, ids: string[]) =>
@@ -57,6 +61,12 @@ for (const theme of behaviorThemes) {
 		it('sets the paragraphs of a card, a status, a welcome, an identity and a footer in sans, at 16/24', async () => {
 			const ids = ['card-p', 'statehead-p', 'flowhead-p', 'ident-p', 'about'];
 			expect(await read(ids)).toEqual(all(ids, 'text 400 16px/24px'));
+		});
+
+		it('keeps the group-title of the type scale as the title of a section is set', async () => {
+			const style = scale.find((one) => one.name === 'group-title')!;
+			const voice = `${style.family.replace('font-', '')} ${style.fontWeight} ${style.fontSize}/${style.lineHeight}`;
+			expect(await read(['section'])).toEqual({ section: voice });
 		});
 	});
 }

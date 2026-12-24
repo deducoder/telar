@@ -9,7 +9,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Disclosure",
 			blocks: [
-				{ type: 'text', text: "El título de la sección es el botón: título en voz, el conteo en muted y el chevron plain a la derecha. Teléfonos a tamaño real (360 × 760), con la barra de pestañas." },
+				{ type: 'text', text: "El título de la sección es el botón: título en sans 500, el conteo en muted y el chevron plain a la derecha. Teléfonos a tamaño real (360 × 760), con la barra de pestañas." },
 			]
 		},
 		{
