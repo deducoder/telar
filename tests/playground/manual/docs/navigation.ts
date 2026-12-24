@@ -10,6 +10,7 @@ export const docs: Docs = {
 			title: "Header",
 			blocks: [
 				{ type: 'text', text: "Una pantalla que no es destino de la barra de pestañas abre con regresar y su título. El título grande es del contenido; la barra fija solo aparece al desplazar." },
+				{ type: 'text', text: "<code>PubHead</code> se quita en la v0.16.0. Mientras tanto funciona igual." },
 				{ type: 'demo', id: "header", piece: "PageHead" },
 			]
 		},

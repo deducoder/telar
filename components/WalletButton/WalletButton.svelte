@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../shared/hold.js';
+	import { deprecated } from '../shared/deprecated';
 	interface Image {
 		light: string;
 		dark: string;
@@ -21,6 +22,8 @@
 	}
 
 	let { href, label, images, language, enabled = true, hold }: Props = $props();
+
+	deprecated({ component: 'WalletButton', name: 'WalletButton', removedIn: '0.16.0' });
 
 	let wrap = $state<HTMLElement>();
 	let theme = $state<'light' | 'dark'>('light');

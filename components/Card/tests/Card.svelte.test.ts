@@ -301,3 +301,46 @@ describe('Card with href', () => {
 		expect(onopen).toHaveBeenCalledTimes(1);
 	});
 });
+
+describe('the fixed card, deprecated', () => {
+	const told = () => warn.mock.calls.map(([text]) => text);
+	beforeEach(() => {
+		forgetDeprecations();
+		warn.mockClear();
+	});
+	afterEach(() => {
+		mode.development = true;
+	});
+
+	it('warns once in development that `fixed` is removed in v0.16.0, and keeps the height', () => {
+		draw({ title: 'Biblioteca', fixed: true });
+		expect(card().className).toBe('t-card t-card--fixed');
+		unmount(mounted!);
+		document.body.innerHTML = '';
+		draw({ title: 'Biblioteca', fixed: true });
+		expect(told()).toEqual(['Card: `fixed` is deprecated; it is removed in v0.16.0.']);
+	});
+
+	it('warns of `fixed={false}` too: the prop is what leaves', () => {
+		draw({ title: 'Biblioteca', fixed: false });
+		expect(told()).toEqual(['Card: `fixed` is deprecated; it is removed in v0.16.0.']);
+	});
+
+	it('does not warn of it when a card is fixed only by its default', () => {
+		draw({ title: 'Biblioteca', total: '$145.00' });
+		expect(card().classList.contains('t-card--fixed')).toBe(true);
+		expect(told()).toEqual(['Card: `total` is deprecated, use `children`; it is removed in v0.16.0.']);
+	});
+
+	it('keeps `current` on a card without it, with no warning', () => {
+		draw({ title: 'Biblioteca', current: true });
+		expect(card().getAttribute('aria-current')).toBe('true');
+		expect(told()).toEqual([]);
+	});
+
+	it('does not warn in production', () => {
+		mode.development = false;
+		draw({ title: 'Biblioteca', fixed: true });
+		expect(told()).toEqual([]);
+	});
+});

@@ -51,6 +51,22 @@ describe('a deprecated prop', () => {
 	});
 });
 
+describe('a deprecated name without one replacement', () => {
+	it('says only that it is deprecated and when it is removed, when nothing replaces it', () => {
+		deprecated({ component: 'Example', name: 'Example', removedIn: '0.16.0' });
+		expect(warn.mock.calls).toEqual([['Example: `Example` is deprecated; it is removed in v0.16.0.']]);
+	});
+
+	it('names every replacement when there are two, and writes a list of one as the name alone', () => {
+		deprecated({ component: 'Example', name: 'Example', replacement: ['One', 'Two'], removedIn: '0.16.0' });
+		deprecated({ component: 'Example', name: 'text', replacement: ['label'], removedIn: '0.16.0' });
+		expect(warn.mock.calls).toEqual([
+			['Example: `Example` is deprecated, use `One` and `Two`; it is removed in v0.16.0.'],
+			['Example: `text` is deprecated, use `label`; it is removed in v0.16.0.']
+		]);
+	});
+});
+
 describe('a warning of a component', () => {
 	it('comes once and only in development, and again when the tests forget it', () => {
 		mode.development = false;

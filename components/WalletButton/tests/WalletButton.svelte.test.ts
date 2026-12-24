@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, beforeEach, vi } from 'vitest';
 import { flushSync, mount, tick, unmount } from 'svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 import WalletButton from '../WalletButton.svelte';
 
 const images = {
@@ -67,5 +68,32 @@ describe('WalletButton', () => {
 	it('paints nothing and leaves no gap when the function is off', () => {
 		setup({ enabled: false });
 		expect(host.innerHTML.replace(/<!---->|<!--.*?-->/g, '')).toBe('');
+	});
+});
+
+describe('WalletButton, deprecated', () => {
+	let warn: ReturnType<typeof vi.spyOn>;
+	beforeEach(() => {
+		forgetDeprecations();
+		warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	});
+	afterEach(() => {
+		warn.mockRestore();
+		mode.development = true;
+	});
+
+	it('warns once in development that it is removed in v0.16.0, and works the same', () => {
+		setup();
+		unmount(mounted!);
+		document.body.innerHTML = '';
+		setup();
+		expect(warn.mock.calls).toEqual([['WalletButton: `WalletButton` is deprecated; it is removed in v0.16.0.']]);
+		expect(link()?.getAttribute('href')).toBe('https://pay.google.com/save/x');
+	});
+
+	it('does not warn in production', () => {
+		mode.development = false;
+		setup();
+		expect(warn).not.toHaveBeenCalled();
 	});
 });

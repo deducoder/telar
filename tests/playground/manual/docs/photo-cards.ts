@@ -10,6 +10,7 @@ export const docs: Docs = {
 			title: "Grid",
 			blocks: [
 				{ type: 'text', text: "La base de un catálogo, sin límite de tarjetas (t-cardgrid): dos columnas iguales que pueden encoger, con 16 entre tarjetas en los dos sentidos, también en un teléfono de 320. Foto 1:1, nombre en la letra del texto hasta en dos líneas y descripción hasta en dos; las tarjetas de una fila miden lo mismo y lo que sobra queda sobre el precio. Con un número impar, la última queda sola en su columna, sin estirarse." },
+				{ type: 'text', text: "La tarjeta que vende en cuadrícula, grande y horizontal (<code>t-card--sell</code>) y su rejilla (<code>t-cardgrid</code>) se quitan en la v0.16.0. Mientras tanto se ven igual." },
 				{ type: 'demo', id: "grid", piece: "CardSell" },
 			]
 		},
@@ -19,6 +20,7 @@ export const docs: Docs = {
 			title: "Featured row",
 			blocks: [
 				{ type: 'text', text: "De 2 a 6 elementos que el negocio quiere empujar, en su propia sección antes de la base. La tarjeta destacada mide una vez y media la de la cuadrícula, con foto 1:1, y va en una fila que se desliza: la siguiente asoma para decir que hay más, se detiene en cada tarjeta y no avanza sola." },
+				{ type: 'text', text: "La fila (<code>CardRow</code>) y la tarjeta destacada (<code>t-card--feature</code>) se quitan en la v0.16.0. Mientras tanto se ven igual." },
 				{ type: 'demo', id: "featured-row", piece: "CardSell" },
 			]
 		},
@@ -46,6 +48,7 @@ export const docs: Docs = {
 			title: "Featured horizontal",
 			blocks: [
 				{ type: 'text', text: "La destacada cuando el texto decide: foto cuadrada de 136 y 152 de alto, nombre hasta en dos líneas y descripción en una. Varias van a todo el ancho en una fila que se desliza de una en una (CardRow con full): la tarjeta se detiene entera y debajo van los puntos (PageDots) que dicen en cuál se está." },
+				{ type: 'text', text: "La fila (<code>CardRow</code>) se quita en la v0.16.0; los puntos (<code>PageDots</code>) se quedan. Mientras tanto funciona igual." },
 				{ type: 'demo', id: "featured-horizontal", piece: "CardSell" },
 			]
 		},
@@ -54,7 +57,8 @@ export const docs: Docs = {
 			level: 2,
 			title: "Position dots",
 			blocks: [
-				{ type: 'text', text: "Solo en una fila que se desliza de una en una a todo el ancho (CardRow con full), como la de las horizontales destacadas: una fila así no deja ver cuántas hay ni en cuál se está. Debajo, centrados, van los puntos (PageDots): uno por tarjeta, y el de la tarjeta en pantalla es más largo y del color del texto. Siguen a la fila solos; no son botones, se cambia deslizando. Con una sola tarjeta no hay puntos, y la fila de destacados, donde asoma la siguiente, no los lleva." },
+				{ type: 'text', text: "Solo en una fila que se desliza de una en una a todo el ancho, como la de las horizontales destacadas: una fila así no deja ver cuántas hay ni en cuál se está. Debajo, centrados, van los puntos (PageDots): uno por tarjeta, y el de la tarjeta en pantalla es más largo y del color del texto. Siguen a la fila solos; no son botones, se cambia deslizando. Con una sola tarjeta no hay puntos, y la fila de destacados, donde asoma la siguiente, no los lleva." },
+				{ type: 'text', text: "La fila de estos ejemplos (<code>CardRow</code>) se quita en la v0.16.0; los puntos (<code>PageDots</code>) se quedan y van bajo lo que se desliza de lado de una en una. Mientras tanto funciona igual." },
 				{ type: 'demo', id: "position-dots-first", piece: "PageDots" },
 				{ type: 'text', text: "En la última tarjeta, el punto largo es el último." },
 				{ type: 'demo', id: "position-dots-last", piece: "PageDots" },
@@ -66,6 +70,7 @@ export const docs: Docs = {
 			title: "Small row",
 			blocks: [
 				{ type: 'text', text: "Otros de su sección, debajo del detalle de algo que se vende, van en una fila de tarjetas chicas (CardRow con small): cada una mide 144, la fila va de borde a borde de la pantalla y asoma la siguiente. Cada tarjeta lleva su foto o el ícono de imagen, su nombre hasta en dos líneas y su precio, sin botón de agregar: se agrega desde su detalle, y la foto y el nombre llevan ahí." },
+				{ type: 'text', text: "La fila de tarjetas chicas (<code>CardRow</code> con <code>small</code>) se quita en la v0.16.0. Mientras tanto funciona igual." },
 				{ type: 'demo', id: "small-row", piece: "CardSell" },
 			]
 		},
@@ -103,6 +108,7 @@ export const docs: Docs = {
 			title: "Price in the detail",
 			blocks: [
 				{ type: 'text', text: "En el detalle de un elemento, bajo su foto, el precio se lee grande (<code>t-detail-price</code>): en la letra del texto a 24 y con números tabulares. Sin descuento va solo. Con descuento, a su lado va el precio anterior tachado, más chico y en el color secundario, y al final la etiqueta del descuento, centrados en una fila. Si no caben, la etiqueta baja a la línea siguiente y ningún precio se corta." },
+				{ type: 'text', text: "<code>t-detail-price</code> se quita en la v0.16.0. Mientras tanto se ve igual." },
 				{ type: 'demo', id: "detail-price", piece: "DetailPrice", caption: "Sin descuento y con descuento." },
 			]
 		},

@@ -10,6 +10,7 @@ export const docs: Docs = {
 			title: "Tracker compact",
 			blocks: [
 				{ type: 'text', text: "Un proceso en curso (algo que la persona mandó y que otra persona atiende) se sigue sin salir de la página: una pastilla abajo, de la familia de la barra de resumen. Toda la pastilla es el toque y abre la pantalla del proceso." },
+				{ type: 'text', text: "<code>Tracker</code> se quita en la v0.16.0: usa <code>Steps</code>, que tiene su página. Mientras tanto funciona igual." },
 			]
 		},
 		{

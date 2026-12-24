@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../shared/hold.js';
+	import { deprecated } from '../shared/deprecated';
 	interface Props {
 		/** Where the pill leads: the screen of the process, or the history when there are many. */
 		href: string;
@@ -26,6 +27,8 @@
 	}
 
 	let { href, label, status, code, steps, step, stepsLabel, ready = false, many, inline = false, hold }: Props = $props();
+
+	deprecated({ component: 'Tracker', name: 'Tracker', replacement: 'Steps', removedIn: '0.16.0' });
 
 	const CHEVRON = 'M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z';
 </script>

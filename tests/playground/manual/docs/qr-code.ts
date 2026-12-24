@@ -29,6 +29,7 @@ export const docs: Docs = {
 			title: "Size",
 			blocks: [
 				{ type: 'text', text: "Normal, de 200, o chico, de 160 (<code>size=\"small\"</code>)." },
+				{ type: 'text', text: "La rejilla <code>t-qrgrid</code> se quita en la v0.16.0. Mientras tanto se ve igual. <code>t-qrtile</code> tampoco se escribe a mano: usa <code>QrCode</code>, que tiene su página y la sigue dibujando. Como clase de tu marcado se quita en la v0.16.0." },
 				{ type: 'demo', id: "size", piece: "QrCode" },
 				{ type: 'rules', items: ["Para varios QR en rejilla, como imprimir todos: la placa chica t-qrtile--small, de 160 por fuera con 12 adentro, el mismo radio y el mismo contorno; dos por renglón con 16 entre ellas en un teléfono de 390."] },
 			]
