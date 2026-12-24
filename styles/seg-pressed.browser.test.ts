@@ -11,7 +11,7 @@ const CLEAR = 'rgba(0, 0, 0, 0)';
 /** A share of the text color over nothing, as the browser computes it. */
 const mark = (share: number) => `color-mix(in srgb, var(--text) ${share}%, transparent)`;
 
-const OFF = ['buttons-off', 'links-off', 'slide-off', 'icons-off', 'inside-off'];
+const OFF = ['buttons-off', 'links-off', 'slide-off', 'icons-off', 'tabs-off', 'inside-off'];
 
 for (const theme of behaviorThemes) {
 	describe(`an unselected segment (${theme})`, () => {
