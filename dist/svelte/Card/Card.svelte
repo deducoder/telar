@@ -1,12 +1,7 @@
-<script module lang="ts">
-	/** What was already said, so each warning comes once and not for every card of a list. */
-	const told = new Set<string>();
-</script>
-
 <script lang="ts">
 	import '../shared/hold.js';
 	import type { Snippet } from 'svelte';
-	import { deprecated, mode } from '../shared/deprecated';
+	import { deprecated, warnOnce } from '../shared/deprecated';
 
 	interface Props {
 		/** What the card is about. With `href` it is the name of the link. */
@@ -41,7 +36,7 @@
 		fixed?: boolean;
 		/** Its detail is open: the card of a fixed height carries the accent outline. */
 		current?: boolean;
-		/** The whole card opens its detail; its buttons act without opening it. With `href` it is not called: the link does it. */
+		/** The whole card opens its detail; its buttons act without opening it. With `href` and `title` it is not called: the link does it. */
 		onopen?: () => void;
 	}
 
@@ -56,18 +51,14 @@
 		if (end !== undefined) deprecated({ component: 'Card', name: 'end', replacement: 'options', removedIn: '0.16.0' });
 	});
 
+	/** A title with nothing to read names nothing. */
+	const named = $derived(Boolean(title?.trim()));
 	/** The whole card is the link of its title. */
-	const linked = $derived(href !== undefined && Boolean(title));
-
-	function tell(what: string) {
-		if (!mode.development || told.has(what)) return;
-		told.add(what);
-		console.warn(`Card: ${what}`);
-	}
+	const linked = $derived(href !== undefined && named);
 
 	$effect(() => {
-		if (href !== undefined && !title) tell('`href` needs `title`, which names the link; without it the card opens nothing.');
-		if (linked && actions) tell('`actions` are not drawn with `href`: a card opens its detail or has buttons. With buttons, take `href` out and put the detail in its `options`.');
+		if (href !== undefined && !named) warnOnce('Card', '`href` needs `title`, which names the link; without it there is no link.');
+		if (linked && actions) warnOnce('Card', '`actions` are not drawn with `href`: a card opens its detail or has buttons. With buttons, take `href` out and put the detail in its `options`.');
 	});
 
 	const buttons = $derived(linked ? undefined : actions);
@@ -77,6 +68,7 @@
 	const totalled = $derived(total !== undefined || totalLabel !== undefined);
 	/** A card with the props of before keeps the look of before. */
 	const before = $derived(totalled || summary !== undefined);
+	const headed = $derived(named || (before && title !== undefined));
 
 	const inside = (event: Event) => (event.target as Element).closest('button, a, input, select, textarea') !== null;
 
@@ -94,10 +86,10 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_no_noninteractive_tabindex -->
 <article class="t-card" class:t-card--open={linked} class:t-card--act={before} class:t-card--fixed={fixed ?? (before && !children)} aria-current={current ? 'true' : undefined} tabindex={press ? 0 : undefined} onclick={press && tap} onkeydown={press && key}>
-	{#if title || line || status || corner}
+	{#if headed || line || status || corner}
 		<div class="t-card-head">
 			<div>
-				{#if title}<h4>{#if linked}<a {href}>{title}</a>{:else}{title}{/if}</h4>{/if}
+				{#if headed}<h4>{#if linked}<a {href}>{title}</a>{:else}{title}{/if}</h4>{/if}
 				{#if status}<span>{@render status()}{#if line}<span>· {line}</span>{/if}</span>{:else if line}<span>{line}</span>{/if}
 			</div>
 			{#if corner}{@render corner()}{/if}

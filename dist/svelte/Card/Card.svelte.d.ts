@@ -33,7 +33,7 @@ interface Props {
     fixed?: boolean;
     /** Its detail is open: the card of a fixed height carries the accent outline. */
     current?: boolean;
-    /** The whole card opens its detail; its buttons act without opening it. With `href` it is not called: the link does it. */
+    /** The whole card opens its detail; its buttons act without opening it. With `href` and `title` it is not called: the link does it. */
     onopen?: () => void;
 }
 declare const Card: import("svelte").Component<Props, {}, "">;
