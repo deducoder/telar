@@ -4,7 +4,7 @@
 </script>
 
 <script lang="ts">
-	import { flushSync } from 'svelte';
+	import { flushSync, tick, untrack } from 'svelte';
 	import '../shared/hold.js';
 	import { FIRST, LAST, addDays, addMonths, firstOfMonth, isWithin, monthOf, readDay, today, weekday, weeksOf, within, writer, yearOf, type Day } from '../shared/dates';
 	import { milliseconds, token } from '../shared/motion';
@@ -204,12 +204,25 @@
 			return { text: capital(month(day)), away: i - monthOf(at), off: day < firstOfMonth(first) || day > last, on: i === monthOf(from), now: day === firstOfMonth(now) };
 		})
 	);
+	/** The last day it was given or gave: with another one, put by the product, it goes to its month. */
+	let known = untrack(() => value);
+	$effect(() => {
+		if (value === known) return;
+		known = value;
+		const inside = body?.contains(document.activeElement);
+		untrack(start);
+		if (inside) void tick().then(focus);
+	});
+
 	/** While what was there leaves, a finger or a mouse chooses nothing, and Enter chooses where the keys already asked to go. */
 	const asked = (event: MouseEvent) => leaving && !event.detail && wanted.view === seen.view;
 	function pick(day: Day, event: MouseEvent) {
 		if (asked(event)) day = wanted.at;
 		else if (leaving) return;
-		if (isWithin(day, first, last)) onpick?.(day);
+		if (!isWithin(day, first, last)) return;
+		// The month stays as it is while the calendar goes away
+		known = day;
+		onpick?.(day);
 	}
 	function choose(one: Choice, view: Seen['view'], event: MouseEvent) {
 		const here = asked(event);

@@ -68,3 +68,22 @@ describe('a calendar whose month is still leaving', () => {
 		}
 	});
 });
+
+describe('a DatePicker whose product changes it while its calendar is open', () => {
+	const set = (page: FixturePage, next: object) => page.raw.evaluate((next) => (window as unknown as { set: (next: object) => void }).set(next), next);
+
+	it('goes to the month of the new day, which Enter chooses', async () => {
+		const page = await openFixture('DateStateFixture', { width: 1280, height: 800 });
+		try {
+			await open(page);
+			await set(page, { value: '2031-05-05' });
+			expect(await title(page)).toBe('Mayo 2031');
+			expect(await page.raw.getAttribute('.t-cal [aria-selected="true"] button', 'data-day')).toBe('2031-05-05');
+			await page.raw.keyboard.press('Enter');
+			await closed(page);
+			expect(await value(page)).toBe('2031-05-05');
+		} finally {
+			await page.close();
+		}
+	});
+});
