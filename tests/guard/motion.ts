@@ -31,11 +31,13 @@ export const ALLOWED = [
 
 /**
  * The only places Telar animates a size, each one decided on its own (12 Motion): the room of the fields a chosen option opens grows
- * and closes with its one grid row, so what follows it in the page moves with it, as the families of motion of Telar decided.
+ * and closes with its one grid row, in its own card or inside its group, so what follows it in the page moves with it, as the families of motion of Telar decided.
  */
 export const EXCEPTIONS = [
 	'styles/telar.css: .t-opens-fields transition grid-template-rows',
-	'styles/telar.css: .t-opens:not(:has(>.t-choice input:checked))>.t-opens-fields transition grid-template-rows'
+	'styles/telar.css: .t-opens:not(:has(>.t-choice input:checked))>.t-opens-fields transition grid-template-rows',
+	'styles/telar.css: .t-line-fields transition grid-template-rows',
+	'styles/telar.css: .t-line:not(:has(>input:checked))+.t-line-fields transition grid-template-rows'
 ];
 
 /** The same names as the keyframes of `Element.animate` write them: `clipPath`, `backgroundColor`; a custom property as it is. */

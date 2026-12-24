@@ -190,6 +190,7 @@
 	"t-li-total": "public",
 	"t-line": "public",
 	"t-line--all": "internal",
+	"t-line-fields": "public",
 	"t-link": "public",
 	"t-link--inline": "public",
 	"t-lock": "public",
