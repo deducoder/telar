@@ -138,6 +138,10 @@
 		width: auto;
 		align-self: stretch;
 	}
+	/* A screen keeps itself centred on a wide page, and that margin would draw it at the width of its content here */
+	.stage.screen > :global(.t-screen) {
+		margin: 0;
+	}
 	/* Centred while it fits; wider than its box, it starts at its left edge so a slide reaches all of it.
 	   The veil and the panel of an open layer are not part of that row: they take their own size, as in a product */
 	.stage > :global(:not(:where(.t-veil, [aria-modal='true']))) {

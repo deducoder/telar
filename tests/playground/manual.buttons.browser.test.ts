@@ -43,11 +43,14 @@ describe('the sheet of «How many» in Buttons of the manual', () => {
 	}, 60000);
 });
 
+/** The four states of the bottom action, each over a screen of its own. */
+const STATES = ['bottom-action', 'bottom-action-quiet', 'bottom-action-busy', 'bottom-action-disabled'];
+
 describe('the bottom action in Buttons of the manual', () => {
 	it('rests at the foot of each of its four screens, 24 from the bottom, and only the waiting one turns into its wait', async () => {
 		const page = await openManual('components/buttons', PHONE);
 		try {
-			for (const id of ['bottom-action', 'bottom-action-quiet', 'bottom-action-busy', 'bottom-action-disabled']) {
+			for (const id of STATES) {
 				const stage = page.raw.locator(`[data-demo="${id}"] [data-stage]`);
 				await stage.scrollIntoViewIfNeeded();
 				const [box, action] = await Promise.all([stage.boundingBox(), stage.locator('.t-actionbar > .t-btn').boundingBox()]);
@@ -60,6 +63,20 @@ describe('the bottom action in Buttons of the manual', () => {
 			await page.close();
 		}
 	}, 60000);
+
+	for (const size of SIZES) {
+		it(`draws each of its four screens across its box, at ${size.width}`, async () => {
+			const page = await openManual('components/buttons', size);
+			try {
+				for (const id of STATES) {
+					const { width, pieces: [screen] } = await inStage(page, id, '.t-screen');
+					expect([screen.left, screen.width], id).toEqual([0, width]);
+				}
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
 });
 
 /** The drawn screens that have no bottom action, by page: a layer over its box, or a screen of its own at the width of the piece. */
