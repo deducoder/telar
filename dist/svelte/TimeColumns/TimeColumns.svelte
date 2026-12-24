@@ -6,6 +6,9 @@
 	interface Props {
 		/** The time that is chosen, as `HH:MM`. Without one the columns are at the time it is, and nothing is chosen. */
 		value?: string | null;
+		/** The first and the last time that can be chosen, as `HH:MM`. */
+		min?: string;
+		max?: string;
 		/** Every how many minutes there is a time to choose, from the start of each hour. */
 		step: number;
 		/** Whether an hour goes from 00 to 23, or has its am or its pm. */
@@ -17,19 +20,19 @@
 		onpick?: (time: string) => void;
 	}
 
-	let { value, step, hourCycle, hourLabel, minuteLabel, onpick }: Props = $props();
+	let { value, min, max, step, hourCycle, hourLabel, minuteLabel, onpick }: Props = $props();
 
 	/** The height of a row, the one of `t-times-rows`. */
 	const ROW = 44;
 	const [HOUR, MINUTE] = [0, 1] as const;
 	type Which = typeof HOUR | typeof MINUTE;
 
-	const { first, last } = $derived(limitsOf(undefined, undefined, step));
+	const { first, last } = $derived(limitsOf(min, max, step));
 	/** What each column offers, in its order. */
 	const offered = $derived([Array.from({ length: hourOf(last) - hourOf(first) + 1 }, (_, i) => hourOf(first) + i), Array.from({ length: 60 / step }, (_, i) => i * step)]);
 
-	/** How many times a column repeats what it offers, so it goes on past its end: always an odd number, to start in the one of the middle. */
-	const turns = $derived([1, offered[MINUTE].length === 60 ? 5 : 2 * Math.ceil(60 / offered[MINUTE].length) + 1]);
+	/** How many times a column repeats what it offers, so it goes on past its end: always an odd number, to start in the one of the middle. Fewer hours than the rows that are seen have a start and an end, or one would be seen twice. */
+	const turns = $derived([offered[HOUR].length < 5 ? 1 : 2 * Math.ceil(24 / offered[HOUR].length) + 3, offered[MINUTE].length === 60 ? 5 : 2 * Math.ceil(60 / offered[MINUTE].length) + 1]);
 
 	const lists = $state<(HTMLElement | undefined)[]>([]);
 

@@ -3,6 +3,9 @@ import { type HourCycle } from '../shared/times';
 interface Props {
     /** The time that is chosen, as `HH:MM`. Without one the columns are at the time it is, and nothing is chosen. */
     value?: string | null;
+    /** The first and the last time that can be chosen, as `HH:MM`. */
+    min?: string;
+    max?: string;
     /** Every how many minutes there is a time to choose, from the start of each hour. */
     step: number;
     /** Whether an hour goes from 00 to 23, or has its am or its pm. */

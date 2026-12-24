@@ -452,7 +452,7 @@ Base de `DatePicker` y de las piezas que piden una fecha: dibuja el mes, que emp
 import TimeColumns from "telar/components/TimeColumns.svelte";
 ```
 
-Base de `TimePicker` y de las piezas que piden una hora: dibuja las dos columnas, hora y minuto, cada `step` minutos y en 12 o en 24 horas (`hourCycle`). `hourLabel` y `minuteLabel` son sus nombres. El producto usa esas piezas, no esta.
+Base de `TimePicker` y de las piezas que piden una hora: dibuja las dos columnas, hora y minuto, entre `min` y `max`, cada `step` minutos y en 12 o en 24 horas (`hourCycle`). `hourLabel` y `minuteLabel` son sus nombres. El producto usa esas piezas, no esta.
 
 ### CommandPalette
 

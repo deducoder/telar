@@ -80,6 +80,18 @@ describe('a column that slides', () => {
 		}
 	});
 
+	it('has rows on both sides when it is drawn later than its time, though it is the first one', async () => {
+		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800, props: { value: '00:00', drawn: 'false' } });
+		try {
+			await page.raw.evaluate(() => (document.querySelector<HTMLElement>('#panel')!.style.display = 'grid'));
+			expect(await chosen(page)).toBe('00:00');
+			expect([await rows(page, hour), await rows(page, minute)]).toEqual([['22', '23', '00', '01', '02'], ['58', '59', '00', '01', '02']]);
+			expect(await page.raw.textContent('#given')).toBe('');
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('starts at the time it is when none is chosen, and chooses only once it moves', async () => {
 		const page = await openFixture('TimeColumnsFixture', { width: 768, height: 1024, touch: true, props: { value: '', step: '15' }, prepare: (page) => page.clock.setFixedTime(new Date(2026, 11, 24, 13, 5)) });
 		try {
@@ -245,6 +257,43 @@ describe('the minutes past the end of their hour', () => {
 			expect(await chosen(page)).toBe('14:30');
 			await page.raw.keyboard.press('Home');
 			expect(await chosen(page)).toBe('14:00');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('the hours past the last one', () => {
+	it.each([
+		['the whole day', {}, '23:00', ['21', '22', '23', '00', '01'], '00:00'],
+		['its limits', { min: '09:00', max: '18:00' }, '18:00', ['16', '17', '18', '09', '10'], '09:00'],
+		['five hours', { min: '09:00', max: '13:00' }, '13:00', ['11', '12', '13', '09', '10'], '09:00']
+	])('go on with the first one of %s, and back', async (_, limits, value, seen, first) => {
+		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800, props: { ...limits, value } });
+		try {
+			expect(await rows(page, hour)).toEqual(seen);
+			await page.raw.locator(hour).focus();
+			await page.raw.keyboard.press('ArrowDown');
+			expect(await chosen(page)).toBe(first);
+			expect((await rows(page, hour)).every(Boolean)).toBe(true);
+			await page.raw.keyboard.press('ArrowUp');
+			expect(await chosen(page)).toBe(value);
+			expect(await page.raw.textContent('#value')).toBe(value);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('have an end and a start when they are fewer than five, so none is seen twice', async () => {
+		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800, props: { min: '09:00', max: '12:00', value: '09:00' } });
+		try {
+			expect(await rows(page, hour)).toEqual(['', '', '09', '10', '11']);
+			await page.raw.locator(hour).focus();
+			await page.raw.keyboard.press('ArrowUp');
+			expect(await chosen(page)).toBe('09:00');
+			for (let step = 0; step < 5; step++) await page.raw.keyboard.press('ArrowDown');
+			expect(await chosen(page)).toBe('12:00');
+			expect(await rows(page, hour)).toEqual(['10', '11', '12', '', '']);
 		} finally {
 			await page.close();
 		}
