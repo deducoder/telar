@@ -22,4 +22,4 @@ Cuánto falta para que algo termine: una barra que avanza hacia su final, con el
 | Archivo | Qué prueba |
 |---|---|
 | `tests/Progress.svelte.test.ts` | su nombre, su valor como lo escribe el producto y su barra; el tono y el símbolo mientras avanza, al terminar y con error; cómo se lo dice a un lector de pantalla, y que la barra no se sale con un valor fuera de lugar (jsdom) |
-| `tests/Progress.browser.test.ts` | los colores, el símbolo y la barra en cada estado, un nombre y un error largos, y entre medidores (`t-meters`); y que se oye una sola vez, como un avance |
+| `tests/Progress.browser.test.ts` | los colores, el símbolo y la barra en cada estado, un nombre y un error largos, y entre medidores (`t-meters`); que avanza con un recorte y no cambia de ancho, y con menos movimiento llega de una vez; y que se oye una sola vez, como un avance |

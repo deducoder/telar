@@ -117,3 +117,72 @@ describe('Progress, as it is drawn', () => {
 		}
 	});
 });
+
+/** Moves the piece on as a product does, and what moves in it right after. */
+const go = (page: FixturePage, next: Record<string, unknown>) =>
+	page.raw.evaluate(async (next) => {
+		(window as unknown as { __go: (next: unknown) => void }).__go(next);
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+		const curve = (name: string) => {
+			const probe = document.createElement('i');
+			probe.style.transitionTimingFunction = `var(${name})`;
+			document.querySelector('.telar')!.append(probe);
+			const { transitionTimingFunction } = getComputedStyle(probe);
+			probe.remove();
+			return transitionTimingFunction;
+		};
+		const out = curve('--ease-out');
+		return document
+			.querySelector('#piece')!
+			.getAnimations({ subtree: true })
+			.map((one) => {
+				const { duration, easing } = one.effect!.getTiming();
+				return [(one as CSSTransition).transitionProperty, duration, easing === out ? '--ease-out' : easing] as [string, number, string];
+			})
+			.sort(([a], [b]) => a.localeCompare(b));
+	}, next);
+
+describe('Progress, as it moves', () => {
+	it('moves its bar with a clip in --motion-base and never its width', async () => {
+		const page = await openFixture('ProgressFixture');
+		try {
+			const [width, track] = [(await page.rect('#piece .track > i')).width, (await page.rect('#piece .track')).width];
+			expect(await go(page, { value: 80, valueLabel: '80 %' })).toEqual([['clip-path', 200, '--ease-out']]);
+			expect([width, (await page.rect('#piece .track > i')).width]).toEqual([track, track]);
+			await page.settled();
+			expect(await filled(page, '#piece')).toBe(80);
+			await page.raw.evaluate(() => document.querySelector<HTMLElement>('.telar')!.style.setProperty('--motion-base', '700ms'));
+			expect(await go(page, { value: 90, valueLabel: '90 %' })).toEqual([['clip-path', 700, '--ease-out']]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('turns green as it gets to its end, and red where it was', async () => {
+		const page = await openFixture('ProgressFixture');
+		try {
+			const names = await paints(page);
+			const color = async () => names[(await page.style('#piece .track > i', ['backgroundColor'])).backgroundColor];
+			expect(await color()).toBe('--info');
+			expect(await go(page, { value: 64, error: 'Se detuvo' })).toEqual([['background-color', 150, '--ease-out']]);
+			expect(await filled(page, '#piece')).toBe(64);
+			await page.settled();
+			expect(await color()).toBe('--danger');
+			expect(await go(page, { value: 100, valueLabel: 'Listo' })).toEqual([['background-color', 150, '--ease-out'], ['clip-path', 200, '--ease-out']]);
+			await page.settled();
+			expect(await color()).toBe('--success');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is at its new value at once with less motion', async () => {
+		const page = await openFixture('ProgressFixture', { reducedMotion: true });
+		try {
+			expect(await go(page, { value: 80 })).toEqual([]);
+			expect(await filled(page, '#piece')).toBe(80);
+		} finally {
+			await page.close();
+		}
+	});
+});

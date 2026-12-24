@@ -1234,7 +1234,9 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-progress-end>.t-ico{flex:none;width:16px;height:1lh}
 .t-progress:is(.t-progress--success,.t-progress--danger)>span:first-child>span:last-child{color:var(--t-tone)}
 .t-progress--success>span:first-child>.t-progress-end{font-weight:500}
-.t-progress>.track>i{width:var(--v);background:var(--t-tone)}
+/* The bar is as wide as its track and what is seen of it is clipped, so it moves without changing its size (12 Motion) */
+.t-progress>.track>i{background:var(--t-tone);clip-path:inset(0 calc(100% - var(--v)) 0 0 round 999px);transition:clip-path var(--motion-base) var(--ease-out),background-color var(--motion-fast) var(--ease-out)}
+@media (prefers-reduced-motion:reduce){.t-progress>.track>i{transition:none}}
 /* Two numbers, one value (canvas v134, 03 Inputs) */
 .t-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .t-pair .t-stepper--field input{min-width:0}
