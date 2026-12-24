@@ -118,6 +118,86 @@ describe('a Dialog with formaction written in a sheet', () => {
 		}
 	});
 
+	for (const size of ['half', 'full']) {
+		for (const [asks, leaves] of [['a tap', 'Cancel'], ['a tap', 'Escape'], ['Enter', 'Cancel'], ['Enter', 'Escape']]) {
+			it(`leaves a ${size} sheet scrolled to its lower zone where it was, asked with ${asks} and left with ${leaves}`, async () => {
+				const { page, posts } = await open({ size, lines: '30' });
+				try {
+					const values = { name: 'Uno', price: '20' };
+					await page.raw.evaluate((all) => {
+						for (const [id, value] of Object.entries(all)) document.querySelector<HTMLInputElement>(`#${id}`)!.value = value;
+						const body = document.querySelector<HTMLElement>('.t-sheet .body')!;
+						body.scrollTop = body.scrollHeight;
+					}, values);
+					const state = () =>
+						page.raw.evaluate(() => {
+							const box = document.querySelector('.t-sheet')!.getBoundingClientRect();
+							const value = (id: string) => document.querySelector<HTMLInputElement>(`#${id}`)!.value;
+							return { scroll: document.querySelector('.t-sheet .body')!.scrollTop, top: box.top, height: box.height, name: value('name'), price: value('price') };
+						});
+					const before = await state();
+					expect(before.scroll).toBeGreaterThan(0);
+					expect(before).toMatchObject(values);
+					if (asks === 'Enter') {
+						await page.raw.focus('#ask');
+						await page.raw.keyboard.press('Enter');
+					} else await page.raw.click('#ask');
+					await page.raw.locator(LAYER).waitFor();
+					await page.raw.waitForTimeout(400);
+					if (leaves === 'Escape') await page.raw.keyboard.press('Escape');
+					else await page.raw.click(`${LAYER} .t-btn--secondary`);
+					await page.raw.locator(LAYER).waitFor({ state: 'detached' });
+					await page.raw.waitForTimeout(400);
+					expect(await page.raw.locator('.t-sheet').count()).toBe(1);
+					expect(await state()).toEqual(before);
+					expect(await page.raw.evaluate(() => document.activeElement?.id)).toBe('ask');
+					expect(await page.raw.textContent('#cancelled')).toBe('1');
+					expect(posts).toEqual([]);
+				} finally {
+					await page.close();
+				}
+			});
+		}
+	}
+
+	for (const section of ['', 'yes']) {
+		it(`saves with Enter in a field of a ${section ? 'section' : 'sheet'}, and neither asks nor sends to its formaction`, async () => {
+			const { page, posts } = await open({ ends: 'onsubmit', section });
+			try {
+				await page.raw.fill('#price', '20');
+				await page.raw.fill('#name', 'Uno');
+				await page.raw.press('#name', 'Enter');
+				await page.raw.waitForFunction(() => document.querySelector('#saved')?.textContent === '1');
+				await page.raw.waitForTimeout(400);
+				expect(await page.raw.locator(LAYER).count()).toBe(0);
+				expect(posts).toEqual([]);
+				expect(await page.raw.textContent('#saved')).toBe('1');
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	it('sends with Enter where the check of the sheet sends, and neither asks nor sends to its formaction', async () => {
+		const { page, posts } = await open();
+		try {
+			const saves: string[] = [];
+			await page.raw.route('**/saved', (route) => {
+				saves.push(route.request().method());
+				return route.fulfill({ status: 204 });
+			});
+			await page.raw.fill('#price', '20');
+			await page.raw.fill('#name', 'Uno');
+			await page.raw.press('#name', 'Enter');
+			await expect.poll(() => saves).toEqual(['POST']);
+			await page.raw.waitForTimeout(400);
+			expect(await page.raw.locator(LAYER).count()).toBe(0);
+			expect(posts).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('keeps Tab inside the sheet: from its last button it goes back to the first', async () => {
 		const { page } = await open();
 		try {
