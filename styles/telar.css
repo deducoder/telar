@@ -292,7 +292,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-top
 /* Theming: type pairs (Sobria is the default, no attribute) */
 /* Type tiles: pick a pair */
 .t-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.t-tile{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:88px;border-radius:var(--radius-card);background:var(--surface-alt);color:var(--text);cursor:pointer}
+.t-tile{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:88px;border-radius:var(--radius-card);background:var(--surface-alt);color:var(--text);cursor:pointer;font-family:var(--font-text)}
 .t-tile b{font-weight:400;font-size:28px;line-height:36px}
 .t-tile span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-tile:is([aria-pressed="true"],[aria-checked="true"]){box-shadow:inset 0 0 0 1.5px var(--accent)}
@@ -559,7 +559,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-affix--fit:not(:has(>.t-ico,>.pre)) .t-input{padding-left:16px}
 .t-affix--fit:has(>.pre) .t-input{padding-left:max(44px,calc(var(--pre,16px) + 28px))}
 .t-affix--fit:has(>.suf) .t-input{padding-right:max(44px,calc(var(--suf,16px) + 28px))}
-.t-fieldbtn{position:absolute;right:4px;top:4px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--text-muted);cursor:pointer}
+.t-fieldbtn{position:absolute;right:4px;top:4px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--text-muted);cursor:pointer;font-family:var(--font-text)}
 @media (hover:hover){.t-fieldbtn:hover:not(:disabled){background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}}
 /* An action comes in and out of its place (12 Motion): it fades with a short scale, faster out than in. In t-swap, two icons share one place and the one that comes waits for the other to go */
 .t-swap{display:grid;flex:none}
@@ -999,7 +999,7 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 .t-minifoot a,.t-foot a{color:var(--accent);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color var(--motion-fast) var(--ease-out)}
 .t-minifoot a{display:inline-flex;align-items:center;min-height:44px}
 @media (hover:hover){.t-minifoot a:hover,.t-foot a:hover{text-decoration-color:currentColor}}
-.t-foot{display:flex;flex-direction:column;gap:28px;border-radius:var(--radius-block);background:var(--surface-alt);padding:32px 24px 16px;color:var(--text)}
+.t-foot{display:flex;flex-direction:column;gap:28px;border-radius:var(--radius-block);background:var(--surface-alt);padding:32px 24px 16px;color:var(--text);font-family:var(--font-text)}
 .t-foot .top{display:flex;flex-direction:column;gap:28px}
 .t-foot .who{display:flex;flex-direction:column;gap:8px}
 .t-foot .who>div{margin-top:8px}
