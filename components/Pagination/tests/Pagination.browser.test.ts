@@ -39,7 +39,7 @@ describe('Pagination', () => {
 		const page = await open();
 		try {
 			const numbers = await page.raw.locator('nav a[aria-label]').evaluateAll((all) => all.map((one) => [one.getBoundingClientRect().width, one.getBoundingClientRect().height]));
-			expect(numbers).toEqual([1, 3, 4, 5, 12].map(() => [44, 44]));
+			expect(numbers).toEqual([1, 2, 3, 4, 5, 12].map(() => [44, 44]));
 			const tops = await page.raw.locator('nav a').evaluateAll((all) => new Set(all.map((one) => one.getBoundingClientRect().top)).size);
 			expect(tops).toBe(1);
 			const accent = await page.raw.evaluate(() => {
@@ -52,6 +52,23 @@ describe('Pagination', () => {
 			});
 			expect(await page.style('nav a[aria-current]', ['color', 'fontWeight'])).toEqual({ color: accent, fontWeight: '500' });
 			expect((await page.style('nav a[aria-label="Página 3"]', ['color'])).color).not.toBe(accent);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('keeps previous and next in their place on every page, so a person can press next again and again', async () => {
+		const page = await open({ page: '1' });
+		try {
+			const steps = () => page.raw.locator('nav a[rel]').evaluateAll((all) => all.map((one) => [one.getBoundingClientRect().left, one.getBoundingClientRect().width]));
+			const current = () => page.raw.locator('nav a[aria-current]').textContent();
+			const first = await steps();
+			const next = await page.rect('nav a[rel="next"]');
+			for (let at = 2; at <= 12; at++) {
+				await page.raw.mouse.click(next.left + 8, next.top + 22);
+				await expect.poll(current).toBe(String(at));
+				expect(await steps(), `page ${at}`).toEqual(first);
+			}
 		} finally {
 			await page.close();
 		}
@@ -78,7 +95,7 @@ describe('Pagination', () => {
 						slides: nav.scrollWidth > nav.clientWidth
 					};
 				}, width);
-			for (const width of [900, 600]) expect(await at(width), `${width}`).toMatchObject({ links: ['Anterior', 'Página 1', 'Página 3', 'Página 4', 'Página 5', 'Página 12', 'Siguiente'], count: null, height: 44, inside: true, slides: false });
+			for (const width of [900, 600]) expect(await at(width), `${width}`).toMatchObject({ links: ['Anterior', 'Página 1', 'Página 2', 'Página 3', 'Página 4', 'Página 5', 'Página 12', 'Siguiente'], count: null, height: 44, inside: true, slides: false });
 			// Nothing but the two ends is a link there: the numbers are not heard either
 			for (const width of [599, 358, 288]) expect(await at(width), `${width}`).toEqual({ links: ['Anterior', 'Siguiente'], count: 'Página 4 de 12', steps: [44, 44], height: 44, inside: true, edges: [0, 0], slides: false });
 		} finally {

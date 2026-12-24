@@ -23,9 +23,19 @@
 	const PREVIOUS = 'M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z';
 	const NEXT = 'M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z';
 
+	const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
 	const open = $derived(Math.min(Math.max(page, 1), pages));
-	/** The first, the last, the open one and the ones beside it. */
-	const shown = $derived([...new Set([1, open - 1, open, open + 1, pages])].filter((one) => one >= 1 && one <= pages).sort((a, b) => a - b));
+	/**
+	 * Up to seven, all of them. With more, always seven places, counting the gaps, so previous and next stay where they were from one
+	 * page to the next: near an end its five pages, and in the middle the open one with the ones beside it. A gap never hides a single page.
+	 */
+	const shown = $derived.by(() => {
+		if (pages <= 7) return range(1, pages);
+		if (open <= 4) return [...range(1, 5), pages];
+		if (open >= pages - 3) return [1, ...range(pages - 4, pages)];
+		return [1, ...range(open - 1, open + 1), pages];
+	});
 </script>
 
 {#snippet arrow(d: string)}<svg class="t-ico t-ico--20" viewBox="0 -960 960 960" aria-hidden="true"><path {d} /></svg>{/snippet}

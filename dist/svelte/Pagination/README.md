@@ -7,7 +7,7 @@ Recorre una lista larga por páginas. Cada página es un enlace.
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `page` | `number` | obligatorio | la página que está abierta, desde 1; si no existe, se marca la primera o la última |
-| `pages` | `number` | obligatorio | cuántas páginas hay; con una sola no se dibuja nada |
+| `pages` | `number` | obligatorio | cuántas páginas hay; con una sola no se dibuja nada, hasta 7 se ven todas y con más se ven siempre 7 lugares, contando los «…» |
 | `href` | `(page: number) => string` | obligatorio | la dirección de cada página |
 | `label` | `string` | obligatorio | de qué son las páginas, para un lector de pantalla |
 | `previousLabel` | `string` | obligatorio | el texto del enlace a la página anterior |
@@ -25,4 +25,4 @@ Recorre una lista larga por páginas. Cada página es un enlace.
 |---|---|
 | `tests/Pagination.svelte.test.ts` | qué páginas se ven y cuál es la actual, los textos del producto y que en la primera y en la última no se puede seguir, y que con una sola página no se dibuja (jsdom) |
 | `tests/Pagination.server.test.ts` | que el servidor ya manda cada página como un enlace |
-| `tests/Pagination.browser.test.ts` | la medida y el color de los números, que donde no caben solo quedan las flechas y la cuenta, cómo responden al apuntador, al toque y al teclado, y que los enlaces abren su página sin JavaScript |
+| `tests/Pagination.browser.test.ts` | la medida y el color de los números, que las flechas no cambian de lugar de una página a otra, que donde no caben solo quedan las flechas y la cuenta, cómo responden al apuntador, al toque y al teclado, y que los enlaces abren su página sin JavaScript |

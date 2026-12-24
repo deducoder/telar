@@ -35,20 +35,22 @@ afterEach(() => {
 
 describe('Pagination', () => {
 	it('says which page is open and links to the first, the last and the ones beside it', () => {
-		for (const [page, pages, expected] of [
-			[1, 12, '[1] 2 … 12'],
-			[2, 12, '1 [2] 3 … 12'],
-			[4, 12, '1 … 3 [4] 5 … 12'],
-			[12, 12, '1 … 11 [12]'],
-			[1, 2, '[1] 2'],
-			[3, 5, '1 2 [3] 4 5'],
-			[600, 1200, '1 … 599 [600] 601 … 1200']
+		for (const [pages, table] of [
+			[12, ['[1] 2 3 4 5 … 12', '1 [2] 3 4 5 … 12', '1 2 [3] 4 5 … 12', '1 2 3 [4] 5 … 12', '1 … 4 [5] 6 … 12', '1 … 5 [6] 7 … 12', '1 … 6 [7] 8 … 12', '1 … 7 [8] 9 … 12', '1 … 8 [9] 10 11 12', '1 … 8 9 [10] 11 12', '1 … 8 9 10 [11] 12', '1 … 8 9 10 11 [12]']],
+			// The least that does not show them all: no gap hides a single page
+			[8, ['[1] 2 3 4 5 … 8', '1 [2] 3 4 5 … 8', '1 2 [3] 4 5 … 8', '1 2 3 [4] 5 … 8', '1 … 4 [5] 6 7 8', '1 … 4 5 [6] 7 8', '1 … 4 5 6 [7] 8', '1 … 4 5 6 7 [8]']],
+			[7, ['[1] 2 3 4 5 6 7', '1 [2] 3 4 5 6 7', '1 2 [3] 4 5 6 7', '1 2 3 [4] 5 6 7', '1 2 3 4 [5] 6 7', '1 2 3 4 5 [6] 7', '1 2 3 4 5 6 [7]']],
+			[2, ['[1] 2', '1 [2]']]
 		] as const) {
-			setup({ page, pages });
-			expect(row(), `${page} of ${pages}`).toBe(expected);
+			table.forEach((expected, i) => {
+				setup({ page: i + 1, pages });
+				expect(row(), `${i + 1} of ${pages}`).toBe(expected);
+			});
 		}
+		setup({ page: 600, pages: 1200 });
+		expect(row()).toBe('1 … 599 [600] 601 … 1200');
 		setup({ page: 4, pages: 12 });
-		expect([...document.querySelectorAll('nav a')].map((one) => one.getAttribute('href'))).toEqual([3, 1, 3, 4, 5, 12, 5].map((page) => `/clientes?pagina=${page}`));
+		expect([...document.querySelectorAll('nav a')].map((one) => one.getAttribute('href'))).toEqual([3, 1, 2, 3, 4, 5, 12, 5].map((page) => `/clientes?pagina=${page}`));
 		expect(step('Anterior').getAttribute('rel')).toBe('prev');
 		expect(step('Siguiente').getAttribute('rel')).toBe('next');
 	});
@@ -73,9 +75,9 @@ describe('Pagination', () => {
 
 	it('marks the first or the last page when the address asks for one that does not exist', () => {
 		setup({ page: 0, pages: 12 });
-		expect(row()).toBe('[1] 2 … 12');
+		expect(row()).toBe('[1] 2 3 4 5 … 12');
 		setup({ page: 99, pages: 12 });
-		expect(row()).toBe('1 … 11 [12]');
+		expect(row()).toBe('1 … 8 9 10 11 [12]');
 	});
 
 	it('draws nothing with one page or none', () => {
