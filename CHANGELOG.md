@@ -36,6 +36,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Stepper` con `help`, `optional`, `error`, `checking` y `success`, que se ven como en `Field`. Su respuesta sale de inmediato.
 - `t-stepper is-error` y `t-stepper is-ok`: el borde de un `Stepper` con error y el de uno que ya se comprobó.
 - `Button` con `disabled`, y con `disabledReason` si va a todo el ancho (`block`): la razón se lee debajo del botón y un lector de pantalla la oye junto con él.
+- `Button` de texto con `danger`: en el color de peligro, como Eliminar al final de una hoja.
 - `t-btn-reason`: un botón a todo el ancho con su razón debajo.
 
 ### Changed

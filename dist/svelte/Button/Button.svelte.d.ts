@@ -3,6 +3,8 @@ import type { Snippet } from 'svelte';
 import type { HTMLButtonAttributes } from 'svelte/elements';
 interface Props extends Omit<HTMLButtonAttributes, 'class' | 'disabled' | 'children'> {
     variant?: 'primary' | 'tonal' | 'secondary' | 'destructive' | 'text';
+    /** A text button that removes something: in the color of danger. Only with `variant="text"`; the filled one is `destructive`. */
+    danger?: boolean;
     block?: boolean;
     small?: boolean;
     /** The action is waiting on the server: taps are ignored at once and, past 300 ms, the button shows it. */

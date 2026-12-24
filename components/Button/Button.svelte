@@ -5,6 +5,8 @@
 
 	interface Props extends Omit<HTMLButtonAttributes, 'class' | 'disabled' | 'children'> {
 		variant?: 'primary' | 'tonal' | 'secondary' | 'destructive' | 'text';
+		/** A text button that removes something: in the color of danger. Only with `variant="text"`; the filled one is `destructive`. */
+		danger?: boolean;
 		block?: boolean;
 		small?: boolean;
 		/** The action is waiting on the server: taps are ignored at once and, past 300 ms, the button shows it. */
@@ -18,7 +20,7 @@
 		children: Snippet;
 	}
 
-	let { variant = 'primary', block = false, small = false, busy = false, busyLabel, disabled = false, disabledReason, type = 'button', onclick, children, 'aria-describedby': described, ...rest }: Props = $props();
+	let { variant = 'primary', danger = false, block = false, small = false, busy = false, busyLabel, disabled = false, disabledReason, type = 'button', onclick, children, 'aria-describedby': described, ...rest }: Props = $props();
 
 	const uid = $props.id();
 	const reason = $derived(disabled && block ? disabledReason : undefined);
@@ -44,7 +46,7 @@
 		{...rest}
 		{type}
 		{disabled}
-		class={['t-btn', `t-btn--${variant}`, block && 't-btn--block', small && 't-btn--small', shown && 'is-busy']}
+		class={['t-btn', `t-btn--${variant}`, variant === 'text' && danger && 't-btn--danger', block && 't-btn--block', small && 't-btn--small', shown && 'is-busy']}
 		aria-describedby={reason ? [described, `${uid}-why`].filter(Boolean).join(' ') : described}
 		aria-busy={shown ? 'true' : undefined}
 		aria-disabled={busy ? 'true' : undefined}

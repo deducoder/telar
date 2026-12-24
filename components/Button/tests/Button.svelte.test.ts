@@ -54,6 +54,19 @@ describe('Button', () => {
 		expect(published).toMatch(/variant\?: [^;]*'tonal'/);
 	});
 
+	it('can be a text button of danger, in the class and in the type the package publishes', () => {
+		setup({ variant: 'text', danger: true, block: true });
+		expect(button().className).toBe('t-btn t-btn--text t-btn--danger t-btn--block');
+		expect(button().hasAttribute('danger')).toBe(false);
+		const published = readFileSync(join(process.cwd(), 'dist/svelte/Button/Button.svelte.d.ts'), 'utf8');
+		expect(published).toMatch(/\bdanger\?: boolean;/);
+	});
+
+	it('is of danger only as a text button: the filled one is destructive', () => {
+		setup({ variant: 'secondary', danger: true });
+		expect(button().className).toBe('t-btn t-btn--secondary');
+	});
+
 	it('runs onclick when it is not busy', () => {
 		const onclick = vi.fn();
 		setup({ onclick });

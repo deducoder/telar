@@ -9,6 +9,7 @@ Además acepta los atributos de `<button>`, menos `class`, `children`.
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `variant` | `'primary' \| 'tonal' \| 'secondary' \| 'destructive' \| 'text'` | `'primary'` | |
+| `danger` | `boolean` | `false` | el texto en el color de peligro; solo con `variant="text"`: el relleno es `destructive` |
 | `block` | `boolean` | `false` | |
 | `small` | `boolean` | `false` | |
 | `busy` | `boolean` | `false` | |
