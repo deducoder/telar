@@ -118,6 +118,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: no llevaban ninguno.
   - Después: está desde el principio, vacío mientras no hay nada que decir, para que un lector de pantalla oiga la respuesta.
   - Revisa: tus pruebas con `getByRole('status')`, que ahora pueden hallar más de uno.
+- `t-fieldbtn`, `t-foot` y `t-tile`: llevan la letra de texto de Telar aunque la página no declare ninguna.
+  - Antes: salían con la letra de la página o, sin ninguna, con la del navegador, como el nombre y la frase de un pie o la muestra de una ficha.
+  - Después: salen en `--font-text`, sin cambiar de tamaño; la muestra de una ficha con `font` propia sigue en la suya.
+  - Revisa: si dejabas que un pie o una ficha tomaran otra letra de tu página, declárala encima. Mira también las capturas de tus pruebas donde salían con la del navegador.
 
 ### Breaking
 
