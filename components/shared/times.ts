@@ -1,0 +1,41 @@
+/** A time as the minutes from the start of its day: from 0, 00:00, to 1439, 23:59. */
+export type Time = number;
+export type HourCycle = 12 | 24;
+
+export const DAY = 1440;
+
+const two = (number: number) => String(number).padStart(2, '0');
+
+/** The time of a text `HH:MM`, as the field of the browser gives it. */
+export function readTime(value: string | null | undefined): Time | undefined {
+	const read = value?.match(/^([01]\d|2[0-3]):([0-5]\d)$/);
+	return read ? Number(read[1]) * 60 + Number(read[2]) : undefined;
+}
+
+export const hourOf = (time: Time) => Math.floor(time / 60);
+export const timeOf = (time: Time) => `${two(hourOf(time))}:${two(time % 60)}`;
+
+const half = (hour: number) => (hour < 12 ? 'am' : 'pm');
+/** An hour alone, as `09` or `9 am`. */
+export const shownHour = (hour: number, cycle: HourCycle) => (cycle === 12 ? `${hour % 12 || 12} ${half(hour)}` : two(hour));
+export const shownMinute = two;
+export const shownTime = (time: Time, cycle: HourCycle) => (cycle === 12 ? `${hourOf(time) % 12 || 12}:${two(time % 60)} ${half(hourOf(time))}` : timeOf(time));
+
+/** The time somebody typed, with or without its colon, its am or its pm. In 12 hours, one that says neither keeps the one of the time `before`. */
+export function typedTime(text: string, cycle: HourCycle, before: Time): Time | undefined {
+	const read = text.trim().toLowerCase().match(/^(\d{1,2})(?:[:. ]?(\d{2}))?\s*(?:([ap])\.?\s*m?\.?)?$/);
+	if (!read) return undefined;
+	const [hour, minute, said] = [Number(read[1]), Number(read[2] ?? 0), read[3]];
+	if (minute > 59 || hour > 23 || (said && (hour > 12 || hour === 0))) return undefined;
+	const late = said ? said === 'p' : cycle === 12 && hour > 0 && hour < 13 ? before >= DAY / 2 : undefined;
+	return (late === undefined ? hour : (hour % 12) + (late ? 12 : 0)) * 60 + minute;
+}
+
+/** The first and the last time that can be chosen between two, going by `step` minutes from the start of each hour. Two that leave nothing to choose limit nothing. */
+export function limitsOf(min: string | undefined, max: string | undefined, step: number): { first: Time; last: Time } {
+	const first = Math.ceil((readTime(min) ?? 0) / step) * step;
+	const last = Math.floor((readTime(max) ?? DAY - 1) / step) * step;
+	return first <= last ? { first, last } : { first: 0, last: DAY - step };
+}
+
+export const between = (time: Time, first: Time, last: Time): Time => Math.max(first, Math.min(last, time));
