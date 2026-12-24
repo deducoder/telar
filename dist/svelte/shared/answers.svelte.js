@@ -12,7 +12,7 @@ export function answers(asked) {
     }
     /** What the browser says of a required field that is empty: its bubble would point to a field that is not seen. */
     let missing = $state();
-    const said = $derived(asked.submitted || (left && !off) ? asked.problem : undefined);
+    const said = $derived(!asked.writing && (asked.submitted || (left && !off)) ? asked.problem : undefined);
     const wrong = $derived(said ? said.said || true : left || asked.submitted ? asked.error || (asked.empty ? missing : undefined) : undefined);
     // Its form is not sent with what it cannot take
     $effect(() => {

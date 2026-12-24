@@ -8,6 +8,8 @@ interface Asked {
     readonly submitted: boolean;
     /** What is wrong, in the words of the product. */
     readonly error: string | undefined;
+    /** The person is still writing: what the field cannot take keeps its form, and is not said yet. */
+    readonly writing?: boolean;
     /** What the field cannot take of what it has: what it says of it, nothing when it only draws its border, and what the browser hears. It wins over `error`. */
     readonly problem: {
         said: string | undefined;

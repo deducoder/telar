@@ -202,6 +202,41 @@ describe('a time that the field does not take', () => {
 			await page.close();
 		}
 	});
+	/** Sends the form as a product does by itself: no button takes the focus from the field. */
+	const send = (page: FixturePage) =>
+		page.raw.evaluate(() => new Promise<void>((done) => setTimeout(() => (document.querySelector('form')!.requestSubmit(), setTimeout(done)))));
+
+	it.each([
+		['10:30', '11:45'],
+		['', '11:45'],
+		// The one there was could not be sent
+		['10:20', '11:45']
+	])('sends what is written when the product sends the form and nobody left the field, from "%s"', async (before, typed) => {
+		const page = await openFixture('TimeFormFixture', { width: 1280, height: 800, props: { value: before, required: 'true' } });
+		try {
+			await page.raw.waitForSelector(field);
+			await write(page, typed);
+			await send(page);
+			expect([await sent(page), await value(page), await text(page), await status(page)]).toEqual([typed, typed, typed, '']);
+			expect(await page.raw.evaluate(() => document.activeElement!.id)).toBe('time');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('holds the form when the product sends it with something it does not take, and says why', async () => {
+		const page = await openFixture('TimeFormFixture', { width: 1280, height: 800 });
+		try {
+			await page.raw.waitForSelector(field);
+			await write(page, '10:20');
+			expect(await status(page)).toBe('');
+			await send(page);
+			expect([await sent(page), await value(page), await text(page), await status(page)]).toEqual(['', '10:30', '10:20', 'Los minutos van de 15 en 15']);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('forgets what was written when its form is reset', async () => {
 		const page = await openFixture('TimeFormFixture', { width: 1280, height: 800 });
 		try {

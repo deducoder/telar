@@ -98,30 +98,31 @@
 	let read = $state<Time>();
 	/** What the panel shows: what is written, as soon as it is a time. While it is not one yet, as `14:4`, the columns stay where they are. */
 	const seen = $derived(read === undefined ? value : timeOf(read));
-	/** Why what was written was not taken: it stays in the field to be corrected, and the time is still the one there was. */
-	let refused = $state<WhyTime>();
+	/** What was written was not taken: it stays in the field to be corrected, and the time is still the one there was. */
+	let refused = $state(false);
 	function put(text: string | undefined) {
 		draft = text;
-		refused = undefined;
+		refused = false;
 		if (text === undefined || typed !== undefined) read = typed;
 	}
 	const why = (time: Time): WhyTime | undefined => (time < limits.first ? 'min' : time > limits.last && limits.last < DAY - step ? 'max' : time % step ? 'step' : undefined);
+	/** Why what is written cannot be the time. */
+	const bad = $derived(!draft?.trim() ? undefined : typed === undefined ? 'format' : why(typed));
+	/** What its form would send now: also what is written, since the product can send it while the person is still in the field. */
+	const sending = $derived(draft === undefined || bad ? time : typed);
 	/** What was written is the time from now on. */
 	function settle() {
 		if (draft === undefined) return;
-		if (draft.trim()) {
-			refused = typed === undefined ? 'format' : why(typed);
-			if (refused) return;
-		}
+		if (bad) return void (refused = true);
 		take(typed === undefined ? '' : timeOf(typed));
 		put(undefined);
 	}
-	$effect(() => onForm(input, { sent: () => {}, reset: () => put(undefined) }));
+	$effect(() => onForm(input, { sent: settle, reset: () => put(undefined) }));
 
 	const problem = $derived.by(() => {
 		// What nobody can change does not keep the form either
 		if (disabled) return undefined;
-		if (draft !== undefined) return refused;
+		if (draft !== undefined) return bad;
 		return time === undefined ? undefined : why(time);
 	});
 	/** What Telar says of a time it does not take, when the product does not. */
@@ -240,7 +241,11 @@
 		get error() {
 			return error;
 		},
+		get writing() {
+			return draft !== undefined && !refused;
+		},
 		get problem() {
+			// It is not said while it is being written, but its form already waits
 			return problem && { said: invalidText?.(problem) ?? told(problem), refused: invalidText?.(problem) || told(problem) };
 		}
 	});
@@ -298,13 +303,16 @@
 					step={step * 60}
 					{required}
 					{disabled}
-					bind:value={() => (time === undefined ? '' : timeOf(time)), take}
+					bind:value={() => (sending === undefined ? '' : timeOf(sending)), take}
 					tabindex={own ? -1 : undefined}
 					inert={own}
 					aria-hidden={own ? 'true' : undefined}
 					aria-invalid={said === 'error' ? 'true' : undefined}
 					aria-describedby={own ? undefined : describedby}
-					oninvalid={answer.refuse}
+					oninvalid={(event) => {
+						settle();
+						answer.refuse(event);
+					}}
 				/>
 				{#if own}
 					<input
