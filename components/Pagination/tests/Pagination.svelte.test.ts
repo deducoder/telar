@@ -88,4 +88,27 @@ describe('Pagination', () => {
 		setup({ page: 1, pages: 2 });
 		expect(document.querySelector('nav')).not.toBeNull();
 	});
+
+	it('takes a page that is not a whole number as the one it is in, and what is not a number as the first', () => {
+		for (const [page, expected] of [[4.5, '1 2 3 [4] 5 … 12'], [12.9, '1 … 8 9 10 11 [12]'], [NaN, '[1] 2 3 4 5 … 12'], [undefined, '[1] 2 3 4 5 … 12'], ['two', '[1] 2 3 4 5 … 12'], [Infinity, '1 … 8 9 10 11 [12]']] as const) {
+			setup({ page, pages: 12 });
+			expect(row(), `${page}`).toBe(expected);
+			expect([...document.querySelectorAll('nav a[href]')].map((one) => one.getAttribute('href')).filter((one) => !/=\d+$/.test(one!)), `${page}`).toEqual([]);
+			expect(document.querySelector('nav [aria-live]')!.textContent, `${page}`).toMatch(/^Página \d+ de 12$/);
+		}
+	});
+
+	it('counts the last page also when it is not full, and draws nothing when how many there are is not a number', () => {
+		// 55 rows of 10 in 10: the last five are in the sixth page
+		setup({ page: 5, pages: 5.5 });
+		expect(row()).toBe('1 2 3 4 [5] 6');
+		expect(step('Siguiente').getAttribute('href')).toBe('/clientes?pagina=6');
+		expect(document.querySelector('nav [aria-live]')!.textContent).toBe('Página 5 de 6');
+		setup({ page: 1, pages: 1.1 });
+		expect(row()).toBe('[1] 2');
+		for (const pages of [NaN, undefined, Infinity, -3, 0.4]) {
+			setup({ page: 1, pages });
+			expect(document.querySelector('nav'), `${pages}`).toBeNull();
+		}
+	});
 });
