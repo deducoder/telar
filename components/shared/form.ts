@@ -62,7 +62,7 @@ export function firstWrong(field: Control): boolean {
 	return [...(field.form?.elements ?? [field])].find((one) => (one as HTMLInputElement).willValidate && !(one as HTMLInputElement).validity.valid) === field;
 }
 
-/** The first field of a form that the product marked with an error, as it does when the server rejects a save. */
+/** The first field of a form that the product marked with an error, as it does when the server rejects a save: what a person reaches, not the field of the browser that a day or a time keeps under it. */
 export function rejectedField(form: Element | null | undefined): HTMLElement | null {
-	return form?.querySelector<HTMLElement>('[aria-invalid="true"],.t-input.is-error') ?? null;
+	return form?.querySelector<HTMLElement>('[aria-invalid="true"]:not([inert]),.t-input.is-error') ?? null;
 }

@@ -14,6 +14,6 @@ export declare function onTry(field: Control, tell: () => void): {
 export declare function isWriting(field: Control): boolean;
 /** Whether a field is the first one that keeps its form from being sent. */
 export declare function firstWrong(field: Control): boolean;
-/** The first field of a form that the product marked with an error, as it does when the server rejects a save. */
+/** The first field of a form that the product marked with an error, as it does when the server rejects a save: what a person reaches, not the field of the browser that a day or a time keeps under it. */
 export declare function rejectedField(form: Element | null | undefined): HTMLElement | null;
 export {};
