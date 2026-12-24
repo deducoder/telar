@@ -252,3 +252,11 @@ describe('the keys of a Calendar', () => {
 		expect(walk('ArrowRight', 'PageDown', 'ArrowLeft')).toEqual(['9999-12-31', '9999-12-31', '9999-12-30']);
 	});
 });
+
+describe('the last month a Calendar knows', () => {
+	it('keeps its six weeks and draws nothing after its last day', () => {
+		draw({ value: '9999-12-31' });
+		expect(document.querySelectorAll('.t-cal-days [role="gridcell"]')).toHaveLength(42);
+		expect([days().length, days().at(-1)!.dataset.day]).toEqual([33, '9999-12-31']);
+	});
+});

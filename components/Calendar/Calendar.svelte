@@ -275,25 +275,27 @@
 	{:else}
 		<div class="t-cal-days" role="grid" aria-label={title}>
 			<div class="t-cal-week" role="row">
-				{#each weeks[0] as day (day)}<span role="columnheader" aria-label={long(day)}>{capital([...short(day)].slice(0, 2).join(''))}</span>{/each}
+				{#each weeks[0] as day, i (i)}<span role="columnheader" aria-label={long(day!)}>{capital([...short(day!)].slice(0, 2).join(''))}</span>{/each}
 			</div>
 			<!-- Every month is drawn anew: a week that both have would go from gray to black before the eyes -->
 			{#key at.slice(0, 7)}
-				{#each weeks as week (week[0])}
+				{#each weeks as week, i (i)}
 					<div role="row">
-						{#each week as day (day)}
-							<div role="gridcell" aria-selected={day === chosen}>
-								<button
-									type="button"
-									class={[monthOf(day) !== monthOf(at) && 'is-out', day === chosen && 'is-on']}
-									tabindex={day === at ? 0 : -1}
-									data-day={day}
-									aria-current={day === now ? 'date' : undefined}
-									aria-disabled={isWithin(day, first, last) ? undefined : 'true'}
-									aria-label={full(day)}
-									onclick={(event) => pick(day, event)}><span>{Number(day.slice(8))}</span></button
-								>
-							</div>
+						{#each week as day, i (i)}
+							{#if day}
+								<div role="gridcell" aria-selected={day === chosen}>
+									<button
+										type="button"
+										class={[monthOf(day) !== monthOf(at) && 'is-out', day === chosen && 'is-on']}
+										tabindex={day === at ? 0 : -1}
+										data-day={day}
+										aria-current={day === now ? 'date' : undefined}
+										aria-disabled={isWithin(day, first, last) ? undefined : 'true'}
+										aria-label={full(day)}
+										onclick={(event) => pick(day, event)}><span>{Number(day.slice(8))}</span></button
+									>
+								</div>
+							{:else}<div role="gridcell"></div>{/if}
 						{/each}
 					</div>
 				{/each}

@@ -38,11 +38,14 @@ export const isWithin = (day, first, last) => !isAfter(day, last) && day >= firs
 /** How many days it is from its Monday. */
 export const weekday = (day) => (toDate(day).getUTCDay() + 6) % 7;
 export const firstOfMonth = (day) => `${day.slice(0, 8)}01`;
-/** The six weeks, from Monday, where the month of a day fits: the days that are left over are of the months next to it. */
+/** The six weeks, from Monday, where the month of a day fits: the days that are left over are of the months next to it. After the last day there is, a place has none. */
 export function weeksOf(day) {
     const first = firstOfMonth(day);
     const monday = addDays(first, -weekday(first));
-    return Array.from({ length: 6 }, (_, week) => Array.from({ length: 7 }, (_, at) => addDays(monday, week * 7 + at)));
+    return Array.from({ length: 6 }, (_, week) => Array.from({ length: 7 }, (_, at) => {
+        const one = addDays(monday, week * 7 + at);
+        return isAfter(one, LAST) ? undefined : one;
+    }));
 }
 /** Writes a day in a language, always of the calendar the weeks are drawn from. */
 export function writer(locale, options) {

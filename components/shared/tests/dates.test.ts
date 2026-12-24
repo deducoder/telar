@@ -25,6 +25,13 @@ describe('the days of a calendar', () => {
 		expect(weekday(weeks[0][0])).toBe(0);
 	});
 
+	it('end with the year 9999: the places after its last day are of no day', () => {
+		const weeks = weeksOf('9999-12-15');
+		expect(weeks.map((week) => week.length)).toEqual([7, 7, 7, 7, 7, 7]);
+		expect(weeks.flat().filter(Boolean).at(-1)).toBe('9999-12-31');
+		expect(weeks.flat().filter((one) => !one)).toHaveLength(9);
+	});
+
 	it('are written as they are, whatever the time zone', () => {
 		const zone = process.env.TZ;
 		try {

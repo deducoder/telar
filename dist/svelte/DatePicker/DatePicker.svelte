@@ -11,7 +11,7 @@
 	import { flushSync, tick, untrack } from 'svelte';
 	import '../shared/hold.js';
 	import { GAP, anchored } from '../shared/anchored.svelte';
-	import { readDay, writer } from '../shared/dates';
+	import { LAST, readDay, writer } from '../shared/dates';
 	import { firstWrong, isWriting, onForm, onTry } from '../shared/form';
 	import { onLeft } from '../shared/leave';
 	import Calendar from '../Calendar/Calendar.svelte';
@@ -233,7 +233,9 @@
 	/** The last day this field gave: any other one was put by the product. */
 	let picked = untrack(() => value);
 	function take(text: string) {
-		value = picked = text || null;
+		value = picked = readDay(text) ?? null;
+		// What is no day does not stay written either
+		if (text && !value && input) input.value = '';
 	}
 	// When the product empties the field, as after saving, it starts over
 	$effect.pre(() => {
@@ -260,10 +262,10 @@
 					{name}
 					{form}
 					{min}
-					{max}
+					max={max ?? LAST}
 					{required}
 					{disabled}
-					bind:value={() => value ?? '', take}
+					bind:value={() => day ?? '', take}
 					tabindex={own ? -1 : undefined}
 					inert={own}
 					aria-hidden={own ? 'true' : undefined}

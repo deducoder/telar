@@ -224,3 +224,17 @@ describe('a DatePicker in a group that is off', () => {
 		expect([status(), button().classList.contains('is-error')]).toEqual(['', false]);
 	});
 });
+
+describe('a year of five digits in a DatePicker', () => {
+	it('is no day: it is not shown nor sent, and one that is typed leaves it empty', () => {
+		const state = draw({ id: 'day', value: '12345-01-01', name: 'day' });
+		expect([text(button()), native().value]).toEqual(['Elige un día', '']);
+		// jsdom takes no year of five digits in a date, and a browser does
+		const field = native();
+		field.type = 'text';
+		field.value = '12345-01-01';
+		field.dispatchEvent(new Event('input', { bubbles: true }));
+		flushSync();
+		expect([state.value, field.value]).toEqual([null, '']);
+	});
+});

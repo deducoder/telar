@@ -19,7 +19,7 @@ export declare const isWithin: (day: Day, first: Day, last: Day) => boolean;
 /** How many days it is from its Monday. */
 export declare const weekday: (day: Day) => number;
 export declare const firstOfMonth: (day: Day) => Day;
-/** The six weeks, from Monday, where the month of a day fits: the days that are left over are of the months next to it. */
-export declare function weeksOf(day: Day): Day[][];
+/** The six weeks, from Monday, where the month of a day fits: the days that are left over are of the months next to it. After the last day there is, a place has none. */
+export declare function weeksOf(day: Day): (Day | undefined)[][];
 /** Writes a day in a language, always of the calendar the weeks are drawn from. */
 export declare function writer(locale: string, options: Intl.DateTimeFormatOptions): (day: Day) => string;
