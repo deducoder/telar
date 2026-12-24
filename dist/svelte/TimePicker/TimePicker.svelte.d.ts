@@ -2,7 +2,7 @@
 export type WhyTime = 'format' | 'min' | 'max' | 'step';
 import '../shared/hold.js';
 interface Props {
-    /** The time, as `HH:MM`. Emptied, it is `null`. */
+    /** The time, as `HH:MM`. One with seconds is read too, and is `HH:MM` once it is changed. Emptied, it is `null`. */
     value?: string | null;
     label: string;
     help?: string;

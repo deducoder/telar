@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { limitsOf, readTime, shownTime, timeOf, typedTime } from '../times';
 
 describe('a time as text', () => {
-	it('is read and written as HH:MM, and anything else is no time', () => {
-		expect(['00:00', '09:05', '23:59'].map(readTime)).toEqual([0, 545, 1439]);
+	it('is read as HH:MM, also with the seconds of a database, and written as HH:MM, and anything else is no time', () => {
+		expect(['00:00', '09:05', '23:59', '09:05:00', '09:05:59'].map(readTime)).toEqual([0, 545, 1439, 545, 545]);
 		expect([0, 545, 1439].map(timeOf)).toEqual(['00:00', '09:05', '23:59']);
-		expect(['24:00', '9:05', '09:60', '09:05:00', '', null, undefined].map(readTime)).toEqual(Array(7).fill(undefined));
+		expect(['24:00', '9:05', '09:60', '09:05:60', '09:05:0', '', null, undefined].map(readTime)).toEqual(Array(8).fill(undefined));
 	});
 
 	it('is shown in 24 hours, or in 12 with its am or pm', () => {

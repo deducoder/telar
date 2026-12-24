@@ -6,7 +6,7 @@ El campo para elegir una sola hora: en un teléfono, con el reloj del dispositiv
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `value` | `string \| null` | | `HH:MM`, de 00:00 a 23:59; enlazable, y al vaciarse es `null` |
+| `value` | `string \| null` | | `HH:MM`, de 00:00 a 23:59; enlazable, y al vaciarse es `null`. También lee `HH:MM:SS` sin sus segundos; otro texto deja el campo vacío y avisa en desarrollo |
 | `label` | `string` | obligatorio | |
 | `help` | `string` | | |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
@@ -33,6 +33,7 @@ El campo para elegir una sola hora: en un teléfono, con el reloj del dispositiv
 - `shared/anchored`: el panel sobre el contenido, junto a su campo: dónde va, cuándo se ve y qué lo cierra
 - `shared/answers`: dice lo que está mal al salir del campo o al enviar su formulario, como `Field`, y no deja enviarlo mientras tanto
 - `shared/own-panel`: dice si el panel es el de Telar o el del dispositivo
+- `shared/deprecated`: avisa una vez, en desarrollo, de un `value` que no es una hora
 - `shared/times`: lee, escribe y limita una hora
 - `shared/form`: olvida lo escrito cuando su formulario se reinicia
 - `FieldFrame`: el nombre, la ayuda y la respuesta

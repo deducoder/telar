@@ -2,7 +2,7 @@
 export type Time = number;
 export type HourCycle = 12 | 24;
 export declare const DAY = 1440;
-/** The time of a text `HH:MM`, as the field of the browser gives it. */
+/** The time of a text `HH:MM`, as the field of the browser gives it. The seconds of one that has them, as in a database, say nothing here. */
 export declare function readTime(value: string | null | undefined): Time | undefined;
 export declare const hourOf: (time: Time) => number;
 export declare const timeOf: (time: Time) => string;

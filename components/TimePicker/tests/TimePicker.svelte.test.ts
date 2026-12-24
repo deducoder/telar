@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import Field from '../../Field/Field.svelte';
 import TimePicker from '../TimePicker.svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 
 let mounted: Record<string, unknown>[] = [];
 
@@ -10,6 +11,9 @@ afterEach(() => {
 	for (const one of mounted) unmount(one);
 	mounted = [];
 	document.body.innerHTML = '';
+	mode.development = true;
+	forgetDeprecations();
+	vi.restoreAllMocks();
 });
 
 /** A field of a time as a product writes it: its value is bound, and any prop can change afterwards. */
@@ -119,5 +123,34 @@ describe('a time that the product gives and the field does not offer', () => {
 		draw({ id: 'time', value: '10:20', step: 15, disabled: true, submitted: true });
 		expect(status()).toBe('');
 		expect(native().validationMessage).toBe('');
+	});
+});
+
+describe('a value that is not HH:MM', () => {
+	const shown = () => (control() as HTMLInputElement).value;
+
+	it('is shown without its seconds, and stays as the product gave it until the person changes it', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const state = draw({ id: 'time', value: '09:05:00' });
+		expect([shown(), document.querySelector<HTMLInputElement>('input[type="time"]')!.value]).toEqual(['09:05', '09:05']);
+		await leave();
+		expect(state.value).toBe('09:05:00');
+		(control() as HTMLInputElement).value = '9:10';
+		control().dispatchEvent(new Event('input', { bubbles: true }));
+		await leave();
+		expect([state.value, shown()]).toEqual(['09:10', '09:10']);
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it('is told once, and only in development, when it is no time', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		mode.development = false;
+		draw({ value: '9:05' });
+		expect(warn).not.toHaveBeenCalled();
+		mode.development = true;
+		draw({ value: '9:05' });
+		draw({ value: '9:05' });
+		for (const value of ['', null, undefined, '09:05']) draw({ value });
+		expect(warn.mock.calls).toEqual([['TimePicker: the value «9:05» is not a time, so the field is empty. Use `HH:MM`, as `09:05`.']]);
 	});
 });

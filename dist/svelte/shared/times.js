@@ -1,8 +1,8 @@
 export const DAY = 1440;
 const two = (number) => String(number).padStart(2, '0');
-/** The time of a text `HH:MM`, as the field of the browser gives it. */
+/** The time of a text `HH:MM`, as the field of the browser gives it. The seconds of one that has them, as in a database, say nothing here. */
 export function readTime(value) {
-    const read = value?.match(/^([01]\d|2[0-3]):([0-5]\d)$/);
+    const read = value?.match(/^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/);
     return read ? Number(read[1]) * 60 + Number(read[2]) : undefined;
 }
 export const hourOf = (time) => Math.floor(time / 60);

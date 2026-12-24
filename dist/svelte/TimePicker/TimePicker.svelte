@@ -8,6 +8,7 @@
 	import '../shared/hold.js';
 	import { anchored } from '../shared/anchored.svelte';
 	import { answers } from '../shared/answers.svelte';
+	import { warnOnce } from '../shared/deprecated';
 	import { ownPanel } from '../shared/own-panel.svelte';
 	import { onForm } from '../shared/form';
 	import { DAY, between, currentTime, limitsOf, readTime, shownTime, timeOf, typedTime, type Time } from '../shared/times';
@@ -15,7 +16,7 @@
 	import TimeColumns from '../TimeColumns/TimeColumns.svelte';
 
 	interface Props {
-		/** The time, as `HH:MM`. Emptied, it is `null`. */
+		/** The time, as `HH:MM`. One with seconds is read too, and is `HH:MM` once it is changed. Emptied, it is `null`. */
 		value?: string | null;
 		label: string;
 		help?: string;
@@ -61,6 +62,9 @@
 	const id = $derived(given ?? uid);
 
 	const time = $derived(readTime(value));
+	$effect(() => {
+		if (value && time === undefined) warnOnce('TimePicker', `the value «${value}» is not a time, so the field is empty. Use \`HH:MM\`, as \`09:05\`.`);
+	});
 	const limits = $derived(limitsOf(min, max, step));
 
 	let wrap = $state<HTMLElement>();
