@@ -299,6 +299,7 @@ export const motionFamilies: MotionFamily[] = [
 			{ name: 'Lugar de lo quitado', piece: 'RemovedPlace', moments: ['Toque'] },
 			{ name: 'Sección que se pliega', piece: 'Disclosure', moments: ['Toque'] },
 			{ name: 'Navegación lateral que se pliega', piece: 'SideNav', moments: ['Toque'] },
+			{ name: 'Pasos de un proceso', piece: 'Steps', moments: [], note: 'Su símbolo sigue el patrón Entrada y salida de una acción; su línea se llena hacia el siguiente paso y, al terminar, el verde recorre los pasos en orden.' },
 			{ name: 'Puntos de posición', piece: 'PageDots', moments: [] },
 			{ name: 'Botón flotante', piece: 'Fab', moments: ['Toque'], note: 'Obsoleto.' }
 		]
