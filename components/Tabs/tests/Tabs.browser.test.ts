@@ -87,3 +87,51 @@ describe('Tabs with the keyboard', () => {
 		}
 	});
 });
+
+describe('Tabs on a narrow phone', () => {
+	const look = (page: FixturePage) =>
+		page.raw.evaluate(() => {
+			const seg = document.querySelector<HTMLElement>('.t-seg')!;
+			const strip = seg.parentElement!;
+			const box = strip.getBoundingClientRect();
+			const tabs = [...seg.querySelectorAll<HTMLElement>('[role="tab"]')];
+			const chosen = seg.querySelector('[aria-selected="true"]')!.getBoundingClientRect();
+			return {
+				cut: tabs.filter((tab) => tab.scrollWidth > tab.clientWidth || getComputedStyle(tab).whiteSpace !== 'nowrap').map((tab) => tab.textContent),
+				heights: [...new Set(tabs.map((tab) => tab.offsetHeight))],
+				widths: new Set(tabs.map((tab) => Math.round(tab.getBoundingClientRect().width))).size,
+				scrolls: strip.scrollWidth > strip.clientWidth && getComputedStyle(strip).overflowX === 'auto',
+				inView: chosen.left >= box.left - 1 && chosen.right <= box.right + 1,
+				page: document.documentElement.scrollWidth <= innerWidth,
+				wide: seg.offsetWidth
+			};
+		});
+	const open = (props: Record<string, string>) => openFixture('TabsFixture', { width: 320, height: 640, touch: true, reducedMotion: true, props });
+
+	it('that do not fit stay whole in one line that scrolls sideways, with the chosen one in view and no change of size', async () => {
+		const page = await open({ words: 'long', current: '3' });
+		try {
+			await page.raw.evaluate(() => document.fonts.ready);
+			const last = await look(page);
+			expect(last).toMatchObject({ cut: [], heights: [40], widths: 1, scrolls: true, inView: true, page: true });
+			await page.raw.keyboard.press('Tab');
+			for (const key of ['Home', 'ArrowRight', 'ArrowRight']) {
+				await page.raw.keyboard.press(key);
+				await page.raw.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+				expect(await look(page), key).toEqual(last);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('that fit share the width and do not scroll', async () => {
+		const page = await open({});
+		try {
+			await page.raw.evaluate(() => document.fonts.ready);
+			expect(await look(page)).toMatchObject({ cut: [], heights: [40], widths: 1, scrolls: false, page: true, wide: 288 });
+		} finally {
+			await page.close();
+		}
+	});
+});

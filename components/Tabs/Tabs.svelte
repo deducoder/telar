@@ -82,6 +82,26 @@
 		choose(to);
 	}
 
+	// When the names do not fit and the tabs scroll sideways, the current one is brought into view, in the middle when it can be. Its
+	// width is known once the fonts draw the names, so it is brought again when the tabs change size.
+	let strip = $state<HTMLElement>();
+	$effect(() => {
+		const box = strip;
+		const index = shown;
+		if (!box) return;
+		const center = () => {
+			const tab = document.getElementById(`${uid}-tab-${index}`);
+			if (!tab || box.scrollWidth <= box.clientWidth) return;
+			const [around, at] = [box.getBoundingClientRect(), tab.getBoundingClientRect()];
+			box.scrollLeft += at.left - around.left - (around.width - at.width) / 2;
+		};
+		center();
+		if (typeof ResizeObserver === 'undefined') return;
+		const watch = new ResizeObserver(center);
+		watch.observe(box.firstElementChild!);
+		return () => watch.disconnect();
+	});
+
 	// A content with nothing to focus inside is a stop of the keyboard itself, so it can be reached and read
 	let still = $state<number>();
 	$effect(() => {
@@ -91,11 +111,13 @@
 </script>
 
 <div>
-	<div class="t-seg" role="tablist" aria-label={label} data-dir={way.dir} style="--segs:{tabs.length};--shown:{shown}">
-		<span class="t-seg-ind" aria-hidden="true"></span>
-		{#each tabs as tab, i}
-			<button type="button" role="tab" id="{uid}-tab-{i}" aria-controls="{uid}-panel-{i}" aria-selected={i === shown} tabindex={i === shown ? 0 : -1} onclick={() => choose(i)} onkeydown={move}>{tab.label}</button>
-		{/each}
+	<div class="t-seg-scroll" bind:this={strip}>
+		<div class="t-seg" role="tablist" aria-label={label} data-dir={way.dir} style="--segs:{tabs.length};--shown:{shown}">
+			<span class="t-seg-ind" aria-hidden="true"></span>
+			{#each tabs as tab, i}
+				<button type="button" role="tab" id="{uid}-tab-{i}" aria-controls="{uid}-panel-{i}" data-label={tab.label} aria-selected={i === shown} tabindex={i === shown ? 0 : -1} onclick={() => choose(i)} onkeydown={move}>{tab.label}</button>
+			{/each}
+		</div>
 	</div>
 	<!-- Every content stays in the page, so each tab has its own to point to and what was typed in one is kept -->
 	{#each tabs as tab, i}
