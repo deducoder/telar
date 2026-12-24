@@ -66,7 +66,7 @@ export const docs: Docs = {
 			title: "Choice row",
 			blocks: [
 				{ type: 'text', text: "Para elegir una opción: la opción con su etiqueta en una fila de 52. El anillo de 1.5 en acento marca la elegida, así se ve aunque la fila tenga detalle. Para elegir varias, MultiChoice (Several in a group)." },
-				{ type: 'demo', id: "choice-row", piece: "Choice" },
+				{ type: 'demo', id: "choice-row", piece: "ChoiceRow" },
 			]
 		},
 		{
@@ -75,7 +75,7 @@ export const docs: Docs = {
 			title: "With a second line",
 			blocks: [
 				{ type: 'text', text: "Cuando la opción necesita decir dónde, cuándo o cuánto tarda, la etiqueta lleva una segunda línea en 13 muted. El detalle corto se queda a la derecha." },
-				{ type: 'demo', id: "with-a-second-line", piece: "Choice" },
+				{ type: 'demo', id: "with-a-second-line", piece: "ChoiceRow" },
 			]
 		},
 		{
@@ -84,8 +84,8 @@ export const docs: Docs = {
 			title: "Fields that open",
 			blocks: [
 				{ type: 'text', text: "Cuando una opción o una casilla pide más datos, va en su propia tarjeta (<code>t-opens</code>) y sus campos viven dentro, debajo de su línea, en un <code>fieldset</code> dentro de <code>t-opens-fields</code>. La opción elegida crece con un solo borde del acento, el de la tarjeta. Al abrirse, primero crece su espacio dentro de la tarjeta, que empuja lo de abajo, y los campos llegan enteros cuando ya hay lugar, bajando 8 mientras aparecen; es el único tamaño que Telar anima. Al elegir otra opción o desmarcar la casilla, los campos se van primero, subiendo 8 mientras se desvanecen, después su espacio se cierra más rápido y no se envían. Con menos movimiento el espacio cambia de una vez y los campos solo aparecen y desaparecen en 120 ms. Las tarjetas seguidas dentro de un campo (<code>t-field</code>) van a 8 entre sí. Para que los campos cerrados no se envíen, la página carga <code>hold.js</code>: sin JavaScript se ocultan igual, pero el navegador los envía." },
-				{ type: 'demo', id: "fields-that-open-option", piece: "Choice", caption: "Una opción elegida con sus campos; otra con los suyos, cerrada; y una sin campos." },
-				{ type: 'demo', id: "fields-that-open-check", piece: "Choice", caption: "Una casilla marcada con sus campos, que se guardan con el check de la hoja." },
+				{ type: 'demo', id: "fields-that-open-option", piece: "ChoiceRow", caption: "Una opción elegida con sus campos; otra con los suyos, cerrada; y una sin campos." },
+				{ type: 'demo', id: "fields-that-open-check", piece: "ChoiceRow", caption: "Una casilla marcada con sus campos, que se guardan con el check de la hoja." },
 				{ type: 'text', text: "Un interruptor no va en esta tarjeta: aplica al tocarlo, y la tarjeta espera al check. Cuando un interruptor tiene campos, va en su propio grupo y sus campos van sueltos debajo, a 16; se muestran mientras está encendido y los guarda el check de la hoja, que no toca al interruptor. La variante de la tarjeta con interruptor (<code>.t-opens&gt;.t-line</code>) se quitó en v0.14.0: un interruptor dentro de la tarjeta ya no abre sus campos." },
 				{ type: 'demo', id: "switch-with-fields", piece: "Switch", caption: "Un interruptor con su campo suelto debajo y, aparte, el grupo de los que solo se encienden o apagan." },
 				{ type: 'rules', items: ["Lo que abre campos va en su propia tarjeta, y sus campos viven dentro de ella.", "Los interruptores que solo se encienden o apagan pueden compartir grupo.", "Nunca dos bordes del acento uno dentro de otro.", "Nunca los campos debajo de toda la lista de opciones: no se sabe cuál opción los pidió.", "Un interruptor aplica al tocarlo, siempre: nunca va en la tarjeta que abre campos, que espera al check.", "Cuando un interruptor tiene campos, va en su propio grupo y sus campos van sueltos debajo; el check de la hoja guarda solo los campos."] },
@@ -115,7 +115,7 @@ export const docs: Docs = {
 			title: "Group of options",
 			blocks: [
 				{ type: 'text', text: "Un grupo de opciones de un formulario lleva su nombre como título, en la letra de títulos, y debajo una ayuda breve, como «Elige una opción». Es un <code>fieldset</code> con <code>t-fieldset</code> y su <code>legend</code>: el lector de pantalla dice el nombre del grupo al llegar a cada opción. Dos grupos seguidos quedan separados como dos secciones de un formulario." },
-				{ type: 'demo', id: "group-of-options", piece: "Choice" },
+				{ type: 'demo', id: "group-of-options", piece: "ChoiceRow" },
 			]
 		},
 		{
