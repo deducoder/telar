@@ -23,7 +23,7 @@ Base de los campos de fecha: un mes con su título, sus flechas y sus días. La 
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
-- `shared/motion`: lee de los tokens cuánto dura y hacia dónde va un cambio
+- `shared/content-change`: saca lo que se ve y trae lo nuevo, igual que en una sección de una hoja
 - `shared/dates`: cuenta días y meses sobre el texto `YYYY-MM-DD` y los escribe en un idioma
 
 ## Tests

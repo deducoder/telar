@@ -6,8 +6,8 @@
 <script lang="ts">
 	import { flushSync, tick, untrack } from 'svelte';
 	import '../shared/hold.js';
+	import { contentArrives, contentLeaves } from '../shared/content-change';
 	import { FIRST, LAST, addDays, addMonths, firstOfMonth, isWithin, monthOf, readDay, today, weekday, weeksOf, within, writer, yearOf, type Day } from '../shared/dates';
-	import { milliseconds, token } from '../shared/motion';
 
 	interface Props {
 		/** The day that is chosen, as `YYYY-MM-DD`. */
@@ -104,13 +104,8 @@
 		const was = stop();
 		if (!body?.animate || !heading) return settle();
 		const [content, name] = [body, heading];
-		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-		const reach = parseFloat(token(content, '--move-reveal')) || 0;
-		const fades = calm || !turns;
-		const out = calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-reach * side}px)` }];
-		const come = calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateX(${reach * side}px)` }, { opacity: 1, transform: 'none' }];
-		const outName = fades ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-reach * side}px)` }];
-		const comeName = fades ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateX(${reach * side}px)` }, { opacity: 1, transform: 'none' }];
+		// The title of another month, year or 20 years only fades
+		const turning = turns ? side : undefined;
 		const mine = step;
 		const after = (then: () => void) =>
 			void Promise.all(moving.map((one) => one.finished)).then(
@@ -122,14 +117,12 @@
 			leaving = false;
 			settle();
 			for (const one of gone) one.cancel();
-			const timing = { duration: milliseconds(token(content, '--motion-base')), easing: token(content, '--ease-out') };
-			moving = [content.animate(come, timing), name.animate(comeName, timing)];
+			moving = [contentArrives(content, side), contentArrives(name, turning)];
 			after(() => (moving = []));
 		};
 		if (was) return arrive();
 		leaving = true;
-		const timing = { duration: milliseconds(token(content, '--motion-fast')), easing: token(content, '--ease-in'), fill: 'forwards' as const };
-		moving = [content.animate(out, timing), name.animate(outName, timing)];
+		moving = [contentLeaves(content, side), contentLeaves(name, turning)];
 		after(arrive);
 	}
 
