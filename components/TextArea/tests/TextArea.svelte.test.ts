@@ -75,6 +75,14 @@ describe('TextArea', () => {
 		expect(area().style.height).toBe('150px');
 	});
 
+	it('calls the oninput of the product and still grows', () => {
+		const heard: string[] = [];
+		const state = setup({ oninput: (event: Event) => heard.push((event.currentTarget as HTMLTextAreaElement).value, state.value) });
+		type('Hola', 180);
+		expect(heard).toEqual(['Hola', 'Hola']);
+		expect(area().style.height).toBe('180px');
+	});
+
 	it('marks itself invalid with the error the product gives: the error border and the message under it', () => {
 		setup({ invalid: 'Escribe una dirección' });
 		expect(area().classList.contains('is-error')).toBe(true);
@@ -165,6 +173,16 @@ describe('TextArea with the parts of a Field', () => {
 		expect(answer()).toEqual({ says: 'Bien', tone: 't-help t-help--success' });
 		expect(area().classList.contains('is-ok')).toBe(true);
 		type('x', 104);
+		expect(answer().says).toBeUndefined();
+	});
+
+	it('calls the oninput of the product when it has a name, and still grows and drops its success', () => {
+		const oninput = vi.fn();
+		draw({ label: 'Notas', success: 'Bien', oninput });
+		expect(answer().says).toBe('Bien');
+		type('Hola', 180);
+		expect(oninput).toHaveBeenCalledTimes(1);
+		expect(area().style.height).toBe('180px');
 		expect(answer().says).toBeUndefined();
 	});
 
