@@ -15,6 +15,8 @@ interface Props {
     max?: string;
     /** What is wrong with a day before `min` or after `max`, in the words of the product. It wins over `error`. */
     invalidText?: (why: 'min' | 'max') => string;
+    /** What the browser hears of a day the field cannot take, when `invalidText` does not say it. */
+    refusedText?: string;
     /** The name the day is sent with in its form, also without JavaScript. */
     name?: string;
     /** The id of its form, when it is not inside it. */

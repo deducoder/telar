@@ -3,8 +3,6 @@
 	const PHONE = '(pointer: coarse) and (max-width: 599px), (pointer: coarse) and (max-height: 599px)';
 	const BEFORE = { month: 'Mes anterior', year: 'Año anterior', years: '20 años antes' };
 	const AFTER = { month: 'Mes siguiente', year: 'Año siguiente', years: '20 años después' };
-	/** What the browser hears of a day the field cannot take, when the product does not say it. */
-	const UNREAD = 'Revisa esta fecha.';
 </script>
 
 <script lang="ts">
@@ -33,6 +31,8 @@
 		max?: string;
 		/** What is wrong with a day before `min` or after `max`, in the words of the product. It wins over `error`. */
 		invalidText?: (why: 'min' | 'max') => string;
+		/** What the browser hears of a day the field cannot take, when `invalidText` does not say it. */
+		refusedText?: string;
 		/** The name the day is sent with in its form, also without JavaScript. */
 		name?: string;
 		/** The id of its form, when it is not inside it. */
@@ -53,7 +53,7 @@
 		nextLabel?: (step: 'month' | 'year' | 'years') => string;
 	}
 
-	let { value = $bindable(), label, help, optional, error, submitted = false, min, max, invalidText, name, form, id: given, required = false, disabled = false, placeholder = 'Elige un día', clearLabel = 'Borrar', locale = 'es-MX', yearsLabel = 'Elegir año', prevLabel = (step) => BEFORE[step], nextLabel = (step) => AFTER[step] }: Props = $props();
+	let { value = $bindable(), label, help, optional, error, submitted = false, min, max, invalidText, refusedText = 'Revisa esta fecha.', name, form, id: given, required = false, disabled = false, placeholder = 'Elige un día', clearLabel = 'Borrar', locale = 'es-MX', yearsLabel = 'Elegir año', prevLabel = (step) => BEFORE[step], nextLabel = (step) => AFTER[step] }: Props = $props();
 
 	const CALENDAR =
 		'M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Z';
@@ -185,7 +185,7 @@
 	$effect(() => {
 		if (!input || !problem) return;
 		const refused = input;
-		refused.setCustomValidity(invalidText?.(problem) || UNREAD);
+		refused.setCustomValidity(invalidText?.(problem) || refusedText);
 		return () => refused.setCustomValidity('');
 	});
 

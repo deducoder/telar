@@ -15,6 +15,7 @@ El campo para elegir un solo día: en un teléfono con el calendario del disposi
 | `min` | `string` | | el primer día que se puede elegir, `YYYY-MM-DD` |
 | `max` | `string` | | el último día que se puede elegir, `YYYY-MM-DD` |
 | `invalidText` | `(why: 'min' \| 'max') => string` | | qué tiene de malo un día fuera de `min` o `max`, dicho por el producto; gana sobre `error`, y mientras tanto su formulario no sale |
+| `refusedText` | `string` | `'Revisa esta fecha.'` | lo que el navegador sabe de un día que el campo no puede tomar, si `invalidText` no lo dice; en el campo no se ve |
 | `name` | `string` | | el nombre con que lo envía su formulario, también sin JavaScript |
 | `form` | `string` | | el `id` de su formulario, si no está dentro |
 | `id` | `string` | | |

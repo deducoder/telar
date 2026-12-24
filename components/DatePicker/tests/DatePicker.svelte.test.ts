@@ -239,6 +239,20 @@ describe('a year of five digits in a DatePicker', () => {
 	});
 });
 
+describe('what the browser hears of a day a DatePicker cannot take', () => {
+	it('is what the product says of it, and if it says nothing, a text it can change', () => {
+		const heard = (props: object) => {
+			draw({ id: 'day', value: '2026-12-09', min: '2026-12-10', ...props });
+			const said = native().validationMessage;
+			unmount(mounted.pop()!);
+			return said;
+		};
+		expect(heard({ invalidText: () => 'Muy pronto.' })).toBe('Muy pronto.');
+		expect(heard({})).toBe('Revisa esta fecha.');
+		expect(heard({ refusedText: 'Check this date.' })).toBe('Check this date.');
+	});
+});
+
 describe('the limits of a DatePicker', () => {
 	it('turn off in its calendar the days that are out of them', () => {
 		const state = draw({ id: 'day', value: '2026-12-15', min: '2026-12-10', max: '2026-12-20' });
