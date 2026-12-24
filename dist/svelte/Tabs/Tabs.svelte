@@ -2,7 +2,6 @@
 	import '../shared/hold.js';
 	import { flushSync, tick, untrack, type Snippet } from 'svelte';
 	import { contentArrives, contentLeaves, type Side } from '../shared/content-change';
-	import { FOCUSABLE } from '../shared/focusable';
 	import { travel } from '../shared/travel.svelte';
 
 	interface Tab {
@@ -104,13 +103,6 @@
 		watch.observe(box.firstElementChild!);
 		return () => watch.disconnect();
 	});
-
-	// A content with nothing to focus inside is a stop of the keyboard itself, so it can be reached and read
-	let still = $state<number>();
-	$effect(() => {
-		const now = panel(seen);
-		still = now && !now.querySelector(FOCUSABLE) ? seen : undefined;
-	});
 </script>
 
 <div>
@@ -122,8 +114,9 @@
 			{/each}
 		</div>
 	</div>
-	<!-- Every content stays in the page, so each tab has its own to point to and what was typed in one is kept -->
+	<!-- Every content stays in the page, so each tab has its own to point to and what was typed in one is kept. The one seen is always a
+	     stop of the keyboard, whatever it holds, so it can be reached and read even when that changes -->
 	{#each tabs as tab, i}
-		<div class="t-tabs-panel" role="tabpanel" id="{uid}-panel-{i}" aria-labelledby="{uid}-tab-{i}" hidden={i !== seen} tabindex={i === still ? 0 : undefined}>{@render tab.content()}</div>
+		<div class="t-tabs-panel" role="tabpanel" id="{uid}-panel-{i}" aria-labelledby="{uid}-tab-{i}" hidden={i !== seen} tabindex="0">{@render tab.content()}</div>
 	{/each}
 </div>

@@ -9,12 +9,13 @@
 	let { theme = 'light', current: start = '0', slow = '', words = 'short', refuse = '' }: { theme?: string; current?: string; slow?: string; words?: string; refuse?: string } = $props();
 	let current = $state(Number(start));
 	let said = $state('');
+	let gone = $state(false);
 	const names = $derived(words === 'long' ? ['Resumen general', 'Archivos del proyecto', 'Notas del equipo', 'Historial completo'] : ['Resumen', 'Archivos', 'Notas']);
 	const contents = [summary, files, notes, notes];
 </script>
 
 {#snippet summary()}<p>Lo principal del proyecto, en pocas líneas.</p>{/snippet}
-{#snippet files()}<p>Tres archivos: <a href="#plano" class="t-link">plano</a>, contrato y fotos.</p>{/snippet}
+{#snippet files()}{#if gone}<p>Ya no hay archivos.</p>{:else}<p>Tres archivos: <a href="#plano" class="t-link">plano</a>, contrato y fotos.</p>{/if}{/snippet}
 {#snippet notes()}<p>Todavía no hay notas.</p>{/snippet}
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);min-height:100vh;padding:16px;font:400 16px/24px var(--font-text){slow ? ';--motion-fast:8s;--motion-base:9s;--move-reveal:40px' : ''}">
@@ -23,5 +24,6 @@
 		if (refuse) current = 0;
 	}} />
 	<button type="button" id="product" onclick={() => (current = 2)}>Ir a Notas</button>
+	<button type="button" id="empty" onclick={() => (gone = true)}>Quitar los archivos</button>
 	<output id="said">{said}</output>
 </div>

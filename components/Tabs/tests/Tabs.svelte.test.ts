@@ -121,10 +121,10 @@ describe('Tabs', () => {
 		expect(document.querySelector('.t-seg-ind')!.getAttribute('aria-hidden')).toBe('true');
 	});
 
-	it('lets the keyboard stop on a content with nothing to focus inside, and only there', () => {
+	it('lets the keyboard stop on the content that is seen, with something to focus inside or not', () => {
 		render();
-		expect(panels()[0].tabIndex).toBe(0);
+		expect(panels()[0].getAttribute('tabindex')).toBe('0');
 		tap(1);
-		expect(panels()[1].hasAttribute('tabindex')).toBe(false);
+		expect(panels()[1].getAttribute('tabindex')).toBe('0');
 	});
 });

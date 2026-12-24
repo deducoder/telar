@@ -70,7 +70,7 @@ describe('Tabs with the keyboard', () => {
 		}
 	});
 
-	it('are one stop: from the chosen tab, Tab goes to its content, or to what can be focused in it', async () => {
+	it('are one stop: from the chosen tab, Tab goes to its content, and then to what can be focused in it', async () => {
 		const page = await open();
 		try {
 			await page.raw.keyboard.press('Tab');
@@ -81,7 +81,22 @@ describe('Tabs with the keyboard', () => {
 			await page.raw.keyboard.press('ArrowRight');
 			await seen(page, 'Archivos');
 			await page.raw.keyboard.press('Tab');
+			expect(await focused(page)).toContain('Tres archivos');
+			await page.raw.keyboard.press('Tab');
 			expect(await focused(page)).toBe('plano');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('reach a content that lost what could be focused in it while it was seen', async () => {
+		const page = await open({ current: '1' });
+		try {
+			await page.raw.evaluate(() => document.getElementById('empty')!.click());
+			await page.raw.getByText('Ya no hay archivos.').waitFor();
+			await page.raw.keyboard.press('Tab');
+			await page.raw.keyboard.press('Tab');
+			expect(await focused(page)).toBe('Ya no hay archivos.');
 		} finally {
 			await page.close();
 		}
