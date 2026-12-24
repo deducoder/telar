@@ -1,8 +1,9 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import { flushSync, tick } from 'svelte';
+	import { EDGE, GAP, fitsAtRight, placeClosed } from '../shared/anchored.svelte';
 	import { opensUp } from '../shared/floor';
-	import { EDGE, GAP, fitsAtRight, moveInMenu, placeClosed } from '../shared/menu';
+	import { moveInMenu } from '../shared/menu';
 	import Toast from '../Toast/Toast.svelte';
 	import { HOLD, SLOP, copyText, leavesApp } from './hold-menu';
 

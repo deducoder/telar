@@ -28,8 +28,8 @@ Menú anclado al botón que lo abre, con acciones y enlaces.
 
 ## Internal pieces
 
-- `shared/floor`: mide el lugar que queda bajo el botón hasta la primera barra fija de la pantalla
-- `shared/menu`: mueve el foco entre las opciones con las flechas, Inicio, Fin y la primera letra, y pega el menú al borde derecho de lo que lo abre o al margen izquierdo de la pantalla, igual en los dos menús
+- `shared/anchored`: coloca el menú a 8 de su botón, pegado a su borde derecho o al margen izquierdo de la pantalla y hacia donde hay lugar, y lo cierra con un toque afuera o con Escape
+- `shared/menu`: mueve el foco entre las opciones con las flechas, Inicio, Fin y la primera letra, igual en los dos menús
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 
 ## Tests

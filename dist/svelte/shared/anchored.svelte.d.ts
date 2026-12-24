@@ -1,0 +1,24 @@
+export declare const EDGE = 16;
+export declare const GAP = 8;
+export declare function fitsAtRight(piece: DOMRect, width: number): boolean;
+export declare function placeClosed(wrap: HTMLElement, place: () => void): void;
+interface Piece {
+    /** What holds the trigger and the panel: a touch out of it closes the panel. */
+    readonly wrap: HTMLElement | undefined;
+    readonly trigger: HTMLElement | undefined;
+    /** The panel, inside the `t-menu-wrap` that moves. */
+    readonly panel: HTMLElement | undefined;
+    /** Centered under its trigger, which sits alone in the middle. */
+    readonly center?: boolean;
+    open: boolean;
+}
+/** A panel that appears over the content, next to what opens it: where it goes, when it shows and what closes it. */
+export declare function anchored(piece: Piece): {
+    readonly shown: boolean;
+    readonly up: boolean;
+    readonly left: number | undefined;
+    close: (returnFocus?: boolean) => void;
+    toggle: () => void;
+    onescape: (event: KeyboardEvent) => void;
+};
+export {};
