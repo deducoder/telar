@@ -339,7 +339,7 @@ for (const theme of behaviorThemes) {
 					['Sección cinco', '#cinco']
 				]);
 				expect(await page.raw.getAttribute('nav.t-pills--follow', 'aria-label')).toBe('En esta página');
-				await scrollTo(page, await sectionY(page, 'tres', 60));
+				await scrollTo(page, await sectionY(page, 'tres', 56));
 				expect(Math.round((await page.rect('nav.t-pills--follow')).top)).toBe(0);
 			} finally {
 				await page.close();
@@ -350,7 +350,7 @@ for (const theme of behaviorThemes) {
 			const page = await openFixture('OnThisPageFixture', pills);
 			try {
 				expect((await pillsMarked(page)).titles).toEqual(['Destacados']);
-				await scrollTo(page, await sectionY(page, 'cinco', 60));
+				await scrollTo(page, await sectionY(page, 'cinco', 56));
 				await page.raw.waitForFunction(() => document.querySelector('nav.t-pills--follow a.is-on')?.textContent === 'Sección cinco');
 				await page.raw.waitForFunction(() => {
 					const row = document.querySelector('nav.t-pills--follow')!.getBoundingClientRect();
@@ -359,7 +359,7 @@ for (const theme of behaviorThemes) {
 				});
 				expect(await pillsMarked(page)).toEqual({ titles: ['Sección cinco'], whole: true });
 				// A section inside another one marks the pill of the one it is in
-				await scrollTo(page, await sectionY(page, 'uno-a', 60));
+				await scrollTo(page, await sectionY(page, 'uno-a', 56));
 				await page.raw.waitForFunction(() => document.querySelector('nav.t-pills--follow a.is-on')?.textContent === 'Sección uno');
 			} finally {
 				await page.close();
@@ -403,7 +403,7 @@ for (const theme of behaviorThemes) {
 			const page = await openFixture('OnThisPageFixture', pills);
 			try {
 				await page.raw.locator('nav.t-pills--follow').evaluate((row) => row.dispatchEvent(new Event('touchstart', { bubbles: true })));
-				await scrollTo(page, await sectionY(page, 'cinco', 60));
+				await scrollTo(page, await sectionY(page, 'cinco', 56));
 				await page.raw.waitForFunction(() => document.querySelector('nav.t-pills--follow a.is-on')?.textContent === 'Sección cinco');
 				await page.raw.waitForTimeout(400);
 				expect(await page.raw.locator('nav.t-pills--follow').evaluate((row) => row.scrollLeft)).toBe(0);
@@ -430,11 +430,11 @@ for (const theme of behaviorThemes) {
 			const page = await openFixture('OnThisPageFixture', { ...pills, reducedMotion: true });
 			try {
 				await page.raw.locator('nav.t-pills--follow a', { hasText: 'Sección cuatro' }).tap();
-				await page.raw.waitForFunction(() => Math.abs(document.getElementById('cuatro')!.getBoundingClientRect().top - 60) < 1);
+				await page.raw.waitForFunction(() => Math.abs(document.getElementById('cuatro')!.getBoundingClientRect().top - 56) < 1);
 				expect((await pillsMarked(page)).titles).toEqual(['Sección cuatro']);
 				expect(new URL(page.raw.url()).hash).toBe('#cuatro');
 				const row = await page.rect('nav.t-pills--follow');
-				expect(Math.round(row.bottom)).toBe(60);
+				expect(Math.round(row.bottom)).toBe(56);
 			} finally {
 				await page.close();
 			}

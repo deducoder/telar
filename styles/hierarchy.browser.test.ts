@@ -101,13 +101,13 @@ describe('a button inside a menu, a floating header or a tab bar', () => {
 });
 
 describe('the sizes of a button', () => {
-	it('are 48 and 40: the text one starts at 48 and goes to 40 with --small, the icon one starts at 44 and goes to 56 with --large, in every hierarchy', () => {
+	it('are 48 and 40: the text one starts at 48 and goes to 40 with --small, the icon one starts at 44 and goes to 48 with --large, in every hierarchy', () => {
 		const { sizes } = drawn.light!;
 		for (const hierarchy of HIERARCHIES) {
 			expect(sizes[`page-${hierarchy}-text-rest`][1], `${hierarchy} text`).toBe(48);
 			expect(sizes[`page-${hierarchy}-text-small`][1], `${hierarchy} text small`).toBe(40);
 			expect(sizes[`page-${hierarchy}-icon-rest`], `${hierarchy} icon`).toEqual([44, 44]);
-			expect(sizes[`page-${hierarchy}-icon-large`], `${hierarchy} icon large`).toEqual([56, 56]);
+			expect(sizes[`page-${hierarchy}-icon-large`], `${hierarchy} icon large`).toEqual([48, 48]);
 		}
 	});
 });

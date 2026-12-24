@@ -20,10 +20,12 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('leaves the rows of terms and values with their border, as before', async () => {
+		it('draws the line of the rows of terms and values where their text starts, with no border', async () => {
 			const page = await open();
 			try {
-				expect(await page.style('#term2', ['borderTopWidth', 'flexWrap'])).toEqual({ borderTopWidth: '1px', flexWrap: 'wrap' });
+				const line = ['borderTopWidth', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'flexWrap'] as const;
+				expect(await page.style('#term2', [...line])).toEqual({ borderTopWidth: '0px', backgroundImage: expect.stringContaining('linear-gradient('), backgroundSize: 'calc(100% - 16px) 1px', backgroundPosition: '8px 0px', flexWrap: 'wrap' });
+				expect((await page.style('#term1', ['backgroundImage'])).backgroundImage, 'first row').toBe('none');
 			} finally {
 				await page.close();
 			}
