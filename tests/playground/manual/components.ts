@@ -40,7 +40,8 @@ export const offCanvas: Board[] = [
 	{ board: 'Badges', path: 'components/badges' },
 	{ board: 'QR code', path: 'components/qr-code' },
 	{ board: 'Menus and dialogs', path: 'components/menus-and-dialogs' },
-	{ board: 'Steps', path: 'components/steps' }
+	{ board: 'Steps', path: 'components/steps' },
+	{ board: 'Pagination', path: 'components/pagination' }
 ];
 
 /** The boards of Foundations where the canvas draws a few pieces (the icon, the tooltip, the screens of a flow): they have a page of their own in Foundations, not in Components. */
