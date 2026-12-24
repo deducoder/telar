@@ -204,6 +204,23 @@ describe('telar-check finds fields inside a group', () => {
 		expect(await found({ 'a.svelte': page }, none)).toEqual([`a.svelte:7 Field ${GROUPED}`, `a.svelte:8 CodeInput ${GROUPED}`, `a.svelte:9 TextArea ${GROUPED}`]);
 	});
 
+	it('takes a Choice and a Checkbox, which draw their own field, and not a Switch, which is a line of the group', async () => {
+		const page = [
+			'<script>',
+			"	import Choice from 'telar/components/Choice.svelte';",
+			"	import Checkbox from 'telar/components/Checkbox.svelte';",
+			"	import Switch from 'telar/components/Switch.svelte';",
+			'</script>',
+			'<div class="t-group">',
+			'	<Choice label="Entrega" {options} />',
+			'	<Checkbox label="Acepto los términos" />',
+			'	<Switch label="Avisos" />',
+			'</div>',
+			'<Choice label="Entrega" {options} />'
+		].join('\n');
+		expect(await found({ 'a.svelte': page }, none)).toEqual([`a.svelte:7 Choice ${GROUPED}`, `a.svelte:8 Checkbox ${GROUPED}`]);
+	});
+
 	it('does not call unreadable a file with a group that Svelte cannot read when it looks for no prop, and checks the rest of it', async () => {
 		const dir = product({
 			'a.html': '<div class="t-group">\n\t<div class="t-field">{{ user.name }}</div>\n\t<button class="t-old" onclick="f({a:1})">Ir</button>\n</div>\n',
