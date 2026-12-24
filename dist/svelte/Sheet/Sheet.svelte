@@ -802,7 +802,7 @@
 	// typed in is the browser's, so the cursor moves where the finger is; one on a field that code focused brings the keyboard.
 	const TAP_SLOP = 10;
 	// Read-only fields and the ones with a picker of the browser keep their click: a product often opens its own picker on it.
-	const PICKER = '[type="date"],[type="time"],[type="datetime-local"],[type="month"],[type="week"]';
+	const PICKER = '[type="date"],[type="time"],[type="datetime-local"],[type="month"],[type="week"],[aria-haspopup="dialog"]';
 	const TEXT = `input:not([readonly],:disabled,${NOT_TEXT},${PICKER}),textarea:not([readonly],:disabled),[contenteditable]:not([contenteditable="false"])`;
 	function typed(target: EventTarget | null) {
 		return (target instanceof Element ? target.closest<HTMLElement>(TEXT) : null) ?? undefined;
