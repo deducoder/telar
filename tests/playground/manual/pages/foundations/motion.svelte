@@ -35,7 +35,7 @@
 	const rule = reduced(tokens);
 	// The principles are the canvas'; the curves, the durations and the limits are read from the tokens
 	const principles: [string, string][] = [
-		['Solo transform y opacidad', 'Lo que se mueve cambia transform, opacity o un recorte. Nunca se anima alto, ancho, padding, gap ni max-width: obligan a recalcular la pantalla en cada frame. La única excepción es el trazado de un icono de una pareja preparada (Transformación de icono), que no mueve nada de la pantalla.'],
+		['Solo transform y opacidad', 'Lo que se mueve cambia transform, opacity o un recorte. Nunca se anima alto, ancho, padding, gap ni max-width: obligan a recalcular la pantalla en cada frame. Las excepciones son dos: el lugar que se abre en medio de la página para los campos de una opción o el error de un interruptor, que empuja lo de abajo, y el trazado de un icono de una pareja preparada (Transformación de icono), que no mueve nada de la pantalla.'],
 		['El texto no se escala', 'Lo que lleva texto no cambia de tamaño al animarse ni rebota: se descubre con un recorte, se desvanece o se desliza. La única excepción es el scale al presionar un botón, que regresa sin rebote.'],
 		['Sin cruzar un borde que se mueve', 'Lo que se desvanece termina antes de que un borde que se mueve lo alcance, y lo que se descubre ya está ahí cuando el borde pasa. Todo arranca al mismo tiempo, sin esperas; la única espera es la secuencia de un patrón (Patterns), que escalona la entrada de un texto detrás de otro.'],
 		['Lo que sube no deja hueco', 'Una superficie que puede pasarse de su lugar sigue por debajo de su borde con su mismo fondo. Nunca se ve un corte recto con el contenido de abajo.'],

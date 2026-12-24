@@ -402,12 +402,18 @@ in bands; `--t-shift` its icon */
 .t-check:checked{border-color:var(--accent);background:var(--accent)}
 .t-check:checked::before{content:"";width:16px;height:16px;background:var(--on-accent);-webkit-mask:var(--ico-check) center/16px 16px no-repeat;mask:var(--ico-check) center/16px 16px no-repeat}
 .t-radio:checked{border:6px solid var(--accent)}
-.t-check.is-hover,.t-radio.is-hover{border-color:var(--text)}@media (hover:hover){.t-check:hover:not(:disabled):not(:checked),.t-radio:hover:not(:disabled):not(:checked){border-color:var(--text)}}
+.t-check.is-hover,.t-radio.is-hover{border-color:var(--text)}@media (hover:hover){.t-check:hover:not(:disabled):not(:checked):not(:indeterminate):not([aria-invalid=true]),.t-radio:hover:not(:disabled):not(:checked){border-color:var(--text)}}
 .t-check:disabled,.t-radio:disabled{border-color:var(--line);background:var(--surface-alt);cursor:not-allowed}
 .t-check:checked:disabled{background:var(--line);border-color:var(--line)}
 .t-radio:checked:disabled{border-color:var(--line);background:var(--surface)}
 .t-check:focus-visible,.t-check.is-focus,.t-radio:focus-visible,.t-radio.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
-.t-check:checked:is(:focus-visible,.is-focus),.t-radio:checked:is(:focus-visible,.is-focus){outline-color:var(--accent)}
+.t-check:is(:checked,:indeterminate):is(:focus-visible,.is-focus),.t-radio:checked:is(:focus-visible,.is-focus){outline-color:var(--accent)}
+/* Half marked: some of the options it stands for are on and others are not. Only a script can set it (`indeterminate`) */
+.t-check:indeterminate{border-color:var(--accent);background:var(--accent)}
+.t-check:indeterminate::before{content:"";width:10px;height:2px;border-radius:2px;background:var(--on-accent);-webkit-mask:none;mask:none}
+.t-check:indeterminate:disabled{border-color:var(--line);background:var(--line)}
+/* A check that has to be marked and is not */
+.t-check[aria-invalid=true]:not(:checked){border-color:var(--danger)}
 .t-choice{display:flex;align-items:center;gap:16px;min-height:52px;padding:8px 16px;border-radius:var(--radius-card);background:var(--surface-alt);font:400 16px/24px var(--font-text);color:var(--text);cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
 .t-choice.is-hover{background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){.t-choice:hover{background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
 .t-choice:has(input:checked){box-shadow:inset 0 0 0 1.5px var(--accent)}
@@ -421,7 +427,7 @@ in bands; `--t-shift` its icon */
 /* A card that opens fields (t-opens): an option or a checkbox (t-choice) with the fields it opens inside its own card, under its
    line. A switch never goes in it: it applies when touched, so its fields go loose under it, in its group. A chosen option grows with one accent border, the card's, never the row's too. Closed, its fields take no room and, with
    hold.js, their fieldset is disabled so the form does not send them. Their room grows in the card first, with its one row going from
-   0fr to 1fr, and the fields come in whole once it is open, fading while they come down 8: the one place Telar animates a size (12
+   0fr to 1fr, and the fields come in whole once it is open, fading while they come down 8: one of the few places where Telar animates a size (12
    Motion), named in tests/guard/motion.ts. The space under the fields is the margin of the last one, inside what is clipped, so the
    room closes to nothing; 4 more on top, taken back with its margin, keep the focus ring of the first field inside what is clipped */
 .t-opens{display:flex;flex-direction:column;border-radius:var(--radius-card);background:var(--surface-alt);transition:box-shadow var(--motion-fast) var(--ease-out)}
@@ -636,24 +642,62 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 /* A fixed row (t-row--fixed): its second line stays in one line and ends in an ellipsis, so every row of the list is as tall */
 .t-row--fixed small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t-line{display:flex;align-items:center;gap:16px;min-height:52px;font:400 16px/24px var(--font-text);color:var(--text)}
-.t-line>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column}
+/* A long word, as an address, breaks inside its line, also in its second line and its error: it does not push the control out */
+.t-line>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
 .t-line small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-line.is-off{color:var(--text-muted)}
+/* What is wrong with a switch goes in its line, under its description (t-line-error), and only with is-on: the line stretches first and
+   the text comes in, fading while it comes down 4; without it the text goes first and then its room. The 2 over the text are the margin
+   of what is inside the clip, so closed it measures nothing and the line does not jump */
+.t-line-error{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--motion-fast) var(--ease-in) var(--motion-stagger)}
+.t-line-error>span{display:flex;align-items:flex-start;gap:6px;min-width:0;min-height:0;overflow:hidden;visibility:hidden;opacity:0;translate:0 -4px;font:400 13px/18px var(--font-text);color:var(--danger);transition:opacity var(--motion-stagger) var(--ease-in),translate var(--motion-stagger) var(--ease-in),visibility 0s linear calc(var(--motion-fast) + var(--motion-stagger))}
+.t-line-error>span>*{margin-top:2px}
+.t-line-error .t-ico{width:16px;height:16px;margin-top:3px}
+.t-line-error.is-on{grid-template-rows:1fr;transition:grid-template-rows var(--motion-base) var(--ease-out)}
+.t-line-error.is-on>span{visibility:visible;opacity:1;translate:none;transition:opacity var(--motion-base) var(--ease-out) var(--motion-stagger),translate var(--motion-base) var(--ease-out) var(--motion-stagger),visibility 0s}
+/* With less motion the room changes at once and the text only fades, in 120 */
+@media (prefers-reduced-motion:reduce){
+.t-line-error,.t-line-error.is-on{transition:none}
+.t-line-error>span{translate:none;transition:opacity var(--motion-fast) linear,visibility 0s linear var(--motion-fast)}
+.t-line-error.is-on>span{transition:opacity var(--motion-fast) linear,visibility 0s}
+}
 /* Group: 8 of margin; each line or row adds 8, so text sits at 16. A touched row is an inset shape of 8 (16 - 8, 11 Radius), like a menu option. */
 .t-group{display:flex;flex-direction:column;border-radius:var(--radius-card);background:var(--surface-alt);padding:8px;min-width:0}
 /* One row measure in a group (2026-11-20): switch line and navigating row share inset 16, 12 above and below, 16 px text */
 .t-group:has(>.t-line,>.t-dl){padding:4px 8px}
+/* What is wrong is of the whole group, as in a field: its options are not marked one by one */
+.t-group.is-error{box-shadow:inset 0 0 0 1px var(--danger)}
 /* A link row and a check row (the options of MultiChoice) have a shape when they are touched: their group leaves them the same room on every side */
 .t-group:has(>.t-dl>.t-dl-row,>.t-dl>.t-srow>.t-dl-row,>.t-line>:is(.t-check,.t-radio)){padding:8px}
 .t-group>.t-line{padding:12px 8px;min-height:48px}
+/* The row that opens the options of a Choice in a sheet says what is chosen: it breaks a long word as they do */
+.t-group[role=group]>.t-dl>.t-dl-row[aria-haspopup=dialog]{overflow-wrap:anywhere}
 /* The line between rows is drawn with longhands, as the one of a link row, so a tint on the row keeps its color */
-.t-group>.t-line+.t-line{background-image:linear-gradient(var(--line),var(--line));background-size:calc(100% - 16px) 1px;background-position:8px 0;background-repeat:no-repeat}
+.t-group>.t-line+.t-line,.t-group>.t-line-fields+.t-line{background-image:linear-gradient(var(--line),var(--line));background-size:calc(100% - 16px) 1px;background-position:8px 0;background-repeat:no-repeat}
 /* A check row answers to a tap on any part of it, with the shape of a link row (its states are the ones of .t-dl-row, below) */
 .t-line:has(>:is(.t-check,.t-radio)){cursor:pointer;border-radius:var(--radius-photo);transition:background-color var(--motion-fast) var(--ease-out)}
 /* The keyboard rings the whole check row, as a link row, and not its check alone */
 .t-line>:is(.t-check,.t-radio):is(:focus-visible,.is-focus){outline:0}
 /* A check row that cannot be chosen stays in its place, muted, with no hand and no pressed shape; its second line says why */
 .t-line.is-off:has(>:is(.t-check,.t-radio)){cursor:default}
+/* The fields a chosen option opens (t-line-fields), inside its group and right after its row, in a fieldset: no border nor mark of their
+   own, the check or the circle says what is chosen. They move as the ones of a card (t-opens): the room grows first and the fields come
+   in, fading while they come down 8; closing, the fields go first and then the room, faster. What separates them, above the first and
+   under the last, is a margin inside what is clipped, so a closed room measures nothing and no focus ring is cut */
+.t-line-fields{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--motion-base) var(--ease-out),visibility 0s}
+.t-line-fields>fieldset{min-width:0;min-height:0;overflow:hidden;margin:0;padding:0 8px;border:0;display:flex;flex-direction:column;gap:16px;transition:opacity var(--motion-base) var(--ease-out) var(--motion-stagger),translate var(--motion-base) var(--ease-out) var(--motion-stagger)}
+.t-line-fields>fieldset>:first-child{margin-top:4px}
+.t-line-fields>fieldset>:nth-last-child(1 of :not(:where(.t-vh))){margin-bottom:16px}
+.t-line:not(:has(>input:checked))+.t-line-fields{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows var(--motion-fast) var(--ease-in) var(--motion-stagger),visibility 0s linear calc(var(--motion-fast) + var(--motion-stagger))}
+.t-line:not(:has(>input:checked))+.t-line-fields>fieldset{opacity:0;translate:0 -8px;transition:opacity var(--motion-stagger) var(--ease-in),translate var(--motion-stagger) var(--ease-in)}
+/* With less motion the room changes at once and the fields only fade, in 120 */
+@media (prefers-reduced-motion:reduce){
+.t-line-fields{transition:none}
+.t-line:not(:has(>input:checked))+.t-line-fields{transition:visibility 0s linear var(--motion-fast)}
+.t-line-fields>fieldset,.t-line:not(:has(>input:checked))+.t-line-fields>fieldset{translate:none;transition:opacity var(--motion-fast) linear}
+}
+/* The row of Choice that marks every option needs a script: without it, it would do nothing when touched */
+@media (scripting:none){.t-line--all{display:none}.t-group>.t-line--all+.t-line{background-image:none}}
 .t-dl{margin:0;display:flex;flex-direction:column}
 /* A row of terms and values. A data row that is not a link is a div too and keeps its own line; :where keeps the weight of the rule, so sortable rows still override it */
 .t-dl>div:where(:not(.t-dl-row)){display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;min-height:48px;padding:12px 8px}
@@ -693,7 +737,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-dl-row:active,.t-dl-row.is-active,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):is(:active,.is-active){background-color:color-mix(in srgb,var(--text) 12%,transparent)}
 .t-dl-row:focus-visible:not([data-quiet]),.t-dl-row.is-focus,.t-line:has(>:is(.t-check,.t-radio):is(:focus-visible:not([data-quiet]),.is-focus)){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 /* The separator hides next to a touched row, so its shape reads whole. :hover counts only where a pointer hovers: iOS leaves it on the row after the finger lifts */
-.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus),.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus)+.t-dl-row,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):is(:active,.is-hover,.is-active),.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):is(:active,.is-hover,.is-active)+.t-line,.t-line:has(>:is(.t-check,.t-radio):is(:focus-visible:not([data-quiet]),.is-focus)),.t-line:has(>:is(.t-check,.t-radio):is(:focus-visible:not([data-quiet]),.is-focus))+.t-line{background-image:none}@media (hover:hover){.t-dl-row:hover,.t-dl-row:hover+.t-dl-row,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):hover,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):hover+.t-line{background-image:none}}
+.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus),.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus)+.t-dl-row,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):is(:active,.is-hover,.is-active),.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):is(:active,.is-hover,.is-active)+.t-line,.t-line:has(>:is(.t-check,.t-radio):is(:focus-visible:not([data-quiet]),.is-focus)),.t-line:has(>:is(.t-check,.t-radio):is(:focus-visible:not([data-quiet]),.is-focus))+.t-line,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):is(:active,.is-hover,.is-active):not(:has(>input:checked))+.t-line-fields+.t-line,.t-line:has(>:is(.t-check,.t-radio):is(:focus-visible:not([data-quiet]),.is-focus)):not(:has(>input:checked))+.t-line-fields+.t-line{background-image:none}@media (hover:hover){.t-dl-row:hover,.t-dl-row:hover+.t-dl-row,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):hover,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):hover+.t-line,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):hover:not(:has(>input:checked))+.t-line-fields+.t-line{background-image:none}}
 .t-dl-row.is-off{color:var(--text-muted);pointer-events:none}
 .t-dl-row.is-off>.t-ico{color:var(--line)}
 .t-dl-row--2>span:not(.t-badge){display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -1327,10 +1371,12 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-icircle{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;background:var(--accent-tint);color:var(--accent);flex:none;font-style:normal}
 .t-icircle>.t-ico{width:20px;height:20px}
 .t-line>.t-icircle:first-child{flex:none;display:grid}
-.t-line>.t-icircle+span{flex:1;min-width:0;display:flex;flex-direction:column}
+.t-line>.t-icircle+span{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
 .t-checkline{display:flex;align-items:flex-start;gap:12px;min-height:44px;font:400 16px/24px var(--font-text);color:var(--text);cursor:pointer}
 .t-checkline>.t-check{flex:none;margin-top:12px}
-.t-checkline>span{padding:10px 0}
+.t-checkline>span{padding:10px 0;overflow-wrap:anywhere}
+.t-checkline small{display:block;font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-checkline.is-off{color:var(--text-muted);cursor:default}
 .t-legal{display:flex;flex-direction:column;gap:24px}
 .t-legal h3{margin:0 0 4px;font:500 18px/26px var(--font-text);color:var(--text)}
 .t-legal p{margin:0;font:400 15px/24px var(--font-text);color:var(--text)}

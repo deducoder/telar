@@ -1,0 +1,56 @@
+import type { Docs } from './types';
+
+/** The page of Choice: to choose one option or several of a list. The canvas draws its rows inside its board of selection; here it has its own page. */
+export const docs: Docs = {
+	import: "import Choice from 'telar/components/Choice.svelte';",
+	sections: [
+		{
+			id: "one",
+			level: 2,
+			title: "One option",
+			blocks: [
+				{ type: 'text', text: "Las opciones son filas de un grupo, con su nombre a la izquierda y un círculo a la derecha. Toda la fila se toca. La segunda línea (<code>detail</code>) dice qué hace la opción, cuánto cuesta o por qué no se puede elegir. Lo elegido se cambia, pero no se quita." },
+				{ type: 'demo', id: "one", piece: "Choice" },
+			]
+		},
+		{
+			id: "several",
+			level: 2,
+			title: "Several options",
+			blocks: [
+				{ type: 'text', text: "Con <code>multiple</code> cada opción lleva un cuadro y se pueden elegir varias. Con <code>all</code>, una primera fila las marca todas o las desmarca; si solo hay algunas, su cuadro queda a medias." },
+				{ type: 'demo', id: "several", piece: "Choice", caption: "Toca «Todos» y después quita uno." },
+			]
+		},
+		{
+			id: "fields",
+			level: 2,
+			title: "Fields of an option",
+			blocks: [
+				{ type: 'text', text: "Una opción que pide más datos los lleva en <code>fields</code>. Se abren dentro del grupo, debajo de su fila, cuando se elige, y se cierran al elegir otra. Lo que queda cerrado no se envía." },
+				{ type: 'demo', id: "fields", piece: "Choice", caption: "Cambia de opción y mira cómo se abren unos campos y se cierran los otros." },
+				{ type: 'rules', items: ["Pide solo lo que esa opción necesita: uno a tres campos.", "Los campos no llevan contorno ni otra marca: el círculo ya dice cuál opción los pidió.", "Con campos, las opciones siempre se quedan a la vista, aunque sean más de seis."] },
+			]
+		},
+		{
+			id: "more-than-six",
+			level: 2,
+			title: "More than six",
+			blocks: [
+				{ type: 'text', text: "Con más de seis opciones queda una sola fila que dice lo elegido y abre una hoja con todas." },
+				{ type: 'demo', id: "more-than-six", piece: "Choice" },
+			]
+		},
+		{
+			id: "error",
+			level: 2,
+			title: "Error",
+			blocks: [
+				{ type: 'text', text: "El error es de todo el grupo. Sale debajo al salir de él o al enviar el formulario, y se quita al elegir." },
+				{ type: 'demo', id: "error", piece: "Choice", caption: "Envía sin elegir y después elige una." },
+			]
+		},
+	],
+	which: { head: ["Need", "Use"], rows: [["Elegir una opción de una lista en un formulario", "Choice"], ["Elegir varias opciones de una lista en un formulario", "Choice con multiple"], ["Aceptar una sola cosa, como unos términos", "Checkbox"], ["Prender o apagar algo que aplica ya", "Switch"], ["Cambiar entre dos a cuatro opciones cortas", "OptionGroup"]] },
+	rules: ["Lo elegido espera a Guardar. Si aplica al tocarlo, es Switch.", "Una opción que no se puede elegir se queda a la vista, apagada, y su segunda línea dice por qué.", "Nada va a la derecha de una opción más que su círculo o su cuadro: un precio o un plazo va en la segunda línea.", "Pon primero la opción que más se elige."]
+};

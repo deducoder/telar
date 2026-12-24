@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { mount, unmount, flushSync } from 'svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 import OptionGroup from '../OptionGroup.svelte';
 
 const options = [
@@ -258,5 +259,45 @@ describe('OptionGroup kind="rows" with an option that is not available', () => {
 		render({ kind: 'rows', options: [{ value: 'a', label: 'Envío', trailing: '$50' }, { value: 'b', label: 'Recoger', disabled: true, reason: 'Cerrado hoy', trailing: '$0' }], value: 'a' });
 		const off = document.querySelector('.t-choice.is-off')!;
 		expect(off.querySelector('.x')!.textContent).toBe('Cerrado hoy');
+	});
+});
+
+describe('OptionGroup in rows, deprecated', () => {
+	const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	beforeEach(() => {
+		forgetDeprecations();
+		warn.mockClear();
+	});
+	afterEach(() => {
+		mode.development = true;
+	});
+
+	it('warns once in development that Choice replaces them and when they are removed, and works the same', () => {
+		render({ kind: 'rows' });
+		flushSync();
+		unmount(cmp!);
+		const state = render({ kind: 'rows' });
+		flushSync();
+		expect(warn.mock.calls).toEqual([['OptionGroup: `kind.rows` is deprecated, use `Choice`; it is removed in v0.16.0.']]);
+		document.querySelectorAll<HTMLInputElement>('.t-choice > .t-radio')[2].click();
+		flushSync();
+		expect(state.value).toBe('c');
+	});
+
+	it('does not warn in its other kinds, which stay', () => {
+		for (const kind of [undefined, 'segmented', 'swatches', 'tiles']) {
+			render({ kind });
+			flushSync();
+			unmount(cmp!);
+		}
+		cmp = undefined;
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it('does not warn in production', () => {
+		mode.development = false;
+		render({ kind: 'rows' });
+		flushSync();
+		expect(warn).not.toHaveBeenCalled();
 	});
 });

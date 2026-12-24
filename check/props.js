@@ -112,7 +112,7 @@ export function messageValues({ ast, lineOf }, field) {
 /** @typedef {Awaited<ReturnType<typeof readSvelte>>} Svelte */
 
 /** The components of Telar that draw a field (`t-field`). */
-const FIELDS = new Set(['CodeInput', 'Days', 'Field', 'MultiChoice', 'NumberPair', 'OneChoice', 'OptionGroup', 'PasswordField', 'Stepper']);
+const FIELDS = new Set(['Checkbox', 'Choice', 'CodeInput', 'Days', 'Field', 'MultiChoice', 'NumberPair', 'OneChoice', 'OptionGroup', 'PasswordField', 'Stepper']);
 
 /** Whether a component of Telar draws a field here: a TextArea only does with a name, and without it the product wrote the field around. */
 const drawsField = (component, node) => FIELDS.has(component) || (component === 'TextArea' && node.attributes.some((one) => one.name === 'label'));
