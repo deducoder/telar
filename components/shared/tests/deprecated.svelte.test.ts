@@ -65,6 +65,11 @@ describe('a deprecated name without one replacement', () => {
 			['Example: `text` is deprecated, use `label`; it is removed in v0.16.0.']
 		]);
 	});
+
+	it('names three replacements as a list', () => {
+		deprecated({ component: 'Example', name: 'Example', replacement: ['One', 'Two', 'Three'], removedIn: '0.16.0' });
+		expect(warn.mock.calls).toEqual([['Example: `Example` is deprecated, use `One`, `Two` and `Three`; it is removed in v0.16.0.']]);
+	});
 });
 
 describe('a warning of a component', () => {

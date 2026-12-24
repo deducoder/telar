@@ -16,13 +16,16 @@ const told = new Set<string>();
 /** Whether the product runs in development, the only place where a deprecated prop warns. The tests of production turn it off. */
 export const mode = { development: Boolean((import.meta as { env?: { DEV?: boolean } }).env?.DEV) };
 
+/** The names one after the other: `A`, `A and B`, `A, B and C`. */
+const listed = (names: string[]) => names.join(', ').replace(/, ([^,]*)$/, ' and $1');
+
 /** Warns, once and only in development, that a prop is deprecated. The component keeps working with the old name. */
 export function deprecated({ component, name, replacement, note, removedIn }: Deprecation): void {
 	if (!mode.development) return;
 	const key = `${component}.${name}`;
 	if (told.has(key)) return;
 	told.add(key);
-	const use = [replacement ?? []].flat().map((one) => `\`${one}\``).join(' and ');
+	const use = listed([replacement ?? []].flat().map((one) => `\`${one}\``));
 	console.warn(`${component}: \`${name}\` is deprecated${use ? `, use ${use}` : ''}${note ? `: ${note}` : ''}; it is removed in v${removedIn}.`);
 }
 
