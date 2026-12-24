@@ -118,6 +118,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: no llevaban ninguno.
   - Después: está desde el principio, vacío mientras no hay nada que decir, para que un lector de pantalla oiga la respuesta.
   - Revisa: tus pruebas con `getByRole('status')`, que ahora pueden hallar más de uno.
+- `t-qrtile`: la placa de un QR sigue blanca cuando el teléfono o la computadora usan alto contraste.
+  - Antes: con alto contraste oscuro, la placa salía negra bajo un QR también oscuro, y no se veía.
+  - Después: se ve igual que sin alto contraste.
+  - Revisa: nada.
 
 ### Breaking
 

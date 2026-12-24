@@ -55,3 +55,18 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+// High contrast forces the backgrounds of the system: in dark the tile turned black under a QR that stays dark, and nobody could see it
+describe('the QR tile when the system forces its colors', () => {
+	for (const theme of ['light', 'dark'] as const) {
+		it(`stays white (${theme})`, async () => {
+			const page = await openFixture('QrTileFixture', { ...phone, theme });
+			try {
+				await page.raw.emulateMedia({ forcedColors: 'active', colorScheme: theme });
+				for (const id of ['#big', '#s1']) expect((await page.style(id, ['backgroundColor'])).backgroundColor, id).toBe('rgb(255, 255, 255)');
+			} finally {
+				await page.close();
+			}
+		});
+	}
+});
