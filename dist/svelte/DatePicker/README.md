@@ -21,6 +21,7 @@ El campo para elegir un solo día: en un teléfono con el calendario del disposi
 | `required` | `boolean` | `false` | |
 | `disabled` | `boolean` | `false` | |
 | `placeholder` | `string` | `'Elige un día'` | lo que dice el campo sin un día |
+| `clearLabel` | `string` | `'Borrar'` | el nombre del botón que lo deja vacío; solo lo tiene el que lleva `optional` |
 | `locale` | `string` | `'es-MX'` | el idioma de los nombres de los meses y los días |
 | `yearsLabel` | `string` | `'Elegir año'` | lo que hace el nombre del mes al tocarlo, para un lector de pantalla |
 | `prevLabel` | `(step: 'month' \| 'year' \| 'years') => string` | `'Mes anterior'`, `'Año anterior'` o `'20 años antes'` | el nombre de la flecha izquierda, según lo que mueve |
@@ -41,5 +42,5 @@ El campo para elegir un solo día: en un teléfono con el calendario del disposi
 | Archivo | Qué prueba |
 |---|---|
 | `tests/DatePicker.server.test.ts` | lo que dibuja el servidor, que funciona sin JavaScript |
-| `tests/DatePicker.svelte.test.ts` | el nombre, la ayuda, lo opcional y el error, iguales a los de `Field`, y cómo se nombra el botón que abre el calendario y qué pasa al tocar un día, y qué dice cuando no lo puede tomar (jsdom) |
+| `tests/DatePicker.svelte.test.ts` | el nombre, la ayuda, lo opcional y el error, iguales a los de `Field`, y cómo se nombra el botón que abre el calendario y qué pasa al tocar un día, qué dice cuando no lo puede tomar y cómo se deja vacío (jsdom) |
 | `tests/DatePicker.browser.test.ts` | qué calendario abre en cada dispositivo, dónde aparece, también en una hoja, cómo se cierra y cómo se elige con el teclado; y cuándo su formulario no sale y a qué campo va el foco |

@@ -24,6 +24,8 @@ interface Props {
     disabled?: boolean;
     /** What the field says without a day. */
     placeholder?: string;
+    /** The name of the button that leaves it empty, which only an `optional` one has. */
+    clearLabel?: string;
     /** The language of the names of the months and the days. */
     locale?: string;
     /** What touching the month of the calendar does, for a screen reader. */

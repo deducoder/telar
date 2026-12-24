@@ -42,6 +42,8 @@
 		disabled?: boolean;
 		/** What the field says without a day. */
 		placeholder?: string;
+		/** The name of the button that leaves it empty, which only an `optional` one has. */
+		clearLabel?: string;
 		/** The language of the names of the months and the days. */
 		locale?: string;
 		/** What touching the month of the calendar does, for a screen reader. */
@@ -51,10 +53,12 @@
 		nextLabel?: (step: 'month' | 'year' | 'years') => string;
 	}
 
-	let { value = $bindable(), label, help, optional, error, submitted = false, min, max, invalidText, name, form, id: given, required = false, disabled = false, placeholder = 'Elige un día', locale = 'es-MX', yearsLabel = 'Elegir año', prevLabel = (step) => BEFORE[step], nextLabel = (step) => AFTER[step] }: Props = $props();
+	let { value = $bindable(), label, help, optional, error, submitted = false, min, max, invalidText, name, form, id: given, required = false, disabled = false, placeholder = 'Elige un día', clearLabel = 'Borrar', locale = 'es-MX', yearsLabel = 'Elegir año', prevLabel = (step) => BEFORE[step], nextLabel = (step) => AFTER[step] }: Props = $props();
 
 	const CALENDAR =
 		'M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Z';
+
+	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
 
 	const uid = $props.id();
 	const id = $derived(given ?? uid);
@@ -114,6 +118,12 @@
 		take(next);
 		button?.focus();
 		place.close(false);
+	}
+
+	function clear() {
+		take('');
+		(own ? button : input)?.focus();
+		if (open) place.close(false);
 	}
 
 	$effect(() => {
@@ -218,7 +228,7 @@
 		<!-- It takes the focus of a press that lands on no button, and in Safari of any press, so it stays inside -->
 		<!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex -->
 		<div bind:this={wrap} style="position:relative;outline:none" tabindex={own ? -1 : undefined} onkeydown={place.onescape} onfocusout={away}>
-			<div class="t-affix">
+			<div class={['t-affix', optional && 't-affix--end']}>
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CALENDAR} /></svg>
 				<!-- The field of the browser is always what its form sends. On a phone it opens the calendar of the device; with the calendar
 				     of Telar it stays under its button, where nobody reaches it -->
@@ -253,6 +263,9 @@
 						aria-describedby={describedby}
 						onclick={toggle}><span id="{uid}-day">{day ? written(day) : placeholder}</span></button
 					>
+				{/if}
+				{#if optional}
+					<button type="button" class={['t-fieldbtn', (!day || disabled) && 'is-out']} aria-label={clearLabel} onclick={clear}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg></button>
 				{/if}
 			</div>
 			{#if own && drawn}

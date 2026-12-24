@@ -181,3 +181,34 @@ describe('a day that a DatePicker cannot take', () => {
 		expect(button().classList.contains('is-error')).toBe(true);
 	});
 });
+
+describe('the button that empties a DatePicker', () => {
+	const clear = () => document.querySelector<HTMLButtonElement>('.t-fieldbtn');
+
+	it('is only in the one that can be left empty, and only while it has a day and can change', () => {
+		const state = draw({ id: 'day', value: '2026-12-22', disabled: false });
+		expect(clear()).toBeNull();
+		state.optional = 'opcional';
+		flushSync();
+		expect([clear()!.getAttribute('aria-label'), clear()!.classList.contains('is-out')]).toEqual(['Borrar', false]);
+		state.disabled = true;
+		flushSync();
+		expect(clear()!.classList.contains('is-out')).toBe(true);
+		state.disabled = false;
+		state.value = null;
+		flushSync();
+		expect(clear()!.classList.contains('is-out')).toBe(true);
+	});
+
+	it('leaves it empty, closes the calendar and gives the focus back to the field', () => {
+		const state = draw({ id: 'day', value: '2026-12-22', optional: 'opcional', clearLabel: 'Quitar' });
+		button().click();
+		flushSync();
+		expect(clear()!.getAttribute('aria-label')).toBe('Quitar');
+		clear()!.click();
+		flushSync();
+		expect([state.value, native().value, text(button())]).toEqual([null, '', 'Elige un día']);
+		expect(button().getAttribute('aria-expanded')).toBe('false');
+		expect(document.activeElement).toBe(button());
+	});
+});
