@@ -55,6 +55,7 @@ a:is(.t-tracker,.t-wallet>a):not([data-hold="menu"]){-webkit-user-drag:none}
 .t-wallet{display:flex;justify-content:center;margin-top:16px}
 .t-wallet img{display:block;height:48px;width:auto}
 .t-wallet[hidden]{display:none}
+.t-tracker[hidden]{display:none}
 .t-code--qr>.t-qrtile{width:200px;padding:16px;border-radius:var(--radius-card)}
 .t-code--qr>.t-code-l{margin-top:0}
 .t-code--card{padding:24px 16px;border-radius:var(--radius-card);background:var(--surface-alt);gap:12px}
@@ -164,13 +165,18 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-scanner{z-index:var(--z-sheet)}
 .t-pubhead{display:flex;justify-content:space-between;align-items:center}
 .t-card--fixed{height:252px;box-sizing:border-box;overflow:hidden;cursor:pointer}
-.t-card--fixed>*{flex:none}
+.t-card--fixed>*,.t-card--fixed>.t-card-clip>*{flex:none}
+.t-card--fixed:has(>.t-card-clip){overflow:visible}
+.t-card--fixed>.t-card-clip{flex:1;min-height:0;display:flex;flex-direction:column;gap:inherit;overflow:hidden;margin:-4px -20px -20px;padding:4px 20px 0;border-radius:0 0 var(--radius-block) var(--radius-block)}
+.t-card--fixed>.t-card-clip>.t-card-foot{margin-bottom:20px}
+.t-card--fixed:has(>.t-card-clip)>.t-card-head{max-height:216px}
+.t-card--fixed:has(>.t-card-clip)>.t-card-head>div:first-child{max-height:232px;overflow:clip}
 .t-card--fixed .t-card-head h4{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-card--fixed .t-card-head>.t-badge .t-ico{width:16px;height:16px}
-.t-card--fixed>.t-card-sum{margin:0;font:400 15px/22px var(--font-text);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-card--fixed>.t-card-sum,.t-card--fixed>.t-card-clip>.t-card-sum{margin:0;font:400 15px/22px var(--font-text);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-card--fixed .t-total>div{min-width:0}
 .t-card--fixed .t-total small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-card--fixed .t-total>span{white-space:nowrap}
-.t-card--fixed>.t-card-foot{margin-top:auto;min-height:40px}
-.t-card--fixed>.t-card-foot>.t-help{grid-column:1/-1;align-self:center}
+.t-card--fixed>.t-card-foot,.t-card--fixed>.t-card-clip>.t-card-foot{margin-top:auto;min-height:40px}
+.t-card--fixed>.t-card-foot>.t-help,.t-card--fixed>.t-card-clip>.t-card-foot>.t-help{grid-column:1/-1;align-self:center}
 .t-card--fixed[aria-current="true"]{box-shadow:inset 0 0 0 1.5px var(--accent)}
