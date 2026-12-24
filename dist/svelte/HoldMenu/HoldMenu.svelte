@@ -2,6 +2,7 @@
 	import '../shared/hold.js';
 	import { flushSync, tick } from 'svelte';
 	import { EDGE, GAP, fitsAtRight, placeClosed } from '../shared/anchored.svelte';
+	import { copyText as copyToClipboard } from '../shared/clipboard';
 	import { opensUp } from '../shared/floor';
 	import { moveInMenu } from '../shared/menu';
 	import Toast from '../Toast/Toast.svelte';
@@ -103,12 +104,9 @@
 
 	async function copy(target: HTMLAnchorElement) {
 		close();
-		try {
-			await navigator.clipboard.writeText(copyText(target.href));
-			toast = { id: ++said, tone: 'success', text: copiedLabel };
-		} catch {
-			toast = { id: ++said, tone: 'danger', text: copyFailedLabel };
-		}
+		// From the place of the link: a dialog that keeps the focus inside it lets the old command work there
+		const done = await copyToClipboard(copyText(target.href), target.parentElement ?? document.body);
+		toast = { id: ++said, tone: done ? 'success' : 'danger', text: done ? copiedLabel : copyFailedLabel };
 	}
 
 	function share(target: HTMLAnchorElement) {

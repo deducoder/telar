@@ -208,7 +208,7 @@ describe('README says how to import each component and which texts the product p
 	it('says that what is read comes from the product, and names the only components that bring a text by default', () => {
 		expect(components).not.toMatch(/ningún componente trae texto propio/i);
 		expect(components).toContain('Lo que se lee llega del producto por una prop o un snippet');
-		expect(components).toContain('Solo cinco traen algún texto por omisión, en español, que el producto puede cambiar: `DatePicker` (`placeholder`, `refusedText`, `clearLabel`, `yearsLabel`, `prevLabel` y `nextLabel`), `Field` (`clearLabel`, `showLabel` y `hideLabel`), `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`) y `Stepper` (`removeLabel`).');
+		expect(components).toContain('Solo siete traen algún texto por omisión, en español, que el producto puede cambiar: `CopyButton` (`copiedLabel` y `errorLabel`), `DatePicker` (`placeholder`, `refusedText`, `clearLabel`, `yearsLabel`, `prevLabel` y `nextLabel`), `Field` (`clearLabel`, `showLabel` y `hideLabel`), `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`), `Stepper` (`removeLabel`) y `Steps` (`statusLabels`, `heldLabel` y `countLabel`).');
 	});
 
 	it('explains the CodeBlock: its tabs, its syntax tokens, the copy of the chosen tab and the 2 s of "Copiado"', () => {
@@ -627,9 +627,9 @@ describe('README says each component page of the manual is one board of the canv
 	});
 
 	it('says there are also pages the canvas does not draw, listed apart', () => {
-		expect(text).toContain('Además hay cinco páginas que el canvas no dibuja aparte, Command palette, Field, DatePicker, Badges y Menus and dialogs (`offCanvas`, en el mismo archivo)');
+		expect(text).toContain('Además hay quince páginas que el canvas no dibuja aparte, Command palette, Copy button, Field, DatePicker, Figures, Badges, QR code, Menus and dialogs, Tab screen, Steps, Tabs, Progress, Meter, Pagination y Breadcrumbs (`offCanvas`, en el mismo archivo)');
 		expect(text).not.toContain('sumar un tablero al canvas es sumarlo ahí');
-		expect(offCanvas.map((one) => one.board)).toEqual(['Command palette', 'Field', 'DatePicker', 'Badges', 'Menus and dialogs']);
+		expect(offCanvas.map((one) => one.board)).toEqual(['Command palette', 'Copy button', 'Field', 'DatePicker', 'Figures', 'Badges', 'QR code', 'Menus and dialogs', 'Tab screen', 'Steps', 'Tabs', 'Progress', 'Meter', 'Pagination', 'Breadcrumbs']);
 	});
 
 	it('says each example has its code block, with the Svelte of its file and the HTML from what it draws', () => {
@@ -823,9 +823,9 @@ describe('README lists the CSS-only pieces and points to the manual for their ma
 	});
 
 	it('names the pieces of the table that also have a component, which exists', () => {
-		expect(pieces).toContain('No tienen componente, salvo Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Public page header (`PubHead`), Card with actions (`Card`), Overview card (`OverviewCard`) y Delete at the end of a sheet (`SheetDelete`); de esas siete, aquí van sus clases.');
+		expect(pieces).toContain('No tienen componente, salvo Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Public page header (`PubHead`), Card with actions (`Card`), Overview card (`OverviewCard`), Figures (`Figures`), Meter (`Meter`) y Delete at the end of a sheet (`SheetDelete`); de esas nueve, aquí van sus clases.');
 		expect(pieces).not.toContain('contenedores: no tienen componente');
-		expect(componentSources(root).map(({ name }) => name)).toEqual(expect.arrayContaining(['Button.svelte', 'AddButton.svelte', 'PubHead.svelte', 'Card.svelte', 'OverviewCard.svelte', 'SheetDelete.svelte']));
+		expect(componentSources(root).map(({ name }) => name)).toEqual(expect.arrayContaining(['Button.svelte', 'AddButton.svelte', 'PubHead.svelte', 'Card.svelte', 'OverviewCard.svelte', 'Figures.svelte', 'Meter.svelte', 'SheetDelete.svelte']));
 	});
 
 	it('draws every class of the table in one of those places', () => {
@@ -917,7 +917,7 @@ describe('README says how a product tests its screens with telar/testing', () =>
 
 	it('shows the import and names every helper', () => {
 		expect(text()).toContain("from 'telar/testing'");
-		for (const one of ['sheet(', 'fab(', 'toast(', 'menu(', 'actionSheet(', 'tabBar(']) expect(text(), one).toContain(`\`${one}`);
+		for (const one of ['sheet(', 'toast(', 'menu(', 'actionSheet(', 'tabBar(']) expect(text(), one).toContain(`\`${one}`);
 	});
 });
 

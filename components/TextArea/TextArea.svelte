@@ -102,9 +102,10 @@
 					check();
 					rest.oninvalid?.(event);
 				}}
-				oninput={() => {
+				oninput={(event) => {
 					frame?.typed();
 					fit();
+					rest.oninput?.(event);
 				}}
 			></textarea>
 		{/snippet}
@@ -118,7 +119,10 @@
 		{...rest}
 		aria-invalid={invalid ? 'true' : rest['aria-invalid']}
 		aria-describedby={described}
-		oninput={fit}
+		oninput={(event) => {
+			fit();
+			rest.oninput?.(event);
+		}}
 	></textarea>
 	{#if invalid}
 		<span class="t-help t-help--error" id="{uid}-error">

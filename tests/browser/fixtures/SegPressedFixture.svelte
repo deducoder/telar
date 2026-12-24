@@ -21,6 +21,13 @@
 		<button type="button" aria-pressed="true" aria-label="One">1</button>
 		<button type="button" aria-pressed="false" aria-label="Two" id="icons-off">2</button>
 	</div>
+	<div>
+		<div class="t-seg" role="tablist" aria-label="Tabs" id="tabs">
+			<button type="button" role="tab" id="tabs-on" aria-controls="panel" aria-selected="true">One</button>
+			<button type="button" role="tab" id="tabs-off" aria-controls="panel" aria-selected="false" tabindex="-1">Two</button>
+		</div>
+		<div class="t-tabs-panel" role="tabpanel" id="panel" aria-labelledby="tabs-on" tabindex="0">Content</div>
+	</div>
 	<div class="t-group" id="inside">
 		<div class="t-seg">
 			<button type="button" aria-pressed="true">One</button>

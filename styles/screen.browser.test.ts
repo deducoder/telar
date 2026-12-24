@@ -66,6 +66,41 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('keeps the summary bar of a screen with no tabs on the line of the tab bar, the last element of a long list 24 above it', async () => {
+			for (const width of [390, 1024]) {
+				const page = await openFixture('TabScreenFixture', { ...phone, width, theme, props: { lines: '30', summary: 'yes', bare: 'yes' } });
+				try {
+					await toEnd(page);
+					const screen = await page.rect('.t-screen');
+					const last = await page.rect('#list > :last-child');
+					const summary = await page.rect('.t-sumbar-wrap');
+					expect(Math.round(844 - summary.bottom)).toBe(24);
+					expect(Math.round(summary.top - last.bottom)).toBe(24);
+					expect(Math.round(summary.left - screen.left)).toBe(16);
+					expect(Math.round(screen.right - summary.right)).toBe(16);
+				} finally {
+					await page.close();
+				}
+			}
+		});
+
+		it('brings what takes the focus at the foot above the summary bar of a screen with no tabs, with its error line in view', async () => {
+			const page = await openFixture('TabScreenFixture', { ...phone, theme, props: { lines: '30', field: 'yes', summary: 'yes', bare: 'yes' } });
+			try {
+				await page.evaluate(() => window.scrollTo(0, 0));
+				await page.evaluate(() => document.querySelector<HTMLElement>('#list > :last-child')!.focus({ preventScroll: true }));
+				await page.raw.keyboard.press('Tab');
+				await page.raw.waitForFunction(() => document.activeElement?.id === 'foot');
+				await page.raw.waitForFunction(() => new Promise((done) => { const at = scrollY; requestAnimationFrame(() => requestAnimationFrame(() => done(scrollY === at))); }));
+				await page.raw.waitForTimeout(200);
+				const error = await page.rect('#foot-error');
+				const summary = await page.rect('.t-sumbar-wrap');
+				expect(Math.round(error.bottom)).toBeLessThanOrEqual(Math.round(summary.top));
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('covers nothing and adds no scroll when a single thing does not fill the height', async () => {
 			const page = await openFixture('TabScreenFixture', { ...phone, theme, props: { short: 'yes' } });
 			try {

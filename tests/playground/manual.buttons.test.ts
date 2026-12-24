@@ -1,7 +1,9 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { docs } from './manual/docs/buttons';
+import { docs as navigation } from './manual/docs/navigation';
 
 const file = (id: string) => fileURLToPath(new URL(`./manual/docs/buttons/${id}.svelte`, import.meta.url));
 
@@ -89,9 +91,9 @@ describe('the Buttons page of the manual shows the add button', () => {
 describe('the Buttons page of the manual shows the bottom action', () => {
 	const states = ['bottom-action', 'bottom-action-quiet', 'bottom-action-busy', 'bottom-action-disabled'];
 
-	it('draws it normal, quiet, waiting and disabled over a list, in a section of its own after the floating action', () => {
+	it('draws it normal, quiet, waiting and disabled over a list, in a section of its own after create in the header', () => {
 		const ids = docs.sections.filter((one) => one.level === 2).map((one) => one.id);
-		expect(ids[ids.indexOf('floating-action') + 1]).toBe('bottom-action');
+		expect(ids[ids.indexOf('create-in-the-header') + 1]).toBe('bottom-action');
 		expect(section('bottom-action')).toMatchObject({ level: 2, title: 'Bottom action' });
 		const demos = section('bottom-action')!.blocks.flatMap((block) => (block.type === 'demo' ? [block] : []));
 		// After its four states, the list that passes under it with the fade and the same list at its end, with the fade off (TELAR-354)
@@ -116,23 +118,43 @@ describe('the Buttons page of the manual shows the bottom action', () => {
 	});
 });
 
-describe('the Buttons page of the manual marks the floating action as deprecated', () => {
-	it('says first that it is deprecated and when it is removed, and shows create in the header that replaces it', () => {
-		const [first, second] = section('floating-action')!.blocks;
+describe('the Buttons page of the manual says create lives in the header', () => {
+	it('has a section «Create in the header» that says where it goes and shows it, with no floating button', () => {
+		expect(section('create-in-the-header')).toMatchObject({ level: 2, title: 'Create in the header' });
+		const [first, second] = section('create-in-the-header')!.blocks;
 		expect(first).toMatchObject({ type: 'text' });
-		expect(JSON.stringify(first)).toContain('Obsoleto');
-		expect(JSON.stringify(first)).toContain('v0.12.0');
+		for (const said of ['cabecera de la pestaña', 't-headpill', 'TabScreen', 'actions']) expect(JSON.stringify(first)).toContain(said);
 		expect(second).toMatchObject({ type: 'demo', id: 'create-in-the-header' });
 		const code = readFileSync(file('create-in-the-header'), 'utf8');
 		expect(code).toMatch(/<header class="t-pagehead t-pagehead--tab">[\s\S]*<div class="t-headpill"[\s\S]*aria-label="Crear elemento"/);
-		expect(code).not.toContain('t-fab');
 	});
 
-	it('no longer gives it as what to use to create, and its rule says it is deprecated', () => {
+	it('shows nothing of the floating button, neither in its texts, in the code of its examples nor in Navigation', () => {
+		const demos = docs.sections.flatMap((one) => one.blocks).flatMap((block) => (block.type === 'demo' ? [block.id] : []));
+		const sources = [JSON.stringify(docs), JSON.stringify(navigation), ...demos.map((id) => readFileSync(file(id), 'utf8'))];
+		for (const source of sources) expect(source).not.toMatch(/\bFab\b|\bFAB\b|t-fab|[Ff]loating action|[Aa]cción flotante/);
+	});
+
+	it('gives the header as what to use to create, and never a button that floats over the list', () => {
 		const create = docs.which!.rows.find((row) => row[0].startsWith('Crear'))!;
 		expect(create[1]).toContain('cabecera');
-		expect(create[2]).toContain('Floating action');
-		expect(docs.rules!.find((rule) => rule.includes('flotante'))).toContain('obsoleto');
+		expect(create[2]).toBe('Un botón que flota sobre la lista');
+		expect(docs.rules).toContain('Crear nunca flota sobre la lista: va en la cabecera de la pestaña.');
+	});
+});
+
+describe('the manual after the floating button was removed', () => {
+	it('names it in no page, example or gallery of its own: only the changelog it draws still tells of it', () => {
+		const named: string[] = [];
+		for (const folder of ['manual', 'pieces']) {
+			const dir = fileURLToPath(new URL(`./${folder}/`, import.meta.url));
+			for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+				if (!entry.isFile()) continue;
+				const path = join(entry.parentPath, entry.name);
+				if (/\bFab\b|\bFAB\b|\bfab\b|t-fab|[Ff]loating action|[Aa]cción flotante/.test(readFileSync(path, 'utf8'))) named.push(path.slice(dir.length));
+			}
+		}
+		expect(named).toEqual([]);
 	});
 });
 

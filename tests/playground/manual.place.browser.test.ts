@@ -78,8 +78,21 @@ describe('a tap on an element of an example of the manual', () => {
 					let count = 0;
 					for (const stage of document.querySelectorAll<HTMLElement>('[data-stage]')) {
 						const demo = stage.closest('[data-demo]')!.getAttribute('data-demo');
-						for (const element of stage.querySelectorAll<HTMLElement>(tappable)) {
+						const all = () => [...stage.querySelectorAll<HTMLElement>(tappable)];
+						let elements = all();
+						for (let i = 0; i < elements.length; i++) {
 							count++;
+							// Nobody can tap what an earlier tap took out of the page: the example opens again and its element is tapped there
+							if (!elements[i].isConnected) {
+								stage.closest('[data-demo]')!.querySelector<HTMLElement>('[data-bar] [aria-label="Reiniciar ejemplo"]')!.click();
+								await frame();
+								elements = all();
+							}
+							const element = elements[i];
+							if (!element) {
+								found.push(`${demo}: the element ${i} is not in the example when it opens again`);
+								break;
+							}
 							element.scrollIntoView({ block: 'center' });
 							await frame();
 							const y = at();

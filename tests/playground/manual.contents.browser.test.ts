@@ -105,7 +105,7 @@ for (const theme of behaviorThemes) {
 		const line = (page: FixturePage) => page.raw.evaluate(() => document.querySelector('.tocrow .t-tocbar small')?.textContent);
 		const passTitle = async (page: FixturePage) => scrollTo(page, await page.raw.evaluate(() => document.querySelector('h1')!.getBoundingClientRect().bottom + window.scrollY));
 
-		it('goes in the column of the page beside the rail on a desktop, with no button or arrows, says the crumbs once the title has gone and follows the sections chosen in the rail', async () => {
+		it('goes in the column of the page beside the rail on a desktop, with no button or arrows, says the crumbs as links once the title has gone and follows the sections chosen in the rail', async () => {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme, reducedMotion: true });
 			try {
 				const headings = await own(page);
@@ -118,6 +118,10 @@ for (const theme of behaviorThemes) {
 				await passTitle(page);
 				const crumb = (await page.raw.textContent('[data-crumb]'))!.trim();
 				await page.raw.waitForFunction((expected) => document.querySelector('.tocrow .t-tocbar small')?.textContent === expected, `${crumb} · 1 de ${headings.length}`);
+				// The same crumbs, whose group is a link: the only thing of the bar that leads somewhere
+				expect(await page.raw.locator('.tocrow .t-tocbar .t-crumbs li').evaluateAll((all) => all.map((one) => one.querySelector('a, [aria-current]')!.textContent).join(' / '))).toBe(crumb);
+				expect(await page.raw.locator('.tocrow .t-tocbar button').count()).toBe(0);
+				expect(await page.raw.locator('.tocrow .t-tocbar a:visible').count()).toBe(1);
 				const stuck = await page.rect('.tocrow .t-tocbar');
 				expect(Math.round(stuck.top - (await page.rect('header.t-topbar')).bottom)).toBe(0);
 				for (const one of headings.slice(1, 3)) {
@@ -144,11 +148,29 @@ for (const theme of behaviorThemes) {
 				expect(await line(page)).toBe(`1 de ${headings.length}`);
 				await passTitle(page);
 				await page.raw.waitForFunction((expected) => document.querySelector('.tocrow .t-tocbar small')?.textContent === expected, `${crumb} · 1 de ${headings.length}`);
+				expect(await page.raw.locator('.tocrow .t-tocbar small').innerText()).toBe(`${crumb} · 1 de ${headings.length}`);
+				expect(await page.raw.locator('.tocrow .t-tocbar a:visible').count()).toBe(0);
 				await page.raw.locator('.tocrow .t-tocbar-name').tap();
 				await page.raw.evaluate(() => new Promise((done) => setTimeout(done, 300)));
 				expect(await page.raw.locator('.t-sheet').count()).toBe(0);
 			} finally {
 				await page.close();
+			}
+		});
+
+		it('leads to the first page of the group with its level, in the mode the address asked for', async () => {
+			for (const [path, group, first] of [['components/selection', 'Components', 'Buttons'], ['foundations/radius', 'Foundations', 'Brand palette']]) {
+				const page = await openManual(path, { width: 1440, height: 900, theme, reducedMotion: true });
+				try {
+					await own(page);
+					await passTitle(page);
+					await page.raw.locator('.tocrow .t-crumbs a', { hasText: group }).click();
+					await page.raw.waitForFunction((title) => document.querySelector('h1')?.textContent === title, first);
+					expect(new URL(page.raw.url()).searchParams.get('theme')).toBe(theme);
+					expect(await page.raw.evaluate(() => window.scrollY)).toBe(0);
+				} finally {
+					await page.close();
+				}
 			}
 		});
 	});

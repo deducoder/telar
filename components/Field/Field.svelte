@@ -309,7 +309,10 @@
 				type={numeric || visible ? 'text' : type}
 				bind:this={input}
 				bind:value={() => shown, take}
-				oninputcapture={hear}
+				oninputcapture={(event) => {
+					hear(event);
+					rest.oninputcapture?.(event);
+				}}
 				onbeforeinput={(event) => {
 					ask(event);
 					rest.onbeforeinput?.(event);

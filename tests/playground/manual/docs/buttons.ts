@@ -74,33 +74,12 @@ export const docs: Docs = {
 			]
 		},
 		{
-			id: "floating-action",
+			id: "create-in-the-header",
 			level: 2,
-			title: "Floating action",
+			title: "Create in the header",
 			blocks: [
-				{ type: 'text', text: "Obsoleto: <code>Fab</code> sigue funcionando hasta v0.12.0, que lo quita. Crear va en la cabecera de la pestaña, a la izquierda de la pastilla (<code>t-headpill</code>), o solo si no hay alternativa: en <code>TabScreen</code>, con <code>actions</code>." },
-				{ type: 'demo', id: "create-in-the-header", piece: "PageHead", caption: "Lo que lo reemplaza: crear y buscar en la cabecera." },
-				{ type: 'text', text: "Una primaria en el nivel 2: tapa contenido, así que lleva sombra. Al desplazar se pliega a 56 y deja solo el icono." },
-				{ type: 'demo', id: "floating-action", piece: "Button", screen: 200 },
-			]
-		},
-		{
-			id: "with-a-tab-bar-at-the-top",
-			level: 3,
-			title: "With a tab bar · at the top",
-			blocks: [
-				{ type: 'text', text: "Extendido: dice qué crea." },
-				{ type: 'demo', id: "with-a-tab-bar-at-the-top", piece: "Button", screen: 200 },
-			]
-		},
-		{
-			id: "with-a-tab-bar-scrolled",
-			level: 3,
-			title: "With a tab bar · scrolled",
-			blocks: [
-				{ type: 'text', text: "Plegado a 56 para tapar menos de la lista." },
-				{ type: 'demo', id: "with-a-tab-bar-scrolled", piece: "Button", screen: 200 },
-				{ type: 'rules', items: ["Con barra de pestañas, el FAB va a la derecha y 16 arriba de la barra. Nunca al centro ni encima de la barra, y nunca a su lado.", "Arriba de la lista va extendido, con texto (\"Nuevo elemento\"). Al bajar más de 24 se pliega a 56 y al subir o llegar arriba se extiende, en 200 ms con el token de plegar: el texto se encoge y se desvanece y el botón se cierra hacia su borde derecho, sin saltos. Se oculta mientras se ve la barra de resumen.", "La lista reserva al final el alto de la barra, el FAB y 16, para que el último elemento se pueda tocar.", "Uno por pantalla, solo en pantallas cuyo trabajo principal es crear. Si la pantalla ya tiene un botón principal abajo, no lleva FAB.", "Barra y FAB quedan en nivel 2, separados: la barra lleva a lugares y el FAB actúa en esta pantalla. Una hoja abierta tapa a los dos."] },
+				{ type: 'text', text: "Crear va en la cabecera de la pestaña, a la izquierda de la pastilla (<code>t-headpill</code>), o solo si no hay alternativa: en <code>TabScreen</code>, con <code>actions</code>." },
+				{ type: 'demo', id: "create-in-the-header", piece: "PageHead", caption: "Crear y buscar en la cabecera." },
 			]
 		},
 		{
@@ -158,6 +137,6 @@ export const docs: Docs = {
 			]
 		},
 	],
-	which: { head: ["Need", "Use", "Not"], rows: [["La acción que completa la pantalla", "Primary, una sola por pantalla", "Dos primarias juntas"], ["Una acción de apoyo que se ve sin competir con la principal", "Tonal", "Una segunda primaria"], ["Una salida o alternativa a la principal", "Secondary", "Primary en gris"], ["Una acción menor o repetida en una lista", "Tertiary (Text o icono sin relleno) o Small", "Primary en cada fila"], ["Quitar algo", "Text danger que abre una confirmación; Destructive dentro de ella", "Destructive suelto en la pantalla"], ["Ir a otra página", "Link", "Botón que solo navega"], ["Crear desde una lista larga", "Crear en la cabecera, a la izquierda de la pastilla", "Floating action, obsoleto"], ["La acción principal de una pantalla pública", "Bottom action, fija al pie", "Un botón propio al final del contenido"], ["Agregar a una lista o a un grupo que crece", "Add button, centrado debajo", "Una secundaria a todo el ancho"]] },
-	rules: ["Una pantalla tiene una sola primaria: es su camino principal (One main path).", "La etiqueta es un verbo con lo que hace: Guardar, Crear, Eliminar. Nada de \"Aceptar\" o \"Sí\".", "Un botón nombra solo la acción cuando su título, su sección o su fila ya nombran sobre qué actúa: «Quitar» en una sección de turnos, no «Quitar turno»; «Agregar» en la página de productos, no «Agregar nuevo producto». El nombre que oye un lector de pantalla sí dice sobre qué actúa (<code>aria-label=\"Quitar turno de la mañana\"</code>). Un botón que queda solo, lejos de lo que nombra, sí lo dice en pantalla.", "Al borde de un bloque, lo que se alinea con el borde es la caja del botón, la que pinta al presionarlo o al pasar el puntero, nunca su letra o su ícono: su fondo nunca se sale del bloque. Sí: «Quitar» con su caja en el borde del campo y su letra adentro. No: la letra en el borde y el fondo afuera.", "Dos botones juntos como respuestas de una decisión son el par de decisiones: una secundaria y una primaria, la primaria a la derecha y arriba cuando se apilan.", "Un botón desactivado explica por qué cerca de él; si no se puede explicar, mejor no mostrarlo.", "El botón flotante, obsoleto desde v0.11.0, es el único botón con sombra fuera de una barra: sube porque tapa la lista.", "Un enlace dentro de texto corrido siempre lleva su línea: el acento no llega a 3:1 contra el texto en ningún acento y modo (WCAG 1.4.1). Suelto la omite porque su posición ya dice que es un enlace."]
+	which: { head: ["Need", "Use", "Not"], rows: [["La acción que completa la pantalla", "Primary, una sola por pantalla", "Dos primarias juntas"], ["Una acción de apoyo que se ve sin competir con la principal", "Tonal", "Una segunda primaria"], ["Una salida o alternativa a la principal", "Secondary", "Primary en gris"], ["Una acción menor o repetida en una lista", "Tertiary (Text o icono sin relleno) o Small", "Primary en cada fila"], ["Quitar algo", "Text danger que abre una confirmación; Destructive dentro de ella", "Destructive suelto en la pantalla"], ["Ir a otra página", "Link", "Botón que solo navega"], ["Crear desde una lista larga", "Crear en la cabecera, a la izquierda de la pastilla", "Un botón que flota sobre la lista"], ["La acción principal de una pantalla pública", "Bottom action, fija al pie", "Un botón propio al final del contenido"], ["Agregar a una lista o a un grupo que crece", "Add button, centrado debajo", "Una secundaria a todo el ancho"]] },
+	rules: ["Una pantalla tiene una sola primaria: es su camino principal (One main path).", "La etiqueta es un verbo con lo que hace: Guardar, Crear, Eliminar. Nada de \"Aceptar\" o \"Sí\".", "Un botón nombra solo la acción cuando su título, su sección o su fila ya nombran sobre qué actúa: «Quitar» en una sección de turnos, no «Quitar turno»; «Agregar» en la página de productos, no «Agregar nuevo producto». El nombre que oye un lector de pantalla sí dice sobre qué actúa (<code>aria-label=\"Quitar turno de la mañana\"</code>). Un botón que queda solo, lejos de lo que nombra, sí lo dice en pantalla.", "Al borde de un bloque, lo que se alinea con el borde es la caja del botón, la que pinta al presionarlo o al pasar el puntero, nunca su letra o su ícono: su fondo nunca se sale del bloque. Sí: «Quitar» con su caja en el borde del campo y su letra adentro. No: la letra en el borde y el fondo afuera.", "Dos botones juntos como respuestas de una decisión son el par de decisiones: una secundaria y una primaria, la primaria a la derecha y arriba cuando se apilan.", "Un botón desactivado explica por qué cerca de él; si no se puede explicar, mejor no mostrarlo.", "Crear nunca flota sobre la lista: va en la cabecera de la pestaña.", "Un enlace dentro de texto corrido siempre lleva su línea: el acento no llega a 3:1 contra el texto en ningún acento y modo (WCAG 1.4.1). Suelto la omite porque su posición ya dice que es un enlace."]
 };

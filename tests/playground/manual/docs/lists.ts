@@ -138,7 +138,7 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "La sección abre con su título y, si hace falta, una acción de texto a la derecha." },
 				{ type: 'demo', id: "section-head", piece: "SectionHead" },
-				{ type: 'rules', items: ["El título va en <code>h3</code> cuando abre una parte de la página (28/36) y en <code>h4</code> cuando la cabecera está dentro de una sección (20/28, como el título de <code>t-section</code>). Lo de la derecha queda centrado con el título en los dos."] },
+				{ type: 'rules', items: ["El título va en <code>h3</code> cuando abre una parte de la página (28/36) y en <code>h4</code> cuando la cabecera está dentro de una sección (18/26, como el título de <code>t-section</code>). Lo de la derecha queda centrado con el título en los dos."] },
 			]
 		},
 		{
@@ -151,5 +151,5 @@ export const docs: Docs = {
 			]
 		},
 	],
-	rules: ["Voz o interfaz (07 Typography): el título de una sección o de un grupo va en la letra de títulos. Todo lo que va dentro de la lista, también el nombre de cada elemento, va en la de interfaz: se escanea, no se lee.", "Una fila es nivel 1: no lleva sombra aunque se toque (06 Elevation).", "Toda la fila es el área de toque cuando lleva a otra pantalla; si tiene una acción propia, la acción es un botón de icono plain.", "El chevron solo aparece cuando la fila navega.", "Nunca «Editar» como valor de una fila: la flecha ya dice que se abre.", "Una lista de más de siete elementos parecidos usa filas; menos de siete ajustes, un grupo.", "El asa de ordenar también responde al teclado: flechas arriba y abajo.", "Con un solo elemento no hay asa ni ayuda de arrastre: la fila alinea su texto a 16 como cualquier fila (<code>.d-sort .it.no-grip</code>). Al llegar el segundo, aparecen a la vez las asas de todas las filas y la ayuda."]
+	rules: ["Voz o interfaz (07 Typography): el título de una sección o de un grupo va en la letra de interfaz, en 500. Todo lo que va dentro de la lista, también el nombre de cada elemento, va en la de interfaz: se escanea, no se lee.", "Una fila es nivel 1: no lleva sombra aunque se toque (06 Elevation).", "Toda la fila es el área de toque cuando lleva a otra pantalla; si tiene una acción propia, la acción es un botón de icono plain.", "El chevron solo aparece cuando la fila navega.", "Nunca «Editar» como valor de una fila: la flecha ya dice que se abre.", "Una lista de más de siete elementos parecidos usa filas; menos de siete ajustes, un grupo.", "El asa de ordenar también responde al teclado: flechas arriba y abajo.", "Con un solo elemento no hay asa ni ayuda de arrastre: la fila alinea su texto a 16 como cualquier fila (<code>.d-sort .it.no-grip</code>). Al llegar el segundo, aparecen a la vez las asas de todas las filas y la ayuda."]
 };

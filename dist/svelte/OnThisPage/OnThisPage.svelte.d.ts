@@ -6,6 +6,7 @@ export interface PageSection {
     sub?: boolean;
 }
 import '../shared/hold.js';
+import { type Breadcrumb } from '../Breadcrumbs/Breadcrumbs.svelte';
 interface Props {
     sections: PageSection[];
     /** "En esta página": the heading of the rail, the name of the nav, the line of the row and the title of the sheet. */
@@ -18,7 +19,11 @@ interface Props {
     progress?: boolean;
     /** A phone: a row of pills that stays at the top of the page, marks the section on screen and takes the page to the one tapped. A section inside another one has no pill of its own. */
     pills?: boolean;
-    /** The crumbs of the page ("Foundations / Radius"): the bar says them before the position once the title of the page has gone under the top bar. */
+    /** Every level of the product down to this page, which is the last one: the bar says them before the position once the title of the page has gone under the top bar, as links from 1024 and as text on a phone. */
+    breadcrumbs?: Breadcrumb[];
+    /** The name of that route for a screen reader: "Dónde estás". It goes with `breadcrumbs`. */
+    breadcrumbsLabel?: string;
+    /** Deprecated: use `breadcrumbs`. The crumbs of the page as one text ("Foundations / Radius"). */
     where?: string;
     /** The `id` of the title of the page, whose leaving brings the crumbs. */
     title?: string;
