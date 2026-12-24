@@ -56,6 +56,33 @@ describe('TimePicker on a tablet and a computer', () => {
 		}
 	});
 
+	it('changes its field and its value with every move of a column, and stops in a whole row', async () => {
+		const page = await openFixture('TimePickerFixture', { width: 768, height: 1024, touch: true });
+		try {
+			await page.raw.tap(field);
+			await shown(page);
+			await chosen(page);
+			await page.raw.evaluate(() => {
+				const seen: string[][] = ((window as unknown as { seen: string[][] }).seen = []);
+				const lists = [...document.querySelectorAll('.t-times-list')];
+				const band = () => lists.map((list) => list.querySelectorAll('.t-times-rows > *')[Math.round(list.scrollTop / 44)].textContent).join(':');
+				const read = () => seen.push([band(), document.querySelector<HTMLInputElement>('input[role="combobox"]')!.value, document.querySelector('#value')!.textContent!]);
+				for (const list of lists) list.addEventListener('scroll', () => queueMicrotask(read));
+			});
+			await slide(page, hour, 150);
+			await chosen(page);
+			await slide(page, minute, -150);
+			const last = await chosen(page);
+			const seen = await page.raw.evaluate(() => (window as unknown as { seen: string[][] }).seen);
+			expect(new Set(seen.map(([band]) => band)).size).toBeGreaterThan(4);
+			for (const [band, text, value] of seen) expect([text, value]).toEqual([band, band]);
+			expect([await page.raw.inputValue(field), await page.raw.textContent('#value')]).toEqual([last, last]);
+			for (const column of [hour, minute]) expect(await page.raw.locator(column).evaluate((list) => list.scrollTop % 44)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('stays empty with its columns open, at the time it is, until one is chosen', async () => {
 		const page = await openFixture('TimePickerFixture', { width: 1280, height: 800, props: { value: '', step: '30' } });
 		try {
