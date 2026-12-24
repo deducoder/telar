@@ -7,6 +7,7 @@
 	import { flushSync } from 'svelte';
 	import '../shared/hold.js';
 	import { FIRST, LAST, addDays, addMonths, firstOfMonth, isWithin, monthOf, readDay, today, weekday, weeksOf, within, writer, yearOf, type Day } from '../shared/dates';
+	import { milliseconds, token } from '../shared/motion';
 
 	interface Props {
 		/** The day that is chosen, as `YYYY-MM-DD`. */
@@ -41,58 +42,115 @@
 		view: 'days' | 'years' | 'months';
 		at: Day;
 	}
+	/** What was asked for; it is seen once what was there has left. */
+	let wanted = $state.raw<Seen>({ view: 'days', at: today() });
 	let seen = $state.raw<Seen>({ view: 'days', at: today() });
 	/** The day it was at when the title opened the years: the title again goes back to it. */
 	let from = $state.raw<Day>(today());
 
 	/** Goes to the month of the chosen day, or to the one of today. */
 	export function start() {
+		stop();
 		now = today();
-		seen = { view: 'days', at: within(chosen ?? now, first, last) };
+		wanted = seen = { view: 'days', at: within(chosen ?? now, first, last) };
 	}
-	start();
 
 	let body = $state<HTMLElement>();
+	let heading = $state<HTMLElement>();
 	/** Takes the focus to where it is: a day, a year or a month. */
 	export function focus() {
 		body?.querySelector<HTMLElement>('button[tabindex="0"]')?.focus();
 	}
 
-	function go(next: Seen) {
+	const YEARS = 20;
+	const pageOf = (day: Day) => Math.floor(yearOf(day) / YEARS) * YEARS;
+
+	let step = 0;
+	let moving: Animation[] = [];
+	let leaving = false;
+	/** Leaves what moves where it is going. Says whether something was moving. */
+	function stop(): boolean {
+		const was = moving.length > 0;
+		step++;
+		for (const one of moving) one.cancel();
+		moving = [];
+		leaving = false;
+		return was;
+	}
+	$effect(() => () => void stop());
+
+	/** Draws what was asked for. */
+	function settle() {
 		const inside = body?.contains(document.activeElement);
-		seen = next;
+		seen = wanted;
 		flushSync();
 		// What had the focus may be gone
 		if (inside) focus();
 	}
 
-	const YEARS = 20;
-	const pageOf = (day: Day) => Math.floor(yearOf(day) / YEARS) * YEARS;
+	/**
+	 * Goes to another view as a sheet goes to a section: its title and its content leave together to one side, and the new ones come
+	 * from the other. `side` is 1 when it goes on and -1 when it goes back. Asked again on the way, it goes at once to the last one.
+	 */
+	function go(next: Seen, side: 1 | -1) {
+		const turns = next.view !== wanted.view;
+		wanted = next;
+		if (!turns) return void (leaving || settle());
+		const was = stop();
+		if (!body?.animate || !heading) return settle();
+		const [content, name] = [body, heading];
+		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		const reach = parseFloat(token(content, '--move-reveal')) || 0;
+		const out = calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-reach * side}px)` }];
+		const come = calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateX(${reach * side}px)` }, { opacity: 1, transform: 'none' }];
+		const mine = step;
+		const after = (then: () => void) =>
+			void Promise.all(moving.map((one) => one.finished)).then(
+				() => mine === step && then(),
+				() => {}
+			);
+		const arrive = () => {
+			const gone = moving;
+			leaving = false;
+			settle();
+			for (const one of gone) one.cancel();
+			const timing = { duration: milliseconds(token(content, '--motion-base')), easing: token(content, '--ease-out') };
+			moving = [content.animate(come, timing), name.animate(come, timing)];
+			after(() => (moving = []));
+		};
+		if (was) return arrive();
+		leaving = true;
+		const timing = { duration: milliseconds(token(content, '--motion-fast')), easing: token(content, '--ease-in'), fill: 'forwards' as const };
+		moving = [content.animate(out, timing), name.animate(out, timing)];
+		after(arrive);
+	}
+
 	/** The same day of another month, or the nearest one that can be chosen. */
-	const near = (months: number) => within(addMonths(seen.at, months), first, last);
+	const near = (months: number) => within(addMonths(wanted.at, months), first, last);
 
 	function turn() {
-		if (seen.view !== 'days') return go({ view: 'days', at: from });
-		from = seen.at;
-		go({ view: 'years', at: seen.at });
+		if (wanted.view !== 'days') return go({ view: 'days', at: from }, -1);
+		from = wanted.at;
+		go({ view: 'years', at: wanted.at }, 1);
 	}
 
 	const STEPS: Record<Seen['view'], { step: Step; months: number }> = { days: { step: 'month', months: 1 }, months: { step: 'year', months: 12 }, years: { step: 'years', months: YEARS * 12 } };
-	const step = $derived(STEPS[seen.view].step);
+	const unit = $derived(STEPS[wanted.view].step);
 	/** Whether there is a day to choose before or after what is seen. */
 	const more = $derived.by(() => {
-		if (seen.view === 'days') return { before: first < firstOfMonth(seen.at), after: last.slice(0, 7) > seen.at.slice(0, 7) };
-		if (seen.view === 'months') return { before: yearOf(first) < yearOf(seen.at), after: yearOf(last) > yearOf(seen.at) };
-		return { before: pageOf(first) < pageOf(seen.at), after: pageOf(last) > pageOf(seen.at) };
+		const { view, at } = wanted;
+		if (view === 'days') return { before: first < firstOfMonth(at), after: last.slice(0, 7) > at.slice(0, 7) };
+		if (view === 'months') return { before: yearOf(first) < yearOf(at), after: yearOf(last) > yearOf(at) };
+		return { before: pageOf(first) < pageOf(at), after: pageOf(last) > pageOf(at) };
 	});
 	function move(side: 1 | -1) {
-		if (side < 0 ? more.before : more.after) go({ view: seen.view, at: near(side * STEPS[seen.view].months) });
+		if (side < 0 ? more.before : more.after) go({ view: wanted.view, at: near(side * STEPS[wanted.view].months) }, side);
 	}
 
 	/** The keys of a grid: the arrows go by one and by row, Home and End to the ends of the row, and Page Up and Page Down do what the arrows of the title do. */
 	function onkeydown(event: KeyboardEvent) {
 		if (event.ctrlKey || event.metaKey || event.altKey) return;
-		const { view, at } = seen;
+		const { view, at } = wanted;
 		const wide = view === 'days' ? 7 : view === 'years' ? 4 : 3;
 		const column = view === 'days' ? weekday(at) : view === 'years' ? (yearOf(at) - pageOf(at)) % wide : monthOf(at) % wide;
 		const ones: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -wide, ArrowDown: wide, Home: -column, End: wide - 1 - column };
@@ -102,8 +160,10 @@
 		else if (event.key in pages) next = near(pages[event.key] * (view === 'days' && event.shiftKey ? 12 : STEPS[view].months));
 		else return;
 		event.preventDefault();
-		if (next !== at) go({ view, at: next });
+		if (next !== at) go({ view, at: next }, next > at ? 1 : -1);
 	}
+
+	start();
 
 	const capital = (text: string) => text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 	const month = $derived(writer(locale, { month: 'long' }));
@@ -136,6 +196,11 @@
 			return { text: capital(month(day)), away: i - monthOf(at), off: day < firstOfMonth(first) || day > last, on: i === monthOf(from), now: day === firstOfMonth(now) };
 		})
 	);
+	function choose(one: Choice, view: Seen['view']) {
+		// Touched twice: the first touch already took it
+		if (leaving) return;
+		go({ view, at: near(one.away) }, view === 'days' ? -1 : 1);
+	}
 	const rows = (all: Choice[], wide: number) => Array.from({ length: all.length / wide }, (_, i) => all.slice(i * wide, (i + 1) * wide));
 </script>
 
@@ -157,7 +222,7 @@
 							tabindex={one.away === 0 ? 0 : -1}
 							aria-current={one.now ? 'date' : undefined}
 							aria-disabled={one.off ? 'true' : undefined}
-							onclick={() => one.off || go({ view: next, at: near(one.away) })}><span>{one.text}</span></button
+							onclick={() => one.off || choose(one, next)}><span>{one.text}</span></button
 						>
 					</div>
 				{/each}
@@ -167,11 +232,11 @@
 {/snippet}
 
 <div class="t-cal-head">
-	{@render arrow(more.before, prevLabel(step), LEFT, -1)}
-	<button type="button" class="t-cal-title" aria-expanded={seen.view !== 'days'} aria-label={seen.view === 'days' ? `${title}, ${yearsLabel}` : undefined} onclick={turn}>
-		<span class="t-cal-name"><span aria-live="polite">{title}</span><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={DOWN} /></svg></span>
+	{@render arrow(more.before, prevLabel(unit), LEFT, -1)}
+	<button type="button" class="t-cal-title" aria-expanded={wanted.view !== 'days'} aria-label={seen.view === 'days' ? `${title}, ${yearsLabel}` : undefined} onclick={turn}>
+		<span class="t-cal-name" bind:this={heading}><span aria-live="polite">{title}</span><svg class={['t-ico', seen.view !== 'days' && 'is-up']} viewBox="0 -960 960 960" aria-hidden="true"><path d={DOWN} /></svg></span>
 	</button>
-	{@render arrow(more.after, nextLabel(step), RIGHT, 1)}
+	{@render arrow(more.after, nextLabel(unit), RIGHT, 1)}
 </div>
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="t-cal-body" bind:this={body} {onkeydown}>
@@ -184,24 +249,27 @@
 			<div class="t-cal-week" role="row">
 				{#each weeks[0] as day (day)}<span role="columnheader" aria-label={long(day)}>{capital([...short(day)].slice(0, 2).join(''))}</span>{/each}
 			</div>
-			{#each weeks as week (week[0])}
-				<div role="row">
-					{#each week as day (day)}
-						<div role="gridcell" aria-selected={day === chosen}>
-							<button
-								type="button"
-								class={[monthOf(day) !== monthOf(at) && 'is-out', day === chosen && 'is-on']}
-								tabindex={day === at ? 0 : -1}
-								data-day={day}
-								aria-current={day === now ? 'date' : undefined}
-								aria-disabled={isWithin(day, first, last) ? undefined : 'true'}
-								aria-label={full(day)}
-								onclick={() => isWithin(day, first, last) && onpick?.(day)}><span>{Number(day.slice(8))}</span></button
-							>
-						</div>
-					{/each}
-				</div>
-			{/each}
+			<!-- Every month is drawn anew: a week that both have would go from gray to black before the eyes -->
+			{#key at.slice(0, 7)}
+				{#each weeks as week (week[0])}
+					<div role="row">
+						{#each week as day (day)}
+							<div role="gridcell" aria-selected={day === chosen}>
+								<button
+									type="button"
+									class={[monthOf(day) !== monthOf(at) && 'is-out', day === chosen && 'is-on']}
+									tabindex={day === at ? 0 : -1}
+									data-day={day}
+									aria-current={day === now ? 'date' : undefined}
+									aria-disabled={isWithin(day, first, last) ? undefined : 'true'}
+									aria-label={full(day)}
+									onclick={() => isWithin(day, first, last) && onpick?.(day)}><span>{Number(day.slice(8))}</span></button
+								>
+							</div>
+						{/each}
+					</div>
+				{/each}
+			{/key}
 		</div>
 	{/if}
 </div>

@@ -23,6 +23,7 @@ Base de los campos de fecha: un mes con su título, sus flechas y sus días. La 
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/motion`: lee de los tokens cuánto dura y hacia dónde va un cambio
 - `shared/dates`: cuenta días y meses sobre el texto `YYYY-MM-DD` y los escribe en un idioma
 
 ## Tests
@@ -31,3 +32,4 @@ Base de los campos de fecha: un mes con su título, sus flechas y sus días. La 
 |---|---|
 | `tests/Calendar.svelte.test.ts` | las seis semanas de un mes, desde el lunes, cómo se lee cada día cuáles no se pueden elegir, y cómo se llega a otro año desde el título y con las flechas, y cómo se mueve el foco con el teclado (jsdom) |
 | `tests/Calendar.browser.test.ts` | el gris de los días del mes de al lado y las medidas |
+| `tests/Calendar.motion.browser.test.ts` | cómo cambian juntos el título y el contenido entre días, años y meses |

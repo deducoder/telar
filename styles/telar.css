@@ -1493,7 +1493,7 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-cal-title:is(:focus-visible,.is-focus){outline:1.5px solid var(--accent);outline-offset:-2px}
 .t-cal-name{display:inline-flex;align-items:center;gap:2px}
 .t-cal-name>.t-ico{width:20px;height:20px;color:var(--text-muted)}
-.t-cal-title[aria-expanded="true"] .t-ico{rotate:180deg}
+.t-cal-name>.t-ico.is-up{rotate:180deg}
 @media (prefers-reduced-motion:reduce){.t-cal-title:is(:active,.is-active){scale:none}}
 .t-cal-body{height:316px}
 .t-cal-days>[role="row"]{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
