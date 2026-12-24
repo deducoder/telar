@@ -2,7 +2,7 @@
 	import '../shared/hold.js';
 	import { tick } from 'svelte';
 	import { highlight } from './code-highlight';
-	import { copyText } from './clipboard';
+	import { copyText } from '../shared/clipboard';
 
 	type Version = 'svelte' | 'html';
 

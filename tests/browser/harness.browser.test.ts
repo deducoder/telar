@@ -156,11 +156,11 @@ describe('the engines of the harness', () => {
 
 describe('the families of a page the harness hands over', () => {
 	it('have arrived and been heard by the pieces that measure their own text', async () => {
-		// The Fab folds by its own width, which it hears from a ResizeObserver: that runs in the frame that draws the new face,
-		// after `document.fonts.ready`
-		const page = await openFixture('FabFixture');
+		// A Field gives its input the room of its unit by the width of that text, which it hears from a ResizeObserver: that runs
+		// in the frame that draws the new face, after `document.fonts.ready`
+		const page = await openFixture('FieldFixture');
 		try {
-			// The files of the families are held back until the button has measured itself with the fallback face
+			// The files of the families are held back until the field has measured its unit with the fallback face
 			let release = () => {};
 			const held = new Promise<void>((resolve) => (release = resolve));
 			await page.raw.route(/fonts\.gstatic\.com/, async (route) => {
@@ -171,19 +171,19 @@ describe('the families of a page the harness hands over', () => {
 			await page.raw.waitForSelector('html[data-ready="1"]');
 			const measure = () =>
 				page.evaluate(() => {
-					const fab = document.querySelector<HTMLElement>('.t-fab')!;
-					return { width: fab.offsetWidth, fold: fab.style.getPropertyValue('--t-fold') };
+					const unit = document.querySelector<HTMLElement>('#transfer .suf')!;
+					return { width: unit.offsetWidth, room: unit.parentElement!.style.getPropertyValue('--suf') };
 				});
 			await page.raw.waitForFunction(() => {
-				const fab = document.querySelector<HTMLElement>('.t-fab')!;
-				return document.fonts.status === 'loading' && fab.style.getPropertyValue('--t-fold') === `${fab.offsetWidth - 73}px`;
+				const unit = document.querySelector<HTMLElement>('#transfer .suf')!;
+				return document.fonts.status === 'loading' && unit.parentElement!.style.getPropertyValue('--suf') === `${unit.offsetWidth}px`;
 			});
 			const fallback = await measure();
 			release();
 			await page.fontsDrawn();
 			const drawn = await measure();
 			expect(drawn.width).not.toBe(fallback.width);
-			expect(drawn.fold).toBe(`${drawn.width - 73}px`);
+			expect(drawn.room).toBe(`${drawn.width}px`);
 		} finally {
 			await page.close();
 		}

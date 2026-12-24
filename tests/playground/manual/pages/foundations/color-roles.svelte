@@ -24,7 +24,7 @@
 	const uses: Record<string, string> = {
 		surface: 'Fondo de pantalla, de página y de hojas. Nivel 0.',
 		'surface-alt': 'Filas, tarjetas, grupos y rieles: lo que se desplaza con la página. Nivel 1, sin sombra. Los controles encima de ella son un velo, no este color.',
-		'surface-raised': 'Lo que tapa contenido, con --elevation: barra de pestañas, cabecera flotante, menú, diálogo, botón flotante, botón sobre una imagen. Nivel 2. Una tarjeta en una lista no sube: es surface-alt.',
+		'surface-raised': 'Lo que tapa contenido, con --elevation: barra de pestañas, cabecera flotante, menú, diálogo, regresar flotante, botón sobre una imagen. Nivel 2. Una tarjeta en una lista no sube: es surface-alt.',
 		'surface-inset': 'Relleno dentro de algo elevado: botón de icono, pastilla, campo. Un paso hacia el fondo. Nunca el mismo tono que su contenedor.',
 		text: 'Texto principal y títulos.',
 		'text-muted': 'Texto secundario, notas, ayuda, iconos de apoyo. No se aclara más.',

@@ -32,8 +32,8 @@
 	};
 	const uses: Record<string, string> = {
 		'screen-title': 'Título de pantalla.',
-		'section-title': 'Título de hoja, aviso y sección.',
-		'group-title': 'Título de grupo dentro de una sección.',
+		'section-title': 'Título de hoja, de diálogo y de pantalla vacía.',
+		'group-title': 'Título de sección y de grupo de opciones.',
 		text: 'Texto, campos y botones.',
 		'text-small': 'Avisos, pastillas, filas secundarias.',
 		label: 'Etiqueta de campo.',
@@ -51,7 +51,7 @@
 		code: 'Bloques y fragmentos de código.'
 	};
 	const heads: Record<string, { title: string; lede: string }> = {
-		interface: { title: 'Interface scale', lede: 'Títulos en --font-title, todo lo demás en --font-text.' },
+		interface: { title: 'Interface scale', lede: 'El título de la vista en --font-title, todo lo demás en --font-text.' },
 		editorial: { title: 'Editorial scale', lede: 'Un solo peso, Regular, todo en serif. Entre paréntesis, el tamaño en móvil.' },
 		data: { title: 'Data', lede: '' }
 	};
@@ -59,7 +59,7 @@
 	const all = scales(tokens).flatMap((scale) => scale.styles);
 </script>
 
-<FoundationPage lede="Dos escalas. La de interfaz es la de todos los productos. La editorial es para páginas de lectura y sitios. La jerarquía la da el tamaño, no el peso.">
+<FoundationPage lede="Dos escalas. La de interfaz es la de todos los productos. La editorial es para páginas de lectura y sitios. La jerarquía la da el tamaño; los títulos de adentro se distinguen además con peso 500.">
 	{#each scales(tokens) as scale (scale.name)}
 		<section>
 			<h2>{heads[scale.name].title}</h2>

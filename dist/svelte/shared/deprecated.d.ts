@@ -16,5 +16,7 @@ export declare const mode: {
 };
 /** Warns, once and only in development, that a prop is deprecated. The component keeps working with the old name. */
 export declare function deprecated({ component, name, replacement, note, removedIn }: Deprecation): void;
-/** Lets a prop warn again: for the tests, which share one page. */
+/** Warns, once and only in development, that a component was given something it cannot use: `Card: …`. */
+export declare function warnOnce(component: string, what: string): void;
+/** Lets everything warn again: for the tests, which share one page. */
 export declare const forgetDeprecations: () => void;

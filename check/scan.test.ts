@@ -394,3 +394,21 @@ describe('telar-check finds the pieces that Choice replaces, deprecated in v0.15
 		expect(await found({ 'src/a.svelte': page }, { ...telar, internal: [] })).toEqual([`src/a.svelte:2 MultiChoice ${why}`, `src/a.svelte:3 OneChoice ${why}`, `src/a.svelte:6 OptionGroup.kind.rows ${why}`]);
 	});
 });
+
+describe('telar-check finds the floating button, removed in v0.15.0', () => {
+	it('lists each file that imports it or writes one of its classes, with its line', async () => {
+		const telar = loadNames(join(import.meta.dirname, '..'));
+		expect(
+			await found(
+				{
+					'src/list.svelte': "<script>\n\timport Fab from 'telar/components/Fab.svelte';\n</script>\n<Fab label=\"Crear\" icon=\"M0 0\" />\n",
+					'src/own.svelte': '<button class="t-btn t-fab">Crear</button>\n'
+				},
+				{ ...telar, internal: [] }
+			)
+		).toEqual([
+			'src/list.svelte:2 Fab is removed in v0.15.0: use TabScreen with actions: create lives in the header',
+			'src/own.svelte:1 t-fab is removed in v0.15.0: use TabScreen with actions: create lives in the header'
+		]);
+	});
+});

@@ -25,5 +25,13 @@ export function deprecated({ component, name, replacement, note, removedIn }: De
 	console.warn(`${component}: \`${name}\` is deprecated, use \`${replacement}\`${note ? `: ${note}` : ''}; it is removed in v${removedIn}.`);
 }
 
-/** Lets a prop warn again: for the tests, which share one page. */
+/** Warns, once and only in development, that a component was given something it cannot use: `Card: …`. */
+export function warnOnce(component: string, what: string): void {
+	const text = `${component}: ${what}`;
+	if (!mode.development || told.has(text)) return;
+	told.add(text);
+	console.warn(text);
+}
+
+/** Lets everything warn again: for the tests, which share one page. */
 export const forgetDeprecations = (): void => told.clear();

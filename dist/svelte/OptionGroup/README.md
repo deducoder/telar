@@ -25,6 +25,7 @@ Cada opción de `options` lleva `value`, `label` y, si aplica, `disabled`; `colo
 - `Layer`: si el foco llegó con el teclado, para dibujar el anillo en el segmento al que llevan las flechas también en Safari
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/deprecated`: el aviso de que `rows` se quita
+- `shared/travel`: hacia dónde viaja la marca, para que su borde de adelante salga primero
 
 ## Tests
 
