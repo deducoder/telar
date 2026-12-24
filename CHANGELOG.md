@@ -118,6 +118,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: no llevaban ninguno.
   - Después: está desde el principio, vacío mientras no hay nada que decir, para que un lector de pantalla oiga la respuesta.
   - Revisa: tus pruebas con `getByRole('status')`, que ahora pueden hallar más de uno.
+- `TextArea` llama el `oninput` del producto.
+  - Antes: la pieza ponía el suyo, el que ajusta el alto, en lugar del del producto, que nunca se llamaba.
+  - Después: al escribir se llama el del producto, y el alto se sigue ajustando.
+  - Revisa: un `oninput` que ya le pasabas a `TextArea` y no hacía nada; ahora corre.
 
 ### Breaking
 
