@@ -39,7 +39,7 @@ Un arrastre de un dedo solo mueve lo que se desplaza dentro de una capa abierta 
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/motion`: lee las duraciones y los tokens de movimiento
-- `shared/focusable`: el selector de lo que se alcanza con el teclado
+- `shared/focusable`: lo que se alcanza con el teclado dentro de la capa
 
 ## Tests
 

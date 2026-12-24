@@ -19,7 +19,8 @@ El menú de Telar que se abre al mantener con el dedo un enlace que sale de la a
 - `hold-menu`: decide qué enlace sale de la app, qué se copia de él y cuánto se mantiene el dedo antes de abrir el menú
 - `shared/clipboard`: copia un texto con el portapapeles y, si el navegador no lo deja, con el comando viejo
 - `shared/floor`: mide el lugar que queda bajo la pieza hasta la primera barra fija de la pantalla
-- `shared/menu`: mueve el foco entre las opciones con las flechas, Inicio, Fin y la primera letra, y pega el menú al borde derecho de lo que lo abre o al margen izquierdo de la pantalla, igual en los dos menús
+- `shared/anchored`: a qué distancia va el menú, a qué borde de lo que lo abre se pega y cómo se coloca antes de aparecer, igual en los dos menús
+- `shared/menu`: mueve el foco entre las opciones con las flechas, Inicio, Fin y la primera letra, igual en los dos menús
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 
 ## Tests
