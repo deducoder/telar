@@ -376,6 +376,29 @@ describe('the Tab screen page of the manual', () => {
 	}, 60000);
 });
 
+describe('the screen with no tabs on the Tab screen page of the manual', () => {
+	it('shows it with and without tabs, the one without ending 24 above its summary bar, and says what changes', async () => {
+		const page = await openManual('components/tab-screen', PHONE);
+		try {
+			expect(await page.raw.locator('[data-demo="tab-screen"] .t-screen > .t-tabbar-wrap').count()).toBe(1);
+			const demo = page.raw.locator('[data-demo="tab-screen-no-tabs"]');
+			expect(await demo.count()).toBe(1);
+			await demo.scrollIntoViewIfNeeded();
+			expect(await demo.locator('.t-screen > .t-screen-body > .t-pagehead--tab').count()).toBe(1);
+			expect(await demo.locator('.t-tabbar-wrap, nav').count()).toBe(0);
+			const clear = await demo.locator('.scroll').evaluate((scroll) => {
+				scroll.scrollTop = scroll.scrollHeight;
+				return Math.round(scroll.querySelector('.t-sumbar-wrap')!.getBoundingClientRect().top - scroll.querySelector('.t-row:last-child')!.getBoundingClientRect().bottom);
+			});
+			expect(clear).toBe(24);
+			const text = await page.raw.locator('#tab-screen').evaluate((heading) => heading.closest('section')?.textContent ?? heading.parentElement!.textContent!);
+			expect(text).toContain('Sin pestañas es la misma pantalla sin la barra de abajo');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
 describe('the Scrolling pills of Selection in the manual', () => {
 	it('shows the row at the start, slid to its end and as a filter under a segmented control, and says when to use it instead of the row that shares the width', async () => {
 		const page = await openManual('components/selection', PHONE);
