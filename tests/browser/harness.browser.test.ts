@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { basename, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, inject, it } from 'vitest';
-import { closeHarness, currentEngine, nativeTouch, openFixture, serverCacheDir } from './harness';
+import { closeHarness, currentEngine, nativeTouch, openFixture, openManual, serverCacheDir } from './harness';
 import { startHarnessServer } from './server';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
@@ -263,6 +263,28 @@ describe('the keyboard the harness simulates', () => {
 			}
 		});
 	}
+});
+
+describe('the files the harness serves', () => {
+	it('come whole and are not kept by the browser, the second time a page is opened too', async () => {
+		const page = await openManual('components/buttons');
+		try {
+			const answers: { path: string; status: number; cache?: string }[] = [];
+			page.raw.on('response', (response) => {
+				const { origin, pathname } = new URL(response.url());
+				if (origin === new URL(inject('harnessUrl')).origin) answers.push({ path: pathname, status: response.status(), cache: response.headers()['cache-control'] });
+			});
+			const address = page.raw.url();
+			for (let time = 0; time < 2; time++) {
+				await page.raw.goto(address);
+				await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached' });
+			}
+			expect(answers.length).toBeGreaterThan(50);
+			expect(answers.filter((one) => one.status !== 200 || one.cache !== 'no-store').slice(0, 5)).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
 });
 
 describe('the vite cache of the harness', () => {
