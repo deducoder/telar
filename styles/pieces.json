@@ -41,6 +41,7 @@
 	"t-card--encino": "public",
 	"t-card--feature": "public",
 	"t-card--fixed": "public",
+	"t-card--open": "public",
 	"t-card--overview": "public",
 	"t-card--photo": "public",
 	"t-card--sell": "public",

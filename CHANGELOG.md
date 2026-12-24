@@ -41,6 +41,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-figs-change`: cómo cambió una cifra de `t-figs`, con palabras y en gris, bajo su valor.
 - `Steps`: en qué paso va un proceso, con el nombre, el detalle y el estado de cada paso (`steps`). El producto elige el estado; el símbolo y el color los pone Telar, y el verde solo sale cuando todos están en `done`. Si un paso falla, lleva un aviso o se detiene, los demás pasan a gris. Con `layout` va en vertical, en horizontal o en compacto, que trae su propia línea de texto.
 - `t-card-body`: el contenido de una tarjeta, entre su cabecera y sus acciones. Va en sans de 16, en el color del texto, con 16 entre un bloque y otro.
+- `t-card--open`: una tarjeta que abre su detalle al tocarla en cualquier parte, sin flecha. El enlace va en su título (`t-card-head h4>a`) y cubre toda la tarjeta; el botón de opciones de su cabecera se toca aparte, en 44.
 
 ### Changed
 
