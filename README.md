@@ -362,6 +362,8 @@ En un teléfono abre el calendario del dispositivo y la fecha se ve con su forma
 
 El nombre del mes lleva a otro año: al tocarlo salen 20 años, al elegir uno sus 12 meses, y al elegir el mes vuelven los días. Tocarlo otra vez regresa a los días sin cambiar nada. Las flechas mueven lo que dice el título: un mes, un año o 20 años; `prevLabel` y `nextLabel` reciben cuál (`month`, `year` o `years`) y dan su nombre. Elegir un año o un mes solo cambia lo que se ve.
 
+Con el teclado, las flechas mueven por día y por semana, Inicio y Fin van a los extremos de la semana, y Re Pág y Av Pág cambian de mes, o de año con Mayúsculas; Enter elige y Escape cierra sin cambiar nada.
+
 Un día fuera de `min` o `max` se ve y no se puede elegir. Si el producto da uno así, o el calendario del dispositivo lo deja elegir, no se cambia: al salir, el campo lo dice como error con el texto de `invalidText`, que recibe la razón (`min` o `max`), y su formulario no se envía.
 
 ### Calendar

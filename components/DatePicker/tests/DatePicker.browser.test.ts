@@ -135,6 +135,26 @@ describe('DatePicker on a tablet and a computer', () => {
 	});
 });
 
+describe('DatePicker with the keyboard', () => {
+	it('opens, moves and chooses, with the ring on the day that has the focus', async () => {
+		const page = await openFixture('DatePickerFixture', { width: 1280, height: 800 });
+		try {
+			await page.raw.waitForSelector('button#day');
+			await page.raw.locator('button#day').focus();
+			await page.raw.keyboard.press('Enter');
+			await shown(page);
+			for (const key of ['ArrowDown', 'ArrowLeft']) await page.raw.keyboard.press(key);
+			expect(await page.raw.evaluate(() => (document.activeElement as HTMLElement).dataset.day)).toBe('2026-12-28');
+			expect((await page.style('[data-day="2026-12-28"] > span', ['outlineStyle'])).outlineStyle).toBe('solid');
+			await page.raw.keyboard.press('Enter');
+			await page.raw.waitForSelector('button#day[aria-expanded="false"]');
+			expect(await page.raw.textContent('#value')).toBe('2026-12-28');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('DatePicker inside a sheet', () => {
 	it('is brought into view, and Escape closes only the calendar', async () => {
 		const page = await openFixture('SheetDateFixture', { width: 768, height: 1024 });

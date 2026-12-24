@@ -15,7 +15,6 @@ export declare const addDays: (day: Day, days: number) => Day;
 export declare function addMonths(day: Day, months: number): Day;
 /** The nearest day between two. */
 export declare const within: (day: Day, first: Day, last: Day) => Day;
-/** Whether a day is between two; the ones after the last year a calendar knows, which take one more digit, are not. */
 export declare const isWithin: (day: Day, first: Day, last: Day) => boolean;
 /** How many days it is from its Monday. */
 export declare const weekday: (day: Day) => number;

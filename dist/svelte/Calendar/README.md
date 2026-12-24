@@ -29,5 +29,5 @@ Base de los campos de fecha: un mes con su título, sus flechas y sus días. La 
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Calendar.svelte.test.ts` | las seis semanas de un mes, desde el lunes, cómo se lee cada día cuáles no se pueden elegir, y cómo se llega a otro año desde el título y con las flechas (jsdom) |
+| `tests/Calendar.svelte.test.ts` | las seis semanas de un mes, desde el lunes, cómo se lee cada día cuáles no se pueden elegir, y cómo se llega a otro año desde el título y con las flechas, y cómo se mueve el foco con el teclado (jsdom) |
 | `tests/Calendar.browser.test.ts` | el gris de los días del mes de al lado y las medidas |

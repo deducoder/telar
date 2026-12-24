@@ -6,7 +6,7 @@
 <script lang="ts">
 	import { flushSync } from 'svelte';
 	import '../shared/hold.js';
-	import { FIRST, LAST, addMonths, firstOfMonth, isWithin, monthOf, readDay, today, weeksOf, within, writer, yearOf, type Day } from '../shared/dates';
+	import { FIRST, LAST, addDays, addMonths, firstOfMonth, isWithin, monthOf, readDay, today, weekday, weeksOf, within, writer, yearOf, type Day } from '../shared/dates';
 
 	interface Props {
 		/** The day that is chosen, as `YYYY-MM-DD`. */
@@ -89,6 +89,22 @@
 		if (side < 0 ? more.before : more.after) go({ view: seen.view, at: near(side * STEPS[seen.view].months) });
 	}
 
+	/** The keys of a grid: the arrows go by one and by row, Home and End to the ends of the row, and Page Up and Page Down do what the arrows of the title do. */
+	function onkeydown(event: KeyboardEvent) {
+		if (event.ctrlKey || event.metaKey || event.altKey) return;
+		const { view, at } = seen;
+		const wide = view === 'days' ? 7 : view === 'years' ? 4 : 3;
+		const column = view === 'days' ? weekday(at) : view === 'years' ? (yearOf(at) - pageOf(at)) % wide : monthOf(at) % wide;
+		const ones: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -wide, ArrowDown: wide, Home: -column, End: wide - 1 - column };
+		const pages: Record<string, number> = { PageUp: -1, PageDown: 1 };
+		let next: Day;
+		if (event.key in ones) next = view === 'days' ? within(addDays(at, ones[event.key]), first, last) : near(ones[event.key] * (view === 'years' ? 12 : 1));
+		else if (event.key in pages) next = near(pages[event.key] * (view === 'days' && event.shiftKey ? 12 : STEPS[view].months));
+		else return;
+		event.preventDefault();
+		if (next !== at) go({ view, at: next });
+	}
+
 	const capital = (text: string) => text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 	const month = $derived(writer(locale, { month: 'long' }));
 	const full = $derived(writer(locale, { dateStyle: 'full' }));
@@ -157,7 +173,8 @@
 	</button>
 	{@render arrow(more.after, nextLabel(step), RIGHT, 1)}
 </div>
-<div class="t-cal-body" bind:this={body}>
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="t-cal-body" bind:this={body} {onkeydown}>
 	{#if seen.view === 'years'}
 		{@render choices(years, 4, title, 'months')}
 	{:else if seen.view === 'months'}

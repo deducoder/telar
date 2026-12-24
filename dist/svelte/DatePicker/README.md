@@ -42,4 +42,4 @@ El campo para elegir un solo día: en un teléfono con el calendario del disposi
 |---|---|
 | `tests/DatePicker.server.test.ts` | lo que dibuja el servidor, que funciona sin JavaScript |
 | `tests/DatePicker.svelte.test.ts` | el nombre, la ayuda, lo opcional y el error, iguales a los de `Field`, y cómo se nombra el botón que abre el calendario y qué pasa al tocar un día, y qué dice cuando no lo puede tomar (jsdom) |
-| `tests/DatePicker.browser.test.ts` | qué calendario abre en cada dispositivo, dónde aparece, también en una hoja, y cómo se cierra; y cuándo su formulario no sale y a qué campo va el foco |
+| `tests/DatePicker.browser.test.ts` | qué calendario abre en cada dispositivo, dónde aparece, también en una hoja, cómo se cierra y cómo se elige con el teclado; y cuándo su formulario no sale y a qué campo va el foco |

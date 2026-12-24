@@ -196,3 +196,59 @@ describe('the arrows of a Calendar', () => {
 		expect([arrow('Antes').getAttribute('aria-disabled'), arrow('Después').getAttribute('aria-disabled')]).toEqual(['true', 'true']);
 	});
 });
+
+describe('the keys of a Calendar', () => {
+	const key = (name: string, more: KeyboardEventInit = {}) => {
+		const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...more });
+		document.activeElement!.dispatchEvent(event);
+		flushSync();
+		return event.defaultPrevented;
+	};
+	const at = () => (document.activeElement as HTMLElement).dataset.day ?? document.activeElement!.textContent;
+	/** Where the focus is after each key. */
+	const walk = (...keys: string[]) => keys.map((one) => (key(one), at()));
+
+	it('move by day and by week with the arrows, and by month with Page Up and Page Down', () => {
+		draw({ value: '2026-12-30' });
+		day('2026-12-30').focus();
+		expect(walk('ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp')).toEqual(['2026-12-31', '2027-01-01', '2026-12-31', '2027-01-07', '2026-12-31']);
+		expect(walk('PageDown', 'PageDown', 'PageUp')).toEqual(['2027-01-31', '2027-02-28', '2027-01-28']);
+		expect(title()).toBe('Enero 2027');
+		expect(days().filter((one) => one.tabIndex === 0)).toEqual([day('2027-01-28')]);
+	});
+
+	it('go to the ends of the week with Home and End, and by year with Shift', () => {
+		draw();
+		day('2026-12-22').focus();
+		expect(walk('Home', 'End')).toEqual(['2026-12-21', '2026-12-27']);
+		key('PageDown', { shiftKey: true });
+		expect(at()).toBe('2027-12-27');
+	});
+
+	it('stop at min and max, and leave alone the keys that are not of the calendar', () => {
+		draw({ min: '2026-12-20', max: '2026-12-24' });
+		day('2026-12-22').focus();
+		expect(walk('ArrowUp', 'ArrowLeft', 'PageDown', 'ArrowRight')).toEqual(['2026-12-20', '2026-12-20', '2026-12-24', '2026-12-24']);
+		for (const one of ['Tab', 'Enter', ' ', 'a']) expect(key(one)).toBe(false);
+		expect(key('ArrowLeft', { altKey: true })).toBe(false);
+	});
+
+	it('move by one and by row in the years and in the months', () => {
+		draw();
+		press(heading());
+		cell('2026').focus();
+		expect(walk('ArrowRight', 'ArrowDown', 'Home', 'End', 'PageDown')).toEqual(['2027', '2031', '2028', '2031', '2051']);
+		expect(title()).toBe('2040 – 2059');
+		press(cell('2050'));
+		expect(at()).toBe('Diciembre');
+		expect(walk('ArrowUp', 'Home', 'End', 'ArrowLeft')).toEqual(['Septiembre', 'Julio', 'Septiembre', 'Agosto']);
+		expect(walk('PageUp')).toEqual(['Agosto']);
+		expect(title()).toBe('2049');
+	});
+
+	it('do not go past the last year there is', () => {
+		draw({ value: '9999-12-31' });
+		day('9999-12-31').focus();
+		expect(walk('ArrowRight', 'PageDown', 'ArrowLeft')).toEqual(['9999-12-31', '9999-12-31', '9999-12-30']);
+	});
+});
