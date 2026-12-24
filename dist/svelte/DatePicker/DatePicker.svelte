@@ -210,7 +210,7 @@
 				<input
 					bind:this={input}
 					id={own ? undefined : id}
-					class={['t-input', own && 't-date-native', said === 'error' && !own && 'is-error']}
+					class={['t-input', own && 't-picker-native', said === 'error' && !own && 'is-error']}
 					type="date"
 					{name}
 					{form}

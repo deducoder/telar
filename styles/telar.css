@@ -1679,7 +1679,8 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-date.is-empty{color:var(--text-muted)}
 .t-date[aria-expanded="true"]:not(.is-error){border-color:var(--accent)}
 .t-date:disabled{cursor:default}
-.t-date-native{position:absolute;inset:0;opacity:0;pointer-events:none}
+/* The field of the browser under what a picker draws in its place */
+.t-picker-native{position:absolute;inset:0;opacity:0;pointer-events:none}
 /* Calendar: a panel over the content with its month, which always measures the same: 44 of its head and the 316 of its six weeks.
    The day is touched in all its place, and what is drawn inside is a circle of 40 */
 .t-cal{box-sizing:border-box;width:min(340px,calc(100vw - 32px));padding:8px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface-raised);box-shadow:var(--elevation);color:var(--text);overflow:hidden}
