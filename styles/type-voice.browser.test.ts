@@ -1,0 +1,43 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openFixture, behaviorThemes, type FixturePage } from '../tests/browser/harness';
+
+afterAll(closeHarness);
+
+/** The voice each element is set in: which of the two font variables its first family is, its weight and its size over its line. */
+const voices = (page: FixturePage, ids: string[]) =>
+	page.raw.evaluate((list) => {
+		const first = (stack: string) => stack.split(',')[0].trim().replace(/^["']|["']$/g, '');
+		const root = getComputedStyle(document.querySelector('.telar')!);
+		const [title, text] = ['--font-title', '--font-text'].map((name) => first(root.getPropertyValue(name)));
+		return Object.fromEntries(
+			list.map((id) => {
+				const style = getComputedStyle(document.getElementById(id)!);
+				const family = first(style.fontFamily);
+				return [id, `${family === title ? 'title' : family === text ? 'text' : family} ${style.fontWeight} ${style.fontSize}/${style.lineHeight}`];
+			})
+		);
+	}, ids);
+
+const all = (ids: string[], voice: string) => Object.fromEntries(ids.map((id) => [id, voice]));
+
+for (const theme of behaviorThemes) {
+	describe(`the voice of each text (${theme})`, () => {
+		const read = async (ids: string[]) => {
+			const page = await openFixture('TypeVoiceFixture', { theme, width: 390, height: 900 });
+			try {
+				return await voices(page, ids);
+			} finally {
+				await page.close();
+			}
+		};
+
+		it('sets the title of a screen, a sheet, a dialog and an empty screen in the voice of titles', async () => {
+			const titles = ['pagehead', 'apphead', 'deskhead', 'sechead-view', 'sheet', 'sidepanel', 'dialog', 'empty', 'statehead', 'flowhead'];
+			for (const [id, voice] of Object.entries(await read(titles))) expect(voice, id).toMatch(/^title 400 /);
+		});
+
+		it('sets the name of the brand in the voice of titles, also where it is a link', async () => {
+			for (const [id, voice] of Object.entries(await read(['ident', 'topbar', 'sidenav', 'footbrand']))) expect(voice, id).toMatch(/^title 400 /);
+		});
+	});
+}
