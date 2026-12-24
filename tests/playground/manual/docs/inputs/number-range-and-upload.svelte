@@ -1,22 +1,10 @@
+<script lang="ts">
+	import Stepper from '../../../../../components/Stepper/Stepper.svelte';
+</script>
+
 <div style="display:flex;flex-direction:column;gap:20px">
-	<div class="t-field">
-		<label class="t-label">Cantidad</label>
-		<div style="display:flex;align-items:center">
-			<div class="t-stepper">
-				<button aria-label="Menos">
-					<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true">
-						<path d="M200-440v-80h560v80H200Z" />
-					</svg>
-				</button>
-				<output>2</output>
-				<button aria-label="Más">
-					<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true">
-						<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" />
-					</svg>
-				</button>
-			</div>
-		</div>
-	</div>
+	<Stepper value={2} min={1} max={10} label="Cantidad" help="Las que quieras llevar." rangeText="De 1 a 10." decreaseLabel="Menos" increaseLabel="Más" />
+	<Stepper value={6} min={1} max={10} label="Personas" error="Solo quedan 4 lugares." decreaseLabel="Menos" increaseLabel="Más" />
 	<div class="t-field">
 		<label class="t-label">Horario</label>
 		<div class="t-range">

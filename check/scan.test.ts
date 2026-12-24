@@ -187,6 +187,23 @@ describe('telar-check finds fields inside a group', () => {
 		expect(await found({ 'a.svelte': page }, none)).toEqual([`a.svelte:5 PasswordField ${GROUPED}`, `a.svelte:6 t-field ${GROUPED}`, `a.svelte:8 t-field ${GROUPED}`]);
 	});
 
+	it('takes the components that draw their own field, and a TextArea only with its name', async () => {
+		const page = [
+			'<script>',
+			"	import Field from 'telar/components/Field.svelte';",
+			"	import CodeInput from 'telar/components/CodeInput.svelte';",
+			"	import TextArea from 'telar/components/TextArea.svelte';",
+			'</script>',
+			'<div class="t-group">',
+			'	<Field label="Nombre" />',
+			'	<CodeInput label="Código" />',
+			'	<TextArea label="Notas" />',
+			'	<TextArea aria-label="Notas" />',
+			'</div>'
+		].join('\n');
+		expect(await found({ 'a.svelte': page }, none)).toEqual([`a.svelte:7 Field ${GROUPED}`, `a.svelte:8 CodeInput ${GROUPED}`, `a.svelte:9 TextArea ${GROUPED}`]);
+	});
+
 	it('does not call unreadable a file with a group that Svelte cannot read when it looks for no prop, and checks the rest of it', async () => {
 		const dir = product({
 			'a.html': '<div class="t-group">\n\t<div class="t-field">{{ user.name }}</div>\n\t<button class="t-old" onclick="f({a:1})">Ir</button>\n</div>\n',
@@ -323,5 +340,22 @@ describe('telar-check finds the names that the tones of a notice and a toast had
 		const { uses, unreadable } = await scan([dir], await telar());
 		expect(uses).toEqual([]);
 		expect(unreadable.map((one) => one.file.slice(dir.length + 1))).toEqual(['src/a.ts']);
+	});
+});
+
+describe('telar-check finds a component that is going, deprecated in v0.15.0', () => {
+	it('lists each file that imports it, of Svelte or of code, with its line and what replaces it', async () => {
+		const telar = loadNames(join(import.meta.dirname, '..'));
+		expect(telar.gone.find((one) => one.name.startsWith('PasswordField'))).toEqual({ name: 'PasswordField', replacedBy: 'Field', removedIn: '0.16.0', state: 'deprecated' });
+		expect(
+			await found(
+				{
+					'src/login.svelte': "<script>\n\timport PasswordField from 'telar/components/PasswordField.svelte';\n</script>\n<PasswordField showLabel=\"Mostrar\" hideLabel=\"Ocultar\" />\n",
+					'src/lazy.ts': "const field = () => import('telar/components/PasswordField.svelte');\n",
+					'src/own.svelte': "<script>\n\timport PasswordField from '$lib/PasswordField.svelte';\n</script>\n<PasswordField />\n"
+				},
+				{ ...telar, internal: [] }
+			)
+		).toEqual(['src/lazy.ts:1 PasswordField is deprecated and removed in v0.16.0: use Field', 'src/login.svelte:2 PasswordField is deprecated and removed in v0.16.0: use Field']);
 	});
 });

@@ -73,8 +73,18 @@
 .t-input[type=password]:not(:placeholder-shown){font-family:system-ui,sans-serif}
 .t-input.is-focus,.t-input:focus{border-color:var(--accent)}
 .t-input.is-error{border-color:var(--danger)}
+.t-input.is-ok{border-color:var(--success)}
+/* A search that brings its own button to clear it, as Field does, does not draw the one of the browser */
+.t-affix--end>.t-input[type=search]::-webkit-search-cancel-button{display:none}
 .t-help{display:flex;gap:6px;align-items:flex-start;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-help--error{color:var(--danger)}
+.t-help--info{color:var(--info)}
+.t-help--success{color:var(--success)}
+/* What a field says and, at the other end, its count. The place of the answer is always there, so a screen reader hears the first one; with nothing to say it leaves the flow and takes no gap */
+.t-field-foot{display:flex;justify-content:space-between;gap:16px}
+.t-field-foot:not(:has(.t-help)){position:absolute}
+.t-field-foot>.t-help{flex:none;margin-left:auto;font-variant-numeric:tabular-nums}
+.t-label-opt{color:var(--text-muted)}
 /* Under a centered photo its help is a block centered under it, up to 280, with its text to the left and the icon of an error at the start of its first line */
 .t-help--center{display:block;width:fit-content;max-width:min(100%,280px);margin-inline:auto;text-align:left}
 .t-help--center>.t-ico{display:inline-block;vertical-align:-3px;margin:0 6px 0 0}
@@ -156,6 +166,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-top
 .t-code-input>span.is-on{box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 .t-code-input>span.is-on>i{width:2px;height:28px;border-radius:1px;background:var(--accent)}
 .t-code-input.is-error>span{box-shadow:inset 0 0 0 1px var(--danger)}
+.t-code-input.is-ok>span{box-shadow:inset 0 0 0 1px var(--success)}
 /* Line items */
 .t-li{display:flex;align-items:flex-start;gap:16px;padding:14px 0;font:400 16px/24px var(--font-text);color:var(--text)}
 .t-group>.t-li{padding:14px 8px}
@@ -466,13 +477,24 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-affix .t-input{padding-left:44px}
 .t-affix--end .t-input{padding-right:52px}
 .t-affix--end:not(:has(>.t-ico,>.pre)) .t-input{padding-left:16px}
-.t-range .t-affix:not(:has(>.t-ico)) .t-input{padding-left:16px}
+.t-range .t-affix:not(:has(>.t-ico,>.pre)) .t-input{padding-left:16px}
 /* Unit after a number (canvas v130, 03 Inputs) */
 .t-affix>.suf{position:absolute;right:16px;top:14px;color:var(--text-muted);font:400 16px/24px var(--font-text);pointer-events:none}
 .t-affix:has(>.suf) .t-input{padding-right:44px;font-variant-numeric:tabular-nums}
 .t-affix:has(>.suf):not(:has(>.pre,>.t-ico)) .t-input{padding-left:16px}
+/* The room of a prefix or a unit wider than a sign, as +52 or USD: Field gives its width in --pre and --suf, and 12 stay between it and what is typed */
+.t-affix--fit:not(:has(>.t-ico,>.pre)) .t-input{padding-left:16px}
+.t-affix--fit:has(>.pre) .t-input{padding-left:max(44px,calc(var(--pre,16px) + 28px))}
+.t-affix--fit:has(>.suf) .t-input{padding-right:max(44px,calc(var(--suf,16px) + 28px))}
 .t-fieldbtn{position:absolute;right:4px;top:4px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--text-muted);cursor:pointer}
 @media (hover:hover){.t-fieldbtn:hover:not(:disabled){background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}}
+/* An action comes in and out of its place (12 Motion): it fades with a short scale, faster out than in. In t-swap, two icons share one place and the one that comes waits for the other to go */
+.t-swap{display:grid;flex:none}
+.t-swap>*{grid-area:1/1}
+.t-fieldbtn,.t-swap>*{transition:opacity var(--motion-base) var(--ease-out),scale var(--motion-base) var(--ease-out)}
+.t-swap>*{transition-delay:var(--motion-fast)}
+.t-fieldbtn.is-out,.t-swap>.is-out{opacity:0;scale:.6;visibility:hidden;transition:opacity var(--motion-fast) var(--ease-in),scale var(--motion-fast) var(--ease-in),visibility 0s linear var(--motion-fast)}
+@media (prefers-reduced-motion:reduce){.t-fieldbtn.is-out,.t-swap>.is-out{scale:none}}
 .t-stepper{display:inline-flex;align-items:center;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent)}
 /* Optical compensation: the signs go in text-muted so they do not outweigh the number; full text on hover */
 .t-stepper button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--text-muted);cursor:pointer}
@@ -484,6 +506,9 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-stepper--field input{flex:1;min-width:0;height:44px;padding:0;border:0;background:none;color:var(--text);text-align:center;font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums;outline:none}
 .t-stepper--field:focus-within,.t-stepper--field.is-focus{box-shadow:inset 0 0 0 1px var(--accent)}
 .t-stepper--field.is-error{box-shadow:inset 0 0 0 1px var(--danger)}
+.t-stepper.is-error{box-shadow:inset 0 0 0 1px var(--danger)}
+.t-stepper.is-ok{box-shadow:inset 0 0 0 1px var(--success)}
+.t-field>.t-stepper[aria-labelledby]:has(+.t-field-foot){align-self:flex-start}
 .t-range{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
 .t-range>.t-affix{min-width:0}
 .t-range>span{font:400 15px/22px var(--font-text);color:var(--text-muted)}
@@ -1353,6 +1378,8 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 /* Busy button (canvas v147) */
 .t-spin{width:20px;height:20px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:t-spin var(--motion-spin) linear infinite}
 @keyframes t-spin{to{transform:rotate(360deg)}}
+/* The symbol of what is running, while a piece waits: only its arc turns, slower than the spin of a button. Field uses it while it checks; the badge stays still */
+.t-ico--running>path{transform-origin:12px 12px;animation:t-spin calc(var(--motion-spin)*2) linear infinite}
 .t-btn.is-busy,.t-iconbtn.is-busy{cursor:default;pointer-events:none}
 /* Round upload (canvas v147) */
 .t-upload--round{border-radius:999px}

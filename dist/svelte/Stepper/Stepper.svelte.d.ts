@@ -14,9 +14,19 @@ interface Props {
     removeLabel?: string;
     /** What a small stepper says when it reaches its max, e.g. "Max 2"; it is read aloud, not shown. */
     maxText?: string;
-    /** Label of the field and the range text its help shows, e.g. "From 1 to 10.". */
+    /** The name of the field, over the control. A small stepper lives in a line that has its name: there it is only read aloud. */
     label?: string;
+    /** What the help says at the maximum or, as an error, with a number out of the range, e.g. "From 1 to 10.". */
     rangeText?: string;
+    help?: string;
+    /** That it can be left empty, in the words of the product: `opcional`. */
+    optional?: string;
+    /** What is wrong, in the words of the product. It shows at once. */
+    error?: string;
+    /** What it is doing while the product checks the number. */
+    checking?: string;
+    /** What the product found when it checked. It goes when the number changes. */
+    success?: string;
     onremove?: () => void;
     /** Sends the value in a form without script, through a hidden input. */
     name?: string;

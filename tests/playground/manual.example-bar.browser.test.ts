@@ -137,7 +137,7 @@ describe('Copiar código in the bar of an example, pressed before its file arriv
 
 describe('Reiniciar ejemplo in the bar of an example', () => {
 	const cases: [path: string, id: string, what: string, use: (demo: ReturnType<FixturePage['raw']['locator']>) => Promise<void>][] = [
-		['components/inputs', 'field', 'what is written', (demo) => demo.locator('input').first().fill('Hola')],
+		['components/field', 'field', 'what is written', (demo) => demo.locator('input').first().fill('Hola')],
 		['components/selection', 'check-and-radio', 'what is chosen', (demo) => demo.locator('input[type="checkbox"]').first().check()],
 		['components/inputs', 'editable-list', 'what is removed', (demo) => demo.getByRole('button', { name: /Quitar/ }).first().click()],
 		['components/disclosure', 'closed', 'what is open', (demo) => demo.locator('[data-stage] [aria-expanded="false"]').first().click()]

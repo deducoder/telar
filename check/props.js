@@ -112,7 +112,10 @@ export function messageValues({ ast, lineOf }, field) {
 /** @typedef {Awaited<ReturnType<typeof readSvelte>>} Svelte */
 
 /** The components of Telar that draw a field (`t-field`). */
-const FIELDS = new Set(['Days', 'MultiChoice', 'NumberPair', 'OneChoice', 'OptionGroup', 'PasswordField', 'Stepper']);
+const FIELDS = new Set(['CodeInput', 'Days', 'Field', 'MultiChoice', 'NumberPair', 'OneChoice', 'OptionGroup', 'PasswordField', 'Stepper']);
+
+/** Whether a component of Telar draws a field here: a TextArea only does with a name, and without it the product wrote the field around. */
+const drawsField = (component, node) => FIELDS.has(component) || (component === 'TextArea' && node.attributes.some((one) => one.name === 'label'));
 
 /** The words of the static part of a `class` attribute; what an expression gives is not known. */
 function classes(node) {
@@ -148,7 +151,7 @@ export function groupedFields({ ast, imported, lineOf }) {
 			// `<svelte:component this={PasswordField}>` names the component in an expression
 			const component = imported.get(node.type === 'Component' ? node.name : node.type === 'SvelteComponent' ? node.expression?.name : undefined);
 			if (isElement(node) && classes(node).includes('t-field')) found.push({ name: 't-field', line: lineOf(node) });
-			else if (FIELDS.has(component)) found.push({ name: component, line: lineOf(node) });
+			else if (drawsField(component, node)) found.push({ name: component, line: lineOf(node) });
 		}
 	});
 	return found;
