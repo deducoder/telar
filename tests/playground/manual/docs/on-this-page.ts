@@ -44,7 +44,7 @@ export const docs: Docs = {
 	rules: [
 		"La lista sale de los encabezados de la página, nunca se escribe a mano. Las subsecciones también cuentan en la posición y en el avance.",
 		"La barra no se queda fija por sí sola: el producto la pega bajo su barra superior con <code>position: sticky</code> y da a cada encabezado un <code>scroll-margin-top</code> que sume las dos alturas.",
-		"Las pastillas sí se quedan arriba solas, en <code>top: 0</code>: el producto pone la fila en el flujo de la página, no dentro de otra caja, y las secciones después de ella. Al elegir una pastilla, el título de su sección queda justo debajo de la fila sin que el producto haga nada: lo que sigue a la fila ya lleva su <code>scroll-margin-top</code> de 60. Solo si tiene una barra superior, el producto ajusta <code>top</code> y da a cada encabezado un <code>scroll-margin-top</code> que sume lo que queda encima.",
+		"Las pastillas sí se quedan arriba solas, en <code>top: 0</code>: el producto pone la fila en el flujo de la página, no dentro de otra caja, y las secciones después de ella. Al elegir una pastilla, el título de su sección queda justo debajo de la fila sin que el producto haga nada: lo que sigue a la fila ya lleva su <code>scroll-margin-top</code> de 56. Solo si tiene una barra superior, el producto ajusta <code>top</code> y da a cada encabezado un <code>scroll-margin-top</code> que sume lo que queda encima.",
 		"La hoja de la fila se cierra al elegir una sección, con su botón de cerrar o con Escape, y el foco vuelve a la fila.",
 		"Un nombre largo pasa a dos líneas y no se corta.",
 		"Con una sola sección queda solo su nombre; sin secciones, la barra no se dibuja.",

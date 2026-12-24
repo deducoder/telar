@@ -74,6 +74,38 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: medían 56 de alto, con letra de 16.
   - Después: miden 40 de alto, con 16 a cada lado, letra de 15 y 44 de toque. Una etiqueta larga se corta solo a los lados.
   - Revisa: las tarjetas con acciones, que ahora son más bajas.
+- La pastilla (`t-pill`) mide lo mismo que el botón chico.
+  - Antes: medía 44 de alto, con 20 a cada lado.
+  - Después: mide 40 de alto, con 16 a cada lado, y se sigue tocando en 44. La fila que sigue al contenido (`t-pills--follow`) baja de 60 a 56, y las secciones quedan a esa distancia al elegir una pastilla.
+  - Revisa: lo que hayas acomodado contando 44 de la pastilla o 60 de la fila, como un `scroll-margin-top` propio; y que dos filas de pastillas pegadas, sin espacio entre ellas, no se encimen al tocarlas; un contenedor propio del producto con scroll horizontal y pastillas dentro (sin `t-pills--scroll`) ahora se mueve 2 px en vertical.
+- El control segmentado (`t-seg`) mide lo mismo que el botón principal.
+  - Antes: medía 52 de alto, con segmentos de 44. Lo usan también `OptionGroup` con `kind="segmented"`, `LinkSelector` y las vistas de `WeekView` y `Toolbar`.
+  - Después: mide 48 de alto, con segmentos de 40 que se siguen tocando en 44.
+  - Revisa: lo que hayas acomodado contando 52 del control. Junto a un buscador, que sigue en 52, el control queda 4 más bajo.
+- El botón de ícono grande (`t-iconbtn--large`) mide lo mismo que el botón de al lado.
+  - Antes: medía 56 por 56.
+  - Después: mide 48 por 48.
+  - Revisa: lo que hayas acomodado contando 56, como el espacio que reservas bajo un botón de ícono grande.
+- La fila de una sola línea (`t-row`) mide 52, como un campo o una opción.
+  - Antes: medía 72, también sin segunda línea ni foto.
+  - Después: mide 52 cuando no tiene `small`, foto ni lugar de foto, precio tachado ni etiquetas, también con un control de hasta 52 de alto a un lado, directo o dentro de un contenedor (un botón, un botón de ícono, un switch, un stepper, una pastilla, un control segmentado o un menú), y en el lugar de lo quitado; uno más alto la hace crecer. El aire de arriba y de abajo lo pone ahora el nombre: el primer `span` de la fila, `t-row-open` o `t-row-b`. Las demás filas siguen igual.
+  - Revisa: las listas y pantallas que contaban 72 por fila de una línea, como un alto fijo o un esqueleto de carga dibujado a ese alto; y filas cuyo nombre no va en un `span` (texto suelto o un `div`): si ocupa dos renglones, queda sin el aire de arriba y abajo.
+- La línea entre dos datos de una lista (`t-dl`) empieza donde empieza el texto.
+  - Antes: iba de borde a borde del renglón, 8 antes del texto; en una tarjeta, el texto quedaba 8 adentro del título.
+  - Después: en un grupo se recorta 8 a cada lado, y en una tarjeta va de lado a lado del contenido, con los datos alineados al título. Las filas que se tocan no cambian.
+  - Revisa: estilos propios que contaban con el `border-top` de esas filas o con los 8 de relleno a los lados dentro de una tarjeta.
+- Las listas de datos (`t-dl`) usan la letra de las filas que se tocan.
+  - Antes: el nombre y su valor iban a 15 con interlineado de 22.
+  - Después: van a 16 con interlineado de 24.
+  - Revisa: listas largas o angostas: un nombre o un valor que cabía en un renglón puede tomar dos.
+- La tarjeta sencilla (`t-card`) tiene el mismo margen interior que las demás.
+  - Antes: su relleno era de 32.
+  - Después: es de 20.
+  - Revisa: tarjetas sencillas con algo acomodado contando 32, como un margen negativo que llegue al borde.
+- El `Stepper` con `variant="field"` (`t-stepper--field`), y las dos cajas de `NumberPair`, tienen forma de campo.
+  - Antes: medían 44 de alto, en forma de píldora.
+  - Después: miden 52, con las esquinas de un campo y el menos y el más adentro, de 44 cada uno. El stepper suelto y el chico siguen en píldora.
+  - Revisa: formularios acomodados contando 44 de alto. `NumberPair` a 320 dentro de una tarjeta corta un número de tres cifras (la caja del número mide 24; medía 32), y en un `t-group` a 320 uno de cuatro.
 - `Stepper`: el normal dibuja su nombre (`label`).
   - Antes: solo la variante `field` lo dibujaba; las otras recibían `label` y no lo usaban.
   - Después: el normal lo dibuja arriba, con su ayuda debajo, y con `rangeText` dice el rango en el máximo. En el chico, `label` solo lo oye un lector de pantalla.

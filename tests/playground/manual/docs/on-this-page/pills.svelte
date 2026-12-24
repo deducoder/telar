@@ -30,7 +30,7 @@
 		margin: 0;
 		padding-top: 8px;
 		font: 500 17px/24px var(--font-text);
-		scroll-margin-top: 60px;
+		scroll-margin-top: 56px;
 	}
 	p {
 		margin: 8px 0 0;

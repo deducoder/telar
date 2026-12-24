@@ -91,7 +91,9 @@
 .t-help .t-ico{width:16px;height:16px;margin-top:1px}
 
 /* Pill */
-.t-pill{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 20px;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;white-space:nowrap}
+.t-pill{display:inline-flex;position:relative;align-items:center;gap:6px;height:40px;padding:0 16px;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;white-space:nowrap}
+/* 40 high, as the small button: the touch still takes 44 */
+.t-pill::before{content:"";position:absolute;inset:-2px 0}
 /* A pill or an option of a segmented control is a control: held, it selects no text and opens no menu of text */
 .t-pill,.t-seg>:is(button,a){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* Any control that is touched selects no text when held: what has to be copied is offered with a button. Its menu is the one of
@@ -272,10 +274,14 @@ in bands; `--t-shift` its icon */
 .t-toast.t-notice--danger,.t-toast.t-notice--error{color:var(--danger)}
 
 /* Card and row */
-.t-card{border-radius:var(--radius-block);background:var(--surface-alt);padding:32px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.t-card{border-radius:var(--radius-block);background:var(--surface-alt);padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
 .t-card h4{margin:0;font:400 24px/34px var(--font-title)}
 .t-card p{margin:0;font:400 16px/26px var(--font-title);color:var(--text-muted)}
 .t-row{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 16px;border-radius:var(--radius-card);background:var(--surface-alt);font:400 16px/24px var(--font-text)}
+/* A row of one line is 52, as a field or an option: the 12 above and below belong to its name, so a name of two lines keeps them
+   and what it holds to the side, up to 52 high, does not make it taller */
+.t-row:not(:has(>span small,>.t-row-open small,>.t-row-b small,>.ph,>a>.ph,>.t-img,>.t-thumb-empty,.t-row-price s,.t-row-tags)){min-height:52px;padding-block:0}
+.t-row:not(:has(>span small,>.t-row-open small,>.t-row-b small,>.ph,>a>.ph,>.t-img,>.t-thumb-empty,.t-row-price s,.t-row-tags))>:is(span:nth-child(1 of span:not(.t-badge,.t-skel,.t-vh)),.t-row-open,.t-row-b){margin-block:12px}
 /* A stack (t-stack): rows and cards that follow one another go 8 apart, each as wide as the column. No margin of its own: the
    body of the screen or the section spaces it as any other block. */
 .t-stack{display:flex;flex-direction:column;gap:8px;margin:0;min-width:0}
@@ -396,7 +402,7 @@ in bands; `--t-shift` its icon */
 /* A plain one keeps its red under a pointer and pressed, over a tint of it, as the danger text button does */
 .t-iconbtn--plain.t-iconbtn--danger.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 8%,transparent);color:var(--danger)}@media (hover:hover){.t-iconbtn--plain.t-iconbtn--danger:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 8%,transparent);color:var(--danger)}}
 .t-iconbtn--plain.t-iconbtn--danger:is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--danger) 16%,transparent);color:var(--danger)}
-.t-iconbtn--large{width:56px;height:56px}
+.t-iconbtn--large{width:48px;height:48px}
 .t-iconbtn--primary:focus-visible,.t-iconbtn--primary.is-focus{outline-color:var(--accent)}
 .t-iconbtn--float{background:var(--surface-raised);border:1px solid var(--line);box-shadow:var(--elevation)}
 .t-iconbtn--float.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}@media (hover:hover){.t-iconbtn--float:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}}
@@ -413,16 +419,18 @@ in bands; `--t-shift` its icon */
 
 /* Segmented control and swatch */
 .t-seg{display:flex;padding:4px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);gap:0}
-.t-seg>:is(button,a){display:grid;place-items:center;text-decoration:none;flex:1;height:44px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer}
+.t-seg>:is(button,a){display:grid;position:relative;place-items:center;text-decoration:none;flex:1;height:40px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer}
 @media (hover:hover){.t-seg>:is(button,a):not([aria-pressed="true"],[aria-checked="true"],[aria-current="page"]):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
 .t-seg>:is(button[aria-pressed="true"],button[aria-checked="true"],a[aria-current="page"]){background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:500}
+/* The control is 48, as the main button: each segment is 40 and takes its touch in 44, inside the 4 around them */
+.t-seg>:is(button,a,label)::before{content:"";position:absolute;inset:-2px 0}
 /* Sliding indicator (12 Motion, motion-slide): segments share the width, so --segs and --shown place it like the tab bar */
 .t-seg{position:relative}
 .t-seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--segs));border-radius:var(--radius-pill);background:color-mix(in srgb,var(--accent) 12%,transparent);transform:translateX(calc(var(--shown) * 100%));transition:transform var(--motion-slide) var(--ease-out);pointer-events:none}
 .t-seg:has(>.t-seg-ind)>:is(button,a){position:relative;background:none}
 /* A segmented control in a form: a real radio in each segment, hidden under its label, so the form sends the one chosen also without
    JavaScript. The radios place the mark with CSS; it slides only once the component runs (data-live), and without it the mark jumps */
-.t-seg>label{position:relative;display:grid;place-items:center;flex:1;height:44px;border-radius:var(--radius-pill);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;-webkit-user-select:none;user-select:none}
+.t-seg>label{position:relative;display:grid;place-items:center;flex:1;height:40px;border-radius:var(--radius-pill);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;-webkit-user-select:none;user-select:none}
 .t-seg>label>input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .t-seg>label:has(>input:checked){color:var(--accent);font-weight:500}
 @media (hover:hover){.t-seg>label:not(:has(>input:checked)):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
@@ -494,7 +502,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-stepper button:disabled{color:var(--line);background:none;cursor:not-allowed}
 .t-stepper output{min-width:24px;text-align:center;font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums}
 /* Field stepper: labelled and alone, full width, the number can be typed */
-.t-stepper--field{display:flex;width:100%}
+.t-stepper--field{display:flex;width:100%;height:52px;padding:4px;border-radius:var(--radius-card)}
 .t-stepper--field input{flex:1;min-width:0;height:44px;padding:0;border:0;background:none;color:var(--text);text-align:center;font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums;outline:none}
 .t-stepper--field:focus-within,.t-stepper--field.is-focus{box-shadow:inset 0 0 0 1px var(--accent)}
 .t-stepper--field.is-error{box-shadow:inset 0 0 0 1px var(--danger)}
@@ -555,10 +563,15 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-line.is-off:has(>:is(.t-check,.t-radio)){cursor:default}
 .t-dl{margin:0;display:flex;flex-direction:column}
 /* A row of terms and values. A data row that is not a link is a div too and keeps its own line; :where keeps the weight of the rule, so sortable rows still override it */
-.t-dl>div:where(:not(.t-dl-row)){display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;min-height:48px;padding:12px 8px;border-top:1px solid var(--line)}
-.t-dl>:first-child{border-top:0}
-.t-dl dt{font:400 15px/22px var(--font-text);color:var(--text)}
-.t-dl dd{margin:0 0 0 auto;font:500 15px/22px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text);text-align:right;min-width:0;overflow-wrap:anywhere}
+.t-dl>div:where(:not(.t-dl-row)){display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;min-height:48px;padding:12px 8px}
+/* The line above a row starts where its text does. A row of a link brings its own (.t-dl-row, .t-srow). Drawn with longhands, as
+   the one between the lines of a group, so a tint on the row keeps its color */
+.t-dl>div:where(:not(.t-dl-row,.t-srow)){background-image:linear-gradient(var(--line),var(--line));background-size:calc(100% - 16px) 1px;background-position:8px 0;background-repeat:no-repeat}
+.t-dl>:first-child{background-image:none}
+/* In a card the data lines up with the title: nothing at the sides, and the line across it */
+.t-card .t-dl:where(:not(.t-group>.t-dl))>div:where(:not(.t-dl-row,.t-srow)){padding-inline:0;background-position:0 0;background-size:100% 1px}
+.t-dl dt{font:400 16px/24px var(--font-text);color:var(--text)}
+.t-dl dd{margin:0 0 0 auto;font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text);text-align:right;min-width:0;overflow-wrap:anywhere}
 /* A pair that is only read on two lines: its detail under the name and a brief value at the end, in the secondary text. It is not a
    control, so it does not change when touched or pointed at */
 .t-dl>.t-dl-2{flex-wrap:nowrap}
@@ -727,7 +740,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 /* On a desktop, where the body has no space at its end, one that ends in a small button takes 2 there: its touch area reaches 2
    below its box and would leave a sheet whose content fits with 2 to scroll. The body still ends 20 above the edge of the sheet */
 @media (min-width:1024px){
-:is(.t-sheet>.body,.t-sheet>form>.body):has(>.t-btn--small:last-child,>:last-child .t-btn--small)::after{content:"";display:block;flex:none;height:2px;margin-top:-16px;pointer-events:none}
+:is(.t-sheet>.body,.t-sheet>form>.body):has(>.t-btn--small:last-child,>:last-child .t-btn--small,>.t-pill:last-child,>:last-child .t-pill)::after{content:"";display:block;flex:none;height:2px;margin-top:-16px;pointer-events:none}
 }
 /* Delete at the end of a sheet: the last of its body, 24 under what is above it, with its reason centered under it */
 .t-sheet-delete{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}
@@ -1109,14 +1122,16 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 /* A row of pills that may not fit, for sections or filters: it reaches both edges of the screen and slides sideways, cut at the right edge with no arrows or shadows; its first and last pills keep the margin of the page (16). Pills that fit stay together from the margin, never stretched: the row would change shape when a section comes or goes. */
 .t-pills--scroll{display:flex;gap:8px;margin-inline:-16px;padding-inline:16px;overflow-x:auto;scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}
 .t-pills--scroll::-webkit-scrollbar{display:none}
+/* The 2 px a pill takes above and below to be touched stay inside the row, or the row would scroll up and down */
+.t-pills--scroll:where(:not(.t-pills--follow)){padding-block:2px;margin-block:-2px}
 .t-pills--scroll>.t-pill{flex:none}
 /* Pills that follow the content: the row stays at the top of a long page, over the surface of the page so nothing shows under it. Its pills are links to the sections, marked with is-on */
 .t-pills--follow{position:sticky;top:0;z-index:1;padding-block:8px;background:var(--surface)}
 /* An icon button or a pill written as a link looks as the one written as a button */
 a:is(.t-iconbtn,.t-pill){text-decoration:none}
-/* A jump to what comes after the row leaves it under the row, 60 tall (8 + 44 + 8), not behind it. On what is jumped to, not on the page
+/* A jump to what comes after the row leaves it under the row, 56 tall (8 + 40 + 8), not behind it. On what is jumped to, not on the page
    (scroll-padding), which would move the page each time a pill takes the focus; and with no weight, so a margin of the product wins */
-:where(.t-pills--follow~*,.t-pills--follow~* [id]){scroll-margin-top:60px}
+:where(.t-pills--follow~*,.t-pills--follow~* [id]){scroll-margin-top:56px}
 /* Usage in a group (canvas v134, 07 Feedback) */
 .t-group:has(>.t-meters){padding:4px 8px 8px}
 .t-meters{display:flex;flex-direction:column;gap:16px}
@@ -1541,7 +1556,7 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 .t-card--fixed[aria-current="true"]{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .t-toolbar{display:flex;align-items:center;gap:12px;min-width:0}
 .t-toolbar>.t-affix{flex:1;min-width:0;max-width:360px}
-.t-toolbar-pills{display:flex;gap:8px;min-width:0;overflow:hidden}
+.t-toolbar-pills{display:flex;gap:8px;min-width:0;overflow:hidden;padding-block:2px;margin-block:-2px}
 .t-toolbar-end{margin-left:auto}
 .t-seg--icons{flex:none}.t-seg--icons>button{flex:none;width:56px}
 .t-wrows{display:flex;flex-direction:column;gap:8px}
