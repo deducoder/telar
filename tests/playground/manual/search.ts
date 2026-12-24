@@ -1,5 +1,6 @@
 import { boards, offCanvas } from './components';
 import type { Group } from './routes';
+import { statusNames } from './statuses';
 
 /** What the search of the manual finds: a page, a piece that is drawn in a page, or a section of one. All of them open a page. */
 export interface Entry {
@@ -37,10 +38,15 @@ const foundationPaths: Record<string, string> = {
 	'15b Screen flows': 'foundations/screen-flows'
 };
 
+/** What a page is also found by, besides its title and its family: the page of the statuses, by each status. */
+const otherNames: Record<string, string[]> = {
+	'foundations/statuses': ['Estados', ...Object.values(statusNames), ...Object.keys(statusNames)]
+};
+
 /** The entries of the search: every page of the menu, every piece with the page that shows it (a piece whose board has no page is left out) and every section. */
 export function indexOf(pages: PageFacts[], pieces: PieceFacts[], sections: Record<string, { id: string; title: string }[]> = {}): Entry[] {
 	const byPath = new Map(pages.map((one) => [one.path, one]));
-	const entries: Entry[] = pages.map((one) => ({ kind: 'page', title: one.title, detail: one.group, path: one.path, names: [one.title, ...(one.family ? [one.family] : [])] }));
+	const entries: Entry[] = pages.map((one) => ({ kind: 'page', title: one.title, detail: one.group, path: one.path, names: [one.title, ...(one.family ? [one.family] : []), ...(otherNames[one.path] ?? [])] }));
 	for (const piece of pieces) {
 		const path = [...boards, ...offCanvas].find((one) => one.board === piece.board)?.path ?? foundationPaths[piece.board];
 		const page = path ? byPath.get(path) : undefined;
