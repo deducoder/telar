@@ -46,5 +46,5 @@ Con más de seis opciones, y si ninguna lleva `fields`, es una fila que dice lo 
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Choice.svelte.test.ts` | sus filas y su control, el nombre, la segunda línea y la opción apagada, la ayuda, el valor que da, un texto o una lista, la fila que marca todas, y su error: cuándo sale, cuándo se quita y cómo se lee; con más de seis, lo que dice su fila; los campos de una opción (jsdom) |
+| `tests/Choice.svelte.test.ts` | sus filas y su control, el nombre, la segunda línea y la opción apagada, la ayuda, el valor que da, un texto o una lista, y la lista a la que regresa al reiniciar su formulario, la fila que marca todas, y su error: cuándo sale, cuándo se quita y cómo se lee; con más de seis, lo que dice su fila; los campos de una opción (jsdom) |
 | `tests/Choice.browser.test.ts` | el teclado, con una y con varias, y el anillo de la fila; lo que su formulario envía, también sin JavaScript, y a qué regresa al reiniciarlo; cómo se lee la fila que marca todas, que no se envía ni sale sin JavaScript; el error al salir del grupo, que no le quita el clic a un botón; con más de seis, su hoja, lo que envía y su error al cerrarla; el lugar de su nombre, su grupo y su ayuda; los campos de una opción: cuándo se abren, qué se envía, también sin JavaScript, y a qué regresan al reiniciar su formulario |

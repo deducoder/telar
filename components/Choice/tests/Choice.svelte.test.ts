@@ -115,6 +115,41 @@ describe('Choice of several options', () => {
 	});
 });
 
+describe('Choice of several options whose form is reset', () => {
+	it('goes back to the list it came with, also when the product changed that same list, and again after another change', async () => {
+		document.body.innerHTML = '<form></form>';
+		const form = document.querySelector('form')!;
+		const state = draw({ multiple: true, value: ['a'] }, form);
+		const list = () => state.value as string[];
+		const reset = async () => {
+			form.reset();
+			await new Promise((done) => setTimeout(done, 5));
+			flushSync();
+		};
+		for (const time of ['first', 'second']) {
+			list().push('b');
+			flushSync();
+			expect(inputs().filter((box) => box.checked).map((box) => box.value), time).toEqual(['a', 'b']);
+			await reset();
+			expect([[...list()], inputs().filter((box) => box.checked).map((box) => box.value)], time).toEqual([['a'], ['a']]);
+		}
+	});
+
+	it('gives a list of its own each time, to a product that keeps it as it is given', async () => {
+		document.body.innerHTML = '<form></form>';
+		const form = document.querySelector('form')!;
+		let list = ['a'];
+		mounted = mount(Choice as never, { target: form, props: { label: 'Entrega', options, multiple: true, get value() { return list; }, set value(next) { list = next; } } as never });
+		flushSync();
+		for (const time of ['first', 'second']) {
+			list.push('b');
+			form.reset();
+			await new Promise((done) => setTimeout(done, 5));
+			expect(list, time).toEqual(['a']);
+		}
+	});
+});
+
 describe('the row that marks every option of a Choice', () => {
 	const three = [{ value: 'a', label: 'Identificación' }, { value: 'b', label: 'Comprobante' }, { value: 'c', label: 'Acta' }];
 	const first = () => inputs()[0];

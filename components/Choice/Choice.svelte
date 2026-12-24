@@ -106,8 +106,10 @@
 	}
 
 	let leaving: ReturnType<typeof onLeft> | undefined;
+	/** A list is copied: the product can change its own one, also the one a reset gives it. */
+	const copy = (given: typeof value) => (Array.isArray(given) ? [...given] : given) as typeof value;
 	/** What it came with: its form goes back to it when it is reset. */
-	const initial = untrack(() => value);
+	const initial = untrack(() => copy(value));
 	$effect(() => {
 		// Its form is looked for from one of its options, which the product can change
 		void options;
@@ -123,7 +125,7 @@
 			reset() {
 				mine.forget();
 				left = fixed = false;
-				value = initial;
+				value = copy(initial);
 				flushSync();
 				// The browser has put its own marks, which the ones of the value can be equal to
 				for (const input of inputs()) input.checked = values.includes(input.value);
