@@ -72,38 +72,59 @@ describe('a Dialog with formaction written in a sheet', () => {
 		}
 	}
 
+	const screens = { '': 'sheet', yes: 'section open with its sheet', from: 'section opened from its sheet' };
+	const check = (page: Page) => page.raw.locator('.t-sheet-head .t-iconbtn--primary');
+	/** Both fields are filled, so only the sheet can stop its check, not the validation of the browser. */
+	const fill = async (page: Page, section: string) => {
+		if (section === 'from') {
+			await page.raw.click('#open-section');
+			await page.raw.locator('#name').waitFor();
+			await page.raw.waitForTimeout(600);
+		}
+		// A section opened from its sheet is shown in the frame of that sheet; one open with it draws a layer of its own.
+		if (section) expect(await page.raw.locator('.t-sheet').count()).toBe(section === 'from' ? 1 : 2);
+		await page.raw.fill('#price', '20');
+		await page.raw.fill('#name', 'Uno');
+	};
+	const tryToSave = async (page: Page) => {
+		await check(page).click({ force: true });
+		await page.raw.press('#name', 'Enter');
+		await page.raw.waitForTimeout(400);
+	};
+	const confirm = async (page: Page, answer = '.t-btn--destructive') => {
+		await ask(page);
+		const sent = page.raw.waitForRequest('**/sections/1/delete', { timeout: 5000 });
+		await page.raw.click(`${LAYER} ${answer}`);
+		await sent;
+		await page.raw.locator(LAYER).waitFor({ state: 'detached' });
+	};
+	const routeSaves = async (page: Page, answers: boolean) => {
+		const saves: string[] = [];
+		await page.raw.route('**/saved', (route) => {
+			saves.push(`${route.request().method()} ${route.request().postData() ?? ''}`);
+			// Without an answer the request stays in flight.
+			return answers ? route.fulfill({ status: 204 }) : undefined;
+		});
+		return saves;
+	};
+
 	for (const ends of ['formaction', 'onsubmit'] as const) {
-		for (const section of ['', 'yes']) {
-			it(`sends the confirmed answer while a ${section ? 'section' : 'sheet'} that ends with ${ends} saves, and its check still does not send`, async () => {
+		for (const section of ['', 'yes', 'from'] as const) {
+			it(`sends the confirmed answer while a ${screens[section]} that ends with ${ends} saves, and its check still does not send`, async () => {
 				const { page, posts } = await open({ ends, section, saving: 'yes' });
 				try {
-					const saves: string[] = [];
-					await page.raw.route('**/saved', (route) => {
-						saves.push(route.request().method());
-						return route.fulfill({ status: 204 });
-					});
-					// Both fields are filled, so only the sheet stops the check, not the validation of the browser.
-					await page.raw.fill('#price', '20');
-					await page.raw.fill('#name', 'Uno');
-					const check = page.raw.locator('.t-sheet-head .t-iconbtn--primary');
-					const tryToSave = async () => {
-						await check.click({ force: true });
-						await page.raw.press('#name', 'Enter');
-						await page.raw.waitForTimeout(400);
-					};
+					const saves = await routeSaves(page, true);
+					await fill(page, section);
 					// With onsubmit the first tap is the one that starts saving; with formaction the sheet is busy from the start.
-					if (ends === 'onsubmit') await check.click();
-					await expect.poll(() => check.getAttribute('aria-disabled')).toBe('true');
-					await tryToSave();
-					await ask(page);
-					const sent = page.raw.waitForRequest('**/sections/1/delete', { timeout: 5000 });
-					await page.raw.click(`${LAYER} .t-btn--destructive`);
-					await sent;
-					await page.raw.locator(LAYER).waitFor({ state: 'detached' });
-					await tryToSave();
+					if (ends === 'onsubmit') await check(page).click();
+					await expect.poll(() => check(page).getAttribute('aria-disabled')).toBe('true');
+					await tryToSave(page);
+					await confirm(page);
+					await tryToSave(page);
 					await expect.poll(() => posts.length).toBe(1);
 					expect(posts[0]).toMatch(/^POST /);
 					expect(posts[0]).toContain('Uno');
+					// A check that answered would send to /saved (a sheet with formaction) or call onsubmit (a section, or a sheet with it).
 					expect(saves).toEqual([]);
 					expect(await page.raw.textContent('#saved')).toBe(ends === 'onsubmit' ? '1' : '0');
 				} finally {
@@ -112,6 +133,42 @@ describe('a Dialog with formaction written in a sheet', () => {
 			});
 		}
 	}
+
+	for (const section of ['', 'yes', 'from'] as const) {
+		it(`sends the confirmed answer while the save of a ${screens[section]} is still in flight`, async () => {
+			const { page, posts } = await open({ ends: 'onsubmit', section, saving: 'fetch' });
+			try {
+				const saves = await routeSaves(page, false);
+				await fill(page, section);
+				await check(page).click();
+				await expect.poll(() => saves.length).toBe(1);
+				await expect.poll(() => check(page).getAttribute('aria-disabled')).toBe('true');
+				await confirm(page);
+				await expect.poll(() => posts.length).toBe(1);
+				expect(posts[0]).toContain('Uno');
+				expect(posts[0]).toContain('price');
+				// What the native send of the deletion does to the save in flight is the browser's: WebKit cancels it, so the request
+				// of the product fails; Chromium, on an answer that leaves the page where it is, goes on waiting.
+				await page.raw.waitForTimeout(400);
+				expect(await page.raw.textContent('#request')).toBe(currentEngine() === 'webkit' ? 'failed' : 'pending');
+				expect(saves).toHaveLength(1);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	it('sends a confirmed answer that is not destructive while the sheet saves too', async () => {
+		const { page, posts } = await open({ saving: 'yes', answer: 'safe' });
+		try {
+			await fill(page, '');
+			await confirm(page, '.t-btn--primary');
+			await expect.poll(() => posts.length).toBe(1);
+			expect(posts[0]).toContain('Uno');
+		} finally {
+			await page.close();
+		}
+	});
 
 	it('sends there too from a sheet without a check, that has no form', async () => {
 		const { page, posts } = await open({ ends: 'none' });
