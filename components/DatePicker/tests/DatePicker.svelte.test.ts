@@ -238,3 +238,16 @@ describe('a year of five digits in a DatePicker', () => {
 		expect([state.value, field.value]).toEqual([null, '']);
 	});
 });
+
+describe('the limits of a DatePicker', () => {
+	it('turn off in its calendar the days that are out of them', () => {
+		const state = draw({ id: 'day', value: '2026-12-15', min: '2026-12-10', max: '2026-12-20' });
+		button().click();
+		flushSync();
+		const on = [...document.querySelectorAll<HTMLElement>('[data-day]:not([aria-disabled="true"])')].map((one) => one.dataset.day);
+		expect([on.length, on[0], on.at(-1)]).toEqual([11, '2026-12-10', '2026-12-20']);
+		document.querySelector<HTMLElement>('[data-day="2026-12-09"]')!.click();
+		flushSync();
+		expect([state.value, button().getAttribute('aria-expanded')]).toEqual(['2026-12-15', 'true']);
+	});
+});
