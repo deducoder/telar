@@ -128,7 +128,7 @@ Cópialo desde `node_modules/telar/dist/svelte/shared/hold.js`, o impórtalo con
 
 ## Components
 
-Importa cada componente por su ruta pública, como se muestra en cada entrada. Lo que se lee llega del producto por una prop o un snippet, así que el producto lo escribe en su idioma. Solo cuatro traen algún texto por omisión, en español, que el producto puede cambiar: `Field` (`clearLabel`, `showLabel` y `hideLabel`), `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`) y `Stepper` (`removeLabel`). Cada entrada nombra los textos que hay que pasar; lo demás es opcional. Las piezas solo CSS no tienen componente: se usan con sus clases `t-*`, como dice la sección de piezas solo CSS al final, que nombra las excepciones.
+Importa cada componente por su ruta pública, como se muestra en cada entrada. Lo que se lee llega del producto por una prop o un snippet, así que el producto lo escribe en su idioma. Solo cinco traen algún texto por omisión, en español, que el producto puede cambiar: `Field` (`clearLabel`, `showLabel` y `hideLabel`), `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`), `Stepper` (`removeLabel`) y `Steps` (`statusLabels`). Cada entrada nombra los textos que hay que pasar; lo demás es opcional. Las piezas solo CSS no tienen componente: se usan con sus clases `t-*`, como dice la sección de piezas solo CSS al final, que nombra las excepciones.
 
 Todos los componentes se pueden usar con los tres atributos de la raíz (`data-accent`, `data-type` y `data-theme`), y son útiles dentro de `Theme`.
 
@@ -928,6 +928,16 @@ import Tooltip from "telar/components/Tooltip.svelte";
 Texto del producto: `label`, que es el `aria-label` del botón y el texto del tooltip. El icono va en `children`.
 
 Acepta los atributos de un `button`. Sale arriba y centrado; se alinea sola si se sale de la pantalla.
+
+### Steps
+
+```js
+import Steps from "telar/components/Steps.svelte";
+```
+
+Textos del producto: en cada uno de los `steps`, `name` y, si hace falta, `detail`, como una fecha; y si el lugar no tiene un título que lo diga, `label`: de qué son los pasos, para un lector de pantalla. Trae la palabra de cada estado, que se cambia con `statusLabels`.
+
+En qué paso va un proceso que avanza solo. El producto elige el `status` de cada paso, de los mismos ocho de `Badge`, y Telar pone el símbolo y el tono. Mientras falte un paso, los cumplidos van en azul; el verde dice que el proceso terminó, y Telar lo pone solo cuando todos están en `done`. Un paso que no aplica no se manda: con `disabled` el proceso no llega a verde.
 
 ### Tracker
 

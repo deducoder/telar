@@ -114,6 +114,25 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-top
 .t-steps>li.now>span{color:var(--text);font-weight:500}
 .t-steps>li.stop>span{color:var(--danger);font-weight:500}
 .t-steps--compact>li>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* The steps of the component Steps: each one takes the tone of its status, which Telar chooses, and its line fills in over the one of t-steps */
+.t-step--info{--t-tone:var(--info)}
+.t-step--success{--t-tone:var(--success)}
+.t-step--muted{--t-tone:var(--text-muted)}
+.t-step{position:relative}
+.t-step>.t-step-sym{display:grid;flex:none;width:24px;height:24px;color:var(--t-tone)}
+.t-step-sym>.t-ico{grid-area:1/1;width:100%;height:100%}
+.t-step b{font-weight:400}
+.t-step.is-current b{font-weight:500}
+.t-steps--vertical{display:block}
+.t-steps--vertical>.t-step{flex-direction:row;gap:12px;padding-bottom:20px}
+.t-steps--vertical>.t-step:last-child{padding-bottom:0}
+.t-steps--vertical>.t-step::before,.t-steps--vertical>.t-step::after{content:"";position:absolute;left:11px;top:28px;bottom:4px;width:2px;height:auto;border-radius:2px;background:var(--line)}
+.t-steps--vertical>.t-step::after{background:var(--t-tone);clip-path:inset(0 0 100% 0 round 2px)}
+.t-steps--vertical>.t-step.is-done::after{clip-path:inset(0 round 2px)}
+.t-steps--vertical>.t-step:last-child::before,.t-steps--vertical>.t-step:last-child::after{display:none}
+.t-steps--vertical .t-step-t{display:flex;flex-direction:column;min-width:0;font:400 16px/24px var(--font-text);color:var(--text-muted);text-align:left}
+.t-steps--vertical .t-step.is-reached b{color:var(--text)}
+.t-steps--vertical .t-step-t small{min-height:18px;font:400 13px/18px var(--font-text)}
 /* Code display */
 .t-code{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .t-qrtile{background:#fff;border-radius:var(--radius-card);padding:16px;width:200px;flex:none}

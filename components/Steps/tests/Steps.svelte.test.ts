@@ -1,0 +1,94 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it } from 'vitest';
+import { flushSync, mount, unmount } from 'svelte';
+import Steps from '../Steps.svelte';
+import { STATUS_SYMBOLS, symbolMarkup, type Status, type StatusTone } from '../../shared/status';
+
+let mounted: Record<string, unknown> | undefined;
+
+function show(props: Record<string, unknown>) {
+	mounted = mount(Steps, { target: document.body, props: props as never });
+	flushSync();
+	return document.querySelector<HTMLElement>('.t-steps')!;
+}
+
+afterEach(() => {
+	if (mounted) unmount(mounted);
+	mounted = undefined;
+	document.body.innerHTML = '';
+});
+
+const NAMES = ['Recibido', 'Revisión', 'Firma', 'Entrega'];
+const process = (...statuses: Status[]) => statuses.map((status, i) => ({ name: NAMES[i], status }));
+
+/** Draws a status as the component must, to tell which one a symbol is. */
+const drawn = (status: Status) => {
+	const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+	svg.innerHTML = symbolMarkup(status);
+	return STATUS_SYMBOLS[status].viewBox + svg.innerHTML;
+};
+const ALL = Object.keys(STATUS_SYMBOLS) as Status[];
+const symbolIn = (place: Element) => {
+	const svg = place.querySelector('svg.t-ico');
+	return svg ? ALL.find((status) => drawn(status) === svg.getAttribute('viewBox') + svg.innerHTML) : undefined;
+};
+const toneOf = (step: Element) => [...step.classList].find((one) => one.startsWith('t-step--'))?.slice('t-step--'.length) as StatusTone | undefined;
+/** Of each step: its tone and its symbol, and `*` on the one the process is at. */
+const read = (list: Element) => [...list.children].map((step) => `${toneOf(step)} ${symbolIn(step)}${step.getAttribute('aria-current') === 'step' ? ' *' : ''}`);
+
+describe('Steps gives each step the symbol and the tone of its status', () => {
+	const cases: [what: string, statuses: Status[], steps: string[]][] = [
+		['a step is running: those done carry their check in info', ['done', 'running', 'waiting', 'waiting'], ['info done', 'info running *', 'muted waiting', 'muted waiting']],
+		['only the last one is left', ['done', 'done', 'done', 'running'], ['info done', 'info done', 'info done', 'info running *']],
+		['all of them are done: the whole piece is success', ['done', 'done', 'done', 'done'], ['success done', 'success done', 'success done', 'success done']],
+		['two are running: the first one is where it is at', ['done', 'running', 'running', 'waiting'], ['info done', 'info running *', 'info running', 'muted waiting']],
+		['one is done after one that waits', ['done', 'waiting', 'done', 'waiting'], ['info done', 'muted waiting', 'info done', 'muted waiting']],
+		['none is running', ['done', 'waiting', 'waiting', 'waiting'], ['info done', 'muted waiting', 'muted waiting', 'muted waiting']],
+		['one has a date', ['done', 'running', 'scheduled', 'waiting'], ['info done', 'info running *', 'muted scheduled', 'muted waiting']],
+		['one cannot be used: the process never ends', ['done', 'done', 'disabled', 'done'], ['info done', 'info done', 'muted disabled', 'info done']]
+	];
+	it.each(cases)('%s', (_, statuses, steps) => {
+		expect(read(show({ steps: process(...statuses) }))).toEqual(steps);
+	});
+
+	it('with only one step, finishing it is finishing the process', () => {
+		expect(read(show({ steps: process('running') }))).toEqual(['info running *']);
+		unmount(mounted!);
+		expect(read(show({ steps: process('done') }))).toEqual(['success done']);
+	});
+
+	it('draws nothing without steps', () => {
+		expect(show({ steps: [] })).toBeNull();
+		expect(document.body.querySelector('ol, li, svg')).toBeNull();
+	});
+});
+
+describe('Steps, read', () => {
+	it('is an ordered list where each step says its name, its status in words and its detail', () => {
+		const list = show({
+			label: 'Tu solicitud',
+			steps: [
+				{ name: 'Recibido', detail: 'Lunes 14 de diciembre', status: 'done' },
+				{ name: 'Revisión', detail: 'Tarda de 2 a 3 días', status: 'running' },
+				{ name: 'Firma', status: 'waiting' }
+			]
+		});
+		expect([list.tagName, list.getAttribute('aria-label')]).toEqual(['OL', 'Tu solicitud']);
+		expect([...list.querySelectorAll('b')].map((name) => name.textContent)).toEqual(['Recibido, hecho', 'Revisión, en curso', 'Firma, pendiente']);
+		expect([...list.querySelectorAll('small')].map((detail) => detail.textContent)).toEqual(['Lunes 14 de diciembre', 'Tarda de 2 a 3 días', '']);
+		expect(list.querySelectorAll('[aria-current="step"]').length).toBe(1);
+		for (const svg of list.querySelectorAll('svg')) expect(svg.getAttribute('aria-hidden')).toBe('true');
+	});
+
+	it('has a word for each status, that the product can change', () => {
+		const words = (statusLabels?: Partial<Record<Status, string>>) =>
+			ALL.map((status) => {
+				const said = show({ steps: [{ name: 'Paso', status }], statusLabels }).querySelector('b')!.textContent;
+				unmount(mounted!);
+				mounted = undefined;
+				return said;
+			});
+		expect(words()).toEqual(['Paso, hecho', 'Paso, en curso', 'Paso, pendiente', 'Paso, programado', 'Paso, en pausa', 'Paso, con error', 'Paso, con aviso', 'Paso, deshabilitado']);
+		expect(words({ running: 'lo estamos revisando' }).slice(0, 2)).toEqual(['Paso, hecho', 'Paso, lo estamos revisando']);
+	});
+});
