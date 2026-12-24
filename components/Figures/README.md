@@ -18,3 +18,4 @@ Unas cuantas cifras, cada una con su nombre, acomodadas por el ancho de su lugar
 | Archivo | Qué prueba |
 |---|---|
 | `tests/Figures.svelte.test.ts` | cada cifra con su nombre, su valor y, si cambió, su cambio con palabras, y el nombre del grupo (jsdom) |
+| `tests/Figures.browser.test.ts` | cuatro cifras de dos en dos hasta que caben en una línea, también con valores largos |
