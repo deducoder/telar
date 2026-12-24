@@ -47,7 +47,7 @@ Un arrastre de un dedo solo mueve lo que se desplaza dentro de una capa abierta 
 |---|---|
 | `tests/Layer.svelte.test.ts` | abrir, cerrar, el foco, el bloqueo del scroll, la página fija donde estaba hasta que cierra la última capa, el dedo que solo desplaza lo que puede moverse dentro de la capa y su rol (jsdom) |
 | `tests/Layer.browser.test.ts` | las capas en una página desplazada, que queda en su lugar al abrir y al cerrar, y unas sobre otras |
-| `tests/Layer.focus.browser.test.ts` | el foco y su anillo según cómo se abrió |
+| `tests/Layer.focus.browser.test.ts` | el foco y su anillo según cómo se abrió; con el foco en su título, Tab y Mayús+Tab no se salen de la capa |
 | `tests/Layer.motion.browser.test.ts` | el movimiento de cada tipo de capa y la preferencia de menos movimiento |
 | `tests/Layer.mount.browser.test.ts` | las capas que ya están abiertas al montar la página; las escritas una dentro de otra, con la más honda arriba, con el foco y la primera que responde a Escape, y el foco pasa a la de abajo al cerrarla |
 | `tests/Layer.nested.browser.test.ts` | una capa abierta dentro de otra |

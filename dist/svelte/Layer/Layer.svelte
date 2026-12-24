@@ -287,7 +287,9 @@
 		const first = items[0];
 		const last = items[items.length - 1];
 		const active = document.activeElement;
-		if (event.shiftKey && (active === first || active === panel)) {
+		// The layer itself, or a title with the focus, can be before its first control: from there the browser would leave the layer
+		const start = active === first || active === panel || (!!panel?.contains(active) && !!(active!.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING));
+		if (event.shiftKey && start) {
 			event.preventDefault();
 			last.focus();
 		} else if (!event.shiftKey && active === last) {

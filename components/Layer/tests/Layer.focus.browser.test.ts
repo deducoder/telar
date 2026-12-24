@@ -137,3 +137,21 @@ describe('a sheet of a phone that opens on a field', () => {
 		});
 	}
 });
+
+describe('Tab in a layer whose title has the focus', () => {
+	it.each([
+		['Shift+Tab', 'goes to its last control'],
+		['Tab', 'goes to its first control']
+	])('%s stays in the layer and %s', async (keys) => {
+		const page = await openFixture('DialogAskFixture', { width: 1280, height: 800, props: { destructive: 'yes', alone: 'yes' } });
+		try {
+			await page.raw.focus('#ask');
+			await page.raw.keyboard.press('Enter');
+			await page.raw.waitForFunction(() => document.activeElement?.tagName === 'H4');
+			await page.raw.keyboard.press(keys);
+			expect(await page.raw.evaluate(() => document.activeElement!.textContent)).toBe('Eliminar');
+		} finally {
+			await page.close();
+		}
+	});
+});
