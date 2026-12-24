@@ -52,5 +52,6 @@
 	"t-card--anil": { "removedIn": "0.16.0" },
 	"t-card--teja": { "removedIn": "0.16.0" },
 	"t-card--encino": { "removedIn": "0.16.0" },
-	"t-card--compact": { "replacedBy": "Card", "removedIn": "0.16.0" }
+	"t-card--compact": { "replacedBy": "Card", "removedIn": "0.16.0" },
+	"t-card--fixed": { "removedIn": "0.16.0" }
 }
