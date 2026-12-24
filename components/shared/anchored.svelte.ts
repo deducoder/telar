@@ -53,6 +53,7 @@ export function anchored(piece: Piece) {
 	let shown = $state(false);
 	// Where the panel starts in the window when it is drawn over the box that holds it; then `left` is also from the window
 	let top = $state<number>();
+	const lifted = $derived(top !== undefined);
 
 	/** `still` gives the focus back without bringing what opened it into view. */
 	function close(returnFocus = true, still = false) {
@@ -154,13 +155,33 @@ export function anchored(piece: Piece) {
 			if (!piece.wrap?.contains(event.target as Node)) close(true, true);
 		};
 		// A window that changes does not turn an open panel over, but it could leave it past its side
-		const resized = () => piece.trigger && piece.panel && (top === undefined ? side() : follow());
+		const resized = () => piece.trigger && piece.panel && !lifted && side();
 		document.addEventListener('pointerdown', outside);
 		window.addEventListener('resize', resized);
 		return () => {
 			document.removeEventListener('pointerdown', outside);
 			window.removeEventListener('resize', resized);
 		};
+	});
+
+	// Over its box, the panel does not move with what opens it, which goes away with a scroll, a sheet that is dragged or a keyboard
+	// that leaves: it is looked at in every frame while the panel is open
+	$effect(() => {
+		if (!piece.open || !lifted) return;
+		let frame = requestAnimationFrame(function look() {
+			frame = requestAnimationFrame(look);
+			if (!piece.trigger || !piece.panel) return;
+			const trigger = piece.trigger.getBoundingClientRect();
+			const box = around(piece.wrap!);
+			// Without what opens it in sight, it would be next to nothing
+			if (trigger.bottom <= box.top || trigger.top >= Math.min(box.bottom, window.innerHeight)) return close(true, true);
+			// It changes sides only when it is no longer whole at its own and it is at the other
+			const { above, below } = rooms(trigger);
+			const { height } = piece.panel.getBoundingClientRect();
+			if (height > (up ? above : below) && height <= (up ? below : above)) up = !up;
+			follow();
+		});
+		return () => cancelAnimationFrame(frame);
 	});
 
 	return {
