@@ -1685,12 +1685,17 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-picker-native{position:absolute;inset:0;opacity:0;pointer-events:none}
 /* A field of a time: its box is as wide as such a short thing asks, and what it says over and under it uses all the room */
 .t-time{position:relative;max-width:176px;outline:none}
+/* What does not fit ends in «…» while nobody writes in it, as the day of a calendar */
+.t-time>.t-affix>.t-input[type="text"]{overflow:hidden;text-overflow:ellipsis}
+.t-time>.t-affix>.t-input[aria-expanded="true"]:not(.is-error){border-color:var(--accent)}
 /* The panel of a time: two columns that slide with the scroll of the device, with five rows of 44 and the third one in a band that stays
    still. The band paints the number under it, by a mix of colors, as it comes in, and a mask makes the others lighter as they go
    away: nothing is behind a finger that slides */
 .t-times{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));box-sizing:border-box;padding:8px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface-raised);box-shadow:var(--elevation);color:var(--text);overflow:hidden}
 .t-times::before,.t-times::after{content:"";position:absolute;left:8px;right:8px;top:128px;height:44px;border-radius:var(--radius-photo);background:var(--accent-tint);pointer-events:none}
 .t-times::after{background:var(--accent);mix-blend-mode:var(--t-band-blend)}
+/* In a window shorter than it, as one with a big zoom, it scrolls inside */
+.t-menu-wrap>.t-times{max-height:calc(100dvh - 16px);overflow-y:auto}
 .t-times-col{position:relative;min-width:0}
 .t-times-col>span{display:block;text-align:center;font:400 13px/32px var(--font-text);color:var(--text-muted)}
 .t-times-list{box-sizing:border-box;height:220px;padding:88px 0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;outline:none;-webkit-user-select:none;user-select:none;--dim:rgb(0 0 0 / .55);-webkit-mask:linear-gradient(var(--dim),#000 88px,#000 132px,var(--dim));mask:linear-gradient(var(--dim),#000 88px,#000 132px,var(--dim))}

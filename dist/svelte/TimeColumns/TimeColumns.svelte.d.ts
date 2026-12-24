@@ -18,6 +18,7 @@ interface Props {
 }
 declare const TimeColumns: import("svelte").Component<Props, {
     start: () => void;
+    /** Gives the focus to the hour. */ focus: () => void | undefined;
 }, "">;
 type TimeColumns = ReturnType<typeof TimeColumns>;
 export default TimeColumns;

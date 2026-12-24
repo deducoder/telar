@@ -1,9 +1,12 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { flushSync, untrack } from 'svelte';
 	import '../shared/hold.js';
+	import { anchored } from '../shared/anchored.svelte';
 	import { answers } from '../shared/answers.svelte';
-	import { limitsOf, readTime, timeOf } from '../shared/times';
+	import { ownPanel } from '../shared/own-panel.svelte';
+	import { limitsOf, readTime, shownTime, timeOf } from '../shared/times';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
+	import TimeColumns from '../TimeColumns/TimeColumns.svelte';
 
 	interface Props {
 		/** The time, as `HH:MM`. Emptied, it is `null`. */
@@ -21,6 +24,8 @@
 		/** The first and the last time that can be chosen, as `HH:MM`. */
 		min?: string;
 		max?: string;
+		/** Whether an hour goes from 00 to 23, or has its am or its pm. It only changes how the time is shown, never its `value`; on a phone the device shows it its own way. */
+		hourCycle?: 12 | 24;
 		/** The name the time is sent with in its form, also without JavaScript. */
 		name?: string;
 		/** The id of its form, when it is not inside it. */
@@ -28,9 +33,14 @@
 		id?: string;
 		required?: boolean;
 		disabled?: boolean;
+		/** What the field says without a time. */
+		placeholder?: string;
+		/** The names of the columns of the panel. */
+		hourLabel?: string;
+		minuteLabel?: string;
 	}
 
-	let { value = $bindable(), label, help, optional, error, submitted = false, step = 1, min, max, name, form, id: given, required = false, disabled = false }: Props = $props();
+	let { value = $bindable(), label, help, optional, error, submitted = false, step = 1, min, max, hourCycle = 24, name, form, id: given, required = false, disabled = false, placeholder = 'Elige una hora', hourLabel = 'Hora', minuteLabel = 'Minuto' }: Props = $props();
 
 	const CLOCK =
 		'm612-292 56-56-148-148v-184h-80v216l172 172ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q133 0 226.5-93.5T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160Z';
@@ -41,13 +51,112 @@
 	const time = $derived(readTime(value));
 	const limits = $derived(limitsOf(min, max, step));
 
+	let wrap = $state<HTMLElement>();
+	/** The field of the browser. */
 	let input = $state<HTMLInputElement>();
+	/** The one that takes its place where the panel is the one of Telar. */
+	let field = $state<HTMLInputElement>();
+	let panel = $state<HTMLElement>();
+	let columns = $state<ReturnType<typeof TimeColumns>>();
+
+	const panels = ownPanel({
+		get input() {
+			return input;
+		},
+		get control() {
+			return field;
+		}
+	});
+	const own = $derived(panels.own);
+
+	let open = $state(false);
+	/** The columns are in the page only from when they open to when they have gone: closed, they would still make the page longer. */
+	let drawn = $state(false);
+	/** The panel is as wide as its field, also over the box that holds it. */
+	let width = $state(0);
+	const measure = () => (width = wrap?.offsetWidth ?? 0);
+	const place = anchored({
+		start: true,
+		over: true,
+		get wrap() {
+			return wrap;
+		},
+		get trigger() {
+			return field;
+		},
+		get panel() {
+			return panel;
+		},
+		get open() {
+			return open;
+		},
+		set open(next) {
+			open = next;
+		}
+	});
+
+	/** The focus goes to the columns once they are seen. */
+	let entering = false;
+	function show(enter = false) {
+		if (input?.matches(':disabled')) return;
+		if (open) {
+			if (enter) columns?.focus();
+			return;
+		}
+		entering = enter;
+		drawn = true;
+		measure();
+		flushSync();
+		place.toggle();
+		// A panel that is taken over its box loses where its columns were
+		columns?.start();
+	}
+
+	$effect(() => {
+		if (place.shown) {
+			if (entering) columns?.focus();
+			entering = false;
+		} else if (drawn && !open) {
+			const going = panel?.parentElement?.getAnimations?.() ?? [];
+			void Promise.allSettled(going.map((one) => one.finished)).then(() => {
+				if (!open) drawn = false;
+			});
+		}
+	});
+
+	// What can no longer change has nothing to choose, and a phone has its own clock
+	$effect(() => {
+		if ((disabled || !own) && open) place.close(false);
+	});
+
+	function pressed(event: KeyboardEvent) {
+		place.onescape(event);
+		if (event.defaultPrevented || event.isComposing) return;
+		// With its panel open, Enter says that the time is ready, and its form waits for the next one
+		if (event.key === 'Enter' && open) place.close();
+		else if (event.key === 'ArrowDown' && event.target === field) show(true);
+		else return;
+		event.preventDefault();
+	}
+
+	/** The focus left the field and its panel, which are one: from one to the other is not leaving. */
+	function away() {
+		// Closing the panel gives the focus back in another turn
+		setTimeout(() => {
+			if (!wrap || wrap.contains(document.activeElement)) return;
+			// A press on the name of the field leaves the focus nowhere until its click, which gives it back
+			if (open && document.activeElement === document.body) return;
+			if (open) place.close(false);
+			answer.left();
+		});
+	}
+
 	const answer = answers({
 		get input() {
 			return input;
 		},
 		get control() {
-			return input;
+			return own ? field : input;
 		},
 		get empty() {
 			return time === undefined;
@@ -66,6 +175,10 @@
 	function take(text: string) {
 		value = picked = text || null;
 	}
+	/** What the band of the columns has now. */
+	function pick(next: string) {
+		if (!input?.matches(':disabled')) take(next);
+	}
 	// When the product empties the field, as after saving, it starts over
 	$effect.pre(() => {
 		if (value === picked) return;
@@ -74,16 +187,22 @@
 	});
 </script>
 
+<svelte:window onresize={() => open && measure()} />
+
 <FieldFrame {label} for={id} {optional} {help} error={answer.wrong}>
-	{#snippet children({ answer: said, describedby })}
-		<div class="t-time">
+	{#snippet children({ answer: said, labelledby, describedby })}
+		<!-- It takes the focus of a press that lands on no number, so it stays inside -->
+		<!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex -->
+		<div bind:this={wrap} class="t-time" tabindex={own ? -1 : undefined} onkeydown={pressed} onfocusout={away}>
 			<div class="t-affix">
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOCK} /></svg>
-				<!-- The browser counts its steps from `min`, so it is always there and is one of the times that are offered -->
+				<!-- The field of the browser is always what its form sends. On a phone it opens the clock of the device; with the panel of Telar
+				     it stays under the one that is written, where nobody reaches it. The browser counts its steps from `min`, so it is always
+				     there and is one of the times that are offered -->
 				<input
 					bind:this={input}
-					{id}
-					class={['t-input', said === 'error' && 'is-error']}
+					id={own ? undefined : id}
+					class={['t-input', own && 't-picker-native', said === 'error' && !own && 'is-error']}
 					type="time"
 					{name}
 					{form}
@@ -93,12 +212,46 @@
 					{required}
 					{disabled}
 					bind:value={() => (time === undefined ? '' : timeOf(time)), take}
+					tabindex={own ? -1 : undefined}
+					inert={own}
+					aria-hidden={own ? 'true' : undefined}
 					aria-invalid={said === 'error' ? 'true' : undefined}
-					aria-describedby={describedby}
+					aria-describedby={own ? undefined : describedby}
 					oninvalid={answer.refuse}
-					onblur={answer.left}
 				/>
+				{#if own}
+					<input
+						bind:this={field}
+						{id}
+						class={['t-input', said === 'error' && 'is-error']}
+						type="text"
+						role="combobox"
+						aria-haspopup="dialog"
+						aria-expanded={open}
+						autocomplete="off"
+						{form}
+						{placeholder}
+						{disabled}
+						readonly
+						value={time === undefined ? '' : shownTime(time, hourCycle)}
+						aria-invalid={said === 'error' ? 'true' : undefined}
+						aria-describedby={describedby}
+						onclick={() => show()}
+					/>
+				{/if}
 			</div>
+			{#if own && drawn}
+				<div
+					class={['t-menu-wrap', place.left !== undefined && 't-menu-wrap--start', place.up && 't-menu-wrap--up', !place.shown && 'is-closed']}
+					inert={!place.shown}
+					style:left={place.left === undefined ? undefined : `${place.left}px`}
+					style:top={place.top === undefined ? undefined : `${place.top}px`}
+				>
+					<div bind:this={panel} class="t-times" role="dialog" aria-labelledby={labelledby} style:width="{width}px">
+						<TimeColumns bind:this={columns} {value} {min} {max} {step} {hourCycle} {hourLabel} {minuteLabel} onpick={pick} />
+					</div>
+				</div>
+			{/if}
 		</div>
 	{/snippet}
 </FieldFrame>

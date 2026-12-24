@@ -436,7 +436,11 @@ Textos del producto: `label` (el nombre, siempre) y, si los lleva, `help`, `opti
 
 El campo para elegir una sola hora; de una hora a otra lo pide `RangeField`. `value`, `min` y `max` son texto `HH:MM`, de 00:00 a 23:59; `value` se liga con `bind:value` y vacío es `null`. `step` es cada cuántos minutos se puede elegir (1, 5, 10, 15, 20 o 30), contados desde la hora en punto. Con `name` la envía su formulario, también sin JavaScript. El campo mide 176 como máximo.
 
-En un teléfono abre el reloj del dispositivo y la hora se ve con su formato.
+En un teléfono abre el reloj del dispositivo y la hora se ve con su formato. En una tableta o una computadora aparece el panel de Telar encima del contenido, a 8 del campo y con su mismo ancho, sin empujar lo demás. Abre donde abre el de `DatePicker`, también sobre una hoja, un panel o un diálogo. `hourCycle` es `24` (por omisión) o `12`: solo cambia cómo se ve la hora, y `value` siempre es `HH:MM`. `placeholder` es lo que dice el campo sin una hora, y `hourLabel` y `minuteLabel`, los nombres de las columnas.
+
+El panel tiene dos columnas, hora y minuto. Se deslizan, y lo que queda en la banda del centro es lo elegido: el campo cambia al mismo tiempo. Un número que se toca va al centro. Al pasar del último minuto, la hora avanza; al pasar de la última hora, sigue la primera, entre `min` y `max` si los hay. Con menos de cinco horas, la columna tiene principio y fin. Los minutos no pasan del límite.
+
+Con el campo vacío, el panel se abre en la hora actual y el campo sigue vacío hasta mover una columna o tocar un número. Tocar fuera, Tab, Escape y Enter cierran el panel y conservan lo elegido. Con el teclado, la flecha hacia abajo abre el panel desde el campo; dentro, las flechas de arriba y abajo mueven una fila, Re Pág y Av Pág cinco, Inicio y Fin van a los extremos y las de los lados cambian de columna.
 
 ### Calendar
 

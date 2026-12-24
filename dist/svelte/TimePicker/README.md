@@ -1,6 +1,6 @@
 # TimePicker
 
-El campo para elegir una sola hora: en un teléfono, con el reloj del dispositivo.
+El campo para elegir una sola hora: en un teléfono, con el reloj del dispositivo; en una tableta o una computadora, con dos columnas que se deslizan.
 
 ## Props
 
@@ -15,18 +15,25 @@ El campo para elegir una sola hora: en un teléfono, con el reloj del dispositiv
 | `step` | `1 \| 5 \| 10 \| 15 \| 20 \| 30` | `1` | cada cuántos minutos se puede elegir, contados desde la hora en punto |
 | `min` | `string` | | la primera hora que se puede elegir, `HH:MM` |
 | `max` | `string` | | la última hora que se puede elegir, `HH:MM` |
+| `hourCycle` | `12 \| 24` | `24` | cómo se ve la hora; no cambia su `value`, y en un teléfono la muestra el dispositivo a su manera |
 | `name` | `string` | | el nombre con que la envía su formulario, también sin JavaScript |
 | `form` | `string` | | el `id` de su formulario, si no está dentro |
 | `id` | `string` | | |
 | `required` | `boolean` | `false` | |
 | `disabled` | `boolean` | `false` | |
+| `placeholder` | `string` | `'Elige una hora'` | lo que dice el campo sin una hora |
+| `hourLabel` | `string` | `'Hora'` | el nombre de la columna de la hora |
+| `minuteLabel` | `string` | `'Minuto'` | el nombre de la columna de los minutos |
 
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/anchored`: el panel sobre el contenido, junto a su campo: dónde va, cuándo se ve y qué lo cierra
 - `shared/answers`: dice lo que está mal al salir del campo o al enviar su formulario, como `Field`, y no deja enviarlo mientras tanto
+- `shared/own-panel`: dice si el panel es el de Telar o el del dispositivo
 - `shared/times`: lee, escribe y limita una hora
 - `FieldFrame`: el nombre, la ayuda y la respuesta
+- `TimeColumns`: las columnas de la hora y el minuto
 
 ## Tests
 
@@ -35,3 +42,4 @@ El campo para elegir una sola hora: en un teléfono, con el reloj del dispositiv
 | `tests/TimePicker.server.test.ts` | lo que dibuja el servidor, que funciona sin JavaScript |
 | `tests/TimePicker.svelte.test.ts` | el nombre, la ayuda, lo opcional y el error, iguales a los de `Field` (jsdom) |
 | `tests/TimePicker.browser.test.ts` | que en un teléfono el toque llegue entero al reloj del dispositivo, y lo que mide el campo |
+| `tests/TimePicker.panel.browser.test.ts` | dónde aparece el panel, también sobre una hoja, un panel lateral y un diálogo, cómo se abre y se cierra, y que el campo cambie con sus columnas |

@@ -153,6 +153,8 @@
 		said = at = near(chosen ?? now());
 		for (const which of [HOUR, MINUTE]) put(which, partsOf(at)[which]);
 	}
+	/** Gives the focus to the hour. */
+	export const focus = () => lists[HOUR]?.focus({ preventScroll: true });
 	let drawn: number[][] | undefined;
 	$effect(() => {
 		if (value === known && drawn === offered) return;

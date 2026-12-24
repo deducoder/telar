@@ -15,6 +15,8 @@ interface Props {
     /** The first and the last time that can be chosen, as `HH:MM`. */
     min?: string;
     max?: string;
+    /** Whether an hour goes from 00 to 23, or has its am or its pm. It only changes how the time is shown, never its `value`; on a phone the device shows it its own way. */
+    hourCycle?: 12 | 24;
     /** The name the time is sent with in its form, also without JavaScript. */
     name?: string;
     /** The id of its form, when it is not inside it. */
@@ -22,6 +24,11 @@ interface Props {
     id?: string;
     required?: boolean;
     disabled?: boolean;
+    /** What the field says without a time. */
+    placeholder?: string;
+    /** The names of the columns of the panel. */
+    hourLabel?: string;
+    minuteLabel?: string;
 }
 declare const TimePicker: import("svelte").Component<Props, {}, "value">;
 type TimePicker = ReturnType<typeof TimePicker>;
