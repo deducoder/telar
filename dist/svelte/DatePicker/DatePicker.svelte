@@ -118,9 +118,9 @@
 		place.toggle();
 	}
 
-	// What can no longer change has nothing to choose
+	// What can no longer change has nothing to choose, and a phone has its own calendar
 	$effect(() => {
-		if (disabled && open) place.close(false);
+		if ((disabled || !own) && open) place.close(false);
 	});
 
 	/** A day is all it asks for: choosing it closes the calendar. */

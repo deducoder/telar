@@ -149,4 +149,22 @@ describe('a DatePicker whose window changes while its calendar is open', () => {
 			await page.close();
 		}
 	});
+
+	it('does not open it again by itself after being the size of a phone', async () => {
+		const page = await openFixture('DateStateFixture', { width: 768, height: 1024, touch: true });
+		try {
+			await open(page);
+			// WebKit lays the page out in a narrower window only from the second change
+			for (const height of [843, 844]) await page.raw.setViewportSize({ width: 390, height });
+			await page.raw.waitForSelector('input#day');
+			expect(await page.raw.locator('.t-cal').count()).toBe(0);
+			await page.raw.setViewportSize({ width: 768, height: 1024 });
+			await page.raw.waitForSelector('button#day');
+			await page.raw.waitForTimeout(300);
+			expect(await page.attribute('button#day', 'aria-expanded')).toBe('false');
+			expect(await page.raw.locator('.t-cal').count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
 });
