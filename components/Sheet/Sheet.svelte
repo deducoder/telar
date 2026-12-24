@@ -7,6 +7,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { shape } from './morph';
 	import { release, EXPAND_DISTANCE, CLOSE_SPEED } from '../shared/sheet-drag';
+	import { contentArrives, contentLeaves } from './content-change';
 	import { easing, milliseconds, token } from '../shared/motion';
 	import { FOCUSABLE } from '../shared/focusable';
 
@@ -533,16 +534,12 @@
 		const leaving = [bodyOf(was), titles?.querySelector('h4'), titles?.querySelector('span')].filter((one): one is HTMLElement => !!one);
 		if (stop() || !frame?.animate || !bodyOf(was) || next === was) return cut(next);
 		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-		const reach = calm ? 0 : parseFloat(token(frame, '--move-reveal')) || 0;
 		const side = forward ? 1 : -1;
 		const fast = milliseconds(token(frame, '--motion-fast'));
-		const base = milliseconds(token(frame, '--motion-base'));
 		const stagger = milliseconds(token(frame, '--motion-stagger'));
-		const going = calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-reach * side}px)` }];
-		const coming = calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateX(${reach * side}px)` }, { opacity: 1, transform: 'none' }];
 		const mine = ++step;
 		changing = true;
-		moving = leaving.map((one) => one.animate(going, { duration: fast, easing: token(frame, '--ease-in'), fill: 'forwards' }));
+		moving = leaving.map((one) => contentLeaves(one, side));
 		// An action that stays does not move or animate; one that goes away fades out while the content leaves.
 		// An action fades from and to the opacity it has, so one that is off stays faint all the way.
 		const cell = bar?.lastElementChild;
@@ -560,12 +557,7 @@
 				if (mine !== step) return;
 				for (const one of out) one.cancel();
 				const entering = [bodyOf(next), titles?.querySelector('h4'), titles?.querySelector('span')].map((one, index) =>
-					one?.animate(coming, {
-						duration: base,
-						delay: index === 2 ? stagger : 0,
-						easing: token(frame, '--ease-out'),
-						fill: 'backwards'
-					})
+					one ? contentArrives(one, side, index === 2 ? stagger : 0) : undefined
 				);
 				const arrives = bar?.lastElementChild;
 				if (arrives && !acts(was) && acts(next)) {
