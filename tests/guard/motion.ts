@@ -31,11 +31,14 @@ export const ALLOWED = [
 
 /**
  * The only places Telar animates a size, each one decided on its own (12 Motion): the room of the fields a chosen option opens grows
- * and closes with its one grid row, in its own card or inside its group, so what follows it in the page moves with it, as the families of motion of Telar decided.
+ * and closes with its one grid row, in its own card or inside its group, and so does the room of the error of a switch in its line, so
+ * what follows them in the page moves with them, as the families of motion of Telar decided.
  */
 export const EXCEPTIONS = [
 	'styles/telar.css: .t-opens-fields transition grid-template-rows',
 	'styles/telar.css: .t-opens:not(:has(>.t-choice input:checked))>.t-opens-fields transition grid-template-rows',
+	'styles/telar.css: .t-line-error transition grid-template-rows',
+	'styles/telar.css: .t-line-error.is-on transition grid-template-rows',
 	'styles/telar.css: .t-line-fields transition grid-template-rows',
 	'styles/telar.css: .t-line:not(:has(>input:checked))+.t-line-fields transition grid-template-rows'
 ];

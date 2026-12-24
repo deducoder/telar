@@ -645,6 +645,21 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-line>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column}
 .t-line small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-line.is-off{color:var(--text-muted)}
+/* What is wrong with a switch goes in its line, under its description (t-line-error), and only with is-on: the line stretches first and
+   the text comes in, fading while it comes down 4; without it the text goes first and then its room. The 2 over the text are the margin
+   of what is inside the clip, so closed it measures nothing and the line does not jump */
+.t-line-error{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--motion-fast) var(--ease-in) var(--motion-stagger)}
+.t-line-error>span{display:flex;align-items:flex-start;gap:6px;min-width:0;min-height:0;overflow:hidden;visibility:hidden;opacity:0;translate:0 -4px;font:400 13px/18px var(--font-text);color:var(--danger);transition:opacity var(--motion-stagger) var(--ease-in),translate var(--motion-stagger) var(--ease-in),visibility 0s linear calc(var(--motion-fast) + var(--motion-stagger))}
+.t-line-error>span>*{margin-top:2px}
+.t-line-error .t-ico{width:16px;height:16px;margin-top:3px}
+.t-line-error.is-on{grid-template-rows:1fr;transition:grid-template-rows var(--motion-base) var(--ease-out)}
+.t-line-error.is-on>span{visibility:visible;opacity:1;translate:none;transition:opacity var(--motion-base) var(--ease-out) var(--motion-stagger),translate var(--motion-base) var(--ease-out) var(--motion-stagger),visibility 0s}
+/* With less motion the room changes at once and the text only fades, in 120 */
+@media (prefers-reduced-motion:reduce){
+.t-line-error,.t-line-error.is-on{transition:none}
+.t-line-error>span{translate:none;transition:opacity var(--motion-fast) linear,visibility 0s linear var(--motion-fast)}
+.t-line-error.is-on>span{transition:opacity var(--motion-fast) linear,visibility 0s}
+}
 /* Group: 8 of margin; each line or row adds 8, so text sits at 16. A touched row is an inset shape of 8 (16 - 8, 11 Radius), like a menu option. */
 .t-group{display:flex;flex-direction:column;border-radius:var(--radius-card);background:var(--surface-alt);padding:8px;min-width:0}
 /* One row measure in a group (2026-11-20): switch line and navigating row share inset 16, 12 above and below, 16 px text */
