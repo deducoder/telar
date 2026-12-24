@@ -22,7 +22,7 @@ Una caja para un tema, con tres partes que siempre van en el mismo orden: cabece
 
 | Snippet | |
 |---|---|
-| `status` | el estado, con `<Badge plain>`, antes de `detail` en su línea |
+| `status` | el estado, con `<Badge plain>`, antes de `detail` en su línea; si no cabe, se parte en varias líneas y `detail` baja completo, sin punto |
 | `options` | el botón de opciones, al final de la cabecera; si también llega `end`, se dibuja `options` |
 | `children` | el contenido |
 | `actions` | uno o dos botones sueltos, al final |

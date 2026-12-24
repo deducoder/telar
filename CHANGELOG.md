@@ -52,9 +52,14 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-crumbs` y `t-crumbs-sep`: la ruta de una página, con sus niveles en una línea separados por «/». Si no cabe, solo se corta la página actual. Sale desde 1024: en un teléfono la cabecera ya trae su flecha para regresar.
 - `Breadcrumbs`: en qué parte del producto está una página, con un enlace a cada nivel de arriba. Recibe todos los niveles (`items`) y muestra los últimos cuatro, contando la página actual. `label` es el nombre de la navegación para un lector de pantalla.
 - `OnThisPage` con `breadcrumbs` y `breadcrumbsLabel`: la barra dice la ruta de la página con un enlace a cada nivel de arriba, desde 1024. En un teléfono la dice como texto, igual que antes.
+- `t-card-sub-sep`: lo que separa el estado del resto en la línea de detalle de una tarjeta.
 
 ### Changed
 
+- La línea de detalle de una tarjeta con estado (`Card`, `t-card-head`) cuando no cabe en una línea.
+  - Antes: un estado largo se salía de la tarjeta y lo que seguía bajaba empezando con «·», o quedaba aplastado a un lado, una palabra por renglón.
+  - Después: el estado se parte dentro de la tarjeta y lo que sigue baja completo, sin punto. En una línea se ve como antes. El punto lo dibuja el `span.t-card-sub-sep`, que `Card` ya escribe. La tarjeta de resumen (`t-card--overview`, `OverviewCard`) no cambia.
+  - Revisa: si escribes la tarjeta a mano, pon un `<span class="t-card-sub-sep"></span>` justo después del estado y quita el «· » del texto que sigue; sin ese cambio, una tarjeta cuyo texto cabía se ve como antes. Si una prueba tuya busca el texto con «·» entre el estado y el resto, ese punto ya no es texto.
 - Una palabra más ancha que una tarjeta (`t-card`), en su título, su línea de detalle, su contenido, su ayuda, su resumen o su total.
   - Antes: se salía de la tarjeta, pasaba por debajo del botón de opciones y la página se desplazaba de lado.
   - Después: se parte dentro de la tarjeta. Con las clases a mano, lo que va suelto en la tarjeta fuera de `h4`, `p` y `t-card-body` no se parte. La tarjeta de resumen (`t-card--overview`, `OverviewCard`) no cambia.

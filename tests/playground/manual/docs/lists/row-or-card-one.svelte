@@ -10,7 +10,7 @@
 	</div>
 	<div class="t-card t-card--act">
 		<div class="t-card-head">
-			<div><h4>Se trabaja aquí mismo</h4><span><Badge status="attention" label="Requiere atención" plain /><span>· 10:41</span></span></div>
+			<div><h4>Se trabaja aquí mismo</h4><span><Badge status="attention" label="Requiere atención" plain /><span class="t-card-sub-sep"></span><span>10:41</span></span></div>
 		</div>
 		<p class="t-card-sum">Un resumen breve de lo que contiene.</p>
 	</div>

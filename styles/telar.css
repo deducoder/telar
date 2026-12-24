@@ -958,6 +958,24 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 /* What follows the status in the head of a card stays on its line and takes the lines it needs there: its separator never starts a line */
 .t-card-head>div>span:has(>.t-badge--plain){align-items:flex-start}
 .t-card-head>div>span:has(>.t-badge--plain)>span:not(.t-badge){flex:1 1 0;min-width:0}
+/* A status that wraps and one with fill that is cut leave the overview card out: it keeps how it was until it leaves Telar in
+   v0.16.0. The separator of the line of detail is a class it never had */
+/* A status longer than its line, under the title of a card, takes the lines it needs, with its symbol by the first */
+.t-card:not(.t-card--overview) .t-card-head>div>span>.t-badge.t-badge--plain{height:auto;min-height:18px;min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere}
+.t-card:not(.t-card--overview) .t-card-head>div>span>.t-badge.t-badge--plain>.t-ico{flex:none;align-self:flex-start;margin-top:1px}
+/* With its separator written after the status, the line flows as text. When it does not fit, it breaks at the separator: the
+   status keeps a line and the rest goes below, whole unless it does not fit a line of its own. The space and the dot are drawn by
+   the separator, 6 after the status; a space at the end of a line takes no room, so there the dot is not drawn. No font size
+   outside the parts: the spaces of an indented markup take no room, and the zero-width space before the one of the separator keeps
+   them from merging with it */
+.t-card-head>div>span:has(>.t-card-sub-sep:not(:first-child)){display:block;font-size:0}
+.t-card-head>div>span:has(>.t-card-sub-sep:not(:first-child))>*{vertical-align:top;font-size:13px}
+.t-card-head>div>span>.t-card-sub-sep:not(:first-child){font-size:0}
+.t-card-head>div>span>.t-card-sub-sep:not(:first-child)::after{content:"\200B\20";vertical-align:top;white-space:normal;font-size:13px;word-spacing:10px;background:radial-gradient(circle at 8.2px 50%,currentColor .7px,transparent 1.1px) no-repeat}
+.t-card-head>div>span>.t-card-sub-sep+span{display:inline-block}
+/* A word of the rest and the dot after it, written together, are never parted */
+.t-card-head>div>span>.t-card-sub-sep+span>span{white-space:nowrap}
+.t-card-head>div>span>.t-card-sub-sep:first-child{display:none}
 .t-sidepanel-head+.t-badge--plain{margin-top:-8px}
 /* A symbol alone in a row that opens something: with a cursor it names its status over itself; on a touch screen there is nothing to reveal. */
 :is(.t-dl-row,.t-row,.t-line)>.t-badge--compact{position:relative}
