@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 function draw(props: Record<string, unknown> = {}) {
-	const state = $state<Record<string, unknown>>({ value: '2026-12-22', locale: 'es-MX', min: undefined, max: undefined, ...props });
+	const state = $state<Record<string, unknown>>({ value: '2026-12-22', locale: 'es-MX', yearsLabel: 'Elegir año', min: undefined, max: undefined, ...props });
 	mounted = mount(Calendar as never, { target: document.body, props: state as never });
 	flushSync();
 	return state;
@@ -88,5 +88,71 @@ describe('the days out of min and max', () => {
 		unmount(mounted!);
 		draw({ value: '2030-01-01', max: '2026-05-20' });
 		expect(title()).toBe('Mayo 2026');
+	});
+});
+
+const press = (one: HTMLElement) => {
+	one.click();
+	flushSync();
+};
+const heading = () => document.querySelector<HTMLButtonElement>('button.t-cal-title')!;
+const cells = () => [...document.querySelectorAll<HTMLButtonElement>('[role="gridcell"] button')];
+const cell = (said: string) => cells().find((one) => one.textContent === said)!;
+
+describe('the title of a Calendar', () => {
+	it('shows 20 years, then the 12 months of the one that is touched, and then its days, without choosing anything', () => {
+		const picked: string[] = [];
+		draw({ onpick: (one: string) => picked.push(one) });
+		expect([heading().getAttribute('aria-expanded'), heading().getAttribute('aria-label')]).toEqual(['false', 'Diciembre 2026, Elegir año']);
+		press(heading());
+		expect(cells().map((one) => one.textContent)).toEqual(Array.from({ length: 20 }, (_, at) => String(2020 + at)));
+		expect([title(), heading().getAttribute('aria-expanded')]).toEqual(['2020 – 2039', 'true']);
+		expect(document.querySelector('[aria-selected="true"]')!.textContent).toBe('2026');
+		press(cell('2028'));
+		expect(title()).toBe('2028');
+		expect(cells().map((one) => one.textContent)).toEqual(['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']);
+		press(cell('Marzo'));
+		expect(title()).toBe('Marzo 2028');
+		expect(days().length).toBe(42);
+		expect(picked).toEqual([]);
+	});
+
+	it('goes back to the days as they were when it is touched again, from the years and from the months', () => {
+		draw();
+		press(heading());
+		press(heading());
+		expect(title()).toBe('Diciembre 2026');
+		press(heading());
+		press(cell('2035'));
+		press(heading());
+		expect(title()).toBe('Diciembre 2026');
+		expect(document.querySelector('[aria-selected="true"] [data-day]')).toBe(day('2026-12-22'));
+	});
+
+	it('marks the year and the month of today, and leaves out the ones with no day that can be chosen', () => {
+		draw({ min: '2026-11-20', max: '2028-03-10' });
+		press(heading());
+		const on = () => cells().filter((one) => one.getAttribute('aria-disabled') !== 'true').map((one) => one.textContent);
+		expect(document.querySelector('[aria-current="date"]')!.textContent).toBe('2026');
+		expect(on()).toEqual(['2026', '2027', '2028']);
+		press(cell('2025'));
+		expect(title()).toBe('2020 – 2039');
+		press(cell('2028'));
+		expect(on()).toEqual(['Enero', 'Febrero', 'Marzo']);
+		expect(document.querySelector('[aria-current="date"]')).toBeNull();
+		press(cell('Junio'));
+		expect(title()).toBe('2028');
+	});
+
+	it('keeps the focus in the calendar when what had it is gone', () => {
+		draw();
+		heading().focus();
+		press(heading());
+		expect(document.activeElement).toBe(heading());
+		cell('2028').focus();
+		press(cell('2028'));
+		expect(document.activeElement!.textContent).toBe('Diciembre');
+		press(cell('Diciembre'));
+		expect(document.activeElement).toBe(day('2028-12-22'));
 	});
 });

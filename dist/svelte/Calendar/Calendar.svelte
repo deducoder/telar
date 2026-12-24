@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { flushSync } from 'svelte';
 	import '../shared/hold.js';
-	import { FIRST, LAST, isWithin, monthOf, readDay, today, weeksOf, within, writer, yearOf, type Day } from '../shared/dates';
+	import { FIRST, LAST, addMonths, firstOfMonth, isWithin, monthOf, readDay, today, weeksOf, within, writer, yearOf, type Day } from '../shared/dates';
 
 	interface Props {
 		/** The day that is chosen, as `YYYY-MM-DD`. */
@@ -10,30 +11,60 @@
 		max?: string;
 		/** The language of the names of the months and the days. */
 		locale: string;
+		/** What touching the title does, for a screen reader. */
+		yearsLabel: string;
 		/** A day was touched, also one of the months next to the one that is seen. */
 		onpick?: (day: string) => void;
 	}
 
-	let { value, min, max, locale, onpick }: Props = $props();
+	let { value, min, max, locale, yearsLabel, onpick }: Props = $props();
+
+	const DOWN = 'M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z';
 
 	const chosen = $derived(readDay(value));
 	const first = $derived(readDay(min) ?? FIRST);
 	const last = $derived(readDay(max) ?? LAST);
 	let now = $state(today());
-	/** The day the calendar is at: its month is the one that is seen. */
-	let at = $state<Day>(today());
+
+	/** What the calendar shows, and the day it is at: its month, its year and its 20 years are the ones that are seen. */
+	interface Seen {
+		view: 'days' | 'years' | 'months';
+		at: Day;
+	}
+	let seen = $state.raw<Seen>({ view: 'days', at: today() });
+	/** The day it was at when the title opened the years: the title again goes back to it. */
+	let from = $state.raw<Day>(today());
 
 	/** Goes to the month of the chosen day, or to the one of today. */
 	export function start() {
 		now = today();
-		at = within(chosen ?? now, first, last);
+		seen = { view: 'days', at: within(chosen ?? now, first, last) };
 	}
 	start();
 
 	let body = $state<HTMLElement>();
-	/** Takes the focus to the day it is at. */
+	/** Takes the focus to where it is: a day, a year or a month. */
 	export function focus() {
 		body?.querySelector<HTMLElement>('button[tabindex="0"]')?.focus();
+	}
+
+	function go(next: Seen) {
+		const inside = body?.contains(document.activeElement);
+		seen = next;
+		flushSync();
+		// What had the focus may be gone
+		if (inside) focus();
+	}
+
+	const YEARS = 20;
+	const pageOf = (day: Day) => Math.floor(yearOf(day) / YEARS) * YEARS;
+	/** The same day of another month, or the nearest one that can be chosen. */
+	const near = (months: number) => within(addMonths(seen.at, months), first, last);
+
+	function turn() {
+		if (seen.view !== 'days') return go({ view: 'days', at: from });
+		from = seen.at;
+		go({ view: 'years', at: seen.at });
 	}
 
 	const capital = (text: string) => text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
@@ -42,35 +73,88 @@
 	const long = $derived(writer(locale, { weekday: 'long' }));
 	const short = $derived(writer(locale, { weekday: 'short' }));
 
+	const at = $derived(seen.at);
 	const weeks = $derived(weeksOf(at));
-	const title = $derived(`${capital(month(at))} ${yearOf(at)}`);
+	const title = $derived(seen.view === 'days' ? `${capital(month(at))} ${yearOf(at)}` : seen.view === 'months' ? `${yearOf(at)}` : `${pageOf(at)} – ${pageOf(at) + YEARS - 1}`);
+
+	/** A year or a month to choose. */
+	interface Choice {
+		text: string;
+		/** How many months it is from where the calendar is. */
+		away: number;
+		off: boolean;
+		on: boolean;
+		now: boolean;
+	}
+	const years = $derived(
+		Array.from({ length: YEARS }, (_, i): Choice => {
+			const year = pageOf(at) + i;
+			return { text: String(year), away: (year - yearOf(at)) * 12, off: year < yearOf(first) || year > yearOf(last), on: year === yearOf(from), now: year === yearOf(now) };
+		})
+	);
+	const months = $derived(
+		Array.from({ length: 12 }, (_, i): Choice => {
+			const day = addMonths(firstOfMonth(at), i - monthOf(at));
+			return { text: capital(month(day)), away: i - monthOf(at), off: day < firstOfMonth(first) || day > last, on: i === monthOf(from), now: day === firstOfMonth(now) };
+		})
+	);
+	const rows = (all: Choice[], wide: number) => Array.from({ length: all.length / wide }, (_, i) => all.slice(i * wide, (i + 1) * wide));
 </script>
 
-<div class="t-cal-head">
-	<span class="t-cal-title"><span aria-live="polite">{title}</span></span>
-</div>
-<div class="t-cal-body" bind:this={body}>
-	<div class="t-cal-days" role="grid" aria-label={title}>
-		<div class="t-cal-week" role="row">
-			{#each weeks[0] as day (day)}<span role="columnheader" aria-label={long(day)}>{capital([...short(day)].slice(0, 2).join(''))}</span>{/each}
-		</div>
-		{#each weeks as week (week[0])}
+{#snippet choices(all: Choice[], wide: number, name: string, next: Seen['view'])}
+	<div class={['t-cal-choices', wide === 3 && 't-cal-choices--months']} role="grid" aria-label={name}>
+		{#each rows(all, wide) as row, i (i)}
 			<div role="row">
-				{#each week as day (day)}
-					<div role="gridcell" aria-selected={day === chosen}>
+				{#each row as one (one.text)}
+					<div role="gridcell" aria-selected={one.on}>
 						<button
 							type="button"
-							class={[monthOf(day) !== monthOf(at) && 'is-out', day === chosen && 'is-on']}
-							tabindex={day === at ? 0 : -1}
-							data-day={day}
-							aria-current={day === now ? 'date' : undefined}
-							aria-disabled={isWithin(day, first, last) ? undefined : 'true'}
-							aria-label={full(day)}
-							onclick={() => isWithin(day, first, last) && onpick?.(day)}><span>{Number(day.slice(8))}</span></button
+							class={[one.on && 'is-on']}
+							tabindex={one.away === 0 ? 0 : -1}
+							aria-current={one.now ? 'date' : undefined}
+							aria-disabled={one.off ? 'true' : undefined}
+							onclick={() => one.off || go({ view: next, at: near(one.away) })}><span>{one.text}</span></button
 						>
 					</div>
 				{/each}
 			</div>
 		{/each}
 	</div>
+{/snippet}
+
+<div class="t-cal-head">
+	<button type="button" class="t-cal-title" aria-expanded={seen.view !== 'days'} aria-label={seen.view === 'days' ? `${title}, ${yearsLabel}` : undefined} onclick={turn}>
+		<span class="t-cal-name"><span aria-live="polite">{title}</span><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={DOWN} /></svg></span>
+	</button>
+</div>
+<div class="t-cal-body" bind:this={body}>
+	{#if seen.view === 'years'}
+		{@render choices(years, 4, title, 'months')}
+	{:else if seen.view === 'months'}
+		{@render choices(months, 3, title, 'days')}
+	{:else}
+		<div class="t-cal-days" role="grid" aria-label={title}>
+			<div class="t-cal-week" role="row">
+				{#each weeks[0] as day (day)}<span role="columnheader" aria-label={long(day)}>{capital([...short(day)].slice(0, 2).join(''))}</span>{/each}
+			</div>
+			{#each weeks as week (week[0])}
+				<div role="row">
+					{#each week as day (day)}
+						<div role="gridcell" aria-selected={day === chosen}>
+							<button
+								type="button"
+								class={[monthOf(day) !== monthOf(at) && 'is-out', day === chosen && 'is-on']}
+								tabindex={day === at ? 0 : -1}
+								data-day={day}
+								aria-current={day === now ? 'date' : undefined}
+								aria-disabled={isWithin(day, first, last) ? undefined : 'true'}
+								aria-label={full(day)}
+								onclick={() => isWithin(day, first, last) && onpick?.(day)}><span>{Number(day.slice(8))}</span></button
+							>
+						</div>
+					{/each}
+				</div>
+			{/each}
+		</div>
+	{/if}
 </div>

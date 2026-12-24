@@ -42,9 +42,11 @@
 		placeholder?: string;
 		/** The language of the names of the months and the days. */
 		locale?: string;
+		/** What touching the month of the calendar does, for a screen reader. */
+		yearsLabel?: string;
 	}
 
-	let { value = $bindable(), label, help, optional, error, submitted = false, min, max, invalidText, name, form, id: given, required = false, disabled = false, placeholder = 'Elige un día', locale = 'es-MX' }: Props = $props();
+	let { value = $bindable(), label, help, optional, error, submitted = false, min, max, invalidText, name, form, id: given, required = false, disabled = false, placeholder = 'Elige un día', locale = 'es-MX', yearsLabel = 'Elegir año' }: Props = $props();
 
 	const CALENDAR =
 		'M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Z';
@@ -256,7 +258,7 @@
 					style:bottom={place.up ? `calc(100% + ${GAP}px)` : undefined}
 				>
 					<div bind:this={panel} class="t-cal" role="dialog" aria-labelledby={labelledby}>
-						<Calendar bind:this={calendar} {value} {min} {max} {locale} onpick={pick} />
+						<Calendar bind:this={calendar} {value} {min} {max} {locale} {yearsLabel} onpick={pick} />
 					</div>
 				</div>
 			{/if}

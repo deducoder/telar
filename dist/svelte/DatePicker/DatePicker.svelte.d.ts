@@ -26,6 +26,8 @@ interface Props {
     placeholder?: string;
     /** The language of the names of the months and the days. */
     locale?: string;
+    /** What touching the month of the calendar does, for a screen reader. */
+    yearsLabel?: string;
 }
 declare const DatePicker: import("svelte").Component<Props, {}, "value">;
 type DatePicker = ReturnType<typeof DatePicker>;

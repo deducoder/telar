@@ -5,5 +5,5 @@
 </script>
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);min-height:100vh;padding:16px;box-sizing:border-box">
-	<div class="t-cal"><Calendar {value} locale="es-MX" /></div>
+	<div class="t-cal"><Calendar {value} locale="es-MX" yearsLabel="Elegir año" /></div>
 </div>

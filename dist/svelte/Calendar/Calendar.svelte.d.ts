@@ -7,6 +7,8 @@ interface Props {
     max?: string;
     /** The language of the names of the months and the days. */
     locale: string;
+    /** What touching the title does, for a screen reader. */
+    yearsLabel: string;
     /** A day was touched, also one of the months next to the one that is seen. */
     onpick?: (day: string) => void;
 }
