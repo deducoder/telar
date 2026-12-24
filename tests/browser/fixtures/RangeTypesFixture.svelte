@@ -5,7 +5,7 @@
 	const read = (text?: string) => (text?.startsWith('number:') ? Number(text.slice(7)) : text || undefined);
 	let { theme = 'light', type = 'number', start, end, min, max, step, wide = '440', top = '0', left = '0', help = 'La ayuda del periodo.', optional, off, required, invalid, submitted }: Record<string, string | undefined> = $props();
 	const texts: Record<string, [string, string, string, string]> = {
-		quantity: ['Personas por mesa', 'Mínimo', 'Máximo', 'El mínimo no puede pasar del máximo.'],
+		quantity: ['Personas por grupo', 'Mínimo', 'Máximo', 'El mínimo no puede pasar del máximo.'],
 		number: ['Habitantes', 'Desde', 'Hasta', 'El final no puede ser menor que el inicio.'],
 		money: ['Precio', 'Desde', 'Hasta', 'El final no puede ser menor que el inicio.'],
 		percent: ['Descuento', 'Desde', 'Hasta', 'El final no puede ser menor que el inicio.'],
