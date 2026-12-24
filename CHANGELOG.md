@@ -20,6 +20,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-notice--warning` en un toast (`t-toast`): pinta de aviso también su texto.
 - `t-help--info` y `t-help--success`: la ayuda de un campo que revisa y la de uno que ya se comprobó. `t-input is-ok` pinta su borde de éxito.
 - `t-ico--running` en el símbolo «En curso»: su arco gira mientras una pieza espera. Con menos movimiento se queda quieto.
+- `t-sheet-sub-sep`: lo que separa el estado del resto en el subtítulo de una hoja de detalle.
 - `t-label-opt`: lo que dice que un campo es opcional, en gris junto a su nombre.
 - `Field`: el campo para todo lo que se escribe en una línea, con su nombre (`label`), su ayuda (`help`), si se puede dejar vacío (`optional`) y cuántos caracteres van (`count`). `value` se liga con `bind:value` y vacío es `null`.
 - `Field` con `type`: `text`, `email`, `url`, `tel`, `number`, `money`, `percent`, `password` o `search`. Cada uno trae su teclado y lo que va dentro, como el signo de la moneda (`currency`, `showCurrency`). Al inicio lleva un ícono (`icon`) o un prefijo (`prefix`), con el espacio que pide su ancho; al final, una unidad (`suffix`) o un solo botón (`action`).
@@ -55,6 +56,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `t-sheet-sub`: el subtítulo de una hoja de detalle que no cabe en una línea ya no empieza la segunda con un punto suelto.
+  - Antes: el estado quedaba arriba y el resto abajo, empezando con «·».
+  - Después: el estado queda solo en su línea y el resto baja completo, sin punto. En una línea se ve como antes. El punto lo dibuja el `span.t-sheet-sub-sep`, que `Sheet` y `SidePanel` ya escriben.
+  - Revisa: si escribes la hoja a mano, pon un `<span class="t-sheet-sub-sep"></span>` justo después del estado y quita el «· » del texto que sigue; sin ese cambio se ve como antes. Si una prueba tuya busca el texto con «·» entre el estado y el resto, ese punto ya no es texto.
 - `CodeDisplay`: su QR se lee bien cuando el texto lleva acentos, eñe o emoji.
   - Antes: al escanearlo salía un texto vacío u otro texto.
   - Después: sale el mismo texto que recibió, como en `QrCode`. Un texto solo con letras sin acento da el mismo QR de antes.

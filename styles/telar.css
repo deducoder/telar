@@ -869,6 +869,20 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-sheet-sub{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 /* The dot separates the status from the time: with no status drawn before it, the time is the first and goes alone */
 .t-sheet-sub>span:first-child:not(.t-badge)>[aria-hidden]{display:none}
+/* With its separator written after the status, the line flows as text. When it does not fit, it breaks at the separator: the
+   status keeps a line and the rest goes below, whole unless it does not fit a line of its own. The space and the dot are drawn by
+   the separator, 6 after the status; a space at the end of a line takes no room, so there the dot is not drawn. No font size
+   outside the parts: the spaces of an indented markup take no room, and the zero-width space before the one of the separator keeps
+   them from merging with it */
+.t-sheet-sub:has(>.t-sheet-sub-sep:not(:first-child)){display:block;font-size:0}
+.t-sheet-sub:has(>.t-sheet-sub-sep:not(:first-child))>*{vertical-align:top;font-size:13px}
+.t-sheet-sub:has(>.t-sheet-sub-sep:not(:first-child)) .t-badge{vertical-align:top}
+.t-sheet-sub>.t-sheet-sub-sep:not(:first-child){font-size:0}
+.t-sheet-sub>.t-sheet-sub-sep:not(:first-child)::after{content:"\200B\20";vertical-align:top;white-space:normal;font-size:13px;word-spacing:10px;background:radial-gradient(circle at 8.2px 50%,currentColor .7px,transparent 1.1px) no-repeat}
+.t-sheet-sub>.t-sheet-sub-sep+span{display:inline-block}
+/* A word of the rest and the dot after it, written together, are never parted */
+.t-sheet-sub>.t-sheet-sub-sep+span>span{white-space:nowrap}
+.t-sheet-sub>.t-sheet-sub-sep:first-child{display:none}
 /* A detail sheet frames its content with the same space above and below it: 24 under the head, as the action sheet, and 24 before its decisions */
 .t-sheet--detail>.t-sheet-head{margin-bottom:8px}
 .t-sheet-head .t-iconbtn .t-spin{color:inherit}
