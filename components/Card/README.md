@@ -48,5 +48,6 @@ Una caja para un tema, con tres partes que siempre van en el mismo orden: cabece
 | `tests/CardOpen.browser.test.ts` | con `href`, que se abre al tocarla en cualquier parte, que sus opciones se tocan aparte y su menú queda sobre la tarjeta siguiente, que no lleva flecha, línea ni texto de acción, y que es un solo enlace con su título, para el teclado y el lector de pantalla |
 | `tests/CardOptions.browser.test.ts` | las opciones solas o dentro de una caja, un `Tooltip`, un `Button` o un `Menu`: actúan sin abrir el detalle, se ven de 40 y se tocan en 44, y su menú queda sobre la tarjeta siguiente |
 | `tests/CardParts.browser.test.ts` | la letra del título, de la línea de detalle y de la ayuda, el alto fijo con contenido y con `href`, el orden del resumen, el contenido y el total, y que un contenido vacío no deja hueco |
+| `tests/CardCut.browser.test.ts` | con alto fijo, que lo que no cabe se corta en su borde, con las esquinas redondas, con el menú cerrado y abierto |
 | `tests/Card.server.test.ts` | el enlace en el HTML del servidor |
 | `tests/CardFoot.browser.test.ts` | que dos botones de decisión quepan en el pie de columnas angostas |
