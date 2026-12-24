@@ -197,7 +197,7 @@
 	</button>
 {/snippet}
 
-{#snippet counter(tone: ClassValue = undefined, labelledby: string | undefined = undefined, describedby: string | undefined = undefined)}
+{#snippet counter(tone: ClassValue | undefined = undefined, labelledby: string | undefined = undefined, describedby: string | undefined = undefined)}
 	<div
 		class={['t-stepper', small && 't-stepper--small', tone]}
 		role={label ? 'group' : undefined}
