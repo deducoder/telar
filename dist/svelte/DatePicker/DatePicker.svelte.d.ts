@@ -3,6 +3,13 @@ interface Props {
     /** The day, as `YYYY-MM-DD`. Emptied, it is `null`. */
     value?: string | null;
     label: string;
+    help?: string;
+    /** That it can be left empty, in the words of the product: `opcional`. */
+    optional?: string;
+    /** What is wrong, in the words of the product. It shows after leaving the field or when its form is sent. */
+    error?: string;
+    /** The product sets it when the form is sent, so the error shows even if nobody touched the field. */
+    submitted?: boolean;
     /** The first and the last day that can be chosen, as `YYYY-MM-DD`. */
     min?: string;
     max?: string;

@@ -354,7 +354,7 @@ Textos del producto: `label` (el título del campo), `days` (los siete días de 
 import DatePicker from "telar/components/DatePicker.svelte";
 ```
 
-Texto del producto: `label` (el nombre, siempre).
+Textos del producto: `label` (el nombre, siempre) y, si los lleva, `help`, `optional` y `error`, que se ven y funcionan como en `Field`. El error sale al salir del campo, al enviar su formulario o con `submitted`.
 
 El campo para elegir un solo día; un periodo lo pide `RangeField`. `value`, `min` y `max` son texto `YYYY-MM-DD`; `value` se liga con `bind:value` y vacío es `null`. Con `name` lo envía su formulario, también sin JavaScript.
 
