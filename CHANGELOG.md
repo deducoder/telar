@@ -83,7 +83,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Revisa: si escribes la tarjeta a mano, pon un `<span class="t-card-sub-sep"></span>` justo después del estado y quita el «· » del texto que sigue; sin ese cambio, una tarjeta cuyo texto cabía se ve como antes. Si una prueba tuya busca el texto con «·» entre el estado y el resto, ese punto ya no es texto.
 - Una palabra más ancha que una tarjeta (`t-card`), en su título, su línea de detalle, su contenido, su ayuda, su resumen o su total.
   - Antes: se salía de la tarjeta, pasaba por debajo del botón de opciones y la página se desplazaba de lado.
-  - Después: se parte dentro de la tarjeta. Con las clases a mano, lo que va suelto en la tarjeta fuera de `h4`, `p` y `t-card-body` no se parte. La tarjeta de resumen (`t-card--overview`, `OverviewCard`) no cambia.
+  - Después: se parte dentro de la tarjeta, salvo en el título y el resumen de una tarjeta de alto fijo (`fixed`), que siguen en una línea y se cortan con «…». Con las clases a mano, lo que va suelto en la tarjeta fuera de `h4`, `p` y `t-card-body` no se parte. La tarjeta de resumen (`t-card--overview`, `OverviewCard`) no cambia.
   - Revisa: quita la excepción o el CSS propio que tenía el producto para esas palabras.
 - `CodeDisplay`: su QR se lee bien cuando el texto lleva acentos, eñe o emoji.
   - Antes: al escanearlo salía un texto vacío u otro texto.
