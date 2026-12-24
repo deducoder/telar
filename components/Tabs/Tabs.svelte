@@ -33,6 +33,8 @@
 	// The tab the person asked for: the change goes toward its side. One of the product has no side and only fades
 	let asked: number | undefined;
 	let moving: Animation | undefined;
+	// The content that is leaving: the keyboard cannot go into it, since it is about to be hidden
+	let out = $state<number>();
 	$effect(() => {
 		const next = shown;
 		untrack(() => change(next));
@@ -42,6 +44,7 @@
 	function cut(next: number) {
 		moving?.cancel();
 		moving = undefined;
+		out = undefined;
 		seen = next;
 	}
 
@@ -51,9 +54,14 @@
 		const was = panel(seen);
 		// In the middle of a change there is no wait for it to end: the last tab asked is seen at once
 		if (moving || next === seen || !was?.animate) return cut(next);
+		// The focus that is already inside stays where it is
+		if (!was.contains(document.activeElement)) out = seen;
 		const leaving = (moving = contentLeaves(was, side));
 		leaving.onfinish = () => {
-			flushSync(() => (seen = next));
+			flushSync(() => {
+				out = undefined;
+				seen = next;
+			});
 			leaving.cancel();
 			moving = undefined;
 			const now = panel(next);
@@ -117,6 +125,6 @@
 	<!-- Every content stays in the page, so each tab has its own to point to and what was typed in one is kept. The one seen is always a
 	     stop of the keyboard, whatever it holds, so it can be reached and read even when that changes -->
 	{#each tabs as tab, i}
-		<div class="t-tabs-panel" role="tabpanel" id="{uid}-panel-{i}" aria-labelledby="{uid}-tab-{i}" hidden={i !== seen} tabindex="0">{@render tab.content()}</div>
+		<div class="t-tabs-panel" role="tabpanel" id="{uid}-panel-{i}" aria-labelledby="{uid}-tab-{i}" hidden={i !== seen} inert={i === out} tabindex="0">{@render tab.content()}</div>
 	{/each}
 </div>

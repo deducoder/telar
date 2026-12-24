@@ -238,3 +238,62 @@ describe('Tab pressed on a tab in the middle of a change', () => {
 		}
 	});
 });
+
+describe('the content that leaves', () => {
+	/** The contents the keyboard cannot go into, by their tab. */
+	const shut = (page: FixturePage) =>
+		page.raw.evaluate(() => [...document.querySelectorAll<HTMLElement>('[role="tabpanel"]')].filter((panel) => panel.inert).map((panel) => document.getElementById(panel.getAttribute('aria-labelledby')!)!.textContent));
+	const focused = (page: FixturePage) => page.raw.evaluate(() => document.activeElement!.textContent!.trim());
+
+	for (const calm of [false, true]) {
+		it(`is not reached with Shift+Tab from what follows the tabs${calm ? ', with less motion' : ''}`, async () => {
+			const page = await open({ slow: '1', current: '1' }, calm);
+			try {
+				await page.raw.locator('#product').focus();
+				expect((await looks(page, [{ product: true }]))[0]).toMatchObject({ seen: ['Archivos'], moves: [{}], chosen: 'Notas' });
+				await page.raw.keyboard.press('Shift+Tab');
+				expect(await focused(page)).toBe('Notas');
+				expect((await looks(page, [{ finish: true }, { finish: true }])).at(-1)).toMatchObject({ seen: ['Notas'], moves: [] });
+				expect(await focused(page)).toBe('Notas');
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	for (const [way, calm, steps, tab] of [
+		['a change that ends', false, [{ tap: 'Archivos' }, { finish: true }], false],
+		['a change that ends, with less motion', true, [{ tap: 'Archivos' }, { finish: true }], false],
+		['a change of the product', false, [{ product: true }, { finish: true }], false],
+		['a jump to another tab', false, [{ tap: 'Archivos' }, { tap: 'Notas' }], false],
+		['a jump back to it', false, [{ tap: 'Archivos' }, { tap: 'Resumen' }], false],
+		['a change ended with Tab', false, [{ tap: 'Archivos' }], true]
+	] as const) {
+		it(`is out of reach only while it leaves: ${way} leaves none so`, async () => {
+			const page = await open({ slow: '1' }, calm);
+			try {
+				await looks(page, [steps[0]]);
+				expect(await shut(page)).toEqual(['Resumen']);
+				await looks(page, steps.slice(1));
+				if (tab) {
+					await page.raw.getByRole('tab', { selected: true }).focus();
+					await page.raw.keyboard.press('Tab');
+				}
+				expect(await shut(page)).toEqual([]);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	it('keeps the focus that was already in it', async () => {
+		const page = await open({ slow: '1', current: '1' });
+		try {
+			await page.raw.getByRole('link', { name: 'plano' }).focus();
+			expect((await looks(page, [{ product: true }]))[0]).toMatchObject({ seen: ['Archivos'], moves: [{}] });
+			expect(await focused(page)).toBe('plano');
+		} finally {
+			await page.close();
+		}
+	});
+});
