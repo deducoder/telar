@@ -1663,6 +1663,10 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 /* Next to what opens it: at its right edge, at its left edge when the menu does not fit, or centered under a button alone in the middle */
 .t-menu-wrap--start{right:auto}
 .t-menu-wrap--center{left:50%;right:auto;transform:translateX(-50%)}
+/* A closed menu keeps its size, to be measured, and would let the page scroll on under its end: once it can no longer be seen it goes
+   over its own lower edge, where nothing can be scrolled to. One that opens upward or a held one adds no scroll where it is */
+.t-menu-wrap.is-closed:not(.t-menu-wrap--up,.t-holdmenu){transform:translateY(calc(-100% - 8px));transition:opacity var(--motion-fast) var(--ease-in),translate var(--motion-fast) var(--ease-in),visibility 0s linear var(--motion-fast),transform 0s linear var(--motion-fast)}
+.t-menu-wrap--center.is-closed:not(.t-menu-wrap--up){transform:translate(-50%,calc(-100% - 8px))}
 
 /* Desktop: shell, side navigation, side panel, view dialog, board, fixed card, toolbar, wide rows, week view */
 .t-desk{display:flex;gap:24px;height:100%;box-sizing:border-box;padding:16px;background:var(--surface);color:var(--text)}
