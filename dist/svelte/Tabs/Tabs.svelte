@@ -40,17 +40,18 @@
 	});
 	$effect(() => () => moving?.cancel());
 
+	function cut(next: number) {
+		moving?.cancel();
+		moving = undefined;
+		seen = next;
+	}
+
 	function change(next: number) {
 		const side: Side | undefined = next !== asked ? undefined : next > seen ? 1 : -1;
 		asked = undefined;
 		const was = panel(seen);
 		// In the middle of a change there is no wait for it to end: the last tab asked is seen at once
-		if (moving || next === seen || !was?.animate) {
-			moving?.cancel();
-			moving = undefined;
-			seen = next;
-			return;
-		}
+		if (moving || next === seen || !was?.animate) return cut(next);
 		const leaving = (moving = contentLeaves(was, side));
 		leaving.onfinish = () => {
 			flushSync(() => (seen = next));
@@ -75,6 +76,8 @@
 	/** The arrows, Home and End take the focus to another tab, and its content is shown with it. */
 	function move(event: KeyboardEvent) {
 		if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+		// Tab goes into the content: in the middle of a change it ends there, so the focus never lands on the one that is leaving
+		if (event.key === 'Tab' && moving) flushSync(() => cut(shown));
 		const to = { ArrowRight: (shown + 1) % tabs.length, ArrowLeft: (shown - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
 		if (to === undefined) return;
 		event.preventDefault();

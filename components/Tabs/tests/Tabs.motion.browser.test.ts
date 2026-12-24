@@ -22,7 +22,7 @@ interface Look {
 	chosen: string;
 	said: string;
 }
-type Step = { tap: string } | { product: true } | { finish: true };
+type Step = { tap: string } | { product: true } | { finish: true } | { wait: true };
 
 /** Does each step in the page and looks at the contents one frame after it. What moves is held there and ended by hand, so no look depends on the clock. */
 const looks = (page: FixturePage, steps: Step[]) =>
@@ -35,7 +35,7 @@ const looks = (page: FixturePage, steps: Step[]) =>
 		for (const step of steps) {
 			if ('tap' in step) tabs.find((tab) => tab.textContent === step.tap)!.click();
 			else if ('product' in step) document.getElementById('product')!.click();
-			else for (const panel of panels) for (const one of panel.getAnimations()) one.finish();
+			else if ('finish' in step) for (const panel of panels) for (const one of panel.getAnimations()) one.finish();
 			await frame();
 			for (const panel of panels) for (const one of panel.getAnimations()) one.pause();
 			found.push({
@@ -185,6 +185,54 @@ describe('another tab asked in the middle of a change', () => {
 		try {
 			const found = await looks(page, [{ tap: 'Archivos' }, { tap: 'Notas' }, { tap: 'Resumen' }]);
 			expect(found.at(-1)).toMatchObject({ seen: ['Notas'], moves: [{ of: 'Notas', opacity: [1, 0] }], chosen: 'Resumen' });
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('Tab pressed on a tab in the middle of a change', () => {
+	/** The content that holds the focus, by its tab. */
+	const holds = (page: FixturePage) =>
+		page.raw.evaluate(() => {
+			const panel = document.activeElement!.closest('[role="tabpanel"]');
+			return panel ? document.getElementById(panel.getAttribute('aria-labelledby')!)!.textContent : document.activeElement!.tagName;
+		});
+	/** The keyboard goes from Resumen to Archivos, and the change is held on its way. */
+	const half = async (page: FixturePage, arriving: boolean) => {
+		await page.raw.keyboard.press('Tab');
+		await page.raw.keyboard.press('ArrowRight');
+		const [now] = await looks(page, arriving ? [{ finish: true }] : [{ wait: true }]);
+		expect(now).toMatchObject({ seen: [arriving ? 'Archivos' : 'Resumen'], moves: [{}], chosen: 'Archivos' });
+	};
+
+	for (const [when, arriving, calm] of [
+		['while the content before leaves', false, false],
+		['while the new content arrives', true, false],
+		['while the content before leaves, with less motion', false, true]
+	] as const) {
+		it(`ends it there and takes the focus to the new content, ${when}`, async () => {
+			const page = await open({ slow: '1' }, calm);
+			try {
+				await half(page, arriving);
+				await page.raw.keyboard.press('Tab');
+				const [now] = await looks(page, [{ wait: true }]);
+				expect(await holds(page)).toBe('Archivos');
+				expect(now).toMatchObject({ seen: ['Archivos'], moves: [], chosen: 'Archivos' });
+				await looks(page, [{ finish: true }]);
+				expect(await holds(page)).toBe('Archivos');
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	it('lets it go on with Shift+Tab, which leaves the tabs the other way', async () => {
+		const page = await open({ slow: '1' });
+		try {
+			await half(page, false);
+			await page.raw.keyboard.press('Shift+Tab');
+			expect((await looks(page, [{ wait: true }]))[0]).toMatchObject({ seen: ['Resumen'], moves: [{ of: 'Resumen' }] });
 		} finally {
 			await page.close();
 		}
