@@ -138,8 +138,8 @@ describe('Pagination', () => {
 		}
 	}, 60000);
 
-	it('draws the short form whole in a place that is as wide as what it holds', async () => {
-		const page = await open({ inside: '1' });
+	it.each(['12', '1200'])('draws the short form whole in a place that is as wide as what it holds, on the last of %s pages', async (pages) => {
+		const page = await open({ inside: '1', page: pages, pages });
 		try {
 			const found = await page.raw.locator('[data-place]').evaluateAll((all) =>
 				all.map((place) => {
@@ -149,9 +149,8 @@ describe('Pagination', () => {
 					return { place: place.getAttribute('data-place'), width: Math.round(box.width), height: Math.round(box.height), parts: parts.length, inside: parts.every((one) => one.left >= box.left - 0.5 && one.right <= box.right + 0.5) && box.right <= place.getBoundingClientRect().right + 0.5 };
 				})
 			);
-			expect(found).toEqual(['flex', 'inline-block', 'fit-content', 'grid', 'table', 'centered'].map((place) => ({ place, width: expect.any(Number), height: 44, parts: 3, inside: true })));
-			// The two arrows, the count of 1200 pages and what goes between them, in one line
-			for (const one of found) expect(one.width, one.place!).toBeGreaterThanOrEqual(279);
+			expect(await page.raw.locator('nav [aria-live]').first().textContent()).toBe(`Página ${pages} de ${pages}`);
+			expect(found).toEqual(['flex', 'inline-block', 'fit-content', 'grid', 'table', 'centered'].map((place) => ({ place, width: 280, height: 44, parts: 3, inside: true })));
 		} finally {
 			await page.close();
 		}
