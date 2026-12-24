@@ -164,6 +164,27 @@ describe('a list of contents beside a page', () => {
 		}
 	});
 
+	// Beside the page the arrows of the sections with no link stay at 6 from the edge; in a sheet they go to 10, where the arrow of 44 has its icon
+	it('keeps the arrow of a section whose name is a link in line with the others, beside the page and in a sheet', async () => {
+		const page = await openFixture('ContentsFixture');
+		try {
+			const seen = await page.raw.evaluate(() =>
+				['page', 'sheet'].map((id) => {
+					const nav = document.getElementById(id)!;
+					const edge = nav.getBoundingClientRect().right;
+					const from = (one: Element) => Math.round(edge - one.getBoundingClientRect().right);
+					const fold = nav.querySelector('.t-contents-fold')!;
+					const box = fold.getBoundingClientRect();
+					return { arrows: [...nav.querySelectorAll('.t-contents-i')].map(from), fold: [from(fold), Math.round(box.width), Math.round(box.height)] };
+				})
+			);
+			expect(seen[0]).toEqual({ arrows: [6, 6, 6], fold: [0, 36, 36] });
+			expect(seen[1]).toEqual({ arrows: [10, 10, 10], fold: [0, 44, 44] });
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('marks the open page in a pill of the accent, veils a page under the pointer and pressed, and wraps a long name', async () => {
 		const page = await openFixture('ContentsFixture');
 		try {

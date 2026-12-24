@@ -163,6 +163,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: se leía «Instalar2», y un nombre largo se cortaba sin «…».
   - Después: el conteo va separado del nombre como en las demás secciones, y el nombre largo termina en «…».
   - Revisa: nada.
+- `Contents`: la flecha de una sección cuyo nombre es un enlace queda en línea con las demás (`t-contents-head`, `t-contents-fold`).
+  - Antes: quedaba más adentro que las otras: 6 junto a la página y 10 en una hoja.
+  - Después: su botón queda al borde de la lista y todas las flechas van en línea. En una hoja, las flechas de las secciones sin enlace se mueven 4 a la izquierda.
+  - Revisa: nada, salvo que hayas acomodado algo a la altura de esas flechas.
 
 ### Breaking
 
