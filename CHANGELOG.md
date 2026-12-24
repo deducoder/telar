@@ -89,6 +89,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: medían 44 de alto, en forma de píldora.
   - Después: miden 52, con las esquinas de un campo y el menos y el más adentro, de 44 cada uno. El stepper suelto y el chico siguen en píldora.
   - Revisa: formularios acomodados contando 44 de alto. `NumberPair` a 320 dentro de una tarjeta corta un número de tres cifras (la caja del número mide 24; medía 32), y en un `t-group` a 320 uno de cuatro.
+- `t-section`: los títulos de sección y de grupo de opciones van en sans, también los de `t-sechead` con `h4`, `t-fieldset` y `t-legal`.
+  - Antes: iban en serif a 20 con interlineado de 28.
+  - Después: van en sans, peso 500, a 18 con interlineado de 26.
+  - Revisa: títulos propios que escribiste en serif junto a ellos, y alturas calculadas contando 28 por renglón.
 
 ### Breaking
 

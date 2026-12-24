@@ -39,5 +39,10 @@ for (const theme of behaviorThemes) {
 		it('sets the name of the brand in the voice of titles, also where it is a link', async () => {
 			for (const [id, voice] of Object.entries(await read(['ident', 'topbar', 'sidenav', 'footbrand']))) expect(voice, id).toMatch(/^title 400 /);
 		});
+
+		it('sets the title of a section and of a group of options in sans 500, at 18/26', async () => {
+			const ids = ['section', 'sectionhead', 'legend', 'legal'];
+			expect(await read(ids)).toEqual(all(ids, 'text 500 18px/26px'));
+		});
 	});
 }
