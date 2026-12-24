@@ -21,9 +21,11 @@ Elegir una o varias opciones de una lista, con filas de un grupo que llevan su n
 | `doneLabel` | `string` | `'Listo'` | el botón de la hoja |
 | `closeLabel` | `string` | `'Cerrar'` | |
 
-Cada opción de `options` lleva `value`, `label` y, si aplica, `detail` (una segunda línea: qué hace, o por qué no se puede elegir) y `disabled`.
+Cada opción de `options` lleva `value`, `label` y, si aplica, `detail` (una segunda línea: qué hace, o por qué no se puede elegir), `disabled` y `fields` (un snippet con los campos que pide esa opción).
 
-Con más de seis opciones es una fila que dice lo elegido y abre una hoja con todas; la fila que marca todas no cuenta. Ahí, sin JavaScript, viaja el valor con el que llegó, pero no se puede cambiar.
+Los campos de una opción (`fields`) se abren dentro del grupo, debajo de su línea, mientras está elegida; con `multiple`, los de cada una. Cerrados no se envían, ni los de una opción marcada y apagada. Sin JavaScript también se abren y se cierran, pero los cerrados se envían.
+
+Con más de seis opciones, y si ninguna lleva `fields`, es una fila que dice lo elegido y abre una hoja con todas; la fila que marca todas no cuenta. Ahí, sin JavaScript, viaja el valor con el que llegó, pero no se puede cambiar.
 
 ## Events
 
@@ -44,5 +46,5 @@ Con más de seis opciones es una fila que dice lo elegido y abre una hoja con to
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Choice.svelte.test.ts` | sus filas y su control, el nombre, la segunda línea y la opción apagada, la ayuda, el valor que da, un texto o una lista, la fila que marca todas, y su error: cuándo sale, cuándo se quita y cómo se lee; con más de seis, lo que dice su fila (jsdom) |
-| `tests/Choice.browser.test.ts` | el teclado, con una y con varias, y el anillo de la fila; lo que su formulario envía, también sin JavaScript, y a qué regresa al reiniciarlo; cómo se lee la fila que marca todas, que no se envía ni sale sin JavaScript; el error al salir del grupo, que no le quita el clic a un botón; con más de seis, su hoja, lo que envía y su error al cerrarla; el lugar de su nombre, su grupo y su ayuda |
+| `tests/Choice.svelte.test.ts` | sus filas y su control, el nombre, la segunda línea y la opción apagada, la ayuda, el valor que da, un texto o una lista, la fila que marca todas, y su error: cuándo sale, cuándo se quita y cómo se lee; con más de seis, lo que dice su fila; los campos de una opción (jsdom) |
+| `tests/Choice.browser.test.ts` | el teclado, con una y con varias, y el anillo de la fila; lo que su formulario envía, también sin JavaScript, y a qué regresa al reiniciarlo; cómo se lee la fila que marca todas, que no se envía ni sale sin JavaScript; el error al salir del grupo, que no le quita el clic a un botón; con más de seis, su hoja, lo que envía y su error al cerrarla; el lugar de su nombre, su grupo y su ayuda; los campos de una opción: cuándo se abren y qué se envía, también sin JavaScript |

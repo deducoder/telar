@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import { closeBare, sentWithoutScript } from '../../../tests/browser/bare';
+import ChoiceFieldsFixture from '../../../tests/browser/fixtures/ChoiceFieldsFixture.svelte';
 import ChoiceFormFixture from '../../../tests/browser/fixtures/ChoiceFormFixture.svelte';
 import ChoiceManyFixture from '../../../tests/browser/fixtures/ChoiceManyFixture.svelte';
 import { behaviorThemes, closeHarness, openFixture } from '../../../tests/browser/harness';
@@ -279,6 +280,93 @@ describe('a Choice of more than six options in a real page', () => {
 		} finally {
 			await page.close();
 		}
+	});
+});
+
+describe('the fields of an option of a Choice in a real page', () => {
+	const room = (page: Page, name: string) => page.raw.locator(`.t-line-fields:has([name="${name}"])`).evaluate((one) => (getComputedStyle(one).visibility === 'hidden' ? 0 : one.getBoundingClientRect().height));
+	const reset = (page: Page) => page.evaluate(`document.getElementById('form').reset()`);
+
+	it('open under its row when it is chosen, inside the group, and close the ones of the other, that are not sent', async () => {
+		const page = await openFixture('ChoiceFieldsFixture');
+		try {
+			expect([await room(page, 'numero') > 80, await room(page, 'clabe')]).toEqual([true, 0]);
+			await page.raw.locator('#pay').getByText('Transferencia', { exact: true }).click();
+			await page.settled();
+			expect([await room(page, 'numero'), await room(page, 'clabe') > 80]).toEqual([0, true]);
+			expect([await sent(page, 'pago'), await sent(page, 'numero'), await sent(page, 'guardar'), await sent(page, 'clabe')]).toEqual([['transfer'], [], [], ['0021']]);
+			const [group, row, field, next] = [await page.rect('#pay .t-group'), await page.rect('#pay .t-line:has([value="transfer"])'), await page.rect('#pay [name="clabe"]'), await page.rect('#pay .t-line:has([value="cash"])')];
+			expect([field.top > row.bottom, field.bottom < next.top, next.bottom < group.bottom]).toEqual([true, true, true]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('follow the value the product gives and the one its form goes back to', async () => {
+		const page = await openFixture('ChoiceFieldsFixture');
+		try {
+			await page.raw.click('#product');
+			await page.settled();
+			expect([await room(page, 'clabe') > 80, await sent(page, 'clabe'), await sent(page, 'numero')]).toEqual([true, ['0021'], []]);
+			await reset(page);
+			// A Field is empty again when its form is reset
+			await expect.poll(async () => [(await held(page))[0], await sent(page, 'numero'), await sent(page, 'clabe')]).toEqual(['card', [''], []]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('leave alone a switch inside them, with the value of an option, when its form is reset', async () => {
+		const page = await openFixture('ChoiceFieldsFixture');
+		try {
+			const saves = page.raw.locator('[name="guardar"]');
+			await page.raw.getByText('Guardar la tarjeta').click();
+			expect(await saves.isChecked()).toBe(true);
+			await reset(page);
+			await page.raw.waitForTimeout(50);
+			expect(await saves.isChecked()).toBe(false);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('open the ones of each option that is marked, and send none of one that cannot be touched', async () => {
+		const page = await openFixture('ChoiceFieldsFixture');
+		try {
+			expect([await sent(page, 'telefono'), await sent(page, 'comprobante'), await sent(page, 'motivo')]).toEqual([[], [], []]);
+			await page.raw.locator('#notices').getByText('Llamada').click();
+			await page.settled();
+			expect([(await held(page))[1], await sent(page, 'telefono'), await room(page, 'telefono') > 80]).toEqual([['mail', 'call'], ['55 1234 5678'], true]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('are of the group: going from the option to them does not leave it, and closed they are skipped by the keyboard', async () => {
+		const page = await openFixture('ChoiceFieldsFixture');
+		try {
+			const at = () => page.raw.evaluate(() => (document.activeElement as HTMLInputElement).name);
+			const wrong = () => page.raw.locator('#account .t-group.is-error').count();
+			await page.raw.focus('#account [value="person"]');
+			await page.raw.keyboard.press('Tab');
+			expect([await at(), await wrong()]).toEqual(['', 1]);
+			await page.raw.locator('#account').getByText('Empresa', { exact: true }).click();
+			await page.raw.keyboard.press('Tab');
+			expect([await at(), await wrong()]).toEqual(['empresa', 0]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('without JavaScript open with their option, can be written, and the closed ones are hidden but sent', async () => {
+		const { body } = render(ChoiceFieldsFixture);
+		const fields = await sentWithoutScript(body, async (page) => {
+			expect(await page.locator('[name="clabe"]').isVisible()).toBe(false);
+			await page.locator('#pay').getByText('Transferencia', { exact: true }).click();
+			await page.locator('[name="clabe"]').fill('9900');
+			await expect.poll(() => page.locator('[name="numero"]').isVisible()).toBe(false);
+		});
+		expect(fields.filter(([name]) => ['pago', 'numero', 'clabe', 'motivo'].includes(name))).toEqual([['numero', '4111'], ['pago', 'transfer'], ['clabe', '9900']]);
 	});
 });
 

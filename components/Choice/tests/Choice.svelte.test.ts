@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { flushSync, mount, unmount } from 'svelte';
+import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
 import Choice from '../Choice.svelte';
 
 let mounted: Record<string, unknown> | undefined;
@@ -263,5 +263,45 @@ describe('a Choice of more than six options', () => {
 		state.summary = (chosen: { label: string }[]) => chosen.map((one) => one.label).join(' y ');
 		flushSync();
 		expect(lines()).toEqual(['Opción 1 y Opción 4', '2/9']);
+	});
+});
+
+describe('Choice whose options have fields of their own', () => {
+	const field = (name: string) => createRawSnippet(() => ({ render: () => `<input name="${name}">` }));
+	const paid = [
+		{ value: 'card', label: 'Tarjeta', fields: field('numero') },
+		{ value: 'transfer', label: 'Transferencia', fields: field('clabe') },
+		{ value: 'cash', label: 'Efectivo' }
+	];
+	const fields = () => [...group().querySelectorAll<HTMLFieldSetElement>(':scope > .t-line-fields > fieldset')];
+
+	it('draws them right after its row, named as it, and only the ones of what is chosen can be written and sent', () => {
+		const state = draw({ options: paid, value: 'card' });
+		expect(fields().map((one) => [text(one.parentElement!.previousElementSibling!.querySelector('span')), one.getAttribute('aria-label'), one.disabled])).toEqual([['Tarjeta', 'Tarjeta', false], ['Transferencia', 'Transferencia', true]]);
+		tap(1);
+		expect(fields().map((one) => one.disabled)).toEqual([true, false]);
+		state.value = 'cash';
+		flushSync();
+		expect(fields().map((one) => one.disabled)).toEqual([true, true]);
+	});
+
+	it('opens the ones of each option that is marked when several can be', () => {
+		draw({ options: paid, multiple: true, value: [] });
+		tap(0);
+		tap(1);
+		expect(fields().map((one) => one.disabled)).toEqual([false, false]);
+		tap(0);
+		expect(fields().map((one) => one.disabled)).toEqual([true, false]);
+	});
+
+	it('does not send the ones of an option that is chosen and cannot be touched, as the option itself', () => {
+		draw({ options: [{ ...paid[0], disabled: true }, paid[1]], value: 'card' });
+		expect(fields()[0].disabled).toBe(true);
+	});
+
+	it('never folds into a row that opens a sheet, however many options it has', () => {
+		const many = Array.from({ length: 7 }, (_, at) => ({ value: `v${at}`, label: `Opción ${at}` }));
+		draw({ options: [...many.slice(0, 6), { ...many[6], fields: field('otra') }] });
+		expect([rows().length, group().querySelector('button')]).toEqual([7, null]);
 	});
 });

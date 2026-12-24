@@ -1,5 +1,5 @@
 <script lang="ts" generics="M extends boolean = false">
-	import { flushSync, untrack } from 'svelte';
+	import { flushSync, untrack, type Snippet } from 'svelte';
 	import '../shared/hold.js';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 	import { byKeyboard } from '../Layer/Layer.svelte';
@@ -13,6 +13,8 @@
 		/** A second line under the name: what the option does, or why it cannot be chosen. */
 		detail?: string;
 		disabled?: boolean;
+		/** What else it asks for: they open under its row while it is chosen. With them the options always stay in sight. */
+		fields?: Snippet;
 	}
 
 	interface Props {
@@ -49,12 +51,19 @@
 
 	const INLINE_MAX = 6;
 	const CHEVRON = 'M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z';
-	/** More options than fit in a form: one row says what is chosen and opens them in a sheet. */
-	const many = $derived(options.length > INLINE_MAX);
+	/** More options than fit in a form: one row says what is chosen and opens them in a sheet. Never when one opens its own fields, which are of the form. */
+	const many = $derived(options.length > INLINE_MAX && !options.some((option) => option.fields));
 	let open = $state(false);
 
 	let group = $state<HTMLElement>();
-	const inputs = () => [...(group?.querySelectorAll<HTMLInputElement>('.t-line:not(.t-line--all) > input') ?? [])];
+	/** The ones of its options, never the ones of a piece inside their fields. */
+	const inputs = () => [...(group?.querySelectorAll<HTMLInputElement>(':scope > .t-line:not(.t-line--all) > input') ?? [])];
+
+	/** The closed fields are kept out of the form once the page runs: without JavaScript nothing could turn them on again when their option is chosen. */
+	let live = $state(false);
+	$effect(() => {
+		live = true;
+	});
 
 	/** The option the keyboard brought the focus to. Safari does not take the radio the arrows reach as `:focus-visible`, so its row would draw no ring: this marks it instead. */
 	let keyed = $state<string>();
@@ -162,6 +171,11 @@
 				onblur={() => (keyed = undefined)}
 			/>
 		</label>
+		{#if option.fields}
+			<div class="t-line-fields">
+				<fieldset aria-label={option.label} disabled={option.disabled || (live && !values.includes(option.value))}>{@render option.fields()}</fieldset>
+			</div>
+		{/if}
 	{/each}
 {/snippet}
 

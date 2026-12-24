@@ -1,3 +1,4 @@
+import { type Snippet } from 'svelte';
 import '../shared/hold.js';
 declare function $$render<M extends boolean = false>(): {
     props: {
@@ -7,6 +8,8 @@ declare function $$render<M extends boolean = false>(): {
             /** A second line under the name: what the option does, or why it cannot be chosen. */
             detail?: string;
             disabled?: boolean;
+            /** What else it asks for: they open under its row while it is chosen. With them the options always stay in sight. */
+            fields?: Snippet;
         }[];
         /** Several can be chosen: each option takes a square in place of a circle, and the value is a list. */
         multiple?: M;
@@ -32,6 +35,8 @@ declare function $$render<M extends boolean = false>(): {
             /** A second line under the name: what the option does, or why it cannot be chosen. */
             detail?: string;
             disabled?: boolean;
+            /** What else it asks for: they open under its row while it is chosen. With them the options always stay in sight. */
+            fields?: Snippet;
         }[]) => string;
         /** With more than six options and `multiple`, the second line of their row: how many are chosen. */
         count?: (chosen: number, total: number) => string;
