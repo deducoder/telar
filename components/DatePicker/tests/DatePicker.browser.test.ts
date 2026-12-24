@@ -135,6 +135,25 @@ describe('DatePicker on a tablet and a computer', () => {
 	});
 });
 
+describe('a press inside the calendar of a DatePicker', () => {
+	// Safari gives the focus to no button that is pressed: it goes to what holds it, or to the page, as here between two buttons
+	it('that lands on no button keeps it open, and Escape still closes it', async () => {
+		const page = await openFixture('DatePickerFixture', { width: 1280, height: 800 });
+		try {
+			await page.raw.click('button#day');
+			await shown(page);
+			const week = await page.rect('.t-cal-week');
+			await page.raw.mouse.click(week.left + 20, week.top + 10);
+			await page.raw.waitForTimeout(400);
+			expect(await page.attribute('button#day', 'aria-expanded')).toBe('true');
+			await page.raw.keyboard.press('Escape');
+			await page.raw.waitForSelector('button#day[aria-expanded="false"]');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('DatePicker with the keyboard', () => {
 	it('opens, moves and chooses, with the ring on the day that has the focus', async () => {
 		const page = await openFixture('DatePickerFixture', { width: 1280, height: 800 });

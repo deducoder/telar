@@ -215,8 +215,9 @@
 
 <FieldFrame {label} for={id} {optional} {help} error={wrong}>
 	{#snippet children({ answer, labelledby, describedby })}
-		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<div bind:this={wrap} style="position:relative" onkeydown={place.onescape} onfocusout={away}>
+		<!-- It takes the focus of a press that lands on no button, and in Safari of any press, so it stays inside -->
+		<!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex -->
+		<div bind:this={wrap} style="position:relative;outline:none" tabindex={own ? -1 : undefined} onkeydown={place.onescape} onfocusout={away}>
 			<div class="t-affix">
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CALENDAR} /></svg>
 				<!-- The field of the browser is always what its form sends. On a phone it opens the calendar of the device; with the calendar
