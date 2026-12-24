@@ -368,7 +368,23 @@ describe('OnThisPage and the route of its page', () => {
 		expect(document.querySelectorAll('.t-crumbs')).toHaveLength(1);
 	});
 
-	it('warns in development when the levels have no name for a screen reader', () => {
-		expect(warned(() => withTitle({ breadcrumbs: levels }))).toEqual(['OnThisPage: `breadcrumbs` needs `breadcrumbsLabel`, the name of the route for a screen reader.']);
+	it('says where when breadcrumbs has no levels', () => {
+		warned(() => withTitle({ where: 'Foundations / Radius', breadcrumbs: [], breadcrumbsLabel: 'Dónde estás' }));
+		expect(document.querySelector('.t-tocbar small')!.textContent).toBe('Foundations / Radius · 1 de 3');
+		expect(document.querySelector('.t-crumbs')).toBeNull();
+	});
+
+	it('warns in development, once, when the levels have no name for a screen reader', () => {
+		const props = $state({ sections, label: 'En esta página', closeLabel: 'Cerrar', ...asBar, breadcrumbs: levels });
+		expect(warned(() => {
+			mounted = mount(OnThisPage, { target: document.body, props });
+			flushSync();
+			props.breadcrumbs = levels.slice(0, 2);
+			flushSync();
+			props.breadcrumbs = levels;
+			flushSync();
+			unmount(mounted!);
+			show({ ...asBar, breadcrumbs: levels });
+		})).toEqual(['OnThisPage: `breadcrumbs` needs `breadcrumbsLabel`, the name of the route for a screen reader.']);
 	});
 });

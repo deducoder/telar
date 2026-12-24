@@ -23,7 +23,7 @@
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
-- `shared/deprecated`: avisa en desarrollo que `where` se quita
+- `shared/deprecated`: avisa en desarrollo, una vez, que `where` se quita y que a `breadcrumbs` le falta `breadcrumbsLabel`
 - `Breadcrumbs`: la ruta de la página en la barra con avance
 - `Sheet`: la lista en la forma compacta
 - `Layer`: si hay una capa abierta, que fija la página y mientras tanto no se mide

@@ -14,7 +14,7 @@
 	import Breadcrumbs, { shownLevels, type Breadcrumb } from '../Breadcrumbs/Breadcrumbs.svelte';
 	import Sheet from '../Sheet/Sheet.svelte';
 	import { layerIsOpen } from '../Layer/Layer.svelte';
-	import { deprecated, mode } from '../shared/deprecated';
+	import { deprecated, warnOnce } from '../shared/deprecated';
 	import { TOLERANCE, visibleIndex } from './on-this-page';
 
 	interface Props {
@@ -49,7 +49,7 @@
 
 	$effect.pre(() => {
 		if (where !== undefined) deprecated({ component: 'OnThisPage', name: 'where', replacement: 'breadcrumbs', removedIn: '0.16.0' });
-		if (mode.development && breadcrumbs?.length && !breadcrumbsLabel) console.warn('OnThisPage: `breadcrumbs` needs `breadcrumbsLabel`, the name of the route for a screen reader.');
+		if (breadcrumbs?.length && !breadcrumbsLabel) warnOnce('OnThisPage', '`breadcrumbs` needs `breadcrumbsLabel`, the name of the route for a screen reader.');
 	});
 	/** The route as text: what a phone says. */
 	const said = $derived(breadcrumbs?.length ? shownLevels(breadcrumbs).map((one) => one.label).join(' / ') : where);
