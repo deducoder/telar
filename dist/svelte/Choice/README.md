@@ -1,13 +1,14 @@
 # Choice
 
-Elegir de una lista, con filas de un grupo que llevan su nombre a la izquierda y su círculo a la derecha, y el nombre y la ayuda de un campo.
+Elegir una o varias opciones de una lista, con filas de un grupo que llevan su nombre a la izquierda y su círculo o su cuadro a la derecha, y el nombre y la ayuda de un campo.
 
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `options` | `Option[]` | obligatorio | |
-| `value` | `string \| null` | | enlazable; sin elegir es `null`, y puede empezar en `undefined` |
+| `multiple` | `boolean` | `false` | se pueden elegir varias: cambia el círculo por el cuadro, y `value` pasa de un texto a una lista |
+| `value` | `string \| null`; con `multiple`, `string[]` | | enlazable; sin elegir es `null`, o una lista vacía, y puede empezar en `undefined` |
 | `label` | `string` | obligatorio | |
 | `help` | `string` | | |
 | `name` | `string` | | |
@@ -18,7 +19,7 @@ Cada opción de `options` lleva `value`, `label` y, si aplica, `detail` (una seg
 
 | Evento | Firma |
 |---|---|
-| `onchange` | `(value: string) => void` |
+| `onchange` | `(value: string) => void`; con `multiple`, `(value: string[]) => void` |
 
 ## Internal pieces
 
@@ -31,5 +32,5 @@ Cada opción de `options` lleva `value`, `label` y, si aplica, `detail` (una seg
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Choice.svelte.test.ts` | sus filas y su control, el nombre, la segunda línea y la opción apagada, la ayuda y el valor que da (jsdom) |
-| `tests/Choice.browser.test.ts` | el teclado y el anillo de la fila; lo que su formulario envía, también sin JavaScript, y a qué regresa al reiniciarlo; el lugar de su nombre, su grupo y su ayuda |
+| `tests/Choice.svelte.test.ts` | sus filas y su control, el nombre, la segunda línea y la opción apagada, la ayuda y el valor que da, un texto o una lista (jsdom) |
+| `tests/Choice.browser.test.ts` | el teclado, con una y con varias, y el anillo de la fila; lo que su formulario envía, también sin JavaScript, y a qué regresa al reiniciarlo; el lugar de su nombre, su grupo y su ayuda |

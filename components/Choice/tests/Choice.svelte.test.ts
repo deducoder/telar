@@ -78,3 +78,34 @@ describe('Choice of one option', () => {
 		expect(inputs().map((input) => input.checked)).toEqual([false, false, false]);
 	});
 });
+
+describe('Choice of several options', () => {
+	it('draws a square at the end of each option, in a group with its name, and its value is a list in the order of the options', () => {
+		const seen: unknown[] = [];
+		const state = draw({ multiple: true, value: ['b'], onchange: (value: unknown) => seen.push(value) });
+		expect([group().getAttribute('role'), read('aria-labelledby')]).toEqual(['group', 'Entrega']);
+		expect(rows().map((row) => row.lastElementChild!.matches('input.t-check[type="checkbox"]'))).toEqual([true, true, true]);
+		expect(inputs().map((input) => input.checked)).toEqual([false, true, false]);
+		tap(0);
+		expect(state.value).toEqual(['a', 'b']);
+		tap(1);
+		expect([state.value, seen]).toEqual([['a'], [['a', 'b'], ['a']]]);
+		tap(0);
+		expect(state.value).toEqual([]);
+	});
+
+	it('starts with nothing chosen when the product gives no value', () => {
+		const state = draw({ multiple: true });
+		expect(inputs().map((input) => input.checked)).toEqual([false, false, false]);
+		tap(1);
+		expect(state.value).toEqual(['b']);
+	});
+
+	it('leaves an option that cannot be touched as it came', () => {
+		const state = draw({ multiple: true, value: ['c'] });
+		tap(2);
+		expect([rows()[2].classList.contains('is-off'), state.value]).toEqual([true, ['c']]);
+		tap(0);
+		expect(state.value).toEqual(['a', 'c']);
+	});
+});

@@ -234,7 +234,7 @@ import Choice from "telar/components/Choice.svelte";
 
 Textos del producto: `label` (el nombre del grupo), el `label` (y el `detail`, si lo hay) de cada opción en `options` y, si hace falta, `help`.
 
-Elegir de una lista. Las opciones son filas de un mismo grupo, con el nombre a la izquierda y el círculo (`t-radio`) a la derecha; toda la fila responde. `detail` va en una segunda línea, y una opción con `disabled` se ve apagada y no se puede elegir: su `detail` dice por qué. `value` es el `value` elegido y se liga con `bind:value`. Las flechas cambian de opción, y lo elegido no se puede quitar, solo cambiar. El nombre y la ayuda salen como en `Field`. Con `name`, su formulario envía lo elegido, también sin JavaScript. `onchange` recibe el valor nuevo.
+Elegir de una lista: una opción o, con `multiple`, varias. Las opciones son filas de un mismo grupo, con el nombre a la izquierda y, a la derecha, un círculo (`t-radio`) si se elige una o un cuadro (`t-check`) si se eligen varias; toda la fila responde. `detail` va en una segunda línea, y una opción con `disabled` se ve apagada y no se puede elegir: su `detail` dice por qué. `value` es el `value` elegido o, con `multiple`, la lista de los elegidos en el orden de `options`, y se liga con `bind:value`. Con una, las flechas cambian de opción, y lo elegido no se puede quitar, solo cambiar; con varias, cada casilla se recorre con Tab y se marca con Espacio. El nombre y la ayuda salen como en `Field`. Con `name`, su formulario envía lo elegido, también sin JavaScript. `onchange` recibe el valor nuevo.
 
 ### CodeBlock
 

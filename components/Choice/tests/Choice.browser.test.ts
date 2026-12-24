@@ -82,6 +82,45 @@ describe('Choice of one option in a form', () => {
 	});
 });
 
+describe('Choice of several options in a real page', () => {
+	it('goes with Tab from one check to the next, past the one that cannot be touched, and marks and unmarks it with Space', async () => {
+		const page = await openFixture('ChoiceFormFixture');
+		try {
+			await page.raw.locator('#notices input[value="mail"]').focus();
+			await page.raw.keyboard.press('Space');
+			expect((await held(page))[1]).toEqual(['mail', 'visit']);
+			await page.raw.keyboard.press('Tab');
+			expect(await focused(page)).toBe('call');
+			await page.raw.keyboard.press('Space');
+			expect((await held(page))[1]).toEqual(['mail', 'call', 'visit']);
+			await page.raw.keyboard.press('Tab');
+			expect(await focused(page)).toBe('visit');
+			await page.raw.keyboard.press('Space');
+			expect((await held(page))[1]).toEqual(['mail', 'call']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('sends each one under its name, also without JavaScript', async () => {
+		const { body } = render(ChoiceFormFixture);
+		const fields = await sentWithoutScript(body, (page) => page.getByText('Correo').click());
+		expect(fields.filter(([name]) => name === 'avisos')).toEqual([['avisos', 'mail'], ['avisos', 'visit']]);
+	});
+
+	it('goes back with its form to what it came with', async () => {
+		const page = await openFixture('ChoiceFormFixture');
+		try {
+			await page.raw.getByText('Correo').click();
+			await page.raw.getByText('Visita').click();
+			await page.evaluate(`document.getElementById('form').reset()`);
+			await expect.poll(async () => [(await held(page))[1], await sent(page, 'avisos')]).toEqual([['visit'], ['visit']]);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 for (const theme of behaviorThemes) {
 	describe(`the drawing of a Choice (${theme})`, () => {
 		it('puts its name 8 over the group and its help 8 under it, with the circle at the right edge of each row', async () => {

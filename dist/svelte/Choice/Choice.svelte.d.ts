@@ -1,22 +1,43 @@
 import '../shared/hold.js';
-interface Option {
-    value: string;
-    label: string;
-    /** A second line under the name: what the option does, or why it cannot be chosen. */
-    detail?: string;
-    disabled?: boolean;
+declare function $$render<M extends boolean = false>(): {
+    props: {
+        options: {
+            value: string;
+            label: string;
+            /** A second line under the name: what the option does, or why it cannot be chosen. */
+            detail?: string;
+            disabled?: boolean;
+        }[];
+        /** Several can be chosen: each option takes a square in place of a circle, and the value is a list. */
+        multiple?: M;
+        /** The value chosen; `null` while nothing is. With `multiple`, the ones chosen, in the order of `options`. It can start as `undefined`. */
+        value?: M extends true ? string[] : string | null;
+        /** The name of the group, over it. */
+        label: string;
+        help?: string;
+        /** Sends what is chosen in a form, also without JavaScript. */
+        name?: string;
+        onchange?: (value: M extends true ? string[] : string) => void;
+    };
+    exports: {};
+    bindings: "value";
+    slots: {};
+    events: {};
+};
+declare class __sveltets_Render<M extends boolean = false> {
+    props(): ReturnType<typeof $$render<M>>['props'];
+    events(): ReturnType<typeof $$render<M>>['events'];
+    slots(): ReturnType<typeof $$render<M>>['slots'];
+    bindings(): "value";
+    exports(): {};
 }
-interface Props {
-    options: Option[];
-    /** The value chosen; `null` while nothing is. It can start as `undefined`. */
-    value?: string | null;
-    /** The name of the group, over it. */
-    label: string;
-    help?: string;
-    /** Sends what is chosen in a form, also without JavaScript. */
-    name?: string;
-    onchange?: (value: string) => void;
+interface $$IsomorphicComponent {
+    new <M extends boolean = false>(options: import('svelte').ComponentConstructorOptions<ReturnType<__sveltets_Render<M>['props']>>): import('svelte').SvelteComponent<ReturnType<__sveltets_Render<M>['props']>, ReturnType<__sveltets_Render<M>['events']>, ReturnType<__sveltets_Render<M>['slots']>> & {
+        $$bindings?: ReturnType<__sveltets_Render<M>['bindings']>;
+    } & ReturnType<__sveltets_Render<M>['exports']>;
+    <M extends boolean = false>(internal: unknown, props: ReturnType<__sveltets_Render<M>['props']> & {}): ReturnType<__sveltets_Render<M>['exports']>;
+    z_$$bindings?: ReturnType<__sveltets_Render<any>['bindings']>;
 }
-declare const Choice: import("svelte").Component<Props, {}, "value">;
-type Choice = ReturnType<typeof Choice>;
+declare const Choice: $$IsomorphicComponent;
+type Choice<M extends boolean = false> = InstanceType<typeof Choice<M>>;
 export default Choice;
