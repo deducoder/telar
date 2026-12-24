@@ -48,6 +48,8 @@
 	let ids = 0;
 	let drawn: string[] = [];
 	let before: Map<string, Seen> | undefined;
+	/** Whether the focus was in the route before a change. */
+	let held = false;
 
 	const rowsOf = (route: HTMLElement) => [...route.querySelectorAll('li')];
 	const slashOf = (row: Element) => row.querySelector('.t-crumbs-sep');
@@ -109,6 +111,7 @@
 		const next = levels;
 		untrack(() => {
 			before = undefined;
+			held = !!nav?.contains(document.activeElement);
 			// Nothing to change from: it is drawn for the first time, it says the same or it is not shown
 			const shown = nav && 'animate' in nav && nav.getClientRects().length > 0;
 			if (shown && next.map((one) => one.key).join('\n') !== drawn.join('\n')) look(nav!, next);
@@ -119,6 +122,8 @@
 		void levels;
 		if (nav && before) untrack(() => move(nav!, before!));
 		before = undefined;
+		// The level that was touched is the page now, and no longer a link. The product may give the focus to its new page instead
+		if (nav && held && document.activeElement === document.body) nav.querySelector<HTMLElement>('a, [aria-current]')!.focus({ preventScroll: true });
 	});
 
 	/** Fades what leaves and, once it is gone, takes it out. */
@@ -134,7 +139,7 @@
 			{#each levels as one, i (one.key)}
 				{@const page = i === levels.length - 1}
 				<li data-label={page ? one.label : undefined}>
-					{#if page}<span aria-current="page"><span>{one.label}</span></span>{:else}<a href={one.href}>{one.label}</a><span class="t-crumbs-sep" aria-hidden="true">/</span>{/if}
+					{#if page}<span aria-current="page" tabindex="-1"><span>{one.label}</span></span>{:else}<a href={one.href}>{one.label}</a><span class="t-crumbs-sep" aria-hidden="true">/</span>{/if}
 				</li>
 			{/each}
 		</ol>

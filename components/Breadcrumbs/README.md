@@ -19,4 +19,4 @@ La ruta de una página (`t-crumbs`): en qué parte del producto está y un enlac
 | Archivo | Qué prueba |
 |---|---|
 | `tests/Breadcrumbs.svelte.test.ts` | los últimos cuatro niveles, que la ruta no depende de lo que se vio antes, el nivel que regresa al subir, la página actual sin enlace, el separador que no se oye y el nombre de la navegación (jsdom) |
-| `tests/Breadcrumbs.browser.test.ts` | el cambio de nivel en dos tiempos, sin que nada se cruce, al bajar, al subir, a la mitad de otro cambio, sin ningún nivel en común y con menos movimiento |
+| `tests/Breadcrumbs.browser.test.ts` | el cambio de nivel en dos tiempos, sin que nada se cruce, al bajar, al subir, a la mitad de otro cambio, sin ningún nivel en común y con menos movimiento, y dónde queda el foco al subir |

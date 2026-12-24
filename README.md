@@ -228,7 +228,7 @@ En qué parte del producto está la persona, con un enlace a cada nivel de arrib
 
 Va en una sola línea, sin menú ni botón. Si no cabe, solo se corta la página actual, con «…». Los nombres de los niveles de arriba van completos: que sean cortos.
 
-Cuando el producto cambia `items` sin recargar la página, los niveles cambian en dos tiempos: primero se desvanece lo que sale y después la ruta se desliza a su lugar con lo nuevo. Con movimiento reducido no se deslizan.
+Cuando el producto cambia `items` sin recargar la página, los niveles cambian en dos tiempos: primero se desvanece lo que sale y después la ruta se desliza a su lugar con lo nuevo. Con movimiento reducido no se deslizan. Si la persona subió con un enlace de la ruta, el foco queda en el primer nivel, a menos que el producto lo lleve a otro lugar.
 
 Sale desde 1024; en un teléfono no sale ni se oye, porque la cabecera ya trae su flecha para regresar al nivel de arriba.
 

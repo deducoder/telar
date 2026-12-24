@@ -1748,7 +1748,7 @@ div.t-contents-head{cursor:auto;padding:0 6px 0 0}
 .t-crumbs li{display:flex;align-items:center;flex:none;min-height:44px;white-space:nowrap}
 .t-crumbs a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;text-underline-offset:4px}
 .t-crumbs a:is(:active,.is-active,.is-hover){color:var(--text);text-decoration-line:underline}@media (hover:hover){.t-crumbs a:hover{color:var(--text);text-decoration-line:underline}}
-a:where(.t-crumbs a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px;border-radius:2px}
+a:where(.t-crumbs a):is(:focus-visible,.is-focus),.t-crumbs [aria-current]:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px;border-radius:2px}
 .t-crumbs-sep{margin:0 8px;color:var(--text-muted)}
 /* Only the page itself is cut, down to 48 or to its whole name when it is shorter: its hidden copy, with no height, keeps that room */
 .t-crumbs li:last-child{flex:0 1 auto;flex-direction:column;align-items:stretch;justify-content:center}

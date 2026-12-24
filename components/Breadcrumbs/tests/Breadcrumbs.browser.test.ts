@@ -194,5 +194,49 @@ for (const theme of behaviorThemes) {
 				await phone.close();
 			}
 		});
+
+		it('gives the focus to the first level after going up, and to the page when no level is left', async () => {
+			const page = await open();
+			const focused = () => page.raw.evaluate(() => (document.activeElement === document.body ? 'nothing' : document.activeElement!.textContent));
+			try {
+				await page.raw.locator('.t-crumbs a', { hasText: 'Jalisco' }).focus();
+				await page.raw.keyboard.press('Enter');
+				await expect.poll(focused).toBe('Inicio');
+				expect(await page.raw.evaluate(() => scrollY)).toBe(0);
+				await page.raw.keyboard.press('Enter');
+				await page.raw.waitForFunction(() => document.querySelectorAll('.t-crumbs li').length === 1);
+				await expect.poll(focused).toBe('Inicio');
+				expect(await page.raw.evaluate(() => document.activeElement!.getAttribute('aria-current'))).toBe('page');
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('leaves the focus alone when it was not in the route, when its level stays or when the product took it', async () => {
+			const page = await open();
+			const focused = () => page.raw.evaluate(() => (document.activeElement === document.body ? 'nothing' : document.activeElement!.textContent));
+			try {
+				await change(page, 4);
+				expect(await focused()).toBe('nothing');
+				await change(page, 5);
+				await page.raw.locator('.t-crumbs a', { hasText: 'Jalisco' }).focus();
+				await change(page, 6);
+				expect(await focused()).toBe('Jalisco');
+				// The router of the product gives it to the title of the page
+				await page.raw.evaluate(() => {
+					const title = document.createElement('h1');
+					title.textContent = 'Title';
+					title.tabIndex = -1;
+					document.querySelector('.telar')!.append(title);
+				});
+				await page.raw.evaluate(() => {
+					document.querySelector('h1')!.focus();
+					(window as unknown as { __go: (next: number) => void }).__go(4);
+				});
+				expect(await focused()).toBe('Title');
+			} finally {
+				await page.close();
+			}
+		});
 	});
 }
