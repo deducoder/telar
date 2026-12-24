@@ -56,6 +56,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- Un estado con relleno largo al final de la cabecera de una tarjeta (`t-card-head` con `t-badge`).
+  - Antes: quedaba encima del título y se salía de la tarjeta.
+  - Después: se queda en una línea y se corta con «…», y el título conserva al menos 128; en una tarjeta demasiado angosta para eso, lo que deje el estado en 44. Un estado corto se ve como antes.
+  - Revisa: que esos estados sean cortos; el texto largo va en la línea de detalle, sin relleno, donde se lee completo.
 - La línea de detalle de una tarjeta con estado (`Card`, `t-card-head`) cuando no cabe en una línea.
   - Antes: un estado largo se salía de la tarjeta y lo que seguía bajaba empezando con «·», o quedaba aplastado a un lado, una palabra por renglón.
   - Después: el estado se parte dentro de la tarjeta y lo que sigue baja completo, sin punto. En una línea se ve como antes. El punto lo dibuja el `span.t-card-sub-sep`, que `Card` ya escribe. La tarjeta de resumen (`t-card--overview`, `OverviewCard`) no cambia.

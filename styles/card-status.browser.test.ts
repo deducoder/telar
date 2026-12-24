@@ -109,6 +109,20 @@ const filled = (id: string) => {
 
 for (const theme of behaviorThemes) {
 	describe(`the status with fill of a card (${theme})`, () => {
+		it.each([390, 320])('is cut with an ellipsis in one line at %i when it does not fit, and leaves its title its room', async (width) => {
+			const page = await openFixture('CardStatusFixture', { theme, width, height: 900, props: { long: '1' } });
+			try {
+				for (const id of ['right', 'righticon', 'righttitle']) {
+					const found = await page.raw.evaluate(filled, id);
+					expect([found.height, found.end, found.apart, found.title, found.cut], id).toEqual([24, 0, 12, 128, true]);
+					if (id === 'righticon') expect(found.symbol, id).toEqual([7, 4]);
+				}
+				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+			} finally {
+				await page.close();
+			}
+		});
+
 		it.each([390, 320])('is drawn as before at %i when its text is short', async (width) => {
 			const page = await openFixture('CardStatusFixture', { theme, width, height: 900 });
 			try {

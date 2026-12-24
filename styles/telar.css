@@ -976,6 +976,11 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 /* A word of the rest and the dot after it, written together, are never parted */
 .t-card-head>div>span>.t-card-sub-sep+span>span{white-space:nowrap}
 .t-card-head>div>span>.t-card-sub-sep:first-child{display:none}
+/* A status with fill, at the end of the head, is for a short text: a longer one keeps its line and its shape and is cut, and the
+   title keeps at least 128, or, in a card too narrow for that, what leaves the status 44. It is a block so that its text can be cut, with its symbol floated where the badge has it */
+.t-card:not(.t-card--overview) .t-card-head:has(>.t-badge:not(.t-badge--compact):not(.t-badge--plain))>div:first-child{min-width:min(128px,100% - 56px)}
+.t-card:not(.t-card--overview) .t-card-head>.t-badge:not(.t-badge--compact):not(.t-badge--plain){display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:24px}
+.t-card:not(.t-card--overview) .t-card-head>.t-badge:not(.t-badge--compact):not(.t-badge--plain)>.t-ico{float:left;margin:4px 4px 0 -3px}
 .t-sidepanel-head+.t-badge--plain{margin-top:-8px}
 /* A symbol alone in a row that opens something: with a cursor it names its status over itself; on a touch screen there is nothing to reveal. */
 :is(.t-dl-row,.t-row,.t-line)>.t-badge--compact{position:relative}

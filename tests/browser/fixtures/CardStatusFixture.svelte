@@ -23,6 +23,9 @@
 		<div id="dots"><Card title="Pedido 2KD4" detail="uno · dos · tres · cuatro · cinco · seis · siete · ocho · nueve · diez · once · doce · trece · catorce · quince · uno · dos · tres · cuatro · cinco · seis · siete · ocho · nueve · diez · once · doce · trece · catorce · quince · uno · dos · tres · cuatro · cinco · seis · siete · ocho · nueve · diez · once · doce · trece · catorce · quince · uno · dos · tres · cuatro · cinco · seis · siete · ocho · nueve · diez · once · doce · trece · catorce · quince" {options}>{#snippet status()}<Badge status="done" label="Listo" plain />{/snippet}</Card></div>
 		<div id="hand"><article class="t-card"><div class="t-card-head"><div><h4>Permiso de obra</h4><span><Badge status="waiting" label={STATE} plain /><span class="t-card-sub-sep"></span><span>Vence el 30 de diciembre</span></span></div></div></article></div>
 		<div id="legacy"><article class="t-card"><div class="t-card-head"><div><h4>Permiso de obra</h4><span><Badge status="waiting" label={STATE} plain /><span>· Vence el 30 de diciembre</span></span></div></div></article></div>
+		{@render filled('right', 'Solicitud 1043', STATE)}
+		{@render filled('righticon', 'Solicitud 1046', STATE, 'waiting')}
+		{@render filled('righttitle', 'Permiso de construcción de la obra del centro', STATE)}
 	{:else}
 		<div id="comp"><Card title="Permiso de obra" detail="Vence el 30">{#snippet status()}<Badge status="running" label="En curso" plain />{/snippet}</Card></div>
 		<div id="hand"><article class="t-card"><div class="t-card-head"><div><h4>Permiso de obra</h4><span><Badge status="running" label="En curso" plain /><span class="t-card-sub-sep"></span><span>Vence el 30</span></span></div></div></article></div>
