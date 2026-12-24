@@ -97,13 +97,15 @@ function callback(type: string): { args: string[]; returns: string } | undefined
 	return { args, returns: found[2].trim() };
 }
 
-/** A prop is still what it was when it keeps its optionality and every option it had, or, a callback, its result and its arguments with
- * only new ones after them: a product that passed one still can. */
+/** A prop is still what it was when it does not turn required and keeps every option it had, or, a callback, its result and its arguments
+ * with only new ones after them: a product that passed one, or left it out, still can. */
 function keeps(before: string, after: string | undefined): boolean {
 	if (after === undefined || before === after) return before === after;
 	const optional = (kind: string) => kind.startsWith('prop:?');
 	const type = (kind: string) => kind.replace(/^prop:\??/, '');
-	if (optional(before) !== optional(after)) return false;
+	if (optional(before) && !optional(after)) return false;
+	// The same type, and only optional now
+	if (type(before) === type(after)) return true;
 	const was = callback(type(before));
 	const is = callback(type(after));
 	if (was && is) return was.returns === is.returns && was.args.length <= is.args.length && was.args.every((arg, at) => arg === is.args[at]);
