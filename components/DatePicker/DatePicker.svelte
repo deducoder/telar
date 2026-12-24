@@ -98,6 +98,13 @@
 		place.toggle();
 	}
 
+	/** A day is all it asks for: choosing it closes the calendar. */
+	function pick(next: string) {
+		take(next);
+		button?.focus();
+		place.close(false);
+	}
+
 	$effect(() => {
 		if (place.shown) {
 			calendar?.focus();
@@ -202,7 +209,7 @@
 					style:bottom={place.up ? `calc(100% + ${GAP}px)` : undefined}
 				>
 					<div bind:this={panel} class="t-cal" role="dialog" aria-labelledby={labelledby}>
-						<Calendar bind:this={calendar} {value} {locale} />
+						<Calendar bind:this={calendar} {value} {locale} onpick={pick} />
 					</div>
 				</div>
 			{/if}

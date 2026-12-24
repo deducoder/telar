@@ -4,6 +4,8 @@ interface Props {
     value?: string | null;
     /** The language of the names of the months and the days. */
     locale: string;
+    /** A day was touched, also one of the months next to the one that is seen. */
+    onpick?: (day: string) => void;
 }
 declare const Calendar: import("svelte").Component<Props, {
     start: () => void;

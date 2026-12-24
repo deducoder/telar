@@ -9,6 +9,12 @@ Base de los campos de fecha: un mes con su título, sus flechas y sus días. La 
 | `value` | `string \| null` | | el día elegido, `YYYY-MM-DD` |
 | `locale` | `string` | obligatorio | el idioma de los nombres de los meses y los días |
 
+## Events
+
+| Evento | Firma | |
+|---|---|---|
+| `onpick` | `(day: string) => void` | se tocó un día, también uno del mes de al lado |
+
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado

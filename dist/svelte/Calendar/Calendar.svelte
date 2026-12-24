@@ -7,9 +7,11 @@
 		value?: string | null;
 		/** The language of the names of the months and the days. */
 		locale: string;
+		/** A day was touched, also one of the months next to the one that is seen. */
+		onpick?: (day: string) => void;
 	}
 
-	let { value, locale }: Props = $props();
+	let { value, locale, onpick }: Props = $props();
 
 	const chosen = $derived(readDay(value));
 	let now = $state(today());
@@ -57,7 +59,8 @@
 							tabindex={day === at ? 0 : -1}
 							data-day={day}
 							aria-current={day === now ? 'date' : undefined}
-							aria-label={full(day)}><span>{Number(day.slice(8))}</span></button
+							aria-label={full(day)}
+							onclick={() => onpick?.(day)}><span>{Number(day.slice(8))}</span></button
 						>
 					</div>
 				{/each}

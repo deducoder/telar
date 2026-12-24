@@ -118,6 +118,36 @@ describe('the calendar of Telar in a DatePicker', () => {
 		expect(text(button())).toBe('December 22, 2026');
 	});
 
+	const show = () => {
+		button().click();
+		flushSync();
+	};
+	const pick = (day: string) => {
+		document.querySelector<HTMLButtonElement>(`[data-day="${day}"]`)!.click();
+		flushSync();
+	};
+
+	it('chooses the day that is touched, closes and gives the focus back to the field', () => {
+		const state = draw({ id: 'day', value: '2026-12-22' });
+		show();
+		pick('2026-12-05');
+		expect(state.value).toBe('2026-12-05');
+		expect(text(button())).toBe('5 de diciembre de 2026');
+		expect(native().value).toBe('2026-12-05');
+		expect(button().getAttribute('aria-expanded')).toBe('false');
+		expect(document.activeElement).toBe(button());
+	});
+
+	it('chooses a day of the month next to it too, and opens again at the month of that day', () => {
+		const state = draw({ id: 'day', value: '2026-12-22' });
+		show();
+		pick('2027-01-03');
+		expect(state.value).toBe('2027-01-03');
+		show();
+		expect(document.querySelector('.t-cal-title')!.textContent).toBe('Enero 2027');
+		expect(document.querySelector('[aria-selected="true"] [data-day]')!.getAttribute('data-day')).toBe('2027-01-03');
+	});
+
 	it('does not open when it is disabled', () => {
 		draw({ id: 'day', disabled: true });
 		button().click();
