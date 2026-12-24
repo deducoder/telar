@@ -344,6 +344,11 @@ in bands; `--t-shift` its icon */
 .t-card{border-radius:var(--radius-block);background:var(--surface-alt);padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
 .t-card h4{margin:0;font:500 16px/24px var(--font-text)}
 .t-card p{margin:0;font:400 16px/24px var(--font-text);color:var(--text-muted)}
+/* The content of a card, between its head and its foot, in the color of the text; a paragraph with a class of its own keeps its color */
+.t-card-body{display:flex;flex-direction:column;gap:16px;min-width:0;font:400 16px/24px var(--font-text);color:var(--text)}
+.t-card-body>p:where(:not([class])){color:var(--text)}
+/* A content with nothing to show leaves no room */
+.t-card-body:empty{display:none}
 .t-row{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 16px;border-radius:var(--radius-card);background:var(--surface-alt);font:400 16px/24px var(--font-text)}
 /* A row of one line is 52, as a field or an option: the 12 above and below belong to its name, so a name of two lines keeps them
    and what it holds to the side, up to 52 high, does not make it taller */
