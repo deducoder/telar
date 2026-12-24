@@ -154,3 +154,46 @@ describe('DatePicker inside a sheet', () => {
 		}
 	});
 });
+
+describe('the form of a DatePicker', () => {
+	const said = (page: FixturePage, form: string) => page.raw.locator(`${form} [role="status"]`).first().innerText();
+
+	it.each([
+		['a computer', 1280, 800, false],
+		['a phone', 390, 844, true]
+	])('is not sent with a day out of its limits on %s: it says why in its place and the focus goes to the first one', async (_, width, height, touch) => {
+		const page = await openFixture('DateFormFixture', { width, height, touch });
+		const press = (selector: string) => (touch ? page.raw.tap(selector) : page.raw.click(selector));
+		try {
+			if (!touch) await page.raw.waitForSelector('button#start');
+			await press('#one [type="submit"]');
+			expect(await said(page, '#one')).toBe('Desde el 10 de diciembre.');
+			expect(await page.raw.evaluate(() => document.activeElement!.id)).toBe('start');
+			await page.raw.waitForFunction(() => document.querySelector('#refused')!.textContent === 'start-field true|end-field true');
+			expect(await page.raw.textContent('#sent')).toBe('');
+			await press('#two [type="submit"]');
+			expect(await page.raw.textContent('#sent')).toBe('two 2026-12-15');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is not sent without a day that is required: on a computer the field says it in the words of the browser', async () => {
+		const page = await openFixture('DateFormFixture', { width: 1280, height: 800 });
+		try {
+			await page.raw.waitForSelector('button#must');
+			await page.raw.click('#three [type="submit"]');
+			expect(await said(page, '#three')).not.toBe('');
+			expect(await page.raw.evaluate(() => document.activeElement!.id)).toBe('must');
+			await page.raw.click('button#must');
+			await shown(page);
+			await page.raw.keyboard.press('Enter');
+			await page.raw.waitForSelector('button#must[aria-expanded="false"]');
+			expect(await said(page, '#three')).toBe('');
+			await page.raw.click('#three [type="submit"]');
+			expect(await page.raw.textContent('#sent')).toMatch(/^three \d{4}-\d{2}-\d{2}$/);
+		} finally {
+			await page.close();
+		}
+	});
+});

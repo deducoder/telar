@@ -13,6 +13,8 @@ interface Props {
     /** The first and the last day that can be chosen, as `YYYY-MM-DD`. */
     min?: string;
     max?: string;
+    /** What is wrong with a day before `min` or after `max`, in the words of the product. It wins over `error`. */
+    invalidText?: (why: 'min' | 'max') => string;
     /** The name the day is sent with in its form, also without JavaScript. */
     name?: string;
     /** The id of its form, when it is not inside it. */

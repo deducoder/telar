@@ -30,6 +30,10 @@ export function addMonths(day, months) {
     const last = dated(yearOf(day), month + 1, 0);
     return toDay(dated(yearOf(day), month, Math.min(Number(day.slice(8, 10)), last.getUTCDate())));
 }
+/** The nearest day between two. */
+export const within = (day, first, last) => (day < first ? first : day > last ? last : day);
+/** Whether a day is between two; the ones after the last year a calendar knows, which take one more digit, are not. */
+export const isWithin = (day, first, last) => day.length === LAST.length && day >= first && day <= last;
 /** How many days it is from its Monday. */
 export const weekday = (day) => (toDate(day).getUTCDay() + 6) % 7;
 export const firstOfMonth = (day) => `${day.slice(0, 8)}01`;

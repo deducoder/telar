@@ -70,3 +70,23 @@ describe('the month of a Calendar', () => {
 		expect(days().filter((one) => one.tabIndex === 0)).toEqual([day('2026-12-22')]);
 	});
 });
+
+describe('the days out of min and max', () => {
+	it('are shown and cannot be chosen, and the ones at the ends can', () => {
+		const picked: string[] = [];
+		draw({ min: '2026-12-10', max: '2027-01-02', onpick: (one: string) => picked.push(one) });
+		const off = days().filter((one) => one.getAttribute('aria-disabled') === 'true').map((one) => one.dataset.day);
+		expect([off.length, off[0], off[9], off[10]]).toEqual([18, '2026-11-30', '2026-12-09', '2027-01-03']);
+		for (const one of ['2026-12-09', '2027-01-03', '2026-12-10', '2027-01-02']) day(one).click();
+		expect(picked).toEqual(['2026-12-10', '2027-01-02']);
+	});
+
+	it('are not where it starts: it goes to the nearest day that can be chosen', () => {
+		draw({ value: null, min: '2027-02-10' });
+		expect(title()).toBe('Febrero 2027');
+		expect(days().filter((one) => one.tabIndex === 0)).toEqual([day('2027-02-10')]);
+		unmount(mounted!);
+		draw({ value: '2030-01-01', max: '2026-05-20' });
+		expect(title()).toBe('Mayo 2026');
+	});
+});

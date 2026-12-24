@@ -1,19 +1,24 @@
 <script lang="ts">
 	import '../shared/hold.js';
-	import { monthOf, readDay, today, weeksOf, writer, yearOf, type Day } from '../shared/dates';
+	import { FIRST, LAST, isWithin, monthOf, readDay, today, weeksOf, within, writer, yearOf, type Day } from '../shared/dates';
 
 	interface Props {
 		/** The day that is chosen, as `YYYY-MM-DD`. */
 		value?: string | null;
+		/** The first and the last day that can be chosen, as `YYYY-MM-DD`. */
+		min?: string;
+		max?: string;
 		/** The language of the names of the months and the days. */
 		locale: string;
 		/** A day was touched, also one of the months next to the one that is seen. */
 		onpick?: (day: string) => void;
 	}
 
-	let { value, locale, onpick }: Props = $props();
+	let { value, min, max, locale, onpick }: Props = $props();
 
 	const chosen = $derived(readDay(value));
+	const first = $derived(readDay(min) ?? FIRST);
+	const last = $derived(readDay(max) ?? LAST);
 	let now = $state(today());
 	/** The day the calendar is at: its month is the one that is seen. */
 	let at = $state<Day>(today());
@@ -21,7 +26,7 @@
 	/** Goes to the month of the chosen day, or to the one of today. */
 	export function start() {
 		now = today();
-		at = chosen ?? now;
+		at = within(chosen ?? now, first, last);
 	}
 	start();
 
@@ -59,8 +64,9 @@
 							tabindex={day === at ? 0 : -1}
 							data-day={day}
 							aria-current={day === now ? 'date' : undefined}
+							aria-disabled={isWithin(day, first, last) ? undefined : 'true'}
 							aria-label={full(day)}
-							onclick={() => onpick?.(day)}><span>{Number(day.slice(8))}</span></button
+							onclick={() => isWithin(day, first, last) && onpick?.(day)}><span>{Number(day.slice(8))}</span></button
 						>
 					</div>
 				{/each}

@@ -42,6 +42,12 @@ export function addMonths(day: Day, months: number): Day {
 	return toDay(dated(yearOf(day), month, Math.min(Number(day.slice(8, 10)), last.getUTCDate())));
 }
 
+/** The nearest day between two. */
+export const within = (day: Day, first: Day, last: Day): Day => (day < first ? first : day > last ? last : day);
+
+/** Whether a day is between two; the ones after the last year a calendar knows, which take one more digit, are not. */
+export const isWithin = (day: Day, first: Day, last: Day) => day.length === LAST.length && day >= first && day <= last;
+
 /** How many days it is from its Monday. */
 export const weekday = (day: Day) => (toDate(day).getUTCDay() + 6) % 7;
 

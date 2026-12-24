@@ -155,3 +155,29 @@ describe('the calendar of Telar in a DatePicker', () => {
 		expect(button().getAttribute('aria-expanded')).toBe('false');
 	});
 });
+
+describe('a day that a DatePicker cannot take', () => {
+	const limits = { id: 'day', min: '2026-12-10', max: '2026-12-20', invalidText: (why: string) => (why === 'min' ? 'Desde el 10 de diciembre.' : 'Hasta el 20 de diciembre.') };
+
+	it.each([
+		['2026-12-09', 'Desde el 10 de diciembre.'],
+		['2026-12-21', 'Hasta el 20 de diciembre.']
+	])('is kept, and said when the field is left: %s', async (value, said) => {
+		const state = draw({ ...limits, value, error: 'Ese día ya está ocupado.' });
+		expect(status()).toBe('');
+		await leave();
+		expect(state.value).toBe(value);
+		expect(status()).toBe(said);
+		expect(button().classList.contains('is-error')).toBe(true);
+		state.value = '2026-12-15';
+		flushSync();
+		expect(status()).toBe('Ese día ya está ocupado.');
+	});
+
+	it('only marks the field when the product has no words for it', async () => {
+		draw({ ...limits, invalidText: undefined, value: '2026-12-09' });
+		await leave();
+		expect(status()).toBe('');
+		expect(button().classList.contains('is-error')).toBe(true);
+	});
+});

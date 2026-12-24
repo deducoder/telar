@@ -13,6 +13,10 @@ export declare function today(): Day;
 export declare const addDays: (day: Day, days: number) => Day;
 /** The same day of another month, or its last one when that month is shorter. */
 export declare function addMonths(day: Day, months: number): Day;
+/** The nearest day between two. */
+export declare const within: (day: Day, first: Day, last: Day) => Day;
+/** Whether a day is between two; the ones after the last year a calendar knows, which take one more digit, are not. */
+export declare const isWithin: (day: Day, first: Day, last: Day) => boolean;
 /** How many days it is from its Monday. */
 export declare const weekday: (day: Day) => number;
 export declare const firstOfMonth: (day: Day) => Day;

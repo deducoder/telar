@@ -14,6 +14,7 @@ El campo para elegir un solo día: en un teléfono con el calendario del disposi
 | `submitted` | `boolean` | `false` | |
 | `min` | `string` | | el primer día que se puede elegir, `YYYY-MM-DD` |
 | `max` | `string` | | el último día que se puede elegir, `YYYY-MM-DD` |
+| `invalidText` | `(why: 'min' \| 'max') => string` | | qué tiene de malo un día fuera de `min` o `max`, dicho por el producto; gana sobre `error`, y mientras tanto su formulario no sale |
 | `name` | `string` | | el nombre con que lo envía su formulario, también sin JavaScript |
 | `form` | `string` | | el `id` de su formulario, si no está dentro |
 | `id` | `string` | | |
@@ -27,7 +28,7 @@ El campo para elegir un solo día: en un teléfono con el calendario del disposi
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/anchored`: coloca el calendario a 8 del campo, desde su borde izquierdo y hacia donde hay lugar, y lo cierra con un toque afuera o con Escape
 - `shared/dates`: lee el día y lo escribe en un idioma
-- `shared/form`: avisa que el formulario se envía o se reinicia
+- `shared/form`: avisa que el formulario se envía o se reinicia, y si la persona intentó enviarlo
 - `shared/leave`: dice que se salió del campo al soltar lo que se presiona, para que el error no mueva un botón antes de su clic
 - `Calendar`: el mes
 - `FieldFrame`: el nombre, la ayuda y la respuesta
@@ -37,5 +38,5 @@ El campo para elegir un solo día: en un teléfono con el calendario del disposi
 | Archivo | Qué prueba |
 |---|---|
 | `tests/DatePicker.server.test.ts` | lo que dibuja el servidor, que funciona sin JavaScript |
-| `tests/DatePicker.svelte.test.ts` | el nombre, la ayuda, lo opcional y el error, iguales a los de `Field`, y cómo se nombra el botón que abre el calendario y qué pasa al tocar un día (jsdom) |
-| `tests/DatePicker.browser.test.ts` | qué calendario abre en cada dispositivo, dónde aparece, también en una hoja, y cómo se cierra |
+| `tests/DatePicker.svelte.test.ts` | el nombre, la ayuda, lo opcional y el error, iguales a los de `Field`, y cómo se nombra el botón que abre el calendario y qué pasa al tocar un día, y qué dice cuando no lo puede tomar (jsdom) |
+| `tests/DatePicker.browser.test.ts` | qué calendario abre en cada dispositivo, dónde aparece, también en una hoja, y cómo se cierra; y cuándo su formulario no sale y a qué campo va el foco |

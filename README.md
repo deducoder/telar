@@ -360,6 +360,8 @@ El campo para elegir un solo día; un periodo lo pide `RangeField`. `value`, `mi
 
 En un teléfono abre el calendario del dispositivo y la fecha se ve con su formato. En una tableta o una computadora aparece el calendario de Telar encima del contenido, a 8 del campo y desde su borde izquierdo, sin empujar lo demás. `locale` es el idioma de los meses y los días (`es-MX` por omisión) y `placeholder`, lo que dice el campo sin un día. Tocar un día lo elige, cierra el calendario y regresa el foco al campo; también uno del mes de al lado, que sale en gris.
 
+Un día fuera de `min` o `max` se ve y no se puede elegir. Si el producto da uno así, o el calendario del dispositivo lo deja elegir, no se cambia: al salir, el campo lo dice como error con el texto de `invalidText`, que recibe la razón (`min` o `max`), y su formulario no se envía.
+
 ### Calendar
 
 ```js

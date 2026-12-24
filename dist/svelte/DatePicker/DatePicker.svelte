@@ -1,6 +1,8 @@
 <script module lang="ts">
 	/** A phone, held either way: it is touched and one of its sides is short. A small tablet is not, nor a narrow window with a mouse. */
 	const PHONE = '(pointer: coarse) and (max-width: 599px), (pointer: coarse) and (max-height: 599px)';
+	/** What the browser hears of a day the field cannot take, when the product does not say it. */
+	const UNREAD = 'Revisa esta fecha.';
 </script>
 
 <script lang="ts">
@@ -8,7 +10,7 @@
 	import '../shared/hold.js';
 	import { GAP, anchored } from '../shared/anchored.svelte';
 	import { readDay, writer } from '../shared/dates';
-	import { onForm } from '../shared/form';
+	import { firstWrong, isWriting, onForm, onTry } from '../shared/form';
 	import { onLeft } from '../shared/leave';
 	import Calendar from '../Calendar/Calendar.svelte';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
@@ -27,6 +29,8 @@
 		/** The first and the last day that can be chosen, as `YYYY-MM-DD`. */
 		min?: string;
 		max?: string;
+		/** What is wrong with a day before `min` or after `max`, in the words of the product. It wins over `error`. */
+		invalidText?: (why: 'min' | 'max') => string;
 		/** The name the day is sent with in its form, also without JavaScript. */
 		name?: string;
 		/** The id of its form, when it is not inside it. */
@@ -40,7 +44,7 @@
 		locale?: string;
 	}
 
-	let { value = $bindable(), label, help, optional, error, submitted = false, min, max, name, form, id: given, required = false, disabled = false, placeholder = 'Elige un día', locale = 'es-MX' }: Props = $props();
+	let { value = $bindable(), label, help, optional, error, submitted = false, min, max, invalidText, name, form, id: given, required = false, disabled = false, placeholder = 'Elige un día', locale = 'es-MX' }: Props = $props();
 
 	const CALENDAR =
 		'M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Z';
@@ -129,7 +133,48 @@
 
 	/** The field was left, or its form was sent. */
 	let left = $state(false);
-	const wrong = $derived(left || submitted ? error : undefined);
+	const problem = $derived.by((): 'min' | 'max' | undefined => {
+		// What nobody can change does not keep the form either
+		if (disabled || !day) return undefined;
+		const [first, last] = [readDay(min), readDay(max)];
+		if (first && day < first) return 'min';
+		return last && day > last ? 'max' : undefined;
+	});
+	/** What the browser says of a required day that is missing: its bubble would point to a field that is not seen. */
+	let missing = $state<string>();
+	const wrong = $derived(!left && !submitted ? undefined : problem ? invalidText?.(problem) || true : error || (day ? undefined : missing));
+
+	// Its form is not sent with a day it cannot take
+	$effect(() => {
+		if (!input || !problem) return;
+		const refused = input;
+		refused.setCustomValidity(invalidText?.(problem) || UNREAD);
+		return () => refused.setCustomValidity('');
+	});
+
+	let tries: ReturnType<typeof onTry> | undefined;
+	$effect(() => {
+		if (!input) return;
+		const mine = (tries = onTry(input, () => {}));
+		return () => mine.stop();
+	});
+
+	/** Its form cannot be sent for this field: it says why in its place, as Field does. The product can also be only asking, while the person writes in another one. */
+	function refuse(event: Event) {
+		if (!input) return;
+		const tried = !!tries?.now();
+		const writing = isWriting(input);
+		if (tried || !writing || !input.matches(':focus')) left = true;
+		// The field of the device says on its own that it is empty
+		if (!problem && !own) return;
+		event.preventDefault();
+		if (writing && !tried) return;
+		if (!problem) missing = input.validationMessage;
+		const go = () => input && firstWrong(input) && (own ? button : input)?.focus();
+		go();
+		// The browser goes afterwards to the first field that did not stop its bubble, even if it comes later
+		setTimeout(go);
+	}
 
 	/** Leaving the field says what is wrong, once nobody is pressing. */
 	let leaving: ReturnType<typeof onLeft> | undefined;
@@ -144,6 +189,7 @@
 	function fresh() {
 		leaving?.forget();
 		left = false;
+		missing = undefined;
 	}
 	$effect(() => onForm(input, { sent: () => (left = true), reset: fresh }));
 
@@ -184,6 +230,7 @@
 					aria-hidden={own ? 'true' : undefined}
 					aria-invalid={answer === 'error' ? 'true' : undefined}
 					aria-describedby={own ? undefined : describedby}
+					oninvalid={refuse}
 				/>
 				{#if own}
 					<button
@@ -209,7 +256,7 @@
 					style:bottom={place.up ? `calc(100% + ${GAP}px)` : undefined}
 				>
 					<div bind:this={panel} class="t-cal" role="dialog" aria-labelledby={labelledby}>
-						<Calendar bind:this={calendar} {value} {locale} onpick={pick} />
+						<Calendar bind:this={calendar} {value} {min} {max} {locale} onpick={pick} />
 					</div>
 				</div>
 			{/if}

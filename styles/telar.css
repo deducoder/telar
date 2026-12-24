@@ -1497,6 +1497,9 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-cal-body button.is-out{color:var(--text-muted)}
 .t-cal-body button.is-hover>span{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-cal-body button:hover>span{background:color-mix(in srgb,var(--text) 6%,transparent)}}
 .t-cal-body button:is(:active,.is-active)>span{background:color-mix(in srgb,var(--text) 12%,transparent)}
+/* What is out of min and max stays in its place, faint, and answers nothing */
+.t-cal-body button[aria-disabled="true"]{color:var(--text-muted);opacity:.5;cursor:default}
+.t-cal-body button[aria-disabled="true"]:not(.is-on)>span{background:none}
 /* Today is a ring and the chosen one is filled; the chosen one that is also today is only filled */
 .t-cal-body button[aria-current]>span{box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 .t-cal-body button.is-on>span{background:var(--accent);color:var(--on-accent);font-weight:500;box-shadow:none}

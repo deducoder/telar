@@ -7,6 +7,8 @@ Base de los campos de fecha: un mes con su título, sus flechas y sus días. La 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `value` | `string \| null` | | el día elegido, `YYYY-MM-DD` |
+| `min` | `string` | | el primer día que se puede elegir |
+| `max` | `string` | | el último día que se puede elegir |
 | `locale` | `string` | obligatorio | el idioma de los nombres de los meses y los días |
 
 ## Events
@@ -24,5 +26,5 @@ Base de los campos de fecha: un mes con su título, sus flechas y sus días. La 
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Calendar.svelte.test.ts` | las seis semanas de un mes, desde el lunes, y cómo se lee cada día (jsdom) |
+| `tests/Calendar.svelte.test.ts` | las seis semanas de un mes, desde el lunes, cómo se lee cada día y cuáles no se pueden elegir (jsdom) |
 | `tests/Calendar.browser.test.ts` | el gris de los días del mes de al lado y las medidas |
