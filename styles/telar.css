@@ -1090,7 +1090,9 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 /* A data row writes its second line as text: there only a span of its own stays beside, at the height it had */
 .t-dl-row small:has(>.t-badge--plain+span){display:flex;align-items:flex-start;gap:0}
 .t-dl-row small>.t-badge--plain:has(+span){margin-bottom:4px}
-.t-dl-row small>.t-badge--plain+span{flex-shrink:.001;margin-top:4px}
+/* Beside a status of one line the date sits 4 under its text, on the foot of the symbol, as written in the line; beside one that
+   wraps it is level with its first line. The date is as tall as the status, so it knows which: its own height says it */
+.t-dl-row small>.t-badge--plain+span{flex-shrink:.001;align-self:stretch;margin-bottom:4px;translate:0 clamp(0px,calc(36px - 100%),4px)}
 /* A symbol alone in a row that opens something: with a cursor it names its status over itself; on a touch screen there is nothing to reveal. */
 :is(.t-dl-row,.t-row,.t-line)>.t-badge--compact{position:relative}
 @media (hover:hover){:is(.t-dl-row,.t-row,.t-line)>.t-badge--compact:hover::after{content:attr(aria-label);position:absolute;right:0;bottom:calc(100% + 4px);padding:2px 8px;border-radius:var(--radius-photo);background:var(--surface-raised);color:var(--text);box-shadow:var(--elevation),inset 0 0 0 1px var(--line);font:400 13px/18px var(--font-text);white-space:nowrap;pointer-events:none}}

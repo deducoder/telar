@@ -346,6 +346,18 @@ for (const theme of behaviorThemes) {
 			const page = await openFixture('RowWrapFixture', { theme, width, height: 4000, props: { long: '1' } });
 			try {
 				expect(await page.raw.evaluate(dated, 'dl-small-date')).toEqual({ after: true, first: true });
+				// Level with the first line of the status, not under it
+				const below = await page.raw.evaluate(() => {
+					const line = document.querySelector('#dl-small-date small')!;
+					const [status, date] = ['.t-badge', ':scope > span:last-child'].map((part) => {
+						const text = document.createRange();
+						const node = [...line.querySelector(part)!.childNodes].filter((one) => one.nodeType === 3 && one.textContent!.trim()).at(-1)!;
+						text.selectNodeContents(node);
+						return text.getClientRects()[0].top;
+					});
+					return date - status;
+				});
+				expect(Math.abs(below), `${below}`).toBeLessThanOrEqual(0.5);
 				expect(await page.raw.evaluate(out, ['dl-small-date', 'dl-small-plain', 'dl-small-fill'])).toEqual({ past: [], page: width });
 			} finally {
 				await page.close();
