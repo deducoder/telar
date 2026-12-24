@@ -6,16 +6,21 @@ function legacy(text: string, host: HTMLElement): boolean {
 	field.setAttribute('aria-hidden', 'true');
 	field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
 	const focused = document.activeElement as HTMLElement | null;
+	// A field keeps its own cursor and takes it back with the focus; the text selected in the page has to be selected again
+	const selection = focused?.matches('input, textarea') ? null : getSelection();
+	const selected = selection?.rangeCount ? ([selection.anchorNode!, selection.anchorOffset, selection.focusNode!, selection.focusOffset] as const) : undefined;
 	host.append(field);
 	try {
-		field.focus();
+		// The page stays where it is: neither this field nor what had the focus, which can be out of sight, is brought into view
+		field.focus({ preventScroll: true });
 		field.select();
 		return document.execCommand('copy');
 	} catch {
 		return false;
 	} finally {
 		field.remove();
-		focused?.focus?.();
+		focused?.focus?.({ preventScroll: true });
+		if (selected) selection!.setBaseAndExtent(...selected);
 	}
 }
 
@@ -29,7 +34,7 @@ export async function copyText(text: string | Promise<string>, host: HTMLElement
 			// The browser did not take it: the text goes by the other ways once it is here
 		}
 	}
-	const ready = await text;
+	const ready = typeof text === 'string' ? text : await text;
 	try {
 		await navigator.clipboard.writeText(ready);
 		return true;

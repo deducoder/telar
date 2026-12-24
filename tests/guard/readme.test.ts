@@ -208,7 +208,7 @@ describe('README says how to import each component and which texts the product p
 	it('says that what is read comes from the product, and names the only components that bring a text by default', () => {
 		expect(components).not.toMatch(/ningún componente trae texto propio/i);
 		expect(components).toContain('Lo que se lee llega del producto por una prop o un snippet');
-		expect(components).toContain('Solo cuatro traen algún texto por omisión, en español, que el producto puede cambiar: `Field` (`clearLabel`, `showLabel` y `hideLabel`), `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`) y `Stepper` (`removeLabel`).');
+		expect(components).toContain('Solo cinco traen algún texto por omisión, en español, que el producto puede cambiar: `CopyButton` (`copiedLabel` y `errorLabel`), `Field` (`clearLabel`, `showLabel` y `hideLabel`), `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`) y `Stepper` (`removeLabel`).');
 	});
 
 	it('explains the CodeBlock: its tabs, its syntax tokens, the copy of the chosen tab and the 2 s of "Copiado"', () => {
@@ -627,9 +627,9 @@ describe('README says each component page of the manual is one board of the canv
 	});
 
 	it('says there are also pages the canvas does not draw, listed apart', () => {
-		expect(text).toContain('Además hay cinco páginas que el canvas no dibuja aparte, Command palette, Field, Badges, QR code y Menus and dialogs (`offCanvas`, en el mismo archivo)');
+		expect(text).toContain('Además hay seis páginas que el canvas no dibuja aparte, Command palette, Copy button, Field, Badges, QR code y Menus and dialogs (`offCanvas`, en el mismo archivo)');
 		expect(text).not.toContain('sumar un tablero al canvas es sumarlo ahí');
-		expect(offCanvas.map((one) => one.board)).toEqual(['Command palette', 'Field', 'Badges', 'QR code', 'Menus and dialogs']);
+		expect(offCanvas.map((one) => one.board)).toEqual(['Command palette', 'Copy button', 'Field', 'Badges', 'QR code', 'Menus and dialogs']);
 	});
 
 	it('says each example has its code block, with the Svelte of its file and the HTML from what it draws', () => {

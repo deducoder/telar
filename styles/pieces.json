@@ -317,6 +317,7 @@
 	"t-sumbar-wrap": "public",
 	"t-sumbar-wrap--tabs": "internal",
 	"t-swap": "internal",
+	"t-swap--text": "internal",
 	"t-swatch": "internal",
 	"t-swatches": "internal",
 	"t-swipe": "public",
