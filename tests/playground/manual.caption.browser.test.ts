@@ -5,6 +5,12 @@ afterAll(closeHarness);
 
 type Page = Awaited<ReturnType<typeof openManual>>;
 
+/** The examples that draw a screen and say what they show, by page. */
+const SCREENS = {
+	buttons: ['bottom-action', 'bottom-action-quiet', 'bottom-action-busy', 'bottom-action-disabled'],
+	sheets: ['three-levels-settings', 'three-levels-list', 'three-levels-item']
+};
+
 const SIZES = [{ width: 390, height: 844 }, { width: 1280, height: 800 }];
 
 /** Where the caption of an example sits in its box, and how it is drawn. */
@@ -27,7 +33,85 @@ const captionOf = (page: Page, id: string) =>
 		};
 	});
 
+/** Whether the caption is what is seen at its own place, with the example at rest, and where it sits against the screen and the bar. */
+const atRest = (page: Page, id: string) =>
+	page.raw.locator(`[data-demo="${id}"]`).evaluate((demo) => {
+		const stage = demo.querySelector<HTMLElement>('[data-stage]')!;
+		const caption = demo.querySelector<HTMLElement>('[data-caption]')!;
+		window.scrollBy(0, demo.getBoundingClientRect().bottom - window.innerHeight);
+		const own = caption.getBoundingClientRect();
+		const around = demo.getBoundingClientRect();
+		const points = [[own.left + 20, own.top + 2], [own.left + own.width / 2, own.top + own.height / 2], [own.left + 20, own.bottom - 2]];
+		return {
+			scrolled: stage.scrollTop,
+			seen: points.every(([x, y]) => caption.contains(document.elementFromPoint(x, y))),
+			inBox: own.top >= around.top && own.bottom <= around.bottom,
+			underScreen: own.top - stage.getBoundingClientRect().bottom,
+			overBar: demo.querySelector('[data-bar]')!.getBoundingClientRect().top - own.bottom
+		};
+	});
+
 for (const theme of behaviorThemes) {
+	describe(`the caption of an example that draws a screen (${theme})`, () => {
+		for (const size of SIZES) {
+			it(`is read with the example at rest, under its screen and over its bar, at ${size.width}`, async () => {
+				for (const [name, ids] of Object.entries(SCREENS)) {
+					const page = await openManual(`components/${name}`, { ...size, theme });
+					try {
+						// Every example of the page that draws a screen and has a caption is in the list
+						const captioned = await page.raw.locator('[data-demo]:has([data-stage].screen):has([data-caption])').evaluateAll((all) => all.map((one) => one.getAttribute('data-demo')));
+						expect(captioned).toEqual(ids);
+						for (const id of ids) {
+							const at = await atRest(page, id);
+							expect([at.scrolled, at.seen, at.inBox], id).toEqual([0, true, true]);
+							expect(at.underScreen, id).toBeCloseTo(0, 0);
+							expect(at.overBar, id).toBeCloseTo(0, 0);
+						}
+					} finally {
+						await page.close();
+					}
+				}
+			}, 90000);
+
+			it(`is drawn as the caption of an example that draws its own frame, at ${size.width}`, async () => {
+				const flush = await openManual('components/pagination', { ...size, theme });
+				const drawn: string[] = [];
+				try {
+					drawn.push((await captionOf(flush, 'pagination')).style);
+				} finally {
+					await flush.close();
+				}
+				for (const [name, ids] of Object.entries(SCREENS)) {
+					const page = await openManual(`components/${name}`, { ...size, theme });
+					try {
+						for (const id of ids) {
+							const at = await captionOf(page, id);
+							expect(at.style, id).toBe(drawn[0]);
+							for (const edge of [at.left, at.right]) expect(edge, id).toBeCloseTo(0, 0);
+						}
+					} finally {
+						await page.close();
+					}
+				}
+			}, 90000);
+
+			it(`stays over the code once it is open, at ${size.width}`, async () => {
+				const page = await openManual('components/buttons', { ...size, theme });
+				try {
+					const demo = page.raw.locator('[data-demo="bottom-action"]');
+					await demo.getByRole('button', { name: 'Ver código' }).click();
+					await demo.locator('[data-code] code').first().waitFor();
+					const bottom = async (part: string) => (await demo.locator(part).boundingBox())!;
+					const [caption, bar, code] = [await bottom('[data-caption]'), await bottom('[data-bar]'), await bottom('[data-code]')];
+					expect(bar.y).toBeCloseTo(caption.y + caption.height, 0);
+					expect(code.y).toBeCloseTo(bar.y + bar.height, 0);
+				} finally {
+					await page.close();
+				}
+			}, 90000);
+		}
+	});
+
 	describe(`the caption of an example that draws no screen (${theme})`, () => {
 		for (const size of SIZES) {
 			const narrow = size.width < 720;
