@@ -435,3 +435,41 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+/** Where the text of a name, its value and its arrow are painted in a data row, and what passes what is at its side. */
+const shared = (ids: string[]) =>
+	ids.flatMap((id) => {
+		const row = document.querySelector(`#${id} .t-dl-row`)!;
+		const [name, value] = [...row.querySelectorAll(':scope > span')];
+		const arrow = row.querySelector(':scope > .t-ico')?.getBoundingClientRect();
+		const painted = (part: Element) => {
+			const walker = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+			const range = document.createRange();
+			const lines: DOMRect[] = [];
+			for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+				range.selectNodeContents(node);
+				lines.push(...range.getClientRects());
+			}
+			return { left: Math.min(...lines.map((line) => line.left)), right: Math.max(...lines.map((line) => line.right)) };
+		};
+		const found: string[] = [];
+		const end = arrow ? arrow.left : row.getBoundingClientRect().right;
+		if (painted(name).right > painted(value).left + 0.5) found.push(`${id} name over value ${Math.round(painted(name).right - painted(value).left)}`);
+		if (painted(value).right > end + 0.5) found.push(`${id} value over ${arrow ? 'arrow' : 'edge'} ${Math.round(painted(value).right - end)}`);
+		return found;
+	});
+
+for (const theme of behaviorThemes) {
+	describe(`a value with a word wider than its part of the row (${theme})`, () => {
+		it.each([390, 320])('breaks inside its part at %i, beside its name and its arrow, so the screen does not widen', async (width) => {
+			const page = await openFixture('RowWrapFixture', { theme, width, height: 5000, props: { long: '1' } });
+			try {
+				const ids = ['value', 'value-bare', 'value-two', 'value-two-bare', 'both', 'both-bare', 'both-two', 'both-two-bare'];
+				expect(await page.raw.evaluate(out, ids)).toEqual({ past: [], page: width });
+				expect(await page.raw.evaluate(shared, ids)).toEqual([]);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}

@@ -72,4 +72,13 @@
 	<div id="value"><div class="t-group"><div class="t-dl"><a class="t-dl-row" href="#x"><span>Correo</span><span class="v">{long ? WORD : 'Activo'}</span>{@render ico()}</a></div></div></div>
 	<div id="fixed"><div class="t-row t-row--fixed"><span>Pedido 7F3K<small>{@render badge(state, 't-badge--plain t-badge--warning')}</small></span></div></div>
 	<div id="foot"><div class="t-field-foot"><div role="status"><span class="t-help">{long ? WORD : 'Como aparece en tu carta'}</span></div></div></div>
+
+	<!-- A value beside its name: with and without the arrow, in a data row of one line and of two, and both wider than the row -->
+	{#each [['value-bare', 'Correo', false, false], ['value-two', 'Correo', true, true], ['value-two-bare', 'Correo', true, false], ['both', name, false, true], ['both-bare', name, false, false], ['both-two', name, true, true], ['both-two-bare', name, true, false]] as const as [id, label, two, arrow] (id)}
+		<div {id}><div class="t-group"><div class="t-dl"><a class={['t-dl-row', two && 't-dl-row--2']} href="#x">{#if two}<span><b>{label}</b><small>Hoy</small></span>{:else}<span>{label}</span>{/if}<span class="v">{long ? WORD : 'Activo'}</span>{#if arrow}{@render ico()}{/if}</a></div></div></div>
+	{/each}
+
+	<!-- A fixed row with a date after its status, in its own span or written after it -->
+	<div id="fixed-date"><div class="t-row t-row--fixed"><span>Pedido 7F3K<small>{@render badge(state, 't-badge--plain t-badge--warning')}<span>· 10:41</span></small></span></div></div>
+	<div id="fixed-text"><div class="t-row t-row--fixed"><span>Pedido 7F3K<small>{@render badge(state, 't-badge--plain t-badge--warning')} · 10:41</small></span></div></div>
 </div>
