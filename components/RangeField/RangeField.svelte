@@ -1,5 +1,5 @@
 <script module lang="ts">
-	type Numeric = 'number' | 'money' | 'percent';
+	type Numeric = 'quantity' | 'number' | 'money' | 'percent';
 </script>
 
 <script lang="ts" generics="T extends Numeric | (HTMLInputAttributes['type'] & string) = 'text'">
@@ -14,6 +14,7 @@
 	import Field from '../Field/Field.svelte';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 	import RangeBox from '../RangeBox/RangeBox.svelte';
+	import Stepper from '../Stepper/Stepper.svelte';
 	import TimePicker from '../TimePicker/TimePicker.svelte';
 
 	type Limit = T extends Numeric ? number : string;
@@ -21,7 +22,7 @@
 	interface Props {
 		/** The datum both boxes ask for: it brings its icon or its sign, its format and what it opens. */
 		type?: T;
-		/** The two ends: a number in `number`, `money` and `percent`, where emptied it is `null`; a text in the others, where emptied it is `''`. */
+		/** The two ends: a number in `quantity`, `number`, `money` and `percent`, where emptied it is `null`; a text in the others, where emptied it is `''`. */
 		start?: (T extends Numeric ? number | (T extends 'number' ? string : never) : string) | null;
 		end?: (T extends Numeric ? number | (T extends 'number' ? string : never) : string) | null;
 		/** The name of the period, over its two boxes. */
@@ -61,7 +62,10 @@
 		currency?: string;
 		/** Writes the key of the currency at the end, where there is more than one. */
 		showCurrency?: boolean;
-		/** Every how many minutes there is a time to choose: 1, 5, 10, 15, 20 or 30. */
+		/** The names of the buttons of a quantity, which asks for them. */
+		decreaseLabel?: string;
+		increaseLabel?: string;
+		/** How much a press of a quantity moves, or every how many minutes there is a time to choose: 1, 5, 10, 15, 20 or 30. */
 		step?: number;
 		/** Whether an hour goes from 00 to 23, or has its am or its pm. */
 		hourCycle?: 12 | 24;
@@ -108,6 +112,8 @@
 		decimals,
 		currency,
 		showCurrency,
+		decreaseLabel,
+		increaseLabel,
 		step,
 		hourCycle,
 		hourLabel,
@@ -122,7 +128,7 @@
 		icon
 	}: Props = $props();
 
-	const numeric = $derived(type === 'number' || type === 'money' || type === 'percent');
+	const numeric = $derived(type === 'quantity' || type === 'number' || type === 'money' || type === 'percent');
 
 	/** What the product gave, by its box. */
 	const given = $derived([start, end]);
@@ -138,7 +144,17 @@
 		return Number.isNaN(Number(value)) ? null : Number(value);
 	}
 
+	/** A quantity is never empty: without its number it shows the least one. */
+	const quantity = (at: number) => numberOf(given[at]) ?? (min as number | undefined) ?? 1;
+	$effect(() => {
+		if (type !== 'quantity') return;
+		if (numberOf(start) === null || numberOf(end) === null) warnOnce('RangeField', 'a `quantity` needs a number in `start` and in `end`: without it, its box shows `min`.');
+		if (!decreaseLabel || !increaseLabel) warnOnce('RangeField', 'a `quantity` needs `decreaseLabel` and `increaseLabel`, the names of its buttons.');
+	});
+
 	const crossed = $derived.by(() => {
+		// What nobody can correct is not said, as in the piece of each box
+		if (disabled) return false;
 		if (type === 'date') {
 			const [from, to] = given.map((day) => readDay(day as string));
 			return !!from && !!to && from > to;
@@ -147,7 +163,7 @@
 			const [from, to] = given.map((time) => readTime(time as string));
 			return from !== undefined && to !== undefined && from > to;
 		}
-		const [from, to] = given;
+		const [from, to] = type === 'quantity' ? [quantity(0), quantity(1)] : given;
 		if (from == null || to == null || from === '' || to === '') return false;
 		// Numbers compare as numbers, also when they came as texts
 		const [x, y] = [Number(from), Number(to)];
@@ -182,7 +198,7 @@
 
 	// Only an end before the start is wrong: an end equal to the start is a range of one day or one amount, and any other rule is the product's
 	const reversed = $derived(crossed && !alone[0] && !alone[1] && (held || submitted));
-	const message = $derived(invalid || alone.find((one) => typeof one === 'string' && one) || (reversed ? error : alone.some(Boolean)));
+	const message = $derived(invalid || alone.find((one) => typeof one === 'string' && one) || (reversed && error));
 </script>
 
 <FieldFrame {label} {optional} {help} error={message}>
@@ -192,10 +208,29 @@
 				{@const name = at ? endName : startName}
 				{@const boxLabel = at ? endLabel : startLabel}
 				{#if at}<span>{separator}</span>{/if}
-				<RangeBox {describedby} wrong={!!invalid || reversed} last={!!at} ontell={(wrong) => (alone[at] = wrong)} onenter={() => at || (before = start)} onleft={() => leave(at)}>
-					{#if numeric}
+				<RangeBox {describedby} wrong={!!invalid || reversed}
+					last={!!at}
+					least={type === 'quantity' && at ? quantity(0) : undefined}
+					most={type === 'quantity' && !at ? quantity(1) : undefined}
+					{form}
+					{disabled}
+					{invalidText}
+					ontell={(wrong) => (alone[at] = wrong)} onenter={() => at || (before = start)} onleft={() => leave(at)}>
+					{#if type === 'quantity'}
+						<Stepper
+							variant="field"
+							label={boxLabel}
+							bind:value={() => quantity(at), (next) => set(at, next)}
+							min={min as number | undefined}
+							max={max as number | undefined}
+							{step}
+							{name}
+							decreaseLabel={decreaseLabel ?? ''}
+							increaseLabel={increaseLabel ?? ''}
+						/>
+					{:else if numeric}
 						<Field
-							type={type as Numeric}
+							type={type as Exclude<Numeric, 'quantity'>}
 							label={boxLabel}
 							bind:value={() => numberOf(given[at]), (next) => set(at, next ?? null)}
 							min={min as number | undefined}

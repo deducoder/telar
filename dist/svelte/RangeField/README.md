@@ -6,8 +6,8 @@ El campo para pedir un periodo: un inicio y un final en dos cajas, con su nombre
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `type` | `'number' \| 'money' \| 'percent' \| 'date' \| 'time' \| HTMLInputAttributes['type']` | `'text'` | el dato de las dos cajas |
-| `start` | `number \| string \| null` | | enlazable; un número en `number`, `money` y `percent`, donde vacío es `null`; un texto en los demás, donde vacío es `''` |
+| `type` | `'quantity' \| 'number' \| 'money' \| 'percent' \| 'date' \| 'time' \| HTMLInputAttributes['type']` | `'text'` | el dato de las dos cajas |
+| `start` | `number \| string \| null` | | enlazable; un número en `number`, `money` y `percent`, donde vacío es `null`, y en `quantity`, que siempre lo pide: sin él muestra `min` y avisa en desarrollo; un texto en los demás, donde vacío es `''` |
 | `end` | `number \| string \| null` | | enlazable, como `start` |
 | `label` | `string` | | el nombre del periodo, sobre sus cajas |
 | `labelledby` | `string` | | el `id` del nombre, si lo dibuja el producto, como en una línea con «Quitar» |
@@ -30,7 +30,9 @@ El campo para pedir un periodo: un inicio y un final en dos cajas, con su nombre
 | `decimals` | `number` | | como en `Field` |
 | `currency` | `string` | `'MXN'` | como en `Field` |
 | `showCurrency` | `boolean` | `false` | como en `Field` |
-| `step` | `number` | `1` | en `time`, cada cuántos minutos se puede elegir: 1, 5, 10, 15, 20 o 30 |
+| `decreaseLabel` | `string` | | el nombre del botón de menos; `quantity` lo pide |
+| `increaseLabel` | `string` | | el nombre del botón de más; `quantity` lo pide |
+| `step` | `number` | `1` | en `quantity`, cuánto mueve cada toque; en `time`, cada cuántos minutos se puede elegir: 1, 5, 10, 15, 20 o 30 |
 | `hourCycle` | `12 \| 24` | `24` | como en `TimePicker` |
 | `hourLabel` | `string` | `'Hora'` | como en `TimePicker` |
 | `minuteLabel` | `string` | `'Minuto'` | como en `TimePicker` |
@@ -56,6 +58,7 @@ El campo para pedir un periodo: un inicio y un final en dos cajas, con su nombre
 - `shared/times`: lee una hora para comparar las dos
 - `shared/dates`: lee un día para comparar los dos
 - `DatePicker`: cada caja de una fecha
+- `Stepper`: cada caja de una cantidad
 - `TimePicker`: cada caja de una hora
 - `Field`: cada caja de un número, un monto o un porcentaje
 - `FieldFrame`: el nombre, la ayuda y el error, una vez para las dos cajas

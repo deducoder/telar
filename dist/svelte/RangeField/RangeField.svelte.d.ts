@@ -1,4 +1,4 @@
-type Numeric = 'number' | 'money' | 'percent';
+type Numeric = 'quantity' | 'number' | 'money' | 'percent';
 import '../shared/hold.js';
 import type { Snippet } from 'svelte';
 import type { HTMLInputAttributes } from 'svelte/elements';
@@ -6,7 +6,7 @@ declare function $$render<T extends Numeric | (HTMLInputAttributes['type'] & str
     props: {
         /** The datum both boxes ask for: it brings its icon or its sign, its format and what it opens. */
         type?: T;
-        /** The two ends: a number in `number`, `money` and `percent`, where emptied it is `null`; a text in the others, where emptied it is `''`. */
+        /** The two ends: a number in `quantity`, `number`, `money` and `percent`, where emptied it is `null`; a text in the others, where emptied it is `''`. */
         start?: (T extends Numeric ? number | (T extends "number" ? string : never) : string) | null;
         end?: (T extends Numeric ? number | (T extends "number" ? string : never) : string) | null;
         /** The name of the period, over its two boxes. */
@@ -46,7 +46,10 @@ declare function $$render<T extends Numeric | (HTMLInputAttributes['type'] & str
         currency?: string;
         /** Writes the key of the currency at the end, where there is more than one. */
         showCurrency?: boolean;
-        /** Every how many minutes there is a time to choose: 1, 5, 10, 15, 20 or 30. */
+        /** The names of the buttons of a quantity, which asks for them. */
+        decreaseLabel?: string;
+        increaseLabel?: string;
+        /** How much a press of a quantity moves, or every how many minutes there is a time to choose: 1, 5, 10, 15, 20 or 30. */
         step?: number;
         /** Whether an hour goes from 00 to 23, or has its am or its pm. */
         hourCycle?: 12 | 24;

@@ -9,6 +9,11 @@ Base de `RangeField`: una de sus dos cajas. Le dice a la pieza que lleva dentro 
 | `describedby` | `string` | | los `id` de lo que el rango dice debajo de sus cajas |
 | `wrong` | `boolean` | `false` | el periodo está mal, así que las dos cajas también |
 | `last` | `boolean` | `false` | es la segunda caja: lo que abre termina donde ella termina |
+| `least` | `number` | | en una cantidad, el otro extremo: ahí se apaga el menos |
+| `most` | `number` | | en una cantidad, el otro extremo: ahí se apaga el más |
+| `form` | `string` | | el formulario, para un `Stepper` |
+| `disabled` | `boolean` | `false` | para un `Stepper` |
+| `invalidText` | `(why: 'format' \| 'min' \| 'max') => string` | | lo que dice el producto de una cantidad que la caja no toma |
 
 ## Snippets
 

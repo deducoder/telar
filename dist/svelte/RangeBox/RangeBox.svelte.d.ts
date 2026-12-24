@@ -7,6 +7,13 @@ interface Props {
     wrong?: boolean;
     /** It is the second box: what it opens ends where it ends. */
     last?: boolean;
+    /** The other end of a range of quantities, where the buttons of less and more stop. */
+    least?: number;
+    most?: number;
+    /** What a `Stepper`, which has none of its own, takes from the range. */
+    form?: string;
+    disabled?: boolean;
+    invalidText?: (why: 'format' | 'min' | 'max') => string;
     /** What is wrong with this box alone; `true` only draws its border. */
     ontell: (error: string | boolean | undefined) => void;
     /** The focus came to the box from another place. */

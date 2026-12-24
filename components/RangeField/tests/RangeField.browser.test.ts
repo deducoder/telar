@@ -105,3 +105,31 @@ describe('range field of numbers', () => {
 		}
 	});
 });
+
+describe('range field of quantities', () => {
+	it.each([390, 320])('draws each box as a field of 52 with less and more inside, at %i', async (width) => {
+		const page = await openFixture('RangeTypesFixture', { width, height: 600, touch: true, props: { type: 'quantity', start: 'number:2', end: 'number:8', min: 'number:1', max: 'number:200' } });
+		try {
+			const boxes = await page.raw.locator('.t-stepper--field').evaluateAll((all) =>
+				all.map((one) => {
+					const box = one.getBoundingClientRect();
+					const inside = [...one.querySelectorAll('button')].map((button) => button.getBoundingClientRect());
+					const input = one.querySelector('input')!;
+					input.value = '200';
+					return {
+						height: box.height,
+						radius: getComputedStyle(one).borderRadius,
+						weight: getComputedStyle(input).fontWeight,
+						buttons: inside.map(({ width, height }) => [width, height]),
+						within: inside[0].left >= box.left && inside[1].right <= box.right,
+						cut: input.scrollWidth - input.clientWidth
+					};
+				})
+			);
+			const box = { height: 52, radius: '16px', weight: '400', buttons: [[44, 44], [44, 44]], within: true, cut: 0 };
+			expect(boxes).toEqual([box, box]);
+		} finally {
+			await page.close();
+		}
+	});
+});

@@ -296,7 +296,7 @@
 	{#snippet children({ answer: said, labelledby, describedby })}
 		<!-- It takes the focus of a press that lands on no number, so it stays inside -->
 		<!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex -->
-		<div bind:this={wrap} class="t-time" tabindex={own ? -1 : undefined} onkeydown={pressed} onfocusout={away}>
+		<div bind:this={wrap} class="t-time" tabindex={own && !box?.disabled ? -1 : undefined} onkeydown={pressed} onfocusout={away}>
 			<div class={['t-affix', clears && filled && 't-affix--end']}>
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOCK} /></svg>
 				<!-- The field of the browser is always what its form sends. On a phone it opens the clock of the device; with the panel of Telar

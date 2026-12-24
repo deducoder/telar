@@ -11,6 +11,13 @@
 		wrong?: boolean;
 		/** It is the second box: what it opens ends where it ends. */
 		last?: boolean;
+		/** The other end of a range of quantities, where the buttons of less and more stop. */
+		least?: number;
+		most?: number;
+		/** What a `Stepper`, which has none of its own, takes from the range. */
+		form?: string;
+		disabled?: boolean;
+		invalidText?: (why: 'format' | 'min' | 'max') => string;
 		/** What is wrong with this box alone; `true` only draws its border. */
 		ontell: (error: string | boolean | undefined) => void;
 		/** The focus came to the box from another place. */
@@ -21,7 +28,7 @@
 		children: Snippet;
 	}
 
-	let { describedby, wrong = false, last = false, ontell, onenter, onleft, children }: Props = $props();
+	let { describedby, wrong = false, last = false, least, most, form, disabled = false, invalidText, ontell, onenter, onleft, children }: Props = $props();
 
 	let box = $state<HTMLElement>();
 	/** The box and what its piece opens are one: from one to the other is not leaving. */
@@ -37,6 +44,19 @@
 		get last() {
 			return last;
 		},
+		get least() {
+			return least;
+		},
+		get most() {
+			return most;
+		},
+		get form() {
+			return form;
+		},
+		get disabled() {
+			return disabled;
+		},
+		why: (why) => invalidText?.(why),
 		tell: (error) => ontell(error)
 	});
 

@@ -617,6 +617,10 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-field>.t-stepper[aria-labelledby]:has(+.t-field-foot){align-self:flex-start}
 .t-range{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
 .t-range>div{position:relative;min-width:0}
+/* A quantity is one more box of the range: its number weighs what the others do, and an off one looks as an off field */
+.t-range .t-stepper--field input{font-weight:400}
+.t-range .t-stepper--field:has(>input:disabled){background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.t-range .t-stepper--field>input:disabled{color:var(--text-muted)}
 .t-range>span{font:400 15px/22px var(--font-text);color:var(--text-muted)}
 /* Safari on the iPhone draws a time or a date field with a size and a centered value of its own: it is drawn like the other fields so the two ends and the "a" fit the line. */
 .t-range input:is([type="time"],[type="date"]){-webkit-appearance:none;appearance:none;display:flex;align-items:center;max-width:100%;text-align:left}

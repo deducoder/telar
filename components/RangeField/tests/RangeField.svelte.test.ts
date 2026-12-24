@@ -335,3 +335,81 @@ describe('RangeField of times', () => {
 		expect([says(), inputs()[1].value, state.end]).toEqual(['Fuera: max', '19:00', '13:00']);
 	});
 });
+
+describe('RangeField of quantities', () => {
+	const quantity = { type: 'quantity', decreaseLabel: 'Menos', increaseLabel: 'Más', min: 1, max: 20, invalidText: (why: string) => `Fuera: ${why}` };
+	const buttons = () => [...document.querySelectorAll<HTMLButtonElement>('.t-stepper--field button')];
+	/** Less and more of the start, and less and more of the end: which ones are off. */
+	const off = () => buttons().map((one) => one.disabled);
+	const press = (i: number) => {
+		buttons()[i].click();
+		flushSync();
+	};
+
+	it('turns off the button that would take the start over the end, or a number out of its limits', () => {
+		const state = render({ ...quantity, start: 1, end: 3 });
+		expect(off()).toEqual([true, false, false, false]);
+		press(1);
+		press(1);
+		expect([state.start, state.end]).toEqual([3, 3]);
+		expect(off()).toEqual([false, true, true, false]);
+		state.end = 20;
+		flushSync();
+		expect(off()).toEqual([false, false, false, true]);
+	});
+
+	it('never steps over the other end, with steps longer than one', () => {
+		const state = render({ ...quantity, start: 7, end: 12, step: 10 });
+		press(1);
+		expect(state.start).toBe(10);
+		press(1);
+		expect(state.start).toBe(12);
+		expect(off()[1]).toBe(true);
+	});
+
+	it('says a number out of its limits when its box is left, and does not change it', async () => {
+		const state = render({ ...quantity, start: 2, end: 8 });
+		write(1, '30');
+		expect(says()).toBe('');
+		await leave(1);
+		expect([says(), inputs()[1].value, state.end]).toEqual(['Fuera: max', '30', 8]);
+		expect([...document.querySelectorAll('.t-stepper--field')].map((one) => one.classList.contains('is-error'))).toEqual([false, true]);
+		write(1, 'ocho');
+		await leave(1);
+		expect(says()).toBe('Fuera: format');
+	});
+
+	it('marks both boxes when the start is written over the end, and lets it come down one by one', async () => {
+		const state = render({ ...quantity, start: 2, end: 8 });
+		write(0, '10');
+		await leave(0);
+		expect(says()).toBe('The end must come after the start');
+		expect(inputs().map((one) => one.getAttribute('aria-invalid'))).toEqual(['true', 'true']);
+		expect(off()).toEqual([false, true, true, false]);
+		press(0);
+		expect(state.start).toBe(9);
+		press(0);
+		expect([state.start, says()]).toEqual([8, '']);
+	});
+
+	it('sends its two numbers, and none of them while it is disabled, when nothing can be pressed', () => {
+		const form = document.createElement('form');
+		document.body.append(form);
+		const draw = (disabled: boolean) => (cmp = mount(RangeField, { target: form, props: { ...quantity, startLabel: 'Mínimo', endLabel: 'Máximo', separator: 'a', error: 'x', start: 2, end: 8, startName: 'desde', endName: 'hasta', disabled } as never }));
+		draw(false);
+		expect([...new FormData(form)]).toEqual([['desde', '2'], ['hasta', '8']]);
+		unmount(cmp!);
+		draw(true);
+		expect([...new FormData(form)]).toEqual([]);
+		expect([off(), inputs().map((one) => one.disabled)]).toEqual([[true, true, true, true], [true, true]]);
+	});
+
+	it('shows the least number in a box without one, and asks for it in development', () => {
+		forgetDeprecations();
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		render({ ...quantity, start: undefined, end: 8, min: 3 });
+		expect(inputs().map((one) => one.value)).toEqual(['3', '8']);
+		expect(warn.mock.calls.flat().join()).toContain('needs a number in `start` and in `end`');
+		warn.mockRestore();
+	});
+});
