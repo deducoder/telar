@@ -92,8 +92,12 @@ for (const theme of behaviorThemes) {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme });
 			try {
 				expect(await texts(page, '[data-which] th')).toEqual(['Need', 'Use']);
-				expect(await page.raw.locator('[data-which] tbody tr').count()).toBe(10);
+				expect(await page.raw.locator('[data-which] tbody tr').count()).toBe(11);
 				expect((await texts(page, '[data-which] tbody tr'))[0].replace(/\s+/g, '')).toBe('Prender o apagar algo que aplica ya Switch'.replace(/\s+/g, ''));
+				// Segmented chooses a view and Tabs changes the content: the table tells them apart, one row each
+				const uses = await page.raw.locator('[data-which] tbody tr').evaluateAll((all) => all.map((row) => [...row.children].map((cell) => cell.textContent!.trim())));
+				expect(uses).toContainEqual(['Elegir una vista entre dos a cuatro fijas', 'Segmented']);
+				expect(uses).toContainEqual(['Cambiar el contenido dentro de la misma página', 'Tabs']);
 				// The Rules of the board are the last list of rules: a section may carry its own before them
 				const rules = page.raw.locator('[data-rules]').last().locator('li');
 				expect(await rules.count()).toBe(8);
