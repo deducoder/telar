@@ -19,7 +19,7 @@ export declare function anchored(piece: Piece): {
     readonly shown: boolean;
     readonly up: boolean;
     readonly left: number | undefined;
-    close: (returnFocus?: boolean) => void;
+    close: (returnFocus?: boolean, still?: boolean) => void;
     toggle: () => void;
     onescape: (event: KeyboardEvent) => void;
 };

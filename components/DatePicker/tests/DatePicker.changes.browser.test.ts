@@ -103,3 +103,19 @@ describe('a DatePicker whose product changes it while its calendar is open', () 
 		}
 	});
 });
+
+describe('a press out of the calendar of a DatePicker', () => {
+	it('reaches what it presses, without moving the page, when its field is out of sight', async () => {
+		const page = await openFixture('DateStateFixture', { width: 1280, height: 800 });
+		try {
+			await open(page);
+			await page.raw.evaluate(() => window.scrollTo(0, 900));
+			await page.raw.click('#far');
+			expect(await page.raw.textContent('#touched')).toBe('1');
+			expect(await page.raw.evaluate(() => window.scrollY)).toBe(900);
+			await closed(page);
+		} finally {
+			await page.close();
+		}
+	});
+});

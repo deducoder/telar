@@ -38,4 +38,5 @@ Menú anclado al botón que lo abre, con acciones y enlaces.
 |---|---|
 | `tests/Menu.svelte.test.ts` | la apertura, los iconos, las opciones que no aplican, los enlaces y el disparador enlace (jsdom) |
 | `tests/Menu.browser.test.ts` | dónde se coloca, la opción que no aplica y Escape dentro de una hoja |
+| `tests/Menu.outside.browser.test.ts` | tocar fuera cierra el menú y llega a lo que se toca, sin mover la página |
 | `tests/Menu.up.browser.test.ts` | hacia dónde abre, cómo se pliega y su disparador mientras está abierto |

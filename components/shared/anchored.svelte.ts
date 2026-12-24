@@ -41,9 +41,10 @@ export function anchored(piece: Piece) {
 	// Placed while it is still closed, and shown only once its closed place is on its own side: it arrives from there, never over its button
 	let shown = $state(false);
 
-	function close(returnFocus = true) {
+	/** `still` gives the focus back without bringing what opened it into view. */
+	function close(returnFocus = true, still = false) {
 		piece.open = false;
-		if (returnFocus) tick().then(() => piece.trigger?.focus());
+		if (returnFocus) tick().then(() => piece.trigger?.focus({ preventScroll: still }));
 	}
 
 	function place() {
@@ -93,7 +94,8 @@ export function anchored(piece: Piece) {
 	$effect(() => {
 		if (!piece.open) return;
 		const outside = (event: Event) => {
-			if (!piece.wrap?.contains(event.target as Node)) close();
+			// A page that moved between the press and its end would take what is pressed from under it
+			if (!piece.wrap?.contains(event.target as Node)) close(true, true);
 		};
 		document.addEventListener('pointerdown', outside);
 		return () => document.removeEventListener('pointerdown', outside);
