@@ -40,6 +40,7 @@ function render(props: Record<string, unknown> = {}) {
 			}
 		} as never
 	});
+	flushSync();
 	return state;
 }
 
@@ -129,10 +130,12 @@ describe('RangeField', () => {
 	it('shows the same error for dates when the end is before the start', async () => {
 		render({ start: '2026-12-31', end: '2026-12-01', type: 'date' });
 		await leave(1);
-		expect(inputs().map((i) => i.type)).toEqual(['date', 'date']);
+		// What the form sends is always the field of the browser, under the calendar of Telar
+		expect(document.querySelectorAll('.t-range input[type="date"]')).toHaveLength(2);
 		expect(help()).toHaveLength(1);
 		expect(help()[0].textContent).toContain('The end must come after the start');
-		expect(inputs().every((i) => i.getAttribute('aria-invalid') === 'true')).toBe(true);
+		expect(inputs().every((i) => i.classList.contains('is-error'))).toBe(true);
+		expect([...document.querySelectorAll('.t-range input')].every((i) => i.getAttribute('aria-invalid') === 'true')).toBe(true);
 	});
 
 	it('takes an amount: numbers without an icon, with the error when the end is smaller', async () => {
@@ -268,5 +271,33 @@ describe('RangeField with its name', () => {
 		render({ type: 'number', start: 1, end: 5, labelledby: 'mine' });
 		expect(document.querySelector('[role="group"]')!.getAttribute('aria-labelledby')).toBe('mine');
 		expect(document.querySelector('.t-field')).toBeNull();
+	});
+});
+
+describe('RangeField of dates', () => {
+	it('asks for each day with its icon and says it short, with the calendar of Telar', () => {
+		render({ type: 'date', start: '2026-12-14', end: '2026-12-18' });
+		expect(document.querySelectorAll('.t-range .t-affix > .t-ico')).toHaveLength(2);
+		expect(inputs().map((one) => one.textContent)).toEqual(['14 dic 2026', '18 dic 2026']);
+		expect(inputs().map((one) => [one.getAttribute('aria-haspopup'), one.labels![0].textContent])).toEqual([['dialog', 'From'], ['dialog', 'To']]);
+	});
+
+	it('marks both boxes when the end is before the start, and only one for a day out of its limits', async () => {
+		const state = render({ type: 'date', start: '2026-12-14', end: '2026-12-10', min: '2026-12-05', max: '2026-12-20', invalidText: (why: string) => `Fuera: ${why}` });
+		await leave(1);
+		expect(says()).toBe('The end must come after the start');
+		expect(inputs().map((one) => one.classList.contains('is-error'))).toEqual([true, true]);
+		state.end = '2026-12-25';
+		flushSync();
+		await leave(1);
+		expect(says()).toBe('Fuera: max');
+		expect(inputs().map((one) => one.classList.contains('is-error'))).toEqual([false, true]);
+	});
+
+	it('gives an empty text for a box that is emptied, with the button of an optional one', () => {
+		const state = render({ type: 'date', start: '2026-12-14', end: '2026-12-18', optional: 'opcional' });
+		document.querySelectorAll<HTMLButtonElement>('.t-fieldbtn')[1].click();
+		flushSync();
+		expect([state.start, state.end]).toEqual(['2026-12-14', '']);
 	});
 });

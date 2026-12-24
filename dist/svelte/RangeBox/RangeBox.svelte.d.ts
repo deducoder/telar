@@ -5,6 +5,8 @@ interface Props {
     describedby?: string;
     /** The period is wrong, so both boxes are. */
     wrong?: boolean;
+    /** It is the second box: what it opens ends where it ends. */
+    last?: boolean;
     /** What is wrong with this box alone; `true` only draws its border. */
     ontell: (error: string | boolean | undefined) => void;
     /** The focus came to the box from another place. */

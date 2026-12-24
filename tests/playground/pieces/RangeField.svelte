@@ -11,7 +11,7 @@
 		checks: {
 			'No values': '.t-range > div:first-child input.t-input:not(.is-error)[aria-label="Desde"]',
 			'With times': '.t-range input.t-input:not(.is-error)[aria-label="Hasta"]',
-			'With dates': '.t-range input.t-input[type="date"][aria-label="Fin"]',
+			'With dates': '.t-range label.t-vh ~ div .t-affix > .t-ico + input.t-input[type="date"]',
 			'With error': '.t-range:has(input.is-error[aria-invalid="true"]) + .t-field-foot .t-help--error'
 		}
 	};

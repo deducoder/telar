@@ -551,7 +551,7 @@ describe('the page of RangeField in the manual', () => {
 				all.map((field) => ({
 					range: field.getAttribute('data-range'),
 					type: field.querySelector('.t-range input')!.getAttribute('type'),
-					icons: field.querySelectorAll('.t-range .t-ico').length,
+					icons: [...field.querySelectorAll('.t-range .t-ico')].filter((one) => one.getClientRects().length).length,
 					error: !!field.querySelector('.t-help--error')
 				}))
 			);

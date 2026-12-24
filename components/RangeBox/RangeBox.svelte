@@ -9,6 +9,8 @@
 		describedby?: string;
 		/** The period is wrong, so both boxes are. */
 		wrong?: boolean;
+		/** It is the second box: what it opens ends where it ends. */
+		last?: boolean;
 		/** What is wrong with this box alone; `true` only draws its border. */
 		ontell: (error: string | boolean | undefined) => void;
 		/** The focus came to the box from another place. */
@@ -19,7 +21,7 @@
 		children: Snippet;
 	}
 
-	let { describedby, wrong = false, ontell, onenter, onleft, children }: Props = $props();
+	let { describedby, wrong = false, last = false, ontell, onenter, onleft, children }: Props = $props();
 
 	let box = $state<HTMLElement>();
 	/** The box and what its piece opens are one: from one to the other is not leaving. */
@@ -31,6 +33,9 @@
 		},
 		get wrong() {
 			return wrong;
+		},
+		get last() {
+			return last;
 		},
 		tell: (error) => ontell(error)
 	});

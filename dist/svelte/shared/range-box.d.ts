@@ -4,6 +4,8 @@ export interface InRange {
     readonly describedby: string | undefined;
     /** The period is wrong, so both boxes are. */
     readonly wrong: boolean;
+    /** It is the second box: what it opens ends where it ends, and not past the range. */
+    readonly last: boolean;
     /** What is wrong with this box alone, which the range says; `true` only draws its border. */
     tell(error: string | boolean | undefined): void;
 }

@@ -8,6 +8,7 @@ Base de `RangeField`: una de sus dos cajas. Le dice a la pieza que lleva dentro 
 |---|---|---|---|
 | `describedby` | `string` | | los `id` de lo que el rango dice debajo de sus cajas |
 | `wrong` | `boolean` | `false` | el periodo está mal, así que las dos cajas también |
+| `last` | `boolean` | `false` | es la segunda caja: lo que abre termina donde ella termina |
 
 ## Snippets
 

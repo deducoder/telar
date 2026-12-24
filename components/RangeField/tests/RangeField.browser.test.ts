@@ -38,13 +38,15 @@ describe('range field of times on a 320 px phone', () => {
 
 describe('range field of dates', () => {
 	const look = ['height', 'paddingLeft', 'paddingRight', 'textAlign', 'display', 'alignItems', 'maxWidth'];
+	/** The field of the device in a box, from 1. */
+	const box = (id: string, at: number) => `#${id} .t-range > div:nth-of-type(${at}) input`;
 
 	it('draws a date with its icon like a time with its icon, and a date alone with its icon like one end of the range', async () => {
-		const page = await openFixture('RangeFieldFixture', { width: 390, height: 900 });
+		const page = await openFixture('RangeFieldFixture', { width: 390, height: 900, touch: true });
 		try {
-			const time = await page.style('#icon input[aria-label="From with icon"]', look);
+			const time = await page.style(box('icon', 1), look);
 			expect(time).toMatchObject({ height: '52px', paddingLeft: '44px', textAlign: 'left', maxWidth: '100%' });
-			for (const label of ['From date', 'To date']) expect(await page.style(`#dates input[aria-label="${label}"]`, look), label).toEqual(time);
+			for (const id of ['dates', 'dates-plain']) for (const at of [1, 2]) expect(await page.style(box(id, at), look), `${id} ${at}`).toEqual(time);
 			const single = await page.style('#single input', look);
 			expect({ ...single, maxWidth: time.maxWidth }).toEqual(time);
 		} finally {
@@ -53,13 +55,13 @@ describe('range field of dates', () => {
 	});
 
 	it('fits the whole date on a 320 px phone without the icon, with the same space on both sides', async () => {
-		const page = await openFixture('RangeFieldFixture', { width: 320, height: 900 });
+		const page = await openFixture('RangeFieldFixture', { width: 320, height: 900, touch: true });
 		try {
 			const range = await page.rect('#dates-plain .t-range');
-			for (const label of ['From plain date', 'To plain date']) {
-				const selector = `#dates-plain input[aria-label="${label}"]`;
-				expect(await pad(page, selector), label).toEqual({ paddingLeft: '16px', paddingRight: '16px' });
-				expect((await page.rect(selector)).right, label).toBeLessThanOrEqual(range.right + 0.5);
+			for (const at of [1, 2]) {
+				const selector = box('dates-plain', at);
+				expect(await pad(page, selector), selector).toEqual({ paddingLeft: '16px', paddingRight: '16px' });
+				expect((await page.rect(selector)).right, selector).toBeLessThanOrEqual(range.right + 0.5);
 			}
 			// The date as the system writes it fits inside the padding. Chromium also draws its own picker icon after the date, which is left out at this width: a phone has none
 			const room = await page.raw.locator('#dates-plain input').evaluateAll((all) => {

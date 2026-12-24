@@ -6,7 +6,7 @@ El campo para pedir un periodo: un inicio y un final en dos cajas, con su nombre
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `type` | `'number' \| 'money' \| 'percent' \| HTMLInputAttributes['type']` | `'text'` | el dato de las dos cajas |
+| `type` | `'number' \| 'money' \| 'percent' \| 'date' \| HTMLInputAttributes['type']` | `'text'` | el dato de las dos cajas |
 | `start` | `number \| string \| null` | | enlazable; un número en `number`, `money` y `percent`, donde vacío es `null`; un texto en los demás, donde vacío es `''` |
 | `end` | `number \| string \| null` | | enlazable, como `start` |
 | `label` | `string` | | el nombre del periodo, sobre sus cajas |
@@ -30,6 +30,13 @@ El campo para pedir un periodo: un inicio y un final en dos cajas, con su nombre
 | `decimals` | `number` | | como en `Field` |
 | `currency` | `string` | `'MXN'` | como en `Field` |
 | `showCurrency` | `boolean` | `false` | como en `Field` |
+| `placeholder` | `string` | `'Elige un día'` | lo que dice una caja sin fecha |
+| `clearLabel` | `string` | `'Borrar'` | el nombre del botón que vacía una caja; sale con `optional` donde el calendario es el de Telar |
+| `locale` | `string` | `'es-MX'` | como en `DatePicker` |
+| `yearsLabel` | `string` | `'Elegir año'` | como en `DatePicker` |
+| `prevLabel` | `(step: 'month' \| 'year' \| 'years') => string` | | como en `DatePicker` |
+| `nextLabel` | `(step: 'month' \| 'year' \| 'years') => string` | | como en `DatePicker` |
+| `refusedText` | `string` | `'Revisa esta fecha.'` | como en `DatePicker` |
 
 ## Snippets
 
@@ -41,6 +48,8 @@ El campo para pedir un periodo: un inicio y un final en dos cajas, con su nombre
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/form`: avisa que el formulario se envía o se reinicia
+- `shared/dates`: lee un día para comparar los dos
+- `DatePicker`: cada caja de una fecha
 - `Field`: cada caja de un número, un monto o un porcentaje
 - `FieldFrame`: el nombre, la ayuda y el error, una vez para las dos cajas
 - `RangeBox`: cada caja, y cuándo se sale de ella
@@ -52,3 +61,4 @@ El campo para pedir un periodo: un inicio y un final en dos cajas, con su nombre
 | `tests/RangeField.svelte.test.ts` | las dos cajas de cada tipo, su nombre, su ayuda y su error una sola vez, cuándo aparece o se quita el error y que viajan con su formulario (jsdom) |
 | `tests/RangeField.server.test.ts` | dibujado en el servidor, el inicio y el final llevan su nombre y su valor, para enviarse sin JavaScript, y el error del producto ya marcado |
 | `tests/RangeField.browser.test.ts` | que lo que lleva cada caja quepa, también a 320 px (navegador real) |
+| `tests/RangeField.panels.browser.test.ts` | que en una tableta y una computadora lo que abre cada caja salga encima del contenido, bajo su caja, y que en un teléfono el toque llegue al dispositivo |

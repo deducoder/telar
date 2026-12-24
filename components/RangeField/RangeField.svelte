@@ -6,7 +6,9 @@
 	import '../shared/hold.js';
 	import type { Snippet } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';
+	import { readDay } from '../shared/dates';
 	import { onForm } from '../shared/form';
+	import DatePicker from '../DatePicker/DatePicker.svelte';
 	import Field from '../Field/Field.svelte';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 	import RangeBox from '../RangeBox/RangeBox.svelte';
@@ -56,6 +58,17 @@
 		currency?: string;
 		/** Writes the key of the currency at the end, where there is more than one. */
 		showCurrency?: boolean;
+		/** What a box says without a day. */
+		placeholder?: string;
+		/** The name of the button that leaves a box empty, which only an `optional` period has where the calendar is the one of Telar. */
+		clearLabel?: string;
+		/** The language and the names of the calendar, as in `DatePicker`. */
+		locale?: string;
+		yearsLabel?: string;
+		prevLabel?: (step: 'month' | 'year' | 'years') => string;
+		nextLabel?: (step: 'month' | 'year' | 'years') => string;
+		/** What the browser hears of a day a box cannot take, when `invalidText` does not say it. */
+		refusedText?: string;
 		/** Optional icon drawn inside both fields. */
 		icon?: Snippet;
 	}
@@ -85,6 +98,13 @@
 		decimals,
 		currency,
 		showCurrency,
+		placeholder,
+		clearLabel,
+		locale,
+		yearsLabel,
+		prevLabel,
+		nextLabel,
+		refusedText,
 		icon
 	}: Props = $props();
 
@@ -94,7 +114,7 @@
 	const given = $derived([start, end]);
 	function set(at: number, next: string | number | null) {
 		// A number that came as a text goes back as one
-		const value = (typeof given[at] === 'string' ? String(next ?? '') : next) as typeof start;
+		const value = (numeric && typeof given[at] !== 'string' ? next : String(next ?? '')) as typeof start;
 		if (at) end = value;
 		else start = value;
 	}
@@ -104,10 +124,14 @@
 		return Number.isNaN(Number(value)) ? null : Number(value);
 	}
 
-	/** Numbers compare as numbers; everything else (times, ISO dates) compares as text. */
 	const crossed = $derived.by(() => {
+		if (type === 'date') {
+			const [from, to] = given.map((day) => readDay(day as string));
+			return !!from && !!to && from > to;
+		}
 		const [from, to] = given;
 		if (from == null || to == null || from === '' || to === '') return false;
+		// Numbers compare as numbers, also when they came as texts
 		const [x, y] = [Number(from), Number(to)];
 		return Number.isNaN(x) || Number.isNaN(y) ? from > to : x > y;
 	});
@@ -144,7 +168,7 @@
 				{@const name = at ? endName : startName}
 				{@const boxLabel = at ? endLabel : startLabel}
 				{#if at}<span>{separator}</span>{/if}
-				<RangeBox {describedby} wrong={!!invalid || reversed} ontell={(wrong) => (alone[at] = wrong)} onenter={() => at || (before = start)} onleft={() => leave(at)}>
+				<RangeBox {describedby} wrong={!!invalid || reversed} last={!!at} ontell={(wrong) => (alone[at] = wrong)} onenter={() => at || (before = start)} onleft={() => leave(at)}>
 					{#if numeric}
 						<Field
 							type={type as Numeric}
@@ -161,6 +185,27 @@
 							{decimals}
 							{currency}
 							{showCurrency}
+						/>
+					{:else if type === 'date'}
+						<DatePicker
+							label={boxLabel}
+							bind:value={() => (given[at] as string) || null, (next) => set(at, next ?? null)}
+							min={min as string | undefined}
+							max={max as string | undefined}
+							{name}
+							{form}
+							{required}
+							{disabled}
+							{submitted}
+							{optional}
+							{invalidText}
+							{placeholder}
+							{clearLabel}
+							{locale}
+							{yearsLabel}
+							{prevLabel}
+							{nextLabel}
+							{refusedText}
 						/>
 					{:else}
 						{@const wrong = !!invalid || reversed}

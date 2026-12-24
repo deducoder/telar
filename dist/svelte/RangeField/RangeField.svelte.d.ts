@@ -46,6 +46,17 @@ declare function $$render<T extends Numeric | (HTMLInputAttributes['type'] & str
         currency?: string;
         /** Writes the key of the currency at the end, where there is more than one. */
         showCurrency?: boolean;
+        /** What a box says without a day. */
+        placeholder?: string;
+        /** The name of the button that leaves a box empty, which only an `optional` period has where the calendar is the one of Telar. */
+        clearLabel?: string;
+        /** The language and the names of the calendar, as in `DatePicker`. */
+        locale?: string;
+        yearsLabel?: string;
+        prevLabel?: (step: "month" | "year" | "years") => string;
+        nextLabel?: (step: "month" | "year" | "years") => string;
+        /** What the browser hears of a day a box cannot take, when `invalidText` does not say it. */
+        refusedText?: string;
         /** Optional icon drawn inside both fields. */
         icon?: Snippet;
     };
