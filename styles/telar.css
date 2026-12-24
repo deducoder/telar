@@ -1065,10 +1065,17 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 :is(.t-row,.t-dl-row,.t-line):has(>.t-badge:not(.t-badge--compact))>:is(span:not([class]),.t-row-open){flex:1 1 0;min-width:auto;width:min(128px,100% - 148px);overflow-wrap:break-word}
 .t-row>.t-badge:not(.t-badge--compact):not(.t-badge--plain):not(:has(>:not(.t-ico))),.t-dl-row>.t-badge:not(.t-badge--compact):not(.t-badge--plain):not(:has(>:not(.t-ico))),.t-line>.t-badge:not(.t-badge--compact):not(.t-badge--plain):not(:has(>:not(.t-ico))){flex:0 1 auto;display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:24px}
 :is(.t-row,.t-dl-row,.t-line)>.t-badge:not(.t-badge--compact):not(.t-badge--plain):not(:has(>:not(.t-ico)))>.t-ico{float:left;margin:4px 4px 0 -3px}
-/* The same alone in a second line, where it has the whole of it. Its symbol leaves 1 under it, as before it was a block */
-.t-row small>.t-badge:only-child:not(.t-badge--compact):not(.t-badge--plain):not(:has(>:not(.t-ico))),.t-dl-row small>.t-badge:only-child:not(.t-badge--compact):not(.t-badge--plain):not(:has(>:not(.t-ico))),.t-line small>.t-badge:only-child:not(.t-badge--compact):not(.t-badge--plain):not(:has(>:not(.t-ico))){display:block;width:fit-content;max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:24px}
-:is(.t-row,.t-dl-row,.t-line) small>.t-badge:only-child:not(.t-badge--compact):not(.t-badge--plain):not(:has(>:not(.t-ico))):has(>.t-ico){margin-bottom:1px}
-:is(.t-row,.t-dl-row,.t-line) small>.t-badge:only-child:not(.t-badge--compact):not(.t-badge--plain):not(:has(>:not(.t-ico)))>.t-ico{float:left;margin:4px 4px 0 -3px}
+/* The same in a second line, where it has the whole of it. It stays in the line of text as before, and one with a symbol, which sat
+   on the foot of the symbol, sits 4 under the line. A fixed row (t-row--fixed) keeps its second line as it was */
+.t-row:not(.t-row--fixed) small>.t-badge:not(.t-badge--compact):not(.t-badge--plain):not(:has(>:not(.t-ico))),.t-dl-row small>.t-badge:not(.t-badge--compact):not(.t-badge--plain):not(:has(>:not(.t-ico))),.t-line small>.t-badge:not(.t-badge--compact):not(.t-badge--plain):not(:has(>:not(.t-ico))){display:inline-block;max-width:100%;overflow:clip;text-overflow:ellipsis;line-height:24px}
+:is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small>.t-badge:not(.t-badge--compact):not(.t-badge--plain):not(:has(>:not(.t-ico))):has(>.t-ico){overflow:hidden;vertical-align:-4px}
+:is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small>.t-badge:not(.t-badge--compact):not(.t-badge--plain):not(:has(>:not(.t-ico)))>.t-ico{float:left;margin:4px 4px 0 -3px}
+/* What follows it in a span of its own, as a date with its dot, stays at its side, at the height it had */
+:is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small:has(>.t-badge:not(.t-badge--compact):not(.t-badge--plain)+span):not(:has(>.t-badge>:not(.t-ico))){display:flex;align-items:baseline}
+:is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small:has(>.t-badge:not(.t-badge--compact):not(.t-badge--plain)+span):not(:has(>.t-badge>:not(.t-ico))):has(>.t-badge>.t-ico){align-items:flex-start}
+:is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small:has(>.t-badge:not(.t-badge--compact):not(.t-badge--plain)+span):not(:has(>.t-badge>:not(.t-ico)))>.t-badge{min-width:44px}
+:is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small:has(>.t-badge:not(.t-badge--compact):not(.t-badge--plain)+span):not(:has(>.t-badge>:not(.t-ico)))>span:last-child{flex-shrink:.001}
+:is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small:has(>.t-badge:not(.t-badge--compact):not(.t-badge--plain)+span):not(:has(>.t-badge>:not(.t-ico))):has(>.t-badge>.t-ico)>span:last-child{margin-top:7px}
 /* A status without fill longer than its room, at the side of a name or in a second line, wraps, with its symbol by the first line */
 :is(.t-row,.t-dl-row,.t-line)>.t-badge.t-badge--plain:not(.t-badge--compact),:is(.t-row,.t-dl-row,.t-line) small>.t-badge.t-badge--plain:not(.t-badge--compact){flex:0 1 auto;height:auto;min-height:18px;min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere}
 :is(.t-row,.t-dl-row,.t-line)>.t-badge.t-badge--plain:not(.t-badge--compact)>.t-ico,:is(.t-row,.t-dl-row,.t-line) small>.t-badge.t-badge--plain:not(.t-badge--compact)>.t-ico{flex:none;align-self:flex-start;margin-top:1px}

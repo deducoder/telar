@@ -4,9 +4,10 @@ import { closeHarness, openFixture, behaviorThemes } from '../tests/browser/harn
 afterAll(closeHarness);
 
 /** The height of each case and the top and height of each of its parts. */
-const boxes = () =>
+const boxes = (ids: string[]) =>
 	Object.fromEntries(
-		[...document.querySelectorAll('.telar > div')].map((host) => {
+		ids.map((id) => {
+			const host = document.querySelector(`#${id}`)!;
 			const top = host.getBoundingClientRect().top;
 			const parts = [...host.querySelectorAll('span, small, b, label, button, legend, p, input')].map((part) => {
 				const box = part.getBoundingClientRect();
@@ -73,7 +74,8 @@ for (const theme of behaviorThemes) {
 		it.each([390, 320] as const)('keeps its boxes at %i', async (width) => {
 			const page = await openFixture('RowWrapFixture', { theme, width, height: 3000 });
 			try {
-				expect(await page.raw.evaluate(boxes)).toEqual({ ...FITS, ...AT[width] });
+				const expected = { ...FITS, ...AT[width] };
+				expect(await page.raw.evaluate(boxes, Object.keys(expected))).toEqual(expected);
 				expect(await page.raw.evaluate(beside)).toEqual([0, 0]);
 			} finally {
 				await page.close();
@@ -247,6 +249,68 @@ for (const theme of behaviorThemes) {
 					// The date is read after the whole status, with its dot
 					expect(await page.raw.locator(`#${id} .t-row`).ariaSnapshot(), id).toMatch(/del pago.*· 10:41/);
 				}
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
+
+/** Where the date after a status of a second line is painted: at its side, by its first line. */
+const dated = (id: string) => {
+	const line = document.querySelector(`#${id} small`)!;
+	const badge = line.querySelector('.t-badge')!.getBoundingClientRect();
+	const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+	const range = document.createRange();
+	for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+		const at = node.data.indexOf('·');
+		if (at < 0) continue;
+		range.setStart(node, at);
+		range.setEnd(node, at + 1);
+		const dot = range.getBoundingClientRect();
+		return { after: dot.left >= badge.right - 0.5, first: dot.top - badge.top < 18 };
+	}
+};
+
+/** Whether a status is cut with its ellipsis, and how tall it is. */
+const cutAt = (id: string) => {
+	const badge = document.querySelector(`#${id} .t-badge`)!;
+	return { height: badge.getBoundingClientRect().height, cut: getComputedStyle(badge).textOverflow === 'ellipsis' && badge.scrollWidth > badge.clientWidth };
+};
+
+for (const theme of behaviorThemes) {
+	describe(`a status with fill in a second line with what follows it (${theme})`, () => {
+		it.each([390, 320])('keeps the date beside it at %i when both fit', async (width) => {
+			const page = await openFixture('RowWrapFixture', { theme, width, height: 4000 });
+			try {
+				for (const id of ['fill-date', 'fill-text', 'bare-date', 'bare-text', 'line-small-fill']) {
+					expect(await page.raw.evaluate(dated, id), id).toEqual({ after: true, first: true });
+					expect((await page.raw.evaluate(cutAt, id)).cut, id).toBe(false);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+
+		it.each([390, 320])('is cut at %i with the date in its own span beside it', async (width) => {
+			const page = await openFixture('RowWrapFixture', { theme, width, height: 4000, props: { long: '1' } });
+			try {
+				for (const id of ['fill-date', 'bare-date', 'line-small-fill']) {
+					expect(await page.raw.evaluate(cutAt, id), id).toEqual({ height: 24, cut: true });
+					expect(await page.raw.evaluate(dated, id), id).toEqual({ after: true, first: true });
+				}
+				expect(await page.raw.evaluate(out, ['fill-date', 'bare-date', 'line-small-fill'])).toEqual({ past: [], page: width });
+			} finally {
+				await page.close();
+			}
+		});
+
+		it.each([390, 320])('is cut inside its row at %i with the date written after it, which goes below', async (width) => {
+			const page = await openFixture('RowWrapFixture', { theme, width, height: 4000, props: { long: '1' } });
+			try {
+				// Without its symbol it takes less, and in the wider screen it fits
+				for (const [id, cut] of [['fill-text', true], ['bare-text', width === 320]] as const) expect(await page.raw.evaluate(cutAt, id), id).toEqual({ height: 24, cut });
+				expect(await page.raw.evaluate(out, ['fill-text', 'bare-text'])).toEqual({ past: [], page: width });
 			} finally {
 				await page.close();
 			}

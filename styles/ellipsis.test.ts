@@ -21,7 +21,7 @@ const here = fileURLToPath(new URL('.', import.meta.url));
  * and never covers the title or leaves the card; and
  * the day of a date field (v0.15.0), which is chosen and not typed, so a letter cut in half would read as an error;
  * and the text of a time field (v0.15.0), in a place narrower than what it says, while nobody writes in it; and a status with
- * fill in a row, a data row or a line (v0.15.0), at its end or alone in its second line, for the same reason as in a card.
+ * fill in a row, a data row or a line (v0.15.0), at its end or in its second line, for the same reason as in a card.
  */
 const toastText = new RegExp(
 	'^(' +
@@ -46,7 +46,7 @@ const toastText = new RegExp(
 			'\\.t-date\\s*>\\s*span',
 			'\\.t-time\\s*>\\s*\\.t-affix\\s*>\\s*\\.t-input\\[type="text"\\]',
 			'\\.t-(row|dl-row|line)\\s*>\\s*\\.t-badge:not\\(\\.t-badge--compact\\):not\\(\\.t-badge--plain\\):not\\(:has\\(>:not\\(\\.t-ico\\)\\)\\)',
-			'\\.t-(row|dl-row|line)\\s+small\\s*>\\s*\\.t-badge:only-child:not\\(\\.t-badge--compact\\):not\\(\\.t-badge--plain\\):not\\(:has\\(>:not\\(\\.t-ico\\)\\)\\)'
+			'\\.t-(row:not\\(\\.t-row--fixed\\)|dl-row|line)\\s+small\\s*>\\s*\\.t-badge:not\\(\\.t-badge--compact\\):not\\(\\.t-badge--plain\\):not\\(:has\\(>:not\\(\\.t-ico\\)\\)\\)'
 		].join('|') +
 		')$'
 );

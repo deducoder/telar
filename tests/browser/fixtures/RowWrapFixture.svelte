@@ -9,6 +9,8 @@
 </script>
 
 {#snippet ico()}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={chevron} /></svg>{/snippet}
+{#snippet other(text: string)}<span class="t-badge t-badge--success"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" /></svg><span>{text}</span></span>{/snippet}
+{#snippet bare(text: string)}<span class="t-badge t-badge--warning">{text}</span>{/snippet}
 {#snippet badge(text: string, tone: string)}<span class="t-badge {tone}"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={dot} /></svg>{text}</span>{/snippet}
 
 <!-- Rows, data rows, lines and fields written by hand: what they hold fits, or, with `long`, a word wider than each or a status too long for it -->
@@ -43,4 +45,31 @@
 	<div id="small-date"><div class="t-row"><span>Pedido 7F3K<small>{@render badge(state, 't-badge--plain t-badge--warning')}<span>· 10:41</span></small></span></div></div>
 	<div id="small-text"><div class="t-row"><span>Pedido 7F3K<small>{@render badge(state, 't-badge--plain t-badge--warning')} · 10:41</small></span></div></div>
 	<div id="small-word"><div class="t-row"><span>Pedido 7F3K<small>{@render badge(long ? WORD : 'En pausa', 't-badge--plain t-badge--warning')}</small></span></div></div>
+
+	<!-- A date after a status of a second line, in its own span or written after it -->
+	<div id="fill-date"><div class="t-row"><span>Pedido 7F3K<small>{@render badge(state, 't-badge--warning')}<span>· 10:41</span></small></span></div></div>
+	<div id="fill-text"><div class="t-row"><span>Pedido 7F3K<small>{@render badge(state, 't-badge--warning')} · 10:41</small></span></div></div>
+	<div id="bare-date"><div class="t-row"><span>Pedido 7F3K<small>{@render bare(state)}<span>· 10:41</span></small></span></div></div>
+	<div id="bare-text"><div class="t-row"><span>Pedido 7F3K<small>{@render bare(state)} · 10:41</small></span></div></div>
+
+	<!-- The second line of a data row and of a line, and a status at the side of a line or of a row that opens -->
+	<div id="dl-small-date"><div class="t-group"><div class="t-dl"><a class="t-dl-row t-dl-row--2" href="#x"><span><b>Pedido 7F3K</b><small>{@render badge(state, 't-badge--plain t-badge--warning')}<span>· 10:41</span></small></span>{@render ico()}</a></div></div></div>
+	<div id="dl-small-plain"><div class="t-group"><div class="t-dl"><a class="t-dl-row t-dl-row--2" href="#x"><span><b>Pedido 7F3K</b><small>{@render badge(state, 't-badge--plain t-badge--warning')}</small></span>{@render ico()}</a></div></div></div>
+	<div id="dl-small-fill"><div class="t-group"><div class="t-dl"><a class="t-dl-row t-dl-row--2" href="#x"><span><b>Pedido 7F3K</b><small>{@render badge(state, 't-badge--warning')}</small></span>{@render ico()}</a></div></div></div>
+	<div id="line-small-fill"><div class="t-group"><label class="t-line"><span>Pedido 7F3K<small>{@render badge(state, 't-badge--warning')}<span>· 10:41</span></small></span><input type="checkbox" class="t-check" /></label></div></div>
+	<div id="line-small-plain"><div class="t-group"><label class="t-line"><span>Pedido 7F3K<small>{@render badge(state, 't-badge--plain t-badge--warning')}</small></span><input type="checkbox" class="t-check" /></label></div></div>
+	<div id="line-plain"><div class="t-group"><label class="t-line"><span>Pedido 7F3K</span>{@render badge(long ? STATE : 'En pausa', 't-badge--plain t-badge--warning')}<input type="checkbox" class="t-check" /></label></div></div>
+	<div id="open-fill"><div class="t-row t-row--open"><button type="button" class="t-row-open">Pedido 7F3K<small>Hoy</small></button>{@render badge(long ? STATE : 'En pausa', 't-badge--warning')}</div></div>
+
+	<!-- A word wider than the row beside a long status -->
+	<div id="word-fill"><div class="t-row"><span>{name}</span>{@render badge(long ? STATE : 'En pausa', 't-badge--warning')}</div></div>
+	<div id="word-dl"><div class="t-group"><div class="t-dl"><a class="t-dl-row" href="#x"><span>{name}</span>{@render badge(long ? STATE : 'En pausa', 't-badge--warning')}</a></div></div></div>
+	<div id="word-line"><div class="t-group"><label class="t-line"><span>{name}</span>{@render badge(long ? STATE : 'En pausa', 't-badge--warning')}<input type="checkbox" class="t-check" /></label></div></div>
+
+	<!-- A status written with other elements inside, a value wider than its data row, a fixed row and the foot of a field with no name -->
+	<div id="other"><div class="t-row"><span>Pedido 7F3K</span>{@render other('Pendiente de pago')}</div></div>
+	<div id="other-small"><div class="t-row"><span>Pedido 7F3K<small>{@render other('En pausa')} · 10:41</small></span></div></div>
+	<div id="value"><div class="t-group"><div class="t-dl"><a class="t-dl-row" href="#x"><span>Correo</span><span class="v">{long ? WORD : 'Activo'}</span>{@render ico()}</a></div></div></div>
+	<div id="fixed"><div class="t-row t-row--fixed"><span>Pedido 7F3K<small>{@render badge(state, 't-badge--plain t-badge--warning')}</small></span></div></div>
+	<div id="foot"><div class="t-field-foot"><div role="status"><span class="t-help">{long ? WORD : 'Como aparece en tu carta'}</span></div></div></div>
 </div>

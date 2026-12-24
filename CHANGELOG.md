@@ -283,9 +283,9 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: se salía del campo, empujaba el botón o el contador que tenía a un lado y la página se desplazaba de lado.
   - Después: se parte dentro del campo, y el botón y el contador se quedan en su lugar.
   - Revisa: quita la excepción o el CSS propio que tenía el producto para esas palabras.
-- Un estado con relleno largo en una fila (`t-row`), una fila de datos (`t-dl-row`) o una línea (`t-line`), al final o solo en la segunda línea.
+- Un estado con relleno largo en una fila (`t-row`), una fila de datos (`t-dl-row`) o una línea (`t-line`), al final o en la segunda línea.
   - Antes: se salía de la fila y, al final de ella, dejaba al nombre sin ancho y quedaba encima.
-  - Después: se queda en una línea y se corta con «…», y el nombre conserva su palabra más larga. Un estado que cabía se ve como antes.
+  - Después: se queda en una línea y se corta con «…», y el nombre conserva su palabra más larga. En la segunda línea, lo que sigue en su propio `span`, como una fecha, se queda a un lado; el texto escrito sin `span` baja al renglón siguiente. La fila fija (`t-row--fixed`) no cambia su segunda línea. Un estado que cabía se ve como antes.
   - Revisa: que esos estados sean cortos; el texto largo va sin relleno (`t-badge--plain`), donde se lee completo.
 - Un estado sin relleno (`t-badge--plain`) largo en una fila (`t-row`), una fila de datos (`t-dl-row`) o una línea (`t-line`), al final o en la segunda línea.
   - Antes: se salía de la fila; al final de ella dejaba al nombre sin ancho, y en la segunda línea lo que seguía bajaba empezando con «·».
