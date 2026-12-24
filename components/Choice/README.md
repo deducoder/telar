@@ -10,6 +10,7 @@ Elegir una o varias opciones de una lista, con filas de un grupo que llevan su n
 | `multiple` | `boolean` | `false` | se pueden elegir varias: cambia el círculo por el cuadro, y `value` pasa de un texto a una lista |
 | `value` | `string \| null`; con `multiple`, `string[]` | | enlazable; sin elegir es `null`, o una lista vacía, y puede empezar en `undefined` |
 | `label` | `string` | obligatorio | |
+| `all` | `string` | | solo con `multiple`: el texto de una primera fila que marca todas, como «Todos»; no es una opción ni se envía |
 | `help` | `string` | | |
 | `name` | `string` | | |
 
@@ -32,5 +33,5 @@ Cada opción de `options` lleva `value`, `label` y, si aplica, `detail` (una seg
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Choice.svelte.test.ts` | sus filas y su control, el nombre, la segunda línea y la opción apagada, la ayuda y el valor que da, un texto o una lista (jsdom) |
-| `tests/Choice.browser.test.ts` | el teclado, con una y con varias, y el anillo de la fila; lo que su formulario envía, también sin JavaScript, y a qué regresa al reiniciarlo; el lugar de su nombre, su grupo y su ayuda |
+| `tests/Choice.svelte.test.ts` | sus filas y su control, el nombre, la segunda línea y la opción apagada, la ayuda, el valor que da, un texto o una lista, y la fila que marca todas (jsdom) |
+| `tests/Choice.browser.test.ts` | el teclado, con una y con varias, y el anillo de la fila; lo que su formulario envía, también sin JavaScript, y a qué regresa al reiniciarlo; cómo se lee la fila que marca todas, que no se envía ni sale sin JavaScript; el lugar de su nombre, su grupo y su ayuda |

@@ -121,6 +121,51 @@ describe('Choice of several options in a real page', () => {
 	});
 });
 
+describe('the row that marks every option, in a form', () => {
+	it('is read as half marked while only some are', async () => {
+		const page = await openFixture('ChoiceFormFixture');
+		try {
+			expect(await page.raw.locator('#notices .t-group').ariaSnapshot()).toContain('checkbox "Todos" [checked=mixed]');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is not sent: only the options it marked are', async () => {
+		const page = await openFixture('ChoiceFormFixture');
+		try {
+			await page.raw.getByText('Todos').click();
+			expect((await held(page))[1]).toEqual(['mail', 'call', 'visit']);
+			const fields = await page.raw.evaluate(() => [...new FormData(document.querySelector<HTMLFormElement>('#form')!)].map(([name, value]) => `${name}=${value}`));
+			expect(fields).toEqual(['entrega=pickup', 'avisos=mail', 'avisos=call', 'avisos=visit']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('goes back with its form to the mark of what it came with', async () => {
+		const page = await openFixture('ChoiceFormFixture');
+		try {
+			const mark = () => page.raw.locator('#notices input').first().evaluate((box: HTMLInputElement) => [box.checked, box.indeterminate]);
+			await page.raw.getByText('Todos').click();
+			expect(await mark()).toEqual([true, false]);
+			await page.evaluate(`document.getElementById('form').reset()`);
+			await expect.poll(mark).toEqual([false, true]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is not drawn without JavaScript, where it would mark nothing, and leaves no line over the first option', async () => {
+		const { body } = render(ChoiceFormFixture);
+		await sentWithoutScript(body, async (page) => {
+			expect(await page.getByText('Todos').isVisible()).toBe(false);
+			const lines = await page.locator('#notices .t-line:visible').evaluateAll((rows) => rows.map((row) => getComputedStyle(row).backgroundImage !== 'none'));
+			expect(lines).toEqual([false, true, true, true]);
+		});
+	});
+});
+
 for (const theme of behaviorThemes) {
 	describe(`the drawing of a Choice (${theme})`, () => {
 		it('puts its name 8 over the group and its help 8 under it, with the circle at the right edge of each row', async () => {

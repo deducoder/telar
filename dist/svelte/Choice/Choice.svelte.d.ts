@@ -14,6 +14,8 @@ declare function $$render<M extends boolean = false>(): {
         value?: M extends true ? string[] : string | null;
         /** The name of the group, over it. */
         label: string;
+        /** Only with `multiple`: the text of a first row that marks every option, like `Todos`. It is not an option: it is not sent. */
+        all?: string;
         help?: string;
         /** Sends what is chosen in a form, also without JavaScript. */
         name?: string;

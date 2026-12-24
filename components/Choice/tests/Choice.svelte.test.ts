@@ -109,3 +109,56 @@ describe('Choice of several options', () => {
 		expect(state.value).toEqual(['a', 'c']);
 	});
 });
+
+describe('the row that marks every option of a Choice', () => {
+	const three = [{ value: 'a', label: 'Identificación' }, { value: 'b', label: 'Comprobante' }, { value: 'c', label: 'Acta' }];
+	const first = () => inputs()[0];
+
+	it('goes first, with the text of the product, and only with multiple', () => {
+		draw({ options: three, multiple: true, all: 'Todos' });
+		expect(rows().map((row) => text(row.querySelector('span')))).toEqual(['Todos', 'Identificación', 'Comprobante', 'Acta']);
+		unmount(mounted!);
+		draw({ options: three, all: 'Todos' });
+		expect(rows()).toHaveLength(3);
+	});
+
+	it('marks them all when none or some are marked, and takes them all off when every one is', () => {
+		const seen: unknown[] = [];
+		const state = draw({ options: three, multiple: true, all: 'Todos', value: ['b'], onchange: (value: unknown) => seen.push(value) });
+		tap(0);
+		expect([state.value, inputs().map((input) => input.checked)]).toEqual([['a', 'b', 'c'], [true, true, true, true]]);
+		tap(0);
+		expect([state.value, inputs().map((input) => input.checked)]).toEqual([[], [false, false, false, false]]);
+		tap(0);
+		expect(state.value).toEqual(['a', 'b', 'c']);
+		expect(seen).toEqual([['a', 'b', 'c'], [], ['a', 'b', 'c']]);
+	});
+
+	it('is half marked while some are marked and others are not', () => {
+		draw({ options: three, multiple: true, all: 'Todos' });
+		const mark = () => [first().checked, first().indeterminate];
+		expect(mark()).toEqual([false, false]);
+		tap(1);
+		expect(mark()).toEqual([false, true]);
+		tap(2);
+		tap(3);
+		expect(mark()).toEqual([true, false]);
+		tap(2);
+		expect(mark()).toEqual([false, true]);
+		tap(0);
+		expect(mark()).toEqual([true, false]);
+	});
+
+	it('counts and changes only the options that can be touched, and is off when none can', () => {
+		const state = draw({ options: [...three, { value: 'd', label: 'Contrato', disabled: true }], multiple: true, all: 'Todos', value: ['d'] });
+		expect([first().checked, first().indeterminate]).toEqual([false, false]);
+		tap(0);
+		expect([state.value, first().checked]).toEqual([['a', 'b', 'c', 'd'], true]);
+		tap(0);
+		expect(state.value).toEqual(['d']);
+		state.options = three.map((option) => ({ ...option, disabled: true }));
+		state.value = ['a'];
+		flushSync();
+		expect([first().disabled, first().indeterminate, rows()[0].classList.contains('is-off')]).toEqual([true, true, true]);
+	});
+});

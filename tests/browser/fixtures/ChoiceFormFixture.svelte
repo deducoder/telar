@@ -20,7 +20,7 @@
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);width:360px;padding:16px">
 	<form id="form" method="post" action="/save" style="display:flex;flex-direction:column;gap:24px">
 		<div id="delivery"><Choice label="Entrega" options={deliveries} name="entrega" help="Te avisamos cuando esté listo." bind:value={delivery} /></div>
-		<div id="notices"><Choice label="Avisos" options={notices} multiple name="avisos" bind:value={notice} /></div>
+		<div id="notices"><Choice label="Avisos" options={notices} multiple all="Todos" name="avisos" bind:value={notice} /></div>
 		<button type="submit" class="t-btn" id="send">Guardar</button>
 	</form>
 	<output id="value">{JSON.stringify([delivery, notice])}</output>
