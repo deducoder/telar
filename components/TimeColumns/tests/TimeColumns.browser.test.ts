@@ -193,3 +193,60 @@ describe('the wheel and the keys over a column', () => {
 		}
 	});
 });
+
+describe('the minutes past the end of their hour', () => {
+	it.each([
+		['1', '04:59'],
+		['5', '04:55'],
+		['15', '04:45'],
+		['30', '04:30']
+	])('take the hour with them, on and back, every %s', async (step, value) => {
+		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800, props: { step, value } });
+		try {
+			await page.raw.locator(minute).focus();
+			await page.raw.keyboard.press('ArrowDown');
+			expect(await chosen(page)).toBe('05:00');
+			expect(await page.raw.textContent('#value')).toBe('05:00');
+			await page.raw.keyboard.press('ArrowUp');
+			expect(await chosen(page)).toBe(value);
+			expect(await page.raw.textContent('#value')).toBe(value);
+			// The rows next to the band never end
+			expect((await rows(page, minute)).every(Boolean)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('go from the last hour to the first one, and back', async () => {
+		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800, props: { value: '23:59' } });
+		try {
+			await page.raw.locator(minute).focus();
+			await page.raw.keyboard.press('ArrowDown');
+			expect(await chosen(page)).toBe('00:00');
+			await page.raw.keyboard.press('ArrowUp');
+			expect(await chosen(page)).toBe('23:59');
+			expect(await page.raw.textContent('#given')).toBe('00:00 23:59');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('go on through several hours without a stop', async () => {
+		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800, props: { step: '30' } });
+		try {
+			await page.raw.locator(minute).focus();
+			for (let step = 0; step < 7; step++) await page.raw.keyboard.press('ArrowDown');
+			expect(await chosen(page)).toBe('14:00');
+			// Always on, though a frame may skip a row
+			const given = (await page.raw.textContent('#given'))!.split(' ');
+			expect([given, given.at(-1)]).toEqual([[...given].sort(), '14:00']);
+			// To the ends of the hour it is in, not to the ones of the next
+			await page.raw.keyboard.press('End');
+			expect(await chosen(page)).toBe('14:30');
+			await page.raw.keyboard.press('Home');
+			expect(await chosen(page)).toBe('14:00');
+		} finally {
+			await page.close();
+		}
+	});
+});

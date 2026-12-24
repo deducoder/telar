@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import '../shared/hold.js';
-	import { between, hourOf, limitsOf, readTime, shownHour, shownMinute, timeOf, type HourCycle, type Time } from '../shared/times';
+	import { DAY, between, hourOf, limitsOf, readTime, shownHour, shownMinute, timeOf, type HourCycle, type Time } from '../shared/times';
 
 	interface Props {
 		/** The time that is chosen, as `HH:MM`. Without one the columns are at the time it is, and nothing is chosen. */
@@ -28,6 +28,9 @@
 	/** What each column offers, in its order. */
 	const offered = $derived([Array.from({ length: hourOf(last) - hourOf(first) + 1 }, (_, i) => hourOf(first) + i), Array.from({ length: 60 / step }, (_, i) => i * step)]);
 
+	/** How many times a column repeats what it offers, so it goes on past its end: always an odd number, to start in the one of the middle. */
+	const turns = $derived([1, offered[MINUTE].length === 60 ? 5 : 2 * Math.ceil(60 / offered[MINUTE].length) + 1]);
+
 	const lists = $state<(HTMLElement | undefined)[]>([]);
 
 	/** The time it is, or the next one that is offered. */
@@ -42,24 +45,77 @@
 
 	const partsOf = (time: Time) => [hourOf(time), time % 60];
 
-	/** The row each column is going to by itself. */
-	const goals: (number | undefined)[] = [];
+	const rowsIn = (which: Which) => offered[which].length * turns[which];
+	/** The first row of the repetition of the middle. */
+	const homeOf = (which: Which) => (offered[which].length * (turns[which] - 1)) / 2;
+	/** The row a column has in the band. */
+	const placeOf = (which: Which) => between(Math.round((lists[which]?.scrollTop ?? 0) / ROW), 0, rowsIn(which) - 1);
+	const numberAt = (which: Which, row: number) => offered[which][row % offered[which].length];
+	/** Which repetition a row is in. */
+	const turnOf = (which: Which, row: number) => Math.floor(row / offered[which].length);
+
+	/** The repetition of the minutes that is the hour of `at`: in the next one it is an hour more. */
+	let turn = 0;
+
+	/** The row each column is going to by itself, and whether it only follows the other one: then what passes by the band is not chosen. */
+	const goals: ({ row: number; follows: boolean } | undefined)[] = [];
 
 	/** Takes a row of a column to the band: it slides with the scroll of the device, unless the person asked for less motion. */
-	function go(which: Which, row: number) {
+	function go(which: Which, row: number, follows = false) {
 		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-		goals[which] = row;
+		goals[which] = { row, follows };
 		lists[which]?.scrollTo({ top: row * ROW, behavior: calm ? 'instant' : 'smooth' });
+	}
+
+	/** Takes a number to the band by the shortest way, after the other column. */
+	function follow(which: Which, number: number) {
+		const { length } = offered[which];
+		const row = offered[which].indexOf(number);
+		const next = Math.round((placeOf(which) - row) / length) * length + row;
+		go(which, next < 0 || next >= rowsIn(which) ? homeOf(which) + row : next, true);
+	}
+
+	/** Moves a column to the same number of another repetition, which nobody sees. */
+	function shift(which: Which, rows: number) {
+		const list = lists[which];
+		if (!list || !rows) return;
+		list.scrollTop += rows * ROW;
+		if (which === MINUTE) turn += rows / offered[which].length;
+	}
+
+	/** A finger is on a column. */
+	let held = false;
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	let waited = 0;
+	const wait = () => {
+		clearTimeout(timer);
+		timer = setTimeout(settle, 160);
+	};
+	$effect(() => () => clearTimeout(timer));
+
+	/** Once nothing moves, each column goes back to its repetition of the middle, to have where to go on, and to what is chosen. */
+	function settle() {
+		if (held) return;
+		const moving = [HOUR, MINUTE].some((which) => {
+			const top = lists[which]?.scrollTop ?? 0;
+			return Math.abs(top - Math.round(top / ROW) * ROW) > 1 || (goals[which] && goals[which].row !== placeOf(which));
+		});
+		// A page with much to do draws nothing for a while in the middle of a slide
+		if (moving && waited++ < 10) return wait();
+		waited = 0;
+		goals.length = 0;
+		for (const which of [HOUR, MINUTE] as const) {
+			const place = placeOf(which);
+			shift(which, homeOf(which) + (place % offered[which].length) - place);
+			if (numberAt(which, place) !== partsOf(at)[which]) follow(which, partsOf(at)[which]);
+		}
 	}
 
 	/** Puts the row of a number in the band at once. */
 	function put(which: Which, number: number) {
 		const list = lists[which];
-		if (list) list.scrollTop = offered[which].indexOf(number) * ROW;
+		if (list) list.scrollTop = (homeOf(which) + offered[which].indexOf(number)) * ROW;
 	}
-
-	/** The place of the row a column has in the band. */
-	const placeOf = (which: Which) => between(Math.round((lists[which]?.scrollTop ?? 0) / ROW), 0, offered[which].length - 1);
 
 	/** The last time that was given or gone to: with another one, put by the product, the columns go to it. */
 	let known: string | null | undefined;
@@ -67,7 +123,9 @@
 	let height: number | undefined;
 	/** Goes at once to the chosen time, or to the one it is. */
 	export function start() {
+		clearTimeout(timer);
 		goals.length = 0;
+		turn = (turns[MINUTE] - 1) / 2;
 		known = value;
 		height = lists[HOUR]?.clientHeight;
 		at = near(chosen ?? now());
@@ -97,14 +155,30 @@
 		onpick?.(known);
 	}
 
-	/** What a column has in the band is what is chosen, at every moment. */
+	/** What a column has in the band is what is chosen, at every moment. The minutes that go past the end of their hour take the hour with them. */
 	function slid(which: Which) {
+		waited = 0;
+		wait();
 		const place = placeOf(which);
-		if (place === goals[which]) goals[which] = undefined;
-		const number = offered[which][place];
+		const goal = goals[which];
+		if (goal?.row === place) goals[which] = undefined;
+		const hours = which === MINUTE ? turnOf(which, place) - turn : 0;
+		if (which === MINUTE) turn += hours;
+		if (goal?.follows) return;
 		const [hour, minute] = partsOf(at);
-		const time = which === HOUR ? number * 60 + minute : hour * 60 + number;
+		const number = numberAt(which, place);
+		const time = which === HOUR ? number * 60 + minute : ((hour + hours) * 60 + number + DAY) % DAY;
 		if (time !== at) take(time);
+		if (hours) follow(HOUR, hourOf(time));
+	}
+
+	function hold(which: Which) {
+		held = true;
+		goals[which] = undefined;
+	}
+	function release() {
+		held = false;
+		wait();
 	}
 
 	/** A number that is touched goes to the band. The one that is there is chosen too when nothing was. */
@@ -119,18 +193,26 @@
 	/** Moves some rows from where a column is going, so what is asked fast adds up, up to what a person can follow. */
 	function move(which: Which, rows: number) {
 		const place = placeOf(which);
-		const from = goals[which] ?? place;
+		const from = goals[which]?.row ?? place;
 		if (Math.abs(from - place) >= 8) return;
-		const row = between(from + rows, 0, offered[which].length - 1);
-		if (row !== from) go(which, row);
+		const { length } = offered[which];
+		const edge = Math.max(length, 16);
+		const next = from + rows;
+		// Near the end of its repetitions it goes on from the one of the middle
+		const over = turns[which] > 1 && (next < edge || next >= rowsIn(which) - edge) ? homeOf(which) + (((next % length) + length) % length) - next : 0;
+		shift(which, over);
+		const row = between(next + over, 0, rowsIn(which) - 1);
+		if (row !== from + over) go(which, row);
 	}
 
 	const KEYS: Record<string, number> = { ArrowDown: 1, ArrowUp: -1, PageDown: 5, PageUp: -5 };
 	function pressed(which: Which, event: KeyboardEvent) {
 		if (event.ctrlKey || event.metaKey || event.altKey) return;
 		if (event.key in KEYS) move(which, KEYS[event.key]);
-		else if (event.key === 'Home' || event.key === 'End') go(which, event.key === 'Home' ? 0 : offered[which].length - 1);
-		else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') lists[event.key === 'ArrowLeft' ? HOUR : MINUTE]?.focus({ preventScroll: true });
+		else if (event.key === 'Home' || event.key === 'End') {
+			const { length } = offered[which];
+			go(which, turnOf(which, placeOf(which)) * length + (event.key === 'Home' ? 0 : length - 1));
+		} else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') lists[event.key === 'ArrowLeft' ? HOUR : MINUTE]?.focus({ preventScroll: true });
 		else return;
 		event.preventDefault();
 	}
@@ -163,9 +245,9 @@
 {#each [hourLabel, minuteLabel] as label, which (which)}
 	<div class="t-times-col">
 		<span aria-hidden="true">{label}</span>
-		<div bind:this={lists[which]} class="t-times-list" role="spinbutton" tabindex="0" aria-label={label} aria-valuenow={partsOf(at)[which]} aria-valuetext={texts[which](partsOf(at)[which])} onscroll={() => slid(which as Which)} onclick={(event) => touched(which as Which, event)} onkeydown={(event) => pressed(which as Which, event)} {@attach wheeled(which as Which)}>
+		<div bind:this={lists[which]} class="t-times-list" role="spinbutton" tabindex="0" aria-label={label} aria-valuenow={partsOf(at)[which]} aria-valuetext={texts[which](partsOf(at)[which])} onscroll={() => slid(which as Which)} ontouchstart={() => hold(which as Which)} ontouchend={release} ontouchcancel={release} onclick={(event) => touched(which as Which, event)} onkeydown={(event) => pressed(which as Which, event)} {@attach wheeled(which as Which)}>
 			<div class="t-times-rows" aria-hidden="true">
-				{#each offered[which] as number (number)}<div>{texts[which](number)}</div>{/each}
+				{#each { length: rowsIn(which as Which) } as _, row (row)}<div>{texts[which](numberAt(which as Which, row))}</div>{/each}
 			</div>
 		</div>
 	</div>
