@@ -26,7 +26,7 @@ const toastText = new RegExp(
 			'\\.t-sidenav-id\\s+b',
 			'\\.t-sidepanel-head\\s+h2',
 			'\\.t-card--fixed\\s+\\.t-card-head\\s+h4',
-			'\\.t-card--fixed\\s*>\\s*\\.t-card-sum',
+			'\\.t-card--fixed\\s*>\\s*(\\.t-card-clip\\s*>\\s*)?\\.t-card-sum',
 			'\\.t-card--fixed\\s+\\.t-total\\s+small',
 			'\\.t-codeblock--compact\\s+\\.t-codeblock-file',
 			'\\.t-pagehead--tab\\s*>\\s*h1',

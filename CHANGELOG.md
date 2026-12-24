@@ -55,6 +55,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `Card` con `fixed` (`t-card--fixed`) muestra completo el menú de sus opciones.
+  - Antes: la tarjeta recortaba todo en su borde, así que un menú que no cabía dentro de ella se cortaba, y al llegar con el teclado a una opción cortada la tarjeta se desplazaba por dentro.
+  - Después: el menú se ve encima de lo que sigue y el contenido que no cabe se corta donde mismo; en la cabecera, una palabra más larga que su columna ahora se corta ahí, antes del botón de opciones, y no en el borde de la tarjeta. Para eso, todo lo que va bajo la cabecera va dentro de una parte nueva, `t-card-clip`, que `Card` escribe sola; la tarjeta ya no recorta cuando la tiene.
+  - Revisa: si escribes la tarjeta de alto fijo a mano, agrega `t-card-clip` alrededor de todo lo que va bajo `t-card-head`; sin ella se ve como antes y su menú se sigue cortando. Si tu CSS o tus pruebas buscan las partes de una `Card` con `fixed` como hijas directas de la tarjeta (`.t-card--fixed>.t-card-foot`), ahora están dentro de `t-card-clip`. Decide `fixed` desde el inicio: si cambia con la tarjeta ya en pantalla (también porque le llega `summary` o `total`), lo que va bajo la cabecera se vuelve a montar y pierde lo escrito y el foco; la cabecera y su menú se quedan como están.
 - `CodeDisplay`: su QR se lee bien cuando el texto lleva acentos, eñe o emoji.
   - Antes: al escanearlo salía un texto vacío u otro texto.
   - Después: sale el mismo texto que recibió, como en `QrCode`. Un texto solo con letras sin acento da el mismo QR de antes.
