@@ -30,6 +30,12 @@ describe('Figures', () => {
 		expect(document.querySelector('dt + dd + dd')!.className).toBe('t-figs-change');
 	});
 
+	it('shows a value as the product wrote it, with no format of its own', () => {
+		const values = ['$96,320.50', '1,204', '1204', '007', '12 %', '4.50'];
+		setup({ items: values.map((value) => ({ label: 'Total', value })) });
+		expect([...document.querySelectorAll('dd')].map((one) => one.textContent)).toEqual(values);
+	});
+
 	it('is a group with the name the product gives it, and only its list without one', () => {
 		setup({ label: 'Registros de hoy', items: [{ label: 'Altas', value: '86' }] });
 		const group = document.querySelector('[role="group"]')!;
