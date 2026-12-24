@@ -5,7 +5,9 @@ Pregunta que bloquea la pantalla hasta que la persona confirma o cancela.
 Con `formaction`, confirmar envía un formulario, también en una página sin JavaScript:
 
 - Va escrito dentro de la hoja, porque su respuesta envía el formulario en el que está. En una hoja sin check no hay formulario: con JavaScript sale un envío vacío a esa dirección, y sin JavaScript no se envía nada.
-- El botón que pregunta lleva `popovertarget` con el mismo `id`. Con JavaScript se abre el diálogo de siempre; sin él, la misma caja como popover del navegador. Para un navegador que no tiene popover, agrega al botón un `onclick` que ponga `open` en `true`: los dos juntos abren un solo diálogo.
+- El botón que pregunta lleva `popovertarget` con el mismo `id`. Con JavaScript se abre el diálogo de siempre; sin él, la misma caja como popover del navegador.
+- Con `onconfirm` y `formaction` juntos, una página con JavaScript llama a `onconfirm` y no envía el formulario; una página sin JavaScript sí lo envía.
+- Mientras una hoja con check está guardando (`busy`), confirmar cierra la pregunta y no envía nada.
 
 ## Props
 
@@ -18,7 +20,7 @@ Con `formaction`, confirmar envía un formulario, también en una página sin Ja
 | `cancelLabel` | `string` | | sin ella, una sola respuesta a todo el ancho |
 | `destructive` | `boolean` | `false` | |
 | `id` | `string` | | el nombre que el botón que pregunta lleva en `popovertarget`; solo con `formaction` |
-| `formaction` | `string` | | a dónde envía, al confirmar, los campos del formulario en el que está escrito, sin revisarlos. Con `onconfirm`, JavaScript llama a `onconfirm` y no envía |
+| `formaction` | `string` | | a dónde envía, al confirmar, los campos del formulario en el que está escrito, sin revisarlos. |
 | `formmethod` | `'get' \| 'post'` | `'post'` | |
 
 ## Events
