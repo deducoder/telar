@@ -43,6 +43,17 @@ const crossed = (all: Seen[]) => {
 };
 const find = (all: Seen[], text: string, leaves = false) => all.find((one) => one.text === text && one.leaves === leaves);
 
+/** Every movement of a change: what slides and what fades, and in how much time. */
+const moves = (page: FixturePage) =>
+	page.raw.evaluate(() =>
+		document.getAnimations().map((one) => {
+			const effect = one.effect as KeyframeEffect;
+			const { duration, delay, easing } = effect.getTiming();
+			const frames = effect.getKeyframes();
+			return { of: 'transform' in frames[0] ? 'slide' : 'fade', gone: (effect.target as Element).classList.contains('t-crumbs-gone'), duration, delay, easing: easing!.replace(/\s/g, ''), from: String(frames[0].transform ?? '') };
+		})
+	);
+
 for (const theme of behaviorThemes) {
 	describe(`the levels of Breadcrumbs change (${theme})`, () => {
 		const open = (props: Record<string, string> = {}, extra: Record<string, unknown> = {}) => openFixture('BreadcrumbsFixture', { theme, width: 1280, height: 400, props, ...extra });
@@ -85,27 +96,28 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('moves in the times of the tokens, everything by the same way', async () => {
-			const page = await open();
-			try {
-				await change(page, 6);
-				const moves = await page.raw.evaluate(() =>
-					document.getAnimations().map((one) => {
-						const effect = one.effect as KeyframeEffect;
-						const { duration, delay, easing } = effect.getTiming();
-						const frames = effect.getKeyframes();
-						return { of: 'transform' in frames[0] ? 'slide' : 'fade', gone: (effect.target as Element).classList.contains('t-crumbs-gone'), duration, delay, easing: easing!.replace(/\s/g, ''), from: String(frames[0].transform ?? '') };
-					})
-				);
-				const slides = moves.filter((one) => one.of === 'slide');
-				expect(slides).toHaveLength(4);
-				expect(new Set(slides.map((one) => `${one.duration} ${one.delay} ${one.easing} ${one.from}`)).size).toBe(1);
-				expect([slides[0].duration, slides[0].delay, slides[0].easing]).toEqual([200, 150, 'cubic-bezier(0.32,0.72,0,1)']);
-				expect(moves.filter((one) => one.gone).map((one) => [one.duration, one.delay])).toEqual([[150, 0], [150, 0]]);
-				// The new level and the slash of the one before it
-				expect(moves.filter((one) => one.of === 'fade' && !one.gone).map((one) => [one.duration, one.delay])).toEqual([[200, 230], [200, 230]]);
-			} finally {
-				await page.close();
+		it('moves in the times of the tokens, everything by the same way, and follows them when they change', async () => {
+			for (const [fast, base, stagger, ease] of [[150, 200, 80, 'cubic-bezier(0.32,0.72,0,1)'], [90, 310, 40, 'cubic-bezier(0.1,0.2,0.3,0.4)']] as const) {
+				const page = await open();
+				try {
+					if (fast !== 150)
+						await page.raw.evaluate(([fast, base, stagger, ease]) => {
+							const style = document.querySelector<HTMLElement>('.telar')!.style;
+							for (const [name, value] of [['fast', `${fast}ms`], ['base', `${base}ms`], ['stagger', `${stagger}ms`]]) style.setProperty(`--motion-${name}`, value);
+							style.setProperty('--ease-out', String(ease));
+						}, [fast, base, stagger, ease]);
+					await change(page, 6);
+					const all = await moves(page);
+					const slides = all.filter((one) => one.of === 'slide');
+					expect(slides).toHaveLength(4);
+					expect(new Set(slides.map((one) => `${one.duration} ${one.delay} ${one.easing} ${one.from}`)).size).toBe(1);
+					expect([slides[0].duration, slides[0].delay, slides[0].easing]).toEqual([base, fast, ease]);
+					expect(all.filter((one) => one.gone).map((one) => [one.duration, one.delay])).toEqual([[fast, 0], [fast, 0]]);
+					// The new level and the slash of the one before it
+					expect(all.filter((one) => one.of === 'fade' && !one.gone).map((one) => [one.duration, one.delay, one.easing])).toEqual([[base, fast + stagger, ease], [base, fast + stagger, ease]]);
+				} finally {
+					await page.close();
+				}
 			}
 		});
 
@@ -182,8 +194,17 @@ for (const theme of behaviorThemes) {
 			try {
 				const from = find(await at(page, 0), 'Contratos')!.left;
 				await change(page, 6);
+				// The two fades stay, one after the other: only the way is gone
+				const all = await moves(page);
+				expect(all.filter((one) => one.of === 'slide').every((one) => one.duration === 0)).toBe(true);
+				expect(all.filter((one) => one.gone).map((one) => [one.duration, one.delay])).toEqual([[120, 0], [120, 0]]);
+				expect(all.filter((one) => one.of === 'fade' && !one.gone).map((one) => [one.duration, one.delay])).toEqual([[120, 200], [120, 200]]);
 				// What leaves takes less time for them: 120
-				const [early, late, end] = [await at(page, 119), await at(page, 121), await at(page, 1000)];
+				const [going, early, late, coming, end] = [await at(page, 60), await at(page, 119), await at(page, 121), await at(page, 230), await at(page, 1000)];
+				for (const one of [find(going, 'Proyectos', true)!, find(coming, 'Mural del centro')!]) {
+					expect(one.opacity, one.text).toBeGreaterThan(0);
+					expect(one.opacity, one.text).toBeLessThan(1);
+				}
 				expect(find(early, 'Contratos')!.left).toBeCloseTo(from, 0);
 				expect(crossed(early)).toEqual([]);
 				// In its place at once, not on its way to it
