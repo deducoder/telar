@@ -24,7 +24,7 @@
 	</div>
 	<div class="t-field" data-range="number">
 		<span class="t-label">Cantidad por solicitud</span>
-		<RangeField type="number" start="1" end="10" startLabel="Mínimo" endLabel="Máximo" separator="a" error="El máximo no puede ir antes del mínimo." />
+		<RangeField type="number" start={1} end={10} startLabel="Mínimo" endLabel="Máximo" separator="a" error="El máximo no puede ir antes del mínimo." />
 	</div>
 	<div data-single><DatePicker label="Empieza" value="2026-12-01" /></div>
 	<div style="max-width:288px" data-narrow>

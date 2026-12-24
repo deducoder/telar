@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { mount, unmount, flushSync } from 'svelte';
 import RangeField from '../RangeField.svelte';
 
@@ -43,44 +43,57 @@ function render(props: Record<string, unknown> = {}) {
 	return state;
 }
 
-const inputs = () => [...document.querySelectorAll<HTMLInputElement>('input')];
+/** What a person reaches in each box: the field of the browser, or what a picker draws in its place. */
+const inputs = () => [...document.querySelectorAll('.t-range > div')].map((box) => box.querySelector<HTMLInputElement>('input:not([type="hidden"], [aria-hidden]), button.t-date')!);
 const help = () => document.querySelectorAll('.t-help--error');
-const leave = (i: number) => {
+/** What a picker opens gives the focus back in another turn, so a box waits one to know that it was left. */
+const turn = () => new Promise((done) => setTimeout(done, 5)).then(() => flushSync());
+const leave = async (i: number) => {
 	inputs()[i].focus();
 	inputs()[i].blur();
+	await turn();
+};
+/** What names a control: its own `aria-label` or its label. */
+const nameOf = (control: HTMLInputElement) => control.getAttribute('aria-label') ?? control.labels?.[0]?.textContent;
+/** Writes over all there is in a box. */
+const write = (i: number, text: string) => {
+	inputs()[i].focus();
+	inputs()[i].value = text;
+	inputs()[i].dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText' }));
 	flushSync();
 };
+const says = () => document.querySelector('[role="status"]')!.textContent;
 
 describe('RangeField', () => {
-	it('draws two fields and the separator the product gives, each with its label', () => {
+	it('draws two fields and the separator the product gives, each with its label', async () => {
 		render();
 		const r = document.querySelector('.t-range')!;
 		expect(r.querySelectorAll('.t-affix')).toHaveLength(2);
 		expect(r.querySelector(':scope > span')!.textContent).toBe('to');
-		expect(inputs().map((i) => i.getAttribute('aria-label'))).toEqual(['From', 'To']);
+		expect(inputs().map(nameOf)).toEqual(['From', 'To']);
 	});
 
-	it('shows no error before the second field is left', () => {
+	it('shows no error before the second field is left', async () => {
 		render();
-		leave(0);
+		await leave(0);
 		expect(help()).toHaveLength(0);
 	});
 
-	it('shows one error under both fields when the end is before the start', () => {
+	it('shows one error under both fields when the end is before the start', async () => {
 		render();
-		leave(1);
+		await leave(1);
 		expect(help()).toHaveLength(1);
 		expect(help()[0].textContent).toContain('The end must come after the start');
 		expect(inputs().every((i) => i.classList.contains('is-error'))).toBe(true);
-		const id = help()[0].id;
+		const id = help()[0].closest('[role="status"]')!.id;
 		expect(inputs().every((i) => i.getAttribute('aria-describedby') === id)).toBe(true);
 		expect(inputs().every((i) => i.getAttribute('aria-invalid') === 'true')).toBe(true);
 	});
 
-	it('accepts an end equal to the start, of any type, when the second field is left and when the form is sent', () => {
+	it('accepts an end equal to the start, of any type, when the second field is left and when the form is sent', async () => {
 		for (const [type, value] of [['time', '09:00'], ['date', '2026-12-01'], ['number', '5']]) {
 			const s = render({ start: value, end: value, type });
-			leave(1);
+			await leave(1);
 			expect(help(), type).toHaveLength(0);
 			s.submitted = true;
 			flushSync();
@@ -92,14 +105,14 @@ describe('RangeField', () => {
 		}
 	});
 
-	it('shows no error for a valid range', () => {
+	it('shows no error for a valid range', async () => {
 		render({ start: '09:00', end: '18:00' });
-		leave(1);
+		await leave(1);
 		expect(help()).toHaveLength(0);
 		expect(inputs().some((i) => i.classList.contains('is-error'))).toBe(false);
 	});
 
-	it('shows the error when the product submits, even if the field was never left', () => {
+	it('shows the error when the product submits, even if the field was never left', async () => {
 		const s = render();
 		expect(help()).toHaveLength(0);
 		s.submitted = true;
@@ -107,40 +120,40 @@ describe('RangeField', () => {
 		expect(help()).toHaveLength(1);
 	});
 
-	it('compares numbers as numbers', () => {
+	it('compares numbers as numbers', async () => {
 		render({ start: '9', end: '10', type: 'number' });
-		leave(1);
+		await leave(1);
 		expect(help()).toHaveLength(0);
 	});
 
-	it('shows the same error for dates when the end is before the start', () => {
+	it('shows the same error for dates when the end is before the start', async () => {
 		render({ start: '2026-12-31', end: '2026-12-01', type: 'date' });
-		leave(1);
+		await leave(1);
 		expect(inputs().map((i) => i.type)).toEqual(['date', 'date']);
 		expect(help()).toHaveLength(1);
 		expect(help()[0].textContent).toContain('The end must come after the start');
 		expect(inputs().every((i) => i.getAttribute('aria-invalid') === 'true')).toBe(true);
 	});
 
-	it('takes an amount: numbers without an icon, with the error when the end is smaller', () => {
+	it('takes an amount: numbers without an icon, with the error when the end is smaller', async () => {
 		render({ start: '10', end: '5', type: 'number' });
 		expect(document.querySelector('.t-range .t-ico')).toBeNull();
-		leave(1);
+		await leave(1);
 		expect(help()).toHaveLength(1);
 	});
 
-	it('clears the error once the range is fixed', () => {
+	it('clears the error once the range is fixed', async () => {
 		const s = render();
-		leave(1);
+		await leave(1);
 		expect(help()).toHaveLength(1);
 		s.end = '10:00';
 		flushSync();
 		expect(help()).toHaveLength(0);
 	});
 
-	it('does not judge a range with an empty field', () => {
+	it('does not judge a range with an empty field', async () => {
 		render({ start: '09:00', end: '' });
-		leave(1);
+		await leave(1);
 		expect(help()).toHaveLength(0);
 	});
 });
@@ -148,22 +161,22 @@ describe('RangeField', () => {
 describe('RangeField marked wrong by the product', () => {
 	const OVERLAP = 'Se encima con el turno de 10:00 a 14:00';
 
-	it('turns both fields red and puts the message of the product in one line under them', () => {
+	it('turns both fields red and puts the message of the product in one line under them', async () => {
 		render({ start: '09:00', end: '11:00', invalid: OVERLAP });
 		expect(inputs().map((i) => i.classList.contains('is-error'))).toEqual([true, true]);
 		expect(inputs().map((i) => i.getAttribute('aria-invalid'))).toEqual(['true', 'true']);
 		expect(help()).toHaveLength(1);
 		expect(help()[0].textContent).toBe(OVERLAP);
-		expect(inputs().map((i) => i.getAttribute('aria-describedby'))).toEqual([help()[0].id, help()[0].id]);
+		expect(inputs().map((i) => i.getAttribute('aria-describedby'))).toEqual([help()[0].parentElement!.id, help()[0].parentElement!.id]);
 	});
 
-	it('says the message of the product when the range is also inverted', () => {
+	it('says the message of the product when the range is also inverted', async () => {
 		render({ start: '09:00', end: '08:00', invalid: OVERLAP, submitted: true });
 		expect(help()).toHaveLength(1);
 		expect(help()[0].textContent).toBe(OVERLAP);
 	});
 
-	it('goes back to normal when the product stops marking it', () => {
+	it('goes back to normal when the product stops marking it', async () => {
 		const state = render({ start: '09:00', end: '11:00', invalid: OVERLAP });
 		state.invalid = undefined;
 		flushSync();
@@ -175,11 +188,85 @@ describe('RangeField marked wrong by the product', () => {
 });
 
 describe('RangeField in a form', () => {
-	it('sends the start and the end with their names in the form that holds it', () => {
+	it('sends two numbers without their format, and nothing while it is disabled', () => {
+		const form = document.createElement('form');
+		document.body.append(form);
+		const draw = (disabled: boolean) => mount(RangeField, { target: form, props: { type: 'money', startLabel: 'Desde', endLabel: 'Hasta', separator: 'a', error: 'x', start: 1500, end: 2000.5, startName: 'desde', endName: 'hasta', disabled } });
+		cmp = draw(false);
+		expect([...new FormData(form)]).toEqual([['desde', '1500'], ['hasta', '2000.5']]);
+		unmount(cmp);
+		cmp = draw(true);
+		expect([...new FormData(form)]).toEqual([]);
+		expect(inputs().every((one) => one.disabled)).toBe(true);
+	});
+
+	it('sends the start and the end with their names in the form that holds it', async () => {
 		const form = document.createElement('form');
 		document.body.append(form);
 		cmp = mount(RangeField, { target: form, props: { startLabel: 'Desde', endLabel: 'Hasta', separator: 'a', error: 'x', start: '09:00', end: '11:00', startName: 'desde', endName: 'hasta' } });
 		const data = new FormData(form);
 		expect([data.get('desde'), data.get('hasta')]).toEqual(['09:00', '11:00']);
+	});
+});
+
+describe('RangeField of numbers', () => {
+	it.each([
+		['number', '1,000', '12,500', undefined],
+		['money', '1,000.00', '12,500.00', '$'],
+		['percent', '1,000', '12,500', '%']
+	])('gives each box of %s its format and its sign', async (type, from, to, sign) => {
+		render({ type, start: 1000, end: 12500 });
+		expect(inputs().map((one) => [one.type, one.value])).toEqual([['text', from], ['text', to]]);
+		expect([...document.querySelectorAll('.pre, .suf')].map((one) => one.textContent)).toEqual(sign ? [sign, sign] : []);
+	});
+
+	it('writes the format when a box is left, and gives the product a number, or null once it is emptied', async () => {
+		const state = render({ type: 'number', start: 1, end: null });
+		write(1, '12500');
+		expect(inputs()[1].value).toBe('12500');
+		await leave(1);
+		expect([inputs()[1].value, state.end]).toEqual(['12,500', 12500]);
+		write(1, '');
+		expect(state.end).toBeNull();
+	});
+
+	it('says once what a box alone does not take, only marks that box and does not change its number', async () => {
+		const state = render({ type: 'number', start: 1, end: 5, min: 0, max: 20, invalidText: (why: string) => `Fuera: ${why}` });
+		write(1, '30');
+		await leave(1);
+		expect(help()).toHaveLength(1);
+		expect(says()).toBe('Fuera: max');
+		expect(inputs().map((one) => one.getAttribute('aria-invalid'))).toEqual([null, 'true']);
+		expect([inputs()[1].value, state.end]).toEqual(['30', 30]);
+		write(0, '-1');
+		await leave(0);
+		// The minus sign does not go in where nothing is under zero
+		expect(state.start).toBe(1);
+	});
+});
+
+describe('RangeField with its name', () => {
+	const props = { type: 'number', start: 1, end: 5, label: 'Habitantes', help: 'Los de la ciudad.', optional: 'opcional' };
+
+	it('says its name, its help and its error once for the two boxes, and names each box', async () => {
+		const state = render(props);
+		const group = document.querySelector('[role="group"]')!;
+		expect(document.getElementById(group.getAttribute('aria-labelledby')!)!.textContent).toBe('Habitantes (opcional)');
+		expect(document.querySelectorAll('.t-label:not(.t-vh)')).toHaveLength(1);
+		expect(document.querySelectorAll('[role="status"]')).toHaveLength(1);
+		expect(inputs().map(nameOf)).toEqual(['From', 'To']);
+		const described = () => inputs().map((one) => document.getElementById(one.getAttribute('aria-describedby')!)!.textContent);
+		expect(described()).toEqual(['Los de la ciudad.', 'Los de la ciudad.']);
+		state.end = 0;
+		state.submitted = true;
+		flushSync();
+		expect(described()).toEqual(['The end must come after the start', 'The end must come after the start']);
+		expect(document.querySelectorAll('.t-help')).toHaveLength(1);
+	});
+
+	it('takes the name that the product draws', () => {
+		render({ type: 'number', start: 1, end: 5, labelledby: 'mine' });
+		expect(document.querySelector('[role="group"]')!.getAttribute('aria-labelledby')).toBe('mine');
+		expect(document.querySelector('.t-field')).toBeNull();
 	});
 });

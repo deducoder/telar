@@ -598,6 +598,14 @@ Lo que responde lo escribe el producto y ocupa el lugar de la ayuda, con el sím
 
 Una búsqueda con texto muestra un botón que la borra, y una contraseña trae un ojo que dibuja lo que hará al tocarlo; el cursor conserva su lugar. La contraseña vuelve a ocultarse al enviar el formulario o con `submitted`. Esos botones van en lugar de `action`, y sus nombres se cambian con `clearLabel`, `showLabel` y `hideLabel`.
 
+### RangeBox
+
+```js
+import RangeBox from "telar/components/RangeBox.svelte";
+```
+
+Base de `RangeField`: una de sus dos cajas (`children`, la pieza del dato). Avisa qué está mal en ella (`ontell`) y cuándo se sale (`onleft`). El producto usa `RangeField`, no esta.
+
 ### FieldFrame
 
 ```js
@@ -830,11 +838,13 @@ Solo dibuja el QR, en el navegador y sin red, oscuro sobre una placa blanca (`t-
 import RangeField from "telar/components/RangeField.svelte";
 ```
 
-Textos del producto: `startLabel`, `endLabel`, `separator` (la palabra entre los dos campos, como "a") y `error`.
+Textos del producto: `label` (el nombre del periodo), `startLabel` y `endLabel` (el nombre de cada caja, que oye un lector de pantalla), `separator` (la palabra entre las dos cajas, como "a") y `error` (que el final va antes del inicio).
 
-`type` es el de los inputs: `time` para un horario, `date` para una vigencia y `number` para una cantidad; el producto elige el tipo y el ícono (`icon`). La fecha y la hora se ven igual en el iPhone y en el escritorio. En un teléfono de 320 de ancho, un rango de fechas o de horas va sin ícono. El error se muestra una sola vez, debajo de los dos campos, cuando el final va antes del inicial (un final igual al inicial es válido; otra regla la valida el producto) y la persona sale del segundo campo o `submitted` es verdadero. Un solo día no es un `RangeField`: se pide con `DatePicker`.
+El campo para pedir un inicio y un final. `type` dice qué dato piden las dos cajas: `number`, `money` o `percent`. Cada caja es un `Field` de ese tipo, con su signo y su formato, y `start` y `end` se ligan con `bind:start` y `bind:end`: son números, y vacíos son `null`. El nombre, la ayuda (`help`) y el error salen una sola vez para las dos. Si el nombre lo dibuja el producto, como en una línea con «Quitar», va su `id` en `labelledby` en lugar de `label`.
 
-Una regla que solo sabe el producto, como dos turnos que se enciman, la marca él con `invalid` y su mensaje: los dos campos quedan en rojo con ese mensaje debajo, también sobre el de un rango invertido, y vuelven a la normalidad al quitarlo. Con `startName` y `endName` el inicio y el final viajan con su formulario, también sin JavaScript.
+Un final antes del inicio es un error y las dos cajas quedan en rojo; un final igual al inicio es válido. El error sale al salir de la segunda caja, al salir de la primera si se cambió, o al enviar el formulario. Con `min` y `max`, un valor fuera del límite sale como error solo en su caja, con el texto de `invalidText`, y nunca se cambia solo.
+
+Una regla que solo sabe el producto, como dos turnos que se enciman, la marca él con `invalid` y su mensaje: las dos cajas quedan en rojo con ese mensaje debajo, también sobre los demás, y vuelven a la normalidad al quitarlo. Con `startName` y `endName` el inicio y el final viajan con su formulario, también sin JavaScript.
 
 ### RemovedPlace
 
@@ -1351,7 +1361,7 @@ El precio del detalle de un elemento (`t-detail-price`) se lee grande: un `p.t-d
 
 Una línea de un pedido que ya no se puede pedir (`t-li t-li--edit is-off`) se ve apagada: su foto, su nombre, su precio y su stepper con la cantidad que tenía a la mitad, sin etiqueta, porque su lugar ya dice que no está disponible. Los botones del stepper llevan `disabled`: nadie cambia la cantidad y, cuando vuelve a haber, la línea regresa con ella; guardarla es del producto. Se quita deslizando, como cualquier línea. Mide exactamente lo mismo que una línea que se puede pedir, con detalle o sin él.
 
-Una acción de un campo, o de un par de campos como un rango, va en la línea de su etiqueta (`t-label-row`, 03 Inputs, "Range field"): un `div.t-label-row` con la `t-label` a la izquierda y un `t-btn t-btn--text t-btn--small` a la derecha, como «Quitar». Es una terciaria de 36, centrada con la etiqueta, y su caja, la de su fondo al presionar, termina en el borde derecho del campo. La línea mide lo mismo que sin la acción; el campo baja 4 (`gap` de 12 en el `t-field`), así el fondo nunca lo toca, y conserva todo su ancho.
+Una acción de un campo, o de un par de campos como un rango, va en la línea de su etiqueta (`t-label-row`, página RangeField): un `div.t-label-row` con la `t-label` a la izquierda y un `t-btn t-btn--text t-btn--small` a la derecha, como «Quitar». Es una terciaria de 36, centrada con la etiqueta, y su caja, la de su fondo al presionar, termina en el borde derecho del campo. La línea mide lo mismo que sin la acción; el campo baja 4 (`gap` de 12 en el `t-field`), así el fondo nunca lo toca, y conserva todo su ancho.
 
 El lugar a donde va algo (`t-place`, 09b Detail sheet, "Place") se lee como información: un `div.t-place` con un `div.t-place-text` que lleva la dirección en un `span` (15/22) y, en `small` (13/18, muted), su referencia y su número, sin enlaces. Debajo, a 12, «Llamar» y «Ver ubicación» van en un `t-decide` como `a.t-btn.t-btn--text.t-btn--small` con su ícono a 20: terciarias del mismo ancho y de 44 de alto, porque la hoja ya tiene su primaria y su secundaria en sus decisiones. Si falta el teléfono o la ubicación, el botón que queda va a todo el ancho; sin los dos, no se escribe el `t-decide`. Sin referencia no se escribe su línea: nunca «Sin referencia». Nunca la dirección como enlace a la ubicación, ni las dos acciones cargadas a la izquierda, ni llamar y ubicación como botones de ícono.
 

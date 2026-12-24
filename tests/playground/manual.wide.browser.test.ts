@@ -559,7 +559,7 @@ describe('the page of RangeField in the manual', () => {
 				{ range: 'time', type: 'time', icons: 2, error: false },
 				{ range: 'date', type: 'date', icons: 2, error: false },
 				{ range: 'reversed', type: 'date', icons: 2, error: true },
-				{ range: 'number', type: 'number', icons: 0, error: false },
+				{ range: 'number', type: 'text', icons: 0, error: false },
 				{ range: 'narrow', type: 'date', icons: 0, error: false }
 			]);
 			expect(await page.raw.locator('[data-demo="range-field"] [data-single] .t-affix > .t-ico + input.t-input[type="date"]').count()).toBe(1);

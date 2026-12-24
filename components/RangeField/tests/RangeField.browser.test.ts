@@ -79,3 +79,42 @@ describe('range field of dates', () => {
 		}
 	});
 });
+
+describe('range field of numbers', () => {
+	it.each([
+		['money', 'number:150', 'number:12500', ['150.00', '12,500.00']],
+		['percent', 'number:10', 'number:25', ['10', '25']],
+		['number', 'number:1000', 'number:12500', ['1,000', '12,500']]
+	])('fits the whole %s with its sign on a 320 px phone, in two boxes of 52 with the same width', async (type, start, end, seen) => {
+		const page = await openFixture('RangeTypesFixture', { width: 320, height: 600, touch: true, props: { type, start, end } });
+		try {
+			const boxes = await page.raw.locator('.t-range .t-input').evaluateAll((all) =>
+				all.map((one) => {
+					const input = one as HTMLInputElement;
+					const { width, height } = input.getBoundingClientRect();
+					return { value: input.value, width, height, cut: input.scrollWidth - input.clientWidth };
+				})
+			);
+			expect(boxes.map((one) => [one.value, one.height, one.cut])).toEqual(seen.map((value) => [value, 52, 0]));
+			expect(boxes[0].width).toBeCloseTo(boxes[1].width, 1);
+			const said = page.raw.locator('.t-help');
+			expect(await said.count()).toBe(1);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('lets the click that leaves a box reach its button before its error moves it', async () => {
+		const page = await openFixture('RangeTypesFixture', { width: 390, height: 700, props: { type: 'number', start: 'number:9', end: 'number:12', help: '' } });
+		try {
+			await page.raw.evaluate(() => document.querySelector('#next')!.addEventListener('click', () => (document.querySelector('#after')!.textContent = 'Clic')));
+			await page.raw.getByLabel('Hasta').fill('4');
+			await page.raw.click('#next');
+			await page.raw.getByText('El final no puede ser menor que el inicio.').waitFor();
+			expect(await page.raw.textContent('#after')).toBe('Clic');
+			expect(await page.raw.locator('.t-range [aria-invalid="true"]').count()).toBe(2);
+		} finally {
+			await page.close();
+		}
+	});
+});
