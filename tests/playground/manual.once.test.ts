@@ -84,9 +84,9 @@ const pageFile = (path: string) => readFileSync(fileURLToPath(new URL(`./manual/
 
 // What Surfaces held is told on two pages: what groups content in the page, and what opens over it
 describe('the page Surfaces is split in Cards and Menus and dialogs', () => {
-	it('keeps the address components/surfaces for Cards, with its three cards', () => {
+	it('keeps the address components/surfaces for Cards, with its cards', () => {
 		expect(pageFile('components/surfaces')).toContain("title: 'Cards'");
-		expect(titles(cards)).toEqual(['Card', 'Card with actions', 'Overview card']);
+		expect(titles(cards)).toEqual(['Card', 'Opens its detail', 'Card with actions', 'Brand tints', 'Fixed card', 'Overview card']);
 		expect(cards.which?.rows.map((row) => row[1])).toEqual(['Card']);
 	});
 

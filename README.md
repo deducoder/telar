@@ -180,9 +180,13 @@ Un enlace con forma de botón o de botón de ícono (`a.t-btn`, `a.t-iconbtn`) s
 import Card from "telar/components/Card.svelte";
 ```
 
-Textos del producto: `title`, `time`, `summary`, `totalLabel`, `totalHelp`, `total` y `help`.
+Textos del producto: `title`, `detail` y `help`, y lo que lleven `status`, `options`, el contenido y `actions`.
 
-La tarjeta con acciones de un tablero (`t-card t-card--act`) a alto fijo: con `fixed` (por omisión) mide 252 igual en teléfono, tableta y escritorio (`t-card--fixed`). Lleva el encabezado (`title` y `time`; en `end` va una insignia o el botón de opciones), una línea de resumen (`summary`, cortada con puntos suspensivos si no cabe), el total con su ayuda y, abajo, los botones del snippet `actions` (los botones van sueltos, sin envoltorio: se reparten en dos columnas; si dos no caben a su ancho, como en una columna de 280 del tablero, el pie las hace iguales y reduce a 16 el relleno lateral de cada botón) o, sin ellos, una línea de ayuda (`help`). No tiene control para expandir. Toda la tarjeta se toca o se activa con Enter o Espacio para abrir su detalle (`onopen`); sus botones actúan sin abrirlo. Con `current` (su detalle está abierto) lleva `aria-current="true"` y el contorno de acento.
+Una caja para un tema, con tres partes en el mismo orden, todas opcionales. En la cabecera van el título (`title`), una línea de detalle (`detail`) con el estado antes (`status`, con `<Badge plain …>`) y, al final, el botón de opciones (`options`). Debajo va el contenido, lo que el producto quiera (`t-card-body`, en 16). Al final van las acciones (`actions`): los botones van sueltos, sin envoltorio, y miden 40; uno ocupa todo el ancho y dos se reparten en columnas iguales. Sin acciones puede llevar una línea de ayuda (`help`). Mide lo que su contenido; con `fixed` siempre mide 252 (`t-card--fixed`).
+
+Con `href`, toda la tarjeta se toca para abrir su detalle, sin flecha ni texto de acción (`t-card--open`): es un solo enlace, con el título como nombre, y solo su botón de opciones se toca aparte. Una tarjeta tiene botones o abre su detalle, no las dos cosas: con `href` no se dibujan sus `actions`, y su contenido no lleva botones ni enlaces, que quedarían debajo del enlace. Si una tarjeta con botones también necesita su detalle, va en sus opciones.
+
+`summary`, `total`, `totalLabel` y `totalHelp` se quitan en v0.16.0 (van en el contenido), igual que `time` (usa `detail`) y `end` (usa `options`). Mientras tanto se ven igual, con el alto fijo de 252, y cada una avisa una vez en desarrollo.
 
 ### OverviewCard
 
@@ -1122,7 +1126,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--info`, `t-badge--success`, `t-badge--warning`, `t-badge--muted`, `t-badge--compact`, `t-badge--plain` |
 | Skeleton | `t-skel`, `t-skel--line` |
 | Meter | `t-meter`, `t-meters` |
-| Card | `t-card`, `t-card--anil`, `t-card--teja`, `t-card--encino`, `t-card--photo` |
+| Card | `t-card`, `t-card-body`, `t-card--open`, `t-card--anil`, `t-card--teja`, `t-card--encino`, `t-card--photo` |
 | Card with actions | `t-card--act`, `t-card-head`, `t-card-foot` |
 | Overview card | `t-card--overview`, `t-figs` |
 | Figures | `t-figs`, `t-figs-change` |

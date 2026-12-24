@@ -344,6 +344,11 @@ in bands; `--t-shift` its icon */
 .t-card{border-radius:var(--radius-block);background:var(--surface-alt);padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
 .t-card h4{margin:0;font:500 16px/24px var(--font-text)}
 .t-card p{margin:0;font:400 16px/24px var(--font-text);color:var(--text-muted)}
+/* The content of a card, between its head and its foot, in the color of the text; a paragraph with a class of its own keeps its color */
+.t-card-body{display:flex;flex-direction:column;gap:16px;min-width:0;font:400 16px/24px var(--font-text);color:var(--text)}
+.t-card-body>p:where(:not([class])){color:var(--text)}
+/* A content with nothing to show leaves no room */
+.t-card-body:empty{display:none}
 .t-row{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 16px;border-radius:var(--radius-card);background:var(--surface-alt);font:400 16px/24px var(--font-text)}
 /* A row of one line is 52, as a field or an option: the 12 above and below belong to its name, so a name of two lines keeps them
    and what it holds to the side, up to 52 high, does not make it taller */
@@ -752,11 +757,26 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-card-head{display:flex;align-items:flex-start;gap:12px}
 .t-card-head>div:first-child{flex:1;min-width:0;display:flex;flex-direction:column}
 .t-card--act .t-card-head h4{font:500 16px/24px var(--font-text)}
+/* A card that opens its detail is pressed whole, with no arrow or words that say so: the link of its title reaches over all of it, and only
+   its options are above the link */
+.t-card--open{position:relative;transition:background-color var(--motion-fast) var(--ease-out)}
+/* Held anywhere, it selects no text, as a row; WebKit does not pass it down, so it goes on all that is inside too */
+.t-card--open,.t-card--open *{-webkit-user-select:none;user-select:none}
+.t-card--open>.t-card-head h4>a{color:inherit;text-decoration:none;outline:0}
+.t-card--open>.t-card-head h4>a::after{content:"";position:absolute;inset:0;border-radius:var(--radius-block)}
+/* Every control of its options is raised by itself, alone or inside what wraps it. The wrapper is not raised, or an open menu would go under
+   the next card, and what is inside the menu, or the layer it opens, stays as it is */
+.t-card--open>.t-card-head>:not(:first-child):is(button,a,input,select,textarea,label,[role="button"],.t-iconbtn),.t-card--open>.t-card-head>:not(:first-child) :is(button,a,input,select,textarea,label,[role="button"],.t-iconbtn):not(:is(.t-menu-wrap,[role$="dialog"],label) *){position:relative;z-index:1}
+.t-card--open.is-hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){.t-card--open:has(>.t-card-head h4>a:hover){background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
+.t-card--open:has(>.t-card-head h4>a:active),.t-card--open.is-active{background-color:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
+.t-card--open:has(>.t-card-head h4>a:focus-visible:not([data-quiet])),.t-card--open.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
 /* Compact card: a set of fields that repeats, with its title inside; its fields go loose in it, never inside a group */
 .t-card--compact{padding:20px;gap:16px}
 :is(.t-card--compact,.t-card--overview) .t-card-head h4{font:500 16px/22px var(--font-text)}
 .t-card-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
-.t-card-head>.t-iconbtn,.t-card-head>div:not(:first-child)>.t-iconbtn{width:40px;height:40px;flex:none}
+/* The icon button of the options, alone or inside what wraps it, looks 40 and is touched in 44 */
+.t-card-head>.t-iconbtn,.t-card-head>:not(:first-child) .t-iconbtn:not(:is(.t-menu-wrap,[role$="dialog"]) *){position:relative;width:40px;height:40px;flex:none}
+.t-card-head>.t-iconbtn::before,.t-card-head>:not(:first-child) .t-iconbtn:not(:is(.t-menu-wrap,[role$="dialog"]) *)::before{content:"";position:absolute;inset:-2px}
 .t-card-head>.t-iconbtn{margin:0}
 .t-card-head>div:not(:first-child){flex:none;margin:-6px -10px 0 0}
 .t-card-head>.t-badge{margin-top:2px}
