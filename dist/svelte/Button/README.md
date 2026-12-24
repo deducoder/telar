@@ -32,3 +32,4 @@ Además acepta los atributos de `<button>`, menos `class`, `children`.
 | Archivo | Qué prueba |
 |---|---|
 | `tests/Button.svelte.test.ts` | las clases de cada variante, sus atributos, el estado de ocupado y el deshabilitado con su razón (jsdom) |
+| `tests/Button.browser.test.ts` | deshabilitado con su razón, lo que oye un lector de pantalla: su nombre, que no se puede usar y por qué, después de lo que el producto diga de él; al tocarlo no hace nada |
