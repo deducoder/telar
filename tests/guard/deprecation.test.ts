@@ -145,8 +145,8 @@ const WITH_A_PIECE: Record<string, string[]> = {
 	CardRow: ['t-cardrow', 't-cardrow--full', 't-cardrow--small', 't-card--feature']
 };
 
-/** The classes of the cards that leave, each alone: the tints, the compact card and the fixed one. */
-const CARDS = ['t-card--anil', 't-card--teja', 't-card--encino', 't-card--fixed'];
+/** The classes of the cards that leave, each alone: the tints, the compact card, the fixed one and where Deshacer goes over a removed card. */
+const CARDS = ['t-card--anil', 't-card--teja', 't-card--encino', 't-card--fixed', 't-removed-over'];
 
 describe('the classes that leave in v0.16.0', () => {
 	it('are all registered, each selling one alone, t-qrtile for QrCode and each one of a piece with it, and no other', () => {

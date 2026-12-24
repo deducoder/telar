@@ -121,6 +121,8 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-card--sell>.t-card-desc{margin:4px 12px 0}
 .t-cardgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .t-cardgrid>.t-card--sell>h4{min-height:0}
+.t-removed>:not(.t-removed-over){opacity:.4}
+.t-removed-over{position:absolute;inset:8px 8px auto;aspect-ratio:1;display:grid;place-items:center}
 :is(.t-cardgrid,.t-cardrow)>.t-card--sell>.t-card-desc{-webkit-line-clamp:2}
 :is(.t-cardgrid,.t-cardrow)>.t-card--sell>.t-card-foot-sell{margin-top:auto}
 :is(.t-cardgrid,.t-cardrow)>.t-card--sell>:is(h4,.t-card-desc):nth-last-child(2){margin-bottom:8px}

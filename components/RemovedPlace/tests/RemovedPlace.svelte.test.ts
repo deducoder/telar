@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 import RemovedPlace from '../RemovedPlace.svelte';
 
 let mounted: Record<string, unknown>[] = [];
@@ -137,5 +138,36 @@ describe('RemovedPlace', () => {
 			Element.prototype.matches = matches;
 			window.matchMedia = touch;
 		}
+	});
+});
+
+describe('the card shape of RemovedPlace, deprecated', () => {
+	let warn: ReturnType<typeof vi.spyOn>;
+	beforeEach(() => {
+		forgetDeprecations();
+		warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	});
+	afterEach(() => {
+		warn.mockRestore();
+		mode.development = true;
+	});
+
+	it('warns once in development that it is removed in v0.16.0, and draws the same', () => {
+		show({ shape: 'card' });
+		const place = show({ shape: 'card' });
+		expect(warn.mock.calls).toEqual([['RemovedPlace: `shape.card` is deprecated; it is removed in v0.16.0.']]);
+		expect([...place.classList]).toEqual(['t-card', 't-card--photo', 't-card--sell', 't-removed']);
+	});
+
+	it('does not warn of the shapes that stay', () => {
+		show();
+		show({ shape: 'line' });
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it('does not warn in production', () => {
+		mode.development = false;
+		show({ shape: 'card' });
+		expect(warn).not.toHaveBeenCalled();
 	});
 });

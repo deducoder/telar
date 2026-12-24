@@ -328,6 +328,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-card--compact`: usa `Card`, con el título en su cabecera (`title`) y los campos en su contenido; se quita en v0.16.0. Mientras tanto se ve igual.
 - `Card.fixed`: se quita en v0.16.0. Nada la reemplaza: si quieres tarjetas del mismo alto, ponlo en tu código. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `t-card--fixed`: se quita en v0.16.0, con el contorno de acento de la tarjeta abierta (`aria-current`), que solo ella dibuja. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `RemovedPlace.shape.card`: se quita en v0.16.0. Nada la reemplaza: el lugar de una tarjeta con foto es de tu código; `row` y `line` se quedan. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `t-removed-over`: se quita en v0.16.0; solo la usa el lugar de una tarjeta. Nada la reemplaza: copia su regla a tu código antes de subir. Mientras tanto se ve igual.
 
 ## v0.14.0
 
