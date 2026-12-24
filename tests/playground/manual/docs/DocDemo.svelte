@@ -64,12 +64,16 @@
 	});
 </script>
 
+{#snippet note()}<span class="t-help" data-caption>{caption}</span>{/snippet}
+
 <div class="demo" id="demo-{id}" data-demo={id}>
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (it only keeps the links of the example from leaving the page; the keys of a link reach it as a click) -->
 	<div class="stage" class:screen={screen !== undefined} class:flush style:height={screen === undefined ? undefined : `${screen}px`} data-stage bind:this={stage} onclick={stayInPlace}>
 		{#key turn}<Demo />{/key}
-		{#if caption}<span class="t-help" data-caption>{caption}</span>{/if}
+		{#if caption && screen === undefined}{@render note()}{/if}
 	</div>
+	<!-- A drawn screen cuts and covers what is in it: its caption goes under it -->
+	{#if caption && screen !== undefined}{@render note()}{/if}
 	<div class="bar" data-bar bind:this={bar}>
 		<button type="button" class="t-btn t-btn--text t-btn--small" aria-expanded={open} aria-controls="{uid}-code" onclick={() => (open = !open)}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={open ? CHEVRON_UP : CHEVRON_DOWN} /></svg>
@@ -156,7 +160,9 @@
 		border-radius: 0;
 		box-shadow: none;
 	}
-	.stage.flush > [data-caption] {
+	/* A strip from edge to edge at the foot of what reaches the edges: a frame the example draws itself, or a drawn screen */
+	.stage.flush > [data-caption],
+	.demo > [data-caption] {
 		max-width: none;
 		align-self: stretch;
 		padding: 12px 16px;
