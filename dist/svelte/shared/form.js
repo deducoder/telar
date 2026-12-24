@@ -62,3 +62,7 @@ export function isWriting(field) {
 export function firstWrong(field) {
     return [...(field.form?.elements ?? [field])].find((one) => one.willValidate && !one.validity.valid) === field;
 }
+/** The first field of a form that the product marked with an error, as it does when the server rejects a save. */
+export function rejectedField(form) {
+    return form?.querySelector('[aria-invalid="true"],.t-input.is-error') ?? null;
+}

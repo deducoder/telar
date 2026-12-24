@@ -65,6 +65,7 @@ No son API pública.
 - `shared/content-change`: saca lo anterior hacia un lado y trae lo nuevo desde el otro
 - `shared/motion`: lee las duraciones y los tokens de movimiento
 - `shared/focusable`: lo que se alcanza con el teclado dentro de la capa
+- `shared/form`: encuentra el primer campo que el producto marcó con un error
 
 ## Tests
 
