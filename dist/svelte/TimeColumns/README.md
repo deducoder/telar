@@ -1,0 +1,25 @@
+# TimeColumns
+
+Base de los campos de hora: dos columnas, hora y minuto, donde lo que queda en la banda del centro es lo elegido. La usa `TimePicker`; el producto usa esa pieza y no esta.
+
+## Props
+
+| Prop | Tipo | Por omisión | |
+|---|---|---|---|
+| `value` | `string \| null` | | la hora elegida, `HH:MM`; sin ella las columnas están en la hora actual y nada está elegido |
+| `step` | `number` | obligatorio | cada cuántos minutos se puede elegir |
+| `hourCycle` | `12 \| 24` | obligatorio | con 12, la hora lleva su am o pm |
+| `hourLabel` | `string` | obligatorio | el nombre de la columna de la hora |
+| `minuteLabel` | `string` | obligatorio | el nombre de la columna de los minutos |
+
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/times`: lee, escribe y limita una hora
+
+## Tests
+
+| Archivo | Qué prueba |
+|---|---|
+| `tests/TimeColumns.svelte.test.ts` | lo que oye un lector de pantalla y qué horas y minutos se ofrecen (jsdom) |
+| `tests/TimeColumns.browser.test.ts` | las cinco filas de cada columna y sus medidas |

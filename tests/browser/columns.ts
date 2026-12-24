@@ -1,0 +1,37 @@
+import type { FixturePage } from './harness';
+
+export const hour = '.t-times-col:nth-child(1) .t-times-list';
+export const minute = '.t-times-col:nth-child(2) .t-times-list';
+
+/** The rows a person sees in a column, from the first to the last: an empty place is an empty text. */
+export const rows = (page: FixturePage, column: string): Promise<string[]> =>
+	page.raw.locator(column).evaluate((list) => {
+		const { x, y, width } = list.getBoundingClientRect();
+		return [0, 1, 2, 3, 4].map((row) => {
+			const at = document.elementFromPoint(x + width / 2, y + 44 * row + 22)!;
+			return at.matches('.t-times-rows > *') ? at.textContent!.trim() : '';
+		});
+	});
+
+/** What the band has in the two columns, once they are still and in a whole row. */
+export async function chosen(page: FixturePage): Promise<string> {
+	await page.raw.waitForFunction(
+		() =>
+			new Promise((done) => {
+				const lists = [...document.querySelectorAll('.t-times-list')];
+				const read = () => lists.map((one) => one.scrollTop).join();
+				const before = read();
+				// More than the wait after which the columns go back to their middle
+				setTimeout(() => done(before === read() && lists.every((one) => Math.abs(one.scrollTop - Math.round(one.scrollTop / 44) * 44) < 1)), 250);
+			}),
+		undefined,
+		{ polling: 50 }
+	);
+	return `${(await rows(page, hour))[2]}:${(await rows(page, minute))[2]}`;
+}
+
+/** The middle of a row of a column, from -2 over the band to 2 under it. */
+export async function middle(page: FixturePage, column: string, row = 0) {
+	const { left, width, top } = await page.rect(column);
+	return { x: left + width / 2, y: top + 110 + row * 44 };
+}

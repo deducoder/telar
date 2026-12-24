@@ -5,16 +5,16 @@
    Hover and pressed are not tokens: they come from the Interaction states rule (color-mix toward --state-to). */
 
 /* ---- Root: surface, text and color scheme of each theme ---- */
-.telar{background:var(--surface);color:var(--text);color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none}
+.telar{background:var(--surface);color:var(--text);color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none;--t-band-blend:lighten}
 /* The body of a document that is Telar has no margin; with no weight, so the margin a product gives its body wins */
 :where(html.telar>body,body.telar){margin:0}
-.telar[data-theme="dark"]{color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line)}
-.telar[data-theme="light"]{color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none}
+.telar[data-theme="dark"]{color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line);--t-band-blend:darken}
+.telar[data-theme="light"]{color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none;--t-band-blend:lighten}
 /* Without a data-theme of its own, the color scheme follows the same places as the colors of tokens.css: the nearest ancestor with a mode, else the system.
-   With it go the values that change in dark apart from the tokens: the outline of the QR tile (light only), the outline of dialog and sheets (dark only) and the lift of the primary at the bottom of a flow */
-[data-theme="dark"] .telar:not([data-theme]){color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line)}
-@media (prefers-color-scheme:dark){.telar:not([data-theme]):not([data-theme] *){color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line)}}
-[data-theme="dark"] [data-theme="light"] .telar:not([data-theme]){color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none}
+   With it go the values that change in dark apart from the tokens: the outline of the QR tile (light only), the outline of dialog and sheets (dark only), how the band of a time paints its numbers and the lift of the primary at the bottom of a flow */
+[data-theme="dark"] .telar:not([data-theme]){color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line);--t-band-blend:darken}
+@media (prefers-color-scheme:dark){.telar:not([data-theme]):not([data-theme] *){color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line);--t-band-blend:darken}}
+[data-theme="dark"] [data-theme="light"] .telar:not([data-theme]){color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none;--t-band-blend:lighten}
 :where(.telar,.telar *,.telar *::before,.telar *::after){box-sizing:border-box}
 /* A box that scrolls draws a thin bar in the tones of its theme, not the grey one of the browser with its arrows. With no weight, so a row
    that hides its bar (pills, cards in a row) keeps it hidden. The width is not inherited: it goes on every box */
@@ -1685,6 +1685,17 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-picker-native{position:absolute;inset:0;opacity:0;pointer-events:none}
 /* A field of a time: its box is as wide as such a short thing asks, and what it says over and under it uses all the room */
 .t-time{position:relative;max-width:176px;outline:none}
+/* The panel of a time: two columns that slide with the scroll of the device, with five rows of 44 and the third one in a band that stays
+   still. The band paints the number under it, by a mix of colors, as it comes in, and a mask makes the others lighter as they go
+   away: nothing is behind a finger that slides */
+.t-times{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));box-sizing:border-box;padding:8px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface-raised);box-shadow:var(--elevation);color:var(--text);overflow:hidden}
+.t-times::before,.t-times::after{content:"";position:absolute;left:8px;right:8px;top:128px;height:44px;border-radius:var(--radius-photo);background:var(--accent-tint);pointer-events:none}
+.t-times::after{background:var(--accent);mix-blend-mode:var(--t-band-blend)}
+.t-times-col{position:relative;min-width:0}
+.t-times-col>span{display:block;text-align:center;font:400 13px/32px var(--font-text);color:var(--text-muted)}
+.t-times-list{box-sizing:border-box;height:220px;padding:88px 0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;outline:none;-webkit-user-select:none;user-select:none;--dim:rgb(0 0 0 / .55);-webkit-mask:linear-gradient(var(--dim),#000 88px,#000 132px,var(--dim));mask:linear-gradient(var(--dim),#000 88px,#000 132px,var(--dim))}
+.t-times-list::-webkit-scrollbar{display:none}
+.t-times-rows>*{height:44px;scroll-snap-align:center;text-align:center;font:400 16px/44px var(--font-text);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
 /* Calendar: a panel over the content with its month, which always measures the same: 44 of its head and the 316 of its six weeks.
    The day is touched in all its place, and what is drawn inside is a circle of 40 */
 .t-cal{box-sizing:border-box;width:min(340px,calc(100vw - 32px));padding:8px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface-raised);box-shadow:var(--elevation);color:var(--text);overflow:hidden}

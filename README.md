@@ -446,6 +446,14 @@ import Calendar from "telar/components/Calendar.svelte";
 
 Base de `DatePicker` y de las piezas que piden una fecha: dibuja el mes, que empieza en lunes y siempre tiene seis semanas, en el idioma de `locale`, y desde su título, que un lector de pantalla oye con `yearsLabel`, llega a otro año. `prevLabel` y `nextLabel` nombran sus flechas. El producto usa esas piezas, no esta.
 
+### TimeColumns
+
+```js
+import TimeColumns from "telar/components/TimeColumns.svelte";
+```
+
+Base de `TimePicker` y de las piezas que piden una hora: dibuja las dos columnas, hora y minuto, cada `step` minutos y en 12 o en 24 horas (`hourCycle`). `hourLabel` y `minuteLabel` son sus nombres. El producto usa esas piezas, no esta.
+
 ### CommandPalette
 
 ```js

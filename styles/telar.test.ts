@@ -78,9 +78,9 @@ describe('telar.css pieces from the canvas', () => {
 
 	// The tests of behavior run in one theme, so what dark draws apart from its tokens is checked here, rule by rule: it is set
 	// in each of the four places of a mode, beside the color scheme, and the pieces read it from there
-	it('draws in dark apart from the tokens only its color scheme, the QR tile without its outline and the outlines of dialog and sheets', () => {
-		const light = 'color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none}';
-		const dark = 'color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line)}';
+	it('draws in dark apart from the tokens only its color scheme, the QR tile without its outline, the outlines of dialog and sheets and how the band of a time paints its numbers', () => {
+		const light = 'color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none;--t-band-blend:lighten}';
+		const dark = 'color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line);--t-band-blend:darken}';
 		expect(css).toContain(`.telar{background:var(--surface);color:var(--text);${light}`);
 		expect(css).toContain(`.telar[data-theme="dark"]{${dark}`);
 		expect(css).toContain(`.telar[data-theme="light"]{${light}`);
@@ -88,6 +88,7 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain(`@media (prefers-color-scheme:dark){.telar:not([data-theme]):not([data-theme] *){${dark}}`);
 		expect(css).toContain(`[data-theme="dark"] [data-theme="light"] .telar:not([data-theme]){${light}`);
 		expect(css.match(/\.telar\[data-theme="dark"\][^{]*\{[^}]*\}/g)).toEqual([`.telar[data-theme="dark"]{${dark}`]);
+		expect(css).toContain('.t-times::after{background:var(--accent);mix-blend-mode:var(--t-band-blend)}');
 		expect(css).toContain('.t-qrtile{box-shadow:var(--t-qr-outline)}');
 		expect(css).toContain('.t-dialog{box-shadow:var(--t-dark-outline)}');
 		expect(css).toContain('@media (min-width:1024px){:is(.t-sheet,.t-actsheet){box-shadow:var(--t-dark-outline)}}');
