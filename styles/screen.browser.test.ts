@@ -101,6 +101,67 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		for (const [name, bare] of [['over the tabs', ''], ['of a screen with no tabs', 'yes']] as const) {
+			it(`stops the last element 24 above the tracker that the summary bar ${name} carries, whole and within reach of the finger`, async () => {
+				for (const width of [390, 1024]) {
+					const page = await openFixture('TabScreenFixture', { ...phone, width, theme, props: { lines: '30', summary: 'yes', over: 'yes', bare } });
+					try {
+						await toEnd(page);
+						const last = await page.rect('#list > :last-child');
+						const tracker = await page.rect('.t-tracker');
+						const bar = await page.rect('.t-sumbar');
+						expect(Math.round(tracker.top - last.bottom)).toBe(24);
+						expect(Math.round(bar.top - tracker.bottom)).toBe(8);
+						expect(Math.round(844 - bar.bottom)).toBe(bare ? 24 : 104);
+						expect(
+							await page.evaluate(() => {
+								const row = document.querySelector('#list > :last-child')!;
+								const { left, top, width, height } = row.getBoundingClientRect();
+								return row.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+							})
+						).toBe(true);
+					} finally {
+						await page.close();
+					}
+				}
+			});
+		}
+
+		it('keeps the room of the summary bar alone when what goes before it is hidden, for the content and for the focus', async () => {
+			for (const bare of ['', 'yes']) {
+				const read = async (over: string) => {
+					const page = await openFixture('TabScreenFixture', { ...phone, theme, props: { lines: '30', summary: 'yes', over, bare } });
+					try {
+						await toEnd(page);
+						const last = await page.rect('#list > :last-child');
+						const bar = await page.rect('.t-sumbar');
+						return { clear: Math.round(bar.top - last.bottom), focus: (await page.style('html', ['scrollPaddingBottom'])).scrollPaddingBottom };
+					} finally {
+						await page.close();
+					}
+				};
+				const hidden = await read('hidden');
+				expect(hidden).toEqual(await read(''));
+				expect(hidden.clear).toBe(24);
+			}
+		});
+
+		it('does not draw a tracker that is hidden, and the last element stops 24 above the bar as with the bar alone', async () => {
+			for (const bare of ['', 'yes']) {
+				const page = await openFixture('TabScreenFixture', { ...phone, theme, props: { lines: '30', summary: 'yes', over: 'hidden-tracker', bare } });
+				try {
+					await toEnd(page);
+					const tracker = await page.rect('.t-tracker');
+					const last = await page.rect('#list > :last-child');
+					const bar = await page.rect('.t-sumbar');
+					expect([tracker.width, tracker.height]).toEqual([0, 0]);
+					expect(Math.round(bar.top - last.bottom)).toBe(24);
+				} finally {
+					await page.close();
+				}
+			}
+		});
+
 		it('covers nothing and adds no scroll when a single thing does not fill the height', async () => {
 			const page = await openFixture('TabScreenFixture', { ...phone, theme, props: { short: 'yes' } });
 			try {
