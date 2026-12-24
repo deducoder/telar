@@ -169,6 +169,23 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it.each([390, 320])('breaks a word wider than the card inside it at %i when a dot follows it', async (width) => {
+			const page = await openFixture('CardStatusFixture', { theme, width, height: 900, props: { long: '1' } });
+			try {
+				const found = await page.raw.evaluate(() => {
+					const rest = document.querySelector('#word .t-card-head > div > span > span:last-child')!;
+					const range = document.createRange();
+					range.selectNodeContents(rest);
+					const column = rest.closest('.t-card-head > div')!.getBoundingClientRect();
+					// How far what is read passes its column
+					return { past: Math.max(0, Math.round(Math.max(...[...range.getClientRects()].map((one) => one.right)) - column.right)), read: rest.textContent };
+				});
+				expect(found).toEqual({ past: 0, read: 'Supercalifragilisticoespialidosoextraordinariamentelargo · 10:41' });
+			} finally {
+				await page.close();
+			}
+		});
+
 		it.each([390, 320])('puts the date below the status at %i, with no line that starts with a dot', async (width) => {
 			const page = await openFixture('CardStatusFixture', { theme, width, height: 900, props: { long: '1' } });
 			try {

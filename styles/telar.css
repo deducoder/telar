@@ -927,7 +927,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-sheet-sub>.t-sheet-sub-sep:not(:first-child){font-size:0}
 .t-sheet-sub>.t-sheet-sub-sep:not(:first-child)::after{content:"\200B\20";vertical-align:top;white-space:normal;font-size:13px;word-spacing:10px;background:radial-gradient(circle at 8.2px 50%,currentColor .7px,transparent 1.1px) no-repeat}
 .t-sheet-sub>.t-sheet-sub-sep+span{display:inline-block}
-/* A word of the rest and the dot after it, written together, are never parted */
+/* A word of the rest and the dot after it stay together while they fit a line; wider than the card, they break inside it */
 .t-sheet-sub>.t-sheet-sub-sep+span>span{white-space:nowrap}
 .t-sheet-sub>.t-sheet-sub-sep:first-child{display:none}
 /* A detail sheet frames its content with the same space above and below it: 24 under the head, as the action sheet, and 24 before its decisions */
@@ -1034,8 +1034,8 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-card-head>div>span>.t-card-sub-sep:not(:first-child){font-size:0}
 .t-card-head>div>span>.t-card-sub-sep:not(:first-child)::after{content:"\200B\20";vertical-align:top;white-space:normal;font-size:13px;word-spacing:10px;background:radial-gradient(circle at 8.2px 50%,currentColor .7px,transparent 1.1px) no-repeat}
 .t-card-head>div>span>.t-card-sub-sep+span{display:inline-block}
-/* A word of the rest and the dot after it, written together, are never parted */
-.t-card-head>div>span>.t-card-sub-sep+span>span{white-space:nowrap}
+/* A word of the rest and the dot after it stay together while they fit a line; wider than the card, they break inside it */
+.t-card-head>div>span>.t-card-sub-sep+span>span{display:inline-block}
 .t-card-head>div>span>.t-card-sub-sep:first-child{display:none}
 /* A status with fill, at the end of the head, is for a short text: a longer one keeps its line and its shape and is cut, and the
    title keeps at least 128, or, in a card too narrow for that, what leaves the status 44. It is a block so that its text can be cut, with its symbol floated where the badge has it */
