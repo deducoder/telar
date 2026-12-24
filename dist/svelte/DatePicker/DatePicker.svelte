@@ -7,9 +7,8 @@
 	import { flushSync, untrack } from 'svelte';
 	import '../shared/hold.js';
 	import { anchored } from '../shared/anchored.svelte';
+	import { answers } from '../shared/answers.svelte';
 	import { LAST, readDay, writer } from '../shared/dates';
-	import { firstWrong, isWriting, onForm, onTry } from '../shared/form';
-	import { onLeft } from '../shared/leave';
 	import { ownPanel } from '../shared/own-panel.svelte';
 	import Calendar from '../Calendar/Calendar.svelte';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
@@ -152,18 +151,10 @@
 			// A press on the name of the field leaves the focus nowhere until its click, which closes the calendar
 			if (open && document.activeElement === document.body) return;
 			if (open) place.close(false);
-			leaving?.left();
+			answer.left();
 		});
 	}
 
-	/** The field was left, or its form was sent. */
-	let left = $state(false);
-	/** It was off at that moment, also for the group it is in: nobody could correct its day. */
-	let off = $state(false);
-	function check() {
-		left = true;
-		off = !!input?.matches(':disabled');
-	}
 	const problem = $derived.by((): 'min' | 'max' | undefined => {
 		// What nobody can change does not keep the form either
 		if (disabled || !day) return undefined;
@@ -171,59 +162,26 @@
 		if (first && day < first) return 'min';
 		return last && day > last ? 'max' : undefined;
 	});
-	/** What the browser says of a required day that is missing: its bubble would point to a field that is not seen. */
-	let missing = $state<string>();
-	const said = $derived(submitted || (left && !off) ? problem : undefined);
-	const wrong = $derived(said ? invalidText?.(said) || true : left || submitted ? error || (day ? undefined : missing) : undefined);
-
-	// Its form is not sent with a day it cannot take
-	$effect(() => {
-		if (!input || !problem) return;
-		const refused = input;
-		refused.setCustomValidity(invalidText?.(problem) || refusedText);
-		return () => refused.setCustomValidity('');
+	const answer = answers({
+		get input() {
+			return input;
+		},
+		get control() {
+			return own ? button : input;
+		},
+		get empty() {
+			return !day;
+		},
+		get submitted() {
+			return submitted;
+		},
+		get error() {
+			return error;
+		},
+		get problem() {
+			return problem && { said: invalidText?.(problem), refused: invalidText?.(problem) || refusedText };
+		}
 	});
-
-	let tries: ReturnType<typeof onTry> | undefined;
-	$effect(() => {
-		if (!input) return;
-		const mine = (tries = onTry(input, () => {}));
-		return () => mine.stop();
-	});
-
-	/** Its form cannot be sent for this field: it says why in its place, as Field does. The product can also be only asking, while the person writes in another one. */
-	function refuse(event: Event) {
-		if (!input) return;
-		const tried = !!tries?.now();
-		const writing = isWriting(input);
-		if (tried || !writing || !input.matches(':focus')) check();
-		// The field of the device says on its own that it is empty
-		if (!problem && !own) return;
-		event.preventDefault();
-		if (writing && !tried) return;
-		if (!problem) missing = input.validationMessage;
-		const go = () => input && firstWrong(input) && (own ? button : input)?.focus();
-		go();
-		// The browser goes afterwards to the first field that did not stop its bubble, even if it comes later
-		setTimeout(go);
-	}
-
-	/** Leaving the field says what is wrong, once nobody is pressing. */
-	let leaving: ReturnType<typeof onLeft> | undefined;
-	$effect(() => {
-		const control = own ? button : input;
-		if (!control) return;
-		const mine = (leaving = onLeft(control, check));
-		return () => mine.stop();
-	});
-
-	/** Nobody has touched it yet. */
-	function fresh() {
-		leaving?.forget();
-		left = false;
-		missing = undefined;
-	}
-	$effect(() => onForm(input, { sent: check, reset: fresh }));
 
 	/** The last day this field gave: any other one was put by the product. */
 	let picked = untrack(() => value);
@@ -236,12 +194,12 @@
 	$effect.pre(() => {
 		if (value === picked) return;
 		picked = value;
-		if (!value) fresh();
+		if (!value) answer.fresh();
 	});
 </script>
 
-<FieldFrame {label} for={id} {optional} {help} error={wrong}>
-	{#snippet children({ answer, labelledby, describedby })}
+<FieldFrame {label} for={id} {optional} {help} error={answer.wrong}>
+	{#snippet children({ answer: said, labelledby, describedby })}
 		<!-- It takes the focus of a press that lands on no button, and in Safari of any press, so it stays inside -->
 		<!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex -->
 		<div bind:this={wrap} style="position:relative;outline:none" tabindex={own ? -1 : undefined} onkeydown={place.onescape} onfocusout={away}>
@@ -252,7 +210,7 @@
 				<input
 					bind:this={input}
 					id={own ? undefined : id}
-					class={['t-input', own && 't-date-native', answer === 'error' && !own && 'is-error']}
+					class={['t-input', own && 't-date-native', said === 'error' && !own && 'is-error']}
 					type="date"
 					{name}
 					{form}
@@ -264,16 +222,16 @@
 					tabindex={own ? -1 : undefined}
 					inert={own}
 					aria-hidden={own ? 'true' : undefined}
-					aria-invalid={answer === 'error' ? 'true' : undefined}
+					aria-invalid={said === 'error' ? 'true' : undefined}
 					aria-describedby={own ? undefined : describedby}
-					oninvalid={refuse}
+					oninvalid={answer.refuse}
 				/>
 				{#if own}
 					<button
 						bind:this={button}
 						type="button"
 						{id}
-						class={['t-input t-date', !day && 'is-empty', answer === 'error' && 'is-error']}
+						class={['t-input t-date', !day && 'is-empty', said === 'error' && 'is-error']}
 						{disabled}
 						aria-haspopup="dialog"
 						aria-expanded={open}
