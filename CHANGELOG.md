@@ -49,6 +49,9 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Meter`: cuánto hay (`value`) de un total (`max`), con su nombre (`label`) y su valor como se lee (`valueLabel`). Es el dibujo de `t-meter`, sin cambios, y un lector de pantalla lo oye como un medidor. Lleno es un límite: no cambia de color.
 - `Progress`: algo que avanza hacia un final (`value`, `max`), con su nombre (`label`) y su valor como se lee (`valueLabel`). El tono y el símbolo los pone Telar: azul mientras avanza, verde al terminar y rojo con `error`, que dice qué falló y deja la barra donde iba. Sin `value` no se sabe cuánto falta, y la barra pasa una y otra vez hasta que lo hay.
 - `Pagination`: recorre una lista larga por páginas. Recibe la que está abierta (`page`), cuántas hay (`pages`) y la dirección de cada una (`href`): cada número es un enlace, así que se puede compartir y funciona sin JavaScript. Con una sola página no se dibuja, y donde los números no caben, como en un teléfono, quedan las flechas y la cuenta. Todos sus textos los pone el producto.
+- `t-crumbs` y `t-crumbs-sep`: la ruta de una página, con sus niveles en una línea separados por «/». Si no cabe, solo se corta la página actual. Sale desde 1024: en un teléfono la cabecera ya trae su flecha para regresar.
+- `Breadcrumbs`: en qué parte del producto está una página, con un enlace a cada nivel de arriba. Recibe todos los niveles (`items`) y muestra los últimos cuatro, contando la página actual. `label` es el nombre de la navegación para un lector de pantalla.
+- `OnThisPage` con `breadcrumbs` y `breadcrumbsLabel`: la barra dice la ruta de la página con un enlace a cada nivel de arriba, desde 1024. En un teléfono la dice como texto, igual que antes.
 
 ### Changed
 
@@ -288,6 +291,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Card.totalHelp`: usa `children`, junto con el total; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `Card.time`: usa `detail`; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `Card.end`: usa `options`, o `status` si llevaba una insignia de estado; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `OnThisPage.where`: usa `breadcrumbs`, los niveles de la página con su nombre y su enlace, y `breadcrumbsLabel`; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
 
 ## v0.14.0
 

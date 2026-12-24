@@ -255,6 +255,7 @@ export const motionFamilies: MotionFamily[] = [
 			{ name: 'Enlace', piece: 't-link', moments: ['Toque'] },
 			{ name: 'Páginas de una lista', piece: 'Pagination', moments: ['Toque'], note: 'Sus números cambian de lugar de una página a otra, así que ninguna marca viaja entre ellos.' },
 			{ name: 'Interruptor', piece: 't-switch', moments: ['Toque'] },
+			{ name: 'Ruta de la página', piece: 'Breadcrumbs', moments: ['Toque'], note: 'Al cambiar de nivel va en dos tiempos: primero se desvanece lo que sale y después la ruta se desliza a su lugar con lo nuevo.' },
 			{ name: 'Cambio de modo', piece: 'Theme', moments: ['Toque'], note: 'El ícono del botón sigue el patrón Entrada y salida de una acción, y la página se desvanece en 90 ms, como en el cambio de pestaña.' },
 			{ name: 'Quitar deslizando', piece: 'SwipeRemove', moments: ['Toque', 'Arrastre'] },
 			{ name: 'Ordenar', piece: 'Sortable', moments: ['Toque', 'Arrastre'] },

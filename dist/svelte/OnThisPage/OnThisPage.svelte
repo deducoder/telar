@@ -11,8 +11,10 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import { tick } from 'svelte';
+	import Breadcrumbs, { shownLevels, type Breadcrumb } from '../Breadcrumbs/Breadcrumbs.svelte';
 	import Sheet from '../Sheet/Sheet.svelte';
 	import { layerIsOpen } from '../Layer/Layer.svelte';
+	import { deprecated, warnOnce } from '../shared/deprecated';
 	import { TOLERANCE, visibleIndex } from './on-this-page';
 
 	interface Props {
@@ -27,7 +29,11 @@
 		progress?: boolean;
 		/** A phone: a row of pills that stays at the top of the page, marks the section on screen and takes the page to the one tapped. A section inside another one has no pill of its own. */
 		pills?: boolean;
-		/** The crumbs of the page ("Foundations / Radius"): the bar says them before the position once the title of the page has gone under the top bar. */
+		/** Every level of the product down to this page, which is the last one: the bar says them before the position once the title of the page has gone under the top bar, as links from 1024 and as text on a phone. */
+		breadcrumbs?: Breadcrumb[];
+		/** The name of that route for a screen reader: "Dónde estás". It goes with `breadcrumbs`. */
+		breadcrumbsLabel?: string;
+		/** Deprecated: use `breadcrumbs`. The crumbs of the page as one text ("Foundations / Radius"). */
 		where?: string;
 		/** The `id` of the title of the page, whose leaving brings the crumbs. */
 		title?: string;
@@ -39,7 +45,14 @@
 		current?: string;
 	}
 
-	let { sections, label, closeLabel, compact = false, progress = false, where, title, pills = false, position, address = true, current = $bindable() }: Props = $props();
+	let { sections, label, closeLabel, compact = false, progress = false, breadcrumbs, breadcrumbsLabel, where, title, pills = false, position, address = true, current = $bindable() }: Props = $props();
+
+	$effect.pre(() => {
+		if (where !== undefined) deprecated({ component: 'OnThisPage', name: 'where', replacement: 'breadcrumbs', removedIn: '0.16.0' });
+		if (breadcrumbs?.length && !breadcrumbsLabel) warnOnce('OnThisPage', '`breadcrumbs` needs `breadcrumbsLabel`, the name of the route for a screen reader.');
+	});
+	/** The route as text: what a phone says. */
+	const said = $derived(breadcrumbs?.length ? shownLevels(breadcrumbs).map((one) => one.label).join(' / ') : where);
 
 	const LIST = 'M120-200v-80h720v80H120Zm0-240v-80h720v80H120Zm0-240v-80h720v80H120Z';
 	const CHEVRON = 'M480-345 240-585l56-56 184 184 184-184 56 56-240 240Z';
@@ -107,7 +120,7 @@
 	let away = $state(false);
 	function measureTitle(box: HTMLElement | undefined) {
 		// Only the bar with crumbs says anything about the title: nothing else measures it
-		const head = progress && where && title ? target(title) : null;
+		const head = progress && said && title ? target(title) : null;
 		if (!head || !bar) return void (away = false);
 		// What covers the top is where the bar sticks: the `top` of the first of it or its wrappers that sticks
 		let covered = 0;
@@ -231,7 +244,16 @@
 
 <!-- The section on screen and where it is: its crumbs once the title of the page has gone, and its position -->
 {#snippet name()}
-	<span><b>{marked.title}</b><small>{#if where && away}<span>{where}{' · '}</span>{/if}{position?.(at + 1, sections.length)}</small></span>
+	{#snippet place()}<small>{#if said && away}<span>{said}{' · '}</span>{/if}{position?.(at + 1, sections.length)}</small>{/snippet}
+	{#if breadcrumbs?.length}
+		<div>
+			<b>{marked.title}</b>
+			<!-- The levels are links on a wide screen and text on a phone: telar.css shows only one of them, to a screen reader too -->
+			<div class="t-tocbar-where">{#if away}<Breadcrumbs items={breadcrumbs} label={breadcrumbsLabel!} internalStill />{/if}{@render place()}</div>
+		</div>
+	{:else}
+		<span><b>{marked.title}</b>{@render place()}</span>
+	{/if}
 {/snippet}
 
 {#if pills}
@@ -247,7 +269,7 @@
 	{#if sections.length > 1}
 		<nav class="t-tocbar" aria-label={label} bind:this={bar}>
 			<div class="t-tocbar-line">
-				<!-- The bar only says where the page is: the rail or the row are where a section is chosen -->
+				<!-- The bar only says where the page is and leads to the levels over it: the rail or the row are where a section is chosen -->
 				<div class="t-tocbar-name">{@render name()}</div>
 			</div>
 			<div class="t-tocbar-segs" aria-hidden="true">
