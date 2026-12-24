@@ -661,6 +661,8 @@ a.t-row,.t-row>span:not([class]),.t-row>.t-row-open,.t-dl-row>span:not([class]){
 /* The name is the one that gives way: the value beside it keeps its longest word, up to 40% of the row, and a word wider than
    what it gets breaks inside it. Its width only caps that floor: it still starts from what its text takes */
 .t-dl-row>span:not([class])~.v{flex-basis:max-content;width:40%;min-width:auto;overflow-wrap:break-word}
+/* The name keeps its longest word too, in what the value and the arrow leave it, so a short one stays whole beside a long value */
+.t-dl-row>span:not([class]):has(~.v){flex-basis:max-content;width:calc(60% - 56px);min-width:auto;overflow-wrap:break-word}
 .t-line{display:flex;align-items:center;gap:16px;min-height:52px;font:400 16px/24px var(--font-text);color:var(--text)}
 /* A long word, as an address, breaks inside its line, also in its second line and its error: it does not push the control out */
 .t-line>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}

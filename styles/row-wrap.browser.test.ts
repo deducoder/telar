@@ -319,20 +319,20 @@ for (const theme of behaviorThemes) {
 }
 
 for (const theme of behaviorThemes) {
-	describe(`a value wider than its data row (${theme})`, () => {
-		// A value is not parted: what it is wider than is out of the rows' rule. These are the widths it and its name had before it
-		it.each([
-			{ width: 390, name: 29, value: 245 },
-			{ width: 320, name: 21, value: 183 }
-		])('still gives way beside the name at $width', async ({ width, name, value }) => {
-			const page = await openFixture('RowWrapFixture', { theme, width, height: 4000, props: { long: '1' } });
+	describe(`a short name beside a value too long for the row (${theme})`, () => {
+		it.each([390, 320])('stays whole at %i, and it is the value that breaks', async (width) => {
+			const page = await openFixture('RowWrapFixture', { theme, width, height: 5000, props: { long: '1' } });
 			try {
-				const found = await page.raw.evaluate(() => {
-					const [name, value] = [...document.querySelectorAll('#value .t-dl-row > span')].map((one) => one.getBoundingClientRect().width);
-					return { name, value };
-				});
-				expect(Math.abs(found.name - name), `name ${found.name}`).toBeLessThanOrEqual(1);
-				expect(Math.abs(found.value - value), `value ${found.value}`).toBeLessThanOrEqual(1);
+				const lines = await page.raw.evaluate(() =>
+					['value', 'value-bare', 'value-two', 'value-two-bare'].map((id) => {
+						const name = document.querySelector(`#${id} .t-dl-row > span`)!;
+						const word = name.querySelector('b') ?? name;
+						const text = document.createRange();
+						text.selectNodeContents(word);
+						return `${id} ${text.getClientRects().length}`;
+					})
+				);
+				expect(lines).toEqual(['value 1', 'value-bare 1', 'value-two 1', 'value-two-bare 1']);
 			} finally {
 				await page.close();
 			}
