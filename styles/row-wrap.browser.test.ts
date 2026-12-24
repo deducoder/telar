@@ -81,3 +81,49 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+/**
+ * What of each case passes its row or its field, or goes under what is beside it, and how wide the page is with only these cases on it.
+ * A case is named by the id of its host. A text ends where it paints, or at the box that cuts it.
+ */
+const out = (ids: string[]) => {
+	for (const one of document.querySelectorAll<HTMLElement>('.telar > div')) one.hidden = !ids.includes(one.id);
+	const past = ids.flatMap((id) => {
+		const host = document.querySelector(`#${id}`)!.firstElementChild!;
+		const edge = host.getBoundingClientRect().right;
+		const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+		const range = document.createRange();
+		const found: string[] = [];
+		for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+			range.selectNodeContents(node);
+			let cut = Infinity;
+			for (let at = node.parentElement!; at !== host.parentElement; at = at.parentElement!) {
+				if (getComputedStyle(at).overflowX !== 'visible') cut = Math.min(cut, at.getBoundingClientRect().right);
+			}
+			// The text of a row ends before what follows it at its side
+			const column = node.parentElement!.closest('.t-row > span, .t-dl-row > span, .t-line > span, .t-row-open, .t-label');
+			const limit = column ? column.getBoundingClientRect().right : edge;
+			for (const line of range.getClientRects()) if (Math.min(line.right, cut) > limit + 0.5) found.push(`${id} ${node.data.slice(0, 16)} +${Math.round(line.right - limit)}`);
+		}
+		for (const part of host.querySelectorAll('span, button, input, .t-ico')) if (part.getBoundingClientRect().right > edge + 0.5) found.push(`${id} ${part.tagName}`);
+		return found;
+	});
+	return { past, page: document.documentElement.scrollWidth };
+};
+
+const long = async (width: number, theme: string, ids: string[]) => {
+	const page = await openFixture('RowWrapFixture', { theme, width, height: 3000, props: { long: '1' } });
+	try {
+		return await page.raw.evaluate(out, ids);
+	} finally {
+		await page.close();
+	}
+};
+
+for (const theme of behaviorThemes) {
+	describe(`a word wider than what holds it (${theme})`, () => {
+		it.each([390, 320])('breaks inside its row or its data row at %i, in the name and in the second line', async (width) => {
+			expect(await long(width, theme, ['one', 'two', 'text', 'photo', 'open', 'dl', 'dl-two'])).toEqual({ past: [], page: width });
+		});
+	});
+}

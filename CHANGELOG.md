@@ -275,6 +275,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: se tocaba en 40, y dentro de un `Tooltip` se veía de 44.
   - Después: se ve de 40 en todos los casos, y su área de toque pasa 2 px por cada lado.
   - Revisa: un `::before` tuyo sobre ese botón, que ahora usa Telar para su área de toque.
+- Una palabra más ancha que una fila (`t-row`) o que una fila de datos (`t-dl-row`), en su nombre o en su segunda línea.
+  - Antes: se salía de la fila y la página se desplazaba de lado.
+  - Después: se parte dentro de la fila. El nombre y la segunda línea son los `span` sin clase de la fila; el valor de una fila de datos (`.v`) conserva su palabra más larga y es el nombre el que cede.
+  - Revisa: quita la excepción o el CSS propio que tenía el producto para esas palabras.
 
 ### Breaking
 
