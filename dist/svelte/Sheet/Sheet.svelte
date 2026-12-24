@@ -8,7 +8,7 @@
 	import { shape } from './morph';
 	import { release, EXPAND_DISTANCE, CLOSE_SPEED } from '../shared/sheet-drag';
 	import { easing, milliseconds, token } from '../shared/motion';
-	import { FOCUSABLE } from '../shared/focusable';
+	import { focusable } from '../shared/focusable';
 
 	interface Props {
 		open?: boolean;
@@ -428,7 +428,7 @@
 				if (resumed?.isConnected) focusField(resumed);
 				else if (back?.isConnected) back.focus({ preventScroll: true });
 				else if (now) {
-					const first = now.pane?.querySelector<HTMLElement>('[data-initial]') ?? now.pane?.querySelector<HTMLElement>(FOCUSABLE);
+					const first = now.pane?.querySelector<HTMLElement>('[data-initial]') ?? (now.pane && focusable(now.pane)[0]);
 					// A field focused by code looks as being edited, and a phone opens no keyboard for it: after a tap the section
 					// itself takes the focus, quiet, and the field waits for the finger. With the keyboard the field takes it.
 					const body = now.pane?.matches('.body') ? now.pane : (now.pane?.querySelector<HTMLElement>('.body') ?? now.pane);

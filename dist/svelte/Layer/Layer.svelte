@@ -132,7 +132,7 @@
 	import type { Snippet } from 'svelte';
 	import { getContext, setContext, tick, untrack } from 'svelte';
 	import { easing, milliseconds, token } from '../shared/motion';
-	import { FOCUSABLE } from '../shared/focusable';
+	import { focusable } from '../shared/focusable';
 
 	interface Props {
 		open?: boolean;
@@ -266,7 +266,7 @@
 	}
 
 	function focusables(): HTMLElement[] {
-		return panel ? Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)) : [];
+		return panel ? focusable(panel) : [];
 	}
 
 	function onkeydown(event: KeyboardEvent) {
