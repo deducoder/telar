@@ -78,6 +78,54 @@ const drawn = async (page: Awaited<ReturnType<typeof openFixture>>, clip: { x: n
 	return count;
 };
 
+/** A status with fill at the end of a head: its box, the room of its title and where its symbol and its text sit in it. */
+const filled = (id: string) => {
+	const card = document.querySelector(`#${id} .t-card`)!;
+	const head = card.querySelector('.t-card-head')!;
+	const title = head.firstElementChild!.getBoundingClientRect();
+	const badge = head.querySelector(':scope > .t-badge')!;
+	const box = badge.getBoundingClientRect();
+	const text = [...badge.childNodes].filter((one): one is Text => one.nodeType === 3 && Boolean(one.textContent!.trim())).at(-1)!;
+	const range = document.createRange();
+	range.setStart(text, text.data.search(/\S/));
+	range.setEnd(text, text.data.trimEnd().length);
+	const words = range.getBoundingClientRect();
+	const symbol = badge.querySelector('.t-ico')?.getBoundingClientRect();
+	const style = getComputedStyle(badge);
+	return {
+		height: box.height,
+		top: box.top - title.top,
+		/** From the badge to the inner edge of the card. */
+		end: card.getBoundingClientRect().right - 20 - box.right,
+		/** From the title to the badge. */
+		apart: box.left - title.right,
+		title: title.width,
+		symbol: symbol && [symbol.left - box.left, symbol.top - box.top],
+		before: words.left - (symbol ? symbol.right : box.left),
+		after: box.right - words.right,
+		cut: style.textOverflow === 'ellipsis' && badge.scrollWidth > badge.clientWidth
+	};
+};
+
+for (const theme of behaviorThemes) {
+	describe(`the status with fill of a card (${theme})`, () => {
+		it.each([390, 320])('is drawn as before at %i when its text is short', async (width) => {
+			const page = await openFixture('CardStatusFixture', { theme, width, height: 900 });
+			try {
+				for (const id of ['short', 'icon']) {
+					const found = await page.raw.evaluate(filled, id);
+					expect([found.height, found.top, found.end, found.apart, found.cut], id).toEqual([24, 2, 0, 12, false]);
+					expect(found.symbol, id).toEqual(id === 'icon' ? [7, 4] : undefined);
+					expect(Math.abs(found.before - (id === 'icon' ? 4 : 10)), id).toBeLessThanOrEqual(0.5);
+					expect(Math.abs(found.after - 10), id).toBeLessThanOrEqual(0.5);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
+
 for (const theme of behaviorThemes) {
 	describe(`the line of detail of a card with its status (${theme})`, () => {
 		it.each([390, 320])('keeps status, dot and date in a row at %i when they fit', async (width) => {
