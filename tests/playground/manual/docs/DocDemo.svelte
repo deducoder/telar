@@ -139,8 +139,10 @@
 		align-self: stretch;
 	}
 	/* A screen keeps itself centred on a wide page, and that margin would draw it at the width of its content here */
+	/* It is also as tall as its box, not as the window */
 	.stage.screen > :global(.t-screen) {
 		margin: 0;
+		min-height: 100%;
 	}
 	/* The screen of a bottom action has no width of its own to show: it takes the whole box, however wide */
 	.stage :global(.t-screen:has(> .t-actionbar)) {

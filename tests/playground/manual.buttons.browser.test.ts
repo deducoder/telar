@@ -88,6 +88,22 @@ describe('the bottom action in Buttons of the manual', () => {
 				await page.close();
 			}
 		}, 60000);
+
+		it(`draws each of its four screens whole in its box, the last row 24 over the action, at ${size.width}`, async () => {
+			const page = await openManual('components/buttons', size);
+			try {
+				for (const id of STATES) {
+					const box = await inStage(page, id, '.t-screen');
+					const [screen] = box.pieces;
+					expect([screen.top, screen.under], id).toEqual([0, 0]);
+					const row = (await inStage(page, id, '.t-row')).pieces.at(-1)!;
+					const action = (await inStage(page, id, '.t-actionbar > .t-btn')).pieces[0];
+					expect(action.top - (box.height - row.under), id).toBeGreaterThanOrEqual(24);
+				}
+			} finally {
+				await page.close();
+			}
+		}, 60000);
 	}
 });
 
