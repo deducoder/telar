@@ -1,6 +1,6 @@
 # StampCard
 
-Tarjeta de recompensa sin código: una caja con su título, su línea de avance y sus sellos, para leer cómo va una tarjeta, o cómo será antes de tenerla, donde no hay nada que escanear. La misma caja que `CodeDisplay` dibuja con el QR y el código debajo.
+Tarjeta de recompensa sin código: una caja con su título, su línea de avance y sus sellos, para leer cómo va una tarjeta, o cómo será antes de tenerla, donde no hay nada que escanear. La misma caja que `CodeDisplay` dibuja con el QR y el código debajo. Deprecado: se quita en v0.16.0 y nada lo reemplaza.
 
 ## Props
 
@@ -21,10 +21,11 @@ Tarjeta de recompensa sin código: una caja con su título, su línea de avance 
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/deprecated`: avisa una vez, solo en desarrollo, que se quita
 
 ## Tests
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/StampCard.svelte.test.ts` | la caja con su título, su avance y sus sellos, sin QR, código ni botón; el nombre del grupo de sellos; los sellos sin ganar con el regalo al final, la pausa, y el logotipo antes del título con su nombre (jsdom) |
+| `tests/StampCard.svelte.test.ts` | la caja con su título, su avance y sus sellos, sin QR, código ni botón; el nombre del grupo de sellos; los sellos sin ganar con el regalo al final, la pausa, y el logotipo antes del título con su nombre, y el aviso de que se quita (jsdom) |
 | `tests/StampCard.browser.test.ts` | que el título, el avance y cada sello se dibujan igual que en la tarjeta con código, que la caja cierra a 24 de los sellos, la pausa, los sellos sin ganar y el logotipo: 48, centrado, a 24 de arriba y 12 del título, llenando su círculo sobre el fondo de la página |

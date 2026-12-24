@@ -296,6 +296,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Tracker`: usa `Steps`; se quita en v0.16.0, con sus clases `t-tracker`, `t-tracker-t` y `t-tracker-r`. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `OverviewCard`: usa `Card` y `Figures`; se quita en v0.16.0, con su clase `t-card--overview`. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `SecondLanguageList`: usa `Field`; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Scanner`: se quita en v0.16.0, con sus clases `t-scanner`, `t-scanner-top`, `t-scanner-mid`, `t-scanner-vf`, `t-scanner-hint` y `t-scanner-bot`. Nada la reemplaza: cópiala a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `StampCard`: se quita en v0.16.0, con sus clases `t-code--card`, `t-code-head`, `t-code-logo`, `t-stamps`, `t-stamp` y `t-stamp--gift`. Nada la reemplaza: cópiala a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo. También usa `t-code`, que se quita con `CodeDisplay`.
+- `WalletButton`: se quita en v0.16.0, con su clase `t-wallet`. Nada la reemplaza: cópiala a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `PubHead`: se quita en v0.16.0, con su clase `t-pubhead`. Nada la reemplaza: cópiala a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo.
 
 ## v0.14.0
 

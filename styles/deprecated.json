@@ -9,5 +9,19 @@
 	"t-tracker": { "removedIn": "0.16.0", "with": "Tracker" },
 	"t-tracker-t": { "removedIn": "0.16.0", "with": "Tracker" },
 	"t-tracker-r": { "removedIn": "0.16.0", "with": "Tracker" },
-	"t-card--overview": { "removedIn": "0.16.0", "with": "OverviewCard" }
+	"t-card--overview": { "removedIn": "0.16.0", "with": "OverviewCard" },
+	"t-scanner": { "removedIn": "0.16.0", "with": "Scanner" },
+	"t-scanner-top": { "removedIn": "0.16.0", "with": "Scanner" },
+	"t-scanner-mid": { "removedIn": "0.16.0", "with": "Scanner" },
+	"t-scanner-vf": { "removedIn": "0.16.0", "with": "Scanner" },
+	"t-scanner-hint": { "removedIn": "0.16.0", "with": "Scanner" },
+	"t-scanner-bot": { "removedIn": "0.16.0", "with": "Scanner" },
+	"t-code--card": { "removedIn": "0.16.0", "with": "StampCard" },
+	"t-code-head": { "removedIn": "0.16.0", "with": "StampCard" },
+	"t-code-logo": { "removedIn": "0.16.0", "with": "StampCard" },
+	"t-stamps": { "removedIn": "0.16.0", "with": "StampCard" },
+	"t-stamp": { "removedIn": "0.16.0", "with": "StampCard" },
+	"t-stamp--gift": { "removedIn": "0.16.0", "with": "StampCard" },
+	"t-wallet": { "removedIn": "0.16.0", "with": "WalletButton" },
+	"t-pubhead": { "removedIn": "0.16.0", "with": "PubHead" }
 }

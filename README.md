@@ -296,6 +296,8 @@ Es el marco donde la persona encuadra una imagen que se va a mostrar en un círc
 import StampCard from "telar/components/StampCard.svelte";
 ```
 
+Deprecado: se quita en v0.16.0 y nada lo reemplaza. Mientras tanto funciona igual.
+
 Textos del producto: `title`, `progress` (la línea de avance), `stamps.label`, la frase con la que el lector de pantalla anuncia todo el grupo de sellos, y `logo.alt`, el nombre del negocio.
 
 Es la tarjeta de recompensa donde no hay nada que escanear: la página que muestra cómo va una tarjeta, o cómo será antes de tenerla. Una sola caja sobre `--surface-alt` con el título, la línea de avance y los sellos, igual que la de `CodeDisplay` con `title`, sin QR, sin código y sin botón de copiar; la caja cierra a 24 de los sellos. `stamps` lleva `total` (cuenta el último, que es el regalo), `earned` y `label`. Con `paused` la línea de avance va en el color del texto. Donde la persona muestra su código para que se lo escaneen, va `CodeDisplay` con `title`, no las dos piezas juntas. `children` es lo que va bajo los sellos dentro de la misma caja.
@@ -704,6 +706,8 @@ Siempre es una barra. El círculo que gira queda solo dentro de un botón que es
 import PubHead from "telar/components/PubHead.svelte";
 ```
 
+Deprecado: se quita en v0.16.0 y nada lo reemplaza. Mientras tanto funciona igual.
+
 Textos del producto: `langLabel` y `historyLabel`, los nombres de sus dos botones.
 
 El encabezado de la página pública (`t-pubhead`): el idioma a la izquierda y el historial a la derecha, como botones de icono sueltos (`t-iconbtn`), sin barra ni fondo. El historial solo aparece cuando lo hay: se pasa `historyHref` (enlace) u `onhistory` (botón). `langHref` hace del idioma un enlace que funciona sin script; `onlang` y `onhistory` los resuelve el producto. `langIcon` y `historyIcon` cambian el trazo de los iconos (960 unidades).
@@ -745,6 +749,8 @@ El lugar que deja lo quitado (`t-removed`): el producto lo pone donde estaba la 
 ```js
 import Scanner from "telar/components/Scanner.svelte";
 ```
+
+Deprecado: se quita en v0.16.0 y nada lo reemplaza. Mientras tanto funciona igual.
 
 Textos del producto: `closeLabel`, `torchLabel`, `hint`, `typeLabel`, `deniedTitle` y `deniedText`; `label` nombra al diálogo ("Escanear código" si no se pasa).
 
@@ -1078,6 +1084,8 @@ Con `title` arriba va la barra (`t-toolbar`): flechas (`onprev`, `onnext`), el r
 ```js
 import WalletButton from "telar/components/WalletButton.svelte";
 ```
+
+Deprecado: se quita en v0.16.0 y nada lo reemplaza. Mientras tanto funciona igual.
 
 Texto del producto: `label`, el texto del botón de Google en el idioma activo; es el nombre accesible del enlace.
 

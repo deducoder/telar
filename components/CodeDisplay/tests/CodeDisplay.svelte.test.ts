@@ -315,4 +315,10 @@ describe('CodeDisplay, deprecated', () => {
 		render();
 		expect(warn).not.toHaveBeenCalled();
 	});
+
+	it('warns only about itself as a reward card, though it draws the box of StampCard', () => {
+		render({ title: 'Tu tarjeta', stamps: { total: 10, earned: 4, label: '4 de 10 sellos' } });
+		expect(warn.mock.calls.map(([text]) => String(text).split(':')[0])).toEqual(['CodeDisplay']);
+		expect(q('.t-code--card h3').textContent).toBe('Tu tarjeta');
+	});
 });
