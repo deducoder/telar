@@ -30,16 +30,21 @@
 	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
 	const ICON_BUTTON = { primary: 't-iconbtn--primary', tonal: undefined, secondary: 't-iconbtn--secondary', text: 't-iconbtn--plain' };
 	const SAID_FOR = 2000;
+	const QUIET_FOR = 100;
 
 	/** What it answers to a press, while it says it. */
 	let answer = $state<'copied' | 'error'>();
 	const said = $derived(answer && (answer === 'copied' ? copiedLabel : errorLabel));
 	let timer: ReturnType<typeof setTimeout> | undefined;
+	/** A screen reader hears only what changes: an answer that follows another leaves its place empty for a moment first. */
+	let quiet = $state(false);
+	let hearing: ReturnType<typeof setTimeout> | undefined;
 	/** The last press: the answer of an older one, or one that arrives when the button is gone, says nothing. */
 	let last = 0;
 	$effect(() => () => {
 		last = -1;
 		clearTimeout(timer);
+		clearTimeout(hearing);
 	});
 
 	async function copy(event: MouseEvent & { currentTarget: HTMLButtonElement }) {
@@ -49,8 +54,11 @@
 		// Copying nothing would empty the clipboard of the person
 		const done = text !== '' && (await copyText(text, event.currentTarget.parentElement ?? document.body));
 		if (mine !== last) return;
-		answer = done ? 'copied' : 'error';
 		clearTimeout(timer);
+		clearTimeout(hearing);
+		quiet = answer !== undefined;
+		if (quiet) hearing = setTimeout(() => (quiet = false), QUIET_FOR);
+		answer = done ? 'copied' : 'error';
 		timer = setTimeout(() => (answer = undefined), SAID_FOR);
 		(done ? oncopy : oncopyerror)?.(text);
 	}
@@ -77,4 +85,4 @@
 		</span>
 	</Button>
 {/if}
-<span class="t-vh" role="status">{said ?? ''}</span>
+<span class="t-vh" role="status">{quiet ? '' : (said ?? '')}</span>

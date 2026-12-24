@@ -153,6 +153,22 @@ describe('CopyButton', () => {
 		expect(said().textContent).toBe('');
 	});
 
+	it('is heard each time it copies, also when it said the same less than 2 s ago', async () => {
+		setup();
+		const heard: string[] = [];
+		const watcher = new MutationObserver(() => heard.push(said().textContent!));
+		watcher.observe(said(), { childList: true, characterData: true, subtree: true });
+		await press();
+		await pass(800);
+		await press();
+		await pass(800);
+		watcher.disconnect();
+		expect(heard).toEqual(['Copiado', '', 'Copiado']);
+		expect(shown()).toEqual(['Copiado']);
+		await pass(1200);
+		expect(said().textContent).toBe('');
+	});
+
 	it('says it with the words of the product, and what the last press got when one follows another', async () => {
 		Reflect.set(document, 'execCommand', () => false);
 		let refuse = () => {};
