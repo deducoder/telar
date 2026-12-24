@@ -114,7 +114,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Group of options",
 			blocks: [
-				{ type: 'text', text: "Un grupo de opciones de un formulario lleva su nombre como título, en la letra de títulos, y debajo una ayuda breve, como «Elige una opción». Es un <code>fieldset</code> con <code>t-fieldset</code> y su <code>legend</code>: el lector de pantalla dice el nombre del grupo al llegar a cada opción. Dos grupos seguidos quedan separados como dos secciones de un formulario." },
+				{ type: 'text', text: "Un grupo de opciones de un formulario lleva su nombre como título, en la letra de interfaz con peso 500, y debajo una ayuda breve, como «Elige una opción». Es un <code>fieldset</code> con <code>t-fieldset</code> y su <code>legend</code>: el lector de pantalla dice el nombre del grupo al llegar a cada opción. Dos grupos seguidos quedan separados como dos secciones de un formulario." },
 				{ type: 'demo', id: "group-of-options", piece: "Choice" },
 			]
 		},
