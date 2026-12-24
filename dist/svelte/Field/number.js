@@ -5,41 +5,43 @@ const inCurrency = (currency) => new Intl.NumberFormat(LOCALE, { style: 'currenc
 export const signOf = (currency) => inCurrency(currency).formatToParts(0).find((part) => part.type === 'currency').value;
 /** The decimals of a currency: 2 for MXN, 0 for JPY. */
 export const decimalsOf = (currency) => inCurrency(currency).resolvedOptions().maximumFractionDigits;
-/** A text without what goes around a number when it is copied: the sign or the key of its currency, `%` and the spaces. */
-const bare = (text, currency) => text.replaceAll(currency, '').replaceAll(signOf(currency), '').replace(/[\s%]/g, '');
+/** A text without what goes around a number when it is copied: the sign or the key of its currency, `%` and the spaces at its ends. A space between its digits stays. */
+const bare = (text, currency) => text.replaceAll(currency, ' ').replaceAll(signOf(currency), ' ').replaceAll('%', ' ').trim().replace(/^-\s+/, '-');
 /** Whether a text, a key or a whole paste, may go in the field: only what a number is written with, and the minus sign where it can be under zero. */
-export const goesIn = (text, currency, negative) => (negative ? /^-?[\d.,]*$/ : /^[\d.,]*$/).test(bare(text, currency));
+export const goesIn = (text, currency, negative) => (negative ? /^-?[\d.,\s]*$/ : /^[\d.,\s]*$/).test(bare(text, currency));
 /** A comma that did not come from the format, in the text that `follow` keeps. */
 const WRITTEN = ';';
 /**
- * The new text of a field, with each comma that came into it told apart from the ones that the format left: what is the same at both
- * ends of the text before stays as it was, and what is between them is new. It only looks at the texts, so an undo or what the browser
- * fills is read as what it is, whatever keys were heard.
+ * The new text of a field, with each comma that was written told apart from the ones that the format left: only a comma of the text
+ * before that is out of what changed can be of the format. Without a change that explains the new text, as with an undo or with what
+ * the browser fills, the whole text is new.
  */
-export function follow(before, text) {
+export function follow(before, text, change) {
+    const mark = (part) => part.replaceAll(',', WRITTEN);
+    if (!change)
+        return mark(text);
     const was = before.replaceAll(WRITTEN, ',');
-    const most = Math.min(was.length, text.length);
-    let start = 0;
-    while (start < most && was[start] === text[start])
-        start++;
-    let end = 0;
-    while (end < most - start && was[was.length - 1 - end] === text[text.length - 1 - end])
-        end++;
-    return before.slice(0, start) + text.slice(start, text.length - end).replaceAll(',', WRITTEN) + before.slice(before.length - end);
+    const start = change.end - change.inserted.length;
+    const rest = was.length - (text.length - change.end);
+    const explained = start >= 0 && rest >= start && was.slice(0, start) + change.inserted + was.slice(rest) === text;
+    return explained ? before.slice(0, start) + mark(change.inserted) + before.slice(rest) : mark(text);
 }
 const NONE = { value: null, decimals: 0 };
 /**
  * The number a text of `follow` says. With a comma that was written,
- * they have to be in the place of the thousands: `12,50` may mean twelve and a half, and it is not read as 1250. With only the ones that
+ * they have to be in the place of the thousands, and the first group does not start with zero: `12,50` may mean twelve and a half, and it is not read as 1250. With only the ones that
  * the format left they do not, since the digits around them are being changed.
  */
 export function readNumber(followed, currency) {
-    const signed = bare(followed.replaceAll(WRITTEN, ','), currency);
+    const copied = bare(followed.replaceAll(WRITTEN, ','), currency);
+    // A space between digits is written in the place of a comma, as in 1 250
+    const signed = copied.replace(/\s/g, ',');
+    const written = followed.includes(WRITTEN) || signed !== copied;
     if (!signed)
         return NONE;
     const digits = signed.replace('-', '');
     const [whole] = digits.split('.');
-    if (followed.includes(WRITTEN) && whole.includes(',') && !/^\d{1,3}(,\d{3})+$/.test(whole))
+    if (written && whole.includes(',') && !/^[1-9]\d{0,2}(,\d{3})+$/.test(whole))
         return NONE;
     const plain = whole.replaceAll(',', '') + digits.slice(whole.length);
     if (!/^(\d+\.?\d*|\.\d+)$/.test(plain))
@@ -47,14 +49,14 @@ export function readNumber(followed, currency) {
     // Without the zeros that say nothing, to see whether the number keeps every digit that was written
     const [units, part = ''] = plain.split('.');
     const cents = part.replace(/0+$/, '');
-    const written = (units.replace(/^0+/, '') || '0') + (cents && `.${cents}`);
+    const digitsWritten = (units.replace(/^0+/, '') || '0') + (cents && `.${cents}`);
     const number = Number(plain);
-    const kept = number <= Number.MAX_SAFE_INTEGER && number.toFixed(Math.min(100, decimalsIn(number))) === written;
+    const kept = number <= Number.MAX_SAFE_INTEGER && number.toFixed(Math.min(100, decimalsIn(number))) === digitsWritten;
     return { value: !kept ? null : signed === digits ? number : -number, decimals: cents.length };
 }
 /** How many characters of a number the person wrote: the commas and the zeros at the end that its format brings do not count. */
 export function lengthOf(text, currency) {
-    const plain = bare(text, currency).replaceAll(',', '');
+    const plain = bare(text, currency).replace(/[\s,]/g, '');
     return (plain.includes('.') ? plain.replace(/\.?0*$/, '') : plain).length;
 }
 /** The decimals a number has, also when it is written with an exponent, like 1e-7. */

@@ -692,7 +692,7 @@ describe('the buttons of a Field are part of it', () => {
 });
 
 describe('Field of a form that is drawn after it', () => {
-	it('says its error and hides its password when that form is sent, and starts over when it is reset', () => {
+	it('says its error and hides its password when that form is sent, and starts over when it is reset', async () => {
 		draw({ type: 'password', value: 'mural', form: 'late', error: 'Usa 8 caracteres.' });
 		document.querySelector<HTMLButtonElement>('button.t-fieldbtn')!.click();
 		flushSync();
@@ -703,6 +703,8 @@ describe('Field of a form that is drawn after it', () => {
 		flushSync();
 		expect([input().type, text(document.querySelector('.t-help--error'))]).toEqual(['password', 'Usa 8 caracteres.']);
 		form.dispatchEvent(new Event('reset', { bubbles: true }));
+		// It waits to know that nobody stopped it
+		await new Promise((done) => setTimeout(done, 5));
 		flushSync();
 		expect(document.querySelector('.t-help--error')).toBeNull();
 	});
@@ -746,5 +748,133 @@ describe('the eye of a password', () => {
 		document.querySelector<HTMLButtonElement>('.t-fieldbtn')!.click();
 		flushSync();
 		expect([input().type, drawn()]).toEqual(['text', 'crossed']);
+	});
+});
+
+describe('Field tells a comma that was written from one of the format', () => {
+	/** Changes the part from `from` to `to`, as the browser does: it asks, writes and leaves the cursor after what came in. */
+	const put = (from: number, to: number, data: string, inputType: string) => {
+		input().focus();
+		input().setSelectionRange(from, to);
+		input().dispatchEvent(new InputEvent('beforeinput', { bubbles: true, cancelable: true, data, inputType }));
+		input().setRangeText(data, from, to, 'end');
+		input().dispatchEvent(new InputEvent('input', { bubbles: true, data: inputType === 'insertFromPaste' ? null : data, inputType }));
+		flushSync();
+	};
+
+	it.each([
+		['12,500', 0, 6, '12,50', 'insertFromPaste'],
+		['1,250', 0, 5, '1,25', 'insertFromPaste'],
+		['1,250', 1, 5, ',5', 'insertFromPaste'],
+		['12,500', 2, 6, ',5', 'insertCompositionText'],
+		['1,250', 2, 5, '2,5', 'insertFromDrop']
+	])('does not read a number in %s when what goes from %i to %i is %s (%s)', (was, from, to, data, inputType) => {
+		const state = draw({ type: 'number', value: Number(was.replace(',', '')) });
+		put(from, to, data, inputType);
+		expect([input().value, state.value]).toEqual([was.slice(0, from) + data + was.slice(to), null]);
+	});
+
+	it('still forgives the commas of the format that are out of what changed', () => {
+		const state = draw({ type: 'number', value: 1250000 });
+		put(9, 9, '5', 'insertText');
+		expect([input().value, state.value]).toEqual(['1,250,0005', 12500005]);
+		put(2, 5, '7', 'insertFromPaste');
+		expect([input().value, state.value]).toEqual(['1,7,0005', 170005]);
+	});
+});
+
+describe('Field after an undo or a redo', () => {
+	it.each(['historyUndo', 'historyRedo'])('reads the whole text as new (%s)', (inputType) => {
+		const state = draw({ type: 'number', value: 12500 });
+		input().focus();
+		input().dispatchEvent(new InputEvent('beforeinput', { bubbles: true, cancelable: true, inputType }));
+		input().value = '12,50';
+		input().dispatchEvent(new InputEvent('input', { bubbles: true, inputType }));
+		flushSync();
+		expect(state.value).toBeNull();
+	});
+});
+
+describe('Field with a group of thousands that starts with zero', () => {
+	it.each(['0,250', '0,500', '00,250', '-0,500', '012,500'])('does not read %s, and says so', (written) => {
+		const state = draw({ type: 'number', min: -1000, invalidText: (why: string) => why });
+		type(...written);
+		leave();
+		expect([state.value, input().value, text(document.querySelector('.t-help--error'))]).toEqual([null, written, 'format']);
+	});
+});
+
+describe('Field with spaces in a number', () => {
+	it.each(['12 50', '$12 50', '12$50', '1,2 50', '1 25', '12.5 0'])('does not join the digits of %s', (written) => {
+		const state = draw({ type: 'money' });
+		type(written);
+		expect(state.value).toBeNull();
+	});
+
+	it.each([['1 250', 1250], ['$ 1 250.50', 1250.5], ['  1250 ', 1250], ['1 250 000 MXN', 1250000], ['1\u00a0250', 1250], ['MXN$ 80', 80]])('reads %s', (written, number) => {
+		const state = draw({ type: 'money' });
+		type(written);
+		expect(state.value).toBe(number);
+	});
+
+	it('forgives a space after the minus sign and the sign of the currency', () => {
+		const state = draw({ type: 'money', min: -100 });
+		type('- $ 50');
+		expect(state.value).toBe(-50);
+	});
+});
+
+describe('Field when the product has no words for what is wrong', () => {
+	it.each([['no text', undefined], ['an empty text', () => ''], ['nothing', () => undefined]])('draws its error border (%s)', (_, invalidText) => {
+		draw({ type: 'number', max: 10, invalidText });
+		type(...'11');
+		leave();
+		expect([input().classList.contains('is-error'), input().getAttribute('aria-invalid'), input().validity.customError]).toEqual([true, 'true', true]);
+	});
+});
+
+describe('Field that cannot be written in', () => {
+	it.each(['disabled', 'readonly'])('says nothing of its number, also when its form is sent (%s)', (how) => {
+		draw({ type: 'number', min: 10, value: 5, submitted: true, [how]: true });
+		leave();
+		expect(input().classList.contains('is-error')).toBe(false);
+	});
+
+	it('says nothing of its number inside a group that is disabled', () => {
+		const form = document.body.appendChild(document.createElement('form'));
+		const group = form.appendChild(document.createElement('fieldset'));
+		group.disabled = true;
+		draw({ type: 'number', min: 10, value: 5 }, group);
+		form.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }));
+		flushSync();
+		expect(input().classList.contains('is-error')).toBe(false);
+	});
+});
+
+describe('Field in a form whose reset the product stops', () => {
+	it('keeps its error, as its value stays', async () => {
+		const form = document.body.appendChild(document.createElement('form'));
+		draw({ type: 'number', max: 10, invalidText: () => 'Lo más es 10.' }, form);
+		type(...'11');
+		leave();
+		form.addEventListener('reset', (event) => event.preventDefault());
+		form.reset();
+		await new Promise((done) => setTimeout(done, 5));
+		flushSync();
+		expect([input().value, text(document.querySelector('.t-help--error'))]).toEqual(['11', 'Lo más es 10.']);
+	});
+});
+
+describe('Field with a number under zero that it would not let in', () => {
+	it('lets it be deleted', () => {
+		const state = draw({ type: 'number', value: -50 });
+		input().focus();
+		for (const rest of ['-5', '-', '']) {
+			input().dispatchEvent(new InputEvent('beforeinput', { bubbles: true, cancelable: true, inputType: 'deleteContentBackward' }));
+			input().value = rest;
+			input().dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'deleteContentBackward' }));
+			flushSync();
+			expect([input().value, state.value]).toEqual([rest, rest === '-5' ? -5 : null]);
+		}
 	});
 });

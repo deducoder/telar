@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture, type FixturePage } from '../../../tests/browser/harness';
+import { closeHarness, currentEngine, openFixture, type FixturePage } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
 
@@ -231,6 +231,262 @@ describe('Field in a real browser', () => {
 			}
 			const angle = () => page.raw.evaluate(() => document.querySelector('#checking .t-ico')!.getAnimations({ subtree: true }).map((one) => [(one as CSSAnimation).animationName, one.playState]));
 			expect(await angle()).toEqual([['t-spin', 'running']]);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('Field in the form of a product', () => {
+	const open = () => openFixture('FieldFormFixture');
+	const read = (page: FixturePage, id: string) => page.raw.textContent(id);
+	const custom = (page: FixturePage, id: string) => page.raw.locator(id).evaluate((one: HTMLInputElement) => one.validity.customError);
+	const focused = (page: FixturePage) => page.raw.evaluate(() => document.activeElement!.id);
+	const write = async (page: FixturePage, id: string, text: string) => {
+		await page.raw.click(id);
+		await page.raw.keyboard.press('ControlOrMeta+a');
+		await page.raw.keyboard.type(text);
+	};
+
+	it.each([
+		['12,50', '12.50', 'Escribe una cantidad, como 1,250.00.', 'button'],
+		['12.345', '12.34', 'Usa hasta 2 decimales.', 'Enter'],
+		['5', '50', 'Lo menos es 10.', 'requestSubmit'],
+		['5001', '5000', 'Lo más es 5,000.', 'button']
+	])('is not sent with %s: the field says why, and it is sent once it says %s', async (wrong, right, says, how) => {
+		const page = await open();
+		try {
+			const send = async () => {
+				if (how === 'button') await page.raw.click('#one button[type="submit"]:not([formnovalidate])');
+				else if (how === 'Enter') await page.raw.press('#amount', 'Enter');
+				else await page.raw.click('#own');
+			};
+			await page.raw.click('#one .t-fieldbtn');
+			await write(page, '#amount', wrong);
+			expect(await custom(page, '#amount')).toBe(true);
+			await send();
+			await page.raw.getByText(says).waitFor();
+			expect(await read(page, '#sent')).toBe('');
+			await page.raw.waitForFunction(() => document.querySelector('#refused')!.textContent !== '');
+			expect(await read(page, '#refused')).toBe('amount true');
+			expect(await page.raw.locator('#amount').evaluate((one: HTMLInputElement) => one.validationMessage)).toBe(says);
+			expect(await focused(page)).toBe('amount');
+			// The password is still seen: nothing was sent
+			expect(await page.raw.getAttribute('#key', 'type')).toBe('text');
+			await write(page, '#amount', right);
+			expect(await custom(page, '#amount')).toBe(false);
+			await send();
+			await page.raw.waitForFunction(() => document.querySelector('#sent')!.textContent !== '');
+			expect(await read(page, '#sent')).toBe(`one ${Number(right)}`);
+			expect(await page.raw.getAttribute('#key', 'type')).toBe('password');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('takes the person to the first field that is wrong, also with others after it', async () => {
+		const page = await open();
+		try {
+			await write(page, '#second', '1.5');
+			await write(page, '#first', '12,50');
+			await page.raw.fill('#note', '');
+			await page.raw.click('#two button');
+			await page.raw.waitForFunction(() => document.activeElement!.id === 'first');
+			// It stays there: the browser goes to its own field after the ones that stopped its bubble
+			await page.raw.waitForTimeout(100);
+			expect(await focused(page)).toBe('first');
+			expect(await read(page, '#refused')).toBe('first true|second true|note false');
+			expect(await page.raw.locator('#two .t-input.is-error').count()).toBe(2);
+			// The second says nothing of its own, and the browser still has something to say of it
+			expect(await page.raw.locator('#second').evaluate((one: HTMLInputElement) => one.validationMessage)).not.toBe('');
+			await write(page, '#first', '12');
+			await page.raw.click('#two button');
+			await page.raw.waitForFunction(() => document.activeElement!.id === 'second');
+			expect(await read(page, '#sent')).toBe('');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is sent as it is in a form with novalidate and from a button with formnovalidate', async () => {
+		const page = await open();
+		try {
+			await write(page, '#free', '12,50');
+			await page.raw.click('#three button');
+			await write(page, '#amount', '12,50');
+			await page.raw.click('#draft');
+			await page.raw.waitForFunction(() => document.querySelector('#sent')!.textContent!.includes('one'));
+			expect(await read(page, '#sent')).toBe('three 12,50|one 12,50');
+			expect(await read(page, '#refused')).toBe('');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('does not keep the form for a field that cannot be written in, nor for an error of the product', async () => {
+		const page = await open();
+		try {
+			await page.raw.click('#four button');
+			await page.raw.waitForFunction(() => document.querySelector('#sent')!.textContent !== '');
+			expect(await page.raw.locator('#still.is-error').count()).toBe(0);
+			await page.raw.click('#off');
+			await page.raw.click('#four button');
+			await page.raw.waitForFunction(() => document.querySelector('#sent')!.textContent!.includes('|'));
+			expect(await read(page, '#sent')).toBe('four 5|four null');
+			expect(await page.raw.locator('#still.is-error').count()).toBe(0);
+			expect(await read(page, '#refused')).toBe('');
+			expect(await page.raw.locator('#four .t-help--error').textContent()).toContain('Ese nombre ya existe.');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a comma that is written over a formatted number', () => {
+	/** Leaves the field with a number and its format, and selects a part of it. */
+	const select = async (page: FixturePage, id: string, written: string, from: number, to: number) => {
+		await page.raw.fill(`${id} input`, '');
+		await page.raw.click(`${id} input`);
+		await page.raw.keyboard.type(written);
+		await page.raw.locator(`${id} input`).blur();
+		await page.raw.locator(`${id} input`).evaluate((one: HTMLInputElement, [from, to]) => (one.focus(), one.setSelectionRange(from, to)), [from, to]);
+	};
+
+	it.each([
+		['#transfer', '#amount', '12500', 0, 9, '12,50', '12,50'],
+		['#people', '#value', '1250', 0, 5, '1,25', '1,25']
+	])('is not read as one of the format when it is pasted (%s)', async (id, output, written, from, to, text, shown) => {
+		const page = await openFixture('FieldFixture');
+		try {
+			await page.raw.fill('#code input', text);
+			await page.raw.press('#code input', 'ControlOrMeta+a');
+			await page.raw.press('#code input', 'ControlOrMeta+c');
+			await select(page, id, written, from, to);
+			await page.raw.keyboard.press('ControlOrMeta+v');
+			expect([await page.raw.inputValue(`${id} input`), await page.raw.textContent(output)]).toEqual([shown, 'null']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([
+		['#people', '#value', '1250', 1, 5, ',5', '1,5'],
+		['#transfer', '#amount', '1250', 1, 8, ',50', '1,50']
+	])('is not read as one of the format when it is typed (%s)', async (id, output, written, from, to, text, shown) => {
+		const page = await openFixture('FieldFixture');
+		try {
+			await select(page, id, written, from, to);
+			await page.raw.keyboard.type(text);
+			expect([await page.raw.inputValue(`${id} input`), await page.raw.textContent(output)]).toEqual([shown, 'null']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.runIf(currentEngine() === 'chromium')('is not read as one of the format when it is composed', async () => {
+		const page = await openFixture('FieldFixture');
+		try {
+			await select(page, '#people', '12500', 2, 6);
+			const session = await page.raw.context().newCDPSession(page.raw);
+			await session.send('Input.imeSetComposition', { text: ',5', selectionStart: 2, selectionEnd: 2 });
+			await session.send('Input.insertText', { text: ',5' });
+			expect([await page.raw.inputValue('#people input'), await page.raw.textContent('#value')]).toEqual(['12,5', 'null']);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('undo in a field of a number', () => {
+	it('does not read what could not be read when it brings it back', async () => {
+		const page = await openFixture('FieldFixture');
+		try {
+			const field = page.raw.locator('#people input');
+			await field.fill('');
+			await field.click();
+			await page.raw.keyboard.type('12,50');
+			await field.blur();
+			await field.click();
+			await page.raw.keyboard.press('End');
+			await page.raw.keyboard.type('0');
+			expect(await page.raw.textContent('#value')).toBe('12500');
+			await field.blur();
+			await field.click();
+			await page.raw.keyboard.press('ControlOrMeta+z');
+			expect([await field.inputValue(), await page.raw.textContent('#value')]).toEqual(['12,50', 'null']);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a form that the product asks about while a person writes', () => {
+	const active = (page: FixturePage) => page.raw.evaluate(() => document.activeElement!.id);
+	const wrong = (page: FixturePage) => page.raw.locator('#live .t-help--error').count();
+
+	it('does not take the focus from what is being written', async () => {
+		const page = await openFixture('FieldFormFixture');
+		try {
+			await page.raw.click('#typed');
+			await page.raw.keyboard.type('5');
+			await page.raw.click('#other');
+			await page.raw.keyboard.type('abc', { delay: 20 });
+			expect([await active(page), await page.raw.inputValue('#other'), await page.raw.inputValue('#typed')]).toEqual(['other', 'abc', '5']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('says no error of the field that is being written until it is left', async () => {
+		const page = await openFixture('FieldFormFixture');
+		try {
+			await page.raw.click('#typed');
+			await page.raw.keyboard.type('1');
+			expect(await wrong(page)).toBe(0);
+			await page.raw.keyboard.type('5');
+			expect([await wrong(page), await page.raw.inputValue('#typed')]).toEqual([0, '15']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('takes the person to it with Enter in another field, and in the same one', async () => {
+		const page = await openFixture('FieldFormFixture');
+		try {
+			await page.raw.click('#other');
+			await page.raw.keyboard.type('a');
+			await page.raw.locator('#typed').evaluate((one: HTMLInputElement) => one.focus());
+			await page.raw.keyboard.type('1');
+			await page.raw.keyboard.press('Enter');
+			expect([await active(page), await wrong(page)]).toEqual(['typed', 1]);
+			await page.raw.click('#other');
+			await page.raw.keyboard.press('Enter');
+			expect([await active(page), await wrong(page), await page.raw.textContent('#sent')]).toEqual(['typed', 1, '']);
+			// The try is over: asking again does not take the focus
+			await page.raw.click('#other');
+			await page.raw.keyboard.type('b');
+			expect(await active(page)).toBe('other');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a required field with only spaces', () => {
+	it.each([['#must', '#needed'], ['#name', '#called']])('is empty for the browser on leaving it and with Enter, so its form is not sent (%s)', async (form, id) => {
+		const page = await openFixture('FieldFormFixture');
+		try {
+			await page.raw.click(id);
+			await page.raw.keyboard.type('  ');
+			await page.raw.keyboard.press('Enter');
+			expect([await page.raw.textContent('#sent'), await page.raw.inputValue(id)]).toEqual(['', '']);
+			await page.raw.keyboard.type('  ');
+			await page.raw.click(`${form} button`);
+			expect([await page.raw.textContent('#sent'), await page.raw.inputValue(id)]).toEqual(['', '']);
+			await page.raw.locator(id).evaluate((one: HTMLInputElement) => one.focus());
+			await page.raw.keyboard.type(' 5');
+			await page.raw.click(`${form} button`);
+			await page.raw.waitForFunction(() => document.querySelector('#sent')!.textContent !== '');
 		} finally {
 			await page.close();
 		}

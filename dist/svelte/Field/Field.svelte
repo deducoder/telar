@@ -11,13 +11,15 @@
 		'm644-428-58-58q9-47-27-88t-93-32l-58-58q17-8 34.5-12t37.5-4q75 0 127.5 52.5T660-500q0 20-4 37.5T644-428Zm128 126-58-56q38-29 67.5-63.5T832-500q-50-101-143.5-160.5T480-720q-29 0-57 4t-55 12l-62-62q41-17 84-25.5t90-8.5q151 0 269 83.5T920-500q-23 59-60.5 109.5T772-302Zm20 246L624-222q-35 11-70.5 16.5T480-200q-151 0-269-83.5T40-500q21-53 53-98.5t73-81.5L56-792l56-56 736 736-56 56ZM222-624q-29 26-53 57t-41 67q50 101 143.5 160.5T480-280q20 0 39-2.5t39-5.5l-36-38q-11 3-21 4.5t-21 1.5q-75 0-127.5-52.5T300-500q0-11 1.5-21t4.5-21l-84-82Zm319 93Zm-151 75Z';
 	/** What the browser fills in on its own, unless the product says another thing. */
 	const FILLED: Partial<Record<FieldType, 'email' | 'url' | 'tel' | 'off'>> = { email: 'email', url: 'url', tel: 'tel', search: 'off', number: 'off', money: 'off', percent: 'off' };
+	/** What the browser hears of a number the field cannot take, when the product does not say it. */
+	const UNREAD = 'Revisa este número.';
 </script>
 
 <script lang="ts" generics="T extends FieldType = 'text'">
 	import { flushSync, untrack } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import '../shared/hold.js';
-	import { onForm } from '../shared/form';
+	import { isWriting, onForm, onTry } from '../shared/form';
 	import { onLeft } from '../shared/leave';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 	import { decimalsIn, decimalsOf, follow, goesIn, lengthOf, readNumber, signOf, writeNumber, type Why } from './number';
@@ -76,8 +78,15 @@
 
 	/** What is written in a field of a number, with the value it gave: it is shown until the product puts another one. `followed` tells its commas from the ones of the format. */
 	let draft = $state.raw<{ text: string; followed: string; decimals: number; value: number | null }>();
-	/** The person is changing the text that was there, with a key or a paste. Anything else, like the browser that fills a form, brings a whole new text. */
-	let editing = false;
+	/** What the browser said that it was going to write. */
+	let asked: { how: string; data: string } | undefined;
+	/** What came into the text with the last change: nothing when it was a deletion, and `undefined` when the whole text is new, as with an undo or when the browser fills a form. */
+	let inserted: string | undefined;
+	function hear(event: Event) {
+		const how = (event as InputEvent).inputType ?? '';
+		inserted = how.startsWith('delete') ? '' : asked?.how === how ? asked.data : undefined;
+		asked = undefined;
+	}
 	/** The value to show: one that is not a number, like the `NaN` of a sum with nothing, is an empty field. */
 	const own = $derived(value == null || (typeof value === 'number' && !Number.isFinite(value)) ? null : (value as number | string));
 	const shown = $derived(draft && draft.value === value ? draft.text : typeof own === 'number' ? writeNumber(own, places, type === 'money') : (own ?? ''));
@@ -85,7 +94,8 @@
 	const sent = $derived(draft && draft.value === value && draft.value === null ? draft.text.trim() : String(own ?? ''));
 
 	const problem = $derived.by((): Why | undefined => {
-		if (!numeric) return undefined;
+		// What nobody can write in does not keep the form either
+		if (!numeric || rest.disabled || rest.readonly) return undefined;
 		if (typeof own !== 'number') return !shown.trim() ? undefined : draft && draft.decimals > places ? 'decimals' : 'format';
 		if (decimalsIn(own) > places) return 'decimals';
 		if (min !== undefined && own < min) return 'min';
@@ -96,7 +106,15 @@
 	/** The field was left, or its form was sent. */
 	let left = $state(false);
 	const said = $derived(submitted || held === problem ? problem : undefined);
-	const wrong = $derived(said ? (invalidText?.(said) ?? true) : left || submitted ? error : undefined);
+	const wrong = $derived(said ? (invalidText?.(said) || true) : left || submitted ? error : undefined);
+
+	// Its form is not sent with a number it cannot take. What the product finds wrong is of the product: it does not keep the form
+	$effect(() => {
+		if (!input || !problem) return;
+		const refused = input;
+		refused.setCustomValidity(invalidText?.(problem) || UNREAD);
+		return () => refused.setCustomValidity('');
+	});
 
 	let input = $state<HTMLInputElement>();
 	let frame = $state<ReturnType<typeof FieldFrame>>();
@@ -104,7 +122,8 @@
 	/** From here the field says what is wrong with what is written. */
 	function check() {
 		left = true;
-		held = problem;
+		// It can also be off for the group it is in
+		held = input?.matches(':disabled') ? undefined : problem;
 	}
 
 	/** Leaving the field says what is wrong, once nobody is pressing. */
@@ -135,10 +154,19 @@
 		if (!input) return;
 		left = false;
 		held = undefined;
-		input.value = '';
-		// As when the person deletes it all: the product hears it
-		input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'deleteContentBackward' }));
+		empty(input);
 		input.focus();
+	}
+
+	/** As when the person deletes it all: the product hears it. */
+	function empty(field: HTMLInputElement) {
+		field.value = '';
+		field.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'deleteContentBackward' }));
+	}
+
+	/** Only spaces are nothing written: the field is left empty, so the browser finds it missing when it is required. */
+	function blank() {
+		if (input?.value && !input.value.trim() && !input.readOnly && !input.matches(':disabled')) empty(input);
 	}
 
 	$effect(() =>
@@ -202,17 +230,45 @@
 		frame?.typed();
 		if (!numeric) return set(text === '' ? null : text);
 		// What the browser writes without asking, as when it fills a form: the field goes back to what it had
-		if (!goesIn(text, currency, negative) || tooLong(text)) return;
-		const before = editing ? (draft && draft.value === value ? draft.followed : shown) : '';
-		const followed = follow(before, text);
+		// Deleting is never refused: what is left can be of a number that the product gave
+		if (inserted !== '' && (!goesIn(text, currency, negative) || tooLong(text))) return;
+		const before = draft && draft.value === value ? draft.followed : shown;
+		const followed = follow(before, text, inserted === undefined ? undefined : { inserted, end: input?.selectionEnd ?? text.length });
 		const { value: number, decimals } = readNumber(followed, currency);
 		draft = { text, followed, decimals, value: number };
 		set(number);
 		if (held !== problem) held = undefined;
 	}
 
+	let tries: ReturnType<typeof onTry> | undefined;
+	$effect(() => {
+		if (!input) return;
+		const mine = (tries = onTry(input, blank));
+		return () => mine.stop();
+	});
+
+	/**
+	 * Its form cannot be sent for this field: it says why in its place, and not in the bubble of the browser. The product can also be only
+	 * asking, while the person writes: then the field being written says nothing yet, and the focus is not taken from where it is.
+	 */
+	function refuse(event: Event) {
+		if (!input) return;
+		const tried = !!tries?.now();
+		const writing = isWriting(input);
+		if (tried || !writing || !input.matches(':focus')) check();
+		if (!problem) return;
+		event.preventDefault();
+		if (writing && !tried) return;
+		if (firstWrong()) input?.focus();
+		// The browser goes afterwards to the first field that did not stop its bubble, even if it comes later
+		setTimeout(() => firstWrong() && input?.focus());
+	}
+
+	const firstWrong = () => !!input && [...(input.form?.elements ?? [input])].find((one) => (one as HTMLInputElement).willValidate && !(one as HTMLInputElement).validity.valid) === input;
+
 	/** Leaving the field writes the format of its number; what could not be read stays as it is, to be corrected. */
 	function leave() {
+		blank();
 		leaving?.left();
 		if (own === null) return;
 		draft = undefined;
@@ -228,7 +284,10 @@
 
 	/** Refuses what a number is not written with before it goes in, so the cursor does not move. */
 	function ask(event: InputEvent & { currentTarget: HTMLInputElement }) {
-		if (!numeric || event.data === null) return;
+		if (!numeric) return;
+		const data = event.data ?? event.dataTransfer?.getData('text/plain');
+		asked = data == null || event.inputType.startsWith('history') ? undefined : { how: event.inputType, data };
+		if (event.data === null) return;
 		const { value: text, selectionStart, selectionEnd } = event.currentTarget;
 		const next = text.slice(0, selectionStart ?? text.length) + event.data + text.slice(selectionEnd ?? text.length);
 		if (!goesIn(event.data, currency, negative) || tooLong(next)) event.preventDefault();
@@ -252,7 +311,7 @@
 				type={numeric || visible ? 'text' : type}
 				bind:this={input}
 				bind:value={() => shown, take}
-				oninputcapture={(event) => (editing = /^(insertText|insertFrom|insertComposition|delete|history)/.test((event as InputEvent).inputType ?? ''))}
+				oninputcapture={hear}
 				onbeforeinput={(event) => {
 					ask(event);
 					rest.onbeforeinput?.(event);
@@ -267,7 +326,7 @@
 					rest.onblur?.(event);
 				}}
 				oninvalid={(event) => {
-					check();
+					refuse(event);
 					rest.oninvalid?.(event);
 				}}
 				aria-describedby={[describedby, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}

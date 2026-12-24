@@ -37,7 +37,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Numbers",
 			blocks: [
-				{ type: 'text', text: "Un número, un monto o un porcentaje no acepta letras ni cambia con la rueda del mouse, y se puede pegar «$1,250». El producto recibe un número, no un texto: 15 es 15 %. Si tiene más decimales de los que admite, está fuera de rango o no se puede leer, el campo lo dice al salir y nunca lo redondea; el texto lo da el producto (<code>invalidText</code>)." },
+				{ type: 'text', text: "Un número, un monto o un porcentaje no acepta letras ni cambia con la rueda del mouse, y se puede pegar «$1,250». El producto recibe un número, no un texto: 15 es 15 %. Si tiene más decimales de los que admite, está fuera de rango o no se puede leer, el campo lo dice al salir y nunca lo redondea; el texto lo da el producto (<code>invalidText</code>). Mientras tanto su formulario no se envía." },
 				{ type: 'demo', id: "numbers", piece: "Field", caption: "Prueba 20 personas, un precio de 12.345 o pegar $1,250." },
 				{ type: 'rules', items: ["La clave de la moneda (<code>showCurrency</code>) va solo donde hay más de una.", "Una cantidad chica que se ajusta de uno en uno va con Stepper."] },
 			]
