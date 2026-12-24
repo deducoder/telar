@@ -46,8 +46,9 @@ for (const theme of behaviorThemes) {
 			try {
 				await page.raw.keyboard.press(page.engine === 'webkit' ? 'Alt+Tab' : 'Tab');
 				expect(await page.evaluate(() => document.activeElement?.getAttribute('href'))).toBe('#taller');
-				// The card cuts what is inside it, so the ring is its own and not the one of the link
-				expect(await page.style('#fixed article', ['overflow', 'outlineStyle', 'outlineOffset'])).toEqual({ overflow: 'hidden', outlineStyle: 'solid', outlineOffset: '2px' });
+				// What is under the head is cut inside the card, so the ring is the card's own and not the one of the link
+				expect(await page.style('#fixed article', ['overflow', 'outlineStyle', 'outlineOffset'])).toEqual({ overflow: 'visible', outlineStyle: 'solid', outlineOffset: '2px' });
+				expect((await page.style('#fixed .t-card-clip', ['overflow'])).overflow).toBe('hidden');
 				expect((await page.style('#fixed a', ['outlineStyle'])).outlineStyle).toBe('none');
 				const card = await page.rect('#fixed article');
 				await page.raw.touchscreen.tap(card.left + 60, card.bottom - 20);

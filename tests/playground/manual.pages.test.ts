@@ -57,7 +57,7 @@ describe('the page files of the manual', () => {
 				[
 					['Color', ['Brand palette', 'UI neutrals', 'Color roles', 'Accent palette']],
 					['Tipografía', ['Typography', 'Type scale']],
-					['Forma y movimiento', ['Space', 'Layout', 'Radius', 'Motion', 'Iconography']],
+					['Forma y movimiento', ['Space', 'Layout', 'Radius', 'Motion', 'Iconography', 'Statuses']],
 					['Pantallas y accesibilidad', ['Accessibility', 'Screens and order', 'Screen flows', 'Desktop screens']],
 					['Contrato', ['Public API', 'Changes', 'Testing', 'Migration']]
 				]
@@ -65,7 +65,7 @@ describe('the page files of the manual', () => {
 			[
 				'Components',
 				[
-					['Acciones y entrada', ['Buttons', 'Copy button', 'Selection', 'Field', 'DatePicker', 'Inputs', 'Scanner']],
+					['Acciones y entrada', ['Buttons', 'Copy button', 'Selection', 'Choice', 'Checkbox', 'Switch', 'Field', 'DatePicker', 'Inputs', 'Scanner']],
 					['Contenido', ['Lists', 'Line items', 'Locked row', 'Photo cards', 'Images', 'Badges', 'Code display', 'QR code', 'Tracker compact', 'Figures', 'Meter']],
 					['Avisos', ['Toast', 'Feedback', 'Progress']],
 					['Superficies', ['Cards', 'Menus and dialogs', 'Sheets', 'Detail sheet', 'Disclosure', 'Command palette']],

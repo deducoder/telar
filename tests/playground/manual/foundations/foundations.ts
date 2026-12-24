@@ -285,6 +285,8 @@ export const motionFamilies: MotionFamily[] = [
 			{ name: 'Panel de escritorio', piece: 'Layer', moments: ['Toque'] },
 			{ name: 'Barra de resumen', piece: 'SummaryBar', moments: ['Toque'] },
 			{ name: 'Campos que abre una opción', piece: 't-opens', moments: [] },
+			{ name: 'Campos de una opción en su grupo', piece: 't-line-fields', moments: [], note: 'Primero se estira su lugar y luego aparecen; al cerrar, salen primero.' },
+			{ name: 'Error de un interruptor', piece: 't-line-error', moments: [], note: 'Igual que los campos de una opción, bajando 4 px.' },
 			{ name: 'Aviso de ayuda', piece: 'Tooltip', moments: [] },
 			{ name: 'Regreso flotante', piece: 'ScrollBack', moments: ['Toque'] }
 		]

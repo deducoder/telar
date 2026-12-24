@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../shared/hold.js';
+	import { deprecated } from '../shared/deprecated';
 	import Sheet from '../Sheet/Sheet.svelte';
 
 	interface Option {
@@ -26,6 +27,8 @@
 	}
 
 	let { options, value = $bindable(), label, placeholder, doneLabel, closeLabel, section = true, onchange }: Props = $props();
+
+	deprecated({ component: 'OneChoice', name: 'OneChoice', replacement: 'Choice', removedIn: '0.16.0' });
 
 	const INLINE_MAX = 6;
 	const CHEVRON = 'M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z';
