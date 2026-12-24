@@ -14,7 +14,7 @@ afterEach(() => {
 
 /** A field of a time as a product writes it: its value is bound, and any prop can change afterwards. */
 function draw(props: Record<string, unknown> = {}, component: unknown = TimePicker, target: Element = document.body) {
-	const state = $state<Record<string, unknown>>({ label: 'Hora', value: null, help: undefined, optional: undefined, error: undefined, submitted: false, min: undefined, max: undefined, ...props });
+	const state = $state<Record<string, unknown>>({ label: 'Hora', value: null, help: undefined, optional: undefined, error: undefined, submitted: false, min: undefined, max: undefined, step: undefined, hourCycle: undefined, invalidText: undefined, disabled: false, ...props });
 	const bound = Object.fromEntries(Object.keys(state).map((key) => [key, undefined]));
 	for (const key of Object.keys(bound)) Object.defineProperty(bound, key, { enumerable: true, get: () => state[key], set: (next) => (state[key] = next) });
 	mounted.push(mount(component as never, { target, props: bound as never }));
@@ -83,5 +83,41 @@ describe('the name, the help and the answer of a TimePicker', () => {
 		state.value = null;
 		flushSync();
 		expect(status()).toBe('Te llega a esta hora.');
+	});
+});
+
+describe('a time that the product gives and the field does not offer', () => {
+	const native = () => document.querySelector<HTMLInputElement>('input[type="time"]')!;
+
+	it.each([
+		['step', { value: '10:20', step: 15 }, 'Los minutos van de 15 en 15'],
+		['min', { value: '08:00', min: '09:00' }, 'Elige 09:00 o más tarde'],
+		['max', { value: '19:00', min: '09:00', max: '18:00', hourCycle: 12 }, 'Elige entre 9:00 am y 6:00 pm']
+	])('is not changed, keeps its form from being sent and is said on leaving: %s', async (_, props, says) => {
+		const state = draw({ id: 'time', step: 1, hourCycle: 24, ...props });
+		expect(status()).toBe('');
+		expect(native().validity.customError).toBe(true);
+		expect(native().validationMessage).toBe(says);
+		await leave();
+		expect(status()).toBe(says);
+		expect(state.value).toBe(props.value);
+	});
+
+	it.each(['step', 'min', 'max', 'format'])('says it in the words of the product, which hears why: %s', async (why) => {
+		const values = { step: '10:20', min: '08:00', max: '19:00', format: null };
+		draw({ id: 'time', value: values[why as 'step'], step: 15, min: '09:00', max: '18:00', error: 'Otro error', invalidText: (reason: string) => `Producto: ${reason}` });
+		if (why === 'format') {
+			(control() as HTMLInputElement).value = 'x';
+			control().dispatchEvent(new Event('input', { bubbles: true }));
+		}
+		await leave();
+		expect(status()).toBe(`Producto: ${why}`);
+		expect(native().validationMessage).toBe(`Producto: ${why}`);
+	});
+
+	it('says nothing of what nobody can change', async () => {
+		draw({ id: 'time', value: '10:20', step: 15, disabled: true, submitted: true });
+		expect(status()).toBe('');
+		expect(native().validationMessage).toBe('');
 	});
 });

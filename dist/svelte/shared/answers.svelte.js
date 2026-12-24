@@ -74,6 +74,8 @@ export function answers(asked) {
         /** The focus left the field and its panel. */
         left: () => leaving?.left(),
         fresh,
-        refuse
+        refuse,
+        /** What is wrong shows now, without leaving the field. */
+        check
     };
 }

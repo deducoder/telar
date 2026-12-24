@@ -15,6 +15,7 @@ El campo para elegir una sola hora: en un teléfono, con el reloj del dispositiv
 | `step` | `1 \| 5 \| 10 \| 15 \| 20 \| 30` | `1` | cada cuántos minutos se puede elegir, contados desde la hora en punto |
 | `min` | `string` | | la primera hora que se puede elegir, `HH:MM` |
 | `max` | `string` | | la última hora que se puede elegir, `HH:MM` |
+| `invalidText` | `(why: 'format' \| 'min' \| 'max' \| 'step') => string` | | lo que dice de una hora que no toma: no es una hora, va antes de `min`, después de `max` o su minuto no se ofrece; gana a `error`. Sin él lo dice Telar: «Los minutos van de 15 en 15» |
 | `hourCycle` | `12 \| 24` | `24` | cómo se ve la hora; no cambia su `value`, y en un teléfono la muestra el dispositivo a su manera |
 | `name` | `string` | | el nombre con que la envía su formulario, también sin JavaScript |
 | `form` | `string` | | el `id` de su formulario, si no está dentro |
@@ -32,6 +33,7 @@ El campo para elegir una sola hora: en un teléfono, con el reloj del dispositiv
 - `shared/answers`: dice lo que está mal al salir del campo o al enviar su formulario, como `Field`, y no deja enviarlo mientras tanto
 - `shared/own-panel`: dice si el panel es el de Telar o el del dispositivo
 - `shared/times`: lee, escribe y limita una hora
+- `shared/form`: olvida lo escrito cuando su formulario se reinicia
 - `FieldFrame`: el nombre, la ayuda y la respuesta
 - `TimeColumns`: las columnas de la hora y el minuto
 
@@ -40,7 +42,7 @@ El campo para elegir una sola hora: en un teléfono, con el reloj del dispositiv
 | Archivo | Qué prueba |
 |---|---|
 | `tests/TimePicker.server.test.ts` | lo que dibuja el servidor, que funciona sin JavaScript |
-| `tests/TimePicker.svelte.test.ts` | el nombre, la ayuda, lo opcional y el error, iguales a los de `Field` (jsdom) |
+| `tests/TimePicker.svelte.test.ts` | el nombre, la ayuda, lo opcional y el error, iguales a los de `Field`, y qué dice de una hora del producto que no se ofrece (jsdom) |
 | `tests/TimePicker.browser.test.ts` | que en un teléfono el toque llegue entero al reloj del dispositivo, y lo que mide el campo |
 | `tests/TimePicker.panel.browser.test.ts` | dónde aparece el panel, también sobre una hoja, un panel lateral y un diálogo, cómo se abre y se cierra, y que el campo cambie con sus columnas |
-| `tests/TimePicker.typing.browser.test.ts` | qué horas escritas toma, cómo quedan y cómo las sigue el panel |
+| `tests/TimePicker.typing.browser.test.ts` | qué horas escritas toma, cómo quedan, cómo las sigue el panel y qué dice de las que no toma |

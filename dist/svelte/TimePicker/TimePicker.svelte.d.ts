@@ -1,3 +1,5 @@
+/** Why a field does not take a time: it is not one, it is before the first one or after the last one, or its minutes are not offered. */
+export type WhyTime = 'format' | 'min' | 'max' | 'step';
 import '../shared/hold.js';
 interface Props {
     /** The time, as `HH:MM`. Emptied, it is `null`. */
@@ -15,6 +17,8 @@ interface Props {
     /** The first and the last time that can be chosen, as `HH:MM`. */
     min?: string;
     max?: string;
+    /** What is wrong with a time the field does not take, in the words of the product. It wins over `error`. */
+    invalidText?: (why: WhyTime) => string;
     /** Whether an hour goes from 00 to 23, or has its am or its pm. It only changes how the time is shown, never its `value`; on a phone the device shows it its own way. */
     hourCycle?: 12 | 24;
     /** The name the time is sent with in its form, also without JavaScript. */

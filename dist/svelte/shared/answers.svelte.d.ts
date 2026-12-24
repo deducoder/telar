@@ -22,5 +22,7 @@ export declare function answers(asked: Asked): {
     left: () => void | undefined;
     fresh: () => void;
     refuse: (event: Event) => void;
+    /** What is wrong shows now, without leaving the field. */
+    check: () => void;
 };
 export {};

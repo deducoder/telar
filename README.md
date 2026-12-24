@@ -442,6 +442,8 @@ El panel tiene dos columnas, hora y minuto. Se deslizan, y lo que queda en la ba
 
 También se escribe en el campo, con o sin dos puntos y con o sin am o pm: `10:15`, `1015`, `9`, `5:20 pm`. En 12 horas, una sin am ni pm conserva el de la hora anterior. El panel la muestra mientras se escribe, y es la hora elegida al salir del campo o con Enter. En una tableta que se toca no sale el teclado de la pantalla, que taparía el panel; con un teclado de teclas se escribe igual.
 
+Lo escrito que no es una hora, que no cabe entre `min` y `max` o cuyo minuto no se ofrece se queda en el campo para corregirlo y no cambia `value`: al salir, o con Enter, el campo dice por qué («Los minutos van de 15 en 15»), y su formulario no se envía. Igual con una hora así que dé el producto. `invalidText` recibe la razón (`format`, `min`, `max` o `step`) y cambia ese texto.
+
 Con el campo vacío, el panel se abre en la hora actual y el campo sigue vacío hasta mover una columna o tocar un número. Tocar fuera, Tab, Escape y Enter cierran el panel y conservan lo elegido. Con el teclado, la flecha hacia abajo abre el panel desde el campo; dentro, las flechas de arriba y abajo mueven una fila, Re Pág y Av Pág cinco, Inicio y Fin van a los extremos y las de los lados cambian de columna.
 
 ### Calendar

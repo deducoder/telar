@@ -1,10 +1,16 @@
+<script module lang="ts">
+	/** Why a field does not take a time: it is not one, it is before the first one or after the last one, or its minutes are not offered. */
+	export type WhyTime = 'format' | 'min' | 'max' | 'step';
+</script>
+
 <script lang="ts">
 	import { flushSync, untrack } from 'svelte';
 	import '../shared/hold.js';
 	import { anchored } from '../shared/anchored.svelte';
 	import { answers } from '../shared/answers.svelte';
 	import { ownPanel } from '../shared/own-panel.svelte';
-	import { currentTime, limitsOf, readTime, shownTime, timeOf, typedTime } from '../shared/times';
+	import { onForm } from '../shared/form';
+	import { DAY, between, currentTime, limitsOf, readTime, shownTime, timeOf, typedTime, type Time } from '../shared/times';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 	import TimeColumns from '../TimeColumns/TimeColumns.svelte';
 
@@ -24,6 +30,8 @@
 		/** The first and the last time that can be chosen, as `HH:MM`. */
 		min?: string;
 		max?: string;
+		/** What is wrong with a time the field does not take, in the words of the product. It wins over `error`. */
+		invalidText?: (why: WhyTime) => string;
 		/** Whether an hour goes from 00 to 23, or has its am or its pm. It only changes how the time is shown, never its `value`; on a phone the device shows it its own way. */
 		hourCycle?: 12 | 24;
 		/** The name the time is sent with in its form, also without JavaScript. */
@@ -40,7 +48,7 @@
 		minuteLabel?: string;
 	}
 
-	let { value = $bindable(), label, help, optional, error, submitted = false, step = 1, min, max, hourCycle = 24, name, form, id: given, required = false, disabled = false, placeholder = 'Elige una hora', hourLabel = 'Hora', minuteLabel = 'Minuto' }: Props = $props();
+	let { value = $bindable(), label, help, optional, error, submitted = false, step = 1, min, max, invalidText, hourCycle = 24, name, form, id: given, required = false, disabled = false, placeholder = 'Elige una hora', hourLabel = 'Hora', minuteLabel = 'Minuto' }: Props = $props();
 
 	const CLOCK =
 		'm612-292 56-56-148-148v-184h-80v216l172 172ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q133 0 226.5-93.5T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160Z';
@@ -80,12 +88,39 @@
 	const typed = $derived(draft === undefined ? undefined : typedTime(draft, hourCycle, time ?? currentTime(limits.first, limits.last, step)));
 	/** What the panel shows: what is written, as soon as it is a time. */
 	const seen = $derived(typed === undefined ? value : timeOf(typed));
-	/** What was written is the time from now on. What is no time, or not one of those that are offered, leaves the one there was. */
+	/** Why what was written was not taken: it stays in the field to be corrected, and the time is still the one there was. */
+	let refused = $state<WhyTime>();
+	function put(text: string | undefined) {
+		draft = text;
+		refused = undefined;
+	}
+	const why = (time: Time): WhyTime | undefined => (time < limits.first ? 'min' : time > limits.last && limits.last < DAY - step ? 'max' : time % step ? 'step' : undefined);
+	/** What was written is the time from now on. */
 	function settle() {
 		if (draft === undefined) return;
-		if (!draft.trim()) take('');
-		else if (typed !== undefined && typed >= limits.first && typed <= limits.last && typed % step === 0) take(timeOf(typed));
-		draft = undefined;
+		if (draft.trim()) {
+			refused = typed === undefined ? 'format' : why(typed);
+			if (refused) return;
+		}
+		take(typed === undefined ? '' : timeOf(typed));
+		put(undefined);
+	}
+	$effect(() => onForm(input, { sent: () => {}, reset: () => put(undefined) }));
+
+	const problem = $derived.by(() => {
+		// What nobody can change does not keep the form either
+		if (disabled) return undefined;
+		if (draft !== undefined) return refused;
+		return time === undefined ? undefined : why(time);
+	});
+	/** What Telar says of a time it does not take, when the product does not. */
+	function told(why: WhyTime): string {
+		const { first, last } = limits;
+		const say = (time: Time) => shownTime(time, hourCycle);
+		if (why === 'format') return `Escribe una hora, como ${say(between(600 + (step === 1 ? 12 : step), first, last))}`;
+		if (why === 'step') return `Los minutos van de ${step} en ${step}`;
+		if (first === 0) return `Elige ${say(last)} o antes`;
+		return last < DAY - step ? `Elige entre ${say(first)} y ${say(last)}` : `Elige ${say(first)} o más tarde`;
 	}
 
 	let open = $state(false);
@@ -155,6 +190,7 @@
 			settle();
 			// Enter sends its form with it in this same turn
 			flushSync();
+			if (event.key === 'Enter' && problem) answer.check();
 		}
 		place.onescape(event);
 		if (event.defaultPrevented || event.isComposing) return;
@@ -193,7 +229,9 @@
 		get error() {
 			return error;
 		},
-		problem: undefined
+		get problem() {
+			return problem && { said: invalidText?.(problem) ?? told(problem), refused: invalidText?.(problem) || told(problem) };
+		}
 	});
 
 	/** The last time this field gave: any other one was put by the product. */
@@ -204,14 +242,14 @@
 	/** What the band of the columns has now. */
 	function pick(next: string) {
 		if (input?.matches(':disabled')) return;
-		draft = undefined;
+		put(undefined);
 		take(next);
 	}
 	// When the product empties the field, as after saving, it starts over
 	$effect.pre(() => {
 		if (value === picked) return;
 		picked = value;
-		draft = undefined;
+		put(undefined);
 		if (!value) answer.fresh();
 	});
 </script>
@@ -263,7 +301,7 @@
 						{disabled}
 						spellcheck="false"
 						inputmode={quiet ? 'none' : undefined}
-						bind:value={() => draft ?? (time === undefined ? '' : shownTime(time, hourCycle)), (next) => (draft = next)}
+						bind:value={() => draft ?? (time === undefined ? '' : shownTime(time, hourCycle)), put}
 						aria-invalid={said === 'error' ? 'true' : undefined}
 						aria-describedby={describedby}
 						onclick={() => show()}

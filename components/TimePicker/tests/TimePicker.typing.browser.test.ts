@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture, type FixturePage } from '../../../tests/browser/harness';
-import { chosen, hour } from '../../../tests/browser/columns';
+import { chosen, hour, middle } from '../../../tests/browser/columns';
 
 afterAll(closeHarness);
 
@@ -105,6 +105,98 @@ describe('a time that is typed', () => {
 			expect(await desktop.attribute(field, 'inputmode')).toBeNull();
 		} finally {
 			await desktop.close();
+		}
+	});
+});
+
+describe('a time that the field does not take', () => {
+	const status = (page: FixturePage) => page.raw.textContent('[role="status"]');
+	const sent = (page: FixturePage) => page.raw.textContent('#sent');
+
+	it.each([
+		['un minuto que no se ofrece', { step: '15' }, '10:20', 'Los minutos van de 15 en 15'],
+		['una hora antes de min', { min: '09:00', max: '18:00' }, '8:00', 'Elige entre 09:00 y 18:00'],
+		['una hora después de max', { min: '09:00', max: '18:00' }, '18:15', 'Elige entre 09:00 y 18:00'],
+		['una hora antes del único límite', { min: '09:10' }, '8:00', 'Elige 09:15 o más tarde'],
+		['una hora después del único límite', { max: '18:00' }, '19:00', 'Elige 18:00 o antes'],
+		['un texto que no es una hora', {}, 'mañana', 'Escribe una hora, como 10:15'],
+		['un texto que no es una hora, con un ejemplo que sí se ofrece', { min: '12:00', step: '30' }, '25', 'Escribe una hora, como 12:00']
+	])('dice por qué al salir: %s', async (_, props, typed, says) => {
+		const page = await openFixture('TimeFormFixture', { width: 1280, height: 800, props: { value: '', ...props } });
+		try {
+			await page.raw.waitForSelector(field);
+			await write(page, typed);
+			expect(await status(page)).toBe('');
+			await page.raw.keyboard.press('Tab');
+			await page.raw.waitForFunction(() => document.querySelector('[role="status"]')!.textContent !== '');
+			expect(await status(page)).toBe(says);
+			// What was written stays there to be corrected, and it is not the time
+			expect([await text(page), await value(page), await page.attribute(field, 'aria-invalid')]).toEqual([typed, '', 'true']);
+			await page.raw.click('#send');
+			expect(await sent(page)).toBe('');
+			expect(await page.raw.evaluate(() => document.activeElement!.id)).toBe('time');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('with Enter closes the panel, so what is wrong is read, and it is corrected by writing or with the columns', async () => {
+		const page = await openFixture('TimeFormFixture', { width: 1280, height: 800 });
+		try {
+			await page.raw.click(field);
+			await shown(page);
+			await page.raw.keyboard.type('10:20');
+			await page.raw.keyboard.press('Enter');
+			await page.raw.waitForFunction(() => !document.querySelector('.t-times'));
+			expect([await status(page), await text(page), await value(page), await sent(page)]).toEqual(['Los minutos van de 15 en 15', '10:20', '10:30', '']);
+			// Writing again takes the error away until the field is left
+			await page.raw.keyboard.press('End');
+			await page.raw.keyboard.press('Backspace');
+			expect([await status(page), await text(page)]).toEqual(['', '10:2']);
+			await page.raw.keyboard.press('Enter');
+			expect(await status(page)).not.toBe('');
+			expect(await sent(page)).toBe('');
+			// A column that moves is a time that can be chosen
+			await page.raw.click(field);
+			await shown(page);
+			await chosen(page);
+			const next = await middle(page, hour, 1);
+			await page.raw.mouse.click(next.x, next.y);
+			const after = await chosen(page);
+			expect([await status(page), await text(page), await value(page)]).toEqual(['', after, after]);
+			await page.raw.keyboard.press('Enter');
+			await page.raw.waitForFunction(() => !document.querySelector('.t-times'));
+			expect(await sent(page)).toBe('');
+			await page.raw.keyboard.press('Enter');
+			expect(await sent(page)).toBe(after);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('sends with Enter what was just written', async () => {
+		const page = await openFixture('TimeFormFixture', { width: 1280, height: 800 });
+		try {
+			await page.raw.waitForSelector(field);
+			await write(page, '11:45');
+			await page.raw.keyboard.press('Enter');
+			expect([await sent(page), await status(page)]).toEqual(['11:45', '']);
+		} finally {
+			await page.close();
+		}
+	});
+	it('forgets what was written when its form is reset', async () => {
+		const page = await openFixture('TimeFormFixture', { width: 1280, height: 800 });
+		try {
+			await page.raw.waitForSelector(field);
+			await write(page, 'x');
+			await page.raw.keyboard.press('Tab');
+			await page.raw.waitForFunction(() => document.querySelector('[role="status"]')!.textContent !== '');
+			await page.raw.evaluate(() => document.querySelector('form')!.reset());
+			await page.raw.waitForFunction(() => document.querySelector('[role="status"]')!.textContent === '');
+			expect(await text(page)).toBe((await value(page)) ?? '');
+		} finally {
+			await page.close();
 		}
 	});
 });
