@@ -43,6 +43,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `CodeDisplay`: su QR se lee bien cuando el texto lleva acentos, eñe o emoji.
+  - Antes: al escanearlo salía un texto vacío u otro texto.
+  - Después: sale el mismo texto que recibió, como en `QrCode`. Un texto solo con letras sin acento da el mismo QR de antes.
+  - Revisa: si tu producto imprime por su cuenta el QR de un texto con acentos, ya no es igual al de la pantalla: pásale a tu librería el texto en UTF-8. Con acentos, además, el texto más largo que cabe en un QR es más corto.
 - `attention`: el símbolo de lo que requiere atención es un círculo con «!», en `Badge` y en `Notice` con `warning`.
   - Antes: era un triángulo con «!».
   - Después: es un círculo del tamaño de los demás estados, en el mismo tono de aviso; el error sigue siendo el tache en un círculo.

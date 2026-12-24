@@ -21,13 +21,10 @@
 
 	let { value, label, correction = 'M', size = 'normal' }: Props = $props();
 
-	/** The library keeps one byte of each character, which breaks an accent: it gets the bytes of UTF-8, one per character. */
-	const utf8 = (text: string) => Array.from(new TextEncoder().encode(text), (byte) => String.fromCharCode(byte)).join('');
-
 	const qr = $derived.by(() => {
 		if (!value) return;
 		try {
-			return drawQr(utf8(value), correction);
+			return drawQr(value, correction);
 		} catch {
 			// The library throws only when the value is longer than the largest QR
 			if (mode.development && !told.has(label)) {
