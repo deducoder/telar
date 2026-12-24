@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import '../shared/hold.js';
-	import { between, hourOf, limitsOf, readTime, shownHour, shownMinute, type HourCycle, type Time } from '../shared/times';
+	import { between, hourOf, limitsOf, readTime, shownHour, shownMinute, timeOf, type HourCycle, type Time } from '../shared/times';
 
 	interface Props {
 		/** The time that is chosen, as `HH:MM`. Without one the columns are at the time it is, and nothing is chosen. */
@@ -12,9 +13,11 @@
 		/** The names of the columns. */
 		hourLabel: string;
 		minuteLabel: string;
+		/** What is in the band changed: it is the time that is chosen now, also while a column slides. */
+		onpick?: (time: string) => void;
 	}
 
-	let { value, step, hourCycle, hourLabel, minuteLabel }: Props = $props();
+	let { value, step, hourCycle, hourLabel, minuteLabel, onpick }: Props = $props();
 
 	/** The height of a row, the one of `t-times-rows`. */
 	const ROW = 44;
@@ -45,15 +48,26 @@
 		if (list) list.scrollTop = offered[which].indexOf(number) * ROW;
 	}
 
+	/** The place of the row a column has in the band. */
+	const placeOf = (which: Which) => between(Math.round((lists[which]?.scrollTop ?? 0) / ROW), 0, offered[which].length - 1);
+
+	/** The last time that was given or gone to: with another one, put by the product, the columns go to it. */
+	let known: string | null | undefined;
 	/** How tall the columns were when they went to their place: at another height, as while they are not drawn, it is not their place. */
 	let height: number | undefined;
-	/** Goes to the chosen time, or to the one it is. */
+	/** Goes at once to the chosen time, or to the one it is. */
 	export function start() {
+		known = value;
 		height = lists[HOUR]?.clientHeight;
 		at = near(chosen ?? now());
 		for (const which of [HOUR, MINUTE]) put(which, partsOf(at)[which]);
 	}
-	$effect(start);
+	let drawn: number[][] | undefined;
+	$effect(() => {
+		if (value === known && drawn === offered) return;
+		drawn = offered;
+		untrack(start);
+	});
 
 	// A column has nowhere to go until it is drawn, as with styles that come later than the page: it goes then to what is chosen
 	$effect(() => {
@@ -65,13 +79,28 @@
 		return () => sizes.disconnect();
 	});
 
+	function take(time: Time) {
+		at = time;
+		if (time === chosen) return;
+		known = timeOf(time);
+		onpick?.(known);
+	}
+
+	/** What a column has in the band is what is chosen, at every moment. */
+	function slid(which: Which) {
+		const number = offered[which][placeOf(which)];
+		const [hour, minute] = partsOf(at);
+		const time = which === HOUR ? number * 60 + minute : hour * 60 + number;
+		if (time !== at) take(time);
+	}
+
 	const texts = $derived([(hour: number) => shownHour(hour, hourCycle), shownMinute]);
 </script>
 
 {#each [hourLabel, minuteLabel] as label, which (which)}
 	<div class="t-times-col">
 		<span aria-hidden="true">{label}</span>
-		<div bind:this={lists[which]} class="t-times-list" role="spinbutton" tabindex="0" aria-label={label} aria-valuenow={partsOf(at)[which]} aria-valuetext={texts[which](partsOf(at)[which])}>
+		<div bind:this={lists[which]} class="t-times-list" role="spinbutton" tabindex="0" aria-label={label} aria-valuenow={partsOf(at)[which]} aria-valuetext={texts[which](partsOf(at)[which])} onscroll={() => slid(which as Which)}>
 			<div class="t-times-rows" aria-hidden="true">
 				{#each offered[which] as number (number)}<div>{texts[which](number)}</div>{/each}
 			</div>

@@ -10,6 +10,8 @@ interface Props {
     /** The names of the columns. */
     hourLabel: string;
     minuteLabel: string;
+    /** What is in the band changed: it is the time that is chosen now, also while a column slides. */
+    onpick?: (time: string) => void;
 }
 declare const TimeColumns: import("svelte").Component<Props, {
     start: () => void;

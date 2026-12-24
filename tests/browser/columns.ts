@@ -1,4 +1,4 @@
-import type { FixturePage } from './harness';
+import { nativeTouch, type FixturePage } from './harness';
 
 export const hour = '.t-times-col:nth-child(1) .t-times-list';
 export const minute = '.t-times-col:nth-child(2) .t-times-list';
@@ -34,4 +34,16 @@ export async function chosen(page: FixturePage): Promise<string> {
 export async function middle(page: FixturePage, column: string, row = 0) {
 	const { left, width, top } = await page.rect(column);
 	return { x: left + width / 2, y: top + 110 + row * 44 };
+}
+
+/** Slides the content of a column `by` px up, or down when it is under 0: with a finger where the engine scrolls with one, and else with the scroll it would give. */
+export async function slide(page: FixturePage, column: string, by: number): Promise<void> {
+	const from = await middle(page, column, by > 0 ? 1 : -1);
+	if (nativeTouch()) return page.swipe(from, { x: from.x, y: from.y - by });
+	await page.raw.locator(column).evaluate(async (list, by) => {
+		for (let step = 0; step < 10; step++) {
+			list.scrollTop += by / 10;
+			await new Promise(requestAnimationFrame);
+		}
+	}, by);
 }

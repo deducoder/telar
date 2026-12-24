@@ -12,6 +12,12 @@ Base de los campos de hora: dos columnas, hora y minuto, donde lo que queda en l
 | `hourLabel` | `string` | obligatorio | el nombre de la columna de la hora |
 | `minuteLabel` | `string` | obligatorio | el nombre de la columna de los minutos |
 
+## Events
+
+| Evento | Firma | |
+|---|---|---|
+| `onpick` | `(time: string) => void` | cambió lo que está en la banda, también mientras una columna se desliza; `HH:MM` |
+
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
@@ -22,4 +28,4 @@ Base de los campos de hora: dos columnas, hora y minuto, donde lo que queda en l
 | Archivo | Qué prueba |
 |---|---|
 | `tests/TimeColumns.svelte.test.ts` | lo que oye un lector de pantalla y qué horas y minutos se ofrecen (jsdom) |
-| `tests/TimeColumns.browser.test.ts` | las cinco filas de cada columna y sus medidas |
+| `tests/TimeColumns.browser.test.ts` | las cinco filas de cada columna y sus medidas, y que al deslizar una se detenga en una fila completa y dé en cada momento lo que está en la banda |

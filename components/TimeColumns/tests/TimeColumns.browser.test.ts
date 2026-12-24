@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture } from '../../../tests/browser/harness';
-import { chosen, hour, minute, rows } from '../../../tests/browser/columns';
+import { chosen, hour, minute, rows, slide } from '../../../tests/browser/columns';
 
 afterAll(closeHarness);
 
@@ -25,6 +25,43 @@ describe('the two columns of a time', () => {
 });
 
 describe('a column that slides', () => {
+	it('stops in a whole row, and gives at each moment the time that is in the band', async () => {
+		const page = await openFixture('TimeColumnsFixture', { width: 768, height: 1024, touch: true });
+		try {
+			// What the band has and what was given, each time that it moves and in the same turn
+			await page.raw.evaluate(() => {
+				const seen: string[] = ((window as unknown as { seen: string[] }).seen = []);
+				const lists = [...document.querySelectorAll('.t-times-list')];
+				const text = (list: Element) => list.querySelectorAll('.t-times-rows > *')[Math.round(list.scrollTop / 44)].textContent;
+				for (const list of lists) list.addEventListener('scroll', () => queueMicrotask(() => seen.push(`${lists.map(text).join(':')} ${document.querySelector('#value')!.textContent}`)));
+			});
+			await slide(page, hour, 150);
+			const after = await chosen(page);
+			expect(await page.raw.textContent('#value')).toBe(after);
+			expect(after).toMatch(/^1[2-9]:30$/);
+			await slide(page, minute, -100);
+			const last = await chosen(page);
+			expect(await page.raw.textContent('#value')).toBe(last);
+			expect(Number(last.slice(3))).toBeLessThan(30);
+			const seen = await page.raw.evaluate(() => (window as unknown as { seen: string[] }).seen);
+			expect(new Set(seen).size).toBeGreaterThan(3);
+			for (const one of seen) expect(one.split(' ')[0]).toBe(one.split(' ')[1]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('goes to the time the product puts, and gives nothing for it', async () => {
+		const page = await openFixture('TimeColumnsFixture', { width: 768, height: 1024 });
+		try {
+			await page.raw.evaluate(() => (window as unknown as { set: (next: string) => void }).set('15:07'));
+			expect(await chosen(page)).toBe('15:07');
+			expect(await page.raw.textContent('#given')).toBe('');
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('is at its time when it is drawn after its time was put, as with styles that come later', async () => {
 		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800 });
 		try {
@@ -38,6 +75,20 @@ describe('a column that slides', () => {
 			});
 			expect(await chosen(page)).toBe('15:07');
 			expect(await page.raw.textContent('#given')).toBe('');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('starts at the time it is when none is chosen, and chooses only once it moves', async () => {
+		const page = await openFixture('TimeColumnsFixture', { width: 768, height: 1024, touch: true, props: { value: '', step: '15' }, prepare: (page) => page.clock.setFixedTime(new Date(2026, 11, 24, 13, 5)) });
+		try {
+			// `chosen` counts its time with the clock of the page, which goes on
+			expect(await chosen(page)).toBe('13:15');
+			expect(await page.raw.textContent('#value')).toBe('');
+			await slide(page, minute, 44);
+			expect(await page.raw.textContent('#value')).toBe(await chosen(page));
+			expect(await page.raw.textContent('#value')).not.toBe('');
 		} finally {
 			await page.close();
 		}
