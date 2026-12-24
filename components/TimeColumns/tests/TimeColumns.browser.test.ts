@@ -222,7 +222,9 @@ describe('the minutes past the end of their hour', () => {
 	it.each([
 		['1', '04:59'],
 		['5', '04:55'],
+		['10', '04:50'],
 		['15', '04:45'],
+		['20', '04:40'],
 		['30', '04:30']
 	])('take the hour with them, on and back, every %s', async (step, value) => {
 		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800, props: { step, value } });
@@ -236,6 +238,25 @@ describe('the minutes past the end of their hour', () => {
 			expect(await page.raw.textContent('#value')).toBe(value);
 			// The rows next to the band never end
 			expect((await rows(page, minute)).every(Boolean)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([
+		['1', '04:59'],
+		['10', '04:50'],
+		['20', '04:40']
+	])('take it with them with the wheel too, on and back, every %s', async (step, value) => {
+		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800, props: { step, value } });
+		try {
+			const at = await middle(page, minute);
+			await page.raw.mouse.move(at.x, at.y);
+			await page.raw.mouse.wheel(0, 120);
+			expect(await chosen(page)).toBe('05:00');
+			await page.raw.mouse.wheel(0, -120);
+			expect(await chosen(page)).toBe(value);
+			expect(await page.raw.textContent('#given')).toBe(`05:00 ${value}`);
 		} finally {
 			await page.close();
 		}
