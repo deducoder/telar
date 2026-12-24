@@ -222,7 +222,7 @@ import PageDots from "telar/components/PageDots.svelte";
 
 Textos del producto: `position(n, total)`, lo que oye un lector de pantalla de cada tarjeta ("1 de 3").
 
-Los puntos de posición (`t-dots`, pieza 15 Position dots) van justo después de una `CardRow` con `full`, con `count` igual a sus tarjetas; con una sola no se dibujan. Siguen a la fila solos: al deslizarla, el punto largo pasa a la tarjeta en pantalla, el anterior se encoge mientras el nuevo crece, y con movimiento reducido cambia sin animación. No son botones: tocarlos no hace nada, la fila se cambia deslizando. Un lector de pantalla no los lee; cada tarjeta dice su posición con `position`. Sin JavaScript marcan la primera y la fila se sigue deslizando. Nunca bajo la fila de destacados, donde asoma la siguiente.
+Los puntos de posición (`t-dots`, pieza 15 Position dots) van justo después del elemento que se desliza de lado de una en una (sus hijos son las tarjetas), con `count` igual a ellas; con una sola no se dibujan. Siguen a la fila solos: al deslizarla, el punto largo pasa a la tarjeta en pantalla, el anterior se encoge mientras el nuevo crece, y con movimiento reducido cambia sin animación. No son botones: tocarlos no hace nada, la fila se cambia deslizando. Un lector de pantalla no los lee; cada tarjeta dice su posición con `position`. Sin JavaScript marcan la primera y la fila se sigue deslizando. Nunca bajo la fila de destacados, donde asoma la siguiente.
 
 ### Breadcrumbs
 

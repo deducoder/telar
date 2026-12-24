@@ -12,10 +12,16 @@ const widths = () =>
 	});
 const current = () => [...document.querySelectorAll('.t-dots > span:not([id])')].findIndex((dot) => dot.getAttribute('aria-current') === 'true');
 
-for (const theme of behaviorThemes) {
-	describe(`PageDots under a full-width row (${theme})`, () => {
+// A row of Telar and one of the product: the dots follow whatever slides before them
+const rows = [
+	{ what: 'a full-width row', fixture: 'PageDotsFixture', row: '.t-cardrow' },
+	{ what: 'a row of the product', fixture: 'PageDotsPlainFixture', row: '.slides' }
+];
+
+for (const theme of behaviorThemes) for (const { what, fixture, row } of rows) {
+	describe(`PageDots under ${what} (${theme})`, () => {
 		it('moves the long dot to the card on screen: the one before shrinks while the new one grows', async () => {
-			const page = await openFixture('PageDotsFixture', { ...phone, theme });
+			const page = await openFixture(fixture, { ...phone, theme });
 			try {
 				await page.raw.waitForSelector('.t-dots');
 				expect(await page.evaluate(current)).toBe(0);
@@ -39,7 +45,7 @@ for (const theme of behaviorThemes) {
 						done(seen);
 					});
 					moved.observe(document.querySelector('.t-dots'), { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
-					const row = document.querySelector('.t-cardrow');
+					const row = document.querySelector('${row}');
 					row.scrollTo({ left: row.scrollWidth, behavior: 'instant' });
 				})`);
 				expect(await page.evaluate(current)).toBe(2);
@@ -55,12 +61,12 @@ for (const theme of behaviorThemes) {
 		});
 
 		it('does nothing when a dot is tapped: the row changes by sliding', async () => {
-			const page = await openFixture('PageDotsFixture', { ...phone, theme });
+			const page = await openFixture(fixture, { ...phone, theme });
 			try {
 				await page.raw.waitForSelector('.t-dots');
 				await page.raw.locator('.t-dots > span:not([id])').nth(2).tap({ force: true });
 				await page.raw.waitForTimeout(300);
-				expect(await page.evaluate(() => document.querySelector('.t-cardrow')!.scrollLeft)).toBe(0);
+				expect(await page.evaluate<number>(`document.querySelector('${row}').scrollLeft`)).toBe(0);
 				expect(await page.evaluate(current)).toBe(0);
 			} finally {
 				await page.close();
@@ -68,3 +74,22 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+describe('PageDots gives no warning of its own', () => {
+	const warnings = async (fixture: string) => {
+		const told: string[] = [];
+		const page = await openFixture(fixture, { ...phone, prepare: async (raw) => void raw.on('console', (message) => message.type() === 'warning' && told.push(message.text())) });
+		try {
+			await page.raw.waitForSelector('.t-dots');
+			return told;
+		} finally {
+			await page.close();
+		}
+	};
+
+	it('under a row of the product, in development', async () => {
+		expect(await warnings('PageDotsPlainFixture')).toEqual([]);
+		// The same listener does hear the development warning of the row that leaves
+		expect(await warnings('PageDotsFixture')).toEqual(['CardRow: `CardRow` is deprecated; it is removed in v0.16.0.']);
+	});
+});
