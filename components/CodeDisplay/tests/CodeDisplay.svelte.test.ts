@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi, beforeEach } from 'vitest';
 import { mount, unmount, flushSync } from 'svelte';
 import qrcode from 'qrcode-generator';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 import CodeDisplay from '../CodeDisplay.svelte';
 
 let cmp: ReturnType<typeof mount> | undefined;
@@ -286,5 +287,38 @@ describe('CodeDisplay', () => {
 			expect(q('.t-code').classList.contains('is-paused')).toBe(true);
 			expect(q('.t-code-head > p').textContent).toBe('En pausa · 4 de 10');
 		});
+	});
+});
+
+describe('CodeDisplay, deprecated', () => {
+	let warn: ReturnType<typeof vi.spyOn>;
+	beforeEach(() => {
+		forgetDeprecations();
+		warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	});
+	afterEach(() => {
+		warn.mockRestore();
+		mode.development = true;
+	});
+
+	it('warns once in development that it is removed in v0.16.0, and works the same', () => {
+		render();
+		unmount(cmp!);
+		render();
+		expect(warn.mock.calls).toEqual([['CodeDisplay: `CodeDisplay` is deprecated, use `QrCode` and `CopyButton`; it is removed in v0.16.0.']]);
+		expect(q('.t-qrtile > svg.t-qr')).not.toBeNull();
+		expect(q('.t-code-v > .val').textContent).toBe('7F3K');
+	});
+
+	it('does not warn in production', () => {
+		mode.development = false;
+		render();
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it('warns only about itself as a reward card, though it draws the box of StampCard', () => {
+		render({ title: 'Tu tarjeta', stamps: { total: 10, earned: 4, label: '4 de 10 sellos' } });
+		expect(warn.mock.calls.map(([text]) => String(text).split(':')[0])).toEqual(['CodeDisplay']);
+		expect(q('.t-code--card h3').textContent).toBe('Tu tarjeta');
 	});
 });

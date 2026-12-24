@@ -36,6 +36,9 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `telar-check` encuentra también un componente que se quita, donde se importa.
 - `Stepper` con `help`, `optional`, `error`, `checking` y `success`, que se ven como en `Field`. Su respuesta sale de inmediato.
 - `t-stepper is-error` y `t-stepper is-ok`: el borde de un `Stepper` con error y el de uno que ya se comprobó.
+- `DatePicker`: el campo para elegir un solo día. En un teléfono abre el calendario del dispositivo; en una tableta o una computadora, el de Telar, encima del contenido y también de la hoja, el panel o el diálogo que lo contiene. Abre debajo de su campo, o arriba si abajo no cabe; si no cabe en ninguno de los dos, queda entero en la misma columna, pegado a la orilla de la ventana. `value` es texto `YYYY-MM-DD`, se liga con `bind:value` y vacío es `null`.
+- `DatePicker` con `min`, `max` e `invalidText`: un día fuera de rango no se puede elegir, y si ya venía así se dice como error al salir del campo y detiene el envío de su formulario.
+- El calendario de `DatePicker` llega a otro año desde el nombre del mes: 20 años a la vez y luego los 12 meses del que se toca.
 - `CopyButton`: un botón que copia un texto (`value`) con un toque, también donde el navegador no da el portapapeles. Dice «Copiado» (`copiedLabel`) o «No se copió» (`errorLabel`) durante 2 segundos, y un lector de pantalla lo oye. Con `value` vacío no copia nada. Con `iconOnly` lleva solo su ícono.
 - `QrCode`: un texto o un enlace (`value`) como un QR que lee cualquier cámara, también con acentos, sobre una placa blanca en los dos modos. `label` es lo que oye un lector de pantalla, `correction` cuánto puede estar rayado sin dejar de leerse y `size` si mide 200 o 160 (`small`). Con un valor vacío, o que no cabe en un QR, no dibuja nada. Solo dibuja el QR: el código escrito y el botón de copiar van aparte.
 - `Figures`: unas cuantas cifras con su nombre (`items`), acomodadas por el ancho de su lugar. El valor sale como lo escribe el producto, y `change` dice con palabras cómo cambió; los nombres, los valores y los cambios de un renglón empiezan a la misma altura. `label` dice de qué son a un lector de pantalla.
@@ -330,9 +333,48 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Card.time`: usa `detail`; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `Card.end`: usa `options`, o `status` si llevaba una insignia de estado; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `OnThisPage.where`: usa `breadcrumbs`, los niveles de la página con su nombre y su enlace, y `breadcrumbsLabel`; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `CodeDisplay`: usa `QrCode` y `CopyButton`; se quita en v0.16.0, con sus clases `t-code`, `t-code--compact`, `t-code-t`, `t-code-v` y `t-code-l`. Mientras tanto se ve igual y avisa una vez en desarrollo. La tarjeta de recompensa (`CodeDisplay` con `title`) no tiene reemplazo: cópiala a tu código antes de subir.
+- `Tracker`: usa `Steps`; se quita en v0.16.0, con sus clases `t-tracker`, `t-tracker-t` y `t-tracker-r`. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `OverviewCard`: usa `Card` y `Figures`; se quita en v0.16.0, con su clase `t-card--overview`. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `SecondLanguageList`: usa `Field`; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Scanner`: se quita en v0.16.0, con sus clases `t-scanner`, `t-scanner-top`, `t-scanner-mid`, `t-scanner-vf`, `t-scanner-hint` y `t-scanner-bot`. Nada la reemplaza: cópiala a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `StampCard`: se quita en v0.16.0, con sus clases `t-code--card`, `t-code-head`, `t-code-logo`, `t-stamps`, `t-stamp` y `t-stamp--gift`. Nada la reemplaza: cópiala a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo. También usa `t-code`, que se quita con `CodeDisplay`.
+- `WalletButton`: se quita en v0.16.0, con su clase `t-wallet`. Nada la reemplaza: cópiala a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `PubHead`: se quita en v0.16.0, con su clase `t-pubhead`. Nada la reemplaza: cópiala a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `t-row--sell`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-row-b`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-row-n`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-row-tags`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-row-price`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-thumb-empty`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card--sell`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card-ph`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card-tag`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card-foot-sell`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card-desc`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card-price`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card--wide`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card-plate`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card--side`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card--side-sm`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-card-b`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-cardgrid`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-detail-price`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-qrgrid`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `t-qrtile`: usa `QrCode` en lugar de escribirla a mano; se quita en v0.16.0. `QrCode` la sigue dibujando y su CSS no cambia.
+- `CardRow`: se quita en v0.16.0, con sus clases `t-cardrow`, `t-cardrow--full`, `t-cardrow--small` (la fila de tarjetas chicas, `small`) y `t-card--feature`. Nada la reemplaza: lleva la fila a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `t-card--anil`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir; los tokens `--tint-*` se quedan. Mientras tanto se ve igual.
+- `t-card--teja`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir; los tokens `--tint-*` se quedan. Mientras tanto se ve igual.
+- `t-card--encino`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir; los tokens `--tint-*` se quedan. Mientras tanto se ve igual.
+- `t-card--compact`: usa `Card`, con el título en su cabecera (`title`) y los campos en su contenido; se quita en v0.16.0. Mientras tanto se ve igual.
+- `Card.fixed`: se quita en v0.16.0. Nada la reemplaza: si quieres tarjetas del mismo alto, ponlo en tu código. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `t-card--fixed`: se quita en v0.16.0, con el contorno de acento de la tarjeta abierta (`aria-current`), que solo ella dibuja. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `RemovedPlace.shape.card`: se quita en v0.16.0. Nada la reemplaza: el lugar de una tarjeta con foto es de tu código; `row` y `line` se quedan. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `t-removed-over`: se quita en v0.16.0; solo la usa el lugar de una tarjeta. Nada la reemplaza: copia su regla a tu código antes de subir. Mientras tanto se ve igual.
 - `OneChoice`: usa `Choice`; se quita en v0.16.0. Mientras tanto funciona igual y avisa una vez en desarrollo. En `Choice` el nombre del grupo se ve encima, sin elegir el valor es `null`, y `placeholder`, `doneLabel` y `closeLabel` son opcionales; `section` ya no existe, porque su hoja siempre es una sección.
 - `MultiChoice`: usa `Choice` con `multiple`; se quita en v0.16.0. Mientras tanto funciona igual y avisa una vez en desarrollo. En `Choice` el nombre del grupo se ve encima, y `summary`, `count`, `doneLabel` y `closeLabel` son opcionales; `section` ya no existe, porque su hoja siempre es una sección.
 - `OptionGroup.kind.rows`: usa `Choice` en lugar de `kind="rows"`; se quita en v0.16.0. Mientras tanto funciona igual y avisa una vez en desarrollo. Los otros `kind` se quedan. En `Choice` nada va a la derecha de una opción más que su círculo: lo que decía `trailing` va en `detail`, su segunda línea, y en una opción que no se puede elegir ahí va lo que decía `reason`.
+- `t-card-clip`: se quita en v0.16.0 con `t-card--fixed`; solo la usa la tarjeta de alto fijo. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
 
 ## v0.14.0
 

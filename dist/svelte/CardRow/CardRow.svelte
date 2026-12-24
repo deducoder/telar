@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../shared/hold.js';
+	import { deprecated } from '../shared/deprecated';
 	import type { Snippet } from 'svelte';
 
 	interface Props {
@@ -14,6 +15,8 @@
 	}
 
 	let { label, children, full = false, small = false }: Props = $props();
+
+	deprecated({ component: 'CardRow', name: 'CardRow', removedIn: '0.16.0' });
 </script>
 
 <!-- The row scrolls, so it takes the focus: with the keyboard the arrows move it. -->

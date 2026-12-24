@@ -1,6 +1,6 @@
 # PubHead
 
-Encabezado de la página pública, con el botón de idioma y, si lo hay, el de historial.
+Encabezado de la página pública, con el botón de idioma y, si lo hay, el de historial. Deprecado: se quita en v0.16.0 y nada lo reemplaza.
 
 ## Props
 
@@ -25,10 +25,11 @@ Encabezado de la página pública, con el botón de idioma y, si lo hay, el de h
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/deprecated`: avisa una vez, solo en desarrollo, que se quita
 
 ## Tests
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/PubHead.svelte.test.ts` | sus dos botones, como enlace o como botón (jsdom) |
+| `tests/PubHead.svelte.test.ts` | sus dos botones, como enlace o como botón, y el aviso de que se quita (jsdom) |
 | `tests/PubHead.browser.test.ts` | su posición y los iconos |

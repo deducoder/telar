@@ -1,9 +1,8 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import type { Snippet } from 'svelte';
-	import { flushSync, tick } from 'svelte';
-	import { opensUp } from '../shared/floor';
-	import { EDGE, GAP, fitsAtRight, moveInMenu, placeClosed } from '../shared/menu';
+	import { GAP, anchored } from '../shared/anchored.svelte';
+	import { moveInMenu } from '../shared/menu';
 
 	interface Item {
 		value: string;
@@ -44,21 +43,32 @@
 	let wrap = $state<HTMLElement>();
 	let button = $state<HTMLElement>();
 	let panel = $state<HTMLElement>();
-	let up = $state(false);
-	let start = $state(false);
-	// Where the left margin of the screen is from the trigger, for a menu that sits there
-	let margin = $state(0);
+	const place = anchored({
+		get wrap() {
+			return wrap;
+		},
+		get trigger() {
+			return button;
+		},
+		get panel() {
+			return panel;
+		},
+		get center() {
+			return center;
+		},
+		get open() {
+			return open;
+		},
+		set open(next) {
+			open = next;
+		}
+	});
 
 	const options = () => (panel ? Array.from(panel.querySelectorAll<HTMLElement>('[role="menuitem"]')) : []);
 
-	function close(returnFocus = true) {
-		open = false;
-		if (returnFocus) tick().then(() => button?.focus());
-	}
-
 	function choose(value: string) {
 		if (items.find((item) => item.value === value)?.off) return;
-		close();
+		place.close();
 		onselect?.(value);
 	}
 
@@ -69,7 +79,7 @@
 		switch (event.key) {
 			case 'Tab':
 				event.preventDefault();
-				return close();
+				return place.close();
 			case 'Enter':
 			case ' ':
 				event.preventDefault();
@@ -79,69 +89,15 @@
 		}
 	}
 
-	// Escape with the menu open, from its button or from inside it, closes only the menu: the layer under it never hears it.
-	function onescape(event: KeyboardEvent) {
-		if (event.key !== 'Escape' || !open) return;
-		event.preventDefault();
-		event.stopPropagation();
-		close();
-	}
-
-	// Placed while it is still closed, and shown only once its closed place is on its own side: it arrives from there, never over its button
-	let shown = $state(false);
-
-	function place() {
-		const trigger = button!.getBoundingClientRect();
-		const size = panel!.getBoundingClientRect();
-		up = opensUp(trigger, size.height, GAP);
-		start = !center && !fitsAtRight(trigger, size.width);
-		margin = EDGE - wrap!.getBoundingClientRect().left;
-	}
-
-	function toggle() {
-		if (open) return close(false);
-		// Tapped before the menu is in the page: it opens as the product opens it, placed once it is there
-		if (!panel) return void (open = true);
-		placeClosed(panel!.parentElement!, () => {
-			place();
-			flushSync();
-		});
-		open = shown = true;
-	}
-
-	// Opened by the product through `open`: placed first, shown on the next frame
 	$effect(() => {
-		if (!open) {
-			shown = false;
-			return;
-		}
-		if (shown || !panel || !button) return;
-		place();
-		const frame = requestAnimationFrame(() => {
-			placeClosed(panel!.parentElement!, () => {});
-			shown = true;
-		});
-		return () => cancelAnimationFrame(frame);
-	});
-
-	$effect(() => {
-		if (shown) options()[0]?.focus();
-	});
-
-	$effect(() => {
-		if (!open) return;
-		const outside = (event: Event) => {
-			if (!wrap?.contains(event.target as Node)) close();
-		};
-		document.addEventListener('pointerdown', outside);
-		return () => document.removeEventListener('pointerdown', outside);
+		if (place.shown) options()[0]?.focus();
 	});
 </script>
 
 {#snippet content(item: Item)}{#if item.icon}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={item.icon} /></svg>{/if}{#if item.off && item.reason}<span class="t-menu-two">{item.label}<small id="{uid}-{item.value}">{item.reason}</small></span>{:else}{item.label}{/if}{/snippet}
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div bind:this={wrap} style="position:relative;display:inline-block" onkeydown={onescape}>
+<div bind:this={wrap} style="position:relative;display:inline-block" onkeydown={place.onescape}>
 	{#if triggerHref}
 		<a
 			bind:this={button}
@@ -153,7 +109,7 @@
 			aria-label={label}
 			onclick={(event) => {
 				event.preventDefault();
-				toggle();
+				place.toggle();
 			}}
 		>
 			{@render trigger()}
@@ -166,7 +122,7 @@
 			aria-haspopup="menu"
 			aria-expanded={open}
 			aria-label={label}
-			onclick={toggle}
+			onclick={place.toggle}
 		>
 			{@render trigger()}
 		</button>
@@ -174,15 +130,15 @@
 	<!-- The menu stays in the page, folded into its trigger when it is closed, so it can open from there and go back to it. -->
 	<div
 		class="t-menu-wrap"
-		class:t-menu-wrap--start={start}
-		class:t-menu-wrap--up={up}
+		class:t-menu-wrap--start={place.left !== undefined}
+		class:t-menu-wrap--up={place.up}
 		class:t-menu-wrap--center={center}
-		class:is-closed={!shown}
-		inert={!shown}
+		class:is-closed={!place.shown}
+		inert={!place.shown}
 		style:width="max-content"
-		style:left={start ? `${margin}px` : undefined}
-		style:top={up ? undefined : `calc(100% + ${GAP}px)`}
-		style:bottom={up ? `calc(100% + ${GAP}px)` : undefined}
+		style:left={place.left === undefined ? undefined : `${place.left}px`}
+		style:top={place.up ? undefined : `calc(100% + ${GAP}px)`}
+		style:bottom={place.up ? `calc(100% + ${GAP}px)` : undefined}
 	>
 		<span class="t-menu-shadow"></span>
 		<!-- svelte-ignore a11y_interactive_supports_focus -->

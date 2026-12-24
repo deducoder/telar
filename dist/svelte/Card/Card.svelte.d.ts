@@ -29,9 +29,9 @@ interface Props {
     end?: Snippet;
     /** One line at the bottom, for a card without actions. */
     help?: string;
-    /** The card has the same height, 252, in a phone, a tablet and a desktop. Without it, only a card with `summary`, `total` or `totalLabel` and no content of its own has it. */
+    /** The card has the same height, 252, in a phone, a tablet and a desktop. Without it, only a card with `summary`, `total` or `totalLabel` and no content of its own has it. Deprecated: removed in v0.16.0. */
     fixed?: boolean;
-    /** Its detail is open: the card of a fixed height carries the accent outline. */
+    /** Its detail is open (`aria-current`). Only a card of a fixed height, which leaves in v0.16.0, draws the accent outline. */
     current?: boolean;
     /** The whole card opens its detail; its buttons act without opening it. With `href` and `title` it is not called: the link does it. */
     onopen?: () => void;

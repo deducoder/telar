@@ -1,5 +1,7 @@
 <script lang="ts">
 	import '../shared/hold.js';
+	import { deprecated } from '../shared/deprecated';
+	import { setContext } from 'svelte';
 	import { copyText } from '../shared/clipboard';
 	import { drawQr } from '../shared/qr';
 	import StampCard from '../StampCard/StampCard.svelte';
@@ -35,6 +37,10 @@
 	}
 
 	let { value, qrValue, label, qrLabel, qrCorrection = 'M', copyLabel, compact = false, qrOnly = false, title, progress, paused = false, stamps, logo, oncopy, oncopyerror, onopen }: Props = $props();
+
+	deprecated({ component: 'CodeDisplay', name: 'CodeDisplay', replacement: ['QrCode', 'CopyButton'], removedIn: '0.16.0' });
+	// The box of the reward card is a StampCard: it stays quiet there, as the product does not use it
+	setContext('telar:in-code-display', true);
 
 	const COPY = 'M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z';
 

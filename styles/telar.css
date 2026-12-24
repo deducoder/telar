@@ -1697,6 +1697,58 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-menu-wrap.is-closed:not(.t-menu-wrap--up,.t-holdmenu){transform:translateY(calc(-100% - 8px));transition:opacity var(--motion-fast) var(--ease-in),translate var(--motion-fast) var(--ease-in),visibility 0s linear var(--motion-fast),transform 0s linear var(--motion-fast)}
 .t-menu-wrap--center.is-closed:not(.t-menu-wrap--up){transform:translate(-50%,calc(-100% - 8px))}
 
+/* Over the box that holds what opens it: in the top layer of the browser, placed from the window, without what a browser gives a popover.
+   A drag that starts on it is its own and not of the sheet under it */
+.t-menu-wrap[popover]{position:fixed;inset:auto;width:auto;height:auto;margin:0;padding:0;border:0;background:none;color:inherit;overflow:visible;touch-action:none}
+
+/* A field that opens a calendar: a button that says its day, over the field of the browser that its form sends */
+.t-date{cursor:pointer;text-align:left}
+/* A day longer than its field ends in «…» where the text of an input is cut, inside its padding: nobody typed it, so a letter cut in half reads as an error */
+.t-date>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-date.is-empty{color:var(--text-muted)}
+.t-date[aria-expanded="true"]:not(.is-error){border-color:var(--accent)}
+.t-date:disabled{cursor:default}
+.t-date-native{position:absolute;inset:0;opacity:0;pointer-events:none}
+/* Calendar: a panel over the content with its month, which always measures the same: 44 of its head and the 316 of its six weeks.
+   The day is touched in all its place, and what is drawn inside is a circle of 40 */
+.t-cal{box-sizing:border-box;width:min(340px,calc(100vw - 32px));padding:8px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface-raised);box-shadow:var(--elevation);color:var(--text);overflow:hidden}
+/* In a window shorter than it, as one with a big zoom, it scrolls inside */
+.t-menu-wrap>.t-cal{max-height:calc(100dvh - 16px);overflow-y:auto}
+.t-cal-head{display:flex;align-items:center;justify-content:space-between;height:44px}
+.t-cal-title{min-height:44px;padding:0 8px 0 14px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text);font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out),scale var(--motion-fast) var(--ease-out)}
+.t-cal-title.is-hover{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-cal-title:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+.t-cal-title:is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent);scale:.97}
+.t-cal-title:is(:focus-visible,.is-focus){outline:1.5px solid var(--accent);outline-offset:-2px}
+.t-cal-name{display:inline-flex;align-items:center;gap:2px}
+.t-cal-name>.t-ico{width:20px;height:20px;color:var(--text-muted)}
+.t-cal-name>.t-ico.is-up{rotate:180deg}
+@media (prefers-reduced-motion:reduce){.t-cal-title:is(:active,.is-active){scale:none}}
+.t-cal-body{height:316px}
+.t-cal-days>[role="row"]{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.t-cal-days>[role="row"]:not(.t-cal-week)~[role="row"]{margin-top:4px}
+.t-cal-week>span{text-align:center;font:400 13px/32px var(--font-text);color:var(--text-muted)}
+.t-cal-body button{display:grid;place-items:center;width:100%;height:44px;padding:0;border:0;background:none;color:var(--text);font:400 16px/24px var(--font-text);font-variant-numeric:tabular-nums;cursor:pointer}
+.t-cal-body button>span{display:grid;place-items:center;box-sizing:border-box;width:min(40px,100%);aspect-ratio:1;border-radius:var(--radius-pill);transition:background-color var(--motion-fast) var(--ease-out)}
+.t-cal-body button.is-out{color:var(--text-muted)}
+.t-cal-body button.is-hover>span{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-cal-body button:hover>span{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+.t-cal-body button:is(:active,.is-active)>span{background:color-mix(in srgb,var(--text) 12%,transparent)}
+/* The years, 4 by 5, and the months, 3 by 4, fill the place of the six weeks. Every button of one of them measures the same: 64 a year,
+   and a month its column but 4 at each side, or all of it when the longest name needs it, as in a window of 320 */
+.t-cal-choices{display:grid;grid-auto-rows:minmax(0,1fr);height:100%}
+.t-cal-choices>[role="row"]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.t-cal-choices--months>[role="row"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.t-cal-choices button{height:100%}
+.t-cal-choices button>span{width:64px;height:40px;aspect-ratio:auto}
+.t-cal-choices--months button>span{width:max(calc(100% - 8px),min(100%,92px))}
+/* What is out of min and max stays in its place, faint, and answers nothing */
+.t-cal-body button[aria-disabled="true"]{color:var(--text-muted);opacity:.5;cursor:default}
+.t-cal-body button[aria-disabled="true"]:not(.is-on)>span{background:none}
+/* Today is a ring and the chosen one is filled; the chosen one that is also today is only filled */
+.t-cal-body button[aria-current]>span{box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.t-cal-body button.is-on>span{background:var(--accent);color:var(--on-accent);font-weight:500;box-shadow:none}
+.t-cal-body button:focus-visible{outline:none}
+.t-cal-body button:is(:focus-visible,.is-focus)>span{outline:1.5px solid var(--accent);outline-offset:2px}
+
 /* Desktop: shell, side navigation, side panel, view dialog, board, fixed card, toolbar, wide rows, week view */
 .t-desk{display:flex;gap:24px;height:100%;box-sizing:border-box;padding:16px;background:var(--surface);color:var(--text)}
 .t-desk-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;padding:16px 0 0 8px;overflow:hidden}

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, beforeEach, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 import Tracker from '../Tracker.svelte';
 
 let mounted: Record<string, unknown> | undefined;
@@ -65,5 +66,32 @@ describe('Tracker', () => {
 		expect(link().querySelector('small')!.textContent).toBe('1 listo · 1 en proceso');
 		expect(link().querySelector('.t-steps')).toBeNull();
 		expect(link().querySelector('.code')).toBeNull();
+	});
+});
+
+describe('Tracker, deprecated', () => {
+	let warn: ReturnType<typeof vi.spyOn>;
+	beforeEach(() => {
+		forgetDeprecations();
+		warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	});
+	afterEach(() => {
+		warn.mockRestore();
+		mode.development = true;
+	});
+
+	it('warns once in development that it is removed in v0.16.0, and works the same', () => {
+		setup();
+		unmount(mounted!);
+		document.body.innerHTML = '';
+		setup();
+		expect(warn.mock.calls).toEqual([['Tracker: `Tracker` is deprecated, use `Steps`; it is removed in v0.16.0.']]);
+		expect(link().getAttribute('href')).toBe('/estado');
+	});
+
+	it('does not warn in production', () => {
+		mode.development = false;
+		setup();
+		expect(warn).not.toHaveBeenCalled();
 	});
 });

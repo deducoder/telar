@@ -412,3 +412,26 @@ describe('telar-check finds the floating button, removed in v0.15.0', () => {
 		]);
 	});
 });
+
+describe('telar-check reads a deprecation with one replacement, with two or with none', () => {
+	const call = (name: string, replacement: string) => `\tdeprecated({ component: '${name}', name: '${name}', ${replacement}removedIn: '0.16.0' });\n`;
+	it('says each use with every replacement it has, or with none', async () => {
+		const root = product({
+			'check/removed.json': '{}',
+			'styles/deprecated.json': '{ "t-old": { "removedIn": "0.16.0" }, "t-tile": { "replacedBy": "One", "removedIn": "0.16.0" } }',
+			'tokens/deprecated.json': '{}',
+			'styles/pieces.json': '{}',
+			'dist/svelte/One/One.svelte': call('One', "replacement: 'Uno', "),
+			'dist/svelte/Two/Two.svelte': call('Two', "replacement: ['Uno', 'Dos'], "),
+			'dist/svelte/None/None.svelte': call('None', '')
+		});
+		const page = ['One', 'Two', 'None'].map((name) => `import ${name} from 'telar/components/${name}.svelte';\n`).join('') + '<p class="t-old t-tile"></p>\n';
+		expect(await found({ 'a.svelte': page }, loadNames(root))).toEqual([
+			'a.svelte:1 One is deprecated and removed in v0.16.0: use Uno',
+			'a.svelte:2 Two is deprecated and removed in v0.16.0: use Uno and Dos',
+			'a.svelte:3 None is deprecated and removed in v0.16.0',
+			'a.svelte:4 t-old is deprecated and removed in v0.16.0',
+			'a.svelte:4 t-tile is deprecated and removed in v0.16.0: use One'
+		]);
+	});
+});

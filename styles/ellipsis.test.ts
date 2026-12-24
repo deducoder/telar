@@ -18,7 +18,8 @@ const here = fileURLToPath(new URL('.', import.meta.url));
  * the name of a section of a list of contents (v0.13.0), whose headers stack by their place while it scrolls, each one row high; and
  * the current page of a route (v0.15.0), which goes in one line and never cuts the levels over it, and the same page as it leaves; and
  * a status with fill in the head of a card (v0.15.0), which is for a short text: a longer one is cut, so the badge keeps its shape
- * and never covers the title or leaves the card.
+ * and never covers the title or leaves the card; and
+ * the day of a date field (v0.15.0), which is chosen and not typed, so a letter cut in half would read as an error.
  */
 const toastText = new RegExp(
 	'^(' +
@@ -39,7 +40,8 @@ const toastText = new RegExp(
 			'\\.t-contents-head\\s*>\\s*(span|a)',
 			'\\.t-crumbs-gone',
 			'\\.t-crumbs\\s+\\[aria-current\\]\\s*>\\s*span',
-			'\\.t-card:not\\(\\.t-card--overview\\)\\s+\\.t-card-head\\s*>\\s*\\.t-badge:not\\(\\.t-badge--compact\\):not\\(\\.t-badge--plain\\)'
+			'\\.t-card:not\\(\\.t-card--overview\\)\\s+\\.t-card-head\\s*>\\s*\\.t-badge:not\\(\\.t-badge--compact\\):not\\(\\.t-badge--plain\\)',
+			'\\.t-date\\s*>\\s*span'
 		].join('|') +
 		')$'
 );
