@@ -14,7 +14,7 @@ for (const theme of behaviorThemes) {
 			try {
 				const title = await page.style('#section > h4', type);
 				expect(title).toEqual(await page.style('#plain', type));
-				expect(title).toMatchObject({ fontSize: '20px', lineHeight: '28px', marginTop: '0px', marginBottom: '0px' });
+				expect(title).toMatchObject({ fontSize: '18px', lineHeight: '26px', marginTop: '0px', marginBottom: '0px' });
 				const heading = await page.rect('#section > h4');
 				const button = await page.rect('#section > .t-iconbtn');
 				expect(Math.abs(button.top + button.height / 2 - (heading.top + heading.height / 2))).toBeLessThanOrEqual(1);
