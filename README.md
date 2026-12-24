@@ -368,7 +368,19 @@ import Dialog from "telar/components/Dialog.svelte";
 
 Textos del producto: `title`, `message`, `confirmLabel` y `cancelLabel`.
 
-Pregunta que bloquea. `message` es un texto, o un snippet cuando el mensaje necesita más que texto: se dibuja en el lugar del mensaje y sigue siendo la descripción del diálogo. Sus respuestas son el par de decisiones (`t-decide`): del mismo ancho, la otra a la izquierda y la que confirma a la derecha, apiladas a todo el ancho con la que confirma arriba si sus etiquetas no caben lado a lado. Sin `cancelLabel` lleva una sola respuesta, a todo el ancho; Escape y el velo siguen cancelando. `destructive` pone la que confirma en el color de peligro, con la otra como secundaria; `onconfirm` y `oncancel` resuelven la pregunta. Así cambian también las confirmaciones de `Sheet` y `SidePanel`, que usan `Dialog`.
+Pregunta que bloquea. `message` es un texto, o un snippet cuando el mensaje necesita más que texto: se dibuja en el lugar del mensaje y sigue siendo la descripción del diálogo. Sus respuestas son el par de decisiones (`t-decide`): del mismo ancho, la otra a la izquierda y la que confirma a la derecha, apiladas a todo el ancho con la que confirma arriba si sus etiquetas no caben lado a lado. Sin `cancelLabel` lleva una sola respuesta, a todo el ancho; Escape y el velo siguen cancelando. `destructive` pone la que confirma en el color de peligro, con la otra como secundaria; `onconfirm` y `oncancel` resuelven la pregunta. Con `formaction` (y `formmethod`, `post` por omisión), confirmar envía a esa dirección los campos del formulario en el que el diálogo está escrito, como el de una `Sheet`, sin revisarlos; el botón que pregunta lleva `popovertarget` con el `id` del diálogo, y así también confirma en una página sin JavaScript. Así cambian también las confirmaciones de `Sheet` y `SidePanel`, que usan `Dialog`.
+
+Para eliminar desde una hoja, el botón y su diálogo van en la zona baja de la `Sheet`:
+
+```svelte
+<Sheet bind:open title="Editar sección" closeLabel="Cerrar" doneLabel="Guardar" formaction="/secciones/1" formmethod="post">
+	<Field label="Nombre" name="nombre" />
+	{#snippet actions()}
+		<Button block variant="text" danger popovertarget="eliminar">Eliminar</Button>
+		<Dialog id="eliminar" title="¿Eliminar Sección uno?" message="Se elimina para siempre." confirmLabel="Eliminar" cancelLabel="Cancelar" destructive formaction="/secciones/1/eliminar" />
+	{/snippet}
+</Sheet>
+```
 
 ### AddButton
 

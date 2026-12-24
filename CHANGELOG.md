@@ -39,6 +39,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Button` con `disabled`, y con `disabledReason` si va a todo el ancho (`block`): la razón se lee debajo del botón y un lector de pantalla la oye junto con él.
 - `Button` de texto con `danger`: en el color de peligro, como Eliminar al final de una hoja.
 - `Sheet` con `actions`: una zona baja para sus acciones, como Eliminar. Va al final del contenido, se desplaza con él y acepta varias.
+- `Dialog` con `id`, `formaction` y `formmethod`: escrito dentro de una hoja, confirmar envía sus campos a esa dirección sin revisarlos, también en una página sin JavaScript. El botón que pregunta lleva `popovertarget` con el mismo `id`.
 - `t-sheet-actions`: la zona baja de una hoja.
 - `t-btn-reason`: un botón a todo el ancho con su razón debajo.
 - `DatePicker`: el campo para elegir un solo día. En un teléfono abre el calendario del dispositivo; en una tableta o una computadora, el de Telar, encima del contenido y también de la hoja, el panel o el diálogo que lo contiene. Abre debajo de su campo, o arriba si abajo no cabe; si no cabe en ninguno de los dos, queda entero en la misma columna, pegado a la orilla de la ventana. `value` es texto `YYYY-MM-DD`, se liga con `bind:value` y vacío es `null`.
