@@ -103,6 +103,18 @@ describe('CodeDisplay', () => {
 		expect(q('.t-qr path').getAttribute('d')).toBe(want.d);
 	});
 
+	it('keeps the QR of an ASCII value module by module, at every correction', () => {
+		const value = String.fromCharCode(...Array.from({ length: 95 }, (_, i) => 32 + i));
+		for (const level of ['L', 'M', 'Q', 'H'] as const) {
+			if (cmp) unmount(cmp);
+			document.body.innerHTML = '';
+			render({ value, qrCorrection: level });
+			const want = modules(value, level);
+			expect(q('.t-qr').getAttribute('viewBox'), level).toBe(want.viewBox);
+			expect(q('.t-qr path').getAttribute('d'), level).toBe(want.d);
+		}
+	});
+
 	it('shows the code and announces it letter by letter', () => {
 		render();
 		expect(q('.val').textContent).toBe('7F3K');

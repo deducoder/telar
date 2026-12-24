@@ -1,6 +1,8 @@
+import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from '../browser/harness';
-import { curve } from '../browser/motion';
+import { curve, sameCurve } from '../browser/motion';
 import { breakpoints, curves, durations, milliseconds, motionFamilies, motionMoments, piecesWith, reduced, motionRows, modes, nested, radii, scales, sizeOf, steps, tokens, voices, type Mode } from './manual/foundations/foundations';
 
 afterAll(closeHarness);
@@ -738,6 +740,7 @@ describe('Motion families', () => {
 					if (playing.length === 2)
 						return {
 							spring: getComputedStyle(card).getPropertyValue('--spring').trim(),
+							out: getComputedStyle(card).getPropertyValue('--ease-out').trim(),
 							edges: Object.fromEntries(playing.map((one) => [Object.keys(one.getKeyframes()[0]).find((key) => key.startsWith('--'))!, { delay: one.getTiming().delay, duration: one.getTiming().duration, easing: String(one.getTiming().easing), to: String(Object.values(one.getKeyframes().at(-1)!).find((value) => String(value).endsWith('%'))) }]))
 						};
 					await new Promise((done) => setTimeout(done, 25));
@@ -747,7 +750,11 @@ describe('Motion families', () => {
 			// Toward the last option the right edge is the front one
 			expect(edges!.edges['--t-r']).toMatchObject({ delay: 0, duration: 400, to: '100%' });
 			expect(edges!.edges['--t-l']).toMatchObject({ delay: 60, duration: 400, to: '66.667%' });
-			for (const one of Object.values(edges!.edges)) expect(curve(one.easing)).toBe(curve(edges!.spring));
+			// By its numbers and not by its text: WebKit writes a linear() back rounded
+			for (const one of Object.values(edges!.edges)) {
+				expect(sameCurve(one.easing, edges!.spring), one.easing).toBe(true);
+				expect([sameCurve(one.easing, edges!.out), sameCurve(one.easing, 'linear(0, 1)')]).toEqual([false, false]);
+			}
 		} finally {
 			await page.close();
 		}
@@ -786,7 +793,8 @@ describe('Motion moments', () => {
 			expect([going.easing, going.from, going.to]).toEqual(['linear', 'none', 'translateX(-96px)']);
 			const back = (await caught(page, 'drag', 'a', 400))!;
 			expect(back.to).toBe('none');
-			expect(curve(back.easing)).toBe(curve(back.tokens.spring));
+			expect(sameCurve(back.easing, back.tokens.spring), back.easing).toBe(true);
+			expect([sameCurve(back.easing, back.tokens.out), sameCurve(back.easing, 'linear(0, 1)')]).toEqual([false, false]);
 			expect(await page.raw.$eval('[data-figure="drag"] .fig', (node) => getComputedStyle(node).overflowX)).toBe('clip');
 		} finally {
 			await page.close();
@@ -805,4 +813,57 @@ describe('Motion tokens that are gone', () => {
 			await page.close();
 		}
 	}, 60000);
+});
+
+describe('Headings of Foundations', () => {
+	const sectionTitle = scales(tokens).find((scale) => scale.name === 'interface')!.styles.find((style) => style.name === 'section-title')!;
+	const family = voices(tokens)[0].value.replace(/"/g, '');
+
+	for (const mode of modes) {
+		for (const [width, height] of [[390, 844], [1440, 900]]) {
+			it(`sets the title of each motion family and moment as a section-title of the type scale, at ${width} in ${mode}`, async () => {
+				const page = await read('motion', mode, width, height);
+				try {
+					const titles = await page.raw.$$eval('main :is([data-family], [data-moment]) > h3', (nodes) =>
+						nodes.map((node) => {
+							const style = getComputedStyle(node);
+							return `${node.textContent!.trim()}: ${style.fontWeight} ${style.fontSize}/${style.lineHeight} ${style.fontFamily.replace(/"/g, '')}`;
+						})
+					);
+					const names = [...motionFamilies, ...motionMoments].map((one) => one.name);
+					expect(titles).toEqual(names.map((name) => `${name}: ${sectionTitle.fontWeight} ${sectionTitle.fontSize}/${sectionTitle.lineHeight} ${family}`));
+				} finally {
+					await page.close();
+				}
+			}, 60000);
+		}
+	}
+
+	it('leaves no heading of a page of Foundations with the size or the weight of the browser', async () => {
+		const names = readdirSync(fileURLToPath(new URL('./manual/pages/foundations/', import.meta.url))).map((file) => file.replace('.svelte', ''));
+		const unset: string[] = [];
+		for (const name of names) {
+			const page = await read(name, 'light');
+			try {
+				unset.push(
+					...(await page.raw.evaluate((path) => {
+						// A heading is set when a rule of the manual or of Telar that reaches it declares its size and its weight
+						const flat = (rules: CSSRuleList): CSSStyleRule[] =>
+							[...rules].flatMap((rule) => (rule instanceof CSSStyleRule ? [rule] : rule instanceof CSSMediaRule && !matchMedia(rule.media.mediaText).matches ? [] : 'cssRules' in rule ? flat((rule as CSSGroupingRule).cssRules) : []));
+						// The sheet of the families comes from another origin, which does not let its rules be read, and it styles no heading
+						const rules = [...document.styleSheets].filter((sheet) => !sheet.href || new URL(sheet.href).origin === location.origin).flatMap((sheet) => flat(sheet.cssRules));
+						return [...document.querySelectorAll('main :is(h2, h3, h4, h5, h6)')].flatMap((heading) => {
+							const declared = rules.filter((rule) => heading.matches(rule.selectorText)).flatMap((rule) => [...rule.style]);
+							const { fontSize, fontWeight } = getComputedStyle(heading);
+							const set = declared.includes('font-size') && declared.includes('font-weight') && fontWeight !== '700';
+							return set ? [] : [`${path} ${heading.tagName} ${heading.textContent!.trim()}: ${fontWeight} ${fontSize}`];
+						});
+					}, name))
+				);
+			} finally {
+				await page.close();
+			}
+		}
+		expect(unset).toEqual([]);
+	}, 180000);
 });

@@ -40,7 +40,11 @@ export const offCanvas: Board[] = [
 	{ board: 'Badges', path: 'components/badges' },
 	{ board: 'QR code', path: 'components/qr-code' },
 	{ board: 'Menus and dialogs', path: 'components/menus-and-dialogs' },
+	{ board: 'Tab screen', path: 'components/tab-screen' },
 	{ board: 'Steps', path: 'components/steps' },
+	{ board: 'Tabs', path: 'components/tabs' },
+	{ board: 'Progress', path: 'components/progress' },
+	{ board: 'Meter', path: 'components/meter' },
 	{ board: 'Pagination', path: 'components/pagination' }
 ];
 

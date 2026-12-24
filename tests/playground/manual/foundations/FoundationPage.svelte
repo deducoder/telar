@@ -27,6 +27,11 @@
 		margin: 0 0 8px;
 		font: 400 24px/32px var(--font-title);
 	}
+	/* A group inside a section, under its title; a page that sets its own h3 keeps it */
+	:global(:where(.foundation) h3) {
+		margin: 40px 0 8px;
+		font: 400 22px/28px var(--font-title);
+	}
 	.foundation :global(h2 + p) {
 		margin: 0 0 12px;
 		color: var(--text-muted);

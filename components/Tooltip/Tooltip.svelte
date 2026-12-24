@@ -75,13 +75,34 @@
 		{...rest}
 		class={buttonClass}
 		aria-label={label}
-		onpointerenter={(event) => !touch(event) && later(HOVER, show)}
-		onpointerleave={(event) => !touch(event) && later(LEAVE, hide)}
-		onpointerdown={(event) => touch(event) && later(LONG_PRESS, show)}
-		onpointerup={(event) => touch(event) && (open ? later(TOUCH_STAYS, hide) : clearTimeout(timer))}
-		onpointercancel={(event) => touch(event) && (open ? later(TOUCH_STAYS, hide) : clearTimeout(timer))}
-		onfocus={focused}
-		onblur={hide}
+		onpointerenter={(event) => {
+			!touch(event) && later(HOVER, show);
+			rest.onpointerenter?.(event);
+		}}
+		onpointerleave={(event) => {
+			!touch(event) && later(LEAVE, hide);
+			rest.onpointerleave?.(event);
+		}}
+		onpointerdown={(event) => {
+			touch(event) && later(LONG_PRESS, show);
+			rest.onpointerdown?.(event);
+		}}
+		onpointerup={(event) => {
+			touch(event) && (open ? later(TOUCH_STAYS, hide) : clearTimeout(timer));
+			rest.onpointerup?.(event);
+		}}
+		onpointercancel={(event) => {
+			touch(event) && (open ? later(TOUCH_STAYS, hide) : clearTimeout(timer));
+			rest.onpointercancel?.(event);
+		}}
+		onfocus={(event) => {
+			focused();
+			rest.onfocus?.(event);
+		}}
+		onblur={(event) => {
+			hide();
+			rest.onblur?.(event);
+		}}
 	>
 		{@render children()}
 	</button>
