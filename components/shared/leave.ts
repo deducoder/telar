@@ -1,6 +1,3 @@
-/** Any field of the browser that a person leaves. */
-type Control = HTMLInputElement | HTMLTextAreaElement;
-
 // A finger is heard twice: the browser tells its press and its release again as those of a mouse, and it is then when the field loses the focus
 const PRESS = ['pointerdown', 'mousedown'];
 // Safari says no release after something is dragged, only that the drag ended
@@ -10,7 +7,7 @@ const RELEASE = ['pointerup', 'pointercancel', 'mouseup', 'dragend'];
  * Says that a field was left once nobody is pressing: what is said under a field moves what is below it, and a button that moves while
  * it is pressed loses its click. It is not said when the person comes back to the field meanwhile.
  */
-export function onLeft(field: Control, tell: () => void) {
+export function onLeft(field: HTMLElement, tell: () => void) {
 	let pressed = false;
 	let owed = false;
 	let wait: ReturnType<typeof setTimeout> | undefined;
