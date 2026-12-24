@@ -184,3 +184,105 @@ describe('a menu while it can be seen', () => {
 		}
 	});
 });
+
+// How far the page goes on under the last thing in it
+const under = (page: Page) => page.raw.evaluate(() => document.scrollingElement!.scrollHeight - (document.querySelector('#last')!.getBoundingClientRect().bottom + window.scrollY));
+
+const motions = [
+	{ reducedMotion: false, motion: 'motion' },
+	{ reducedMotion: true, motion: 'less motion' }
+];
+
+describe('a closed menu at the end of a page', () => {
+	const places = [
+		{ name: 'in the last card', props: {} },
+		{ name: 'alone', props: { at: 'loose' } },
+		{ name: 'alone and centered', props: { at: 'loose', center: '1' } }
+	];
+	const widths = [
+		{ width: 390, height: 844 },
+		{ width: 1280, height: 800 }
+	];
+	const cases = places.flatMap((place) => widths.flatMap((size) => motions.map((motion) => ({ ...place, ...size, ...motion }))));
+
+	it.each(cases)('adds nothing under a menu $name, $width px wide ($motion)', async ({ props, width, height, reducedMotion }) => {
+		const page = await openFixture('MenuEndFixture', { width, height, reducedMotion, props });
+		try {
+			await rest(page);
+			expect(await under(page)).toBeCloseTo(0, 0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each(motions)('adds nothing again once a menu that opened past the end is closed by the product ($motion)', async ({ reducedMotion }) => {
+		const page = await openFixture('MenuEndFixture', { width: 390, height: 220, reducedMotion, props: { filler: '0' } });
+		const set = (value: boolean) => page.raw.evaluate((value) => (window as unknown as { __open: (value: boolean) => void }).__open(value), value);
+		try {
+			await set(true);
+			await page.raw.waitForFunction(() => !document.querySelector('.t-menu-wrap')!.classList.contains('is-closed'));
+			await rest(page);
+			expect(await opensUp(page)).toBe(false);
+			expect(await scrollHeight(page)).toBeGreaterThan(220);
+			await set(false);
+			await page.raw.waitForFunction(() => document.querySelector('.t-menu-wrap')!.classList.contains('is-closed'));
+			await rest(page);
+			expect(await scrollHeight(page)).toBe(220);
+		} finally {
+			await page.close();
+		}
+	});
+
+	// A short window, where the menu opens downward past the end, and a long page, where it opens upward at its end
+	const cycles = [
+		{ name: 'that opens downward', window: 220, props: { filler: '0' }, up: false, start: false },
+		{ name: 'at the left edge', window: 220, props: { at: 'loose', side: 'left', filler: '0' }, up: false, start: true },
+		{ name: 'that opens upward', window: 844, props: {}, up: true, start: false }
+	].flatMap((page) => [390, 1280].flatMap((width) => ['its button', 'Escape'].map((closer) => ({ ...page, width, closer }))));
+
+	it.each(cycles)('adds nothing again once a menu $name is closed with $closer, $width px wide', async ({ window: height, props, width, closer, up, start }) => {
+		const page = await openFixture('MenuEndFixture', { width, height, props });
+		// Where the content of the page ends, and never less than the window: the page scrolls no further
+		const end = () => page.raw.evaluate(() => Math.max(window.innerHeight, document.querySelector('#last')!.getBoundingClientRect().bottom + window.scrollY));
+		try {
+			// The button at the bottom of the window on a long page; a short one does not scroll to it
+			await page.scrollTo(Math.max(0, Math.round((await end()) - height)));
+			await open(page);
+			expect(await opensUp(page)).toBe(up);
+			expect((await page.attribute('.t-menu-wrap', 'class'))!.includes('t-menu-wrap--start')).toBe(start);
+			if (closer === 'Escape') await page.raw.keyboard.press('Escape');
+			else await page.raw.click(TRIGGER);
+			await page.raw.waitForFunction(() => document.querySelector('.t-menu-wrap')!.classList.contains('is-closed'));
+			await rest(page);
+			expect((await page.attribute('.t-menu-wrap', 'class'))!.includes('t-menu-wrap--start')).toBe(start);
+			expect(await scrollHeight(page)).toBeCloseTo(await end(), 0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	const sheets = [
+		{ width: 390, height: 844 },
+		{ width: 1280, height: 800 }
+	].flatMap((size) => motions.map((motion) => ({ ...size, ...motion })));
+
+	it.each(sheets)('adds nothing under a menu at the end of a sheet, $width px wide ($motion)', async ({ width, height, reducedMotion }) => {
+		const page = await openFixture('MenuEndFixture', { width, height, reducedMotion, props: { at: 'sheet' } });
+		try {
+			await page.raw.waitForSelector('.t-sheet>.body .t-menu-wrap', { state: 'attached' });
+			await rest(page);
+			const added = await page.raw.evaluate(() => {
+				const body = document.querySelector('.t-sheet>.body')!;
+				const wrap = document.querySelector<HTMLElement>('.t-menu-wrap')!;
+				const whole = body.scrollHeight;
+				wrap.style.display = 'none';
+				const without = body.scrollHeight;
+				wrap.style.display = '';
+				return whole - without;
+			});
+			expect(added).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+});
