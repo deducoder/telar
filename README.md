@@ -488,9 +488,9 @@ Base de `Field` y de las piezas que dibujan su propio control: pone el nombre ar
 import Figures from "telar/components/Figures.svelte";
 ```
 
-Textos del producto: el `label` y el `value` de cada una de las `items` y, si el lugar no tiene un título que lo diga, `label`: de qué son las cifras, para un lector de pantalla.
+Textos del producto: el `label`, el `value` y, si cambió, el `change` de cada una de las `items`; y, si el lugar no tiene un título que lo diga, `label`: de qué son las cifras, para un lector de pantalla.
 
-Unas cuantas cifras con su nombre (`t-figs`). El valor es un texto corto que el producto ya escribió, como «$96,320.50» o «1,204»: Telar no le da formato. Se acomodan por el ancho de su lugar, sin una propiedad de columnas: hasta tres van en una línea y cuatro, de dos en dos hasta que caben en una. Una cifra que no cabe junto a las otras baja completa a la línea de abajo; nunca se corta ni se hace más chica. Con más de cuatro ninguna destaca: usa una lista.
+Unas cuantas cifras con su nombre (`t-figs`). El valor es un texto corto que el producto ya escribió, como «$96,320.50» o «1,204»: Telar no le da formato. Se acomodan por el ancho de su lugar, sin una propiedad de columnas: hasta tres van en una línea y cuatro, de dos en dos hasta que caben en una. Una cifra que no cabe junto a las otras baja completa a la línea de abajo; nunca se corta ni se hace más chica. `change` dice cómo cambió, con palabras («12 más que ayer»), no solo con una flecha o un signo; va en gris bajo el valor. Con más de cuatro ninguna destaca: usa una lista.
 
 ### FlowScreen
 

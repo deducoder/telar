@@ -6,7 +6,7 @@ Unas cuantas cifras, cada una con su nombre, acomodadas por el ancho de su lugar
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `items` | `Figure[]` | obligatorio | cada una con su nombre (`label`) y su valor (`value`), que se muestra como lo escribe el producto |
+| `items` | `Figure[]` | obligatorio | cada una con su nombre (`label`) y su valor (`value`), que se muestra como lo escribe el producto, y, si cambió, cómo (`change`), con palabras |
 | `label` | `string` | | de qué son las cifras, para un lector de pantalla |
 
 ## Internal pieces
@@ -17,4 +17,4 @@ Unas cuantas cifras, cada una con su nombre, acomodadas por el ancho de su lugar
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Figures.svelte.test.ts` | cada cifra con su nombre y su valor, y el nombre del grupo (jsdom) |
+| `tests/Figures.svelte.test.ts` | cada cifra con su nombre, su valor y, si cambió, su cambio con palabras, y el nombre del grupo (jsdom) |

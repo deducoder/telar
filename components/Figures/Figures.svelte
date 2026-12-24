@@ -6,6 +6,8 @@
 		label: string;
 		/** The figure as it is read, already written by the product: Telar gives it no format. */
 		value: string;
+		/** How it changed, in words («12 más que ayer»), never only an arrow or a sign. */
+		change?: string;
 	}
 
 	interface Props {
@@ -20,7 +22,7 @@
 
 {#snippet list()}
 	<dl class="t-figs">
-		{#each items as figure}<div><dt>{figure.label}</dt><dd>{figure.value}</dd></div>{/each}
+		{#each items as figure}<div><dt>{figure.label}</dt><dd>{figure.value}</dd>{#if figure.change}<dd class="t-figs-change">{figure.change}</dd>{/if}</div>{/each}
 	</dl>
 {/snippet}
 

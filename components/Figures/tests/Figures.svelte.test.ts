@@ -24,6 +24,12 @@ describe('Figures', () => {
 		expect(shown()).toEqual([['dt Registros', 'dd 86'], ['dt Total', 'dd 3'], ['dt Total', 'dd 5']]);
 	});
 
+	it('says how a figure changed in the words of the product, under its value, and nothing where it did not', () => {
+		setup({ items: [{ label: 'Registros', value: '86', change: '12 más que ayer' }, { label: 'Bajas', value: '3' }] });
+		expect(shown()).toEqual([['dt Registros', 'dd 86', 'dd 12 más que ayer'], ['dt Bajas', 'dd 3']]);
+		expect(document.querySelector('dt + dd + dd')!.className).toBe('t-figs-change');
+	});
+
 	it('is a group with the name the product gives it, and only its list without one', () => {
 		setup({ label: 'Registros de hoy', items: [{ label: 'Altas', value: '86' }] });
 		const group = document.querySelector('[role="group"]')!;

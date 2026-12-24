@@ -4,6 +4,8 @@ interface Figure {
     label: string;
     /** The figure as it is read, already written by the product: Telar gives it no format. */
     value: string;
+    /** How it changed, in words («12 más que ayer»), never only an arrow or a sign. */
+    change?: string;
 }
 interface Props {
     /** The figures, up to four: with more, none stands out and a list reads better. They take their place by the width of theirs. */
