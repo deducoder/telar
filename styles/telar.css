@@ -307,12 +307,18 @@ in bands; `--t-shift` its icon */
 .t-check:checked{border-color:var(--accent);background:var(--accent)}
 .t-check:checked::before{content:"";width:16px;height:16px;background:var(--on-accent);-webkit-mask:var(--ico-check) center/16px 16px no-repeat;mask:var(--ico-check) center/16px 16px no-repeat}
 .t-radio:checked{border:6px solid var(--accent)}
-.t-check.is-hover,.t-radio.is-hover{border-color:var(--text)}@media (hover:hover){.t-check:hover:not(:disabled):not(:checked),.t-radio:hover:not(:disabled):not(:checked){border-color:var(--text)}}
+.t-check.is-hover,.t-radio.is-hover{border-color:var(--text)}@media (hover:hover){.t-check:hover:not(:disabled):not(:checked):not(:indeterminate):not([aria-invalid=true]),.t-radio:hover:not(:disabled):not(:checked){border-color:var(--text)}}
 .t-check:disabled,.t-radio:disabled{border-color:var(--line);background:var(--surface-alt);cursor:not-allowed}
 .t-check:checked:disabled{background:var(--line);border-color:var(--line)}
 .t-radio:checked:disabled{border-color:var(--line);background:var(--surface)}
 .t-check:focus-visible,.t-check.is-focus,.t-radio:focus-visible,.t-radio.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
-.t-check:checked:is(:focus-visible,.is-focus),.t-radio:checked:is(:focus-visible,.is-focus){outline-color:var(--accent)}
+.t-check:is(:checked,:indeterminate):is(:focus-visible,.is-focus),.t-radio:checked:is(:focus-visible,.is-focus){outline-color:var(--accent)}
+/* Half marked: some of the options it stands for are on and others are not. Only a script can set it (`indeterminate`) */
+.t-check:indeterminate{border-color:var(--accent);background:var(--accent)}
+.t-check:indeterminate::before{content:"";width:10px;height:2px;border-radius:2px;background:var(--on-accent);-webkit-mask:none;mask:none}
+.t-check:indeterminate:disabled{border-color:var(--line);background:var(--line)}
+/* A check that has to be marked and is not */
+.t-check[aria-invalid=true]:not(:checked){border-color:var(--danger)}
 .t-choice{display:flex;align-items:center;gap:16px;min-height:52px;padding:8px 16px;border-radius:var(--radius-card);background:var(--surface-alt);font:400 16px/24px var(--font-text);color:var(--text);cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
 .t-choice.is-hover{background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){.t-choice:hover{background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
 .t-choice:has(input:checked){box-shadow:inset 0 0 0 1.5px var(--accent)}
@@ -550,6 +556,8 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-group{display:flex;flex-direction:column;border-radius:var(--radius-card);background:var(--surface-alt);padding:8px;min-width:0}
 /* One row measure in a group (2026-11-20): switch line and navigating row share inset 16, 12 above and below, 16 px text */
 .t-group:has(>.t-line,>.t-dl){padding:4px 8px}
+/* What is wrong is of the whole group, as in a field: its options are not marked one by one */
+.t-group.is-error{box-shadow:inset 0 0 0 1px var(--danger)}
 /* A link row and a check row (the options of MultiChoice) have a shape when they are touched: their group leaves them the same room on every side */
 .t-group:has(>.t-dl>.t-dl-row,>.t-dl>.t-srow>.t-dl-row,>.t-line>:is(.t-check,.t-radio)){padding:8px}
 .t-group>.t-line{padding:12px 8px;min-height:48px}

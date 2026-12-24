@@ -35,6 +35,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `telar-check` encuentra también un componente que se quita, donde se importa.
 - `Stepper` con `help`, `optional`, `error`, `checking` y `success`, que se ven como en `Field`. Su respuesta sale de inmediato.
 - `t-stepper is-error` y `t-stepper is-ok`: el borde de un `Stepper` con error y el de uno que ya se comprobó.
+- `t-check` a medias (`indeterminate`): unas opciones de las que reúne están marcadas y otras no.
+- `t-check` con `aria-invalid="true"` y sin marcar, y `t-group is-error`: el borde de una casilla que falta y el de un grupo de opciones con error.
 
 ### Changed
 
