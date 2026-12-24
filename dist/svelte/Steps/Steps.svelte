@@ -49,8 +49,9 @@
 
 	/** What a place shows: a symbol, the detail of a step or the text of the line of compact. Another `key` is another thing to show. */
 	type Shown = { key: string; status?: Status; turns?: boolean; text?: string; word?: string; stops?: boolean };
-	/** One of them drawn. While a place changes it holds two: the one that leaves and the one that arrives after it. */
-	type Face = Shown & { id: number; goes?: 'leaving' | 'arriving' };
+	/** One of them drawn. While a place changes it holds two: the one that leaves and the one that arrives after it. `seen` is how much of one
+	 * was seen when it had to leave before it finished coming in. */
+	type Face = Shown & { id: number; goes?: 'leaving' | 'arriving'; seen?: number };
 
 	const symbolOf = (step: Props['steps'][number], turns: boolean): Shown => {
 		const status = held(step.status) ? 'paused' : step.status;
@@ -83,13 +84,17 @@
 	/** The last change: an older one that ends says nothing. */
 	let change = $state(0);
 
-	/** Whether it can be seen yet: what waits for another one to leave cannot. */
-	const seen = (face: Face) => face.goes !== 'arriving' || Number(getComputedStyle(root!.querySelector(`[data-face="${face.id}"]`)!).opacity) > 0;
+	/** How much of it is seen, from 0 to 1: what waits for another one to leave is not seen yet. */
+	const seenOf = (face: Face) => (face.goes === 'arriving' ? Number(getComputedStyle(root!.querySelector(`[data-face="${face.id}"]`)!).opacity) : 1);
 
 	function turnInto(faces: Face[], next: Shown | undefined): Face[] {
 		const last = faces.find((face) => face.goes !== 'leaving');
 		if (last?.key === next?.key) return faces.map((face) => (face === last ? { ...face, ...next } : face));
-		const left = faces.filter((face) => face.goes === 'leaving' || seen(face)).map((face): Face => ({ ...face, goes: 'leaving' }));
+		const left = faces.flatMap((face): Face[] => {
+			if (face.goes === 'leaving') return [face];
+			const seen = seenOf(face);
+			return seen > 0 ? [{ ...face, goes: 'leaving', seen: seen < 1 ? seen : undefined }] : [];
+		});
 		return next ? [...left, { ...next, id: ids++, goes: 'arriving' }] : left;
 	}
 
@@ -126,8 +131,8 @@
 
 {#snippet symbols(faces: Face[])}
 	<span class="t-step-sym">
-		{#each faces as { id, goes, status, turns } (id)}
-			<svg class={['t-ico', turns && 't-ico--running', goes && `is-${goes}`]} data-face={id} viewBox={STATUS_SYMBOLS[status!].viewBox} aria-hidden="true">{@html symbolMarkup(status!)}</svg>
+		{#each faces as { id, goes, status, turns, seen } (id)}
+			<svg class={['t-ico', turns && 't-ico--running', goes && `is-${goes}`, seen && 'is-cut']} style:--t-seen={seen} data-face={id} viewBox={STATUS_SYMBOLS[status!].viewBox} aria-hidden="true">{@html symbolMarkup(status!)}</svg>
 		{/each}
 	</span>
 {/snippet}
@@ -145,7 +150,7 @@
 			>
 				{#if vertical}
 					{@render symbols(places[2 * i])}
-					<span class="t-step-t"><b data-name={step.name}><span>{step.name}</span>{#if !held(step.status)}{@render said(step.status)}{/if}</b><small>{#each places[2 * i + 1] as { id, goes, text } (id)}<span class={goes && `is-${goes}`} data-face={id} aria-hidden={goes === 'leaving' || undefined}>{text}</span>{/each}</small></span>
+					<span class="t-step-t"><b data-name={step.name}><span>{step.name}</span>{#if !held(step.status)}{@render said(step.status)}{/if}</b><small>{#each places[2 * i + 1] as { id, goes, text, seen } (id)}<span class={[goes && `is-${goes}`, seen && 'is-cut']} style:--t-seen={seen} data-face={id} aria-hidden={goes === 'leaving' || undefined}>{text}</span>{/each}</small></span>
 				{:else if layout === 'compact'}
 					<span>{step.name}, {wordOf(step.status)}</span>
 				{:else}
@@ -164,8 +169,8 @@
 			<span class="t-steps-now">
 				<!-- Room for the longest text it can say, so the piece is as tall in every step -->
 				{#each steps as step, i (i)}{#each STOPS as stop (stop)}<span class="t-steps-room" data-name={step.name} data-word={words[stop]}>{' '}</span>{/each}{/each}
-				{#each places[1] as { id, goes, text, word, stops } (id)}
-					<span class={goes && `is-${goes}`} data-face={id} aria-hidden={goes === 'leaving' || undefined}><b>{text}<span class="t-vh">,{#if !stops}{' '}{word}{/if}</span></b>{#if stops}{' '}<em>{word}</em>{/if}</span>
+				{#each places[1] as { id, goes, text, word, stops, seen } (id)}
+					<span class={[goes && `is-${goes}`, seen && 'is-cut']} style:--t-seen={seen} data-face={id} aria-hidden={goes === 'leaving' || undefined}><b>{text}<span class="t-vh">,{#if !stops}{' '}{word}{/if}</span></b>{#if stops}{' '}<em>{word}</em>{/if}</span>
 				{/each}
 			</span>
 			{#if steps.length > 1}

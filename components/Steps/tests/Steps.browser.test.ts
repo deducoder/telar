@@ -272,12 +272,12 @@ describe('Steps as the process goes on', () => {
 });
 
 /** Moves the process on, as a product does, and holds every animation it starts at its first frame. */
-const go = (page: FixturePage, statuses: string) =>
-	page.raw.evaluate(async (statuses) => {
-		(window as unknown as { __go: (next: string) => void }).__go(statuses);
+const go = (page: FixturePage, statuses: string, details?: string) =>
+	page.raw.evaluate(async ({ statuses, details }) => {
+		(window as unknown as { __go: (next: string, details?: string) => void }).__go(statuses, details);
 		await Promise.resolve();
 		for (const animation of document.getAnimations()) animation.pause();
-	}, statuses);
+	}, { statuses, details });
 
 /** Lets what was held end. */
 const finish = (page: FixturePage) =>
@@ -456,6 +456,47 @@ describe('Steps when a step changes', () => {
 		} finally {
 			await page.close();
 		}
+	});
+
+	it('takes out what was still coming in from as much of it as was seen, with no jump', async () => {
+		for (const [layout, places] of [['vertical', ['li:nth-child(2) .t-step-sym', 'li:nth-child(2) small']], ['horizontal', ['li:nth-child(2) b']], ['compact', ['.t-steps-line .t-step-sym', '.t-steps-now']]] as const)
+			for (const part of [0.1, 0.5]) {
+				const page = await open({ layout, details: 'Lunes|Dos días||' });
+				try {
+					const fast = await motion(page, '--motion-fast');
+					const base = await motion(page, '--motion-base');
+					const [first, second, wait] = {
+						vertical: ['done,done,running,waiting', 'done,failed,waiting,waiting', fast] as const,
+						// With nothing to take out, its symbol comes at once
+						horizontal: ['done,failed,waiting,waiting', 'done,running,waiting,waiting', 0] as const,
+						compact: ['done,paused,waiting,waiting', 'done,failed,waiting,waiting', fast] as const
+					}[layout];
+					/** What is seen of each thing in its place, by its number, with everything held at a moment. */
+					const seen = (at?: number) =>
+						page.raw.evaluate(
+							({ places, at }) => {
+								if (at !== undefined) for (const one of document.getAnimations()) if (one.effect!.getTiming().iterations !== Infinity) one.currentTime = at;
+								return Object.fromEntries(places.flatMap((place) => [...document.querySelectorAll(`${place} [data-face]`)].map((face) => { const { opacity, transform } = getComputedStyle(face); return [(face as HTMLElement).dataset.face!, [Number(opacity), new DOMMatrix(transform).a]]; })));
+							},
+							{ places: [...places], at }
+						);
+					await go(page, first, 'Lunes|Listo||');
+					const before = await seen(wait + base * part);
+					const coming = Object.keys(before).filter((face) => before[face][0] > 0 && before[face][0] < 1);
+					expect(coming.length, `${layout} ${part}`).toBe(places.length);
+					await go(page, second, 'Lunes|Falta un dato||');
+					let last = await seen();
+					for (const face of coming) for (const what of [0, 1]) expect(last[face][what], `${layout} ${part}: at the change`).toBeCloseTo(before[face][what], 2);
+					for (let at = 0; at <= fast; at += 10) {
+						const now = await seen(at);
+						for (const face of coming) for (const what of [0, 1]) expect(now[face][what], `${layout} ${part}: ${at} ms`).toBeLessThanOrEqual(last[face][what] + 0.001);
+						last = now;
+					}
+					for (const face of coming) expect(last[face][0], `${layout} ${part}: at the end`).toBe(0);
+				} finally {
+					await page.close();
+				}
+			}
 	});
 });
 

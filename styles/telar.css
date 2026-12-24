@@ -168,6 +168,12 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-top
 :is(.t-steps-now,.t-step-t small)>.is-leaving{animation:t-page-out var(--motion-fast) var(--ease-in) both}
 :is(.t-steps-now,.t-step-t small)>.is-arriving{animation:t-page-in var(--motion-base) var(--ease-out) both}
 :is(.t-step-sym,.t-steps-now,.t-step-t small)>.is-leaving~.is-arriving{animation-delay:var(--motion-fast)}
+/* What has to go before it finished coming in goes out from as much of it as was seen (--t-seen, from 0 to 1), with no jump back to the whole */
+:is(.t-step-sym,.t-steps-now,.t-step-t small)>.is-cut{--t-seen:1}
+.t-step-sym>.is-leaving.is-cut{animation-name:t-act-cut}
+:is(.t-steps-now,.t-step-t small)>.is-leaving.is-cut{animation-name:t-page-cut}
+@keyframes t-page-cut{from{opacity:var(--t-seen)}to{opacity:0}}
+@keyframes t-act-cut{from{opacity:var(--t-seen);transform:scale(calc(.6 + .4*var(--t-seen)))}to{opacity:0;transform:scale(.6)}}
 /* The process ends: green goes through the steps in order */
 .t-steps.is-ending>.t-step::after,.t-steps.is-ending .t-step-sym{transition-delay:calc(var(--motion-stagger)*var(--i))}
 @media (prefers-reduced-motion:reduce){:is(.t-step,.t-steps-line) .t-step-sym,.t-step b,.t-step::after,.t-steps-now{transition:none}}
