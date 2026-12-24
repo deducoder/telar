@@ -154,6 +154,12 @@ export function anchored(piece) {
             frame = requestAnimationFrame(look);
             if (!piece.trigger || !piece.panel)
                 return;
+            // The layer that holds it is leaving. Nothing in it is drawn again from its state, so the panel is told here to leave too
+            if (piece.wrap.closest('[inert]')) {
+                cancelAnimationFrame(frame);
+                piece.panel.parentElement.classList.add('is-closed');
+                return close(false);
+            }
             const trigger = piece.trigger.getBoundingClientRect();
             const box = around(piece.wrap);
             // Without what opens it in sight, it would be next to nothing

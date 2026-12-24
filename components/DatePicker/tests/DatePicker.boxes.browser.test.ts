@@ -71,6 +71,45 @@ describe('the calendar of a DatePicker in a short sheet', () => {
 	});
 });
 
+describe('the sheet under the calendar of a DatePicker', () => {
+	const sheet = async (width = 1280, height = 800) => {
+		const page = await openFixture('SheetDateFixture', { width, height });
+		await page.raw.waitForSelector('button#day');
+		await still(page.raw, '.t-sheet');
+		return page;
+	};
+
+	it.each([
+		['desktop', 1280, 800],
+		['tablet', 768, 1024]
+	])('takes the calendar with it when the product closes it, on a %s', async (_, width, height) => {
+		const page = await sheet(width, height);
+		try {
+			await open(page);
+			const drawn = await page.raw.evaluate(
+				() =>
+					new Promise<{ sheet: boolean; calendar: 'whole' | 'leaving' | undefined }[]>((done) => {
+						const all: { sheet: boolean; calendar: 'whole' | 'leaving' | undefined }[] = [];
+						const start = performance.now();
+						document.querySelector<HTMLElement>('#close-sheet')!.click();
+						requestAnimationFrame(function look() {
+							const calendar = document.querySelector('.t-cal');
+							all.push({ sheet: !!document.querySelector('.t-sheet'), calendar: calendar ? (calendar.parentElement!.classList.contains('is-closed') ? 'leaving' : 'whole') : undefined });
+							if (performance.now() - start < 900) requestAnimationFrame(look);
+							else done(all);
+						});
+					})
+			);
+			expect(drawn.at(-1)).toEqual({ sheet: false, calendar: undefined });
+			expect(drawn.filter((one) => !one.sheet && one.calendar !== undefined)).toEqual([]);
+			// It leaves from when the sheet does: it is not whole until the end and then gone at once
+			expect(drawn.slice(1).filter((one) => one.calendar === 'whole')).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('the calendar of a DatePicker in another box', () => {
 	it.each([
 		['panel', '.t-sidepanel', '.t-sidepanel'],

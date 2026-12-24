@@ -19,6 +19,7 @@
 	<Sheet bind:open={section} section title="Section" closeLabel="Close" backLabel="Back">
 		<DatePicker id="inside" label="Fecha de fin" bind:value={day} />
 	</Sheet>
+	<button type="button" id="close-sheet" hidden onclick={() => (open = false)}>Close as a product does</button>
 	<output id="closed">{closed}</output>
 	<output id="value">{day}</output>
 </div>
