@@ -120,6 +120,15 @@ describe('Sheet', () => {
 		expect(head.querySelector('[aria-haspopup], [role="menu"]')).toBeNull();
 	});
 
+	it('has only what the product writes in its body, with a check, without it and in a section', () => {
+		for (const props of [{}, { doneLabel: 'Save', onsubmit: () => {} }, { section: true }]) {
+			show(props);
+			expect(panes().map((pane) => pane.innerHTML.replace(/<!--.*?-->/g, ''))).toEqual(['<p class="content">Body</p>']);
+			for (const m of mounted.splice(0)) unmount(m);
+			document.body.innerHTML = '';
+		}
+	});
+
 	it('warns while developing when the check has neither onsubmit nor formaction, since it would submit the page natively', () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 		show({ doneLabel: 'Save' });

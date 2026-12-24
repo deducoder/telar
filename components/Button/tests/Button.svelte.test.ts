@@ -42,6 +42,11 @@ describe('Button', () => {
 		expect(button().classList.contains('t-btn--small')).toBe(true);
 	});
 
+	it('is only its button, with nothing around it nor under it', () => {
+		setup({ block: true, busyLabel: undefined });
+		expect(document.body.innerHTML.replace(/<!--.*?-->/g, '')).toBe('<button type="button" class="t-btn t-btn--primary t-btn--block"><span>Guardar</span></button>');
+	});
+
 	it('can be tonal, in the class and in the type the package publishes', () => {
 		setup({ variant: 'tonal' });
 		expect(button().className).toBe('t-btn t-btn--tonal');
