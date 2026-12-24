@@ -945,7 +945,7 @@ Un paso en `failed`, `attention` o `paused` detiene el proceso: solo ese conserv
 
 La pieza mide lo mismo de alto en todos sus pasos, para que nada se mueva al avanzar: aparta el lugar de una línea de detalle y el del nombre más largo. Un `detail` de dos líneas sí la hace crecer.
 
-El arco del paso en curso gira mientras el paso avanza. Cuando un paso cambia a la vista, su símbolo sale y luego entra el nuevo; al abrir la página, la pieza ya está en su lugar.
+El arco del paso en curso gira mientras el paso avanza. Cuando un paso cambia a la vista, su símbolo sale y luego entra el nuevo, y la línea se llena hacia el siguiente; al abrir la página, la pieza ya está en su lugar.
 
 ### Tracker
 

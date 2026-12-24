@@ -459,6 +459,68 @@ describe('Steps when a step changes', () => {
 	});
 });
 
+describe('Steps while the process goes on', () => {
+	/** What of its line each step has filled, in parts of one, and where the filled part starts. */
+	const linesAt = (page: FixturePage, at: number) =>
+		page.raw.evaluate((at) => {
+			for (const animation of document.getAnimations()) if (animation.effect!.getTiming().iterations !== Infinity) animation.currentTime = at;
+			return [...document.querySelectorAll('.t-steps > li')].map((step) => {
+				const [top, right = top, bottom = top] = getComputedStyle(step, '::after').clipPath.replace(/^inset\(| round.*$|\)$/g, '').split(' ').map(parseFloat);
+				return { top, right, bottom };
+			});
+		}, at);
+	/** The transitions that fill a line: of which step, for how long and with which curve. */
+	const fills = (page: FixturePage) =>
+		page.raw.evaluate(() =>
+			document
+				.getAnimations()
+				.filter((one) => (one as CSSTransition).transitionProperty === 'clip-path')
+				.map((one) => {
+					const effect = one.effect as KeyframeEffect;
+					const { duration, delay, easing } = effect.getTiming();
+					return { step: [...document.querySelectorAll('.t-steps > li')].indexOf(effect.target!), duration, delay, easing };
+				})
+		);
+
+	it('fills the line of the step in the direction of the progress, with --motion-slide and --ease-fold', async () => {
+		// In vertical the line goes from the step done to the next one; in a bar, the part of the step that starts fills in
+		for (const [layout, filled, side] of [['vertical', 1, 'bottom'], ['horizontal', 2, 'right'], ['compact', 2, 'right']] as const) {
+			const page = await open({ layout });
+			try {
+				const slide = await motion(page, '--motion-slide');
+				const easing = await page.raw.evaluate(() => { const probe = document.createElement('i'); probe.style.transitionTimingFunction = 'var(--ease-fold)'; document.querySelector('.telar')!.append(probe); const { transitionTimingFunction } = getComputedStyle(probe); probe.remove(); return transitionTimingFunction; });
+				await go(page, 'done,done,running,waiting');
+				expect(await fills(page), layout).toEqual([{ step: filled, duration: slide, delay: 0, easing }]);
+				const other = side === 'bottom' ? 'right' : 'bottom';
+				const left = [];
+				for (const at of [0, slide / 4, slide / 2, slide - 1]) {
+					const line = (await linesAt(page, at))[filled];
+					expect([line.top, line[other]], `${layout} at ${at}`).toEqual([0, 0]);
+					left.push(line[side]);
+				}
+				expect(left[0], layout).toBe(100);
+				expect(left, `${layout}: only forward`).toEqual([...left].sort((a, b) => b - a));
+				expect(left[2], layout).toBeLessThan(left[1]);
+				expect(left[3], layout).toBeLessThan(5);
+			} finally {
+				await page.close();
+			}
+		}
+	});
+
+	it('leaves the line as it was when a step stops the process', async () => {
+		for (const layout of ['vertical', 'horizontal', 'compact']) {
+			const page = await open({ layout });
+			try {
+				await go(page, 'done,failed,waiting,waiting');
+				expect(await fills(page), layout).toEqual([]);
+			} finally {
+				await page.close();
+			}
+		}
+	});
+});
+
 describe('Steps keeps its height and never bounces while it changes', () => {
 	const RUNS = ['done,failed,waiting,waiting', 'done,done,running,waiting', 'done,done,done,done', 'running,waiting,waiting,waiting'];
 

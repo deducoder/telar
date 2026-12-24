@@ -127,7 +127,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-top
 :where(.t-steps--vertical)>.t-step.is-reached b{color:var(--text)}
 .t-step.is-current b{font-weight:500;color:var(--text)}
 .t-step:is(.t-step--danger,.t-step--warning) b{color:var(--t-tone)}
-.t-step::after{content:"";position:absolute;top:0;left:0;right:0;height:4px;border-radius:999px;background:var(--t-tone);clip-path:inset(0 100% 0 0 round 999px);transition:background-color var(--motion-fast) var(--ease-out)}
+.t-step::after{content:"";position:absolute;top:0;left:0;right:0;height:4px;border-radius:999px;background:var(--t-tone);clip-path:inset(0 100% 0 0 round 999px);transition:clip-path var(--motion-slide) var(--ease-fold),background-color var(--motion-fast) var(--ease-out)}
 .t-step.is-reached::after{clip-path:inset(0 round 999px)}
 /* Only the step that stopped the process carries a symbol under its bar: its name leaves it room, always the same, so no name wraps when it comes */
 .t-step>.t-step-t{display:flex;justify-content:center;padding:0 10px}
