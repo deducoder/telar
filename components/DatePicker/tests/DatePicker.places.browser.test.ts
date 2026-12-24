@@ -21,7 +21,7 @@ describe('the calendar of a DatePicker where neither side has room', () => {
 		[1440, 900, '2'],
 		[1024, 768, '3'],
 		[1280, 800, '8']
-	])('is whole within the scroll of its sheet at %i by %i, with %s lines before it', async (width, height, lines) => {
+	])('is reached whole from its sheet at %i by %i, with %s lines before it', async (width, height, lines) => {
 		const page = await openFixture('SheetDateFixture', { width, height, props: { lines } });
 		try {
 			await page.raw.waitForSelector('button#day');

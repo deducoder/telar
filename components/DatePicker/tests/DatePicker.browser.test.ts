@@ -194,7 +194,7 @@ describe('DatePicker with the keyboard', () => {
 });
 
 describe('DatePicker inside a sheet', () => {
-	it('is brought into view, and Escape closes only the calendar', async () => {
+	it('has its calendar in sight, and Escape closes only the calendar', async () => {
 		const page = await openFixture('SheetDateFixture', { width: 768, height: 1024 });
 		try {
 			await page.raw.waitForSelector('button#day');

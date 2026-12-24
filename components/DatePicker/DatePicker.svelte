@@ -91,6 +91,7 @@
 	let drawn = $state(false);
 	const place = anchored({
 		start: true,
+		over: true,
 		get wrap() {
 			return wrap;
 		},
@@ -140,7 +141,7 @@
 	$effect(() => {
 		if (place.shown) {
 			calendar?.focus();
-			panel?.scrollIntoView?.({ block: 'nearest' });
+			if (place.top === undefined) panel?.scrollIntoView?.({ block: 'nearest' });
 		} else if (drawn && !open) {
 			const going = panel?.parentElement?.getAnimations?.() ?? [];
 			void Promise.allSettled(going.map((one) => one.finished)).then(() => {
@@ -296,8 +297,8 @@
 					class={['t-menu-wrap', place.left !== undefined && 't-menu-wrap--start', place.up && 't-menu-wrap--up', !place.shown && 'is-closed']}
 					inert={!place.shown}
 					style:left={place.left === undefined ? undefined : `${place.left}px`}
-					style:top={place.up ? undefined : `calc(100% + ${GAP}px)`}
-					style:bottom={place.up ? `calc(100% + ${GAP}px)` : undefined}
+					style:top={place.top !== undefined ? `${place.top}px` : place.up ? undefined : `calc(100% + ${GAP}px)`}
+					style:bottom={place.top === undefined && place.up ? `calc(100% + ${GAP}px)` : undefined}
 				>
 					<div bind:this={panel} class="t-cal" role="dialog" aria-labelledby={labelledby}>
 						<Calendar bind:this={calendar} {value} {min} {max} {locale} {yearsLabel} {prevLabel} {nextLabel} onpick={pick} />

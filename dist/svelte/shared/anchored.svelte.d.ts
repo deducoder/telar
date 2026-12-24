@@ -12,6 +12,8 @@ interface Piece {
     readonly center?: boolean;
     /** At the left edge of its trigger, as a field, where its text starts; at the right one when it does not fit. */
     readonly start?: boolean;
+    /** Drawn over the box that holds it (a sheet, a panel, a dialog) instead of inside it, where it would be cut or make it scroll. The page is no such box. */
+    readonly over?: boolean;
     open: boolean;
 }
 /** A panel that appears over the content, next to what opens it: where it goes, when it shows and what closes it. */
@@ -19,6 +21,7 @@ export declare function anchored(piece: Piece): {
     readonly shown: boolean;
     readonly up: boolean;
     readonly left: number | undefined;
+    readonly top: number | undefined;
     close: (returnFocus?: boolean, still?: boolean) => void;
     toggle: () => void;
     onescape: (event: KeyboardEvent) => void;

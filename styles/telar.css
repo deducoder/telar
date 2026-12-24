@@ -1598,6 +1598,8 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 /* Next to what opens it: at its right edge, at its left edge when the menu does not fit, or centered under a button alone in the middle */
 .t-menu-wrap--start{right:auto}
 .t-menu-wrap--center{left:50%;right:auto;transform:translateX(-50%)}
+/* Over the box that holds what opens it: in the top layer of the browser, placed from the window, without what a browser gives a popover */
+.t-menu-wrap[popover]{position:fixed;inset:auto;width:auto;height:auto;margin:0;padding:0;border:0;background:none;color:inherit;overflow:visible}
 
 /* A field that opens a calendar: a button that says its day, over the field of the browser that its form sends */
 .t-date{cursor:pointer;text-align:left}

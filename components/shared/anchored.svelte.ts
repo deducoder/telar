@@ -1,5 +1,5 @@
 import { flushSync, tick } from 'svelte';
-import { around, opensUp } from './floor';
+import { around, floor, opensUp } from './floor';
 
 // The margin of the screen a panel never crosses, and how far it sits from what opens it
 export const EDGE = 16;
@@ -20,6 +20,15 @@ export function placeClosed(wrap: HTMLElement, place: () => void): void {
 	wrap.style.transition = '';
 }
 
+/** Whether a box between a piece and the page would cut its panel or move with it: one that scrolls or clips, or a layer. */
+function boxed(piece: Element): boolean {
+	for (let one = piece.parentElement; one && one !== document.body && one !== document.documentElement; one = one.parentElement) {
+		const { overflowX, overflowY, position } = getComputedStyle(one);
+		if (position === 'fixed' || overflowX !== 'visible' || overflowY !== 'visible') return true;
+	}
+	return false;
+}
+
 interface Piece {
 	/** What holds the trigger and the panel: a touch out of it closes the panel. */
 	readonly wrap: HTMLElement | undefined;
@@ -30,6 +39,8 @@ interface Piece {
 	readonly center?: boolean;
 	/** At the left edge of its trigger, as a field, where its text starts; at the right one when it does not fit. */
 	readonly start?: boolean;
+	/** Drawn over the box that holds it (a sheet, a panel, a dialog) instead of inside it, where it would be cut or make it scroll. The page is no such box. */
+	readonly over?: boolean;
 	open: boolean;
 }
 
@@ -40,6 +51,8 @@ export function anchored(piece: Piece) {
 	let left = $state<number>();
 	// Placed while it is still closed, and shown only once its closed place is on its own side: it arrives from there, never over its button
 	let shown = $state(false);
+	// Where the panel starts in the window when it is drawn over the box that holds it; then `left` is also from the window
+	let top = $state<number>();
 
 	/** `still` gives the focus back without bringing what opened it into view. */
 	function close(returnFocus = true, still = false) {
@@ -47,7 +60,41 @@ export function anchored(piece: Piece) {
 		if (returnFocus) tick().then(() => piece.trigger?.focus({ preventScroll: still }));
 	}
 
+	/** Takes the panel to the top layer of the browser, over every other one, without moving it in the document: the focus, the keys and the theme are those of its place. */
+	function lift(): boolean {
+		const wrap = piece.panel!.parentElement!;
+		if (!piece.over || !wrap.showPopover || !boxed(piece.wrap!)) {
+			top = undefined;
+			wrap.removeAttribute('popover');
+			return false;
+		}
+		wrap.popover = 'manual';
+		if (!wrap.matches(':popover-open')) wrap.showPopover();
+		return true;
+	}
+
+	/** The room at each side of what opens it, from its gap to the margin of the window. What is under an open layer leaves it all. */
+	function rooms(trigger: DOMRect) {
+		const end = piece.wrap!.closest('[aria-modal="true"],dialog') ? window.innerHeight : floor(trigger.bottom);
+		return { above: trigger.top - GAP - EDGE, below: end - trigger.bottom - GAP - EDGE };
+	}
+
+	/** Next to what opens it, from the window. */
+	function follow() {
+		const trigger = piece.trigger!.getBoundingClientRect();
+		const { width, height } = piece.panel!.getBoundingClientRect();
+		top = up ? trigger.top - GAP - height : trigger.bottom + GAP;
+		const right = document.documentElement.clientWidth - EDGE;
+		const from = piece.start && trigger.left + width <= right ? trigger.left : trigger.right - width;
+		left = Math.max(EDGE, Math.min(from, right - width));
+	}
+
 	function place() {
+		if (lift()) {
+			const { above, below } = rooms(piece.trigger!.getBoundingClientRect());
+			up = piece.panel!.getBoundingClientRect().height > below && above > below;
+			return follow();
+		}
 		const trigger = piece.trigger!.getBoundingClientRect();
 		up = opensUp(trigger, piece.panel!.getBoundingClientRect().height, GAP, around(piece.wrap!));
 		side();
@@ -107,7 +154,7 @@ export function anchored(piece: Piece) {
 			if (!piece.wrap?.contains(event.target as Node)) close(true, true);
 		};
 		// A window that changes does not turn an open panel over, but it could leave it past its side
-		const resized = () => piece.trigger && piece.panel && side();
+		const resized = () => piece.trigger && piece.panel && (top === undefined ? side() : follow());
 		document.addEventListener('pointerdown', outside);
 		window.addEventListener('resize', resized);
 		return () => {
@@ -125,6 +172,9 @@ export function anchored(piece: Piece) {
 		},
 		get left() {
 			return left;
+		},
+		get top() {
+			return top;
 		},
 		close,
 		toggle,
