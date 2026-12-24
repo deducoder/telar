@@ -92,6 +92,18 @@ describe('a column that slides', () => {
 		}
 	});
 
+	it('is at its time, with rows on both sides, when what holds it is unfolded', async () => {
+		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800, props: { value: '00:00', folded: 'true' } });
+		try {
+			await page.raw.click('summary');
+			expect(await chosen(page)).toBe('00:00');
+			expect([await rows(page, hour), await rows(page, minute)]).toEqual([['22', '23', '00', '01', '02'], ['58', '59', '00', '01', '02']]);
+			expect(await page.raw.textContent('#given')).toBe('');
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('starts at the time it is when none is chosen, and chooses only once it moves', async () => {
 		const page = await openFixture('TimeColumnsFixture', { width: 768, height: 1024, touch: true, props: { value: '', step: '15' }, prepare: (page) => page.clock.setFixedTime(new Date(2026, 11, 24, 13, 5)) });
 		try {
