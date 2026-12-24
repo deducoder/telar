@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { docs } from './manual/docs/buttons';
@@ -139,6 +140,21 @@ describe('the Buttons page of the manual says create lives in the header', () =>
 		expect(create[1]).toContain('cabecera');
 		expect(create[2]).toBe('Un botón que flota sobre la lista');
 		expect(docs.rules).toContain('Crear nunca flota sobre la lista: va en la cabecera de la pestaña.');
+	});
+});
+
+describe('the manual after the floating button was removed', () => {
+	it('names it in no page, example or gallery of its own: only the changelog it draws still tells of it', () => {
+		const named: string[] = [];
+		for (const folder of ['manual', 'pieces']) {
+			const dir = fileURLToPath(new URL(`./${folder}/`, import.meta.url));
+			for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+				if (!entry.isFile()) continue;
+				const path = join(entry.parentPath, entry.name);
+				if (/\bFab\b|\bFAB\b|\bfab\b|t-fab|[Ff]loating action|[Aa]cción flotante/.test(readFileSync(path, 'utf8'))) named.push(path.slice(dir.length));
+			}
+		}
+		expect(named).toEqual([]);
 	});
 });
 

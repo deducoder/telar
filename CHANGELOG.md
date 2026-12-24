@@ -73,7 +73,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Revisa: lo que en tu producto use la variable para reservar el lugar del botón principal.
 - `t-btn`: el botón normal es más bajo y angosto, también en el par de decisiones.
   - Antes: medía 56 de alto, con 32 de relleno a cada lado.
-  - Después: mide 48 de alto, con 24 a cada lado. La acción al fondo de la pantalla y el hueco que `t-flow-bottom` reserva bajo la principal bajan igual. El botón flotante (`Fab`) se queda en 56.
+  - Después: mide 48 de alto, con 24 a cada lado. La acción al fondo de la pantalla y el hueco que `t-flow-bottom` reserva bajo la principal bajan igual.
   - Revisa: tus alturas propias que contaban con 56, como un margen o un relleno calculado a partir del botón.
 - `t-btn--flush`: ya no fija su propia altura.
   - Antes: medía 44 de alto.
@@ -170,6 +170,30 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: `boolean`, y el producto escribía el texto debajo.
   - Después: `string | boolean`; con `true` se ve como antes, solo en las cajas.
   - Revisa: pasa el texto en `error` y quita la ayuda que escribías debajo.
+- `Fab`: se quitó.
+  - Antes: un botón flotante para crear, deprecado desde v0.11.0, que en una prueba se usaba con la ayuda `fab` de `telar/testing`.
+  - Después: ya no existe, ni la pieza ni su ayuda `fab`; crear vive en la cabecera de la pestaña, con `actions` de `TabScreen`.
+  - Revisa: cambia cada import de `telar/components/Fab.svelte` por crear en la cabecera; `telar-check` los encuentra. En tus pruebas quita `fab` de `telar/testing` y busca el botón de crear por su rol y su nombre.
+- `t-fab`: se quitó junto con `Fab`.
+  - Antes: el botón flotante.
+  - Después: la clase no existe; crear vive en la cabecera de la pestaña, con `actions` de `TabScreen`.
+  - Revisa: quita `t-fab` de tu marcado y de tu CSS; `telar-check` la encuentra.
+- `t-fab-l`: se quitó junto con `Fab`.
+  - Antes: el extremo izquierdo de la forma que se plegaba en el botón flotante.
+  - Después: la clase no existe; crear vive en la cabecera de la pestaña, con `actions` de `TabScreen`.
+  - Revisa: quita `t-fab-l` de tu marcado y de tu CSS; `telar-check` la encuentra.
+- `t-fab-m`: se quitó junto con `Fab`.
+  - Antes: la parte de en medio de esa forma.
+  - Después: la clase no existe; crear vive en la cabecera de la pestaña, con `actions` de `TabScreen`.
+  - Revisa: quita `t-fab-m` de tu marcado y de tu CSS; `telar-check` la encuentra.
+- `t-fab-r`: se quitó junto con `Fab`.
+  - Antes: el extremo derecho de esa forma.
+  - Después: la clase no existe; crear vive en la cabecera de la pestaña, con `actions` de `TabScreen`.
+  - Revisa: quita `t-fab-r` de tu marcado y de tu CSS; `telar-check` la encuentra.
+- `t-fab-wrap`: se quitó junto con `Fab`.
+  - Antes: el lugar fijo, abajo a la derecha, del botón flotante.
+  - Después: la clase no existe; crear vive en la cabecera de la pestaña, con `actions` de `TabScreen`.
+  - Revisa: quita `t-fab-wrap` de tu marcado y de tu CSS; `telar-check` la encuentra.
 
 ### Deprecated
 

@@ -474,17 +474,6 @@ in bands; `--t-shift` its icon */
 .t-iconbtn--primary:focus-visible,.t-iconbtn--primary.is-focus{outline-color:var(--accent)}
 .t-iconbtn--float{background:var(--surface-raised);border:1px solid var(--line);box-shadow:var(--elevation)}
 .t-iconbtn--float.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}@media (hover:hover){.t-iconbtn--float:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}}
-/* Floating action: a primary button at level 2. The product places it. */
-.t-fab{min-height:56px;box-shadow:var(--elevation)}
-.t-fab{overflow:hidden;transition:background-color var(--motion-fast) var(--ease-out)}
-.t-fab .lbl{display:inline-block;max-width:200px;overflow:hidden;white-space:nowrap;transition:opacity var(--motion-fast) var(--ease-out)}
-.t-fab.is-collapsed{padding:0 15px;gap:0}
-.t-fab.is-collapsed .lbl{max-width:0;opacity:0}
-/* Placement: right 16 and 24 from the bottom; with a tab bar, 16 above it (24 + 64 + 16 = 104); desktop right 48. Not drawn while a summary bar shows */
-.t-fab-wrap{position:fixed;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
-.t-fab-wrap--tabs{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
-@media (min-width:1024px){.t-fab-wrap{right:48px}}
-
 /* Segmented control and swatch */
 .t-seg{display:flex;padding:4px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);gap:0}
 .t-seg>:is(button,a){display:grid;position:relative;place-items:center;text-decoration:none;flex:1;height:40px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer}
@@ -1491,7 +1480,7 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-ident :is(h2,p){min-width:0;max-width:100%;overflow-wrap:anywhere}
 :root{--z-bar:2;--z-sheet:3}
 .t-toast{z-index:var(--z-toast,calc(var(--z-dialog,calc(var(--z-sheet,3) + 1)) + 1))}
-.t-float-in,.t-fab-wrap,.t-sumbar-wrap{z-index:var(--z-bar)}
+.t-float-in,.t-sumbar-wrap{z-index:var(--z-bar)}
 .t-veil,.t-sheet,.t-actsheet{z-index:var(--z-sheet)}
 .t-scanner,.t-scanner-denied{z-index:var(--z-sheet)}
 .t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}
@@ -1502,22 +1491,6 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 @media (max-width:1023px){
 .t-sheet::after,.t-actsheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}
 }
-/* Create button: its shape is three pieces that only move with transform (a cap that slides, a middle that shrinks, a cap that stays),
-   so the button keeps its layout and nothing is cut while it folds. Icon and label slide together; the label fades only when folding.
-   The component measures --t-fold (from the icon's center to the center of the folded circle) and --t-span (width less 56). */
-.t-fab:has(>.t-fab-m),.t-fab.is-collapsed:has(>.t-fab-m){padding:0 33px;gap:8px;border-width:0;border-color:transparent;background:transparent;box-shadow:none;position:relative;isolation:isolate;transition:none}
-.t-fab-wrap:has(.t-fab-m){filter:var(--elevation-filter)}
-:is(.t-fab-l,.t-fab-m,.t-fab-r){position:absolute;top:0;bottom:0;background:var(--accent);z-index:-1;transition:transform var(--motion-base) var(--ease-fold)}
-.t-fab-l,.t-fab-r{width:56px;border-radius:999px}.t-fab-l{left:0}.t-fab-r{right:0}
-.t-fab-m{left:27px;right:27px;transform-origin:right center}
-.t-fab.is-collapsed>.t-fab-l{transform:translateX(var(--t-span,0px))}
-.t-fab.is-collapsed>.t-fab-m{transform:scaleX(0)}
-.t-fab:has(>.t-fab-m) .lbl,.t-fab.is-collapsed:has(>.t-fab-m) .lbl{max-width:none;transition:opacity 0s,transform var(--motion-base) var(--ease-fold)}
-.t-fab:has(>.t-fab-m)>.t-ico{transition:transform var(--motion-base) var(--ease-fold)}
-.t-fab.is-collapsed:has(>.t-fab-m)>.t-ico{transform:translateX(var(--t-fold,0px))}
-.t-fab.is-collapsed:has(>.t-fab-m) .lbl{opacity:0;transform:translateX(var(--t-fold,0px));transition:opacity 120ms var(--ease-in),transform var(--motion-base) var(--ease-fold)}
-.t-fab:has(>.t-fab-m):is(.is-hover,:active)>:is(.t-fab-l,.t-fab-m,.t-fab-r){background:color-mix(in srgb,var(--accent) 88%,var(--state-to))}
-@media (hover:hover){.t-fab:has(>.t-fab-m):hover>:is(.t-fab-l,.t-fab-m,.t-fab-r){background:color-mix(in srgb,var(--accent) 88%,var(--state-to))}}
 /* Motion (canvas v155, 12 Motion). Only transform, opacity and clip-path move; nothing with text scales or bounces, except the press of a button. */
 .t-switch:checked::after{transform-origin:right center}
 .t-switch:active:not(:disabled)::after{transform:scaleX(1.25)}

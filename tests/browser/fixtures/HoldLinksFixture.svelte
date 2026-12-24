@@ -7,7 +7,6 @@
 	<div data-control="a link with the shape of a button"><a class="t-btn t-btn--primary" href="#a">Save</a></div>
 	<div data-control="a destructive text button inside the app"><a class="t-btn t-btn--text t-btn--danger" href="#a">Delete</a></div>
 	<div data-control="an icon button"><a class="t-iconbtn" href="#a" aria-label="History">+</a></div>
-	<div data-control="a floating button"><a class="t-btn t-btn--primary t-btn--icon t-fab" href="#a" aria-label="Add" style="position:static">+</a></div>
 	<div data-control="a tab"><div class="t-tabbar" style="--tabs:1"><a href="#a">Home</a></div></div>
 	<div data-control="the side navigation"><nav class="t-sidenav"><a href="#a">Home</a></nav></div>
 	<div data-control="the account of the side navigation"><nav class="t-sidenav"><a class="t-sidenav-end" href="#a">Account</a></nav></div>

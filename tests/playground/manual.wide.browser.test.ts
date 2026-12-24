@@ -358,15 +358,20 @@ describe('the Tab screen of Navigation in the manual', () => {
 					const last = screen.querySelector('.t-row:last-child')!.getBoundingClientRect();
 					return {
 						summary: !!summary,
-						fab: screen.querySelectorAll('.t-fab').length,
+						// The controls that stay over the list on their own: neither of the header nor of the bars at the bottom
+						floating: [...screen.querySelectorAll('a, button')].filter((control) => {
+							if (control.closest('.t-pagehead, .t-tabbar-wrap, .t-sumbar-wrap')) return false;
+							for (let up: Element | null = control; up && up !== screen; up = up.parentElement) if (/fixed|absolute|sticky/.test(getComputedStyle(up).position)) return true;
+							return false;
+						}).length,
 						head: !!screen.querySelector('.t-pagehead--tab [aria-label="Crear elemento"]'),
 						clear: Math.round((summary ?? bar).top - last.bottom)
 					};
 				});
 			await page.raw.locator('[data-demo="tab-screen"]').scrollIntoViewIfNeeded();
-			expect(await read('tab-screen')).toMatchObject({ summary: false, fab: 0, head: true });
-			expect(await read('tab-screen-summary')).toMatchObject({ summary: true, fab: 0, head: true });
-			expect(await read('tab-screen-end')).toEqual({ summary: false, fab: 0, head: true, clear: 24 });
+			expect(await read('tab-screen')).toMatchObject({ summary: false, floating: 0, head: true });
+			expect(await read('tab-screen-summary')).toMatchObject({ summary: true, floating: 0, head: true });
+			expect(await read('tab-screen-end')).toEqual({ summary: false, floating: 0, head: true, clear: 24 });
 			const text = await page.raw.locator('#tab-screen').evaluate((heading) => heading.closest('section')?.textContent ?? heading.parentElement!.textContent!);
 			expect(text).toContain('Crear vive en la cabecera');
 			expect(text).toContain('no lleva botón flotante');

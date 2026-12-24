@@ -20,5 +20,11 @@
 	"OnThisPage.previousLabel": { "replacedBy": "no prop, as the bar has no arrows: delete it", "removedIn": "0.14.0" },
 	"OnThisPage.nextLabel": { "replacedBy": "no prop, as the bar has no arrows: delete it", "removedIn": "0.14.0" },
 	"CodeInput": { "changed": "unreleased" },
-	"CodeInput.error": { "retyped": true }
+	"CodeInput.error": { "retyped": true },
+	"Fab": { "replacedBy": "TabScreen with actions: create lives in the header", "removedIn": "0.15.0" },
+	"t-fab": { "replacedBy": "TabScreen with actions: create lives in the header", "removedIn": "0.15.0", "with": "Fab" },
+	"t-fab-l": { "replacedBy": "TabScreen with actions: create lives in the header", "removedIn": "0.15.0", "with": "Fab" },
+	"t-fab-m": { "replacedBy": "TabScreen with actions: create lives in the header", "removedIn": "0.15.0", "with": "Fab" },
+	"t-fab-r": { "replacedBy": "TabScreen with actions: create lives in the header", "removedIn": "0.15.0", "with": "Fab" },
+	"t-fab-wrap": { "replacedBy": "TabScreen with actions: create lives in the header", "removedIn": "0.15.0", "with": "Fab" }
 }

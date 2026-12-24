@@ -39,7 +39,9 @@ describe('TabScreen', () => {
 	it('puts create in the header, at the right of the title, and never a floating button', () => {
 		setup({ actions: html('<button class="t-iconbtn" aria-label="Crear"></button>') });
 		expect(screen().querySelector('.t-pagehead > h1 + [aria-label="Crear"]')).not.toBeNull();
-		expect(screen().querySelectorAll('.t-fab, .t-fab-wrap').length).toBe(0);
+		// Nothing floats over the list: the screen is its content and its tab bar, and the body its header and what it was given
+		expect([...screen().children].map((child) => child.className)).toEqual(['t-screen-body', 't-tabbar-wrap']);
+		expect([...screen().querySelector('.t-screen-body')!.children].map((child) => child.id || child.tagName)).toEqual(['HEADER', 'content']);
 	});
 
 	it('puts the summary bar as a child of the screen, between the body and the tab bar, only when it is given', () => {
