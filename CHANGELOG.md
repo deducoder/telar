@@ -39,6 +39,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `QrCode`: un texto o un enlace (`value`) como un QR que lee cualquier cámara, también con acentos, sobre una placa blanca en los dos modos. `label` es lo que oye un lector de pantalla, `correction` cuánto puede estar rayado sin dejar de leerse y `size` si mide 200 o 160 (`small`). Con un valor vacío, o que no cabe en un QR, no dibuja nada. Solo dibuja el QR: el código escrito y el botón de copiar van aparte.
 - `Figures`: unas cuantas cifras con su nombre (`items`), acomodadas por el ancho de su lugar. El valor sale como lo escribe el producto, y `change` dice con palabras cómo cambió; los nombres, los valores y los cambios de un renglón empiezan a la misma altura. `label` dice de qué son a un lector de pantalla.
 - `t-figs-change`: cómo cambió una cifra de `t-figs`, con palabras y en gris, bajo su valor.
+- `Steps`: en qué paso va un proceso, con el nombre, el detalle y el estado de cada paso (`steps`). El producto elige el estado; el símbolo y el color los pone Telar, y el verde solo sale cuando todos están en `done`. Si un paso falla, lleva un aviso o se detiene, los demás pasan a gris. Con `layout` va en vertical, en horizontal o en compacto, que trae su propia línea de texto.
 
 ### Changed
 

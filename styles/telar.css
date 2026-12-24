@@ -114,6 +114,69 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-top
 .t-steps>li.now>span{color:var(--text);font-weight:500}
 .t-steps>li.stop>span{color:var(--danger);font-weight:500}
 .t-steps--compact>li>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* The steps of the component Steps: each one takes the tone of its status, which Telar chooses, and its line fills in over the one of t-steps */
+.t-step--info{--t-tone:var(--info)}
+.t-step--success{--t-tone:var(--success)}
+.t-step--warning{--t-tone:var(--warning)}
+.t-step--danger{--t-tone:var(--danger)}
+.t-step--muted{--t-tone:var(--text-muted)}
+.t-step{--i:0;position:relative}
+:is(.t-step,.t-steps-line) .t-step-sym{display:grid;flex:none;width:24px;height:24px;color:var(--t-tone);transition:color var(--motion-fast) var(--ease-out)}
+.t-step-sym>.t-ico{grid-area:1/1;width:100%;height:100%}
+.t-step b{font-weight:400;transition:color var(--motion-fast) var(--ease-out),translate var(--motion-base) var(--ease-out)}
+:where(.t-steps--vertical)>.t-step.is-reached b{color:var(--text)}
+.t-step.is-current b{font-weight:500;color:var(--text)}
+.t-step:is(.t-step--danger,.t-step--warning) b{color:var(--t-tone)}
+.t-step::after{content:"";position:absolute;top:0;left:0;right:0;height:4px;border-radius:999px;background:var(--t-tone);clip-path:inset(0 100% 0 0 round 999px);transition:clip-path var(--motion-slide) var(--ease-fold),background-color var(--motion-fast) var(--ease-out)}
+.t-step.is-reached::after{clip-path:inset(0 round 999px)}
+/* Only the step that stopped the process carries a symbol under its bar: its name leaves it room, always the same, so no name wraps when it comes */
+.t-step>.t-step-t{display:flex;justify-content:center;padding:0 10px}
+.t-step-t>b{position:relative;display:grid;min-width:0}
+/* The name takes from the start the room it has in 500, the weight of the step the process is at: getting there never wraps it */
+.t-step-t>b>span:not([class]),.t-step-t>b::after{grid-area:1/1;min-width:0}
+.t-step-t>b::after{content:attr(data-name);font-weight:500;visibility:hidden}
+.t-step-t>b>.t-step-sym{position:absolute;top:0;right:100%;width:16px;height:16px;margin-right:4px}
+.t-step.is-stopped>.t-step-t>b{translate:10px}
+/* In compact, a box with its own line: the step the process is at and what stopped it, over the bar with no names */
+.t-steps-box{display:flex;flex-direction:column;gap:12px;padding:16px 20px 20px;border-radius:var(--radius-card);background:var(--surface-alt)}
+.t-steps-line{display:flex;align-items:flex-start;gap:8px;font:400 16px/24px var(--font-text);color:var(--text)}
+.t-steps-now{display:grid;flex:1;min-width:0;overflow-wrap:anywhere;transition:color var(--motion-fast) var(--ease-out)}
+.t-steps-now>span{grid-area:1/1;min-width:0}
+.t-steps-now b,.t-steps-room::before{margin-right:4px;font-weight:500}
+.t-steps-now em,.t-steps-room::after{font:400 15px/20px var(--font-text)}
+.t-steps-room{visibility:hidden}
+.t-steps-room::before{content:attr(data-name)}
+.t-steps-room::after{content:attr(data-word)}
+.t-steps-line:is(.t-step--danger,.t-step--warning) .t-steps-now{color:var(--t-tone)}
+.t-steps-line>small{display:grid;flex:none;text-align:right;font:400 13px/24px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text-muted)}
+.t-steps-line>small>span{grid-area:1/1}
+.t-steps-line>small>[data-count]{visibility:hidden}
+.t-steps-line>small>[data-count]::before{content:attr(data-count)}
+.t-steps--vertical{display:block}
+.t-steps--vertical>.t-step{flex-direction:row;gap:12px;padding-bottom:20px}
+.t-steps--vertical>.t-step:last-child{padding-bottom:0}
+.t-steps--vertical>.t-step::before,.t-steps--vertical>.t-step::after{content:"";position:absolute;left:11px;top:28px;bottom:4px;width:2px;height:auto;border-radius:2px;background:var(--line)}
+.t-steps--vertical>.t-step::after{background:var(--t-tone);clip-path:inset(0 0 100% 0 round 2px)}
+.t-steps--vertical>.t-step.is-done::after{clip-path:inset(0 round 2px)}
+.t-steps--vertical>.t-step:last-child::before,.t-steps--vertical>.t-step:last-child::after{display:none}
+.t-steps--vertical .t-step-t{display:flex;flex-direction:column;min-width:0;padding:0;font:400 16px/24px var(--font-text);text-align:left}
+.t-steps--vertical .t-step-t small{display:grid;min-height:18px;font:400 13px/18px var(--font-text)}
+.t-step-t small>span{grid-area:1/1;min-width:0}
+/* A step changes in its place: the symbol or the text of before goes out and only then the new one comes in, as an action does (12 Motion). With nothing to take out, it comes at once */
+.t-step-sym>.is-leaving{animation:t-act-out var(--motion-fast) var(--ease-in) both}
+.t-step-sym>.is-arriving{animation:t-act-in var(--motion-base) var(--ease-out) both}
+:is(.t-steps-now,.t-step-t small)>.is-leaving{animation:t-page-out var(--motion-fast) var(--ease-in) both}
+:is(.t-steps-now,.t-step-t small)>.is-arriving{animation:t-page-in var(--motion-base) var(--ease-out) both}
+:is(.t-step-sym,.t-steps-now,.t-step-t small)>.is-leaving~.is-arriving{animation-delay:var(--motion-fast)}
+/* What has to go before it finished coming in goes out from as much of it as was seen (--t-seen, from 0 to 1), with no jump back to the whole */
+:is(.t-step-sym,.t-steps-now,.t-step-t small)>.is-cut{--t-seen:1}
+.t-step-sym>.is-leaving.is-cut{animation-name:t-act-cut}
+:is(.t-steps-now,.t-step-t small)>.is-leaving.is-cut{animation-name:t-page-cut}
+@keyframes t-page-cut{from{opacity:var(--t-seen)}to{opacity:0}}
+@keyframes t-act-cut{from{opacity:var(--t-seen);transform:scale(calc(.6 + .4*var(--t-seen)))}to{opacity:0;transform:scale(.6)}}
+/* The process ends: green goes through the steps in order */
+.t-steps.is-ending>.t-step::after,.t-steps.is-ending .t-step-sym{transition-delay:calc(var(--motion-stagger)*var(--i))}
+@media (prefers-reduced-motion:reduce){:is(.t-step,.t-steps-line) .t-step-sym,.t-step b,.t-step::after,.t-steps-now{transition:none}}
 /* Code display */
 .t-code{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .t-qrtile{background:#fff;border-radius:var(--radius-card);padding:16px;width:200px;flex:none}

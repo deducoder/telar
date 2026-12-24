@@ -19,7 +19,7 @@ const SCREENS: Record<string, string[]> = {
 	'on-this-page': ['bar', 'pills']
 };
 /** The large boxes with a line around them that are part of what an example shows: cards of a piece, side by side. */
-const CARDS = ['code-display code-display', 'navigation steps'];
+const CARDS = ['code-display code-display'];
 /** What a screen draws over its content. */
 const LAYERS = '.t-veil, .t-sheet, .t-actsheet, .t-dialog, .t-tabbar, .t-fab';
 
