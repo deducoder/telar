@@ -7,7 +7,7 @@ import { groupedFields, messageValues, passedProps, readCode, readSvelte } from 
 /**
  * A public name that is gone or is going: `t-x` a class, `--x` a token, `accent:x` and `pair:x` ids, `./x.js` a file of
  * the package, `Component` a component, `Component.prop` a prop and `Component.prop.value` one of the values of a prop.
- * @typedef {{ name: string, replacedBy: string, removedIn: string, state: 'removed' | 'deprecated' }} Gone
+ * @typedef {{ name: string, replacedBy?: string, removedIn: string, state: 'removed' | 'deprecated' }} Gone
  * @typedef {{ gone: Gone[], internal: string[] }} Names
  * @typedef {{ file: string, line: number, name: string, reason: string }} Use
  * @typedef {{ file: string, why: string }} Unreadable
@@ -116,7 +116,7 @@ const INTERNAL = 'is an internal piece of Telar: take it out of your markup, CSS
 
 const GROUPED = 'is a field inside a group: put it loose or in a Card (t-card); a field inside a group is removed in v0.11.0';
 
-const reasonOf = ({ state, removedIn, replacedBy }) => `${state === 'removed' ? 'is removed' : 'is deprecated and removed'} in v${removedIn}: use ${replacedBy}`;
+const reasonOf = ({ state, removedIn, replacedBy }) => `${state === 'removed' ? 'is removed' : 'is deprecated and removed'} in v${removedIn}${replacedBy ? `: use ${replacedBy}` : ''}`;
 
 /**
  * The uses in `paths` (files or folders) of what Telar removes or deprecates and of its internal pieces, and the files that

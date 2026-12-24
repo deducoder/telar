@@ -2,7 +2,7 @@
 	import { tick, type Component } from 'svelte';
 	import ComponentPage from './ComponentPage.svelte';
 	import ManualFrame from './ManualFrame.svelte';
-	import type { ManualPage } from './pages';
+	import { pages, type ManualPage } from './pages';
 	import type { LoadedDocs } from './documents';
 	import { openPage, type OpenPage } from './open';
 	import { address, home } from './routes';
@@ -20,6 +20,12 @@
 	$effect(() => {
 		document.title = page?.path === home ? 'Telar' : `${page?.title ?? 'Not found'} · Telar`;
 	});
+
+	/** The levels of a page: its group, which has no page of its own and leads to its first one, and the page. */
+	const levelsOf = (one: ManualPage, view?: 'light' | 'dark') => [
+		{ label: one.group, href: address(pages.find((other) => other.group === one.group)!.path, view) },
+		{ label: one.title, href: address(one.path, view) }
+	];
 
 	/** The path of a link that opens a page of the manual here, or nothing when the browser opens it as it would. */
 	function pathOf(event: MouseEvent): string | undefined {
@@ -153,7 +159,7 @@
 				{@const crumb = docs || page.group === 'Foundations' ? `${page.group} / ${page.title}` : undefined}
 				{#if crumb}<p class="crumb" data-crumb>{crumb}</p>{/if}
 				<h1 id={PAGE_TITLE} tabindex="-1">{page.title}</h1>
-				{@render toc(crumb)}
+				{@render toc(crumb ? levelsOf(page, view) : undefined)}
 				{#key path}
 					{#if page.group === 'Components'}<ComponentPage {page} {docs} {mode} />{/if}
 					<Body />

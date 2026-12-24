@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../shared/hold.js';
+	import { deprecated } from '../shared/deprecated';
 
 	interface Props {
 		/** The rows of the main list: their order, how many there are and their name. */
@@ -21,6 +22,8 @@
 	}
 
 	let { source, values = $bindable(), label, name, errors = {}, errorLine, help }: Props = $props();
+
+	deprecated({ component: 'SecondLanguageList', name: 'SecondLanguageList', replacement: 'Field', removedIn: '0.16.0' });
 
 	const uid = $props.id();
 	const ERROR =

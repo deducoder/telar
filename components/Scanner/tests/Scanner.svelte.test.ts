@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { mount, unmount, flushSync, createRawSnippet } from 'svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 import Scanner from '../Scanner.svelte';
 
 let cmp: ReturnType<typeof mount> | undefined;
@@ -284,5 +285,33 @@ describe('Scanner camera size', () => {
 		} finally {
 			restore();
 		}
+	});
+});
+
+describe('Scanner, deprecated', () => {
+	let warn: ReturnType<typeof vi.spyOn>;
+	beforeEach(() => {
+		forgetDeprecations();
+		warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	});
+	afterEach(() => {
+		warn.mockRestore();
+		mode.development = true;
+	});
+
+	it('warns once in development that it is removed in v0.16.0, and works the same', () => {
+		render();
+		unmount(cmp!);
+		document.body.innerHTML = '';
+		render();
+		expect(warn.mock.calls).toEqual([['Scanner: `Scanner` is deprecated; it is removed in v0.16.0.']]);
+		expect(document.querySelector('.t-scanner')).not.toBeNull();
+		expect(document.body.textContent).toContain('Point at the QR code');
+	});
+
+	it('does not warn in production', () => {
+		mode.development = false;
+		render();
+		expect(warn).not.toHaveBeenCalled();
 	});
 });

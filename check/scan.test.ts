@@ -209,6 +209,23 @@ describe('telar-check finds fields inside a group', () => {
 		expect(await found({ 'a.svelte': page }, none)).toEqual([`a.svelte:7 Field ${GROUPED}`, `a.svelte:8 CodeInput ${GROUPED}`, `a.svelte:9 TextArea ${GROUPED}`]);
 	});
 
+	it('takes a Choice and a Checkbox, which draw their own field, and not a Switch, which is a line of the group', async () => {
+		const page = [
+			'<script>',
+			"	import Choice from 'telar/components/Choice.svelte';",
+			"	import Checkbox from 'telar/components/Checkbox.svelte';",
+			"	import Switch from 'telar/components/Switch.svelte';",
+			'</script>',
+			'<div class="t-group">',
+			'	<Choice label="Entrega" {options} />',
+			'	<Checkbox label="Acepto los términos" />',
+			'	<Switch label="Avisos" />',
+			'</div>',
+			'<Choice label="Entrega" {options} />'
+		].join('\n');
+		expect(await found({ 'a.svelte': page }, none)).toEqual([`a.svelte:7 Choice ${GROUPED}`, `a.svelte:8 Checkbox ${GROUPED}`]);
+	});
+
 	it('does not call unreadable a file with a group that Svelte cannot read when it looks for no prop, and checks the rest of it', async () => {
 		const dir = product({
 			'a.html': '<div class="t-group">\n\t<div class="t-field">{{ user.name }}</div>\n\t<button class="t-old" onclick="f({a:1})">Ir</button>\n</div>\n',
@@ -362,5 +379,64 @@ describe('telar-check finds a component that is going, deprecated in v0.15.0', (
 				{ ...telar, internal: [] }
 			)
 		).toEqual(['src/lazy.ts:1 PasswordField is deprecated and removed in v0.16.0: use Field', 'src/login.svelte:2 PasswordField is deprecated and removed in v0.16.0: use Field']);
+	});
+});
+
+describe('telar-check finds the pieces that Choice replaces, deprecated in v0.15.0', () => {
+	it('lists where OneChoice and MultiChoice are imported and where an OptionGroup is drawn in rows, and none of its other kinds', async () => {
+		const telar = loadNames(join(import.meta.dirname, '..'));
+		const page = [
+			'<script>',
+			"\timport MultiChoice from 'telar/components/MultiChoice.svelte';",
+			"\timport OneChoice from 'telar/components/OneChoice.svelte';",
+			"\timport OptionGroup from 'telar/components/OptionGroup.svelte';",
+			'</script>',
+			'<OptionGroup kind="rows" label="Plan" {options} bind:value={plan} />',
+			'<OptionGroup kind="tiles" label="Letra" {options} bind:value={font} />',
+			''
+		].join('\n');
+		const why = 'is deprecated and removed in v0.16.0: use Choice';
+		expect(await found({ 'src/a.svelte': page }, { ...telar, internal: [] })).toEqual([`src/a.svelte:2 MultiChoice ${why}`, `src/a.svelte:3 OneChoice ${why}`, `src/a.svelte:6 OptionGroup.kind.rows ${why}`]);
+	});
+});
+
+describe('telar-check finds the floating button, removed in v0.15.0', () => {
+	it('lists each file that imports it or writes one of its classes, with its line', async () => {
+		const telar = loadNames(join(import.meta.dirname, '..'));
+		expect(
+			await found(
+				{
+					'src/list.svelte': "<script>\n\timport Fab from 'telar/components/Fab.svelte';\n</script>\n<Fab label=\"Crear\" icon=\"M0 0\" />\n",
+					'src/own.svelte': '<button class="t-btn t-fab">Crear</button>\n'
+				},
+				{ ...telar, internal: [] }
+			)
+		).toEqual([
+			'src/list.svelte:2 Fab is removed in v0.15.0: use TabScreen with actions: create lives in the header',
+			'src/own.svelte:1 t-fab is removed in v0.15.0: use TabScreen with actions: create lives in the header'
+		]);
+	});
+});
+
+describe('telar-check reads a deprecation with one replacement, with two or with none', () => {
+	const call = (name: string, replacement: string) => `\tdeprecated({ component: '${name}', name: '${name}', ${replacement}removedIn: '0.16.0' });\n`;
+	it('says each use with every replacement it has, or with none', async () => {
+		const root = product({
+			'check/removed.json': '{}',
+			'styles/deprecated.json': '{ "t-old": { "removedIn": "0.16.0" }, "t-tile": { "replacedBy": "One", "removedIn": "0.16.0" } }',
+			'tokens/deprecated.json': '{}',
+			'styles/pieces.json': '{}',
+			'dist/svelte/One/One.svelte': call('One', "replacement: 'Uno', "),
+			'dist/svelte/Two/Two.svelte': call('Two', "replacement: ['Uno', 'Dos'], "),
+			'dist/svelte/None/None.svelte': call('None', '')
+		});
+		const page = ['One', 'Two', 'None'].map((name) => `import ${name} from 'telar/components/${name}.svelte';\n`).join('') + '<p class="t-old t-tile"></p>\n';
+		expect(await found({ 'a.svelte': page }, loadNames(root))).toEqual([
+			'a.svelte:1 One is deprecated and removed in v0.16.0: use Uno',
+			'a.svelte:2 Two is deprecated and removed in v0.16.0: use Uno and Dos',
+			'a.svelte:3 None is deprecated and removed in v0.16.0',
+			'a.svelte:4 t-old is deprecated and removed in v0.16.0',
+			'a.svelte:4 t-tile is deprecated and removed in v0.16.0: use One'
+		]);
 	});
 });

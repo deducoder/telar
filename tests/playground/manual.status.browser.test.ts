@@ -138,9 +138,9 @@ describe('the manual shows every status with its symbol (TELAR-322)', () => {
 		}
 	}, 60000);
 
-	it('Iconography shows each status with its symbol, its name and its tone, in the color of that tone, and tells the five tones', async () => {
+	it('Statuses shows each status with its symbol, its name and its tone, in the color of that tone, and tells the five tones', async () => {
 		for (const theme of ['light', 'dark'] as const) {
-			const page = await openManual('foundations/iconography', { width: 390, height: 844, theme });
+			const page = await openManual('foundations/statuses', { width: 390, height: 844, theme });
 			try {
 				const read = (selector: string) =>
 					page.raw.$$eval(selector, (items) =>
@@ -158,9 +158,9 @@ describe('the manual shows every status with its symbol (TELAR-322)', () => {
 				const rows = await read(`${section} li[data-status]`);
 				expect(rows.map(({ status, tone, name, painted }) => ({ status, tone, name, painted }))).toEqual(ORDER.map((status) => ({ status, tone: STATUS_SYMBOLS[status].tone, name: NAMES[status], painted: true })));
 				for (const row of rows) expect(row.said, row.status).toContain(`tono ${row.tone}`);
-				const tones = await read(`${section} li[data-tone]:not([data-status])`);
+				const tones = await read('section[data-section="tones"] li[data-tone]');
 				expect(tones.map((one) => [one.tone, one.name, one.painted])).toEqual(['success', 'info', 'warning', 'danger', 'muted'].map((tone) => [tone, tone, true]));
-				const said = (await page.raw.textContent(section))!;
+				const said = (await page.raw.textContent('section[data-section="rules"]'))!;
 				expect(said).toMatch(/Si la pieza habla de algo que avanza o cambia, recibe status y el tono sale solo/);
 				expect(said).toMatch(/Si solo da un mensaje, recibe tone/);
 				expect(said).toMatch(/El círculo con «!» siempre es aviso; el error es el tache/);
@@ -179,8 +179,8 @@ describe('the manual shows every status with its symbol (TELAR-322)', () => {
 		expect(source('pages/foundations/accent-palette.svelte')).not.toContain('triángulo');
 	});
 
-	it('Iconography lists the eight symbols and says which are drawn with the same stroke', async () => {
-		const page = await openManual('foundations/iconography', { width: 1440, height: 900 });
+	it('Statuses lists the eight symbols and says which are drawn with the same stroke', async () => {
+		const page = await openManual('foundations/statuses', { width: 1440, height: 900 });
 		try {
 			const rows = await page.raw.$$eval('section[data-section="status-symbols"] li[data-status]', (items) =>
 				items.map((item) => ({ status: (item as HTMLElement).dataset.status, source: (item as HTMLElement).dataset.source, path: item.querySelector('svg > *')!.outerHTML }))
@@ -188,6 +188,16 @@ describe('the manual shows every status with its symbol (TELAR-322)', () => {
 			expect(rows.map((row) => row.status)).toEqual(ORDER);
 			for (const row of rows) expect(row.source, row.status).toBe(STATUS_SYMBOLS[row.status as Status].source);
 			expect(rows.filter((row) => row.source === 'drawn').map((row) => row.status)).toEqual(['running', 'waiting', 'paused']);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('Iconography no longer tells the statuses and links to their page', async () => {
+		const page = await openManual('foundations/iconography', { width: 390, height: 844 });
+		try {
+			expect(await page.raw.locator('main :is([data-status], li[data-tone], [data-section="status-symbols"])').count()).toBe(0);
+			expect(await page.raw.locator('main section[data-section="rules"] .see a[href*="doc=foundations/statuses"]').count()).toBe(1);
 		} finally {
 			await page.close();
 		}

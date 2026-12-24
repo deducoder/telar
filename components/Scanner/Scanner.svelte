@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../shared/hold.js';
+	import { deprecated } from '../shared/deprecated';
 	import { untrack, type Snippet } from 'svelte';
 	import Layer from '../Layer/Layer.svelte';
 	import { createDetector, type Detector } from './scanner-detect';
@@ -47,6 +48,8 @@
 		children,
 		closeHold
 	}: Props = $props();
+
+	deprecated({ component: 'Scanner', name: 'Scanner', removedIn: '0.16.0' });
 
 	const ICON = {
 		close: 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z',

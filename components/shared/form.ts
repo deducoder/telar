@@ -1,5 +1,5 @@
-/** Any field of the browser that belongs to a form. */
-type Control = HTMLInputElement | HTMLTextAreaElement;
+/** Any field of the browser that belongs to a form, or the button that stands for one. */
+type Control = HTMLInputElement | HTMLTextAreaElement | HTMLButtonElement;
 
 /** Tells a field that its form is being sent, before the product hears it, and that it was reset. The form is looked for at that moment, since the one of its `form` attribute can be drawn after the field. It gives how to stop. */
 export function onForm(field: Control | undefined, { sent, reset }: { sent: () => void; reset: () => void }): (() => void) | undefined {
@@ -55,4 +55,9 @@ const PRESSED = ['button', 'submit', 'reset', 'image'];
 export function isWriting(field: Control): boolean {
 	const at = (field.getRootNode() as Document | ShadowRoot).activeElement;
 	return at instanceof HTMLInputElement ? !PRESSED.includes(at.type) : at instanceof HTMLTextAreaElement || at instanceof HTMLSelectElement || (at instanceof HTMLElement && at.isContentEditable);
+}
+
+/** Whether a field is the first one that keeps its form from being sent. */
+export function firstWrong(field: Control): boolean {
+	return [...(field.form?.elements ?? [field])].find((one) => (one as HTMLInputElement).willValidate && !(one as HTMLInputElement).validity.valid) === field;
 }

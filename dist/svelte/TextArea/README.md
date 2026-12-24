@@ -31,4 +31,4 @@ Además acepta los atributos de `<textarea>`, menos `value`, `class`.
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/TextArea.svelte.test.ts` | que crezca y se encoja con su texto, su nombre, su ayuda y sus respuestas como en `Field`, y que con `invalid` lleve el borde de error, el mensaje debajo y lo diga a un lector de pantalla (jsdom) |
+| `tests/TextArea.svelte.test.ts` | que crezca y se encoja con su texto, que llame el `oninput` del producto, su nombre, su ayuda y sus respuestas como en `Field`, y que con `invalid` lleve el borde de error, el mensaje debajo y lo diga a un lector de pantalla (jsdom) |

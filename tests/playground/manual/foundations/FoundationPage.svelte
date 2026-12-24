@@ -27,6 +27,11 @@
 		margin: 0 0 8px;
 		font: 400 24px/32px var(--font-title);
 	}
+	/* A group inside a section, under its title; a page that sets its own h3 keeps it */
+	:global(:where(.foundation) h3) {
+		margin: 40px 0 8px;
+		font: 400 22px/28px var(--font-title);
+	}
 	.foundation :global(h2 + p) {
 		margin: 0 0 12px;
 		color: var(--text-muted);
@@ -108,6 +113,47 @@
 	/* A list of blocks or an example that follows a piece of its section stands apart from it; under its title it keeps the title's space */
 	.foundation :global(section > :not(h2, h3) + :is(ol.rules, ul.tiles, .telar)) {
 		margin-top: 12px;
+	}
+	/* A list of rows: what is drawn, and what is said of it */
+	.foundation :global(.meanings) {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.foundation :global(.meanings li) {
+		display: grid;
+		grid-template-columns: 72px minmax(0, 1fr);
+		gap: 12px;
+		padding: 12px 0;
+		border-bottom: 1px solid var(--line);
+	}
+	.foundation :global(.meanings .drawn) {
+		display: flex;
+		flex-wrap: wrap;
+		place-content: center;
+		gap: 4px;
+		padding: 8px;
+		border-radius: var(--radius-card);
+		background: var(--surface-alt);
+	}
+	.foundation :global(.meanings .said) {
+		display: grid;
+		gap: 4px;
+		align-content: center;
+		min-width: 0;
+		font: 400 14px/20px var(--font-text);
+	}
+	.foundation :global(.meanings .said b) {
+		font-weight: 500;
+	}
+	.foundation :global(.meanings .names) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 12px;
+	}
+	.foundation :global(.meanings .names),
+	.foundation :global(.meanings .note) {
+		color: var(--text-muted);
 	}
 	/* A rule is a short title and its whole explanation */
 	.foundation :global(ol.rules) {

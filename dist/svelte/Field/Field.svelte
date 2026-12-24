@@ -19,7 +19,7 @@
 	import { flushSync, untrack } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import '../shared/hold.js';
-	import { isWriting, onForm, onTry } from '../shared/form';
+	import { firstWrong, isWriting, onForm, onTry } from '../shared/form';
 	import { onLeft } from '../shared/leave';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 	import { decimalsIn, decimalsOf, follow, goesIn, lengthOf, readNumber, signOf, writeNumber, type Why } from './number';
@@ -259,12 +259,10 @@
 		if (!problem) return;
 		event.preventDefault();
 		if (writing && !tried) return;
-		if (firstWrong()) input?.focus();
+		if (firstWrong(input)) input.focus();
 		// The browser goes afterwards to the first field that did not stop its bubble, even if it comes later
-		setTimeout(() => firstWrong() && input?.focus());
+		setTimeout(() => input && firstWrong(input) && input.focus());
 	}
-
-	const firstWrong = () => !!input && [...(input.form?.elements ?? [input])].find((one) => (one as HTMLInputElement).willValidate && !(one as HTMLInputElement).validity.valid) === input;
 
 	/** Leaving the field writes the format of its number; what could not be read stays as it is, to be corrected. */
 	function leave() {
@@ -311,7 +309,10 @@
 				type={numeric || visible ? 'text' : type}
 				bind:this={input}
 				bind:value={() => shown, take}
-				oninputcapture={hear}
+				oninputcapture={(event) => {
+					hear(event);
+					rest.oninputcapture?.(event);
+				}}
 				onbeforeinput={(event) => {
 					ask(event);
 					rest.onbeforeinput?.(event);

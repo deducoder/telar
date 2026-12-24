@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 import PubHead from '../PubHead.svelte';
 
 let mounted: Record<string, unknown> | undefined;
@@ -59,5 +60,32 @@ describe('PubHead', () => {
 	it('makes the language a link when it has langHref', () => {
 		show({ langHref: '?lang' });
 		expect((head().firstElementChild as HTMLAnchorElement).getAttribute('href')).toBe('?lang');
+	});
+});
+
+describe('PubHead, deprecated', () => {
+	let warn: ReturnType<typeof vi.spyOn>;
+	beforeEach(() => {
+		forgetDeprecations();
+		warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	});
+	afterEach(() => {
+		warn.mockRestore();
+		mode.development = true;
+	});
+
+	it('warns once in development that it is removed in v0.16.0, and works the same', () => {
+		show();
+		unmount(mounted!);
+		document.body.innerHTML = '';
+		show();
+		expect(warn.mock.calls).toEqual([['PubHead: `PubHead` is deprecated; it is removed in v0.16.0.']]);
+		expect(head().firstElementChild!.getAttribute('aria-label')).toBe('Idioma');
+	});
+
+	it('does not warn in production', () => {
+		mode.development = false;
+		show();
+		expect(warn).not.toHaveBeenCalled();
 	});
 });

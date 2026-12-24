@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi, beforeEach } from 'vitest';
 import { mount, unmount, flushSync } from 'svelte';
 import qrcode from 'qrcode-generator';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 import CodeDisplay from '../CodeDisplay.svelte';
 
 let cmp: ReturnType<typeof mount> | undefined;
@@ -103,6 +104,18 @@ describe('CodeDisplay', () => {
 		expect(q('.t-qr path').getAttribute('d')).toBe(want.d);
 	});
 
+	it('keeps the QR of an ASCII value module by module, at every correction', () => {
+		const value = String.fromCharCode(...Array.from({ length: 95 }, (_, i) => 32 + i));
+		for (const level of ['L', 'M', 'Q', 'H'] as const) {
+			if (cmp) unmount(cmp);
+			document.body.innerHTML = '';
+			render({ value, qrCorrection: level });
+			const want = modules(value, level);
+			expect(q('.t-qr').getAttribute('viewBox'), level).toBe(want.viewBox);
+			expect(q('.t-qr path').getAttribute('d'), level).toBe(want.d);
+		}
+	});
+
 	it('shows the code and announces it letter by letter', () => {
 		render();
 		expect(q('.val').textContent).toBe('7F3K');
@@ -143,6 +156,27 @@ describe('CodeDisplay', () => {
 		await new Promise((r) => setTimeout(r));
 		expect(oncopy).not.toHaveBeenCalled();
 		expect(oncopyerror).toHaveBeenCalledWith('7F3K');
+	});
+
+	it('copies the code also when the browser does not give the clipboard, with the old command', async () => {
+		clipboard(async () => {
+			throw new Error('denied');
+		});
+		const taken: string[] = [];
+		Reflect.set(document, 'execCommand', (command: string) => {
+			if (command === 'copy') taken.push((document.activeElement as HTMLTextAreaElement).value);
+			return true;
+		});
+		const oncopy = vi.fn();
+		const oncopyerror = vi.fn();
+		render({ oncopy, oncopyerror });
+		q<HTMLButtonElement>('.t-code-v button').click();
+		await new Promise((r) => setTimeout(r));
+		Reflect.deleteProperty(document, 'execCommand');
+		expect(taken).toEqual(['7F3K']);
+		expect(oncopy).toHaveBeenCalledWith('7F3K');
+		expect(oncopyerror).not.toHaveBeenCalled();
+		expect(document.querySelector('textarea')).toBeNull();
 	});
 
 	it('has an accessible copy button', () => {
@@ -253,5 +287,38 @@ describe('CodeDisplay', () => {
 			expect(q('.t-code').classList.contains('is-paused')).toBe(true);
 			expect(q('.t-code-head > p').textContent).toBe('En pausa · 4 de 10');
 		});
+	});
+});
+
+describe('CodeDisplay, deprecated', () => {
+	let warn: ReturnType<typeof vi.spyOn>;
+	beforeEach(() => {
+		forgetDeprecations();
+		warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	});
+	afterEach(() => {
+		warn.mockRestore();
+		mode.development = true;
+	});
+
+	it('warns once in development that it is removed in v0.16.0, and works the same', () => {
+		render();
+		unmount(cmp!);
+		render();
+		expect(warn.mock.calls).toEqual([['CodeDisplay: `CodeDisplay` is deprecated, use `QrCode` and `CopyButton`; it is removed in v0.16.0.']]);
+		expect(q('.t-qrtile > svg.t-qr')).not.toBeNull();
+		expect(q('.t-code-v > .val').textContent).toBe('7F3K');
+	});
+
+	it('does not warn in production', () => {
+		mode.development = false;
+		render();
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it('warns only about itself as a reward card, though it draws the box of StampCard', () => {
+		render({ title: 'Tu tarjeta', stamps: { total: 10, earned: 4, label: '4 de 10 sellos' } });
+		expect(warn.mock.calls.map(([text]) => String(text).split(':')[0])).toEqual(['CodeDisplay']);
+		expect(q('.t-code--card h3').textContent).toBe('Tu tarjeta');
 	});
 });

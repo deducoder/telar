@@ -1,2 +1,10 @@
-/** What a person can reach with the keyboard: the controls and the elements that ask for a tab stop. */
-export const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const CONTROLS = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]';
+/** What a person can reach with the keyboard inside a layer, in its order: the controls and the elements that ask for a tab stop, but not what is taken from Tab, inert or hidden from a screen reader. */
+export function focusable(layer) {
+    return Array.from(layer.querySelectorAll(CONTROLS)).filter((one) => {
+        if (one.getAttribute('tabindex') === '-1')
+            return false;
+        const off = one.closest('[inert], [aria-hidden="true"]');
+        return !off || off === layer || !layer.contains(off);
+    });
+}

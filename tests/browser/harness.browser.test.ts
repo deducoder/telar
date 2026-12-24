@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { basename, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, inject, it } from 'vitest';
-import { closeHarness, currentEngine, nativeTouch, openFixture, serverCacheDir } from './harness';
+import { closeHarness, currentEngine, nativeTouch, openFixture, openManual, serverCacheDir } from './harness';
 import { startHarnessServer } from './server';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
@@ -156,11 +156,11 @@ describe('the engines of the harness', () => {
 
 describe('the families of a page the harness hands over', () => {
 	it('have arrived and been heard by the pieces that measure their own text', async () => {
-		// The Fab folds by its own width, which it hears from a ResizeObserver: that runs in the frame that draws the new face,
-		// after `document.fonts.ready`
-		const page = await openFixture('FabFixture');
+		// A Field gives its input the room of its unit by the width of that text, which it hears from a ResizeObserver: that runs
+		// in the frame that draws the new face, after `document.fonts.ready`
+		const page = await openFixture('FieldFixture');
 		try {
-			// The files of the families are held back until the button has measured itself with the fallback face
+			// The files of the families are held back until the field has measured its unit with the fallback face
 			let release = () => {};
 			const held = new Promise<void>((resolve) => (release = resolve));
 			await page.raw.route(/fonts\.gstatic\.com/, async (route) => {
@@ -171,19 +171,19 @@ describe('the families of a page the harness hands over', () => {
 			await page.raw.waitForSelector('html[data-ready="1"]');
 			const measure = () =>
 				page.evaluate(() => {
-					const fab = document.querySelector<HTMLElement>('.t-fab')!;
-					return { width: fab.offsetWidth, fold: fab.style.getPropertyValue('--t-fold') };
+					const unit = document.querySelector<HTMLElement>('#transfer .suf')!;
+					return { width: unit.offsetWidth, room: unit.parentElement!.style.getPropertyValue('--suf') };
 				});
 			await page.raw.waitForFunction(() => {
-				const fab = document.querySelector<HTMLElement>('.t-fab')!;
-				return document.fonts.status === 'loading' && fab.style.getPropertyValue('--t-fold') === `${fab.offsetWidth - 73}px`;
+				const unit = document.querySelector<HTMLElement>('#transfer .suf')!;
+				return document.fonts.status === 'loading' && unit.parentElement!.style.getPropertyValue('--suf') === `${unit.offsetWidth}px`;
 			});
 			const fallback = await measure();
 			release();
 			await page.fontsDrawn();
 			const drawn = await measure();
 			expect(drawn.width).not.toBe(fallback.width);
-			expect(drawn.fold).toBe(`${drawn.width - 73}px`);
+			expect(drawn.room).toBe(`${drawn.width}px`);
 		} finally {
 			await page.close();
 		}
@@ -263,6 +263,28 @@ describe('the keyboard the harness simulates', () => {
 			}
 		});
 	}
+});
+
+describe('the files the harness serves', () => {
+	it('come whole and are not kept by the browser, the second time a page is opened too', async () => {
+		const page = await openManual('components/buttons');
+		try {
+			const answers: { path: string; status: number; cache?: string }[] = [];
+			page.raw.on('response', (response) => {
+				const { origin, pathname } = new URL(response.url());
+				if (origin === new URL(inject('harnessUrl')).origin) answers.push({ path: pathname, status: response.status(), cache: response.headers()['cache-control'] });
+			});
+			const address = page.raw.url();
+			for (let time = 0; time < 2; time++) {
+				await page.raw.goto(address);
+				await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached' });
+			}
+			expect(answers.length).toBeGreaterThan(50);
+			expect(answers.filter((one) => one.status !== 200 || one.cache !== 'no-store').slice(0, 5)).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
 });
 
 describe('the vite cache of the harness', () => {

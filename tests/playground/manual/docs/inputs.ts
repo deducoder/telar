@@ -32,7 +32,7 @@ export const docs: Docs = {
 				{ type: 'demo', id: "range-field-overlap", piece: "RangeField", caption: "Dos turnos que se enciman: el producto marca el segundo." },
 				{ type: 'text', text: "Si el rango se puede quitar, «Quitar» va en la línea de su etiqueta, a la derecha (<code>t-label-row</code>): es una terciaria de 36, centrada con la etiqueta, y su caja, la de su fondo al presionar, termina en el borde del campo. La línea mide lo mismo que sin ella y el campo baja 4, así el fondo nunca lo toca. En pantalla dice solo «Quitar», porque la etiqueta ya dice qué quita; el lector de pantalla oye también la etiqueta (<code>aria-label=\"Quitar turno de la mañana\"</code>)." },
 				{ type: 'demo', id: "range-field-remove", piece: "RangeField", caption: "Dos turnos que se pueden quitar." },
-				{ type: 'rules', items: ["El producto elige el tipo de dato y el ícono; <code>RangeField</code> no cambia.", "En un teléfono de 320 de ancho, el rango de fechas o de horas va sin ícono: con él la fecha no cabe.", "Una fecha sola no necesita componente: es el campo de Telar con tipo fecha y su ícono. No hay DateField.", "<code>RangeField</code> solo marca un fin antes del inicio. Si el producto necesita otra regla, como un fin estrictamente después del inicio, la valida él y la marca con <code>invalid</code>."] },
+				{ type: 'rules', items: ["El producto elige el tipo de dato y el ícono; <code>RangeField</code> no cambia.", "En un teléfono de 320 de ancho, el rango de fechas o de horas va sin ícono: con él la fecha no cabe.", "Un solo día se pide con <code>DatePicker</code>, que tiene su propia página. No hay DateField.", "<code>RangeField</code> solo marca un fin antes del inicio. Si el producto necesita otra regla, como un fin estrictamente después del inicio, la valida él y la marca con <code>invalid</code>."] },
 			]
 		},
 		{
@@ -47,6 +47,7 @@ export const docs: Docs = {
 				{ type: 'text', text: "Sin filas, la lista muestra sus encabezados, una fila en blanco lista para escribir, que se puede quitar, y debajo el botón de agregar." },
 				{ type: 'demo', id: "editable-list-empty", piece: "EditableList", caption: "Sin filas." },
 				{ type: 'text', text: "Los nombres en un segundo idioma van en su propia lista (<code>SecondLanguageList</code>): un campo por fila de la lista principal, en su orden, con el nombre principal de ejemplo mientras está vacío. Sigue a la principal cuando agrega, quita o mueve una fila, y lo escrito se queda con su fila. No tiene agregar, quitar ni mover. Con <code>name</code> sus nombres viajan con el mismo formulario, también sin JavaScript. El selector de idioma lo pone el producto." },
+				{ type: 'text', text: "<code>SecondLanguageList</code> se quita en la v0.16.0: usa <code>Field</code>, que tiene su página. Mientras tanto funciona igual." },
 				{ type: 'demo', id: "editable-list-second-language", piece: "EditableList", caption: "Los tamaños y sus nombres en inglés." },
 				{ type: 'rules', items: ["Nunca solo encabezados sobre nada, ni solo el botón de agregar, cuando no hay filas."] },
 			]

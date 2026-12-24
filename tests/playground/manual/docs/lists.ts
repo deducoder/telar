@@ -10,6 +10,7 @@ export const docs: Docs = {
 			title: "Row",
 			blocks: [
 				{ type: 'text', text: "Una cosa de una lista: imagen opcional, nombre, detalle y una acción o un chevron al final. Todo en la letra de interfaz." },
+				{ type: 'text', text: "La fila que vende (<code>t-row--sell</code>) se quita en la v0.16.0. Mientras tanto se ve igual." },
 				{ type: 'demo', id: "row", piece: "Row" },
 				{ type: 'text', text: "Varias filas o tarjetas seguidas van en una pila (<code>t-stack</code>): una debajo de otra, a 8 entre ellas y al ancho de la columna. La pila no trae margen: el cuerpo de la pantalla o la sección la separa de los demás bloques como a cualquier otro." },
 				{ type: 'text', text: "Cuando el detalle puede ser largo y todas las filas deben medir lo mismo, la fila lleva <code>t-row--fixed</code>: su segunda línea se queda en una sola y termina en puntos suspensivos. Vale igual en la fila que abre (<code>t-row--open</code>)." },
@@ -34,7 +35,7 @@ export const docs: Docs = {
 				{ type: 'text', text: "Cómo se arma una pantalla de ajustes o de datos." },
 				{ type: 'text', text: "Dos bordes, siempre los mismos: las cajas (campo, grupo, fila) y los títulos van en el margen; el texto dentro de cualquier caja va a 16. Las líneas punteadas marcan esos dos bordes." },
 				{ type: 'demo', id: "sections-and-groups", piece: "DescriptionList" },
-				{ type: 'rules', items: ["El título de una sección va siempre fuera de la caja, en el margen, y nunca dentro de un grupo. Es la misma pieza que Section head.", "Los campos no van dentro de un grupo: cada uno ya es una caja. Se separan 16 entre sí.", "Un grupo junta líneas sin relleno propio: ajustes con switch, lista de datos, filas que navegan. Tiene 8 de margen y cada línea 8 más, así el texto queda a 16, como en un campo o una fila.", "Saltos de 10 Layout: 16 del título a su contenido, 16 entre piezas, 40 entre secciones (48 tablet, 64 desktop)."] },
+				{ type: 'rules', items: ["El título de una sección va siempre fuera de la caja, en el margen, y nunca dentro de un grupo. Es la misma pieza que Section head.", "Los campos no van dentro de un grupo: cada uno ya es una caja. Se separan 16 entre sí. Solo los que abre una opción de <code>Choice</code> van dentro del suyo, debajo de su fila.", "Un grupo junta líneas sin relleno propio: ajustes con switch, lista de datos, filas que navegan. Tiene 8 de margen y cada línea 8 más, así el texto queda a 16, como en un campo o una fila.", "Saltos de 10 Layout: 16 del título a su contenido, 16 entre piezas, 40 entre secciones (48 tablet, 64 desktop)."] },
 			]
 		},
 		{
@@ -55,13 +56,14 @@ export const docs: Docs = {
 			title: "Fields and cards",
 			blocks: [
 				{ type: 'text', text: "Un campo ya es una caja. Se meten en otra solo para separarlos de lo demás, nunca para adornar." },
+				{ type: 'text', text: "<code>t-card--compact</code> se quita en la v0.16.0: usa <code>Card</code>, que tiene su página. Mientras tanto se ve igual." },
 				{ type: 'demo', id: "fields-and-cards-part", piece: "Card", caption: "Una parte de la página que pide escribir: sus campos van en una tarjeta con esa parte." },
 				{ type: 'demo', id: "fields-and-cards-repeat", piece: "Card", caption: "Un conjunto de campos que se repite: cada uno en su tarjeta compacta, con el título dentro." },
 				{ type: 'rules', items: [
-					"Una caja lleva campos solo si los separa de otra cosa que está en la misma pantalla u hoja. La única caja que lleva campos es <code>Card</code>; un grupo nunca.",
+					"Una caja lleva campos solo si los separa de otra cosa que está en la misma pantalla u hoja. La única caja que lleva campos es <code>Card</code>; un grupo solo lleva los que abre una opción de <code>Choice</code>, debajo de su fila.",
 					"Cuando una hoja o una pantalla es el formulario, sus campos van sueltos.",
 					"Cuando una parte de una página pide escribir, sus campos van en una tarjeta con esa parte.",
-					"Cuando un conjunto de dos o más campos se repite, o puede repetirse porque se agregan más, cada conjunto va en su propia tarjeta compacta (<code>t-card--compact</code>) con el título dentro, también cuando hay uno solo.",
+					"Cuando un conjunto de dos o más campos se repite, o puede repetirse porque se agregan más, cada conjunto va en su propia tarjeta compacta (<code>t-card--compact</code>) con el título dentro, también cuando hay uno solo. La clase se quita en la v0.16.0: en su lugar va <code>Card</code>, con el título en su cabecera y los campos en su contenido.",
 					"Cuando un conjunto de dos o más campos no puede repetirse y no hay nada de qué separarlo, sus campos van sueltos.",
 					"Cuando cada repetición tiene un solo campo, los campos van sueltos.",
 					"Cuando un switch muestra un campo, el campo va suelto debajo del grupo del switch.",
@@ -127,6 +129,7 @@ export const docs: Docs = {
 			title: "Removed place",
 			blocks: [
 				{ type: 'text', text: "Lo que se quita de una lista o de una cuadrícula deja su lugar, del mismo tamaño y forma, con lo quitado atenuado y Deshacer, para que la persona vea qué quitó y lo regrese ahí mismo. Con <code>RemovedPlace</code>." },
+				{ type: 'text', text: "El lugar de una tarjeta (<code>shape=\"card\"</code> de <code>RemovedPlace</code>) se quita en la v0.16.0; el de una fila y el de una línea se quedan. Mientras tanto funciona igual." },
 				{ type: 'demo', id: "removed-place", piece: "RemovedPlace", caption: "Quita una fila o una tarjeta desde su menú: queda su lugar con Deshacer 8 s, o hasta que quitas otra de su lista o sales de la pantalla; entonces lo que sigue se desliza a su lugar." },
 				{ type: 'rules', items: ["Lo que se quita de una lista o de una cuadrícula deja su lugar con Deshacer (<code>RemovedPlace</code>), nunca un aviso con acción: el lugar se cierra solo a los 8 s, con el tiempo detenido mientras el dedo o el foco están en la lista, y también cuando se quita otra cosa o se sale de la pantalla.", "Hay un lugar a la vez en cada lista, el de lo último que se quitó: quitar otra cosa de la lista cierra el anterior, y lo demás se reacomoda llevando consigo el lugar nuevo.", "El lugar conserva la estructura de lo quitado, sea fila o tarjeta: solo cambian el relleno, que se va, y la línea, que se vuelve punteada; todo lo quitado queda atenuado, también la foto, sin ocultar nada.", "Deshacer es una terciaria chica con su caja en el borde del contenido; en una tarjeta, centrada sobre la foto. El lector de pantalla oye «Deshacer quitar» con el nombre de lo quitado.", "Lo que se quita deslizando ya confirma con su gesto, sin preguntar, y también deja su lugar con Deshacer; lo que cambia sin irse, como un interruptor, se regresa con su mismo control."] },
 			]
@@ -138,7 +141,7 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "La sección abre con su título y, si hace falta, una acción de texto a la derecha." },
 				{ type: 'demo', id: "section-head", piece: "SectionHead" },
-				{ type: 'rules', items: ["El título va en <code>h3</code> cuando abre una parte de la página (28/36) y en <code>h4</code> cuando la cabecera está dentro de una sección (20/28, como el título de <code>t-section</code>). Lo de la derecha queda centrado con el título en los dos."] },
+				{ type: 'rules', items: ["El título va en <code>h3</code> cuando abre una parte de la página (28/36) y en <code>h4</code> cuando la cabecera está dentro de una sección (18/26, como el título de <code>t-section</code>). Lo de la derecha queda centrado con el título en los dos."] },
 			]
 		},
 		{
@@ -151,5 +154,5 @@ export const docs: Docs = {
 			]
 		},
 	],
-	rules: ["Voz o interfaz (07 Typography): el título de una sección o de un grupo va en la letra de títulos. Todo lo que va dentro de la lista, también el nombre de cada elemento, va en la de interfaz: se escanea, no se lee.", "Una fila es nivel 1: no lleva sombra aunque se toque (06 Elevation).", "Toda la fila es el área de toque cuando lleva a otra pantalla; si tiene una acción propia, la acción es un botón de icono plain.", "El chevron solo aparece cuando la fila navega.", "Nunca «Editar» como valor de una fila: la flecha ya dice que se abre.", "Una lista de más de siete elementos parecidos usa filas; menos de siete ajustes, un grupo.", "El asa de ordenar también responde al teclado: flechas arriba y abajo.", "Con un solo elemento no hay asa ni ayuda de arrastre: la fila alinea su texto a 16 como cualquier fila (<code>.d-sort .it.no-grip</code>). Al llegar el segundo, aparecen a la vez las asas de todas las filas y la ayuda."]
+	rules: ["Voz o interfaz (07 Typography): el título de una sección o de un grupo va en la letra de interfaz, en 500. Todo lo que va dentro de la lista, también el nombre de cada elemento, va en la de interfaz: se escanea, no se lee.", "Una fila es nivel 1: no lleva sombra aunque se toque (06 Elevation).", "Toda la fila es el área de toque cuando lleva a otra pantalla; si tiene una acción propia, la acción es un botón de icono plain.", "El chevron solo aparece cuando la fila navega.", "Nunca «Editar» como valor de una fila: la flecha ya dice que se abre.", "Una lista de más de siete elementos parecidos usa filas; menos de siete ajustes, un grupo.", "El asa de ordenar también responde al teclado: flechas arriba y abajo.", "Con un solo elemento no hay asa ni ayuda de arrastre: la fila alinea su texto a 16 como cualquier fila (<code>.d-sort .it.no-grip</code>). Al llegar el segundo, aparecen a la vez las asas de todas las filas y la ayuda."]
 };

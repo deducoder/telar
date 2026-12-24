@@ -1,5 +1,5 @@
-/** Any field of the browser that belongs to a form. */
-type Control = HTMLInputElement | HTMLTextAreaElement;
+/** Any field of the browser that belongs to a form, or the button that stands for one. */
+type Control = HTMLInputElement | HTMLTextAreaElement | HTMLButtonElement;
 /** Tells a field that its form is being sent, before the product hears it, and that it was reset. The form is looked for at that moment, since the one of its `form` attribute can be drawn after the field. It gives how to stop. */
 export declare function onForm(field: Control | undefined, { sent, reset }: {
     sent: () => void;
@@ -12,4 +12,6 @@ export declare function onTry(field: Control, tell: () => void): {
 };
 /** Whether the focus is where a person writes or chooses, in the page of a field. */
 export declare function isWriting(field: Control): boolean;
+/** Whether a field is the first one that keeps its form from being sent. */
+export declare function firstWrong(field: Control): boolean;
 export {};

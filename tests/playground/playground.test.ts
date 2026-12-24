@@ -333,11 +333,11 @@ describe('the pieces of the playground, with every state named', () => {
 
 	it('has a gallery for every piece drawn so far', () => {
 		const drawn = [
-			'Switch', 'CheckRadio', 'Choice', 'Button', 'IconButton', 'Pill', 'Field',
-			'Icon', 'Link', 'Badge', 'Skeleton', 'Meter', 'Steps', 'Empty', 'Notice',
+			'Switch', 'CheckRadio', 'Checkbox', 'Choice', 'ChoiceRow', 'Button', 'CopyButton', 'IconButton', 'Pill', 'Field',
+			'Icon', 'Link', 'Badge', 'Skeleton', 'Meter', 'Progress', 'Steps', 'Breadcrumbs', 'Pagination', 'Empty', 'Notice',
 			'Card', 'CardAct', 'CardSell', 'Row', 'RowSell', 'GroupLine', 'DescriptionList', 'LineItems', 'SectionHead', 'PageHead', 'Footer', 'Place', 'DetailPrice', 'PageDots',
-			'TextArea', 'PasswordField', 'Stepper', 'NumberPair', 'RangeField', 'CodeInput', 'CodeDisplay', 'MultiChoice', 'OneChoice', 'OptionGroup', 'Days', 'Upload', 'Disclosure',
-			'Identity', 'LazyImage', 'TimeLeft', 'Tracker', 'WalletButton', 'PubHead', 'ScrollBack', 'Fab', 'TabBar', 'LinkSelector', 'SummaryBar', 'WeekView',
+			'TextArea', 'PasswordField', 'Stepper', 'NumberPair', 'DatePicker', 'RangeField', 'CodeInput', 'CodeDisplay', 'QrCode', 'MultiChoice', 'OneChoice', 'OptionGroup', 'Days', 'Upload', 'Disclosure',
+			'Identity', 'LazyImage', 'TimeLeft', 'Tracker', 'WalletButton', 'PubHead', 'ScrollBack', 'TabBar', 'Tabs', 'LinkSelector', 'SummaryBar', 'WeekView',
 			'Tooltip', 'Toast', 'Dialog', 'Menu', 'ActionSheet', 'Sheet',
 			'Sortable', 'SortableLinks', 'EditableList', 'SwipeRemove', 'OptionalList', 'FlowScreen', 'Scanner', 'SidePanel', 'OnThisPage', 'CommandPalette'
 		];

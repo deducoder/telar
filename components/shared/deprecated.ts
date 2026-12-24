@@ -1,10 +1,10 @@
-/** A public name that was renamed and keeps working for one version: what the warning tells the product. */
+/** A public name that leaves and keeps working for one version: what the warning tells the product. */
 export interface Deprecation {
 	component: string;
 	/** The prop that is deprecated. */
 	name: string;
-	/** What to use instead. */
-	replacement: string;
+	/** What to use instead, one name or several used together. Without it, nothing replaces what leaves. */
+	replacement?: string | string[];
 	/** A word more than the name of the replacement, when the change needs it: `create lives in the header`. */
 	note?: string;
 	/** The version that removes it, `0.10.0`: the next one after the version that deprecates it. */
@@ -22,8 +22,17 @@ export function deprecated({ component, name, replacement, note, removedIn }: De
 	const key = `${component}.${name}`;
 	if (told.has(key)) return;
 	told.add(key);
-	console.warn(`${component}: \`${name}\` is deprecated, use \`${replacement}\`${note ? `: ${note}` : ''}; it is removed in v${removedIn}.`);
+	const use = [replacement ?? []].flat().map((one) => `\`${one}\``).join(' and ');
+	console.warn(`${component}: \`${name}\` is deprecated${use ? `, use ${use}` : ''}${note ? `: ${note}` : ''}; it is removed in v${removedIn}.`);
 }
 
-/** Lets a prop warn again: for the tests, which share one page. */
+/** Warns, once and only in development, that a component was given something it cannot use: `Card: …`. */
+export function warnOnce(component: string, what: string): void {
+	const text = `${component}: ${what}`;
+	if (!mode.development || told.has(text)) return;
+	told.add(text);
+	console.warn(text);
+}
+
+/** Lets everything warn again: for the tests, which share one page. */
 export const forgetDeprecations = (): void => told.clear();

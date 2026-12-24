@@ -2,7 +2,7 @@
 	import type { Component } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import CodeBlock from '../../../../components/CodeBlock/CodeBlock.svelte';
-	import { copyText } from '../../../../components/CodeBlock/clipboard';
+	import { copyText } from '../../../../components/shared/clipboard';
 	import { exampleOfDemo, htmlOf } from '../code';
 	import { stayInPlace } from '../place';
 	import { icons } from '../../icons';
@@ -64,12 +64,16 @@
 	});
 </script>
 
+{#snippet note()}<span class="t-help" data-caption>{caption}</span>{/snippet}
+
 <div class="demo" id="demo-{id}" data-demo={id}>
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (it only keeps the links of the example from leaving the page; the keys of a link reach it as a click) -->
 	<div class="stage" class:screen={screen !== undefined} class:flush style:height={screen === undefined ? undefined : `${screen}px`} data-stage bind:this={stage} onclick={stayInPlace}>
 		{#key turn}<Demo />{/key}
-		{#if caption}<span class="t-help" data-caption>{caption}</span>{/if}
+		{#if caption && screen === undefined}{@render note()}{/if}
 	</div>
+	<!-- A drawn screen cuts and covers what is in it: its caption goes under it -->
+	{#if caption && screen !== undefined}{@render note()}{/if}
 	<div class="bar" data-bar bind:this={bar}>
 		<button type="button" class="t-btn t-btn--text t-btn--small" aria-expanded={open} aria-controls="{uid}-code" onclick={() => (open = !open)}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={open ? CHEVRON_UP : CHEVRON_DOWN} /></svg>
@@ -134,6 +138,16 @@
 		width: auto;
 		align-self: stretch;
 	}
+	/* A screen keeps itself centred on a wide page, and that margin would draw it at the width of its content here */
+	/* It is also as tall as its box, not as the window */
+	.stage.screen > :global(.t-screen) {
+		margin: 0;
+		min-height: 100%;
+	}
+	/* The screen of a bottom action has no width of its own to show: it takes the whole box, however wide */
+	.stage :global(.t-screen:has(> .t-actionbar)) {
+		max-width: none;
+	}
 	/* Centred while it fits; wider than its box, it starts at its left edge so a slide reaches all of it.
 	   The veil and the panel of an open layer are not part of that row: they take their own size, as in a product */
 	.stage > :global(:not(:where(.t-veil, [aria-modal='true']))) {
@@ -156,7 +170,9 @@
 		border-radius: 0;
 		box-shadow: none;
 	}
-	.stage.flush > [data-caption] {
+	/* A strip from edge to edge at the foot of what reaches the edges: a frame the example draws itself, or a drawn screen */
+	.stage.flush > [data-caption],
+	.demo > [data-caption] {
 		max-width: none;
 		align-self: stretch;
 		padding: 12px 16px;

@@ -94,6 +94,15 @@ describe('PasswordField', () => {
 		expect(input().classList.contains('is-error')).toBe(true);
 	});
 
+	it('is described by its error first and then by what the product gives', () => {
+		render({ error: 'Too short', 'aria-describedby': 'rules' });
+		expect(input().getAttribute('aria-describedby')).toBe('rules');
+		input().focus();
+		input().blur();
+		flushSync();
+		expect(input().getAttribute('aria-describedby')).toBe(`${help()!.id} rules`);
+	});
+
 	it('shows the error when the product submits', () => {
 		const s = render({ error: 'Too short' });
 		expect(help()).toBeNull();

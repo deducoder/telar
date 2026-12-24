@@ -6,6 +6,7 @@
 <script lang="ts">
 	import { untrack, type Component, type Snippet } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
+	import type { Breadcrumb } from '../../../components/Breadcrumbs/Breadcrumbs.svelte';
 	import HoldMenu from '../../../components/HoldMenu/HoldMenu.svelte';
 	import OnThisPage, { type PageSection } from '../../../components/OnThisPage/OnThisPage.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
@@ -25,8 +26,8 @@
 		version: string;
 		/** The page that is open; none when the address names a page that does not exist. */
 		current?: ManualPage;
-		/** `toc` draws the bar of "En esta página" where the page wants it (under its title), with the crumbs of the page; on a wide screen it goes beside the rail. */
-		children: Snippet<[mode: 'light' | 'dark', view: 'light' | 'dark' | undefined, toc: Snippet<[where?: string]>]>;
+		/** `toc` draws the bar of "En esta página" where the page wants it (under its title), with the levels of the page; on a wide screen it goes beside the rail. */
+		children: Snippet<[mode: 'light' | 'dark', view: 'light' | 'dark' | undefined, toc: Snippet<[breadcrumbs?: Breadcrumb[]]>]>;
 	}
 
 	let { version, current, children }: Props = $props();
@@ -88,10 +89,10 @@
 	<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>
 {/snippet}
 
-<!-- The bar of the sections goes in the column of the page at every size and only says where the page is: it opens nothing, and the rail is where a section is chosen. Once the title of the page has gone, it says its crumbs -->
-{#snippet tocRow(where?: string)}
+<!-- The bar of the sections goes in the column of the page at every size and only says where the page is: the rail is where a section is chosen. Once the title of the page has gone, it says its crumbs, which lead to its group -->
+{#snippet tocRow(breadcrumbs?: Breadcrumb[])}
 	{#if sections.length}
-		<div class="tocrow"><OnThisPage {sections} label="En esta página" closeLabel="Cerrar" progress {where} title={PAGE_TITLE} {position} /></div>
+		<div class="tocrow"><OnThisPage {sections} label="En esta página" closeLabel="Cerrar" progress {breadcrumbs} breadcrumbsLabel="Dónde estás" title={PAGE_TITLE} {position} /></div>
 	{/if}
 {/snippet}
 

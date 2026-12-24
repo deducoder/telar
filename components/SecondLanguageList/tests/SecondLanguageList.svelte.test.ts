@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { mount, unmount, flushSync } from 'svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 import SecondLanguageList from '../SecondLanguageList.svelte';
 
 let cmp: ReturnType<typeof mount> | undefined;
@@ -127,5 +128,32 @@ describe('a row of a list in a second language with an error', () => {
 	it('says only why without errorLine', () => {
 		render({ errors: { a: 'falta el nombre' } });
 		expect(document.querySelector('.t-help--error')!.textContent).toBe('falta el nombre');
+	});
+});
+
+describe('SecondLanguageList, deprecated', () => {
+	let warn: ReturnType<typeof vi.spyOn>;
+	beforeEach(() => {
+		forgetDeprecations();
+		warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	});
+	afterEach(() => {
+		warn.mockRestore();
+		mode.development = true;
+	});
+
+	it('warns once in development that it is removed in v0.16.0, and works the same', () => {
+		render();
+		unmount(cmp!);
+		document.body.innerHTML = '';
+		render();
+		expect(warn.mock.calls).toEqual([['SecondLanguageList: `SecondLanguageList` is deprecated, use `Field`; it is removed in v0.16.0.']]);
+		expect(fields()).toHaveLength(3);
+	});
+
+	it('does not warn in production', () => {
+		mode.development = false;
+		render();
+		expect(warn).not.toHaveBeenCalled();
 	});
 });

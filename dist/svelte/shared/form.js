@@ -58,3 +58,7 @@ export function isWriting(field) {
     const at = field.getRootNode().activeElement;
     return at instanceof HTMLInputElement ? !PRESSED.includes(at.type) : at instanceof HTMLTextAreaElement || at instanceof HTMLSelectElement || (at instanceof HTMLElement && at.isContentEditable);
 }
+/** Whether a field is the first one that keeps its form from being sent. */
+export function firstWrong(field) {
+    return [...(field.form?.elements ?? [field])].find((one) => one.willValidate && !one.validity.valid) === field;
+}
