@@ -48,7 +48,7 @@
 	}
 
 	/** What a place shows: a symbol, the detail of a step or the text of the line of compact. Another `key` is another thing to show. */
-	type Shown = { key: string; status?: Status; turns?: boolean; text?: string; word?: string; stops?: boolean };
+	type Shown = { key: string; status?: Status; turns?: boolean; text?: string; word?: string };
 	/** One of them drawn. While a place changes it holds two: the one that leaves and the one that arrives after it. `seen` is how much of one
 	 * was seen when it had to leave before it finished coming in. */
 	type Face = Shown & { id: number; goes?: 'leaving' | 'arriving'; seen?: number };
@@ -66,8 +66,8 @@
 		});
 		if (layout === 'horizontal') return steps.map((step) => (STOPS.includes(step.status) ? symbolOf(step, false) : undefined));
 		const { name: text, status } = steps[named];
-		const stops = STOPS.includes(status);
-		return [symbolOf(steps[named], true), { key: `${named} ${text} ${stops ? words[status] : ''}`, text, word: words[status], stops }];
+		const word = STOPS.includes(status) ? words[status] : undefined;
+		return [symbolOf(steps[named], true), { key: `${named} ${text} ${word ?? ''}`, text, word }];
 	});
 
 	let ids = 0;
@@ -164,13 +164,14 @@
 {#if steps.length && layout === 'compact'}
 	{@const { status } = steps[named]}
 	<div class="t-steps-box" bind:this={box}>
-		<div class={['t-steps-line', `t-step--${tone(status)}`]}>
+		<!-- For the eye only: the list under it says the same to a screen reader, with every step and the one it is at -->
+		<div class={['t-steps-line', `t-step--${tone(status)}`]} aria-hidden="true">
 			{@render symbols(places[0])}
 			<span class="t-steps-now">
 				<!-- Room for the longest text it can say, so the piece is as tall in every step -->
 				{#each steps as step, i (i)}{#each STOPS as stop (stop)}<span class="t-steps-room" data-name={step.name} data-word={words[stop]}>{' '}</span>{/each}{/each}
-				{#each places[1] as { id, goes, text, word, stops, seen } (id)}
-					<span class={[goes && `is-${goes}`, seen && 'is-cut']} style:--t-seen={seen} data-face={id} aria-hidden={goes === 'leaving' || undefined}><b>{text}<span class="t-vh">,{#if !stops}{' '}{word}{/if}</span></b>{#if stops}{' '}<em>{word}</em>{/if}</span>
+				{#each places[1] as { id, goes, text, word, seen } (id)}
+					<span class={[goes && `is-${goes}`, seen && 'is-cut']} style:--t-seen={seen} data-face={id}><b>{text}</b>{#if word}{' '}<em>{word}</em>{/if}</span>
 				{/each}
 			</span>
 			{#if steps.length > 1}

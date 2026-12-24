@@ -941,7 +941,7 @@ En qué paso va un proceso que avanza solo. El producto elige el `status` de cad
 
 Un paso en `failed`, `attention` o `paused` detiene el proceso: solo ese conserva su color y los demás van en gris, los que faltan con el símbolo de pausa. El rojo es solo de lo que falló. Un aviso que nada más informa no detiene: el paso sigue en `running` y el aviso va en su `detail`.
 
-`layout` lo dibuja en `vertical`, con el detalle de cada paso, o en `horizontal`: una barra con los nombres abajo, para nombres cortos, donde solo el paso que detuvo el proceso lleva símbolo. Ahí un solo paso se dibuja en vertical. En `compact`, para una pantalla que no es la del proceso, es una caja con la barra y su propia línea de texto: el paso actual, qué lo detuvo y cuántos son.
+`layout` lo dibuja en `vertical`, con el detalle de cada paso, o en `horizontal`: una barra con los nombres abajo, para nombres cortos, donde solo el paso que detuvo el proceso lleva símbolo. Ahí un solo paso se dibuja en vertical. En `compact`, para una pantalla que no es la del proceso, es una caja con la barra y su propia línea de texto: el paso actual, qué lo detuvo y cuántos son. Esa línea es solo para la vista: un lector de pantalla oye la lista de pasos, con el actual, una sola vez.
 
 La pieza mide lo mismo de alto en todos sus pasos, para que nada se mueva al avanzar: aparta el lugar de una línea de detalle y el del nombre más largo. Un `detail` de dos líneas sí la hace crecer.
 

@@ -207,6 +207,22 @@ describe('Steps in compact', () => {
 			}
 		}
 	});
+
+	it('is heard once: its steps in order, the one it is at among them, and not its line, which says to the eye the same', async () => {
+		const page = await open({ layout: 'compact' });
+		try {
+			const heard = () => page.raw.locator('#piece').ariaSnapshot();
+			const list = (...steps: string[]) => ['- list:', ...steps.map((step) => `  - listitem: ${step}`)].join('\n');
+			expect(await heard()).toBe(list('Recibido, hecho', 'Revisión, en curso', 'Firma, pendiente', 'Entrega, pendiente'));
+			expect(await page.raw.locator('#piece [aria-current="step"]').allTextContents()).toEqual(['Revisión, en curso']);
+			// Also while it changes, with the text that leaves still there
+			await page.raw.evaluate(() => (window as unknown as { __go: (next: string) => void }).__go('done,failed,waiting,waiting'));
+			expect(await heard()).toBe(list('Recibido, hecho', 'Revisión, con error', 'Firma, En pausa', 'Entrega, En pausa'));
+			expect(await page.raw.locator('.t-steps-line').innerText()).toMatch(/Revisión\s+con error/);
+		} finally {
+			await page.close();
+		}
+	});
 });
 
 describe('Steps as the process goes on', () => {
@@ -420,16 +436,17 @@ describe('Steps when a step changes', () => {
 	});
 
 	it('fades a text out and then the new one in: the detail in vertical and the line in compact', async () => {
-		for (const [layout, place, texts] of [['vertical', 'li:nth-child(3) small', ['Te avisamos', 'En pausa']], ['compact', '.t-steps-now', ['Revisión, en curso', 'Revisión, con error']]] as const) {
+		for (const [layout, place, texts] of [['vertical', 'li:nth-child(3) small', ['Te avisamos', 'En pausa']], ['compact', '.t-steps-now', ['Revisión', 'Revisión con error']]] as const) {
 			const page = await open({ layout, details: 'Lunes|Dos días|Te avisamos|' });
 			try {
 				const fast = await motion(page, '--motion-fast');
 				const base = await motion(page, '--motion-base');
 				await go(page, 'done,failed,waiting,waiting');
-				const found = await page.raw.evaluate((place) => [...document.querySelectorAll(`${place} > :is(.is-leaving, .is-arriving)`)].map((text) => ({ text: text.textContent, hidden: text.getAttribute('aria-hidden'), moves: text.getAnimations().map((one) => [(one as CSSAnimation).animationName, one.effect!.getTiming().duration, one.effect!.getTiming().delay]) })), place);
+				const found = await page.raw.evaluate((place) => [...document.querySelectorAll(`${place} > :is(.is-leaving, .is-arriving)`)].map((text) => ({ text: text.textContent, hidden: !!text.closest('[aria-hidden="true"]'), moves: text.getAnimations().map((one) => [(one as CSSAnimation).animationName, one.effect!.getTiming().duration, one.effect!.getTiming().delay]) })), place);
+				// Of the two, a screen reader hears only the new one; of the line of compact, none
 				expect(found, layout).toEqual([
-					{ text: texts[0], hidden: 'true', moves: [['t-page-out', fast, 0]] },
-					{ text: texts[1], hidden: null, moves: [['t-page-in', base, fast]] }
+					{ text: texts[0], hidden: true, moves: [['t-page-out', fast, 0]] },
+					{ text: texts[1], hidden: layout === 'compact', moves: [['t-page-in', base, fast]] }
 				]);
 			} finally {
 				await page.close();

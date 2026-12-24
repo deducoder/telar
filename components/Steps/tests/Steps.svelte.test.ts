@@ -158,19 +158,19 @@ describe('Steps in compact', () => {
 
 	it('brings its own line of text: the symbol, the name of the step it is at, what stopped it and how many there are', () => {
 		const cases: [statuses: Status[], line: string, says: string][] = [
-			[['done', 'running', 'waiting', 'waiting'], 'info running', 'Revisión, en curso 2 de 4'],
-			[['done', 'failed', 'waiting', 'waiting'], 'danger failed', 'Revisión, con error 2 de 4'],
-			[['done', 'attention', 'waiting', 'waiting'], 'warning attention', 'Revisión, con aviso 2 de 4'],
-			[['done', 'paused', 'waiting', 'waiting'], 'muted paused', 'Revisión, en pausa 2 de 4'],
-			[['running', 'failed', 'waiting', 'waiting'], 'danger failed', 'Revisión, con error 2 de 4'],
-			[['done', 'running', 'running', 'waiting'], 'info running', 'Revisión, en curso 2 de 4'],
+			[['done', 'running', 'waiting', 'waiting'], 'info running', 'Revisión 2 de 4'],
+			[['done', 'failed', 'waiting', 'waiting'], 'danger failed', 'Revisión con error 2 de 4'],
+			[['done', 'attention', 'waiting', 'waiting'], 'warning attention', 'Revisión con aviso 2 de 4'],
+			[['done', 'paused', 'waiting', 'waiting'], 'muted paused', 'Revisión en pausa 2 de 4'],
+			[['running', 'failed', 'waiting', 'waiting'], 'danger failed', 'Revisión con error 2 de 4'],
+			[['done', 'running', 'running', 'waiting'], 'info running', 'Revisión 2 de 4'],
 			// The last one when it ended, and the next one when none is running
-			[['done', 'done', 'done', 'done'], 'success done', 'Entrega, hecho 4 de 4'],
-			[['done', 'waiting', 'waiting', 'waiting'], 'muted waiting', 'Revisión, pendiente 2 de 4'],
-			[['done', 'waiting', 'done', 'waiting'], 'muted waiting', 'Revisión, pendiente 2 de 4'],
-			[['done', 'scheduled', 'waiting', 'waiting'], 'muted scheduled', 'Revisión, programado 2 de 4'],
-			[['done', 'disabled', 'waiting', 'waiting'], 'muted disabled', 'Revisión, deshabilitado 2 de 4'],
-			[['done', 'done', 'done', 'disabled'], 'muted disabled', 'Entrega, deshabilitado 4 de 4']
+			[['done', 'done', 'done', 'done'], 'success done', 'Entrega 4 de 4'],
+			[['done', 'waiting', 'waiting', 'waiting'], 'muted waiting', 'Revisión 2 de 4'],
+			[['done', 'waiting', 'done', 'waiting'], 'muted waiting', 'Revisión 2 de 4'],
+			[['done', 'scheduled', 'waiting', 'waiting'], 'muted scheduled', 'Revisión 2 de 4'],
+			[['done', 'disabled', 'waiting', 'waiting'], 'muted disabled', 'Revisión 2 de 4'],
+			[['done', 'done', 'done', 'disabled'], 'muted disabled', 'Entrega 4 de 4']
 		];
 		for (const [statuses, line, says] of cases) expect(compact(statuses), statuses.join()).toMatchObject({ line, says, symbols: 1 });
 	});
@@ -183,8 +183,8 @@ describe('Steps in compact', () => {
 	});
 
 	it('says the count as the product writes it, and none with a single step', () => {
-		expect(compact(['done', 'running'], { countLabel: (step: number, total: number) => `${step}/${total}` }).says).toBe('Revisión, en curso 2/2');
-		expect(compact(['running']).says).toBe('Recibido, en curso');
+		expect(compact(['done', 'running'], { countLabel: (step: number, total: number) => `${step}/${total}` }).says).toBe('Revisión 2/2');
+		expect(compact(['running']).says).toBe('Recibido');
 	});
 
 	it('draws nothing without steps', () => {
