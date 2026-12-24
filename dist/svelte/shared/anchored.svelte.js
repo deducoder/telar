@@ -31,9 +31,14 @@ export function anchored(piece) {
     }
     function place() {
         const trigger = piece.trigger.getBoundingClientRect();
+        up = opensUp(trigger, piece.panel.getBoundingClientRect().height, GAP, around(piece.wrap));
+        side();
+    }
+    /** Where it starts, so it stays inside the screen. */
+    function side() {
+        const trigger = piece.trigger.getBoundingClientRect();
         const size = piece.panel.getBoundingClientRect();
         const room = around(piece.wrap);
-        up = opensUp(trigger, size.height, GAP, room);
         const from = piece.wrap.getBoundingClientRect().left;
         if (piece.start && trigger.left + size.width <= room.right - EDGE)
             left = trigger.left - from;
@@ -87,8 +92,14 @@ export function anchored(piece) {
             if (!piece.wrap?.contains(event.target))
                 close(true, true);
         };
+        // A window that changes does not turn an open panel over, but it could leave it past its side
+        const resized = () => piece.trigger && piece.panel && side();
         document.addEventListener('pointerdown', outside);
-        return () => document.removeEventListener('pointerdown', outside);
+        window.addEventListener('resize', resized);
+        return () => {
+            document.removeEventListener('pointerdown', outside);
+            window.removeEventListener('resize', resized);
+        };
     });
     return {
         get shown() {

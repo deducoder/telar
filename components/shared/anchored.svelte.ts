@@ -49,9 +49,15 @@ export function anchored(piece: Piece) {
 
 	function place() {
 		const trigger = piece.trigger!.getBoundingClientRect();
+		up = opensUp(trigger, piece.panel!.getBoundingClientRect().height, GAP, around(piece.wrap!));
+		side();
+	}
+
+	/** Where it starts, so it stays inside the screen. */
+	function side() {
+		const trigger = piece.trigger!.getBoundingClientRect();
 		const size = piece.panel!.getBoundingClientRect();
 		const room = around(piece.wrap!);
-		up = opensUp(trigger, size.height, GAP, room);
 		const from = piece.wrap!.getBoundingClientRect().left;
 		if (piece.start && trigger.left + size.width <= room.right - EDGE) left = trigger.left - from;
 		else left = !piece.center && !fitsAtRight(trigger, size.width) ? EDGE - from : undefined;
@@ -100,8 +106,14 @@ export function anchored(piece: Piece) {
 			// A page that moved between the press and its end would take what is pressed from under it
 			if (!piece.wrap?.contains(event.target as Node)) close(true, true);
 		};
+		// A window that changes does not turn an open panel over, but it could leave it past its side
+		const resized = () => piece.trigger && piece.panel && side();
 		document.addEventListener('pointerdown', outside);
-		return () => document.removeEventListener('pointerdown', outside);
+		window.addEventListener('resize', resized);
+		return () => {
+			document.removeEventListener('pointerdown', outside);
+			window.removeEventListener('resize', resized);
+		};
 	});
 
 	return {

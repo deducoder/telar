@@ -134,3 +134,19 @@ describe('a press out of the calendar of a DatePicker', () => {
 		}
 	});
 });
+
+describe('a DatePicker whose window changes while its calendar is open', () => {
+	it('keeps the calendar inside a narrower window', async () => {
+		const page = await openFixture('DatePickerFixture', { width: 1280, height: 800, props: { left: '300' } });
+		try {
+			await open(page);
+			await page.raw.setViewportSize({ width: 665, height: 800 });
+			await page.raw.waitForTimeout(200);
+			const box = await page.rect('.t-cal');
+			expect([box.right <= 665 - 16, box.left >= 16]).toEqual([true, true]);
+			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+});
