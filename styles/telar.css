@@ -1721,6 +1721,13 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-autocomplete-list>[aria-selected="true"]{background:color-mix(in srgb,var(--text) 6%,transparent)}
 @media (hover:hover){.t-autocomplete-list>button:not([aria-selected="true"],:active):hover{background:none}}
 .t-autocomplete-none{margin:0;padding:12px;font:400 15px/22px var(--font-text);color:var(--text-muted);overflow-wrap:anywhere}
+/* Without a script the browser gives its own list in the place of the field that finds. With one, that list is never seen, not even before
+   the field works */
+.t-autocomplete-native{display:none}
+@media (scripting:none){.t-autocomplete-native{display:block}.t-autocomplete-native~:is(.t-input,.t-fieldbtn){display:none}
+.t-autocomplete-native{-webkit-appearance:none;appearance:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Its arrow, of Telar as the magnifier on the other side. It is of its box: a select draws nothing before or after it */
+.t-affix:has(>.t-autocomplete-native)::after{content:"";position:absolute;right:16px;top:16px;width:20px;height:20px;background:var(--text-muted);pointer-events:none;--ico-down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z'/%3E%3C/svg%3E");-webkit-mask:var(--ico-down) center/20px 20px no-repeat;mask:var(--ico-down) center/20px 20px no-repeat}}
 
 /* A field that opens a calendar: a button that says its day, over the field of the browser that its form sends */
 .t-date{cursor:pointer;text-align:left}

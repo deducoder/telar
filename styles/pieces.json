@@ -11,6 +11,7 @@
 	"t-area": "internal",
 	"t-autocomplete": "internal",
 	"t-autocomplete-list": "internal",
+	"t-autocomplete-native": "internal",
 	"t-autocomplete-none": "internal",
 	"t-badge": "public",
 	"t-badge--accent": "public",
