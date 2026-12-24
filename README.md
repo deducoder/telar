@@ -853,6 +853,16 @@ onNavigate((navigation) => changePage(navigation));
 
 Con movimiento reducido la página solo hace un fundido corto y las acciones toman su tamaño sin animación. Un navegador sin transiciones de vista cambia la página sin animación.
 
+### Tabs
+
+```js
+import Tabs from "telar/components/Tabs.svelte";
+```
+
+Textos del producto: `label`, que nombra las pestañas para un lector de pantalla, y el `label` de cada una en `tabs`.
+
+Cambia el contenido dentro de la misma página, con el dibujo del control segmentado. Cada pestaña lleva su `content`, un snippet. `current` es el índice de la que se ve y se liga con `bind:current`; `onchange` avisa cuando la persona pasa a otra. Todos los contenidos se quedan en la página, así que lo escrito en uno no se pierde al ver otro. Sin JavaScript se ve la pestaña actual con su contenido, pero no se puede pasar a otra. Para cambiar de página va `LinkSelector`, y para elegir un valor, `OptionGroup`.
+
 ### TextArea
 
 ```js
