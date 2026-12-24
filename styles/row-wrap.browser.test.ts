@@ -11,7 +11,14 @@ const boxes = () =>
 			const at = host.getBoundingClientRect();
 			const parts = [...host.querySelectorAll('span, small, b, label, button, legend, p, input, svg')].map((part) => {
 				const box = part.getBoundingClientRect();
-				return [box.left - at.left, box.top - at.top, box.width, box.height].map(Math.round);
+				let width = box.width;
+				// WebKit gives the box of a legend the whole width, so it is its text that is measured
+				if (part.tagName === 'LEGEND') {
+					const text = document.createRange();
+					text.selectNodeContents(part);
+					width = text.getBoundingClientRect().width;
+				}
+				return [box.left - at.left, box.top - at.top, width, box.height].map(Math.round);
 			});
 			return [host.id, [[Math.round(at.height)], ...parts]];
 		})
@@ -283,8 +290,7 @@ for (const theme of behaviorThemes) {
 		it.each([390, 320])('is cut inside its row at %i with the date written after it, which goes below', async (width) => {
 			const page = await openFixture('RowWrapFixture', { theme, width, height: 4000, props: { long: '1' } });
 			try {
-				// Without its symbol it takes less, and in the wider screen it fits
-				for (const [id, cut] of [['fill-text', true], ['bare-text', width === 320]] as const) expect(await page.raw.evaluate(cutAt, id), id).toEqual({ height: 24, cut });
+				for (const id of ['fill-text', 'bare-text']) expect(await page.raw.evaluate(cutAt, id), id).toEqual({ height: 24, cut: true });
 				expect(await page.raw.evaluate(out, ['fill-text', 'bare-text'])).toEqual({ past: [], page: width });
 			} finally {
 				await page.close();
