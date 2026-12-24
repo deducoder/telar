@@ -43,24 +43,23 @@
 	function change(next: number) {
 		const side: Side | undefined = next !== asked ? undefined : next > seen ? 1 : -1;
 		asked = undefined;
-		if (moving || next === seen) return;
 		const was = panel(seen);
-		if (!was?.animate) {
+		// In the middle of a change there is no wait for it to end: the last tab asked is seen at once
+		if (moving || next === seen || !was?.animate) {
+			moving?.cancel();
+			moving = undefined;
 			seen = next;
 			return;
 		}
 		const leaving = (moving = contentLeaves(was, side));
 		leaving.onfinish = () => {
-			flushSync(() => (seen = shown));
+			flushSync(() => (seen = next));
 			leaving.cancel();
 			moving = undefined;
-			const now = panel(seen);
+			const now = panel(next);
 			if (!now) return;
 			const arriving = (moving = contentArrives(now, side));
-			arriving.onfinish = () => {
-				moving = undefined;
-				change(shown);
-			};
+			arriving.onfinish = () => (moving = undefined);
 		};
 	}
 

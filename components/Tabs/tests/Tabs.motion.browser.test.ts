@@ -158,3 +158,35 @@ describe('the content of Tabs when the product changes the tab', () => {
 		}
 	});
 });
+
+describe('another tab asked in the middle of a change', () => {
+	for (const [when, steps, to, said] of [
+		['while the content before leaves', [{ tap: 'Archivos' }, { tap: 'Notas' }], 'Notas', '12'],
+		['while the new content arrives', [{ tap: 'Archivos' }, { finish: true }, { tap: 'Notas' }], 'Notas', '12'],
+		['back to the one it left', [{ tap: 'Archivos' }, { tap: 'Resumen' }], 'Resumen', '10']
+	] as const) {
+		it(`is seen at once, in its place, ${when}`, async () => {
+			const page = await open({ slow: '1' });
+			try {
+				const found = await looks(page, [...steps]);
+				// Something was on its way until then
+				expect(found.at(-2)!.moves.length).toBe(1);
+				expect(found.at(-1)).toEqual({ seen: [to], moves: [], chosen: to, said });
+				// What was cut does not come back later: two frames more, and the same is seen
+				expect((await looks(page, [{ finish: true }, { finish: true }])).at(-1)).toEqual({ seen: [to], moves: [], chosen: to, said });
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	it('moves again with the next one, once it jumped', async () => {
+		const page = await open({ slow: '1' });
+		try {
+			const found = await looks(page, [{ tap: 'Archivos' }, { tap: 'Notas' }, { tap: 'Resumen' }]);
+			expect(found.at(-1)).toMatchObject({ seen: ['Notas'], moves: [{ of: 'Notas', opacity: [1, 0] }], chosen: 'Resumen' });
+		} finally {
+			await page.close();
+		}
+	});
+});

@@ -32,4 +32,4 @@ Cada pestaña de `tabs` lleva `label` y `content`, el snippet que se ve mientras
 | `tests/Tabs.svelte.test.ts` | qué contenido se ve, qué pasa al tocar una pestaña, a quién se le avisa, que lo escrito se conserva y que cada pestaña está conectada a su contenido (jsdom) |
 | `tests/Tabs.server.test.ts` | la pestaña actual y su contenido, ya a la vista en lo que dibuja el servidor |
 | `tests/Tabs.browser.test.ts` | la lista, la pestaña elegida y su contenido como los encuentra un lector de pantalla, y el teclado: las flechas, Inicio, Fin y Tab |
-| `tests/Tabs.motion.browser.test.ts` | hacia dónde sale el contenido anterior y desde dónde llega el nuevo, con los tokens de movimiento, y que solo funde con menos movimiento o si cambia el producto |
+| `tests/Tabs.motion.browser.test.ts` | hacia dónde sale el contenido anterior y desde dónde llega el nuevo, con los tokens de movimiento, que solo funde con menos movimiento o si cambia el producto, y que a medio cambio salta a la última pestaña pedida |
