@@ -12,8 +12,9 @@ Además acepta los atributos de `<button>`, menos `class`, `disabled`, `children
 | `label` | `string` | obligatorio | lo que dice el botón y el nombre que oye un lector de pantalla |
 | `copiedLabel` | `string` | `'Copiado'` | lo que dice durante 2 segundos después de copiar |
 | `errorLabel` | `string` | `'No se copió'` | lo que dice durante 2 segundos cuando no pudo copiar, o cuando `value` está vacío |
-| `variant` | `'primary' \| 'tonal' \| 'secondary' \| 'text'` | `'tonal'` | |
-| `small` | `boolean` | `false` | |
+| `iconOnly` | `boolean` | `false` | solo el ícono, junto a lo que copia: `label` y lo que responde se oyen, no se ven |
+| `variant` | `'primary' \| 'tonal' \| 'secondary' \| 'text'` | `'tonal'`; con `iconOnly`, `'text'` | |
+| `small` | `boolean` | `false` | el de texto mide 40; el de solo ícono siempre mide 44 |
 
 ## Events
 
@@ -33,3 +34,4 @@ Además acepta los atributos de `<button>`, menos `class`, `disabled`, `children
 | Archivo | Qué prueba |
 |---|---|
 | `tests/CopyButton.svelte.test.ts` | qué copia y con qué botón, qué dice después y por cuánto tiempo, y lo que oye un lector de pantalla (jsdom) |
+| `tests/CopyButton.browser.test.ts` | el botón de solo ícono, su tamaño y su nombre |

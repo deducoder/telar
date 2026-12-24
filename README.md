@@ -236,7 +236,7 @@ import CopyButton from "telar/components/CopyButton.svelte";
 
 Textos del producto: `label` (lo que dice el botón, como "Copiar", y el nombre que oye un lector de pantalla). Trae `copiedLabel` ("Copiado") y `errorLabel` ("No se copió").
 
-Copia `value` con un toque. Al copiar, el ícono pasa a una palomita y el botón dice `copiedLabel` por 2 s, y un lector de pantalla lo oye; después vuelve solo, y copiar otra vez antes empieza los 2 s de nuevo. Si no pudo copiar, hace lo mismo con un tache y `errorLabel`; con `value` vacío tampoco copia, para no borrar lo que la persona tenía en el portapapeles. Es un `Button` por fuera: `variant` es `tonal` si no se dice otra (`primary`, `secondary` o `text`) y mide 48, o 40 con `small`. Donde el navegador no da el portapapeles copia con la orden antigua, como `CodeBlock`. `oncopy` y `oncopyerror` avisan con el texto.
+Copia `value` con un toque. Al copiar, el ícono pasa a una palomita y el botón dice `copiedLabel` por 2 s, y un lector de pantalla lo oye; después vuelve solo, y copiar otra vez antes empieza los 2 s de nuevo. Si no pudo copiar, hace lo mismo con un tache y `errorLabel`; con `value` vacío tampoco copia, para no borrar lo que la persona tenía en el portapapeles. Es un `Button` por fuera: `variant` es `tonal` si no se dice otra (`primary`, `secondary` o `text`) y mide 48, o 40 con `small`. Con `iconOnly` es un botón de solo ícono de 44, sin relleno si no se dice otra jerarquía, para ir junto al dato que copia: ahí `label` dice qué copia ("Copiar correo") y la respuesta se ve en el ícono y se oye. Donde el navegador no da el portapapeles copia con la orden antigua, como `CodeBlock`. `oncopy` y `oncopyerror` avisan con el texto.
 
 ### CodeDisplay
 

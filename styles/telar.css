@@ -334,7 +334,8 @@ in bands; `--t-shift` its icon */
 .t-opens:has(>.t-choice input:checked){box-shadow:inset 0 0 0 1.5px var(--accent)}
 .t-opens-fields{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--motion-base) var(--ease-out),visibility 0s}
 .t-opens-fields>fieldset{min-width:0;min-height:0;overflow:hidden;margin:-4px 0 0;padding:4px 16px 0;border:0;display:flex;flex-direction:column;gap:16px;transition:opacity var(--motion-base) var(--ease-out) var(--motion-stagger),translate var(--motion-base) var(--ease-out) var(--motion-stagger)}
-.t-opens-fields>fieldset>:last-child{margin-bottom:16px}
+/* What only a screen reader hears (t-vh) takes no place: a box that counts what it holds does not count it, here and in the foot of a card and the end of a sheet */
+.t-opens-fields>fieldset>:nth-last-child(1 of :not(:where(.t-vh))){margin-bottom:16px}
 /* Closing, the fields go first, going back up 8 while they fade in --motion-stagger, and then the room closes faster, with --ease-in; they are
    hidden once it has closed */
 .t-opens:not(:has(>.t-choice input:checked))>.t-opens-fields{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows var(--motion-fast) var(--ease-in) var(--motion-stagger),visibility 0s linear calc(var(--motion-fast) + var(--motion-stagger))}
@@ -703,11 +704,11 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-total small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-total>span{font-weight:500}
 .t-card-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
-.t-card-foot:has(>:only-child){grid-template-columns:1fr}
+.t-card-foot:has(>:nth-child(1 of :not(:where(.t-vh))):where(:nth-last-child(1 of :not(:where(.t-vh))))){grid-template-columns:1fr}
 .t-card-foot>.t-btn{margin:0;width:100%;align-self:stretch}
 /* The two decisions share the foot in equal columns that may shrink below their label, which then stays inside its button; only its sides cut it, so the touch area above and below stays. */
 .t-card-foot{container-type:inline-size}
-.t-card-foot:not(:has(>:only-child)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.t-card-foot:not(:has(>:nth-child(1 of :not(:where(.t-vh))):where(:nth-last-child(1 of :not(:where(.t-vh)))))){grid-template-columns:repeat(2,minmax(0,1fr))}
 .t-card-foot>.t-btn{min-width:0;overflow-x:clip}
 .t-card--photo{padding:6px 6px 16px;gap:0}
 .t-card--photo>.ph{display:block;aspect-ratio:4/3;border-radius:var(--radius-inner)}
@@ -743,7 +744,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 /* On a desktop, where the body has no space at its end, one that ends in a small button takes 2 there: its touch area reaches 2
    below its box and would leave a sheet whose content fits with 2 to scroll. The body still ends 20 above the edge of the sheet */
 @media (min-width:1024px){
-:is(.t-sheet>.body,.t-sheet>form>.body):has(>.t-btn--small:last-child,>:last-child .t-btn--small,>.t-pill:last-child,>:last-child .t-pill)::after{content:"";display:block;flex:none;height:2px;margin-top:-16px;pointer-events:none}
+:is(.t-sheet>.body,.t-sheet>form>.body):has(>:is(.t-btn--small,.t-pill):nth-last-child(1 of :not(:where(.t-vh))),>:nth-last-child(1 of :not(:where(.t-vh))) :is(.t-btn--small,.t-pill))::after{content:"";display:block;flex:none;height:2px;margin-top:-16px;pointer-events:none}
 }
 /* Delete at the end of a sheet: the last of its body, 24 under what is above it, with its reason centered under it */
 .t-sheet-delete{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}

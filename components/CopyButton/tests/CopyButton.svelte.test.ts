@@ -184,4 +184,32 @@ describe('CopyButton', () => {
 		expect(shown()).toEqual(['No se copió']);
 		expect(oncopyerror.mock.calls).toEqual([['']]);
 	});
+
+	it('has only its icon when asked to, with its name for a screen reader, in the hierarchies of an icon button', async () => {
+		setup({ iconOnly: true, label: 'Copiar correo' });
+		expect(button().className).toBe('t-iconbtn t-iconbtn--plain');
+		expect(button().type).toBe('button');
+		expect(button().textContent!.trim()).toBe('');
+		expect(button().getAttribute('aria-label')).toBe('Copiar correo');
+		await press();
+		expect(icons()).toEqual([false, true, false]);
+		expect(said().textContent).toBe('Copiado');
+		for (const [variant, classes] of [['tonal', 't-iconbtn'], ['secondary', 't-iconbtn t-iconbtn--secondary'], ['primary', 't-iconbtn t-iconbtn--primary'], ['text', 't-iconbtn t-iconbtn--plain']]) {
+			unmount(mounted!);
+			setup({ iconOnly: true, variant });
+			expect(button().className, variant).toBe(classes);
+		}
+	});
+
+	it('shows the cross for 2 s when it has only its icon and could not copy, and a screen reader hears it', async () => {
+		setup({ iconOnly: true, value: '' });
+		await press();
+		expect(icons()).toEqual([false, false, true]);
+		expect(said().textContent).toBe('No se copió');
+		await pass(1999);
+		expect(icons()).toEqual([false, false, true]);
+		expect(said().textContent).toBe('No se copió');
+		await pass(1);
+		expect(icons()).toEqual([true, false, false]);
+	});
 });
