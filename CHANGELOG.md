@@ -35,7 +35,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `telar-check` encuentra también un componente que se quita, donde se importa.
 - `Stepper` con `help`, `optional`, `error`, `checking` y `success`, que se ven como en `Field`. Su respuesta sale de inmediato.
 - `t-stepper is-error` y `t-stepper is-ok`: el borde de un `Stepper` con error y el de uno que ya se comprobó.
-- `Steps`: en qué paso va un proceso, con el nombre, el detalle y el estado de cada paso (`steps`). El producto elige el estado; el símbolo y el color los pone Telar, y el verde solo sale cuando todos están en `done`. Si un paso falla, lleva un aviso o se detiene, los demás pasan a gris.
+- `Steps`: en qué paso va un proceso, con el nombre, el detalle y el estado de cada paso (`steps`). El producto elige el estado; el símbolo y el color los pone Telar, y el verde solo sale cuando todos están en `done`. Si un paso falla, lleva un aviso o se detiene, los demás pasan a gris. Con `layout` va en vertical, en horizontal o en compacto, que trae su propia línea de texto.
 
 ### Changed
 

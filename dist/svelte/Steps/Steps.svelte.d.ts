@@ -7,14 +7,16 @@ interface Props {
         detail?: string;
         status: Status;
     }[];
-    /** `horizontal` for three to five short names, under a bar. A single step is always drawn in vertical. */
-    layout?: 'vertical' | 'horizontal';
+    /** `horizontal` for three to five short names, under a bar: a single step is drawn in vertical. `compact` for a place that is not the one of the process: only the step it is at, over the bar. */
+    layout?: 'vertical' | 'horizontal' | 'compact';
     /** What the steps are of, for a screen reader, when no title next to them says it. */
     label?: string;
     /** The words of each status, as they are read after the name of the step. */
     statusLabels?: Partial<Record<Status, string>>;
     /** The detail of the steps that are left, while another one stops the process. */
     heldLabel?: string;
+    /** In compact, which step it is at and how many there are. */
+    countLabel?: (step: number, total: number) => string;
 }
 declare const Steps: import("svelte").Component<Props, {}, "">;
 type Steps = ReturnType<typeof Steps>;

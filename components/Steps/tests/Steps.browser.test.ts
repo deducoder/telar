@@ -158,3 +158,53 @@ describe('Steps in horizontal', () => {
 				}
 	});
 });
+
+describe('Steps in compact', () => {
+	it('draws its line, with a symbol of 24 and what stopped it, 12 over the bar, in a box of its own', async () => {
+		const cases: [statuses: string, symbol: string, name: string, word: string, lines: string[]][] = [
+			['done,running,waiting,waiting', '--info', '--text', '', ['info', 'info', 'empty', 'empty']],
+			['done,failed,waiting,waiting', '--danger', '--danger', 'con error', ['text-muted', 'danger', 'empty', 'empty']],
+			['done,attention,waiting,waiting', '--warning', '--warning', 'con aviso', ['text-muted', 'warning', 'empty', 'empty']],
+			['done,paused,waiting,waiting', '--text-muted', '--text', 'en pausa', ['text-muted', 'text-muted', 'empty', 'empty']],
+			['done,done,done,done', '--success', '--text', '', ['success', 'success', 'success', 'success']]
+		];
+		for (const [statuses, symbol, name, word, lines] of cases) {
+			const page = await open({ layout: 'compact', statuses });
+			try {
+				const found = await page.raw.evaluate(() => {
+					const color = (token: string) => {
+						const probe = document.createElement('i');
+						probe.style.color = `var(${token})`;
+						document.querySelector('.telar')!.append(probe);
+						const { color } = getComputedStyle(probe);
+						probe.remove();
+						return color;
+					};
+					const box = document.querySelector('.t-steps-box')!;
+					const line = box.querySelector('.t-steps-line')!;
+					const [outer, mark, text, bar] = [box, line.querySelector('.t-step-sym')!, line.querySelector('b')!, box.querySelector('.t-steps')!].map((el) => el.getBoundingClientRect());
+					const token = (of: Element) => ['--info', '--success', '--warning', '--danger', '--text-muted', '--text'].find((one) => color(one) === getComputedStyle(of).color);
+					const word = line.querySelector('em');
+					const { fontSize, fontWeight } = getComputedStyle(line.querySelector('b')!);
+					return {
+						symbol: token(line.querySelector('.t-step-sym')!),
+						name: token(line.querySelector('b')!),
+						word: word ? word.textContent : '',
+						wordTone: word && token(word) === token(line.querySelector('b')!),
+						letter: [fontSize, fontWeight],
+						size: [mark.width, mark.height],
+						apart: text.left - mark.right,
+						level: Math.round((mark.top + mark.bottom - text.top - text.bottom) / 2),
+						over: bar.top - line.getBoundingClientRect().bottom,
+						box: [mark.left - outer.left, mark.top - outer.top, outer.bottom - bar.bottom, outer.height],
+						background: getComputedStyle(box).backgroundColor === (() => { const probe = document.createElement('i'); probe.style.backgroundColor = 'var(--surface-alt)'; document.querySelector('.telar')!.append(probe); const { backgroundColor } = getComputedStyle(probe); probe.remove(); return backgroundColor; })()
+					};
+				});
+				expect(found, statuses).toEqual({ symbol, name, word, wordTone: word ? true : null, letter: ['16px', '500'], size: [24, 24], apart: 8, level: 0, over: 12, box: [20, 16, 20, 76], background: true });
+				expect((await read(page)).map((one) => one.line), statuses).toEqual(lines);
+			} finally {
+				await page.close();
+			}
+		}
+	});
+});
