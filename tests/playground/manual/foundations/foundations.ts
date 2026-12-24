@@ -247,6 +247,7 @@ export const motionFamilies: MotionFamily[] = [
 		pieces: [
 			{ name: 'Botón', piece: 'Button', moments: ['Toque'] },
 			{ name: 'Botón de ícono', piece: 't-iconbtn', moments: ['Toque'] },
+			{ name: 'Botón que copia', piece: 'CopyButton', moments: ['Toque'], note: 'Su ícono sigue el patrón Entrada y salida de una acción, y su texto solo se desvanece.' },
 			{ name: 'Campo', piece: 'Field', moments: ['Toque'], note: 'Su botón de borrar y su ojo siguen el patrón Entrada y salida de una acción; su ayuda y su error cambian sin animación.' },
 			{ name: 'Color de la marca', piece: 't-swatch', moments: ['Toque'] },
 			{ name: 'Fila', piece: 't-row', moments: ['Toque'] },

@@ -118,6 +118,24 @@ describe('an action that comes in and out of its place', () => {
 		}
 	});
 
+	it('only fades a text, which keeps its size, in the room of the longest one and centered in it', async () => {
+		const page = await openFixture('FieldStyleFixture');
+		try {
+			const before = [await page.rect('#words'), await page.rect('#words > :first-child'), await page.rect('#words > :last-child')];
+			expect(before[0].width).toBe(before[2].width);
+			expect(before[1].width).toBeLessThan(before[2].width);
+			expect(before[1].left + before[1].width / 2).toBeCloseTo(before[0].left + before[0].width / 2, 0);
+			expect(await times(page, '#words > :first-child')).toEqual(await times(page, '#swap > :first-child'));
+			await page.raw.click('#change');
+			await page.raw.waitForFunction(() => getComputedStyle(document.querySelector('#words > :first-child')!).visibility === 'hidden' && document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity));
+			expect(await look(page, '#words > :first-child')).toEqual({ ...OUT, scale: 'none' });
+			expect(await look(page, '#words > :last-child')).toEqual(IN);
+			expect((await page.rect('#words')).width).toBe(before[0].width);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('only fades with less motion', async () => {
 		const page = await openFixture('FieldStyleFixture', { reducedMotion: true });
 		try {
