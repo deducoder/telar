@@ -177,6 +177,18 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: salían con la letra de la página o, sin ninguna, con la del navegador, como el nombre y la frase de un pie o la muestra de una ficha.
   - Después: salen en `--font-text`, sin cambiar de tamaño; la muestra de una ficha con `font` propia sigue en la suya.
   - Revisa: si dejabas que un pie o una ficha tomaran otra letra de tu página, declárala encima. Mira también las capturas de tus pruebas donde salían con la del navegador.
+- `Tooltip` llama los manejadores de puntero y de foco del producto.
+  - Antes: la pieza ponía los suyos en lugar de los del producto, que nunca se llamaban: `onpointerenter`, `onpointerleave`, `onpointerdown`, `onpointerup`, `onpointercancel`, `onfocus` y `onblur`.
+  - Después: corren los dos, primero el de la pieza y luego el del producto, y la ayuda se muestra y se oculta como antes.
+  - Revisa: un manejador de esos que ya le pasabas a `Tooltip` y no hacía nada; ahora corre.
+- `LazyImage` corre su `onload` y su `onerror` junto con los del producto.
+  - Antes: un `onload` o un `onerror` del producto reemplazaba el de la pieza, y la imagen no salía de su estado de carga o no mostraba que falló.
+  - Después: corren los dos, primero el de la pieza y luego el del producto.
+  - Revisa: un `onerror` que cambiaba `event.currentTarget.src` por una foto de respaldo ya no la muestra, porque la pieza quita la imagen que falló; pon el respaldo cambiando la prop `src`.
+- `Field` llama el `oninputcapture` del producto.
+  - Antes: la pieza ponía el suyo en lugar del del producto, que nunca se llamaba.
+  - Después: corren los dos, primero el de la pieza y luego el del producto, y el campo sigue tomando lo escrito.
+  - Revisa: un `oninputcapture` que ya le pasabas a `Field` y no hacía nada; ahora corre. Si llama `event.stopPropagation()`, el campo deja de tomar lo que se escribe.
 
 ### Breaking
 

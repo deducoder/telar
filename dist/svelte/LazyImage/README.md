@@ -4,6 +4,8 @@ Imagen de carga diferida que guarda su lugar, con un esqueleto mientras carga y 
 
 Además acepta los atributos de `<img>`, menos `class`, `loading`, `decoding`, `alt`, `src`, `name`.
 
+Si le pasas `onload` u `onerror`, corren los dos: primero el de la pieza y luego el tuyo. Así la imagen sale de su estado de carga o muestra que falló aunque el tuyo falle. Para poner una foto de respaldo cuando una falla, cambia la prop `src`: al fallar, la pieza quita la imagen, así que cambiar `event.currentTarget.src` ya no la muestra.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
@@ -22,4 +24,4 @@ Además acepta los atributos de `<img>`, menos `class`, `loading`, `decoding`, `
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/LazyImage.svelte.test.ts` | la carga diferida, el esqueleto, el estado vacío con su ícono o con el nombre de lo que muestra y los atributos que pasa (jsdom) |
+| `tests/LazyImage.svelte.test.ts` | la carga diferida, el esqueleto, el estado vacío con su ícono o con el nombre de lo que muestra los atributos que pasa, que llame también el `onload` y el `onerror` del producto y que vuelva a intentar con otro `src` (jsdom) |
