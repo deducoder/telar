@@ -627,9 +627,9 @@ describe('README says each component page of the manual is one board of the canv
 	});
 
 	it('says there are also pages the canvas does not draw, listed apart', () => {
-		expect(text).toContain('Además hay diez páginas que el canvas no dibuja aparte, Command palette, Copy button, Field, Figures, Badges, QR code, Menus and dialogs, Steps, Progress y Meter (`offCanvas`, en el mismo archivo)');
+		expect(text).toContain('Además hay doce páginas que el canvas no dibuja aparte, Command palette, Copy button, Field, Figures, Badges, QR code, Menus and dialogs, Tab screen, Steps, Tabs, Progress y Meter (`offCanvas`, en el mismo archivo)');
 		expect(text).not.toContain('sumar un tablero al canvas es sumarlo ahí');
-		expect(offCanvas.map((one) => one.board)).toEqual(['Command palette', 'Copy button', 'Field', 'Figures', 'Badges', 'QR code', 'Menus and dialogs', 'Steps', 'Progress', 'Meter']);
+		expect(offCanvas.map((one) => one.board)).toEqual(['Command palette', 'Copy button', 'Field', 'Figures', 'Badges', 'QR code', 'Menus and dialogs', 'Tab screen', 'Steps', 'Tabs', 'Progress', 'Meter']);
 	});
 
 	it('says each example has its code block, with the Svelte of its file and the HTML from what it draws', () => {

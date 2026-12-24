@@ -20,5 +20,9 @@
 	"OnThisPage.previousLabel": { "replacedBy": "no prop, as the bar has no arrows: delete it", "removedIn": "0.14.0" },
 	"OnThisPage.nextLabel": { "replacedBy": "no prop, as the bar has no arrows: delete it", "removedIn": "0.14.0" },
 	"CodeInput": { "changed": "unreleased" },
-	"CodeInput.error": { "retyped": true }
+	"CodeInput.error": { "retyped": true },
+	"Card.title": { "retyped": true },
+	"Card.summary": { "retyped": true },
+	"Card.total": { "retyped": true },
+	"Card.totalLabel": { "retyped": true }
 }

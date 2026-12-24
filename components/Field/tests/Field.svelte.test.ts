@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, tick, unmount } from 'svelte';
 import { symbolMarkup, type Status } from '../../shared/status';
 import Field from '../Field.svelte';
@@ -150,6 +150,20 @@ describe('Field', () => {
 		expect([...buttons].map((one) => [one.type, one.getAttribute('aria-label')])).toEqual([['button', 'Generar otro código']]);
 		buttons[0].click();
 		expect(pressed).toEqual(['renew']);
+	});
+
+	it('calls the oninputcapture of the product and still takes what is written', () => {
+		const oninputcapture = vi.fn();
+		const state = draw({ type: 'money', oninputcapture });
+		type('1250', 'a');
+		expect(oninputcapture).toHaveBeenCalledTimes(1);
+		expect(state.value).toBe(1250);
+		// The piece still hears that this is a deletion, so it takes what is left of a number
+		input().value = '125';
+		input().dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'deleteContentBackward' }));
+		flushSync();
+		expect(oninputcapture).toHaveBeenCalledTimes(2);
+		expect(state.value).toBe(125);
 	});
 });
 

@@ -115,6 +115,76 @@ describe('a list of contents beside a page', () => {
 		}
 	});
 
+	it('keeps the count of a section whose name is a link as far from the name as that of any other section, and cuts a long one with an ellipsis', async () => {
+		const page = await openFixture('ContentsFixture');
+		try {
+			const seen = await page.raw.evaluate(() =>
+				['page', 'sheet'].map((id) => {
+					// From where the name ends to where its count starts
+					const gap = (one: Element) => {
+						const range = document.createRange();
+						range.setStart(one.firstChild!, 0);
+						range.setEnd(one.firstChild!, one.firstChild!.textContent!.trimEnd().length);
+						return one.querySelector('i')!.getBoundingClientRect().left - range.getBoundingClientRect().right;
+					};
+					const link = document.querySelector(`#${id} .t-contents-head > a`)!;
+					// Both gaps after the same name: the last letter of a name moves where an engine says it ends
+					const other = document.querySelector(`#${id} .t-contents-head > span`)!;
+					other.firstChild!.textContent = link.firstChild!.textContent;
+					return { link: gap(link), other: gap(other), height: Math.round(link.getBoundingClientRect().height) };
+				})
+			);
+			for (const [index, one] of seen.entries()) {
+				const where = ['page', 'sheet'][index];
+				expect(one.other, where).toBeGreaterThan(2);
+				expect(one.link, where).toBeCloseTo(one.other, 1);
+				expect(one.height, where).toBe([36, 44][index]);
+			}
+			const name = page.raw.locator('#page .t-contents-head > a');
+			const cut = await name.evaluate((link) => {
+				link.firstChild!.textContent = 'A section with a name far too long for its column ';
+				const range = document.createRange();
+				range.selectNodeContents(link);
+				const own = link.getBoundingClientRect();
+				const nav = link.closest('nav')!;
+				return {
+					longer: range.getBoundingClientRect().width > link.clientWidth,
+					height: Math.round(own.height),
+					clear: own.right <= link.nextElementSibling!.getBoundingClientRect().left,
+					spills: nav.scrollWidth - nav.clientWidth
+				};
+			});
+			expect(cut).toEqual({ longer: true, height: 36, clear: true, spills: 0 });
+			// The ellipsis is drawn: the name does not look as it does when it is only clipped
+			const drawn = await name.screenshot();
+			await name.evaluate((link: HTMLElement) => (link.style.textOverflow = 'clip'));
+			expect(drawn.equals(await name.screenshot())).toBe(false);
+		} finally {
+			await page.close();
+		}
+	});
+
+	// Beside the page the arrows of the sections with no link stay at 6 from the edge; in a sheet they go to 10, where the arrow of 44 has its icon
+	it('keeps the arrow of a section whose name is a link in line with the others, beside the page and in a sheet', async () => {
+		const page = await openFixture('ContentsFixture');
+		try {
+			const seen = await page.raw.evaluate(() =>
+				['page', 'sheet'].map((id) => {
+					const nav = document.getElementById(id)!;
+					const edge = nav.getBoundingClientRect().right;
+					const from = (one: Element) => Math.round(edge - one.getBoundingClientRect().right);
+					const fold = nav.querySelector('.t-contents-fold')!;
+					const box = fold.getBoundingClientRect();
+					return { arrows: [...nav.querySelectorAll('.t-contents-i')].map(from), fold: [from(fold), Math.round(box.width), Math.round(box.height)] };
+				})
+			);
+			expect(seen[0]).toEqual({ arrows: [6, 6, 6], fold: [0, 36, 36] });
+			expect(seen[1]).toEqual({ arrows: [10, 10, 10], fold: [0, 44, 44] });
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('marks the open page in a pill of the accent, veils a page under the pointer and pressed, and wraps a long name', async () => {
 		const page = await openFixture('ContentsFixture');
 		try {
