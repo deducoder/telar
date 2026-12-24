@@ -9,7 +9,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Pagination",
 			blocks: [
-				{ type: 'text', text: "Se ven la primera página, la última, la que está abierta y las de sus lados; los puntos dicen que ahí hay más. Tú dices cuál está abierta (<code>page</code>), cuántas hay (<code>pages</code>) y la dirección de cada una (<code>href</code>)." },
+				{ type: 'text', text: "Hasta 7 páginas se ven todas. Con más, se ven la primera, la última, la que está abierta y las de sus lados; los puntos dicen que ahí hay más. Las flechas no cambian de lugar, así que puedes avanzar varias veces sin mover el cursor. Tú dices cuál está abierta (<code>page</code>), cuántas hay (<code>pages</code>) y la dirección de cada una (<code>href</code>)." },
 				{ type: 'demo', id: "pagination", piece: "Pagination", flush: true, caption: "Avanza, regresa o toca un número. En una pantalla angosta los números no caben y se ve como el ejemplo de abajo." },
 				{ type: 'rules', items: ["Cada página es un enlace con su propia dirección. Así se puede compartir, guardar y abrir en otra pestaña.", "Si hay una sola página, no se dibuja nada: no tienes que quitarla tú.", "En la primera página no se puede ir a la anterior, ni en la última a la siguiente. El enlace se queda en su lugar, a la mitad de su color."] },
 			]
