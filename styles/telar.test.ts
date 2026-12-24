@@ -234,7 +234,9 @@ describe('telar.css pieces from the canvas', () => {
 
 	it('draws the date and the time fields like any other input, which Safari on the iPhone does not do on its own', () => {
 		expect(css).toContain('.t-input[type="date"]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;text-align:left}');
+		expect(css).toContain('.t-input[type="time"]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;text-align:left}');
 		expect(css).toContain('.t-input[type="date"]::-webkit-date-and-time-value{text-align:left;min-height:24px}');
+		expect(css).toContain('.t-input[type="time"]::-webkit-date-and-time-value{text-align:left;min-height:24px}');
 		expect(css).toContain('.t-range input:is([type="time"],[type="date"]){-webkit-appearance:none;appearance:none;display:flex;align-items:center;max-width:100%;text-align:left}');
 		expect(css).toContain('.t-range input[type="time"]::-webkit-date-and-time-value{text-align:left;min-height:24px}');
 	});

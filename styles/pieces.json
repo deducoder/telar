@@ -380,6 +380,7 @@
 	"t-thumb-empty": "public",
 	"t-tile": "internal",
 	"t-tiles": "internal",
+	"t-time": "internal",
 	"t-tip": "internal",
 	"t-tip--end": "internal",
 	"t-tip--start": "internal",

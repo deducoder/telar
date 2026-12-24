@@ -614,9 +614,11 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 /* Safari on the iPhone draws a time or a date field with a size and a centered value of its own: it is drawn like the other fields so the two ends and the "a" fit the line. */
 .t-range input:is([type="time"],[type="date"]){-webkit-appearance:none;appearance:none;display:flex;align-items:center;max-width:100%;text-align:left}
 .t-range input[type="time"]::-webkit-date-and-time-value{text-align:left;min-height:24px}
-/* Safari on the iPhone paints the value of a date field at the top of it: it is drawn like the other fields, centered on the line of the field. */
+/* Safari on the iPhone paints the value of a date or a time field at the top of it: it is drawn like the other fields, centered on the line of the field. */
 .t-input[type="date"]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;text-align:left}
 .t-input[type="date"]::-webkit-date-and-time-value{text-align:left;min-height:24px}
+.t-input[type="time"]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;text-align:left}
+.t-input[type="time"]::-webkit-date-and-time-value{text-align:left;min-height:24px}
 /* Chrome draws a picker icon of its own at the right of a date or time field: a field with its own icon shows only that one, and the picker icon, unseen, covers the whole field so a touch anywhere still opens the picker. */
 .t-affix:has(>.t-ico)>.t-input:is([type="date"],[type="time"])::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;opacity:0;cursor:pointer}
 .t-affix:has(>.t-input:is([type="date"],[type="time"]))>.t-ico{pointer-events:none}
@@ -1681,6 +1683,8 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-date:disabled{cursor:default}
 /* The field of the browser under what a picker draws in its place */
 .t-picker-native{position:absolute;inset:0;opacity:0;pointer-events:none}
+/* A field of a time: its box is as wide as such a short thing asks, and what it says over and under it uses all the room */
+.t-time{position:relative;max-width:176px;outline:none}
 /* Calendar: a panel over the content with its month, which always measures the same: 44 of its head and the 316 of its six weeks.
    The day is touched in all its place, and what is drawn inside is a circle of 40 */
 .t-cal{box-sizing:border-box;width:min(340px,calc(100vw - 32px));padding:8px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface-raised);box-shadow:var(--elevation);color:var(--text);overflow:hidden}

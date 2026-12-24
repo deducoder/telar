@@ -426,6 +426,18 @@ Con `optional`, un botón al final del campo lo deja vacío mientras tiene un d�
 
 Un día fuera de `min` o `max` se ve y no se puede elegir. Si el producto da uno así, o el calendario del dispositivo lo deja elegir, no se cambia: al salir, el campo lo dice como error con el texto de `invalidText`, que recibe la razón (`min` o `max`), y su formulario no se envía.
 
+### TimePicker
+
+```js
+import TimePicker from "telar/components/TimePicker.svelte";
+```
+
+Texto del producto: `label` (el nombre, siempre).
+
+El campo para elegir una sola hora; de una hora a otra lo pide `RangeField`. `value`, `min` y `max` son texto `HH:MM`, de 00:00 a 23:59; `value` se liga con `bind:value` y vacío es `null`. `step` es cada cuántos minutos se puede elegir (1, 5, 10, 15, 20 o 30), contados desde la hora en punto. Con `name` la envía su formulario, también sin JavaScript. El campo mide 176 como máximo.
+
+En un teléfono abre el reloj del dispositivo y la hora se ve con su formato.
+
 ### Calendar
 
 ```js
