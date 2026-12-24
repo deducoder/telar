@@ -20,6 +20,7 @@ export const docs: Docs = {
 			title: "Featured row",
 			blocks: [
 				{ type: 'text', text: "De 2 a 6 elementos que el negocio quiere empujar, en su propia sección antes de la base. La tarjeta destacada mide una vez y media la de la cuadrícula, con foto 1:1, y va en una fila que se desliza: la siguiente asoma para decir que hay más, se detiene en cada tarjeta y no avanza sola." },
+				{ type: 'text', text: "La fila (<code>CardRow</code>) y la tarjeta destacada (<code>t-card--feature</code>) se quitan en la v0.16.0. Mientras tanto se ven igual." },
 				{ type: 'demo', id: "featured-row", piece: "CardSell" },
 			]
 		},
@@ -47,6 +48,7 @@ export const docs: Docs = {
 			title: "Featured horizontal",
 			blocks: [
 				{ type: 'text', text: "La destacada cuando el texto decide: foto cuadrada de 136 y 152 de alto, nombre hasta en dos líneas y descripción en una. Varias van a todo el ancho en una fila que se desliza de una en una (CardRow con full): la tarjeta se detiene entera y debajo van los puntos (PageDots) que dicen en cuál se está." },
+				{ type: 'text', text: "La fila (<code>CardRow</code>) se quita en la v0.16.0; los puntos (<code>PageDots</code>) se quedan. Mientras tanto funciona igual." },
 				{ type: 'demo', id: "featured-horizontal", piece: "CardSell" },
 			]
 		},
@@ -55,7 +57,8 @@ export const docs: Docs = {
 			level: 2,
 			title: "Position dots",
 			blocks: [
-				{ type: 'text', text: "Solo en una fila que se desliza de una en una a todo el ancho (CardRow con full), como la de las horizontales destacadas: una fila así no deja ver cuántas hay ni en cuál se está. Debajo, centrados, van los puntos (PageDots): uno por tarjeta, y el de la tarjeta en pantalla es más largo y del color del texto. Siguen a la fila solos; no son botones, se cambia deslizando. Con una sola tarjeta no hay puntos, y la fila de destacados, donde asoma la siguiente, no los lleva." },
+				{ type: 'text', text: "Solo en una fila que se desliza de una en una a todo el ancho, como la de las horizontales destacadas: una fila así no deja ver cuántas hay ni en cuál se está. Debajo, centrados, van los puntos (PageDots): uno por tarjeta, y el de la tarjeta en pantalla es más largo y del color del texto. Siguen a la fila solos; no son botones, se cambia deslizando. Con una sola tarjeta no hay puntos, y la fila de destacados, donde asoma la siguiente, no los lleva." },
+				{ type: 'text', text: "La fila de estos ejemplos (<code>CardRow</code>) se quita en la v0.16.0; los puntos (<code>PageDots</code>) se quedan y van bajo lo que se desliza de lado de una en una. Mientras tanto funciona igual." },
 				{ type: 'demo', id: "position-dots-first", piece: "PageDots" },
 				{ type: 'text', text: "En la última tarjeta, el punto largo es el último." },
 				{ type: 'demo', id: "position-dots-last", piece: "PageDots" },
@@ -67,6 +70,7 @@ export const docs: Docs = {
 			title: "Small row",
 			blocks: [
 				{ type: 'text', text: "Otros de su sección, debajo del detalle de algo que se vende, van en una fila de tarjetas chicas (CardRow con small): cada una mide 144, la fila va de borde a borde de la pantalla y asoma la siguiente. Cada tarjeta lleva su foto o el ícono de imagen, su nombre hasta en dos líneas y su precio, sin botón de agregar: se agrega desde su detalle, y la foto y el nombre llevan ahí." },
+				{ type: 'text', text: "La fila de tarjetas chicas (<code>CardRow</code> con <code>small</code>) se quita en la v0.16.0. Mientras tanto funciona igual." },
 				{ type: 'demo', id: "small-row", piece: "CardSell" },
 			]
 		},
