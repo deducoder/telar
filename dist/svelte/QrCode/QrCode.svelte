@@ -5,8 +5,8 @@
 
 <script lang="ts">
 	import '../shared/hold.js';
-	import qrcode from 'qrcode-generator';
 	import { mode } from '../shared/deprecated';
+	import { drawQr } from '../shared/qr';
 
 	interface Props {
 		/** The text or the link that a camera reads. Empty, or longer than a QR holds, draws nothing. */
@@ -26,22 +26,15 @@
 
 	const qr = $derived.by(() => {
 		if (!value) return;
-		const code = qrcode(0, correction);
-		code.addData(utf8(value));
 		try {
-			code.make();
+			return drawQr(utf8(value), correction);
 		} catch {
 			// The library throws only when the value is longer than the largest QR
 			if (mode.development && !told.has(label)) {
 				told.add(label);
 				console.warn(`QrCode: the value of «${label}» does not fit in a QR at correction ${correction}, so nothing is drawn. Use a short link.`);
 			}
-			return;
 		}
-		const side = code.getModuleCount();
-		let d = '';
-		for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) if (code.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
-		return { side, d };
 	});
 </script>
 

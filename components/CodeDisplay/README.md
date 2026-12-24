@@ -32,6 +32,7 @@ Muestra un código con su QR, dibujado en el navegador, para leerlo o copiarlo. 
 
 - `StampCard`: dibuja la caja de la tarjeta de recompensa con su título, su avance y sus sellos
 - `shared/clipboard`: copia un texto con el portapapeles y, si el navegador no lo deja, con el comando viejo
+- `shared/qr`: arma los cuadritos del QR de un texto
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 
 ## Tests
