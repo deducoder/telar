@@ -84,9 +84,9 @@ const pageFile = (path: string) => readFileSync(fileURLToPath(new URL(`./manual/
 
 // What Surfaces held is told on two pages: what groups content in the page, and what opens over it
 describe('the page Surfaces is split in Cards and Menus and dialogs', () => {
-	it('keeps the address components/surfaces for Cards, with its three cards', () => {
+	it('keeps the address components/surfaces for Cards, with its cards', () => {
 		expect(pageFile('components/surfaces')).toContain("title: 'Cards'");
-		expect(titles(cards)).toEqual(['Card', 'Card with actions', 'Overview card']);
+		expect(titles(cards)).toEqual(['Card', 'Opens its detail', 'Card with actions', 'Brand tints', 'Fixed card', 'Overview card']);
 		expect(cards.which?.rows.map((row) => row[1])).toEqual(['Card']);
 	});
 
@@ -110,7 +110,7 @@ const TREE: [string, [string, string][]][] = [
 	['Contenido', [['lists', 'Lists'], ['line-items', 'Line items'], ['locked-row', 'Locked row'], ['photo-cards', 'Photo cards'], ['images', 'Images'], ['badges', 'Badges'], ['code-display', 'Code display'], ['qr-code', 'QR code'], ['tracker', 'Tracker compact'], ['figures', 'Figures']]],
 	['Avisos', [['toast', 'Toast'], ['feedback', 'Feedback']]],
 	['Superficies', [['surfaces', 'Cards'], ['menus-and-dialogs', 'Menus and dialogs'], ['sheets', 'Sheets'], ['detail-sheet', 'Detail sheet'], ['disclosure', 'Disclosure'], ['command-palette', 'Command palette']]],
-	['Navegación', [['navigation', 'Navigation'], ['steps', 'Steps'], ['on-this-page', 'On this page']]],
+	['Navegación', [['navigation', 'Navigation'], ['tab-screen', 'Tab screen'], ['steps', 'Steps'], ['tabs', 'Tabs'], ['on-this-page', 'On this page']]],
 	['Estructura', [['desktop', 'Desktop'], ['footer', 'Footer']]]
 ];
 
@@ -128,8 +128,8 @@ describe('Components is read in six families, each page in the one it belongs to
 		}
 	});
 
-	it('has the 29 pages and no other', () => {
-		expect(TREE.flatMap(([, pages]) => pages).length).toBe(29);
+	it('has the 31 pages and no other', () => {
+		expect(TREE.flatMap(([, pages]) => pages).length).toBe(31);
 	});
 });
 
@@ -139,7 +139,7 @@ describe('the lead sentence of each page of Components', () => {
 	const leads = readdirSync(root).map((file) => ({ file, lead: readFileSync(`${root}${file}`, 'utf8').match(/description: '([^']*)'/)![1] }));
 
 	it('names no board of the canvas, with its number, nor its cover', () => {
-		expect(leads.length).toBe(29);
+		expect(leads.length).toBe(31);
 		for (const { file, lead } of leads) {
 			expect(lead, file).not.toMatch(/\b\d{2}[a-d]?\s+[A-Z]/);
 			expect(lead, file).not.toMatch(/portada/i);

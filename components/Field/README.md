@@ -4,6 +4,8 @@ El campo para todo lo que se escribe en una línea, con su nombre, su ayuda y su
 
 Además acepta los atributos de `<input>`, menos `value`, `type`, `class`, `prefix`, `min`, `max`.
 
+Si le pasas `oninputcapture`, corren los dos: primero el de la pieza y luego el tuyo. No llames `event.stopPropagation()` ahí: el campo dejaría de tomar lo que se escribe.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
@@ -44,5 +46,5 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class`, `pref
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Field.svelte.test.ts` | el nombre, la ayuda, lo opcional, el contador, lo que trae cada tipo y cómo se escribe, se lee, se envía y toma su formato un número, qué dice cuando no lo puede tomar, y su respuesta: cuándo sale, cuál gana y cuándo se va, también cuando el producto vacía el campo, y los botones de borrar y del ojo (jsdom) |
+| `tests/Field.svelte.test.ts` | el nombre, la ayuda, lo opcional, el contador, lo que trae cada tipo y cómo se escribe, se lee, se envía y toma su formato un número, qué dice cuando no lo puede tomar, y su respuesta: cuándo sale, cuál gana y cuándo se va, también cuando el producto vacía el campo, los botones de borrar y del ojo, y que llame también el `oninputcapture` del producto (jsdom) |
 | `tests/Field.browser.test.ts` | el espacio del prefijo y de la unidad, el botón de 44 y que un número no toma letras, se pega y no cambia con la rueda ni las flechas; el cursor de una contraseña, el tono de cada respuesta, y cómo entran y salen borrar y el ojo; y cuándo su formulario no sale y a qué campo va el foco |
