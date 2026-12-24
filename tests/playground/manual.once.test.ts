@@ -81,12 +81,12 @@ describe('the page Surfaces is split in Cards and Menus and dialogs', () => {
 	});
 });
 
-const familyOf = (path: string) => pageFile(path).match(/family: '([^']*)', order: (\d+)/)!;
+const familyOf = (path: string) => pageFile(path).match(/family: '([^']*)', order: (\d+(?:\.\d+)?)/)!;
 const titleOf = (path: string) => pageFile(path).match(/title: '([^']*)'/)![1];
 
 // Components is read in six families, as the Artifact «Orden de los componentes» decided: from the most used to the least used in each
 const TREE: [string, [string, string][]][] = [
-	['Acciones y entrada', [['buttons', 'Buttons'], ['selection', 'Selection'], ['field', 'Field'], ['inputs', 'Inputs'], ['scanner', 'Scanner']]],
+	['Acciones y entrada', [['buttons', 'Buttons'], ['copy-button', 'Copy button'], ['selection', 'Selection'], ['field', 'Field'], ['inputs', 'Inputs'], ['scanner', 'Scanner']]],
 	['Contenido', [['lists', 'Lists'], ['line-items', 'Line items'], ['locked-row', 'Locked row'], ['photo-cards', 'Photo cards'], ['images', 'Images'], ['badges', 'Badges'], ['code-display', 'Code display'], ['tracker', 'Tracker compact']]],
 	['Avisos', [['toast', 'Toast'], ['feedback', 'Feedback']]],
 	['Superficies', [['surfaces', 'Cards'], ['menus-and-dialogs', 'Menus and dialogs'], ['sheets', 'Sheets'], ['detail-sheet', 'Detail sheet'], ['disclosure', 'Disclosure'], ['command-palette', 'Command palette']]],
@@ -108,8 +108,8 @@ describe('Components is read in six families, each page in the one it belongs to
 		}
 	});
 
-	it('has the 25 pages and no other', () => {
-		expect(TREE.flatMap(([, pages]) => pages).length).toBe(25);
+	it('has the 26 pages and no other', () => {
+		expect(TREE.flatMap(([, pages]) => pages).length).toBe(26);
 	});
 });
 
@@ -119,7 +119,7 @@ describe('the lead sentence of each page of Components', () => {
 	const leads = readdirSync(root).map((file) => ({ file, lead: readFileSync(`${root}${file}`, 'utf8').match(/description: '([^']*)'/)![1] }));
 
 	it('names no board of the canvas, with its number, nor its cover', () => {
-		expect(leads.length).toBe(25);
+		expect(leads.length).toBe(26);
 		for (const { file, lead } of leads) {
 			expect(lead, file).not.toMatch(/\b\d{2}[a-d]?\s+[A-Z]/);
 			expect(lead, file).not.toMatch(/portada/i);

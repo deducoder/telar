@@ -35,6 +35,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `telar-check` encuentra también un componente que se quita, donde se importa.
 - `Stepper` con `help`, `optional`, `error`, `checking` y `success`, que se ven como en `Field`. Su respuesta sale de inmediato.
 - `t-stepper is-error` y `t-stepper is-ok`: el borde de un `Stepper` con error y el de uno que ya se comprobó.
+- `CopyButton`: un botón que copia un texto (`value`) con un toque, también donde el navegador no da el portapapeles. Dice «Copiado» (`copiedLabel`) o «No se copió» (`errorLabel`) durante 2 segundos, y un lector de pantalla lo oye. Con `value` vacío no copia nada. Con `iconOnly` lleva solo su ícono.
 
 ### Changed
 
@@ -46,6 +47,14 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: su círculo medía 18 de 24, y el de los otros, 20.
   - Después: los ocho miden 20 y se distinguen por lo de adentro.
   - Revisa: nada, si usas `Badge`. Si copiaste el trazo de uno de los tres, cópialo de nuevo.
+- `CodeDisplay`: su botón copia también donde el navegador no da el portapapeles.
+  - Antes: en una dirección que no es segura (sin https) o sin permiso, no copiaba y corría `oncopyerror`.
+  - Después: copia con la orden antigua del navegador, como `CodeBlock`; `oncopyerror` corre solo si tampoco así se pudo.
+  - Revisa: tus pruebas que hacen fallar `navigator.clipboard.writeText` para ver `oncopyerror`; ahora también tiene que fallar `document.execCommand`.
+- `HoldMenu`: Copiar enlace funciona también donde el navegador no da el portapapeles.
+  - Antes: en una dirección que no es segura (sin https) o sin permiso, no copiaba y salía `copyFailedLabel`.
+  - Después: copia con la orden antigua del navegador, como `CodeBlock`; `copyFailedLabel` sale solo si tampoco así se pudo.
+  - Revisa: tus pruebas que hacen fallar `navigator.clipboard.writeText` para ver `copyFailedLabel`; ahora también tiene que fallar `document.execCommand`.
 - `running`: su tono es información, en azul.
   - Antes: era aviso, en naranja, el mismo de `attention`.
   - Después: algo que va bien ya no se confunde con algo que alguien tiene que revisar.
