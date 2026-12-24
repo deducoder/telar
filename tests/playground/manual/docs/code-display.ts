@@ -10,6 +10,7 @@ export const docs: Docs = {
 			title: "Code display",
 			blocks: [
 				{ type: 'text', text: "Un código corto que la persona muestra, dicta, copia o deja escanear para identificar algo. Se ve igual en cualquier etapa: lo que cambia es el título de arriba, no la pieza. El QR es ilustrativo." },
+				{ type: 'text', text: "<code>CodeDisplay</code> se quita en la v0.16.0: usa <code>QrCode</code> y <code>CopyButton</code>, que tienen su página. Mientras tanto funciona igual." },
 				{ type: 'demo', id: "code-display", piece: "CodeDisplay" },
 				{ type: 'rules', items: ["Una sola forma en todas las etapas: QR arriba y código debajo, con el mismo tamaño. La persona encuentra su código siempre en el mismo lugar.", "El QR va en su placa de 200. Cómo es la placa lo dice la página QR code.", "El código va en mono, 500, 32, con 0.2em entre letras, y a su lado el botón de copiar en plain. Debajo, una línea en muted que dice para qué sirve.", "Códigos de 4 a 6 caracteres, en mayúsculas y sin caracteres que se confunden al dictarlos (0 y O, 1 e I).", "El código siempre está en texto, no solo en el QR, y se anuncia letra por letra. Copiar confirma con un toast.", "Compact para filas y tarjetas: QR de 64 y código en 24, con copiar. No es para escanear de lejos: lleva a la pantalla completa."] },
 			]
@@ -20,6 +21,7 @@ export const docs: Docs = {
 			title: "Code display in a box",
 			blocks: [
 				{ type: 'text', text: "Cuando el código pertenece a un objeto con progreso (una tarjeta de sellos), el Code display lo encierra todo en una caja: lo que es, el progreso suelto, el QR y el código. Un solo objeto, sin grupo aparte." },
+				{ type: 'text', text: "La tarjeta de recompensa (<code>CodeDisplay</code> con <code>title</code>) se quita en la v0.16.0. Mientras tanto funciona igual." },
 			]
 		},
 		{
@@ -53,6 +55,7 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Donde no hay nada que escanear, la misma caja va sin QR y sin código (<code>StampCard</code>): el título, el avance y los sellos, para leer cómo va la tarjeta, o cómo será antes de tenerla. Se ve igual que la otra y cierra a 24 de los sellos. Donde la persona muestra su código, va la tarjeta con el QR y el código; nunca las dos juntas." },
 				{ type: 'text', text: "El logotipo del negocio va arriba del título, en un círculo de 48 que llena; sin él, la tarjeta va igual. Donde el logotipo es transparente se ve el fondo de la página, así el círculo se lee sobre la tarjeta. <code>alt</code> es el nombre del negocio: el título es el del premio, y sin él un lector de pantalla no diría de quién es la tarjeta. La tarjeta con código (<code>CodeDisplay</code>) lo lleva igual." },
+				{ type: 'text', text: "<code>StampCard</code> se quita en la v0.16.0. Mientras tanto funciona igual." },
 				{ type: 'demo', id: "without-a-code", piece: "CodeDisplay" },
 			]
 		},
@@ -62,6 +65,7 @@ export const docs: Docs = {
 			title: "Wallet button",
 			blocks: [
 				{ type: 'text', text: "WalletButton: la acción secundaria de la tarjeta cuando el producto la guarda en Google Wallet. Es una excepción con nombre, como las marcas de redes: va el botón oficial de Google tal cual (forma, color, logotipo y texto en el idioma de la persona), nunca un t-btn ni el acento. Telar no trae los archivos de Google: el producto pasa la imagen oficial, clara y oscura, por idioma, y el componente elige según el tema y el idioma. Enlace de 48 de alto, ancho según su imagen, centrado a 16 bajo la caja; su nombre accesible es el texto del botón. Mientras la función esté apagada en el producto (por ejemplo, sin verificar con Google), no se pinta y no deja hueco. Solo donde Google Wallet existe." },
+				{ type: 'text', text: "<code>WalletButton</code> se quita en la v0.16.0. Mientras tanto funciona igual." },
 				{ type: 'demo', id: "wallet-button", piece: "WalletButton" },
 			]
 		},

@@ -10,6 +10,7 @@ export const docs: Docs = {
 			title: "Row",
 			blocks: [
 				{ type: 'text', text: "Una cosa de una lista: imagen opcional, nombre, detalle y una acción o un chevron al final. Todo en la letra de interfaz." },
+				{ type: 'text', text: "La fila que vende (<code>t-row--sell</code>) se quita en la v0.16.0. Mientras tanto se ve igual." },
 				{ type: 'demo', id: "row", piece: "Row" },
 				{ type: 'text', text: "Varias filas o tarjetas seguidas van en una pila (<code>t-stack</code>): una debajo de otra, a 8 entre ellas y al ancho de la columna. La pila no trae margen: el cuerpo de la pantalla o la sección la separa de los demás bloques como a cualquier otro." },
 				{ type: 'text', text: "Cuando el detalle puede ser largo y todas las filas deben medir lo mismo, la fila lleva <code>t-row--fixed</code>: su segunda línea se queda en una sola y termina en puntos suspensivos. Vale igual en la fila que abre (<code>t-row--open</code>)." },

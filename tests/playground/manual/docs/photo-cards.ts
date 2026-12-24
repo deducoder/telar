@@ -10,6 +10,7 @@ export const docs: Docs = {
 			title: "Grid",
 			blocks: [
 				{ type: 'text', text: "La base de un catálogo, sin límite de tarjetas (t-cardgrid): dos columnas iguales que pueden encoger, con 16 entre tarjetas en los dos sentidos, también en un teléfono de 320. Foto 1:1, nombre en la letra del texto hasta en dos líneas y descripción hasta en dos; las tarjetas de una fila miden lo mismo y lo que sobra queda sobre el precio. Con un número impar, la última queda sola en su columna, sin estirarse." },
+				{ type: 'text', text: "La tarjeta que vende en cuadrícula, grande y horizontal (<code>t-card--sell</code>) y su rejilla (<code>t-cardgrid</code>) se quitan en la v0.16.0. Mientras tanto se ven igual." },
 				{ type: 'demo', id: "grid", piece: "CardSell" },
 			]
 		},
@@ -103,6 +104,7 @@ export const docs: Docs = {
 			title: "Price in the detail",
 			blocks: [
 				{ type: 'text', text: "En el detalle de un elemento, bajo su foto, el precio se lee grande (<code>t-detail-price</code>): en la letra del texto a 24 y con números tabulares. Sin descuento va solo. Con descuento, a su lado va el precio anterior tachado, más chico y en el color secundario, y al final la etiqueta del descuento, centrados en una fila. Si no caben, la etiqueta baja a la línea siguiente y ningún precio se corta." },
+				{ type: 'text', text: "<code>t-detail-price</code> se quita en la v0.16.0. Mientras tanto se ve igual." },
 				{ type: 'demo', id: "detail-price", piece: "DetailPrice", caption: "Sin descuento y con descuento." },
 			]
 		},
