@@ -24,4 +24,9 @@
 	<dl id="bare-four" class="t-figs">
 		{#each lists.four as [name, value] (name)}<div><dt>{name}</dt><dd>{value}</dd></div>{/each}
 	</dl>
+	<!-- One figure says how it changed and the other does not -->
+	<dl id="change" class="t-figs">
+		<div><dt>Registros</dt><dd>86</dd><dd class="t-figs-change">12 más que ayer</dd></div>
+		<div><dt>Bajas</dt><dd>3</dd></div>
+	</dl>
 </div>

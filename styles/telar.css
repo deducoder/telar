@@ -696,6 +696,9 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-figs dt+dd{align-self:flex-start}
 .t-figs dt{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-figs dd{margin:auto 0 0;font:500 24px/32px var(--font-text);color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The change of a figure, in words under its value. With one in the list, the values go right under their names, so they stay at the same height where only some change; where a name takes two lines, Figures lowers the values of the others (--t-figs-drop). */
+.t-figs dd.t-figs-change{margin:0;font:400 13px/18px var(--font-text);color:var(--text-muted);white-space:normal}
+.t-figs:has(.t-figs-change) dt+dd{margin-top:var(--t-figs-drop,0px)}
 .t-items{display:flex;flex-direction:column;gap:10px}
 .t-item{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;font:400 15px/22px var(--font-text)}
 .t-item>i{font-style:normal;color:var(--text-muted)}

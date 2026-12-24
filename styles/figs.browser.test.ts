@@ -57,4 +57,18 @@ describe('figures with their names', () => {
 		const wide = await layout(800);
 		expect(wide['long-four']).toEqual({ lines: [4], whole: true });
 	});
+
+	it('draws the change of a figure in gray under its value, and keeps the values of a line at the same height', async () => {
+		const page = await openFixture('FigsFixture', { width: 390, height: 1200, theme: behaviorThemes[0] });
+		try {
+			const name = await page.style('#change dt', ['color']);
+			expect(await page.style('#change .t-figs-change', ['fontSize', 'lineHeight', 'fontWeight', 'color'])).toEqual({ fontSize: '13px', lineHeight: '18px', fontWeight: '400', color: name.color });
+			const values = await page.raw.locator('#change dt + dd').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().top));
+			expect(values[1]).toBe(values[0]);
+			const [value, change] = [await page.rect('#change dt + dd'), await page.rect('#change .t-figs-change')];
+			expect(change.top - value.bottom).toBe(4);
+		} finally {
+			await page.close();
+		}
+	});
 });
