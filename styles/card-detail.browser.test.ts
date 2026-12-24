@@ -98,6 +98,8 @@ for (const theme of behaviorThemes) {
 					const heard = await page.raw.locator(`#${id} .t-card-head > div > span`).ariaSnapshot();
 					// Two words of the line, with no dot between them: the dot is only drawn
 					expect(heard, id).toBe('- text: En curso Vence el 30');
+					// The snapshot puts a space of its own around each box: the one a screen reader gets is the separator's
+					expect(await page.raw.evaluate((id) => getComputedStyle(document.querySelector(`#${id} .t-card-sub-sep`)!, '::after').content, id), id).toBe('"\u200b "');
 				}
 			} finally {
 				await page.close();
