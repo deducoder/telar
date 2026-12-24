@@ -366,9 +366,21 @@ El marco de una pantalla que va en teléfono y en escritorio. El producto escrib
 import Dialog from "telar/components/Dialog.svelte";
 ```
 
-Textos del producto: `title`, `message`, `confirmLabel` y `cancelLabel`.
+Textos del producto: `title`; en una pregunta, `message`, `confirmLabel` y `cancelLabel`; en una tarea, `closeLabel`.
 
-Pregunta que bloquea. `message` es un texto, o un snippet cuando el mensaje necesita más que texto: se dibuja en el lugar del mensaje y sigue siendo la descripción del diálogo. Sus respuestas son el par de decisiones (`t-decide`): del mismo ancho, la otra a la izquierda y la que confirma a la derecha, apiladas a todo el ancho con la que confirma arriba si sus etiquetas no caben lado a lado. Sin `cancelLabel` lleva una sola respuesta, a todo el ancho; Escape y el velo siguen cancelando. `destructive` pone la que confirma en el color de peligro, con la otra como secundaria; `onconfirm` y `oncancel` resuelven la pregunta. Con `formaction` (y `formmethod`, `post` por omisión), confirmar envía a esa dirección los campos del formulario en el que el diálogo está escrito, como el de una `Sheet`, sin revisarlos; el botón que pregunta lleva `popovertarget` con el `id` del diálogo, y así también confirma en una página sin JavaScript. Así cambian también las confirmaciones de `Sheet` y `SidePanel`, que usan `Dialog`.
+Se abre encima de la página para preguntar algo o para hacer una tarea corta. Con `children` guarda una tarea, con campos o sin ellos, en tableta y computadora (en el teléfono la tarea va en `Sheet`): `header` toma el lugar del título, `children` es el contenido, lo único que se desplaza, y `footer` el pie, siempre a la vista, con los botones que el producto quiera, en su orden y su jerarquía. `header` y `footer` reciben `{ close }`, que cierra como la X (`closeLabel`). Escape, tocar fuera, la X y `close` lo cierran sin preguntar, aunque haya algo escrito, y llaman a `onclose`. El foco empieza en el primer campo, o en el título si no hay campos. Un lector de pantalla lo anuncia como diálogo, no como alerta.
+
+```svelte
+<Dialog bind:open title="Editar sección" closeLabel="Cerrar">
+	<Field label="Nombre" name="name" bind:value={name} />
+	{#snippet footer({ close })}
+		<Button variant="secondary" onclick={close}>Cancelar</Button>
+		<Button onclick={save}>Guardar</Button>
+	{/snippet}
+</Dialog>
+```
+
+Sin `children`, es una pregunta que bloquea. `message` es un texto, o un snippet cuando el mensaje necesita más que texto: se dibuja en el lugar del mensaje y sigue siendo la descripción del diálogo. Sus respuestas son el par de decisiones (`t-decide`): del mismo ancho, la otra a la izquierda y la que confirma a la derecha, apiladas a todo el ancho con la que confirma arriba si sus etiquetas no caben lado a lado. Sin `cancelLabel` lleva una sola respuesta, a todo el ancho; Escape y el velo siguen cancelando. `destructive` pone la que confirma en el color de peligro, con la otra como secundaria; `onconfirm` y `oncancel` resuelven la pregunta. Con `formaction` (y `formmethod`, `post` por omisión), confirmar envía a esa dirección los campos del formulario en el que el diálogo está escrito, como el de una `Sheet`, sin revisarlos; el botón que pregunta lleva `popovertarget` con el `id` del diálogo, y así también confirma en una página sin JavaScript. Así cambian también las confirmaciones de `Sheet` y `SidePanel`, que usan `Dialog`.
 
 Para eliminar desde una hoja, el botón y su diálogo van en la zona baja de la `Sheet`:
 

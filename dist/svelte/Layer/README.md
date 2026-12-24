@@ -22,6 +22,7 @@ Un arrastre de un dedo solo mueve lo que se desplaza dentro de una capa abierta 
 | `beforeclose` | `(by: 'veil' \| 'escape') => boolean` | | dice si el cierre viene de tocar el velo o de Escape; `false` deja la capa abierta |
 | `from` | `'right'` | | |
 | `motion` | `'sheet' \| 'panel'` | | |
+| `initial` | `() => HTMLElement \| undefined` | | lo que toma el foco al abrir cuando nada dentro lleva `data-initial`; sin ella, su primer control |
 
 ## Snippets
 
@@ -45,7 +46,7 @@ Un arrastre de un dedo solo mueve lo que se desplaza dentro de una capa abierta 
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Layer.svelte.test.ts` | abrir, cerrar, el foco, el bloqueo del scroll, la página fija donde estaba hasta que cierra la última capa, el dedo que solo desplaza lo que puede moverse dentro de la capa y su rol (jsdom) |
+| `tests/Layer.svelte.test.ts` | abrir, cerrar, el foco y dónde empieza, el bloqueo del scroll, la página fija donde estaba hasta que cierra la última capa, el dedo que solo desplaza lo que puede moverse dentro de la capa y su rol (jsdom) |
 | `tests/Layer.browser.test.ts` | las capas en una página desplazada, que queda en su lugar al abrir y al cerrar, y unas sobre otras |
 | `tests/Layer.focus.browser.test.ts` | el foco y su anillo según cómo se abrió; con el foco en su título, Tab y Mayús+Tab no se salen de la capa |
 | `tests/Layer.motion.browser.test.ts` | el movimiento de cada tipo de capa y la preferencia de menos movimiento |
