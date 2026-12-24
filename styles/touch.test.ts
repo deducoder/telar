@@ -39,6 +39,8 @@ const pieces: Piece[] = [
 	{ name: 't-minifoot', html: '<div class="t-minifoot"><a href="#">Terms and conditions</a></div>', touched: '.t-minifoot a' },
 	{ name: 't-foot social', html: '<div class="t-foot"><div class="social"><a href="#" aria-label="Network"></a></div></div>', touched: '.t-foot .social a' },
 	{ name: 't-foot strip', html: '<div class="t-foot"><div class="strip"><a href="#">Terms and conditions</a></div></div>', touched: '.t-foot .strip a' },
+	{ name: 't-pagination', html: '<nav class="t-pagination"><div class="t-pagination-row"><a href="#">1</a></div></nav><style>.t-pagination{width:640px}</style>', touched: '.t-pagination a' },
+	{ name: 't-pagination short', html: '<nav class="t-pagination"><div class="t-pagination-row"><a class="t-pagination-step" href="#"><span>Next</span></a></div></nav>', touched: '.t-pagination a' },
 	{ name: 't-tile', html: '<div class="t-tiles"><button class="t-tile"><b>1</b><span>Label</span></button></div>', touched: '.t-tile' },
 ];
 

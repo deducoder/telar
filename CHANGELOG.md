@@ -48,6 +48,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Card` con `href`: toda la tarjeta se toca para abrir su detalle, sin flecha ni texto de acción. Es un solo enlace, con el título como nombre, y su botón de opciones se toca aparte. Con `href` no se dibujan sus `actions`.
 - `Meter`: cuánto hay (`value`) de un total (`max`), con su nombre (`label`) y su valor como se lee (`valueLabel`). Es el dibujo de `t-meter`, sin cambios, y un lector de pantalla lo oye como un medidor. Lleno es un límite: no cambia de color.
 - `Progress`: algo que avanza hacia un final (`value`, `max`), con su nombre (`label`) y su valor como se lee (`valueLabel`). El tono y el símbolo los pone Telar: azul mientras avanza, verde al terminar y rojo con `error`, que dice qué falló y deja la barra donde iba. Sin `value` no se sabe cuánto falta, y la barra pasa una y otra vez hasta que lo hay.
+- `Pagination`: recorre una lista larga por páginas. Recibe la que está abierta (`page`), cuántas hay (`pages`) y la dirección de cada una (`href`): cada número es un enlace, así que se puede compartir y funciona sin JavaScript. Con una sola página no se dibuja, y donde los números no caben, como en un teléfono, quedan las flechas y la cuenta. Todos sus textos los pone el producto.
 
 ### Changed
 

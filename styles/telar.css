@@ -99,7 +99,7 @@
 /* Any control that is touched selects no text when held: what has to be copied is offered with a button. Its menu is the one of
    the links of control further down, which keeps `data-hold`. What is typed inside a control or a label is selected as always. */
 :is(button,summary,select,[role="button"],[role="tab"],[role="menuitem"],[role="option"],[role="switch"],label:has(>input:is([type="checkbox"],[type="radio"]))),
-a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-topbar-brand,.t-toc a,.t-dl-row,.t-row,.t-wrow,.t-card--photo,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item,.t-wallet>a){-webkit-user-select:none;user-select:none}
+a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t-header a,.t-topbar-brand,.t-toc a,.t-dl-row,.t-row,.t-wrow,.t-card--photo,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item,.t-wallet>a){-webkit-user-select:none;user-select:none}
 :is(button,summary,[role="button"],[role="tab"],[role="menuitem"],[role="option"],label) :is(input,textarea,[contenteditable]:not([contenteditable="false"])){-webkit-user-select:text;user-select:text}
 .t-pill[aria-pressed="true"],.t-pill.is-on{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:500}
 
@@ -177,6 +177,29 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-top
 /* The process ends: green goes through the steps in order */
 .t-steps.is-ending>.t-step::after,.t-steps.is-ending .t-step-sym{transition-delay:calc(var(--motion-stagger)*var(--i))}
 @media (prefers-reduced-motion:reduce){:is(.t-step,.t-steps-line) .t-step-sym,.t-step b,.t-step::after,.t-steps-now{transition:none}}
+/* Pagination: the pages of a long list, each one a link. Its numbers change place from one page to the next, so no mark travels between them */
+/* A place as wide as what it holds cannot ask the piece for its width: there it is 280, what the short form takes in one line with four figures */
+.t-pagination{width:100%;container-type:inline-size;contain-intrinsic-inline-size:280px}
+.t-pagination-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.t-pagination-row>:is(a,span){display:inline-grid;place-items:center;box-sizing:border-box;min-width:44px;height:44px;border-radius:var(--radius-pill);color:var(--text);font:400 16px/24px var(--font-text);font-variant-numeric:tabular-nums;text-decoration:none;transition:background-color var(--motion-fast) var(--ease-out)}
+.t-pagination-row>a[aria-current]{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:500}
+.t-pagination-row>.t-pagination-step{position:relative;display:inline-flex;justify-content:center;gap:4px;padding:0 16px}
+.t-pagination-step[aria-disabled]{opacity:.5;cursor:not-allowed}
+@media (hover:hover){.t-pagination-row>a[href]:not([aria-current]):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+.t-pagination-row>a[href]:not([aria-current]):active{background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-pagination-row>a[aria-current]:active{background:color-mix(in srgb,var(--text) 12%,color-mix(in srgb,var(--accent) 12%,transparent))}
+.t-pagination-row>a:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-pagination-row>.t-pagination-count{display:none}
+/* Seven places and the two ends take 578, and some more in a wider letter: in a place narrower than 600, as a phone or a panel, only the arrows and the count are drawn */
+@container (max-width:599.98px){.t-pagination-row{flex-wrap:nowrap;justify-content:space-between;gap:16px}
+.t-pagination-row>:is(a,span):not(.t-pagination-step,.t-pagination-count){display:none}
+.t-pagination-row>.t-pagination-count{display:block;min-width:0;height:auto;border-radius:0;text-align:center}
+.t-pagination-row>.t-pagination-step{flex:none;width:44px;padding:0;background:color-mix(in srgb,var(--text) 5%,transparent);transition:background-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
+@media (hover:hover){.t-pagination-row>.t-pagination-step[href]:not([aria-current]):hover{background:color-mix(in srgb,var(--text) 11%,transparent)}}
+.t-pagination-row>.t-pagination-step[href]:not([aria-current]):active{background:color-mix(in srgb,var(--text) 17%,transparent);transform:scale(.97)}
+.t-pagination-step>.t-ico{width:24px;height:24px}
+.t-pagination-step>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+@media (prefers-reduced-motion:reduce){.t-pagination-row>.t-pagination-step[href]:not([aria-current]):active{transform:none}}
 /* Code display */
 .t-code{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .t-qrtile{background:#fff;border-radius:var(--radius-card);padding:16px;width:200px;flex:none}
@@ -1180,7 +1203,7 @@ a[href]:not([data-hold="menu"]){--t-hold:none;-webkit-touch-callout:none}
    dragged there; with a mouse a row, a card or a text link is still dragged to another tab */
 @media (hover:none){a[href]:not([data-hold="menu"]){-webkit-user-drag:none}}
 /* A control is not dragged with a mouse either; a row or a card still is, to another tab */
-a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-topbar-brand,.t-toc a,.t-dl-row,.t-row--locked,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item,.t-wallet>a,.t-seg>a):not([data-hold="menu"]){-webkit-user-drag:none}
+a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t-header a,.t-topbar-brand,.t-toc a,.t-dl-row,.t-row--locked,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item,.t-wallet>a,.t-seg>a):not([data-hold="menu"]){-webkit-user-drag:none}
 a.t-row,a.t-card--photo{color:var(--text);text-decoration:none;outline:none;transition:background-color var(--motion-fast) var(--ease-out)}
 a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){a.t-row:hover,a.t-card--photo:hover,.t-tile:hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
 :is(a.t-row,a.t-card--photo,.t-choice,.t-tile):is(:active,.is-active){background-color:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
