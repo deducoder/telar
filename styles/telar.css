@@ -1077,10 +1077,10 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 :is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small:has(>.t-badge:not(.t-badge--compact):not(.t-badge--plain)+span):not(:has(>.t-badge>:not(.t-ico)))>span:last-child{flex-shrink:.001}
 :is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small:has(>.t-badge:not(.t-badge--compact):not(.t-badge--plain)+span):not(:has(>.t-badge>:not(.t-ico))):has(>.t-badge>.t-ico)>span:last-child{margin-top:7px}
 /* A status without fill longer than its room, at the side of a name or in a second line, wraps, with its symbol by the first line */
-:is(.t-row,.t-dl-row,.t-line)>.t-badge.t-badge--plain:not(.t-badge--compact),:is(.t-row,.t-dl-row,.t-line) small>.t-badge.t-badge--plain:not(.t-badge--compact){flex:0 1 auto;height:auto;min-height:18px;min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere}
-:is(.t-row,.t-dl-row,.t-line)>.t-badge.t-badge--plain:not(.t-badge--compact)>.t-ico,:is(.t-row,.t-dl-row,.t-line) small>.t-badge.t-badge--plain:not(.t-badge--compact)>.t-ico{flex:none;align-self:flex-start;margin-top:1px}
+:is(.t-row,.t-dl-row,.t-line)>.t-badge.t-badge--plain:not(.t-badge--compact),:is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small>.t-badge.t-badge--plain:not(.t-badge--compact){flex:0 1 auto;height:auto;min-height:18px;min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere}
+:is(.t-row,.t-dl-row,.t-line)>.t-badge.t-badge--plain:not(.t-badge--compact)>.t-ico,:is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small>.t-badge.t-badge--plain:not(.t-badge--compact)>.t-ico{flex:none;align-self:flex-start;margin-top:1px}
 /* What follows the status in a second line stays at its side, however it is written, so its dot never starts a line */
-:is(.t-row,.t-line) small:has(>.t-badge--plain:first-child){display:grid;grid-auto-flow:column;grid-auto-columns:auto;justify-content:start;align-items:start}
+:is(.t-row:not(.t-row--fixed),.t-line) small:has(>.t-badge--plain:first-child){display:grid;grid-auto-flow:column;grid-auto-columns:auto;justify-content:start;align-items:start}
 /* A symbol alone in a row that opens something: with a cursor it names its status over itself; on a touch screen there is nothing to reveal. */
 :is(.t-dl-row,.t-row,.t-line)>.t-badge--compact{position:relative}
 @media (hover:hover){:is(.t-dl-row,.t-row,.t-line)>.t-badge--compact:hover::after{content:attr(aria-label);position:absolute;right:0;bottom:calc(100% + 4px);padding:2px 8px;border-radius:var(--radius-photo);background:var(--surface-raised);color:var(--text);box-shadow:var(--elevation),inset 0 0 0 1px var(--line);font:400 13px/18px var(--font-text);white-space:nowrap;pointer-events:none}}

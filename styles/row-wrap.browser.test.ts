@@ -317,3 +317,22 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+for (const theme of behaviorThemes) {
+	describe(`a fixed row with a status without fill in its second line (${theme})`, () => {
+		it.each([390, 320])('keeps that line in one at %i, inside the row', async (width) => {
+			const page = await openFixture('RowWrapFixture', { theme, width, height: 4000, props: { long: '1' } });
+			try {
+				// The line cuts what it holds, so it is its own box that stays in the row
+				expect((await page.raw.evaluate(out, ['fixed'])).page).toBe(width);
+				const line = await page.raw.locator('#fixed small').evaluate((el) => {
+					const box = el.getBoundingClientRect();
+					return { height: box.height, past: Math.max(0, box.right - el.closest('.t-row')!.getBoundingClientRect().right), cuts: getComputedStyle(el).overflowX };
+				});
+				expect(line).toEqual({ height: 18, past: 0, cuts: 'hidden' });
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
