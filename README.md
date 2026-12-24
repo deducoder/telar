@@ -228,6 +228,16 @@ El código de un ejemplo en un bloque (`t-codeblock`, 10 Docs), para sitios de d
 
 El botón de copiar deja en el portapapeles el código de la pestaña elegida, sin los números de línea; si la página no tiene portapapeles (una dirección que no es segura) copia con la orden antigua. Al copiar, el icono pasa a check y la cabecera dice `copiedLabel` por 2 s, anunciado como estado; después vuelve sola, y copiar otra vez antes empieza los 2 s de nuevo. `oncopy` y `oncopyerror` avisan con el código y la pestaña. `tab` (`'svelte'` o `'html'`) se puede enlazar.
 
+### CopyButton
+
+```js
+import CopyButton from "telar/components/CopyButton.svelte";
+```
+
+Textos del producto: `label` (lo que dice el botón, como "Copiar", y el nombre que oye un lector de pantalla).
+
+Copia `value` con un toque. Es un `Button` por fuera: `variant` es `tonal` si no se dice otra (`primary`, `secondary` o `text`) y mide 48, o 40 con `small`. Donde el navegador no da el portapapeles copia con la orden antigua, como `CodeBlock`. `oncopy` avisa con el texto copiado.
+
 ### CodeDisplay
 
 ```js
