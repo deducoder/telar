@@ -59,6 +59,29 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('goes below whole when its longest word does not fit beside the status, instead of being split', async () => {
+			const page = await openFixture('CardLegacyFixture', { theme, width: 320, height: 760 });
+			try {
+				const { card, down, height } = await page.raw.evaluate(beside, 'answer');
+				expect({ card, down, height }).toEqual({ card: 106, down: 24, height: 18 });
+			} finally {
+				await page.close();
+			}
+		});
+
+		it.each([390, 320])('breaks a word wider than the card inside it at %i', async (width) => {
+			const page = await openFixture('CardLegacyFixture', { theme, width, height: 760 });
+			try {
+				const past = await page.raw.evaluate(() => {
+					const rest = document.querySelector('#word .t-card-head > div > span > span:last-child')!;
+					return { past: rest.getBoundingClientRect().right - rest.closest('.t-card-head > div')!.getBoundingClientRect().right, hidden: rest.scrollWidth - rest.clientWidth, page: document.documentElement.scrollWidth };
+				});
+				expect(past).toEqual({ past: 0, hidden: 0, page: width });
+			} finally {
+				await page.close();
+			}
+		});
+
 		it.each([390, 320])('is after a dot that is drawn at %i when both share a line', async (width) => {
 			const page = await openFixture('CardStatusFixture', { theme, width, height: 760 });
 			try {

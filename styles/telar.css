@@ -1016,6 +1016,9 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 /* What follows the status in the head of a card stays on its line and takes the lines it needs there: its separator never starts a line */
 .t-card-head>div>span:has(>.t-badge--plain){align-items:flex-start}
 .t-card-head>div>span:has(>.t-badge--plain)>span:not(.t-badge){flex:1 1 0;min-width:0}
+/* Written by hand with its dot in the text, what follows a status goes below when its longest word does not fit beside it;
+   where it fits, it sits as before */
+.t-card:not(.t-card--overview) .t-card-head>div>span:has(>.t-badge--plain):not(:has(>.t-card-sub-sep))>span:not(.t-badge){min-width:auto;max-width:100%;overflow-wrap:break-word}
 /* A status that wraps and one with fill that is cut leave the overview card out: it keeps how it was until it leaves Telar in
    v0.16.0. The separator of the line of detail is a class it never had */
 /* A status longer than its line, under the title of a card, takes the lines it needs, with its symbol by the first */
