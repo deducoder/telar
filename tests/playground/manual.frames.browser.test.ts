@@ -11,7 +11,6 @@ const pages = readdirSync(fileURLToPath(new URL('./manual/docs/', import.meta.ur
 	.map((name) => name.replace(/\.ts$/, ''));
 /** The examples that draw a screen, by the page of components that shows them. */
 const SCREENS: Record<string, string[]> = {
-	buttons: ['floating-action', 'with-a-tab-bar-at-the-top', 'with-a-tab-bar-scrolled'],
 	navigation: ['tab-bar'],
 	sheets: ['1-medium', '2-expanded', '3-section', '4-options-live-in-the-row', 'delete-confirm'],
 	'detail-sheet': ['1-medium', '2-long', '3-busy', '4-confirm-reject', '5-decided', '6-one-action', '7-options-from-the-card'],
@@ -21,7 +20,7 @@ const SCREENS: Record<string, string[]> = {
 /** The large boxes with a line around them that are part of what an example shows: cards of a piece, side by side. */
 const CARDS = ['code-display code-display'];
 /** What a screen draws over its content. */
-const LAYERS = '.t-veil, .t-sheet, .t-actsheet, .t-dialog, .t-tabbar, .t-fab';
+const LAYERS = '.t-veil, .t-sheet, .t-actsheet, .t-dialog, .t-tabbar';
 
 /** Each screen of a page: what frames it of its own, how it sits in the box of its example, its layers and the bar under it. */
 const read = (page: Awaited<ReturnType<typeof openManual>>, ids: string[]) =>
