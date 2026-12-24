@@ -1,5 +1,5 @@
 import '../shared/hold.js';
-import type { Snippet } from 'svelte';
+import { type Snippet } from 'svelte';
 interface Tab {
     label: string;
     /** What is seen under the tabs while this one is the current. */

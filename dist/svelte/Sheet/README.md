@@ -60,8 +60,8 @@ No son API pública.
 - `Dialog`: la pregunta al cerrar con cambios sin guardar
 - `sections`: el registro de las hojas abiertas y de las secciones que la hoja abierta muestra en su marco
 - `morph`: los trazados con que la X se vuelve flecha y la flecha vuelve a ser X, en tres barras del mismo grosor
-- `content-change`: saca lo anterior hacia un lado y trae lo nuevo desde el otro
 - `shared/sheet-drag`: decide qué pasa al soltar un arrastre
+- `shared/content-change`: saca lo anterior hacia un lado y trae lo nuevo desde el otro
 - `shared/motion`: lee las duraciones y los tokens de movimiento
 - `shared/focusable`: el selector de lo que se alcanza con el teclado
 

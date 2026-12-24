@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../shared/hold.js';
-	import type { Snippet } from 'svelte';
+	import { flushSync, tick, untrack, type Snippet } from 'svelte';
+	import { contentArrives, contentLeaves, type Side } from '../shared/content-change';
 	import { FOCUSABLE } from '../shared/focusable';
 	import { travel } from '../shared/travel.svelte';
 
@@ -26,10 +27,50 @@
 	const shown = $derived(tabs[current] ? current : 0);
 	const way = travel(() => shown);
 
+	const panel = (index: number) => document.getElementById(`${uid}-panel-${index}`);
+
+	// The tab is marked at the touch; its content is seen once the one before has left
+	let seen = $state(untrack(() => shown));
+	// The tab the person asked for: the change goes toward its side. One of the product has no side and only fades
+	let asked: number | undefined;
+	let moving: Animation | undefined;
+	$effect(() => {
+		const next = shown;
+		untrack(() => change(next));
+	});
+	$effect(() => () => moving?.cancel());
+
+	function change(next: number) {
+		const side: Side | undefined = next !== asked ? undefined : next > seen ? 1 : -1;
+		asked = undefined;
+		if (moving || next === seen) return;
+		const was = panel(seen);
+		if (!was?.animate) {
+			seen = next;
+			return;
+		}
+		const leaving = (moving = contentLeaves(was, side));
+		leaving.onfinish = () => {
+			flushSync(() => (seen = shown));
+			leaving.cancel();
+			moving = undefined;
+			const now = panel(seen);
+			if (!now) return;
+			const arriving = (moving = contentArrives(now, side));
+			arriving.onfinish = () => {
+				moving = undefined;
+				change(shown);
+			};
+		};
+	}
+
 	function choose(index: number) {
 		if (index === shown) return;
+		asked = index;
 		current = index;
 		onchange?.(index);
+		// A product that refuses the tab leaves nothing asked: what it does later is its own change
+		tick().then(() => (asked = undefined));
 	}
 
 	/** The arrows, Home and End take the focus to another tab, and its content is shown with it. */
@@ -45,8 +86,8 @@
 	// A content with nothing to focus inside is a stop of the keyboard itself, so it can be reached and read
 	let still = $state<number>();
 	$effect(() => {
-		const panel = document.getElementById(`${uid}-panel-${shown}`);
-		still = panel && !panel.querySelector(FOCUSABLE) ? shown : undefined;
+		const now = panel(seen);
+		still = now && !now.querySelector(FOCUSABLE) ? seen : undefined;
 	});
 </script>
 
@@ -59,6 +100,6 @@
 	</div>
 	<!-- Every content stays in the page, so each tab has its own to point to and what was typed in one is kept -->
 	{#each tabs as tab, i}
-		<div class="t-tabs-panel" role="tabpanel" id="{uid}-panel-{i}" aria-labelledby="{uid}-tab-{i}" hidden={i !== shown} tabindex={i === still ? 0 : undefined}>{@render tab.content()}</div>
+		<div class="t-tabs-panel" role="tabpanel" id="{uid}-panel-{i}" aria-labelledby="{uid}-tab-{i}" hidden={i !== seen} tabindex={i === still ? 0 : undefined}>{@render tab.content()}</div>
 	{/each}
 </div>

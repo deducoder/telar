@@ -7,7 +7,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { shape } from './morph';
 	import { release, EXPAND_DISTANCE, CLOSE_SPEED } from '../shared/sheet-drag';
-	import { contentArrives, contentLeaves } from './content-change';
+	import { contentArrives, contentLeaves } from '../shared/content-change';
 	import { easing, milliseconds, token } from '../shared/motion';
 	import { FOCUSABLE } from '../shared/focusable';
 

@@ -3,7 +3,7 @@
  * gone, what is new comes from the other. `side` is 1 when the new one is ahead and -1 when it is behind; without it, or with less
  * motion, both only fade. Whoever calls it changes the content in between and cancels the one that left, which stays out until then.
  */
-import { milliseconds, token } from '../shared/motion';
+import { milliseconds, token } from './motion';
 const reach = (node, side) => (side && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? side * (parseFloat(token(node, '--move-reveal')) || 0) : undefined);
 /** Takes out what is shown. */
 export function contentLeaves(node, side) {

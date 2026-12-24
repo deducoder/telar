@@ -4,7 +4,7 @@
  * motion, both only fade. Whoever calls it changes the content in between and cancels the one that left, which stays out until then.
  */
 
-import { milliseconds, token } from '../shared/motion';
+import { milliseconds, token } from './motion';
 
 export type Side = 1 | -1;
 

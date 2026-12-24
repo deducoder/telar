@@ -1,0 +1,160 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openFixture, type FixturePage } from '../../../tests/browser/harness';
+import { sameCurve } from '../../../tests/browser/motion';
+
+afterAll(closeHarness);
+
+interface Move {
+	/** The tab whose content moves. */
+	of: string;
+	duration: number;
+	delay: number;
+	easing: string;
+	opacity: number[];
+	/** Where it is at each end, from its place to the right. */
+	x: number[];
+}
+interface Look {
+	/** The contents on screen, by their tab. */
+	seen: string[];
+	moves: Move[];
+	/** What the control says is chosen, and what the product was told. */
+	chosen: string;
+	said: string;
+}
+type Step = { tap: string } | { product: true } | { finish: true };
+
+/** Does each step in the page and looks at the contents one frame after it. What moves is held there and ended by hand, so no look depends on the clock. */
+const looks = (page: FixturePage, steps: Step[]) =>
+	page.raw.evaluate(async (steps) => {
+		const frame = () => new Promise((done) => requestAnimationFrame(done));
+		const panels = [...document.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+		const tabs = [...document.querySelectorAll<HTMLElement>('[role="tab"]')];
+		const nameOf = (panel: HTMLElement) => document.getElementById(panel.getAttribute('aria-labelledby')!)!.textContent!;
+		const found = [];
+		for (const step of steps) {
+			if ('tap' in step) tabs.find((tab) => tab.textContent === step.tap)!.click();
+			else if ('product' in step) document.getElementById('product')!.click();
+			else for (const panel of panels) for (const one of panel.getAnimations()) one.finish();
+			await frame();
+			for (const panel of panels) for (const one of panel.getAnimations()) one.pause();
+			found.push({
+				seen: panels.filter((panel) => !panel.hidden).map(nameOf),
+				moves: panels.flatMap((panel) =>
+					panel.getAnimations().map((one) => {
+						const { duration, delay, easing } = one.effect!.getTiming();
+						const frames = (one.effect as KeyframeEffect).getKeyframes();
+						return {
+							of: nameOf(panel),
+							duration: Number(duration),
+							delay: delay!,
+							easing: easing!,
+							opacity: frames.map((one) => Number(one.opacity)),
+							x: frames.map((one) => (!one.transform || one.transform === 'none' ? 0 : parseFloat(String(one.transform).slice('translateX('.length))))
+						};
+					})
+				),
+				chosen: tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')!.textContent!,
+				said: document.getElementById('said')!.textContent!
+			});
+		}
+		return found;
+	}, steps) as Promise<Look[]>;
+
+const tokens = (page: FixturePage) =>
+	page.raw.evaluate(() => {
+		const style = getComputedStyle(document.querySelector('.telar')!);
+		const read = (name: string) => style.getPropertyValue(name).trim();
+		const time = (name: string) => parseFloat(read(name)) * (/\dms$/.test(read(name)) ? 1 : 1000);
+		return { fast: time('--motion-fast'), base: time('--motion-base'), reveal: parseFloat(read('--move-reveal')), easeIn: read('--ease-in'), easeOut: read('--ease-out') };
+	});
+
+const open = (props: Record<string, string> = {}, reducedMotion = false) => openFixture('TabsFixture', { width: 390, height: 844, reducedMotion, props });
+
+describe('the content of Tabs when the person goes to another tab', () => {
+	for (const slow of ['', '1'])
+		for (const [way, from, to, side] of [
+			['ahead', '0', 'Notas', 1],
+			['behind', '2', 'Resumen', -1]
+		] as const) {
+			it(`leaves away from a tab ${way} and, once it is gone, the new one comes from its side, with the motion of the tokens${slow && ' the page changed'}`, async () => {
+				const page = await open({ current: from, slow });
+				try {
+					const { fast, base, reveal, easeIn, easeOut } = await tokens(page);
+					const was = from === '0' ? 'Resumen' : 'Notas';
+					const [leaving, arriving, rest] = await looks(page, [{ tap: to }, { finish: true }, { finish: true }]);
+
+					expect(leaving.seen).toEqual([was]);
+					expect(leaving.chosen).toBe(to);
+					expect(leaving.moves).toMatchObject([{ of: was, duration: fast, delay: 0, opacity: [1, 0], x: [0, -side * reveal] }]);
+					expect(sameCurve(leaving.moves[0].easing, easeIn), leaving.moves[0].easing).toBe(true);
+
+					expect(arriving.seen).toEqual([to]);
+					expect(arriving.moves).toMatchObject([{ of: to, duration: base, delay: 0, opacity: [0, 1], x: [side * reveal, 0] }]);
+					expect(sameCurve(arriving.moves[0].easing, easeOut), arriving.moves[0].easing).toBe(true);
+
+					expect(rest).toMatchObject({ seen: [to], moves: [], chosen: to });
+				} finally {
+					await page.close();
+				}
+			});
+		}
+
+	it('never shows two contents nor scrolls the page sideways while it changes', async () => {
+		const page = await open();
+		try {
+			const frames = await page.raw.evaluate(async () => {
+				const panels = [...document.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+				(document.querySelectorAll('[role="tab"]')[2] as HTMLElement).click();
+				const found = [];
+				do {
+					await new Promise((done) => requestAnimationFrame(done));
+					found.push({ seen: panels.filter((panel) => !panel.hidden).length, wide: document.documentElement.scrollWidth > innerWidth });
+				} while (panels.some((panel) => panel.getAnimations().length));
+				return found;
+			});
+			expect(frames.length).toBeGreaterThan(2);
+			expect(frames.filter((frame) => frame.seen !== 1 || frame.wide)).toEqual([]);
+			expect(await page.raw.getByRole('tabpanel', { name: 'Notas' }).count()).toBe(1);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('only fades with less motion', async () => {
+		const page = await open({}, true);
+		try {
+			const [leaving, arriving] = await looks(page, [{ tap: 'Archivos' }, { finish: true }]);
+			expect(leaving.moves).toMatchObject([{ of: 'Resumen', opacity: [1, 0], x: [0, 0] }]);
+			expect(arriving.moves).toMatchObject([{ of: 'Archivos', opacity: [0, 1], x: [0, 0] }]);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('the content of Tabs when the product changes the tab', () => {
+	it('only fades, since nobody touched a side', async () => {
+		const page = await open();
+		try {
+			const [leaving, arriving] = await looks(page, [{ product: true }, { finish: true }]);
+			expect(leaving.moves).toMatchObject([{ of: 'Resumen', opacity: [1, 0], x: [0, 0] }]);
+			expect(arriving.moves).toMatchObject([{ of: 'Notas', opacity: [0, 1], x: [0, 0] }]);
+			expect(arriving.said).toBe('');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('only fades too when it goes to the tab it refused the person before', async () => {
+		const page = await open({ refuse: '1' });
+		try {
+			const [refused, leaving, arriving] = await looks(page, [{ tap: 'Notas' }, { product: true }, { finish: true }]);
+			expect(refused).toEqual({ seen: ['Resumen'], moves: [], chosen: 'Resumen', said: '2' });
+			expect(leaving.moves).toMatchObject([{ of: 'Resumen', opacity: [1, 0], x: [0, 0] }]);
+			expect(arriving.moves).toMatchObject([{ of: 'Notas', opacity: [0, 1], x: [0, 0] }]);
+		} finally {
+			await page.close();
+		}
+	});
+});
