@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Progress',
-		board: '07 Feedback',
+		board: 'Progress',
 		states: [
 			'Halfway',
 			'Done',

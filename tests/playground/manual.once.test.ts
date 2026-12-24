@@ -14,6 +14,8 @@ import { docs as cards } from './manual/docs/surfaces';
 import { docs as menus } from './manual/docs/menus-and-dialogs';
 import { docs as navigation } from './manual/docs/navigation';
 import { docs as stepsPage } from './manual/docs/steps';
+import { docs as progress } from './manual/docs/progress';
+import { docs as meter } from './manual/docs/meter';
 
 const titles = (docs: Docs) => docs.sections.map((section) => section.title);
 
@@ -62,6 +64,24 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 		expect((stepsPage.rules ?? []).join(' ')).toContain('procesos de 3 a 5 pasos');
 	});
 
+	it('gives Progress and Meter a page each, which tell one from the other, and leaves in Feedback only what a wait looks like', () => {
+		expect(titles(progress)).toEqual(['Progress', 'Without a value']);
+		expect(titles(meter)).toEqual(['Meter', 'Several together']);
+		expect((progress.rules ?? []).join(' ')).toContain('Siempre es una barra');
+		expect((meter.rules ?? []).join(' ')).toContain('Lleno es un límite');
+		for (const docs of [progress, meter]) expect(docs.which!.rows.map(([, use]) => use)).toEqual(expect.arrayContaining(['Progress', 'Meter']));
+		expect(readFileSync(new URL('./manual/docs/feedback/loading-and-progress.svelte', import.meta.url), 'utf8')).not.toContain('t-meter');
+		const loading = feedback.sections.find((section) => section.id === 'loading-and-progress')!;
+		expect(loading.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join(' ')).not.toContain('medidor');
+		expect(feedback.which!.rows.map(([, use]) => use)).toContain('Progress');
+	});
+
+	it('says in the page of Progress and in its README that with less motion only its name explains a bar with no value', () => {
+		const section = progress.sections.find((one) => one.id === 'without-a-value')!;
+		expect(section.blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])).join(' ')).toContain('Para quien pidió menos movimiento la barra se queda quieta a la mitad, y el texto es lo único que lo explica.');
+		expect(readFileSync(new URL('../../components/Progress/README.md', import.meta.url), 'utf8')).toContain('Con menos movimiento la barra se queda quieta a la mitad, y el nombre es lo único que lo explica');
+	});
+
 	it('gives Field its own page, with its parts and the rules of what is typed in one line, and takes them out of Inputs', () => {
 		expect(titles(field)).toEqual(['Field', 'Types', 'Start and end', 'Numbers', 'Answers', 'Password and search']);
 		expect(titles(inputs).filter((title) => title.startsWith('Field'))).toEqual([]);
@@ -107,8 +127,8 @@ const titleOf = (path: string) => pageFile(path).match(/title: '([^']*)'/)![1];
 // Components is read in six families, as the Artifact «Orden de los componentes» decided: from the most used to the least used in each
 const TREE: [string, [string, string][]][] = [
 	['Acciones y entrada', [['buttons', 'Buttons'], ['copy-button', 'Copy button'], ['selection', 'Selection'], ['field', 'Field'], ['inputs', 'Inputs'], ['scanner', 'Scanner']]],
-	['Contenido', [['lists', 'Lists'], ['line-items', 'Line items'], ['locked-row', 'Locked row'], ['photo-cards', 'Photo cards'], ['images', 'Images'], ['badges', 'Badges'], ['code-display', 'Code display'], ['qr-code', 'QR code'], ['tracker', 'Tracker compact'], ['figures', 'Figures']]],
-	['Avisos', [['toast', 'Toast'], ['feedback', 'Feedback']]],
+	['Contenido', [['lists', 'Lists'], ['line-items', 'Line items'], ['locked-row', 'Locked row'], ['photo-cards', 'Photo cards'], ['images', 'Images'], ['badges', 'Badges'], ['code-display', 'Code display'], ['qr-code', 'QR code'], ['tracker', 'Tracker compact'], ['figures', 'Figures'], ['meter', 'Meter']]],
+	['Avisos', [['toast', 'Toast'], ['feedback', 'Feedback'], ['progress', 'Progress']]],
 	['Superficies', [['surfaces', 'Cards'], ['menus-and-dialogs', 'Menus and dialogs'], ['sheets', 'Sheets'], ['detail-sheet', 'Detail sheet'], ['disclosure', 'Disclosure'], ['command-palette', 'Command palette']]],
 	['Navegación', [['navigation', 'Navigation'], ['steps', 'Steps'], ['on-this-page', 'On this page']]],
 	['Estructura', [['desktop', 'Desktop'], ['footer', 'Footer']]]
@@ -128,8 +148,8 @@ describe('Components is read in six families, each page in the one it belongs to
 		}
 	});
 
-	it('has the 29 pages and no other', () => {
-		expect(TREE.flatMap(([, pages]) => pages).length).toBe(29);
+	it('has the 31 pages and no other', () => {
+		expect(TREE.flatMap(([, pages]) => pages).length).toBe(31);
 	});
 });
 
@@ -139,7 +159,7 @@ describe('the lead sentence of each page of Components', () => {
 	const leads = readdirSync(root).map((file) => ({ file, lead: readFileSync(`${root}${file}`, 'utf8').match(/description: '([^']*)'/)![1] }));
 
 	it('names no board of the canvas, with its number, nor its cover', () => {
-		expect(leads.length).toBe(29);
+		expect(leads.length).toBe(31);
 		for (const { file, lead } of leads) {
 			expect(lead, file).not.toMatch(/\b\d{2}[a-d]?\s+[A-Z]/);
 			expect(lead, file).not.toMatch(/portada/i);
