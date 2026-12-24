@@ -26,7 +26,7 @@ const said = (page: Manual, section: string) =>
 
 describe('the fade under the bars at the bottom in the manual', () => {
 	it('shows it under the tab bar while the list passes under it and off at the end of the list, and says the rule', async () => {
-		const page = await openManual('components/navigation', PHONE);
+		const page = await openManual('components/tab-screen', PHONE);
 		try {
 			expect(await fade(page, 'tab-screen')).toBe(1);
 			expect(await fade(page, 'tab-screen-summary')).toBe(1);
@@ -68,7 +68,7 @@ describe('the examples of the manual that open at the end of a list', () => {
 
 	it('stay at the end when their list grows after they are drawn', async () => {
 		for (const [path, demo] of [
-			['components/navigation', 'tab-screen-end'],
+			['components/tab-screen', 'tab-screen-end'],
 			['components/buttons', 'bottom-action-end']
 		]) {
 			const page = await openManual(path, PHONE);

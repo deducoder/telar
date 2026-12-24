@@ -347,9 +347,9 @@ describe('the Decision pair of Buttons in the manual', () => {
 	}, 60000);
 });
 
-describe('the Tab screen of Navigation in the manual', () => {
+describe('the Tab screen page of the manual', () => {
 	it('shows the screen with a list, with a summary bar and at the end of a long list, and says that create lives in the header', async () => {
-		const page = await openManual('components/navigation', PHONE);
+		const page = await openManual('components/tab-screen', PHONE);
 		try {
 			const read = (demo: string) =>
 				page.raw.locator(`[data-demo="${demo}"] .t-screen`).evaluate((screen) => {
