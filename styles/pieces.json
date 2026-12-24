@@ -336,6 +336,7 @@
 	"t-tabbar-badge": "public",
 	"t-tabbar-ind": "public",
 	"t-tabbar-wrap": "public",
+	"t-tabs-panel": "internal",
 	"t-thumb-empty": "public",
 	"t-tile": "internal",
 	"t-tiles": "internal",
