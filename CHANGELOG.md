@@ -167,6 +167,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: un `onload` o un `onerror` del producto reemplazaba el de la pieza, y la imagen no salía de su estado de carga o no mostraba que falló.
   - Después: corren los dos, primero el de la pieza y luego el del producto.
   - Revisa: un `onerror` que cambiaba `event.currentTarget.src` por una foto de respaldo ya no la muestra, porque la pieza quita la imagen que falló; pon el respaldo cambiando la prop `src`.
+- `Field` llama el `oninputcapture` del producto.
+  - Antes: la pieza ponía el suyo en lugar del del producto, que nunca se llamaba.
+  - Después: corren los dos, primero el de la pieza y luego el del producto, y el campo sigue tomando lo escrito.
+  - Revisa: un `oninputcapture` que ya le pasabas a `Field` y no hacía nada; ahora corre. Si llama `event.stopPropagation()`, el campo deja de tomar lo que se escribe.
 
 ### Breaking
 
