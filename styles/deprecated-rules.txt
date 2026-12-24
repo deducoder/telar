@@ -140,7 +140,15 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-card--side-sm>.t-card-b{padding-top:0}
 .t-card--side-sm>.t-card-b>h4{margin-right:52px;-webkit-line-clamp:1}
 .t-card--side-sm>.t-card-b>.t-card-desc{margin-top:0}
+.t-card--feature{flex:none;width:calc((100% - 16px) / 2 * 1.5)}
+.t-card--feature>h4{min-height:0}
 .t-card--sell .t-card-foot-sell>.t-btn{width:auto;margin:0;flex:none}
+.t-cardrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+.t-cardrow>*{scroll-snap-align:start}
+.t-cardrow::-webkit-scrollbar{display:none}
+.t-cardrow.t-cardrow--full{gap:32px;scroll-snap-stop:always}
+.t-cardrow--full>*{flex:none;width:100%}
+.t-cardrow--small>*{flex:none;width:144px}
 .t-card-price{display:inline-flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
 .t-card-price b{font:500 15px/20px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text)}
 .t-detail-price{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0;font-variant-numeric:tabular-nums}

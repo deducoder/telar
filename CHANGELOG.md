@@ -321,6 +321,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-detail-price`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
 - `t-qrgrid`: se quita en v0.16.0. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
 - `t-qrtile`: usa `QrCode` en lugar de escribirla a mano; se quita en v0.16.0. `QrCode` la sigue dibujando y su CSS no cambia.
+- `CardRow`: se quita en v0.16.0, con sus clases `t-cardrow`, `t-cardrow--full`, `t-cardrow--small` (la fila de tarjetas chicas, `small`) y `t-card--feature`. Nada la reemplaza: lleva la fila a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo.
 
 ## v0.14.0
 

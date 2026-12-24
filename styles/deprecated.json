@@ -44,5 +44,9 @@
 	"t-cardgrid": { "removedIn": "0.16.0" },
 	"t-detail-price": { "removedIn": "0.16.0" },
 	"t-qrgrid": { "removedIn": "0.16.0" },
-	"t-qrtile": { "replacedBy": "QrCode", "removedIn": "0.16.0" }
+	"t-qrtile": { "replacedBy": "QrCode", "removedIn": "0.16.0" },
+	"t-cardrow": { "removedIn": "0.16.0", "with": "CardRow" },
+	"t-cardrow--full": { "removedIn": "0.16.0", "with": "CardRow" },
+	"t-cardrow--small": { "removedIn": "0.16.0", "with": "CardRow" },
+	"t-card--feature": { "removedIn": "0.16.0", "with": "CardRow" }
 }

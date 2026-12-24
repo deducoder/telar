@@ -141,7 +141,8 @@ const WITH_A_PIECE: Record<string, string[]> = {
 	Scanner: ['t-scanner', 't-scanner-top', 't-scanner-mid', 't-scanner-vf', 't-scanner-hint', 't-scanner-bot'],
 	StampCard: ['t-code--card', 't-code-head', 't-code-logo', 't-stamps', 't-stamp', 't-stamp--gift'],
 	WalletButton: ['t-wallet'],
-	PubHead: ['t-pubhead']
+	PubHead: ['t-pubhead'],
+	CardRow: ['t-cardrow', 't-cardrow--full', 't-cardrow--small', 't-card--feature']
 };
 
 describe('the classes that leave in v0.16.0', () => {

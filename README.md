@@ -206,6 +206,8 @@ La tarjeta de resumen (`t-card--overview`) dice cómo va algo que la persona tie
 import CardRow from "telar/components/CardRow.svelte";
 ```
 
+Deprecado: se quita en v0.16.0 y nada lo reemplaza, ni a sus clases `t-cardrow`, `t-cardrow--full`, `t-cardrow--small` y `t-card--feature`. Mientras tanto funciona igual.
+
 Texto del producto: `label`, lo que la fila es para un lector de pantalla ("Destacados").
 
 La fila de destacados (`t-cardrow`, 05d Photo cards, "Featured row" e "In a screen"): las tarjetas de `children` (`t-card t-card--photo t-card--sell t-card--feature`) en una sola fila que se desliza en horizontal y se detiene en cada tarjeta, alineada al inicio, a 16 del borde. Llega hasta el borde de la pantalla (contrarresta con márgenes negativos el relleno de 16 de la pantalla), la tarjeta siguiente se asoma para decir que hay más y no se ve la barra de desplazamiento. Es para 2 a 6 elementos: el componente no los cuenta ni los limita, el producto decide cuáles destaca; con uno solo usa la tarjeta ancha, y con más de seis, la cuadrícula. Va bajo la tarjeta ancha y antes de las secciones. Ninguna fila avanza sola. Es un grupo con el nombre de `label` y entra en el orden del teclado, para moverlo con las flechas.
