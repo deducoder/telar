@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../../../tests/browser/harness';
+import { closeHarness, openFixture, type FixturePage } from '../../../tests/browser/harness';
 import { chosen, hour, middle, minute, rows, slide } from '../../../tests/browser/columns';
 
 afterAll(closeHarness);
@@ -294,6 +294,85 @@ describe('the hours past the last one', () => {
 			for (let step = 0; step < 5; step++) await page.raw.keyboard.press('ArrowDown');
 			expect(await chosen(page)).toBe('12:00');
 			expect(await rows(page, hour)).toEqual(['10', '11', '12', '', '']);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+/** Which of the five minutes that are seen are faint. */
+const off = (page: FixturePage) => page.raw.locator(minute).evaluate((list) => {
+	const place = Math.round(list.scrollTop / 44);
+	return [...list.querySelectorAll('.t-times-rows > *')].slice(place - 2, place + 3).map((row) => Number(getComputedStyle(row).opacity) < 1);
+});
+
+describe('the minutes at the limits', () => {
+	it('do not go past them with the keys, and the ones out of them are faint', async () => {
+		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800, props: { min: '09:15', max: '18:00', value: '17:58' } });
+		const press = async (...keys: string[]) => {
+			for (const key of keys) await page.raw.keyboard.press(key);
+			return chosen(page);
+		};
+		try {
+			await page.raw.locator(minute).focus();
+			expect(await press('PageDown')).toBe('18:00');
+			expect(await off(page)).toEqual([false, false, false, true, true]);
+			expect(await press('ArrowDown', 'ArrowDown', 'End')).toBe('18:00');
+			const out = await middle(page, minute, 1);
+			await page.raw.mouse.click(out.x, out.y);
+			expect(await chosen(page)).toBe('18:00');
+			// The hour that follows the last one starts at the first time
+			expect(await press('ArrowLeft', 'ArrowDown')).toBe('09:15');
+			expect(await press('ArrowRight', 'ArrowUp', 'Home')).toBe('09:15');
+			expect(await off(page)).toEqual([true, true, false, false, false]);
+			expect(await page.raw.textContent('#value')).toBe('09:15');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('come back to them when they are slid past them, and give no time out of them', async () => {
+		const page = await openFixture('TimeColumnsFixture', { width: 768, height: 1024, touch: true, props: { min: '09:00', max: '18:00', value: '17:58' } });
+		try {
+			await slide(page, minute, 170);
+			expect(await chosen(page)).toBe('18:00');
+			const given = (await page.raw.textContent('#given'))!.split(' ');
+			expect(given.at(-1)).toBe('18:00');
+			expect(given.filter((one) => one > '18:00')).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('come back too when the hour goes to the one of a limit', async () => {
+		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800, props: { max: '18:20', value: '17:45' } });
+		try {
+			await page.raw.locator(hour).focus();
+			await page.raw.keyboard.press('ArrowDown');
+			expect(await chosen(page)).toBe('18:20');
+			expect(await page.raw.textContent('#given')).toBe('18:20');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a time of the product that the columns do not offer', () => {
+	it('is not changed: they are at the nearest one', async () => {
+		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800, props: { min: '09:00', max: '18:00', step: '15', value: '20:07' } });
+		try {
+			expect(await chosen(page)).toBe('18:00');
+			expect(await page.raw.textContent('#value')).toBe('20:07');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is not there with a last time before the first one: they offer the whole day', async () => {
+		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800, props: { min: '18:00', max: '02:00', value: '19:00' } });
+		try {
+			expect([await rows(page, hour), await rows(page, minute)]).toEqual([['17', '18', '19', '20', '21'], ['58', '59', '00', '01', '02']]);
+			expect(await off(page)).toEqual(Array(5).fill(false));
 		} finally {
 			await page.close();
 		}

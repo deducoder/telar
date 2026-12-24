@@ -1696,6 +1696,7 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-times-list{box-sizing:border-box;height:220px;padding:88px 0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;outline:none;-webkit-user-select:none;user-select:none;--dim:rgb(0 0 0 / .55);-webkit-mask:linear-gradient(var(--dim),#000 88px,#000 132px,var(--dim));mask:linear-gradient(var(--dim),#000 88px,#000 132px,var(--dim))}
 .t-times-list::-webkit-scrollbar{display:none}
 .t-times-rows>*{height:44px;scroll-snap-align:center;text-align:center;font:400 16px/44px var(--font-text);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
+.t-times-rows>.is-off{opacity:.4;cursor:default}
 /* The ring of the column that has the focus goes inside the band, around its number */
 .t-times-col:has(>.t-times-list:focus-visible)::after{content:"";position:absolute;left:2px;right:2px;top:122px;height:40px;border-radius:var(--radius-photo);outline:1.5px solid var(--accent);pointer-events:none}
 /* Calendar: a panel over the content with its month, which always measures the same: 44 of its head and the 316 of its six weeks.

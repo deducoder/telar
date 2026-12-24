@@ -45,7 +45,12 @@
 	const chosen = $derived(readTime(value));
 	const near = (time: Time) => between(Math.floor(time / step) * step, first, last);
 	let at = $state<Time>(0);
+	/** The time the two columns say between them: past a limit while a column slides over it, and then `at` stays in the limit. */
+	let said = $state<Time>(0);
+	const whole = $derived(last - first + step === DAY);
 
+	/** The rest of a division, also of a number under 0. */
+	const modulo = (number: number, by: number) => ((number % by) + by) % by;
 	const partsOf = (time: Time) => [hourOf(time), time % 60];
 
 	const rowsIn = (which: Which) => offered[which].length * turns[which];
@@ -57,8 +62,20 @@
 	/** Which repetition a row is in. */
 	const turnOf = (which: Which, row: number) => Math.floor(row / offered[which].length);
 
-	/** The repetition of the minutes that is the hour of `at`: in the next one it is an hour more. */
-	let turn = 0;
+	/** The repetition of the minutes that is the hour of `said`: in the next one it is an hour more. */
+	let turn = $state(0);
+
+	/** Whether a minute is out of the limits, in the hour of its repetition. */
+	function isOff(which: Which, row: number): boolean {
+		if (which === HOUR || whole) return false;
+		const time = (hourOf(said) + turnOf(which, row) - turn) * 60 + numberAt(which, row);
+		return time < first || time > last;
+	}
+	/** The row that was asked for, or the last one before it that can be chosen. */
+	function reached(which: Which, row: number, from: number): number {
+		while (row !== from && isOff(which, row)) row += Math.sign(from - row);
+		return row;
+	}
 
 	/** The row each column is going to by itself, and whether it only follows the other one: then what passes by the band is not chosen. */
 	const goals: ({ row: number; follows: boolean } | undefined)[] = [];
@@ -66,7 +83,8 @@
 	/** Takes a row of a column to the band: it slides with the scroll of the device, unless the person asked for less motion. */
 	function go(which: Which, row: number, follows = false) {
 		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-		goals[which] = { row, follows };
+		// Already there, it moves nothing that would tell that it arrived
+		goals[which] = Math.abs((lists[which]?.scrollTop ?? 0) - row * ROW) < 1 ? undefined : { row, follows };
 		lists[which]?.scrollTo({ top: row * ROW, behavior: calm ? 'instant' : 'smooth' });
 	}
 
@@ -107,6 +125,7 @@
 		if (moving && waited++ < 10) return wait();
 		waited = 0;
 		goals.length = 0;
+		said = at;
 		for (const which of [HOUR, MINUTE] as const) {
 			const place = placeOf(which);
 			shift(which, homeOf(which) + (place % offered[which].length) - place);
@@ -131,7 +150,7 @@
 		turn = (turns[MINUTE] - 1) / 2;
 		known = value;
 		height = lists[HOUR]?.clientHeight;
-		at = near(chosen ?? now());
+		said = at = near(chosen ?? now());
 		for (const which of [HOUR, MINUTE]) put(which, partsOf(at)[which]);
 	}
 	let drawn: number[][] | undefined;
@@ -168,9 +187,10 @@
 		const hours = which === MINUTE ? turnOf(which, place) - turn : 0;
 		if (which === MINUTE) turn += hours;
 		if (goal?.follows) return;
-		const [hour, minute] = partsOf(at);
 		const number = numberAt(which, place);
-		const time = which === HOUR ? number * 60 + minute : ((hour + hours) * 60 + number + DAY) % DAY;
+		const next = which === HOUR ? number * 60 + modulo(said, 60) : (hourOf(said) + hours) * 60 + number;
+		said = whole ? modulo(next, DAY) : next;
+		const time = between(said, first, last);
 		if (time !== at) take(time);
 		if (hours) follow(HOUR, hourOf(time));
 	}
@@ -189,6 +209,7 @@
 		const row = (event.target as Element).closest('.t-times-rows > *');
 		if (!row) return;
 		const place = [...row.parentElement!.children].indexOf(row);
+		if (isOff(which, place)) return;
 		if (place === placeOf(which)) take(at);
 		else go(which, place);
 	}
@@ -202,9 +223,9 @@
 		const edge = Math.max(length, 16);
 		const next = from + rows;
 		// Near the end of its repetitions it goes on from the one of the middle
-		const over = turns[which] > 1 && (next < edge || next >= rowsIn(which) - edge) ? homeOf(which) + (((next % length) + length) % length) - next : 0;
+		const over = turns[which] > 1 && (next < edge || next >= rowsIn(which) - edge) ? homeOf(which) + modulo(next, length) - next : 0;
 		shift(which, over);
-		const row = between(next + over, 0, rowsIn(which) - 1);
+		const row = reached(which, between(next + over, 0, rowsIn(which) - 1), from + over);
 		if (row !== from + over) go(which, row);
 	}
 
@@ -214,7 +235,8 @@
 		if (event.key in KEYS) move(which, KEYS[event.key]);
 		else if (event.key === 'Home' || event.key === 'End') {
 			const { length } = offered[which];
-			go(which, turnOf(which, placeOf(which)) * length + (event.key === 'Home' ? 0 : length - 1));
+			const place = placeOf(which);
+			go(which, reached(which, turnOf(which, place) * length + (event.key === 'Home' ? 0 : length - 1), place));
 		} else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') lists[event.key === 'ArrowLeft' ? HOUR : MINUTE]?.focus({ preventScroll: true });
 		else return;
 		event.preventDefault();
@@ -250,7 +272,7 @@
 		<span aria-hidden="true">{label}</span>
 		<div bind:this={lists[which]} class="t-times-list" role="spinbutton" tabindex="0" aria-label={label} aria-valuenow={partsOf(at)[which]} aria-valuetext={texts[which](partsOf(at)[which])} onscroll={() => slid(which as Which)} ontouchstart={() => hold(which as Which)} ontouchend={release} ontouchcancel={release} onclick={(event) => touched(which as Which, event)} onkeydown={(event) => pressed(which as Which, event)} {@attach wheeled(which as Which)}>
 			<div class="t-times-rows" aria-hidden="true">
-				{#each { length: rowsIn(which as Which) } as _, row (row)}<div>{texts[which](numberAt(which as Which, row))}</div>{/each}
+				{#each { length: rowsIn(which as Which) } as _, row (row)}<div class={[isOff(which as Which, row) && 'is-off']}>{texts[which](numberAt(which as Which, row))}</div>{/each}
 			</div>
 		</div>
 	</div>
