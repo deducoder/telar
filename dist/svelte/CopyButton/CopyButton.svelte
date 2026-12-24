@@ -39,7 +39,7 @@
 	/** A screen reader hears only what changes: an answer that follows another leaves its place empty for a moment first. */
 	let quiet = $state(false);
 	let hearing: ReturnType<typeof setTimeout> | undefined;
-	/** The last press: the answer of an older one, or one that arrives when the button is gone, says nothing. */
+	/** The last press: the answer of an older one, or one that arrives when the button is gone, is not shown nor heard. */
 	let last = 0;
 	$effect(() => () => {
 		last = -1;
@@ -47,20 +47,25 @@
 		clearTimeout(hearing);
 	});
 
-	async function copy(event: MouseEvent & { currentTarget: HTMLButtonElement }) {
-		const text = value;
-		const mine = ++last;
-		// From the place of the button: a dialog that keeps the focus inside it lets the old command work there
-		// Copying nothing would empty the clipboard of the person
-		const done = text !== '' && (await copyText(text, event.currentTarget.parentElement ?? document.body));
-		if (mine !== last) return;
+	function say(next: 'copied' | 'error') {
 		clearTimeout(timer);
 		clearTimeout(hearing);
 		quiet = answer !== undefined;
 		if (quiet) hearing = setTimeout(() => (quiet = false), QUIET_FOR);
-		answer = done ? 'copied' : 'error';
+		answer = next;
 		timer = setTimeout(() => (answer = undefined), SAID_FOR);
-		(done ? oncopy : oncopyerror)?.(text);
+	}
+
+	async function copy(event: MouseEvent & { currentTarget: HTMLButtonElement }) {
+		const text = value;
+		const mine = ++last;
+		// The product hears of each copy, also when the button is gone before its answer
+		const told = { oncopy, oncopyerror };
+		// From the place of the button: a dialog that keeps the focus inside it lets the old command work there
+		// Copying nothing would empty the clipboard of the person
+		const done = text !== '' && (await copyText(text, event.currentTarget.parentElement ?? document.body));
+		if (mine === last) say(done ? 'copied' : 'error');
+		(done ? told.oncopy : told.oncopyerror)?.(text);
 	}
 </script>
 

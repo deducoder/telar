@@ -153,6 +153,46 @@ describe('CopyButton', () => {
 		expect(said().textContent).toBe('');
 	});
 
+	it('tells the product of each copy, also when the button is gone before the answer or another press came after', async () => {
+		const answers: (() => void)[] = [];
+		clipboard(() => new Promise((resolve) => answers.push(resolve)));
+		const oncopy = vi.fn();
+		const state = setup({ oncopy });
+		await press();
+		state.value = 'otro@example.com';
+		flushSync();
+		await press();
+		answers[1]();
+		await pass(0);
+		expect(oncopy.mock.calls).toEqual([['otro@example.com']]);
+		await pass(1500);
+		answers[0]();
+		await pass(500);
+		expect(oncopy.mock.calls).toEqual([['otro@example.com'], ['hola@example.com']]);
+		expect(shown(), 'the older answer does not start the 2 s again').toEqual(['Copiar']);
+		await press();
+		unmount(mounted!);
+		mounted = undefined;
+		answers[2]();
+		await pass(0);
+		expect(oncopy).toHaveBeenCalledTimes(3);
+		expect(vi.getTimerCount()).toBe(0);
+	});
+
+	it('tells the product that it could not copy, also when the button is gone before the answer', async () => {
+		Reflect.set(document, 'execCommand', () => false);
+		let refuse = () => {};
+		clipboard(() => new Promise((_, reject) => (refuse = () => reject(new Error('denied')))));
+		const oncopyerror = vi.fn();
+		setup({ oncopyerror });
+		await press();
+		unmount(mounted!);
+		mounted = undefined;
+		refuse();
+		await pass(0);
+		expect(oncopyerror.mock.calls).toEqual([['hola@example.com']]);
+	});
+
 	it('is heard each time it copies, also when it said the same less than 2 s ago', async () => {
 		setup();
 		const heard: string[] = [];

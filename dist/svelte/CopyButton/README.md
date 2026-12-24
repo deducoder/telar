@@ -23,6 +23,8 @@ Además acepta los atributos de `<button>`, menos `class`, `disabled`, `children
 | `oncopy` | `(value: string) => void` |
 | `oncopyerror` | `(value: string) => void` |
 
+Corre uno de los dos por cada toque, también si el botón ya no está cuando el navegador contesta.
+
 ## Internal pieces
 
 - `Button`: dibuja el botón con su jerarquía y su tamaño
