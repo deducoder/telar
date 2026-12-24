@@ -11,8 +11,11 @@ const under = () => {
 };
 
 describe('TimePicker on a phone', () => {
-	it('gives a real touch whole to the field of the device, which keeps the focus, and opens nothing of Telar', async () => {
-		const page = await openFixture('TimePickerFixture', { width: 390, height: 844, touch: true });
+	it.each([
+		[390, 844],
+		[844, 390]
+	])('gives a real touch whole to the field of the device at %i by %i, which keeps the focus, and opens nothing of Telar', async (width, height) => {
+		const page = await openFixture('TimePickerFixture', { width, height, touch: true });
 		try {
 			await page.raw.evaluate(() => {
 				const heard: string[] = ((window as unknown as { heard: string[] }).heard = []);
@@ -43,6 +46,26 @@ describe('TimePicker on a phone', () => {
 			expect(await page.raw.textContent('#value')).toBe('17:05');
 			expect(await page.raw.locator('[role="dialog"]').count()).toBe(0);
 			expect((await page.rect('#time')).height).toBe(52);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('what a TimePicker opens by the size of what is touched', () => {
+	it.each([
+		[599, 900, 'time'],
+		[600, 900, 'text'],
+		[900, 599, 'time'],
+		[900, 600, 'text']
+	])('at %i by %i it is the field of type %s that is touched', async (width, height, type) => {
+		const page = await openFixture('TimePickerFixture', { width, height, touch: true });
+		try {
+			await page.raw.waitForSelector(`#time[type="${type}"]`);
+			await page.raw.tap('.t-affix');
+			await page.raw.waitForFunction((type) => (document.activeElement as HTMLInputElement).type === type, type);
+			await page.raw.waitForTimeout(400);
+			expect(await page.raw.locator('[role="dialog"]').count()).toBe(type === 'text' ? 1 : 0);
 		} finally {
 			await page.close();
 		}
