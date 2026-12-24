@@ -23,4 +23,4 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class`.
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/PasswordField.svelte.test.ts` | mostrar y ocultar, el foco y cuándo aparece el error, y el aviso de que se quita (jsdom) |
+| `tests/PasswordField.svelte.test.ts` | mostrar y ocultar, el foco, cuándo aparece el error, que el campo queda descrito por su error y por lo que da el producto, y el aviso de que se quita (jsdom) |
