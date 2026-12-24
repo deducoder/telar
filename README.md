@@ -1116,7 +1116,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--info`, `t-badge--success`, `t-badge--warning`, `t-badge--muted`, `t-badge--compact`, `t-badge--plain` |
 | Skeleton | `t-skel`, `t-skel--line` |
 | Meter | `t-meter`, `t-meters` |
-| Card | `t-card`, `t-card--anil`, `t-card--teja`, `t-card--encino`, `t-card--photo` |
+| Card | `t-card`, `t-card-body`, `t-card--open`, `t-card--anil`, `t-card--teja`, `t-card--encino`, `t-card--photo` |
 | Card with actions | `t-card--act`, `t-card-head`, `t-card-foot` |
 | Overview card | `t-card--overview`, `t-figs` |
 | Figures | `t-figs`, `t-figs-change` |

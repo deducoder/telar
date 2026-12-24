@@ -3,6 +3,13 @@
 		title: 'Card',
 		board: '05 Surfaces',
 		states: [
+			'Head, content and actions',
+			'Only content',
+			'Opens its detail',
+			'Opens its detail, hover',
+			'Opens its detail, pressed',
+			'Opens its detail, focus',
+			'Opens its detail, with options',
 			'Default',
 			'Anil',
 			'Teja',
@@ -14,6 +21,13 @@
 			'Controls inside a card'
 		],
 		checks: {
+			'Head, content and actions': '.t-card > .t-card-head + .t-card-body + .t-card-foot > .t-btn',
+			'Only content': '.t-card > .t-card-body:only-child',
+			'Opens its detail': '.t-card--open h4 > a[href]',
+			'Opens its detail, hover': '.t-card--open.is-hover',
+			'Opens its detail, pressed': '.t-card--open.is-active',
+			'Opens its detail, focus': '.t-card--open.is-focus',
+			'Opens its detail, with options': '.t-card--open > .t-card-head [aria-haspopup]',
 			'Default': '.t-card:not([class*="t-card--"])',
 			'Anil': '.t-card--anil',
 			'Teja': '.t-card--teja',
@@ -29,8 +43,19 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
+	import Badge from '../../../components/Badge/Badge.svelte';
+	import Button from '../../../components/Button/Button.svelte';
+	import Card from '../../../components/Card/Card.svelte';
+	import Menu from '../../../components/Menu/Menu.svelte';
 </script>
 
+<State name="Head, content and actions"><Card title="Permiso de obra" detail="Vence el 30 de diciembre">{#snippet options()}<Menu label="Más opciones" triggerClass="t-iconbtn t-iconbtn--plain" items={[{ value: 'share', label: 'Compartir' }]}>{#snippet trigger()}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-160q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320q33 0 56.5 23.5T560-240q0 33-23.5 56.5T480-160Zm0-240q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm0-240q-33 0-56.5-23.5T400-720q0-33 23.5-56.5T480-800q33 0 56.5 23.5T560-720q0 33-23.5 56.5T480-640Z" /></svg>{/snippet}</Menu>{/snippet}<p>Faltan dos documentos.</p>{#snippet actions()}<Button variant="text">Rechazar</Button><Button>Aceptar</Button>{/snippet}</Card></State>
+<State name="Only content"><Card><p>Una nota breve, sin título ni acciones.</p></Card></State>
+<State name="Opens its detail"><Card title="Taller de dibujo" detail="Sábados, 10:00" href="#taller"><p>Quedan 4 lugares.</p></Card></State>
+<State name="Opens its detail, hover"><article class="t-card t-card--open is-hover"><div class="t-card-head"><div><h4><a href="#taller">Taller de dibujo</a></h4><span>Sábados, 10:00</span></div></div><div class="t-card-body"><p>Quedan 4 lugares.</p></div></article></State>
+<State name="Opens its detail, pressed"><article class="t-card t-card--open is-active"><div class="t-card-head"><div><h4><a href="#taller">Taller de dibujo</a></h4><span>Sábados, 10:00</span></div></div><div class="t-card-body"><p>Quedan 4 lugares.</p></div></article></State>
+<State name="Opens its detail, focus"><article class="t-card t-card--open is-focus"><div class="t-card-head"><div><h4><a href="#taller">Taller de dibujo</a></h4><span>Sábados, 10:00</span></div></div><div class="t-card-body"><p>Quedan 4 lugares.</p></div></article></State>
+<State name="Opens its detail, with options"><Card title="Mural del centro" detail="Empieza el 8 de enero" href="#mural">{#snippet status()}<Badge status="running" label="En curso" plain />{/snippet}{#snippet options()}<Menu label="Más opciones" triggerClass="t-iconbtn t-iconbtn--plain" items={[{ value: 'share', label: 'Compartir' }]}>{#snippet trigger()}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-160q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320q33 0 56.5 23.5T560-240q0 33-23.5 56.5T480-160Zm0-240q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm0-240q-33 0-56.5-23.5T400-720q0-33 23.5-56.5T480-800q33 0 56.5 23.5T560-720q0 33-23.5 56.5T480-640Z" /></svg>{/snippet}</Menu>{/snippet}<p>Falta elegir los colores del muro norte.</p></Card></State>
 <State name="Default"><div class="t-card"><h4>Elemento</h4><p>Detalle breve del elemento.</p></div></State>
 <State name="Anil"><div class="t-card t-card--anil"><h4>Elemento uno</h4><p>Detalle breve del elemento.</p></div></State>
 <State name="Teja"><div class="t-card t-card--teja"><h4>Elemento dos</h4><p>Detalle breve del elemento.</p></div></State>
