@@ -103,6 +103,41 @@ describe('Pagination', () => {
 		}
 	}, 60000);
 
+	/** Where each link, gap and count that is drawn is, the lines they take and whether one goes out of the piece. */
+	const drawn = (page: Page) =>
+		page.raw.evaluate(() => {
+			const nav = document.querySelector('nav')!;
+			const box = nav.getBoundingClientRect();
+			const parts = [...nav.querySelectorAll('.t-pagination-row > *')].filter((one) => one.getClientRects().length);
+			const boxes = parts.map((one) => one.getBoundingClientRect());
+			return {
+				count: parts.some((one) => one.matches('[aria-live]')),
+				numbers: parts.filter((one) => one.matches('a[aria-label]')).length,
+				lines: new Set(boxes.map((one) => one.top)).size,
+				inside: boxes.every((one) => one.left >= box.left - 0.5 && one.right <= box.right + 0.5 && one.bottom <= box.bottom + 0.5) && nav.scrollWidth <= nav.clientWidth
+			};
+		});
+
+	it('draws one form whole in a place of exactly 600, with numbers of three and four figures', async () => {
+		const page = await open({ width: '600', page: '600', pages: '1200' });
+		try {
+			expect(await drawn(page)).toEqual({ count: false, numbers: 5, lines: 1, inside: true });
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('goes on in another line, and never out of its place, with long texts or numbers of six figures', async () => {
+		for (const props of [{ previous: 'Página anterior', next: 'Página siguiente' }, { page: '600000', pages: '900000' }] as Record<string, string>[]) {
+			const page = await open({ width: '600', ...props });
+			try {
+				expect(await drawn(page), JSON.stringify(props)).toEqual({ count: false, numbers: props.pages ? 5 : 6, lines: 2, inside: true });
+			} finally {
+				await page.close();
+			}
+		}
+	}, 60000);
+
 	it('draws the short form whole in a place that is as wide as what it holds', async () => {
 		const page = await open({ inside: '1' });
 		try {
