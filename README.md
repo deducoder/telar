@@ -348,6 +348,18 @@ Textos del producto: `label` (el título del campo), `days` (los siete días de 
 
 `value` se liga con `bind:value`: son los índices de los días elegidos, y `onchange` recibe la lista nueva. Cada día cambia entre elegido y no elegido sin tocar los demás, y se puede dejar sin ninguno: si el producto exige uno, muestra el error del campo al guardar. La ayuda dice en palabras lo elegido: tres o más días seguidos son un rango ("De lunes a viernes"), dos seguidos y los sueltos van por su nombre ("Sábado y domingo"), y la semana va de lunes a domingo sin dar la vuelta ("Lunes, martes y domingo"). Cada día mide 40 y se toca en 44.
 
+### DatePicker
+
+```js
+import DatePicker from "telar/components/DatePicker.svelte";
+```
+
+Texto del producto: `label` (el nombre, siempre).
+
+El campo para elegir un solo día; un periodo lo pide `RangeField`. `value`, `min` y `max` son texto `YYYY-MM-DD`; `value` se liga con `bind:value` y vacío es `null`. Con `name` lo envía su formulario, también sin JavaScript.
+
+En un teléfono abre el calendario del dispositivo y la fecha se ve con su formato.
+
 ### CommandPalette
 
 ```js
