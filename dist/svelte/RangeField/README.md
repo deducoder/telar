@@ -6,7 +6,7 @@ El campo para pedir un periodo: un inicio y un final en dos cajas, con su nombre
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `type` | `'quantity' \| 'number' \| 'money' \| 'percent' \| 'date' \| 'time' \| HTMLInputAttributes['type']` | `'text'` | el dato de las dos cajas |
+| `type` | `'quantity' \| 'number' \| 'money' \| 'percent' \| 'date' \| 'time' \| HTMLInputAttributes['type']` | `'text'` | el dato de las dos cajas. Los que no son `quantity`, `number`, `money`, `percent`, `date` o `time`, y no dar ninguno, se quitan en la v0.16.0 |
 | `start` | `number \| string \| null` | | enlazable; un número en `number`, `money` y `percent`, donde vacío es `null`, y en `quantity`, que siempre lo pide: sin él muestra `min` y avisa en desarrollo; un texto en los demás, donde vacío es `''` |
 | `end` | `number \| string \| null` | | enlazable, como `start` |
 | `label` | `string` | | el nombre del periodo, sobre sus cajas |
@@ -48,7 +48,7 @@ El campo para pedir un periodo: un inicio y un final en dos cajas, con su nombre
 
 | Snippet | |
 |---|---|
-| `icon` | opcional |
+| `icon` | se quita en la v0.16.0; ya solo se dibuja en los tipos que se quitan |
 
 ## Internal pieces
 
@@ -69,6 +69,8 @@ El campo para pedir un periodo: un inicio y un final en dos cajas, con su nombre
 | Archivo | Qué prueba |
 |---|---|
 | `tests/RangeField.svelte.test.ts` | las dos cajas de cada tipo, su nombre, su ayuda y su error una sola vez, cuándo aparece o se quita el error y que viajan con su formulario (jsdom) |
+| `tests/RangeField.deprecated.svelte.test.ts` | que funcione igual con lo que un producto de la v0.14.0 le da, y qué avisa de lo que se quita en la v0.16.0 (jsdom) |
+| `tests/Loose.test.svelte` | el formulario de esa prueba |
 | `tests/RangeField.server.test.ts` | dibujado en el servidor, el inicio y el final llevan su nombre y su valor, para enviarse sin JavaScript, y el error del producto ya marcado |
 | `tests/RangeField.browser.test.ts` | que lo que lleva cada caja quepa, también a 320 px (navegador real) |
 | `tests/RangeField.boxes.svelte.test.ts` | en los seis tipos, el nombre de cada caja, sus límites, lo que envía, `required`, `disabled` y las props que pasa a la pieza de su dato (jsdom) |

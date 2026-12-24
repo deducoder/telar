@@ -280,6 +280,26 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: se tocaba en 40, y dentro de un `Tooltip` se veía de 44.
   - Después: se ve de 40 en todos los casos, y su área de toque pasa 2 px por cada lado.
   - Revisa: un `::before` tuyo sobre ese botón, que ahora usa Telar para su área de toque.
+- `RangeField` con `type="time"`: la hora que se escribe en una tableta o una computadora llega al producto cuando está lista.
+  - Antes: llegaba mientras se escribía, y una hora con segundos, como `09:00:00`, se enviaba con ellos.
+  - Después: llega al salir de la caja o con Enter. El formulario envía lo que se está escribiendo, si ya es una hora, y siempre sin segundos: `09:00`.
+  - Revisa: lo que en tu producto cambie mientras se escribe la hora, y lo que lea la hora enviada y espere segundos.
+- `RangeField` con `type="date"`: una fecha con hora, como `2026-12-14T00:00:00`, se ve vacía y se envía vacía.
+  - Antes: se le daba tal cual al `input` del navegador.
+  - Después: solo toma `AAAA-MM-DD`; tu variable no cambia hasta que se elige un día.
+  - Revisa: si tu fecha viene con hora, dale solo los primeros diez caracteres.
+- `RangeField`: el error de un final antes del inicio sale en más momentos.
+  - Antes: solo al salir de la segunda caja o con `submitted`, y desde ahí volvía con cada cambio.
+  - Después: sale también al salir de la primera si se cambió, con Enter y al enviar el formulario. Una vez corregido, espera a que se salga otra vez.
+  - Revisa: tus pruebas que cuentan con que el error no salga al salir del inicio.
+- `RangeField`: una variable en `undefined` ligada a `start` o `end` se queda así hasta que se edita su caja.
+  - Antes: pasaba a `''` al dibujarse.
+  - Después: pasa a tener un valor solo cuando la persona cambia la caja. El formulario envía la caja vacía, como antes.
+  - Revisa: si tu código compara con `''`, empieza la variable en `''`.
+- `RangeField` sin `label` ni `labelledby` avisa una vez en desarrollo.
+  - Antes: no tenía cómo recibir el nombre del periodo y no decía nada.
+  - Después: se ve y funciona igual, y el aviso pide el nombre, para que lo oiga un lector de pantalla.
+  - Revisa: dale `label` y quita la etiqueta que escribiste alrededor, o deja la tuya y pasa su `id` en `labelledby`.
 
 ### Breaking
 
@@ -404,6 +424,9 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `OneChoice`: usa `Choice`; se quita en v0.16.0. Mientras tanto funciona igual y avisa una vez en desarrollo. En `Choice` el nombre del grupo se ve encima, sin elegir el valor es `null`, y `placeholder`, `doneLabel` y `closeLabel` son opcionales; `section` ya no existe, porque su hoja siempre es una sección.
 - `MultiChoice`: usa `Choice` con `multiple`; se quita en v0.16.0. Mientras tanto funciona igual y avisa una vez en desarrollo. En `Choice` el nombre del grupo se ve encima, y `summary`, `count`, `doneLabel` y `closeLabel` son opcionales; `section` ya no existe, porque su hoja siempre es una sección.
 - `OptionGroup.kind.rows`: usa `Choice` en lugar de `kind="rows"`; se quita en v0.16.0. Mientras tanto funciona igual y avisa una vez en desarrollo. Los otros `kind` se quedan. En `Choice` nada va a la derecha de una opción más que su círculo: lo que decía `trailing` va en `detail`, su segunda línea, y en una opción que no se puede elegir ahí va lo que decía `reason`.
+- `RangeField.type.text`: usa `type.quantity`, `type.number`, `type.money`, `type.percent`, `type.date` o `type.time`, o sea el dato que pides en `type`; se quita en v0.16.0. También se quitan los demás tipos de un `input` y no dar `type`, que `telar-check` no ve. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `RangeField.icon`: se quita en v0.16.0. Cada tipo trae el suyo, así que ya no se dibuja en `number`, `date` ni `time`; quítalo. Avisa una vez en desarrollo.
+- Un texto en `start` o `end` de un `RangeField` con `type="number"`: usa un número, o `null` si está vacío; se quita en v0.16.0. Mientras tanto vuelve como texto y avisa una vez en desarrollo.
 - `t-card-clip`: se quita en v0.16.0 con `t-card--fixed`; solo la usa la tarjeta de alto fijo. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
 
 ## v0.14.0

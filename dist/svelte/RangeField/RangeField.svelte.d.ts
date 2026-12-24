@@ -67,7 +67,7 @@ declare function $$render<T extends Numeric | (HTMLInputAttributes['type'] & str
         nextLabel?: (step: "month" | "year" | "years") => string;
         /** What the browser hears of a day a box cannot take, when `invalidText` does not say it. */
         refusedText?: string;
-        /** Optional icon drawn inside both fields. */
+        /** Deprecated: each type brings its own. */
         icon?: Snippet;
     };
     exports: {};

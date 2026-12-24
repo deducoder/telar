@@ -7,7 +7,7 @@
 	import type { Snippet } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import { readDay } from '../shared/dates';
-	import { warnOnce } from '../shared/deprecated';
+	import { deprecated, warnOnce } from '../shared/deprecated';
 	import { onForm } from '../shared/form';
 	import { readTime } from '../shared/times';
 	import DatePicker from '../DatePicker/DatePicker.svelte';
@@ -83,7 +83,7 @@
 		nextLabel?: (step: 'month' | 'year' | 'years') => string;
 		/** What the browser hears of a day a box cannot take, when `invalidText` does not say it. */
 		refusedText?: string;
-		/** Optional icon drawn inside both fields. */
+		/** Deprecated: each type brings its own. */
 		icon?: Snippet;
 	}
 
@@ -129,6 +129,14 @@
 	}: Props = $props();
 
 	const numeric = $derived(type === 'quantity' || type === 'number' || type === 'money' || type === 'percent');
+
+	$effect(() => {
+		if (type === 'text') deprecated({ component: 'RangeField', name: 'type.text', replacement: ['type.quantity', 'type.number', 'type.money', 'type.percent', 'type.date', 'type.time'], removedIn: '0.16.0' });
+		else if (!numeric && type !== 'date' && type !== 'time') warnOnce('RangeField', `the type «${type}» is deprecated; it is removed in v0.16.0. Use one of \`quantity\`, \`number\`, \`money\`, \`percent\`, \`date\` or \`time\`.`);
+		if (icon) deprecated({ component: 'RangeField', name: 'icon', removedIn: '0.16.0' });
+		if (numeric && given.some((one) => typeof one === 'string')) warnOnce('RangeField', `a text in \`start\` or \`end\` of a \`${type}\` is deprecated: give it a number, or \`null\`. It is removed in v0.16.0.`);
+		if (label === undefined && !labelledby) warnOnce('RangeField', 'it has no name for a screen reader: give it `label`, or `labelledby` with the id of the name you draw.');
+	});
 
 	/** What the product gave, by its box. */
 	const given = $derived([start, end]);
