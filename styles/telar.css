@@ -650,6 +650,11 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-row>.t-ico:last-child{width:20px;height:20px}
 /* A fixed row (t-row--fixed): its second line stays in one line and ends in an ellipsis, so every row of the list is as tall */
 .t-row--fixed small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* A status without fill in it ends in an ellipsis too, by itself, so what follows it, as a date, stays in the line */
+.t-row.t-row--fixed small:has(>.t-badge--plain){flex-wrap:nowrap}
+.t-row.t-row--fixed small:has(>.t-badge--plain)>span:not(.t-badge){flex:none}
+.t-row.t-row--fixed small>.t-badge.t-badge--plain:not(.t-badge--compact):not(:has(>:not(.t-ico))){display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:18px}
+.t-row.t-row--fixed small>.t-badge.t-badge--plain:not(.t-badge--compact):not(:has(>:not(.t-ico)))>.t-ico{float:left;margin:1px 4px 0 0}
 /* A word wider than its row or its data row breaks inside it, so the page does not widen. The name is the span with no class of
    a row: a value (.v) and a badge have one */
 a.t-row,.t-row>span:not([class]),.t-row>.t-row-open,.t-dl-row>span:not([class]){overflow-wrap:anywhere}

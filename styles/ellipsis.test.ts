@@ -36,6 +36,7 @@ const toastText = new RegExp(
 			'\\.t-codeblock--compact\\s+\\.t-codeblock-file',
 			'\\.t-pagehead--tab\\s*>\\s*h1',
 			'\\.t-row--fixed\\s+small',
+			'\\.t-row\\.t-row--fixed\\s+small\\s*>\\s*\\.t-badge\\.t-badge--plain:not\\(\\.t-badge--compact\\):not\\(:has\\(>:not\\(\\.t-ico\\)\\)\\)',
 			'\\.t-row\\.t-removed\\s*>\\s*span:not\\(\\[class\\]\\)(\\s*>\\s*small)?',
 			'\\.t-dl-1\\s*>\\s*dd',
 			'\\.t-row\\s+small\\s*>\\s*\\.t-row-cut',

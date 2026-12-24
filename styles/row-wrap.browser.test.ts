@@ -473,3 +473,47 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+/** The status of the second line of a fixed row: the height of its line, whether it ends in an ellipsis and where its symbol and what follows it are. */
+const fixed = (id: string) => {
+	const line = document.querySelector(`#${id} small`)!;
+	const badge = line.querySelector('.t-badge')!;
+	const box = badge.getBoundingClientRect();
+	const drawing = badge.querySelector('.t-ico')!.getBoundingClientRect();
+	const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+	const range = document.createRange();
+	let date: { after: boolean; inside: boolean } | undefined;
+	for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+		const at = node.data.indexOf('·');
+		if (at < 0) continue;
+		range.setStart(node, at);
+		range.setEnd(node, node.data.trimEnd().length);
+		const painted = range.getBoundingClientRect();
+		date = { after: painted.left >= box.right - 0.5, inside: painted.right <= line.getBoundingClientRect().right + 0.5 && painted.height < 30 };
+	}
+	return {
+		line: line.getBoundingClientRect().height,
+		cut: getComputedStyle(badge).textOverflow === 'ellipsis' && badge.scrollWidth > badge.clientWidth,
+		symbol: [Math.round(drawing.left - box.left), Math.round(drawing.top - box.top)],
+		date
+	};
+};
+
+for (const theme of behaviorThemes) {
+	describe(`a status without fill too long for the line of a fixed row (${theme})`, () => {
+		it.each([390, 320])('ends in an ellipsis at %i, with its symbol in its place and the date beside it', async (width) => {
+			const page = await openFixture('RowWrapFixture', { theme, width, height: 5000, props: { long: '1' } });
+			try {
+				const one = { line: 18, cut: true, symbol: [0, 1] };
+				expect(await page.raw.evaluate(fixed, 'fixed')).toEqual({ ...one, date: undefined });
+				for (const id of ['fixed-date', 'fixed-text']) expect(await page.raw.evaluate(fixed, id), id).toEqual({ ...one, date: { after: true, inside: true } });
+				expect((await page.raw.evaluate(out, ['fixed', 'fixed-date', 'fixed-text'])).page).toBe(width);
+				// What is cut is still read whole
+				await page.raw.locator('.telar > div').evaluateAll((all) => all.forEach((each) => ((each as HTMLElement).hidden = false)));
+				expect(await page.raw.locator('#fixed-date .t-row').ariaSnapshot()).toMatch(/del pago.*· 10:41/);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}
