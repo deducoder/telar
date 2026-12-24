@@ -118,6 +118,10 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-top
 .t-code{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .t-qrtile{background:#fff;border-radius:var(--radius-card);padding:16px;width:200px;flex:none}
 .t-qrtile{box-shadow:var(--t-qr-outline)}
+/* White also where the system forces its colors (high contrast): in dark it turned black under a QR that stays dark */
+.t-qrtile{forced-color-adjust:none}
+/* Its height is the one of its QR, or a row or a grid taller than it would stretch it and it would stop being square */
+.t-qrtile{height:fit-content}
 .t-qr{display:block;width:100%;height:auto}
 /* Small: 160 on the outside with 12 inside, so two fit in a row of a phone 16 apart; same corner and outline */
 .t-qrtile--small{box-sizing:border-box;width:160px;padding:12px}

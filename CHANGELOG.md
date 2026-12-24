@@ -36,6 +36,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Stepper` con `help`, `optional`, `error`, `checking` y `success`, que se ven como en `Field`. Su respuesta sale de inmediato.
 - `t-stepper is-error` y `t-stepper is-ok`: el borde de un `Stepper` con error y el de uno que ya se comprobó.
 - `CopyButton`: un botón que copia un texto (`value`) con un toque, también donde el navegador no da el portapapeles. Dice «Copiado» (`copiedLabel`) o «No se copió» (`errorLabel`) durante 2 segundos, y un lector de pantalla lo oye. Con `value` vacío no copia nada. Con `iconOnly` lleva solo su ícono.
+- `QrCode`: un texto o un enlace (`value`) como un QR que lee cualquier cámara, también con acentos, sobre una placa blanca en los dos modos. `label` es lo que oye un lector de pantalla, `correction` cuánto puede estar rayado sin dejar de leerse y `size` si mide 200 o 160 (`small`). Con un valor vacío, o que no cabe en un QR, no dibuja nada. Solo dibuja el QR: el código escrito y el botón de copiar van aparte.
 
 ### Changed
 
@@ -143,6 +144,14 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: iban en serif a 16; en la tarjeta, con interlineado de 26.
   - Después: van en sans a 16 con interlineado de 24 en todos.
   - Revisa: textos que ocupaban un número justo de renglones, porque en sans pueden partirse distinto, y alturas de tarjeta calculadas contando 26 por renglón.
+- `t-qrtile`: la placa de un QR sigue blanca cuando el teléfono o la computadora usan alto contraste.
+  - Antes: con alto contraste oscuro, la placa salía negra bajo un QR también oscuro, y no se veía.
+  - Después: se ve igual que sin alto contraste.
+  - Revisa: nada.
+- `t-qrtile`: la placa de un QR es siempre cuadrada, también junto a algo más alto que ella.
+  - Antes: en una fila o una rejilla más alta se estiraba, con una franja blanca bajo el QR.
+  - Después: mide 200 × 200, y la chica 160 × 160, en cualquier acomodo.
+  - Revisa: si le diste a la placa un alto propio para que no se estirara, quítalo.
 
 ### Breaking
 
