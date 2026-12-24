@@ -1,0 +1,46 @@
+<script lang="ts">
+	let { theme = 'light', long }: { theme?: string; long?: string } = $props();
+	const WORD = 'Supercalifragilisticoespialidosoextraordinariamentelargo';
+	const STATE = 'Esperando la confirmación del restaurante y del pago';
+	const chevron = 'M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z';
+	const dot = 'M480-320q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47Z';
+	const name = $derived(long ? WORD : 'Pedido 7F3K');
+	const state = $derived(long ? STATE : 'En pausa');
+</script>
+
+{#snippet ico()}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={chevron} /></svg>{/snippet}
+{#snippet badge(text: string, tone: string)}<span class="t-badge {tone}"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={dot} /></svg>{text}</span>{/snippet}
+
+<!-- Rows, data rows, lines and fields written by hand: what they hold fits, or, with `long`, a word wider than each or a status too long for it -->
+<div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);padding:16px;display:flex;flex-direction:column;gap:16px">
+	<!-- A long word in a name, in a second line or in a field -->
+	<div id="one"><a class="t-row" href="#x"><span>{name}</span>{@render ico()}</a></div>
+	<div id="two"><a class="t-row" href="#x"><span>{name}<small>{long ? WORD : 'Detalle'}</small></span>{@render ico()}</a></div>
+	<div id="text"><a class="t-row" href="#x">{name}</a></div>
+	<div id="photo"><div class="t-row"><span class="ph t-img"></span><span>{name}<small>{long ? WORD : 'Detalle'}</small></span></div></div>
+	<div id="open"><div class="t-row t-row--open"><button type="button" class="t-row-open">{name}<small>{long ? WORD : 'Detalle'}</small></button></div></div>
+	<div id="dl"><div class="t-group"><div class="t-dl"><a class="t-dl-row" href="#x"><span>{name}</span><span class="v">Activo</span>{@render ico()}</a></div></div></div>
+	<div id="dl-two"><div class="t-group"><div class="t-dl"><button type="button" class="t-dl-row t-dl-row--2"><span><b>{name}</b><small>{long ? WORD + WORD : 'Detalle'}</small></span>{@render ico()}</button></div></div></div>
+	<div id="label"><div class="t-field"><label class="t-label" for="a">{long ? WORD : 'Nombre'} <span class="t-label-opt">(opcional)</span></label><input class="t-input" id="a" /></div></div>
+	<div id="label-row"><div class="t-field"><div class="t-label-row"><label class="t-label" for="b">{long ? WORD : 'Nombre'}</label><button type="button" class="t-btn t-btn--text">Ayuda</button></div><input class="t-input" id="b" /></div></div>
+	<div id="count"><div class="t-field"><label class="t-label" for="c">Nombre</label><input class="t-input" id="c" /><div class="t-field-foot"><div role="status"><span class="t-help">{long ? WORD : 'Como aparece en tu carta'}</span></div><span class="t-help">0/200</span></div></div></div>
+	<div id="error"><div class="t-field"><label class="t-label" for="d">Nombre</label><input class="t-input is-error" id="d" /><div class="t-field-foot"><div role="status"><span class="t-help t-help--error"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={dot} /></svg>{long ? WORD : 'Escribe el nombre'}</span></div></div></div></div>
+	<div id="center"><div class="t-field"><span class="t-help t-help--center">{long ? WORD : 'Una foto clara'}</span></div></div>
+	<div id="legend"><fieldset class="t-fieldset"><legend>{long ? WORD : 'Días'}</legend><p class="t-help">{long ? WORD : 'Elige uno'}</p></fieldset></div>
+	<div id="rep"><div class="t-rep"><span class="t-help t-help--error">{long ? WORD : 'Falta el dato'}</span></div></div>
+
+	<!-- A status at the end of a row, of a data row or of a line -->
+	<div id="fill"><div class="t-row"><span>Pedido 7F3K</span>{@render badge(long ? STATE : 'Pendiente de pago', 't-badge--warning')}</div></div>
+	<div id="fill-link"><a class="t-row" href="#x"><span>Pedido 7F3K<small>Hoy</small></span>{@render badge(long ? STATE : 'Pendiente de pago', 't-badge--warning')}{@render ico()}</a></div>
+	<div id="plain"><div class="t-row"><span>Pedido 7F3K</span>{@render badge(long ? STATE : 'Pendiente de pago', 't-badge--plain t-badge--warning')}</div></div>
+	<div id="dl-fill"><div class="t-group"><div class="t-dl"><a class="t-dl-row" href="#x"><span>Pedido 7F3K</span>{@render badge(long ? STATE : 'Pendiente de pago', 't-badge--warning')}{@render ico()}</a></div></div></div>
+	<div id="dl-plain"><div class="t-group"><div class="t-dl"><a class="t-dl-row t-dl-row--2" href="#x"><span><b>Pedido 7F3K</b><small>Hoy</small></span>{@render badge(long ? STATE : 'Pendiente de pago', 't-badge--plain t-badge--warning')}{@render ico()}</a></div></div></div>
+	<div id="line"><div class="t-group"><label class="t-line"><span>Pedido 7F3K</span>{@render badge(long ? STATE : 'Pendiente de pago', 't-badge--warning')}<input type="checkbox" class="t-check" /></label></div></div>
+
+	<!-- A status in the second line -->
+	<div id="small-fill"><div class="t-row"><span>Pedido 7F3K<small>{@render badge(state, 't-badge--warning')}</small></span></div></div>
+	<div id="small-plain"><div class="t-row"><span>Pedido 7F3K<small>{@render badge(state, 't-badge--plain t-badge--warning')}</small></span></div></div>
+	<div id="small-date"><div class="t-row"><span>Pedido 7F3K<small>{@render badge(state, 't-badge--plain t-badge--warning')}<span>· 10:41</span></small></span></div></div>
+	<div id="small-text"><div class="t-row"><span>Pedido 7F3K<small>{@render badge(state, 't-badge--plain t-badge--warning')} · 10:41</small></span></div></div>
+	<div id="small-word"><div class="t-row"><span>Pedido 7F3K<small>{@render badge(long ? WORD : 'En pausa', 't-badge--plain t-badge--warning')}</small></span></div></div>
+</div>
