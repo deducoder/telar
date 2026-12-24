@@ -1,5 +1,5 @@
 import { flushSync, tick } from 'svelte';
-import { opensUp } from './floor';
+import { around, opensUp } from './floor';
 // The margin of the screen a panel never crosses, and how far it sits from what opens it
 export const EDGE = 16;
 export const GAP = 8;
@@ -31,9 +31,10 @@ export function anchored(piece) {
     function place() {
         const trigger = piece.trigger.getBoundingClientRect();
         const size = piece.panel.getBoundingClientRect();
-        up = opensUp(trigger, size.height, GAP);
+        const room = around(piece.wrap);
+        up = opensUp(trigger, size.height, GAP, room);
         const from = piece.wrap.getBoundingClientRect().left;
-        if (piece.start && trigger.left + size.width <= document.documentElement.clientWidth - EDGE)
+        if (piece.start && trigger.left + size.width <= room.right - EDGE)
             left = trigger.left - from;
         else
             left = !piece.center && !fitsAtRight(trigger, size.width) ? EDGE - from : undefined;
