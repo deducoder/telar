@@ -9,7 +9,8 @@ export function deprecated({ component, name, replacement, note, removedIn }) {
     if (told.has(key))
         return;
     told.add(key);
-    console.warn(`${component}: \`${name}\` is deprecated, use \`${replacement}\`${note ? `: ${note}` : ''}; it is removed in v${removedIn}.`);
+    const use = [replacement ?? []].flat().map((one) => `\`${one}\``).join(' and ');
+    console.warn(`${component}: \`${name}\` is deprecated${use ? `, use ${use}` : ''}${note ? `: ${note}` : ''}; it is removed in v${removedIn}.`);
 }
 /** Warns, once and only in development, that a component was given something it cannot use: `Card: …`. */
 export function warnOnce(component, what) {

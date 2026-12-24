@@ -30,6 +30,45 @@ describe('what Telar deprecates', () => {
 	});
 });
 
+describe('what Telar deprecates without one replacement', () => {
+	it('is read with two replacements, with none, and with the component a class leaves with', () => {
+		const found = deprecatedNames(
+			tree({
+				'components/A/A.svelte': "deprecated({ component: 'A', name: 'A', replacement: ['One', 'Two'], removedIn: '0.10.0' });",
+				'components/B/B.svelte': "deprecated({ component: 'B', name: 'B', removedIn: '0.10.0' });",
+				'styles/deprecated.json': JSON.stringify({ 't-b': { removedIn: '0.10.0', with: 'B' } })
+			})
+		);
+		expect(found).toEqual([
+			{ name: 'A', replacement: ['One', 'Two'], removedIn: '0.10.0' },
+			{ name: 'B', removedIn: '0.10.0' },
+			{ name: 't-b', removedIn: '0.10.0', with: 'B' }
+		]);
+	});
+
+	const problems = (entry: Parameters<typeof deprecationProblems>[0][number], text: string) => deprecationProblems([entry], deprecationItems(changelog(text)), '0.8.0');
+
+	it('asks the changelog for every replacement, and for none when there is none', () => {
+		const two = { name: 'A', replacement: ['One', 'Two'], removedIn: '0.10.0' };
+		expect(problems(two, '- `A`: usa `One` y `Two`; se quita en v0.10.0.')).toEqual([]);
+		expect(problems(two, '- `A`: usa `One`; se quita en v0.10.0.')).toEqual(['`A` is listed under Deprecated without its replacement `Two`']);
+		expect(problems({ name: 'B', removedIn: '0.10.0' }, '- `B`: se quita en v0.10.0.')).toEqual([]);
+	});
+
+	it('takes a class that leaves with a component for told in the line of that component, which has to name it', () => {
+		const part = { name: 't-b', removedIn: '0.10.0', with: 'B' };
+		expect(problems(part, '- `B`: se quita en v0.10.0, con `t-b`.')).toEqual([]);
+		expect(problems(part, '- `B`: se quita en v0.10.0, con `t-b--x`.')).toEqual(['`t-b` is deprecated and the changelog does not name it in the line of `B` under Deprecated']);
+		expect(problems(part, '- Nada.')).toEqual(['`t-b` is deprecated and the changelog does not name it in the line of `B` under Deprecated']);
+	});
+
+	it('asks no shared selector of a class that no class replaces, only that it has a rule', () => {
+		const entries = [{ name: 't-old', removedIn: '0.10.0' }, { name: 't-tile', replacement: 'QrCode', removedIn: '0.10.0' }];
+		expect(aliasProblems(entries, '.t-old{color:red}\n.t-tile{color:blue}')).toEqual([]);
+		expect(aliasProblems(entries, '.t-tile{color:blue}')).toEqual(['`t-old` is deprecated and telar.css has no rule for it']);
+	});
+});
+
 describe('the changelog of a deprecated name', () => {
 	const entry = { name: 't-old', replacement: 't-new', removedIn: '0.10.0' };
 	const problems = (text: string) => deprecationProblems([entry], deprecationItems(text), '0.8.0');
