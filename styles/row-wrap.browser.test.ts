@@ -189,3 +189,67 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+/** The status of a second line and what follows it, and what each painted line of that second line starts with. */
+const second = (id: string) => {
+	const line = document.querySelector(`#${id} small`)!;
+	const badge = line.querySelector('.t-badge')!.getBoundingClientRect();
+	const box = line.getBoundingClientRect();
+	const starts: { row: number; left: number; char: string }[] = [];
+	const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+	const range = document.createRange();
+	let dot: DOMRect | undefined;
+	for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+		for (let at = 0; at < node.data.length; at++) {
+			if (!node.data[at].trim()) continue;
+			range.setStart(node, at);
+			range.setEnd(node, at + 1);
+			const letter = range.getBoundingClientRect();
+			if (node.data[at] === '·') dot = letter;
+			const row = Math.floor((letter.top + letter.height / 2 - box.top) / 18);
+			const one = starts.find((each) => each.row === row);
+			if (!one) starts.push({ row, left: letter.left, char: node.data[at] });
+			else if (letter.left < one.left) Object.assign(one, { left: letter.left, char: node.data[at] });
+		}
+	}
+	return {
+		lines: badge.height / 18,
+		starts: starts.map((one) => one.char),
+		beside: dot && { after: dot.left >= badge.right, first: Math.round(dot.top - badge.top) < 18 }
+	};
+};
+
+for (const theme of behaviorThemes) {
+	describe(`a status without fill too long for its row (${theme})`, () => {
+		it.each([390, 320])('wraps inside its row at %i, at its side and in the second line', async (width) => {
+			const page = await openFixture('RowWrapFixture', { theme, width, height: 3000, props: { long: '1' } });
+			try {
+				for (const id of ['plain', 'dl-plain']) {
+					const found = await page.raw.evaluate(status, id);
+					expect(found.height, id).toBeGreaterThanOrEqual(36);
+					expect(found.parted, id).toBe(0);
+				}
+				for (const id of ['small-plain', 'small-word']) expect((await page.raw.evaluate(second, id)).lines, id).toBeGreaterThanOrEqual(2);
+				expect(await page.raw.evaluate(out, ['plain', 'dl-plain', 'small-plain', 'small-date', 'small-text', 'small-word'])).toEqual({ past: [], page: width });
+			} finally {
+				await page.close();
+			}
+		});
+
+		it.each([390, 320])('keeps the date beside it at %i, so no line starts with a dot', async (width) => {
+			const page = await openFixture('RowWrapFixture', { theme, width, height: 3000, props: { long: '1' } });
+			try {
+				for (const id of ['small-date', 'small-text']) {
+					const { lines, starts, beside } = await page.raw.evaluate(second, id);
+					expect(lines, id).toBeGreaterThanOrEqual(2);
+					expect(starts, id).not.toContain('·');
+					expect(beside, id).toEqual({ after: true, first: true });
+					// The date is read after the whole status, with its dot
+					expect(await page.raw.locator(`#${id} .t-row`).ariaSnapshot(), id).toMatch(/del pago.*· 10:41/);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}

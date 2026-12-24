@@ -287,6 +287,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: se salía de la fila y, al final de ella, dejaba al nombre sin ancho y quedaba encima.
   - Después: se queda en una línea y se corta con «…», y el nombre conserva su palabra más larga. Un estado que cabía se ve como antes.
   - Revisa: que esos estados sean cortos; el texto largo va sin relleno (`t-badge--plain`), donde se lee completo.
+- Un estado sin relleno (`t-badge--plain`) largo en una fila (`t-row`), una fila de datos (`t-dl-row`) o una línea (`t-line`), al final o en la segunda línea.
+  - Antes: se salía de la fila; al final de ella dejaba al nombre sin ancho, y en la segunda línea lo que seguía bajaba empezando con «·».
+  - Después: se parte dentro de la fila y el nombre conserva su palabra más larga. En la segunda línea de una fila, lo que sigue al estado se queda a un lado de él. Un estado que cabía se ve como antes.
+  - Revisa: en la segunda línea de una fila, si el estado y lo que sigue no cabían juntos, ahora van lado a lado en lugar de uno debajo del otro.
 
 ### Breaking
 
