@@ -1,6 +1,6 @@
 # CopyButton
 
-Botón que copia un texto con un toque.
+Botón que copia un texto con un toque y dice que se copió.
 
 Además acepta los atributos de `<button>`, menos `class`, `disabled`, `children`, `value`, `onclick`, `oncopy`, `aria-label`.
 
@@ -10,6 +10,7 @@ Además acepta los atributos de `<button>`, menos `class`, `disabled`, `children
 |---|---|---|---|
 | `value` | `string` | obligatorio | el texto que se copia |
 | `label` | `string` | obligatorio | lo que dice el botón y el nombre que oye un lector de pantalla |
+| `copiedLabel` | `string` | `'Copiado'` | lo que dice durante 2 segundos después de copiar |
 | `variant` | `'primary' \| 'tonal' \| 'secondary' \| 'text'` | `'tonal'` | |
 | `small` | `boolean` | `false` | |
 
@@ -29,4 +30,4 @@ Además acepta los atributos de `<button>`, menos `class`, `disabled`, `children
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/CopyButton.svelte.test.ts` | qué copia y con qué botón (jsdom) |
+| `tests/CopyButton.svelte.test.ts` | qué copia y con qué botón, qué dice después y por cuánto tiempo, y lo que oye un lector de pantalla (jsdom) |

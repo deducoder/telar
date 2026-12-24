@@ -5,6 +5,8 @@ interface Props extends Omit<HTMLButtonAttributes, 'class' | 'disabled' | 'child
     value: string;
     /** What the button says and the name a screen reader hears. */
     label: string;
+    /** What it says for 2 s once the text is copied. */
+    copiedLabel?: string;
     variant?: 'primary' | 'tonal' | 'secondary' | 'text';
     small?: boolean;
     oncopy?: (value: string) => void;

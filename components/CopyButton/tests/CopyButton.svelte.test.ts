@@ -14,6 +14,11 @@ function setup(props: Record<string, unknown> = {}) {
 
 const button = () => document.querySelector('button') as HTMLButtonElement;
 
+/** What the button shows: its icon and its text in the place, without the ones that wait. */
+const shown = () => [...button().querySelectorAll('.t-swap--text > :not(.is-out)')].map((one) => one.textContent);
+const icons = () => [...button().querySelectorAll('.t-swap > svg')].map((one) => !one.classList.contains('is-out'));
+const said = () => document.querySelector('[role="status"]')!;
+
 function clipboard(impl: (text: string) => Promise<void> = async () => {}) {
 	const writeText = vi.fn(impl);
 	Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
@@ -69,5 +74,63 @@ describe('CopyButton', () => {
 		setup({ variant: 'secondary', small: true, id: 'copy' });
 		expect(button().className).toBe('t-btn t-btn--secondary t-btn--small');
 		expect(button().id).toBe('copy');
+	});
+
+	it('says that it copied for 2 s, to the eye and to a screen reader, and then goes back by itself', async () => {
+		setup();
+		const status = said();
+		expect(status.textContent).toBe('');
+		expect(button().contains(status), 'what is inside a button is only its name').toBe(false);
+		expect(shown()).toEqual(['Copiar']);
+		const [copy, check] = icons();
+		expect([copy, check]).toEqual([true, false]);
+		await press();
+		expect(shown()).toEqual(['Copiado']);
+		expect(icons().slice(0, 2)).toEqual([false, true]);
+		expect(said(), 'it was there before it had something to say').toBe(status);
+		expect(status.textContent).toBe('Copiado');
+		expect(button().getAttribute('aria-label'), 'its name does not change, so it is heard once').toBe('Copiar');
+		await pass(1999);
+		expect(shown()).toEqual(['Copiado']);
+		await pass(1);
+		expect(shown()).toEqual(['Copiar']);
+		expect(icons().slice(0, 2)).toEqual([true, false]);
+		expect(status.textContent).toBe('');
+	});
+
+	it('says it with the words of the product', async () => {
+		setup({ label: 'Copy', copiedLabel: 'Copied' });
+		await press();
+		expect(shown()).toEqual(['Copied']);
+		expect(said().textContent).toBe('Copied');
+	});
+
+	it('copies again and starts the 2 s again when it is pressed before they end', async () => {
+		const write = clipboard();
+		setup();
+		await press();
+		await pass(1500);
+		await press();
+		expect(write).toHaveBeenCalledTimes(2);
+		await pass(1999);
+		expect(shown()).toEqual(['Copiado']);
+		await pass(1);
+		expect(shown()).toEqual(['Copiar']);
+	});
+
+	it('leaves no clock behind when it goes away, also while it was copying', async () => {
+		setup();
+		await press();
+		unmount(mounted!);
+		expect(vi.getTimerCount()).toBe(0);
+		let done = () => {};
+		clipboard(() => new Promise((resolve) => (done = resolve)));
+		setup();
+		await press();
+		unmount(mounted!);
+		mounted = undefined;
+		done();
+		await pass(0);
+		expect(vi.getTimerCount()).toBe(0);
 	});
 });
