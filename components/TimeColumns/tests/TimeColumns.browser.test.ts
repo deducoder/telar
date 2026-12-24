@@ -134,3 +134,62 @@ describe('a number of the columns that is touched', () => {
 		}
 	});
 });
+
+describe('the wheel and the keys over a column', () => {
+	it('move one row with each notch, and leave the page where it is', async () => {
+		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800 });
+		try {
+			const at = await middle(page, minute);
+			await page.raw.mouse.move(at.x, at.y);
+			await page.raw.mouse.wheel(0, 120);
+			expect(await chosen(page)).toBe('10:31');
+			await page.raw.mouse.wheel(0, -120);
+			expect(await chosen(page)).toBe('10:30');
+			// The small steps of a trackpad add up to a row
+			for (let step = 0; step < 4; step++) await page.raw.mouse.wheel(0, 12);
+			expect(await chosen(page)).toBe('10:31');
+			expect(await page.raw.evaluate(() => window.scrollY)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('move one row with each arrow, five with a page, and go to the other column with the ones of the side', async () => {
+		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800 });
+		const press = async (...keys: string[]) => {
+			for (const key of keys) await page.raw.keyboard.press(key);
+			return chosen(page);
+		};
+		try {
+			await page.raw.locator(hour).focus();
+			expect(await press('ArrowDown')).toBe('11:30');
+			expect(await press('ArrowUp', 'ArrowUp')).toBe('09:30');
+			expect(await press('ArrowRight', 'ArrowDown')).toBe('09:31');
+			expect(await press('PageDown')).toBe('09:36');
+			expect(await press('PageUp', 'ArrowLeft', 'PageUp')).toBe('04:31');
+			expect(await press('End')).toBe('23:31');
+			expect(await press('Home')).toBe('00:31');
+			expect(await page.raw.textContent('#value')).toBe('00:31');
+			expect(await page.raw.evaluate(() => window.scrollY)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('draw a ring in the band, only in the column that has the focus', async () => {
+		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800 });
+		const ring = (column: string) => page.raw.locator(column).evaluate((list) => getComputedStyle(list.parentElement!, '::after').outlineStyle);
+		try {
+			await page.raw.locator(hour).focus();
+			await page.raw.keyboard.press('ArrowRight');
+			expect([await ring(hour), await ring(minute)]).toEqual(['none', 'solid']);
+			const inside = await page.raw.locator(minute).evaluate((list) => {
+				const { top, height, left, right } = getComputedStyle(list.parentElement!, '::after');
+				return [top, height, left, right];
+			});
+			expect(inside).toEqual(['122px', '40px', '2px', '2px']);
+		} finally {
+			await page.close();
+		}
+	});
+});

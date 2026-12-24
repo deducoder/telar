@@ -42,9 +42,13 @@
 
 	const partsOf = (time: Time) => [hourOf(time), time % 60];
 
+	/** The row each column is going to by itself. */
+	const goals: (number | undefined)[] = [];
+
 	/** Takes a row of a column to the band: it slides with the scroll of the device, unless the person asked for less motion. */
 	function go(which: Which, row: number) {
 		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		goals[which] = row;
 		lists[which]?.scrollTo({ top: row * ROW, behavior: calm ? 'instant' : 'smooth' });
 	}
 
@@ -63,6 +67,7 @@
 	let height: number | undefined;
 	/** Goes at once to the chosen time, or to the one it is. */
 	export function start() {
+		goals.length = 0;
 		known = value;
 		height = lists[HOUR]?.clientHeight;
 		at = near(chosen ?? now());
@@ -94,7 +99,9 @@
 
 	/** What a column has in the band is what is chosen, at every moment. */
 	function slid(which: Which) {
-		const number = offered[which][placeOf(which)];
+		const place = placeOf(which);
+		if (place === goals[which]) goals[which] = undefined;
+		const number = offered[which][place];
 		const [hour, minute] = partsOf(at);
 		const time = which === HOUR ? number * 60 + minute : hour * 60 + number;
 		if (time !== at) take(time);
@@ -109,15 +116,54 @@
 		else go(which, place);
 	}
 
+	/** Moves some rows from where a column is going, so what is asked fast adds up, up to what a person can follow. */
+	function move(which: Which, rows: number) {
+		const place = placeOf(which);
+		const from = goals[which] ?? place;
+		if (Math.abs(from - place) >= 8) return;
+		const row = between(from + rows, 0, offered[which].length - 1);
+		if (row !== from) go(which, row);
+	}
+
+	const KEYS: Record<string, number> = { ArrowDown: 1, ArrowUp: -1, PageDown: 5, PageUp: -5 };
+	function pressed(which: Which, event: KeyboardEvent) {
+		if (event.ctrlKey || event.metaKey || event.altKey) return;
+		if (event.key in KEYS) move(which, KEYS[event.key]);
+		else if (event.key === 'Home' || event.key === 'End') go(which, event.key === 'Home' ? 0 : offered[which].length - 1);
+		else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') lists[event.key === 'ArrowLeft' ? HOUR : MINUTE]?.focus({ preventScroll: true });
+		else return;
+		event.preventDefault();
+	}
+
+	/** One notch of a wheel moves one row, however far the system says it goes; the small steps of a trackpad add up to one. */
+	const wheeled = (which: Which) => (list: HTMLElement) => {
+		let sum = 0;
+		let before = 0;
+		const wheel = (event: WheelEvent) => {
+			// With it the person makes the page bigger
+			if (event.ctrlKey) return;
+			event.preventDefault();
+			const away = event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 33 : 1);
+			const pause = event.timeStamp - before;
+			before = event.timeStamp;
+			if (pause > 200) sum = 0;
+			if (Math.abs(away) >= 50 && pause > 60) sum = Math.sign(away) * ROW;
+			else sum += between(away, -20, 20);
+			if (Math.abs(sum) < ROW) return;
+			move(which, Math.sign(sum));
+			sum = 0;
+		};
+		list.addEventListener('wheel', wheel, { passive: false });
+		return () => list.removeEventListener('wheel', wheel);
+	};
+
 	const texts = $derived([(hour: number) => shownHour(hour, hourCycle), shownMinute]);
 </script>
 
 {#each [hourLabel, minuteLabel] as label, which (which)}
 	<div class="t-times-col">
 		<span aria-hidden="true">{label}</span>
-		<!-- Its keys are the ones of the whole column, not of a row -->
-		<!-- svelte-ignore a11y_click_events_have_key_events -->
-		<div bind:this={lists[which]} class="t-times-list" role="spinbutton" tabindex="0" aria-label={label} aria-valuenow={partsOf(at)[which]} aria-valuetext={texts[which](partsOf(at)[which])} onscroll={() => slid(which as Which)} onclick={(event) => touched(which as Which, event)}>
+		<div bind:this={lists[which]} class="t-times-list" role="spinbutton" tabindex="0" aria-label={label} aria-valuenow={partsOf(at)[which]} aria-valuetext={texts[which](partsOf(at)[which])} onscroll={() => slid(which as Which)} onclick={(event) => touched(which as Which, event)} onkeydown={(event) => pressed(which as Which, event)} {@attach wheeled(which as Which)}>
 			<div class="t-times-rows" aria-hidden="true">
 				{#each offered[which] as number (number)}<div>{texts[which](number)}</div>{/each}
 			</div>

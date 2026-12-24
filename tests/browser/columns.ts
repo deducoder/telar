@@ -15,18 +15,17 @@ export const rows = (page: FixturePage, column: string): Promise<string[]> =>
 
 /** What the band has in the two columns, once they are still and in a whole row. */
 export async function chosen(page: FixturePage): Promise<string> {
-	await page.raw.waitForFunction(
-		() =>
-			new Promise((done) => {
-				const lists = [...document.querySelectorAll('.t-times-list')];
-				const read = () => lists.map((one) => one.scrollTop).join();
-				const before = read();
-				// More than the wait after which the columns go back to their middle
-				setTimeout(() => done(before === read() && lists.every((one) => Math.abs(one.scrollTop - Math.round(one.scrollTop / 44) * 44) < 1)), 250);
-			}),
-		undefined,
-		{ polling: 50 }
-	);
+	await page.raw.evaluate(async () => {
+		const tops = () => [...document.querySelectorAll('.t-times-list')].map((one) => one.scrollTop);
+		const whole = (top: number) => Math.abs(top - Math.round(top / 44) * 44) < 1;
+		for (let before = ''; ; ) {
+			// More than the wait after which the columns go back to their middle
+			await new Promise((done) => setTimeout(done, 250));
+			const now = tops();
+			if (now.join() === before && now.every(whole)) return;
+			before = now.join();
+		}
+	});
 	return `${(await rows(page, hour))[2]}:${(await rows(page, minute))[2]}`;
 }
 
