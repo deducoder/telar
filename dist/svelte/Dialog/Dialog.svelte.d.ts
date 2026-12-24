@@ -10,7 +10,7 @@ interface Props {
     header?: Snippet<[{
         close: () => void;
     }]>;
-    /** The foot of a task, always in sight: the buttons the product wants, in its order. `close` closes the dialog as its close button does. */
+    /** The foot of a task, always in sight: the decisions of the task, in the order of the product; with the close button, none that only closes. In a line at the right, or all in a column when they do not fit. `close` closes the dialog as its close button does. */
     footer?: Snippet<[{
         close: () => void;
     }]>;
@@ -18,6 +18,10 @@ interface Props {
     closeLabel?: string;
     /** The task was closed by the person: with its close button, `close`, Escape or a tap out of it. */
     onclose?: () => void;
+    /** Sending the fields of a task. With it, or with `formaction`, the task is one form, and the button that sends it is of `type="submit"`. The dialog cancels the native submit and calls it, except for a button with its own `formaction`, which submits natively. The product closes the dialog. */
+    onsubmit?: (event: SubmitEvent) => void;
+    /** The task is saving: it does not close or send again until it ends. */
+    busy?: boolean;
     /** Plain text, or a snippet when the message needs more than text. */
     message?: string | Snippet;
     confirmLabel?: string;
@@ -26,7 +30,7 @@ interface Props {
     destructive?: boolean;
     /** The name of its confirmation for a page without JavaScript: the button that asks says it in `popovertarget`. Only with `formaction`. */
     id?: string;
-    /** Where confirming sends the fields of the form it is written in, without checking them, also on a page without JavaScript. With `onconfirm`, a page with JavaScript calls it instead. */
+    /** In a question, where confirming sends the fields of the form it is written in, without checking them, also on a page without JavaScript; with `onconfirm`, a page with JavaScript calls it instead. In a task, where its own form goes, once its fields are checked; with `onsubmit`, only without JavaScript. */
     formaction?: string;
     formmethod?: 'get' | 'post';
     onconfirm?: () => void;

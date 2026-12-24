@@ -21,7 +21,7 @@ describe('a Dialog that holds a task', () => {
 	it('shows its head, its content and its foot, one under the other', async () => {
 		const page = await task();
 		try {
-			const [head, text, field, foot] = await Promise.all([page.rect(`${DIALOG} h4`), page.rect('#text'), page.rect('#name'), page.rect(`${DIALOG} button[type="submit"]`)]);
+			const [head, text, field, foot] = await Promise.all([page.rect(`${DIALOG} h4`), page.rect('#text'), page.rect('#name'), page.rect('.t-dialog-foot button[type="submit"]')]);
 			expect(head.bottom).toBeLessThanOrEqual(text.top);
 			expect(text.bottom).toBeLessThanOrEqual(field.top);
 			expect(field.bottom).toBeLessThanOrEqual(foot.top);
@@ -40,7 +40,7 @@ describe('a Dialog that holds a task', () => {
 					return [one.textContent!.trim(), [...one.classList].filter((name) => name.startsWith('t-btn--')).join(' '), seen];
 				})
 			);
-			expect(buttons).toEqual([['Eliminar', 't-btn--text t-btn--danger', true], ['Cancelar', 't-btn--secondary', true], ['Guardar', 't-btn--primary', true]]);
+			expect(buttons).toEqual([['Eliminar', 't-btn--text t-btn--danger', true], ['Duplicar', 't-btn--secondary', true], ['Guardar', 't-btn--primary', true]]);
 		} finally {
 			await page.close();
 		}
@@ -60,7 +60,7 @@ describe('a Dialog that holds a task', () => {
 	it.each([[1280, 600], [834, 1112], [390, 600], [320, 480]])('scrolls a content taller than a window of %s × %s, with its head and its foot in sight', async (width, height) => {
 		const page = await task({ lines: '40' }, { width, height });
 		try {
-			const still = async () => [await page.rect(`${DIALOG} h4`), await page.rect(`${DIALOG} [aria-label="Cerrar"]`), await page.rect(`${DIALOG} button[type="submit"]`)];
+			const still = async () => [await page.rect(`${DIALOG} h4`), await page.rect(`${DIALOG} [aria-label="Cerrar"]`), await page.rect('.t-dialog-foot button[type="submit"]')];
 			const before = await still();
 			for (const box of before) expect(box.top >= 0 && box.bottom <= height).toBe(true);
 			const text = await page.rect('#text');
@@ -99,6 +99,153 @@ describe('a Dialog that holds a task', () => {
 	});
 });
 
+/** The buttons of the foot as `[name, left, top, width]` in it, in the order of the page, and its own width. */
+const foot = (page: Page) =>
+	page.raw.evaluate(() => {
+		const node = document.querySelector('.t-dialog-foot')!;
+		const from = node.getBoundingClientRect();
+		const buttons = [...node.querySelectorAll('button')].map((one) => {
+			const box = one.getBoundingClientRect();
+			return { name: one.textContent!.trim(), left: Math.round(box.left - from.left), right: Math.round(from.right - box.right), top: Math.round(box.top - from.top), width: Math.round(box.width) };
+		});
+		return { width: Math.round(from.width), buttons };
+	});
+/** Each at the full width, 8 apart, the last one of the page on top. */
+function stacked({ width, buttons }: Awaited<ReturnType<typeof foot>>) {
+	expect(buttons.map((one) => [one.left, one.width, one.top])).toEqual(buttons.map((_, at) => [0, width, (buttons.length - 1 - at) * 56]));
+}
+/** In a line at the right, 8 apart, each with its own width. */
+function inLine({ width, buttons }: Awaited<ReturnType<typeof foot>>) {
+	expect(buttons.map((one) => one.top)).toEqual(buttons.map(() => 0));
+	expect(buttons.at(-1)!.right).toBe(0);
+	for (const [at, one] of buttons.slice(1).entries()) expect(Math.abs(one.left - buttons[at].left - buttons[at].width - 8)).toBeLessThanOrEqual(1);
+	expect(buttons.reduce((sum, one) => sum + one.width, 0)).toBeLessThan(width - 8 * (buttons.length - 1));
+}
+
+describe('the foot of a Dialog that holds a task', () => {
+	it.each([['two', 1280], ['two', 390], ['three', 1280], ['save', 320]])('puts its decisions in a line at the right when they fit (%s at %s)', async (which, width) => {
+		const page = await task({ foot: which }, { width });
+		try {
+			inLine(await foot(page));
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([['long', 320], ['two', 320], ['three', 390], ['three', 320]])('stacks them all when they do not fit, the last one on top (%s at %s)', async (which, width) => {
+		const page = await task({ foot: which }, { width });
+		try {
+			stacked(await foot(page));
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('goes back to a line when the window grows, and stacks again when it shrinks', async () => {
+		const page = await task({ foot: 'three' }, { width: 1280 });
+		try {
+			for (const [width, check] of [[390, stacked], [834, inLine], [390, stacked]] as const) {
+				await page.raw.setViewportSize({ width, height: 800 });
+				await page.raw.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+				check(await foot(page));
+			}
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is arranged again when a decision comes or goes, and when a name changes, without moving the content', async () => {
+		const page = await task({ foot: 'two', lines: '40' }, { width: 390, height: 600 });
+		const more = () => page.raw.evaluate(() => (document.querySelector<HTMLElement>('#more')!.click(), new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))));
+		const name = (text: string) => page.raw.evaluate((text) => {
+			document.querySelector('.t-dialog-foot button')!.textContent = text;
+			return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+		}, text);
+		try {
+			inLine(await foot(page));
+			await more();
+			stacked(await foot(page));
+			// At the end of the content, a foot that is measured again does not take it back
+			const end = await page.raw.evaluate(() => { const body = document.querySelector('.t-dialog-body')!; body.scrollTop = 1e6; return body.scrollTop; });
+			await name('Eliminar elemento');
+			stacked(await foot(page));
+			expect(await page.raw.evaluate(() => document.querySelector('.t-dialog-body')!.scrollTop)).toBe(end);
+			await name('Eliminar');
+			await more();
+			inLine(await foot(page));
+			await name('Eliminar para siempre este elemento');
+			stacked(await foot(page));
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is arranged again when its letters arrive', async () => {
+		const page = await task({ foot: 'two' }, { width: 390 });
+		try {
+			inLine(await foot(page));
+			await page.raw.addStyleTag({ content: '.t-dialog-foot .t-btn{letter-spacing:8px}' });
+			await page.raw.evaluate(() => document.fonts.dispatchEvent(new Event('loadingdone')));
+			stacked(await foot(page));
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is drawn stacked from its first frame, and says no error while it is measured', async () => {
+		const page = await openFixture('DialogTaskFixture', { width: 390, height: 800, props: { foot: 'three' } });
+		try {
+			const frames = await page.raw.evaluate(async () => {
+				const errors: string[] = [];
+				window.addEventListener('error', (event) => errors.push(event.message));
+				const tops: number[] = [];
+				document.querySelector<HTMLElement>('#open')!.click();
+				for (let i = 0; i < 40; i++) {
+					// After the observers of the frame: what it paints
+					await new Promise<void>((done) => requestAnimationFrame(() => { const channel = new MessageChannel(); channel.port1.onmessage = () => done(); channel.port2.postMessage(0); }));
+					const buttons = [...document.querySelectorAll<HTMLElement>('.t-dialog-foot button')];
+					if (buttons.length) tops.push(new Set(buttons.map((one) => one.offsetWidth)).size * 10 + new Set(buttons.map((one) => one.offsetTop)).size);
+				}
+				return { tops: [...new Set(tops)], errors };
+			});
+			expect(frames).toEqual({ tops: [13], errors: [] });
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([['three', 1280], ['three', 390]])('gives the focus to its decisions in the order of the page (%s at %s)', async (which, width) => {
+		const page = await task({ foot: which }, { width });
+		try {
+			await page.raw.focus('#note');
+			const names = [];
+			for (let i = 0; i < 3; i++) {
+				await page.raw.keyboard.press('Tab');
+				names.push(await page.raw.evaluate(() => document.activeElement!.textContent!.trim()));
+			}
+			expect(names).toEqual(['Eliminar', 'Duplicar', 'Guardar']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([[390, 600], [320, 480]])('stays in sight stacked while the content scrolls, in a window of %s × %s', async (width, height) => {
+		const page = await task({ foot: 'three', lines: '40' }, { width, height });
+		try {
+			const at = () => page.rect('.t-dialog-foot');
+			const before = await at();
+			stacked(await foot(page));
+			expect(before.bottom).toBeLessThanOrEqual(height - 48);
+			const body = await page.rect('.t-dialog-body');
+			expect([body.bottom - body.top > 100, body.bottom <= before.top]).toEqual([true, true]);
+			await page.raw.evaluate(() => (document.querySelector('.t-dialog-body')!.scrollTop = 400));
+			expect(await at()).toEqual(before);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('the focus of a Dialog that holds a task', () => {
 	it.each([
 		['its first field', {}, 'name'],
@@ -108,6 +255,17 @@ describe('the focus of a Dialog that holds a task', () => {
 		const page = await task(props as Record<string, string>);
 		try {
 			await expect.poll(() => focused(page)).toBe(where);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('starts on the field with an error of a task that opens with it, in sight', async () => {
+		const page = await task({ ends: 'onsubmit', wrong: 'marked', lines: '40' }, { height: 600 });
+		try {
+			await expect.poll(() => focused(page)).toBe('marked');
+			const [field, body] = [await page.rect('#marked'), await page.rect('.t-dialog-body')];
+			expect(field.top >= body.top && field.bottom <= body.bottom).toBe(true);
 		} finally {
 			await page.close();
 		}
@@ -143,13 +301,13 @@ describe('the focus of a Dialog that holds a task', () => {
 		}
 	});
 
-	it.each(['Escape', 'the veil', 'its close', 'a button of its foot'])('goes back to what opened it when it closes with %s, told once', async (by) => {
-		const page = await task();
+	it.each(['Escape', 'the veil', 'its close', 'a button of the product that closes'])('goes back to what opened it when it closes with %s, told once', async (by) => {
+		const page = await task({ foot: 'leave' });
 		try {
 			await page.raw.fill('#note', 'Algo escrito');
 			if (by === 'Escape') await page.raw.keyboard.press('Escape');
 			else if (by === 'the veil') await page.raw.mouse.click(20, 700);
-			else await page.raw.locator(DIALOG).getByRole('button', { name: by === 'its close' ? 'Cerrar' : 'Cancelar' }).click();
+			else await page.raw.locator(DIALOG).getByRole('button', { name: by === 'its close' ? 'Cerrar' : 'Salir sin guardar' }).click();
 			await page.raw.locator(DIALOG).waitFor({ state: 'detached' });
 			expect(await page.raw.textContent('#closed')).toBe('1');
 			await page.raw.waitForFunction(() => document.activeElement?.id === 'open');

@@ -368,14 +368,13 @@ import Dialog from "telar/components/Dialog.svelte";
 
 Textos del producto: `title`; en una pregunta, `message`, `confirmLabel` y `cancelLabel`; en una tarea, `closeLabel`.
 
-Se abre encima de la página para preguntar algo o para hacer una tarea corta. Con `children` guarda una tarea, con campos o sin ellos, en tableta y computadora (en el teléfono la tarea va en `Sheet`): `header` toma el lugar del título, `children` es el contenido, lo único que se desplaza, y `footer` el pie, siempre a la vista, con los botones que el producto quiera, en su orden y su jerarquía. `header` y `footer` reciben `{ close }`, que cierra como la X (`closeLabel`). Escape, tocar fuera, la X y `close` lo cierran sin preguntar, aunque haya algo escrito, y llaman a `onclose`. El foco empieza en el primer campo, o en el título si no hay campos. Un lector de pantalla lo anuncia como diálogo, no como alerta.
+Se abre encima de la página para preguntar algo o para hacer una tarea corta. Con `children` guarda una tarea, con campos o sin ellos, en tableta y computadora (en el teléfono la tarea va en `Sheet`): `header` toma el lugar del título, `children` es el contenido, lo único que se desplaza, y `footer` el pie, siempre a la vista, con las decisiones de la tarea, en el orden y la jerarquía del producto. Con la X no lleva un botón que solo cierra, porque la X ya cancela. Sus botones van en una línea a la derecha y, si no caben, todos se apilan a todo el ancho con el último arriba (`t-dialog-foot--stack`, que `Dialog` pone al medirlos). `header` y `footer` reciben `{ close }`, que cierra como la X (`closeLabel`). Escape, tocar fuera, la X y `close` lo cierran sin preguntar, aunque haya algo escrito, y llaman a `onclose`; mientras guarda (`busy`) no. Con `onsubmit` o `formaction` toda la tarea es un formulario: el botón que guarda lleva `type="submit"`, Enter en un campo hace lo mismo, y si un campo no pasa su revisión el diálogo sigue abierto con el foco en él. El foco empieza en el primer campo, o en el título si no hay campos. Un lector de pantalla lo anuncia como diálogo, no como alerta.
 
 ```svelte
-<Dialog bind:open title="Editar sección" closeLabel="Cerrar">
+<Dialog bind:open title="Editar sección" closeLabel="Cerrar" onsubmit={save}>
 	<Field label="Nombre" name="name" bind:value={name} />
-	{#snippet footer({ close })}
-		<Button variant="secondary" onclick={close}>Cancelar</Button>
-		<Button onclick={save}>Guardar</Button>
+	{#snippet footer()}
+		<Button type="submit">Guardar</Button>
 	{/snippet}
 </Dialog>
 ```
