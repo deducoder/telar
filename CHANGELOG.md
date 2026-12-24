@@ -127,6 +127,22 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: no llevaban ninguno.
   - Después: está desde el principio, vacío mientras no hay nada que decir, para que un lector de pantalla oiga la respuesta.
   - Revisa: tus pruebas con `getByRole('status')`, que ahora pueden hallar más de uno.
+- `t-section`: los títulos de sección y de grupo de opciones van en sans, también los de `t-sechead` con `h4`, `t-fieldset` y `t-legal`.
+  - Antes: iban en serif a 20 con interlineado de 28.
+  - Después: van en sans, peso 500, a 18 con interlineado de 26.
+  - Revisa: títulos propios que escribiste en serif junto a ellos, y alturas calculadas contando 28 por renglón.
+- `t-card`: el título de una tarjeta va en sans, también el de `t-card--act`, `t-code--card` y el de algo que se despliega (`t-disc-t`).
+  - Antes: iba en serif a 20 con interlineado de 28; el de la tarjeta sencilla, a 24 con 34.
+  - Después: va en sans, peso 500, a 16 con interlineado de 24. Las tarjetas y lo que se despliega con título de un renglón quedan más bajos o igual.
+  - Revisa: alturas calculadas contando el título anterior, y los `h4` de tus tarjetas sencillas, que venían a 24.
+- `t-week-head`: la fecha de cada día de `WeekView` va en sans.
+  - Antes: iba en serif a 20 con interlineado de 28.
+  - Después: va en sans, peso 500, a 18 con interlineado de 26. El día de hoy sigue igual de tamaño, en su círculo.
+  - Revisa: nada, si usas `WeekView`.
+- `t-card`: los párrafos van en sans, también los de `t-statehead`, `t-flow-head`, `t-ident` y el de `t-foot`.
+  - Antes: iban en serif a 16; en la tarjeta, con interlineado de 26.
+  - Después: van en sans a 16 con interlineado de 24 en todos.
+  - Revisa: textos que ocupaban un número justo de renglones, porque en sans pueden partirse distinto, y alturas de tarjeta calculadas contando 26 por renglón.
 
 ### Breaking
 
