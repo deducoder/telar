@@ -45,10 +45,30 @@ afterEach(() => {
 });
 
 describe('Card fixed', () => {
+	it('keeps its head and its menu in place when its height becomes fixed or stops being it', () => {
+		const options = createRawSnippet(() => ({ render: () => '<div><button class="t-iconbtn" aria-haspopup="menu" aria-label="Opciones"></button></div>' }));
+		const children = createRawSnippet(() => ({ render: () => '<p>Four places left.</p>' }));
+		const props = $state<{ title: string; options: typeof options; children?: typeof children; fixed?: boolean; summary?: string }>({ title: 'Request 7F3K', options, children });
+		draw(props);
+		const head = card().querySelector('.t-card-head')!;
+		const button = card().querySelector('button')!;
+		button.focus();
+		// Told with `fixed`, and by itself when a card without content gets a `summary`
+		for (const change of [() => (props.fixed = true), () => (props.fixed = false), () => ((props.fixed = undefined), (props.children = undefined), (props.summary = '2 × One'))]) {
+			change();
+			flushSync();
+			expect(card().querySelector('.t-card-head')).toBe(head);
+			expect(card().querySelector('button')).toBe(button);
+			expect(document.activeElement).toBe(button);
+		}
+		expect(card().classList.contains('t-card--fixed')).toBe(true);
+	});
+
 	it('is an article t-card--fixed with the head, the summary line, the total and the foot in that order', () => {
 		setup();
 		expect(card().className).toBe('t-card t-card--act t-card--fixed');
-		expect(Array.from(card().children).map((c) => c.className)).toEqual(['t-card-head', 't-card-sum', 't-total', 't-card-foot']);
+		expect(Array.from(card().children).map((c) => c.className)).toEqual(['t-card-head', 't-card-clip']);
+		expect(Array.from(card().querySelector('.t-card-clip')!.children).map((c) => c.className)).toEqual(['t-card-sum', 't-total', 't-card-foot']);
 	});
 
 	it('writes the title, the time, the summary and the total', () => {
@@ -195,7 +215,8 @@ describe('the props Card had before, deprecated', () => {
 	it('draws them as before and warns once for each in development, with what replaces it and the version that removes it', () => {
 		setup({ end: badge });
 		expect(card().className).toBe('t-card t-card--act t-card--fixed');
-		expect(Array.from(card().children).map((c) => c.className)).toEqual(['t-card-head', 't-card-sum', 't-total', 't-card-foot']);
+		expect(Array.from(card().children).map((c) => c.className)).toEqual(['t-card-head', 't-card-clip']);
+		expect(Array.from(card().querySelector('.t-card-clip')!.children).map((c) => c.className)).toEqual(['t-card-sum', 't-total', 't-card-foot']);
 		unmount(mounted!);
 		setup({ end: badge });
 		expect(warn.mock.calls.map(([text]) => text).sort()).toEqual(Object.entries(REPLACED).map(([name, now]) => `Card: \`${name}\` is deprecated, use \`${now}\`; it is removed in v0.16.0.`).sort());
@@ -203,7 +224,8 @@ describe('the props Card had before, deprecated', () => {
 
 	it('keeps its head and its heading with an empty title, as before', () => {
 		setup({ title: '', time: undefined });
-		expect(Array.from(card().children).map((c) => c.className)).toEqual(['t-card-head', 't-card-sum', 't-total', 't-card-foot']);
+		expect(Array.from(card().children).map((c) => c.className)).toEqual(['t-card-head', 't-card-clip']);
+		expect(Array.from(card().querySelector('.t-card-clip')!.children).map((c) => c.className)).toEqual(['t-card-sum', 't-total', 't-card-foot']);
 		expect(card().querySelector('.t-card-head h4')?.textContent).toBe('');
 	});
 

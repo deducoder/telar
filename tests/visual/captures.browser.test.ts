@@ -48,6 +48,7 @@ inChromium('the states a gallery opens with a tap', () => {
 	/** Each state a gallery names in `opens`: what a person only sees after a tap. */
 	const opened = [
 		['ActionSheet', 'with-actions'],
+		['Choice', 'many-options-open'],
 		['CodeBlock', 'copied'],
 		['CommandPalette', 'open'],
 		['CopyButton', 'copied'],

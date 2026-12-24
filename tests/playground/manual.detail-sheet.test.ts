@@ -41,7 +41,7 @@ describe('the Detail sheet page of the manual shows the status in the head and t
 			expect(code.split(/<div class="body[ "]/)[1], id).not.toMatch(/class="t-badge/);
 		}
 		for (const id of ['1-medium', '2-long', '3-busy', '4-confirm-reject'])
-			expect(example(id), id).toMatch(/<h4>[^<]+<\/h4>\s*<span class="t-sheet-sub"><span class="t-badge t-badge--warning t-badge--plain"><svg[\s\S]*?<\/svg>Quedan 12 min<\/span><span>· [^<]+<\/span><\/span>/);
+			expect(example(id), id).toMatch(/<h4>[^<]+<\/h4>\s*<span class="t-sheet-sub"><span class="t-badge t-badge--warning t-badge--plain"><svg[\s\S]*?<\/svg>Quedan 12 min<\/span><span class="t-sheet-sub-sep"><\/span><span>[^<]+<\/span><\/span>/);
 	});
 
 	it('says in its rules where the status goes and how much space frames the content', () => {

@@ -20,6 +20,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-notice--warning` en un toast (`t-toast`): pinta de aviso también su texto.
 - `t-help--info` y `t-help--success`: la ayuda de un campo que revisa y la de uno que ya se comprobó. `t-input is-ok` pinta su borde de éxito.
 - `t-ico--running` en el símbolo «En curso»: su arco gira mientras una pieza espera. Con menos movimiento se queda quieto.
+- `t-sheet-sub-sep`: lo que separa el estado del resto en el subtítulo de una hoja de detalle.
 - `t-label-opt`: lo que dice que un campo es opcional, en gris junto a su nombre.
 - `Field`: el campo para todo lo que se escribe en una línea, con su nombre (`label`), su ayuda (`help`), si se puede dejar vacío (`optional`) y cuántos caracteres van (`count`). `value` se liga con `bind:value` y vacío es `null`.
 - `Field` con `type`: `text`, `email`, `url`, `tel`, `number`, `money`, `percent`, `password` o `search`. Cada uno trae su teclado y lo que va dentro, como el signo de la moneda (`currency`, `showCurrency`). Al inicio lleva un ícono (`icon`) o un prefijo (`prefix`), con el espacio que pide su ancho; al final, una unidad (`suffix`) o un solo botón (`action`).
@@ -31,7 +32,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `TextArea` con `label`, `help`, `optional`, `count`, `error`, `checking`, `success` y `submitted`, que se ven y funcionan como en `Field`.
 - `CodeInput` con `help`, `optional`, `checking` y `success`, que se ven como en `Field`. Su respuesta sale de inmediato.
 - `t-code-input is-ok`: las cajas de un código que ya se comprobó.
-- `telar-check` encuentra también `Field`, `CodeInput` y `TextArea` con su nombre dentro de un grupo (`t-group`).
+- `telar-check` encuentra también `Field`, `Choice`, `Checkbox`, `CodeInput` y `TextArea` con su nombre dentro de un grupo (`t-group`).
 - `telar-check` encuentra también un componente que se quita, donde se importa.
 - `Stepper` con `help`, `optional`, `error`, `checking` y `success`, que se ven como en `Field`. Su respuesta sale de inmediato.
 - `t-stepper is-error` y `t-stepper is-ok`: el borde de un `Stepper` con error y el de uno que ya se comprobó.
@@ -52,10 +53,26 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-crumbs` y `t-crumbs-sep`: la ruta de una página, con sus niveles en una línea separados por «/». Si no cabe, solo se corta la página actual. Sale desde 1024: en un teléfono la cabecera ya trae su flecha para regresar.
 - `Breadcrumbs`: en qué parte del producto está una página, con un enlace a cada nivel de arriba. Recibe todos los niveles (`items`) y muestra los últimos cuatro, contando la página actual. `label` es el nombre de la navegación para un lector de pantalla.
 - `OnThisPage` con `breadcrumbs` y `breadcrumbsLabel`: la barra dice la ruta de la página con un enlace a cada nivel de arriba, desde 1024. En un teléfono la dice como texto, igual que antes.
+- `t-check` a medias (`indeterminate`): unas opciones de las que reúne están marcadas y otras no.
+- `t-check` con `aria-invalid="true"` y sin marcar, y `t-group is-error`: el borde de una casilla que falta y el de un grupo de opciones con error.
+- `t-checkline` con una segunda línea (`small`) y apagada (`is-off`).
+- `t-line-error`: qué salió mal con un interruptor, en su línea (`t-line`), debajo de su descripción. Con `is-on` la línea se estira y el texto aparece; sin él, primero sale el texto y luego se cierra su lugar.
+- `t-line-fields`: los campos que abre una opción dentro de su grupo, justo después de su línea (`t-line`) y en un `fieldset`. Se abren y se cierran con el mismo movimiento que los de `t-opens`, sin contorno.
+- `Choice`: elegir de una lista una opción o, con `multiple`, varias, con filas de un grupo que llevan su nombre a la izquierda y, a la derecha, su círculo o su cuadro. El valor es un texto o una lista. `all` agrega una primera fila que marca todas. Una opción con `fields` abre sus campos dentro del grupo, debajo de su línea. Con más de seis opciones, si ninguna lleva campos, es una fila que abre su hoja. Trae su nombre (`label`), su ayuda (`help`) y su error (`error`, `submitted`) como `Field`; cada opción lleva `value`, `label` y, si hace falta, `detail` y `disabled`. `value` se liga con `bind:value` y, con `name`, viaja en un formulario, también sin JavaScript.
+- `Checkbox`: una casilla para aceptar una sola cosa, con su nombre (`label`), una segunda línea (`detail`), su ayuda (`help`) y su error (`error`, `submitted`), que se ven y funcionan como en `Field`. Un texto con enlaces va como contenido. `checked` se liga con `bind:checked` y, con `name`, viaja en un formulario, también sin JavaScript.
+- `Switch`: una línea con su nombre (`label`), una segunda línea (`detail`) y un interruptor que aplica al tocarlo. Si algo salió mal, `error` lo dice de inmediato en esa misma línea. `checked` se liga con `bind:checked` y, con `name`, viaja en un formulario, también sin JavaScript.
 - `t-card-sub-sep`: lo que separa el estado del resto en la línea de detalle de una tarjeta.
 
 ### Changed
 
+- `t-sheet-sub`: el subtítulo de una hoja de detalle que no cabe en una línea ya no empieza la segunda con un punto suelto.
+  - Antes: el estado quedaba arriba y el resto abajo, empezando con «·».
+  - Después: el estado queda solo en su línea y el resto baja completo, sin punto. En una línea se ve como antes. El punto lo dibuja el `span.t-sheet-sub-sep`, que `Sheet` y `SidePanel` ya escriben.
+  - Revisa: si escribes la hoja a mano, pon un `<span class="t-sheet-sub-sep"></span>` justo después del estado y quita el «· » del texto que sigue; sin ese cambio se ve como antes. Si una prueba tuya busca el texto con «·» entre el estado y el resto, ese punto ya no es texto.
+- `Card` con `fixed` (`t-card--fixed`) muestra completo el menú de sus opciones.
+  - Antes: la tarjeta recortaba todo en su borde, así que un menú que no cabía dentro de ella se cortaba, y al llegar con el teclado a una opción cortada la tarjeta se desplazaba por dentro.
+  - Después: el menú se ve encima de lo que sigue y el contenido que no cabe se corta donde mismo; en la cabecera, lo que no cabe en su columna se corta ahí, antes del botón de opciones, y no en el borde de la tarjeta. Para eso, todo lo que va bajo la cabecera va dentro de una parte nueva, `t-card-clip`, que `Card` escribe sola; la tarjeta ya no recorta cuando la tiene.
+  - Revisa: si escribes la tarjeta de alto fijo a mano, agrega `t-card-clip` alrededor de todo lo que va bajo `t-card-head`; sin ella se ve como antes y su menú se sigue cortando. Si tu CSS o tus pruebas buscan las partes de una `Card` con `fixed` como hijas directas de la tarjeta (`.t-card--fixed>.t-card-foot`), ahora están dentro de `t-card-clip`. Decide `fixed` desde el inicio: si cambia con la tarjeta ya en pantalla (también porque le llega `summary` o `total`), lo que va bajo la cabecera se vuelve a montar y pierde lo escrito y el foco; la cabecera y su menú se quedan como están.
 - Un estado con relleno largo al final de la cabecera de una tarjeta (`t-card-head` con `t-badge`).
   - Antes: quedaba encima del título y se salía de la tarjeta.
   - Después: se queda en una línea y se corta con «…», y el título conserva al menos 128; en una tarjeta demasiado angosta para eso, lo que deje el estado en 44. Un estado corto se ve como antes.
@@ -80,6 +97,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: su círculo medía 18 de 24, y el de los otros, 20.
   - Después: los ocho miden 20 y se distinguen por lo de adentro.
   - Revisa: nada, si usas `Badge`. Si copiaste el trazo de uno de los tres, cópialo de nuevo.
+- `t-line` y `t-checkline`: una palabra larga, como una dirección, se parte dentro de su línea.
+  - Antes: ensanchaba la página y sacaba el control de la pantalla.
+  - Después: sigue en el renglón de abajo, también en la segunda línea, y el control se queda en su lugar. Un texto normal se ve igual.
+  - Revisa: si le pusiste `overflow-wrap` por tu cuenta a estas líneas, ya puedes quitarlo.
 - `CodeDisplay`: su botón copia también donde el navegador no da el portapapeles.
   - Antes: en una dirección que no es segura (sin https) o sin permiso, no copiaba y corría `oncopyerror`.
   - Después: copia con la orden antigua del navegador, como `CodeBlock`; `oncopyerror` corre solo si tampoco así se pudo.
@@ -191,7 +212,11 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-sumbar-wrap` en una pantalla (`t-screen`) sin barra de pestañas: el contenido termina arriba de la barra de resumen.
   - Antes: la barra tapaba el final del contenido y lo que tomaba el foco al pie, sin desvanecido detrás.
   - Después: va en la línea de la barra de pestañas (a 24 del fondo, sin sumar la rayita de inicio del iPhone), el cuerpo y el foco dejan su lugar y lleva el desvanecido.
-  - Revisa: las pantallas con barra de resumen y sin pestañas; quita el espacio de abajo o el desvanecido que hayas escrito a mano, y `withTabBar`, que ahí ya no la sube. Una barra de resumen con algo encima (`above` de `SummaryBar`) todavía tapa el final del contenido, con pestañas y sin ellas: ahí conserva tu espacio.
+  - Revisa: las pantallas con barra de resumen y sin pestañas; quita el espacio de abajo o el desvanecido que hayas escrito a mano, y `withTabBar`, que ahí ya no la sube.
+- `t-sumbar-wrap` con un seguimiento encima (`above` de `SummaryBar`) en una pantalla (`t-screen`), con pestañas y sin ellas: el contenido termina arriba del seguimiento.
+  - Antes: la barra y el seguimiento tapaban el final del contenido y lo que tomaba el foco al pie, y el contenido se leía entre los dos.
+  - Después: el último elemento se detiene 24 arriba del seguimiento, el foco queda a la vista y el desvanecido sube hasta cubrir los dos.
+  - Revisa: quita el espacio de abajo que hayas escrito a mano para el seguimiento. Cualquier cosa que pongas en `above` cuenta como 64 más los 8 que la separan de la barra, mida lo que mida; con algo de otra altura, ajusta tu espacio contando que esos 72 ya están.
 - `TextArea` llama el `oninput` del producto.
   - Antes: la pieza ponía el suyo, el que ajusta el alto, en lugar del del producto, que nunca se llamaba.
   - Después: al escribir se llama el del producto, y el alto se sigue ajustando.
@@ -305,6 +330,9 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Card.time`: usa `detail`; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `Card.end`: usa `options`, o `status` si llevaba una insignia de estado; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `OnThisPage.where`: usa `breadcrumbs`, los niveles de la página con su nombre y su enlace, y `breadcrumbsLabel`; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `OneChoice`: usa `Choice`; se quita en v0.16.0. Mientras tanto funciona igual y avisa una vez en desarrollo. En `Choice` el nombre del grupo se ve encima, sin elegir el valor es `null`, y `placeholder`, `doneLabel` y `closeLabel` son opcionales; `section` ya no existe, porque su hoja siempre es una sección.
+- `MultiChoice`: usa `Choice` con `multiple`; se quita en v0.16.0. Mientras tanto funciona igual y avisa una vez en desarrollo. En `Choice` el nombre del grupo se ve encima, y `summary`, `count`, `doneLabel` y `closeLabel` son opcionales; `section` ya no existe, porque su hoja siempre es una sección.
+- `OptionGroup.kind.rows`: usa `Choice` en lugar de `kind="rows"`; se quita en v0.16.0. Mientras tanto funciona igual y avisa una vez en desarrollo. Los otros `kind` se quedan. En `Choice` nada va a la derecha de una opción más que su círculo: lo que decía `trailing` va en `detail`, su segunda línea, y en una opción que no se puede elegir ahí va lo que decía `reason`.
 
 ## v0.14.0
 

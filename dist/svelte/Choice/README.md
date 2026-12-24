@@ -1,0 +1,52 @@
+# Choice
+
+Elegir una o varias opciones de una lista, con filas de un grupo que llevan su nombre a la izquierda y su círculo o su cuadro a la derecha, y el nombre y la ayuda de un campo.
+
+## Props
+
+| Prop | Tipo | Por omisión | |
+|---|---|---|---|
+| `options` | `Option[]` | obligatorio | |
+| `multiple` | `boolean` | `false` | se pueden elegir varias: cambia el círculo por el cuadro, y `value` pasa de un texto a una lista |
+| `value` | `string \| null`; con `multiple`, `string[]` | | enlazable; sin elegir es `null`, o una lista vacía, y puede empezar en `undefined` |
+| `label` | `string` | obligatorio | |
+| `all` | `string` | | solo con `multiple`: el texto de una primera fila que marca todas, como «Todos»; no es una opción ni se envía |
+| `help` | `string` | | |
+| `error` | `string` | | es del grupo: sale debajo al salir de él o al enviar su formulario, y se quita al elegir |
+| `submitted` | `boolean` | `false` | |
+| `name` | `string` | | con él viaja lo elegido en su formulario, también sin JavaScript; dentro de un formulario, escríbelo siempre |
+| `placeholder` | `string` | `'Elige una'` | con más de seis opciones, lo que dice la fila mientras no hay nada elegido |
+| `summary` | `(chosen: Option[]) => string` | sus nombres con comas | con más de seis y `multiple`, la primera línea de la fila |
+| `count` | `(chosen: number, total: number) => string` | `'2 de 9'` | con más de seis y `multiple`, la segunda línea de la fila |
+| `doneLabel` | `string` | `'Listo'` | el botón de la hoja |
+| `closeLabel` | `string` | `'Cerrar'` | |
+
+Cada opción de `options` lleva `value`, `label` y, si aplica, `detail` (una segunda línea: qué hace, o por qué no se puede elegir), `disabled` y `fields` (un snippet con los campos que pide esa opción).
+
+Con seis opciones o menos, sin `name` y sin `multiple`, los círculos llevan un nombre generado, para que solo uno quede elegido: dentro de un formulario, la opción elegida viaja con ese nombre.
+
+Los campos de una opción (`fields`) se abren dentro del grupo, debajo de su línea, mientras está elegida; con `multiple`, los de cada una. Cerrados no se envían, ni los de una opción marcada y apagada. Sin JavaScript también se abren y se cierran, pero los cerrados se envían.
+
+Con más de seis opciones, y si ninguna lleva `fields`, es una fila que dice lo elegido y abre una hoja con todas; la fila que marca todas no cuenta. Ahí, sin JavaScript, viaja el valor con el que llegó, pero no se puede cambiar.
+
+## Events
+
+| Evento | Firma |
+|---|---|
+| `onchange` | `(value: string) => void`; con `multiple`, `(value: string[]) => void` |
+
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/form`: avisa que el formulario se envía o se reinicia
+- `shared/leave`: dice que se salió del grupo al soltar lo que se presiona, para que el error no mueva un botón antes de su clic
+- `FieldFrame`: el nombre, la ayuda y el error
+- `Layer`: si el foco llegó con el teclado, para dibujar el anillo en la fila a la que llevan las flechas también en Safari
+- `Sheet`: la hoja donde se elige entre más de seis
+
+## Tests
+
+| Archivo | Qué prueba |
+|---|---|
+| `tests/Choice.svelte.test.ts` | sus filas y su control, el nombre, la segunda línea y la opción apagada, la ayuda, el valor que da, un texto o una lista, y la lista a la que regresa al reiniciar su formulario, la fila que marca todas, y su error: cuándo sale, cuándo se quita y cómo se lee; con más de seis, lo que dice su fila; los campos de una opción (jsdom) |
+| `tests/Choice.browser.test.ts` | el teclado, con una y con varias, y el anillo de la fila; lo que su formulario envía, también sin JavaScript, y a qué regresa al reiniciarlo; cómo se lee la fila que marca todas, que no se envía ni sale sin JavaScript; el error al salir del grupo, que no le quita el clic a un botón; con más de seis, su hoja, lo que envía y su error al cerrarla; el lugar de su nombre, su grupo y su ayuda; los campos de una opción: cuándo se abren, qué se envía, también sin JavaScript, y a qué regresan al reiniciar su formulario |

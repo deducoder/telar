@@ -60,12 +60,12 @@
 		class:is-error={shown}
 		type={visible ? 'text' : 'password'}
 		aria-invalid={shown ? 'true' : undefined}
-		aria-describedby={shown ? `${uid}-error` : rest['aria-describedby']}
 		{...rest}
 		onblur={(e) => {
 			touched = true;
 			rest.onblur?.(e);
 		}}
+		aria-describedby={[shown && `${uid}-error`, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
 	/>
 	<button
 		type="button"

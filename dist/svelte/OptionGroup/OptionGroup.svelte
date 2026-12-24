@@ -2,6 +2,7 @@
 	import '../shared/hold.js';
 	import { travel } from '../shared/travel.svelte';
 	import { byKeyboard } from '../Layer/Layer.svelte';
+	import { deprecated } from '../shared/deprecated';
 	interface Option {
 		value: string;
 		label: string;
@@ -31,6 +32,10 @@
 	}
 
 	let { options, value = $bindable(), label, kind = 'segmented', onchange, name }: Props = $props();
+
+	$effect(() => {
+		if (kind === 'rows') deprecated({ component: 'OptionGroup', name: 'kind.rows', replacement: 'Choice', removedIn: '0.16.0' });
+	});
 
 	// A segmented control is a control: it shows only what can be chosen, and with fewer than two it is not drawn
 	const segments = $derived(options.filter((o) => !o.disabled));

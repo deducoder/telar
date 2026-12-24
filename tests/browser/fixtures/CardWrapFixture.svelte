@@ -17,6 +17,9 @@
 		<div id="help"><Card title="Taller" help={WORD} /></div>
 		<div id="summary"><Card title="Taller" summary={WORD}><p>Quedan 4 lugares.</p></Card></div>
 		<div id="total"><Card title="Taller" totalLabel={WORD} total="$180" /></div>
+		<div id="fixed-content"><Card title="Taller" fixed><p>{WORD}</p></Card></div>
+		<div id="fixed-help"><Card title="Taller" help={WORD} fixed /></div>
+		<div id="fixed-total"><Card title="Taller" totalLabel={WORD} total="$180" fixed /></div>
 		<div id="sell" style="width:170px"><article class="t-card t-card--sell"><h4>{WORD}</h4></article></div>
 	{:else}
 		<div id="comp"><Card title="Taller de dibujo" detail="Sábados, 10:00" {options}><p>Quedan 4 lugares.</p></Card></div>

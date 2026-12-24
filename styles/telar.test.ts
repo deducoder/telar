@@ -114,7 +114,14 @@ describe('telar.css pieces from the canvas', () => {
 
 	it('keeps the summary bar of a screen with no tabs on the line of the tab bar, in Safari on the iPhone too', () => {
 		expect(css).toContain('.t-screen>.t-sumbar-wrap{left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:max(24px,env(safe-area-inset-bottom,0px))}');
-		expect(css).toContain('@supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-screen>.t-sumbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}html:has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(120px + max(8px,env(safe-area-inset-bottom,0px)))}}}');
+		expect(css).toContain('@supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-screen>.t-sumbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}html:has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(120px + var(--t-above,0px) + max(8px,env(safe-area-inset-bottom,0px)))}}}');
+	});
+
+	it('counts what the summary bar carries in the room of the content and of the focus, in Safari on the iPhone too, and only on its own screen', () => {
+		expect(css).toContain('.t-screen{--t-clear:0px;--t-above:0px;');
+		expect(css).toContain('html:has(.t-screen>.t-sumbar-wrap>:not([hidden])~.t-sumbar),.t-screen:has(>.t-sumbar-wrap>:not([hidden])~.t-sumbar){--t-above:72px}');
+		// The four of the focus: with and without tabs, each with the 24 of the page and the 8 of Safari on the iPhone
+		for (const room of ['120px', '200px']) for (const foot of ['24px', '8px']) expect(css).toMatch(new RegExp(`html:has\\(\\.t-screen>\\.t-[a-z-]+\\)(?::has\\(\\.t-screen>\\.t-sumbar-wrap\\))?\\{scroll-padding-bottom:calc\\(${room} \\+ var\\(--t-above,0px\\) \\+ max\\(${foot},`));
 	});
 
 	it('slides a row of pills that do not fit from edge to edge, keeping the margin of the page for its first and last pills', () => {

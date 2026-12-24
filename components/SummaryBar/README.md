@@ -18,7 +18,7 @@ Barra inferior que resume una selección y ofrece una sola acción.
 
 | Snippet | |
 |---|---|
-| `above` | opcional |
+| `above` | opcional; el lugar del seguimiento (`Tracker` con `inline`), que mide 64: el contenido de la pantalla termina arriba de él. Cualquier cosa que pongas ahí cuenta como 64 más los 8 que la separan de la barra, mida lo que mida |
 
 ## Events
 
