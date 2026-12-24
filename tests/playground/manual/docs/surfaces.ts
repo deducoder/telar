@@ -50,7 +50,7 @@ export const docs: Docs = {
 			title: "Fixed card",
 			blocks: [
 				{ type: 'text', text: "La tarjeta con acciones a alto fijo de 252 (<code>fixed</code>), igual en teléfono, tablet y escritorio: encabezado, una línea con lo que contiene (cortada con puntos), total con su ayuda y, abajo, sus acciones o una ayuda. La abierta lleva el contorno del acento." },
-				{ type: 'text', text: "<code>fixed</code> y <code>t-card--fixed</code> se quitan en la v0.16.0, con el contorno de acento de la tarjeta abierta. Mientras tanto se ven igual." },
+				{ type: 'text', text: "<code>fixed</code>, <code>t-card--fixed</code> y <code>t-card-clip</code> se quitan en la v0.16.0, con el contorno de acento de la tarjeta abierta. Mientras tanto se ven igual." },
 				{ type: 'demo', id: "fixed-card", piece: "Card" },
 			]
 		},

@@ -54,5 +54,6 @@
 	"t-card--encino": { "removedIn": "0.16.0" },
 	"t-card--compact": { "replacedBy": "Card", "removedIn": "0.16.0" },
 	"t-card--fixed": { "removedIn": "0.16.0" },
-	"t-removed-over": { "removedIn": "0.16.0" }
+	"t-removed-over": { "removedIn": "0.16.0" },
+	"t-card-clip": { "removedIn": "0.16.0" }
 }
