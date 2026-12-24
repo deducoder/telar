@@ -34,4 +34,4 @@ Además acepta los atributos de `<input>`, menos `type`, `class`.
 | Archivo | Qué prueba |
 |---|---|
 | `tests/Checkbox.svelte.test.ts` | su nombre, su segunda línea, el texto con enlaces, cuándo no se puede tocar, su ayuda y su error: cuándo sale, cuándo se quita y qué oye un lector de pantalla (jsdom) |
-| `tests/Checkbox.browser.test.ts` | lo que su formulario envía, también sin JavaScript, un enlace que no la marca, y el lugar y el tono de su error |
+| `tests/Checkbox.browser.test.ts` | lo que su formulario envía, también sin JavaScript, y cómo regresa al reiniciarlo, también si la dibujó el servidor; un enlace que no la marca, y el lugar y el tono de su error |

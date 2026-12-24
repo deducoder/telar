@@ -1,6 +1,6 @@
 <script lang="ts">
 	import '../shared/hold.js';
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 	import { onForm } from '../shared/form';
@@ -22,6 +22,9 @@
 	}
 
 	let { label, detail, checked = $bindable(false), disabled = false, help, error, submitted = false, children: text, ...rest }: Props = $props();
+
+	/** What it came with: the browser and `bind:checked` go back to it when its form is reset. */
+	const initial = untrack(() => checked);
 
 	let box = $state<HTMLInputElement>();
 	/** The checkbox was left, or its form was sent. */
@@ -62,6 +65,7 @@
 			<label class="t-checkline" class:is-off={disabled}>
 				<input
 					aria-label={text ? [label, detail].filter(Boolean).join(' ') : undefined}
+					defaultChecked={initial}
 					{...rest}
 					type="checkbox"
 					class="t-check"

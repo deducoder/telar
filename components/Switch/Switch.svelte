@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import '../shared/hold.js';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import { STATUS_SYMBOLS, symbolMarkup } from '../shared/status';
@@ -16,6 +17,8 @@
 	let { label, detail, checked = $bindable(false), disabled = false, error, ...rest }: Props = $props();
 
 	const uid = $props.id();
+	/** What it came with: the browser and `bind:checked` go back to it when its form is reset. */
+	const initial = untrack(() => checked);
 
 	/** The error that is leaving: its text stays until its line has closed. */
 	let last = $state<string>();
@@ -34,6 +37,7 @@
 	</span>
 	<input
 		aria-labelledby={rest['aria-label'] ? undefined : `${uid}-name`}
+		defaultChecked={initial}
 		{...rest}
 		type="checkbox"
 		role="switch"

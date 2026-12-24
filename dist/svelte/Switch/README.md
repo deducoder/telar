@@ -26,4 +26,4 @@ Su ayuda es `detail`: no hay un texto aparte debajo. Un lector de pantalla oye `
 | Archivo | Qué prueba |
 |---|---|
 | `tests/Switch.svelte.test.ts` | su nombre, su segunda línea, cuándo no se puede tocar y que cambia con un toque en toda su línea, y su error: dónde sale, cuándo se quita y cómo se lee (jsdom) |
-| `tests/Switch.browser.test.ts` | lo que su formulario envía, también sin JavaScript, y cómo regresa al reiniciarlo; varios en un grupo, su segunda línea y el apagado; su error, que abre y cierra su lugar, también con menos movimiento y sin JavaScript |
+| `tests/Switch.browser.test.ts` | lo que su formulario envía, también sin JavaScript, y cómo regresa al reiniciarlo, apagado o encendido como llegó, también si lo dibujó el servidor; varios en un grupo, su segunda línea y el apagado; su error, que abre y cierra su lugar, también con menos movimiento y sin JavaScript |

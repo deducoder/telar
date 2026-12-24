@@ -1,5 +1,5 @@
 import '../shared/hold.js';
-import type { Snippet } from 'svelte';
+import { type Snippet } from 'svelte';
 import type { HTMLInputAttributes } from 'svelte/elements';
 interface Props extends Omit<HTMLInputAttributes, 'checked' | 'type' | 'class' | 'children'> {
     label: string;

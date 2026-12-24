@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import { closeBare, sentWithoutScript } from '../../../tests/browser/bare';
 import CheckboxFormFixture from '../../../tests/browser/fixtures/CheckboxFormFixture.svelte';
+import StartsOnFixture from '../../../tests/browser/fixtures/StartsOnFixture.svelte';
 import { behaviorThemes, closeHarness, openFixture } from '../../../tests/browser/harness';
 
 afterAll(async () => {
@@ -36,6 +37,29 @@ describe('Checkbox in a form', () => {
 			expect(await page.evaluate<string>('location.hash')).toBe('#terms');
 			expect(await page.raw.locator('#terms').isChecked()).toBe(false);
 			expect(await page.raw.getByRole('checkbox', { name: 'Acepto los términos y el aviso de privacidad.', exact: true }).count()).toBe(1);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each(['mounted', 'drawn by the server'])('goes back with its form to on when it came on, untouched and after each change, also when it is not bound (%s)', async (how) => {
+		const drawn = how === 'mounted' ? '' : render(StartsOnFixture).body;
+		const page = await openFixture('StartsOnFixture', { prepare: (page) => page.addInitScript((drawn) => void ((window as unknown as { __drawn: string }).__drawn = drawn), drawn) });
+		try {
+			const sent = () => page.raw.evaluate((names) => { const form = new FormData(document.querySelector<HTMLFormElement>('#form')!); return names.filter((name) => form.has(name)); }, ['casilla', 'casilla-suelta']);
+			const held = async () => JSON.parse((await page.raw.textContent('#value'))!)[0];
+			const reset = async () => {
+				await page.evaluate(`document.getElementById('form').reset()`);
+				await page.raw.waitForTimeout(50);
+			};
+			await reset();
+			expect([await sent(), await held()]).toEqual([['casilla', 'casilla-suelta'], true]);
+			for (const time of ['first', 'second']) {
+				for (const name of ['casilla', 'casilla-suelta']) await page.raw.click(`[name="${name}"]`);
+				expect([await sent(), await held()], time).toEqual([[], false]);
+				await reset();
+				expect([await sent(), await held()], time).toEqual([['casilla', 'casilla-suelta'], true]);
+			}
 		} finally {
 			await page.close();
 		}

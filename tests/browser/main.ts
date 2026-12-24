@@ -1,4 +1,4 @@
-import { mount, type Component } from 'svelte';
+import { hydrate, mount, type Component } from 'svelte';
 import '../../dist/tokens.css';
 import '../../styles/telar.css';
 import type { Scenario } from '../playground/ScenarioPage.svelte';
@@ -28,7 +28,10 @@ if (params.has('fixture')) {
 	const load = fixtures[`./fixtures/${params.get('fixture')}.svelte`] ?? fixtures[`./scenarios/${params.get('fixture')}.svelte`];
 	if (!load) throw new Error(`No fixture named ${params.get('fixture')}`);
 	const { default: Fixture } = await load();
-	mount(Fixture, { target, props: { ...Object.fromEntries(params), theme: params.get('theme') ?? 'light' } });
+	// What the server drew of the fixture, when a test leaves it here before the page opens (`prepare`): it is woken up in place
+	const drawn = (window as unknown as { __drawn?: string }).__drawn;
+	if (drawn) target.innerHTML = drawn;
+	(drawn ? hydrate : mount)(Fixture, { target, props: { ...Object.fromEntries(params), theme: params.get('theme') ?? 'light' } });
 } else if (params.has('doc')) {
 	await mountManual(params.get('doc')!);
 } else if (params.has('screen')) {

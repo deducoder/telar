@@ -358,6 +358,24 @@ describe('the fields of an option of a Choice in a real page', () => {
 		}
 	});
 
+	it('put back a checkbox and a switch inside them that came on, when its form is reset', async () => {
+		const page = await openFixture('StartsOnFixture');
+		const names = ['dentro-casilla', 'dentro-interruptor'];
+		try {
+			const now = async () => [(await held(page)).slice(2), (await Promise.all(names.map((name) => sent(page, name)))).flat()];
+			await reset(page);
+			await page.raw.waitForTimeout(50);
+			expect(await now()).toEqual([[true, true], ['on', 'on']]);
+			for (const name of names) await page.raw.click(`[name="${name}"]`);
+			await page.raw.getByText('Efectivo').click();
+			await reset(page);
+			await page.raw.waitForTimeout(50);
+			expect(await now()).toEqual([[true, true], ['on', 'on']]);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('without JavaScript open with their option, can be written, and the closed ones are hidden but sent', async () => {
 		const { body } = render(ChoiceFieldsFixture);
 		const fields = await sentWithoutScript(body, async (page) => {
