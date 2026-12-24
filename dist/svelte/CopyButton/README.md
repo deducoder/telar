@@ -36,4 +36,4 @@ Corre uno de los dos por cada toque, también si el botón ya no está cuando el
 | Archivo | Qué prueba |
 |---|---|
 | `tests/CopyButton.svelte.test.ts` | qué copia y con qué botón, qué dice después y por cuánto tiempo, y lo que oye un lector de pantalla (jsdom) |
-| `tests/CopyButton.browser.test.ts` | el botón de solo ícono, su tamaño y su nombre |
+| `tests/CopyButton.browser.test.ts` | que el texto queda en el portapapeles, también sin él y dentro de un diálogo; que un ícono sale antes de que entre el otro y el texto solo se desvanece; que el ancho no cambia; que en el pie de una tarjeta y al final de una hoja ocupa lo mismo que un botón, y el tamaño del botón de solo ícono |

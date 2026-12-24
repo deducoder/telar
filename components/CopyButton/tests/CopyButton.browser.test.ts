@@ -87,3 +87,134 @@ describe('CopyButton with only its icon', () => {
 		}
 	});
 });
+
+describe('what CopyButton copies', () => {
+	it('is in the clipboard of the browser, ready to paste', async () => {
+		const page = await phone();
+		try {
+			// Chromium lets a test read the real clipboard; WebKit does not, so there the call to it is recorded
+			if (page.engine === 'chromium') await page.raw.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+			else await page.raw.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text: string) => void Object.assign(window, { copied: text }) } }));
+			await page.raw.click('#copy');
+			await expect.poll(() => said(page, 'copy')).toBe('Copiado');
+			expect(await page.raw.evaluate((real) => (real ? navigator.clipboard.readText() : (window as unknown as { copied: string }).copied), page.engine === 'chromium')).toBe('hola@example.com');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is copied with the old command when the browser does not give the clipboard, also inside a dialog that lets nothing outside it take the focus', async () => {
+		const page = await phone();
+		try {
+			await refuseClipboard(page);
+			await page.raw.click('#open');
+			await page.raw.locator('#inside').waitFor();
+			await page.raw.waitForFunction(() => document.getAnimations().length === 0);
+			await page.raw.locator('#inside').focus();
+			await page.raw.keyboard.press('Enter');
+			await expect.poll(() => said(page, 'inside')).toBe('Copiado');
+			expect(await taken(page)).toEqual(['MURAL-27']);
+			expect(await page.raw.evaluate(() => document.activeElement?.id)).toBe('inside');
+			expect(await page.raw.locator('textarea').count()).toBe(0);
+			expect(await page.raw.locator('dialog:modal').count()).toBe(1);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+/** Presses the button and gives what moves in it when its answer comes: each property of each part that changes, when it starts and when it ends. */
+const moves = (page: Page) =>
+	page.raw.evaluate(
+		() =>
+			new Promise<{ part: string; property: string; start: number; end: number }[]>((resolve) => {
+				const button = document.querySelector<HTMLElement>('#copy')!;
+				new MutationObserver((_, watcher) => {
+					watcher.disconnect();
+					resolve(
+						[...button.querySelectorAll('.t-swap > *')].flatMap((node) =>
+							node.getAnimations().map((one) => {
+								const { delay = 0, endTime } = one.effect!.getComputedTiming();
+								const place = [...node.parentElement!.children].indexOf(node);
+								return { part: `${node.localName === 'svg' ? 'icon' : 'text'} ${['copy', 'copied', 'error'][place]}`, property: (one as CSSTransition).transitionProperty, start: delay, end: Number(endTime) };
+							})
+						)
+					);
+				}).observe(button, { subtree: true, attributes: true, attributeFilter: ['class'] });
+				button.click();
+			})
+	);
+
+describe('how CopyButton changes', () => {
+	it('takes its icon out and then brings the check in, and the text only fades', async () => {
+		const page = await phone();
+		try {
+			await refuseClipboard(page);
+			const seen = (await moves(page)).filter((one) => one.property !== 'visibility');
+			const of = (part: string) => seen.filter((one) => one.part === part);
+			expect(of('icon copy').map((one) => one.property).sort()).toEqual(['opacity', 'scale']);
+			expect(of('icon copied').map((one) => one.property).sort()).toEqual(['opacity', 'scale']);
+			expect(of('text copy').map((one) => one.property)).toEqual(['opacity']);
+			expect(of('text copied').map((one) => one.property)).toEqual(['opacity']);
+			for (const kind of ['icon', 'text']) for (const come of of(`${kind} copied`)) for (const go of of(`${kind} copy`)) expect(come.start, `${kind} ${come.property}`).toBeGreaterThanOrEqual(go.end);
+			expect(seen.filter((one) => one.part.endsWith('error'))).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('only fades with less motion', async () => {
+		const page = await phone({ reducedMotion: true });
+		try {
+			await refuseClipboard(page);
+			expect((await moves(page)).filter((one) => one.property === 'scale')).toEqual([]);
+			await expect.poll(() => said(page, 'copy')).toBe('Copiado');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is also as wide as what it says once it copied, when that is its longest text', async () => {
+		const page = await phone();
+		try {
+			const places = async () => [await page.rect('#long'), await page.rect('#beside-long')].map(({ left, width, height }) => ({ left, width, height }));
+			const before = await places();
+			const [label, copied, error] = await page.raw.locator('#long .t-swap--text > span').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().width));
+			expect(copied).toBeGreaterThan(Math.max(label, error));
+			expect((await page.rect('#long .t-swap--text')).width).toBe(copied);
+			await refuseClipboard(page);
+			await page.raw.click('#long');
+			await expect.poll(() => said(page, 'long')).toBe('Ya está en tu portapapeles');
+			await page.raw.waitForFunction(() => document.getAnimations().length === 0);
+			expect(await places()).toEqual(before);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is always as wide as its longest text, so it does not push what is beside it', async () => {
+		const page = await phone();
+		try {
+			const places = async () => [await page.rect('#copy'), await page.rect('#beside')].map(({ left, width, height }) => ({ left, width, height }));
+			const before = await places();
+			expect(before[0].height).toBe(48);
+			const longest = (await page.rect('#copy .t-swap--text > :last-child')).width;
+			expect(longest).toBeGreaterThan((await page.rect('#copy .t-swap--text > :first-child')).width);
+			expect((await page.rect('#copy .t-swap--text')).width).toBe(longest);
+			await refuseClipboard(page);
+			await page.raw.click('#copy');
+			await expect.poll(() => said(page, 'copy')).toBe('Copiado');
+			await page.raw.waitForFunction(() => document.getAnimations().length === 0);
+			expect(await places()).toEqual(before);
+			await refuseClipboard(page, false);
+			await page.raw.click('#copy');
+			await expect.poll(() => said(page, 'copy')).toBe('No se copió');
+			await page.raw.waitForFunction(() => document.getAnimations().length === 0);
+			expect(await places()).toEqual(before);
+			await expect.poll(() => said(page, 'copy'), { timeout: 4000 }).toBe('');
+			expect(await places()).toEqual(before);
+		} finally {
+			await page.close();
+		}
+	});
+});
