@@ -73,6 +73,23 @@ describe('a time that is typed', () => {
 		}
 	});
 
+	it('leaves the columns where they are while what is written is not yet a time', async () => {
+		const page = await openFixture('TimePickerFixture', { width: 1280, height: 800 });
+		try {
+			await page.raw.click(field);
+			await shown(page);
+			const seen: string[] = [];
+			for (const key of '14:45') {
+				await page.raw.keyboard.type(key);
+				seen.push(await chosen(page));
+			}
+			expect(seen).toEqual(['01:00', '14:00', '14:00', '14:00', '14:45']);
+			expect(await value(page)).toBe('10:30');
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('empties the value when everything is erased', async () => {
 		const page = await openFixture('TimePickerFixture', { width: 1280, height: 800 });
 		try {

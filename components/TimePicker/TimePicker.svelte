@@ -90,13 +90,16 @@
 	/** What is being written, which is not the time yet. */
 	let draft = $state<string>();
 	const typed = $derived(draft === undefined ? undefined : typedTime(draft, hourCycle, time ?? currentTime(limits.first, limits.last, step)));
-	/** What the panel shows: what is written, as soon as it is a time. */
-	const seen = $derived(typed === undefined ? value : timeOf(typed));
+	/** The last time that was read from what is being written. */
+	let read = $state<Time>();
+	/** What the panel shows: what is written, as soon as it is a time. While it is not one yet, as `14:4`, the columns stay where they are. */
+	const seen = $derived(read === undefined ? value : timeOf(read));
 	/** Why what was written was not taken: it stays in the field to be corrected, and the time is still the one there was. */
 	let refused = $state<WhyTime>();
 	function put(text: string | undefined) {
 		draft = text;
 		refused = undefined;
+		if (text === undefined || typed !== undefined) read = typed;
 	}
 	const why = (time: Time): WhyTime | undefined => (time < limits.first ? 'min' : time > limits.last && limits.last < DAY - step ? 'max' : time % step ? 'step' : undefined);
 	/** What was written is the time from now on. */
