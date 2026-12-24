@@ -2,6 +2,8 @@
 
 El campo para elegir un solo día: en un teléfono con el calendario del dispositivo, y en una tableta o una computadora con el de Telar.
 
+El calendario de Telar abre debajo de su campo, o arriba si abajo no cabe; si no cabe en ninguno de los dos, queda en la misma columna, entero y pegado a la orilla de la ventana, aunque tape parte del campo. Dentro de una hoja, un panel o un diálogo sale encima, y lo que lo contiene no cambia de tamaño ni se desplaza.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
@@ -31,7 +33,7 @@ El campo para elegir un solo día: en un teléfono con el calendario del disposi
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
-- `shared/anchored`: coloca el calendario a 8 del campo, desde su borde izquierdo y hacia donde hay lugar, y lo cierra con un toque afuera o con Escape
+- `shared/anchored`: coloca el calendario a 8 del campo, desde su borde izquierdo y hacia donde hay lugar, siempre entero en la ventana y encima de la hoja que lo contiene, y lo cierra con un toque afuera o con Escape
 - `shared/dates`: lee el día y lo escribe en un idioma
 - `shared/form`: avisa que el formulario se envía o se reinicia, y si la persona intentó enviarlo
 - `shared/leave`: dice que se salió del campo al soltar lo que se presiona, para que el error no mueva un botón antes de su clic

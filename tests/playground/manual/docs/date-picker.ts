@@ -9,9 +9,9 @@ export const docs: Docs = {
 			level: 2,
 			title: "DatePicker",
 			blocks: [
-				{ type: 'text', text: "Un campo que se toca y abre un calendario. En una tableta o una computadora el calendario aparece encima del contenido, a 8 del campo, sin empujar lo demás. En un teléfono se abre el del dispositivo, que la persona ya conoce. Al tocar un día, el campo lo muestra y el calendario se cierra." },
+				{ type: 'text', text: "Un campo que se toca y abre un calendario. En una tableta o una computadora el calendario aparece encima del contenido, a 8 del campo, sin empujar lo demás. Dentro de una hoja, un panel o un diálogo sale encima, sin moverlos. En un teléfono se abre el del dispositivo, que la persona ya conoce. Al tocar un día, el campo lo muestra y el calendario se cierra." },
 				{ type: 'demo', id: "date-picker", piece: "DatePicker" },
-				{ type: 'rules', items: ["La semana empieza en lunes y siempre se ven seis, así el calendario no cambia de alto. Los días del mes de al lado salen en gris y también se pueden tocar.", "Hoy lleva un aro; el día elegido va relleno.", "Con el teclado, las flechas mueven por día y por semana, y Re Pág y Av Pág cambian de mes. Enter elige y Escape cierra sin cambiar nada."] },
+				{ type: 'rules', items: ["La semana empieza en lunes y siempre se ven seis, así el calendario no cambia de alto. Los días del mes de al lado salen en gris y también se pueden tocar.", "El calendario abre debajo del campo, o arriba si abajo no cabe. Si no cabe en ninguno de los dos, se pega a la orilla de la ventana y tapa parte del campo: siempre se ve entero y en la misma columna.", "Hoy lleva un aro; el día elegido va relleno.", "Con el teclado, las flechas mueven por día y por semana, y Re Pág y Av Pág cambian de mes. Enter elige y Escape cierra sin cambiar nada."] },
 			]
 		},
 		{
