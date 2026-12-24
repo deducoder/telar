@@ -1277,7 +1277,8 @@
 		<div bind:this={titles}>
 			<h4>{head.title}</h4>
 			{#if internalHeadStatus && !seen}
-				<span class="t-sheet-sub">{@render internalHeadStatus()}{#if head.subtitle}<span><span aria-hidden="true">{'· '}</span>{head.subtitle}</span>{/if}</span>
+				<!-- The separator draws the space and the dot after the status, and is where the line breaks. Each dot inside the subtitle stays with the word before it, so the text is not changed. -->
+				<span class="t-sheet-sub">{@render internalHeadStatus()}{#if head.subtitle}<span class="t-sheet-sub-sep"></span><span>{#each head.subtitle.split(/(\S+ ·)/) as part, at (at)}{#if at % 2}<span>{part}</span>{:else}{part}{/if}{/each}</span>{/if}</span>
 			{:else if head.subtitle}<span>{head.subtitle}</span>{/if}
 		</div>
 		{#if head.doneLabel}
