@@ -445,7 +445,8 @@ in bands; `--t-shift` its icon */
 /* Tabs: a segmented control whose segments show each its own content under it, 20 below and 4 in from its sides. The tab and the content
    take the ring of the options of a form */
 .t-tabs-panel{margin-top:20px;padding:0 4px}
-:is(.t-seg>[role="tab"],.t-tabs-panel):focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
+.t-seg>[role="tab"]:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
+.t-tabs-panel:focus-visible{outline:1.5px solid var(--accent);outline-offset:8px;border-radius:var(--radius-photo)}
 /* A link selector and the tabs scroll sideways when their labels do not fit: every segment is as wide as the longest label, so the indicator still
    shares the width as --segs and --shown say, and each label is read whole on one line */
 /* flex-shrink:0: a box that scrolls sideways has no minimum height, so in a column that scrolls (a sheet) it would shrink to nothing */

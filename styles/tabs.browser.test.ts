@@ -46,17 +46,19 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('show on the tab and on its content the focus ring of the options of a form', async () => {
+		it('show on the tab the focus ring of the options of a form, and on its content the same line with round corners and away from what it holds', async () => {
 			const page = await openFixture('SegPressedFixture', { theme });
 			try {
-				const ring = ['outline-style', 'outline-width', 'outline-offset', 'outline-color'];
-				const expected = await computed(page, 'outline:1.5px solid var(--accent);outline-offset:2px', ring);
+				const ring = ['outline-style', 'outline-width', 'outline-color', 'outline-offset', 'border-top-left-radius'];
+				const tab = await computed(page, 'outline:1.5px solid var(--accent);outline-offset:2px;border-radius:999px', ring);
+				const content = await computed(page, 'outline:1.5px solid var(--accent);outline-offset:8px;border-radius:var(--radius-photo)', ring);
 				// A key pressed first, so the focus a script gives is the one of a keyboard
 				await page.raw.keyboard.press('Shift');
-				for (const id of ['#tabs-on', '#panel']) {
-					await page.raw.locator(id).focus();
-					expect(await styleOf(page, id, ring), id).toEqual(expected);
-				}
+				await page.raw.locator('#tabs-on').focus();
+				expect((await styleOf(page, '#tabs-on', ring)).slice(0, 4)).toEqual(tab.slice(0, 4));
+				await page.raw.locator('#panel').focus();
+				expect(await styleOf(page, '#panel', ring)).toEqual(content);
+				expect(content.slice(3)).toEqual(['8px', '8px']);
 			} finally {
 				await page.close();
 			}
