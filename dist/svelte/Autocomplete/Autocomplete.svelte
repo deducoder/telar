@@ -18,9 +18,13 @@
 		value?: string | null;
 		/** The name of the field, and of its list. */
 		label: string;
+		/** What the list says when no option has what was typed, in the words of the product. */
+		emptyLabel: (text: string) => string;
+		/** How many options there are, in the words of the product, for a screen reader: `4 ciudades`. */
+		countLabel: (count: number) => string;
 	}
 
-	let { options, value = $bindable(), label, ...rest }: Props = $props();
+	let { options, value = $bindable(), label, emptyLabel, countLabel, ...rest }: Props = $props();
 
 	const SEARCH =
 		'M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z';
@@ -51,7 +55,8 @@
 	let gone = $state.raw<{ found: Option[]; query: string }>();
 	const found = $derived(gone ? gone.found : matching);
 	const sought = $derived(gone ? gone.query : query);
-	const something = $derived(found.length > 0);
+	const says = $derived(found.length ? undefined : emptyLabel(sought));
+	const something = $derived(found.length > 0 || !!sought);
 
 	/** The option Enter would choose: the one the arrows or a mouse went to or, until then, the first one that has what was typed. */
 	let pointed = $state<string>();
@@ -213,6 +218,9 @@
 			if (found[active]) choose(found[active]);
 		}
 	}
+
+	/** What a screen reader hears of the list: how many there are, or why there are none. */
+	const heard = $derived(open ? (says ?? countLabel(found.length)) : '');
 </script>
 
 <svelte:window onpointerdowncapture={press} onresize={() => open && measure()} />
@@ -252,6 +260,8 @@
 					}}
 				/>
 			</div>
+			<!-- It is there before it has something to say: a screen reader does not read a live region that is born with its text -->
+			<p class="t-vh" role="status">{heard}</p>
 			{#if drawn}
 				<div
 					class={['t-menu-wrap', place.left !== undefined && 't-menu-wrap--start', place.up && 't-menu-wrap--up', !place.shown && 'is-closed']}
@@ -278,6 +288,8 @@
 									>
 								{/each}
 							</div>
+						{:else}
+							<p class="t-autocomplete-none">{says}</p>
 						{/if}
 					</div>
 				</div>

@@ -472,7 +472,7 @@ Con el campo vacío, el panel se abre en la hora actual y el campo sigue vacío 
 import Autocomplete from "telar/components/Autocomplete.svelte";
 ```
 
-Texto del producto: `label` (el nombre, siempre).
+Textos del producto: `label` (el nombre, siempre), `emptyLabel` (lo que dice la lista cuando ninguna opción tiene lo escrito) y `countLabel` (cuántas hay, para un lector de pantalla).
 
 El campo para elegir una opción entre decenas o cientos: sugiere las que tienen lo que se escribe, sin fijarse en acentos ni mayúsculas, y marca esa parte. `options` son las opciones, cada una con su `value` y su `label`, en el orden del producto. `value` se liga con `bind:value` y sin ninguna elegida es `null`. Mientras se escribe, `value` no cambia.
 

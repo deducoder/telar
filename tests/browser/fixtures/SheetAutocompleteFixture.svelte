@@ -12,7 +12,7 @@
 	const options = ['Campeche', 'Ciudad de México', 'Comitán', 'Guadalajara', 'San Cristóbal de las Casas', 'San Juan Chamula', 'San Luis Potosí'].map((label) => ({ value: label, label }));
 </script>
 
-{#snippet field()}<Autocomplete id="city" label="Ciudad" {options} bind:value={city} />{/snippet}
+{#snippet field()}<Autocomplete id="city" label="Ciudad" emptyLabel={(text) => `No hay ciudades con «${text}». Revisa cómo está escrita.`} countLabel={(count) => (count === 1 ? '1 ciudad' : `${count} ciudades`)} {options} bind:value={city} />{/snippet}
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:100vh;display:flex;justify-content:flex-end">
 	{#if box === 'dialog'}

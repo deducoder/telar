@@ -21,6 +21,8 @@ function draw(props: Record<string, unknown> = {}, component: unknown = Autocomp
 		label: 'Ciudad',
 		options: cities,
 		value: null,
+		emptyLabel: (text: string) => `No hay ciudades con «${text}».`,
+		countLabel: (count: number) => (count === 1 ? '1 ciudad' : `${count} ciudades`),
 		...props
 	});
 	const bound = Object.fromEntries(Object.keys(state).map((key) => [key, undefined]));
@@ -52,6 +54,8 @@ function pick(label: string) {
 	flushSync();
 }
 
+const heard = () => document.querySelector('[role="status"].t-vh')!.textContent;
+const none = () => document.querySelector('.t-menu-wrap:not(.is-closed) .t-autocomplete-none')?.textContent;
 const active = () => {
 	const at = input().getAttribute('aria-activedescendant');
 	const marked = rows().filter((one) => one.getAttribute('aria-selected') === 'true').map((one) => one.id);
@@ -153,6 +157,38 @@ describe('the options of an Autocomplete', () => {
 		state.disabled = true;
 		flushSync();
 		expect(isOpen()).toBe(false);
+	});
+});
+
+describe('an Autocomplete with nothing that has what was typed', () => {
+	it('says so in its list with the words of the product, and has no list of options', () => {
+		draw();
+		type(' xyz ');
+		expect([names(), none()]).toEqual([[], 'No hay ciudades con «xyz».']);
+		expect([input().getAttribute('aria-expanded'), input().hasAttribute('aria-controls'), input().hasAttribute('aria-activedescendant')]).toEqual(['false', false, false]);
+		type('xyz');
+		type('com');
+		expect([names(), none()]).toEqual([['Comitán'], undefined]);
+	});
+
+	it('takes Enter, which chooses nothing and does not send its form', () => {
+		const state = draw();
+		type('xyz');
+		expect(key('Enter')).toBe(true);
+		expect([state.value, none(), input().value]).toEqual([null, 'No hay ciudades con «xyz».', 'xyz']);
+	});
+
+	it('tells a screen reader how many there are, or that there are none, only while the list shows', () => {
+		draw();
+		expect(heard()).toBe('');
+		type('san');
+		expect(heard()).toBe('4 ciudades');
+		type('com');
+		expect(heard()).toBe('1 ciudad');
+		type('xyz');
+		expect(heard()).toBe('No hay ciudades con «xyz».');
+		key('Escape');
+		expect(heard()).toBe('');
 	});
 });
 

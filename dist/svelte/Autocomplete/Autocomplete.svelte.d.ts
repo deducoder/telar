@@ -11,6 +11,10 @@ interface Props extends Omit<HTMLInputAttributes, 'value' | 'type' | 'class' | '
     value?: string | null;
     /** The name of the field, and of its list. */
     label: string;
+    /** What the list says when no option has what was typed, in the words of the product. */
+    emptyLabel: (text: string) => string;
+    /** How many options there are, in the words of the product, for a screen reader: `4 ciudades`. */
+    countLabel: (count: number) => string;
 }
 declare const Autocomplete: import("svelte").Component<Props, {}, "value">;
 type Autocomplete = ReturnType<typeof Autocomplete>;

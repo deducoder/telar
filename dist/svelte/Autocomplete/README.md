@@ -11,6 +11,8 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class` y `lis
 | `options` | `{ value: string; label: string }[]` | obligatorio | lo que se puede elegir, en el orden del producto; con `onsearch`, lo que encontró |
 | `value` | `string \| null` | | el `value` de la opción elegida; enlazable, y sin ninguna es `null` |
 | `label` | `string` | obligatorio | el nombre del campo y de su lista |
+| `emptyLabel` | `(text: string) => string` | obligatorio | lo que dice la lista cuando ninguna opción tiene lo escrito, que recibe |
+| `countLabel` | `(count: number) => string` | obligatorio | cuántas opciones hay, para un lector de pantalla: `4 ciudades` |
 
 ## Internal pieces
 
