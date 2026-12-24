@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { families } from './manual/routes';
 import type { Docs } from './manual/docs/types';
 import { docs as codeDisplay } from './manual/docs/code-display';
+import { docs as qrCode } from './manual/docs/qr-code';
 import { docs as badges } from './manual/docs/badges';
 import { docs as field } from './manual/docs/field';
 import { docs as inputs } from './manual/docs/inputs';
@@ -23,14 +24,25 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 		expect((feedback.rules ?? []).filter((rule) => /\bun toast\b|\bsolo toast\b/i.test(rule))).toEqual([]);
 	});
 
-	it('tells what Code display is on its own page, before its variants: the QR, the code, and the rules of the tile and the grid', () => {
+	it('tells what Code display is on its own page, before its variants: the QR, the code, and the rules of the piece', () => {
 		const [first] = codeDisplay.sections;
 		expect([first.title, first.level]).toEqual(['Code display', 2]);
 		const blocks = first.blocks;
 		expect(blocks.find((block) => block.type === 'demo')).toMatchObject({ id: 'code-display', piece: 'CodeDisplay' });
 		const rules = blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])).join(' ');
-		expect(rules).toContain('teja clara de 200');
+		expect(rules).toContain('Una sola forma en todas las etapas');
 		expect(titles(codeDisplay)).toContain('Code display in a box');
+	});
+
+	it('gives QR code its own page, with the rules of its two tiles and of how long its text is, and takes the tiles out of Code display', () => {
+		expect(titles(qrCode)).toEqual(['QR code', 'With a caption', 'Size', 'Long texts']);
+		const all = (docs: Docs) => [...(docs.rules ?? []), ...docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])))].join(' ');
+		for (const rule of ['teja clara de 200', 'la placa chica t-qrtile--small', 'Hasta 180 letras']) {
+			expect(all(qrCode)).toContain(rule);
+			expect(all(codeDisplay)).not.toContain(rule);
+		}
+		// The grid of many tiles stays where it was
+		expect(all(codeDisplay)).toContain('t-qrgrid');
 	});
 
 	it('gives Badge its own page, Badges, with its statuses and its three places, and takes them out of Feedback', () => {
@@ -81,13 +93,13 @@ describe('the page Surfaces is split in Cards and Menus and dialogs', () => {
 	});
 });
 
-const familyOf = (path: string) => pageFile(path).match(/family: '([^']*)', order: (\d+)/)!;
+const familyOf = (path: string) => pageFile(path).match(/family: '([^']*)', order: (\d+(?:\.\d+)?)/)!;
 const titleOf = (path: string) => pageFile(path).match(/title: '([^']*)'/)![1];
 
 // Components is read in six families, as the Artifact «Orden de los componentes» decided: from the most used to the least used in each
 const TREE: [string, [string, string][]][] = [
 	['Acciones y entrada', [['buttons', 'Buttons'], ['selection', 'Selection'], ['field', 'Field'], ['inputs', 'Inputs'], ['scanner', 'Scanner']]],
-	['Contenido', [['lists', 'Lists'], ['line-items', 'Line items'], ['locked-row', 'Locked row'], ['photo-cards', 'Photo cards'], ['images', 'Images'], ['badges', 'Badges'], ['code-display', 'Code display'], ['tracker', 'Tracker compact']]],
+	['Contenido', [['lists', 'Lists'], ['line-items', 'Line items'], ['locked-row', 'Locked row'], ['photo-cards', 'Photo cards'], ['images', 'Images'], ['badges', 'Badges'], ['code-display', 'Code display'], ['qr-code', 'QR code'], ['tracker', 'Tracker compact']]],
 	['Avisos', [['toast', 'Toast'], ['feedback', 'Feedback']]],
 	['Superficies', [['surfaces', 'Cards'], ['menus-and-dialogs', 'Menus and dialogs'], ['sheets', 'Sheets'], ['detail-sheet', 'Detail sheet'], ['disclosure', 'Disclosure'], ['command-palette', 'Command palette']]],
 	['Navegación', [['navigation', 'Navigation'], ['on-this-page', 'On this page']]],
@@ -108,8 +120,8 @@ describe('Components is read in six families, each page in the one it belongs to
 		}
 	});
 
-	it('has the 25 pages and no other', () => {
-		expect(TREE.flatMap(([, pages]) => pages).length).toBe(25);
+	it('has the 26 pages and no other', () => {
+		expect(TREE.flatMap(([, pages]) => pages).length).toBe(26);
 	});
 });
 
@@ -119,7 +131,7 @@ describe('the lead sentence of each page of Components', () => {
 	const leads = readdirSync(root).map((file) => ({ file, lead: readFileSync(`${root}${file}`, 'utf8').match(/description: '([^']*)'/)![1] }));
 
 	it('names no board of the canvas, with its number, nor its cover', () => {
-		expect(leads.length).toBe(25);
+		expect(leads.length).toBe(26);
 		for (const { file, lead } of leads) {
 			expect(lead, file).not.toMatch(/\b\d{2}[a-d]?\s+[A-Z]/);
 			expect(lead, file).not.toMatch(/portada/i);

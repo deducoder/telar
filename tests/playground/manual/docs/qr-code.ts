@@ -1,0 +1,48 @@
+import type { Docs } from './types';
+
+/** The page of QrCode: a text or a link as a QR, on its own. The canvas draws it only inside Code display; here it has its own page. */
+export const docs: Docs = {
+	import: "import QrCode from 'telar/components/QrCode.svelte';",
+	sections: [
+		{
+			id: "qr-code",
+			level: 2,
+			title: "QR code",
+			blocks: [
+				{ type: 'text', text: "Convierte un texto o un enlace (<code>value</code>) en un QR que se puede escanear. Lee bien los acentos, la ñ y los emojis. Sin nada que mostrar, no dibuja nada." },
+				{ type: 'demo', id: "qr-code", piece: "QrCode", caption: "Escribe otro texto, cambia la corrección o el tamaño. El campo recorta lo que pasa de las letras de Long texts." },
+				{ type: 'rules', items: ["El QR va en una teja clara de 200 con radio 16 y 16 de zona quieta, oscuro sobre claro en los dos modos: un lector no lee un QR invertido. Es la única excepción a la paridad. En claro, la teja lleva un borde de line.", "Di en <code>label</code> a dónde lleva o para qué es: lo oye quien usa un lector de pantalla.", "La corrección (<code>correction</code>) dice cuánto puede estar rayado o tapado sin dejar de leerse. En una pantalla basta M; para imprimir en algo que se maltrata, usa H."] },
+			]
+		},
+		{
+			id: "with-a-caption",
+			level: 2,
+			title: "With a caption",
+			blocks: [
+				{ type: 'text', text: "La pieza solo dibuja el QR. La leyenda la escribe el producto debajo, a 12, y dice qué pasa al escanearlo." },
+				{ type: 'demo', id: "with-a-caption", piece: "QrCode" },
+			]
+		},
+		{
+			id: "size",
+			level: 2,
+			title: "Size",
+			blocks: [
+				{ type: 'text', text: "Normal, de 200, o chico, de 160 (<code>size=\"small\"</code>)." },
+				{ type: 'demo', id: "size", piece: "QrCode" },
+				{ type: 'rules', items: ["Para varios QR en rejilla, como imprimir todos: la placa chica t-qrtile--small, de 160 por fuera con 12 adentro, el mismo radio y el mismo contorno; dos por renglón con 16 entre ellas en un teléfono de 390."] },
+			]
+		},
+		{
+			id: "long-texts",
+			level: 2,
+			title: "Long texts",
+			blocks: [
+				{ type: 'text', text: "Entre más largo es el texto, más chicos son los cuadritos del QR y más trabajo le cuesta a la cámara. Con estas letras, cada cuadrito mide al menos 3 px. Una letra con acento, una ñ o un emoji ocupan lo de dos o más." },
+				{ type: 'table', head: ["Corrección", "Normal, 200", "Chico, 160"], rows: [["L", "230 letras", "154 letras"], ["M", "180 letras", "122 letras"], ["Q", "130 letras", "86 letras"], ["H", "98 letras", "64 letras"]] },
+				{ type: 'rules', items: ["Hasta 180 letras en el normal, con la corrección M. Para algo más largo, usa un enlace corto que lleve ahí.", "Un texto que no cabe en ningún QR no dibuja nada: qué decirle a la persona es del producto."] },
+			]
+		},
+	],
+	which: { head: ["Need", "Use"], rows: [["Que alguien abra un enlace o lea un texto con su cámara", "QrCode"], ["Mostrar un código que también se dicta o se copia", "CodeDisplay"], ["Leer un QR con la cámara", "Scanner"]] }
+};

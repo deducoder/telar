@@ -12,7 +12,7 @@ afterAll(closeHarness);
 
 describe('the layout of the pieces in the playground, the way a product puts them', () => {
 	it('names the inline pieces explicitly, and every one of them is a piece of the playground', () => {
-		expect(INLINE_PIECES).toEqual(['Button', 'Pill', 'Badge', 'IconButton', 'Link', 'Switch']);
+		expect(INLINE_PIECES).toEqual(['Button', 'Pill', 'Badge', 'IconButton', 'Link', 'QrCode', 'Switch']);
 		for (const name of INLINE_PIECES) expect(pieces).toContain(name);
 	});
 
