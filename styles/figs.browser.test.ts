@@ -46,4 +46,15 @@ describe('figures with their names', () => {
 		const wide = await layout(600);
 		expect(wide['long-three']).toEqual({ lines: [3], whole: true });
 	});
+
+	it('puts four figures two per row where they do not fit in one line, and in one line where they do', async () => {
+		const phone = await layout(358);
+		for (const id of ['four', 'bare-four', 'long-four']) expect(phone[id], id).toEqual({ lines: [2, 2], whole: true });
+		// Three long ones fit here and four do not: never three and one
+		const middle = await layout(600);
+		expect(middle['long-four']).toEqual({ lines: [2, 2], whole: true });
+		for (const id of ['four', 'bare-four']) expect(middle[id], id).toEqual({ lines: [4], whole: true });
+		const wide = await layout(800);
+		expect(wide['long-four']).toEqual({ lines: [4], whole: true });
+	});
 });

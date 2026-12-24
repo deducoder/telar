@@ -120,8 +120,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Revisa: tus pruebas con `getByRole('status')`, que ahora pueden hallar más de uno.
 - Las cifras con su nombre (`t-figs`, también en `OverviewCard`) se acomodan por el ancho de su lugar.
   - Antes: iban siempre en tres columnas, y un valor largo, como «$128,450.00», se encimaba con el de al lado.
-  - Después: van en una línea mientras caben; la que no cabe baja completa a la línea de abajo.
-  - Revisa: las tarjetas con valores largos, que ahora pueden tomar más de una línea.
+  - Después: van en una línea mientras caben; la que no cabe baja completa a la línea de abajo. Cuatro van de dos en dos hasta que hay espacio para una línea.
+  - Revisa: las tarjetas con valores largos, que ahora pueden tomar más de una línea, y las listas de cuatro o más cifras, que ya no van de tres en tres. Una o dos cifras se reparten todo el ancho, en lugar de dejar vacías las columnas que faltan: la segunda queda más a la derecha.
 
 ### Breaking
 

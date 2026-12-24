@@ -8,14 +8,20 @@
 		two: [['Abiertas', '24'], ['Cerradas', '310']],
 		three: [['Personas', '128'], ['Hoy', '14'], ['Completas', '9']],
 		'long-two': [['Efectivo', long], ['Tarjeta', long]],
-		'long-three': [['Efectivo', long], ['Tarjeta', long], ['Por cobrar', long]]
+		'long-three': [['Efectivo', long], ['Tarjeta', long], ['Por cobrar', long]],
+		four: [['Visitas', '1,204'], ['Registros', '86'], ['Activos', '52'], ['Bajas', '3']],
+		'long-four': [['Efectivo', long], ['Tarjeta', long], ['Por cobrar', long], ['Total', long]]
 	};
 </script>
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);padding:16px;box-sizing:content-box;width:{width}px;display:flex;flex-direction:column;gap:24px">
 	{#each Object.entries(lists) as [id, figures] (id)}
-		<dl {id} class="t-figs">
+		<dl {id} class="t-figs" style={id === 'long-four' ? '--t-figs-line:720px' : undefined}>
 			{#each figures as [name, value] (name)}<div><dt>{name}</dt><dd>{value}</dd></div>{/each}
 		</dl>
 	{/each}
+	<!-- The class alone, as a product writes it, with no width measured -->
+	<dl id="bare-four" class="t-figs">
+		{#each lists.four as [name, value] (name)}<div><dt>{name}</dt><dd>{value}</dd></div>{/each}
+	</dl>
 </div>

@@ -690,6 +690,10 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 /* Figures share the width of their place in equal columns; one that does not fit next to the others goes whole to the next line, never cut or smaller. */
 .t-figs{display:flex;flex-wrap:wrap;gap:16px;margin:0}
 .t-figs>div{flex:1 1 0;display:flex;flex-direction:column;gap:4px;min-width:min-content}
+/* Four take half of the line each, so they go two per row, until the four fit in one: at 480, or at the width they ask for in one line (--t-figs-line, which the component measures) when it is more. The factor is large so that no fraction of a pixel falls between the two. */
+.t-figs:has(>:nth-child(4))>div{flex-basis:clamp(0px,(max(480px,var(--t-figs-line,0px)) - 100%)*99999,50% - 8px)}
+/* A value is as wide as its text and not as its column: Figures hears by it when its letters change. */
+.t-figs dt+dd{align-self:flex-start}
 .t-figs dt{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-figs dd{margin:auto 0 0;font:500 24px/32px var(--font-text);color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
 .t-items{display:flex;flex-direction:column;gap:10px}
