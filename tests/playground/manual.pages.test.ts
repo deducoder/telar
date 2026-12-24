@@ -57,7 +57,7 @@ describe('the page files of the manual', () => {
 				[
 					['Color', ['Brand palette', 'UI neutrals', 'Color roles', 'Accent palette']],
 					['Tipografía', ['Typography', 'Type scale']],
-					['Forma y movimiento', ['Space', 'Layout', 'Radius', 'Motion', 'Iconography']],
+					['Forma y movimiento', ['Space', 'Layout', 'Radius', 'Motion', 'Iconography', 'Statuses']],
 					['Pantallas y accesibilidad', ['Accessibility', 'Screens and order', 'Screen flows', 'Desktop screens']],
 					['Contrato', ['Public API', 'Changes', 'Testing', 'Migration']]
 				]

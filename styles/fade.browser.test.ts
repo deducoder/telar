@@ -1,3 +1,4 @@
+import { PNG } from 'pngjs';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture } from '../tests/browser/harness';
 
@@ -45,10 +46,14 @@ const fade = (page: Awaited<ReturnType<typeof openFixture>>) =>
 		};
 	});
 
-const screens = [
+const screens: { name: string; fixture: string; props: Record<string, string>; height: number; over?: boolean; bar: string }[] = [
 	{ name: 'the tab bar', fixture: 'TabScreenFixture', props: { lines: '30' }, height: 144, bar: '.t-tabbar-wrap' },
 	{ name: 'the summary bar over the tabs', fixture: 'TabScreenFixture', props: { lines: '30', summary: 'yes' }, height: 224, bar: '.t-sumbar-wrap' },
 	{ name: 'the summary bar with no tabs', fixture: 'TabScreenFixture', props: { lines: '30', summary: 'yes', bare: 'yes' }, height: 144, bar: '.t-sumbar-wrap' },
+	{ name: 'the summary bar that carries a tracker over the tabs', fixture: 'TabScreenFixture', props: { lines: '30', summary: 'yes', over: 'yes' }, height: 296, over: true, bar: '.t-sumbar-wrap' },
+	{ name: 'the summary bar that carries a tracker with no tabs', fixture: 'TabScreenFixture', props: { lines: '30', summary: 'yes', over: 'yes', bare: 'yes' }, height: 216, over: true, bar: '.t-sumbar-wrap' },
+	{ name: 'the summary bar over the tabs with something hidden before it', fixture: 'TabScreenFixture', props: { lines: '30', summary: 'yes', over: 'hidden' }, height: 224, bar: '.t-sumbar-wrap' },
+	{ name: 'the summary bar with no tabs and something hidden before it', fixture: 'TabScreenFixture', props: { lines: '30', summary: 'yes', over: 'hidden', bare: 'yes' }, height: 144, bar: '.t-sumbar-wrap' },
 	{ name: 'the bottom action', fixture: 'ActionBarFixture', props: { lines: '30' }, height: 128, bar: '#action' }
 ];
 
@@ -68,7 +73,11 @@ for (const theme of ['light', 'dark'] as const) {
 					// Solid in the color of the page from 70% of what shows down: the edge, and the bar of Safari that takes it, are the page
 					const stop = new RegExp(`${drawn.page.replace(/[()]/g, '\\$&')} ([\\d.]+)px\\)$`).exec(drawn.image!);
 					expect(stop, drawn.image).not.toBeNull();
-					expect(Number(stop![1])).toBeCloseTo(screen.height * 0.7, 0);
+					if (screen.over) {
+						// Over a tracker it is solid before the gap between the two starts, wherever the tracker really ends
+						const tracker = await page.rect('.t-tracker');
+						expect(phone.height - drawn.height! + Number(stop![1])).toBeLessThanOrEqual(tracker.bottom + 0.5);
+					} else expect(Number(stop![1])).toBeCloseTo(screen.height * 0.7, 0);
 				} finally {
 					await page.close();
 				}
@@ -85,6 +94,34 @@ for (const theme of ['light', 'dark'] as const) {
 					const bar = await page.rect(screen.bar);
 					const last = await page.rect('#list > :last-child');
 					expect(Math.round(bar.top - last.bottom)).toBe(24);
+				} finally {
+					await page.close();
+				}
+			});
+		}
+
+		for (const screen of screens.filter((one) => one.over)) {
+			it(`shows only the color of the page in the gap between the tracker and the bar while a row passes under it, with ${screen.name}`, async () => {
+				const page = await openFixture(screen.fixture, { ...phone, theme, props: screen.props });
+				try {
+					// The shadows of the two pieces fall in the gap: without them, what is left there is the page and what passes under it
+					await page.raw.addStyleTag({ content: '.t-tracker,.t-sumbar{box-shadow:none!important}' });
+					const gap = { top: (await page.rect('.t-tracker')).bottom, bottom: (await page.rect('.t-sumbar')).top };
+					expect(Math.round(gap.bottom - gap.top)).toBe(8);
+					// The middle of a row, where its text is, goes to the middle of the gap
+					const row = await page.rect('#list > :nth-child(20)');
+					await page.scrollTo(Math.round((row.top + row.bottom - gap.top - gap.bottom) / 2));
+					const passing = await page.rect('#list > :nth-child(20)');
+					expect(passing.top).toBeLessThan(gap.top);
+					expect(passing.bottom).toBeGreaterThan(gap.bottom);
+					const { data, width } = PNG.sync.read(await page.raw.screenshot());
+					const scale = width / phone.width;
+					const surface = (await fade(page)).page.match(/\d+/g)!.slice(0, 3).map(Number);
+					let off = 0;
+					for (let y = Math.ceil((gap.top + 1) * scale); y < Math.floor((gap.bottom - 1) * scale); y++)
+						for (let x = 0; x < width; x++) for (let c = 0; c < 3; c++) off = Math.max(off, Math.abs(data[(y * width + x) * 4 + c] - surface[c]));
+					// One or two levels are the rounding of the mix of the layers
+					expect(off).toBeLessThanOrEqual(2);
 				} finally {
 					await page.close();
 				}

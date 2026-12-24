@@ -27,7 +27,7 @@ for (const theme of behaviorThemes) {
 				expect(Math.abs(title.left + title.width / 2 - (sheet.left + sheet.width / 2))).toBeLessThan(2);
 				expect(Math.abs(time.left + time.width / 2 - (sheet.left + sheet.width / 2))).toBeLessThan(2);
 				expect(await page.evaluate(() => document.querySelector('.t-sheet .t-sheet-head h4')!.textContent)).toBe('Request 9QW2');
-				expect(await page.evaluate(() => document.querySelector('.t-sheet .t-sheet-head h4')!.nextElementSibling!.textContent!.trim())).toBe('Needs attention· 10:43');
+				expect(await page.evaluate(() => document.querySelector('.t-sheet .t-sheet-head h4')!.nextElementSibling!.textContent!.trim())).toBe('Needs attention10:43');
 			} finally {
 				await page.close();
 			}

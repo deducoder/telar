@@ -294,6 +294,7 @@
 	"t-sheet-delete": "public",
 	"t-sheet-head": "public",
 	"t-sheet-sub": "public",
+	"t-sheet-sub-sep": "public",
 	"t-sidenav": "public",
 	"t-sidenav-end": "public",
 	"t-sidenav-group": "public",
