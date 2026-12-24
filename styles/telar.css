@@ -495,6 +495,9 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-swap>*{transition-delay:var(--motion-fast)}
 .t-fieldbtn.is-out,.t-swap>.is-out{opacity:0;scale:.6;visibility:hidden;transition:opacity var(--motion-fast) var(--ease-in),scale var(--motion-fast) var(--ease-in),visibility 0s linear var(--motion-fast)}
 @media (prefers-reduced-motion:reduce){.t-fieldbtn.is-out,.t-swap>.is-out{scale:none}}
+/* A text only fades: it never changes its size. All of them hold the place, so it is as wide as the longest */
+.t-swap--text{justify-items:center}
+.t-swap--text>.is-out{scale:none}
 .t-stepper{display:inline-flex;align-items:center;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent)}
 /* Optical compensation: the signs go in text-muted so they do not outweigh the number; full text on hover */
 .t-stepper button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--text-muted);cursor:pointer}

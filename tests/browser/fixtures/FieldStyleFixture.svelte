@@ -46,5 +46,9 @@
 		<svg class={['t-ico', gone && 'is-out']} viewBox="0 -960 960 960" aria-hidden="true"><path d="M200-440v-80h560v80H200Z" /></svg>
 		<svg class={['t-ico', !gone && 'is-out']} viewBox="0 -960 960 960" aria-hidden="true"><path d="M200-440v-80h560v80H200Z" /></svg>
 	</span>
+	<span class="t-swap t-swap--text" id="words" style="align-self:flex-start">
+		<span class={[gone && 'is-out']}>Copiar</span>
+		<span class={[!gone && 'is-out']}>No se copió</span>
+	</span>
 	<button type="button" id="change" class="t-btn" onclick={() => (gone = !gone)}>Cambiar</button>
 </div>
