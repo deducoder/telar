@@ -642,7 +642,8 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 /* A fixed row (t-row--fixed): its second line stays in one line and ends in an ellipsis, so every row of the list is as tall */
 .t-row--fixed small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t-line{display:flex;align-items:center;gap:16px;min-height:52px;font:400 16px/24px var(--font-text);color:var(--text)}
-.t-line>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column}
+/* A long word, as an address, breaks inside its line, also in its second line and its error: it does not push the control out */
+.t-line>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
 .t-line small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-line.is-off{color:var(--text-muted)}
 /* What is wrong with a switch goes in its line, under its description (t-line-error), and only with is-on: the line stretches first and
@@ -669,6 +670,8 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 /* A link row and a check row (the options of MultiChoice) have a shape when they are touched: their group leaves them the same room on every side */
 .t-group:has(>.t-dl>.t-dl-row,>.t-dl>.t-srow>.t-dl-row,>.t-line>:is(.t-check,.t-radio)){padding:8px}
 .t-group>.t-line{padding:12px 8px;min-height:48px}
+/* The row that opens the options of a Choice in a sheet says what is chosen: it breaks a long word as they do */
+.t-group[role=group]>.t-dl>.t-dl-row[aria-haspopup=dialog]{overflow-wrap:anywhere}
 /* The line between rows is drawn with longhands, as the one of a link row, so a tint on the row keeps its color */
 .t-group>.t-line+.t-line,.t-group>.t-line-fields+.t-line{background-image:linear-gradient(var(--line),var(--line));background-size:calc(100% - 16px) 1px;background-position:8px 0;background-repeat:no-repeat}
 /* A check row answers to a tap on any part of it, with the shape of a link row (its states are the ones of .t-dl-row, below) */
@@ -1349,10 +1352,10 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-icircle{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;background:var(--accent-tint);color:var(--accent);flex:none;font-style:normal}
 .t-icircle>.t-ico{width:20px;height:20px}
 .t-line>.t-icircle:first-child{flex:none;display:grid}
-.t-line>.t-icircle+span{flex:1;min-width:0;display:flex;flex-direction:column}
+.t-line>.t-icircle+span{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
 .t-checkline{display:flex;align-items:flex-start;gap:12px;min-height:44px;font:400 16px/24px var(--font-text);color:var(--text);cursor:pointer}
 .t-checkline>.t-check{flex:none;margin-top:12px}
-.t-checkline>span{padding:10px 0}
+.t-checkline>span{padding:10px 0;overflow-wrap:anywhere}
 .t-checkline small{display:block;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-checkline.is-off{color:var(--text-muted);cursor:default}
 .t-legal{display:flex;flex-direction:column;gap:24px}

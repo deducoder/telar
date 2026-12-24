@@ -75,6 +75,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: su círculo medía 18 de 24, y el de los otros, 20.
   - Después: los ocho miden 20 y se distinguen por lo de adentro.
   - Revisa: nada, si usas `Badge`. Si copiaste el trazo de uno de los tres, cópialo de nuevo.
+- `t-line` y `t-checkline`: una palabra larga, como una dirección, se parte dentro de su línea.
+  - Antes: ensanchaba la página y sacaba el control de la pantalla.
+  - Después: sigue en el renglón de abajo, también en la segunda línea, y el control se queda en su lugar. Un texto normal se ve igual.
+  - Revisa: si le pusiste `overflow-wrap` por tu cuenta a estas líneas, ya puedes quitarlo.
 - `CodeDisplay`: su botón copia también donde el navegador no da el portapapeles.
   - Antes: en una dirección que no es segura (sin https) o sin permiso, no copiaba y corría `oncopyerror`.
   - Después: copia con la orden antigua del navegador, como `CodeBlock`; `oncopyerror` corre solo si tampoco así se pudo.
