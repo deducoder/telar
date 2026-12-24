@@ -120,7 +120,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-top
 .t-step--warning{--t-tone:var(--warning)}
 .t-step--danger{--t-tone:var(--danger)}
 .t-step--muted{--t-tone:var(--text-muted)}
-.t-step{position:relative}
+.t-step{--i:0;position:relative}
 :is(.t-step,.t-steps-line) .t-step-sym{display:grid;flex:none;width:24px;height:24px;color:var(--t-tone);transition:color var(--motion-fast) var(--ease-out)}
 .t-step-sym>.t-ico{grid-area:1/1;width:100%;height:100%}
 .t-step b{font-weight:400;transition:color var(--motion-fast) var(--ease-out),translate var(--motion-base) var(--ease-out)}
@@ -168,6 +168,8 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-top
 :is(.t-steps-now,.t-step-t small)>.is-leaving{animation:t-page-out var(--motion-fast) var(--ease-in) both}
 :is(.t-steps-now,.t-step-t small)>.is-arriving{animation:t-page-in var(--motion-base) var(--ease-out) both}
 :is(.t-step-sym,.t-steps-now,.t-step-t small)>.is-leaving~.is-arriving{animation-delay:var(--motion-fast)}
+/* The process ends: green goes through the steps in order */
+.t-steps.is-ending>.t-step::after,.t-steps.is-ending .t-step-sym{transition-delay:calc(var(--motion-stagger)*var(--i))}
 @media (prefers-reduced-motion:reduce){:is(.t-step,.t-steps-line) .t-step-sym,.t-step b,.t-step::after,.t-steps-now{transition:none}}
 /* Code display */
 .t-code{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}

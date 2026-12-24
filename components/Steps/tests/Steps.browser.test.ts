@@ -521,6 +521,64 @@ describe('Steps while the process goes on', () => {
 	});
 });
 
+describe('Steps when the process ends', () => {
+	/** When each step starts to turn green: its line and, in vertical, its symbol. */
+	const greens = (page: FixturePage) =>
+		page.raw.evaluate(() => {
+			const steps = [...document.querySelectorAll('.t-steps > li')];
+			const of = (test: (effect: KeyframeEffect, property: string) => boolean) =>
+				document
+					.getAnimations()
+					.filter((one) => test(one.effect as KeyframeEffect, (one as CSSTransition).transitionProperty ?? ''))
+					.map((one) => [steps.findIndex((step) => step.contains((one.effect as KeyframeEffect).target)), one.effect!.getTiming().delay])
+					.sort(([a], [b]) => a - b);
+			return {
+				lines: of((effect, property) => property === 'background-color' && effect.pseudoElement === '::after'),
+				symbols: of((effect, property) => property === 'color' && effect.target!.matches('.t-step .t-step-sym'))
+			};
+		});
+
+	it('goes green through the steps in order, one --motion-stagger after another', async () => {
+		for (const layout of ['vertical', 'horizontal', 'compact']) {
+			const page = await open({ layout, statuses: 'done,done,done,running' });
+			try {
+				const stagger = await motion(page, '--motion-stagger');
+				const inOrder = [0, 1, 2, 3].map((i) => [i, i * stagger]);
+				await go(page, 'done,done,done,done');
+				// The last step has no line in vertical
+				expect(await greens(page), layout).toEqual({ lines: layout === 'vertical' ? inOrder.slice(0, 3) : inOrder, symbols: layout === 'vertical' ? inOrder : [] });
+				await finish(page);
+				expect((await read(page)).map((one) => one.line), layout).toEqual(['success', 'success', 'success', layout === 'vertical' ? undefined : 'success']);
+			} finally {
+				await page.close();
+			}
+		}
+	});
+
+	it('is one wave, only at the end: what changes later changes at once', async () => {
+		const page = await open({ statuses: 'done,done,done,running' });
+		try {
+			await go(page, 'done,done,done,done');
+			await finish(page);
+			await go(page, 'done,done,done,running');
+			expect((await greens(page)).symbols.map(([, delay]) => delay)).toEqual([0, 0, 0, 0]);
+			await finish(page);
+			await go(page, 'done,done,done,done');
+			await finish(page);
+			// Another tone for the whole piece, as when the theme changes, does not run through the steps
+			await page.raw.evaluate(() => {
+				document.querySelector<HTMLElement>('.t-steps')!.style.setProperty('--success', 'rgb(1, 2, 3)');
+				for (const animation of document.getAnimations()) animation.pause();
+			});
+			const { lines, symbols } = await greens(page);
+			expect(symbols.length).toBe(4);
+			expect([...lines, ...symbols].map(([, delay]) => delay)).toEqual([0, 0, 0, 0, 0, 0, 0]);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('Steps keeps its height and never bounces while it changes', () => {
 	const RUNS = ['done,failed,waiting,waiting', 'done,done,running,waiting', 'done,done,done,done', 'running,waiting,waiting,waiting'];
 

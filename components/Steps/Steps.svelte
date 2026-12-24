@@ -77,6 +77,9 @@
 	let places = $state.raw(untrack(() => still(shown)));
 	/** The drawing the places belong to: with another one, or with more or fewer steps, nothing is the same step that changed. */
 	let form = untrack(() => `${layout} ${steps.length}`);
+	/** While the process that just ended turns green, step by step. */
+	let ending = $state(false);
+	let wasEnded = untrack(() => ended);
 	/** The last change: an older one that ends says nothing. */
 	let change = $state(0);
 
@@ -93,8 +96,11 @@
 	$effect.pre(() => {
 		const next = shown;
 		const now = `${layout} ${steps.length}`;
+		const done = ended;
 		untrack(() => {
 			if (!root) return;
+			ending = done && now === form && (ending || !wasEnded);
+			wasEnded = done;
 			places = now === form ? next.map((one, i) => turnInto(places[i], one)) : still(next);
 			form = now;
 			change++;
@@ -109,6 +115,7 @@
 		const moving = root.getAnimations?.({ subtree: true }).filter((one) => one.effect?.getTiming().iterations !== Infinity) ?? [];
 		const settle = () => {
 			if (mine !== change) return;
+			ending = false;
 			places = places.map((faces) => faces.filter((face) => face.goes !== 'leaving').map((face) => ({ ...face, goes: undefined })));
 		};
 		if (moving.length) Promise.allSettled(moving.map((one) => one.finished)).then(settle);
@@ -127,11 +134,12 @@
 {#snippet said(status: Status)}<span class="t-vh">, {wordOf(status)}</span>{/snippet}
 
 {#snippet list()}
-	<ol bind:this={bars} class={['t-steps', vertical && 't-steps--vertical', layout === 'compact' && 't-steps--compact']} aria-label={label}>
+	<ol bind:this={bars} class={['t-steps', vertical && 't-steps--vertical', layout === 'compact' && 't-steps--compact', ending && 'is-ending']} aria-label={label}>
 		{#each steps as step, i (i)}
 			{@const stops = STOPS.includes(step.status)}
 			<li
 				class={['t-step', `t-step--${tone(step.status)}`, step.status === 'done' && 'is-done', !AHEAD.includes(step.status) && 'is-reached', i === current && 'is-current', stops && layout === 'horizontal' && !vertical && 'is-stopped']}
+				style:--i={ending ? i : undefined}
 				aria-current={i === current ? 'step' : undefined}
 			>
 				{#if vertical}
