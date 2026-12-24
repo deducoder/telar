@@ -32,7 +32,8 @@ Panel de búsqueda que encuentra elementos, acciones y destinos al escribir, y s
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
-- `command-palette`: la búsqueda: qué coincide y qué parte del título se marca
+- `shared/search`: compara un texto sin acentos ni mayúsculas y dice qué parte de un nombre se marca
+- `command-palette`: la búsqueda: qué coincide y en qué orden
 - `Layer`: la capa del panel
 
 ## Tests
@@ -40,5 +41,5 @@ Panel de búsqueda que encuentra elementos, acciones y destinos al escribir, y s
 | Archivo | Qué prueba |
 |---|---|
 | `tests/CommandPalette.svelte.test.ts` | lo que muestra con y sin texto, el teclado, los recientes y su convivencia con la página (jsdom) |
-| `tests/command-palette.test.ts` | qué coincide y qué parte del título se marca |
+| `tests/command-palette.test.ts` | qué coincide y en qué orden |
 | `tests/CommandPalette.browser.test.ts` | su dibujo por tamaño de pantalla y lo que pasa después de elegir |
