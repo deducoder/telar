@@ -6,10 +6,10 @@
 	import FoundationPage from '../../foundations/FoundationPage.svelte';
 	import See from '../../foundations/See.svelte';
 	import Modes from '../../Modes.svelte';
+	import { statusNames } from '../../statuses';
 	import { baseSet, brandMarks } from '../../icons/icons';
 	import { STATUS_SYMBOLS, type Status, type StatusTone } from '../../../../../components/shared/status';
 
-	const statusNames: Record<Status, string> = { done: 'Hecho', running: 'En curso', waiting: 'En espera', scheduled: 'Programado', paused: 'En pausa', failed: 'Falló', attention: 'Requiere atención', disabled: 'Desactivado' };
 	const statuses = (Object.keys(STATUS_SYMBOLS) as Status[]).map((status) => ({ status, name: statusNames[status], ...STATUS_SYMBOLS[status] }));
 
 	const tones: { tone: StatusTone; says: string; statuses: string }[] = (
@@ -163,13 +163,10 @@
 </FoundationPage>
 
 <style>
-	ul.icons,
-	.meanings {
+	.icons {
 		list-style: none;
 		margin: 0;
 		padding: 0;
-	}
-	.icons {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
 		gap: 8px;
@@ -199,39 +196,7 @@
 	.about {
 		--label: 64px;
 	}
-	.meanings li {
-		display: grid;
-		grid-template-columns: 72px minmax(0, 1fr);
-		gap: 12px;
-		padding: 12px 0;
-		border-bottom: 1px solid var(--line);
-	}
-	.drawn {
-		display: flex;
-		flex-wrap: wrap;
-		place-content: center;
-		gap: 4px;
-		padding: 8px;
-		border-radius: var(--radius-card);
-		background: var(--surface-alt);
-	}
-	.said {
-		display: grid;
-		gap: 4px;
-		align-content: center;
-		min-width: 0;
-		font: 400 14px/20px var(--font-text);
-	}
-	.said b {
-		font-weight: 500;
-	}
-	.names {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 4px 12px;
-	}
-	.names,
-	.note {
+	p.note {
 		color: var(--text-muted);
 	}
 	.brands {
