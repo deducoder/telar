@@ -32,6 +32,16 @@
 		onchange?.(index);
 	}
 
+	/** The arrows, Home and End take the focus to another tab, and its content is shown with it. */
+	function move(event: KeyboardEvent) {
+		if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+		const to = { ArrowRight: (shown + 1) % tabs.length, ArrowLeft: (shown - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
+		if (to === undefined) return;
+		event.preventDefault();
+		document.getElementById(`${uid}-tab-${to}`)?.focus();
+		choose(to);
+	}
+
 	// A content with nothing to focus inside is a stop of the keyboard itself, so it can be reached and read
 	let still = $state<number>();
 	$effect(() => {
@@ -44,7 +54,7 @@
 	<div class="t-seg" role="tablist" aria-label={label} data-dir={way.dir} style="--segs:{tabs.length};--shown:{shown}">
 		<span class="t-seg-ind" aria-hidden="true"></span>
 		{#each tabs as tab, i}
-			<button type="button" role="tab" id="{uid}-tab-{i}" aria-controls="{uid}-panel-{i}" aria-selected={i === shown} onclick={() => choose(i)}>{tab.label}</button>
+			<button type="button" role="tab" id="{uid}-tab-{i}" aria-controls="{uid}-panel-{i}" aria-selected={i === shown} tabindex={i === shown ? 0 : -1} onclick={() => choose(i)} onkeydown={move}>{tab.label}</button>
 		{/each}
 	</div>
 	<!-- Every content stays in the page, so each tab has its own to point to and what was typed in one is kept -->
