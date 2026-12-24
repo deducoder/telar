@@ -2,6 +2,7 @@
 	import { untrack } from 'svelte';
 	import '../shared/hold.js';
 	import type { HTMLInputAttributes } from 'svelte/elements';
+	import { onFree } from '../shared/leave';
 	import { STATUS_SYMBOLS, symbolMarkup } from '../shared/status';
 
 	interface Props extends Omit<HTMLInputAttributes, 'checked' | 'type' | 'role' | 'class' | 'children'> {
@@ -20,20 +21,49 @@
 	/** What it came with: the browser and `bind:checked` go back to it when its form is reset. */
 	const initial = untrack(() => checked);
 
+	let line = $state<HTMLElement>();
+	/** The error its line shows: the one of the product, at once or, while somebody is pressing, on the release. */
+	let shown = $state(untrack(() => error));
 	/** The error that is leaving: its text stays until its line has closed. */
 	let last = $state<string>();
-	$effect.pre(() => {
-		if (error) last = error;
-	});
 	function closed(event: TransitionEvent) {
-		if (event.propertyName === 'visibility' && !error) last = undefined;
+		if (event.propertyName === 'visibility' && !shown) last = undefined;
 	}
+
+	/** The line that was opening or closing when a press started stays where it was until the release. */
+	let still: Animation[] = [];
+	let turn: ReturnType<typeof onFree> | undefined;
+	$effect.pre(() => {
+		const mine = (turn = onFree({
+			hold() {
+				still = line?.getAnimations?.({ subtree: true }).filter((one) => one.playState === 'running') ?? [];
+				for (const one of still) {
+					one.pause();
+					// It stops here and not in the next frame
+					one.currentTime = one.currentTime;
+				}
+			},
+			free() {
+				// One that the product replaced meanwhile is over, and playing it would start it again
+				for (const one of still) if (one.playState === 'paused') one.play();
+				still = [];
+			}
+		}));
+		return mine.stop;
+	});
+	$effect.pre(() => {
+		void error;
+		turn?.run(() => {
+			shown = error;
+			if (shown) last = shown;
+		});
+	});
 </script>
 
 <!-- The name is only `label`: the second line and the error are read after it, as the help and the error of a Field -->
 <label class="t-line" class:is-off={disabled}>
 	<span>
-		<span id="{uid}-name">{label}</span>{#if detail}{' '}<small id="{uid}-detail">{detail}</small>{/if}<span class="t-line-error" class:is-on={error} role="status" id="{uid}-error" ontransitionend={closed}><span>{#if error || last}<svg class="t-ico" viewBox={STATUS_SYMBOLS.failed.viewBox} aria-hidden="true">{@html symbolMarkup('failed')}</svg><span>{error || last}</span>{/if}</span></span>
+		<span id="{uid}-name">{label}</span>{#if detail}{' '}<small id="{uid}-detail">{detail}</small>{/if}<span class="t-line-error" class:is-on={shown} role="status" id="{uid}-error" ontransitionend={closed} bind:this={line}><span>{#if shown || last}<svg class="t-ico" viewBox={STATUS_SYMBOLS.failed.viewBox} aria-hidden="true">{@html symbolMarkup('failed')}</svg><span>{shown || last}</span>{/if}</span></span>
 	</span>
 	<input
 		aria-labelledby={rest['aria-label'] ? undefined : `${uid}-name`}
@@ -44,7 +74,7 @@
 		class="t-switch"
 		{disabled}
 		bind:checked
-		aria-invalid={error ? 'true' : rest['aria-invalid']}
-		aria-describedby={[detail && `${uid}-detail`, error && `${uid}-error`, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
+		aria-invalid={shown ? 'true' : rest['aria-invalid']}
+		aria-describedby={[detail && `${uid}-detail`, shown && `${uid}-error`, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
 	/>
 </label>

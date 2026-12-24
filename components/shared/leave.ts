@@ -7,24 +7,36 @@ const PRESS = ['pointerdown', 'mousedown'];
 const RELEASE = ['pointerup', 'pointercancel', 'mouseup', 'dragend'];
 
 /**
- * Says that a field was left once nobody is pressing: what is said under a field moves what is below it, and a button that moves while
- * it is pressed loses its click. It is not said when the person comes back to the field meanwhile.
+ * Waits for nobody to be pressing: what comes in or goes away moves what is below it, and a button that moves while it is pressed
+ * loses its click. `hold` runs when a press starts, and `free` once it is over, before what waited.
  */
-export function onLeft(field: Control, tell: () => void) {
+export function onFree({ hold, free }: { hold?: () => void; free?: () => void } = {}) {
 	let pressed = false;
-	let owed = false;
+	let held = false;
+	let owed: (() => void) | undefined;
 	let wait: ReturnType<typeof setTimeout> | undefined;
 
-	const press = () => (pressed = true);
+	const press = () => {
+		if (hold && !held) hold();
+		held = !!hold;
+		pressed = true;
+	};
 	const forget = () => {
-		owed = false;
+		owed = undefined;
 		clearTimeout(wait);
 	};
 	const release = () => {
 		pressed = false;
 		clearTimeout(wait);
 		// The click comes right after the release: it reaches its button first
-		if (owed) wait = setTimeout(() => (forget(), tell()));
+		if (owed || held)
+			wait = setTimeout(() => {
+				const tell = owed;
+				forget();
+				if (held) free?.();
+				held = false;
+				tell?.();
+			});
 	};
 	// If the release was not heard at all, the next key or a pointer that moves with nothing pressed says it
 	const move = (event: PointerEvent) => {
@@ -34,15 +46,14 @@ export function onLeft(field: Control, tell: () => void) {
 	addEventListener('pointermove', move, true);
 	for (const type of PRESS) addEventListener(type, press, true);
 	for (const type of RELEASE) addEventListener(type, release, true);
-	field.addEventListener('focus', forget);
 
 	return {
-		/** The field lost the focus. */
-		left() {
-			if (pressed) owed = true;
+		/** Runs it now or, while somebody is pressing, on the release. Only the last one waits. */
+		run(tell: () => void) {
+			if (pressed) owed = tell;
 			else tell();
 		},
-		/** What was going to be said is no longer so, as when the product empties the field. */
+		/** What was waiting is no longer so. */
 		forget,
 		stop() {
 			forget();
@@ -50,7 +61,22 @@ export function onLeft(field: Control, tell: () => void) {
 			removeEventListener('pointermove', move, true);
 			for (const type of PRESS) removeEventListener(type, press, true);
 			for (const type of RELEASE) removeEventListener(type, release, true);
-			field.removeEventListener('focus', forget);
+		}
+	};
+}
+
+/** Says that a field was left once nobody is pressing. It is not said when the person comes back to the field meanwhile. */
+export function onLeft(field: Control, tell: () => void) {
+	const turn = onFree();
+	field.addEventListener('focus', turn.forget);
+	return {
+		/** The field lost the focus. */
+		left: () => turn.run(tell),
+		/** What was going to be said is no longer so, as when the product empties the field. */
+		forget: turn.forget,
+		stop() {
+			turn.stop();
+			field.removeEventListener('focus', turn.forget);
 		}
 	};
 }
