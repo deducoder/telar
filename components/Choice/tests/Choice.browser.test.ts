@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import { closeBare, sentWithoutScript } from '../../../tests/browser/bare';
 import ChoiceFormFixture from '../../../tests/browser/fixtures/ChoiceFormFixture.svelte';
+import ChoiceManyFixture from '../../../tests/browser/fixtures/ChoiceManyFixture.svelte';
 import { behaviorThemes, closeHarness, openFixture } from '../../../tests/browser/harness';
 
 afterAll(async () => {
@@ -193,6 +194,88 @@ describe('leaving a Choice with an error', () => {
 			await page.raw.mouse.click(button.left + 20, button.top + 3);
 			await expect.poll(() => wrong(page)).toBe(1);
 			expect(await page.raw.textContent('#count')).toBe('1');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a Choice of more than six options in a real page', () => {
+	const PHONE = { width: 390, height: 844, touch: true };
+	const row = (page: Page, id: string) => page.raw.locator(`#${id} button.t-dl-row`);
+	const dialog = (page: Page) => page.raw.locator('[role="dialog"]');
+	const done = async (page: Page) => {
+		await dialog(page).getByRole('button', { name: 'Listo' }).click();
+		await dialog(page).waitFor({ state: 'detached' });
+	};
+
+	it('opens its sheet with the options, and what is chosen is in its row and in its form at once', async () => {
+		const page = await openFixture('ChoiceManyFixture', PHONE);
+		try {
+			await row(page, 'one').click();
+			await dialog(page).getByRole('radiogroup', { name: 'Estado' }).waitFor();
+			expect(await dialog(page).locator('.t-line').count()).toBe(9);
+			expect(await dialog(page).getByRole('radio', { name: 'Dos' }).isChecked()).toBe(true);
+			await dialog(page).getByText('Cinco').click();
+			expect([(await held(page))[0], await sent(page, 'estado')]).toEqual(['v5', ['v5']]);
+			await done(page);
+			expect((await row(page, 'one').textContent())!.trim()).toBe('Cinco');
+			expect(await page.raw.textContent('#sends')).toBe('0');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('takes several in its sheet, with the row that marks them all, and sends only the ones that can be touched', async () => {
+		const page = await openFixture('ChoiceManyFixture', PHONE);
+		try {
+			expect(await sent(page, 'zonas')).toEqual(['v1', 'v3']);
+			await row(page, 'several').click();
+			await dialog(page).getByText('Todas').click();
+			expect((await held(page))[1]).toHaveLength(9);
+			expect(await sent(page, 'zonas')).toHaveLength(8);
+			await dialog(page).getByText('Todas').click();
+			expect([(await held(page))[1], await sent(page, 'zonas')]).toEqual([['v9'], []]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('sends without JavaScript what it came with', async () => {
+		const { body } = render(ChoiceManyFixture);
+		expect(await sentWithoutScript(body, async () => {})).toEqual([['estado', 'v2'], ['zonas', 'v1'], ['zonas', 'v3']]);
+	});
+
+	it('does not say its error for opening its sheet, but on closing it with nothing chosen, and choosing takes it away', async () => {
+		const page = await openFixture('ChoiceManyFixture', { width: 390, height: 844 });
+		try {
+			const wrong = () => page.raw.locator('#missing .t-help--error').count();
+			await row(page, 'missing').focus();
+			await page.raw.keyboard.press('Enter');
+			await dialog(page).waitFor();
+			expect(await wrong()).toBe(0);
+			await done(page);
+			expect(await wrong()).toBe(1);
+			expect(await page.raw.locator('#missing .t-group.is-error').count()).toBe(1);
+			await row(page, 'missing').click();
+			await dialog(page).getByText('Cuatro').click();
+			await done(page);
+			expect([await wrong(), (await held(page))[2]]).toEqual([0, 'v4']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('goes back with its form to what it came with, and says its error when it is sent', async () => {
+		const page = await openFixture('ChoiceManyFixture', PHONE);
+		try {
+			await row(page, 'one').click();
+			await dialog(page).getByText('Cinco').click();
+			await done(page);
+			await page.raw.click('#send');
+			await expect.poll(() => page.raw.locator('#missing .t-help--error').count()).toBe(1);
+			await page.evaluate(`document.getElementById('form').reset()`);
+			await expect.poll(async () => [(await held(page))[0], await sent(page, 'estado'), await page.raw.locator('#missing .t-help--error').count()]).toEqual(['v2', ['v2'], 0]);
 		} finally {
 			await page.close();
 		}

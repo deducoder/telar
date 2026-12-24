@@ -1,5 +1,5 @@
-/** Any field of the browser that a person leaves. */
-type Control = HTMLInputElement | HTMLTextAreaElement;
+/** Any field of the browser that a person leaves, or the button that stands for one. */
+type Control = HTMLInputElement | HTMLTextAreaElement | HTMLButtonElement;
 
 // A finger is heard twice: the browser tells its press and its release again as those of a mouse, and it is then when the field loses the focus
 const PRESS = ['pointerdown', 'mousedown'];

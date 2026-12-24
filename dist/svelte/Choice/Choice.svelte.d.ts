@@ -23,6 +23,20 @@ declare function $$render<M extends boolean = false>(): {
         submitted?: boolean;
         /** Sends what is chosen in a form, also without JavaScript. */
         name?: string;
+        /** With more than six options, what their row says while nothing is chosen. */
+        placeholder?: string;
+        /** With more than six options and `multiple`, the first line of their row: the names of the ones chosen. */
+        summary?: (chosen: {
+            value: string;
+            label: string;
+            /** A second line under the name: what the option does, or why it cannot be chosen. */
+            detail?: string;
+            disabled?: boolean;
+        }[]) => string;
+        /** With more than six options and `multiple`, the second line of their row: how many are chosen. */
+        count?: (chosen: number, total: number) => string;
+        doneLabel?: string;
+        closeLabel?: string;
         onchange?: (value: M extends true ? string[] : string) => void;
     };
     exports: {};

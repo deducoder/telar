@@ -3,6 +3,7 @@
 	import '../shared/hold.js';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 	import { byKeyboard } from '../Layer/Layer.svelte';
+	import Sheet from '../Sheet/Sheet.svelte';
 	import { onForm } from '../shared/form';
 	import { onLeft } from '../shared/leave';
 
@@ -31,12 +32,26 @@
 		submitted?: boolean;
 		/** Sends what is chosen in a form, also without JavaScript. */
 		name?: string;
+		/** With more than six options, what their row says while nothing is chosen. */
+		placeholder?: string;
+		/** With more than six options and `multiple`, the first line of their row: the names of the ones chosen. */
+		summary?: (chosen: Option[]) => string;
+		/** With more than six options and `multiple`, the second line of their row: how many are chosen. */
+		count?: (chosen: number, total: number) => string;
+		doneLabel?: string;
+		closeLabel?: string;
 		onchange?: (value: M extends true ? string[] : string) => void;
 	}
 
-	let { options, multiple, value = $bindable(), label, all, help, error, submitted = false, name, onchange }: Props = $props();
+	let { options, multiple, value = $bindable(), label, all, help, error, submitted = false, name, placeholder = 'Elige una', summary = (chosen) => chosen.map((option) => option.label).join(', '), count = (chosen, total) => `${chosen} de ${total}`, doneLabel = 'Listo', closeLabel = 'Cerrar', onchange }: Props = $props();
 
 	const uid = $props.id();
+
+	const INLINE_MAX = 6;
+	const CHEVRON = 'M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z';
+	/** More options than fit in a form: one row says what is chosen and opens them in a sheet. */
+	const many = $derived(options.length > INLINE_MAX);
+	let open = $state(false);
 
 	let group = $state<HTMLElement>();
 	const inputs = () => [...(group?.querySelectorAll<HTMLInputElement>('.t-line:not(.t-line--all) > input') ?? [])];
@@ -45,7 +60,8 @@
 	let keyed = $state<string>();
 
 	/** What is chosen, one or several. */
-	const chosen = $derived(value == null ? [] : [value as string | string[]].flat());
+	const values = $derived(value == null ? [] : [value as string | string[]].flat());
+	const chosen = $derived(options.filter((option) => values.includes(option.value)));
 
 	/** The group was left, or its form was sent. */
 	let left = $state(false);
@@ -66,27 +82,27 @@
 
 	function choose(option: Option) {
 		if (!multiple) return give([option.value]);
-		give(options.filter((one) => chosen.includes(one.value) !== (one.value === option.value)).map((one) => one.value));
+		give(options.filter((one) => values.includes(one.value) !== (one.value === option.value)).map((one) => one.value));
 	}
 
 	/** The options the row that marks every one stands for: the ones that can be touched or, when none can, all. */
 	const touchable = $derived(options.some((option) => !option.disabled) ? options.filter((option) => !option.disabled) : options);
-	const every = $derived(touchable.length > 0 && touchable.every((option) => chosen.includes(option.value)));
-	const half = $derived(!every && touchable.some((option) => chosen.includes(option.value)));
+	const every = $derived(touchable.length > 0 && touchable.every((option) => values.includes(option.value)));
+	const half = $derived(!every && touchable.some((option) => values.includes(option.value)));
 	let whole = $state<HTMLInputElement>();
 
 	/** What cannot be touched stays as it is. */
 	function chooseAll() {
-		give(options.filter((option) => (option.disabled ? chosen.includes(option.value) : !every)).map((option) => option.value));
+		give(options.filter((option) => (option.disabled ? values.includes(option.value) : !every)).map((option) => option.value));
 	}
 
-	/** What it came with: its form goes back to it when it is reset. */
 	let leaving: ReturnType<typeof onLeft> | undefined;
+	/** What it came with: its form goes back to it when it is reset. */
 	const initial = untrack(() => value);
 	$effect(() => {
 		// Its form is looked for from one of its options, which the product can change
 		void options;
-		const first = inputs()[0];
+		const first = many ? group?.querySelector('button') : inputs()[0];
 		if (!first) return;
 		/** Leaving the group says what is wrong, once nobody is pressing. */
 		const mine = (leaving = onLeft(first, check));
@@ -101,7 +117,7 @@
 				value = initial;
 				flushSync();
 				// The browser has put its own marks, which the ones of the value can be equal to
-				for (const input of inputs()) input.checked = chosen.includes(input.value);
+				for (const input of inputs()) input.checked = values.includes(input.value);
 				if (whole) whole.checked = every;
 			}
 		});
@@ -113,45 +129,77 @@
 
 	/** From one option to another the group is not left. */
 	function away(event: FocusEvent) {
-		if (!group?.contains(event.relatedTarget as Node | null)) leaving?.left();
+		if (!open && !group?.contains(event.relatedTarget as Node | null)) leaving?.left();
 	}
+	/** Closing the sheet leaves the group too, even on a phone, where a row that is tapped does not take the focus. */
+	let opened = false;
+	$effect(() => {
+		if (opened && !open) leaving?.left();
+		opened = open;
+	});
 </script>
+
+{#snippet rows()}
+	{#if multiple && all}
+		{@const off = touchable.every((option) => option.disabled)}
+		<label class="t-line t-line--all" class:is-off={off}>
+			<span>{all}</span>
+			<input type="checkbox" class="t-check" checked={every} indeterminate={half} disabled={off} onchange={chooseAll} bind:this={whole} />
+		</label>
+	{/if}
+	{#each options as option (option.value)}
+		<label class="t-line" class:is-off={option.disabled}>
+			<span>{option.label}{#if option.detail}{' '}<small>{option.detail}</small>{/if}</span>
+			<input
+				type={multiple ? 'checkbox' : 'radio'}
+				class={[multiple ? 't-check' : 't-radio', keyed === option.value && 'is-focus']}
+				name={name ?? (multiple ? undefined : uid)}
+				value={option.value}
+				checked={values.includes(option.value)}
+				disabled={option.disabled}
+				onchange={() => choose(option)}
+				onfocus={() => (keyed = byKeyboard() ? option.value : undefined)}
+				onblur={() => (keyed = undefined)}
+			/>
+		</label>
+	{/each}
+{/snippet}
 
 <FieldFrame {label} {help} error={wrong}>
 	{#snippet children({ answer, labelledby, describedby })}
 		<div
 			class={['t-group', answer === 'error' && 'is-error']}
-			role={multiple ? 'group' : 'radiogroup'}
+			role={multiple || many ? 'group' : 'radiogroup'}
 			aria-labelledby={labelledby}
 			aria-describedby={describedby}
-			aria-invalid={!multiple && answer === 'error' ? 'true' : undefined}
+			aria-invalid={!multiple && !many && answer === 'error' ? 'true' : undefined}
 			bind:this={group}
 			onfocusin={() => leaving?.forget()}
 			onfocusout={away}
 		>
-			{#if multiple && all}
-				{@const off = touchable.every((option) => option.disabled)}
-				<label class="t-line t-line--all" class:is-off={off}>
-					<span>{all}</span>
-					<input type="checkbox" class="t-check" checked={every} indeterminate={half} disabled={off} onchange={chooseAll} bind:this={whole} />
-				</label>
+			{#if many}
+				{#each chosen as one (one.value)}
+					{#if name && !one.disabled}<input type="hidden" {name} value={one.value} />{/if}
+				{/each}
+				<div class="t-dl">
+					<button type="button" class={['t-dl-row', multiple && 't-dl-row--2']} aria-haspopup="dialog" onclick={() => (open = true)}>
+						{#if multiple}
+							<span><b>{chosen.length ? summary(chosen) : placeholder}</b><small>{count(chosen.length, options.length)}</small></span>
+						{:else}
+							<span>{chosen[0]?.label ?? placeholder}</span>
+						{/if}
+						<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHEVRON} /></svg>
+					</button>
+				</div>
+			{:else}
+				{@render rows()}
 			{/if}
-			{#each options as option (option.value)}
-				<label class="t-line" class:is-off={option.disabled}>
-					<span>{option.label}{#if option.detail}{' '}<small>{option.detail}</small>{/if}</span>
-					<input
-						type={multiple ? 'checkbox' : 'radio'}
-						class={[multiple ? 't-check' : 't-radio', keyed === option.value && 'is-focus']}
-						name={name ?? (multiple ? undefined : uid)}
-						value={option.value}
-						checked={chosen.includes(option.value)}
-						disabled={option.disabled}
-						onchange={() => choose(option)}
-						onfocus={() => (keyed = byKeyboard() ? option.value : undefined)}
-						onblur={() => (keyed = undefined)}
-					/>
-				</label>
-			{/each}
 		</div>
 	{/snippet}
 </FieldFrame>
+
+{#if many}
+	<Sheet bind:open section size="full" title={label} {closeLabel} {doneLabel} onsubmit={() => (open = false)}>
+		<div class="t-group" role={multiple ? 'group' : 'radiogroup'} aria-label={label}>{@render rows()}</div>
+	</Sheet>
+{/if}

@@ -1,5 +1,5 @@
-/** Any field of the browser that a person leaves. */
-type Control = HTMLInputElement | HTMLTextAreaElement;
+/** Any field of the browser that a person leaves, or the button that stands for one. */
+type Control = HTMLInputElement | HTMLTextAreaElement | HTMLButtonElement;
 /**
  * Says that a field was left once nobody is pressing: what is said under a field moves what is below it, and a button that moves while
  * it is pressed loses its click. It is not said when the person comes back to the field meanwhile.

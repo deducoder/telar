@@ -1,9 +1,14 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import Choice from '../Choice.svelte';
 
 let mounted: Record<string, unknown> | undefined;
+
+beforeEach(() => {
+	// jsdom has none, and the sheet asks it
+	window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+});
 
 afterEach(() => {
 	if (mounted) unmount(mounted);
@@ -223,5 +228,40 @@ describe('the error of a Choice', () => {
 		expect(wrong()).toBe(error);
 		tap(every);
 		expect(wrong()).toBeUndefined();
+	});
+});
+
+describe('a Choice of more than six options', () => {
+	const many = (count: number) => Array.from({ length: count }, (_, i) => ({ value: `v${i}`, label: `Opción ${i}` }));
+	const row = () => group().querySelector<HTMLButtonElement>(':scope > .t-dl > button.t-dl-row[type="button"][aria-haspopup="dialog"]');
+
+	it('is one row from seven options on; six stay in rows, also with the row that marks them all', () => {
+		draw({ options: many(6), multiple: true, all: 'Todas' });
+		expect([row(), rows().length]).toEqual([null, 7]);
+		unmount(mounted!);
+		draw({ options: many(7) });
+		expect([row() !== null, rows().length]).toEqual([true, 0]);
+		expect([group().getAttribute('role'), read('aria-labelledby')]).toEqual(['group', 'Entrega']);
+	});
+
+	it('says what is chosen, or what to do while nothing is, with a text of the product when it gives one', () => {
+		const state = draw({ options: many(7), placeholder: undefined });
+		expect(text(row()!.querySelector('span'))).toBe('Elige una');
+		state.placeholder = 'Elige tu estado';
+		flushSync();
+		expect(text(row()!.querySelector('span'))).toBe('Elige tu estado');
+		state.value = 'v3';
+		flushSync();
+		expect(text(row()!.querySelector('span'))).toBe('Opción 3');
+	});
+
+	it('says in two lines which ones are chosen and how many of all, without counting the row that marks them all', () => {
+		const state = draw({ options: many(9), multiple: true, all: 'Todas', value: ['v1', 'v4'], count: undefined, summary: undefined });
+		const lines = () => [text(row()!.querySelector('span > b')), text(row()!.querySelector('span > small'))];
+		expect([row()!.classList.contains('t-dl-row--2'), ...lines()]).toEqual([true, 'Opción 1, Opción 4', '2 de 9']);
+		state.count = (chosen: number, total: number) => `${chosen}/${total}`;
+		state.summary = (chosen: { label: string }[]) => chosen.map((one) => one.label).join(' y ');
+		flushSync();
+		expect(lines()).toEqual(['Opción 1 y Opción 4', '2/9']);
 	});
 });
