@@ -54,8 +54,7 @@
 	const rowsOf = (route: HTMLElement) => [...route.querySelectorAll('li')];
 	const slashOf = (row: Element) => row.querySelector('.t-crumbs-sep');
 	const opacityOf = (node: Element) => Number(getComputedStyle(node).opacity);
-	/** The edge a level starts at: the right one where the text is read from the right. */
-	const startOf = (row: Element) => row.getBoundingClientRect()[getComputedStyle(row).direction === 'rtl' ? 'right' : 'left'];
+	const startOf = (row: Element) => row.getBoundingClientRect().left;
 
 	/** Looks at the route before it changes: where each level is, and what of it will not be there. */
 	function look(route: HTMLElement, next: { key: string }[]) {
