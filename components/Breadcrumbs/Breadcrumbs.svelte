@@ -114,7 +114,9 @@
 			held = !!nav?.contains(document.activeElement);
 			// Nothing to change from: it is drawn for the first time, it says the same or it is not shown
 			const shown = nav && 'animate' in nav && nav.getClientRects().length > 0;
-			if (shown && next.map((one) => one.key).join('\n') !== drawn.join('\n')) look(nav!, next);
+			// With no levels the nav goes, and what was leaving with it: the next route starts anew, as the first one did
+			if (!next.length) leaving = [];
+			else if (shown && next.map((one) => one.key).join('\n') !== drawn.join('\n')) look(nav!, next);
 			drawn = next.map((one) => one.key);
 		});
 	});

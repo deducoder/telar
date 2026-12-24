@@ -158,6 +158,25 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('forgets the route it had once it is left with no levels, and the next one comes in place with no movement', async () => {
+			for (const midway of [false, true]) {
+				const page = await open();
+				try {
+					// Emptied from rest, or while a level is still leaving
+					if (midway) await change(page, 6);
+					await change(page, 0);
+					expect(await page.raw.locator('.t-crumbs').count()).toBe(0);
+					await change(page, 3, 'Ayuda|Pagos|Recibos');
+					expect(await page.raw.evaluate(() => document.getAnimations().length)).toBe(0);
+					const now = await at(page, 0);
+					expect(now.map((one) => [one.text, one.opacity, one.leaves])).toEqual([['Ayuda', 1, false], ['/', 1, false], ['Pagos', 1, false], ['/', 1, false], ['Recibos', 1, false]]);
+					expect(crossed(now)).toEqual([]);
+				} finally {
+					await page.close();
+				}
+			}
+		});
+
 		it('changes the levels without sliding when the person asks for less motion', async () => {
 			const page = await open({}, { reducedMotion: true });
 			try {
