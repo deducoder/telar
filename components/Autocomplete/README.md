@@ -16,6 +16,12 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class` y `lis
 | `clearLabel` | `string` | obligatorio | el nombre del botón que deja el campo vacío |
 | `searching` | `string` | | lo que dice la lista mientras el producto busca y todavía no hay nada que mostrar |
 | `valueLabel` | `string` | | el nombre de lo elegido, cuando no está en `options` |
+| `help` | `string` | | |
+| `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
+| `error` | `string` | | sale al salir del campo o al enviar su formulario |
+| `checking` | `string` | | |
+| `success` | `string` | | se quita al volver a escribir |
+| `submitted` | `boolean` | `false` | |
 
 ## Events
 
@@ -27,8 +33,9 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class` y `lis
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/anchored`: la lista sobre el contenido, junto a su campo: dónde va, cuándo se ve y qué la cierra
+- `shared/answers`: dice lo que está mal al salir del campo o al enviar su formulario, como `Field`
 - `shared/search`: compara un texto sin acentos ni mayúsculas y dice qué parte de un nombre se marca
-- `FieldFrame`: el nombre del campo
+- `FieldFrame`: el nombre, la ayuda y la respuesta
 
 ## Tests
 

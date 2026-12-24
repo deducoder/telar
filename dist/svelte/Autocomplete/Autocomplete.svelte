@@ -3,6 +3,7 @@
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import '../shared/hold.js';
 	import { anchored } from '../shared/anchored.svelte';
+	import { answers } from '../shared/answers.svelte';
 	import { fold, mark } from '../shared/search';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 
@@ -30,9 +31,20 @@
 		searching?: string;
 		/** The name of what is chosen, when it is not among the `options`. */
 		valueLabel?: string;
+		help?: string;
+		/** That it can be left empty, in the words of the product: `opcional`. */
+		optional?: string;
+		/** What is wrong, in the words of the product. It shows after leaving the field or when its form is sent. */
+		error?: string;
+		/** What it is doing while the product checks what was chosen. */
+		checking?: string;
+		/** What the product found when it checked, only when the person could not know. It goes when the field is typed in again. */
+		success?: string;
+		/** The product sets it when the form is sent, so the error shows even if nobody touched the field. */
+		submitted?: boolean;
 	}
 
-	let { options, value = $bindable(), label, emptyLabel, countLabel, clearLabel, onsearch, searching, valueLabel, ...rest }: Props = $props();
+	let { options, value = $bindable(), label, emptyLabel, countLabel, clearLabel, onsearch, searching, valueLabel, help, optional, error, checking, success, submitted = false, ...rest }: Props = $props();
 
 	const SEARCH =
 		'M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z';
@@ -45,6 +57,7 @@
 	let input = $state<HTMLInputElement>();
 	let panel = $state<HTMLElement>();
 	let list = $state<HTMLElement>();
+	let frame = $state<ReturnType<typeof FieldFrame>>();
 
 	/** What is chosen, as it was last seen among the options: a search leaves it out of them. */
 	let kept = $state.raw<Option>();
@@ -159,12 +172,15 @@
 	let given = untrack(() => value);
 	function take(option: Option | undefined) {
 		if (option) kept = option;
+		if ((option?.value ?? null) !== (value ?? null)) frame?.typed();
 		value = given = option?.value ?? null;
 	}
 	$effect.pre(() => {
 		if (value === given) return;
 		given = value;
 		written = undefined;
+		// When the product empties the field, as after saving, nobody has touched it yet
+		if (value == null) answer.fresh();
 	});
 
 	function choose(option: Option) {
@@ -188,6 +204,7 @@
 		written = undefined;
 		pointed = undefined;
 		take(undefined);
+		answer.fresh();
 		input?.focus();
 		ask('');
 		show();
@@ -208,6 +225,7 @@
 
 	function type(text: string) {
 		written = text;
+		frame?.typed();
 		pointed = undefined;
 		// The browser can write on its own, as when it fills a form: nobody is choosing
 		if (!focused()) return settle();
@@ -238,6 +256,7 @@
 		if (named || focused() || wrap?.contains(event.relatedTarget as Node | null)) return;
 		if (open) place.close(false);
 		settle();
+		answer.left();
 	}
 
 	function pressed(event: KeyboardEvent) {
@@ -266,17 +285,41 @@
 				place.close(false);
 				settle();
 			}
+		} else if (event.key === 'Enter') {
+			settle();
+			// Its form is sent with it in this same turn
+			flushSync();
+			answer.check();
 		}
 	}
 
 	/** What a screen reader hears of the list: how many there are, or why there are none. */
 	const heard = $derived(open ? (says ?? countLabel(found.length)) : '');
+
+	const answer = answers({
+		get input() {
+			return input;
+		},
+		get control() {
+			return input;
+		},
+		get empty() {
+			return value == null;
+		},
+		get submitted() {
+			return submitted;
+		},
+		get error() {
+			return error;
+		},
+		problem: undefined
+	});
 </script>
 
 <svelte:window onpointerdowncapture={press} onresize={() => open && measure()} />
 
-<FieldFrame {label} for={id}>
-	{#snippet children({ labelledby })}
+<FieldFrame bind:this={frame} {label} for={id} {optional} {help} error={answer.wrong} {checking} {success}>
+	{#snippet children({ answer: said, labelledby, describedby })}
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div bind:this={wrap} class="t-autocomplete" onkeydown={place.onescape} onfocusout={away}>
 			<div class="t-affix t-affix--end">
@@ -287,13 +330,15 @@
 					spellcheck="false"
 					{...rest}
 					{id}
-					class="t-input"
+					class={['t-input', said === 'error' && 'is-error', said === 'success' && 'is-ok']}
 					type="text"
 					role="combobox"
 					aria-autocomplete="list"
 					aria-expanded={open && found.length > 0}
 					aria-controls={open && found.length ? `${uid}-list` : undefined}
 					aria-activedescendant={open && active >= 0 ? `${uid}-${active}` : undefined}
+					aria-invalid={said === 'error' ? 'true' : rest['aria-invalid']}
+					aria-describedby={[describedby, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
 					bind:this={input}
 					bind:value={() => written ?? name, type}
 					onkeydown={(event) => {
@@ -307,6 +352,10 @@
 					onclick={(event) => {
 						show();
 						rest.onclick?.(event);
+					}}
+					oninvalid={(event) => {
+						answer.refuse(event);
+						rest.oninvalid?.(event);
 					}}
 				/>
 				<!-- The field is one stop of Tab: with the keyboard, its text is deleted -->

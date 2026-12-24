@@ -275,6 +275,37 @@ describe('an Autocomplete whose options come from a server', () => {
 	});
 });
 
+describe('the name, the help and the answer of an Autocomplete', () => {
+	it.each([
+		[390, 'help', 'false'],
+		[390, 'error', 'true'],
+		[1280, 'help', 'false'],
+		[1280, 'error', 'true']
+	])('are where those of Field are and measure the same, at %i with its %s', async (width, _, submitted) => {
+		const page = await openFixture('AutocompleteFieldFixture', { width, height: 844, props: { submitted } });
+		try {
+			await page.raw.waitForSelector('#autocomplete input[role="combobox"]');
+			await page.fontsDrawn();
+			const drawn = (id: string) =>
+				page.raw.evaluate((id) => {
+					const from = document.querySelector(id)!.getBoundingClientRect();
+					const of = (selector: string) => {
+						const one = document.querySelector(`${id} ${selector}`)!;
+						const { left, top, width, height } = one.getBoundingClientRect();
+						const { font, color, borderColor, borderRadius, backgroundColor } = getComputedStyle(one);
+						return { box: [left - from.left, top - from.top, width, height].map((one) => Math.round(one * 100) / 100), font, color, borderColor, borderRadius, backgroundColor };
+					};
+					return { height: from.height, name: of('.t-label'), optional: of('.t-label-opt'), field: of('input.t-input'), says: of('.t-help'), text: document.querySelector(`${id} .t-help`)!.textContent };
+				}, id);
+			const mine = await drawn('#autocomplete');
+			expect(mine).toEqual(await drawn('#field'));
+			expect(mine.text).toBe(submitted === 'true' ? 'Elige la ciudad donde vives.' : 'La ciudad donde vives.');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('the button that empties an Autocomplete', () => {
 	it('measures 44, keeps the focus in the field with a tap and shows the whole list', async () => {
 		const page = await openFixture('AutocompleteFixture', { width: 320, height: 568, touch: true, props: { value: 'San Cristóbal de las Casas' } });

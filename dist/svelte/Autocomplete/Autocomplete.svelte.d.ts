@@ -23,6 +23,17 @@ interface Props extends Omit<HTMLInputAttributes, 'value' | 'type' | 'class' | '
     searching?: string;
     /** The name of what is chosen, when it is not among the `options`. */
     valueLabel?: string;
+    help?: string;
+    /** That it can be left empty, in the words of the product: `opcional`. */
+    optional?: string;
+    /** What is wrong, in the words of the product. It shows after leaving the field or when its form is sent. */
+    error?: string;
+    /** What it is doing while the product checks what was chosen. */
+    checking?: string;
+    /** What the product found when it checked, only when the person could not know. It goes when the field is typed in again. */
+    success?: string;
+    /** The product sets it when the form is sent, so the error shows even if nobody touched the field. */
+    submitted?: boolean;
 }
 declare const Autocomplete: import("svelte").Component<Props, {}, "value">;
 type Autocomplete = ReturnType<typeof Autocomplete>;

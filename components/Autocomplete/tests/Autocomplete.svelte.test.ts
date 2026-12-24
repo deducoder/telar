@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
+import Field from '../../Field/Field.svelte';
 import Autocomplete from '../Autocomplete.svelte';
 
 let mounted: Record<string, unknown>[] = [];
@@ -468,5 +469,87 @@ describe('an Autocomplete whose options come from a server', () => {
 		expect(asked).toEqual(['san']);
 		press();
 		expect(asked).toEqual(['san', '']);
+	});
+});
+
+describe('the name, the help and the answer of an Autocomplete', () => {
+	const settings = { help: 'Donde entregas.', optional: 'opcional', error: 'Elige una ciudad.' };
+	/** What the frame of a field draws around its control, without the ids of each one. */
+	const frame = (target: Element) => {
+		const copy = target.querySelector('.t-field')!.cloneNode(true) as Element;
+		copy.querySelector('.t-label')!.nextElementSibling!.replaceWith('·');
+		return copy.outerHTML.replace(/ (id|for)="[^"]*"/g, '').replace(/<!--.*?-->/g, '');
+	};
+	const answer = () => document.querySelector('.t-field [role="status"]:not(.t-vh)')!.textContent!.trim();
+	const described = () => (input().getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean).map((id) => document.getElementById(id)!.textContent!.trim()).join(' ');
+	async function leave() {
+		input().focus();
+		input().blur();
+		await new Promise((done) => setTimeout(done));
+		flushSync();
+	}
+
+	it.each([
+		{ submitted: false },
+		{ submitted: true },
+		{ checking: 'Revisando…' },
+		{ success: 'Llega mañana.' }
+	])('are drawn as those of Field with %o', (more) => {
+		const [mine, field] = [0, 1].map(() => document.body.appendChild(document.createElement('div')));
+		draw({ ...settings, ...more }, Autocomplete, mine);
+		draw({ ...settings, ...more, options: undefined, emptyLabel: undefined, countLabel: undefined }, Field, field);
+		expect(frame(mine)).toBe(frame(field));
+		const drawn = [mine, field].map((one) => one.querySelector('input')!.classList.value.split(' ').filter((name) => name !== 't-input'));
+		expect(drawn[0]).toEqual(drawn[1]);
+	});
+
+	it('say the error after the field is left, in the place of the help, and mark the field', async () => {
+		draw(settings);
+		press();
+		expect([answer(), described()]).toEqual(['Donde entregas.', 'Donde entregas.']);
+		expect(input().hasAttribute('aria-invalid')).toBe(false);
+		await leave();
+		expect([answer(), described(), input().getAttribute('aria-invalid')]).toEqual(['Elige una ciudad.', 'Elige una ciudad.', 'true']);
+		expect(input().classList.contains('is-error')).toBe(true);
+	});
+
+	it('go with what the product says of the field on its own', async () => {
+		const note = document.body.appendChild(document.createElement('p'));
+		note.id = 'note';
+		note.textContent = 'Solo en México.';
+		const state = draw({ ...settings, 'aria-describedby': 'note', 'aria-invalid': 'true' });
+		expect([described(), input().getAttribute('aria-invalid')]).toEqual(['Donde entregas. Solo en México.', 'true']);
+		state['aria-invalid'] = 'false';
+		flushSync();
+		expect(input().getAttribute('aria-invalid')).toBe('false');
+		await leave();
+		expect([described(), input().getAttribute('aria-invalid')]).toEqual(['Elige una ciudad. Solo en México.', 'true']);
+	});
+
+	it('tell the product too that the browser refuses the field', () => {
+		let refused = 0;
+		draw({ required: true, oninvalid: () => refused++ });
+		expect(input().checkValidity()).toBe(false);
+		expect(refused).toBe(1);
+	});
+
+	it('say the error when the form is sent, and start over when the product empties the field', async () => {
+		const form = document.body.appendChild(document.createElement('form'));
+		form.addEventListener('submit', (event) => event.preventDefault());
+		const state = draw({ ...settings, value: valueOf('Comitán') }, Autocomplete, form);
+		form.requestSubmit();
+		flushSync();
+		expect(answer()).toBe('Elige una ciudad.');
+		state.value = null;
+		flushSync();
+		expect(answer()).toBe('Donde entregas.');
+	});
+
+	it('take what went well back when something else is typed or chosen', () => {
+		draw({ value: valueOf('Comitán'), success: 'Llega mañana.' });
+		expect(input().classList.contains('is-ok')).toBe(true);
+		press();
+		pick('Campeche');
+		expect([answer(), input().classList.contains('is-ok')]).toEqual(['', false]);
 	});
 });
