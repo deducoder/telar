@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from '../browser/harness';
-import { curve } from '../browser/motion';
+import { curve, sameCurve } from '../browser/motion';
 import { breakpoints, curves, durations, milliseconds, motionFamilies, motionMoments, piecesWith, reduced, motionRows, modes, nested, radii, scales, sizeOf, steps, tokens, voices, type Mode } from './manual/foundations/foundations';
 
 afterAll(closeHarness);
@@ -738,6 +738,7 @@ describe('Motion families', () => {
 					if (playing.length === 2)
 						return {
 							spring: getComputedStyle(card).getPropertyValue('--spring').trim(),
+							out: getComputedStyle(card).getPropertyValue('--ease-out').trim(),
 							edges: Object.fromEntries(playing.map((one) => [Object.keys(one.getKeyframes()[0]).find((key) => key.startsWith('--'))!, { delay: one.getTiming().delay, duration: one.getTiming().duration, easing: String(one.getTiming().easing), to: String(Object.values(one.getKeyframes().at(-1)!).find((value) => String(value).endsWith('%'))) }]))
 						};
 					await new Promise((done) => setTimeout(done, 25));
@@ -747,7 +748,11 @@ describe('Motion families', () => {
 			// Toward the last option the right edge is the front one
 			expect(edges!.edges['--t-r']).toMatchObject({ delay: 0, duration: 400, to: '100%' });
 			expect(edges!.edges['--t-l']).toMatchObject({ delay: 60, duration: 400, to: '66.667%' });
-			for (const one of Object.values(edges!.edges)) expect(curve(one.easing)).toBe(curve(edges!.spring));
+			// By its numbers and not by its text: WebKit writes a linear() back rounded
+			for (const one of Object.values(edges!.edges)) {
+				expect(sameCurve(one.easing, edges!.spring), one.easing).toBe(true);
+				expect([sameCurve(one.easing, edges!.out), sameCurve(one.easing, 'linear(0, 1)')]).toEqual([false, false]);
+			}
 		} finally {
 			await page.close();
 		}
@@ -786,7 +791,8 @@ describe('Motion moments', () => {
 			expect([going.easing, going.from, going.to]).toEqual(['linear', 'none', 'translateX(-96px)']);
 			const back = (await caught(page, 'drag', 'a', 400))!;
 			expect(back.to).toBe('none');
-			expect(curve(back.easing)).toBe(curve(back.tokens.spring));
+			expect(sameCurve(back.easing, back.tokens.spring), back.easing).toBe(true);
+			expect([sameCurve(back.easing, back.tokens.out), sameCurve(back.easing, 'linear(0, 1)')]).toEqual([false, false]);
 			expect(await page.raw.$eval('[data-figure="drag"] .fig', (node) => getComputedStyle(node).overflowX)).toBe('clip');
 		} finally {
 			await page.close();
