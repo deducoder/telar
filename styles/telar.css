@@ -1066,18 +1066,20 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 @media (min-width:1024px){.t-sumbar-wrap{left:48px;right:48px}}
 /* Tab screen: a column up to 480, centered, that scrolls with the page. Its body keeps clear of what is fixed below it, read from
    what the screen holds: with the tab bar, the last element stops 24 above it (24 + 64 + 24); with a summary bar over the tabs, 24
-   above that one (104 + 64 + 24). No product writes that room by hand. The bars line up with the content, 16 inside the column. */
-.t-screen{--t-clear:0px;display:flex;flex-direction:column;max-width:480px;min-height:100dvh;margin-inline:auto;box-sizing:border-box}
-.t-screen:has(>.t-sumbar-wrap){--t-clear:88px}
+   above that one (104 + 64 + 24). What the summary bar carries counts too (--t-above): the tracker, 64 and the 8 between them; CSS cannot
+   measure it, so anything put there counts as those 72, whatever its height. No product writes that room by hand. The bars line up with the content, 16 inside the column. */
+.t-screen{--t-clear:0px;--t-above:0px;display:flex;flex-direction:column;max-width:480px;min-height:100dvh;margin-inline:auto;box-sizing:border-box}
+html:has(.t-screen>.t-sumbar-wrap>:not([hidden])~.t-sumbar),.t-screen:has(>.t-sumbar-wrap>:not([hidden])~.t-sumbar){--t-above:72px}
+.t-screen:has(>.t-sumbar-wrap){--t-clear:calc(88px + var(--t-above))}
 .t-screen:has(>.t-tabbar-wrap){--t-clear:88px}
-.t-screen:has(>.t-tabbar-wrap):has(>.t-sumbar-wrap){--t-clear:168px}
+.t-screen:has(>.t-tabbar-wrap):has(>.t-sumbar-wrap){--t-clear:calc(168px + var(--t-above))}
 .t-screen-body{flex:1;display:flex;flex-direction:column;gap:24px;padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(var(--t-clear) + max(24px,env(safe-area-inset-bottom,0px)))}
 .t-screen-body>*{flex-shrink:0}
 /* The page scrolls, so what takes the focus at the foot (with Tab, or the field that failed) stops above the bars: the room the
    body leaves under its last element and 32 more for the error line under a field, which the browser does not bring with it */
-html:has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(120px + max(24px,env(safe-area-inset-bottom,0px)))}
-html:has(.t-screen>.t-tabbar-wrap){scroll-padding-bottom:calc(120px + max(24px,env(safe-area-inset-bottom,0px)))}
-html:has(.t-screen>.t-tabbar-wrap):has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(200px + max(24px,env(safe-area-inset-bottom,0px)))}
+html:has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(120px + var(--t-above,0px) + max(24px,env(safe-area-inset-bottom,0px)))}
+html:has(.t-screen>.t-tabbar-wrap){scroll-padding-bottom:calc(120px + var(--t-above,0px) + max(24px,env(safe-area-inset-bottom,0px)))}
+html:has(.t-screen>.t-tabbar-wrap):has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(200px + var(--t-above,0px) + max(24px,env(safe-area-inset-bottom,0px)))}
 .t-tabbar-wrap{position:fixed;left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:max(24px,env(safe-area-inset-bottom,0px));z-index:var(--z-bar)}
 /* The change between tabs (telar/page-change.js), only while data-t-change is on <html>: the body of the screen steps to the side of the
    tapped tab or only fades, never over the old one; the tab bar stays and its mark slides live; the rest of the page does not move */
@@ -1128,9 +1130,9 @@ html[data-t-theme]::view-transition-new(*.t-act):only-child{animation:t-act-in v
 .t-screen>.t-sumbar-wrap{left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:max(24px,env(safe-area-inset-bottom,0px))}
 .t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(24px,env(safe-area-inset-bottom,0px)))}
 /* Safari on the iPhone keeps its own toolbar about 16 below the page: 8 leaves the bars about 24 above it, with the toolbar open or collapsed */
-@supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-screen>.t-sumbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}html:has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(120px + max(8px,env(safe-area-inset-bottom,0px)))}}}
+@supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-screen>.t-sumbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}html:has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(120px + var(--t-above,0px) + max(8px,env(safe-area-inset-bottom,0px)))}}}
 @supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-tabbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}.t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(8px,env(safe-area-inset-bottom,0px)))}.t-screen-body{padding-bottom:calc(var(--t-clear) + max(8px,env(safe-area-inset-bottom,0px)))}}}
-@supports (-webkit-touch-callout:none){@media (display-mode:browser){html:has(.t-screen>.t-tabbar-wrap){scroll-padding-bottom:calc(120px + max(8px,env(safe-area-inset-bottom,0px)))}html:has(.t-screen>.t-tabbar-wrap):has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(200px + max(8px,env(safe-area-inset-bottom,0px)))}}}
+@supports (-webkit-touch-callout:none){@media (display-mode:browser){html:has(.t-screen>.t-tabbar-wrap){scroll-padding-bottom:calc(120px + var(--t-above,0px) + max(8px,env(safe-area-inset-bottom,0px)))}html:has(.t-screen>.t-tabbar-wrap):has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(200px + var(--t-above,0px) + max(8px,env(safe-area-inset-bottom,0px)))}}}
 /* The bottom action: the one primary of a screen, fixed at its foot on the line of the tab bar (24 from the bottom, or the safe
    area), a block primary centered up to 432 with its shadow. Never 16 from the bottom, never on a band that reaches the edge, which
    tints the bar of Safari. Quiet looks disabled and still responds: a closed place that still lets see what was chosen. The screen
@@ -1149,11 +1151,13 @@ html[data-t-theme]::view-transition-new(*.t-act):only-child{animation:t-act-in v
    the end of the page, so nothing shows sharp there; the blur (::before) stops at it, because Safari cuts a blur there in a straight line.
    --t-fade-at is how far the bar it hangs from stands above the end of the page. Only where the browser can turn it off at the end */
 @supports (animation-timeline:view()) and (timeline-scope:none){
-.t-screen:has(>.t-tabbar-wrap,>.t-sumbar-wrap,>.t-actionbar){--t-fade-foot:max(24px,env(safe-area-inset-bottom,0px));--t-fade:calc(var(--t-clear) - 24px + var(--t-fade-foot) + 56px);--t-fade-at:var(--t-fade-foot);timeline-scope:--t-end}
+.t-screen:has(>.t-tabbar-wrap,>.t-sumbar-wrap,>.t-actionbar){--t-fade-foot:max(24px,env(safe-area-inset-bottom,0px));--t-fade:calc(var(--t-clear) - 24px + var(--t-fade-foot) + 56px);--t-fade-at:var(--t-fade-foot);--t-fade-mid:calc(var(--t-fade) * .4);--t-fade-solid:calc(var(--t-fade) * .7);timeline-scope:--t-end}
 .t-screen:has(>.t-tabbar-wrap):has(>.t-sumbar-wrap){--t-fade-at:calc(80px + var(--t-fade-foot))}
-:is(.t-screen:not(:has(>.t-sumbar-wrap))>.t-tabbar-wrap,.t-screen>.t-sumbar-wrap,.t-screen>.t-actionbar)::before,:is(.t-screen:not(:has(>.t-sumbar-wrap))>.t-tabbar-wrap,.t-screen>.t-sumbar-wrap,.t-screen>.t-actionbar)::after{content:"";position:absolute;left:50%;width:100vw;margin-left:-50vw;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 calc(var(--t-fade) * .4));mask-image:linear-gradient(to bottom,transparent,#000 calc(var(--t-fade) * .4));animation:t-fade-end linear both;animation-timeline:--t-end;animation-range:exit -48px exit 0%}
+/* Over a tracker it rises as fast as over the bar alone, and it is solid where the gap between the two starts (56 + 64), so nothing shows in it */
+.t-screen:has(>.t-sumbar-wrap>:not([hidden])~.t-sumbar){--t-fade-mid:calc((var(--t-fade) - var(--t-above)) * .4);--t-fade-solid:min(120px,calc((var(--t-fade) - var(--t-above)) * .7))}
+:is(.t-screen:not(:has(>.t-sumbar-wrap))>.t-tabbar-wrap,.t-screen>.t-sumbar-wrap,.t-screen>.t-actionbar)::before,:is(.t-screen:not(:has(>.t-sumbar-wrap))>.t-tabbar-wrap,.t-screen>.t-sumbar-wrap,.t-screen>.t-actionbar)::after{content:"";position:absolute;left:50%;width:100vw;margin-left:-50vw;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 var(--t-fade-mid));mask-image:linear-gradient(to bottom,transparent,#000 var(--t-fade-mid));animation:t-fade-end linear both;animation-timeline:--t-end;animation-range:exit -48px exit 0%}
 :is(.t-screen:not(:has(>.t-sumbar-wrap))>.t-tabbar-wrap,.t-screen>.t-sumbar-wrap,.t-screen>.t-actionbar)::before{bottom:calc(-1 * var(--t-fade-at));height:var(--t-fade);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-:is(.t-screen:not(:has(>.t-sumbar-wrap))>.t-tabbar-wrap,.t-screen>.t-sumbar-wrap,.t-screen>.t-actionbar)::after{bottom:calc(-1 * var(--t-fade-at) - 200px);height:calc(var(--t-fade) + 200px);background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--surface) 85%,transparent) calc(var(--t-fade) * .4),var(--surface) calc(var(--t-fade) * .7))}
+:is(.t-screen:not(:has(>.t-sumbar-wrap))>.t-tabbar-wrap,.t-screen>.t-sumbar-wrap,.t-screen>.t-actionbar)::after{bottom:calc(-1 * var(--t-fade-at) - 200px);height:calc(var(--t-fade) + 200px);background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--surface) 85%,transparent) var(--t-fade-mid),var(--surface) var(--t-fade-solid))}
 /* It follows the end of the body, not the page: at the end of the list, or where the content does not reach the bar, nothing passes under
    it and it turns off, so the last element shows whole and sharp. The manual scrolls its own box, and the body follows it there too. The
    screen lends the body's timeline to the bar it hangs from */
@@ -1303,6 +1307,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-wallet{display:flex;justify-content:center;margin-top:16px}
 .t-wallet img{display:block;height:48px;width:auto}
 .t-wallet[hidden]{display:none}
+.t-tracker[hidden]{display:none}
 
 /* Legal text, check line, icon circle (canvas v135) */
 .t-icircle{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;background:var(--accent-tint);color:var(--accent);flex:none;font-style:normal}
