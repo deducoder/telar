@@ -574,6 +574,16 @@ Textos del producto: `label`, `openLabel`, `copyLabel`, `shareLabel`, `copiedLab
 
 Va una sola vez en la raíz de la app, no en cada enlace: atiende cualquier enlace de la página que sale de la app (otro sitio, `tel:` o `mailto:`) cuando se mantiene con el dedo medio segundo sin moverlo. Marca la pieza con su presionado (`is-active`) y abre junto a ella el mismo menú de `Menu`, que se mueve y se coloca igual: abajo o arriba según quepa sobre las barras fijas, pegado al borde derecho de la pieza o al margen izquierdo de la pantalla si así no cabe, llega entero desplazándose 8 px y se va por el mismo camino, más rápido; con un teclado se recorre con las flechas, Inicio, Fin y la primera letra; con Abrir, Copiar enlace y Compartir, cada una con su ícono; Abrir sigue el propio enlace, con su `target` y lo que el producto escuche en él. Copiar enlace copia su dirección (de un `tel:` o un `mailto:`, el número o el correo, sin el esquema) y lo dice con un `Toast`: `copiedLabel`, o `copyFailedLabel` si el teléfono no dejó copiar. Compartir abre la hoja de compartir del teléfono con la dirección y solo aparece si el teléfono la tiene. Un toque fuera del menú solo lo cierra, sin llegar a lo que hay debajo; Escape y el desplazamiento de la página también lo cierran; un dedo que arrastra sobre el menú no mueve la página de atrás. Un toque corto lleva al enlace, un dedo que se mueve desplaza la página, y un enlace de la app, uno con `data-hold="menu"` y el clic derecho de una computadora no lo abren. Sin `HoldMenu`, ningún enlace abre menú al mantenerlo.
 
+### Meter
+
+```js
+import Meter from "telar/components/Meter.svelte";
+```
+
+Textos del producto: `label`, qué se mide, y `valueLabel`, cuánto hay como se lee: «32 de 50». Telar no le da formato.
+
+Cuánto hay (`value`) de un total (`max`), con el mismo dibujo de `t-meter`. No termina: cuando se llena llegó a un límite, así que su barra conserva el acento y nunca va en verde; su número sale más fuerte. Lo que avanza hacia un final no es un `Meter`. Varios juntos van dentro de un `t-meters`. Un lector de pantalla lo oye como un medidor, con su nombre y su `valueLabel`.
+
 ### MultiChoice
 
 ```js
@@ -1093,7 +1103,7 @@ await edit.closed();
 
 ## CSS-only pieces
 
-Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` y el producto decide qué pasa al tocarlas. No tienen componente, salvo Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Public page header (`PubHead`), Card with actions (`Card`), Overview card (`OverviewCard`), Figures (`Figures`) y Delete at the end of a sheet (`SheetDelete`); de esas ocho, aquí van sus clases.
+Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` y el producto decide qué pasa al tocarlas. No tienen componente, salvo Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Public page header (`PubHead`), Card with actions (`Card`), Overview card (`OverviewCard`), Figures (`Figures`), Meter (`Meter`) y Delete at the end of a sheet (`SheetDelete`); de esas nueve, aquí van sus clases.
 
 | Pieza | Clases |
 | --- | --- |
