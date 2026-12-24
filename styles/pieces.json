@@ -51,6 +51,7 @@
 	"t-card--wide": "public",
 	"t-card-b": "public",
 	"t-card-body": "public",
+	"t-card-clip": "public",
 	"t-card-desc": "public",
 	"t-card-foot": "public",
 	"t-card-foot-sell": "public",
