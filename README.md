@@ -216,6 +216,18 @@ Textos del producto: `position(n, total)`, lo que oye un lector de pantalla de c
 
 Los puntos de posición (`t-dots`, pieza 15 Position dots) van justo después de una `CardRow` con `full`, con `count` igual a sus tarjetas; con una sola no se dibujan. Siguen a la fila solos: al deslizarla, el punto largo pasa a la tarjeta en pantalla, el anterior se encoge mientras el nuevo crece, y con movimiento reducido cambia sin animación. No son botones: tocarlos no hace nada, la fila se cambia deslizando. Un lector de pantalla no los lee; cada tarjeta dice su posición con `position`. Sin JavaScript marcan la primera y la fila se sigue deslizando. Nunca bajo la fila de destacados, donde asoma la siguiente.
 
+### Breadcrumbs
+
+```js
+import Breadcrumbs from "telar/components/Breadcrumbs.svelte";
+```
+
+Textos del producto: `label`, el nombre de la navegación para un lector de pantalla ("Dónde estás"), y `items`, todos los niveles hasta esta página, cada uno con su nombre (`label`) y su enlace (`href`). El último es la página actual.
+
+En qué parte del producto está la persona, con un enlace a cada nivel de arriba (`t-crumbs`). Muestra los últimos cuatro niveles, contando la página actual, separados por «/»: al subir, el nivel que había salido regresa. La ruta es la estructura del producto y no el camino que siguió la persona, así que es la misma si llegó por un enlace directo o por la búsqueda. La página actual no es enlace y lleva `aria-current="page"`.
+
+Va en una sola línea, sin menú ni botón. Si no cabe, solo se corta la página actual, con «…». Los nombres de los niveles de arriba van completos: que sean cortos. Sale desde 1024; en un teléfono no sale ni se oye, porque la cabecera ya trae su flecha para regresar al nivel de arriba.
+
 ### CodeBlock
 
 ```js
