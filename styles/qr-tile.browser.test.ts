@@ -70,3 +70,15 @@ describe('the QR tile when the system forces its colors', () => {
 		});
 	}
 });
+
+describe('the QR tile next to something taller', () => {
+	it.each(['row', 'grid'])('stays square, 200 and 160: in a %s', async (place) => {
+		const page = await openFixture('QrTilePlacesFixture', { width: 600, height: 844 });
+		try {
+			const sizes = await page.raw.locator(`#${place} .t-qrtile`).evaluateAll((tiles) => tiles.map((tile) => [tile.getBoundingClientRect().width, tile.getBoundingClientRect().height]));
+			expect(sizes).toEqual([[200, 200], [160, 160]]);
+		} finally {
+			await page.close();
+		}
+	});
+});

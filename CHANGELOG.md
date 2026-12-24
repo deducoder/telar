@@ -122,6 +122,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: con alto contraste oscuro, la placa salía negra bajo un QR también oscuro, y no se veía.
   - Después: se ve igual que sin alto contraste.
   - Revisa: nada.
+- `t-qrtile`: la placa de un QR es siempre cuadrada, también junto a algo más alto que ella.
+  - Antes: en una fila o una rejilla más alta se estiraba, con una franja blanca bajo el QR.
+  - Después: mide 200 × 200, y la chica 160 × 160, en cualquier acomodo.
+  - Revisa: si le diste a la placa un alto propio para que no se estirara, quítalo.
 
 ### Breaking
 
