@@ -2,7 +2,7 @@
 	export const piece = {
 		title: 'Switch',
 		board: '02 Selection',
-		states: ['Off', 'On', 'Off focus', 'Off hover', 'On hover', 'Off disabled', 'On disabled', 'In a row', 'In a group'],
+		states: ['Off', 'On', 'Off focus', 'Off hover', 'On hover', 'Off disabled', 'On disabled', 'In a row', 'In a group', 'With error', 'With error, no second line'],
 		checks: {
 			'Off': 'input.t-switch:not(:checked):not(:disabled)',
 			'On': 'input.t-switch:checked:not(:disabled)',
@@ -12,7 +12,9 @@
 			'Off disabled': 'input.t-switch:disabled:not(:checked)',
 			'On disabled': 'input.t-switch:disabled:checked',
 			'In a row': 'label.t-line input.t-switch',
-			'In a group': '.t-group > .t-line:has(small) + .t-line + .t-line.is-off:has(small) > .t-switch:disabled'
+			'In a group': '.t-group > .t-line:has(small) + .t-line + .t-line.is-off:has(small) > .t-switch:disabled',
+			'With error': '.t-line:has(> [aria-invalid="true"]) small + .t-line-error.is-on .t-ico',
+			'With error, no second line': '.t-line:has(> [aria-invalid="true"]):not(:has(small)) .t-line-error.is-on .t-ico'
 		}
 	};
 </script>
@@ -43,4 +45,10 @@
 		<Switch label="Perfil visible" />
 		<Switch label="Cobrar en línea" detail="Primero agrega una cuenta." disabled />
 	</div>
+</State>
+<State name="With error">
+	<div class="t-group"><Switch label="Recibir avisos" detail="Por correo, una vez al día." error="No se guardó. Prueba otra vez." /></div>
+</State>
+<State name="With error, no second line">
+	<div class="t-group"><Switch label="Perfil visible" error="No se guardó. Prueba otra vez." /></div>
 </State>

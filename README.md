@@ -870,9 +870,9 @@ Para extras opcionales que empiezan en 0, pon el pequeño con `min={0}` dentro d
 import Switch from "telar/components/Switch.svelte";
 ```
 
-Textos del producto: `label` (su nombre) y, si hace falta, `detail` (una segunda línea: qué hace, o por qué no se puede tocar).
+Textos del producto: `label` (su nombre) y, si hace falta, `detail` (una segunda línea: qué hace, o por qué no se puede tocar) y `error`.
 
-Enciende o apaga algo y aplica al tocarlo; si algo espera a que se envíe un formulario, es `Checkbox`. Es una línea (`t-line`) con su nombre a la izquierda y el interruptor a la derecha, y va dentro de un `t-group`, solo o con otros. `checked` se liga con `bind:checked`. Con `disabled` se ve apagado y no responde. Acepta los atributos de `<input>`, como `name` y `onchange`: con `name`, su formulario lo envía mientras está encendido, también sin JavaScript.
+Enciende o apaga algo y aplica al tocarlo; si algo espera a que se envíe un formulario, es `Checkbox`. Es una línea (`t-line`) con su nombre a la izquierda y el interruptor a la derecha, y va dentro de un `t-group`, solo o con otros. `checked` se liga con `bind:checked`. Si no se pudo aplicar, `error` lo dice de inmediato en su misma línea, debajo de `detail` (`t-line-error`), y se va cuando el producto lo quita; nada va debajo del grupo. Con `disabled` se ve apagado y no responde. Acepta los atributos de `<input>`, como `name` y `onchange`: con `name`, su formulario lo envía mientras está encendido, también sin JavaScript.
 
 ### SwipeRemove
 
@@ -1205,7 +1205,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Row | `t-row` |
 | Row that opens its item | `t-row--open`, `t-row-open`, `t-row-cut` |
 | Locked row | `t-row--locked`, `t-lock` |
-| Group and line | `t-group`, `t-line`, `t-line-fields` |
+| Group and line | `t-group`, `t-line`, `t-line-error`, `t-line-fields` |
 | Description list | `t-dl`, `t-dl-2`, `t-dl-1`, `t-dl-row`, `t-dl-row--2` |
 | Section and section head | `t-section`, `t-sechead` |
 | Group of options | `t-fieldset` |

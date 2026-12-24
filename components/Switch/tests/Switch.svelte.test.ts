@@ -63,3 +63,60 @@ describe('Switch', () => {
 		expect(control().name).toBe('avisos');
 	});
 });
+
+describe('Switch with an error', () => {
+	const read = (attribute: string) => (control().getAttribute(attribute) ?? '').split(' ').filter(Boolean).map((id) => document.getElementById(id)!.textContent).join(' ');
+	const error = () => row().querySelector<HTMLElement>('.t-line-error')!;
+
+	it('says it at once under its description, in its own line, and takes it away with the product', () => {
+		const state = draw({ detail: 'Por correo.', error: undefined });
+		expect([error().classList.contains('is-on'), error().textContent, control().getAttribute('aria-invalid')]).toEqual([false, '', null]);
+		state.error = 'No se guardó. Prueba otra vez.';
+		flushSync();
+		expect([error().classList.contains('is-on'), error().textContent, control().getAttribute('aria-invalid')]).toEqual([true, 'No se guardó. Prueba otra vez.', 'true']);
+		expect(error().previousElementSibling!.textContent).toBe('Por correo.');
+		expect(error().querySelector('svg.t-ico')!.getAttribute('aria-hidden')).toBe('true');
+		state.error = undefined;
+		flushSync();
+		expect([error().classList.contains('is-on'), control().getAttribute('aria-invalid'), read('aria-describedby')]).toEqual([false, null, 'Por correo.']);
+	});
+
+	it('keeps its text while its line closes, and drops it once it has closed', () => {
+		const state = draw({ error: 'No se guardó.' });
+		state.error = undefined;
+		flushSync();
+		expect(error().textContent).toBe('No se guardó.');
+		const over = (propertyName: string) => {
+			error().firstElementChild!.dispatchEvent(Object.assign(new Event('transitionend', { bubbles: true }), { propertyName }));
+			flushSync();
+		};
+		over('opacity');
+		expect(error().textContent).toBe('No se guardó.');
+		over('visibility');
+		expect(error().textContent).toBe('');
+	});
+
+	it('goes under its name when it has no description', () => {
+		draw({ error: 'No se guardó.' });
+		expect(error().previousElementSibling!.textContent).toBe('Recibir avisos');
+		expect(read('aria-describedby')).toBe('No se guardó.');
+	});
+
+	it('is read by a screen reader as its name, and its description and its error apart, with the ones of the product', () => {
+		document.body.innerHTML = '<p id="more">De este mes.</p>';
+		draw({ detail: 'Por correo.', error: 'No se guardó.', 'aria-describedby': 'more' });
+		expect([read('aria-labelledby'), read('aria-describedby')]).toEqual(['Recibir avisos', 'Por correo. No se guardó. De este mes.']);
+		unmount(mounted!);
+		draw({ 'aria-label': 'Avisos de pago' });
+		expect([control().getAttribute('aria-label'), control().hasAttribute('aria-labelledby')]).toEqual(['Avisos de pago', false]);
+	});
+
+	it('is announced from a place that is always there, as the error of Field', () => {
+		const state = draw({ error: undefined });
+		const place = error();
+		expect([place.getAttribute('role'), place.textContent]).toEqual(['status', '']);
+		state.error = 'No se guardó.';
+		flushSync();
+		expect([error() === place, place.textContent]).toEqual([true, 'No se guardó.']);
+	});
+});

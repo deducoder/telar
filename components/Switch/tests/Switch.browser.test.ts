@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import { closeBare, sentWithoutScript } from '../../../tests/browser/bare';
+import SwitchErrorFixture from '../../../tests/browser/fixtures/SwitchErrorFixture.svelte';
 import SwitchFormFixture from '../../../tests/browser/fixtures/SwitchFormFixture.svelte';
 import { behaviorThemes, closeHarness, openFixture } from '../../../tests/browser/harness';
 
@@ -39,6 +40,43 @@ describe('Switch in a form', () => {
 		} finally {
 			await page.close();
 		}
+	});
+});
+
+describe('the error of a Switch in a real page', () => {
+	it('stretches its line when the product says it, and leaves it as it was when it is taken away, with nothing left to read', async () => {
+		const page = await openFixture('SwitchErrorFixture');
+		try {
+			const height = async () => (await page.rect('.t-line')).height;
+			const before = await height();
+			await page.raw.click('#fail');
+			await page.settled();
+			expect(await height()).toBe(before + 20);
+			expect(await page.raw.locator('.t-line').first().ariaSnapshot()).toContain('switch "Recibir avisos"');
+			await page.raw.click('#fix');
+			await expect.poll(async () => [await height(), await page.raw.locator('.t-line-error').first().textContent()]).toEqual([before, '']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('leaves nothing to read with less motion either', async () => {
+		const page = await openFixture('SwitchErrorFixture', { reducedMotion: true });
+		try {
+			await page.raw.click('#fail');
+			await page.settled();
+			await page.raw.click('#fix');
+			await expect.poll(() => page.raw.locator('.t-line-error').first().textContent()).toBe('');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is seen as the server draws it, without JavaScript', async () => {
+		const { body } = render(SwitchErrorFixture, { props: { error: 'No se guardó.' } });
+		await sentWithoutScript(body, async (page) => {
+			expect(await page.getByText('No se guardó.').isVisible()).toBe(true);
+		});
 	});
 });
 

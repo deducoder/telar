@@ -12,14 +12,18 @@ Además acepta los atributos de `<input>`, menos `type`, `role`, `class`.
 | `detail` | `string` | | una segunda línea: qué hace, o por qué no se puede tocar |
 | `checked` | `boolean` | `false` | enlazable |
 | `disabled` | `boolean` | `false` | |
+| `error` | `string` | | sale de inmediato en su línea, debajo de `detail`; quitarlo lo retira |
+
+Su ayuda es `detail`: no hay un texto aparte debajo. Un lector de pantalla oye `label` como su nombre, y `detail` y `error` como su descripción.
 
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/status`: el símbolo del error
 
 ## Tests
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Switch.svelte.test.ts` | su nombre, su segunda línea, cuándo no se puede tocar y que cambia con un toque en toda su línea (jsdom) |
-| `tests/Switch.browser.test.ts` | lo que su formulario envía, también sin JavaScript, y cómo regresa al reiniciarlo; varios en un grupo, su segunda línea y el apagado |
+| `tests/Switch.svelte.test.ts` | su nombre, su segunda línea, cuándo no se puede tocar y que cambia con un toque en toda su línea, y su error: dónde sale, cuándo se quita y cómo se lee (jsdom) |
+| `tests/Switch.browser.test.ts` | lo que su formulario envía, también sin JavaScript, y cómo regresa al reiniciarlo; varios en un grupo, su segunda línea y el apagado; su error, que abre y cierra su lugar, también con menos movimiento y sin JavaScript |
