@@ -56,3 +56,8 @@ export function isWriting(field: Control): boolean {
 	const at = (field.getRootNode() as Document | ShadowRoot).activeElement;
 	return at instanceof HTMLInputElement ? !PRESSED.includes(at.type) : at instanceof HTMLTextAreaElement || at instanceof HTMLSelectElement || (at instanceof HTMLElement && at.isContentEditable);
 }
+
+/** Whether a field is the first one that keeps its form from being sent. */
+export function firstWrong(field: Control): boolean {
+	return [...(field.form?.elements ?? [field])].find((one) => (one as HTMLInputElement).willValidate && !(one as HTMLInputElement).validity.valid) === field;
+}

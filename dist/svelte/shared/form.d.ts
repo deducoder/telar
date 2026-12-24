@@ -12,4 +12,6 @@ export declare function onTry(field: Control, tell: () => void): {
 };
 /** Whether the focus is where a person writes or chooses, in the page of a field. */
 export declare function isWriting(field: Control): boolean;
+/** Whether a field is the first one that keeps its form from being sent. */
+export declare function firstWrong(field: Control): boolean;
 export {};
