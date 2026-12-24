@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { docs } from './manual/docs/navigation';
+import { docs } from './manual/docs/tab-screen';
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
 const section = docs.sections.find((one) => one.id === 'tab-screen');

@@ -40,9 +40,21 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Figures`: unas cuantas cifras con su nombre (`items`), acomodadas por el ancho de su lugar. El valor sale como lo escribe el producto, y `change` dice con palabras cómo cambió; los nombres, los valores y los cambios de un renglón empiezan a la misma altura. `label` dice de qué son a un lector de pantalla.
 - `t-figs-change`: cómo cambió una cifra de `t-figs`, con palabras y en gris, bajo su valor.
 - `Steps`: en qué paso va un proceso, con el nombre, el detalle y el estado de cada paso (`steps`). El producto elige el estado; el símbolo y el color los pone Telar, y el verde solo sale cuando todos están en `done`. Si un paso falla, lleva un aviso o se detiene, los demás pasan a gris. Con `layout` va en vertical, en horizontal o en compacto, que trae su propia línea de texto.
+- `TabScreen` sin pestañas: `tabs`, `current` y `label` son opcionales. Sin `tabs`, o con la lista vacía, es la misma pantalla sin la barra de abajo; con `tabs` se siguen pasando los tres. Quien lee su tipo con `ComponentProps<typeof TabScreen>` recibe ahora las tres como opcionales: `tabs` y `current` pueden venir `undefined`, y una interfaz ya no puede extender ese tipo.
+- `Tabs`: pestañas que cambian el contenido dentro de la misma página, con el dibujo del control segmentado. Cada pestaña de `tabs` lleva su nombre (`label`) y su contenido (`content`), que un lector de pantalla encuentra conectados. `current` se liga con `bind:current` y `onchange` avisa cuando la persona pasa a otra. Con el teclado, las flechas pasan de una a otra. Lo anterior sale y lo nuevo llega desde el lado de su pestaña. Las que no caben se quedan en una línea que se desplaza de lado.
+- `t-card-body`: el contenido de una tarjeta, entre su cabecera y sus acciones. Va en sans de 16, en el color del texto, con 16 entre un bloque y otro.
+- `t-card--open`: una tarjeta que abre su detalle al tocarla en cualquier parte, sin flecha. El enlace va en su título (`t-card-head h4>a`) y cubre toda la tarjeta; el botón de opciones de su cabecera se toca aparte, en 44.
+- `Card` con contenido libre (`children`), una línea de detalle bajo el título (`detail`) y un botón de opciones al final de su cabecera (`options`). Cada parte es opcional y siempre va en el mismo orden: cabecera, contenido y acciones.
+- `Card` con `href`: toda la tarjeta se toca para abrir su detalle, sin flecha ni texto de acción. Es un solo enlace, con el título como nombre, y su botón de opciones se toca aparte. Con `href` no se dibujan sus `actions`.
+- `Meter`: cuánto hay (`value`) de un total (`max`), con su nombre (`label`) y su valor como se lee (`valueLabel`). Es el dibujo de `t-meter`, sin cambios, y un lector de pantalla lo oye como un medidor. Lleno es un límite: no cambia de color.
+- `Progress`: algo que avanza hacia un final (`value`, `max`), con su nombre (`label`) y su valor como se lee (`valueLabel`). El tono y el símbolo los pone Telar: azul mientras avanza, verde al terminar y rojo con `error`, que dice qué falló y deja la barra donde iba. Sin `value` no se sabe cuánto falta, y la barra pasa una y otra vez hasta que lo hay.
 
 ### Changed
 
+- `CodeDisplay`: su QR se lee bien cuando el texto lleva acentos, eñe o emoji.
+  - Antes: al escanearlo salía un texto vacío u otro texto.
+  - Después: sale el mismo texto que recibió, como en `QrCode`. Un texto solo con letras sin acento da el mismo QR de antes.
+  - Revisa: si tu producto imprime por su cuenta el QR de un texto con acentos, ya no es igual al de la pantalla: pásale a tu librería el texto en UTF-8. Con acentos, además, el texto más largo que cabe en un QR es más corto.
 - `attention`: el símbolo de lo que requiere atención es un círculo con «!», en `Badge` y en `Notice` con `warning`.
   - Antes: era un triángulo con «!».
   - Después: es un círculo del tamaño de los demás estados, en el mismo tono de aviso; el error sigue siendo el tache en un círculo.
@@ -159,6 +171,54 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: iban siempre en tres columnas, y un valor largo, como «$128,450.00», se encimaba con el de al lado.
   - Después: van en una línea mientras caben; la que no cabe baja completa a la línea de abajo. Cuatro van de dos en dos hasta que hay espacio para una línea.
   - Revisa: las tarjetas con valores largos, que ahora pueden tomar más de una línea, y las listas de cuatro o más cifras, que ya no van de tres en tres. Una o dos cifras se reparten todo el ancho, en lugar de dejar vacías las columnas que faltan: la segunda queda más a la derecha.
+- `t-sumbar-wrap` en una pantalla (`t-screen`) sin barra de pestañas: el contenido termina arriba de la barra de resumen.
+  - Antes: la barra tapaba el final del contenido y lo que tomaba el foco al pie, sin desvanecido detrás.
+  - Después: va en la línea de la barra de pestañas (a 24 del fondo, sin sumar la rayita de inicio del iPhone), el cuerpo y el foco dejan su lugar y lleva el desvanecido.
+  - Revisa: las pantallas con barra de resumen y sin pestañas; quita el espacio de abajo o el desvanecido que hayas escrito a mano, y `withTabBar`, que ahí ya no la sube. Una barra de resumen con algo encima (`above` de `SummaryBar`) todavía tapa el final del contenido, con pestañas y sin ellas: ahí conserva tu espacio.
+- `TextArea` llama el `oninput` del producto.
+  - Antes: la pieza ponía el suyo, el que ajusta el alto, en lugar del del producto, que nunca se llamaba.
+  - Después: al escribir se llama el del producto, y el alto se sigue ajustando.
+  - Revisa: un `oninput` que ya le pasabas a `TextArea` y no hacía nada; ahora corre.
+- `t-fieldbtn`, `t-foot` y `t-tile`: llevan la letra de texto de Telar aunque la página no declare ninguna.
+  - Antes: salían con la letra de la página o, sin ninguna, con la del navegador, como el nombre y la frase de un pie o la muestra de una ficha.
+  - Después: salen en `--font-text`, sin cambiar de tamaño; la muestra de una ficha con `font` propia sigue en la suya.
+  - Revisa: si dejabas que un pie o una ficha tomaran otra letra de tu página, declárala encima. Mira también las capturas de tus pruebas donde salían con la del navegador.
+- `Tooltip` llama los manejadores de puntero y de foco del producto.
+  - Antes: la pieza ponía los suyos en lugar de los del producto, que nunca se llamaban: `onpointerenter`, `onpointerleave`, `onpointerdown`, `onpointerup`, `onpointercancel`, `onfocus` y `onblur`.
+  - Después: corren los dos, primero el de la pieza y luego el del producto, y la ayuda se muestra y se oculta como antes.
+  - Revisa: un manejador de esos que ya le pasabas a `Tooltip` y no hacía nada; ahora corre.
+- `LazyImage` corre su `onload` y su `onerror` junto con los del producto.
+  - Antes: un `onload` o un `onerror` del producto reemplazaba el de la pieza, y la imagen no salía de su estado de carga o no mostraba que falló.
+  - Después: corren los dos, primero el de la pieza y luego el del producto.
+  - Revisa: un `onerror` que cambiaba `event.currentTarget.src` por una foto de respaldo ya no la muestra, porque la pieza quita la imagen que falló; pon el respaldo cambiando la prop `src`.
+- `Field` llama el `oninputcapture` del producto.
+  - Antes: la pieza ponía el suyo en lugar del del producto, que nunca se llamaba.
+  - Después: corren los dos, primero el de la pieza y luego el del producto, y el campo sigue tomando lo escrito.
+  - Revisa: un `oninputcapture` que ya le pasabas a `Field` y no hacía nada; ahora corre. Si llama `event.stopPropagation()`, el campo deja de tomar lo que se escribe.
+- `Contents`: el nombre de una sección que es un enlace ya no sale pegado a su conteo (`t-contents-head`).
+  - Antes: se leía «Instalar2», y un nombre largo se cortaba sin «…».
+  - Después: el conteo va separado del nombre como en las demás secciones, y el nombre largo termina en «…».
+  - Revisa: nada.
+- `Contents`: la flecha de una sección cuyo nombre es un enlace queda en línea con las demás (`t-contents-head`, `t-contents-fold`).
+  - Antes: quedaba más adentro que las otras: 6 junto a la página y 10 en una hoja.
+  - Después: su botón queda al borde de la lista y todas las flechas van en línea. En una hoja, las flechas de las secciones sin enlace se mueven 4 a la izquierda.
+  - Revisa: nada, salvo que hayas acomodado algo a la altura de esas flechas.
+- `Card`: sin `onopen` ya no recibe el foco del teclado.
+  - Antes: se detenía en ella el teclado aunque tocarla no hiciera nada.
+  - Después: recibe el foco solo si abre algo.
+  - Revisa: nada, salvo una prueba tuya que cuente en cuántos lugares se detiene la tecla Tab.
+- `Card`: el alto fijo ya no viene por omisión cuando la tarjeta lleva contenido propio.
+  - Antes: `fixed` valía `true` en toda tarjeta, y todas medían 252 de alto.
+  - Después: `fixed` vale `true` solo con `summary`, `total` o `totalLabel` y sin contenido; en las demás vale `false` y la tarjeta mide lo que ocupa.
+  - Revisa: al pasar tus tarjetas de `summary` y `total` al contenido, escribe `fixed` en las que deban seguir midiendo lo mismo.
+- `Card`: la clase `t-card--act` sale solo con las props que se quitan.
+  - Antes: toda `Card` llevaba `t-card--act`.
+  - Después: la lleva solo con `summary`, `total` o `totalLabel`; las demás llevan `t-card`.
+  - Revisa: tus estilos y pruebas que buscan una `Card` por `.t-card--act`.
+- El botón de ícono de la cabecera de una tarjeta (`t-card-head`) se toca en 44 y se ve de 40, también dentro de un `Tooltip` o de una caja tuya.
+  - Antes: se tocaba en 40, y dentro de un `Tooltip` se veía de 44.
+  - Después: se ve de 40 en todos los casos, y su área de toque pasa 2 px por cada lado.
+  - Revisa: un `::before` tuyo sobre ese botón, que ahora usa Telar para su área de toque.
 
 ### Breaking
 
@@ -170,6 +230,22 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: `boolean`, y el producto escribía el texto debajo.
   - Después: `string | boolean`; con `true` se ve como antes, solo en las cajas.
   - Revisa: pasa el texto en `error` y quita la ayuda que escribías debajo.
+- `Card.title` ya no es obligatoria.
+  - Antes: toda tarjeta llevaba título.
+  - Después: sin `title` no se dibuja, y una tarjeta puede llevar solo contenido.
+  - Revisa: nada si ya la pasas. Si lees su tipo con `ComponentProps<typeof Card>`, ahora es `string | undefined`: donde esperes un `string`, revisa que haya valor.
+- `Card.summary` ya no es obligatoria.
+  - Antes: toda tarjeta llevaba su línea de resumen.
+  - Después: sin `summary` no se dibuja esa línea; el contenido va dentro de `Card`.
+  - Revisa: nada si ya la pasas. Si lees su tipo con `ComponentProps<typeof Card>`, ahora es `string | undefined`: donde esperes un `string`, revisa que haya valor.
+- `Card.total` ya no es obligatoria.
+  - Antes: toda tarjeta llevaba un total.
+  - Después: sin `total` ni `totalLabel` no se dibuja el total.
+  - Revisa: nada si ya la pasas. Si lees su tipo con `ComponentProps<typeof Card>`, ahora es `string | undefined`: donde esperes un `string`, revisa que haya valor.
+- `Card.totalLabel` ya no es obligatoria.
+  - Antes: toda tarjeta llevaba un total con su etiqueta.
+  - Después: sin `total` ni `totalLabel` no se dibuja el total.
+  - Revisa: nada si ya la pasas. Si lees su tipo con `ComponentProps<typeof Card>`, ahora es `string | undefined`: donde esperes un `string`, revisa que haya valor.
 
 ### Deprecated
 
@@ -181,6 +257,12 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-notice--error`: usa `t-notice--danger`; se quita en v0.16.0. Mientras tanto se ve igual.
 - `TextArea.invalid`: usa `error`; se quita en v0.16.0. `error` sale al salir del campo, al enviar su formulario o con `submitted`; `invalid` sale de inmediato.
 - `PasswordField`: usa `Field`, con `type="password"` y su nombre en `label`; se quita en v0.16.0. Quita el `t-field` y el `t-label` que escribiste alrededor. En `Field` un valor vacío es `null`, y `showLabel` y `hideLabel` son opcionales.
+- `Card.summary`: usa `children`, o sea escríbelo dentro de `Card`; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Card.total`: usa `children`, o sea escríbelo dentro de `Card`, con `t-total` si quieres el mismo dibujo; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Card.totalLabel`: usa `children`, junto con el total; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Card.totalHelp`: usa `children`, junto con el total; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Card.time`: usa `detail`; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Card.end`: usa `options`, o `status` si llevaba una insignia de estado; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
 
 ## v0.14.0
 

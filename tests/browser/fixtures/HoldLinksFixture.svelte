@@ -40,6 +40,7 @@
 	<div data-words data-control="the photo of a card on another site"><div class="t-card t-card--photo"><a class="t-card-ph" href="https://example.com/item">Photo</a></div></div>
 	<div data-words data-control="the name of a card on another site"><div class="t-card t-card--photo"><h4><a href="https://example.com/item">Name</a></h4></div></div>
 	<div data-control="a card that sells, pressed whole"><div class="t-card t-card--photo t-card--sell"><a class="t-card-ph" href="/item"><span class="ph t-img"></span></a><h4><a href="/item">Sold whole</a></h4><div class="t-card-foot-sell"><span class="t-card-price"><b>$45</b></span></div></div></div>
+	<div data-control="a card that opens its detail, pressed whole"><article class="t-card t-card--open"><div class="t-card-head"><div><h4><a href="/item">Opened whole</a></h4></div></div><div class="t-card-body"><p>Its content</p></div></article></div>
 	<div data-control="a wide row on another site"><a class="t-wrow" href="https://example.com/record">Record</a></div>
 	<div data-control="a notice with an action to a chat"><a class="t-notice t-notice--info t-notice--action" href="https://wa.me/520000000000">Write us</a></div>
 	<div data-control="a button to a chat"><a class="t-btn t-btn--primary" href="https://wa.me/520000000000">Send</a></div>

@@ -312,6 +312,7 @@ export const motionFamilies: MotionFamily[] = [
 		rules: [['Se estira al viajar', 'El borde de adelante sale primero y el de atrás 60 ms después.'], ['Llega con el resorte', 'Llega con `--spring` en `--motion-slide`.'], ['Con menos movimiento, salta', 'Con movimiento reducido salta sin estirarse.']],
 		pieces: [
 			{ name: 'Pestañas', piece: 'TabBar', moments: ['Toque'] },
+			{ name: 'Pestañas con contenido', piece: 'Tabs', moments: ['Toque'], note: 'Lo que se ve debajo sigue el patrón Cambio de contenido.' },
 			{ name: 'Grupo de opciones', piece: 'OptionGroup', moments: ['Toque'] },
 			{ name: 'Selector de enlaces', piece: 'LinkSelector', moments: ['Toque'] }
 		]
@@ -320,10 +321,11 @@ export const motionFamilies: MotionFamily[] = [
 		id: 'waits',
 		name: 'Espera',
 		what: 'Aparece mientras algo carga y se repite mientras dura.',
-		rules: [['Solo mientras espera', 'Solo mientras dura la espera: el esqueleto late en `--motion-pulse` y el indicador da una vuelta en `--motion-spin`.'], ['Con menos movimiento, quieto', 'Con movimiento reducido no se repite nada.']],
+		rules: [['Solo mientras espera', 'Solo mientras dura la espera: el esqueleto late en `--motion-pulse`, el indicador da una vuelta en `--motion-spin` y la barra de un avance que no sabe cuánto falta cruza su pista en `--motion-pulse`.'], ['Con menos movimiento, quieto', 'Con movimiento reducido no se repite nada.']],
 		pieces: [
 			{ name: 'Esqueleto', piece: 't-skel', moments: [] },
-			{ name: 'Indicador de carga', piece: 't-spin', moments: [] }
+			{ name: 'Indicador de carga', piece: 't-spin', moments: [] },
+			{ name: 'Avance', piece: 'Progress', moments: [], note: 'Solo se repite mientras no se sabe cuánto falta. Cuando se sabe, su barra avanza con un recorte, sin cambiar de tamaño.' }
 		]
 	}
 ];

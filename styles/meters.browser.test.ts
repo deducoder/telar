@@ -77,3 +77,23 @@ describe('usage meters in a group', () => {
 		});
 	}
 });
+
+describe('a meter written by hand with t-meter', () => {
+	it('fills its track with a rounded bar of the accent as wide as it says, 8 under a line with its name and its number', async () => {
+		const page = await openFixture('MetersFixture', { theme: behaviorThemes[0] });
+		try {
+			const text = await page.evaluate<string>(colorOf('--text'));
+			const accent = await page.evaluate<string>(colorOf('--accent'));
+			for (const [id, share, height] of [['alone', 0.3, 8], ['l1', 0.32, 6]] as const) {
+				const [track, bar, line] = [await page.rect(`#${id} .track`), await page.rect(`#${id} .track > i`), await page.rect(`#${id} > span:first-child`)];
+				expect(bar.width, id).toBeCloseTo(track.width * share, 0);
+				expect([bar.left - track.left, bar.height, track.top - line.bottom], id).toEqual([0, height, 8]);
+				expect(await page.style(`#${id} .track > i`, ['backgroundColor', 'borderTopRightRadius', 'transitionDuration', 'animationName']), id).toEqual({ backgroundColor: accent, borderTopRightRadius: '999px', transitionDuration: '0s', animationName: 'none' });
+				expect((await page.style(`#${id} > span:first-child > span`, ['color'])).color, id).toBe(text);
+				expect((await page.rect(`#${id} > span:first-child > span:last-child`)).right, id).toBeCloseTo(line.right, 1);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+});
