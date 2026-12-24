@@ -1,0 +1,80 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it } from 'vitest';
+import { flushSync, mount, unmount } from 'svelte';
+import Choice from '../Choice.svelte';
+
+let mounted: Record<string, unknown> | undefined;
+
+afterEach(() => {
+	if (mounted) unmount(mounted);
+	mounted = undefined;
+	document.body.innerHTML = '';
+});
+
+const options = [
+	{ value: 'a', label: 'Recoger' },
+	{ value: 'b', label: 'A domicilio', detail: 'De 2 a 3 días.' },
+	{ value: 'c', label: 'Punto de entrega', detail: 'Sin servicio en tu zona.', disabled: true }
+];
+
+/** A Choice as a product writes it: its value is bound, and any prop can change afterwards. */
+function draw(props: Record<string, unknown> = {}, target: Element = document.body) {
+	const state = $state<Record<string, unknown>>({ label: 'Entrega', options, value: undefined, help: undefined, ...props });
+	const bound = Object.fromEntries(Object.keys(state).map((key) => [key, undefined]));
+	for (const key of Object.keys(bound)) Object.defineProperty(bound, key, { enumerable: true, get: () => state[key], set: (next) => (state[key] = next) });
+	mounted = mount(Choice as never, { target, props: bound as never });
+	flushSync();
+	return state;
+}
+
+const group = () => document.querySelector<HTMLElement>('.t-field > .t-group')!;
+const rows = () => [...group().querySelectorAll<HTMLLabelElement>(':scope > label.t-line')];
+const inputs = () => rows().map((row) => row.querySelector('input')!);
+const status = () => document.querySelector<HTMLElement>('.t-field > .t-field-foot > [role="status"]')!;
+const text = (node: Element | null | undefined) => node?.textContent?.replace(/\s+/g, ' ').trim();
+/** What a screen reader reads of the texts the attribute points to. */
+const read = (attribute: string) => (group().getAttribute(attribute) ?? '').split(' ').filter(Boolean).map((id) => text(document.getElementById(id))).join(' ');
+const tap = (index: number) => {
+	rows()[index].click();
+	flushSync();
+};
+
+describe('Choice of one option', () => {
+	it('draws a circle at the end of each option, in one group with its name over it, and its value is a text', () => {
+		const seen: unknown[] = [];
+		const state = draw({ onchange: (value: unknown) => seen.push(value) });
+		expect([group().getAttribute('role'), read('aria-labelledby')]).toEqual(['radiogroup', 'Entrega']);
+		expect(document.querySelector('.t-field > .t-label')!.textContent).toBe('Entrega');
+		expect(rows().map((row) => row.lastElementChild!.matches('input.t-radio[type="radio"]'))).toEqual([true, true, true]);
+		expect(inputs().map((input) => input.checked)).toEqual([false, false, false]);
+		tap(1);
+		expect([state.value, seen, inputs().map((input) => input.checked)]).toEqual(['b', ['b'], [false, true, false]]);
+		tap(0);
+		expect([state.value, inputs().map((input) => input.checked)]).toEqual(['a', [true, false, false]]);
+	});
+
+	it('shows the name of each option, its detail in a second line when it has one, and off the one that cannot be chosen', () => {
+		const state = draw();
+		expect(rows().map((row) => text(row.querySelector('span')))).toEqual(['Recoger', 'A domicilio De 2 a 3 días.', 'Punto de entrega Sin servicio en tu zona.']);
+		expect(rows().map((row) => text(row.querySelector('span > small')))).toEqual([undefined, 'De 2 a 3 días.', 'Sin servicio en tu zona.']);
+		expect(rows().map((row) => row.classList.contains('is-off'))).toEqual([false, false, true]);
+		tap(2);
+		expect([inputs()[2].disabled, state.value]).toEqual([true, undefined]);
+	});
+
+	it('says its help under the group, and a screen reader reads it with the name of the group', () => {
+		draw({ help: 'Te avisamos cuando esté listo.' });
+		expect(text(status().querySelector('.t-help'))).toBe('Te avisamos cuando esté listo.');
+		expect(read('aria-describedby')).toBe('Te avisamos cuando esté listo.');
+	});
+
+	it('follows the value that the product puts', () => {
+		const state = draw({ value: 'a' });
+		state.value = 'b';
+		flushSync();
+		expect(inputs().map((input) => input.checked)).toEqual([false, true, false]);
+		state.value = null;
+		flushSync();
+		expect(inputs().map((input) => input.checked)).toEqual([false, false, false]);
+	});
+});

@@ -226,6 +226,16 @@ Textos del producto: `label` (su nombre) y, si hacen falta, `detail` (una segund
 
 Una sola cosa que se acepta y se envía con un formulario; si se aplica al tocarla, es `Switch`, y para elegir varias opciones de una lista, `Choice`. Es una línea (`t-checkline`) con la casilla y su nombre, y toda la línea responde. `checked` se liga con `bind:checked`. La ayuda y el error salen debajo como en `Field`: el error, al salir de la casilla, al enviar su formulario o con `submitted`; se quita al marcarla. Si el texto lleva enlaces (`t-link t-link--inline`) va como contenido (`children`), y `label` es lo que oye un lector de pantalla. Con `disabled` se ve apagada y no responde. Acepta los atributos de `<input>`: con `name`, su formulario la envía mientras está marcada, también sin JavaScript.
 
+### Choice
+
+```js
+import Choice from "telar/components/Choice.svelte";
+```
+
+Textos del producto: `label` (el nombre del grupo), el `label` (y el `detail`, si lo hay) de cada opción en `options` y, si hace falta, `help`.
+
+Elegir de una lista. Las opciones son filas de un mismo grupo, con el nombre a la izquierda y el círculo (`t-radio`) a la derecha; toda la fila responde. `detail` va en una segunda línea, y una opción con `disabled` se ve apagada y no se puede elegir: su `detail` dice por qué. `value` es el `value` elegido y se liga con `bind:value`. Las flechas cambian de opción, y lo elegido no se puede quitar, solo cambiar. El nombre y la ayuda salen como en `Field`. Con `name`, su formulario envía lo elegido, también sin JavaScript. `onchange` recibe el valor nuevo.
+
 ### CodeBlock
 
 ```js
