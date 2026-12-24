@@ -24,5 +24,11 @@
 	"Card.title": { "retyped": true },
 	"Card.summary": { "retyped": true },
 	"Card.total": { "retyped": true },
-	"Card.totalLabel": { "retyped": true }
+	"Card.totalLabel": { "retyped": true },
+	"Fab": { "replacedBy": "TabScreen with actions: create lives in the header", "removedIn": "0.15.0" },
+	"t-fab": { "replacedBy": "TabScreen with actions: create lives in the header", "removedIn": "0.15.0", "with": "Fab" },
+	"t-fab-l": { "replacedBy": "TabScreen with actions: create lives in the header", "removedIn": "0.15.0", "with": "Fab" },
+	"t-fab-m": { "replacedBy": "TabScreen with actions: create lives in the header", "removedIn": "0.15.0", "with": "Fab" },
+	"t-fab-r": { "replacedBy": "TabScreen with actions: create lives in the header", "removedIn": "0.15.0", "with": "Fab" },
+	"t-fab-wrap": { "replacedBy": "TabScreen with actions: create lives in the header", "removedIn": "0.15.0", "with": "Fab" }
 }

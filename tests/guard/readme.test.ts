@@ -917,7 +917,7 @@ describe('README says how a product tests its screens with telar/testing', () =>
 
 	it('shows the import and names every helper', () => {
 		expect(text()).toContain("from 'telar/testing'");
-		for (const one of ['sheet(', 'fab(', 'toast(', 'menu(', 'actionSheet(', 'tabBar(']) expect(text(), one).toContain(`\`${one}`);
+		for (const one of ['sheet(', 'toast(', 'menu(', 'actionSheet(', 'tabBar(']) expect(text(), one).toContain(`\`${one}`);
 	});
 });
 

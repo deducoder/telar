@@ -37,6 +37,20 @@ export function lastTag(root: string): string {
 	return tags.sort((a, b) => { const [x, y] = [a, b].map((one) => one.slice(1).split('.').map(Number)); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; }).at(-1)!;
 }
 
+const isComponent = (path: string) => path.startsWith('components/') && path.endsWith('.svelte') && !path.split('/').includes('tests');
+
+/**
+ * The components `before` has and `after` does not, each with the classes of Telar only it named: the ones in its source and in the source
+ * of no component that stays.
+ */
+export function classesLeaving(before: Tree, after: Tree): Map<string, Set<string>> {
+	const stay = new Set(after.files().filter(isComponent));
+	const classes = (path: string) => (before.read(path) ?? '').match(/(?<![\w-])t-[a-z0-9_-]*[a-z0-9](?![\w-])/g) ?? [];
+	const components = before.files().filter(isComponent);
+	const kept = new Set(components.filter((path) => stay.has(path)).flatMap(classes));
+	return new Map(components.filter((path) => !stay.has(path)).map((path) => [basename(path, '.svelte'), new Set(classes(path).filter((name) => !kept.has(name)))]));
+}
+
 /**
  * What a product can rely on, one line per name (the internal classes too, as such, so that a class that turns internal is told apart from one that is gone): the name is how a changelog says it, and the value is what a change of type shows in.
  * `t-btn` is a class, `--surface` a token, `Sheet.onsubmit` a prop of a component, `./hold.js` an export of the package and
@@ -60,7 +74,7 @@ export function publicApi(tree: Tree): Map<string, string> {
 	const pack = tree.read('package.json');
 	if (pack) for (const name of Object.keys((JSON.parse(pack) as { exports?: Record<string, unknown> }).exports ?? {})) api.set(name, 'export');
 	for (const path of tree.files()) {
-		if (!path.startsWith('components/') || !path.endsWith('.svelte') || path.split('/').includes('tests') || path.endsWith('.d.ts')) continue;
+		if (!isComponent(path)) continue;
 		const component = basename(path, '.svelte');
 		for (const prop of declaredProps(tree.read(path) ?? '')) api.set(`${component}.${prop.name}`, `prop:${prop.optional ? '?' : ''}${prop.type}`);
 	}
@@ -158,14 +172,21 @@ const newer = (a: string, b: string) => {
  * Where a release would break a product without saying so: what it removes or changes and the changelog of the version does not list under
  * Breaking, and what it removes and no earlier version listed under Deprecated. `released` is the version of the tag it is compared with:
  * the Breaking list that counts is the one of `unreleased` and of every version after it, and the Deprecated lists that count are the ones of
- * the versions up to it. A component listed by its name (`Fab`) stands for every one of its props (`Fab.label`).
+ * the versions up to it. A component listed by its name (`Fab`) stands for every one of its props (`Fab.label`). It stands for a class too,
+ * as a class has nothing in its name that says whose it is, when all of this holds: `check/removed.json` says the class leaves `with` it
+ * (`"t-fab": { "with": "Fab" }`), this same change removes the component, and the class was only its own (`leaving`, from `classesLeaving`).
  */
-export function unannounced(changes: Change[], changelog: Entry[], released: string): string[] {
+export function unannounced(changes: Change[], changelog: Entry[], released: string, removed: Record<string, { with?: string }> = {}, leaving: Map<string, Set<string>> = new Map()): string[] {
 	const breaking = new Set(changelog.filter((one) => one.version === 'unreleased' || newer(one.version, released) > 0).flatMap((one) => one.breaking));
 	const deprecated = new Set(changelog.filter((one) => one.version !== 'unreleased' && newer(one.version, released) <= 0).flatMap((one) => one.deprecated));
 	const listed = (list: Set<string>, name: string) => list.has(name) || list.has(name.split('.')[0]);
+	// Only a class goes with a component, and only a component that leaves now takes it: a name deprecated long ago announces no other
+	const goesWith = (name: string) => {
+		const component = removed[name]?.with ?? '';
+		return name.startsWith('t-') && deprecated.has(component) && !!leaving.get(component)?.has(name);
+	};
 	return changes.flatMap(({ name, kind }) => [
 		...(listed(breaking, name) ? [] : [`\`${name}\` is ${kind} and the changelog does not list it under Breaking`]),
-		...(kind === 'removed' && !listed(deprecated, name) ? [`\`${name}\` is removed and no earlier version listed it under Deprecated`] : [])
+		...(kind === 'removed' && !listed(deprecated, name) && !goesWith(name) ? [`\`${name}\` is removed and no earlier version listed it under Deprecated`] : [])
 	]);
 }

@@ -24,7 +24,6 @@ test('edita un elemento', async ({ page }) => {
 	// Each helper `telar/testing` exports; the test of this page fails when one is missing here
 	const helpers = [
 		['sheet', 'sheet(page, title?)', 'La hoja: espera a que esté quieta, la cierra, toca su check y espera a que se vaya.'],
-		['fab', 'fab(page, label?)', 'El botón flotante: dice si está plegado, espera a que se pliegue o se extienda y lo toca.'],
 		['toast', 'toast(page)', 'El toast: espera a que se vea, lee su texto, toca su acción y espera a que se vaya.'],
 		['menu', 'menu(page, trigger)', 'El menú: lo abre, elige una opción por su texto y espera a que cierre.'],
 		['actionSheet', 'actionSheet(page, trigger)', 'La hoja de acciones, igual que el menú: es una hoja en el teléfono y un menú desde 1024 px.'],
