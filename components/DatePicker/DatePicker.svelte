@@ -1,17 +1,16 @@
 <script module lang="ts">
-	/** A phone, held either way: it is touched and one of its sides is short. A small tablet is not, nor a narrow window with a mouse. */
-	const PHONE = '(pointer: coarse) and (max-width: 599px), (pointer: coarse) and (max-height: 599px)';
 	const BEFORE = { month: 'Mes anterior', year: 'Año anterior', years: '20 años antes' };
 	const AFTER = { month: 'Mes siguiente', year: 'Año siguiente', years: '20 años después' };
 </script>
 
 <script lang="ts">
-	import { flushSync, tick, untrack } from 'svelte';
+	import { flushSync, untrack } from 'svelte';
 	import '../shared/hold.js';
 	import { anchored } from '../shared/anchored.svelte';
 	import { LAST, readDay, writer } from '../shared/dates';
 	import { firstWrong, isWriting, onForm, onTry } from '../shared/form';
 	import { onLeft } from '../shared/leave';
+	import { ownPanel } from '../shared/own-panel.svelte';
 	import Calendar from '../Calendar/Calendar.svelte';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 
@@ -70,18 +69,15 @@
 	let calendar = $state<ReturnType<typeof Calendar>>();
 
 	/** The calendar is the one of Telar and not the one of the device. It is known in the page: the server draws the field of the browser. */
-	let own = $state(false);
-	$effect(() => {
-		const phone = window.matchMedia?.(PHONE);
-		const read = () => (own = !phone?.matches);
-		read();
-		phone?.addEventListener('change', read);
-		return () => phone?.removeEventListener('change', read);
+	const panels = ownPanel({
+		get input() {
+			return input;
+		},
+		get control() {
+			return button;
+		}
 	});
-	// The field of the browser can no longer have the focus, which a dialog may have given it before: it goes on in the button that takes its place
-	$effect.pre(() => {
-		if (own && input && document.activeElement === input) void tick().then(() => button?.focus({ preventScroll: true }));
-	});
+	const own = $derived(panels.own);
 
 	const day = $derived(readDay(value));
 	const written = $derived(writer(locale, { dateStyle: 'long' }));
