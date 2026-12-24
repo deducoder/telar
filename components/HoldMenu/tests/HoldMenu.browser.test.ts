@@ -215,9 +215,26 @@ describe('the options of the menu of a held link', () => {
 		}
 	});
 
+	it('copies the address also when the phone does not give the clipboard, with the old command and from the layer of the link', async () => {
+		const page = await withPhone({ copy: 'fails' });
+		try {
+			// What the old command takes is what is selected at that moment, in the place where it is
+			await page.evaluate(`document.addEventListener('copy', () => { const field = document.activeElement; window.__copied.push(field.value); window.__beside = field.parentElement === document.querySelector('#row-out').parentElement; })`);
+			await hold(page, '#row-out');
+			await choose(page, 'Copy link');
+			await expect.poll(() => page.raw.locator('.t-toast').innerText()).toContain('Link copied');
+			expect(await page.evaluate<string[]>('window.__copied')).toEqual(['https://example.com/item']);
+			expect(await page.evaluate<boolean>('window.__beside'), 'a dialog keeps the focus inside it').toBe(true);
+			expect(await page.raw.locator('textarea').count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('says so when the address could not be copied', async () => {
 		const page = await withPhone({ copy: 'fails' });
 		try {
+			await page.evaluate(`document.execCommand = () => false`);
 			await hold(page, '#row-out');
 			await choose(page, 'Copy link');
 			await expect.poll(() => page.raw.locator('.t-toast').innerText()).toContain('Could not copy');

@@ -6,7 +6,7 @@ afterAll(closeHarness);
 
 /** The titles of the rules of each page, in order: each one stands over its whole explanation. */
 const rules: Record<string, { title: string; titles: string[] }> = {
-	typography: { title: 'Typography', titles: ['La interfaz es la base', 'Un titular, un estilo', 'Sin antetítulos', 'Botones en Sans 400', 'Cambia el par, no la escala'] },
+	typography: { title: 'Typography', titles: ['Una serif por vista', 'La interfaz es la base', 'Un titular, un estilo', 'Sin antetítulos', 'Botones en Sans 400', 'Cambia el par, no la escala'] },
 	'type-scale': { title: 'Type scale', titles: ['Interfaz por defecto', 'Nada bajo 13 px', 'Líneas de 62'] }
 };
 
@@ -77,7 +77,7 @@ describe('the voices of Typography (TELAR-279)', () => {
 		const page = await read('typography');
 		try {
 			const groups = await page.raw.$$eval('main [data-voice]', (nodes) => nodes.map((node) => ({ voice: (node as HTMLElement).dataset.voice!, count: node.querySelector('[data-count]')!.textContent!.trim(), cases: [...node.querySelectorAll('li')].map((item) => [item.querySelector('b')!.textContent!.trim(), item.querySelector('span')!.textContent!.trim()]) })));
-			expect(groups.map((group) => [group.voice, group.count, group.cases.length])).toEqual([['Voz', '3', 3], ['Interfaz', '8', 8], ['Code', '1', 1]]);
+			expect(groups.map((group) => [group.voice, group.count, group.cases.length])).toEqual([['Voz', '2', 2], ['Interfaz', '10', 10], ['Code', '1', 1]]);
 			for (const group of groups) for (const [what, why] of group.cases) expect(Math.min(what.length, why.length), what).toBeGreaterThan(5);
 			expect(groups[2].cases).toEqual([['Identificadores, contraseñas temporales, código', 'Hay que copiarlo letra por letra.']]);
 			expect(groups[1].cases.map((one) => one[0])).toContain('Pastillas, segmentos, filtros');
