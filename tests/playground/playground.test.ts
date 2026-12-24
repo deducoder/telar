@@ -336,7 +336,7 @@ describe('the pieces of the playground, with every state named', () => {
 			'Switch', 'CheckRadio', 'Checkbox', 'Choice', 'ChoiceRow', 'Button', 'CopyButton', 'IconButton', 'Pill', 'Field',
 			'Icon', 'Link', 'Badge', 'Skeleton', 'Meter', 'Progress', 'Steps', 'Breadcrumbs', 'Pagination', 'Empty', 'Notice',
 			'Card', 'CardAct', 'CardSell', 'Row', 'RowSell', 'GroupLine', 'DescriptionList', 'LineItems', 'SectionHead', 'PageHead', 'Footer', 'Place', 'DetailPrice', 'PageDots',
-			'TextArea', 'PasswordField', 'Stepper', 'NumberPair', 'DatePicker', 'RangeField', 'CodeInput', 'CodeDisplay', 'QrCode', 'MultiChoice', 'OneChoice', 'OptionGroup', 'Days', 'Upload', 'Disclosure',
+			'TextArea', 'PasswordField', 'Stepper', 'NumberPair', 'DatePicker', 'TimePicker', 'RangeField', 'CodeInput', 'CodeDisplay', 'QrCode', 'MultiChoice', 'OneChoice', 'OptionGroup', 'Days', 'Upload', 'Disclosure',
 			'Identity', 'LazyImage', 'TimeLeft', 'Tracker', 'WalletButton', 'PubHead', 'ScrollBack', 'TabBar', 'Tabs', 'LinkSelector', 'SummaryBar', 'WeekView',
 			'Tooltip', 'Toast', 'Dialog', 'Menu', 'ActionSheet', 'Sheet',
 			'Sortable', 'SortableLinks', 'EditableList', 'SwipeRemove', 'OptionalList', 'FlowScreen', 'Scanner', 'SidePanel', 'OnThisPage', 'CommandPalette'

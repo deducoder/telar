@@ -353,3 +353,27 @@ describe('the page behind a sheet while typing', () => {
 		}
 	});
 });
+
+describe('a sheet on a touch tablet', () => {
+	it('leaves the click of a tap to a field that opens its own panel, and keeps its height', async () => {
+		const page = await openFixture('SheetKeyboardFixture', { width: 768, height: 1024, touch: true, props: { size: 'half' } });
+		try {
+			await page.raw.waitForSelector('.t-sheet');
+			await settle(page);
+			await page.raw.evaluate(() => {
+				document.querySelector('.t-sheet .body')!.insertAdjacentHTML('afterbegin', '<input id="k-panel" class="t-input" role="combobox" aria-haspopup="dialog" aria-expanded="false" />');
+				document.getElementById('k-panel')!.addEventListener('click', () => ((window as unknown as { __clicked: boolean }).__clicked = true));
+			});
+			const before = await box(page, '.t-sheet');
+			const cancelled = page.raw.evaluate(() => new Promise((done) => window.addEventListener('touchend', (event) => done(event.defaultPrevented))));
+			await page.raw.tap('#k-panel');
+			expect(await cancelled).toBe(false);
+			expect(await page.evaluate(() => (window as unknown as { __clicked?: boolean }).__clicked)).toBe(true);
+			await frame(page);
+			await settle(page);
+			expect(await box(page, '.t-sheet')).toEqual(before);
+		} finally {
+			await page.close();
+		}
+	});
+});

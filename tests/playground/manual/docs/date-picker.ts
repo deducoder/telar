@@ -43,6 +43,6 @@ export const docs: Docs = {
 			]
 		},
 	],
-	which: { head: ["Need", "Use"], rows: [["Elegir un día", "DatePicker"], ["Pedir un inicio y un fin", "RangeField"], ["Escribir algo en una línea", "Field"]] },
+	which: { head: ["Need", "Use"], rows: [["Elegir un día", "DatePicker"], ["Elegir una hora", "TimePicker"], ["Pedir un inicio y un fin", "RangeField"], ["Escribir algo en una línea", "Field"]] },
 	rules: ["Sin fecha, el campo dice qué hacer: «Elige un día». No propone una que la persona no eligió.", "La etiqueta dice de qué es la fecha: «Cumpleaños», no «Fecha».", "La fecha elegida se escribe completa, con su mes en letras: «5 de mayo de 2031»."]
 };

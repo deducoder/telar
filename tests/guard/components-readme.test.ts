@@ -20,8 +20,8 @@ function pieces(source: string): string[] {
 }
 
 describe('the README of each component', () => {
-	it('is there for the 50 of them', () => {
-		expect(names.length).toBeGreaterThanOrEqual(50);
+	it('is there for the 52 of them', () => {
+		expect(names.length).toBeGreaterThanOrEqual(52);
 		expect(names.filter((name) => !readme(name))).toEqual([]);
 	});
 
@@ -82,7 +82,7 @@ function probe(props: string, text: string): string {
 const rows = (heading: string, ...names: string[]) => `## ${heading}\n\n| Nombre | |\n|---|---|\n${names.map((name) => `| \`${name}\` | |`).join('\n')}\n\n`;
 
 describe('the props of each component and the rows of its README', () => {
-	it('are the same in the 50 of them', () => {
+	it('are the same in the 52 of them', () => {
 		expect(propDifferences(root)).toEqual([]);
 	});
 

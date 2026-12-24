@@ -33,10 +33,10 @@ El calendario de Telar abre debajo de su campo, o arriba si abajo no cabe; si no
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/own-panel`: dice si va el calendario de Telar o el del dispositivo
 - `shared/anchored`: coloca el calendario a 8 del campo, desde su borde izquierdo y hacia donde hay lugar, siempre entero en la ventana y encima de la hoja que lo contiene, y lo cierra con un toque afuera o con Escape
 - `shared/dates`: lee el día y lo escribe en un idioma
-- `shared/form`: avisa que el formulario se envía o se reinicia, y si la persona intentó enviarlo
-- `shared/leave`: dice que se salió del campo al soltar lo que se presiona, para que el error no mueva un botón antes de su clic
+- `shared/answers`: dice lo que está mal al salir del campo o al enviar su formulario, como `Field`, y no deja enviarlo mientras tanto
 - `Calendar`: el mes
 - `FieldFrame`: el nombre, la ayuda y la respuesta
 
