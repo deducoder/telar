@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { breaks, lastTag, publicApi, readChangelog, tagged, unannounced, worktree, type Tree } from './api';
+import { breaks, classesLeaving, lastTag, publicApi, readChangelog, tagged, unannounced, worktree, type Tree } from './api';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -156,6 +156,65 @@ describe('the changelog of a version', () => {
 		expect(unannounced([{ name: 'Sheet.size', kind: 'removed' }], removed, '0.8.0')).toHaveLength(2);
 	});
 
+	const leaving = readChangelog(
+		'## Unreleased\n### Breaking\n- `t-part`\n### Deprecated\n- `Late`\n## v0.8.0\n### Deprecated\n- `Fab`: usa crear en la cabecera\n- `t-old`: usa `t-new`\n'
+	);
+	// What `classesLeaving` hands over: the components this change removes, each with the classes only it named
+	const left = new Map([['Fab', new Set(['t-part', 't-other'])]]);
+	const gone = (removed: Record<string, { with?: string }>, classes = left) => unannounced([{ name: 't-part', kind: 'removed' }], leaving, '0.8.0', removed, classes);
+	const never = ['`t-part` is removed and no earlier version listed it under Deprecated'];
+
+	it('takes a class for announced when it leaves with a component an earlier version listed under Deprecated', () => {
+		expect(gone({ 't-part': { with: 'Fab' } })).toEqual([]);
+	});
+
+	it('fails a class that leaves with no component, with one nobody deprecated or with one deprecated only now', () => {
+		const all = new Map(['Fab', 'Sheet', 'Late'].map((name) => [name, new Set(['t-part'])]));
+		expect(gone({})).toEqual(never);
+		expect(gone({ 't-part': {} })).toEqual(never);
+		expect(gone({ 't-part': { with: 'Sheet' } }, all)).toEqual(never);
+		expect(gone({ 't-part': { with: 'Late' } }, all)).toEqual(never);
+		// A deprecated class announces only itself: what it goes with is a component
+		expect(gone({ 't-part': { with: 't-old' } })).toEqual(never);
+	});
+
+	it('fails a class that goes with a component this change does not remove, deprecated long ago as it may be', () => {
+		expect(gone({ 't-part': { with: 'Fab' } }, new Map())).toEqual(never);
+	});
+
+	it('fails a class that goes with a component that never had it for its own', () => {
+		expect(gone({ 't-part': { with: 'Fab' } }, new Map([['Fab', new Set(['t-other'])]]))).toEqual(never);
+	});
+
+	it('lets only a class go with a component: a token or a prop was to be deprecated by its name', () => {
+		const names = ['--part', 'Sheet.size'];
+		const removed = Object.fromEntries(names.map((name) => [name, { with: 'Fab' }]));
+		const log = readChangelog('## Unreleased\n### Breaking\n- `--part`\n- `Sheet.size`\n## v0.8.0\n### Deprecated\n- `Fab`: usa otra cosa\n');
+		expect(unannounced(names.map((name) => ({ name, kind: 'removed' as const })), log, '0.8.0', removed, new Map([['Fab', new Set(names)]]))).toEqual(
+			names.map((name) => `\`${name}\` is removed and no earlier version listed it under Deprecated`)
+		);
+	});
+
+	it('still asks a class that leaves with a component for its own Breaking item', () => {
+		expect(unannounced([{ name: 't-other', kind: 'removed' }], leaving, '0.8.0', { 't-other': { with: 'Fab' } }, left)).toEqual([
+			'`t-other` is removed and the changelog does not list it under Breaking'
+		]);
+	});
+
+	it('takes for the classes of a component that goes the ones only it named, and none of a component that stays', () => {
+		const sources = {
+			'components/Fab/Fab.svelte': '<div class="t-fab-wrap" class:t-fab-wrap--tabs={tabs}><button class="t-btn t-fab">',
+			'components/Fab/tests/Fab.svelte': '<i class="t-only-in-a-test">',
+			'components/Menu/Menu.svelte': '<button class="t-btn t-menu">',
+			'components/Menu/README.md': '`t-fab`'
+		};
+		const { 'components/Menu/Menu.svelte': menu, 'components/Menu/README.md': readme } = sources;
+		expect(classesLeaving(tree(sources), tree({ 'components/Menu/Menu.svelte': menu, 'components/Menu/README.md': readme }))).toEqual(
+			new Map([['Fab', new Set(['t-fab-wrap', 't-fab-wrap--tabs', 't-fab'])]])
+		);
+		expect(classesLeaving(tree(sources), tree(sources))).toEqual(new Map());
+	});
+
 	it('asks a changed type for Breaking only, because the name stays', () => {
 		expect(unannounced([{ name: 'Sheet.size', kind: 'retyped' }], readChangelog('## Unreleased\n### Breaking\n- `Sheet.size`\n'), '0.8.0')).toEqual([]);
 		expect(unannounced([{ name: 'Sheet.size', kind: 'retyped' }], log, '0.8.0')).toEqual(['`Sheet.size` is retyped and the changelog does not list it under Breaking']);
@@ -167,6 +226,7 @@ describe('Telar since its last tag', () => {
 		const tag = lastTag(root);
 		const changes = breaks(publicApi(tagged(root, tag)), publicApi(worktree(root)));
 		const changelog = readChangelog(readFileSync(join(root, 'CHANGELOG.md'), 'utf8'));
-		expect(unannounced(changes, changelog, tag.slice(1))).toEqual([]);
+		const removed = JSON.parse(readFileSync(join(root, 'check', 'removed.json'), 'utf8')) as Record<string, { with?: string }>;
+		expect(unannounced(changes, changelog, tag.slice(1), removed, classesLeaving(tagged(root, tag), worktree(root)))).toEqual([]);
 	}, 120000);
 });
