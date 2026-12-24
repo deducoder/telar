@@ -40,6 +40,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Figures`: unas cuantas cifras con su nombre (`items`), acomodadas por el ancho de su lugar. El valor sale como lo escribe el producto, y `change` dice con palabras cómo cambió; los nombres, los valores y los cambios de un renglón empiezan a la misma altura. `label` dice de qué son a un lector de pantalla.
 - `t-figs-change`: cómo cambió una cifra de `t-figs`, con palabras y en gris, bajo su valor.
 - `Steps`: en qué paso va un proceso, con el nombre, el detalle y el estado de cada paso (`steps`). El producto elige el estado; el símbolo y el color los pone Telar, y el verde solo sale cuando todos están en `done`. Si un paso falla, lleva un aviso o se detiene, los demás pasan a gris. Con `layout` va en vertical, en horizontal o en compacto, que trae su propia línea de texto.
+- `TabScreen` sin pestañas: `tabs`, `current` y `label` son opcionales. Sin `tabs`, o con la lista vacía, es la misma pantalla sin la barra de abajo; con `tabs` se siguen pasando los tres. Quien lee su tipo con `ComponentProps<typeof TabScreen>` recibe ahora las tres como opcionales: `tabs` y `current` pueden venir `undefined`, y una interfaz ya no puede extender ese tipo.
 
 ### Changed
 
@@ -159,6 +160,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: iban siempre en tres columnas, y un valor largo, como «$128,450.00», se encimaba con el de al lado.
   - Después: van en una línea mientras caben; la que no cabe baja completa a la línea de abajo. Cuatro van de dos en dos hasta que hay espacio para una línea.
   - Revisa: las tarjetas con valores largos, que ahora pueden tomar más de una línea, y las listas de cuatro o más cifras, que ya no van de tres en tres. Una o dos cifras se reparten todo el ancho, en lugar de dejar vacías las columnas que faltan: la segunda queda más a la derecha.
+- `t-sumbar-wrap` en una pantalla (`t-screen`) sin barra de pestañas: el contenido termina arriba de la barra de resumen.
+  - Antes: la barra tapaba el final del contenido y lo que tomaba el foco al pie, sin desvanecido detrás.
+  - Después: va en la línea de la barra de pestañas (a 24 del fondo, sin sumar la rayita de inicio del iPhone), el cuerpo y el foco dejan su lugar y lleva el desvanecido.
+  - Revisa: las pantallas con barra de resumen y sin pestañas; quita el espacio de abajo o el desvanecido que hayas escrito a mano, y `withTabBar`, que ahí ya no la sube. Una barra de resumen con algo encima (`above` de `SummaryBar`) todavía tapa el final del contenido, con pestañas y sin ellas: ahí conserva tu espacio.
 
 ### Breaking
 
