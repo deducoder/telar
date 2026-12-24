@@ -49,6 +49,37 @@ const read = (id: string) => {
 	};
 };
 
+/** The boxes of a detail line of one row: what separates its status from the text after the dot, and where the row sits. */
+const row = (id: string) => {
+	const sheet = document.getElementById(id)!;
+	const line = sheet.querySelector('.t-sheet-sub')!;
+	const badge = line.querySelector(':scope > .t-badge')!.getBoundingClientRect();
+	const rest = line.querySelector(':scope > span:last-child')!;
+	// The first letter after the dot, however the dot is written or drawn.
+	const walker = document.createTreeWalker(rest, NodeFilter.SHOW_TEXT);
+	const range = document.createRange();
+	let found = false;
+	for (let node = walker.nextNode() as Text | null; node && !found; node = walker.nextNode() as Text | null) {
+		const at = node.data.search(/[^·\s]/);
+		if (at < 0) continue;
+		range.setStart(node, at);
+		range.setEnd(node, at + 1);
+		found = true;
+	}
+	const probe = document.createElement('span');
+	probe.textContent = '· ';
+	probe.style.whiteSpace = 'pre';
+	rest.parentElement!.after(probe);
+	const dot = probe.getBoundingClientRect().width;
+	probe.remove();
+	const title = sheet.querySelector('.t-sheet-head h4')!.getBoundingClientRect();
+	return {
+		height: line.getBoundingClientRect().height,
+		gap: range.getBoundingClientRect().left - badge.right - dot,
+		off: (badge.left + rest.getBoundingClientRect().right) / 2 - (title.left + title.right) / 2
+	};
+};
+
 for (const theme of behaviorThemes) {
 	describe(`a detail sheet (${theme})`, () => {
 		it('puts its status under the title, in the detail line and centered with it, in its tone, unfilled and with AA contrast', async () => {
@@ -61,6 +92,20 @@ for (const theme of behaviorThemes) {
 					expect(badge!.centered, id).toBeLessThanOrEqual(1);
 					expect([badge!.color, badge!.icon], id).toEqual([badge!.tone, badge!.tone]);
 					expect(badge!.contrast, id).toBeGreaterThanOrEqual(4.5);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('keeps a subtitle that fits one line as status, dot and time in a row', async () => {
+			const page = await openFixture('SheetDetailStyleFixture', { ...phone, theme });
+			try {
+				for (const id of ['warning', 'success', 'danger']) {
+					const { height, gap, off } = await page.raw.evaluate(row, id);
+					expect(height, id).toBe(18);
+					expect(Math.abs(gap - 6), id).toBeLessThanOrEqual(0.5);
+					expect(Math.abs(off), id).toBeLessThanOrEqual(0.5);
 				}
 			} finally {
 				await page.close();
