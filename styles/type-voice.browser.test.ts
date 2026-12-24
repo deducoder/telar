@@ -44,5 +44,10 @@ for (const theme of behaviorThemes) {
 			const ids = ['section', 'sectionhead', 'legend', 'legal'];
 			expect(await read(ids)).toEqual(all(ids, 'text 500 18px/26px'));
 		});
+
+		it('sets the title of a card and of what unfolds in sans 500, at 16/24', async () => {
+			const ids = ['card', 'cardact', 'reward', 'disclosure'];
+			expect(await read(ids)).toEqual(all(ids, 'text 500 16px/24px'));
+		});
 	});
 }

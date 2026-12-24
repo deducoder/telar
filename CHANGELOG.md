@@ -93,6 +93,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: iban en serif a 20 con interlineado de 28.
   - Después: van en sans, peso 500, a 18 con interlineado de 26.
   - Revisa: títulos propios que escribiste en serif junto a ellos, y alturas calculadas contando 28 por renglón.
+- `t-card`: el título de una tarjeta va en sans, también el de `t-card--act`, `t-code--card` y el de algo que se despliega (`t-disc-t`).
+  - Antes: iba en serif a 20 con interlineado de 28; el de la tarjeta sencilla, a 24 con 34.
+  - Después: va en sans, peso 500, a 16 con interlineado de 24. Las tarjetas y lo que se despliega con título de un renglón quedan más bajos o igual.
+  - Revisa: alturas calculadas contando el título anterior, y los `h4` de tus tarjetas sencillas, que venían a 24.
 
 ### Breaking
 
