@@ -43,7 +43,7 @@ describe('Progress, as it is drawn', () => {
 			expect(await read('piece')).toEqual(['--info', '--text', '400', 0, 64, 36]);
 			expect(await read('done')).toEqual(['--success', '--success', '500', 16, 100, 36]);
 			expect(await read('four')).toEqual(['--success', '--success', '500', 16, 100, 36]);
-			expect(await read('failed')).toEqual(['--danger', '--danger', '400', 16, 64, 36]);
+			expect(await read('failed')).toEqual(['--danger', '--danger', '500', 16, 64, 36]);
 		} finally {
 			await page.close();
 		}

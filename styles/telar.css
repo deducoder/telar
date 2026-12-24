@@ -1233,7 +1233,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-progress-end{display:flex;flex:none;align-items:flex-start;gap:4px;max-width:60%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .t-progress-end>.t-ico{flex:none;width:16px;height:1lh}
 .t-progress:is(.t-progress--success,.t-progress--danger)>span:first-child>span:last-child{color:var(--t-tone)}
-.t-progress--success>span:first-child>.t-progress-end{font-weight:500}
+.t-progress:is(.t-progress--success,.t-progress--danger)>span:first-child>.t-progress-end{font-weight:500}
 /* The bar is as wide as its track and what is seen of it is clipped, so it moves without changing its size (12 Motion) */
 .t-progress>.track>i{background:var(--t-tone);clip-path:inset(0 calc(100% - var(--v)) 0 0 round 999px);transition:clip-path var(--motion-base) var(--ease-out),background-color var(--motion-fast) var(--ease-out)}
 /* While how much is left is not known, a piece of the bar goes along the track and starts over; with less motion, or when it failed, it stays at the half */
