@@ -74,7 +74,7 @@ describe('Pagination', () => {
 						steps: [links[0], links.at(-1)!].map((one) => Math.round(one.getBoundingClientRect().width)),
 						height: nav.getBoundingClientRect().height,
 						inside: boxes.every((box) => box.left >= nav.getBoundingClientRect().left && box.right <= nav.getBoundingClientRect().right + 0.5),
-						edges: [boxes[0].left - nav.getBoundingClientRect().left, nav.getBoundingClientRect().right - links.at(-1)!.getBoundingClientRect().right],
+						edges: [boxes[0].left - nav.getBoundingClientRect().left, nav.getBoundingClientRect().right - links.at(-1)!.getBoundingClientRect().right].map(Math.round),
 						slides: nav.scrollWidth > nav.clientWidth
 					};
 				}, width);
@@ -194,13 +194,14 @@ describe('Pagination', () => {
 	it('shows the ring of the keyboard whole and keeps the focus on the link that was used', async () => {
 		const page = await open({ page: '11' });
 		try {
-			const line = await page.raw.evaluate(() => {
+			// The ring as this browser computes it: each one rounds its 1.5 to the dots of its screen
+			const ring = await page.raw.evaluate(() => {
 				const probe = document.createElement('i');
-				probe.style.color = 'var(--line-strong)';
+				probe.style.cssText = 'outline:1.5px solid var(--line-strong);outline-offset:2px';
 				document.querySelector('.telar')!.append(probe);
-				const { color } = getComputedStyle(probe);
+				const { outlineStyle, outlineWidth, outlineOffset, outlineColor } = getComputedStyle(probe);
 				probe.remove();
-				return color;
+				return { outlineStyle, outlineWidth, outlineOffset, outlineColor };
 			});
 			// WebKit skips links with Tab alone
 			const tab = currentEngine() === 'webkit' ? 'Alt+Tab' : 'Tab';
@@ -208,7 +209,7 @@ describe('Pagination', () => {
 			await page.raw.keyboard.press(tab);
 			const focused = () => page.raw.evaluate(() => { const one = document.activeElement!; return one.getAttribute('aria-label') ?? one.textContent!.trim(); });
 			expect(await focused()).toBe('Página 1');
-			expect(await page.style(number(1), ['outlineStyle', 'outlineWidth', 'outlineOffset', 'outlineColor'])).toEqual({ outlineStyle: 'solid', outlineWidth: expect.stringMatching(/^1(\.5)?px$/), outlineOffset: '2px', outlineColor: line });
+			expect(await page.style(number(1), ['outlineStyle', 'outlineWidth', 'outlineOffset', 'outlineColor'])).toEqual(ring);
 			// The number that was used is the open page now, and next is still held at the last page, where it leads nowhere
 			await page.raw.focus(number(10));
 			await page.raw.keyboard.press('Enter');
@@ -237,7 +238,7 @@ describe('Pagination', () => {
 		await page.route('http://telar.test/**', (route) => {
 			const at = new URL(route.request().url()).searchParams.get('pagina') ?? '4';
 			const { body } = render(PaginationFixture, { props: { page: at } });
-			return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html><head><style>${css}</style></head><body style="margin:0">${body}</body></html>` });
+			return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body style="margin:0">${body}</body></html>` });
 		});
 		try {
 			await page.goto('http://telar.test/clientes');
