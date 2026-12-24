@@ -1,6 +1,7 @@
 import '../shared/hold.js';
 import type { Snippet } from 'svelte';
 interface Props {
+    /** What the card is about. With `href` it is the name of the link. */
     title?: string;
     /** One line under the title: a date, a place, what is missing. */
     detail?: string;
@@ -12,6 +13,8 @@ interface Props {
     children?: Snippet;
     /** The buttons at the bottom, loose: one takes the whole width, and two share it. */
     actions?: Snippet;
+    /** The page of its detail: the whole card is one link there, except its options. It takes no `actions`, and its content no controls. */
+    href?: string;
     /** One line with what the card holds; a longer one ends in an ellipsis. Deprecated: it goes in the content. */
     summary?: string;
     /** Deprecated: the total goes in the content. */
@@ -30,7 +33,7 @@ interface Props {
     fixed?: boolean;
     /** Its detail is open: the card of a fixed height carries the accent outline. */
     current?: boolean;
-    /** The whole card opens its detail; its buttons act without opening it. */
+    /** The whole card opens its detail; its buttons act without opening it. With `href` it is not called: the link does it. */
     onopen?: () => void;
 }
 declare const Card: import("svelte").Component<Props, {}, "">;

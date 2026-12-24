@@ -184,6 +184,8 @@ Textos del producto: `title`, `detail` y `help`, y lo que lleven `status`, `opti
 
 Una caja para un tema, con tres partes en el mismo orden, todas opcionales. En la cabecera van el título (`title`), una línea de detalle (`detail`) con el estado antes (`status`, con `<Badge plain …>`) y, al final, el botón de opciones (`options`). Debajo va el contenido, lo que el producto quiera (`t-card-body`, en 16). Al final van las acciones (`actions`): los botones van sueltos, sin envoltorio, y miden 40; uno ocupa todo el ancho y dos se reparten en columnas iguales. Sin acciones puede llevar una línea de ayuda (`help`). Mide lo que su contenido; con `fixed` siempre mide 252 (`t-card--fixed`).
 
+Con `href`, toda la tarjeta se toca para abrir su detalle, sin flecha ni texto de acción (`t-card--open`): es un solo enlace, con el título como nombre, y solo su botón de opciones se toca aparte. Una tarjeta tiene botones o abre su detalle, no las dos cosas: con `href` no se dibujan sus `actions`, y su contenido no lleva botones ni enlaces, que quedarían debajo del enlace. Si una tarjeta con botones también necesita su detalle, va en sus opciones.
+
 `summary`, `total`, `totalLabel` y `totalHelp` se quitan en v0.16.0 (van en el contenido), igual que `time` (usa `detail`) y `end` (usa `options`). Mientras tanto se ven igual, con el alto fijo de 252, y cada una avisa una vez en desarrollo.
 
 ### OverviewCard

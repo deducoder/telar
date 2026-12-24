@@ -205,3 +205,45 @@ describe('the props Card had before, deprecated', () => {
 		expect(warn).not.toHaveBeenCalled();
 	});
 });
+
+describe('Card with href', () => {
+	const children = createRawSnippet(() => ({ render: () => '<p>Quedan 4 lugares.</p>' }));
+
+	it('links its title, with no focus or press of its own', () => {
+		const onopen = vi.fn();
+		draw({ title: 'Taller', href: '/taller', children, onopen });
+		expect(card().className).toBe('t-card t-card--open');
+		expect(card().hasAttribute('tabindex')).toBe(false);
+		expect(card().querySelectorAll('a')).toHaveLength(1);
+		expect(card().querySelector('h4 > a')!.outerHTML).toBe('<a href="/taller">Taller</a>');
+		click(card().querySelector('p')!);
+		expect(onopen).not.toHaveBeenCalled();
+	});
+
+	it('draws no actions, as a card opens its detail or has buttons, and says so once in development', () => {
+		mode.development = false;
+		draw({ title: 'Taller', href: '/taller', children, actions });
+		expect(card().querySelector('button, .t-card-foot')).toBeNull();
+		expect(warn).not.toHaveBeenCalled();
+		mode.development = true;
+		for (let turn = 0; turn < 2; turn++) {
+			unmount(mounted!);
+			draw({ title: 'Taller', href: '/taller', children, actions });
+		}
+		expect(warn.mock.calls).toEqual([['Card: `actions` are not drawn with `href`: a card opens its detail or has buttons. With buttons, take `href` out and put the detail in its `options`.']]);
+	});
+
+	it('draws no link without a title, which would have no name, and says so once in development', () => {
+		mode.development = false;
+		draw({ href: '/taller', children });
+		expect(card().className).toBe('t-card');
+		expect(card().querySelector('a')).toBeNull();
+		expect(warn).not.toHaveBeenCalled();
+		mode.development = true;
+		for (let turn = 0; turn < 2; turn++) {
+			unmount(mounted!);
+			draw({ href: '/taller', children });
+		}
+		expect(warn.mock.calls).toEqual([['Card: `href` needs `title`, which names the link; without it the card opens nothing.']]);
+	});
+});
