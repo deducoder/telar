@@ -238,6 +238,7 @@
 	"t-progress--danger": "internal",
 	"t-progress--info": "internal",
 	"t-progress--success": "internal",
+	"t-progress--unknown": "internal",
 	"t-progress-end": "internal",
 	"t-pubhead": "public",
 	"t-qr": "public",

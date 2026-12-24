@@ -5,8 +5,8 @@
 	interface Props {
 		/** What goes on: «Subiendo 3 fotos». */
 		label: string;
-		/** How far it is. */
-		value: number;
+		/** How far it is. Without it, how much is left is not known: the bar sweeps its track until there is one. */
+		value?: number | null;
 		/** Where it ends. */
 		max?: number;
 		/** How far it is, as it is read («64 %», «Listo»), already written by the product: Telar gives it no format. */
@@ -17,18 +17,21 @@
 
 	let { label, value, max = 100, valueLabel, error }: Props = $props();
 
+	const known = $derived(value !== undefined && value !== null);
+	/** Where it ends: what is not a number over zero is an end of nothing. */
+	const total = $derived(Number.isFinite(max) && max > 0 ? max : 0);
 	/** The value inside its track: what is not a number is nothing. */
-	const now = $derived(Math.min(Math.max(value || 0, 0), Math.max(max, 0)));
-	const status = $derived<Status>(error ? 'failed' : max > 0 && now === max ? 'done' : 'running');
+	const now = $derived(Math.min(Math.max(value || 0, 0), total));
+	const status = $derived<Status>(error ? 'failed' : known && total > 0 && now === total ? 'done' : 'running');
 	const said = $derived(error || valueLabel || undefined);
 </script>
 
-<div class={['t-meter', 't-progress', `t-progress--${STATUS_SYMBOLS[status].tone}`]} role="progressbar" aria-label={label} aria-valuenow={now} aria-valuemin="0" aria-valuemax={max} aria-valuetext={said}>
+<div class={['t-meter', 't-progress', `t-progress--${STATUS_SYMBOLS[status].tone}`, !known && 't-progress--unknown']} role="progressbar" aria-label={label} aria-valuenow={known ? now : undefined} aria-valuemin={known ? 0 : undefined} aria-valuemax={known ? total : undefined} aria-valuetext={said}>
 	<span aria-hidden="true">
 		<span>{label}</span>
 		{#if said || status !== 'running'}
 			<span class="t-progress-end">{#if status !== 'running'}<svg class="t-ico" viewBox={STATUS_SYMBOLS[status].viewBox}>{@html symbolMarkup(status)}</svg>{/if}{said}</span>
 		{/if}
 	</span>
-	<span class="track" aria-hidden="true"><i style:--v="{max > 0 ? (now / max) * 100 : 0}%"></i></span>
+	<span class="track" aria-hidden="true"><i style:--v={known ? `${total > 0 ? (now / total) * 100 : 0}%` : undefined}></i></span>
 </div>

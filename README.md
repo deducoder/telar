@@ -680,6 +680,8 @@ Textos del producto: `label`, qué avanza; `valueLabel`, cuánto lleva como se l
 
 Algo que avanza hacia un final: una subida, una copia, una importación. `value` es cuánto lleva y `max` dónde termina (100 si no se dice). Telar elige el tono y el símbolo: azul mientras avanza, verde al llegar a `max` y rojo con `error`, que toma el lugar de `valueLabel` y deja la barra donde iba.
 
+Sin `value` no se sabe cuánto falta: un tramo de la barra pasa de izquierda a derecha y vuelve a empezar, en `--motion-pulse`. Con menos movimiento la barra queda quieta a la mitad, así que `label` tiene que decir qué pasa por sí solo: «Preparando tu archivo».
+
 Siempre es una barra. El círculo que gira queda solo dentro de un botón que está trabajando, porque se confunde con el paso en curso de `Steps`. Lo que se llena y no termina, como el espacio usado, es un `Meter`. Un lector de pantalla lo oye como un avance, con su nombre y lo que dice su valor; que terminó o falló lo avisa el producto, por ejemplo con un `Toast`.
 
 ### PubHead

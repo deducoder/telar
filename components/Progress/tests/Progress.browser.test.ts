@@ -186,3 +186,85 @@ describe('Progress, as it moves', () => {
 		}
 	});
 });
+
+/** What the bar does while it has no value, and the part of its track where it is: its left edge and its width. */
+const sweep = (page: FixturePage) =>
+	page.raw.evaluate(() => {
+		const bar = document.querySelector<HTMLElement>('#piece .track > i')!;
+		const track = bar.parentElement!.getBoundingClientRect();
+		const place = () => {
+			const { left, width } = bar.getBoundingClientRect();
+			return [Math.round(((left - track.left) / track.width) * 100), Math.round((width / track.width) * 100)];
+		};
+		return bar.getAnimations().map((one) => {
+			one.pause();
+			const { duration, iterations, direction } = one.effect!.getComputedTiming();
+			const at = [0, 0.5, 0.9999].map((part) => {
+				one.currentTime = Number(duration) * part;
+				return place();
+			});
+			return { duration, forever: iterations === Infinity, direction, from: at[0], to: at[2], between: at[1][0] > at[0][0] && at[1][0] < at[2][0] };
+		});
+	});
+
+describe('Progress, while what is left is not known', () => {
+	const unknown = { props: { start: '{}' } };
+
+	it('sweeps its bar without end in --motion-pulse, from before its track to after it', async () => {
+		const page = await openFixture('ProgressFixture', unknown);
+		try {
+			expect(await sweep(page)).toEqual([{ duration: 1600, forever: true, direction: 'normal', from: [-40, 40], to: [100, 40], between: true }]);
+			await page.raw.evaluate(() => document.querySelector<HTMLElement>('.telar')!.style.setProperty('--motion-pulse', '2s'));
+			expect((await sweep(page))[0].duration).toBe(2000);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stays still at the half with less motion, with its text in sight', async () => {
+		const page = await openFixture('ProgressFixture', { ...unknown, reducedMotion: true });
+		try {
+			expect(await sweep(page)).toEqual([]);
+			expect(await filled(page, '#piece')).toBe(50);
+			// The bar at the half says nothing of how far it is, so the name is all there is to explain it, seen and heard
+			expect(await page.raw.locator('#piece').getByText('Subiendo 3 fotos').isVisible()).toBe(true);
+			expect((await page.raw.locator('#piece').innerText()).trim()).toBe('Subiendo 3 fotos');
+			expect(await page.raw.locator('#piece :is(svg, .t-progress-end)').count()).toBe(0);
+			expect(await page.raw.locator('#piece').ariaSnapshot()).toBe('- progressbar "Subiendo 3 fotos"');
+			expect(await page.attribute('#piece .t-progress', 'aria-valuenow')).toBeNull();
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is heard once, as a progressbar with its name and with no value', async () => {
+		const page = await openFixture('ProgressFixture', unknown);
+		try {
+			expect(await page.raw.locator('#piece').ariaSnapshot()).toBe('- progressbar "Subiendo 3 fotos"');
+			for (const name of ['valuenow', 'valuemin', 'valuemax', 'valuetext']) expect(await page.attribute('#piece .t-progress', `aria-${name}`), name).toBeNull();
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stops at the half in danger when it fails', async () => {
+		const page = await openFixture('ProgressFixture', { props: { start: '{"error":"Se detuvo"}' } });
+		try {
+			expect(await sweep(page)).toEqual([]);
+			expect(await filled(page, '#piece')).toBe(50);
+			expect((await paints(page))[(await page.style('#piece .track > i', ['backgroundColor'])).backgroundColor]).toBe('--danger');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is in its place at once when its value is known', async () => {
+		const page = await openFixture('ProgressFixture', unknown);
+		try {
+			expect(await go(page, { value: 30, valueLabel: '30 %' })).toEqual([]);
+			expect(await filled(page, '#piece')).toBe(30);
+		} finally {
+			await page.close();
+		}
+	});
+});

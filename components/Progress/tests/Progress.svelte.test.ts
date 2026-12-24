@@ -86,4 +86,17 @@ describe('Progress', () => {
 		const one = show({ label: 'Subiendo', value, max });
 		expect([fill(one), one.getAttribute('aria-valuenow'), tone(one)]).toEqual([wide, now, [`t-progress--${is}`]]);
 	});
+
+	it.each([-5, 0, NaN, Infinity, null])('is empty, to an end of nothing, when its end is %s', (max) => {
+		const one = show({ label: 'Subiendo', value: 20, max });
+		expect([fill(one), tone(one), said(one)]).toEqual(['0%', ['t-progress--info'], { role: 'progressbar', label: 'Subiendo', valuenow: '0', valuemin: '0', valuemax: '0', valuetext: null }]);
+	});
+
+	it.each([undefined, null])('does not say how far it is when its value is %s, and its text can still explain it', (value) => {
+		const one = show({ label: 'Preparando tu archivo', value });
+		expect(said(one)).toEqual({ role: 'progressbar', label: 'Preparando tu archivo', valuenow: null, valuemin: null, valuemax: null, valuetext: null });
+		expect([tone(one), symbol(one), texts(one), one.classList.contains('t-progress--unknown')]).toEqual([['t-progress--info'], null, ['Preparando tu archivo'], true]);
+		expect(said(show({ label: 'Preparando tu archivo', value, valueLabel: 'Tarda unos minutos' })).valuetext).toBe('Tarda unos minutos');
+		expect(show(upload).classList.contains('t-progress--unknown')).toBe(false);
+	});
 });

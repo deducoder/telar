@@ -1236,7 +1236,11 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-progress--success>span:first-child>.t-progress-end{font-weight:500}
 /* The bar is as wide as its track and what is seen of it is clipped, so it moves without changing its size (12 Motion) */
 .t-progress>.track>i{background:var(--t-tone);clip-path:inset(0 calc(100% - var(--v)) 0 0 round 999px);transition:clip-path var(--motion-base) var(--ease-out),background-color var(--motion-fast) var(--ease-out)}
-@media (prefers-reduced-motion:reduce){.t-progress>.track>i{transition:none}}
+/* While how much is left is not known, a piece of the bar goes along the track and starts over; with less motion, or when it failed, it stays at the half */
+@keyframes t-progress{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.t-progress--unknown>.track>i{width:40%;clip-path:none;animation:t-progress var(--motion-pulse) var(--ease-fold) infinite}
+.t-progress--unknown.t-progress--danger>.track>i{width:50%;animation:none}
+@media (prefers-reduced-motion:reduce){.t-progress>.track>i{transition:none}.t-progress--unknown>.track>i{width:50%;animation:none}}
 /* Two numbers, one value (canvas v134, 03 Inputs) */
 .t-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .t-pair .t-stepper--field input{min-width:0}
