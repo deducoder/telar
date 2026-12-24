@@ -224,7 +224,7 @@ import Checkbox from "telar/components/Checkbox.svelte";
 
 Textos del producto: `label` (su nombre) y, si hacen falta, `detail` (una segunda línea), `help` y `error`.
 
-Una sola cosa que se acepta y se envía con un formulario; si se aplica al tocarla, es `Switch`, y para elegir varias opciones de una lista, `Choice`. Es una línea (`t-checkline`) con la casilla y su nombre, y toda la línea responde. `checked` se liga con `bind:checked`. La ayuda y el error salen debajo como en `Field`: el error, al salir de la casilla, al enviar su formulario o con `submitted`. Si el texto lleva enlaces va como contenido (`children`), y `label` es lo que oye un lector de pantalla. Con `disabled` se ve apagada y no responde. Acepta los atributos de `<input>`: con `name`, su formulario la envía mientras está marcada, también sin JavaScript.
+Una sola cosa que se acepta y se envía con un formulario; si se aplica al tocarla, es `Switch`, y para elegir varias opciones de una lista, `Choice`. Es una línea (`t-checkline`) con la casilla y su nombre, y toda la línea responde. `checked` se liga con `bind:checked`. La ayuda y el error salen debajo como en `Field`: el error, al salir de la casilla, al enviar su formulario o con `submitted`; se quita al marcarla. Si el texto lleva enlaces (`t-link t-link--inline`) va como contenido (`children`), y `label` es lo que oye un lector de pantalla. Con `disabled` se ve apagada y no responde. Acepta los atributos de `<input>`: con `name`, su formulario la envía mientras está marcada, también sin JavaScript.
 
 ### CodeBlock
 

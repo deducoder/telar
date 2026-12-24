@@ -27,7 +27,13 @@
 	/** The checkbox was left, or its form was sent. */
 	let left = $state(false);
 	const check = () => (left = true);
-	const wrong = $derived(left || submitted ? error : undefined);
+	/** It was marked after its error came out: what was missing is there, until the product says another error or its form is sent again. */
+	let fixed = $state(false);
+	$effect.pre(() => {
+		void error;
+		fixed = false;
+	});
+	const wrong = $derived((left || submitted) && !fixed ? error : undefined);
 
 	/** Leaving the checkbox says what is wrong, once nobody is pressing. */
 	let leaving: ReturnType<typeof onLeft> | undefined;
@@ -38,10 +44,13 @@
 	});
 	$effect(() =>
 		onForm(box, {
-			sent: check,
+			sent() {
+				check();
+				fixed = false;
+			},
 			reset() {
 				leaving?.forget();
-				left = false;
+				left = fixed = false;
 			}
 		})
 	);
@@ -61,6 +70,10 @@
 					bind:checked
 					aria-invalid={answer === 'error' ? 'true' : rest['aria-invalid']}
 					aria-describedby={[describedby, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
+					onchange={(event) => {
+						fixed = event.currentTarget.checked;
+						rest.onchange?.(event);
+					}}
 					onblur={(event) => {
 						leaving?.left();
 						rest.onblur?.(event);

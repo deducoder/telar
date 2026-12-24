@@ -102,4 +102,37 @@ describe('the help and the error of a Checkbox', () => {
 		flushSync();
 		expect(wrong()).toEqual(['true', error]);
 	});
+
+	it('takes its error away when it is marked, and says it again when the mark is taken off', () => {
+		const wrong = () => text(status().querySelector('.t-help--error'));
+		const state = draw({ error: 'Acepta los términos para seguir.', submitted: true });
+		expect(wrong()).toBe('Acepta los términos para seguir.');
+		line().click();
+		flushSync();
+		expect([state.checked, wrong(), box().getAttribute('aria-invalid')]).toEqual([true, undefined, null]);
+		line().click();
+		flushSync();
+		expect(wrong()).toBe('Acepta los términos para seguir.');
+	});
+
+	it('says the error that the product finds in a marked one, when it is another or its form is sent again', () => {
+		const wrong = () => text(status().querySelector('.t-help--error'));
+		const form = document.createElement('form');
+		form.addEventListener('submit', (event) => event.preventDefault());
+		document.body.append(form);
+		const state = draw({ error: 'Acepta los términos.', submitted: true }, form);
+		line().click();
+		flushSync();
+		expect(wrong()).toBeUndefined();
+		state.error = 'Los términos cambiaron.';
+		flushSync();
+		expect(wrong()).toBe('Los términos cambiaron.');
+		line().click();
+		line().click();
+		flushSync();
+		expect(wrong()).toBeUndefined();
+		form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+		flushSync();
+		expect(wrong()).toBe('Los términos cambiaron.');
+	});
 });

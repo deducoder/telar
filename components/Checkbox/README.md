@@ -13,14 +13,14 @@ Además acepta los atributos de `<input>`, menos `type`, `class`.
 | `checked` | `boolean` | `false` | enlazable |
 | `disabled` | `boolean` | `false` | |
 | `help` | `string` | | |
-| `error` | `string` | | sale al salir de la casilla o al enviar su formulario |
+| `error` | `string` | | sale al salir de la casilla o al enviar su formulario; se quita al marcarla y vuelve al desmarcarla |
 | `submitted` | `boolean` | `false` | |
 
 ## Snippets
 
 | Snippet | |
 |---|---|
-| `children` | el texto de la línea cuando lleva enlaces, en lugar de `label`, que es lo que oye un lector de pantalla |
+| `children` | el texto de la línea cuando lleva enlaces (`t-link t-link--inline`), en lugar de `label`, que es lo que oye un lector de pantalla |
 
 ## Internal pieces
 
@@ -33,5 +33,5 @@ Además acepta los atributos de `<input>`, menos `type`, `class`.
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Checkbox.svelte.test.ts` | su nombre, su segunda línea, el texto con enlaces, cuándo no se puede tocar, su ayuda y su error: cuándo sale y qué oye un lector de pantalla (jsdom) |
+| `tests/Checkbox.svelte.test.ts` | su nombre, su segunda línea, el texto con enlaces, cuándo no se puede tocar, su ayuda y su error: cuándo sale, cuándo se quita y qué oye un lector de pantalla (jsdom) |
 | `tests/Checkbox.browser.test.ts` | lo que su formulario envía, también sin JavaScript, un enlace que no la marca, y el lugar y el tono de su error |
