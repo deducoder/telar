@@ -46,6 +46,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: su círculo medía 18 de 24, y el de los otros, 20.
   - Después: los ocho miden 20 y se distinguen por lo de adentro.
   - Revisa: nada, si usas `Badge`. Si copiaste el trazo de uno de los tres, cópialo de nuevo.
+- `CodeDisplay`: su botón copia también donde el navegador no da el portapapeles.
+  - Antes: en una dirección que no es segura (sin https) o sin permiso, no copiaba y corría `oncopyerror`.
+  - Después: copia con la orden antigua del navegador, como `CodeBlock`; `oncopyerror` corre solo si tampoco así se pudo.
+  - Revisa: tus pruebas que hacen fallar `navigator.clipboard.writeText` para ver `oncopyerror`; ahora también tiene que fallar `document.execCommand`.
 - `HoldMenu`: Copiar enlace funciona también donde el navegador no da el portapapeles.
   - Antes: en una dirección que no es segura (sin https) o sin permiso, no copiaba y salía `copyFailedLabel`.
   - Después: copia con la orden antigua del navegador, como `CodeBlock`; `copyFailedLabel` sale solo si tampoco así se pudo.

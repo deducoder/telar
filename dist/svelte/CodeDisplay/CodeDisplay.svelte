@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import qrcode from 'qrcode-generator';
+	import { copyText } from '../shared/clipboard';
 	import StampCard from '../StampCard/StampCard.svelte';
 
 	interface Props {
@@ -51,15 +52,10 @@
 
 	const spoken = $derived([...value].join(' '));
 
-	async function copy(e: Event) {
+	async function copy(e: MouseEvent & { currentTarget: HTMLButtonElement }) {
 		e.stopPropagation();
-		try {
-			await navigator.clipboard.writeText(value);
-		} catch {
-			oncopyerror?.(value);
-			return;
-		}
-		oncopy?.(value);
+		const done = await copyText(value, e.currentTarget.parentElement ?? document.body);
+		(done ? oncopy : oncopyerror)?.(value);
 	}
 
 	function openFromKey(e: KeyboardEvent) {

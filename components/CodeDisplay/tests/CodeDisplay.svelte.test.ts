@@ -145,6 +145,27 @@ describe('CodeDisplay', () => {
 		expect(oncopyerror).toHaveBeenCalledWith('7F3K');
 	});
 
+	it('copies the code also when the browser does not give the clipboard, with the old command', async () => {
+		clipboard(async () => {
+			throw new Error('denied');
+		});
+		const taken: string[] = [];
+		Reflect.set(document, 'execCommand', (command: string) => {
+			if (command === 'copy') taken.push((document.activeElement as HTMLTextAreaElement).value);
+			return true;
+		});
+		const oncopy = vi.fn();
+		const oncopyerror = vi.fn();
+		render({ oncopy, oncopyerror });
+		q<HTMLButtonElement>('.t-code-v button').click();
+		await new Promise((r) => setTimeout(r));
+		Reflect.deleteProperty(document, 'execCommand');
+		expect(taken).toEqual(['7F3K']);
+		expect(oncopy).toHaveBeenCalledWith('7F3K');
+		expect(oncopyerror).not.toHaveBeenCalled();
+		expect(document.querySelector('textarea')).toBeNull();
+	});
+
 	it('has an accessible copy button', () => {
 		render();
 		const b = q<HTMLButtonElement>('.t-code-v button');
