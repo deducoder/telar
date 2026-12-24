@@ -95,6 +95,26 @@ describe('a change that breaks a product', () => {
 		expect(breaks(at('(a: string, b: number) => void'), at('(a: string) => void'))).toEqual([{ name: 'Sheet.action', kind: 'retyped' }]);
 	});
 
+	it('is not a required prop that turns optional, as a product that passes it still works', () => {
+		const at = (props: string) => after({ 'components/Sheet.svelte': component(props) });
+		expect(breaks(before, at('\t\taction?: string;\n\t\tsize?: "medium" | "full";'))).toEqual([]);
+		// Any type, not only one made of options: a number or one taken from another component
+		expect(breaks(at('\t\tcount: number;\n\t\ttabs: Bar[\'tabs\'];'), at('\t\tcount?: number;\n\t\ttabs?: Bar[\'tabs\'];'))).toEqual([]);
+		expect(breaks(at('\t\tcount: number;'), at('\t\tcount?: string;'))).toEqual([{ name: 'Sheet.count', kind: 'retyped' }]);
+	});
+
+	it('is an optional prop that turns required, as a product may not be passing it', () => {
+		const required = after({ 'components/Sheet.svelte': component('\t\taction: string;\n\t\tsize: "medium" | "full";') });
+		expect(breaks(before, required)).toEqual([{ name: 'Sheet.action', kind: 'retyped' }]);
+	});
+
+	it('is a prop that turns optional and takes less than before, or is gone', () => {
+		const narrower = after({ 'components/Sheet.svelte': component('\t\taction?: string;\n\t\tsize?: "medium";') });
+		expect(breaks(before, narrower)).toEqual([{ name: 'Sheet.size', kind: 'retyped' }]);
+		const gone = after({ 'components/Sheet.svelte': component('\t\taction?: string;') });
+		expect(breaks(before, gone)).toEqual([{ name: 'Sheet.size', kind: 'removed' }]);
+	});
+
 	it('is not an addition, nor a change to something internal', () => {
 		const added = after({
 			'styles/pieces.json': JSON.stringify({ 't-old': 'public', 't-kept': 'public', 't-new': 'public' }),

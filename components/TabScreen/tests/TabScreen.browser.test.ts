@@ -44,6 +44,22 @@ describe('TabScreen', () => {
 		}
 	}
 
+	for (const [name, props] of [
+		['a long list', { lines: '30' }],
+		['a summary bar', { lines: '30', summary: 'yes' }]
+	] as const) {
+		it(`draws with no tabs the same frame and the same room below as the classes alone, with ${name}`, async () => {
+			const classes = await frame({ ...props, bare: 'yes' }, 390);
+			const component = await frame({ ...props, bare: 'yes', component: 'yes' }, 390);
+			expect(component).toEqual(classes);
+			expect(component.end.bar).toBeNull();
+			const { last, summary, height } = component.end;
+			// The last element ends 24 above the summary bar, or 24 above the end of the screen with nothing fixed there
+			expect(summary ? summary[0] - (last![0] + last![3]) : 844 - (last![0] + last![3])).toBe(24);
+			expect(height).toBeGreaterThan(844);
+		});
+	}
+
 	it('puts the back arrow at the top left, the title 12 under it with its actions at the right, and keeps the tab bar at 390', async () => {
 		const page = await openFixture('TabScreenFixture', { ...phone, theme: behaviorThemes[0], props: { component: 'yes', back: 'yes' } });
 		try {
@@ -81,7 +97,8 @@ describe('TabScreen', () => {
 describe('the focus at the foot of a tab screen (TELAR-465)', () => {
 	for (const [name, props, over] of [
 		['the tab bar', { lines: '30', field: 'yes' }, '.t-tabbar-wrap'],
-		['a summary bar over the tabs', { lines: '30', field: 'yes', summary: 'yes' }, '.t-sumbar-wrap']
+		['a summary bar over the tabs', { lines: '30', field: 'yes', summary: 'yes' }, '.t-sumbar-wrap'],
+		['the summary bar of a screen with no tabs', { lines: '30', field: 'yes', summary: 'yes', bare: 'yes' }, '.t-sumbar-wrap']
 	] as const) {
 		for (const component of ['', 'yes']) {
 			it(`brings the field that takes the focus above ${name}, with its error line in view${component ? ' (component)' : ''}`, async () => {
