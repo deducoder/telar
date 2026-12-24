@@ -5,11 +5,13 @@
 
 	// `ends`: the check of the sheet sends to formaction, calls onsubmit, or there is no check and so no form.
 	// `section`: the sheet is a section over another one. `calls`: the product gives `onconfirm` too.
-	// `lines`: how much content goes between the fields and the lower zone.
-	const { theme = 'light', ends = 'formaction', section = '', calls = '', lines = '0', size = 'full' }: { theme?: string; lines?: string; size?: 'half' | 'full'; ends?: 'formaction' | 'onsubmit' | 'none'; section?: string; calls?: string } = $props();
+	// `lines`: how much content goes between the fields and the lower zone. `saving`: the sheet is busy, from the start when the
+	// check sends to formaction, and from the tap on the check when it calls onsubmit.
+	const { theme = 'light', ends = 'formaction', section = '', calls = '', saving = '', lines = '0', size = 'full' }: { theme?: string; lines?: string; size?: 'half' | 'full'; ends?: 'formaction' | 'onsubmit' | 'none'; section?: string; calls?: string; saving?: string } = $props();
 	let under = $state(true);
 	let open = $state(true);
 	let saved = $state(0);
+	const busy = $derived(!!saving && (ends === 'formaction' || saved > 0));
 	let called = $state(0);
 	let cancelled = $state(0);
 </script>
@@ -22,6 +24,7 @@
 		title="Editar sección"
 		closeLabel="Cerrar"
 		{size}
+		{busy}
 		doneLabel={ends === 'none' ? undefined : 'Guardar'}
 		formaction={ends === 'formaction' ? '/saved' : undefined}
 		formmethod="post"

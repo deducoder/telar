@@ -72,6 +72,47 @@ describe('a Dialog with formaction written in a sheet', () => {
 		}
 	}
 
+	for (const ends of ['formaction', 'onsubmit'] as const) {
+		for (const section of ['', 'yes']) {
+			it(`sends the confirmed answer while a ${section ? 'section' : 'sheet'} that ends with ${ends} saves, and its check still does not send`, async () => {
+				const { page, posts } = await open({ ends, section, saving: 'yes' });
+				try {
+					const saves: string[] = [];
+					await page.raw.route('**/saved', (route) => {
+						saves.push(route.request().method());
+						return route.fulfill({ status: 204 });
+					});
+					// Both fields are filled, so only the sheet stops the check, not the validation of the browser.
+					await page.raw.fill('#price', '20');
+					await page.raw.fill('#name', 'Uno');
+					const check = page.raw.locator('.t-sheet-head .t-iconbtn--primary');
+					const tryToSave = async () => {
+						await check.click({ force: true });
+						await page.raw.press('#name', 'Enter');
+						await page.raw.waitForTimeout(400);
+					};
+					// With onsubmit the first tap is the one that starts saving; with formaction the sheet is busy from the start.
+					if (ends === 'onsubmit') await check.click();
+					await expect.poll(() => check.getAttribute('aria-disabled')).toBe('true');
+					await tryToSave();
+					await ask(page);
+					const sent = page.raw.waitForRequest('**/sections/1/delete', { timeout: 5000 });
+					await page.raw.click(`${LAYER} .t-btn--destructive`);
+					await sent;
+					await page.raw.locator(LAYER).waitFor({ state: 'detached' });
+					await tryToSave();
+					await expect.poll(() => posts.length).toBe(1);
+					expect(posts[0]).toMatch(/^POST /);
+					expect(posts[0]).toContain('Uno');
+					expect(saves).toEqual([]);
+					expect(await page.raw.textContent('#saved')).toBe(ends === 'onsubmit' ? '1' : '0');
+				} finally {
+					await page.close();
+				}
+			});
+		}
+	}
+
 	it('sends there too from a sheet without a check, that has no form', async () => {
 		const { page, posts } = await open({ ends: 'none' });
 		try {
