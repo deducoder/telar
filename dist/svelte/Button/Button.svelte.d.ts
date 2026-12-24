@@ -9,6 +9,10 @@ interface Props extends Omit<HTMLButtonAttributes, 'class' | 'disabled' | 'child
     busy?: boolean;
     /** The verb in gerund ("Guardando") the label becomes while busy; without it the label stays. */
     busyLabel?: string;
+    /** It cannot be used: it does not answer, and the keyboard goes past it. A wait is `busy`, which keeps the focus. */
+    disabled?: boolean;
+    /** Why it cannot be used, under it while it is disabled. Only for a button at full width (`block`). */
+    disabledReason?: string;
     children: Snippet;
 }
 declare const Button: import("svelte").Component<Props, {}, "">;

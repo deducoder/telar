@@ -2,7 +2,7 @@
 
 Botón del sistema en sus variantes, con un estado de ocupado mientras la acción espera al servidor.
 
-Además acepta los atributos de `<button>`, menos `class`, `disabled`, `children`.
+Además acepta los atributos de `<button>`, menos `class`, `children`.
 
 ## Props
 
@@ -13,6 +13,8 @@ Además acepta los atributos de `<button>`, menos `class`, `disabled`, `children
 | `small` | `boolean` | `false` | |
 | `busy` | `boolean` | `false` | |
 | `busyLabel` | `string` | | |
+| `disabled` | `boolean` | `false` | no responde; mientras espera al servidor va `busy`, que conserva el foco |
+| `disabledReason` | `string` | | por qué no se puede usar, debajo del botón; solo con `block` y `disabled` |
 
 ## Snippets
 
@@ -28,4 +30,4 @@ Además acepta los atributos de `<button>`, menos `class`, `disabled`, `children
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Button.svelte.test.ts` | las clases de cada variante, sus atributos y el estado de ocupado (jsdom) |
+| `tests/Button.svelte.test.ts` | las clases de cada variante, sus atributos, el estado de ocupado y el deshabilitado con su razón (jsdom) |

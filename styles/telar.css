@@ -366,6 +366,8 @@ in bands; `--t-shift` its icon */
 .t-btn--text.t-btn--danger:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--text.t-btn--danger.is-active:where(:not(:disabled,.is-disabled)),.t-btn--text.t-btn--danger[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 16%,transparent)}
 .t-btn--danger:focus-visible,.t-btn--danger.is-focus{outline-color:var(--danger)}
 .t-btn--block{display:flex;width:100%;max-width:432px;margin-inline:auto}
+/* Why a button at full width cannot be used: centered under it and as wide as it */
+.t-btn-reason{display:flex;flex-direction:column;gap:8px;width:100%;max-width:432px;margin-inline:auto}
 /* Decision pair: two answers that weigh the same. Side by side in equal columns while each label with 16 on each side fits in
    half the row; when one does not, they stack at full width with the next step (the last one) on top. One answer takes the row. */
 .t-decide{display:flex;flex-wrap:wrap-reverse;gap:8px;padding-top:8px}
@@ -744,7 +746,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 }
 /* Delete at the end of a sheet: the last of its body, 24 under what is above it, with its reason centered under it */
 .t-sheet-delete{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}
-.t-sheet-delete>.t-help{text-align:center;justify-content:center}
+.t-btn-reason>.t-help,.t-sheet-delete>.t-help{text-align:center;justify-content:center}
 .t-sheet-head{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px}
 .t-sheet-head>div{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
 .t-sheet-head h4{margin:0;font:400 22px/28px var(--font-title)}

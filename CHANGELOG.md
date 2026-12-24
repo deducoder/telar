@@ -35,6 +35,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `telar-check` encuentra también un componente que se quita, donde se importa.
 - `Stepper` con `help`, `optional`, `error`, `checking` y `success`, que se ven como en `Field`. Su respuesta sale de inmediato.
 - `t-stepper is-error` y `t-stepper is-ok`: el borde de un `Stepper` con error y el de uno que ya se comprobó.
+- `Button` con `disabled`, y con `disabledReason` si va a todo el ancho (`block`): la razón se lee debajo del botón y un lector de pantalla la oye junto con él.
+- `t-btn-reason`: un botón a todo el ancho con su razón debajo.
 
 ### Changed
 

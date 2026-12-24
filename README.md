@@ -168,9 +168,11 @@ El tablero de escritorio: tres columnas (`t-board-col`) de al menos 280 que se r
 import Button from "telar/components/Button.svelte";
 ```
 
-Texto del producto: el `children` (la etiqueta) y `busyLabel`, el verbo en gerundio ("Guardando").
+Texto del producto: el `children` (la etiqueta), `busyLabel`, el verbo en gerundio ("Guardando"), y `disabledReason`.
 
 Pinta el mismo marcado que el uso solo con clases (`t-btn` más `t-btn--primary`, `secondary`, `destructive` o `text`, según `variant`, y `block`, `small`). Con `busy` la acción espera al servidor: desde ese instante ignora los toques y lleva `aria-disabled`, sin usar `disabled` para que siga enfocable. Si la espera pasa de 300 ms, y solo entonces, lleva `is-busy` con el `t-spin` antes de la etiqueta y `aria-busy`; la etiqueta pasa a `busyLabel` (sin ella se queda la normal, nunca el spinner solo). Una espera más corta nunca lo muestra. Al volver `busy` a `false`, por éxito o por error, regresa de inmediato a su verbo. Conserva relleno, color y alto del reposo: no se atenúa. El `t-spin` da una vuelta en `--motion-spin` (800 ms) y el esqueleto `t-skel` late en `--motion-pulse` (1600 ms); con menos movimiento los dos quedan quietos, porque nada se repite.
+
+Con `disabled` el botón queda a la mitad y no responde. A todo el ancho (`block`), `disabledReason` dice por qué: va centrada debajo del botón, a 8 y de su ancho (`t-btn-reason`), y un lector de pantalla la lee junto con él. Un botón que no va a todo el ancho no lleva razón, tampoco los de un par de decisiones: se ignora y en desarrollo la consola lo avisa.
 
 Un enlace con forma de botón o de botón de ícono (`a.t-btn`, `a.t-iconbtn`) solo muestra su presionado y, al mantenerlo, no abre el menú del navegador: ver [Held links](#held-links).
 

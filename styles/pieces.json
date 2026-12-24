@@ -34,6 +34,7 @@
 	"t-btn--small": "public",
 	"t-btn--text": "public",
 	"t-btn--tonal": "public",
+	"t-btn-reason": "public",
 	"t-card": "public",
 	"t-card--act": "public",
 	"t-card--anil": "public",

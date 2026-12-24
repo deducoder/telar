@@ -126,3 +126,43 @@ describe('Button busy', () => {
 		expect(button().textContent).toBe('Guardar');
 	});
 });
+
+describe('Button disabled', () => {
+	const why = () => document.querySelector('.t-help');
+
+	it('does not answer and is disabled for assistive technology, as the package says in its types', () => {
+		const onclick = vi.fn();
+		setup({ disabled: true, onclick });
+		button().click();
+		expect(onclick).not.toHaveBeenCalled();
+		expect(button().disabled).toBe(true);
+		const published = readFileSync(join(process.cwd(), 'dist/svelte/Button/Button.svelte.d.ts'), 'utf8');
+		expect(published).toMatch(/\bdisabled\?: boolean;/);
+	});
+
+	it('says why under it at full width, and a screen reader hears it with the button', () => {
+		const state = setup({ block: true, disabled: true, disabledReason: 'Tiene 3 elementos.', 'aria-describedby': 'other' });
+		expect(why()!.textContent).toBe('Tiene 3 elementos.');
+		expect(button().nextElementSibling).toBe(why());
+		expect(button().parentElement!.className).toBe('t-btn-reason');
+		expect(button().getAttribute('aria-describedby')).toBe(`other ${why()!.id}`);
+		expect(button().hasAttribute('disabledreason')).toBe(false);
+		state.disabled = false;
+		flushSync();
+		expect(why()).toBeNull();
+		expect(button().getAttribute('aria-describedby')).toBe('other');
+		expect(document.querySelector('.t-btn-reason')).toBeNull();
+	});
+
+	it('leaves out the reason of one that is not at full width, and warns of it while developing', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		try {
+			setup({ disabled: true, disabledReason: 'Tiene 3 elementos.' });
+			expect(why()).toBeNull();
+			expect(button().hasAttribute('aria-describedby')).toBe(false);
+			expect(warn.mock.calls).toEqual([['Button: `disabledReason` needs `block`; the reason of a button that is not at full width is not shown.']]);
+		} finally {
+			warn.mockRestore();
+		}
+	});
+});
