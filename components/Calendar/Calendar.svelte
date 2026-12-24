@@ -79,6 +79,9 @@
 	}
 	$effect(() => () => void stop());
 
+	/** The month, the year or the 20 years of what is shown. */
+	const pageIn = ({ view, at }: Seen) => (view === 'days' ? firstOfMonth(at) : view === 'months' ? yearOf(at) : pageOf(at));
+
 	/** Draws what was asked for. */
 	function settle() {
 		const inside = body?.contains(document.activeElement);
@@ -90,19 +93,24 @@
 
 	/**
 	 * Goes to another view as a sheet goes to a section: its title and its content leave together to one side, and the new ones come
-	 * from the other. `side` is 1 when it goes on and -1 when it goes back. Asked again on the way, it goes at once to the last one.
+	 * from the other. To another month, year or 20 years only the content moves, to the side of the arrow, and the title fades in its place.
+	 * `side` is 1 when it goes on and -1 when it goes back. Asked again on the way, it goes at once to the last one.
 	 */
 	function go(next: Seen, side: 1 | -1) {
 		const turns = next.view !== wanted.view;
+		const same = !turns && pageIn(next) === pageIn(wanted);
 		wanted = next;
-		if (!turns) return void (leaving || settle());
+		if (same) return void (leaving || settle());
 		const was = stop();
 		if (!body?.animate || !heading) return settle();
 		const [content, name] = [body, heading];
 		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 		const reach = parseFloat(token(content, '--move-reveal')) || 0;
+		const fades = calm || !turns;
 		const out = calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-reach * side}px)` }];
 		const come = calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateX(${reach * side}px)` }, { opacity: 1, transform: 'none' }];
+		const outName = fades ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-reach * side}px)` }];
+		const comeName = fades ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateX(${reach * side}px)` }, { opacity: 1, transform: 'none' }];
 		const mine = step;
 		const after = (then: () => void) =>
 			void Promise.all(moving.map((one) => one.finished)).then(
@@ -115,13 +123,13 @@
 			settle();
 			for (const one of gone) one.cancel();
 			const timing = { duration: milliseconds(token(content, '--motion-base')), easing: token(content, '--ease-out') };
-			moving = [content.animate(come, timing), name.animate(come, timing)];
+			moving = [content.animate(come, timing), name.animate(comeName, timing)];
 			after(() => (moving = []));
 		};
 		if (was) return arrive();
 		leaving = true;
 		const timing = { duration: milliseconds(token(content, '--motion-fast')), easing: token(content, '--ease-in'), fill: 'forwards' as const };
-		moving = [content.animate(out, timing), name.animate(out, timing)];
+		moving = [content.animate(out, timing), name.animate(outName, timing)];
 		after(arrive);
 	}
 

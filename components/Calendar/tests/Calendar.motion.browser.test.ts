@@ -32,10 +32,17 @@ const moves = async (page: FixturePage, count: number) => {
 	return page.raw.evaluate(() => (window as unknown as { __moves: Move[] }).__moves.splice(0));
 };
 const press = (page: FixturePage, text: string) => page.raw.locator('.t-cal-body button', { hasText: text }).click();
+/** How far and for how long a section of a sheet moves, read from the tokens of the page. */
+const tokens = async (page: FixturePage) => {
+	const [reach, fast, base] = await Promise.all(['--move-reveal', '--motion-fast', '--motion-base'].map((name) => page.variable('.telar', name)));
+	const time = (value: string) => parseFloat(value) * (value.trim().endsWith('ms') ? 1 : 1000);
+	return { reach: parseFloat(reach), fast: time(fast), base: time(base) };
+};
+type Tokens = Awaited<ReturnType<typeof tokens>>;
 /** What leaves and what comes, in `side`: 1 goes on and -1 goes back. */
-const both = (side: number, from: [string, number], to: [string, number]) => {
-	const out = { from: '1 none', to: `0 translateX(${-16 * side}px)`, duration: 150, title: from[0], cells: from[1] };
-	const come = { from: `0 translateX(${16 * side}px)`, to: '1 none', duration: 200, title: to[0], cells: to[1] };
+const both = ({ reach, fast, base }: Tokens, side: number, from: [string, number], to: [string, number]) => {
+	const out = { from: '1 none', to: `0 translateX(${-reach * side}px)`, duration: fast, title: from[0], cells: from[1] };
+	const come = { from: `0 translateX(${reach * side}px)`, to: '1 none', duration: base, title: to[0], cells: to[1] };
 	return [out, out, come, come].map((one, at) => ({ part: at % 2 ? 't-cal-name' : 't-cal-body', ...one }));
 };
 
@@ -43,20 +50,29 @@ describe('a Calendar that changes between days, years and months', () => {
 	it('takes its title and its content out to one side together, and brings the new ones from the other', async () => {
 		const page = await openFixture('CalendarFixture', { width: 1280, height: 800 });
 		try {
+			const set = await tokens(page);
+			expect(Object.values(set).every((one) => one > 0)).toBe(true);
 			await listen(page);
 			await page.raw.click('.t-cal-title');
 			const opened = await moves(page, 4);
-			expect(opened).toMatchObject(both(1, ['Diciembre 2026', 42], ['2020 – 2039', 20]));
+			expect(opened).toMatchObject(both(set, 1, ['Diciembre 2026', 42], ['2020 – 2039', 20]));
 			const [easeIn, easeOut] = [await page.variable('.telar', '--ease-in'), await page.variable('.telar', '--ease-out')];
 			expect(opened.map((one) => one.easing)).toEqual([easeIn, easeIn, easeOut, easeOut]);
 			await press(page, '2028');
-			expect(await moves(page, 4)).toMatchObject(both(1, ['2020 – 2039', 20], ['2028', 12]));
+			expect(await moves(page, 4)).toMatchObject(both(set, 1, ['2020 – 2039', 20], ['2028', 12]));
 			await press(page, 'Marzo');
-			expect(await moves(page, 4)).toMatchObject(both(-1, ['2028', 12], ['Marzo 2028', 42]));
+			expect(await moves(page, 4)).toMatchObject(both(set, -1, ['2028', 12], ['Marzo 2028', 42]));
 			await page.raw.click('.t-cal-title');
 			await moves(page, 4);
 			await page.raw.click('.t-cal-title');
-			expect(await moves(page, 4)).toMatchObject(both(-1, ['2020 – 2039', 20], ['Marzo 2028', 42]));
+			expect(await moves(page, 4)).toMatchObject(both(set, -1, ['2020 – 2039', 20], ['Marzo 2028', 42]));
+			// Closed from the months it goes back too, to the month it was at
+			await page.raw.click('.t-cal-title');
+			await moves(page, 4);
+			await press(page, '2031');
+			await moves(page, 4);
+			await page.raw.click('.t-cal-title');
+			expect(await moves(page, 4)).toMatchObject(both(set, -1, ['2031', 12], ['Marzo 2028', 42]));
 		} finally {
 			await page.close();
 		}
@@ -113,6 +129,58 @@ describe('a Calendar that changes between days, years and months', () => {
 				['0 still', '1 still', 120],
 				['0 still', '1 still', 120]
 			]);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a Calendar whose arrows are touched', () => {
+	it('slides only its content to the side of the arrow, and its title changes in its place', async () => {
+		const page = await openFixture('CalendarFixture', { width: 1280, height: 800 });
+		// Whole pixels: Safari leaves up to 1/64 of one from sharing the room of the head
+		const places = () => page.raw.evaluate(() => [...document.querySelectorAll('.t-cal-head > .t-iconbtn')].map((one) => Math.round(one.getBoundingClientRect().x)));
+		try {
+			await listen(page);
+			const before = await places();
+			const { reach, fast, base } = await tokens(page);
+			const slides = (side: number, from: string, to: string) =>
+				[
+					{ part: 't-cal-body', from: '1 none', to: `0 translateX(${-reach * side}px)`, duration: fast, title: from },
+					{ part: 't-cal-name', from: '1 still', to: '0 still', duration: fast, title: from },
+					{ part: 't-cal-body', from: `0 translateX(${reach * side}px)`, to: '1 none', duration: base, title: to },
+					{ part: 't-cal-name', from: '0 still', to: '1 still', duration: base, title: to }
+				];
+			await page.raw.click('[aria-label="Después"]');
+			expect(await moves(page, 4)).toMatchObject(slides(1, 'Diciembre 2026', 'Enero 2027'));
+			expect(await places()).toEqual(before);
+			await page.raw.click('[aria-label="Antes"]');
+			expect(await moves(page, 4)).toMatchObject(slides(-1, 'Enero 2027', 'Diciembre 2026'));
+			await page.raw.click('.t-cal-title');
+			await moves(page, 4);
+			await page.raw.click('[aria-label="Antes"]');
+			expect(await moves(page, 4)).toMatchObject(slides(-1, '2020 – 2039', '2000 – 2019'));
+			expect(await places()).toEqual(before);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('slides too when the keys go to another month, and keeps the focus on the day', async () => {
+		const page = await openFixture('CalendarFixture', { width: 1280, height: 800 });
+		const focused = () => page.raw.evaluate(() => (document.activeElement as HTMLElement).dataset.day);
+		try {
+			await page.raw.locator('[data-day="2026-12-05"]').focus();
+			await listen(page);
+			await page.raw.keyboard.press('ArrowRight');
+			expect(await focused()).toBe('2026-12-06');
+			expect(await page.raw.evaluate(() => (window as unknown as { __moves: Move[] }).__moves.length)).toBe(0);
+			// Pressed again before the month arrives: it goes on from the day it was going to
+			await page.raw.keyboard.press('PageDown');
+			await page.raw.keyboard.press('PageDown');
+			await page.raw.waitForTimeout(500);
+			expect(await focused()).toBe('2027-02-06');
+			expect((await moves(page, 4))[0]).toMatchObject({ part: 't-cal-body', to: `0 translateX(${-(await tokens(page)).reach}px)` });
 		} finally {
 			await page.close();
 		}
