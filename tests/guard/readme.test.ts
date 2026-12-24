@@ -208,7 +208,7 @@ describe('README says how to import each component and which texts the product p
 	it('says that what is read comes from the product, and names the only components that bring a text by default', () => {
 		expect(components).not.toMatch(/ningún componente trae texto propio/i);
 		expect(components).toContain('Lo que se lee llega del producto por una prop o un snippet');
-		expect(components).toContain('Solo ocho traen algún texto por omisión, en español, que el producto puede cambiar: `Choice` (`placeholder`, `count`, `doneLabel` y `closeLabel`), `CopyButton` (`copiedLabel` y `errorLabel`), `DatePicker` (`placeholder`, `refusedText`, `clearLabel`, `yearsLabel`, `prevLabel` y `nextLabel`), `Field` (`clearLabel`, `showLabel` y `hideLabel`), `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`), `Stepper` (`removeLabel`) y `Steps` (`statusLabels`, `heldLabel` y `countLabel`).');
+		expect(components).toContain('Solo nueve traen algún texto por omisión, en español, que el producto puede cambiar: `Choice` (`placeholder`, `count`, `doneLabel` y `closeLabel`), `CopyButton` (`copiedLabel` y `errorLabel`), `DatePicker` (`placeholder`, `refusedText`, `clearLabel`, `yearsLabel`, `prevLabel` y `nextLabel`), `Field` (`clearLabel`, `showLabel` y `hideLabel`), `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`), `Stepper` (`removeLabel`), `Steps` (`statusLabels`, `heldLabel` y `countLabel`) y `TimePicker` (`placeholder`, `clearLabel`, `hourLabel`, `minuteLabel` y lo que dice de una hora que no toma, que cambia con `invalidText`).');
 	});
 
 	it('explains the CodeBlock: its tabs, its syntax tokens, the copy of the chosen tab and the 2 s of "Copiado"', () => {
@@ -627,9 +627,9 @@ describe('README says each component page of the manual is one board of the canv
 	});
 
 	it('says there are also pages the canvas does not draw, listed apart', () => {
-		expect(text).toContain('Además hay dieciocho páginas que el canvas no dibuja aparte, Command palette, Copy button, Field, DatePicker, Figures, Badges, QR code, Menus and dialogs, Tab screen, Steps, Tabs, Progress, Meter, Pagination, Breadcrumbs, Choice, Checkbox y Switch (`offCanvas`, en el mismo archivo)');
+		expect(text).toContain('Además hay diecinueve páginas que el canvas no dibuja aparte, Command palette, Copy button, Field, DatePicker, TimePicker, Figures, Badges, QR code, Menus and dialogs, Tab screen, Steps, Tabs, Progress, Meter, Pagination, Breadcrumbs, Choice, Checkbox y Switch (`offCanvas`, en el mismo archivo)');
 		expect(text).not.toContain('sumar un tablero al canvas es sumarlo ahí');
-		expect(offCanvas.map((one) => one.board)).toEqual(['Command palette', 'Copy button', 'Field', 'DatePicker', 'Figures', 'Badges', 'QR code', 'Menus and dialogs', 'Tab screen', 'Steps', 'Tabs', 'Progress', 'Meter', 'Pagination', 'Breadcrumbs', 'Choice', 'Checkbox', 'Switch']);
+		expect(offCanvas.map((one) => one.board)).toEqual(['Command palette', 'Copy button', 'Field', 'DatePicker', 'TimePicker', 'Figures', 'Badges', 'QR code', 'Menus and dialogs', 'Tab screen', 'Steps', 'Tabs', 'Progress', 'Meter', 'Pagination', 'Breadcrumbs', 'Choice', 'Checkbox', 'Switch']);
 	});
 
 	it('says each example has its code block, with the Svelte of its file and the HTML from what it draws', () => {
