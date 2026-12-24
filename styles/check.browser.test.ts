@@ -73,4 +73,30 @@ for (const theme of behaviorThemes) {
 			}
 		});
 	});
+
+	describe(`the line of a check with its text (${theme})`, () => {
+		it('says more in a second line of 13 by 18 in gray, under its name and from the same left edge', async () => {
+			const page = await openFixture('CheckLineFixture', { theme });
+			try {
+				const color = await colors(page);
+				expect(await page.style('#two small', ['display', 'fontSize', 'lineHeight', 'color'])).toEqual({ display: 'block', fontSize: '13px', lineHeight: '18px', color: color['text-muted'] });
+				const [name, more] = [await page.rect('#two > span'), await page.rect('#two small')];
+				expect(more.left).toBe(name.left);
+				expect(more.top - name.top).toBe(34);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('is gray and has no hand when it cannot be touched', async () => {
+			const page = await openFixture('CheckLineFixture', { theme });
+			try {
+				const color = await colors(page);
+				expect(await page.style('#off', ['color', 'cursor'])).toEqual({ color: color['text-muted'], cursor: 'default' });
+				expect(await page.style('#one', ['color', 'cursor'])).toEqual({ color: color.text, cursor: 'pointer' });
+			} finally {
+				await page.close();
+			}
+		});
+	});
 }

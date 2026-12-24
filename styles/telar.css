@@ -1180,6 +1180,8 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-checkline{display:flex;align-items:flex-start;gap:12px;min-height:44px;font:400 16px/24px var(--font-text);color:var(--text);cursor:pointer}
 .t-checkline>.t-check{flex:none;margin-top:12px}
 .t-checkline>span{padding:10px 0}
+.t-checkline small{display:block;font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-checkline.is-off{color:var(--text-muted);cursor:default}
 .t-legal{display:flex;flex-direction:column;gap:24px}
 .t-legal h3{margin:0 0 4px;font:400 20px/28px var(--font-title);color:var(--text)}
 .t-legal p{margin:0;font:400 15px/24px var(--font-text);color:var(--text)}
