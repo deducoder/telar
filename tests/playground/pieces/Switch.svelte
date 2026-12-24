@@ -2,7 +2,7 @@
 	export const piece = {
 		title: 'Switch',
 		board: '02 Selection',
-		states: ['Off', 'On', 'Off focus', 'Off hover', 'On hover', 'Off disabled', 'On disabled', 'In a row'],
+		states: ['Off', 'On', 'Off focus', 'Off hover', 'On hover', 'Off disabled', 'On disabled', 'In a row', 'In a group'],
 		checks: {
 			'Off': 'input.t-switch:not(:checked):not(:disabled)',
 			'On': 'input.t-switch:checked:not(:disabled)',
@@ -11,13 +11,15 @@
 			'On hover': 'input.t-switch.is-hover:checked',
 			'Off disabled': 'input.t-switch:disabled:not(:checked)',
 			'On disabled': 'input.t-switch:disabled:checked',
-			'In a row': 'label.t-line input.t-switch'
+			'In a row': 'label.t-line input.t-switch',
+			'In a group': '.t-group > .t-line:has(small) + .t-line + .t-line.is-off:has(small) > .t-switch:disabled'
 		}
 	};
 </script>
 
 <script lang="ts">
 	import State from '../State.svelte';
+	import Switch from '../../../components/Switch/Switch.svelte';
 </script>
 
 <State name="Off"><input type="checkbox" role="switch" class="t-switch" aria-label="Off" /></State>
@@ -33,5 +35,12 @@
 			<span>Recibir solicitudes<small>Si las pausas, nadie puede enviar nuevas.</small></span>
 			<input type="checkbox" role="switch" class="t-switch" checked />
 		</label>
+	</div>
+</State>
+<State name="In a group">
+	<div class="t-group">
+		<Switch label="Recibir avisos" detail="Por correo, una vez al día." checked />
+		<Switch label="Perfil visible" />
+		<Switch label="Cobrar en línea" detail="Primero agrega una cuenta." disabled />
 	</div>
 </State>
