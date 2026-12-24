@@ -1,0 +1,20 @@
+# Figures
+
+Unas cuantas cifras, cada una con su nombre, acomodadas por el ancho de su lugar.
+
+## Props
+
+| Prop | Tipo | Por omisión | |
+|---|---|---|---|
+| `items` | `Figure[]` | obligatorio | cada una con su nombre (`label`) y su valor (`value`), que se muestra como lo escribe el producto |
+| `label` | `string` | | de qué son las cifras, para un lector de pantalla |
+
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+
+## Tests
+
+| Archivo | Qué prueba |
+|---|---|
+| `tests/Figures.svelte.test.ts` | cada cifra con su nombre y su valor, y el nombre del grupo (jsdom) |
