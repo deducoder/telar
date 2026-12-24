@@ -135,6 +135,25 @@ describe('DatePicker on a tablet and a computer', () => {
 	});
 });
 
+describe('a DatePicker narrower than its day', () => {
+	it('shows it in one line that ends in «…» where the text of a field does', async () => {
+		const page = await openFixture('DatePickerFixture', { width: 1280, height: 800, props: { wide: '160' } });
+		try {
+			const read = await page.raw.evaluate(() => {
+				const field = document.querySelector('button#day')!;
+				const text = field.querySelector('span')!;
+				const { right, height } = field.getBoundingClientRect();
+				const { overflowX, textOverflow } = getComputedStyle(text);
+				return { height, cut: text.scrollWidth > text.clientWidth, room: Math.round(right - text.getBoundingClientRect().right), line: text.clientHeight, overflowX, textOverflow, ofField: getComputedStyle(field).textOverflow };
+			});
+			// 1 of its border and 16 of its padding, as in t-input
+			expect(read).toEqual({ height: 52, cut: true, room: 17, line: 24, overflowX: 'hidden', textOverflow: 'ellipsis', ofField: 'clip' });
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('a press inside the calendar of a DatePicker', () => {
 	// Safari gives the focus to no button that is pressed: it goes to what holds it, or to the page, as here between two buttons
 	it('that lands on no button keeps it open, and Escape still closes it', async () => {

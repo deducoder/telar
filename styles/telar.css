@@ -1600,7 +1600,9 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-menu-wrap--center{left:50%;right:auto;transform:translateX(-50%)}
 
 /* A field that opens a calendar: a button that says its day, over the field of the browser that its form sends */
-.t-date{cursor:pointer;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-date{cursor:pointer;text-align:left}
+/* A day longer than its field ends in «…» where the text of an input is cut, inside its padding: nobody typed it, so a letter cut in half reads as an error */
+.t-date>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t-date.is-empty{color:var(--text-muted)}
 .t-date[aria-expanded="true"]:not(.is-error){border-color:var(--accent)}
 .t-date:disabled{cursor:default}
