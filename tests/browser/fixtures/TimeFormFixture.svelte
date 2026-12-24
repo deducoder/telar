@@ -1,7 +1,7 @@
 <script lang="ts">
 	import TimePicker from '../../../components/TimePicker/TimePicker.svelte';
 
-	let { theme = 'light', value = '10:30', min, max, step = '15', required = 'false' }: { theme?: string; value?: string; min?: string; max?: string; step?: string; required?: string } = $props();
+	let { theme = 'light', value = '10:30', min, max, step = '15', cycle = '24', required = 'false' }: { theme?: string; value?: string; min?: string; max?: string; step?: string; cycle?: string; required?: string } = $props();
 	// svelte-ignore state_referenced_locally
 	let time = $state<string | null>(value || null);
 	/** What the form was sent with, each time. */
@@ -16,7 +16,7 @@
 			sent.push(String(new FormData(event.currentTarget).get('time')));
 		}}
 	>
-		<TimePicker id="time" label="Hora de entrega" name="time" {min} {max} step={Number(step) as 15} required={required === 'true'} bind:value={time} />
+		<TimePicker id="time" label="Hora de entrega" name="time" {min} {max} step={Number(step) as 15} hourCycle={Number(cycle) as 12 | 24} required={required === 'true'} bind:value={time} />
 		<button id="send">Enviar</button>
 	</form>
 	<output id="value">{time}</output>

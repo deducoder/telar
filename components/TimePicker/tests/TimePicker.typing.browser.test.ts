@@ -54,6 +54,22 @@ describe('a time that is typed', () => {
 		}
 	});
 
+	it.each([
+		['24', '1015', '08:30', '10:15'],
+		['12', '520p', '08:30', '5 pm:20'],
+		['12', '5:20 pm', '08:30', '5 pm:20']
+	])('is shown by the open panel in %s hours, also without its colon: "%s"', async (cycle, typed, before, seen) => {
+		const page = await openFixture('TimePickerFixture', { width: 1280, height: 800, props: { cycle, value: before } });
+		try {
+			await page.raw.click(field);
+			await shown(page);
+			await page.raw.keyboard.type(typed);
+			expect(await chosen(page)).toBe(seen);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('is shown by the open panel as it is typed, and the arrow goes on from there', async () => {
 		const page = await openFixture('TimePickerFixture', { width: 1280, height: 800 });
 		try {
@@ -202,6 +218,27 @@ describe('a time that the field does not take', () => {
 			await page.close();
 		}
 	});
+	it('sends HH:MM in 12 hours too, typed or chosen with the columns', async () => {
+		const page = await openFixture('TimeFormFixture', { width: 1280, height: 800, props: { cycle: '12' } });
+		try {
+			await page.raw.waitForSelector(field);
+			await write(page, '5:15 pm');
+			await page.raw.click('#send');
+			expect([await sent(page), await text(page)]).toEqual(['17:15', '5:15 pm']);
+			await page.raw.click(field);
+			await shown(page);
+			await chosen(page);
+			const next = await middle(page, hour, 1);
+			await page.raw.mouse.click(next.x, next.y);
+			expect(await chosen(page)).toBe('6 pm:15');
+			await page.raw.keyboard.press('Escape');
+			await page.raw.click('#send');
+			expect([await sent(page), await text(page)]).toEqual(['17:15 18:15', '6:15 pm']);
+		} finally {
+			await page.close();
+		}
+	});
+
 	/** Sends the form as a product does by itself: no button takes the focus from the field. */
 	const send = (page: FixturePage) =>
 		page.raw.evaluate(() => new Promise<void>((done) => setTimeout(() => (document.querySelector('form')!.requestSubmit(), setTimeout(done)))));
