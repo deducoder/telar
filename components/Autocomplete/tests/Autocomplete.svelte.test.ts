@@ -396,3 +396,77 @@ describe('the button that empties an Autocomplete', () => {
 		expect(eraser()).toBeNull();
 	});
 });
+
+describe('an Autocomplete whose options come from a server', () => {
+	/** The options of a product that looks for them, which come when it says. */
+	function search(props: Record<string, unknown> = {}) {
+		const asked: string[] = [];
+		const state = draw({ options: cities.slice(0, 2), searching: undefined, valueLabel: undefined, onsearch: (text: string) => asked.push(text), ...props });
+		return { state, asked };
+	}
+	const give = (state: Record<string, unknown>, labels: string[], searching?: string) => {
+		state.options = labels.map((label) => ({ value: label, label }));
+		state.searching = searching;
+		flushSync();
+	};
+
+	it('tells the product each text, once, and nothing before a person types', () => {
+		const { asked } = search();
+		press();
+		expect(asked).toEqual([]);
+		type('s');
+		type('sa');
+		type('sa ');
+		key('ArrowDown');
+		expect(asked).toEqual(['s', 'sa']);
+	});
+
+	it('shows what the product gives as it is, also what does not have the text', () => {
+		const { state } = search();
+		type('df');
+		give(state, ['Ciudad de México', 'Durango']);
+		expect(names()).toEqual(['Ciudad de México', 'Durango']);
+		key('Enter');
+		expect([state.value, input().value]).toEqual(['Ciudad de México', 'Ciudad de México']);
+	});
+
+	it('says that the product is looking while there is nothing to show, and that there is none only after', () => {
+		const { state } = search();
+		type('xyz');
+		give(state, [], 'Buscando ciudades…');
+		expect([names(), none(), heard()]).toEqual([[], 'Buscando ciudades…', 'Buscando ciudades…']);
+		give(state, []);
+		expect([none(), heard()]).toEqual(['No hay ciudades con «xyz».', 'No hay ciudades con «xyz».']);
+	});
+
+	it('keeps showing the options of before while the product looks, and Enter chooses none of them on its own', () => {
+		const { state } = search();
+		type('san');
+		give(state, ['Campeche', 'Comitán'], 'Buscando ciudades…');
+		expect([names(), active()]).toEqual([['Campeche', 'Comitán'], undefined]);
+		key('Enter');
+		expect([state.value, isOpen()]).toEqual([null, true]);
+		give(state, ['San Juan Chamula']);
+		expect(active()).toBe('San Juan Chamula');
+	});
+
+	it('keeps the name of what is chosen when a search leaves it out, and takes it from the product when it was never there', () => {
+		const { state } = search({ value: 'far', valueLabel: 'Tuxtla Gutiérrez' });
+		expect(input().value).toBe('Tuxtla Gutiérrez');
+		type('com');
+		give(state, ['Comitán']);
+		pick('Comitán');
+		give(state, ['Campeche']);
+		expect(input().value).toBe('Comitán');
+	});
+
+	it('asks for everything again when the field is pressed after a search that was left', () => {
+		const { asked } = search();
+		type('san');
+		input().blur();
+		flushSync();
+		expect(asked).toEqual(['san']);
+		press();
+		expect(asked).toEqual(['san', '']);
+	});
+});

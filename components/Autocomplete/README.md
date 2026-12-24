@@ -14,6 +14,14 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class` y `lis
 | `emptyLabel` | `(text: string) => string` | obligatorio | lo que dice la lista cuando ninguna opción tiene lo escrito, que recibe |
 | `countLabel` | `(count: number) => string` | obligatorio | cuántas opciones hay, para un lector de pantalla: `4 ciudades` |
 | `clearLabel` | `string` | obligatorio | el nombre del botón que deja el campo vacío |
+| `searching` | `string` | | lo que dice la lista mientras el producto busca y todavía no hay nada que mostrar |
+| `valueLabel` | `string` | | el nombre de lo elegido, cuando no está en `options` |
+
+## Events
+
+| Evento | Firma | |
+|---|---|---|
+| `onsearch` | `(text: string) => void` | recibe lo escrito en cada cambio, y vacío cuando se quiere ver todo; con él, la lista muestra `options` tal como llegan |
 
 ## Internal pieces
 

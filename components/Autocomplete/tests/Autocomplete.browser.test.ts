@@ -236,6 +236,45 @@ describe('leaving an Autocomplete with something typed', () => {
 	});
 });
 
+describe('an Autocomplete whose options come from a server', () => {
+	const give = (page: FixturePage, labels: string[], looking?: string) => page.raw.evaluate(([labels, looking]) => (window as unknown as { give: (labels: string[], looking?: string) => void }).give(labels as string[], looking as string | undefined), [labels, looking] as const);
+	const options = (page: FixturePage) => page.raw.locator('.t-menu-wrap:not(.is-closed) [role="option"]').allTextContents();
+	const said = (page: FixturePage) => page.raw.locator('.t-menu-wrap:not(.is-closed) .t-autocomplete-none').allTextContents();
+
+	it('says that the product is looking, then shows what it found, and says that there is none only when it says so', async () => {
+		const page = await openFixture('AutocompleteSearchFixture', { width: 390, height: 844, touch: true });
+		try {
+			await page.raw.tap(field);
+			await page.raw.keyboard.type('gua');
+			await give(page, [], 'Buscando ciudades…');
+			await shown(page);
+			expect([await options(page), await said(page)]).toEqual([[], ['Buscando ciudades…']]);
+			expect(await page.raw.locator('.t-autocomplete-none').isVisible()).toBe(true);
+			await give(page, ['Guadalajara', 'Guanajuato']);
+			await shown(page);
+			expect([await options(page), await said(page)]).toEqual([['Guadalajara', 'Guanajuato'], []]);
+			await give(page, []);
+			expect(await said(page)).toEqual(['No hay ciudades con «gua».']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('shows the last options it is given, also when they are the late answer to a text of before: leaving it out is of the product', async () => {
+		const page = await openFixture('AutocompleteSearchFixture', { width: 390, height: 844, touch: true });
+		try {
+			await page.raw.tap(field);
+			await page.raw.keyboard.type('gu');
+			expect(await page.raw.evaluate(() => (window as unknown as { asked: string[] }).asked)).toEqual(['g', 'gu']);
+			await give(page, ['Guadalajara']);
+			await give(page, ['Zitácuaro', 'Guadalajara']);
+			expect(await options(page)).toEqual(['Zitácuaro', 'Guadalajara']);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('the button that empties an Autocomplete', () => {
 	it('measures 44, keeps the focus in the field with a tap and shows the whole list', async () => {
 		const page = await openFixture('AutocompleteFixture', { width: 320, height: 568, touch: true, props: { value: 'San Cristóbal de las Casas' } });

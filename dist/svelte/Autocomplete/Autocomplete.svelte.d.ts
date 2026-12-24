@@ -17,6 +17,12 @@ interface Props extends Omit<HTMLInputAttributes, 'value' | 'type' | 'class' | '
     countLabel: (count: number) => string;
     /** The name of the button that leaves the field empty. */
     clearLabel: string;
+    /** Hears what is typed, for options that come from a server: the list then shows the `options` it is given, as they are. */
+    onsearch?: (text: string) => void;
+    /** What the list says while the product looks and there is nothing to show yet: `Buscando ciudades…`. */
+    searching?: string;
+    /** The name of what is chosen, when it is not among the `options`. */
+    valueLabel?: string;
 }
 declare const Autocomplete: import("svelte").Component<Props, {}, "value">;
 type Autocomplete = ReturnType<typeof Autocomplete>;

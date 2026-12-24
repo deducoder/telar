@@ -24,9 +24,15 @@
 		countLabel: (count: number) => string;
 		/** The name of the button that leaves the field empty. */
 		clearLabel: string;
+		/** Hears what is typed, for options that come from a server: the list then shows the `options` it is given, as they are. */
+		onsearch?: (text: string) => void;
+		/** What the list says while the product looks and there is nothing to show yet: `Buscando ciudades…`. */
+		searching?: string;
+		/** The name of what is chosen, when it is not among the `options`. */
+		valueLabel?: string;
 	}
 
-	let { options, value = $bindable(), label, emptyLabel, countLabel, clearLabel, ...rest }: Props = $props();
+	let { options, value = $bindable(), label, emptyLabel, countLabel, clearLabel, onsearch, searching, valueLabel, ...rest }: Props = $props();
 
 	const SEARCH =
 		'M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z';
@@ -46,27 +52,31 @@
 		const now = options.find((one) => one.value === value);
 		if (now) kept = now;
 	});
-	const name = $derived(options.find((one) => one.value === value)?.label ?? (kept?.value === value ? kept?.label : undefined) ?? '');
+	const name = $derived(options.find((one) => one.value === value)?.label ?? (kept?.value === value ? kept?.label : undefined) ?? (value == null ? undefined : valueLabel) ?? '');
 
 	/** What is being typed, which is not a choice yet. */
 	let written = $state<string>();
 	const query = $derived(written?.trim() ?? '');
 
 	/** What the list shows. */
-	const matching = $derived(options.filter((one) => fold(one.label).includes(fold(query))));
+	const matching = $derived(onsearch ? options : options.filter((one) => fold(one.label).includes(fold(query))));
 	/** A list that leaves goes as it was: what is chosen or taken back does not change it on its way. */
 	let gone = $state.raw<{ found: Option[]; query: string }>();
 	const found = $derived(gone ? gone.found : matching);
 	const sought = $derived(gone ? gone.query : query);
-	const says = $derived(found.length ? undefined : emptyLabel(sought));
-	const something = $derived(found.length > 0 || !!sought);
+	/** What it says in the place of the options. A product that is still looking has not said that there are none. */
+	const says = $derived(found.length ? undefined : (searching ?? emptyLabel(sought)));
+	/** With nothing to choose and nothing typed there is nothing to show. */
+	const something = $derived(found.length > 0 || !!sought || !!searching);
 
 	/** The option Enter would choose: the one the arrows or a mouse went to or, until then, the first one that has what was typed. */
 	let pointed = $state<string>();
 	const active = $derived.by(() => {
 		const at = found.findIndex((one) => one.value === pointed);
 		if (at >= 0) return at;
-		return sought ? Math.min(found.length, 1) - 1 : found.findIndex((one) => one.value === value && written === undefined);
+		// While the product looks, what the list has is of another text: Enter would choose what nobody asked for
+		if (sought) return found.length && !searching ? 0 : -1;
+		return found.findIndex((one) => one.value === value && written === undefined);
 	});
 
 	let open = $state(false);
@@ -98,6 +108,7 @@
 
 	function show() {
 		if (open || rest.readonly || !input || input.matches(':disabled')) return;
+		ask(query);
 		gone = undefined;
 		pointed = undefined;
 		if (!something) return;
@@ -178,11 +189,20 @@
 		pointed = undefined;
 		take(undefined);
 		input?.focus();
+		ask('');
 		show();
 	}
 
 	/** Pressing the button does not take the focus from what is typed, also in Safari, where a button takes none and the field would lose it. */
 	const stay = (event: MouseEvent) => event.preventDefault();
+
+	/** What the product was last asked for: it starts with what it gives for nothing typed. */
+	let asked = '';
+	function ask(text: string) {
+		if (!onsearch || text === asked) return;
+		asked = text;
+		onsearch(text);
+	}
 
 	const focused = () => !!input && (input.getRootNode() as Document | ShadowRoot).activeElement === input;
 
@@ -191,6 +211,7 @@
 		pointed = undefined;
 		// The browser can write on its own, as when it fills a form: nobody is choosing
 		if (!focused()) return settle();
+		ask(query);
 		show();
 		if (list) list.scrollTop = 0;
 	}

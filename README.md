@@ -482,6 +482,8 @@ Con el teclado, las flechas pasan de una opción a otra y Enter elige la que est
 
 Lo escrito que no es una opción no se queda: al salir, el campo vuelve a lo elegido. Si es el nombre completo de una sola, la elige. Si se borra todo, `value` queda en `null`.
 
+Con `onsearch`, las opciones llegan de un servidor: la pieza avisa lo que se escribe en cada cambio y muestra `options` tal como llegan, sin filtrarlas. El producto decide cuánto esperar entre una búsqueda y otra, y descarta la respuesta que llega tarde para un texto anterior: la lista muestra lo último que recibe. `searching` es lo que dice la lista mientras busca y todavía no hay nada que mostrar, y `valueLabel`, el nombre de lo elegido cuando no está en `options`.
+
 ### Calendar
 
 ```js
