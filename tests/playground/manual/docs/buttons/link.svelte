@@ -8,11 +8,11 @@
 		<span class="t-help">Standalone hover · aparece la línea</span>
 	</div>
 	<div style="display:flex;flex-direction:column;gap:8px;min-width:0">
-		<p style="margin:0;font:400 16px/24px var(--font-title);color:var(--text)">Lee los <a class="t-link t-link--inline" href="#">términos de uso</a> antes de seguir.</p>
+		<p style="margin:0;font:400 16px/24px var(--font-text);color:var(--text)">Lee los <a class="t-link t-link--inline" href="#">términos de uso</a> antes de seguir.</p>
 		<span class="t-help">In a paragraph · texto, línea al 40 %</span>
 	</div>
 	<div style="display:flex;flex-direction:column;gap:8px;min-width:0">
-		<p style="margin:0;font:400 16px/24px var(--font-title);color:var(--text)">Lee los <a class="t-link t-link--inline is-hover" href="#">términos de uso</a> antes de seguir.</p>
+		<p style="margin:0;font:400 16px/24px var(--font-text);color:var(--text)">Lee los <a class="t-link t-link--inline is-hover" href="#">términos de uso</a> antes de seguir.</p>
 		<span class="t-help">In a paragraph hover · toma el acento</span>
 	</div>
 </div>

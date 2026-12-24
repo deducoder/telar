@@ -23,22 +23,21 @@
 await page.waitForTimeout(400);
 await page.locator('.t-sheet-head button[type="submit"]').click();
 await expect(page.locator('.t-sheet')).toHaveCount(0);
-await expect(page.locator('.t-fab.is-collapsed')).toBeVisible();`;
+await expect(page.locator('.t-tabbar a[aria-current="page"]')).toHaveText('Inicio');`;
 
-	const after = `import { fab, sheet } from 'telar/testing';
+	const after = `import { sheet, tabBar } from 'telar/testing';
 
 await page.getByRole('button', { name: 'Editar' }).click();
 const edit = sheet(page, 'Editar');
 await edit.opened();
 await edit.done();
 await edit.closed();
-const add = fab(page, 'Agregar');
-await add.folded();`;
+const tabs = tabBar(page, 'Secciones');
+expect(await tabs.current()).toBe('Inicio');`;
 
 	// What a test reads of a piece and the helper that says it; the test of this page fails when a helper of `telar/testing` has no row
 	const moves = [
 		['sheet', 'La hoja: que se abrió y dejó de moverse, su botón de cerrar, su check y que ya se fue.', 'sheet(page, title).opened(), close(), done(), closed()'],
-		['fab', 'El botón flotante: si está plegado o extendido.', 'fab(page, label).isFolded(), folded(), unfolded()'],
 		['toast', 'El toast: que se ve, su texto, su acción y que se fue.', 'toast(page).shown(), text(), action(), gone()'],
 		['menu', 'El menú: abrirlo, tocar una opción y que cerró.', 'menu(page, trigger).open(), choose(label), closed()'],
 		['actionSheet', 'La hoja de acciones, en el teléfono y desde 1024 px.', 'actionSheet(page, trigger).choose(label), closed()'],

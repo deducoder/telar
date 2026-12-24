@@ -39,7 +39,9 @@ describe('TabScreen', () => {
 	it('puts create in the header, at the right of the title, and never a floating button', () => {
 		setup({ actions: html('<button class="t-iconbtn" aria-label="Crear"></button>') });
 		expect(screen().querySelector('.t-pagehead > h1 + [aria-label="Crear"]')).not.toBeNull();
-		expect(screen().querySelectorAll('.t-fab, .t-fab-wrap').length).toBe(0);
+		// Nothing floats over the list: the screen is its content and its tab bar, and the body its header and what it was given
+		expect([...screen().children].map((child) => child.className)).toEqual(['t-screen-body', 't-tabbar-wrap']);
+		expect([...screen().querySelector('.t-screen-body')!.children].map((child) => child.id || child.tagName)).toEqual(['HEADER', 'content']);
 	});
 
 	it('puts the summary bar as a child of the screen, between the body and the tab bar, only when it is given', () => {
@@ -63,5 +65,18 @@ describe('TabScreen', () => {
 		setup();
 		expect(screen().querySelector('a.t-iconbtn, .t-pagehead > .t-pagehead')).toBeNull();
 		expect(screen().querySelector('.t-screen-body > header')!.className).toBe('t-pagehead t-pagehead--tab');
+	});
+
+	it('draws its header and its content and no tab bar with no tabs, current nor label', () => {
+		setup({ tabs: undefined, current: undefined, label: undefined });
+		expect(Array.from(screen().children).map((child) => child.className)).toEqual(['t-screen-body']);
+		expect(screen().querySelector('.t-screen-body > header.t-pagehead--tab > h1')!.textContent).toBe('Elementos');
+		expect(screen().querySelector('.t-screen-body > #content')).not.toBeNull();
+		expect(screen().querySelector('nav')).toBeNull();
+	});
+
+	it('draws no tab bar with an empty list of tabs, and keeps the summary bar', () => {
+		setup({ tabs: [], summary: html('<div class="t-sumbar-wrap"></div>') });
+		expect(Array.from(screen().children).map((child) => child.className)).toEqual(['t-screen-body', 't-sumbar-wrap']);
 	});
 });

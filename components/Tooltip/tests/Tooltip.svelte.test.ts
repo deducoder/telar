@@ -167,4 +167,48 @@ describe('Tooltip', () => {
 		expect(tip().style.bottom).toBe('auto');
 		expect(tip().style.top).toBe('calc(100% + 8px)');
 	});
+
+	it('calls the pointer and focus handlers of the product and still shows and hides', () => {
+		const heard: string[] = [];
+		const hear = (event: Event) => {
+			flushSync();
+			heard.push(`${event.type} ${shown()}`);
+		};
+		setup({ onpointerenter: hear, onpointerleave: hear, onfocus: hear, onblur: hear });
+		pointer('pointerenter', button());
+		vi.advanceTimersByTime(500);
+		flushSync();
+		expect(shown()).toBe(true);
+		pointer('pointerleave', button());
+		vi.advanceTimersByTime(100);
+		flushSync();
+		expect(shown()).toBe(false);
+		button().focus();
+		flushSync();
+		button().blur();
+		flushSync();
+		// The piece goes first: the product already finds the tooltip shown on focus and hidden on blur
+		expect(heard).toEqual(['pointerenter false', 'pointerleave true', 'focus true', 'blur false']);
+	});
+
+	it('calls the touch handlers of the product and still shows and hides', () => {
+		const onpointerdown = vi.fn();
+		const onpointerup = vi.fn();
+		const onpointercancel = vi.fn();
+		setup({ onpointerdown, onpointerup, onpointercancel });
+		for (const release of ['pointerup', 'pointercancel']) {
+			pointer('pointerdown', button(), 'touch');
+			vi.advanceTimersByTime(500);
+			flushSync();
+			expect(shown()).toBe(true);
+			pointer(release, button(), 'touch');
+			vi.advanceTimersByTime(1500);
+			flushSync();
+			expect(shown()).toBe(false);
+		}
+		expect([onpointerdown.mock.calls.length, onpointerup.mock.calls.length, onpointercancel.mock.calls.length]).toEqual([2, 1, 1]);
+		// The piece only times a touch, the product hears any pointer
+		pointer('pointerdown', button());
+		expect(onpointerdown).toHaveBeenCalledTimes(3);
+	});
 });

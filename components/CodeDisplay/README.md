@@ -7,7 +7,7 @@ Muestra un código con su QR, dibujado en el navegador, para leerlo o copiarlo. 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `value` | `string` | obligatorio | |
-| `qrValue` | `string` | | lo que lleva el QR cuando no es el código que se ve; sin él, el QR lleva `value` |
+| `qrValue` | `string` | | lo que lleva el QR cuando no es el código que se ve, también con acentos; sin él, el QR lleva `value` |
 | `label` | `string` | obligatorio | |
 | `qrLabel` | `string` | obligatorio | |
 | `qrCorrection` | `'L' \| 'M' \| 'Q' \| 'H'` | `'M'` | la corrección con que el producto imprime su QR, para que el de la pantalla sea el mismo; `H` se lee aunque esté rayado o doblado |
@@ -31,6 +31,8 @@ Muestra un código con su QR, dibujado en el navegador, para leerlo o copiarlo. 
 ## Internal pieces
 
 - `StampCard`: dibuja la caja de la tarjeta de recompensa con su título, su avance y sus sellos
+- `shared/clipboard`: copia un texto con el portapapeles y, si el navegador no lo deja, con el comando viejo
+- `shared/qr`: arma los cuadritos del QR de un texto
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 
 ## Tests
@@ -38,5 +40,5 @@ Muestra un código con su QR, dibujado en el navegador, para leerlo o copiarlo. 
 | Archivo | Qué prueba |
 |---|---|
 | `tests/CodeDisplay.svelte.test.ts` | el código, el QR (con o sin un valor aparte, y con la corrección que se le da), copiar y la tarjeta de recompensa (jsdom) |
-| `tests/CodeDisplay.browser.test.ts` | la variante de solo QR, y que un QR con corrección alta se lee como su valor |
+| `tests/CodeDisplay.browser.test.ts` | la variante de solo QR, y que el QR se lee como su valor, con corrección alta y con acentos, eñe o emoji |
 | `tests/RewardCard.browser.test.ts` | el dibujo de la tarjeta de recompensa, sus sellos y su logotipo, en el mismo lugar y tamaño que en `StampCard` |

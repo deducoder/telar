@@ -10,8 +10,8 @@ describe('the page of OnThisPage in the manual', () => {
 			try {
 				expect(await page.raw.textContent('h1')).toBe('On this page');
 				const text = (await page.raw.textContent('main'))!;
-				for (const said of ['progress', 'position', 'where', 'Rules']) expect(text, said).toContain(said);
-				for (const gone of ['rail', 'previousLabel', 'nextLabel']) expect(text, gone).not.toContain(gone);
+				for (const said of ['progress', 'position', 'breadcrumbs', 'Rules']) expect(text, said).toContain(said);
+				for (const gone of ['rail', 'previousLabel', 'nextLabel', 'where']) expect(text, gone).not.toContain(gone);
 				// What a cell of a table says is text: no tag of it is read as words
 				expect(await page.raw.$$eval('main td', (cells) => cells.filter((cell) => !cell.closest('[data-demo]') && /<\/?\w+>/.test(cell.textContent!)).map((cell) => cell.textContent))).toEqual([]);
 				const demo = page.raw.locator('[data-demo="bar"]');

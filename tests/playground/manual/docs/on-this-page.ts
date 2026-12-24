@@ -9,7 +9,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Bar with progress",
 			blocks: [
-				{ type: 'text', text: "La sección en pantalla, su posición entre el total y el avance, pegada bajo la barra de arriba. Se elige con <code>progress</code> y necesita <code>position</code>. Solo dice dónde va la página: no es un botón, no abre lista ni hoja y no lleva flechas; las secciones se eligen en el riel o en la fila. Con <code>where</code>, las migas de la página, y <code>title</code>, el <code>id</code> de su título, la barra dice las migas antes de la posición cuando el título pasa bajo la barra de arriba, como en este manual." },
+				{ type: 'text', text: "La sección en pantalla, su posición entre el total y el avance, pegada bajo la barra de arriba. Se elige con <code>progress</code> y necesita <code>position</code>. Solo dice dónde va la página: no es un botón, no abre lista ni hoja y no lleva flechas; las secciones se eligen en el riel o en la fila. Con <code>breadcrumbs</code>, los niveles de la página, <code>breadcrumbsLabel</code>, el nombre de esa ruta para un lector de pantalla, y <code>title</code>, el <code>id</code> de su título, la barra dice la ruta antes de la posición cuando el título pasa bajo la barra de arriba, como en este manual. Desde 1024 cada nivel de arriba es un enlace; en un teléfono la ruta es texto." },
 				{ type: 'demo', id: "bar", piece: "OnThisPage", flush: true, caption: "Desplaza el recuadro: la barra dice en qué sección vas." },
 			]
 		},

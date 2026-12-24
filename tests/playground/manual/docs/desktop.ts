@@ -32,15 +32,6 @@ export const docs: Docs = {
 			]
 		},
 		{
-			id: "fixed-card",
-			level: 2,
-			title: "Fixed card",
-			blocks: [
-				{ type: 'text', text: "La tarjeta con acciones (05 Surfaces) a alto fijo de 252, igual en teléfono, tablet y escritorio: encabezado, una línea con lo que contiene (cortada con puntos), total con su ayuda y, abajo, sus acciones o una ayuda. Toda la tarjeta se toca para abrir el detalle; sus botones actúan sin abrirla. La abierta lleva el contorno del acento." },
-				{ type: 'demo', id: "fixed-card", piece: "WeekView" },
-			]
-		},
-		{
 			id: "toolbar-and-wide-rows",
 			level: 2,
 			title: "Toolbar and wide rows",

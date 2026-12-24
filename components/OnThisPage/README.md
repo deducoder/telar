@@ -11,7 +11,9 @@
 | `closeLabel` | `string` | obligatorio | |
 | `compact` | `boolean` | `false` | |
 | `progress` | `boolean` | `false` | |
-| `where` | `string` | | las migas de la página: la barra las dice antes de la posición cuando el título se fue |
+| `breadcrumbs` | `{ label: string; href: string }[]` | | todos los niveles hasta esta página, que es el último: la barra los dice antes de la posición cuando el título se fue, como enlaces desde 1024 y como texto en un teléfono |
+| `breadcrumbsLabel` | `string` | | el nombre de esa ruta para un lector de pantalla; obligatorio con `breadcrumbs` |
+| `where` | `string` | | deprecado: usa `breadcrumbs`; las migas de la página en un solo texto |
 | `title` | `string` | | el `id` del título de la página, cuya salida trae las migas |
 | `pills` | `boolean` | `false` | una fila de pastillas que se queda arriba; las secciones que van después de ella quedan justo debajo al elegir una pastilla, sin `scroll-margin-top` propio |
 | `position` | `(n: number, total: number) => string` | | |
@@ -21,6 +23,8 @@
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/deprecated`: avisa en desarrollo, una vez, que `where` se quita y que a `breadcrumbs` le falta `breadcrumbsLabel`
+- `Breadcrumbs`: la ruta de la página en la barra con avance
 - `Sheet`: la lista en la forma compacta
 - `Layer`: si hay una capa abierta, que fija la página y mientras tanto no se mide
 - `on-this-page`: decide cuál es la sección a la vista

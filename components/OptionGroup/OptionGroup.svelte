@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../shared/hold.js';
+	import { travel } from '../shared/travel.svelte';
 	import { byKeyboard } from '../Layer/Layer.svelte';
 	interface Option {
 		value: string;
@@ -74,14 +75,7 @@
 		live = true;
 	});
 
-	// Which way the indicator travels, set before --shown changes so its leading edge is the one that leaves first.
-	let last = -1;
-	let dir = $state<'r' | 'l'>('r');
-	$effect.pre(() => {
-		if (shown === last) return;
-		if (last >= 0 && shown >= 0) dir = shown > last ? 'r' : 'l';
-		last = shown;
-	});
+	const way = travel(() => (shown < 0 ? null : shown));
 	// The radio the keyboard brought the focus to. Safari does not take the one the arrows reach as `:focus-visible`, so it
 	// would draw no ring: this marks it instead.
 	let keyed = $state<string>();
@@ -101,7 +95,7 @@
 {:else if kind === 'segmented' && segments.length < 2}
 	<!-- Nothing to choose -->
 {:else if kind === 'segmented' && name}
-	<div class="t-seg" role="radiogroup" aria-label={label} data-dir={dir} data-live={live ? '' : undefined} style="--segs:{segments.length}">
+	<div class="t-seg" role="radiogroup" aria-label={label} data-dir={way.dir} data-live={live ? '' : undefined} style="--segs:{segments.length}">
 		<span class="t-seg-ind" aria-hidden="true"></span>
 		{#each segments as o (o.value)}
 			<label><input type="radio" {name} value={o.value} checked={o.value === value} class:is-focus={keyed === o.value} onchange={() => choose(o)} onfocus={() => (keyed = byKeyboard() ? o.value : undefined)} onblur={() => (keyed = undefined)} /><span>{o.label}</span></label>
@@ -118,7 +112,7 @@
 		{/each}
 	</div>
 {:else}
-<div class={groupClass} role="radiogroup" aria-label={label} data-dir={kind === 'segmented' ? dir : undefined}
+<div class={groupClass} role="radiogroup" aria-label={label} data-dir={kind === 'segmented' ? way.dir : undefined}
 	style={kind === 'segmented' && shown >= 0 ? `--segs:${drawn.length};--shown:${shown}` : undefined}
 >
 	{#if kind === 'segmented' && shown >= 0}<span class="t-seg-ind" aria-hidden="true"></span>{/if}
