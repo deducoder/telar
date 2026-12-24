@@ -15,6 +15,8 @@ interface Props extends Omit<HTMLInputAttributes, 'value' | 'type' | 'class' | '
     emptyLabel: (text: string) => string;
     /** How many options there are, in the words of the product, for a screen reader: `4 ciudades`. */
     countLabel: (count: number) => string;
+    /** The name of the button that leaves the field empty. */
+    clearLabel: string;
 }
 declare const Autocomplete: import("svelte").Component<Props, {}, "value">;
 type Autocomplete = ReturnType<typeof Autocomplete>;

@@ -13,6 +13,7 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class` y `lis
 | `label` | `string` | obligatorio | el nombre del campo y de su lista |
 | `emptyLabel` | `(text: string) => string` | obligatorio | lo que dice la lista cuando ninguna opción tiene lo escrito, que recibe |
 | `countLabel` | `(count: number) => string` | obligatorio | cuántas opciones hay, para un lector de pantalla: `4 ciudades` |
+| `clearLabel` | `string` | obligatorio | el nombre del botón que deja el campo vacío |
 
 ## Internal pieces
 

@@ -22,12 +22,15 @@
 		emptyLabel: (text: string) => string;
 		/** How many options there are, in the words of the product, for a screen reader: `4 ciudades`. */
 		countLabel: (count: number) => string;
+		/** The name of the button that leaves the field empty. */
+		clearLabel: string;
 	}
 
-	let { options, value = $bindable(), label, emptyLabel, countLabel, ...rest }: Props = $props();
+	let { options, value = $bindable(), label, emptyLabel, countLabel, clearLabel, ...rest }: Props = $props();
 
 	const SEARCH =
 		'M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z';
+	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
 
 	const uid = $props.id();
 	const id = $derived(rest.id ?? uid);
@@ -169,7 +172,16 @@
 		written = undefined;
 	}
 
-	/** Pressing an option does not take the focus from what is typed. */
+	/** Nothing is chosen, and the whole list is there to choose from. */
+	function clear() {
+		written = undefined;
+		pointed = undefined;
+		take(undefined);
+		input?.focus();
+		show();
+	}
+
+	/** Pressing the button does not take the focus from what is typed, also in Safari, where a button takes none and the field would lose it. */
 	const stay = (event: MouseEvent) => event.preventDefault();
 
 	const focused = () => !!input && (input.getRootNode() as Document | ShadowRoot).activeElement === input;
@@ -246,7 +258,7 @@
 	{#snippet children({ labelledby })}
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div bind:this={wrap} class="t-autocomplete" onkeydown={place.onescape} onfocusout={away}>
-			<div class="t-affix">
+			<div class="t-affix t-affix--end">
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={SEARCH} /></svg>
 				<input
 					autocomplete="off"
@@ -276,6 +288,8 @@
 						rest.onclick?.(event);
 					}}
 				/>
+				<!-- The field is one stop of Tab: with the keyboard, its text is deleted -->
+				<button type="button" tabindex="-1" class={['t-fieldbtn', (!(written ?? name) || rest.disabled || rest.readonly) && 'is-out']} aria-label={clearLabel} onmousedown={stay} onclick={clear}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg></button>
 			</div>
 			<!-- It is there before it has something to say: a screen reader does not read a live region that is born with its text -->
 			<p class="t-vh" role="status">{heard}</p>

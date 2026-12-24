@@ -23,6 +23,7 @@ function draw(props: Record<string, unknown> = {}, component: unknown = Autocomp
 		value: null,
 		emptyLabel: (text: string) => `No hay ciudades con «${text}».`,
 		countLabel: (count: number) => (count === 1 ? '1 ciudad' : `${count} ciudades`),
+		clearLabel: 'Quitar la ciudad',
 		...props
 	});
 	const bound = Object.fromEntries(Object.keys(state).map((key) => [key, undefined]));
@@ -56,6 +57,7 @@ function pick(label: string) {
 
 const heard = () => document.querySelector('[role="status"].t-vh')!.textContent;
 const none = () => document.querySelector('.t-menu-wrap:not(.is-closed) .t-autocomplete-none')?.textContent;
+const eraser = () => document.querySelector<HTMLElement>('.t-fieldbtn:not(.is-out)');
 const active = () => {
 	const at = input().getAttribute('aria-activedescendant');
 	const marked = rows().filter((one) => one.getAttribute('aria-selected') === 'true').map((one) => one.id);
@@ -357,5 +359,40 @@ describe('leaving an Autocomplete', () => {
 		input().dispatchEvent(new InputEvent('input', { bubbles: true }));
 		flushSync();
 		expect([state.value, isOpen()]).toEqual([valueOf('Comitán'), false]);
+	});
+});
+
+describe('the button that empties an Autocomplete', () => {
+	it('is there while the field says something, with the name the product gives it', () => {
+		const state = draw();
+		expect(eraser()).toBeNull();
+		type('s');
+		expect(eraser()!.getAttribute('aria-label')).toBe('Quitar la ciudad');
+		type('');
+		expect(eraser()).toBeNull();
+		state.value = valueOf('Comitán');
+		flushSync();
+		expect(eraser()).not.toBeNull();
+	});
+
+	it('is not a stop of Tab: the field and it are one', () => {
+		draw({ value: valueOf('Comitán') });
+		expect(eraser()!.getAttribute('tabindex')).toBe('-1');
+	});
+
+	it('leaves it with none, with the whole list to choose from and the focus in the field', () => {
+		const state = draw({ value: valueOf('Guadalajara') });
+		type('san');
+		key('ArrowDown');
+		eraser()!.click();
+		flushSync();
+		expect([state.value, input().value, names().length, active()]).toEqual([null, '', 9, undefined]);
+		expect(document.activeElement).toBe(input());
+		expect(eraser()).toBeNull();
+	});
+
+	it.each(['disabled', 'readonly'])('is not in a field that is %s', (prop) => {
+		draw({ value: valueOf('Comitán'), [prop]: true });
+		expect(eraser()).toBeNull();
 	});
 });

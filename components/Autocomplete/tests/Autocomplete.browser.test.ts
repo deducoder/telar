@@ -235,3 +235,21 @@ describe('leaving an Autocomplete with something typed', () => {
 		}
 	});
 });
+
+describe('the button that empties an Autocomplete', () => {
+	it('measures 44, keeps the focus in the field with a tap and shows the whole list', async () => {
+		const page = await openFixture('AutocompleteFixture', { width: 320, height: 568, touch: true, props: { value: 'San Cristóbal de las Casas' } });
+		try {
+			await page.raw.waitForSelector(field);
+			const [box, button] = [await page.rect(field), await page.rect('.t-fieldbtn')];
+			expect([button.width, button.height, button.right <= box.right]).toEqual([44, 44, true]);
+			await page.raw.tap('.t-fieldbtn');
+			await shown(page);
+			expect([await page.raw.inputValue(field), await page.raw.textContent('#value')]).toEqual(['', '']);
+			expect(await page.raw.evaluate(() => document.activeElement!.id)).toBe('city');
+			expect(await page.raw.locator('.t-fieldbtn').isVisible()).toBe(false);
+		} finally {
+			await page.close();
+		}
+	});
+});
