@@ -29,4 +29,9 @@ export function limitsOf(min, max, step) {
     const last = Math.floor((readTime(max) ?? DAY - 1) / step) * step;
     return first <= last ? { first, last } : { first: 0, last: DAY - step };
 }
+/** The time it is, or the next one that is offered. */
+export function currentTime(first, last, step) {
+    const now = new Date();
+    return between(Math.ceil((now.getHours() * 60 + now.getMinutes()) / step) * step, first, last);
+}
 export const between = (time, first, last) => Math.max(first, Math.min(last, time));

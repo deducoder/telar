@@ -4,7 +4,7 @@
 	import { anchored } from '../shared/anchored.svelte';
 	import { answers } from '../shared/answers.svelte';
 	import { ownPanel } from '../shared/own-panel.svelte';
-	import { limitsOf, readTime, shownTime, timeOf } from '../shared/times';
+	import { currentTime, limitsOf, readTime, shownTime, timeOf, typedTime } from '../shared/times';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 	import TimeColumns from '../TimeColumns/TimeColumns.svelte';
 
@@ -69,6 +69,25 @@
 	});
 	const own = $derived(panels.own);
 
+	/** On a touch tablet the keyboard of the screen would cover the panel, so it does not come up; one with keys writes in the field all the same. */
+	let quiet = $state(false);
+	$effect(() => {
+		quiet = !!window.matchMedia?.('(pointer: coarse)').matches;
+	});
+
+	/** What is being written, which is not the time yet. */
+	let draft = $state<string>();
+	const typed = $derived(draft === undefined ? undefined : typedTime(draft, hourCycle, time ?? currentTime(limits.first, limits.last, step)));
+	/** What the panel shows: what is written, as soon as it is a time. */
+	const seen = $derived(typed === undefined ? value : timeOf(typed));
+	/** What was written is the time from now on. What is no time, or not one of those that are offered, leaves the one there was. */
+	function settle() {
+		if (draft === undefined) return;
+		if (!draft.trim()) take('');
+		else if (typed !== undefined && typed >= limits.first && typed <= limits.last && typed % step === 0) take(timeOf(typed));
+		draft = undefined;
+	}
+
 	let open = $state(false);
 	/** The columns are in the page only from when they open to when they have gone: closed, they would still make the page longer. */
 	let drawn = $state(false);
@@ -110,6 +129,8 @@
 		place.toggle();
 		// A panel that is taken over its box loses where its columns were
 		columns?.start();
+		// What is written now takes the place of what there is
+		if (!enter) field?.select();
 	}
 
 	$effect(() => {
@@ -130,6 +151,11 @@
 	});
 
 	function pressed(event: KeyboardEvent) {
+		if (event.target === field && !event.isComposing && ['Enter', 'Escape', 'ArrowDown'].includes(event.key)) {
+			settle();
+			// Enter sends its form with it in this same turn
+			flushSync();
+		}
 		place.onescape(event);
 		if (event.defaultPrevented || event.isComposing) return;
 		// With its panel open, Enter says that the time is ready, and its form waits for the next one
@@ -177,12 +203,15 @@
 	}
 	/** What the band of the columns has now. */
 	function pick(next: string) {
-		if (!input?.matches(':disabled')) take(next);
+		if (input?.matches(':disabled')) return;
+		draft = undefined;
+		take(next);
 	}
 	// When the product empties the field, as after saving, it starts over
 	$effect.pre(() => {
 		if (value === picked) return;
 		picked = value;
+		draft = undefined;
 		if (!value) answer.fresh();
 	});
 </script>
@@ -232,11 +261,13 @@
 						{form}
 						{placeholder}
 						{disabled}
-						readonly
-						value={time === undefined ? '' : shownTime(time, hourCycle)}
+						spellcheck="false"
+						inputmode={quiet ? 'none' : undefined}
+						bind:value={() => draft ?? (time === undefined ? '' : shownTime(time, hourCycle)), (next) => (draft = next)}
 						aria-invalid={said === 'error' ? 'true' : undefined}
 						aria-describedby={describedby}
 						onclick={() => show()}
+						onblur={settle}
 					/>
 				{/if}
 			</div>
@@ -248,7 +279,7 @@
 					style:top={place.top === undefined ? undefined : `${place.top}px`}
 				>
 					<div bind:this={panel} class="t-times" role="dialog" aria-labelledby={labelledby} style:width="{width}px">
-						<TimeColumns bind:this={columns} {value} {min} {max} {step} {hourCycle} {hourLabel} {minuteLabel} onpick={pick} />
+						<TimeColumns bind:this={columns} value={seen} {min} {max} {step} {hourCycle} {hourLabel} {minuteLabel} onpick={pick} />
 					</div>
 				</div>
 			{/if}

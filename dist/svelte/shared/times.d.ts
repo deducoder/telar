@@ -17,4 +17,6 @@ export declare function limitsOf(min: string | undefined, max: string | undefine
     first: Time;
     last: Time;
 };
+/** The time it is, or the next one that is offered. */
+export declare function currentTime(first: Time, last: Time, step: number): Time;
 export declare const between: (time: Time, first: Time, last: Time) => Time;

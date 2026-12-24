@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import '../shared/hold.js';
-	import { DAY, between, hourOf, limitsOf, readTime, shownHour, shownMinute, timeOf, type HourCycle, type Time } from '../shared/times';
+	import { DAY, between, currentTime, hourOf, limitsOf, readTime, shownHour, shownMinute, timeOf, type HourCycle, type Time } from '../shared/times';
 
 	interface Props {
 		/** The time that is chosen, as `HH:MM`. Without one the columns are at the time it is, and nothing is chosen. */
@@ -36,11 +36,6 @@
 
 	const lists = $state<(HTMLElement | undefined)[]>([]);
 
-	/** The time it is, or the next one that is offered. */
-	function now(): Time {
-		const date = new Date();
-		return Math.ceil((date.getHours() * 60 + date.getMinutes()) / step) * step;
-	}
 	/** The time the columns are at. */
 	const chosen = $derived(readTime(value));
 	const near = (time: Time) => between(Math.floor(time / step) * step, first, last);
@@ -150,7 +145,7 @@
 		turn = (turns[MINUTE] - 1) / 2;
 		known = value;
 		height = lists[HOUR]?.clientHeight;
-		said = at = near(chosen ?? now());
+		said = at = chosen === undefined ? currentTime(first, last, step) : near(chosen);
 		for (const which of [HOUR, MINUTE]) put(which, partsOf(at)[which]);
 	}
 	/** Gives the focus to the hour. */

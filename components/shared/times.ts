@@ -38,4 +38,10 @@ export function limitsOf(min: string | undefined, max: string | undefined, step:
 	return first <= last ? { first, last } : { first: 0, last: DAY - step };
 }
 
+/** The time it is, or the next one that is offered. */
+export function currentTime(first: Time, last: Time, step: number): Time {
+	const now = new Date();
+	return between(Math.ceil((now.getHours() * 60 + now.getMinutes()) / step) * step, first, last);
+}
+
 export const between = (time: Time, first: Time, last: Time): Time => Math.max(first, Math.min(last, time));

@@ -1,6 +1,6 @@
 # TimePicker
 
-El campo para elegir una sola hora: en un teléfono, con el reloj del dispositivo; en una tableta o una computadora, con dos columnas que se deslizan.
+El campo para elegir una sola hora: en un teléfono, con el reloj del dispositivo; en una tableta o una computadora, con dos columnas que se deslizan o escribiéndola.
 
 ## Props
 
@@ -43,3 +43,4 @@ El campo para elegir una sola hora: en un teléfono, con el reloj del dispositiv
 | `tests/TimePicker.svelte.test.ts` | el nombre, la ayuda, lo opcional y el error, iguales a los de `Field` (jsdom) |
 | `tests/TimePicker.browser.test.ts` | que en un teléfono el toque llegue entero al reloj del dispositivo, y lo que mide el campo |
 | `tests/TimePicker.panel.browser.test.ts` | dónde aparece el panel, también sobre una hoja, un panel lateral y un diálogo, cómo se abre y se cierra, y que el campo cambie con sus columnas |
+| `tests/TimePicker.typing.browser.test.ts` | qué horas escritas toma, cómo quedan y cómo las sigue el panel |
