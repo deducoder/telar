@@ -360,6 +360,14 @@ El campo para elegir un solo día; un periodo lo pide `RangeField`. `value`, `mi
 
 En un teléfono abre el calendario del dispositivo y la fecha se ve con su formato.
 
+### Calendar
+
+```js
+import Calendar from "telar/components/Calendar.svelte";
+```
+
+Base de `DatePicker` y de las piezas que piden una fecha: dibuja el mes, que empieza en lunes y siempre tiene seis semanas, en el idioma de `locale`. El producto usa esas piezas, no esta.
+
 ### CommandPalette
 
 ```js

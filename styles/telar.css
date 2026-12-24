@@ -1475,6 +1475,26 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-menu-wrap--start{right:auto}
 .t-menu-wrap--center{left:50%;right:auto;transform:translateX(-50%)}
 
+/* Calendar: a panel over the content with its month, which always measures the same: 44 of its head and the 316 of its six weeks.
+   The day is touched in all its place, and what is drawn inside is a circle of 40 */
+.t-cal{box-sizing:border-box;width:min(340px,calc(100vw - 32px));padding:8px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface-raised);box-shadow:var(--elevation);color:var(--text);overflow:hidden}
+.t-cal-head{display:flex;align-items:center;justify-content:center;height:44px}
+.t-cal-title{font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums}
+.t-cal-body{height:316px}
+.t-cal-days>[role="row"]{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.t-cal-days>[role="row"]:not(.t-cal-week)~[role="row"]{margin-top:4px}
+.t-cal-week>span{text-align:center;font:400 13px/32px var(--font-text);color:var(--text-muted)}
+.t-cal-body button{display:grid;place-items:center;width:100%;height:44px;padding:0;border:0;background:none;color:var(--text);font:400 16px/24px var(--font-text);font-variant-numeric:tabular-nums;cursor:pointer}
+.t-cal-body button>span{display:grid;place-items:center;box-sizing:border-box;width:min(40px,100%);aspect-ratio:1;border-radius:var(--radius-pill);transition:background-color var(--motion-fast) var(--ease-out)}
+.t-cal-body button.is-out{color:var(--text-muted)}
+.t-cal-body button.is-hover>span{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-cal-body button:hover>span{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+.t-cal-body button:is(:active,.is-active)>span{background:color-mix(in srgb,var(--text) 12%,transparent)}
+/* Today is a ring and the chosen one is filled; the chosen one that is also today is only filled */
+.t-cal-body button[aria-current]>span{box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.t-cal-body button.is-on>span{background:var(--accent);color:var(--on-accent);font-weight:500;box-shadow:none}
+.t-cal-body button:focus-visible{outline:none}
+.t-cal-body button:is(:focus-visible,.is-focus)>span{outline:1.5px solid var(--accent);outline-offset:2px}
+
 /* Desktop: shell, side navigation, side panel, view dialog, board, fixed card, toolbar, wide rows, week view */
 .t-desk{display:flex;gap:24px;height:100%;box-sizing:border-box;padding:16px;background:var(--surface);color:var(--text)}
 .t-desk-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;padding:16px 0 0 8px;overflow:hidden}
