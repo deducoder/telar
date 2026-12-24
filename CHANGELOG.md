@@ -41,6 +41,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-figs-change`: cómo cambió una cifra de `t-figs`, con palabras y en gris, bajo su valor.
 - `Steps`: en qué paso va un proceso, con el nombre, el detalle y el estado de cada paso (`steps`). El producto elige el estado; el símbolo y el color los pone Telar, y el verde solo sale cuando todos están en `done`. Si un paso falla, lleva un aviso o se detiene, los demás pasan a gris. Con `layout` va en vertical, en horizontal o en compacto, que trae su propia línea de texto.
 - `Meter`: cuánto hay (`value`) de un total (`max`), con su nombre (`label`) y su valor como se lee (`valueLabel`). Es el dibujo de `t-meter`, sin cambios, y un lector de pantalla lo oye como un medidor. Lleno es un límite: no cambia de color.
+- `Progress`: algo que avanza hacia un final (`value`, `max`), con su nombre (`label`) y su valor como se lee (`valueLabel`). El tono y el símbolo los pone Telar: azul mientras avanza, verde al terminar y rojo con `error`, que dice qué falló y deja la barra donde iba.
 
 ### Changed
 

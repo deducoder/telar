@@ -1,0 +1,119 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openFixture, type FixturePage } from '../../../tests/browser/harness';
+
+afterAll(closeHarness);
+
+/** The colors of the page as the browser draws them, by the name of their token. */
+const paints = (page: FixturePage) =>
+	page.raw.evaluate(() =>
+		Object.fromEntries(
+			['--info', '--success', '--danger', '--text', '--text-muted', '--accent'].map((name) => {
+				const probe = document.createElement('i');
+				probe.style.color = `var(${name})`;
+				document.querySelector('.telar')!.append(probe);
+				const { color } = getComputedStyle(probe);
+				probe.remove();
+				return [color, name];
+			})
+		)
+	);
+
+/** The part of its track that a bar fills, whatever draws it. */
+const filled = (page: FixturePage, within: string) =>
+	page.raw.evaluate((within) => {
+		const bar = document.querySelector(`${within} .track > i`)!;
+		const track = bar.parentElement!.getBoundingClientRect();
+		const { left, width } = bar.getBoundingClientRect();
+		const [, right = '0'] = /^inset\(\S+ (?:calc\()?([\d.]+)/.exec(getComputedStyle(bar).clipPath) ?? [];
+		const cut = /^inset\(\S+ [\d.]+%/.test(getComputedStyle(bar).clipPath) ? (width * parseFloat(right)) / 100 : parseFloat(right);
+		return Math.round(((left - track.left + width - cut) / track.width) * 100);
+	}, within);
+
+describe('Progress, as it is drawn', () => {
+	it('is the bar of a meter in the tone of its status, with its symbol of 16 next to what it says', async () => {
+		const page = await openFixture('ProgressFixture');
+		try {
+			const names = await paints(page);
+			const read = async (id: string) => {
+				const bar = await page.style(`#${id} .track > i`, ['backgroundColor']);
+				const end = await page.style(`#${id} .t-progress-end`, ['color', 'fontWeight']);
+				const icon = page.raw.locator(`#${id} svg`);
+				return [names[bar.backgroundColor], names[end.color], end.fontWeight, (await icon.count()) ? (await page.rect(`#${id} svg`)).width : 0, await filled(page, `#${id}`), (await page.rect(`#${id} .t-meter`)).height];
+			};
+			expect(await read('piece')).toEqual(['--info', '--text', '400', 0, 64, 36]);
+			expect(await read('done')).toEqual(['--success', '--success', '500', 16, 100, 36]);
+			expect(await read('four')).toEqual(['--success', '--success', '500', 16, 100, 36]);
+			expect(await read('failed')).toEqual(['--danger', '--danger', '400', 16, 64, 36]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('keeps a long name away from its value, which stays in one line, and lets a long error take the lines it needs', async () => {
+		const page = await openFixture('ProgressFixture');
+		try {
+			const [name, end] = [await page.rect('#long .t-meter > span > span'), await page.rect('#long .t-progress-end')];
+			expect(end.left - name.right).toBeGreaterThanOrEqual(12);
+			expect([name.height, end.height]).toEqual([40, 20]);
+			const [box, error, short] = [await page.rect('#long-error'), await page.rect('#long-error .t-progress-end'), await page.rect('#long-error .t-meter > span > span')];
+			expect(error.right).toBeCloseTo(box.right, 1);
+			expect(error.left - short.right).toBeGreaterThanOrEqual(12);
+			expect(error.height).toBeGreaterThan(20);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('breaks a word that does not fit in what it says, and the page does not slide sideways', async () => {
+		const page = await openFixture('ProgressFixture', { width: 320 });
+		try {
+			const right = (await page.rect('#word')).right;
+			const ends = await page.raw.locator('#word .t-progress-end').evaluateAll((all) =>
+				all.map((one) => {
+					const text = document.createRange();
+					text.selectNodeContents(one);
+					return Math.max(...[...text.getClientRects()].map((rect) => rect.right));
+				})
+			);
+			expect(ends).toHaveLength(2);
+			for (const end of ends) expect(end).toBeLessThanOrEqual(right + 0.5);
+			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('keeps the tone of what it says among other meters, with the bar and the letter they have there', async () => {
+		const page = await openFixture('ProgressFixture');
+		try {
+			const names = await paints(page);
+			const ends = await page.raw.locator('#group .t-progress-end').evaluateAll((all) => all.map((one) => [getComputedStyle(one).color, getComputedStyle(one).fontSize]));
+			expect(ends.map(([color, size]) => [names[color], size])).toEqual([['--success', '15px'], ['--danger', '15px'], ['--text-muted', '15px']]);
+			expect((await page.rect('#group .track')).height).toBe(6);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('says its name in the color of the text among other meters, with and without what its value says', async () => {
+		const page = await openFixture('ProgressFixture');
+		try {
+			const names = await paints(page);
+			const colors = await page.raw.locator('#nameless .t-progress > span:first-child > span:first-child').evaluateAll((all) => all.map((one) => getComputedStyle(one).color));
+			expect(colors.map((color) => names[color])).toEqual(['--text', '--text', '--text']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is heard once, as a progressbar', async () => {
+		const page = await openFixture('ProgressFixture');
+		try {
+			const heard = await page.raw.locator('#failed').ariaSnapshot();
+			expect(heard).toContain('- progressbar "Subiendo 3 fotos"');
+			expect(heard).not.toMatch(/- text|- img|meter/);
+		} finally {
+			await page.close();
+		}
+	});
+});

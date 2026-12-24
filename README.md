@@ -582,7 +582,7 @@ import Meter from "telar/components/Meter.svelte";
 
 Textos del producto: `label`, qué se mide, y `valueLabel`, cuánto hay como se lee: «32 de 50». Telar no le da formato.
 
-Cuánto hay (`value`) de un total (`max`), con el mismo dibujo de `t-meter`. No termina: cuando se llena llegó a un límite, así que su barra conserva el acento y nunca va en verde; su número sale más fuerte. Lo que avanza hacia un final no es un `Meter`. Varios juntos van dentro de un `t-meters`. Un lector de pantalla lo oye como un medidor, con su nombre y su `valueLabel`.
+Cuánto hay (`value`) de un total (`max`), con el mismo dibujo de `t-meter`. No termina: cuando se llena llegó a un límite, así que su barra conserva el acento y nunca va en verde; su número sale más fuerte. Lo que avanza hacia un final es un `Progress`. Varios juntos van dentro de un `t-meters`. Un lector de pantalla lo oye como un medidor, con su nombre y su `valueLabel`.
 
 ### MultiChoice
 
@@ -669,6 +669,18 @@ import HeadPill from "telar/components/HeadPill.svelte";
 Textos del producto: `label` ("Acciones de la página"), el nombre del grupo, y el `label` de cada acción ("Más opciones").
 
 Las acciones de ícono de la cabecera de una página, dos o más, juntas en la pastilla (`t-headpill`): va dentro de la cabecera (`t-pagehead`), a la derecha de su título, o en `actions` de `TabScreen`. `label` es el nombre accesible del grupo y `actions`, sus acciones de izquierda a derecha: cada una con `label`, su nombre accesible, e `icon`, el `d` del trazo de su ícono (960 unidades). Con `menu` (`{ title, closeLabel, actions, onselect }`, las opciones como las de `ActionSheet`) es un botón que abre sus opciones, una hoja en teléfono y un menú desde 1024, como el ⋮ de la página o un botón que crea una de varias cosas, y `onselect` dice cuál se eligió. Con `onclick` es un botón que actúa ahí mismo; con `href` es un enlace que lleva a su página, también sin JavaScript. Con `disabled` es un botón deshabilitado, también con `href`. Con una sola acción no se usa: el botón de ícono va solo, sin pastilla.
+
+### Progress
+
+```js
+import Progress from "telar/components/Progress.svelte";
+```
+
+Textos del producto: `label`, qué avanza; `valueLabel`, cuánto lleva como se lee («64 %», y «Listo» al final), y `error`, qué falló en pocas palabras. Telar no trae ninguno ni les da formato.
+
+Algo que avanza hacia un final: una subida, una copia, una importación. `value` es cuánto lleva y `max` dónde termina (100 si no se dice). Telar elige el tono y el símbolo: azul mientras avanza, verde al llegar a `max` y rojo con `error`, que toma el lugar de `valueLabel` y deja la barra donde iba.
+
+Siempre es una barra. El círculo que gira queda solo dentro de un botón que está trabajando, porque se confunde con el paso en curso de `Steps`. Lo que se llena y no termina, como el espacio usado, es un `Meter`. Un lector de pantalla lo oye como un avance, con su nombre y lo que dice su valor; que terminó o falló lo avisa el producto, por ejemplo con un `Toast`.
 
 ### PubHead
 

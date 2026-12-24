@@ -1220,6 +1220,21 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-meters>.t-meter>span:first-child>span:last-child{color:var(--text-muted);font-variant-numeric:tabular-nums}
 .t-meters>.t-meter>.track{height:6px}
 .t-meter.is-full>span:first-child>span:last-child{color:var(--text);font-weight:500}
+/* Progress: the bar of a meter for what goes on to an end, in the tone of its status, which Telar chooses. It goes after the meters in a group, whose number is muted */
+.t-progress--info{--t-tone:var(--info)}
+.t-progress--success{--t-tone:var(--success)}
+.t-progress--danger{--t-tone:var(--danger)}
+.t-progress{--v:0%}
+.t-progress>span:first-child{align-items:flex-start;gap:12px}
+.t-progress>span:first-child>span:first-child{min-width:0;overflow-wrap:anywhere}
+/* In a group the last thing of the line is muted, and with no value to say the name is the last */
+.t-meters>.t-progress>span:first-child>span:first-child{color:var(--text)}
+/* The value stays in one line next to a long name; a long error takes the lines it needs, with its symbol in the first one */
+.t-progress-end{display:flex;flex:none;align-items:flex-start;gap:4px;max-width:60%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.t-progress-end>.t-ico{flex:none;width:16px;height:1lh}
+.t-progress:is(.t-progress--success,.t-progress--danger)>span:first-child>span:last-child{color:var(--t-tone)}
+.t-progress--success>span:first-child>.t-progress-end{font-weight:500}
+.t-progress>.track>i{width:var(--v);background:var(--t-tone)}
 /* Two numbers, one value (canvas v134, 03 Inputs) */
 .t-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .t-pair .t-stepper--field input{min-width:0}
