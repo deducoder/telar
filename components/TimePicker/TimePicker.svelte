@@ -43,15 +43,19 @@
 		disabled?: boolean;
 		/** What the field says without a time. */
 		placeholder?: string;
+		/** The name of the button that leaves it empty, which only an `optional` one has. */
+		clearLabel?: string;
 		/** The names of the columns of the panel. */
 		hourLabel?: string;
 		minuteLabel?: string;
 	}
 
-	let { value = $bindable(), label, help, optional, error, submitted = false, step = 1, min, max, invalidText, hourCycle = 24, name, form, id: given, required = false, disabled = false, placeholder = 'Elige una hora', hourLabel = 'Hora', minuteLabel = 'Minuto' }: Props = $props();
+	let { value = $bindable(), label, help, optional, error, submitted = false, step = 1, min, max, invalidText, hourCycle = 24, name, form, id: given, required = false, disabled = false, placeholder = 'Elige una hora', clearLabel = 'Borrar', hourLabel = 'Hora', minuteLabel = 'Minuto' }: Props = $props();
 
 	const CLOCK =
 		'm612-292 56-56-148-148v-184h-80v216l172 172ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q133 0 226.5-93.5T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160Z';
+
+	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
 
 	const uid = $props.id();
 	const id = $derived(given ?? uid);
@@ -195,7 +199,7 @@
 		place.onescape(event);
 		if (event.defaultPrevented || event.isComposing) return;
 		// With its panel open, Enter says that the time is ready, and its form waits for the next one
-		if (event.key === 'Enter' && open) place.close();
+		if (event.key === 'Enter' && open && !(event.target instanceof HTMLButtonElement)) place.close();
 		else if (event.key === 'ArrowDown' && event.target === field) show(true);
 		else return;
 		event.preventDefault();
@@ -239,6 +243,15 @@
 	function take(text: string) {
 		value = picked = text || null;
 	}
+	/** There is something to take away: a time, or what is written. */
+	const filled = $derived(!disabled && (draft !== undefined ? !!draft.trim() : time !== undefined));
+	function clear() {
+		put(undefined);
+		take('');
+		(own ? field : input)?.focus();
+		if (open) place.close(false);
+	}
+
 	/** What the band of the columns has now. */
 	function pick(next: string) {
 		if (input?.matches(':disabled')) return;
@@ -261,7 +274,7 @@
 		<!-- It takes the focus of a press that lands on no number, so it stays inside -->
 		<!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex -->
 		<div bind:this={wrap} class="t-time" tabindex={own ? -1 : undefined} onkeydown={pressed} onfocusout={away}>
-			<div class="t-affix">
+			<div class={['t-affix', optional && filled && 't-affix--end']}>
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOCK} /></svg>
 				<!-- The field of the browser is always what its form sends. On a phone it opens the clock of the device; with the panel of Telar
 				     it stays under the one that is written, where nobody reaches it. The browser counts its steps from `min`, so it is always
@@ -307,6 +320,9 @@
 						onclick={() => show()}
 						onblur={settle}
 					/>
+				{/if}
+				{#if optional}
+					<button type="button" class={['t-fieldbtn', !filled && 'is-out']} aria-label={clearLabel} onclick={clear}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg></button>
 				{/if}
 			</div>
 			{#if own && drawn}

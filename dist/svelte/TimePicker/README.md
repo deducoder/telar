@@ -23,6 +23,7 @@ El campo para elegir una sola hora: en un teléfono, con el reloj del dispositiv
 | `required` | `boolean` | `false` | |
 | `disabled` | `boolean` | `false` | |
 | `placeholder` | `string` | `'Elige una hora'` | lo que dice el campo sin una hora |
+| `clearLabel` | `string` | `'Borrar'` | el nombre del botón que lo deja vacío, que solo lleva uno con `optional` |
 | `hourLabel` | `string` | `'Hora'` | el nombre de la columna de la hora |
 | `minuteLabel` | `string` | `'Minuto'` | el nombre de la columna de los minutos |
 
@@ -46,3 +47,4 @@ El campo para elegir una sola hora: en un teléfono, con el reloj del dispositiv
 | `tests/TimePicker.browser.test.ts` | que en un teléfono el toque llegue entero al reloj del dispositivo, y lo que mide el campo |
 | `tests/TimePicker.panel.browser.test.ts` | dónde aparece el panel, también sobre una hoja, un panel lateral y un diálogo, cómo se abre y se cierra, y que el campo cambie con sus columnas |
 | `tests/TimePicker.typing.browser.test.ts` | qué horas escritas toma, cómo quedan, cómo las sigue el panel y qué dice de las que no toma |
+| `tests/TimePicker.clear.browser.test.ts` | que uno opcional se deje vacío con su botón, que solo está mientras tiene algo |

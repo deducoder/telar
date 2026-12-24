@@ -444,6 +444,8 @@ También se escribe en el campo, con o sin dos puntos y con o sin am o pm: `10:1
 
 Lo escrito que no es una hora, que no cabe entre `min` y `max` o cuyo minuto no se ofrece se queda en el campo para corregirlo y no cambia `value`: al salir, o con Enter, el campo dice por qué («Los minutos van de 15 en 15»), y su formulario no se envía. Igual con una hora así que dé el producto. `invalidText` recibe la razón (`format`, `min`, `max` o `step`) y cambia ese texto.
 
+Con `optional`, un botón al final del campo lo deja vacío mientras tiene una hora; `clearLabel` es su nombre.
+
 Con el campo vacío, el panel se abre en la hora actual y el campo sigue vacío hasta mover una columna o tocar un número. Tocar fuera, Tab, Escape y Enter cierran el panel y conservan lo elegido. Con el teclado, la flecha hacia abajo abre el panel desde el campo; dentro, las flechas de arriba y abajo mueven una fila, Re Pág y Av Pág cinco, Inicio y Fin van a los extremos y las de los lados cambian de columna.
 
 ### Calendar

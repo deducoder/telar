@@ -30,6 +30,8 @@ interface Props {
     disabled?: boolean;
     /** What the field says without a time. */
     placeholder?: string;
+    /** The name of the button that leaves it empty, which only an `optional` one has. */
+    clearLabel?: string;
     /** The names of the columns of the panel. */
     hourLabel?: string;
     minuteLabel?: string;
