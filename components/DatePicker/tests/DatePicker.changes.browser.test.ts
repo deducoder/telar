@@ -86,4 +86,20 @@ describe('a DatePicker whose product changes it while its calendar is open', () 
 			await page.close();
 		}
 	});
+
+	it('closes and takes no day when it can no longer change', async () => {
+		const page = await openFixture('DateStateFixture', { width: 1280, height: 800 });
+		try {
+			await open(page);
+			await set(page, { disabled: true });
+			await page.raw.evaluate(() => document.querySelector<HTMLElement>('[data-day="2026-12-08"]')?.click());
+			expect(await value(page)).toBe('2026-12-22');
+			await closed(page);
+			await page.raw.waitForFunction(() => !document.querySelector('.t-cal'), undefined, { timeout: 3000 });
+			await set(page, { disabled: false });
+			expect(await page.attribute('button#day', 'aria-expanded')).toBe('false');
+		} finally {
+			await page.close();
+		}
+	});
 });

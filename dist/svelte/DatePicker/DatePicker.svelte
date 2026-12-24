@@ -117,8 +117,14 @@
 		place.toggle();
 	}
 
+	// What can no longer change has nothing to choose
+	$effect(() => {
+		if (disabled && open) place.close(false);
+	});
+
 	/** A day is all it asks for: choosing it closes the calendar. */
 	function pick(next: string) {
+		if (input?.matches(':disabled')) return;
 		take(next);
 		button?.focus();
 		place.close(false);
