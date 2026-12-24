@@ -12,6 +12,8 @@ interface Props {
     nextLabel: string;
     /** What a screen reader hears of a number («Página 4»). */
     pageLabel: (page: number) => string;
+    /** What is read between the arrows where the numbers do not fit, as on a phone («Página 4 de 12»). */
+    countLabel: (page: number, pages: number) => string;
 }
 declare const Pagination: import("svelte").Component<Props, {}, "">;
 type Pagination = ReturnType<typeof Pagination>;

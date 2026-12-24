@@ -9,7 +9,8 @@ const texts = {
 	label: 'Páginas',
 	previousLabel: 'Anterior',
 	nextLabel: 'Siguiente',
-	pageLabel: (page: number) => `Página ${page}`
+	pageLabel: (page: number) => `Página ${page}`,
+	countLabel: (page: number, pages: number) => `Página ${page} de ${pages}`
 };
 
 function setup(props: Record<string, unknown>) {
@@ -53,9 +54,10 @@ describe('Pagination', () => {
 	});
 
 	it('takes every text from the product', () => {
-		setup({ page: 2, pages: 3, label: 'Pages', previousLabel: 'Previous', nextLabel: 'Next', pageLabel: (page: number) => `Page ${page}` });
+		setup({ page: 2, pages: 3, label: 'Pages', previousLabel: 'Previous', nextLabel: 'Next', pageLabel: (page: number) => `Page ${page}`, countLabel: (page: number, pages: number) => `${page} / ${pages}` });
 		expect(document.querySelector('nav')!.getAttribute('aria-label')).toBe('Pages');
 		expect([...document.querySelectorAll('nav a')].map((one) => one.getAttribute('aria-label') ?? one.textContent!.trim())).toEqual(['Previous', 'Page 1', 'Page 2', 'Page 3', 'Next']);
+		expect(document.querySelector('nav [aria-live="polite"]')!.textContent).toBe('2 / 3');
 	});
 
 	it('leads nowhere before the first page nor after the last', () => {

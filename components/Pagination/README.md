@@ -13,6 +13,7 @@ Recorre una lista larga por páginas. Cada página es un enlace.
 | `previousLabel` | `string` | obligatorio | el texto del enlace a la página anterior |
 | `nextLabel` | `string` | obligatorio | el texto del enlace a la página siguiente |
 | `pageLabel` | `(page: number) => string` | obligatorio | lo que oye un lector de pantalla en cada número, como «Página 4» |
+| `countLabel` | `(page: number, pages: number) => string` | obligatorio | lo que se lee entre las flechas donde los números no caben, como «Página 4 de 12» |
 
 ## Internal pieces
 
@@ -24,4 +25,4 @@ Recorre una lista larga por páginas. Cada página es un enlace.
 |---|---|
 | `tests/Pagination.svelte.test.ts` | qué páginas se ven y cuál es la actual, los textos del producto y que en la primera y en la última no se puede seguir, y que con una sola página no se dibuja (jsdom) |
 | `tests/Pagination.server.test.ts` | que el servidor ya manda cada página como un enlace |
-| `tests/Pagination.browser.test.ts` | la medida y el color de los números y que los enlaces abren su página sin JavaScript |
+| `tests/Pagination.browser.test.ts` | la medida y el color de los números, que donde no caben solo quedan las flechas y la cuenta, y que los enlaces abren su página sin JavaScript |

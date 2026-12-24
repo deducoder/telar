@@ -14,9 +14,11 @@
 		nextLabel: string;
 		/** What a screen reader hears of a number («Página 4»). */
 		pageLabel: (page: number) => string;
+		/** What is read between the arrows where the numbers do not fit, as on a phone («Página 4 de 12»). */
+		countLabel: (page: number, pages: number) => string;
 	}
 
-	let { page, pages, href, label, previousLabel, nextLabel, pageLabel }: Props = $props();
+	let { page, pages, href, label, previousLabel, nextLabel, pageLabel, countLabel }: Props = $props();
 
 	const PREVIOUS = 'M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z';
 	const NEXT = 'M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z';
@@ -37,12 +39,16 @@
 {/snippet}
 
 {#if pages > 1}
+	<!-- One set of links for the two forms: the style shows the numbers or the count by the width of its place, also before JavaScript -->
 	<nav class="t-pagination" aria-label={label}>
-		{@render step(open - 1, previousLabel, true)}
-		{#each shown as one, i (one)}
-			{#if i > 0 && one - shown[i - 1] > 1}<span aria-hidden="true">…</span>{/if}
-			<a href={href(one)} aria-label={pageLabel(one)} aria-current={one === open ? 'page' : undefined}>{one}</a>
-		{/each}
-		{@render step(open + 1, nextLabel, false)}
+		<div class="t-pagination-row">
+			{@render step(open - 1, previousLabel, true)}
+			{#each shown as one, i (one)}
+				{#if i > 0 && one - shown[i - 1] > 1}<span aria-hidden="true">…</span>{/if}
+				<a href={href(one)} aria-label={pageLabel(one)} aria-current={one === open ? 'page' : undefined}>{one}</a>
+			{/each}
+			<span class="t-pagination-count" aria-live="polite">{countLabel(open, pages)}</span>
+			{@render step(open + 1, nextLabel, false)}
+		</div>
 	</nav>
 {/if}

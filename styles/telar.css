@@ -178,11 +178,20 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-top
 .t-steps.is-ending>.t-step::after,.t-steps.is-ending .t-step-sym{transition-delay:calc(var(--motion-stagger)*var(--i))}
 @media (prefers-reduced-motion:reduce){:is(.t-step,.t-steps-line) .t-step-sym,.t-step b,.t-step::after,.t-steps-now{transition:none}}
 /* Pagination: the pages of a long list, each one a link. Its numbers change place from one page to the next, so no mark travels between them */
-.t-pagination{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
-.t-pagination>:is(a,span){display:inline-grid;place-items:center;box-sizing:border-box;min-width:44px;height:44px;border-radius:var(--radius-pill);color:var(--text);font:400 16px/24px var(--font-text);font-variant-numeric:tabular-nums;text-decoration:none}
-.t-pagination>a[aria-current]{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:500}
-.t-pagination>.t-pagination-step{display:inline-flex;gap:4px;padding:0 16px}
+.t-pagination{width:100%;container-type:inline-size}
+.t-pagination-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.t-pagination-row>:is(a,span){display:inline-grid;place-items:center;box-sizing:border-box;min-width:44px;height:44px;border-radius:var(--radius-pill);color:var(--text);font:400 16px/24px var(--font-text);font-variant-numeric:tabular-nums;text-decoration:none}
+.t-pagination-row>a[aria-current]{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:500}
+.t-pagination-row>.t-pagination-step{position:relative;display:inline-flex;justify-content:center;gap:4px;padding:0 16px}
 .t-pagination-step[aria-disabled]{opacity:.5}
+.t-pagination-row>.t-pagination-count{display:none}
+/* Seven places and the two ends take 578, and some more in a wider letter: in a place narrower than 600, as a phone or a panel, only the arrows and the count are drawn */
+@container (max-width:599.98px){.t-pagination-row{flex-wrap:nowrap;justify-content:space-between;gap:16px}
+.t-pagination-row>:is(a,span):not(.t-pagination-step,.t-pagination-count){display:none}
+.t-pagination-row>.t-pagination-count{display:block;min-width:0;height:auto;border-radius:0;text-align:center}
+.t-pagination-row>.t-pagination-step{flex:none;width:44px;padding:0;background:color-mix(in srgb,var(--text) 5%,transparent)}
+.t-pagination-step>.t-ico{width:24px;height:24px}
+.t-pagination-step>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 /* Code display */
 .t-code{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .t-qrtile{background:#fff;border-radius:var(--radius-card);padding:16px;width:200px;flex:none}

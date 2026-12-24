@@ -218,6 +218,8 @@
 	"t-pagehead": "public",
 	"t-pagehead--tab": "public",
 	"t-pagination": "internal",
+	"t-pagination-count": "internal",
+	"t-pagination-row": "internal",
 	"t-pagination-step": "internal",
 	"t-pair": "internal",
 	"t-palette": "internal",
