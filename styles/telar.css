@@ -687,8 +687,9 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 /* The overview card says how something running is going: its name in sans, its status and rule in the detail line, its settings at the end of the head, and three figures under it, or the line that says when it starts. */
 .t-card--overview{gap:20px}
 .t-card--overview>.t-card-sum{margin:0;font:400 15px/22px var(--font-text);color:var(--text)}
-.t-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0}
-.t-figs>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+/* Figures share the width of their place in equal columns; one that does not fit next to the others goes whole to the next line, never cut or smaller. */
+.t-figs{display:flex;flex-wrap:wrap;gap:16px;margin:0}
+.t-figs>div{flex:1 1 0;display:flex;flex-direction:column;gap:4px;min-width:min-content}
 .t-figs dt{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-figs dd{margin:auto 0 0;font:500 24px/32px var(--font-text);color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
 .t-items{display:flex;flex-direction:column;gap:10px}

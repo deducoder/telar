@@ -118,6 +118,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: no llevaban ninguno.
   - Después: está desde el principio, vacío mientras no hay nada que decir, para que un lector de pantalla oiga la respuesta.
   - Revisa: tus pruebas con `getByRole('status')`, que ahora pueden hallar más de uno.
+- Las cifras con su nombre (`t-figs`, también en `OverviewCard`) se acomodan por el ancho de su lugar.
+  - Antes: iban siempre en tres columnas, y un valor largo, como «$128,450.00», se encimaba con el de al lado.
+  - Después: van en una línea mientras caben; la que no cabe baja completa a la línea de abajo.
+  - Revisa: las tarjetas con valores largos, que ahora pueden tomar más de una línea.
 
 ### Breaking
 
