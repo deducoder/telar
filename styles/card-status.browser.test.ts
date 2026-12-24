@@ -112,9 +112,12 @@ for (const theme of behaviorThemes) {
 		it.each([390, 320])('is cut with an ellipsis in one line at %i when it does not fit, and leaves its title its room', async (width) => {
 			const page = await openFixture('CardStatusFixture', { theme, width, height: 900, props: { long: '1' } });
 			try {
-				for (const id of ['right', 'righticon', 'righttitle']) {
+				// The title keeps its longest word, so a short one takes two lines beside a long status
+				for (const [id, title] of [['right', 64], ['righticon', 64], ['righttitle', 93]] as const) {
 					const found = await page.raw.evaluate(filled, id);
-					expect([found.height, found.end, found.apart, found.title, found.cut], id).toEqual([24, 0, 12, 128, true]);
+					expect([found.height, found.end, found.apart, found.cut], id).toEqual([24, 0, 12, true]);
+					// The width of a word, which each engine measures its own way
+					expect(Math.abs(found.title - title), `${id} title ${found.title}`).toBeLessThanOrEqual(2);
 					if (id === 'righticon') expect(found.symbol, id).toEqual([7, 4]);
 				}
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

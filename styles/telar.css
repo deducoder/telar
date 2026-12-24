@@ -1037,9 +1037,11 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 /* A word of the rest and the dot after it stay together while they fit a line; wider than the card, they break inside it */
 .t-card-head>div>span>.t-card-sub-sep+span>span{display:inline-block}
 .t-card-head>div>span>.t-card-sub-sep:first-child{display:none}
-/* A status with fill, at the end of the head, is for a short text: a longer one keeps its line and its shape and is cut, and the
-   title keeps at least 128, or, in a card too narrow for that, what leaves the status 44. It is a block so that its text can be cut, with its symbol floated where the badge has it */
-.t-card:not(.t-card--overview) .t-card-head:has(>.t-badge:not(.t-badge--compact):not(.t-badge--plain))>div:first-child{min-width:min(128px,100% - 56px)}
+/* A status with fill, at the end of the head, is for a short text: one that does not fit keeps its line and its shape and is cut.
+   It does not fit where it would leave the title less than its longest word, up to 128, or, in a card too narrow for that, up to
+   what leaves the status 44. The title grows from 0, so its width only caps that floor, and its words are parted only where the
+   floor cuts them. The status is a block so that its text can be cut, with its symbol floated where the badge has it */
+.t-card:not(.t-card--overview) .t-card-head:has(>.t-badge:not(.t-badge--compact):not(.t-badge--plain))>div:first-child{min-width:auto;width:min(128px,100% - 56px);overflow-wrap:break-word}
 .t-card:not(.t-card--overview) .t-card-head>.t-badge:not(.t-badge--compact):not(.t-badge--plain){display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:24px}
 .t-card:not(.t-card--overview) .t-card-head>.t-badge:not(.t-badge--compact):not(.t-badge--plain)>.t-ico{float:left;margin:4px 4px 0 -3px}
 .t-sidepanel-head+.t-badge--plain{margin-top:-8px}

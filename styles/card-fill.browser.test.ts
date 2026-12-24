@@ -43,16 +43,19 @@ for (const theme of behaviorThemes) {
 		it.each([390, 320])('is cut inside a card at %i when Card gets it at its end, at a fixed height too', async (width) => {
 			const page = await openFixture('CardFillFixture', { theme, width, height: 900 });
 			try {
-				for (const id of ['end', 'fixed']) {
-					const { width: _, ...found } = await page.raw.evaluate(filled, id);
-					expect(found, id).toEqual({ height: 24, end: 0, apart: 12, title: 128, cut: true, out: 0 });
+				// The title keeps its longest word; in a card of a fixed height it keeps one line, so there that is the whole of it
+				for (const [id, title] of [['end', 64], ['fixed', 108]] as const) {
+					const { width: _, title: measured, ...found } = await page.raw.evaluate(filled, id);
+					expect(found, id).toEqual({ height: 24, end: 0, apart: 12, cut: true, out: 0 });
+					// The width of a word, which each engine measures its own way
+					expect(Math.abs(measured - title), `${id} title ${measured}`).toBeLessThanOrEqual(2);
 				}
 			} finally {
 				await page.close();
 			}
 		});
 
-		it('keeps title and status inside a card too narrow for 128 of title: the status is cut at 44', async () => {
+		it('keeps title and status inside a card too narrow for the longest word of its title: the status is cut at 44', async () => {
 			const page = await openFixture('CardFillFixture', { theme, width: 390, height: 900 });
 			try {
 				for (const [id, title] of [['narrow', 64], ['narrower', 40]] as const) {

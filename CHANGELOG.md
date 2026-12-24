@@ -78,7 +78,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Revisa: si escribes la tarjeta de alto fijo a mano, agrega `t-card-clip` alrededor de todo lo que va bajo `t-card-head`; sin ella se ve como antes y su menú se sigue cortando. Si tu CSS o tus pruebas buscan las partes de una `Card` con `fixed` como hijas directas de la tarjeta (`.t-card--fixed>.t-card-foot`), ahora están dentro de `t-card-clip`. Decide `fixed` desde el inicio: si cambia con la tarjeta ya en pantalla (también porque le llega `summary` o `total`), lo que va bajo la cabecera se vuelve a montar y pierde lo escrito y el foco; la cabecera y su menú se quedan como están.
 - Un estado con relleno largo al final de la cabecera de una tarjeta (`t-card-head` con `t-badge`).
   - Antes: quedaba encima del título y se salía de la tarjeta.
-  - Después: se queda en una línea y se corta con «…», y el título conserva al menos 128; en una tarjeta demasiado angosta para eso, lo que deje el estado en 44. Un estado corto se ve como antes.
+  - Después: un estado que no cabe se queda en una línea y se corta con «…», y el título conserva su palabra más larga, hasta 128 (en una tarjeta demasiado angosta para eso, lo que deje el estado en 44), así que un título corto puede pasar a dos líneas. Donde el estado y el título ya cabían, se ven como antes.
   - Revisa: que esos estados sean cortos; el texto largo va en la línea de detalle, sin relleno, donde se lee completo.
 - La línea de detalle de una tarjeta con estado (`Card`, `t-card-head`) cuando no cabe en una línea.
   - Antes: un estado largo se salía de la tarjeta y lo que seguía bajaba empezando con «·», o quedaba aplastado a un lado, una palabra por renglón.

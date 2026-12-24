@@ -55,7 +55,7 @@ a:is(.t-tracker,.t-wallet>a){-webkit-user-select:none;user-select:none}
 .t-card:not(.t-card--overview) .t-card-head>div>span:has(>.t-badge--plain):not(:has(>.t-card-sub-sep))>span:not(.t-badge){min-width:auto;max-width:100%;overflow-wrap:break-word}
 .t-card:not(.t-card--overview) .t-card-head>div>span>.t-badge.t-badge--plain{height:auto;min-height:18px;min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere}
 .t-card:not(.t-card--overview) .t-card-head>div>span>.t-badge.t-badge--plain>.t-ico{flex:none;align-self:flex-start;margin-top:1px}
-.t-card:not(.t-card--overview) .t-card-head:has(>.t-badge:not(.t-badge--compact):not(.t-badge--plain))>div:first-child{min-width:min(128px,100% - 56px)}
+.t-card:not(.t-card--overview) .t-card-head:has(>.t-badge:not(.t-badge--compact):not(.t-badge--plain))>div:first-child{min-width:auto;width:min(128px,100% - 56px);overflow-wrap:break-word}
 .t-card:not(.t-card--overview) .t-card-head>.t-badge:not(.t-badge--compact):not(.t-badge--plain){display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:24px}
 .t-card:not(.t-card--overview) .t-card-head>.t-badge:not(.t-badge--compact):not(.t-badge--plain)>.t-ico{float:left;margin:4px 4px 0 -3px}
 a:is(.t-tracker,.t-wallet>a):not([data-hold="menu"]){-webkit-user-drag:none}

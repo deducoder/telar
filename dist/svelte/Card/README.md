@@ -2,7 +2,7 @@
 
 Una caja para un tema, con tres partes que siempre van en el mismo orden: cabecera, contenido y acciones. Cada una es opcional.
 
-El estado con relleno, al final de la cabecera de una tarjeta escrita a mano (`t-badge`), es para un texto corto: si no cabe, se queda en una línea y se corta con «…», y el título conserva al menos 128; en una tarjeta demasiado angosta para eso, lo que deje el estado en 44.
+El estado con relleno, al final de la cabecera de una tarjeta escrita a mano (`t-badge`), es para un texto corto. Se corta con «…», en una línea, solo cuando no cabe: cuando dejaría al título menos que su palabra más larga, hasta 128 (en una tarjeta demasiado angosta para eso, lo que deje el estado en 44). El título conserva esa palabra, así que un título corto puede pasar a dos líneas.
 
 ## Props
 
