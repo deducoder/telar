@@ -76,3 +76,23 @@ describe('Card with a status', () => {
 		}
 	});
 });
+
+describe('the type and the buttons of Card', () => {
+	it('sets its title in sans 500, at 16/24, and holds buttons of 40, touched in 44', async () => {
+		const page = await openFixture('CardFootFixture', { width: 390, height: 844, touch: true, props: { card: '326' } });
+		try {
+			expect(await page.style('article h4', ['fontSize', 'lineHeight', 'fontWeight'])).toEqual({ fontSize: '16px', lineHeight: '24px', fontWeight: '500' });
+			expect((await page.style('article h4', ['fontFamily'])).fontFamily).toBe((await page.style('article .t-btn', ['fontFamily'])).fontFamily);
+			for (const at of [0, 1]) {
+				const button = page.raw.locator('.t-card-foot > .t-btn').nth(at);
+				const box = (await button.boundingBox())!;
+				expect(box.height).toBe(40);
+				// 1.5 px outside its top and its bottom edge is inside the 44 the button takes
+				const hit = await button.evaluate((el, [x, above, below]) => [above, below].map((y) => document.elementFromPoint(x, y) === el), [box.x + box.width / 2, box.y - 1.5, box.y + box.height + 1.5]);
+				expect(hit).toEqual([true, true]);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+});

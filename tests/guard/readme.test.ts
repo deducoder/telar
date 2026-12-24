@@ -627,9 +627,9 @@ describe('README says each component page of the manual is one board of the canv
 	});
 
 	it('says there are also pages the canvas does not draw, listed apart', () => {
-		expect(text).toContain('Además hay nueve páginas que el canvas no dibuja aparte, Command palette, Copy button, Field, Figures, Badges, QR code, Menus and dialogs, Steps y Breadcrumbs (`offCanvas`, en el mismo archivo)');
+		expect(text).toContain('Además hay catorce páginas que el canvas no dibuja aparte, Command palette, Copy button, Field, Figures, Badges, QR code, Menus and dialogs, Tab screen, Steps, Tabs, Progress, Meter, Pagination y Breadcrumbs (`offCanvas`, en el mismo archivo)');
 		expect(text).not.toContain('sumar un tablero al canvas es sumarlo ahí');
-		expect(offCanvas.map((one) => one.board)).toEqual(['Command palette', 'Copy button', 'Field', 'Figures', 'Badges', 'QR code', 'Menus and dialogs', 'Steps', 'Breadcrumbs']);
+		expect(offCanvas.map((one) => one.board)).toEqual(['Command palette', 'Copy button', 'Field', 'Figures', 'Badges', 'QR code', 'Menus and dialogs', 'Tab screen', 'Steps', 'Tabs', 'Progress', 'Meter', 'Pagination', 'Breadcrumbs']);
 	});
 
 	it('says each example has its code block, with the Svelte of its file and the HTML from what it draws', () => {
@@ -823,9 +823,9 @@ describe('README lists the CSS-only pieces and points to the manual for their ma
 	});
 
 	it('names the pieces of the table that also have a component, which exists', () => {
-		expect(pieces).toContain('No tienen componente, salvo Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Public page header (`PubHead`), Card with actions (`Card`), Overview card (`OverviewCard`), Figures (`Figures`) y Delete at the end of a sheet (`SheetDelete`); de esas ocho, aquí van sus clases.');
+		expect(pieces).toContain('No tienen componente, salvo Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Public page header (`PubHead`), Card with actions (`Card`), Overview card (`OverviewCard`), Figures (`Figures`), Meter (`Meter`) y Delete at the end of a sheet (`SheetDelete`); de esas nueve, aquí van sus clases.');
 		expect(pieces).not.toContain('contenedores: no tienen componente');
-		expect(componentSources(root).map(({ name }) => name)).toEqual(expect.arrayContaining(['Button.svelte', 'AddButton.svelte', 'PubHead.svelte', 'Card.svelte', 'OverviewCard.svelte', 'Figures.svelte', 'SheetDelete.svelte']));
+		expect(componentSources(root).map(({ name }) => name)).toEqual(expect.arrayContaining(['Button.svelte', 'AddButton.svelte', 'PubHead.svelte', 'Card.svelte', 'OverviewCard.svelte', 'Figures.svelte', 'Meter.svelte', 'SheetDelete.svelte']));
 	});
 
 	it('draws every class of the table in one of those places', () => {
@@ -917,7 +917,7 @@ describe('README says how a product tests its screens with telar/testing', () =>
 
 	it('shows the import and names every helper', () => {
 		expect(text()).toContain("from 'telar/testing'");
-		for (const one of ['sheet(', 'fab(', 'toast(', 'menu(', 'actionSheet(', 'tabBar(']) expect(text(), one).toContain(`\`${one}`);
+		for (const one of ['sheet(', 'toast(', 'menu(', 'actionSheet(', 'tabBar(']) expect(text(), one).toContain(`\`${one}`);
 	});
 });
 

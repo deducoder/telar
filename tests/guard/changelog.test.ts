@@ -41,6 +41,16 @@ describe('the changelog of Telar', () => {
 	});
 });
 
+describe('the removal of the floating button in v0.15.0', () => {
+	it('is told under Breaking, with create in the header through actions of TabScreen', () => {
+		// At the release `## Unreleased` takes the number of the version
+		const release = sections.find((one) => one.title === 'v0.15.0') ?? sections.find((one) => one.title === 'Unreleased')!;
+		const item = release.lists.find((list) => list.title === 'Breaking')!.items.find((one) => one.text.startsWith('`Fab`'));
+		const told = [item?.text, ...(item?.details ?? [])].join(' ');
+		for (const said of ['se quitó', 'cabecera', '`actions`', '`TabScreen`', '`fab`', 'telar/testing']) expect(told, said).toContain(said);
+	});
+});
+
 describe('the version of package.json', () => {
 	const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string };
 

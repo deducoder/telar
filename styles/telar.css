@@ -99,7 +99,7 @@
 /* Any control that is touched selects no text when held: what has to be copied is offered with a button. Its menu is the one of
    the links of control further down, which keeps `data-hold`. What is typed inside a control or a label is selected as always. */
 :is(button,summary,select,[role="button"],[role="tab"],[role="menuitem"],[role="option"],[role="switch"],label:has(>input:is([type="checkbox"],[type="radio"]))),
-a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-topbar-brand,.t-toc a,.t-crumbs a,.t-dl-row,.t-row,.t-wrow,.t-card--photo,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item,.t-wallet>a){-webkit-user-select:none;user-select:none}
+a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t-header a,.t-topbar-brand,.t-toc a,.t-crumbs a,.t-dl-row,.t-row,.t-wrow,.t-card--photo,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item,.t-wallet>a){-webkit-user-select:none;user-select:none}
 :is(button,summary,[role="button"],[role="tab"],[role="menuitem"],[role="option"],label) :is(input,textarea,[contenteditable]:not([contenteditable="false"])){-webkit-user-select:text;user-select:text}
 .t-pill[aria-pressed="true"],.t-pill.is-on{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:500}
 
@@ -177,6 +177,29 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-top
 /* The process ends: green goes through the steps in order */
 .t-steps.is-ending>.t-step::after,.t-steps.is-ending .t-step-sym{transition-delay:calc(var(--motion-stagger)*var(--i))}
 @media (prefers-reduced-motion:reduce){:is(.t-step,.t-steps-line) .t-step-sym,.t-step b,.t-step::after,.t-steps-now{transition:none}}
+/* Pagination: the pages of a long list, each one a link. Its numbers change place from one page to the next, so no mark travels between them */
+/* A place as wide as what it holds cannot ask the piece for its width: there it is 280, what the short form takes in one line with four figures */
+.t-pagination{width:100%;container-type:inline-size;contain-intrinsic-inline-size:280px}
+.t-pagination-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.t-pagination-row>:is(a,span){display:inline-grid;place-items:center;box-sizing:border-box;min-width:44px;height:44px;border-radius:var(--radius-pill);color:var(--text);font:400 16px/24px var(--font-text);font-variant-numeric:tabular-nums;text-decoration:none;transition:background-color var(--motion-fast) var(--ease-out)}
+.t-pagination-row>a[aria-current]{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:500}
+.t-pagination-row>.t-pagination-step{position:relative;display:inline-flex;justify-content:center;gap:4px;padding:0 16px}
+.t-pagination-step[aria-disabled]{opacity:.5;cursor:not-allowed}
+@media (hover:hover){.t-pagination-row>a[href]:not([aria-current]):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+.t-pagination-row>a[href]:not([aria-current]):active{background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-pagination-row>a[aria-current]:active{background:color-mix(in srgb,var(--text) 12%,color-mix(in srgb,var(--accent) 12%,transparent))}
+.t-pagination-row>a:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-pagination-row>.t-pagination-count{display:none}
+/* Seven places and the two ends take 578, and some more in a wider letter: in a place narrower than 600, as a phone or a panel, only the arrows and the count are drawn */
+@container (max-width:599.98px){.t-pagination-row{flex-wrap:nowrap;justify-content:space-between;gap:16px}
+.t-pagination-row>:is(a,span):not(.t-pagination-step,.t-pagination-count){display:none}
+.t-pagination-row>.t-pagination-count{display:block;min-width:0;height:auto;border-radius:0;text-align:center}
+.t-pagination-row>.t-pagination-step{flex:none;width:44px;padding:0;background:color-mix(in srgb,var(--text) 5%,transparent);transition:background-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
+@media (hover:hover){.t-pagination-row>.t-pagination-step[href]:not([aria-current]):hover{background:color-mix(in srgb,var(--text) 11%,transparent)}}
+.t-pagination-row>.t-pagination-step[href]:not([aria-current]):active{background:color-mix(in srgb,var(--text) 17%,transparent);transform:scale(.97)}
+.t-pagination-step>.t-ico{width:24px;height:24px}
+.t-pagination-step>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+@media (prefers-reduced-motion:reduce){.t-pagination-row>.t-pagination-step[href]:not([aria-current]):active{transform:none}}
 /* Code display */
 .t-code{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .t-qrtile{background:#fff;border-radius:var(--radius-card);padding:16px;width:200px;flex:none}
@@ -292,7 +315,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-top
 /* Theming: type pairs (Sobria is the default, no attribute) */
 /* Type tiles: pick a pair */
 .t-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.t-tile{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:88px;border-radius:var(--radius-card);background:var(--surface-alt);color:var(--text);cursor:pointer}
+.t-tile{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:88px;border-radius:var(--radius-card);background:var(--surface-alt);color:var(--text);cursor:pointer;font-family:var(--font-text)}
 .t-tile b{font-weight:400;font-size:28px;line-height:36px}
 .t-tile span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-tile:is([aria-pressed="true"],[aria-checked="true"]){box-shadow:inset 0 0 0 1.5px var(--accent)}
@@ -344,6 +367,11 @@ in bands; `--t-shift` its icon */
 .t-card{border-radius:var(--radius-block);background:var(--surface-alt);padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
 .t-card h4{margin:0;font:500 16px/24px var(--font-text)}
 .t-card p{margin:0;font:400 16px/24px var(--font-text);color:var(--text-muted)}
+/* The content of a card, between its head and its foot, in the color of the text; a paragraph with a class of its own keeps its color */
+.t-card-body{display:flex;flex-direction:column;gap:16px;min-width:0;font:400 16px/24px var(--font-text);color:var(--text)}
+.t-card-body>p:where(:not([class])){color:var(--text)}
+/* A content with nothing to show leaves no room */
+.t-card-body:empty{display:none}
 .t-row{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 16px;border-radius:var(--radius-card);background:var(--surface-alt);font:400 16px/24px var(--font-text)}
 /* A row of one line is 52, as a field or an option: the 12 above and below belong to its name, so a name of two lines keeps them
    and what it holds to the side, up to 52 high, does not make it taller */
@@ -474,22 +502,11 @@ in bands; `--t-shift` its icon */
 .t-iconbtn--primary:focus-visible,.t-iconbtn--primary.is-focus{outline-color:var(--accent)}
 .t-iconbtn--float{background:var(--surface-raised);border:1px solid var(--line);box-shadow:var(--elevation)}
 .t-iconbtn--float.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}@media (hover:hover){.t-iconbtn--float:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}}
-/* Floating action: a primary button at level 2. The product places it. */
-.t-fab{min-height:56px;box-shadow:var(--elevation)}
-.t-fab{overflow:hidden;transition:background-color var(--motion-fast) var(--ease-out)}
-.t-fab .lbl{display:inline-block;max-width:200px;overflow:hidden;white-space:nowrap;transition:opacity var(--motion-fast) var(--ease-out)}
-.t-fab.is-collapsed{padding:0 15px;gap:0}
-.t-fab.is-collapsed .lbl{max-width:0;opacity:0}
-/* Placement: right 16 and 24 from the bottom; with a tab bar, 16 above it (24 + 64 + 16 = 104); desktop right 48. Not drawn while a summary bar shows */
-.t-fab-wrap{position:fixed;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
-.t-fab-wrap--tabs{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
-@media (min-width:1024px){.t-fab-wrap{right:48px}}
-
 /* Segmented control and swatch */
 .t-seg{display:flex;padding:4px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);gap:0}
 .t-seg>:is(button,a){display:grid;position:relative;place-items:center;text-decoration:none;flex:1;height:40px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer}
-@media (hover:hover){.t-seg>:is(button,a):not([aria-pressed="true"],[aria-checked="true"],[aria-current="page"]):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-seg>:is(button[aria-pressed="true"],button[aria-checked="true"],a[aria-current="page"]){background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:500}
+@media (hover:hover){.t-seg>:is(button,a):not([aria-pressed="true"],[aria-checked="true"],[aria-selected="true"],[aria-current="page"]):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+.t-seg>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]){background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:500}
 /* The control is 48, as the main button: each segment is 40 and takes its touch in 44, inside the 4 around them */
 .t-seg>:is(button,a,label)::before{content:"";position:absolute;inset:-2px 0}
 /* Sliding indicator (12 Motion, motion-slide): segments share the width, so --segs and --shown place it like the tab bar */
@@ -510,17 +527,22 @@ in bands; `--t-shift` its icon */
 .t-seg:has(>label:nth-of-type(5)>input:checked){--shown:4}
 .t-seg:has(>label:nth-of-type(6)>input:checked){--shown:5}
 .t-seg:has(>label):not([data-live])>.t-seg-ind{transition:none}
-/* A link selector scrolls sideways when its labels do not fit: every segment is as wide as the longest label, so the indicator still
+/* Tabs: a segmented control whose segments show each its own content under it, 20 below and 4 in from its sides. The tab and the content
+   take the ring of the options of a form */
+.t-tabs-panel{margin-top:20px;padding:0 4px}
+.t-seg>[role="tab"]:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
+.t-tabs-panel:focus-visible{outline:1.5px solid var(--accent);outline-offset:8px;border-radius:var(--radius-photo)}
+/* A link selector and the tabs scroll sideways when their labels do not fit: every segment is as wide as the longest label, so the indicator still
    shares the width as --segs and --shown say, and each label is read whole on one line */
 /* flex-shrink:0: a box that scrolls sideways has no minimum height, so in a column that scrolls (a sheet) it would shrink to nothing */
 .t-seg-scroll{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;flex-shrink:0}.t-seg-scroll::-webkit-scrollbar{display:none}
 .t-seg-scroll>.t-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;box-sizing:border-box;width:max-content;min-width:100%}
 /* 8 on each side: three short pages, the longest of up to about 100 in the weight of the chosen one, fill a 390 phone without sliding */
-.t-seg-scroll>.t-seg>a{white-space:nowrap;padding-inline:8px}
-/* The name of the chosen page is heavier, so wider: each link keeps the room of its name in that weight (`data-label`), in a
-   copy with no height that is neither seen nor read, and the selector measures the same with any page chosen. */
-.t-seg-scroll>.t-seg>a[data-label]{align-content:center}
-.t-seg-scroll>.t-seg>a[data-label]::after{content:attr(data-label);height:0;overflow:hidden;visibility:hidden;font-weight:500;pointer-events:none}
+.t-seg-scroll>.t-seg>a,.t-seg-scroll>.t-seg>[role="tab"]{white-space:nowrap;padding-inline:8px}
+/* The name of the chosen one is heavier, so wider: each link or tab keeps the room of its name in that weight (`data-label`), in a
+   copy with no height that is neither seen nor read, and the selector measures the same with any of them chosen. */
+.t-seg-scroll>.t-seg>a[data-label],.t-seg-scroll>.t-seg>[role="tab"][data-label]{align-content:center}
+.t-seg-scroll>.t-seg>a[data-label]::after,.t-seg-scroll>.t-seg>[role="tab"][data-label]::after{content:attr(data-label);height:0;overflow:hidden;visibility:hidden;font-weight:500;pointer-events:none}
 .t-pill.is-hover{background:color-mix(in srgb,var(--text) 11%,transparent)}@media (hover:hover){.t-pill:not([aria-pressed="true"],.is-on):hover{background:color-mix(in srgb,var(--text) 11%,transparent)}}
 .t-pill:disabled,.t-pill.is-disabled{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--text-muted);cursor:not-allowed}
 .t-switch.is-hover{background:color-mix(in srgb,var(--line-strong) 75%,var(--state-to))}@media (hover:hover){.t-switch:hover:not(:disabled){background:color-mix(in srgb,var(--line-strong) 75%,var(--state-to))}}
@@ -554,7 +576,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-affix--fit:not(:has(>.t-ico,>.pre)) .t-input{padding-left:16px}
 .t-affix--fit:has(>.pre) .t-input{padding-left:max(44px,calc(var(--pre,16px) + 28px))}
 .t-affix--fit:has(>.suf) .t-input{padding-right:max(44px,calc(var(--suf,16px) + 28px))}
-.t-fieldbtn{position:absolute;right:4px;top:4px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--text-muted);cursor:pointer}
+.t-fieldbtn{position:absolute;right:4px;top:4px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--text-muted);cursor:pointer;font-family:var(--font-text)}
 @media (hover:hover){.t-fieldbtn:hover:not(:disabled){background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}}
 /* An action comes in and out of its place (12 Motion): it fades with a short scale, faster out than in. In t-swap, two icons share one place and the one that comes waits for the other to go */
 .t-swap{display:grid;flex:none}
@@ -747,11 +769,26 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-card-head{display:flex;align-items:flex-start;gap:12px}
 .t-card-head>div:first-child{flex:1;min-width:0;display:flex;flex-direction:column}
 .t-card--act .t-card-head h4{font:500 16px/24px var(--font-text)}
+/* A card that opens its detail is pressed whole, with no arrow or words that say so: the link of its title reaches over all of it, and only
+   its options are above the link */
+.t-card--open{position:relative;transition:background-color var(--motion-fast) var(--ease-out)}
+/* Held anywhere, it selects no text, as a row; WebKit does not pass it down, so it goes on all that is inside too */
+.t-card--open,.t-card--open *{-webkit-user-select:none;user-select:none}
+.t-card--open>.t-card-head h4>a{color:inherit;text-decoration:none;outline:0}
+.t-card--open>.t-card-head h4>a::after{content:"";position:absolute;inset:0;border-radius:var(--radius-block)}
+/* Every control of its options is raised by itself, alone or inside what wraps it. The wrapper is not raised, or an open menu would go under
+   the next card, and what is inside the menu, or the layer it opens, stays as it is */
+.t-card--open>.t-card-head>:not(:first-child):is(button,a,input,select,textarea,label,[role="button"],.t-iconbtn),.t-card--open>.t-card-head>:not(:first-child) :is(button,a,input,select,textarea,label,[role="button"],.t-iconbtn):not(:is(.t-menu-wrap,[role$="dialog"],label) *){position:relative;z-index:1}
+.t-card--open.is-hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){.t-card--open:has(>.t-card-head h4>a:hover){background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
+.t-card--open:has(>.t-card-head h4>a:active),.t-card--open.is-active{background-color:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
+.t-card--open:has(>.t-card-head h4>a:focus-visible:not([data-quiet])),.t-card--open.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
 /* Compact card: a set of fields that repeats, with its title inside; its fields go loose in it, never inside a group */
 .t-card--compact{padding:20px;gap:16px}
 :is(.t-card--compact,.t-card--overview) .t-card-head h4{font:500 16px/22px var(--font-text)}
 .t-card-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
-.t-card-head>.t-iconbtn,.t-card-head>div:not(:first-child)>.t-iconbtn{width:40px;height:40px;flex:none}
+/* The icon button of the options, alone or inside what wraps it, looks 40 and is touched in 44 */
+.t-card-head>.t-iconbtn,.t-card-head>:not(:first-child) .t-iconbtn:not(:is(.t-menu-wrap,[role$="dialog"]) *){position:relative;width:40px;height:40px;flex:none}
+.t-card-head>.t-iconbtn::before,.t-card-head>:not(:first-child) .t-iconbtn:not(:is(.t-menu-wrap,[role$="dialog"]) *)::before{content:"";position:absolute;inset:-2px}
 .t-card-head>.t-iconbtn{margin:0}
 .t-card-head>div:not(:first-child){flex:none;margin:-6px -10px 0 0}
 .t-card-head>.t-badge{margin-top:2px}
@@ -994,7 +1031,7 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 .t-minifoot a,.t-foot a{color:var(--accent);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color var(--motion-fast) var(--ease-out)}
 .t-minifoot a{display:inline-flex;align-items:center;min-height:44px}
 @media (hover:hover){.t-minifoot a:hover,.t-foot a:hover{text-decoration-color:currentColor}}
-.t-foot{display:flex;flex-direction:column;gap:28px;border-radius:var(--radius-block);background:var(--surface-alt);padding:32px 24px 16px;color:var(--text)}
+.t-foot{display:flex;flex-direction:column;gap:28px;border-radius:var(--radius-block);background:var(--surface-alt);padding:32px 24px 16px;color:var(--text);font-family:var(--font-text)}
 .t-foot .top{display:flex;flex-direction:column;gap:28px}
 .t-foot .who{display:flex;flex-direction:column;gap:8px}
 .t-foot .who>div{margin-top:8px}
@@ -1031,12 +1068,14 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
    what the screen holds: with the tab bar, the last element stops 24 above it (24 + 64 + 24); with a summary bar over the tabs, 24
    above that one (104 + 64 + 24). No product writes that room by hand. The bars line up with the content, 16 inside the column. */
 .t-screen{--t-clear:0px;display:flex;flex-direction:column;max-width:480px;min-height:100dvh;margin-inline:auto;box-sizing:border-box}
+.t-screen:has(>.t-sumbar-wrap){--t-clear:88px}
 .t-screen:has(>.t-tabbar-wrap){--t-clear:88px}
 .t-screen:has(>.t-tabbar-wrap):has(>.t-sumbar-wrap){--t-clear:168px}
 .t-screen-body{flex:1;display:flex;flex-direction:column;gap:24px;padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(var(--t-clear) + max(24px,env(safe-area-inset-bottom,0px)))}
 .t-screen-body>*{flex-shrink:0}
 /* The page scrolls, so what takes the focus at the foot (with Tab, or the field that failed) stops above the bars: the room the
    body leaves under its last element and 32 more for the error line under a field, which the browser does not bring with it */
+html:has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(120px + max(24px,env(safe-area-inset-bottom,0px)))}
 html:has(.t-screen>.t-tabbar-wrap){scroll-padding-bottom:calc(120px + max(24px,env(safe-area-inset-bottom,0px)))}
 html:has(.t-screen>.t-tabbar-wrap):has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(200px + max(24px,env(safe-area-inset-bottom,0px)))}
 .t-tabbar-wrap{position:fixed;left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:max(24px,env(safe-area-inset-bottom,0px));z-index:var(--z-bar)}
@@ -1086,9 +1125,10 @@ html[data-t-theme]::view-transition-old(*.t-act):only-child{animation:t-act-out 
 html[data-t-theme]::view-transition-new(*.t-act):only-child{animation:t-act-in var(--motion-base) var(--ease-out) var(--motion-stagger) both}
 /* With less motion the page only fades, shortly, and the pill and its icons are the new ones at once, with no spring */
 @media (prefers-reduced-motion:reduce){html[data-t-change]::view-transition-old(t-page){animation:t-page-out var(--motion-fast) var(--ease-in) both}html[data-t-change]::view-transition-new(t-page){animation:t-page-in var(--motion-fast) var(--ease-out) both}html[data-t-change]::view-transition-group(t-headpill),html[data-t-change]::view-transition-old(t-headpill),html[data-t-change]::view-transition-new(t-headpill){animation-duration:0s;animation-delay:0s}html[data-t-change]::view-transition-group(*.t-act),html[data-t-change]::view-transition-old(*.t-act),html[data-t-change]::view-transition-new(*.t-act),html[data-t-change]::view-transition-old(*.t-act):only-child,html[data-t-change]::view-transition-new(*.t-act):only-child{animation-duration:0s;animation-delay:0s}}
-.t-screen>.t-sumbar-wrap{left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px))}
+.t-screen>.t-sumbar-wrap{left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:max(24px,env(safe-area-inset-bottom,0px))}
 .t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(24px,env(safe-area-inset-bottom,0px)))}
 /* Safari on the iPhone keeps its own toolbar about 16 below the page: 8 leaves the bars about 24 above it, with the toolbar open or collapsed */
+@supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-screen>.t-sumbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}html:has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(120px + max(8px,env(safe-area-inset-bottom,0px)))}}}
 @supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-tabbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}.t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(8px,env(safe-area-inset-bottom,0px)))}.t-screen-body{padding-bottom:calc(var(--t-clear) + max(8px,env(safe-area-inset-bottom,0px)))}}}
 @supports (-webkit-touch-callout:none){@media (display-mode:browser){html:has(.t-screen>.t-tabbar-wrap){scroll-padding-bottom:calc(120px + max(8px,env(safe-area-inset-bottom,0px)))}html:has(.t-screen>.t-tabbar-wrap):has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(200px + max(8px,env(safe-area-inset-bottom,0px)))}}}
 /* The bottom action: the one primary of a screen, fixed at its foot on the line of the tab bar (24 from the bottom, or the safe
@@ -1101,7 +1141,7 @@ html[data-t-theme]::view-transition-new(*.t-act):only-child{animation:t-act-in v
 .t-actionbar>.t-btn.is-quiet{opacity:.5}
 .t-screen:has(>.t-actionbar){--t-clear:72px}
 @supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-actionbar{bottom:max(8px,env(safe-area-inset-bottom,0px))}}}
-/* The fade under the bars fixed at the bottom: what passes under the tab bar, the summary bar over the tabs or the bottom action blurs and
+/* The fade under the bars fixed at the bottom: what passes under the tab bar, the summary bar (over the tabs or alone) or the bottom action blurs and
    fades to the page before it reaches the bar, so the bar is never mistaken for the content. It rises 56 above the highest bar (--t-fade) and
    reaches the edge solid in the color of the page. It hangs from the highest bar, as the sheet hangs its foot: Safari of the iPhone draws the
    page on under its own toolbar, and it draws there what hangs from a fixed element, never a pseudo-element fixed on its own. The bars
@@ -1109,17 +1149,17 @@ html[data-t-theme]::view-transition-new(*.t-act):only-child{animation:t-act-in v
    the end of the page, so nothing shows sharp there; the blur (::before) stops at it, because Safari cuts a blur there in a straight line.
    --t-fade-at is how far the bar it hangs from stands above the end of the page. Only where the browser can turn it off at the end */
 @supports (animation-timeline:view()) and (timeline-scope:none){
-.t-screen:has(>.t-tabbar-wrap,>.t-actionbar){--t-fade-foot:max(24px,env(safe-area-inset-bottom,0px));--t-fade:calc(var(--t-clear) - 24px + var(--t-fade-foot) + 56px);--t-fade-at:var(--t-fade-foot);timeline-scope:--t-end}
+.t-screen:has(>.t-tabbar-wrap,>.t-sumbar-wrap,>.t-actionbar){--t-fade-foot:max(24px,env(safe-area-inset-bottom,0px));--t-fade:calc(var(--t-clear) - 24px + var(--t-fade-foot) + 56px);--t-fade-at:var(--t-fade-foot);timeline-scope:--t-end}
 .t-screen:has(>.t-tabbar-wrap):has(>.t-sumbar-wrap){--t-fade-at:calc(80px + var(--t-fade-foot))}
-:is(.t-screen:not(:has(>.t-sumbar-wrap))>.t-tabbar-wrap,.t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap,.t-screen>.t-actionbar)::before,:is(.t-screen:not(:has(>.t-sumbar-wrap))>.t-tabbar-wrap,.t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap,.t-screen>.t-actionbar)::after{content:"";position:absolute;left:50%;width:100vw;margin-left:-50vw;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 calc(var(--t-fade) * .4));mask-image:linear-gradient(to bottom,transparent,#000 calc(var(--t-fade) * .4));animation:t-fade-end linear both;animation-timeline:--t-end;animation-range:exit -48px exit 0%}
-:is(.t-screen:not(:has(>.t-sumbar-wrap))>.t-tabbar-wrap,.t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap,.t-screen>.t-actionbar)::before{bottom:calc(-1 * var(--t-fade-at));height:var(--t-fade);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-:is(.t-screen:not(:has(>.t-sumbar-wrap))>.t-tabbar-wrap,.t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap,.t-screen>.t-actionbar)::after{bottom:calc(-1 * var(--t-fade-at) - 200px);height:calc(var(--t-fade) + 200px);background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--surface) 85%,transparent) calc(var(--t-fade) * .4),var(--surface) calc(var(--t-fade) * .7))}
+:is(.t-screen:not(:has(>.t-sumbar-wrap))>.t-tabbar-wrap,.t-screen>.t-sumbar-wrap,.t-screen>.t-actionbar)::before,:is(.t-screen:not(:has(>.t-sumbar-wrap))>.t-tabbar-wrap,.t-screen>.t-sumbar-wrap,.t-screen>.t-actionbar)::after{content:"";position:absolute;left:50%;width:100vw;margin-left:-50vw;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 calc(var(--t-fade) * .4));mask-image:linear-gradient(to bottom,transparent,#000 calc(var(--t-fade) * .4));animation:t-fade-end linear both;animation-timeline:--t-end;animation-range:exit -48px exit 0%}
+:is(.t-screen:not(:has(>.t-sumbar-wrap))>.t-tabbar-wrap,.t-screen>.t-sumbar-wrap,.t-screen>.t-actionbar)::before{bottom:calc(-1 * var(--t-fade-at));height:var(--t-fade);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+:is(.t-screen:not(:has(>.t-sumbar-wrap))>.t-tabbar-wrap,.t-screen>.t-sumbar-wrap,.t-screen>.t-actionbar)::after{bottom:calc(-1 * var(--t-fade-at) - 200px);height:calc(var(--t-fade) + 200px);background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--surface) 85%,transparent) calc(var(--t-fade) * .4),var(--surface) calc(var(--t-fade) * .7))}
 /* It follows the end of the body, not the page: at the end of the list, or where the content does not reach the bar, nothing passes under
    it and it turns off, so the last element shows whole and sharp. The manual scrolls its own box, and the body follows it there too. The
    screen lends the body's timeline to the bar it hangs from */
-.t-screen:has(>.t-tabbar-wrap,>.t-actionbar)>.t-screen-body{view-timeline:--t-end block;view-timeline-inset:0px}
+.t-screen:has(>.t-tabbar-wrap,>.t-sumbar-wrap,>.t-actionbar)>.t-screen-body{view-timeline:--t-end block;view-timeline-inset:0px}
 @keyframes t-fade-end{from{opacity:1}to{opacity:0}}
-@supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-screen:has(>.t-tabbar-wrap,>.t-actionbar){--t-fade-foot:max(8px,env(safe-area-inset-bottom,0px))}}}
+@supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-screen:has(>.t-tabbar-wrap,>.t-sumbar-wrap,>.t-actionbar){--t-fade-foot:max(8px,env(safe-area-inset-bottom,0px))}}}
 }
 /* Visually hidden, still read by screen readers */
 .t-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -1152,7 +1192,7 @@ a[href]:not([data-hold="menu"]){--t-hold:none;-webkit-touch-callout:none}
    dragged there; with a mouse a row, a card or a text link is still dragged to another tab */
 @media (hover:none){a[href]:not([data-hold="menu"]){-webkit-user-drag:none}}
 /* A control is not dragged with a mouse either; a row or a card still is, to another tab */
-a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-header a,.t-topbar-brand,.t-toc a,.t-crumbs a,.t-dl-row,.t-row--locked,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item,.t-wallet>a,.t-seg>a):not([data-hold="menu"]){-webkit-user-drag:none}
+a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t-header a,.t-topbar-brand,.t-toc a,.t-crumbs a,.t-dl-row,.t-row--locked,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item,.t-wallet>a,.t-seg>a):not([data-hold="menu"]){-webkit-user-drag:none}
 a.t-row,a.t-card--photo{color:var(--text);text-decoration:none;outline:none;transition:background-color var(--motion-fast) var(--ease-out)}
 a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){a.t-row:hover,a.t-card--photo:hover,.t-tile:hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
 :is(a.t-row,a.t-card--photo,.t-choice,.t-tile):is(:active,.is-active){background-color:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
@@ -1178,7 +1218,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 :where(.t-stepper button,.t-fieldbtn,.t-upload,.t-notice--action,.t-foot .social a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-disc:is(:active,.is-active) .t-disc-i,.t-fieldbtn:is(:active,.is-active):not(:disabled),.t-stepper button:is(:active,.is-active):not(:disabled),.t-foot .social a:is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent);color:var(--text)}
 .t-tabbar a:not([aria-current]):is(:active,.is-active),.t-header nav a:not([aria-current]):is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
-.t-seg>:is(button,a):not([aria-pressed="true"],[aria-checked="true"],[aria-current="page"],:disabled,[aria-disabled="true"]):is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-seg>:is(button,a):not([aria-pressed="true"],[aria-checked="true"],[aria-selected="true"],[aria-current="page"],:disabled,[aria-disabled="true"]):is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
 .t-notice--action:is(:active,.is-active):where(:not(:disabled,[aria-disabled="true"])){box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--state-to) 12%,transparent)}
 .t-upload.is-hover{background:color-mix(in srgb,var(--text) 11%,transparent)}
 .t-disc.is-hover .t-disc-i,.t-fieldbtn.is-hover,.t-foot .social a.is-hover{background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}
@@ -1220,6 +1260,27 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-meters>.t-meter>span:first-child>span:last-child{color:var(--text-muted);font-variant-numeric:tabular-nums}
 .t-meters>.t-meter>.track{height:6px}
 .t-meter.is-full>span:first-child>span:last-child{color:var(--text);font-weight:500}
+/* Progress: the bar of a meter for what goes on to an end, in the tone of its status, which Telar chooses. It goes after the meters in a group, whose number is muted */
+.t-progress--info{--t-tone:var(--info)}
+.t-progress--success{--t-tone:var(--success)}
+.t-progress--danger{--t-tone:var(--danger)}
+.t-progress{--v:0%}
+.t-progress>span:first-child{align-items:flex-start;gap:12px}
+.t-progress>span:first-child>span:first-child{min-width:0;overflow-wrap:anywhere}
+/* In a group the last thing of the line is muted, and with no value to say the name is the last */
+.t-meters>.t-progress>span:first-child>span:first-child{color:var(--text)}
+/* The value stays in one line next to a long name; a long error takes the lines it needs, with its symbol in the first one */
+.t-progress-end{display:flex;flex:none;align-items:flex-start;gap:4px;max-width:60%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.t-progress-end>.t-ico{flex:none;width:16px;height:1lh}
+.t-progress:is(.t-progress--success,.t-progress--danger)>span:first-child>span:last-child{color:var(--t-tone)}
+.t-progress:is(.t-progress--success,.t-progress--danger)>span:first-child>.t-progress-end{font-weight:500}
+/* The bar is as wide as its track and what is seen of it is clipped, so it moves without changing its size (12 Motion) */
+.t-progress>.track>i{background:var(--t-tone);clip-path:inset(0 calc(100% - var(--v)) 0 0 round 999px);transition:clip-path var(--motion-base) var(--ease-out),background-color var(--motion-fast) var(--ease-out)}
+/* While how much is left is not known, a piece of the bar goes along the track and starts over; with less motion, or when it failed, it stays at the half */
+@keyframes t-progress{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.t-progress--unknown>.track>i{width:40%;clip-path:none;animation:t-progress var(--motion-pulse) var(--ease-fold) infinite}
+.t-progress--unknown.t-progress--danger>.track>i{width:50%;animation:none}
+@media (prefers-reduced-motion:reduce){.t-progress>.track>i{transition:none}.t-progress--unknown>.track>i{width:50%;animation:none}}
 /* Two numbers, one value (canvas v134, 03 Inputs) */
 .t-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .t-pair .t-stepper--field input{min-width:0}
@@ -1491,7 +1552,7 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-ident :is(h2,p){min-width:0;max-width:100%;overflow-wrap:anywhere}
 :root{--z-bar:2;--z-sheet:3}
 .t-toast{z-index:var(--z-toast,calc(var(--z-dialog,calc(var(--z-sheet,3) + 1)) + 1))}
-.t-float-in,.t-fab-wrap,.t-sumbar-wrap{z-index:var(--z-bar)}
+.t-float-in,.t-sumbar-wrap{z-index:var(--z-bar)}
 .t-veil,.t-sheet,.t-actsheet{z-index:var(--z-sheet)}
 .t-scanner,.t-scanner-denied{z-index:var(--z-sheet)}
 .t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}
@@ -1502,22 +1563,6 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 @media (max-width:1023px){
 .t-sheet::after,.t-actsheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}
 }
-/* Create button: its shape is three pieces that only move with transform (a cap that slides, a middle that shrinks, a cap that stays),
-   so the button keeps its layout and nothing is cut while it folds. Icon and label slide together; the label fades only when folding.
-   The component measures --t-fold (from the icon's center to the center of the folded circle) and --t-span (width less 56). */
-.t-fab:has(>.t-fab-m),.t-fab.is-collapsed:has(>.t-fab-m){padding:0 33px;gap:8px;border-width:0;border-color:transparent;background:transparent;box-shadow:none;position:relative;isolation:isolate;transition:none}
-.t-fab-wrap:has(.t-fab-m){filter:var(--elevation-filter)}
-:is(.t-fab-l,.t-fab-m,.t-fab-r){position:absolute;top:0;bottom:0;background:var(--accent);z-index:-1;transition:transform var(--motion-base) var(--ease-fold)}
-.t-fab-l,.t-fab-r{width:56px;border-radius:999px}.t-fab-l{left:0}.t-fab-r{right:0}
-.t-fab-m{left:27px;right:27px;transform-origin:right center}
-.t-fab.is-collapsed>.t-fab-l{transform:translateX(var(--t-span,0px))}
-.t-fab.is-collapsed>.t-fab-m{transform:scaleX(0)}
-.t-fab:has(>.t-fab-m) .lbl,.t-fab.is-collapsed:has(>.t-fab-m) .lbl{max-width:none;transition:opacity 0s,transform var(--motion-base) var(--ease-fold)}
-.t-fab:has(>.t-fab-m)>.t-ico{transition:transform var(--motion-base) var(--ease-fold)}
-.t-fab.is-collapsed:has(>.t-fab-m)>.t-ico{transform:translateX(var(--t-fold,0px))}
-.t-fab.is-collapsed:has(>.t-fab-m) .lbl{opacity:0;transform:translateX(var(--t-fold,0px));transition:opacity 120ms var(--ease-in),transform var(--motion-base) var(--ease-fold)}
-.t-fab:has(>.t-fab-m):is(.is-hover,:active)>:is(.t-fab-l,.t-fab-m,.t-fab-r){background:color-mix(in srgb,var(--accent) 88%,var(--state-to))}
-@media (hover:hover){.t-fab:has(>.t-fab-m):hover>:is(.t-fab-l,.t-fab-m,.t-fab-r){background:color-mix(in srgb,var(--accent) 88%,var(--state-to))}}
 /* Motion (canvas v155, 12 Motion). Only transform, opacity and clip-path move; nothing with text scales or bounces, except the press of a button. */
 .t-switch:checked::after{transform-origin:right center}
 .t-switch:active:not(:disabled)::after{transform:scaleX(1.25)}
@@ -1717,7 +1762,7 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
 .t-contents a{display:flex;align-items:center;box-sizing:border-box;min-height:var(--t-contents-row);padding:calc((var(--t-contents-row) - 22px) / 2) 12px;border-radius:var(--radius-pill);color:var(--text-muted);font:400 15px/22px var(--font-text);text-decoration:none}
 /* The page that is open goes in a pill of the accent and any other takes the veil of the text under the pointer and pressed: the rules of
    the side nav of an app, which it shares. A long name goes on to a second line, never cut */
-.t-contents-head{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-height:var(--t-contents-row);padding:0 6px 0 12px;font:500 15px/22px var(--font-text);color:var(--text);cursor:pointer}
+.t-contents-head{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-height:var(--t-contents-row);padding:0 calc((var(--t-contents-row) - 24px) / 2) 0 12px;font:500 15px/22px var(--font-text);color:var(--text);cursor:pointer}
 /* The headers stay in view while the list scrolls: each one sticks under those before it at the top, and above those after it at the
    bottom while its place is further down, painted as the ground of the page over the pages that pass. It takes its place from `--i` and
    how many there are from `--n`, which the component writes. A link brought into view, as the one that takes the focus, is left clear */
@@ -1727,9 +1772,10 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
 .t-contents-head i{font-style:normal;font-weight:400;color:var(--text-muted)}
 .t-contents-i{flex:none;margin-left:auto;color:var(--text-muted);transition:transform var(--motion-base) var(--ease-fold)}
 [aria-expanded="true"]>.t-contents-i{transform:rotate(180deg)}
-/* A section with its own page: its name is a link in the weight of a header, and its arrow a round button of the height of a row */
-div.t-contents-head{cursor:auto;padding:0 6px 0 0}
-.t-contents-head>a{flex:1;color:var(--text);font-weight:500}
+/* A section with its own page: its name is a link in the weight of a header, and its arrow a round button of the height of a row. The
+   button lies on the edge of the list, and the arrow of the other headers in line with the icon centred in it */
+div.t-contents-head{cursor:auto;padding:0}
+.t-contents-head>a{display:block;flex:1;color:var(--text);font-weight:500}
 .t-contents-fold{all:unset;flex:none;display:grid;place-items:center;width:var(--t-contents-row);height:var(--t-contents-row);border-radius:var(--radius-pill);cursor:pointer}
 .t-contents-fold .t-contents-i{margin:0}
 @media (hover:hover){.t-contents-fold:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}

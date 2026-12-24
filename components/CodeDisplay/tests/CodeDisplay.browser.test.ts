@@ -61,3 +61,19 @@ describe('CodeDisplay with the high correction the product prints', () => {
 	});
 });
 
+
+describe('CodeDisplay with letters outside of ASCII', () => {
+	it.each([
+		['a text with accents', 'Café de Comitán'],
+		['a text with ñ', 'Mañana en la montaña'],
+		['an emoji', '🌽 maíz']
+	])('is read by a camera as its value: %s', async (_, value) => {
+		const page = await openFixture('QrOnlyFixture', { ...phone, props: { value } });
+		try {
+			const png = PNG.sync.read(await page.raw.locator('.t-qrtile').screenshot());
+			expect(jsQR(new Uint8ClampedArray(png.data), png.width, png.height)?.data).toBe(value);
+		} finally {
+			await page.close();
+		}
+	});
+});

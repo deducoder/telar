@@ -1,6 +1,6 @@
 // A bar fixed to the bottom of the screen ends the room below a piece just as the screen does: a menu that opens under the piece
 // measures the room it has down to the first of them under it, or to the bottom of the screen.
-const BARS = '.t-tabbar,.t-sumbar-wrap,.t-fab-wrap';
+const BARS = '.t-tabbar,.t-sumbar-wrap';
 export function floor(from) {
     let line = window.innerHeight;
     for (const bar of document.querySelectorAll(BARS)) {

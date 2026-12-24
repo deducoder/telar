@@ -359,3 +359,21 @@ describe('telar-check finds a component that is going, deprecated in v0.15.0', (
 		).toEqual(['src/lazy.ts:1 PasswordField is deprecated and removed in v0.16.0: use Field', 'src/login.svelte:2 PasswordField is deprecated and removed in v0.16.0: use Field']);
 	});
 });
+
+describe('telar-check finds the floating button, removed in v0.15.0', () => {
+	it('lists each file that imports it or writes one of its classes, with its line', async () => {
+		const telar = loadNames(join(import.meta.dirname, '..'));
+		expect(
+			await found(
+				{
+					'src/list.svelte': "<script>\n\timport Fab from 'telar/components/Fab.svelte';\n</script>\n<Fab label=\"Crear\" icon=\"M0 0\" />\n",
+					'src/own.svelte': '<button class="t-btn t-fab">Crear</button>\n'
+				},
+				{ ...telar, internal: [] }
+			)
+		).toEqual([
+			'src/list.svelte:2 Fab is removed in v0.15.0: use TabScreen with actions: create lives in the header',
+			'src/own.svelte:1 t-fab is removed in v0.15.0: use TabScreen with actions: create lives in the header'
+		]);
+	});
+});

@@ -66,8 +66,8 @@ describe('telar.css pieces from the canvas', () => {
 	it('puts the toast above every layer and the fixed bars below them, each on a level a product can change', () => {
 		expect(css).toContain(':root{--z-bar:2;--z-sheet:3}');
 		expect(css).toContain('.t-toast{z-index:var(--z-toast,calc(var(--z-dialog,calc(var(--z-sheet,3) + 1)) + 1))}');
-		expect(css).toContain('.t-float-in,.t-fab-wrap,.t-sumbar-wrap{z-index:var(--z-bar)}');
-		expect(css).not.toMatch(/\.t-(float-in|fab-wrap|sumbar-wrap)\{[^}]*z-index:\d/);
+		expect(css).toContain('.t-float-in,.t-sumbar-wrap{z-index:var(--z-bar)}');
+		expect(css).not.toMatch(/\.t-(float-in|sumbar-wrap)\{[^}]*z-index:\d/);
 	});
 
 	it('keeps a pulled-up sheet and action sheet without a straight cut on a phone', () => {
@@ -110,6 +110,11 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(24px,env(safe-area-inset-bottom,0px)))}');
 		expect(css).toContain('calc(var(--t-clear) + max(24px,env(safe-area-inset-bottom,0px)))');
 		expect(css).toContain('@supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-tabbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}.t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(8px,env(safe-area-inset-bottom,0px)))}.t-screen-body{padding-bottom:calc(var(--t-clear) + max(8px,env(safe-area-inset-bottom,0px)))}}}');
+	});
+
+	it('keeps the summary bar of a screen with no tabs on the line of the tab bar, in Safari on the iPhone too', () => {
+		expect(css).toContain('.t-screen>.t-sumbar-wrap{left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:max(24px,env(safe-area-inset-bottom,0px))}');
+		expect(css).toContain('@supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-screen>.t-sumbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}html:has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(120px + max(8px,env(safe-area-inset-bottom,0px)))}}}');
 	});
 
 	it('slides a row of pills that do not fit from edge to edge, keeping the margin of the page for its first and last pills', () => {
@@ -270,10 +275,9 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}');
 	});
 
-	it('has what the canvas added in v116: the floating action button placement', () => {
-		for (const piece of ['t-fab-wrap', 't-fab-wrap--tabs']) expect(expected, piece).toContain(piece);
-		expect(css).toContain('.t-fab-wrap{position:fixed;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}');
-		expect(css).toContain('.t-fab-wrap--tabs{bottom:calc(104px + env(safe-area-inset-bottom,0px))}');
+	it('has no floating button, removed in v0.15.0: create lives in the header', () => {
+		expect(css).not.toContain('t-fab');
+		expect(expected.filter((name) => name.startsWith('t-fab'))).toEqual([]);
 	});
 
 	it('has what the canvas added in v117: the failed image color and the skeleton that covers a loading image', () => {
