@@ -8,7 +8,7 @@ const root = fileURLToPath(new URL('./manual/pages/', import.meta.url));
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? files(join(dir, entry.name)) : entry.name.endsWith('.svelte') ? [join(dir, entry.name)] : []));
 const pages = files(root).map((file) => {
 	const source = readFileSync(file, 'utf8');
-	const declared = source.match(/export const page = \{ title: '([^']*)', group: '([^']*)'(?:, family: '([^']*)')?, order: (\d+)(?:, description: '([^']*)')? \};/);
+	const declared = source.match(/export const page = \{ title: '([^']*)', group: '([^']*)'(?:, family: '([^']*)')?, order: (\d+(?:\.\d+)?)(?:, description: '([^']*)')? \};/);
 	return { path: relative(root, file).replace(/\.svelte$/, ''), title: declared?.[1], group: declared?.[2], family: declared?.[3], order: declared ? Number(declared[4]) : undefined, description: declared?.[5] };
 });
 
@@ -69,7 +69,7 @@ describe('the page files of the manual', () => {
 					['Contenido', ['Lists', 'Line items', 'Locked row', 'Photo cards', 'Images', 'Badges', 'Code display', 'Tracker compact']],
 					['Avisos', ['Toast', 'Feedback']],
 					['Superficies', ['Cards', 'Menus and dialogs', 'Sheets', 'Detail sheet', 'Disclosure', 'Command palette']],
-					['Navegación', ['Navigation', 'On this page']],
+					['Navegación', ['Navigation', 'Tabs', 'On this page']],
 					['Estructura', ['Desktop', 'Footer']]
 				]
 			]

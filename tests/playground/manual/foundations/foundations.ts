@@ -310,6 +310,7 @@ export const motionFamilies: MotionFamily[] = [
 		rules: [['Se estira al viajar', 'El borde de adelante sale primero y el de atrás 60 ms después.'], ['Llega con el resorte', 'Llega con `--spring` en `--motion-slide`.'], ['Con menos movimiento, salta', 'Con movimiento reducido salta sin estirarse.']],
 		pieces: [
 			{ name: 'Pestañas', piece: 'TabBar', moments: ['Toque'] },
+			{ name: 'Pestañas con contenido', piece: 'Tabs', moments: ['Toque'], note: 'Lo que se ve debajo sigue el patrón Cambio de contenido.' },
 			{ name: 'Grupo de opciones', piece: 'OptionGroup', moments: ['Toque'] },
 			{ name: 'Selector de enlaces', piece: 'LinkSelector', moments: ['Toque'] }
 		]
