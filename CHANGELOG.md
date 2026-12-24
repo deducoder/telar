@@ -37,6 +37,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-stepper is-error` y `t-stepper is-ok`: el borde de un `Stepper` con error y el de uno que ya se comprobó.
 - `CopyButton`: un botón que copia un texto (`value`) con un toque, también donde el navegador no da el portapapeles. Dice «Copiado» (`copiedLabel`) o «No se copió» (`errorLabel`) durante 2 segundos, y un lector de pantalla lo oye. Con `value` vacío no copia nada. Con `iconOnly` lleva solo su ícono.
 - `QrCode`: un texto o un enlace (`value`) como un QR que lee cualquier cámara, también con acentos, sobre una placa blanca en los dos modos. `label` es lo que oye un lector de pantalla, `correction` cuánto puede estar rayado sin dejar de leerse y `size` si mide 200 o 160 (`small`). Con un valor vacío, o que no cabe en un QR, no dibuja nada. Solo dibuja el QR: el código escrito y el botón de copiar van aparte.
+- `Figures`: unas cuantas cifras con su nombre (`items`), acomodadas por el ancho de su lugar. El valor sale como lo escribe el producto, y `change` dice con palabras cómo cambió; los nombres, los valores y los cambios de un renglón empiezan a la misma altura. `label` dice de qué son a un lector de pantalla.
+- `t-figs-change`: cómo cambió una cifra de `t-figs`, con palabras y en gris, bajo su valor.
 
 ### Changed
 
@@ -152,6 +154,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: en una fila o una rejilla más alta se estiraba, con una franja blanca bajo el QR.
   - Después: mide 200 × 200, y la chica 160 × 160, en cualquier acomodo.
   - Revisa: si le diste a la placa un alto propio para que no se estirara, quítalo.
+- Las cifras con su nombre (`t-figs`, también en `OverviewCard`) se acomodan por el ancho de su lugar.
+  - Antes: iban siempre en tres columnas, y un valor largo, como «$128,450.00», se encimaba con el de al lado.
+  - Después: van en una línea mientras caben; la que no cabe baja completa a la línea de abajo. Cuatro van de dos en dos hasta que hay espacio para una línea.
+  - Revisa: las tarjetas con valores largos, que ahora pueden tomar más de una línea, y las listas de cuatro o más cifras, que ya no van de tres en tres. Una o dos cifras se reparten todo el ancho, en lugar de dejar vacías las columnas que faltan: la segunda queda más a la derecha.
 
 ### Breaking
 

@@ -695,10 +695,18 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 /* The overview card says how something running is going: its name in sans, its status and rule in the detail line, its settings at the end of the head, and three figures under it, or the line that says when it starts. */
 .t-card--overview{gap:20px}
 .t-card--overview>.t-card-sum{margin:0;font:400 15px/22px var(--font-text);color:var(--text)}
-.t-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0}
-.t-figs>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+/* Figures share the width of their place in equal columns; one that does not fit next to the others goes whole to the next line, never cut or smaller. */
+.t-figs{display:flex;flex-wrap:wrap;gap:16px;margin:0}
+.t-figs>div{flex:1 1 0;display:flex;flex-direction:column;gap:4px;min-width:min-content}
+/* Four take half of the line each, so they go two per row, until the four fit in one: at 480, or at the width they ask for in one line (--t-figs-line, which the component measures) when it is more. The factor is large so that no fraction of a pixel falls between the two. */
+.t-figs:has(>:nth-child(4))>div{flex-basis:clamp(0px,(max(480px,var(--t-figs-line,0px)) - 100%)*99999,50% - 8px)}
+/* A value is as wide as its text and not as its column: Figures hears by it when its letters change. */
+.t-figs dt+dd{align-self:flex-start}
 .t-figs dt{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-figs dd{margin:auto 0 0;font:500 24px/32px var(--font-text);color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The change of a figure, in words under its value. With one in the list, the values go right under their names, so they stay at the same height where only some change; where a name takes two lines, Figures lowers the values of the others (--t-figs-drop). */
+.t-figs dd.t-figs-change{margin:0;font:400 13px/18px var(--font-text);color:var(--text-muted);white-space:normal}
+.t-figs:has(.t-figs-change) dt+dd{margin-top:var(--t-figs-drop,0px)}
 .t-items{display:flex;flex-direction:column;gap:10px}
 .t-item{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;font:400 15px/22px var(--font-text)}
 .t-item>i{font-style:normal;color:var(--text-muted)}

@@ -126,6 +126,7 @@
 	"t-fieldbtn": "public",
 	"t-fieldset": "public",
 	"t-figs": "public",
+	"t-figs-change": "public",
 	"t-float-in": "internal",
 	"t-flow-bottom": "internal",
 	"t-flow-content": "internal",
