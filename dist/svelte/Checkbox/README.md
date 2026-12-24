@@ -1,0 +1,37 @@
+# Checkbox
+
+Una casilla para aceptar una sola cosa que se envía con un formulario, con su nombre, su ayuda y su error. Si algo se aplica al tocarlo, es `Switch`; para elegir varias opciones de una lista, `Choice`.
+
+Además acepta los atributos de `<input>`, menos `type`, `class`.
+
+## Props
+
+| Prop | Tipo | Por omisión | |
+|---|---|---|---|
+| `label` | `string` | obligatorio | |
+| `detail` | `string` | | una segunda línea: qué hace, o por qué no se puede tocar |
+| `checked` | `boolean` | `false` | enlazable |
+| `disabled` | `boolean` | `false` | |
+| `help` | `string` | | |
+| `error` | `string` | | sale al salir de la casilla o al enviar su formulario |
+| `submitted` | `boolean` | `false` | |
+
+## Snippets
+
+| Snippet | |
+|---|---|
+| `children` | el texto de la línea cuando lleva enlaces, en lugar de `label`, que es lo que oye un lector de pantalla |
+
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/form`: avisa que el formulario se envía o se reinicia
+- `shared/leave`: dice que se salió de la casilla al soltar lo que se presiona, para que el error no mueva un botón antes de su clic
+- `FieldFrame`: la ayuda y el error
+
+## Tests
+
+| Archivo | Qué prueba |
+|---|---|
+| `tests/Checkbox.svelte.test.ts` | su nombre, su segunda línea, el texto con enlaces, cuándo no se puede tocar, su ayuda y su error: cuándo sale y qué oye un lector de pantalla (jsdom) |
+| `tests/Checkbox.browser.test.ts` | lo que su formulario envía, también sin JavaScript, un enlace que no la marca, y el lugar y el tono de su error |

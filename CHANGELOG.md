@@ -38,6 +38,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-check` a medias (`indeterminate`): unas opciones de las que reúne están marcadas y otras no.
 - `t-check` con `aria-invalid="true"` y sin marcar, y `t-group is-error`: el borde de una casilla que falta y el de un grupo de opciones con error.
 - `t-checkline` con una segunda línea (`small`) y apagada (`is-off`).
+- `Checkbox`: una casilla para aceptar una sola cosa, con su nombre (`label`), una segunda línea (`detail`), su ayuda (`help`) y su error (`error`, `submitted`), que se ven y funcionan como en `Field`. Un texto con enlaces va como contenido. `checked` se liga con `bind:checked` y, con `name`, viaja en un formulario, también sin JavaScript.
 - `Switch`: una línea con su nombre (`label`), una segunda línea (`detail`) y un interruptor que aplica al tocarlo. `checked` se liga con `bind:checked` y, con `name`, viaja en un formulario, también sin JavaScript.
 
 ### Changed
