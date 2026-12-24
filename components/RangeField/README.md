@@ -26,13 +26,13 @@ El campo para pedir un periodo: un inicio y un final en dos cajas, con su nombre
 | `endName` | `string` | | el nombre con que viaja el final |
 | `form` | `string` | | el `id` de su formulario, si no está dentro |
 | `required` | `boolean` | | |
-| `disabled` | `boolean` | | |
+| `disabled` | `boolean` | | no se abre, no se envía y no dice ningún error |
 | `decimals` | `number` | | como en `Field` |
 | `currency` | `string` | `'MXN'` | como en `Field` |
 | `showCurrency` | `boolean` | `false` | como en `Field` |
 | `decreaseLabel` | `string` | | el nombre del botón de menos; `quantity` lo pide |
 | `increaseLabel` | `string` | | el nombre del botón de más; `quantity` lo pide |
-| `step` | `number` | `1` | en `quantity`, cuánto mueve cada toque; en `time`, cada cuántos minutos se puede elegir: 1, 5, 10, 15, 20 o 30 |
+| `step` | `number` | `1` | en `quantity`, cuánto mueve cada toque; en `time`, cada cuántos minutos se puede elegir: 1, 5, 10, 15, 20 o 30; en los demás tipos no hace nada |
 | `hourCycle` | `12 \| 24` | `24` | como en `TimePicker` |
 | `hourLabel` | `string` | `'Hora'` | como en `TimePicker` |
 | `minuteLabel` | `string` | `'Minuto'` | como en `TimePicker` |
@@ -71,4 +71,6 @@ El campo para pedir un periodo: un inicio y un final en dos cajas, con su nombre
 | `tests/RangeField.svelte.test.ts` | las dos cajas de cada tipo, su nombre, su ayuda y su error una sola vez, cuándo aparece o se quita el error y que viajan con su formulario (jsdom) |
 | `tests/RangeField.server.test.ts` | dibujado en el servidor, el inicio y el final llevan su nombre y su valor, para enviarse sin JavaScript, y el error del producto ya marcado |
 | `tests/RangeField.browser.test.ts` | que lo que lleva cada caja quepa, también a 320 px (navegador real) |
+| `tests/RangeField.boxes.svelte.test.ts` | en los seis tipos, el nombre de cada caja, sus límites, lo que envía, `required`, `disabled` y las props que pasa a la pieza de su dato (jsdom) |
+| `tests/RangeField.boxes.browser.test.ts` | lo mismo como lo vive una persona: lo que se ve y se toca en teléfono, tableta y computadora, y lo que abre cada caja junto al borde de la ventana (navegador real) |
 | `tests/RangeField.panels.browser.test.ts` | que en una tableta y una computadora lo que abre cada caja salga encima del contenido, bajo su caja, y que en un teléfono el toque llegue al dispositivo |

@@ -16,6 +16,7 @@ function render(props: Record<string, unknown> = {}) {
 	cmp = mount(RangeField, {
 		target: document.body,
 		props: {
+			type: 'time',
 			startLabel: 'From',
 			endLabel: 'To',
 			separator: 'to',
@@ -93,7 +94,7 @@ describe('RangeField', () => {
 	});
 
 	it('accepts an end equal to the start, of any type, when the second field is left and when the form is sent', async () => {
-		for (const [type, value] of [['time', '09:00'], ['date', '2026-12-01'], ['number', '5']]) {
+		for (const [type, value] of [['time', '09:00'], ['date', '2026-12-01'], ['number', 5]]) {
 			const s = render({ start: value, end: value, type });
 			await leave(1);
 			expect(help(), type).toHaveLength(0);
@@ -123,7 +124,7 @@ describe('RangeField', () => {
 	});
 
 	it('compares numbers as numbers', async () => {
-		render({ start: '9', end: '10', type: 'number' });
+		render({ start: 9, end: 10, type: 'number' });
 		await leave(1);
 		expect(help()).toHaveLength(0);
 	});
@@ -140,7 +141,7 @@ describe('RangeField', () => {
 	});
 
 	it('takes an amount: numbers without an icon, with the error when the end is smaller', async () => {
-		render({ start: '10', end: '5', type: 'number' });
+		render({ start: 10, end: 5, type: 'number' });
 		expect(document.querySelector('.t-range .t-ico')).toBeNull();
 		await leave(1);
 		expect(help()).toHaveLength(1);
@@ -411,5 +412,77 @@ describe('RangeField of quantities', () => {
 		expect(inputs().map((one) => one.value)).toEqual(['3', '8']);
 		expect(warn.mock.calls.flat().join()).toContain('needs a number in `start` and in `end`');
 		warn.mockRestore();
+	});
+});
+
+describe('RangeField with its end before its start', () => {
+	const MESSAGE = 'The end must come after the start';
+	const ends: Record<string, [unknown, unknown]> = { quantity: [9, 4], number: [900, 40], money: [900, 40], percent: [25, 5], date: ['2026-12-18', '2026-12-14'], time: ['18:00', '09:00'] };
+	const wrong = () => [...document.querySelectorAll('.t-range > div')].map((box) => !!box.querySelector('.is-error'));
+
+	it.each(Object.entries(ends))('says it once and marks both boxes of a %s, once it is left or sent, and not of one with two equal ends', async (type, [start, end]) => {
+		const state = render({ type, start, end, decreaseLabel: 'Menos', increaseLabel: 'Más' });
+		expect([says(), wrong()]).toEqual(['', [false, false]]);
+		await leave(1);
+		expect([says(), wrong()]).toEqual([MESSAGE, [true, true]]);
+		expect(document.querySelectorAll('.t-help--error')).toHaveLength(1);
+		state.end = start as string;
+		flushSync();
+		expect([says(), wrong()]).toEqual(['', [false, false]]);
+		state.submitted = true;
+		state.end = end as string;
+		flushSync();
+		expect([says(), wrong()]).toEqual([MESSAGE, [true, true]]);
+	});
+
+	it('says it when the start that was changed is left, and not while it is written', async () => {
+		render({ type: 'number', start: 1, end: 5 });
+		write(0, '10');
+		expect(says()).toBe('');
+		await leave(0);
+		expect(says()).toBe(MESSAGE);
+	});
+
+	it('waits for the end to be left again when another one is written', async () => {
+		render({ type: 'number', start: 5, end: 9 });
+		await leave(1);
+		write(1, '1');
+		// On the way to 12
+		expect(says()).toBe('');
+		write(1, '12');
+		await leave(1);
+		expect(says()).toBe('');
+	});
+
+	it('says it when its form is sent, and starts over when the form is reset', async () => {
+		const form = document.createElement('form');
+		form.id = 'late';
+		document.body.append(form);
+		render({ type: 'number', start: 5, end: 2, form: 'late' });
+		form.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }));
+		flushSync();
+		expect(says()).toBe(MESSAGE);
+		form.dispatchEvent(new Event('reset', { bubbles: true }));
+		await turn();
+		expect(says()).toBe('');
+	});
+
+	it('says it with Enter, which leaves nothing', async () => {
+		render({ type: 'number', start: 5, end: 2 });
+		inputs()[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		await turn();
+		expect(says()).toBe(MESSAGE);
+	});
+
+	it('says first what the product found, then what a box does not take, and then the period', async () => {
+		const state = render({ type: 'number', start: 50, end: 2, max: 20, invalidText: () => 'Hasta 20.', submitted: true });
+		expect([says(), wrong()]).toEqual(['Hasta 20.', [true, false]]);
+		state.invalid = 'Se encima con otro.';
+		flushSync();
+		expect([says(), wrong()]).toEqual(['Se encima con otro.', [true, true]]);
+		state.invalid = undefined;
+		state.start = 10;
+		flushSync();
+		expect([says(), wrong()]).toEqual([MESSAGE, [true, true]]);
 	});
 });
