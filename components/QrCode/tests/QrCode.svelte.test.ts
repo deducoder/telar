@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import qrcode from 'qrcode-generator';
+import { mode } from '../../shared/deprecated';
 import QrCode from '../QrCode.svelte';
 
 let mounted: Record<string, unknown> | undefined;
@@ -16,6 +17,8 @@ afterEach(() => {
 	if (mounted) unmount(mounted);
 	mounted = undefined;
 	document.body.innerHTML = '';
+	mode.development = true;
+	vi.restoreAllMocks();
 });
 
 describe('QrCode', () => {
@@ -48,5 +51,33 @@ describe('QrCode', () => {
 			setup({ value, correction });
 			expect(drawn(), correction).toEqual(printed(value, correction));
 		}
+	});
+
+	it('draws nothing with an empty value, not even its tile, and says nothing in the console', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		setup({ value: '' });
+		expect(document.querySelector('.t-qrtile, svg, [role="img"]')).toBeNull();
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	// The most letters a QR holds at each correction
+	it.each([['L', 2953], ['M', 2331], ['Q', 1663], ['H', 1273]] as const)('draws nothing with a value that does not fit at %s, and the last one that fits', (correction, most) => {
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+		setup({ value: 'a'.repeat(most), correction });
+		expect(document.querySelector('.t-qr')).not.toBeNull();
+		setup({ value: 'a'.repeat(most + 1), correction });
+		expect(document.querySelector('.t-qrtile, svg, [role="img"]')).toBeNull();
+	});
+
+	it('warns once, and only in development, that a value does not fit', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const long = { value: 'a'.repeat(3000), label: 'Código del aviso' };
+		mode.development = false;
+		setup(long);
+		expect(warn).not.toHaveBeenCalled();
+		mode.development = true;
+		setup(long);
+		setup({ ...long, value: 'b'.repeat(3000) });
+		expect(warn.mock.calls).toEqual([['QrCode: the value of «Código del aviso» does not fit in a QR at correction M, so nothing is drawn. Use a short link.']]);
 	});
 });

@@ -1,9 +1,15 @@
+<script lang="ts" module>
+	/** The QRs already warned about, by their label. */
+	const told = new Set<string>();
+</script>
+
 <script lang="ts">
 	import '../shared/hold.js';
 	import qrcode from 'qrcode-generator';
+	import { mode } from '../shared/deprecated';
 
 	interface Props {
-		/** The text or the link that a camera reads. */
+		/** The text or the link that a camera reads. Empty, or longer than a QR holds, draws nothing. */
 		value: string;
 		/** What a screen reader hears: where the QR leads or what it is for. */
 		label: string;
@@ -19,9 +25,19 @@
 	const utf8 = (text: string) => Array.from(new TextEncoder().encode(text), (byte) => String.fromCharCode(byte)).join('');
 
 	const qr = $derived.by(() => {
+		if (!value) return;
 		const code = qrcode(0, correction);
 		code.addData(utf8(value));
-		code.make();
+		try {
+			code.make();
+		} catch {
+			// The library throws only when the value is longer than the largest QR
+			if (mode.development && !told.has(label)) {
+				told.add(label);
+				console.warn(`QrCode: the value of «${label}» does not fit in a QR at correction ${correction}, so nothing is drawn. Use a short link.`);
+			}
+			return;
+		}
 		const side = code.getModuleCount();
 		let d = '';
 		for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) if (code.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
@@ -29,8 +45,10 @@
 	});
 </script>
 
-<div class={['t-qrtile', size === 'small' && 't-qrtile--small']}>
-	<svg class="t-qr" viewBox="0 0 {qr.side} {qr.side}" shape-rendering="crispEdges" role="img" aria-label={label}>
-		<g style="fill:var(--tinta)"><path d={qr.d} /></g>
-	</svg>
-</div>
+{#if qr}
+	<div class={['t-qrtile', size === 'small' && 't-qrtile--small']}>
+		<svg class="t-qr" viewBox="0 0 {qr.side} {qr.side}" shape-rendering="crispEdges" role="img" aria-label={label}>
+			<g style="fill:var(--tinta)"><path d={qr.d} /></g>
+		</svg>
+	</div>
+{/if}

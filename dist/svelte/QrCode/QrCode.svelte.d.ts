@@ -1,6 +1,6 @@
 import '../shared/hold.js';
 interface Props {
-    /** The text or the link that a camera reads. */
+    /** The text or the link that a camera reads. Empty, or longer than a QR holds, draws nothing. */
     value: string;
     /** What a screen reader hears: where the QR leads or what it is for. */
     label: string;
