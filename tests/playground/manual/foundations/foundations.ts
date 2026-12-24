@@ -321,10 +321,11 @@ export const motionFamilies: MotionFamily[] = [
 		id: 'waits',
 		name: 'Espera',
 		what: 'Aparece mientras algo carga y se repite mientras dura.',
-		rules: [['Solo mientras espera', 'Solo mientras dura la espera: el esqueleto late en `--motion-pulse` y el indicador da una vuelta en `--motion-spin`.'], ['Con menos movimiento, quieto', 'Con movimiento reducido no se repite nada.']],
+		rules: [['Solo mientras espera', 'Solo mientras dura la espera: el esqueleto late en `--motion-pulse`, el indicador da una vuelta en `--motion-spin` y la barra de un avance que no sabe cuánto falta cruza su pista en `--motion-pulse`.'], ['Con menos movimiento, quieto', 'Con movimiento reducido no se repite nada.']],
 		pieces: [
 			{ name: 'Esqueleto', piece: 't-skel', moments: [] },
-			{ name: 'Indicador de carga', piece: 't-spin', moments: [] }
+			{ name: 'Indicador de carga', piece: 't-spin', moments: [] },
+			{ name: 'Avance', piece: 'Progress', moments: [], note: 'Solo se repite mientras no se sabe cuánto falta. Cuando se sabe, su barra avanza con un recorte, sin cambiar de tamaño.' }
 		]
 	}
 ];

@@ -46,6 +46,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-card--open`: una tarjeta que abre su detalle al tocarla en cualquier parte, sin flecha. El enlace va en su título (`t-card-head h4>a`) y cubre toda la tarjeta; el botón de opciones de su cabecera se toca aparte, en 44.
 - `Card` con contenido libre (`children`), una línea de detalle bajo el título (`detail`) y un botón de opciones al final de su cabecera (`options`). Cada parte es opcional y siempre va en el mismo orden: cabecera, contenido y acciones.
 - `Card` con `href`: toda la tarjeta se toca para abrir su detalle, sin flecha ni texto de acción. Es un solo enlace, con el título como nombre, y su botón de opciones se toca aparte. Con `href` no se dibujan sus `actions`.
+- `Meter`: cuánto hay (`value`) de un total (`max`), con su nombre (`label`) y su valor como se lee (`valueLabel`). Es el dibujo de `t-meter`, sin cambios, y un lector de pantalla lo oye como un medidor. Lleno es un límite: no cambia de color.
+- `Progress`: algo que avanza hacia un final (`value`, `max`), con su nombre (`label`) y su valor como se lee (`valueLabel`). El tono y el símbolo los pone Telar: azul mientras avanza, verde al terminar y rojo con `error`, que dice qué falló y deja la barra donde iba. Sin `value` no se sabe cuánto falta, y la barra pasa una y otra vez hasta que lo hay.
 
 ### Changed
 

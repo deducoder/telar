@@ -13,13 +13,4 @@
 			<span class="t-skel t-skel--line" style="width:35%"></span>
 		</span>
 	</div>
-	<div class="t-meter">
-		<span>
-			<span>Progreso</span>
-			<span>3 de 5</span>
-		</span>
-		<span class="track">
-			<i style="width:60%"></i>
-		</span>
-	</div>
 </div>
