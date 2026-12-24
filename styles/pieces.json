@@ -281,6 +281,7 @@
 	"t-sheet--detail": "public",
 	"t-sheet--full": "public",
 	"t-sheet--stage": "internal",
+	"t-sheet-actions": "public",
 	"t-sheet-delete": "public",
 	"t-sheet-head": "public",
 	"t-sheet-sub": "public",
