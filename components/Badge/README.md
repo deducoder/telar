@@ -1,6 +1,6 @@
 # Badge
 
-Insignia de estado: con un `status` lleva el símbolo de ese estado en contorno y su tono; compacta, es solo el símbolo; sin relleno (`plain`), símbolo y nombre en la línea de detalle. Con relleno es para un texto corto: al final de la cabecera de una tarjeta o de una fila, el que no cabe se corta con «…»; sin relleno, uno largo se parte en las líneas que necesite.
+Insignia de estado: con un `status` lleva el símbolo de ese estado en contorno y su tono; compacta, es solo el símbolo; sin relleno (`plain`), símbolo y nombre en la línea de detalle. Con relleno es para un texto corto: al final de la cabecera de una tarjeta, y al final o en la segunda línea de una fila, el que no cabe se corta con «…»; sin relleno, uno largo se parte en las líneas que necesite.
 
 ## Props
 
