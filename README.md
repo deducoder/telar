@@ -486,6 +486,8 @@ Con `onsearch`, las opciones llegan de un servidor: la pieza avisa lo que se esc
 
 Con `name` lo envía su formulario: viaja el `value` de la opción, nunca lo escrito. Sin JavaScript es la lista del navegador, con las mismas opciones, en un campo con la flecha de Telar. Si el producto envía el formulario con `requestSubmit()` mientras alguien escribe en un campo con `required`, el navegador revisa lo que se ve escrito.
 
+En un teléfono, la lista queda entera entre el campo y el teclado, con menos opciones a la vista si no caben cinco.
+
 ### Calendar
 
 ```js

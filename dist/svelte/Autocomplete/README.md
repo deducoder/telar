@@ -47,3 +47,4 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class` y `lis
 | `tests/Autocomplete.svelte.test.ts` | qué opciones salen con lo escrito, cómo se elige y qué queda en el campo y en su formulario (jsdom) |
 | `tests/Autocomplete.browser.test.ts` | dónde aparece la lista, también sobre una hoja, un panel lateral y un diálogo, y cómo se abre y se cierra |
 | `tests/Autocomplete.motion.browser.test.ts` | cómo llega y se va la lista, y cómo cambia de alto |
+| `tests/Autocomplete.keyboard.browser.test.ts` | que la lista quede entera sobre el teclado de un teléfono |

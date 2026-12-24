@@ -136,3 +136,22 @@ describe('the calendar of a DatePicker with room at neither side', () => {
 		}
 	});
 });
+
+describe('the calendar of a DatePicker with the keyboard of a tablet', () => {
+	it.each([true, false])('is whole over it, next to its field, with the keyboard there before it opens: %s', async (before) => {
+		const page = await openFixture('DatePickerFixture', { width: 768, height: 1024, touch: true, props: { top: '400' } });
+		try {
+			await page.raw.waitForSelector('button#day');
+			if (before) await page.cutViewport({ height: 700 });
+			await open(page);
+			if (!before) await page.cutViewport({ height: 700 });
+			await page.raw.waitForTimeout(400);
+			expect(await page.raw.locator('.t-menu-wrap:not(.is-closed) .t-cal').count()).toBe(1);
+			const [field, calendar] = [await page.rect('button#day'), await page.rect('.t-cal')];
+			expect(field.top - calendar.bottom).toBeCloseTo(8, 0);
+			expect([calendar.top >= 0, calendar.bottom <= 700, await whole(page)]).toEqual([true, true, true]);
+		} finally {
+			await page.close();
+		}
+	});
+});

@@ -29,6 +29,16 @@ function boxed(piece: Element): boolean {
 	return false;
 }
 
+/** What a person sees of the window: a keyboard, or the view that Safari scrolls for it, leaves part of it out. A page made bigger with two fingers loses nothing. */
+function view(): { start: number; end: number } {
+	const seen = window.visualViewport;
+	if (!seen || Math.abs(seen.scale - 1) > 0.01) return { start: 0, end: window.innerHeight };
+	return { start: seen.offsetTop, end: seen.offsetTop + seen.height };
+}
+
+/** Where the page ends in the window. Safari shortens `innerHeight` with its keyboard and scrolls the view over the page, which keeps its size. */
+const lowest = () => Math.max(window.innerHeight, document.documentElement.clientHeight, view().end);
+
 interface Piece {
 	/** What holds the trigger and the panel: a touch out of it closes the panel. */
 	readonly wrap: HTMLElement | undefined;
@@ -41,6 +51,11 @@ interface Piece {
 	readonly start?: boolean;
 	/** Always whole in the window, even over part of its trigger, and drawn over the box that holds it (a sheet, a panel, a dialog), which would cut it or scroll. The page is no such box. */
 	readonly over?: boolean;
+	/**
+	 * For a panel of `over` that can be shorter: takes the size that suits the room over and under its trigger, and says whether it goes
+	 * over it. `up` is where it is now, when it is already open.
+	 */
+	readonly fit?: (above: number, below: number, up?: boolean) => boolean;
 	open: boolean;
 }
 
@@ -79,10 +94,12 @@ export function anchored(piece: Piece) {
 		return true;
 	}
 
-	/** Where the window ends for the panel, and the room at each side of what opens it: its gap to it and to the edge are left out. A bar of the page under an open layer takes nothing. */
+	/** Where the window starts and ends for the panel, and the room at each side of what opens it: its gap to it and to the edge are left out. A bar of the page under an open layer takes nothing. */
 	function rooms(trigger: DOMRect) {
-		const end = piece.wrap!.closest('[aria-modal="true"],dialog') ? window.innerHeight : floor(trigger.bottom);
-		return { above: trigger.top - 2 * GAP, below: end - trigger.bottom - 2 * GAP, end };
+		const seen = view();
+		const { start } = seen;
+		const end = piece.wrap!.closest('[aria-modal="true"],dialog') ? seen.end : floor(trigger.bottom, seen.end);
+		return { above: trigger.top - start - 2 * GAP, below: end - trigger.bottom - 2 * GAP, start, end };
 	}
 
 	/** Next to what opens it, in its column. With room at neither side it goes over part of it, only as far as it needs to be whole in the window. */
@@ -90,7 +107,8 @@ export function anchored(piece: Piece) {
 		const trigger = piece.trigger!.getBoundingClientRect();
 		const { width, height } = piece.panel!.getBoundingClientRect();
 		const beside = up ? trigger.top - GAP - height : trigger.bottom + GAP;
-		const from = Math.max(GAP, Math.min(beside, rooms(trigger).end - GAP - height));
+		const { start, end } = rooms(trigger);
+		const from = Math.max(start + GAP, Math.min(beside, end - GAP - height));
 		if (!lifted) {
 			top = from - piece.wrap!.getBoundingClientRect().top;
 			return side();
@@ -103,6 +121,10 @@ export function anchored(piece: Piece) {
 	/** An open panel changes sides only when it is no longer whole at its own and it is at the other. */
 	function turn() {
 		const { above, below } = rooms(piece.trigger!.getBoundingClientRect());
+		if (piece.fit) {
+			up = piece.fit(above, below, up);
+			return stand();
+		}
 		const { height } = piece.panel!.getBoundingClientRect();
 		if (height > (up ? above : below) && height <= (up ? below : above)) up = !up;
 		stand();
@@ -114,7 +136,7 @@ export function anchored(piece: Piece) {
 			lifted = lift();
 			if (free) {
 				const { above, below } = rooms(trigger);
-				up = piece.panel!.getBoundingClientRect().height > below && above > below;
+				up = piece.fit?.(above, below) ?? (piece.panel!.getBoundingClientRect().height > below && above > below);
 				return stand();
 			}
 			top = undefined;
@@ -187,12 +209,18 @@ export function anchored(piece: Piece) {
 			if (!piece.trigger || !piece.panel || lifted) return;
 			if (!piece.over || !free) return side();
 			const { top, bottom } = piece.trigger.getBoundingClientRect();
-			if (bottom <= 0 || top >= window.innerHeight) return close(true, true);
+			if (bottom <= 0 || top >= lowest()) return close(true, true);
 			turn();
 		};
 		document.addEventListener('pointerdown', outside);
 		window.addEventListener('resize', resized);
+		// The keyboard of a phone takes room without changing the window
+		const seen = piece.over ? window.visualViewport : undefined;
+		seen?.addEventListener('resize', resized);
+		seen?.addEventListener('scroll', resized);
 		return () => {
+			seen?.removeEventListener('resize', resized);
+			seen?.removeEventListener('scroll', resized);
 			document.removeEventListener('pointerdown', outside);
 			window.removeEventListener('resize', resized);
 		};
@@ -214,7 +242,7 @@ export function anchored(piece: Piece) {
 			const trigger = piece.trigger.getBoundingClientRect();
 			const box = around(piece.wrap!);
 			// Without what opens it in sight, it would be next to nothing
-			if (trigger.bottom <= box.top || trigger.top >= Math.min(box.bottom, window.innerHeight)) return close(true, true);
+			if (trigger.bottom <= box.top || trigger.top >= Math.min(box.bottom, lowest())) return close(true, true);
 			turn();
 		});
 		return () => cancelAnimationFrame(frame);

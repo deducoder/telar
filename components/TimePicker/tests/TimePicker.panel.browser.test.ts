@@ -293,3 +293,23 @@ describe('the columns of a TimePicker for a screen reader', () => {
 		}
 	});
 });
+
+describe('the columns of a TimePicker with the keyboard of a tablet', () => {
+	it.each([true, false])('are whole over it, next to their field, with the keyboard there before they open: %s', async (before) => {
+		const page = await openFixture('TimePickerFixture', { width: 768, height: 1024, touch: true, props: { top: '300' } });
+		try {
+			await page.raw.waitForSelector(field);
+			if (before) await page.cutViewport({ height: 600 });
+			await page.raw.tap(field);
+			await shown(page);
+			if (!before) await page.cutViewport({ height: 600 });
+			await page.raw.waitForTimeout(400);
+			expect(await page.raw.locator(`.t-menu-wrap:not(.is-closed) ${panel}`).count()).toBe(1);
+			const [box, columns] = [await page.rect(field), await page.rect(panel)];
+			expect(box.top - columns.bottom).toBeCloseTo(8, 0);
+			expect([columns.top >= 0, columns.bottom <= 600]).toEqual([true, true]);
+		} finally {
+			await page.close();
+		}
+	});
+});

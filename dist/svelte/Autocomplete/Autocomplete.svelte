@@ -115,6 +115,7 @@
 		get panel() {
 			return panel;
 		},
+		fit,
 		get open() {
 			return open;
 		},
@@ -123,6 +124,31 @@
 			open = next;
 		}
 	});
+
+	const ROW = 44;
+	const ROWS = 5;
+	/** What a menu has around its rows. */
+	const AROUND = 18;
+	/** An open list with these rows stays on its side, also when more would fit at the other one. */
+	const ENOUGH = 3;
+	/**
+	 * Says whether the list goes over its field, and leaves it the rows that fit there: always whole ones, and as many as five.
+	 * It counts on all it could show and not on what it shows now, so it does not change sides while a person types.
+	 */
+	function fit(above: number, below: number, up?: boolean): boolean {
+		const most = onsearch ? ROWS : Math.min(ROWS, Math.max(options.length, 1));
+		const rows = (room: number) => Math.max(1, Math.min(most, Math.floor((room - AROUND) / ROW)));
+		const [here, there] = up ? [above, below] : [below, above];
+		const enough = up === undefined ? most : Math.min(most, ENOUGH);
+		const other = rows(here) < enough && there > here;
+		const tallest = `${rows(other ? there : here) * ROW}px`;
+		if (list && list.style.maxHeight !== tallest) {
+			list.style.maxHeight = tallest;
+			// It is not its options that changed: it takes this size at once
+			if (!moving) tall = panel?.offsetHeight ?? 0;
+		}
+		return other ? !up : !!up;
+	}
 
 	function show() {
 		if (open || rest.readonly || !input || input.matches(':disabled')) return;
