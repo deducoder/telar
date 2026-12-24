@@ -204,10 +204,17 @@
 			return { text: capital(month(day)), away: i - monthOf(at), off: day < firstOfMonth(first) || day > last, on: i === monthOf(from), now: day === firstOfMonth(now) };
 		})
 	);
-	function choose(one: Choice, view: Seen['view']) {
-		// Touched twice: the first touch already took it
-		if (leaving) return;
-		go({ view, at: near(one.away) }, view === 'days' ? -1 : 1);
+	/** While what was there leaves, a finger or a mouse chooses nothing, and Enter chooses where the keys already asked to go. */
+	const asked = (event: MouseEvent) => leaving && !event.detail && wanted.view === seen.view;
+	function pick(day: Day, event: MouseEvent) {
+		if (asked(event)) day = wanted.at;
+		else if (leaving) return;
+		if (isWithin(day, first, last)) onpick?.(day);
+	}
+	function choose(one: Choice, view: Seen['view'], event: MouseEvent) {
+		const here = asked(event);
+		if (!here && (leaving || one.off)) return;
+		go({ view, at: here ? wanted.at : near(one.away) }, view === 'days' ? -1 : 1);
 	}
 	const rows = (all: Choice[], wide: number) => Array.from({ length: all.length / wide }, (_, i) => all.slice(i * wide, (i + 1) * wide));
 </script>
@@ -230,7 +237,7 @@
 							tabindex={one.away === 0 ? 0 : -1}
 							aria-current={one.now ? 'date' : undefined}
 							aria-disabled={one.off ? 'true' : undefined}
-							onclick={() => one.off || choose(one, next)}><span>{one.text}</span></button
+							onclick={(event) => choose(one, next, event)}><span>{one.text}</span></button
 						>
 					</div>
 				{/each}
@@ -271,7 +278,7 @@
 									aria-current={day === now ? 'date' : undefined}
 									aria-disabled={isWithin(day, first, last) ? undefined : 'true'}
 									aria-label={full(day)}
-									onclick={() => isWithin(day, first, last) && onpick?.(day)}><span>{Number(day.slice(8))}</span></button
+									onclick={(event) => pick(day, event)}><span>{Number(day.slice(8))}</span></button
 								>
 							</div>
 						{/each}

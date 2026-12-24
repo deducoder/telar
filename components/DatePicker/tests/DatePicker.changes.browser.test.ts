@@ -1,0 +1,70 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openFixture, type FixturePage } from '../../../tests/browser/harness';
+
+afterAll(closeHarness);
+
+/** Opens the calendar and waits until it is still, with the focus on its day. */
+const open = async (page: FixturePage) => {
+	await page.raw.waitForSelector('button#day');
+	await page.raw.click('button#day');
+	await page.raw.waitForFunction(() => document.querySelector('.t-menu-wrap:not(.is-closed) > .t-cal')?.parentElement!.getAnimations().length === 0 && !!(document.activeElement as HTMLElement).dataset.day);
+};
+const closed = (page: FixturePage) => page.raw.waitForSelector('button#day[aria-expanded="false"]', { timeout: 3000 });
+const value = (page: FixturePage) => page.raw.textContent('#value');
+const title = async (page: FixturePage) => (await page.raw.textContent('.t-cal-title'))!.trim();
+
+describe('a calendar whose month is still leaving', () => {
+	/** What leaves waits: there is always time for the next key. */
+	const hold = (page: FixturePage) =>
+		page.raw.evaluate(() => {
+			const animate = Element.prototype.animate;
+			Element.prototype.animate = function (frames, options) {
+				const one = animate.call(this, frames, options);
+				if ((options as KeyframeAnimationOptions).fill === 'forwards') one.pause();
+				return one;
+			};
+		});
+
+	it.each([
+		['ArrowRight', '2027-01-01'],
+		['PageDown', '2027-01-31'],
+		['Shift+PageUp', '2025-12-31']
+	])('chooses with Enter the day %s asked for, not the one it was on', async (key, wanted) => {
+		const page = await openFixture('DateStateFixture', { width: 1280, height: 800, props: { value: '2026-12-31' } });
+		try {
+			await open(page);
+			await hold(page);
+			await page.raw.keyboard.press(key);
+			await page.raw.keyboard.press('Enter');
+			await closed(page);
+			expect(await value(page)).toBe(wanted);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('takes no touch on a day that is leaving, and Enter on the years goes to the one that was asked for', async () => {
+		const page = await openFixture('DateStateFixture', { width: 1280, height: 800 });
+		try {
+			await open(page);
+			await hold(page);
+			await page.raw.keyboard.press('PageDown');
+			await page.raw.locator('[data-day="2026-12-08"]').click({ force: true });
+			expect([await value(page), await page.attribute('button#day', 'aria-expanded')]).toEqual(['2026-12-22', 'true']);
+			await page.raw.keyboard.press('Escape');
+			await closed(page);
+			await open(page);
+			await page.raw.click('.t-cal-title');
+			// Asked again on the way, it is there at once
+			await page.raw.evaluate(() => document.querySelector('.t-cal')!.getAnimations({ subtree: true }).forEach((one) => one.finish()));
+			await page.raw.locator('.t-cal-choices button.is-on').waitFor();
+			await page.raw.waitForFunction(() => document.querySelector('.t-cal')!.getAnimations({ subtree: true }).every((one) => one instanceof CSSTransition));
+			await page.raw.locator('.t-cal-choices button.is-on').focus();
+			await page.raw.keyboard.press('PageDown');
+			await page.raw.keyboard.press('Enter');
+			await page.raw.waitForFunction(() => document.querySelector('.t-cal-title')!.textContent!.trim() === '2046', undefined, { timeout: 3000 });
+		} finally {
+			await page.close();
+		}
+	});
+});
