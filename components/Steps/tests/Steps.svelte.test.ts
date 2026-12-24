@@ -104,6 +104,35 @@ describe('Steps stops as a whole when one of its steps fails, has a warning or i
 	});
 });
 
+describe('Steps in horizontal', () => {
+	it('carries a symbol only in the step that stopped the process: the bar says the rest', () => {
+		const layout = 'horizontal';
+		const cases: [statuses: Status[], steps: string[]][] = [
+			[['done', 'running', 'waiting', 'waiting'], ['info undefined', 'info undefined *', 'muted undefined', 'muted undefined']],
+			[['done', 'failed', 'waiting', 'waiting'], ['muted undefined', 'danger failed *', 'muted undefined', 'muted undefined']],
+			[['done', 'attention', 'waiting', 'waiting'], ['muted undefined', 'warning attention *', 'muted undefined', 'muted undefined']],
+			[['done', 'paused', 'waiting', 'waiting'], ['muted undefined', 'muted paused *', 'muted undefined', 'muted undefined']],
+			[['done', 'done', 'done', 'done'], ['success undefined', 'success undefined', 'success undefined', 'success undefined']]
+		];
+		for (const [statuses, steps] of cases) {
+			expect(read(show({ steps: process(...statuses), layout })), statuses.join()).toEqual(steps);
+			unmount(mounted!);
+			mounted = undefined;
+		}
+	});
+
+	it('reads the same words as in vertical, without the detail', () => {
+		const list = show({ steps: [{ name: 'Recibido', detail: 'Lunes', status: 'done' }, { name: 'Revisión', status: 'failed' }], layout: 'horizontal' });
+		expect([...list.children].map((step) => step.textContent?.trim())).toEqual(['Recibido, hecho', 'Revisión, con error']);
+	});
+
+	it('draws a single step as in vertical: a bar of one segment says nothing', () => {
+		const list = show({ steps: process('running'), layout: 'horizontal' });
+		expect(list.classList.contains('t-steps--vertical')).toBe(true);
+		expect(read(list)).toEqual(['info running *']);
+	});
+});
+
 describe('Steps, read', () => {
 	it('is an ordered list where each step says its name, its status in words and its detail', () => {
 		const list = show({

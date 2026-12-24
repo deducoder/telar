@@ -941,6 +941,8 @@ En qué paso va un proceso que avanza solo. El producto elige el `status` de cad
 
 Un paso en `failed`, `attention` o `paused` detiene el proceso: solo ese conserva su color y los demás van en gris, los que faltan con el símbolo de pausa. El rojo es solo de lo que falló. Un aviso que nada más informa no detiene: el paso sigue en `running` y el aviso va en su `detail`.
 
+`layout` lo dibuja en `vertical`, con el detalle de cada paso, o en `horizontal`: una barra con los nombres abajo, para nombres cortos, donde solo el paso que detuvo el proceso lleva símbolo. Un solo paso siempre va en vertical.
+
 ### Tracker
 
 ```js

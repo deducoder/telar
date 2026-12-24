@@ -5,6 +5,8 @@
 	interface Props {
 		/** The steps of the process, in order. The product writes the name and chooses the status; the symbol and the tone are Telar's. */
 		steps: { name: string; detail?: string; status: Status }[];
+		/** `horizontal` for three to five short names, under a bar. A single step is always drawn in vertical. */
+		layout?: 'vertical' | 'horizontal';
 		/** What the steps are of, for a screen reader, when no title next to them says it. */
 		label?: string;
 		/** The words of each status, as they are read after the name of the step. */
@@ -13,7 +15,7 @@
 		heldLabel?: string;
 	}
 
-	let { steps, label, statusLabels, heldLabel = 'En pausa' }: Props = $props();
+	let { steps, layout = 'vertical', label, statusLabels, heldLabel = 'En pausa' }: Props = $props();
 
 	const WORDS: Record<Status, string> = { done: 'hecho', running: 'en curso', waiting: 'pendiente', scheduled: 'programado', paused: 'en pausa', failed: 'con error', attention: 'con aviso', disabled: 'deshabilitado' };
 	/** The process has not got to these. */
@@ -23,6 +25,7 @@
 	/** What would go on if another step did not stop the process. */
 	const GOES_ON: Status[] = ['running', 'waiting', 'scheduled'];
 
+	const vertical = $derived(layout === 'vertical' || steps.length === 1);
 	const words = $derived({ ...WORDS, ...statusLabels });
 	const ended = $derived(steps.every((step) => step.status === 'done'));
 	const stopped = $derived(steps.findIndex((step) => STOPS.includes(step.status)));
@@ -42,14 +45,19 @@
 {/snippet}
 
 {#if steps.length}
-	<ol class="t-steps t-steps--vertical" aria-label={label}>
+	<ol class={['t-steps', vertical && 't-steps--vertical']} aria-label={label}>
 		{#each steps as step, i (i)}
+			{@const stops = STOPS.includes(step.status)}
 			<li
-				class={['t-step', `t-step--${tone(step.status)}`, step.status === 'done' && 'is-done', !AHEAD.includes(step.status) && 'is-reached', i === current && 'is-current']}
+				class={['t-step', `t-step--${tone(step.status)}`, step.status === 'done' && 'is-done', !AHEAD.includes(step.status) && 'is-reached', i === current && 'is-current', stops && !vertical && 'is-stopped']}
 				aria-current={i === current ? 'step' : undefined}
 			>
-				{@render symbol(held(step.status) ? 'paused' : step.status)}
-				<span class="t-step-t"><b>{step.name}<span class="t-vh">, {words[step.status]}</span></b><small>{held(step.status) ? heldLabel : step.detail}</small></span>
+				{#if vertical}
+					{@render symbol(held(step.status) ? 'paused' : step.status)}
+					<span class="t-step-t"><b>{step.name}<span class="t-vh">, {words[step.status]}</span></b><small>{held(step.status) ? heldLabel : step.detail}</small></span>
+				{:else}
+					<span class="t-step-t"><b>{#if stops}{@render symbol(step.status)}{/if}{step.name}<span class="t-vh">, {words[step.status]}</span></b></span>
+				{/if}
 			</li>
 		{/each}
 	</ol>

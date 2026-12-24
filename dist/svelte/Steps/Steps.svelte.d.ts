@@ -7,6 +7,8 @@ interface Props {
         detail?: string;
         status: Status;
     }[];
+    /** `horizontal` for three to five short names, under a bar. A single step is always drawn in vertical. */
+    layout?: 'vertical' | 'horizontal';
     /** What the steps are of, for a screen reader, when no title next to them says it. */
     label?: string;
     /** The words of each status, as they are read after the name of the step. */

@@ -96,3 +96,65 @@ describe('Steps in vertical', () => {
 		}
 	});
 });
+
+const LONG = 'Solicitud recibida|Revisión de documentos|Firma del contrato|Entrega';
+
+describe('Steps in horizontal', () => {
+	it('fills in the bar of each step the process got to, in its tone, and puts its name centered under it', async () => {
+		const cases: [statuses: string, lines: string[], names: string[]][] = [
+			['done,running,waiting,scheduled', ['info', 'info', 'empty', 'empty'], ['text-muted 400', 'text 500', 'text-muted 400', 'text-muted 400']],
+			['done,failed,waiting,waiting', ['text-muted', 'danger', 'empty', 'empty'], ['text-muted 400', 'danger 500', 'text-muted 400', 'text-muted 400']],
+			['done,attention,waiting,waiting', ['text-muted', 'warning', 'empty', 'empty'], ['text-muted 400', 'warning 500', 'text-muted 400', 'text-muted 400']],
+			['done,paused,waiting,waiting', ['text-muted', 'text-muted', 'empty', 'empty'], ['text-muted 400', 'text 500', 'text-muted 400', 'text-muted 400']],
+			['done,done,done,done', ['success', 'success', 'success', 'success'], Array(4).fill('text-muted 400')]
+		];
+		for (const [statuses, lines, names] of cases) {
+			const page = await open({ layout: 'horizontal', statuses });
+			try {
+				const found = await read(page);
+				expect(found.map((one) => one.line), statuses).toEqual(lines);
+				expect(found.map((one) => one.name), statuses).toEqual(names);
+				const bars = await page.raw.evaluate(() =>
+					[...document.querySelectorAll('.t-steps > li')].map((step) => {
+						const [track, fill] = ['::before', '::after'].map((part) => getComputedStyle(step, part));
+						const [box, name] = [step, step.querySelector('b')!].map((el) => el.getBoundingClientRect());
+						return { same: track.height === '4px' && fill.height === '4px' && fill.width === track.width && fill.top === '0px', under: name.top - box.top, off: Math.abs(name.left + name.right - box.left - box.right) / 2 };
+					})
+				);
+				for (const [i, bar] of bars.entries()) {
+					expect(bar.same, statuses).toBe(true);
+					expect(bar.under, statuses).toBe(12);
+					// The name makes room for the symbol of the step that stopped it: both stay centered together
+					expect(bar.off, statuses).toBeCloseTo(['text 500', 'danger 500', 'warning 500'].includes(names[i]) && !statuses.includes('running') ? 10 : 0, 0);
+				}
+			} finally {
+				await page.close();
+			}
+		}
+	});
+
+	it('puts a symbol of 16 beside the first line of the name, 4 from it and inside its step, also with long names on a small phone', async () => {
+		for (const width of [390, 320])
+			for (const names of ['Recibido|Revisión|Firma|Entrega', LONG])
+				for (const place of [0, 1, 3]) {
+					const statuses = [0, 1, 2, 3].map((i) => (i < place ? 'done' : i === place ? 'failed' : 'waiting')).join();
+					const page = await open({ layout: 'horizontal', statuses, names }, width);
+					try {
+						const at = await page.raw.evaluate((place) => {
+							const step = document.querySelectorAll('.t-steps > li')[place];
+							const [box, symbol, name] = [step, step.querySelector('.t-step-sym')!, step.querySelector('b')!].map((el) => el.getBoundingClientRect());
+							return { size: [symbol.width, symbol.height], apart: name.left - symbol.right, level: symbol.top - name.top, left: symbol.left - box.left, right: box.right - name.right, page: document.documentElement.scrollWidth - innerWidth };
+						}, place);
+						const which = `${names} ${width} ${place}`;
+						expect(at.size, which).toEqual([16, 16]);
+						expect(at.apart, which).toBeCloseTo(4, 1);
+						expect(at.level, which).toBeCloseTo(0, 1);
+						expect(at.left, which).toBeGreaterThanOrEqual(-0.1);
+						expect(at.right, which).toBeGreaterThanOrEqual(-0.1);
+						expect(at.page, which).toBeLessThanOrEqual(0);
+					} finally {
+						await page.close();
+					}
+				}
+	});
+});

@@ -2,7 +2,7 @@
 	import Steps from '../../../components/Steps/Steps.svelte';
 	import type { Status } from '../../../components/shared/status';
 
-	let { theme = 'light', layout = 'vertical', statuses = 'done,running,waiting,waiting', names = 'Recibido|Revisión|Firma|Entrega', details = '' }: { theme?: string; layout?: 'vertical'; statuses?: string; names?: string; details?: string } = $props();
+	let { theme = 'light', layout = 'vertical', statuses = 'done,running,waiting,waiting', names = 'Recibido|Revisión|Firma|Entrega', details = '' }: { theme?: string; layout?: 'vertical' | 'horizontal'; statuses?: string; names?: string; details?: string } = $props();
 
 	// svelte-ignore state_referenced_locally
 	let now = $state(statuses);
