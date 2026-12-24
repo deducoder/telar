@@ -270,3 +270,54 @@ describe('Steps as the process goes on', () => {
 		}
 	});
 });
+
+/** Moves the process on, as a product does, and holds every animation it starts at its first frame. */
+const go = (page: FixturePage, statuses: string) =>
+	page.raw.evaluate(async (statuses) => {
+		(window as unknown as { __go: (next: string) => void }).__go(statuses);
+		await Promise.resolve();
+		for (const animation of document.getAnimations()) animation.pause();
+	}, statuses);
+
+/** Lets what was held end. */
+const finish = (page: FixturePage) =>
+	page.raw.evaluate(async () => {
+		for (const animation of document.getAnimations()) if (animation.effect!.getTiming().iterations !== Infinity) animation.finish();
+		await new Promise((done) => setTimeout(done, 50));
+	});
+
+/** A motion token, in milliseconds. */
+const motion = (page: FixturePage, name: string) => page.raw.evaluate((name) => { const value = getComputedStyle(document.querySelector('.telar')!).getPropertyValue(name).trim(); return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000); }, name);
+
+describe('Steps while a step is running', () => {
+	const turning = (page: FixturePage) =>
+		page.raw.evaluate(() =>
+			document.getAnimations().map((animation) => {
+				const effect = animation.effect as KeyframeEffect;
+				const { duration, iterations, easing } = effect.getTiming();
+				const steps = [...document.querySelectorAll('.t-steps > li')];
+				return { name: (animation as CSSAnimation).animationName, on: effect.target!.tagName, step: steps.findIndex((step) => step.contains(effect.target)), duration, forever: iterations === Infinity, easing };
+			})
+		);
+
+	it('turns the arc of the step it is at, at twice --motion-spin, and leaves its dot still; it stops when the process stops or ends', async () => {
+		for (const layout of ['vertical', 'compact']) {
+			// Two are running: only the first one is where the process is at
+			const page = await open({ layout, statuses: 'done,running,running,waiting' });
+			try {
+				const spin = { name: 't-spin', on: 'path', step: layout === 'compact' ? -1 : 1, duration: 2 * (await motion(page, '--motion-spin')), forever: true, easing: 'linear' };
+				expect(await turning(page), layout).toEqual([spin]);
+				for (const statuses of ['done,paused,waiting,waiting', 'done,failed,running,waiting', 'done,done,done,done']) {
+					await go(page, statuses);
+					await finish(page);
+					expect(await turning(page), `${layout} ${statuses}`).toEqual([]);
+				}
+				await go(page, 'done,done,running,waiting');
+				await finish(page);
+				expect((await turning(page)).map((one) => one.name), `${layout} again`).toEqual(['t-spin']);
+			} finally {
+				await page.close();
+			}
+		}
+	});
+});

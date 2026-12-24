@@ -47,8 +47,8 @@
 	}
 </script>
 
-{#snippet symbol(status: Status)}
-	<span class="t-step-sym"><svg class="t-ico" viewBox={STATUS_SYMBOLS[status].viewBox} aria-hidden="true">{@html symbolMarkup(status)}</svg></span>
+{#snippet symbol(status: Status, turns = false)}
+	<span class="t-step-sym"><svg class={['t-ico', turns && 't-ico--running']} viewBox={STATUS_SYMBOLS[status].viewBox} aria-hidden="true">{@html symbolMarkup(status)}</svg></span>
 {/snippet}
 
 {#snippet said(status: Status)}<span class="t-vh">, {word(status)}</span>{/snippet}
@@ -62,7 +62,7 @@
 				aria-current={i === current ? 'step' : undefined}
 			>
 				{#if vertical}
-					{@render symbol(held(step.status) ? 'paused' : step.status)}
+					{@render symbol(held(step.status) ? 'paused' : step.status, i === current && step.status === 'running')}
 					<span class="t-step-t"><b data-name={step.name}><span>{step.name}</span>{#if !held(step.status)}{@render said(step.status)}{/if}</b><small>{held(step.status) ? heldLabel : step.detail}</small></span>
 				{:else if layout === 'compact'}
 					<span>{step.name}, {word(step.status)}</span>
@@ -78,7 +78,7 @@
 	{@const { name, status } = steps[named]}
 	<div class="t-steps-box">
 		<div class={['t-steps-line', `t-step--${tone(status)}`]}>
-			{@render symbol(status)}
+			{@render symbol(status, status === 'running')}
 			<span class="t-steps-now">
 				<!-- Room for the longest text it can say, so the piece is as tall in every step -->
 				{#each steps as step, i (i)}{#each STOPS as stop (stop)}<span class="t-steps-room" data-name={step.name} data-word={words[stop]}>{' '}</span>{/each}{/each}

@@ -945,6 +945,8 @@ Un paso en `failed`, `attention` o `paused` detiene el proceso: solo ese conserv
 
 La pieza mide lo mismo de alto en todos sus pasos, para que nada se mueva al avanzar: aparta el lugar de una línea de detalle y el del nombre más largo. Un `detail` de dos líneas sí la hace crecer.
 
+El arco del paso en curso gira mientras el paso avanza.
+
 ### Tracker
 
 ```js
