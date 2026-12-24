@@ -75,4 +75,13 @@ describe('Pagination', () => {
 		setup({ page: 99, pages: 12 });
 		expect(row()).toBe('1 … 11 [12]');
 	});
+
+	it('draws nothing with one page or none', () => {
+		for (const pages of [0, 1]) {
+			setup({ page: 1, pages });
+			expect(document.querySelector('nav'), `${pages} pages`).toBeNull();
+		}
+		setup({ page: 1, pages: 2 });
+		expect(document.querySelector('nav')).not.toBeNull();
+	});
 });

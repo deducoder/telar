@@ -860,7 +860,7 @@ import Pagination from "telar/components/Pagination.svelte";
 
 Textos del producto: `label` (de qué son las páginas, para un lector de pantalla), `previousLabel` y `nextLabel` (como "Anterior" y "Siguiente") y `pageLabel`, una función que recibe el número y devuelve lo que se oye de él, como "Página 4".
 
-Recorre una lista larga por páginas. `page` es la que está abierta, desde 1; `pages`, cuántas hay, y `href`, una función que recibe el número y devuelve la dirección de esa página. Cada número es un enlace: se puede compartir y funciona sin JavaScript. Se ven la primera, la última, la actual (con `aria-current="page"`) y las de sus lados; donde se saltan páginas van puntos suspensivos. En la primera no se puede ir a la anterior ni en la última a la siguiente. Si `page` no existe, se marca la primera o la última: avisarlo le toca al producto, y también decidir cuántas filas lleva cada página.
+Recorre una lista larga por páginas. `page` es la que está abierta, desde 1; `pages`, cuántas hay, y `href`, una función que recibe el número y devuelve la dirección de esa página. Cada número es un enlace: se puede compartir y funciona sin JavaScript. Se ven la primera, la última, la actual (con `aria-current="page"`) y las de sus lados; donde se saltan páginas van puntos suspensivos. Con una sola página no se dibuja nada. En la primera no se puede ir a la anterior ni en la última a la siguiente. Si `page` no existe, se marca la primera o la última: avisarlo le toca al producto, y también decidir cuántas filas lleva cada página.
 
 ### TabBar
 

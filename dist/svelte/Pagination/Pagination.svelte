@@ -4,7 +4,7 @@
 	interface Props {
 		/** The page that is open, from 1. One that does not exist is taken as the first or the last. */
 		page: number;
-		/** How many there are. */
+		/** How many there are. With one there is nowhere to go, and nothing is drawn. */
 		pages: number;
 		/** The address of each page: each one is a link, so it can be shared and works without JavaScript. */
 		href: (page: number) => string;
@@ -36,11 +36,13 @@
 	</a>
 {/snippet}
 
-<nav class="t-pagination" aria-label={label}>
-	{@render step(open - 1, previousLabel, true)}
-	{#each shown as one, i (one)}
-		{#if i > 0 && one - shown[i - 1] > 1}<span aria-hidden="true">…</span>{/if}
-		<a href={href(one)} aria-label={pageLabel(one)} aria-current={one === open ? 'page' : undefined}>{one}</a>
-	{/each}
-	{@render step(open + 1, nextLabel, false)}
-</nav>
+{#if pages > 1}
+	<nav class="t-pagination" aria-label={label}>
+		{@render step(open - 1, previousLabel, true)}
+		{#each shown as one, i (one)}
+			{#if i > 0 && one - shown[i - 1] > 1}<span aria-hidden="true">…</span>{/if}
+			<a href={href(one)} aria-label={pageLabel(one)} aria-current={one === open ? 'page' : undefined}>{one}</a>
+		{/each}
+		{@render step(open + 1, nextLabel, false)}
+	</nav>
+{/if}

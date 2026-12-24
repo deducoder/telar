@@ -7,7 +7,7 @@ Recorre una lista larga por páginas. Cada página es un enlace.
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `page` | `number` | obligatorio | la página que está abierta, desde 1; si no existe, se marca la primera o la última |
-| `pages` | `number` | obligatorio | cuántas páginas hay |
+| `pages` | `number` | obligatorio | cuántas páginas hay; con una sola no se dibuja nada |
 | `href` | `(page: number) => string` | obligatorio | la dirección de cada página |
 | `label` | `string` | obligatorio | de qué son las páginas, para un lector de pantalla |
 | `previousLabel` | `string` | obligatorio | el texto del enlace a la página anterior |
@@ -22,6 +22,6 @@ Recorre una lista larga por páginas. Cada página es un enlace.
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Pagination.svelte.test.ts` | qué páginas se ven y cuál es la actual, los textos del producto y que en la primera y en la última no se puede seguir (jsdom) |
+| `tests/Pagination.svelte.test.ts` | qué páginas se ven y cuál es la actual, los textos del producto y que en la primera y en la última no se puede seguir, y que con una sola página no se dibuja (jsdom) |
 | `tests/Pagination.server.test.ts` | que el servidor ya manda cada página como un enlace |
 | `tests/Pagination.browser.test.ts` | la medida y el color de los números y que los enlaces abren su página sin JavaScript |

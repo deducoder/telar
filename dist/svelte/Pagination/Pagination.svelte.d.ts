@@ -2,7 +2,7 @@ import '../shared/hold.js';
 interface Props {
     /** The page that is open, from 1. One that does not exist is taken as the first or the last. */
     page: number;
-    /** How many there are. */
+    /** How many there are. With one there is nowhere to go, and nothing is drawn. */
     pages: number;
     /** The address of each page: each one is a link, so it can be shared and works without JavaScript. */
     href: (page: number) => string;
