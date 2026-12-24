@@ -66,7 +66,8 @@
 
 	let frame = $state<ReturnType<typeof FieldFrame>>();
 	let draft = $state<string | undefined>();
-	let invalid = $state(false);
+	/** Why what was written is not taken. */
+	let invalid = $state<'format' | 'min' | 'max'>();
 	let delay: ReturnType<typeof setTimeout> | undefined;
 	let repeat: ReturnType<typeof setInterval> | undefined;
 	let pressed = false;
@@ -83,6 +84,9 @@
 	const removing = $derived(small && lo > 0 && value <= lo && onremove !== undefined);
 	const atMax = $derived(value >= hi);
 	const atMin = $derived(value <= lo);
+	/** Where the button of more and the one of less stop. */
+	const moreOff = $derived(atMax);
+	const lessOff = $derived(atMin);
 	const wrong = $derived(error || (invalid && (rangeText || true)));
 	const says = $derived(atMax && rangeText ? rangeText : help);
 
@@ -99,7 +103,7 @@
 			value = next;
 		}
 		draft = undefined;
-		invalid = false;
+		invalid = undefined;
 	}
 
 	function stop() {
@@ -136,13 +140,10 @@
 		if (draft === undefined) return;
 		const text = draft.trim();
 		const number = Number(text);
-		if (text === '' || !Number.isInteger(number) || number < lo || number > hi) {
-			invalid = true;
-			return;
-		}
+		invalid = text === '' || !Number.isInteger(number) ? 'format' : number < lo ? 'min' : number > hi ? 'max' : undefined;
+		if (invalid) return;
 		value = number;
 		draft = undefined;
-		invalid = false;
 	}
 
 	// Enter submits the form before the field loses the focus: what was typed is taken first, and the hidden input carries it
@@ -154,7 +155,7 @@
 	}
 
 	$effect(() => {
-		if (atMax || atMin) stop();
+		if (moreOff || lessOff) stop();
 	});
 
 	$effect(() => stop);
@@ -164,7 +165,7 @@
 	<button
 		type="button"
 		aria-label={removing ? removeLabel : decreaseLabel}
-		disabled={!removing && atMin}
+		disabled={!removing && lessOff}
 		onpointerdown={() => press(-1)}
 		onpointerup={release}
 		onpointerleave={release}
@@ -179,7 +180,7 @@
 	<button
 		type="button"
 		aria-label={increaseLabel}
-		disabled={atMax}
+		disabled={moreOff}
 		onpointerdown={() => press(1)}
 		onpointerup={release}
 		onpointerleave={release}
