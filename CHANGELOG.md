@@ -277,7 +277,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Revisa: un `::before` tuyo sobre ese botón, que ahora usa Telar para su área de toque.
 - Una palabra más ancha que una fila (`t-row`) o que una fila de datos (`t-dl-row`), en su nombre o en su segunda línea.
   - Antes: se salía de la fila y la página se desplazaba de lado.
-  - Después: se parte dentro de la fila. El nombre y la segunda línea son los `span` sin clase de la fila; el valor de una fila de datos (`.v`) conserva su palabra más larga y es el nombre el que cede.
+  - Después: se parte dentro de la fila. El nombre y la segunda línea son los `span` sin clase de la fila; el valor de una fila de datos (`.v`) conserva su palabra más larga, hasta 40 % de la fila, y es el nombre el que cede.
   - Revisa: quita la excepción o el CSS propio que tenía el producto para esas palabras.
 - Una palabra más ancha que un campo (`t-field`), en su nombre (`t-label`), su ayuda o su error (`t-help`), o en el nombre de un grupo de campos (`t-fieldset`).
   - Antes: se salía del campo, empujaba el botón o el contador que tenía a un lado y la página se desplazaba de lado.

@@ -336,3 +336,25 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+for (const theme of behaviorThemes) {
+	describe(`a value wider than its data row (${theme})`, () => {
+		// A value is not parted: what it is wider than is out of the rows' rule. These are the widths it and its name had before it
+		it.each([
+			{ width: 390, name: 29, value: 245 },
+			{ width: 320, name: 21, value: 183 }
+		])('still gives way beside the name at $width', async ({ width, name, value }) => {
+			const page = await openFixture('RowWrapFixture', { theme, width, height: 4000, props: { long: '1' } });
+			try {
+				const found = await page.raw.evaluate(() => {
+					const [name, value] = [...document.querySelectorAll('#value .t-dl-row > span')].map((one) => one.getBoundingClientRect().width);
+					return { name, value };
+				});
+				expect(Math.abs(found.name - name), `name ${found.name}`).toBeLessThanOrEqual(1);
+				expect(Math.abs(found.value - value), `value ${found.value}`).toBeLessThanOrEqual(1);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+}

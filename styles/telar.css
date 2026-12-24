@@ -653,8 +653,9 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 /* A word wider than its row or its data row breaks inside it, so the page does not widen. The name is the span with no class of
    a row: a value (.v) and a badge have one */
 a.t-row,.t-row>span:not([class]),.t-row>.t-row-open,.t-dl-row>span:not([class]){overflow-wrap:anywhere}
-/* The name is the one that gives way: the value beside it keeps its longest word */
-.t-dl-row>span:not([class])~.v{min-width:auto}
+/* The name is the one that gives way: the value beside it keeps its longest word, up to 40% of the row. Its width only caps that
+   floor: it still starts from what its text takes */
+.t-dl-row>span:not([class])~.v{flex-basis:max-content;width:40%;min-width:auto}
 .t-line{display:flex;align-items:center;gap:16px;min-height:52px;font:400 16px/24px var(--font-text);color:var(--text)}
 /* A long word, as an address, breaks inside its line, also in its second line and its error: it does not push the control out */
 .t-line>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
