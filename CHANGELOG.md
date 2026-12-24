@@ -178,7 +178,11 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-sumbar-wrap` en una pantalla (`t-screen`) sin barra de pestañas: el contenido termina arriba de la barra de resumen.
   - Antes: la barra tapaba el final del contenido y lo que tomaba el foco al pie, sin desvanecido detrás.
   - Después: va en la línea de la barra de pestañas (a 24 del fondo, sin sumar la rayita de inicio del iPhone), el cuerpo y el foco dejan su lugar y lleva el desvanecido.
-  - Revisa: las pantallas con barra de resumen y sin pestañas; quita el espacio de abajo o el desvanecido que hayas escrito a mano, y `withTabBar`, que ahí ya no la sube. Una barra de resumen con algo encima (`above` de `SummaryBar`) todavía tapa el final del contenido, con pestañas y sin ellas: ahí conserva tu espacio.
+  - Revisa: las pantallas con barra de resumen y sin pestañas; quita el espacio de abajo o el desvanecido que hayas escrito a mano, y `withTabBar`, que ahí ya no la sube.
+- `t-sumbar-wrap` con un seguimiento encima (`above` de `SummaryBar`) en una pantalla (`t-screen`), con pestañas y sin ellas: el contenido termina arriba del seguimiento.
+  - Antes: la barra y el seguimiento tapaban el final del contenido y lo que tomaba el foco al pie, y el contenido se leía entre los dos.
+  - Después: el último elemento se detiene 24 arriba del seguimiento, el foco queda a la vista y el desvanecido sube hasta cubrir los dos.
+  - Revisa: quita el espacio de abajo que hayas escrito a mano para el seguimiento. Cualquier cosa que pongas en `above` cuenta como 64 más los 8 que la separan de la barra, mida lo que mida; con algo de otra altura, ajusta tu espacio contando que esos 72 ya están.
 - `TextArea` llama el `oninput` del producto.
   - Antes: la pieza ponía el suyo, el que ajusta el alto, en lugar del del producto, que nunca se llamaba.
   - Después: al escribir se llama el del producto, y el alto se sigue ajustando.
