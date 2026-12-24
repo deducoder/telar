@@ -76,6 +76,18 @@ describe('the bottom action in Buttons of the manual', () => {
 				await page.close();
 			}
 		}, 60000);
+
+		it(`draws the screen of its two long lists across their box, at ${size.width}`, async () => {
+			const page = await openManual('components/buttons', size);
+			try {
+				for (const id of ['bottom-action-scroll', 'bottom-action-end']) {
+					const { width, pieces: [screen] } = await inStage(page, id, '.t-screen');
+					expect([screen.left, screen.width], id).toEqual([0, width]);
+				}
+			} finally {
+				await page.close();
+			}
+		}, 60000);
 	}
 });
 

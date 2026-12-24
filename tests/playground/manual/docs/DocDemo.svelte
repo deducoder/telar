@@ -142,6 +142,10 @@
 	.stage.screen > :global(.t-screen) {
 		margin: 0;
 	}
+	/* The screen of a bottom action has no width of its own to show: it takes the whole box, however wide */
+	.stage :global(.t-screen:has(> .t-actionbar)) {
+		max-width: none;
+	}
 	/* Centred while it fits; wider than its box, it starts at its left edge so a slide reaches all of it.
 	   The veil and the panel of an open layer are not part of that row: they take their own size, as in a product */
 	.stage > :global(:not(:where(.t-veil, [aria-modal='true']))) {
