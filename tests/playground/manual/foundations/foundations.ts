@@ -253,6 +253,7 @@ export const motionFamilies: MotionFamily[] = [
 			{ name: 'Fila', piece: 't-row', moments: ['Toque'] },
 			{ name: 'Opción', piece: 't-choice', moments: ['Toque'] },
 			{ name: 'Enlace', piece: 't-link', moments: ['Toque'] },
+			{ name: 'Páginas de una lista', piece: 'Pagination', moments: ['Toque'], note: 'Sus números cambian de lugar de una página a otra, así que ninguna marca viaja entre ellos.' },
 			{ name: 'Interruptor', piece: 't-switch', moments: ['Toque'] },
 			{ name: 'Cambio de modo', piece: 'Theme', moments: ['Toque'], note: 'El ícono del botón sigue el patrón Entrada y salida de una acción, y la página se desvanece en 90 ms, como en el cambio de pestaña.' },
 			{ name: 'Quitar deslizando', piece: 'SwipeRemove', moments: ['Toque', 'Arrastre'] },
@@ -311,6 +312,7 @@ export const motionFamilies: MotionFamily[] = [
 		rules: [['Se estira al viajar', 'El borde de adelante sale primero y el de atrás 60 ms después.'], ['Llega con el resorte', 'Llega con `--spring` en `--motion-slide`.'], ['Con menos movimiento, salta', 'Con movimiento reducido salta sin estirarse.']],
 		pieces: [
 			{ name: 'Pestañas', piece: 'TabBar', moments: ['Toque'] },
+			{ name: 'Pestañas con contenido', piece: 'Tabs', moments: ['Toque'], note: 'Lo que se ve debajo sigue el patrón Cambio de contenido.' },
 			{ name: 'Grupo de opciones', piece: 'OptionGroup', moments: ['Toque'] },
 			{ name: 'Selector de enlaces', piece: 'LinkSelector', moments: ['Toque'] }
 		]
@@ -319,10 +321,11 @@ export const motionFamilies: MotionFamily[] = [
 		id: 'waits',
 		name: 'Espera',
 		what: 'Aparece mientras algo carga y se repite mientras dura.',
-		rules: [['Solo mientras espera', 'Solo mientras dura la espera: el esqueleto late en `--motion-pulse` y el indicador da una vuelta en `--motion-spin`.'], ['Con menos movimiento, quieto', 'Con movimiento reducido no se repite nada.']],
+		rules: [['Solo mientras espera', 'Solo mientras dura la espera: el esqueleto late en `--motion-pulse`, el indicador da una vuelta en `--motion-spin` y la barra de un avance que no sabe cuánto falta cruza su pista en `--motion-pulse`.'], ['Con menos movimiento, quieto', 'Con movimiento reducido no se repite nada.']],
 		pieces: [
 			{ name: 'Esqueleto', piece: 't-skel', moments: [] },
-			{ name: 'Indicador de carga', piece: 't-spin', moments: [] }
+			{ name: 'Indicador de carga', piece: 't-spin', moments: [] },
+			{ name: 'Avance', piece: 'Progress', moments: [], note: 'Solo se repite mientras no se sabe cuánto falta. Cuando se sabe, su barra avanza con un recorte, sin cambiar de tamaño.' }
 		]
 	}
 ];

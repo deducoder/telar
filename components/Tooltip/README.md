@@ -4,6 +4,8 @@ Botón de icono con un texto emergente que dice su nombre.
 
 Además acepta los atributos de `<button>`, menos `class`, `children`, `aria-label`.
 
+Si le pasas un manejador de puntero o de foco (`onpointerenter`, `onpointerleave`, `onpointerdown`, `onpointerup`, `onpointercancel`, `onfocus` u `onblur`), corren los dos: primero el de la pieza y luego el tuyo. Así la ayuda se muestra y se oculta aunque el tuyo falle.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
@@ -25,5 +27,5 @@ Además acepta los atributos de `<button>`, menos `class`, `children`, `aria-lab
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Tooltip.svelte.test.ts` | cuándo aparece y se va, con puntero, teclado y dedo (jsdom) |
+| `tests/Tooltip.svelte.test.ts` | cuándo aparece y se va, con puntero, teclado y dedo, y que llame también los manejadores del producto (jsdom) |
 | `tests/Tooltip.browser.test.ts` | los tiempos de espera en el navegador |

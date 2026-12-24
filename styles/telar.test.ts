@@ -112,6 +112,11 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('@supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-tabbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}.t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(8px,env(safe-area-inset-bottom,0px)))}.t-screen-body{padding-bottom:calc(var(--t-clear) + max(8px,env(safe-area-inset-bottom,0px)))}}}');
 	});
 
+	it('keeps the summary bar of a screen with no tabs on the line of the tab bar, in Safari on the iPhone too', () => {
+		expect(css).toContain('.t-screen>.t-sumbar-wrap{left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:max(24px,env(safe-area-inset-bottom,0px))}');
+		expect(css).toContain('@supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-screen>.t-sumbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}html:has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(120px + max(8px,env(safe-area-inset-bottom,0px)))}}}');
+	});
+
 	it('slides a row of pills that do not fit from edge to edge, keeping the margin of the page for its first and last pills', () => {
 		expect(css).toContain('.t-pills--scroll{display:flex;gap:8px;margin-inline:-16px;padding-inline:16px;overflow-x:auto;scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}');
 		expect(css).toContain('.t-pills--scroll>.t-pill{flex:none}');

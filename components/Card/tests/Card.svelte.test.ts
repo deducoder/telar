@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 import Card from '../Card.svelte';
 
 let mounted: Record<string, unknown> | undefined;
+const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
 const actions = createRawSnippet(() => ({ render: () => '<span><button class="t-btn t-btn--secondary">Reject</button><button class="t-btn t-btn--primary">Accept</button></span>' }));
 const badge = createRawSnippet(() => ({ render: () => '<span class="t-badge t-badge--warning">12 min</span>' }));
@@ -18,13 +20,25 @@ function setup(props: Record<string, unknown> = {}) {
 	return { onopen };
 }
 
+/** A card with only what is given to it. */
+function draw(props: Record<string, unknown>) {
+	mounted = mount(Card, { target: document.body, props });
+	flushSync();
+}
+
 const card = () => document.querySelector('article')!;
 const click = (el: Element) => {
 	el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 	flushSync();
 };
 
+beforeEach(() => {
+	forgetDeprecations();
+	warn.mockClear();
+});
+
 afterEach(() => {
+	mode.development = true;
 	if (mounted) unmount(mounted);
 	mounted = undefined;
 	document.body.innerHTML = '';
@@ -120,5 +134,148 @@ describe('Card with a status', () => {
 	it('keeps the ordinary line of a plain time when it has no status', () => {
 		setup();
 		expect(document.querySelector('.t-card-head h4')!.nextElementSibling!.outerHTML).toBe('<span>10:41 · 2 min ago</span>');
+	});
+});
+
+describe('Card with its head, its content and its actions', () => {
+	const html = (markup: string) => createRawSnippet(() => ({ render: () => markup }));
+	const status = html('<span class="t-badge t-badge--plain">En curso</span>');
+	const options = html('<button class="t-iconbtn" aria-label="Opciones"></button>');
+	const children = html('<p>Faltan dos documentos.</p>');
+
+	it('puts title, detail, status and options in the head, its content under it and its actions at the end', () => {
+		draw({ title: 'Permiso de obra', detail: 'Vence el 30', status, options, children, actions });
+		expect(card().className).toBe('t-card');
+		expect(Array.from(card().children).map((c) => c.className)).toEqual(['t-card-head', 't-card-body', 't-card-foot']);
+		const [head, body, foot] = Array.from(card().children);
+		expect(head.querySelector('h4')?.textContent).toBe('Permiso de obra');
+		expect(head.querySelector('h4')!.nextElementSibling!.textContent).toBe('En curso· Vence el 30');
+		expect(head.lastElementChild!.getAttribute('aria-label')).toBe('Opciones');
+		expect(body.innerHTML).toContain('<p>Faltan dos documentos.</p>');
+		expect(foot.querySelectorAll('button')).toHaveLength(2);
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it('works with no summary, total or totalLabel, and draws only the parts it is given', () => {
+		draw({ children });
+		expect(Array.from(card().children).map((c) => c.className)).toEqual(['t-card-body']);
+		unmount(mounted!);
+		draw({ title: 'Biblioteca' });
+		expect(Array.from(card().children).map((c) => c.className)).toEqual(['t-card-head']);
+		expect(card().querySelector('h4')!.nextElementSibling).toBeNull();
+	});
+
+	it('is as tall as what it holds, and of the fixed height only when it is asked for', () => {
+		draw({ title: 'Biblioteca', children, fixed: true });
+		expect(card().classList.contains('t-card--fixed')).toBe(true);
+		unmount(mounted!);
+		draw({ title: 'Biblioteca', summary: '2 × One', children });
+		expect(card().classList.contains('t-card--fixed')).toBe(false);
+	});
+
+	it('draws no heading for a title with nothing to read', () => {
+		draw({ title: '  ', children });
+		expect(card().querySelector('h4')).toBeNull();
+	});
+
+	it('takes the focus only when it opens something', () => {
+		draw({ title: 'Biblioteca', children });
+		expect(card().hasAttribute('tabindex')).toBe(false);
+		unmount(mounted!);
+		draw({ title: 'Biblioteca', children, onopen: () => {} });
+		expect(card().getAttribute('tabindex')).toBe('0');
+	});
+});
+
+describe('the props Card had before, deprecated', () => {
+	const REPLACED = { summary: 'children', total: 'children', totalLabel: 'children', time: 'detail', end: 'options', totalHelp: 'children' };
+
+	it('draws them as before and warns once for each in development, with what replaces it and the version that removes it', () => {
+		setup({ end: badge });
+		expect(card().className).toBe('t-card t-card--act t-card--fixed');
+		expect(Array.from(card().children).map((c) => c.className)).toEqual(['t-card-head', 't-card-sum', 't-total', 't-card-foot']);
+		unmount(mounted!);
+		setup({ end: badge });
+		expect(warn.mock.calls.map(([text]) => text).sort()).toEqual(Object.entries(REPLACED).map(([name, now]) => `Card: \`${name}\` is deprecated, use \`${now}\`; it is removed in v0.16.0.`).sort());
+	});
+
+	it('keeps its head and its heading with an empty title, as before', () => {
+		setup({ title: '', time: undefined });
+		expect(Array.from(card().children).map((c) => c.className)).toEqual(['t-card-head', 't-card-sum', 't-total', 't-card-foot']);
+		expect(card().querySelector('.t-card-head h4')?.textContent).toBe('');
+	});
+
+	it('gives way to the new name when a card has both: `detail` over `time`, `options` over `end`', () => {
+		const options = createRawSnippet(() => ({ render: () => '<button class="t-iconbtn" aria-label="Opciones"></button>' }));
+		setup({ detail: 'Vence el 30', time: '10:41' });
+		expect(card().querySelector('h4')!.nextElementSibling!.outerHTML).toBe('<span>Vence el 30</span>');
+		unmount(mounted!);
+		setup({ options, end: badge });
+		expect(card().querySelector('.t-card-head')!.children).toHaveLength(2);
+		expect(card().querySelector('.t-card-head')!.lastElementChild!.getAttribute('aria-label')).toBe('Opciones');
+	});
+
+	it('warns only for the ones a product passes', () => {
+		draw({ title: 'Request 7F3K', summary: '2 × One' });
+		expect(warn).toHaveBeenCalledTimes(1);
+	});
+
+	it('does not warn in production', () => {
+		mode.development = false;
+		setup({ end: badge });
+		expect(warn).not.toHaveBeenCalled();
+	});
+});
+
+describe('Card with href', () => {
+	const children = createRawSnippet(() => ({ render: () => '<p>Quedan 4 lugares.</p>' }));
+
+	it('links its title, with no focus or press of its own', () => {
+		const onopen = vi.fn();
+		draw({ title: 'Taller', href: '/taller', children, onopen });
+		expect(card().className).toBe('t-card t-card--open');
+		expect(card().hasAttribute('tabindex')).toBe(false);
+		expect(card().querySelectorAll('a')).toHaveLength(1);
+		expect(card().querySelector('h4 > a')!.outerHTML).toBe('<a href="/taller">Taller</a>');
+		click(card().querySelector('p')!);
+		expect(onopen).not.toHaveBeenCalled();
+	});
+
+	it('draws no actions, as a card opens its detail or has buttons, and says so once in development', () => {
+		mode.development = false;
+		draw({ title: 'Taller', href: '/taller', children, actions });
+		expect(card().querySelector('button, .t-card-foot')).toBeNull();
+		expect(warn).not.toHaveBeenCalled();
+		mode.development = true;
+		for (let turn = 0; turn < 2; turn++) {
+			unmount(mounted!);
+			draw({ title: 'Taller', href: '/taller', children, actions });
+		}
+		expect(warn.mock.calls).toEqual([['Card: `actions` are not drawn with `href`: a card opens its detail or has buttons. With buttons, take `href` out and put the detail in its `options`.']]);
+	});
+
+	for (const [name, title] of [['no title', undefined], ['an empty title', ''], ['a title of spaces', '   ']] as const) {
+		it(`draws no link with ${name}, which would leave it without a name, and says so once in development`, () => {
+			mode.development = false;
+			draw({ title, href: '/taller', children });
+			expect(card().className).toBe('t-card');
+			expect(card().querySelector('a')).toBeNull();
+			expect(warn).not.toHaveBeenCalled();
+			mode.development = true;
+			for (let turn = 0; turn < 2; turn++) {
+				unmount(mounted!);
+				draw({ title, href: '/taller', children });
+			}
+			expect(warn.mock.calls).toEqual([['Card: `href` needs `title`, which names the link; without it there is no link.']]);
+		});
+	}
+
+	it('opens with `onopen` when it has no title for the link', () => {
+		const onopen = vi.fn();
+		draw({ href: '/taller', children, onopen });
+		expect(card().querySelector('a')).toBeNull();
+		expect(card().getAttribute('tabindex')).toBe('0');
+		click(card().querySelector('p')!);
+		expect(onopen).toHaveBeenCalledTimes(1);
 	});
 });

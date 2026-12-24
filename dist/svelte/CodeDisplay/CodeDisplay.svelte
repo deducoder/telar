@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '../shared/hold.js';
-	import qrcode from 'qrcode-generator';
 	import { copyText } from '../shared/clipboard';
+	import { drawQr } from '../shared/qr';
 	import StampCard from '../StampCard/StampCard.svelte';
 
 	interface Props {
@@ -38,17 +38,7 @@
 
 	const COPY = 'M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z';
 
-	const qr = $derived.by(() => {
-		const code = qrcode(0, qrCorrection);
-		code.addData(qrValue ?? value);
-		code.make();
-		const size = code.getModuleCount();
-		let d = '';
-		for (let y = 0; y < size; y++) {
-			for (let x = 0; x < size; x++) if (code.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
-		}
-		return { size, d };
-	});
+	const qr = $derived(drawQr(qrValue ?? value, qrCorrection));
 
 	const spoken = $derived([...value].join(' '));
 
@@ -67,7 +57,7 @@
 
 {#snippet tile()}
 	<div class="t-qrtile">
-		<svg class="t-qr" viewBox="0 0 {qr.size} {qr.size}" shape-rendering="crispEdges" role="img" aria-label={qrLabel}>
+		<svg class="t-qr" viewBox="0 0 {qr.side} {qr.side}" shape-rendering="crispEdges" role="img" aria-label={qrLabel}>
 			<g style="fill:var(--tinta)"><path d={qr.d} /></g>
 		</svg>
 	</div>
