@@ -118,4 +118,19 @@ describe('a press out of the calendar of a DatePicker', () => {
 			await page.close();
 		}
 	});
+
+	it('on the name of its field closes it, as its button does, and leaves the focus in the field', async () => {
+		const page = await openFixture('DateStateFixture', { width: 1280, height: 800 });
+		try {
+			await open(page);
+			await page.raw.click('label[for="day"]');
+			await page.raw.waitForTimeout(400);
+			expect(await page.attribute('button#day', 'aria-expanded')).toBe('false');
+			expect(await page.raw.evaluate(() => document.activeElement!.id)).toBe('day');
+			await page.raw.click('label[for="day"]');
+			expect(await page.attribute('button#day', 'aria-expanded')).toBe('true');
+		} finally {
+			await page.close();
+		}
+	});
 });

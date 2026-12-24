@@ -109,7 +109,8 @@
 	});
 
 	function toggle() {
-		if (!open) {
+		if (open) button?.focus();
+		else {
 			drawn = true;
 			flushSync();
 			calendar?.start();
@@ -153,6 +154,8 @@
 		// Closing the calendar gives the focus back in another turn
 		setTimeout(() => {
 			if (!wrap || wrap.contains(document.activeElement)) return;
+			// A press on the name of the field leaves the focus nowhere until its click, which closes the calendar
+			if (open && document.activeElement === document.body) return;
 			if (open) place.close(false);
 			leaving?.left();
 		});

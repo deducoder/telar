@@ -94,6 +94,9 @@ export function anchored(piece: Piece) {
 	$effect(() => {
 		if (!piece.open) return;
 		const outside = (event: Event) => {
+			// The name of a field is one more place of its button, which closes the panel with the click that follows
+			const names = (piece.trigger as HTMLButtonElement | undefined)?.labels ?? [];
+			if ([...names].some((name) => name.contains(event.target as Node))) return;
 			// A page that moved between the press and its end would take what is pressed from under it
 			if (!piece.wrap?.contains(event.target as Node)) close(true, true);
 		};
