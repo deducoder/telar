@@ -8,7 +8,7 @@
 </script>
 
 <script lang="ts">
-	import { flushSync, untrack } from 'svelte';
+	import { flushSync, tick, untrack } from 'svelte';
 	import '../shared/hold.js';
 	import { GAP, anchored } from '../shared/anchored.svelte';
 	import { readDay, writer } from '../shared/dates';
@@ -77,6 +77,10 @@
 		read();
 		phone?.addEventListener('change', read);
 		return () => phone?.removeEventListener('change', read);
+	});
+	// The field of the browser can no longer have the focus, which a dialog may have given it before: it goes on in the button that takes its place
+	$effect.pre(() => {
+		if (own && input && document.activeElement === input) void tick().then(() => button?.focus({ preventScroll: true }));
 	});
 
 	const day = $derived(readDay(value));
@@ -245,6 +249,7 @@
 					{disabled}
 					bind:value={() => value ?? '', take}
 					tabindex={own ? -1 : undefined}
+					inert={own}
 					aria-hidden={own ? 'true' : undefined}
 					aria-invalid={answer === 'error' ? 'true' : undefined}
 					aria-describedby={own ? undefined : describedby}
