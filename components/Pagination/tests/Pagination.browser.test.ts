@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { render } from 'svelte/server';
 import { chromium, webkit, type Browser } from 'playwright';
-import { behaviorThemes, closeHarness, currentEngine, openFixture } from '../../../tests/browser/harness';
+import { behaviorThemes, closeHarness, currentEngine, nativeTouch, openFixture } from '../../../tests/browser/harness';
 import PaginationFixture from '../../../tests/browser/fixtures/PaginationFixture.svelte';
 
 let bare: Browser | undefined;
@@ -210,6 +210,80 @@ describe('Pagination', () => {
 			await page.settled();
 			expect(await page.raw.locator('nav a[aria-current]').textContent()).toBe('5');
 			expect(await background(page, number(4))).toBe(CLEAR);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('changes the page at once: no mark travels, and nothing in the piece moves or changes its size', async () => {
+		const page = await open({ page: '2' });
+		try {
+			// By a number and by next, in the same window of numbers and into another one
+			for (const [selector, at] of [[number(3), '3'], ['nav a[rel="next"]', '4'], ['nav a[rel="next"]', '5'], [number(12), '12']]) {
+				await page.raw.evaluate(() => {
+					const seen: { open: string; parts: string[]; row: string[]; moving: string[]; others: string[] }[] = [];
+					const box = (one: Element) => { const { left, top, width, height } = one.getBoundingClientRect(); return `${one.localName} ${left} ${top} ${width} ${height}`; };
+					const look = () => {
+						const nav = document.querySelector('nav')!;
+						seen.push({
+							open: nav.querySelector('a[aria-current]')!.textContent!,
+							parts: [nav, ...nav.querySelectorAll('*')].map(box),
+							row: [...nav.firstElementChild!.children].filter((one) => one.getClientRects().length).map((one) => box(one).replace(/^\w+ /, '')),
+							moving: document.getAnimations().filter((one) => nav.contains((one.effect as KeyframeEffect).target)).map((one) => (one as CSSTransition).transitionProperty ?? (one as CSSAnimation).animationName ?? 'script'),
+							others: [...nav.children, ...nav.firstElementChild!.children].filter((one) => !one.matches('.t-pagination-row, a, span[aria-hidden="true"], span[aria-live]')).map((one) => one.outerHTML)
+						});
+						frame = requestAnimationFrame(look);
+					};
+					let frame = requestAnimationFrame(look);
+					Object.assign(window, { stopLooking: () => { cancelAnimationFrame(frame); return seen; } });
+				});
+				const before = await page.raw.locator('nav a[aria-current]').textContent();
+				await page.raw.click(selector);
+				await expect.poll(() => page.raw.locator('nav a[aria-current]').textContent()).toBe(at);
+				await page.raw.waitForTimeout(400);
+				const seen = await page.raw.evaluate(() => (window as unknown as { stopLooking: () => { open: string; parts: string[]; row: string[]; moving: string[]; others: string[] }[] }).stopLooking());
+				const after = seen.filter((one) => one.open === at);
+				expect(after.length, at).toBeGreaterThan(5);
+				expect(new Set(after.map((one) => one.parts.join('\n'))).size, `${at}: every part stays where it is drawn`).toBe(1);
+				// The seven places and the two ends are the same ones as before
+				expect(seen.find((one) => one.open === before)!.row, at).toEqual(after[0].row);
+				expect([...new Set(seen.flatMap((one) => one.moving))].filter((one) => !['background-color', 'color'].includes(one)), at).toEqual([]);
+				expect(seen.flatMap((one) => one.others), at).toEqual([]);
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('answers a finger with its background while it is down, and keeps none once it is lifted', async () => {
+		const page = await open({ page: '2' }, true);
+		try {
+			await page.raw.tap(number(4));
+			await expect.poll(() => page.raw.locator('nav a[aria-current]').textContent()).toBe('4');
+			await page.raw.tap(number(3));
+			await expect.poll(() => page.raw.locator('nav a[aria-current]').textContent()).toBe('3');
+			await page.settled();
+			expect(await background(page, number(3)), 'the page that was opened').toBe(await paint(page, ACCENT));
+			await page.raw.tap('nav a[rel="next"]');
+			await expect.poll(() => page.raw.locator('nav a[aria-current]').textContent()).toBe('4');
+			await page.settled();
+			expect(await background(page, 'nav a[rel="next"]'), 'next, lifted').toBe(CLEAR);
+			// The tap of WebKit in a test presses nothing: its pressed state is looked at on an iPhone
+			if (!nativeTouch()) return;
+			// A tap is shorter than the change of color, so it is read with no transition, at each frame the number is pressed, with its page kept from opening
+			await page.raw.addStyleTag({ content: 'nav a { transition: none !important }' });
+			await page.raw.evaluate((selector) => {
+				addEventListener('click', (event) => { event.preventDefault(); event.stopPropagation(); }, { capture: true, once: true });
+				const one = document.querySelector(selector)!;
+				const seen: string[] = [];
+				Object.assign(window, { pressed: seen });
+				const look = () => { if (one.matches(':active')) seen.push(getComputedStyle(one).backgroundColor); requestAnimationFrame(look); };
+				look();
+			}, number(5));
+			await page.raw.tap(number(5));
+			await expect.poll(() => page.raw.evaluate(() => (window as unknown as { pressed: string[] }).pressed.at(-1))).toBe(await paint(page, mark(12)));
+			await expect.poll(() => background(page, number(5)), 'a number, lifted').toBe(CLEAR);
+			expect(await page.raw.locator('nav a[aria-current]').textContent()).toBe('4');
 		} finally {
 			await page.close();
 		}
