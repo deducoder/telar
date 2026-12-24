@@ -52,6 +52,20 @@ function pick(label: string) {
 	flushSync();
 }
 
+const active = () => {
+	const at = input().getAttribute('aria-activedescendant');
+	const marked = rows().filter((one) => one.getAttribute('aria-selected') === 'true').map((one) => one.id);
+	expect(marked).toEqual(at ? [at] : []);
+	return at ? document.getElementById(at)!.textContent : undefined;
+};
+/** Presses a key in the field, and says whether the field took it. */
+function key(name: string, more: KeyboardEventInit = {}) {
+	const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...more });
+	input().dispatchEvent(event);
+	flushSync();
+	return event.defaultPrevented;
+}
+
 describe('the options of an Autocomplete', () => {
 	it('are all there when the field is pressed, in the order of the product, and not before', () => {
 		draw();
@@ -139,5 +153,117 @@ describe('the options of an Autocomplete', () => {
 		state.disabled = true;
 		flushSync();
 		expect(isOpen()).toBe(false);
+	});
+});
+
+describe('the keyboard of an Autocomplete', () => {
+	it('opens the whole list with an arrow, goes round its options and chooses with Enter', () => {
+		const state = draw();
+		input().focus();
+		expect(key('ArrowDown')).toBe(true);
+		expect([names().length, active()]).toEqual([9, 'Campeche']);
+		key('ArrowDown');
+		expect(active()).toBe('Ciudad de México');
+		key('ArrowUp');
+		key('ArrowUp');
+		expect(active()).toBe('Tuxtla Gutiérrez');
+		key('ArrowDown');
+		expect(active()).toBe('Campeche');
+		expect(state.value).toBeNull();
+		expect(key('Enter')).toBe(true);
+		expect([state.value, input().value, isOpen()]).toEqual([valueOf('Campeche'), 'Campeche', false]);
+	});
+
+	it('goes from its end with the arrow up', () => {
+		draw();
+		input().focus();
+		key('ArrowUp');
+		expect(active()).toBe('Tuxtla Gutiérrez');
+	});
+
+	it('has the first option marked while a person types, so Enter chooses it', () => {
+		const state = draw();
+		type('san');
+		expect(active()).toBe('San Cristóbal de las Casas');
+		key('ArrowDown');
+		expect(active()).toBe('San Juan Chamula');
+		type('san l');
+		expect(active()).toBe('San Luis Potosí');
+		key('Enter');
+		expect(state.value).toBe(valueOf('San Luis Potosí'));
+	});
+
+	it('opens at what is chosen, and marks nothing when the field has none', () => {
+		draw({ value: valueOf('Guadalajara') });
+		input().focus();
+		key('ArrowDown');
+		expect(active()).toBe('Guadalajara');
+		key('ArrowDown');
+		expect(active()).toBe('San Cristóbal de las Casas');
+		document.body.innerHTML = '';
+		draw();
+		press();
+		expect(active()).toBeUndefined();
+	});
+
+	it('closes only the list with Escape, and with Tab too, which chooses nothing', () => {
+		const state = draw();
+		const heard: string[] = [];
+		const hear = (event: Event) => heard.push((event as KeyboardEvent).key);
+		window.addEventListener('keydown', hear);
+		type('san');
+		expect(key('Escape')).toBe(true);
+		expect([isOpen(), heard]).toEqual([false, []]);
+		key('Escape');
+		expect(heard).toEqual(['Escape']);
+		type('san j');
+		expect(key('Tab')).toBe(false);
+		expect([isOpen(), state.value]).toEqual([false, null]);
+		window.removeEventListener('keydown', hear);
+	});
+
+	it('marks the option under a mouse that moves, and none under a finger or a still mouse', () => {
+		draw();
+		press();
+		const move = (at: number, pointerType: string, clientY: number) => {
+			const event = new MouseEvent('pointermove', { bubbles: true, clientX: 40, clientY });
+			Object.defineProperty(event, 'pointerType', { value: pointerType });
+			rows()[at].dispatchEvent(event);
+			flushSync();
+		};
+		move(1, 'touch', 60);
+		move(2, 'touch', 100);
+		expect(active()).toBeUndefined();
+		move(2, 'mouse', 100);
+		move(3, 'mouse', 100);
+		expect(active()).toBeUndefined();
+		move(3, 'mouse', 140);
+		expect(active()).toBe('Guadalajara');
+	});
+
+	it('leaves the keys of the text to the text, and every one to an input method that is composing', () => {
+		draw();
+		type('san');
+		for (const name of ['Home', 'End', 'ArrowLeft', 'ArrowRight']) expect(key(name)).toBe(false);
+		expect(key('Enter', { isComposing: true })).toBe(false);
+		expect(key('ArrowDown', { keyCode: 229 } as KeyboardEventInit)).toBe(false);
+		expect([isOpen(), active()]).toEqual([true, 'San Cristóbal de las Casas']);
+	});
+
+	it('leaves Enter to its form with the list closed, and an arrow opens nothing in a field that only reads', () => {
+		draw({ readonly: true });
+		input().focus();
+		expect(key('Enter')).toBe(false);
+		key('ArrowDown');
+		expect(isOpen()).toBe(false);
+	});
+
+	it('gives every key to the product too, after the field', () => {
+		const seen: string[] = [];
+		draw({ onkeydown: (event: KeyboardEvent) => seen.push(`${event.key} ${event.defaultPrevented}`) });
+		type('san');
+		key('ArrowDown');
+		key('a');
+		expect(seen).toEqual(['ArrowDown true', 'a false']);
 	});
 });

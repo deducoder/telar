@@ -478,6 +478,8 @@ El campo para elegir una opción entre decenas o cientos: sugiere las que tienen
 
 La lista aparece encima del contenido, a 8 del campo y con su mismo ancho, sin empujar lo demás; si abajo no cabe, va arriba. Muestra cinco opciones enteras y las demás se alcanzan deslizando. Un nombre que no cabe termina en «…». Al volver a un campo que ya tiene algo elegido salen todas, y lo escrito toma el lugar de lo anterior.
 
+Con el teclado, las flechas pasan de una opción a otra y Enter elige la que está marcada; la primera ya lo está al escribir. Escape cierra la lista sin salir del campo.
+
 ### Calendar
 
 ```js

@@ -53,6 +53,14 @@
 	const sought = $derived(gone ? gone.query : query);
 	const something = $derived(found.length > 0);
 
+	/** The option Enter would choose: the one the arrows or a mouse went to or, until then, the first one that has what was typed. */
+	let pointed = $state<string>();
+	const active = $derived.by(() => {
+		const at = found.findIndex((one) => one.value === pointed);
+		if (at >= 0) return at;
+		return sought ? Math.min(found.length, 1) - 1 : found.findIndex((one) => one.value === value && written === undefined);
+	});
+
 	let open = $state(false);
 	/** The list is in the page only from when it opens to when it has gone. */
 	let drawn = $state(false);
@@ -83,6 +91,7 @@
 	function show() {
 		if (open || rest.readonly || !input || input.matches(':disabled')) return;
 		gone = undefined;
+		pointed = undefined;
 		if (!something) return;
 		drawn = true;
 		measure();
@@ -91,6 +100,26 @@
 		// What is typed now takes the place of what is chosen, which is looked for in the whole list
 		if (written !== undefined) return;
 		input.select();
+		reveal(true);
+	}
+
+	/** Where the mouse was: a list that moves under a still one marks nothing. */
+	let mouse: { x: number; y: number } | undefined;
+	function over({ pointerType, clientX: x, clientY: y }: PointerEvent, option: Option) {
+		if (pointerType !== 'mouse') return;
+		if (mouse && (mouse.x !== x || mouse.y !== y)) pointed = option.value;
+		mouse = { x, y };
+	}
+
+	/** Brings the active option into the list, which moves alone: the page stays where it is. */
+	function reveal(centered = false) {
+		const row = list?.children[active] as HTMLElement | undefined;
+		if (!list) return;
+		if (!row) return void (list.scrollTop = 0);
+		const [top, tall] = [row.offsetTop, row.offsetHeight];
+		if (centered) list.scrollTop = top - tall * 2;
+		else if (top < list.scrollTop) list.scrollTop = top;
+		else if (top + tall > list.scrollTop + list.clientHeight) list.scrollTop = top + tall - list.clientHeight;
 	}
 
 	// Once it has gone it leaves the page
@@ -132,6 +161,7 @@
 
 	function type(text: string) {
 		written = text;
+		pointed = undefined;
 		show();
 		if (list) list.scrollTop = 0;
 	}
@@ -158,6 +188,31 @@
 		if (named || focused() || wrap?.contains(event.relatedTarget as Node | null)) return;
 		if (open) place.close(false);
 	}
+
+	function pressed(event: KeyboardEvent) {
+		named = false;
+		// While an input method composes, Enter and the arrows are its own (229 is how Safari says it)
+		if (event.isComposing || event.keyCode === 229) return;
+		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+			if (rest.readonly) return;
+			event.preventDefault();
+			const step = event.key === 'ArrowDown' ? 1 : -1;
+			const was = open;
+			show();
+			if (!open || !found.length) return;
+			// The arrow that opens the list stays in the option it opens at
+			const to = !was && active >= 0 ? active : active < 0 && step < 0 ? found.length - 1 : (active + step + found.length) % found.length;
+			pointed = found[to].value;
+			flushSync();
+			reveal();
+		} else if (event.key === 'Tab' && open) {
+			place.close(false);
+		} else if (event.key === 'Enter' && open) {
+			// It is of the list, and its form waits for the next one
+			event.preventDefault();
+			if (found[active]) choose(found[active]);
+		}
+	}
 </script>
 
 <svelte:window onpointerdowncapture={press} onresize={() => open && measure()} />
@@ -180,8 +235,13 @@
 					aria-autocomplete="list"
 					aria-expanded={open && found.length > 0}
 					aria-controls={open && found.length ? `${uid}-list` : undefined}
+					aria-activedescendant={open && active >= 0 ? `${uid}-${active}` : undefined}
 					bind:this={input}
 					bind:value={() => written ?? name, type}
+					onkeydown={(event) => {
+						pressed(event);
+						rest.onkeydown?.(event);
+					}}
 					onfocus={(event) => {
 						enter();
 						rest.onfocus?.(event);
@@ -207,7 +267,15 @@
 							<div bind:this={list} id="{uid}-list" class="t-autocomplete-list" role="listbox" aria-labelledby={labelledby} tabindex="-1">
 								{#each found as one, at (one.value)}
 									{@const [before, match, after] = mark(one.label, sought)}
-									<button type="button" role="option" tabindex="-1" id="{uid}-{at}" aria-selected={one.value === value} onclick={() => choose(one)}><span>{before}{#if match}<mark>{match}</mark>{/if}{after}</span></button>
+									<button
+										type="button"
+										role="option"
+										tabindex="-1"
+										id="{uid}-{at}"
+										aria-selected={at === active}
+										onpointermove={(event) => over(event, one)}
+										onclick={() => choose(one)}><span>{before}{#if match}<mark>{match}</mark>{/if}{after}</span></button
+									>
 								{/each}
 							</div>
 						{/if}

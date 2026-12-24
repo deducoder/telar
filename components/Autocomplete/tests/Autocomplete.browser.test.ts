@@ -130,3 +130,58 @@ describe('the list of an Autocomplete', () => {
 		}
 	});
 });
+
+describe('the option of an Autocomplete that Enter would choose', () => {
+	const row = (page: FixturePage) =>
+		page.raw.evaluate(() => {
+			const list = document.querySelector('.t-autocomplete-list')!.getBoundingClientRect();
+			const one = document.querySelector('[role="option"][aria-selected="true"]')!;
+			const { top, bottom } = one.getBoundingClientRect();
+			return { name: one.textContent, whole: top >= list.top - 0.5 && bottom <= list.bottom + 0.5, at: Math.round((top - list.top) / 44) };
+		});
+
+	it('comes whole into the list with the arrows, and the page stays where it is', async () => {
+		const page = await openFixture('AutocompleteFixture', { width: 1280, height: 420 });
+		try {
+			await page.raw.click(field);
+			await shown(page);
+			for (let times = 0; times < 6; times++) await page.raw.keyboard.press('ArrowDown');
+			expect(await row(page)).toEqual({ name: 'San Juan Chamula', whole: true, at: 4 });
+			for (let times = 0; times < 3; times++) await page.raw.keyboard.press('ArrowDown');
+			expect(await row(page)).toEqual({ name: 'Tuxtla Gutiérrez', whole: true, at: 4 });
+			await page.raw.keyboard.press('ArrowDown');
+			expect(await row(page)).toEqual({ name: 'Campeche', whole: true, at: 0 });
+			expect(await page.raw.evaluate(() => scrollY)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is the chosen one, in the middle of the list, when the field that has one is pressed again', async () => {
+		const page = await openFixture('AutocompleteFixture', { width: 390, height: 844, touch: true, props: { value: 'San Cristóbal de las Casas' } });
+		try {
+			await page.raw.tap(field);
+			await shown(page);
+			expect(await row(page)).toEqual({ name: 'San Cristóbal de las Casas', whole: true, at: 2 });
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('follows a mouse that moves, and not a list that moves under a still one', async () => {
+		const page = await openFixture('AutocompleteFixture', { width: 1280, height: 800 });
+		try {
+			await page.raw.click(field);
+			await shown(page);
+			const { left, top } = await page.rect(list);
+			await page.raw.mouse.move(left + 40, top + 100);
+			await page.raw.mouse.move(left + 42, top + 102);
+			expect((await row(page)).name).toBe('Comitán');
+			await page.raw.keyboard.type('san');
+			await page.raw.waitForTimeout(100);
+			expect((await row(page)).name).toBe('San Cristóbal de las Casas');
+		} finally {
+			await page.close();
+		}
+	});
+});
