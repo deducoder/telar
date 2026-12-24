@@ -85,7 +85,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "Where each action goes",
 			blocks: [
-				{ type: 'table', head: ["Place", "What goes there", "Example"], rows: [["Arriba a la derecha, check", "La única acción que termina la hoja; su nombre accesible es el verbo", "Guardar, Crear, Listo"], ["Arriba a la izquierda", "Salir: cerrar o regresar", "X, flecha"], ["Arriba a la derecha, sin check", "Una sola acción sobre lo que la hoja muestra, en una hoja de consulta", "Compartir"], ["En el menú de la fila del elemento", "Acciones sobre todo el elemento que no son el fin de la hoja. La destructiva va al final, separada", "Duplicar, Compartir, Ocultar, Eliminar"], ["En el cuerpo, en su fila", "Acciones sobre una parte del elemento", "Quitar una opción: botón de icono danger"], ["Encima, diálogo", "Confirmar lo que no se deshace, después de elegirlo en el menú de la fila o al final de la hoja", "¿Eliminar este elemento?"]] },
+				{ type: 'table', head: ["Place", "What goes there", "Example"], rows: [["Arriba a la derecha, check", "La única acción que termina la hoja; su nombre accesible es el verbo", "Guardar, Crear, Listo"], ["Arriba a la izquierda", "Salir: cerrar o regresar", "X, flecha"], ["Arriba a la derecha, sin check", "Una sola acción sobre lo que la hoja muestra, en una hoja de consulta", "Compartir"], ["En el menú de la fila del elemento", "Acciones sobre todo el elemento que no son el fin de la hoja. La destructiva va al final, separada", "Duplicar, Compartir, Ocultar, Eliminar"], ["En el cuerpo, en su fila", "Acciones sobre una parte del elemento", "Quitar una opción: botón de icono danger"], ["Al final del contenido", "Acciones sobre todo el elemento, en la zona baja de su hoja de edición. Se desplazan con el contenido y nunca quedan fijas", "Eliminar"], ["Encima, diálogo", "Confirmar lo que no se deshace, después de elegirlo en el menú de la fila o al final de la hoja", "¿Eliminar este elemento?"]] },
 			]
 		},
 		{
@@ -93,11 +93,11 @@ export const docs: Docs = {
 			level: 3,
 			title: "Delete from a sheet",
 			blocks: [
-				{ type: 'text', text: "Eliminar va al final del cuerpo de la hoja, como acción de texto de peligro a todo el ancho, 24 debajo de lo de arriba, y siempre pide confirmar. Es SheetDelete: tócalo para ver su confirmación." },
+				{ type: 'text', text: "Eliminar va en la zona baja de la hoja (<code>actions</code>): un <code>Button</code> de texto en rojo, a todo el ancho y 24 debajo de lo de arriba, que siempre pide confirmar. La zona baja es lo último del contenido y se desplaza con él; si lleva más acciones, se ven todas, en el orden en que las pones. Toca Eliminar para ver su confirmación." },
 				{ type: 'demo', id: "delete", piece: "Sheet" },
-				{ type: 'text', text: "Si no se puede eliminar, la acción queda a la mitad, no responde y debajo dice por qué." },
+				{ type: 'text', text: "Si no se puede eliminar, el botón lleva <code>disabled</code> y su razón en <code>disabledReason</code>: queda a la mitad, no responde y debajo dice por qué." },
 				{ type: 'demo', id: "delete-disabled", piece: "Sheet" },
-				{ type: 'text', text: "La confirmación se abre sobre la hoja: Cancelar y Eliminar del mismo ancho, como todo par de decisiones. Cancelar regresa a la hoja como estaba; Eliminar elimina, también en una página sin JavaScript cuando la hoja envía a formaction." },
+				{ type: 'text', text: "La confirmación es un <code>Dialog</code> escrito junto a su botón, y se abre sobre la hoja: Cancelar y Eliminar del mismo ancho, como todo par de decisiones. Cancelar regresa a la hoja como estaba; Eliminar elimina, también en una página sin JavaScript cuando el diálogo lleva <code>formaction</code>." },
 				{ type: 'demo', id: "delete-confirm", piece: "Sheet", flush: true },
 			]
 		},

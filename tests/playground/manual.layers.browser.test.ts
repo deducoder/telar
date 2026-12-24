@@ -107,12 +107,20 @@ for (const theme of behaviorThemes) {
 			const page = await openManual('components/sheets', { width: 390, height: 844, touch: true, theme });
 			try {
 				const demo = await openLayer(page.raw, 'delete');
-				expect(await demo.locator('.t-sheet .body > .t-sheet-delete > .t-btn--danger').isEnabled()).toBe(true);
-				await page.raw.keyboard.press('Escape');
+				const remove = demo.locator('.t-sheet .body .t-sheet-actions > .t-btn--danger');
+				expect(await remove.isEnabled()).toBe(true);
+				// It is asked over the sheet: Cancel leaves the sheet as it was, and only the other answer ends it
+				const asked = page.raw.locator('.t-dialog:not([popover]):not([data-demo] .t-dialog)');
+				await remove.click();
+				await asked.locator('.t-decide > .t-btn--secondary').click();
+				await asked.waitFor({ state: 'detached' });
+				expect(await demo.locator('.t-sheet').count()).toBe(1);
+				await remove.click();
+				await asked.locator('.t-decide > .t-btn--destructive').click();
 				await demo.locator('.t-sheet').waitFor({ state: 'detached' });
 				const off = await openLayer(page.raw, 'delete-disabled');
-				expect(await off.locator('.t-sheet-delete > .t-btn--danger').isDisabled()).toBe(true);
-				expect(await off.locator('.t-sheet-delete > .t-help').textContent()).toContain('Muévelos');
+				expect(await off.locator('.t-sheet-actions > .t-btn-reason > .t-btn--danger').isDisabled()).toBe(true);
+				expect(await off.locator('.t-sheet-actions > .t-btn-reason > .t-help').textContent()).toContain('Muévelos');
 				await page.raw.keyboard.press('Escape');
 				await off.locator('.t-sheet').waitFor({ state: 'detached' });
 				expect(await page.raw.locator('[data-demo="delete-confirm"] .t-dialog .t-decide > .t-btn--destructive').textContent()).toBe('Eliminar');

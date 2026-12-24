@@ -42,6 +42,8 @@ export const docs: Docs = {
 				{ type: 'demo', id: "states", piece: "Button" },
 				{ type: 'text', text: "Los botones de icono siguen los mismos estados. El de peligro sin relleno conserva su rojo, y desactivado cada uno es el mismo botón a la mitad." },
 				{ type: 'demo', id: "icon-states", piece: "Button" },
+				{ type: 'text', text: "Un botón a todo el ancho que no se puede usar dice por qué, debajo de él: <code>disabled</code> con su razón en <code>disabledReason</code>. No responde, y un lector de pantalla oye la razón junto con el botón. Los botones de un par de decisiones no llevan razón." },
+				{ type: 'demo', id: "disabled-with-its-reason", piece: "Button" },
 			]
 		},
 		{
