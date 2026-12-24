@@ -96,6 +96,7 @@
 	"t-crop-view": "internal",
 	"t-crop-zoom": "internal",
 	"t-crumbs": "public",
+	"t-crumbs-gone": "internal",
 	"t-crumbs-sep": "public",
 	"t-days": "internal",
 	"t-decide": "public",

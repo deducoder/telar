@@ -226,7 +226,11 @@ Textos del producto: `label`, el nombre de la navegación para un lector de pant
 
 En qué parte del producto está la persona, con un enlace a cada nivel de arriba (`t-crumbs`). Muestra los últimos cuatro niveles, contando la página actual, separados por «/»: al subir, el nivel que había salido regresa. La ruta es la estructura del producto y no el camino que siguió la persona, así que es la misma si llegó por un enlace directo o por la búsqueda. La página actual no es enlace y lleva `aria-current="page"`.
 
-Va en una sola línea, sin menú ni botón. Si no cabe, solo se corta la página actual, con «…». Los nombres de los niveles de arriba van completos: que sean cortos. Sale desde 1024; en un teléfono no sale ni se oye, porque la cabecera ya trae su flecha para regresar al nivel de arriba.
+Va en una sola línea, sin menú ni botón. Si no cabe, solo se corta la página actual, con «…». Los nombres de los niveles de arriba van completos: que sean cortos.
+
+Cuando el producto cambia `items` sin recargar la página, los niveles cambian en dos tiempos: primero se desvanece lo que sale y después la ruta se desliza a su lugar con lo nuevo. Con movimiento reducido no se deslizan.
+
+Sale desde 1024; en un teléfono no sale ni se oye, porque la cabecera ya trae su flecha para regresar al nivel de arriba.
 
 ### CodeBlock
 

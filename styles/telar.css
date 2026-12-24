@@ -1755,6 +1755,9 @@ a:where(.t-crumbs a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line
 .t-crumbs [aria-current]{display:grid;grid-template-columns:minmax(0,auto);color:var(--text)}
 .t-crumbs [aria-current]>span{overflow:hidden;text-overflow:ellipsis;margin-inline-end:-2px;padding-inline-end:2px}
 .t-crumbs li[data-label]::after{content:attr(data-label);display:block;height:0;max-width:48px;overflow:hidden;visibility:hidden}
+/* What leaves the route when the level changes, drawn where it was while it fades */
+.t-crumbs-gone{position:absolute;top:50%;translate:0 -50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.t-crumbs-gone.is-page{color:var(--text)}
 @media (max-width:1023px){.t-crumbs{display:none}}
 .t-toc{display:flex;flex-direction:column;gap:2px}
 .t-toc-h{font:500 13px/18px var(--font-text);color:var(--text-muted);margin-bottom:8px}

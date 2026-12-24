@@ -1,0 +1,198 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { behaviorThemes, closeHarness, openFixture, type FixturePage } from '../../../tests/browser/harness';
+
+afterAll(closeHarness);
+
+interface Seen {
+	text: string;
+	left: number;
+	right: number;
+	opacity: number;
+	leaves: boolean;
+}
+
+/** Runs in the page: opens `levels` and holds every movement at its start. */
+const change = (page: FixturePage, levels: number, names?: string) =>
+	page.raw.evaluate(
+		async ([levels, names]) => {
+			(window as unknown as { __go: (next: number, other?: string) => void }).__go(levels as number, names as string | undefined);
+			await Promise.resolve();
+			await new Promise<void>((done) => queueMicrotask(done));
+			for (const one of document.getAnimations()) one.pause();
+		},
+		[levels, names] as const
+	);
+
+/** What is in the route `time` ms after the change: each name and each slash, those that leave too. */
+const at = (page: FixturePage, time: number): Promise<Seen[]> =>
+	page.raw.evaluate((time) => {
+		for (const one of document.getAnimations()) one.currentTime = time;
+		const seen = (node: Element) => {
+			let opacity = 1;
+			for (let one: Element | null = node; one && one.tagName !== 'NAV'; one = one.parentElement) opacity *= Number(getComputedStyle(one).opacity);
+			const { left, right } = node.getBoundingClientRect();
+			return { text: node.textContent!, left, right, opacity, leaves: !!node.closest('.t-crumbs-gone') };
+		};
+		return [...document.querySelectorAll('.t-crumbs li a, .t-crumbs li .t-crumbs-sep, .t-crumbs [aria-current], .t-crumbs-gone')].map(seen);
+	}, time);
+
+/** The pairs of what is seen that are one over the other. */
+const crossed = (all: Seen[]) => {
+	const visible = all.filter((one) => one.opacity > 0.001);
+	return visible.flatMap((a, i) => visible.slice(i + 1).filter((b) => a.left < b.right - 0.5 && b.left < a.right - 0.5).map((b) => `${a.text} over ${b.text}`));
+};
+const find = (all: Seen[], text: string, leaves = false) => all.find((one) => one.text === text && one.leaves === leaves);
+
+for (const theme of behaviorThemes) {
+	describe(`the levels of Breadcrumbs change (${theme})`, () => {
+		const open = (props: Record<string, string> = {}, extra: Record<string, unknown> = {}) => openFixture('BreadcrumbsFixture', { theme, width: 1280, height: 400, props, ...extra });
+
+		// Seven levels: at 5 it shows Proyectos to Contratos, at 6 it shows 2026 to Mural del centro, at 4 from Inicio to Jalisco
+		it.each([
+			['down', 6, ['Proyectos', '/'], 'Mural del centro', 'Contratos', 1],
+			['up', 4, ['/', 'Contratos'], 'Inicio', 'Jalisco', -1]
+		] as const)('fades what leaves before anything slides, and nothing crosses, going %s', async (_, levels, leaving, arriving, staying, way) => {
+			const page = await open();
+			try {
+				const start = await at(page, 0);
+				const from = find(start, staying)!.left;
+				await change(page, levels);
+				for (const time of [0, 75, 149]) {
+					const now = await at(page, time);
+					expect(now.filter((one) => one.leaves).map((one) => one.text), `${time}`).toEqual(leaving);
+					expect(find(now, staying)!.left, `${time}`).toBeCloseTo(from, 0);
+					expect(find(now, arriving)!.opacity, `${time}`).toBe(0);
+					expect(crossed(now), `${time}`).toEqual([]);
+				}
+				for (const one of leaving) expect(find(await at(page, 0), one, true)!.opacity, one).toBe(1);
+				for (const time of [150, 180, 229]) {
+					const now = await at(page, time);
+					expect(now.filter((one) => one.leaves && one.opacity > 0), `${time}`).toEqual([]);
+					expect(find(now, arriving)!.opacity, `${time}`).toBe(0);
+					expect(crossed(now), `${time}`).toEqual([]);
+				}
+				const middle = await at(page, 260);
+				expect(find(middle, arriving)!.opacity).toBeGreaterThan(0);
+				expect((from - find(middle, staying)!.left) * way).toBeGreaterThan(0);
+				expect(crossed(middle)).toEqual([]);
+				await page.raw.evaluate(() => document.getAnimations().forEach((one) => one.finish()));
+				await page.raw.waitForFunction(() => !document.querySelector('.t-crumbs-gone'));
+				const end = await at(page, 0);
+				expect(end.every((one) => one.opacity === 1)).toBe(true);
+				expect(end[0].left).toBeCloseTo((await page.rect('#room')).left, 0);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('moves in the times of the tokens, everything by the same way', async () => {
+			const page = await open();
+			try {
+				await change(page, 6);
+				const moves = await page.raw.evaluate(() =>
+					document.getAnimations().map((one) => {
+						const effect = one.effect as KeyframeEffect;
+						const { duration, delay, easing } = effect.getTiming();
+						const frames = effect.getKeyframes();
+						return { of: 'transform' in frames[0] ? 'slide' : 'fade', gone: (effect.target as Element).classList.contains('t-crumbs-gone'), duration, delay, easing: easing!.replace(/\s/g, ''), from: String(frames[0].transform ?? '') };
+					})
+				);
+				const slides = moves.filter((one) => one.of === 'slide');
+				expect(slides).toHaveLength(4);
+				expect(new Set(slides.map((one) => `${one.duration} ${one.delay} ${one.easing} ${one.from}`)).size).toBe(1);
+				expect([slides[0].duration, slides[0].delay, slides[0].easing]).toEqual([200, 150, 'cubic-bezier(0.32,0.72,0,1)']);
+				expect(moves.filter((one) => one.gone).map((one) => [one.duration, one.delay])).toEqual([[150, 0], [150, 0]]);
+				// The new level and the slash of the one before it
+				expect(moves.filter((one) => one.of === 'fade' && !one.gone).map((one) => [one.duration, one.delay])).toEqual([[200, 230], [200, 230]]);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('goes on from where it is seen when another level arrives midway', async () => {
+			const page = await open();
+			try {
+				await change(page, 6);
+				const before = await at(page, 260);
+				// What left is gone by then
+				await page.raw.evaluate(() => document.getAnimations().forEach((one) => (one.effect as KeyframeEffect).target!.classList.contains('t-crumbs-gone') && one.finish()));
+				await page.raw.waitForFunction(() => !document.querySelector('.t-crumbs-gone'));
+				await change(page, 7);
+				const after = await at(page, 0);
+				for (const name of ['Jalisco', 'Contratos', 'Mural del centro']) {
+					expect(find(after, name)!.left, name).toBeCloseTo(find(before, name)!.left, 0);
+					expect(find(after, name)!.opacity, name).toBeCloseTo(find(before, name)!.opacity, 1);
+				}
+				expect(crossed(after)).toEqual([]);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('waits for what was leaving when the person comes back before it is gone', async () => {
+			const page = await open();
+			try {
+				await change(page, 6);
+				await at(page, 75);
+				await change(page, 5);
+				for (const time of [0, 75, 149, 150, 260, 1000]) expect(crossed(await at(page, time)), `${time}`).toEqual([]);
+				const end = await at(page, 1000);
+				expect(end.filter((one) => !one.leaves && one.text !== '/').map((one) => one.text)).toEqual(['Proyectos', '2026', 'Jalisco', 'Contratos']);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('fades all of it and then brings all the new one when no level is the same, with nothing sliding', async () => {
+			const page = await open();
+			try {
+				await change(page, 2, 'Ayuda|Pagos');
+				const early = await at(page, 75);
+				expect(early.filter((one) => one.leaves).map((one) => one.text)).toEqual(['Proyectos', '/', '2026', '/', 'Jalisco', '/', 'Contratos']);
+				expect(crossed(early)).toEqual([]);
+				const late = await at(page, 260);
+				expect(late.filter((one) => one.leaves && one.opacity > 0)).toEqual([]);
+				expect(find(late, 'Ayuda')!.left).toBeCloseTo((await page.rect('#room')).left, 0);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('changes the levels without sliding when the person asks for less motion', async () => {
+			const page = await open({}, { reducedMotion: true });
+			try {
+				const from = find(await at(page, 0), 'Contratos')!.left;
+				await change(page, 6);
+				// What leaves takes less time for them: 120
+				const [early, late, end] = [await at(page, 119), await at(page, 121), await at(page, 1000)];
+				expect(find(early, 'Contratos')!.left).toBeCloseTo(from, 0);
+				expect(crossed(early)).toEqual([]);
+				// In its place at once, not on its way to it
+				expect(find(late, 'Contratos')!.left).toBeCloseTo(find(end, 'Contratos')!.left, 0);
+				expect(find(late, 'Contratos')!.left).toBeLessThan(from - 20);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('leaves no link of what left, and nothing moves as it opens, with the same route or where it is not shown', async () => {
+			const page = await open();
+			try {
+				expect(await page.raw.evaluate(() => document.getAnimations().length)).toBe(0);
+				await change(page, 5);
+				expect(await page.raw.evaluate(() => document.getAnimations().length)).toBe(0);
+				await change(page, 6);
+				expect(await page.raw.$$eval('.t-crumbs-gone', (all) => all.map((one) => [one.querySelectorAll('a').length, one.getAttribute('aria-hidden'), (one as HTMLElement).inert]))).toEqual([[0, 'true', true], [0, 'true', true]]);
+			} finally {
+				await page.close();
+			}
+			const phone = await open({}, { width: 390 });
+			try {
+				await change(phone, 6);
+				expect(await phone.raw.evaluate(() => [document.getAnimations().length, document.querySelectorAll('.t-crumbs-gone').length])).toEqual([0, 0]);
+			} finally {
+				await phone.close();
+			}
+		});
+	});
+}

@@ -16,7 +16,7 @@ const here = fileURLToPath(new URL('.', import.meta.url));
  * a description list marked of one line (v0.13.0), which the product asks for with its class so its name stays whole; and the
  * part of the second line of a row that the product marks to cut (v0.13.0), so the part after it, such as a price, stays in view; and
  * the name of a section of a list of contents (v0.13.0), whose headers stack by their place while it scrolls, each one row high; and
- * the current page of a route (v0.15.0), which goes in one line and never cuts the levels over it.
+ * the current page of a route (v0.15.0), which goes in one line and never cuts the levels over it, and the same page as it leaves.
  */
 const toastText = new RegExp(
 	'^(' +
@@ -35,6 +35,7 @@ const toastText = new RegExp(
 			'\\.t-dl-1\\s*>\\s*dd',
 			'\\.t-row\\s+small\\s*>\\s*\\.t-row-cut',
 			'\\.t-contents-head\\s*>\\s*(span|a)',
+			'\\.t-crumbs-gone',
 			'\\.t-crumbs\\s+\\[aria-current\\]\\s*>\\s*span'
 		].join('|') +
 		')$'
