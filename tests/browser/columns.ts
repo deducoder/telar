@@ -40,9 +40,12 @@ export async function slide(page: FixturePage, column: string, by: number): Prom
 	const from = await middle(page, column, by > 0 ? 1 : -1);
 	if (nativeTouch()) return page.swipe(from, { x: from.x, y: from.y - by });
 	await page.raw.locator(column).evaluate(async (list, by) => {
+		// Under a finger a list stops in no row until it is let go, and a script that scrolls would be stopped in one at each step
+		(list as HTMLElement).style.scrollSnapType = 'none';
 		for (let step = 0; step < 10; step++) {
 			list.scrollTop += by / 10;
 			await new Promise(requestAnimationFrame);
 		}
+		(list as HTMLElement).style.scrollSnapType = '';
 	}, by);
 }
