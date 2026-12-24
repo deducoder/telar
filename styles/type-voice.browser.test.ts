@@ -49,5 +49,9 @@ for (const theme of behaviorThemes) {
 			const ids = ['card', 'cardact', 'reward', 'disclosure'];
 			expect(await read(ids)).toEqual(all(ids, 'text 500 16px/24px'));
 		});
+
+		it('sets the date of the week view in sans 500, at 18/26', async () => {
+			expect(await read(['weekdate'])).toEqual({ weekdate: 'text 500 18px/26px' });
+		});
 	});
 }

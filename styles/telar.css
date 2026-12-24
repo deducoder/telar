@@ -1551,7 +1551,7 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
 @media (max-width:1023px){.t-toolbar:has(>div>.t-seg){flex-wrap:wrap}.t-toolbar:has(>div>.t-seg)>.t-toolbar-end{display:none}.t-toolbar>div:has(>.t-seg){flex:1 0 100%;width:auto}}
 .t-week-head,.t-week-grid{display:grid;grid-template-columns:56px repeat(7,minmax(0,1fr));gap:8px}
 .t-week-head>span{display:flex;align-items:baseline;gap:6px;padding:0 8px;font:400 14px/20px var(--font-text);color:var(--text-muted)}
-.t-week-head b{font:400 20px/28px var(--font-title);color:var(--text)}
+.t-week-head b{font:500 18px/26px var(--font-text);color:var(--text)}
 .t-week-head>[aria-current]{align-items:center;color:var(--accent);font-weight:500}
 .t-week-head>[aria-current] b{display:grid;place-items:center;width:32px;height:32px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:17px}
 @media (max-width:1023px){.t-week-head>span{flex-direction:column;align-items:center;gap:0;padding:0}}

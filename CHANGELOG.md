@@ -97,6 +97,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: iba en serif a 20 con interlineado de 28; el de la tarjeta sencilla, a 24 con 34.
   - Después: va en sans, peso 500, a 16 con interlineado de 24. Las tarjetas y lo que se despliega con título de un renglón quedan más bajos o igual.
   - Revisa: alturas calculadas contando el título anterior, y los `h4` de tus tarjetas sencillas, que venían a 24.
+- `t-week-head`: la fecha de cada día de `WeekView` va en sans.
+  - Antes: iba en serif a 20 con interlineado de 28.
+  - Después: va en sans, peso 500, a 18 con interlineado de 26. El día de hoy sigue igual de tamaño, en su círculo.
+  - Revisa: nada, si usas `WeekView`.
 
 ### Breaking
 
