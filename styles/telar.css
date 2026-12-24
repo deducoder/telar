@@ -1729,7 +1729,7 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
 [aria-expanded="true"]>.t-contents-i{transform:rotate(180deg)}
 /* A section with its own page: its name is a link in the weight of a header, and its arrow a round button of the height of a row */
 div.t-contents-head{cursor:auto;padding:0 6px 0 0}
-.t-contents-head>a{flex:1;color:var(--text);font-weight:500}
+.t-contents-head>a{display:block;flex:1;color:var(--text);font-weight:500}
 .t-contents-fold{all:unset;flex:none;display:grid;place-items:center;width:var(--t-contents-row);height:var(--t-contents-row);border-radius:var(--radius-pill);cursor:pointer}
 .t-contents-fold .t-contents-i{margin:0}
 @media (hover:hover){.t-contents-fold:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}

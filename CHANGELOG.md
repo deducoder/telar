@@ -159,6 +159,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: iban siempre en tres columnas, y un valor largo, como «$128,450.00», se encimaba con el de al lado.
   - Después: van en una línea mientras caben; la que no cabe baja completa a la línea de abajo. Cuatro van de dos en dos hasta que hay espacio para una línea.
   - Revisa: las tarjetas con valores largos, que ahora pueden tomar más de una línea, y las listas de cuatro o más cifras, que ya no van de tres en tres. Una o dos cifras se reparten todo el ancho, en lugar de dejar vacías las columnas que faltan: la segunda queda más a la derecha.
+- `Contents`: el nombre de una sección que es un enlace ya no sale pegado a su conteo (`t-contents-head`).
+  - Antes: se leía «Instalar2», y un nombre largo se cortaba sin «…».
+  - Después: el conteo va separado del nombre como en las demás secciones, y el nombre largo termina en «…».
+  - Revisa: nada.
 
 ### Breaking
 
