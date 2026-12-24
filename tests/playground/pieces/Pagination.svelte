@@ -13,14 +13,14 @@
 			'First page in a narrow place'
 		],
 		checks: {
-			'Middle page': '.t-pagination a[aria-current="page"]',
-			'First page': '.t-pagination-step[rel="prev"][aria-disabled="true"]',
-			'Last page': '.t-pagination-step[rel="next"][aria-disabled="true"]',
-			'Two pages': '.t-pagination a[aria-current="page"]',
-			'Five pages': '.t-pagination a[aria-current="page"]',
-			'Many pages': '.t-pagination a[aria-current="page"]',
-			'In a narrow place': '.t-pagination-count',
-			'First page in a narrow place': '.t-pagination-step[rel="prev"][aria-disabled="true"]'
+			'Middle page': ':scope > .t-pagination a[aria-label="Página 6"][aria-current="page"] ~ a[aria-label="Página 12"]',
+			'First page': ':scope > .t-pagination a[aria-label="Página 1"][aria-current="page"] ~ a[aria-label="Página 12"]',
+			'Last page': ':scope > .t-pagination a[aria-label="Página 12"][aria-current="page"]',
+			'Two pages': ':scope > .t-pagination a[aria-label="Página 2"]:nth-last-child(3)',
+			'Five pages': ':scope > .t-pagination a[aria-label="Página 3"][aria-current="page"] ~ a[aria-label="Página 5"]:nth-last-child(3)',
+			'Many pages': ':scope > .t-pagination a[aria-label="Página 600"][aria-current="page"] ~ a[aria-label="Página 1200"]',
+			'In a narrow place': 'div[style="width:288px"] > .t-pagination a[aria-label="Página 6"][aria-current="page"] ~ a[aria-label="Página 12"]',
+			'First page in a narrow place': 'div[style="width:288px"] > .t-pagination a[aria-label="Página 1"][aria-current="page"] ~ a[aria-label="Página 12"]'
 		}
 	};
 </script>
@@ -39,11 +39,11 @@
 	};
 </script>
 
-<State name="Middle page"><Pagination page={4} pages={12} {...rest} /></State>
+<State name="Middle page"><Pagination page={6} pages={12} {...rest} /></State>
 <State name="First page"><Pagination page={1} pages={12} {...rest} /></State>
 <State name="Last page"><Pagination page={12} pages={12} {...rest} /></State>
 <State name="Two pages"><Pagination page={1} pages={2} {...rest} /></State>
 <State name="Five pages"><Pagination page={3} pages={5} {...rest} /></State>
 <State name="Many pages"><Pagination page={600} pages={1200} {...rest} /></State>
-<State name="In a narrow place"><div style="width:288px"><Pagination page={4} pages={12} {...rest} /></div></State>
+<State name="In a narrow place"><div style="width:288px"><Pagination page={6} pages={12} {...rest} /></div></State>
 <State name="First page in a narrow place"><div style="width:288px"><Pagination page={1} pages={12} {...rest} /></div></State>
