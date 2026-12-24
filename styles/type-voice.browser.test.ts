@@ -53,5 +53,10 @@ for (const theme of behaviorThemes) {
 		it('sets the date of the week view in sans 500, at 18/26', async () => {
 			expect(await read(['weekdate'])).toEqual({ weekdate: 'text 500 18px/26px' });
 		});
+
+		it('sets the paragraphs of a card, a status, a welcome, an identity and a footer in sans, at 16/24', async () => {
+			const ids = ['card-p', 'statehead-p', 'flowhead-p', 'ident-p', 'about'];
+			expect(await read(ids)).toEqual(all(ids, 'text 400 16px/24px'));
+		});
 	});
 }

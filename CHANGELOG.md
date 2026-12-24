@@ -101,6 +101,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: iba en serif a 20 con interlineado de 28.
   - Después: va en sans, peso 500, a 18 con interlineado de 26. El día de hoy sigue igual de tamaño, en su círculo.
   - Revisa: nada, si usas `WeekView`.
+- `t-card`: los párrafos van en sans, también los de `t-statehead`, `t-flow-head`, `t-ident` y el de `t-foot`.
+  - Antes: iban en serif a 16; en la tarjeta, con interlineado de 26.
+  - Después: van en sans a 16 con interlineado de 24 en todos.
+  - Revisa: textos que ocupaban un número justo de renglones, porque en sans pueden partirse distinto, y alturas de tarjeta calculadas contando 26 por renglón.
 
 ### Breaking
 
