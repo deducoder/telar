@@ -14,7 +14,7 @@ Elegir una o varias opciones de una lista, con filas de un grupo que llevan su n
 | `help` | `string` | | |
 | `error` | `string` | | es del grupo: sale debajo al salir de él o al enviar su formulario, y se quita al elegir |
 | `submitted` | `boolean` | `false` | |
-| `name` | `string` | | |
+| `name` | `string` | | con él viaja lo elegido en su formulario, también sin JavaScript; dentro de un formulario, escríbelo siempre |
 | `placeholder` | `string` | `'Elige una'` | con más de seis opciones, lo que dice la fila mientras no hay nada elegido |
 | `summary` | `(chosen: Option[]) => string` | sus nombres con comas | con más de seis y `multiple`, la primera línea de la fila |
 | `count` | `(chosen: number, total: number) => string` | `'2 de 9'` | con más de seis y `multiple`, la segunda línea de la fila |
@@ -22,6 +22,8 @@ Elegir una o varias opciones de una lista, con filas de un grupo que llevan su n
 | `closeLabel` | `string` | `'Cerrar'` | |
 
 Cada opción de `options` lleva `value`, `label` y, si aplica, `detail` (una segunda línea: qué hace, o por qué no se puede elegir), `disabled` y `fields` (un snippet con los campos que pide esa opción).
+
+Con seis opciones o menos, sin `name` y sin `multiple`, los círculos llevan un nombre generado, para que solo uno quede elegido: dentro de un formulario, la opción elegida viaja con ese nombre.
 
 Los campos de una opción (`fields`) se abren dentro del grupo, debajo de su línea, mientras está elegida; con `multiple`, los de cada una. Cerrados no se envían, ni los de una opción marcada y apagada. Sin JavaScript también se abren y se cierran, pero los cerrados se envían.
 
