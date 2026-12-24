@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Choice',
-		board: '02 Selection',
+		board: 'Choice',
 		states: [
 			'One, none chosen',
 			'One, chosen',

@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Switch',
-		board: '02 Selection',
+		board: 'Switch',
 		states: ['Off', 'On', 'Off focus', 'Off hover', 'On hover', 'Off disabled', 'On disabled', 'In a row', 'In a group', 'With error', 'With error, no second line'],
 		checks: {
 			'Off': 'input.t-switch:not(:checked):not(:disabled)',

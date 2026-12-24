@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Checkbox',
-		board: '02 Selection',
+		board: 'Checkbox',
 		states: [
 			'Default',
 			'Checked',
