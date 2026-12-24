@@ -87,3 +87,26 @@ describe('the box of a TimePicker', () => {
 		}
 	});
 });
+
+describe('a time of the clock of the device that is not offered', () => {
+	it('says why after the field is left and keeps its form, until one that is offered is chosen', async () => {
+		const page = await openFixture('TimeFormFixture', { width: 390, height: 844, touch: true });
+		const [sent, status] = ['#sent', '[role="status"]'].map((one) => () => page.raw.textContent(one));
+		try {
+			const field = page.raw.locator('#time[type="time"]');
+			await page.raw.tap('.t-affix');
+			await field.fill('10:20');
+			expect(await status()).toBe('');
+			await field.evaluate((one) => (one as HTMLElement).blur());
+			await page.raw.waitForFunction(() => document.querySelector('[role="status"]')!.textContent !== '');
+			expect([await status(), await field.getAttribute('aria-invalid')]).toEqual(['Los minutos van de 15 en 15', 'true']);
+			await page.raw.click('#send');
+			expect(await sent()).toBe('');
+			await field.fill('10:45');
+			await page.raw.click('#send');
+			expect([await sent(), await status()]).toEqual(['10:45', '']);
+		} finally {
+			await page.close();
+		}
+	});
+});
