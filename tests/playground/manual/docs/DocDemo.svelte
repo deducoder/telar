@@ -2,7 +2,7 @@
 	import type { Component } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import CodeBlock from '../../../../components/CodeBlock/CodeBlock.svelte';
-	import { copyText } from '../../../../components/CodeBlock/clipboard';
+	import { copyText } from '../../../../components/shared/clipboard';
 	import { exampleOfDemo, htmlOf } from '../code';
 	import { stayInPlace } from '../place';
 	import { icons } from '../../icons';

@@ -42,6 +42,21 @@ describe('Typography', () => {
 		}, 60000);
 	}
 
+	it('says that the serif goes only in the title of the view, with the two exceptions, and lists the inner titles and the paragraphs under the sans', async () => {
+		const page = await read('typography', 'light');
+		try {
+			const cases = (voice: string) => page.raw.$$eval(`article[data-voice="${voice}"] li b`, (nodes) => nodes.map((node) => node.textContent));
+			expect(await cases('Voz')).toEqual(['Título de pantalla, de hoja, de diálogo y de pantalla vacía; nombre de la marca', 'Un nombre que encabeza su propia vista (el título de la hoja que edita ese elemento)']);
+			expect(await cases('Interfaz')).toEqual(expect.arrayContaining(['Título de sección, de grupo, de tarjeta y de algo que se despliega', 'Descripciones y párrafos de lectura']));
+			const said = (await page.raw.textContent('main'))!.replace(/\s+/g, ' ');
+			expect(said).toContain('La regla corta: la serif va solo en el título de la vista.');
+			expect(said).toContain('Dos excepciones: el nombre de la marca y el título de una pantalla vacía dentro de una pantalla con título.');
+			expect(said).toContain('la escala editorial no cambia');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
 	for (const mode of modes) {
 		it(`says each fragment of the languages with its lang attribute, opened in ${mode}`, async () => {
 			const page = await read('typography', mode);

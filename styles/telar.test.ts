@@ -213,9 +213,10 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-sheet-delete>.t-help{text-align:center;justify-content:center}');
 	});
 
-	it('draws the overview card with its name in sans and its three figures in equal columns, each under its label', () => {
+	it('draws the overview card with its name in sans and its figures sharing its width, each under its label and never narrower than what it says', () => {
 		expect(css).toContain(':is(.t-card--compact,.t-card--overview) .t-card-head h4{font:500 16px/22px var(--font-text)}');
-		expect(css).toContain('.t-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0}');
+		expect(css).toContain('.t-figs{display:flex;flex-wrap:wrap;gap:16px;margin:0}');
+		expect(css).toContain('.t-figs>div{flex:1 1 0;display:flex;flex-direction:column;gap:4px;min-width:min-content}');
 		expect(css).toContain('.t-figs dd{margin:auto 0 0;font:500 24px/32px var(--font-text);color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}');
 	});
 
