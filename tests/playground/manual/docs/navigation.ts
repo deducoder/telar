@@ -19,7 +19,8 @@ export const docs: Docs = {
 			level: 3,
 			title: "Header actions",
 			blocks: [
-				{ type: 'text', text: "Las dos acciones de una página van en una sola pastilla a la derecha de su cabecera (<code>t-headpill</code>), sin línea en medio. Regla de hemisferios: a la izquierda, lo de más valor de la página, lo que más se repite o lo que crea; a la derecha, la alternativa: ⋮ con las opciones de la página, buscar o los ajustes de la página. Cada mitad es un botón de ícono sin fondo (<code>t-iconbtn t-iconbtn--plain</code>) y responde sola. El componente <code>HeadPill</code> la dibuja: recibe el nombre del grupo y sus acciones, y una acción con <code>href</code> es un enlace que funciona sin JavaScript. Una acción con <code>menu</code>, como el ⋮, abre sus opciones." },
+				{ type: 'text', text: "Las dos acciones de una página van en una sola pastilla a la derecha de su cabecera (<code>t-headpill</code>), sin línea en medio. Regla de hemisferios: a la izquierda, lo de más valor de la página, lo que más se repite o lo que crea; a la derecha, la alternativa: ⋮ con las opciones de la página, buscar o los ajustes de la página. Cada mitad es un botón de ícono sin fondo (<code>t-iconbtn t-iconbtn--plain</code>) y responde sola. El componente <code>HeadPill</code> la dibuja: recibe el nombre del grupo (<code>label</code>) y, como contenido, tus botones, en el orden en que se ven. Tú decides qué botones lleva y qué abre cada uno; uno que lleva a otra página es un enlace y funciona sin JavaScript." },
+				{ type: 'text', text: "<code>actions</code> de <code>HeadPill</code> se quita en la v0.16.0: pon tus botones como su contenido, como en estos ejemplos. Mientras tanto funciona igual." },
 				{ type: 'demo', id: "header-pill", piece: "PageHead", caption: "Leer código y ⋮; crear y buscar." },
 				{ type: 'text', text: "Si no hay alternativa, la acción va sola, sin pastilla." },
 				{ type: 'demo', id: "header-one", piece: "PageHead" },

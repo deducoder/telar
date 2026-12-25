@@ -25,6 +25,7 @@ describe('the manual says what leaves in v0.16.0', () => {
 			['lists', 'removed-place', "El lugar de una tarjeta (<code>shape=\"card\"</code> de <code>RemovedPlace</code>) se quita en la v0.16.0; el de una fila y el de una línea se quedan. Mientras tanto funciona igual."],
 			['menus-and-dialogs', 'action-sheet', "<code>ActionSheet</code> se quita en la v0.16.0: usa <code>Sheet</code>, como en este ejemplo, y <code>Menu</code> donde quieras un menú. Mientras tanto funciona igual."],
 			['navigation', 'header', "<code>PubHead</code> se quita en la v0.16.0. Mientras tanto funciona igual."],
+			['navigation', 'header-actions', "<code>actions</code> de <code>HeadPill</code> se quita en la v0.16.0: pon tus botones como su contenido, como en estos ejemplos. Mientras tanto funciona igual."],
 			['photo-cards', 'grid', "La tarjeta que vende en cuadrícula, grande y horizontal (<code>t-card--sell</code>) y su rejilla (<code>t-cardgrid</code>) se quitan en la v0.16.0. Mientras tanto se ven igual."],
 			['photo-cards', 'featured-row', "La fila (<code>CardRow</code>) y la tarjeta destacada (<code>t-card--feature</code>) se quitan en la v0.16.0. Mientras tanto se ven igual."],
 			['photo-cards', 'featured-horizontal', "La fila (<code>CardRow</code>) se quita en la v0.16.0; los puntos (<code>PageDots</code>) se quedan. Mientras tanto funciona igual."],
