@@ -32,6 +32,8 @@ El producto pone lo demás: los botones, también el de cerrar, y cómo se acomo
 </SidePanel>
 ```
 
+El ancho que pides con `width` sale del lugar de la página: con uno grande, la página puede quedar muy angosta o sin lugar. Telar no le guarda un mínimo; pruébalo en la ventana más chica en la que lo muestras.
+
 Va como `panel` de `DesktopShell`, que le da su alto. En otro lugar, dale un alto a lo que lo contiene: sin él, el panel crece con su contenido y nada se desplaza.
 
 No toma el foco ni se cierra con Escape o tocando fuera, porque la página sigue en uso. Al cerrarlo, el producto regresa el foco a lo que lo abrió.
@@ -58,7 +60,7 @@ Mientras el panel está abierto la `SideNav` se pliega, aunque la persona puede 
 | `title` | `string` | obligatorio en la forma fija | |
 | `time` | `string` | | |
 | `label` | `string` | obligatorio | |
-| `width` | `number` | | su ancho en px, mientras quepa junto a la página; sin él mide 400, y 360 en una ventana de menos de 1280 |
+| `width` | `number` | | su ancho en px, mientras quepa junto a la página, a la que le quita ese lugar; sin él mide 400, y 360 en una ventana de menos de 1280 |
 | `optionsLabel` | `string` | obligatorio en la forma fija | |
 | `viewLabel` | `string` | obligatorio en la forma fija | |
 | `panelLabel` | `string` | `viewLabel` | |
