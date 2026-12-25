@@ -34,18 +34,39 @@ const framed: Record<string, { title: string; rules: Record<string, string[]> }>
 			settings: ['Donde cambia algo', 'Un solo renglón', 'Listas como sección', 'Solo switches, sin Guardar']
 		}
 	},
-	'screen-flows': {
-		title: 'Screen flows',
-		rules: {
-			zones: ['Arriba', 'Contenido', 'Abajo'],
-			rules: ['La línea es de la pantalla', 'Una acción principal', 'La acción de texto', 'El enlace, junto al campo', 'El aviso, bajo el título', 'Estados con state head', 'Estados en su tono', 'La acción, tras el contenido', 'Aceptar términos', 'Términos y privacidad']
-		}
-	},
 	'desktop-screens': {
 		title: 'Desktop screens',
 		rules: { board: ['Zonas', 'Navegación'], panel: ['Detalle'], narrow: ['Columnas'], dialog: ['Modo de vista', 'Un diálogo a la vez'], tablet: [] }
 	}
 };
+
+/** The pages of written rules, with their title: `manual.screens.rules.test.ts` reads what each one says. */
+const written: Record<string, string> = { 'screen-flows': 'Screen flows' };
+
+describe('a page of written rules', () => {
+	for (const [path, title] of Object.entries(written)) {
+		for (const mode of ['light', 'dark'] as Mode[]) {
+			it(`${path} shows its title, its sections in "En esta página" and its rules as points, with no example (${mode})`, async () => {
+				for (const width of [320, 1440]) {
+					const page = await read(path, mode, width);
+					try {
+						expect((await page.raw.textContent('[data-crumb]', { timeout: 5000 }))!.trim()).toBe(`Foundations / ${title}`);
+						expect(await page.raw.textContent('main h1')).toBe(title);
+						const headings = await page.raw.$$eval('main section > :is(h2, h3)', (nodes) => nodes.map((node) => node.textContent!.trim()));
+						if (width === 1440) expect(await page.raw.$$eval('aside.toc nav a', (nodes) => nodes.map((node) => node.textContent!.trim()))).toEqual(headings);
+						expect(await page.raw.locator('main :is(iframe, svg, img, table, [data-device], [data-pane], [data-example])').count()).toBe(0);
+						const points = await page.raw.$$eval('main section > ul.rules > li', (nodes) => nodes.map((node) => ({ bullet: getComputedStyle(node).listStyleType, size: getComputedStyle(node).fontSize, idea: getComputedStyle(node.querySelector('b')!).fontWeight, box: getComputedStyle(node).backgroundColor })));
+						expect(points.length).toBeGreaterThan(headings.length);
+						for (const point of points) expect(point).toEqual({ bullet: 'disc', size: '15px', idea: '500', box: 'rgba(0, 0, 0, 0)' });
+						expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width}`).toBe(true);
+					} finally {
+						await page.close();
+					}
+				}
+			}, 60000);
+		}
+	}
+});
 
 describe('the frame of the screen and accessibility pages (TELAR-281)', () => {
 	for (const [path, expected] of Object.entries(framed)) {
@@ -199,18 +220,7 @@ describe('the kinds of surface and the order of Screens and order (TELAR-281)', 
 	}, 60000);
 });
 
-describe('the zones and the rules of Screen flows (TELAR-281)', () => {
-	it('draws the three zones in order beside their blocks', async () => {
-		const page = await read('screen-flows');
-		try {
-			const drawn = await page.raw.$$eval('section[data-section="zones"] [data-zones] span', (nodes) => nodes.map((node) => ({ name: node.textContent!.trim(), top: node.getBoundingClientRect().top })));
-			expect(drawn.map((one) => one.name)).toEqual(['Arriba', 'Contenido', 'Abajo']);
-			expect(drawn.map((one) => one.top)).toEqual([...drawn.map((one) => one.top)].sort((a, b) => a - b));
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
+describe('the rules of Screen flows (TELAR-281)', () => {
 	it('tells in each section what a rule said again', async () => {
 		const page = await read('screen-flows');
 		try {
@@ -241,11 +251,9 @@ describe('the status screens in their tone of Screen flows', () => {
 		['status-failed', 'danger']
 	] as const;
 
-	it('shows the four tones, each screen in its section, and tells the rule', async () => {
+	it('tells the rule in its section', async () => {
 		const page = await read('screen-flows', 'light', 1440);
 		try {
-			const screens = await page.raw.$$eval('section[data-section="tones"] iframe', (nodes) => nodes.map((node) => new URL((node as HTMLIFrameElement).src).searchParams.get('screen')));
-			for (const [screen] of tones) expect(screens, screen).toContain(screen);
 			expect(await textOf(page, 'section[data-section="tones"]')).toContain('el mismo símbolo y el mismo tono que su badge');
 		} finally {
 			await page.close();

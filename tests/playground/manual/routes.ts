@@ -11,8 +11,24 @@ export const families: Record<Exclude<Group, 'Start'>, string[]> = {
 /** The page the manual opens with. */
 export const home = 'start';
 
-/** The sections that changed their name, by their page: the address each one had leads to the one it has now. */
-export const renamedSections: Record<string, Record<string, string>> = { 'foundations/motion': { '#ya-esta': '#en-su-lugar' } };
+/** The sections that changed their name or are now a part of another, by their page: the address each one had leads to the one it has now. */
+export const renamedSections: Record<string, Record<string, string>> = {
+	'foundations/motion': { '#ya-esta': '#en-su-lugar' },
+	'foundations/screen-flows': {
+		'#with-subtitle': '#title-and-subtitle',
+		'#title-only': '#title-and-subtitle',
+		'#with-notice': '#title-and-subtitle',
+		'#high-line-112': '#three-content-lines',
+		'#middle-line-176': '#three-content-lines',
+		'#low-line-240': '#three-content-lines',
+		'#waiting': '#status-in-its-tone',
+		'#needs-attention': '#status-in-its-tone',
+		'#done': '#status-in-its-tone',
+		'#failed': '#status-in-its-tone',
+		'#terms-screen': '#legal-and-what-s-new',
+		'#what-s-new-sheet': '#legal-and-what-s-new'
+	}
+};
 
 /**
  * The address of a page of the manual: the links of the menu and of the pages are all made here. It carries the mode only while the

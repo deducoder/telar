@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from '../browser/harness';
+import { renamedSections } from './manual/routes';
 
 afterAll(closeHarness);
 
@@ -25,6 +26,29 @@ describe('the address of a page of Components that existed before the six famili
 });
 
 // A section that changed its name keeps the address it had: it was given out, in a link or a bookmark
+describe('the addresses of the examples that Screen flows drew', () => {
+	it('open the page at the section that keeps their rules, under its address', async () => {
+		const page = await openManual('start', { width: 1440, height: 900, reducedMotion: true });
+		try {
+			const moved = Object.entries(renamedSections['foundations/screen-flows']);
+			expect(moved.length).toBe(12);
+			for (const [old, now] of moved) {
+				const url = new URL(page.raw.url());
+				url.search = '?doc=foundations/screen-flows';
+				url.hash = old;
+				await page.raw.goto('about:blank');
+				await page.raw.goto(url.href);
+				await page.raw.waitForFunction((hash) => {
+					const heading = document.getElementById(hash.slice(1));
+					return location.hash === hash && heading?.matches('h2') && heading.getBoundingClientRect().top >= 0 && heading.getBoundingClientRect().bottom <= innerHeight;
+				}, now, { timeout: 10000 });
+			}
+		} finally {
+			await page.close();
+		}
+	}, 90000);
+});
+
 describe('the address of the motion family that was called Ya está', () => {
 	for (const [name, size] of [['a desktop', { width: 1440, height: 900 }], ['a phone', { width: 390, height: 844, touch: true }]] as const) {
 		it(`opens the page at that family, under the address it has now, on ${name}`, async () => {

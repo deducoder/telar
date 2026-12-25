@@ -18,7 +18,6 @@ const framed = [
 	['iconography', 1],
 	['layout', 3],
 	['motion', 2],
-	['screen-flows', 13],
 	['screens-and-order', 2],
 	['space', 2],
 	['type-scale', 1],
@@ -158,7 +157,7 @@ describe('the examples of the manual follow whatever decides the theme', () => {
 		}
 	}, 60000);
 
-	for (const [path, count] of [['screens-and-order', 2], ['screen-flows', 13], ['desktop-screens', 7]] as const) {
+	for (const [path, count] of [['screens-and-order', 2], ['desktop-screens', 7]] as const) {
 		it(`foundations/${path}: changing the theme repaints each screen where it is, without loading it again`, async () => {
 			const page = await openManual(`foundations/${path}`, { width: 390, height: 844, theme: 'light', touch: true });
 			try {
