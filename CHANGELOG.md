@@ -462,6 +462,20 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Dialog.formaction`: usa un botón con `formaction` y el `form` de tu formulario; sin JavaScript, un popover con la clase `t-dialog`; se quita en v0.16.0.
 - `Dialog.formmethod`: usa el `formmethod` de tu botón; se quita en v0.16.0.
 - `Dialog.internalQuestion`: no es API pública; se va con la forma de pregunta; se quita en v0.16.0.
+- `Sheet.doneLabel`: usa `header`, `children` y `footer`, con tu formulario en el contenido y su botón en la cabecera o en el pie; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo. Con el check se van los seis nombres que siguen.
+- `Sheet.doneName`: usa el `aria-label` de tu botón; se quita en v0.16.0.
+- `Sheet.doneDisabled`: usa el `disabled` de tu botón; se quita en v0.16.0.
+- `Sheet.onsubmit`: usa el `onsubmit` de tu formulario; se quita en v0.16.0.
+- `Sheet.formaction`: usa el `action` de tu formulario; se quita en v0.16.0.
+- `Sheet.formmethod`: usa el `method` de tu formulario, con `enctype="multipart/form-data"` si lleva una foto; se quita en v0.16.0.
+- `Sheet.internalHead`: no es API pública; se va con el check; se quita en v0.16.0.
+- `Sheet.headAction`: usa `header`, con tu botón en ella; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Sheet.subtitle`: usa `header`, con tu texto bajo el título; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Sheet.dirty`: usa `beforeclose`, que con `false` deja la hoja abierta, y `Dialog` para preguntar; se quita en v0.16.0. Mientras tanto pregunta igual y avisa una vez en desarrollo.
+- `Sheet.discardTitle`: usa `Dialog`; se quita en v0.16.0.
+- `Sheet.discardMessage`: usa `Dialog`; se quita en v0.16.0.
+- `Sheet.discardLabel`: usa `Dialog`; se quita en v0.16.0.
+- `Sheet.keepLabel`: usa `Dialog`; se quita en v0.16.0.
 
 ## v0.14.0
 

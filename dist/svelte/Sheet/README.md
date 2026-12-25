@@ -88,6 +88,7 @@ No son API pública.
 | `internalHeadEnd` | `SidePanel` |
 | `internalHeadStatus` | `SidePanel` |
 | `internalDetail` | `SidePanel` |
+| `internalHead` | `Choice`, `OneChoice`, `MultiChoice` y `Upload`, para que el check de Telar no avise |
 
 ## Internal pieces
 
@@ -101,6 +102,7 @@ No son API pública.
 - `shared/motion`: lee las duraciones y los tokens de movimiento
 - `shared/focusable`: lo que se alcanza con el teclado dentro de la capa
 - `shared/reach`: hace que se llegue con Tab a un contenido que se desplaza y no tiene nada que enfocar
+- `shared/deprecated`: avisa en desarrollo de lo que se quita
 - `shared/form`: encuentra el primer campo que el producto marcó con un error
 
 ## Tests
@@ -114,6 +116,7 @@ No son API pública.
 | `tests/Sheet.rejected.browser.test.ts` | un guardado que el servidor rechaza por un día o por una hora: el foco va al campo que la persona alcanza |
 | `tests/Sheet.zones.browser.test.ts` | la cabecera, el contenido y el pie del producto: qué se ve en cada uno, el pie a la vista a media altura y extendida, arrastrar desde la cabecera, las secciones, el teclado del teléfono y llegar al contenido con Tab |
 | `tests/Sheet.types.test.ts` | los tipos: con `header` se pide `label` y no se acepta nada de la cabecera de Telar |
+| `tests/Sheet.leaving.svelte.test.ts` | lo que se quita en v0.16.0 funciona igual y avisa una vez en desarrollo, y nunca en producción (jsdom) |
 | `tests/Sheet.leave.browser.test.ts` | `beforeclose`: qué oye el producto antes de cerrar o de regresar de una sección, y que con `false` la hoja se queda donde estaba y con lo escrito |
 | `tests/Sheet.browser.test.ts` | superficie, gestos táctiles, alto en escritorio, check y acción de cabecera |
 | `tests/Sheet.content.browser.test.ts` | el contenido que se va sale antes de que entre el nuevo, título y subtítulo en secuencia, un toque a medio camino y menos movimiento; la tercera sección entra y se va como la segunda, a la misma altura |

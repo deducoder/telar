@@ -129,12 +129,15 @@ describe('Sheet', () => {
 		}
 	});
 
+	/** What the sheet says of a check that would submit the page, and not that the check leaves in v0.16.0. */
+	const unanswered = (warn: { mock: { calls: unknown[][] } }) => warn.mock.calls.map(([text]) => String(text)).filter((text) => text.includes('`onsubmit` or `formaction`'));
+
 	it('warns while developing when the check has neither onsubmit nor formaction, since it would submit the page natively', () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 		show({ doneLabel: 'Save' });
-		expect(warn).toHaveBeenCalledTimes(1);
-		expect(String(warn.mock.calls[0][0])).toContain('doneLabel');
-		expect(String(warn.mock.calls[0][0])).toContain('onsubmit');
+		const said = unanswered(warn);
+		expect(said).toHaveLength(1);
+		expect(said[0]).toContain('doneLabel');
 	});
 
 	it('does not warn when the check has onsubmit, formaction, is a section, or there is no check', () => {
@@ -143,7 +146,7 @@ describe('Sheet', () => {
 		show({ doneLabel: 'Save', formaction: '/save' });
 		show({ doneLabel: 'Done', section: true });
 		show();
-		expect(warn).not.toHaveBeenCalled();
+		expect(unanswered(warn)).toEqual([]);
 	});
 
 	it('calls onsubmit when the check is pressed and cancels the native submit', () => {

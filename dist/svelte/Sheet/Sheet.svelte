@@ -11,6 +11,7 @@
 	import { easing, milliseconds, token } from '../shared/motion';
 	import { focusable } from '../shared/focusable';
 	import { rejectedField } from '../shared/form';
+	import { deprecated } from '../shared/deprecated';
 	import { reach } from '../shared/reach.svelte';
 
 	interface Props {
@@ -58,6 +59,8 @@
 		internalHeadStatus?: Snippet;
 		/** @internal Only for SidePanel: a detail sheet, 24 under its head (`t-sheet--detail`): not public API. */
 		internalDetail?: boolean;
+		/** @internal Only for Choice, OneChoice, MultiChoice and Upload, whose check is of Telar: the product that uses them is not told that the check leaves. Not public API. */
+		internalHead?: boolean;
 		/** What scrolls when it does not fit. */
 		children: Snippet;
 	}
@@ -79,7 +82,7 @@
 		closeLabel,
 		backLabel = 'Regresar',
 		section: asked,
-		dirty = false,
+		dirty: unsavedHere,
 		busy = false,
 		discardTitle = '¿Descartar los cambios?',
 		discardMessage = 'Los cambios que no guardaste se perderán.',
@@ -94,12 +97,14 @@
 		internalHeadEnd,
 		internalHeadStatus,
 		internalDetail = false,
+		internalHead = false,
 		doneLabel: check,
 		doneName,
 		doneDisabled = false,
 		children
 	}: Props & Kind = $props();
 
+	const dirty = $derived(unsavedHere ?? false);
 	const name = $derived(label ?? title ?? '');
 	// The head of the product has its own way to end the sheet
 	const doneLabel = $derived(header ? undefined : check);
@@ -131,6 +136,14 @@
 	let headerZone = $state<HTMLElement>();
 	let footZone = $state<HTMLElement>();
 	const reading = reach();
+
+	$effect(() => {
+		const leaves = (name: string, replacement: string | string[]) => deprecated({ component: 'Sheet', name, replacement, removedIn: '0.16.0' });
+		if (check && !internalHead) leaves('doneLabel', ['header', 'children', 'footer']);
+		if (headAction) leaves('headAction', 'header');
+		if (subtitle && !internalDetail) leaves('subtitle', 'header');
+		if (unsavedHere !== undefined) leaves('dirty', ['beforeclose', 'Dialog']);
+	});
 	// Open and not on its way out: a section that the product stops drawing keeps `open` while its exit plays, and Svelte marks
 	// what it drew as inert from the moment it starts to leave until it is taken out, or comes back.
 	const hand: Hand = {
