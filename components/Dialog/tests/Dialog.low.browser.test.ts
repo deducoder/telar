@@ -128,3 +128,32 @@ describe('a Dialog in a window with room', () => {
 		}
 	});
 });
+
+describe('where a Dialog opens', () => {
+	const at = (page: Page) => page.raw.evaluate(() => [...document.querySelectorAll('.t-dialog,.t-dialog-body')].map((one) => one.scrollTop));
+
+	it.each([['', '.t-btn--primary'], ['yes', '.t-btn--secondary']])('is the start of a question, with the focus in an answer that is out of sight (destructive: %s)', async (destructive, first) => {
+		const page = await opened('DialogAskFixture', '#ask', { width: 320, height: 256 }, { long: 'answers', destructive });
+		try {
+			await expect.poll(() => page.raw.locator(first).evaluate((one) => one === document.activeElement)).toBe(true);
+			// Safari scrolls to what takes the focus a frame later
+			await page.raw.waitForTimeout(100);
+			expect(await at(page)).toEqual([0]);
+			expect(await seen(page, '.t-dialog h4')).toBe(true);
+			expect(await seen(page, first)).toBe(false);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([[320, 256], [390, 445]])('is the field it starts on, that would be out of sight (%i × %i)', async (width, height) => {
+		const page = await opened('DialogTaskFixture', '#open', { width, height }, { initial: 'yes', pickers: 'first' });
+		try {
+			await expect.poll(() => page.raw.evaluate(() => document.activeElement!.id)).toBe('note');
+			await expect.poll(() => at(page).then((all) => Math.max(...all))).toBeGreaterThan(0);
+			expect(await seen(page, '#note')).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+});
