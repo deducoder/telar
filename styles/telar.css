@@ -1116,7 +1116,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 /* The two actions of a page in one pill with no line between them: at the left the one of most value (what repeats most or what creates),
    at the right the alternative (⋮ with the options of the page, search or the settings of the page). One action alone goes with no pill.
    The pill draws the veil; each half is a plain icon button (`t-iconbtn--plain`), so it answers on its own over it the way a lone icon
-   button does. A half may come in a box of its own, as the ⋮ of an action sheet, which on a wide screen is the trigger of a menu */
+   button does. A half may come in a box of its own, as the trigger of a menu or of a tooltip */
 .t-headpill{display:flex;align-items:center;flex:none;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent)}
 @media (forced-colors:active){.t-headpill{outline:1px solid CanvasText;outline-offset:-1px}}
 .t-headpill>.t-iconbtn,.t-headpill>*>.t-iconbtn{width:48px}

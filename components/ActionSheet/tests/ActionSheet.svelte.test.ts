@@ -243,13 +243,13 @@ describe('ActionSheet, deprecated', () => {
 		mode.development = true;
 	});
 
-	it('does not tell the product that uses a HeadPill, which draws it inside', () => {
+	it('does not tell the product that uses the actions of a HeadPill, which draws it inside: it only hears of the actions', () => {
 		mounted = mount(HeadPill, {
 			target: document.body,
 			props: { label: 'Page', actions: [{ label: 'More', icon: 'M0 0h10v10z', menu: { title: 'Page', closeLabel: 'Close', actions } }] }
 		});
 		flushSync();
 		expect(opener()).not.toBeNull();
-		expect(warn).not.toHaveBeenCalled();
+		expect(warn.mock.calls).toEqual([['HeadPill: `actions` is deprecated, use `children`; it is removed in v0.16.0.']]);
 	});
 });

@@ -32,6 +32,14 @@ const forms: Forms[] = [
 		fixed: `children: text, title: '', closeLabel: ''`,
 		asked: [`title: ''`, `closeLabel: ''`],
 		leaving: [`title: ''`, `closeLabel: ''`, `subtitle: ''`, `doneLabel: ''`, `doneName: ''`, 'doneDisabled: true', 'onsubmit: call', `formaction: ''`, `formmethod: ''`, `headAction: { icon: '', label: '', onclick: call }`, 'dirty: true', `discardTitle: ''`, `discardMessage: ''`, `discardLabel: ''`, `keepLabel: ''`]
+	},
+	{
+		component: 'HeadPill',
+		zones: `label: '', children: text`,
+		more: '',
+		fixed: `label: '', actions: []`,
+		asked: ['actions: []'],
+		leaving: ['actions: []']
 	}
 ];
 

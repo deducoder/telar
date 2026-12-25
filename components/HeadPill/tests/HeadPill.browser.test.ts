@@ -39,5 +39,42 @@ for (const theme of behaviorThemes) {
 				await page.close();
 			}
 		});
+
+		// A Menu and a Tooltip wrap their button in a box of their own, at either end of the pill
+		for (const width of [390, 1280]) {
+			it(`measures the same with the buttons of the product at ${width} wide, also inside a Menu or a Tooltip`, async () => {
+				const page = await openFixture('HeadPillComponentFixture', { width, height: 844, theme });
+				try {
+					const read = (id: string) =>
+						page.raw.locator(`${id} .t-headpill`).evaluate((pill) => {
+							const box = pill.getBoundingClientRect();
+							return {
+								pill: [box.right, box.width, box.height].map(Math.round),
+								buttons: [...pill.querySelectorAll('.t-iconbtn')].map((one) => {
+									const [at, style] = [one.getBoundingClientRect(), getComputedStyle(one)];
+									return [...[at.left - box.left, at.top - box.top, at.width, at.height].map(Math.round), style.paddingLeft, style.paddingRight];
+								})
+							};
+						});
+					const byhand = await read('#byhand');
+					expect(byhand).toEqual({ pill: [width - 16, 96, 44], buttons: [[0, 0, 48, 44, '4px', '0px'], [48, 0, 48, 44, '0px', '4px']] });
+					for (const id of ['#own', '#own-menu', '#own-menu-first', '#own-tip', '#own-tip-first']) expect(await read(id), id).toEqual(byhand);
+				} finally {
+					await page.close();
+				}
+			});
+
+			it(`opens the Menu of the product under its button at ${width} wide, and tells which option was chosen`, async () => {
+				const page = await openFixture('HeadPillComponentFixture', { width, height: 844, theme });
+				try {
+					await page.raw.locator('#own-menu').getByRole('button', { name: 'Más opciones' }).click();
+					expect(await page.raw.getByRole('dialog').count()).toBe(0);
+					await page.raw.locator('#own-menu').getByRole('menuitem', { name: 'Compartir' }).click();
+					await page.raw.waitForFunction(() => document.querySelector('#chosen')!.textContent === 'share');
+				} finally {
+					await page.close();
+				}
+			});
+		}
 	});
 }

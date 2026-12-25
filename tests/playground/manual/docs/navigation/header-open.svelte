@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
+	import HeadPill from '../../../../../components/HeadPill/HeadPill.svelte';
 	import Menu from '../../../../../components/Menu/Menu.svelte';
 	import Sheet from '../../../../../components/Sheet/Sheet.svelte';
 
@@ -19,7 +20,7 @@
 
 <header class="t-pagehead t-pagehead--tab">
 	<h1>Solicitudes</h1>
-	<div class="t-headpill" role="group" aria-label="Acciones de la página">
+	<HeadPill label="Acciones de la página">
 		<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Leer código"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M120-520v-320h320v320H120Zm80-80h160v-160H200v160ZM120-120v-320h320v320H120Zm80-80h160v-160H200v160Zm320-320v-320h320v320H520Zm80-80h160v-160H600v160Z" /></svg></button>
 		{#if wide.current}
 			<Menu items={actions} label="Más opciones de solicitudes" triggerClass="t-iconbtn t-iconbtn--plain">
@@ -28,7 +29,7 @@
 		{:else}
 			<button type="button" class="t-iconbtn t-iconbtn--plain" aria-haspopup="dialog" aria-label="Más opciones de solicitudes" onclick={() => (open = true)}>{@render more()}</button>
 		{/if}
-	</div>
+	</HeadPill>
 </header>
 
 {#if !wide.current}

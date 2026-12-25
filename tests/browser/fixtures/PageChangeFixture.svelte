@@ -46,7 +46,7 @@
 <!-- Two actions go in a pill; one alone is a round icon button of the same veil, as a product writes them -->
 {#snippet pill()}
 	{@const actions = places[current].actions}
-	{#if actions.length > 1}<HeadPill label="Acciones de la página" {actions} />{:else if actions.length}<button type="button" class="t-iconbtn" aria-label={actions[0].label}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={actions[0].icon} /></svg></button>{/if}
+	{#if actions.length > 1}<HeadPill label="Acciones de la página">{#each actions as { label, icon } (label)}<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label={label}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={icon} /></svg></button>{/each}</HeadPill>{:else if actions.length}<button type="button" class="t-iconbtn" aria-label={actions[0].label}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={actions[0].icon} /></svg></button>{/if}
 {/snippet}
 
 <div class="telar" data-theme={theme}>

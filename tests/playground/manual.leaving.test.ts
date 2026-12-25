@@ -25,6 +25,7 @@ describe('the manual says what leaves in v0.16.0', () => {
 			['lists', 'removed-place', "El lugar de una tarjeta (<code>shape=\"card\"</code> de <code>RemovedPlace</code>) se quita en la v0.16.0; el de una fila y el de una línea se quedan. Mientras tanto funciona igual."],
 			['menus-and-dialogs', 'action-sheet', "<code>ActionSheet</code> se quita en la v0.16.0: usa <code>Sheet</code>, como en este ejemplo, y <code>Menu</code> donde quieras un menú. Mientras tanto funciona igual."],
 			['navigation', 'header', "<code>PubHead</code> se quita en la v0.16.0. Mientras tanto funciona igual."],
+			['navigation', 'header-actions', "<code>actions</code> de <code>HeadPill</code> se quita en la v0.16.0: pon tus botones como su contenido, como en estos ejemplos. Mientras tanto funciona igual."],
 			['photo-cards', 'grid', "La tarjeta que vende en cuadrícula, grande y horizontal (<code>t-card--sell</code>) y su rejilla (<code>t-cardgrid</code>) se quitan en la v0.16.0. Mientras tanto se ven igual."],
 			['photo-cards', 'featured-row', "La fila (<code>CardRow</code>) y la tarjeta destacada (<code>t-card--feature</code>) se quitan en la v0.16.0. Mientras tanto se ven igual."],
 			['photo-cards', 'featured-horizontal', "La fila (<code>CardRow</code>) se quita en la v0.16.0; los puntos (<code>PageDots</code>) se quedan. Mientras tanto funciona igual."],
@@ -50,5 +51,14 @@ describe('the manual says what leaves in v0.16.0', () => {
 			.flatMap((docs) => docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'rules' ? block.items : []))))
 			.filter((rule) => rule.includes('<code>t-card--compact</code>'));
 		expect(rules).toEqual(["Cuando un conjunto de dos o más campos se repite, o puede repetirse porque se agregan más, cada conjunto va en su propia tarjeta compacta (<code>t-card--compact</code>) con el título dentro, también cuando hay uno solo. La clase se quita en la v0.16.0: en su lugar va <code>Card</code>, con el título en su cabecera y los campos en su contenido."]);
+	});
+
+	it('and the examples of the actions of a page head put the buttons of the product in HeadPill', () => {
+		const sources = import.meta.glob<string>('./manual/docs/navigation/header-{pill,open,long}.svelte', { eager: true, query: '?raw', import: 'default' });
+		expect(Object.keys(sources)).toHaveLength(3);
+		for (const [file, source] of Object.entries(sources)) {
+			expect(source, file).toMatch(/<HeadPill label="[^"]+">\s*<button/);
+			expect(source, file).not.toContain('t-headpill');
+		}
 	});
 });
