@@ -159,8 +159,6 @@
 		 * as a dialog does. Without it the layer just appears.
 		 */
 		motion?: 'sheet' | 'panel';
-		/** What takes the first focus when nothing in it has `data-initial`, asked once it is drawn; without it, its first control. */
-		initial?: () => HTMLElement | undefined;
 		children: Snippet;
 	}
 
@@ -178,7 +176,6 @@
 		beforeclose,
 		from,
 		motion,
-		initial,
 		children
 	}: Props = $props();
 
@@ -323,7 +320,7 @@
 		const entry: (typeof stack)[number] = { id, within: parent?.chain ?? [] };
 		stack.splice(inside < 0 ? stack.length : inside, 0, entry);
 		const enter = () => {
-			const first = panel?.querySelector<HTMLElement>('[data-initial]') ?? initial?.() ?? focusables()[0] ?? panel;
+			const first = panel?.querySelector<HTMLElement>('[data-initial]') ?? focusables()[0] ?? panel;
 			if (first) focusFirst(first);
 			if (!keyboard) first?.setAttribute('data-quiet', '');
 		};

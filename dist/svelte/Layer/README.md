@@ -22,7 +22,6 @@ Un arrastre de un dedo solo mueve lo que se desplaza dentro de una capa abierta 
 | `beforeclose` | `(by: 'veil' \| 'escape') => boolean` | | dice si el cierre viene de tocar el velo o de Escape; `false` deja la capa abierta |
 | `from` | `'right'` | | |
 | `motion` | `'sheet' \| 'panel'` | | |
-| `initial` | `() => HTMLElement \| undefined` | | lo que toma el foco al abrir cuando nada dentro lleva `data-initial`; sin ella, su primer control |
 
 ## Snippets
 
