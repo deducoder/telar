@@ -4,6 +4,38 @@ Hoja que sube desde abajo en el teléfono y es un panel centrado de 560 desde 10
 
 Mientras está abierta, la página de atrás queda quieta, también en el iPhone y con el teclado abierto, y al cerrarla queda donde estaba. Eso lo hace `Layer` para toda capa.
 
+## Import
+
+```js
+import Sheet from "telar/components/Sheet.svelte";
+```
+
+## Use
+
+Textos del producto: `title`, `closeLabel`, `doneLabel` y `subtitle`. Con `busy` el check deja de responder al instante, al tocarlo o con Enter, y no se envía una segunda vez; si el guardado pasa de 300 ms, como en `Button`, el check pasa al indicador de ocupado (`aria-busy`). Con `doneDisabled` el check es un círculo gris con el ícono atenuado y ni tocarlo ni Enter en un campo de una línea envían, con `onsubmit` o con `formaction`; lleva `aria-disabled` y no `disabled`, así que sigue enfocable, y vuelve a funcionar cuando el producto la quita. Solo apaga el check: los demás botones de envío del cuerpo, también los que tienen su propio `formaction`, envían como siempre, y cerrar, regresar, el velo, el arrastre y Escape no cambian. Sirve igual en una sección. Se aplica cuando corre el script: lo que dibuja el servidor, y una página sin JavaScript, tienen el check habilitado y envían. El check es la única acción que termina la hoja, y no hay ninguna fija abajo: el cuerpo no reserva espacio para ella. El check necesita `onsubmit` o `formaction`: sin ninguno de los dos envía la página con un GET nativo (en desarrollo la hoja lo avisa en la consola). El cuerpo y el check son un solo formulario (sin caja propia): Enter en un campo de una línea lo envía igual que tocar el check. Con `onsubmit` la hoja cancela el envío nativo y lo llama; sin él, el envío es el nativo, con `formaction` y `formmethod` para el que no usa script. La cabecera lleva a lo más un botón a la derecha, nunca un menú: las demás acciones del elemento viven en el menú de su fila (ver "Una lista de elementos"). Una hoja sin check, como la de consulta de un detalle, puede poner ahí una sola acción sobre lo que muestra (por ejemplo Compartir) con `headAction`: `{ icon, label, onclick }`, donde `icon` es el trazo de un icono de 960 unidades y `label` su nombre accesible (texto del producto). Se pinta como la X (`t-iconbtn`, `type="button"`, así que nunca envía un formulario), en la hoja y en la sección, en teléfono y en escritorio. Con `doneLabel` a la derecha solo está el check. Con `busy` no responde y lleva `aria-disabled`, como la X. Recibe datos y no un snippet para que sea siempre un solo botón.
+
+Las acciones sobre todo lo que la hoja muestra, como Eliminar, van en `actions`, su zona baja (`t-sheet-actions`): un snippet con uno o varios botones, en el orden del producto y a 8 entre sí. Es lo último del contenido, 24 debajo de lo de arriba, y se desplaza con él: nunca queda fija. Cada sección lleva la suya. Terminar la hoja sigue siendo solo del check.
+
+Migración: `action` y `headerEnd` ya no existen. Lo que iba en `action` (un `t-btn--primary` a todo el ancho, abajo) ahora es `doneLabel` más `onsubmit`; lo que iba en `headerEnd` se va de la hoja: sus acciones pasan al menú de la fila del elemento o al cuerpo; solo en una hoja sin check, una acción sobre lo que muestra puede ir en la cabecera con `headAction`.
+
+Se mueve como dicta la tabla Movement de 05b Sheets, con los valores de los tokens de movimiento: sube desde abajo en 400 ms, baja en 200 ms, una sección entra por la derecha en 400 ms mientras la hoja se hace a un lado, crecer usa los mismos 400 ms (una hoja de escritorio o una sección que cambia de alto tiene ya su caja nueva y un recorte, `clip-path`, descubre el tamaño: desde el borde de abajo si está pegada a él y desde el centro si está centrada; el alto nunca se anima), y una hoja soltada antes del punto de cierre regresa en 400 ms con `--spring` (un rebote de 3 %), mientras que jalarla hacia arriba se mueve solo una cuarta parte del dedo, y con menos movimiento todo es un fundido de 120 ms. En desktop el panel centrado aparece con un fundido y sube 8 px en 200 ms, y se va por el mismo camino, más rápido: baja 8 px mientras se desvanece en 150 ms con `--ease-in`, igual que su velo. La hoja y la hoja de acciones del teléfono salen en 260 ms (`--motion-exit`) con `--ease-exit`, que sigue acelerando y sale más rápido de lo que entra, y lo hacen desde donde quedaron si se soltaron lejos; una sección que sale lo hace en 200 ms con `--ease-in`: arranca despacio y acelera. El diálogo y la paleta de comandos se mueven así en cualquier pantalla, y la hoja de acciones en móvil se mueve como la hoja. Dentro de la hoja, al entrar a una sección o regresar, el contenido que se va sale con `--motion-fast` antes de que entre el nuevo con `--motion-base`, sin cambiar el tamaño del texto; el subtítulo entra `--motion-stagger` después del título; la X se vuelve flecha y la flecha X en tres barras del mismo grosor y al terminar es su icono de Material Symbols; y la acción de la cabecera aparece o se va con un fundido y una escala corta, o se queda donde está. Nada de esto se reproduce al abrir la hoja, un toque lo corta y deja la hoja en el último estado pedido, y con menos movimiento solo hay fundido, sin desplazamientos ni cambios de forma.
+
+En un teléfono, una hoja a media altura en reposo va desde su borde de arriba hasta el borde de abajo de la pantalla, sin `transform`, y la barra inferior de Safari en el iPhone toma su color, como con una hoja extendida. Mientras algo la mueve (un dedo, crecer, una sección que la hace a un lado o cerrarse) es la caja de una hoja extendida bajada con `transform`, que en la pantalla se ve igual, y al terminar de moverse vuelve a su lugar en reposo; mientras es esa caja, su cuerpo deja abajo el espacio de lo que la pantalla oculta y lo lleva también como `scroll-padding`, así que lo que se trae a la vista dentro de ella queda sobre el borde de la pantalla. Con el teclado abierto conserva esa caja.
+
+Una hoja escrita dentro del contenido de otra es una sección sin pasar `section`: abierta como hoja aparte cerraría la hoja donde vive, y a sí misma con ella (`section={false}` la abre aparte). Se muestran hasta tres secciones, una después de otra, y al regresar se vuelve a la anterior tal como estaba. Una cuarta no se abre: las tres siguen como estaban, su `open` vuelve a `false`, se llama su `onclose` y en desarrollo la consola lo avisa. El marco de recorte de `Upload` y la lista de `MultiChoice` y `OneChoice` con más de seis opciones también son una sección: ponlos en la hoja o, a lo más, en su segunda sección. Una sección que se abre junto con la hoja de abajo, como cuando la página carga en su dirección, se dibuja encima de ella como una capa propia; lo que se abre desde esa sección, como el marco de recorte de `Upload`, va encima de ella también, a lo ancho de la pantalla, y al cerrarse vuelve a ella.
+
+Una hoja con `section` regresa con una flecha (`arrow_back`) en lugar de la X, y su nombre accesible es `backLabel`, "Regresar" si no se pasa. Su check lo nombra el producto con `doneLabel` (por ejemplo "Listo"; Telar no trae ese texto): al tocarlo la sección regresa a la hoja con lo elegido o escrito, sin necesitar `onsubmit` (si lo hay, se llama antes de regresar), y el check de la hoja de abajo guarda todo. Si `onsubmit` de la sección pone `busy`, regresa cuando termina de guardar. Un botón de la sección con su propio `formaction`, como Eliminar, envía los campos de la sección a esa dirección, igual que en la hoja. El envío de una hoja nunca llega a un formulario que la contiene (la hoja de abajo o un formulario de la página): cada hoja envía solo lo suyo. Con una hoja debajo, en el teléfono ocupa la misma altura y el mismo lugar que la hoja de la que sale, media o extendida; entra desde la derecha sin que cambien la altura ni el velo, y al regresar la hoja sigue a la altura en que estaba. La flecha y Escape regresan un paso; tocar el velo cierra la hoja completa con sus secciones, como jalarla hacia abajo: pregunta antes si ella o una sección tienen cambios sin guardar y no cierra mientras alguna guarda. La hoja llama su `onclose` y después las secciones el suyo, de la más honda a la primera.
+
+En un teléfono, al abrir, cambiar o cerrar el teclado, la hoja extendida o a media altura, y una sección sobre ella, no cambian de lugar ni de altura, y su cabecera se ve completa. Lo que tapa el teclado se mide con `visualViewport` contra la pantalla más alta vista con la hoja abierta, porque Safari también reduce `innerHeight` y desplaza la vista. Más de 150 tapados es el teclado; menos es la barra del navegador, y con ella la hoja y su velo siguen el borde inferior de la pantalla visible en las dos direcciones: hacia arriba cuando la barra aparece y hacia abajo cuando la pantalla visible termina más abajo que el layout. Con el teclado abierto, el cuerpo de la hoja deja abajo el lugar que tapa el teclado y solo él se desplaza, suave y lo justo, para que el campo en el que se escribe se vea completo entre la cabecera y el teclado, también al pasar a otro campo con las flechas del teclado. Para que la página de atrás no se vea moverse, un toque en un campo sin foco le da el foco sin que el navegador desplace la vista (el cuerpo sale de la vista ese momento y vuelve en el siguiente cuadro); un toque en el campo que ya tiene el foco es del navegador, para que el cursor se mueva. Mientras el teclado está abierto, un dedo que se mueve fuera del cuerpo no mueve nada. Una sección abierta desde la página, sin hoja debajo, sube su borde inferior lo que tapa el teclado, sin bajar nunca del layout.
+
+Arrastrar el cuerpo de la hoja hacia abajo la baja, salvo cuando el dedo empieza sobre algo que se mueve por su cuenta (lo que lleva `touch-action: none`, como la imagen de un `CropFrame`): ese arrastre es de la pieza y la hoja no lo sigue, tampoco si un segundo dedo cae fuera de ella.
+
+Con `busy` (la acción de la hoja está guardando) no cierra: la X lleva `aria-disabled` y ni ella, ni Escape, ni el velo, ni el arrastre cierran hasta que termine. La pregunta de `dirty` usa `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`, que vienen en español ("¿Descartar los cambios?", "Descartar", "Seguir editando") y el producto puede cambiar.
+
+Una hoja hecha solo de switches no lleva `doneLabel`: no hay check, cada switch aplica al tocar, se cierra con la X y una `t-help` dice "Los cambios se aplican al tocar." (texto del producto). Si mezcla switches y campos, los switches siguen aplicando al tocar y el check de `doneLabel` guarda solo los campos: el producto no cuenta un switch como cambio sin guardar en `dirty`.
+
+Una lista de elementos con su hoja (05b Sheets, "Options live in the row" y "Where each action goes"): es una composición que Telar permite y el producto arma, y el escenario `ItemRows` la muestra completa. La fila es `t-row t-row--open` (ver las piezas CSS): tocarla abre de inmediato la hoja para editar el elemento, con la X, el título y el check `doneLabel` arriba; la hoja de edición no lleva menú. Lo demás que se puede hacer con el elemento (Duplicar, Compartir, Ocultar y, al final y separada, Eliminar como `danger`) va en el menú de su fila, que es un `ActionSheet` con `triggerClass="t-iconbtn t-iconbtn--plain"`: en el teléfono abre la hoja de acciones y en escritorio un `Menu`. Eliminar no actúa al elegirlo: el producto abre un `Dialog` con `destructive` para confirmar. Dentro de una hoja no se abre una hoja de acciones. Cuando el contenido de una sección es una lista, agregar otro va al final de la lista, como un botón `t-btn--secondary t-btn--small t-btn--block` con icono (por ejemplo "Agregar opción"), y nunca en la cabecera de la sección, que solo lleva la flecha y el check. En este punto el canvas se contradice: 04 Lists pone el + de agregar arriba a la derecha de la cabeza de la lista, y 05b Sheets lo pone al final de la lista; Telar sigue 05b Sheets, que es la regla de la cabecera con un solo botón.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
@@ -11,19 +43,19 @@ Mientras está abierta, la página de atrás queda quieta, también en el iPhone
 | `open` | `boolean` | `false` | enlazable |
 | `size` | `'half' \| 'full'` | `'half'` | enlazable |
 | `title` | `string` | obligatorio | |
-| `subtitle` | `string` | | |
+| `subtitle` | `string` | | va bajo el título |
 | `closeLabel` | `string` | obligatorio | |
 | `backLabel` | `string` | `'Regresar'` | |
 | `section` | `boolean` | `true` escrita dentro de otra hoja, `false` si no | con una hoja abierta se muestra dentro de ella, hasta tres una después de otra; una cuarta no se abre y se llama su `onclose`; en el teléfono toma su altura y su `size` se ignora; en escritorio el panel sigue a su contenido |
-| `dirty` | `boolean` | `false` | |
-| `busy` | `boolean` | `false` | |
+| `dirty` | `boolean` | `false` | con `dirty` pregunta antes de cerrar |
+| `busy` | `boolean` | `false` | la hoja está guardando |
 | `discardTitle` | `string` | `'¿Descartar los cambios?'` | |
 | `discardMessage` | `string` | `'Los cambios que no guardaste se perderán.'` | |
 | `discardLabel` | `string` | `'Descartar'` | |
 | `keepLabel` | `string` | `'Seguir editando'` | |
-| `doneLabel` | `string` | | |
+| `doneLabel` | `string` | | el verbo que termina la hoja ("Guardar", "Crear"): con él la hoja dibuja a la derecha de su cabecera, frente a la X, un botón de ícono primario con un check (`t-iconbtn t-iconbtn--primary`) cuyo nombre accesible es ese verbo |
 | `doneName` | `string` | | lo que oye el lector de pantalla en la palomita cuando `doneLabel` no dice qué se guarda, como «Guardar platillo»; lo visible no cambia |
-| `doneDisabled` | `boolean` | `false` | |
+| `doneDisabled` | `boolean` | `false` | para cuando no hay nada que guardar |
 | `formaction` | `string` | | |
 | `formmethod` | `string` | | con `post` el formulario va como `multipart/form-data`: una foto del cuerpo (`Upload` con `name`) viaja con los demás campos, también sin JavaScript |
 | `headAction` | `{ icon: string; label: string; onclick: () => void }` | | |
@@ -32,7 +64,7 @@ Mientras está abierta, la página de atrás queda quieta, también en el iPhone
 
 | Snippet | |
 |---|---|
-| `children` | obligatorio |
+| `children` | obligatorio; el contenido |
 | `actions` | la zona baja: lo último del contenido, se desplaza con él y no queda fija; acepta varias acciones |
 
 ## Events

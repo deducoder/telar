@@ -2,6 +2,24 @@
 
 Detalle de un elemento: panel lateral en escritorio, que puede pasar a diálogo centrado, y hoja por debajo de 1024.
 
+## Import
+
+```js
+import SidePanel from "telar/components/SidePanel.svelte";
+```
+
+## Use
+
+Textos del producto: `title`, `time`, `label`, `optionsLabel`, `viewLabel`, `closeLabel` y lo que van en `status`, `children` y `actions`.
+
+El detalle de una tarjeta en escritorio (`t-sidepanel`): 400 de ancho (360 de 1024 a 1279), dentro del flujo de la página, en `surface-alt` y del alto de la navegación; va como `panel` de `DesktopShell`. Lleva un encabezado con el título (h2, una sola línea) y la hora, y los botones de opciones, modo de vista y cerrar (`onoptions`, `onview`, `onclose`), un `status` opcional (una insignia; en la hoja del teléfono y la tablet va en la cabeza, primero en la línea de detalle, y la hoja es de detalle, con 24 arriba y abajo de su contenido), el cuerpo (`children`) y, abajo, `actions` como el par de decisiones (`t-decide`): en dos columnas iguales, o apiladas si una etiqueta no cabe. El título mide 24/32 y pasa a 20/28 cuando el contenido del panel mide menos de 340 (el de 360); nunca se parte en dos líneas.
+
+Con `open_in_full` (`viewLabel`) el panel o la hoja se vuelve el diálogo de vista (`t-dialog--view`, 560, con velo, contenido a la izquierda y `actions` abajo a la derecha) y `close_fullscreen` (`panelLabel`) lo regresa. La elección se recuerda en `viewKey` para el siguiente detalle, y `view` se puede enlazar. El diálogo existe en escritorio y en tableta; en un teléfono (menos de 600) solo existe la hoja, sin el botón, aunque haya una elección guardada. Mientras el detalle es un diálogo no ocupa el lugar del panel y la navegación no se pliega.
+
+Una confirmación nunca se apila sobre otro diálogo: el producto pasa `confirmation` (`title`, `message`, `confirmLabel`, `cancelLabel` —"Volver"—, `destructive`, `onconfirm`, `oncancel`) y la quita en `oncancel` y en `onconfirm`. Sobre un panel o una hoja aparece encima, como el `Dialog` de 05 Surfaces; si el detalle está en el diálogo de vista, lo reemplaza en la misma capa y bajo el mismo velo (un diálogo y un velo), el detalle sigue montado fuera de vista y Volver lo regresa como estaba.
+
+Mientras el panel está abierto la `SideNav` se pliega, aunque la persona puede abrirla; al cerrarlo vuelve a como estaba y no se guarda nada. Por debajo de 1024 el mismo contenido se abre en una `Sheet`: `open` (enlazable) la abre y la cierra, `time` es su subtítulo y `actions` cierra el contenido de la hoja, en la misma caja que se desplaza y nunca fijo abajo: las acciones son el par de decisiones (`t-decide`): dos van en dos columnas iguales, la secundaria a la izquierda y la principal a la derecha, y si alguna etiqueta no cabe en media fila se apilan a todo el ancho con la principal arriba; una sola va a todo el ancho; sin `actions` el contenido termina sin botones. Con un contenido largo la hoja se expande como cualquier hoja y las acciones aparecen al final. La cabecera de la hoja lleva cerrar a la izquierda, el título y la hora al centro y, a la derecha, a lo más un botón: en tableta (600 o más) el modo de vista (`open_in_full`, que la cambia por el diálogo de 560) y en el teléfono nada; no lleva check ni menú. Las opciones (`onoptions`) no están en la hoja: el producto las abre desde el menú de la tarjeta o la fila del elemento (un `ActionSheet` en el teléfono), y solo el panel de escritorio conserva su botón de opciones. **Cambio incompatible:** `onoptions` ya no se llama por debajo de 1024. Migración: las opciones de un elemento se abren desde el menú de su tarjeta o fila (un `ActionSheet`); en la hoja de teléfono y tableta no hay botón de opciones. En desarrollo, `SidePanel` avisa una vez en la consola si recibe `onoptions` y dibuja la hoja. Con `busy` (una decisión está corriendo) el detalle no se cierra: la X lleva `aria-disabled` y ni ella, ni Escape, ni el velo, ni deslizar hacia abajo cierran hasta que termina; el producto marca su propio botón con `busy` (ver `Button`) y deja sin responder la otra decisión. El escenario `DetailSheet` muestra la composición completa de una lista (tarjeta que abre su detalle, `ActionSheet` en su menú, diálogo de confirmación sobre la hoja, `busy`, salida de la columna y `Toast`); sacar al elemento de su columna y avisarlo con el toast es del producto, no de `SidePanel`.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
@@ -32,7 +50,7 @@ Detalle de un elemento: panel lateral en escritorio, que puede pasar a diálogo 
 | Evento | Firma |
 |---|---|
 | `onoptions` | `() => void` |
-| `onview` | `(mode: Mode) => void` |
+| `onview` | `(mode: Mode) => void`: recibe `panel` o `dialog` |
 | `onclose` | `() => void` |
 
 ## Internal pieces

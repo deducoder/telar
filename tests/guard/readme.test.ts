@@ -54,14 +54,6 @@ describe('README says how a piece is created or edited', () => {
 	});
 });
 
-describe('README says where a layer focuses a field', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
-
-	it('says it is where the panel ends, for Safari of an iPhone that scrolls to a field focused below the screen', () => {
-		expect(readme).toContain('Un campo de texto lo enfoca con el panel en su lugar final y sin desplazar la pantalla, aunque la hoja todavía venga subiendo');
-	});
-});
-
 describe('README presents Telar by its origin', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 
@@ -375,42 +367,6 @@ describe('README says how to open the playground and the harness on a phone', ()
 	});
 });
 
-describe('README says when the first control of a layer shows its focus ring', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
-
-	it('says it is focused with no ring after a finger or a mouse, and the ring appears with a key', () => {
-		expect(readme).toMatch(/sin el anillo de foco/i);
-		expect(readme).toMatch(/con el dedo o el mouse/i);
-		expect(readme).toMatch(/primera tecla/i);
-	});
-});
-
-describe('README says how a sheet ends and where the actions of its item go', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
-	const start = readme.indexOf('\n### Sheet\n');
-	const sheet = readme.slice(start, readme.indexOf('\n### SidePanel\n'));
-
-	it('names doneLabel as the text of the check, with no fixed action and the migration from action and headerEnd', () => {
-		expect(sheet).toContain('`doneLabel`');
-		expect(sheet).toContain('t-iconbtn--primary');
-		expect(sheet).toContain('ninguna fija abajo');
-		expect(sheet).toContain('`action` y `headerEnd` ya no existen');
-	});
-
-	it('says that the head has at most one button on the right, never a menu, and that the section has its check', () => {
-		expect(sheet).toContain('a lo más un botón a la derecha, nunca un menú');
-		expect(sheet).toContain('Su check lo nombra el producto con `doneLabel`');
-	});
-
-	it('says that the row opens the item, its menu has the rest, Eliminar is confirmed and Agregar goes at the end of the list', () => {
-		expect(sheet).toContain('`t-row t-row--open`');
-		expect(sheet).toContain('`ActionSheet`');
-		expect(sheet).toContain('`Dialog` con `destructive`');
-		expect(sheet).toContain('agregar otro va al final de la lista');
-		expect(sheet).toContain('`ItemRows`');
-	});
-});
-
 describe('README says how the wide photo card works', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 
@@ -440,44 +396,6 @@ describe('README says how the featured photo card works', () => {
 		expect(readme).toContain('mide una vez y media la de la rejilla');
 		expect(readme).toContain('foto 1:1, nombre hasta en dos renglones y descripción hasta en dos');
 		expect(readme).toContain('el pie de la cuadrícula');
-	});
-});
-
-describe('README says where the decisions of the detail sheet go', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
-	const start = readme.indexOf('\n### SidePanel\n');
-	const panel = readme.slice(start, readme.indexOf('\n### ', start + 5));
-
-	it('puts the actions at the end of the content, in two columns or full width, scrolling with it and never fixed', () => {
-		expect(panel).toContain('`actions` cierra el contenido de la hoja');
-		expect(panel).toContain('las acciones son el par de decisiones (`t-decide`): dos van en dos columnas iguales, la secundaria a la izquierda y la principal a la derecha, y si alguna etiqueta no cabe en media fila se apilan a todo el ancho con la principal arriba');
-		expect(panel).toContain('una sola va a todo el ancho');
-		expect(panel).toContain('nunca fijo abajo');
-	});
-
-	it('says the head has close, title and time, at most the view mode at the right, no check and no menu, and the options live in the card', () => {
-		expect(panel).toContain('cerrar a la izquierda, el título y la hora al centro');
-		expect(panel).toContain('en tableta (600 o más) el modo de vista (`open_in_full`');
-		expect(panel).toContain('en el teléfono nada; no lleva check ni menú');
-		expect(panel).toContain('solo el panel de escritorio conserva su botón de opciones');
-		expect(readme).not.toContain('La hoja de `SidePanel` en el teléfono conserva su cabecera');
-	});
-
-	it('says that while a decision is busy the detail does not close and the product keeps the other decision still', () => {
-		expect(panel).toContain('Con `busy` (una decisión está corriendo) el detalle no se cierra');
-		expect(panel).toContain('ni ella, ni Escape, ni el velo, ni deslizar hacia abajo cierran');
-		expect(panel).toContain('deja sin responder la otra decisión');
-	});
-
-	it('names the DetailSheet scenario and leaves leaving the column and the toast to the product', () => {
-		expect(panel).toContain('El escenario `DetailSheet` muestra la composición completa de una lista');
-		expect(panel).toContain('es del producto, no de `SidePanel`');
-	});
-
-	it('declares as a breaking change that onoptions is not called below 1024 and says how to migrate', () => {
-		expect(panel).toContain('**Cambio incompatible:** `onoptions` ya no se llama por debajo de 1024');
-		expect(panel).toContain('las opciones de un elemento se abren desde el menú de su tarjeta o fila');
-		expect(panel).toContain('en la hoja de teléfono y tableta no hay botón de opciones');
 	});
 });
 
@@ -697,17 +615,6 @@ describe('README sets every heading apart', () => {
 	});
 });
 
-describe('README describes the component texts and functions as they are', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
-	const components = section(readme, 'Components');
-
-	it('ends a sheet of switches with no check, and saves only the fields of a mixed one with it', () => {
-		expect(components).toContain('Una hoja hecha solo de switches no lleva `doneLabel`: no hay check');
-		expect(components).toContain('el check de `doneLabel` guarda solo los campos');
-		expect(components).not.toMatch(/no lleva `action`|`action` guarda/);
-	});
-});
-
 describe('README lists the CSS-only pieces and points to the manual for their markup', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 	const pieces = section(readme, 'CSS-only pieces');
@@ -844,9 +751,5 @@ describe('README says a list of contents brings the open page into view', () => 
 	it('says the open page is brought into view in the box the list scrolls in, and that the page itself never moves for it', () => {
 		expect(text).toContain('La página abierta se trae a la vista en la caja en que se desplaza la lista');
 		expect(text).toContain('una lista que pasa con la página nunca mueve la página');
-	});
-
-	it('says what a sheet of a phone brings into view stays above the bottom of the screen', () => {
-		expect(text).toContain('lo que se trae a la vista dentro de ella queda sobre el borde de la pantalla');
 	});
 });

@@ -160,6 +160,82 @@ describe('what the README of each component says', () => {
 		expect(toast).toMatch(/Quitarlo con el gesto llama a `ondismiss`/);
 		expect(toast).toMatch(/movimiento reducido/i);
 	});
+
+	it('Layer: a field is focused where the panel ends, for Safari of an iPhone that scrolls to a field focused below the screen', () => {
+		expect(said('Layer')).toContain('Un campo de texto lo enfoca con el panel en su lugar final y sin desplazar la pantalla, aunque la hoja todavía venga subiendo');
+	});
+
+	it('Layer: its first control is focused with no ring after a finger or a mouse, and the ring appears with a key', () => {
+		expect(said('Layer')).toMatch(/sin el anillo de foco/i);
+		expect(said('Layer')).toMatch(/con el dedo o el mouse/i);
+		expect(said('Layer')).toMatch(/primera tecla/i);
+	});
+
+	it('Sheet: doneLabel is the text of the check, with no fixed action and the migration from action and headerEnd', () => {
+		expect(said('Sheet')).toContain('`doneLabel`');
+		expect(said('Sheet')).toContain('t-iconbtn--primary');
+		expect(said('Sheet')).toContain('ninguna fija abajo');
+		expect(said('Sheet')).toContain('`action` y `headerEnd` ya no existen');
+	});
+
+	it('Sheet: the head has at most one button on the right, never a menu, and the section has its check', () => {
+		expect(said('Sheet')).toContain('a lo más un botón a la derecha, nunca un menú');
+		expect(said('Sheet')).toContain('Su check lo nombra el producto con `doneLabel`');
+	});
+
+	it('Sheet: the row opens the item, its menu has the rest, Eliminar is confirmed and Agregar goes at the end of the list', () => {
+		expect(said('Sheet')).toContain('`t-row t-row--open`');
+		expect(said('Sheet')).toContain('`ActionSheet`');
+		expect(said('Sheet')).toContain('`Dialog` con `destructive`');
+		expect(said('Sheet')).toContain('agregar otro va al final de la lista');
+		expect(said('Sheet')).toContain('`ItemRows`');
+	});
+
+	it('Sheet: one of switches has no check, and a mixed one saves only its fields with it', () => {
+		expect(said('Sheet')).toContain('Una hoja hecha solo de switches no lleva `doneLabel`: no hay check');
+		expect(said('Sheet')).toContain('el check de `doneLabel` guarda solo los campos');
+		expect(said('Sheet')).not.toMatch(/no lleva `action`|`action` guarda/);
+	});
+
+	it('Sheet: what one of a phone brings into view stays above the bottom of the screen', () => {
+		expect(said('Sheet')).toContain('lo que se trae a la vista dentro de ella queda sobre el borde de la pantalla');
+	});
+
+	it('SidePanel: the actions go at the end of the content, in two columns or full width, scrolling with it and never fixed', () => {
+		const panel = said('SidePanel');
+		expect(panel).toContain('`actions` cierra el contenido de la hoja');
+		expect(panel).toContain('las acciones son el par de decisiones (`t-decide`): dos van en dos columnas iguales, la secundaria a la izquierda y la principal a la derecha, y si alguna etiqueta no cabe en media fila se apilan a todo el ancho con la principal arriba');
+		expect(panel).toContain('una sola va a todo el ancho');
+		expect(panel).toContain('nunca fijo abajo');
+	});
+
+	it('SidePanel: the head has close, title and time, at most the view mode at the right, no check and no menu, and the options live in the card', () => {
+		const panel = said('SidePanel');
+		expect(panel).toContain('cerrar a la izquierda, el título y la hora al centro');
+		expect(panel).toContain('en tableta (600 o más) el modo de vista (`open_in_full`');
+		expect(panel).toContain('en el teléfono nada; no lleva check ni menú');
+		expect(panel).toContain('solo el panel de escritorio conserva su botón de opciones');
+		expect(panel).not.toContain('La hoja de `SidePanel` en el teléfono conserva su cabecera');
+	});
+
+	it('SidePanel: while a decision is busy the detail does not close and the product keeps the other decision still', () => {
+		const panel = said('SidePanel');
+		expect(panel).toContain('Con `busy` (una decisión está corriendo) el detalle no se cierra');
+		expect(panel).toContain('ni ella, ni Escape, ni el velo, ni deslizar hacia abajo cierran');
+		expect(panel).toContain('deja sin responder la otra decisión');
+	});
+
+	it('SidePanel: it names the DetailSheet scenario and leaves leaving the column and the toast to the product', () => {
+		expect(said('SidePanel')).toContain('El escenario `DetailSheet` muestra la composición completa de una lista');
+		expect(said('SidePanel')).toContain('es del producto, no de `SidePanel`');
+	});
+
+	it('SidePanel: onoptions is not called below 1024, declared as a breaking change with how to migrate', () => {
+		const panel = said('SidePanel');
+		expect(panel).toContain('**Cambio incompatible:** `onoptions` ya no se llama por debajo de 1024');
+		expect(panel).toContain('las opciones de un elemento se abren desde el menú de su tarjeta o fila');
+		expect(panel).toContain('en la hoja de teléfono y tableta no hay botón de opciones');
+	});
 });
 
 describe('the form of the README of a component', () => {

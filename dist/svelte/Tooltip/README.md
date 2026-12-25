@@ -6,18 +6,30 @@ Además acepta los atributos de `<button>`, menos `class`, `children`, `aria-lab
 
 Si le pasas un manejador de puntero o de foco (`onpointerenter`, `onpointerleave`, `onpointerdown`, `onpointerup`, `onpointercancel`, `onfocus` u `onblur`), corren los dos: primero el de la pieza y luego el tuyo. Así la ayuda se muestra y se oculta aunque el tuyo falle.
 
+## Import
+
+```js
+import Tooltip from "telar/components/Tooltip.svelte";
+```
+
+## Use
+
+Texto del producto: `label`.
+
+Sale arriba y centrado; se alinea sola si se sale de la pantalla.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `label` | `string` | obligatorio | |
+| `label` | `string` | obligatorio | es el `aria-label` del botón y el texto del tooltip |
 | `buttonClass` | `string` | `'t-iconbtn'` | |
 
 ## Snippets
 
 | Snippet | |
 |---|---|
-| `children` | obligatorio |
+| `children` | obligatorio; el icono |
 
 ## Internal pieces
 
