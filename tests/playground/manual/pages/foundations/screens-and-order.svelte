@@ -101,6 +101,14 @@
 		</ul>
 	</section>
 
+	<section data-section="cards">
+		<h2>Photo cards in a screen</h2>
+		<ul class="rules">
+			<li><b>De mayor a menor.</b> Una pantalla que empuja elementos va en este orden: grande, destacadas y base. Cada nivel es opcional.</li>
+			<li><b>Una sola forma por sección.</b> Una sección usa una sola forma y un solo tamaño.</li>
+		</ul>
+	</section>
+
 	<section data-section="empty">
 		<h2>Empty tab screen</h2>
 		<ul class="rules">

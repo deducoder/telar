@@ -97,14 +97,6 @@ export const docs: Docs = {
 			]
 		},
 		{
-			id: "in-a-screen",
-			level: 2,
-			title: "In a screen",
-			blocks: [
-				{ type: 'text', text: "Orden de una pantalla que empuja elementos: grande, destacadas y base. Cada nivel es opcional. Una sección usa una sola forma y un solo tamaño." },
-			]
-		},
-		{
 			id: "price-in-the-detail",
 			level: 2,
 			title: "Price in the detail",

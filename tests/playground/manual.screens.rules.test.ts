@@ -70,6 +70,10 @@ const rules: Record<string, Record<string, [idea: string, says: string][]>> = {
 			['Las pestañas.', 'lleva a los 3 a 5 lugares que se visitan cada semana'],
 			['Lo que configura un lugar.', 'Si una pestaña solo configura a otra, es una pantalla bajo esa otra, con su entrada donde se usa.']
 		],
+		cards: [
+			['De mayor a menor.', 'Una pantalla que empuja elementos va en este orden: grande, destacadas y base. Cada nivel es opcional.'],
+			['Una sola forma por sección.', 'Una sección usa una sola forma y un solo tamaño.']
+		],
 		empty: [
 			['Centrado en lo libre.', 'En una pantalla de pestaña, el vacío de una lista se centra solo en el espacio entre los filtros y la barra de abajo: es el último bloque del contenido y toma el aire de arriba y de abajo por igual.'],
 			['Una sola primaria.', 'Su botón es la única primaria de la pantalla: crear en la cabecera va como botón de ícono.'],
