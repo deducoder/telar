@@ -120,7 +120,7 @@ No son API pública.
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Layer`: la capa, el velo y el foco
-- `shared/focusable`: si el contenido tiene algo que se alcance con el teclado
+- `shared/reach`: si el contenido que se desplaza no tiene nada que se alcance con el teclado, se alcanza él
 - `shared/deprecated`: avisa en desarrollo que la forma de pregunta se quita
 
 ## Tests
