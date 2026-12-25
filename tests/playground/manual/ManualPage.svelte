@@ -165,7 +165,7 @@
 				<h1 id={PAGE_TITLE} tabindex="-1">{page.title}</h1>
 				{@render toc(crumb ? levelsOf(page, view) : undefined)}
 				{#key path}
-					{#if page.group === 'Components'}<ComponentPage {page} {docs} {mode} />{/if}
+					{#if page.group === 'Components'}<ComponentPage {page} {docs} />{/if}
 					<Body />
 				{/key}
 			{:else}

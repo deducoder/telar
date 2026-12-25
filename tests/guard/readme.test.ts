@@ -538,16 +538,15 @@ describe('The README of tests/playground says every page of the manual has its O
 describe('The README of tests/playground says how the rule pages of the manual draw their examples', () => {
 	const text = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
-	it('says each example is drawn once, in the theme in use, and that a screen keeps the proportions of its device', () => {
+	it('says each example is drawn once, in the theme in use, and that what teaches to build a screen is written and draws none', () => {
 		expect(text).toContain('Cada ejemplo de una página del manual aparece una sola vez, en el tema en uso, dentro de un marco que lo delimita y sin el nombre del tema encima');
-		expect(text).toContain('Cambia con el botón de tema, también las pantallas que van dentro de un iframe, y sin sumar pasos al historial');
+		expect(text).toContain('Cambia con el botón de tema, sin sumar pasos al historial');
 		expect(text).toContain('La excepción a esa regla son las comparaciones de color: UI neutrals, Color roles y Accent palette ponen claro y oscuro lado a lado');
 		expect(text).toContain('Accent palette deja además probar un acento en un botón, un elemento elegido y un enlace, en los dos modos; la elección solo cambia esa muestra');
 		expect(text).not.toContain('solo las tablas de color muestran los valores de ambos');
 		expect(text).toContain('Los ejemplos reciben el tema del marco de la página (`useTheme`, de `theme.svelte.ts`)');
 		expect(text).not.toContain('dibujan cada ejemplo dos veces');
-		expect(text).toContain('Una pantalla de ejemplo es un fixture (`ManualScreen` para el teléfono de 390 × 844, `ManualDesktop` para 1440 × 900, 1024 × 768 y 768 × 1024) dentro de un iframe del tamaño del dispositivo');
-		expect(text).toContain('nunca se estira ni se recorta');
+		expect(text).toContain('Lo que enseña a armar una pantalla (Screens and order, Screen flows, Desktop screens y Detail sheet) va en reglas escritas, sin ejemplos: ninguna página del manual dibuja la pantalla de un dispositivo');
 	});
 });
 

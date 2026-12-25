@@ -46,7 +46,7 @@ describe('a page of written rules', () => {
 						expect(await page.raw.textContent('main h1')).toBe(title);
 						const headings = await page.raw.$$eval('main section > :is(h2, h3)', (nodes) => nodes.map((node) => node.textContent!.trim()));
 						if (width === 1440) expect(await page.raw.$$eval('aside.toc nav a', (nodes) => nodes.map((node) => node.textContent!.trim()))).toEqual(headings);
-						expect(await page.raw.locator('main :is(iframe, svg, img, table, [data-device], [data-pane], [data-example])').count()).toBe(0);
+						expect(await page.raw.locator('main :is(iframe, svg, img, table, [data-pane], [data-example])').count()).toBe(0);
 						const points = await page.raw.$$eval('main section > ul.rules > li', (nodes) => nodes.map((node) => ({ bullet: getComputedStyle(node).listStyleType, size: getComputedStyle(node).fontSize, idea: getComputedStyle(node.querySelector('b')!).fontWeight, box: getComputedStyle(node).backgroundColor })));
 						expect(points.length).toBeGreaterThan(headings.length);
 						for (const point of points) expect(point).toEqual({ bullet: 'disc', size: '15px', idea: '500', box: 'rgba(0, 0, 0, 0)' });

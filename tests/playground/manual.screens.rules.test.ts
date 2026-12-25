@@ -210,7 +210,7 @@ describe('the pages that teach to build a screen', () => {
 		});
 
 		it(`${path} draws no example, only its words`, () => {
-			expect(source).not.toMatch(/<(Device|Modes|Sample|svg|iframe|img|table)\b/);
+			expect(source).not.toMatch(/<(Modes|Sample|svg|iframe|img|table)\b/);
 		});
 	}
 });

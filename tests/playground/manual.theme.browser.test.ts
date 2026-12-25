@@ -46,26 +46,6 @@ const frames = (page: Page) =>
 
 const drawn = (theme: Theme, count: number) => Array.from({ length: count }, () => ({ theme, name: theme, background: surfaces[theme], border: '1px solid', rounded: true, labels: 0 }));
 
-/** The screens in iframes: the theme each one is drawn in and what its root is painted with; nothing for one still loading. */
-const screens = (page: Page) =>
-	page.$$eval('main iframe', (nodes) =>
-		nodes.map((node) => {
-			const root = (node as HTMLIFrameElement).contentDocument?.querySelector('.telar');
-			return root ? [root.getAttribute('data-theme'), root.ownerDocument.defaultView!.getComputedStyle(root).backgroundColor] : [];
-		})
-	);
-
-/** The colors every element of every screen is painted with. */
-const paint = (page: Page) =>
-	page.$$eval('main iframe', (nodes) =>
-		nodes.map((node) =>
-			[...(node as HTMLIFrameElement).contentDocument!.querySelectorAll('.telar, .telar *')].map((one) => {
-				const live = one.ownerDocument.defaultView!.getComputedStyle(one);
-				return `${one.tagName} ${live.color} ${live.backgroundColor} ${live.borderTopColor}`;
-			})
-		)
-	);
-
 const button = (page: Page, to: Theme) => page.getByRole('button', { name: to === 'dark' ? 'Usar tema oscuro' : 'Usar tema claro' });
 
 /** Every example of the page is there once, drawn in `theme`. */
@@ -109,8 +89,10 @@ describe('an example of the manual is drawn once, in the theme in use', () => {
 				for (const path of everyPage) {
 					await page.raw.goto(new URL(`?doc=${path}&theme=${theme}`, page.raw.url()).href);
 					await page.raw.waitForSelector('html[data-ready="1"]');
-					const strays = await page.raw.evaluate((wrong) => [...document.querySelectorAll(`main [data-theme="${wrong}"], main [data-device="${wrong}"], main iframe[src$="theme=${wrong}"]`)].map((node) => node.outerHTML.slice(0, 120)), other(theme));
+					const strays = await page.raw.evaluate((wrong) => [...document.querySelectorAll(`main [data-theme="${wrong}"]`)].map((node) => node.outerHTML.slice(0, 120)), other(theme));
 					expect(strays, `${path} in ${theme}`).toEqual([]);
+					// No page draws the screen of a device in a frame of its own: a screen is taught in words
+					expect(await page.raw.locator('main iframe').count(), path).toBe(0);
 				}
 			} finally {
 				await page.close();
@@ -145,66 +127,13 @@ describe('the examples of the manual follow whatever decides the theme', () => {
 		}
 	}, 60000);
 
-	/** The page of components that still draws a screen of a phone in a frame of its own: brings it into view, where it loads. */
-	const phone = async (theme: Theme, options: Parameters<typeof openManual>[1]) => {
-		const page = await openManual('components/feedback', { ...options, theme });
-		await page.raw.locator('main [data-device]').scrollIntoViewIfNeeded();
-		await inTheme(page.raw, theme);
-		return page;
-	};
-	const inTheme = (page: Page, theme: Theme) => expect.poll(() => screens(page), { timeout: 15000 }).toEqual([[theme, surfaces[theme]]]);
-
-	it('loads the screen of a phone only in the theme of the system', async () => {
-		const page = await phone('dark', { width: 1440, height: 900, askTheme: false });
-		try {
-			const asked: string[] = [];
-			page.raw.on('request', (request) => {
-				const query = new URL(request.url()).searchParams;
-				if (query.has('fixture')) asked.push(query.get('theme')!);
-			});
-			await page.raw.reload();
-			await page.raw.waitForSelector('html[data-ready="1"]');
-			await page.raw.locator('main [data-device]').scrollIntoViewIfNeeded();
-			await inTheme(page.raw, 'dark');
-			expect(asked).toEqual(['dark']);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
-	it('changing the theme repaints the screen of a phone where it is, without loading it again', async () => {
-		const page = await phone('light', { width: 390, height: 844, touch: true });
-		try {
-			// A mark on the window of the screen: a screen loaded again has none
-			await page.raw.$$eval('main iframe', (nodes) => nodes.forEach((node) => Object.assign((node as HTMLIFrameElement).contentWindow!, { kept: true })));
-			const asked: string[] = [];
-			page.raw.on('request', (request) => {
-				if (new URL(request.url()).searchParams.has('fixture')) asked.push(request.url());
-			});
-			await button(page.raw, 'dark').tap();
-			await inTheme(page.raw, 'dark');
-			expect(await page.raw.$$eval('main iframe', (nodes) => nodes.map((node) => ((node as HTMLIFrameElement).contentWindow as unknown as { kept?: boolean }).kept === true))).toEqual([true]);
-			expect(asked).toEqual([]);
-			// Repainted, a screen has the colors of one opened in that theme
-			const again = await phone('dark', { width: 390, height: 844, touch: true });
-			try {
-				await expect.poll(async () => JSON.stringify(await paint(page.raw)) === JSON.stringify(await paint(again.raw)), { timeout: 15000 }).toBe(true);
-			} finally {
-				await again.close();
-			}
-		} finally {
-			await page.close();
-		}
-	}, 90000);
-
-	it('adds no step to the history of the browser when its screen changes theme, so Back leaves the page', async () => {
-		const page = await phone('light', { width: 1440, height: 900 });
+	it('adds no step to the history of the browser when the theme changes, so Back leaves the page', async () => {
+		const page = await openManual('foundations/accessibility', { width: 1440, height: 900, theme: 'light' });
 		try {
 			const steps = await page.raw.evaluate(() => history.length);
 			for (const theme of ['dark', 'light'] as const) {
 				await button(page.raw, theme).click();
-				await inTheme(page.raw, theme);
-				await page.raw.waitForLoadState('load');
+				await expectDrawnIn(page.raw, theme, 3);
 			}
 			expect(await page.raw.evaluate(() => history.length)).toBe(steps);
 		} finally {
