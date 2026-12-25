@@ -20,7 +20,7 @@
 <FoundationPage lede="Telar promete mantener lo que un producto puede usar. Cada clase del CSS es pública o interna, y eso está escrito en styles/pieces.json: una clase que falte ahí o no diga cuál es, rompe las pruebas.">
 	<section>
 		<h2>Public pieces</h2>
-		<p>{open.length} clases se escriben en el marcado de un producto, tal como las muestran los ejemplos del manual y el README. Un cambio que las quite o las renombre se anuncia y trae su migración.</p>
+		<p>{open.length} clases se escriben en el marcado de un producto, tal como las muestran los ejemplos del manual y <code>styles/README.md</code>. Un cambio que las quite o las renombre se anuncia y trae su migración.</p>
 		<ul class="chips" data-public>
 			{#each open as [name] (name)}
 				<li data-piece={name} data-scope="public"><code>{name}</code></li>

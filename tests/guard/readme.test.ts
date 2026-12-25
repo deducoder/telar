@@ -148,8 +148,8 @@ describe('README says how to set the mode before the first paint', () => {
 	});
 });
 
-describe('README names the files of the package where they are', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('Each README names the files of the package where they are', () => {
+	const readme = [...readmes(root), 'components/Theme/README.md'].map((path) => readFileSync(join(root, path), 'utf8')).join('\n');
 
 	it('has every file it tells a product to copy from node_modules/telar', () => {
 		const paths = [...readme.matchAll(/node_modules\/telar\/([\w./-]+\w)/g)].map((found) => found[1]);
@@ -188,7 +188,7 @@ describe('README says where each component is read', () => {
 
 	it('names only classes that telar.css has in the CSS-only pieces', () => {
 		const pieces: string[] = Object.keys(JSON.parse(readFileSync(join(root, 'styles', 'pieces.json'), 'utf8')));
-		const cssOnly = section(readme, 'CSS-only pieces');
+		const cssOnly = section(readFileSync(join(root, 'styles/README.md'), 'utf8'), 'CSS-only pieces');
 		const classes = [...cssOnly.matchAll(/`(t-[a-z0-9_-]*[a-z0-9])`/g)].map((match) => match[1]);
 		expect(classes.length).toBeGreaterThan(0);
 		for (const name of classes) expect(pieces, name).toContain(name);
@@ -344,8 +344,8 @@ describe('README says how to open the playground and the harness on a phone', ()
 	});
 });
 
-describe('README says how the wide photo card works', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of styles says how the wide photo card works', () => {
+	const readme = readFileSync(join(root, 'styles/README.md'), 'utf8');
 
 	it('names its classes, its photo, its plate, its lines and its icon button', () => {
 		expect(readme).toContain('`t-card--wide`');
@@ -365,8 +365,8 @@ describe('README says how the wide photo card works', () => {
 	});
 });
 
-describe('README says how the featured photo card works', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of styles says how the featured photo card works', () => {
+	const readme = readFileSync(join(root, 'styles/README.md'), 'utf8');
 
 	it('names its class, its width, its photo, its lines and the foot of the grid', () => {
 		expect(readme).toContain('`t-card--feature`');
@@ -555,8 +555,8 @@ describe('README sets every heading apart', () => {
 	});
 });
 
-describe('README lists the CSS-only pieces and points to the manual for their markup', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of styles lists the CSS-only pieces and points to the manual for their markup', () => {
+	const readme = readFileSync(join(root, 'styles/README.md'), 'utf8');
 	const pieces = section(readme, 'CSS-only pieces');
 
 	it('has a row for the icon button, the field, the check with its text and the legal text', () => {
@@ -572,7 +572,7 @@ describe('README lists the CSS-only pieces and points to the manual for their ma
 	});
 
 	it('says the markup of each piece is in the manual and not in the canvas', () => {
-		expect(pieces).toContain('El marcado de cada pieza (qué elemento lleva cada clase y qué atributos de accesibilidad) está en el manual y en las galerías de su playground (ver "Playground"): los ejemplos y las pantallas del manual y `tests/playground/pieces/`.');
+		expect(pieces).toContain('El marcado de cada pieza (qué elemento lleva cada clase y qué atributos de accesibilidad) está en el manual y en las galerías de su playground (ver `tests/playground/README.md`): los ejemplos y las pantallas del manual y `tests/playground/pieces/`.');
 		expect(pieces).not.toContain('está en el canvas de Telar');
 	});
 
