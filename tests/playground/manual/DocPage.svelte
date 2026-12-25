@@ -1,6 +1,5 @@
 <script lang="ts">
 	import DocDemo from './docs/DocDemo.svelte';
-	import Device from './Device.svelte';
 	import type { LoadedDocs } from './documents';
 	import ImportLine from './ImportLine.svelte';
 	import type { ManualPage } from './pages';
@@ -41,8 +40,11 @@
 			{:else if block.type === 'demo'}
 				<DocDemo id={block.id} demo={docs.demos[block.id]} caption={block.caption} screen={block.screen} flush={block.flush} />
 			{:else if block.type === 'device'}
-				<figure class="phone" data-device-block={block.screen}>
-					<Device fixture="ManualScreen" screen={block.screen} {mode} title={block.title} width={block.width} height={block.height} lazy />
+				<!-- Only the page that shows a phone asks for its frame, which keeps its height while it comes -->
+				<figure class="phone" data-device-block={block.screen} style:min-height="{block.height}px">
+					{#await import('./Device.svelte') then { default: Device }}
+						<Device fixture="ManualScreen" screen={block.screen} {mode} title={block.title} width={block.width} height={block.height} lazy />
+					{/await}
 					{#if block.caption}<figcaption class="t-help">{block.caption}</figcaption>{/if}
 				</figure>
 			{:else if block.type === 'rules'}
