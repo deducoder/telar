@@ -601,8 +601,8 @@ describe('README says where the tests of a component live', () => {
 	});
 });
 
-describe('README says Telar does not publish a change that breaks without announcing it', () => {
-	const text = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/guard says Telar does not publish a change that breaks without announcing it', () => {
+	const text = readFileSync(join(root, 'tests/guard/README.md'), 'utf8');
 
 	it('names what is compared, with what and where the announcement goes', () => {
 		expect(text).toContain('Telar no publica un cambio que rompe sin anunciarlo');
@@ -613,8 +613,8 @@ describe('README says Telar does not publish a change that breaks without announ
 	});
 });
 
-describe('README says a public name is deprecated for one version before it is removed', () => {
-	const text = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/guard says a public name is deprecated for one version before it is removed', () => {
+	const text = readFileSync(join(root, 'tests/guard/README.md'), 'utf8');
 
 	it('says how a prop, a class and a token keep working, and what warns', () => {
 		expect(text).toContain('Un nombre público se depreca en una versión y se quita en la siguiente');
@@ -630,7 +630,7 @@ describe('README says a public name is deprecated for one version before it is r
 
 describe('The README of check says where a product reads what a version changes', () => {
 	const text = readFileSync(join(root, 'check/README.md'), 'utf8');
-	const guard = readFileSync(join(root, 'README.md'), 'utf8');
+	const guard = readFileSync(join(root, 'tests/guard/README.md'), 'utf8');
 
 	it('names the changelog, the page of the manual and what each change says', () => {
 		expect(text).toContain('Qué cambia en cada versión está en `CHANGELOG.md` y en la página Changes del manual');
