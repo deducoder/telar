@@ -469,11 +469,16 @@
 	let drag: { startY: number; startAt: number; fromBody: boolean; base: number; target: HTMLElement; pointer: number; captured: boolean } | undefined;
 	// A whole pixel: on a fraction, Safari of an iPhone draws what sticks to the top of the body a sliver apart from what scrolls under it.
 	const mediumShift = () => Math.round(window.innerHeight / 3) - EXTENDED_TOP;
-	const level = $derived(section ? sections.under : size);
+	// In a low window (a phone on its side, a large zoom) two thirds of it leave no room between a head and a foot that stay: a sheet with
+	// zones, or that holds a section with them, has one height there, expanded. It starts where a Dialog scrolls whole. The form of v0.14.0 keeps its two.
+	const low = new MediaQuery('max-height: 440px');
+	const single = $derived(stage && !section && low.current && (!!header || !!footer || held.some((one) => one.free || !!one.foot)));
+	const stands = $derived(single ? 'full' : size);
+	const level = $derived(section ? sections.under : stands);
 
 	$effect(() => {
 		if (!open || section) return;
-		const now = size;
+		const now = stands;
 		untrack(() => (sections.under = now));
 	});
 	$effect(() => {
@@ -841,22 +846,22 @@
 	const SLOP = 4;
 
 	function follow(delta: number) {
-		const raw = (size === 'full' ? 0 : mediumShift()) + delta;
+		const raw = (stands === 'full' ? 0 : mediumShift()) + delta;
 		shift = raw < 0 ? raw / PULL_RESISTANCE : raw;
 	}
 
-	// What letting go does: a medium sheet closes, stays or expands; an expanded one stays or goes back to medium.
+	// What letting go does: a medium sheet closes, stays or expands; an expanded one stays or goes back to medium, or closes when it has no medium.
 	function drop(delta: number, elapsed: number) {
 		sprung = true;
-		if (size === 'half') {
-			const verdict = release(delta, window.innerHeight * (2 / 3), elapsed);
+		if (single || size === 'half') {
+			const verdict = release(delta, single ? window.innerHeight - EXTENDED_TOP : window.innerHeight * (2 / 3), elapsed);
 			if (verdict === 'close') {
 				// It leaves from where it was let go, unless it stays: for a question, a save or the product.
 				if (!hide('drag')) shift = undefined;
 				return;
 			}
 			shift = undefined;
-			if (verdict === 'expand') chosen('full');
+			if (verdict === 'expand' && !single) chosen('full');
 			return;
 		}
 		shift = undefined;
@@ -1407,7 +1412,7 @@
 {:else if drawn}
 <Layer
 	bind:open
-	class={['t-sheet', stage && 't-sheet--stage', size === 'full' && !desktop && 't-sheet--full', internalDetail && 't-sheet--detail'].filter(Boolean).join(' ')}
+	class={['t-sheet', stage && 't-sheet--stage', stands === 'full' && !desktop && 't-sheet--full', internalDetail && 't-sheet--detail'].filter(Boolean).join(' ')}
 	label={head.label}
 	motion="sheet"
 	style={layout}

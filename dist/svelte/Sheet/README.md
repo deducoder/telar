@@ -63,6 +63,7 @@ Mientras guarda, `busy` no deja cerrar con Escape, tocando fuera ni arrastrando,
 - La página de atrás queda quieta mientras la hoja está abierta.
 - En un teléfono, a media altura, lo que se trae a la vista dentro de ella queda sobre el borde de la pantalla.
 - Con el teclado abierto la hoja no se mueve ni cambia de altura; una a media altura crece al tocar un campo y regresa al salir de él.
+- En una ventana de 440 de alto o menos, como un teléfono de lado, una hoja con `header` o `footer` se abre completa y no tiene media altura: jalarla hacia abajo la cierra. `size` no cambia, y al recuperar el alto regresa a ella.
 - El contenido la arrastra hacia abajo solo si está al principio, y nunca si el dedo empieza en algo que se mueve por su cuenta (`touch-action: none`), como un `CropFrame`.
 
 **Se quita en v0.16.0:** el check (`doneLabel`, `doneName`, `doneDisabled`, `onsubmit`, `formaction` y `formmethod`), `headAction`, `subtitle` y la pregunta al cerrar (`dirty`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`). Mientras tanto funcionan igual y avisan una vez en desarrollo. En su lugar, usa las tres zonas, `beforeclose` y `Dialog`. Con `header` no se dibujan ni el check ni `headAction` ni `subtitle`. El check necesita `onsubmit` o `formaction`; sin ellos envía la página, y en desarrollo la hoja lo avisa.
@@ -154,6 +155,7 @@ No son API pública.
 | `tests/Sheet.svelte.test.ts` | cabecera, check, cierre, secciones, teclado, `busy`, el botón del cuerpo con su propio `formaction` y un guardado que el servidor rechaza: la hoja o la sección se queda y el campo con el error toma el foco (jsdom) |
 | `tests/Sheet.rejected.browser.test.ts` | un guardado que el servidor rechaza por un día o por una hora: el foco va al campo que la persona alcanza |
 | `tests/Sheet.zones.browser.test.ts` | la cabecera, el contenido y el pie del producto: qué se ve en cada uno, el pie a la vista a media altura y extendida, arrastrar desde la cabecera, las secciones, el teclado del teléfono, llegar al contenido con Tab, y un gesto que toma el navegador, que deja la hoja donde estaba |
+| `tests/Sheet.low.browser.test.ts` | en una ventana baja, la hoja con zonas se abre completa, sin media altura, también con una sección; sin zonas no cambia, y con lugar regresa a su altura |
 | `tests/Sheet.leaving.svelte.test.ts` | lo que se quita en v0.16.0 funciona igual y avisa una vez en desarrollo, y nunca en producción (jsdom) |
 | `tests/Sheet.leave.browser.test.ts` | `beforeclose`: qué oye el producto antes de cerrar o de regresar de una sección, y que con `false` la hoja se queda donde estaba y con lo escrito, también con una pregunta encima: el campo sigue a la vista |
 | `tests/Sheet.browser.test.ts` | superficie, gestos táctiles, alto en escritorio, check y acción de cabecera |

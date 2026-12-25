@@ -63,7 +63,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "1 · Medium",
 			blocks: [
-				{ type: 'text', text: "Una hoja tiene dos alturas: dos tercios de la pantalla y completa (<code>size</code> <code>half</code> o <code>full</code>). Se elige por cuánto contenido lleva: lo corto abre a dos tercios aunque quede espacio, y un formulario largo abre a altura completa. A dos tercios se sigue viendo la pantalla de abajo, que es el contexto." },
+				{ type: 'text', text: "Una hoja tiene dos alturas: dos tercios de la pantalla y completa (<code>size</code> <code>half</code> o <code>full</code>). Se elige por cuánto contenido lleva: lo corto abre a dos tercios aunque quede espacio, y un formulario largo abre a altura completa. A dos tercios se sigue viendo la pantalla de abajo, que es el contexto. En una pantalla baja, como un teléfono de lado, la hoja con <code>header</code> o <code>footer</code> se abre completa, para dejarle lugar al contenido." },
 				{ type: 'demo', id: "1-medium", piece: "ActionSheet", screen: 600 },
 			]
 		},
