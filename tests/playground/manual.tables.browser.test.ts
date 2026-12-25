@@ -15,4 +15,14 @@ describe('a table inside a section of a page of components', () => {
 			}
 		}, 90000);
 	}
+
+	it('draws the code of its cells instead of its tags', async () => {
+		const page = await openManual('components/selection', { width: 1440, height: 900 });
+		try {
+			expect(await page.raw.locator('[data-section="fields-that-open"] > .scroll td code').allTextContents()).toEqual(['t-field']);
+			expect(await page.raw.locator('main td', { hasText: '<code>' }).count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	}, 90000);
 });

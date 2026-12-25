@@ -9,9 +9,16 @@ export const docs: Docs = {
 			title: "DatePicker",
 			components: ["DatePicker"],
 			blocks: [
-				{ type: 'text', text: "Un campo que se toca y abre un calendario. En una tableta o una computadora el calendario aparece encima del contenido, a 8 del campo, sin empujar lo demás. Dentro de una hoja, un panel o un diálogo sale encima, sin moverlos. En un teléfono se abre el del dispositivo, que la persona ya conoce. Al tocar un día, el campo lo muestra y el calendario se cierra." },
+				{ type: 'text', text: "Un campo que se toca y abre un calendario. Al tocar un día, el campo lo muestra y el calendario se cierra." },
 				{ type: 'demo', id: "date-picker", piece: "DatePicker" },
-				{ type: 'rules', items: ["La semana empieza en lunes y siempre se ven seis, así el calendario no cambia de alto. Los días del mes de al lado salen en gris y también se pueden tocar.", "El calendario abre debajo del campo, o arriba si abajo no cabe. Si no cabe en ninguno de los dos, se pega a la orilla de la ventana y tapa parte del campo: siempre se ve entero y en la misma columna.", "Hoy lleva un aro; el día elegido va relleno.", "Con el teclado, las flechas mueven por día y por semana, y Re Pág y Av Pág cambian de mes. Enter elige y Escape cierra sin cambiar nada."] },
+				{ type: 'rules', items: [
+					"<b>Sale encima, sin empujar.</b> En una tableta o una computadora el calendario aparece encima del contenido, a 8 del campo, sin empujar lo demás. Dentro de una hoja, un panel o un diálogo sale encima, sin moverlos.",
+					"<b>El teléfono usa el suyo.</b> En un teléfono se abre el del dispositivo, que la persona ya conoce.",
+					"<b>Siempre seis semanas.</b> La semana empieza en lunes y siempre se ven seis, así el calendario no cambia de alto. Los días del mes de al lado salen en gris y también se pueden tocar.",
+					"<b>Siempre se ve entero.</b> El calendario abre debajo del campo, o arriba si abajo no cabe. Si no cabe en ninguno de los dos, se pega a la orilla de la ventana y tapa parte del campo: siempre se ve entero y en la misma columna.",
+					"<b>Hoy lleva un aro.</b> El día elegido va relleno.",
+					"<b>También con el teclado.</b> Con el teclado, las flechas mueven por día y por semana, y Re Pág y Av Pág cambian de mes. Enter elige y Escape cierra sin cambiar nada."
+				] },
 			]
 		},
 		{
@@ -21,7 +28,10 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Para una fecha lejana, como un cumpleaños, se toca el nombre del mes: salen 20 años; al elegir uno, sus 12 meses, y al elegir el mes vuelven los días. Tocar el título otra vez regresa a los días sin cambiar nada. Las flechas mueven lo que dice el título: un mes, un año o 20 años." },
 				{ type: 'demo', id: "another-year", piece: "DatePicker", caption: "En una tableta o una computadora, toca «Mayo 1994» y busca otro año." },
-				{ type: 'rules', items: ["Elegir un año o un mes solo cambia lo que se ve. La fecha cambia al tocar un día.", "Los años y los meses ocupan el mismo alto que los días, y los botones de una misma cuadrícula miden igual."] },
+				{ type: 'rules', items: [
+					"<b>Buscar no cambia la fecha.</b> Elegir un año o un mes solo cambia lo que se ve. La fecha cambia al tocar un día.",
+					"<b>Nada cambia de tamaño.</b> Los años y los meses ocupan el mismo alto que los días, y los botones de una misma cuadrícula miden igual."
+				] },
 			]
 		},
 		{
@@ -44,5 +54,9 @@ export const docs: Docs = {
 		},
 	],
 	which: { head: ["Need", "Use"], rows: [["Elegir un día", "DatePicker"], ["Elegir una hora", "TimePicker"], ["Pedir un inicio y un fin", "RangeField"], ["Escribir algo en una línea", "Field"]] },
-	rules: ["Sin fecha, el campo dice qué hacer: «Elige un día». No propone una que la persona no eligió.", "La etiqueta dice de qué es la fecha: «Cumpleaños», no «Fecha».", "La fecha elegida se escribe completa, con su mes en letras: «5 de mayo de 2031»."]
+	rules: [
+		"<b>Sin fecha inventada.</b> Sin fecha, el campo dice qué hacer: «Elige un día». No propone una que la persona no eligió.",
+		"<b>Etiqueta concreta.</b> La etiqueta dice de qué es la fecha: «Cumpleaños», no «Fecha».",
+		"<b>El mes, en letras.</b> La fecha elegida se escribe completa, con su mes en letras: «5 de mayo de 2031»."
+	]
 };

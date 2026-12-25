@@ -37,9 +37,14 @@ export const docs: Docs = {
 			level: 2,
 			title: "Numbers",
 			blocks: [
-				{ type: 'text', text: "Un número, un monto o un porcentaje no acepta letras ni cambia con la rueda del mouse, y se puede pegar «$1,250». El producto recibe un número, no un texto: 15 es 15 %. Si tiene más decimales de los que admite, está fuera de rango o no se puede leer, el campo lo dice al salir y nunca lo redondea; el texto lo da el producto (<code>invalidText</code>). Mientras tanto su formulario no se envía." },
+				{ type: 'text', text: "Un número, un monto o un porcentaje no acepta letras ni cambia con la rueda del mouse, y se puede pegar «$1,250»." },
 				{ type: 'demo', id: "numbers", piece: "Field", caption: "Prueba 20 personas, un precio de 12.345 o pegar $1,250." },
-				{ type: 'rules', items: ["La clave de la moneda (<code>showCurrency</code>) va solo donde hay más de una.", "Una cantidad chica que se ajusta de uno en uno va con Stepper."] },
+				{ type: 'rules', items: [
+					"<b>El producto recibe un número.</b> No un texto: 15 es 15 %.",
+					"<b>Nunca corrige por su cuenta.</b> Si tiene más decimales de los que admite, está fuera de rango o no se puede leer, el campo lo dice al salir y nunca lo redondea; el texto lo da el producto (<code>invalidText</code>). Mientras tanto su formulario no se envía.",
+					"<b>La moneda, solo si hay varias.</b> La clave de la moneda (<code>showCurrency</code>) va solo donde hay más de una.",
+					"<b>De uno en uno, otra pieza.</b> Una cantidad chica que se ajusta de uno en uno va con Stepper."
+				] },
 			]
 		},
 		{
@@ -62,5 +67,16 @@ export const docs: Docs = {
 		},
 	],
 	which: { head: ["Need", "Use"], rows: [["Escribir algo en una línea", "Field"], ["Escribir varias líneas", "TextArea"], ["Escribir un código de largo fijo", "CodeInput"], ["Ajustar una cantidad chica de uno en uno", "Stepper"], ["Elegir un día", "DatePicker"], ["Elegir una hora", "TimePicker"], ["Encontrar una opción entre decenas o cientos", "Autocomplete"], ["Pedir un inicio y un fin", "RangeField"]] },
-	rules: ["Toda entrada tiene etiqueta visible. El placeholder da un ejemplo, no reemplaza la etiqueta.", "El error aparece al salir del campo o al enviar, nunca mientras se escribe la primera vez.", "El mensaje de error dice qué falta y cómo seguir, en una línea.", "Dentro de un grupo o tarjeta (nivel 1) el campo pasa a surface; dentro de un nivel 2, a surface-inset.", "El teclado sigue al dato: numérico para montos y cantidades, correo para correos.", "Izquierda ilustra: icono de 20 en <code>text-muted</code>, decorativo y sin toque (buscar, horario, fecha, teléfono), o un prefijo como <code>$</code>. Solo cuando ayuda a reconocer el dato de un vistazo; nombre, correo y notas no llevan.", "Derecha actúa: botón de icono con área de 44 y <code>aria-label</code> (mostrar contraseña, borrar, escanear). Una unidad de texto al final (min, kg) es la única excepción.", "Un elemento por lado como máximo, y nunca cambian de lado.", "El éxito es solo para lo que se comprobó y la persona no podía saber, como un código que sirve. Un campo bien llenado no se pone verde.", "Lo que abre un panel, como una fecha, no es un Field: es su propia pieza."]
+	rules: [
+		"<b>Toda entrada tiene etiqueta visible.</b> El placeholder da un ejemplo, no reemplaza la etiqueta.",
+		"<b>Sin regaños antes de tiempo.</b> El error aparece al salir del campo o al enviar, nunca mientras se escribe la primera vez.",
+		"<b>El error enseña a corregir.</b> El mensaje de error dice qué falta y cómo seguir, en una línea.",
+		"<b>El fondo sigue al nivel.</b> Dentro de un grupo o tarjeta (nivel 1) el campo pasa a surface; dentro de un nivel 2, a surface-inset.",
+		"<b>El teclado sigue al dato.</b> Numérico para montos y cantidades, correo para correos.",
+		"<b>Izquierda ilustra.</b> Icono de 20 en <code>text-muted</code>, decorativo y sin toque (buscar, horario, fecha, teléfono), o un prefijo como <code>$</code>. Solo cuando ayuda a reconocer el dato de un vistazo; nombre, correo y notas no llevan.",
+		"<b>Derecha actúa.</b> Botón de icono con área de 44 y <code>aria-label</code> (mostrar contraseña, borrar, escanear). Una unidad de texto al final (min, kg) es la única excepción.",
+		"<b>Uno por lado.</b> Un elemento por lado como máximo, y nunca cambian de lado.",
+		"<b>Llenar bien no es éxito.</b> El éxito es solo para lo que se comprobó y la persona no podía saber, como un código que sirve. Un campo bien llenado no se pone verde.",
+		"<b>Un panel es otra pieza.</b> Lo que abre un panel, como una fecha, no es un Field: es su propia pieza."
+	]
 };

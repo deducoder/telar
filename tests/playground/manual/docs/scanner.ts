@@ -72,7 +72,15 @@ export const docs: Docs = {
 			level: 3,
 			title: "Scanner rules",
 			blocks: [
-				{ type: 'rules', items: ["Es una pantalla completa que se abre desde una acción (\"Leer código\") y se cierra con la X, deslizando o con Escape.", "La imagen de la cámara es igual en los dos modos; lo que va encima flota en nivel 2 y sigue el tema. Las esquinas del visor van en Papel, el único trazo directo sobre la imagen.", "Arriba: cerrar a la izquierda y linterna a la derecha. Al centro: el visor de 240 y una indicación de una línea. Abajo: \"Escribir el código\", siempre visible.", "Al leer, sube una hoja con el resultado y su único paso. Si no se puede avanzar, una línea dice cuándo se podrá y no hay botón.", "Si no hay nada con ese código, un toast de error arriba y la cámara sigue lista.", "Nunca una hoja sobre otra: la del resultado y la de escribir el código se reemplazan; cerrar cualquiera vuelve a la cámara.", "Sin permiso de cámara, la pantalla toma el tema y muestra un estado vacío con \"Escribir el código\" como acción principal."] },
+				{ type: 'rules', items: [
+					"<b>Es una pantalla completa.</b> Se abre desde una acción (\"Leer código\") y se cierra con la X, deslizando o con Escape.",
+					"<b>La cámara no cambia de tema.</b> La imagen de la cámara es igual en los dos modos; lo que va encima flota en nivel 2 y sigue el tema. Las esquinas del visor van en Papel, el único trazo directo sobre la imagen.",
+					"<b>Cada control en su lugar.</b> Arriba: cerrar a la izquierda y linterna a la derecha. Al centro: el visor de 240 y una indicación de una línea. Abajo: \"Escribir el código\", siempre visible.",
+					"<b>Directo a lo que sigue.</b> Al leer, sube una hoja con el resultado y su único paso. Si no se puede avanzar, una línea dice cuándo se podrá y no hay botón.",
+					"<b>Sin resultado, sigue leyendo.</b> Si no hay nada con ese código, un toast de error arriba y la cámara sigue lista.",
+					"<b>Una hoja a la vez.</b> Nunca una hoja sobre otra: la del resultado y la de escribir el código se reemplazan; cerrar cualquiera vuelve a la cámara.",
+					"<b>Sin cámara, se escribe.</b> Sin permiso de cámara, la pantalla toma el tema y muestra un estado vacío con \"Escribir el código\" como acción principal."
+				] },
 			]
 		},
 	],

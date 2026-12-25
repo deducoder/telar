@@ -3,12 +3,13 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { docs } from './manual/docs/selection';
 import { docs as lists } from './manual/docs/lists';
+import { rule, said } from './written';
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
 const example = (id: string) => read(`./manual/docs/selection/${id}.svelte`);
 const section = docs.sections.find((one) => one.id === 'fields-that-open');
-const rulesOf = (one: typeof section) => one!.blocks.flatMap((block) => (block.type === 'rules' ? block.items : []));
-const textOf = (one: typeof section) => one!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join(' ');
+const rulesOf = (one: typeof section) => one!.blocks.flatMap((block) => (block.type === 'rules' ? block.items.map(rule) : []));
+const textOf = (one: typeof section) => said(one!.blocks).join(' ');
 
 describe('the Selection page of the manual shows the fields that open', () => {
 	it('has a section after the choice row with an option and a checkbox, each with its fields in its card', () => {

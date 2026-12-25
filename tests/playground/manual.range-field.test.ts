@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { docs } from './manual/docs/range-field';
+import { said } from './written';
 
 const example = (id: string) => readFileSync(fileURLToPath(new URL(`./manual/docs/range-field/${id}.svelte`, import.meta.url)), 'utf8');
 const blocks = docs.sections.flatMap((one) => one.blocks);
@@ -16,7 +17,7 @@ describe('the Range field section of the manual shows a range the product marks 
 	});
 
 	it('says that the product marks its own rules with invalid', () => {
-		const text = blocks.flatMap((block) => (block.type === 'text' ? [block.text] : block.type === 'rules' ? block.items : [])).join('\n');
+		const text = said(blocks).join('\n');
 		expect(text).toMatch(/<code>invalid<\/code>/);
 	});
 
@@ -28,7 +29,7 @@ describe('the Range field section of the manual shows a range the product marks 
 			expect(text).toBe('Quitar');
 			expect(name.toLowerCase()).toContain(label.toLowerCase());
 		}
-		const text = blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+		const text = said(blocks).join('\n');
 		expect(text).toMatch(/<code>t-label-row<\/code>/);
 		expect(text).toMatch(/lector de pantalla oye también la etiqueta/);
 	});
