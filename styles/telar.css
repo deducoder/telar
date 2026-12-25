@@ -1926,7 +1926,7 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 /* A side panel with zones: its head and its foot stay in sight and only its content scrolls, from side to side of the panel, and to its
    top or its bottom when it has no head or no foot. How each zone is arranged is of the product; a title in the head only takes its voice,
    with no weight. The content cuts what leaves it, so it keeps 4 for a focus outline, taken back with the margin. */
-.t-sidepanel--zones{flex-shrink:1;min-width:0;overflow:visible;font:400 16px/24px var(--font-text);overflow-wrap:anywhere}
+.t-sidepanel--zones{flex-shrink:1;min-width:0;min-height:0;max-width:100%;max-height:100%;overflow:visible;font:400 16px/24px var(--font-text);overflow-wrap:anywhere}
 :where(.t-sidepanel--zones>.t-sidepanel-head) :where(h1,h2,h3,h4){margin:0;font:400 24px/32px var(--font-title)}
 @container (max-width:340px){:where(.t-sidepanel--zones>.t-sidepanel-head) :where(h1,h2,h3,h4){font-size:20px;line-height:28px}}
 .t-sidepanel--zones>:is(.t-sidepanel-head,.t-sidepanel-foot){flex:none}

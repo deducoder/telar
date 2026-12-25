@@ -75,4 +75,34 @@ describe('the zones of a side panel', () => {
 			await page.close();
 		}
 	});
+
+	it.each(['block', 'column'])('stay in the height of a %s that has one, with the foot in it, and only the content scrolls', async (box) => {
+		const page = await openFixture('SidePanelZonesFixture', { width: 1440, height: 800, props: { box, lines: '80' } });
+		try {
+			const [outer, panel, save] = await Promise.all(['#box', '.t-sidepanel', '#save'].map((one) => page.rect(one)));
+			expect([Math.round(panel.bottom), Math.round(save.bottom)]).toEqual([Math.round(outer.bottom), Math.round(outer.bottom) - 24]);
+			expect(await page.raw.locator('.t-sidepanel-body').evaluate((body) => body.scrollHeight > body.clientHeight)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('are as tall as what they hold in a block that is taller', async () => {
+		const page = await openFixture('SidePanelZonesFixture', { width: 1440, height: 800, props: { box: 'block' } });
+		try {
+			expect((await page.rect('.t-sidepanel')).height).toBeLessThan(300);
+			expect(await page.raw.locator('.t-sidepanel').getAttribute('tabindex')).toBeNull();
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each(['block', 'column'])('are no wider than a %s narrower than the panel', async (box) => {
+		const page = await openFixture('SidePanelZonesFixture', { width: 1440, height: 800, props: { box, boxed: '300', width: '520' } });
+		try {
+			expect((await page.rect('.t-sidepanel')).width).toBe(300);
+		} finally {
+			await page.close();
+		}
+	});
 });

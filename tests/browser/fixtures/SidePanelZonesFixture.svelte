@@ -6,8 +6,9 @@
 	// A SidePanel with the zones of the product, as the panel of a desktop. `head` and `foot`: none leaves that zone out, and the foot has
 	// a `decide` pair or its buttons at the left. `lines`: how much text. `field`: a field in the content. `width`: how wide the product
 	// asks it to be. `word`: a long word in the three zones. `placed`: a control placed in the content.
-	// `shut`: the product starts with it closed
-	let { theme = 'light', head = '', foot = '', lines = '2', field = '', width = '', word = '', placed = '', shut = '' }: { theme?: string; head?: string; foot?: string; lines?: string; field?: string; width?: string; word?: string; placed?: string; shut?: string } = $props();
+	// `shut`: the product starts with it closed. `box`: in place of the desktop, a box 400 high that is a `block`, or a `column` with
+	// something over the panel; `boxed` is how wide it is
+	let { theme = 'light', head = '', foot = '', lines = '2', field = '', width = '', word = '', placed = '', shut = '', box = '', boxed = '600' }: { theme?: string; head?: string; foot?: string; lines?: string; field?: string; width?: string; word?: string; placed?: string; shut?: string; box?: string; boxed?: string } = $props();
 	const groups = [{ name: 'General', items: [{ href: '#a', label: 'Inicio', icon: 'M200-200h560v-560H200v560Z' }] }];
 	const account = { href: '#d', label: 'Tu cuenta', icon: 'M200-200h560v-560H200v560Z' };
 	let open = $state(!shut);
@@ -40,10 +41,17 @@
 {/snippet}
 
 <div class="telar" data-theme={theme} style="width:100vw;height:100vh">
-	<DesktopShell title="Elementos" {nav} {panel}>
-		<div>
-			<button type="button" id="open" onclick={() => (open = true)}>Abrir</button>
-			<button type="button" id="more" onclick={() => (more = 80)}>Más texto</button>
+	{#if box}
+		<div id="box" style="width:{boxed}px;height:400px;{box === 'column' ? 'display:flex;flex-direction:column' : ''}">
+			{#if box === 'column'}<p id="over" style="flex:none;margin:0;height:60px">Arriba</p>{/if}
+			{@render panel()}
 		</div>
-	</DesktopShell>
+	{:else}
+		<DesktopShell title="Elementos" {nav} {panel}>
+			<div>
+				<button type="button" id="open" onclick={() => (open = true)}>Abrir</button>
+				<button type="button" id="more" onclick={() => (more = 80)}>Más texto</button>
+			</div>
+		</DesktopShell>
+	{/if}
 </div>
