@@ -102,6 +102,8 @@
 	// With zones it is the panel at any width: the product chooses what it draws in a narrower window.
 	const zones = $derived(!!header || title === undefined);
 	const content = reach();
+	// In a low window what scrolls is the whole panel
+	const whole = reach();
 
 	$effect(() => {
 		if (!zones) deprecated({ component: 'SidePanel', name: 'title', replacement: ['header', 'children', 'footer'], removedIn: '0.16.0' });
@@ -222,7 +224,14 @@
 
 {#if zones}
 	{#if open}
-		<aside class="t-sidepanel t-sidepanel--zones" style:width={width === undefined ? undefined : `${width}px`} aria-label={label}>
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<aside
+			class="t-sidepanel t-sidepanel--zones"
+			style:width={width === undefined ? undefined : `${width}px`}
+			aria-label={label}
+			tabindex={whole.scrolls ? 0 : undefined}
+			{@attach whole.attach}
+		>
 			{#if header}<div class="t-sidepanel-head">{@render header()}</div>{/if}
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<div

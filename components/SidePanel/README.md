@@ -10,7 +10,7 @@ import SidePanel from "telar/components/SidePanel.svelte";
 
 ## Use
 
-Telar pone la superficie, su ancho y el desplazamiento. Si el contenido no cabe, se desplaza solo él y la cabecera y el pie siguen a la vista; cuando no tiene nada que enfocar, se llega a él con Tab y se mueve con las flechas. Mientras el panel está abierto la `SideNav` se pliega, y al cerrarlo vuelve a como estaba.
+Telar pone la superficie, su ancho y el desplazamiento. Si el contenido no cabe, se desplaza solo él y la cabecera y el pie siguen a la vista; cuando no tiene nada que enfocar, se llega a él con Tab y se mueve con las flechas. En una ventana de 440 de alto o menos, como con un zoom grande, se desplaza el panel entero, con su cabecera y su pie. Mientras el panel está abierto la `SideNav` se pliega, y al cerrarlo vuelve a como estaba.
 
 El producto pone lo demás: los botones, también el de cerrar, y cómo se acomoda cada zona. La zona que no se escribe no deja su espacio. Un título (`h1` a `h4`) en la cabecera toma la letra de Telar, y cualquier estilo del producto le gana.
 
@@ -105,6 +105,7 @@ Mientras el panel está abierto la `SideNav` se pliega, aunque la persona puede 
 | `tests/SidePanel.view.svelte.test.ts` | el cambio de modo de vista (jsdom) |
 | `tests/SidePanel.zones.svelte.test.ts` | el panel con zonas: solo lo que puso el producto y ningún botón propio, el mismo panel a cualquier ancho, que `open` lo abre y lo cierra, y que la navegación sigue plegada al cambiar de un panel a otro (jsdom) |
 | `tests/SidePanel.zones.browser.test.ts` | el panel con zonas: cada una en su lugar, sin cabecera o sin pie, con un contenido más alto que él, cómo lo anuncia un lector de pantalla, bajo 1024, el ancho que elige el producto, y el contenido que se alcanza con Tab cuando no tiene nada que enfocar |
+| `tests/SidePanel.low.browser.test.ts` | el panel con zonas en una ventana baja: se desplaza entero, todo se ve dentro de él y se recorre con el teclado; con lugar, la cabecera y el pie quietos |
 | `tests/SidePanel.browser.test.ts` | las medidas del panel y la hoja por debajo de 1024, y el estado sin relleno bajo el título |
 | `tests/SidePanel.confirm.browser.test.ts` | la confirmación sobre el panel, la hoja y el diálogo |
 | `tests/SidePanel.head.browser.test.ts` | la cabecera de la hoja y del escritorio |
