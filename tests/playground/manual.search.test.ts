@@ -48,3 +48,13 @@ describe('searching the manual by a status', () => {
 		expect(find(all, [], 'Status symbols').map((one) => `${one.path}#${one.section}`)).toEqual(['foundations/statuses#status-symbols']);
 	});
 });
+
+describe('searching the manual by a motion family', () => {
+	const motion = { path: 'foundations/motion', title: 'Motion', group: 'Foundations' as const };
+	const all = indexOf([...pages, motion], pieces, sectionsOfManual());
+
+	it('finds what has no entrance as En su lugar, and no page under the old name of that family', () => {
+		expect(find(all, [], 'En su lugar').map((one) => `${one.path}#${one.section}`)).toEqual(['foundations/motion#en-su-lugar']);
+		expect(find(all, [], 'Ya está')).toEqual([]);
+	});
+});

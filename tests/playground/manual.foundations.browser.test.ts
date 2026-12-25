@@ -666,7 +666,7 @@ describe('Motion families', () => {
 		}
 	}, 60000);
 
-	it('puts the change of mode in Ya está, and says that its icon is the pattern Entrada y salida de una acción and its page the fade of the change of tab', async () => {
+	it('puts the change of mode in En su lugar, and says that its icon is the pattern Entrada y salida de una acción and its page the fade of the change of tab', async () => {
 		const page = await read('motion', 'light');
 		try {
 			const row = await page.raw.$$eval('main [data-family="already-there"] ul.tiles[data-pieces] > li', (nodes) =>

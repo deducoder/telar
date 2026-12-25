@@ -18,7 +18,7 @@
 	// The headings of the families and of the moments, written here so the index of the manual reads them (`sections.ts`). They
 	// carry no number: no family comes before another
 	const families = [
-		{ id: 'already-there', title: 'Ya está' },
+		{ id: 'already-there', title: 'En su lugar' },
 		{ id: 'appears', title: 'Aparece' },
 		{ id: 'transforms', title: 'Se transforma' },
 		{ id: 'points', title: 'Señala' },
