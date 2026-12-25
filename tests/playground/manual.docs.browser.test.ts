@@ -143,4 +143,30 @@ describe('the import line of a page of components', () => {
 			await page.close();
 		}
 	}, 60000);
+
+	it.each([
+		['copies it with the old command and says "Copiado" when the browser does not give the clipboard', true, 'Copiado', "import OptionGroup from 'telar/components/OptionGroup.svelte';"],
+		['does not say "Copiado" when nothing was copied', false, 'Copiar', '']
+	])('%s', async (_, old, says, text) => {
+		const page = await openManual('components/selection', { width: 1440, height: 900 });
+		try {
+			await page.raw.evaluate((old) => {
+				const w = window as unknown as { __copied: string; __asked: number };
+				w.__copied = '';
+				w.__asked = 0;
+				Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => (w.__asked++, Promise.reject(new Error('refused'))) } });
+				document.execCommand = () => {
+					if (old) w.__copied = (document.activeElement as HTMLTextAreaElement).value;
+					return old;
+				};
+			}, old);
+			const button = page.raw.locator('[data-section="pill-and-segmented"] [data-import] button');
+			await button.click();
+			await page.raw.waitForFunction(() => (window as unknown as { __asked: number }).__asked === 1);
+			await page.raw.waitForTimeout(200);
+			expect([await button.getAttribute('aria-label'), await page.raw.evaluate(() => (window as unknown as { __copied: string }).__copied)]).toEqual([says, text]);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });
