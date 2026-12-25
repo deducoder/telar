@@ -2,6 +2,7 @@ import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, nativeTouch, openManual } from '../browser/harness';
+import { exampleBox } from './drawn';
 
 afterAll(closeHarness);
 
@@ -323,8 +324,8 @@ describe('the Tab screen page of the manual', () => {
 	it('shows the screen with a list, with a summary bar and at the end of a long list, and says that create lives in the header', async () => {
 		const page = await openManual('components/tab-screen', PHONE);
 		try {
-			const read = (demo: string) =>
-				page.raw.locator(`[data-demo="${demo}"] .t-screen`).evaluate((screen) => {
+			const read = async (demo: string) =>
+				(await exampleBox(page.raw, demo)).locator('.t-screen').evaluate((screen) => {
 					const bar = screen.querySelector('.t-tabbar-wrap')!.getBoundingClientRect();
 					const summary = screen.querySelector('.t-sumbar-wrap')?.getBoundingClientRect();
 					const last = screen.querySelector('.t-row:last-child')!.getBoundingClientRect();
@@ -340,7 +341,7 @@ describe('the Tab screen page of the manual', () => {
 						clear: Math.round((summary ?? bar).top - last.bottom)
 					};
 				});
-			await page.raw.locator('[data-demo="tab-screen"]').scrollIntoViewIfNeeded();
+			await (await exampleBox(page.raw, 'tab-screen')).scrollIntoViewIfNeeded();
 			expect(await read('tab-screen')).toMatchObject({ summary: false, floating: 0, head: true });
 			expect(await read('tab-screen-summary')).toMatchObject({ summary: true, floating: 0, head: true });
 			expect(await read('tab-screen-end')).toEqual({ summary: false, floating: 0, head: true, clear: 24 });
@@ -357,7 +358,7 @@ describe('the screen with no tabs on the Tab screen page of the manual', () => {
 	it('shows it with and without tabs, the one without ending 24 above its summary bar, and says what changes', async () => {
 		const page = await openManual('components/tab-screen', PHONE);
 		try {
-			expect(await page.raw.locator('[data-demo="tab-screen"] .t-screen > .t-tabbar-wrap').count()).toBe(1);
+			expect(await (await exampleBox(page.raw, 'tab-screen')).locator('.t-screen > .t-tabbar-wrap').count()).toBe(1);
 			const demo = page.raw.locator('[data-demo="tab-screen-no-tabs"]');
 			expect(await demo.count()).toBe(1);
 			await demo.scrollIntoViewIfNeeded();

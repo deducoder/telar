@@ -27,6 +27,15 @@ export const renamedSections: Record<string, Record<string, string>> = {
 		'#locked-screen': 'foundations/screens-and-order#locked-row-in-a-screen',
 		'#in-settings': 'foundations/screens-and-order#locked-row-in-a-screen'
 	},
+	// The Summary bar drew each of its states in an example of its own; without `demo-`, the address of one on a screen of its own
+	'components/navigation': {
+		'#demo-summary-bar-2': '#demo-summary-bar',
+		'#demo-summary-bar-3': '#demo-summary-bar-states',
+		'#demo-summary-bar-4': '#demo-summary-bar-desktop',
+		'#summary-bar-2': '#demo-summary-bar',
+		'#summary-bar-3': '#demo-summary-bar-states',
+		'#summary-bar-4': '#demo-summary-bar-desktop'
+	},
 	'components/photo-cards': { '#in-a-screen': 'foundations/screens-and-order#photo-cards-in-a-screen' },
 	'components/sheets': {
 		'#a-row-opens-a-sheet': 'foundations/screens-and-order#a-row-opens-a-sheet',

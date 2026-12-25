@@ -38,7 +38,9 @@
 			{#if block.type === 'text'}
 				<p class="text">{@html block.text}</p>
 			{:else if block.type === 'demo'}
-				<DocDemo id={block.id} demo={docs.demos[block.id]} caption={block.caption} screen={block.screen} flush={block.flush} />
+				<DocDemo id={block.id} views={[{ id: block.id, demo: docs.demos[block.id] }]} title={section.title} caption={block.caption} screen={block.screen} flush={block.flush} drawn={block.drawn} />
+			{:else if block.type === 'states'}
+				<DocDemo id={block.id} views={block.states.map((one) => ({ ...one, demo: docs.demos[one.id] }))} title={section.title} screen={block.screen} flush={block.flush} drawn={block.drawn} />
 			{:else if block.type === 'rules'}
 				<ul class="rules" data-rules>{#each block.items as item}<li>{@html item}</li>{/each}</ul>
 			{:else if block.type === 'table'}
@@ -133,6 +135,13 @@
 	}
 	.note {
 		margin: 16px 0 0;
+	}
+	/* A text sits next to the example it explains and apart from the one before */
+	.text:has(+ :global([data-demo])) {
+		margin-bottom: 12px;
+	}
+	section > :global([data-demo] + .text) {
+		margin-top: 24px;
 	}
 	.scroll {
 		overflow-x: auto;

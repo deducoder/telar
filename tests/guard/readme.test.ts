@@ -490,6 +490,12 @@ describe('The README of tests/playground says each component page of the manual 
 		expect(text).toContain('solo se ofrece cuando el Svelte lleva script');
 	});
 
+	it('says a piece that an example only opens is drawn open in a window of its own, and that the states of a screen are one example', () => {
+		expect(text).toContain('lo dibuja ya abierto (`drawn`, con su alto en px): una ventana propia dentro de su caja, a todo su ancho');
+		expect(text).toContain('es un solo ejemplo (`states`): una pastilla por estado arriba');
+		expect(text).toContain('queda a 12 de él y a 24 del anterior');
+	});
+
 	it('says an example is the loose component with no device mock and opens full screen at its own address, with the safe areas and a way back, and that its bar no longer links there', () => {
 		expect(text).toContain('Cada ejemplo es el componente suelto e interactivo, sin maqueta de teléfono ni de ningún dispositivo');
 		expect(text).toContain('el toast se repite en ciclo y se pausa con un botón');

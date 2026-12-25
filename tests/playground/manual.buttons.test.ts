@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { examplesOf, textsOf } from './drawn';
 import { docs } from './manual/docs/buttons';
 import { docs as navigation } from './manual/docs/navigation';
 
@@ -11,7 +12,7 @@ const section = (id: string) => docs.sections.find((one) => one.id === id);
 
 describe('the Buttons page of the manual says when a button is 48 and when 40', () => {
 	it('tells in «Sizes» that the main action of a view is 48 and that inside a card or a section goes the one of 40, touched in 44', () => {
-		const text = section('sizes')!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join(' ');
+		const text = section('sizes')!.blocks.flatMap(textsOf).join(' ');
 		expect(text).toContain('48 es el de la acción principal de una vista.');
 		expect(text).toContain('40 (<code>t-btn--small</code>) va dentro de una tarjeta o de una sección');
 		expect(text).toContain('en el pie de una tarjeta ya mide 40 sin escribir nada');
@@ -27,7 +28,7 @@ describe('the Buttons page of the manual shows the add button', () => {
 		const ids = docs.sections.map((one) => one.id);
 		expect(ids[ids.indexOf('link') + 1]).toBe('add-button');
 		expect(section('add-button')).toMatchObject({ level: 2, title: 'Add button' });
-		const demos = section('add-button')!.blocks.flatMap((block) => (block.type === 'demo' ? [block.id] : []));
+		const demos = section('add-button')!.blocks.flatMap(examplesOf);
 		expect(demos).toEqual(['add-under-a-list', 'add-under-a-group']);
 		for (const id of demos) expect(readFileSync(file(id), 'utf8')).toContain('<div class="t-add">');
 	});
@@ -48,7 +49,7 @@ describe('the Buttons page of the manual shows the bottom action', () => {
 		const ids = docs.sections.filter((one) => one.level === 2).map((one) => one.id);
 		expect(ids[ids.indexOf('icon-button') + 1]).toBe('bottom-action');
 		expect(section('bottom-action')).toMatchObject({ level: 2, title: 'Bottom action' });
-		const demos = section('bottom-action')!.blocks.flatMap((block) => (block.type === 'demo' ? [block] : []));
+		const demos = section('bottom-action')!.blocks.flatMap((block) => (block.type === 'states' ? block.states.map((one) => ({ id: one.id, screen: block.screen })) : []));
 		// After its four states, the list that passes under it with the fade and the same list at its end, with the fade off (TELAR-354)
 		expect(demos.map((one) => one.id)).toEqual([...states, 'bottom-action-scroll', 'bottom-action-end']);
 		for (const demo of demos.filter((one) => states.includes(one.id))) {
@@ -73,7 +74,7 @@ describe('the Buttons page of the manual shows the bottom action', () => {
 
 describe('the Buttons page of the manual says create lives in the header', () => {
 	it('shows nothing of the floating button, neither in its texts, in the code of its examples nor in Navigation', () => {
-		const demos = docs.sections.flatMap((one) => one.blocks).flatMap((block) => (block.type === 'demo' ? [block.id] : []));
+		const demos = docs.sections.flatMap((one) => one.blocks).flatMap(examplesOf);
 		const sources = [JSON.stringify(docs), JSON.stringify(navigation), ...demos.map((id) => readFileSync(file(id), 'utf8'))];
 		for (const source of sources) expect(source).not.toMatch(/\bFab\b|\bFAB\b|t-fab|[Ff]loating action|[Aa]cción flotante/);
 	});
@@ -125,7 +126,7 @@ describe('the Buttons page of the manual says when a text button lines up with i
 describe('the decision pair of the Buttons manual answers with a primary and a secondary', () => {
 	const section = docs.sections.find((one) => one.id === 'decision-pair')!;
 	const rules = section.blocks.flatMap((block) => (block.type === 'rules' ? block.items : []));
-	const text = section.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+	const text = section.blocks.flatMap(textsOf).join('\n');
 
 	it('says its answers are a primary, or a destructive, and a secondary, and never a tertiary', () => {
 		expect(text).toMatch(/como secundaria con su contorno, y al final el siguiente paso, como primaria, o destructiva/);
@@ -178,8 +179,8 @@ describe('the Buttons page of the manual says a button lines up its pressed area
 describe('the Buttons page of the manual shows a button that cannot be used and why', () => {
 	it('in its states, with the prop that says it, and that a pair does not carry one', () => {
 		const states = docs.sections.find((one) => one.id === 'states')!.blocks;
-		expect(states.flatMap((block) => (block.type === 'demo' ? [block.id] : []))).toContain('disabled-with-its-reason');
-		const text = states.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+		expect(states.flatMap(examplesOf)).toContain('disabled-with-its-reason');
+		const text = states.flatMap(textsOf).join('\n');
 		expect(text).toMatch(/<code>disabledReason<\/code>/);
 		expect(text).toMatch(/un lector de pantalla/);
 		expect(text).toMatch(/par de decisiones[^.]*no/);
@@ -189,7 +190,7 @@ describe('the Buttons page of the manual shows a button that cannot be used and 
 
 describe('the examples of the Buttons manual say the piece they show', () => {
 	it('is BottomAction in «Bottom action» and AddButton in «Add button», which are components of their own, and not Button', () => {
-		const pieces = (id: string) => [...new Set(section(id)!.blocks.flatMap((block) => (block.type === 'demo' ? [block.piece] : [])))];
+		const pieces = (id: string) => [...new Set(section(id)!.blocks.flatMap((block) => (block.type === 'demo' || block.type === 'states' ? [block.piece] : [])))];
 		expect(pieces('bottom-action')).toEqual(['BottomAction']);
 		expect(pieces('add-button')).toEqual(['AddButton']);
 	});

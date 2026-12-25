@@ -91,8 +91,14 @@ describe('an example of the manual is drawn once, in the theme in use', () => {
 					await page.raw.waitForSelector('html[data-ready="1"]');
 					const strays = await page.raw.evaluate((wrong) => [...document.querySelectorAll(`main [data-theme="${wrong}"]`)].map((node) => node.outerHTML.slice(0, 120)), other(theme));
 					expect(strays, `${path} in ${theme}`).toEqual([]);
-					// No page draws the screen of a device in a frame of its own: a screen is taught in words
-					expect(await page.raw.locator('main iframe').count(), path).toBe(0);
+					// No page draws the screen of a device: the only window is the one of a piece drawn open, which fills the box of its example with no frame of a phone
+					expect(await page.raw.locator('main iframe:not([data-stage] > iframe[data-file])').count(), path).toBe(0);
+					const windows = await page.raw.locator('main iframe').evaluateAll((all) => all.map((one) => {
+						const { borderTopWidth, borderTopLeftRadius, boxShadow } = getComputedStyle(one);
+						const stage = one.parentElement!;
+						return { alone: stage.children.length === 1, rest: stage.clientWidth - one.clientWidth + stage.clientHeight - one.clientHeight, borderTopWidth, borderTopLeftRadius, boxShadow };
+					}));
+					for (const one of windows) expect(one, path).toEqual({ alone: true, rest: 0, borderTopWidth: '0px', borderTopLeftRadius: '0px', boxShadow: 'none' });
 				}
 			} finally {
 				await page.close();

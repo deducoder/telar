@@ -60,9 +60,10 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Solo en una fila que se desliza de una en una a todo el ancho, como la de las horizontales destacadas: una fila así no deja ver cuántas hay ni en cuál se está. Debajo, centrados, van los puntos (PageDots): uno por tarjeta, y el de la tarjeta en pantalla es más largo y del color del texto. Siguen a la fila solos; no son botones, se cambia deslizando. Con una sola tarjeta no hay puntos, y la fila de destacados, donde asoma la siguiente, no los lleva." },
 				{ type: 'text', text: "La fila de estos ejemplos (<code>CardRow</code>) se quita en la v0.16.0; los puntos (<code>PageDots</code>) se quedan y van bajo lo que se desliza de lado de una en una. Mientras tanto funciona igual." },
-				{ type: 'demo', id: "position-dots-first", piece: "PageDots" },
-				{ type: 'text', text: "En la última tarjeta, el punto largo es el último." },
-				{ type: 'demo', id: "position-dots-last", piece: "PageDots" },
+				{ type: 'states', id: "position-dots-states", piece: "PageDots", states: [
+					{ id: "position-dots-first", name: "Primera", text: "En la primera tarjeta, el punto largo es el primero." },
+					{ id: "position-dots-last", name: "Última", text: "En la última tarjeta, el punto largo es el último." },
+				] },
 			]
 		},
 		{

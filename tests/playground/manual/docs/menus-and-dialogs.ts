@@ -21,7 +21,7 @@ export const docs: Docs = {
 			components: ["ActionSheet"],
 			blocks: [
 				{ type: 'text', text: "Una lista corta de acciones sobre un elemento, en móvil: va en una <code>Sheet</code> que abre el producto. Cabecera como la de la hoja: cerrar a la izquierda y el nombre del elemento al centro; sin Cancelar y sin check. Cada acción es una fila y Eliminar va al final, separada. Se cierra con la X, deslizando hacia abajo, tocando fuera o con Escape; el foco entra en la primera acción. En desktop va un <code>Menu</code> anclado a su botón: el producto elige cuál monta, ninguna se convierte en la otra." },
-				{ type: 'demo', id: "action-sheet", piece: "Sheet" },
+				{ type: 'demo', id: "action-sheet", piece: "Sheet", drawn: 516 },
 				{ type: 'text', text: "<code>ActionSheet</code> se quita en la v0.16.0: usa <code>Sheet</code>, como en este ejemplo, y <code>Menu</code> donde quieras un menú. Mientras tanto funciona igual." },
 			]
 		},

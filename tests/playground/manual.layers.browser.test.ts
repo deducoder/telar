@@ -1,21 +1,22 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openManual, behaviorThemes } from '../browser/harness';
-import type { Page } from 'playwright';
+import { closeHarness, nativeTouch, openManual, behaviorThemes } from '../browser/harness';
+import type { Frame, Page } from 'playwright';
+import { openPieceOf } from './drawn';
 
 afterAll(closeHarness);
 
-/** Opens the layer of an example with its button, in the middle of the window, and waits for its entrance. */
-async function openLayer(page: Page, id: string) {
-	const demo = page.locator(`[data-demo="${id}"]`);
+/** Opens, over the page, the sheet with the options of a page: the only example that still opens its layer there and not in a window of its own. */
+async function openOverThePage(page: Page) {
+	const demo = page.locator('[data-demo="header-open"]');
 	await demo.evaluate((node) => node.scrollIntoView({ block: 'center' }));
-	await demo.locator('[data-stage] button').first().click();
+	await demo.getByRole('button', { name: 'Más opciones de solicitudes' }).click();
 	await demo.locator('[aria-modal="true"]').waitFor({ state: 'visible' });
 	await page.waitForTimeout(600);
 	return demo;
 }
-/** What of the page or of the bars of the manual is drawn over the open layer: over a grid of the window, every point is its veil or its panel. */
-const overTheLayer = (page: Page, id: string) => page.evaluate((demo) => {
-	const own = [...document.querySelectorAll(`[data-demo="${demo}"] :is(.t-veil, [aria-modal="true"])`)];
+/** What is drawn over the open layer of an example, of the page and the bars of the manual or of its own window: over a grid of all of it, every point is its veil or its panel. */
+const overTheLayer = (where: Page | Frame) => where.evaluate(() => {
+	const own = [...document.querySelectorAll(':is([data-demo], [data-drawn]) :is(.t-veil, [aria-modal="true"])')];
 	const found = new Set<string>();
 	for (let x = 6; x < innerWidth; x += 12) {
 		for (let y = 6; y < innerHeight; y += 12) {
@@ -24,11 +25,22 @@ const overTheLayer = (page: Page, id: string) => page.evaluate((demo) => {
 		}
 	}
 	return [...found];
-}, id);
-const size = (page: Page, selector: string) => page.evaluate((one) => {
-	const box = document.querySelector<HTMLElement>(one)!;
-	return { width: box.offsetWidth, height: box.offsetHeight };
-}, selector);
+});
+/** The sheet of an example held by its grip and taken up by a finger, `at` being where its window starts in the page. */
+async function takenUp(page: Awaited<ReturnType<typeof openManual>>, where: Page | Frame, at: { x: number; y: number }) {
+	const box = (selector: string) => where.locator(selector).first().evaluate((node) => node.getBoundingClientRect().toJSON() as DOMRect);
+	const [grab, rest] = [await box('.t-sheet[aria-modal="true"] .grab'), (await box('.t-sheet[aria-modal="true"]')).top];
+	const x = at.x + grab.left + grab.width / 2;
+	const finger = await page.finger();
+	await finger.down({ x, y: at.y + grab.top + grab.height / 2 });
+	for (let y = grab.top - 30; y > 20; y -= 30) await finger.move({ x, y: at.y + y });
+	await page.raw.waitForTimeout(300);
+	expect((await box('.t-sheet[aria-modal="true"]')).top, 'the finger took it up').toBeLessThan(rest - 60);
+	expect(await overTheLayer(where), 'held up').toEqual([]);
+	await finger.up();
+	await page.raw.waitForTimeout(800);
+	expect(await overTheLayer(where), 'released').toEqual([]);
+}
 
 for (const theme of behaviorThemes) {
 	describe(`the examples of the manual under its bars on the phone (${theme})`, () => {
@@ -62,16 +74,20 @@ for (const theme of behaviorThemes) {
 		}, 120000);
 	});
 
-	describe(`a layer opened from an example of the manual (${theme})`, () => {
-		for (const [width, dialog] of [[390, 342], [1280, 432]]) {
-			it(`has a veil as large as the window and a dialog of its own width at ${width}`, async () => {
+	describe(`the layer of an example of the manual (${theme})`, () => {
+		for (const width of [390, 1280]) {
+			it(`has a veil as large as its window and a dialog of its own width at ${width}`, async () => {
 				const page = await openManual('components/dialog', { width, height: 750, touch: width === 390, theme });
 				try {
-					const demo = await openLayer(page.raw, 'dialog');
-					expect(await size(page.raw, '[data-demo="dialog"] .t-veil')).toEqual({ width, height: 750 });
-					expect((await size(page.raw, '[data-demo="dialog"] .t-dialog')).width).toBe(dialog);
+					const { demo, frame } = await openPieceOf(page.raw, 'dialog');
+					const around = (await demo.locator('iframe').boundingBox())!;
+					const veil = (await frame.locator('.t-veil').boundingBox())!;
+					expect([veil.x, veil.y, veil.width, veil.height].map(Math.round)).toEqual([around.x, around.y, around.width, around.height].map(Math.round));
+					const dialog = frame.locator('.t-dialog');
+					expect(await dialog.evaluate((node: HTMLElement) => node.offsetWidth)).toBe(Math.min(432, Math.round(around.width) - 48));
+					await dialog.locator('button').first().focus();
 					await page.raw.keyboard.press('Escape');
-					await demo.locator('.t-dialog').waitFor({ state: 'detached' });
+					await dialog.waitFor({ state: 'detached' });
 				} finally {
 					await page.close();
 				}
@@ -85,8 +101,8 @@ for (const theme of behaviorThemes) {
 				expect(text).toContain('todo diálogo de Telar');
 				const found: Record<string, string> = {};
 				for (const id of ['dialog', 'dialog-stacked', 'dialog-one']) {
-					const demo = await openLayer(page.raw, id);
-					found[id] = await demo.locator('.t-dialog .t-decide').evaluate((pair) => {
+					const { frame } = await openPieceOf(page.raw, id);
+					found[id] = await frame.locator('.t-dialog .t-decide').evaluate((pair) => {
 						const boxes = [...pair.querySelectorAll('button')].map((button) => button.getBoundingClientRect());
 						const full = Math.round(pair.getBoundingClientRect().width);
 						if (boxes.length === 1) return Math.round(boxes[0].width) === full ? 'alone at full width' : 'alone, narrow';
@@ -94,8 +110,9 @@ for (const theme of behaviorThemes) {
 						if (Math.round(other.width) !== Math.round(confirm.width)) return 'of two widths';
 						return Math.round(other.top) === Math.round(confirm.top) ? 'side by side' : confirm.top < other.top ? 'stacked, confirm on top' : 'stacked, confirm below';
 					});
+					await frame.locator('.t-dialog button').first().focus();
 					await page.raw.keyboard.press('Escape');
-					await demo.locator('.t-dialog').waitFor({ state: 'detached' });
+					await frame.locator('.t-dialog').waitFor({ state: 'detached' });
 				}
 				expect(found).toEqual({ dialog: 'side by side', 'dialog-stacked': 'stacked, confirm on top', 'dialog-one': 'alone at full width' });
 			} finally {
@@ -106,21 +123,22 @@ for (const theme of behaviorThemes) {
 		it('shows deleting from a sheet available, disabled with its reason and its confirmation', async () => {
 			const page = await openManual('components/sheets', { width: 390, height: 844, touch: true, theme });
 			try {
-				const demo = await openLayer(page.raw, 'delete');
-				const remove = demo.locator('.t-sheet .body .t-btn--danger');
+				const { frame } = await openPieceOf(page.raw, 'delete');
+				const remove = frame.locator('.t-sheet .body .t-btn--danger');
 				expect(await remove.isEnabled()).toBe(true);
 				// It is asked over the sheet: Cancel leaves the sheet as it was, and only the other answer ends it
-				const asked = page.raw.locator('.t-dialog:not([popover]):not([data-demo] .t-dialog)');
+				const asked = frame.locator('.t-dialog:not([popover]):not([data-drawn] .t-dialog)');
 				await remove.click();
 				await asked.locator('.t-decide > .t-btn--secondary').click();
 				await asked.waitFor({ state: 'detached' });
-				expect(await demo.locator('.t-sheet').count()).toBe(1);
+				expect(await frame.locator('.t-sheet').count()).toBe(1);
 				await remove.click();
 				await asked.locator('.t-decide > .t-btn--destructive').click();
-				await demo.locator('.t-sheet').waitFor({ state: 'detached' });
-				const off = await openLayer(page.raw, 'delete-disabled');
+				await frame.locator('.t-sheet').waitFor({ state: 'detached' });
+				const { frame: off } = await openPieceOf(page.raw, 'delete-disabled');
 				expect(await off.locator('.t-sheet .body .t-btn-reason > .t-btn--danger').isDisabled()).toBe(true);
 				expect(await off.locator('.t-sheet .body .t-btn-reason > .t-help').textContent()).toContain('Muévelos');
+				await off.locator('.t-sheet button').first().focus();
 				await page.raw.keyboard.press('Escape');
 				await off.locator('.t-sheet').waitFor({ state: 'detached' });
 				expect(await page.raw.locator('[data-demo="delete-confirm"] .t-dialog .t-decide > .t-btn--destructive').textContent()).toBe('Eliminar');
@@ -129,22 +147,12 @@ for (const theme of behaviorThemes) {
 			}
 		}, 90000);
 
-		it('draws the whole page and its bars under a sheet, also when a finger takes it up', async () => {
-			const page = await openManual('components/sheets', { width: 390, height: 750, touch: true, theme });
+		it('draws the whole page and its bars under a sheet that opens over it, also when a finger takes it up', async () => {
+			const page = await openManual('components/navigation', { width: 390, height: 750, touch: true, theme });
 			try {
-				const demo = await openLayer(page.raw, 'sheet');
-				expect(await overTheLayer(page.raw, 'sheet')).toEqual([]);
-				const grab = await page.rect('[data-demo="sheet"] .t-sheet .grab');
-				const rest = (await page.rect('[data-demo="sheet"] .t-sheet')).top;
-				const finger = await page.finger();
-				await finger.down({ x: 195, y: grab.top + grab.height / 2 });
-				for (let y = grab.top - 30; y > 20; y -= 30) await finger.move({ x: 195, y });
-				await page.raw.waitForTimeout(300);
-				expect((await page.rect('[data-demo="sheet"] .t-sheet')).top, 'the finger took it up').toBeLessThan(rest - 100);
-				expect(await overTheLayer(page.raw, 'sheet'), 'held up').toEqual([]);
-				await finger.up();
-				await page.raw.waitForTimeout(800);
-				expect(await overTheLayer(page.raw, 'sheet'), 'released').toEqual([]);
+				const demo = await openOverThePage(page.raw);
+				expect(await overTheLayer(page.raw)).toEqual([]);
+				await takenUp(page, page.raw, { x: 0, y: 0 });
 				await demo.getByRole('button', { name: 'Cerrar' }).click();
 				await demo.locator('.t-sheet').waitFor({ state: 'detached' });
 			} finally {
@@ -152,16 +160,45 @@ for (const theme of behaviorThemes) {
 			}
 		}, 90000);
 
-		for (const width of [390, 1280]) {
-			it(`closes a sheet when its veil is touched over the top bar at ${width}`, async () => {
-				const page = await openManual('components/sheets', { width, height: 750, touch: width === 390, theme });
+		// The finger the harness makes in WebKit lives in the page and cannot go into a window of its own
+		it.runIf(nativeTouch())('draws its whole window under a sheet, also when a finger takes it up', async () => {
+			const page = await openManual('components/sheets', { width: 390, height: 750, touch: true, theme });
+			try {
+				const { demo, frame } = await openPieceOf(page.raw, 'sheet');
+				expect(await overTheLayer(frame)).toEqual([]);
+				await takenUp(page, frame, (await demo.locator('iframe').boundingBox())!);
+				await frame.getByRole('button', { name: 'Cerrar' }).click();
+				await frame.locator('.t-sheet').waitFor({ state: 'detached' });
+			} finally {
+				await page.close();
+			}
+		}, 90000);
+
+		for (const width of [390, 834]) {
+			it(`closes a sheet that opens over the page when its veil is touched over the top bar at ${width}`, async () => {
+				const page = await openManual('components/navigation', { width, height: 750, touch: width === 390, theme });
 				try {
-					const demo = await openLayer(page.raw, 'sheet');
-					expect(await overTheLayer(page.raw, 'sheet')).toEqual([]);
+					const demo = await openOverThePage(page.raw);
+					expect(await overTheLayer(page.raw)).toEqual([]);
 					await page.raw.mouse.click(30, 20);
 					await demo.locator('.t-sheet').waitFor({ state: 'detached', timeout: 5000 });
 					// Closed again, the examples go by under the bars as before
 					expect(await demo.evaluate((node) => getComputedStyle(node).isolation)).toBe('isolate');
+				} finally {
+					await page.close();
+				}
+			}, 90000);
+		}
+
+		for (const width of [390, 1280]) {
+			it(`closes a sheet when its veil is touched in its window at ${width}`, async () => {
+				const page = await openManual('components/sheets', { width, height: 750, touch: width === 390, theme });
+				try {
+					const { demo, frame } = await openPieceOf(page.raw, 'sheet');
+					expect(await overTheLayer(frame)).toEqual([]);
+					const { x, y } = (await demo.locator('iframe').boundingBox())!;
+					await page.raw.mouse.click(x + 30, y + 20);
+					await frame.locator('.t-sheet').waitFor({ state: 'detached', timeout: 5000 });
 				} finally {
 					await page.close();
 				}
@@ -171,8 +208,8 @@ for (const theme of behaviorThemes) {
 				for (const [doc, id] of [['dialog', 'dialog'], ['menus-and-dialogs', 'action-sheet'], ['command-palette', 'palette']]) {
 					const page = await openManual(`components/${doc}`, { width, height: 750, touch: width === 390, theme });
 					try {
-						await openLayer(page.raw, id);
-						expect(await overTheLayer(page.raw, id), id).toEqual([]);
+						const { frame } = await openPieceOf(page.raw, id);
+						expect(await overTheLayer(frame), id).toEqual([]);
 					} finally {
 						await page.close();
 					}

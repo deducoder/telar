@@ -53,6 +53,10 @@ if (params.has('fixture')) {
 		history.replaceState(history.state, '', now);
 		await mountManual();
 	} else mount(ScreenPage, { target, props: { path, id, demo } });
+} else if (params.has('drawn')) {
+	// The window of an example that is drawn open inside its box: `?drawn=sheets/sheet`, always inside a page of the manual
+	const { default: DrawnPage } = await import('../playground/manual/DrawnPage.svelte');
+	mount(DrawnPage, { target, props: { file: params.get('drawn')!, theme: params.get('theme') === 'dark' ? 'dark' : 'light' } });
 } else if (params.has('piece')) {
 	const name = params.get('piece')!;
 	const load = galleries[piecePath(name)];

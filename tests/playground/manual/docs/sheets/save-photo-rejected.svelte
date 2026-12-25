@@ -5,17 +5,20 @@
 	import Sheet from '../../../../../components/Sheet/Sheet.svelte';
 	import Upload from '../../../../../components/Upload/Upload.svelte';
 
-	let open = $state(false);
-	let busy = $state(false);
-	let error = $state('');
+	const REJECTED = 'Ya hay un platillo con ese nombre.';
 
-	// The server rejects the save: the sheet stays open, the error goes under its field and the field takes the focus.
+	// Sent without JavaScript, the page comes back from the server like this: the sheet open and the error under its field.
+	let open = $state(true);
+	let busy = $state(false);
+	let error = $state(REJECTED);
+
+	// Sent with JavaScript, the sheet stays open, the error goes under its field and the field takes the focus.
 	function save(event: SubmitEvent) {
 		event.preventDefault();
 		const form = event.currentTarget as HTMLFormElement;
 		busy = true;
 		setTimeout(async () => {
-			error = 'Ya hay un platillo con ese nombre.';
+			error = REJECTED;
 			busy = false;
 			await tick();
 			form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
@@ -28,7 +31,7 @@
 	onclick={() => {
 		error = '';
 		open = true;
-	}}>Guardar y ser rechazado</Button
+	}}>Editar platillo</Button
 >
 <Sheet bind:open label="Platillo" {busy}>
 	{#snippet header()}
@@ -40,7 +43,7 @@
 		</div>
 	{/snippet}
 	<form id="save-photo-rejected" action="/platillos/1" method="post" enctype="multipart/form-data" onsubmit={save}>
-		<Field label="Nombre" name="nombre" value="Mole poblano" error={error || undefined} />
+		<Field label="Nombre" name="nombre" value="Mole poblano" error={error || undefined} submitted />
 		<Upload
 			name="foto"
 			label="Foto del platillo"
