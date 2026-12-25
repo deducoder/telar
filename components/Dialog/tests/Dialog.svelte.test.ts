@@ -141,49 +141,31 @@ describe('Dialog', () => {
 	});
 });
 
-describe('Dialog with children', () => {
+describe('Dialog with its zones', () => {
 	const part = (id: string) => createRawSnippet(() => ({ render: () => `<i id="${id}">${id}</i>` }));
 
-	it('draws its head, its content and its foot in that order, each with what the product put', () => {
-		show({ header: part('head'), children: part('content'), footer: part('foot') });
-		const dialog = document.querySelector('[role="dialog"]')!;
-		expect([...dialog.querySelectorAll('i')].map((one) => [one.id, one.closest('[class^="t-dialog-"]')!.className])).toEqual([
-			['head', 't-dialog-head'],
-			['content', 't-dialog-body'],
-			['foot', 't-dialog-foot']
+	function zones(props: Record<string, unknown>) {
+		mounted.push(mount(Dialog, { target: document.body, props: { open: true, label: 'Edit the item', children: part('content'), ...props } as never }));
+		flushSync();
+		return document.querySelector<HTMLElement>('.t-dialog')!;
+	}
+
+	it('draws its head, its content and its foot in that order, each with only what the product put', () => {
+		const dialog = zones({ header: part('head'), footer: part('foot') });
+		expect([...dialog.children].map((zone) => [zone.className, zone.innerHTML.replace(/<!--.*?-->/g, '')])).toEqual([
+			['t-dialog-head', '<i id="head">head</i>'],
+			['t-dialog-body', '<i id="content">content</i>'],
+			['t-dialog-foot', '<i id="foot">foot</i>']
 		]);
 	});
 
-	it('is no question: it has neither its message nor its answers', () => {
-		show({ children: part('content'), formaction: '/save' });
-		expect(document.querySelector('[role="alertdialog"], [popover], .t-decide')).toBeNull();
-		expect(document.querySelector('.t-dialog')!.textContent).not.toContain('This cannot be undone.');
-	});
-
-	it('draws no foot without `footer`, and no close without `closeLabel`', () => {
-		show({ children: part('content') });
-		expect(document.querySelector('.t-dialog-foot')).toBeNull();
+	it('is no question: it has no answers of its own', () => {
+		zones({});
+		expect(document.querySelector('[role="alertdialog"], [popover], .t-decide, form')).toBeNull();
 		expect(buttons()).toEqual([]);
 	});
 
-	it('gives its head and its foot how to close it, as its close does', () => {
-		const onclose = vi.fn();
-		const { oncancel } = show({
-			children: part('content'),
-			closeLabel: 'Close',
-			onclose,
-			footer: createRawSnippet((given: () => { close: () => void }) => ({ render: () => '<button>Leave</button>', setup: (node: Element) => node.addEventListener('click', () => given().close()) }))
-		});
-		expect(buttons().map((one) => one.getAttribute('aria-label') ?? one.textContent)).toEqual(['Close', 'Leave']);
-		buttons()[1].click();
-		expect(onclose).toHaveBeenCalledTimes(1);
-		expect(oncancel).not.toHaveBeenCalled();
-	});
-
-	it('says in development that it has nothing to show', () => {
-		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		show({ message: undefined, confirmLabel: undefined });
-		expect(warn).toHaveBeenCalledWith(expect.stringContaining('`children`'));
-		warn.mockRestore();
+	it('draws no head without `header` and no foot without `footer`', () => {
+		expect([...zones({}).children].map((zone) => zone.className)).toEqual(['t-dialog-body']);
 	});
 });

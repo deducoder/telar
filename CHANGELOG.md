@@ -40,8 +40,9 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Button` de texto con `danger`: en el color de peligro, como Eliminar al final de una hoja.
 - `Sheet` con `actions`: una zona baja para sus acciones, como Eliminar. Va al final del contenido, se desplaza con él y acepta varias.
 - `Dialog` con `id`, `formaction` y `formmethod`: escrito dentro de una hoja, confirmar envía sus campos a esa dirección sin revisarlos, también en una página sin JavaScript. El botón que pregunta lleva `popovertarget` con el mismo `id`.
-- `Dialog` con `children`: guarda una tarea en tableta y computadora, con cabecera (`header`), contenido y pie (`footer`) del producto. Solo se desplaza el contenido, el pie lleva las decisiones de la tarea, en una línea a la derecha o, si no caben, todas apiladas a todo el ancho (`t-dialog-foot--stack`), y un lector de pantalla lo anuncia como diálogo. `closeLabel` pone la X y `onclose` dice que se cerró. Sin `children` pregunta, como antes.
-- `Dialog` con `onsubmit`, o con `formaction` en una tarea: sus campos se revisan y se envían como los de un formulario. Con uno mal sigue abierto y el foco va a él. `busy` lo deja abierto mientras guarda.
+- `Dialog` con `header`, `children` y `footer`: una superficie con cabecera, contenido y pie libres, para armar una pregunta, una tarea o un detalle. En cada zona se ve solo lo que pone el producto, y la que no se escribe no deja su espacio. Solo se desplaza el contenido. `label` es su nombre para un lector de pantalla y `role="alertdialog"` lo anuncia como alerta.
+- `Dialog` con `width`: su ancho en px, sin pasar de la ventana. Sin él mide 432, como siempre.
+- `Dialog` con `beforeclose`: avisa antes de que Escape (`escape`) o tocar fuera (`veil`) lo cierre; `false` lo deja abierto.
 - `t-sheet-actions`: la zona baja de una hoja.
 - `t-btn-reason`: un botón a todo el ancho con su razón debajo.
 - `DatePicker`: el campo para elegir un solo día. En un teléfono abre el calendario del dispositivo; en una tableta o una computadora, el de Telar, encima del contenido y también de la hoja, el panel o el diálogo que lo contiene. Abre debajo de su campo, o arriba si abajo no cabe; si no cabe en ninguno de los dos, queda entero en la misma columna, pegado a la orilla de la ventana. `value` es texto `YYYY-MM-DD`, se liga con `bind:value` y vacío es `null`.

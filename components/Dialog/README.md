@@ -31,33 +31,31 @@ En una pregunta, con `formaction`, confirmar envía un formulario, también en u
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `open` | `boolean` | `false` | enlazable |
-| `title` | `string` | obligatorio | su nombre para un lector de pantalla, también cuando `header` toma su lugar |
-| `closeLabel` | `string` | | en una tarea, el nombre de la X al final de su cabecera; sin ella no hay X |
-| `width` | `number` | `432` | con `children`, su ancho en px; nunca más que la ventana menos 24 de cada lado |
+| `label` | `string` | obligatorio con `children` | cómo lo llama un lector de pantalla; no se dibuja: el título que se ve va en `header` |
+| `role` | `'dialog' \| 'alertdialog'` | `'dialog'` | `alertdialog` para lo que hay que contestar antes de seguir: un lector de pantalla lo anuncia como alerta, con su contenido |
+| `width` | `number` | `432` | su ancho en px; nunca más que la ventana menos 24 de cada lado |
+| `title` | `string` | obligatorio en una pregunta | |
 | `message` | `string \| Snippet` | obligatorio en una pregunta | |
 | `confirmLabel` | `string` | obligatorio en una pregunta | |
 | `cancelLabel` | `string` | | sin ella, una sola respuesta a todo el ancho |
 | `destructive` | `boolean` | `false` | |
-| `busy` | `boolean` | `false` | una tarea que está guardando: no se cierra ni se envía otra vez |
 | `id` | `string` | | el nombre que el botón que pregunta lleva en `popovertarget`; solo con `formaction` |
-| `formaction` | `string` | | en una pregunta, a dónde envía, al confirmar, los campos del formulario en el que está escrito, sin revisarlos; en una tarea, a dónde van sus propios campos, ya revisados |
+| `formaction` | `string` | | en una pregunta, a dónde envía, al confirmar, los campos del formulario en el que está escrita, sin revisarlos |
 | `formmethod` | `'get' \| 'post'` | `'post'` | |
 
 ## Snippets
 
 | Snippet | |
 |---|---|
-| `children` | el contenido de una tarea |
-| `header` | su cabecera, en lugar del título; recibe `{ close }`, que cierra como la X |
-| `footer` | su pie, siempre a la vista; recibe `{ close }`, que cierra como la X |
+| `header` | la cabecera, siempre a la vista |
+| `children` | el contenido, lo único que se desplaza |
+| `footer` | el pie, siempre a la vista |
 
 ## Events
 
 | Evento | Firma |
 |---|---|
-| `beforeclose` | `(by: 'escape' \| 'veil') => boolean \| void`, con `children`, antes de que Escape o tocar fuera lo cierre; dice cuál de los dos fue y `false` lo deja abierto |
-| `onclose` | `() => void`, cuando la persona cierra una tarea |
-| `onsubmit` | `(event: SubmitEvent) => void`, cuando se envía una tarea y sus campos pasan la revisión |
+| `beforeclose` | `(by: 'escape' \| 'veil') => boolean \| void`, antes de que Escape o tocar fuera lo cierre; dice cuál de los dos fue y `false` lo deja abierto |
 | `onconfirm` | `() => void` |
 | `oncancel` | `() => void` |
 
@@ -65,18 +63,15 @@ En una pregunta, con `formaction`, confirmar envía un formulario, también en u
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Layer`: la capa, el velo y el foco
-- `shared/deprecated`: avisa en desarrollo que no tiene qué mostrar
-- `shared/focusable`: encuentra el primer campo de una tarea
-- `shared/form`: encuentra el primer campo con un error, del producto o del navegador, y sabe si la persona quiso enviar
 
 ## Tests
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/Dialog.svelte.test.ts` | el mensaje, el orden de las respuestas en el par, la variante destructiva y la de una sola respuesta; las tres zonas de una tarea, en orden, y cómo se cierra desde ellas (jsdom) |
+| `tests/Dialog.svelte.test.ts` | el mensaje, el orden de las respuestas en el par, la variante destructiva y la de una sola respuesta; sus tres zonas, en orden y solo con lo que puso el producto (jsdom) |
 | `tests/Dialog.asks.browser.test.ts` | el diálogo que pregunta: sus cajas a 320, 390 y 1280, en claro y en oscuro, cómo lo anuncia un lector de pantalla, dónde empieza el foco y que Escape, el velo y su botón lo cancelan una vez y regresan el foco a quien lo abrió |
 | `tests/Dialog.browser.test.ts` | las respuestas del mismo ancho, apiladas con la que confirma arriba cuando no caben, una sola a todo el ancho y 24 bajo el mensaje |
-| `tests/Dialog.task.browser.test.ts` | una tarea: sus tres zonas en orden, el ancho que elige el producto y hasta dónde llega, todos los botones del pie, en una línea a la derecha o todos apilados cuando no caben, desde el primer dibujo y al cambiar el ancho, los botones o su texto, sin pie, con un contenido más alto que la ventana, cómo la anuncia un lector de pantalla, dónde empieza y a dónde regresa el foco, que Tab no se sale, lo que el producto oye antes de que se cierre y cómo lo detiene, y el calendario y las horas que se abren encima |
-| `tests/Dialog.form.browser.test.ts` | los campos de una tarea: con uno mal sigue abierto y el foco va a él, también si lo dice el producto o el servidor; bien, llegan como los de un formulario, también sin JavaScript; Enter guarda y nunca elimina, y en un área de texto es otra línea; mientras guarda no se cierra ni envía dos veces |
+| `tests/Dialog.zones.browser.test.ts` | un diálogo con sus zonas: cada una con lo que puso el producto y donde lo puso, sin cabecera o sin pie, el ancho que elige el producto y hasta dónde llega, con un contenido más alto que la ventana, cómo lo anuncia un lector de pantalla, dónde empieza y a dónde regresa el foco, que Tab no se sale, lo que el producto oye antes de que se cierre y cómo lo detiene, y el calendario y las horas que se abren encima |
+| `tests/Dialog.form.browser.test.ts` | un formulario del producto en el contenido, enviado con un botón del pie: con un campo mal sigue abierto y el foco va a él; bien, llega con sus campos, también con Enter y sin JavaScript |
 | `tests/Dialog.server.test.ts` | con `formaction`, el popover que dibuja el servidor, su respuesta y dónde empieza el foco |
 | `tests/Dialog.formaction.browser.test.ts` | con `formaction`, dentro de una hoja: se abre sobre ella, envía sus campos sin revisarlos y sin guardar, también en una sección, con `onsubmit` o sin check, y también mientras la hoja guarda, con la petición del guardado aún sin respuesta y con una respuesta no destructiva, sin que su check envíe, también en una sección abierta desde la hoja; cancelar, también con Escape, la deja como estaba, con su desplazamiento, su altura, lo escrito y el foco; Enter en un campo guarda y no pregunta, también en una sección; Tab no se sale de ella, y lo mismo en una página sin JavaScript |

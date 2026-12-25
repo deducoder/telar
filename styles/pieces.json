@@ -128,7 +128,6 @@
 	"t-dialog--zones": "internal",
 	"t-dialog-body": "internal",
 	"t-dialog-foot": "internal",
-	"t-dialog-foot--stack": "internal",
 	"t-dialog-head": "internal",
 	"t-disc": "public",
 	"t-disc-body": "internal",
