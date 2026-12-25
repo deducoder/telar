@@ -70,6 +70,11 @@ const rules: Record<string, Record<string, [idea: string, says: string][]>> = {
 			['Las pestañas.', 'lleva a los 3 a 5 lugares que se visitan cada semana'],
 			['Lo que configura un lugar.', 'Si una pestaña solo configura a otra, es una pantalla bajo esa otra, con su entrada donde se usa.']
 		],
+		empty: [
+			['Centrado en lo libre.', 'En una pantalla de pestaña, el vacío de una lista se centra solo en el espacio entre los filtros y la barra de abajo: es el último bloque del contenido y toma el aire de arriba y de abajo por igual.'],
+			['Una sola primaria.', 'Su botón es la única primaria de la pantalla: crear en la cabecera va como botón de ícono.'],
+			['En un teléfono bajo.', 'Se compacta: sin ícono y con menos aire, con el mensaje y el botón a la vista. Donde no cabe centrado, se va el ícono antes que el botón: nunca el botón tapado por la barra.']
+		],
 		settings: [
 			['Una hoja por lugar.', 'se abre con un botón de icono (tune) a la derecha del título de la pantalla de pestaña, del mismo tipo que cerrar y regresar, siempre en ese lugar'],
 			['La hoja de siempre.', 'expandida si no cabe, cerrar a la izquierda, "Ajustes de …" con el lugar como subtítulo, secciones con su nombre afuera y Guardar en la cabecera.'],

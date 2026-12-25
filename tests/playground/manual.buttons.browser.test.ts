@@ -92,8 +92,7 @@ const LAYERS = {
 	sheets: ['1-medium', '2-expanded', '3-section']
 };
 const SCREENS = {
-	'tab-screen': ['tab-screen', 'tab-screen-summary', 'tab-screen-end', 'tab-screen-no-tabs'],
-	feedback: ['empty-tab-screen']
+	'tab-screen': ['tab-screen', 'tab-screen-summary', 'tab-screen-end', 'tab-screen-no-tabs']
 };
 
 for (const theme of behaviorThemes) {

@@ -101,6 +101,15 @@
 		</ul>
 	</section>
 
+	<section data-section="empty">
+		<h2>Empty tab screen</h2>
+		<ul class="rules">
+			<li><b>Centrado en lo libre.</b> En una pantalla de pestaña, el vacío de una lista se centra solo en el espacio entre los filtros y la barra de abajo: es el último bloque del contenido y toma el aire de arriba y de abajo por igual.</li>
+			<li><b>Una sola primaria.</b> Su botón es la única primaria de la pantalla: crear en la cabecera va como botón de ícono.</li>
+			<li><b>En un teléfono bajo.</b> Se compacta: sin ícono y con menos aire, con el mensaje y el botón a la vista. Donde no cabe centrado, se va el ícono antes que el botón: nunca el botón tapado por la barra.</li>
+		</ul>
+	</section>
+
 	<section data-section="settings">
 		<h2>Settings</h2>
 		<ul class="rules">
