@@ -683,13 +683,17 @@
 	}
 
 	/** A pull down and the veil hide: the whole sheet closes from any section, unless it or a section is busy, and asks first when
-	 * it or a section has unsaved changes. */
+	 * it or a section has unsaved changes. Says whether it closes. */
 	const sectionBusy = () => held.some((one) => one.busy);
 	const unsaved = $derived(dirty || held.some((one) => one.dirty));
 	function hide() {
-		if (busy || sectionBusy()) return;
-		if (unsaved) confirming = true;
-		else finish();
+		if (busy || sectionBusy()) return false;
+		if (unsaved) {
+			confirming = true;
+			return false;
+		}
+		finish();
+		return true;
 	}
 
 	/** Shows a field and gives it the focus. On a phone the focus goes as a tap gives it, so Safari moves neither the page behind
@@ -760,8 +764,7 @@
 			const verdict = release(delta, window.innerHeight * (2 / 3), elapsed);
 			if (verdict === 'close') {
 				// It leaves from where it was let go, unless it stays: for a question or a save.
-				if (busy || unsaved || sectionBusy()) shift = undefined;
-				hide();
+				if (!hide()) shift = undefined;
 				return;
 			}
 			shift = undefined;
