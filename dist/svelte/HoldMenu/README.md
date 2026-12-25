@@ -32,6 +32,7 @@ Va una sola vez en la raíz de la app, no en cada enlace: atiende cualquier enla
 - `shared/clipboard`: copia un texto con el portapapeles y, si el navegador no lo deja, con el comando viejo
 - `shared/floor`: mide el lugar que queda bajo la pieza hasta la primera barra fija de la pantalla
 - `shared/anchored`: a qué distancia va el menú, a qué borde de lo que lo abre se pega y cómo se coloca antes de aparecer, igual en los dos menús
+- `shared/top-layer`: lo dibuja encima de un menú que ya está sobre su caja, cuando el enlace es una de sus opciones
 - `shared/menu`: mueve el foco entre las opciones con las flechas, Inicio, Fin y la primera letra, igual en los dos menús
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 

@@ -1193,6 +1193,8 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 .t-tip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);z-index:5;white-space:nowrap;padding:6px 10px;border-radius:8px;background:var(--surface-raised);color:var(--text);font:500 13px/18px var(--font-text);box-shadow:0 0 0 1px var(--line),var(--shadow-float);opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--motion-fast) var(--ease-out),visibility 0s linear var(--motion-fast)}
 .t-tip--end{left:auto;right:0;transform:none}
 .t-tip--start{left:0;transform:none}
+/* Over the box that would cut it: in the top layer of the browser, placed from the window, without what a browser gives a popover */
+.t-tip[popover]{position:fixed;right:auto;width:auto;height:auto;margin:0;border:0;overflow:visible;transform:none}
 @media (hover:hover){.t-tipwrap:hover>.t-tip{opacity:1;visibility:visible;pointer-events:auto;transition:opacity var(--motion-fast) var(--ease-out) 500ms,visibility 0s linear 500ms}}
 .t-tipwrap:has(>:focus-visible)>.t-tip,.t-tip.is-on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity var(--motion-fast) var(--ease-out)}
 
@@ -1784,6 +1786,13 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 /* Over the box that holds what opens it: in the top layer of the browser, placed from the window, without what a browser gives a popover.
    A drag that starts on it is its own and not of the sheet under it */
 .t-menu-wrap[popover]{position:fixed;inset:auto;width:auto;height:auto;margin:0;padding:0;border:0;background:none;color:inherit;overflow:visible;touch-action:none}
+/* A menu taller than the window scrolls inside. Its outline and its fill are then its own border and background, which do not scroll with
+   its options, and it keeps the width of its scrollbar apart from them */
+.t-menu-wrap>.t-menu.is-tall{box-sizing:border-box;padding:8px;border:1px solid var(--line);background:var(--surface-raised) padding-box;overflow:hidden scroll;overscroll-behavior:contain;touch-action:pan-y}
+.t-menu.is-tall>:is(button,a){flex:none}
+.t-menu.is-tall>.t-menu-fill{display:none}
+/* What catches a touch outside the menu of a held link that is in that layer: still the whole window, and nothing to see */
+.t-holdmenu-catch[popover]{width:auto;height:auto;margin:0;padding:0;border:0;background:none}
 
 /* The list of a field that finds its options as a person types: a menu as wide as its field. Five whole rows are seen, and its scroll
    stops in a whole one, so none is ever cut; every row is one line, and a longer name ends in «…». One row is marked at a time, the one
