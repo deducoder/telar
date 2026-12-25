@@ -11,13 +11,14 @@ describe('the page of OnThisPage in the manual', () => {
 				expect(await page.raw.textContent('h1')).toBe('On this page');
 				const text = (await page.raw.textContent('main'))!;
 				for (const said of ['progress', 'position', 'breadcrumbs', 'Rules']) expect(text, said).toContain(said);
-				// What the page tells, without the tables of props, which are the README's
+				// `where` is a prop of the README, so it is looked for out of the tables of props
 				const told = await page.raw.locator('main').evaluate((main) => {
 					const copy = main.cloneNode(true) as HTMLElement;
 					copy.querySelectorAll('[data-api]').forEach((one) => one.remove());
 					return copy.textContent!;
 				});
-				for (const gone of ['rail', 'previousLabel', 'nextLabel', 'where']) expect(told, gone).not.toContain(gone);
+				for (const gone of ['rail', 'previousLabel', 'nextLabel']) expect(text, gone).not.toContain(gone);
+				expect(told).not.toContain('where');
 				// What a cell of a table says is text: no tag of it is read as words
 				expect(await page.raw.$$eval('main td', (cells) => cells.filter((cell) => !cell.closest('[data-demo]') && /<\/?\w+>/.test(cell.textContent!)).map((cell) => cell.textContent))).toEqual([]);
 				const demo = page.raw.locator('[data-demo="bar"]');

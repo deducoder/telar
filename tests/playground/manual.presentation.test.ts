@@ -70,7 +70,7 @@ describe('the props, the snippets and the events of a component, as its README w
 			expect(tables.length, component).toBeGreaterThan(0);
 			for (const { head, rows } of tables) for (const row of rows) expect(row.length, `${component}: ${row[0]}`).toBe(head.length);
 			// What this reader does not know how to draw would be read as text
-			expect(JSON.stringify(apiOf(text)), component).not.toMatch(/`|\]\(|\*\*|^- /m);
+			expect(JSON.stringify(apiOf(text)), component).not.toMatch(/`|\]\(|\*\*|\\n- /);
 		}
 	});
 });
