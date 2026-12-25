@@ -132,8 +132,8 @@ describe('README says how a product installs and uses Telar', () => {
 	});
 });
 
-describe('README says how to set the mode before the first paint', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of Theme says how to set the mode before the first paint', () => {
+	const readme = readFileSync(join(root, 'components/Theme/README.md'), 'utf8');
 	const usage = section(readme, 'Use');
 
 	it('says how to include theme-boot.js in the head, before the style sheets', () => {
