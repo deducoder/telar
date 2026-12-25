@@ -99,6 +99,28 @@ describe('a Dialog that holds a task', () => {
 	});
 });
 
+describe('the width of a Dialog with zones', () => {
+	it.each([
+		['the one the product chooses', '1024', 1280, 1024],
+		['the one of a question when the product chooses none', 'none', 1280, 432],
+		['the window less 24 at each side when it is wider than that', '1024', 834, 786],
+		['the window less 24 at each side when it is wider than that', '1024', 390, 342]
+	])('is %s (%s at %s)', async (_, chosen, width, outer) => {
+		const page = await task({ width: chosen, foot: 'three', pickers: 'yes' }, { width });
+		try {
+			const box = await page.rect(DIALOG);
+			expect([Math.round(box.width), Math.round(box.left)]).toEqual([outer, Math.round((width - outer) / 2)]);
+			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+			for (const piece of await page.raw.locator(`${DIALOG} :is(button, input):visible`).all()) {
+				const at = (await piece.boundingBox())!;
+				if (at.width > 1) expect(at.x >= box.left && at.x + at.width <= box.right).toBe(true);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 /** The buttons of the foot as `[name, left, top, width]` in it, in the order of the page, and its own width. */
 const foot = (page: Page) =>
 	page.raw.evaluate(() => {

@@ -52,13 +52,13 @@
 <State name="Stacked"><button type="button" class="t-btn t-btn--secondary" onclick={() => (o4 = true)}>Abrir aviso con respuestas largas</button><Dialog bind:open={o4} destructive title="¿Eliminar Sección uno?" message="Se elimina para siempre. Los elementos que tenga se quedan sin sección." confirmLabel="Eliminar la sección para siempre" cancelLabel="Conservar la sección" /></State>
 <State name="One answer"><button type="button" class="t-btn t-btn--secondary" onclick={() => (o5 = true)}>Abrir aviso de una respuesta</button><Dialog bind:open={o5} title="Se guardó el cambio" message="Lo verás en la lista en unos minutos." confirmLabel="Entendido" /></State>
 <State name="Long message"><button type="button" class="t-btn t-btn--secondary" onclick={() => (o3 = true)}>Abrir aviso largo</button><Dialog bind:open={o3} title="Cambiar el horario" message="Los elementos que ya existen conservarán el horario anterior; los nuevos usarán el horario que acabas de elegir para toda la cuenta." confirmLabel="Cambiar" cancelLabel="Cancelar" /></State>
-<State name="Task"><button type="button" class="t-btn t-btn--secondary" onclick={() => (o6 = true)}>Abrir tarea</button><Dialog bind:open={o6} title="Editar elemento" closeLabel="Cerrar" onsubmit={() => (o6 = false)}>
+<State name="Task"><button type="button" class="t-btn t-btn--secondary" onclick={() => (o6 = true)}>Abrir tarea</button><Dialog bind:open={o6} width={560} title="Editar elemento" closeLabel="Cerrar" onsubmit={() => (o6 = false)}>
 	<Field label="Nombre" value="Elemento uno" />
 	<Field type="money" label="Precio" value={120} />
 	<DatePicker label="Disponible desde" value="2026-12-22" />
 	{#snippet footer()}<Button type="submit">Guardar</Button>{/snippet}
 </Dialog></State>
-<State name="Long task"><button type="button" class="t-btn t-btn--secondary" onclick={() => (o7 = true)}>Abrir tarea larga</button><Dialog bind:open={o7} title="Editar elemento" closeLabel="Cerrar" onsubmit={() => (o7 = false)}>
+<State name="Long task"><button type="button" class="t-btn t-btn--secondary" onclick={() => (o7 = true)}>Abrir tarea larga</button><Dialog bind:open={o7} width={560} title="Editar elemento" closeLabel="Cerrar" onsubmit={() => (o7 = false)}>
 	{#each ['Nombre', 'Descripción', 'Sección', 'Proveedor', 'Código', 'Medida', 'Color', 'Material', 'Lugar', 'Nota'] as label (label)}<Field {label} />{/each}
 	{#snippet footer({ close })}<Button variant="text" danger onclick={close}>Eliminar</Button><Button type="submit">Guardar</Button>{/snippet}
 </Dialog></State>

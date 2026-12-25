@@ -34,11 +34,11 @@ async function read(width: number, height: number, props: Record<string, string>
 
 describe('the box of a dialog that holds a task', () => {
 	it.each([
-		[1280, 360, 560],
-		[834, 137, 560],
+		[1280, 424, 432],
+		[834, 201, 432],
 		[390, 24, 342],
 		[320, 24, 272]
-	])('at %s is centered, up to 560 wide and 24 from the sides of the window', async (width, left, outer) => {
+	])('at %s is centered, up to 432 wide and 24 from the sides of the window', async (width, left, outer) => {
 		const { dialog } = await read(width, 800);
 		expect([dialog.left, dialog.width]).toEqual([left, outer]);
 		expect(Math.abs(dialog.top * 2 + dialog.height - 800)).toBeLessThanOrEqual(2);

@@ -21,7 +21,7 @@
 	<span>{saved}</span>
 	<Button variant="secondary" onclick={() => (open = true)}>Editar elemento</Button>
 </div>
-<Dialog bind:open title="Editar elemento" closeLabel="Cerrar" onsubmit={save}>
+<Dialog bind:open width={560} title="Editar elemento" closeLabel="Cerrar" onsubmit={save}>
 	<Field label="Nombre" name="name" error={name ? undefined : 'Escribe un nombre'} bind:value={name} />
 	<Field type="money" label="Precio" name="price" bind:value={price} />
 	<DatePicker label="Disponible desde" name="from" bind:value={day} />

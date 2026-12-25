@@ -16,6 +16,8 @@
 		header?: Snippet<[{ close: () => void }]>;
 		/** The foot of a task, always in sight: the decisions of the task, in the order of the product; with the close button, none that only closes. In a line at the right, or all in a column when they do not fit. `close` closes the dialog as its close button does. */
 		footer?: Snippet<[{ close: () => void }]>;
+		/** How wide it is, in px, with `children`; never wider than the window less 24 at each side. Without it, as wide as a question. */
+		width?: number;
 		/** The name of the close button at the end of the head of a task; without it there is none. */
 		closeLabel?: string;
 		/** The task was closed by the person: with its close button, `close`, Escape or a tap out of it. */
@@ -52,6 +54,7 @@
 		children,
 		header,
 		footer,
+		width,
 		closeLabel,
 		onclose,
 		onsubmit,
@@ -224,7 +227,7 @@
 {/snippet}
 
 {#if children}
-	<Layer bind:open class="t-dialog t-dialog--zones" motion="panel" label={header ? title : undefined} labelledby={header ? undefined : `${uid}-title`} initial={first} beforeclose={() => !busy} {onclose}>
+	<Layer bind:open class="t-dialog t-dialog--zones" style={width === undefined ? undefined : `max-width:${width}px`} motion="panel" label={header ? title : undefined} labelledby={header ? undefined : `${uid}-title`} initial={first} beforeclose={() => !busy} {onclose}>
 		{#if onsubmit || formaction}
 			<!-- The whole task is the form, so a button of its head or its foot sends it; it adds no box of its own -->
 			<form bind:this={form} style="display:contents" action={formaction} method={formmethod} enctype={formmethod === 'post' ? 'multipart/form-data' : undefined} onsubmit={send} oninvalidcapture={refused}>

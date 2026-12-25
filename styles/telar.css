@@ -989,7 +989,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 /* A dialog that holds a task: its head and its foot stay in sight and only its content scrolls, to the sides of the dialog, and to its
    bottom when it has no foot. The buttons of the foot go in a line at the right; when they do not fit, `t-dialog-foot--stack` puts
    them all in a column at the full width, the last one on top: CSS cannot know that they do not fit, so `Dialog` measures it. The content cuts what leaves it, so it keeps 4 for a focus outline, taken back with the margin. */
-.t-dialog--zones{max-width:560px;max-height:calc(100dvh - 48px);padding:24px;gap:16px;text-align:left}
+.t-dialog--zones{max-height:calc(100dvh - 48px);padding:24px;gap:16px;text-align:left}
 .t-dialog-head{display:flex;align-items:flex-start;gap:8px;flex:none}
 .t-dialog-head>div{flex:1;min-width:0}
 .t-dialog-head h4{overflow-wrap:anywhere}

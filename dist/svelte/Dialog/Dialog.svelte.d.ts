@@ -14,6 +14,8 @@ interface Props {
     footer?: Snippet<[{
         close: () => void;
     }]>;
+    /** How wide it is, in px, with `children`; never wider than the window less 24 at each side. Without it, as wide as a question. */
+    width?: number;
     /** The name of the close button at the end of the head of a task; without it there is none. */
     closeLabel?: string;
     /** The task was closed by the person: with its close button, `close`, Escape or a tap out of it. */
