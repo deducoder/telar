@@ -238,9 +238,7 @@ describe('README says how to import each component and which texts the product p
 		for (const name of classes) expect(pieces, name).toContain(name);
 	});
 
-	it('explains the small Stepper removal with the place it leaves, and a Toast that only confirms in 4 s', () => {
-		expect(entry('Stepper')).toMatch(/onremove/);
-		expect(entry('Stepper')).toMatch(/RemovedPlace/);
+	it('explains a Toast that only confirms in 4 s', () => {
 		expect(entry('Toast')).toMatch(/4 s, siempre/);
 		expect(entry('Toast')).toMatch(/no lleva acción/);
 		expect(entry('Toast')).not.toMatch(/undoLabel|onundo|6 s/);

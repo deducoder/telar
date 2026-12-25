@@ -2,6 +2,12 @@
 
 Base de los campos: lo que va arriba y abajo de un control (su nombre, si es opcional, su ayuda, su contador y su respuesta). La usan `Field` y las piezas que dibujan su propio control; el producto usa esas piezas y no esta.
 
+## Import
+
+```js
+import FieldFrame from "telar/components/FieldFrame.svelte";
+```
+
 ## Props
 
 | Prop | Tipo | Por omisión | |

@@ -61,6 +61,11 @@ describe('what the README of each component says', () => {
 		expect(said('Button')).toMatch(/El `t-spin` da una vuelta en `--motion-spin` \(800 ms\) y el esqueleto `t-skel` late en `--motion-pulse` \(1600 ms\); con menos movimiento los dos quedan quietos/);
 		expect(said('Button')).not.toMatch(/pulsa en opacidad/);
 	});
+
+	it('Stepper: the small one removes, with the place it leaves', () => {
+		expect(said('Stepper')).toMatch(/onremove/);
+		expect(said('Stepper')).toMatch(/RemovedPlace/);
+	});
 });
 
 describe('the form of the README of a component', () => {
