@@ -73,8 +73,17 @@ describe('README presents Telar by its origin', () => {
 describe('README is the short page of the repository', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 
-	it('has only what Telar is, its name, how it is installed, used and upgraded, where a component is read and who may contribute', () => {
-		expect([...readme.matchAll(/^#{2,} (.+)$/gm)].map((found) => found[1])).toEqual(['What it is', 'Origin', 'Install', 'Use', 'Upgrade', 'Components', 'Contributing']);
+	it('has only what Telar is, its name, how it is installed, used and upgraded, where a component is read, who may contribute and its license', () => {
+		expect([...readme.matchAll(/^#{2,} (.+)$/gm)].map((found) => found[1])).toEqual(['What it is', 'Origin', 'Install', 'Use', 'Upgrade', 'Components', 'Contributing', 'License']);
+	});
+
+	it('presents Telar as a public library of components and never says it is private or asks for a key', () => {
+		expect(section(readme, 'What it is')).toContain('Es una librería pública de componentes: cualquiera la puede instalar y usar, sin pedir acceso.');
+		expect(readme).not.toMatch(/privad[oa]|deploy key|llave|TELAR_DEPLOY_KEY|ssh-agent/i);
+	});
+
+	it('names its license and links its file', () => {
+		expect(section(readme, 'License')).toMatch(/licencia MIT[^\n]*\]\(LICENSE\)/);
 	});
 
 	it('shows a component inside an element with the class telar, imported by its public path', () => {
