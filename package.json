@@ -5,6 +5,7 @@
 	"license": "MIT",
 	"type": "module",
 	"files": [
+		"CHANGELOG.md",
 		"dist/tokens.css",
 		"dist/svelte",
 		"styles/README.md",

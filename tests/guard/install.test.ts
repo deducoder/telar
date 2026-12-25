@@ -67,9 +67,9 @@ describe('a product that installs Telar by its tag', () => {
 		expect(JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')).packages[''].license).toBe('MIT');
 	});
 
-	it('carries every README of a folder that its README links to', () => {
-		const linked = [...readFileSync(join(installed, 'README.md'), 'utf8').matchAll(/\]\((\w+\/README\.md)\)/g)].map((found) => found[1]);
-		expect(new Set(linked)).toEqual(new Set(['check/README.md', 'styles/README.md', 'testing/README.md', 'tokens/README.md']));
+	it('carries every file that its README links to', () => {
+		const linked = [...readFileSync(join(installed, 'README.md'), 'utf8').matchAll(/\]\((?!https?:)([^)#]+)\)/g)].map((found) => found[1]);
+		expect(new Set(linked)).toEqual(new Set(['CHANGELOG.md', 'LICENSE', 'check/README.md', 'styles/README.md', 'testing/README.md', 'tokens/README.md']));
 		expect(linked.filter((path) => !existsSync(join(installed, path)))).toEqual([]);
 	});
 
@@ -83,6 +83,7 @@ describe('a product that installs Telar by its tag', () => {
 			.sort();
 		const published = files.filter((file) => !['package.json', 'README.md', 'LICENSE'].includes(file));
 		expect(published.filter((file) => !file.startsWith('dist/svelte/'))).toEqual([
+			'CHANGELOG.md',
 			'check/README.md',
 			'check/names.js',
 			'check/props.js',
