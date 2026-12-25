@@ -57,7 +57,7 @@ Un detalle ancho, sin pie:
 </Dialog>
 ```
 
-Para no perder lo escrito, `beforeclose` lo deja abierto. Lo que cierra el producto con `open` no pasa por él:
+Para no perder lo escrito, `beforeclose` lo deja abierto. Lo que cierra el producto con `open` no pasa por él. Si abre una pregunta, escríbela dentro de la tarea o después de ella: escrita antes, queda debajo:
 
 ```svelte
 <Dialog bind:open label="Editar elemento" beforeclose={() => !changed}>…</Dialog>
