@@ -486,9 +486,9 @@ describe('The README of tests/playground says each component page of the manual 
 	});
 
 	it('says there are also pages the canvas does not draw, listed apart', () => {
-		expect(text).toContain('Además hay veintidós páginas que el canvas no dibuja aparte, Command palette, Copy button, Field, DatePicker, TimePicker, RangeField, Autocomplete, Figures, Badges, QR code, Menus, Dialog, Tab screen, Steps, Tabs, Progress, Meter, Pagination, Breadcrumbs, Choice, Checkbox y Switch (`offCanvas`, en el mismo archivo)');
+		expect(text).toContain('Además hay veintitrés páginas que el canvas no dibuja aparte, Command palette, Copy button, Field, DatePicker, TimePicker, RangeField, Autocomplete, Figures, Badges, QR code, Menus, Dialog, Side panel, Tab screen, Steps, Tabs, Progress, Meter, Pagination, Breadcrumbs, Choice, Checkbox y Switch (`offCanvas`, en el mismo archivo)');
 		expect(text).not.toContain('sumar un tablero al canvas es sumarlo ahí');
-		expect(offCanvas.map((one) => one.board)).toEqual(['Command palette', 'Copy button', 'Field', 'DatePicker', 'TimePicker', 'RangeField', 'Autocomplete', 'Figures', 'Badges', 'QR code', 'Menus', 'Dialog', 'Tab screen', 'Steps', 'Tabs', 'Progress', 'Meter', 'Pagination', 'Breadcrumbs', 'Choice', 'Checkbox', 'Switch']);
+		expect(offCanvas.map((one) => one.board)).toEqual(['Command palette', 'Copy button', 'Field', 'DatePicker', 'TimePicker', 'RangeField', 'Autocomplete', 'Figures', 'Badges', 'QR code', 'Menus', 'Dialog', 'Side panel', 'Tab screen', 'Steps', 'Tabs', 'Progress', 'Meter', 'Pagination', 'Breadcrumbs', 'Choice', 'Checkbox', 'Switch']);
 	});
 
 	it('says each example has its code block, with the Svelte of its file and the HTML from what it draws', () => {

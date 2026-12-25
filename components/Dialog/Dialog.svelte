@@ -1,9 +1,10 @@
 <script lang="ts">
 	import '../shared/hold.js';
-	import { untrack, type Snippet } from 'svelte';
+	import type { Snippet } from 'svelte';
 	import Layer from '../Layer/Layer.svelte';
 	import { deprecated } from '../shared/deprecated';
-	import { focusable } from '../shared/focusable';
+	import { reach } from '../shared/reach.svelte';
+	import { keepPlace } from './keep-place';
 
 	interface Props {
 		open?: boolean;
@@ -15,11 +16,11 @@
 		width?: number;
 		/** Before Escape or a tap out of it closes it, with which of the two it was; `false` keeps it open. It does not hear what the product closes. */
 		beforeclose?: (by: 'escape' | 'veil') => boolean | void;
-		/** Over the content, always in sight. */
+		/** Over the content, in sight while it scrolls; in a low window it scrolls too. */
 		header?: Snippet;
-		/** What scrolls when it does not fit in the window. */
+		/** What scrolls when it does not fit in the window; in a low window, the whole dialog. */
 		children?: Snippet;
-		/** Under the content, always in sight. */
+		/** Under the content, in sight while it scrolls; in a low window it scrolls too. */
 		footer?: Snippet;
 		/** What a question asks. */
 		title?: string;
@@ -74,7 +75,7 @@
 	let plain = $state<HTMLElement>();
 	let answer = $state<HTMLButtonElement>();
 	let scripted = $state(false);
-	let scrolls = $state(false);
+	const content = reach();
 
 	// With script the popover only hears the button that asks and carries the answer that sends: its place is taken by the layer,
 	// with its veil, its focus and its motion. Inert, so Tab does not count its hidden buttons in the sheet around it.
@@ -87,35 +88,6 @@
 		}
 		scripted = true;
 	});
-
-	// A content that scrolls with nothing in it to reach is a stop itself, or the keyboard could not read the rest of it. Who is
-	// reading it keeps the focus: it stops being one when the focus leaves.
-	function reach(body: HTMLElement) {
-		if (typeof ResizeObserver === 'undefined') return;
-		const measure = () => {
-			const over = body.scrollHeight > body.clientHeight || body.scrollWidth > body.clientWidth;
-			scrolls = (over && focusable(body).length === 0) || (untrack(() => scrolls) && document.activeElement === body);
-		};
-		const sizes = new ResizeObserver(measure);
-		const watch = () => {
-			sizes.disconnect();
-			for (const one of [body, ...body.children]) sizes.observe(one);
-		};
-		const changes = new MutationObserver(() => {
-			watch();
-			measure();
-		});
-		watch();
-		measure();
-		changes.observe(body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'inert', 'tabindex', 'aria-hidden', 'type', 'href', 'class', 'style', 'open'] });
-		const left = () => queueMicrotask(measure);
-		body.addEventListener('blur', left);
-		return () => {
-			sizes.disconnect();
-			changes.disconnect();
-			body.removeEventListener('blur', left);
-		};
-	}
 
 	function ask(event: ToggleEvent) {
 		if (event.newState !== 'open') return;
@@ -154,11 +126,12 @@
 		<div
 			id="{uid}-content"
 			class="t-dialog-body"
-			role={scrolls ? 'group' : undefined}
-			aria-labelledby={scrolls ? `${uid}-panel` : undefined}
-			tabindex={scrolls ? 0 : undefined}
-			data-scrolls={scrolls ? '' : undefined}
-			{@attach reach}
+			role={content.scrolls ? 'group' : undefined}
+			aria-labelledby={content.scrolls ? `${uid}-panel` : undefined}
+			tabindex={content.scrolls ? 0 : undefined}
+			data-scrolls={content.scrolls ? '' : undefined}
+			{@attach content.attach}
+			{@attach keepPlace}
 		>
 			{@render children()}
 		</div>

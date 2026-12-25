@@ -36,6 +36,27 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('keeps an answer that does not fit in its row inside, whole in two lines', async () => {
+			const page = await openFixture('SidePanelFixture', { theme, width: 1440, height: 900, props: { view: 'dialog', labels: 'over' } });
+			try {
+				const row = await page.rect('.t-sidepanel-acts');
+				const [long, short] = [await page.rect('.t-sidepanel-acts > .t-btn:first-child'), await page.rect('.t-sidepanel-acts > .t-btn:last-child')];
+				expect(long.left).toBeGreaterThanOrEqual(row.left);
+				expect(long.right).toBeLessThanOrEqual(row.right);
+				const lines = await page.raw.locator('.t-sidepanel-acts > .t-btn:first-child').evaluate((one) => {
+					const text = document.createRange();
+					text.selectNodeContents(one);
+					return new Set([...text.getClientRects()].map((line) => Math.round(line.top))).size;
+				});
+				expect(lines).toBe(2);
+				// The one that fits is still as wide as its text, at the right
+				expect(short.width).toBeLessThan(200);
+				expect(Math.round(short.right)).toBe(Math.round(row.right));
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('leaves the navigation as it was: the dialog does not take the place of a panel', async () => {
 			const page = await openFixture('SidePanelFixture', { theme, width: 1440, height: 900, props: { view: 'dialog' } });
 			try {
