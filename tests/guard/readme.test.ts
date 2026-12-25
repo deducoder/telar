@@ -1,9 +1,10 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { componentSources, components as componentsOf } from './components';
-import { readmes } from './readmes';
+import { brokenLinks, missingPaths, readmes } from './readmes';
+import { scratchDir } from './scratch';
 import { INLINE_PIECES } from '../playground/inline';
 import { offCanvas } from '../playground/manual/components';
 
@@ -66,6 +67,30 @@ describe('README presents Telar by its origin', () => {
 		const origin = section(readme, 'Origin');
 		for (const paragraph of ['Un telar empieza con hilos tensos que no se mueven: la urdimbre. En la tela terminada casi no se ven, pero sostienen todo lo que se teje encima.', 'Telar hace ese trabajo en nuestras pantallas. Pone debajo los mismos colores, las mismas letras y las mismas piezas, siempre en su lugar, para que cada app teja encima lo suyo sin empezar de cero.', 'Así, quien abre una pantalla por primera vez ya sabe dónde mirar y qué tocar. Esa es la idea: que se sienta tranquilo, ordenado y de confianza, también para quien casi no usa el teléfono. Por eso Telar prefiere lo que la gente ya conoce a lo que sorprende, y lo claro al adorno.']) expect(origin).toContain(paragraph);
 		expect(readme).not.toMatch(/San Cristóbal|comunidades/);
+	});
+});
+
+describe('README is the short page of the repository', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('has only what Telar is, its name, how it is installed, used and upgraded, where a component is read and who may contribute', () => {
+		expect([...readme.matchAll(/^#{2,} (.+)$/gm)].map((found) => found[1])).toEqual(['What it is', 'Origin', 'Install', 'Use', 'Upgrade', 'Components', 'Contributing']);
+	});
+
+	it('shows a component inside an element with the class telar, imported by its public path', () => {
+		expect(section(readme, 'Use')).toMatch(/import Button from "telar\/components\/Button\.svelte";[\s\S]*class="telar"[\s\S]*<Button>/);
+	});
+
+	it('says how to upgrade: read the changelog, install the new tag and run telar-check', () => {
+		const upgrade = section(readme, 'Upgrade');
+		const steps = ['(CHANGELOG.md)', 'telar.git#vX.Y.Z', 'npx telar-check src tests'].map((step) => upgrade.indexOf(step));
+		expect(steps).not.toContain(-1);
+		expect(steps).toEqual([...steps].sort((a, b) => a - b));
+	});
+
+	it('says Telar takes no code contributions for now, and the repository has no CONTRIBUTING.md', () => {
+		expect(section(readme, 'Contributing')).toContain('Por ahora Telar no recibe contribuciones de código.');
+		expect(existsSync(join(root, 'CONTRIBUTING.md'))).toBe(false);
 	});
 });
 
@@ -156,6 +181,30 @@ describe('Each README names the files of the package where they are', () => {
 		const paths = [...readme.matchAll(/node_modules\/telar\/([\w./-]+\w)/g)].map((found) => found[1]);
 		expect(paths.length).toBeGreaterThanOrEqual(2);
 		expect(paths.filter((path) => !existsSync(join(root, path)))).toEqual([]);
+	});
+});
+
+describe('Each README names only what the repository has', () => {
+	it('points its links to a file and a heading that exist', () => {
+		const paths = [...readmes(root), ...componentsOf(root).map(({ name }) => `components/${name}/README.md`)];
+		expect(brokenLinks(root, paths)).toEqual([]);
+	});
+
+	it('names a path of the repository only when it is there', () => {
+		expect(missingPaths(root, readmes(root))).toEqual([]);
+	});
+
+	it('names the link and the path that lead nowhere', () => {
+		const dir = scratchDir('readmes');
+		try {
+			mkdirSync(join(dir, 'check'));
+			writeFileSync(join(dir, 'check/README.md'), '## One heading\n');
+			writeFileSync(join(dir, 'README.md'), '[a](check/README.md#one-heading) [b](check/README.md#other) [c](gone.md) [d](https://github.com/deducoder/telar/blob/develop/gone.md) [e](https://example.com/gone.md)\n`check/README.md` `check/gone.js` `check/<Nombre>.js` `telar/check/gone.js` `npm test`\n');
+			expect(brokenLinks(dir, ['README.md'])).toEqual(['README.md: check/README.md#other', 'README.md: gone.md', 'README.md: https://github.com/deducoder/telar/blob/develop/gone.md']);
+			expect(missingPaths(dir, ['README.md'])).toEqual(['README.md: check/gone.js']);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
 	});
 });
 
