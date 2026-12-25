@@ -72,6 +72,20 @@ for (const theme of behaviorThemes) {
 			}
 		}, 90000);
 
+		it('puts the focus in the first action of the options of a page on a phone', async () => {
+			const page = await openManual('components/navigation', { width: 390, height: 844, touch: true, theme });
+			try {
+				const demo = page.raw.locator('[data-demo="header-open"]');
+				await demo.scrollIntoViewIfNeeded();
+				await demo.getByRole('button', { name: 'Más opciones de solicitudes' }).click();
+				await demo.locator('.t-sheet').waitFor({ state: 'visible' });
+				await page.raw.waitForTimeout(500);
+				expect(await page.raw.evaluate(() => document.activeElement?.textContent?.trim())).toBe('Pausar solicitudes');
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+
 		it('enables the check of the sheet that saves nothing yet once its name changes', async () => {
 			const page = await openManual('components/sheets', { width: 390, height: 844, touch: true, theme });
 			try {

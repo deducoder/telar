@@ -11,7 +11,7 @@ const rules = blocks.flatMap((block) => (block.type === 'rules' ? block.items : 
 const rows = blocks.flatMap((block) => (block.type === 'table' ? block.rows : []));
 /** Everything the page says: its paragraphs, its rules and its rows, one by one. */
 const said = [...blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])), ...rules, ...rows.map((row) => row.join(' | '))];
-/** The heads of the sheets an example draws by hand (an action sheet is not a sheet). */
+/** The heads of the sheets an example draws by hand. */
 const heads = (code: string) => (/class="t-sheet[ "]/.test(code) ? [...code.matchAll(/<div class="t-sheet-head">([\s\S]*?)\n\t<\/div>/g)].map((one) => one[1]) : []);
 
 describe('the Sheets page of the manual documents the sheet as it behaves', () => {

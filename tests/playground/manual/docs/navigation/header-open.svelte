@@ -34,8 +34,8 @@
 {#if !wide.current}
 	<Sheet bind:open title="Solicitudes" closeLabel="Cerrar">
 		<div class="t-stack">
-			{#each actions as action (action.value)}
-				<div class="t-row t-row--open"><button type="button" class="t-row-open" onclick={() => (open = false)}>{action.label}</button></div>
+			{#each actions as action, i (action.value)}
+				<div class="t-row t-row--open"><button type="button" class="t-row-open" data-initial={i === 0 ? '' : undefined} onclick={() => (open = false)}>{action.label}</button></div>
 			{/each}
 		</div>
 	</Sheet>
