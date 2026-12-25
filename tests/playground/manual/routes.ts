@@ -23,6 +23,10 @@ export const renamedSections: Record<string, Record<string, string>> = {
 		'#how-many': 'foundations/screens-and-order#how-many-buttons',
 		'#create-in-the-header': 'foundations/screens-and-order#create-in-the-header'
 	},
+	'components/locked-row': {
+		'#locked-screen': 'foundations/screens-and-order#locked-row-in-a-screen',
+		'#in-settings': 'foundations/screens-and-order#locked-row-in-a-screen'
+	},
 	'components/sheets': {
 		'#a-row-opens-a-sheet': 'foundations/screens-and-order#a-row-opens-a-sheet',
 		'#4-options-live-in-the-row': 'foundations/screens-and-order#options-live-in-the-row',

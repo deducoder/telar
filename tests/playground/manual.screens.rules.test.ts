@@ -75,6 +75,10 @@ const rules: Record<string, Record<string, [idea: string, says: string][]>> = {
 			['Una sola primaria.', 'Su botón es la única primaria de la pantalla: crear en la cabecera va como botón de ícono.'],
 			['En un teléfono bajo.', 'Se compacta: sin ícono y con menos aire, con el mensaje y el botón a la vista. Donde no cabe centrado, se va el ícono antes que el botón: nunca el botón tapado por la barra.']
 		],
+		locked: [
+			['En su pestaña.', 'La pestaña existe; arriba va la fila y abajo, el estado vacío de la pantalla.'],
+			['En los ajustes.', 'La misma fila va debajo del grupo del plan, como la acción de esa sección.']
+		],
 		settings: [
 			['Una hoja por lugar.', 'se abre con un botón de icono (tune) a la derecha del título de la pantalla de pestaña, del mismo tipo que cerrar y regresar, siempre en ese lugar'],
 			['La hoja de siempre.', 'expandida si no cabe, cerrar a la izquierda, "Ajustes de …" con el lugar como subtítulo, secciones con su nombre afuera y Guardar en la cabecera.'],

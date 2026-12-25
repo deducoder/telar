@@ -110,6 +110,14 @@
 		</ul>
 	</section>
 
+	<section data-section="locked">
+		<h2>Locked row in a screen</h2>
+		<ul class="rules">
+			<li><b>En su pestaña.</b> La pestaña existe; arriba va la fila y abajo, el estado vacío de la pantalla.</li>
+			<li><b>En los ajustes.</b> La misma fila va debajo del grupo del plan, como la acción de esa sección.</li>
+		</ul>
+	</section>
+
 	<section data-section="settings">
 		<h2>Settings</h2>
 		<ul class="rules">
