@@ -24,20 +24,11 @@ const framed: Record<string, { title: string; rules: Record<string, string[]> }>
 			labels: ['Si hay texto, no hay etiqueta', 'Un nombre por acción', 'Al tocar, actúa', 'Cumple WCAG 1.4.13'],
 			rules: ['Elementos reales', 'Nombre en cada icono', 'Nunca solo por color', 'Deshabilitado sin opacidad', 'El error, junto al campo', 'Idiomas y texto completo', '320 y 200 %']
 		}
-	},
-	'screens-and-order': {
-		title: 'Screens and order',
-		rules: {
-			kinds: ['¿Regresas o vuelves?', 'Una fila abre una hoja', 'La dirección no decide', 'Cambiar de pestaña', 'Una tarea encima', 'Un paso más adentro'],
-			notices: ['Según su alcance', 'Los controles no se mueven', 'El aviso no repite', 'Un aviso nunca flota', 'Un tema, un lugar'],
-			order: ['Order by work', 'Group by object', 'Declared order', 'Tabs', 'What configures a place'],
-			settings: ['Donde cambia algo', 'Un solo renglón', 'Listas como sección', 'Solo switches, sin Guardar']
-		}
 	}
 };
 
 /** The pages of written rules, with their title: `manual.screens.rules.test.ts` reads what each one says. */
-const written: Record<string, string> = { 'screen-flows': 'Screen flows', 'desktop-screens': 'Desktop screens' };
+const written: Record<string, string> = { 'screens-and-order': 'Screens and order', 'screen-flows': 'Screen flows', 'desktop-screens': 'Desktop screens' };
 
 describe('a page of written rules', () => {
 	for (const [path, title] of Object.entries(written)) {
@@ -64,7 +55,7 @@ describe('a page of written rules', () => {
 	}
 });
 
-describe('the frame of the screen and accessibility pages (TELAR-281)', () => {
+describe('the frame of the accessibility page (TELAR-281)', () => {
 	for (const [path, expected] of Object.entries(framed)) {
 		it(`${path} has its crumb, its title and its sections in "En esta página"`, async () => {
 			const page = await read(path, 'light', 1440);
@@ -151,46 +142,20 @@ describe('the minimums and the labels of Accessibility (TELAR-281)', () => {
 });
 
 describe('the kinds of surface and the order of Screens and order (TELAR-281)', () => {
-	for (const mode of ['light', 'dark'] as Mode[]) {
-		it(`shows a page, a sheet, a section and a dialog on a block each, with its drawing in the colors of the theme (${mode})`, async () => {
-			const page = await read('screens-and-order', mode);
-			try {
-				const found = await blocks(page, 'article[data-kind]');
-				expect(found.map((one) => one.title)).toEqual(['Page', 'Sheet', 'Section', 'Dialog']);
-				for (const one of found) expect(one.text.length, one.title).toBeGreaterThan(60);
-				// The main action of each drawing is painted in the accent of the theme the page is open in
-				const actions = await page.raw.$$eval('article[data-kind] svg .action', (nodes) =>
-					nodes.map((node) => {
-						const probe = document.createElement('i');
-						probe.style.color = 'var(--accent)';
-						node.closest('article')!.append(probe);
-						const accent = getComputedStyle(probe).color;
-						probe.remove();
-						return getComputedStyle(node).fill === accent;
-					})
-				);
-				expect(actions).toEqual([true, true, true, true]);
-			} finally {
-				await page.close();
-			}
-		}, 60000);
-	}
-
 	it('defines each piece for the person who uses the app and what each of the three movements means (TELAR-459)', async () => {
 		const page = await read('screens-and-order');
 		try {
-			const kinds = Object.fromEntries((await blocks(page, 'article[data-kind]')).map((one) => [one.title, one.text]));
-			expect(kinds.Page).toContain('Un lugar principal de la app');
-			expect(kinds.Page).toContain('desde la barra de pestañas en el teléfono o desde la navegación lateral en la computadora');
-			expect(kinds.Sheet).toContain('Una tarea sobre el lugar donde estás');
-			expect(kinds.Sheet).toContain('el lugar se sigue viendo detrás y, al cerrarla, sigues donde estabas');
-			expect(kinds.Section).toContain('Un paso dentro de la tarea de una hoja');
-			expect(kinds.Dialog).toContain('Una pregunta que detiene todo');
-			const rules = Object.fromEntries((await blocks(page, 'section[data-section="kinds"] ol.rules > li')).map((one) => [one.title, one.text]));
-			expect(rules['Una fila abre una hoja']).toContain('Una fila nunca abre una página: abre una hoja');
-			expect(rules['Cambiar de pestaña']).toContain('un paso corto de lado');
-			expect(rules['Una tarea encima']).toContain('sube desde abajo');
-			expect(rules['Un paso más adentro']).toContain('desliza desde la derecha');
+			const rules = Object.fromEntries(await page.raw.$$eval('section[data-section="kinds"] ul.rules > li', (nodes) => nodes.map((node) => [node.querySelector('b')!.textContent!, node.textContent!.replace(/\s+/g, ' ')])));
+			expect(rules['Página.']).toContain('Un lugar principal de la app');
+			expect(rules['Página.']).toContain('desde la barra de pestañas en el teléfono o desde la navegación lateral en la computadora');
+			expect(rules['Hoja.']).toContain('Una tarea sobre el lugar donde estás');
+			expect(rules['Hoja.']).toContain('el lugar se sigue viendo detrás y, al cerrarla, sigues donde estabas');
+			expect(rules['Sección.']).toContain('Un paso dentro de la tarea de una hoja');
+			expect(rules['Diálogo.']).toContain('Una pregunta que detiene todo');
+			expect(rules['Una fila abre una hoja.']).toContain('Una fila nunca abre una página: abre una hoja');
+			expect(rules['Cambiar de pestaña.']).toContain('un paso corto de lado');
+			expect(rules['Una tarea encima.']).toContain('sube desde abajo');
+			expect(rules['Un paso más adentro.']).toContain('pasa dentro de la misma hoja, que no se mueve');
 			// The rule of three levels that made a page of a deep sheet no longer stands
 			expect(await textOf(page, 'section[data-section="kinds"]')).not.toContain('ya es pantalla');
 			expect(await page.raw.textContent('section[data-section="kinds"] > h2')).toBe('Page, sheet, section or dialog');
@@ -207,7 +172,7 @@ describe('the kinds of surface and the order of Screens and order (TELAR-281)', 
 			expect(text).not.toContain('El aviso va debajo de los controles, encima del contenido');
 			expect(await textOf(page, 'section[data-section="notices"]')).toContain('un aviso lo dice y lleva la acción que va al lugar donde se cambia');
 			expect(await textOf(page, 'section[data-section="notices"]')).toContain('Los avisos que aparecen y desaparecen van debajo de esos controles, nunca encima');
-			expect(await textOf(page, 'section[data-section="settings"] > h2 + p')).toContain('se abre con un botón de icono (tune) a la derecha del título de la pantalla de pestaña, del mismo tipo que cerrar y regresar, siempre en ese lugar (Navigation, Header).');
+			expect(await textOf(page, 'section[data-section="settings"] > h2 + ul > li:first-child')).toContain('se abre con un botón de icono (tune) a la derecha del título de la pantalla de pestaña, del mismo tipo que cerrar y regresar, siempre en ese lugar (Navigation, Header).');
 			expect(text.match(/\(tune\)/g)).toHaveLength(1);
 			expect(await links(page)).toEqual(['foundations/screen-flows']);
 		} finally {

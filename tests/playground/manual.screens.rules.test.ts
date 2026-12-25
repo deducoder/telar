@@ -7,6 +7,42 @@ import { describe, expect, it } from 'vitest';
  * every one of them, once, and says them in words: it draws no example.
  */
 const rules: Record<string, Record<string, [idea: string, says: string][]>> = {
+	'foundations/screens-and-order': {
+		kinds: [
+			['Página.', 'Se llega a él desde la barra de pestañas en el teléfono o desde la navegación lateral en la computadora. A él se vuelve y lo que guarda sigue ahí.'],
+			['Hoja.', 'el lugar se sigue viendo detrás y, al cerrarla, sigues donde estabas. Una sola acción principal; nunca otra hoja encima. Es del teléfono: en tableta y computadora, el producto elige un diálogo o un panel lateral.'],
+			['Sección.', 'Ocupa la misma hoja y su flecha regresa al paso anterior, sin cerrar la tarea.'],
+			['Diálogo.', 'Una pregunta que detiene todo y hay que contestar antes de seguir, como confirmar algo que no se deshace. En tableta y computadora, también una tarea corta con campos.'],
+			['¿Regresas o vuelves?', 'Si al terminar regresas a donde estabas, es hoja. Si es un lugar principal al que se vuelve, es página.'],
+			['Una fila abre una hoja.', 'Una fila nunca abre una página: abre una hoja. Lo que sigue dentro de ella son secciones, hasta tres niveles debajo de la hoja, con una confirmación encima si hace falta'],
+			['La dirección no decide.', 'para el botón de atrás y para compartir, y abrirse desde varios lugares sin dejar de ser hoja.'],
+			['Cambiar de pestaña.', 'es un paso corto de lado: vas a otro lugar del mismo nivel, y la barra se queda donde está.'],
+			['Una tarea encima.', 'sube desde abajo: la hoja llega sobre el lugar, que se sigue viendo detrás, y al cerrarla baja por donde llegó.'],
+			['Un paso más adentro.', 'pasa dentro de la misma hoja, que no se mueve: primero sale lo que había y después entra lo nuevo, con un tramo corto desde la derecha; al regresar, al revés.']
+		],
+		notices: [
+			['Según su alcance.', 'Lo que afecta a toda la pantalla va arriba del contenido; lo de una sección, al inicio de esa sección.'],
+			['Los controles no se mueven.', 'va siempre bajo el título. Los avisos que aparecen y desaparecen van debajo de esos controles, nunca encima, para no empujarlos.'],
+			['El aviso no repite.', 'un aviso lo dice y lleva la acción que va al lugar donde se cambia (Notice con acción, 07 Feedback); el control vive en la hoja de ajustes, no al lado del aviso.'],
+			['Un aviso nunca flota.', 'solo cuenta el resultado de algo que hiciste; lo que cambia lo que ves (un total, un precio) es aviso, porque hay que poder releerlo.'],
+			['Un tema, un lugar.', 'vive siempre en el mismo lugar y con la misma forma, sin importar su estado.']
+		],
+		order: [
+			['Orden por trabajo.', 'Primero lo que espera una acción ahora, luego lo que se usa seguido, luego la configuración y, al final y plegado, lo que se consulta poco (04c Disclosure). Lo destructivo vive en el menú.'],
+			['Agrupar por objeto.', 'El título de la sección nombra el objeto. Más de siete, se parte o es su propia pantalla.'],
+			['Un orden declarado.', 'tiempo, alfabético o el que eligió quien la administra. Nunca como salga.'],
+			['Las pestañas.', 'lleva a los 3 a 5 lugares que se visitan cada semana'],
+			['Lo que configura un lugar.', 'Si una pestaña solo configura a otra, es una pantalla bajo esa otra, con su entrada donde se usa.']
+		],
+		settings: [
+			['Una hoja por lugar.', 'se abre con un botón de icono (tune) a la derecha del título de la pantalla de pestaña, del mismo tipo que cerrar y regresar, siempre en ese lugar'],
+			['La hoja de siempre.', 'expandida si no cabe, cerrar a la izquierda, "Ajustes de …" con el lugar como subtítulo, secciones con su nombre afuera y Guardar en la cabecera.'],
+			['Donde cambia algo.', 'no en la pantalla ni en los ajustes generales. Los ajustes generales guardan solo lo que toca a todo el producto. Ningún ajuste está en dos lugares.'],
+			['Un solo renglón.', 'texto a 16 del borde, 12 arriba y abajo, 16 px.'],
+			['Listas como sección.', 'abre como sección de la hoja (Sheets, Section), nunca como otra hoja.'],
+			['Solo switches, sin Guardar.', 'la hoja cierra con X y una línea de ayuda lo dice ("Los cambios se aplican al tocar."). Si la hoja mezcla switches y campos, los switches siguen aplicando al tocar y Guardar guarda solo los campos']
+		]
+	},
 	'foundations/screen-flows': {
 		zones: [
 			['Arriba.', 'A 8 de la orilla: regresar a la izquierda si hay a dónde y ayuda a la derecha.'],
