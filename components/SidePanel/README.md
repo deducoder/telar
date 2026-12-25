@@ -62,6 +62,7 @@ Mientras el panel está abierto la `SideNav` se pliega, aunque la persona puede 
 - `Layer`: la capa del diálogo de vista
 - `Dialog`: la confirmación
 - `Sheet`: el detalle por debajo de 1024
+- `shared/deprecated`: avisa en desarrollo que la forma fija se quita
 - `shared/reach`: si el contenido que se desplaza no tiene nada que se alcance con el teclado, se alcanza él
 - `shared/desktop-state`: el estado de escritorio que comparten `SideNav` y `SidePanel`
 
@@ -70,7 +71,7 @@ Mientras el panel está abierto la `SideNav` se pliega, aunque la persona puede 
 | Archivo | Qué prueba |
 |---|---|
 | `tests/SidePanel.confirm.svelte.test.ts` | que haya un solo diálogo a la vez (jsdom) |
-| `tests/SidePanel.svelte.test.ts` | el panel, la hoja y las opciones (jsdom) |
+| `tests/SidePanel.svelte.test.ts` | el panel, la hoja y las opciones, y el aviso de que la forma fija se quita (jsdom) |
 | `tests/SidePanel.view.svelte.test.ts` | el cambio de modo de vista (jsdom) |
 | `tests/SidePanel.zones.svelte.test.ts` | el panel con zonas: solo lo que puso el producto y ningún botón propio, el mismo panel a cualquier ancho, y que `open` lo abre y lo cierra (jsdom) |
 | `tests/SidePanel.zones.browser.test.ts` | el panel con zonas: cada una en su lugar, sin cabecera o sin pie, con un contenido más alto que él, cómo lo anuncia un lector de pantalla, bajo 1024, el ancho que elige el producto, y el contenido que se alcanza con Tab cuando no tiene nada que enfocar |

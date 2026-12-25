@@ -5,6 +5,7 @@
 	import Layer from '../Layer/Layer.svelte';
 	import Dialog from '../Dialog/Dialog.svelte';
 	import Sheet from '../Sheet/Sheet.svelte';
+	import { deprecated } from '../shared/deprecated';
 	import { reach } from '../shared/reach.svelte';
 	import { desk } from '../shared/desktop-state.svelte';
 
@@ -101,6 +102,10 @@
 	// With zones it is the panel at any width: the product chooses what it draws in a narrower window.
 	const zones = $derived(!!header || title === undefined);
 	const content = reach();
+
+	$effect(() => {
+		if (!zones) deprecated({ component: 'SidePanel', name: 'title', replacement: ['header', 'children', 'footer'], removedIn: '0.16.0' });
+	});
 
 	// Below 1024 the sheet has no options button: a product that still passes `onoptions` hears it once while developing.
 	let warned = false;

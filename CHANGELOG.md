@@ -465,6 +465,21 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Dialog.formaction`: usa un botón con `formaction` y el `form` de tu formulario; sin JavaScript, un popover con la clase `t-dialog`; se quita en v0.16.0.
 - `Dialog.formmethod`: usa el `formmethod` de tu botón; se quita en v0.16.0.
 - `Dialog.internalQuestion`: no es API pública; se va con la forma de pregunta; se quita en v0.16.0.
+- `SidePanel.title`: usa `header`, `children` y `footer`, y arma el detalle en las tres zonas; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo. Con él se va toda la forma fija, los nombres que siguen, y también su hoja y su diálogo: el panel es de la computadora, y en tableta y teléfono el producto usa `Dialog` o `Sheet`. `telar-check` señala `title`.
+- `SidePanel.time`: usa `header`; se quita en v0.16.0.
+- `SidePanel.optionsLabel`: usa `header`, con tu botón de opciones; se quita en v0.16.0.
+- `SidePanel.viewLabel`: usa un `Dialog` con `width` para un detalle ancho; se quita en v0.16.0.
+- `SidePanel.panelLabel`: usa un `Dialog` con `width` para un detalle ancho; se quita en v0.16.0.
+- `SidePanel.closeLabel`: usa `header`, con tu botón de cerrar; se quita en v0.16.0.
+- `SidePanel.status`: usa `header`, o escríbelo en `children`; se quita en v0.16.0.
+- `SidePanel.actions`: usa `footer`, con tus botones en un `t-decide`; se quita en v0.16.0.
+- `SidePanel.busy`: no cierres el panel mientras tu acción corre: ya solo lo cierra el producto; se quita en v0.16.0.
+- `SidePanel.view`: usa un `Dialog` con `width` para un detalle ancho; se quita en v0.16.0.
+- `SidePanel.viewKey`: guarda la elección en el producto, si la ofreces; se quita en v0.16.0.
+- `SidePanel.confirmation`: usa un `Dialog` con `role="alertdialog"`; se quita en v0.16.0.
+- `SidePanel.onoptions`: usa el `onclick` de tu botón; se quita en v0.16.0.
+- `SidePanel.onview`: usa el `onclick` de tu botón; se quita en v0.16.0.
+- `SidePanel.onclose`: usa el `onclick` de tu botón; se quita en v0.16.0.
 
 ## v0.14.0
 
