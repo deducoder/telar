@@ -2,6 +2,7 @@
 	import '../shared/hold.js';
 	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
+	import { escapes, opens } from '../shared/over-layer';
 	import { boxesOf, outOf, raise, scaleOf, settle, wholeIn } from '../shared/top-layer';
 
 	interface Props extends Omit<HTMLButtonAttributes, 'class' | 'children' | 'aria-label'> {
@@ -87,10 +88,20 @@
 	}
 
 	$effect(() => {
-		if (!open) return;
-		const onkey = (event: KeyboardEvent) => event.key === 'Escape' && hide();
+		if (!open || !button) return;
+		const piece = button;
+		// The layer that holds it hears the same key, before or after: it closes only the tooltip
+		const onkey = (event: KeyboardEvent) => {
+			if (event.key !== 'Escape') return;
+			escapes(event, piece);
+			hide();
+		};
+		const closed = opens({ piece, close: hide, pressed: false });
 		document.addEventListener('keydown', onkey);
-		return () => document.removeEventListener('keydown', onkey);
+		return () => {
+			closed();
+			document.removeEventListener('keydown', onkey);
+		};
 	});
 
 	// Over its box, it does not move with its button: it is looked at in every frame while it is open, and goes when its button does. One

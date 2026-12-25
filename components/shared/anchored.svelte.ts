@@ -1,5 +1,6 @@
 import { flushSync, tick } from 'svelte';
 import { around, floor, opensUp } from './floor';
+import { opens } from './over-layer';
 import { boxesOf, clips, outOf, raise, scaleOf, settle, wholeIn } from './top-layer';
 
 // The margin of the screen a panel never crosses, and how far it sits from what opens it
@@ -282,6 +283,11 @@ export function anchored(piece: Piece) {
 			shown = true;
 		});
 		return () => cancelAnimationFrame(frame);
+	});
+
+	// The layer that holds it closes it before itself
+	$effect(() => {
+		if (piece.open && piece.wrap) return opens({ piece: piece.wrap, close, pressed: true });
 	});
 
 	$effect(() => {

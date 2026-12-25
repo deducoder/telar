@@ -4,6 +4,8 @@ Base de las capas sobre la página: las apila, atrapa el foco, cierra con Escape
 
 Mientras hay una capa abierta, la página de atrás queda quieta: el `body` se fija donde estaba (`position: fixed` con `top` y `left` en menos lo desplazado), así Safari del iPhone tampoco la mueve con el teclado abierto. Al cerrar la última capa, la página vuelve al mismo lugar, o al ancla a la que la llevó un enlace de la capa, como un atajo de la paleta. Mientras tanto `scrollY` y `scrollX` valen 0: lo que mida dónde está la página lee el `body`.
 
+Lo que está encima se cierra primero y solo: con un `Menu` o el panel de un `DatePicker`, un `TimePicker` o un `Autocomplete` abierto dentro de la capa, tocar el velo o Escape lo cierra, y el siguiente cierra la capa. Con un `Tooltip` a la vista, lo mismo con Escape. Mientras solo se cierra lo de encima, `beforeclose` no se llama.
+
 Un arrastre de un dedo solo mueve lo que se desplaza dentro de una capa abierta (`aria-modal`, o un `role="dialog"` del producto) en esa dirección. En el velo, en una cabecera o en una lista que ya llegó a su fin, se cancela. El eje sale del primer paso, así que una fila que se desliza de lado sigue deslizándose arriba de su hoja, también en una página de derecha a izquierda. De lado sobre un campo el dedo mueve su cursor, su selección o el control de un rango. Un pellizco no se toca, y el dedo que queda al terminar se lee desde donde está.
 
 ## Import
@@ -55,6 +57,7 @@ Una capa que el producto escribe por su cuenta se queda donde se escribió: sus 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/motion`: lee las duraciones y los tokens de movimiento
 - `shared/focusable`: lo que se alcanza con el teclado dentro de la capa
+- `shared/over-layer`: dice qué está abierto dentro de la capa, para que se cierre primero y solo
 
 ## Tests
 
@@ -66,3 +69,4 @@ Una capa que el producto escribe por su cuenta se queda donde se escribió: sus 
 | `tests/Layer.motion.browser.test.ts` | el movimiento de cada tipo de capa y la preferencia de menos movimiento |
 | `tests/Layer.mount.browser.test.ts` | las capas que ya están abiertas al montar la página; las escritas una dentro de otra, con la más honda arriba, con el foco y la primera que responde a Escape, y el foco pasa a la de abajo al cerrarla |
 | `tests/Layer.nested.browser.test.ts` | una capa abierta dentro de otra |
+| `tests/Layer.over.browser.test.ts` | con un menú, el panel de un campo o un tooltip abierto dentro de la capa, tocar el velo o Escape cierra solo eso, y el siguiente cierra la capa |

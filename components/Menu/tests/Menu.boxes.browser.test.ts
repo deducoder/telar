@@ -211,6 +211,11 @@ describe('the layer under a menu that is over it', () => {
 				await page.raw.keyboard.press('Tab');
 				expect(await page.raw.evaluate((layer) => !!document.activeElement!.closest(layer), layer)).toBe(true);
 			}
+			// The last one leaves the focus on the button with a tooltip, which goes first
+			const tip = () => page.raw.evaluate(() => document.querySelector<HTMLElement>('.t-tip')!.style.visibility);
+			expect(await tip()).toBe('visible');
+			await page.raw.keyboard.press('Escape');
+			expect([await tip(), await page.raw.locator(`${layer}:not([inert])`).count()]).toEqual(['hidden', 1]);
 			await page.raw.keyboard.press('Escape');
 			await page.raw.waitForSelector(layer, { state: 'detached' });
 		} finally {

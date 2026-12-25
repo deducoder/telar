@@ -124,7 +124,7 @@ describe('the sheet under the calendar of a DatePicker', () => {
 		}
 	});
 
-	it('stays open with a touch in another place of it, and closes with one on its veil, as with a menu', async () => {
+	it('stays open with a touch in another place of it, and with one on its veil, which closes it the next time, as with a menu', async () => {
 		const page = await sheet();
 		try {
 			await open(page);
@@ -132,6 +132,9 @@ describe('the sheet under the calendar of a DatePicker', () => {
 			await page.raw.waitForFunction(() => !document.querySelector('.t-cal'));
 			expect(await page.raw.textContent('#closed')).toBe('false');
 			await open(page);
+			await page.raw.mouse.click(20, 700);
+			await page.raw.waitForFunction(() => !document.querySelector('.t-cal'));
+			expect(await page.raw.textContent('#closed')).toBe('false');
 			await page.raw.mouse.click(20, 700);
 			await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
 			expect([await page.raw.textContent('#closed'), await page.raw.locator('.t-cal').count()]).toEqual(['true', 0]);

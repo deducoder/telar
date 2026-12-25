@@ -155,6 +155,7 @@
 	import { getContext, setContext, tick, untrack } from 'svelte';
 	import { easing, milliseconds, token } from '../shared/motion';
 	import { focusable } from '../shared/focusable';
+	import { escapeCloses, pressCloses } from '../shared/over-layer';
 
 	interface Props {
 		open?: boolean;
@@ -286,9 +287,17 @@
 
 	// What had the focus in this layer when its veil was pressed
 	let pressed: HTMLElement | null = null;
+	// Whether that press closes what is open over the layer: the click that follows does not close the layer too
+	let spent = false;
 	function pressVeil() {
+		spent = !!panel && pressCloses(panel);
 		const now = document.activeElement as HTMLElement | null;
 		pressed = now && panel?.contains(now) ? now : null;
+	}
+
+	function tapVeil() {
+		if (!spent) return close('veil');
+		spent = false;
 	}
 
 	// The layer stays open after a tap on its veil. A question that opens there takes the focus and gives it back to the field when it
@@ -326,7 +335,7 @@
 		answered.add(event);
 		if (event.key === 'Escape') {
 			event.preventDefault();
-			close('escape');
+			if (!panel || !escapeCloses(panel, event)) close('escape');
 			return;
 		}
 		if (event.key !== 'Tab') return;
@@ -416,8 +425,9 @@
 </script>
 
 {#snippet layer()}
+	<!-- A press that closes a menu leaves the focus where the menu gives it back -->
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div class="t-veil" style={veilStyle} in:veilIn|global out:veilOut|global onpointerdown={pressVeil} onclick={() => close('veil')}></div>
+	<div class="t-veil" style={veilStyle} in:veilIn|global out:veilOut|global onpointerdowncapture={pressVeil} onmousedown={(event) => spent && event.preventDefault()} onclick={tapVeil}></div>
 	{#if floor}<div aria-hidden="true" style={FLOOR}></div>{/if}
 	<div
 		bind:this={panel}

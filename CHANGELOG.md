@@ -352,6 +352,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: lo que se dibujaba solo con un fondo o una sombra desaparecía: no se veían un `Switch`, el avance de `Meter`, `Progress` y `Steps`, los colores de `t-swatch` ni la hora elegida en `TimePicker`, ni el marco de `Scanner` antes de la imagen de la cámara; una casilla marcada se veía sin marcar, y no se notaban la opción elegida, el error, la respuesta correcta ni el foco de varios campos y filas.
   - Después: cada pieza conserva su forma con un borde, lo elegido y lo avanzado van con el color de selección del sistema, lo deshabilitado con su gris, un error con el borde más grueso, una respuesta correcta con el borde doble, y un ícono toma el color de su texto. Sin colores forzados nada cambia.
   - Revisa: si tu CSS cambia el fondo de lo elegido en una pieza, mírala con colores forzados: ahí mandan los del sistema.
+- Lo que está abierto encima de un diálogo o de una hoja se cierra primero y solo.
+  - Antes: con un `Menu` o el panel de un `DatePicker`, un `TimePicker` o un `Autocomplete` abierto, tocar el velo cerraba también la capa. Lo mismo Escape con un `Tooltip` a la vista.
+  - Después: el primer toque o el primer Escape cierra solo lo de encima, sin llamar a `beforeclose`, y el siguiente cierra la capa.
+  - Revisa: si una prueba tuya cierra la capa con un solo toque o un solo Escape mientras hay algo abierto encima, ahora son dos.
 
 ### Breaking
 
