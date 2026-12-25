@@ -41,13 +41,13 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		for (const one of said) expect(one).not.toMatch(/Eliminar se elige en el menú de la fila/);
 	});
 
-	it('deletes from the lower zone with a Button and a Dialog, says why when it cannot, and no longer with SheetDelete', () => {
+	it('deletes from the end of the content with a Button and a Dialog, says why when it cannot, and no longer with SheetDelete', () => {
 		const text = docs.sections.find((one) => one.id === 'delete-from-a-sheet')!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
-		for (const name of ['actions', 'Button', 'Dialog', 'disabledReason', 'formaction']) expect(text).toContain(`<code>${name}</code>`);
+		for (const name of ['Button', 'Dialog', 'disabledReason', 'formaction']) expect(text).toContain(`<code>${name}</code>`);
 		expect(text).toMatch(/se desplaza con él/);
 		expect(rows.map((row) => row[0])).toContain('Al final del contenido');
 		const code = (id: string) => examples.find((one) => one.id === id)!.code;
-		for (const id of ['delete', 'delete-disabled']) expect(code(id), id).toMatch(/\{#snippet actions\(\)\}\s*<Button [\s\S]*\{\/snippet\}/);
+		for (const id of ['delete', 'delete-disabled']) expect(code(id), id).toMatch(/<Button [\s\S]*<\/div>\s*<\/Sheet>/);
 		expect(code('delete')).toMatch(/popovertarget="([^"]+)"[\s\S]*<Dialog\s+id="\1"[\s\S]*formaction=/);
 		expect(code('delete-disabled')).toMatch(/disabled disabledReason="/);
 		for (const one of [...said, ...examples.map(({ code }) => code)]) expect(one).not.toMatch(/SheetDelete|t-sheet-delete/);

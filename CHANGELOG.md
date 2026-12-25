@@ -38,12 +38,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-stepper is-error` y `t-stepper is-ok`: el borde de un `Stepper` con error y el de uno que ya se comprobó.
 - `Button` con `disabled`, y con `disabledReason` si va a todo el ancho (`block`): la razón se lee debajo del botón y un lector de pantalla la oye junto con él.
 - `Button` de texto con `danger`: en el color de peligro, como Eliminar al final de una hoja.
-- `Sheet` con `actions`: una zona baja para sus acciones, como Eliminar. Va al final del contenido, se desplaza con él y acepta varias.
 - `Dialog` con `id`, `formaction` y `formmethod`: escrito dentro de una hoja, confirmar envía sus campos a esa dirección sin revisarlos, también en una página sin JavaScript. El botón que pregunta lleva `popovertarget` con el mismo `id`.
 - `Dialog` con `header`, `children` y `footer`: una superficie con cabecera, contenido y pie libres, para armar una pregunta, una tarea o un detalle. En cada zona se ve solo lo que pone el producto, y la que no se escribe no deja su espacio. Solo se desplaza el contenido. `label` es su nombre para un lector de pantalla y `role="alertdialog"` lo anuncia como alerta.
 - `Dialog` con `width`: su ancho en px, sin pasar de la ventana. Sin él mide 432, como siempre.
 - `Dialog` con `beforeclose`: avisa antes de que Escape (`escape`) o tocar fuera (`veil`) lo cierre; `false` lo deja abierto.
-- `t-sheet-actions`: la zona baja de una hoja.
 - `t-btn-reason`: un botón a todo el ancho con su razón debajo.
 - `DatePicker`: el campo para elegir un solo día. En un teléfono abre el calendario del dispositivo; en una tableta o una computadora, el de Telar, encima del contenido y también de la hoja, el panel o el diálogo que lo contiene. Abre debajo de su campo, o arriba si abajo no cabe; si no cabe en ninguno de los dos, queda entero en la misma columna, pegado a la orilla de la ventana. `value` es texto `YYYY-MM-DD`, se liga con `bind:value` y vacío es `null`.
 - `DatePicker` con `min`, `max` e `invalidText`: un día fuera de rango no se puede elegir, y si ya venía así se dice como error al salir del campo y detiene el envío de su formulario.
@@ -409,8 +407,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Tracker`: usa `Steps`; se quita en v0.16.0, con sus clases `t-tracker`, `t-tracker-t` y `t-tracker-r`. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `OverviewCard`: usa `Card` y `Figures`; se quita en v0.16.0, con su clase `t-card--overview`. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `SecondLanguageList`: usa `Field`; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
-- `SheetDelete`: usa `Sheet` con `actions`, `Button` y `Dialog`; se quita en v0.16.0. El botón lleva `block`, `variant="text"`, `danger` y `disabledReason`; la confirmación, `destructive` y, si elimina sin JavaScript, `formaction`. Mientras tanto se ve igual y avisa una vez en desarrollo.
-- `t-sheet-delete`: usa `t-sheet-actions t-btn-reason`, la primera en la zona baja de la hoja y la segunda, dentro de ella, en el botón que lleva su razón; se quita en v0.16.0. Mientras tanto se ve igual.
+- `SheetDelete`: usa `Sheet`, con un `Button` al final de su contenido, y `Dialog`; se quita en v0.16.0, con su clase `t-sheet-delete`. El botón lleva `block`, `variant="text"`, `danger` y `disabledReason`; la confirmación, `destructive` y, si elimina sin JavaScript, `formaction`. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `Scanner`: se quita en v0.16.0, con sus clases `t-scanner`, `t-scanner-top`, `t-scanner-mid`, `t-scanner-vf`, `t-scanner-hint` y `t-scanner-bot`. Nada la reemplaza: cópiala a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `StampCard`: se quita en v0.16.0, con sus clases `t-code--card`, `t-code-head`, `t-code-logo`, `t-stamps`, `t-stamp` y `t-stamp--gift`. Nada la reemplaza: cópiala a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo. También usa `t-code`, que se quita con `CodeDisplay`.
 - `WalletButton`: se quita en v0.16.0, con su clase `t-wallet`. Nada la reemplaza: cópiala a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo.

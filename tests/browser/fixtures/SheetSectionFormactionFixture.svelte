@@ -13,7 +13,7 @@
 	{#if under}<Sheet bind:open={sheet} title="Ajustes" closeLabel="Cerrar"><button type="button" id="inside" onclick={() => (section = true)}>Abrir</button></Sheet>{/if}
 	<Sheet bind:open={section} section title="Editar sección" closeLabel="Cerrar" doneLabel="Listo" onsubmit={() => saved++}>
 		<input name="name" aria-label="Nombre" required />
-		{#snippet actions()}<button type="submit" id="delete" formaction="/sections/1/delete" formmethod="post" formnovalidate>Eliminar</button>{/snippet}
+		<button type="submit" id="delete" formaction="/sections/1/delete" formmethod="post" formnovalidate>Eliminar</button>
 	</Sheet>
 	<output id="saved">{saved}</output>
 </div>

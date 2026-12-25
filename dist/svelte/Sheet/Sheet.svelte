@@ -49,8 +49,6 @@
 		internalHeadStatus?: Snippet;
 		/** @internal Only for SidePanel: a detail sheet, 24 under its head (`t-sheet--detail`): not public API. */
 		internalDetail?: boolean;
-		/** The lower zone: the actions over the whole of what the sheet shows, as deleting it. The last of the content, it scrolls with it. */
-		actions?: Snippet;
 		children: Snippet;
 	}
 
@@ -79,7 +77,6 @@
 		doneLabel,
 		doneName,
 		doneDisabled = false,
-		actions,
 		children
 	}: Props = $props();
 
@@ -1205,8 +1202,6 @@
 	}
 </script>
 
-{#snippet inside()}{@render children()}{#if actions}<div class="t-sheet-actions">{@render actions()}</div>{/if}{/snippet}
-
 {#snippet body()}
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
@@ -1219,7 +1214,7 @@
 		onpointermove={move}
 		onpointerup={up}
 	>
-		{@render inside()}
+		{@render children()}
 	</div>
 {/snippet}
 
@@ -1244,10 +1239,10 @@
 				leaving = true;
 			}}
 		>
-			<div class="body">{@render inside()}</div>
+			<div class="body">{@render children()}</div>
 		</form>
 	{:else}
-		<div class="body" style="display:none" {@attach teleport} out:keep|global>{@render inside()}</div>
+		<div class="body" style="display:none" {@attach teleport} out:keep|global>{@render children()}</div>
 	{/if}
 {:else if drawn}
 <Layer

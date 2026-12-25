@@ -50,20 +50,18 @@
 		<div class="t-field"><label class="t-label" for="name">Nombre</label><input id="name" name="name" class="t-input" /></div>
 		<div class="t-field"><label class="t-label" for="price">Precio</label><input id="price" name="price" class="t-input" required /></div>
 		{#each Array.from({ length: Number(lines) }, (_, i) => i) as line (line)}<p>Línea {line + 1}</p>{/each}
-		{#snippet actions()}
-			<Button block variant="text" danger id="ask" popovertarget="confirm-delete">Eliminar</Button>
-			<Dialog
-				id="confirm-delete"
-				title="¿Eliminar Sección uno?"
-				message="Se elimina para siempre."
-				confirmLabel="Eliminar"
-				cancelLabel="Cancelar"
-				destructive={answer !== 'safe'}
-				formaction="/sections/1/delete"
-				onconfirm={calls ? () => called++ : undefined}
-				oncancel={() => cancelled++}
-			/>
-		{/snippet}
+		<Button block variant="text" danger id="ask" popovertarget="confirm-delete">Eliminar</Button>
+		<Dialog
+			id="confirm-delete"
+			title="¿Eliminar Sección uno?"
+			message="Se elimina para siempre."
+			confirmLabel="Eliminar"
+			cancelLabel="Cancelar"
+			destructive={answer !== 'safe'}
+			formaction="/sections/1/delete"
+			onconfirm={calls ? () => called++ : undefined}
+			oncancel={() => cancelled++}
+		/>
 	</Sheet>
 	<output id="saved">{saved}</output><output id="request">{request}</output><output id="called">{called}</output><output id="cancelled">{cancelled}</output>
 </div>

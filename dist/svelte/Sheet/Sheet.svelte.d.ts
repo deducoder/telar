@@ -41,8 +41,6 @@ interface Props {
     internalHeadStatus?: Snippet;
     /** @internal Only for SidePanel: a detail sheet, 24 under its head (`t-sheet--detail`): not public API. */
     internalDetail?: boolean;
-    /** The lower zone: the actions over the whole of what the sheet shows, as deleting it. The last of the content, it scrolls with it. */
-    actions?: Snippet;
     children: Snippet;
 }
 declare const Sheet: import("svelte").Component<Props, {}, "open" | "size">;

@@ -933,10 +933,8 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 @media (min-width:1024px){
 :is(.t-sheet>.body,.t-sheet>form>.body):has(>:is(.t-btn--small,.t-pill):nth-last-child(1 of :not(:where(.t-vh))),>:nth-last-child(1 of :not(:where(.t-vh))) :is(.t-btn--small,.t-pill))::after{content:"";display:block;flex:none;height:2px;margin-top:-16px;pointer-events:none}
 }
-/* The lower zone of a sheet: the last of its body, 24 under what is above it, with its actions 8 apart. Delete goes in it, or in
-   its own piece with its reason centered under it. A pair of answers takes the width of the zone, with no air of its own */
-.t-sheet-actions,.t-sheet-delete{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}
-.t-sheet-actions>.t-decide{align-self:stretch;padding-top:0}
+/* Delete at the end of a sheet: the last of its body, 24 under what is above it, with its reason centered under it */
+.t-sheet-delete{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}
 .t-btn-reason>.t-help,.t-sheet-delete>.t-help{text-align:center;justify-content:center}
 .t-sheet-head{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px}
 .t-sheet-head>div{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}

@@ -14,7 +14,7 @@ import Sheet from "telar/components/Sheet.svelte";
 
 Textos del producto: `title`, `closeLabel`, `doneLabel` y `subtitle`. Con `busy` el check deja de responder al instante, al tocarlo o con Enter, y no se envía una segunda vez; si el guardado pasa de 300 ms, como en `Button`, el check pasa al indicador de ocupado (`aria-busy`). Con `doneDisabled` el check es un círculo gris con el ícono atenuado y ni tocarlo ni Enter en un campo de una línea envían, con `onsubmit` o con `formaction`; lleva `aria-disabled` y no `disabled`, así que sigue enfocable, y vuelve a funcionar cuando el producto la quita. Solo apaga el check: los demás botones de envío del cuerpo, también los que tienen su propio `formaction`, envían como siempre, y cerrar, regresar, el velo, el arrastre y Escape no cambian. Sirve igual en una sección. Se aplica cuando corre el script: lo que dibuja el servidor, y una página sin JavaScript, tienen el check habilitado y envían. El check es la única acción que termina la hoja, y no hay ninguna fija abajo: el cuerpo no reserva espacio para ella. El check necesita `onsubmit` o `formaction`: sin ninguno de los dos envía la página con un GET nativo (en desarrollo la hoja lo avisa en la consola). El cuerpo y el check son un solo formulario (sin caja propia): Enter en un campo de una línea lo envía igual que tocar el check. Con `onsubmit` la hoja cancela el envío nativo y lo llama; sin él, el envío es el nativo, con `formaction` y `formmethod` para el que no usa script. La cabecera lleva a lo más un botón a la derecha, nunca un menú: las demás acciones del elemento viven en el menú de su fila (ver "Una lista de elementos"). Una hoja sin check, como la de consulta de un detalle, puede poner ahí una sola acción sobre lo que muestra (por ejemplo Compartir) con `headAction`: `{ icon, label, onclick }`, donde `icon` es el trazo de un icono de 960 unidades y `label` su nombre accesible (texto del producto). Se pinta como la X (`t-iconbtn`, `type="button"`, así que nunca envía un formulario), en la hoja y en la sección, en teléfono y en escritorio. Con `doneLabel` a la derecha solo está el check. Con `busy` no responde y lleva `aria-disabled`, como la X. Recibe datos y no un snippet para que sea siempre un solo botón.
 
-Las acciones sobre todo lo que la hoja muestra, como Eliminar, van en `actions`, su zona baja (`t-sheet-actions`), en el orden del producto, a 8 entre sí y 24 debajo de lo de arriba. Cada sección lleva la suya. Terminar la hoja sigue siendo solo del check.
+Las acciones sobre todo lo que la hoja muestra, como Eliminar, van al final del contenido. Terminar la hoja es solo del check.
 
 Migración: `action` y `headerEnd` ya no existen. Lo que iba en `action` (un `t-btn--primary` a todo el ancho, abajo) ahora es `doneLabel` más `onsubmit`; lo que iba en `headerEnd` se va de la hoja: sus acciones pasan al menú de la fila del elemento o al cuerpo; solo en una hoja sin check, una acción sobre lo que muestra puede ir en la cabecera con `headAction`.
 
@@ -65,7 +65,6 @@ Una lista de elementos con su hoja (05b Sheets, "Options live in the row" y "Whe
 | Snippet | |
 |---|---|
 | `children` | obligatorio; el contenido |
-| `actions` | la zona baja: lo último del contenido, se desplaza con él y no queda fija; acepta varias acciones |
 
 ## Events
 
@@ -113,7 +112,7 @@ No son API pública.
 | `tests/Sheet.icon.browser.test.ts` | la X se vuelve flecha y la flecha X sin deformarse, y cada una termina como su icono de Material Symbols |
 | `tests/morph.test.ts` | los trazados de `morph`: los extremos son los iconos de `tokens.json` y en medio hay tres barras del mismo grosor |
 | `tests/Sheet.action.browser.test.ts` | la acción de arriba a la derecha aparece y se va con una transición corta, la que permanece no se mueve y una deshabilitada sigue tenue mientras aparece o se va |
-| `tests/Sheet.actions.browser.test.ts` | la zona baja: al final del contenido y en el orden del producto, se desplaza con él, y la de una sección mientras se muestra; en una sección, un botón con su propio `formaction` envía a su dirección y no guarda |
+| `tests/Sheet.formaction.browser.test.ts` | en una sección, un botón con su propio `formaction` envía a su dirección y no guarda |
 | `tests/Sheet.grow.browser.test.ts` | el cambio de tamaño con recorte |
 | `tests/Sheet.motion.browser.test.ts` | entrada, salida, rebote y menos movimiento |
 | `tests/Sheet.section.browser.test.ts` | una sección dentro de la hoja: mismo lugar y altura al entrar y al regresar, y su check; una hoja escrita dentro de otra es una sección sin pedirlo, y abierta desde la segunda sección va después de ella; hasta tres secciones, y una cuarta no se abre ni cierra otra; las escritas en una hoja que abre con ellas, como en su dirección, quedan abiertas y regresan una por una |

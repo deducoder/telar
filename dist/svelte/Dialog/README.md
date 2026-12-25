@@ -70,10 +70,8 @@ Con ella se van `id`, `formaction` y `formmethod`, que eliminan desde una hoja t
 ```svelte
 <Sheet bind:open title="Editar sección" closeLabel="Cerrar" doneLabel="Guardar" formaction="/secciones/1" formmethod="post">
 	<Field label="Nombre" name="nombre" />
-	{#snippet actions()}
-		<Button block variant="text" danger popovertarget="eliminar">Eliminar</Button>
-		<Dialog id="eliminar" title="¿Eliminar Sección uno?" message="Se elimina para siempre." confirmLabel="Eliminar" cancelLabel="Cancelar" destructive formaction="/secciones/1/eliminar" />
-	{/snippet}
+	<Button block variant="text" danger popovertarget="eliminar">Eliminar</Button>
+	<Dialog id="eliminar" title="¿Eliminar Sección uno?" message="Se elimina para siempre." confirmLabel="Eliminar" cancelLabel="Cancelar" destructive formaction="/secciones/1/eliminar" />
 </Sheet>
 ```
 
