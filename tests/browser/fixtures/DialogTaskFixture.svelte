@@ -8,14 +8,20 @@
 
 	// A task a person opens from its button. `fields`: none leaves only text. `foot`: none, or the decisions of the task: `save` alone, `two`, `long` (two with long names), `three`, `danger` (one goes to its own address) or `leave` (a button of the product that closes). `more`: a third decision that comes later. `head`: own writes the head of the
 	// product. `ends`: its form calls onsubmit, goes to formaction, or there is no form. `save`: `off` has nothing to save, `reject` is refused
-	// after a wait, `slow` never ends, `aria` has a button of the product that says it is off. `wrong`: what fails when it is sent, a `day`, a `time` or a `loose` field of the browser that are empty, or the `day-said` and the `time-said` the product finds wrong; `marked` opens with an error. `around`: written in a form of the page. `method`: how its form is sent. `asks`: the content holds a question that deletes. `loaded`: open from the start. `lines`: how much text goes after the fields. `pickers`: a day and a time too. `initial`: a field the product asks to start in. `width`: how wide the product asks it to be, or `none`
-	let { theme = 'light', fields = 'yes', foot = 'save', head = '', lines = '0', pickers = '', initial = '', ends = '', save = '', asks = '', area = '', loaded = '', wrong = '', around = '', method = '', width = '560' }: { width?: string; theme?: string; fields?: string; foot?: string; head?: string; lines?: string; pickers?: string; initial?: string; ends?: string; save?: string; asks?: string; area?: string; loaded?: string; wrong?: string; around?: string; method?: string } = $props();
+	// after a wait, `slow` never ends, `aria` has a button of the product that says it is off. `wrong`: what fails when it is sent, a `day`, a `time` or a `loose` field of the browser that are empty, or the `day-said` and the `time-said` the product finds wrong; `marked` opens with an error. `around`: written in a form of the page. `method`: how its form is sent. `asks`: the content holds a question that deletes. `loaded`: open from the start. `lines`: how much text goes after the fields. `pickers`: a day and a time too. `initial`: a field the product asks to start in. `stays`: the product keeps it open when the person leaves it. `width`: how wide the product asks it to be, or `none`
+	let { theme = 'light', fields = 'yes', foot = 'save', head = '', lines = '0', pickers = '', initial = '', ends = '', save = '', asks = '', area = '', loaded = '', wrong = '', around = '', method = '', width = '560', stays = '' }: { stays?: string; width?: string; theme?: string; fields?: string; foot?: string; head?: string; lines?: string; pickers?: string; initial?: string; ends?: string; save?: string; asks?: string; area?: string; loaded?: string; wrong?: string; around?: string; method?: string } = $props();
 	let open = $state(!!loaded);
 	let saved = $state.raw<string[]>([]);
 	let busy = $state(false);
 	let refused = $state<string>();
 	let note = $state<string | null>('');
 	let closed = $state(0);
+	// What the product heard before it closed
+	let asked = $state<string[]>([]);
+	function leaving(by: string) {
+		asked.push(by);
+		if (stays) return false;
+	}
 	let outside = $state(0);
 	let said = $state(false);
 	let more = $state(false);
@@ -51,7 +57,7 @@
 {/snippet}
 
 {#snippet task()}
-	<Dialog bind:open width={width === 'none' ? undefined : Number(width)} title="Editar sección" closeLabel="Cerrar" header={head ? own : undefined} footer={foot === 'none' ? undefined : buttons} onclose={() => closed++} {busy} onsubmit={ends === 'onsubmit' ? send : undefined} formaction={ends === 'formaction' ? '/saved' : undefined} formmethod={method === 'get' ? 'get' : undefined}>
+	<Dialog bind:open beforeclose={leaving} width={width === 'none' ? undefined : Number(width)} title="Editar sección" closeLabel="Cerrar" header={head ? own : undefined} footer={foot === 'none' ? undefined : buttons} onclose={() => closed++} {busy} onsubmit={ends === 'onsubmit' ? send : undefined} formaction={ends === 'formaction' ? '/saved' : undefined} formmethod={method === 'get' ? 'get' : undefined}>
 		<p id="text" style="margin:0">Lo que cambies se ve de inmediato.</p>
 		{#if fields !== 'none'}
 			<Field id="name" name="name" label="Nombre" required error={refused ?? (name ? undefined : 'Escribe un nombre')} bind:value={name} />
@@ -77,5 +83,5 @@
 	<button type="button" id="open" onclick={() => (open = true)}>Editar</button>
 	{#if around}<form id="around" onsubmit={(event) => (event.preventDefault(), outside++)}>{@render task()}</form>{:else}{@render task()}{/if}
 	<button type="button" id="more" onclick={() => (more = !more)}>Más</button>
-	<output id="closed">{closed}</output><output id="outside">{outside}</output><output id="saved">{saved.length}</output><output id="last">{saved.at(-1)}</output>
+	<output id="asked">{asked.join()}</output><output id="closed">{closed}</output><output id="outside">{outside}</output><output id="saved">{saved.length}</output><output id="last">{saved.at(-1)}</output>
 </div>

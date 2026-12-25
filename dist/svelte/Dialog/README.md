@@ -55,6 +55,7 @@ En una pregunta, con `formaction`, confirmar envía un formulario, también en u
 
 | Evento | Firma |
 |---|---|
+| `beforeclose` | `(by: 'escape' \| 'veil') => boolean \| void`, con `children`, antes de que Escape o tocar fuera lo cierre; dice cuál de los dos fue y `false` lo deja abierto |
 | `onclose` | `() => void`, cuando la persona cierra una tarea |
 | `onsubmit` | `(event: SubmitEvent) => void`, cuando se envía una tarea y sus campos pasan la revisión |
 | `onconfirm` | `() => void` |
@@ -75,7 +76,7 @@ En una pregunta, con `formaction`, confirmar envía un formulario, también en u
 | `tests/Dialog.svelte.test.ts` | el mensaje, el orden de las respuestas en el par, la variante destructiva y la de una sola respuesta; las tres zonas de una tarea, en orden, y cómo se cierra desde ellas (jsdom) |
 | `tests/Dialog.asks.browser.test.ts` | el diálogo que pregunta: sus cajas a 320, 390 y 1280, en claro y en oscuro, cómo lo anuncia un lector de pantalla, dónde empieza el foco y que Escape, el velo y su botón lo cancelan una vez y regresan el foco a quien lo abrió |
 | `tests/Dialog.browser.test.ts` | las respuestas del mismo ancho, apiladas con la que confirma arriba cuando no caben, una sola a todo el ancho y 24 bajo el mensaje |
-| `tests/Dialog.task.browser.test.ts` | una tarea: sus tres zonas en orden, el ancho que elige el producto y hasta dónde llega, todos los botones del pie, en una línea a la derecha o todos apilados cuando no caben, desde el primer dibujo y al cambiar el ancho, los botones o su texto, sin pie, con un contenido más alto que la ventana, cómo la anuncia un lector de pantalla, dónde empieza y a dónde regresa el foco, que Tab no se sale, y el calendario y las horas que se abren encima |
+| `tests/Dialog.task.browser.test.ts` | una tarea: sus tres zonas en orden, el ancho que elige el producto y hasta dónde llega, todos los botones del pie, en una línea a la derecha o todos apilados cuando no caben, desde el primer dibujo y al cambiar el ancho, los botones o su texto, sin pie, con un contenido más alto que la ventana, cómo la anuncia un lector de pantalla, dónde empieza y a dónde regresa el foco, que Tab no se sale, lo que el producto oye antes de que se cierre y cómo lo detiene, y el calendario y las horas que se abren encima |
 | `tests/Dialog.form.browser.test.ts` | los campos de una tarea: con uno mal sigue abierto y el foco va a él, también si lo dice el producto o el servidor; bien, llegan como los de un formulario, también sin JavaScript; Enter guarda y nunca elimina, y en un área de texto es otra línea; mientras guarda no se cierra ni envía dos veces |
 | `tests/Dialog.server.test.ts` | con `formaction`, el popover que dibuja el servidor, su respuesta y dónde empieza el foco |
 | `tests/Dialog.formaction.browser.test.ts` | con `formaction`, dentro de una hoja: se abre sobre ella, envía sus campos sin revisarlos y sin guardar, también en una sección, con `onsubmit` o sin check, y también mientras la hoja guarda, con la petición del guardado aún sin respuesta y con una respuesta no destructiva, sin que su check envíe, también en una sección abierta desde la hoja; cancelar, también con Escape, la deja como estaba, con su desplazamiento, su altura, lo escrito y el foco; Enter en un campo guarda y no pregunta, también en una sección; Tab no se sale de ella, y lo mismo en una página sin JavaScript |

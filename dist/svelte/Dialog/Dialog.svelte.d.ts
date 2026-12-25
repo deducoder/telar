@@ -16,6 +16,8 @@ interface Props {
     }]>;
     /** How wide it is, in px, with `children`; never wider than the window less 24 at each side. Without it, as wide as a question. */
     width?: number;
+    /** With `children`, before Escape or a tap out of it closes it, with which of the two it was; `false` keeps it open. It does not hear what the product closes. */
+    beforeclose?: (by: 'escape' | 'veil') => boolean | void;
     /** The name of the close button at the end of the head of a task; without it there is none. */
     closeLabel?: string;
     /** The task was closed by the person: with its close button, `close`, Escape or a tap out of it. */

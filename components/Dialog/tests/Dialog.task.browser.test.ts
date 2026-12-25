@@ -339,6 +339,47 @@ describe('the focus of a Dialog that holds a task', () => {
 	});
 });
 
+describe('leaving a Dialog with zones', () => {
+	const leave = (page: Page, by: string) => (by === 'escape' ? page.raw.keyboard.press('Escape') : page.raw.mouse.click(20, 700));
+
+	it.each(['escape', 'veil'])('tells the product %s before it closes, and stays open with what was written when the product stops it', async (by) => {
+		const page = await task({ stays: 'yes' });
+		try {
+			await page.raw.fill('#note', 'Algo escrito');
+			await leave(page, by);
+			await expect.poll(() => page.raw.textContent('#asked')).toBe(by);
+			await page.raw.waitForTimeout(300);
+			expect(await page.raw.locator(DIALOG).count()).toBe(1);
+			expect(await page.raw.inputValue('#note')).toBe('Algo escrito');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each(['escape', 'veil'])('tells the product %s once and closes when the product does not stop it', async (by) => {
+		const page = await task();
+		try {
+			await leave(page, by);
+			await page.raw.locator(DIALOG).waitFor({ state: 'detached' });
+			expect(await page.raw.textContent('#asked')).toBe(by);
+			await page.raw.waitForFunction(() => document.activeElement?.id === 'open');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is not told when the product closes it', async () => {
+		const page = await task({ foot: 'leave' });
+		try {
+			await page.raw.getByRole('button', { name: 'Salir sin guardar' }).click();
+			await page.raw.locator(DIALOG).waitFor({ state: 'detached' });
+			expect(await page.raw.textContent('#asked')).toBe('');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('a panel opened in a Dialog that holds a task', () => {
 	it.each([
 		['calendar', '#day', '.t-cal', 1280, 600],
