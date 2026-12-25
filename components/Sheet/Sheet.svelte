@@ -11,7 +11,7 @@
 	import { easing, milliseconds, token } from '../shared/motion';
 	import { focusable } from '../shared/focusable';
 	import { rejectedField } from '../shared/form';
-	import { deprecated } from '../shared/deprecated';
+	import { deprecated, warnOnce } from '../shared/deprecated';
 	import { reach } from '../shared/reach.svelte';
 
 	interface Props {
@@ -59,7 +59,7 @@
 		internalHeadStatus?: Snippet;
 		/** @internal Only for SidePanel: a detail sheet, 24 under its head (`t-sheet--detail`): not public API. */
 		internalDetail?: boolean;
-		/** @internal Only for Choice, OneChoice, MultiChoice and Upload, whose check is of Telar: the product that uses them is not told that the check leaves. Not public API. */
+		/** @internal Only for Choice, OneChoice, MultiChoice, Upload and OnThisPage, whose sheet is of Telar: the product that uses them is not told that the check or the centered form leaves. Not public API. */
 		internalHead?: boolean;
 		/** What scrolls when it does not fit. */
 		children: Snippet;
@@ -296,6 +296,11 @@
 	}
 	const wide = new MediaQuery('min-width: 1024px');
 	const desktop = $derived(wide.current);
+	// The centered form leaves in v0.16.0: it says so when it is drawn. A section in the frame of another sheet leaves it to that sheet,
+	// and the sheet of a piece of Telar says nothing: the product cannot change it.
+	$effect(() => {
+		if (open && desktop && !handed && !internalHead && !internalDetail) warnOnce('Sheet', 'the centered form it takes from 1024 is deprecated, use `Dialog`; it is removed in v0.16.0.');
+	});
 	// A section with a sheet under it sits where that sheet sits; one opened from the page (nothing under it) measures its content.
 	const stage = $derived(!desktop && (!section || sections.under !== undefined));
 

@@ -497,6 +497,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Sheet.discardMessage`: usa `Dialog`; se quita en v0.16.0.
 - `Sheet.discardLabel`: usa `Dialog`; se quita en v0.16.0.
 - `Sheet.keepLabel`: usa `Dialog`; se quita en v0.16.0.
+- `Sheet.centered`: usa `Dialog` en tableta y computadora; se quita en v0.16.0. No es un prop: es la forma centrada que toma la hoja desde 1024 de ancho. La hoja es del teléfono, y el producto elige cuál monta. Mientras tanto se ve igual y, en desarrollo, avisa una vez cuando se dibuja así; en producción no avisa. Las hojas que abren `Choice`, `OneChoice`, `MultiChoice`, `Upload` y `OnThisPage` se ven y funcionan igual y no avisan.
 - `SidePanel.title`: usa `header`, `children` y `footer`, y arma el detalle en las tres zonas; se quita en v0.16.0. Mientras tanto se ve igual. Con él se va toda la forma fija, los nombres que siguen, y también su hoja y su diálogo: el panel es de la computadora, y en tableta y teléfono el producto usa `Dialog` o `Sheet`. En desarrollo avisa una vez de cada forma que dibuja: el panel nombra las tres zonas; la hoja bajo 1024, `Sheet` para el teléfono y `Dialog` para la tableta; el diálogo centrado, `Dialog`. En producción no avisa. `telar-check` señala `title`.
 - `SidePanel.time`: usa `header`; se quita en v0.16.0.
 - `SidePanel.optionsLabel`: usa `header`, con tu botón de opciones; se quita en v0.16.0.
