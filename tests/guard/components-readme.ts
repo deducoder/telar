@@ -69,6 +69,18 @@ export function formProblems(component: string, readme: string): string[] {
 	];
 }
 
+/** Whether a README explains a prop: the cell of its row has a text that is not only that it is required or bound, or `Use` names it. A row with an empty cell does not. */
+export function explains(readme: string, prop: string): boolean {
+	const row = sectionsOf(readme)
+		.filter(({ heading }) => PROP_SECTIONS.includes(heading))
+		.flatMap(({ text }) => text.split('\n'))
+		.find((line) => line.startsWith(`| \`${prop}\` |`));
+	const cell = (row?.split(/(?<!\\)\|/).at(-2) ?? '').trim();
+	const signature = /^`[^`]*`$/.test(cell);
+	const use = sectionsOf(readme).find(({ heading }) => heading === 'Use')?.text ?? '';
+	return (!signature && cell.replace(/(?<!\p{L})(obligatorio|opcional|enlazable)(?!\p{L})|[\s.,:;]/gu, '') !== '') || use.includes(`\`${prop}\``);
+}
+
 /** The first backticked name of every row or bullet under those `## <heading>`s of a README. */
 export function listed(readme: string, headings: string[]): string[] {
 	return readme

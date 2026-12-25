@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { components, relativeImports } from './components';
-import { declaredProps, formProblems, listed, propDifferences, told } from './components-readme';
+import { declaredProps, explains, formProblems, listed, propDifferences, told } from './components-readme';
 import { scratchDir } from './scratch';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -63,6 +63,8 @@ describe('the README of each component', () => {
 
 describe('what the README of each component says', () => {
 	const said = (name: string) => told(readme(name));
+	/** The README of Telar and the one of every component, for what none of them says any more. */
+	const everywhere = [readFileSync(join(root, 'README.md'), 'utf8'), ...names.map(readme)].join('\n');
 	/** Its section `Use` alone. */
 	const use = (name: string) => readme(name).split('\n## Use\n')[1]?.split('\n## ')[0] ?? '';
 	/** The row of one of its props. */
@@ -72,8 +74,9 @@ describe('what the README of each component says', () => {
 		for (const name of names) expect(readme(name), name).toContain(`## Import\n\n\`\`\`js\nimport ${name} from "telar/components/${name}.svelte";\n\`\`\``);
 	});
 
-	it('names every prop that the product has to pass to each one', () => {
-		for (const name of names) for (const prop of declaredProps(read(name, `${name}.svelte`)).filter((one) => !one.optional && one.name !== 'children')) expect(said(name), `${name}.${prop.name}`).toContain(`\`${prop.name}\``);
+	it('explains every prop that the product has to pass to each one, in its cell or in Use', () => {
+		const missing = names.flatMap((name) => declaredProps(read(name, `${name}.svelte`)).filter((one) => !one.optional && !explains(readme(name), one.name)).map((one) => `${name}: \`${one.name}\``));
+		expect(missing).toEqual([]);
 	});
 
 	it('says every text that a component brings by default, in Spanish, in the row of the prop that changes it', () => {
@@ -106,12 +109,12 @@ describe('what the README of each component says', () => {
 
 	it('Button: the spin and the skeleton take their times from tokens and stand still with less motion', () => {
 		expect(said('Button')).toMatch(/El `t-spin` da una vuelta en `--motion-spin` \(800 ms\) y el esqueleto `t-skel` late en `--motion-pulse` \(1600 ms\); con menos movimiento los dos quedan quietos/);
-		expect(said('Button')).not.toMatch(/pulsa en opacidad/);
+		expect(everywhere).not.toMatch(/pulsa en opacidad/);
 	});
 
 	it('Stepper: the small one removes, with the place it leaves', () => {
-		expect(said('Stepper')).toMatch(/onremove/);
-		expect(said('Stepper')).toMatch(/RemovedPlace/);
+		expect(use('Stepper')).toMatch(/onremove/);
+		expect(use('Stepper')).toMatch(/RemovedPlace/);
 	});
 
 	it('EditableList and SortableLinks: which text is a function, and what it receives', () => {
@@ -129,14 +132,12 @@ describe('what the README of each component says', () => {
 
 	it('CodeBlock: its tabs, its syntax tokens, the copy of the chosen tab and the 2 s of "Copiado"', () => {
 		const block = said('CodeBlock');
-		expect(block).toContain('`svelte`');
-		expect(block).toContain('`html`');
+		for (const prop of ['svelte', 'html', 'compact']) expect(explains(readme('CodeBlock'), prop), prop).toBe(true);
 		expect(block).toMatch(/pestañas Svelte y HTML/);
 		expect(block).toContain('`--code-keyword`, `--code-tag`, `--code-attr` y `--code-string`');
 		expect(block).toMatch(/nunca se cortan ni se parten/);
 		expect(block).toMatch(/código de la pestaña elegida/);
 		expect(block).toMatch(/por 2 s/);
-		expect(block).toContain('`compact`');
 		expect(block).toMatch(/en el teléfono conserva ese tamaño: el bloque lleva `text-size-adjust: 100%`/);
 	});
 
@@ -239,7 +240,7 @@ describe('what the README of each component says', () => {
 	it('Sheet: one of switches has no check, and a mixed one saves only its fields with it', () => {
 		expect(said('Sheet')).toContain('Una hoja hecha solo de switches no lleva `doneLabel`: no hay check');
 		expect(said('Sheet')).toContain('el check de `doneLabel` guarda solo los campos');
-		expect(said('Sheet')).not.toMatch(/no lleva `action`|`action` guarda/);
+		expect(everywhere).not.toMatch(/no lleva `action`|`action` guarda/);
 	});
 
 	it('Sheet: what one of a phone brings into view stays above the bottom of the screen', () => {
@@ -260,7 +261,7 @@ describe('what the README of each component says', () => {
 		expect(panel).toContain('en tableta (600 o más) el modo de vista (`open_in_full`');
 		expect(panel).toContain('en el teléfono nada; no lleva check ni menú');
 		expect(panel).toContain('solo el panel de escritorio conserva su botón de opciones');
-		expect(panel).not.toContain('La hoja de `SidePanel` en el teléfono conserva su cabecera');
+		expect(everywhere).not.toContain('La hoja de `SidePanel` en el teléfono conserva su cabecera');
 	});
 
 	it('SidePanel: while a decision is busy the detail does not close and the product keeps the other decision still', () => {
@@ -289,6 +290,7 @@ describe('what the README of each component says', () => {
 	it('OnThisPage: how the bar with progress is chosen, the texts of the product it takes and what it shows and does', () => {
 		const text = said('OnThisPage');
 		for (const one of ['`progress`', '`where`', '`title`', '`position`', '`t-tocbar`', '`address={false}`']) expect(text, one).toContain(one);
+		for (const prop of ['progress', 'where', 'title', 'position', 'address']) expect(explains(readme('OnThisPage'), prop), prop).toBe(true);
 		expect(text).not.toContain('`rail`');
 		expect(text).toContain('la sección en pantalla, su posición entre el total (las subsecciones también cuentan) y un segmento de avance por sección');
 		expect(text).toContain('La barra solo dice dónde va la página: no es un botón, no abre lista ni hoja y no lleva flechas; las secciones se eligen en el riel o en la fila');
@@ -314,12 +316,26 @@ describe('what the README of each component says', () => {
 	it('Contents: the name of a group is smaller with more air above, and its pages go one step further in than it', () => {
 		expect(said('Contents')).toContain('cada familia lleva su etiqueta (`t-contents-group`, 12/16, 500 y gris, con 16 arriba) dentro del nivel');
 		expect(said('Contents')).toContain('y sus páginas entran 12 más que ella, con la píldora de la abierta; un nivel sin etiqueta deja sus páginas donde estaban');
-		expect(said('Contents')).not.toContain('`t-contents-group`, 13 y gris');
+		expect(everywhere).not.toContain('`t-contents-group`, 13 y gris');
 	});
 
 	it('Contents: the open page is brought into view in the box the list scrolls in, and the page itself never moves for it', () => {
 		expect(said('Contents')).toContain('La página abierta se trae a la vista en la caja en que se desplaza la lista');
 		expect(said('Contents')).toContain('una lista que pasa con la página nunca mueve la página');
+	});
+});
+
+describe('a prop explained in a README', () => {
+	const probed = (body: string) => `# Probe\n\nWhat it is.\n\n${body}`;
+	const cell = (text: string) => probed(`## Props\n\n| Prop | Tipo | Por omisión | |\n|---|---|---|---|\n| \`one\` | \`'a' \\| 'b'\` | obligatorio | ${text} |\n`);
+
+	it('has a text in its cell, or is named in Use', () => {
+		expect(explains(cell('enlazable; lo elegido'), 'one')).toBe(true);
+		expect(explains(probed('## Use\n\nCon `one` pasa algo.\n'), 'one')).toBe(true);
+	});
+
+	it('is not explained by its row alone, with an empty cell or one that only says it is required, bound or its type', () => {
+		for (const text of ['', 'obligatorio', 'enlazable', '`() => void`']) expect(explains(cell(text), 'one'), text).toBe(false);
 	});
 });
 

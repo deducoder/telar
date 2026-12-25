@@ -32,7 +32,7 @@ El producto escribe la pantalla una vez y el CSS elige el marco por el ancho: co
 | `actions` | opcional |
 | `panel` | opcional |
 | `summary` | opcional |
-| `children` | obligatorio |
+| `children` | obligatorio; el contenido de la pantalla, que se escribe una sola vez para los dos marcos |
 
 ## Events
 
