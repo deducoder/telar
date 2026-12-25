@@ -58,6 +58,27 @@
 		</ul>
 	</section>
 
+	<section data-section="buttons">
+		<h2>How many buttons</h2>
+		<ul class="rules">
+			<li><b>Primaria.</b> Una, como máximo, por pantalla u hoja: el siguiente paso. Si no hay uno claro, no hay primaria.</li>
+			<li><b>Secundaria.</b> Una, como máximo, y solo junto a la primaria: la otra respuesta de la misma decisión. Forman el par.</li>
+			<li><b>Terciaria.</b> Las que hagan falta, de dos en dos como máximo por fila: acciones sobre un dato (llamar, ver ubicación) o la otra respuesta cuando ya hay una secundaria en pantalla. Con más de dos juntas, una lista de acciones o un menú.</li>
+			<li><b>De ícono, en la cabecera.</b> Una sola, o una pastilla de dos: a la izquierda, lo de más valor; a la derecha, la alternativa.</li>
+			<li><b>De ícono, en una tarjeta.</b> Una: los ajustes de la cosa misma (tarjeta de resumen).</li>
+			<li><b>En una hoja con decisiones.</b> Una primaria y una secundaria en ellas, y un par de terciarias para actuar sobre el lugar.</li>
+			<li><b>Juntos, iguales.</b> Botones juntos siempre miden lo mismo.</li>
+		</ul>
+	</section>
+
+	<section data-section="create">
+		<h2>Create in the header</h2>
+		<ul class="rules">
+			<li><b>En la cabecera.</b> Crear va en la cabecera de la pestaña, a la izquierda de la pastilla (<code>t-headpill</code>), o solo si no hay alternativa: en <code>TabScreen</code>, con <code>actions</code>.</li>
+			<li><b>Con buscar.</b> Crear y buscar comparten la pastilla, con crear a la izquierda.</li>
+		</ul>
+	</section>
+
 	<section data-section="notices">
 		<h2>Notices</h2>
 		<ul class="rules">

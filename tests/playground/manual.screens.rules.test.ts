@@ -43,6 +43,19 @@ const rules: Record<string, Record<string, [idea: string, says: string][]>> = {
 			['Al final del contenido.', 'Acciones sobre todo el elemento, en su hoja de edición, como Eliminar. Se desplazan con el contenido; la que debe verse siempre va en el pie.'],
 			['Encima, un diálogo.', 'Confirmar lo que no se deshace, como «¿Eliminar este elemento?», después de elegirlo en el menú de la fila o al final de la hoja.']
 		],
+		buttons: [
+			['Primaria.', 'Una, como máximo, por pantalla u hoja: el siguiente paso. Si no hay uno claro, no hay primaria.'],
+			['Secundaria.', 'Una, como máximo, y solo junto a la primaria: la otra respuesta de la misma decisión. Forman el par.'],
+			['Terciaria.', 'Las que hagan falta, de dos en dos como máximo por fila: acciones sobre un dato (llamar, ver ubicación) o la otra respuesta cuando ya hay una secundaria en pantalla. Con más de dos juntas, una lista de acciones o un menú.'],
+			['De ícono, en la cabecera.', 'Una sola, o una pastilla de dos: a la izquierda, lo de más valor; a la derecha, la alternativa.'],
+			['De ícono, en una tarjeta.', 'Una: los ajustes de la cosa misma (tarjeta de resumen).'],
+			['En una hoja con decisiones.', 'Una primaria y una secundaria en ellas, y un par de terciarias para actuar sobre el lugar.'],
+			['Juntos, iguales.', 'Botones juntos siempre miden lo mismo.']
+		],
+		create: [
+			['En la cabecera.', 'Crear va en la cabecera de la pestaña, a la izquierda de la pastilla (t-headpill), o solo si no hay alternativa: en TabScreen, con actions.'],
+			['Con buscar.', 'Crear y buscar comparten la pastilla, con crear a la izquierda.']
+		],
 		notices: [
 			['Según su alcance.', 'Lo que afecta a toda la pantalla va arriba del contenido; lo de una sección, al inicio de esa sección.'],
 			['Los controles no se mueven.', 'va siempre bajo el título. Los avisos que aparecen y desaparecen van debajo de esos controles, nunca encima, para no empujarlos.'],
