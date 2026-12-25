@@ -113,7 +113,7 @@ export const docs: Docs = {
 		},
 		{
 			id: "delete-from-a-sheet",
-			level: 3,
+			level: 2,
 			title: "Delete from a sheet",
 			blocks: [
 				{ type: 'text', text: "Eliminar es lo último del contenido de la hoja: un <code>Button</code> de texto en rojo, a todo el ancho y 24 debajo de lo de arriba." },
@@ -134,7 +134,7 @@ export const docs: Docs = {
 		},
 		{
 			id: "movement",
-			level: 3,
+			level: 2,
 			title: "Movement",
 			blocks: [
 				{ type: 'table', head: ["Change", "Movement", "Duration"], rows: [["Abrir", "Sube desde abajo; el velo aparece", "slide 400, ease-out"], ["Medium a Expanded", "Crece hacia arriba siguiendo el dedo", "sigue el gesto; al soltar, 400 ease-out"], ["Entrar a una sección", "La hoja no se mueve, tampoco el velo ni la altura: primero sale lo que había y después entra lo nuevo, con un tramo de 16 desde la derecha", "sale en fast 150; entra en base 200"], ["Regresar", "Lo mismo, al revés", "sale en fast 150; entra en base 200"], ["Cerrar", "Baja; el velo se va", "base 200, ease-fold"], ["Menos movimiento", "Todo cambia con un fundido", "fast 150"]] },
@@ -142,7 +142,7 @@ export const docs: Docs = {
 		},
 		{
 			id: "sheet-rules",
-			level: 3,
+			level: 2,
 			title: "Sheet rules",
 			blocks: [
 				{ type: 'rules', items: [

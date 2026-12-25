@@ -62,6 +62,8 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		const states = docs.sections.slice(from + 1, from + 4);
 		expect(states.map(({ id, level, title }) => [id, level, title])).toEqual([['medium', 3, 'Medium'], ['expanded', 3, 'Expanded'], ['section', 3, 'Section']]);
 		expect(docs.sections[from].level).toBe(2);
+		// What comes after them is of the whole sheet, not one more state
+		expect(docs.sections.slice(from + 4).map(({ level, title }) => [level, title])).toEqual([[2, 'Delete from a sheet'], [2, 'Movement'], [2, 'Sheet rules']]);
 		const moved = renamedSections['components/sheets'];
 		for (const [old, now] of [['1-medium', 'medium'], ['2-expanded', 'expanded'], ['3-section', 'section']]) {
 			expect([moved[`#${old}`], moved[`#demo-${old}`]]).toEqual([`#${now}`, `#demo-${now}`]);
