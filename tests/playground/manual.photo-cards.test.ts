@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { examplesOf, textsOf } from './drawn';
 import { docs } from './manual/docs/photo-cards';
 
 const example = (id: string) => readFileSync(fileURLToPath(new URL(`./manual/docs/photo-cards/${id}.svelte`, import.meta.url)), 'utf8');
@@ -11,7 +12,7 @@ describe('the Photo cards page of the manual shows the position dots', () => {
 		expect(section).toBeDefined();
 		const ids = docs.sections.map((one) => one.id);
 		expect(ids.indexOf('position-dots')).toBe(ids.indexOf('featured-horizontal') + 1);
-		const demos = section!.blocks.flatMap((block) => (block.type === 'demo' ? [block.id] : []));
+		const demos = section!.blocks.flatMap(examplesOf);
 		expect(demos).toEqual(['position-dots-first', 'position-dots-last']);
 		for (const id of demos) {
 			expect(example(id), id).toMatch(/<CardRow label="[^"]+" full>/);
@@ -20,16 +21,16 @@ describe('the Photo cards page of the manual shows the position dots', () => {
 	});
 
 	it('says when the dots are used and how the current one looks', () => {
-		const text = section!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+		const text = section!.blocks.flatMap(textsOf).join('\n');
 		expect(text).toMatch(/Solo en una fila que se desliza de una en una a todo el ancho/);
 		expect(text).toMatch(/la fila de destacados, donde asoma la siguiente, no los lleva/);
 		expect(docs.rules.join('\n')).toMatch(/Nunca el punto actual del mismo tamaño, solo más oscuro: depende solo del color y casi no se nota el movimiento/);
 	});
 });
 
-const demos = (id: string) => docs.sections.find((one) => one.id === id)!.blocks.flatMap((block) => (block.type === 'demo' ? [block.id] : []));
+const demos = (id: string) => docs.sections.find((one) => one.id === id)!.blocks.flatMap(examplesOf);
 const tables = (id: string) => docs.sections.find((one) => one.id === id)!.blocks.flatMap((block) => (block.type === 'table' ? [block] : []));
-const texts = (id: string) => docs.sections.find((one) => one.id === id)!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+const texts = (id: string) => docs.sections.find((one) => one.id === id)!.blocks.flatMap(textsOf).join('\n');
 
 describe('the Photo cards page of the manual shows the five sizes of the selling cards', () => {
 	it('goes from the grid to the large card, the horizontals, the dots and then when to use each, the price of the detail and the text limits', () => {
@@ -141,7 +142,7 @@ describe('the Photo cards page of the manual shows the price of a detail', () =>
 	});
 
 	it('says how the price reads with and without its discount', () => {
-		const text = price!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+		const text = price!.blocks.flatMap(textsOf).join('\n');
 		expect(text).toMatch(/Sin descuento va solo/);
 		expect(text).toMatch(/el precio anterior tachado/);
 		expect(text).toMatch(/la etiqueta baja/);

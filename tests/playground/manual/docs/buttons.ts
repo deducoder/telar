@@ -71,14 +71,16 @@ export const docs: Docs = {
 			components: ["BottomAction"],
 			blocks: [
 				{ type: 'text', text: "La única primaria de una pantalla pública, fija al pie (<code>t-actionbar</code>, <code>BottomAction</code>): primaria de bloque centrada hasta 432, con su sombra, a 24 del fondo o del área segura, en la misma línea que la barra de pestañas. La pantalla deja el último elemento de la lista 24 arriba de ella." },
-				{ type: 'demo', id: "bottom-action", piece: "BottomAction", screen: 412, caption: "Normal: lleva a su destino, también sin JavaScript." },
-				{ type: 'demo', id: "bottom-action-quiet", piece: "BottomAction", screen: 412, caption: "Quieta: a la mitad y sin sombra, pero responde; un lugar cerrado que aún deja ver lo elegido." },
-				{ type: 'demo', id: "bottom-action-busy", piece: "BottomAction", screen: 412, caption: "Esperando: no acepta otro toque y, pasados 300 ms, muestra el indicador; con menos movimiento, sin girar." },
-				{ type: 'demo', id: "bottom-action-disabled", piece: "BottomAction", screen: 412, caption: "Deshabilitada: a la mitad, sin sombra, y no responde." },
-				{ type: 'text', text: "Lo que pasa por debajo se difumina y se desvanece hacia el fondo de la página mientras se desplaza, así la acción nunca se confunde con el contenido." },
-				{ type: 'demo', id: "bottom-action-scroll", piece: "BottomAction", flush: true },
-				{ type: 'text', text: "Al final de la lista, el último elemento se detiene 24 arriba de ella y el desvanecido se apaga: se ve completo y nítido." },
-				{ type: 'demo', id: "bottom-action-end", piece: "BottomAction", flush: true },
+				{ type: 'states', id: "bottom-action-states", piece: "BottomAction", screen: 412, states: [
+					{ id: "bottom-action", name: "Normal", text: "Lleva a su destino, también sin JavaScript." },
+					{ id: "bottom-action-quiet", name: "Quieta", text: "A la mitad y sin sombra, pero responde; un lugar cerrado que aún deja ver lo elegido." },
+					{ id: "bottom-action-busy", name: "Esperando", text: "No acepta otro toque y, pasados 300 ms, muestra el indicador; con menos movimiento, sin girar." },
+					{ id: "bottom-action-disabled", name: "Deshabilitada", text: "A la mitad, sin sombra, y no responde." },
+				] },
+				{ type: 'states', id: "bottom-action-fade", piece: "BottomAction", flush: true, states: [
+					{ id: "bottom-action-scroll", name: "Al desplazar", text: "Lo que pasa por debajo se difumina y se desvanece hacia el fondo de la página mientras se desplaza, así la acción nunca se confunde con el contenido." },
+					{ id: "bottom-action-end", name: "Al final", text: "Al final de la lista, el último elemento se detiene 24 arriba de ella y el desvanecido se apaga: se ve completo y nítido." },
+				] },
 				{ type: 'rules', items: ["Es la única primaria de la pantalla: ninguna otra primaria la acompaña.", "Lo que pasa por debajo lleva el desvanecido detrás: nunca pasa nítido bajo la acción.", "Nunca a 16 del fondo: quedaría más abajo que las otras barras de Telar.", "Nunca sobre una franja que llega al borde: tiñe la barra de Safari y tapa contenido."] },
 			]
 		},

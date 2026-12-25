@@ -29,11 +29,11 @@ export const docs: Docs = {
 			components: ["EditableList", "SecondLanguageList"],
 			blocks: [
 				{ type: 'text', text: "Una lista de filas de campos que se agregan, se quitan y se ordenan (<code>EditableList</code>): un nombre y, si se pide, un monto. Con <code>names</code>, cada campo de cada fila viaja con su formulario, también sin JavaScript, una vez por fila y en el orden de las filas. Con <code>headers</code> lleva encabezados de columna: cada uno empieza donde empieza su campo y el del monto termina donde termina el suyo. El botón de agregar va centrado bajo la lista." },
-				{ type: 'demo', id: "editable-list", piece: "EditableList", caption: "Con encabezados, dentro de un formulario." },
-				{ type: 'text', text: "Una fila con error pone su campo en rojo y, debajo, una línea dice cuál fila y por qué; el producto la arma con <code>errorLine</code>." },
-				{ type: 'demo', id: "editable-list-error", piece: "EditableList", caption: "La segunda fila con su precio mal escrito." },
-				{ type: 'text', text: "Sin filas, la lista muestra sus encabezados, una fila en blanco lista para escribir, que se puede quitar, y debajo el botón de agregar." },
-				{ type: 'demo', id: "editable-list-empty", piece: "EditableList", caption: "Sin filas." },
+				{ type: 'states', id: "editable-list-states", piece: "EditableList", states: [
+					{ id: "editable-list", name: "Con filas", text: "Con encabezados, dentro de un formulario." },
+					{ id: "editable-list-error", name: "Con error", text: "Una fila con error pone su campo en rojo y, debajo, una línea dice cuál fila y por qué; el producto la arma con <code>errorLine</code>." },
+					{ id: "editable-list-empty", name: "Sin filas", text: "Sin filas, la lista muestra sus encabezados, una fila en blanco lista para escribir, que se puede quitar, y debajo el botón de agregar." },
+				] },
 				{ type: 'text', text: "Los nombres en un segundo idioma van en su propia lista (<code>SecondLanguageList</code>): un campo por fila de la lista principal, en su orden, con el nombre principal de ejemplo mientras está vacío. Sigue a la principal cuando agrega, quita o mueve una fila, y lo escrito se queda con su fila. No tiene agregar, quitar ni mover. Con <code>name</code> sus nombres viajan con el mismo formulario, también sin JavaScript. El selector de idioma lo pone el producto." },
 				{ type: 'text', text: "<code>SecondLanguageList</code> se quita en la v0.16.0: usa <code>Field</code>, que tiene su página. Mientras tanto funciona igual." },
 				{ type: 'demo', id: "editable-list-second-language", piece: "EditableList", caption: "Los tamaños y sus nombres en inglés." },

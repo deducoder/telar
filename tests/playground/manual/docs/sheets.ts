@@ -12,7 +12,7 @@ export const docs: Docs = {
 				{ type: 'text', text: "Nivel 3: el velo apaga lo de abajo y la hoja sube sin sombra. Tiene tres zonas: cabecera (<code>header</code>), contenido y pie (<code>footer</code>). Telar pone cómo sube, se arrastra, se desplaza y se cierra; lo que va en cada zona lo pone el producto. La cabecera y el pie siguen a la vista, y la zona que no se escribe no deja su espacio." },
 				{ type: 'text', text: "La hoja es del teléfono: en tableta y computadora la tarea va en un <code>Dialog</code>. La forma centrada que toma <code>Sheet</code> en una ventana ancha se quita en la v0.16.0. Mientras tanto funciona igual." },
 				{ type: 'text', text: "Sin <code>header</code>, Telar dibuja una cabecera con cerrar a la izquierda y el título al centro. El check a la derecha (<code>doneLabel</code>), <code>headAction</code>, <code>subtitle</code> y la pregunta de <code>dirty</code> se quitan en la v0.16.0. Mientras tanto funcionan igual." },
-				{ type: 'demo', id: "sheet", piece: "Sheet" },
+				{ type: 'demo', id: "sheet", piece: "Sheet", drawn: 448 },
 			]
 		},
 		{
@@ -21,16 +21,16 @@ export const docs: Docs = {
 			title: "Task",
 			blocks: [
 				{ type: 'text', text: "Una tarea con campos, en el teléfono. El formulario es del producto y va en el contenido; el botón que guarda va en el pie y lo nombra con <code>form</code>. Enter en un campo de una línea también lo envía. El teclado del teléfono tapa el pie; al cerrarlo, el pie vuelve a verse." },
-				{ type: 'demo', id: "sheet-task", piece: "Sheet", caption: "Cambia el nombre y cierra: la hoja pregunta antes de perder lo escrito. Arrástrala también desde su cabecera." },
+				{ type: 'demo', id: "sheet-task", piece: "Sheet", drawn: 576, caption: "Cambia el nombre y cierra: la hoja pregunta antes de perder lo escrito. Arrástrala también desde su cabecera." },
 				{ type: 'text', text: "Antes de que la persona cierre con Escape, tocando fuera o arrastrando, <code>beforeclose</code> le dice al producto cuál de las tres fue; si responde <code>false</code>, la hoja sigue abierta con lo escrito." },
 				{ type: 'text', text: "Mientras no hay nada que guardar, el botón está deshabilitado: ni al tocarlo ni con Enter se envía nada, y cerrar la hoja funciona como siempre. Al cambiar algo, el botón vuelve." },
-				{ type: 'demo', id: "nothing-to-save", piece: "Sheet" },
+				{ type: 'demo', id: "nothing-to-save", piece: "Sheet", drawn: 448 },
 				{ type: 'text', text: "Una hoja que guarda es un formulario nativo completo. Con <code>action</code> y <code>method=\"post\"</code> envía todo lo escrito y la foto (<code>Upload</code> con <code>name</code>) en un solo envío, también sin JavaScript. Con JavaScript, el producto mejora ese mismo envío con <code>onsubmit</code> y lee el mismo formulario, sin un segundo botón ni marcadores propios." },
-				{ type: 'demo', id: "save-photo", piece: "Sheet" },
-				{ type: 'text', text: "Mientras guarda, el producto pasa <code>busy</code> al botón y a la hoja: el botón muestra que guarda y no envía una segunda vez, y la hoja no se cierra con Escape, tocando fuera ni arrastrando." },
-				{ type: 'demo', id: "save-photo-busy", piece: "Sheet" },
-				{ type: 'text', text: "Si el servidor rechaza el envío, la hoja se queda abierta, el error va bajo su campo y el producto regresa el foco a él. El botón responde otra vez." },
-				{ type: 'demo', id: "save-photo-rejected", piece: "Sheet" },
+				{ type: 'states', id: "save-photo-states", piece: "Sheet", drawn: 680, states: [
+					{ id: "save-photo", name: "Lista", text: "Lista para guardar: el nombre y la foto van en el mismo envío." },
+					{ id: "save-photo-busy", name: "Guardando", text: "Mientras guarda, el producto pasa <code>busy</code> al botón y a la hoja: el botón muestra que guarda y no envía una segunda vez, y la hoja no se cierra con Escape, tocando fuera ni arrastrando." },
+					{ id: "save-photo-rejected", name: "Rechazada", text: "Si el servidor rechaza el envío, la hoja se queda abierta, el error va bajo su campo y el producto regresa el foco a él. El botón responde otra vez." },
+				] },
 			]
 		},
 		{
@@ -39,7 +39,7 @@ export const docs: Docs = {
 			title: "List of actions",
 			blocks: [
 				{ type: 'text', text: "Lo que se puede hacer con un elemento, en el teléfono. Cada acción es una fila del producto en el contenido; Eliminar va aparte, en el pie." },
-				{ type: 'demo', id: "sheet-actions", piece: "Sheet" },
+				{ type: 'demo', id: "sheet-actions", piece: "Sheet", drawn: 448 },
 			]
 		},
 		{
@@ -48,7 +48,7 @@ export const docs: Docs = {
 			title: "Detail",
 			blocks: [
 				{ type: 'text', text: "Una hoja de consulta no tiene nada que guardar y no lleva pie. En su cabecera puede ir una acción sobre lo que muestra, como Compartir." },
-				{ type: 'demo', id: "head-action", piece: "Sheet" },
+				{ type: 'demo', id: "head-action", piece: "Sheet", drawn: 448 },
 			]
 		},
 		{
@@ -91,10 +91,11 @@ export const docs: Docs = {
 			level: 3,
 			title: "Delete from a sheet",
 			blocks: [
-				{ type: 'text', text: "Eliminar va al final del contenido de la hoja: un <code>Button</code> de texto en rojo, a todo el ancho y 24 debajo de lo de arriba, que siempre pide confirmar. Es lo último del contenido y se desplaza con él. Toca Eliminar para ver su confirmación." },
-				{ type: 'demo', id: "delete", piece: "Sheet" },
-				{ type: 'text', text: "Si no se puede eliminar, el botón lleva <code>disabled</code> y su razón en <code>disabledReason</code>: queda a la mitad, no responde y debajo dice por qué." },
-				{ type: 'demo', id: "delete-disabled", piece: "Sheet" },
+				{ type: 'text', text: "Eliminar va al final del contenido de la hoja: un <code>Button</code> de texto en rojo, a todo el ancho y 24 debajo de lo de arriba, que siempre pide confirmar. Es lo último del contenido y se desplaza con él." },
+				{ type: 'states', id: "delete-states", piece: "Sheet", drawn: 448, states: [
+					{ id: "delete", name: "Se puede", text: "Toca Eliminar para ver su confirmación." },
+					{ id: "delete-disabled", name: "No se puede", text: "Si no se puede eliminar, el botón lleva <code>disabled</code> y su razón en <code>disabledReason</code>: queda a la mitad, no responde y debajo dice por qué." },
+				] },
 				{ type: 'text', text: "La confirmación es un <code>Dialog</code> escrito junto a su botón, y se abre sobre la hoja: Cancelar y Eliminar del mismo ancho, como todo par de decisiones. Cancelar regresa a la hoja como estaba; Eliminar elimina, también en una página sin JavaScript cuando el diálogo lleva <code>formaction</code>." },
 				{ type: 'demo', id: "delete-confirm", piece: "Sheet", flush: true },
 			]

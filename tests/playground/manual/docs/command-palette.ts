@@ -10,7 +10,7 @@ export const docs: Docs = {
 			components: ["CommandPalette"],
 			blocks: [
 				{ type: 'text', text: "El producto le da todo: los resultados en <code>items</code>, lo que se puede hacer en <code>actions</code>, los accesos en <code>shortcuts</code> y sus textos. Cada elemento es <code>{ id, title, detail, icon, href, names, kind }</code>; con <code>href</code> es un enlace y sin él lo ejecuta <code>onselect</code>. Se abre con <code>bind:open</code>, y los recientes se guardan bajo <code>storageKey</code>." },
-				{ type: 'demo', id: "palette", piece: "CommandPalette", caption: "Abre la paleta, escribe «factu» o «tema» y elige." },
+				{ type: 'demo', id: "palette", piece: "CommandPalette", drawn: 404, caption: "Escribe «factu» o «tema» y elige." },
 			]
 		},
 	],

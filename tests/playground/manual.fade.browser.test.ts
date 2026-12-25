@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from '../browser/harness';
+import { exampleBox } from './drawn';
 
 afterAll(closeHarness);
 
@@ -9,7 +10,7 @@ type Manual = Awaited<ReturnType<typeof openManual>>;
 
 /** How strong the fade under the bars at the bottom is drawn in an example: 1 while content passes under them, 0 when it is off. */
 const fade = async (page: Manual, demo: string) => {
-	const body = page.raw.locator(`[data-demo="${demo}"] .t-screen-body`).first();
+	const body = (await exampleBox(page.raw, demo)).locator('.t-screen-body').first();
 	await body.scrollIntoViewIfNeeded();
 	await page.raw.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 	// It hangs from the highest bar of the screen
@@ -31,9 +32,10 @@ describe('the fade under the bars at the bottom in the manual', () => {
 			expect(await fade(page, 'tab-screen')).toBe(1);
 			expect(await fade(page, 'tab-screen-summary')).toBe(1);
 			expect(await fade(page, 'tab-screen-end')).toBeCloseTo(0, 3);
-			const text = await said(page, 'tab-screen');
-			expect(text).toContain('se desvanece hacia el fondo de la página');
-			expect(text).toContain('el desvanecido se apaga');
+			// The sentence of each state is in sight while it is chosen
+			expect(await said(page, 'tab-screen')).toContain('el desvanecido se apaga');
+			await exampleBox(page.raw, 'tab-screen');
+			expect(await said(page, 'tab-screen')).toContain('se desvanece hacia el fondo de la página');
 		} finally {
 			await page.close();
 		}
@@ -44,9 +46,9 @@ describe('the fade under the bars at the bottom in the manual', () => {
 		try {
 			expect(await fade(page, 'bottom-action-scroll')).toBe(1);
 			expect(await fade(page, 'bottom-action-end')).toBeCloseTo(0, 3);
-			const text = await said(page, 'bottom-action');
-			expect(text).toContain('se desvanece hacia el fondo de la página');
-			expect(text).toContain('el desvanecido se apaga');
+			expect(await said(page, 'bottom-action')).toContain('el desvanecido se apaga');
+			await exampleBox(page.raw, 'bottom-action-scroll');
+			expect(await said(page, 'bottom-action')).toContain('se desvanece hacia el fondo de la página');
 		} finally {
 			await page.close();
 		}
@@ -56,7 +58,7 @@ describe('the fade under the bars at the bottom in the manual', () => {
 describe('the examples of the manual that open at the end of a list', () => {
 	/** Grows the list of an example once it is drawn, as a late font or image does, and says how far its end is from the bottom of its box. */
 	const grown = async (page: Manual, demo: string) => {
-		const box = page.raw.locator(`[data-demo="${demo}"] .scroll`).first();
+		const box = (await exampleBox(page.raw, demo)).locator('.scroll').first();
 		await box.scrollIntoViewIfNeeded();
 		await box.evaluate((one) => {
 			const last = one.querySelector('.t-screen-body .t-row:last-child')!;

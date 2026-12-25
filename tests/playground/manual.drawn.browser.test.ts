@@ -1,6 +1,11 @@
 import type { FrameLocator, Page } from 'playwright';
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, nativeTouch, openFixture, type FixturePage, type OpenOptions } from '../browser/harness';
+import { closeHarness, nativeTouch, openFixture, openManual, type FixturePage, type OpenOptions } from '../browser/harness';
+import { examplesOf, openPieceOf } from './drawn';
+import { docs as dialog } from './manual/docs/dialog';
+import { docs as menus } from './manual/docs/menus-and-dialogs';
+import { docs as palette } from './manual/docs/command-palette';
+import { docs as sheets } from './manual/docs/sheets';
 
 afterAll(closeHarness);
 
@@ -231,4 +236,52 @@ describe('an example with the states of one screen', () => {
 			await page.close();
 		}
 	}, 90000);
+});
+
+describe('the pieces the pages of the manual draw open', () => {
+	it('open in the next state too when a dialog was left open over the sheet, and the sentence reads its code as code', async () => {
+		const page = await openManual('components/sheets', desk);
+		try {
+			const { frame } = await openPieceOf(page.raw, 'delete');
+			await frame.locator('.t-sheet .t-btn--danger').click();
+			await frame.getByRole('alertdialog').waitFor();
+			const { demo } = await openPieceOf(page.raw, 'delete-disabled');
+			expect(await frame.locator('[aria-modal="true"]').count()).toBe(1);
+			expect(await frame.locator('.t-sheet .t-btn--danger').isDisabled()).toBe(true);
+			expect(await demo.locator('[data-states] code').allTextContents()).toEqual(['disabled', 'disabledReason']);
+			// In the line of the sentence, and not in a column of its own
+			expect(await demo.locator('[data-states] code').evaluateAll((all) => all.map((one) => getComputedStyle(one).display))).toEqual(['inline', 'inline']);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	for (const [size, options] of [['a desktop', desk], ['a phone', phone]] as const) {
+		it(`are whole in their window, with the button that opens them in sight behind, on ${size}`, async () => {
+			for (const [name, docs] of Object.entries({ sheets, dialog, 'menus-and-dialogs': menus, 'command-palette': palette })) {
+				const page = await openManual(`components/${name}`, options);
+				try {
+					const ids = docs.sections.flatMap((section) => section.blocks.flatMap((block) => ('drawn' in block ? examplesOf(block) : [])));
+					expect(ids.length, name).toBeGreaterThan(0);
+					for (const id of ids) {
+						const { frame } = await openPieceOf(page.raw, id);
+						const found = await frame.evaluate(() => {
+							const piece = document.querySelector('[aria-modal="true"]')!;
+							const { top, bottom } = piece.getBoundingClientRect();
+							const button = [...document.querySelectorAll('[data-drawn] button')].find((one) => !one.closest('[aria-modal="true"]'))!.getBoundingClientRect();
+							return {
+								hidden: Math.max(0, ...[piece, ...piece.querySelectorAll('*')].filter((one) => /auto|scroll/.test(getComputedStyle(one).overflowY)).map((one) => one.scrollHeight - one.clientHeight)),
+								inside: top >= 0 && bottom <= innerHeight + 0.5,
+								button: button.top >= 0 && button.bottom <= top
+							};
+						});
+						// The palette opens at the top of its window, over whatever is there
+						expect(found, `${name}/${id}`).toEqual({ hidden: expect.closeTo(0, 0), inside: true, button: name !== 'command-palette' });
+					}
+				} finally {
+					await page.close();
+				}
+			}
+		}, 120000);
+	}
 });

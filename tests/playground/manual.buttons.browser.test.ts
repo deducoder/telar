@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual, behaviorThemes } from '../browser/harness';
+import { exampleBox } from './drawn';
 
 afterAll(closeHarness);
 
@@ -9,8 +10,8 @@ const SIZES = [{ width: 390, height: 844 }, { width: 1280, height: 800 }];
 type Page = Awaited<ReturnType<typeof openManual>>;
 
 /** Where the pieces of an example that match sit against its stage: left, top, width, and how far they end over its foot. */
-const inStage = (page: Page, id: string, selector: string) =>
-	page.raw.locator(`[data-demo="${id}"] [data-stage]`).evaluate((stage, selector) => {
+const inStage = async (page: Page, id: string, selector: string) =>
+	(await exampleBox(page.raw, id)).locator('[data-stage]').evaluate((stage, selector) => {
 		const box = stage.getBoundingClientRect();
 		return {
 			width: box.width,
@@ -22,7 +23,7 @@ const inStage = (page: Page, id: string, selector: string) =>
 		};
 	}, selector);
 
-/** The four states of the bottom action, each over a screen of its own. */
+/** The four states of the bottom action, over the same screen. */
 const STATES = ['bottom-action', 'bottom-action-quiet', 'bottom-action-busy', 'bottom-action-disabled'];
 
 describe('the bottom action in Buttons of the manual', () => {
@@ -30,14 +31,14 @@ describe('the bottom action in Buttons of the manual', () => {
 		const page = await openManual('components/buttons', PHONE);
 		try {
 			for (const id of STATES) {
-				const stage = page.raw.locator(`[data-demo="${id}"] [data-stage]`);
+				const stage = (await exampleBox(page.raw, id)).locator('[data-stage]');
 				await stage.scrollIntoViewIfNeeded();
 				const [box, action] = await Promise.all([stage.boundingBox(), stage.locator('.t-actionbar > .t-btn').boundingBox()]);
 				expect(Math.round(box!.y + box!.height - (action!.y + action!.height)), id).toBe(24);
 			}
-			await page.raw.waitForSelector('[data-demo="bottom-action-busy"] .t-actionbar > .t-btn.is-busy .t-spin');
-			expect(await page.raw.locator('[data-demo="bottom-action-quiet"] .t-actionbar > a.is-quiet[href]').count()).toBe(1);
-			expect(await page.raw.locator('[data-demo="bottom-action-disabled"] .t-actionbar > button:disabled').count()).toBe(1);
+			await (await exampleBox(page.raw, 'bottom-action-busy')).locator('.t-actionbar > .t-btn.is-busy .t-spin').waitFor({ state: 'attached' });
+			expect(await (await exampleBox(page.raw, 'bottom-action-quiet')).locator('.t-actionbar > a.is-quiet[href]').count()).toBe(1);
+			expect(await (await exampleBox(page.raw, 'bottom-action-disabled')).locator('.t-actionbar > button:disabled').count()).toBe(1);
 		} finally {
 			await page.close();
 		}

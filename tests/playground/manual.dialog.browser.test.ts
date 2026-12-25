@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from '../browser/harness';
+import { openPieceOf } from './drawn';
 
 afterAll(closeHarness);
 
@@ -8,9 +9,8 @@ describe('the page of Dialog in the manual', () => {
 		const page = await openManual('components/dialog', { width, height });
 		page.raw.setDefaultTimeout(5000);
 		try {
-			const demo = page.raw.locator('[data-demo="dialog-task"]');
-			await demo.locator('[data-stage] button').first().click();
-			const task = page.raw.getByRole('dialog', { name: 'Editar elemento' });
+			const { frame } = await openPieceOf(page.raw, 'dialog-task');
+			const task = frame.getByRole('dialog', { name: 'Editar elemento' });
 			await task.waitFor();
 			const name = task.getByLabel('Nombre');
 			await name.fill('');
@@ -20,7 +20,7 @@ describe('the page of Dialog in the manual', () => {
 			await name.fill('Elemento nuevo');
 			await name.press('Enter');
 			await task.waitFor({ state: 'detached' });
-			await demo.getByText('Elemento nuevo').waitFor();
+			await frame.locator('[data-drawn]').getByText('Elemento nuevo').waitFor();
 		} finally {
 			await page.close();
 		}
@@ -31,13 +31,17 @@ describe('the page of Dialog in the manual', () => {
 			const page = await openManual('components/dialog', { width, height: 800 });
 			page.raw.setDefaultTimeout(5000);
 			try {
-				const button = page.raw.locator('[data-demo="dialog"] [data-stage] button').first();
+				const { frame } = await openPieceOf(page.raw, 'dialog');
+				// It is drawn open without taking the focus of the page: closed, the button of the example opens it as in a product
+				await frame.locator('.t-dialog button').first().focus();
+				await page.raw.keyboard.press('Escape');
+				await frame.locator('.t-dialog').waitFor({ state: 'detached' });
 				for (const answer of ['Cancelar', 'Eliminar']) {
-					await button.click();
-					const question = page.raw.getByRole('alertdialog', { name: '¿Eliminar este elemento?' });
+					await frame.locator('[data-drawn] button').first().click();
+					const question = frame.getByRole('alertdialog', { name: '¿Eliminar este elemento?' });
 					await question.waitFor();
 					// The safe answer has the focus, and the title is centered by the example
-					expect(await page.raw.evaluate(() => document.activeElement!.textContent!.trim())).toBe('Cancelar');
+					await expect.poll(() => frame.evaluate(() => document.activeElement!.textContent!.trim())).toBe('Cancelar');
 					expect(await question.locator('h2').evaluate((node) => getComputedStyle(node).textAlign)).toBe('center');
 					await question.getByRole('button', { name: answer }).click();
 					await question.waitFor({ state: 'detached' });
@@ -51,16 +55,18 @@ describe('the page of Dialog in the manual', () => {
 			const page = await openManual('components/dialog', { width, height: 800 });
 			page.raw.setDefaultTimeout(5000);
 			try {
-				await page.raw.locator('[data-demo="dialog-detail"] [data-stage] button').first().click();
-				const detail = page.raw.getByRole('dialog', { name: 'Elemento uno' });
+				const { demo, frame } = await openPieceOf(page.raw, 'dialog-detail');
+				const detail = frame.getByRole('dialog', { name: 'Elemento uno' });
 				await detail.waitFor();
-				await page.raw.waitForFunction(() => document.querySelector('.t-dialog')!.getAnimations().length === 0);
-				expect(Math.round((await detail.boundingBox())!.width)).toBe(Math.min(1024, width - 48));
+				// As wide as its window lets it, and whole in it
+				const [own, around] = [(await detail.boundingBox())!, (await demo.locator('iframe').boundingBox())!];
+				expect(Math.round(own.width)).toBe(Math.min(1024, Math.round(around.width) - 48));
+				expect(await detail.evaluate((node) => [node, ...node.querySelectorAll('*')].filter((one) => /auto|scroll/.test(getComputedStyle(one).overflowY) && one.scrollHeight > one.clientHeight + 1).length)).toBe(0);
 				expect(await detail.locator('.t-dialog-foot').count()).toBe(0);
 				const [text, facts] = [(await detail.locator('section').boundingBox())!, (await detail.locator('aside').boundingBox())!];
-				if (width === 390) expect(facts.y).toBeGreaterThanOrEqual(text.y + text.height);
+				if (around.width <= 760) expect(facts.y).toBeGreaterThanOrEqual(text.y + text.height);
 				else expect([facts.y, facts.x > text.x + text.width]).toEqual([text.y, true]);
-				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+				for (const one of [page.raw, frame]) expect(await one.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 				await detail.getByRole('button', { name: 'Cerrar' }).click();
 				await detail.waitFor({ state: 'detached' });
 			} finally {
@@ -73,15 +79,13 @@ describe('the page of Dialog in the manual', () => {
 		const page = await openManual('components/dialog', { width: 320, height: 800 });
 		page.raw.setDefaultTimeout(5000);
 		try {
-			await page.raw.locator('[data-demo="dialog-stacked"] [data-stage] button').first().click();
-			await page.raw.locator('.t-dialog').waitFor();
-			await page.raw.waitForFunction(() => document.querySelector('.t-dialog')!.getAnimations().length === 0);
-			const dialog = await page.rect('.t-dialog');
-			const answers = await page.raw.locator('.t-dialog .t-decide>button').all();
+			const { frame } = await openPieceOf(page.raw, 'dialog-stacked');
+			const dialog = (await frame.locator('.t-dialog').boundingBox())!;
+			const answers = await frame.locator('.t-dialog .t-decide>button').all();
 			expect(answers).toHaveLength(2);
 			for (const one of answers) {
 				const box = (await one.boundingBox())!;
-				expect([Math.round(box.x - dialog.left), Math.round(dialog.right - box.x - box.width)]).toEqual([24, 24]);
+				expect([Math.round(box.x - dialog.x), Math.round(dialog.x + dialog.width - box.x - box.width)]).toEqual([24, 24]);
 			}
 		} finally {
 			await page.close();
@@ -92,12 +96,12 @@ describe('the page of Dialog in the manual', () => {
 		const page = await openManual('components/dialog', { width: 1280, height: 800 });
 		page.raw.setDefaultTimeout(5000);
 		try {
-			await page.raw.locator('[data-demo="dialog-detail"] [data-stage] button').first().click();
-			await page.raw.locator('.t-dialog').waitFor();
-			const voice = (query: string) => page.style(query, ['fontSize', 'marginTop', 'display']);
+			const { frame } = await openPieceOf(page.raw, 'dialog-detail');
+			const voice = (query: string, where: typeof frame | typeof page.raw = frame) =>
+				where.locator(query).first().evaluate((node) => (({ fontSize, marginTop, display }) => ({ fontSize, marginTop, display }))(getComputedStyle(node)));
 			expect(await voice('.t-dialog-head h2')).toEqual({ fontSize: '22px', marginTop: '0px', display: 'block' });
 			expect(await voice('.t-dialog h3')).toEqual({ fontSize: '16px', marginTop: '0px', display: 'block' });
-			expect(await voice('#detail')).toEqual({ fontSize: '30px', marginTop: '64px', display: 'flex' });
+			expect(await voice('#detail', page.raw)).toEqual({ fontSize: '30px', marginTop: '64px', display: 'flex' });
 		} finally {
 			await page.close();
 		}

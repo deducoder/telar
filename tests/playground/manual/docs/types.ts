@@ -4,8 +4,8 @@ interface Stage {
 	flush?: boolean;
 	/** The height, in pixels, of the screen the example draws over, for a layer (veil, sheet, dialog) that covers its screen: the example is drawn inside that box and its code is the layer alone. */
 	screen?: number;
-	/** The height, in pixels, of the window the example is drawn in, for a piece that an example only opens (`Sheet`, `Dialog`, `Menu`): it is drawn open, by the button of the example, in a window of its own as wide as the box. */
-	drawn?: number;
+	/** The height, in pixels, of the window the example is drawn in, for a piece that an example only opens (`Sheet`, `Dialog`, `Menu`): it is drawn open, by the button of the example, in a window of its own as wide as the box. With two, the first is for a box wider than 760 and the second for a narrower one, where a piece in columns puts them one under the other. */
+	drawn?: number | [wide: number, narrow: number];
 }
 
 /** A block of a section of a page of components, in the order of the board of the canvas. */
@@ -24,7 +24,7 @@ export interface State {
 	id: string;
 	/** What its pill says: the state, in one or two words. */
 	name: string;
-	/** The sentence that explains it, in sight while it is chosen. */
+	/** The sentence that explains it, in sight while it is chosen; it may carry `<code>` and `<b>`. */
 	text: string;
 }
 

@@ -17,7 +17,7 @@
 		caption?: string;
 		screen?: number;
 		flush?: boolean;
-		drawn?: number;
+		drawn?: number | [wide: number, narrow: number];
 	}
 
 	/** An example of a page of components: the pills of its states, its stage, its caption and, under it, the bar with its code. */
@@ -49,6 +49,7 @@
 	let open = $state(false);
 	// Each time it is reset the example is born again, as the page opened it: what was chosen, written, removed and opened goes back
 	let turn = $state(0);
+	const heights = $derived(drawn === undefined ? undefined : [drawn].flat());
 	const covered = $derived(screen !== undefined || drawn !== undefined);
 	let bar = $state<HTMLElement>();
 	let copied = $state(false);
@@ -109,14 +110,14 @@
 					<button type="button" class="t-pill" id="demo-{one.id}" aria-pressed={index === chosen} onclick={(event) => choose(index, event.currentTarget)}>{one.name}</button>
 				{/each}
 			</div>
-			<p class="t-help" role="status">{view.text}</p>
+			<p class="t-help" role="status"><span>{@html view.text}</span></p>
 		</div>
 	{/if}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (it only keeps the links of the example from leaving the page; the keys of a link reach it as a click) -->
 	<div class="stage" class:screen={screen !== undefined} class:flush class:drawn={drawn !== undefined} style:height={screen === undefined ? undefined : `${screen}px`} data-stage bind:this={stage} onclick={stayInPlace}>
-		{#if drawn !== undefined}
+		{#if heights}
 			<!-- Its window is as tall as the board says and as wide as the box: nothing of a phone is drawn around it -->
-			<iframe bind:this={frame} src={opensAt} title="Ejemplo de {title}" loading="lazy" style:height="{drawn}px" data-file={view.demo.file} data-turn={turn} data-mode={theme.mode} {@attach whenDrawn}></iframe>
+			<iframe bind:this={frame} src={opensAt} title="Ejemplo de {title}" loading="lazy" style:--wide="{heights[0]}px" style:--narrow="{heights.at(-1)}px" data-file={view.demo.file} data-turn={turn} data-mode={theme.mode} {@attach whenDrawn}></iframe>
 		{:else}
 			{#key `${view.id} ${turn}`}<Demo />{/key}
 		{/if}
@@ -205,11 +206,18 @@
 	/* A piece drawn open: its window takes the whole box */
 	.stage.drawn {
 		padding: 0;
+		container-type: inline-size;
 	}
 	.stage.drawn > iframe {
 		display: block;
 		max-width: none;
+		height: var(--narrow);
 		border: 0;
+	}
+	@container (min-width: 761px) {
+		.stage.drawn > iframe {
+			height: var(--wide);
+		}
 	}
 	/* The states of a screen: their pills and the sentence of the chosen one, over the stage */
 	.states {

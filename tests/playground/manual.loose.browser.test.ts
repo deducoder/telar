@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual, behaviorThemes } from '../browser/harness';
+import { openPieceOf } from './drawn';
 
 afterAll(closeHarness);
 
@@ -31,18 +32,20 @@ for (const theme of behaviorThemes) {
 			}
 		}, 90000);
 
-		it.each([['dialog', 'dialog'], ['menus-and-dialogs', 'action-sheet']])('opens the real layer of an example from its button and closes it again, in %s', async (doc, id) => {
+		it.each([['dialog', 'dialog'], ['menus-and-dialogs', 'action-sheet']])('draws the real layer of an example open, closes it and opens it again from its button, in %s', async (doc, id) => {
 			const page = await openManual(`components/${doc}`, { width: 390, height: 844, touch: true, theme });
 			try {
-				const demo = page.raw.locator(`[data-demo="${id}"]`);
-				await demo.scrollIntoViewIfNeeded();
-				const trigger = demo.locator('[data-stage] button').first();
-				await trigger.click();
-				const layer = demo.locator('.t-dialog, .t-sheet').first();
+				const { frame } = await openPieceOf(page.raw, id);
+				const layer = frame.locator('.t-dialog, .t-sheet').first();
+				await layer.waitFor({ state: 'visible' });
+				await layer.locator('button').first().focus();
+				await page.raw.keyboard.press('Escape');
+				await layer.waitFor({ state: 'detached' });
+				await frame.locator('[data-drawn] button').first().click();
 				await layer.waitFor({ state: 'visible' });
 				await page.raw.waitForTimeout(500);
-				// A real layer covers the screen as in a product, and the page does not go sideways
-				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth), id).toBe(true);
+				// A real layer covers its window as in a product, and neither the window nor the page goes sideways
+				for (const one of [page.raw, frame]) expect(await one.evaluate(() => document.documentElement.scrollWidth <= innerWidth), id).toBe(true);
 				await page.raw.keyboard.press('Escape');
 				await layer.waitFor({ state: 'detached' });
 			} finally {
@@ -53,20 +56,21 @@ for (const theme of behaviorThemes) {
 		it.each([390, 1280])('lets the actions of an element be tried in a Sheet at %s, with Eliminar last and apart', async (width) => {
 			const page = await openManual('components/menus-and-dialogs', { width, height: 844, touch: width === 390, theme });
 			try {
-				const demo = page.raw.locator('[data-demo="action-sheet"]');
-				await demo.scrollIntoViewIfNeeded();
-				await demo.getByRole('button', { name: 'Opciones de Elemento uno' }).click();
-				const sheet = demo.locator('.t-sheet');
+				const { frame } = await openPieceOf(page.raw, 'action-sheet');
+				expect(await frame.getByRole('button', { name: 'Opciones de Elemento uno', includeHidden: true }).count()).toBe(1);
+				const sheet = frame.locator('.t-sheet');
 				await sheet.waitFor({ state: 'visible' });
-				await page.raw.waitForTimeout(500);
 				expect(await sheet.locator('h4').textContent()).toBe('Elemento uno');
 				expect(await sheet.locator('.t-sheet-head button').getAttribute('aria-label')).toBe('Cerrar');
 				expect((await sheet.locator('.t-row-open, .t-btn--danger').allTextContents()).map((text) => text.trim())).toEqual(['Editar', 'Duplicar', 'Compartir', 'Eliminar']);
-				expect(await page.raw.evaluate(() => document.activeElement?.textContent?.trim())).toBe('Editar');
 				const [last, eliminate] = await Promise.all([sheet.locator('.t-row').last().boundingBox(), sheet.locator('.t-btn--danger').boundingBox()]);
 				expect(Math.round(eliminate!.y - (last!.y + last!.height))).toBeGreaterThan(8);
 				await sheet.locator('.t-row-open', { hasText: 'Duplicar' }).click();
 				await sheet.waitFor({ state: 'detached' });
+				// Drawn open it leaves the focus of the page alone; opened by a person, the focus enters its first action
+				await frame.getByRole('button', { name: 'Opciones de Elemento uno' }).click();
+				await sheet.waitFor({ state: 'visible' });
+				await expect.poll(() => frame.evaluate(() => document.activeElement?.textContent?.trim())).toBe('Editar');
 			} finally {
 				await page.close();
 			}
@@ -89,14 +93,11 @@ for (const theme of behaviorThemes) {
 		it('enables the button of the sheet that saves nothing yet once its name changes', async () => {
 			const page = await openManual('components/sheets', { width: 390, height: 844, touch: true, theme });
 			try {
-				const demo = page.raw.locator('[data-demo="nothing-to-save"]');
-				await demo.scrollIntoViewIfNeeded();
-				await demo.locator('[data-stage] button').first().click();
-				const check = demo.locator('.t-sheet-foot .t-btn--primary');
+				const { frame } = await openPieceOf(page.raw, 'nothing-to-save');
+				const check = frame.locator('.t-sheet-foot .t-btn--primary');
 				await check.waitFor({ state: 'visible' });
-				await page.raw.waitForTimeout(500);
 				expect(await check.isDisabled()).toBe(true);
-				const name = demo.locator('.t-sheet .t-input');
+				const name = frame.locator('.t-sheet .t-input');
 				const saved = await name.inputValue();
 				await name.fill(`${saved} bis`);
 				await expect.poll(() => check.isDisabled()).toBe(false);
@@ -105,9 +106,9 @@ for (const theme of behaviorThemes) {
 				await expect.poll(() => check.isDisabled()).toBe(true);
 				await name.fill(`${saved} bis`);
 				await check.click();
-				await demo.locator('.t-sheet').waitFor({ state: 'detached' });
+				await frame.locator('.t-sheet').waitFor({ state: 'detached' });
 				// What it saved is what it opens with next, with nothing to save
-				await demo.locator('[data-stage] button').first().click();
+				await frame.locator('[data-drawn] button').first().click();
 				await check.waitFor({ state: 'visible' });
 				expect(await name.inputValue()).toBe(`${saved} bis`);
 				expect(await check.isDisabled()).toBe(true);
@@ -119,20 +120,17 @@ for (const theme of behaviorThemes) {
 		it('answers the action in the head of the sheet that only shows a detail', async () => {
 			const page = await openManual('components/sheets', { width: 390, height: 844, touch: true, theme });
 			try {
-				const demo = page.raw.locator('[data-demo="head-action"]');
-				await demo.scrollIntoViewIfNeeded();
-				await demo.locator('[data-stage] button').first().click();
-				const action = demo.locator('.t-sheet-header [aria-label="Compartir"]');
+				const { frame } = await openPieceOf(page.raw, 'head-action');
+				const action = frame.locator('.t-sheet-header [aria-label="Compartir"]');
 				await action.waitFor({ state: 'visible' });
-				await page.raw.waitForTimeout(500);
-				const answer = demo.locator('.t-sheet [role="status"]');
+				const answer = frame.locator('.t-sheet [role="status"]');
 				expect((await answer.textContent())!.trim()).toBe('');
 				await action.tap();
 				await expect.poll(async () => (await answer.textContent())!.trim()).toBe('Aquí el producto comparte el elemento.');
 				// Closed and opened again, it starts without an answer
-				await demo.locator('.t-sheet-header [aria-label="Cerrar"]').click();
-				await demo.locator('.t-sheet').waitFor({ state: 'detached' });
-				await demo.locator('[data-stage] button').first().click();
+				await frame.locator('.t-sheet-header [aria-label="Cerrar"]').click();
+				await frame.locator('.t-sheet').waitFor({ state: 'detached' });
+				await frame.locator('[data-drawn] button').first().click();
 				await action.waitFor({ state: 'visible' });
 				expect((await answer.textContent())!.trim()).toBe('');
 			} finally {

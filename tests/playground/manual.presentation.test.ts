@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { components } from '../guard/components';
 import { listed } from '../guard/components-readme';
 import { apiOf } from './manual/api';
+import { examplesOf } from './drawn';
 import type { Docs } from './manual/docs/types';
 
 const pages = Object.entries(import.meta.glob<Docs>('./manual/docs/*.ts', { eager: true, import: 'docs' }))
@@ -22,7 +23,7 @@ describe('the components the sections of the manual present', () => {
 	});
 
 	it('include every component that an example of the manual shows', () => {
-		const shown = new Set(pages.flatMap(({ docs }) => docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'demo' && names.includes(block.piece) ? [block.piece] : [])))));
+		const shown = new Set(pages.flatMap(({ docs }) => docs.sections.flatMap((section) => section.blocks.flatMap((block) => ((block.type === 'demo' || block.type === 'states') && names.includes(block.piece) ? [block.piece] : [])))));
 		const missing = [...shown].filter((piece) => !presented.some(({ component }) => component === piece));
 		// Its place is Screen flows, a page of Foundations
 		expect(missing).toEqual(['FlowScreen']);
@@ -72,5 +73,30 @@ describe('the props, the snippets and the events of a component, as its README w
 			// What this reader does not know how to draw would be read as text
 			expect(JSON.stringify(apiOf(text)), component).not.toMatch(/`|\]\(|\*\*|\\n- /);
 		}
+	});
+});
+
+describe('the examples of the pages of components', () => {
+	const sources = import.meta.glob<string>('./manual/docs/*/*.svelte', { eager: true, query: '?raw', import: 'default' });
+
+	it('have an address of their own in their page, the states of a screen and the box that gathers them too', () => {
+		for (const { name, docs } of pages) {
+			const ids = docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'states' ? [block.id, ...examplesOf(block)] : examplesOf(block))));
+			expect(ids.filter((id, at) => ids.indexOf(id) !== at), name).toEqual([]);
+		}
+	});
+
+	it('draw their piece open when all they have is the button that opens it', () => {
+		const opened = pages.flatMap(({ name, docs }) =>
+			docs.sections.flatMap((section) => section.blocks).flatMap((block) =>
+				block.type !== 'demo' && block.type !== 'states' ? [] : examplesOf(block).flatMap((id) => {
+					const markup = sources[`./manual/docs/${name}/${id}.svelte`].replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
+					return /<(Sheet|Dialog|CommandPalette)\b[^>]*bind:open/.test(markup) ? [{ at: `${name}/${id}`, drawn: block.drawn !== undefined }] : [];
+				})
+			)
+		);
+		expect(opened.length).toBeGreaterThan(15);
+		// The options of a page live in its header, which is what the example shows: they open over the page
+		expect(opened.filter((one) => !one.drawn).map((one) => one.at)).toEqual(['navigation/header-open']);
 	});
 });

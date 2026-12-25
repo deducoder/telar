@@ -29,7 +29,11 @@
 		latest = key;
 		const demo = await demoOf(file);
 		if (latest !== key || !demo) return;
-		opening = true;
+		flushSync(() => (opening = true));
+		// What was open goes away whole first, a dialog over its sheet too: what the next example opens is its own
+		flushSync(() => (shown = undefined));
+		for (let wait = 0; wait < 100 && root!.querySelector('[aria-modal="true"]'); wait++) await new Promise((done) => setTimeout(done, 10));
+		if (latest !== key) return;
 		// A piece brings its first field into view, and Safari moves the page around this window to show it
 		Element.prototype.scrollIntoView = () => {};
 		flushSync(() => (shown = { key, Example: demo.component }));
@@ -74,16 +78,19 @@
 		if (document.activeElement === (event.shiftKey ? all[0] : all[all.length - 1])) event.stopPropagation();
 	}
 
+	// The form of an example has no server to go to: sent, this window stays. Heard on its way in, because a sheet keeps to itself the sending of a button with `formaction`
+	const stay = (event: SubmitEvent) => event.preventDefault();
+
 	// An open layer cancels a finger that has nothing to scroll in it, to keep its page still. The page here is the one of the manual, which goes on
 	const goOn = (event: TouchEvent) => event.stopPropagation();
 </script>
 
-<svelte:window onkeydowncapture={leave} />
+<svelte:window onkeydowncapture={leave} onsubmitcapture={stay} />
 <svelte:body ontouchmove={goOn} />
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (it only keeps the links of the example from leaving the window) -->
 <div class="telar" class:opening data-theme={mode} inert={opening} bind:this={root} onclick={stayInPlace}>
-	<div class="behind" data-drawn>
+	<div class="behind" data-drawn={shown?.key}>
 		{#if shown}{#key shown.key}<shown.Example />{/key}{/if}
 	</div>
 </div>

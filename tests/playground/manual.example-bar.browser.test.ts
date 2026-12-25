@@ -138,7 +138,7 @@ describe('Reiniciar ejemplo in the bar of an example', () => {
 	const cases: [path: string, id: string, what: string, use: (demo: ReturnType<FixturePage['raw']['locator']>) => Promise<void>][] = [
 		['components/field', 'field', 'what is written', (demo) => demo.locator('input').first().fill('Hola')],
 		['components/selection', 'check-and-radio', 'what is chosen', (demo) => demo.locator('input[type="checkbox"]').first().check()],
-		['components/inputs', 'editable-list', 'what is removed', (demo) => demo.getByRole('button', { name: /Quitar/ }).first().click()],
+		['components/inputs', 'editable-list-states', 'what is removed', (demo) => demo.getByRole('button', { name: /Quitar/ }).first().click()],
 		['components/disclosure', 'closed', 'what is open', (demo) => demo.locator('[data-stage] [aria-expanded="false"]').first().click()]
 	];
 	for (const [path, id, what, use] of cases)

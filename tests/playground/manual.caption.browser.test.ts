@@ -7,7 +7,9 @@ type Page = Awaited<ReturnType<typeof openManual>>;
 
 /** The examples that draw a screen and say what they show, by page. */
 const SCREENS = {
-	buttons: ['bottom-action', 'bottom-action-quiet', 'bottom-action-busy', 'bottom-action-disabled']
+	sheets: ['sheet-task'],
+	dialog: ['dialog', 'dialog-task'],
+	'command-palette': ['palette']
 };
 
 const SIZES = [{ width: 390, height: 844 }, { width: 1280, height: 800 }];
@@ -58,7 +60,7 @@ for (const theme of behaviorThemes) {
 					const page = await openManual(`components/${name}`, { ...size, theme });
 					try {
 						// Every example of the page that draws a screen and has a caption is in the list
-						const captioned = await page.raw.locator('[data-demo]:has([data-stage].screen):has([data-caption])').evaluateAll((all) => all.map((one) => one.getAttribute('data-demo')));
+						const captioned = await page.raw.locator('[data-demo]:has([data-stage]:is(.screen, .drawn)):has([data-caption])').evaluateAll((all) => all.map((one) => one.getAttribute('data-demo')));
 						expect(captioned).toEqual(ids);
 						for (const id of ids) {
 							const at = await atRest(page, id);
@@ -95,9 +97,9 @@ for (const theme of behaviorThemes) {
 			}, 90000);
 
 			it(`stays over the code once it is open, at ${size.width}`, async () => {
-				const page = await openManual('components/buttons', { ...size, theme });
+				const page = await openManual('components/dialog', { ...size, theme });
 				try {
-					const demo = page.raw.locator('[data-demo="bottom-action"]');
+					const demo = page.raw.locator('[data-demo="dialog"]');
 					await demo.getByRole('button', { name: 'Ver código' }).click();
 					await demo.locator('[data-code] code').first().waitFor();
 					const bottom = async (part: string) => (await demo.locator(part).boundingBox())!;

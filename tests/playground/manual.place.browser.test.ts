@@ -76,16 +76,38 @@ describe('a tap on an element of an example of the manual', () => {
 					const at = () => Math.round(-document.body.getBoundingClientRect().top);
 					const found: string[] = [];
 					let count = 0;
-					for (const stage of document.querySelectorAll<HTMLElement>('[data-stage]')) {
-						const demo = stage.closest('[data-demo]')!.getAttribute('data-demo');
-						const all = () => [...stage.querySelectorAll<HTMLElement>(tappable)];
+					// Each example, and each state of the ones that gather several
+					const shown = [...document.querySelectorAll<HTMLElement>('[data-stage]')].flatMap((stage) => {
+						const pills = [...stage.closest('[data-demo]')!.querySelectorAll<HTMLElement>('[data-states] button')];
+						return pills.length ? pills.map((pill) => ({ stage, pill })) : [{ stage, pill: undefined }];
+					});
+					for (const { stage, pill } of shown) {
+						const demo = pill?.id ?? stage.closest('[data-demo]')!.getAttribute('data-demo');
+						pill?.click();
+						await frame();
+						// A piece drawn open lives in a window of its own: its elements are the ones tapped
+						const own = stage.querySelector('iframe');
+						const drawn = () => own?.contentDocument?.querySelector<HTMLElement>('.telar:not([inert]) [data-drawn]');
+						const ready = async () => {
+							if (!own) return;
+							own.scrollIntoView({ block: 'center' });
+							for (let tries = 0; drawn()?.dataset.drawn !== `${own.dataset.file} ${own.dataset.turn}`; tries++) {
+								if (tries > 200) throw new Error(`${demo} is not drawn open`);
+								await new Promise((done) => setTimeout(done, 50));
+							}
+						};
+						await ready();
+						const all = () => [...(drawn() ?? stage).querySelectorAll<HTMLElement>(tappable)];
+						const address = () => location.href + (own?.contentWindow!.location.href ?? '');
 						let elements = all();
 						for (let i = 0; i < elements.length; i++) {
 							count++;
-							// Nobody can tap what an earlier tap took out of the page: the example opens again and its element is tapped there
-							if (!elements[i].isConnected) {
+							// Nobody can tap what an earlier tap took out of the page: the example opens again and its element is tapped there.
+							// A piece in its own window opens again for each one: the tap before may have closed it, and it is still on its way out
+							if (!elements[i].isConnected || (own && i > 0)) {
 								stage.closest('[data-demo]')!.querySelector<HTMLElement>('[data-bar] [aria-label="Reiniciar ejemplo"]')!.click();
 								await frame();
+								await ready();
 								elements = all();
 							}
 							const element = elements[i];
@@ -97,9 +119,10 @@ describe('a tap on an element of an example of the manual', () => {
 							await frame();
 							const y = at();
 							const href = location.href;
+							const both = address();
 							element.click();
 							await frame();
-							if (at() !== y || location.href !== href) found.push(`${demo}: ${element.outerHTML.slice(0, 80)} ${y} → ${at()} ${location.href.replace(href, '…')}`);
+							if (at() !== y || address() !== both) found.push(`${demo}: ${element.outerHTML.slice(0, 80)} ${y} → ${at()} ${location.href.replace(href, '…')}`);
 							if (location.href !== href) history.replaceState(history.state, '', href);
 							// A layer the element opened is closed again before the next one
 							document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
