@@ -2,28 +2,42 @@
 
 Control para subir o bajar un número, en sus variantes normal, chica y de campo. El chico cambia el menos por el bote de basura en su mínimo solo si recibe `onremove`; sin él, el menos se apaga como en el normal.
 
+## Import
+
+```js
+import Stepper from "telar/components/Stepper.svelte";
+```
+
+## Use
+
+Textos del producto: `decreaseLabel` e `increaseLabel`, y `maxText`.
+
+`min` y `max` los pone el producto; en el máximo el más se apaga. En `field` el número se escribe, y `label` y `rangeText` (como "De 1 a 10.") dan el nombre y la ayuda del rango. `help`, `optional`, `error`, `checking` y `success` se ven como en `Field`: primero la respuesta, luego `rangeText` y al final `help`. Al cambiar el número, el producto revisa de nuevo: para dar otra vez el éxito con el mismo texto, pasa antes por `checking` o quita `success`. El pequeño, en el mínimo, cambia "menos" por quitar (`removeLabel`) y solo emite `onremove`: quitar la línea es al instante, sin diálogo, y el producto pone `RemovedPlace` en su lugar.
+
+Para extras opcionales que empiezan en 0, pon el pequeño con `min={0}` dentro de una `t-line` con el nombre y el detalle del producto (como "+$12 · hasta 2"), sin precio de línea. En 0 el menos queda visible y apagado: nunca se vuelve quitar y nunca emite `onremove`. En el máximo el más se apaga y, si el producto da `maxText`, una región `aria-live` cortés lo anuncia. Una línea de pedido sin `min` sigue empezando en 1 y quitando en el mínimo.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `value` | `number` | obligatorio | enlazable |
+| `value` | `number` | obligatorio | enlazable; el número actual |
 | `min` | `number` | `1` | |
 | `max` | `number` | `Infinity` | |
-| `step` | `number` | `1` | |
-| `values` | `number[]` | | |
+| `step` | `number` | `1` | con `step` menos y más van al múltiplo anterior o siguiente (de 5 en 5) |
+| `values` | `number[]` | | menos y más recorren esa lista (como `[7, 14, 30]`), cuyos extremos son el mínimo y el máximo |
 | `variant` | `'default' \| 'small' \| 'field'` | `'default'` | |
 | `decreaseLabel` | `string` | obligatorio | |
 | `increaseLabel` | `string` | obligatorio | |
 | `removeLabel` | `string` | `'Quitar'` | solo con `onremove` |
-| `maxText` | `string` | `''` | |
-| `label` | `string` | `''` | se dibuja sobre el control; en el chico solo lo oye un lector de pantalla |
+| `maxText` | `string` | `''` | como "Máximo 2" |
+| `label` | `string` | `''` | se dibuja sobre el control; en el chico, que vive en una línea con su nombre, solo lo oye un lector de pantalla |
 | `rangeText` | `string` | `''` | sale en el máximo y, como error, con un número fuera del rango |
 | `help` | `string` | | |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
 | `error` | `string` | | sale de inmediato |
 | `checking` | `string` | | |
 | `success` | `string` | | se quita al cambiar el número |
-| `name` | `string` | | |
+| `name` | `string` | | con `name`, un formulario sin script lleva el valor en un campo oculto |
 
 ## Events
 

@@ -2,17 +2,27 @@
 
 Barra inferior que resume una selección y ofrece una sola acción.
 
+## Import
+
+```js
+import SummaryBar from "telar/components/SummaryBar.svelte";
+```
+
+## Use
+
+Textos del producto: `title`, `actionLabel` y, si hay, `detail` y `disabledReason`.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `visible` | `boolean` | obligatorio | |
+| `visible` | `boolean` | obligatorio | la muestra solo si hay una selección |
 | `title` | `string` | obligatorio | |
 | `detail` | `string` | `''` | |
 | `actionLabel` | `string` | obligatorio | |
-| `disabled` | `boolean` | `false` | |
-| `disabledReason` | `string` | `''` | |
-| `withTabBar` | `boolean` | `false` | |
+| `disabled` | `boolean` | `false` | apaga la acción |
+| `disabledReason` | `string` | `''` | dice por qué |
+| `withTabBar` | `boolean` | `false` | la sube sobre la barra de pestañas |
 
 ## Snippets
 
@@ -24,7 +34,7 @@ Barra inferior que resume una selección y ofrece una sola acción.
 
 | Evento | Firma |
 |---|---|
-| `onaction` | `() => void` |
+| `onaction` | `() => void`: resuelve la acción |
 
 ## Internal pieces
 

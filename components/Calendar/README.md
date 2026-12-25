@@ -2,6 +2,16 @@
 
 Base de los campos de fecha: un mes con su título, sus flechas y sus días. La usa `DatePicker`; el producto usa esa pieza y no esta.
 
+## Import
+
+```js
+import Calendar from "telar/components/Calendar.svelte";
+```
+
+## Use
+
+Base de `DatePicker` y de las piezas que piden una fecha: dibuja el mes, que empieza en lunes y siempre tiene seis semanas, en el idioma de `locale`, y desde su título, que un lector de pantalla oye con `yearsLabel`, llega a otro año.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |

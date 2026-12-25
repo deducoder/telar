@@ -2,12 +2,30 @@
 
 La ruta de una página (`t-crumbs`): en qué parte del producto está y un enlace a cada nivel de arriba, en una línea.
 
+## Import
+
+```js
+import Breadcrumbs from "telar/components/Breadcrumbs.svelte";
+```
+
+## Use
+
+Textos del producto: `label` y el `label` de cada nivel en `items`.
+
+Muestra los últimos cuatro niveles, contando la página actual, separados por «/»: al subir, el nivel que había salido regresa. La ruta es la estructura del producto y no el camino que siguió la persona, así que es la misma si llegó por un enlace directo o por la búsqueda. La página actual no es enlace y lleva `aria-current="page"`.
+
+Va en una sola línea, sin menú ni botón. Si no cabe, solo se corta la página actual, con «…». Los nombres de los niveles de arriba van completos: que sean cortos.
+
+Cuando el producto cambia `items` sin recargar la página, los niveles cambian en dos tiempos: primero se desvanece lo que sale y después la ruta se desliza a su lugar con lo nuevo. Con movimiento reducido no se deslizan. Si la persona subió con un enlace de la ruta, el foco queda en el primer nivel, a menos que el producto lo lleve a otro lugar.
+
+Sale desde 1024; en un teléfono no sale ni se oye, porque la cabecera ya trae su flecha para regresar al nivel de arriba.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `items` | `{ label: string; href: string }[]` | obligatorio | todos los niveles hasta esta página, que es el último; se ven los últimos cuatro. Si estuvo vacío y vuelve a tener niveles, la ruta entra sin movimiento, como la primera vez |
-| `label` | `string` | obligatorio | el nombre de la navegación, para un lector de pantalla |
+| `items` | `{ label: string; href: string }[]` | obligatorio | todos los niveles hasta esta página, que es el último, cada uno con su nombre (`label`) y su enlace (`href`); se ven los últimos cuatro. Si estuvo vacío y vuelve a tener niveles, la ruta entra sin movimiento, como la primera vez |
+| `label` | `string` | obligatorio | el nombre de la navegación, para un lector de pantalla ("Dónde estás") |
 
 ## Internal props
 

@@ -4,17 +4,29 @@ Una casilla para aceptar una sola cosa que se envía con un formulario, con su n
 
 Además acepta los atributos de `<input>`, menos `type`, `class`.
 
+## Import
+
+```js
+import Checkbox from "telar/components/Checkbox.svelte";
+```
+
+## Use
+
+Textos del producto: `label` y, si hacen falta, `detail`, `help` y `error`.
+
+Es una línea (`t-checkline`) con la casilla y su nombre, y toda la línea responde. La ayuda y el error salen debajo como en `Field`. Acepta los atributos de `<input>`: con `name`, su formulario la envía mientras está marcada, también sin JavaScript.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `label` | `string` | obligatorio | |
+| `label` | `string` | obligatorio | su nombre |
 | `detail` | `string` | | una segunda línea: qué hace, o por qué no se puede tocar |
 | `checked` | `boolean` | `false` | enlazable |
-| `disabled` | `boolean` | `false` | |
+| `disabled` | `boolean` | `false` | con `disabled` se ve apagada y no responde |
 | `help` | `string` | | |
 | `error` | `string` | | sale al salir de la casilla o al enviar su formulario; se quita al marcarla y vuelve al desmarcarla |
-| `submitted` | `boolean` | `false` | |
+| `submitted` | `boolean` | `false` | con él sale el error; el producto lo activa al enviar |
 
 ## Snippets
 

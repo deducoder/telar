@@ -2,15 +2,27 @@
 
 Insignia de estado: con un `status` lleva el símbolo de ese estado en contorno y su tono; compacta, es solo el símbolo; sin relleno (`plain`), símbolo y nombre en la línea de detalle. Con relleno es para un texto corto: al final de la cabecera de una tarjeta, y al final o en la segunda línea de una fila, el que no cabe se corta con «…»; sin relleno, uno largo se parte en las líneas que necesite, salvo en la segunda línea de una fila fija, donde termina en «…».
 
+## Import
+
+```js
+import Badge from "telar/components/Badge.svelte";
+```
+
+## Use
+
+Texto del producto: `label`.
+
+Es la misma insignia `t-badge`, no una pieza nueva. En una lista de filas que abren su detalle, la fila muestra solo el símbolo (el compacto), al borde derecho antes del chevron; con un cursor, al pasar sobre el símbolo aparece el nombre del estado, y en el teléfono no hay nada que revelar. Donde el elemento se lee (la vista detallada, una tarjeta que se trabaja ahí mismo y una fila que no abre nada) el estado va con su nombre en la línea de detalle. Una forma por lista, y el badge con relleno es solo para lo suelto, como un estado de acento. Los símbolos viven en `components/shared/status.ts`, que también usan `Notice` y `Toast` para success, warning y danger. En curso va en azul (info) y lo que requiere atención, en naranja (warning).
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `label` | `string` | obligatorio | |
-| `status` | `Status` | | |
-| `tone` | `'neutral' \| 'accent' \| 'draft'` | `'neutral'` | |
-| `compact` | `boolean` | `false` | |
-| `plain` | `boolean` | `false` | |
+| `label` | `string` | obligatorio | el texto de la insignia; en la compacta no se ve y es el nombre que dice el lector de pantalla |
+| `status` | `Status` | | con `status` (`done`, `running`, `waiting`, `scheduled`, `paused`, `failed`, `attention` o `disabled`) lleva el símbolo de su estado, en contorno, y su tono: la forma dice el estado y el color lo refuerza |
+| `tone` | `'neutral' \| 'accent' \| 'draft'` | `'neutral'` | sin `status`, `tone` es `neutral` (por omisión), `accent` o `draft`, y ninguno lleva icono |
+| `compact` | `boolean` | `false` | con `compact` y un `status` se ve solo el símbolo, en su tono y sin fondo (`t-badge--compact`, 24 × 24), con `role="img"` y el `label` como `aria-label` |
+| `plain` | `boolean` | `false` | lo deja sin relleno, en su tono, de 13/18 (`t-badge--plain`) |
 | `role` | `'status' \| 'timer'` | | para una insignia cuyo texto cambia mientras la persona está en la página, así un lector de pantalla lo dice: `status` para un estado que cambia solo, como abierto y cerrado; `timer` para una cuenta que corre. Una insignia que no cambia no lo lleva. La compacta sigue siendo una imagen con su nombre |
 
 ## Internal pieces

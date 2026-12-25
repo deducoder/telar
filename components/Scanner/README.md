@@ -1,17 +1,29 @@
 # Scanner
 
-Pantalla completa que lee un QR con la cámara trasera, con una salida para escribir el código. Deprecado: se quita en v0.16.0 y nada lo reemplaza.
+Pantalla completa que lee un QR con la cámara trasera, con una salida para escribir el código. Deprecado: se quita en v0.16.0 y nada lo reemplaza. Mientras tanto funciona igual.
+
+## Import
+
+```js
+import Scanner from "telar/components/Scanner.svelte";
+```
+
+## Use
+
+Textos del producto: `closeLabel`, `torchLabel`, `hint`, `typeLabel`, `deniedTitle` y `deniedText`.
+
+Pantalla completa con la cámara trasera. Usa `BarcodeDetector` y, sin él, la librería `jsqr`. Mientras el producto muestra su hoja con el resultado, `paused` es verdadero: no se lee y la cámara se oscurece; la hoja y el Toast del producto van en `children`. Si el código no se encuentra, el producto muestra su Toast de error y la cámara sigue lista. El nivel de las dos ramas sale de `--z-sheet`. Sin permiso de cámara muestra un estado vacío con `typeLabel` como acción principal, y `children` se sigue dibujando para que la captura manual del producto no desaparezca. `ontype` y `onclose` los resuelve el producto.
 
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `closeLabel` | `string` | obligatorio | |
-| `closeHref` | `string` | | |
+| `closeHref` | `string` | | con `closeHref`, el botón de cerrar es un enlace a esa dirección y funciona sin script; `onclose` se llama igual |
 | `torchLabel` | `string` | obligatorio | |
 | `hint` | `string` | obligatorio | |
 | `typeLabel` | `string` | obligatorio | |
-| `label` | `string` | `'Escanear código'` | |
+| `label` | `string` | `'Escanear código'` | nombra al diálogo |
 | `deniedTitle` | `string` | obligatorio | |
 | `deniedText` | `string` | obligatorio | |
 | `paused` | `boolean` | `false` | |
@@ -28,7 +40,7 @@ Pantalla completa que lee un QR con la cámara trasera, con una salida para escr
 
 | Evento | Firma |
 |---|---|
-| `onscan` | `(value: string) => void` |
+| `onscan` | `(value: string) => void`: recibe el texto del QR y no se repite el mismo código en 2 s |
 | `ontype` | `() => void` |
 | `onclose` | `() => void` |
 

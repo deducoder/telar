@@ -2,6 +2,22 @@
 
 El campo para pedir un periodo: un inicio y un final en dos cajas, con su nombre, su ayuda y su error una sola vez para las dos. Cada caja es la pieza de su dato. Un final igual al inicio es válido; uno antes del inicio es un error en cualquier tipo. Cualquier otra regla la valida el producto y la marca con `invalid`.
 
+## Import
+
+```js
+import RangeField from "telar/components/RangeField.svelte";
+```
+
+## Use
+
+Textos del producto: `label`, `startLabel`, `endLabel`, `separator` y `error`.
+
+Cada caja es la pieza de su dato, con su ícono o su signo, su formato y lo que abre: un `Field` en los números, un `DatePicker` en la fecha y un `TimePicker` en la hora. En un teléfono abren el calendario y el reloj del dispositivo; en una tableta o una computadora, los de Telar, encima del contenido y bajo su caja. En `quantity` es un `Stepper` con forma de campo: se apaga el botón que pasaría el inicio del final, o un número de `min` o `max`.
+
+Con un final antes del inicio, las dos cajas quedan en rojo. Un periodo de horas no cruza la medianoche: de 18:00 a 02:00 es un error. Un valor fuera de `min` o `max` nunca se cambia solo.
+
+Con `invalid`, las dos cajas quedan en rojo con ese mensaje debajo, y vuelven a la normalidad al quitarlo.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
@@ -15,8 +31,8 @@ El campo para pedir un periodo: un inicio y un final en dos cajas, con su nombre
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
 | `startLabel` | `string` | obligatorio | el nombre de la primera caja, que oye un lector de pantalla |
 | `endLabel` | `string` | obligatorio | el nombre de la segunda caja |
-| `separator` | `string` | obligatorio | la palabra entre las dos cajas |
-| `error` | `string` | obligatorio | que el final va antes del inicio; sale al salir de una caja o al enviar su formulario |
+| `separator` | `string` | obligatorio | la palabra entre las dos cajas, como "a" |
+| `error` | `string` | obligatorio | que el final va antes del inicio; sale al salir de la segunda caja, al salir de la primera si se cambió, o al enviar su formulario |
 | `submitted` | `boolean` | `false` | |
 | `invalid` | `string` | | lo que solo el producto sabe, como dos turnos que se enciman; sale de inmediato y gana a los demás |
 | `invalidText` | `(why: 'format' \| 'decimals' \| 'min' \| 'max' \| 'step') => string` | | lo que se dice de algo que una caja no toma; solo esa caja sale en rojo |

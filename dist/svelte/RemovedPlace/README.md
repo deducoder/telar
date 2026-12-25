@@ -2,13 +2,25 @@
 
 El lugar que deja una fila, una tarjeta o una línea de un pedido quitada: su mismo tamaño, forma y estructura, con línea punteada en vez de relleno, lo quitado atenuado y Deshacer; se cierra solo a los 8 s.
 
+## Import
+
+```js
+import RemovedPlace from "telar/components/RemovedPlace.svelte";
+```
+
+## Use
+
+Textos del producto: `undoLabel`, `undoName` y `removedLabel`.
+
+El lugar que deja lo quitado (`t-removed`): el producto lo pone donde estaba lo quitado, con lo que había dentro como `children`. `shape="card"` se quita junto con `t-removed-over`, y avisa una vez en desarrollo. El lugar mide lo mismo que lo quitado y tiene su forma, así que nada de la lista se mueve. Conserva la estructura de lo quitado, también en la tarjeta con su foto: solo cambian el relleno, que se va, y la línea, que se vuelve punteada; lo quitado queda al 40 %, fuera del alcance del dedo, del teclado y del lector de pantalla. En la tarjeta, Deshacer va centrado sobre la foto. Deshacer es una terciaria chica (`t-btn--text t-btn--small`) con su caja en el borde del contenido; en la fila ocupa más que el menú, así que lo quitado queda en un renglón y se corta con puntos suspensivos, y el lugar conserva el alto de la fila. El estado (`removedLabel`) se dice un cuadro después de aparecer, cuando su región ya está en la página, para que el lector de pantalla lo oiga; si lo quitado se quitó con el teclado y el foco se fue con ello, el foco pasa a Deshacer. Se cierra solo a los 8 s con `onclose`; su tiempo se detiene mientras hay un dedo o el mouse sobre la lista, el foco está en ella o la página está oculta, y al seguir le quedan al menos 2 s. El producto también lo quita cuando la persona quita otra cosa de la lista o sale de la pantalla, y con `onundo` pone otra vez lo quitado en su lugar. Hay uno a la vez en cada lista: el de lo último que se quitó, que nace donde estaba y se mueve con lo demás. Al aparecer, la pieza pierde su relleno y toma la línea punteada en su lugar, sin hundirse, y Deshacer entra deslizándose 8 desde la derecha, también sobre la foto de una tarjeta, con `--ease-out` y sin rebote; al deshacer, lo quitado solo se vuelve a encender en su lugar mientras Deshacer se va por donde llegó, más rápido, con `--ease-in`. Sus tiempos son los tokens de movimiento. Al cerrarse se desvanece rápido (120, `--ease-out`), antes de que algo llegue a su lugar, mientras lo que sigue se desliza a su lugar nuevo solo con `transform` (`--motion-slide`, `--ease-slide`), también de una columna a otra, y lo que está después de la lista en la página sube con ella la misma distancia en vez de brincar, salvo lo fijo a la pantalla, que se queda; si la lista aún se movía, cada cosa sigue desde donde se ve; lo que regresa con Deshacer no mueve nada. Si lo cierra otra cosa que se quita de la lista, esa se vuelve lugar al momento y la lista se reacomoda de inmediato llevándola consigo, sin hundirse, y su Deshacer aparece sobre ella con un fundido, sin entrar de lado. Con menos movimiento solo hay fundidos. Lo que se quita deslizando ya confirma con su gesto y no deja lugar, y lo que cambia sin irse, como un interruptor, se regresa con el mismo control.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `shape` | `'row' \| 'card' \| 'line'` | `'row'` | una fila (`t-row`), una tarjeta de cuadrícula (`t-card--sell`; deprecada: `card` se quita en v0.16.0 y nada la reemplaza) o una línea de un pedido que se ajusta (`t-li--edit` en `t-li-cards`), cuyos textos conservan los renglones que tenían |
 | `swiped` | `boolean` | `false` | viene de una línea quitada deslizando (`SwipeRemove`), que ya dejó su línea punteada sin relleno: no pierde un relleno ni se hunde, lo quitado entra atenuado y Deshacer con el resorte |
-| `undoLabel` | `string` | obligatorio | |
+| `undoLabel` | `string` | obligatorio | como "Deshacer" |
 | `undoName` | `string` | obligatorio | lo que oye un lector de pantalla del botón, con lo quitado: "Deshacer quitar Elemento dos" |
 | `removedLabel` | `string` | obligatorio | lo que oye un lector de pantalla cuando aparece: "Quitado" |
 

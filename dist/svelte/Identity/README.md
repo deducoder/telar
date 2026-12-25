@@ -2,15 +2,29 @@
 
 Identidad centrada de un negocio: foto redonda, nombre y una línea que lo describe.
 
+## Import
+
+```js
+import Identity from "telar/components/Identity.svelte";
+```
+
+## Use
+
+Textos del producto: `name`, `line` (opcional) y `alt`.
+
+La identidad de un negocio, centrada: foto redonda de 120 (`t-ident-img`), el nombre 16 debajo en serif 28/36 y la línea 8 debajo en 16/24 muted. En la página pública la foto solo se ve: se pasa `image` con su `alt`, que nunca va vacío porque la foto tiene significado. Donde el dueño la cambia, se pasa la carga redonda (`Upload` con `round`) en el snippet `upload`, que va en lugar de la foto y mide lo mismo, para que el dueño vea lo que ve su cliente. Un nombre o una línea largos sin espacios se parten donde haga falta y se quedan dentro del ancho.
+
+Sin `image` ni `upload` no dibuja círculo ni imagen: el nombre queda arriba y la línea debajo. Nunca un círculo con el degradado, ni la inicial del nombre, en lugar de la foto.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `image` | `string` | | |
-| `alt` | `string` | `''` | |
-| `logo` | `boolean` | `false` | la imagen es un logotipo: llena el círculo, centrada, y donde es transparente se ve el fondo de las tarjetas; una que no es cuadrada se recorta por sus lados |
+| `alt` | `string` | `''` | lo que muestra la foto |
+| `logo` | `boolean` | `false` | la imagen es un logotipo: llena el círculo de borde a borde, centrada, y donde es transparente se ve el fondo de las tarjetas (`t-ident--logo`); una que no es cuadrada se recorta por sus lados; en la carga redonda (`Upload` con `round`), dentro o fuera de `Identity`, se ve igual |
 | `name` | `string` | obligatorio | |
-| `line` | `string` | | |
+| `line` | `string` | | sin `line` no se dibuja nada |
 
 ## Snippets
 

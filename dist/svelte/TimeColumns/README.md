@@ -2,6 +2,12 @@
 
 Base de los campos de hora: dos columnas, hora y minuto, donde lo que queda en la banda del centro es lo elegido. La usa `TimePicker`; el producto usa esa pieza y no esta.
 
+## Import
+
+```js
+import TimeColumns from "telar/components/TimeColumns.svelte";
+```
+
 ## Props
 
 | Prop | Tipo | Por omisión | |

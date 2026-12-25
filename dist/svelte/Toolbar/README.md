@@ -2,21 +2,33 @@
 
 Barra de herramientas de escritorio con búsqueda, cambio de vista y píldoras.
 
+## Import
+
+```js
+import Toolbar from "telar/components/Toolbar.svelte";
+```
+
+## Use
+
+Textos del producto: `searchLabel`, `viewsLabel` y el `label` de cada una de las `views`.
+
+La barra de herramientas de escritorio (`t-toolbar`): la búsqueda (`t-affix`, `search` enlazable, `onsearch`) al inicio y, al final de la misma línea, las vistas como `t-seg t-seg--icons` (por ejemplo lista y cuadrícula; cada una con su `icon`, `view` enlazable y `onview`).
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `searchLabel` | `string` | obligatorio | |
+| `searchLabel` | `string` | obligatorio | el marcador y el nombre de la búsqueda |
 | `search` | `string` | `''` | enlazable |
 | `viewsLabel` | `string` | | |
-| `views` | `View[]` | | |
+| `views` | `View[]` | | sin `views` no hay control |
 | `view` | `string` | | enlazable |
 
 ## Snippets
 
 | Snippet | |
 |---|---|
-| `pills` | opcional |
+| `pills` | opcional; las píldoras del snippet `pills` van en su propia fila (`t-toolbar-pills`), debajo |
 
 ## Events
 
