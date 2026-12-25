@@ -115,7 +115,7 @@
 			<li><b>Columnas enteras</b><span>Lo que se acomoda en filas o rejillas ocupa columnas enteras: nada se mide con un ancho suelto.</span></li>
 			<li><b>El medianil separa tarjetas</b><span>El espacio entre tarjetas de una rejilla es el medianil del ancho: {all[0].gutter} en móvil, {all[1].gutter} en tableta y escritorio.</span></li>
 			<li><b>Centrado, con eje propio</b><span>Un bloque centrado tiene su propio eje: dentro de él nada se alinea a la izquierda, y su texto no pasa de dos líneas.</span></li>
-			<li><b>La hoja puede ser diálogo</b><span>Lo que en móvil es una hoja que sube, en escritorio puede ser un diálogo centrado o un panel lateral. La decisión es del componente.</span></li>
+			<li><b>El producto elige la pieza de cada tamaño</b><span>Lo que en el teléfono va en una hoja, en tableta puede ir en un diálogo y en computadora, en un panel lateral o en un diálogo. Son piezas distintas: ninguna se vuelve otra por el ancho de la ventana.</span></li>
 		</ol>
 	</section>
 </FoundationPage>

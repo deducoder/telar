@@ -10,7 +10,7 @@ const plain = (value: string) => value.replace('px', '');
 /** The titles of the rules of each page, in order: each one stands over its whole explanation. */
 const rules: Record<string, { title: string; titles: string[] }> = {
 	space: { title: 'Space', titles: ['Solo la escala', 'Espacio, no cajas'] },
-	layout: { title: 'Layout', titles: [`Todo en múltiplos de ${plain(tokens.layout.baseline)}`, 'Columnas enteras', 'El medianil separa tarjetas', 'Centrado, con eje propio', 'La hoja puede ser diálogo'] },
+	layout: { title: 'Layout', titles: [`Todo en múltiplos de ${plain(tokens.layout.baseline)}`, 'Columnas enteras', 'El medianil separa tarjetas', 'Centrado, con eje propio', 'El producto elige la pieza de cada tamaño'] },
 	radius: { title: 'Radius', titles: ['Elige por función', 'El foco sigue la forma', 'La forma es de Telar'] },
 	motion: { title: 'Motion', titles: ['Movimiento reducido', 'Solo con tokens'] },
 	iconography: { title: 'Iconography', titles: ['El color del texto', 'Con la primera línea', 'Marcas de redes', 'Sin emoji', 'Estados de flujo', 'Historial y lealtad'] },
