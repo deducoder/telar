@@ -9,6 +9,11 @@
 		'text-long': [['t-btn--text', 'Prefiero hacerlo después'], ['t-btn--primary', 'Continuar con mi cuenta']],
 		'text-hover': [['t-btn--text is-hover', 'Ahora no'], ['t-btn--primary', 'Continuar']],
 		'text-pressed': [['t-btn--text is-active', 'Ahora no'], ['t-btn--primary', 'Continuar']],
+		'too-long': [['t-btn--secondary', 'Conservar la sección con sus elementos'], ['t-btn--destructive', 'Eliminar la sección para siempre y también sus elementos']],
+		'too-long-text': [['t-btn--text', 'Conservar'], ['t-btn--primary', 'Eliminar la sección para siempre y también sus elementos']],
+		'too-long-one': [['t-btn--primary', 'Eliminar la sección para siempre y también sus elementos']],
+		'too-long-word': [['t-btn--secondary', 'Volver'], ['t-btn--primary', 'Supercalifragilisticoespialidosamente-electroencefalografista']],
+		'too-long-small': [['t-btn--text t-btn--small', 'Llamar'], ['t-btn--text t-btn--small', 'Ver la ubicación de la sucursal en el mapa de la ciudad']],
 		'small-short': [['t-btn--text t-btn--small', 'Llamar'], ['t-btn--text t-btn--small', 'Ver ubicación']]
 	};
 </script>

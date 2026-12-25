@@ -5,8 +5,8 @@
 	import SidePanel from '../../../components/SidePanel/SidePanel.svelte';
 
 	let { theme = 'light', long = '', view = '', acts = 'two', lines = '0', busy = '', labels = '', badge = 'yes', time = '10:43' }: { time?: string; badge?: string; theme?: string; long?: string; view?: string; acts?: string; lines?: string; busy?: string; labels?: string } = $props();
-	// Long labels do not fit in half the row, so the decisions stack.
-	const reject = $derived(labels === 'long' ? 'Reject and tell whoever sent it' : 'Reject');
+	// Long labels do not fit in half the row, so the decisions stack; `over` has one that does not fit in the row whole.
+	const reject = $derived(labels === 'over' ? 'Reject the request, give back what was paid for it and tell the person who sent it' : labels === 'long' ? 'Reject and tell whoever sent it' : 'Reject');
 	const accept = $derived(labels === 'long' ? 'Accept and start preparing it' : 'Accept');
 	const groups = [{ name: 'General', items: [{ href: '#a', label: 'Home', icon: 'M200-200h560v-560H200v560Z' }] }];
 	const account = { href: '#d', label: 'Your account', icon: 'M200-200h560v-560H200v560Z' };
