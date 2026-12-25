@@ -18,9 +18,13 @@ export function reach(): { readonly scrolls: boolean; attach: (body: HTMLElement
 				scrolls = (over && focusable(body).length === 0) || (untrack(() => scrolls) && document.activeElement === body);
 			};
 			const sizes = new ResizeObserver(measure);
+			// Only what comes in is watched again: what is watched anew while a change of size is told is an error of the page in Safari
+			let watched: Element[] = [];
 			const watch = () => {
-				sizes.disconnect();
-				for (const one of [body, ...body.children]) sizes.observe(one);
+				const now = [body, ...body.children];
+				for (const one of watched) if (!now.includes(one)) sizes.unobserve(one);
+				for (const one of now) if (!watched.includes(one)) sizes.observe(one);
+				watched = now;
 			};
 			const changes = new MutationObserver(() => {
 				watch();
