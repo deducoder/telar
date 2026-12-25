@@ -105,4 +105,37 @@ describe('the zones of a side panel', () => {
 			await page.close();
 		}
 	});
+
+	it('keep whole the word of a button beside a long title', async () => {
+		const page = await openFixture('SidePanelZonesFixture', { width: 1440, height: 800 });
+		try {
+			const lines = await page.evaluate(() => {
+				const head = document.querySelector('.t-sidepanel-head')!;
+				head.innerHTML = '<div style="display:flex"><h2></h2><button type="button" style="font:inherit">Cerrar</button><a class="t-btn t-btn--text" href="#a">Editar</a></div>';
+				head.querySelector('h2')!.textContent = 'Un título muy largo que no cabe en una sola línea junto a sus dos botones y sigue';
+				return [...head.querySelectorAll('button, a')].map((one) => {
+					const range = document.createRange();
+					range.selectNodeContents(one);
+					return range.getClientRects().length;
+				});
+			});
+			expect(lines).toEqual([1, 1]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('still break a word of a button that is longer than the panel', async () => {
+		const page = await openFixture('SidePanelZonesFixture', { width: 1440, height: 800 });
+		try {
+			const over = await page.evaluate((word) => {
+				document.querySelector('.t-sidepanel-foot')!.innerHTML = `<button type="button">${word}</button>`;
+				const foot = document.querySelector('.t-sidepanel-foot')!;
+				return foot.scrollWidth - foot.clientWidth;
+			}, LONG);
+			expect(over).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
 });

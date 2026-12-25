@@ -215,4 +215,23 @@ describe('the box of a dialog with zones', () => {
 			await page.close();
 		}
 	});
+
+	it('keep whole the word of a button beside a long title', async () => {
+		const page = await openFixture('DialogZonesFixture', { width: 1280, height: 800 });
+		try {
+			const lines = await page.evaluate(() => {
+				const head = document.querySelector('.t-dialog-head')!;
+				head.innerHTML = '<div style="display:flex"><h2></h2><button type="button" style="font:inherit">Cerrar</button><a class="t-btn t-btn--text" href="#a">Editar</a></div>';
+				head.querySelector('h2')!.textContent = 'Un título todavía más largo que un diálogo, que no cabe en una sola línea junto a sus dos botones y sigue';
+				return [...head.querySelectorAll('button, a')].map((one) => {
+					const range = document.createRange();
+					range.selectNodeContents(one);
+					return range.getClientRects().length;
+				});
+			});
+			expect(lines).toEqual([1, 1]);
+		} finally {
+			await page.close();
+		}
+	});
 });
