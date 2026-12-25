@@ -2,21 +2,33 @@
 
 Sección que se pliega y se abre desde su título, con un conteo o un resumen a la vista.
 
+## Import
+
+```js
+import Disclosure from "telar/components/Disclosure.svelte";
+```
+
+## Use
+
+Texto del producto: `title`.
+
+Abre y cierra sin animar alto, margen ni rejilla: el cuerpo se descubre con un recorte (`clip-path`) y lo que sigue a la sección dentro de su mismo contenedor (sus hermanos siguientes) se desliza con `transform`, cada uno lo que de verdad se mueve (no se desliza lo que queda a su lado ni lo que es `fixed` o `absolute`), se abre en 200 ms con `--ease-out` y lo que guarda llega entero cuando el borde ya pasó, bajando 8 mientras aparece después de `--motion-stagger`; se cierra más rápido, en 150 ms con `--ease-in`, y lo que guarda se desvanece primero. Al terminar no queda ningún `transform` ni animación. Lo que está fuera de ese contenedor no se desliza: cambia de lugar de golpe. Con `prefers-reduced-motion` el cuerpo solo se desvanece en `--motion-fast` (120 ms ahí) y nada se desplaza. Si se toca otra vez a media animación, invierte desde donde va.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `title` | `string` | obligatorio | |
-| `count` | `number \| string` | | |
-| `summary` | `string` | | |
-| `id` | `string` | | |
+| `count` | `number \| string` | | el conteo que siempre se ve |
+| `summary` | `string` | | dice en palabras lo elegido ("· Todos") en lugar del conteo |
+| `id` | `string` | | con `id` recuerda abierto o cerrado mientras la persona siga en la pantalla |
 | `open` | `boolean` | `false` | enlazable |
 
 ## Snippets
 
 | Snippet | |
 |---|---|
-| `children` | obligatorio |
+| `children` | obligatorio; el contenido |
 
 ## Internal pieces
 

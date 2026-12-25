@@ -2,6 +2,18 @@
 
 Cuánto hay de un total, como el espacio que se ha usado. No termina: lleno es un límite, no un éxito.
 
+## Import
+
+```js
+import Meter from "telar/components/Meter.svelte";
+```
+
+## Use
+
+Textos del producto: `label` y `valueLabel`.
+
+Cuánto hay (`value`) de un total (`max`), con el mismo dibujo de `t-meter`. No termina: cuando se llena llegó a un límite, así que su barra conserva el acento y nunca va en verde; su número sale más fuerte. Lo que avanza hacia un final es un `Progress`. Varios juntos van dentro de un `t-meters`. Un lector de pantalla lo oye como un medidor, con su nombre y su `valueLabel`.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |

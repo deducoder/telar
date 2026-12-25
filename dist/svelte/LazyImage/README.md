@@ -6,15 +6,25 @@ Además acepta los atributos de `<img>`, menos `class`, `loading`, `decoding`, `
 
 Si le pasas `onload` u `onerror`, corren los dos: primero el de la pieza y luego el tuyo. Así la imagen sale de su estado de carga o muestra que falló aunque el tuyo falle. Para poner una foto de respaldo cuando una falla, cambia la prop `src`: al fallar, la pieza quita la imagen, así que cambiar `event.currentTarget.src` ya no la muestra.
 
+## Import
+
+```js
+import LazyImage from "telar/components/LazyImage.svelte";
+```
+
+## Use
+
+Texto del producto: `alt`.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `src` | `string` | | |
+| `src` | `string` | | la imagen |
 | `alt` | `string` | obligatorio | |
-| `ratio` | `'1x1' \| '4x3' \| '16x9' \| '3x4'` | `'4x3'` | |
-| `eager` | `boolean` | `false` | |
-| `name` | `string` | | en una tarjeta con foto, el nombre de lo que muestra: va en el lugar de la foto que falta, en vez del ícono |
+| `ratio` | `'1x1' \| '4x3' \| '16x9' \| '3x4'` | `'4x3'` | la proporción (`1x1`, `4x3`, `16x9`, `3x4`) |
+| `eager` | `boolean` | `false` | apaga la carga diferida para lo que está arriba del pliegue |
+| `name` | `string` | | en una tarjeta con foto, el nombre de lo que muestra: el estado vacío lo lleva en vez del ícono de imagen, centrado, en la letra de texto y el color de texto secundario, hasta tres líneas (`t-img-name`), oculto al lector de pantalla porque la tarjeta ya lo dice |
 
 ## Internal pieces
 

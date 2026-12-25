@@ -2,6 +2,18 @@
 
 Unas cuantas cifras, cada una con su nombre, acomodadas por el ancho de su lugar.
 
+## Import
+
+```js
+import Figures from "telar/components/Figures.svelte";
+```
+
+## Use
+
+Textos del producto: el `label`, el `value` y, si cambió, el `change` de cada una de las `items`; y, si el lugar no tiene un título que lo diga, `label`.
+
+El valor es un texto corto que el producto ya escribió, como «$96,320.50» o «1,204»: Telar no le da formato. Se acomodan por el ancho de su lugar, sin una propiedad de columnas: hasta tres van en una línea y cuatro, de dos en dos hasta que caben en una. Una cifra que no cabe junto a las otras baja completa a la línea de abajo; nunca se corta ni se hace más chica. `change` dice cómo cambió, con palabras («12 más que ayer»), no solo con una flecha o un signo; va en gris bajo el valor. Los nombres, los valores y los cambios de un renglón empiezan a la misma altura, aunque uno ocupe dos líneas: eso lo acomoda `Figures`, así que las cifras con cambio van con el componente y no con las clases a mano. Con más de cuatro ninguna destaca: usa una lista.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |

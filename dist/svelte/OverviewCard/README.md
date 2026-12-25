@@ -1,6 +1,18 @@
 # OverviewCard
 
-Tarjeta de resumen de algo que la persona tiene funcionando: su nombre, su estado y su regla en la cabeza, sus ajustes al final de ella y tres cifras de cómo va. Deprecado: usa `Card` y `Figures`; se quita en v0.16.0.
+Tarjeta de resumen de algo que la persona tiene funcionando: su nombre, su estado y su regla en la cabeza, sus ajustes al final de ella y tres cifras de cómo va. Deprecado: usa `Card` y `Figures`; se quita en v0.16.0. Mientras tanto funciona igual.
+
+## Import
+
+```js
+import OverviewCard from "telar/components/OverviewCard.svelte";
+```
+
+## Use
+
+Textos del producto: `title`, `rule`, el `label` y el `value` de cada una de las `figures`, `note` y `settingsLabel`.
+
+La tarjeta de resumen (`t-card--overview`) dice cómo va algo que la persona tiene funcionando. En la cabeza va el nombre (`title`) y, en su línea de detalle, el estado que da el producto en el snippet `status` (`<Badge plain …>`, símbolo y nombre sin relleno) seguido de «· `rule`». Abajo van sus cifras (`figures`, tres, cada una con su etiqueta, en `t-figs`); una cosa en pausa o terminada las conserva y su estado lo dice. Con `onsettings`, el único botón de ícono de la tarjeta, los ajustes de esa cosa, va al final de la cabeza como terciaria de solo ícono; va en la tarjeta desde la primera, también cuando la página muestra una sola, para que nada cambie de lugar cuando llega la segunda. La cabecera de la página es para lo de la página. Un nombre largo baja a dos líneas sin chocar con los ajustes.
 
 ## Props
 
@@ -9,7 +21,7 @@ Tarjeta de resumen de algo que la persona tiene funcionando: su nombre, su estad
 | `title` | `string` | obligatorio | |
 | `rule` | `string` | | va después del estado, separada por «·»; una larga ocupa las líneas que necesita junto al estado. Un «·» dentro de tu texto es tuyo: pégalo a la palabra anterior con un espacio que no se parte si no debe abrir una línea |
 | `figures` | `Figure[]` | | |
-| `note` | `string` | | |
+| `note` | `string` | | sin cifras, `note` dice cuándo empieza una cosa programada |
 | `settingsLabel` | `string` | `'Ajustes'` | |
 | `settingsHref` | `string` | | la página de los ajustes: con ella son un enlace, que abre también sin JavaScript, en lugar del botón |
 

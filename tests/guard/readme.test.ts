@@ -211,19 +211,6 @@ describe('README says how to import each component and which texts the product p
 		expect(components).toContain('Solo diez traen algún texto por omisión, en español, que el producto puede cambiar: `Choice` (`placeholder`, `count`, `doneLabel` y `closeLabel`), `CopyButton` (`copiedLabel` y `errorLabel`), `DatePicker` (`placeholder`, `refusedText`, `clearLabel`, `yearsLabel`, `prevLabel` y `nextLabel`), `Field` (`clearLabel`, `showLabel` y `hideLabel`), `RangeField` (los de `DatePicker` y `TimePicker`), `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`), `Stepper` (`removeLabel`), `Steps` (`statusLabels`, `heldLabel` y `countLabel`) y `TimePicker` (`placeholder`, `clearLabel`, `hourLabel`, `minuteLabel` y lo que dice de una hora que no toma, que cambia con `invalidText`).');
 	});
 
-	it('explains the CodeBlock: its tabs, its syntax tokens, the copy of the chosen tab and the 2 s of "Copiado"', () => {
-		const block = entry('CodeBlock');
-		expect(block).toContain('`svelte`');
-		expect(block).toContain('`html`');
-		expect(block).toMatch(/pestañas Svelte y HTML/);
-		expect(block).toContain('`--code-keyword`, `--code-tag`, `--code-attr` y `--code-string`');
-		expect(block).toMatch(/nunca se cortan ni se parten/);
-		expect(block).toMatch(/código de la pestaña elegida/);
-		expect(block).toMatch(/por 2 s/);
-		expect(block).toContain('`compact`');
-		expect(block).toMatch(/en el teléfono conserva ese tamaño: el bloque lleva `text-size-adjust: 100%`/);
-	});
-
 	it('says the CSS-only pieces are used with their t-* classes and have no component', () => {
 		expect(components).toMatch(/solo CSS/i);
 		expect(components).toMatch(/clases `t-\*`/);
@@ -421,26 +408,6 @@ describe('README says when the first control of a layer shows its focus ring', (
 	});
 });
 
-describe('README says how Disclosure folds', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
-	const start = readme.indexOf('### Disclosure');
-	const text = readme.slice(start, readme.indexOf('\n### ', start + 5));
-
-	it('reveals the body with a clip and slides its following siblings with transform, opening in 200 ms and closing faster', () => {
-		expect(text).toMatch(/sin animar alto, margen ni rejilla/);
-		expect(text).toMatch(/recorte/);
-		expect(text).toMatch(/hermanos siguientes/);
-		expect(text).toMatch(/`transform`/);
-		expect(text).toMatch(/se abre en 200 ms con `--ease-out` y lo que guarda llega entero cuando el borde ya pasó/);
-		expect(text).toMatch(/se cierra más rápido, en 150 ms con `--ease-in`/);
-	});
-
-	it('says what is outside its container jumps and what reduced motion does', () => {
-		expect(text).toMatch(/fuera de ese contenedor[^.]*de golpe/);
-		expect(text).toMatch(/prefers-reduced-motion[^.]*120 ms/);
-	});
-});
-
 describe('README says how a sheet ends and where the actions of its item go', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 	const start = readme.indexOf('\n### Sheet\n');
@@ -496,34 +463,6 @@ describe('README says how the featured photo card works', () => {
 		expect(readme).toContain('mide una vez y media la de la rejilla');
 		expect(readme).toContain('foto 1:1, nombre hasta en dos renglones y descripción hasta en dos');
 		expect(readme).toContain('el pie de la cuadrícula');
-	});
-});
-
-describe('README says how the featured row works', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
-	const start = readme.indexOf('\n### CardRow\n');
-	const text = readme.slice(start, readme.indexOf('\n### ', start + 5));
-
-	it('names its class, its cards and its label', () => {
-		expect(text).toContain('`t-cardrow`');
-		expect(text).toContain('t-card--feature');
-		expect(text).toContain('`label`');
-	});
-
-	it('says it is for 2 to 6 items and that the component does not enforce it', () => {
-		expect(text).toContain('Es para 2 a 6 elementos');
-		expect(text).toContain('el componente no los cuenta ni los limita');
-	});
-
-	it('says it stops at each card, 16 from the edge, and that it never advances by itself', () => {
-		expect(text).toContain('se detiene en cada tarjeta, alineada al inicio, a 16 del borde');
-		expect(text).toContain('Ninguna fila avanza sola');
-	});
-
-	it('says it runs to the edge of the screen, the next card peeks and there is no scrollbar', () => {
-		expect(text).toContain('Llega hasta el borde de la pantalla');
-		expect(text).toContain('la tarjeta siguiente se asoma');
-		expect(text).toContain('no se ve la barra de desplazamiento');
 	});
 });
 
@@ -789,11 +728,6 @@ describe('README describes the component texts and functions as they are', () =>
 		expect(components).toContain('Una hoja hecha solo de switches no lleva `doneLabel`: no hay check');
 		expect(components).toContain('el check de `doneLabel` guarda solo los campos');
 		expect(components).not.toMatch(/no lleva `action`|`action` guarda/);
-	});
-
-	it('says which texts of TimeLeft are functions, and what each one receives', () => {
-		expect(components).toContain('`label` (una función que recibe los minutos y arma el texto junto al reloj, por ejemplo "12 min")');
-		expect(components).toContain('`announce`, opcional, otra función de los minutos que arma la frase que oyen los lectores de pantalla (por omisión, `label`)');
 	});
 });
 

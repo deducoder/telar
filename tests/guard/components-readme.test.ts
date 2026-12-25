@@ -81,6 +81,62 @@ describe('what the README of each component says', () => {
 		expect(text).toMatch(/Con movimiento reducido cambian de lugar sin deslizarse/);
 		expect(text).not.toMatch(/línea de acento/);
 	});
+
+	it('CodeBlock: its tabs, its syntax tokens, the copy of the chosen tab and the 2 s of "Copiado"', () => {
+		const block = said('CodeBlock');
+		expect(block).toContain('`svelte`');
+		expect(block).toContain('`html`');
+		expect(block).toMatch(/pestañas Svelte y HTML/);
+		expect(block).toContain('`--code-keyword`, `--code-tag`, `--code-attr` y `--code-string`');
+		expect(block).toMatch(/nunca se cortan ni se parten/);
+		expect(block).toMatch(/código de la pestaña elegida/);
+		expect(block).toMatch(/por 2 s/);
+		expect(block).toContain('`compact`');
+		expect(block).toMatch(/en el teléfono conserva ese tamaño: el bloque lleva `text-size-adjust: 100%`/);
+	});
+
+	it('Disclosure: it reveals the body with a clip and slides its following siblings with transform, opening in 200 ms and closing faster', () => {
+		const text = said('Disclosure');
+		expect(text).toMatch(/sin animar alto, margen ni rejilla/);
+		expect(text).toMatch(/recorte/);
+		expect(text).toMatch(/hermanos siguientes/);
+		expect(text).toMatch(/`transform`/);
+		expect(text).toMatch(/se abre en 200 ms con `--ease-out` y lo que guarda llega entero cuando el borde ya pasó/);
+		expect(text).toMatch(/se cierra más rápido, en 150 ms con `--ease-in`/);
+	});
+
+	it('Disclosure: what is outside its container jumps and what reduced motion does', () => {
+		expect(said('Disclosure')).toMatch(/fuera de ese contenedor[^.]*de golpe/);
+		expect(said('Disclosure')).toMatch(/prefers-reduced-motion[^.]*120 ms/);
+	});
+
+	it('CardRow: its class, its cards and its label', () => {
+		expect(said('CardRow')).toContain('`t-cardrow`');
+		expect(said('CardRow')).toContain('t-card--feature');
+		expect(said('CardRow')).toContain('`label`');
+	});
+
+	it('CardRow: it is for 2 to 6 items and the component does not enforce it', () => {
+		expect(said('CardRow')).toContain('Es para 2 a 6 elementos');
+		expect(said('CardRow')).toContain('el componente no los cuenta ni los limita');
+	});
+
+	it('CardRow: it stops at each card, 16 from the edge, and it never advances by itself', () => {
+		expect(said('CardRow')).toContain('se detiene en cada tarjeta, alineada al inicio, a 16 del borde');
+		expect(said('CardRow')).toContain('Ninguna fila avanza sola');
+	});
+
+	it('CardRow: it runs to the edge of the screen, the next card peeks and there is no scrollbar', () => {
+		expect(said('CardRow')).toContain('Llega hasta el borde de la pantalla');
+		expect(said('CardRow')).toContain('la tarjeta siguiente se asoma');
+		expect(said('CardRow')).toContain('no se ve la barra de desplazamiento');
+	});
+
+	it('TimeLeft: which texts are functions, what each one receives and which one is optional', () => {
+		expect(row('TimeLeft', 'label')).toContain('una función que recibe los minutos y arma el texto junto al reloj, por ejemplo "12 min"');
+		expect(row('TimeLeft', 'announce')).toContain('otra función de los minutos que arma la frase que oyen los lectores de pantalla (por omisión, `label`)');
+		expect(row('TimeLeft', 'announce')).not.toContain('obligatorio');
+	});
 });
 
 describe('the form of the README of a component', () => {

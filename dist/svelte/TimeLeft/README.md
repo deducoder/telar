@@ -2,15 +2,27 @@
 
 Insignia del tiempo que queda para atender algo, con aviso al acercarse el final y un estado vencido.
 
+## Import
+
+```js
+import TimeLeft from "telar/components/TimeLeft.svelte";
+```
+
+## Use
+
+La insignia del tiempo que queda para atender algo, que va en el lugar de la derecha de la cabecera de una tarjeta. Textos y números del producto: `minutes`, `warnAt`, `label`, `expiredLabel` y `announce`.
+
+Mientras corre es una insignia neutral con `access_time` y `role="timer"`. Al llegar a `warnAt` pasa a advertencia y la frase se anuncia una sola vez, en una región `role="status"` propia: la insignia cambia cada minuto y no se lee cada vez. Si el tiempo vuelve a quedar sobre el umbral y lo cruza otra vez, se anuncia otra vez. Con `minutes` en 0 o menos es una insignia apagada con `expiredLabel`, sin icono ni rojo; pasar la tarjeta a las terminadas es del producto. Mientras corre, el menú de opciones vive en la hoja del elemento, no en la tarjeta.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `minutes` | `number` | obligatorio | |
-| `warnAt` | `number` | obligatorio | |
-| `label` | `(minutes: number) => string` | obligatorio | |
-| `announce` | `(minutes: number) => string` | | |
-| `expiredLabel` | `string` | obligatorio | |
+| `minutes` | `number` | obligatorio | los minutos que quedan, que el producto mantiene al día |
+| `warnAt` | `number` | obligatorio | el umbral, en minutos |
+| `label` | `(minutes: number) => string` | obligatorio | una función que recibe los minutos y arma el texto junto al reloj, por ejemplo "12 min" |
+| `announce` | `(minutes: number) => string` | | otra función de los minutos que arma la frase que oyen los lectores de pantalla (por omisión, `label`) |
+| `expiredLabel` | `string` | obligatorio | el texto con `minutes` en 0 o menos |
 
 ## Internal pieces
 
