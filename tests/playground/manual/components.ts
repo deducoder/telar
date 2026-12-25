@@ -45,6 +45,7 @@ export const offCanvas: Board[] = [
 	{ board: 'QR code', path: 'components/qr-code' },
 	{ board: 'Menus', path: 'components/menus-and-dialogs' },
 	{ board: 'Dialog', path: 'components/dialog' },
+	{ board: 'Side panel', path: 'components/side-panel' },
 	{ board: 'Tab screen', path: 'components/tab-screen' },
 	{ board: 'Steps', path: 'components/steps' },
 	{ board: 'Tabs', path: 'components/tabs' },
