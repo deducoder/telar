@@ -547,14 +547,6 @@ describe('README says the foundations pages of the manual read the tokens', () =
 	});
 });
 
-describe('README says from which width the SideNav folds and opens', () => {
-	const text = readFileSync(join(root, 'README.md'), 'utf8');
-
-	it('says it is measured just before the change and not at mount, for a screen Safari mounts before its styles apply', () => {
-		expect(text).toContain('El ancho que tenía se mide justo antes de cambiar y no al montar, porque Safari puede montar la pantalla antes de aplicar sus estilos.');
-	});
-});
-
 describe('README says how the menu of the manual is made', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 
@@ -574,37 +566,6 @@ describe('README says how the menu of the manual is made', () => {
 		expect(readme).toContain('Los dos encabezados siguen a la vista en cualquier posición del menú: Foundations se pega arriba y Components, debajo de él, y mientras no se llega a su lugar se queda al fondo');
 		expect(readme).toContain('en el escritorio va en una columna de 272 que se desplaza sola y deja sus 8 de la derecha a la barra de desplazamiento');
 		expect(readme).toContain('cada uno se pinta con el fondo de la página (`surface`) a todo el ancho de la lista');
-	});
-});
-
-describe('README says how a product uses the bar with progress of OnThisPage', () => {
-	const section = readFileSync(join(root, 'README.md'), 'utf8').split('### OnThisPage')[1].split(/\n##+ /)[0];
-
-	it('says how the variant is chosen, the texts of the product it takes and what it shows and does', () => {
-		for (const said of ['`progress`', '`where`', '`title`', '`position`', '`t-tocbar`', '`address={false}`']) expect(section, said).toContain(said);
-		expect(section).not.toContain('`rail`');
-		expect(section).toContain('la sección en pantalla, su posición entre el total (las subsecciones también cuentan) y un segmento de avance por sección');
-		expect(section).toContain('La barra solo dice dónde va la página: no es un botón, no abre lista ni hoja y no lleva flechas; las secciones se eligen en el riel o en la fila');
-		for (const gone of ['`previousLabel`', '`nextLabel`']) expect(section, gone).not.toContain(gone);
-		expect(section).not.toContain('abre las secciones en una `Sheet`');
-		expect(section).toContain('Con una sola sección muestra solo su nombre y sin secciones no se dibuja');
-	});
-
-	it('says its rules of use, and that the sections may scroll in a box of their own', () => {
-		expect(section).toContain('Un nombre largo pasa a dos líneas y no se corta');
-		expect(section).toContain('La barra no se queda fija por sí sola');
-		expect(section).toContain('junto al riel, que es donde se eligen las secciones');
-		expect(section).toContain('un contenedor con desplazamiento propio');
-		expect(section).toContain('Sin `progress`, el riel y la fila se ven y funcionan igual');
-	});
-});
-
-describe('README says when and how a product uses CommandPalette', () => {
-	const section = readFileSync(join(root, 'README.md'), 'utf8').split('### CommandPalette')[1].split(/\n##+ /)[0];
-
-	it('has its rules of use: one that answers to the keys, kept mounted, a button on a phone, its recents and its groups', () => {
-		const rules = section.split('Reglas de uso:')[1] ?? '';
-		for (const said of [/shortcut=\{false\}/, /puest[ao] aunque esté cerrada/, /botón/, /storageKey/, /kind/, /verbo/]) expect(rules).toMatch(said);
 	});
 });
 
@@ -732,24 +693,5 @@ describe('README says how a product tests its screens with telar/testing', () =>
 	it('shows the import and names every helper', () => {
 		expect(text()).toContain("from 'telar/testing'");
 		for (const one of ['sheet(', 'toast(', 'menu(', 'actionSheet(', 'tabBar(']) expect(text(), one).toContain(`\`${one}`);
-	});
-});
-
-describe('README says how a list of contents draws the name of a group and its pages', () => {
-	const text = readFileSync(join(root, 'README.md'), 'utf8');
-
-	it('says the name of a group is smaller with more air above, and its pages go one step further in than it', () => {
-		expect(text).toContain('cada familia lleva su etiqueta (`t-contents-group`, 12/16, 500 y gris, con 16 arriba) dentro del nivel');
-		expect(text).toContain('y sus páginas entran 12 más que ella, con la píldora de la abierta; un nivel sin etiqueta deja sus páginas donde estaban');
-		expect(text).not.toContain('`t-contents-group`, 13 y gris');
-	});
-});
-
-describe('README says a list of contents brings the open page into view', () => {
-	const text = readFileSync(join(root, 'README.md'), 'utf8');
-
-	it('says the open page is brought into view in the box the list scrolls in, and that the page itself never moves for it', () => {
-		expect(text).toContain('La página abierta se trae a la vista en la caja en que se desplaza la lista');
-		expect(text).toContain('una lista que pasa con la página nunca mueve la página');
 	});
 });

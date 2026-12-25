@@ -2,13 +2,25 @@
 
 Pestañas que cambian el contenido dentro de la misma página, con el dibujo del control segmentado.
 
+## Import
+
+```js
+import Tabs from "telar/components/Tabs.svelte";
+```
+
+## Use
+
+Textos del producto: `label` y el `label` de cada una en `tabs`.
+
+Con el teclado, las flechas izquierda y derecha, Inicio y Fin pasan de una pestaña a otra, y Tab entra a su contenido. Al cambiar, lo anterior sale y lo nuevo llega desde el lado de su pestaña; si el cambio lo hace el producto, solo funde. Tocar otra pestaña a medio cambio salta directo a esa. Las pestañas que no caben se quedan en una sola línea que se desplaza de lado, con la actual a la vista. Sin JavaScript se ve la pestaña actual con su contenido, pero no se puede pasar a otra. Para cambiar de página va `LinkSelector`, y para elegir un valor, `OptionGroup`.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `tabs` | `Tab[]` | obligatorio | |
-| `current` | `number` | `0` | enlazable; si no es de ninguna pestaña, se ve la primera |
-| `label` | `string` | obligatorio | |
+| `current` | `number` | `0` | el índice de la que se ve; enlazable; si no es de ninguna pestaña, se ve la primera |
+| `label` | `string` | obligatorio | nombra las pestañas para un lector de pantalla |
 
 Cada pestaña de `tabs` lleva `label` y `content`, el snippet que se ve mientras es la actual. Todos los contenidos se quedan en la página, así que lo escrito en uno no se pierde al ver otro.
 

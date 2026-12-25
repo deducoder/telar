@@ -56,6 +56,8 @@ describe('the README of each component', () => {
 
 describe('what the README of each component says', () => {
 	const said = (name: string) => told(readme(name));
+	/** Its section `Use` alone. */
+	const use = (name: string) => readme(name).split('\n## Use\n')[1]?.split('\n## ')[0] ?? '';
 	/** The row of one of its props. */
 	const row = (name: string, prop: string) => readme(name).split('\n').find((line) => line.startsWith(`| \`${prop}\` |`)) ?? '';
 
@@ -235,6 +237,46 @@ describe('what the README of each component says', () => {
 		expect(panel).toContain('**Cambio incompatible:** `onoptions` ya no se llama por debajo de 1024');
 		expect(panel).toContain('las opciones de un elemento se abren desde el menú de su tarjeta o fila');
 		expect(panel).toContain('en la hoja de teléfono y tableta no hay botón de opciones');
+	});
+
+	it('SideNav: its width is measured just before the change and not at mount, for a screen Safari mounts before its styles apply', () => {
+		expect(said('SideNav')).toContain('El ancho que tenía se mide justo antes de cambiar y no al montar, porque Safari puede montar la pantalla antes de aplicar sus estilos.');
+	});
+
+	it('OnThisPage: how the bar with progress is chosen, the texts of the product it takes and what it shows and does', () => {
+		const text = said('OnThisPage');
+		for (const one of ['`progress`', '`where`', '`title`', '`position`', '`t-tocbar`', '`address={false}`']) expect(text, one).toContain(one);
+		expect(text).not.toContain('`rail`');
+		expect(text).toContain('la sección en pantalla, su posición entre el total (las subsecciones también cuentan) y un segmento de avance por sección');
+		expect(text).toContain('La barra solo dice dónde va la página: no es un botón, no abre lista ni hoja y no lleva flechas; las secciones se eligen en el riel o en la fila');
+		for (const gone of ['`previousLabel`', '`nextLabel`']) expect(text, gone).not.toContain(gone);
+		expect(text).not.toContain('abre las secciones en una `Sheet`');
+		expect(text).toContain('Con una sola sección muestra solo su nombre y sin secciones no se dibuja');
+	});
+
+	it('OnThisPage: the rules of use of that bar, and that the sections may scroll in a box of their own', () => {
+		const text = said('OnThisPage');
+		expect(text).toContain('Un nombre largo pasa a dos líneas y no se corta');
+		expect(text).toContain('La barra no se queda fija por sí sola');
+		expect(text).toContain('junto al riel, que es donde se eligen las secciones');
+		expect(text).toContain('un contenedor con desplazamiento propio');
+		expect(text).toContain('Sin `progress`, el riel y la fila se ven y funcionan igual');
+	});
+
+	it('CommandPalette: its rules of use, one that answers to the keys, kept mounted, a button on a phone, its recents and its groups', () => {
+		const rules = use('CommandPalette').split('Reglas de uso:')[1] ?? '';
+		for (const one of [/shortcut=\{false\}/, /puest[ao] aunque esté cerrada/, /botón/, /storageKey/, /kind/, /verbo/]) expect(rules).toMatch(one);
+	});
+
+	it('Contents: the name of a group is smaller with more air above, and its pages go one step further in than it', () => {
+		expect(said('Contents')).toContain('cada familia lleva su etiqueta (`t-contents-group`, 12/16, 500 y gris, con 16 arriba) dentro del nivel');
+		expect(said('Contents')).toContain('y sus páginas entran 12 más que ella, con la píldora de la abierta; un nivel sin etiqueta deja sus páginas donde estaban');
+		expect(said('Contents')).not.toContain('`t-contents-group`, 13 y gris');
+	});
+
+	it('Contents: the open page is brought into view in the box the list scrolls in, and the page itself never moves for it', () => {
+		expect(said('Contents')).toContain('La página abierta se trae a la vista en la caja en que se desplaza la lista');
+		expect(said('Contents')).toContain('una lista que pasa con la página nunca mueve la página');
 	});
 });
 

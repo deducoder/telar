@@ -2,6 +2,18 @@
 
 Recorre una lista larga por páginas. Cada página es un enlace.
 
+## Import
+
+```js
+import Pagination from "telar/components/Pagination.svelte";
+```
+
+## Use
+
+Textos del producto: `label`, `previousLabel` y `nextLabel` (como "Anterior" y "Siguiente"), `pageLabel` y `countLabel`.
+
+Cada número es un enlace: se puede compartir y funciona sin JavaScript. Hasta 7 páginas se ven todas. Con más se ven siempre 7 lugares, para que "Siguiente" no se mueva al avanzar: la primera, la última, la actual (con `aria-current="page"`) y las de sus lados, y puntos suspensivos donde se saltan dos páginas o más. Desde 5 cifras los números ocupan más y las flechas sí se pueden mover un poco. En un lugar de menos de 600 de ancho, como un teléfono o un panel, los números no caben: quedan las dos flechas y, en medio, la cuenta. Lo mismo pasa donde el lugar mide lo que mide su contenido, como un hijo de un `flex` sin ancho propio: ahí mide 280 y sale la forma corta; para ver los números, dale ancho a su lugar (`flex: 1`, `width: 100%`). Con textos largos en las flechas, como "Página anterior", o números de 6 cifras, los números pueden pasar a dos renglones en un lugar de poco más de 600; nunca se salen de él. En la primera no se puede ir a la anterior ni en la última a la siguiente. `pages` puede ser el resultado de una división: 5.5 son 6 páginas, porque la última cuenta aunque no esté llena. De `page` con decimales cuenta solo la parte entera. Si `page` no existe, se marca la primera o la última, y si no es un número, la primera; si `pages` no es un número, no se dibuja nada: avisarlo le toca al producto, y también decidir cuántas filas lleva cada página.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
