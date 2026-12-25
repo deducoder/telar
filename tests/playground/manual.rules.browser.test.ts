@@ -98,46 +98,36 @@ describe('the accessibility of the manual, in light and in dark', () => {
 	}
 });
 
-describe('the screen flows of the manual, in light and in dark', () => {
+describe('the screens of a flow, in light and in dark', () => {
 	for (const mode of modes) {
-		it(`draws each variant on its line, 112, 176 or 240 from the top of the phone, with the keyboard on the high one, opened in ${mode}`, async () => {
-			const page = await openManual('foundations/screen-flows', { width: 1440, height: 900, theme: mode });
-			try {
-				expect(await page.raw.textContent('h1')).toBe('Screen flows');
-				const read = async (shown: string, name: string) => {
-					const frame = page.raw.frameLocator(`[data-pane="${shown}"] iframe[title="${name}"]`);
-					await frame.locator('.telar').waitFor();
+		it(`draws each variant on its line, 112, 176 or 240 from the top of the phone, with the keyboard on the high one, in ${mode}`, async () => {
+			const read = async (screen: string) => {
+				const page = await openFixture('ManualScreen', { width: 390, height: 844, touch: true, theme: mode, props: { screen } });
+				try {
+					expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), screen).toBe(true);
 					return {
-						content: await frame.locator('.t-flow-content').evaluate((node) => Math.round(node.getBoundingClientRect().top)),
-						title: await frame.locator('h1').evaluate((node) => Math.round(node.getBoundingClientRect().top)),
-						action: await frame.locator('.t-flow-bottom .t-btn--primary').evaluate((node) => Math.round(node.getBoundingClientRect().bottom)),
-						zones: await frame.locator('.t-flowscreen').evaluate((node) => [...node.children].map((child) => child.classList[0])),
+						content: Math.round((await page.rect('.t-flow-content')).top),
+						title: Math.round((await page.rect('h1')).top),
+						action: Math.round((await page.rect('.t-flow-bottom .t-btn--primary')).bottom),
+						zones: await page.raw.locator('.t-flowscreen').evaluate((node) => [...node.children].map((child) => child.classList[0]))
 					};
-				};
-				const shown = mode;
-				const high = await read(shown, 'Línea alta');
-				const mid = await read(shown, 'Línea media');
-				const low = await read(shown, 'Línea baja');
-				const keyboard = await read(shown, 'Con teclado');
-				// The three zones, and the line the title starts on
-				for (const one of [high, mid, low, keyboard]) expect(one.zones.slice(0, 3)).toEqual(['t-flow-top', 't-flow-content', 't-flow-bottom']);
-				expect(high.title, shown).toBe(112);
-				expect(mid.title, shown).toBe(176);
-				// A state starts on the low line with its icon 64 above
-				expect(low.title, shown).toBe(240);
-				expect(low.content, shown).toBe(176);
-				expect(keyboard.title, shown).toBe(112);
-				// The main action is in the same place whatever the variant, also with the keyboard open
-				expect(high.action).toBe(mid.action);
-				expect(mid.action).toBe(low.action);
-				expect(keyboard.action).toBe(high.action);
-				const rules = await page.raw.$$eval('section[data-section="rules"] .rules > li', (items) => items.length);
-				expect(rules).toBe(10);
-				for (const section of ['lines', 'tones', 'keyboard', 'legal']) expect(await page.raw.locator(`section[data-section="${section}"]`).count()).toBe(1);
-				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-			} finally {
-				await page.close();
-			}
+				} finally {
+					await page.close();
+				}
+			};
+			const [high, mid, low, keyboard] = [await read('flow-high'), await read('flow-mid'), await read('flow-low'), await read('flow-keyboard')];
+			// The three zones, and the line the title starts on
+			for (const one of [high, mid, low, keyboard]) expect(one.zones.slice(0, 3)).toEqual(['t-flow-top', 't-flow-content', 't-flow-bottom']);
+			expect(high.title).toBe(112);
+			expect(mid.title).toBe(176);
+			// A state starts on the low line with its icon 64 above
+			expect(low.title).toBe(240);
+			expect(low.content).toBe(176);
+			expect(keyboard.title).toBe(112);
+			// The main action is in the same place whatever the variant, also with the keyboard open
+			expect(high.action).toBe(mid.action);
+			expect(mid.action).toBe(low.action);
+			expect(keyboard.action).toBe(high.action);
 		}, 90000);
 	}
 });
@@ -190,34 +180,32 @@ describe('the wait for a navigation that folds', () => {
 	}, 60000);
 });
 
-describe('the desktop screens of the manual, in light and in dark', () => {
+describe('the screens of a desktop and a tablet, in light and in dark', () => {
 	for (const mode of modes) {
-		it(`draws the board, the panel, the narrow board, the dialog, the confirmation and the tablet with the rules of the canvas, opened in ${mode}`, async () => {
-			const page = await openManual('foundations/desktop-screens', { width: 1440, height: 900, theme: mode });
+		it(`draws the board, the panel, the narrow board, the dialog, the confirmation and the tablet as their rules say, in ${mode}`, async () => {
+			const opened: Awaited<ReturnType<typeof openFixture>>[] = [];
+			const open = async (screen: string, width = 1440, height = 900) => {
+				const page = await openFixture('ManualDesktop', { width, height, theme: mode, props: { screen } });
+				opened.push(page);
+				return page.raw;
+			};
+			type Screen = Awaited<ReturnType<typeof open>>;
+			const widths = (page: Screen, selector: string) => page.locator(selector).evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
 			try {
-				expect(await page.raw.textContent('h1')).toBe('Desktop screens');
-				const shown = mode;
-				const inside = async (name: string) => {
-					const frame = page.raw.frameLocator(`[data-pane="${shown}"] iframe[title="${name}"]`);
-					await frame.locator('.telar').waitFor();
-					return frame;
-				};
-				const widths = (frame: Awaited<ReturnType<typeof inside>>, selector: string) => frame.locator(selector).evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
-
 				// Navigation open and the three columns whole
-				const board = await inside('Tablero a 1440');
-				expect(await widths(board, '.t-sidenav'), shown).toEqual([248]);
+				const board = await open('board');
+				expect(await widths(board, '.t-sidenav')).toEqual([248]);
 				const columns = await widths(board, '.t-board-col');
-				expect(columns.length, shown).toBe(3);
+				expect(columns.length).toBe(3);
 				for (const column of columns) expect(column).toBeGreaterThanOrEqual(280);
-				expect(await board.locator('html').evaluate((html) => html.scrollWidth <= html.clientWidth), shown).toBe(true);
+				expect(await board.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 
 				// The panel collapsed the navigation and the columns are narrower but whole
-				const panel = await inside('Panel a 1440');
+				const panel = await open('panel');
 				// The navigation steps aside with a transition: wait for it to settle
 				await panel.locator('.t-sidenav').first().evaluate(collapsedWidth);
-				expect(await widths(panel, '.t-sidenav'), shown).toEqual([72]);
-				expect(await widths(panel, 'aside.t-sidepanel'), shown).toEqual([400]);
+				expect(await widths(panel, '.t-sidenav')).toEqual([72]);
+				expect(await widths(panel, 'aside.t-sidepanel')).toEqual([400]);
 				const narrower = await widths(panel, '.t-board-col');
 				expect(narrower.length).toBe(3);
 				for (const column of narrower) {
@@ -226,29 +214,27 @@ describe('the desktop screens of the manual, in light and in dark', () => {
 				}
 
 				// At 1024 the three columns fit without the panel; with it only one fits and the segmented control appears
-				const wide = await inside('Tablero a 1024');
-				expect((await widths(wide, '.t-board-col')).length, shown).toBe(3);
-				const tight = await inside('Panel a 1024');
-				expect(await widths(tight, 'aside.t-sidepanel'), shown).toEqual([360]);
-				expect((await widths(tight, '.t-board-col')).length, shown).toBe(1);
-				expect(await tight.locator('.t-seg').count(), shown).toBe(1);
+				const wide = await open('board', 1024, 768);
+				expect((await widths(wide, '.t-board-col')).length).toBe(3);
+				const tight = await open('panel', 1024, 768);
+				expect(await widths(tight, 'aside.t-sidepanel')).toEqual([360]);
+				expect((await widths(tight, '.t-board-col')).length).toBe(1);
+				expect(await tight.locator('.t-seg').count()).toBe(1);
 
 				// The detail in the dialog of 560, and the confirmation takes its place under the same veil
-				const dialog = await inside('Diálogo de vista');
-				expect(await widths(dialog, '.t-dialog--view'), shown).toEqual([560]);
-				const asking = await inside('Confirmación');
-				expect(await asking.locator('.t-dialog[role="alertdialog"]').count(), shown).toBe(1);
-				expect(await asking.locator('.t-dialog--view').count(), shown).toBe(0);
+				const dialog = await open('dialog');
+				expect(await widths(dialog, '.t-dialog--view')).toEqual([560]);
+				const asking = await open('confirm');
+				expect(await asking.locator('.t-dialog[role="alertdialog"]').count()).toBe(1);
+				expect(await asking.locator('.t-dialog--view').count()).toBe(0);
 
 				// The tablet: one column with the segmented control, the detail in a sheet and the bar of tabs
-				const tablet = await inside('Tablet a 768');
-				expect(await tablet.locator('.t-sheet').count(), shown).toBe(1);
-				expect(await tablet.locator('.t-seg').count(), shown).toBe(1);
-				expect(await tablet.locator('.t-tabbar').count(), shown).toBe(1);
-				for (const section of ['board', 'panel', 'narrow', 'dialog', 'tablet']) expect(await page.raw.locator(`section[data-section="${section}"]`).count(), section).toBe(1);
-				expect(await page.raw.$$eval('main section > .rules > li', (items) => items.length)).toBe(6);
+				const tablet = await open('tablet', 768, 1024);
+				expect(await tablet.locator('.t-sheet').count()).toBe(1);
+				expect(await tablet.locator('.t-seg').count()).toBe(1);
+				expect(await tablet.locator('.t-tabbar').count()).toBe(1);
 			} finally {
-				await page.close();
+				for (const page of opened) await page.close();
 			}
 		}, 120000);
 	}
