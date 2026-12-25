@@ -1,5 +1,6 @@
 import { flushSync, tick } from 'svelte';
 import { around, floor, opensUp } from './floor';
+import { boxesOf, outOf, raise, settle, wholeIn } from './top-layer';
 
 // The margin of the screen a panel never crosses, and how far it sits from what opens it
 export const EDGE = 16;
@@ -49,8 +50,12 @@ interface Piece {
 	readonly center?: boolean;
 	/** At the left edge of its trigger, as a field, where its text starts; at the right one when it does not fit. */
 	readonly start?: boolean;
-	/** Always whole in the window, even over part of its trigger, and drawn over the box that holds it (a sheet, a panel, a dialog), which would cut it or scroll. The page is no such box. */
-	readonly over?: boolean;
+	/**
+	 * Always whole in the window, even over part of its trigger, and drawn over the box that holds it (a sheet, a panel, a dialog), which would cut it or scroll. The page is no such box.
+	 * With `cut`, only where a box that holds it cuts it or scrolls: it keeps the place it has in the page, and moves from there only as far
+	 * as it needs to be whole.
+	 */
+	readonly over?: boolean | 'cut';
 	/**
 	 * For a panel of `over` that can be shorter: takes the size that suits the room over and under its trigger, and says whether it goes
 	 * over it. `up` is where it is now, when it is already open.
@@ -70,8 +75,8 @@ export function anchored(piece: Piece) {
 	// then `top` and `left` are from the window
 	let top = $state<number>();
 	let lifted = $state(false);
-	// Whether nothing but the window cuts a panel that asks for `over`: false in a box when the browser has no top layer to lift it to. There
-	// it opens as one that does not ask, and its box scrolls to it
+	// Whether nothing but the window cuts a panel that asks for `over`: false in a box when the browser has no top layer to lift it to, and
+	// for one of `cut` that nothing cuts. There it opens as one that does not ask, and its box scrolls to it
 	let free = false;
 
 	/** `still` gives the focus back without bringing what opened it into view. */
@@ -86,11 +91,53 @@ export function anchored(piece: Piece) {
 		const box = boxed(piece.wrap!);
 		free = !box || !!wrap.showPopover;
 		if (!box || !free) {
-			wrap.removeAttribute('popover');
+			settle(wrap);
 			return false;
 		}
-		wrap.popover = 'manual';
-		if (!wrap.matches(':popover-open')) wrap.showPopover();
+		return raise(wrap);
+	}
+
+	/** Where a panel of `cut` goes in the page: at the edges of what holds it, from the window. */
+	function natural() {
+		const { width, height } = piece.panel!.getBoundingClientRect();
+		const wrap = piece.wrap!.getBoundingClientRect();
+		const left = piece.center ? (wrap.left + wrap.right - width) / 2 : fitsAtRight(piece.trigger!.getBoundingClientRect(), width) ? wrap.right - width : EDGE;
+		const top = up ? wrap.top - GAP - height : wrap.bottom + GAP;
+		return { left, top, right: left + width, bottom: top + height };
+	}
+
+	/** The window for a panel of `cut`: all of it, as it has in the page, without the room that others leave at its edges. */
+	function pane() {
+		const { start, end } = rooms(piece.trigger!.getBoundingClientRect());
+		return { left: 0, top: start, right: document.documentElement.clientWidth, bottom: end };
+	}
+
+	/** A panel of `cut` over its box: in the place it has in the page, at the other side when it is whole only there, and moved into the window when it is at neither. */
+	function hold() {
+		const window = pane();
+		// Only the height chooses the side: a width that does not fit is the same at both
+		const fits = () => wholeIn({ ...natural(), left: 0, right: 0 }, window);
+		if (!fits()) {
+			up = !up;
+			if (!fits()) up = !up;
+		}
+		const place = natural();
+		const [width, height] = [place.right - place.left, place.bottom - place.top];
+		const within = (from: number, size: number, start: number, end: number, margin: number) =>
+			from >= start && from + size <= end ? from : Math.max(start + margin, Math.min(from, end - margin - size));
+		left = within(place.left, width, window.left, window.right, EDGE);
+		top = within(place.top, height, window.top, window.bottom, GAP);
+	}
+
+	/** Lifts a panel of `cut` over its box when the box cuts it, or could once it scrolls. One taller than the window stays there: its box scrolls to all of it. */
+	function liftCut(): boolean {
+		const boxes = boxesOf(piece.wrap!);
+		const window = pane();
+		const inBox = wholeIn(natural(), boxes);
+		const { height } = piece.panel!.getBoundingClientRect();
+		if ((inBox && !boxes.scrolls) || height > window.bottom - window.top - 2 * GAP || !raise(piece.panel!.parentElement!)) return false;
+		// Whole where the page puts it, it stays there; cut, it opens as in the page: under its button if it fits
+		if (!inBox || !wholeIn(natural(), window)) up = false;
 		return true;
 	}
 
@@ -120,6 +167,7 @@ export function anchored(piece: Piece) {
 
 	/** An open panel changes sides only when it is no longer whole at its own and it is at the other. */
 	function turn() {
+		if (piece.over === 'cut') return hold();
 		const { above, below } = rooms(piece.trigger!.getBoundingClientRect());
 		if (piece.fit) {
 			up = piece.fit(above, below, up);
@@ -132,7 +180,7 @@ export function anchored(piece: Piece) {
 
 	function place() {
 		const trigger = piece.trigger!.getBoundingClientRect();
-		if (piece.over) {
+		if (piece.over === true) {
 			lifted = lift();
 			if (free) {
 				const { above, below } = rooms(trigger);
@@ -142,6 +190,12 @@ export function anchored(piece: Piece) {
 			top = undefined;
 		}
 		up = opensUp(trigger, piece.panel!.getBoundingClientRect().height, GAP, around(piece.wrap!));
+		if (piece.over === 'cut') {
+			free = lifted = liftCut();
+			if (lifted) return hold();
+			settle(piece.panel!.parentElement!);
+			top = undefined;
+		}
 		side();
 	}
 
@@ -215,7 +269,7 @@ export function anchored(piece: Piece) {
 		document.addEventListener('pointerdown', outside);
 		window.addEventListener('resize', resized);
 		// The keyboard of a phone takes room without changing the window
-		const seen = piece.over ? window.visualViewport : undefined;
+		const seen = piece.over === true ? window.visualViewport : undefined;
 		seen?.addEventListener('resize', resized);
 		seen?.addEventListener('scroll', resized);
 		return () => {
@@ -240,9 +294,9 @@ export function anchored(piece: Piece) {
 				return close(false);
 			}
 			const trigger = piece.trigger.getBoundingClientRect();
-			const box = around(piece.wrap!);
+			const box = boxesOf(piece.wrap!);
 			// Without what opens it in sight, it would be next to nothing
-			if (trigger.bottom <= box.top || trigger.top >= Math.min(box.bottom, lowest())) return close(true, true);
+			if (outOf(trigger, { ...box, top: Math.max(box.top, 0), bottom: Math.min(box.bottom, lowest()) })) return close(true, true);
 			turn();
 		});
 		return () => cancelAnimationFrame(frame);
@@ -260,6 +314,10 @@ export function anchored(piece: Piece) {
 		},
 		get top() {
 			return top;
+		},
+		/** Over the box that holds it: `top` and `left` are from the window. */
+		get lifted() {
+			return lifted;
 		},
 		close,
 		toggle,

@@ -1774,6 +1774,8 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 /* Over the box that holds what opens it: in the top layer of the browser, placed from the window, without what a browser gives a popover.
    A drag that starts on it is its own and not of the sheet under it */
 .t-menu-wrap[popover]{position:fixed;inset:auto;width:auto;height:auto;margin:0;padding:0;border:0;background:none;color:inherit;overflow:visible;touch-action:none}
+/* What catches a touch outside the menu of a held link that is in that layer: still the whole window, and nothing to see */
+.t-holdmenu-catch[popover]{width:auto;height:auto;margin:0;padding:0;border:0;background:none}
 
 /* The list of a field that finds its options as a person types: a menu as wide as its field. Five whole rows are seen, and its scroll
    stops in a whole one, so none is ever cut; every row is one line, and a longer name ends in «…». One row is marked at a time, the one

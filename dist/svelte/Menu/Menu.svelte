@@ -56,6 +56,7 @@
 		get center() {
 			return center;
 		},
+		over: 'cut',
 		get open() {
 			return open;
 		},
@@ -130,15 +131,15 @@
 	<!-- The menu stays in the page, folded into its trigger when it is closed, so it can open from there and go back to it. -->
 	<div
 		class="t-menu-wrap"
-		class:t-menu-wrap--start={place.left !== undefined}
+		class:t-menu-wrap--start={!place.lifted && place.left !== undefined}
 		class:t-menu-wrap--up={place.up}
-		class:t-menu-wrap--center={center}
+		class:t-menu-wrap--center={center && !place.lifted}
 		class:is-closed={!place.shown}
 		inert={!place.shown}
 		style:width="max-content"
 		style:left={place.left === undefined ? undefined : `${place.left}px`}
-		style:top={place.up ? undefined : `calc(100% + ${GAP}px)`}
-		style:bottom={place.up ? `calc(100% + ${GAP}px)` : undefined}
+		style:top={place.lifted ? `${place.top}px` : place.up ? undefined : `calc(100% + ${GAP}px)`}
+		style:bottom={place.up && !place.lifted ? `calc(100% + ${GAP}px)` : undefined}
 	>
 		<span class="t-menu-shadow"></span>
 		<!-- svelte-ignore a11y_interactive_supports_focus -->
