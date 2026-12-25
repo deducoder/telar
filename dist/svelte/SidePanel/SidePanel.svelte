@@ -63,8 +63,10 @@
 		onclose?: () => void;
 	}
 
-	/** A panel has the zones of the product, or the fixed form: its title and the texts of its buttons. */
-	type Kind = { title?: undefined } | { title: string; optionsLabel: string; viewLabel: string; closeLabel: string; width?: undefined; header?: undefined; footer?: undefined };
+	/** What a panel with zones takes. The rest is of the fixed form, which leaves in v0.16.0. */
+	type Zones = 'open' | 'label' | 'width' | 'header' | 'children' | 'footer';
+	/** A panel has the zones of the product, or the fixed form: its title and the texts of its buttons. Neither takes what is of the other. */
+	type Kind = { [name in Exclude<keyof Props, Zones>]?: undefined } | { title: string; optionsLabel: string; viewLabel: string; closeLabel: string; width?: undefined; header?: undefined; footer?: undefined };
 
 	const OPTIONS = 'M480-160q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320q33 0 56.5 23.5T560-240q0 33-23.5 56.5T480-160Zm0-240q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm0-240q-33 0-56.5-23.5T400-720q0-33 23.5-56.5T480-800q33 0 56.5 23.5T560-720q0 33-23.5 56.5T480-640Z';
 	const OPEN_IN_FULL = 'M120-120v-320h80v184l504-504H520v-80h320v320h-80v-184L256-200h184v80H120Z';

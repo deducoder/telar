@@ -51,9 +51,11 @@ interface Props {
     onview?: (mode: Mode) => void;
     onclose?: () => void;
 }
-/** A panel has the zones of the product, or the fixed form: its title and the texts of its buttons. */
+/** What a panel with zones takes. The rest is of the fixed form, which leaves in v0.16.0. */
+type Zones = 'open' | 'label' | 'width' | 'header' | 'children' | 'footer';
+/** A panel has the zones of the product, or the fixed form: its title and the texts of its buttons. Neither takes what is of the other. */
 type Kind = {
-    title?: undefined;
+    [name in Exclude<keyof Props, Zones>]?: undefined;
 } | {
     title: string;
     optionsLabel: string;
