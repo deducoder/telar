@@ -90,14 +90,14 @@ export const docs: Docs = {
 			title: "Bottom action",
 			blocks: [
 				{ type: 'text', text: "La única primaria de una pantalla pública, fija al pie (<code>t-actionbar</code>, <code>BottomAction</code>): primaria de bloque centrada hasta 432, con su sombra, a 24 del fondo o del área segura, en la misma línea que la barra de pestañas. La pantalla deja el último elemento de la lista 24 arriba de ella." },
-				{ type: 'demo', id: "bottom-action", piece: "Button", screen: 412, caption: "Normal: lleva a su destino, también sin JavaScript." },
-				{ type: 'demo', id: "bottom-action-quiet", piece: "Button", screen: 412, caption: "Quieta: a la mitad y sin sombra, pero responde; un lugar cerrado que aún deja ver lo elegido." },
-				{ type: 'demo', id: "bottom-action-busy", piece: "Button", screen: 412, caption: "Esperando: no acepta otro toque y, pasados 300 ms, muestra el indicador; con menos movimiento, sin girar." },
-				{ type: 'demo', id: "bottom-action-disabled", piece: "Button", screen: 412, caption: "Deshabilitada: a la mitad, sin sombra, y no responde." },
+				{ type: 'demo', id: "bottom-action", piece: "BottomAction", screen: 412, caption: "Normal: lleva a su destino, también sin JavaScript." },
+				{ type: 'demo', id: "bottom-action-quiet", piece: "BottomAction", screen: 412, caption: "Quieta: a la mitad y sin sombra, pero responde; un lugar cerrado que aún deja ver lo elegido." },
+				{ type: 'demo', id: "bottom-action-busy", piece: "BottomAction", screen: 412, caption: "Esperando: no acepta otro toque y, pasados 300 ms, muestra el indicador; con menos movimiento, sin girar." },
+				{ type: 'demo', id: "bottom-action-disabled", piece: "BottomAction", screen: 412, caption: "Deshabilitada: a la mitad, sin sombra, y no responde." },
 				{ type: 'text', text: "Lo que pasa por debajo se difumina y se desvanece hacia el fondo de la página mientras se desplaza, así la acción nunca se confunde con el contenido." },
-				{ type: 'demo', id: "bottom-action-scroll", piece: "Button", flush: true },
+				{ type: 'demo', id: "bottom-action-scroll", piece: "BottomAction", flush: true },
 				{ type: 'text', text: "Al final de la lista, el último elemento se detiene 24 arriba de ella y el desvanecido se apaga: se ve completo y nítido." },
-				{ type: 'demo', id: "bottom-action-end", piece: "Button", flush: true },
+				{ type: 'demo', id: "bottom-action-end", piece: "BottomAction", flush: true },
 				{ type: 'rules', items: ["Es la única primaria de la pantalla: ninguna otra primaria la acompaña.", "Lo que pasa por debajo lleva el desvanecido detrás: nunca pasa nítido bajo la acción.", "Nunca a 16 del fondo: quedaría más abajo que las otras barras de Telar.", "Nunca sobre una franja que llega al borde: tiñe la barra de Safari y tapa contenido."] },
 			]
 		},
@@ -133,8 +133,8 @@ export const docs: Docs = {
 			title: "Add button",
 			blocks: [
 				{ type: 'text', text: "Para agregar a una lista o a un grupo que crece: «Agregar…» como terciaria chica con el «+», debajo de lo que crece. Con <code>AddButton</code>, o con <code>t-add</code> alrededor del botón." },
-				{ type: 'demo', id: "add-under-a-list", piece: "Button", caption: "Bajo una lista." },
-				{ type: 'demo', id: "add-under-a-group", piece: "Button", caption: "Bajo un grupo." },
+				{ type: 'demo', id: "add-under-a-list", piece: "AddButton", caption: "Bajo una lista." },
+				{ type: 'demo', id: "add-under-a-group", piece: "AddButton", caption: "Bajo un grupo." },
 				{ type: 'rules', items: ["Va centrado en todas partes.", "No es la primaria de la pantalla: agrega, no completa la pantalla.", "Nunca una secundaria a todo el ancho para agregar: compite con la primaria.", "Nunca el «+» alineado al borde del contenido, corrido hacia fuera.", "Una etiqueta larga baja de línea y sigue centrada."] },
 			]
 		},
