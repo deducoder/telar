@@ -92,8 +92,15 @@ describe.each(LOW)('a Dialog in a window of %s', (_, size) => {
 	it.each([['a control in its head', { head: 'yes' }], ['no control', {}]])('is read to its end with the keyboard, with only text and %s', async (_, props) => {
 		const page = await opened('DialogReachFixture', '#open', size, { field: 'none', lines: '30', ...props } as Record<string, string>);
 		try {
-			await page.raw.keyboard.press('ArrowDown');
-			await expect.poll(() => page.raw.locator('.t-dialog').evaluate((dialog) => dialog.scrollTop)).toBeGreaterThan(0);
+			const left = () => page.raw.locator('.t-dialog').evaluate((dialog) => Math.round(dialog.scrollHeight - dialog.clientHeight - dialog.scrollTop));
+			expect(await left()).toBeGreaterThan(300);
+			await expect
+				.poll(async () => {
+					await page.raw.keyboard.press('PageDown');
+					return left();
+				})
+				.toBeLessThanOrEqual(1);
+			expect(await seen(page, '.t-dialog-body p:last-child')).toBe(true);
 		} finally {
 			await page.close();
 		}
@@ -227,6 +234,27 @@ describe('a Dialog whose window gets low or gets room again', () => {
 			const before = await line(page);
 			await resize(page, TURNS[0][1]);
 			expect(await line(page)).toBe(before);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('leaves the focus of who reads in the content, that is no stop any more once they leave it', async () => {
+		const page = await opened('DialogReachFixture', '#open', ROOM, { field: 'none', lines: '40', head: 'yes' });
+		const body = page.raw.locator('.t-dialog-body');
+		const isReading = () => body.evaluate((one) => one === document.activeElement);
+		try {
+			await page.raw.keyboard.press('Tab');
+			expect(await isReading()).toBe(true);
+			await resize(page, TURNS[0][1]);
+			expect([await isReading(), await body.getAttribute('tabindex')]).toEqual([true, '0']);
+			await page.raw.keyboard.press('ArrowDown');
+			await expect.poll(() => page.raw.locator('.t-dialog').evaluate((one) => one.scrollTop)).toBeGreaterThan(0);
+			await page.raw.keyboard.press('Tab');
+			expect(await page.raw.evaluate(() => document.activeElement!.id)).toBe('close');
+			await expect.poll(() => body.getAttribute('tabindex')).toBeNull();
+			await page.raw.keyboard.press('Tab');
+			expect(await page.raw.evaluate(() => document.activeElement!.id)).toBe('close');
 		} finally {
 			await page.close();
 		}
