@@ -42,9 +42,10 @@ Una lista de elementos con su hoja (05b Sheets, "Options live in the row" y "Whe
 |---|---|---|---|
 | `open` | `boolean` | `false` | enlazable |
 | `size` | `'half' \| 'full'` | `'half'` | enlazable |
-| `title` | `string` | obligatorio | |
+| `label` | `string` | | el nombre que oye un lector de pantalla; no se ve. Sin él, `title`. Obligatorio con `header` |
+| `title` | `string` | | el título que dibuja Telar. Obligatorio sin `header` |
+| `closeLabel` | `string` | | el nombre de la X. Obligatorio sin `header` |
 | `subtitle` | `string` | | va bajo el título |
-| `closeLabel` | `string` | obligatorio | |
 | `backLabel` | `string` | `'Regresar'` | |
 | `section` | `boolean` | `true` escrita dentro de otra hoja, `false` si no | con una hoja abierta se muestra dentro de ella, hasta tres una después de otra; una cuarta no se abre y se llama su `onclose`; en el teléfono toma su altura y su `size` se ignora; en escritorio el panel sigue a su contenido |
 | `dirty` | `boolean` | `false` | con `dirty` pregunta antes de cerrar |
@@ -64,7 +65,9 @@ Una lista de elementos con su hoja (05b Sheets, "Options live in the row" y "Whe
 
 | Snippet | |
 |---|---|
-| `children` | obligatorio; el contenido |
+| `header` | la cabecera, siempre a la vista; reemplaza la que dibuja Telar |
+| `children` | obligatorio; el contenido, lo único que se desplaza |
+| `footer` | el pie, siempre a la vista; el teclado del teléfono lo tapa |
 
 ## Events
 
@@ -97,6 +100,7 @@ No son API pública.
 - `shared/content-change`: saca lo anterior hacia un lado y trae lo nuevo desde el otro
 - `shared/motion`: lee las duraciones y los tokens de movimiento
 - `shared/focusable`: lo que se alcanza con el teclado dentro de la capa
+- `shared/reach`: hace que se llegue con Tab a un contenido que se desplaza y no tiene nada que enfocar
 - `shared/form`: encuentra el primer campo que el producto marcó con un error
 
 ## Tests
@@ -108,6 +112,8 @@ No son API pública.
 | `tests/Sheet.form.browser.test.ts` | sin JavaScript, la foto y los demás campos viajan en un solo envío; con JavaScript, `onsubmit` lee la foto del mismo formulario |
 | `tests/Sheet.svelte.test.ts` | cabecera, check, cierre, secciones, teclado, `busy`, el botón del cuerpo con su propio `formaction` y un guardado que el servidor rechaza: la hoja o la sección se queda y el campo con el error toma el foco (jsdom) |
 | `tests/Sheet.rejected.browser.test.ts` | un guardado que el servidor rechaza por un día o por una hora: el foco va al campo que la persona alcanza |
+| `tests/Sheet.zones.browser.test.ts` | la cabecera, el contenido y el pie del producto: qué se ve en cada uno, el pie a la vista a media altura y extendida, arrastrar desde la cabecera, las secciones, el teclado del teléfono y llegar al contenido con Tab |
+| `tests/Sheet.types.test.ts` | los tipos: con `header` se pide `label` y no se acepta nada de la cabecera de Telar |
 | `tests/Sheet.leave.browser.test.ts` | `beforeclose`: qué oye el producto antes de cerrar o de regresar de una sección, y que con `false` la hoja se queda donde estaba y con lo escrito |
 | `tests/Sheet.browser.test.ts` | superficie, gestos táctiles, alto en escritorio, check y acción de cabecera |
 | `tests/Sheet.content.browser.test.ts` | el contenido que se va sale antes de que entre el nuevo, título y subtítulo en secuencia, un toque a medio camino y menos movimiento; la tercera sección entra y se va como la segunda, a la misma altura |

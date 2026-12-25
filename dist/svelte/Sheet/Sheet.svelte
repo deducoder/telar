@@ -11,13 +11,20 @@
 	import { easing, milliseconds, token } from '../shared/motion';
 	import { focusable } from '../shared/focusable';
 	import { rejectedField } from '../shared/form';
+	import { reach } from '../shared/reach.svelte';
 
 	interface Props {
 		open?: boolean;
 		size?: 'half' | 'full';
-		title: string;
+		/** What a screen reader calls it. It is not drawn. Without it, the title. */
+		label?: string;
+		/** Over the content, always in sight, in place of the head that Telar draws. It is dragged as that one. */
+		header?: Snippet;
+		/** Under the content, always in sight; the keyboard of a phone covers it. */
+		footer?: Snippet;
+		title?: string;
 		subtitle?: string;
-		closeLabel: string;
+		closeLabel?: string;
 		/** The name of the back arrow of a section. */
 		backLabel?: string;
 		/** One more screen of the sheet that is open. A sheet written in the content of another is one by default. */
@@ -51,12 +58,22 @@
 		internalHeadStatus?: Snippet;
 		/** @internal Only for SidePanel: a detail sheet, 24 under its head (`t-sheet--detail`): not public API. */
 		internalDetail?: boolean;
+		/** What scrolls when it does not fit. */
 		children: Snippet;
 	}
+
+	/** What only the head that Telar draws has: next to one of the product it would be ignored, so it is not taken. */
+	type Drawn = 'title' | 'closeLabel' | 'subtitle' | 'doneLabel' | 'doneName' | 'doneDisabled' | 'onsubmit' | 'formaction' | 'formmethod' | 'headAction' | 'dirty' | 'discardTitle' | 'discardMessage' | 'discardLabel' | 'keepLabel';
+
+	/** A sheet has the head of the product and a name, or the title and the close that Telar draws. */
+	type Kind = ({ header: Snippet; label: string } & { [Name in Drawn]?: undefined }) | { header?: undefined; title: string; closeLabel: string };
 
 	let {
 		open = $bindable(false),
 		size = $bindable('half'),
+		label,
+		header,
+		footer,
 		title,
 		subtitle,
 		closeLabel,
@@ -77,11 +94,15 @@
 		internalHeadEnd,
 		internalHeadStatus,
 		internalDetail = false,
-		doneLabel,
+		doneLabel: check,
 		doneName,
 		doneDisabled = false,
 		children
-	}: Props = $props();
+	}: Props & Kind = $props();
+
+	const name = $derived(label ?? title ?? '');
+	// The head of the product has its own way to end the sheet
+	const doneLabel = $derived(header ? undefined : check);
 
 	// A sheet written in the content of another is one more screen of it, a section, unless `section` says otherwise:
 	// opened as a sheet of its own it would close the one it lives in, and itself with it.
@@ -107,6 +128,9 @@
 	let edited: HTMLElement | undefined;
 	const hear = (event: Event) => (edited = typed(event.target) ?? edited);
 	let scroller = $state<HTMLElement>();
+	let headerZone = $state<HTMLElement>();
+	let footZone = $state<HTMLElement>();
+	const reading = reach();
 	// Open and not on its way out: a section that the product stops drawing keeps `open` while its exit plays, and Svelte marks
 	// what it drew as inert from the moment it starts to leave until it is taken out, or comes back.
 	const hand: Hand = {
@@ -116,8 +140,14 @@
 		get host() {
 			return host?.hand();
 		},
+		get label() {
+			return name;
+		},
 		get title() {
 			return title;
+		},
+		get free() {
+			return header !== undefined;
 		},
 		get subtitle() {
 			return subtitle;
@@ -156,6 +186,12 @@
 		get body() {
 			return scroller;
 		},
+		get header() {
+			return headerZone;
+		},
+		get foot() {
+			return footZone;
+		},
 		may: (by) => may(by),
 		back: (by) => attempt(by),
 		close: () => finish(true)
@@ -192,9 +228,9 @@
 
 	// The content of a section is drawn where the product wrote it, so it keeps its context and its state; here it is taken to
 	// the frame of the sheet, as a child of the dialog, where the styles of the body find it.
-	function teleport(node: HTMLElement) {
+	function carry(node: HTMLElement, put: (frame: HTMLElement) => void) {
 		const frame = untrack(() => deck.panel);
-		if (!frame) return;
+		if (!frame) return false;
 		// A themed region the section was written in (a `.telar` that moves with the sheet) stays behind: its theme, accent,
 		// direction, language and custom properties go with the pane, as Layer does with a layer it takes out of the region.
 		let region = false;
@@ -211,7 +247,11 @@
 			}
 		}
 		if (region) node.classList.add('telar');
-		frame.append(node);
+		put(frame);
+		return true;
+	}
+	function teleport(node: HTMLElement) {
+		if (!carry(node, (frame) => frame.append(node))) return;
 		pane = node;
 		// A section draws no `.body` of its own that this sheet owns: what is typed in its pane is heard on the pane.
 		node.addEventListener('input', hear);
@@ -222,6 +262,23 @@
 			node.remove();
 			pane = undefined;
 			scroller = undefined;
+		};
+	}
+	// The head of a section goes where the one of the sheet is and its foot right after its content, so Tab finds them in that order.
+	function teleportHeader(node: HTMLElement) {
+		if (!carry(node, (frame) => frame.querySelector(':scope > .grab')!.after(node))) return;
+		headerZone = node;
+		return () => {
+			node.remove();
+			headerZone = undefined;
+		};
+	}
+	function teleportFoot(node: HTMLElement) {
+		if (!carry(node, (frame) => (untrack(() => pane) ? untrack(() => pane)!.after(node) : frame.append(node)))) return;
+		footZone = node;
+		return () => {
+			node.remove();
+			footZone = undefined;
 		};
 	}
 	const wide = new MediaQuery('min-width: 1024px');
@@ -320,7 +377,7 @@
 		if (!covered || hiding || !panel || !(field instanceof HTMLElement)) return;
 		const body = field.closest<HTMLElement>('.body');
 		if (!body || !panel.contains(body) || field === body) return;
-		const head = panel.querySelector('.t-sheet-head')?.getBoundingClientRect().bottom ?? 0;
+		const head = headOf(untrack(() => seen))?.getBoundingClientRect().bottom ?? 0;
 		const end = seenEnd;
 		const { top, bottom } = field.getBoundingClientRect();
 		const by = bottom > end - ROOM ? bottom - (end - ROOM) : top < head + ROOM ? top - (head + ROOM) : 0;
@@ -438,7 +495,8 @@
 				if (resumed?.isConnected) focusField(resumed);
 				else if (back?.isConnected) back.focus({ preventScroll: true });
 				else if (now) {
-					const first = now.pane?.querySelector<HTMLElement>('[data-initial]') ?? (now.pane && focusable(now.pane)[0]);
+					const zones = [now.pane, now.header, now.foot].filter((one) => one !== undefined);
+					const first = zones.map((one) => one.querySelector<HTMLElement>('[data-initial]')).find(Boolean) ?? zones.flatMap(focusable)[0];
 					// A field focused by code looks as being edited, and a phone opens no keyboard for it: after a tap the section
 					// itself takes the focus, quiet, and the field waits for the finger. With the keyboard the field takes it.
 					const body = now.pane?.matches('.body') ? now.pane : (now.pane?.querySelector<HTMLElement>('.body') ?? now.pane);
@@ -458,7 +516,10 @@
 	// Only the section on top shows; the others wait under it.
 	$effect(() => {
 		if (section) return;
-		for (const one of held) if (one.pane) one.pane.style.display = one !== seen ? 'none' : one.pane.tagName === 'FORM' ? 'contents' : '';
+		for (const one of held) {
+			if (one.pane) one.pane.style.display = one !== seen ? 'none' : one.pane.tagName === 'FORM' ? 'contents' : '';
+			for (const zone of [one.header, one.foot]) if (zone) zone.style.display = one !== seen ? 'none' : '';
+		}
 	});
 
 	// The microanimations of a change of content play only after the person asks for it, never when the sheet opens. A tap during
@@ -516,6 +577,12 @@
 	let changing = false;
 
 	const bodyOf = (one: Hand | undefined) => (one ? (one.body ?? one.pane) : bounds);
+	const headOf = (one: Hand | undefined) => ((one ?? hand).free ? (one ?? hand).header : bar);
+	const freeOf = (one: Hand | undefined) => (one ?? hand).free;
+	// What moves with a change of content. The heads of two screens that Telar draws are one, and only what they say changes; the
+	// one of the product comes and goes whole, and so does the one of Telar next to it.
+	const partsOf = (one: Hand | undefined, whole: boolean) =>
+		[bodyOf(one), ...(whole ? [headOf(one)] : [titles?.querySelector('h4'), titles?.querySelector('span')]), (one ?? hand).foot].filter((part): part is HTMLElement => !!part);
 
 	function stop() {
 		const was = changing;
@@ -529,8 +596,10 @@
 	// What is drawn goes to the new step with no animation; a section that was left stays out of the layout.
 	function cut(next: Hand | undefined) {
 		const was = seen;
-		if (was && was !== next && !held.includes(was) && was.pane) was.pane.style.display = 'none';
+		if (was && was !== next && !held.includes(was) && was.pane) for (const one of [was.pane, was.header, was.foot]) if (one) one.style.display = 'none';
 		seen = next;
+		// With no head of Telar in sight the icon has nothing to turn from
+		if (freeOf(was) || freeOf(next)) turnTo(next ? 1 : 0, 0);
 	}
 
 	function change(next: Hand | undefined) {
@@ -539,8 +608,9 @@
 		requested = next;
 		const was = seen;
 		const frame = bounds?.closest<HTMLElement>('[role="dialog"]');
-		morph(next ? 1 : 0, frame);
-		const leaving = [bodyOf(was), titles?.querySelector('h4'), titles?.querySelector('span')].filter((one): one is HTMLElement => !!one);
+		const whole = freeOf(was) || freeOf(next);
+		if (!whole) morph(next ? 1 : 0, frame);
+		const leaving = partsOf(was, whole);
 		if (stop() || !frame?.animate || !bodyOf(was) || next === was) return cut(next);
 		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 		const side = forward ? 1 : -1;
@@ -551,7 +621,7 @@
 		moving = leaving.map((one) => contentLeaves(one, side));
 		// An action that stays does not move or animate; one that goes away fades out while the content leaves.
 		// An action fades from and to the opacity it has, so one that is off stays faint all the way.
-		const cell = bar?.lastElementChild;
+		const cell = whole ? undefined : bar?.lastElementChild;
 		if (cell && acts(was) && !acts(next)) {
 			const shown = getComputedStyle(cell).opacity;
 			const shrunk = calm ? [{ opacity: shown }, { opacity: 0 }] : [{ opacity: shown, transform: 'none' }, { opacity: 0, transform: `scale(${ACTION_SCALE})` }];
@@ -565,16 +635,14 @@
 				await tick();
 				if (mine !== step) return;
 				for (const one of out) one.cancel();
-				const entering = [bodyOf(next), titles?.querySelector('h4'), titles?.querySelector('span')].map((one, index) =>
-					one ? contentArrives(one, side, index === 2 ? stagger : 0) : undefined
-				);
-				const arrives = bar?.lastElementChild;
+				const entering = partsOf(next, whole).map((one) => contentArrives(one, side, one.parentElement === titles && one.tagName === 'SPAN' ? stagger : 0));
+				const arrives = whole ? undefined : bar?.lastElementChild;
 				if (arrives && !acts(was) && acts(next)) {
 					const shown = getComputedStyle(arrives).opacity;
 					const grown = calm ? [{ opacity: 0 }, { opacity: shown }] : [{ opacity: 0, transform: `scale(${ACTION_SCALE})` }, { opacity: shown, transform: 'none' }];
 					entering.push(arrives.animate(grown, { duration: fast, easing: token(frame, '--ease-out'), fill: 'backwards' }));
 				}
-				moving = entering.filter((one): one is Animation => !!one);
+				moving = entering;
 				await Promise.all(moving.map((one) => one.finished));
 				if (mine !== step) return;
 				moving = [];
@@ -614,7 +682,7 @@
 	/** A fourth section does not open: the three under it stay as they were, and the product hears that this one is closed. */
 	function refuse() {
 		finish(true);
-		if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) console.warn(`Sheet: «${title}» did not open. A sheet holds up to three sections, one after the other.`);
+		if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) console.warn(`Sheet: «${name}» did not open. A sheet holds up to three sections, one after the other.`);
 	}
 
 	function finish(force = false) {
@@ -704,7 +772,7 @@
 	/** Shows a field and gives it the focus. On a phone the focus goes as a tap gives it, so Safari moves neither the page behind
 	 * nor the sheet; the keyboard, once it opens, brings the field above it. */
 	function focusField(field: HTMLElement) {
-		const body = field.closest<HTMLElement>('.body');
+		const body = field.closest<HTMLElement>('.body,.t-sheet-header');
 		if (stage && body) focusStill(body, field);
 		else field.focus({ preventScroll: true });
 		requestAnimationFrame(() => {
@@ -800,7 +868,7 @@
 	}
 
 	function down(event: PointerEvent, fromBody = false) {
-		if (desktop || section || (fromBody && taken(event.target, event.currentTarget as Element))) return;
+		if (desktop || section || taken(event.target, event.currentTarget as Element)) return;
 		sprung = false;
 		const target = event.currentTarget as HTMLElement;
 		if (fromBody && target.scrollTop > 0) return;
@@ -886,11 +954,8 @@
 		};
 	});
 
-	// A finger on the content scrolls it, also up on a medium sheet: scrolling never grows a sheet, only its handle and its head
-	// do. Only when the content is already at the top does pulling down take the gesture, and that has to cancel the scroll,
-	// which a passive listener cannot do.
-	function content(node: HTMLElement) {
-		let touch: { startY: number; startAt: number; dragging: boolean; delta: number } | undefined;
+	/** A tap on a field of the content, or of the head of the product, gives it the focus with `focusStill`. */
+	function taps(node: HTMLElement) {
 		let pressed: { x: number; y: number } | undefined;
 		const press = (event: TouchEvent) => {
 			pressed = desktop ? undefined : { x: event.touches[0].clientX, y: event.touches[0].clientY };
@@ -911,6 +976,19 @@
 		node.addEventListener('touchstart', press, { passive: true });
 		node.addEventListener('touchmove', slide, { passive: true });
 		node.addEventListener('touchend', release);
+		return () => {
+			node.removeEventListener('touchstart', press);
+			node.removeEventListener('touchmove', slide);
+			node.removeEventListener('touchend', release);
+		};
+	}
+
+	// A finger on the content scrolls it, also up on a medium sheet: scrolling never grows a sheet, only its handle and its head
+	// do. Only when the content is already at the top does pulling down take the gesture, and that has to cancel the scroll,
+	// which a passive listener cannot do.
+	function content(node: HTMLElement) {
+		const stop = taps(node);
+		let touch: { startY: number; startAt: number; dragging: boolean; delta: number } | undefined;
 		const start = (event: TouchEvent) => {
 			// With several fingers down, one that is on such a piece is enough: the gesture is that piece's
 			if (desktop || section || [...event.touches].some((finger) => taken(finger.target, node))) return;
@@ -943,9 +1021,7 @@
 		node.addEventListener('touchend', end);
 		node.addEventListener('touchcancel', end);
 		return () => {
-			node.removeEventListener('touchstart', press);
-			node.removeEventListener('touchmove', slide);
-			node.removeEventListener('touchend', release);
+			stop();
 			node.removeEventListener('touchstart', start);
 			node.removeEventListener('touchmove', move);
 			node.removeEventListener('touchend', end);
@@ -953,29 +1029,34 @@
 		};
 	}
 
-	// The panes of the sections pull the sheet as its own body does: the touch of `content` and the pointer of the body.
+	// The panes and the heads of the sections pull the sheet as its own do: the touch of `content` and the pointer of the body, or the
+	// pointer of the head.
 	const pulled = new Map<HTMLElement, () => void>();
 	$effect(() => {
 		if (section) return;
 		const bodies = new Set(held.flatMap((one) => (one.body ? [one.body] : [])));
+		const heads = new Set(held.flatMap((one) => (one.header ? [one.header] : [])));
 		untrack(() => {
 			for (const [node, release] of pulled) {
-				if (bodies.has(node)) continue;
+				if (bodies.has(node) || heads.has(node)) continue;
 				release();
 				pulled.delete(node);
 			}
-			for (const node of bodies) {
+			for (const node of [...bodies, ...heads]) {
 				if (pulled.has(node)) continue;
-				const stop = content(node);
-				const onpointerdown = (event: PointerEvent) => event.pointerType !== 'touch' && down(event, true);
+				const fromBody = bodies.has(node);
+				const stop = fromBody ? content(node) : taps(node);
+				const onpointerdown = (event: PointerEvent) => !(fromBody && event.pointerType === 'touch') && down(event, fromBody);
 				node.addEventListener('pointerdown', onpointerdown);
 				node.addEventListener('pointermove', move);
 				node.addEventListener('pointerup', up);
+				node.addEventListener('pointercancel', up);
 				pulled.set(node, () => {
 					stop();
 					node.removeEventListener('pointerdown', onpointerdown);
 					node.removeEventListener('pointermove', move);
 					node.removeEventListener('pointerup', up);
+					node.removeEventListener('pointercancel', up);
 				});
 			}
 		});
@@ -1206,6 +1287,15 @@
 
 	$effect(() => settle);
 
+	// Named by the sheet, which is what a screen reader has just said
+	const plain = $derived({
+		class: ['body', header && 't-sheet-body'],
+		role: header && reading.scrolls ? 'group' : undefined,
+		'aria-label': header && reading.scrolls ? name : undefined,
+		tabindex: header && reading.scrolls ? 0 : undefined,
+		'data-scrolls': header && reading.scrolls ? '' : undefined
+	});
+
 	/** Holds the pane of a section that goes away where it is, so the sheet plays what leaves on it before it is taken out. */
 	function keep(node: Element) {
 		return { duration: node.animate ? milliseconds(token(node, '--motion-fast')) : 0 };
@@ -1213,12 +1303,14 @@
 </script>
 
 {#snippet body()}
-	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<!-- With the head of the product the content is a plain block, and a stop of Tab when nothing in it is one -->
+	<!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex -->
 	<div
-		class="body"
+		{...plain}
 		style={seen ? 'display:none' : undefined}
 		bind:this={bounds}
 		{@attach content}
+		{@attach header && reading.attach}
 		oninput={hear}
 		onpointerdown={(event) => event.pointerType !== 'touch' && down(event, true)}
 		onpointermove={move}
@@ -1252,13 +1344,15 @@
 			<div class="body">{@render children()}</div>
 		</form>
 	{:else}
-		<div class="body" style="display:none" {@attach teleport} out:keep|global>{@render children()}</div>
+		<div {...plain} style="display:none" {@attach teleport} {@attach header && reading.attach} out:keep|global>{@render children()}</div>
 	{/if}
+	{#if header}<div class="t-sheet-header" style="display:none" {@attach teleportHeader} out:keep|global>{@render header()}</div>{/if}
+	{#if footer}<div class="t-sheet-foot" style="display:none" {@attach teleportFoot} out:keep|global>{@render footer()}</div>{/if}
 {:else if drawn}
 <Layer
 	bind:open
 	class={['t-sheet', stage && 't-sheet--stage', size === 'full' && !desktop && 't-sheet--full', internalDetail && 't-sheet--detail'].filter(Boolean).join(' ')}
-	label={head.title}
+	label={head.label}
 	motion="sheet"
 	style={layout}
 	veilStyle={lift && !desktop ? `bottom:${lift}px` : undefined}
@@ -1281,6 +1375,11 @@
 >
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<span class="grab" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
+	{#if header}
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<div class="t-sheet-header" style={seen ? 'display:none' : undefined} bind:this={headerZone} {@attach taps} onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up}>{@render header()}</div>
+	{/if}
+	{#if !head.free}
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div class="t-sheet-head" style="touch-action:none" bind:this={bar} onpointerdown={down} onpointermove={move} onpointerup={up}>
 		<button type="button" class="t-iconbtn" aria-label={top || section ? (top ?? head).backLabel : closeLabel} aria-disabled={head.busy ? 'true' : undefined} onclick={() => dismiss('close')}>
@@ -1316,6 +1415,7 @@
 			</button>
 		{:else if internalHeadEnd && !seen}{@render internalHeadEnd()}{:else}<span></span>{/if}
 	</div>
+	{/if}
 	{#if doneLabel}
 		<!-- The check belongs to the sheet's form, so Enter in a field submits it; the form adds no box of its own. -->
 		<form
@@ -1346,6 +1446,7 @@
 	{:else}
 		{@render body()}
 	{/if}
+	{#if footer}<div class="t-sheet-foot" style={seen ? 'display:none' : undefined} bind:this={footZone}>{@render footer()}</div>{/if}
 </Layer>
 {/if}
 

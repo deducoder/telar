@@ -931,8 +931,35 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 /* On a desktop, where the body has no space at its end, one that ends in a small button takes 2 there: its touch area reaches 2
    below its box and would leave a sheet whose content fits with 2 to scroll. The body still ends 20 above the edge of the sheet */
 @media (min-width:1024px){
-:is(.t-sheet>.body,.t-sheet>form>.body):has(>:is(.t-btn--small,.t-pill):nth-last-child(1 of :not(:where(.t-vh))),>:nth-last-child(1 of :not(:where(.t-vh))) :is(.t-btn--small,.t-pill))::after{content:"";display:block;flex:none;height:2px;margin-top:-16px;pointer-events:none}
+:is(.t-sheet>.body:not(.t-sheet-body),.t-sheet>form>.body):has(>:is(.t-btn--small,.t-pill):nth-last-child(1 of :not(:where(.t-vh))),>:nth-last-child(1 of :not(:where(.t-vh))) :is(.t-btn--small,.t-pill))::after{content:"";display:block;flex:none;height:2px;margin-top:-16px;pointer-events:none}
 }
+/* A sheet with zones of the product: its head and its foot stay in sight and only its content scrolls. How each zone is arranged is of the
+   product; a title in the head only takes its voice, with no weight */
+.t-sheet-header,.t-sheet-foot,.t-sheet-body{font:400 16px/24px var(--font-text);text-align:start;overflow-wrap:anywhere}
+/* A long word breaks where it must, but a button beside a long title keeps its words whole: it breaks only what is wider than its line */
+:where(.t-sheet-header,.t-sheet-foot,.t-sheet-body) :where(button,.t-btn){max-width:100%;overflow-wrap:break-word}
+.t-sheet-header{flex:none;touch-action:none}
+:where(.t-sheet-header) :where(h1,h2,h3,h4){margin:0;font:400 22px/28px var(--font-title)}
+.t-sheet>.t-sheet-body{display:block;position:relative;isolation:isolate}
+.t-sheet>.t-sheet-body::before{margin-bottom:0}
+.t-sheet>.t-sheet-body::after{margin-top:0}
+/* It goes from side to side of the sheet, so its ring goes inside, in the room it keeps */
+.t-sheet-body:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
+@media (min-width:1024px){
+.t-sheet>.t-sheet-body{margin-bottom:-4px}
+.t-sheet>.t-sheet-body::after{content:"";display:block;height:4px;pointer-events:none}
+}
+/* The foot takes the end of the sheet, and the body before it only keeps 4 for the focus outline of its last piece. A medium sheet of a
+   phone goes on below the screen: the foot rises as much as the sheet sits lower, at the same pace, so it stays at the edge of the
+   screen; it rises no more than that, so it leaves with a sheet that is pulled down. With `translate`, because `transform` is what a
+   change of content moves */
+.t-sheet-foot{position:relative;z-index:1;flex:none;margin:-16px -16px -20px;padding:12px 16px max(20px,env(safe-area-inset-bottom));background:var(--surface);translate:0 calc(-1*min(var(--shift,0px),var(--sheet-medium,0px)));transition:translate var(--move-time,0s) var(--move-curve,linear)}
+.t-sheet-foot>.t-decide{padding-top:0}
+.t-sheet>.body:has(+.t-sheet-foot),.t-sheet>form:has(+.t-sheet-foot)>.body{margin-bottom:0}
+.t-sheet>.body:has(+.t-sheet-foot)::after,.t-sheet>form:has(+.t-sheet-foot)>.body::after{content:"";display:block;flex:none;height:4px;margin-top:-16px;pointer-events:none}
+.t-sheet>.t-sheet-body:has(+.t-sheet-foot)::after{margin-top:0}
+/* Nothing goes under the foot of a centered sheet, and its background would cover the outline of the sheet in the dark */
+@media (min-width:1024px){.t-sheet-foot{background:none}}
 /* Delete at the end of a sheet: the last of its body, 24 under what is above it, with its reason centered under it */
 .t-sheet-delete{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}
 .t-btn-reason>.t-help,.t-sheet-delete>.t-help{text-align:center;justify-content:center}

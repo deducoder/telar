@@ -73,7 +73,12 @@ export interface Hand {
 	readonly open: boolean;
 	/** The section it is written in, if any. */
 	readonly host?: Hand;
-	readonly title: string;
+	/** What a screen reader calls the sheet while the section shows. */
+	readonly label: string;
+	/** The title that Telar draws in the head, when the head is not of the product. */
+	readonly title?: string;
+	/** The product draws its head: the one of Telar is not shown. */
+	readonly free: boolean;
 	readonly subtitle?: string;
 	readonly backLabel: string;
 	readonly doneLabel?: string;
@@ -93,6 +98,9 @@ export interface Hand {
 	readonly pane?: HTMLElement;
 	/** The part of the pane that scrolls. */
 	readonly body?: HTMLElement;
+	/** What the product wrote over the content and under it, in the frame too. */
+	readonly header?: HTMLElement;
+	readonly foot?: HTMLElement;
 	/** Asks the product whether the person may leave this screen. */
 	may: (by: LeavesBy) => boolean;
 	/** The arrow of the head and Escape: it asks first. */
