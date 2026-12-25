@@ -267,6 +267,79 @@ describe('the drag of a Sheet from its own head', () => {
 	});
 });
 
+describe('a gesture on a Sheet that the browser takes away', () => {
+	// A row of the head that scrolls sideways: a finger that goes along it is of the row, and the sheet hears that its gesture is cancelled
+	for (const [name, props, row] of [
+		['its own head', {}, '#head'],
+		['the head of a section', { one: 'free' }, '#one-head']
+	] as [string, Record<string, string>, string][]) {
+		it.runIf(nativeTouch())(`leaves it where it was, at the height it had, from ${name}`, async () => {
+			for (const size of ['half', 'full']) {
+				const page = await open({ ...props, size, lines: '60' });
+				try {
+					if (props.one) {
+						await page.raw.click('#to-one');
+						await rest(page);
+					}
+					await page.raw.evaluate((to) => {
+						const chips = Object.assign(document.createElement('div'), { id: 'chips', innerHTML: '<div style="width:1200px;height:48px"></div>' });
+						chips.style.overflowX = 'auto';
+						document.querySelector(to)!.after(chips);
+						(window as unknown as { __cancels: number }).__cancels = 0;
+						document.addEventListener('pointercancel', () => (window as unknown as { __cancels: number }).__cancels++);
+					}, row);
+					await rest(page);
+					const { sheet } = await seen(page);
+					const chips = await page.rect('#chips');
+					const from = { x: 300, y: chips.top + 20 };
+					const finger = await page.finger();
+					await finger.down(from);
+					// Askew: it starts to pull the sheet before the browser takes it for the row
+					for (const [x, y] of [[-4, 6], [-8, 8], [-40, 14], [-80, 24], [-150, 40]]) await finger.move({ x: from.x + x, y: from.y + y });
+					await finger.up();
+					await rest(page);
+					expect(await page.raw.evaluate(() => (window as unknown as { __cancels: number }).__cancels), size).toBeGreaterThan(0);
+					expect((await seen(page)).sheet, size).toEqual(sheet);
+				} finally {
+					await page.close();
+				}
+			}
+		});
+	}
+
+	it('leaves it where it was from every place it is dragged from', async () => {
+		const page = await open();
+		try {
+			const { sheet } = await seen(page);
+			for (const place of ['.t-sheet .grab', '.t-sheet-header', '.t-sheet .body']) {
+				await page.raw.evaluate((place) => {
+					const at = document.querySelector(place)!;
+					const say = (type: string, clientY: number) => at.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: 'mouse', clientY, bubbles: true }));
+					say('pointerdown', 400);
+					say('pointermove', 420);
+					say('pointermove', 460);
+					say('pointercancel', 0);
+				}, place);
+				await rest(page);
+				expect((await seen(page)).sheet, place).toEqual(sheet);
+			}
+			// A finger that pulls the content down, 400 of it, enough to close
+			await page.raw.evaluate(() => {
+				const body = document.querySelector('.t-sheet .body')!;
+				const say = (type: string, clientY: number) => body.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), { touches: type === 'touchcancel' ? [] : [{ target: body, clientX: 100, clientY }] }));
+				say('touchstart', 300);
+				say('touchmove', 400);
+				say('touchmove', 700);
+				say('touchcancel', 0);
+			});
+			await rest(page);
+			expect((await seen(page)).sheet, 'a finger on the content').toEqual(sheet);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('the sections of a Sheet with zones', () => {
 	for (const [root, one, two] of [
 		['', 'plain', 'plain'],

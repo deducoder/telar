@@ -1029,16 +1029,20 @@
 			touch = undefined;
 			drop(delta, performance.now() - startAt);
 		};
+		const cancelled = () => {
+			if (touch?.dragging) letBack();
+			touch = undefined;
+		};
 		node.addEventListener('touchstart', start, { passive: true });
 		node.addEventListener('touchmove', move, { passive: false });
 		node.addEventListener('touchend', end);
-		node.addEventListener('touchcancel', end);
+		node.addEventListener('touchcancel', cancelled);
 		return () => {
 			stop();
 			node.removeEventListener('touchstart', start);
 			node.removeEventListener('touchmove', move);
 			node.removeEventListener('touchend', end);
-			node.removeEventListener('touchcancel', end);
+			node.removeEventListener('touchcancel', cancelled);
 		};
 	}
 
@@ -1063,13 +1067,13 @@
 				node.addEventListener('pointerdown', onpointerdown);
 				node.addEventListener('pointermove', move);
 				node.addEventListener('pointerup', up);
-				node.addEventListener('pointercancel', up);
+				node.addEventListener('pointercancel', undone);
 				pulled.set(node, () => {
 					stop();
 					node.removeEventListener('pointerdown', onpointerdown);
 					node.removeEventListener('pointermove', move);
 					node.removeEventListener('pointerup', up);
-					node.removeEventListener('pointercancel', up);
+					node.removeEventListener('pointercancel', undone);
 				});
 			}
 		});
@@ -1105,6 +1109,16 @@
 		const { startY, startAt, captured } = drag;
 		drag = undefined;
 		if (captured) drop(event.clientY - startY, performance.now() - startAt);
+	}
+
+	/** The browser took the gesture, as for a row that slides sideways: the sheet goes back where it was. Where that event says it is decides nothing. */
+	function undone() {
+		if (drag?.captured) letBack();
+		drag = undefined;
+	}
+	function letBack() {
+		sprung = true;
+		shift = undefined;
 	}
 
 	const aside = $derived(!section && sections.open > 0);
@@ -1328,6 +1342,7 @@
 		onpointerdown={(event) => event.pointerType !== 'touch' && down(event, true)}
 		onpointermove={move}
 		onpointerup={up}
+		onpointercancel={undone}
 	>
 		{@render children()}
 	</div>
@@ -1387,14 +1402,14 @@
 	onclose={() => onclose?.()}
 >
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<span class="grab" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
+	<span class="grab" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={undone}></span>
 	{#if header}
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<div class="t-sheet-header" style={seen ? 'display:none' : undefined} bind:this={headerZone} {@attach taps} onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up}>{@render header()}</div>
+		<div class="t-sheet-header" style={seen ? 'display:none' : undefined} bind:this={headerZone} {@attach taps} onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={undone}>{@render header()}</div>
 	{/if}
 	{#if !head.free}
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<div class="t-sheet-head" style="touch-action:none" bind:this={bar} onpointerdown={down} onpointermove={move} onpointerup={up}>
+	<div class="t-sheet-head" style="touch-action:none" bind:this={bar} onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={undone}>
 		<button type="button" class="t-iconbtn" aria-label={top || section ? (top ?? head).backLabel : closeLabel} aria-disabled={head.busy ? 'true' : undefined} onclick={() => dismiss('close')}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true" bind:this={icon}><path d={shape(turned)} /></svg>
 		</button>
