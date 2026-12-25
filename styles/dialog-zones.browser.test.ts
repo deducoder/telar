@@ -5,7 +5,7 @@ afterAll(closeHarness);
 
 /** Runs in the page: where the dialog is in the window, and its zones and buttons in it, in whole pixels. */
 const places = () => {
-	const dialog = document.querySelector<HTMLElement>('.t-dialog--task')!;
+	const dialog = document.querySelector<HTMLElement>('.t-dialog--zones')!;
 	const from = dialog.getBoundingClientRect();
 	const place = (node: Element) => {
 		const box = node.getBoundingClientRect();
@@ -24,7 +24,7 @@ const places = () => {
 };
 
 async function read(width: number, height: number, props: Record<string, string> = {}) {
-	const page = await openFixture('DialogTaskBoxFixture', { width, height, props });
+	const page = await openFixture('DialogZonesFixture', { width, height, props });
 	try {
 		return await page.evaluate(places);
 	} finally {
@@ -91,7 +91,7 @@ describe('the box of a dialog that holds a task', () => {
 	});
 
 	it.each([[1280, 600], [834, 1112], [390, 600], [320, 480]])('taller than a window of %s × %s scrolls its content, with its head and its foot still', async (width, height) => {
-		const page = await openFixture('DialogTaskBoxFixture', { width, height, props: { lines: '40' } });
+		const page = await openFixture('DialogZonesFixture', { width, height, props: { lines: '40' } });
 		try {
 			const before = await page.evaluate(places);
 			expect([before.dialog.top, before.dialog.height, before.scrolls]).toEqual([24, height - 48, true]);
@@ -107,12 +107,12 @@ describe('the box of a dialog that holds a task', () => {
 	});
 
 	it.each([[1280, 600], [834, 1112], [320, 480]])('taller than a window of %s × %s and with no foot scrolls to its bottom edge, inside its round corners', async (width, height) => {
-		const page = await openFixture('DialogTaskBoxFixture', { width, height, props: { lines: '40', foot: 'none' } });
+		const page = await openFixture('DialogZonesFixture', { width, height, props: { lines: '40', foot: 'none' } });
 		try {
 			const edges = () =>
 				page.evaluate(() => {
-					const [dialog, body] = ['.t-dialog--task', '.t-dialog-body'].map((one) => document.querySelector(one)!.getBoundingClientRect());
-					const inside = (x: number, y: number) => !!document.elementFromPoint(x, y)?.closest('.t-dialog--task');
+					const [dialog, body] = ['.t-dialog--zones', '.t-dialog-body'].map((one) => document.querySelector(one)!.getBoundingClientRect());
+					const inside = (x: number, y: number) => !!document.elementFromPoint(x, y)?.closest('.t-dialog--zones');
 					return {
 						box: [dialog.top, dialog.height, dialog.bottom - body.bottom, body.left - dialog.left].map(Math.round),
 						corners: [inside(dialog.left + 3, dialog.bottom - 3), inside(dialog.right - 3, dialog.bottom - 3)],
@@ -134,7 +134,7 @@ describe('the box of a dialog that holds a task', () => {
 	});
 
 	it('scrolls a piece that cuts what it holds instead of squeezing it', async () => {
-		const page = await openFixture('DialogTaskBoxFixture', { width: 1280, height: 600, props: { lines: '40', cut: 'yes' } });
+		const page = await openFixture('DialogZonesFixture', { width: 1280, height: 600, props: { lines: '40', cut: 'yes' } });
 		try {
 			expect((await page.rect('#cut')).height).toBe(120);
 		} finally {
@@ -150,7 +150,7 @@ describe('the box of a dialog that holds a task', () => {
 	});
 
 	it('leaves what the product writes in it with its own voice, and a question in it with the one of a question', async () => {
-		const page = await openFixture('DialogTaskBoxFixture', { width: 1280, height: 800, props: { asks: 'yes' } });
+		const page = await openFixture('DialogZonesFixture', { width: 1280, height: 800, props: { asks: 'yes' } });
 		try {
 			const voice = (selector: string) => page.style(selector, ['fontSize', 'textAlign', 'marginBottom', 'color']);
 			const own = await voice('.t-dialog-body > p');

@@ -5,7 +5,7 @@
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);min-height:100vh">
 	<div class="t-veil"></div>
-	<div class="t-dialog t-dialog--task" role="dialog" aria-label={title}>
+	<div class="t-dialog t-dialog--zones" role="dialog" aria-label={title}>
 		<form style="display:contents">
 			<div class="t-dialog-head">
 				<div><h4>{title}</h4></div>

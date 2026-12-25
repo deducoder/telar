@@ -224,7 +224,7 @@
 {/snippet}
 
 {#if children}
-	<Layer bind:open class="t-dialog t-dialog--task" motion="panel" label={header ? title : undefined} labelledby={header ? undefined : `${uid}-title`} initial={first} beforeclose={() => !busy} {onclose}>
+	<Layer bind:open class="t-dialog t-dialog--zones" motion="panel" label={header ? title : undefined} labelledby={header ? undefined : `${uid}-title`} initial={first} beforeclose={() => !busy} {onclose}>
 		{#if onsubmit || formaction}
 			<!-- The whole task is the form, so a button of its head or its foot sends it; it adds no box of its own -->
 			<form bind:this={form} style="display:contents" action={formaction} method={formmethod} enctype={formmethod === 'post' ? 'multipart/form-data' : undefined} onsubmit={send} oninvalidcapture={refused}>

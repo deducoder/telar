@@ -17,8 +17,8 @@
 			'Stacked': '.t-dialog .t-decide > .t-btn--secondary + .t-btn--destructive',
 			'One answer': '.t-dialog .t-decide > .t-btn--primary:only-child',
 			'Long message': '.t-dialog p',
-			'Task': '.t-dialog--task[role="dialog"] .t-dialog-foot > .t-btn--primary:only-child',
-			'Long task': '.t-dialog--task .t-dialog-foot > .t-btn--text + .t-btn--primary'
+			'Task': '.t-dialog--zones[role="dialog"] .t-dialog-foot > .t-btn--primary:only-child',
+			'Long task': '.t-dialog--zones .t-dialog-foot > .t-btn--text + .t-btn--primary'
 		},
 		opens: {
 			'Confirmation': 'button',

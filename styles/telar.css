@@ -982,14 +982,14 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-menu-two{display:flex;flex-direction:column}
 .t-menu-two small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-dialog{position:fixed;left:24px;right:24px;top:50%;transform:translateY(-50%);max-width:432px;margin:0 auto;padding:32px 24px 16px;border-radius:var(--radius-block);background:var(--surface);text-align:center;display:flex;flex-direction:column;gap:8px}
-.t-dialog:where(:not(.t-dialog--task)) h4,.t-dialog-head h4{margin:0;font:400 22px/28px var(--font-title)}
-.t-dialog:where(:not(.t-dialog--task)) p{margin:0 0 16px;font:400 16px/24px var(--font-text);color:var(--text-muted)}
+.t-dialog:where(:not(.t-dialog--zones)) h4,.t-dialog-head h4{margin:0;font:400 22px/28px var(--font-title)}
+.t-dialog:where(:not(.t-dialog--zones)) p{margin:0 0 16px;font:400 16px/24px var(--font-text);color:var(--text-muted)}
 .t-dialog>.t-btn{align-self:center}
 .t-dialog>.t-decide{padding-top:0}
 /* A dialog that holds a task: its head and its foot stay in sight and only its content scrolls, to the sides of the dialog, and to its
    bottom when it has no foot. The buttons of the foot go in a line at the right; when they do not fit, `t-dialog-foot--stack` puts
    them all in a column at the full width, the last one on top: CSS cannot know that they do not fit, so `Dialog` measures it. The content cuts what leaves it, so it keeps 4 for a focus outline, taken back with the margin. */
-.t-dialog--task{max-width:560px;max-height:calc(100dvh - 48px);padding:24px;gap:16px;text-align:left}
+.t-dialog--zones{max-width:560px;max-height:calc(100dvh - 48px);padding:24px;gap:16px;text-align:left}
 .t-dialog-head{display:flex;align-items:flex-start;gap:8px;flex:none}
 .t-dialog-head>div{flex:1;min-width:0}
 .t-dialog-head h4{overflow-wrap:anywhere}

@@ -16,7 +16,7 @@ afterAll(async () => {
 const sent = (post: string) => Object.fromEntries([...post.matchAll(/name="([^"]+)"\r\n\r\n([\s\S]*?)\r\n--/g)].map(([, name, value]) => [name, value]));
 
 type Page = Awaited<ReturnType<typeof openFixture>>;
-const DIALOG = '.t-dialog--task';
+const DIALOG = '.t-dialog--zones';
 
 /** The task open, and what its page sends: the address and the body of each request. */
 async function task(props: Record<string, string>): Promise<{ page: Page; posts: string[] }> {
@@ -30,7 +30,7 @@ async function task(props: Record<string, string>): Promise<{ page: Page; posts:
 		});
 	await page.raw.click('#open');
 	await page.raw.locator(DIALOG).waitFor();
-	await page.raw.waitForFunction(() => document.querySelector('.t-dialog--task')!.getAnimations().length === 0);
+	await page.raw.waitForFunction(() => document.querySelector('.t-dialog--zones')!.getAnimations().length === 0);
 	return { page, posts };
 }
 const save = (page: Page) => page.raw.locator('.t-dialog-foot').getByRole('button', { name: 'Guardar', exact: true });
@@ -230,7 +230,7 @@ describe('Enter in a field of a Dialog', () => {
 				await settle(page);
 				expect(posts.filter((one) => !one.startsWith('POST /saved'))).toEqual([]);
 				expect(posts.length).toBe(ends === 'formaction' ? 1 : 0);
-				expect(await page.raw.locator('.t-dialog:not(.t-dialog--task):visible').count()).toBe(0);
+				expect(await page.raw.locator('.t-dialog:not(.t-dialog--zones):visible').count()).toBe(0);
 			} finally {
 				await page.close();
 			}

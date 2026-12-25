@@ -4,7 +4,7 @@ import { closeHarness, openFixture } from '../../../tests/browser/harness';
 afterAll(closeHarness);
 
 type Page = Awaited<ReturnType<typeof openFixture>>;
-const DIALOG = '.t-dialog--task';
+const DIALOG = '.t-dialog--zones';
 
 async function task(props: Record<string, string> = {}, { width = 1280, height = 800 } = {}): Promise<Page> {
 	const page = await openFixture('DialogTaskFixture', { width, height, props });
@@ -294,7 +294,7 @@ describe('the focus of a Dialog that holds a task', () => {
 		try {
 			for (const keys of ['Shift+Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab', 'Tab', 'Tab', 'Tab', 'Tab', 'Tab', 'Tab', 'Tab']) {
 				await page.raw.keyboard.press(keys);
-				expect(await page.raw.evaluate(() => !!document.activeElement!.closest('.t-dialog--task'))).toBe(true);
+				expect(await page.raw.evaluate(() => !!document.activeElement!.closest('.t-dialog--zones'))).toBe(true);
 			}
 		} finally {
 			await page.close();
