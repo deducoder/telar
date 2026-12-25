@@ -338,6 +338,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: la navegación se abría con un panel a la vista, y después ya no se plegaba con ninguno.
   - Después: sigue plegada mientras haya un panel abierto y vuelve a como estaba al cerrar el último.
   - Revisa: nada.
+- Todas las piezas con los colores forzados del sistema (`forced-colors`, el contraste alto de Windows).
+  - Antes: lo que se dibujaba solo con un fondo o una sombra desaparecía: no se veían un `Switch`, el avance de `Meter`, `Progress` y `Steps`, los colores de `t-swatch` ni la hora elegida en `TimePicker`; una casilla marcada se veía sin marcar, y no se notaban la opción elegida, el error ni el foco de varios campos y filas.
+  - Después: cada pieza conserva su forma con un borde, lo elegido y lo avanzado van con el color de selección del sistema, lo deshabilitado con su gris, un error con el borde más grueso, y un ícono toma el color de su texto. Sin colores forzados nada cambia.
+  - Revisa: si tu CSS cambia el fondo de lo elegido en una pieza, mírala con colores forzados: ahí mandan los del sistema.
 
 ### Breaking
 
