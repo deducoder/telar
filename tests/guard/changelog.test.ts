@@ -1,8 +1,10 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { missingVersion } from './api';
+import { notInstalled, outOfOrder, subject } from './changelog-order';
 import { parseChangelog } from '../playground/manual/changelog';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -26,6 +28,30 @@ describe('the changelog of Telar', () => {
 		expect(versions).toEqual([...new Set(versions)].sort((a, b) => b.localeCompare(a, 'en', { numeric: true })));
 		// Between a release and its first change there is nothing unreleased
 		expect(titles.lastIndexOf('Unreleased')).toBeLessThanOrEqual(0);
+	});
+
+	it('has a section for every published version, from v0.1.0', () => {
+		const tags = execFileSync('git', ['tag', '--list', 'v*'], { cwd: root, encoding: 'utf8' }).split('\n').filter((one) => /^v\d+\.\d+\.\d+$/.test(one));
+		expect(tags).toContain('v0.1.0');
+		const titles = sections.map((one) => one.title);
+		expect(tags.filter((tag) => !titles.includes(tag))).toEqual([]);
+	});
+
+	it('speaks only of what a product installs, never of the manual or the repository', () => {
+		expect(log.split('\n').filter(notInstalled)).toEqual([]);
+		expect(['- La página Changes del manual muestra este archivo.', '- El repositorio es público.', '- Lo mide `tests/guard/api.test.ts`.'].filter((line) => !notInstalled(line))).toEqual([]);
+		expect(notInstalled('  - Después: se dibuja con `popover="manual"`.')).toBe(false);
+	});
+
+	it('keeps together what it says of each component in what comes after v0.14.0', () => {
+		const recent = sections.slice(0, sections.findIndex((one) => one.title === 'v0.14.0'));
+		expect(recent.flatMap(({ title, lists }) => lists.flatMap((list) => outOfOrder(list.items.map((item) => item.text)).map((one) => `${title} ${list.title}: ${one}`)))).toEqual([]);
+	});
+
+	it('knows what an item is about, and tells one that is out of its place', () => {
+		expect(['`Card.total`: x', 'La tarjeta (`t-card-foot`)', '`t-code-input is-ok`: x', '`t-row-b`: x', '`--motion-fast`: x', '`telar-check` encuentra `Field`', 'Licencia MIT'].map(subject)).toEqual(['Card', 'Card', 'CodeInput', 't-row', 'tokens', 'telar-check', '']);
+		expect(outOfOrder(['`Card`: a', '`Sheet`: b', '`t-card`: c'])).toEqual(['Card goes before Sheet: `t-card`: c']);
+		expect(outOfOrder(['Todo', '`Card`: a', '`t-card`: b', '`Sheet`: c', '`t-row`: d', '`--line`: e', '`telar-check`: f'])).toEqual([]);
 	});
 
 	it('says of each change and each break how it was, how it is now and what to check in a product', () => {
