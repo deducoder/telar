@@ -65,6 +65,18 @@ describe('the box of a dialog with zones', () => {
 		}
 	});
 
+	it('writes what the product puts in it with the letter of Telar where the page gives none, and the product can choose another', async () => {
+		const page = await openFixture('DialogZonesFixture', { width: 1280, height: 800 });
+		try {
+			const voice = () => page.style('.t-dialog-body > p', ['fontFamily', 'fontSize', 'lineHeight']);
+			expect(await voice()).toEqual({ fontFamily: expect.stringContaining('Plex Sans'), fontSize: '16px', lineHeight: '24px' });
+			await page.raw.addStyleTag({ content: 'p{font:13px/18px monospace}' });
+			expect(await voice()).toEqual({ fontFamily: 'monospace', fontSize: '13px', lineHeight: '18px' });
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('gives a decision pair the whole width of the foot', async () => {
 		const { dialog, last, button } = await read(1280, 800, { foot: 'decide' });
 		expect([button!.width, button!.right, button!.bottom]).toEqual([(dialog.width - 56) / 2, 24, 24]);
