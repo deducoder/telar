@@ -219,6 +219,14 @@ describe('the fixed form of SidePanel, which leaves in v0.16.0', () => {
 		expect(warn).not.toHaveBeenCalled();
 	});
 
+	it.each([390, 1023, 1024, 1440])('says nothing with zones in a window of %s', (width) => {
+		window_(width);
+		mounted.push(mount(SidePanel, { target: document.body, props: { label: 'Detail', children: body } }));
+		flushSync();
+		expect(document.querySelector('aside.t-sidepanel--zones')).not.toBeNull();
+		expect(warn).not.toHaveBeenCalled();
+	});
+
 	it('says nothing with zones, with a head or without one', () => {
 		for (const header of [body, undefined]) mounted.push(mount(SidePanel, { target: document.body, props: { label: 'Detail', header, children: body } }));
 		flushSync();
