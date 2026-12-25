@@ -477,7 +477,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Dialog.formaction`: usa un botón con `formaction` y el `form` de tu formulario; sin JavaScript, un popover con la clase `t-dialog`; se quita en v0.16.0.
 - `Dialog.formmethod`: usa el `formmethod` de tu botón; se quita en v0.16.0.
 - `Dialog.internalQuestion`: no es API pública; se va con la forma de pregunta; se quita en v0.16.0.
-- `SidePanel.title`: usa `header`, `children` y `footer`, y arma el detalle en las tres zonas; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo. Con él se va toda la forma fija, los nombres que siguen, y también su hoja y su diálogo: el panel es de la computadora, y en tableta y teléfono el producto usa `Dialog` o `Sheet`. `telar-check` señala `title`.
+- `SidePanel.title`: usa `header`, `children` y `footer`, y arma el detalle en las tres zonas; se quita en v0.16.0. Mientras tanto se ve igual. Con él se va toda la forma fija, los nombres que siguen, y también su hoja y su diálogo: el panel es de la computadora, y en tableta y teléfono el producto usa `Dialog` o `Sheet`. En desarrollo avisa una vez de cada forma que dibuja: el panel nombra las tres zonas; la hoja bajo 1024, `Sheet` para el teléfono y `Dialog` para la tableta; el diálogo centrado, `Dialog`. En producción no avisa. `telar-check` señala `title`.
 - `SidePanel.time`: usa `header`; se quita en v0.16.0.
 - `SidePanel.optionsLabel`: usa `header`, con tu botón de opciones; se quita en v0.16.0.
 - `SidePanel.viewLabel`: usa un `Dialog` con `width` para un detalle ancho; se quita en v0.16.0.
