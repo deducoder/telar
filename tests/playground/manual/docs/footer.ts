@@ -29,5 +29,11 @@ export const docs: Docs = {
 			]
 		},
 	],
-	rules: ["Una pantalla lleva a lo más un pie. El mini va en pantallas del producto (acceso, legales, cuenta) y solo dice \"Hecho con\" y los legales. El de contenido va en páginas del cliente.", "El pie de contenido es un bloque en <code>surface-alt</code> con esquinas de 28 dentro de los márgenes. En escritorio (<code>t-foot--wide</code>) la identidad ocupa 4 columnas, los datos 7 y la franja va en una fila; en un teléfono el mismo pie se apila en una columna.", "Los datos llevan etiqueta en 13 <code>text-muted</code> y valor en 15. Un dato vacío no se dibuja; sin datos, el pie es identidad y franja.", "Los enlaces del pie son sueltos: acento sin línea, la línea aparece en hover. Redes como botones de icono de 44 con <code>aria-label</code>.", "La franja siempre cierra en el mismo orden: autoría, legales, ©."]
+	rules: [
+		"<b>Un pie por pantalla.</b> Una pantalla lleva a lo más un pie. El mini va en pantallas del producto (acceso, legales, cuenta) y solo dice \"Hecho con\" y los legales. El de contenido va en páginas del cliente.",
+		"<b>Un bloque dentro de los márgenes.</b> El pie de contenido es un bloque en <code>surface-alt</code> con esquinas de 28 dentro de los márgenes. En escritorio (<code>t-foot--wide</code>) la identidad ocupa 4 columnas, los datos 7 y la franja va en una fila; en un teléfono el mismo pie se apila en una columna.",
+		"<b>Solo datos que existen.</b> Los datos llevan etiqueta en 13 <code>text-muted</code> y valor en 15. Un dato vacío no se dibuja; sin datos, el pie es identidad y franja.",
+		"<b>Enlaces sin línea.</b> Los enlaces del pie son sueltos: acento sin línea, la línea aparece en hover. Redes como botones de icono de 44 con <code>aria-label</code>.",
+		"<b>La franja no cambia.</b> La franja siempre cierra en el mismo orden: autoría, legales, ©."
+	]
 };
