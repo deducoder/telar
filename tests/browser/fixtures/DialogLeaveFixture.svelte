@@ -2,8 +2,9 @@
 	import Dialog from '../../../components/Dialog/Dialog.svelte';
 
 	// A task that asks before it closes, with a second Dialog. `place`: where the question is written, `before`, `after` or `inside` the task.
-	// `order`: which of the two the product closes first, `question` or `task`, or `later` for the question once the task is gone
-	let { theme = 'light', place = 'after', order = 'question' }: { theme?: string; place?: string; order?: string } = $props();
+	// `order`: which of the two the product closes first, `question` or `task`, or `later` for the question once the task is gone. `asks`: `no` keeps the task open and
+	// asks nothing, `late` asks a moment after
+	let { theme = 'light', place = 'after', order = 'question', asks = 'yes' }: { theme?: string; place?: string; order?: string; asks?: string } = $props();
 	let task = $state(false);
 	let question = $state(false);
 
@@ -36,7 +37,8 @@
 		bind:open={task}
 		label="Editar"
 		beforeclose={() => {
-			question = true;
+			if (asks === 'yes') question = true;
+			if (asks === 'late') setTimeout(() => (question = true), 100);
 			return false;
 		}}
 	>

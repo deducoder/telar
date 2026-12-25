@@ -3,6 +3,10 @@
 	// The open layers, the one on top last: it is the one that answers to the keyboard and takes the focus
 	// `wants` is what gives it the focus it did not take when it opened, under a layer that opened with it
 	const stack: { id: symbol; within: symbol[]; wants?: () => void }[] = [];
+	// Where the person was when they tapped the veil of a layer that stays open. The tap takes the focus away before the layer is
+	// told, so a layer that opens from there would not know what to give it back to
+	let left: HTMLElement | null = null;
+
 	// What opened each layer that is on its way out, by its panel, which is still drawn while it leaves: the focus never stays in one
 	const leaving = new WeakMap<Element, HTMLElement | null>();
 	const isLeaving = (el?: Element | null) => !!el && leaving.has(el);
@@ -280,8 +284,29 @@
 		return () => node.remove();
 	}
 
+	// What had the focus in this layer when its veil was pressed
+	let pressed: HTMLElement | null = null;
+	function pressVeil() {
+		const now = document.activeElement as HTMLElement | null;
+		pressed = now && panel?.contains(now) ? now : null;
+	}
+
+	// The layer stays open after a tap on its veil. A question that opens there takes the focus and gives it back to the field when it
+	// closes; the field does not take it before, or a phone would show its keyboard under the question. With no question it goes on in the field.
+	async function stay(field: HTMLElement) {
+		left = field;
+		await tick();
+		left = null;
+		if (open && stack[stack.length - 1]?.id === id && document.activeElement === document.body) field.focus({ preventScroll: true });
+	}
+
 	function close(by: 'veil' | 'escape') {
-		if (beforeclose && beforeclose(by) === false) return;
+		const from = by === 'veil' ? pressed : null;
+		pressed = null;
+		if (beforeclose && beforeclose(by) === false) {
+			if (from) void stay(from);
+			return;
+		}
 		open = false;
 		onclose?.();
 	}
@@ -340,7 +365,8 @@
 
 	$effect(() => {
 		if (!open) return;
-		const opener = document.activeElement as HTMLElement | null;
+		const now = document.activeElement as HTMLElement | null;
+		const opener = left && now === document.body ? left : now;
 		// Opened again before it was gone
 		if (panel) leaving.delete(panel);
 		lock();
@@ -387,7 +413,7 @@
 
 {#snippet layer()}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div class="t-veil" style={veilStyle} in:veilIn|global out:veilOut|global onclick={() => close('veil')}></div>
+	<div class="t-veil" style={veilStyle} in:veilIn|global out:veilOut|global onpointerdown={pressVeil} onclick={() => close('veil')}></div>
 	{#if floor}<div aria-hidden="true" style={FLOOR}></div>{/if}
 	<div
 		bind:this={panel}

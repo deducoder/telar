@@ -87,6 +87,71 @@ describe('a Dialog that asks before it closes, with another one', () => {
 	}
 });
 
+describe('a tap out of a Dialog that stays open', () => {
+	for (const touch of [false, true]) {
+		const by = touch ? 'a finger' : 'the mouse';
+		const out = (page: Page) => (touch ? page.raw.touchscreen.tap(20, 560) : page.raw.mouse.click(20, 560));
+		/** The task open, with the focus in its second field, and how many times that field takes it from there. */
+		const typing = async (props: Record<string, string>) => {
+			const page = await openFixture('DialogLeaveFixture', { width: 800, height: 600, touch, props });
+			page.raw.setDefaultTimeout(5000);
+			await (touch ? page.raw.tap('#open') : page.raw.click('#open'));
+			await still(page, 1);
+			await (touch ? page.raw.tap('#note') : page.raw.click('#note'));
+			await expect.poll(() => focused(page)).toBe('note');
+			await page.raw.evaluate(() => {
+				const seen = window as unknown as { __times: number };
+				seen.__times = 0;
+				document.querySelector('#note')!.addEventListener('focus', () => seen.__times++);
+			});
+			return page;
+		};
+		const times = (page: Page) => page.evaluate(() => (window as unknown as { __times: number }).__times);
+
+		it.each(['yes', 'late'])(`goes back to the field the person was in when they stay, with ${by} (asks: ${'%s'})`, async (asks) => {
+			const page = await typing({ asks });
+			try {
+				await out(page);
+				await still(page, 2);
+				await expect.poll(() => focused(page)).toBe('stay');
+				// A phone would show its keyboard again under the question
+				if (asks === 'yes') expect(await times(page)).toBe(0);
+				await (touch ? page.raw.tap('#stay') : page.raw.click('#stay'));
+				await still(page, 1);
+				expect(await focused(page)).toBe('note');
+			} finally {
+				await page.close();
+			}
+		});
+
+		it(`leaves the focus in the field when nothing is asked, with ${by}`, async () => {
+			const page = await typing({ asks: 'no' });
+			try {
+				await out(page);
+				await page.raw.waitForTimeout(100);
+				expect(await focused(page)).toBe('note');
+				await page.raw.keyboard.type('Hola');
+				expect(await page.raw.inputValue('#note')).toBe('Hola');
+			} finally {
+				await page.close();
+			}
+		});
+
+		it(`goes back to what opened the task when the person leaves, with ${by}`, async () => {
+			const page = await typing({});
+			try {
+				await out(page);
+				await still(page, 2);
+				await (touch ? page.raw.tap('#leave') : page.raw.click('#leave'));
+				await still(page, 0);
+				expect(await focused(page)).toBe('open');
+			} finally {
+				await page.close();
+			}
+		});
+	}
+});
+
 describe('the content of a Dialog that scrolls', () => {
 	const BODY = '.t-dialog-body';
 	const stop = (page: Page) => page.raw.locator(BODY).getAttribute('tabindex');
