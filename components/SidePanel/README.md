@@ -1,6 +1,6 @@
 # SidePanel
 
-Detalle de un elemento: panel lateral en escritorio, que puede pasar a diálogo centrado, y hoja por debajo de 1024.
+El detalle de un elemento junto a la página, en computadora, con tres zonas libres: cabecera, contenido y pie.
 
 ## Import
 
@@ -10,9 +10,39 @@ import SidePanel from "telar/components/SidePanel.svelte";
 
 ## Use
 
+Telar pone la superficie, su ancho y el desplazamiento. Si el contenido no cabe, se desplaza solo él y la cabecera y el pie siguen a la vista; cuando no tiene nada que enfocar, se llega a él con Tab y se mueve con las flechas. Mientras el panel está abierto la `SideNav` se pliega, y al cerrarlo vuelve a como estaba.
+
+El producto pone lo demás: los botones, también el de cerrar, y cómo se acomoda cada zona. La zona que no se escribe no deja su espacio. Un título (`h1` a `h4`) en la cabecera toma la letra de Telar, y cualquier estilo del producto le gana.
+
+```svelte
+<SidePanel bind:open label="Detalle de Elemento uno">
+	{#snippet header()}
+		<div class="fila">
+			<h2>Elemento uno</h2>
+			<Button variant="text" onclick={() => (open = false)}>Cerrar</Button>
+		</div>
+	{/snippet}
+	<p>Disponible desde el 22 de diciembre.</p>
+	{#snippet footer()}
+		<div class="t-decide">
+			<Button variant="secondary" onclick={reject}>Rechazar</Button>
+			<Button onclick={accept}>Aceptar</Button>
+		</div>
+	{/snippet}
+</SidePanel>
+```
+
+Va como `panel` de `DesktopShell`, que le da su alto. En otro lugar, dale un alto a lo que lo contiene: sin él, el panel crece con su contenido y nada se desplaza.
+
+No toma el foco ni se cierra con Escape o tocando fuera, porque la página sigue en uso. Al cerrarlo, el producto regresa el foco a lo que lo abrió.
+
+El panel es de la computadora y no cambia de forma por el ancho de la ventana: en tableta el producto usa `Dialog` y en el teléfono, `Sheet`.
+
+**Se quita en v0.16.0:** la forma fija, que se escribe con `title`. Mientras tanto funciona igual y avisa una vez en desarrollo. En su lugar, arma el detalle con las tres zonas. Con ella se van `time`, `optionsLabel`, `viewLabel`, `panelLabel`, `closeLabel`, `status`, `actions`, `busy`, `view`, `viewKey`, `confirmation`, `onoptions`, `onview` y `onclose`, y también su diálogo y su hoja. Lo que sigue es solo de ella.
+
 Textos del producto: `title`, `time`, `label`, `optionsLabel`, `viewLabel`, `closeLabel` y lo que van en `status`, `children` y `actions`.
 
-El detalle de una tarjeta en escritorio (`t-sidepanel`): 400 de ancho (360 de 1024 a 1279), dentro del flujo de la página, en `surface-alt` y del alto de la navegación; va como `panel` de `DesktopShell`. Lleva un encabezado con el título (h2, una sola línea) y la hora, y los botones de opciones, modo de vista y cerrar (`onoptions`, `onview`, `onclose`), un `status` opcional (en el teléfono y la tablet la hoja es de detalle, con 24 arriba y abajo de su contenido), el cuerpo (`children`) y, abajo, `actions` como el par de decisiones (`t-decide`): en dos columnas iguales, o apiladas si una etiqueta no cabe. El título mide 24/32 y pasa a 20/28 cuando el contenido del panel mide menos de 340 (el de 360); nunca se parte en dos líneas.
+Con la forma fija, el detalle de una tarjeta en escritorio (`t-sidepanel`): 400 de ancho (360 de 1024 a 1279), dentro del flujo de la página, en `surface-alt` y del alto de la navegación; va como `panel` de `DesktopShell`. Lleva un encabezado con el título (h2, una sola línea) y la hora, y los botones de opciones, modo de vista y cerrar (`onoptions`, `onview`, `onclose`), un `status` opcional (en el teléfono y la tablet la hoja es de detalle, con 24 arriba y abajo de su contenido), el cuerpo (`children`) y, abajo, `actions` como el par de decisiones (`t-decide`): en dos columnas iguales, o apiladas si una etiqueta no cabe. El título mide 24/32 y pasa a 20/28 cuando el contenido del panel mide menos de 340 (el de 360); nunca se parte en dos líneas.
 
 Con `open_in_full` (`viewLabel`) el panel o la hoja se vuelve el diálogo de vista (`t-dialog--view`, 560, con velo, contenido a la izquierda y `actions` abajo a la derecha) y `close_fullscreen` (`panelLabel`) lo regresa. La elección se recuerda en `viewKey` para el siguiente detalle, y `view` se puede enlazar. El diálogo existe en escritorio y en tableta; en un teléfono (menos de 600) solo existe la hoja, sin el botón, aunque haya una elección guardada. Mientras el detalle es un diálogo no ocupa el lugar del panel y la navegación no se pliega.
 
