@@ -4,26 +4,26 @@
 	import SidePanel from '../../../../../components/SidePanel/SidePanel.svelte';
 
 	const items = [
-		{ name: 'Elemento uno', price: '$120', day: '22 de diciembre' },
-		{ name: 'Elemento dos', price: '$80', day: '23 de diciembre' },
-		{ name: 'Elemento tres', price: '$145', day: '26 de diciembre' }
+		{ id: 'one', name: 'Elemento uno', price: '$120', day: '22 de diciembre' },
+		{ id: 'two', name: 'Elemento dos', price: '$80', day: '23 de diciembre' },
+		{ id: 'three', name: 'Elemento tres', price: '$145', day: '26 de diciembre' }
 	];
-	let chosen = $state<number>();
+	let chosen = $state<string>();
 	let rows = $state<HTMLElement>();
-	const item = $derived(chosen === undefined ? undefined : items[chosen]);
+	const item = $derived(items.find((one) => one.id === chosen));
 
 	async function close() {
-		const row = chosen;
+		const at = items.findIndex((one) => one.id === chosen);
 		chosen = undefined;
 		await tick();
-		if (row !== undefined) rows?.querySelectorAll('button')[row].focus();
+		rows?.querySelectorAll('button')[at]?.focus();
 	}
 </script>
 
 <div class="place">
 	<div class="page" class:open={item} bind:this={rows}>
-		{#each items as one, at (one.name)}
-			<button type="button" class="t-row" aria-pressed={chosen === at} onclick={() => (chosen = at)}><span>{one.name}<small>{one.price}</small></span></button>
+		{#each items as one (one.id)}
+			<button type="button" class="t-row" aria-pressed={chosen === one.id} onclick={() => (chosen = one.id)}><span>{one.name}<small>{one.price}</small></span></button>
 		{/each}
 	</div>
 	{#if item}
