@@ -4,6 +4,7 @@
 	import Layer from '../Layer/Layer.svelte';
 	import { deprecated } from '../shared/deprecated';
 	import { focusable } from '../shared/focusable';
+	import { keepPlace } from './keep-place';
 
 	interface Props {
 		open?: boolean;
@@ -159,6 +160,7 @@
 			tabindex={scrolls ? 0 : undefined}
 			data-scrolls={scrolls ? '' : undefined}
 			{@attach reach}
+			{@attach keepPlace}
 		>
 			{@render children()}
 		</div>

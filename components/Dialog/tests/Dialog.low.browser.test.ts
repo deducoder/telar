@@ -157,3 +157,88 @@ describe('where a Dialog opens', () => {
 		}
 	});
 });
+
+describe('a Dialog whose window gets low or gets room again', () => {
+	const ROOM: Size = { width: 390, height: 700 };
+	// The keyboard of an Android phone, and the phone on its side
+	const TURNS: [string, Size][] = [
+		['390 × 420', { width: 390, height: 420 }],
+		['800 × 390', { width: 800, height: 390 }]
+	];
+	const scroller = (page: Page) => page.raw.evaluate(() => (getComputedStyle(document.querySelector('.t-dialog-body')!).overflowY === 'visible' ? '.t-dialog' : '.t-dialog-body'));
+	/** Scrolls what scrolls now until that is at its top. */
+	const readTo = async (page: Page, query: string) => {
+		const box = await scroller(page);
+		await page.raw.locator(query).evaluate((one, box) => (document.querySelector(box)!.scrollTop += one.getBoundingClientRect().top - document.querySelector(box)!.getBoundingClientRect().top + 4), box);
+		await page.raw.waitForTimeout(100);
+	};
+	/** The line of text at the top of what is seen. */
+	const line = async (page: Page) => {
+		const top = (await page.rect(await scroller(page))).top;
+		return page.raw.evaluate((top) => [...document.querySelectorAll('.t-dialog-body p')].findIndex((one) => one.getBoundingClientRect().bottom > top + 1), top);
+	};
+	const resize = async (page: Page, size: Size) => {
+		await page.raw.setViewportSize(size);
+		await page.raw.waitForTimeout(150);
+	};
+
+	it.each(TURNS)('keeps in sight the field the person is in: %s and back', async (_, low) => {
+		const page = await opened('DialogTaskFixture', '#open', ROOM, { pickers: 'yes', lines: '40' });
+		try {
+			await page.raw.focus('#time');
+			await readTo(page, '#name');
+			expect(await scroller(page)).toBe('.t-dialog-body');
+			expect(await seen(page, '#time')).toBe(true);
+			await resize(page, low);
+			expect(await scroller(page)).toBe('.t-dialog');
+			expect(await seen(page, '#time')).toBe(true);
+			await resize(page, ROOM);
+			expect(await seen(page, '#time')).toBe(true);
+			expect(await page.raw.evaluate(() => document.activeElement!.id)).toBe('time');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each(TURNS)('keeps the text the person was reading, also with the focus in the head: %s and back', async (_, low) => {
+		for (const head of ['yes', '']) {
+			const page = await opened('DialogReachFixture', '#open', ROOM, { field: 'none', lines: '40', long: 'yes', head });
+			try {
+				await readTo(page, '.t-dialog-body p:nth-child(20)');
+				expect(await line(page)).toBe(19);
+				await resize(page, low);
+				expect(await scroller(page)).toBe('.t-dialog');
+				expect(await line(page)).toBe(19);
+				await readTo(page, '.t-dialog-body p:nth-child(30)');
+				expect(await line(page)).toBe(29);
+				await resize(page, ROOM);
+				expect(await line(page)).toBe(29);
+			} finally {
+				await page.close();
+			}
+		}
+	});
+
+	it('does not go back to a field the person left behind to read on', async () => {
+		const page = await opened('DialogTaskFixture', '#open', ROOM, { lines: '60' });
+		try {
+			await page.raw.focus('#name');
+			await readTo(page, '.t-dialog-body>p:nth-of-type(30)');
+			const before = await line(page);
+			await resize(page, TURNS[0][1]);
+			expect(await line(page)).toBe(before);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stays at its start when nothing was scrolled', async () => {
+		const page = await opened('DialogTaskFixture', '#open', ROOM, { lines: '40' });
+		try {
+			await resize(page, TURNS[0][1]);
+			expect(await page.raw.locator('.t-dialog').evaluate((one) => one.scrollTop)).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+});
