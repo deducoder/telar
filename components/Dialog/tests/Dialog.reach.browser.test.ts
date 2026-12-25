@@ -194,7 +194,7 @@ describe('the content of a Dialog that scrolls', () => {
 	});
 
 	it('is a stop as soon as its content grows or the window gets lower, and stops being one with a field', async () => {
-		const page = await opened('DialogReachFixture', { field: 'none', head: 'yes', lines: '8' });
+		const page = await opened('DialogReachFixture', { field: 'none', head: 'yes', lines: '14' });
 		const press = (id: string) => page.raw.evaluate((one) => document.getElementById(one)!.click(), id);
 		try {
 			expect(await stop(page)).toBeNull();
@@ -202,7 +202,7 @@ describe('the content of a Dialog that scrolls', () => {
 			await expect.poll(() => stop(page)).toBe('0');
 			await press('less');
 			await expect.poll(() => stop(page)).toBeNull();
-			await page.raw.setViewportSize({ width: 1280, height: 240 });
+			await page.raw.setViewportSize({ width: 1280, height: 460 });
 			await expect.poll(() => stop(page)).toBe('0');
 			// The focus of who was reading is not taken away
 			await page.raw.keyboard.press('Tab');

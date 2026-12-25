@@ -1003,6 +1003,13 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-dialog[popover]{bottom:auto;width:auto;height:auto;border:0;overflow:visible;color:inherit}
 .t-dialog[popover]:not(:popover-open){display:none}
 .t-dialog[popover]::backdrop{background:var(--veil)}
+/* In a low window (a phone on its side, a large zoom) a head and a foot that stay would leave no room to read: the dialog scrolls whole,
+   and so does a question, which never leaves the window. CSS cannot ask how much a head and a foot take, as a dialog is as tall as what it
+   holds. Up to 440 every phone on its side is in; over it, a head of one line and a foot of one row leave more than 230 to the content. */
+@media (max-height:440px){
+.t-dialog:not(.t-dialog--view){max-height:calc(100dvh - 48px);overflow:auto;scroll-padding-block:24px}
+.t-dialog-body{flex:none;overflow:visible}
+}
 
 /* Navigation: header, tab bar items and indicator */
 .t-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:0 8px 0 24px;border-radius:var(--radius-pill);background:var(--surface-alt)}
