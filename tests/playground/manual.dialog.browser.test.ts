@@ -69,6 +69,21 @@ describe('the page of Dialog in the manual', () => {
 		}, 60000);
 	}
 
+	it('leaves a title inside an example with the voice of its piece, not the one of the headings of the page', async () => {
+		const page = await openManual('components/dialog', { width: 1280, height: 800 });
+		page.raw.setDefaultTimeout(5000);
+		try {
+			await page.raw.locator('[data-demo="dialog-detail"] [data-stage] button').first().click();
+			await page.raw.locator('.t-dialog').waitFor();
+			const voice = (query: string) => page.style(query, ['fontSize', 'marginTop', 'display']);
+			expect(await voice('.t-dialog-head h2')).toEqual({ fontSize: '22px', marginTop: '0px', display: 'block' });
+			expect(await voice('.t-dialog h3')).toEqual({ fontSize: '16px', marginTop: '0px', display: 'block' });
+			expect(await voice('#detail')).toEqual({ fontSize: '30px', marginTop: '64px', display: 'flex' });
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('says when a dialog goes, when a sheet and when a side panel, and that the product chooses', async () => {
 		const page = await openManual('components/dialog', { width: 1280, height: 800 });
 		try {
