@@ -18,11 +18,11 @@ function section(readme: string, heading: string): string {
 	return end === -1 ? rest : rest.slice(0, end);
 }
 
-describe('README says how a piece is created or edited', () => {
+describe('The README of tests/playground says how a piece is created or edited', () => {
 	const text = section(readme(), 'How to create or edit a piece');
 
 	function readme(): string {
-		return readFileSync(join(root, 'README.md'), 'utf8');
+		return readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 	}
 
 	it('has its own section', () => {
@@ -285,8 +285,8 @@ describe('The README of tests/visual says when the captures are compared', () =>
 	});
 });
 
-describe('README says how to open the playground and the harness on a phone', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/playground says how to open the playground and the harness on a phone', () => {
+	const readme = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 	const playground = section(readme, 'Playground');
 
 	it('has its own section', () => {
@@ -377,16 +377,16 @@ describe('The README of styles says how the featured photo card works', () => {
 	});
 });
 
-describe('README says in which language the controls of the manual are', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/playground says in which language the controls of the manual are', () => {
+	const readme = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says they are in Spanish, as in the canvas, unlike the rest of the playground', () => {
 		expect(readme).toMatch(/Los controles del manual \(Menú, Buscar, el tema y la marca "Documentación"\) van en español, como en el canvas/);
 	});
 });
 
-describe('README says how each page of the manual ends', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/playground says how each page of the manual ends', () => {
+	const readme = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says every page ends with the content footer, with what Telar is and its main links, and the screens of an example do not', () => {
 		expect(readme).toContain('Cada página del manual termina con un pie hecho con el Content footer de Telar (`t-foot`, página Footer del manual');
@@ -399,11 +399,11 @@ describe('README says how each page of the manual ends', () => {
 	});
 });
 
-describe('README says how the search of the manual is built', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/playground says how the search of the manual is built', () => {
+	const readme = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says it is the command palette a product gets, and that it also finds sections and offers actions', () => {
-		expect(readme).toContain('Es la paleta de comandos que recibe un producto, `CommandPalette` (ver su sección)');
+		expect(readme).toContain('Es la paleta de comandos que recibe un producto, `CommandPalette` (ver su README)');
 		expect(readme).toContain('«Sin resultados para» y lo que se escribió');
 		expect(readme).toContain('las secciones de cada página, que la abren en su `#id`');
 		expect(readme).toContain('También ofrece tres acciones: cambiar el tema, copiar la instalación (si el navegador no deja copiar, el comando queda en un `Dialog` con su `CodeBlock`) y abrir GitHub.');
@@ -416,8 +416,8 @@ describe('README says how the search of the manual is built', () => {
 	});
 });
 
-describe('README says the color pages of the manual read the tokens', () => {
-	const text = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/playground says the color pages of the manual read the tokens', () => {
+	const text = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says the values come from tokens.json and that the contrast of a role is computed and checked against 4.5:1', () => {
 		expect(text).toContain('Las páginas de color (Brand palette, UI neutrals, Color roles y Accent palette) leen `tokens/tokens.json` al construir el manual');
@@ -426,8 +426,8 @@ describe('README says the color pages of the manual read the tokens', () => {
 	});
 });
 
-describe('README says each component page of the manual is one board of the canvas', () => {
-	const text = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/playground says each component page of the manual is one board of the canvas', () => {
+	const text = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says there is a page per board, written in docs/<board>.ts with an example file for each demo', () => {
 		expect(text).toContain('Cada tablero de componentes del canvas (01 Buttons a 09b Detail sheet, y 10 Docs, el marco del manual, por su pieza On this page) tiene su página en `components/`, y la lista está en `tests/playground/manual/components.ts`');
@@ -464,8 +464,8 @@ describe('README says each component page of the manual is one board of the canv
 	});
 });
 
-describe('README says every page of the manual has its On this page, made of the headings of the page', () => {
-	const text = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/playground says every page of the manual has its On this page, made of the headings of the page', () => {
+	const text = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says the list comes from the h2 and h3 of the page and never from a hand list, with an id and the section in the address', () => {
 		expect(text).toContain('hecha de sus propios encabezados h2 y h3');
@@ -493,8 +493,8 @@ describe('README says every page of the manual has its On this page, made of the
 	});
 });
 
-describe('README says how the rule pages of the manual draw their examples', () => {
-	const text = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/playground says how the rule pages of the manual draw their examples', () => {
+	const text = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says each example is drawn once, in the theme in use, and that a screen keeps the proportions of its device', () => {
 		expect(text).toContain('Cada ejemplo de una página del manual aparece una sola vez, en el tema en uso, dentro de un marco que lo delimita y sin el nombre del tema encima');
@@ -509,14 +509,14 @@ describe('README says how the rule pages of the manual draw their examples', () 
 	});
 });
 
-describe('README says a page of the manual loads in its theme', () => {
+describe('The README of tests/playground says a page of the manual loads in its theme', () => {
 	it('names where the background is painted before the manual runs, and in which order the theme is picked', () => {
-		expect(readFileSync(new URL('../../README.md', import.meta.url), 'utf8')).toContain('un script en el `<head>` de `tests/browser/index.html` ya pinta el fondo del tema en que abrirá (el de `?theme=`, si no el guardado en el dispositivo y si no el del sistema)');
+		expect(readFileSync(new URL('../../tests/playground/README.md', import.meta.url), 'utf8')).toContain('un script en el `<head>` de `tests/browser/index.html` ya pinta el fondo del tema en que abrirá (el de `?theme=`, si no el guardado en el dispositivo y si no el del sistema)');
 	});
 });
 
-describe('README says the foundations pages of the manual read the tokens', () => {
-	const text = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/playground says the foundations pages of the manual read the tokens', () => {
+	const text = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says Typography, Type scale, Space, Layout, Radius and Motion show each token with a live example in the theme in use, and what Motion does with reduced motion', () => {
 		expect(text).toContain('Las páginas de Typography, Type scale, Space, Layout, Radius y Motion leen también `tokens/tokens.json` al construir el manual');
@@ -525,8 +525,8 @@ describe('README says the foundations pages of the manual read the tokens', () =
 	});
 });
 
-describe('README says how the menu of the manual is made', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/playground says how the menu of the manual is made', () => {
+	const readme = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says each page names its family, where the families are listed and which they are', () => {
 		expect(readme).toContain('exporta `page` con su `title`, su `group` (Start, Foundations o Components), su `family` y su `order` (su lugar en la familia; Start no lleva familia)');
