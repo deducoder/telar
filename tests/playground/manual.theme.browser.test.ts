@@ -14,7 +14,6 @@ const surfaces: Record<Theme, string> = { light: 'rgb(249, 244, 238)', dark: 'rg
 // The foundations pages that draw examples in a frame of their own, and how many each one draws
 const framed = [
 	['accessibility', 3],
-	['desktop-screens', 7],
 	['iconography', 1],
 	['layout', 3],
 	['motion', 2],
@@ -73,7 +72,7 @@ const button = (page: Page, to: Theme) => page.getByRole('button', { name: to ==
 /** Every example of the page is there once, drawn in `theme`, and so are its screens. */
 async function expectDrawnIn(page: Page, theme: Theme, count: number) {
 	await expect.poll(() => frames(page)).toEqual(drawn(theme, count));
-	// The screens load after the page: Desktop screens has seven, which can take more than the second a poll waits by default
+	// The screens load after the page, which can take more than the second a poll waits by default
 	await expect.poll(async () => (await screens(page)).filter(([inside, background]) => inside !== theme || background !== surfaces[theme]), { timeout: 15000 }).toEqual([]);
 }
 
@@ -157,7 +156,7 @@ describe('the examples of the manual follow whatever decides the theme', () => {
 		}
 	}, 60000);
 
-	for (const [path, count] of [['screens-and-order', 2], ['desktop-screens', 7]] as const) {
+	for (const [path, count] of [['screens-and-order', 2]] as const) {
 		it(`foundations/${path}: changing the theme repaints each screen where it is, without loading it again`, async () => {
 			const page = await openManual(`foundations/${path}`, { width: 390, height: 844, theme: 'light', touch: true });
 			try {

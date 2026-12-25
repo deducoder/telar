@@ -50,38 +50,3 @@ describe('a screen of a phone in the manual keeps the proportions of the device'
 		}
 	}
 });
-
-describe('a desktop or tablet screen in the manual keeps the proportions of its device', () => {
-	for (const [width, theme] of [390, 1440].flatMap((width) => themes.map((theme) => [width, theme] as const))) {
-		it(`foundations/desktop-screens at ${width}: 1440 by 900, 1024 by 768 and 768 by 1024, each scaled by one factor and never cropped, opened in ${theme}`, async () => {
-			const page = await openManual('foundations/desktop-screens', { width, height: 900, theme });
-			try {
-				const devices = await page.raw.$$eval('[data-device]', (nodes) =>
-					nodes.map((node) => {
-						const frame = node.querySelector('iframe')!;
-						const box = node.getBoundingClientRect();
-						const seen = frame.getBoundingClientRect();
-						return { theme: node.getAttribute('data-device'), size: [frame.style.width, frame.style.height], box: [box.width, box.height], seen: [seen.width, seen.height], inside: [frame.contentWindow!.innerWidth, frame.contentWindow!.innerHeight] };
-					})
-				);
-				expect(devices.length).toBe(7);
-				expect(new Set(devices.map((one) => one.theme))).toEqual(new Set([theme]));
-				const sizes = new Set(devices.map((one) => one.size.join('x')));
-				expect(sizes).toEqual(new Set(['1440pxx900px', '1024pxx768px', '768pxx1024px']));
-				for (const one of devices) {
-					const [w, h] = one.size.map(parseFloat);
-					expect(one.box[0] / one.box[1]).toBeCloseTo(w / h, 2);
-					expect(one.seen[0] / one.seen[1]).toBeCloseTo(w / h, 2);
-					expect(one.box[0]).toBeLessThanOrEqual(w + 0.5);
-					expect(one.box[0]).toBeLessThanOrEqual(width);
-					expect(Math.abs(one.seen[0] - one.box[0])).toBeLessThanOrEqual(2);
-					expect(Math.abs(one.seen[1] - one.box[1])).toBeLessThanOrEqual(2);
-					expect(one.inside).toEqual([w, h]);
-				}
-				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-			} finally {
-				await page.close();
-			}
-		}, 90000);
-	}
-});

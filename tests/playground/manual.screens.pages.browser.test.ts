@@ -33,15 +33,11 @@ const framed: Record<string, { title: string; rules: Record<string, string[]> }>
 			order: ['Order by work', 'Group by object', 'Declared order', 'Tabs', 'What configures a place'],
 			settings: ['Donde cambia algo', 'Un solo renglón', 'Listas como sección', 'Solo switches, sin Guardar']
 		}
-	},
-	'desktop-screens': {
-		title: 'Desktop screens',
-		rules: { board: ['Zonas', 'Navegación'], panel: ['Detalle'], narrow: ['Columnas'], dialog: ['Modo de vista', 'Un diálogo a la vez'], tablet: [] }
 	}
 };
 
 /** The pages of written rules, with their title: `manual.screens.rules.test.ts` reads what each one says. */
-const written: Record<string, string> = { 'screen-flows': 'Screen flows' };
+const written: Record<string, string> = { 'screen-flows': 'Screen flows', 'desktop-screens': 'Desktop screens' };
 
 describe('a page of written rules', () => {
 	for (const [path, title] of Object.entries(written)) {
@@ -279,19 +275,14 @@ describe('the status screens in their tone of Screen flows', () => {
 });
 
 describe('the rules of Desktop screens (TELAR-281)', () => {
-	it('puts each rule over the screens it tells about, with no section of its own, and keeps its values', async () => {
+	it('keeps each rule in the section of the screen it tells about, with its values', async () => {
 		const page = await read('desktop-screens');
 		try {
 			expect(await page.raw.$$eval('main section > h2', (nodes) => nodes.map((node) => node.textContent!.trim()))).toEqual(['Board', 'Detail in the side panel', 'Fewer than three columns', 'View mode and confirmation', 'Tablet']);
-			const over = await page.raw.$$eval('main section > ol.rules', (nodes) => nodes.map((node) => node.getBoundingClientRect().bottom + 12 <= node.parentElement!.querySelector('[data-pane]')!.getBoundingClientRect().top));
-			expect(over).toEqual([true, true, true, true]);
-			// Two screens in a row are two pieces
-			const apart = await page.raw.$$eval('main section > [data-pane] + [data-pane]', (nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().top - node.previousElementSibling!.getBoundingClientRect().bottom)));
-			expect(apart).toEqual([12, 12]);
 			const told: [string, string][] = [
 				['board', 'con 16 de margen y 24 entre ellos'],
 				['board', 'Abierta (248) desde 1280; debajo empieza recogida (72).'],
-				['panel', 'panel a la derecha en escritorio (400; 360 en 1024), hoja en tablet y teléfono.'],
+				['panel', 'en computadora, un panel a la derecha (400; 360 en una ventana de menos de 1280); en tableta, un Dialog, y en el teléfono, una Sheet.'],
 				['narrow', 'caben de al menos 280'],
 				['dialog', 'un diálogo centrado de 560 con velo'],
 				['dialog', 'Nunca un diálogo sobre otro.']

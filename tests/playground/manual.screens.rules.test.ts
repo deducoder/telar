@@ -53,6 +53,30 @@ const rules: Record<string, Record<string, [idea: string, says: string][]>> = {
 			['Aceptar términos.', 'check de 20 con su etiqueta en 16/24, la medida del enlace suelto, en un renglón; los enlaces van dentro del texto. No es una choice row.'],
 			['Términos y privacidad.', 'títulos de apartado en sans 18/26, peso 500 (como t-section) y el texto en la letra de interfaz, 15/24, con 24 entre apartados. Desde la casilla, al regresar, el formulario conserva lo escrito.']
 		]
+	},
+	'foundations/desktop-screens': {
+		board: [
+			['Zonas.', 'Los tres son bloques en la página con 16 de margen y 24 entre ellos; ninguno flota sobre otro.'],
+			['Navegación.', 'Abierta (248) desde 1280; debajo empieza recogida (72). Se abre y se recoge con el botón de arriba, y se recuerda. Debajo de 1024 la reemplaza la barra de pestañas flotante; lo que en escritorio es una fila propia (Secciones) en el teléfono vive dentro de su lugar.'],
+			['Sin nada abierto.', 'caben las tres columnas de tarjetas.']
+		],
+		panel: [
+			['El detalle, según el tamaño.', 'en computadora, un panel a la derecha (400; 360 en una ventana de menos de 1280); en tableta, un Dialog, y en el teléfono, una Sheet.'],
+			['El panel y la navegación.', 'Abrir el panel recoge la navegación; cerrarlo la regresa como estaba.'],
+			['Las columnas.', 'se angostan y siguen completas.']
+		],
+		narrow: [
+			['Columnas completas.', 'cuando caben de al menos 280; se angostan, nunca se cortan ni se recorren de lado. Si no caben, el tablero pasa al control segmentado del teléfono con una sola columna.'],
+			['En una ventana de 1024.', 'Con el panel abierto solo cabe una: aparece el control segmentado.']
+		],
+		dialog: [
+			['Modo de vista.', 'cambia el panel por un diálogo centrado de 560 con velo; close_fullscreen lo regresa. Se recuerda para el siguiente.'],
+			['Un diálogo a la vez.', 'Sobre un panel o una hoja aparece encima. Si el detalle está en diálogo, la confirmación lo reemplaza bajo el mismo velo y Volver lo regresa como estaba. Nunca un diálogo sobre otro.']
+		],
+		tablet: [
+			['Una columna.', 'con el control segmentado.'],
+			['El detalle, en un diálogo.', 'Qué lleva su pie, y si las decisiones se quedan fijas ahí, lo decide cada producto.']
+		]
 	}
 };
 
