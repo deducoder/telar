@@ -992,7 +992,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-dialog--zones{max-height:calc(100dvh - 48px);padding:24px;gap:16px;text-align:start;overflow-wrap:anywhere}
 .t-dialog-head,.t-dialog-foot{flex:none}
 :where(.t-dialog-head) :where(h1,h2,h3,h4){margin:0;font:400 22px/28px var(--font-title)}
-.t-dialog-body{flex:0 1 auto;min-height:0;overflow:auto;scroll-padding-block:24px;margin:-4px -24px;padding:4px 24px}
+.t-dialog-body{position:relative;flex:0 1 auto;min-height:0;overflow:auto;scroll-padding-block:24px;margin:-4px -24px;padding:4px 24px}
 .t-dialog-body:first-child{margin-top:-24px;padding-top:24px;border-radius:var(--radius-block) var(--radius-block) 0 0}
 .t-dialog-body:last-child{margin-bottom:-24px;padding-bottom:24px;border-radius:0 0 var(--radius-block) var(--radius-block)}
 .t-dialog-body:only-child{border-radius:var(--radius-block)}

@@ -177,6 +177,18 @@ describe('the box of a dialog with zones', () => {
 		}
 	});
 
+	it('moves a control the product places in its content along with it', async () => {
+		const page = await openFixture('DialogZonesFixture', { width: 1280, height: 600, props: { lines: '80', placed: 'yes' } });
+		try {
+			const before = await page.rect('#placed');
+			expect(Math.round(before.top - (await page.rect('.t-dialog-body')).top)).toBe(40);
+			await page.raw.evaluate(() => (document.querySelector('.t-dialog-body')!.scrollTop = 30));
+			expect(Math.round(before.top - (await page.rect('#placed')).top)).toBe(30);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('leaves what the product writes in it with its own voice, and a question in it with the one of a question', async () => {
 		const page = await openFixture('DialogZonesFixture', { width: 1280, height: 800, props: { asks: 'yes' } });
 		try {
