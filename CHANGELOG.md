@@ -324,6 +324,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: no tenía cómo recibir el nombre del periodo y no decía nada.
   - Después: se ve y funciona igual, y el aviso pide el nombre, para que lo oiga un lector de pantalla.
   - Revisa: dale `label` y quita la etiqueta que escribiste alrededor, o deja la tuya y pasa su `id` en `labelledby`.
+- El par de decisiones (`t-decide`) con una respuesta más larga que toda la fila, como en un diálogo a 320.
+  - Antes: el botón se salía de la fila y del diálogo.
+  - Después: mide lo que la fila y su texto pasa a otra línea, centrado. Las respuestas que caben en una línea se ven igual.
+  - Revisa: nada, salvo que hayas puesto tu propio `white-space` o `min-width` a esos botones para evitarlo.
 
 ### Breaking
 

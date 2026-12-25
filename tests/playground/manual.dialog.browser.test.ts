@@ -69,6 +69,23 @@ describe('the page of Dialog in the manual', () => {
 		}, 60000);
 	}
 
+	it('keeps the long answers of the stacked example inside the dialog at 320', async () => {
+		const page = await openManual('components/dialog', { width: 320, height: 800 });
+		page.raw.setDefaultTimeout(5000);
+		try {
+			await page.raw.locator('[data-demo="dialog-stacked"] [data-stage] button').first().click();
+			await page.raw.locator('.t-dialog').waitFor();
+			await page.raw.waitForFunction(() => document.querySelector('.t-dialog')!.getAnimations().length === 0);
+			const dialog = await page.rect('.t-dialog');
+			for (const one of await page.raw.locator('.t-dialog .t-decide>button').all()) {
+				const box = (await one.boundingBox())!;
+				expect([Math.round(box.x - dialog.left), Math.round(dialog.right - box.x - box.width)]).toEqual([24, 24]);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('leaves a title inside an example with the voice of its piece, not the one of the headings of the page', async () => {
 		const page = await openManual('components/dialog', { width: 1280, height: 800 });
 		page.raw.setDefaultTimeout(5000);

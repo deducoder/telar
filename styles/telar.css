@@ -476,10 +476,11 @@ in bands; `--t-shift` its icon */
 /* Why a button at full width cannot be used: centered under it and as wide as it */
 .t-btn-reason{display:flex;flex-direction:column;gap:8px;width:100%;max-width:432px;margin-inline:auto}
 /* Decision pair: two answers that weigh the same. Side by side in equal columns while each label with 16 on each side fits in
-   half the row; when one does not, they stack at full width with the next step (the last one) on top. One answer takes the row. */
+   half the row; when one does not, they stack at full width with the next step (the last one) on top. One answer takes the row. A label
+   goes to a second line only when the whole row is not enough: `fit-content` is its width in one line, up to the row. */
 .t-decide{display:flex;flex-wrap:wrap-reverse;gap:8px;padding-top:8px}
-.t-decide>.t-btn{flex:1 1 calc((100% - 8px) / 2);width:auto;min-width:max-content;min-height:48px;margin:0;padding:0 16px}
-.t-decide>.t-btn--small{min-height:40px}
+.t-decide>.t-btn{flex:1 1 calc((100% - 8px) / 2);width:auto;min-width:fit-content;min-height:48px;margin:0;padding:11px 16px;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.t-decide>.t-btn--small{min-height:40px;padding-block:8px}
 /* Place: where something goes, read as small information with no links, and under it Call and See location as a pair of small
    tertiaries of the same width (the sheet already has its primary and secondary). A missing line or button is not written. */
 .t-place{display:flex;flex-direction:column;gap:12px}

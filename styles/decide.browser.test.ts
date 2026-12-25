@@ -87,3 +87,33 @@ for (const width of [320, 1024]) {
 		});
 	});
 }
+
+describe('an answer that does not fit in one line of the whole row', () => {
+	it.each(['too-long', 'too-long-text', 'too-long-one', 'too-long-word', 'too-long-small'])('stays in the row and is read whole, in more than one line, stacked (%s)', async (name) => {
+		const page = await openFixture('DecideFixture', { width: 320 });
+		try {
+			const row = await page.rect(`#${name}`);
+			const answers = await page.raw.locator(`#${name}>.t-btn`).evaluateAll((all) =>
+				all.map((one) => {
+					const range = document.createRange();
+					range.selectNodeContents(one);
+					const [box, text] = [one.getBoundingClientRect(), range.getBoundingClientRect()];
+					const { lineHeight } = getComputedStyle(one);
+					return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, lines: Math.round(text.height / Number.parseFloat(lineHeight)), air: [text.left - box.left, box.right - text.right, text.top - box.top, box.bottom - text.bottom], centered: getComputedStyle(one).textAlign };
+				})
+			);
+			for (const one of answers) {
+				near(one.left, row.left);
+				near(one.right, row.right);
+				expect(one.centered).toBe('center');
+				expect(Math.min(one.air[0], one.air[1])).toBeGreaterThanOrEqual(15.9);
+				expect(Math.min(one.air[2], one.air[3])).toBeGreaterThanOrEqual(8);
+			}
+			expect(answers.at(-1)!.lines).toBeGreaterThan(1);
+			// The next step on top
+			if (answers.length > 1) near(answers[0].top - answers[1].bottom, 8);
+		} finally {
+			await page.close();
+		}
+	});
+});
