@@ -155,6 +155,17 @@
 	.foundation :global(.meanings .note) {
 		color: var(--text-muted);
 	}
+	/* The rules of a page that is only text: points, each one its idea and what it says */
+	.foundation :global(ul.rules) {
+		margin: 0;
+		padding-left: 20px;
+		display: grid;
+		gap: 8px;
+		font: 400 15px/24px var(--font-text);
+	}
+	.foundation :global(ul.rules b) {
+		font-weight: 500;
+	}
 	/* A rule is a short title and its whole explanation */
 	.foundation :global(ol.rules) {
 		list-style: none;

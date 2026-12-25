@@ -8,25 +8,17 @@ export const docs: Docs = {
 			level: 2,
 			title: "Locked row",
 			blocks: [
-				{ type: 'text', text: "Una fila con el candado en acento, lo que se obtiene y el plan en el título, una línea de detalle y el chevron. Lo bloqueado no se dibuja. Teléfonos a tamaño real (360 × 760), con la barra de pestañas." },
+				{ type: 'text', text: "Una fila con el candado en acento, lo que se obtiene y el plan en el título, una línea de detalle y el chevron. Lo bloqueado no se dibuja." },
+				{ type: 'demo', id: "locked-row", piece: "LockedRow" },
 			]
 		},
 		{
-			id: "locked-screen",
-			level: 3,
-			title: "Locked screen",
+			id: "without-a-lock",
+			level: 2,
+			title: "Without a lock",
 			blocks: [
-				{ type: 'text', text: "La pestaña existe; arriba, la fila; abajo, el estado vacío de la pantalla." },
-				{ type: 'demo', id: "locked-screen", piece: "LockedRow" },
-			]
-		},
-		{
-			id: "in-settings",
-			level: 3,
-			title: "In settings",
-			blocks: [
-				{ type: 'text', text: "La misma fila, debajo del grupo del plan, como la acción de esa sección." },
-				{ type: 'demo', id: "in-settings", piece: "LockedRow" },
+				{ type: 'text', text: "La misma forma en una fila que navega, con su icono en el círculo de 40 (<code>t-icircle</code>)." },
+				{ type: 'demo', id: "without-a-lock", piece: "LockedRow" },
 			]
 		},
 	],

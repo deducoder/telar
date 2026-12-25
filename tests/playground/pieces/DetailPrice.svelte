@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'DetailPrice',
-		board: '09b Detail sheet',
+		board: '05d Photo cards',
 		states: ['Alone', 'With discount', 'Narrow'],
 		checks: {
 			'Alone': '.t-detail-price > b:only-child',

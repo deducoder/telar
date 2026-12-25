@@ -5,7 +5,7 @@
 	import type { ManualPage } from './pages';
 
 	/** A page of components written from its board: its lead, its sections with the import of the components each one presents and their examples, Which one and Rules. */
-	let { page, docs, mode }: { page: ManualPage; docs: LoadedDocs; mode: 'light' | 'dark' } = $props();
+	let { page, docs }: { page: ManualPage; docs: LoadedDocs } = $props();
 
 	/** The components whose section ends with the section at `index`: the subsections of a section are part of it, so its props go after the last one. */
 	const endingAt = (index: number) =>
@@ -41,14 +41,6 @@
 				<DocDemo id={block.id} views={[{ id: block.id, demo: docs.demos[block.id] }]} title={section.title} caption={block.caption} screen={block.screen} flush={block.flush} drawn={block.drawn} />
 			{:else if block.type === 'states'}
 				<DocDemo id={block.id} views={block.states.map((one) => ({ ...one, demo: docs.demos[one.id] }))} title={section.title} screen={block.screen} flush={block.flush} drawn={block.drawn} />
-			{:else if block.type === 'device'}
-				<!-- Only the page that shows a phone asks for its frame, which keeps its height while it comes -->
-				<figure class="phone" data-device-block={block.screen} style:min-height="{block.height}px">
-					{#await import('./Device.svelte') then { default: Device }}
-						<Device fixture="ManualScreen" screen={block.screen} {mode} title={block.title} width={block.width} height={block.height} lazy />
-					{/await}
-					{#if block.caption}<figcaption class="t-help">{block.caption}</figcaption>{/if}
-				</figure>
 			{:else if block.type === 'rules'}
 				<ul class="rules" data-rules>{#each block.items as item}<li>{@html item}</li>{/each}</ul>
 			{:else if block.type === 'table'}
@@ -91,13 +83,6 @@
 
 <style>
 	/* Only the arrangement of Telar pieces: the page of the canvas, in one column */
-	/* A phone of its own size, centered, with its sentence under it */
-	.phone {
-		display: grid;
-		justify-items: center;
-		gap: 8px;
-		margin: 0;
-	}
 	header {
 		display: flex;
 		flex-direction: column;

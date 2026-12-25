@@ -26,6 +26,6 @@ export const docs: Docs = {
 			]
 		},
 	],
-	which: { head: ["Need", "Use", "Level"], rows: [["Acciones sobre un elemento, desktop", "Menu", "2"], ["Acciones sobre un elemento, móvil", "Sheet", "3"], ["Un paso corto sin salir de la pantalla: editar, elegir, filtrar", "Sheet", "3"]] },
+	which: { head: ["Need", "Use", "Level"], rows: [["Acciones sobre un elemento, desktop", "Menu", "2"], ["Acciones sobre un elemento, móvil", "Sheet", "3"], ["Un paso corto sin salir de la pantalla, en el teléfono: editar, elegir, filtrar", "Sheet", "3"]] },
 	rules: ["Nunca una hoja sobre otra hoja: un paso más dentro de una hoja es una sección (Sheet states). Un diálogo sí puede abrirse sobre una hoja, para confirmar.", "Toda superficie de nivel 3 se cierra con Escape, con el velo y con su botón de cerrar.", "Dentro de un menú los rellenos van en surface-inset."]
 };

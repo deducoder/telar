@@ -20,8 +20,4 @@ describe('the buttons of the manual whose place already names what they act on',
 			expect(code, path).toMatch(/addLabel="Agregar"\s+addName="Agregar tamaño"/);
 		}
 	});
-
-	it('say only the action in the empty page of the elements, and give screen readers the whole name', () => {
-		expect(example('feedback/empty-tab-screen')).toMatch(/<h1>Elementos<\/h1>[\s\S]*aria-label="Agregar elemento">Agregar<\/button>/);
-	});
 });

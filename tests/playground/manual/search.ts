@@ -35,7 +35,8 @@ interface PieceFacts {
 const foundationPaths: Record<string, string> = {
 	'13 Iconography': 'foundations/iconography',
 	'14 Accessibility': 'foundations/accessibility',
-	'15b Screen flows': 'foundations/screen-flows'
+	'15b Screen flows': 'foundations/screen-flows',
+	'09b Detail sheet': 'foundations/detail-sheet'
 };
 
 /** What a page is also found by, besides its title and its family: the page of the statuses, by each status. */

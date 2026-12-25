@@ -472,7 +472,7 @@ describe('The README of tests/playground says each component page of the manual 
 	const text = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says there is a page per board, written in docs/<board>.ts with an example file for each demo', () => {
-		expect(text).toContain('Cada tablero de componentes del canvas (01 Buttons a 09b Detail sheet, y 10 Docs, el marco del manual, por su pieza On this page) tiene su página en `components/`, y la lista está en `tests/playground/manual/components.ts`');
+		expect(text).toContain('Cada tablero de componentes del canvas (01 Buttons a 09 Desktop, y 10 Docs, el marco del manual, por su pieza On this page) tiene su página en `components/`, y la lista está en `tests/playground/manual/components.ts`');
 		expect(text).toContain('La página de un tablero se escribe en `tests/playground/manual/docs/<tablero>.ts`');
 		expect(text).toContain('cada ejemplo es un archivo `docs/<tablero>/<ejemplo>.svelte`, que es el código que un producto pega tal cual');
 		expect(text).toContain('La página termina con Which one y Rules cuando el tablero los tiene');
@@ -544,16 +544,15 @@ describe('The README of tests/playground says every page of the manual has its O
 describe('The README of tests/playground says how the rule pages of the manual draw their examples', () => {
 	const text = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
-	it('says each example is drawn once, in the theme in use, and that a screen keeps the proportions of its device', () => {
+	it('says each example is drawn once, in the theme in use, and that what teaches to build a screen is written and draws none', () => {
 		expect(text).toContain('Cada ejemplo de una página del manual aparece una sola vez, en el tema en uso, dentro de un marco que lo delimita y sin el nombre del tema encima');
-		expect(text).toContain('Cambia con el botón de tema, también las pantallas que van dentro de un iframe, y sin sumar pasos al historial');
+		expect(text).toContain('Cambia con el botón de tema, sin sumar pasos al historial');
 		expect(text).toContain('La excepción a esa regla son las comparaciones de color: UI neutrals, Color roles y Accent palette ponen claro y oscuro lado a lado');
 		expect(text).toContain('Accent palette deja además probar un acento en un botón, un elemento elegido y un enlace, en los dos modos; la elección solo cambia esa muestra');
 		expect(text).not.toContain('solo las tablas de color muestran los valores de ambos');
 		expect(text).toContain('Los ejemplos reciben el tema del marco de la página (`useTheme`, de `theme.svelte.ts`)');
 		expect(text).not.toContain('dibujan cada ejemplo dos veces');
-		expect(text).toContain('Una pantalla de ejemplo es un fixture (`ManualScreen` para el teléfono de 390 × 844, `ManualDesktop` para 1440 × 900, 1024 × 768 y 768 × 1024) dentro de un iframe del tamaño del dispositivo');
-		expect(text).toContain('nunca se estira ni se recorta');
+		expect(text).toContain('Lo que enseña a armar una pantalla (Screens and order, Screen flows, Desktop screens y Detail sheet) va en reglas escritas, sin ejemplos: ninguna página del manual dibuja la pantalla de un dispositivo');
 	});
 });
 
@@ -577,19 +576,19 @@ describe('The README of tests/playground says how the menu of the manual is made
 	const readme = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says each page names its family, where the families are listed and which they are', () => {
-		expect(readme).toContain('exporta `page` con su `title`, su `group` (Start, Foundations o Components), su `family` y su `order` (su lugar en la familia; Start no lleva familia)');
+		expect(readme).toContain('exporta `page` con su `title`, su `group` (Start, Components o Foundations), su `family` y su `order` (su lugar en la familia; Start no lleva familia)');
 		expect(readme).toContain('Las familias y su orden están en un solo lugar, `families` de `tests/playground/manual/routes.ts`');
-		expect(readme).toContain('en Foundations, Color, Tipografía, Forma y movimiento, Pantallas y accesibilidad, y Contrato; en Components, Acciones y entrada, Contenido, Avisos, Superficies, Navegación y Estructura');
+		expect(readme).toContain('en Components, Acciones y entrada, Contenido, Avisos, Superficies, Navegación y Estructura; en Foundations, Color, Tipografía, Forma y movimiento, Pantallas y accesibilidad, y Contrato');
 	});
 
 	it('says the two sections fold, one open at a time, and how the menu opens', () => {
-		expect(readme).toContain('Start es un enlace suelto arriba de dos secciones plegables, Foundations y Components, cada una con su número de páginas');
-		expect(readme).toContain('Al abrir el menú está abierta solo la sección de la página actual (Foundations en Start), y hay a lo más una abierta: abrir una cierra la otra, y tocar la abierta la cierra');
+		expect(readme).toContain('Start es un enlace suelto arriba de dos secciones plegables, Components y Foundations, cada una con su número de páginas');
+		expect(readme).toContain('Al abrir el menú está abierta solo la sección de la página actual (Components en Start), y hay a lo más una abierta: abrir una cierra la otra, y tocar la abierta la cierra');
 		expect(readme).toContain('Es la lista de contenido de Telar (`Contents`, con la pieza `t-contents`), sin caja');
 	});
 
 	it('says both headers stay in view', () => {
-		expect(readme).toContain('Los dos encabezados siguen a la vista en cualquier posición del menú: Foundations se pega arriba y Components, debajo de él, y mientras no se llega a su lugar se queda al fondo');
+		expect(readme).toContain('Los dos encabezados siguen a la vista en cualquier posición del menú: Components se pega arriba y Foundations, debajo de él, y mientras no se llega a su lugar se queda al fondo');
 		expect(readme).toContain('en el escritorio va en una columna de 272 que se desplaza sola y deja sus 8 de la derecha a la barra de desplazamiento');
 		expect(readme).toContain('cada uno se pinta con el fondo de la página (`surface`) a todo el ancho de la lista');
 	});
