@@ -85,8 +85,9 @@ export const docs: Docs = {
 			level: 3,
 			title: "2 · Expanded",
 			blocks: [
-				{ type: 'text', text: "Al jalar hacia arriba el indicador o la cabecera, la hoja sube hasta dejar 24 arriba. No cambia de nivel ni de esquina: es la misma hoja, más alta." },
+				{ type: 'text', text: "Al jalar hacia arriba el indicador o la cabecera, la hoja sube hasta dejar 24 arriba." },
 				{ type: 'rules', items: [
+					"<b>La misma hoja, más alta.</b> No cambia de nivel ni de esquina.",
 					"<b>Cabecera y pie, fijos.</b> La cabecera y el pie siguen a la vista.",
 					"<b>Desplazar no la sube.</b> Desplazar el contenido no la extiende: a media altura, el contenido se recorre hasta su final y la pantalla de abajo se sigue viendo.",
 					"<b>El teclado sí la sube.</b> Tocar un campo que abre el teclado también la extiende, para que lo escrito tenga espacio.",
@@ -115,8 +116,12 @@ export const docs: Docs = {
 			level: 3,
 			title: "Delete from a sheet",
 			blocks: [
-				{ type: 'text', text: "Eliminar va al final del contenido de la hoja: un <code>Button</code> de texto en rojo, a todo el ancho y 24 debajo de lo de arriba, que siempre pide confirmar. Es lo último del contenido y se desplaza con él. Toca Eliminar para ver su confirmación." },
-				{ type: 'demo', id: "delete", piece: "Sheet" },
+				{ type: 'text', text: "Eliminar es lo último del contenido de la hoja: un <code>Button</code> de texto en rojo, a todo el ancho y 24 debajo de lo de arriba." },
+				{ type: 'rules', items: [
+					"<b>Nunca al primer toque.</b> Eliminar siempre pide confirmar.",
+					"<b>No se queda a la vista.</b> Va al final del contenido y se desplaza con él."
+				] },
+				{ type: 'demo', id: "delete", piece: "Sheet", caption: "Toca Eliminar para ver su confirmación." },
 				{ type: 'text', text: "Si no se puede eliminar, el botón lleva <code>disabled</code> y su razón en <code>disabledReason</code>: queda a la mitad, no responde y debajo dice por qué." },
 				{ type: 'demo', id: "delete-disabled", piece: "Sheet" },
 				{ type: 'text', text: "La confirmación es un <code>Dialog</code> escrito junto a su botón, y se abre sobre la hoja: Cancelar y Eliminar del mismo ancho, como todo par de decisiones." },

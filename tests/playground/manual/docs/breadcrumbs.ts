@@ -35,7 +35,11 @@ export const docs: Docs = {
 			level: 2,
 			title: "On this page",
 			blocks: [
-				{ type: 'text', text: "La barra con avance de «En esta página» también dice la ruta cuando el título de la página ya no se ve, como en este manual. Recibe los mismos niveles en <code>breadcrumbs</code> y el nombre de la ruta en <code>breadcrumbsLabel</code>. Desde 1024 son enlaces; en un teléfono, texto." },
+				{ type: 'text', text: "La barra con avance de «En esta página» también dice la ruta cuando el título de la página ya no se ve, como en este manual." },
+				{ type: 'rules', items: [
+					"<b>Los mismos niveles.</b> Recibe los mismos niveles en <code>breadcrumbs</code> y el nombre de la ruta en <code>breadcrumbsLabel</code>.",
+					"<b>Enlaces solo en pantalla ancha.</b> Desde 1024 son enlaces; en un teléfono, texto."
+				] },
 			]
 		},
 	],

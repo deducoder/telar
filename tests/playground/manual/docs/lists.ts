@@ -25,7 +25,11 @@ export const docs: Docs = {
 			level: 2,
 			title: "Group and line",
 			blocks: [
-				{ type: 'text', text: "Un grupo junta líneas de ajustes en una pieza de 16. Las líneas no llevan fondo propio; las separa una línea. El título va fuera, en el margen." },
+				{ type: 'text', text: "Un grupo junta líneas de ajustes en una pieza de 16." },
+				{ type: 'rules', items: [
+					"<b>El fondo es del grupo.</b> Las líneas no llevan fondo propio; las separa una línea.",
+					"<b>El título no entra.</b> Va fuera, en el margen."
+				] },
 				{ type: 'demo', id: "group-and-line", piece: "DescriptionList" },
 			]
 		},
@@ -35,7 +39,8 @@ export const docs: Docs = {
 			title: "Sections and groups",
 			blocks: [
 				{ type: 'text', text: "Cómo se arma una pantalla de ajustes o de datos." },
-				{ type: 'text', text: "Dos bordes, siempre los mismos: las cajas (campo, grupo, fila) y los títulos van en el margen; el texto dentro de cualquier caja va a 16. Las líneas punteadas marcan esos dos bordes." },
+				{ type: 'text', text: "Dos bordes, siempre los mismos, que el ejemplo marca con líneas punteadas." },
+				{ type: 'table', head: ["Borde", "Qué va ahí"], rows: [["El margen", "Las cajas (campo, grupo, fila) y los títulos"], ["A 16 dentro de la caja", "El texto de cualquier caja"]] },
 				{ type: 'demo', id: "sections-and-groups", piece: "DescriptionList" },
 				{ type: 'rules', items: [
 					"<b>El título, fuera de la caja.</b> El título de una sección va siempre fuera de la caja, en el margen, y nunca dentro de un grupo. Es la misma pieza que Section head.",

@@ -10,7 +10,7 @@
 
 	const most = $derived.by(() => {
 		// Only of the manual, so the code of the example does not show it: the letters a QR holds, read from the table of «Long texts»
-		const table = docs.sections.flatMap((one) => one.blocks).find((block) => block.type === 'table');
+		const table = docs.sections.find((one) => one.id === 'long-texts')!.blocks.find((block) => block.type === 'table');
 		return parseInt(table!.rows.find(([level]) => level === correction)![size === 'small' ? 2 : 1]);
 	});
 	$effect(() => {

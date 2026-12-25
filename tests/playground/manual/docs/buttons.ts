@@ -31,7 +31,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "States",
 			blocks: [
-				{ type: 'text', text: "Hover y pressed salen de la regla de 05 Interaction states. El foco es un anillo de 1.5 que sigue la forma." },
+				{ type: 'text', text: "Hover y pressed salen de la regla de 05 Interaction states, y el foco es un anillo de 1.5 que sigue la forma." },
 				{ type: 'demo', id: "states", piece: "Button" },
 				{ type: 'text', text: "Los botones de icono siguen los mismos estados. El de peligro sin relleno conserva su rojo, y desactivado cada uno es el mismo botón a la mitad." },
 				{ type: 'demo', id: "icon-states", piece: "Button" },
@@ -78,7 +78,11 @@ export const docs: Docs = {
 			level: 2,
 			title: "Icon button",
 			blocks: [
-				{ type: 'text', text: "Un icono solo, 44 de toque, y 48 con <code>t-iconbtn--large</code>. Lleva siempre nombre accesible (aria-label)." },
+				{ type: 'text', text: "Un icono solo, sin texto a la vista." },
+				{ type: 'table', head: ["Qué", "Cuánto"], rows: [["Área de toque", "44"], ["Área de toque con <code>t-iconbtn--large</code>", "48"]] },
+				{ type: 'rules', items: [
+					"<b>Se oye qué hace.</b> Lleva siempre nombre accesible (aria-label)."
+				] },
 				{ type: 'demo', id: "icon-button", piece: "Button" },
 			]
 		},

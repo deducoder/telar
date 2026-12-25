@@ -55,7 +55,10 @@ export const docs: Docs = {
 			level: 2,
 			title: "Rail and row",
 			blocks: [
-				{ type: 'text', text: "Sin <code>progress</code> es el riel de las pantallas anchas: este manual lo muestra a la derecha desde 1024, con la barra de <code>progress</code> en la columna de la página. Con <code>compact</code> es una fila que dice la sección y abre la lista en una hoja." },
+				{ type: 'text', text: "Sin <code>progress</code> es el riel de las pantallas anchas. Con <code>compact</code> es una fila que dice la sección y abre la lista en una hoja." },
+				{ type: 'rules', items: [
+					"<b>El riel, a la derecha.</b> Este manual lo muestra desde 1024, con la barra de <code>progress</code> en la columna de la página."
+				] },
 			]
 		},
 	],

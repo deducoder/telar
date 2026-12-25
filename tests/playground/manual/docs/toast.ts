@@ -9,7 +9,11 @@ export const docs: Docs = {
 			title: "Toast",
 			components: ["Toast"],
 			blocks: [
-				{ type: 'text', text: "Nivel 4: flota sobre todo, también sobre una hoja abierta. Dice que algo pasó y se va solo en cuatro segundos. Es una píldora del ancho de su texto, sobre la superficie elevada con su línea: el tono va en el ícono y en la letra, en claro y en oscuro." },
+				{ type: 'text', text: "Dice que algo pasó y se va solo en cuatro segundos, en una píldora del ancho de su texto." },
+				{ type: 'rules', items: [
+					"<b>Nada lo tapa.</b> Nivel 4: flota sobre todo, también sobre una hoja abierta.",
+					"<b>El tono no va en el fondo.</b> Va sobre la superficie elevada con su línea: el tono va en el ícono y en la letra, en claro y en oscuro."
+				] },
 				{ type: 'demo', id: "toast", piece: "Toast" },
 			]
 		},

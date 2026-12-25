@@ -83,9 +83,10 @@ describe('the Photo cards page of the manual shows the five sizes of the selling
 	});
 
 	it('says how many characters fit in each size', () => {
-		const [limits] = tables('text-limits');
+		const [limits, letters] = tables('text-limits');
 		expect(limits.rows.map((row) => row[0])).toEqual(['Cuadrícula', 'Destacada', 'Grande', 'Horizontal chica', 'Horizontal destacada']);
-		expect(texts('text-limits')).toMatch(/el nombre hasta 30 caracteres para leerse entero y 40 como máximo; la descripción hasta 28 y 75 como máximo/);
+		expect(letters.head).toEqual(['Texto', 'Para leerse entero', 'Como máximo']);
+		expect(letters.rows).toEqual([['Nombre', 'Hasta 30 caracteres', '40 caracteres'], ['Descripción', 'Hasta 28 caracteres', '75 caracteres']]);
 	});
 
 	it('keeps the rules of the issue', () => {

@@ -41,8 +41,8 @@ describe('the Selection page of the manual shows the fields that open', () => {
 			'Los interruptores que solo se encienden o apagan pueden compartir grupo.',
 			'Nunca dos bordes del acento uno dentro de otro.',
 			'Nunca los campos debajo de toda la lista de opciones: no se sabe cuál opción los pidió.',
-			'Un interruptor aplica al tocarlo, siempre: nunca va en la tarjeta que abre campos, que espera al check.',
-			'Cuando un interruptor tiene campos, va en su propio grupo y sus campos van sueltos debajo; el botón de guardar de la hoja guarda solo los campos.'
+			'Un interruptor aplica al tocarlo, siempre: nunca va en la tarjeta que abre campos, que espera al botón de guardar.',
+			'Los campos de un interruptor se muestran mientras está encendido y los guarda el botón de guardar de la hoja, que no toca al interruptor.'
 		])
 			expect(rules).toContain(rule);
 		expect(rules).not.toContain('Nunca un interruptor con campos dentro del grupo de otros interruptores.');

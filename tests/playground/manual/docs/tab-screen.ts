@@ -18,16 +18,22 @@ export const docs: Docs = {
 					"<b>La barra no se confunde.</b> Lo que pasa bajo la barra se difumina y se desvanece hacia el fondo de la página mientras se desplaza, así la barra nunca se confunde con el contenido."
 				] },
 				{ type: 'demo', id: "tab-screen", piece: "TabBar", flush: true },
-				{ type: 'text', text: "Con algo elegido aparece la barra de resumen, 16 arriba de las pestañas, y el desvanecido sube para cubrir las dos. Telar calcula el espacio de abajo por lo que está fijo: ningún producto lo escribe a mano." },
-				{ type: 'demo', id: "tab-screen-summary", piece: "SummaryBar", flush: true },
-				{ type: 'text', text: "Al final de una lista larga, el último elemento se detiene 24 arriba de la barra, el mismo aire que hay entre los filtros y la lista; con barra de resumen, 24 arriba de ella. Como ya no pasa nada por debajo, el desvanecido se apaga y el último elemento se ve completo y nítido." },
+				{ type: 'text', text: "Con algo elegido aparece la barra de resumen, 16 arriba de las pestañas, y el desvanecido sube para cubrir las dos." },
 				{ type: 'rules', items: [
+					"<b>El espacio lo pone Telar.</b> Telar calcula el espacio de abajo por lo que está fijo: ningún producto lo escribe a mano."
+				] },
+				{ type: 'demo', id: "tab-screen-summary", piece: "SummaryBar", flush: true },
+				{ type: 'text', text: "Al final de una lista larga, el último elemento se ve completo y nítido." },
+				{ type: 'table', head: ["Dónde se detiene", "Cuánto"], rows: [["Arriba de la barra", "24, el mismo aire que hay entre los filtros y la lista"], ["Con barra de resumen", "24 arriba de ella"]] },
+				{ type: 'rules', items: [
+					"<b>Al final no hay desvanecido.</b> Como ya no pasa nada por debajo, el desvanecido se apaga.",
 					"<b>Si todo cabe, nada se mueve.</b> Una pantalla que no llena el alto no se desplaza ni lleva desvanecido."
 				] },
 				{ type: 'demo', id: "tab-screen-end", piece: "TabBar", flush: true },
 				{ type: 'text', text: "Sin pestañas es la misma pantalla sin la barra de abajo: el contenido llega hasta el final y, con algo elegido, se detiene arriba de la barra de resumen." },
 				{ type: 'demo', id: "tab-screen-no-tabs", piece: "SummaryBar", flush: true },
-				{ type: 'text', text: "Una pantalla que también va en escritorio usa <code>AppShell</code>: se escribe una vez y, con menos de 1024, es este marco; desde 1024, la navegación lateral, el bloque principal y el panel de <code>DesktopShell</code>, sin la barra de pestañas." },
+				{ type: 'text', text: "Una pantalla que también va en escritorio usa <code>AppShell</code>: se escribe una vez y su marco cambia con el ancho." },
+				{ type: 'table', head: ["Ancho", "Marco"], rows: [["Menos de 1024", "Este"], ["Desde 1024", "La navegación lateral, el bloque principal y el panel de <code>DesktopShell</code>, sin la barra de pestañas"]] },
 				{ type: 'rules', items: [
 					"<b>Llega con su marco.</b> Lo elige el CSS por el ancho, así que el servidor ya manda el marco que toca: una pantalla ancha nunca muestra primero el de teléfono, y al cruzar 1024 cambia sin recargar."
 				] },

@@ -26,9 +26,12 @@ export const docs: Docs = {
 			level: 2,
 			title: "Another year",
 			blocks: [
-				{ type: 'text', text: "Para una fecha lejana, como un cumpleaños, se toca el nombre del mes: salen 20 años; al elegir uno, sus 12 meses, y al elegir el mes vuelven los días. Tocar el título otra vez regresa a los días sin cambiar nada. Las flechas mueven lo que dice el título: un mes, un año o 20 años." },
+				{ type: 'text', text: "Para una fecha lejana, como un cumpleaños, se toca el nombre del mes y se elige el año, el mes y el día." },
+				{ type: 'table', head: ["Lo que tocas", "Lo que sale"], rows: [["El nombre del mes", "20 años"], ["Un año", "Sus 12 meses"], ["Un mes", "Sus días"]] },
 				{ type: 'demo', id: "another-year", piece: "DatePicker", caption: "En una tableta o una computadora, toca «Mayo 1994» y busca otro año." },
 				{ type: 'rules', items: [
+					"<b>El título también regresa.</b> Tocar el título otra vez regresa a los días sin cambiar nada.",
+					"<b>Las flechas siguen al título.</b> Mueven lo que dice el título: un mes, un año o 20 años.",
 					"<b>Buscar no cambia la fecha.</b> Elegir un año o un mes solo cambia lo que se ve. La fecha cambia al tocar un día.",
 					"<b>Nada cambia de tamaño.</b> Los años y los meses ocupan el mismo alto que los días, y los botones de una misma cuadrícula miden igual."
 				] },

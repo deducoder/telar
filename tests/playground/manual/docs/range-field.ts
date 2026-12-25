@@ -26,7 +26,10 @@ export const docs: Docs = {
 			level: 2,
 			title: "Numbers",
 			blocks: [
-				{ type: 'text', text: "Un número (<code>number</code>), un monto (<code>money</code>) o un porcentaje (<code>percent</code>) se escribe, y al salir de la caja toma su formato: 12500 queda como 12,500. El producto recibe el número, sin comas ni signo." },
+				{ type: 'text', text: "Un número (<code>number</code>), un monto (<code>money</code>) o un porcentaje (<code>percent</code>) se escribe, y al salir de la caja toma su formato: «12500» queda como «12,500»." },
+				{ type: 'rules', items: [
+					"<b>El formato solo se ve.</b> El producto recibe el número, sin comas ni signo."
+				] },
 				{ type: 'demo', id: "range-field-numbers", piece: "RangeField", caption: "Escribe un descuento de 120 y sal de la caja." },
 			]
 		},

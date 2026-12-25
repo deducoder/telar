@@ -112,9 +112,10 @@ export const docs: Docs = {
 			title: "Marks",
 			components: ["TimeLeft"],
 			blocks: [
-				{ type: 'text', text: "Sobre la foto va, en la esquina de arriba al inicio y a 8 en todos los tamaños, una sola marca (t-card-tag): lo que cambia de un elemento a otro y no merece su propia sección, que es el tiempo que le queda y su descuento." },
+				{ type: 'text', text: "Una sola marca sobre la foto (t-card-tag): lo que cambia de un elemento a otro y no merece su propia sección, que es el tiempo que le queda y su descuento." },
 				{ type: 'table', head: ["Momento", "Qué marca lleva"], rows: [["Antes de empezar", "El estado Programado (Badge con status scheduled) con su reloj y su hora de inicio, sin agregar y con el precio apagado (is-off)"], ["En curso", "TimeLeft: una insignia neutral con reloj que dice hasta cuándo; al llegar al umbral del producto pasa a aviso"], ["Terminado", "La insignia queda apagada y sin ícono, sin agregar y con el precio apagado"], ["Con descuento", "Una insignia de acento sin ícono con su valor, y el precio anterior tachado (s) cuando lo hay"]] },
 				{ type: 'rules', items: [
+					"<b>Siempre en la misma esquina.</b> Va en la esquina de arriba al inicio, a 8 en todos los tamaños.",
 					"<b>El tiempo también se oye.</b> El lector de pantalla trata TimeLeft como temporizador, y el paso a aviso se anuncia una sola vez.",
 					"<b>El tiempo gana al descuento.</b> Con tiempo y descuento a la vez se marca el tiempo, y el descuento se lee en el precio tachado.",
 					"<b>Se lee sobre cualquier foto.</b> Toda marca es sólida sobre la foto y su texto tiene contraste AA sobre su fondo, en tema claro y oscuro."
@@ -154,8 +155,12 @@ export const docs: Docs = {
 			level: 2,
 			title: "Text limits",
 			blocks: [
-				{ type: 'text', text: "Para el producto: el nombre hasta 30 caracteres para leerse entero y 40 como máximo; la descripción hasta 28 y 75 como máximo. Lo que no cabe se corta con «…» al final de sus líneas." },
+				{ type: 'text', text: "Cuánto texto se ve en cada tamaño y cuántos caracteres escribe el producto." },
 				{ type: 'table', head: ["Tamaño", "Nombre", "Descripción"], rows: [["Cuadrícula", "2 líneas", "2 líneas"], ["Destacada", "2 líneas", "2 líneas"], ["Grande", "2 líneas", "2 líneas, antes del botón"], ["Horizontal chica", "1 línea, antes del botón", "1 línea, antes del botón"], ["Horizontal destacada", "2 líneas", "1 línea, antes del botón"]] },
+				{ type: 'table', head: ["Texto", "Para leerse entero", "Como máximo"], rows: [["Nombre", "Hasta 30 caracteres", "40 caracteres"], ["Descripción", "Hasta 28 caracteres", "75 caracteres"]] },
+				{ type: 'rules', items: [
+					"<b>Lo largo se corta.</b> Lo que no cabe se corta con «…» al final de sus líneas."
+				] },
 			]
 		},
 	],

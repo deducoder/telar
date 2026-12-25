@@ -9,7 +9,8 @@ export const docs: Docs = {
 			title: "Pagination",
 			components: ["Pagination"],
 			blocks: [
-				{ type: 'text', text: "Hasta 7 páginas se ven todas. Con más, se ven la primera, la última, la que está abierta y las de sus lados; los puntos dicen que ahí hay más." },
+				{ type: 'text', text: "Qué números se ven depende de cuántas páginas hay." },
+				{ type: 'table', head: ["Páginas", "Las que se ven"], rows: [["Hasta 7", "Todas"], ["Más de 7", "La primera, la última, la que está abierta y las de sus lados; los puntos dicen que ahí hay más"]] },
 				{ type: 'rules', items: [
 					"<b>Las flechas no se mueven.</b> Las flechas no cambian de lugar, así que puedes avanzar varias veces sin mover el cursor.",
 					"<b>El producto da las direcciones.</b> Tú dices cuál está abierta (<code>page</code>), cuántas hay (<code>pages</code>) y la dirección de cada una (<code>href</code>)."
@@ -27,9 +28,10 @@ export const docs: Docs = {
 			level: 2,
 			title: "In a narrow place",
 			blocks: [
-				{ type: 'text', text: "Donde los números no caben, como en un teléfono o en un panel, quedan las dos flechas y en qué página vas. Cambia sola cuando su lugar mide menos de 600." },
+				{ type: 'text', text: "Donde los números no caben, como en un teléfono o en un panel, quedan las dos flechas y en qué página vas." },
 				{ type: 'demo', id: "in-a-narrow-place", piece: "Pagination" },
 				{ type: 'rules', items: [
+					"<b>Decide su lugar, no la pantalla.</b> Cambia sola cuando su lugar mide menos de 600.",
 					"<b>De una en una.</b> Aquí solo se avanza o se regresa de una en una. Si la persona busca algo en particular, dale una búsqueda o un filtro."
 				] },
 			]

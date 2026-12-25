@@ -25,7 +25,10 @@ export const docs: Docs = {
 			level: 3,
 			title: "Edit",
 			blocks: [
-				{ type: 'text', text: "Cada línea es su propia tarjeta, a 8 de la siguiente. Stepper chico debajo del nombre; en 1, el menos se vuelve quitar. Cualquier línea se quita también deslizándola." },
+				{ type: 'text', text: "Cada línea es su propia tarjeta, a 8 de la siguiente, con un stepper chico debajo del nombre." },
+				{ type: 'rules', items: [
+					"<b>Dos maneras de quitar.</b> En 1, el menos se vuelve quitar. Cualquier línea se quita también deslizándola."
+				] },
 				{ type: 'demo', id: "edit", piece: "LineItems" },
 			]
 		},

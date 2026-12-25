@@ -28,7 +28,8 @@ describe('the Code display page of the manual shows the reward card without a co
 
 	it('shows the logo of the business over the title, and says its rule', () => {
 		const text = said(section!.blocks).join('\n');
-		expect(text).toMatch(/El logotipo del negocio va arriba del título, en un círculo de 48 que llena; sin él, la tarjeta va igual/);
+		expect(text).toMatch(/El logotipo del negocio va arriba del título, en un círculo que llena; sin él, la tarjeta va igual/);
+		expect(text).toMatch(/Círculo del logotipo \| 48/);
 		expect(text).toMatch(/<code>alt<\/code> es el nombre del negocio/);
 	});
 });

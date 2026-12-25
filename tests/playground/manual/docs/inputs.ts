@@ -9,7 +9,10 @@ export const docs: Docs = {
 			title: "Text area",
 			components: ["TextArea"],
 			blocks: [
-				{ type: 'text', text: "Para un texto de varias líneas (<code>TextArea</code>). Su nombre, su ayuda, su contador y su respuesta son los de Field, y crece solo con lo escrito, desde 104." },
+				{ type: 'text', text: "Para un texto de varias líneas (<code>TextArea</code>): crece solo con lo escrito, desde 104." },
+				{ type: 'rules', items: [
+					"<b>Lo demás, como un campo.</b> Su nombre, su ayuda, su contador y su respuesta son los de Field."
+				] },
 				{ type: 'demo', id: "text-area", piece: "TextArea" },
 			]
 		},

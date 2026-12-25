@@ -24,7 +24,12 @@ export const docs: Docs = {
 			level: 3,
 			title: "Legal text",
 			blocks: [
-				{ type: 'text', text: "Lo que abren los legales del pie: unos términos o un aviso de privacidad. El texto va en apartados con su título (<code>t-legal</code>) y arriba dice desde cuándo vale (<code>t-legal-date</code>). Su página es una columna para leer, de hasta 640 (<code>t-read</code>)." },
+				{ type: 'text', text: "Lo que abren los legales del pie: unos términos o un aviso de privacidad." },
+				{ type: 'rules', items: [
+					"<b>Se lee por apartados.</b> Cada apartado va con su título (<code>t-legal</code>).",
+					"<b>La fecha va primero.</b> Arriba dice desde cuándo vale (<code>t-legal-date</code>).",
+					"<b>Angosto, para leer.</b> Su página es una columna para leer, de hasta 640 (<code>t-read</code>)."
+				] },
 				{ type: 'demo', id: "legal-text", piece: "Footer" },
 			]
 		},

@@ -76,11 +76,15 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Resume una selección en curso sobre una lista y lleva al siguiente paso. Flota en nivel 2, como la tab bar: cuenta y total a la izquierda, un solo botón primario a la derecha. Solo aparece cuando hay algo elegido." },
 				{ type: 'demo', id: "summary-bar", piece: "PageHead" },
-				{ type: 'text', text: "Con tab bar, la barra de resumen va 16 arriba de ella. Las dos flotan; dentro de una pantalla de pestaña (Tab screen) el marco reserva el espacio y el último elemento se detiene 24 arriba de la barra de resumen." },
+				{ type: 'text', text: "Con tab bar, la barra de resumen va 16 arriba de ella y las dos flotan." },
+				{ type: 'rules', items: [
+					"<b>No tapan lo último.</b> Dentro de una pantalla de pestaña (Tab screen) el marco reserva el espacio y el último elemento se detiene 24 arriba de la barra de resumen."
+				] },
 				{ type: 'demo', id: "summary-bar-2", piece: "PageHead" },
 				{ type: 'text', text: "Estados." },
 				{ type: 'demo', id: "summary-bar-3", piece: "PageHead" },
-				{ type: 'text', text: "Desktop: centrada, máximo 560 de ancho y 24 sobre el borde inferior." },
+				{ type: 'text', text: "En escritorio va centrada, sobre el borde inferior." },
+				{ type: 'table', head: ["Qué", "Cuánto"], rows: [["Ancho", "Hasta 560"], ["Al borde inferior", "24"]] },
 				{ type: 'demo', id: "summary-bar-4", piece: "PageHead" },
 			]
 		},

@@ -61,11 +61,12 @@ export const docs: Docs = {
 			title: "Without a code",
 			components: ["StampCard"],
 			blocks: [
-				{ type: 'text', text: "Donde no hay nada que escanear, la misma caja va sin QR y sin código (<code>StampCard</code>): el título, el avance y los sellos, para leer cómo va la tarjeta, o cómo será antes de tenerla. Se ve igual que la otra y cierra a 24 de los sellos." },
+				{ type: 'text', text: "Donde no hay nada que escanear, la misma caja va sin QR y sin código (<code>StampCard</code>): el título, el avance y los sellos, para leer cómo va la tarjeta, o cómo será antes de tenerla. Se ve igual que la otra." },
+				{ type: 'table', head: ["Qué", "Cuánto"], rows: [["De los sellos al borde de abajo", "24"], ["Círculo del logotipo", "48"]] },
 				{ type: 'rules', items: [
 					"<b>Una sola a la vez.</b> Donde la persona muestra su código, va la tarjeta con el QR y el código; nunca las dos juntas."
 				] },
-				{ type: 'text', text: "El logotipo del negocio va arriba del título, en un círculo de 48 que llena; sin él, la tarjeta va igual." },
+				{ type: 'text', text: "El logotipo del negocio va arriba del título, en un círculo que llena; sin él, la tarjeta va igual." },
 				{ type: 'rules', items: [
 					"<b>El círculo siempre se lee.</b> Donde el logotipo es transparente se ve el fondo de la página, así el círculo se lee sobre la tarjeta.",
 					"<b>Se oye de quién es.</b> <code>alt</code> es el nombre del negocio: el título es el del premio, y sin él un lector de pantalla no diría de quién es la tarjeta.",

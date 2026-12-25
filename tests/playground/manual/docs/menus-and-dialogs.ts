@@ -9,12 +9,13 @@ export const docs: Docs = {
 			title: "Menu",
 			components: ["Menu"],
 			blocks: [
-				{ type: 'text', text: "Nivel 2: se abre encima del contenido, con sombra en claro y borde en oscuro. Es 16 porque es una pieza simple, aunque flote." },
+				{ type: 'text', text: "Nivel 2: se abre encima del contenido, con sombra en claro y borde en oscuro." },
 				{ type: 'text', text: "Aparece como un diálogo, aunque esté anclado a lo que lo abre: llega entero bajando 8 desde su botón, o subiendo si abre hacia arriba, y se va por el mismo camino, más rápido." },
 				{ type: 'rules', items: [
 					"<b>Siempre entero.</b> Nunca se ve cortado por un borde.",
 					"<b>Las opciones, del mismo lado.</b> Se pega al borde derecho de lo que lo abre, para que las opciones estén siempre del mismo lado; al margen izquierdo de la pantalla si así no cabe, y centrado bajo un botón que está solo en medio.",
-					"<b>También al mantener un enlace.</b> El menú que se abre al mantener un enlace que sale de la app es el mismo."
+					"<b>También al mantener un enlace.</b> El menú que se abre al mantener un enlace que sale de la app es el mismo.",
+					"<b>La esquina de una pieza simple.</b> Es de 16 porque es una pieza simple, aunque flote."
 				] },
 				{ type: 'demo', id: "menu", piece: "Menu" },
 			]

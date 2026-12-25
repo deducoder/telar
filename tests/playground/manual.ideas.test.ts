@@ -13,6 +13,19 @@ const LONGEST = 300;
 
 const plain = (html: string) => html.replace(/<[^>]+>/g, '');
 
+/** The sizes a paragraph gives: each number that is not code, an example between «», the name of a level, a version or a page of Foundations. A range, «de 2 a 6», is one. */
+const sizes = (text: string) =>
+	plain(text.replace(/<code>.*?<\/code>/g, '').replace(/«[^»]*»/g, ''))
+		.replace(/\b[Nn]ivel \d|\bv\d+\.\d+\.\d+|\b\d\d (?=[A-Z])/g, '')
+		.replace(/(\d) a (?=\d)/g, '$1-')
+		.match(/\d[\d.,:-]*|\b(?:dos|tres|cuatro|cinco|seis|ocho|diez) segundos/g) ?? [];
+
+/** What a paragraph says, one by one: its sentences, and what a semicolon joins. */
+const sayings = (text: string) => plain(text).split(/(?<=[.!?;])\s+(?!\d)/).filter(Boolean);
+
+/** A paragraph mixes when it gives two sizes, which are a table, or a size and something else apart, which is a rule. */
+const mixes = (text: string) => sizes(text).length > 1 || (sizes(text).length === 1 && sayings(text).length > 1);
+
 describe('each page of Components can be skimmed', () => {
 	it('reads every page of the folder', () => {
 		const files = readdirSync(fileURLToPath(new URL('./manual/pages/components/', import.meta.url)));
@@ -35,5 +48,26 @@ describe('each page of Components can be skimmed', () => {
 			const long = docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'text' && plain(block.text).length > LONGEST ? [`${section.id}: ${plain(block.text).length}`] : [])));
 			expect(long).toEqual([]);
 		});
+
+		it(`${name}: gives at most one size in a paragraph, in the only sentence it has`, () => {
+			const mixed = docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'text' && mixes(block.text) ? [`${section.id}: ${block.text}`] : [])));
+			expect(mixed).toEqual([]);
+		});
 	}
+});
+
+describe('what mixes in a paragraph', () => {
+	it.each([
+		['two sizes', 'Un icono solo, 44 de toque, y 48 el grande.'],
+		['a size and a rule in another sentence', 'La tarjeta a alto fijo de 252. La abierta lleva el contorno del acento.'],
+		['a size and a rule after a semicolon', 'Sus campos van debajo, a 16; los guarda el botón de la hoja.'],
+		['a time in words and a rule', 'Se va solo en cuatro segundos. El tono va en el ícono.']
+	])('is %s', (_, text) => expect(mixes(text)).toBe(true));
+
+	it.each([
+		['one size in the sentence that says what it is', 'La tarjeta con acciones a alto fijo de 252, igual en teléfono y escritorio.'],
+		['a range', 'De 2 a 6 elementos, en su propia sección.'],
+		['a level, a version, a page or an example', 'Flota en nivel 2, como en 05 Interaction states. Se quita en la v0.16.0. «12500» queda como «12,500».'],
+		['two sentences with no size', 'Se ve igual. No responde.']
+	])('is not %s', (_, text) => expect(mixes(text)).toBe(false));
 });

@@ -70,7 +70,8 @@ export const docs: Docs = {
 			level: 2,
 			title: "Check and radio",
 			blocks: [
-				{ type: 'text', text: "Check para varias opciones, radio para una. 20 de pieza, 44 de toque con su etiqueta." },
+				{ type: 'text', text: "Check para varias opciones, radio para una." },
+				{ type: 'table', head: ["Qué", "Cuánto"], rows: [["La pieza", "20"], ["Área de toque, con su etiqueta", "44"]] },
 				{ type: 'demo', id: "check-and-radio", piece: "CheckRadio" },
 			]
 		},
@@ -93,7 +94,10 @@ export const docs: Docs = {
 			level: 3,
 			title: "With a second line",
 			blocks: [
-				{ type: 'text', text: "Cuando la opción necesita decir dónde, cuándo o cuánto tarda, la etiqueta lleva una segunda línea en 13 muted. El detalle corto se queda a la derecha." },
+				{ type: 'text', text: "Cuando la opción necesita decir dónde, cuándo o cuánto tarda, la etiqueta lleva una segunda línea en 13 muted." },
+				{ type: 'rules', items: [
+					"<b>Lo corto no baja.</b> El detalle corto se queda a la derecha."
+				] },
 				{ type: 'demo', id: "with-a-second-line", piece: "ChoiceRow" },
 			]
 		},
@@ -114,7 +118,7 @@ export const docs: Docs = {
 				] },
 				{ type: 'demo', id: "fields-that-open-option", piece: "ChoiceRow", caption: "Una opción elegida con sus campos; otra con los suyos, cerrada; y una sin campos." },
 				{ type: 'demo', id: "fields-that-open-check", piece: "ChoiceRow", caption: "Una casilla marcada con sus campos, que se guardan con el botón de guardar de la hoja." },
-				{ type: 'text', text: "Cuando un interruptor tiene campos, va en su propio grupo y sus campos van sueltos debajo, a 16; se muestran mientras está encendido y los guarda el botón de guardar de la hoja, que no toca al interruptor." },
+				{ type: 'text', text: "Cuando un interruptor tiene campos, va en su propio grupo y sus campos van sueltos debajo, a 16." },
 				{ type: 'text', text: "La variante de la tarjeta con interruptor (<code>.t-opens&gt;.t-line</code>) se quitó en v0.14.0: un interruptor dentro de la tarjeta ya no abre sus campos." },
 				{ type: 'demo', id: "switch-with-fields", piece: "Switch", caption: "Un interruptor con su campo suelto debajo y, aparte, el grupo de los que solo se encienden o apagan." },
 				{ type: 'rules', items: [
@@ -122,8 +126,8 @@ export const docs: Docs = {
 					"<b>Los que no abren, juntos.</b> Los interruptores que solo se encienden o apagan pueden compartir grupo.",
 					"<b>Un borde a la vez.</b> Nunca dos bordes del acento uno dentro de otro.",
 					"<b>Se sabe quién los pidió.</b> Nunca los campos debajo de toda la lista de opciones: no se sabe cuál opción los pidió.",
-					"<b>El interruptor no espera.</b> Un interruptor aplica al tocarlo, siempre: nunca va en la tarjeta que abre campos, que espera al check.",
-					"<b>El botón guarda los campos.</b> Cuando un interruptor tiene campos, va en su propio grupo y sus campos van sueltos debajo; el botón de guardar de la hoja guarda solo los campos."
+					"<b>El interruptor no espera.</b> Un interruptor aplica al tocarlo, siempre: nunca va en la tarjeta que abre campos, que espera al botón de guardar.",
+					"<b>El botón guarda los campos.</b> Los campos de un interruptor se muestran mientras está encendido y los guarda el botón de guardar de la hoja, que no toca al interruptor."
 				] },
 			]
 		},
@@ -186,7 +190,8 @@ export const docs: Docs = {
 			title: "Days of the week",
 			components: ["Days"],
 			blocks: [
-				{ type: 'text', text: "Elige uno o varios días. Siete círculos de 40 con dos letras y 8 entre ellos: 7 × 40 + 6 × 8 = 328, el ancho de un teléfono de 360." },
+				{ type: 'text', text: "Siete círculos con dos letras, para elegir uno o varios días." },
+				{ type: 'table', head: ["Qué", "Cuánto"], rows: [["Cada círculo", "40"], ["Entre círculos", "8"], ["Los siete juntos", "7 × 40 + 6 × 8 = 328, el ancho de un teléfono de 360"]] },
 				{ type: 'demo', id: "days-of-the-week", piece: "Days" },
 			]
 		},

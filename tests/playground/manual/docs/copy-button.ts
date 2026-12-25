@@ -9,7 +9,11 @@ export const docs: Docs = {
 			title: "Copy button",
 			components: ["CopyButton"],
 			blocks: [
-				{ type: 'text', text: "Tócalo y el texto (<code>value</code>) queda listo para pegarse. El ícono cambia por una palomita y el botón dice «Copiado» durante 2 segundos; un lector de pantalla también lo oye. Su ancho no cambia, así que no mueve lo que tiene al lado." },
+				{ type: 'text', text: "Tócalo y el texto (<code>value</code>) queda listo para pegarse." },
+				{ type: 'rules', items: [
+					"<b>Dice que ya copió.</b> El ícono cambia por una palomita y el botón dice «Copiado» durante 2 segundos; un lector de pantalla también lo oye.",
+					"<b>No empuja nada.</b> Su ancho no cambia, así que no mueve lo que tiene al lado."
+				] },
 				{ type: 'demo', id: "copy-button", piece: "CopyButton", caption: "Toca uno y pega el texto en el campo de abajo." },
 			]
 		},
@@ -27,9 +31,11 @@ export const docs: Docs = {
 			level: 2,
 			title: "When it cannot copy",
 			blocks: [
-				{ type: 'text', text: "Si el navegador no deja copiar, el ícono cambia por un tache y el botón dice «No se copió» durante 2 segundos. Con solo ícono se ve el tache y un lector de pantalla oye el texto. Si no hay nada que copiar responde igual, y lo que la persona ya tenía copiado se queda como estaba." },
+				{ type: 'text', text: "Si el navegador no deja copiar, el ícono cambia por un tache y el botón dice «No se copió» durante 2 segundos." },
 				{ type: 'demo', id: "when-it-cannot-copy", piece: "CopyButton", caption: "Aquí no hay texto que copiar: así se ve la respuesta." },
 				{ type: 'rules', items: [
+					"<b>El tache también se oye.</b> Con solo ícono se ve el tache y un lector de pantalla oye el texto.",
+					"<b>Lo ya copiado se conserva.</b> Si no hay nada que copiar responde igual, y lo que la persona ya tenía copiado se queda como estaba.",
 					"<b>El texto queda a la vista.</b> El texto que no se pudo copiar se ve en la pantalla, para que la persona pueda seleccionarlo."
 				] },
 			]
