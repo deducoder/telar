@@ -7,7 +7,7 @@
 	import Sheet from '../Sheet/Sheet.svelte';
 	import { deprecated } from '../shared/deprecated';
 	import { reach } from '../shared/reach.svelte';
-	import { desk } from '../shared/desktop-state.svelte';
+	import { count } from '../shared/desktop-state.svelte';
 
 	type Mode = 'panel' | 'dialog';
 
@@ -170,8 +170,8 @@
 	const inFlow = $derived(zones ? open : wide.current && !dialog);
 	$effect(() => {
 		if (!inFlow) return;
-		untrack(() => desk.panels++);
-		return () => untrack(() => desk.panels--);
+		count(1);
+		return () => count(-1);
 	});
 </script>
 

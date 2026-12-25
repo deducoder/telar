@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
 import SidePanel from '../SidePanel.svelte';
+import Pair from '../../../tests/browser/fixtures/SidePanelPairFixture.svelte';
 import { desk } from '../../shared/desktop-state.svelte';
 
 const zone = (id: string) => createRawSnippet(() => ({ render: () => `<div id="${id}">${id}</div>` }));
@@ -10,6 +11,7 @@ let mounted: Record<string, unknown>[] = [];
 
 /** A window of `width`, as the queries of the piece read it. */
 function viewport(width: number) {
+	vi.stubGlobal('innerWidth', width);
 	vi.stubGlobal('matchMedia', (query: string) => ({ matches: width >= Number(/min-width: (\d+)px/.exec(query)?.[1] ?? Infinity), media: query, addEventListener() {}, removeEventListener() {} }));
 }
 
@@ -63,5 +65,29 @@ describe('SidePanel with zones', () => {
 		show({ open: false });
 		expect(document.querySelector('aside')).toBeNull();
 		expect(desk.panels).toBe(before);
+	});
+});
+
+describe('two panels of which one is open', () => {
+	it.each([['with zones', ''], ['in the fixed form', 'yes']])('keep the navigation folded through each change from one to the other and give it back when none is open, %s', (_, fixed) => {
+		viewport(1440);
+		mounted.push(mount(Pair, { target: document.body, props: { fixed } }));
+		flushSync();
+		const press = (id: string) => {
+			document.getElementById(id)!.click();
+			flushSync();
+		};
+		const folded = () => !!document.querySelector('.t-sidenav.is-collapsed');
+		expect([desk.panels, folded()]).toEqual([1, true]);
+		for (let at = 0; at < 4; at++) {
+			press('swap');
+			expect([document.querySelector('aside')!.getAttribute('aria-label'), desk.panels, folded()], `change ${at + 1}`).toEqual([at % 2 ? 'Dos' : 'Uno', 1, true]);
+		}
+		press('twice');
+		expect([desk.panels, folded()]).toEqual([1, true]);
+		press('shut');
+		expect([desk.panels, folded()]).toEqual([0, false]);
+		press('swap');
+		expect([desk.panels, folded()]).toEqual([2, true]);
 	});
 });

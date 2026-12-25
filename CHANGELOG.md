@@ -326,6 +326,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: no tenía cómo recibir el nombre del periodo y no decía nada.
   - Después: se ve y funciona igual, y el aviso pide el nombre, para que lo oiga un lector de pantalla.
   - Revisa: dale `label` y quita la etiqueta que escribiste alrededor, o deja la tuya y pasa su `id` en `labelledby`.
+- `SidePanel` y `SideNav`, cuando un panel se cierra y otro se abre en el mismo cambio.
+  - Antes: la navegación se abría con un panel a la vista, y después ya no se plegaba con ninguno.
+  - Después: sigue plegada mientras haya un panel abierto y vuelve a como estaba al cerrar el último.
+  - Revisa: nada.
 
 ### Breaking
 
