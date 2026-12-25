@@ -21,6 +21,16 @@ function viewport(wide: boolean) {
 	})) as unknown as typeof window.matchMedia;
 }
 
+/** A window of that width, for the queries of a media. */
+function window_(width: number) {
+	window.matchMedia = ((query: string) => ({
+		matches: width >= Number(/min-width: (\d+)px/.exec(query)?.[1] ?? Infinity),
+		media: query,
+		addEventListener() {},
+		removeEventListener() {}
+	})) as unknown as typeof window.matchMedia;
+}
+
 function show(props: Record<string, unknown> = {}) {
 	const calls = { onoptions: vi.fn(), onview: vi.fn(), onclose: vi.fn() };
 	mounted.push(
@@ -125,9 +135,12 @@ describe('SidePanel options handler', () => {
 	/** What the console says of the options, apart from the fixed form that leaves. */
 	const said = (warn: { mock: { calls: unknown[][] } }) => warn.mock.calls.map(([text]) => String(text)).filter((text) => text.includes('onoptions'));
 
+	beforeEach(forgetDeprecations);
+
 	it('warns once while developing when onoptions is given and the sheet is drawn, since the sheet has no options button', () => {
 		viewport(false);
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		show();
 		show();
 		expect(said(warn)).toHaveLength(1);
 		warn.mockRestore();
@@ -158,25 +171,51 @@ describe('the fixed form of SidePanel, which leaves in v0.16.0', () => {
 		warn.mockRestore();
 	});
 
-	it.each([
-		['the panel', true, 'aside.t-sidepanel'],
-		['the sheet', false, '.t-sheet']
-	])('works in %s and says once, in development, that the three zones take its place', (_, wide, drawn) => {
-		viewport(wide);
-		const calls = show({ onoptions: undefined });
-		show({ onoptions: undefined });
-		const own = warn.mock.calls.map(([text]) => String(text)).filter((text) => text.startsWith('SidePanel'));
-		expect(own).toEqual(['SidePanel: `title` is deprecated, use `header`, `children` and `footer`; it is removed in v0.16.0.']);
-		expect(document.querySelectorAll(drawn).length).toBeGreaterThan(0);
+	/** What the console says, apart from the options that are not called. */
+	const said = () => warn.mock.calls.map(([text]) => String(text)).filter((text) => !text.includes('onoptions'));
+	const close = () => {
 		document.querySelector<HTMLElement>('[aria-label="Close"]')!.click();
 		flushSync();
+	};
+
+	const ZONES = 'SidePanel: `title` is deprecated, use `header`, `children` and `footer`; it is removed in v0.16.0.';
+	const SHEET = 'SidePanel: the sheet it draws below 1024 with `title` is deprecated, use `Sheet` on a phone and `Dialog` on a tablet; it is removed in v0.16.0.';
+	const DIALOG = 'SidePanel: the centered dialog it draws with `title` is deprecated, use `Dialog`; it is removed in v0.16.0.';
+
+	it.each([
+		['the panel beside the page, from 1024', 1024, 'panel', 'aside.t-sidepanel', ZONES],
+		['the sheet of a phone', 390, 'panel', '.t-sheet', SHEET],
+		['the sheet of a tablet, at 1023', 1023, 'panel', '.t-sheet', SHEET],
+		['the centered dialog of a computer', 1440, 'dialog', '.t-dialog--view', DIALOG],
+		['the centered dialog of a tablet', 834, 'dialog', '.t-dialog--view', DIALOG]
+	])('works as %s and says what takes its place once, however many times it opens', (_, width, view, drawn, told) => {
+		window_(width);
+		const calls = show({ view, onoptions: undefined });
+		show({ view, onoptions: undefined });
+		expect(document.querySelectorAll(drawn).length).toBeGreaterThan(0);
+		expect(said()).toEqual([told]);
+		close();
 		expect(calls.onclose).toHaveBeenCalledTimes(1);
 	});
 
-	it('says nothing in production', () => {
+	it.each([
+		['sheet', 390, 'panel'],
+		['dialog', 1440, 'dialog']
+	])('says nothing of its %s while it is closed', (_, width, view) => {
+		window_(width);
+		show({ view, open: false });
+		expect(said()).toEqual([]);
+	});
+
+	it.each([
+		['panel', 1440, 'panel', 'aside.t-sidepanel'],
+		['sheet', 390, 'panel', '.t-sheet'],
+		['dialog', 1440, 'dialog', '.t-dialog--view']
+	])('says nothing in production as a %s, not even of the options', (_, width, view, drawn) => {
+		window_(width);
 		mode.development = false;
-		show();
-		expect(document.querySelector('aside.t-sidepanel')).not.toBeNull();
+		show({ view });
+		expect(document.querySelector(drawn)).not.toBeNull();
 		expect(warn).not.toHaveBeenCalled();
 	});
 

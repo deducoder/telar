@@ -5,7 +5,7 @@
 	import Layer from '../Layer/Layer.svelte';
 	import Dialog from '../Dialog/Dialog.svelte';
 	import Sheet from '../Sheet/Sheet.svelte';
-	import { deprecated } from '../shared/deprecated';
+	import { deprecated, warnOnce } from '../shared/deprecated';
 	import { reach } from '../shared/reach.svelte';
 	import { count } from '../shared/desktop-state.svelte';
 
@@ -107,16 +107,10 @@
 	// In a low window what scrolls is the whole panel
 	const whole = reach();
 
+	// Below 1024 the sheet has no options button: a product that still passes `onoptions` hears it while developing.
 	$effect(() => {
-		if (!zones) deprecated({ component: 'SidePanel', name: 'title', replacement: ['header', 'children', 'footer'], removedIn: '0.16.0' });
-	});
-
-	// Below 1024 the sheet has no options button: a product that still passes `onoptions` hears it once while developing.
-	let warned = false;
-	$effect(() => {
-		if (zones || wide.current || !onoptions || warned) return;
-		warned = true;
-		if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) console.warn('SidePanel: `onoptions` is not called below 1024; the sheet has no options button. Open the options from the menu of the card or the row of the element.');
+		if (zones || wide.current || !onoptions) return;
+		warnOnce('SidePanel', '`onoptions` is not called below 1024; the sheet has no options button. Open the options from the menu of the card or the row of the element.');
 	});
 
 	function kept(): Mode | undefined {
@@ -133,6 +127,18 @@
 
 	// A phone only has the sheet, whatever mode was kept.
 	const dialog = $derived(!zones && tablet.current && view === 'dialog');
+
+	// The fixed form leaves in v0.16.0. Each way it draws says what takes its place, when it is drawn.
+	$effect(() => {
+		if (zones) return;
+		if (dialog) {
+			if (open) warnOnce('SidePanel', 'the centered dialog it draws with `title` is deprecated, use `Dialog`; it is removed in v0.16.0.');
+		} else if (wide.current) {
+			deprecated({ component: 'SidePanel', name: 'title', replacement: ['header', 'children', 'footer'], removedIn: '0.16.0' });
+		} else if (open) {
+			warnOnce('SidePanel', 'the sheet it draws below 1024 with `title` is deprecated, use `Sheet` on a phone and `Dialog` on a tablet; it is removed in v0.16.0.');
+		}
+	});
 
 	function switchTo(mode: Mode) {
 		view = mode;
