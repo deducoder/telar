@@ -63,80 +63,77 @@ describe('a tap on an element of an example of the manual', () => {
 		}
 	}, 60000);
 
-	it('takes no page of components anywhere, whatever element of whatever example it is', async () => {
-		expect(boards.length).toBeGreaterThan(10);
-		const moved: Record<string, string[]> = {};
-		for (const path of boards) {
-			const page = await openManual(path, PHONE);
-			try {
-				await page.raw.waitForSelector('[data-stage]');
-				const found = await page.raw.evaluate(async (tappable) => {
-					const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-					// Where the page is on the screen: an open layer fixes the body there, and `scrollY` reads 0 meanwhile
-					const at = () => Math.round(-document.body.getBoundingClientRect().top);
-					const found: string[] = [];
-					let count = 0;
-					// Each example, and each state of the ones that gather several
-					const shown = [...document.querySelectorAll<HTMLElement>('[data-stage]')].flatMap((stage) => {
-						const pills = [...stage.closest('[data-demo]')!.querySelectorAll<HTMLElement>('[data-states] button')];
-						return pills.length ? pills.map((pill) => ({ stage, pill })) : [{ stage, pill: undefined }];
-					});
-					for (const { stage, pill } of shown) {
-						const demo = pill?.id ?? stage.closest('[data-demo]')!.getAttribute('data-demo');
-						pill?.click();
-						await frame();
-						// A piece drawn open lives in a window of its own: its elements are the ones tapped
-						const own = stage.querySelector('iframe');
-						const drawn = () => own?.contentDocument?.querySelector<HTMLElement>('.telar:not([inert]) [data-drawn]');
-						const ready = async () => {
-							if (!own) return;
-							own.scrollIntoView({ block: 'center' });
-							for (let tries = 0; drawn()?.dataset.drawn !== `${own.dataset.file} ${own.dataset.turn}`; tries++) {
-								if (tries > 200) throw new Error(`${demo} is not drawn open`);
-								await new Promise((done) => setTimeout(done, 50));
-							}
-						};
-						await ready();
-						const all = () => [...(drawn() ?? stage).querySelectorAll<HTMLElement>(tappable)];
-						const address = () => location.href + (own?.contentWindow!.location.href ?? '');
-						let elements = all();
-						for (let i = 0; i < elements.length; i++) {
-							count++;
-							// Nobody can tap what an earlier tap took out of the page: the example opens again and its element is tapped there.
-							// A piece in its own window opens again for each one: the tap before may have closed it, and it is still on its way out
-							if (!elements[i].isConnected || (own && i > 0)) {
-								stage.closest('[data-demo]')!.querySelector<HTMLElement>('[data-bar] [aria-label="Reiniciar ejemplo"]')!.click();
-								await frame();
-								await ready();
-								elements = all();
-							}
-							const element = elements[i];
-							if (!element) {
-								found.push(`${demo}: the element ${i} is not in the example when it opens again`);
-								break;
-							}
-							element.scrollIntoView({ block: 'center' });
-							await frame();
-							const y = at();
-							const href = location.href;
-							const both = address();
-							element.click();
-							await frame();
-							if (at() !== y || address() !== both) found.push(`${demo}: ${element.outerHTML.slice(0, 80)} ${y} → ${at()} ${location.href.replace(href, '…')}`);
-							if (location.href !== href) history.replaceState(history.state, '', href);
-							// A layer the element opened is closed again before the next one
-							document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-							await frame();
+	it('reads every page of components', () => expect(boards.length).toBeGreaterThan(10));
+
+	it.each(boards)('takes %s nowhere, whatever element of whatever example it is', async (path) => {
+		const page = await openManual(path, PHONE);
+		try {
+			await page.raw.waitForSelector('[data-stage]');
+			const found = await page.raw.evaluate(async (tappable) => {
+				const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+				// Where the page is on the screen: an open layer fixes the body there, and `scrollY` reads 0 meanwhile
+				const at = () => Math.round(-document.body.getBoundingClientRect().top);
+				const found: string[] = [];
+				let count = 0;
+				// Each example, and each state of the ones that gather several
+				const shown = [...document.querySelectorAll<HTMLElement>('[data-stage]')].flatMap((stage) => {
+					const pills = [...stage.closest('[data-demo]')!.querySelectorAll<HTMLElement>('[data-states] button')];
+					return pills.length ? pills.map((pill) => ({ stage, pill })) : [{ stage, pill: undefined }];
+				});
+				for (const { stage, pill } of shown) {
+					const demo = pill?.id ?? stage.closest('[data-demo]')!.getAttribute('data-demo');
+					pill?.click();
+					await frame();
+					// A piece drawn open lives in a window of its own: its elements are the ones tapped
+					const own = stage.querySelector('iframe');
+					const drawn = () => own?.contentDocument?.querySelector<HTMLElement>('.telar:not([inert]) [data-drawn]');
+					const ready = async () => {
+						if (!own) return;
+						own.scrollIntoView({ block: 'center' });
+						for (let tries = 0; drawn()?.dataset.drawn !== `${own.dataset.file} ${own.dataset.turn}`; tries++) {
+							if (tries > 200) throw new Error(`${demo} is not drawn open`);
+							await new Promise((done) => setTimeout(done, 50));
 						}
+					};
+					await ready();
+					const all = () => [...(drawn() ?? stage).querySelectorAll<HTMLElement>(tappable)];
+					const address = () => location.href + (own?.contentWindow!.location.href ?? '');
+					let elements = all();
+					for (let i = 0; i < elements.length; i++) {
+						count++;
+						// Nobody can tap what an earlier tap took out of the page: the example opens again and its element is tapped there.
+						// A piece in its own window opens again for each one: the tap before may have closed it, and it is still on its way out
+						if (!elements[i].isConnected || (own && i > 0)) {
+							stage.closest('[data-demo]')!.querySelector<HTMLElement>('[data-bar] [aria-label="Reiniciar ejemplo"]')!.click();
+							await frame();
+							await ready();
+							elements = all();
+						}
+						const element = elements[i];
+						if (!element) {
+							found.push(`${demo}: the element ${i} is not in the example when it opens again`);
+							break;
+						}
+						element.scrollIntoView({ block: 'center' });
+						await frame();
+						const y = at();
+						const href = location.href;
+						const both = address();
+						element.click();
+						await frame();
+						if (at() !== y || address() !== both) found.push(`${demo}: ${element.outerHTML.slice(0, 80)} ${y} → ${at()} ${location.href.replace(href, '…')}`);
+						if (location.href !== href) history.replaceState(history.state, '', href);
+						// A layer the element opened is closed again before the next one
+						document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+						await frame();
 					}
-					return { count, found };
-				}, TAPPABLE);
-				expect(found.count, path).toBeGreaterThan(0);
-				if (found.found.length) moved[path] = found.found;
-			} finally {
-				await page.close();
-			}
+				}
+				return { count, found };
+			}, TAPPABLE);
+			expect(found.count).toBeGreaterThan(0);
+			expect(found.found).toEqual([]);
+		} finally {
+			await page.close();
 		}
-		expect(moved).toEqual({});
-	}, 300000);
+	}, 120000);
 });
