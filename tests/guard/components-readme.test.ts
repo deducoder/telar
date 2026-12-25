@@ -212,6 +212,11 @@ describe('what the README of each component says', () => {
 		expect(said('Toast')).toContain('al deslizarlo hacia arriba se aclara y se desvanece, sin encogerse');
 	});
 
+	it('DesktopShell: a screen that also goes on a phone has one instruction, AppShell', () => {
+		expect(said('DesktopShell')).toContain('Una pantalla que también va en teléfono usa `AppShell`');
+		expect(said('DesktopShell')).not.toMatch(/el producto decide|barra de pestañas/);
+	});
+
 	it('Layer: a field is focused where the panel ends, for Safari of an iPhone that scrolls to a field focused below the screen', () => {
 		expect(said('Layer')).toContain('Un campo de texto lo enfoca con el panel en su lugar final y sin desplazar la pantalla, aunque la hoja todavía venga subiendo');
 	});
