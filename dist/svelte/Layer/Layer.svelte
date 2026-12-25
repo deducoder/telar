@@ -159,6 +159,8 @@
 		label?: string;
 		labelledby?: string;
 		describedby?: string;
+		/** The id of the panel, for what takes its name from it. */
+		id?: string;
 		class?: string;
 		style?: string;
 		/** The style of the veil, to follow the visible screen like the panel does. */
@@ -187,6 +189,7 @@
 		label,
 		labelledby,
 		describedby,
+		id: panelId,
 		class: className = '',
 		style,
 		veilStyle,
@@ -287,6 +290,12 @@
 		return panel ? focusable(panel) : [];
 	}
 
+	// A place that is a stop only to be scrolled (`data-scrolls`) takes the first focus when there is no control
+	function firstControl(): HTMLElement | undefined {
+		const items = focusables();
+		return items.find((one) => !one.hasAttribute('data-scrolls')) ?? items[0];
+	}
+
 	function onkeydown(event: KeyboardEvent) {
 		if (stack[stack.length - 1]?.id !== id || answered.has(event)) return;
 		answered.add(event);
@@ -340,7 +349,7 @@
 		const entry: (typeof stack)[number] = { id, within: parent?.chain ?? [] };
 		stack.splice(inside < 0 ? stack.length : inside, 0, entry);
 		const enter = () => {
-			const first = panel?.querySelector<HTMLElement>('[data-initial]') ?? focusables()[0] ?? panel;
+			const first = panel?.querySelector<HTMLElement>('[data-initial]') ?? firstControl() ?? panel;
 			if (first) focusFirst(first);
 			if (!keyboard) first?.setAttribute('data-quiet', '');
 		};
@@ -382,6 +391,7 @@
 	{#if floor}<div aria-hidden="true" style={FLOOR}></div>{/if}
 	<div
 		bind:this={panel}
+		id={panelId}
 		class={className}
 		in:enter|global
 		out:leave|global

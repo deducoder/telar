@@ -1,8 +1,9 @@
 <script lang="ts">
 	import '../shared/hold.js';
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import Layer from '../Layer/Layer.svelte';
 	import { deprecated } from '../shared/deprecated';
+	import { focusable } from '../shared/focusable';
 
 	interface Props {
 		open?: boolean;
@@ -73,6 +74,7 @@
 	let plain = $state<HTMLElement>();
 	let answer = $state<HTMLButtonElement>();
 	let scripted = $state(false);
+	let scrolls = $state(false);
 
 	// With script the popover only hears the button that asks and carries the answer that sends: its place is taken by the layer,
 	// with its veil, its focus and its motion. Inert, so Tab does not count its hidden buttons in the sheet around it.
@@ -85,6 +87,35 @@
 		}
 		scripted = true;
 	});
+
+	// A content that scrolls with nothing in it to reach is a stop itself, or the keyboard could not read the rest of it. Who is
+	// reading it keeps the focus: it stops being one when the focus leaves.
+	function reach(body: HTMLElement) {
+		if (typeof ResizeObserver === 'undefined') return;
+		const measure = () => {
+			const over = body.scrollHeight > body.clientHeight || body.scrollWidth > body.clientWidth;
+			scrolls = (over && focusable(body).length === 0) || (untrack(() => scrolls) && document.activeElement === body);
+		};
+		const sizes = new ResizeObserver(measure);
+		const watch = () => {
+			sizes.disconnect();
+			for (const one of [body, ...body.children]) sizes.observe(one);
+		};
+		const changes = new MutationObserver(() => {
+			watch();
+			measure();
+		});
+		watch();
+		measure();
+		changes.observe(body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'inert', 'tabindex', 'aria-hidden', 'type', 'href', 'class', 'style', 'open'] });
+		const left = () => queueMicrotask(measure);
+		body.addEventListener('blur', left);
+		return () => {
+			sizes.disconnect();
+			changes.disconnect();
+			body.removeEventListener('blur', left);
+		};
+	}
 
 	function ask(event: ToggleEvent) {
 		if (event.newState !== 'open') return;
@@ -109,6 +140,7 @@
 	<Layer
 		bind:open
 		{role}
+		id="{uid}-panel"
 		class="t-dialog t-dialog--zones"
 		style={width === undefined ? undefined : `max-width:${width}px`}
 		motion="panel"
@@ -117,7 +149,19 @@
 		beforeclose={(by) => beforeclose?.(by) !== false}
 	>
 		{#if header}<div class="t-dialog-head">{@render header()}</div>{/if}
-		<div id="{uid}-content" class="t-dialog-body">{@render children()}</div>
+		<!-- Named by the dialog and not with a label of its own, which would take the place of what an alert says -->
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<div
+			id="{uid}-content"
+			class="t-dialog-body"
+			role={scrolls ? 'group' : undefined}
+			aria-labelledby={scrolls ? `${uid}-panel` : undefined}
+			tabindex={scrolls ? 0 : undefined}
+			data-scrolls={scrolls ? '' : undefined}
+			{@attach reach}
+		>
+			{@render children()}
+		</div>
 		{#if footer}<div class="t-dialog-foot">{@render footer()}</div>{/if}
 	</Layer>
 {:else}

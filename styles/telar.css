@@ -997,6 +997,8 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-dialog-body:first-child{margin-top:-24px;padding-top:24px;border-radius:var(--radius-block) var(--radius-block) 0 0}
 .t-dialog-body:last-child{margin-bottom:-24px;padding-bottom:24px;border-radius:0 0 var(--radius-block) var(--radius-block)}
 .t-dialog-body:only-child{border-radius:var(--radius-block)}
+/* It goes from side to side of the dialog, so its ring goes inside, in the room it keeps */
+.t-dialog-body:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
 .t-dialog-foot>.t-decide{padding-top:0}
 /* A confirmation that opens without JavaScript: a popover with the box of the dialog, over the veil */
 .t-dialog[popover]{bottom:auto;width:auto;height:auto;border:0;overflow:visible;color:inherit}
