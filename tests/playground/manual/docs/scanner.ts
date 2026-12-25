@@ -9,7 +9,7 @@ export const docs: Docs = {
 			title: "Scanner",
 			components: ["Scanner"],
 			blocks: [
-				{ type: 'text', text: "Leer un código con la cámara para encontrar algo. Escribir el código siempre es el respaldo. Teléfonos a tamaño real (360 × 760); la imagen de la cámara es ilustrativa." },
+				{ type: 'text', text: "Leer un código con la cámara para encontrar algo. Escribir el código siempre es el respaldo. La imagen de la cámara es ilustrativa." },
 				{ type: 'text', text: "<code>Scanner</code> se quita en la v0.16.0. Mientras tanto funciona igual." },
 			]
 		},

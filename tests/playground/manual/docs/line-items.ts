@@ -8,7 +8,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Line items",
 			blocks: [
-				{ type: 'text', text: "Cosas con cantidad y precio que suman un total, para leer o para ajustar. Teléfonos a tamaño real (360 × 760)." },
+				{ type: 'text', text: "Cosas con cantidad y precio que suman un total, para leer o para ajustar." },
 			]
 		},
 		{

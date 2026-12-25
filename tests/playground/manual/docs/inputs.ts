@@ -109,7 +109,7 @@ export const docs: Docs = {
 				] },
 				{ type: 'demo', id: "upload-crop", piece: "Upload", caption: "El marco de la hoja: el círculo es lo que se usa." },
 				{ type: 'rules', items: [
-					"<b>Cerrar no cambia la foto.</b> El check de la hoja usa la foto como se ve; cerrar la hoja conserva la que había.",
+					"<b>Cerrar no cambia la foto.</b> El botón que guarda la hoja usa la foto como se ve; cerrar la hoja conserva la que había.",
 					"<b>El zoom tiene límites.</b> En el tamaño mínimo el botón de alejar está deshabilitado, y en el máximo el de acercar.",
 					"<b>También sin JavaScript.</b> Sin JavaScript la foto viaja entera con su formulario y se muestra recortada al centro.",
 					"<b>La hoja no se pierde.</b> Dentro de una hoja, el marco es una pantalla más de ella: se regresa con la flecha y la hoja conserva lo escrito.",

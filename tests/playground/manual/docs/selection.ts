@@ -113,8 +113,8 @@ export const docs: Docs = {
 					"<b>Lo cerrado no se envía.</b> Para que los campos cerrados no se envíen, la página carga <code>hold.js</code>: sin JavaScript se ocultan igual, pero el navegador los envía."
 				] },
 				{ type: 'demo', id: "fields-that-open-option", piece: "ChoiceRow", caption: "Una opción elegida con sus campos; otra con los suyos, cerrada; y una sin campos." },
-				{ type: 'demo', id: "fields-that-open-check", piece: "ChoiceRow", caption: "Una casilla marcada con sus campos, que se guardan con el check de la hoja." },
-				{ type: 'text', text: "Cuando un interruptor tiene campos, va en su propio grupo y sus campos van sueltos debajo, a 16; se muestran mientras está encendido y los guarda el check de la hoja, que no toca al interruptor." },
+				{ type: 'demo', id: "fields-that-open-check", piece: "ChoiceRow", caption: "Una casilla marcada con sus campos, que se guardan con el botón de guardar de la hoja." },
+				{ type: 'text', text: "Cuando un interruptor tiene campos, va en su propio grupo y sus campos van sueltos debajo, a 16; se muestran mientras está encendido y los guarda el botón de guardar de la hoja, que no toca al interruptor." },
 				{ type: 'text', text: "La variante de la tarjeta con interruptor (<code>.t-opens&gt;.t-line</code>) se quitó en v0.14.0: un interruptor dentro de la tarjeta ya no abre sus campos." },
 				{ type: 'demo', id: "switch-with-fields", piece: "Switch", caption: "Un interruptor con su campo suelto debajo y, aparte, el grupo de los que solo se encienden o apagan." },
 				{ type: 'rules', items: [
@@ -123,7 +123,7 @@ export const docs: Docs = {
 					"<b>Un borde a la vez.</b> Nunca dos bordes del acento uno dentro de otro.",
 					"<b>Se sabe quién los pidió.</b> Nunca los campos debajo de toda la lista de opciones: no se sabe cuál opción los pidió.",
 					"<b>El interruptor no espera.</b> Un interruptor aplica al tocarlo, siempre: nunca va en la tarjeta que abre campos, que espera al check.",
-					"<b>El check guarda los campos.</b> Cuando un interruptor tiene campos, va en su propio grupo y sus campos van sueltos debajo; el check de la hoja guarda solo los campos."
+					"<b>El botón guarda los campos.</b> Cuando un interruptor tiene campos, va en su propio grupo y sus campos van sueltos debajo; el botón de guardar de la hoja guarda solo los campos."
 				] },
 			]
 		},

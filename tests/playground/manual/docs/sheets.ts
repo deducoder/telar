@@ -145,7 +145,7 @@ export const docs: Docs = {
 					"<b>Jalar cierra, no regresa.</b> Jalar la hoja hacia abajo a media altura la cierra desde cualquier sección, y pregunta antes si ella o una sección tienen cambios sin guardar: el gesto oculta, no regresa.",
 					"<b>Desde completa, primero baja.</b> A altura completa, jalarla hacia abajo la baja a media altura, y al regresar a la pantalla anterior conserva esa altura.",
 					"<b>Regresar no borra nada.</b> Regresar de una sección conserva lo que se eligió o escribió, y la altura a la que quedó la hoja.",
-					"<b>Nada se pierde sin avisar.</b> Cerrar la hoja con cambios sin guardar pregunta con un diálogo.",
+					"<b>Nada se pierde sin avisar.</b> Si hay cambios sin guardar, el producto pregunta con un <code>Dialog</code> antes de cerrar la hoja (<code>beforeclose</code>).",
 					"<b>De vuelta a lo escrito.</b> Seguir editando regresa al último campo de texto en el que se escribió, en la pantalla más cercana con cambios sin guardar (la visible primero), y le da el foco; en la pantalla visible el teléfono abre el teclado ahí. Si la pantalla más cercana con cambios no tiene un campo de texto escrito, la hoja se queda como estaba.",
 					"<b>Tres niveles como tope.</b> Una sección puede abrir otra, hasta tres de profundidad; al regresar de una se ve la anterior. Si hace falta más, el flujo es una pantalla, no una hoja.",
 					"<b>El producto decide las acciones.</b> Con <code>header</code> y <code>footer</code>, el producto decide qué acciones lleva la hoja y dónde van: la que la termina va en la cabecera o en el pie.",

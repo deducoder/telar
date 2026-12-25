@@ -126,7 +126,7 @@ export const docs: Docs = {
 					"<b>El renglón chico orienta.</b> El renglón chico de una activa dice lo que tiene guardado; el de una inactiva, qué es.",
 					"<b>Encender es lo primero.</b> En el detalle, el interruptor va hasta arriba, en su grupo, y aplica al tocarlo.",
 					"<b>Igual para todas.</b> Encender y apagar vive en el detalle, hasta arriba, igual para todas, tengan campos o no.",
-					"<b>Los campos esperan al check.</b> Sus campos van sueltos debajo y se guardan con el check; sin campos, el detalle no lleva check.",
+					"<b>Los campos esperan a Guardar.</b> Sus campos van sueltos debajo y se guardan con el botón de guardar; sin campos, el detalle no lo lleva.",
 					"<b>Sin datos, aún no se activa.</b> Encender algo que aún no tiene sus datos muestra sus campos; queda activo al guardarlos.",
 					"<b>El menú no enciende nada.</b> El menú de tres puntos de una fila es solo para opciones generales, nunca para encender o apagar."
 				] },

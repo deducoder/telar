@@ -42,7 +42,7 @@ describe('the Selection page of the manual shows the fields that open', () => {
 			'Nunca dos bordes del acento uno dentro de otro.',
 			'Nunca los campos debajo de toda la lista de opciones: no se sabe cuál opción los pidió.',
 			'Un interruptor aplica al tocarlo, siempre: nunca va en la tarjeta que abre campos, que espera al check.',
-			'Cuando un interruptor tiene campos, va en su propio grupo y sus campos van sueltos debajo; el check de la hoja guarda solo los campos.'
+			'Cuando un interruptor tiene campos, va en su propio grupo y sus campos van sueltos debajo; el botón de guardar de la hoja guarda solo los campos.'
 		])
 			expect(rules).toContain(rule);
 		expect(rules).not.toContain('Nunca un interruptor con campos dentro del grupo de otros interruptores.');
@@ -69,7 +69,7 @@ describe('the Lists page of the manual says how to list what turns on and has a 
 			'Cada cosa es una fila con flecha que abre su detalle; la lista no lleva interruptores.',
 			'Las activas van arriba y las inactivas abajo, cada grupo con su título; un grupo vacío no se dibuja.',
 			'En el detalle, el interruptor va hasta arriba, en su grupo, y aplica al tocarlo.',
-			'Sus campos van sueltos debajo y se guardan con el check; sin campos, el detalle no lleva check.',
+			'Sus campos van sueltos debajo y se guardan con el botón de guardar; sin campos, el detalle no lo lleva.',
 			'El menú de tres puntos de una fila es solo para opciones generales, nunca para encender o apagar.'
 		])
 			expect(rules).toContain(rule);

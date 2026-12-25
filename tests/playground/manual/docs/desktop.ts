@@ -18,7 +18,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "View dialog",
 			blocks: [
-				{ type: 'text', text: "El mismo contenido en un diálogo centrado de 560 con velo (mostrado a 80 %). close_fullscreen lo regresa al panel; las acciones van abajo a la derecha, como en todo diálogo." },
+				{ type: 'text', text: "El mismo contenido en un diálogo centrado de 560 con velo (mostrado a 80 %). close_fullscreen lo regresa al panel; las acciones van en el pie y el producto las acomoda." },
 				{ type: 'demo', id: "view-dialog", piece: "WeekView" },
 			]
 		},
