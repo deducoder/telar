@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'svelte/compiler';
 import { components } from './components';
+import { sectionsOf } from './readme-sections';
 
 interface Node {
 	type: string;
@@ -37,14 +38,6 @@ export const PROP_SECTIONS = ['Props', 'Snippets', 'Events', 'Internal props'];
 
 /** Every section a component README may have, in its order: how it is imported and used, its API, the pieces it is made of and its tests. */
 const README_SECTIONS = ['Import', 'Use', ...PROP_SECTIONS, 'Internal pieces', 'Tests'];
-
-/** The sections of a README, each with its heading and its text. */
-function sectionsOf(readme: string): { heading: string; text: string }[] {
-	return readme
-		.split(/^## /m)
-		.slice(1)
-		.map((part) => ({ heading: part.slice(0, part.indexOf('\n')), text: part.slice(part.indexOf('\n') + 1).trim() }));
-}
 
 /** What a README tells of its component to who uses it: all of it but the pieces it is made of and its tests. */
 export function told(readme: string): string {
