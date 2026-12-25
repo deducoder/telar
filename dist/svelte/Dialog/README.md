@@ -1,9 +1,6 @@
 # Dialog
 
-Se abre encima de la página para una sola cosa: preguntar algo que hay que contestar antes de seguir, o hacer una tarea corta, con campos o sin ellos.
-
-- Sin `children` pregunta: lleva `message` y sus respuestas, y un lector de pantalla lo anuncia como alerta.
-- Con `children` guarda una tarea: lleva cabecera, contenido y pie, y un lector de pantalla lo anuncia como diálogo, con su título.
+Una superficie que se abre encima de la página, con tres zonas libres: cabecera, contenido y pie. Con ellas el producto arma una pregunta, una tarea corta o un detalle ancho.
 
 ## Import
 
@@ -13,41 +10,62 @@ import Dialog from "telar/components/Dialog.svelte";
 
 ## Use
 
-Textos del producto: `title`; en una pregunta, `message`, `confirmLabel` y `cancelLabel`; en una tarea, `closeLabel`.
+Telar pone el velo, el movimiento, el foco, que no sale del diálogo y al cerrar regresa a quien lo abrió, y el cierre con Escape o tocando fuera. Si el contenido no cabe en la ventana, se desplaza solo él.
 
-En una tarea:
+El producto pone lo demás: los botones, también el de cerrar, el formulario y cómo se acomoda cada zona. La zona que no se escribe no deja su espacio. Un título (`h1` a `h4`) en la cabecera toma la letra de Telar, y cualquier estilo del producto le gana. El foco empieza en el primer botón o campo, o en el que lleve `data-initial`.
 
-- El producto pone lo que quiera en cada zona. El pie es libre: cuántos botones lleva, en qué orden y con qué jerarquía. Sin `footer` no queda su espacio.
-- El pie lleva las decisiones de la tarea. Con la X (`closeLabel`) no lleva un botón que solo cierra, como «Cancelar»: la X ya cancela.
-- Los botones del pie van en una línea a la derecha, cada uno con su ancho. Si no caben todos, todos se apilan a todo el ancho, con el último, el que guarda, arriba; nunca quedan unos en línea y otros abajo. `Dialog` lo mide al abrir y cada vez que cambian el ancho, los botones o su texto, y pone `t-dialog-foot--stack`. Sin JavaScript nadie mide: los que no caben bajan de línea, a la derecha.
-- Un `t-decide` en el pie toma todo el ancho y se apila solo.
-- Si el contenido no cabe en la ventana, se desplaza solo él: la cabecera y el pie siguen a la vista.
-- El foco empieza en su primer campo, en su título si no tiene campos, o donde el producto ponga `data-initial`. Al cerrar regresa a quien lo abrió.
-- Escape, tocar fuera, la X y `close` lo cierran sin preguntar, aunque haya algo escrito en sus campos. Mientras guarda (`busy`) nada de eso lo cierra.
-- Con `onsubmit` o `formaction`, toda la tarea es un formulario: el producto no escribe otro dentro, y el botón que guarda lleva `type="submit"`. `onsubmit` recibe el envío y el producto cierra el diálogo; `formaction` lo envía a esa dirección, y también en una página sin JavaScript si el servidor lo dibuja abierto. Un botón con su propio `formaction` va a la suya.
-- Si un campo no pasa su revisión, no se envía, el diálogo sigue abierto y el foco va al primer campo con error, que queda a la vista. Lo mismo si el producto marca el error en `onsubmit` o al terminar `busy`.
-- Enter en un campo de una línea hace lo mismo que el primer botón `type="submit"` sin `formaction`, el que guarda, nunca lo que hace uno que elimina. Si ese botón no está o no se puede usar, no envía nada.
-- `Dialog` no cambia de forma por el ancho de la ventana: para una tarea en el teléfono, el producto usa `Sheet`.
+`Dialog` no se vuelve hoja en un teléfono: ahí, para una tarea, el producto usa `Sheet`.
+
+Una pregunta, con sus respuestas en un `t-decide`:
 
 ```svelte
-<Dialog bind:open title="Editar sección" closeLabel="Cerrar" onsubmit={save}>
-	<Field label="Nombre" name="name" bind:value={name} />
+<Dialog bind:open role="alertdialog" label="¿Eliminar este elemento?">
+	{#snippet header()}<h2>¿Eliminar este elemento?</h2>{/snippet}
+	<p>No se puede deshacer.</p>
 	{#snippet footer()}
-		<Button type="submit">Guardar</Button>
+		<div class="t-decide">
+			<Button variant="text" data-initial onclick={() => (open = false)}>Cancelar</Button>
+			<Button variant="destructive" onclick={remove}>Eliminar</Button>
+		</div>
 	{/snippet}
 </Dialog>
 ```
 
-Sin `children`, es una pregunta que bloquea. Sus respuestas son el par de decisiones (`t-decide`): del mismo ancho, la otra a la izquierda y la que confirma a la derecha, apiladas a todo el ancho con la que confirma arriba si sus etiquetas no caben lado a lado. `onconfirm` y `oncancel` resuelven la pregunta. Así cambian también las confirmaciones de `Sheet` y `SidePanel`, que usan `Dialog`.
+Una tarea, con el formulario en el contenido y el botón que lo envía en el pie:
 
-En una pregunta, con `formaction`, confirmar envía un formulario, también en una página sin JavaScript:
+```svelte
+<Dialog bind:open label="Editar elemento">
+	{#snippet header()}<h2>Editar elemento</h2>{/snippet}
+	<form id="editar" onsubmit={save}>
+		<Field label="Nombre" name="name" bind:value={name} />
+	</form>
+	{#snippet footer()}<Button type="submit" form="editar">Guardar</Button>{/snippet}
+</Dialog>
+```
 
-- Va escrito dentro de la hoja, porque su respuesta envía el formulario en el que está. En una hoja sin check no hay formulario: con JavaScript sale un envío vacío a esa dirección, y sin JavaScript no se envía nada.
-- Con JavaScript, el botón que pregunta abre el diálogo de siempre; sin él, la misma caja como popover del navegador.
-- Con `onconfirm` y `formaction` juntos, una página con JavaScript llama a `onconfirm` y no envía el formulario; una página sin JavaScript sí lo envía.
-- Mientras una hoja con check está guardando (`busy`), confirmar envía igual.
+Un detalle ancho, sin pie:
 
-Para eliminar desde una hoja, el botón y su diálogo van en la zona baja de la `Sheet`:
+```svelte
+<Dialog bind:open label="Elemento uno" width={1024}>
+	{#snippet header()}
+		<div class="fila">
+			<h2>Elemento uno</h2>
+			<Button variant="text" onclick={() => (open = false)}>Cerrar</Button>
+		</div>
+	{/snippet}
+	<div class="columnas">…</div>
+</Dialog>
+```
+
+Para no perder lo escrito, `beforeclose` lo deja abierto. Lo que cierra el producto con `open` no pasa por él:
+
+```svelte
+<Dialog bind:open label="Editar elemento" beforeclose={() => !changed}>…</Dialog>
+```
+
+**Se quita en v0.16.0:** la forma de pregunta, que se escribe sin `children`, con `title`, `message`, `confirmLabel`, `cancelLabel`, `destructive`, `onconfirm` y `oncancel`. Mientras tanto funciona igual y avisa una vez en desarrollo. En su lugar, arma la pregunta con las tres zonas.
+
+Con ella se van `id`, `formaction` y `formmethod`, que eliminan desde una hoja también en una página sin JavaScript, donde la pregunta es un popover del navegador. Va dentro de la hoja, porque su respuesta envía el formulario en el que está; en una hoja sin check no hay formulario, y sin JavaScript no se envía nada:
 
 ```svelte
 <Sheet bind:open title="Editar sección" closeLabel="Cerrar" doneLabel="Guardar" formaction="/secciones/1" formmethod="post">
@@ -63,7 +81,7 @@ Para eliminar desde una hoja, el botón y su diálogo van en la zona baja de la 
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `open` | `boolean` | `false` | enlazable |
+| `open` | `boolean` | `false` | enlazable; si está abierto |
 | `label` | `string` | obligatorio con `children` | cómo lo llama un lector de pantalla; no se dibuja: el título que se ve va en `header` |
 | `role` | `'dialog' \| 'alertdialog'` | `'dialog'` | `alertdialog` para lo que hay que contestar antes de seguir: un lector de pantalla lo anuncia como alerta, con su contenido |
 | `width` | `number` | `432` | su ancho en px; nunca más que la ventana menos 24 de cada lado |
@@ -73,8 +91,8 @@ Para eliminar desde una hoja, el botón y su diálogo van en la zona baja de la 
 | `cancelLabel` | `string` | | el texto de la otra respuesta; sin ella, una sola a todo el ancho, y Escape y el velo siguen cancelando |
 | `destructive` | `boolean` | `false` | pone la que confirma en el color de peligro, con la otra como secundaria |
 | `id` | `string` | | el nombre que el botón que pregunta lleva en `popovertarget`; solo con `formaction` |
-| `formaction` | `string` | | en una pregunta, a dónde envía, al confirmar, los campos del formulario en el que está escrita, sin revisarlos |
-| `formmethod` | `'get' \| 'post'` | `'post'` | |
+| `formaction` | `string` | | en una pregunta, a dónde envía, al confirmar, los campos del formulario en el que está escrita, sin revisarlos y aunque la hoja esté guardando; con `onconfirm`, una página con JavaScript lo llama y no envía |
+| `formmethod` | `'get' \| 'post'` | `'post'` | cómo envía a `formaction` |
 
 ## Snippets
 
@@ -89,8 +107,8 @@ Para eliminar desde una hoja, el botón y su diálogo van en la zona baja de la 
 | Evento | Firma |
 |---|---|
 | `beforeclose` | `(by: 'escape' \| 'veil') => boolean \| void`, antes de que Escape o tocar fuera lo cierre; dice cuál de los dos fue y `false` lo deja abierto |
-| `onconfirm` | `() => void` |
-| `oncancel` | `() => void` |
+| `onconfirm` | `() => void`, en la forma de pregunta, al confirmar |
+| `oncancel` | `() => void`, en la forma de pregunta, con la otra respuesta, Escape o el velo |
 
 ## Internal props
 
