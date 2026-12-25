@@ -215,7 +215,7 @@
 </FieldFrame>
 
 {#if many}
-	<Sheet bind:open section size="full" title={label} {closeLabel} {doneLabel} onsubmit={() => (open = false)}>
+	<Sheet bind:open section size="full" title={label} {closeLabel} {doneLabel} internalHead onsubmit={() => (open = false)}>
 		<div class="t-group" role={multiple ? 'group' : 'radiogroup'} aria-label={label}>{@render rows()}</div>
 	</Sheet>
 {/if}

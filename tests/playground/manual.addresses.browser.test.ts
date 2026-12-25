@@ -23,3 +23,30 @@ describe('the address of a page of Components that existed before the six famili
 		}
 	}, 180000);
 });
+
+// A section that changed its name keeps the address it had: it was given out, in a link or a bookmark
+describe('the address of the motion family that was called Ya está', () => {
+	for (const [name, size] of [['a desktop', { width: 1440, height: 900 }], ['a phone', { width: 390, height: 844, touch: true }]] as const) {
+		it(`opens the page at that family, under the address it has now, on ${name}`, async () => {
+			const page = await openManual('start', { ...size, reducedMotion: true });
+			const arrived = () =>
+				page.raw.waitForFunction(() => {
+					const box = document.getElementById('en-su-lugar')?.getBoundingClientRect();
+					return location.hash === '#en-su-lugar' && box && box.top >= 0 && box.top < 200;
+				}, undefined, { timeout: 10000 });
+			try {
+				const url = new URL(page.raw.url());
+				url.searchParams.set('doc', 'foundations/motion');
+				url.hash = 'ya-esta';
+				await page.raw.goto(url.href);
+				await arrived();
+				// Also written in the address of the page that is already open
+				await page.raw.evaluate(() => scrollTo(0, 0));
+				await page.raw.evaluate(() => (location.hash = 'ya-esta'));
+				await arrived();
+			} finally {
+				await page.close();
+			}
+		}, 90000);
+	}
+});

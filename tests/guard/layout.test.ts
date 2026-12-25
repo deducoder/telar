@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { components } from './components';
 import { ENTRIES, componentsOutOfPlace, exportsOutsideEntries, helpersOutOfPlace, lowerDomainsUsingComponents, tokensUsingStyles, undefinedVariables, valuesWrittenByHand } from './layout';
+import { readmes } from './readmes';
 import { scratchDir } from './scratch';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -42,10 +43,10 @@ describe('Drawer, which was never released, is not in Telar', () => {
 		for (const path of ['components/Drawer', 'dist/svelte/Drawer', 'tests/browser/fixtures/DrawerFixture.svelte']) expect(existsSync(join(root, path)), path).toBe(false);
 	});
 
-	it('has no class in the stylesheet or among the pieces, and no line in the CHANGELOG, the README, the README of a component or the manual', () => {
+	it('has no class in the stylesheet or among the pieces, and no line in the CHANGELOG, the README of the repository, of a folder or of a component or the manual', () => {
 		expect(read('styles/telar.css')).not.toMatch(/t-drawer/);
 		expect(Object.keys(JSON.parse(read('styles/pieces.json'))).filter((name) => name.startsWith('t-drawer'))).toEqual([]);
-		for (const path of ['CHANGELOG.md', 'README.md', 'tests/playground/manual/docs/on-this-page.ts', 'tests/playground/manual/ManualFrame.svelte', ...components(root).map(({ name }) => `components/${name}/README.md`)]) expect(read(path), path).not.toMatch(/\bDrawer\b/);
+		for (const path of ['CHANGELOG.md', ...readmes(root), 'tests/playground/manual/docs/on-this-page.ts', 'tests/playground/manual/ManualFrame.svelte', ...components(root).map(({ name }) => `components/${name}/README.md`)]) expect(read(path), path).not.toMatch(/\bDrawer\b/);
 	});
 });
 

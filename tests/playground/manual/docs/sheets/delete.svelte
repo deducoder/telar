@@ -11,7 +11,7 @@
 	<div class="t-group">
 		<label class="t-line"><span>Visible<small>Se muestra en la lista</small></span><input class="t-switch" type="checkbox" role="switch" checked /></label>
 	</div>
-	{#snippet actions()}
+	<div style="display:flex;flex-direction:column;align-items:center;padding-top:8px">
 		<Button block variant="text" danger aria-label="Eliminar sección" popovertarget="eliminar-seccion">Eliminar</Button>
 		<Dialog
 			id="eliminar-seccion"
@@ -23,5 +23,5 @@
 			formaction="/secciones/1/eliminar"
 			onconfirm={() => (open = false)}
 		/>
-	{/snippet}
+	</div>
 </Sheet>

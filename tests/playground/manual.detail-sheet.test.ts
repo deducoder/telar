@@ -31,7 +31,8 @@ describe('the Detail sheet page of the manual shows the place of Telar', () => {
 });
 
 describe('the Detail sheet page of the manual shows the status in the head and the space of the sheet', () => {
-	const sheets = docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'demo' ? [block.id] : []))).filter((id) => /<div class="t-sheet[ "]/.test(example(id)));
+	// The sheet of the options of a card is not a detail: it has the actions of the element and nothing of it
+	const sheets = docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'demo' ? [block.id] : []))).filter((id) => id !== '7-options-from-the-card' && /<div class="t-sheet[ "]/.test(example(id)));
 
 	it('draws every detail sheet with its space, and its status in the head, never loose in the body', () => {
 		expect(sheets.length).toBeGreaterThanOrEqual(4);

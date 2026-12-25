@@ -18,6 +18,17 @@ Sin elección no pone `data-theme`: el modo lo deciden el ancestro más cercano 
 
 Para que el cambio de modo no sea un salto, el producto lo hace dentro de `changeTheme` (se importa junto con `Theme`: `import Theme, { changeTheme } from "telar/components/Theme.svelte"`): `changeTheme(() => { choice = "dark"; flushSync(); }, button)`. La página de antes se desvanece sobre la nueva en 90 ms con `--ease-in`, el mismo fundido del cambio de pestaña, sin una duración nueva; `button` (opcional) es el botón que cambia de modo, y su ícono se encoge y se desvanece al irse mientras el nuevo crece en su lugar, como los íconos de la píldora de acciones. `apply` debe dejar la página ya dibujada en el modo nuevo (en Svelte, con `flushSync`). Sin transiciones de vista, o con movimiento reducido, llama a `apply` y el modo cambia al instante, y la elección se guarda como siempre.
 
+`Theme` guarda la elección en `localStorage`, pero el producto no la conoce hasta que carga Svelte, y hasta entonces se vería el modo del sistema. `telar/theme-boot.js` es un script común, sin dependencias, que la lee antes del primer pintado: si el valor guardado es claro u oscuro, pone ese `data-theme` en `<html>`; con cualquier otro valor, sin valor o sin `localStorage`, no pone nada y no lanza error. Va en el `<head>`, antes de las hojas de estilo, y su `data-storage-key` debe ser la misma `storageKey` que se le pasa a `Theme`:
+
+```html
+<head>
+  <script src="/theme-boot.js" data-storage-key="mi-producto-tema"></script>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+```
+
+Cópialo desde `node_modules/telar/dist/svelte/shared/theme-boot.js` al servir tu producto, o impórtalo con `telar/theme-boot.js` desde tu empaquetador, y sírvelo como archivo propio, no dentro del paquete JavaScript, para que corra sin esperar a nada.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |

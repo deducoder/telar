@@ -70,10 +70,8 @@ Con ella se van `id`, `formaction` y `formmethod`, que eliminan desde una hoja t
 ```svelte
 <Sheet bind:open title="Editar sección" closeLabel="Cerrar" doneLabel="Guardar" formaction="/secciones/1" formmethod="post">
 	<Field label="Nombre" name="nombre" />
-	{#snippet actions()}
-		<Button block variant="text" danger popovertarget="eliminar">Eliminar</Button>
-		<Dialog id="eliminar" title="¿Eliminar Sección uno?" message="Se elimina para siempre." confirmLabel="Eliminar" cancelLabel="Cancelar" destructive formaction="/secciones/1/eliminar" />
-	{/snippet}
+	<Button block variant="text" danger popovertarget="eliminar">Eliminar</Button>
+	<Dialog id="eliminar" title="¿Eliminar Sección uno?" message="Se elimina para siempre." confirmLabel="Eliminar" cancelLabel="Cancelar" destructive formaction="/secciones/1/eliminar" />
 </Sheet>
 ```
 
@@ -123,7 +121,7 @@ No son API pública.
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Layer`: la capa, el velo y el foco
 - `shared/reach`: si el contenido que se desplaza no tiene nada que se alcance con el teclado, se alcanza él
-- `keep-place`: conserva lo que la persona leía, y el campo donde está, cuando la ventana baja o recupera su alto
+- `shared/keep-place`: conserva lo que la persona leía, y el campo donde está, cuando la ventana baja o recupera su alto
 - `shared/deprecated`: avisa en desarrollo que la forma de pregunta se quita
 
 ## Tests

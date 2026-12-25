@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { breakpointOf, breakpoints, curves, durations, milliseconds, motionFamilies, motionRows, reduced, familyName, modes, proximity, nested, radii, phoneMax, sample, scales, sizeOf, steps, tokens, voices, type FoundationTokens } from './manual/foundations/foundations';
+import { breakpointOf, breakpoints, curves, durations, milliseconds, motionFamilies, motionMoments, motionRows, reduced, familyName, modes, proximity, nested, radii, phoneMax, sample, scales, sizeOf, steps, tokens, voices, type FoundationTokens } from './manual/foundations/foundations';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const copy = (): FoundationTokens => JSON.parse(JSON.stringify(tokens));
@@ -166,8 +166,15 @@ describe('the motion of the manual is the tokens of the repository', () => {
 
 describe('the motion families of the manual', () => {
 	it('are the five decided, in their order, by how a piece appears, with no number, as no family comes before another', () => {
-		expect(motionFamilies.map((one) => one.name)).toEqual(['Ya está', 'Aparece', 'Se transforma', 'Señala', 'Espera']);
+		expect(motionFamilies.map((one) => one.name)).toEqual(['En su lugar', 'Aparece', 'Se transforma', 'Señala', 'Espera']);
 		expect(motionFamilies.every((one) => !('n' in one))).toBe(true);
+	});
+
+	it('are named the same way wherever the manual speaks of them, so the old name of the first one is nowhere', () => {
+		// «Ya está en la pantalla» is a plain sentence and stays; as a title, or said of what a piece does, it was the name
+		const written = JSON.stringify([motionFamilies, motionMoments]);
+		expect(written).not.toMatch(/"Ya está"|la línea ya está/);
+		expect(written).toMatch(/la línea está en su lugar/);
 	});
 
 	it('each says what it is, how it enters and leaves, and which pieces are in it', () => {

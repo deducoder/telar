@@ -11,6 +11,9 @@ export const families: Record<Exclude<Group, 'Start'>, string[]> = {
 /** The page the manual opens with. */
 export const home = 'start';
 
+/** The sections that changed their name, by their page: the address each one had leads to the one it has now. */
+export const renamedSections: Record<string, Record<string, string>> = { 'foundations/motion': { '#ya-esta': '#en-su-lugar' } };
+
 /**
  * The address of a page of the manual: the links of the menu and of the pages are all made here. It carries the mode only while the
  * address of the view asked for one (`view`); otherwise the page opens in the saved choice or the system, as the person left it.

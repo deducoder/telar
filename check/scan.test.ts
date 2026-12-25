@@ -99,7 +99,7 @@ describe('telar-check finds the props a product passes', () => {
 		expect(await found({ 'a.svelte': "<script>\n\timport Sheet from './Sheet.svelte';\n</script>\n<Sheet action={x} />\n" }, props)).toEqual([]);
 	});
 
-	it('does not take the lower zone of a sheet, `actions`, for the `action` it had', async () => {
+	it('does not take a name that only starts like one that is gone, `actions`, for the `action` a sheet had', async () => {
 		const page = "<script>\n\timport Sheet from 'telar/components/Sheet.svelte';\n</script>\n<Sheet title=\"x\">\n\t{#snippet actions()}<b>1</b>{/snippet}\n</Sheet>\n<Sheet actions={zone} />\n";
 		expect(await found({ 'a.svelte': page }, loadNames(join(import.meta.dirname, '..')))).toEqual([]);
 	});
