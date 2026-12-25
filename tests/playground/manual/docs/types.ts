@@ -1,13 +1,34 @@
+/** How the box of an example is: what its screen needs of it. */
+interface Stage {
+	/** The example draws its own screen, frame included: the box of the manual is that screen, so it shows edge to edge with no frame of its own. */
+	flush?: boolean;
+	/** The height, in pixels, of the screen the example draws over, for a layer (veil, sheet, dialog) that covers its screen: the example is drawn inside that box and its code is the layer alone. */
+	screen?: number;
+	/** The height, in pixels, of the window the example is drawn in, for a piece that an example only opens (`Sheet`, `Dialog`, `Menu`): it is drawn open, by the button of the example, in a window of its own as wide as the box. */
+	drawn?: number;
+}
+
 /** A block of a section of a page of components, in the order of the board of the canvas. */
 export type Block =
 	/** A paragraph under the title of the section; it may carry `<code>` and `<b>`. */
 	| { type: 'text'; text: string }
 	/** A live example: the file `docs/<page>/<id>.svelte` draws it and its code is that file's. */
-	| { type: 'demo'; id: string; /** The piece of the playground that holds the full gallery of states. */ piece: string; /** The sentence under the example. */ caption?: string; /** The example draws its own screen, frame included: the box of the manual is that screen, so it shows edge to edge with no frame of its own. */ flush?: boolean; /** The height, in pixels, of the screen the example draws over, for a layer (veil, sheet, dialog) that covers its screen: the example is drawn inside that box and its code is the layer alone. */ screen?: number; }
+	| ({ type: 'demo'; id: string; /** The piece of the playground that holds the full gallery of states. */ piece: string; /** The sentence under the example. */ caption?: string } & Stage)
 	/** A screen of `ManualScreen` in a phone of its own size, in an iframe: for what depends on the height of the window, which an example drawn in the page does not have. */
 	| { type: 'device'; screen: string; /** The name of the phone for a screen reader. */ title: string; width: number; height: number; caption?: string }
+	/** One screen in several states, in a single example with a pill for each state: a state is a file as the one of an example. For the same screen in which one thing changes; its `id` is not the one of any of its states. */
+	| ({ type: 'states'; id: string; piece: string; states: State[] } & Stage)
 	| { type: 'rules'; items: string[] }
 	| { type: 'table'; head: string[]; rows: string[][] };
+
+export interface State {
+	/** The file `docs/<page>/<id>.svelte` that draws it. */
+	id: string;
+	/** What its pill says: the state, in one or two words. */
+	name: string;
+	/** The sentence that explains it, in sight while it is chosen. */
+	text: string;
+}
 
 export interface DocSection {
 	/** The address of the section: the heading carries it, and `#id` links to it. */

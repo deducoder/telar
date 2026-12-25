@@ -38,7 +38,9 @@
 			{#if block.type === 'text'}
 				<p class="text">{@html block.text}</p>
 			{:else if block.type === 'demo'}
-				<DocDemo id={block.id} demo={docs.demos[block.id]} caption={block.caption} screen={block.screen} flush={block.flush} />
+				<DocDemo id={block.id} views={[{ id: block.id, demo: docs.demos[block.id] }]} title={section.title} caption={block.caption} screen={block.screen} flush={block.flush} drawn={block.drawn} />
+			{:else if block.type === 'states'}
+				<DocDemo id={block.id} views={block.states.map((one) => ({ ...one, demo: docs.demos[one.id] }))} title={section.title} screen={block.screen} flush={block.flush} drawn={block.drawn} />
 			{:else if block.type === 'device'}
 				<!-- Only the page that shows a phone asks for its frame, which keeps its height while it comes -->
 				<figure class="phone" data-device-block={block.screen} style:min-height="{block.height}px">
