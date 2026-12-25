@@ -10,9 +10,9 @@ export interface SheetHelper {
 	root: Locator;
 	/** Waits until the sheet shows and has stopped moving: after opening it, and after anything that changes its height or its section (the sheet stays and its title changes). */
 	opened(): Promise<void>;
-	/** The button of its head that closes it, or goes back from a section. A sheet with changes then asks before closing. */
+	/** The button of its head that closes it, or goes back from a section. A sheet with changes then asks before closing. Only with the head that Telar draws: in one of yours, look for your own button in `root`. */
 	close(): Promise<void>;
-	/** The check of its head. */
+	/** The check of its head. Only with the head that Telar draws. */
 	done(): Promise<void>;
 	/** Waits until the sheet is gone from the page. */
 	closed(): Promise<void>;

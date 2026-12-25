@@ -74,3 +74,40 @@ describe('a SidePanel with zones in a window with room', () => {
 		}
 	});
 });
+
+describe('a SidePanel with zones whose window gets low or gets room again', () => {
+	const ROOM = { width: 1024, height: 700 };
+	const BODY = '.t-sidepanel-body';
+	const resize = (page: Page, height: number) => page.raw.setViewportSize({ width: 1024, height });
+	/** The line of text at the top of what scrolls. */
+	const line = (page: Page, query: string) =>
+		page.raw.evaluate((query) => {
+			const top = document.querySelector(query)!.getBoundingClientRect().top;
+			return [...document.querySelectorAll('.line')].findIndex((one) => one.getBoundingClientRect().bottom > top + 1);
+		}, query);
+
+	it('keeps the text the person was reading, there and back', async () => {
+		const page = await detail(ROOM, { lines: '60' });
+		try {
+			// Safari tells a scroll some frames after it
+			await page.raw.locator(BODY).evaluate(
+				(body) =>
+					new Promise((done) => {
+						body.addEventListener('scroll', done, { once: true });
+						body.scrollTop = 24 * 20 + 8;
+					}).then(() => undefined)
+			);
+			const before = await line(page, BODY);
+			expect(before).toBeGreaterThan(15);
+			await resize(page, 400);
+			await expect.poll(() => line(page, PANEL)).toBe(before);
+			// It stays there
+			await page.settled();
+			expect(await line(page, PANEL)).toBe(before);
+			await resize(page, 700);
+			await expect.poll(() => line(page, BODY)).toBe(before);
+		} finally {
+			await page.close();
+		}
+	});
+});

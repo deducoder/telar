@@ -618,10 +618,10 @@ describe('The README of styles lists the CSS-only pieces and points to the manua
 	});
 
 	it('names the pieces of the table that also have a component, which exists, and counts them', () => {
-		const sentence = 'Algunas también tienen componente: Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Lower zone of a sheet (`Sheet`), Field and input (`Field`), Public page header (`PubHead`), Badge (`Badge`), Meter (`Meter`), Card (`Card`), Card with actions (`Card`), Overview card (`OverviewCard`), Figures (`Figures`), Notice (`Notice`), Steps (`Steps`), Breadcrumbs (`Breadcrumbs`), Page head (`HeadPill`), Tab screen (`TabScreen`), Switch, check, radio (`Switch`), Check with its text (`Checkbox`) y Full-width row and its dots (`PageDots`). Las demás no tienen; de esas veinte, aquí van sus clases.';
+		const sentence = 'Algunas también tienen componente: Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Field and input (`Field`), Public page header (`PubHead`), Badge (`Badge`), Meter (`Meter`), Card (`Card`), Card with actions (`Card`), Overview card (`OverviewCard`), Figures (`Figures`), Notice (`Notice`), Steps (`Steps`), Breadcrumbs (`Breadcrumbs`), Page head (`HeadPill`), Tab screen (`TabScreen`), Switch, check, radio (`Switch`), Check with its text (`Checkbox`) y Full-width row and its dots (`PageDots`). Las demás no tienen; de esas veinte, aquí van sus clases.';
 		expect(pieces).toContain(sentence);
 		const named = [...sentence.matchAll(/\(`(\w+)`\)/g)].map((found) => found[1]);
-		expect(named.length).toBe(20);
+		expect(named.length).toBe(19);
 		expect(componentSources(root).map(({ name }) => name)).toEqual(expect.arrayContaining(named.map((name) => `${name}.svelte`)));
 		const rows = pieces.split('\n').filter((line) => line.startsWith('|')).map((line) => line.split('|')[1].trim());
 		for (const piece of sentence.split(': ').slice(1).join(': ').split(' (`').slice(0, -1).map((part) => part.replace(/^.*`\)(, | y )/, ''))) expect(rows, piece).toContain(piece);

@@ -20,7 +20,7 @@
 				<div class="t-group">
 					<label class="t-line"><span>Visible<small>Se muestra en la lista</small></span><input class="t-switch" type="checkbox" role="switch" checked /></label>
 				</div>
-				<div class="t-sheet-actions"><button type="button" class="t-btn t-btn--text t-btn--danger t-btn--block" aria-label="Eliminar sección">Eliminar</button></div>
+				<div style="display:flex;flex-direction:column;align-items:center;padding-top:8px"><button type="button" class="t-btn t-btn--text t-btn--danger t-btn--block" aria-label="Eliminar sección">Eliminar</button></div>
 			</div>
 		</div>
 		<div class="t-veil v2"></div>

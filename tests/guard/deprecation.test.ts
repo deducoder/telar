@@ -142,6 +142,7 @@ const WITH_A_PIECE: Record<string, string[]> = {
 	StampCard: ['t-code--card', 't-code-head', 't-code-logo', 't-stamps', 't-stamp', 't-stamp--gift'],
 	WalletButton: ['t-wallet'],
 	PubHead: ['t-pubhead'],
+	SheetDelete: ['t-sheet-delete'],
 	CardRow: ['t-cardrow', 't-cardrow--full', 't-cardrow--small', 't-card--feature'],
 	ActionSheet: ['t-actsheet']
 };

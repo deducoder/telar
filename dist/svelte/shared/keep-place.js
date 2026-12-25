@@ -48,7 +48,11 @@ export function keepPlace(content, surface = content.parentElement) {
     surface.addEventListener('scroll', remember, { passive: true });
     surface.addEventListener('focusin', remember);
     window.addEventListener('resize', cross);
+    // What is open as the page loads can be here before its styles, and which one scrolls is read wrong: its box changes when they come
+    const boxes = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(cross);
+    boxes?.observe(content);
     return () => {
+        boxes?.disconnect();
         content.removeEventListener('scroll', remember);
         surface.removeEventListener('scroll', remember);
         surface.removeEventListener('focusin', remember);

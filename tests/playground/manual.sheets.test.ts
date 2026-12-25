@@ -15,9 +15,17 @@ const said = [...blocks.flatMap((block) => (block.type === 'text' ? [block.text]
 const heads = (code: string) => (/class="t-sheet[ "]/.test(code) ? [...code.matchAll(/<div class="t-sheet-head">([\s\S]*?)\n\t<\/div>/g)].map((one) => one[1]) : []);
 
 describe('the Sheets page of the manual documents the sheet as it behaves', () => {
-	it('puts the action that ends a sheet in the check of its head, and never at the bottom', () => {
+	it('lets the product decide with zones what goes in the foot, and gives the check only to the head that Telar draws', () => {
+		expect(rules.join('\n')).toMatch(/Con <code>header<\/code> y <code>footer<\/code>, el producto decide qué acciones lleva la hoja y dónde van/);
+		expect(rows.map((row) => row[0])).toContain('En el pie');
+		expect(rows.find((row) => row[0] === 'Al final del contenido')?.[1]).toMatch(/la que debe verse siempre va en el pie/);
+		for (const one of said) expect(one).not.toMatch(/nunca quedan fijas|La acción que termina la hoja es el check de su cabecera/);
+		expect(rows.find((row) => row[0] === 'Arriba a la derecha, check')?.[1]).toMatch(/^Solo en la cabecera que dibuja Telar, hasta la v0\.16\.0/);
+		expect(rules.filter((one) => /es el check|a lo más un botón|junto al check/.test(one)).every((one) => /cabecera que dibuja Telar/.test(one))).toBe(true);
+	});
+
+	it('names the check of the heads that Telar draws in its examples, and has no action that ends a sheet as a block button by hand', () => {
 		for (const one of said) expect(one).not.toMatch(/abajo, fija|al fondo|fija abajo|botón abajo|botones abajo|acción principal flota/i);
-		expect(rows.map((row) => row[0])).toContain('Arriba a la derecha, check');
 		for (const { id, code } of examples) {
 			expect(code, id).not.toMatch(/t-btn--primary t-btn--block/);
 			// The Sheet of the actions of an element ends with none of them: nothing on the right of its head
@@ -43,13 +51,13 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		for (const one of said) expect(one).not.toMatch(/Eliminar se elige en el menú de la fila/);
 	});
 
-	it('deletes from the lower zone with a Button and a Dialog, says why when it cannot, and no longer with SheetDelete', () => {
+	it('deletes from the end of the content with a Button and a Dialog, says why when it cannot, and no longer with SheetDelete', () => {
 		const text = docs.sections.find((one) => one.id === 'delete-from-a-sheet')!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
-		for (const name of ['actions', 'Button', 'Dialog', 'disabledReason', 'formaction']) expect(text).toContain(`<code>${name}</code>`);
+		for (const name of ['Button', 'Dialog', 'disabledReason', 'formaction']) expect(text).toContain(`<code>${name}</code>`);
 		expect(text).toMatch(/se desplaza con él/);
 		expect(rows.map((row) => row[0])).toContain('Al final del contenido');
 		const code = (id: string) => examples.find((one) => one.id === id)!.code;
-		for (const id of ['delete', 'delete-disabled']) expect(code(id), id).toMatch(/\{#snippet actions\(\)\}\s*<Button [\s\S]*\{\/snippet\}/);
+		for (const id of ['delete', 'delete-disabled']) expect(code(id), id).toMatch(/<Button [\s\S]*<\/div>\s*<\/Sheet>/);
 		expect(code('delete')).toMatch(/popovertarget="([^"]+)"[\s\S]*<Dialog\s+id="\1"[\s\S]*formaction=/);
 		expect(code('delete-disabled')).toMatch(/disabled disabledReason="/);
 		for (const one of [...said, ...examples.map(({ code }) => code)]) expect(one).not.toMatch(/SheetDelete|t-sheet-delete/);
@@ -84,43 +92,50 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 	it('says a sheet of only switches has no check', () => {
 		expect(rules.join('\n')).toMatch(/Una hoja que solo tiene switches no lleva check: cada switch aplica al tocarlo y la hoja se cierra con la X/);
 	});
-	it('says how to disable the check while there is nothing to save, with its rule and an example of the real sheet', () => {
-		expect(said.join('\n')).toMatch(/con doneDisabled/);
-		expect(rules.join('\n')).toMatch(/Mientras no hay nada que guardar, el check está deshabilitado: un círculo gris/);
+	it('says how to disable the button that saves while there is nothing to save, with its rule and an example of the real sheet', () => {
+		expect(said.join('\n')).toMatch(/Mientras no hay nada que guardar, el botón está deshabilitado: ni al tocarlo ni con Enter se envía nada/);
+		expect(rules.join('\n')).toMatch(/Mientras no hay nada que guardar, el botón que guarda está deshabilitado/);
 		expect(blocks.some((block) => block.type === 'demo' && block.id === 'nothing-to-save')).toBe(true);
 		const code = examples.find((one) => one.id === 'nothing-to-save')?.code ?? '';
 		expect(code).toMatch(/components\/Sheet\/Sheet\.svelte/);
-		expect(code).toMatch(/doneDisabled=\{/);
+		expect(code).toMatch(/form="nothing-to-save" disabled=\{/);
 	});
-	it('says how to put one action in the head of a sheet with no check, with its row, its rule and an example of the real sheet', () => {
-		expect(said.join('\n')).toMatch(/con headAction/);
+	it('says how to put one action in the head of a sheet with nothing to save, with its row, its rule and an example of the real sheet', () => {
+		expect(said.join('\n')).toMatch(/En su cabecera puede ir una acción sobre lo que muestra/);
 		expect(rows.find((row) => row[0] === 'Arriba a la derecha, sin check')?.[1]).toMatch(/Una sola acción sobre lo que la hoja muestra/);
 		expect(rules.join('\n')).toMatch(/Una hoja de consulta, sin check, puede llevar a la derecha de la cabecera una sola acción sobre lo que muestra/);
 		expect(blocks.some((block) => block.type === 'demo' && block.id === 'head-action')).toBe(true);
 		const code = examples.find((one) => one.id === 'head-action')?.code ?? '';
 		expect(code).toMatch(/components\/Sheet\/Sheet\.svelte/);
-		expect(code).toMatch(/headAction=\{/);
-		expect(code).not.toMatch(/doneLabel|navigator\./);
+		expect(code).toMatch(/\{#snippet header\(\)\}[\s\S]*aria-label="Compartir"[\s\S]*aria-label="Cerrar"[\s\S]*\{\/snippet\}/);
+		expect(code).not.toMatch(/footer|navigator\./);
 	});
 
 	it('shows a sheet that saves a photo, saving and rejected by the server, and says how it sends without JavaScript', () => {
-		const sheet = docs.sections.find((section) => section.id === 'sheet')!.blocks;
+		const sheet = docs.sections.find((section) => section.id === 'task')!.blocks;
 		const ids = sheet.flatMap((block) => (block.type === 'demo' ? [block.id] : []));
 		expect(ids).toEqual(expect.arrayContaining(['save-photo', 'save-photo-busy', 'save-photo-rejected']));
 		const text = sheet.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
 		expect(text).toMatch(/formulario nativo completo/);
 		expect(text).toMatch(/en un solo envío, también sin JavaScript/);
-		expect(text).toMatch(/mejora ese mismo envío con onsubmit/);
-		expect(text).toMatch(/la hoja o la sección se queda abierta, el error va bajo su campo, el foco vuelve a él y el check responde otra vez/);
+		expect(text).toMatch(/mejora ese mismo envío con <code>onsubmit<\/code>/);
+		expect(text).toMatch(/la hoja se queda abierta, el error va bajo su campo y el producto regresa el foco a él\. El botón responde otra vez/);
 		const code = (id: string) => examples.find((one) => one.id === id)!.code;
 		for (const id of ['save-photo', 'save-photo-busy', 'save-photo-rejected']) {
-			expect(code(id), id).toMatch(/formaction="[^"]+"\s+formmethod="post"/);
+			expect(code(id), id).toMatch(/action="[^"]+" method="post" enctype="multipart\/form-data"/);
 			expect(code(id), id).toMatch(/<Upload[\s\S]*name="foto"/);
 		}
 		expect(code('save-photo')).toMatch(/new FormData\(event\.currentTarget/);
 		expect(code('save-photo-busy')).toMatch(/\sbusy\s/);
-		expect(code('save-photo-rejected')).toMatch(/aria-invalid=\{error \? 'true'/);
-		expect(code('save-photo-rejected')).toMatch(/t-help t-help--error/);
+		expect(code('save-photo-rejected')).toMatch(/aria-invalid="true"\]'\)\?\.focus/);
+		expect(code('save-photo-rejected')).toMatch(/error=\{error/);
+	});
+
+	it('builds a task, a list of actions and a detail with the three zones, and with nothing of what leaves in v0.16.0', () => {
+		const zoned = ['sheet-task', 'sheet-actions', 'nothing-to-save', 'head-action', 'save-photo', 'save-photo-busy', 'save-photo-rejected'];
+		const written = examples.filter(({ id }) => zoned.includes(id));
+		expect(written.map(({ id }) => id).sort()).toEqual([...zoned].sort());
+		for (const { id, code } of written) expect(code, id).not.toMatch(/doneLabel|doneDisabled|headAction|\sdirty|discard|subtitle=/);
 	});
 
 	it('says that the page behind an open layer stays still and is where it was once it closes', () => {
