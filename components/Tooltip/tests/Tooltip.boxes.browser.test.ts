@@ -24,6 +24,7 @@ describe('a tooltip inside what scrolls', () => {
 	it.each([
 		{ name: 'the head of a short dialog', props: { box: 'head' }, layer: '.t-dialog', width: 640, height: 320 },
 		{ name: 'the foot of a short dialog', props: { box: 'foot' }, layer: '.t-dialog', width: 640, height: 320 },
+		{ name: 'the content of a panel', props: { box: 'panel' }, layer: '.t-sidepanel', width: 1440, height: 900 },
 		{ name: 'the start of a box', props: { center: '1' }, layer: '#zone', width: 1024, height: 900 }
 	])('is whole in $name, centered 8 over its button', async ({ props, layer, width, height }) => {
 		const page = await openFixture('MenuBoxFixture', { width, height, props });

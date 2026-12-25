@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture, type FixturePage } from '../../../tests/browser/harness';
+import { closeHarness, openFixture, still, type FixturePage } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
 
@@ -15,9 +15,10 @@ type Piece = (typeof pieces)[number];
 
 const frames = (page: FixturePage) => page.raw.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 
-async function opened(one: Piece, props: Record<string, string>, height = 900) {
-	const page = await openFixture('MenuBoxFixture', { width: 1024, height, props: { ...props, ...one.props } });
+async function opened(one: Piece, props: Record<string, string>, { width = 1024, height = 900, layer = '' } = {}) {
+	const page = await openFixture('MenuBoxFixture', { width, height, props: { ...props, ...one.props } });
 	await page.raw.waitForSelector(one.opener);
+	if (layer) await still(page.raw, layer);
 	// The keyboard shows a tooltip and its focus keeps it: a pointer that its button leaves would hide it
 	if (one.piece === 'Tooltip') {
 		await page.raw.keyboard.press('Shift');
@@ -100,12 +101,12 @@ describe.each(pieces)('$piece in a box that does cut it', (one) => {
 		}
 	});
 
-	it('closes when what opens it goes behind a box that clips it, with another that scrolls inside', async () => {
+	it('closes when what opens it goes behind a box that clips it', async () => {
 		const page = await opened(one, { center: '1', css: 'height:200px;overflow:hidden', after: '900' });
 		try {
 			expect((await seen(page, one)).open).toBe(true);
 			// A product that slides what it holds, without a scroll of a person
-			await zone(page, 'zone.scrollTop = 300');
+			await zone(page, 'zone.scrollTop = 120');
 			await closed(page, one);
 		} finally {
 			await page.close();
@@ -123,12 +124,28 @@ describe.each(pieces)('$piece in a page or a box that is bigger or smaller', (on
 		{ name: 'a box that is scaled', props: { css: 'height:100px;width:300px;transform:scale(1.4);transform-origin:0 0' }, by: 1 }
 	])('is whole, 8 from what opens it: $name', async ({ props, by }) => {
 		// Room for a calendar half as big again
-		const page = await opened(one, props as Record<string, string>, 1200);
+		const page = await opened(one, props as Record<string, string>, { height: 1200 });
 		try {
 			const { open, whole, gap, scale } = await seen(page, one);
 			expect([open, whole]).toEqual([true, true]);
 			expect(scale).toBeCloseTo(by, 1);
 			expect(gap).toBeCloseTo(8 * by, 0);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe.each(pieces)('$piece on a computer', (one) => {
+	it.each([
+		{ box: 'panel', layer: '.t-sidepanel' },
+		{ box: 'sheet', layer: '.t-sheet' }
+	])('is whole in the content of a $box, 8 from what opens it', async ({ box, layer }) => {
+		const page = await opened(one, { box }, { width: 1440, layer });
+		try {
+			const { open, whole, gap } = await seen(page, one);
+			expect([open, whole]).toEqual([true, true]);
+			expect(gap).toBeCloseTo(8, 0);
 		} finally {
 			await page.close();
 		}

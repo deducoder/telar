@@ -57,7 +57,12 @@ describe('a menu inside what scrolls', () => {
 		}
 	});
 
-	it.each([boxes[0], boxes[3]])('is 8 under its button, at its right edge, in $name', async ({ props, layer, width, height }) => {
+	// The last one is as near the left margin of the screen as its button allows
+	it.each([
+		{ ...boxes[0], margin: false },
+		{ ...boxes[3], name: 'a box of the product, at its right', props: { ...boxes[3].props, side: 'right' }, margin: false },
+		{ ...boxes[3], name: 'a box of the product, at its left', margin: true }
+	])('is 8 under its button, at its right edge or at the margin of the screen, in $name', async ({ props, layer, width, height, margin }) => {
 		const page = await openFixture('MenuBoxFixture', { width, height, props });
 		try {
 			await page.raw.waitForSelector(TRIGGER);
@@ -65,7 +70,8 @@ describe('a menu inside what scrolls', () => {
 			await open(page);
 			const { under, right, menu } = await between(page);
 			expect(under).toBeCloseTo(8, 0);
-			if (menu.left > 16) expect(right).toBeCloseTo(0, 0);
+			if (margin) expect(menu.left).toBeCloseTo(16, 0);
+			else expect(right).toBeCloseTo(0, 0);
 		} finally {
 			await page.close();
 		}
