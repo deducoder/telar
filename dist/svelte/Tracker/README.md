@@ -1,20 +1,32 @@
 # Tracker
 
-Pastilla para seguir desde otra pantalla un proceso en curso, o varios. Deprecado: usa `Steps`; se quita en v0.16.0.
+Pastilla para seguir desde otra pantalla un proceso en curso, o varios. Deprecado: usa `Steps`; se quita en v0.16.0. Mientras tanto funciona igual.
+
+## Import
+
+```js
+import Tracker from "telar/components/Tracker.svelte";
+```
+
+## Use
+
+Textos del producto: `label`, `status`, `code` opcional, `steps`, `step` y `stepsLabel`.
+
+Toda la pastilla es el toque y no lleva botones adentro. Va en su propia zona sobre el borde de abajo; con una barra de resumen se pone en su `above` con `inline`, a 8 arriba de ella. El contenido reserva las alturas de la zona más 24. Sale cuando el proceso termina, y no aparece sobre la pantalla del proceso ni bajo una hoja: eso lo decide el producto.
 
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `href` | `string` | obligatorio | |
-| `label` | `string` | obligatorio | |
-| `status` | `string` | obligatorio | |
+| `href` | `string` | obligatorio | a donde lleva: la pantalla del proceso, o el historial si hay varios |
+| `label` | `string` | obligatorio | el nombre accesible de toda la pastilla |
+| `status` | `string` | obligatorio | el estado en palabras |
 | `code` | `string` | | |
-| `steps` | `string[]` | obligatorio | |
-| `step` | `number` | obligatorio | |
-| `stepsLabel` | `string` | obligatorio | |
-| `ready` | `boolean` | `false` | |
-| `many` | `{ title: string; detail: string }` | | |
+| `steps` | `string[]` | obligatorio | las etiquetas, en orden |
+| `step` | `number` | obligatorio | el índice donde va |
+| `stepsLabel` | `string` | obligatorio | lo que oye el lector, como "Paso 2 de 4: En proceso" |
+| `ready` | `boolean` | `false` | con `ready` solo cambia el texto de `status`: mismo color, sin icono |
+| `many` | `{ title: string; detail: string }` | | con `many` (`title` y `detail`, como "2 en curso" y "1 listo · 1 en proceso") dice cuántos van en curso con un conteo debajo, y `href` abre el historial |
 | `inline` | `boolean` | `false` | |
 | `hold` | `'menu' \| 'none'` | | |
 

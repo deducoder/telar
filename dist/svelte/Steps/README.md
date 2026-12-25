@@ -2,6 +2,26 @@
 
 Los pasos de un proceso que avanza solo, cada uno con el símbolo y el tono de su estado.
 
+## Import
+
+```js
+import Steps from "telar/components/Steps.svelte";
+```
+
+## Use
+
+Textos del producto: en cada uno de los `steps`, `name` y, si hace falta, `detail`, como una fecha; y si el lugar no tiene un título que lo diga, `label`.
+
+El producto elige el `status` de cada paso, de los mismos ocho de `Badge`, y Telar pone el símbolo y el tono. Mientras falte un paso, los cumplidos van en azul; el verde dice que el proceso terminó, y Telar lo pone solo cuando todos están en `done`. Un paso que no aplica no se manda: con `disabled` el proceso no llega a verde.
+
+Un paso en `failed`, `attention` o `paused` detiene el proceso: solo ese conserva su color y los demás van en gris, los que faltan con el símbolo de pausa. El rojo es solo de lo que falló. Un aviso que nada más informa no detiene: el paso sigue en `running` y el aviso va en su `detail`.
+
+`layout` lo dibuja en `vertical`, con el detalle de cada paso, o en `horizontal`: una barra con los nombres abajo, para nombres cortos, donde solo el paso que detuvo el proceso lleva símbolo. Ahí un solo paso se dibuja en vertical. En `compact`, para una pantalla que no es la del proceso, es una caja con la barra y su propia línea de texto: el paso actual, qué lo detuvo y cuántos son. Esa línea es solo para la vista: un lector de pantalla oye la lista de pasos, con el actual, una sola vez.
+
+La pieza mide lo mismo de alto en todos sus pasos, para que nada se mueva al avanzar: aparta el lugar de una línea de detalle y el del nombre más largo. Un `detail` de dos líneas sí la hace crecer.
+
+El arco del paso en curso gira mientras el paso avanza. Cuando un paso cambia a la vista, su símbolo sale y luego entra el nuevo, y la línea se llena hacia el siguiente; cuando se cumple el último, el verde recorre los pasos en orden. Al abrir la página, la pieza ya está en su lugar.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |

@@ -137,6 +137,29 @@ describe('what the README of each component says', () => {
 		expect(row('TimeLeft', 'announce')).toContain('otra función de los minutos que arma la frase que oyen los lectores de pantalla (por omisión, `label`)');
 		expect(row('TimeLeft', 'announce')).not.toContain('obligatorio');
 	});
+
+	it('Toast: it only confirms, in 4 s, and has no action', () => {
+		expect(said('Toast')).toMatch(/4 s, siempre/);
+		expect(said('Toast')).toMatch(/no lleva acción/);
+		expect(said('Toast')).not.toMatch(/undoLabel|onundo|6 s/);
+	});
+
+	it('Toast: its gestures of the phone, hold, drag up, dismiss and reduced motion', () => {
+		const toast = said('Toast');
+		expect(toast).toMatch(/mantener presionado/i);
+		expect(toast).toMatch(/is-held/);
+		expect(toast).toMatch(/2 s/);
+		expect(toast).toMatch(/8 px/);
+		expect(toast).toMatch(/un tercio/);
+		expect(toast).toMatch(/32 px/);
+		expect(toast).toMatch(/0\.5 px\/ms/);
+		expect(toast).toMatch(/--spring/);
+		expect(toast).toMatch(/--motion-exit/);
+		expect(toast).toMatch(/sube 8 más y se desvanece acelerando, en `--motion-base` con `--ease-in`/);
+		expect(toast).toMatch(/no se encoge, ni su texto: solo se aclara/);
+		expect(toast).toMatch(/Quitarlo con el gesto llama a `ondismiss`/);
+		expect(toast).toMatch(/movimiento reducido/i);
+	});
 });
 
 describe('the form of the README of a component', () => {

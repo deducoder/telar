@@ -225,29 +225,6 @@ describe('README says how to import each component and which texts the product p
 		for (const name of classes) expect(pieces, name).toContain(name);
 	});
 
-	it('explains a Toast that only confirms in 4 s', () => {
-		expect(entry('Toast')).toMatch(/4 s, siempre/);
-		expect(entry('Toast')).toMatch(/no lleva acción/);
-		expect(entry('Toast')).not.toMatch(/undoLabel|onundo|6 s/);
-	});
-
-	it('explains the Toast gestures of the phone: hold, drag up, dismiss and reduced motion', () => {
-		const toast = entry('Toast');
-		expect(toast).toMatch(/mantener presionado/i);
-		expect(toast).toMatch(/is-held/);
-		expect(toast).toMatch(/2 s/);
-		expect(toast).toMatch(/8 px/);
-		expect(toast).toMatch(/un tercio/);
-		expect(toast).toMatch(/32 px/);
-		expect(toast).toMatch(/0\.5 px\/ms/);
-		expect(toast).toMatch(/--spring/);
-		expect(toast).toMatch(/--motion-exit/);
-		expect(toast).toMatch(/sube 8 más y se desvanece acelerando, en `--motion-base` con `--ease-in`/);
-		expect(toast).toMatch(/no se encoge, ni su texto: solo se aclara/);
-		expect(toast).toMatch(/Quitarlo con el gesto llama a `ondismiss`/);
-		expect(toast).toMatch(/movimiento reducido/i);
-	});
-
 	it('says the components need Svelte 5', () => {
 		expect(readme).toMatch(/Svelte 5/);
 	});
