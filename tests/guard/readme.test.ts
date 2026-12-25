@@ -189,8 +189,10 @@ describe('Each README names only what the repository has', () => {
 		const dir = scratchDir('readmes');
 		try {
 			mkdirSync(join(dir, 'check'));
+			// What a product installs is not of the repository
+			mkdirSync(join(dir, 'node_modules'));
 			writeFileSync(join(dir, 'check/README.md'), '## One heading\n');
-			writeFileSync(join(dir, 'README.md'), '[a](check/README.md#one-heading) [b](check/README.md#other) [c](gone.md) [d](https://github.com/deducoder/telar/blob/develop/gone.md) [e](https://example.com/gone.md)\n`check/README.md` `check/gone.js` `check/<Nombre>.js` `telar/check/gone.js` `npm test`\n');
+			writeFileSync(join(dir, 'README.md'), '`node_modules/telar/gone.js` [a](check/README.md#one-heading) [b](check/README.md#other) [c](gone.md) [d](https://github.com/deducoder/telar/blob/develop/gone.md) [e](https://example.com/gone.md)\n`check/README.md` `check/gone.js` `check/<Nombre>.js` `telar/check/gone.js` `npm test`\n');
 			expect(brokenLinks(dir, ['README.md'])).toEqual(['README.md: check/README.md#other', 'README.md: gone.md', 'README.md: https://github.com/deducoder/telar/blob/develop/gone.md']);
 			expect(missingPaths(dir, ['README.md'])).toEqual(['README.md: check/gone.js']);
 		} finally {
