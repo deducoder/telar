@@ -16,7 +16,7 @@ import Tooltip from "telar/components/Tooltip.svelte";
 
 Texto del producto: `label`.
 
-Sale arriba y centrado; se alinea sola si se sale de la pantalla.
+Sale arriba y centrado; se alinea sola si se sale de la pantalla. Dentro de algo que se desplaza o que la cortaría, se dibuja encima de esa caja, en el mismo lugar, y se ve entera; al desplazar sigue a su botón y se va cuando el botón deja de verse. En un navegador sin capa superior (`popover`) se queda dentro de su caja.
 
 ## Props
 
@@ -34,6 +34,7 @@ Sale arriba y centrado; se alinea sola si se sale de la pantalla.
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/top-layer`: dice qué cajas la cortan y la dibuja encima de ellas
 
 ## Tests
 
@@ -41,3 +42,4 @@ Sale arriba y centrado; se alinea sola si se sale de la pantalla.
 |---|---|
 | `tests/Tooltip.svelte.test.ts` | cuándo aparece y se va, con puntero, teclado y dedo, y que llame también los manejadores del producto (jsdom) |
 | `tests/Tooltip.browser.test.ts` | los tiempos de espera en el navegador |
+| `tests/Tooltip.boxes.browser.test.ts` | que se vea entera dentro de lo que se desplaza, y que siga a su botón |

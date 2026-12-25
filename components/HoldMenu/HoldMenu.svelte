@@ -5,6 +5,7 @@
 	import { copyText as copyToClipboard } from '../shared/clipboard';
 	import { opensUp } from '../shared/floor';
 	import { moveInMenu } from '../shared/menu';
+	import { raise, settle } from '../shared/top-layer';
 	import Toast from '../Toast/Toast.svelte';
 	import { HOLD, SLOP, copyText, leavesApp } from './hold-menu';
 
@@ -38,6 +39,10 @@
 	let up = $state(false);
 	// Over every layer that is open: a dialog or a sheet, and one opened from another, sits a tier above the one it came from
 	let tier = $state<number | undefined>();
+	// A link inside what is in the top layer of the browser, as an option of a menu over its box: only from that layer is this menu over it,
+	// and what catches a touch goes there first, to be under the menu
+	let catcher = $state<HTMLElement>();
+	let raised = $state(false);
 
 	// The finger on a link that leaves the app, until it is held long enough, moves away or lifts
 	let held: { x: number; y: number; timer: ReturnType<typeof setTimeout> } | null = null;
@@ -60,6 +65,14 @@
 		const tiers = Array.from(document.querySelectorAll('[aria-modal="true"]'), (layer) => Number.parseInt(getComputedStyle(layer).zIndex, 10)).filter((one) => !Number.isNaN(one));
 		tier = tiers.length ? Math.max(...tiers) + 1 : undefined;
 		target.classList.add('is-active');
+		raised = !!panel!.showPopover && !!target.closest(':popover-open');
+		if (raised) {
+			flushSync();
+			raise(catcher!);
+			// Up again, so it is the last one there
+			settle(panel!.parentElement!);
+			raise(panel!.parentElement!);
+		} else settle(panel!.parentElement!);
 		// Placed while it is still closed, so it arrives from its own side of the piece
 		placeClosed(panel!.parentElement!, () => {
 			place(target);
@@ -89,6 +102,7 @@
 	function close() {
 		link?.classList.remove('is-active');
 		link = null;
+		raised = false;
 		outside = false;
 	}
 
@@ -190,11 +204,12 @@
 
 <!-- Over every layer that is open, the toast of the copied link too -->
 <div style="display:contents" style:--z-dialog={tier}>
-{#if link}
+{#if link || raised}
 	<!-- A touch outside the menu lands here: it closes the menu and nothing under it hears it, nor takes the focus from the menu. The click of the finger that held the
 	     link and lifts over it is not one: only a touch that also starts here closes -->
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div
+		bind:this={catcher}
 		class="t-holdmenu-catch"
 		onpointerdown={(event) => {
 			event.preventDefault();

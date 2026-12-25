@@ -264,6 +264,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: la pieza ponía los suyos en lugar de los del producto, que nunca se llamaban: `onpointerenter`, `onpointerleave`, `onpointerdown`, `onpointerup`, `onpointercancel`, `onfocus` y `onblur`.
   - Después: corren los dos, primero el de la pieza y luego el del producto, y la ayuda se muestra y se oculta como antes.
   - Revisa: un manejador de esos que ya le pasabas a `Tooltip` y no hacía nada; ahora corre.
+- `Menu` y `Tooltip` se ven enteros dentro de algo que se desplaza o que los cortaba, como el contenido de un `SidePanel` o la cabecera de un `Dialog`.
+  - Antes: se cortaban en la orilla de esa caja, y a veces la hacían crecer o desplazarse.
+  - Después: se dibujan encima de ella, junto a su botón, con `popover="manual"`. Al desplazar siguen a su botón y se cierran cuando deja de verse. Donde ya se veían enteros quedan en el mismo lugar. Un menú más alto que la ventana deja 16 arriba y abajo y se desplaza por dentro, también al girar el teléfono con el menú abierto.
+  - Revisa: un `overflow` o un `z-index` que hayas puesto para que un menú o una ayuda no se cortara; ya no hace falta. Una prueba tuya que los busque por su posición dentro de la caja puede cambiar.
 - `LazyImage` corre su `onload` y su `onerror` junto con los del producto.
   - Antes: un `onload` o un `onerror` del producto reemplazaba el de la pieza, y la imagen no salía de su estado de carga o no mostraba que falló.
   - Después: corren los dos, primero el de la pieza y luego el del producto.
