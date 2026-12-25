@@ -1,6 +1,6 @@
 import { flushSync, tick } from 'svelte';
 import { around, floor, opensUp } from './floor';
-import { boxesOf, outOf, raise, settle, wholeIn } from './top-layer';
+import { boxesOf, clips, outOf, raise, settle, wholeIn } from './top-layer';
 // The margin of the screen a panel never crosses, and how far it sits from what opens it
 export const EDGE = 16;
 export const GAP = 8;
@@ -20,8 +20,8 @@ export function placeClosed(wrap, place) {
 /** Whether a box between a piece and the page would cut its panel or move with it: one that scrolls or clips, or a layer. */
 function boxed(piece) {
     for (let one = piece.parentElement; one && one !== document.body && one !== document.documentElement; one = one.parentElement) {
-        const { overflowX, overflowY, position } = getComputedStyle(one);
-        if (position === 'fixed' || overflowX !== 'visible' || overflowY !== 'visible')
+        const style = getComputedStyle(one);
+        if (style.position === 'fixed' || style.overflowX !== 'visible' || style.overflowY !== 'visible' || clips(style))
             return true;
     }
     return false;

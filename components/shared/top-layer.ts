@@ -12,20 +12,42 @@ type Sides = Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom'>;
 // Two places that are the same one can differ in less than this: the browser rounds them its own way
 const SAME = 0.5;
 
-/** The boxes between a piece and the page that scroll or clip, as the one they leave together. Nothing over a layer fixed to the window cuts it. */
+/** What has no box to clip with: `overflow`, `contain` and a transform do nothing on it. */
+const boxless = (display: string) => /^(inline|contents)$|^table-(row|column|header-group|footer-group)/.test(display);
+
+/** Whether it draws nothing out of its box, without an `overflow`. */
+export const clips = (style: CSSStyleDeclaration) => /paint|strict|content/.test(style.contain);
+
+/** Whether an element holds what is `fixed` inside it, as the window does. */
+function holdsFixed(style: CSSStyleDeclaration): boolean {
+	const moved = [style.transform, style.translate, style.rotate, style.scale, style.perspective, style.filter, style.backdropFilter].some((one) => one && one !== 'none');
+	return moved || /paint|layout|strict|content/.test(style.contain) || /transform|translate|rotate|scale|perspective|filter/.test(style.willChange);
+}
+
+/**
+ * The boxes between a piece and the page that scroll or clip, as the one they leave together. Only those that do cut it: an absolute or
+ * fixed piece goes out of every box that is not over the one it is placed from.
+ */
 export function boxesOf(piece: Element): Boxes {
 	const seen: Boxes = { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity, scrolls: false };
+	let { position: placed } = getComputedStyle(piece);
 	for (let one = piece.parentElement; one && one !== document.body && one !== document.documentElement; one = one.parentElement) {
-		const { overflowX, overflowY, position } = getComputedStyle(one);
-		if (overflowX !== 'visible' || overflowY !== 'visible') {
-			const { left, top } = one.getBoundingClientRect();
-			const [x, y] = [left + one.clientLeft, top + one.clientTop];
-			if (overflowX !== 'visible') [seen.left, seen.right] = [Math.max(seen.left, x), Math.min(seen.right, x + one.clientWidth)];
-			if (overflowY !== 'visible') [seen.top, seen.bottom] = [Math.max(seen.top, y), Math.min(seen.bottom, y + one.clientHeight)];
-			const moves = (overflow: string, whole: number, box: number) => /auto|scroll/.test(overflow) && whole > box;
-			seen.scrolls ||= moves(overflowX, one.scrollWidth, one.clientWidth) || moves(overflowY, one.scrollHeight, one.clientHeight);
-		}
-		if (position === 'fixed') break;
+		const style = getComputedStyle(one);
+		const { display, overflowX, overflowY, position } = style;
+		if (display === 'contents') continue;
+		const box = !boxless(display);
+		if ((placed === 'fixed' || (placed === 'absolute' && position === 'static')) && !(box && holdsFixed(style))) continue;
+		placed = position;
+		if (!box) continue;
+		const paint = clips(style);
+		const [x, y] = [paint || overflowX !== 'visible', paint || overflowY !== 'visible'];
+		if (!x && !y) continue;
+		const { left, top } = one.getBoundingClientRect();
+		const [start, over] = [left + one.clientLeft, top + one.clientTop];
+		if (x) [seen.left, seen.right] = [Math.max(seen.left, start), Math.min(seen.right, start + one.clientWidth)];
+		if (y) [seen.top, seen.bottom] = [Math.max(seen.top, over), Math.min(seen.bottom, over + one.clientHeight)];
+		const moves = (overflow: string, whole: number, size: number) => /auto|scroll/.test(overflow) && whole > size;
+		seen.scrolls ||= moves(overflowX, one.scrollWidth, one.clientWidth) || moves(overflowY, one.scrollHeight, one.clientHeight);
 	}
 	return seen;
 }

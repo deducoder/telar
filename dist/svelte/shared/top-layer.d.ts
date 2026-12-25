@@ -7,7 +7,12 @@ export interface Boxes {
     scrolls: boolean;
 }
 type Sides = Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom'>;
-/** The boxes between a piece and the page that scroll or clip, as the one they leave together. Nothing over a layer fixed to the window cuts it. */
+/** Whether it draws nothing out of its box, without an `overflow`. */
+export declare const clips: (style: CSSStyleDeclaration) => boolean;
+/**
+ * The boxes between a piece and the page that scroll or clip, as the one they leave together. Only those that do cut it: an absolute or
+ * fixed piece goes out of every box that is not over the one it is placed from.
+ */
 export declare function boxesOf(piece: Element): Boxes;
 /** Whether a panel at `place` is whole inside its boxes. */
 export declare const wholeIn: (place: Sides, seen: Sides) => boolean;
