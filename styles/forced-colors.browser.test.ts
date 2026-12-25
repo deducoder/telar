@@ -67,7 +67,7 @@ describe.skipIf(currentEngine() === 'webkit')('with forced colors', () => {
 
 			it('shows the shape of every piece drawn with a background or a shadow', async () => {
 				const lost: string[] = [];
-				for (const id of ['switch-off', 'switch-on', 'switch-off-disabled', 'meter-empty', 'pill', 'badge', 'iconbtn', 'day', 'seg', 'tile', 'choice', 'stepper', 'stepper-field', 'code', 'card', 'row', 'row-link', 'group', 'notice', 'toast', 'skel', 'photo-empty', 'upload', 'codeblock', 'sidenav', 'sidepanel', 'sheet', 'dialog', 'menu', 'stamp', 'swatch']) {
+				for (const id of ['switch-off', 'switch-on', 'switch-off-disabled', 'meter-empty', 'pill', 'badge', 'iconbtn', 'day', 'seg', 'tile', 'choice', 'stepper', 'stepper-field', 'code', 'card', 'row', 'row-link', 'group', 'notice', 'toast', 'skel', 'photo-empty', 'upload', 'codeblock', 'sidenav', 'sidepanel', 'sheet', 'dialog', 'menu', 'stamp', 'swatch', 'notice-button', 'li-card', 'crop-view', 'steps-box', 'page-step', 'code-compact', 'code-card', 'opens', 'wrow', 'actsheet', 'headpill', 'header', 'tip', 'foot', 'tabbar-badge', 'thumb-empty', 'card-plate', 'sidenav-collapsed', 'week-day', 'week-ev', 'search', 'tocrow']) {
 					const { image, at } = await seen(page, id, 1);
 					const middle = Math.floor(image.height / 2);
 					// The three pixels at each side: the one out of the box and the first two in it
@@ -84,7 +84,9 @@ describe.skipIf(currentEngine() === 'webkit')('with forced colors', () => {
 					['check-off', 'check-on'], ['check-off', 'check-some'], ['check-on', 'check-some'], ['check-off', 'check-wrong'], ['check-on', 'check-on-disabled'], ['radio-on', 'radio-on-disabled'],
 					['meter-empty', 'meter-half'], ['meter-half', 'meter-full'], ['steps-done', 'steps-next'], ['steps-done', 'steps-stop'], ['step-done', 'step-next'], ['segs-one', 'segs-none'],
 					['day', 'day-on'], ['tile', 'tile-on'], ['choice', 'choice-on'], ['input', 'input-wrong'], ['stepper', 'stepper-wrong'], ['card-fixed', 'card-current'],
-					['nav', 'nav-on'], ['option', 'option-on'], ['stamp', 'stamp-on'], ['cal-day', 'cal-on'], ['cal-day', 'cal-today'], ['swatch', 'swatch-on']
+					['nav', 'nav-on'], ['option', 'option-on'], ['stamp', 'stamp-on'], ['cal-day', 'cal-on'], ['cal-day', 'cal-today'], ['swatch', 'swatch-on'],
+					['code-one', 'code-one-is-ok'], ['code-one-is-ok', 'code-one-is-error'], ['stepper-one', 'stepper-one-is-ok'], ['stepper-one-is-ok', 'stepper-one-is-error'], ['input-one', 'input-one-is-ok'], ['input-one-is-ok', 'input-one-is-error'],
+					['vstep-done', 'vstep-next'], ['opens', 'opens-on'], ['progress-empty', 'progress-half'], ['wrow', 'wrow-on'], ['toc', 'toc-on'], ['week-day-off', 'week-day']
 				]) {
 					const around = one === 'swatch' ? 6 : 0;
 					if (apart(await seen(page, one, around), await seen(page, other, around)) < 30) same.push(`${one} and ${other}`);
@@ -94,7 +96,7 @@ describe.skipIf(currentEngine() === 'webkit')('with forced colors', () => {
 
 			it('fills what is chosen with the highlight of the system and leaves its text readable on it', async () => {
 				const [on, onText] = [await painted(page, 'HighlightText'), await system(page, 'HighlightText')];
-				for (const id of ['pill-on', 'day-on', 'seg-button-on', 'nav-on', 'option-on', 'cal-on', 'tab-on', 'page-on', 'code-tab-on', 'palette-on']) {
+				for (const id of ['pill-on', 'day-on', 'seg-button-on', 'nav-on', 'option-on', 'cal-on', 'tab-on', 'page-on', 'code-tab-on', 'palette-on', 'header-on', 'week-today']) {
 					const { share } = await seen(page, id);
 					expect(share(highlight), id).toBeGreaterThan(0.35);
 					expect(share(on), id).toBeGreaterThan(0.005);
@@ -121,10 +123,12 @@ describe.skipIf(currentEngine() === 'webkit')('with forced colors', () => {
 
 			it('draws what is off with the gray of the system', async () => {
 				for (const id of ['switch-off-disabled', 'switch-on-disabled', 'check-on-disabled', 'radio-on-disabled', 'pill-disabled']) expect((await seen(page, id)).share(gray), id).toBeGreaterThan(0.03);
+				// Only the thin strokes of a text
+				for (const id of ['line-off', 'dl-row-off']) expect((await seen(page, id)).share(gray), id).toBeGreaterThan(0.001);
 			});
 
 			it('shows where the focus is', async () => {
-				for (const [id, target] of [['input', 'input'], ['stepper-field', 'stepper-field input'], ['link', 'link'], ['row-link', 'row-link'], ['line-check', 'line-check input'], ['dl-row', 'dl-row'], ['switch-on', 'switch-on'], ['pill-on', 'pill-on']]) {
+				for (const [id, target] of [['input', 'input'], ['stepper-field', 'stepper-field input'], ['link', 'link'], ['row-link', 'row-link'], ['line-check', 'line-check input'], ['dl-row', 'dl-row'], ['switch-on', 'switch-on'], ['pill-on', 'pill-on'], ['row-open', 'row-open button']]) {
 					await page.raw.evaluate(() => (document.activeElement as HTMLElement).blur());
 					const rest = await seen(page, id, 4);
 					// The keyboard was the last to act, so the focus is one that shows
@@ -136,7 +140,7 @@ describe.skipIf(currentEngine() === 'webkit')('with forced colors', () => {
 			});
 
 			it('parts the lines of a list', async () => {
-				for (const id of ['line', 'dl-row']) {
+				for (const id of ['line', 'dl-row', 'srow', 'dl-pair', 'meters']) {
 					const { image, at } = await seen(page, id);
 					expect(near(at(Math.floor(image.width / 2), 0), canvas), id).toBe(false);
 				}
@@ -147,6 +151,51 @@ describe.skipIf(currentEngine() === 'webkit')('with forced colors', () => {
 				const mark = await page.raw.locator('#option mark').evaluate((el) => getComputedStyle(el).color);
 				expect(mark).toBe(await system(page, 'ButtonText'));
 				expect((await seen(page, 'swatch')).share([184, 38, 31])).toBeGreaterThan(0.6);
+			});
+
+			it('leaves the dashed line of what was removed from a list of cards', async () => {
+				const { image, at } = await seen(page, 'li-removed');
+				const line = Array.from({ length: image.width - 80 }, (_, x) => !near(at(x + 40, 0), canvas));
+				expect(line).toContain(true);
+				expect(line).toContain(false);
+			});
+
+			it('leaves the dot that parts the status from the rest of a subtitle', async () => {
+				await page.raw.addStyleTag({ content: ':is(#sheet-sub,#card-sub)>:not(.t-sheet-sub-sep,.t-card-sub-sep){visibility:hidden}' });
+				for (const id of ['sheet-sub', 'card-sub']) expect((await seen(page, id)).share(canvas), id).toBeLessThan(1);
+			});
+
+			it('gives an edge to the name a status with no text shows under the pointer', async () => {
+				await page.raw.locator('#badge-compact').hover();
+				await page.settled();
+				const { image, at } = await seen(page, 'badge-compact', 8);
+				// The name ends 4 above the status
+				expect(near(at(Math.floor(image.width / 2), 3), canvas)).toBe(false);
+			});
+
+			it('shows the frame of the scanner before there is an image of the camera', async () => {
+				const { image, at } = await seen(page, 'scanner-vf');
+				const middle = at(Math.floor(image.width / 2), Math.floor(image.height / 2));
+				let frame = 0;
+				for (let y = 0; y < image.height; y++) for (let x = 0; x < image.width; x++) if (at(x, y).every((part, i) => Math.abs(part - middle[i]) > 120)) frame++;
+				expect(frame).toBeGreaterThan(200);
+			});
+
+			it('draws the small marks: the handle of a sheet, the dots of a row of cards, the current box of a code, the current section, the hour it is and the circle of a crop', async () => {
+				for (const id of ['grab', 'actsheet-grab', 'dot']) expect((await seen(page, id)).share(text), id).toBeGreaterThan(0.5);
+				expect((await seen(page, 'dot-other')).share(gray)).toBeGreaterThan(0.2);
+				for (const id of ['code-on', 'week-now']) expect((await seen(page, id)).share(highlight), id).toBeGreaterThan(0.05);
+				const toc = await seen(page, 'toc-on');
+				expect(near(toc.at(3, Math.floor(toc.image.height / 2)), highlight)).toBe(true);
+				const ring = await seen(page, 'crop-ring', 2);
+				expect(near(ring.at(1, Math.floor(ring.image.height / 2)), text)).toBe(true);
+			});
+
+			it('leaves only the line of a group in a folded navigation, without the name that does not fit', async () => {
+				const { image, share } = await seen(page, 'nav-group');
+				const drawn = (1 - share(canvas)) * image.width * image.height;
+				expect(drawn).toBeGreaterThan(12);
+				expect(drawn).toBeLessThan(40);
 			});
 
 			it('paints an icon with the color of the text beside it', async () => {

@@ -84,4 +84,48 @@
 	<nav class="t-pagination" style="width:640px"><div class="t-pagination-row"><a href="#g">1</a><a href="#h" id="page-on" aria-current="page">2</a></div></nav>
 	<div class="t-codeblock-tabs"><button type="button" role="tab" id="code-tab-on" aria-selected="true">Uno</button><button type="button" role="tab" aria-selected="false">Uno</button></div>
 	<a class="t-palette-item" id="palette-on" role="option" href="#i" aria-selected="true" style="width:280px"><span class="t-palette-text"><b><mark>U</mark>no</b><small>Dos</small></span></a>
+
+	<button type="button" class="t-notice t-notice--info t-notice--action" id="notice-button" style="width:280px;flex:none"><span>Uno</span></button>
+	<div class="t-li-cards" style="width:280px"><div class="t-li" id="li-card"><span class="t-li-t">Uno</span></div><div class="t-li t-removed" id="li-removed"><span class="t-li-t"><span>Uno</span></span></div></div>
+	<div class="t-sheet-head"><span></span><div><span class="t-sheet-sub" id="sheet-sub"><span class="t-badge t-badge--plain">Uno</span><span class="t-sheet-sub-sep"></span><span>Dos</span></span></div></div>
+	<div class="t-card-head" style="width:280px"><div><span id="card-sub"><span class="t-badge t-badge--plain">Uno</span><span class="t-card-sub-sep"></span><span>Dos</span></span></div></div>
+	<div class="t-row" style="width:280px"><span>Uno</span><span class="t-badge t-badge--compact" id="badge-compact" role="img" aria-label="Aprobada">{@render icon()}</span></div>
+	<div class="t-crop-view" id="crop-view" style="width:200px;flex:none"><div class="t-crop-ring" id="crop-ring"></div></div>
+	{#each ['', 'is-ok', 'is-error'] as state}
+		<div class="t-code-input {state}" style="width:280px"><span id="code-one{state && `-${state}`}">1</span></div>
+		<div class="t-stepper {state}" id="stepper-one{state && `-${state}`}"><button type="button" aria-label="Menos">{@render icon()}</button><output>2</output></div>
+		<input class="t-input {state}" id="input-one{state && `-${state}`}" aria-label="Nombre" style="width:280px;flex:none" />
+	{/each}
+	<div class="t-scanner" style="width:280px;height:280px;flex:none"><div class="cam"></div><div class="t-scanner-mid"><svg class="t-scanner-vf" id="scanner-vf" viewBox="0 0 100 100" aria-hidden="true"><path d="M5 25V5H25M75 5H95V25M95 75V95H75M25 95H5V75" vector-effect="non-scaling-stroke" /></svg></div></div>
+
+	<div class="t-steps-box" id="steps-box" style="width:280px">Uno</div>
+	<ol class="t-steps t-steps--vertical" style="width:200px">{#each ['vstep-done', 'vstep-next', 'vstep-last'] as id, at}<li style="min-height:80px" class={['t-step t-step--info', at === 0 && 'is-reached is-done']} {id}><span class="t-step-t">Uno</span></li>{/each}</ol>
+	<nav class="t-pagination" style="width:280px"><div class="t-pagination-row"><a href="#j" class="t-pagination-step" id="page-step" aria-label="Siguiente">{@render icon()}</a></div></nav>
+	<div class="t-code t-code--compact" id="code-compact" style="width:280px">Uno</div>
+	<div class="t-code t-code--card" id="code-card" style="width:280px">Uno</div>
+	{#each [false, true] as on}
+		<div class="t-opens" id={on ? 'opens-on' : 'opens'} style="width:280px"><label class="t-choice"><input type="radio" class="t-radio" name={on ? 'e' : 'd'} checked={on} /><span>Uno</span></label></div>
+		<div class="t-meter t-progress t-progress--info" id={on ? 'progress-half' : 'progress-empty'} style="width:200px;--v:{on ? 50 : 0}%"><span></span><span class="track"><i></i></span></div>
+		<div class="t-wrow" id={on ? 'wrow-on' : 'wrow'} style="width:280px;--t-cols:1fr" aria-current={on ? 'true' : undefined}><span>Uno</span></div>
+	{/each}
+	<div class="t-group" style="width:280px"><div class="t-line is-off" id="line-off"><span>Uno</span></div></div>
+	<div class="t-dl" style="width:280px"><a class="t-dl-row is-off" id="dl-row-off" href="#k"><span>Uno</span></a></div>
+	<div class="t-dl" style="width:280px"><div class="t-srow"><a class="t-dl-row" href="#l"><span>Uno</span></a></div><div class="t-srow" id="srow"><a class="t-dl-row" href="#m"><span>Dos</span></a></div></div>
+	<dl class="t-dl" style="width:280px"><div><dt>Uno</dt></div><div id="dl-pair"><dt>Dos</dt></div></dl>
+	<div class="t-group" style="width:280px"><div class="t-line"><span>Uno</span></div><div class="t-meters" id="meters"><div class="t-meter"><span><span>Dos</span></span></div></div></div>
+	<div style="position:relative;width:280px;height:120px;overflow:hidden"><div class="t-actsheet" id="actsheet" style="position:absolute"><span class="grab" id="actsheet-grab"></span>Uno</div></div>
+	<div class="t-headpill" id="headpill"><button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Uno">{@render icon()}</button></div>
+	<header class="t-header" id="header" style="width:280px"><nav><a href="#n" id="header-on" aria-current="page">Uno</a></nav></header>
+	<span class="t-tipwrap" style="margin:40px 0 0 80px"><button type="button" class="t-btn">Uno</button><span class="t-tip is-on" id="tip">Dos</span></span>
+	<footer class="t-foot" id="foot" style="width:280px">Uno</footer>
+	<div style="position:relative;width:80px;height:40px"><span class="t-tabbar-badge" id="tabbar-badge">3</span></div>
+	<span class="t-thumb-empty" id="thumb-empty"></span>
+	<div style="position:relative;width:280px;height:120px"><div class="t-card-plate" id="card-plate">Uno</div></div>
+	<nav class="t-sidenav is-collapsed" id="sidenav-collapsed"><span class="t-sidenav-group" id="nav-group">Uno</span></nav>
+	<div class="t-week-head" style="width:280px"><span aria-current="date"><b id="week-today">4</b></span></div>
+	<div style="display:flex;gap:8px;width:280px;height:120px"><div class="t-week-day" id="week-day" style="flex:1"><div class="t-week-ev" id="week-ev" style="top:8px"><b>Uno</b></div><div class="t-week-now" id="week-now" style="top:80px"></div></div><div class="t-week-day is-off" id="week-day-off" style="flex:1"></div></div>
+	<button type="button" class="t-search" id="search"><span>Buscar</span></button>
+	<nav class="t-toc" style="width:200px"><a href="#o" id="toc-on" aria-current="true">Uno</a><a href="#p" id="toc">Uno</a></nav>
+	<button type="button" class="t-tocrow" id="tocrow" style="width:280px"><b>Uno</b></button>
+	<div class="t-row t-row--open" id="row-open" style="width:280px"><button type="button" class="t-row-open">Uno</button></div>
 </div>
