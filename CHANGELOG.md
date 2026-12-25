@@ -342,6 +342,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: la navegación se abría con un panel a la vista, y después ya no se plegaba con ninguno.
   - Después: sigue plegada mientras haya un panel abierto y vuelve a como estaba al cerrar el último.
   - Revisa: nada.
+- Lo que está abierto encima de un diálogo o de una hoja se cierra primero y solo.
+  - Antes: con un `Menu` o el panel de un `DatePicker`, un `TimePicker` o un `Autocomplete` abierto, tocar el velo cerraba también la capa. Lo mismo Escape con un `Tooltip` a la vista.
+  - Después: el primer toque o el primer Escape cierra solo lo de encima, sin llamar a `beforeclose`, y el siguiente cierra la capa.
+  - Revisa: si una prueba tuya cierra la capa con un solo toque o un solo Escape mientras hay algo abierto encima, ahora son dos.
 
 ### Breaking
 
