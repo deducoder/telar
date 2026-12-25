@@ -77,7 +77,9 @@ describe('the page of Dialog in the manual', () => {
 			await page.raw.locator('.t-dialog').waitFor();
 			await page.raw.waitForFunction(() => document.querySelector('.t-dialog')!.getAnimations().length === 0);
 			const dialog = await page.rect('.t-dialog');
-			for (const one of await page.raw.locator('.t-dialog .t-decide>button').all()) {
+			const answers = await page.raw.locator('.t-dialog .t-decide>button').all();
+			expect(answers).toHaveLength(2);
+			for (const one of answers) {
 				const box = (await one.boundingBox())!;
 				expect([Math.round(box.x - dialog.left), Math.round(dialog.right - box.x - box.width)]).toEqual([24, 24]);
 			}
