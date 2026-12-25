@@ -76,6 +76,29 @@ describe('the address Detail sheet had in Components', () => {
 	}, 60000);
 });
 
+describe('the address of a section of Components that is now in Screens and order', () => {
+	const arrived = (page: Awaited<ReturnType<typeof openManual>>, id: string) =>
+		page.raw.waitForFunction((id) => {
+			const box = document.getElementById(id)?.getBoundingClientRect();
+			return location.search === '?doc=foundations/screens-and-order' && location.hash === `#${id}` && box && box.top >= 0 && box.bottom <= innerHeight;
+		}, id, { timeout: 10000 });
+
+	it('opens that page at the section, from an address and from one written in the page that is open', async () => {
+		const page = await openManual('start', { width: 1440, height: 900, reducedMotion: true });
+		try {
+			await page.raw.goto(new URL('?doc=components/sheets#where-each-action-goes', page.raw.url()).href);
+			await arrived(page, 'where-each-action-goes');
+			await page.raw.goto(new URL('?doc=components/sheets', page.raw.url()).href);
+			await page.raw.waitForSelector('html[data-ready="1"]');
+			await page.raw.evaluate(() => (location.hash = 'a-row-opens-a-sheet'));
+			await arrived(page, 'a-row-opens-a-sheet');
+			expect(await page.raw.textContent('h1')).toBe('Screens and order');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
 // A section that changed its name keeps the address it had: it was given out, in a link or a bookmark
 describe('the addresses of the examples that Screen flows drew', () => {
 	it('open the page at the section that keeps their rules, under its address', async () => {

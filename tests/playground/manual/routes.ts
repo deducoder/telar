@@ -19,6 +19,11 @@ export const movedPages: Record<string, string> = { 'components/detail-sheet': '
  * to the one it has now, in the same page (`#section`) or in another (`page#section`).
  */
 export const renamedSections: Record<string, Record<string, string>> = {
+	'components/sheets': {
+		'#a-row-opens-a-sheet': 'foundations/screens-and-order#a-row-opens-a-sheet',
+		'#4-options-live-in-the-row': 'foundations/screens-and-order#options-live-in-the-row',
+		'#where-each-action-goes': 'foundations/screens-and-order#where-each-action-goes'
+	},
 	'foundations/detail-sheet': {
 		'#1-medium': '#states',
 		'#2-long': '#states',

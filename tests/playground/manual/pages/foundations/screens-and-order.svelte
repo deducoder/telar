@@ -7,7 +7,7 @@
 	import See from '../../foundations/See.svelte';
 </script>
 
-<FoundationPage lede="Qué es cada pieza de un producto para quien lo usa (página, hoja, sección o diálogo), dónde van sus avisos y en qué orden va lo que muestra una pantalla. Las reglas se probaron contra las pantallas de un producto real antes de decidirlas.">
+<FoundationPage lede="Qué es cada pieza de un producto para quien lo usa (página, hoja, sección o diálogo), dónde van sus acciones y sus avisos, y en qué orden va lo que muestra una pantalla. Las reglas se probaron contra las pantallas de un producto real antes de decidirlas.">
 	<section data-section="kinds">
 		<h2>Page, sheet, section or dialog</h2>
 		<ul class="rules">
@@ -16,13 +16,46 @@
 			<li><b>Sección.</b> Un paso dentro de la tarea de una hoja. Ocupa la misma hoja y su flecha regresa al paso anterior, sin cerrar la tarea.</li>
 			<li><b>Diálogo.</b> Una pregunta que detiene todo y hay que contestar antes de seguir, como confirmar algo que no se deshace. En tableta y computadora, también una tarea corta con campos.</li>
 			<li><b>¿Regresas o vuelves?</b> Si al terminar regresas a donde estabas, es hoja. Si es un lugar principal al que se vuelve, es página.</li>
-			<li><b>Una fila abre una hoja.</b> Una fila nunca abre una página: abre una hoja. Lo que sigue dentro de ella son secciones, hasta tres niveles debajo de la hoja, con una confirmación encima si hace falta (Sheets, A row opens a sheet). El detalle de un elemento va en hoja en el teléfono, en diálogo en tableta y en panel lateral en computadora.</li>
 			<li><b>La dirección no decide.</b> Una hoja también puede tener su propia dirección, para el botón de atrás y para compartir, y abrirse desde varios lugares sin dejar de ser hoja.</li>
 			<li><b>Cambiar de pestaña.</b> Cambiar de pestaña es un paso corto de lado: vas a otro lugar del mismo nivel, y la barra se queda donde está.</li>
 			<li><b>Una tarea encima.</b> Una tarea encima sube desde abajo: la hoja llega sobre el lugar, que se sigue viendo detrás, y al cerrarla baja por donde llegó.</li>
 			<li><b>Un paso más adentro.</b> Un paso más adentro de la tarea pasa dentro de la misma hoja, que no se mueve: primero sale lo que había y después entra lo nuevo, con un tramo corto desde la derecha; al regresar, al revés.</li>
 		</ul>
 		<See items={[{ what: 'Las pantallas de un mismo flujo', path: 'foundations/screen-flows', where: 'Screen flows' }]} />
+	</section>
+
+	<section data-section="rows">
+		<h2>A row opens a sheet</h2>
+		<ul class="rules">
+			<li><b>Siempre una hoja.</b> Una fila siempre abre una hoja, nunca una página: la página es un lugar principal, y lo que se abre desde una fila es una tarea sobre ese lugar.</li>
+			<li><b>El detalle, según el tamaño.</b> El detalle de un elemento va en hoja en el teléfono, en diálogo en tableta y en panel lateral en computadora.</li>
+			<li><b>Hasta tres secciones.</b> Lo que sigue dentro de la hoja son secciones, hasta tres niveles debajo de la hoja, con una confirmación encima si hace falta. Una cuarta sección no se abre: las tres siguen como estaban.</li>
+			<li><b>Lo que abre su propia sección.</b> Recortar una foto o elegir de una lista de más de seis opciones abre su propia sección, así que va en la hoja o, a lo más, en su segunda sección.</li>
+			<li><b>Cómo se sale de cada una.</b> La hoja lleva su X. Cada sección lleva su flecha, y su subtítulo dice de dónde viene. Todas tienen la altura de la hoja.</li>
+		</ul>
+	</section>
+
+	<section data-section="options">
+		<h2>Options live in the row</h2>
+		<ul class="rules">
+			<li><b>Tocar la fila.</b> Tocar la fila abre la hoja para editar el elemento.</li>
+			<li><b>Lo demás, en su menú.</b> Lo demás que se puede hacer con el elemento está en el menú de su fila: en el teléfono es una <code>Sheet</code> con las acciones y en escritorio un <code>Menu</code>; el producto elige cuál monta.</li>
+			<li><b>Sin menú en la hoja.</b> La hoja de edición no lleva menú.</li>
+		</ul>
+	</section>
+
+	<section data-section="places">
+		<h2>Where each action goes</h2>
+		<ul class="rules">
+			<li><b>En el pie.</b> Lo que decide el producto, siempre a la vista: la acción que termina la hoja u otra sobre todo el elemento, como Guardar o Eliminar.</li>
+			<li><b>Arriba a la derecha, el check.</b> Solo en la cabecera que dibuja Telar, hasta la v0.16.0: la acción que termina la hoja, como Guardar, Crear o Listo. Su nombre accesible es el verbo.</li>
+			<li><b>Arriba a la izquierda.</b> Salir: cerrar con la X o regresar con la flecha.</li>
+			<li><b>Arriba a la derecha, sin check.</b> Una sola acción sobre lo que la hoja muestra, en una hoja de consulta, como Compartir.</li>
+			<li><b>En el menú de la fila.</b> Acciones sobre todo el elemento que no son el fin de la hoja, como Duplicar, Compartir, Ocultar o Eliminar. La destructiva va al final, separada.</li>
+			<li><b>En el cuerpo, en su fila.</b> Acciones sobre una parte del elemento, como quitar una opción con un botón de ícono de peligro.</li>
+			<li><b>Al final del contenido.</b> Acciones sobre todo el elemento, en su hoja de edición, como Eliminar. Se desplazan con el contenido; la que debe verse siempre va en el pie.</li>
+			<li><b>Encima, un diálogo.</b> Confirmar lo que no se deshace, como «¿Eliminar este elemento?», después de elegirlo en el menú de la fila o al final de la hoja.</li>
+		</ul>
 	</section>
 
 	<section data-section="notices">

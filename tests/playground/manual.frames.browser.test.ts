@@ -12,7 +12,7 @@ const pages = readdirSync(fileURLToPath(new URL('./manual/docs/', import.meta.ur
 /** The examples that draw a screen, by the page of components that shows them. */
 const SCREENS: Record<string, string[]> = {
 	navigation: ['tab-bar'],
-	sheets: ['1-medium', '2-expanded', '3-section', '4-options-live-in-the-row', 'delete-confirm'],
+	sheets: ['1-medium', '2-expanded', '3-section', 'delete-confirm'],
 	scanner: ['buscando', 'encontrado', 'no-se-puede-completar', 'no-encontrado', 'a-mano', 'sin-permiso'],
 	'on-this-page': ['bar', 'pills']
 };

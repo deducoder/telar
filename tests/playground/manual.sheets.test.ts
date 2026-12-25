@@ -17,10 +17,7 @@ const heads = (code: string) => (/class="t-sheet[ "]/.test(code) ? [...code.matc
 describe('the Sheets page of the manual documents the sheet as it behaves', () => {
 	it('lets the product decide with zones what goes in the foot, and gives the check only to the head that Telar draws', () => {
 		expect(rules.join('\n')).toMatch(/Con <code>header<\/code> y <code>footer<\/code>, el producto decide qué acciones lleva la hoja y dónde van/);
-		expect(rows.map((row) => row[0])).toContain('En el pie');
-		expect(rows.find((row) => row[0] === 'Al final del contenido')?.[1]).toMatch(/la que debe verse siempre va en el pie/);
 		for (const one of said) expect(one).not.toMatch(/nunca quedan fijas|La acción que termina la hoja es el check de su cabecera/);
-		expect(rows.find((row) => row[0] === 'Arriba a la derecha, check')?.[1]).toMatch(/^Solo en la cabecera que dibuja Telar, hasta la v0\.16\.0/);
 		expect(rules.filter((one) => /es el check|a lo más un botón|junto al check/.test(one)).every((one) => /cabecera que dibuja Telar/.test(one))).toBe(true);
 	});
 
@@ -28,8 +25,7 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		for (const one of said) expect(one).not.toMatch(/abajo, fija|al fondo|fija abajo|botón abajo|botones abajo|acción principal flota/i);
 		for (const { id, code } of examples) {
 			expect(code, id).not.toMatch(/t-btn--primary t-btn--block/);
-			// The Sheet of the actions of an element ends with none of them: nothing on the right of its head
-			for (const head of heads(code)) expect(head, id).toMatch(id === '4-options-live-in-the-row' ? /<span><\/span>$/ : /class="t-iconbtn t-iconbtn--primary" aria-label="(Guardar|Listo)"/);
+			for (const head of heads(code)) expect(head, id).toMatch(/class="t-iconbtn t-iconbtn--primary" aria-label="(Guardar|Listo)"/);
 		}
 		expect(examples.flatMap((one) => heads(one.code)).length).toBeGreaterThanOrEqual(3);
 	});
@@ -39,15 +35,11 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(said.join('\n')).toMatch(/las demás acciones del elemento están en el menú de su fila/);
 		for (const one of said) expect(one).not.toMatch(/menú de la esquina|a la derecha, menú|se usa el menú/i);
 		for (const { id, code } of examples) for (const head of heads(code)) expect(head, id).not.toMatch(/aria-label="Opciones/);
-		const inRow = examples.find((one) => one.id === '4-options-live-in-the-row')?.code ?? '';
-		expect(inRow).toMatch(/class="t-row t-row--open"/);
-		expect(inRow).toMatch(/class="t-sheet"[\s\S]*Duplicar[\s\S]*Compartir[\s\S]*Ocultar[\s\S]*<\/div>\s*<button [^>]*t-btn--danger t-btn--block[^>]*>[\s\S]*Eliminar/);
 		for (const { id, code } of examples) expect(code, id).not.toMatch(/t-actsheet/);
 	});
 
 	it('says deleting is in the menu of the row and at the end of its edit sheet, and both confirm with the same dialog', () => {
 		expect(rules.join('\n')).toMatch(/Eliminar está en el menú de la fila y, si el elemento tiene hoja de edición, también al final de ella\. En los dos lugares se confirma con el mismo diálogo/);
-		expect(rows.find((row) => row[0] === 'Encima, diálogo')?.[1]).toMatch(/después de elegirlo en el menú de la fila o al final de la hoja/);
 		for (const one of said) expect(one).not.toMatch(/Eliminar se elige en el menú de la fila/);
 	});
 
@@ -55,7 +47,6 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		const text = docs.sections.find((one) => one.id === 'delete-from-a-sheet')!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
 		for (const name of ['Button', 'Dialog', 'disabledReason', 'formaction']) expect(text).toContain(`<code>${name}</code>`);
 		expect(text).toMatch(/se desplaza con él/);
-		expect(rows.map((row) => row[0])).toContain('Al final del contenido');
 		const code = (id: string) => examples.find((one) => one.id === id)!.code;
 		for (const id of ['delete', 'delete-disabled']) expect(code(id), id).toMatch(/<Button [\s\S]*<\/div>\s*<\/Sheet>/);
 		expect(code('delete')).toMatch(/popovertarget="([^"]+)"[\s\S]*<Dialog\s+id="\1"[\s\S]*formaction=/);
@@ -100,9 +91,8 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(code).toMatch(/components\/Sheet\/Sheet\.svelte/);
 		expect(code).toMatch(/form="nothing-to-save" disabled=\{/);
 	});
-	it('says how to put one action in the head of a sheet with nothing to save, with its row, its rule and an example of the real sheet', () => {
+	it('says how to put one action in the head of a sheet with nothing to save, with its rule and an example of the real sheet', () => {
 		expect(said.join('\n')).toMatch(/En su cabecera puede ir una acción sobre lo que muestra/);
-		expect(rows.find((row) => row[0] === 'Arriba a la derecha, sin check')?.[1]).toMatch(/Una sola acción sobre lo que la hoja muestra/);
 		expect(rules.join('\n')).toMatch(/Una hoja de consulta, sin check, puede llevar a la derecha de la cabecera una sola acción sobre lo que muestra/);
 		expect(blocks.some((block) => block.type === 'demo' && block.id === 'head-action')).toBe(true);
 		const code = examples.find((one) => one.id === 'head-action')?.code ?? '';
@@ -151,22 +141,9 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(text).toMatch(/Una sección conserva la altura de su hoja, salvo que la persona la cambie: entonces se queda como la dejó/);
 	});
 
-	it('says a row always opens a sheet, with up to three levels of sections and a confirmation on top, and that a sheet may have its own address', () => {
-		const section = docs.sections.find((one) => one.id === 'a-row-opens-a-sheet');
-		expect(section).toBeDefined();
-		const text = section!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : block.type === 'rules' ? block.items : [])).join('\n');
-		expect(text).toMatch(/Una fila siempre abre una hoja, nunca una página/);
-		expect(text).toMatch(/hasta tres niveles debajo de la hoja, con una confirmación encima si hace falta/);
-		expect(text).toMatch(/Una cuarta sección no se abre/);
-		expect(text).toMatch(/recortar una foto o una lista de más de seis opciones[^.]*segunda sección/);
-		expect(text).toMatch(/puede tener su propia dirección y abrirse desde varios lugares sin dejar de ser hoja/);
-		const demos = section!.blocks.flatMap((block) => (block.type === 'demo' ? [block.id] : []));
-		expect(demos).toEqual(['three-levels-settings', 'three-levels-list', 'three-levels-item']);
-		const [settings, list, item] = demos.map((id) => examples.find((one) => one.id === id)!.code);
-		expect(settings, 'the sheet closes with its X').toMatch(/aria-label="Cerrar"/);
-		expect(list, 'a section goes back with its arrow and says where it comes from').toMatch(/aria-label="Regresar"[\s\S]*<h4>Avisos<\/h4>\s*<span>Ajustes<\/span>/);
-		expect(item).toMatch(/aria-label="Regresar"[\s\S]*<span>Avisos<\/span>/);
-		// Settings are short: two thirds, and its sections keep that height.
-		for (const code of [settings, list, item]) expect(code).toMatch(/<div class="t-sheet">/);
+	it('says how a section moves and how many there may be one after another, as the sheet does it', () => {
+		for (const name of ['Entrar a una sección', 'Regresar']) expect(rows.find((row) => row[0] === name)?.[2], name).toBe('sale en fast 150; entra en base 200');
+		expect(rows.find((row) => row[0] === 'Entrar a una sección')?.[1]).toMatch(/primero sale lo que había y después entra lo nuevo, con un tramo de 16 desde la derecha/);
+		expect(rules.join('\n')).toMatch(/Una sección puede abrir otra, hasta tres de profundidad/);
 	});
 });

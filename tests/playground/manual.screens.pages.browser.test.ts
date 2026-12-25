@@ -157,7 +157,8 @@ describe('the kinds of surface and the order of Screens and order (TELAR-281)', 
 			expect(rules['Hoja.']).toContain('el lugar se sigue viendo detrás y, al cerrarla, sigues donde estabas');
 			expect(rules['Sección.']).toContain('Un paso dentro de la tarea de una hoja');
 			expect(rules['Diálogo.']).toContain('Una pregunta que detiene todo');
-			expect(rules['Una fila abre una hoja.']).toContain('Una fila nunca abre una página: abre una hoja');
+			// What a row opens has its own section
+			expect(await textOf(page, 'section[data-section="rows"]')).toContain('Una fila siempre abre una hoja, nunca una página');
 			expect(rules['Cambiar de pestaña.']).toContain('un paso corto de lado');
 			expect(rules['Una tarea encima.']).toContain('sube desde abajo');
 			expect(rules['Un paso más adentro.']).toContain('pasa dentro de la misma hoja, que no se mueve');

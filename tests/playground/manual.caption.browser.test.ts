@@ -7,8 +7,7 @@ type Page = Awaited<ReturnType<typeof openManual>>;
 
 /** The examples that draw a screen and say what they show, by page. */
 const SCREENS = {
-	buttons: ['bottom-action', 'bottom-action-quiet', 'bottom-action-busy', 'bottom-action-disabled'],
-	sheets: ['three-levels-settings', 'three-levels-list', 'three-levels-item']
+	buttons: ['bottom-action', 'bottom-action-quiet', 'bottom-action-busy', 'bottom-action-disabled']
 };
 
 const SIZES = [{ width: 390, height: 844 }, { width: 1280, height: 800 }];

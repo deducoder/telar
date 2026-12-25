@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { movedPages, renamedSections } from './manual/routes';
+import { sectionsOfManual } from './manual/sections';
 
 /**
  * The rules of the pages that teach to build a screen, by section: the idea each one starts with and what only it says. A page keeps
@@ -14,11 +16,32 @@ const rules: Record<string, Record<string, [idea: string, says: string][]>> = {
 			['Sección.', 'Ocupa la misma hoja y su flecha regresa al paso anterior, sin cerrar la tarea.'],
 			['Diálogo.', 'Una pregunta que detiene todo y hay que contestar antes de seguir, como confirmar algo que no se deshace. En tableta y computadora, también una tarea corta con campos.'],
 			['¿Regresas o vuelves?', 'Si al terminar regresas a donde estabas, es hoja. Si es un lugar principal al que se vuelve, es página.'],
-			['Una fila abre una hoja.', 'Una fila nunca abre una página: abre una hoja. Lo que sigue dentro de ella son secciones, hasta tres niveles debajo de la hoja, con una confirmación encima si hace falta'],
 			['La dirección no decide.', 'para el botón de atrás y para compartir, y abrirse desde varios lugares sin dejar de ser hoja.'],
 			['Cambiar de pestaña.', 'es un paso corto de lado: vas a otro lugar del mismo nivel, y la barra se queda donde está.'],
 			['Una tarea encima.', 'sube desde abajo: la hoja llega sobre el lugar, que se sigue viendo detrás, y al cerrarla baja por donde llegó.'],
 			['Un paso más adentro.', 'pasa dentro de la misma hoja, que no se mueve: primero sale lo que había y después entra lo nuevo, con un tramo corto desde la derecha; al regresar, al revés.']
+		],
+		rows: [
+			['Siempre una hoja.', 'Una fila siempre abre una hoja, nunca una página: la página es un lugar principal, y lo que se abre desde una fila es una tarea sobre ese lugar.'],
+			['El detalle, según el tamaño.', 'El detalle de un elemento va en hoja en el teléfono, en diálogo en tableta y en panel lateral en computadora.'],
+			['Hasta tres secciones.', 'Lo que sigue dentro de la hoja son secciones, hasta tres niveles debajo de la hoja, con una confirmación encima si hace falta. Una cuarta sección no se abre: las tres siguen como estaban.'],
+			['Lo que abre su propia sección.', 'Recortar una foto o elegir de una lista de más de seis opciones abre su propia sección, así que va en la hoja o, a lo más, en su segunda sección.'],
+			['Cómo se sale de cada una.', 'La hoja lleva su X. Cada sección lleva su flecha, y su subtítulo dice de dónde viene. Todas tienen la altura de la hoja.']
+		],
+		options: [
+			['Tocar la fila.', 'Tocar la fila abre la hoja para editar el elemento.'],
+			['Lo demás, en su menú.', 'Lo demás que se puede hacer con el elemento está en el menú de su fila: en el teléfono es una Sheet con las acciones y en escritorio un Menu; el producto elige cuál monta.'],
+			['Sin menú en la hoja.', 'La hoja de edición no lleva menú.']
+		],
+		places: [
+			['En el pie.', 'Lo que decide el producto, siempre a la vista: la acción que termina la hoja u otra sobre todo el elemento, como Guardar o Eliminar.'],
+			['Arriba a la derecha, el check.', 'Solo en la cabecera que dibuja Telar, hasta la v0.16.0: la acción que termina la hoja, como Guardar, Crear o Listo. Su nombre accesible es el verbo.'],
+			['Arriba a la izquierda.', 'Salir: cerrar con la X o regresar con la flecha.'],
+			['Arriba a la derecha, sin check.', 'Una sola acción sobre lo que la hoja muestra, en una hoja de consulta, como Compartir.'],
+			['En el menú de la fila.', 'Acciones sobre todo el elemento que no son el fin de la hoja, como Duplicar, Compartir, Ocultar o Eliminar. La destructiva va al final, separada.'],
+			['En el cuerpo, en su fila.', 'Acciones sobre una parte del elemento, como quitar una opción con un botón de ícono de peligro.'],
+			['Al final del contenido.', 'Acciones sobre todo el elemento, en su hoja de edición, como Eliminar. Se desplazan con el contenido; la que debe verse siempre va en el pie.'],
+			['Encima, un diálogo.', 'Confirmar lo que no se deshace, como «¿Eliminar este elemento?», después de elegirlo en el menú de la fila o al final de la hoja.']
 		],
 		notices: [
 			['Según su alcance.', 'Lo que afecta a toda la pantalla va arriba del contenido; lo de una sección, al inicio de esa sección.'],
@@ -164,4 +187,24 @@ describe('the pages that teach to build a screen', () => {
 			expect(source).not.toMatch(/<(Device|Modes|Sample|svg|iframe|img|table)\b/);
 		});
 	}
+});
+
+// What was in a page of components is no longer there, and the address it had leads to where its rules are now
+describe('the sections that taught to build a screen in a page of components', () => {
+	const sections = sectionsOfManual();
+	const idsOf = (page: string) => sections[page]?.map(({ id }) => id) ?? [];
+
+	it.each(Object.entries(renamedSections).filter(([page]) => page.startsWith('components/')))('%s keeps none of them, and each one is in a page of Foundations', (page, moved) => {
+		for (const [old, now] of Object.entries(moved)) {
+			expect(idsOf(page), old).not.toContain(old.slice(1));
+			const [path, id] = now.split('#');
+			expect(path, old).toMatch(/^foundations\//);
+			expect(idsOf(path), old).toContain(id);
+		}
+	});
+
+	it('are none in Detail sheet, whose page is one of Foundations', () => {
+		expect(movedPages).toEqual({ 'components/detail-sheet': 'foundations/detail-sheet' });
+		expect(sections['components/detail-sheet']).toBeUndefined();
+	});
 });
