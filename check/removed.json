@@ -15,6 +15,7 @@
 	"Toast.onundo": { "replacedBy": "RemovedPlace.onundo", "removedIn": "0.13.0" },
 	"ToastHelper.action": { "replacedBy": "toast(page).gone(), and undo from RemovedPlace", "removedIn": "0.13.0" },
 	".t-opens>.t-line": { "replacedBy": "the switch line in a t-group, with its fields loose under it (t-field)", "removedIn": "0.14.0" },
+	"--surface-float": { "replacedBy": "the value written where you read it, as no piece used it", "removedIn": "0.5.1" },
 	"--motion-carousel": { "replacedBy": "the value 800ms written where you read it, as no piece used it", "removedIn": "0.14.0" },
 	"--motion-menu-in": { "replacedBy": "the value 440ms written where you read it, as no piece used it", "removedIn": "0.14.0" },
 	"--motion-menu-out": { "replacedBy": "the value 280ms written where you read it, as no piece used it", "removedIn": "0.14.0" },
