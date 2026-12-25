@@ -207,6 +207,11 @@ describe('what the README of each component says', () => {
 		expect(toast).toMatch(/movimiento reducido/i);
 	});
 
+	it('Toast: everywhere, dragged up it lightens and does not shrink', () => {
+		expect(readme('Toast')).not.toMatch(/(?<!no )se encoge/);
+		expect(said('Toast')).toContain('al deslizarlo hacia arriba se aclara y se desvanece, sin encogerse');
+	});
+
 	it('Layer: a field is focused where the panel ends, for Safari of an iPhone that scrolls to a field focused below the screen', () => {
 		expect(said('Layer')).toContain('Un campo de texto lo enfoca con el panel en su lugar final y sin desplazar la pantalla, aunque la hoja todavía venga subiendo');
 	});
