@@ -149,6 +149,13 @@
 	.note {
 		margin: 16px 0 0;
 	}
+	/* A text sits next to the example it explains and apart from the one before */
+	.text:has(+ :global([data-demo])) {
+		margin-bottom: 12px;
+	}
+	section > :global([data-demo] + .text) {
+		margin-top: 24px;
+	}
 	.scroll {
 		overflow-x: auto;
 		margin-top: 8px;
