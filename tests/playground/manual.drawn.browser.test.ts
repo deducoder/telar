@@ -45,7 +45,26 @@ describe('an example that only opened a piece draws it open', () => {
 				expect(Math.round(sheet!.y + sheet!.height)).toBe(Math.round(frame!.y + frame!.height));
 				expect(sheet!.height).toBeLessThan(400);
 				if (size === 'a phone') expect(Math.round(sheet!.width)).toBe(Math.round(frame!.width));
-				expect(await page.raw.locator('[data-chrome], .bezel, .notch').count()).toBe(0);
+				// Nothing of a phone around the piece or over it: the window has no frame and is alone in its box, and in it the example starts at its corner
+				for (const id of Object.keys(PIECES)) {
+					const bare = await box(page.raw, id).locator('iframe').evaluate((one: HTMLIFrameElement) => {
+						const plain = (node: Element) => {
+							const { borderTopWidth, borderTopLeftRadius, boxShadow } = one.ownerDocument.defaultView!.getComputedStyle(node);
+							return [borderTopWidth, borderTopLeftRadius, boxShadow].join();
+						};
+						const inner = one.contentDocument!;
+						const behind = inner.querySelector('[data-drawn]')!;
+						const { top, left, width } = behind.getBoundingClientRect();
+						return {
+							alone: one.parentElement!.children.length === 1,
+							frames: [one, inner.documentElement, inner.body, behind.parentElement!, behind].map(plain),
+							behind: [top, left, inner.documentElement.clientWidth - width],
+							// The piece and its veil may be drawn next to the example; nothing else is
+							others: [...behind.parentElement!.children].filter((node) => node !== behind && !node.matches('.t-veil, [aria-modal="true"]')).length
+						};
+					});
+					expect(bare, id).toEqual({ alone: true, frames: Array(5).fill('0px,0px,none'), behind: [0, 0, 0], others: 0 });
+				}
 			} finally {
 				await page.close();
 			}
