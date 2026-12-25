@@ -1,6 +1,6 @@
 # ActionSheet
 
-Lista de acciones que en una pantalla chica sube como hoja desde abajo y desde 1024 de ancho es un menú anclado a su botón.
+Lista de acciones que en una pantalla chica sube como hoja desde abajo y desde 1024 de ancho es un menú anclado a su botón. Deprecado: usa `Sheet`, que abre tu botón, y `Menu` donde quieras un menú; se quita en v0.16.0. Mientras tanto funciona igual y avisa una vez en desarrollo.
 
 ## Import
 
@@ -37,16 +37,25 @@ La opción se marca con el cursor encima y al presionarla, en rojo si es `danger
 |---|---|
 | `onselect` | `(value: string) => void`: recibe el `value` |
 
+## Internal props
+
+No son API pública: las usa Telar.
+
+| Prop | |
+|---|---|
+| `internalUse` | `HeadPill`: abre las opciones de una acción con `menu` y no le avisa al producto que `ActionSheet` se quita |
+
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Layer`: la capa y su velo en el teléfono
 - `Menu`: el menú desde 1024
 - `shared/sheet-drag`: decide qué pasa al soltar un arrastre
+- `shared/deprecated`: avisa una vez en desarrollo que la pieza se quita
 
 ## Tests
 
 | Archivo | Qué prueba |
 |---|---|
-| `tests/ActionSheet.svelte.test.ts` | la hoja en el teléfono, el menú desde 1024 y las opciones que no aplican (jsdom) |
+| `tests/ActionSheet.svelte.test.ts` | la hoja en el teléfono, el menú desde 1024, las opciones que no aplican y el aviso de que se quita (jsdom) |
 | `tests/ActionSheet.browser.test.ts` | el gesto con el dedo y la marca de la opción elegida |

@@ -169,8 +169,6 @@ for (const theme of behaviorThemes) {
 
 			it(`draws nothing over a dialog, an action sheet or a palette at ${width}`, async () => {
 				for (const [doc, id] of [['dialog', 'dialog'], ['menus-and-dialogs', 'action-sheet'], ['command-palette', 'palette']]) {
-					// On desktop an action sheet is a menu, with no veil
-					if (width === 1280 && id === 'action-sheet') continue;
 					const page = await openManual(`components/${doc}`, { width, height: 750, touch: width === 390, theme });
 					try {
 						await openLayer(page.raw, id);
@@ -183,11 +181,11 @@ for (const theme of behaviorThemes) {
 		}
 
 		it('shows every option of the menu an example opens on desktop', async () => {
-			const page = await openManual('components/menus-and-dialogs', { width: 1280, height: 750, theme });
+			const page = await openManual('components/navigation', { width: 1280, height: 750, theme });
 			try {
-				const demo = page.raw.locator('[data-demo="action-sheet"]');
+				const demo = page.raw.locator('[data-demo="header-open"]');
 				await demo.evaluate((node) => node.scrollIntoView({ block: 'center' }));
-				await demo.locator('[data-stage] button').first().click();
+				await demo.getByRole('button', { name: 'Más opciones de solicitudes' }).click();
 				const menu = demo.locator('.t-menu-wrap:not(.is-closed) > .t-menu');
 				await menu.waitFor({ state: 'visible' });
 				await page.raw.waitForTimeout(600);
@@ -195,7 +193,7 @@ for (const theme of behaviorThemes) {
 					const box = item.getBoundingClientRect();
 					return [item.textContent!.trim(), item.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))];
 				}));
-				expect(options).toEqual([['Editar', true], ['Duplicar', true], ['Compartir', true], ['Eliminar', true]]);
+				expect(options).toEqual([['Pausar solicitudes', true], ['Horario de atención', true], ['Ajustes de solicitudes', true]]);
 			} finally {
 				await page.close();
 			}

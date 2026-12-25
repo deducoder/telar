@@ -486,7 +486,7 @@ describe('the Scrolling pills of Selection in the manual, before its styles lay 
 });
 
 describe('the Header actions of Navigation in the manual', () => {
-	it('shows the pill, one action alone, ⋮ that opens the action sheet from below and a long title cut, and says the rule of the halves and where the settings go', async () => {
+	it('shows the pill, one action alone, ⋮ that opens the Sheet of actions from below and a long title cut, and says the rule of the halves and where the settings go', async () => {
 		const page = await openManual('components/navigation', { ...PHONE, reducedMotion: true });
 		try {
 			const demo = (id: string) => page.raw.locator(`[data-demo="${id}"]`);
@@ -496,7 +496,7 @@ describe('the Header actions of Navigation in the manual', () => {
 			const open = demo('header-open');
 			await open.scrollIntoViewIfNeeded();
 			await open.getByRole('button', { name: 'Más opciones de solicitudes' }).tap();
-			const sheet = page.raw.locator('.t-actsheet', { hasText: 'Pausar solicitudes' });
+			const sheet = page.raw.locator('.t-sheet', { hasText: 'Pausar solicitudes' });
 			await sheet.waitFor();
 			await expect.poll(async () => Math.round((await sheet.boundingBox())!.y + (await sheet.boundingBox())!.height)).toBe(PHONE.height);
 			expect(await sheet.locator('button', { hasText: /^(Pausar solicitudes|Horario de atención|Ajustes de solicitudes)$/ }).count()).toBe(3);

@@ -23,7 +23,7 @@ export const docs: Docs = {
 				{ type: 'demo', id: "header-pill", piece: "PageHead", caption: "Leer código y ⋮; crear y buscar." },
 				{ type: 'text', text: "Si no hay alternativa, la acción va sola, sin pastilla." },
 				{ type: 'demo', id: "header-one", piece: "PageHead" },
-				{ type: 'text', text: "En el teléfono, la ⋮ abre la hoja de acciones desde abajo, a la mano del pulgar; en una pantalla ancha, un menú bajo ella. Es el disparador de <code>ActionSheet</code>, con <code>triggerClass=\"t-iconbtn t-iconbtn--plain\"</code>." },
+				{ type: 'text', text: "En el teléfono, la ⋮ abre desde abajo una <code>Sheet</code> con las acciones, a la mano del pulgar; en una pantalla ancha, un <code>Menu</code> bajo ella. El producto elige cuál monta, y en los dos casos la ⋮ es un botón de icono (<code>t-iconbtn t-iconbtn--plain</code>)." },
 				{ type: 'demo', id: "header-open", piece: "PageHead", caption: "Toca ⋮." },
 				{ type: 'text', text: "En un teléfono angosto, de 320 de ancho, un título largo se corta con «…» antes de que la pastilla se mueva o se encoja." },
 				{ type: 'demo', id: "header-long", piece: "PageHead" },

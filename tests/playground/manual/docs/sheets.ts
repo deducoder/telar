@@ -2,7 +2,7 @@ import type { Docs } from './types';
 
 /** The page of the board 05b Sheets: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
-	import: "import ActionSheet from 'telar/components/ActionSheet.svelte';",
+	import: "import Sheet from 'telar/components/Sheet.svelte';",
 	sections: [
 		{
 			id: "sheet",
@@ -37,7 +37,7 @@ export const docs: Docs = {
 			title: "1 · Medium",
 			blocks: [
 				{ type: 'text', text: "Una hoja tiene dos alturas: dos tercios de la pantalla y completa (<code>size</code> <code>half</code> o <code>full</code>). Se elige por cuánto contenido lleva: lo corto abre a dos tercios aunque quede espacio, y un formulario largo abre a altura completa. A dos tercios se sigue viendo la pantalla de abajo, que es el contexto." },
-				{ type: 'demo', id: "1-medium", piece: "ActionSheet", screen: 600 },
+				{ type: 'demo', id: "1-medium", piece: "Sheet", screen: 600 },
 			]
 		},
 		{
@@ -46,7 +46,7 @@ export const docs: Docs = {
 			title: "2 · Expanded",
 			blocks: [
 				{ type: 'text', text: "Al jalar hacia arriba el indicador o la cabecera, la hoja sube hasta dejar 24 arriba. No cambia de nivel ni de esquina: es la misma hoja, más alta. El check sigue en la cabecera. Desplazar el contenido no la extiende: a media altura, el contenido se recorre hasta su final y la pantalla de abajo se sigue viendo. Tocar un campo que abre el teclado también la extiende, para que lo escrito tenga espacio. Al salir del campo recupera la altura que tenía, salvo que la persona la haya cambiado con el indicador o la cabecera mientras escribía: entonces se queda en esa." },
-				{ type: 'demo', id: "2-expanded", piece: "ActionSheet", screen: 600 },
+				{ type: 'demo', id: "2-expanded", piece: "Sheet", screen: 600 },
 			]
 		},
 		{
@@ -55,7 +55,7 @@ export const docs: Docs = {
 			title: "3 · Section",
 			blocks: [
 				{ type: 'text', text: "Una sección no abre otra hoja ni desliza una sobre otra: es la misma hoja, en el mismo lugar y con la misma altura en el teléfono (en escritorio el panel sigue a su contenido, como siempre), y solo cambian la cabecera y el contenido. La X pasa a ser flecha de regresar, el título dice la sección y el subtítulo dice de dónde viene. Una sección conserva la altura de su hoja, salvo que la persona la cambie: entonces se queda como la dejó (el `size` de la sección se ignora). La hoja conserva lo que tenía escrito y su desplazamiento mientras la sección se muestra. El check de la sección, Listo, vuelve a la hoja con lo elegido; el check de la hoja, Guardar, guarda todo." },
-				{ type: 'demo', id: "3-section", piece: "ActionSheet", screen: 600 },
+				{ type: 'demo', id: "3-section", piece: "Sheet", screen: 600 },
 			]
 		},
 		{
@@ -76,8 +76,8 @@ export const docs: Docs = {
 			level: 3,
 			title: "4 · Options live in the row",
 			blocks: [
-				{ type: 'text', text: "Tocar la fila abre la hoja para editar el elemento. Lo demás que se puede hacer con él está en el menú de su fila: en el teléfono abre la hoja de acciones y en escritorio un menú. La hoja de edición no lleva menú." },
-				{ type: 'demo', id: "4-options-live-in-the-row", piece: "ActionSheet", screen: 560 },
+				{ type: 'text', text: "Tocar la fila abre la hoja para editar el elemento. Lo demás que se puede hacer con él está en el menú de su fila: en el teléfono es una <code>Sheet</code> con las acciones y en escritorio un <code>Menu</code>; el producto elige cuál monta. La hoja de edición no lleva menú." },
+				{ type: 'demo', id: "4-options-live-in-the-row", piece: "Sheet", screen: 560 },
 			]
 		},
 		{

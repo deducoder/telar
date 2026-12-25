@@ -167,7 +167,7 @@ describe('the page Surfaces is split in Cards, Menus and Dialog', () => {
 	it('tells the menu and the action sheet on a page of their own, with their rules', () => {
 		expect(pageFile('components/menus-and-dialogs')).toContain("title: 'Menus'");
 		expect(titles(menus)).toEqual(['Menu', 'Action sheet']);
-		expect(menus.which?.rows.map((row) => row[1])).toEqual(['Menu', 'Action sheet', 'Sheet']);
+		expect(menus.which?.rows.map((row) => row[1])).toEqual(['Menu', 'Sheet', 'Sheet']);
 		const rules = (menus.rules ?? []).join(' ');
 		expect(rules).toContain('Nunca una hoja sobre otra hoja');
 		expect(rules).toContain('surface-inset');
